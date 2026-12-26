@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import test from 'node:test'
 
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { IpcChannels } from '../../src/constants.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const handlers = new Map()
 const listeners = new Map()
@@ -11,21 +12,16 @@ let visibilityUpdates = 0
 // The background state the main process last asked for, with every window hidden
 let background = false
 
-const [refresh, { IpcChannels }] = await importWithStubs(
-  [sourceUrl('src/main/subscriptionAutoRefresh.js'), sourceUrl('src/constants.js')],
-  {
-    electron: {
-      BrowserWindow: { getAllWindows: () => windows },
-      ipcMain: {
-        handle: (channel, handler) => handlers.set(channel, handler),
-        on: (channel, listener) => listeners.set(channel, listener),
-      },
-    },
-    [sourceUrl('src/main/ipBlockRecovery.js')]: { getIpBlockRecoveryScriptRun: () => null },
-    [sourceUrl('src/main/tabs/TabManager.js')]: { TabManager: { getFromWebContents: webContents => webContents.tabManager } },
-    [sourceUrl('src/main/utils.js')]: { isOpenTubeXUrl: url => url.startsWith('app://') },
-  }
-)
+const refresh = await loadModule('src/main/subscriptionAutoRefresh.js', {
+  BrowserWindow: { getAllWindows: () => windows },
+  ipcMain: {
+    handle: (channel, handler) => handlers.set(channel, handler),
+    on: (channel, listener) => listeners.set(channel, listener),
+  },
+  getIpBlockRecoveryScriptRun: () => null,
+  TabManager: { getFromWebContents: webContents => webContents.tabManager },
+  isOpenTubeXUrl: url => url.startsWith('app://'),
+})
 
 let setBackground = async () => {}
 refresh.setupSubscriptionAutoRefreshIpc({

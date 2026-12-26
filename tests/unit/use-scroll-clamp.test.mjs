@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-const source = await readFile(new URL('../../src/renderer/composables/useScrollClamp.js', import.meta.url), 'utf8')
-const watcherSource = source.slice(source.indexOf('watch([() => toValue(scroller), () => toValue(content)]'), source.indexOf('onScopeDispose(()'))
+import { loadModule } from '../helpers/load-module.mjs'
 
 test('a superseded scroll-clamp watcher cannot install a stale observer', async () => {
   let watcher
@@ -14,12 +12,13 @@ test('a superseded scroll-clamp watcher cannot install a stale observer', async 
     observe() {}
     disconnect() {}
   }
-  new Function('watch', 'nextTick', 'ResizeObserver', 'clamp', `let observer\n${watcherSource}`)(
-    (_source, callback) => { watcher = callback },
-    () => new Promise(resolve => updates.push(resolve)),
+  const { useScrollClamp } = await loadModule('src/renderer/composables/useScrollClamp.js', {
+    watch: (_source, callback) => { watcher = callback },
+    nextTick: () => new Promise(resolve => updates.push(resolve)),
+    onScopeDispose() {},
     ResizeObserver,
-    () => {}
-  )
+  })
+  useScrollClamp({}, {})
 
   let cleanup
   const stale = watcher([{}, {}], null, callback => { cleanup = callback })

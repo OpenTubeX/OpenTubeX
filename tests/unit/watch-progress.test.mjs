@@ -353,69 +353,13 @@ test('a save while the startup history read failed keeps the stored record once 
   assert.equal(writes[0].watchProgress, 45)
 })
 
-test('joining the history with progress saving off keeps the stored progress the startup read missed, and saves the playlist after it', async () => {
-  const stored = { videoId: 'aaaaaaaaaaa', watchProgress: 30, isWatched: false }
-  const history = new Map()
-  const writes = []
-  const view = {
+/** A Watch view that plays the video from a playlist and saves both in the history. */
+function playlistHistoryView(view) {
+  const defaults = {
     startPlaybackHistory,
     addToHistory,
     writeHistory,
-    $store: {
-      state: { history: { historyDeferred: true } },
-      // The startup read missed the record, which this read finds
-      dispatch: async (_type, [videoId]) => { history.set(videoId, { ...stored }) },
-    },
-    get historyEntry() { return history.get(this.videoId) },
-    updateHistory: async record => { writes.push(record) },
     lastViewedPlaylistUpdate,
-    // A playlist saved before the new entry would be replaced by it
-    updateLastViewedPlaylist: playlist => { writes.push(playlist) },
-    saveVideoHistoryWithLastViewedPlaylist: true,
-    playlistId: 'playlist',
-    playlistType: 'user',
-    playlistItemId: 'item',
-    historyEngaged: true,
-    videoPlayerLoaded: true,
-    rememberHistory: true,
-    savesHistory: true,
-    watchedPercentageThreshold: 90,
-    watchedProgressSavingEnabled: false,
-    watchedMarkPendingVideoIds: new Set(),
-    historyChosenSeconds: 12,
-    timestamp: null,
-    videoId: 'aaaaaaaaaaa',
-    videoTitle: 'Title',
-    videoLengthSeconds: 60,
-    handlePlaylistPersisting() {},
-    updateLocalPlaylistLastPlayedAtSometimes() {},
-  }
-  view.startPlaybackHistory()
-  await view.latestHistoryWrite
-  await new Promise(resolve => setImmediate(resolve))
-  assert.equal(writes.length, 2)
-  assert.equal(writes[0].watchProgress, 30)
-  assert.deepEqual({ ...writes[1] }, { videoId: 'aaaaaaaaaaa', lastViewedPlaylistId: 'playlist', lastViewedPlaylistType: 'user', lastViewedPlaylistItemId: 'item' })
-})
-
-test('while history is deferred, the playlist is saved after the next record write that succeeds, also for a cached entry', async () => {
-  const writes = []
-  let failWrite = true
-  const view = {
-    startPlaybackHistory,
-    addToHistory,
-    writeHistory,
-    $store: { state: { history: { historyDeferred: true } } },
-    // Read by the targeted startup read, with another playlist than this playback's
-    historyEntry: { videoId: 'aaaaaaaaaaa', watchProgress: 30, isWatched: false, lastViewedPlaylistId: 'other' },
-    updateHistory: async record => {
-      if (failWrite) return false
-      writes.push(record)
-      return true
-    },
-    lastViewedPlaylistUpdate,
-    updateLastViewedPlaylist: playlist => { writes.push(playlist) },
-    pendingLastViewedPlaylist: null,
     saveVideoHistoryWithLastViewedPlaylist: true,
     playlistId: 'playlist',
     playlistType: 'user',
@@ -432,9 +376,53 @@ test('while history is deferred, the playlist is saved after the next record wri
     videoId: 'aaaaaaaaaaa',
     videoTitle: 'Title',
     videoLengthSeconds: 60,
-    handlePlaylistPersisting() { throw new Error('the playlist must wait for the record write') },
+    handlePlaylistPersisting() {},
     updateLocalPlaylistLastPlayedAtSometimes() {},
   }
+  // Keeps the getters in `view`
+  return Object.defineProperties(defaults, Object.getOwnPropertyDescriptors(view))
+}
+
+test('joining the history with progress saving off keeps the stored progress the startup read missed, and saves the playlist after it', async () => {
+  const stored = { videoId: 'aaaaaaaaaaa', watchProgress: 30, isWatched: false }
+  const history = new Map()
+  const writes = []
+  const view = playlistHistoryView({
+    $store: {
+      state: { history: { historyDeferred: true } },
+      // The startup read missed the record, which this read finds
+      dispatch: async (_type, [videoId]) => { history.set(videoId, { ...stored }) },
+    },
+    get historyEntry() { return history.get(this.videoId) },
+    updateHistory: async record => { writes.push(record) },
+    // A playlist saved before the new entry would be replaced by it
+    updateLastViewedPlaylist: playlist => { writes.push(playlist) },
+    watchedProgressSavingEnabled: false,
+  })
+  view.startPlaybackHistory()
+  await view.latestHistoryWrite
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(writes.length, 2)
+  assert.equal(writes[0].watchProgress, 30)
+  assert.deepEqual({ ...writes[1] }, { videoId: 'aaaaaaaaaaa', lastViewedPlaylistId: 'playlist', lastViewedPlaylistType: 'user', lastViewedPlaylistItemId: 'item' })
+})
+
+test('while history is deferred, the playlist is saved after the next record write that succeeds, also for a cached entry', async () => {
+  const writes = []
+  let failWrite = true
+  const view = playlistHistoryView({
+    $store: { state: { history: { historyDeferred: true } } },
+    // Read by the targeted startup read, with another playlist than this playback's
+    historyEntry: { videoId: 'aaaaaaaaaaa', watchProgress: 30, isWatched: false, lastViewedPlaylistId: 'other' },
+    updateHistory: async record => {
+      if (failWrite) return false
+      writes.push(record)
+      return true
+    },
+    updateLastViewedPlaylist: playlist => { writes.push(playlist) },
+    pendingLastViewedPlaylist: null,
+    handlePlaylistPersisting() { throw new Error('the playlist must wait for the record write') },
+  })
   view.startPlaybackHistory()
   await view.latestHistoryWrite
   await new Promise(resolve => setImmediate(resolve))

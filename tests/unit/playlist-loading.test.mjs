@@ -1,15 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { toRaw } from 'vue'
-import * as videoCounts from '../../src/renderer/helpers/playlist-video-counts.js'
-import * as playlistPreferences from '../../src/renderer/helpers/playlist-preferences-sync.js'
-import { applyEntryOrder } from '../../src/orderedItems.js'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
-const source = await readFile(new URL('../../src/renderer/store/modules/playlists.js', import.meta.url), 'utf8')
-const handlers = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 function playlist(_id, playlistName, protectedValue = false) {
   return {
@@ -22,12 +15,9 @@ function playlist(_id, playlistName, protectedValue = false) {
   }
 }
 
-async function fixture(records, { settingsDelay = false, settingsError = null, scope, storage = new Map() } = {}) {
-  const db = { playlists: memoryDatastore('playlists') }
+async function fixture(t, records, { settingsDelay = false, settingsError = null, scope, storage = new Map() } = {}) {
+  const { Playlists: DBPlaylistHandlers, db } = await loadDatastoreHandlers(t)
   await db.playlists.insertAsync(records)
-  const DBPlaylistHandlers = vm.runInNewContext(
-    handlers.slice(handlers.indexOf('class Playlists {'), handlers.indexOf('class SearchHistory {')) + '\nPlaylists', { db, applyEntryOrder }
-  )
   const errors = []
   // Observe detached writes too, so the test reports their errors as assertions.
   const pending = []
@@ -39,25 +29,17 @@ async function fixture(records, { settingsDelay = false, settingsError = null, s
       return result
     }
   }
-  const module = vm.runInNewContext(
-    source.slice(source.indexOf('function generateRandomPlaylistId()')).replace('export default', 'globalThis.playlistsModule =') + '\nplaylistsModule',
-    {
-      DBPlaylistHandlers,
-      ...videoCounts,
-      ...playlistPreferences,
-      toRaw,
-      deepCopy: value => structuredClone(value),
-      processToBeAddedPlaylistVideo: () => {},
-      console: { error: error => errors.push(error) },
-      getDataScope: () => scope?.current ?? null,
-      localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
-      withDataScope: (requested, operation) => {
-        const previous = scope?.current ?? null
-        if (scope) scope.current = requested
-        try { return operation() } finally { if (scope) scope.current = previous }
-      },
-    }
-  )
+  const { default: module } = await loadModule('src/renderer/store/modules/playlists.js', {
+    DBPlaylistHandlers,
+    console: { error: error => errors.push(error) },
+    getDataScope: () => scope?.current ?? null,
+    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+    withDataScope: (requested, operation) => {
+      const previous = scope?.current ?? null
+      if (scope) scope.current = requested
+      try { return operation() } finally { if (scope) scope.current = previous }
+    },
+  })
   const context = {
     state: module.state,
     rootState: { settings: { quickBookmarkTargetPlaylistId: records[0]?._id ?? '' } },
@@ -94,8 +76,8 @@ async function fixture(records, { settingsDelay = false, settingsError = null, s
   }
 }
 
-test('first launch keeps the first default playlist as the quick bookmark target despite slow settings writes', async () => {
-  const { module, rootState, errors, load } = await fixture([], { settingsDelay: true })
+test('first launch keeps the first default playlist as the quick bookmark target despite slow settings writes', async t => {
+  const { module, rootState, errors, load } = await fixture(t, [], { settingsDelay: true })
   await load()
   assert.equal(module.state.playlists.map(item => item._id).join(), 'favorites,watchLater')
   // Let any settings write still in flight land before checking the final target.
@@ -104,9 +86,9 @@ test('first launch keeps the first default playlist as the quick bookmark target
   assert.deepEqual(errors, [])
 })
 
-test('a failed quick bookmark update still adds the saved playlist', async () => {
+test('a failed quick bookmark update still adds the saved playlist', async t => {
   const failure = new Error('Settings write failed')
-  const { module, errors, dispatch, load } = await fixture([playlist('favorites', 'Favorites')], { settingsError: failure })
+  const { module, errors, dispatch, load } = await fixture(t, [playlist('favorites', 'Favorites')], { settingsError: failure })
   await load()
   module.state.playlists = []
   const result = await dispatch('addPlaylist', { _id: 'new-empty', playlistName: 'New empty', videos: [] })
@@ -116,8 +98,8 @@ test('a failed quick bookmark update still adds the saved playlist', async () =>
   assert.equal(errors[0], failure)
 })
 
-test('adding a playlist reports a failed database write without updating the store', async () => {
-  const { db, module, errors, handlers, dispatch, load } = await fixture([playlist('favorites', 'Favorites')])
+test('adding a playlist reports a failed database write without updating the store', async t => {
+  const { db, module, errors, handlers, dispatch, load } = await fixture(t, [playlist('favorites', 'Favorites')])
   await load()
   const failure = new Error('Playlist write failed')
   handlers.create = async () => { throw failure }
@@ -129,10 +111,10 @@ test('adding a playlist reports a failed database write without updating the sto
 })
 
 for (const existingDefault of [false, true]) {
-  test(`loading preserves a custom Watch Later playlist, default present: ${existingDefault}`, async () => {
+  test(`loading preserves a custom Watch Later playlist, default present: ${existingDefault}`, async t => {
     const records = [playlist('custom', 'Watch Later'), playlist('other', 'Other')]
     if (existingDefault) records.push(playlist('watchLater', 'Renamed Watch Later'))
-    const { db, module, errors, load } = await fixture(records)
+    const { db, module, errors, load } = await fixture(t, records)
     for (let restart = 0; restart < 2; restart++) {
       await load()
       const saved = await db.playlists.findAsync({})
@@ -144,15 +126,15 @@ for (const existingDefault of [false, true]) {
   })
 }
 
-test('loading still unlocks the renamed built-in Watch Later playlist', async () => {
-  const { db, load } = await fixture([playlist('watchLater', 'Renamed', true)])
+test('loading still unlocks the renamed built-in Watch Later playlist', async t => {
+  const { db, load } = await fixture(t, [playlist('watchLater', 'Renamed', true)])
   await load()
   assert.equal((await db.playlists.findOneAsync({ _id: 'watchLater' })).protected, false)
 })
 
-test('a failed protection repair does not hide loaded playlists', async () => {
+test('a failed protection repair does not hide loaded playlists', async t => {
   const records = [playlist('watchLater', 'Watch Later', true), playlist('custom', 'My playlist')]
-  const { module, errors, handlers, load } = await fixture(records)
+  const { module, errors, handlers, load } = await fixture(t, records)
   const failure = new Error('Storage temporarily unavailable')
   handlers.update = async () => { throw failure }
 
@@ -163,20 +145,20 @@ test('a failed protection repair does not hide loaded playlists', async () => {
   assert.deepEqual(errors, [failure])
 })
 
-test('bulk playlist deletion removes every requested editable record and preserves other records exactly', async () => {
+test('bulk playlist deletion removes every requested editable record and preserves other records exactly', async t => {
   const first = playlist('first', 'First')
   const second = playlist('second', 'Second')
   const protectedPlaylist = { ...playlist('protected', 'Protected', true), unknown: { future: new Date(12) } }
   const retained = { ...playlist('retained', 'Retained'), unknown: [false, new Date(34)] }
-  const { db, handlers } = await fixture([first, second, protectedPlaylist, retained])
+  const { db, handlers } = await fixture(t, [first, second, protectedPlaylist, retained])
   assert.equal(await handlers.deleteMultiple(['first', 'second', 'protected', 'missing']), 2)
   assert.deepEqual(await db.playlists.findAsync({}).sort({ _id: 1 }), [protectedPlaylist, retained])
   assert.equal(await handlers.deleteMultiple(['first', 'second']), 0)
   assert.deepEqual(await db.playlists.findAsync({}).sort({ _id: 1 }), [protectedPlaylist, retained])
 })
 
-test('metadata and last-played updates never recreate a playlist deleted in another window', async () => {
-  const { db, dispatch, module, load } = await fixture([playlist('custom', 'Custom')])
+test('metadata and last-played updates never recreate a playlist deleted in another window', async t => {
+  const { db, dispatch, module, load } = await fixture(t, [playlist('custom', 'Custom')])
   await load()
   await db.playlists.removeAsync({ _id: 'custom' })
 
@@ -187,8 +169,8 @@ test('metadata and last-played updates never recreate a playlist deleted in anot
   assert.equal(module.state.playlists.find(item => item._id === 'custom').playlistName, 'Custom')
 })
 
-test('only preference edits record the edit time that sync merges them by', async () => {
-  const { db, dispatch, module, load } = await fixture([{ ...playlist('custom', 'Custom'), preferencesUpdatedAt: Date.now() + 60_000 }])
+test('only preference edits record the edit time that sync merges them by', async t => {
+  const { db, dispatch, module, load } = await fixture(t, [{ ...playlist('custom', 'Custom'), preferencesUpdatedAt: Date.now() + 60_000 }])
   await load()
   const saved = async () => (await db.playlists.findOneAsync({ _id: 'custom' })).preferencesUpdatedAt
   const initial = await saved()
@@ -201,17 +183,17 @@ test('only preference edits record the edit time that sync merges them by', asyn
   assert.equal(module.state.playlists.find(item => item._id === 'custom').preferencesUpdatedAt, initial + 1)
 })
 
-test('loading repairs a playlist stored without videos', async () => {
-  const { db, errors, module, load } = await fixture([playlist('custom', 'Custom'), { _id: 'partial', lastPlayedAt: 5 }])
+test('loading repairs a playlist stored without videos', async t => {
+  const { db, errors, module, load } = await fixture(t, [playlist('custom', 'Custom'), { _id: 'partial', lastPlayedAt: 5 }])
   await load()
   assert.deepEqual(errors, [])
   assert.deepEqual(Array.from(module.state.playlists.find(item => item._id === 'partial').videos), [])
   assert.deepEqual(Array.from((await db.playlists.findOneAsync({ _id: 'partial' })).videos), [])
 })
 
-test('reordering keeps entries another window added or removed meanwhile', async () => {
+test('reordering keeps entries another window added or removed meanwhile', async t => {
   const video = id => ({ videoId: id, playlistItemId: `item-${id}`, timeAdded: 1, type: 'video' })
-  const { db, handlers } = await fixture([{ ...playlist('custom', 'Custom'), videos: ['a', 'b', 'c', 'd'].map(video) }])
+  const { db, handlers } = await fixture(t, [{ ...playlist('custom', 'Custom'), videos: ['a', 'b', 'c', 'd'].map(video) }])
   // The drag started from a, b, c, d. Meanwhile b was removed and e added.
   await db.playlists.updateAsync({ _id: 'custom' }, { $pull: { videos: { playlistItemId: 'item-b' } } })
   await db.playlists.updateAsync({ _id: 'custom' }, { $push: { videos: video('e') } })
@@ -228,9 +210,9 @@ test('reordering keeps entries another window added or removed meanwhile', async
   assert.equal(await db.playlists.findOneAsync({ _id: 'custom' }), null)
 })
 
-test('switching to another profile while its playlists load keeps the other profile’s playlists untouched', async () => {
+test('switching to another profile while its playlists load keeps the other profile’s playlists untouched', async t => {
   const scope = { current: 'first', writes: [] }
-  const { module, handlers, load } = await fixture([{ _id: 'mine', playlistName: 'Mine', videos: [] }], { scope })
+  const { module, handlers, load } = await fixture(t, [{ _id: 'mine', playlistName: 'Mine', videos: [] }], { scope })
   const { find, update } = handlers
   let release
   handlers.find = (...args) => new Promise(resolve => { release = () => resolve(find.call(handlers, ...args)) })
@@ -250,10 +232,10 @@ test('switching to another profile while its playlists load keeps the other prof
   assert.deepEqual(module.state.playlists.map(playlist => playlist._id), ['other'])
 })
 
-test('a playlist created while a profile switch waits sets the quick bookmark target of its own profile', async () => {
+test('a playlist created while a profile switch waits sets the quick bookmark target of its own profile', async t => {
   const scope = { current: null }
   const storage = new Map()
-  const { module, rootState, context, load } = await fixture([{ _id: 'shared', playlistName: 'Shared', videos: [] }], { scope, storage })
+  const { module, rootState, context, load } = await fixture(t, [{ _id: 'shared', playlistName: 'Shared', videos: [] }], { scope, storage })
   await load()
   rootState.settings.quickBookmarkTargetPlaylistId = 'deleted'
   // The separate profile is selected, but the switch waits for this write first.
@@ -264,9 +246,9 @@ test('a playlist created while a profile switch waits sets the quick bookmark ta
   assert.deepEqual([...storage.values()], [])
 })
 
-test('removing a copy of a video keeps the history entry of the copy that stays', async () => {
+test('removing a copy of a video keeps the history entry of the copy that stays', async t => {
   const copies = ['a', 'b', 'c'].map(playlistItemId => ({ videoId: 'copied', playlistItemId, timeAdded: 1, type: 'video' }))
-  const { context, db, dispatch, load } = await fixture([{ ...playlist('custom', 'Custom'), videos: copies }])
+  const { context, db, dispatch, load } = await fixture(t, [{ ...playlist('custom', 'Custom'), videos: copies }])
   await load()
   const forgotten = []
   // Startup defers the history, which has to load before it tells the played copy

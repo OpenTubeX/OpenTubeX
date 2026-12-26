@@ -1,23 +1,12 @@
-import { DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { toRaw } from 'vue'
 
 import { MAIN_PROFILE_ID } from '../../src/constants.js'
 import { SyncServerDataLossError } from '../../src/renderer/helpers/sync-server-errors.js'
-import * as profileSync from '../../src/renderer/helpers/profile-sync.js'
 import * as profileSnapshots from '../../src/renderer/helpers/profileSyncSnapshot.js'
-import { isValidSeparateProfileId } from '../../src/datastores/profileDatastoreNames.js'
+import { loadSyncServer } from '../helpers/sync-server.mjs'
 
-// Run the real sync code, replacing bundler imports with its profile dependencies.
-const source = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-const context = vm.createContext({ DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeSyncIds, syncVideoToRemote, MAIN_PROFILE_ID, SyncServerDataLossError, isValidSeparateProfileId, toRaw, deepCopy: structuredClone, ...profileSync })
-vm.runInContext(source
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace(/^export \{[\s\S]*?\}\n/gm, '')
-  .replace(/^export (?=(async )?(function|class|const))/gm, '') + '\nObject.assign(globalThis, { syncProfiles, syncSeparateProfiles, syncSubscriptions })', context)
+const context = await loadSyncServer()
 
 for (const colors of [
   { bg_color: '#123456', text_color: '#abcdef' },
@@ -292,10 +281,10 @@ test('shared profile and subscription sync never upload, delete, or filter a sep
     },
   }
 
-  assert.deepEqual(structuredClone(await context.syncProfiles(client, store, {})), {})
+  assert.deepEqual(await context.syncProfiles(client, store, {}), {})
   assert.deepEqual(created, [])
   // The separate profile's channels are not in the main profile, and stay.
-  assert.deepEqual(Array.from(await context.syncSubscriptions(client, store, ['main-channel'])), ['main-channel'])
+  assert.deepEqual(await context.syncSubscriptions(client, store, ['main-channel']), ['main-channel'])
   assert.deepEqual(structuredClone(profileList[1]), unchanged)
 })
 

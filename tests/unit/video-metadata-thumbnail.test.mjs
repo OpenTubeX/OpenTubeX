@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events'
 import { Readable } from 'node:stream'
 import test from 'node:test'
 
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const state = {
   proxy: 'DIRECT',
@@ -15,47 +15,42 @@ const state = {
   netFetches: []
 }
 
-const [{ fetchVideoMetadataThumbnailHop }] = await importWithStubs(
-  [sourceUrl('src/main/videoMetadataCache.js')],
-  {
-    electron: {
-      net: {
-        fetch: async url => {
-          state.netFetches.push(url)
-          return new Response('proxied', { headers: { 'content-type': 'image/png' } })
-        }
-      },
-      session: {
-        defaultSession: {
-          resolveProxy: async () => state.proxy,
-          // Each lookup returns the next answer, so a second one would rebind.
-          resolveHost: async () => ({ endpoints: state.resolutions.shift().map(address => ({ address })) }),
-          getUserAgent: () => 'OpenTubeX test'
-        }
-      }
-    },
-    'node:https': {
-      request(options) {
-        options.lookup(options.hostname, { all: true }, (error, addresses) => {
-          state.connections.push({ hostname: options.hostname, error, addresses })
-        })
-        const request = new EventEmitter()
-        request.setHeader = () => {}
-        request.end = () => queueMicrotask(() => {
-          const incoming = Readable.from([Buffer.from('direct')])
-          incoming.statusCode = 200
-          incoming.headers = { 'content-type': 'image/png' }
-          request.emit('response', incoming)
-        })
-        request.destroy = () => {}
-        return request
-      }
-    },
-    [sourceUrl('src/datastores/index.js')]: { settings: {}, videoMetadataCache: {} },
-    [sourceUrl('src/datastores/sqliteNode.js')]: { desktopDatastorePaths: () => [] }
+const { fetchVideoMetadataThumbnailHop } = await loadModule('src/main/videoMetadataCache.js', {
+  net: {
+    fetch: async url => {
+      state.netFetches.push(url)
+      return new Response('proxied', { headers: { 'content-type': 'image/png' } })
+    }
   },
-  { electron: ['app', 'BrowserWindow', 'ipcMain'] }
-)
+  session: {
+    defaultSession: {
+      resolveProxy: async () => state.proxy,
+      // Each lookup returns the next answer, so a second one would rebind.
+      resolveHost: async () => ({ endpoints: state.resolutions.shift().map(address => ({ address })) }),
+      getUserAgent: () => 'OpenTubeX test'
+    }
+  },
+  https: {
+    request(options) {
+      options.lookup(options.hostname, { all: true }, (error, addresses) => {
+        state.connections.push({ hostname: options.hostname, error, addresses })
+      })
+      const request = new EventEmitter()
+      request.setHeader = () => {}
+      request.end = () => queueMicrotask(() => {
+        const incoming = Readable.from([Buffer.from('direct')])
+        incoming.statusCode = 200
+        incoming.headers = { 'content-type': 'image/png' }
+        request.emit('response', incoming)
+      })
+      request.destroy = () => {}
+      return request
+    }
+  },
+  desktopDatastorePaths: () => [],
+  readSetting: async () => undefined,
+  videoMetadataCache: {},
+})
 
 test.beforeEach(() => {
   state.proxy = 'DIRECT'

@@ -32,8 +32,7 @@ async function fixture(configure, { failWrite = false, persisted = null, permiss
 }
 
 test('Android proxy edits apply natively before saving and serialize across fields', async () => {
-  let release
-  const gate = new Promise(resolve => { release = resolve })
+  const { promise: gate, resolve: release } = Promise.withResolvers()
   const applied = []
   const settings = await fixture(async value => { applied.push(value); await gate })
   const enable = settings.update('useProxy', true)

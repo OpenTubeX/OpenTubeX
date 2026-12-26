@@ -80,8 +80,7 @@ test('quitting while a window reopens waits until it leaves the saved history', 
   const history = new ClosedWindowHistory(file)
   history.remember({ tabs: [{ id: 'tab', url: 'app://bundle/index.html#/history' }] })
   let finishCreating
-  let creating
-  const created = new Promise(resolve => { creating = resolve })
+  const { promise: created, resolve: creating } = Promise.withResolvers()
   const restored = history.restore(() => new Promise(resolve => {
     finishCreating = resolve
     creating()

@@ -14,8 +14,7 @@ import {
 
 test('a completed refresh cannot become active after its start await resumes', async () => {
   const guard = createSubscriptionRefreshStartGuard()
-  let releaseStart
-  const nativeStart = new Promise(resolve => { releaseStart = resolve })
+  const { promise: nativeStart, resolve: releaseStart } = Promise.withResolvers()
   let inProgress
 
   const start = (async () => {
@@ -35,8 +34,7 @@ test('a completed refresh cannot become active after its start await resumes', a
 test('a pending native refresh start keeps ownership until it finishes', async () => {
   const controller = createSubscriptionRefreshStartController()
   let nativeStarts = 0
-  let releaseFirstStart
-  const firstNativeStart = new Promise(resolve => { releaseFirstStart = resolve })
+  const { promise: firstNativeStart, resolve: releaseFirstStart } = Promise.withResolvers()
 
   const firstStart = controller.begin(1, () => {
     nativeStarts++
@@ -161,26 +159,30 @@ test('closed-app refresh opt-out preserves selected intervals outside the native
 })
 
 test('imports channel results concurrently, each channel in order, and stops after a failure', async () => {
-  const order = []
-  const running = new Set()
-  let maxRunning = 0
-  const results = [
+  const started = []
+  const finish = {}
+  const importing = assert.rejects(importAndroidSubscriptionRefreshChannelResults([
     { id: 'a1', channelId: 'A' }, { id: 'b1', channelId: 'B' }, { id: 'a2', channelId: 'A' },
     { id: 'c1', channelId: 'C' }, { id: 'd1', channelId: 'D' },
-  ]
-  await assert.rejects(importAndroidSubscriptionRefreshChannelResults(results, 2, async result => {
-    assert.ok(!running.has(result.channelId), 'one channel at a time')
-    running.add(result.channelId)
-    maxRunning = Math.max(maxRunning, running.size)
-    await new Promise(resolve => setTimeout(resolve, result.id === 'a1' ? 20 : 5))
-    running.delete(result.channelId)
-    if (result.id === 'c1') throw new Error('The cache write failed')
-    order.push(result.id)
+  ], 2, ({ id }) => {
+    started.push(id)
+    return new Promise((resolve, reject) => { finish[id] = id === 'c1' ? () => reject(new Error('The cache write failed')) : resolve })
   }), /The cache write failed/)
-  assert.equal(maxRunning, 2)
-  assert.ok(order.indexOf('a1') < order.indexOf('a2'))
-  assert.ok(!order.includes('d1'), 'no result starts after a failure')
-  assert.deepEqual(order.toSorted(), ['a1', 'a2', 'b1'], 'those already started finish')
+  const settle = () => new Promise(resolve => setImmediate(resolve))
+  await settle()
+  assert.deepEqual(started, ['a1', 'b1'], 'two channels at a time')
+  for (const [id, expected] of [
+    ['b1', ['a1', 'b1', 'c1']],
+    ['c1', ['a1', 'b1', 'c1']],
+    // A channel that already started finishes, but no other one starts after the failure.
+    ['a1', ['a1', 'b1', 'c1', 'a2']],
+    ['a2', ['a1', 'b1', 'c1', 'a2']],
+  ]) {
+    finish[id]()
+    await settle()
+    assert.deepEqual(started, expected, `after ${id}`)
+  }
+  await importing
 })
 
 test('acknowledges malformed stored payloads and skips incomplete ones without dropping transient cache failures', async () => {

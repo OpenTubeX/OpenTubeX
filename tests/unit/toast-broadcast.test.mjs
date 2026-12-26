@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { APP_URL, createIpcMainFake, importWithElectron, ipcEvent } from '../helpers/main-process.mjs'
+import { IpcChannels } from '../../src/constants.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { APP_URL, createIpcMainFake, ipcEvent } from '../helpers/main-process.mjs'
 
 const ipcMain = createIpcMainFake()
 let sent = []
-const [{ setupToastIpc }, { IpcChannels }] = await importWithElectron([
-  new URL('../../src/main/toastIpc.js', import.meta.url).href,
-  new URL('../../src/constants.js', import.meta.url).href,
-], {
+const { setupToastIpc } = await loadModule('src/main/toastIpc.js', {
   ipcMain,
   BrowserWindow: {
     getAllWindows: () => [1, 2].map(id => ({

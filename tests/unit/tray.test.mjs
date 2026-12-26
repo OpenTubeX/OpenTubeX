@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { readFile } from 'node:fs/promises'
 import test, { after } from 'node:test'
-import vm from 'node:vm'
 
 import { IpcChannels } from '../../src/constants.js'
-import { importWithElectron } from '../helpers/main-process.mjs'
-import { sourceUrl } from '../helpers/module-stubs.mjs'
-
-const source = await readFile(new URL('../../src/main/index.js', import.meta.url), 'utf8')
+import { loadModule } from '../helpers/load-module.mjs'
+import { runMainApp } from '../helpers/main-app.mjs'
 
 // The tray hides minimized windows with Linux's restore-before-hide workaround.
 const platform = Object.getOwnPropertyDescriptor(process, 'platform')
@@ -29,23 +25,18 @@ class Tray extends EventEmitter {
   destroy() { this.destroyed = true }
   isDestroyed() { return this.destroyed }
 }
-const [{ setupTray }] = await importWithElectron([
-  sourceUrl('src/main/tray.js'),
-], {
+const { setupTray } = await loadModule('src/main/tray.js', {
   // Never ready, so the tray does not watch the system color scheme
   app: { whenReady: () => new Promise(() => {}) },
   BrowserWindow: { getFocusedWindow: () => current.windows[0] },
   Menu: { buildFromTemplate: items => items },
   nativeImage: { createFromPath: () => fakeImage(512), createEmpty: () => fakeImage(0) },
   Tray,
-}, {
-  [sourceUrl('src/main/tabs/TabManager.js')]: { TabManager: { getWindows: () => current.windows, getFromWebContents: () => null } },
-  [sourceUrl('src/main/ipc.js')]: { handleTrusted() {}, onTrusted() {} },
-  [sourceUrl('src/main/trayColorScheme.js')]: { watchTrayColorScheme: () => () => {} },
-  [sourceUrl('src/main/trayMenuIcons.js')]: { getTrayMenuIcon: (name, pack) => `${pack}:${name}` },
-  [sourceUrl('src/main/kdeWaylandWindowState.js')]: {
-    monitorKdeWaylandWindowState: options => { current.kdeCallback = options.onMinimizedState }
-  },
+  TabManager: { getWindows: () => current.windows, getFromWebContents: () => null },
+  handleTrusted() {},
+  watchTrayColorScheme: () => () => {},
+  getTrayMenuIcon: (name, pack) => `${pack}:${name}`,
+  monitorKdeWaylandWindowState: options => { current.kdeCallback = options.onMinimizedState },
 })
 
 function fixture(t) {
@@ -227,63 +218,20 @@ test('a recreated tray receives a menu even when its contents are unchanged', t 
   assert.ok(trays[1].menu.length > 0)
 })
 
-test('quit waits for pending watch queue writes', async () => {
-  let finishWrite
-  const queueWrite = new Promise(resolve => { finishWrite = resolve })
-  const context = vm.createContext({
-    tray: { settled: async () => {} },
-    appIcon: { flush: async () => {} },
-    closedWindows: { settled: async () => {} },
-    clearInterval,
-    scheduledBackupTimer: undefined,
-    scheduledBackups: { stop: async () => {} },
-    windowSessionWrites: new Set(),
-    watchQueues: { settled: () => queueWrite },
-    baseHandlers: { compactAllDatastores: async () => {} },
-    shutdownYtDlpDownloads: async () => {},
-    uploadNotifier: { settle: async () => {} },
-    twitchLiveAutoplay: { stop: async () => {} },
-    pictureInPicture: { close: async () => {} },
-    session: { defaultSession: { clearCache: async () => {}, clearData: async () => {}, clearStorageData: async () => {} } },
-    ROOT_APP_ORIGIN: 'app://bundle',
-  })
-  vm.runInContext(`let resourcesCleanUpDone = false; let resourcesCleanUpPromise = null; ${source.slice(source.indexOf('  async function cleanUpResources()'), source.indexOf('  // MacOS event'))}`, context)
-  let finished = false
-  const cleanup = context.cleanUpResources().then(() => { finished = true })
-  await new Promise(resolve => setImmediate(resolve))
-  assert.equal(finished, false)
-  finishWrite()
-  await cleanup
-  assert.equal(finished, true)
-})
-
-for (const pending of ['session write', 'closed window history']) {
-  test(`quit waits for the ${pending} of a window closed just before`, async () => {
-    let finishWrite
-    const write = new Promise(resolve => { finishWrite = resolve })
-    const context = vm.createContext({
-      tray: { settled: async () => {} },
-      appIcon: { flush: async () => {} },
-      closedWindows: { settled: () => pending === 'closed window history' ? write : Promise.resolve() },
-      clearInterval,
-      scheduledBackupTimer: undefined,
-      scheduledBackups: { stop: async () => {} },
-      windowSessionWrites: new Set(pending === 'session write' ? [write] : []),
-      watchQueues: { settled: async () => {} },
-      baseHandlers: { compactAllDatastores: async () => {} },
-      shutdownYtDlpDownloads: async () => {},
-      uploadNotifier: { settle: async () => {} },
-      twitchLiveAutoplay: { stop: async () => {} },
-      pictureInPicture: { close: async () => {} },
-      session: { defaultSession: { clearCache: async () => {}, clearData: async () => {}, clearStorageData: async () => {} } },
-      ROOT_APP_ORIGIN: 'app://bundle',
-    })
-    vm.runInContext(`let resourcesCleanUpDone = false; let resourcesCleanUpPromise = null; ${source.slice(source.indexOf('  async function cleanUpResources()'), source.indexOf('  // MacOS event'))}`, context)
+const quitCases = {
+  'watch queue write': write => ({ watchQueues: { settled: () => write } }),
+  'session write of a window closed just before': write => ({ windowSessionWrites: new Set([write]) }),
+  'closed window history of a window closed just before': write => ({ closedWindows: { settled: () => write } }),
+}
+for (const [pending, stand] of Object.entries(quitCases)) {
+  test(`quit waits for the ${pending}`, async () => {
+    const write = Promise.withResolvers()
+    const app = await runMainApp(stand(write.promise))
     let finished = false
-    const cleanup = context.cleanUpResources().then(() => { finished = true })
+    const cleanup = app.cleanUpResources().then(() => { finished = true })
     await new Promise(resolve => setImmediate(resolve))
     assert.equal(finished, false)
-    finishWrite()
+    write.resolve()
     await cleanup
     assert.equal(finished, true)
   })

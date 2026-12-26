@@ -1,49 +1,19 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { settingEditedBetween } from '../../src/profileSettings.js'
 import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingUpdateQueue, createSettingWriteTracker } from '../../src/renderer/helpers/settingUpdateQueue.js'
-import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSettingItemsEntry, mergeSettingListEntry, mergeProfileSettingsEntry, migrateLegacySyncedSettings, profileSettingTimesOf, resolveMergedThemeEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
-import * as settingPlaylistIds from '../../src/renderer/helpers/sync-setting-playlist-ids.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { loadSyncServer } from '../helpers/sync-server.mjs'
 
 // The sync options that merge the settings collection
 const SYNC_OPTIONS = { syncServerSyncSettings: true, syncServerSyncSubscriptions: true, syncServerSyncPlaylists: true }
 
-const settingsSource = await readFile(new URL('../../src/renderer/store/modules/settings.js', import.meta.url), 'utf8')
-const settingsSection = (start, end) => settingsSource.slice(settingsSource.indexOf(start), settingsSource.indexOf(end))
-const generatedSettingActions = settingsSection('const getters = {}', '// Add all custom data')
-// Names the settings module defines for profiles with their own settings,
-// which these tests leave out: every write saves the shared settings.
-const profileSettingsContext = {
-  settingTarget: () => null,
-  isSettingReplaced: () => false,
-  assignSharedSetting: (state, settingId, value) => { state[settingId] = value },
-  DEFAULT_SETTINGS: {},
-  customActions: {},
-  SHARED_ONLY_SETTINGS: new Set(),
-  PROFILE_ROUTED_CUSTOM_SETTINGS: new Set(),
-  PROFILE_SPECIFIC_SETTINGS: new Set(),
-  isProfileSettingsId: () => false,
-  withSharedSettings: operation => operation(),
-  sharedSettingValue: (settings, settingId) => settings[settingId],
-  syncedProfileSettings: () => null,
-  canHaveOwnSettings: () => false,
-}
-
-function deferred () {
-  let resolvePromise
-  const promise = new Promise(resolve => {
-    resolvePromise = resolve
-  })
-  return { promise, resolve: resolvePromise }
-}
+const loadSettings = stand => loadModule('src/renderer/store/modules/settings.js', stand)
 
 test('optimistic list edits compose before persistence and survive delayed earlier writes', async () => {
   const update = createOptimisticSettingUpdater()
-  const started = deferred()
-  const release = deferred()
+  const started = Promise.withResolvers()
+  const release = Promise.withResolvers()
   let value = ['first', 'second', 'third']
   let persisted = value
   const options = {
@@ -69,8 +39,8 @@ test('optimistic list edits compose before persistence and survive delayed earli
 
 test('a failed latest list edit restores the last successful write, not an obsolete optimistic value', async () => {
   const update = createOptimisticSettingUpdater()
-  const started = deferred()
-  const release = deferred()
+  const started = Promise.withResolvers()
+  const release = Promise.withResolvers()
   let value = ['first', 'second', 'third']
   const options = {
     read: () => value,
@@ -95,8 +65,8 @@ test('a failed latest list edit restores the last successful write, not an obsol
 
 test('a failed optimistic write cannot roll back a newer synchronized value', async () => {
   const update = createOptimisticSettingUpdater()
-  const started = deferred()
-  const release = deferred()
+  const started = Promise.withResolvers()
+  const release = Promise.withResolvers()
   let value = ['original']
   const pending = update('items', ['local'], {
     read: () => value,
@@ -117,8 +87,8 @@ test('a failed optimistic write cannot roll back a newer synchronized value', as
 
 test('edits after synchronization use the synchronized rollback baseline', async () => {
   const update = createOptimisticSettingUpdater()
-  const started = deferred()
-  const release = deferred()
+  const started = Promise.withResolvers()
+  const release = Promise.withResolvers()
   let value = ['original']
   const options = {
     read: () => value,
@@ -140,8 +110,8 @@ test('edits after synchronization use the synchronized rollback baseline', async
 
 test('keeps an in-flight setting write from applying after a newer update', async () => {
   const runUpdate = createSettingUpdateQueue()
-  const firstStarted = deferred()
-  const releaseFirst = deferred()
+  const firstStarted = Promise.withResolvers()
+  const releaseFirst = Promise.withResolvers()
   const appliedValues = []
 
   const first = runUpdate('scrollbarThumbWidth', async isLatest => {
@@ -166,8 +136,8 @@ test('keeps an in-flight setting write from applying after a newer update', asyn
 
 test('continues with the latest setting write after an earlier write fails', async () => {
   const runUpdate = createSettingUpdateQueue()
-  const firstStarted = deferred()
-  const releaseFirst = deferred()
+  const firstStarted = Promise.withResolvers()
+  const releaseFirst = Promise.withResolvers()
   const appliedValues = []
 
   const first = runUpdate('scrollbarThumbWidth', async () => {
@@ -192,17 +162,7 @@ test('generated setting updaters report whether the write was saved and save eve
   let failWrites = false
   let editTimeSaved = Promise.resolve()
   const writes = []
-  const actions = vm.runInNewContext(`${generatedSettingActions}\nactions`, {
-    ...profileSettingsContext,
-    state: { uiScale: 100, theme: 'dark' },
-    settingsWithSideEffects: ['theme'],
-    sideEffectHandlers: { theme: () => {} },
-    defaultGetterId: id => `get${id}`,
-    defaultMutationId: id => `set${id}`,
-    defaultUpdaterId: id => `update${id}`,
-    defaultSideEffectsTriggerId: id => `trigger${id}`,
-    createSettingUpdateQueue,
-    settingWrites: createSettingWriteTracker(async () => undefined),
+  const { default: { actions } } = await loadSettings({
     saveSettingEdit: async (commit, id, save) => {
       await editTimeSaved
       return save()
@@ -217,17 +177,17 @@ test('generated setting updaters report whether the write was saved and save eve
   })
   const context = { commit () {}, dispatch () {}, state: {} }
 
-  assert.equal(await actions.updateuiScale(context, 125), true)
-  assert.equal(await actions.updatetheme(context, 'light'), true)
+  assert.equal(await actions.updateListType(context, 'list'), true)
+  assert.equal(await actions.updateMaxVideoPlaybackRate(context, 4), true)
   failWrites = true
-  assert.equal(await actions.updateuiScale(context, 150), false)
-  assert.equal(await actions.updatetheme(context, 'black'), false)
+  assert.equal(await actions.updateListType(context, 'grid'), false)
+  assert.equal(await actions.updateMaxVideoPlaybackRate(context, 5), false)
 
   // A newer update replaces the older one while the older one saves its edit
   // time. Otherwise the unchanged value would keep the newer edit time.
   failWrites = false
-  for (const [update, values] of [[actions.updateuiScale, [175, 200]], [actions.updatetheme, ['light', 'dark']]]) {
-    const release = deferred()
+  for (const [update, values] of [[actions.updateListType, ['list', 'grid']], [actions.updateMaxVideoPlaybackRate, [6, 7]]]) {
+    const release = Promise.withResolvers()
     editTimeSaved = release.promise
     writes.length = 0
     const older = update(context, values[0])
@@ -240,26 +200,18 @@ test('generated setting updaters report whether the write was saved and save eve
 })
 
 test('a setting saved by another window during this window\'s write shows the last saved value', async () => {
-  const saved = new Map([['theme', 'dark']])
+  const saved = new Map([['listType', 'grid']])
   const editTimes = new Map()
   let valueSavedWithoutEditTime = false
-  const settingWrites = createSettingWriteTracker(async id => saved.get(id))
-  const started = deferred()
-  const release = deferred()
-  const actions = vm.runInNewContext(`${generatedSettingActions}\nactions`, {
-    ...profileSettingsContext,
-    state: { theme: 'dark' },
-    settingsWithSideEffects: [],
-    defaultGetterId: id => `get${id}`,
-    defaultMutationId: id => `set${id}`,
-    defaultUpdaterId: id => `update${id}`,
-    createSettingUpdateQueue,
-    settingWrites,
+  const started = Promise.withResolvers()
+  const release = Promise.withResolvers()
+  const { default: { actions, mutations }, settingWrites, state } = await loadSettings({
     saveSettingEdit: (commit, id, save) => {
       editTimes.set(id, Date.now())
       return save()
     },
     DBSettingHandlers: {
+      findValue: async id => saved.get(id),
       upsert: async (id, value) => {
         valueSavedWithoutEditTime ||= !editTimes.has(id)
         saved.set(id, value)
@@ -267,21 +219,19 @@ test('a setting saved by another window during this window\'s write shows the la
         await release.promise
       },
     },
-    console,
   })
-  const settings = { theme: 'dark' }
-  const commit = (mutation, value) => { settings[mutation.slice(3)] = value }
-  const update = actions.updatetheme({ commit, dispatch () {} }, 'light')
+  const commit = (mutation, value) => mutations[mutation](state, value)
+  const update = actions.updateListType({ commit, dispatch () {}, state }, 'list')
   await started.promise
 
   // Another window saves its edit after this one, and its broadcast arrives before this write finishes.
-  saved.set('theme', 'black')
-  settingWrites.savedElsewhere('theme', value => { settings.theme = value })
-  settings.theme = 'black'
+  saved.set('listType', 'compact')
+  settingWrites.savedElsewhere('listType', value => { state.listType = value })
+  state.listType = 'compact'
   release.resolve()
 
   assert.equal(await update, true)
-  assert.equal(settings.theme, 'black')
+  assert.equal(state.listType, 'compact')
   // Another window must not receive the new value with the previous edit time.
   assert.equal(valueSavedWithoutEditTime, false)
 })
@@ -291,15 +241,13 @@ test('the last locale change wins when an earlier locale finishes loading later'
   const i18n = { global: { locale: { value: 'en-US' } } }
   const remembered = []
   const nativeLocales = []
-  const handlers = vm.runInNewContext(`({${settingsSection('  currentLocale:', '  defaultInvidiousInstance:')}})`, {
-    ...profileSettingsContext,
-    runLocaleChange: createSettingUpdateQueue(),
+  const { sideEffectHandlers: handlers } = await loadSettings({
     i18n,
     rememberStartupLocale: locale => remembered.push(locale),
     setNativeAppLocale: async locale => { nativeLocales.push(locale) },
     loadLocale: locale => {
       if (locale === 'en-US') return Promise.resolve()
-      const load = deferred()
+      const load = Promise.withResolvers()
       loads.set(locale, load)
       return load.promise
     },
@@ -327,26 +275,21 @@ test('the last locale change wins when an earlier locale finishes loading later'
 
 test('an ordered setting saved by another window before this window\'s write shows this window\'s value', async () => {
   const saved = new Map([['navigationItems', ['first']]])
-  const settingWrites = createSettingWriteTracker(async id => saved.get(id))
-  const started = deferred()
-  const release = deferred()
-  const updateOrderedSetting = vm.runInNewContext(`${settingsSection('const updateOptimisticSetting', 'const editSavedSetting')}\nupdateOrderedSetting`, {
-    ...profileSettingsContext,
-    createOptimisticSettingUpdater,
-    settingWrites,
-    defaultMutationId: id => `set${id}`,
+  const started = Promise.withResolvers()
+  const release = Promise.withResolvers()
+  const { settingWrites, updateOrderedSetting } = await loadSettings({
     saveSettingEdit: (commit, id, save) => save(),
     DBSettingHandlers: {
+      findValue: async id => saved.get(id),
       upsert: async (id, value) => {
         started.resolve()
         await release.promise
         saved.set(id, value)
       },
     },
-    console,
   })
   const settings = { navigationItems: ['first'] }
-  const commit = (mutation, value) => { settings[mutation.slice(3)] = value }
+  const commit = (mutation, value) => { settings[mutation.charAt(3).toLowerCase() + mutation.slice(4)] = value }
   const update = updateOrderedSetting(commit, settings, 'navigationItems', ['first', 'local'])
   await started.promise
 
@@ -362,18 +305,12 @@ test('an ordered setting saved by another window before this window\'s write sho
 
 test('list edits keep the entries other windows saved meanwhile', async () => {
   const saved = new Map([['followedRssFeeds', ['first', 'other']]])
-  const settingWrites = createSettingWriteTracker(async id => saved.get(id))
   let lock = Promise.resolve()
-  const started = deferred()
-  const release = deferred()
-  const updateSharedSetting = vm.runInNewContext(`${settingsSection('const editSavedSetting', 'let androidProxyUpdate')}\nupdateSharedSetting`, {
-    ...profileSettingsContext,
-    createSavedSettingEditor,
-    settingWrites,
-    defaultMutationId: id => `set${id}`,
+  const started = Promise.withResolvers()
+  const release = Promise.withResolvers()
+  const { updateSharedSetting } = await loadSettings({
     saveSettingEdit: (commit, id, save) => save(),
     withLock: (name, run) => (lock = lock.catch(() => {}).then(run)),
-    DEFAULT_SETTINGS: { followedRssFeeds: [] },
     DBSettingHandlers: {
       findValue: async id => saved.get(id),
       upsert: async (id, value) => {
@@ -384,12 +321,10 @@ test('list edits keep the entries other windows saved meanwhile', async () => {
         saved.set(id, value)
       },
     },
-    structuredClone,
-    console,
   })
   // This window hasn't received the other window's save yet.
   const settings = { followedRssFeeds: ['first'] }
-  const commit = (mutation, value) => { settings[mutation.slice(3)] = value }
+  const commit = (mutation, value) => { settings[mutation.charAt(3).toLowerCase() + mutation.slice(4)] = value }
   const add = id => updateSharedSetting(commit, settings, 'followedRssFeeds', ids => [...ids, id])
   const first = add('removed')
   await started.promise
@@ -464,15 +399,9 @@ test('edit times stay with their values when windows edit settings at once or a 
   const saved = new Map()
   const locks = new Map()
   let failEditTimes = false
-  const timestampSection = settingsSection('function updateSettingSyncTimestamp(', 'const settingWrites =') +
-    settingsSection('/**\n * Runs `persist` inside a lock all windows share', '/**\n * Applies `update` to the saved bookmarks')
-  const createWindow = () => {
+  const createWindow = async () => {
     const settings = { syncServerSettingUpdatedAt: {} }
-    const saveSettingEdit = vm.runInNewContext(`${timestampSection}\nsaveSettingEdit`, {
-      ...profileSettingsContext,
-      isSettingSyncable: id => ['baseTheme', 'listType'].includes(id),
-      isProfileSettingsId: id => id.startsWith('profileSettings-'),
-      CUSTOM_THEMES_SYNC_KEY: 'customThemes',
+    const { saveSettingEdit } = await loadSettings({
       // Every window shares the database and its locks.
       withLock: (name, callback) => {
         const run = (locks.get(name) ?? Promise.resolve()).then(() => callback())
@@ -488,28 +417,26 @@ test('edit times stay with their values when windows edit settings at once or a 
         },
       },
       console: { error () {} },
-      Map,
-      Date,
     })
     return {
       settings,
       save: (id, save, editedAt, parts) => saveSettingEdit((mutation, value) => { settings.syncServerSettingUpdatedAt = value }, id, save, editedAt, parts),
     }
   }
-  const first = createWindow()
-  const second = createWindow()
+  const first = await createWindow()
+  const second = await createWindow()
 
   await Promise.all([first.save('baseTheme', async () => {}, 1), second.save('listType', async () => {}, 2)])
 
   assert.deepEqual(saved.get('syncServerSettingUpdatedAt'), { baseTheme: 1, listType: 2 })
-  assert.deepEqual({ ...second.settings.syncServerSettingUpdatedAt }, { baseTheme: 1, listType: 2 })
+  assert.deepEqual(second.settings.syncServerSettingUpdatedAt, { baseTheme: 1, listType: 2 })
 
   // Sync must not count the unchanged value as a newer edit, even when both windows fail to save it.
   const fail = async () => { throw new Error('disk full') }
   await Promise.all([first.save('baseTheme', fail, 3), second.save('baseTheme', fail, 4)]
     .map(edit => assert.rejects(edit, /disk full/)))
   assert.deepEqual(saved.get('syncServerSettingUpdatedAt'), { baseTheme: 1, listType: 2 })
-  assert.deepEqual({ ...first.settings.syncServerSettingUpdatedAt }, { baseTheme: 1, listType: 2 })
+  assert.deepEqual(first.settings.syncServerSettingUpdatedAt, { baseTheme: 1, listType: 2 })
 
   // A profile's own settings save when each setting was edited with them.
   const car = 'profileSettings-636172'
@@ -526,54 +453,30 @@ test('edit times stay with their values when windows edit settings at once or a 
 
 /**
  * Loads `syncSettings` for the given synced settings.
- * @param {string | string[]} key
+ * @param {string[]} keys
  * @param {Record<string, unknown>} [defaults]
  * @param {ReturnType<typeof createSettingWriteTracker>} [settingWrites]
  */
-async function loadSyncSettings(key, defaults = {}, settingWrites = createSettingWriteTracker(async () => undefined)) {
-  const syncSource = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-  const context = vm.createContext({
-    ...profileSettingsContext,
+async function loadSyncSettings(keys, defaults = {}, settingWrites = createSettingWriteTracker(async () => undefined)) {
+  return (await loadSyncServer({
     DEFAULT_SETTINGS: defaults,
-    settingEditedBetween,
-    areSyncSettingValuesEqual,
-    mergeSettingEntry,
-    mergeSettingItemsEntry,
-    isListSetting,
-    ...settingPlaylistIds,
-    mergeSettingListEntry,
-    mergeProfileSettingsEntry,
-    profileSettingTimesOf,
-    migrateLegacySyncedSettings,
-    resolveMergedThemeEntry,
-    CUSTOM_THEMES_SYNC_KEY: 'customThemes',
-    SUBSCRIPTION_CHANNEL_SETTINGS_SYNC_KEY: 'subscriptionChannelSettings',
-    PLAYLIST_PREFERENCES_SYNC_KEYS: ['playlistPreferences', 'playlistWatchedThresholds', 'playlistAudioOnly', 'playlistMusicMode'],
-    normalizeCustomThemes: value => value,
-    getSyncableSettingKeys: () => [key].flat(),
-    isSettingSyncEnabled: () => false,
+    getSyncableSettingKeys: () => keys,
     settingWritesSettled: () => settingWrites.settled(),
-    deepCopy: structuredClone,
-  })
-  vm.runInContext(syncSource
-    .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-    .replace(/^export \{[\s\S]*?\}\n/gm, '')
-    .replace(/^export (?=(async )?(function|class|const))/gm, ''), context)
-  return context.syncSettings
+  })).syncSettings
 }
 
 test('settings sync waits for an optimistic edit to save its edit time', async () => {
   // A setting that syncs as one value, which the later edit time decides
   const key = 'userPlaylistsSortBy'
   const settingWrites = createSettingWriteTracker(async () => undefined)
-  const syncSettings = await loadSyncSettings(key, {}, settingWrites)
+  const syncSettings = await loadSyncSettings([key], {}, settingWrites)
 
   const now = Date.now()
   const previous = { [key]: { key, value: 'first', updatedAt: now - 2000 } }
   const settings = { [key]: 'first', syncServerSettingUpdatedAt: { [key]: now - 2000 }, syncServerSettingsExcluded: [], ...SYNC_OPTIONS }
   const dispatched = []
   const store = {
-    state: { settings, profiles: { profileList: [] }, utils: { customThemes: [] } },
+    state: { settings, profiles: { profileList: [{ subscriptions: [] }] }, utils: { customThemes: [] } },
     dispatch: async (action, value) => { dispatched.push([action, value]) },
   }
   // Another device edited the list after the last sync but before this window's edit.
@@ -582,7 +485,7 @@ test('settings sync waits for an optimistic edit to save its edit time', async (
     async getSettings() { return this.entries },
     async putSettings(value) { this.entries = value },
   }
-  const release = deferred()
+  const release = Promise.withResolvers()
   const update = createOptimisticSettingUpdater()
   const edit = settingWrites.track(key, () => update(key, 'local', {
     read: () => settings[key],
@@ -603,7 +506,7 @@ test('settings sync waits for an optimistic edit to save its edit time', async (
 
 test('an untouched default stays off the server, so another device\'s edit before its first sync survives', async () => {
   const key = 'playlistGroups'
-  const syncSettings = await loadSyncSettings(key, { [key]: [] })
+  const syncSettings = await loadSyncSettings([key], { [key]: [] })
   const client = {
     entries: [],
     async getSettings() { return this.entries },
@@ -615,7 +518,7 @@ test('an untouched default stays off the server, so another device\'s edit befor
     return {
       dispatched,
       store: {
-        state: { settings, profiles: { profileList: [] }, utils: { customThemes: [] }, playlists: { playlists: [] } },
+        state: { settings, profiles: { profileList: [{ subscriptions: [] }] }, utils: { customThemes: [] }, playlists: { playlists: [] } },
         dispatch: async (action, update) => {
           settings[key] = typeof update === 'function' ? update(settings[key]) : update
           dispatched.push([action, settings[key]])
@@ -671,7 +574,7 @@ test('an untouched default that older versions derive from a shared setting is s
     ...SYNC_OPTIONS,
   }
   const store = {
-    state: { settings, profiles: { profileList: [] }, utils: { customThemes: [] } },
+    state: { settings, profiles: { profileList: [{ subscriptions: [] }] }, utils: { customThemes: [] } },
     dispatch: async (action, update) => { dispatched.push([action, update]) },
   }
 
@@ -685,26 +588,22 @@ test('an untouched default that older versions derive from a shared setting is s
 })
 
 test('the sync server snapshot loads on first use, and a value committed meanwhile wins', async () => {
-  const source = settingsSection('let syncServerSnapshotLoaded', '  setPreferredCaptionLocale:')
   const reads = []
-  const context = vm.createContext({
-    DEFAULT_SETTINGS: { syncServerSnapshot: '{}' },
+  const settings = await loadSettings({
     DBSettingHandlers: {
       findValue: id => {
-        const read = deferred()
+        const read = Promise.withResolvers()
         reads.push({ id, ...read })
         return read.promise
       },
     },
   })
-  vm.runInContext(source.replaceAll('export async function', 'async function').replace('export function', 'function') + '}', context)
-  const state = { syncServerSnapshot: '{}' }
-  const load = vm.runInContext('whenSyncServerSnapshotLoaded', context)
-  const commit = value => vm.runInContext('customMutations', context).setSyncServerSnapshot(state, value)
+  const { state, whenSyncServerSnapshotLoaded: load } = settings
+  const commit = value => settings.default.mutations.setSyncServerSnapshot(state, value)
 
   await load()
   assert.equal(reads.length, 0, 'nothing loads before the settings did')
-  vm.runInContext('commitLoadedSyncServerSnapshot = value => setSnapshot(value)', Object.assign(context, { setSnapshot: commit }))
+  settings.commitLoadedSyncServerSnapshot = commit
 
   const first = load()
   const second = load()
@@ -717,7 +616,7 @@ test('the sync server snapshot loads on first use, and a value committed meanwhi
   assert.equal(reads.length, 1, 'later syncs use the loaded value')
 
   // A fresh start, where a disconnect saves an empty snapshot before the read returns.
-  vm.runInContext('syncServerSnapshotLoaded = false', context)
+  settings.syncServerSnapshotLoaded = false
   const pending = load()
   commit('{}')
   reads[1].resolve('{"stale":true}')
@@ -741,7 +640,7 @@ test('settings that name playlists name them the same way on every device', asyn
       dispatched,
       state,
       store: {
-        state: { settings: state, profiles: { profileList: [] }, utils: { customThemes: [] }, playlists: { playlists } },
+        state: { settings: state, profiles: { profileList: [{ subscriptions: [] }] }, utils: { customThemes: [] }, playlists: { playlists } },
         dispatch: async (action, update) => {
           const key = action.charAt(6).toLowerCase() + action.slice(7)
           state[key] = typeof update === 'function' ? update(state[key]) : update

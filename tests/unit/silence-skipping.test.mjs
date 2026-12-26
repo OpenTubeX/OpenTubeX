@@ -7,6 +7,7 @@ import {
   releaseAnalysisSegmentsBefore,
   useSilenceSkipping
 } from '../../src/renderer/components/FtShakaVideoPlayer/opentubex/useSilenceSkipping.js'
+import { stubGlobals } from '../helpers/globals.mjs'
 
 test('rejects late responses from an earlier presentation', () => {
   const tracker = createRequestPresentationTracker()
@@ -22,8 +23,6 @@ test('rejects late responses from an earlier presentation', () => {
 })
 
 function analysisFixture (t, { standard = false, managed = false, enabled = true, video = null } = {}) {
-  const previous = Object.fromEntries(['MediaSource', 'ManagedMediaSource', 'AudioContext', 'document', 'requestAnimationFrame', 'cancelAnimationFrame'].map(key =>
-    [key, Object.getOwnPropertyDescriptor(globalThis, key)]))
   const sources = []
   const audioElements = []
   const appended = []
@@ -48,49 +47,52 @@ function analysisFixture (t, { standard = false, managed = false, enabled = true
     }
   }
   const node = () => ({ connect () {}, disconnect () {} })
-  globalThis.AudioContext = class {
-    destination = {}
-    state = 'running'
-    constructor () { contexts.push(this) }
-    resume () {
-      this.state = 'running'
-      return Promise.resolve()
-    }
-
-    suspend () {
-      this.state = 'suspended'
-      return Promise.resolve()
-    }
-
-    close () { return Promise.resolve() }
-    createMediaElementSource = node
-    createGain = () => ({ ...node(), gain: { value: 1 } })
-    createChannelSplitter = () => ({ ...node(), numberOfOutputs: 2 })
-    createAnalyser = () => ({ ...node(), fftSize: 32 })
-  }
   class ManagedSource extends Source {}
-  globalThis.MediaSource = standard ? Source : undefined
-  globalThis.ManagedMediaSource = managed ? ManagedSource : undefined
-  globalThis.requestAnimationFrame = () => 1
-  globalThis.cancelAnimationFrame = () => {}
-  globalThis.document = {
-    createElement (tag) {
-      assert.equal(tag, 'audio')
-      const audio = Object.assign(new EventTarget(), {
-        buffered: { length: 0 },
-        paused: true,
-        play () {
-          this.paused = false
-          return Promise.resolve()
-        },
-        pause () { this.paused = true },
-        load () {},
-        removeAttribute () {},
-      })
-      audioElements.push(audio)
-      return audio
+  t.after(() => app.unmount())
+  stubGlobals(t, {
+    AudioContext: class {
+      destination = {}
+      state = 'running'
+      constructor () { contexts.push(this) }
+      resume () {
+        this.state = 'running'
+        return Promise.resolve()
+      }
+
+      suspend () {
+        this.state = 'suspended'
+        return Promise.resolve()
+      }
+
+      close () { return Promise.resolve() }
+      createMediaElementSource = node
+      createGain = () => ({ ...node(), gain: { value: 1 } })
+      createChannelSplitter = () => ({ ...node(), numberOfOutputs: 2 })
+      createAnalyser = () => ({ ...node(), fftSize: 32 })
     },
-  }
+    MediaSource: standard ? Source : undefined,
+    ManagedMediaSource: managed ? ManagedSource : undefined,
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame: () => {},
+    document: {
+      createElement (tag) {
+        assert.equal(tag, 'audio')
+        const audio = Object.assign(new EventTarget(), {
+          buffered: { length: 0 },
+          paused: true,
+          play () {
+            this.paused = false
+            return Promise.resolve()
+          },
+          pause () { this.paused = true },
+          load () {},
+          removeAttribute () {},
+        })
+        audioElements.push(audio)
+        return audio
+      },
+    },
+  })
   t.mock.method(URL, 'createObjectURL', () => 'blob:analysis-fixture')
   t.mock.method(URL, 'revokeObjectURL', () => {})
   let analysis
@@ -103,13 +105,6 @@ function analysisFixture (t, { standard = false, managed = false, enabled = true
     },
   })
   app.mount({})
-  t.after(() => {
-    app.unmount()
-    for (const [key, descriptor] of Object.entries(previous)) {
-      if (descriptor) Object.defineProperty(globalThis, key, descriptor)
-      else delete globalThis[key]
-    }
-  })
   function response (segment, bytes = [1, 2, 3]) {
     const context = { stream: { id: 1, type: 'audio', mimeType: 'audio/mp4', codecs: 'mp4a.40.2' }, segment }
     analysis.handleSegmentRequest(context)

@@ -8,7 +8,11 @@ globalThis.KeyboardEvent = class extends Event {
     this.key = init.key
   }
 }
-globalThis.window = Object.assign(new EventTarget(), { setTimeout, clearTimeout })
+globalThis.window = Object.assign(new EventTarget(), {
+  // Looked up on each call, as a test mocks them
+  setTimeout: (...args) => setTimeout(...args),
+  clearTimeout: id => clearTimeout(id),
+})
 globalThis.Node = class {}
 
 const { HOLD_TO_UNLOCK_MS, useTouchControlsLock } = await import('../../src/renderer/components/FtShakaVideoPlayer/opentubex/useTouchControlsLock.js')
@@ -49,9 +53,8 @@ function setup() {
   return { available, button, calls, dispatch, lock, pageListener, dispose: () => scope.stop() }
 }
 
-const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
-
-test('locked touch controls swallow touches and back until the unlock button is held', async () => {
+test('locked touch controls swallow touches and back until the unlock button is held', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const { calls, dispatch, dispose, lock, pageListener } = setup()
   lock.lockTouchControls()
   await nextTick()
@@ -59,7 +62,7 @@ test('locked touch controls swallow touches and back until the unlock button is 
   lock.unlockButtonShown.value = false
 
   dispatch('pointerdown')
-  await wait(HOLD_TO_UNLOCK_MS + 50)
+  t.mock.timers.tick(HOLD_TO_UNLOCK_MS)
   assert.equal(lock.touchControlsLocked.value, true, 'a hidden unlock button cannot be held')
   dispatch('pointerup')
   assert.equal(dispatch('touchmove'), false, 'panels must not scroll')
@@ -76,12 +79,12 @@ test('locked touch controls swallow touches and back until the unlock button is 
   dispatch('click')
   dispatch('pointerdown')
   dispatch('pointermove', OFF_BUTTON)
-  await wait(HOLD_TO_UNLOCK_MS + 50)
+  t.mock.timers.tick(HOLD_TO_UNLOCK_MS)
   dispatch('pointerup', OFF_BUTTON)
   assert.equal(lock.touchControlsLocked.value, true)
 
   dispatch('pointerdown')
-  await wait(HOLD_TO_UNLOCK_MS + 50)
+  t.mock.timers.tick(HOLD_TO_UNLOCK_MS)
   assert.equal(lock.touchControlsLocked.value, false)
   assert.deepEqual(calls, ['lock', 'unlock'])
   // The rest of the hold does not reach the unlocked player.

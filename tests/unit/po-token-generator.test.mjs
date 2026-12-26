@@ -7,21 +7,15 @@ import test from 'node:test'
 import vm from 'node:vm'
 import { rspack } from '@rspack/core'
 import botGuardConfig from '../../_scripts/rspack/botGuardScript.config.js'
-import { isAttestedPoToken, mintAttestedPoToken } from '../../src/main/attestedPoToken.js'
-import { withTimeout } from '../../src/sharedUtils.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = (await readFile(new URL('../../src/main/poTokenGenerator.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '')
-  .replaceAll('export function ', 'function ')
+/** @param {Record<string, any>} [stand] */
+const loadGenerator = stand => loadModule('src/main/poTokenGenerator.js', stand)
 
 test('PO token generation preserves replacement sequences in YouTube JSON arguments', async () => {
   let received
   let closed = false
-  const generate = vm.runInNewContext(`${source}
-    theSession = { async setProxy() {}, async closeAllConnections() {}, async clearData() {} };
-    cachedScript = 'capture(FT_PARAMS)';
-    attest
-  `, {
+  const generator = await loadGenerator({
     BaseWindow: class {
       contentView = { addChildView() {} }
       once() {}
@@ -43,11 +37,12 @@ test('PO token generation preserves replacement sequences in YouTube JSON argume
 
       setBounds() {}
     },
-    withTimeout: promise => promise,
   })
+  generator.theSession = { async setProxy() {}, async closeAllConnections() {}, async clearData() {} }
+  generator.cachedScript = 'capture(FT_PARAMS)'
   const data = { text: "$& $$ $` $'", nested: ['quotes " and \\'] }
   const json = JSON.stringify(data)
-  assert.equal(await generate('abcdefghijk', json, json, json), 'token')
+  assert.equal(await generator.attest('abcdefghijk', json, json, json), 'token')
   assert.deepEqual(JSON.parse(JSON.stringify(received)), ['abcdefghijk', data, data, data])
   assert.equal(closed, true)
 })
@@ -58,7 +53,7 @@ const pending = 'p'.repeat(124)
 /**
  * @param {{ attest: () => string, mint?: () => string, validForSecs?: number | null, clearData?: () => Promise<void> }} botGuard
  */
-function load({ attest, mint = () => attested, validForSecs = 600, clearData = async () => {}, windowCount = 1 }) {
+async function load({ attest, mint = () => attested, validForSecs = 600, clearData = async () => {}, windowCount = 1 }) {
   const views = []
   const hosts = []
   const proxies = []
@@ -127,29 +122,20 @@ function load({ attest, mint = () => attested, validForSecs = 600, clearData = a
       await clearData()
     },
   }
-  const { generatePoToken, mintPoTokenFromAttestation, discardPoTokenAttestation } = vm.runInNewContext(`${source}\n({ generatePoToken, mintPoTokenFromAttestation, discardPoTokenAttestation })`, {
+  const { generatePoToken, mintPoTokenFromAttestation, discardPoTokenAttestation } = await loadGenerator({
     session: { fromPartition: () => theSession, defaultSession: { getUserAgent: () => 'agent' } },
     app,
     BaseWindow,
     BrowserWindow,
     WebContentsView,
     readFile: async () => 'function bg(){}export{bg as default};',
-    join: (...parts) => parts.join('/'),
-    isAttestedPoToken,
-    mintAttestedPoToken,
     disableSpellChecker() {},
-    withTimeout,
-    process: { env: {} },
-    __dirname: '',
     // Expiry timers must not keep the test process alive
     setTimeout: (callback, delay) => {
       const timer = setTimeout(callback, delay)
       timer.unref?.()
       return timer
     },
-    clearTimeout,
-    Date,
-    console,
   })
   const generate = proxyUrl => generatePoToken('videoId', '{}', '{}', '{}', proxyUrl)
   const mintOnly = proxyUrl => mintPoTokenFromAttestation('videoId', proxyUrl)
@@ -157,7 +143,7 @@ function load({ attest, mint = () => attested, validForSecs = 600, clearData = a
 }
 
 test('later tokens reuse the attestation', async () => {
-  const { generate, views, cleanups } = load({ attest: () => attested, mint: () => 'm'.repeat(120) })
+  const { generate, views, cleanups } = await load({ attest: () => attested, mint: () => 'm'.repeat(120) })
   assert.equal(await generate(), attested)
   assert.equal(await generate(), 'm'.repeat(120))
   assert.equal(views.length, 1)
@@ -167,7 +153,7 @@ test('later tokens reuse the attestation', async () => {
 
 test('minting without BotGuard needs an attestation', async () => {
   let mints = 0
-  const { generate, mintOnly, views } = load({ attest: () => attested, mint: () => ++mints === 1 ? 'm'.repeat(120) : pending })
+  const { generate, mintOnly, views } = await load({ attest: () => attested, mint: () => ++mints === 1 ? 'm'.repeat(120) : pending })
   assert.equal(await mintOnly(), null)
   assert.equal(views.length, 0, 'A mint-only request must not run BotGuard')
   await generate()
@@ -183,7 +169,7 @@ test('minting without BotGuard needs an attestation', async () => {
 
 test('minting does not wait for a BotGuard run in progress', async () => {
   let finishAttestation
-  const { generate, mintOnly } = load({ attest: () => new Promise(resolve => { finishAttestation = resolve }) })
+  const { generate, mintOnly } = await load({ attest: () => new Promise(resolve => { finishAttestation = resolve }) })
   const attesting = generate()
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(await mintOnly(), null)
@@ -193,7 +179,7 @@ test('minting does not wait for a BotGuard run in progress', async () => {
 
 test('an attestation that mints a token pending attestation is replaced', async () => {
   const attestations = [pending, attested]
-  const { generate, views, cleanups } = load({ attest: () => attestations.shift() })
+  const { generate, views, cleanups } = await load({ attest: () => attestations.shift() })
   assert.equal(await generate(), attested)
   assert.equal(views.length, 2)
   assert.equal(views[0].closed, true)
@@ -204,7 +190,7 @@ test('an attestation that mints a token pending attestation is replaced', async 
 
 test('a failed mint attests again', async () => {
   let mints = 0
-  const { generate, views } = load({
+  const { generate, views } = await load({
     attest: () => attested,
     mint: () => {
       if (++mints === 1) throw new Error('destroyed')
@@ -219,7 +205,7 @@ test('a failed mint attests again', async () => {
 
 test('an expired attestation attests again', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 0 })
-  const { generate, views } = load({ attest: () => attested, validForSecs: 60 })
+  const { generate, views } = await load({ attest: () => attested, validForSecs: 60 })
   await generate()
   t.mock.timers.tick(60_000)
   await generate()
@@ -229,7 +215,7 @@ test('an expired attestation attests again', async (t) => {
 
 test('an expired attestation is released without another token', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
-  const { generate, views, cleanups } = load({ attest: () => attested, validForSecs: 60 })
+  const { generate, views, cleanups } = await load({ attest: () => attested, validForSecs: 60 })
   await generate()
   t.mock.timers.tick(60_000)
   await new Promise(resolve => setImmediate(resolve))
@@ -239,7 +225,7 @@ test('an expired attestation is released without another token', async (t) => {
 
 test('the attestation lifetime counts from before the BotGuard run', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
-  const { generate, views } = load({
+  const { generate, views } = await load({
     attest: () => {
       t.mock.timers.tick(10_000)
       return attested
@@ -254,7 +240,7 @@ test('the attestation lifetime counts from before the BotGuard run', async (t) =
 
 test('a token requested as the attestation expires keeps its replacement', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 })
-  const { generate, views } = load({ attest: () => attested, validForSecs: 60 })
+  const { generate, views } = await load({ attest: () => attested, validForSecs: 60 })
   await generate()
   t.mock.timers.tick(59_999)
   const token = generate()
@@ -267,7 +253,7 @@ test('a token requested as the attestation expires keeps its replacement', async
 
 test('a failed session cleanup does not fail the token', async () => {
   const attestations = [pending, attested]
-  const { generate } = load({
+  const { generate } = await load({
     attest: () => attestations.shift(),
     clearData: async () => { throw new Error('cleanup failed') },
   })
@@ -275,7 +261,7 @@ test('a failed session cleanup does not fail the token', async () => {
 })
 
 test('an attestation without a lifetime is not kept', async () => {
-  const { generate, views, cleanups } = load({ attest: () => attested, validForSecs: null })
+  const { generate, views, cleanups } = await load({ attest: () => attested, validForSecs: null })
   await generate()
   await generate()
   assert.equal(views.length, 2)
@@ -285,7 +271,7 @@ test('an attestation without a lifetime is not kept', async () => {
 
 test('the BotGuard view and its hidden window close with the last app window', async () => {
   // The hidden window would keep window-all-closed from firing, so the app would not quit
-  const { generate, mintOnly, views, hosts, windows } = load({ attest: () => attested, windowCount: 2 })
+  const { generate, mintOnly, views, hosts, windows } = await load({ attest: () => attested, windowCount: 2 })
   await generate()
   assert.equal(hosts[0].view, views[0])
   windows[0].close()
@@ -301,7 +287,7 @@ test('the BotGuard view and its hidden window close with the last app window', a
 
 test('closing the hidden window closes its BotGuard view', async () => {
   // Quitting closes every window, and the view must not outlive its native view
-  const { generate, views, hosts } = load({ attest: () => attested })
+  const { generate, views, hosts } = await load({ attest: () => attested })
   await generate()
   hosts[0].destroy()
   assert.equal(views[0].closed, true)
@@ -310,18 +296,18 @@ test('closing the hidden window closes its BotGuard view', async () => {
 })
 
 test('disabling the proxy restores the default route for the next attestation', async () => {
-  const { generate, views, proxies } = load({ attest: () => attested })
+  const { generate, views, proxies } = await load({ attest: () => attested })
   await generate('socks5://127.0.0.1:9050')
   await generate(undefined)
   assert.equal(views.length, 2, 'a proxy change replaces the attestation')
-  assert.deepEqual(JSON.parse(JSON.stringify(proxies)), [{ proxyRules: 'socks5://127.0.0.1:9050' }, { mode: 'system' }])
+  assert.deepEqual(proxies, [{ proxyRules: 'socks5://127.0.0.1:9050' }, { mode: 'system' }])
 })
 
 test('a discarded attestation is not reused on the same proxy URL, even one still being made', async () => {
   // A recovery script can change the IP address behind an unchanged proxy URL
   const proxy = 'socks5://127.0.0.1:25344'
   let finishAttestation
-  const { generate, mintOnly, discard, views } = load({
+  const { generate, mintOnly, discard, views } = await load({
     attest: () => views.length === 1 ? new Promise(resolve => { finishAttestation = resolve }) : attested,
   })
   const attesting = generate(proxy)
@@ -348,7 +334,7 @@ async function buildBotGuardCall(t) {
   })
   assert.ok(!stats.hasErrors(), stats.toString('errors-only'))
 
-  const toBotGuardCall = vm.runInNewContext(`${source}\ntoBotGuardCall`)
+  const { toBotGuardCall } = await loadGenerator()
   return toBotGuardCall(await readFile(join(directory, 'botGuardScript.js'), 'utf8'))
 }
 

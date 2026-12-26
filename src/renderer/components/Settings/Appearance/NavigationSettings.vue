@@ -45,7 +45,7 @@
         />
       </template>
       <FtSettingSwitchRow
-        v-if="IS_CAPACITOR"
+        v-if="usesMobilePlayer"
         setting="alwaysShowMobileSearchBar"
         :title="$t('Settings.Theme Settings.Always Show Mobile Search Bar')"
         :icon="['fas', 'magnifying-glass']"
@@ -81,6 +81,7 @@ import FtSlider from '../../FtSlider/FtSlider.vue'
 import InterfaceCustomizer from './InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
+import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
 
 const { t } = useI18n()
 

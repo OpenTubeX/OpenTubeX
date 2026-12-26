@@ -9,6 +9,7 @@ import {
   parseAiSlopList,
   saveCachedAiSlopList
 } from '../../src/renderer/helpers/aiSlopList.js'
+import { memoryStorage } from '../helpers/globals.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
 import { loadLocalApi } from '../helpers/local-api.mjs'
 
@@ -19,11 +20,7 @@ const { parseLocalWatchNextVideo } = await loadLocalApi()
 
 function useLocalStorage(entries = {}) {
   const values = new Map(Object.entries(entries))
-  globalThis.localStorage = {
-    getItem: key => values.get(key) ?? null,
-    setItem: (key, value) => values.set(key, value),
-    removeItem: key => values.delete(key)
-  }
+  globalThis.localStorage = memoryStorage(values)
   return values
 }
 
@@ -163,8 +160,7 @@ test('restores cached lists and ignores malformed caches', () => {
 test('coming back online during a failing download retries once it settles', async () => {
   const listeners = {}
   const eventTarget = { addEventListener: (type, listener) => { listeners[type] = listener } }
-  let failFirstDownload
-  const firstDownload = new Promise((resolve, reject) => { failFirstDownload = reject })
+  const { promise: firstDownload, reject: failFirstDownload } = Promise.withResolvers()
   firstDownload.catch(() => {})
   let fetches = 0
   const { default: module } = await loadModule('src/renderer/store/modules/ai-slop-list.js', {

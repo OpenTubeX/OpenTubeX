@@ -3,14 +3,16 @@ import test from 'node:test'
 
 import { DEFAULT_CONTROL_BAR_BUTTONS } from '../../src/renderer/helpers/controlBarButtons.js'
 import { getDefaultPlayerMenuControls, withoutControlBarButtons } from '../../src/renderer/helpers/playerMenuControls.js'
+import { mountComponent } from '../helpers/mount-component.mjs'
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-async function controls({ props = {}, overflow = false, controlBarButtons = DEFAULT_CONTROL_BAR_BUTTONS, hidden = [], menuOrder = getDefaultPlayerMenuControls(false), screenshot = false, mobile = false } = {}) {
-  const player = await runPlayerComposables(['usePlayerUiConfiguration'], {
+async function controls({ props = {}, seekingIsPossible = { value: true }, live = false, quickSpeedBar = false, overflow = false, controlBarButtons = DEFAULT_CONTROL_BAR_BUTTONS, hidden = [], menuOrder = getDefaultPlayerMenuControls(false), screenshot = false, mobile = false } = {}) {
+  const player = await runPlayerComposables(['usePlayerPlaybackRate', 'usePlayerUiConfiguration'], {
     props: { captions: [], chapters: [], format: 'dash', autoplayPossible: true, theatrePossible: true, playbackEngine: 'yt-dlp', manifestMimeType: 'application/dash+xml', ...props },
     localCaptions: { value: [] },
     onlyUseOverFlowMenu: { value: overflow },
-    showPlaybackRateControls: { value: true },
+    seekingIsPossible,
+    isLive: { value: live },
     isMobilePlayer: () => mobile,
     store: {
       getters: {
@@ -18,6 +20,7 @@ async function controls({ props = {}, overflow = false, controlBarButtons = DEFA
         getEnableScreenshot: screenshot,
         getHiddenPlayerMenuControls: withoutControlBarButtons(hidden, controlBarButtons),
         getPlayerMenuControls: menuOrder,
+        getUseQuickPlaybackSpeedBar: quickSpeedBar,
       },
     },
   })
@@ -121,3 +124,23 @@ test('the compact controls of phones keep the chapters out of the menu', async (
   assert.ok(removed.overflowMenuButtons.includes('ft_chapters'))
   assert.ok(removed.overflowMenuButtons.includes('ft_picture_in_picture'))
 })
+
+const HLS = 'application/x-mpegurl'
+for (const [label, props, expected, overflow] of [
+  ['DVR livestream or premiere', { isLive: true, isLiveDvrEnabled: true }, true, false],
+  ['DVR livestream or premiere', { isLive: true, isLiveDvrEnabled: true }, true, true],
+  ['HLS DVR without metadata', { isLive: true, manifestMimeType: HLS, manifestSrc: 'https://example.com/playlist_type/DVR/live.m3u8' }, true, false],
+  ['live DASH without DVR metadata', { isLive: true }, false, false],
+  ['Shaka-detected live playback without live metadata', { isLive: false, manifestMimeType: HLS, manifestSrc: 'https://example.com/live.m3u8' }, false, false],
+]) {
+  test(`${label}: playback speed controls with overflow=${overflow}`, async () => {
+    const { bindings: { seekingIsPossible } } = await mountComponent('src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', {
+      props: { captions: [], chapters: [], format: 'dash', playbackEngine: 'yt-dlp', manifestMimeType: 'application/dash+xml', ...props },
+      stand: { onMounted() {}, store: { getters: {} } },
+      load: { shallow: true },
+    })
+    const config = await controls({ props, seekingIsPossible, live: true, quickSpeedBar: true, overflow })
+    assert.equal(config.overflowMenuButtons.includes('playback_rate'), expected)
+    assert.equal(config.controlPanelElements.includes('ft_quick_playback_rate_bar'), expected && !overflow)
+  })
+}

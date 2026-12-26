@@ -1,7 +1,10 @@
-import { createInternetConnectivity, createInternetProbe, INTERNET_CHECK_URL } from '../../src/renderer/helpers/internetConnectivity.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
+
+import { INTERNET_CHECK_URL } from '../../src/renderer/helpers/internetConnectivity.js'
 import { createNetworkRecovery, isRecoverableNetworkError } from '../../src/renderer/helpers/networkRecovery.js'
+import { loadModules } from '../helpers/load-module.mjs'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 const flush = async () => { for (let i = 0; i < 50; i++) await Promise.resolve() }
 function setup(t, online = true) {
@@ -176,53 +179,24 @@ test('non-idempotent operations wait offline but are never automatically replaye
 })
 
 async function loadAppNetwork(t, fetch, nativeRequest, options = {}, localNetworkAccess) {
-  const { readFile } = await import('node:fs/promises')
-  const { default: vm } = await import('node:vm')
-  const { BROKEN_CONNECTION_ERROR, classifyRequestFailure } = await import('../../src/renderer/helpers/api/requestDiagnostics.js')
-  const { createAbortError } = await import('../../src/renderer/helpers/api/requestErrors.js')
-  const { waitForRequest } = await import('../../src/renderer/helpers/api/requestWait.js')
   const window = new EventTarget()
   window.fetch = fetch
-  const context = vm.createContext({
-    createInternetConnectivity,
-    createInternetProbe,
-    INTERNET_CHECK_URL,
+  const navigator = { onLine: true }
+  const plugin = { request: nativeRequest, abort: async () => {} }
+  const [networkRecovery, { capacitorHttpFetch }] = await loadModules(['src/renderer/helpers/networkRecovery.js', 'src/renderer/helpers/api/capacitor-http.js'], {
     isAppHidden: () => false,
-    options,
     window,
-    navigator: { onLine: true },
+    navigator,
     location: { href: 'https://localhost/', origin: 'https://localhost' },
     process: { env: { IS_IOS: false, IS_CAPACITOR: !!localNetworkAccess, IS_ANDROID: !!localNetworkAccess } },
     ensureAndroidLocalNetworkAccess: localNetworkAccess,
-    BROKEN_CONNECTION_ERROR,
-    classifyRequestFailure,
-    createAbortError,
-    waitForRequest,
-    CapacitorHttp: { request: nativeRequest },
-    registerPlugin: () => ({ request: nativeRequest, abort: async () => {} }),
-    registerPluginOnce: () => ({ request: nativeRequest, abort: async () => {} }),
-    crypto: globalThis.crypto,
-    AbortController,
-    AbortSignal,
-    DOMException,
-    EventTarget,
-    CustomEvent,
-    Request,
-    Response,
-    Headers,
-    URL,
-    URLSearchParams,
-    setTimeout,
-    clearTimeout,
+    CapacitorHttp: plugin,
+    registerPluginOnce: () => plugin,
   })
-  for (const file of ['networkRecovery.js', 'api/capacitor-http.js']) {
-    const source = (await readFile(new URL(`../../src/renderer/helpers/${file}`, import.meta.url), 'utf8'))
-      .replace(/^import .* from .*\n/gm, '').replace(/^export /gm, '')
-    vm.runInContext(source, context)
-  }
-  vm.runInContext('installNetworkFetch(options); globalThis.nativeFetch = capacitorHttpFetch; globalThis.recovery = appRecovery;', context)
-  t.after(() => context.recovery.dispose())
-  return context
+  networkRecovery.installNetworkFetch(options)
+  const { appRecovery, isRecoverableNetworkError, waitUntilReachable, withoutNetworkRecovery } = networkRecovery
+  t.after(() => appRecovery.dispose())
+  return { window, navigator, nativeFetch: capacitorHttpFetch, recovery: appRecovery, isRecoverableNetworkError, waitUntilReachable, withoutNetworkRecovery }
 }
 
 test('a pending WebView request keeps its combined abort signal alive', async t => {
@@ -249,26 +223,14 @@ test('a pending WebView request keeps its combined abort signal alive', async t 
 })
 
 test('an interrupted chat response body preserves the session and later permanent errors remain actionable', async () => {
-  const { readFile } = await import('node:fs/promises')
-  const { default: vm } = await import('node:vm')
-  const source = await readFile(new URL('../../src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue', import.meta.url), 'utf8')
-  const start = source.indexOf('function handleError(error) {')
-  const end = source.indexOf('\n}', start) + '\n}'.length
   let body
   const response = new Response(new ReadableStream({ start(controller) { body = controller } }))
   const reading = response.json().catch(error => error)
   body.error(new TypeError('Failed to fetch'))
   const error = await reading
   let ended = false
-  const hasError = { value: false }
-  const handleError = vm.runInNewContext(`${source.slice(start, end)}\nhandleError`, {
-    isRecoverableNetworkError,
-    handleEnd: () => { ended = true },
-    console: { error() {} },
-    hasError,
-    chatFailed: { value: false },
-    errorMessage: { value: '' },
-    isLoading: { value: false }
+  const { handleError, hasError } = await setUpComponent('src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue', {
+    stand: { console: { error() {} }, handleEnd: () => { ended = true }, isRecoverableNetworkError },
   })
   handleError(error)
   assert.equal(ended, false, 'a body-read network failure must leave the session available for its next poll')
@@ -568,9 +530,7 @@ test('delegated subscription transport retains browser CORS classification', asy
   const release = app.recovery.delegateRequests(controller.signal)
   t.after(release)
   const error = await app.window.fetch('https://invidious.example/feed/channel/test', { signal: controller.signal }).catch(error => error)
-  const { default: vm } = await import('node:vm')
-  app.requestError = error
-  assert.equal(vm.runInContext('isRecoverableNetworkError(requestError)', app), false)
+  assert.equal(app.isRecoverableNetworkError(error), false)
   assert.equal(app.recovery.state, 'online')
 })
 

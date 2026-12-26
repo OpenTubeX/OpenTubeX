@@ -2,15 +2,24 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { createSerialQueue } from '../../src/serialQueue.js'
 import { getPinnedFfmpegBuild, verifyPinnedFfmpegArchive } from '../../src/main/ffmpegBuilds.js'
+import { createSerialQueue } from '../../src/serialQueue.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = readFileSync(new URL('../../src/main/ytDlpBinaries.js', import.meta.url), 'utf8')
-const start = source.indexOf('\n/**\n * Downloads the latest yt-dlp release into the user data directory')
-const end = source.indexOf('\n/**\n * Downloads the FFmpeg and FFprobe builds pinned in ffmpegBuilds.json', start)
-assert.ok(start !== -1 && end > start, 'downloadManagedYtDlp should be found in ytDlpBinaries.js')
+/** `stand` replaces the parts of the file that download, install, and run programs. */
+const loadBinaries = stand => loadModule('src/main/ytDlpBinaries.js', {
+  createSerialQueue, getPinnedFfmpegBuild, verifyPinnedFfmpegArchive, ...stand,
+}, { shallow: true })
+
+/** `stand` provides the downloaded release and its installation. */
+const loadManagedYtDlp = stand => loadBinaries({
+  readSetting: async () => 'stable',
+  getLatestReleaseDownloadUrl: async () => 'https://example.invalid/release',
+  fetchBuffer: async () => Buffer.alloc(0),
+  sendToAppWindows: () => {},
+  ...stand,
+})
 
 test('concurrent managed yt-dlp updates verify against the baseline the previous update committed', async () => {
   let installed = { signedAt: 100 }
@@ -20,19 +29,15 @@ test('concurrent managed yt-dlp updates verify against the baseline the previous
     { signedAt: 200, delay: 20 }
   ]
   const installs = []
-  const context = vm.createContext({
-    readSetting: async () => 'stable',
-    YT_DLP_RELEASE_REPOSITORIES: { stable: 'yt-dlp/yt-dlp' },
+  const { downloadManagedYtDlp } = await loadManagedYtDlp({
     getYtDlpAssetName: () => 'yt-dlp_linux',
     getManagedBinaryPath: () => '/managed/yt-dlp',
-    getLatestReleaseDownloadUrl: async () => 'https://example.invalid/release',
     readDownloadValidators: async () => ({ ...installed }),
     downloadFile: async () => {
       const release = releases.shift()
       await new Promise(resolve => setTimeout(resolve, release.delay))
       return { data: Buffer.from(String(release.signedAt)), validators: {} }
     },
-    fetchBuffer: async () => Buffer.alloc(0),
     verifyYtDlpReleaseAsset: (data, assetName, checksums, signature, minimumSignedAt) => {
       const signedAt = Number(data.toString())
       if (minimumSignedAt !== undefined && signedAt < minimumSignedAt) throw new Error('rollback')
@@ -44,16 +49,10 @@ test('concurrent managed yt-dlp updates verify against the baseline the previous
     },
     getYtDlpVersion: async () => '2026.10.21',
     writeDownloadValidators: async (path, validators) => { installed = { ...validators } },
-    sendToAppWindows: () => {},
-    IpcChannels: {},
-    process: { platform: 'linux', arch: 'x64' },
-    setTimeout,
-    enqueueManagedYtDlpUpdate: createSerialQueue()
+    process: { platform: 'linux', arch: 'x64', env: {} },
   })
-  vm.runInContext(`${source.slice(start, end).replaceAll('export async function', 'async function').replaceAll('export function', 'function')}
-globalThis.downloadManagedYtDlp = downloadManagedYtDlp`, context)
 
-  const results = await Promise.all([context.downloadManagedYtDlp(), context.downloadManagedYtDlp()])
+  const results = await Promise.all([downloadManagedYtDlp(), downloadManagedYtDlp()])
   assert.deepEqual(installs, [300])
   assert.equal(installed.signedAt, 300)
   assert.match(results[1].error, /rollback/)
@@ -63,73 +62,80 @@ globalThis.downloadManagedYtDlp = downloadManagedYtDlp`, context)
  * @param {boolean} binaryExists
  */
 async function downloadUnusableYtDlp(binaryExists) {
-  const context = vm.createContext({
-    readSetting: async () => 'stable',
-    YT_DLP_RELEASE_REPOSITORIES: { stable: 'yt-dlp/yt-dlp' },
+  const { downloadManagedYtDlp } = await loadManagedYtDlp({
     getYtDlpAssetName: () => 'yt-dlp.exe',
     getManagedBinaryPath: () => 'C:\\managed\\yt-dlp.exe',
-    getLatestReleaseDownloadUrl: async () => 'https://example.invalid/release',
     readDownloadValidators: async () => null,
     downloadFile: async () => ({ data: Buffer.from('yt-dlp'), validators: {} }),
-    fetchBuffer: async () => Buffer.alloc(0),
     verifyYtDlpReleaseAsset: () => 100,
     // the version check must run inside the transaction, so a failure restores the previous binary
     installBinariesAtomically: async (binaries, validate) => validate(),
     getYtDlpVersion: async () => null,
     existsSync: () => binaryExists,
     writeDownloadValidators: async () => {},
-    sendToAppWindows: () => {},
-    IpcChannels: {},
-    process: { platform: 'win32', arch: 'x64' },
-    enqueueManagedYtDlpUpdate: createSerialQueue()
+    process: { platform: 'win32', arch: 'x64', env: {} },
   })
-  vm.runInContext(`${source.slice(start, end).replaceAll('export async function', 'async function').replaceAll('export function', 'function')}
-globalThis.downloadManagedYtDlp = downloadManagedYtDlp`, context)
-  return context.downloadManagedYtDlp()
+  return downloadManagedYtDlp()
 }
 
 test('a downloaded yt-dlp that antivirus software removed is reported as removed', async () => {
-  assert.deepEqual({ ...await downloadUnusableYtDlp(false) }, {
+  assert.deepEqual(await downloadUnusableYtDlp(false), {
     error: 'The downloaded yt-dlp binary was removed',
     errorCode: 'MANAGED_TOOL_REMOVED'
   })
 })
 
 test('a downloaded yt-dlp that cannot run is reported as unusable', async () => {
-  assert.deepEqual({ ...await downloadUnusableYtDlp(true) }, {
+  assert.deepEqual(await downloadUnusableYtDlp(true), {
     error: 'The downloaded yt-dlp binary could not be run',
     errorCode: 'MANAGED_TOOL_UNUSABLE'
   })
 })
 
 test('a download that goes silent ends, and one that keeps receiving data does not', async () => {
-  const downloadSource = source.slice(source.indexOf('\nasync function downloadFile('), source.indexOf('\n/**', source.indexOf('\nasync function downloadFile(')))
-  const download = chunks => vm.runInNewContext(`${downloadSource}\ndownloadFile('https://example.invalid/yt-dlp')`, {
-    AbortController,
-    Buffer,
-    MANAGED_BINARY_STALL_TIMEOUT_MS: 400,
-    setTimeout,
+  // Node's mocked timers do not support refresh()
+  let now = 0
+  let timer
+  const tick = (ms) => {
+    now += ms
+    if (now >= timer.due) timer.callback()
+  }
+  let stream
+  const { downloadFile } = await loadBinaries({
+    setTimeout(callback, delay) {
+      timer = { callback, due: now + delay, refresh() { this.due = now + delay } }
+      return timer
+    },
     net: {
       fetch: async (_url, { signal }) => new Response(new ReadableStream({
-        async start (controller) {
+        start (controller) {
+          stream = controller
           signal.addEventListener('abort', () => controller.error(signal.reason))
-          for (let index = 0; index < chunks; index++) {
-            controller.enqueue(new Uint8Array(1))
-            await new Promise(resolve => setTimeout(resolve, 100))
-          }
-          if (chunks > 1) controller.close()
         }
       }))
     }
   })
+  const settle = () => new Promise(resolve => setImmediate(resolve))
+  const receiveByte = async () => {
+    stream.enqueue(new Uint8Array(1))
+    await settle()
+  }
 
-  await assert.rejects(download(1), { name: 'AbortError' })
-  assert.equal((await download(8)).data.length, 8)
+  const receiving = downloadFile('https://example.invalid/yt-dlp')
+  await settle()
+  for (let index = 0; index < 8; index++) {
+    tick(59_000)
+    await receiveByte()
+  }
+  stream.close()
+  assert.equal((await receiving).data.length, 8)
+
+  const silent = assert.rejects(downloadFile('https://example.invalid/yt-dlp'), { name: 'AbortError' })
+  await settle()
+  await receiveByte()
+  tick(60_000)
+  await silent
 })
-
-const ffmpegStart = source.indexOf('\n/**\n * Downloads the FFmpeg and FFprobe builds pinned in ffmpegBuilds.json')
-const ffmpegEnd = source.indexOf('\n/**\n * Checks whether the selected managed binary has a newer release', ffmpegStart)
-assert.ok(ffmpegStart !== -1 && ffmpegEnd > ffmpegStart, 'downloadManagedFfmpeg should be found in ytDlpBinaries.js')
 
 /**
  * @param {{ platform: string, arch: string, pins: object, installed: string[], archives: Record<string, string> }} options
@@ -137,10 +143,8 @@ assert.ok(ffmpegStart !== -1 && ffmpegEnd > ffmpegStart, 'downloadManagedFfmpeg 
 async function downloadPinnedFfmpeg({ platform, arch, pins, installed, archives }) {
   const downloads = []
   const installs = []
-  const context = vm.createContext({
+  const { downloadManagedFfmpeg } = await loadBinaries({
     ffmpegBuilds: pins,
-    getPinnedFfmpegBuild,
-    verifyPinnedFfmpegArchive,
     getManagedBinaryPath: name => `/managed/${name}`,
     isPinnedFfmpegArchiveInstalled: async path => installed.includes(path),
     downloadFile: async (url) => {
@@ -155,13 +159,9 @@ async function downloadPinnedFfmpeg({ platform, arch, pins, installed, archives 
     getFfmpegVersion: async () => '9.0',
     getFfprobeVersion: async () => '9.0',
     writeFile: async () => {},
-    toErrorResult: error => ({ error: error.message, errorCode: error.code }),
-    process: { platform, arch }
+    process: { platform, arch, env: {} }
   })
-  vm.runInContext(`${source.slice(ffmpegStart, ffmpegEnd).replace('export async function', 'async function')}
-globalThis.downloadManagedFfmpeg = downloadManagedFfmpeg`, context)
-
-  return { result: { ...await context.downloadManagedFfmpeg() }, downloads, installs }
+  return { result: await downloadManagedFfmpeg(), downloads, installs }
 }
 
 const sha256 = data => createHash('sha256').update(data).digest('hex')
@@ -211,7 +211,7 @@ test('systems without a pinned FFmpeg build download nothing', async () => {
     archives: {}
   })
 
-  assert.deepEqual(result, { error: 'No FFmpeg build is available for linux ia32', errorCode: undefined })
+  assert.deepEqual(result, { error: 'No FFmpeg build is available for linux ia32' })
   assert.deepEqual(downloads, [])
   assert.deepEqual(installs, [])
 })

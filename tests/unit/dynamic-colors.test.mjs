@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { dynamicThemeColors, ensureMaterialThemeLoaded, initializeAndroidDynamicColors, androidDynamicColors, desktopSystemAccentColor, getMaterialPalette } from '../../src/renderer/helpers/dynamicColors.js'
 import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SYSTEM_SEED, MATERIAL_SEED_PRESETS, materialColorScheme, materialStateColor, materialSeedPalette, normalizeMaterialSeedColor, normalizeSystemAccentColor } from '../../src/materialTheme.js'
+import { stubGlobals } from '../helpers/globals.mjs'
 
 await ensureMaterialThemeLoaded()
 
@@ -72,29 +73,25 @@ test('switching back from dynamic colors or a custom-theme preview restores the 
   const { androidDynamicColors } = await import('../../src/renderer/helpers/dynamicColors.js')
   const properties = new Map()
   const classes = new Set()
-  const originalDocument = globalThis.document
-  const originalWindow = globalThis.window
-  globalThis.document = {
-    body: {
-      style: {
-        setProperty: (key, value) => properties.set(key, value),
-        removeProperty: key => properties.delete(key),
-      },
-      classList: {
-        add: (...values) => values.forEach(value => classes.add(value)),
-        remove: (...values) => values.forEach(value => classes.delete(value)),
-      },
-      dataset: {},
-    }
-  }
   let dark = false
-  globalThis.window = { matchMedia: () => ({ matches: dark }) }
-  androidDynamicColors.value = { supported: true, palette: palette() }
-  t.after(() => {
-    globalThis.document = originalDocument
-    globalThis.window = originalWindow
-    androidDynamicColors.value = { supported: false }
+  stubGlobals(t, {
+    document: {
+      body: {
+        style: {
+          setProperty: (key, value) => properties.set(key, value),
+          removeProperty: key => properties.delete(key),
+        },
+        classList: {
+          add: (...values) => values.forEach(value => classes.add(value)),
+          remove: (...values) => values.forEach(value => classes.delete(value)),
+        },
+        dataset: {},
+      }
+    },
+    window: { matchMedia: () => ({ matches: dark }) },
   })
+  androidDynamicColors.value = { supported: true, palette: palette() }
+  t.after(() => { androidDynamicColors.value = { supported: false } })
   applyThemeToDocument('dynamic', 'Red', 'Blue', null)
   assert.equal(classes.has('light'), true)
   assert.equal(classes.has('dynamicColors'), true)
@@ -175,8 +172,7 @@ for (const dark of [false, true]) {
 test('startup continues when the native palette request stalls and ignores its late result', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   t.after(() => { androidDynamicColors.value = { supported: false } })
-  let resolveRequest
-  const request = new Promise(resolve => { resolveRequest = resolve })
+  const { promise: request, resolve: resolveRequest } = Promise.withResolvers()
   let ready = false
   const initialization = initializeAndroidDynamicColors(request).then(() => { ready = true })
   t.mock.timers.tick(1500)

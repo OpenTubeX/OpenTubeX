@@ -1,19 +1,17 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
-import vm from 'node:vm'
 import test from 'node:test'
 
-const source = await readFile(new URL('../../src/renderer/helpers/polyfills.js', import.meta.url), 'utf8')
+import { loadModule } from '../helpers/load-module.mjs'
 
-// Runs the polyfills as on a WebView without AbortSignal.any, such as Chromium 114.
-function polyfilledAbortSignal() {
-  const context = vm.createContext({ AbortSignal: {}, AbortController, Promise, URL, URLSearchParams })
-  vm.runInContext(source, context)
-  return context.AbortSignal
+/** Runs the polyfills as on a WebView without AbortSignal.any, such as Chromium 114. */
+async function polyfilledAbortSignal() {
+  const AbortSignal = {}
+  await loadModule('src/renderer/helpers/polyfills.js', { AbortSignal })
+  return AbortSignal
 }
 
-test('AbortSignal.any polyfill aborts with the first source reason and releases the others', () => {
-  const AbortSignalPolyfill = polyfilledAbortSignal()
+test('AbortSignal.any polyfill aborts with the first source reason and releases the others', async () => {
+  const AbortSignalPolyfill = await polyfilledAbortSignal()
   const request = new AbortController()
   const shutdown = new AbortController()
   let shutdownListeners = 0
@@ -35,8 +33,8 @@ test('AbortSignal.any polyfill aborts with the first source reason and releases 
   assert.equal(combined.reason, 'cancelled')
 })
 
-test('AbortSignal.any polyfill returns an aborted signal for an aborted source', () => {
-  const AbortSignalPolyfill = polyfilledAbortSignal()
+test('AbortSignal.any polyfill returns an aborted signal for an aborted source', async () => {
+  const AbortSignalPolyfill = await polyfilledAbortSignal()
   const combined = AbortSignalPolyfill.any([new AbortController().signal, AbortSignal.abort('gone')])
   assert.equal(combined.aborted, true)
   assert.equal(combined.reason, 'gone')

@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { EncryptedSyncAdapter } from '../../src/renderer/helpers/sync-server-privacy.js'
-import { createWatchStatsHelpers as createHelpers } from '../helpers/sync-watch-stats.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
+
+const loadHelpers = stand => loadModule('src/renderer/helpers/sync-watch-stats.js', stand)
+const helpers = await loadHelpers()
+const { createWatchStatsReset, mergeWatchStats, watchSecondsForDevice } = helpers
 
 test('statistics stay separate by device and combined totals count local time once', () => {
-  const { mergeWatchStats, watchSecondsForDevice } = createHelpers({}, async () => ({ platform: 'linux' }))
   const remote = [
     { deviceId: 'local', deviceName: 'Old name', platform: 'linux', days: { '2026-09-22': 99 } },
     { deviceId: 'phone', deviceName: 'Phone', platform: 'android', days: { '2026-09-22': 30, '2026-09-23': 40 } },
@@ -31,7 +34,10 @@ test('sync uploads local resets without removing other devices or rewriting unch
   let remote = [{ deviceId: 'phone', deviceName: 'Phone', platform: 'android', days: { '2026-09-22': 30 } }]
   let uploads = 0
   let applied
-  const { syncWatchStats } = createHelpers({ find: async () => records }, async () => ({ platform: 'linux' }))
+  const { syncWatchStats } = await loadHelpers({
+    DBWatchStatsHandlers: { find: async () => records },
+    getCurrentSyncServerDeviceInfo: async () => ({ platform: 'linux' }),
+  })
   const client = {
     getWatchStats: async () => structuredClone(remote),
     putWatchStats: async value => { remote = structuredClone(value); uploads++ },
@@ -59,9 +65,12 @@ test('sync uploads local resets without removing other devices or rewriting unch
 test('statistics synced for a profile switched away from are not shown', async () => {
   let active = true
   let applied = null
-  const { syncWatchStats } = createHelpers({ find: async () => [{ date: '2026-09-22', seconds: 60 }] }, async () => {
-    active = false
-    return { platform: 'linux' }
+  const { syncWatchStats } = await loadHelpers({
+    DBWatchStatsHandlers: { find: async () => [{ date: '2026-09-22', seconds: 60 }] },
+    getCurrentSyncServerDeviceInfo: async () => {
+      active = false
+      return { platform: 'linux' }
+    },
   })
   const store = {
     state: { settings: { syncServerDeviceId: 'local', syncServerDeviceName: 'Desktop' } },
@@ -73,7 +82,6 @@ test('statistics synced for a profile switched away from are not shown', async (
 })
 
 test('a replaced device stays in the combined history without reappearing after sync', () => {
-  const { mergeWatchStats, watchSecondsForDevice } = createHelpers({}, async () => ({ platform: 'android' }))
   const old = { deviceId: 'old', deviceName: 'Pixel', days: { '2026-10-01': 60, '2026-10-02': 120 }, overlap: 'max', replacedAt: 100 }
   const remote = [{ deviceId: 'new', deviceName: 'Pixel', platform: 'android', days: {}, replacedDevices: [old] }]
   const merged = mergeWatchStats(remote, [{ date: '2026-10-02', seconds: 180 }], 'new', 'Pixel', 'android')
@@ -85,7 +93,6 @@ test('a replaced device stays in the combined history without reappearing after 
 })
 
 test('replacement preserves original daily totals and offers an explicit overlap rule', () => {
-  const helpers = createHelpers()
   const devices = [
     { deviceId: 'new', days: { '2026-10-02': 120 } },
     { deviceId: 'old', days: { '2026-10-01': 60, '2026-10-02': 100 } },
@@ -109,7 +116,6 @@ test('replacement preserves original daily totals and offers an explicit overlap
 })
 
 test('repeated repairs keep separate device identities and account-wide totals consistent', () => {
-  const helpers = createHelpers()
   const devices = [
     { deviceId: 'one', days: { '2026-10-01': 100 } },
     { deviceId: 'two', days: { '2026-10-02': 200 } },
@@ -132,7 +138,6 @@ test('repeated repairs keep separate device identities and account-wide totals c
 })
 
 test('a replaced device sync does not alter sibling histories', () => {
-  const { mergeWatchStats } = createHelpers({}, async () => ({ platform: 'android' }))
   const sibling = { deviceId: 'sibling', days: { '2026-10-01': 60 }, replacedAt: 100, overlap: 'max' }
   const remote = [{
     deviceId: 'current',
@@ -147,7 +152,6 @@ test('a replaced device sync does not alter sibling histories', () => {
 })
 
 test('resetting a replaced identity clears the entire combined history before and after sync', () => {
-  const { mergeWatchStats, watchSecondsForDevice } = createHelpers()
   const remote = [{
     deviceId: 'new',
     days: { '2026-10-01': 100 },
@@ -169,14 +173,12 @@ test('resetting a replaced identity clears the entire combined history before an
 })
 
 test('reset metadata copied from reactive settings can be cloned for encrypted sync', () => {
-  const { mergeWatchStats } = createHelpers()
   const reset = new Proxy({ at: 200, generation: 1, origin: 'pixel', baselines: { pixel: {} } }, {})
   const merged = mergeWatchStats([], [], 'pixel', 'Pixel', 'android', reset)
   assert.deepEqual(structuredClone(merged)[0].reset, { at: 200, generation: 1, origin: 'pixel', baselines: { pixel: {} } })
 })
 
 test('reset while disconnected completes missing repaired baselines on the next sync', () => {
-  const { createWatchStatsReset, mergeWatchStats, watchSecondsForDevice } = createHelpers()
   const remote = [{
     deviceId: 'pixel',
     days: { '2026-10-01': 100 },
@@ -199,7 +201,10 @@ test('staging an offline reset keeps it pending until the encrypted upload is ac
       { deviceId: 'old', days: { [day]: 50 }, overlap: 'sum', replacedAt: 100 },
     ]
   }]
-  const { createWatchStatsReset, syncWatchStats, persistUploadedWatchStatsReset } = createHelpers({ find: async () => [] }, async () => ({ platform: 'android' }))
+  const { syncWatchStats, persistUploadedWatchStatsReset } = await loadHelpers({
+    DBWatchStatsHandlers: { find: async () => [] },
+    getCurrentSyncServerDeviceInfo: async () => ({ platform: 'android' }),
+  })
   const pending = createWatchStatsReset([], 'pixel', 200)
   const settings = { syncServerDeviceId: 'pixel', syncServerDeviceName: 'Pixel', syncServerWatchStatsReset: pending }
   let saves = 0
@@ -226,7 +231,6 @@ test('staging an offline reset keeps it pending until the encrypted upload is ac
 })
 
 test('concurrent resets keep both identities’ new watch time', () => {
-  const { createWatchStatsReset, mergeWatchStats, watchSecondsForDevice } = createHelpers()
   const day = '2026-10-01'
   const remote = [{
     deviceId: 'a',
@@ -243,7 +247,6 @@ test('concurrent resets keep both identities’ new watch time', () => {
 })
 
 test('retrying an accepted pending reset preserves watching since its upload', () => {
-  const { createWatchStatsReset, mergeWatchStats, watchSecondsForDevice } = createHelpers()
   const day = '2026-10-01'
   const remote = [{
     deviceId: 'pixel',

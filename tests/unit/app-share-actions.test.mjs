@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const queue = []
 const configured = []
@@ -22,31 +22,27 @@ const store = {
   },
 }
 
-const [{ initializeAppShareActions }] = await importWithStubs([sourceUrl('src/renderer/helpers/appShareActions.js')], {
-  [sourceUrl('src/renderer/store/index.js')]: { default: store },
-  [sourceUrl('src/datastores/handlers/index.js')]: { getDataScope: () => dataScope },
-  [sourceUrl('src/renderer/helpers/sync-data-scope.js')]: { dataScopeLoading: () => loading },
-  [sourceUrl('src/renderer/helpers/ytDlpCapabilities.js')]: { supportsYtDlp: true },
+const { initializeAppShareActions } = await loadModule('src/renderer/helpers/appShareActions.js', {
+  store,
+  getDataScope: () => dataScope,
+  dataScopeLoading: () => loading,
+  supportsYtDlp: true,
   // iOS shows the results as in-app toasts.
-  [sourceUrl('src/renderer/helpers/utils.js')]: { showToast: () => {} },
-  [sourceUrl('src/renderer/helpers/sharePlaylist.js')]: { getSharePlaylistId: () => 'watchLater' },
-  [sourceUrl('src/renderer/helpers/shareActions.js')]: {
-    SHARE_ACTIONS: new Set(['favorites', 'playlist', 'queue', 'download']),
-    shareActionScope: scope => scope ?? null,
-    runShareAction: async action => {
-      ran.push(action)
-      return { ok: true, message: action }
-    },
+  showToast: () => {},
+  getSharePlaylistId: () => 'watchLater',
+  SHARE_ACTIONS: new Set(['favorites', 'playlist', 'queue', 'download']),
+  shareActionScope: scope => scope ?? null,
+  runShareAction: async action => {
+    ran.push(action)
+    return { ok: true, message: action }
   },
-  [sourceUrl('src/renderer/helpers/shareActionQueue.js')]: {
-    configureShareActions: configuration => configured.push(configuration),
-    onShareActionsQueued: async () => () => {},
-    drainShareActions: async (run, accepts) => {
-      for (const entry of queue.filter(accepts)) {
-        queue.splice(queue.indexOf(entry), 1)
-        await run(entry)
-      }
-    },
+  configureShareActions: configuration => configured.push(configuration),
+  onShareActionsQueued: async () => () => {},
+  drainShareActions: async (run, accepts) => {
+    for (const entry of queue.filter(accepts)) {
+      queue.splice(queue.indexOf(entry), 1)
+      await run(entry)
+    }
   },
 })
 

@@ -1,47 +1,39 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { createContext, runInContext, runInNewContext } from 'node:vm'
-import { effectScope, nextTick, reactive, toRaw, watch } from 'vue'
-import * as replayHelpers from '../../src/renderer/components/WatchVideoLiveChat/liveChatReplay.js'
-import { watchMembers } from '../helpers/watch-source.mjs'
+import { nextTick, reactive } from 'vue'
 
-const source = readFileSync(new URL('../../src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue', import.meta.url), 'utf8')
-const clearChat = source.slice(source.indexOf('function clearChat()'), source.indexOf('/**', source.indexOf('function clearChat()')))
-const positionUpdates = source.slice(source.indexOf('function releaseReplayComments()'), source.indexOf('/**', source.indexOf('function releaseReplayComments()')))
+import { takeDueReplayComments } from '../../src/renderer/components/WatchVideoLiveChat/liveChatReplay.js'
+import { mountComponent } from '../helpers/mount-component.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-function setup(t, isReplay = true, ready = true) {
-  const props = reactive({ currentTime: 10, seekRequest: null })
-  const comments = ['already visible']
+async function setup(t, { isReplay = true, ready = true, liveChat, stand } = {}) {
   const seeks = []
   let polls = 0
-  const scope = effectScope()
-  t.after(() => scope.stop())
-  const instance = { seekTo: position => seeks.push(position), is_replay: true, on() {}, once() {}, start() {} }
-  const context = createContext({
-    ...replayHelpers,
-    props,
-    comments,
-    watch,
-    isReplay: { value: isReplay },
-    liveChatInstance: ready ? instance : null,
-    pendingReplaySeekSeconds: null,
-    isUnmounted: false,
-    superChatComments: [],
-    liveChatList: { clear: () => {} },
-    clearSuperChatTimers: () => {},
-    showSuperChat: { value: false },
-    pendingReplayComments: [{ offsetMs: 12_000, comment: 'next message' }],
-    replayFetchedUntilMs: 30_000,
-    deliverComments: batch => comments.push(...batch),
-    requestMoreReplayComments: () => { polls++ },
+  const instance = { seekTo: position => seeks.push(position), is_replay: true, on() {}, once() {}, start() {}, off() {}, stop() {} }
+  const { props, bindings: chat, unmount } = await mountComponent('src/renderer/components/WatchVideoLiveChat/WatchVideoLiveChat.vue', {
+    props: { currentTime: 10, seekRequest: null, liveChat },
+    stand: {
+      onMounted() {},
+      process: { env: { SUPPORTS_LOCAL_API: true } },
+      requestMoreReplayComments: () => { polls++ },
+      store: { getters: { getBackendPreference: 'local' } },
+      takeDueReplayComments,
+      ...stand,
+    },
+    load: { shallow: true },
   })
-  scope.run(() => runInContext(`${clearChat}\n${positionUpdates}`, context))
-  return { props, comments, seeks, context, instance, polls: () => polls }
+  t.after(unmount)
+  chat.isReplay.value = isReplay
+  if (ready) chat.liveChatInstance = instance
+  chat.comments.push('already visible')
+  chat.pendingReplayComments = [{ offsetMs: 12_000, comment: 'next message' }]
+  chat.replayFetchedUntilMs = 30_000
+  return { chat, props, comments: chat.comments, seeks, instance, polls: () => polls }
 }
 
 test('delayed playback updates keep visible chat and release buffered messages', async t => {
-  const chat = setup(t)
+  const chat = await setup(t)
   chat.props.currentTime = 18
   await nextTick()
   assert.deepEqual(chat.comments, ['already visible', 'next message'], 'playback must not return chat to its empty enabled message')
@@ -49,24 +41,22 @@ test('delayed playback updates keep visible chat and release buffered messages',
   assert.equal(chat.polls(), 1)
 })
 
-for (const seconds of [10.2]) {
-  test(`an actual seek to ${seconds}s clears old chat and fetches while paused`, async t => {
-    const chat = setup(t)
-    // The rounded playback prop need not have changed before seeking fires.
-    chat.props.seekRequest = { seconds }
-    await nextTick()
-    assert.deepEqual(chat.comments, [])
-    assert.deepEqual(chat.seeks, [seconds * 1000])
-    assert.equal(chat.polls(), 1)
+test('an actual seek clears old chat and fetches while paused', async t => {
+  const chat = await setup(t)
+  // The rounded playback prop need not have changed before seeking fires.
+  chat.props.seekRequest = { seconds: 10.2 }
+  await nextTick()
+  assert.deepEqual(chat.comments, [])
+  assert.deepEqual(chat.seeks, [10_200])
+  assert.equal(chat.polls(), 1)
 
-    chat.props.currentTime = Math.floor(seconds)
-    await nextTick()
-    assert.deepEqual(chat.seeks, [seconds * 1000], 'the following time update must not seek again')
-  })
-}
+  chat.props.currentTime = 10
+  await nextTick()
+  assert.deepEqual(chat.seeks, [10_200], 'the following time update must not seek again')
+})
 
 test('repeated seeks to the same position are delivered', async t => {
-  const chat = setup(t)
+  const chat = await setup(t)
   for (let i = 0; i < 2; i++) {
     chat.props.seekRequest = { seconds: 10 }
     await nextTick()
@@ -75,7 +65,7 @@ test('repeated seeks to the same position are delivered', async t => {
 })
 
 test('a seek and time update in the same render use the precise seek position', async t => {
-  const chat = setup(t)
+  const chat = await setup(t)
   chat.props.currentTime = 600
   chat.props.seekRequest = { seconds: 600.25 }
   await nextTick()
@@ -85,7 +75,7 @@ test('a seek and time update in the same render use the precise seek position', 
 })
 
 test('live chat ignores playback updates and seeks', async t => {
-  const chat = setup(t, false)
+  const chat = await setup(t, { isReplay: false })
   chat.props.currentTime = 600
   chat.props.seekRequest = { seconds: 600 }
   await nextTick()
@@ -95,16 +85,11 @@ test('live chat ignores playback updates and seeks', async t => {
 })
 
 test('the Watch seeking handler forwards the player position even before loading completes', async t => {
-  const handler = watchMembers('handlePlayerSeeking')
-  const handlePlayerSeeking = runInNewContext(`({${handler}}).handlePlayerSeeking`)
-  const progress = watchMembers('getWatchedProgress')
-  const getWatchedProgress = runInNewContext(`({${progress}}).getWatchedProgress`)
-  const chat = setup(t)
+  const { methods: { handlePlayerSeeking } } = await loadWatch()
+  const chat = await setup(t)
   const watchState = {
     customShortsPlayerActive: false,
-    isLoading: false,
-    $refs: { player: { hasLoaded: false, getCurrentTime: () => 42.25 } },
-    getWatchedProgress,
+    $refs: { player: { getCurrentTime: () => 42.25 } },
     set liveChatSeekRequest(request) { chat.props.seekRequest = request },
   }
   handlePlayerSeeking.call(watchState)
@@ -118,15 +103,9 @@ test('the Watch seeking handler forwards the player position even before loading
 
 for (const playbackPosition of [null, 20, 23]) {
   test(`a seek during metadata loading follows the latest position after update ${playbackPosition}`, async t => {
-    const chat = setup(t, false, false)
-    let resolveInfo
-    chat.context.getLocalVideoInfo = () => new Promise(resolve => { resolveInfo = resolve })
-    for (const handler of ['handleStart', 'handleChatUpdate', 'handleMetadataUpdate', 'handleError', 'handleEnd']) {
-      chat.context[handler] = () => {}
-    }
-    const getLocalChat = source.slice(source.indexOf('async function getLiveChatLocal()'), source.indexOf('function showLiveChatUnavailable()'))
-    const startChat = source.slice(source.indexOf('function startLiveChatLocal()'), source.indexOf('const commentsRef ='))
-    const loading = runInContext(`${getLocalChat}\n${startChat}\ngetLiveChatLocal()`, chat.context)
+    const info = Promise.withResolvers()
+    const chat = await setup(t, { isReplay: false, ready: false, stand: { getLocalVideoInfo: () => info.promise } })
+    const loading = chat.chat.getLiveChatLocal()
 
     chat.props.seekRequest = { seconds: 20.9 }
     await nextTick()
@@ -136,32 +115,27 @@ for (const playbackPosition of [null, 20, 23]) {
       await nextTick()
     }
 
-    resolveInfo({ info: { livechat: {}, getLiveChat: () => chat.instance } })
+    info.resolve({ info: { livechat: {}, getLiveChat: () => chat.instance } })
     await loading
     assert.deepEqual(chat.seeks, [playbackPosition === 23 ? 23_000 : 20_900])
   })
 }
 
-test('starts the passed chat instance without Vue proxying its private fields', () => {
+test('starts the passed chat instance without Vue proxying its private fields', async t => {
   class ChatWithPrivateState {
     #starts = 0
 
+    on() {}
+    once() {}
+    off() {}
+    stop() {}
     start() { this.#starts++ }
     get starts() { return this.#starts }
   }
 
-  const chat = new ChatWithPrivateState()
-  const props = reactive({ liveChat: chat })
-  const initialize = source.slice(source.indexOf('function initializeLiveChat()'), source.indexOf('function enableLiveChat()'))
-  const context = createContext({
-    process: { env: { SUPPORTS_LOCAL_API: true } },
-    props,
-    toRaw,
-    backendPreference: { value: 'local' },
-    backendFallback: { value: false },
-  })
-  runInContext(`function startLiveChatLocal() { liveChatInstance.start() }\n${initialize}`, context)
+  const liveChat = new ChatWithPrivateState()
+  const { chat } = await setup(t, { ready: false, liveChat: reactive(liveChat) })
 
-  assert.doesNotThrow(() => runInContext('initializeLiveChat()', context))
-  assert.equal(chat.starts, 1)
+  chat.initializeLiveChat()
+  assert.equal(liveChat.starts, 1)
 })

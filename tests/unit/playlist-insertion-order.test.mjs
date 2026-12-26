@@ -251,8 +251,7 @@ test('playlists synced with YouTube refuse media from other sites, which sync wo
 })
 
 test('the bulk prompt waits for writes and reports failure without a success toast', async () => {
-  let finishWrite
-  const pendingWrite = new Promise(resolve => { finishWrite = resolve })
+  const { promise: pendingWrite, resolve: finishWrite } = Promise.withResolvers()
   let writes = 0
   const { prompt, toasts } = await openPrompt({
     playlists: [{ _id: 'custom', playlistName: 'Weekend watching', videos: [] }],

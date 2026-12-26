@@ -73,8 +73,7 @@ for (const [android, backend, mode] of [[false, 'Local', 'video'], [true, 'Invid
 for (const backend of ['Local', 'Invidious']) {
   test(`${backend} keeps online metadata and switches to the download if the connection fails`, async () => {
     let resolveMetadata
-    let metadataStarted
-    const started = new Promise(resolve => { metadataStarted = resolve })
+    const { promise: started, resolve: metadataStarted } = Promise.withResolvers()
     let requests = 0
     const pendingMetadata = () => { requests++; metadataStarted(); return new Promise(resolve => { resolveMetadata = resolve }) }
     const { methods } = await loadWatch({
@@ -119,8 +118,7 @@ for (const backend of ['Local', 'Invidious']) {
 for (const backend of ['Local', 'Invidious']) {
   test(`${backend} plays the download while online metadata keeps retrying`, async () => {
     let rejectMetadata
-    let metadataStarted
-    const started = new Promise(resolve => { metadataStarted = resolve })
+    const { promise: started, resolve: metadataStarted } = Promise.withResolvers()
     const pendingMetadata = () => { metadataStarted(); return new Promise((resolve, reject) => { rejectMetadata = reject }) }
     const timers = new Map()
     const { methods } = await loadWatch({

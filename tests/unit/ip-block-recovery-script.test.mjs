@@ -5,42 +5,38 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import cp from 'node:child_process'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
+import { IpcChannels } from '../../src/constants.js'
 
 import { NON_TRANSFERABLE_SETTINGS } from '../../src/settingTraits.js'
 import { PROCESS_TREE_SPAWN_OPTIONS, stopProcessTree } from '../../src/main/processTree.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = await readFile(new URL('../../src/main/ipBlockRecovery.js', import.meta.url), 'utf8')
-const start = source.indexOf('\nasync function executeIpBlockRecoveryScript(')
-const end = source.indexOf('\nconst ipBlockRecoveryScriptCooldownMs', start)
-assert.ok(start > 0 && end > start)
+const loadRecovery = (stand, options) => loadModule('src/main/ipBlockRecovery.js', stand, { shallow: true, ...options })
 
 function loadRunner(platform, spawn, fileStat = async () => ({ isFile: () => true }), stopTree = stopProcessTree) {
   let savedPath
-  const execute = runInNewContext(`(${source.slice(start, end).trim()})`, {
+  const loaded = loadRecovery({
     path: platform === 'win32' ? path.win32 : path.posix,
     process: { platform, env: { SystemRoot: 'C:\\Windows' } },
     PROCESS_TREE_SPAWN_OPTIONS,
     stopProcessTree: stopTree,
     console: { error() {} },
     cp: { spawn },
-    setTimeout,
-    clearTimeout,
     asyncFs: { stat: fileStat },
     readSetting: async (key) => {
       assert.equal(key, 'videoIpBlockScriptPath')
       return savedPath
     }
   })
-  return (scriptPath, configuredPath = scriptPath, timeoutMs = undefined) => {
+  return async (scriptPath, configuredPath = scriptPath, timeoutMs = undefined) => {
     savedPath = configuredPath
-    return execute(scriptPath, timeoutMs)
+    return (await loaded).executeIpBlockRecoveryScript(scriptPath, timeoutMs)
   }
 }
 
 function captureSpawn(calls) {
   return (command, args, options) => {
-    calls.push({ command, args: Array.from(args), options })
+    calls.push({ command, args, options })
     const child = new EventEmitter()
     queueMicrotask(() => child.emit('close', 0, null))
     return child
@@ -93,7 +89,7 @@ test('stops a timed-out script with the subprocesses it started and closes its s
     return cp.spawn(command, args, options)
   }, stat)
   await assert.rejects(run(script, script, 2000), /did not finish/)
-  assert.deepEqual(Array.from(spawnOptions[0].stdio), ['ignore', 'pipe', 'pipe'])
+  assert.deepEqual(spawnOptions[0].stdio, ['ignore', 'pipe', 'pipe'])
   const pid = Number(await readFile(pidFile, 'utf8'))
   assert.ok(pid > 0)
   assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' })
@@ -138,27 +134,26 @@ test('only executes the recovery script configured in saved settings', async () 
   assert.equal(calls[0].command, '/saved/recovery.sh')
 })
 
-function loadRunStarter(execute, { closeAllConnections = async () => {}, clearYtDlpPlaybackCache = async () => {} } = {}) {
-  const runStart = source.indexOf('\nconst ipBlockRecoveryScriptCooldownMs')
-  const runEnd = source.indexOf('\n/**', source.indexOf('\nfunction startIpBlockRecoveryScript('))
-  assert.ok(runStart > 0 && runEnd > runStart)
+async function loadRunStarter(execute, { closeAllConnections = async () => {}, clearYtDlpPlaybackCache = async () => {} } = {}) {
   const resets = []
+  const messages = { [IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_STARTED]: 'started', [IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED]: 'finished' }
   const record = name => async () => { resets.push(name) }
-  const { start, getRun, isRunning } = runInNewContext(`let ipBlockRecoveryScriptPromise = null
-    let ipBlockRecoveryScriptRunning = false
-    ${source.slice(runStart, runEnd)}
-    ({ start: startIpBlockRecoveryScript, getRun: () => ipBlockRecoveryScriptPromise, isRunning: () => ipBlockRecoveryScriptRunning })`, {
+  const recovery = await loadRecovery({
     executeIpBlockRecoveryScript: execute,
     session: { defaultSession: { closeAllConnections: async () => { await closeAllConnections(); resets.push('connections') } } },
     discardPoTokenAttestation: record('attestation'),
     clearYtDlpPlaybackCacheOfEarlierExtractions: async () => { await clearYtDlpPlaybackCache(); resets.push('yt-dlp cache') },
-    sendToAppWindows: channel => resets.push(channel),
-    IpcChannels: { IP_BLOCK_RECOVERY_SCRIPT_STARTED: 'started', IP_BLOCK_RECOVERY_SCRIPT_FINISHED: 'finished' },
+    sendToAppWindows: channel => resets.push(messages[channel]),
     console: { error() {} },
     // The cooldown must not keep the test process alive
     setTimeout: (callback, delay) => setTimeout(callback, delay).unref(),
-  })
-  return { start, getRun, isRunning, resets }
+  }, { modules: { 'src/constants.js': { IpcChannels } } })
+  return {
+    start: recovery.startIpBlockRecoveryScript,
+    getRun: recovery.getIpBlockRecoveryScriptRun,
+    isRunning: () => recovery.ipBlockRecoveryScriptRunning,
+    resets,
+  }
 }
 
 for (const [outcome, execute] of [
@@ -168,7 +163,7 @@ for (const [outcome, execute] of [
   test(`forgets the previous IP address before a run with ${outcome} settles`, async () => {
     // The script may have switched the server behind an unchanged proxy URL
     let finishClear
-    const { start, getRun, isRunning, resets } = loadRunStarter(execute, {
+    const { start, getRun, isRunning, resets } = await loadRunStarter(execute, {
       clearYtDlpPlaybackCache: () => new Promise(resolve => { finishClear = resolve })
     })
     assert.equal(start('/scripts/recover.sh'), true)
@@ -190,7 +185,7 @@ for (const [outcome, execute] of [
 }
 
 test('a rejected script never tells the windows that a run started', async () => {
-  const { start, getRun, isRunning, resets } = loadRunStarter(async () => { throw new Error('Requested recovery script does not match the saved setting') })
+  const { start, getRun, isRunning, resets } = await loadRunStarter(async () => { throw new Error('Requested recovery script does not match the saved setting') })
   start('/scripts/other.sh')
   await assert.rejects(getRun())
   assert.equal(resets.includes('started'), false)
@@ -198,7 +193,7 @@ test('a rejected script never tells the windows that a run started', async () =>
 })
 
 test('a failed reset neither fails the run nor skips the other resets', async () => {
-  const { start, getRun, resets } = loadRunStarter(async (scriptPath, timeoutMs, onStart) => { onStart(); return { exitCode: 0 } }, {
+  const { start, getRun, resets } = await loadRunStarter(async (scriptPath, timeoutMs, onStart) => { onStart(); return { exitCode: 0 } }, {
     closeAllConnections: async () => { throw new Error('closing failed') }
   })
   start('/scripts/recover.sh')

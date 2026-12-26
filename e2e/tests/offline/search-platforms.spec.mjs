@@ -6,7 +6,8 @@ const USED = ['twitch', 'dailymotion']
 const filters = page => page.locator('.prompt:not([inert]) .searchFiltersCard')
 const group = (page, title) => filters(page).locator('.searchFilterGroup').filter({ has: page.locator('legend', { hasText: title }) })
 const choose = (page, title, label) => group(page, title).getByText(label, { exact: true }).click()
-const titles = page => page.locator('.ft-list-item .h3Title')
+// Background tabs keep their results in the page, hidden
+const titles = page => page.locator('.ft-list-item .h3Title').filter({ visible: true })
 
 test.use({ seed: { settings: { disabledPlatforms: PLATFORM_METADATA.map(({ id }) => id).filter(id => !USED.includes(id)) } } })
 

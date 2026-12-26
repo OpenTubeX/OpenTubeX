@@ -1,33 +1,19 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
-import { computed, effectScope, reactive, ref, shallowRef, toRaw, watch } from 'vue'
+import { computed, effectScope, reactive } from 'vue'
 import { getRecommendationLearningEntries, recommendationSubscriptionIds } from '../../src/renderer/helpers/recommendations.js'
 import { runCooperatively } from '../../src/renderer/helpers/cooperativeTask.js'
 import { mergeRecommendationCandidates } from '../../src/renderer/helpers/recommendationCandidates.js'
 import { getUpcomingPremiereTimestamp } from '../../src/renderer/helpers/subscription-entries.js'
-import { isOnAiSlopList } from '../../src/renderer/helpers/aiSlopList.js'
 import { keepComputedLinked } from '../../src/renderer/helpers/keepComputedLinked.js'
 import { isMusicVideo } from '../../src/renderer/helpers/player/musicMediaType.js'
 import { findLiveMusic } from '../../src/renderer/helpers/liveMusic.js'
 import { getSavedVideoIds } from '../../src/renderer/helpers/playlist-video-counts.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const subscriptionsSource = await readFile(new URL('../../src/renderer/helpers/subscriptionFilters.js', import.meta.url), 'utf8')
-const premiereStart = subscriptionsSource.indexOf('export function isUpcomingPremiere(')
-const premiereSource = subscriptionsSource.slice(premiereStart, subscriptionsSource.indexOf('\n}\n', premiereStart) + 2)
-const isUpcomingPremiere = compileFunction(`${premiereSource.replace('export ', '')}\nreturn isUpcomingPremiere`,
-  ['getUpcomingPremiereTimestamp', 'isRssUpcomingPremiere'])(getUpcomingPremiereTimestamp, () => false)
-const visibilityStart = subscriptionsSource.indexOf('export function isVideoHiddenByPreferences(')
-const visibilitySource = subscriptionsSource.slice(visibilityStart, subscriptionsSource.indexOf('\n}\n', visibilityStart) + 2)
-const isVideoHiddenByPreferences = compileFunction(`${visibilitySource.replace('export ', '')}\nreturn isVideoHiddenByPreferences`,
-  ['isUpcomingPremiere', 'isOnAiSlopList'])(isUpcomingPremiere, isOnAiSlopList)
+const { isVideoHiddenByPreferences } = await loadModule('src/renderer/helpers/subscriptionFilters.js')
 
-const source = (await readFile(new URL('../../src/renderer/composables/useHomeRecommendations.js', import.meta.url), 'utf8'))
-  .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-  .replace('export function ', 'function ')
-
-function createFeed({ incognito = false, records = [], candidates = [], failedSources = 0, playlists = [], settings = {}, categories = {}, buildProfile = async () => ({ channels: [], channelWeights: new Map(), evidence: new Map() }) } = {}) {
+async function createFeed({ incognito = false, records = [], candidates = [], failedSources = 0, playlists = [], settings = {}, categories = {}, buildProfile = async () => ({ channels: [], channelWeights: new Map(), evidence: new Map() }) } = {}) {
   const state = reactive({ recommendations: { recommendationRecords: Object.fromEntries(records.map(record => [record.videoId, record])) } })
   const getters = reactive({
     getEnableHomeRecommendations: true,
@@ -59,12 +45,7 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
   const categoryLookups = []
   // The channels each request fetches uploads from
   const requestedChannels = []
-  const dependencies = {
-    computed,
-    ref,
-    shallowRef,
-    toRaw,
-    watch,
+  const { useHomeRecommendations } = await loadModule('src/renderer/composables/useHomeRecommendations.js', {
     store,
     runCooperatively,
     onBeforeUnmount: callback => cleanups.push(callback),
@@ -99,8 +80,7 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
     },
     requestAnimationFrame: callback => setTimeout(callback, 0),
     keepComputedLinked,
-  }
-  const useHomeRecommendations = compileFunction(`${source}\nreturn useHomeRecommendations`, Object.keys(dependencies))(...Object.values(dependencies))
+  }, { shallow: true })
   function mount() {
     cleanups = []
     const scope = effectScope()
@@ -121,15 +101,26 @@ function createFeed({ incognito = false, records = [], candidates = [], failedSo
   return mount()
 }
 
-async function waitForFeed(feed) {
-  for (let index = 0; index < 100 && feed.isLoading.value; index++) {
-    await new Promise(resolve => setTimeout(resolve, 1))
-  }
-  assert.equal(feed.isLoading.value, false)
+/**
+ * @param {() => boolean} condition
+ * @param {() => string} [message]
+ */
+async function waitFor(condition, message) {
+  for (let index = 0; index < 1000 && !condition(); index++) await new Promise(resolve => setTimeout(resolve, 1))
+  assert.ok(condition(), message?.())
+}
+
+const waitForFeed = feed => waitFor(() => !feed.isLoading.value)
+
+/** Waits until the feed requested candidates this many times. */
+async function waitForRequests({ feed, work }, count) {
+  await waitFor(() => work.requests >= count)
+  await waitForFeed(feed)
+  assert.equal(work.requests, count)
 }
 
 test('revisiting Home restores the completed feed immediately without fetching or ranking again', async () => {
-  const first = createFeed({ candidates: Array.from({ length: 60 }, (_, index) => ({ videoId: `candidate-${index}` })) })
+  const first = await createFeed({ candidates: Array.from({ length: 60 }, (_, index) => ({ videoId: `candidate-${index}` })) })
   await waitForFeed(first.feed)
   await first.feed.loadMore()
   const original = first.feed.recommendations.value
@@ -156,7 +147,7 @@ for (const { result, candidates } of [
   { result: 'retries when the failed sources left no feed', candidates: [] },
 ]) {
   test(`revisiting Home ${result}`, async () => {
-    const first = createFeed({ candidates, failedSources: 1 })
+    const first = await createFeed({ candidates, failedSources: 1 })
     await waitForFeed(first.feed)
     const previousWork = { ...first.work }
     first.stop()
@@ -175,7 +166,7 @@ for (const { result, candidates } of [
 }
 
 test('loading more appends below the shown feed and fills slots of shown videos watched or hidden since', async () => {
-  const { feed, getters, state, stop } = createFeed({
+  const { feed, getters, state, stop } = await createFeed({
     candidates: Array.from({ length: 60 }, (_, index) => ({ videoId: `candidate-${index}`, authorId: `channel-${index}` })),
   })
   try {
@@ -193,7 +184,7 @@ test('loading more appends below the shown feed and fills slots of shown videos 
 })
 
 test('loading more keeps appending after the feed reaches 96 videos', async () => {
-  const { feed, stop } = createFeed({
+  const { feed, stop } = await createFeed({
     candidates: Array.from({ length: 200 }, (_, index) => ({ videoId: `candidate-${index}`, authorId: `channel-${index}` })),
   })
   try {
@@ -212,7 +203,7 @@ test('hiding saved videos keeps them as learning inputs and out of the shown and
     { _id: 'custom', videos: [{ videoId: 'candidate-1', title: 'Linux desktop' }] },
   ]
   const learned = []
-  const { feed, getters, stop } = createFeed({
+  const { feed, getters, stop } = await createFeed({
     playlists,
     settings: {
       getHideSavedRecommendations: 'favoritesAndWatchLater',
@@ -225,10 +216,7 @@ test('hiding saved videos keeps them as learning inputs and out of the shown and
     },
   })
   const shownIds = () => feed.recommendations.value.map(video => video.videoId)
-  async function waitForRanking(predicate) {
-    for (let index = 0; index < 100 && !predicate(); index++) await new Promise(resolve => setTimeout(resolve, 1))
-    assert.ok(predicate(), shownIds().join())
-  }
+  const waitForRanking = condition => waitFor(condition, () => shownIds().join())
   try {
     await waitForFeed(feed)
     assert.deepEqual(learned[0], ['candidate-0', 'candidate-1'])
@@ -267,7 +255,7 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
   const savedLearned = []
   const learnedRecords = []
   const song = { videoId: 'song', title: 'Song', isMusic: true, timeWatched: Date.now() - 1 }
-  const { feed, getters, work, categoryLookups, stop } = createFeed({
+  const { feed, getters, work, categoryLookups, stop } = await createFeed({
     // A blocked channel stays blocked while its music card is hidden
     records: [{ videoId: 'blocked-song', title: 'Song', authorId: 'channel-4', isMusic: true, feedback: 'blockChannel' }],
     // A saved copy lacks the music mark its history entry has
@@ -304,11 +292,6 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
     },
   })
   const shownIds = () => feed.recommendations.value.map(video => video.videoId)
-  async function waitForRequests(count) {
-    for (let index = 0; index < 100 && work.requests < count; index++) await new Promise(resolve => setTimeout(resolve, 1))
-    await waitForFeed(feed)
-    assert.equal(work.requests, count)
-  }
   try {
     await waitForFeed(feed)
     assert.deepEqual(learned.at(-1), ['watched', 'song', 'track'])
@@ -317,7 +300,7 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
 
     assert.deepEqual(savedLearned.at(-1), ['song', 'saved'])
     getters.getHideMusicInRecommendations = true
-    await waitForRequests(2)
+    await waitForRequests({ feed, work }, 2)
     assert.deepEqual(categoryLookups.toSorted(), ['live-music', 'live-talk'])
     assert.deepEqual(learned.at(-1), ['watched'])
     assert.deepEqual(savedLearned.at(-1), ['saved'])
@@ -326,7 +309,7 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
     assert.deepEqual(shownIds(), ['video', 'live-talk'])
 
     getters.getHideMusicInRecommendations = false
-    await waitForRequests(3)
+    await waitForRequests({ feed, work }, 3)
     assert.deepEqual(learned.at(-1), ['watched', 'song', 'track'])
     assert.deepEqual(shownIds(), ['video', 'music-video', 'audio-track', 'saved-song', 'live-music', 'live-talk'])
   } finally {
@@ -335,15 +318,11 @@ test('hiding music keeps songs out of the feed and its learning, and reloads the
 })
 
 test('hiding a shown video fills its slot below, and showing it again restores it in place', async () => {
-  const { feed, getters, stop } = createFeed({
+  const { feed, getters, stop } = await createFeed({
     settings: { getActiveVideosHiddenIds: new Set() },
     candidates: Array.from({ length: 30 }, (_, index) => ({ videoId: `video-${index}`, authorId: `channel-${index}` })),
   })
   const shownIds = () => feed.recommendations.value.map(video => video.videoId)
-  async function waitFor(condition) {
-    for (let index = 0; index < 100 && !condition(); index++) await new Promise(resolve => setTimeout(resolve, 1))
-    assert.ok(condition())
-  }
   try {
     await waitForFeed(feed)
     const original = shownIds()
@@ -360,7 +339,7 @@ test('hiding a shown video fills its slot below, and showing it again restores i
 })
 
 test('hiding subscribed channels leaves out their videos, uploads, and channel requests', async () => {
-  const { feed, getters, work, requestedChannels, stop } = createFeed({
+  const { feed, getters, work, requestedChannels, stop } = await createFeed({
     settings: {
       getActiveProfile: { subscriptions: [{ id: 'subscribed' }] },
       getVideoCache: { subscribed: { videos: [{ videoId: 'upload', authorId: 'subscribed' }] } },
@@ -374,11 +353,6 @@ test('hiding subscribed channels leaves out their videos, uploads, and channel r
     ],
   })
   const shownIds = () => feed.recommendations.value.map(video => video.videoId).toSorted()
-  async function waitForRequests(count) {
-    for (let index = 0; index < 100 && work.requests < count; index++) await new Promise(resolve => setTimeout(resolve, 1))
-    await waitForFeed(feed)
-    assert.equal(work.requests, count)
-  }
   try {
     await waitForFeed(feed)
     assert.deepEqual(requestedChannels.at(-1), ['subscribed', 'learned'])
@@ -386,7 +360,7 @@ test('hiding subscribed channels leaves out their videos, uploads, and channel r
 
     getters.getHideSubscribedInRecommendations = true
     assert.deepEqual(shownIds(), ['new-video', 'other-video'])
-    await waitForRequests(2)
+    await waitForRequests({ feed, work }, 2)
     assert.deepEqual(requestedChannels.at(-1), ['learned'])
     assert.deepEqual(shownIds(), ['new-video', 'other-video'])
 
@@ -395,7 +369,7 @@ test('hiding subscribed channels leaves out their videos, uploads, and channel r
     assert.deepEqual(shownIds(), ['other-video'])
 
     getters.getHideSubscribedInRecommendations = false
-    await waitForRequests(3)
+    await waitForRequests({ feed, work }, 3)
     assert.deepEqual(requestedChannels.at(-1), ['subscribed', 'learned'])
     assert.deepEqual(shownIds(), ['collaboration', 'new-video', 'other-video', 'subscribed-video', 'upload'])
   } finally {
@@ -404,7 +378,7 @@ test('hiding subscribed channels leaves out their videos, uploads, and channel r
 })
 
 test('saved cards kept in place take no channel share from their replacements', async () => {
-  const { feed, getters, stop } = createFeed({
+  const { feed, getters, stop } = await createFeed({
     playlists: [{ _id: 'favorites', videos: [] }, { _id: 'watchLater', videos: [] }],
     settings: { getHideSavedRecommendations: 'favoritesAndWatchLater' },
     candidates: [
@@ -417,7 +391,7 @@ test('saved cards kept in place take no channel share from their replacements', 
     const shownIds = () => feed.recommendations.value.map(video => video.videoId)
     assert.ok(!shownIds().includes('same-3'))
     getters.getAllPlaylists[1].videos.push({ videoId: 'same-0' })
-    for (let index = 0; index < 100 && !shownIds().includes('same-3'); index++) await new Promise(resolve => setTimeout(resolve, 1))
+    await waitFor(() => shownIds().includes('same-3'))
     assert.deepEqual(shownIds().filter(id => id.startsWith('same-')), ['same-1', 'same-2', 'same-3'])
   } finally {
     stop()
@@ -425,7 +399,7 @@ test('saved cards kept in place take no channel share from their replacements', 
 })
 
 test('revisiting Home refreshes instead of restoring an obsolete feed after getRecommendationEpoch changes', async () => {
-  const first = createFeed({ candidates: [{ videoId: 'candidate' }] })
+  const first = await createFeed({ candidates: [{ videoId: 'candidate' }] })
   await waitForFeed(first.feed)
   first.stop()
   first.getters.getRecommendationEpoch = 'changed'
@@ -440,7 +414,7 @@ test('revisiting Home refreshes instead of restoring an obsolete feed after getR
 })
 
 test('revisiting Home reranks cached candidates after changing hidden channels and videos', async () => {
-  const first = createFeed({
+  const first = await createFeed({
     settings: { getActiveChannelsHiddenNames: new Set(['hidden']), getActiveVideosHiddenIds: new Set(['hidden-video']) },
     candidates: [{ videoId: 'normal' }, { videoId: 'filtered', authorId: 'hidden' }, { videoId: 'hidden-video' }],
   })
@@ -461,7 +435,7 @@ test('revisiting Home reranks cached candidates after changing hidden channels a
 })
 
 test('revisiting Home reranks cached candidates after getRecommendationExploration changes', async () => {
-  const first = createFeed({ candidates: [{ videoId: 'candidate' }] })
+  const first = await createFeed({ candidates: [{ videoId: 'candidate' }] })
   await waitForFeed(first.feed)
   first.stop()
   first.getters.getRecommendationExploration = 0.5
@@ -480,7 +454,7 @@ for (const refreshOtherHome of [false, true]) {
     const profile = { channels: [], channelWeights: new Map(), evidence: new Map() }
     const releases = new Map()
     let profileCalls = 0
-    const first = createFeed({
+    const first = await createFeed({
       candidates: [{ videoId: 'candidate' }],
       buildProfile: async () => {
         const call = ++profileCalls
@@ -488,12 +462,7 @@ for (const refreshOtherHome of [false, true]) {
         return profile
       },
     })
-    async function waitForProfile(call) {
-      for (let index = 0; index < 1000 && !releases.has(call); index++) {
-        await new Promise(resolve => setTimeout(resolve, 1))
-      }
-      assert.ok(releases.has(call), `profile ${call} did not start`)
-    }
+    const waitForProfile = call => waitFor(() => releases.has(call), () => `profile ${call} did not start`)
     await waitForFeed(first.feed)
     first.stop()
     first.getters.getRecommendationExploration = 0.3
@@ -534,7 +503,7 @@ for (const refreshOtherHome of [false, true]) {
 }
 
 test('changing exploration during Load more preserves the appended feed', async () => {
-  const { feed, getters, work, stop } = createFeed({
+  const { feed, getters, work, stop } = await createFeed({
     candidates: Array.from({ length: 60 }, (_, index) => ({ videoId: `candidate-${index}` })),
   })
   try {
@@ -553,7 +522,7 @@ test('revisiting Home reranks at the scheduled premiere time from premiereTimest
   let now = Date.now()
   t.mock.method(Date, 'now', () => now)
   const startsAt = now + 60000
-  const first = createFeed({
+  const first = await createFeed({
     settings: { getHideUpcomingPremieres: true },
     candidates: [{ videoId: 'normal' }, {
       videoId: 'premiere',
@@ -590,7 +559,7 @@ test('revisiting Home reranks at the scheduled premiere time from premiereTimest
 })
 
 test('revisiting Home refreshes expired feeds', async t => {
-  const first = createFeed({ candidates: [{ videoId: 'candidate' }] })
+  const first = await createFeed({ candidates: [{ videoId: 'candidate' }] })
   await waitForFeed(first.feed)
   first.stop()
   const now = Date.now()
@@ -615,7 +584,7 @@ test('impressions preserve the feed and check channel feedback once per record r
     authorId: `old-channel-${index}`,
     get feedback() { feedbackReads++; return undefined },
   }))
-  const { feed, state, stop } = createFeed({ records, candidates })
+  const { feed, state, stop } = await createFeed({ records, candidates })
   try {
     await waitForFeed(feed)
     assert.equal(feed.recommendations.value.length, 24)
@@ -637,7 +606,7 @@ test('impressions preserve the feed and check channel feedback once per record r
 
 test('incognito tabs record only the feedback a viewer chooses', async () => {
   const candidates = [{ videoId: 'candidate', authorId: 'channel' }]
-  const { feed, store, stop } = createFeed({ incognito: true, candidates })
+  const { feed, store, stop } = await createFeed({ incognito: true, candidates })
   try {
     await waitForFeed(feed)
     const [video] = feed.recommendations.value
@@ -659,7 +628,7 @@ test('Home selects and snapshots only the existing saved and favorite learning b
   }))
   const playlists = [{ _id: 'favorites', videos: videos('favorites') }, { _id: 'saved', videos: videos('saved') }]
   let built = false
-  const { feed, stop, mount, work } = createFeed({
+  const { feed, stop, mount, work } = await createFeed({
     playlists,
     buildProfile: async (history, { favorites, saved }) => {
       built = true

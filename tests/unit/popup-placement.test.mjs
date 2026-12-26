@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 const { window } = new JSDOM('<!doctype html><body></body>')
 for (const name of ['window', 'document', 'Element', 'HTMLElement', 'Node', 'getComputedStyle']) {
@@ -15,16 +15,12 @@ globalThis.DOMRect ??= class {
 }
 
 let chromeBottom = 0
-const [{ placePopup }] = await importWithStubs([sourceUrl('src/renderer/helpers/popupPlacement.js')], {
-  [sourceUrl('src/renderer/helpers/anchoredPosition.js')]: {
-    getAnchoredPosition: () => ({}),
-    getTopChromeBottom: () => chromeBottom,
-    supportsAnchorPositioning: false
-  },
-  [sourceUrl('src/renderer/helpers/viewport.js')]: {
-    getViewportWidth: () => 1000,
-    getViewportHeight: () => 800
-  }
+const { placePopup } = await loadModule('src/renderer/helpers/popupPlacement.js', {
+  getAnchoredPosition: () => ({}),
+  getTopChromeBottom: () => chromeBottom,
+  supportsAnchorPositioning: false,
+  getViewportWidth: () => 1000,
+  getViewportHeight: () => 800,
 })
 
 /** A 100×32 button at `top` in a 1000×800 window */

@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-// The renderer bundler resolves the extensionless import; Node needs the file URL.
-const source = (await readFile(new URL('../../src/datastores/browserSubscriptionCache.js', import.meta.url), 'utf8'))
-  .replace("from '../subscriptionFeedState'", `from '${new URL('../../src/subscriptionFeedState.js', import.meta.url)}'`)
-const { createBrowserSubscriptionCache } = await import(`data:text/javascript,${encodeURIComponent(source)}`)
+import { loadModule } from '../helpers/load-module.mjs'
+
+const { createBrowserSubscriptionCache } = await loadModule('src/datastores/browserSubscriptionCache.js')
 
 /** In-memory IndexedDB with the parts the cache uses. Counts read/write transactions. */
 function fakeIndexedDB() {

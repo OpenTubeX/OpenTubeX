@@ -278,8 +278,7 @@ test('reads the renderer SOAP playback position for cast recovery', async t => {
 
 test('stops reading a renderer response without a length once it is too large', async t => {
   let sentBytes = 0
-  let closed
-  const responseClosed = new Promise(resolve => { closed = resolve })
+  const { promise: responseClosed, resolve: closed } = Promise.withResolvers()
   const renderer = createServer((request, response) => {
     // Chunked and endless, so neither Content-Length nor the timeout limits it
     response.writeHead(200, { 'Content-Type': 'text/xml' })

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { IpcChannels } from '../../src/constants.js'
 import { withYouTubeTextLanguage } from '../../src/renderer/helpers/youtube-text.js'
 import {
   classifyInvidiousAvailability,
@@ -8,8 +9,9 @@ import {
   isMeaningfulViewCountDrop,
   parseChannelViewCount
 } from '../../src/removedVideos.js'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 import { createDefaultSettings } from '../../src/settingsDefaults.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
 const video = (letter, fields = {}) => ({ videoId: letter.repeat(11), ...fields })
 
@@ -113,36 +115,27 @@ async function loadMainModule() {
     for (const store of Object.values(mainModule.stores)) await store.removeAsync({}, { multi: true })
     return mainModule
   }
-  const { registerHooks } = await import('node:module')
-  globalThis.__removedVideoStores = {
+  const stores = {
     settings: memoryDatastore('settings'),
     profiles: memoryDatastore('profiles'),
     subscriptionCache: memoryDatastore('subscription-cache'),
     videoMetadataCache: memoryDatastore('video-metadata-cache')
   }
-  globalThis.__removedVideoHandlers = new Map()
-  globalThis.__removedVideoSettingDefaults = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
-  globalThis.__removedVideoBroadcasts = []
-  const stubs = {
-    '../datastores': 'export const { settings, profiles, subscriptionCache, videoMetadataCache } = globalThis.__removedVideoStores',
-    './ipc': 'export const handleTrusted = (channel, handler) => globalThis.__removedVideoHandlers.set(channel, handler); export const sendToAppWindows = channel => globalThis.__removedVideoBroadcasts.push(channel)',
-    './settings': 'export const readSetting = async id => (await globalThis.__removedVideoStores.settings.findOneAsync({ _id: id }))?.value ?? globalThis.__removedVideoSettingDefaults[id]',
-    './videoMetadataCache': "let queue = Promise.resolve(); export const FEED_TITLES_TYPE = 'feed-titles'; export const enqueueVideoMetadataCacheTask = operation => (queue = queue.then(operation)); export const getVideoMetadataCacheClearedAt = () => 0"
-  }
-  const hooks = registerHooks({
-    resolve(specifier, context, nextResolve) {
-      if (context.parentURL?.endsWith('/src/main/removedVideos.js') && specifier in stubs) {
-        return { shortCircuit: true, url: `data:text/javascript,${encodeURIComponent(stubs[specifier])}` }
-      }
-      if (specifier.startsWith('.') && !/\.m?js$/.test(specifier)) return nextResolve(`${specifier}.js`, context)
-      return nextResolve(specifier, context)
-    }
+  const { settings, ...datastores } = stores
+  const settingDefaults = createDefaultSettings({ supportsLocalApi: true, isElectron: true })
+  const handlers = new Map()
+  const broadcasts = []
+  let queue = Promise.resolve()
+  const { observeSubscriptionFeedReplacements, setupRemovedVideosIpc } = await loadModule('src/main/removedVideos.js', {
+    ...datastores,
+    handleTrusted: (channel, handler) => handlers.set(channel, handler),
+    sendToAppWindows: channel => broadcasts.push(channel),
+    readSetting: async id => (await settings.findOneAsync({ _id: id }))?.value ?? settingDefaults[id],
+    FEED_TITLES_TYPE: 'feed-titles',
+    enqueue: operation => (queue = queue.then(operation)),
+    getVideoMetadataCacheClearedAt: () => 0,
   })
-  const { IpcChannels } = await import('../../src/constants.js')
-  const removedVideos = await import('../../src/main/removedVideos.js')
-  hooks.deregister()
-  const stores = globalThis.__removedVideoStores
-  mainModule = { IpcChannels, ...removedVideos, stores, handlers: globalThis.__removedVideoHandlers, broadcasts: globalThis.__removedVideoBroadcasts }
+  mainModule = { observeSubscriptionFeedReplacements, setupRemovedVideosIpc, stores, handlers, broadcasts }
   return mainModule
 }
 
@@ -152,7 +145,7 @@ async function settle(done = () => false) {
 }
 
 test('a removal is announced once a second check confirms it, and a returning video is dropped', async (t) => {
-  const { IpcChannels, observeSubscriptionFeedReplacements, setupRemovedVideosIpc, stores, handlers, broadcasts } = await loadMainModule()
+  const { observeSubscriptionFeedReplacements, setupRemovedVideosIpc, stores, handlers, broadcasts } = await loadMainModule()
   const { settings, profiles, videoMetadataCache } = stores
   await settings.insertAsync([
     { _id: 'enableVideoMetadataCache', value: true },
@@ -226,7 +219,7 @@ test('a removal is announced once a second check confirms it, and a returning vi
 })
 
 test('scheduled scans check the older videos and view counts of tracked channels only', async (t) => {
-  const { IpcChannels, observeSubscriptionFeedReplacements, setupRemovedVideosIpc, stores, handlers } = await loadMainModule()
+  const { observeSubscriptionFeedReplacements, setupRemovedVideosIpc, stores, handlers, broadcasts } = await loadMainModule()
   const { settings, profiles, subscriptionCache, videoMetadataCache } = stores
   await settings.insertAsync([
     { _id: 'enableVideoMetadataCache', value: true },
@@ -339,7 +332,6 @@ test('scheduled scans check the older videos and view counts of tracked channels
   const untracked = await claim()
   assert.deepEqual([untracked.videoIds, untracked.channelIds], [[], []])
   // The other channel's check still comes due
-  const broadcasts = globalThis.__removedVideoBroadcasts
   broadcasts.length = 0
   t.mock.timers.tick(30_000)
   await settle(() => broadcasts.length > 0)

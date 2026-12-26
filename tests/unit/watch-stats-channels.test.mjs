@@ -3,7 +3,7 @@ import test from 'node:test'
 import * as channels from '../../src/renderer/helpers/watchStatsChannels.js'
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
 import { mergeBackupWatchStatsRecord } from '../../src/renderer/helpers/unifiedBackup.js'
-import { createWatchStatsHelpers } from '../helpers/sync-watch-stats.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 
 const { summarizeChannelWatchTime, summarizeGroupWatchTime } = channels
@@ -92,8 +92,8 @@ test('watch time adds to the channels of its day', async t => {
   }])
 })
 
-test('synced devices share their channels, which a reset clears with their days', () => {
-  const { createWatchStatsReset, mergeWatchStats, watchChannelsForDevice } = createWatchStatsHelpers()
+test('synced devices share their channels, which a reset clears with their days', async () => {
+  const { createWatchStatsReset, mergeWatchStats, watchChannelsForDevice } = await loadModule('src/renderer/helpers/sync-watch-stats.js')
   const day = '2026-10-01'
   const later = '2026-10-02'
   const local = [{ date: day, seconds: 60, channels: [entry('UCa', 60, ['one'])] }]

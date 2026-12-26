@@ -327,8 +327,7 @@ test('Android checks redirect destinations before a denied LAN connection', asyn
 
 test('Android waits for redirect consent, preserves 307 bodies and strips credentials across origins', async () => {
   const requests = []
-  let allow
-  const consent = new Promise(resolve => { allow = resolve })
+  const { promise: consent, resolve: allow } = Promise.withResolvers()
   const fetchNative = await loadNativeHttp(async options => {
     requests.push(structuredClone(options))
     return requests.length === 1

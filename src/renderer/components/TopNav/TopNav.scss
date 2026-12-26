@@ -680,6 +680,12 @@ body[data-custom-theme] .app.capacitorTabs .phoneLayout.phoneSearchOpen .searchC
   }
 }
 
+// Browsers and desktop windows have no header padding, so the pinned search
+// keeps the same space from the edge and the actions as those have.
+.app:not(.capacitorTabs) .phoneLayout.phoneSearchPinned .middle {
+  margin-inline: 6px;
+}
+
 .app.capacitorTabs .phoneLayout {
   .topNavInner {
     display: flex;

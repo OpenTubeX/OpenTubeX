@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { importWithElectron } from '../helpers/main-process.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
 let respond = null
-const [{ loadNotificationImage, setNotificationImagesAllowed }] = await importWithElectron([
-  new URL('../../src/main/notificationImage.js', import.meta.url).href,
-], {
+const { loadNotificationImage, setNotificationImagesAllowed } = await loadModule('src/main/notificationImage.js', {
   net: { fetch: (...args) => respond(...args) },
   nativeImage: {
     createFromBuffer: buffer => ({ isEmpty: () => buffer.length === 0, getSize: () => ({ width: 1, height: 1 }), size: buffer.length })
-  }
+  },
 })
 
 test('notification images stop reading a body without a length once it exceeds the limit', async () => {

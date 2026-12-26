@@ -77,6 +77,11 @@ function flush() {
   return new Promise((resolve) => setTimeout(resolve, 0))
 }
 
+/** Does the same with mocked timers, which hold back flush(). */
+async function settle() {
+  for (let index = 0; index < 20; index++) await new Promise((resolve) => setImmediate(resolve))
+}
+
 test('replays wait for the consumer instead of polling on their own', async () => {
   const { liveChat, requests, started } = createReplay((args, callIndex) => ({
     continuation_contents: fakeContinuation({
@@ -272,11 +277,8 @@ test('the end of the replay stops further fetching without ending the chat', asy
 })
 
 test('concurrent polls share one request and its retries', async (t) => {
-  // Skip the retry delay. Mocked timers also hold back flush(), so wait for I/O callbacks instead.
+  // Skip the retry delay
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const settle = async () => {
-    for (let index = 0; index < 20; index++) await new Promise((resolve) => setImmediate(resolve))
-  }
   const { liveChat, requests, updates } = createReplay((args, callIndex) => {
     if (callIndex === 1) {
       throw new Error('temporary failure')
@@ -488,9 +490,6 @@ test('a chat that opens on its live view reports and leaves that view', async ()
 
 test('switching views drops live messages that are still being paced', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const settle = async () => {
-    for (let index = 0; index < 20; index++) await new Promise((resolve) => setImmediate(resolve))
-  }
   const { liveChat, updates } = createReplay((args, callIndex) => ({
     continuation_contents: fakeContinuation({
       continuation: `AFTER_${callIndex}`,

@@ -3,12 +3,6 @@ import test from 'node:test'
 import { createCapacitorPreviewCache } from '../../src/renderer/tabs/capacitorPreviewCache.js'
 
 const tab = (id, fullPath = '/home') => ({ id, route: { fullPath } })
-const deferred = () => {
-  let resolve
-  const promise = new Promise(_resolve => { resolve = _resolve })
-  return { promise, resolve }
-}
-
 test('last-seen previews are bounded and closed/navigated tabs are pruned', async () => {
   const cache = createCapacitorPreviewCache(async () => 'image', new Map(), 2)
   await cache.capture(tab('a'))
@@ -23,7 +17,7 @@ test('last-seen previews are bounded and closed/navigated tabs are pruned', asyn
 })
 
 test('switching away and back during capture cannot publish a stale frame', async () => {
-  const frame = deferred()
+  const frame = Promise.withResolvers()
   const cache = createCapacitorPreviewCache(() => frame.promise)
   const capture = cache.capture(tab('a'))
   cache.invalidate() // A -> B
@@ -36,7 +30,7 @@ test('switching away and back during capture cannot publish a stale frame', asyn
 })
 
 test('disabling previews clears images and discards an in-flight capture', async () => {
-  const frame = deferred()
+  const frame = Promise.withResolvers()
   const cache = createCapacitorPreviewCache(() => frame.promise)
   const capture = cache.capture(tab('a'))
   cache.clear()
@@ -46,7 +40,7 @@ test('disabling previews clears images and discards an in-flight capture', async
 })
 
 test('overlapping requests share one native capture and never assign it to another tab', async () => {
-  const frame = deferred()
+  const frame = Promise.withResolvers()
   let calls = 0
   const cache = createCapacitorPreviewCache(() => { calls += 1; return frame.promise })
   const first = cache.capture(tab('a'))
@@ -98,7 +92,7 @@ test('stored previews are mirrored and restored as the least recently seen', asy
 
 test('previews only show while the grayscale filter they were captured with applies', async () => {
   let filter = ''
-  const frame = deferred()
+  const frame = Promise.withResolvers()
   const cache = createCapacitorPreviewCache(() => frame.promise, new Map(), 3, null, () => filter)
   frame.resolve('color')
   await cache.capture(tab('a'))
@@ -111,7 +105,7 @@ test('previews only show while the grayscale filter they were captured with appl
   assert.equal(cache.get(tab('b')), 'stored')
 
   // A capture that the filter changed during is discarded.
-  const changing = deferred()
+  const changing = Promise.withResolvers()
   const changingCache = createCapacitorPreviewCache(() => changing.promise, new Map(), 3, null, () => filter)
   const capture = changingCache.capture(tab('c'))
   filter = 'content'

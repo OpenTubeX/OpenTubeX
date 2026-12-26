@@ -1,26 +1,30 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import vm from 'node:vm'
-import { readFile } from 'node:fs/promises'
 
-const source = (await readFile(new URL('../../src/renderer/helpers/touchRange.js', import.meta.url), 'utf8')).replaceAll('export ', '')
+import { loadModule } from '../helpers/load-module.mjs'
+
+const { attachTouchRange } = await loadModule('src/renderer/helpers/touchRange.js', { getComputedStyle: () => ({ direction: 'ltr' }) })
+
+function createInput() {
+  const handlers = new Map()
+  const input = {
+    value: '50',
+    min: '0',
+    max: '100',
+    style: {},
+    addEventListener: (name, callback) => handlers.set(name, callback),
+    removeEventListener: name => handlers.delete(name),
+    setPointerCapture() {},
+    focus() {},
+    dispatchEvent() {},
+    getBoundingClientRect: () => ({ left: 0, width: 100 }),
+  }
+  return { handlers, input, cleanup: attachTouchRange(input) }
+}
+
 for (const end of ['pointerup', 'pointercancel', 'lostpointercapture', 'scroll']) {
   test(`touch ranges accept accessibility changes after ${end}`, () => {
-    const handlers = new Map()
-    const input = {
-      value: '50',
-      min: '0',
-      max: '100',
-      style: {},
-      addEventListener: (name, callback) => handlers.set(name, callback),
-      removeEventListener: name => handlers.delete(name),
-      setPointerCapture() {},
-      focus() {},
-      dispatchEvent() {},
-      getBoundingClientRect: () => ({ left: 0, width: 100 }),
-    }
-    const attach = vm.runInNewContext(`${source}; attachTouchRange`, { Event, getComputedStyle: () => ({ direction: 'ltr' }) })
-    const cleanup = attach(input)
+    const { handlers, input, cleanup } = createInput()
     const pointer = { pointerType: 'touch', isPrimary: true, pointerId: 1, clientX: 50, clientY: 0, preventDefault() {} }
     handlers.get('pointerdown')(pointer)
     if (end === 'scroll') {
@@ -48,21 +52,7 @@ for (const [otherEvent, pointerType] of [
   ['lostpointercapture', 'touch'],
 ]) {
   test(`another ${pointerType} pointer's ${otherEvent} cannot interrupt a touch drag`, () => {
-    const handlers = new Map()
-    const input = {
-      value: '50',
-      min: '0',
-      max: '100',
-      style: {},
-      addEventListener: (name, callback) => handlers.set(name, callback),
-      removeEventListener: name => handlers.delete(name),
-      setPointerCapture() {},
-      focus() {},
-      dispatchEvent() {},
-      getBoundingClientRect: () => ({ left: 0, width: 100 }),
-    }
-    const attach = vm.runInNewContext(`${source}; attachTouchRange`, { Event, getComputedStyle: () => ({ direction: 'ltr' }) })
-    const cleanup = attach(input)
+    const { handlers, input, cleanup } = createInput()
     const pointer = { pointerType: 'touch', isPrimary: true, pointerId: 1, clientX: 50, clientY: 0, preventDefault() {} }
     handlers.get('pointerdown')(pointer)
     handlers.get(otherEvent)({ ...pointer, pointerType, isPrimary: false, pointerId: 2 })

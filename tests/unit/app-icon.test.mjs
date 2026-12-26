@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { registerHooks } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+
+import { loadModule } from '../helpers/load-module.mjs'
 
 function imageFrom(data) {
   const image = {
@@ -19,7 +20,7 @@ function imageFrom(data) {
 let root
 const shortcuts = new Map()
 let rejectedWrites = 0
-globalThis.appIconTestElectron = {
+const { createAppIconManager } = await loadModule('src/main/appIcon.js', {
   app: { getPath: name => join(root, name) },
   BrowserWindow: { getAllWindows: () => [] },
   nativeImage: {
@@ -39,18 +40,7 @@ globalThis.appIconTestElectron = {
       return true
     },
   },
-}
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier !== 'electron') return nextResolve(specifier, context)
-    const source = ['app', 'BrowserWindow', 'nativeImage', 'shell']
-      .map(name => `export const ${name} = globalThis.appIconTestElectron.${name}`)
-      .join('\n')
-    return { shortCircuit: true, url: `data:text/javascript,${encodeURIComponent(source)}` }
-  }
 })
-const { createAppIconManager } = await import('../../src/main/appIcon.js')
-hooks.deregister()
 
 test('app icon shortcut updates that fail are retried for the same icon', async t => {
   root = await mkdtemp(join(tmpdir(), 'app-icon-'))

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
+import { loadModules } from '../helpers/load-module.mjs'
 
 const id = 'abcdefghijk'
 const submitted = []
@@ -21,27 +21,26 @@ const store = {
   commit: () => {},
 }
 
-const [{ startTemplateDownload }, { runShareAction }] = await importWithStubs([
-  sourceUrl('src/renderer/helpers/templateDownloads.js'),
-  sourceUrl('src/renderer/helpers/shareActions.js'),
+const [{ startTemplateDownload }, { runShareAction }] = await loadModules([
+  'src/renderer/helpers/templateDownloads.js',
+  'src/renderer/helpers/shareActions.js',
 ], {
-  [sourceUrl('src/renderer/store/index.js')]: { default: store },
-  [sourceUrl('src/renderer/i18n/index.js')]: { default: { global: { t: key => key, locale: { value: 'en-US' } } } },
-  [sourceUrl('src/renderer/helpers/utils.js')]: { showToast: toast => toasts.push(toast.message) },
-  [sourceUrl('src/renderer/helpers/videoMetadata.js')]: { loadVideoMetadata: async videoId => ({ videoId, title: 'Shared video' }) },
-  [sourceUrl('src/renderer/helpers/ytDlpCapabilities.js')]: { supportsYtDlp: true },
-  [sourceUrl('src/renderer/helpers/androidBackgroundSync.js')]: { isAndroidBackgroundRenderer: false },
-  [sourceUrl('src/renderer/platform/folders.js')]: { DOWNLOADS_NEED_FOLDER: false, folders: { choose: async () => null } },
-  [sourceUrl('src/renderer/helpers/ytDlp.js')]: {
-    ytDlp: {
-      // The download menu's request waits at the notification permission prompt.
-      ytDlpDownload: async (payload, retryDownloadId, { askNotificationPermission }) => {
-        if (askNotificationPermission) await permissionPrompt
-        submitted.push(payload.videoId)
-        return { id: submitted.length }
-      },
-      ytDlpListDownloads: async () => [],
+  store,
+  i18n: { global: { t: key => key, locale: { value: 'en-US' } } },
+  showToast: toast => toasts.push(toast.message),
+  loadVideoMetadata: async videoId => ({ videoId, title: 'Shared video' }),
+  supportsYtDlp: true,
+  isAndroidBackgroundRenderer: false,
+  DOWNLOADS_NEED_FOLDER: false,
+  folders: { choose: async () => null },
+  ytDlp: {
+    // The download menu's request waits at the notification permission prompt.
+    ytDlpDownload: async (payload, retryDownloadId, { askNotificationPermission }) => {
+      if (askNotificationPermission) await permissionPrompt
+      submitted.push(payload.videoId)
+      return { id: submitted.length }
     },
+    ytDlpListDownloads: async () => [],
   },
 })
 

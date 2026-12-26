@@ -298,8 +298,7 @@ test('keeps complete DASH when extraction becomes incomplete after attempt 1', a
 })
 
 test('waits for delayed legacy probes before caching an adaptive source', async () => {
-  let releaseProbe
-  const legacyProbeGate = new Promise(resolve => { releaseProbe = resolve })
+  const { promise: legacyProbeGate, resolve: releaseProbe } = Promise.withResolvers()
   const { getSource, saved, extractions } = await playbackLoader({ legacyProbeGate, timeoutFormatId: '18', timeoutAttempts: 1 })
   let settled = false
   const pendingSource = getSource('video000001').finally(() => { settled = true })

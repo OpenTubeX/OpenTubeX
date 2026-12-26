@@ -1,14 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { ref } from 'vue'
-import { handleDragAndDrop } from '../../src/renderer/helpers/dragAndDrop.js'
 
-const source = readFileSync(new URL('../../src/renderer/composables/usePlaylistDrag.js', import.meta.url), 'utf8')
-  .replace(/^import .*\n/gm, '').replaceAll('export function', 'function')
+import { loadModule } from '../helpers/load-module.mjs'
 
-function createDrag() {
+async function createDrag() {
   const moves = []
   const listeners = new Map()
   const frames = new Map()
@@ -31,19 +26,17 @@ function createDrag() {
     closest() { return this }
   })
   const rows = [row(0), row(1), row(2)]
-  const api = vm.runInNewContext(`${source}\nusePlaylistDrag(emit)`, {
-    ref,
+  const { usePlaylistDrag } = await loadModule('src/renderer/composables/usePlaylistDrag.js', {
     onBeforeUnmount(callback) { cleanup = callback },
-    handleDragAndDrop,
-    emit(name, ...args) { moves.push({ name, args }) },
     performance: { now: () => time },
     getComputedStyle: () => ({ overflowY: 'visible' }),
     document: { elementFromPoint: () => target, scrollingElement: { scrollBy() {} } },
     getViewportWidth: () => 800,
     getViewportHeight: () => 1000,
     requestAnimationFrame(callback) { frames.set(++frameId, callback); return frameId },
-    cancelAnimationFrame(id) { frames.delete(id) }
+    cancelAnimationFrame(id) { frames.delete(id) },
   })
+  const api = usePlaylistDrag((name, ...args) => moves.push({ name, args }))
   const event = type => ({
     type,
     pointerId: 4,
@@ -76,8 +69,8 @@ function createDrag() {
   }
 }
 
-test('retries the latest touch destination when the finger stops inside the playlist', () => {
-  const drag = createDrag()
+test('retries the latest touch destination when the finger stops inside the playlist', async () => {
+  const drag = await createDrag()
   drag.move(1, 1000)
   drag.move(2, 1050)
   assert.deepEqual(drag.destinations(), ['item-1'])
@@ -87,8 +80,8 @@ test('retries the latest touch destination when the finger stops inside the play
   drag.end()
 })
 
-test('pointer release flushes a fast final destination before saving the order', () => {
-  const drag = createDrag()
+test('pointer release flushes a fast final destination before saving the order', async () => {
+  const drag = await createDrag()
   drag.move(1, 1000)
   drag.move(2, 1050)
   drag.end()
@@ -100,8 +93,8 @@ test('pointer release flushes a fast final destination before saving the order',
   assert.equal(drag.api.pointerDragging.value, false)
 })
 
-test('cancellation discards a pending touch destination and releases drag resources', () => {
-  const drag = createDrag()
+test('cancellation discards a pending touch destination and releases drag resources', async () => {
+  const drag = await createDrag()
   drag.move(1, 1000)
   drag.move(2, 1050)
   drag.end('pointercancel')

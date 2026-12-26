@@ -1,18 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { memoryStorage } from '../helpers/globals.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
-import { importWithStubs, sourceUrl } from '../helpers/module-stubs.mjs'
 
 const systemNotifications = { calls: [], all: [] }
-const [{ closeCapacitorSystemNotifications, closeDeferredReminders, getCommentLocalNotificationId, getLiveStreamLocalNotificationId }] = await importWithStubs([sourceUrl('src/renderer/helpers/capacitorSystemNotifications.js')], {
-  '@capacitor/local-notifications': {
-    LocalNotifications: {
-      getAll: async () => ({ notifications: systemNotifications.all }),
-      cancel: async ({ notifications }) => { systemNotifications.calls.push(['cancel', notifications.map(({ id }) => id)]) },
-      removeDeliveredNotificationsById: async ({ ids }) => { systemNotifications.calls.push(['removeDelivered', ids]) },
-    }
+const saved = new Map()
+const localStorage = memoryStorage(saved)
+const { closeCapacitorSystemNotifications, closeDeferredReminders, getCommentLocalNotificationId, getLiveStreamLocalNotificationId } = await loadModule('src/renderer/helpers/capacitorSystemNotifications.js', {
+  LocalNotifications: {
+    getAll: async () => ({ notifications: systemNotifications.all }),
+    cancel: async ({ notifications }) => { systemNotifications.calls.push(['cancel', notifications.map(({ id }) => id)]) },
+    removeDeliveredNotificationsById: async ({ ids }) => { systemNotifications.calls.push(['removeDelivered', ids]) },
   },
-  [sourceUrl('src/renderer/helpers/androidSubscriptionRefresh.js')]: { cancelAndroidUploadNotifications: async () => {} }
+  cancelAndroidUploadNotifications: async () => {},
+  localStorage,
 })
 
 const START = Date.UTC(2026, 0, 1)
@@ -45,17 +46,12 @@ test('closing reminder entries removes their notifications and overdue alarms by
 })
 
 test('reminders read or removed while the app was closed close once it opens', async t => {
-  const storage = new Map()
-  globalThis.localStorage = {
-    getItem: key => storage.get(key) ?? null,
-    setItem: (key, value) => storage.set(key, value),
-    removeItem: key => storage.delete(key)
-  }
-  // A second copy, since modules are cached
-  const [hidden] = await importWithStubs([`${sourceUrl('src/renderer/helpers/capacitorSystemNotifications.js')}?hidden`], {
-    '@capacitor/local-notifications': { LocalNotifications: {} },
-    [sourceUrl('src/renderer/helpers/androidBackgroundSync.js')]: { isAndroidBackgroundRenderer: true, suppressAndroidNotifications: async () => {} },
-    [sourceUrl('src/renderer/helpers/androidSubscriptionRefresh.js')]: { cancelAndroidUploadNotifications: async () => {} }
+  const hidden = await loadModule('src/renderer/helpers/capacitorSystemNotifications.js', {
+    LocalNotifications: {},
+    isAndroidBackgroundRenderer: true,
+    suppressAndroidNotifications: async () => {},
+    cancelAndroidUploadNotifications: async () => {},
+    localStorage,
   })
   process.env.IS_CAPACITOR = 'true'
   systemNotifications.calls = []
@@ -75,7 +71,6 @@ test('reminders read or removed while the app was closed close once it opens', a
     assert.equal(systemNotifications.calls.length, 1)
   } finally {
     delete process.env.IS_CAPACITOR
-    delete globalThis.localStorage
   }
 })
 
@@ -103,7 +98,7 @@ async function loadCapacitorReminder(notifications, context = {}) {
     process: { env: { IS_CAPACITOR: true } },
     console: { error: () => {} },
     LocalNotifications: notifications,
-    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
+    localStorage: memoryStorage(storage),
     Date: class extends Date { static now() { return clock.now } },
     isAppHidden: () => context.document?.visibilityState !== 'visible',
     ...context,
@@ -348,49 +343,8 @@ for (const read of [false, true]) {
   })
 }
 
-test('rescheduling a reminder keeps its old foreground timer from cancelling the new alarm', async () => {
-  const calls = []
-  const timers = []
-  const cleared = new Set()
-  let blocked = null
-  const loaded = await loadCapacitorReminder({
-    checkPermissions: async () => ({ display: 'granted' }),
-    registerActionTypes: async () => {},
-    addListener: async () => ({ remove() {} }),
-    getAll: async () => ({ notifications: [{ id: 7, title: 'Starting', body: 'Premiere', schedule: { at: new Date(START + 60_000).toISOString() }, extra: { videoId: 'premiere00a' } }] }),
-    cancel: async ({ notifications }) => { calls.push(['cancel', notifications[0].id]) },
-    schedule: async ({ notifications }) => {
-      calls.push(['schedule', notifications[0].id])
-      await blocked?.promise
-    },
-  }, {
-    document: { visibilityState: 'visible', addEventListener() {}, removeEventListener() {} },
-    setTimeout: callback => { timers.push(callback); return timers.length },
-    clearTimeout: id => { cleared.add(id) },
-    capacitorNotificationHistory: { add: entries => entries.map((entry, index) => ({ ...entry, id: String(index) })), list: async () => [] },
-  })
-  loaded.storage.set('opentubex-capacitor-live-reminders', JSON.stringify([
-    { videoId: 'premiere00a', startTimestamp: START + 60_000, notificationId: 7, notificationTitle: 'Starting', notificationBody: 'Premiere' }
-  ]))
-  const shown = []
-  await loaded.initializeCapacitorLiveReminderActions(() => {}, entry => shown.push(entry))
-  await new Promise(resolve => setImmediate(resolve))
-  assert.equal(timers.length, 1)
-
-  // The premiere moves later. The old timer comes due while the system schedules the new alarm.
-  blocked = Promise.withResolvers()
-  const scheduling = loaded.liveReminder.schedule({ videoId: 'premiere00a', startTimestamp: START + 600_000, notificationTitle: 'Starting', notificationBody: 'Premiere' })
-  await new Promise(resolve => setImmediate(resolve))
-  if (!cleared.has(1)) await timers[0]()
-  blocked.resolve()
-  assert.equal(await scheduling, true)
-
-  assert.deepEqual(calls.slice(calls.findLastIndex(([name]) => name === 'schedule')), [['schedule', 7]])
-  assert.deepEqual(shown, [])
-  assert.equal((await loaded.liveReminder.get('premiere00a')).startTimestamp, START + 600_000)
-})
-
-async function loadArmedReminder(nativeCancel = async () => {}, history = {}) {
+/** A reminder due in a minute, whose foreground timer runs. */
+async function loadArmedReminder({ nativeCancel, nativeSchedule, history } = {}) {
   const calls = []
   const timers = []
   const cleared = new Set()
@@ -402,9 +356,12 @@ async function loadArmedReminder(nativeCancel = async () => {}, history = {}) {
     getAll: async () => ({ notifications: [{ id: 7, title: 'Starting', body: 'Premiere', schedule: { at: new Date(START + 60_000).toISOString() }, extra: { videoId: 'premiere00a' } }] }),
     cancel: async ({ notifications }) => {
       calls.push(['cancel', notifications[0].id])
-      await nativeCancel()
+      await nativeCancel?.()
     },
-    schedule: async ({ notifications }) => { calls.push(['schedule', notifications[0].id]) },
+    schedule: async ({ notifications }) => {
+      calls.push(['schedule', notifications[0].id])
+      await nativeSchedule?.()
+    },
   }, {
     document,
     setTimeout: callback => { timers.push(callback); return timers.length },
@@ -421,9 +378,26 @@ async function loadArmedReminder(nativeCancel = async () => {}, history = {}) {
   return { ...loaded, calls, timers, cleared, document, shown }
 }
 
+test('rescheduling a reminder keeps its old foreground timer from cancelling the new alarm', async () => {
+  let blocked = null
+  const { liveReminder, calls, timers, cleared, shown } = await loadArmedReminder({ nativeSchedule: () => blocked?.promise })
+
+  // The premiere moves later. The old timer comes due while the system schedules the new alarm.
+  blocked = Promise.withResolvers()
+  const scheduling = liveReminder.schedule({ videoId: 'premiere00a', startTimestamp: START + 600_000, notificationTitle: 'Starting', notificationBody: 'Premiere' })
+  await new Promise(resolve => setImmediate(resolve))
+  if (!cleared.has(1)) await timers[0]()
+  blocked.resolve()
+  assert.equal(await scheduling, true)
+
+  assert.deepEqual(calls.slice(calls.findLastIndex(([name]) => name === 'schedule')), [['schedule', 7]])
+  assert.deepEqual(shown, [])
+  assert.equal((await liveReminder.get('premiere00a')).startTimestamp, START + 600_000)
+})
+
 test('a reminder cancelled as its foreground timer comes due stays hidden', async () => {
   let blocked = Promise.withResolvers()
-  const { liveReminder, timers, cleared, shown } = await loadArmedReminder(() => blocked?.promise)
+  const { liveReminder, timers, cleared, shown } = await loadArmedReminder({ nativeCancel: () => blocked?.promise })
   const cancelling = liveReminder.cancel('premiere00a')
   await new Promise(resolve => setImmediate(resolve))
   // The timer comes due while the system cancels the alarm.
@@ -440,7 +414,7 @@ test('a reminder cancelled as its foreground timer comes due stays hidden', asyn
 
 test('a reminder another device removed cancels its alarm instead of showing it', async () => {
   // The history leaves out reminders removed elsewhere.
-  const { timers, calls, shown } = await loadArmedReminder(undefined, { add: () => [] })
+  const { timers, calls, shown } = await loadArmedReminder({ history: { add: () => [] } })
   await timers[0]()
   assert.deepEqual(new Set(calls.map(String)), new Set(['cancel,7']))
   assert.deepEqual(shown, [])
@@ -451,7 +425,7 @@ for (const [dismissal, add, list] of [
   ['read', entries => entries.map(entry => ({ ...entry, id: '0', read: true })), async () => [{ id: '0', kind: 'live-reminder', path: '/watch/premiere00a', read: true }]],
 ]) {
   test(`collecting a due reminder another device ${dismissal} cancels its alarm`, async () => {
-    const { liveReminder, calls, clock } = await loadArmedReminder(undefined, { add })
+    const { liveReminder, calls, clock } = await loadArmedReminder({ history: { add } })
     // The app resumes after the start, before the system delivered the inexact alarm.
     clock.now = START + 120_000
     assert.equal(await liveReminder.get('premiere00a'), null)
@@ -459,7 +433,7 @@ for (const [dismissal, add, list] of [
   })
 
   test(`a reminder another device ${dismissal} after the app collected it cancels its alarm`, async () => {
-    const { timers, calls, shown, storage } = await loadArmedReminder(undefined, { add, list })
+    const { timers, calls, shown, storage } = await loadArmedReminder({ history: { add, list } })
     // The app moved the reminder to the history before the dismissal arrived.
     storage.set('opentubex-capacitor-live-reminders', '[]')
     await timers[0]()

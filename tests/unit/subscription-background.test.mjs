@@ -3,6 +3,8 @@ import test from 'node:test'
 import { createSubscriptionBackgroundScheduler } from '../../src/main/subscriptionBackgroundScheduler.js'
 import { createBackgroundSubscriptionRequests, fetchBackgroundSubscriptionChannel, parseBackgroundSubscriptionResponse, resolveBackgroundSubscriptionRequest } from '../../src/subscriptionBackgroundRequests.js'
 import { createAndroidSubscriptionRefreshConfiguration } from '../../src/renderer/helpers/androidSubscriptionRefreshData.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { runMainApp } from '../helpers/main-app.mjs'
 
 for (const backend of ['local', 'invidious']) {
   for (const useRss of [true, false]) {
@@ -260,8 +262,7 @@ test('a channel that fails once is fetched again after the others and not listed
 test('a channel whose retry is stopped by reopening keeps its first failure', async () => {
   let now = 0
   let attempts = 0
-  let retryStarted
-  const retrying = new Promise(resolve => { retryStarted = resolve })
+  const { promise: retrying, resolve: retryStarted } = Promise.withResolvers()
   const saved = []
   const scheduler = createSubscriptionBackgroundScheduler({
     now: () => now,
@@ -464,34 +465,22 @@ test('empty Live pages follow continuations before saving a result', async () =>
 })
 
 test('closing the last window leaves process shutdown to Quit, including macOS reactivation', async () => {
-  const { readFile } = await import('node:fs/promises')
-  const vm = await import('node:vm')
-  const source = await readFile(new URL('../../src/main/index.js', import.meta.url), 'utf8')
-  const marker = "app.on('window-all-closed', "
-  const markerIndex = source.indexOf(marker)
-  assert.notEqual(markerIndex, -1, 'window-all-closed handler must exist')
-  const start = markerIndex + marker.length
-  const closingIndex = source.indexOf('\n  })', start)
-  assert.ok(closingIndex > start, 'window-all-closed handler must have a closing boundary')
-  const end = closingIndex + '\n  }'.length
   for (const [platform, enabled, quitting, expected] of [
     ['linux', false, false, ['cleanup']], ['linux', true, false, ['tray', 'background']], ['linux', true, true, ['cleanup']],
     ['darwin', false, false, []], ['darwin', true, false, ['tray', 'background']], ['darwin', true, true, ['cleanup']]
   ]) {
     const calls = []
-    const closed = vm.runInNewContext(`(${source.slice(start, end)})`, {
-      process: { platform },
-      mainWindow: {},
-      keepRefreshingInBackground: enabled,
-      isQuitting: quitting,
+    const app = await runMainApp({
       backgroundSubscriptions: {
         stop: () => calls.push('stop'),
         setBackground: async value => { assert.equal(value, true); calls.push('background') }
       },
       tray: { forgetHiddenWindows() {}, ensure: () => calls.push('tray') },
       handleQuit: () => calls.push('cleanup'),
-    })
-    closed()
+    }, { platform })
+    app.keepRefreshingInBackground = enabled
+    app.isQuitting = quitting
+    app.appEvents.emit('window-all-closed')
     assert.deepEqual(calls, expected)
   }
 })
@@ -593,20 +582,11 @@ test('Shorts playlist dating loads only Shorts that can be new and pauses on a r
 })
 
 test('utility completes missing Local Shorts dates without forwarding backend credentials', async () => {
-  const { readFile } = await import('node:fs/promises')
-  const vm = await import('node:vm')
-  const { enrichShortPublicationDates } = await import('../../src/renderer/helpers/api/short-publication.js')
-  const { mapConcurrently } = await import('../../src/renderer/helpers/concurrent-map.js')
-  const source = await readFile(new URL('../../src/renderer/helpers/api/background-feed-parser.js', import.meta.url), 'utf8')
-  const context = vm.createContext({
-    AbortSignal,
-    enrichShortPublicationDates,
-    mapConcurrently,
-    parseBackgroundFeed: payload => payload.entries ?? [{ videoId: 'short', isShort: true }]
+  const { parseAndEnrichBackgroundFeed } = await loadModule('src/renderer/helpers/api/background-feed-parser.js', {
+    parseBackgroundFeed: payload => payload.entries ?? [{ videoId: 'short', isShort: true }],
   })
-  vm.runInContext(source.slice(source.indexOf('export async function parseAndEnrichBackgroundFeed')).replace('export ', ''), context)
   const requests = []
-  const [entry] = await context.parseAndEnrichBackgroundFeed({ backgroundFormat: 'local' }, 'shorts', 'UCtest', 'https://instance.example', async request => {
+  const [entry] = await parseAndEnrichBackgroundFeed({ backgroundFormat: 'local' }, 'shorts', 'UCtest', 'https://instance.example', async request => {
     requests.push(request)
     return 'var ytInitialPlayerResponse = {"videoDetails":{"videoId":"short"},"microformat":{"playerMicroformatRenderer":{"publishDate":"2026-09-14"}}};'
   }, new AbortController().signal)
@@ -615,7 +595,7 @@ test('utility completes missing Local Shorts dates without forwarding backend cr
   assert.equal(requests[0].url, 'https://www.youtube.com/watch?v=short')
   assert.equal(requests[0].authorization, undefined)
   // Dates from an earlier run spare the watch page
-  const [cached] = await context.parseAndEnrichBackgroundFeed({ backgroundFormat: 'local' }, 'shorts', 'UCtest', '', async request => {
+  const [cached] = await parseAndEnrichBackgroundFeed({ backgroundFormat: 'local' }, 'shorts', 'UCtest', '', async request => {
     requests.push(request)
     return ''
   }, new AbortController().signal, [{ videoId: 'short', published: 123 }])
@@ -623,7 +603,7 @@ test('utility completes missing Local Shorts dates without forwarding backend cr
   assert.equal(requests.length, 1)
   // The app replaces its saved Shorts with the worker's, so a whole playlist is dated
   const playlist = Array.from({ length: 20 }, (_, index) => ({ videoId: `short${index}`, isShort: true }))
-  const dated = await context.parseAndEnrichBackgroundFeed({ backgroundFormat: 'localPlaylist', entries: playlist }, 'shorts', 'UCtest', '', async ({ url }) => {
+  const dated = await parseAndEnrichBackgroundFeed({ backgroundFormat: 'localPlaylist', entries: playlist }, 'shorts', 'UCtest', '', async ({ url }) => {
     const videoId = new URL(url).searchParams.get('v')
     return `var ytInitialPlayerResponse = {"videoDetails":{"videoId":"${videoId}"},"microformat":{"playerMicroformatRenderer":{"publishDate":"2026-09-14"}}};`
   }, new AbortController().signal)
@@ -644,18 +624,14 @@ test('a disabled configuration stops due work before its persistence finishes', 
 })
 
 test('a failed retention is retried for an identical worker configuration', async () => {
-  const { readFile } = await import('node:fs/promises')
-  const vm = await import('node:vm')
-  const source = await readFile(new URL('../../src/main/subscriptionBackgroundWorker.js', import.meta.url), 'utf8')
   let attempts = 0
-  const context = vm.createContext({
-    scheduler: { configure() {} },
-    processSubscriptionFeed: () => {},
-    results: { async retain() { if (++attempts === 1) throw new Error('temporary disk failure') } }
-  })
-  vm.runInContext('let configurationJson = null;\n' + source.slice(source.indexOf('const methods = {'), source.indexOf('\nfunction tick()')) + '\nglobalThis.configure = methods.configure', context)
-  await assert.rejects(context.configure(configuration()), /temporary disk failure/)
-  await context.configure(configuration())
+  const { methods } = await loadModule('src/main/subscriptionBackgroundWorker.js', {
+    process: { argv: [], parentPort: { on() {} } },
+    results: { async retain() { if (++attempts === 1) throw new Error('temporary disk failure') } },
+    setInterval() {},
+  }, { shallow: true })
+  await assert.rejects(methods.configure(configuration()), /temporary disk failure/)
+  await methods.configure(configuration())
   assert.equal(attempts, 2)
 })
 
@@ -675,21 +651,14 @@ test('invalid Local browse shapes fall back without treating malformed responses
   assert.ok(urls.some(url => new URL(url).hostname === 'instance.example'))
 })
 
-test('delayed playlist imports anchor relative dates to fetch time while preserving upcoming dates', async () => {
-  const { readFile } = await import('node:fs/promises')
-  const vm = await import('node:vm')
-  const source = await readFile(new URL('../../src/renderer/helpers/api/local-feed-parsers.js', import.meta.url), 'utf8')
-  const start = source.indexOf('  function normalizeLocalSubscriptionFeed(')
-  const end = source.indexOf('\n  return {\n    normalizeLocalSubscriptionFeed,', start)
-  assert.ok(start >= 0 && end > start)
-  const now = Date.now()
-  const context = vm.createContext({
-    Date: { now: () => now },
+test('delayed playlist imports anchor relative dates to fetch time while preserving upcoming dates', async t => {
+  const { createLocalFeedParsers } = await loadModule('src/renderer/helpers/api/local-feed-parsers.js', {
     YT: { Playlist: class { constructor(client, { data }) { this.items = data } } },
-    parseLocalPlaylistVideos: entries => entries
+    parseLocalPlaylistVideos: entries => entries,
   })
-  vm.runInContext(source.slice(start, end), context)
-  const entries = context.normalizeLocalSubscriptionFeed('shorts', {
+  const now = Date.now()
+  t.mock.timers.enable({ apis: ['Date'], now })
+  const entries = createLocalFeedParsers(() => false).normalizeLocalSubscriptionFeed('shorts', {
     backgroundFormat: 'localPlaylist',
     data: [{ published: now - 3600000 }, { published: now + 3600000, isUpcoming: true }]
   }, 'UCtest', now - 86400000)

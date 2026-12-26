@@ -1,6 +1,6 @@
 import store from '../../../store/index'
 import { tabMediaCoordinator } from '../../../tabs/TabMediaCoordinator'
-import { isMobilePlayer } from './useMobileFullscreenGestures'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 import { playMedia } from './playMedia'
 
 /**

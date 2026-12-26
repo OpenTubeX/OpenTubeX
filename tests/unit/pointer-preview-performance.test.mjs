@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { ref } from 'vue'
+import { ref, shallowRef } from 'vue'
+
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
 function frameHarness() {
   const frames = new Map()
@@ -19,8 +19,7 @@ function frameHarness() {
   }
 }
 
-function colorPicker() {
-  const source = readFileSync(new URL('../../src/renderer/components/FtColorPicker/FtColorPicker.vue', import.meta.url), 'utf8')
+async function colorPicker() {
   const frames = frameHarness()
   const calls = { reads: 0, colors: 0, changes: 0 }
   const surface = {
@@ -29,38 +28,31 @@ function colorPicker() {
       return { left: 10.5, top: 20.25, width: 200.5, height: 100.25 }
     }
   }
-  const saturation = ref(0)
-  const value = ref(0)
-  const open = ref(true)
-  const settingsOverlayActive = ref(true)
   const listeners = new Map()
   const window = {
     addEventListener(type, callback) { listeners.set(type, callback) },
     removeEventListener(type) { listeners.delete(type) },
     dispatchEvent(event) { listeners.get(event.type)?.(event) }
   }
-  const declarations = source.match(/^let saturationValue\w* = .*$/gm).join('\n')
-  const methods = source.slice(source.indexOf('function startSaturationValue('), source.indexOf('function adjustSaturationValue('))
-  const api = vm.runInNewContext(`${declarations}\n${methods}\n({ startSaturationValue, updateSaturationValue, stopSaturationValue, cancelSaturationValue })`, {
-    ...frames,
-    saturation,
-    value,
-    open,
-    settingsOverlayActive,
-    saturationValueRef: { value: surface },
-    clamp: (number, min, max) => Math.min(max, Math.max(min, number)),
-    emitCurrentColor() { calls.colors++ },
-    emit() { calls.changes++ },
-    window
+  const picker = await setUpComponent('src/renderer/components/FtColorPicker/FtColorPicker.vue', {
+    props: { modelValue: '#000000', onChange: () => { calls.changes++ }, 'onUpdate:modelValue': () => { calls.colors++ } },
+    stand: {
+      cancelAnimationFrame: frames.cancelAnimationFrame,
+      requestAnimationFrame: frames.requestAnimationFrame,
+      saturationValueRef: shallowRef(surface),
+      useSettingsOverlay: () => ref(true),
+      window,
+    },
   })
+  picker.open.value = true
   const event = (clientX, clientY, pointerId = 7, type = 'pointermove') => ({ button: 0, clientX, clientY, pointerId, type, preventDefault() {} })
-  api.startSaturationValue(event(10.5, 20.25))
+  picker.startSaturationValue(event(10.5, 20.25))
   Object.assign(calls, { reads: 0, colors: 0, changes: 0 })
-  return { api, calls, frames, saturation, value, event }
+  return { api: picker, calls, frames, saturation: picker.saturation, value: picker.value, event }
 }
 
 test('color picker coalesces pointer bursts into one geometry read and color update', async () => {
-  const harness = colorPicker()
+  const harness = await colorPicker()
   for (let index = 0; index < 50; index++) {
     harness.api.updateSaturationValue(harness.event(50 + index, 45))
   }
@@ -72,7 +64,7 @@ test('color picker coalesces pointer bursts into one geometry read and color upd
 })
 
 test('color picker flushes the release position before change and cancels pending work', async () => {
-  const harness = colorPicker()
+  const harness = await colorPicker()
   harness.api.updateSaturationValue(harness.event(50, 45))
   harness.api.stopSaturationValue(harness.event(211, 120.5))
   assert.equal(harness.saturation.value, 100)
@@ -85,7 +77,7 @@ test('color picker flushes the release position before change and cancels pendin
 })
 
 test('stationary color picker pointers do not emit redundant theme updates', async () => {
-  const harness = colorPicker()
+  const harness = await colorPicker()
   harness.api.updateSaturationValue(harness.event(50, 45))
   await harness.frames.flush()
   harness.api.updateSaturationValue(harness.event(50, 45))

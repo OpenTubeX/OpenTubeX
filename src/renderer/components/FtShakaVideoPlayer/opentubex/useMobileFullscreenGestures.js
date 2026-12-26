@@ -1,6 +1,6 @@
 import { computed, nextTick, onUnmounted, ref } from 'vue'
 import { lightHaptic } from '../../../helpers/mobileHaptics.js'
-import { isMobileWeb, usesMobilePlayer } from '../../../helpers/mobilePlayer.js'
+import { isMobilePlayer, isMobileWeb } from '../../../helpers/mobilePlayer.js'
 import { getTwoFingerTapPoint, isTwoFingerDoubleTap, TWO_FINGER_DOUBLE_TAP_GAP } from '../../../helpers/player/twoFingerTap.js'
 
 // A vertical swipe of this distance commits on release, even without a fling.
@@ -26,14 +26,6 @@ const MOBILE_FULLSCREEN_SWIPE_SURFACES = ':scope > :is(.player, .countdownPoster
 // Upward swipes grow the video toward fullscreen and downward swipes shrink it.
 function getMobileFullscreenSwipeScale(offset) {
   return 1 - offset / MOBILE_FULLSCREEN_SWIPE_MAX_OFFSET * MOBILE_FULLSCREEN_SWIPE_MAX_SCALE
-}
-
-/**
- * Whether the player uses the phone apps' controls and gestures. E2E tests get
- * them in Electron by adding the apps' class.
- */
-export function isMobilePlayer() {
-  return usesMobilePlayer || document.querySelector('.app')?.classList.contains('capacitorTabs') === true
 }
 
 export function useMobileFullscreenGestures({

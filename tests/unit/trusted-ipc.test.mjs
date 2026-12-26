@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
 import test from 'node:test'
-import { APP_URL, importWithElectron, ipcEvent } from '../helpers/main-process.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
+import { APP_URL, ipcEvent } from '../helpers/main-process.mjs'
 
 /** A stand-in for `ipcMain` or `webContents.ipc` */
 function createIpc() {
@@ -13,9 +14,10 @@ function createIpc() {
 }
 
 const ipcMain = createIpc()
-const [{ handleTrusted, onTrusted }] = await importWithElectron([
-  new URL('../../src/main/ipc.js', import.meta.url).href,
-], { ipcMain, BrowserWindow: { getAllWindows: () => [] } })
+const { handleTrusted, onTrusted } = await loadModule('src/main/ipc.js', {
+  ipcMain,
+  BrowserWindow: { getAllWindows: () => [] },
+})
 
 /** @param {string} [url] @param {boolean} [focused] */
 const eventFrom = (url = APP_URL, focused = true) => ipcEvent(url, { isFocused: () => focused })

@@ -1,15 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { runInNewContext } from 'node:vm'
-import { compileScript, parse } from 'vue/compiler-sfc'
 
-const { descriptor } = parse(await readFile(new URL('../../src/renderer/components/Settings/Sync/SyncPairingScanner.vue', import.meta.url), 'utf8'))
-const source = compileScript(descriptor, { id: 'pairing-scanner-test' }).content
-  .replace(/^import[\s\S]*?from ['"][^'"]+['"]\n/gm, '')
-  .replace('export default', 'const Scanner =')
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
-function setup({ capacitor = false } = {}) {
+async function setup({ capacitor = false } = {}) {
   let mount
   let unmount
   let detect
@@ -19,31 +13,29 @@ function setup({ capacitor = false } = {}) {
   let stops = 0
   let disabledBarcodeDetector
   const events = []
-  const component = runInNewContext(source + '; Scanner', {
-    process: { env: { IS_CAPACITOR: capacitor } },
-    useTemplateRef: () => ({ value: {} }),
-    onMounted: fn => { mount = fn },
-    onBeforeUnmount: fn => { unmount = fn },
-    useI18n: () => ({ t: key => key }),
-    QrScanner: class {
-      static _disableBarcodeDetector = false
+  await setUpComponent('src/renderer/components/Settings/Sync/SyncPairingScanner.vue', {
+    props: { hint: 'Scan the code', onScan: code => events.push(['scan', code]), onUnavailable: () => events.push(['unavailable']) },
+    stand: {
+      process: { env: { IS_CAPACITOR: capacitor } },
+      useTemplateRef: () => ({ value: {} }),
+      onMounted: fn => { mount = fn },
+      onBeforeUnmount: fn => { unmount = fn },
+      QrScanner: class {
+        static _disableBarcodeDetector = false
 
-      constructor(video, onDetect) {
-        detect = onDetect
-        disabledBarcodeDetector = this.constructor._disableBarcodeDetector
-      }
+        constructor(video, onDetect) {
+          detect = onDetect
+          disabledBarcodeDetector = this.constructor._disableBarcodeDetector
+        }
 
-      start() {
-        starts++
-        return new Promise((resolve, reject) => { resolveStart = resolve; rejectStart = reject })
-      }
+        start() {
+          starts++
+          return new Promise((resolve, reject) => { resolveStart = resolve; rejectStart = reject })
+        }
 
-      destroy() { stops++ }
+        destroy() { stops++ }
+      },
     },
-  })
-  component.setup({ hint: 'Scan the code' }, {
-    expose() {},
-    emit: (...event) => events.push(event),
   })
   return {
     events,
@@ -58,7 +50,7 @@ function setup({ capacitor = false } = {}) {
 }
 
 test('the scanner emits the first code once and stops on unmount', async () => {
-  const f = setup()
+  const f = await setup()
   const mounted = f.mount()
   f.resolveStart()
   await mounted
@@ -70,7 +62,7 @@ test('the scanner emits the first code once and stops on unmount', async () => {
 })
 
 test('a camera that cannot start reports the scanner as unavailable', async () => {
-  const f = setup()
+  const f = await setup()
   const mounted = f.mount()
   f.rejectStart(new Error('Permission denied'))
   await mounted
@@ -79,7 +71,7 @@ test('a camera that cannot start reports the scanner as unavailable', async () =
 })
 
 test('a camera failure after unmounting reports nothing', async () => {
-  const f = setup()
+  const f = await setup()
   const mounted = f.mount()
   f.unmount()
   f.rejectStart(new Error('Camera failed'))
@@ -89,7 +81,7 @@ test('a camera failure after unmounting reports nothing', async () => {
 
 test('the mobile apps decode with the worker instead of the WebView BarcodeDetector', async () => {
   for (const capacitor of [false, true]) {
-    const f = setup({ capacitor })
+    const f = await setup({ capacitor })
     const mounted = f.mount()
     f.resolveStart()
     await mounted

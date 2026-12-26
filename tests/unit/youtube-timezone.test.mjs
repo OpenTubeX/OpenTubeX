@@ -1,32 +1,35 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { TRANSLATION_ATTACHMENTS_HOST, TRANSLATION_DOWNLOAD_USER_AGENT } from '../../src/translationDownloads.js'
 import { loadLocalApi } from '../helpers/local-api.mjs'
+import { inert } from '../helpers/load-module.mjs'
+import { resolving, runMainApp } from '../helpers/main-app.mjs'
 
-const mainSource = await readFile(new URL('../../src/main/index.js', import.meta.url), 'utf8')
+const hooks = {}
+const app = await runMainApp({
+  session: {
+    defaultSession: {
+      __proto__: inert,
+      getUserAgent: () => 'Chrome',
+      webRequest: { __proto__: inert, ...Object.fromEntries(['onBeforeSendHeaders', 'onHeadersReceived'].map(name => [name, (_filter, hook) => { hooks[name] = hook }])) },
+    },
+  },
+  rendererCors: { rememberRequest() {}, allowResponse: () => ({}) },
+  createWindow: async () => {},
+  liveReminderManager: resolving,
+  loadAllTabSessions: async () => [],
+  setInterval() {},
+  applyYtDlpPlaybackCacheSettings: async () => {},
+  restoreYtDlpDownloadQueue: async () => {},
+  translateTrayAndDock: async () => {},
+}, { app: { userAgentFallback: '' } })
+app.appEvents.emit('ready')
+while (!hooks.onHeadersReceived) await new Promise(resolve => setImmediate(resolve))
 
-function requestHook(name) {
-  const start = mainSource.indexOf(`session.defaultSession.webRequest.${name}(`)
-  const end = mainSource.indexOf('\n    })', start) + '\n    })'.length
-  let hook
-  vm.runInNewContext(mainSource.slice(start, end), {
-    session: { defaultSession: { webRequest: { [name]: (_filter, callback) => { hook = callback } } } },
-    onBeforeSendHeadersRequestFilter: {},
-    httpRequestFilter: {},
-    rendererCors: { rememberRequest() {}, allowResponse: () => ({}) },
-    TRANSLATION_ATTACHMENTS_HOST,
-    TRANSLATION_DOWNLOAD_USER_AGENT,
-    Headers,
-    URL
-  })
-  return details => {
-    let result
-    hook(details, value => { result = value })
-    return result
-  }
+const requestHook = name => (details) => {
+  let result
+  hooks[name](details, value => { result = value })
+  return result
 }
 
 for (const url of ['https://www.youtube.com/watch?v=example', 'https://www.youtube.com/?hl=en']) {

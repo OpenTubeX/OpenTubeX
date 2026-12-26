@@ -1,44 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
+
 import { PlaylistVideoAddResult } from '../../src/constants.js'
-import { SqliteDatastore } from '../../src/datastores/sqlite.js'
-import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
-import { processToBeAddedPlaylistVideo } from '../../src/renderer/helpers/playlists.js'
-import { mergeBackupPlaylist, mergeBackupProfile, mergeImportedProfile, withProfileSeparation } from '../../src/renderer/helpers/unifiedBackup.js'
-import { profileSyncSnapshot } from '../../src/renderer/helpers/profileSyncSnapshot.js'
-import { decrementPlaylistVideoCounts, incrementPlaylistVideoCounts } from '../../src/renderer/helpers/playlist-video-counts.js'
-import { toRaw } from 'vue'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = await readFile(new URL('../../src/datastores/handlers/base.js', import.meta.url), 'utf8')
-const handlerSource = source.slice(source.indexOf('async function saveRestoredRecord('), source.indexOf('\nclass SearchHistory {'))
-const storeSource = await readFile(new URL('../../src/renderer/store/modules/playlists.js', import.meta.url), 'utf8')
-const mutations = vm.runInNewContext(storeSource.slice(storeSource.indexOf('const mutations ='), storeSource.indexOf('\nexport default')) + '\nmutations', { decrementPlaylistVideoCounts, incrementPlaylistVideoCounts, toRaw, updateQuickBookmarkCountsForPlaylist () {} })
-const mergeActionSource = storeSource.slice(storeSource.indexOf('  async mergePlaylistBackup('), storeSource.indexOf('  async updatePlaylistFromSync('))
-
-async function fixture(t) {
-  const store = options => {
-    const driver = createNodeSqliteDriver(':memory:')
-    t.after(() => driver.close())
-    return new SqliteDatastore({ ...options, driver })
-  }
-  const db = { profiles: store(), playlists: store({ childField: 'videos' }) }
-  await Promise.all([db.profiles.loadDatabaseAsync(), db.playlists.loadDatabaseAsync()])
-  const handlers = vm.runInNewContext(handlerSource + '\n({ Profiles, Playlists })', {
-    db,
-    mergeBackupPlaylist,
-    mergeBackupProfile,
-    mergeImportedProfile,
-    withProfileSeparation,
-    profileSyncSnapshot,
-    processToBeAddedPlaylistVideo,
-    PlaylistVideoAddResult,
-    crypto,
-    console,
-  })
-  return { db, ...handlers }
-}
+/** @param {Record<string, any>} stand */
+const loadPlaylistStore = async stand => (await loadModule('src/renderer/store/modules/playlists.js', stand)).default
 
 /** Runs `edit`, as another window would, right after the restore first reads `datastore`. */
 function editAfterFirstRead(datastore, edit) {
@@ -58,7 +26,7 @@ function editAfterFirstRead(datastore, edit) {
 }
 
 test('restoring profiles keeps subscriptions another window adds meanwhile', async (t) => {
-  const { db, Profiles } = await fixture(t)
+  const { db, Profiles } = await loadDatastoreHandlers(t)
   await db.profiles.insertAsync({ _id: 'allChannels', name: null, subscriptions: [{ id: 'saved' }] })
   editAfterFirstRead(db.profiles, () => Profiles.addChannelToProfiles({ id: 'added-meanwhile' }, ['allChannels']))
 
@@ -69,7 +37,7 @@ test('restoring profiles keeps subscriptions another window adds meanwhile', asy
 })
 
 test('restoring playlists keeps videos another window adds meanwhile', async (t) => {
-  const { db, Playlists } = await fixture(t)
+  const { db, Playlists } = await loadDatastoreHandlers(t)
   await db.playlists.insertAsync({ _id: 'list', playlistName: 'List', lastUpdatedAt: 1, videos: [{ videoId: 'saved', playlistItemId: 'saved-item', timeAdded: 1 }] })
   editAfterFirstRead(db.playlists, () => Playlists.upsertVideoByPlaylistId('list', 5, { videoId: 'added-meanwhile', playlistItemId: 'added-item', timeAdded: 2 }))
 
@@ -86,7 +54,7 @@ test('restoring playlists keeps videos another window adds meanwhile', async (t)
 })
 
 test('a video that a restore saves while it is added is neither saved twice nor lost', async (t) => {
-  const { db, Playlists } = await fixture(t)
+  const { db, Playlists } = await loadDatastoreHandlers(t)
   // The playlist was edited after the restore started, so its time is newer than the restore's
   await db.playlists.insertAsync({ _id: 'list', playlistName: 'List', lastUpdatedAt: 5, videos: [{ videoId: 'saved', playlistItemId: 'saved-item', timeAdded: 1 }] })
   const findMembers = db.playlists.findMembersAsync.bind(db.playlists)
@@ -110,7 +78,7 @@ test('a video that a restore saves while it is added is neither saved twice nor 
 })
 
 test('restoring playlists creates missing ones and fills empty ones', async (t) => {
-  const { db, Playlists } = await fixture(t)
+  const { db, Playlists } = await loadDatastoreHandlers(t)
   await db.playlists.insertAsync({ _id: 'empty', playlistName: 'Empty', createdAt: 1, lastUpdatedAt: 1, videos: [] })
 
   await Playlists.mergeBackup({ _id: 'empty', playlistName: 'Empty', lastUpdatedAt: 2, videos: [{ videoId: 'a', timeAdded: 2 }] })
@@ -124,10 +92,11 @@ test('restoring playlists creates missing ones and fills empty ones', async (t) 
 })
 
 test('restoring several playlists shows each one saved before another window syncs a later edit', async (t) => {
-  const { db, Playlists } = await fixture(t)
+  const { db, Playlists } = await loadDatastoreHandlers(t)
   const playlist = (_id, videoId) => ({ _id, playlistName: _id, lastUpdatedAt: 1, videos: [{ videoId, playlistItemId: `${videoId}-item`, timeAdded: 1 }] })
   await db.playlists.insertAsync([playlist('a', 'saved-a'), playlist('b', 'saved-b')])
   const state = { playlists: await db.playlists.findAsync({}), playlistVideoCounts: new Map() }
+  const { actions: { mergePlaylistBackup }, mutations } = await loadPlaylistStore({ DBPlaylistHandlers: Playlists, whenPlaylistsWritable: async () => {} })
   const commit = (name, payload) => mutations[name](state, payload)
   // Once playlist A is restored, another window adds a video to it and this window applies the sync
   const read = db.playlists.findOneAsync.bind(db.playlists)
@@ -140,8 +109,6 @@ test('restoring several playlists shows each one saved before another window syn
     }
     return read(query, ...args)
   }
-  const { mergePlaylistBackup } = vm.runInNewContext(`({ ${mergeActionSource} })`, { DBPlaylistHandlers: Playlists, console, whenPlaylistsWritable: async () => {}, getDataScope: () => null, withDataScope: (_scope, operation) => operation() })
-
   assert.equal(await mergePlaylistBackup({ commit }, [playlist('a', 'restored-a'), playlist('b', 'restored-b')]), true)
 
   const shown = state.playlists.find(item => item._id === 'a')
@@ -150,7 +117,7 @@ test('restoring several playlists shows each one saved before another window syn
 })
 
 test('a profile saved from sync never overwrites an edit made meanwhile or recreates a deleted profile', async (t) => {
-  const { db, Profiles } = await fixture(t)
+  const { db, Profiles } = await loadDatastoreHandlers(t)
   const read = { _id: 'music', name: 'Music', bgColor: '#000000', textColor: '#FFFFFF', subscriptions: [] }
   await db.profiles.insertAsync(read)
   const merged = { ...read, subscriptions: [{ id: 'remote' }] }
@@ -173,7 +140,7 @@ test('a profile saved from sync never overwrites an edit made meanwhile or recre
 })
 
 test('importing subscriptions keeps channels added meanwhile and the settings of saved ones', async (t) => {
-  const { db, Profiles } = await fixture(t)
+  const { db, Profiles } = await loadDatastoreHandlers(t)
   const saved = { id: 'saved', name: 'Saved', settings: { hideShorts: true } }
   await db.profiles.insertAsync({ _id: 'allChannels', name: 'All Channels', subscriptions: [saved] })
   editAfterFirstRead(db.profiles, () => Profiles.addChannelToProfiles({ id: 'added-meanwhile' }, ['allChannels']))
@@ -202,9 +169,8 @@ test('restoring playlists saves them in the profile they were restored into', as
   const waitedIn = []
   let shownLoadFails = true
   const DBPlaylistHandlers = { mergeBackup: async playlist => { savedIn.push(dataScope); return playlist } }
-  const { mergePlaylistBackup } = vm.runInNewContext(`({ ${mergeActionSource} })`, {
+  const { actions: { mergePlaylistBackup } } = await loadPlaylistStore({
     DBPlaylistHandlers,
-    console,
     // The shown playlists' deferred startup read always yields, and here fails.
     whenPlaylistsWritable: async () => {
       waitedIn.push(dataScope)
