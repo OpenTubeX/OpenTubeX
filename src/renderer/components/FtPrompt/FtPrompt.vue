@@ -379,7 +379,7 @@ function handleArrowKeys(event) {
 
   event.preventDefault()
 
-  const direction = (event.key === 'ArrowLeft') ? -1 : 1
+  const direction = (event.key === 'ArrowLeft') !== (getComputedStyle(event.target).direction === 'rtl') ? -1 : 1
   focusItem(currentIndex + direction, promptButtons)
   store.dispatch('showOutlines')
 }

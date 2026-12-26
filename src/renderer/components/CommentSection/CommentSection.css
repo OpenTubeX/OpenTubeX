@@ -8,7 +8,7 @@
   container-type: inline-size;
 }
 
-.commentsContentWrapper {
+.commentsContent {
   /* Contain floated comment avatars inside the comments area. */
   display: flow-root;
 }
@@ -70,8 +70,10 @@
   flex: none;
 }
 
-/* Docks and phone sheets hide the icon before moving actions into More. */
-.commentHeaderIconHidden h3 > :first-child {
+/* Parts that useFittedHeader() hid or moved into the More menu */
+.fullscreenCommentHeader:is([data-overflow='1'], [data-overflow='2']) h3 > :first-child,
+.fullscreenCommentHeader:not([data-overflow='2']) .commentMoreAction,
+.fullscreenCommentHeader[data-overflow='2'] :is(.commentSortAction, .commentReloadAction) {
   display: none;
 }
 

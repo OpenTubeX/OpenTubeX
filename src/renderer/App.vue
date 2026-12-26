@@ -1014,12 +1014,12 @@ onMounted(async () => {
   removeFocusClearance = installFocusClearance(document)
   removeRoutePreloadIntent = installRoutePreloadIntent({
     preload: path => {
-      preloadResolvedRoute(router.resolve(path))
       if (process.env.SUPPORTS_LOCAL_API && path.startsWith('/watch/')) {
         import('./helpers/api/local')
           .then(({ warmLocalVisitorData }) => warmLocalVisitorData())
           .catch(() => {})
       }
+      return preloadResolvedRoute(router.resolve(path))
     }
   })
   if (process.env.SUPPORTS_LOCAL_API) {
@@ -3104,7 +3104,7 @@ function handleDragStart(event) {
       break
     case 'subscriptions':
     case 'history':
-      transformedURL.pathname = `/feed/${pathParts[1]}`
+      transformedURL.pathname = `/feed/${pathParts[0]}`
       transformed = true
       break
     case 'userplaylists':

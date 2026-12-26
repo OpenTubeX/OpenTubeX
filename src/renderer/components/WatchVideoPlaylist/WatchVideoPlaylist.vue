@@ -9,18 +9,18 @@
     <template v-else>
       <header
         v-if="fullscreenOverlay"
-        class="playlistDockHeader"
+        class="fullscreenDockHeader playlistDockHeader"
       >
-        <FtIcon :icon="['fas', 'list']" />
-        <h3
-          dir="auto"
-          :title="playlistTitle"
-        >
-          {{ playlistTitle }}
+        <h3 :title="playlistTitle">
+          <FtIcon :icon="['fas', 'list']" />
+          <span
+            class="playlistDockTitle"
+            dir="auto"
+          >{{ playlistTitle }}</span>
         </h3>
         <button
           type="button"
-          class="playlistDockClose"
+          class="fullscreenDockClose"
           :aria-label="t('Playlist.Close Playlist')"
           :title="t('Playlist.Close Playlist')"
           @click="emit('close')"
@@ -130,7 +130,7 @@
                   v-if="showProgressBarPreview"
                   ref="progressBarPreview"
                   class="progressBarPreview"
-                  :style="previewStyle"
+                  :style="{ left: `${previewPositionPixels}px` }"
                 >
                   <div class="previewTooltip">
                     <FtRetryImage
@@ -146,7 +146,7 @@
                     <div
                       class="previewVideoTitle"
                       dir="auto"
-                    >{{ previewVideoTitle }}</div>
+                    >{{ previewVideo ? previewVideo.title || 'Unknown Title' : '' }}</div>
                   </div>
                 </div>
               </div>
@@ -338,7 +338,7 @@ import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.vue'
 
 import store from '../../store/index'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { usesInvidiousApi } from '../../../apiBackends'
 import { invidiousFallbackSignal, requestLocalWithFallback } from '../../helpers/api/fallback'
 
@@ -745,38 +745,18 @@ function moveRowToTheBottom(videoId, playlistItemId) {
   followFocusedRow(playlistItemId)
 }
 
-const previewStyle = computed(() => ({
-  left: `${previewPositionPixels.value}px`,
-  transform: 'none'
-}))
-
-const previewVideoTitle = computed(() => {
-  const index = playlistArrayIndex(previewVideoIndex.value - 1)
-
-  if (index >= 0 && index < playlistItems.value.length) {
-    return playlistItems.value[index].title || 'Unknown Title'
-  }
-  return ''
-})
+const previewVideo = computed(() => playlistItems.value[playlistArrayIndex(previewVideoIndex.value - 1)])
 
 const previewVideoThumbnail = computed(() => {
-  const index = playlistArrayIndex(previewVideoIndex.value - 1)
+  const { videoId, thumbnail } = previewVideo.value ?? {}
+  // Media from other sites keeps the thumbnail saved with it.
+  if (isExternalMediaHistoryId(videoId)) return thumbnail || null
+  if (!videoId) return null
 
-  if (index >= 0 && index < playlistItems.value.length) {
-    const item = playlistItems.value[index]
-    const videoId = item.videoId
-
-    // Media from other sites keeps the thumbnail saved with it.
-    if (isExternalMediaHistoryId(videoId)) return item.thumbnail || null
-    if (videoId) {
-      const baseUrl = backendPreference.value === 'invidious'
-        ? currentInvidiousInstanceUrl.value
-        : 'https://i.ytimg.com'
-      return `${baseUrl}/vi/${videoId}/default.jpg`
-    }
-  }
-
-  return null
+  const baseUrl = backendPreference.value === 'invidious'
+    ? currentInvidiousInstanceUrl.value
+    : 'https://i.ytimg.com'
+  return `${baseUrl}/vi/${videoId}/default.jpg`
 })
 
 watch(userPlaylistsReady, () => {
@@ -1193,53 +1173,18 @@ function playNextVideo({ autoplay = false } = {}) {
     return null
   }
 
-  const routerPushPayload = playlistItemRoute(targetPlaylistItem)
-  const staysOnRoute = staysOnCurrentRoute(routerPushPayload)
-  const navigate = () => {
-    if (staysOnRoute) {
-      emit('restart-current-video', autoplay)
-      return
-    }
-    if (keepsCurrentMedia(routerPushPayload)) {
-      router.push(routerPushPayload)
-      emit('restart-current-video', autoplay)
-      return
-    }
-    if (autoplay) requestPlaybackOnOtherPage(routerPushPayload)
-    router.push(routerPushPayload)
+  const playlistEnds = videoIsLastPlaylistItem.value
+  if (playlistEnds && !loopEnabled.value) {
+    showToast({ message: t('The playlist has ended. Enable loop to continue playing'), icon: ['fas', 'retweet'] })
+    return null
   }
 
-  if (shuffleEnabled.value) {
-    let doShufflePlaylistItems = false
+  const playedVideoId = playEntry(targetPlaylistItem, autoplay)
+  showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
 
-    if (videoIsLastPlaylistItem.value && !loopEnabled.value) {
-      showToast({ message: t('The playlist has ended. Enable loop to continue playing'), icon: ['fas', 'retweet'] })
-      return null
-    }
-    // loopEnabled = true. Elsewhere, as after the playing video was removed, the order continues.
-    if (videoIsLastPlaylistItem.value) {
-      doShufflePlaylistItems = true
-    }
-
-    navigate()
-
-    showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
-
-    if (doShufflePlaylistItems && expectedAutoSkipItem === null) {
-      shufflePlaylistItems()
-    }
-  } else {
-    const stopDueToLoopDisabled = videoIsLastPlaylistItem.value && !loopEnabled.value
-
-    if (stopDueToLoopDisabled) {
-      showToast({ message: t('The playlist has ended. Enable loop to continue playing'), icon: ['fas', 'retweet'] })
-      return null
-    }
-
-    navigate()
-    showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
-  }
-  return staysOnRoute ? null : targetPlaylistItem.videoId
+  // Loop starts over in a new order. Elsewhere, as after the playing video was removed, the order continues.
+  if (shuffleEnabled.value && playlistEnds && expectedAutoSkipItem === null) shufflePlaylistItems()
+  return playedVideoId
 }
 
 /** @param {{ videoId: string, playlistItemId?: string }} item */
@@ -1309,6 +1254,28 @@ function requestPlaybackOnOtherPage(route) {
 }
 
 /**
+ * Plays an entry of the playlist. Only `autoplay` starts it, which else keeps the play state.
+ * @param {{ videoId: string, playlistItemId?: string }} item
+ * @param {boolean} autoplay
+ * @returns {string|null} the video ID it navigated to, or null when it restarts the current video
+ */
+function playEntry(item, autoplay) {
+  const route = playlistItemRoute(item)
+  if (staysOnCurrentRoute(route)) {
+    emit('restart-current-video', autoplay)
+    return null
+  }
+  if (keepsCurrentMedia(route)) {
+    router.push(route)
+    emit('restart-current-video', autoplay)
+    return item.videoId
+  }
+  if (autoplay) requestPlaybackOnOtherPage(route)
+  router.push(route)
+  return item.videoId
+}
+
+/**
  * @param {{ autoplay?: boolean }} [options] whether to start the previous entry, which manual skips only do while one plays
  * @returns {string|null} the video ID it navigated to, or null when it did not navigate
  */
@@ -1335,20 +1302,7 @@ function playPreviousVideo({ autoplay = false } = {}) {
 
   showToast({ message: t('Playing Previous Video'), icon: ['fas', 'backward-step'] })
 
-  const route = playlistItemRoute(targetPlaylistItem)
-  // Like Next, restarting plays only when asked to, and else keeps the play state
-  if (staysOnCurrentRoute(route)) {
-    emit('restart-current-video', autoplay)
-    return null
-  }
-  if (keepsCurrentMedia(route)) {
-    router.push(route)
-    emit('restart-current-video', autoplay)
-    return targetPlaylistItem.videoId
-  }
-  if (autoplay) requestPlaybackOnOtherPage(route)
-  router.push(route)
-  return targetPlaylistItem.videoId
+  return playEntry(targetPlaylistItem, autoplay)
 }
 
 /**
@@ -2102,7 +2056,7 @@ async function renderProgressBarPreview() {
     const margin = 8
     const availableWidth = Math.max(0, boundaryRect.width - (margin * 2))
     const maxInlineSize = `${availableWidth}px`
-    if (progressBarPreview.value.style.getPropertyValue?.('--playlist-preview-max-inline-size') !== maxInlineSize) {
+    if (progressBarPreview.value.style.getPropertyValue('--playlist-preview-max-inline-size') !== maxInlineSize) {
       progressBarPreview.value.style.setProperty('--playlist-preview-max-inline-size', maxInlineSize)
     }
     const previewWidth = Math.min(progressBarPreview.value.offsetWidth, availableWidth)

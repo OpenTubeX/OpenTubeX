@@ -319,13 +319,12 @@ function isoDate(timestamp) {
 
 function systemLabel(deviceInfo) {
   const platformNames = {
-    aix: 'AIX',
     android: 'Android',
     darwin: 'macOS',
     freebsd: 'FreeBSD',
+    ios: 'iOS',
     linux: 'Linux',
     openbsd: 'OpenBSD',
-    sunos: 'SunOS',
     web: 'Web',
     win32: 'Windows',
   }

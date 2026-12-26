@@ -89,15 +89,3 @@ export function parseLocalVideoChannels(videoInfo) {
       }]
     : []
 }
-
-/**
- * Resolve the channel avatar represented by local video information.
- * Collaboration videos store their primary channel in an attachment instead
- * of the regular owner thumbnail.
- * @param {import('youtubei.js').YT.VideoInfo} videoInfo
- * @returns {string | undefined}
- */
-export function getLocalVideoAvatarUrl(videoInfo) {
-  const primaryCollaborator = parseLocalVideoCollaborators(videoInfo)[0]
-  return primaryCollaborator?.thumbnail || videoInfo.secondary_info?.owner?.author?.best_thumbnail?.url
-}

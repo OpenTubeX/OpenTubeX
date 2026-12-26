@@ -1882,6 +1882,8 @@ Settings:
     Import backup formats: "Podržani formati: OpenTubeX (.zip), sigurnosna kopija NewPipea (.zip)"
     Feeds Skipped: Podcasti i ostali izvori su preskočeni. Da biste ih pratili, uključite RSS izvore u odjeljku Pretplate › RSS izvori, a zatim ondje uvezite datoteku.
   Sync Settings:
+    Deletion Interrupted: "Brisanje je prekinuto prije nego što je poslužitelj odgovorio. Vaš je račun možda već izbrisan. Provjerite vezu i pokušajte ponovno."
+    Separate profiles not supported: "Ova inačica poslužitelja ne podržava sinkronizaciju odvojenih profila. Njihovi podaci ostaju na ovom uređaju."
     Saved Privacy Key Login Hint: "Ovaj uređaj još ima ključ privatnosti za ovaj račun, pa lozinku privatnosti možete ostaviti praznom."
     Pairing Unavailable: "Uparivanje s drugim uređajem zahtijeva poslužitelj za sinkronizaciju s https:// adresom koji podržava sigurno uparivanje."
     Saved Privacy Key Rejected: "Spremljeni ključ privatnosti ovog uređaja više ne otključava sinkronizirane podatke. Unesite svoju lozinku privatnosti."

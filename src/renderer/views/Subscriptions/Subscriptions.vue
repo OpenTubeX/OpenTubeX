@@ -767,6 +767,14 @@ function changePlatformFeedTab(tab) {
 }
 
 /**
+ * Whether an arrow key leads to the previous tab in reading direction.
+ * @param {KeyboardEvent} event
+ */
+function isBackArrow(event) {
+  return (event.key === 'ArrowLeft') !== (document.body.dir === 'rtl')
+}
+
+/**
  * @param {KeyboardEvent} event
  * @param {'videos' | 'live' | 'clips'} focusedTab
  */
@@ -777,7 +785,7 @@ function switchPlatformFeedTab(event, focusedTab) {
   let index = tabs.findIndex(tab => tab.id === focusedTab)
   if (event.key === 'Home') index = 0
   else if (event.key === 'End') index = tabs.length - 1
-  else if (event.key === 'ArrowLeft') index = index <= 0 ? tabs.length - 1 : index - 1
+  else if (isBackArrow(event)) index = index <= 0 ? tabs.length - 1 : index - 1
   else index = index >= tabs.length - 1 ? 0 : index + 1
   const tab = tabs[index]?.id
   if (tab == null) return
@@ -1308,7 +1316,7 @@ function switchNewFeedTab(event, focusedTab) {
     index = 0
   } else if (event.key === 'End') {
     index = tabs.length - 1
-  } else if (event.key === 'ArrowLeft') {
+  } else if (isBackArrow(event)) {
     index = index <= 0 ? tabs.length - 1 : index - 1
   } else {
     index = index >= tabs.length - 1 ? 0 : index + 1
@@ -1634,7 +1642,7 @@ function switchTab(event, focusedTab, moveFocus = true) {
 
   let index = visibleTabsCached.indexOf(focusedTab)
 
-  if (event.key === 'ArrowLeft') {
+  if (isBackArrow(event)) {
     index--
   } else {
     index++

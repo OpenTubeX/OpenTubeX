@@ -643,11 +643,15 @@
       padding-inline: 0 12px;
     }
 
-    .shortsChannelRow {
+    .shortsChannelRow,
+    .shortsFullscreenChannelRow {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
+    }
+
+    .shortsChannelRow {
       min-block-size: 36px;
     }
 
@@ -655,7 +659,8 @@
       margin-block-end: 8px;
     }
 
-    .shortsChannelRow :deep(.ftSubscribeButton) {
+    .shortsChannelRow :deep(.ftSubscribeButton),
+    .shortsFullscreenChannelRow :deep(.ftSubscribeButton) {
       flex: none;
     }
 
@@ -666,29 +671,21 @@
     }
 
     .shortsFullscreenChannelRow {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
       min-inline-size: 0;
     }
 
-    .shortsFullscreenChannelRow :deep(.ftSubscribeButton) {
-      flex: none;
-    }
-
-    .shortsFullscreenChannel {
+    .shortsFullscreenChannel,
+    .shortsExternalChannel {
       display: flex;
       align-items: center;
       gap: 8px;
       min-inline-size: 0;
       max-inline-size: 100%;
-      padding: 0;
-      border: 0;
-      color: inherit;
-      background: transparent;
-      font: inherit;
       text-decoration: none;
+    }
+
+    .shortsFullscreenChannel {
+      color: inherit;
       text-shadow: 0 1px 2px #000, 0 2px 8px rgb(0 0 0 / 85%);
     }
 
@@ -699,69 +696,7 @@
       white-space: nowrap;
     }
 
-    .shortsFullscreenChannelThumbnail {
-      inline-size: 36px;
-      block-size: 36px;
-      flex: none;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-
-    .shortsFullscreenTitle {
-      margin-block: 12px 0;
-      margin-inline: -12px 0;
-    }
-
-    .shortsFullscreenTitleButton {
-      max-inline-size: 100%;
-      padding-block: 8px;
-      padding-inline: 12px;
-      border: 0;
-      border-radius: var(--shape-corner-medium);
-      color: inherit;
-      background: transparent;
-      cursor: pointer;
-      overflow-wrap: anywhere;
-      font: inherit;
-      font-size: 20px;
-      font-weight: 600;
-      line-height: 1.3;
-      text-align: start;
-      text-shadow: 0 1px 2px #000, 0 2px 8px rgb(0 0 0 / 85%);
-      transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
-    }
-
-    .shortsFullscreenTitleButton:hover,
-    .shortsFullscreenTitleButton:focus-visible {
-      background-color: rgb(255 255 255 / 14%);
-    }
-
-    .shortsFullscreenTitleButton:focus-visible {
-      outline: 2px solid #fff;
-      outline-offset: 2px;
-    }
-
-    .shortsExternalChannel {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-inline-size: 0;
-      padding: 0;
-      border: 0;
-      color: var(--primary-text-color);
-      background: transparent;
-      font: inherit;
-      flex: 0 0 auto;
-      max-inline-size: 100%;
-      text-decoration: none;
-    }
-
-    .shortsExternalChannel span {
-      font-weight: 600;
-      overflow-wrap: anywhere;
-      white-space: normal;
-    }
-
+    .shortsFullscreenChannelThumbnail,
     .shortsExternalChannelThumbnail {
       inline-size: 36px;
       block-size: 36px;
@@ -770,11 +705,13 @@
       object-fit: cover;
     }
 
+    .shortsFullscreenTitle,
     .shortsExternalTitle {
       margin-block: 12px 0;
       margin-inline: -12px 0;
     }
 
+    .shortsFullscreenTitleButton,
     .shortsExternalTitleButton {
       max-inline-size: 100%;
       padding-block: 8px;
@@ -788,10 +725,38 @@
       font: inherit;
       font-size: 20px;
       font-weight: 600;
-      letter-spacing: -0.01em;
       line-height: 1.3;
       text-align: start;
       transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+    }
+
+    .shortsFullscreenTitleButton {
+      text-shadow: 0 1px 2px #000, 0 2px 8px rgb(0 0 0 / 85%);
+    }
+
+    .shortsFullscreenTitleButton:hover,
+    .shortsFullscreenTitleButton:focus-visible {
+      background-color: rgb(255 255 255 / 14%);
+    }
+
+    .shortsFullscreenTitleButton:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .shortsExternalChannel {
+      flex: 0 0 auto;
+      color: var(--primary-text-color);
+    }
+
+    .shortsExternalChannel span {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .shortsExternalTitleButton {
+      letter-spacing: -0.01em;
     }
 
     .shortsFullscreenTitleButton:active,
@@ -864,12 +829,9 @@
       margin-block-start: 12px;
       padding-block: 6px;
       padding-inline: 10px;
-      border: 0;
       border-radius: calc(14px * var(--ui-roundness));
       color: var(--primary-text-color);
       background-color: var(--side-nav-hover-color);
-      cursor: pointer;
-      font: inherit;
       font-size: 12px;
       text-decoration: none;
       transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
@@ -886,6 +848,8 @@
     }
 
     .shortsActionRail {
+      --shorts-action-size: 48px;
+
       grid-column: 3;
       grid-row: 1;
       place-self: end start;
@@ -914,10 +878,8 @@
     .shortsSoundThumbnail {
       display: grid;
       place-items: center;
-      inline-size: 48px;
-      block-size: 48px;
-      padding: 0;
-      border: 0;
+      inline-size: var(--shorts-action-size);
+      block-size: var(--shorts-action-size);
       color: var(--primary-text-color);
       background-color: var(--side-nav-hover-color);
       font-size: 19px;
@@ -928,8 +890,8 @@
     }
 
     .shortsComponentAction :deep(.iconButton) {
-      inline-size: 48px;
-      block-size: 48px;
+      inline-size: var(--shorts-action-size);
+      block-size: var(--shorts-action-size);
       color: var(--primary-text-color) !important;
       background-color: var(--side-nav-hover-color);
     }
@@ -971,23 +933,15 @@
     }
 
     .shortsActionSkeleton span {
-      inline-size: 48px;
-      block-size: 48px;
+      inline-size: var(--shorts-action-size);
+      block-size: var(--shorts-action-size);
       border-radius: 50%;
     }
 
     .shortsSkeletonSound {
-      inline-size: 48px;
-      block-size: 48px;
+      inline-size: var(--shorts-action-size);
+      block-size: var(--shorts-action-size);
       border-radius: var(--shape-corner-small);
-    }
-
-    .videoPlayer:has(.errorContainer) .videoThumbnail {
-      inline-size: 100%;
-      block-size: 100%;
-      object-fit: cover;
-      scale: 1.15;
-      filter: blur(20px) brightness(0.5) var(--content-filter,);
     }
 
     .shortsNextPreview {
@@ -1033,8 +987,8 @@
     .shortsNavigationButton {
       display: grid;
       place-items: center;
-      inline-size: 48px;
-      block-size: 48px;
+      inline-size: var(--shorts-action-size);
+      block-size: var(--shorts-action-size);
       padding: 0;
       border: 0;
       border-radius: 50%;
@@ -1145,7 +1099,6 @@
       padding-inline: 14px 8px;
       border-block-end: 1px solid var(--side-nav-hover-color);
       color: var(--primary-text-color);
-      background-color: transparent;
     }
 
     .shortsAuxPanelHeader h2 {
@@ -1312,20 +1265,14 @@
 
     @media (height <= 850px) {
       .shortsActionRail {
+        --shorts-action-size: 42px;
+
         gap: 7px;
       }
 
       .shortsAction {
         gap: 2px;
         font-size: 10px;
-      }
-
-      .shortsComponentAction :deep(.iconButton),
-      .shortsActionSkeleton span,
-      .shortsSoundThumbnail,
-      .shortsSkeletonSound {
-        inline-size: 42px;
-        block-size: 42px;
       }
     }
 
@@ -1339,7 +1286,6 @@
       }
 
       .shortsExternalMetadata {
-        position: static;
         grid-column: 2;
         grid-row: 2;
         place-self: start stretch;
@@ -1353,11 +1299,6 @@
         min-inline-size: 0;
       }
 
-      .shortsExternalChannel {
-        color: var(--primary-text-color);
-        opacity: 1;
-      }
-
       .shortsExternalTitleButton {
         display: -webkit-box;
         overflow: hidden;
@@ -1369,6 +1310,8 @@
       // clear of the top controls and the seek bar, and scrolling when the
       // player is too short for every action.
       .shortsActionRail {
+        --shorts-action-size: 42px;
+
         position: relative;
         z-index: 5;
         grid-column: 2;
@@ -1393,15 +1336,6 @@
         gap: 0;
         max-inline-size: 44px;
         color: #fff;
-      }
-
-      .shortsComponentAction :deep(.iconButton),
-      .shortsSoundThumbnail,
-      .shortsNavigationButton,
-      .shortsActionSkeleton > span,
-      .shortsSkeletonSound {
-        inline-size: 42px;
-        block-size: 42px;
       }
 
       .shortsAction:not(.shortsActionSkeleton) > span {
@@ -1431,8 +1365,6 @@
 
     @media only screen and (width <= 760px) {
       .shortsNavigationButton {
-        inline-size: 42px;
-        block-size: 42px;
         color: #fff;
         background-color: rgb(0 0 0 / 55%);
       }
@@ -1515,6 +1447,8 @@
 @include android-fullscreen-layout;
 
 :global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsActionRail) {
+  --shorts-action-size: 42px;
+
   position: relative;
   grid-column: 1;
   grid-row: 1;
@@ -1621,8 +1555,6 @@
   display: none;
 }
 
-:global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsActionSkeleton > span),
-:global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsSkeletonSound),
 :global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsSkeletonControlGroup span) {
   inline-size: 42px;
   block-size: 42px;
@@ -1630,13 +1562,6 @@
 
 :global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsNavigation) {
   gap: 8px;
-}
-
-:global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsComponentAction .iconButton),
-:global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsSoundThumbnail),
-:global(.capacitorPhoneLayout .videoLayout.shortsPlayerActive .shortsNavigationButton) {
-  inline-size: 42px;
-  block-size: 42px;
 }
 
 // Landscape phones cross the tablet tab-strip breakpoint, but still need the
@@ -1775,6 +1700,8 @@
   }
 
   :global(.capacitorTabs .videoLayout.shortsPlayerActive .shortsActionRail) {
+    --shorts-action-size: 42px;
+
     position: absolute;
     z-index: 5;
     inset-block: 12px auto;
@@ -1809,11 +1736,6 @@
     position: static;
     gap: 8px;
     transform: none;
-  }
-
-  :global(.capacitorTabs .videoLayout.shortsPlayerActive .shortsNavigationButton) {
-    inline-size: 42px;
-    block-size: 42px;
   }
 
   :global(.capacitorTabs .videoLayout.shortsPlayerActive :is(
@@ -2074,11 +1996,6 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-
-  .phoneCommentsLabel {
-    min-inline-size: 0;
-    flex: 1;
-  }
 }
 
 :global(.phonePanelContent .shortsPhoneSheetContent) {

@@ -1,0 +1,35 @@
+/* The round icon buttons of the live chats, their threads, cards, and rewards */
+.liveChatActionButton {
+  --icon-width: 1em;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 50%;
+  border-style: none;
+  background-color: transparent;
+  line-height: 1em;
+  color: var(--primary-text-color);
+  cursor: pointer;
+  font-size: 20px;
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+}
+
+.liveChatActionButton:hover,
+.liveChatActionButton:focus-visible,
+.liveChatActionButton.active {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color);
+}
+
+.liveChatActionButton:active {
+  border-radius: var(--shape-corner-medium);
+  background-color: var(--side-nav-active-color);
+  color: var(--side-nav-active-text-color);
+}
+
+.liveChatActionButton svg {
+  inline-size: 1em;
+  pointer-events: none;
+}

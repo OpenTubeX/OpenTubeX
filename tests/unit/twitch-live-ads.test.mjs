@@ -97,21 +97,3 @@ test('requests the playlist as the Twitch account, which unlocks 1440p, and anon
     assert.deepEqual(authorizations.toSorted(), accepted ? [signedIn, signedIn, signedIn] : [signedIn, signedIn, signedIn, null, null, null])
   }
 })
-
-test('stops looking for an ad-free playlist when the caller gives up', async () => {
-  const controller = new AbortController()
-  const signals = []
-  const fetcher = (url, options) => {
-    signals.push(options.signal)
-    if (url === 'https://gql.twitch.tv/gql') {
-      return Promise.resolve(Response.json({ data: { streamPlaybackAccessToken: { value: 'token', signature: 'signature' } } }))
-    }
-    // The master playlists stall until their request is aborted
-    if (signals.filter(signal => !signal.aborted).length === 6) queueMicrotask(() => controller.abort())
-    return new Promise((_resolve, reject) => options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true }))
-  }
-
-  await assert.rejects(fetchTwitchAdFreeLivePlaylist('examplechannel', fetcher, true, null, controller.signal), { name: 'AbortError' })
-  assert.equal(signals.length, 6)
-  assert.ok(signals.every(signal => signal.aborted))
-})

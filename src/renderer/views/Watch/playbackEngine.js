@@ -105,10 +105,8 @@ export const playbackEngineMethods = {
       return
     }
 
-    const playbackEngineSwitchGeneration = ++this.playbackEngineSwitchGeneration
-    const loadGeneration = this.videoLoadGeneration
-    const videoId = this.videoId
-    const load = this.captureLoad({ engine: playbackEngineSwitchGeneration })
+    this.playbackEngineSwitchGeneration++
+    const load = this.captureLoad({ engine: true })
     const playbackPosition = this.getTimestamp()
     if (playbackPosition > 0) {
       this.oneTimeTimestamp = playbackPosition
@@ -129,31 +127,13 @@ export const playbackEngineMethods = {
       return
     }
 
-    // `ytDlpStreamsPending` removes the current player from the DOM. Destroy
-    // Shaka first so its live manifest refreshes and segment retries cannot
-    // survive the engine switch as an orphaned player.
-    if (this.$refs.player) {
-      await this.destroyPlayer()
-    }
-
-    if (!load.isCurrent() || this.playbackEngineFallbackTarget !== playbackEngine) {
-      return
-    }
-
-    this.ytDlpStreamsPending = true
-    await this.$nextTick()
-
-    if (!load.isCurrent() || this.playbackEngineFallbackTarget !== playbackEngine) {
+    if (!await this.holdPlayerForNewStreams(load) || this.playbackEngineFallbackTarget !== playbackEngine) {
       return
     }
 
     if (playbackEngine === 'yt-dlp') {
       try {
-        const sourceApplied = await this.extractYtDlpPlaybackSource(
-          loadGeneration,
-          videoId,
-          playbackEngineSwitchGeneration
-        )
+        const sourceApplied = await this.extractYtDlpPlaybackSource(load)
         if (!sourceApplied && load.isCurrent()) this.showMissingFormatsErrorWithoutStreams()
       } finally {
         if (load.isCurrent()) {
@@ -173,6 +153,23 @@ export const playbackEngineMethods = {
     this.errorMessage = null
     this.alignActiveFormatWithAvailableSources()
     this.ytDlpStreamsPending = false
+  },
+
+  /**
+   * Shows the placeholder in the player's place until the new streams are known.
+   * `ytDlpStreamsPending` removes the player from the DOM. Destroying Shaka first
+   * keeps its live manifest refreshes and segment retries from surviving the
+   * engine switch as an orphaned player.
+   * @param {import('./Watch').VideoLoad} load
+   * @returns {Promise<boolean>} whether the load is still the current one
+   */
+  holdPlayerForNewStreams: async function (load) {
+    if (this.$refs.player) await this.destroyPlayer()
+    if (!load.isCurrent()) return false
+
+    this.ytDlpStreamsPending = true
+    await this.$nextTick()
+    return load.isCurrent()
   },
 
   retryWithYouTubeAccount: function () {

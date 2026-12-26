@@ -70,7 +70,7 @@ test('renders animated attachments in empty comments, text comments and replies 
       await page.evaluate(zoom => window.ftElectron.setZoomFactor(zoom), uiScale / 100)
       await setWindowSize(app, page, { width, height: 900 }, uiScale)
       if (width === 360) {
-        await page.locator('.phoneCommentsOpen').click()
+        await page.locator('.phoneCommentsButton').click()
         await expect(page.locator('.mobileSheet[open]')).toBeVisible()
         // The sheet opens under the pointer, and hovering an attachment
         // replaces its poster with the animation.

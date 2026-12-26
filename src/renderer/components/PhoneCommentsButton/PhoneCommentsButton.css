@@ -1,25 +1,7 @@
 .videoLayout .phonePanelButton.phoneCommentsButton {
-  gap: 0;
-  padding: 0;
-}
-
-.phoneCommentsOpen {
-  display: flex;
   flex-direction: column;
   align-items: stretch;
-  flex: 1;
-  min-inline-size: 0;
-  min-block-size: var(--phone-touch-target, 48px);
-  padding-block: 12px;
-  padding-inline: 16px;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color var(--motion-fast-effects);
+  gap: 0;
 }
 
 .phoneCommentsHeading {

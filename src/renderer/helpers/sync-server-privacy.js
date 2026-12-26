@@ -346,8 +346,13 @@ export class EncryptedSyncAdapter {
   }
 
   async removePlaylistVideo(playlistId, videoId) {
+    await this.removePlaylistVideos(playlistId, [videoId])
+  }
+
+  async removePlaylistVideos(playlistId, videoIds) {
+    const removed = new Set(videoIds)
     this.#updateEntry('playlists', entry => entry.playlist.id === playlistId, entry => ({
-      ...entry, videos: entry.videos.filter(video => video.id !== videoId),
+      ...entry, videos: entry.videos.filter(video => !removed.has(video.id)),
     }))
   }
 

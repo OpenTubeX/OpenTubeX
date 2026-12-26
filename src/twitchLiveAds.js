@@ -1,6 +1,5 @@
 import { twitchGql } from './twitchGql.js'
 import { isTwitchLogin } from './twitchUrls.js'
-import { withRequestTimeout } from './sharedUtils.js'
 
 const TOKEN_TIMEOUT_MS = 10_000
 const PLAYLIST_TIMEOUT_MS = 5000
@@ -57,16 +56,14 @@ export function stripTrailingTwitchAds(playlist) {
  * @param {string} playerType
  * @param {(url: string, options?: object) => Promise<Response>} fetcher
  * @param {string | null} accessToken
- * @param {AbortSignal} [signal]
  * @returns {Promise<{ playlist: string, hasAds: boolean } | null>} the master playlist
  */
-async function fetchLivePlaylist(login, playerType, fetcher, accessToken, signal) {
+async function fetchLivePlaylist(login, playerType, fetcher, accessToken) {
   // A sign-in that ended still plays what everyone may watch
   const token = (await twitchGql({
     fetcher,
     query: `query { streamPlaybackAccessToken(channelName: "${login}", params: { platform: "web", playerBackend: "mediaplayer", playerType: "${playerType}" }) { value signature } }`,
     token: accessToken,
-    signal,
     timeoutMs: TOKEN_TIMEOUT_MS,
     retryAnonymousOn401: true
   }))?.data?.streamPlaybackAccessToken
@@ -86,7 +83,7 @@ async function fetchLivePlaylist(login, playerType, fetcher, accessToken, signal
     sig: token.signature,
     token: token.value
   }).toString()
-  const master = await fetcher(url.href, { signal: withRequestTimeout(signal, PLAYLIST_TIMEOUT_MS) })
+  const master = await fetcher(url.href, { signal: AbortSignal.timeout(PLAYLIST_TIMEOUT_MS) })
   if (!master.ok) return null
   const playlist = await master.text()
   if (!playlist.startsWith('#EXTM3U')) return null
@@ -94,7 +91,7 @@ async function fetchLivePlaylist(login, playerType, fetcher, accessToken, signal
   // Ads apply to the whole session, so one of its playlists shows whether it has any
   const variant = playlist.split('\n').map(line => line.trim()).find(line => line !== '' && !line.startsWith('#'))
   if (!variant || new URL(variant).protocol !== 'https:') return null
-  const media = await fetcher(variant, { signal: withRequestTimeout(signal, PLAYLIST_TIMEOUT_MS) })
+  const media = await fetcher(variant, { signal: AbortSignal.timeout(PLAYLIST_TIMEOUT_MS) })
   if (!media.ok) return null
   const mediaPlaylist = await media.text()
   return mediaPlaylist.startsWith('#EXTM3U') ? { playlist, hasAds: hasTwitchAd(mediaPlaylist) } : null
@@ -107,13 +104,12 @@ async function fetchLivePlaylist(login, playerType, fetcher, accessToken, signal
  * @param {(url: string, options?: object) => Promise<Response>} fetcher
  * @param {boolean} allowAds whether to return a playlist with ads when every player's playlists have them
  * @param {string | null} [accessToken] the Twitch account's, which unlocks qualities such as 1440p
- * @param {AbortSignal} [signal]
  * @returns {Promise<string | null>} null when no playlist qualifies, or the channel is offline
  */
-export async function fetchTwitchAdFreeLivePlaylist(login, fetcher, allowAds = false, accessToken = null, signal) {
+export async function fetchTwitchAdFreeLivePlaylist(login, fetcher, allowAds = false, accessToken = null) {
   if (!isTwitchLogin(login)) return null
   const requests = AD_FREE_PLAYER_TYPES.map(playerType =>
-    fetchLivePlaylist(login, playerType, fetcher, accessToken, signal).catch(() => null)
+    fetchLivePlaylist(login, playerType, fetcher, accessToken).catch(() => null)
   )
   try {
     // The first playlist without ads, without waiting for the other players
@@ -123,7 +119,6 @@ export async function fetchTwitchAdFreeLivePlaylist(login, fetcher, allowAds = f
       return result.playlist
     }))
   } catch {
-    signal?.throwIfAborted()
     if (!allowAds) return null
     return (await Promise.all(requests)).find(result => result !== null)?.playlist ?? null
   }

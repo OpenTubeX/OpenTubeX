@@ -1,5 +1,5 @@
 <template>
-  <Teleport :to="target">
+  <Teleport :to="modalSheet ?? target">
     <FtBottomSheet
       ref="mobileContextSheetRef"
       :open="!!(mobileContextLink || mobileContextActions)"
@@ -214,6 +214,7 @@ import { isInFullscreenDock } from '../../helpers/fullscreenLayer'
 import { getLinkTabTitle } from '../../helpers/linkTabDetails'
 import { collapseSeparators } from '../../helpers/menuSeparators'
 import { lightHaptic } from '../../helpers/mobileHaptics'
+import { getModalSheet, leaveModalSheet } from '../../helpers/modalSheet'
 import { resolveMobileContextLinkCopyUrl } from '../../helpers/mobileLinkActions'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -238,6 +239,18 @@ const canShare = share.isSupported
 const mobileContextLink = ref(null)
 const mobileContextLinkPlatformChannel = shallowRef(null)
 const mobileContextActions = shallowRef(null)
+/**
+ * The modal sheet that holds the menu's link and shows the menu inside it.
+ * @type {import('vue').ShallowRef<HTMLDialogElement | null>}
+ */
+const modalSheet = shallowRef(null)
+watch(modalSheet, (sheet, _previous, onCleanup) => {
+  if (!sheet) return
+  // It can close below the menu, such as when the window leaves the phone layout.
+  const showOnPage = () => { modalSheet.value = null }
+  sheet.addEventListener('close', showOnPage)
+  onCleanup(() => sheet.removeEventListener('close', showOnPage))
+})
 const mobileContextMenuPath = ref([])
 const mobileContextMenuStack = computed(() => {
   const stack = [{ label: mobileContextLinkLabel.value, items: unref(mobileContextActions.value?.actions) ?? [] }]
@@ -277,7 +290,10 @@ const mobileContextMenuTitle = computed(() => mobileContextMenuStack.value.at(-1
 let mobileContextTrigger = null
 // Sheets opened from a fullscreen dock take its dark glass, see themes.css.
 const mobileContextDockTheme = ref(false)
+/** @type {HTMLElement | null} */
 let mobileContextReturnFocus = null
+/** @type {HTMLElement | null} */
+let mobileContextReturnFocusContainer = null
 /**
  * Menu buttons bind `aria-expanded` to their own popover, which the sheet
  * replaces, so report the sheet's state on them while it is open.
@@ -308,13 +324,16 @@ async function openMobileContextActions(menu) {
 
 /**
  * A menu opened from a control's context menu, such as by a keyboard or a TV
- * remote, returns the focus to that control when it closes.
+ * remote, returns the focus to that control when it closes. When that went away
+ * while the menu was open, its container takes focus, so a dropdown that held
+ * it still closes when focus leaves it.
  */
 function rememberMobileContextFocus() {
   const focused = document.activeElement
   if (mobileContextTrigger === null && focused instanceof HTMLElement && focused !== document.body &&
     !mobileLinkActionsRef.value?.contains(focused)) {
     mobileContextReturnFocus = focused
+    mobileContextReturnFocusContainer = focused.parentElement?.closest('[tabindex]') ?? null
   }
 }
 
@@ -348,6 +367,7 @@ const mobileContextLinkLabel = computed(() => {
 
   const itemTitle = link.closest('.ft-list-item')?.querySelector('.h3Title, .playlistTitle')?.textContent
   return link.dataset.tabTitle?.trim() ||
+    link.dataset.menuTitle?.trim() ||
     link.getAttribute('aria-label')?.trim() ||
     link.textContent?.trim() ||
     itemTitle?.trim() ||
@@ -390,18 +410,30 @@ watch(mobileContextMenuOpen, (isOpen) => {
 })
 function releaseMobileContextSheet() {
   if (mobileContextLink.value || mobileContextActions.value || !mobileLinkActionsLocked) return
+  modalSheet.value = null
   store.commit('removeOpenPrompt', mobileLinkActionsPromptId)
   unlockBodyScroll()
   document.removeEventListener('selectstart', preventMobileContextSelection, true)
   mobileLinkActionsLocked = false
   const trigger = mobileContextReturnFocus
+  const container = mobileContextReturnFocusContainer
   mobileContextReturnFocus = null
+  mobileContextReturnFocusContainer = null
   // The app stays inert until the prompt is removed. Skip it when an action already moved focus, like into a dialog.
   nextTick(() => {
-    if (trigger instanceof HTMLElement && trigger.isConnected && (!document.activeElement || document.activeElement === document.body)) {
-      trigger.focus({ preventScroll: true })
-    }
+    if (document.activeElement && document.activeElement !== document.body) return
+    const target = trigger && isWithinReach(trigger) ? trigger : container
+    target?.focus({ preventScroll: true })
   })
+}
+
+/**
+ * Entries that are going away stay connected but inert while they animate. A
+ * modal sheet is usable even when the page around it is inert.
+ * @param {HTMLElement} element
+ */
+function isWithinReach(element) {
+  return element.isConnected && !element.closest('[inert], dialog:modal')?.inert
 }
 
 onBeforeUnmount(() => {
@@ -428,13 +460,14 @@ async function openMobileLinkContextMenu(link) {
     import('../../helpers/channel-context-menu'),
     import('../../helpers/enabledPlatforms')
   ])
-  // Navigating, closing, or another menu request while they loaded ends this one.
-  if (request !== mobileLinkContextRequest) return
+  // Navigating, closing, or another menu request while they loaded ends this one, and so does the link going away.
+  if (request !== mobileLinkContextRequest || !isWithinReach(link)) return
+  modalSheet.value = getModalSheet(link)
   const video = getVideoLinkDetails(link)
   if (video) {
     // The video's commands include opening, copying and sharing its link
     openMobileContextActions({
-      title: video.title || link.textContent?.trim() || link.href,
+      title: video.title || link.dataset.menuTitle?.trim() || link.textContent?.trim() || link.href,
       actions: getVideoLinkMenuItems(video, { t, locale }),
       source: link
     })
@@ -466,6 +499,17 @@ function closeOwnedMobileContextMenu(actions) {
 }
 
 watch(() => route.fullPath, closeMobileLinkActions)
+
+/** Closes the menu for the command picked in it, with the modal sheet it opened from. */
+async function finishMobileContextMenu() {
+  if (modalSheet.value) {
+    leaveModalSheet(modalSheet.value)
+    modalSheet.value = null
+    // The menu slides out over the page instead of vanishing with the sheet.
+    await nextTick()
+  }
+  closeMobileLinkActions()
+}
 
 function closeMobileLinkActions() {
   mobileLinkContextRequest++
@@ -539,7 +583,7 @@ async function runMobileContextAction(action, { focusFirstItem = false } = {}) {
     target?.focus({ preventScroll: true })
     return
   }
-  closeMobileLinkActions()
+  await finishMobileContextMenu()
   return action.run()
 }
 
@@ -547,7 +591,7 @@ async function copyMobileContextLink() {
   const url = mobileContextLinkCopyUrl.value
   if (!url) return
 
-  closeMobileLinkActions()
+  await finishMobileContextMenu()
   await copyToClipboard(url)
 }
 
@@ -555,19 +599,19 @@ async function shareMobileContextLink() {
   const url = mobileContextLinkCopyUrl.value
   if (!url) return
 
-  closeMobileLinkActions()
+  await finishMobileContextMenu()
   await share.shareLink(url)
 }
 
 /** @param {boolean} newTab */
-function openMobileContextLink(newTab) {
+async function openMobileContextLink(newTab) {
   const link = mobileContextLink.value
   if (!link) return
 
   // The channel name the sheet found for a link that doesn't name its page
   const channelName = mobileContextActions.value?.title
   const title = getLinkTabTitle(link) ?? channelName ?? undefined
-  closeMobileLinkActions()
+  await finishMobileContextMenu()
   emit('open-link', { link, title, newTab })
 }
 

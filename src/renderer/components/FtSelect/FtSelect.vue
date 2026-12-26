@@ -1074,6 +1074,10 @@ function selectOption(index) {
 
   const selectedValue = props.selectValues[index]
   if (props.disabledValues.includes(selectedValue)) return
+  // Marks the choice as the user's own, see CapacitorTabService
+  if (props.multiple || selectedValue !== props.value) {
+    selectButton.value?.dispatchEvent(new CustomEvent('selectchange'))
+  }
   if (props.multiple) {
     activeIndex.value = index
     emit('change', props.selectValues.filter(value => value === selectedValue ? !isSelectedValue(value) : isSelectedValue(value)))

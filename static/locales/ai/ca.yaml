@@ -2228,6 +2228,8 @@ Settings:
     Import backup formats: "Formats admesos: OpenTubeX (.zip), còpia de seguretat de NewPipe (.zip)"
     Feeds Skipped: "S'han omès els pòdcasts i altres canals. Per seguir-los, activa els canals RSS a Subscripcions › Canals RSS i importa-hi el fitxer."
   Sync Settings:
+    Deletion Interrupted: "La supressió s'ha interromput abans que el servidor respongués. És possible que el compte ja s'hagi suprimit. Comproveu la connexió i torneu-ho a provar."
+    Separate profiles not supported: "Aquesta versió del servidor no admet la sincronització de perfils separats. Les seves dades es queden en aquest dispositiu."
     Saved Privacy Key Login Hint: "Aquest dispositiu encara té la clau de privadesa d'aquest compte, així que podeu deixar buida la frase de pas de privadesa."
     Pairing Unavailable: "Per vincular amb un altre dispositiu cal un servidor de sincronització amb una adreça https:// que admeti la vinculació segura."
     Saved Privacy Key Rejected: "La clau de privadesa desada en aquest dispositiu ja no desbloqueja les dades sincronitzades. Introduïu la frase de pas de privadesa."

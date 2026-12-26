@@ -11,20 +11,11 @@ import {
 } from '../twitchFollows.js'
 import { TWITCH_TV_CLIENT_ID, twitchGqlData } from '../twitchGql.js'
 import { getTwitchChannelUrl, parseTwitchChannelLogin, TWITCH_CATEGORY_PATTERN, TWITCH_ID_PATTERN } from '../twitchUrls.js'
-import { emptyPage, httpsUrl } from './normalize.js'
+import { channelResults, emptyPage, httpsUrl, itemResults } from './normalize.js'
 import { getPlatformMetadata } from './routes.js'
 
 /**
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPage} PlatformPage
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformCategory} PlatformCategory
- * @typedef {import('./types.js').PlatformCategoryTab} PlatformCategoryTab
- * @typedef {import('./types.js').PlatformCategorySort} PlatformCategorySort
- * @typedef {import('./types.js').PlatformFilters} PlatformFilters
- * @typedef {import('./types.js').PlatformFilterOptions} PlatformFilterOptions
+ * @import { Platform, PlatformCategory, PlatformCategoryTab, PlatformChannel, PlatformFetch, PlatformFilterOptions, PlatformFilters, PlatformItem, PlatformPage, PlatformResult } from './types.js'
  */
 
 const PAGE_SIZE = 20
@@ -32,11 +23,6 @@ const CHANNEL_PAGE_SIZE = 30
 /** Clip and video pages name their channel, but aren't its pages */
 const CONTENT_PAGE_PATTERN = /^https?:\/\/[^/?#]+\/[^/?#]+\/(?:clip|v|video)(?:[/?#]|$)/i
 const CURSOR_PATTERN = /^[\w|:=+/.-]{1,300}$/
-/**
- * Later pages of lists, like searches, need a browser integrity token from
- * the website's client, and none from the TV app's
- */
-const LIST_CLIENT_ID = TWITCH_TV_CLIENT_ID
 const CATEGORY_ITEMS = 30
 /** Twitch's lists, its clips in particular, now and then fail with a service error that the next request doesn't have */
 const LIST_ATTEMPTS = 2
@@ -102,14 +88,6 @@ function toPlatformChannel(user) {
     ...(description ? { description } : {}),
     ...(Number.isFinite(followerCount) ? { followerCount } : {})
   }
-}
-
-/**
- * @param {PlatformItem} item
- * @returns {import('./types.js').PlatformResult}
- */
-function itemResult(item) {
-  return { kind: 'item', item }
 }
 
 /**
@@ -245,16 +223,6 @@ function categoryList(tab, filters) {
 }
 
 /**
- * The live streams of a connection of streams, each with its channel.
- * @param {any} connection
- * @returns {PlatformItem[]}
- */
-function streamItems(connection) {
-  const edges = Array.isArray(connection?.edges) ? connection.edges : []
-  return edges.flatMap(edge => edge?.node ? streamItem(edge.node) : [])
-}
-
-/**
  * A live stream with its channel.
  * @param {any} node
  * @returns {PlatformItem[]}
@@ -320,7 +288,7 @@ async function requestUserWithTab(fetch, variables, tab, cursor, signal) {
   const field = tab === 'clips' ? 'clips' : 'videos'
   const request = async () => (await twitchGqlData({
     fetcher: fetch,
-    clientId: LIST_CLIENT_ID,
+    clientId: TWITCH_TV_CLIENT_ID,
     query: userQuery(tabFields(tab, cursor), ', $cursor: Cursor'),
     variables: { ...variables, cursor },
     signal
@@ -356,7 +324,7 @@ async function tabPage(fetch, user, field, signal) {
   const parsed = parseTwitchUser(user)
   // The live stream comes first, without the video recording it
   const items = !parsed ? [] : field === 'clips' ? parsed.feed.clips : [...await addTwitchCollaborations(fetch, parsed.feed.live, signal), ...parsed.feed.videos]
-  return { results: items.map(itemResult), continuation: parsed ? nextCursor(user[field]) : null }
+  return { results: items.flatMap(itemResults), continuation: parsed ? nextCursor(user[field]) : null }
 }
 
 /** @type {Platform} */
@@ -423,7 +391,7 @@ const twitch = {
     }[type] ?? { index: 'VOD', section: 'videos', fields: `${VIDEO_FIELDS} owner { id login displayName profileImageURL(width: 70) }` }
     const data = await twitchGqlData({
       fetcher: fetch,
-      // The website's client needs an integrity token to search, the TV app's doesn't
+      // Searches and later pages of lists need an integrity token from the website's client, and none from the TV app's
       clientId: TWITCH_TV_CLIENT_ID,
       query: `query($query: String!, $cursor: String) { searchFor(userQuery: $query, platform: "web", target: { index: ${index}, cursor: $cursor, limit: ${PAGE_SIZE} }) { ${section} { cursor items { ${fields} } } } }`,
       variables: { query: query.trim(), cursor: continuation },
@@ -433,18 +401,15 @@ const twitch = {
     // Twitch sends an empty list when nothing matches, and none when the field failed
     if (!Array.isArray(found?.items)) throw new Error('Twitch returned no search results')
     const items = found.items
-    /** @type {import('./types.js').PlatformResult[]} */
+    /** @type {PlatformResult[]} */
     const results = items.flatMap(entry => {
-      if (type === 'channels') {
-        const channel = toPlatformChannel(entry)
-        return channel ? [{ kind: /** @type {const} */ ('channel'), channel }] : []
-      }
+      if (type === 'channels') return channelResults(toPlatformChannel(entry))
       if (type === 'categories') {
         const category = toPlatformCategory(entry)
         return category ? [{ kind: /** @type {const} */ ('category'), category }] : []
       }
       const owner = parseChannel(entry?.owner)
-      return owner ? withAuthorAvatar(parseTwitchVideo(entry, owner), owner).map(itemResult) : []
+      return owner ? withAuthorAvatar(parseTwitchVideo(entry, owner), owner).flatMap(itemResults) : []
     })
     // The cursor keeps coming at the end, so a short page is the last one
     const cursor = typeof found?.cursor === 'string' && items.length >= PAGE_SIZE ? found.cursor : null
@@ -463,7 +428,7 @@ const twitch = {
     for (let attempt = 1; ; attempt++) {
       const data = await twitchGqlData({
         fetcher: fetch,
-        clientId: LIST_CLIENT_ID,
+        clientId: TWITCH_TV_CLIENT_ID,
         query: `query($slug: String!, $cursor: Cursor, ${list.declarations}) { game(slug: $slug) { ${CATEGORY_PAGE_FIELDS} ${list.query} } }`,
         variables: { slug: id, cursor: continuation, ...list.variables },
         signal
@@ -510,13 +475,14 @@ const twitch = {
   async getLiveStreams(fetch, filters = {}, continuation = null, signal) {
     const data = await twitchGqlData({
       fetcher: fetch,
-      clientId: LIST_CLIENT_ID,
+      clientId: TWITCH_TV_CLIENT_ID,
       query: `query($options: StreamOptions, $cursor: Cursor) { streams(first: ${BROWSE_STREAMS}, after: $cursor, options: $options) { ${PAGE_FIELDS} { ${STREAM_NODE_FIELDS} } } } }`,
       variables: { options: streamOptions(filters), cursor: continuation },
       signal
     })
     if (!Array.isArray(data.streams?.edges)) throw new Error('Twitch returned no streams')
-    return { items: await addTwitchCollaborations(fetch, streamItems(data.streams), signal), continuation: nextCursor(data.streams) }
+    const items = data.streams.edges.flatMap(edge => edge?.node ? streamItem(edge.node) : [])
+    return { items: await addTwitchCollaborations(fetch, items, signal), continuation: nextCursor(data.streams) }
   },
 
   async getPlaylist() {

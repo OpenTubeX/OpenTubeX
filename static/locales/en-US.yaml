@@ -2886,6 +2886,7 @@ Settings:
     Delete Single Sign-On Account Hint: Your browser opens so that you can confirm the deletion with your sign-in provider.
     Password Required: Password is required
     Account Deleted: Sync account deleted
+    Deletion Interrupted: The deletion was interrupted before the server answered. Your account may already be deleted. Check your connection and try again.
     Devices: Devices
     Devices Hint: Review the devices that can access this sync account.
     Change Password: Change password
@@ -2947,6 +2948,7 @@ Settings:
     Last synced: 'Last synced: {date}'
     History not supported: This server version does not support watch history syncing.
     Settings not supported: This server version does not support settings syncing.
+    Separate profiles not supported: This server version does not support syncing separate profiles. Their data stays on this device.
     Sync completed: Sync completed
     Sync failed: 'Sync failed: {error}'
     Data Loss Confirmation: Confirm destructive sync?

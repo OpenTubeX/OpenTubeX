@@ -108,13 +108,12 @@ export function parseTwitchChannelEmotes(data) {
  * @param {Fetcher} fetcher
  * @param {string} channelId the channel's Twitch user ID
  * @param {string | null} accessToken null when signed out
- * @param {AbortSignal} [signal]
  * @returns {Promise<TwitchChannelEmotes>}
  * @throws {import('./twitchGql.js').TwitchUnauthorizedError} once the sign-in ended
  */
-export async function fetchTwitchChannelEmotes(fetcher, channelId, accessToken, signal) {
+export async function fetchTwitchChannelEmotes(fetcher, channelId, accessToken) {
   if (!/^\d{1,20}$/.test(channelId)) throw new Error('Invalid Twitch channel ID')
-  const body = await postGql(fetcher, accessToken, CHANNEL_EMOTES_QUERY, { id: channelId }, signal)
+  const body = await postGql(fetcher, accessToken, CHANNEL_EMOTES_QUERY, { id: channelId })
   if (body?.errors?.length || !body?.data?.user) throw new Error('Twitch returned no emotes for the channel')
   return parseTwitchChannelEmotes(body.data)
 }

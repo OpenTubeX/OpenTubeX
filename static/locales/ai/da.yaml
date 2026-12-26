@@ -1920,6 +1920,8 @@ Settings:
     Import backup formats: "Understøttede formater: OpenTubeX (.zip), NewPipe-sikkerhedskopi (.zip)"
     Feeds Skipped: Podcasts og andre feeds blev sprunget over. Slå RSS-feeds til under Abonnementer › RSS-feeds, og importér derefter filen der for at følge dem.
   Sync Settings:
+    Deletion Interrupted: "Sletningen blev afbrudt, før serveren svarede. Din konto er muligvis allerede slettet. Kontrollér din forbindelse, og prøv igen."
+    Separate profiles not supported: "Denne serverversion understøtter ikke synkronisering af adskilte profiler. Deres data forbliver på denne enhed."
     Saved Privacy Key Login Hint: "Denne enhed har stadig privatlivsnøglen til denne konto, så du kan lade privatlivsadgangssætningen være tom."
     Pairing Unavailable: "Parring med en anden enhed kræver en synkroniseringsserver med en https://-adresse, der understøtter sikker parring."
     Saved Privacy Key Rejected: "Denne enheds gemte privatlivsnøgle låser ikke længere de synkroniserede data op. Indtast din privatlivsadgangssætning."

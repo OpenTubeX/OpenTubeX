@@ -6,7 +6,7 @@ import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/res
 import { getViewportHeight } from '../../helpers/viewport'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { isHistoryEntryWatched } from '../../helpers/history'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { getShortThumbnailUrl, isUnloadedBackgroundTabClick, openInternalPath } from '../../helpers/utils'
 import { getLocalShortLinkedVideo, getLocalVideoInfo, prefetchLocalVideoStreams } from '../../helpers/api/local'
 import { invidiousGetVideoInformation } from '../../helpers/api/invidious'

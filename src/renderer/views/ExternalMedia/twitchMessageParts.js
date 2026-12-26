@@ -33,12 +33,9 @@ function findLinks(text) {
     .flatMap(match => {
       if (match.getType() !== 'url') return []
       const matched = match.getMatchedText()
-      const scheme = /^([a-z][\w+.-]*):\/\//i.exec(matched)
-      // Only web pages open, not other schemes such as ftp://.
-      if (scheme && !/^https?$/i.test(scheme[1])) return []
-      const href = scheme ? matched : `https://${matched}`
+      const href = /^[a-z][\w+.-]*:\/\//i.test(matched) ? matched : `https://${matched}`
       try {
-        // Only web pages open, not other schemes.
+        // Only web pages open, not other schemes such as ftp://.
         if (!['http:', 'https:'].includes(new URL(href).protocol)) return []
       } catch {
         return []

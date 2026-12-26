@@ -3359,7 +3359,7 @@ function handlePanelTabNavigation(event) {
     return
   }
 
-  const offset = event.key === 'ArrowLeft' ? -1 : 1
+  const offset = (event.key === 'ArrowLeft') !== (document.body.dir === 'rtl') ? -1 : 1
   const nextIndex = (currentIndex + offset + visibleTabs.length) % visibleTabs.length
 
   event.preventDefault()

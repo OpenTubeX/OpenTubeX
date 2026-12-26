@@ -1876,6 +1876,8 @@ Settings:
     Import backup formats: "Desteklenen biçimler: OpenTubeX (.zip), NewPipe yedeği (.zip)"
     Feeds Skipped: "Podcast'ler ve diğer akışlar atlandı. Onları takip etmek için Abonelikler › RSS Akışları bölümünde RSS akışlarını açın, ardından dosyayı orada içe aktarın."
   Sync Settings:
+    Deletion Interrupted: "Silme işlemi, sunucu yanıt vermeden kesildi. Hesabınız zaten silinmiş olabilir. Bağlantınızı kontrol edip yeniden deneyin."
+    Separate profiles not supported: "Bu sunucu sürümü ayrı profillerin eşitlenmesini desteklemiyor. Bu profillerin verileri bu cihazda kalır."
     Saved Privacy Key Login Hint: "Bu cihazda bu hesabın gizlilik anahtarı hâlâ var, bu yüzden gizlilik parolası ifadesini boş bırakabilirsiniz."
     Pairing Unavailable: "Başka bir cihazla eşleştirmek için güvenli eşleştirmeyi destekleyen, https:// adresli bir eşitleme sunucusu gerekir."
     Saved Privacy Key Rejected: "Bu cihazda kayıtlı gizlilik anahtarı artık eşitlenen verilerin kilidini açmıyor. Gizlilik parolası ifadenizi girin."

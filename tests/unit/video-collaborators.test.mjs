@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
-  getLocalVideoAvatarUrl,
   isCollaborativeVideoAuthor,
   parseLocalVideoChannels,
   parseLocalVideoCollaborators
@@ -52,9 +51,9 @@ test('uses the primary collaborator avatar without reading the attachment-backed
     }
   }
 
-  assert.equal(getLocalVideoAvatarUrl({
+  assert.equal(parseLocalVideoChannels({
     secondary_info: { owner: { author } }
-  }), 'https://images.test/primary-avatar.jpg')
+  })[0].thumbnail, 'https://images.test/primary-avatar.jpg')
 })
 
 test('uses native parsed dialog items when youtubei.js filters out collaborators', () => {

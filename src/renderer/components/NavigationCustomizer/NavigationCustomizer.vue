@@ -194,7 +194,6 @@ import FtSelect from '../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
-import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { saveMoveStep, useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
@@ -310,12 +309,6 @@ function closeItemPickerFromOutside(event) {
   closeItemPicker()
 }
 
-function clampItemPickerScroll() {
-  if (itemPickerListRef.value !== null && itemPickerContentRef.value !== null) {
-    clampOverlayScrollTop(itemPickerListRef.value, itemPickerContentRef.value)
-  }
-}
-
 let stopOutsidePress = null
 onMounted(() => { stopOutsidePress = listenForOutsidePress(closeItemPickerFromOutside) })
 onBeforeUnmount(() => stopOutsidePress?.())
@@ -338,7 +331,6 @@ async function addItem(itemId) {
 
   await updateItems([...navigationItems.value, itemId])
   await nextTick()
-  clampItemPickerScroll()
   const nextOption = itemPickerListRef.value?.querySelector('.itemPickerOption')
   if (nextOption) {
     nextOption.focus()

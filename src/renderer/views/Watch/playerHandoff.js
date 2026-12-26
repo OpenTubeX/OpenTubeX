@@ -17,26 +17,12 @@ export const playerHandoffMethods = {
     const wasPlaying = payload?.wasPlaying === true
     this.resumePlaybackAfterSabrReload = wasPlaying
     this.suppressAutoplayAfterSabrReload = !wasPlaying
-    const playbackRate = Number(payload?.playbackRate)
-    const restoredPlaybackRate = Number.isFinite(playbackRate) && playbackRate > 0.07
-      ? playbackRate
-      : this.currentPlaybackRate
     this.playerHandoffState = {
-      captionIndex: Number.isInteger(payload?.captionIndex) ? payload.captionIndex : null,
-      captionTimingOffset: Number.isFinite(payload?.captionTimingOffset) ? payload.captionTimingOffset : 0,
-      localCaptions: Array.isArray(payload?.localCaptions) ? payload.localCaptions : [],
-      playbackRate: restoredPlaybackRate,
+      ...payload,
+      loopEnabled: payload?.loopEnabled === true,
+      playbackRate: payload?.playbackRate > 0.07 ? payload.playbackRate : this.currentPlaybackRate,
       videoQuality: this.normalizeVideoQuality(payload?.videoQuality) ||
         this.normalizeVideoQuality(this.currentVideoQuality) || null,
-      networkQualityLimitOverridden: payload?.networkQualityLimitOverridden === true,
-      limitedConnection: Number.isInteger(payload?.limitedConnection) ? payload.limitedConnection : null,
-      loopEnabled: payload?.loopEnabled === true,
-      abRepeat: {
-        start: Number.isFinite(payload?.abRepeat?.start) ? payload.abRepeat.start : null,
-        end: Number.isFinite(payload?.abRepeat?.end) ? payload.abRepeat.end : null,
-        enabled: payload?.abRepeat?.enabled === true
-      },
-      repeatStats: payload?.repeatStats ?? null
     }
   },
 

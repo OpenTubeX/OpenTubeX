@@ -1,6 +1,6 @@
 // @ts-check
 import { getKickChannelUrl, isKickSlug, KICK_STREAM_ID_PATTERN, parseKickChannelSlug } from '../kickUrls.js'
-import { count, dateTimestamp, emptyPage, httpsUrl, text } from './normalize.js'
+import { channelResults, count, dateTimestamp, emptyPage, httpsUrl, text } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -10,12 +10,7 @@ import { getPlatformMetadata } from './routes.js'
  * `web.kick.com` by a number. Only the first finds channels, so slugs are the
  * channel IDs here.
  *
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformChannelTab} PlatformChannelTab
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPage} PlatformPage
+ * @import { Platform, PlatformChannel, PlatformChannelTab, PlatformFetch, PlatformItem, PlatformPage } from './types.js'
  * @typedef {{ signal?: AbortSignal, perWindow?: number }} RequestOptions requests in the background have a `perWindow`, and wait until fewer started in the last window
  */
 
@@ -437,10 +432,7 @@ const kick = {
     const data = await request(fetch, `https://kick.com/api/search?searched_word=${encodeURIComponent(terms)}`, { signal })
     if (!Array.isArray(data?.channels)) throw new Error('Kick returned no search results')
     return {
-      results: data.channels.flatMap((/** @type {any} */ entry) => {
-        const channel = entry?.is_banned === true ? null : parseChannel(entry)
-        return channel ? [{ kind: /** @type {const} */ ('channel'), channel }] : []
-      }),
+      results: data.channels.flatMap((/** @type {any} */ entry) => channelResults(entry?.is_banned === true ? null : parseChannel(entry))),
       // Kick sends its best 20 at once
       continuation: null
     }

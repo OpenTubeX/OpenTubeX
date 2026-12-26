@@ -1077,31 +1077,18 @@ const isSubscriptionRefreshOrImportActive = computed(() => (
   store.getters.getSubscriptionFeedRefreshInProgress ||
   store.getters.getSubscriptionFeedImportTab !== null
 ))
-let releaseNewSubscriptionEntriesPending = false
 let localNewSubscriptionEntriesDirty = false
 
 function releaseNewSubscriptionEntriesWhenIdle() {
-  if (isSubscriptionRefreshOrImportActive.value) return
-  if (isTabPresented?.value === false) {
-    releaseNewSubscriptionEntriesPending = true
-    return
-  }
-  releaseNewSubscriptionEntriesPending = false
-  localNewSubscriptionEntriesDirty = false
+  if (isSubscriptionRefreshOrImportActive.value || isTabPresented?.value === false) return
   afterPageGestures(() => {
-    if (isSubscriptionRefreshOrImportActive.value) return
     // A tab switch can hide Home before the gesture ends
-    if (isTabPresented?.value === false) {
-      releaseNewSubscriptionEntriesPending = true
-      return
-    }
-    cachedNewSubscriptionEntries.value = null
+    if (!isSubscriptionRefreshOrImportActive.value && isTabPresented?.value !== false) cachedNewSubscriptionEntries.value = null
   })
 }
 
 watch(isSubscriptionRefreshOrImportActive, (active) => {
   if (active) {
-    releaseNewSubscriptionEntriesPending = false
     localNewSubscriptionEntriesDirty = false
     // A snapshot that a gesture kept from the last refresh may be outdated.
     cachedNewSubscriptionEntries.value = liveNewSubscriptionEntries.value
@@ -1112,12 +1099,12 @@ watch(isSubscriptionRefreshOrImportActive, (active) => {
 
 if (isTabPresented !== null) {
   watch(isTabPresented, (presented) => {
-    if (!presented) return
-    if (releaseNewSubscriptionEntriesPending && !isSubscriptionRefreshOrImportActive.value) {
+    if (!presented || cachedNewSubscriptionEntries.value === null) return
+    if (!isSubscriptionRefreshOrImportActive.value) {
       releaseNewSubscriptionEntriesWhenIdle()
       return
     }
-    if (localNewSubscriptionEntriesDirty && cachedNewSubscriptionEntries.value !== null) {
+    if (localNewSubscriptionEntriesDirty) {
       localNewSubscriptionEntriesDirty = false
       afterPageGestures(() => {
         if (cachedNewSubscriptionEntries.value === null) return

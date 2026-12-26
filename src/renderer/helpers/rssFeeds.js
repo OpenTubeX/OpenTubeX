@@ -17,7 +17,7 @@ import {
 } from './rssFeedSeenItems'
 import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
-import { afterPageGestures } from './pageGestures'
+import { waitForPageGestures } from './pageGestures'
 import { compareFeedItems, decodeRssFeed, normalizeHttpUrl, parseRssFeed } from './rssFeedParser.js'
 import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
 import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
@@ -25,9 +25,12 @@ import { forEachConcurrently } from './forEachConcurrently.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import { withRequestTimeout } from '../../sharedUtils.js'
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../platforms/browserCheck.js'
+import { readLimitedBytes } from '../../platforms/request.js'
 import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 
 const FETCH_TIMEOUT_MS = 15_000
+// Far above any real feed, but stops a pasted media file from filling the memory
+const MAX_FEED_BYTES = 50 * 1024 * 1024
 /**
  * Feeds that load at once from one server, such as an RSSHub instance, and
  * from all servers. The browser queues further requests to a server, which
@@ -103,7 +106,7 @@ export async function fetchRssFeed(url, signal) {
     throw new Error(`Feed returned HTTP ${response.status}`)
   }
   // `text()` always decodes UTF-8, but older feeds use other encodings.
-  const source = decodeRssFeed(new Uint8Array(await response.arrayBuffer()), response.headers.get('content-type'))
+  const source = decodeRssFeed(await readLimitedBytes(response, MAX_FEED_BYTES), response.headers.get('content-type'))
   return parseRssFeed(source, url, response.url || url)
 }
 
@@ -744,7 +747,7 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     if (removedUrls.size > 0) refresh.attempt(fetchedFeeds.map(feed => feed.url).filter(url => !removedUrls.has(url)))
     await rssFeedCacheLoaded
     // Publishing the items during a tab swipe would make it stutter
-    await new Promise(resolve => afterPageGestures(resolve))
+    await waitForPageGestures(signal)
     if (signal.aborted) return
 
     // Feeds added or retried while this refresh ran keep their own, newer result,

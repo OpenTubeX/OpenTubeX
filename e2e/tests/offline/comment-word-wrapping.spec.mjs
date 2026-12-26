@@ -23,7 +23,7 @@ test('wraps long unbroken words in comments and replies at wide and narrow width
   for (const width of [1600, 640, 360]) {
     await setWindowSize(app, page, { width, height: 900 }, uiScale)
     if (width === 360) {
-      await page.locator('.phoneCommentsOpen').click()
+      await page.locator('.phoneCommentsButton').click()
       await expect(page.locator('.mobileSheet[open]')).toBeVisible()
     }
 

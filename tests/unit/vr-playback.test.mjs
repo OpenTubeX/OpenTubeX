@@ -232,7 +232,7 @@ test('built-in VR180 playback keeps the mesh streams instead of the flat panoram
 test('yt-dlp replaces built-in VR180 playback with its flat view', async () => {
   const { load } = await loader({ flatVideo: true })
   const watch = await createYtDlpWatch(load, { vrProjection: 'VR180' })
-  assert.equal(await watch.extractYtDlpPlaybackSource(1, 'vjBrN18wiuE'), true)
+  assert.equal(await watch.extractYtDlpPlaybackSource(watch.captureLoad({ videoId: 'vjBrN18wiuE' })), true)
   assert.equal(watch.manifestMimeType, 'application/dash+xml')
   assert.equal(watch.vrProjection, null)
   assert.equal(watch.builtInPlaybackSource.vrProjection, 'VR180')
@@ -241,7 +241,7 @@ test('yt-dlp replaces built-in VR180 playback with its flat view', async () => {
 test('yt-dlp replaces an unidentified mesh video with the flat HLS view it found', async () => {
   const { load } = await loader({ flatHls: true })
   const watch = await createYtDlpWatch(load, { vrProjection: 'MESH' })
-  assert.equal(await watch.extractYtDlpPlaybackSource(1, 'vjBrN18wiuE'), true)
+  assert.equal(await watch.extractYtDlpPlaybackSource(watch.captureLoad({ videoId: 'vjBrN18wiuE' })), true)
   assert.equal(watch.manifestMimeType, 'application/x-mpegurl')
   assert.equal(watch.vrProjection, null)
 })
@@ -277,7 +277,7 @@ for (const savedPanorama of [false, true]) {
       builtInPlaybackSource: savedPanorama ? { vrProjection: 'EQUIRECTANGULAR', manifestMimeType: 'application/x-mpegurl' } : null,
       activePlaybackEngine: savedPanorama ? 'yt-dlp' : 'built-in',
     })
-    assert.equal(await watch.extractYtDlpPlaybackSource(1, 'vjBrN18wiuE'), true)
+    assert.equal(await watch.extractYtDlpPlaybackSource(watch.captureLoad({ videoId: 'vjBrN18wiuE' })), true)
     assert.equal(watch.manifestSrc, 'https://media.test/panorama.m3u8')
     assert.equal(watch.vrProjection, 'EQUIRECTANGULAR')
     assert.deepEqual(attempts, [0, 1])
@@ -292,7 +292,7 @@ for (const savedPanorama of [false, true]) {
       builtInPlaybackSource: savedPanorama ? { vrProjection: 'EQUIRECTANGULAR', manifestMimeType: 'application/dash+xml' } : null,
       activePlaybackEngine: savedPanorama ? 'yt-dlp' : 'built-in',
     })
-    assert.equal(await watch.extractYtDlpPlaybackSource(1, 'vjBrN18wiuE'), true)
+    assert.equal(await watch.extractYtDlpPlaybackSource(watch.captureLoad({ videoId: 'vjBrN18wiuE' })), true)
     assert.equal(watch.manifestMimeType, 'application/dash+xml')
     assert.equal(watch.vrProjection, 'EQUIRECTANGULAR')
     assert.deepEqual(attempts, [0])

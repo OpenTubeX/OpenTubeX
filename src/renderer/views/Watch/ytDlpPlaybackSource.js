@@ -125,15 +125,11 @@ export const ytDlpPlaybackSourceMethods = {
    * @param {string} videoId
    */
   applyYtDlpPlaybackSource: async function (loadGeneration, videoId) {
-    const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
-    const load = this.captureLoad({ loadGeneration, videoId, engine: playbackEngineSwitchGeneration })
+    const load = this.captureLoad({ loadGeneration, videoId, engine: true })
     const liveSourceMissing =
       (this.isLive || this.isPostLiveDvr) &&
       this.manifestSrc === null &&
       this.legacyFormats.length === 0
-    const builtInLiveSourceMissing =
-      this.videoPlaybackEngine === 'built-in' &&
-      liveSourceMissing
 
     // Report missing built-in live formats when yt-dlp is unavailable,
     // automatic fallback is disabled or Built-in was selected manually.
@@ -144,27 +140,13 @@ export const ytDlpPlaybackSourceMethods = {
       return
     }
 
-    if (
-      !supportsYtDlp ||
-      this.playbackEngineFallbackTarget === 'built-in' ||
-      (
-        this.videoPlaybackEngine !== 'yt-dlp' &&
-        this.playbackEngineFallbackTarget !== 'yt-dlp' &&
-        !builtInLiveSourceMissing
-      )
-    ) {
-      return
-    }
+    if (!liveSourceMissing && !this.isYtDlpPlaybackRequested()) return
 
     this.ytDlpStreamsPending = true
     let sourceApplied = false
 
     try {
-      sourceApplied = await this.extractYtDlpPlaybackSource(
-        loadGeneration,
-        videoId,
-        playbackEngineSwitchGeneration
-      )
+      sourceApplied = await this.extractYtDlpPlaybackSource(load)
 
       if (!load.isCurrent()) {
         return
@@ -204,58 +186,39 @@ export const ytDlpPlaybackSourceMethods = {
   },
 
   /**
-   * @param {number} loadGeneration
-   * @param {string} videoId
-   * @param {number} playbackEngineSwitchGeneration
+   * @param {import('./Watch').VideoLoad} load
    * @param {boolean} useAuthentication
    * @param {boolean} cachedOnly
    */
   extractYtDlpPlaybackSource: async function (
-    loadGeneration,
-    videoId,
-    playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration,
+    load,
     useAuthentication = this.alwaysUseYtDlpPlaybackCookies,
     cachedOnly = false
   ) {
-    const fetched = await this.fetchYtDlpPlaybackSource(
-      loadGeneration,
-      videoId,
-      playbackEngineSwitchGeneration,
-      useAuthentication,
-      cachedOnly
-    )
+    const fetched = await this.fetchYtDlpPlaybackSource(load, useAuthentication, cachedOnly)
     return fetched !== null && this.setYtDlpPlaybackSource(fetched, cachedOnly)
   },
 
   /**
    * Gets yt-dlp's streams without touching the current ones, so the current
    * player can keep playing until they are known.
-   * @param {number} loadGeneration
-   * @param {string} videoId
-   * @param {number} playbackEngineSwitchGeneration
+   * @param {import('./Watch').VideoLoad} load
    * @param {boolean} useAuthentication
    * @param {boolean} cachedOnly
    * @returns {Promise<{ source: object, preferVrHls: boolean, vr180: boolean } | null>}
    */
-  fetchYtDlpPlaybackSource: async function (
-    loadGeneration,
-    videoId,
-    playbackEngineSwitchGeneration,
-    useAuthentication,
-    cachedOnly
-  ) {
-    const load = this.captureLoad({ loadGeneration, videoId, engine: playbackEngineSwitchGeneration })
+  fetchYtDlpPlaybackSource: async function (load, useAuthentication, cachedOnly) {
     let source
     const backendSources = [this, this.activePlaybackEngine === 'yt-dlp' ? this.builtInPlaybackSource : null]
     const preferVrHls = backendSources.some(source => source?.vrProjection === 'MESH' ||
       (source?.vrProjection === 'EQUIRECTANGULAR' && source.manifestMimeType === MANIFEST_TYPE_HLS))
     const vr180 = backendSources.some(source => source?.vrProjection === 'VR180')
     try {
-      source = await getYtDlpPlaybackSource(videoId, this.ytDlpPlaybackCacheKey, useAuthentication, cachedOnly, this.captions.length === 0, preferVrHls, vr180, !this.isIncognitoTab)
+      source = await getYtDlpPlaybackSource(load.videoId, this.ytDlpPlaybackCacheKey, useAuthentication, cachedOnly, this.captions.length === 0, preferVrHls, vr180, !this.isIncognitoTab)
     } catch (error) {
       if (!load.isCurrent()) { return null }
 
-      console.error(`yt-dlp could not provide streams for ${videoId}`, error)
+      console.error(`yt-dlp could not provide streams for ${load.videoId}`, error)
       const message = appendProxyBlockHint(
         useAuthentication
           ? this.t('Video.Restricted Playback Authentication Failed Template', { error: error.message })

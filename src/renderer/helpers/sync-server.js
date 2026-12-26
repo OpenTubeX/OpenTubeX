@@ -149,12 +149,13 @@ export function createSyncWriteId() {
 }
 
 export function normalizeSyncServerUrl(value) {
-  let url
-  try {
-    url = new URL(value)
-  } catch {
-    throw new SyncServerError('Invalid sync server URL')
-  }
+  const address = String(value).trim()
+  const hasScheme = /^(?:https?:|[a-z][\w+.-]*:\/\/)/i.test(address)
+  // Without a scheme, credentials only go over HTTPS. A host and port, such
+  // as example.com:8080, would parse as a scheme and a path.
+  const url = URL.parse(hasScheme ? address : `https://${address}`)
+  // The server of example.com:8080@other.example is other.example
+  if (!url || (!hasScheme && url.username)) throw new SyncServerError('Invalid sync server URL')
 
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     throw new SyncServerError('Sync server URL must use HTTP or HTTPS')
@@ -1426,14 +1427,18 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
     }
 
     let added = []
-    const removed = []
+    let removed = []
     try {
       if (remoteVideosToAdd.length > 0) {
         await client.addPlaylistVideos(remoteId, remoteVideosToAdd)
         added = remoteVideosToAdd.map(video => video.id)
       }
-      for (const videoId of remoteVideosById.keys()) {
-        if (!mergedVideoIds.has(videoId)) {
+      const videosToRemove = [...remoteVideosById.keys()].filter(videoId => !mergedVideoIds.has(videoId))
+      if (videosToRemove.length > 0 && typeof client.removePlaylistVideos === 'function') {
+        await client.removePlaylistVideos(remoteId, videosToRemove)
+        removed = videosToRemove
+      } else {
+        for (const videoId of videosToRemove) {
           await client.removePlaylistVideo(remoteId, videoId)
           removed.push(videoId)
         }

@@ -1875,6 +1875,8 @@ Settings:
     Import backup formats: "Podporované formáty: OpenTubeX (.zip), záloha NewPipe (.zip)"
     Feeds Skipped: Podcasty a další kanály byly přeskočeny. Chcete-li je sledovat, zapněte RSS kanály v sekci Odběry › RSS kanály a poté tam soubor importujte.
   Sync Settings:
+    Deletion Interrupted: "Mazání se přerušilo dříve, než server odpověděl. Váš účet už může být smazaný. Zkontrolujte připojení a zkuste to znovu."
+    Separate profiles not supported: "Tato verze serveru nepodporuje synchronizaci samostatných profilů. Jejich data zůstávají v tomto zařízení."
     Saved Privacy Key Login Hint: "Toto zařízení má stále klíč soukromí pro tento účet, takže heslovou frázi soukromí můžete nechat prázdnou."
     Pairing Unavailable: "Spárování s jiným zařízením vyžaduje synchronizační server s adresou https://, který podporuje zabezpečené párování."
     Saved Privacy Key Rejected: "Uložený klíč soukromí tohoto zařízení už neodemyká synchronizovaná data. Zadejte heslovou frázi soukromí."

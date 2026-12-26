@@ -85,6 +85,8 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     getLayoutRect: element => element.getBoundingClientRect(),
     performance: { now: () => now },
     getComputedStyle: () => ({ direction: rtl ? 'rtl' : 'ltr' }),
+    getAnimationSpeedMultiplier: () => 1,
+    store: { getters: {} },
     isElectron: false,
     document: { body: { classList: { add() {}, remove() {} } } },
     window: {
