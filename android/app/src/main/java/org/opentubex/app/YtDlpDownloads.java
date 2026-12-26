@@ -249,6 +249,9 @@ final class YtDlpDownloads {
         DocumentFile target = DocumentFile.fromTreeUri(context, Uri.parse(folder));
         if (target == null || !target.canWrite()) return new JSONObject().put("error", "download-folder-unavailable");
         YtDlpArguments.validate(args);
+        // Settings and other downloads can change while this waits, so the settings go first
+        configure(config);
+        awaitStopped(retryId);
         if (payload.optBoolean("automatic")) {
             for (JSONObject record : records.values()) {
                 if (record.optString("videoId").equals(payload.optString("videoId")) &&
@@ -257,8 +260,6 @@ final class YtDlpDownloads {
                 }
             }
         }
-        awaitStopped(retryId);
-        configure(config);
         JSONObject previous = records.get(retryId);
         if (previous != null && (running.contains(retryId) || ACTIVE.contains(previous.optString("status")))) return new JSONObject().put("error", "download-active");
         long position = ++counter;
@@ -1368,12 +1369,19 @@ final class YtDlpDownloads {
     }
 
     synchronized JSONArray clear(JSONArray ids) throws Exception {
-        for (int i = 0; i < ids.length(); i++) awaitStopped(ids.getLong(i));
-        Map<Long, JSONObject> previous = new LinkedHashMap<>(records);
+        // A download that is retried while this waits for another one gets a new position and stays
+        Map<Long, Long> positions = new LinkedHashMap<>();
         for (int i = 0; i < ids.length(); i++) {
-            long id = ids.getLong(i);
+            JSONObject record = records.get(ids.getLong(i));
+            if (record != null && !ACTIVE.contains(record.optString("status"))) positions.put(ids.getLong(i), record.optLong("queuePosition"));
+        }
+        for (long id : positions.keySet()) awaitStopped(id);
+        Map<Long, JSONObject> previous = new LinkedHashMap<>(records);
+        for (Map.Entry<Long, Long> entry : positions.entrySet()) {
+            long id = entry.getKey();
             JSONObject record = records.get(id);
-            if (record != null && !ACTIVE.contains(record.optString("status")) && !running.contains(id)) records.remove(id);
+            if (record != null && !ACTIVE.contains(record.optString("status")) && !running.contains(id) &&
+                record.optLong("queuePosition") == entry.getValue()) records.remove(id);
         }
         try { save(); }
         catch (IllegalStateException error) {

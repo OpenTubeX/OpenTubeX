@@ -458,12 +458,10 @@ watch(
 
 async function clearDownload(id) {
   await ytDlp.ytDlpClearDownloads([id])
-  store.commit('removeYtDlpDownload', id)
 }
 async function clearFailedAndMissing() {
   const ids = clearableDownloads.value.map(download => download.id)
   await ytDlp.ytDlpClearDownloads(ids)
-  ids.forEach(id => store.commit('removeYtDlpDownload', id))
 }
 async function controlDownload(id, action, value) {
   await ytDlp.ytDlpControlDownload(id, action, value)
