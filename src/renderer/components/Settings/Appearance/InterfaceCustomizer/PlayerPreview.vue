@@ -74,7 +74,6 @@
           :key="action.id"
           class="previewFullscreenAction"
           :title="action.label"
-          :data-preview-fullscreen-action="action.id"
         >
           <FtIcon
             :icon="action.icon"
