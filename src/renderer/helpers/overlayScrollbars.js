@@ -166,7 +166,7 @@ function updateInstances(changed) {
 function createScrollbar(axis) {
   const scrollbar = document.createElement('div')
   scrollbar.className = `os-scrollbar os-scrollbar-${axis === 'x' ? 'horizontal' : 'vertical'} ` +
-    'os-scrollbar-handle-interactive os-scrollbar-cornerless os-scrollbar-unusable'
+    'os-scrollbar-cornerless os-scrollbar-unusable'
   const trackHost = document.createElement('div')
   trackHost.className = 'os-scrollbar-track-host'
   const track = document.createElement('div')
