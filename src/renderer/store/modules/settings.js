@@ -837,12 +837,52 @@ function saveProfileSettingValue(commit, profileId, settingId, value) {
 const runProfileSettingUpdate = createSettingUpdateQueue()
 
 /**
- * Optimistic edits of profiles' own settings that are still saving, by
- * setting ID and profile. Saved settings that show meanwhile keep them, so the
- * next edit builds on them.
- * @type {Map<string, { profileId: string, settingId: string, value: unknown, count: number }>}
+ * Previews and optimistic edits of profiles' own settings that aren't saved
+ * yet, by setting ID and profile. Saved settings that show meanwhile keep them,
+ * so the next edit builds on them.
+ *
+ * `count` is the number of edits still saving, and `confirmed` the value saved
+ * before them, which a failed edit shows again if the saved settings can't be
+ * read either.
+ * @typedef {{ profileId: string, settingId: string, value: unknown, count: number, preview: boolean, confirmed: unknown }} PendingProfileEdit
+ * @type {Map<string, PendingProfileEdit>}
  */
 const pendingProfileEdits = new Map()
+
+/** @returns {PendingProfileEdit} */
+function showPendingProfileEdit(commit, profileId, settingId, value, preview) {
+  const key = `${profileSettingsId(profileId)}/${settingId}`
+  const pending = pendingProfileEdits.get(key) ?? {
+    profileId, settingId, value, count: 0, preview, confirmed: ownSettingsOf(state.profileSettingsState.overrides, profileId)?.[settingId],
+  }
+  pending.value = value
+  pending.preview = preview
+  pendingProfileEdits.set(key, pending)
+  commit('setProfileSettingValue', { profileId, settingId, value })
+  return pending
+}
+
+/**
+ * Forgets an edit with nothing left to save. A preview has nothing to save once
+ * its slider is back where it was, as the slider then reports no change.
+ * @param {PendingProfileEdit} pending
+ */
+function endPendingProfileEdit(pending) {
+  const { profileId, settingId, value, confirmed } = pending
+  const key = `${profileSettingsId(profileId)}/${settingId}`
+  const shared = sharedSettingValue(state, settingId)
+  if (pending.count > 0 || pendingProfileEdits.get(key) !== pending) return
+  if (!pending.preview || sameSettingValue(value ?? shared, confirmed ?? shared)) pendingProfileEdits.delete(key)
+}
+
+/** Drops the previews of a profile that went back to the shared settings, which nothing saves anymore. */
+function dropProfilePreviews(profileId) {
+  for (const pending of pendingProfileEdits.values()) {
+    if (pending.profileId !== profileId) continue
+    pending.preview = false
+    endPendingProfileEdit(pending)
+  }
+}
 
 /**
  * @param {string} profileId
@@ -861,7 +901,8 @@ function withPendingProfileEdits(profileId, settings) {
 
 /**
  * Saves an edit of `settingId` to the own settings of `profileId`. Optimistic
- * edits show right away, so the next edit builds on them.
+ * edits, and those of a previewed setting, show right away, so the next edit
+ * builds on them.
  * @returns {Promise<boolean>} whether the edit was saved
  */
 function updateProfileSetting(commit, profileId, settingId, value, optimistic = false) {
@@ -870,21 +911,14 @@ function updateProfileSetting(commit, profileId, settingId, value, optimistic = 
   if (value !== undefined && sameSettingValue(value, sharedSettingValue(state, settingId))) value = undefined
   const id = profileSettingsId(profileId)
   const key = `${id}/${settingId}`
-  /** @type {{ profileId: string, settingId: string, value: unknown, count: number, confirmed: unknown } | undefined} */
-  let pending
-  if (optimistic) {
-    // The value saved before these edits, which a failed edit shows again if
-    // the saved settings can't be read either
-    pending = pendingProfileEdits.get(key) ?? {
-      profileId, settingId, value, count: 0, confirmed: ownSettingsOf(state.profileSettingsState.overrides, profileId)?.[settingId],
-    }
-    pending.value = value
-    pending.count++
-    pendingProfileEdits.set(key, pending)
-    commit('setProfileSettingValue', { profileId, settingId, value })
-  }
+  const pending = optimistic || pendingProfileEdits.get(key)?.preview
+    ? showPendingProfileEdit(commit, profileId, settingId, value, false)
+    : null
+  if (pending) pending.count++
   const settle = () => {
-    if (pending && --pending.count === 0 && pendingProfileEdits.get(key) === pending) pendingProfileEdits.delete(key)
+    if (!pending) return
+    pending.count--
+    endPendingProfileEdit(pending)
   }
   // The edit stops showing over the saved settings before the write
   // tracker shows those another window saved meanwhile.
@@ -900,7 +934,7 @@ function updateProfileSetting(commit, profileId, settingId, value, optimistic = 
     }
   }).then(() => true, async error => {
     console.error(error)
-    if (optimistic) {
+    if (pending) {
       const saved = await DBSettingHandlers.findValue(id).catch(() => undefined)
       if (saved !== undefined) {
         commit('setProfileOwnSettings', { profileId, settings: isPlainObject(saved) ? saved : null })
@@ -1264,7 +1298,10 @@ const customMutations = {
   // `settings` is null when the profile uses the shared settings.
   setProfileOwnSettings: (state, { profileId, settings }) => {
     if (isPlainObject(settings)) state.profileSettingsState.overrides[profileId] = withPendingProfileEdits(profileId, settings)
-    else delete state.profileSettingsState.overrides[profileId]
+    else {
+      delete state.profileSettingsState.overrides[profileId]
+      dropProfilePreviews(profileId)
+    }
   },
 
   /** Shows an edit of a profile's own setting before it is saved */
@@ -1412,7 +1449,7 @@ const customActions = {
     }
     // A slider moved back to where it was saves nothing, so its last preview has to match the saved settings.
     const own = sameSettingValue(value, sharedSettingValue(state, settingId)) ? undefined : value
-    commit('setProfileSettingValue', { profileId: target, settingId, value: own })
+    endPendingProfileEdit(showPendingProfileEdit(commit, target, settingId, own, true))
   },
 
   async updateSyncServerActivityClearedThrough({ commit }, value) {

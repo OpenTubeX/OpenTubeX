@@ -512,6 +512,44 @@ test('a saved edit of a profile setting keeps the optimistic edits still saving'
   releases.shift()()
   assert.equal(await reset, true)
   assert.deepEqual(saved.get(id), {})
+
+  // A slider moved on while its last value saves, or while another window saves
+  // the profile's settings, keeps its value until that is saved.
+  Object.assign(state.profileSettingsState, { applied: 'car', shared: {} })
+  state.uiRoundness = 100
+  const preview = value => settings.default.actions.previewSetting({ commit }, { settingId: 'uiRoundness', value })
+  const release = value => updateProfileSetting(commit, 'car', 'uiRoundness', value)
+  const saveElsewhere = value => {
+    saved.set(id, value)
+    commit('setProfileOwnSettings', { profileId: 'car', settings: value })
+  }
+  preview(95)
+  const released = release(95)
+  await untilSaving(released)
+  preview(90)
+  releases.shift()()
+  await released
+  assert.deepEqual([saved.get(id), overrides.car], [{ uiRoundness: 95 }, { uiRoundness: 90 }])
+  saveElsewhere({ uiRoundness: 95, hideComments: true })
+  assert.deepEqual(overrides.car, { uiRoundness: 90, hideComments: true })
+  const releasedAgain = release(90)
+  await untilSaving(releasedAgain)
+  releases.shift()()
+  await releasedAgain
+  assert.deepEqual([saved.get(id), overrides.car], Array(2).fill({ uiRoundness: 90, hideComments: true }))
+
+  // A slider moved back to where it was saves nothing, so the values that
+  // other windows save show again.
+  preview(80)
+  preview(90)
+  saveElsewhere({ uiRoundness: 70 })
+  assert.deepEqual(overrides.car, { uiRoundness: 70 })
+
+  // Neither does one whose profile went back to the shared settings meanwhile.
+  preview(60)
+  commit('setProfileOwnSettings', { profileId: 'car', settings: null })
+  saveElsewhere({ uiRoundness: 70 })
+  assert.deepEqual(overrides.car, { uiRoundness: 70 })
 })
 
 test('sync saves a profile\'s own settings only if none was edited since it read them', async () => {

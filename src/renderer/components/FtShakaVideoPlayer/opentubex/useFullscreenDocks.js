@@ -557,14 +557,16 @@ export function useFullscreenDocks({
   /**
    * A width chosen by key or drag, until the settings return it, which they
    * only do once it is saved.
-   * @type {import('vue').ShallowRef<{ width: number } | null>}
+   * @type {import('vue').ShallowRef<{ width: number, saving?: boolean } | null>}
    */
   const unsavedFullscreenDockWidth = shallowRef(null)
 
   /** A resize by key saves once the key is released, as a held key changes the width on every repeat. */
   async function saveFullscreenDockWidth() {
     const unsaved = unsavedFullscreenDockWidth.value
-    if (unsaved === null) return
+    // Releasing the key and then leaving the handle both save.
+    if (unsaved === null || unsaved.saving) return
+    unsaved.saving = true
     await store.dispatch('updateFullscreenDockWidth', unsaved.width)
     // Another resize may have started meanwhile.
     if (unsavedFullscreenDockWidth.value === unsaved) unsavedFullscreenDockWidth.value = null
