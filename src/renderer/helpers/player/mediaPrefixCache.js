@@ -4,7 +4,6 @@ import { withoutNetworkRecovery } from '../networkRecovery.js'
 import { avoidUnreachableGoogleVideoHost } from './googleVideoFallback.js'
 import {
   getAdaptiveFormatDecodingConfig,
-  getAdaptiveFormatsDecodingConfigs,
   getCachedDecodingInfoSync,
   prewarmDecodingInfo,
   queryDecodingInfoCached,
@@ -47,8 +46,7 @@ const RESUME_SEGMENT_MAX_BYTES = 1_536_000
  * @typedef {object} CachedRange
  * @property {number} start inclusive byte offset
  * @property {number} requestedEnd inclusive byte offset originally requested
- * @property {Uint8Array[]} chunks accumulated chunks while streaming
- * @property {Uint8Array | null} flat compacted buffer once complete
+ * @property {Uint8Array[]} chunks the bytes in the order they arrived
  * @property {number} receivedBytes total bytes received from `start`
  * @property {boolean} done true once the stream finished
  * @property {boolean} failed true if the request errored or returned non-2xx
@@ -131,26 +129,18 @@ export function getGoogleVideoStreamKey(input) {
 }
 
 /**
- * Parses a byte range from either YouTube's `range` query param or a `Range`
- * HTTP header.
+ * Parses the byte range from YouTube's `range` query param, which the player's
+ * request filter turns `Range` headers into.
  * @param {string | URL} input
- * @param {Record<string, string> | undefined} [headers]
  * @returns {{ start: number, end: number | null } | null}
  */
-export function parseByteRange(input, headers) {
+export function parseByteRange(input) {
   /** @type {string | null} */
   let rangeText = null
   try {
     const url = input instanceof URL ? input : new URL(input)
     rangeText = url.searchParams.get('range')
   } catch {}
-  if (!rangeText && headers) {
-    const key = Object.keys(headers).find(name => name.toLowerCase() === 'range')
-    if (key) {
-      const match = /^bytes=(\d+)-(\d*)$/i.exec(headers[key].trim())
-      if (match) rangeText = `${match[1]}-${match[2]}`
-    }
-  }
   if (!rangeText) return null
   const match = /^(\d+)-(\d*)$/.exec(rangeText.trim())
   if (!match) return null
@@ -193,34 +183,6 @@ function getHost(url) {
 }
 
 /**
- * @param {CachedRange} range
- * @returns {Uint8Array}
- */
-function flattenRange(range) {
-  if (range.flat) return range.flat
-  if (range.chunks.length === 0) return new Uint8Array(0)
-  if (range.chunks.length === 1) {
-    if (range.done) {
-      range.flat = range.chunks[0]
-      range.chunks = []
-      return range.flat
-    }
-    return range.chunks[0]
-  }
-  const out = new Uint8Array(range.receivedBytes)
-  let offset = 0
-  for (const chunk of range.chunks) {
-    out.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  if (range.done) {
-    range.flat = out
-    range.chunks = []
-  }
-  return out
-}
-
-/**
  * Slices `[start, end]` (inclusive) out of a `CachedRange` into a standalone
  * `ArrayBuffer` (safe for Shaka/MSE to transfer or mutate).
  * @param {CachedRange} range
@@ -235,11 +197,6 @@ function sliceRangeBytes(range, start, end) {
   const length = Math.max(0, relEndExclusive - relStart)
   const out = new Uint8Array(length)
   if (length === 0) return out.buffer
-
-  if (range.flat) {
-    out.set(range.flat.subarray(relStart, relStart + length))
-    return out.buffer
-  }
 
   let chunkOffset = 0
   let written = 0
@@ -287,7 +244,6 @@ function removeEntry(entry) {
     totalCachedBytes -= range.receivedBytes
     range.receivedBytes = 0
     range.chunks = []
-    range.flat = null
     for (const waiter of range.waiters) waiter.reject(new Error('Cache evicted'))
     range.waiters = []
   }
@@ -489,7 +445,6 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
     start,
     requestedEnd: end,
     chunks: [],
-    flat: null,
     receivedBytes: 0,
     done: false,
     failed: false,
@@ -556,21 +511,12 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
             headers: { 'User-Agent': DESKTOP_USER_AGENT }
           })
           iosRequestId = String(prepared.requestId)
-          const activeRequestId = iosRequestId
-          if (combinedSignal.aborted) {
-            iosPlugin.abort({ requestId: activeRequestId }).catch(() => {})
-            throw new Error('Aborted')
-          }
-          const onAbort = () => { iosPlugin.abort({ requestId: activeRequestId }).catch(() => {}) }
-          combinedSignal.addEventListener('abort', onAbort, { once: true })
-          try {
-            response = await withoutNetworkRecovery(() => window.fetch(
-              `/_opentubex_sabr/${encodeURIComponent(activeRequestId)}`,
-              { method: 'GET', cache: 'no-store', signal: combinedSignal }
-            ))
-          } finally {
-            combinedSignal.removeEventListener('abort', onAbort)
-          }
+          const requestPath = `/_opentubex_sabr/${encodeURIComponent(iosRequestId)}`
+          response = await withoutNetworkRecovery(() => window.fetch(requestPath, {
+            method: 'GET',
+            cache: 'no-store',
+            signal: combinedSignal,
+          }))
         } else if (!process.env.IS_CAPACITOR) {
           requestUrl.searchParams.set('alr', 'yes')
           response = await withoutNetworkRecovery(() => window.fetch(requestUrl.href, {
@@ -612,95 +558,79 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
       range.headers = headers
       range.uri = finalUri
 
-      if (response.body && typeof response.body.getReader === 'function') {
-        const reader = response.body.getReader()
-        /** @type {Uint8Array[]} */
-        let alrProbeChunks = []
-        let alrProbeBytes = 0
-        let alrResolved = process.env.IS_CAPACITOR || false
-        let isRedirectBody = false
+      if (!response.body) throw new Error('Empty response')
+      const reader = response.body.getReader()
+      /** @type {Uint8Array[]} */
+      let alrProbeChunks = []
+      let alrProbeBytes = 0
+      let alrResolved = process.env.IS_CAPACITOR || false
+      let isRedirectBody = false
 
-        for (;;) {
-          const { done, value } = await reader.read()
-          if (range.failed) throw new Error('Cache evicted')
-          if (done) break
-          if (!value || value.byteLength === 0) continue
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (range.failed) throw new Error('Cache evicted')
+        if (done) break
+        if (!value || value.byteLength === 0) continue
 
-          if (!alrResolved) {
-            alrProbeChunks.push(value)
-            alrProbeBytes += value.byteLength
-            if (alrProbeBytes < 5) continue
-            const firstFive = new Uint8Array(Math.min(alrProbeBytes, 8))
-            let off = 0
-            for (const c of alrProbeChunks) {
-              const take = Math.min(c.byteLength, firstFive.byteLength - off)
-              firstFive.set(c.subarray(0, take), off)
-              off += take
-              if (off >= firstFive.byteLength) break
-            }
-            alrResolved = true
-            if (startsWithHttp(firstFive)) {
-              isRedirectBody = true
-              if (alrProbeBytes > MAX_REDIRECT_BODY_BYTES) throw new Error('Oversized redirect body')
-              continue
-            }
-            let complete = false
-            for (const c of alrProbeChunks) complete = append(c)
-            alrProbeChunks = []
-            notifyRangeWaiters(range)
-            if (complete) break
-          } else if (isRedirectBody) {
-            alrProbeChunks.push(value)
-            alrProbeBytes += value.byteLength
-            if (alrProbeBytes > MAX_REDIRECT_BODY_BYTES) throw new Error('Oversized redirect body')
-          } else {
-            const complete = append(value)
-            notifyRangeWaiters(range)
-            if (complete) break
-          }
-        }
-        // Stops a server that keeps sending past the range
-        if (!isRedirectBody) reader.cancel().catch(() => {})
-
-        if (isRedirectBody) {
-          const redirectBytes = new Uint8Array(alrProbeBytes)
+        if (!alrResolved) {
+          alrProbeChunks.push(value)
+          alrProbeBytes += value.byteLength
+          if (alrProbeBytes < 5) continue
+          const firstFive = new Uint8Array(Math.min(alrProbeBytes, 8))
           let off = 0
           for (const c of alrProbeChunks) {
-            redirectBytes.set(c, off)
-            off += c.byteLength
+            const take = Math.min(c.byteLength, firstFive.byteLength - off)
+            firstFive.set(c.subarray(0, take), off)
+            off += take
+            if (off >= firstFive.byteLength) break
           }
-          const redirectText = new TextDecoder().decode(redirectBytes)
-          const normalized = normalizeRedirectBaseUrl(redirectText)
-          if (!normalized) throw new Error('Invalid ALR redirect')
-          entry.redirectedBaseUrl = normalized
-          targetBase = normalized
-          continue
+          alrResolved = true
+          if (startsWithHttp(firstFive)) {
+            isRedirectBody = true
+            if (alrProbeBytes > MAX_REDIRECT_BODY_BYTES) throw new Error('Oversized redirect body')
+            continue
+          }
+          let complete = false
+          for (const c of alrProbeChunks) complete = append(c)
+          alrProbeChunks = []
+          notifyRangeWaiters(range)
+          if (complete) break
+        } else if (isRedirectBody) {
+          alrProbeChunks.push(value)
+          alrProbeBytes += value.byteLength
+          if (alrProbeBytes > MAX_REDIRECT_BODY_BYTES) throw new Error('Oversized redirect body')
+        } else {
+          const complete = append(value)
+          notifyRangeWaiters(range)
+          if (complete) break
         }
+      }
+      // Stops a server that keeps sending past the range
+      if (!isRedirectBody) reader.cancel().catch(() => {})
 
-        // Handle tiny responses (<5 bytes) that finished before alrResolved flipped
-        if (!alrResolved && alrProbeChunks.length > 0) {
-          for (const c of alrProbeChunks) append(c)
+      if (isRedirectBody) {
+        const redirectBytes = new Uint8Array(alrProbeBytes)
+        let off = 0
+        for (const c of alrProbeChunks) {
+          redirectBytes.set(c, off)
+          off += c.byteLength
         }
-      } else {
-        const buf = new Uint8Array(await response.arrayBuffer())
-        if (range.failed) throw new Error('Cache evicted')
-        if (!process.env.IS_CAPACITOR && startsWithHttp(buf)) {
-          if (buf.byteLength > MAX_REDIRECT_BODY_BYTES) throw new Error('Oversized redirect body')
-          const redirectText = new TextDecoder().decode(buf)
-          const normalized = normalizeRedirectBaseUrl(redirectText)
-          if (!normalized) throw new Error('Invalid ALR redirect')
-          entry.redirectedBaseUrl = normalized
-          targetBase = normalized
-          continue
-        }
-        if (buf.byteLength > wantedBytes) throw new Error('Range ignored')
-        append(buf)
+        const redirectText = new TextDecoder().decode(redirectBytes)
+        const normalized = normalizeRedirectBaseUrl(redirectText)
+        if (!normalized) throw new Error('Invalid ALR redirect')
+        entry.redirectedBaseUrl = normalized
+        targetBase = normalized
+        continue
+      }
+
+      // Handle tiny responses (<5 bytes) that finished before alrResolved flipped
+      if (!alrResolved && alrProbeChunks.length > 0) {
+        for (const c of alrProbeChunks) append(c)
       }
 
       if (range.failed) throw new Error('Cache evicted')
       range.done = true
       range.controller = null
-      flattenRange(range)
       notifyRangeWaiters(range)
       evictCacheIfNeeded(entry.key)
       return
@@ -715,7 +645,6 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
     totalCachedBytes -= range.receivedBytes
     if (totalCachedBytes < 0) totalCachedBytes = 0
     range.chunks = []
-    range.flat = null
     range.receivedBytes = 0
     const idx = entry.ranges.indexOf(range)
     if (idx !== -1) entry.ranges.splice(idx, 1)
@@ -899,58 +828,9 @@ function chooseVideoFormat(formats, decodingInfos, selectedAudio, prefs) {
 }
 
 /**
- * Synchronous zero-await fast-path for `selectPrefetchFormats` when every format
- * that decides the choice already has a resolved entry in `decodingInfoCache`.
- * Returns `null` if one still needs an async MediaCapabilities query.
- * @param {any[]} adaptiveFormats
- * @param {object} prefs
- * @param {string} prefs.defaultQuality
- * @param {string} prefs.defaultVideoFormat
- * @param {string} prefs.preferredVideoCodec
- * @param {string} prefs.fallbackVideoCodec
- * @param {string} prefs.networkQualityLimit
- * @param {string | null} [prefs.audioLanguage] the language saved for the channel, or `original`
- * @returns {{ video: any | null, audio: any | null } | null}
- */
-function selectPrefetchFormatsSync(adaptiveFormats, prefs) {
-  if (!Array.isArray(adaptiveFormats) || adaptiveFormats.length === 0) {
-    return { video: null, audio: null }
-  }
-  const { orderedAudio, videoFormats } = preparePrefetchCandidates(adaptiveFormats, prefs.defaultVideoFormat, prefs.audioLanguage)
-
-  /** @type {any} */
-  let selectedAudio = null
-  for (const candidate of orderedAudio) {
-    const cfg = getAdaptiveFormatDecodingConfig(candidate)
-    if (!cfg) {
-      selectedAudio = candidate
-      break
-    }
-    const info = getCachedDecodingInfoSync(cfg)
-    if (!info) return null
-    if (info.supported) {
-      selectedAudio = candidate
-      break
-    }
-  }
-
-  /** @type {Map<any, MediaCapabilitiesDecodingInfo | null>} */
-  const decodingInfos = new Map()
-  for (;;) {
-    const { video, unanswered } = chooseVideoFormat(videoFormats, decodingInfos, selectedAudio, prefs)
-    if (unanswered.length === 0) return { video, audio: selectedAudio }
-    for (const format of unanswered) {
-      const cfg = getAdaptiveFormatDecodingConfig(format)
-      const info = cfg ? getCachedDecodingInfoSync(cfg) : null
-      if (info === undefined) return null
-      decodingInfos.set(format, info)
-    }
-  }
-}
-
-/**
  * Predicts the exact starting video & audio formats that Shaka + AutoQualityAbrManager
- * will select from a visionOS `/player` response's `adaptiveFormats`.
+ * will select from a visionOS `/player` response's `adaptiveFormats`. Answers right
+ * away when `decodingInfoCache` already knows every format that decides the choice.
  * @param {any[]} adaptiveFormats
  * @param {object} prefs
  * @param {string} prefs.defaultQuality e.g. `'1080'`, `'720'`, `'auto'`
@@ -959,37 +839,54 @@ function selectPrefetchFormatsSync(adaptiveFormats, prefs) {
  * @param {string} prefs.fallbackVideoCodec the same values
  * @param {string} prefs.networkQualityLimit
  * @param {string | null} [prefs.audioLanguage] the language saved for the channel, or `original`
- * @returns {Promise<{ video: any | null, audio: any | null }>}
+ * @returns {{ video: any | null, audio: any | null } | Promise<{ video: any | null, audio: any | null }>}
  */
-export async function selectPrefetchFormats(adaptiveFormats, prefs) {
-  if (!Array.isArray(adaptiveFormats) || adaptiveFormats.length === 0) {
-    return { video: null, audio: null }
-  }
-  const syncResult = selectPrefetchFormatsSync(adaptiveFormats, prefs)
-  if (syncResult) return syncResult
-
+export function selectPrefetchFormats(adaptiveFormats, prefs) {
   const { orderedAudio, videoFormats } = preparePrefetchCandidates(adaptiveFormats, prefs.defaultVideoFormat, prefs.audioLanguage)
+  /** @type {Map<any, MediaCapabilitiesDecodingInfo | null>} */
+  const decodingInfos = new Map()
 
-  /** @type {any} */
-  let selectedAudio = null
-  for (const candidate of orderedAudio) {
-    const cfg = getAdaptiveFormatDecodingConfig(candidate)
-    const info = cfg ? await queryDecodingInfoCached(cfg) : null
-    if (!info || info.supported) {
-      selectedAudio = candidate
-      break
+  /**
+   * @param {any} format
+   * @returns {boolean} whether the format still needs a query
+   */
+  const needsQuery = format => {
+    if (decodingInfos.has(format)) return false
+    const config = getAdaptiveFormatDecodingConfig(format)
+    const info = config ? getCachedDecodingInfoSync(config) : null
+    if (info === undefined) return true
+    decodingInfos.set(format, info)
+    return false
+  }
+
+  /** @returns {{ video: any | null, audio: any | null, unanswered: any[] }} final once nothing is `unanswered` */
+  const choose = () => {
+    let audio = null
+    for (const candidate of orderedAudio) {
+      if (needsQuery(candidate)) return { video: null, audio, unanswered: [candidate] }
+      if (decodingInfos.get(candidate)?.supported !== false) {
+        audio = candidate
+        break
+      }
+    }
+    for (;;) {
+      const { video, unanswered } = chooseVideoFormat(videoFormats, decodingInfos, audio, prefs)
+      const queries = unanswered.filter(needsQuery)
+      if (queries.length > 0 || unanswered.length === 0) return { video, audio, unanswered: queries }
     }
   }
 
-  /** @type {Map<any, MediaCapabilitiesDecodingInfo | null>} */
-  const decodingInfos = new Map()
-  for (;;) {
-    const { video, unanswered } = chooseVideoFormat(videoFormats, decodingInfos, selectedAudio, prefs)
-    if (unanswered.length === 0) return { video, audio: selectedAudio }
+  const choice = choose()
+  return choice.unanswered.length === 0 ? choice : finish(choice.unanswered)
+
+  /** @param {any[]} unanswered */
+  async function finish(unanswered) {
     await Promise.all(unanswered.map(async format => {
-      const cfg = getAdaptiveFormatDecodingConfig(format)
-      decodingInfos.set(format, cfg ? await queryDecodingInfoCached(cfg) : null)
+      const config = getAdaptiveFormatDecodingConfig(format)
+      decodingInfos.set(format, config && await queryDecodingInfoCached(config))
     }))
+    const next = choose()
+    return next.unanswered.length === 0 ? next : finish(next.unanswered)
   }
 }
 
@@ -1069,11 +966,12 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
   const { controllers } = group
   const generation = ++prefetchGenerations[kind]
 
-  // Pick the target formats FIRST, which takes 1-3 queries. Use the zero-await sync fast-path
-  // whenever MediaCapabilities answers are already cached (the normal case after
+  // Pick the target formats FIRST, which takes 1-3 queries. That takes no await
+  // when MediaCapabilities answers are already cached (the normal case after
   // startup idle prewarm), so our range fetches go onto the wire BEFORE YT.VideoInfo,
   // toDash(), Vue mount, and Shaka mount run synchronously on this tick!
-  const { video, audio } = selectPrefetchFormatsSync(formats, options) ?? await selectPrefetchFormats(formats, options)
+  const selection = selectPrefetchFormats(formats, options)
+  const { video, audio } = selection instanceof Promise ? await selection : selection
   // The video may have been left meanwhile, also after it was opened as the upcoming one
   if (generation !== prefetchGenerations[kind] ||
     (activeIntentPrefetch !== group && activeUpcomingPrefetch !== group)) return
@@ -1124,20 +1022,19 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
   // Now that the media prefix fetches are already in flight on the network,
   // pre-warm MediaCapabilities for the remaining formats in parallel so Shaka's
   // manifest variant filtering hits the cache in 0ms.
-  prewarmDecodingInfo(getAdaptiveFormatsDecodingConfigs(formats))
+  prewarmDecodingInfo(formats.map(getAdaptiveFormatDecodingConfig).filter(config => config !== null))
 }
 
 /**
  * Stores a completed small/initial Shaka response in the cache so duplicate
  * `init` fetches and video reopens resolve in 0ms without hitting the network.
  * @param {string} uri
- * @param {Record<string, string> | undefined} requestHeaders
  * @param {{ data: ArrayBuffer, status?: number, headers?: Record<string, string>, uri?: string }} response
  */
-function rememberShakaSegmentResponse(uri, requestHeaders, response) {
+function rememberShakaSegmentResponse(uri, response) {
   const key = getGoogleVideoStreamKey(uri)
   if (!key || !response.data) return
-  const byteRange = parseByteRange(uri, requestHeaders)
+  const byteRange = parseByteRange(uri)
   if (!byteRange || byteRange.start > MAX_CACHEABLE_SHAKA_OFFSET) return
   if (response.data.byteLength === 0 || response.data.byteLength > MAX_CACHEABLE_SHAKA_SEGMENT_BYTES) return
   // Never cache an application-level redirect body string ("https://...")
@@ -1152,8 +1049,7 @@ function rememberShakaSegmentResponse(uri, requestHeaders, response) {
   entry.ranges.push({
     start: byteRange.start,
     requestedEnd: end,
-    chunks: [],
-    flat: copy,
+    chunks: [copy],
     receivedBytes: copy.byteLength,
     done: true,
     failed: false,
@@ -1184,7 +1080,7 @@ function rememberShakaSegmentResponse(uri, requestHeaders, response) {
 export function createCachedMediaTransport(shaka, basePlugin) {
   return (/** @type {string} */ uri, /** @type {any} */ request, .../** @type {any[]} */ rest) => {
     const key = getGoogleVideoStreamKey(uri)
-    const byteRange = key ? parseByteRange(uri, request?.headers) : null
+    const byteRange = key ? parseByteRange(uri) : null
     if (!key || !byteRange || byteRange.end === null) {
       return basePlugin(uri, request, ...rest)
     }
@@ -1256,18 +1152,7 @@ export function createCachedMediaTransport(shaka, basePlugin) {
         const tailStart = overlapping.requestedEnd + 1
         const tailUrl = new URL(uri)
         tailUrl.searchParams.set('range', `${tailStart}-${end}`)
-        /** @type {Record<string, string>} */
-        const tailHeaders = { ...(request.headers ?? {}) }
-        // The tail's range is in its URL, so a Range header must not ask for the whole segment
-        for (const name of Object.keys(tailHeaders)) {
-          if (name.toLowerCase() === 'range') delete tailHeaders[name]
-        }
-        const tailRequest = {
-          ...request,
-          uris: [tailUrl.toString()],
-          headers: tailHeaders,
-        }
-        const tailOp = basePlugin(tailUrl.toString(), tailRequest, ...rest)
+        const tailOp = basePlugin(tailUrl.toString(), { ...request, uris: [tailUrl.toString()] }, ...rest)
         /** @type {any} */
         let fallbackOp = null
 
@@ -1326,7 +1211,7 @@ export function createCachedMediaTransport(shaka, basePlugin) {
     const requestedInGeneration = cacheGeneration
     const op = basePlugin(uri, request, ...rest)
     const wrappedPromise = op.promise.then((/** @type {any} */ response) => {
-      if (response && requestedInGeneration === cacheGeneration) rememberShakaSegmentResponse(uri, request?.headers, response)
+      if (response && requestedInGeneration === cacheGeneration) rememberShakaSegmentResponse(uri, response)
       return response
     })
     return new shaka.util.AbortableOperation(wrappedPromise, () => op.abort())
