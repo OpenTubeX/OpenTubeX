@@ -124,13 +124,7 @@ function startApp() {
   // The subscription cache is the other large read before the app shows. It
   // needs neither the settings nor the profiles, and IndexedDB reads the compact
   // startup snapshot while the native datastores read theirs.
-  if (process.env.IS_CAPACITOR) {
-    if (typeof DBSubscriptionCacheHandlers.prefetchStartupSnapshot === 'function') {
-      DBSubscriptionCacheHandlers.prefetchStartupSnapshot()
-    } else {
-      DBSubscriptionCacheHandlers.prefetchAll()
-    }
-  }
+  if (process.env.IS_CAPACITOR) DBSubscriptionCacheHandlers.prefetchStartupSnapshot()
 
   // Start loading the remembered icon pack and initial route chunk immediately
   // so they overlap with datastore opens instead of waiting for settings/tabs.
