@@ -200,7 +200,6 @@ export function removeDownloadNotifications(downloadIds) {
 }
 
 /**
- * The settings section a notification leads to.
  * @param {string} section
  * @returns {{ path: string, query: Record<string, string> }}
  */

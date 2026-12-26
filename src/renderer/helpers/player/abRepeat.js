@@ -61,7 +61,6 @@ export function isCompleteAbRepeatRange(start, end, duration = Number.POSITIVE_I
 }
 
 /**
- * Calculates when the next boundary check should run at the current playback rate.
  * @param {number} currentTime
  * @param {number} end
  * @param {number} playbackRate

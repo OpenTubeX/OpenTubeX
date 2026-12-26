@@ -92,10 +92,7 @@ export function convertFreeTubeWatchHistory(rows) {
   return importResult([...historyItems.values()], skipped, unknownKeys)
 }
 
-/**
- * The search history export
- * @param {unknown[]} rows
- */
+/** @param {unknown[]} rows */
 export function convertFreeTubeSearchHistory(rows) {
   const entries = []
   let skipped = 0

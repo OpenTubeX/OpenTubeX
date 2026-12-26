@@ -85,8 +85,6 @@ export function parsePlatformLabel(item) {
 }
 
 /**
- * Whether a release note item applies to any of the given platforms.
- *
  * @param {string} item
  * @param {string[]} platforms
  * @returns {boolean}

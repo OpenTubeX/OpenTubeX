@@ -226,7 +226,6 @@ export function diffSnapshot(saved, snapshot) {
 }
 
 /**
- * The parts that rows store
  * @param {Iterable<[string, string]>} rows
  * @returns {Map<string, Part>} the snapshot's entries
  */
@@ -265,7 +264,6 @@ export function partsFromRows(rows) {
 }
 
 /**
- * The JSON of the snapshot that parts store
  * @param {Map<string, Part>} entries
  * @returns {string}
  */
