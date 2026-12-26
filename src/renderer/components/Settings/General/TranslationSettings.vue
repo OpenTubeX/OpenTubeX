@@ -11,8 +11,6 @@
         :tooltip="translationService === 'device' ? deviceTooltip : ''"
         :title="t('Settings.General Settings.Comment Translation.Translation Service')"
         :icon="['fas', 'language']"
-        :select-names="[t('Settings.General Settings.Comment Translation.YouTube'), t('Settings.General Settings.Comment Translation.On This Device')]"
-        :select-values="['youtube', 'device']"
       />
       <FtSettingsRow
         v-if="translationService === 'device'"

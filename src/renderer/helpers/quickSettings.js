@@ -1,4 +1,4 @@
-import { normalizeToastPosition, TOAST_POSITION_ICONS, TOAST_POSITION_VALUES } from '../constants/toastPosition.js'
+import { normalizeToastPosition, TOAST_POSITION_ICONS } from '../constants/toastPosition.js'
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from './appFont.js'
 import {
   getHoldPlaybackRateMultiplierNames,
@@ -30,18 +30,17 @@ const CORE_QUICK_SETTINGS = [
   ['useProxy', 'advanced', 'Settings.Proxy Settings.Enable Tor / Proxy', { control: 'toggle', electronOnly: true, capacitorSupported: true, iosUnsupported: true, icon: ['fas', 'globe'] }],
 ]
 
-const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
+export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
   {
     id: 'defaultVideoFormat',
     section: 'playback',
     labelKey: 'Settings.Player Settings.Default Media Format.Default Media Format',
     control: 'select',
-    values: ['dash', 'legacy', 'audio'],
-    optionLabelKeys: [
-      'Settings.Player Settings.Default Media Format.Dash Formats',
-      'Settings.Player Settings.Default Media Format.Legacy Formats',
-      'Settings.Player Settings.Default Media Format.Audio Formats',
-    ],
+    options: {
+      dash: 'Settings.Player Settings.Default Media Format.Dash Formats',
+      legacy: 'Settings.Player Settings.Default Media Format.Legacy Formats',
+      audio: 'Settings.Player Settings.Default Media Format.Audio Formats',
+    },
     optionIcons: MEDIA_FORMAT_ICONS,
     icon: ['fas', 'file-video'],
   },
@@ -90,12 +89,11 @@ const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'appearance',
     labelKey: 'Settings.General Settings.Reduced Motion.Reduced Motion',
     control: 'select',
-    values: ['system', 'on', 'off'],
-    optionLabelKeys: [
-      'Settings.General Settings.Reduced Motion.System',
-      'Settings.General Settings.Reduced Motion.Force On',
-      'Settings.General Settings.Reduced Motion.Force Off',
-    ],
+    options: {
+      system: 'Settings.General Settings.Reduced Motion.System',
+      on: 'Settings.General Settings.Reduced Motion.Force On',
+      off: 'Settings.General Settings.Reduced Motion.Force Off',
+    },
     // The app follows the system preference for any unsupported value
     effectiveValue: settings => ['on', 'off'].includes(settings.reducedMotion) ? settings.reducedMotion : 'system',
     icon: ['fas', 'gauge'],
@@ -105,15 +103,14 @@ const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'appearance',
     labelKey: 'Settings.Theme Settings.Toast Position.Toast Position',
     control: 'select',
-    values: TOAST_POSITION_VALUES,
-    optionLabelKeys: [
-      'Settings.Theme Settings.Toast Position.Bottom Left',
-      'Settings.Theme Settings.Toast Position.Bottom Center',
-      'Settings.Theme Settings.Toast Position.Bottom Right',
-      'Settings.Theme Settings.Toast Position.Top Left',
-      'Settings.Theme Settings.Toast Position.Top Center',
-      'Settings.Theme Settings.Toast Position.Top Right',
-    ],
+    options: {
+      'bottom-left': 'Settings.Theme Settings.Toast Position.Bottom Left',
+      'bottom-center': 'Settings.Theme Settings.Toast Position.Bottom Center',
+      'bottom-right': 'Settings.Theme Settings.Toast Position.Bottom Right',
+      'top-left': 'Settings.Theme Settings.Toast Position.Top Left',
+      'top-center': 'Settings.Theme Settings.Toast Position.Top Center',
+      'top-right': 'Settings.Theme Settings.Toast Position.Top Right',
+    },
     optionIcons: TOAST_POSITION_ICONS,
     effectiveValue: settings => normalizeToastPosition(settings.toastPosition),
     icon: ['fas', 'message'],
@@ -123,12 +120,11 @@ const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'content',
     labelKey: 'Settings.Distraction Free Settings.AI Video Summaries',
     control: 'select',
-    values: ['hide', 'collapsed', 'expanded'],
-    optionLabelKeys: [
-      'Settings.Distraction Free Settings.Hide',
-      'Settings.Distraction Free Settings.Collapsed',
-      'Settings.Distraction Free Settings.Expanded',
-    ],
+    options: {
+      hide: 'Settings.Distraction Free Settings.Hide',
+      collapsed: 'Settings.Distraction Free Settings.Collapsed',
+      expanded: 'Settings.Distraction Free Settings.Expanded',
+    },
     optionIcons: VISIBILITY_MODE_ICONS,
     icon: ['fas', 'robot'],
   },
@@ -137,26 +133,25 @@ const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'content',
     labelKey: 'Settings.Distraction Free Settings.Blocked Items.Blocked Items',
     control: 'select',
-    values: ['hide', 'blur', 'show'],
-    optionLabelKeys: [
-      'Settings.Distraction Free Settings.Blocked Items.Hide',
-      'Settings.Distraction Free Settings.Blocked Items.Blur',
-      'Settings.Distraction Free Settings.Blocked Items.Show',
-    ],
+    options: {
+      hide: 'Settings.Distraction Free Settings.Blocked Items.Hide',
+      blur: 'Settings.Distraction Free Settings.Blocked Items.Blur',
+      show: 'Settings.Distraction Free Settings.Blocked Items.Show',
+    },
     optionIcons: BLOCKED_ITEMS_MODE_ICONS,
     icon: ['fas', 'eye-slash'],
   },
   {
+    // Separate keys so languages can match the grammatical gender of "descriptions"
     id: 'videoDescriptionMode',
     section: 'content',
     labelKey: 'Settings.Distraction Free Settings.Video Descriptions',
     control: 'select',
-    values: ['hide', 'collapsed', 'expanded'],
-    optionLabelKeys: [
-      'Settings.Distraction Free Settings.Video Description Modes.Hide',
-      'Settings.Distraction Free Settings.Video Description Modes.Collapsed',
-      'Settings.Distraction Free Settings.Video Description Modes.Expanded',
-    ],
+    options: {
+      hide: 'Settings.Distraction Free Settings.Video Description Modes.Hide',
+      collapsed: 'Settings.Distraction Free Settings.Video Description Modes.Collapsed',
+      expanded: 'Settings.Distraction Free Settings.Video Description Modes.Expanded',
+    },
     optionIcons: VISIBILITY_MODE_ICONS,
     icon: ['fas', 'file-lines'],
   },
@@ -216,8 +211,7 @@ const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'content',
     labelKey: 'Settings.General Settings.Thumbnail Previews',
     control: 'select',
-    values: Object.keys(THUMBNAIL_PREVIEW_LABELS),
-    optionLabelKeys: Object.values(THUMBNAIL_PREVIEW_LABELS),
+    options: THUMBNAIL_PREVIEW_LABELS,
     icon: ['fas', 'film'],
   },
   {
@@ -225,12 +219,11 @@ const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     section: 'content',
     labelKey: 'Settings.General Settings.Data Saver Thumbnails',
     control: 'select',
-    values: ['off', 'metered', 'always'],
-    optionLabelKeys: [
-      'Settings.General Settings.Data Saver Thumbnail Modes.Off',
-      'Settings.General Settings.Data Saver Thumbnail Modes.On Metered Networks',
-      'Settings.General Settings.Data Saver Thumbnail Modes.Always',
-    ],
+    options: {
+      off: 'Settings.General Settings.Data Saver Thumbnail Modes.Off',
+      metered: 'Settings.General Settings.Data Saver Thumbnail Modes.On Metered Networks',
+      always: 'Settings.General Settings.Data Saver Thumbnail Modes.Always',
+    },
     icon: ['fas', 'images'],
     // Only Android reports metered networks, elsewhere a switch toggles Always.
     withoutMeteredDetection: {
