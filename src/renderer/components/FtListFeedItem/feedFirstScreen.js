@@ -1,10 +1,10 @@
-import { inject, onBeforeUpdate } from 'vue'
+import { computed, inject, onBeforeUpdate } from 'vue'
 
 import store from '../../store/index'
 import { TV_GRID_ITEM_SIZE } from '../../constants/thumbnailSize'
 import { getUiDensityScale } from '../../constants/uiDensity'
 import { getGridColumns, thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
-import { useViewType } from '../../composables/useListType'
+import { useListType, useViewType } from '../../composables/useListType'
 import { getFirstScreenItemCount } from '../../helpers/listFirstScreen'
 
 /**
@@ -23,18 +23,21 @@ function getFeedGridRows({ contentWidth, viewportWidth, densityScale }) {
 }
 
 /**
- * How many rows of a list of FtLazyListFeedItem mount with it, as they can be
- * on screen right away. Only rows that mount read it, so it is computed for
- * each render of the list instead of re-rendering it on resizes.
- * @param {() => 'grid' | 'list'} getLayout
- * @returns {() => number}
+ * The layout of a list of FtLazyListFeedItem, and how many of its rows mount
+ * with it, as they can be on screen right away. Only rows that mount read the
+ * count, so it is computed for each render of the list instead of re-rendering
+ * it on resizes.
  */
-export function useFeedFirstScreenItemCount(getLayout) {
+export function useFeedItemLayout() {
+  // Full width is a single-column grid, so its items render as grid cards.
+  const listType = useListType()
+  /** @type {import('vue').ComputedRef<'grid' | 'list'>} */
+  const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
   const thumbnailSizeSetting = inject(thumbnailSizeSettingKey, 'thumbnailSize')
   const viewType = useViewType(thumbnailSizeSetting)
   let count = 0
   function update() {
-    const grid = getLayout() !== 'list'
+    const grid = layout.value !== 'list'
     count = getFirstScreenItemCount({
       grid,
       youtubeStyleShorts: false,
@@ -47,5 +50,5 @@ export function useFeedFirstScreenItemCount(getLayout) {
   }
   update()
   onBeforeUpdate(update)
-  return () => count
+  return { layout, getFirstScreenItemCount: () => count }
 }

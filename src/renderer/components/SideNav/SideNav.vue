@@ -73,7 +73,7 @@
           :aria-label="item.label"
           :role="item.path ? 'button' : undefined"
           :aria-keyshortcuts="item.path ? 'Alt+ArrowUp Alt+ArrowDown' : undefined"
-          @keydown="movePinnedWithKeyboard($event, section)"
+          @keydown="reorderWithKeyboard($event, item.id, section.items.map(({ id }) => id), (id, order) => movePinned(section.group, id, order), { alt: true })"
         >
           <div class="thumbnailContainer">
             <FtRetryImage
@@ -175,7 +175,7 @@
 import FtRetryImage from '../FtRetryImage.vue'
 import NavLabel from './NavLabel.vue'
 import { FtIcon } from '@opentubex/icons'
-import { computed, effectScope, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, toRaw, useTemplateRef, watch } from 'vue'
+import { computed, effectScope, onBeforeUnmount, onMounted, onUpdated, ref, toRaw, useTemplateRef, watch } from 'vue'
 import { vVisibility } from '../../directives/vVisibility.js'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -194,6 +194,7 @@ import { softwareKeyboardOpen } from '../../helpers/phoneViewport'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
 import { sortSubscribedChannels } from '../../helpers/subscription-groups'
 import { useGridReorder } from '../../composables/useGridReorder'
+import { reorderWithKeyboard } from '../../helpers/keyboardReorder'
 import { useNavigationItems } from '../../composables/useNavigationItems'
 import { usePinnedNavigation } from '../../composables/usePinnedNavigation'
 import { moveItemToRenderedOrder } from '../../../orderedItems'
@@ -359,28 +360,6 @@ const pinReorders = {
  */
 function movePinned(group, id, order) {
   pinReorders[group].move(id, order)
-}
-
-/**
- * @param {KeyboardEvent} event
- * @param {typeof pinnedSections.value[number]} section
- */
-async function movePinnedWithKeyboard(event, section) {
-  const offset = { ArrowUp: -1, ArrowDown: 1 }[event.key]
-  if (!offset || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-  event.preventDefault()
-  const link = /** @type {HTMLElement} */ (event.currentTarget)
-  const id = link.dataset.pinnedId
-  const order = section.items.map(item => item.id)
-  const index = order.indexOf(id)
-  const target = index + offset
-  if (index === -1 || target < 0 || target >= order.length) return
-  order.splice(index, 1)
-  order.splice(target, 0, id)
-  movePinned(section.group, id, order)
-  // Moving the row in the document drops its focus.
-  await nextTick()
-  if (link.isConnected && document.activeElement !== link) link.focus()
 }
 
 // ===== Holding Subscriptions refreshes its feed =====

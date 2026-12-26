@@ -153,8 +153,7 @@ import SubscriptionsTabUi from './SubscriptionsTabUi/SubscriptionsTabUi.vue'
 import store from '../store/index'
 import { filterFollowedFeedItems } from '../helpers/subscriptionFilters'
 import { isFeedItemBlurred } from '../helpers/blockedItems'
-import { useListType } from '../composables/useListType'
-import { useFeedFirstScreenItemCount } from './FtListFeedItem/feedFirstScreen'
+import { useFeedItemLayout } from './FtListFeedItem/feedFirstScreen'
 
 import { useFeedRefreshShortcut } from '../composables/useFeedRefreshShortcut'
 import { useFollowedRssFeedItems } from '../composables/useFollowedRssFeedItems'
@@ -393,10 +392,7 @@ useEarlyHistoryEntries(() => [
 watch(platformChannels, refreshPlatformFeedIfNeeded, { immediate: true })
 onActivated(refreshPlatformFeedIfNeeded)
 
-// Full width is a single-column grid, so its items render as grid cards.
-const listType = useListType()
-const feedItemLayout = computed(() => listType.value === 'list' ? 'list' : 'grid')
-const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => feedItemLayout.value)
+const { layout: feedItemLayout, getFirstScreenItemCount } = useFeedItemLayout()
 /** The subscription feeds after the videos. Sections below others render lazily. */
 const feedSections = computed(() => {
   let lazy = isElectron || newVideos.value.length > 0

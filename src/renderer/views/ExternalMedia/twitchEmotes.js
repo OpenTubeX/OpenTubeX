@@ -1,5 +1,6 @@
 // @ts-check
 import { getTwitchEmoteImage } from '../../../twitchChannelEmotes.js'
+import { createRequestCache } from '../../helpers/requestCache.js'
 
 /**
  * @typedef {{ name: string, src: string, srcset: string, zeroWidth?: boolean, provider?: EmoteProvider }} Emote
@@ -235,8 +236,8 @@ export const EMOTE_PROVIDERS = /** @type {EmoteProvider[]} */ (['ffz', 'bttv', '
 
 const CACHE_MS = 10 * 60 * 1000
 const REQUEST_TIMEOUT_MS = 15_000
-/** @type {Map<string, { time: number, emotes: Promise<Emote[]> }>} */
-const emoteCache = new Map()
+/** @type {ReturnType<typeof createRequestCache<Emote[]>>} */
+const requestEmotes = createRequestCache(CACHE_MS)
 
 /**
  * Loads a provider's global emotes, or a channel's. A channel that does not
@@ -248,15 +249,8 @@ const emoteCache = new Map()
  */
 export function loadEmotes(fetcher, provider, channelId) {
   if (channelId !== null && !/^\d{1,20}$/.test(channelId)) return Promise.resolve([])
-  const key = `${provider}:${channelId ?? 'global'}`
-  // Expired lists go, so visiting many channels doesn't keep them all.
-  for (const [cachedKey, entry] of emoteCache) {
-    if (Date.now() - entry.time >= CACHE_MS) emoteCache.delete(cachedKey)
-  }
-  const cached = emoteCache.get(key)
-  if (cached) return cached.emotes
   const source = PROVIDERS[provider]
-  const emotes = (async () => {
+  return requestEmotes(`${provider}:${channelId ?? 'global'}`, async () => {
     const response = await fetcher(channelId === null ? source.global : source.channel(channelId), {
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
@@ -265,13 +259,7 @@ export function loadEmotes(fetcher, provider, channelId) {
     if (response.status === 404 && channelId !== null) return []
     if (!response.ok) throw new Error(`${provider} emotes returned HTTP ${response.status}`)
     return (channelId === null ? source.parseGlobal : source.parseChannel)(await response.json())
-  })()
-  emoteCache.set(key, { time: Date.now(), emotes })
-  // A failed request is tried again the next time chat opens.
-  emotes.catch(() => {
-    if (emoteCache.get(key)?.emotes === emotes) emoteCache.delete(key)
   })
-  return emotes
 }
 
 /**
