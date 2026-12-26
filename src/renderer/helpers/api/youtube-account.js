@@ -31,8 +31,7 @@ import {
   pollVoteParams,
   postRatingParams
 } from './youtube-account-parsers.js'
-import { sleep } from '../../../sharedUtils.js'
-import { DeviceSignInError } from '../../../deviceSignIn.js'
+import { DeviceSignInError, waitForDeviceSignIn } from '../../../deviceSignIn.js'
 
 // The account signs in like a YouTube TV app does: the user approves a code
 // on Google's device page, and the app polls for the tokens. Those tokens only
@@ -384,11 +383,7 @@ async function resolveChannelId(credentials, profile) {
  * @param {AbortSignal} signal stops polling when the user cancels
  */
 export async function completeYouTubeSignIn(code, signal) {
-  let interval = Math.max(code.interval, 1) * 1000
-
-  while (Date.now() < code.expiresAt) {
-    await sleep(interval, signal)
-
+  const data = await waitForDeviceSignIn(code, async () => {
     let response
     try {
       response = await localApiFetch(TOKEN_URL, {
@@ -405,68 +400,63 @@ export async function completeYouTubeSignIn(code, signal) {
     } catch (error) {
       if (signal.aborted) throw error
       // The connection can drop while the user approves in the browser.
-      continue
+      return 'pending'
     }
 
     const data = await response.json().catch(() => ({}))
-    if (data.error === 'authorization_pending') continue
-    if (data.error === 'slow_down') {
-      interval += 5000
-      continue
-    }
+    if (data.error === 'authorization_pending') return 'pending'
+    if (data.error === 'slow_down') return 'slow_down'
     if (data.error === 'access_denied') throw new DeviceSignInError('denied')
     if (data.error === 'expired_token') throw new DeviceSignInError('expired')
     if (!response.ok || typeof data.refresh_token !== 'string') {
       throw new Error(`YouTube sign-in failed: ${data.error ?? response.status}`)
     }
+    return data
+  }, signal)
 
-    /** @type {YouTubeAccountCredentials} */
-    const credentials = {
-      access_token: data.access_token,
-      refresh_token: data.refresh_token,
-      expiry_date: expiryDate(data.expires_in),
-      client: code.client
-    }
-    let saved = false
-    try {
-      const { profiles, selectedPageId } = await fetchProfiles(credentials)
-      const profile = profiles.find(entry => entry.pageId === selectedPageId) ?? profiles[0]
-      const channelId = await resolveChannelId(credentials, profile)
-      // Each sign-in asks again before changing the account's subscriptions,
-      // playlists, or history, reading its ratings, or playing with it.
-      saved = !signal.aborted &&
-        await store.dispatch('updateYouTubeAccountSyncSubscriptions', false) &&
-        await store.dispatch('updateYouTubeAccountSyncPlaylists', false) &&
-        await store.dispatch('updateYouTubeAccountWatchHistory', false) &&
-        await store.dispatch('updateYouTubeAccountLoadRatings', false) &&
-        await store.dispatch('updateYouTubeAccountPlayback', false) &&
-        !signal.aborted &&
-        await store.dispatch('updateYouTubeAccount', {
-          credentials,
-          profiles,
-          pageId: profile.pageId,
-          channelId,
-          signInId: crypto.randomUUID()
-        })
-    } finally {
-      // Cancelled, failed, or not saved, so Google can forget this sign-in too.
-      if (!saved) await revokeSignIn(credentials.refresh_token)
-    }
-    if (!saved) {
-      signal.throwIfAborted()
-      throw new Error('Could not save the YouTube account on this device')
-    }
-    // Cancelled while the account saved, so undo the sign-in.
-    if (signal.aborted && store.getters.getYouTubeAccount?.credentials?.refresh_token === credentials.refresh_token) {
-      await signOutOfYouTubeAccount().catch(error => console.error(error))
-    }
-    signal.throwIfAborted()
-    // Signed in again, so the request to do so is over.
-    removeOverNotifications(entry => entry.kind === 'youtube-signed-out')
-    return
+  /** @type {YouTubeAccountCredentials} */
+  const credentials = {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expiry_date: expiryDate(data.expires_in),
+    client: code.client
   }
-
-  throw new DeviceSignInError('expired')
+  let saved = false
+  try {
+    const { profiles, selectedPageId } = await fetchProfiles(credentials)
+    const profile = profiles.find(entry => entry.pageId === selectedPageId) ?? profiles[0]
+    const channelId = await resolveChannelId(credentials, profile)
+    // Each sign-in asks again before changing the account's subscriptions,
+    // playlists, or history, reading its ratings, or playing with it.
+    saved = !signal.aborted &&
+      await store.dispatch('updateYouTubeAccountSyncSubscriptions', false) &&
+      await store.dispatch('updateYouTubeAccountSyncPlaylists', false) &&
+      await store.dispatch('updateYouTubeAccountWatchHistory', false) &&
+      await store.dispatch('updateYouTubeAccountLoadRatings', false) &&
+      await store.dispatch('updateYouTubeAccountPlayback', false) &&
+      !signal.aborted &&
+      await store.dispatch('updateYouTubeAccount', {
+        credentials,
+        profiles,
+        pageId: profile.pageId,
+        channelId,
+        signInId: crypto.randomUUID()
+      })
+  } finally {
+    // Cancelled, failed, or not saved, so Google can forget this sign-in too.
+    if (!saved) await revokeSignIn(credentials.refresh_token)
+  }
+  if (!saved) {
+    signal.throwIfAborted()
+    throw new Error('Could not save the YouTube account on this device')
+  }
+  // Cancelled while the account saved, so undo the sign-in.
+  if (signal.aborted && store.getters.getYouTubeAccount?.credentials?.refresh_token === credentials.refresh_token) {
+    await signOutOfYouTubeAccount().catch(error => console.error(error))
+  }
+  signal.throwIfAborted()
+  // Signed in again, so the request to do so is over.
+  removeOverNotifications(entry => entry.kind === 'youtube-signed-out')
 }
 
 /**

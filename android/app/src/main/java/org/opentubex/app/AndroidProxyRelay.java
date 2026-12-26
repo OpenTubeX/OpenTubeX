@@ -43,7 +43,8 @@ import javax.net.ssl.SSLSocketFactory;
  * Other apps can reach loopback ports, so every request needs this launch's secret.
  */
 final class AndroidProxyRelay implements AutoCloseable {
-    private static final int TIMEOUT = 30_000;
+    /** Connection budget in milliseconds. Tests shorten it. */
+    static int timeout = 30_000;
     static final String USER = "opentubex";
     static final String REALM = "OpenTubeX";
     private static final byte[] AUTHENTICATION_REQUIRED = ("HTTP/1.1 407 Proxy Authentication Required\r\n" +
@@ -160,7 +161,7 @@ final class AndroidProxyRelay implements AutoCloseable {
             final long version;
             synchronized (this) { policy = configuration; version = generation; }
             policy.validate();
-            client.setSoTimeout(TIMEOUT);
+            client.setSoTimeout(timeout);
             String[] headers = readAuthenticatedHeaders(client);
             if (headers == null) return;
             String[] request = headers[0].split(" ", 3);
@@ -176,8 +177,8 @@ final class AndroidProxyRelay implements AutoCloseable {
             // ask for this relay's credentials with a 401 from 127.0.0.1.
             if (isLoopbackName(host)) throw new IOException("Loopback destinations are not proxied");
             ProxyConfiguration route = resolveSystemProxy(policy, target);
-            boolean forwardHttp = !tunnel && route.enabled && Arrays.asList("http", "https").contains(route.protocol);
-            transport = connectTransport(route.enabled ? route.hostname : host, route.enabled ? route.port : port, version, client);
+            boolean forwardHttp = !tunnel && route.enabled() && Arrays.asList("http", "https").contains(route.protocol());
+            transport = connectTransport(route.enabled() ? route.hostname() : host, route.enabled() ? route.port() : port, version, client);
             upstream = transport;
             upstream = connect(upstream, route, host, port, forwardHttp);
             final Socket remote = upstream;
@@ -209,7 +210,7 @@ final class AndroidProxyRelay implements AutoCloseable {
             // longer than a read timeout; the caller owns its transfer timeout and
             // closing either socket still cancels both pumps.
             client.setSoTimeout(0);
-            remote.setSoTimeout(TIMEOUT);
+            remote.setSoTimeout(timeout);
             connected = true;
             // Half-close preserves responses after a client finishes sending its body.
             AtomicBoolean requestEnded = new AtomicBoolean();
@@ -322,16 +323,16 @@ final class AndroidProxyRelay implements AutoCloseable {
     }
 
     synchronized boolean proxies(URI target) {
-        return resolveSystemProxy(configuration, target).enabled;
+        return resolveSystemProxy(configuration, target).enabled();
     }
 
     synchronized String connectionHost(URI target) {
         ProxyConfiguration route = resolveSystemProxy(configuration, target);
-        return route.enabled ? route.hostname : target.getHost();
+        return route.enabled() ? route.hostname() : target.getHost();
     }
 
     private ProxyConfiguration resolveSystemProxy(ProxyConfiguration policy, URI target) {
-        if (!policy.enabled && systemSelector != null) {
+        if (!policy.enabled() && systemSelector != null) {
             // Preserve Android's Wi-Fi proxy when the app proxy is disabled.
             for (Proxy proxy : systemSelector.select(target)) {
                 if (proxy.type() == Proxy.Type.DIRECT) break;
@@ -346,7 +347,7 @@ final class AndroidProxyRelay implements AutoCloseable {
     }
 
     private Socket connectTransport(String host, int port, long version, Socket client) throws IOException {
-        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(TIMEOUT);
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(timeout);
         InetAddress[] addresses = resolver.resolve(host);
         IOException failure = new IOException("No reachable address");
         for (int index = 0; index < addresses.length; index++) {
@@ -376,12 +377,12 @@ final class AndroidProxyRelay implements AutoCloseable {
     }
 
     private Socket connect(Socket socket, ProxyConfiguration policy, String host, int port, boolean forwardHttp) throws IOException {
-        String endpoint = policy.enabled ? policy.hostname : host;
-        socket.setSoTimeout(TIMEOUT);
-        if (!policy.enabled) return socket;
-        if (policy.protocol.equals("https")) {
+        String endpoint = policy.enabled() ? policy.hostname() : host;
+        socket.setSoTimeout(timeout);
+        if (!policy.enabled()) return socket;
+        if (policy.protocol().equals("https")) {
             SSLSocket tls = (SSLSocket) ((SSLSocketFactory) SSLSocketFactory.getDefault())
-                .createSocket(socket, endpoint, policy.port, true);
+                .createSocket(socket, endpoint, policy.port(), true);
             SSLParameters parameters = tls.getSSLParameters();
             parameters.setEndpointIdentificationAlgorithm("HTTPS");
             tls.setSSLParameters(parameters);
@@ -391,7 +392,7 @@ final class AndroidProxyRelay implements AutoCloseable {
         InputStream input = socket.getInputStream();
         OutputStream output = socket.getOutputStream();
         if (forwardHttp) return socket;
-        switch (policy.protocol) {
+        switch (policy.protocol()) {
             case "http": case "https":
                 String destination = authority(host, port);
                 output.write(("CONNECT " + destination + " HTTP/1.1\r\nHost: " + destination + "\r\n" + authorization(policy) + "\r\n").getBytes(StandardCharsets.ISO_8859_1));
@@ -416,13 +417,13 @@ final class AndroidProxyRelay implements AutoCloseable {
 
     private static void socks5(InputStream input, OutputStream output, ProxyConfiguration policy,
                                String host, int port) throws IOException {
-        boolean authenticate = !policy.username.isEmpty() || !policy.password.isEmpty();
+        boolean authenticate = !policy.username().isEmpty() || !policy.password().isEmpty();
         output.write(new byte[] {5, 1, (byte) (authenticate ? 2 : 0)});
         byte[] greeting = readBytes(input, 2);
         if (greeting[0] != 5 || greeting[1] != (authenticate ? 2 : 0)) throw new IOException("SOCKS5 authentication rejected");
         if (authenticate) {
-            byte[] user = policy.username.getBytes(StandardCharsets.UTF_8);
-            byte[] password = policy.password.getBytes(StandardCharsets.UTF_8);
+            byte[] user = policy.username().getBytes(StandardCharsets.UTF_8);
+            byte[] password = policy.password().getBytes(StandardCharsets.UTF_8);
             if (user.length > 255 || password.length > 255) throw new IOException("SOCKS5 credentials too long");
             output.write(1); output.write(user.length); output.write(user);
             output.write(password.length); output.write(password);
@@ -446,17 +447,19 @@ final class AndroidProxyRelay implements AutoCloseable {
         readBytes(input, length + 2);
     }
 
-    static String readHeaders(InputStream input) throws IOException {
+    static String readHeaders(InputStream input) throws IOException { return readHeaders(input, 65536); }
+
+    static String readHeaders(InputStream input, int limit) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         int tail = 0;
-        while (bytes.size() < 65536) {
+        while (bytes.size() < limit) {
             int next = input.read();
             if (next == -1) throw new EOFException();
             bytes.write(next);
             tail = (tail << 8) | next;
             if (tail == 0x0d0a0d0a) return bytes.toString(StandardCharsets.ISO_8859_1.name());
         }
-        throw new IOException("Proxy headers too large");
+        throw new IOException("Headers too large");
     }
 
     private static byte[] readBytes(InputStream input, int length) throws IOException {
@@ -475,9 +478,9 @@ final class AndroidProxyRelay implements AutoCloseable {
     }
 
     private static String authorization(ProxyConfiguration policy) {
-        if (policy.username.isEmpty() && policy.password.isEmpty()) return "";
+        if (policy.username().isEmpty() && policy.password().isEmpty()) return "";
         return "Proxy-Authorization: Basic " + Base64.getEncoder().encodeToString(
-            (policy.username + ":" + policy.password).getBytes(StandardCharsets.UTF_8)) + "\r\n";
+            (policy.username() + ":" + policy.password()).getBytes(StandardCharsets.UTF_8)) + "\r\n";
     }
 
     private static void copy(InputStream input, OutputStream output, AtomicLong traffic) throws IOException {

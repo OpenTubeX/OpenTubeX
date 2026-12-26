@@ -6,7 +6,6 @@ const ytDlpNative = process.env.IS_CAPACITOR ? registerPluginOnce('YtDlp') : nul
 const buffered = []
 /** @type {Record<string, (data: any) => void> | null} */
 let handlers = null
-let listening = false
 
 /** @param {string} event @param {any} data */
 function deliver(event, data) {
@@ -20,23 +19,14 @@ function deliver(event, data) {
  * module attaches.
  */
 export function bufferYtDlpDownloadEvents() {
-  if (listening) return
   if (process.env.IS_ELECTRON) {
-    listening = true
     window.ftElectron.handleYtDlpDownloadStatus(download => deliver('downloadStatus', download))
     window.ftElectron.handleYtDlpDownloadsRemoved(ids => deliver('downloadsRemoved', { ids }))
     return
   }
-  if (!ytDlpNative) return
-  listening = true
   for (const event of ['downloadStatus', 'downloadsRemoved']) {
     ytDlpNative.addListener(event, data => deliver(event, data)).catch(error => console.error(`Could not listen for ${event}`, error))
   }
-}
-
-/** @returns {boolean} whether startup listeners are attached */
-export function isBufferingYtDlpDownloadEvents() {
-  return listening
 }
 
 /**

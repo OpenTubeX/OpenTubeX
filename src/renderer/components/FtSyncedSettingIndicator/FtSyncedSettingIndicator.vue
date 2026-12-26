@@ -123,7 +123,7 @@ const showReset = computed(() => {
   return canShowReset.value &&
     (props.isChanged ?? (
       Object.prototype.hasOwnProperty.call(DEFAULT_SETTINGS, props.settingKey) &&
-      !settingsValuesEqual(store.state.settings[props.settingKey], DEFAULT_SETTINGS[props.settingKey])
+      JSON.stringify(store.state.settings[props.settingKey]) !== JSON.stringify(DEFAULT_SETTINGS[props.settingKey])
     ))
 })
 
@@ -144,26 +144,10 @@ const profileSettingLabel = computed(() => t('Settings.Profile Setting', {
 }))
 
 function useSharedValue() {
-  if (props.disabled) return
   store.dispatch('useSharedSettingValue', profileSpecificKeys.value)
 }
 
-function settingsValuesEqual(currentValue, defaultValue) {
-  if (Object.is(currentValue, defaultValue)) {
-    return true
-  }
-
-  if (typeof currentValue !== 'object' || currentValue === null ||
-      typeof defaultValue !== 'object' || defaultValue === null) {
-    return false
-  }
-
-  return JSON.stringify(currentValue) === JSON.stringify(defaultValue)
-}
-
 function resetToDefault() {
-  if (props.disabled) return
-
   if (props.isChanged !== null) {
     emit('reset')
   } else {
@@ -172,8 +156,6 @@ function resetToDefault() {
 }
 
 async function toggleSync() {
-  if (props.disabled) return
-
   const excluded = Array.isArray(store.state.settings.syncServerSettingsExcluded)
     ? store.state.settings.syncServerSettingsExcluded
     : []
@@ -281,6 +263,5 @@ async function toggleSync() {
 .indicatorDisabled {
   pointer-events: none;
   opacity: 0.4;
-  cursor: not-allowed;
 }
 </style>

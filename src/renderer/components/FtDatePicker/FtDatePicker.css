@@ -2,16 +2,12 @@
   cursor: pointer;
 }
 
-.ftDatePicker .select-text:disabled {
-  cursor: not-allowed;
-}
-
 .emptyValue {
   color: var(--tertiary-text-color);
 }
 
 .ftDatePicker .selectOutline.invalid,
-.ftDatePicker .select-text:where(:not(:disabled)):hover ~ .selectOutline.invalid {
+.ftDatePicker .select-text:hover ~ .selectOutline.invalid {
   border-color: var(--destructive-color);
 }
 

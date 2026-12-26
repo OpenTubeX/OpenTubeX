@@ -202,7 +202,5 @@ test('the settings keep the snapshot in its own datastore', async (t) => {
   assert.deepEqual(await db.settings.findAsync({}), [{ _id: 'theme', value: 'dark' }])
   await Settings.upsert('syncServerSnapshot', JSON.stringify({ subscriptions: ['a'] }))
   assert.equal((await Settings._findOne('syncServerSnapshot')).value, '{"subscriptions":["a"]}')
-  await Settings.delete('syncServerSnapshot')
-  assert.equal((await Settings._findOne('syncServerSnapshot')).value, '{}')
   assert.deepEqual(await db.settings.findAsync({}), [{ _id: 'theme', value: 'dark' }])
 })

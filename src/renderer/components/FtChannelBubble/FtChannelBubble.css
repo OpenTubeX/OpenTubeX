@@ -43,8 +43,9 @@
   object-fit: cover;
 }
 
-.ft-icon.bubble {
+.bubblePadding .ft-icon.bubble {
   font-size: 50px;
+  color: inherit;
 }
 
 .bubble :deep(.ft-icon__glyph) {

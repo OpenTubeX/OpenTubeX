@@ -173,7 +173,6 @@ test('playlist lookup scans once between changes and follows removed or repaired
     }))
   }])
   const { startPlaylistRepair: start } = await loadModule('src/renderer/helpers/playlistRepair.js', {
-    cancelMetadataRepair: () => {},
     runMetadataRepair: (_state, options) => options,
     store: { getters: { getAllPlaylists: playlists } },
   })

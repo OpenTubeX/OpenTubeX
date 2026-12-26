@@ -7,7 +7,6 @@ import { rewriteCastDash, rewriteCastHls, hlsExtension, MAX_MANIFEST_SIZE, MAX_C
 import { isNonPublicNetworkAddress } from './utils.js'
 import { getInlineCastManifestType } from '../castManifest.js'
 import { srtToWebVtt } from '../youtubeSubtitle.js'
-export { rewriteCastDash, rewriteCastHls, MAX_CAST_SUBTITLE_BYTES } from '../castManifestRewrite.js'
 
 const MAX_RESOURCES = 65_536
 

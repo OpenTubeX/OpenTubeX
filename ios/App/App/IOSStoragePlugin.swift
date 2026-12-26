@@ -225,7 +225,7 @@ enum FactoryReset {
         }
         empty(manager.temporaryDirectory)
         empty(HomeWidgetStore.directory)
-        if let file = ShareActionStore.configurationFile { try? manager.removeItem(at: file) }
+        if let file = ShareActionStore.earlierConfigurationFile { try? manager.removeItem(at: file) }
         if let identifier = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: identifier) }
         SecretStorage.deleteKey()
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()

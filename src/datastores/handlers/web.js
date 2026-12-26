@@ -19,53 +19,6 @@ export const subscriptionCache = createBrowserSubscriptionCache(
 // NOTE: NeDB uses `localForage` on the browser
 // https://www.npmjs.com/package/localforage
 
-class Settings {
-  // The marks of the data scope active at the request, see `seenMarksSettingId`
-  static mergeSeenPosts(update) {
-    return baseHandlers.settings.mergeSeenPosts(update, getDataScope())
-  }
-
-  static mergeSeenVideos(update) {
-    return baseHandlers.settings.mergeSeenVideos(update, getDataScope())
-  }
-
-  static mergeSeenRssItems(update) {
-    return baseHandlers.settings.mergeSeenRssItems(update)
-  }
-
-  static find() {
-    return baseHandlers.settings.find()
-  }
-
-  static prefetchStartupSettings() {
-    return baseHandlers.settings.prefetchStartupSettings()
-  }
-
-  static findStartupSettings() {
-    return baseHandlers.settings.findStartupSettings()
-  }
-
-  static findSeenMarks() {
-    return baseHandlers.settings.findSeenMarks()
-  }
-
-  static prefetchSeenMarks() {
-    return baseHandlers.settings.prefetchSeenMarks()
-  }
-
-  static async findValue(_id) {
-    return (await baseHandlers.settings._findOne(_id))?.value
-  }
-
-  static upsert(_id, value) {
-    return baseHandlers.settings.upsert(_id, value)
-  }
-
-  static delete(_id) {
-    return baseHandlers.settings.delete(_id)
-  }
-}
-
 // The app has one window, so no other window changes the feed cache
 export const feedCache = {
   find: () => baseHandlers.feedCache.find(),
@@ -83,22 +36,34 @@ export const accountRatings = {
   onChange: () => {},
 }
 
-// For the settings we use the wrapper class to hide some methods only needed in the Electron main process
-export { Settings as settings }
-
 /**
- * Forwards each call to the handlers of the data scope active at that moment.
- * @param {'history' | 'watchStats' | 'recommendations' | 'playlists' | 'searchHistory' | 'commentPins'} key
+ * Forwards each call to the handlers `getHandlers` returns at that moment.
+ * @param {() => object} getHandlers
+ * @param {object} [overrides]
  */
-function scoped(key) {
-  return new Proxy({}, {
+function forward(getHandlers, overrides = {}) {
+  return new Proxy(overrides, {
     get(_, property) {
-      const handlers = baseHandlers.scopedHandlers(getDataScope())[key]
+      if (Object.hasOwn(overrides, property)) return overrides[property]
+      const handlers = getHandlers()
       const value = handlers[property]
       return typeof value === 'function' ? value.bind(handlers) : value
     },
   })
 }
+
+export const settings = forward(() => baseHandlers.settings, {
+  // The marks of the data scope active at the request, see `seenMarksSettingId`
+  mergeSeenPosts: update => baseHandlers.settings.mergeSeenPosts(update, getDataScope()),
+  mergeSeenVideos: update => baseHandlers.settings.mergeSeenVideos(update, getDataScope()),
+  findValue: async _id => (await baseHandlers.settings._findOne(_id))?.value,
+})
+
+/**
+ * The handlers of the data scope active at each call.
+ * @param {'history' | 'watchStats' | 'recommendations' | 'playlists' | 'searchHistory' | 'commentPins'} key
+ */
+const scoped = key => forward(() => baseHandlers.scopedHandlers(getDataScope())[key])
 
 export const history = scoped('history')
 export const watchStats = scoped('watchStats')

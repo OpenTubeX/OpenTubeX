@@ -30,7 +30,7 @@ export async function verifySwipeDownloadAvailability(page) {
   const expectSelection = async (value, name) => {
     for (const select of selects) {
       await expect(select.locator('.selectedValue')).toHaveText(name)
-      await expect(select.locator('..').locator('select')).toHaveValue(value)
+      await expect(select).toHaveAttribute('data-value', value)
     }
   }
   try {

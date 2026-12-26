@@ -524,12 +524,11 @@ export function clearYtDlpPlaybackCacheOfEarlierExtractions() {
 export async function clearYtDlpPlaybackCache() {
   await loadEntries()
   records.clear()
-  const userData = app.getPath('userData')
-  const clear = enqueueWrite(() => Promise.all([
-    rm(cacheDirectory(), { recursive: true, force: true }),
-    rm(join(userData, LEGACY_CACHE_FILENAME), { force: true }),
-    rm(join(userData, `${LEGACY_CACHE_FILENAME}.tmp`), { force: true })
-  ]))
+  const clear = enqueueWrite(async () => {
+    await rm(cacheDirectory(), { recursive: true, force: true })
+    // The earlier single-file cache may still be there if startup could not delete it.
+    await removeUnindexedFiles()
+  })
   // A save requested from now on must run after the clear, not share a
   // write that was queued before it.
   pendingIndexWrite = null

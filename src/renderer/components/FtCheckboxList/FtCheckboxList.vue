@@ -40,11 +40,6 @@
           aria-hidden="true"
         />
         <span class="checkboxLabelText">{{ label }}</span>
-        <FtTooltip
-          v-if="tooltips[values[index]]"
-          class="checkboxTooltip"
-          :tooltip="tooltips[values[index]]"
-        />
       </label>
     </template>
   </div>
@@ -92,10 +87,6 @@ const props = defineProps({
   tooltip: {
     type: String,
     default: ''
-  },
-  tooltips: {
-    type: Object,
-    default: () => ({})
   },
   settingKey: {
     type: String,

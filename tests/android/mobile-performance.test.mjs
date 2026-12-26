@@ -24,68 +24,41 @@ async function pageWithModule(path) {
   return { page, context }
 }
 
-test('record storage imports shipped NeDB data, persists only changed records, and rolls back failed batches', async () => {
-  const { page, context } = await pageWithModule('../../src/datastores/androidRecordStorage.js')
+/** A page with the record storage and `seedRecords`, which saves documents like the iOS app did before SQLite. */
+async function recordStoragePage() {
+  const opened = await pageWithModule('../../src/datastores/androidRecordStorage.js')
+  await opened.page.evaluate(() => {
+    window.seedRecords = (filename, ...documents) => new Promise((resolve, reject) => {
+      const request = indexedDB.open(`opentubex-records-${filename}`, 1)
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore('metadata').put('complete', 'imported')
+        const records = request.result.createObjectStore('records')
+        for (const line of documents) records.put(line, `document:${JSON.parse(line)._id}`)
+      }
+      request.onerror = () => reject(request.error)
+      request.onsuccess = () => { request.result.close(); resolve() }
+    })
+  })
+  return opened
+}
+
+test('records that the iOS app saved before SQLite can be read, removed one by one and deleted', async () => {
+  const { page, context } = await recordStoragePage()
   try {
     const result = await page.evaluate(async () => {
-      const legacy = await new Promise((resolve, reject) => {
-        const request = indexedDB.open('NeDB', 3)
-        request.onupgradeneeded = () => request.result.createObjectStore('nedbdata')
-        request.onerror = () => reject(request.error)
-        request.onsuccess = () => resolve(request.result)
-      })
-      const lines = [
-        { _id: 'old', value: 1 }, { _id: 'old', value: 2 },
-        { _id: 'deleted', value: 3 }, { _id: 'deleted', $$deleted: true },
-        { _id: 'date', date: { $$date: 1234 } },
-        { $$indexCreated: { fieldName: 'videoId', unique: true } },
-      ].map(JSON.stringify).concat('malformed legacy line').join('\n')
-      await new Promise((resolve, reject) => {
-        const tx = legacy.transaction('nedbdata', 'readwrite')
-        tx.objectStore('nedbdata').put(lines, 'history.db')
-        tx.oncomplete = resolve
-        tx.onabort = () => reject(tx.error)
-      })
-      legacy.close()
       const storage = window.module.createAndroidRecordStorage()
-      const parse = raw => raw.split('\n').filter(Boolean).map(JSON.parse)
-      const imported = parse(await storage.readFileAsync('history.db'))
-      let writes = 0
-      const original = IDBObjectStore.prototype.put
-      IDBObjectStore.prototype.put = function (...args) { writes++; return original.apply(this, args) }
-      await storage.appendFileAsync('history.db', JSON.stringify({ _id: 'old', value: 4 }))
-      const singleWrites = writes
-      await storage.crashSafeWriteFileLinesAsync('history.db', [])
-      const compactWrites = writes - singleWrites
-      IDBObjectStore.prototype.put = function (...args) {
-        if (args[1] === 'document:fail') throw new Error('Simulated quota failure')
-        return original.apply(this, args)
-      }
-      let rejected = false
-      try {
-        await storage.appendFileAsync('history.db', [{ _id: 'old', value: 99 }, { _id: 'fail' }].map(JSON.stringify).join('\n'))
-      } catch { rejected = true }
-      IDBObjectStore.prototype.put = original
-      const reopened = window.module.createAndroidRecordStorage()
-      const retained = parse(await reopened.readFileAsync('history.db'))
-      await reopened.appendFileAsync('history.db', JSON.stringify({ _id: 'old', $$deleted: true }))
-      const deleted = parse(await storage.readFileAsync('history.db'))
-      await reopened.unlinkAsync('history.db')
-      // Deleting the database frees its space.
-      const databases = (await indexedDB.databases()).map(({ name }) => name)
-      const empty = await storage.readFileAsync('history.db')
-      return { imported, singleWrites, compactWrites, rejected, retained, deleted, empty, databases }
+      const documents = ['{"_id":"kept","date":{"$$date":1234}}', '{"_id":"secret","value":1}']
+      await window.seedRecords('settings.db', ...documents)
+      const read = await storage.readFileAsync('settings.db')
+      await storage.removeDocumentsAsync('settings.db', ['secret', 'absent'])
+      const cleaned = await storage.readFileAsync('settings.db')
+      await storage.unlinkAsync('settings.db')
+      const deleted = await storage.readFileAsync('settings.db')
+      return { documents, read, cleaned, deleted, databases: await indexedDB.databases() }
     })
-    assert.equal(result.imported.length, 3)
-    assert.equal(result.imported.find(record => record._id === 'old').value, 2)
-    assert.deepEqual(result.imported.find(record => record._id === 'date').date, { $$date: 1234 })
-    assert.equal(result.singleWrites, 1)
-    assert.equal(result.compactWrites, 0)
-    assert.equal(result.rejected, true)
-    assert.equal(result.retained.find(record => record._id === 'old').value, 4)
-    assert.equal(result.retained.some(record => record._id === 'fail'), false)
-    assert.equal(result.deleted.some(record => record._id === 'old'), false)
-    assert.equal(result.empty, '')
+    assert.equal(result.read, result.documents.join('\n'))
+    assert.equal(result.cleaned, result.documents[0])
+    assert.equal(result.deleted, '')
     assert.deepEqual(result.databases, [])
   } finally { await context.close() }
 })
@@ -170,47 +143,8 @@ test('windowed cards release content and retain accurate scroll geometry at scal
   } finally { await context.close() }
 })
 
-test('a failed import retains legacy data and retries after a storage failure', async () => {
-  const { page, context } = await pageWithModule('../../src/datastores/androidRecordStorage.js')
-  try {
-    const result = await page.evaluate(async () => {
-      const legacy = await new Promise(resolve => {
-        const request = indexedDB.open('NeDB', 2)
-        request.onupgradeneeded = () => request.result.createObjectStore('nedbdata')
-        request.onsuccess = () => resolve(request.result)
-      })
-      const write = value => new Promise((resolve, reject) => {
-        const tx = legacy.transaction('nedbdata', 'readwrite')
-        tx.objectStore('nedbdata').put(value, 'history.db')
-        tx.oncomplete = resolve
-        tx.onabort = () => reject(tx.error)
-      })
-      await write('{"_id":"retained","value":1}')
-      const originalPut = IDBObjectStore.prototype.put
-      IDBObjectStore.prototype.put = function (...args) {
-        if (this.name === 'records') throw new DOMException('Quota exhausted', 'QuotaExceededError')
-        return originalPut.apply(this, args)
-      }
-      const storage = window.module.createAndroidRecordStorage()
-      let failed = false
-      try { await storage.readFileAsync('history.db') } catch { failed = true }
-      const retained = await new Promise(resolve => {
-        const request = legacy.transaction('nedbdata').objectStore('nedbdata').get('history.db')
-        request.onsuccess = () => resolve(request.result)
-      })
-      IDBObjectStore.prototype.put = originalPut
-      const repaired = await storage.readFileAsync('history.db')
-      legacy.close()
-      return { failed, retained, repaired }
-    })
-    assert.equal(result.failed, true)
-    assert.equal(result.retained, '{"_id":"retained","value":1}')
-    assert.deepEqual(JSON.parse(result.repaired), { _id: 'retained', value: 1 })
-  } finally { await context.close() }
-})
-
 test('Android user records survive WebView storage eviction and are not reimported after deletion', async () => {
-  const { page, context } = await pageWithModule('../../src/datastores/androidRecordStorage.js')
+  const { page, context } = await recordStoragePage()
   try {
     const result = await page.evaluate(async () => {
       // The native store is outside WebView's quota manager. Native SQLite
@@ -225,9 +159,8 @@ test('Android user records survive WebView storage eviction and are not reimport
         },
         async clearRecords({ filename }) { files.set(filename, '') },
       }
-      const shipped = window.module.createAndroidRecordStorage()
       const record = '{"_id":"watched","videoId":"retained-video","watchProgress":42}'
-      await shipped.appendFileAsync('history.db', record)
+      await window.seedRecords('history.db', record)
       localStorage.setItem('opentubex-capacitor-tabs', '[{"id":"existing-tab"}]')
       const originalPut = IDBObjectStore.prototype.put
       IDBObjectStore.prototype.put = () => { throw new DOMException('Disk under storage pressure', 'QuotaExceededError') }
@@ -244,7 +177,7 @@ test('Android user records survive WebView storage eviction and are not reimport
       const restarted = window.module.createAndroidRecordStorage(indexedDB, native)
       const retained = await restarted.readFileAsync('history.db')
       // The WebView copies of older versions, which the deletion removes too
-      await window.module.createAndroidRecordStorage().appendFileAsync('history.db', record)
+      await window.seedRecords('history.db', record)
       const legacy = await new Promise((resolve, reject) => {
         const request = indexedDB.open('NeDB', 2)
         request.onupgradeneeded = () => request.result.createObjectStore('nedbdata')
@@ -265,7 +198,7 @@ test('Android user records survive WebView storage eviction and are not reimport
       const settings = await restarted.readFileAsync('settings.db')
       await restarted.unlinkAsync('settings.db')
       const afterSettings = await databaseNames()
-      await window.module.createAndroidRecordStorage().appendFileAsync('history.db', record)
+      await window.seedRecords('history.db', record)
       const deleted = await window.module.createAndroidRecordStorage(indexedDB, native).readFileAsync('history.db')
       return { imported, retained, deleted, settings, afterHistory, afterSettings, tabs: localStorage.getItem('opentubex-capacitor-tabs') }
     })
@@ -280,11 +213,11 @@ test('Android user records survive WebView storage eviction and are not reimport
 })
 
 test('a failed native migration rejects and retries without discarding shipped records', async () => {
-  const { page, context } = await pageWithModule('../../src/datastores/androidRecordStorage.js')
+  const { page, context } = await recordStoragePage()
   try {
     const result = await page.evaluate(async () => {
       const record = '{"_id":"retained","value":42}'
-      await window.module.createAndroidRecordStorage().appendFileAsync('settings.db', record)
+      await window.seedRecords('settings.db', record)
       let contents
       let attempts = 0
       const native = {
@@ -309,7 +242,7 @@ test('a failed native migration rejects and retries without discarding shipped r
 })
 
 test('native migration skips corrupt and non-document legacy lines', async () => {
-  const { page, context } = await pageWithModule('../../src/datastores/androidRecordStorage.js')
+  const { page, context } = await recordStoragePage()
   try {
     const result = await page.evaluate(async () => {
       const legacy = await new Promise(resolve => {
@@ -336,7 +269,7 @@ test('native migration skips corrupt and non-document legacy lines', async () =>
 
 for (const source of ['legacy', 'empty']) {
   test(`native migration without IndexedDB enumeration reads ${source} without creating databases`, async () => {
-    const { page, context } = await pageWithModule('../../src/datastores/androidRecordStorage.js')
+    const { page, context } = await recordStoragePage()
     try {
       const result = await page.evaluate(async source => {
         const record = '{"_id":"retained","value":42}'

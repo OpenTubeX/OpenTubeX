@@ -1,10 +1,8 @@
 package org.opentubex.app;
 
-import java.io.Closeable;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -64,48 +62,12 @@ final class AndroidHttpUtils {
         };
     }
 
-    static InputStream disconnectOnClose(InputStream stream, HttpURLConnection connection) {
-        return new ReleasingInputStream(stream, connection::disconnect, () -> {});
-    }
-
-    /** Closes {@code resource} with the stream, then runs {@code onClose}. */
-    static InputStream closeOnClose(InputStream stream, Closeable resource, Runnable onClose) {
-        return new ReleasingInputStream(stream, () -> {
-            try {
-                resource.close();
-            } catch (IOException ignored) {
-                // The stream already ended
+    /** Runs {@code hook} once the stream is closed. */
+    static InputStream onClose(InputStream stream, Runnable hook) {
+        return new FilterInputStream(stream) {
+            @Override public void close() throws IOException {
+                try { super.close(); } finally { hook.run(); }
             }
-        }, onClose);
-    }
-
-    private static final class ReleasingInputStream extends FilterInputStream {
-        private final Runnable release;
-        private final Runnable onClose;
-        private boolean closed;
-
-        ReleasingInputStream(InputStream stream, Runnable release, Runnable onClose) {
-            super(stream);
-            this.release = release;
-            this.onClose = onClose;
-        }
-
-        @Override
-        public synchronized void close() throws IOException {
-            if (closed) {
-                return;
-            }
-            closed = true;
-
-            try {
-                super.close();
-            } finally {
-                try {
-                    release.run();
-                } finally {
-                    onClose.run();
-                }
-            }
-        }
+        };
     }
 }

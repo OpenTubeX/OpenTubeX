@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { boundedPlatformFetch, completeYtDlpCreator, getCreatorUrl, getTwitchCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../src/main/ytDlpCreatorAvatar.js'
+import { boundedPlatformFetch, completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from '../../src/main/ytDlpCreatorAvatar.js'
 import { TWITCH_WEB_CLIENT_ID } from '../../src/twitchGql.js'
 
 /** @param {string} login */
@@ -38,7 +38,7 @@ for (const webpageUrl of [
   'https://player.twitch.tv/?channel=example_streamer'
 ]) {
   test(`links the Twitch uploader ID to its profile for ${webpageUrl}`, () => {
-    assert.equal(getTwitchCreatorUrl({ webpage_url: webpageUrl, uploader_id: 'example_streamer' }),
+    assert.equal(getCreatorUrl({ webpage_url: webpageUrl, uploader_id: 'example_streamer' }),
       'https://www.twitch.tv/example_streamer')
   })
   test(`resolves the Twitch avatar with only an uploader ID for ${webpageUrl}`, async () => {
@@ -58,8 +58,8 @@ for (const webpageUrl of [
 test('links a clip to its broadcaster, not to whoever made the clip', () => {
   const clip = { webpage_url: 'https://www.twitch.tv/example_streamer/clip/Slug-123', uploader_id: '185493864' }
   // Localized display names aren't logins
-  assert.equal(getTwitchCreatorUrl({ ...clip, channel: '예시 스트리머' }), 'https://www.twitch.tv/example_streamer')
-  assert.equal(getTwitchCreatorUrl({ ...clip, webpage_url: 'https://clips.twitch.tv/Slug-123', channel: '예시 스트리머' }), null)
+  assert.equal(getCreatorUrl({ ...clip, channel: '예시 스트리머' }), 'https://www.twitch.tv/example_streamer')
+  assert.equal(getCreatorUrl({ ...clip, webpage_url: 'https://clips.twitch.tv/Slug-123', channel: '예시 스트리머' }), null)
 })
 
 test('handles unavailable Twitch metadata and rejects unsafe avatar URLs', async () => {
@@ -77,20 +77,20 @@ test('handles unavailable Twitch metadata and rejects unsafe avatar URLs', async
 
 test('does not derive Twitch profiles from unrelated URLs or invalid logins', () => {
   for (const webpageUrl of ['https://twitch.tv.example.test/videos/1', 'http://www.twitch.tv/creator', 'not a URL']) {
-    assert.equal(getTwitchCreatorUrl({ webpage_url: webpageUrl, uploader_id: 'creator' }), null)
+    assert.equal(getCreatorUrl({ webpage_url: webpageUrl, uploader_id: 'creator' }), null)
   }
   for (const login of ['../other', 'creator/videos', '', 123, null]) {
-    assert.equal(getTwitchCreatorUrl({ webpage_url: 'https://www.twitch.tv/videos/1', uploader_id: login }), null)
+    assert.equal(getCreatorUrl({ webpage_url: 'https://www.twitch.tv/videos/1', uploader_id: login }), null)
   }
-  assert.equal(getTwitchCreatorUrl({ webpage_url: 'https://clips.twitch.tv/SomeClip', channel: 'Creator_1' }),
+  assert.equal(getCreatorUrl({ webpage_url: 'https://clips.twitch.tv/SomeClip', channel: 'Creator_1' }),
     'https://www.twitch.tv/creator_1')
 })
 
 test('does not replace an invalid clip broadcaster with its numeric curator ID', async () => {
   const info = { webpage_url: 'https://clips.twitch.tv/SomeClip', channel: 'Creator name', uploader_id: '12345' }
-  assert.equal(getTwitchCreatorUrl(info), null)
+  assert.equal(getCreatorUrl(info), null)
   // Nor without a broadcaster, as the uploader made the clip
-  assert.equal(getTwitchCreatorUrl({ webpage_url: info.webpage_url, uploader_id: 'clip_maker' }), null)
+  assert.equal(getCreatorUrl({ webpage_url: info.webpage_url, uploader_id: 'clip_maker' }), null)
   assert.equal(await resolveYtDlpCreatorAvatarUrl(info, () => { throw new Error('unexpected curator lookup') }), null)
 })
 

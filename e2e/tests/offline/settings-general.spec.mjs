@@ -194,7 +194,7 @@ test.describe('settings', () => {
     const rememberHistory = page.getByRole('checkbox', { name: 'Remember watch history' })
     const watchedProgressMode = page.locator('.select')
       .filter({ hasText: 'Save watched progress' })
-      .locator('select')
+      .locator('.select-text')
 
     await expect(rememberHistory).toBeChecked()
     await chooseSelectOption(watchedProgressMode, 'semi-auto')
@@ -204,7 +204,7 @@ test.describe('settings', () => {
 
     await rememberHistoryLabel.click()
     await expect(rememberHistory).toBeChecked()
-    await expect(watchedProgressMode).toHaveValue('semi-auto')
+    await expect(watchedProgressMode).toHaveAttribute('data-value', 'semi-auto')
   })
 
   test('switches icon packs from Theme settings and persists the choice', async ({ page }) => {
@@ -212,15 +212,15 @@ test.describe('settings', () => {
     await page.locator('.settingsMenu [data-section="appearance"]').click()
 
     const iconPackSetting = page.locator('.select').filter({ hasText: 'Icon pack' })
-    const select = iconPackSetting.locator('select')
-    await expect(select).toHaveValue('material')
+    const select = iconPackSetting.locator('.select-text')
+    await expect(select).toHaveAttribute('data-value', 'material')
     await chooseSelectOption(select, 'remix')
     await expect(page.locator('[data-icon-pack="remix"]').first()).toBeVisible()
 
     await page.reload()
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await expect(iconPackSetting.locator('select')).toHaveValue('remix')
+    await expect(iconPackSetting.locator('.select-text')).toHaveAttribute('data-value', 'remix')
     await expect(page.locator('[data-icon-pack="remix"]').first()).toBeVisible()
   })
 
@@ -241,19 +241,19 @@ test.describe('settings', () => {
       }
     })
 
-    const select = page.locator('.select').filter({ hasText: 'Icon pack' }).locator('select')
+    const select = page.locator('.select').filter({ hasText: 'Icon pack' }).locator('.select-text')
     const loadFailure = page.waitForEvent('console', message => (
       message.type() === 'error' && message.text().includes('[icon-pack] failed to load remix')
     ))
     await chooseSelectOption(select, 'remix')
     await loadFailure
     expect(errors).toEqual([])
-    await expect(select).toHaveValue('material')
+    await expect(select).toHaveAttribute('data-value', 'material')
 
     await page.reload()
     await goTo(page, 'settings')
     await page.locator('.settingsMenu [data-section="appearance"]').click()
-    await expect(select).toHaveValue('material')
+    await expect(select).toHaveAttribute('data-value', 'material')
   })
 
   test('a toggled setting persists across restarts', async ({ app }) => {
@@ -284,8 +284,8 @@ test.describe('invalid icon pack', () => {
 
     const iconPack = page.locator('[data-section="appearance"] .select')
       .filter({ hasText: 'Icon pack' })
-      .locator('select')
-    await expect(iconPack).toHaveValue('material')
+      .locator('.select-text')
+    await expect(iconPack).toHaveAttribute('data-value', 'material')
     await expect(page.locator('[data-icon-pack="material"]').first()).toBeVisible()
     await expect.poll(async () => {
       return readSettings(app.userDataDir).iconPack

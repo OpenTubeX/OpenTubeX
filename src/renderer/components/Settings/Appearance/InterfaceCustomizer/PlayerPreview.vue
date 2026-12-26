@@ -4,14 +4,7 @@
     :class="{ fullscreen, hideTitle: hideFullscreenVideoTitle }"
   >
     <div class="previewPlayer">
-      <div
-        class="previewVideo"
-        aria-hidden="true"
-      >
-        <span class="previewVideoSun" />
-        <span class="previewVideoHill" />
-        <span class="previewVideoHill back" />
-      </div>
+      <PreviewVideo />
       <div
         v-if="fullscreen"
         class="previewTitle"
@@ -178,7 +171,9 @@ import { clampOverlayScrollTop } from '../../../../helpers/overlayScrollbars'
 import { usePhoneLayout } from '../../../../composables/usePhoneLayout'
 import { FULLSCREEN_ACTION_DEFINITIONS, getDisabledFullscreenActions } from '../../../../helpers/fullscreenActions'
 import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'
-import { getQuickPlaybackRateLabel } from '../../../../helpers/player/quickPlaybackRateLabel'
+import { getQuickPlaybackRateLabel, parseQuickPlaybackSpeedOptions } from '../../../../helpers/player/quickPlaybackRateLabel'
+import PreviewVideo from './PreviewVideo.vue'
+
 import { AB_REPEAT_PREVIEW_ICON, CAPTION_TOGGLE_PREVIEW_ICON, SHAKA_PREVIEW_ICONS } from './playerPreviewIcons'
 
 const props = defineProps({
@@ -220,20 +215,8 @@ const enableTimestampNotes = computed(() => store.getters.getEnableTimestampNote
 const quickPlaybackRates = computed(() => {
   // The compact desktop controls leave the speed bar out.
   if (!store.getters.getUseQuickPlaybackSpeedBar || (compact.value && !usesMobilePlayer)) return []
-  let options = []
-  try {
-    const parsed = JSON.parse(store.getters.getQuickPlaybackSpeedBarOptions || '[]')
-    options = Array.isArray(parsed)
-      ? parsed
-          .map(option => ({
-            speed: Number.parseFloat(option?.speed),
-            name: typeof option?.name === 'string' ? option.name : '',
-          }))
-          .filter(option => Number.isFinite(option.speed) && option.speed > 0)
-      : []
-  } catch {}
-  if (options.length === 0) options = [{ speed: 1, name: '' }]
-  return options.map(option => ({ ...option, label: getQuickPlaybackRateLabel(option.speed, option.name, t) }))
+  return parseQuickPlaybackSpeedOptions(store.getters.getQuickPlaybackSpeedBarOptions)
+    .map(option => ({ ...option, label: getQuickPlaybackRateLabel(option.speed, option.name, t) }))
 })
 
 const CONTROL_BAR_ICONS = {
@@ -400,5 +383,4 @@ watch(overflowItems, clampOverflowGrid, { flush: 'post' })
 onBeforeUnmount(() => overflowGridObserver?.disconnect())
 </script>
 
-<style scoped src="./previewVideo.css" />
 <style scoped src="./PlayerPreview.css" />

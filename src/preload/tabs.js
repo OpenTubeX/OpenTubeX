@@ -20,10 +20,7 @@ export const tabs = {
     return ipcRenderer.invoke(IpcChannels.TABS_SET_SHORTCUTS_BLOCKED, blocked === true)
   },
 
-  /**
-   * Get the current tab state
-   * @returns {Promise<{tabs: Array<{id: string, url: string, title: string, isActive: boolean}>, activeTabId: string|null}>}
-   */
+  /** @returns {Promise<{tabs: Array<{id: string, url: string, title: string, isActive: boolean}>, activeTabId: string|null}>} */
   getState: () => {
     return ipcRenderer.invoke(IpcChannels.TABS_GET_STATE)
   },
@@ -49,7 +46,6 @@ export const tabs = {
   },
 
   /**
-   * Create a new tab
    * @param {object} options
    * @param {string} [options.url] - Full URL to load
    * @param {string} [options.route] - Hash route (e.g., '/watch/xyz')
@@ -64,10 +60,7 @@ export const tabs = {
     return ipcRenderer.invoke(IpcChannels.TABS_CREATE, options)
   },
 
-  /**
-   * Activate a tab
-   * @param {string} tabId
-   */
+  /** @param {string} tabId */
   activate: (tabId) => {
     ipcRenderer.send(IpcChannels.TABS_ACTIVATE, tabId)
   },
@@ -82,7 +75,6 @@ export const tabs = {
   },
 
   /**
-   * Close a tab
    * @param {string} tabId
    * @returns {Promise<{hasRemainingTabs: boolean}>}
    */
@@ -100,16 +92,6 @@ export const tabs = {
   },
 
   /**
-   * Duplicate a tab
-   * @param {string} tabId
-   * @returns {Promise<{id: string, url: string, title: string}|null>}
-   */
-  duplicate: (tabId) => {
-    return ipcRenderer.invoke(IpcChannels.TABS_DUPLICATE, tabId)
-  },
-
-  /**
-   * Move a tab to a new position
    * @param {string} tabId
    * @param {number} toIndex
    */
@@ -138,7 +120,6 @@ export const tabs = {
   },
 
   /**
-   * Set a semantic color on a tab.
    * @param {string} tabId
    * @param {'red' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | null} color
    */
@@ -318,7 +299,6 @@ export const tabs = {
   },
 
   /**
-   * Publish a logical tab title.
    * @param {string} title
    * @param {string} tabId
    */

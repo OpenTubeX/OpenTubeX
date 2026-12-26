@@ -21,9 +21,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import org.junit.After;
 
 public class AndroidProxyRelayTest {
     @BeforeClass public static void useJvmClock() { AndroidProxyRelay.clock = System::nanoTime; }
+    @After public void restoreTimeout() { AndroidProxyRelay.timeout = 30_000; }
 
     @Test public void permissionPreflightUsesTheSameSystemProxyRouteWithoutResolvingTheDestination() throws Exception {
         java.net.ProxySelector selector = new java.net.ProxySelector() {
@@ -63,14 +65,15 @@ public class AndroidProxyRelayTest {
     }
 
     @Test public void expiredDnsBudgetDoesNotStartAnotherConnection() throws Exception {
+        AndroidProxyRelay.timeout = 1000;
         try (ServerSocket destination = server();
              AndroidProxyRelay relay = new AndroidProxyRelay(new ProxyConfiguration(false, "socks5", "", "0", "", ""), null,
                  host -> {
-                     try { Thread.sleep(31_000); } catch (InterruptedException error) { throw new IOException(error); }
+                     try { Thread.sleep(1100); } catch (InterruptedException error) { throw new IOException(error); }
                      return new InetAddress[] { InetAddress.getByName("127.0.0.1") };
                  });
              Socket client = connect(relay, "destination.test:" + destination.getLocalPort())) {
-            client.setSoTimeout(35_000);
+            client.setSoTimeout(5000);
             assertTrue(AndroidProxyRelay.readHeaders(client.getInputStream()).startsWith("HTTP/1.1 502"));
             destination.setSoTimeout(100);
             assertThrows(SocketTimeoutException.class, destination::accept);
@@ -336,7 +339,8 @@ public class AndroidProxyRelayTest {
         }
     }
 
-    @Test public void activeDownloadSurvivesThirtySecondsWithoutClientWrites() throws Exception {
+    @Test public void activeDownloadOutlivesTheTimeoutWithoutClientWrites() throws Exception {
+        AndroidProxyRelay.timeout = 1000;
         try (ServerSocket destination = server();
              AndroidProxyRelay relay = new AndroidProxyRelay(new ProxyConfiguration(false, "", "", "", "", ""), null, LOOPBACK);
              Socket client = connect(relay, "destination.test:" + destination.getLocalPort());
@@ -346,7 +350,7 @@ public class AndroidProxyRelayTest {
                 try {
                     for (int i = 0; i < 33; i++) {
                         remote.getOutputStream().write(i);
-                        if (i < 32) Thread.sleep(1000);
+                        if (i < 32) Thread.sleep(50);
                     }
                 } catch (Exception error) { throw new RuntimeException(error); }
             });

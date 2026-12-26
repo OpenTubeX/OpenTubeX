@@ -38,14 +38,12 @@ final class AppModel: ObservableObject {
     private var reloadSequence = 0
     private var appliedReload = 0
 
-    var activeProfile: Profile? { profiles.first(where: \.isActive) }
     var subscribedIds: Set<String> { Set(subscriptions.map(\.id)) }
 
     struct PairingState: Decodable, Equatable {
         var stage: String
         var error: String?
         var verificationCode: String?
-        var expiresAt: Double?
     }
 
     init(core: any CoreInvoking = CoreRuntime.shared) {
@@ -178,9 +176,10 @@ final class AppModel: ObservableObject {
         }
     }
 
-    func removeFromPlaylist(_ playlistId: String, _ videoId: String) {
+    func removeFromPlaylist(_ playlistId: String, _ video: Video) {
         perform {
-            _ = try await self.core.invoke("removeFromPlaylist", ["playlistId": playlistId, "videoId": videoId])
+            struct Input: Encodable { let playlistId: String; let videoId: String; let playlistItemId: String? }
+            _ = try await self.core.invoke("removeFromPlaylist", Input(playlistId: playlistId, videoId: video.id, playlistItemId: video.playlistItemId))
             await self.reloadLibrary()
         }
     }

@@ -37,7 +37,7 @@ public class AutomaticThumbnailsTest {
         AutomaticThumbnails.fillShortDates(videos, 1_000_000, id -> id.equals("savedshort1"), id -> {
             requested.add(id);
             if (id.startsWith("broken")) throw new IOException("No publication date for " + id);
-            return id.startsWith("new") ? 1_500 : 500;
+            return id.startsWith("new") ? 1_500L : 500L;
         });
         // Saved Shorts need no date, one without a date leaves the others, and the list is newest first.
         assertEquals(List.of("brokenshort", "newshort001", "oldshort001"), requested);
@@ -95,7 +95,7 @@ public class AutomaticThumbnailsTest {
             if (url.contains("sddefault")) throw new IOException("HTTP 404");
             return new AutomaticThumbnails.Image(new byte[] { 1 }, "image/jpeg", 480, 360);
         });
-        assertEquals(480, image.width);
+        assertEquals(480, image.width());
         assertEquals(3, requested.size());
         assertTrue(requested.get(2).endsWith("/vi/jNQXAC9IVRw/hqdefault.jpg"));
     }

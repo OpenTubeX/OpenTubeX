@@ -405,7 +405,7 @@ test.describe('automatic download authorization', () => {
     })
     await expect.poll(() => page.evaluate(() => window.$store.getters.getSettingsWindowView)).toBe('downloads')
 
-    const tabCount = await page.evaluate(() => window.$store.getters.getTabCount)
+    const tabCount = await page.evaluate(() => window.$store.getters.getTabs.length)
     await writeFile(releaseDownloadFile, '')
     await expect.poll(() => page.evaluate(async (id) => {
       return (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
@@ -425,7 +425,7 @@ test.describe('automatic download authorization', () => {
     await expect.poll(() => page.evaluate(() => {
       const store = window.$store
       return {
-        tabCount: store.getters.getTabCount,
+        tabCount: store.getters.getTabs.length,
         route: store.getters.getActiveTab?.route.fullPath
       }
     })).toEqual({

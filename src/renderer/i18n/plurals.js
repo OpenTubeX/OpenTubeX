@@ -128,22 +128,14 @@ export function selectPluralForm(locale, message, choice) {
 function createPluralRule(locale) {
   // Resolved on first use: every locale gets a rule when the app starts, but
   // only the active locale and its fallbacks are ever asked.
-  /** @type {{ pluralRules: Intl.PluralRules, categories: string[] } | null | undefined} */
+  /** @type {{ pluralRules: Intl.PluralRules, categories: string[] } | undefined} */
   let resolved
 
   return (choice, choicesLength, defaultRule) => {
-    if (resolved === undefined) {
-      try {
-        resolved = { pluralRules: new Intl.PluralRules(locale), categories: getPluralCategories(locale) }
-      } catch (error) {
-        // Intl doesn't recognise the locale, so vue-i18n's built-in rule is used.
-        console.error(`Unable to create plural rules for locale: "${locale}"`, error)
-        resolved = null
-      }
-    }
+    resolved ??= { pluralRules: new Intl.PluralRules(locale), categories: getPluralCategories(locale) }
 
     // Only translations that cover every category can be mapped reliably.
-    if (resolved === null || choicesLength !== resolved.categories.length) {
+    if (choicesLength !== resolved.categories.length) {
       return defaultRule(choice, choicesLength)
     }
 

@@ -6,7 +6,6 @@ import java.net.Proxy;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Predicate;
 import okhttp3.Dns;
 import okhttp3.HttpUrl;
@@ -100,7 +99,7 @@ final class CastMediaDestinations implements Interceptor {
             if (proxied.test(request.url())) throw new IOException("Cast media requires a direct route for validated DNS");
             Response response = chain.proceed(request);
             String location = response.header("Location");
-            if (!Set.of(301, 302, 303, 307, 308).contains(response.code()) || location == null) return response;
+            if (!response.isRedirect() || location == null) return response;
             HttpUrl next = request.url().resolve(location);
             response.close();
             if (redirects >= 5 || next == null) throw new IOException("Invalid Cast redirect");

@@ -11,7 +11,7 @@ const MAX_STACKED_BARS = 4
  * @param {Element} element
  * @returns {{ element: Element, position: string } | null}
  */
-function findPinnedAncestor(element) {
+export function findPinnedAncestor(element) {
   const root = element.ownerDocument.body
   for (let current = /** @type {Element | null} */ (element); current && current !== root; current = current.parentElement) {
     const { position } = getComputedStyle(current)

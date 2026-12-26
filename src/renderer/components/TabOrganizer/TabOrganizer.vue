@@ -5,7 +5,7 @@
         class="tabOrganizerBackdrop"
         @pointerdown.self.stop
         @click.self.stop="close"
-        @keydown.esc="handleBackdropEscape"
+        @keydown="handleKeydown"
       >
         <section
           ref="dialogRef"
@@ -14,7 +14,6 @@
           aria-modal="true"
           :aria-labelledby="titleId"
           :inert="showCreateGroupPrompt || syncedSessionPromptOpen"
-          @keydown="handleDialogKeydown"
         >
           <header class="tabOrganizerHeader">
             <div>
@@ -53,7 +52,6 @@
               {{ hasSelectedTabs ? t('Tab Organizer.Select None') : t('Tab Organizer.Select All') }}
             </button>
             <FtSelect
-              variant="outlined"
               class="compactSelect bulkActionSelect"
               :placeholder="t('Tab Organizer.Move To Group')"
               :value="selectedGroupTarget"
@@ -67,7 +65,6 @@
             />
             <FtSelect
               v-if="moveTargets.length > 0"
-              variant="outlined"
               class="compactSelect"
               :placeholder="t('Tab Organizer.Move To Window')"
               :value="selectedWindowTarget"
@@ -323,7 +320,6 @@
                     </button>
                     <FtSelect
                       v-if="section.allTabs.length > 0 && moveTargets.length > 0"
-                      variant="outlined"
                       class="compactSelect groupWindowSelect"
                       :placeholder="t('Tab Organizer.Move To Window')"
                       value=""
@@ -605,6 +601,7 @@
     :busy="isCreatingGroup"
     autosize
     fixed-layout
+    initial-focus=".newGroupNameInput .ft-input"
     @click="closeCreateGroupPrompt"
   >
     <FtInput
@@ -908,13 +905,10 @@ async function runAction(action, tabIds) {
   await store.dispatch('runTabOrganizerAction', { action, tabIds })
 }
 
-async function openCreateGroupPrompt() {
+function openCreateGroupPrompt() {
   pendingGroup = null
   newGroupName.value = ''
   showCreateGroupPrompt.value = true
-  await nextTick()
-  await nextTick()
-  newGroupNameInput.value?.focus()
 }
 
 function closeCreateGroupPrompt() {
@@ -1098,12 +1092,8 @@ function finishTabDrag() {
   dragTargetGroupId.value = undefined
 }
 
-function handleBackdropEscape(event) {
+function handleKeydown(event) {
   // An IME cancels its composition with Escape.
-  if (!event.isComposing) close()
-}
-
-function handleDialogKeydown(event) {
   if (event.key === 'Escape' && !event.isComposing) {
     event.preventDefault()
     close()

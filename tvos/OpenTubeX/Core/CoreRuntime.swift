@@ -38,7 +38,6 @@ extension CoreInvoking {
 final class CoreRuntime: CoreInvoking, @unchecked Sendable {
     struct CoreError: LocalizedError {
         let message: String
-        let code: String?
         var errorDescription: String? { message }
     }
 
@@ -75,12 +74,12 @@ final class CoreRuntime: CoreInvoking, @unchecked Sendable {
     private func load() async throws {
         guard let url = Bundle.main.url(forResource: "core", withExtension: "js"),
               let script = try? String(contentsOf: url, encoding: .utf8) else {
-            throw CoreError(message: "The app is missing its core script", code: nil)
+            throw CoreError(message: "The app is missing its core script")
         }
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
             queue.async {
                 guard let context = JSContext() else {
-                    continuation.resume(throwing: CoreError(message: "Unable to create a JavaScript context", code: nil))
+                    continuation.resume(throwing: CoreError(message: "Unable to create a JavaScript context"))
                     return
                 }
                 context.name = "OpenTubeX core"
@@ -96,9 +95,9 @@ final class CoreRuntime: CoreInvoking, @unchecked Sendable {
                     self.host = host
                     context.setObject(host.object, forKeyedSubscript: "__opentubexNative" as NSString)
                     context.evaluateScript(script, withSourceURL: url)
-                    if let failure { throw CoreError(message: failure, code: nil) }
+                    if let failure { throw CoreError(message: failure) }
                     guard let core = context.objectForKeyedSubscript("OpenTubeXCore"), core.isObject else {
-                        throw CoreError(message: "The core script did not start", code: nil)
+                        throw CoreError(message: "The core script did not start")
                     }
                     let events: @convention(block) (String, String) -> Void = { [weak self] name, json in
                         let data = Data(json.utf8)
@@ -121,14 +120,13 @@ final class CoreRuntime: CoreInvoking, @unchecked Sendable {
         return try await withCheckedThrowingContinuation { continuation in
             queue.async {
                 guard let core = self.core, let invoke = core.objectForKeyedSubscript("invoke"), invoke.isObject else {
-                    continuation.resume(throwing: CoreError(message: "The core is not running", code: nil))
+                    continuation.resume(throwing: CoreError(message: "The core is not running"))
                     return
                 }
                 let callback: @convention(block) (JSValue, JSValue) -> Void = { error, result in
                     if !error.isNull && !error.isUndefined {
                         let details = (try? JSONSerialization.jsonObject(with: Data(error.toString().utf8))) as? [String: Any]
-                        continuation.resume(throwing: CoreError(message: details?["message"] as? String ?? error.toString(),
-                                                                code: details?["code"] as? String))
+                        continuation.resume(throwing: CoreError(message: details?["message"] as? String ?? error.toString()))
                     } else {
                         continuation.resume(returning: Data((result.isString ? result.toString() : "null").utf8))
                     }

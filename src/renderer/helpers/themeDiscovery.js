@@ -1,4 +1,5 @@
 import { customThemeContentHash, normalizeCustomTheme } from '../../customTheme.js'
+import { appFetch } from './appFetch.js'
 
 export const THEME_DISCUSSIONS_URL = 'https://github.com/OpenTubeX/OpenTubeX/discussions/categories/themes'
 const DISCUSSION_URL = /^https:\/\/github\.com\/OpenTubeX\/OpenTubeX\/discussions\/([1-9]\d*)$/
@@ -76,14 +77,7 @@ export async function parseThemeFeed(source) {
 
 export async function loadThemeFeed(page, signal) {
   const url = `${THEME_DISCUSSIONS_URL}.atom?page=${page}`
-  const options = { credentials: 'omit', referrerPolicy: 'no-referrer', signal }
-  let response
-  if (process.env.IS_CAPACITOR) {
-    const { capacitorHttpFetch } = await import('./api/capacitor-http')
-    response = await capacitorHttpFetch(url, options)
-  } else {
-    response = await fetch(url, options)
-  }
+  const response = await appFetch(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal })
   if (!response.ok) throw new Error(`Theme feed returned HTTP ${response.status}`)
   return parseThemeFeed(await response.text())
 }

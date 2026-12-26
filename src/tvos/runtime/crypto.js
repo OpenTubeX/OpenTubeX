@@ -7,8 +7,6 @@ import { DOMException } from './events.js'
 
 const HASHES = new Set(['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'])
 const HASH_BYTES = { 'SHA-1': 20, 'SHA-256': 32, 'SHA-384': 48, 'SHA-512': 64 }
-// The default length of HMAC keys
-const HASH_BLOCK_BITS = { 'SHA-1': 512, 'SHA-256': 512, 'SHA-384': 1024, 'SHA-512': 1024 }
 
 /**
  * The bytes, algorithm and allowed usages of each key, which its callers cannot read or change
@@ -143,15 +141,9 @@ function deriveBytes(algorithm, key, bits, usage) {
 
 /** @param {any} algorithm normalized derived key algorithm */
 function derivedKeyBits(algorithm) {
-  if (algorithm.name === 'AES-GCM') {
-    if (![128, 192, 256].includes(algorithm.length)) throw new DOMException('AES keys must be 128, 192 or 256 bits long', 'OperationError')
-    return algorithm.length
-  }
-  if (algorithm.name === 'HMAC') {
-    if (algorithm.length === 0) throw new DOMException('HMAC keys cannot be empty', 'OperationError')
-    return algorithm.length ?? HASH_BLOCK_BITS[algorithm.hash]
-  }
-  throw new DOMException(`Unsupported derived key ${algorithm.name}`, 'NotSupportedError')
+  if (algorithm.name !== 'AES-GCM') throw new DOMException(`Unsupported derived key ${algorithm.name}`, 'NotSupportedError')
+  if (![128, 192, 256].includes(algorithm.length)) throw new DOMException('AES keys must be 128, 192 or 256 bits long', 'OperationError')
+  return algorithm.length
 }
 
 export const subtle = {
@@ -195,19 +187,6 @@ export const subtle = {
 
   /**
    * @param {any} algorithm
-   * @param {boolean} extractable
-   * @param {string[]} usages
-   */
-  async generateKey(algorithm, extractable, usages) {
-    const normalized = normalizeAlgorithm(algorithm)
-    if (normalized.name !== 'AES-GCM' && normalized.name !== 'HMAC') {
-      throw new DOMException(`Unsupported algorithm ${normalized.name}`, 'NotSupportedError')
-    }
-    return new CryptoKey(native.randomBytes(derivedKeyBits(normalized) / 8), normalized, extractable, usages)
-  },
-
-  /**
-   * @param {any} algorithm
    * @param {CryptoKey} key
    * @param {number} length
    */
@@ -238,23 +217,6 @@ export const subtle = {
     if (normalized.name !== 'HMAC') throw new DOMException(`Unsupported algorithm ${normalized.name}`, 'NotSupportedError')
     checkKey(key, 'HMAC', 'sign')
     return bufferOf(native.hmac(hmacHash(key), rawOf(key), bytesOf(data)))
-  },
-
-  /**
-   * @param {any} algorithm
-   * @param {CryptoKey} key
-   * @param {any} signature
-   * @param {any} data
-   */
-  async verify(algorithm, key, signature, data) {
-    const normalized = normalizeAlgorithm(algorithm)
-    if (normalized.name !== 'HMAC') throw new DOMException(`Unsupported algorithm ${normalized.name}`, 'NotSupportedError')
-    checkKey(key, 'HMAC', 'verify')
-    const expected = native.hmac(hmacHash(key), rawOf(key), bytesOf(data))
-    const actual = bytesOf(signature)
-    let difference = expected.length ^ actual.length
-    for (let index = 0; index < expected.length; index++) difference |= expected[index] ^ (actual[index] ?? 0)
-    return difference === 0
   },
 
   /**

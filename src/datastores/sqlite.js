@@ -2,7 +2,6 @@ import Datastore from '@seald-io/nedb'
 import Cursor from '@seald-io/nedb/lib/cursor.js'
 import model from '@seald-io/nedb/lib/model.js'
 import { uid } from '@seald-io/nedb/lib/customUtils.js'
-import { idQuerySelections } from './idQuery.js'
 import { SCHEMA_VERSION } from './sqliteSchemaVersion.js'
 
 const FIELD_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/
@@ -129,6 +128,26 @@ function isPrimitiveKey(value) {
  */
 function isJsonKey(value) {
   return typeof value === 'string' || Number.isSafeInteger(value)
+}
+
+const RANGE_OPERATORS = { $gt: '>', $gte: '>=', $lt: '<', $lte: '<=' }
+
+/**
+ * The SQL condition for a numeric NeDB range, such as `{ $lt: 5 }`, or null
+ * when `value` is something else.
+ * @param {string} expr
+ * @param {unknown} value
+ */
+function numericRange(expr, value) {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return null
+  const ops = Object.keys(value)
+  if (ops.length === 0 || !ops.every(op => Object.hasOwn(RANGE_OPERATORS, op) && Number.isFinite(value[op]))) return null
+  const clauses = ops.map(op => `${expr} ${RANGE_OPERATORS[op]} ?`)
+  // In SQLite ordering (NULL < numbers < text), bounding both sides keeps
+  // the B-tree range scan strictly within numeric values.
+  if (!('$gt' in value) && !('$gte' in value)) clauses.push(`${expr} >= -1.7976931348623157e+308`)
+  if (!('$lt' in value) && !('$lte' in value)) clauses.push(`${expr} < ''`)
+  return { where: clauses.join(' AND '), params: ops.map(op => value[op]) }
 }
 
 // NeDB's reviver costs more than the parse itself. Only dates need it.
@@ -815,9 +834,6 @@ export class SqliteDatastore {
    * @returns {{ statement: Statement, large?: boolean, mayMatch: (doc: object) => boolean } | null}
    */
   _indexedLookup(query) {
-    // A large selection by createIdQuery matches with its Set, and reads its rows like a small one
-    const selection = typeof query.$where === 'function' ? idQuerySelections.get(query.$where) : undefined
-    if (selection && !Object.hasOwn(query, selection.field)) query = { ...query, [selection.field]: { $in: selection.values } }
     // Every document but a few, such as the settings without a large one.
     const excluded = query._id?.$nin
     if (Array.isArray(excluded) && Object.keys(query._id).length === 1 && excluded.every(isPrimitiveKey)) {
@@ -828,43 +844,15 @@ export class SqliteDatastore {
       if (!Object.hasOwn(query, field)) continue
       const value = query[field]
       // Numeric range queries ($gt/$gte/$lt/$lte) on secondary indexes
-      if (field !== '_id' && value !== null && typeof value === 'object' && !Array.isArray(value)) {
-        const ops = Object.keys(value)
-        if (ops.length > 0 && ops.every(op => (op === '$gt' || op === '$gte' || op === '$lt' || op === '$lte') &&
-          typeof value[op] === 'number' && Number.isFinite(value[op]))) {
-          const expr = `json_extract(data, '$.${field}')`
-          const clauses = []
-          const params = []
-          let hasLower = false
-          let hasUpper = false
-          for (const op of ops) {
-            if (op === '$gt') { clauses.push(`${expr} > ?`); params.push(value[op]); hasLower = true } else if (op === '$gte') { clauses.push(`${expr} >= ?`); params.push(value[op]); hasLower = true } else if (op === '$lt') { clauses.push(`${expr} < ?`); params.push(value[op]); hasUpper = true } else if (op === '$lte') { clauses.push(`${expr} <= ?`); params.push(value[op]); hasUpper = true }
-          }
-          // In SQLite ordering (NULL < numbers < text), bounding both sides keeps
-          // the B-tree range scan strictly within numeric values.
-          if (!hasLower) clauses.unshift(`${expr} >= -1.7976931348623157e+308`)
-          if (!hasUpper) clauses.push(`${expr} < ''`)
-          // One outer SELECT, as drivers that read a date column add it to its
-          // start only. NeDB also matches members of array values.
-          const sql = `${SELECT_DOCS} WHERE id IN (
-            SELECT id FROM docs WHERE ${clauses.join(' AND ')}
-            UNION ALL SELECT id FROM docs WHERE json_type(data, '$.${field}') = 'array'
-          )`
-          return {
-            statement: [sql, params],
-            large: true,
-            mayMatch: doc => {
-              const v = doc[field]
-              if (Array.isArray(v)) return true
-              if (typeof v !== 'number') return false
-              if (value.$gt !== undefined && !(v > value.$gt)) return false
-              if (value.$gte !== undefined && !(v >= value.$gte)) return false
-              if (value.$lt !== undefined && !(v < value.$lt)) return false
-              if (value.$lte !== undefined && !(v <= value.$lte)) return false
-              return true
-            },
-          }
-        }
+      const range = field === '_id' ? null : numericRange(`json_extract(data, '$.${field}')`, value)
+      if (range) {
+        // One outer SELECT, as drivers that read a date column add it to its
+        // start only. NeDB also matches members of array values.
+        const sql = `${SELECT_DOCS} WHERE id IN (
+          SELECT id FROM docs WHERE ${range.where}
+          UNION ALL SELECT id FROM docs WHERE json_type(data, '$.${field}') = 'array'
+        )`
+        return { statement: [sql, range.params], large: true, mayMatch: () => true }
       }
       const values = value?.$in
       const multiple = Array.isArray(values) && Object.keys(value).length === 1
@@ -1025,15 +1013,7 @@ export class SqliteDatastore {
     return this._exclusive(async () => {
       const fields = Object.keys(query)
       const isList = value => Array.isArray(value?.$in) && Object.keys(value).length === 1 && value.$in.every(item => typeof item === 'string')
-      const isRange = value => {
-        if (value === null || typeof value !== 'object' || Array.isArray(value)) return false
-        const ops = Object.keys(value)
-        return ops.length > 0 && ops.every(op => (op === '$gt' || op === '$gte' || op === '$lt' || op === '$lte') &&
-          typeof value[op] === 'number' && Number.isFinite(value[op]))
-      }
-      if (!fields.every(field => FIELD_NAME.test(field) && (typeof query[field] === 'string' || isList(query[field]) || isRange(query[field])))) {
-        throw new Error('Unsupported field query')
-      }
+      if (!fields.every(field => FIELD_NAME.test(field))) throw new Error('Unsupported field query')
       if (paths.length === 0 || !paths.every(path => path.split('.').every(part => FIELD_NAME.test(part)))) throw new Error('Unsupported field paths')
       if (this.dropped) return []
       const clauses = []
@@ -1048,17 +1028,11 @@ export class SqliteDatastore {
           clauses.push(`${expr} IN (SELECT value FROM json_each(?))`)
           params.push(JSON.stringify(value.$in))
         } else {
-          let hasLower = false
-          let hasUpper = false
-          const rangeClauses = []
-          for (const op of Object.keys(value)) {
-            if (op === '$gt') { rangeClauses.push(`${expr} > ?`); params.push(value[op]); hasLower = true } else if (op === '$gte') { rangeClauses.push(`${expr} >= ?`); params.push(value[op]); hasLower = true } else if (op === '$lt') { rangeClauses.push(`${expr} < ?`); params.push(value[op]); hasUpper = true } else if (op === '$lte') { rangeClauses.push(`${expr} <= ?`); params.push(value[op]); hasUpper = true }
-          }
-          if (!hasLower) rangeClauses.unshift(`${expr} >= -1.7976931348623157e+308`)
-          if (!hasUpper) rangeClauses.push(`${expr} < ''`)
+          const range = numericRange(expr, value)
+          if (!range) throw new Error('Unsupported field query')
           // json_extract reads booleans as 0 and 1
-          rangeClauses.push(`json_type(data, '$.${field}') IN ('integer', 'real')`)
-          clauses.push(...rangeClauses)
+          clauses.push(range.where, `json_type(data, '$.${field}') IN ('integer', 'real')`)
+          params.push(...range.params)
         }
       }
       const where = clauses.join(' AND ')
@@ -1425,16 +1399,6 @@ export class SqliteDatastore {
   }
 
   /**
-   * Applies `updateAsync` calls in order and commits them in one transaction,
-   * so a batch costs one disk sync instead of one per update. Each update sees
-   * the ones before it. An update that cannot be applied, such as one with an
-   * invalid modifier, is reported as `{ error }` and changes nothing; the
-   * others still apply. Members of `childField` are never read, so updates
-   * that use them, or replace or return a document that has them, fail.
-   * @param {{ query: object, update: object, options?: { multi?: boolean, upsert?: boolean, returnUpdatedDocs?: boolean } }[]} updates
-   * @returns {Promise<({ numAffected: number, affectedDocuments: unknown, upsert: boolean } | { error: Error })[]>}
-   */
-  /**
    * Returns `{ field, value }` when `query` can be satisfied by batching a
    * single indexed equality lookup alongside other updates on the same field.
    */
@@ -1450,8 +1414,18 @@ export class SqliteDatastore {
     return null
   }
 
+  /**
+   * Applies `updateAsync` calls in order and commits them in one transaction,
+   * so a batch costs one disk sync instead of one per update. Each update sees
+   * the ones before it. An update that cannot be applied, such as one with an
+   * invalid modifier, is reported as `{ error }` and changes nothing; the
+   * others still apply. A datastore with a `childField` does not support it.
+   * @param {{ query: object, update: object, options?: { multi?: boolean, upsert?: boolean, returnUpdatedDocs?: boolean } }[]} updates
+   * @returns {Promise<({ numAffected: number, affectedDocuments: unknown, upsert: boolean } | { error: Error })[]>}
+   */
   updateManyAsync(updates) {
     return this._exclusive(async () => {
+      if (this.childField) throw new Error('Batched updates do not support members')
       if (updates.length === 0) return []
       // Batch single-field indexed equality reads (e.g. hundreds of `{ videoId }`
       // updates) into one SQL `IN` query per field instead of N separate SELECTs.
@@ -1490,7 +1464,6 @@ export class SqliteDatastore {
       // Partition batched field rows by lookup value for O(1) per-update access.
       /** @type {Map<string, { byValue: Map<unknown, { id: unknown, doc: object }[]>, arrays: { id: unknown, doc: object }[] }>} */
       const batchedRowsByField = new Map()
-      const withMembers = new Set()
       let read = 0
       for (const field of batchedFields) {
         const rows = rowSets[read++]
@@ -1499,10 +1472,9 @@ export class SqliteDatastore {
         // A string can also match an array's JSON text, which reads the row twice
         const seenRows = new Set()
         for (let i = 0; i < rows.length; i++) {
-          const [id, data, hasChildren] = rows[i]
+          const [id, data] = rows[i]
           if (seenRows.has(id)) continue
           seenRows.add(id)
-          if (hasChildren === 1) withMembers.add(id)
           const doc = deserialize(data)
           const entry = { id, doc }
           const fieldVal = doc[field]
@@ -1519,8 +1491,7 @@ export class SqliteDatastore {
         }
         batchedRowsByField.set(field, { byValue, arrays })
       }
-      // Documents as this batch leaves them, by key. Stored members of
-      // `withMembers` documents are not loaded and stay untouched.
+      // Documents as this batch leaves them, by key.
       const written = new Map()
       const inserted = new Set()
       // Secondary index over `written` for batched fields so intra-batch
@@ -1595,10 +1566,7 @@ export class SqliteDatastore {
           }
         } else {
           const rows = lookup ? rowSets[read++] : await this._query(SQL.all, [], true, 1)
-          candidates = rows.map(([id, data, hasChildren]) => {
-            if (hasChildren === 1) withMembers.add(id)
-            return { id, doc: written.get(id) ?? deserialize(data) }
-          })
+          candidates = rows.map(([id, data]) => ({ id, doc: written.get(id) ?? deserialize(data) }))
           if (written.size > 0) {
             const stored = new Set(rows.map(([id]) => id))
             for (const [id, doc] of written) {
@@ -1610,9 +1578,6 @@ export class SqliteDatastore {
           const { multi = false, upsert = false, returnUpdatedDocs = false } = options
           const modifier = isModifierUpdate(update)
           if (modifier) checkModifierPaths(update)
-          if (this.childField && (references(query, this.childField) || references(update, this.childField))) {
-            throw new Error('Batched updates cannot use members')
-          }
           const matches = []
           for (let i = 0; i < candidates.length; i++) {
             const candidate = candidates[i]
@@ -1628,9 +1593,6 @@ export class SqliteDatastore {
             inserted.add(id)
             results.push({ numAffected: 1, affectedDocuments: model.deepCopy(doc), upsert: true })
             continue
-          }
-          if ((!modifier || returnUpdatedDocs) && matches.some(({ id }) => withMembers.has(id))) {
-            throw new Error('Batched updates cannot replace or return documents with members')
           }
           const modifications = matches.map(({ id, doc }) => {
             const newDoc = model.modify(doc, update)
@@ -1655,7 +1617,7 @@ export class SqliteDatastore {
           const insertStatements = this._insertStatements(id, doc)
           for (let s = 0; s < insertStatements.length; s++) statements.push(insertStatements[s])
         } else {
-          statements.push([SQL.upsert, [id, serializeDocument(doc), withMembers.has(id) ? 1 : 0]])
+          statements.push([SQL.upsert, [id, serializeDocument(doc), 0]])
         }
       }
       await this._execute(statements, true)
@@ -1702,13 +1664,6 @@ export class SqliteDatastore {
     const isDirectKey = key => isJsonKey(key) && !(typeof key === 'string' && /[\ud800-\udfff\ufffd]/.test(key))
     const keys = Object.keys(query)
     if (keys.length !== 1) return null
-    if (keys[0] === '$where' && typeof query.$where === 'function') {
-      const selection = idQuerySelections.get(query.$where)
-      if (selection?.field === '_id' && selection.values.every(isDirectKey)) {
-        return [...new Set(selection.values)]
-      }
-      return null
-    }
     if (keys[0] !== '_id') return null
     const value = query._id
     if (isPrimitiveKey(value)) return isDirectKey(value) || typeof value === 'number' ? [value] : null
@@ -1734,17 +1689,8 @@ export class SqliteDatastore {
       const directIds = this._pureIdRemovalKeys(query)
       if (directIds !== null && (options.multi === true || directIds.length <= 1)) {
         if (directIds.length === 0 || this.dropped) return 0
-        if (directIds.length === 1) {
-          const id = directIds[0]
-          const statements = [[SQL.remove, [id]], [SQL.changes]]
-          if (this.childField) statements.push([SQL.removeChildren, [id]])
-          const [, [[count]]] = await this._execute(statements, true)
-          return count
-        }
-        const json = JSON.stringify(directIds)
-        const statements = [[SQL.removeByIds, [json]], [SQL.changes]]
-        if (this.childField) statements.push([SQL.removeChildrenByIds, [json]])
-        const [, [[count]]] = await this._execute(statements, true)
+        const [removal, ...members] = this._removeStatements(directIds)
+        const [, [[count]]] = await this._execute([removal, [SQL.changes], ...members], true)
         return count
       }
       const matches = await this._matches(query, Boolean(this.childField) && references(query, this.childField), options.multi === true)
@@ -1774,16 +1720,6 @@ export class SqliteDatastore {
   }
 
   /**
-   * Removes documents from the copies kept for older versions and recovery:
-   * the legacy datastore an older version opens, until it is deleted, and the
-   * backups made before applying its changes. This is for secrets that this
-   * database now keeps encrypted. An older version then starts without them, and this one does
-   * not apply their absence as a deletion.
-   * @param {string} condition an SQL expression on a document's serialized `data`,
-   *   so the legacy datastore and the backups follow the same rule
-   * @param {unknown[]} [params] for the placeholders in `condition`
-   */
-  /**
    * What `olderCopiesCleaned` holds once a cleanup with this rule covered the
    * legacy data as it is now. A retired legacy datastore that is left makes
    * it differ, as it may still hold what the cleanup removes.
@@ -1796,6 +1732,16 @@ export class SqliteDatastore {
     return JSON.stringify(key)
   }
 
+  /**
+   * Removes documents from the copies kept for older versions and recovery:
+   * the legacy datastore an older version opens, until it is deleted, and the
+   * backups made before applying its changes. This is for secrets that this
+   * database now keeps encrypted. An older version then starts without them, and this one does
+   * not apply their absence as a deletion.
+   * @param {string} condition an SQL expression on a document's serialized `data`,
+   *   so the legacy datastore and the backups follow the same rule
+   * @param {unknown[]} [params] for the placeholders in `condition`
+   */
   async removeOlderCopiesAsync(condition, params = []) {
     if (this.dropped) return
     // Check the cached inspection marker before queuing on the exclusive lock so

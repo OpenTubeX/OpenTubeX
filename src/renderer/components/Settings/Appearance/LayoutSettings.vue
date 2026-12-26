@@ -4,22 +4,15 @@
     :icon="['fas', 'display']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="IS_CAPACITOR"
+        setting="capacitorLayoutMode"
         :title="t('Settings.General Settings.Mobile Layout.Mobile Layout')"
         :icon="['fas', 'smartphone']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Mobile Layout.Mobile Layout')"
-          :value="capacitorLayoutMode"
-          setting-key="capacitorLayoutMode"
-          :select-names="capacitorLayoutModeNames"
-          :select-values="CAPACITOR_LAYOUT_MODE_VALUES"
-          :option-icons="[['fas', 'devices'], ['fas', 'smartphone'], ['fas', 'tablet']]"
-          @change="store.dispatch('updateCapacitorLayoutMode', $event)"
-        />
-      </FtSettingsRow>
+        :select-names="capacitorLayoutModeNames"
+        :select-values="CAPACITOR_LAYOUT_MODE_VALUES"
+        :option-icons="[['fas', 'devices'], ['fas', 'smartphone'], ['fas', 'tablet']]"
+      />
       <FtSettingSwitchRow
         setting="tvLayout"
         :title="t('Settings.Theme Settings.TV Layout')"
@@ -63,103 +56,53 @@
           @change="uiScale = $event"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="uiDensity"
         :title="t('Settings.Theme Settings.UI Density.UI Density')"
         :description="t('Tooltips.Theme Settings.UI Density')"
         :icon="['fas', 'density']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Theme Settings.UI Density.UI Density')"
-          :value="uiDensity"
-          setting-key="uiDensity"
-          :select-names="uiDensityNames"
-          :select-values="UI_DENSITY_VALUES"
-          @change="store.dispatch('updateUiDensity', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSliderRow
+        setting="uiRoundness"
         :title="t('Settings.Theme Settings.UI Roundness')"
         :icon="['fas', 'circle']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.Theme Settings.UI Roundness')"
-          :default-value="uiRoundness"
-          setting-key="uiRoundness"
-          :min-value="0"
-          :max-value="200"
-          :step="5"
-          value-extension="%"
-          @input="previewUiRoundness"
-          @change="uiRoundness = $event"
-        />
-      </FtSettingsRow>
+        :min-value="0"
+        :max-value="200"
+        :step="5"
+        value-extension="%"
+        @input="store.dispatch('previewSetting', { settingId: 'uiRoundness', value: $event })"
+      />
       <!-- Mobile apps never blur behind dialogs and sheets (see App.vue). -->
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="!IS_CAPACITOR"
+        setting="modalBackdrop"
         :title="t('Settings.Theme Settings.Modal Backdrop.Modal Backdrop')"
         :description="t('Tooltips.Theme Settings.Modal Backdrop')"
         :icon="['fas', 'opacity']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Theme Settings.Modal Backdrop.Modal Backdrop')"
-          :value="modalBackdrop"
-          setting-key="modalBackdrop"
-          :select-names="modalBackdropNames"
-          :select-values="MODAL_BACKDROP_VALUES"
-          :option-icons="[['fas', 'blur'], ['fas', 'circle-half-stroke']]"
-          @change="store.dispatch('updateModalBackdrop', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :option-icons="[['fas', 'blur'], ['fas', 'circle-half-stroke']]"
+      />
+      <FtSettingSelectRow
+        setting="linkUnderline"
         :title="t('Settings.General Settings.Link Underlines.Link Underlines')"
         :icon="['fas', 'underline']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Link Underlines.Link Underlines')"
-          :value="linkUnderline"
-          setting-key="linkUnderline"
-          :select-names="linkUnderlineNames"
-          :select-values="LINK_UNDERLINE_VALUES"
-          :option-icons="[['fas', 'arrow-pointer'], ['fas', 'font'], ['fas', 'underline']]"
-          @change="store.dispatch('updateLinkUnderline', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :option-icons="[['fas', 'arrow-pointer'], ['fas', 'font'], ['fas', 'underline']]"
+      />
+      <FtSettingSelectRow
+        setting="reducedMotion"
         :title="t('Settings.General Settings.Reduced Motion.Reduced Motion')"
         :icon="['fas', 'pause']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Reduced Motion.Reduced Motion')"
-          :value="store.getters.getReducedMotion"
-          setting-key="reducedMotion"
-          :select-names="reducedMotionNames"
-          :select-values="REDUCED_MOTION_VALUES"
-          @change="store.dispatch('updateReducedMotion', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+      />
+      <FtSettingSliderRow
+        setting="animationSpeed"
         :title="t('Settings.Theme Settings.Animation Speed')"
         :icon="['fas', 'gauge']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.Theme Settings.Animation Speed')"
-          :default-value="animationSpeed"
-          setting-key="animationSpeed"
-          :min-value="25"
-          :max-value="200"
-          :step="5"
-          :disabled="reducedMotionEnabled"
-          value-extension="%"
-          @input="previewAnimationSpeed"
-          @change="animationSpeed = $event"
-        />
-      </FtSettingsRow>
+        :min-value="25"
+        :max-value="200"
+        :step="5"
+        :disabled="reducedMotionEnabled"
+        value-extension="%"
+        @input="setAnimationSpeed"
+      />
     </div>
   </FtSettingsSection>
   <FtSettingsSection
@@ -179,23 +122,17 @@
           @change="requestRestart('disableSmoothScrolling', $event)"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSliderRow
+        setting="scrollSpeed"
         :title="t('Settings.Theme Settings.Scroll Speed')"
         :description="t('Tooltips.Theme Settings.Scroll Speed')"
         :icon="['fas', 'gauge']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.Theme Settings.Scroll Speed')"
-          :default-value="scrollSpeed"
-          setting-key="scrollSpeed"
-          :min-value="MIN_SCROLL_SPEED"
-          :max-value="MAX_SCROLL_SPEED"
-          :step="SCROLL_SPEED_STEP"
-          value-extension="%"
-          @change="store.dispatch('updateScrollSpeed', $event)"
-        />
-      </FtSettingsRow>
+        :value="scrollSpeed"
+        :min-value="MIN_SCROLL_SPEED"
+        :max-value="MAX_SCROLL_SPEED"
+        :step="SCROLL_SPEED_STEP"
+        value-extension="%"
+      />
       <FtSettingSwitchRow
         setting="alwaysShowScrollbars"
         :title="$t('Settings.Theme Settings.Always Show Scrollbars')"
@@ -209,31 +146,25 @@
         :tooltip="t('Tooltips.Theme Settings.Click Scrollbar Track to Scroll')"
         :icon="['fas', 'grip-lines']"
       />
-      <FtSettingsRow
+      <FtSettingSliderRow
+        setting="scrollbarThumbWidth"
         :title="t('Settings.Theme Settings.Scrollbar Width')"
         :icon="['fas', 'right-left']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.Theme Settings.Scrollbar Width')"
-          :default-value="scrollbarThumbWidth"
-          setting-key="scrollbarThumbWidth"
-          :min-value="MIN_SCROLLBAR_THUMB_WIDTH"
-          :max-value="MAX_SCROLLBAR_THUMB_WIDTH"
-          :step="SCROLLBAR_THUMB_WIDTH_STEP"
-          value-extension="px"
-          @input="previewScrollbarThumbWidth"
-          @change="store.dispatch('updateScrollbarThumbWidth', $event)"
-        />
-      </FtSettingsRow>
+        :value="scrollbarThumbWidth"
+        :min-value="MIN_SCROLLBAR_THUMB_WIDTH"
+        :max-value="MAX_SCROLLBAR_THUMB_WIDTH"
+        :step="SCROLLBAR_THUMB_WIDTH_STEP"
+        value-extension="px"
+        @input="store.dispatch('previewSetting', { settingId: 'scrollbarThumbWidth', value: $event })"
+      />
     </div>
     <FtPrompt
       v-if="restartPromptSetting !== null"
       autosize
       :label="$t('Settings.Restart Required')"
       :extra-labels="[$t('Settings[\'The app needs to restart for changes to take effect. Restart and apply change?\']')]"
-      :option-names="restartPromptNames"
-      :option-values="RESTART_PROMPT_VALUES"
+      :option-names="[t('Yes, Restart'), t('Cancel')]"
+      :option-values="['restart', 'cancel']"
       :option-icons="[['fas', 'arrows-rotate'], ['fas', 'xmark']]"
       @click="handleRestartPrompt"
     />
@@ -241,18 +172,21 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 
 import store from '../../../store/index'
+import { defaultUpdaterId } from '../../../store/modules/settings'
+import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { useSetting } from '../../../composables/useSetting'
 import {
   MAX_SCROLLBAR_THUMB_WIDTH,
@@ -277,7 +211,6 @@ const IS_ANDROID = !!process.env.IS_ANDROID
 /** @type {boolean} */
 const usingElectron = process.env.IS_ELECTRON
 const CAPACITOR_LAYOUT_MODE_VALUES = ['auto', 'phone', 'tablet']
-const capacitorLayoutMode = computed(() => store.getters.getCapacitorLayoutMode)
 // The TV margin is part of the Android app only (androidTelevision.css).
 const television = computed(() => store.getters.getTelevision)
 const capacitorLayoutModeNames = computed(() => [
@@ -286,98 +219,17 @@ const capacitorLayoutModeNames = computed(() => [
   t('Settings.General Settings.Mobile Layout.Tablet')
 ])
 
-const MODAL_BACKDROP_VALUES = ['blur', 'dim']
-const REDUCED_MOTION_VALUES = ['system', 'on', 'off']
-
-const reducedMotionNames = computed(() => [
-  t('Settings.General Settings.Reduced Motion.System'),
-  t('Settings.General Settings.Reduced Motion.Force On'),
-  t('Settings.General Settings.Reduced Motion.Force Off')
-])
-
-const modalBackdropNames = computed(() => [
-  t('Settings.Theme Settings.Modal Backdrop.Dim and Blur'),
-  t('Settings.Theme Settings.Modal Backdrop.Dim Only')
-])
-/** @type {import('vue').ComputedRef<'blur' | 'dim'>} */
-const modalBackdrop = computed(() => store.getters.getModalBackdrop)
-
-const UI_DENSITY_VALUES = ['compact', 'default', 'comfortable']
-const uiDensityNames = computed(() => [
-  t('Settings.Theme Settings.UI Density.Compact'),
-  t('Settings.Theme Settings.UI Density.Default'),
-  t('Settings.Theme Settings.UI Density.Comfortable')
-])
-/** @type {import('vue').ComputedRef<'compact' | 'default' | 'comfortable'>} */
-const uiDensity = computed(() => store.getters.getUiDensity)
-
-const LINK_UNDERLINE_VALUES = ['hover', 'never', 'always']
-
-const linkUnderlineNames = computed(() => [
-  t('Settings.General Settings.Link Underlines.On Hover'),
-  t('Settings.General Settings.Link Underlines.Never'),
-  t('Settings.General Settings.Link Underlines.Always')
-])
-
-/** @type {import('vue').ComputedRef<'hover' | 'never' | 'always'>} */
-const linkUnderline = computed(() => store.getters.getLinkUnderline)
-
 const uiScale = useSetting('uiScale')
 
-const uiRoundness = useSetting('uiRoundness')
 const scrollbarThumbWidth = computed(
   () => normalizeScrollbarThumbWidth(store.getters.getScrollbarThumbWidth)
 )
 const scrollSpeed = computed(() => normalizeScrollSpeed(store.getters.getScrollSpeed))
-const animationSpeed = useSetting('animationSpeed')
 
-const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-const systemReducedMotionEnabled = ref(systemReducedMotion.matches)
+const systemReducedMotion = usePhoneLayout('(prefers-reduced-motion: reduce)')
 const reducedMotion = computed(() => store.getters.getReducedMotion)
 const reducedMotionEnabled = computed(() => reducedMotion.value === 'on' ||
-  (reducedMotion.value === 'system' && systemReducedMotionEnabled.value))
-
-function updateSystemReducedMotion(event) {
-  systemReducedMotionEnabled.value = event.matches
-}
-
-onMounted(() => {
-  systemReducedMotion.addEventListener('change', updateSystemReducedMotion)
-})
-onUnmounted(() => {
-  systemReducedMotion.removeEventListener('change', updateSystemReducedMotion)
-})
-
-/**
- * @param {number} value
- */
-function previewUiRoundness(value) {
-  store.dispatch('previewSetting', { settingId: 'uiRoundness', value })
-}
-
-/**
- * @param {number} value
- */
-function previewScrollbarThumbWidth(value) {
-  store.dispatch('previewSetting', { settingId: 'scrollbarThumbWidth', value })
-}
-
-/**
- * @param {number} value
- */
-function previewAnimationSpeed(value) {
-  setAnimationSpeed(value)
-}
-
-const RESTART_PROMPT_VALUES = [
-  'restart',
-  'cancel'
-]
-
-const restartPromptNames = computed(() => [
-  t('Yes, Restart'),
-  t('Cancel')
-])
+  (reducedMotion.value === 'system' && systemReducedMotion.value))
 
 /** Settings that only take effect after the app restarts. */
 const restartSettingValues = reactive({
@@ -404,16 +256,12 @@ async function handleRestartPrompt(value) {
   restartPromptSetting.value = null
 
   // Asked before saving, so cancelling the running downloads prompt keeps the setting
-  if (value === null || value === 'cancel' || (process.env.IS_ELECTRON && !await window.ftElectron.confirmRestart())) {
+  if (value !== 'restart' || !await window.ftElectron.confirmRestart()) {
     restartSettingValues[setting] = !restartSettingValues[setting]
     return
   }
 
-  if (process.env.IS_ELECTRON) {
-    const action = `update${setting[0].toUpperCase()}${setting.slice(1)}`
-    store.dispatch(action, restartSettingValues[setting]).then(() => {
-      window.ftElectron.relaunch()
-    })
-  }
+  await store.dispatch(defaultUpdaterId(setting), restartSettingValues[setting])
+  window.ftElectron.relaunch()
 }
 </script>

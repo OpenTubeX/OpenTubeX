@@ -23,23 +23,16 @@
           :title="$t('Settings.SponsorBlock Settings.Notify when sponsor segment is skipped')"
           :icon="['fas', 'bell']"
         />
-        <FtSettingsRow
+        <FtSettingSliderRow
           v-if="sponsorBlockShowSkippedToast"
+          setting="sponsorBlockSkippedToastDuration"
           :title="$t('Settings.SponsorBlock Settings.Skip notification timeout')"
           :icon="['fas', 'clock']"
-        >
-          <FtSlider
-            hide-label
-            :label="$t('Settings.SponsorBlock Settings.Skip notification timeout')"
-            :default-value="sponsorBlockSkippedToastDuration"
-            setting-key="sponsorBlockSkippedToastDuration"
-            :min-value="2"
-            :max-value="15"
-            :step="1"
-            value-extension="s"
-            @change="sponsorBlockSkippedToastDuration = $event"
-          />
-        </FtSettingsRow>
+          :min-value="2"
+          :max-value="15"
+          :step="1"
+          value-extension="s"
+        />
       </template>
     </div>
     <template
@@ -197,19 +190,18 @@ import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtInput from '../../FtInput/FtInput.vue'
-import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtSponsorBlockCategory from '../../FtSponsorBlockCategory/FtSponsorBlockCategory.vue'
 import FtTooltip from '../../FtTooltip/FtTooltip.vue'
 import FtInputTags from '../../FtInputTags/FtInputTags.vue'
 
 import store from '../../../store/index'
-import { useSetting } from '../../../composables/useSetting'
 import { copyToClipboard, showToast } from '../../../helpers/utils'
 import { youtubeImageUrlToInvidious } from '../../../helpers/api/invidious-image-url'
 import { fetchChannelInfo, getCachedChannelInfo, rememberChannelInfo } from '../../../helpers/channel-preferences'
@@ -279,8 +271,6 @@ const sponsorBlockUrl = computed(() => store.getters.getSponsorBlockUrl)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const sponsorBlockShowSkippedToast = computed(() => store.getters.getSponsorBlockShowSkippedToast)
-
-const sponsorBlockSkippedToastDuration = useSetting('sponsorBlockSkippedToastDuration')
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const sponsorBlockEnableSubmission = computed(() => store.getters.getSponsorBlockEnableSubmission)

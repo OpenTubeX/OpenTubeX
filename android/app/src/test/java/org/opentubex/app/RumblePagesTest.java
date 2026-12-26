@@ -36,7 +36,7 @@ public class RumblePagesTest {
                         .put("__cf_bm=token; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=rumble.com; Expires=Fri, 01 Jan 2100 00:00:00 GMT")
                         // Expired, so it isn't sent
                         .put("old=value; Path=/; Expires=Sat, 01-Jan-2000 00:00:00 GMT")), "");
-        }, new RumblePages.Session());
+        }, new RumblePages.Session(), System.nanoTime());
 
         assertEquals(200, page.getInt("status"));
         assertEquals("<html>results</html>", page.getString("text"));
@@ -58,14 +58,14 @@ public class RumblePagesTest {
                 : response(403, new JSONObject().put("cf-mitigated", new JSONArray().put("challenge")), "Just a moment...");
         };
 
-        JSONObject check = RumblePages.fetch(url, transport, session);
+        JSONObject check = RumblePages.fetch(url, transport, session, System.nanoTime());
         assertEquals(403, check.getInt("status"));
         assertTrue(check.getBoolean("challenge"));
         // The helper sends its own user agent until a browser passed the check
         assertFalse(requests.get(0).getJSONObject("headers").has("User-Agent"));
 
         RumblePages.acceptBrowserSession(session, "RNSC=1; cf_clearance=passed", "Mozilla/5.0 (Linux; Android 15) Chrome/140.0.0.0 Mobile Safari/537.36");
-        JSONObject page = RumblePages.fetch(url, transport, session);
+        JSONObject page = RumblePages.fetch(url, transport, session, System.nanoTime());
         assertEquals(200, page.getInt("status"));
         assertFalse(page.getBoolean("challenge"));
         JSONObject headers = requests.get(1).getJSONObject("headers");
@@ -92,6 +92,6 @@ public class RumblePagesTest {
         // Nor does it follow redirects elsewhere
         assertThrows(IllegalArgumentException.class, () -> RumblePages.fetch("https://rumble.com/c/Example",
             payload -> response(302, new JSONObject().put("Location", new JSONArray().put("https://example.test/")), ""),
-            new RumblePages.Session()));
+            new RumblePages.Session(), System.nanoTime()));
     }
 }

@@ -25,10 +25,6 @@ final class ExternalStreamRedirects implements Interceptor {
 
     static OkHttpClient client() { return CLIENT; }
 
-    static Response fetchForWebView(Request request) throws IOException {
-        return fetchForWebView(request, CLIENT);
-    }
-
     static Response fetchForWebView(Request request, OkHttpClient client) throws IOException {
         var registry = ExternalStreamRequestRegistry.shared();
         Map<String, String> previous = registry.headersFor(request.url().url());
@@ -78,7 +74,7 @@ final class ExternalStreamRedirects implements Interceptor {
         URL original = request.url().url();
         for (int redirects = 0; ; redirects++) {
             Response response = chain.proceed(request);
-            if (!isRedirect(response.code()) || redirects == MAX_REDIRECTS) return response;
+            if (!response.isRedirect() || redirects == MAX_REDIRECTS) return response;
             String location = response.header("Location");
             HttpUrl destination = location == null ? null : request.url().resolve(location);
             if (destination == null || !"http".equals(destination.scheme()) &&
@@ -98,9 +94,5 @@ final class ExternalStreamRedirects implements Interceptor {
             request = request.newBuilder().url(destination).headers(headers.build()).build();
             if (response.body() != null) response.close();
         }
-    }
-
-    private static boolean isRedirect(int status) {
-        return status == 301 || status == 302 || status == 303 || status == 307 || status == 308;
     }
 }

@@ -18,6 +18,7 @@ import { registerPluginOnce } from './capacitorPlugins'
 import { isKickUrl } from '../../kickUrls'
 import { isVideoId } from '../../sharedUtils'
 import { getDownloadHistoryId, holdMedia } from './watchedDownloads'
+import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses'
 
 const native = process.env.IS_CAPACITOR ? registerPluginOnce('YtDlp') : null
 
@@ -83,7 +84,29 @@ function listen(event, callback) {
   return () => { handle.then(listener => listener.remove()) }
 }
 
-let removeSettingsProgressListener = null
+function hasDownloadEnded(id) {
+  const download = store.getters.getYtDlpDownloads[id]
+  return download !== undefined && !UNFINISHED_DOWNLOAD_STATUSES.has(download.status)
+}
+
+/**
+ * A canceled download shows as canceled at once, but Android and iOS refuse to retry or clear it until its run
+ * has stopped, which can take a moment. Repeats an action for a while as long as it was refused.
+ * @template T
+ * @param {() => Promise<T>} action
+ * @param {(result: T) => boolean} isRefused
+ */
+async function onceStopped(action, isRefused) {
+  const deadline = Date.now() + 30_000
+  let result = await action()
+  while (isRefused(result)) {
+    await new Promise(resolve => setTimeout(resolve, 250))
+    // The download can have been cleared or retried meanwhile, or the app suspended
+    if (!isRefused(result) || Date.now() >= deadline) break
+    result = await action()
+  }
+  return result
+}
 
 /** The lookup of creator avatars, which loads the modules of the platforms it asks */
 function loadCreatorAvatarLookup() {
@@ -111,16 +134,18 @@ const capacitor = {
         const permission = await LocalNotifications.checkPermissions()
         if (permission.display === 'prompt' || permission.display === 'prompt-with-rationale') await LocalNotifications.requestPermissions()
       }
-      const { args } = buildYtDlpDownloadArguments(payload, store.getters.getYtDlpDownloadCustomArgs)
-      // The queue allows at most 10 concurrent downloads
-      const partLimit = Math.min(10, playlistDownloadPartLimit(payload, args))
-      return await native.download({
-        payload: withGlobalSectionsFlag(payload, store.getters.getYtDlpDownloadCustomArgs),
-        args,
-        partLimit,
-        retryDownloadId,
-        configuration: configuration()
-      })
+      return await onceStopped(() => {
+        const customArgs = store.getters.getYtDlpDownloadCustomArgs
+        const { args } = buildYtDlpDownloadArguments(payload, customArgs)
+        return native.download({
+          payload: withGlobalSectionsFlag(payload, customArgs),
+          args,
+          // The queue allows at most 10 concurrent downloads
+          partLimit: Math.min(10, playlistDownloadPartLimit(payload, args)),
+          retryDownloadId,
+          configuration: configuration()
+        })
+      }, result => result.error === 'download-active' && hasDownloadEnded(retryDownloadId))
     } catch (error) {
       return { error: error.message }
     }
@@ -153,7 +178,14 @@ const capacitor = {
     }
     return downloads
   },
-  ytDlpClearDownloads: ids => native.clear({ ids }).then(result => result.ok),
+  ytDlpClearDownloads: async ids => {
+    await onceStopped(() => native.clear({ ids }), () => {
+      // One that was retried meanwhile stays
+      ids = ids.filter(hasDownloadEnded)
+      return ids.length > 0
+    })
+    return ids.length === 0
+  },
   // Of canceled, failed and removed downloads; failed ones start over when retried.
   ytDlpDeletePartialFiles: () => native.deletePartialFiles().then(result => result.ok),
   // null when this app session has not run the download
@@ -188,8 +220,6 @@ const capacitor = {
   // Only iOS limits the access to them, see downloadFiles.js
   openDownloadFiles: (id, path) => native.openFiles({ id, path }),
   closeDownloadFiles: token => native.closeFiles({ token }),
-  handleYtDlpDownloadStatus: callback => listen('downloadStatus', callback),
-  handleYtDlpDownloadsRemoved: callback => listen('downloadsRemoved', result => callback(result.ids)),
   async ytDlpChooseCookies() {
     const { path } = await native.chooseCookies()
     if (path) await store.dispatch('updateYtDlpPlaybackCookiesPath', path)
@@ -199,11 +229,6 @@ const capacitor = {
   ytDlpGetInfo: () => native.info(),
   ytDlpCheckBinaryUpdate: binary => native.checkUpdate({ binary, channel: configuration().channel }),
   ytDlpDownloadBinary: binary => native.update({ binary, channel: configuration().channel }),
-  setYtDlpBinaryDownloadProgressListener(callback) {
-    removeSettingsProgressListener?.()
-    removeSettingsProgressListener = callback ? listen('binaryProgress', callback) : null
-  },
-  handleYtDlpBinaryDownloadProgress: callback => listen('binaryProgress', callback),
   addYtDlpBinaryDownloadProgressListener: callback => listen('binaryProgress', callback),
   addYtDlpBinaryUpdatedListener: callback => listen('binaryUpdated', callback),
   async ytDlpSearch(query, params = '', page = 1) {

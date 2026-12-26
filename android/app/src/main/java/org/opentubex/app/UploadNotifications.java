@@ -8,7 +8,6 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
-import android.os.Build;
 import android.service.notification.StatusBarNotification;
 
 import java.io.ByteArrayOutputStream;
@@ -70,6 +69,8 @@ final class UploadNotifications {
     // Feeds can surface older entries, for example when a video becomes public.
     private static final long MAXIMUM_AGE_MILLIS = 7L * 86_400_000L;
     private static final int ORIGINAL_TITLE_TIMEOUT_MILLIS = 5_000;
+    /** What the state file holds, which only this class writes, or null before it was read */
+    private static JSONObject savedState;
 
     private UploadNotifications() {}
 
@@ -77,13 +78,15 @@ final class UploadNotifications {
         preferences(context).edit().putString(CONFIGURATION_KEY, configuration.toString()).apply();
         // Start from a fresh baseline when notifications are enabled again.
         if (!configuration.optBoolean("enabled")) {
-            stateFile(context).delete();
+            file(context, STATE_FILE).delete();
+            savedState = null;
             return;
         }
         try {
             JSONObject state = readState(context);
             if (forgetUnconfiguredFeeds(state, configuration)) writeState(context, state);
         } catch (Exception error) {
+            savedState = null;
             android.util.Log.w("OpenTubeXUploads", "Unable to update upload notification state", error);
         }
     }
@@ -191,7 +194,7 @@ final class UploadNotifications {
         boolean inApp = history && AppVisibility.isVisible();
         if (history) {
             try {
-                recordShown(shownFile(context), new JSONArray().put(new JSONObject()
+                recordShown(file(context, SHOWN_FILE), new JSONArray().put(new JSONObject()
                     .put("feedType", feedType)
                     .put("id", id)
                     .put("live", live)
@@ -225,16 +228,18 @@ final class UploadNotifications {
      * Replaces what to leave out and removes the matching shown notifications:
      * `dismissed` holds the notifications read or removed in the app's history,
      * also on other devices, as `{ feedType, id }`, and `watched` the IDs of the
-     * videos in the watch history. A null list keeps its last value. With the
+     * videos in the watch history. `finished` holds the ones of them that count as
+     * watched, for automatic downloads. A null list keeps its last value. With the
      * dismissals, `dismissedThrough` tells until when every notification was
      * read or removed, as when the history was cleared on another device.
      */
-    static synchronized void suppress(Context context, JSONArray dismissed, long dismissedThrough, JSONArray watched) {
+    static synchronized void suppress(Context context, JSONArray dismissed, long dismissedThrough, JSONArray watched, JSONArray finished) {
         try {
-            JSONObject suppressed = readSuppressed(context);
+            JSONObject suppressed = readObject(file(context, SUPPRESSED_FILE));
             if (dismissed != null) suppressed.put("dismissed", dismissed).put("dismissedThrough", dismissedThrough);
             if (watched != null) suppressed.put("watched", watched);
-            writeAtomically(suppressedFile(context), suppressed.toString());
+            if (finished != null) suppressed.put("finished", finished);
+            writeAtomically(file(context, SUPPRESSED_FILE), suppressed.toString());
             Set<Integer> ids = new HashSet<>();
             JSONArray dismissedNotifications = suppressed.optJSONArray("dismissed");
             for (int i = 0; dismissedNotifications != null && i < dismissedNotifications.length(); i++) {
@@ -256,9 +261,21 @@ final class UploadNotifications {
         }
     }
 
+    /** The videos in the recent watch history of any profile that count as watched. */
+    static synchronized Set<String> finishedVideos(Context context) {
+        Set<String> videoIds = new HashSet<>();
+        try {
+            JSONArray finished = readObject(file(context, SUPPRESSED_FILE)).optJSONArray("finished");
+            for (int i = 0; finished != null && i < finished.length(); i++) videoIds.add(finished.optString(i));
+        } catch (java.io.IOException error) {
+            android.util.Log.w("OpenTubeXUploads", "Unable to read the watched videos", error);
+        }
+        return videoIds;
+    }
+
     private static boolean isSuppressed(Context context, String feedType, String id) {
         try {
-            return isSuppressed(readSuppressed(context), feedType, id);
+            return isSuppressed(readObject(file(context, SUPPRESSED_FILE)), feedType, id);
         } catch (java.io.IOException error) {
             return false;
         }
@@ -290,20 +307,6 @@ final class UploadNotifications {
         ids.add(notificationId("shorts", id));
     }
 
-    private static JSONObject readSuppressed(Context context) throws java.io.IOException {
-        File file = suppressedFile(context);
-        if (!file.exists()) return new JSONObject();
-        try {
-            return new JSONObject(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
-        } catch (org.json.JSONException invalid) {
-            return new JSONObject();
-        }
-    }
-
-    private static File suppressedFile(Context context) {
-        return new File(context.getFilesDir(), SUPPRESSED_FILE);
-    }
-
     /** Queues notifications until the app adds them to its notification history. */
     static void recordShown(File file, JSONArray notifications) throws Exception {
         JSONArray queued = readArray(file);
@@ -320,8 +323,8 @@ final class UploadNotifications {
      */
     static synchronized JSONObject takeShown(Context context) throws Exception {
         return new JSONObject()
-            .put("notifications", takeShown(shownFile(context)))
-            .put("dismissed", takeShown(dismissedFile(context)));
+            .put("notifications", takeShown(file(context, SHOWN_FILE)))
+            .put("dismissed", takeShown(file(context, DISMISSED_FILE)));
     }
 
     /**
@@ -336,7 +339,7 @@ final class UploadNotifications {
         intent.removeExtra(EXTRA_FEED_TYPE);
         try {
             synchronized (UploadNotifications.class) {
-                recordShown(dismissedFile(context), new JSONArray().put(new JSONObject()
+                recordShown(file(context, DISMISSED_FILE), new JSONArray().put(new JSONObject()
                     .put("feedType", feedType)
                     .put("id", id)
                     .put("live", intent.getBooleanExtra(EXTRA_LIVE, false))));
@@ -372,14 +375,6 @@ final class UploadNotifications {
         }
     }
 
-    private static File shownFile(Context context) {
-        return new File(context.getFilesDir(), SHOWN_FILE);
-    }
-
-    private static File dismissedFile(Context context) {
-        return new File(context.getFilesDir(), DISMISSED_FILE);
-    }
-
     /**
      * Only the state update is synchronized, like configure, so title lookups do not
      * hold up other feeds and a disabled configuration cannot recreate the state.
@@ -389,10 +384,27 @@ final class UploadNotifications {
         JSONObject channel = configuredChannel(configuration(context), channelId, feedType);
         if (channel == null) return new ArrayList<>();
         JSONObject state = readState(context);
-        List<JSONObject> uploads = takeVisibleUploads(state, channelId, feedType, available,
-            channel.optBoolean("membersOnly"), System.currentTimeMillis());
-        writeState(context, state);
-        return uploads;
+        String before = channelState(state, channelId, feedType);
+        try {
+            List<JSONObject> uploads = takeVisibleUploads(state, channelId, feedType, available,
+                channel.optBoolean("membersOnly"), System.currentTimeMillis());
+            // Most feeds are unchanged. Writing the state of all channels for each of them, like
+            // reading it again, would grow with the square of the channels.
+            if (!uploads.isEmpty() || !before.equals(channelState(state, channelId, feedType))) writeState(context, state);
+            return uploads;
+        } catch (Exception error) {
+            // The next check starts from the last saved state, so it finds these uploads again.
+            savedState = null;
+            throw error;
+        }
+    }
+
+    /** What a check of a channel's feed can change without finding uploads */
+    private static String channelState(JSONObject state, String channelId, String feedType) {
+        JSONObject known = state.optJSONObject("known");
+        JSONObject withheld = state.optJSONObject("withheld");
+        return (known == null ? null : known.optJSONArray(channelId + ":" + feedType)) + "\n" +
+            (withheld == null ? null : withheld.optJSONArray(channelId));
     }
 
     private static JSONObject configuration(Context context) throws Exception {
@@ -687,11 +699,9 @@ final class UploadNotifications {
         String url = url(feedType, id);
         int notificationId = notificationId(feedType, id);
         OpenTubeXNotificationChannels.createAll(context);
-        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-            ? new Notification.Builder(context, isCommentFeedType(feedType)
-                ? OpenTubeXNotificationChannels.COMMENT_REPLIES_ID
-                : OpenTubeXNotificationChannels.NEW_UPLOADS_ID)
-            : new Notification.Builder(context);
+        Notification.Builder builder = new Notification.Builder(context, isCommentFeedType(feedType)
+            ? OpenTubeXNotificationChannels.COMMENT_REPLIES_ID
+            : OpenTubeXNotificationChannels.NEW_UPLOADS_ID);
         Uri openUri = openUri(feedType, url);
         Intent open = new Intent(Intent.ACTION_VIEW, openUri, context, MainActivity.class);
         if (history) putUpload(open, feedType, id, live);
@@ -795,20 +805,23 @@ final class UploadNotifications {
         return result;
     }
 
-    /** Starts fresh for a missing or corrupt file; other read errors propagate so state is not overwritten. */
     private static JSONObject readState(Context context) throws java.io.IOException {
-        File file = stateFile(context);
+        if (savedState == null) savedState = readObject(file(context, STATE_FILE));
+        return savedState;
+    }
+
+    /** Starts fresh for a missing or corrupt file; other read errors propagate so state is not overwritten. */
+    private static JSONObject readObject(File file) throws java.io.IOException {
         if (!file.exists()) return new JSONObject();
-        String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
         try {
-            return new JSONObject(text);
+            return new JSONObject(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
         } catch (org.json.JSONException invalid) {
             return new JSONObject();
         }
     }
 
     private static void writeState(Context context, JSONObject state) throws Exception {
-        writeAtomically(stateFile(context), state.toString());
+        writeAtomically(file(context, STATE_FILE), state.toString());
     }
 
     private static void writeAtomically(File file, String text) throws Exception {
@@ -817,8 +830,8 @@ final class UploadNotifications {
         Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
-    private static File stateFile(Context context) {
-        return new File(context.getFilesDir(), STATE_FILE);
+    private static File file(Context context, String name) {
+        return new File(context.getFilesDir(), name);
     }
 
     private static android.content.SharedPreferences preferences(Context context) {

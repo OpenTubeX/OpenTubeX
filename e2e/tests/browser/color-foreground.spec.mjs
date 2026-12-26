@@ -12,8 +12,8 @@ for (const supportsRound of [true, false]) {
     test('every selectable palette keeps its foreground usable through hover and press', async ({ page }) => {
       const names = [...new Set([...css.matchAll(/\.main([A-Z][A-Za-z]*)\b/g)].map(match => match[1]))]
       expect(names.length).toBeGreaterThan(90)
-      await page.setContent(`<style>${css}</style><div id="palette"></div>`)
-      const failures = await page.locator('#palette').evaluate((element, names) => {
+      await page.setContent(`<style>${css}</style>`)
+      const failures = await page.locator('body').evaluate((element, names) => {
         const context = new OffscreenCanvas(1, 1).getContext('2d')
         const read = property => {
           element.style.color = `var(${property})`

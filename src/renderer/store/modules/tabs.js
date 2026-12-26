@@ -6,7 +6,8 @@ import { DEFAULT_VOLUME_BOOST } from '../../helpers/player/volumeBoost'
 import { reconcilePendingTabOrder } from '../../tabs/pendingTabOrder'
 import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { tabs as platformTabs } from '../../platform/tabs'
-import { cloneRoute, normalizeRoute } from '../../tabs/routes'
+import { parseAppUrl } from '../../../tabRouteParts'
+import { normalizeHistoryEntry, normalizeRoute, normalizeScroll } from '../../tabs/routes'
 import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
 
 const MAX_LOGICAL_HISTORY_ENTRIES = 100
@@ -42,9 +43,7 @@ const state = {
   activeTabId: null,
   selectedTabIds: [],
   presentedTabId: null,
-  mainPresentedTabId: null,
   selectionRevision: 0,
-  transitionRevision: 0,
   transitionTargetTabId: null,
   containerIds: [],
   tabBarScrollPosition: 0,
@@ -107,10 +106,8 @@ const getters = {
   getTabById: (_state, getters) => (tabId) => getters.getTabsById.get(tabId) ?? null,
   // Incognito tabs keep watch and search history and recommendation signals to themselves
   getTabIncognito: (_state, getters) => (tabId) => tabId != null && getters.getTabsById.get(tabId)?.isIncognito === true,
-  getTabCount: (state) => state.tabs.length,
   getTabContainerIds: (state) => state.containerIds,
   getTabBarScrollPosition: (state) => state.tabBarScrollPosition,
-  getCurrentWatchTimestamp: (state) => watchTimestampsByTabId[state.activeTabId] ?? null,
   getWatchTimestamp: () => (tabId) => watchTimestampsByTabId[tabId] ?? null,
   getTabVideoZoom: (state) => (tabId) => state.videoZoomByTabId[tabId] ?? DEFAULT_VIDEO_ZOOM,
   getTabVolumeBoost: (state) => (tabId) => state.volumeBoostByTabId[tabId] ?? DEFAULT_VOLUME_BOOST,
@@ -190,7 +187,6 @@ const mutations = {
     // Keep the array when nothing was removed, so the tab bar does not re-render.
     state.selectedTabIds = reuseEqualSnapshot(state.selectedTabIds, state.selectedTabIds.filter(tabId => incomingIds.has(tabId)))
     state.activeTabId = payload.activeTabId ?? null
-    state.mainPresentedTabId = payload.presentedTabId ?? null
     state.selectionRevision = Number.isInteger(payload.selectionRevision)
       ? payload.selectionRevision
       : state.selectionRevision
@@ -284,8 +280,7 @@ const mutations = {
     state.tabs = applyTabGroupChanges(tabIds.map(tabId => tabsById.get(tabId)), groupChanges)
   },
 
-  setTabTransition(state, { revision, tabId }) {
-    state.transitionRevision = revision
+  setTabTransition(state, tabId) {
     state.transitionTargetTabId = tabId
   },
 
@@ -309,7 +304,7 @@ const mutations = {
     tab.pendingReloadRoute = normalizeRoute(route)
     const entry = tab.history[tab.historyIndex]
     if (entry) {
-      entry.route = cloneRoute(tab.pendingReloadRoute)
+      entry.route = normalizeRoute(tab.pendingReloadRoute)
     }
   },
 
@@ -359,9 +354,7 @@ const mutations = {
     }
   },
 
-  setCurrentWatchTimestamp(state, payload) {
-    const tabId = typeof payload === 'object' ? payload.tabId : state.activeTabId
-    const value = typeof payload === 'object' ? payload.value : payload
+  setCurrentWatchTimestamp(_state, { tabId, value }) {
     setWatchTimestamp(tabId, value)
   },
 
@@ -505,18 +498,6 @@ const actions = {
     return await platformTabs.closeMultiple(tabIds)
   },
 
-  async closeActiveTab({ state, dispatch }) {
-    return state.activeTabId ? await dispatch('closeTab', state.activeTabId) : false
-  },
-
-  async duplicateTab(_context, tabId) {
-    return await platformTabs.duplicate(tabId)
-  },
-
-  moveTab(_context, { tabId, toIndex }) {
-    platformTabs.move(tabId, toIndex)
-  },
-
   /**
    * @param {object} context
    * @param {Function} context.commit
@@ -530,10 +511,6 @@ const actions = {
 
   setTabPinned(_context, { tabId, isPinned }) {
     platformTabs.setPinned(tabId, isPinned)
-  },
-
-  setTabColor(_context, { tabId, color }) {
-    platformTabs.setColor(tabId, color)
   },
 
   async restoreClosedTab(_context, closedTabId = null) {
@@ -566,12 +543,6 @@ const actions = {
 
   reloadTab(_context, tabId) {
     if (tabId) return platformTabs.reload(tabId)
-  },
-
-  reloadActiveTab({ state, dispatch }) {
-    if (state.activeTabId) {
-      dispatch('reloadTab', state.activeTabId)
-    }
   },
 
   nextTab({ state, dispatch }) {
@@ -691,7 +662,7 @@ function createRuntimeTab(incoming, route) {
 function restoredHistoryState(incoming, route, title) {
   if (!Array.isArray(incoming.history) || incoming.history.length === 0) {
     return {
-      history: [{ route: cloneRoute(route), title, scroll: { left: 0, top: 0 } }],
+      history: [{ route: normalizeRoute(route), title, scroll: { left: 0, top: 0 } }],
       historyIndex: 0
     }
   }
@@ -703,7 +674,7 @@ function restoredHistoryState(incoming, route, title) {
 
   const currentEntry = history[historyIndex]
   if (currentEntry.route.fullPath !== route.fullPath) {
-    currentEntry.route = cloneRoute(route)
+    currentEntry.route = normalizeRoute(route)
   }
   if (title) {
     currentEntry.title = title
@@ -712,47 +683,9 @@ function restoredHistoryState(incoming, route, title) {
   return { history, historyIndex }
 }
 
-function normalizeHistoryEntry(entry) {
-  return {
-    route: cloneRoute(entry?.route),
-    title: typeof entry?.title === 'string' ? entry.title : entry?.route?.fullPath || '/',
-    titlePending: entry?.titlePending === true,
-    scroll: normalizeScroll(entry?.scroll)
-  }
-}
-
-function normalizeScroll(scroll) {
-  return {
-    left: Number.isFinite(scroll?.left) ? scroll.left : 0,
-    top: Number.isFinite(scroll?.top) ? scroll.top : 0
-  }
-}
-
-function searchParamsToQuery(searchParams) {
-  const query = {}
-  for (const [key, value] of searchParams) {
-    if (key in query) {
-      const existing = query[key]
-      query[key] = Array.isArray(existing) ? [...existing, value] : [existing, value]
-    } else {
-      query[key] = value
-    }
-  }
-  return query
-}
-
 function routeFromUrl(url) {
   try {
-    const parsed = new URL(url)
-    const hashRoute = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash
-    const routeUrl = new URL(hashRoute || '/', parsed.origin)
-    // Like Vue Router, leave out bare keys such as `a` in `?a&b=1`
-    const search = routeUrl.search.slice(1).split('&').filter(part => part.includes('=')).join('&')
-    return normalizeRoute({
-      path: routeUrl.pathname,
-      query: searchParamsToQuery(new URLSearchParams(search)),
-      hash: routeUrl.hash
-    })
+    return normalizeRoute(parseAppUrl(url))
   } catch {
     return normalizeRoute({ path: '/' })
   }

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { load } from 'js-yaml'
 
-const code = execFileSync('git', [
+const source = execFileSync('git', [
   'ls-files', '--cached', '--others', '--exclude-standard',
   'src', '_scripts', 'android/app/src', 'ios', 'tvos'
 ], { encoding: 'utf8' })
@@ -16,6 +16,9 @@ const code = execFileSync('git', [
   .join('\n')
   .replaceAll("\\'", "'")
   .replaceAll('&quot;', '"')
+// Shared starts of paths, like `const general = 'Settings.General Settings.'` for `${general}Locale Preference`
+const prefixes = new Map(Array.from(source.matchAll(/^const (\w+) = '([A-Z][^'\n]*\.)'$/gm), ([, name, prefix]) => [name, prefix]))
+const code = source.replaceAll(/\$\{(\w+)\}/g, (placeholder, name) => prefixes.get(name) ?? placeholder)
 
 const QUOTES = /['"`]/
 const texts = new Set(code.split(/['"`\n]/))

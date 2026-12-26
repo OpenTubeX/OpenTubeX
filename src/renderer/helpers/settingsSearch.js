@@ -101,7 +101,6 @@ const DEPENDENT_SETTINGS = {
   'Settings.Player Settings.Show Swipe to Seek Preview': getters => getters.getEnableMobileFullscreenSeek,
   'Settings.Player Settings.Ignore System Rotation Lock for Fullscreen': getters => getters.getEnterFullscreenOnDisplayRotate,
   'Settings.Privacy Settings.Save Watched Progress': watchHistoryShown,
-  'Settings.Privacy Settings.Watched Progress Saving Mode': watchHistoryShown,
   'Settings.Privacy Settings.Save Watched Videos With Last Viewed Playlist': watchHistoryShown,
   'Settings.Privacy Settings.Enable Watch Statistics': watchHistoryShown,
   'Settings.Privacy Settings.Week Starts On': getters => getters.getRememberHistory && getters.getEnableWatchStats,
@@ -114,7 +113,6 @@ const DEPENDENT_SETTINGS = {
       normalizeRemoveWatchedVideosThreshold(playlist.removeWatchedVideosThreshold) === null
     ))),
   'Settings.Subscription Settings.Pin Header While Scrolling': getters => !getters.getTvLayout,
-  'Settings.Subscription Settings.To': getters => getters.getOnlyShowLatestFromChannel,
   'Settings.Subscription Settings.Index Subscribed Channels': getters => getters.getSaveChannelData,
   'Settings.Distraction Free Settings.Hide Comment Likes': getters => !getters.getHideComments,
   'Settings.Distraction Free Settings.Hide Profile Pictures in Comments': getters => !getters.getHideComments,
@@ -337,532 +335,6 @@ function isSearchableSettingsMessage(sectionType, path, value, options) {
     isSettingsSearchMessageVisible(sectionType, path, options)
 }
 
-function isSettingsSearchMessageVisible(sectionType, path, options) {
-  const {
-    store,
-    usingElectron,
-    isCapacitor = false,
-    phoneLayout = false,
-    capacitorTabletLayout = false,
-    isIos = false,
-    supportsLocalApi,
-    isLinuxWayland,
-    supportsAutoPictureInPictureMinimize = !isLinuxWayland,
-    touchScreen = hasTouchScreen(),
-    mobilePlayer = isCapacitor || isMobileWeb,
-  } = options
-  const [group, item] = path
-
-  if (isIos && (
-    (sectionType === 'general' && ['Stream Extraction Method', 'Swipe to refresh', 'Ignore System Haptics Setting'].includes(group)) ||
-    (sectionType === 'player' && group === 'Voice-over Translation')
-  )) return false
-
-  // The account settings only show once signed in, and Sign in only before.
-  if (sectionType === 'youtube-account' && group !== 'YouTube Account Settings') {
-    return (group === 'Sign In') !== isSignedInToYouTube(store.getters)
-  }
-  if (sectionType === 'twitch-account' && group !== 'Twitch Account Settings') {
-    return (group === 'Sign In') !== (typeof store.getters.getTwitchAccount?.accessToken === 'string')
-  }
-  if (sectionType === 'odysee-account' && group !== 'Odysee Account Settings') {
-    return (group === 'Sign In') !== (typeof store.getters.getOdyseeAccount?.accessToken === 'string')
-  }
-
-  // These need the desktop main process or the Android background worker.
-  if (sectionType === 'subscription' && [
-    'Refresh Subscriptions While App Is Closed',
-    'Notify About New Uploads'
-  ].includes(group)) {
-    return (usingElectron || (isCapacitor && !isIos)) &&
-      (group !== 'Notify About New Uploads' || store.getters.getNotificationMode !== 'off')
-  }
-
-  // Uses the local API's channel pages
-  if (sectionType === 'subscription' && ['Faster Subscription Refresh', 'Show Collaborations From Other Channels'].includes(group)) {
-    return supportsLocalApi
-  }
-
-  // Items from other platforms open through yt-dlp, and the settings for them
-  // show while the user uses their platforms
-  if (sectionType === 'subscription' && group === 'Platforms') {
-    if (!(usingElectron || isCapacitor) || isLiteBuild) return false
-    const disabledPlatforms = normalizeDisabledPlatforms(store.getters.getDisabledPlatforms)
-    if (PLATFORM_METADATA.every(platform => disabledPlatforms.includes(platform.id))) return false
-    if (item === 'Enable Twitch Page') return !disabledPlatforms.includes('twitch')
-    if (item === 'Notify When Live') {
-      return PLATFORM_METADATA.some(platform => platform.liveNotifications && !disabledPlatforms.includes(platform.id)) && store.getters.getNotificationMode !== 'off'
-    }
-    if (item === 'PeerTube Search Server') return !disabledPlatforms.includes('peertube')
-    return true
-  }
-
-  // RSS feed items open through yt-dlp, and the manager and refresh interval need the feature enabled
-  if (sectionType === 'subscription' && ['RSS Feeds', 'Enable RSS Feeds', 'Manage RSS Feeds', 'RSS Feeds Auto Refresh Interval'].includes(group)) {
-    return (usingElectron || isCapacitor) && !isLiteBuild &&
-      (['RSS Feeds', 'Enable RSS Feeds'].includes(group) || store.getters.getEnableRssFeeds === true)
-  }
-
-  // The desktop app finds removed videos in its video metadata cache.
-  if (sectionType === 'subscription' && [
-    'Track Removed Videos',
-    'Show Removed Videos',
-    'Keep Removed Videos For',
-    'Check Older Videos',
-    'Notify About Removed Videos'
-  ].includes(group)) {
-    if (!usingElectron) return false
-    if (group === 'Track Removed Videos') return true
-    return store.getters.getTrackRemovedVideos && store.getters.getEnableVideoMetadataCache &&
-      (group !== 'Notify About Removed Videos' || store.getters.getNotificationMode !== 'off')
-  }
-
-  // The apps notify about inactive channels only while notifications are on.
-  if (sectionType === 'subscription' && group === 'Notify About Inactive Channels') {
-    return !(usingElectron || isCapacitor) || store.getters.getNotificationMode !== 'off'
-  }
-
-  // A TV remote moves the focus with its navigation keys, so TV hides this
-  if (sectionType === 'player' && group === 'Navigation Keys Follow Focus') {
-    return !store.getters.getTelevision
-  }
-
-  // The link to the Notes page shows while notes are on
-  if (sectionType === 'player' && group === 'Timestamp Notes') {
-    if (item === 'Enable') return true
-    return store.getters.getEnableTimestampNotes === true
-  }
-
-  if (sectionType === 'thumbnail-saving') {
-    if (group === 'Example') return false
-    if (group === 'Thumbnail Saving' || group === 'Enable') return true
-    if (!store.getters.getEnableThumbnailSaving) return false
-    return group !== 'Folder' || !isIos
-  }
-
-  if (sectionType === 'player' && group === 'Screenshot') {
-    if (item === 'Enable') return true
-    if (!store.getters.getEnableScreenshot) return false
-    if (item === 'Mode') return true
-    if (['Format Label', 'Quality Label', 'File Name Label'].includes(item)) {
-      return store.getters.getScreenshotMode !== 'clipboard'
-    }
-    if (['Folder Label', 'Folder Button'].includes(item)) {
-      return (usingElectron || isCapacitor) && store.getters.getScreenshotMode === 'default_folder'
-    }
-    return false
-  }
-
-  // Servers with their own Invidious server always use it
-  if (sectionType === 'general' && [
-    'Current Invidious Instance',
-    'Invidious Instance Username',
-    'Invidious Instance Password',
-    'View all Invidious instance information',
-    'Set Current Instance as Default',
-    'Clear Default Instance'
-  ].includes(group)) {
-    return !process.env.SELF_HOSTED_INVIDIOUS &&
-      usesInvidiousInstance(store.getters.getBackendPreference, store.getters.getBackendFallback)
-  }
-
-  // Shown with media downloads, or with thumbnail saving when those are off
-  if (sectionType === 'automatic-downloads') {
-    const mediaDownloadsEnabled = !isLiteBuild && store.getters.getEnableDownloads
-    // Android picks its conditions from a select, and the other apps only offer charging.
-    if (group === 'Automatic Download Conditions') return mediaDownloadsEnabled && isCapacitor && !isIos
-    if (group === 'Automatic Downloads Require Charging') return mediaDownloadsEnabled && !isCapacitor
-    return !isIos && (mediaDownloadsEnabled || store.getters.getEnableThumbnailSaving)
-  }
-  if (sectionType === 'download-templates') return !isLiteBuild && store.getters.getEnableDownloads
-
-  // The desktop and Android apps show system notifications
-  if (sectionType === 'general' && group === 'Notifications') {
-    return usingElectron || isCapacitor
-  }
-  if (sectionType === 'general-sections' && group === 'System Notifications') {
-    return usingElectron || isCapacitor
-  }
-  // With notifications off, the apps have nothing to notify about.
-  if (sectionType === 'general-sections' && group === 'Notify About') {
-    return !(usingElectron || isCapacitor) || store.getters.getNotificationMode !== 'off'
-  }
-
-  if (sectionType === 'general' && group === 'Yattee Server') {
-    return store.getters.getBackendPreference === 'yattee'
-  }
-
-  // Like NavigationCustomizer, only the phone layout offers the history buttons.
-  if (sectionType === 'navigation' && group === 'Phone History Buttons') {
-    return isCapacitor && !capacitorTabletLayout && !store.getters.getTvLayout
-  }
-
-  if (sectionType === 'general') {
-    if (group === 'Grid Columns') {
-      return store.getters[item === 'Playlist Grid Columns' ? 'getPlaylistViewType' : 'getListType'] === 'grid'
-    }
-    if (group === 'Thumbnail Swipe Gestures') return isCapacitor || phoneLayout || touchScreen
-    if (group === 'Extra Thumbnail Action Button') return !isCapacitor && !phoneLayout
-    // Other platforms play through yt-dlp
-    if (group === 'Platforms You Use') return (usingElectron || isCapacitor) && !isLiteBuild
-    if (['Stream Extraction Method', 'Automatically switch stream extraction methods'].includes(group)) return usingElectron || isCapacitor
-    if (group === 'Enable Tabs') return usingElectron || isCapacitor
-    if (['Mobile Layout', 'Swipe to refresh', 'Haptic Feedback', 'Ignore System Haptics Setting', 'Share Menu Playlist'].includes(group)) {
-      return isCapacitor
-    }
-    if (group === 'Vim Navigation') return !store.getters.getTelevision
-    if (group === 'Taskbar Media Buttons') return usingElectron && process.platform === 'win32'
-    if (group === 'System Tray') {
-      return usingElectron && (item !== 'Minimize to Tray' || supportsAutoPictureInPictureMinimize)
-    }
-    if (['New Tab Position', 'Tab Close Focus', 'Startup Behavior', 'Remember Tab Navigation History', 'Confirm Before'].includes(group)) {
-      return usingElectron || isCapacitor
-    }
-    // Matches the options that the Confirm before list shows
-    if (group === 'Confirmation Options') {
-      if (['Closing App', 'Closing Tabs', 'Loading Tabs', 'Unloading Tabs'].includes(item)) return usingElectron || isCapacitor
-      return usingElectron
-    }
-    if ([
-      'Open Deep Links In New Window',
-      'Close Window With Last Tab',
-      'Switch to New Tabs',
-      'Stream Extraction Method'
-    ].includes(group)) {
-      return usingElectron
-    }
-    if (['Fallback to Non-Preferred Backend on Failure', 'Always Use Backup Media Server', 'Built-in Streams'].includes(group)) {
-      return supportsLocalApi
-    }
-    if (['Reply Notifications', 'Watched Comments'].includes(group)) {
-      return (usingElectron || isCapacitor) && store.getters.getNotificationMode !== 'off' &&
-        (group === 'Reply Notifications' || store.getters.getCommentReplyNotifications)
-    }
-    if (group === 'Avoid translation') {
-      return supportsLocalApi && (
-        store.getters.getBackendPreference === 'local' || store.getters.getBackendFallback
-      )
-    }
-  }
-
-  if (sectionType === 'sync') {
-    if (['Sync Settings', 'Enable Sync'].includes(group)) return true
-    if (!store.getters.getSyncServerEnabled) return false
-    const connected = store.getters.getSyncServerToken !== ''
-    if (['Password', 'Privacy Passphrase', 'Log In', 'Register'].includes(group)) {
-      return !connected
-    }
-    if ([
-      'Sync Automatically',
-      'Profiles',
-      'Settings',
-      'Sync Now',
-      'Disconnect',
-      'Delete Account'
-    ].includes(group)) {
-      return connected
-    }
-    if (group === 'Move Sync Now to App Header') {
-      return connected && !store.getters.getSyncServerAutoSync
-    }
-    if (['Open Tabs', 'Use Shared Tabs'].includes(group)) {
-      return connected && (usingElectron || isCapacitor) &&
-        store.getters.getSyncServerPrivacyMode === 'enhanced' &&
-        (group === 'Open Tabs' || store.getters.getSyncServerSyncSessions)
-    }
-    return true
-  }
-
-  if (sectionType === 'external-player' && [
-    'Custom External Player Executable',
-    'Custom External Player Arguments'
-  ].includes(group)) {
-    return store.getters.getExternalPlayer !== ''
-  }
-
-  if (sectionType === 'sponsor-block') {
-    const useSponsorBlock = store.getters.getUseSponsorBlock
-    const useDeArrowTitles = store.getters.getUseDeArrowTitles
-    const useDeArrowThumbnails = store.getters.getUseDeArrowThumbnails
-    if (group === 'SponsorBlock API Url (Default is https://sponsor.ajay.app)') {
-      return useSponsorBlock || useDeArrowTitles || useDeArrowThumbnails
-    }
-    if ([
-      'Enable SponsorBlock Submission',
-      'Excluded Channels',
-      'Notify when sponsor segment is skipped',
-      'Skip notification timeout',
-      'Segment Categories',
-      'Color Palette',
-      'Skip Options',
-      'Category Color',
-      'Custom Color'
-    ].includes(group)) {
-      return useSponsorBlock
-    }
-    if (group === 'SponsorBlock Private User ID (optional)') {
-      return useSponsorBlock && store.getters.getSponsorBlockEnableSubmission
-    }
-    if (group === 'Generated SponsorBlock User ID') return false
-    if (group === 'Reveal Generated User ID') {
-      return useSponsorBlock && store.getters.getSponsorBlockEnableSubmission &&
-        store.getters.getSponsorBlockGeneratedUserId !== ''
-    }
-  }
-
-  if (sectionType === 'return-youtube-dislike' && group === 'Return YouTube Dislike Url') {
-    return store.getters.getUseReturnYouTubeDislikes
-  }
-
-  if (sectionType === 'proxy') {
-    if (group === 'IP Block Recovery Script Path') return usingElectron
-    if ([
-      'Proxy Settings',
-      'Enable Tor / Proxy',
-      'IP Block Recovery Script Path'
-    ].includes(group)) {
-      return true
-    }
-    if (['Proxy Username', 'Proxy Password'].includes(group)) {
-      return store.getters.getUseProxy &&
-        (['http', 'https'].includes(store.getters.getProxyProtocol) ||
-          (isCapacitor && store.getters.getProxyProtocol === 'socks5'))
-    }
-    return store.getters.getUseProxy && [
-      'Proxy Protocol',
-      'Proxy Host',
-      'Proxy Port Number',
-      'Test Proxy'
-    ].includes(group)
-  }
-
-  if (sectionType === 'download') {
-    return ['Download Settings', 'Enable Downloads'].includes(group) ||
-      store.getters.getEnableDownloads
-  }
-
-  // The files that each app keeps
-  if (sectionType === 'storage') {
-    if ([
-      'Downloaded Media',
-      'Download History Records',
-      'Clear Download History Records',
-      'HTTP Cache',
-      'Clear HTTP Cache',
-      'Playback Caches',
-      'Playback URL Cache Entry Size',
-      'Clear Playback Caches'
-    ].includes(group)) {
-      return usingElectron
-    }
-    // On desktop, the browser caches are only in the chart.
-    if (['Unfinished Downloads', 'Browser Caches'].includes(group)) return isCapacitor
-    if (group === 'Delete Partial Files') return isCapacitor && !isLiteBuild
-    if (['Tab Image Cache', 'Clear Tab Image Cache'].includes(group)) return usingElectron || isCapacitor
-  }
-
-  // Only the desktop app caches video metadata.
-  if (sectionType === 'privacy' && ['Cache Video Metadata', 'Clear Video Metadata Cache'].includes(group)) {
-    return usingElectron
-  }
-
-  if (sectionType === 'external-software') {
-    if (isCapacitor) {
-      if (['yt-dlp Source', 'yt-dlp Executable Path', 'FFmpeg Source', 'FFmpeg Executable Path', 'Download FFmpeg and FFprobe', 'Update FFmpeg and FFprobe', 'Browser for Cookies', 'Browser Profile'].includes(group)) return false
-      if (['yt-dlp Channel', 'Managed Tool Updates'].includes(group)) return true
-    }
-    if (group === 'yt-dlp Channel') return store.getters.getYtDlpSource === 'managed'
-    if (group === 'Managed Tool Updates') {
-      return store.getters.getYtDlpSource === 'managed' ||
-        store.getters.getYtDlpFfmpegSource === 'managed'
-    }
-    if (group === 'yt-dlp Executable Path') return store.getters.getYtDlpSource === 'system'
-    if (group === 'FFmpeg Executable Path') return store.getters.getYtDlpFfmpegSource === 'system'
-    if (group === 'Create YouTube session') return isCapacitor
-    if (group === 'Cookie File') return store.getters.getYtDlpPlaybackAuthMode === 'file'
-    if (group === 'Cookie Uses') return store.getters.getYtDlpPlaybackAuthMode !== 'none'
-    if (group === 'Browser for Cookies' || group === 'Browser Profile') {
-      return store.getters.getYtDlpPlaybackAuthMode === 'browser'
-    }
-  }
-
-  if (sectionType === 'channel') {
-    if (mobilePlayer && group === 'Auto Save Volume') {
-      return false
-    }
-    if (['Channel Settings', 'Enable Channel Playback Settings'].includes(group)) {
-      return true
-    }
-    return store.getters.getEnableChannelSettings && [
-      'Auto Save Changes',
-      'Auto Save Playback Speed',
-      'Auto Save Video Quality',
-      'Auto Save Audio Track',
-      'Auto Save Subtitles State',
-      'Auto Save Volume'
-    ].includes(group)
-  }
-
-  if (sectionType === 'digital-wellbeing' && group === 'Silence Upload Notifications at Bedtime') {
-    return (usingElectron || (isCapacitor && !isIos)) && store.getters.getNotificationMode !== 'off'
-  }
-
-  if (sectionType === 'distraction') {
-    if (group === 'Hide Startup Splash') return usingElectron
-    if (group === 'Show Added Items') {
-      return store.getters.getChannelsHiddenParsed.length > 0 ||
-        store.getters.getVideosHiddenParsed.length > 0 ||
-        store.getters.getForbiddenTitlesParsed.length > 0
-    }
-  }
-
-  if (sectionType === 'theme') {
-    if (group === 'Always Show Mobile Search Bar') return mobilePlayer
-    // Mobile apps never blur behind dialogs and sheets, and have no scrollbar track to click.
-    if (['Modal Backdrop', 'Click Scrollbar Track to Scroll'].includes(group)) return !isCapacitor
-    if (isCapacitor && group === 'Show Progress as Notification') {
-      return false
-    }
-    // Each custom theme in the theme gallery has an edit button.
-    if (group === 'Custom Theme' && item === 'Edit Custom Theme') {
-      return store.getters.getCustomThemes.length > 0
-    }
-    if (THEME_COLOR_KEYS.includes(group)) return isThemeColorSettingShown(group, store.getters, usingElectron)
-    if (group === 'Light Theme' || group === 'Dark Theme') {
-      // The theme gallery lists light and dark themes for its current mode.
-      const baseTheme = store.getters.getBaseTheme
-      const classification = getThemeClassification(baseTheme, store.getters.getCustomThemes)
-      return classification === null || classification === (group === 'Light Theme' ? 'light' : 'dark')
-    }
-    if (['Move Downloads to App Header', 'Move Settings to App Header', 'UI Scale'].includes(group)) {
-      return usingElectron || isCapacitor
-    }
-    if (['Show Tab Icons', 'Show Tab Previews', 'Tab Width'].includes(group)) {
-      return usingElectron || isCapacitor
-    }
-    if ([
-      'Use Custom Title Bar',
-      'Disable Smooth Scrolling',
-      'Toggle Playback With Tab Icon',
-      'Switch Tabs on Mouse Release',
-      'Switch Tabs With Mouse Wheel',
-      'Show New Tab Button Next to Tabs',
-      'Tab Layout',
-      'Tab Loading Indicator',
-      'Vertical Tab Height',
-      'Load Missing Tab Icons'
-    ].includes(group)) {
-      return usingElectron && (
-        group !== 'Load Missing Tab Icons' || store.getters.getShowTabIcons
-      )
-    }
-  }
-
-  // Player controls that iOS lacks, and casting, which needs the app.
-  if (sectionType === 'player-control-labels' && isIos && group === 'Volume Boost') {
-    return false
-  }
-
-  // Screen orientation only changes in the mobile apps.
-  if (sectionType === 'player-control-labels' && !isCapacitor && group === 'Rotate Screen') {
-    return false
-  }
-
-  if (sectionType === 'player' && isIos && [
-    'Normalize Loudness',
-    'Mono Audio',
-    'Skip Silence',
-    'Enable Skip Silence by Default',
-    'Enable Google Cast',
-    'Enable FCast',
-  ].includes(group)) {
-    return false
-  }
-
-  if (sectionType === 'player' && !usingElectron && !isCapacitor && [
-    'Enable Google Cast',
-    'Enable FCast',
-    'Enable DLNA Casting',
-    'Keep Playing After Leaving Video',
-  ].includes(group)) {
-    return false
-  }
-
-  if (sectionType === 'player' && isCapacitor && group === 'Automatically Open Chapters') {
-    return false
-  }
-
-  if (sectionType === 'player-controls' && mobilePlayer && group === 'Center Play Button') {
-    return false
-  }
-
-  if (sectionType === 'player-controls' && !usingElectron && !isCapacitor && group === 'Cast To') {
-    return false
-  }
-
-  if (sectionType === 'player' && mobilePlayer && [
-    'Default Volume',
-    'Remember Volume',
-    'Scroll Volume Over Video Player',
-    'Video Volume Interval',
-  ].includes(group)) {
-    return false
-  }
-
-  if (sectionType === 'player' && [
-    'Ignore System Rotation Lock for Fullscreen',
-    'Keep Status Bar Hidden in Fullscreen',
-    'Picture in Picture Buttons',
-    'Quality Limit on Metered Networks',
-    'Quality Limit While Roaming',
-    'Ignore Headphone Controls',
-  ].includes(group)) {
-    return isCapacitor && !isIos
-  }
-
-  // Only Android reports metered networks, and iOS keeps no metadata of RSS episodes.
-  if (sectionType === 'yt-dlp-streaming' && group === 'Pause Preloading on Metered Networks') {
-    return isCapacitor && !isIos
-  }
-  if (sectionType === 'yt-dlp-streaming' && group === 'Upcoming RSS Episodes to Preload') {
-    return !isIos
-  }
-
-  // Shaka offers side double taps wherever there is a touch screen.
-  if (sectionType === 'player' && group === 'Double-Tap the Sides to Skip') {
-    return isCapacitor || touchScreen
-  }
-
-  if (sectionType === 'player' && !mobilePlayer && [
-    'Swipe Up or Down to Enter or Exit Fullscreen',
-    'Swipe Left or Right to Seek in Fullscreen',
-    'Show Swipe to Seek Preview',
-    'Double-Tap With Two Fingers to Skip Chapters',
-  ].includes(group)) {
-    return false
-  }
-
-  if (sectionType === 'player' && !isCapacitor && [
-    'Rotate Wide Videos to Landscape in Fullscreen',
-    'Swipe Gestures',
-    'Continue Playback When Screen Is Locked',
-    'Switch to Audio in Background',
-    'Pause When Headphones Disconnect',
-  ].includes(group)) {
-    return false
-  }
-
-  if (sectionType === 'password') {
-    const hasStoredPassword = store.getters.getSettingsPassword !== ''
-    if (group === 'Remove Password') return hasStoredPassword
-    if (['Set Password To Prevent Access', 'Set Password'].includes(group)) {
-      return !hasStoredPassword
-    }
-  }
-
-  return true
-}
-
 // Color settings of the theme gallery, which only shows those of the themes in use
 const THEME_COLOR_KEYS = [
   'Main Color Theme',
@@ -872,6 +344,372 @@ const THEME_COLOR_KEYS = [
   'Material Wallpaper Colors',
   'Material System Accent Color'
 ]
+
+/**
+ * @typedef {object} SettingsSearchContext
+ * @property {Record<string, any>} getters
+ * @property {boolean} usingElectron
+ * @property {boolean} isCapacitor
+ * @property {boolean} isIos
+ * @property {boolean} phoneLayout
+ * @property {boolean} capacitorTabletLayout
+ * @property {boolean} supportsLocalApi
+ * @property {boolean} supportsAutoPictureInPictureMinimize
+ * @property {boolean} touchScreen
+ * @property {boolean} mobilePlayer
+ */
+
+/** @typedef {(context: SettingsSearchContext, item: string | undefined, group: string) => boolean} VisibilityRule */
+
+const always = () => true
+const never = () => false
+const onDesktop = ({ usingElectron }) => usingElectron
+const inMobileApp = ({ isCapacitor }) => isCapacitor
+const outsideMobileApps = ({ isCapacitor }) => !isCapacitor
+const inApp = ({ usingElectron, isCapacitor }) => usingElectron || isCapacitor
+const onAndroid = ({ isCapacitor, isIos }) => isCapacitor && !isIos
+const outsideIos = ({ isIos }) => !isIos
+// The desktop main process or the Android background worker
+const onDesktopOrAndroid = context => context.usingElectron || onAndroid(context)
+const withLocalApi = ({ supportsLocalApi }) => supportsLocalApi
+const withMobilePlayer = ({ mobilePlayer }) => mobilePlayer
+const withDesktopPlayer = ({ mobilePlayer }) => !mobilePlayer
+// Items from other platforms open through yt-dlp
+const withOtherPlatforms = context => inApp(context) && !isLiteBuild
+const withNotifications = ({ getters }) => getters.getNotificationMode !== 'off'
+// The apps notify only while notifications are on
+const withNotificationsInApp = context => !inApp(context) || withNotifications(context)
+const withMediaDownloads = ({ getters }) => !isLiteBuild && getters.getEnableDownloads
+const withThumbnailSaving = ({ getters }) => getters.getEnableThumbnailSaving
+const withSponsorBlock = ({ getters }) => getters.getUseSponsorBlock
+const withProxy = ({ getters }) => getters.getUseProxy
+const withRemovedVideos = ({ usingElectron, getters }) => (
+  usingElectron && getters.getTrackRemovedVideos && getters.getEnableVideoMetadataCache
+)
+const whileSyncEnabled = ({ getters }) => getters.getSyncServerEnabled
+const whileSyncDisconnected = ({ getters }) => getters.getSyncServerEnabled && getters.getSyncServerToken === ''
+const whileSyncConnected = ({ getters }) => getters.getSyncServerEnabled && getters.getSyncServerToken !== ''
+const withEnhancedSync = context => whileSyncConnected(context) && inApp(context) && context.getters.getSyncServerPrivacyMode === 'enhanced'
+
+/**
+ * The account settings only show once signed in, and Sign In only before.
+ * @param {string} title
+ * @param {(getters: Record<string, any>) => boolean} isSignedIn
+ */
+const accountRules = (title, isSignedIn) => ({
+  [title]: always,
+  'Sign In': ({ getters }) => !isSignedIn(getters),
+  '*': ({ getters }) => isSignedIn(getters)
+})
+
+/**
+ * @param {string[]} groups
+ * @param {VisibilityRule} rule
+ * @returns {Record<string, VisibilityRule>}
+ */
+const each = (groups, rule) => Object.fromEntries(groups.map(group => [group, rule]))
+
+/**
+ * When a source's messages show, by source type and top-level message key.
+ * `*` is the rule for the other messages of the source, which always show without one.
+ * @type {Record<string, Record<string, VisibilityRule>>}
+ */
+const VISIBILITY_RULES = {
+  'youtube-account': accountRules('YouTube Account Settings', isSignedInToYouTube),
+  'twitch-account': accountRules('Twitch Account Settings', getters => typeof getters.getTwitchAccount?.accessToken === 'string'),
+  'odysee-account': accountRules('Odysee Account Settings', getters => typeof getters.getOdyseeAccount?.accessToken === 'string'),
+  subscription: {
+    'Refresh Subscriptions While App Is Closed': onDesktopOrAndroid,
+    'Notify About New Uploads': context => onDesktopOrAndroid(context) && withNotifications(context),
+    'Notify About Inactive Channels': withNotificationsInApp,
+    // Uses the local API's channel pages
+    ...each(['Faster Subscription Refresh', 'Show Collaborations From Other Channels'], withLocalApi),
+    // The settings for other platforms show while the user uses them
+    Platforms: (context, item) => {
+      const disabledPlatforms = normalizeDisabledPlatforms(context.getters.getDisabledPlatforms)
+      const enabledPlatforms = PLATFORM_METADATA.filter(platform => !disabledPlatforms.includes(platform.id))
+      if (!withOtherPlatforms(context) || enabledPlatforms.length === 0) return false
+      if (item === 'Enable Twitch Page') return !disabledPlatforms.includes('twitch')
+      if (item === 'Notify When Live') return enabledPlatforms.some(platform => platform.liveNotifications) && withNotifications(context)
+      return item !== 'PeerTube Search Server' || !disabledPlatforms.includes('peertube')
+    },
+    ...each(['RSS Feeds', 'Enable RSS Feeds'], withOtherPlatforms),
+    ...each(['Manage RSS Feeds', 'RSS Feeds Auto Refresh Interval'], context => withOtherPlatforms(context) && context.getters.getEnableRssFeeds === true),
+    // The desktop app finds removed videos in its video metadata cache.
+    'Track Removed Videos': onDesktop,
+    ...each(['Show Removed Videos', 'Keep Removed Videos For', 'Check Older Videos'], withRemovedVideos),
+    'Notify About Removed Videos': context => withRemovedVideos(context) && withNotifications(context)
+  },
+  player: {
+    'Voice-over Translation': outsideIos,
+    // A TV remote moves the focus with its navigation keys, so TV hides this
+    'Navigation Keys Follow Focus': ({ getters }) => !getters.getTelevision,
+    // The link to the Notes page shows while notes are on
+    'Timestamp Notes': ({ getters }, item) => item === 'Enable' || getters.getEnableTimestampNotes === true,
+    Screenshot: (context, item) => {
+      if (item === 'Enable') return true
+      if (!context.getters.getEnableScreenshot) return false
+      const mode = context.getters.getScreenshotMode
+      if (['Folder Label', 'Folder Button'].includes(item)) return inApp(context) && mode === 'default_folder'
+      return item === 'Mode' || (['Format Label', 'Quality Label', 'File Name Label'].includes(item) && mode !== 'clipboard')
+    },
+    ...each(['Normalize Loudness', 'Mono Audio', 'Skip Silence', 'Enable Skip Silence by Default'], outsideIos),
+    ...each(['Enable Google Cast', 'Enable FCast'], onDesktopOrAndroid),
+    ...each(['Enable DLNA Casting', 'Keep Playing After Leaving Video'], inApp),
+    'Automatically Open Chapters': outsideMobileApps,
+    ...each(['Default Volume', 'Remember Volume', 'Scroll Volume Over Video Player', 'Video Volume Interval'], withDesktopPlayer),
+    ...each([
+      'Ignore System Rotation Lock for Fullscreen',
+      'Keep Status Bar Hidden in Fullscreen',
+      'Picture in Picture Buttons',
+      'Quality Limit on Metered Networks',
+      'Quality Limit While Roaming',
+      'Ignore Headphone Controls'
+    ], onAndroid),
+    // Shaka offers side double taps wherever there is a touch screen.
+    'Double-Tap the Sides to Skip': ({ isCapacitor, touchScreen }) => isCapacitor || touchScreen,
+    ...each([
+      'Swipe Up or Down to Enter or Exit Fullscreen',
+      'Swipe Left or Right to Seek in Fullscreen',
+      'Show Swipe to Seek Preview',
+      'Double-Tap With Two Fingers to Skip Chapters'
+    ], withMobilePlayer),
+    ...each([
+      'Rotate Wide Videos to Landscape in Fullscreen',
+      'Swipe Gestures',
+      'Continue Playback When Screen Is Locked',
+      'Switch to Audio in Background',
+      'Pause When Headphones Disconnect'
+    ], inMobileApp)
+  },
+  'player-controls': {
+    'Center Play Button': withDesktopPlayer,
+    'Cast To': inApp
+  },
+  'player-control-labels': {
+    'Volume Boost': outsideIos,
+    // Screen orientation only changes in the mobile apps.
+    'Rotate Screen': inMobileApp
+  },
+  // Only Android reports metered networks, and iOS keeps no metadata of RSS episodes.
+  'yt-dlp-streaming': {
+    'Pause Preloading on Metered Networks': onAndroid,
+    'Upcoming RSS Episodes to Preload': outsideIos
+  },
+  'thumbnail-saving': {
+    Example: never,
+    ...each(['Thumbnail Saving', 'Enable'], always),
+    Folder: context => withThumbnailSaving(context) && !context.isIos,
+    '*': withThumbnailSaving
+  },
+  // Shown with media downloads, or with thumbnail saving when those are off
+  'automatic-downloads': {
+    // Android picks its conditions from a select, and the other apps only offer charging.
+    'Automatic Download Conditions': context => withMediaDownloads(context) && onAndroid(context),
+    'Automatic Downloads Require Charging': context => withMediaDownloads(context) && !context.isCapacitor,
+    '*': context => !context.isIos && (withMediaDownloads(context) || withThumbnailSaving(context))
+  },
+  'download-templates': { '*': withMediaDownloads },
+  download: {
+    ...each(['Download Settings', 'Enable Downloads'], always),
+    '*': ({ getters }) => getters.getEnableDownloads
+  },
+  'general-sections': {
+    'System Notifications': inApp,
+    'Notify About': withNotificationsInApp
+  },
+  // Like NavigationCustomizer, only the phone layout offers the history buttons.
+  navigation: {
+    'Phone History Buttons': ({ isCapacitor, capacitorTabletLayout, getters }) => isCapacitor && !capacitorTabletLayout && !getters.getTvLayout
+  },
+  general: {
+    // Servers with their own Invidious server always use it
+    ...each([
+      'Current Invidious Instance',
+      'Invidious Instance Username',
+      'Invidious Instance Password',
+      'View all Invidious instance information',
+      'Set Current Instance as Default',
+      'Clear Default Instance'
+    ], ({ getters }) => !process.env.SELF_HOSTED_INVIDIOUS && usesInvidiousInstance(getters.getBackendPreference, getters.getBackendFallback)),
+    'Yattee Server': ({ getters }) => getters.getBackendPreference === 'yattee',
+    'Grid Columns': ({ getters }, item) => getters[item === 'Playlist Grid Columns' ? 'getPlaylistViewType' : 'getListType'] === 'grid',
+    'Thumbnail Swipe Gestures': ({ isCapacitor, phoneLayout, touchScreen }) => isCapacitor || phoneLayout || touchScreen,
+    'Extra Thumbnail Action Button': ({ isCapacitor, phoneLayout }) => !isCapacitor && !phoneLayout,
+    'Platforms You Use': withOtherPlatforms,
+    'Stream Extraction Method': onDesktopOrAndroid,
+    ...each([
+      'Notifications',
+      'Automatically switch stream extraction methods',
+      'Enable Tabs',
+      'New Tab Position',
+      'Tab Close Focus',
+      'Startup Behavior',
+      'Remember Tab Navigation History',
+      'Confirm Before'
+    ], inApp),
+    ...each(['Swipe to refresh', 'Ignore System Haptics Setting'], onAndroid),
+    ...each(['Mobile Layout', 'Haptic Feedback', 'Share Menu Playlist'], inMobileApp),
+    'Vim Navigation': ({ getters }) => !getters.getTelevision,
+    'Taskbar Media Buttons': ({ usingElectron }) => usingElectron && process.platform === 'win32',
+    'System Tray': ({ usingElectron, supportsAutoPictureInPictureMinimize }, item) => (
+      usingElectron && (item !== 'Minimize to Tray' || supportsAutoPictureInPictureMinimize)
+    ),
+    // Matches the options that the Confirm before list shows
+    'Confirmation Options': (context, item) => (
+      ['Closing App', 'Closing Tabs', 'Loading Tabs', 'Unloading Tabs'].includes(item) ? inApp(context) : context.usingElectron
+    ),
+    ...each(['Open Deep Links In New Window', 'Close Window With Last Tab', 'Switch to New Tabs'], onDesktop),
+    ...each(['Fallback to Non-Preferred Backend on Failure', 'Always Use Backup Media Server', 'Built-in Streams'], withLocalApi),
+    'Reply Notifications': context => inApp(context) && withNotifications(context),
+    'Watched Comments': context => inApp(context) && withNotifications(context) && context.getters.getCommentReplyNotifications,
+    'Avoid translation': ({ supportsLocalApi, getters }) => supportsLocalApi && (getters.getBackendPreference === 'local' || getters.getBackendFallback)
+  },
+  sync: {
+    ...each(['Sync Settings', 'Enable Sync'], always),
+    ...each(['Privacy Passphrase', 'Log In', 'Register'], whileSyncDisconnected),
+    ...each(['Sync Automatically', 'Profiles', 'Sync Now', 'Disconnect', 'Delete Account'], whileSyncConnected),
+    'Move Sync Now to App Header': context => whileSyncConnected(context) && !context.getters.getSyncServerAutoSync,
+    'Open Tabs': withEnhancedSync,
+    'Use Shared Tabs': context => withEnhancedSync(context) && context.getters.getSyncServerSyncSessions,
+    '*': whileSyncEnabled
+  },
+  'external-player': each(['Custom External Player Executable', 'Custom External Player Arguments'], ({ getters }) => externalPlayerShown(getters)),
+  'sponsor-block': {
+    'SponsorBlock API Url (Default is https://sponsor.ajay.app)': ({ getters }) => (
+      getters.getUseSponsorBlock || getters.getUseDeArrowTitles || getters.getUseDeArrowThumbnails
+    ),
+    ...each([
+      'Enable SponsorBlock Submission',
+      'Excluded Channels',
+      'Notify when sponsor segment is skipped',
+      'Skip notification timeout',
+      'Segment Categories',
+      'Color Palette',
+      'Skip Options',
+      'Category Color',
+      'Custom Color'
+    ], withSponsorBlock),
+    'SponsorBlock Private User ID (optional)': context => withSponsorBlock(context) && context.getters.getSponsorBlockEnableSubmission,
+    'Generated SponsorBlock User ID': never,
+    'Reveal Generated User ID': context => (
+      withSponsorBlock(context) && context.getters.getSponsorBlockEnableSubmission && context.getters.getSponsorBlockGeneratedUserId !== ''
+    )
+  },
+  'return-youtube-dislike': {
+    'Return YouTube Dislike Url': ({ getters }) => getters.getUseReturnYouTubeDislikes
+  },
+  proxy: {
+    'IP Block Recovery Script Path': onDesktop,
+    ...each(['Proxy Settings', 'Enable Tor / Proxy'], always),
+    ...each(['Proxy Username', 'Proxy Password'], ({ isCapacitor, getters }) => (
+      getters.getUseProxy && ['http', 'https', ...isCapacitor ? ['socks5'] : []].includes(getters.getProxyProtocol)
+    )),
+    ...each(['Proxy Protocol', 'Proxy Host', 'Proxy Port Number', 'Test Proxy'], withProxy),
+    '*': never
+  },
+  // The files that each app keeps
+  storage: {
+    ...each([
+      'Downloaded Media',
+      'Download History Records',
+      'Clear Download History Records',
+      'HTTP Cache',
+      'Clear HTTP Cache',
+      'Playback Caches',
+      'Playback URL Cache Entry Size',
+      'Clear Playback Caches'
+    ], onDesktop),
+    // On desktop, the browser caches are only in the chart.
+    ...each(['Unfinished Downloads', 'Browser Caches'], inMobileApp),
+    'Delete Partial Files': ({ isCapacitor }) => isCapacitor && !isLiteBuild,
+    ...each(['Tab Image Cache', 'Clear Tab Image Cache'], inApp)
+  },
+  // Only the desktop app caches video metadata.
+  privacy: each(['Cache Video Metadata', 'Clear Video Metadata Cache'], onDesktop),
+  'external-software': {
+    'yt-dlp Channel': ({ isCapacitor, getters }) => isCapacitor || getters.getYtDlpSource === 'managed',
+    'Managed Tool Updates': ({ isCapacitor, getters }) => (
+      isCapacitor || getters.getYtDlpSource === 'managed' || getters.getYtDlpFfmpegSource === 'managed'
+    ),
+    ...each(['yt-dlp Source', 'FFmpeg Source'], outsideMobileApps),
+    'yt-dlp Executable Path': ({ isCapacitor, getters }) => !isCapacitor && getters.getYtDlpSource === 'system',
+    'FFmpeg Executable Path': ({ isCapacitor, getters }) => !isCapacitor && getters.getYtDlpFfmpegSource === 'system',
+    'Create YouTube session': inMobileApp,
+    'Cookie File': ({ getters }) => getters.getYtDlpPlaybackAuthMode === 'file',
+    'Cookie Uses': ({ getters }) => getters.getYtDlpPlaybackAuthMode !== 'none',
+    ...each(['Browser for Cookies', 'Browser Profile'], ({ isCapacitor, getters }) => !isCapacitor && getters.getYtDlpPlaybackAuthMode === 'browser')
+  },
+  channel: {
+    ...each(['Channel Settings', 'Enable Channel Playback Settings'], always),
+    ...each([
+      'Auto Save Changes',
+      'Auto Save Playback Speed',
+      'Auto Save Video Quality',
+      'Auto Save Audio Track',
+      'Auto Save Subtitles State'
+    ], ({ getters }) => getters.getEnableChannelSettings),
+    'Auto Save Volume': ({ mobilePlayer, getters }) => !mobilePlayer && getters.getEnableChannelSettings
+  },
+  'digital-wellbeing': {
+    'Silence Upload Notifications at Bedtime': context => onDesktopOrAndroid(context) && withNotifications(context)
+  },
+  distraction: {
+    'Hide Startup Splash': onDesktop,
+    'Show Added Items': ({ getters }) => [getters.getChannelsHiddenParsed, getters.getVideosHiddenParsed, getters.getForbiddenTitlesParsed].some(items => items.length > 0)
+  },
+  theme: {
+    'Always Show Mobile Search Bar': withMobilePlayer,
+    // Mobile apps never blur behind dialogs and sheets, and have no scrollbar track to click.
+    ...each(['Modal Backdrop', 'Click Scrollbar Track to Scroll', 'Show Progress as Notification'], outsideMobileApps),
+    // Each custom theme in the theme gallery has an edit button.
+    'Custom Theme': ({ getters }, item) => item !== 'Edit Custom Theme' || getters.getCustomThemes.length > 0,
+    ...each(THEME_COLOR_KEYS, ({ getters, usingElectron }, _item, group) => isThemeColorSettingShown(group, getters, usingElectron)),
+    // The theme gallery lists light and dark themes for its current mode.
+    ...each(['Light Theme', 'Dark Theme'], ({ getters }, _item, group) => {
+      const classification = getThemeClassification(getters.getBaseTheme, getters.getCustomThemes)
+      return classification === null || classification === (group === 'Light Theme' ? 'light' : 'dark')
+    }),
+    ...each([
+      'Move Downloads to App Header',
+      'Move Settings to App Header',
+      'UI Scale',
+      'Show Tab Icons',
+      'Show Tab Previews',
+      'Tab Width'
+    ], inApp),
+    ...each([
+      'Use Custom Title Bar',
+      'Disable Smooth Scrolling',
+      'Toggle Playback With Tab Icon',
+      'Switch Tabs on Mouse Release',
+      'Switch Tabs With Mouse Wheel',
+      'Show New Tab Button Next to Tabs',
+      'Tab Layout',
+      'Tab Loading Indicator',
+      'Vertical Tab Height'
+    ], onDesktop),
+    'Load Missing Tab Icons': ({ usingElectron, getters }) => usingElectron && getters.getShowTabIcons
+  },
+  password: {
+    'Remove Password': ({ getters }) => getters.getSettingsPassword !== '',
+    ...each(['Set Password To Prevent Access', 'Set Password'], ({ getters }) => getters.getSettingsPassword === '')
+  }
+}
+
+function isSettingsSearchMessageVisible(sectionType, [group, item], options) {
+  const { store, isCapacitor = false, isLinuxWayland } = options
+  const rules = VISIBILITY_RULES[sectionType]
+  const rule = rules?.[group] ?? rules?.['*'] ?? always
+  return rule({
+    isCapacitor,
+    supportsAutoPictureInPictureMinimize: !isLinuxWayland,
+    touchScreen: hasTouchScreen(),
+    mobilePlayer: isCapacitor || isMobileWeb,
+    ...options,
+    getters: store.getters
+  }, item, group)
+}
 
 /**
  * Like the theme gallery, shows the color settings that the light or dark

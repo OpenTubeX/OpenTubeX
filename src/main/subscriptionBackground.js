@@ -135,10 +135,8 @@ export function createSubscriptionBackgroundService(userDataPath, { onUploads, o
 
   // Restart after crashes, without requiring a renderer to reconfigure the job.
   const timer = setInterval(() => {
-    if (!worker && configuration?.enabled && !stopped) {
-      call('configure', configuration).then(() => call('background', background && net.isOnline())).catch(error => console.error(error))
-    } else if (worker && configuration?.enabled && background) {
-      call('background', net.isOnline()).catch(error => console.error(error))
+    if (configuration?.enabled && (background || !worker)) {
+      call('background', background && net.isOnline()).catch(error => console.error(error))
     }
   }, 30000)
 
@@ -147,7 +145,8 @@ export function createSubscriptionBackgroundService(userDataPath, { onUploads, o
     async configure(value) {
       configuration = value
       if (!worker && !value.enabled) return
-      await call('configure', value)
+      // A new worker starts with the configuration.
+      if (worker) await call('configure', value)
       await call('background', background && value.enabled && net.isOnline())
       if (configuration === value && !value.enabled && pending.size === 0) stopWorker()
     },

@@ -5,6 +5,7 @@ import { HistoryRepairUnavailableError, parseHistoryRepairPlayer, parseHistoryRe
 import { ytDlp } from './ytDlp'
 import { getLocalHistoryMetadata } from './api/local'
 import { getInvidiousHistoryMetadata } from './api/invidious'
+import { hasConfiguredRestrictedPlaybackAuthentication } from './restricted-playback'
 import { supportsYtDlp } from './ytDlpCapabilities'
 
 export const metadataRepairBusy = ref(false)
@@ -19,13 +20,7 @@ export function createRepairState() {
 
 export const historyRepairState = createRepairState()
 
-export const repairCookiesConfigured = computed(() => {
-  if (!supportsYtDlp) return false
-  const getters = store.getters
-  return getters.getYtDlpPlaybackAuthMode === 'file'
-    ? !!getters.getYtDlpPlaybackCookiesPath?.trim()
-    : process.env.IS_ELECTRON && getters.getYtDlpPlaybackAuthMode === 'browser' && !!getters.getYtDlpPlaybackCookiesBrowser?.trim()
-})
+export const repairCookiesConfigured = computed(() => hasConfiguredRestrictedPlaybackAuthentication(store.getters, supportsYtDlp))
 
 let controller
 
@@ -85,8 +80,6 @@ export async function runMetadataRepair(state, { useCookies = false, ...options 
     metadataRepairBusy.value = false
   }
 }
-
-export const cancelHistoryRepair = cancelMetadataRepair
 
 export function startHistoryRepair({ useCookies = false } = {}) {
   return runMetadataRepair(historyRepairState, {

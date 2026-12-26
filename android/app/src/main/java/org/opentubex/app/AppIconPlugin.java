@@ -134,10 +134,8 @@ public class AppIconPlugin extends Plugin {
     @PluginMethod
     public void getName(PluginCall call) {
         try {
-            JSObject result = new JSObject();
-            result.put("value", current(getContext()));
-            result.put("variant", getContext().getString(R.string.app_icon_variant));
-            call.resolve(result);
+            call.resolve(new JSObject().put("value", current(getContext()))
+                .put("variant", getContext().getString(R.string.app_icon_variant)));
         } catch (Exception error) {
             call.reject("Unable to read app icon", error);
         }

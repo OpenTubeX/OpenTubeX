@@ -19,7 +19,6 @@
         />
       </FtStatusMessage>
       <PlatformResultList
-        appear
         :results="results"
       />
       <!-- After a failed page, the button tries again -->

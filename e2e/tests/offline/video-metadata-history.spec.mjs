@@ -1,6 +1,6 @@
 import { once } from 'node:events'
 import { existsSync } from 'node:fs'
-import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -344,7 +344,7 @@ test('stores and presents every previous metadata version', async ({ app, page }
   }
 })
 
-test('measures a linked cache after clearing and refilling it', async () => {
+test('keeps a linked cache beside its target after clearing and refilling it', async () => {
   const external = await mkdtemp(path.join(tmpdir(), 'opentubex-linked-cache-'))
   const userDataDir = await createUserDataDir({ settings: WATCH_PAGE_SEED })
   let electronApp
@@ -353,18 +353,16 @@ test('measures a linked cache after clearing and refilling it', async () => {
     await symlink(path.join(external, 'video-metadata-cache.db'), path.join(userDataDir, 'video-metadata-cache.db'))
     const launched = await launchApp(userDataDir)
     electronApp = launched.electronApp
-    const size = await launched.page.evaluate(async () => {
+    await launched.page.evaluate(async () => {
       const cache = window.ftElectron.videoMetadataCache
       const metadata = { videoId: 'linked00001', title: 'Linked', description: 'Linked cache', thumbnailUrl: '', observedAt: Date.now() }
       await cache.update(metadata)
       // Clearing removes the link's target; the refilled cache stays beside it.
       await cache.clear()
       await cache.update(metadata)
-      return cache.getSize()
     })
-    expect(existsSync(path.join(external, 'video-metadata-cache.sqlite'))).toBe(true)
+    expect((await stat(path.join(external, 'video-metadata-cache.sqlite'))).size).toBeGreaterThan(0)
     expect(existsSync(path.join(userDataDir, 'video-metadata-cache.sqlite'))).toBe(false)
-    expect(size).toBeGreaterThan(0)
   } finally {
     await electronApp?.close()
     await rm(userDataDir, { recursive: true, force: true })

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { findPlatformChannel } from '../../src/platforms/index.js'
-import { getExternalUrlRoute, isExternalMediaUrl, isYouTubeMediaUrl, shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrl.js'
+import { getExternalUrlRoute } from '../../src/renderer/helpers/externalMediaUrl.js'
+import { isExternalMediaUrl, isYouTubeMediaUrl, shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrlChecks.js'
 
 test('accepts only web media URLs without embedded credentials', () => {
   assert.equal(isExternalMediaUrl('https://example.org/video'), true)

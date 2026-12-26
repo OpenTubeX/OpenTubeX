@@ -61,10 +61,10 @@ public class SubscriptionRefreshStateTest {
 
         assertFalse(state.update("stale", 50));
         assertFalse(state.finish("stale"));
-        assertEquals(0, state.snapshot("current").progress);
+        assertEquals(0, state.snapshot("current").progress());
 
         assertTrue(state.update("current", 42));
-        assertEquals(42, state.snapshot("current").progress);
+        assertEquals(42, state.snapshot("current").progress());
         assertTrue(state.finish("current"));
         assertNull(state.snapshot("current"));
     }
@@ -75,9 +75,9 @@ public class SubscriptionRefreshStateTest {
         state.begin("refresh", "Refreshing subscriptions", "Cancel");
 
         assertTrue(state.update("refresh", -5));
-        assertEquals(0, state.snapshot("refresh").progress);
+        assertEquals(0, state.snapshot("refresh").progress());
         assertTrue(state.update("refresh", 130));
-        assertEquals(100, state.snapshot("refresh").progress);
+        assertEquals(100, state.snapshot("refresh").progress());
     }
 
     @Test
@@ -87,8 +87,8 @@ public class SubscriptionRefreshStateTest {
         state.begin("second", "Refreshing shorts", "Cancel");
 
         assertNull(state.snapshot("first"));
-        assertEquals("Refreshing shorts", state.snapshot("second").title);
-        assertEquals("Cancel", state.snapshot("second").cancelLabel);
+        assertEquals("Refreshing shorts", state.snapshot("second").title());
+        assertEquals("Cancel", state.snapshot("second").cancelLabel());
     }
 
     @Test
@@ -106,6 +106,6 @@ public class SubscriptionRefreshStateTest {
         }
 
         assertEquals(100, notificationUpdates);
-        assertEquals(100, state.snapshot("refresh").progress);
+        assertEquals(100, state.snapshot("refresh").progress());
     }
 }

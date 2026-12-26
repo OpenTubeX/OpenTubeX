@@ -77,11 +77,8 @@
   padding-inline: 12px;
 }
 
-.optionSection h3 {
-  font-size: 1rem;
+.advancedDownloadOptions :deep(h3) {
   letter-spacing: -0.01em;
-  margin-block: 0 12px;
-  margin-inline: 0;
 }
 
 .templateControls {
@@ -104,15 +101,7 @@
   inline-size: 100%;
 }
 
-.downloadOptions :deep(.ft-input-component:has(.inputIndicators > *)) {
-  box-sizing: border-box;
-  min-inline-size: 0;
-  inline-size: calc(100% - 40px);
-  margin-inline-end: 40px;
-}
-
-.optionGrid,
-.toggleGrid {
+.optionGrid {
   align-items: start;
   display: grid;
   gap: 16px;
@@ -121,57 +110,6 @@
 
 .optionGrid > :deep(.select) {
   inline-size: 100%;
-}
-
-.segmentGrid {
-  align-items: center;
-  display: grid;
-  gap: 12px;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  inline-size: min(500px, 100%);
-  margin-inline: auto;
-}
-
-.segmentGrid > :deep(.ft-input-component) {
-  min-inline-size: 0;
-  inline-size: 100%;
-  margin-inline: 0;
-}
-
-.timeRangeSeparator {
-  margin-block-start: 7px;
-}
-
-.timeRangeSeparator::before {
-  content: '–';
-}
-
-.centeredToggle {
-  display: flex;
-  justify-content: center;
-  margin-block-start: 16px;
-}
-
-.centeredToggle > :deep(.switch-ctn) {
-  inline-size: auto;
-}
-
-.sponsorCategories {
-  display: grid;
-  gap: 2px 18px;
-  grid-template-columns: repeat(2, minmax(0, max-content));
-  inline-size: fit-content;
-  max-inline-size: 100%;
-  margin-block-start: 0;
-  margin-inline: auto;
-}
-
-.sponsorCategories :deep(.checkboxTitle) {
-  grid-column: 1 / -1;
-}
-
-.disabledOptions {
-  opacity: 0.4;
 }
 
 .videoSelection .optionSection {
@@ -329,8 +267,7 @@
   }
 
   .optionGrid,
-  .toggleGrid,
-  .sponsorCategories {
+  .advancedDownloadOptions :deep(:is(.toggleGrid, .sponsorCategories)) {
     grid-template-columns: 1fr;
   }
 }
@@ -372,7 +309,7 @@
   }
 
   .optionGrid,
-  .toggleGrid {
+  .advancedDownloadOptions :deep(.toggleGrid) {
     grid-template-columns: minmax(0, 1fr);
   }
 }

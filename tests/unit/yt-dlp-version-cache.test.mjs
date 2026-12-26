@@ -72,3 +72,28 @@ test('finds an already suffixed Windows executable name before appending extensi
   assert.equal(await getYtDlpVersion('yt-dlp'), '2026.04.04', 'a bare name still resolves to the .exe')
   assert.equal(calls.length, 2, 'both spellings are cached after their first probe')
 })
+
+test('a tool check only cancels an earlier one of the same window', async () => {
+  const { promise: answered, resolve: answer } = Promise.withResolvers()
+  const { handleYtDlpGetInfo } = await loadModule('src/main/ytDlpBinaries.js', {
+    __dirname: '/app',
+    BrowserWindow: { fromWebContents: () => ({ isDestroyed: () => false, isVisible: () => true }) },
+    existsSync: () => true,
+    resolveExecutable: async (_sourceSetting, _pathSetting, name) => ({ source: 'managed', executable: `/managed/${name}` }),
+    resolveFfprobeExecutable: async () => ({ source: 'managed', executable: '/managed/ffprobe' }),
+    execFileAsync: async (executable, _args, { signal }) => {
+      await answered
+      signal.throwIfAborted()
+      return { stdout: `${executable.replace('/managed/', '')} version 8.0` }
+    }
+  }, { shallow: true })
+  const check = id => handleYtDlpGetInfo({ sender: { id } }, { ytDlpSource: 'managed', ffmpegSource: 'managed' })
+
+  const checks = [check(1), check(2), check(2)]
+  await new Promise(resolve => setImmediate(resolve))
+  answer()
+  const [otherWindow, superseded, latest] = await Promise.all(checks)
+  assert.equal(otherWindow?.ffprobe.version, '8.0')
+  assert.equal(superseded, null)
+  assert.equal(latest?.ffprobe.version, '8.0')
+})

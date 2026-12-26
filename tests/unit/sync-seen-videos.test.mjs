@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { reactive } from 'vue'
 import * as seenSync from '../../src/renderer/helpers/subscription-seen-videos.js'
 import * as seenData from '../../src/subscriptionSeenVideos.js'
 import * as seenMarks from '../../src/seenMarks.js'
@@ -13,6 +14,10 @@ const loadSettingActions = async stand => (await loadModule('src/renderer/store/
 /** The most marks a saved list has. The next one evicts down to the limit. */
 const FULL_LIST_SIZE = seenData.MAX_SUBSCRIPTION_SEEN_VIDEOS + seenMarks.SEEN_MARKS_EVICTION_MARGIN
 const seenVideos = { ...seenSync, ...seenData, ...postData, ...seenMarks, ...seenState }
+const videoMarks = marks => seenState.seenMarksState(seenData.SEEN_VIDEO_MARKS, marks)
+const postMarks = marks => seenState.seenMarksState(postData.SEEN_POST_MARKS, marks)
+/** The cached videos of a channel as the feeds show them with seen marks. */
+const shownVideos = (cache, marks) => seenSync.applySubscriptionSeenVideosToCache(reactive(cache), videoMarks(marks)).channel.videos
 
 test('marking a community post as seen records a durable mark for sync', async () => {
   const fixture = await cacheFixture()
@@ -60,7 +65,7 @@ test('two devices merge persisted post marks without changing video marks or wat
     postContent: { type: 'video', content: { videoId: 'attached-video', isNewInSubscriptionFeed: true } }
   }
   const cache = { channel: { posts: [post, { postId: 'unseen', isNewInSubscriptionFeed: true }] } }
-  const filtered = seenSync.applySubscriptionSeenPostsToCache(cache, second.state.settings.subscriptionSeenPosts)
+  const filtered = seenSync.applySubscriptionSeenPostsToCache(reactive(cache), postMarks(second.state.settings.subscriptionSeenPosts))
   assert.deepEqual(filtered.channel.posts.map(entry => entry.isNewInSubscriptionFeed), [false, true])
   assert.equal(filtered.channel.posts[0].postContent.content.isNewInSubscriptionFeed, true)
 })
@@ -113,7 +118,6 @@ test('failed post persistence prevents a stale sync upload', async () => {
 
 test('mark all still dismisses displayed videos when a refresh wins the cache write race', async () => {
   const fixture = await cacheFixture(false)
-  fixture.context.rootGetters = { getSubscriptionSeenVideos: [] }
   await fixture.actions.markSubscriptionEntriesAsSeen(fixture.context, {
     tabs: ['videos', 'shorts', 'live'], channelIds: ['channel'],
   })
@@ -122,7 +126,6 @@ test('mark all still dismisses displayed videos when a refresh wins the cache wr
 
 test('mark all limits cache and durable marks to IDs captured before an animation', async () => {
   const fixture = await cacheFixture()
-  fixture.context.rootGetters = { getSubscriptionSeenVideos: [], getSubscriptionSeenPosts: [] }
   const entriesByTab = {}
   for (const [tab, cacheKey, field, idKey] of [
     ['videos', 'videoCache', 'videos', 'videoId'],
@@ -167,7 +170,6 @@ test('mark all limits cache and durable marks to IDs captured before an animatio
 
 test('mark all leaves newly public uploads new when their captured membership changes', async () => {
   const fixture = await cacheFixture()
-  fixture.context.rootGetters = { getSubscriptionSeenVideos: [] }
   const entriesByTab = {}
   for (const [tab, cacheKey] of [['videos', 'videoCache'], ['shorts', 'shortsCache'], ['live', 'liveCache']]) {
     entriesByTab[tab] = [{ videoId: cacheKey, isMembersOnly: true }]
@@ -201,6 +203,9 @@ async function settingsFixture(history = []) {
   return { db, Settings, History, mergeVideos }
 }
 
+/** The store getters of the seen marks, and others a test needs. */
+const seenGetters = others => ({ getSubscriptionSeenVideos: videoMarks([]), getSubscriptionSeenPosts: postMarks([]), ...others })
+
 async function cacheFixture(applied = true, logger = console) {
   const recorded = []
   const handlers = {
@@ -210,12 +215,13 @@ async function cacheFixture(applied = true, logger = console) {
     updateLiveStreamsByChannelId: async () => applied,
     updateCommunityPostsByChannelId: async () => applied,
   }
-  const { default: { actions, getters, mutations, state } } = await loadModule('src/renderer/store/modules/subscription-cache.js', {
+  const { default: { actions, getters, mutations, state: initialState } } = await loadModule('src/renderer/store/modules/subscription-cache.js', {
     console: logger,
     DBSubscriptionCacheHandlers: handlers,
     markFeedNotificationsRead() {},
     saveIndexedFeedEntries() {},
   })
+  const state = reactive(initialState)
   for (const cache of ['videoCache', 'shortsCache', 'liveCache']) {
     state[cache].channel = {
       videos: [{ videoId: cache, isNewInSubscriptionFeed: true }],
@@ -234,6 +240,7 @@ async function cacheFixture(applied = true, logger = console) {
     handlers,
     context: {
       state,
+      rootGetters: seenGetters(),
       commit: (type, payload) => mutations[type](state, payload),
       dispatch: async (type, payload) => recorded.push([type, structuredClone(payload)]),
     },
@@ -275,18 +282,17 @@ test('opening a subscribed channel’s video before the feeds list it keeps it s
   fixture.recorded.shift()
   const marks = await (await settingsFixture()).mergeVideos(fixture.recorded[0][1])
   fixture.state.videoCache.channel.videos = [{ videoId: 'later', isNewInSubscriptionFeed: true }]
-  assert.equal(fixture.getters.getVideoCache(fixture.state, { getSubscriptionSeenVideos: marks })
-    .channel.videos[0].isNewInSubscriptionFeed, false)
+  assert.equal(shownVideos(fixture.state.videoCache, marks)[0].isNewInSubscriptionFeed, false)
 })
 
 test('opening a subscribed channel’s post before the feeds list it keeps it seen once they do', async () => {
   const fixture = await cacheFixture()
-  fixture.context.rootGetters = { getSubscribedChannelIdSet: new Set(['channel']) }
+  fixture.context.rootGetters = seenGetters({ getSubscribedChannelIdSet: new Set(['channel']) })
   await fixture.actions.markSubscriptionPostAsSeen(fixture.context, { postId: 'other', channelIds: ['unsubscribed'] })
   await fixture.actions.markSubscriptionPostAsSeen(fixture.context, { postId: 'later', channelIds: ['channel'] })
   assert.deepEqual(fixture.recorded, [['mergeSubscriptionSeenPosts', { posts: [{ postId: 'later' }] }]])
   fixture.state.postsCache.channel.posts = [{ postId: 'later', isNewInSubscriptionFeed: true }]
-  assert.equal(fixture.getters.getPostsCache(fixture.state, { getSubscriptionSeenPosts: JSON.stringify([{ postId: 'later', seenAt: 1000 }]) })
+  assert.equal(fixture.getters.getPostsCache(fixture.state, { getSubscriptionSeenPosts: postMarks([{ postId: 'later', seenAt: 1000 }]) })
     .channel.posts[0].isNewInSubscriptionFeed, false)
 })
 
@@ -325,7 +331,7 @@ test('encrypted sync merges marks from two devices without changing history', as
 
 test('downloaded marks hide current and subsequently fetched videos in every video cache', async () => {
   const fixture = await cacheFixture()
-  const marks = JSON.stringify(['videoCache', 'shortsCache', 'liveCache', 'later'].map(videoId => ({ videoId, seenAt: 1000 })))
+  const marks = videoMarks(['videoCache', 'shortsCache', 'liveCache', 'later'].map(videoId => ({ videoId, seenAt: 1000 })))
   for (const getter of ['getVideoCache', 'getShortsCache', 'getLiveCache']) {
     const cache = fixture.getters[getter](fixture.state, { getSubscriptionSeenVideos: marks })
     assert.equal(cache.channel.videos[0].isNewInSubscriptionFeed, false)
@@ -339,9 +345,9 @@ test('downloaded marks hide current and subsequently fetched videos in every vid
 test('members-only videos can become new when public, then be marked seen again', () => {
   const cache = { channel: { videos: [{ videoId: 'video', isMembersOnly: false, isNewInSubscriptionFeed: true }] } }
   const oldMark = [{ videoId: 'video', seenAt: 1000, isMembersOnly: true }]
-  assert.equal(seenVideos.applySubscriptionSeenVideosToCache(cache, oldMark).channel.videos[0].isNewInSubscriptionFeed, true)
+  assert.equal(shownVideos(cache, oldMark)[0].isNewInSubscriptionFeed, true)
   const merged = seenVideos.mergeSubscriptionSeenVideos([{ videoId: 'video', seenAt: 2000 }], oldMark)
-  assert.equal(seenVideos.applySubscriptionSeenVideosToCache(cache, merged).channel.videos[0].isNewInSubscriptionFeed, false)
+  assert.equal(shownVideos(cache, merged)[0].isNewInSubscriptionFeed, false)
 })
 
 test('a later mark from a stale members-only feed cannot make a seen public video new again', () => {
@@ -350,7 +356,7 @@ test('a later mark from a stale members-only feed cannot make a seen public vide
   const cache = { channel: { videos: [{ videoId: 'video', isMembersOnly: false, isNewInSubscriptionFeed: true }] } }
   for (const [local, remote] of [[publicMark, staleMembersMark], [staleMembersMark, publicMark]]) {
     const merged = seenVideos.mergeSubscriptionSeenVideos(local, remote)
-    assert.equal(seenVideos.applySubscriptionSeenVideosToCache(cache, merged).channel.videos[0].isNewInSubscriptionFeed, false)
+    assert.equal(shownVideos(cache, merged)[0].isNewInSubscriptionFeed, false)
     assert.deepEqual(merged, [{ videoId: 'video', seenAt: 2000, isMembersOnly: false }])
   }
 })
@@ -522,18 +528,16 @@ test('sync uploads the retained local set without restoring pruned remote marks'
 })
 
 test('cache filtering uses the same capped mark set as persistence and sync', () => {
-  const marks = Array.from({ length: 10001 }, (_, index) => ({ videoId: `video-${index}`, seenAt: index + 1 }))
+  const marks = Array.from({ length: FULL_LIST_SIZE + 1 }, (_, index) => ({ videoId: `video-${index}`, seenAt: index + 1 }))
   const cache = {
     channel: {
       videos: [
         { videoId: 'video-0', isNewInSubscriptionFeed: true },
-        { videoId: 'video-10000', isNewInSubscriptionFeed: true },
+        { videoId: `video-${FULL_LIST_SIZE}`, isNewInSubscriptionFeed: true },
       ]
     }
   }
-  const result = seenVideos.applySubscriptionSeenVideosToCache(cache, marks)
-  assert.equal(result.channel.videos[0].isNewInSubscriptionFeed, true)
-  assert.equal(result.channel.videos[1].isNewInSubscriptionFeed, false)
+  assert.deepEqual(shownVideos(cache, marks).map(entry => entry.isNewInSubscriptionFeed), [true, false])
 })
 
 test('individual and bulk UI marking handle failed seen-mark persistence', async () => {
@@ -596,7 +600,7 @@ test('marking a video unseen preserves watch progress and restores a seen video'
   const fixture = await cacheFixture()
   fixture.state.videoCache.channel.videos[0].isNewInSubscriptionFeed = false
   const history = { videoId: 'videoCache', isWatched: true, watchProgress: 123, lengthSeconds: 200 }
-  fixture.context.rootGetters = { getHistoryCacheById: { videoCache: history }, getSubscriptionSeenVideos: [] }
+  fixture.context.rootGetters = seenGetters({ getHistoryCacheById: { videoCache: history } })
   await fixture.actions.markSubscriptionVideoAsUnseen(fixture.context, 'videoCache')
   assert.equal(fixture.recorded.length, 1)
   const [action, update] = fixture.recorded[0]
@@ -605,8 +609,7 @@ test('marking a video unseen preserves watch progress and restores a seen video'
   const result = await History.updateSubscriptionState(update)
   assert.equal(result.records[0].isWatched, false)
   assert.equal(result.records[0].watchProgress, 123)
-  const restored = seenVideos.applySubscriptionSeenVideosToCache(fixture.state.videoCache, result.seenVideos.upserts)
-  assert.equal(restored.channel.videos[0].isNewInSubscriptionFeed, true)
+  assert.equal(shownVideos(fixture.state.videoCache, result.seenVideos.upserts)[0].isNewInSubscriptionFeed, true)
 })
 
 test('unseen marks survive stale sync, cache refresh and a later mark as seen', () => {
@@ -615,9 +618,9 @@ test('unseen marks survive stale sync, cache refresh and a later mark as seen', 
   const unseen = { videoId: 'video', seenAt: 1000, unseenAt: 2000 }
   for (const [local, remote] of [[[old], [unseen]], [[unseen], [old]]]) {
     const marks = seenVideos.mergeSubscriptionSeenVideos(local, remote)
-    assert.equal(seenVideos.applySubscriptionSeenVideosToCache(cache, marks).channel.videos[0].isNewInSubscriptionFeed, true)
+    assert.equal(shownVideos(cache, marks)[0].isNewInSubscriptionFeed, true)
     const seen = seenVideos.mergeSubscriptionSeenVideos(marks, [{ videoId: 'video', seenAt: 3000 }])
-    assert.equal(seenVideos.applySubscriptionSeenVideosToCache(cache, seen).channel.videos[0].isNewInSubscriptionFeed, false)
+    assert.equal(shownVideos(cache, seen)[0].isNewInSubscriptionFeed, false)
   }
 })
 
@@ -627,7 +630,7 @@ for (const bulk of [false, true]) {
     fixture.state.videoCache.channel.videos[0].isNewInSubscriptionFeed = false
     const timestamp = Date.now() + 1000
     const unseen = [{ videoId: 'videoCache', seenAt: timestamp, unseenAt: timestamp }]
-    fixture.context.rootGetters = { getSubscriptionSeenVideos: unseen }
+    fixture.context.rootGetters = seenGetters({ getSubscriptionSeenVideos: videoMarks(unseen) })
     if (bulk) {
       await fixture.actions.markSubscriptionEntriesAsSeen(fixture.context, { tab: 'videos', channelIds: ['channel'] })
     } else {
@@ -638,13 +641,13 @@ for (const bulk of [false, true]) {
     await Settings.mergeSeenVideos(unseen)
     const marks = await mergeVideos(fixture.recorded[0][1])
     assert.ok(marks[0].seenAt > timestamp)
-    assert.equal(seenVideos.applySubscriptionSeenVideosToCache(fixture.state.videoCache, marks).channel.videos[0].isNewInSubscriptionFeed, false)
+    assert.equal(shownVideos(fixture.state.videoCache, marks)[0].isNewInSubscriptionFeed, false)
   })
 }
 
 test('unseen marks persist without creating history for an unwatched video', async () => {
   const fixture = await cacheFixture()
-  fixture.context.rootGetters = { getHistoryCacheById: {}, getSubscriptionSeenVideos: [] }
+  fixture.context.rootGetters = seenGetters({ getHistoryCacheById: {} })
   await fixture.actions.markSubscriptionVideoAsUnseen(fixture.context, 'videoCache')
   assert.equal(fixture.recorded.length, 1)
   assert.equal(fixture.recorded[0][0], 'updateSubscriptionHistory')
@@ -654,11 +657,11 @@ test('unseen marks persist without creating history for an unwatched video', asy
   const saved = await savedVideoMarks(db)
   await Settings.mergeSeenVideos([{ videoId: 'videoCache', seenAt: 1 }])
   assert.deepEqual(await savedVideoMarks(db), saved)
-  assert.equal(seenVideos.applySubscriptionSeenVideosToCache({
+  assert.equal(shownVideos({
     channel: {
       videos: [{ videoId: 'videoCache', isNewInSubscriptionFeed: false }],
     }
-  }, saved).channel.videos[0].isNewInSubscriptionFeed, true)
+  }, saved)[0].isNewInSubscriptionFeed, true)
 })
 
 test('concurrent windows marking unseen then seen in one millisecond keep the last persisted action', async (t) => {
@@ -667,7 +670,7 @@ test('concurrent windows marking unseen then seen in one millisecond keep the la
   const first = await cacheFixture()
   const second = await cacheFixture()
   for (const fixture of [first, second]) {
-    fixture.context.rootGetters = { getHistoryCacheById: {}, getSubscriptionSeenVideos: [] }
+    fixture.context.rootGetters = seenGetters({ getHistoryCacheById: {} })
     fixture.context.dispatch = async (type, update) => {
       if (type === 'updateSubscriptionHistory') return History.updateSubscriptionState(update)
       assert.equal(type, 'mergeSubscriptionSeenVideos')
@@ -681,8 +684,7 @@ test('concurrent windows marking unseen then seen in one millisecond keep the la
   const saved = await db.settings.findOneAsync({ _id: 'subscriptionSeenVideos' })
   const marks = JSON.parse(saved.value)
   assert.ok(marks[0].seenAt > marks[0].unseenAt)
-  assert.equal(seenVideos.applySubscriptionSeenVideosToCache(first.state.videoCache, marks)
-    .channel.videos[0].isNewInSubscriptionFeed, false)
+  assert.equal(shownVideos(first.state.videoCache, marks)[0].isNewInSubscriptionFeed, false)
 })
 
 test('watched history does not prune reverse marks or their newer seen half', async () => {

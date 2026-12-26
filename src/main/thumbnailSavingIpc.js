@@ -43,11 +43,10 @@ async function getWritableFolder() {
 }
 
 /** Lets windows pick the thumbnail folder and save thumbnails into it. */
-export function setupThumbnailSavingIpc() {
-  handleTrusted(IpcChannels.CHOOSE_THUMBNAIL_FOLDER, async (event) => {
-    const currentPath = await readSetting('thumbnailFolderPath')
-    return await chooseImageFolder(event.sender, currentPath, 'thumbnailFolderPath')
-  })
+export function setupThumbnailSavingIpc({ updateSettingFromMain }) {
+  handleTrusted(IpcChannels.CHOOSE_THUMBNAIL_FOLDER, (event) => (
+    chooseImageFolder(event.sender, 'thumbnailFolderPath', updateSettingFromMain)
+  ))
 
   handleTrusted(IpcChannels.HAS_SAVED_THUMBNAIL, async (_event, videoId) => {
     return typeof videoId === 'string' && (await loadRecords()).has(videoId)
@@ -65,7 +64,7 @@ export function setupThumbnailSavingIpc() {
     }
     try {
       if (automatic === true && (await loadRecords()).has(videoId)) return null
-      return await saveThumbnail(event, videoId, fileName, data, automatic === true)
+      return await saveThumbnail(event, videoId, fileName, data, automatic === true, updateSettingFromMain)
     } finally {
       if (automatic === true) automaticSaves.delete(videoId)
     }
@@ -85,9 +84,10 @@ export function setupThumbnailSavingIpc() {
  * @param {string} fileName
  * @param {ArrayBuffer} data
  * @param {boolean} automatic
+ * @param {(settingKey: string, value: unknown) => Promise<unknown>} updateSettingFromMain
  * @returns {Promise<{ path: string } | null>}
  */
-async function saveThumbnail(event, videoId, fileName, data, automatic) {
+async function saveThumbnail(event, videoId, fileName, data, automatic, updateSettingFromMain) {
   // Only write directly inside the chosen folder.
   if (path.basename(fileName) !== fileName || fileName === '.' || fileName === '..') {
     throw new Error('Invalid file name')
@@ -99,7 +99,7 @@ async function saveThumbnail(event, videoId, fileName, data, automatic) {
   // Automatic saves leave that to the next manual save.
   if (directory === undefined) {
     if (automatic) return null
-    directory = await chooseImageFolder(event.sender, undefined, 'thumbnailFolderPath')
+    directory = await chooseImageFolder(event.sender, 'thumbnailFolderPath', updateSettingFromMain, true)
     if (typeof directory !== 'string' || directory.length === 0) return null
     directory = path.normalize(directory)
   }

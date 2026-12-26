@@ -2,7 +2,6 @@
 // datastores to import. Stands in for src/datastores/androidStorage.js.
 export const readFileAsync = async () => ''
 export const readRetainedAsync = async () => ''
-export const appendFileAsync = async () => {}
 export const unlinkAsync = async () => {}
 export const removeDocumentsAsync = async () => {}
 export const crashSafeWriteFileLinesAsync = async () => {}

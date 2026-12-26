@@ -44,7 +44,7 @@
       <div class="themeSources">
         <FtSelect
           :placeholder="t('Settings.Theme Settings.Custom Theme.Based On')"
-          :value="basedOnTheme"
+          :value="draft.basedOn"
           :select-names="baseThemeNames"
           :select-values="BASE_THEME_VALUES"
           :icon="['fas', 'palette']"
@@ -110,7 +110,7 @@
           :label="t('Settings.Theme Settings.Custom Theme.Reset Colors')"
           :icon="['fas', 'arrow-rotate-left']"
           :disabled="isUsingThemeSourceColors"
-          @click="resetTheme"
+          @click="copyThemeSources"
         />
         <FtButton
           v-if="savedTheme"
@@ -207,7 +207,6 @@ const showDeletePrompt = ref(false)
 let previewing = false
 let editorLoadId = 0
 let keepSystemThemeOnSave = false
-const basedOnTheme = ref('dark')
 const pendingColorPreviews = new Map()
 let colorPreviewTimer = null
 
@@ -259,26 +258,19 @@ watch(() => props.open, async (open) => {
     store.commit('setCustomThemes', themes)
     const theme = themes.find(({ id }) => id === props.themeId)
     if (theme) {
-      setDraft(theme)
       savedTheme.value = normalizeCustomTheme(theme)
-      themeSourceColors.value = readThemeSourceColors()
-      previewing = true
-      previewTheme()
+      showTheme(theme)
     } else {
       const newTheme = cloneDefaultCustomTheme()
       newTheme.id = crypto.randomUUID()
       const selectedTheme = resolveSelectedTheme(store.getters.getBaseTheme)
       const selectedCustomTheme = themes.find(({ id }) => id === customThemeIdFromValue(selectedTheme))
       if (selectedCustomTheme) {
-        setDraft(normalizeCustomTheme({
+        showTheme(normalizeCustomTheme({
           ...selectedCustomTheme,
           id: newTheme.id,
-          name: newTheme.name,
-          colors: { ...selectedCustomTheme.colors }
+          name: newTheme.name
         }))
-        themeSourceColors.value = readThemeSourceColors()
-        previewing = true
-        previewTheme()
       } else {
         setDraft(normalizeCustomTheme(newTheme))
         draft.mainColor = store.getters.getMainColor
@@ -303,22 +295,18 @@ watch(() => store.getters.getIsKeyboardShortcutPromptShown && (settingsWindow?.i
 }, { flush: 'sync' })
 
 function setDraft(theme) {
-  draft.discussionThemeHash = theme.discussionThemeHash
-  draft.version = theme.version
-  draft.id = theme.id
-  draft.name = theme.name
-  draft.basedOn = theme.basedOn
-  basedOnTheme.value = theme.basedOn
-  draft.mainColor = theme.mainColor
-  draft.secondaryColor = theme.secondaryColor
-  draft.isDark = theme.isDark
-  draft.blurs = { ...theme.blurs }
-  draft.colors = { ...theme.colors }
+  Object.assign(draft, { discussionThemeHash: undefined, ...theme, blurs: { ...theme.blurs }, colors: { ...theme.colors } })
+}
+
+function showTheme(theme) {
+  cancelPendingColorPreviews()
+  setDraft(theme)
+  themeSourceColors.value = readThemeSourceColors()
+  previewTheme()
 }
 
 function themesMatch(first, second) {
-  return first.version === second.version &&
-    first.id === second.id &&
+  return first.id === second.id &&
     first.name === second.name &&
     first.basedOn === second.basedOn &&
     first.mainColor === second.mainColor &&
@@ -337,6 +325,7 @@ function colorsMatch(first, second) {
 }
 
 function previewTheme() {
+  previewing = true
   applyThemeToDocument(customThemeValue(draft.id), store.getters.getMainColor, store.getters.getSecColor, draft)
 }
 
@@ -367,18 +356,8 @@ function closeEditor() {
   emit('close')
 }
 
-function resetTheme() {
-  cancelPendingColorPreviews()
-  copyThemeSources()
-}
-
 function discardChanges() {
-  if (savedTheme.value === null) return
-  cancelPendingColorPreviews()
-  setDraft(savedTheme.value)
-  themeSourceColors.value = readThemeSourceColors()
-  previewing = true
-  previewTheme()
+  if (savedTheme.value !== null) showTheme(savedTheme.value)
 }
 
 function updateColor(key, property, value) {
@@ -452,8 +431,6 @@ function updateDarkTheme(value) {
 }
 
 function copyBaseTheme(baseTheme) {
-  cancelPendingColorPreviews()
-  basedOnTheme.value = baseTheme
   draft.basedOn = baseTheme
   copyThemeSources()
 }
@@ -469,19 +446,11 @@ function copySecondaryColor(secondaryColor) {
 }
 
 function copyThemeSources() {
-  cancelPendingColorPreviews()
-  const sourceColors = readThemeSourceColors()
-  themeSourceColors.value = sourceColors
-  draft.colors = {
-    ...draft.colors,
-    ...Object.fromEntries(CUSTOM_THEME_EDITABLE_COLORS.map(([key]) => [key, sourceColors[key]]))
-  }
   draft.blurs = Object.fromEntries(CUSTOM_THEME_BLURS.map(([key]) => [key, 0]))
   draft.isDark = draft.basedOn === 'dynamic'
     ? window.matchMedia('(prefers-color-scheme: dark)').matches
     : getThemeClassification(draft.basedOn) !== 'light'
-  previewing = true
-  previewTheme()
+  copyThemeColors(CUSTOM_THEME_EDITABLE_COLORS.map(([key]) => key))
 }
 
 function copyThemeColors(keys) {
@@ -492,12 +461,10 @@ function copyThemeColors(keys) {
     ...draft.colors,
     ...Object.fromEntries(keys.map(key => [key, sourceColors[key]]))
   }
-  previewing = true
   previewTheme()
 }
 
 function readThemeSourceColors() {
-  previewing = false
   applyThemeToDocument(
     draft.basedOn, draft.mainColor, draft.secondaryColor, null,
     store.getters.getMaterialSeedColor, store.getters.getSignalAccentColor
@@ -595,11 +562,7 @@ function importThemeContent(content) {
   const importedTheme = normalizeCustomTheme(JSON.parse(content))
   importedTheme.id = crypto.randomUUID()
   keepSystemThemeOnSave = false
-  cancelPendingColorPreviews()
-  setDraft(importedTheme)
-  themeSourceColors.value = readThemeSourceColors()
-  previewing = true
-  previewTheme()
+  showTheme(importedTheme)
   showToast({
     message: t('Settings.Theme Settings.Custom Theme.Theme Imported'),
     icon: ['fas', 'check']

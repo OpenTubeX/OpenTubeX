@@ -5,7 +5,6 @@ import store from '../store/index'
 
 import { filterAvailableNavigationItems } from '../../navigationAvailability'
 import { NAVIGATION_ITEM_DEFINITIONS } from '../../navigationItems'
-import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 
 /**
  * The main pages that the navigation shows, in the user's order, without the
@@ -26,18 +25,7 @@ export function useNavigationItems() {
     },
   ])))
 
-  return computed(() => filterAvailableNavigationItems(
-    store.getters.getNavigationItems,
-    {
-      supportsLocalApi: !!process.env.SUPPORTS_LOCAL_API,
-      backendPreference: store.getters.getBackendPreference,
-      backendFallback: store.getters.getBackendFallback,
-      showWatchStats: store.getters.getRememberHistory && store.getters.getEnableWatchStats,
-      supportsYtDlp,
-      enableTwitchPage: store.getters.getEnableTwitchPage,
-      enableTimestampNotes: store.getters.getEnableTimestampNotes,
-    }
-  )
+  return computed(() => filterAvailableNavigationItems(store.getters.getNavigationItems, store.getters.getNavigationAvailability)
     .map(id => navigationCatalog.value.get(id))
     .filter(item => item != null))
 }

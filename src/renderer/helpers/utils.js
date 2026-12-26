@@ -18,9 +18,6 @@ import { getAndroidSystemLocale } from './androidUi'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX }
 export { formatDurationAsTimestamp } from './durationFormat'
 
-// allowed characters in channel handle: A-Z, a-z, 0-9, -, _, .
-// https://support.google.com/youtube/answer/11585688#change_handle
-
 /**
  * @param {string} sortPreference
  * @returns {string[]}
@@ -273,46 +270,17 @@ export const ERROR_TOAST_ICON = ['fas', 'circle-exclamation']
  * @param {AbortSignal} abortSignal
  */
 export function showToast(message, time = null, action = null, abortSignal = null) {
-  let image = null
-  let avatar = false
-  let icon = null
-  let buttons = []
-  let buttonAction = null
-  let verticalButtons = false
-  let dismissible = true
-  let dismissOnAction = true
-  let important = false
-  let onClose = null
-
   // Allow calling with a single options object while staying backwards compatible
   // with the positional (message, time, action, abortSignal) signature
-  if (message !== null && typeof message === 'object') {
-    ({ message, time = null, action = null, abortSignal = null, image = null, avatar = false, icon = null, buttons = [], buttonAction = null, verticalButtons = false, dismissible = true, dismissOnAction = true, important = false, onClose = null } = message)
-  }
+  const detail = message !== null && typeof message === 'object' ? message : { message, time, action, abortSignal }
 
   // Sometimes caller just pass user setting based value in and it can be zero
-  if (time === 0) {
-    console.warn('showToast called with time: 0', { message, time, action, abortSignal })
-    onClose?.()
+  if (detail.time === 0) {
+    console.warn('showToast called with time: 0', detail)
+    detail.onClose?.()
     return
   }
 
-  const detail = {
-    message,
-    time,
-    action,
-    abortSignal,
-    image,
-    avatar,
-    icon,
-    buttons,
-    buttonAction,
-    verticalButtons,
-    dismissible,
-    dismissOnAction,
-    important,
-    onClose,
-  }
   if (!toastListenerReady) {
     pendingToastEvents.push(detail)
     if (pendingToastEvents.length > MAX_PENDING_TOAST_EVENTS) pendingToastEvents.shift().onClose?.()
@@ -911,16 +879,15 @@ export function getVideoParamsFromUrl(url) {
 }
 
 const FIRST_LETTER_REGEX = /[\p{L}]/u
-const DISTRACTION_FREE_REGEX_CACHE = new Map()
+const UPPER_CASE_REGEX = /[\p{Lu}']{3,}/ug
 
 /**
  * This will match sequences of upper case characters and convert them into title cased words.
  * This will also match excessive strings of punctionation and convert them to one representative character
  * @param {string} title the title to process
- * @param {number} minUpperCase the minimum number of consecutive upper case characters to match
  * @returns {string} the title with upper case characters removed and punctuation normalized
  */
-export function toDistractionFreeTitle(title, minUpperCase = 3) {
+export function toDistractionFreeTitle(title) {
   const capitalizedWord = (word) => {
     const index = word.search(FIRST_LETTER_REGEX)
     if (index === -1) return word
@@ -929,15 +896,10 @@ export function toDistractionFreeTitle(title, minUpperCase = 3) {
     return chars.join('')
   }
 
-  let reg = DISTRACTION_FREE_REGEX_CACHE.get(minUpperCase)
-  if (!reg) {
-    reg = RegExp(`[\\p{Lu}']{${minUpperCase},}`, 'ug')
-    DISTRACTION_FREE_REGEX_CACHE.set(minUpperCase, reg)
-  }
   return title
     .replaceAll(/!{2,}/g, '!')
     .replaceAll(/[!?]{2,}/g, '?')
-    .replace(reg, x => capitalizedWord(x.toLowerCase()))
+    .replaceAll(UPPER_CASE_REGEX, x => capitalizedWord(x.toLowerCase()))
 }
 
 // Constructing Intl formatters is expensive and some of them are used once per list item,
@@ -955,17 +917,7 @@ const COMPACT_SUBSCRIBER_OPTIONS = { notation: 'compact', maximumSignificantDigi
  */
 export function formatNumber(number, options = undefined) {
   const locale = i18n.global.locale.value
-  let key
-  if (!options) {
-    key = locale
-  } else if (options === COMPACT_VIEW_COUNT_OPTIONS) {
-    key = `${locale}|compact`
-  } else if (options === COMPACT_SUBSCRIBER_OPTIONS) {
-    key = `${locale}|compact3`
-  } else {
-    // Sorted keys give equivalent option objects the same formatter.
-    key = `${locale}|${JSON.stringify(options, Object.keys(options).sort())}`
-  }
+  const key = options ? `${locale}|${JSON.stringify(options)}` : locale
   let formatter = numberFormatCache.get(key)
 
   if (!formatter) {

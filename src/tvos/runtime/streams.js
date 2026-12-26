@@ -1,7 +1,7 @@
 // @ts-check
 // A small subset of the Streams API: ReadableStream with readers, async
 // iteration and pipeThrough, TransformStream, and CompressionStream and
-// DecompressionStream on top of the app's native zlib.
+// DecompressionStream for gzip on top of the app's native zlib.
 
 import { native } from './native.js'
 
@@ -130,18 +130,6 @@ export class ReadableStream {
     return transform.readable
   }
 
-  /** @param {any} writable */
-  async pipeTo(writable) {
-    const reader = this.getReader()
-    const writer = writable.getWriter()
-    for (;;) {
-      const { done, value } = await reader.read()
-      if (done) break
-      await writer.write(value)
-    }
-    await writer.close()
-  }
-
   async * [Symbol.asyncIterator]() {
     const reader = this.getReader()
     try {
@@ -227,14 +215,12 @@ export class TransformStream {
   }
 }
 
-const FORMATS = new Set(['gzip', 'deflate', 'deflate-raw'])
-
 /**
  * @param {string} format
  * @param {boolean} compress
  */
 function compressionTransformer(format, compress) {
-  if (!FORMATS.has(format)) throw new TypeError(`Unsupported compression format: ${format}`)
+  if (format !== 'gzip') throw new TypeError(`Unsupported compression format: ${format}`)
   /** @type {Uint8Array[]} */
   const chunks = []
   return {
@@ -249,7 +235,7 @@ function compressionTransformer(format, compress) {
         input.set(chunk, offset)
         offset += chunk.length
       }
-      controller.enqueue(native.transformCompression(format, compress, input))
+      controller.enqueue(native.transformCompression(compress, input))
     }
   }
 }

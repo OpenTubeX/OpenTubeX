@@ -1,30 +1,5 @@
 import { DynamicScheme, Hct, SchemeTonalSpot, TonalPalette, argbFromHex, hexFromArgb } from '@material/material-color-utilities'
-import {
-  DEFAULT_MATERIAL_SEED_COLOR,
-  MATERIAL_COLOR_ROLES,
-  MATERIAL_SEED_PRESETS,
-  MATERIAL_SYSTEM_SEED,
-  MATERIAL_THEME_VALUES,
-  materialColorProperty,
-  materialStateColor,
-  materialThemeMode,
-  normalizeMaterialSeedColor,
-  normalizeMaterialSeedHex,
-  normalizeSystemAccentColor,
-} from './materialThemeConstants.js'
-
-export {
-  DEFAULT_MATERIAL_SEED_COLOR,
-  MATERIAL_COLOR_ROLES,
-  MATERIAL_SEED_PRESETS,
-  MATERIAL_SYSTEM_SEED,
-  MATERIAL_THEME_VALUES,
-  materialColorProperty,
-  materialStateColor,
-  materialThemeMode,
-  normalizeMaterialSeedColor,
-  normalizeSystemAccentColor,
-}
+import { MATERIAL_COLOR_ROLES, normalizeMaterialSeedHex } from './materialThemeConstants.js'
 
 /** Android resource shade numbers run in the opposite direction to HCT tones. */
 export function materialSeedPalette(seed) {

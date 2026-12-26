@@ -201,9 +201,9 @@ test('restoring a crafted ZIP cannot enable backups or replace their local confi
 test('cancels folder selection without enabling backups and keeps controls usable at narrow widths', { tag: '@scale' }, async ({ app }) => {
   const section = await goToSettingsSection(app.page, 'data')
   const controls = section.locator('.scheduledBackups')
-  await expect(section.locator('.dataStoragePanel > .scheduledBackups')).toBeVisible()
+  await expect(section.locator(':scope > .scheduledBackups')).toBeVisible()
   // The scheduled backups are the last panel
-  await expect(section.locator('.dataStoragePanel > .scheduledBackups ~ *')).toHaveCount(0)
+  await expect(section.locator(':scope > .scheduledBackups ~ *')).toHaveCount(0)
   await expect(controls.getByRole('heading', { name: 'Scheduled backups', level: 3 })).toBeVisible()
   await expect(controls.locator('.select-icon')).toHaveCount(2)
   await stubBackupFolder(app.electronApp)

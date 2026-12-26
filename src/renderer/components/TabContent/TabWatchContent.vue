@@ -219,8 +219,8 @@ function beginMinimizePreview() {
   // inline-size query containers establish a fixed-position containing block.
   const parentBounds = previewHost.value.getBoundingClientRect()
   previewOrigin = {
-    left: bounds.left - (parentBounds?.left ?? 0),
-    top: bounds.top - (parentBounds?.top ?? 0)
+    left: bounds.left - parentBounds.left,
+    top: bounds.top - parentBounds.top
   }
   previewStyle.value = {
     left: `${previewOrigin.left}px`,
@@ -260,7 +260,7 @@ function beginRestorePreview() {
   // The retained Watch host follows the browsing page in document flow. Use
   // the tab's origin so a tall page cannot send the returning video offscreen.
   const tabContent = previewHost.value.closest('.tabContent')
-  const targetBounds = tabContent?.getBoundingClientRect() ?? parentBounds
+  const targetBounds = tabContent.getBoundingClientRect()
   let targetLeft = targetBounds.left
   let targetWidth = targetBounds.width
   // Padding that extends the preview's background past its content.
@@ -307,7 +307,7 @@ function beginRestorePreview() {
   // browsing page reflows to the new width. Both move the host, so re-anchor
   // the preview before that layout is painted.
   previewResizeObserver = new ResizeObserver(updatePreviewPosition)
-  previewResizeObserver.observe(tabContent ?? previewHost.value)
+  previewResizeObserver.observe(tabContent)
   return true
 }
 

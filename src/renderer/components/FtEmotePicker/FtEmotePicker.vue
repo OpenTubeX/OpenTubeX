@@ -56,7 +56,7 @@
               :tabindex="item.key === focusKey ? 0 : -1"
               :title="item.emote.label || item.emote.name"
               :aria-label="item.emote.label || item.emote.name"
-              :aria-disabled="item.emote.locked && !selectLocked ? 'true' : undefined"
+              :aria-disabled="item.emote.locked ? 'true' : undefined"
               @focus="focusKey = item.key"
               @click="choose(item.emote, item.source)"
             >
@@ -107,7 +107,7 @@ import { useScrollClamp } from '../../composables/useScrollClamp'
  * @property {string} name what search matches and what chat sends
  * @property {string} src
  * @property {string} [srcset]
- * @property {boolean} [locked] shown with a lock, and only chosen with `selectLocked`
+ * @property {boolean} [locked] shown with a lock, and can't be chosen
  * @property {string} [label] the accessible name and tooltip, the name by default
  * @typedef {{ id: string, title: string, emotes: PickerEmote[] }} PickerSection
  */
@@ -117,8 +117,6 @@ const props = defineProps({
   sections: { type: Array, required: true },
   /** The name of the picker for assistive technology */
   label: { type: String, required: true },
-  /** Lets locked emotes be chosen, for example to pick one to unlock */
-  selectLocked: { type: Boolean, default: false }
 })
 const emit = defineEmits(['select'])
 
@@ -163,7 +161,7 @@ useScrollClamp(scroller, content)
  * @param {PickerSection} section
  */
 function choose(emote, section) {
-  if (emote.locked && !props.selectLocked) return
+  if (emote.locked) return
   emit('select', emote, section)
 }
 
@@ -248,7 +246,7 @@ function handleSearchKeydown(event) {
     focusButton(emoteButtons()[0])
   } else if (event.key === 'Enter') {
     for (const section of visibleSections.value) {
-      const item = section.emotes.find(({ emote }) => !emote.locked || props.selectLocked)
+      const item = section.emotes.find(({ emote }) => !emote.locked)
       if (item) {
         event.preventDefault()
         choose(item.emote, item.source)

@@ -1,9 +1,9 @@
 import { ytDlp } from '../helpers/ytDlp'
-import { releaseAutomaticDownloadSchedule } from '../helpers/automaticDownloads'
+import { keepAutomaticDownloadRemoved, releaseAutomaticDownloadSchedule } from '../helpers/automaticDownloads'
 import { recordNotification, removeDownloadNotifications, withThumbnail } from '../helpers/notificationHistory'
 import { getDownloadTarget } from '../../notificationHistory'
 import { showToast } from '../helpers/utils'
-import { consumeYtDlpDownloadEvents, isBufferingYtDlpDownloadEvents } from './ytDlpDownloadEvents'
+import { consumeYtDlpDownloadEvents } from './ytDlpDownloadEvents'
 import { startWatchedDownloadCleanup } from './watchedDownloadCleanup'
 
 let started = false
@@ -78,19 +78,15 @@ export function startYtDlpDownloads(store, i18n) {
     for (const id of ids) {
       removedDownloadIds.add(id)
       pendingDownloadProgress.delete(id)
+      keepAutomaticDownloadRemoved(store.getters.getYtDlpDownloads[id])
       store.commit('removeYtDlpDownload', id)
     }
   }
 
-  if (isBufferingYtDlpDownloadEvents()) {
-    consumeYtDlpDownloadEvents({
-      downloadStatus: handleStatus,
-      downloadsRemoved: result => handleRemoved(result.ids),
-    })
-  } else {
-    ytDlp.handleYtDlpDownloadStatus(handleStatus)
-    ytDlp.handleYtDlpDownloadsRemoved(handleRemoved)
-  }
+  consumeYtDlpDownloadEvents({
+    downloadStatus: handleStatus,
+    downloadsRemoved: result => handleRemoved(result.ids),
+  })
 
   ytDlp.ytDlpListDownloads().then(downloads => {
     for (const download of downloads) {

@@ -268,4 +268,15 @@ test('removing a copy of a video keeps the history entry of the copy that stays'
   await dispatch('removeVideos', { _id: 'custom', playlistItemIds: ['b'] })
   assert.deepEqual(forgotten, ['copied'], 'the copy that was played is gone')
   assert.deepEqual((await db.playlists.findOneAsync({ _id: 'custom' })).videos.map(video => video.playlistItemId), ['c'])
+
+  // Without the history nothing tells the played copy, even if a second load would work
+  context.dispatch = async (name, payload) => {
+    if (name === 'ensureHistoryLoaded') throw new Error('The history could not be loaded')
+    forgotten.push(...payload.videoIds)
+    return true
+  }
+  assert.equal(await dispatch('removeVideo', { _id: 'custom', videoId: 'copied', playlistItemId: 'c' }), false)
+  await assert.rejects(dispatch('removeVideos', { _id: 'custom', playlistItemIds: ['c'] }))
+  assert.deepEqual(forgotten, ['copied'], 'nothing else was forgotten')
+  assert.deepEqual((await db.playlists.findOneAsync({ _id: 'custom' })).videos.map(video => video.playlistItemId), ['c'])
 })

@@ -2,6 +2,7 @@ import { isProxy, toRaw } from 'vue'
 import { DBActions } from '../../constants'
 import { newestUniqueHistoryRecords } from '../../history'
 import { runBackgroundJob } from '../../renderer/helpers/background-jobs.js'
+import { createSerialQueue } from '../../serialQueue.js'
 import { getDataScope, withDataScope } from './dataScope.js'
 import * as datastoreApi from '../opentubex/api.js'
 import { installDatastoreProxy, parseStoredDocument, throwDatastoreError } from '../opentubex/protocol.js'
@@ -185,10 +186,6 @@ class History {
     return records
   }
 
-  static upsert(record) {
-    return dbHistory(DBActions.GENERAL.UPSERT, record)
-  }
-
   static overwrite(records) {
     // Imports replace the whole history, which would block this window for
     // seconds while crossing the context bridge.
@@ -367,16 +364,9 @@ const accountRatings = installDatastoreProxy({
 
 // Subscription cache requests reach the main process in the order they were
 // made, so a deletion cannot be undone by a write made before it.
-let subscriptionCacheRequests = Promise.resolve()
+const enqueueSubscriptionCacheRequest = createSerialQueue()
 /** @type {{ update: object, resolve: (applied: boolean) => void, reject: (error: Error) => void }[] | null} */
 let openSubscriptionFeedBatch = null
-
-/** @param {() => Promise<any>} send */
-function enqueueSubscriptionCacheRequest(send) {
-  const request = subscriptionCacheRequests.then(send)
-  subscriptionCacheRequests = request.catch(() => {})
-  return request
-}
 
 /**
  * A refresh writes one feed per channel. Writes made while an earlier request

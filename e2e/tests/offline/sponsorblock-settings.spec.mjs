@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection, openAdvancedSettings, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, openAdvancedSettings, setWindowSize, chooseSelectOption } from '../../helpers/app.mjs'
 
 async function openCategories(page) {
   const addOns = await goToSettingsSection(page, 'sponsor-block')
@@ -32,12 +32,7 @@ test.describe('SponsorBlock settings', () => {
     const categories = page.locator('.sponsorBlockCategory')
     await page.evaluate(() => window.$store.dispatch('updateCurrentLocale', 'de-DE'))
     for (const value of ['promptToSkip', 'showInSeekBar']) {
-      await categories.locator('.nativeSelect').evaluateAll((selects, value) => {
-        for (const select of selects.filter(select => Array.from(select.options).some(option => option.value === value))) {
-          select.value = value
-          select.dispatchEvent(new Event('change', { bubbles: true }))
-        }
-      }, value)
+      for (const select of await categories.locator('.select-text').all()) await chooseSelectOption(select, value)
       for (const width of [1600, 375]) {
         await setWindowSize(app, page, { width, height: 900 }, uiScale)
         await expect.poll(() => categories.locator('.selectedValue').evaluateAll(elements => elements.every(element =>

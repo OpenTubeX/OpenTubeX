@@ -50,37 +50,27 @@
         :title="$t('Settings.Theme Settings.Always Show Mobile Search Bar')"
         :icon="['fas', 'magnifying-glass']"
       />
-      <FtSettingsRow
+      <FtSettingSliderRow
+        setting="visibleSearchSuggestions"
         :title="t('Settings.Theme Settings.Visible Search Suggestions')"
         :tooltip="t('Tooltips.Theme Settings.Visible Search Suggestions')"
         :icon="['fas', 'search-suggestions']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.Theme Settings.Visible Search Suggestions')"
-          :default-value="visibleSearchSuggestions"
-          setting-key="visibleSearchSuggestions"
-          :min-value="5"
-          :max-value="50"
-          :step="1"
-          @change="store.dispatch('updateVisibleSearchSuggestions', $event)"
-        />
-      </FtSettingsRow>
+        :min-value="5"
+        :max-value="50"
+        :step="1"
+      />
     </div>
   </FtSettingsSection>
 </template>
 
 <script setup>
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtSlider from '../../FtSlider/FtSlider.vue'
 import InterfaceCustomizer from './InterfaceCustomizer/InterfaceCustomizer.vue'
 
-import store from '../../../store/index'
 import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
 
 const { t } = useI18n()
@@ -89,5 +79,4 @@ const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 /** @type {boolean} */
 const usingElectron = process.env.IS_ELECTRON
 
-const visibleSearchSuggestions = computed(() => store.getters.getVisibleSearchSuggestions)
 </script>

@@ -8,7 +8,7 @@ import { getLocalSearchContinuation, getLocalSearchResults } from './api/local'
 import { defineSearchFields, filterBySearch } from './localSearch'
 import { getPlatformFetch } from './platformFetch'
 import { searchPodcastEpisodes, searchPodcasts } from './podcasts'
-import { rssFeedCacheLoaded, rssFeedItems } from './rssFeeds'
+import { loadRssFeedCache, rssFeedItems } from './rssFeeds'
 import { PODCASTS_SOURCE, RSS_SOURCE } from './searchPlatforms'
 
 /**
@@ -79,7 +79,7 @@ function searchRssFeeds(query) {
   let matches = []
   return async (continuation) => {
     if (continuation === null) {
-      await rssFeedCacheLoaded
+      await loadRssFeedCache()
       const feeds = new Map(store.getters.getFollowedRssFeeds.map(feed => [feed.url, feed]))
       matches = filterBySearch(rssFeedItems.value.filter(item => feeds.has(item.feedUrl)), query, RSS_SEARCH_FIELDS)
         .map(item => ({ kind: 'item', item: { ...item, authorAvatar: feeds.get(item.feedUrl).avatar } }))

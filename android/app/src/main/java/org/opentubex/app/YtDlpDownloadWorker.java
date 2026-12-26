@@ -69,11 +69,10 @@ public final class YtDlpDownloadWorker extends Worker {
 
     private Notification notification(org.json.JSONObject record) {
         Context context = getApplicationContext();
-        String channelId = OpenTubeXNotificationChannels.DOWNLOADS_ID;
         PendingIntent open = PendingIntent.getActivity(context, 0,
             new Intent(context, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder builder = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(context, channelId) : new Notification.Builder(context);
+        Notification.Builder builder = new Notification.Builder(context, OpenTubeXNotificationChannels.DOWNLOADS_ID);
         PendingIntent cancel = PendingIntent.getBroadcast(context, 0, new Intent(context, YtDlpCancelReceiver.class),
             PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         int percent = record == null ? 0 : record.optInt("percent");

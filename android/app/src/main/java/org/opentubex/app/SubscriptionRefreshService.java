@@ -51,10 +51,10 @@ public final class SubscriptionRefreshService extends Service {
         }
         android.app.Notification notification = SubscriptionRefreshNotification.build(
             this,
-            state == null ? intent.getStringExtra("token") : state.token,
-            state == null ? intent.getStringExtra("title") : state.title,
-            state == null ? intent.getStringExtra("cancelLabel") : state.cancelLabel,
-            state == null ? 0 : state.progress);
+            state == null ? intent.getStringExtra("token") : state.token(),
+            state == null ? intent.getStringExtra("title") : state.title(),
+            state == null ? intent.getStringExtra("cancelLabel") : state.cancelLabel(),
+            state == null ? 0 : state.progress());
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(SubscriptionRefreshNotification.NOTIFICATION_ID, notification,
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
@@ -82,8 +82,8 @@ public final class SubscriptionRefreshService extends Service {
         if (state != null) {
             new SubscriptionRefreshCancelReceiver().onReceive(this,
                 new Intent(SubscriptionRefreshCancelReceiver.ACTION_CANCEL)
-                    .putExtra(SubscriptionRefreshCancelReceiver.TOKEN_EXTRA, state.token));
-            SubscriptionRefreshWorker.finish(this, state.token);
+                    .putExtra(SubscriptionRefreshCancelReceiver.TOKEN_EXTRA, state.token()));
+            SubscriptionRefreshWorker.finish(this, state.token());
         }
         stopSelf();
     }

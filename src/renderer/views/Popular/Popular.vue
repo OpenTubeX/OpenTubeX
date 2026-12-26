@@ -15,7 +15,6 @@
             {{ $t("Most Popular") }}
           </h2>
           <ft-refresh-widget
-            embedded
             class="headerRefreshWidget"
             :disable-refresh="isLoading"
             :last-refresh-timestamp="lastPopularRefreshTimestamp"

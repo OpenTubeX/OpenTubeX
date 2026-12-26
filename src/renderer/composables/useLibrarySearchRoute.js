@@ -1,5 +1,5 @@
 import { nextTick, watch } from 'vue'
-import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 /**
  * Restore the search and pagination together on entry and Back. A route
@@ -32,8 +32,6 @@ export function useLibrarySearchRoute(path, fields, getState, restore) {
     pending.add(query)
     try {
       await router.replace({ path, query, state: { preserveScroll: true } })
-    } catch (failure) {
-      if (!isNavigationFailure(failure, NavigationFailureType.duplicated)) throw failure
     } finally {
       // Keep the snapshot until the route watcher has processed the navigation.
       await nextTick()

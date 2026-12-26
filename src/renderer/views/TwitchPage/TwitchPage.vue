@@ -109,7 +109,6 @@
               />
               <PlatformResultList
                 v-else
-                appear
                 :results="following.live"
               />
             </section>
@@ -119,7 +118,6 @@
             >
               <h3>{{ t('Twitch Page.Offline') }}</h3>
               <PlatformResultList
-                appear
                 :results="following.offline"
               />
             </section>
@@ -136,7 +134,6 @@
                like channel tabs do instead of reflowing the previous grid -->
           <PlatformResultList
             :key="`${currentTab}:${filtersKey}`"
-            appear
             :results="browseResults"
           />
           <!-- A later page that failed loads again with the next page button -->

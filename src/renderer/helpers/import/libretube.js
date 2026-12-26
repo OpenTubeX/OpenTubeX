@@ -2,34 +2,21 @@ import { hasReachedWatchedThreshold } from '../../../history.js'
 import { isRecord } from '../../../sharedUtils.js'
 import { historyRecord, importResult, parseYouTubeVideoId, spacedTimes } from './records.js'
 
-const YOUTUBE_CHANNEL_ID_LENGTH = 24
 const YOUTUBE_CHANNEL_ID_REGEX = /^UC[\w-]{22}$/
 
 /**
  * @param {unknown} channelId
  */
 function normalizeChannelId(channelId) {
-  if (typeof channelId !== 'string') {
-    return ''
-  }
-
-  const trimmedChannelId = channelId.trim()
-  if (YOUTUBE_CHANNEL_ID_REGEX.test(trimmedChannelId)) {
-    return trimmedChannelId
-  }
-
-  return ''
+  const trimmedChannelId = typeof channelId === 'string' ? channelId.trim() : ''
+  return YOUTUBE_CHANNEL_ID_REGEX.test(trimmedChannelId) ? trimmedChannelId : ''
 }
 
 /**
  * @param {unknown} value
  */
 function toFiniteNumber(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    return null
-  }
-
-  return value
+  return Number.isFinite(value) ? value : null
 }
 
 /**
@@ -54,17 +41,7 @@ export function extractChannelIdFromUploaderUrl(uploaderUrl) {
     return ''
   }
 
-  const trimmedUploaderUrl = uploaderUrl.trim()
-  const channelPathMatch = trimmedUploaderUrl.match(/(?:^|\/)channel\/(UC[\w-]{22})(?:[/?#]|$)/)
-  if (channelPathMatch) {
-    return channelPathMatch[1]
-  }
-
-  if (trimmedUploaderUrl.length === YOUTUBE_CHANNEL_ID_LENGTH) {
-    return normalizeChannelId(trimmedUploaderUrl)
-  }
-
-  return ''
+  return uploaderUrl.trim().match(/(?:^|\/)channel\/(UC[\w-]{22})(?:[/?#]|$)/)?.[1] ?? normalizeChannelId(uploaderUrl)
 }
 
 /**
@@ -140,7 +117,7 @@ export function convertLibreTubeSubscriptions(subscriptions) {
 
 /**
  * @param {unknown} data
- * @returns {'youtube' | 'newpipe' | 'libretube-backup' | 'libretube-freetube' | null}
+ * @returns {'youtube' | 'newpipe' | 'libretube' | null}
  */
 export function detectSubscriptionJsonFormat(data) {
   if (Array.isArray(data)) {
@@ -156,32 +133,22 @@ export function detectSubscriptionJsonFormat(data) {
     return null
   }
 
-  const subscriptions = subscriptionArrays.flat()
+  const subscriptions = subscriptionArrays.flat().filter(isRecord)
 
   if ((data.format === 'Piped' || Array.isArray(data.localSubscriptions)) &&
     subscriptions.some(subscription => convertLibreTubeSubscription(subscription) !== null)) {
-    return 'libretube-backup'
+    return 'libretube'
   }
 
-  if (subscriptions.some(subscription => isRecord(subscription) && subscription.channelId != null)) {
-    return 'libretube-backup'
+  if (subscriptions.some(subscription => subscription.channelId != null)) {
+    return 'libretube'
   }
 
-  if (data.app_version != null ||
-    subscriptions.some(subscription => isRecord(subscription) && subscription.service_id != null)) {
+  if (data.app_version != null || subscriptions.some(subscription => subscription.service_id != null)) {
     return 'newpipe'
   }
 
-  if (subscriptions.some(subscription => {
-    return isRecord(subscription) &&
-      subscription.id != null &&
-      subscription.channelId == null &&
-      subscription.service_id == null
-  })) {
-    return 'libretube-freetube'
-  }
-
-  return null
+  return subscriptions.some(subscription => subscription.id != null) ? 'libretube' : null
 }
 
 /**

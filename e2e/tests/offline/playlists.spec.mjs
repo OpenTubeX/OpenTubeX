@@ -927,8 +927,8 @@ test.describe('playlist view type', () => {
     const playlistViewSetting = appearance.locator('.select').filter({
       has: page.getByRole('combobox', { name: 'Playlist layout' })
     })
-    const playlistViewSelect = playlistViewSetting.locator('select')
-    await expect(playlistViewSelect).toHaveValue('grid')
+    const playlistViewSelect = playlistViewSetting.locator('.select-text')
+    await expect(playlistViewSelect).toHaveAttribute('data-value', 'grid')
     await chooseSelectOption(playlistViewSelect, 'list')
     await page.locator('.settingsCloseButton').click()
 

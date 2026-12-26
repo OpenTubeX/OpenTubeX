@@ -75,7 +75,6 @@
         :message="t('Platforms.Empty Tab')"
       />
       <PlatformResultList
-        appear
         :results="results"
         :hide-forbidden-titles="false"
       />
@@ -120,7 +119,8 @@ import { usePagedResults } from '../../composables/usePagedResults'
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { openExternalLink } from '../../helpers/utils'
 import { useTabTitle } from '../../tabs/TabContext'
-import { getPlatform, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
+import { getPlatform } from '../../../platforms/index'
+import { getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/routes'
 
 const { t } = useI18n()
 const route = useRoute()

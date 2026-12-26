@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { selectCastSource } from '../../src/renderer/helpers/player/castSource.js'
-import { castSourceAvailable } from '../../src/main/chromecast.js'
+import { castSourceAvailable } from '../../src/chromecastSession.js'
 import { YtDlpPlaybackSourceCache } from '../../src/renderer/helpers/player/ytDlpPlaybackCache.js'
 
 import { loadModule } from '../helpers/load-module.mjs'

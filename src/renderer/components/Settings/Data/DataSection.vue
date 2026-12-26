@@ -1,9 +1,7 @@
 <template>
   <div class="settingsCategory">
-    <div class="dataStoragePanel">
-      <DataSettings v-if="activeTab === 'data'" />
-      <StorageSettings v-else />
-    </div>
+    <DataSettings v-if="activeTab === 'data'" />
+    <StorageSettings v-else />
   </div>
 </template>
 
@@ -19,11 +17,3 @@ defineProps({
   }
 })
 </script>
-
-<style scoped>
-/* The tab's sections join the category's grid, so they are spaced like the
-   sections of other categories. */
-.dataStoragePanel {
-  display: contents;
-}
-</style>

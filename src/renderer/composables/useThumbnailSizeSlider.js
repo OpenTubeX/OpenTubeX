@@ -1,6 +1,7 @@
-import { computed, onBeforeUnmount, ref, shallowReactive } from 'vue'
+import { computed, shallowReactive } from 'vue'
 
 import store from '../store/index'
+import { usePhoneLayout } from './usePhoneLayout'
 import { PAGE_LIST_TYPE_SETTINGS } from '../../pageListTypes'
 import {
   FULL_WIDTH_COLUMNS,
@@ -44,11 +45,7 @@ export function setThumbnailGridVisible(element, visible, settingKey = 'thumbnai
 }
 
 export function useThumbnailSizeSlider(settingKey = 'thumbnailSize') {
-  const query = window.matchMedia(`(width <= ${PHONE_THUMBNAIL_VIEWPORT_WIDTH}px)`)
-  const phoneWidth = ref(query.matches)
-  const updatePhoneWidth = () => { phoneWidth.value = query.matches }
-  query.addEventListener('change', updatePhoneWidth)
-  onBeforeUnmount(() => query.removeEventListener('change', updatePhoneWidth))
+  const phoneWidth = usePhoneLayout(`(width <= ${PHONE_THUMBNAIL_VIEWPORT_WIDTH}px)`)
 
   const maxThumbnailSize = computed(() => {
     const viewTypeSetting = VIEW_TYPE_SETTINGS[settingKey]

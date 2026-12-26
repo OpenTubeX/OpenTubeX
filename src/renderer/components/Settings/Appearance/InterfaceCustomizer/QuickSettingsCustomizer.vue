@@ -1,5 +1,5 @@
 <template>
-  <div class="quickSettingsActions">
+  <div class="reorderControls">
     <div
       ref="settingPickerAnchorRef"
       class="settingPickerAnchor"
@@ -15,7 +15,7 @@
       <div
         v-if="settingPickerOpen"
         :id="settingPickerId"
-        class="settingPickerPopover"
+        class="settingPickerPopover reorderPicker"
         data-settings-escape-scope
         role="dialog"
         :aria-label="t('Settings.Quick Settings.Add Setting')"
@@ -60,7 +60,7 @@
       :class="{ dragging: draggedSectionId === section.id }"
       :style="rowStyle(section.id)"
     >
-      <div class="sectionHeader">
+      <div class="sectionHeader reorderRow">
         <span
           class="dragHandle"
           aria-hidden="true"
@@ -74,12 +74,12 @@
           <FtIcon :icon="['fas', 'grip']" />
         </span>
         <FtIcon
-          class="selectedSettingIcon"
+          class="selectedSettingIcon reorderIcon"
           :icon="section.icon"
           aria-hidden="true"
         />
         <h3>{{ section.label }}</h3>
-        <div class="settingActions">
+        <div class="itemActions">
           <FtIconButton
             :title="t('Home Page.Move section up', { section: section.label })"
             :disabled="sectionIndex === 0"
@@ -100,7 +100,7 @@
         <li
           v-for="(setting, index) in section.settings"
           :key="setting.id"
-          class="selectedSetting"
+          class="selectedSetting reorderRow"
           :data-setting-id="setting.id"
           :class="{ dragging: draggedSettingId === setting.id }"
           :style="settingRowStyle(setting.id)"
@@ -118,14 +118,13 @@
             <FtIcon :icon="['fas', 'grip']" />
           </span>
           <FtIcon
-            class="selectedSettingIcon"
+            class="selectedSettingIcon reorderIcon"
             :icon="setting.icon"
             aria-hidden="true"
           />
           <span class="selectedSettingLabel">{{ setting.label }}</span>
-          <div class="settingActions">
+          <div class="itemActions">
             <FtIconButton
-              class="settingAction"
               :title="t('Home Page.Move section up', { section: setting.label })"
               :disabled="index === 0"
               :icon="['fas', 'arrow-up']"
@@ -133,7 +132,6 @@
               @click="moveQuickSetting(section, setting.id, -1)"
             />
             <FtIconButton
-              class="settingAction"
               :title="t('Home Page.Move section down', { section: setting.label })"
               :disabled="index === section.settings.length - 1"
               :icon="['fas', 'arrow-down']"
@@ -141,7 +139,6 @@
               @click="moveQuickSetting(section, setting.id, 1)"
             />
             <FtIconButton
-              class="settingAction"
               :title="`${t('Search Bar.Remove')} ${setting.label}`"
               :icon="['fas', 'xmark']"
               theme="base-no-default"
@@ -370,34 +367,9 @@ function resetQuickSettings() {
 }
 </script>
 
+<style scoped src="../../../ActionListCustomizer/reorderEditor.css" />
+
 <style scoped>
-.quickSettingsActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  inline-size: 100%;
-  justify-content: center;
-  margin-block-end: 20px;
-  margin-inline: auto;
-  max-inline-size: 720px;
-  position: relative;
-}
-
-.settingPickerPopover {
-  background: var(--card-bg-color);
-  border: 1px solid var(--divider-color);
-  border-radius: var(--shape-corner-large);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
-  box-sizing: border-box;
-  inline-size: min(520px, 100%);
-  inset-block-start: calc(100% + 8px);
-  inset-inline-start: 50%;
-  padding: 12px;
-  position: absolute;
-  translate: -50% 0;
-  z-index: 20;
-}
-
 .settingPicker {
   inline-size: 100%;
 }
@@ -445,31 +417,11 @@ function resetQuickSettings() {
   user-select: none;
 }
 
-.sectionHeader,
-.selectedSetting {
-  --reorder-row-color: color-mix(in srgb, var(--primary-text-color) 6%, var(--card-bg-color));
-  --icon-button-hover-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
-  --icon-button-hover-text-color: var(--primary-text-color);
-
-  align-items: center;
-  background: var(--reorder-row-color);
-  border-radius: var(--shape-corner-extra-small);
-  display: grid;
-  grid-template-columns: 44px 24px minmax(0, 1fr) auto;
-  min-block-size: 56px;
-  padding-inline-end: 8px;
-  transition: border-radius var(--motion-fast-spatial);
-}
-
 .sectionHeader {
   --reorder-row-color: color-mix(in srgb, var(--primary-color) 14%, var(--card-bg-color));
 
   border-start-start-radius: var(--shape-corner-large-increased);
   border-start-end-radius: var(--shape-corner-large-increased);
-}
-
-.selectedSetting {
-  user-select: none;
 }
 
 .selectedSection:not(:has(.selectedSetting)) .sectionHeader,
@@ -499,45 +451,6 @@ function resetQuickSettings() {
 .selectedSetting > :is(.selectedSettingIcon, .selectedSettingLabel) {
   overflow-wrap: anywhere;
   padding-inline: 8px;
-}
-
-.dragHandle {
-  touch-action: none;
-  align-items: center;
-  align-self: stretch;
-  color: var(--secondary-text-color);
-  cursor: grab;
-  display: flex;
-  inline-size: 44px;
-  justify-content: center;
-}
-
-.dragHandle:active {
-  cursor: grabbing;
-}
-
-.selectedSettingIcon {
-  align-items: center;
-  block-size: 20px;
-  color: var(--secondary-text-color);
-  display: flex;
-  inline-size: 20px;
-  justify-content: center;
-}
-
-.settingActions {
-  align-items: center;
-  align-self: stretch;
-  display: flex;
-}
-
-.reorderStatus {
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
 }
 
 .emptyState {

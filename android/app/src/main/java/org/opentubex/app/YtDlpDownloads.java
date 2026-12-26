@@ -17,6 +17,7 @@ import org.json.JSONObject;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -36,7 +37,6 @@ final class YtDlpDownloads {
     private static final Pattern PROGRESS = Pattern.compile("^\\[download]\\s+(\\d+(?:\\.\\d+)?)%(?:.*?\\bat\\s+(\\S+))?(?:.*?\\bETA\\s+(\\S+))?");
     // The live line that the renderer's arguments print, which each download replaces with its own
     private static final String LIVE_PRINT = "video:__OPENTUBEX_LIVE__:%(is_live)s\t%(duration|)s";
-    private static final java.security.SecureRandom LINE_TOKENS = new java.security.SecureRandom();
     // The keys of FFmpeg's -progress output used for live recordings and FFmpeg-backed downloads
     private static final Pattern FFMPEG_PROGRESS = Pattern.compile("^(out_time_us|total_size|speed|progress)=\\s*(\\S+)$");
     private static final Pattern FFMPEG_SPEED = Pattern.compile("^(\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)x$");
@@ -55,6 +55,7 @@ final class YtDlpDownloads {
     static final int MAX_LOG_LINES = 1000;
     // Logs stay in memory until the process ends, so only the latest downloads keep theirs
     static final int MAX_LOGGED_DOWNLOADS = 50;
+    private static final int MAX_REMOVED_AUTOMATIC = 1000;
     /** What the current phase does, see the step of YtDlpDownloadStatus in src/main/ytDlpDownloads.js */
     private static final List<String> ACTIVITY_KEYS = asList("step", "output", "stepStartedAt");
     static final long STOP_UNANSWERED_MS = 10_000;
@@ -63,11 +64,7 @@ final class YtDlpDownloads {
     // Partial files waiting for deletion, moved aside so a retry cannot reuse them meanwhile
     private static final String DISCARDED_PREFIX = "discarded-";
     private static final java.util.concurrent.ExecutorService STAGING_CLEANUP =
-        java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
-            Thread thread = new Thread(task, "yt-dlp-staging-cleanup");
-            thread.setDaemon(true);
-            return thread;
-        });
+        java.util.concurrent.Executors.newSingleThreadExecutor();
     private final Context context;
     private final AtomicFile file;
     private long savedAt;
@@ -89,16 +86,17 @@ final class YtDlpDownloads {
     // Downloads whose throttled progress waits for a delayed publish
     private final Set<Long> pendingPublishes = new HashSet<>();
     private static final java.util.concurrent.ScheduledExecutorService DELAYED_PUBLISHES =
-        java.util.concurrent.Executors.newSingleThreadScheduledExecutor(task -> {
-            Thread thread = new Thread(task, "yt-dlp-progress");
-            thread.setDaemon(true);
-            return thread;
-        });
+        java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
     private long counter;
     private boolean paused;
     private int concurrency = 2;
     private int bandwidth;
     private JSONObject configuration = new JSONObject();
+    /**
+     * Videos whose automatic download was removed, oldest first. They have no record
+     * anymore, but the feeds that background refreshes check still list them.
+     */
+    private final Set<String> removedAutomatic = new LinkedHashSet<>();
     Conditions conditions;
     private String scheduledConditions;
 
@@ -130,7 +128,7 @@ final class YtDlpDownloads {
         conditions = YtDlpDownloadConditionsWorker.conditions(context);
         staging = new File(directory, STAGING_NAME);
         file = new AtomicFile(new File(directory, "yt-dlp-downloads.json"));
-        if (!file.getBaseFile().exists()) return;
+        if (!YtDlpFiles.exists(file)) return;
         try (InputStream input = file.openRead()) {
             byte[] bytes = YtDlpFiles.read(input, 32 * 1024 * 1024);
             if (bytes.length == 0) return;
@@ -151,6 +149,8 @@ final class YtDlpDownloads {
                 clearActivity(record);
                 records.put(record.getLong("id"), record);
             }
+            JSONArray removed = saved.optJSONArray("removedAutomatic");
+            for (int i = 0; removed != null && i < removed.length(); i++) removedAutomatic.add(removed.getString(i));
         } catch (Exception error) {
             // Preserve corrupt history rather than silently replacing it with an empty queue.
             throw new IllegalStateException("Unable to read Android download history", error);
@@ -173,11 +173,7 @@ final class YtDlpDownloads {
      * random token record its files or mark it live, like src/main/ytDlpDownloads.js.
      */
     static String newLineToken() {
-        byte[] bytes = new byte[16];
-        LINE_TOKENS.nextBytes(bytes);
-        StringBuilder token = new StringBuilder();
-        for (byte value : bytes) token.append(String.format(Locale.ROOT, "%02x", value));
-        return token.toString();
+        return UUID.randomUUID().toString().replace("-", "");
     }
 
     static String fileLinePrefix(String token) {
@@ -216,11 +212,14 @@ final class YtDlpDownloads {
         JSONObject rule = entry.getJSONObject("rule");
         JSONArray videos = SubscriptionRefreshDownloadMetadata.forDownloads(response, System.currentTimeMillis()).optJSONArray("videos");
         if (videos == null) return;
+        Set<String> finished = UploadNotifications.finishedVideos(context);
         for (int i = 0; i < videos.length(); i++) {
             JSONObject video = videos.optJSONObject(i);
             if (video == null || !YtDlpAutomaticDownloads.matches(video, feedType, rule, System.currentTimeMillis())) continue;
-            JSONObject payload = new JSONObject(entry.getJSONObject("payload").toString());
             String videoId = video.getString("videoId");
+            // Like the refreshes of the open app, for which watched videos aren't new
+            if (finished.contains(videoId)) continue;
+            JSONObject payload = new JSONObject(entry.getJSONObject("payload").toString());
             payload.put("videoId", videoId).put("title", video.optString("title", videoId));
             JSONArray thumbnails = video.optJSONArray("videoThumbnails");
             if (thumbnails != null && thumbnails.length() > 0) payload.put("thumbnail", thumbnails.getJSONObject(thumbnails.length() - 1).optString("url"));
@@ -250,11 +249,18 @@ final class YtDlpDownloads {
         if (target == null || !target.canWrite()) return new JSONObject().put("error", "download-folder-unavailable");
         YtDlpArguments.validate(args);
         if (payload.optBoolean("automatic")) {
+            String videoId = payload.optString("videoId");
+            if (retryId < 0 && removedAutomatic.contains(videoId)) return new JSONObject().put("skipped", "already-downloaded");
             for (JSONObject record : records.values()) {
-                if (record.optString("videoId").equals(payload.optString("videoId")) &&
-                    !asList("failed", "cancelled").contains(record.optString("status"))) {
+                if (!record.optString("videoId").equals(videoId)) continue;
+                if (!asList("failed", "cancelled").contains(record.optString("status"))) {
                     return new JSONObject().put("skipped", "already-downloaded");
                 }
+                // Every feed refresh can try a failed one again, which would add a record each time. One with files
+                // keeps its record, as removing it deletes those files and must not include the ones of the retry.
+                long id = record.getLong("id");
+                if (retryId < 0 && record.optBoolean("automatic") && !running.contains(id) &&
+                    record.getJSONArray("destinations").length() == 0) retryId = id;
             }
         }
         configure(config);
@@ -924,10 +930,6 @@ final class YtDlpDownloads {
             : String.format(Locale.ROOT, "%02d:%02d", minutes, secs);
     }
 
-    static void updateProgress(JSONObject record, String line) throws org.json.JSONException {
-        updateProgress(record, line, null, null);
-    }
-
     /** @param liveLine the prefix of the download's live line, see {@link #liveLinePrefix} */
     static void updateProgress(JSONObject record, String line, JSONObject payload, String liveLine) throws org.json.JSONException {
         // What yt-dlp prints besides its progress shows what it is doing meanwhile,
@@ -1353,14 +1355,26 @@ final class YtDlpDownloads {
 
     synchronized JSONArray clear(JSONArray ids) throws Exception {
         Map<Long, JSONObject> previous = new LinkedHashMap<>(records);
+        List<String> previousRemoved = new ArrayList<>(removedAutomatic);
         for (int i = 0; i < ids.length(); i++) {
             long id = ids.getLong(i);
             JSONObject record = records.get(id);
-            if (record != null && !ACTIVE.contains(record.optString("status")) && !running.contains(id)) records.remove(id);
+            if (record == null || ACTIVE.contains(record.optString("status")) || running.contains(id)) continue;
+            records.remove(id);
+            // Failed and canceled ones may be tried again, like before their removal
+            if (record.optBoolean("automatic") && !asList("failed", "cancelled").contains(record.optString("status"))) {
+                String videoId = record.optString("videoId");
+                // Removed first, so that one that is already in the set becomes the newest
+                removedAutomatic.remove(videoId);
+                removedAutomatic.add(videoId);
+                if (removedAutomatic.size() > MAX_REMOVED_AUTOMATIC) removedAutomatic.remove(removedAutomatic.iterator().next());
+            }
         }
         try { save(); }
         catch (IllegalStateException error) {
             records.putAll(previous);
+            removedAutomatic.clear();
+            removedAutomatic.addAll(previousRemoved);
             throw error;
         }
         previous.keySet().removeAll(records.keySet());
@@ -1439,7 +1453,8 @@ final class YtDlpDownloads {
         FileOutputStream output = null;
         try {
             JSONObject saved = new JSONObject().put("counter", counter).put("paused", paused)
-                .put("configuration", configuration).put("concurrency", concurrency).put("bandwidth", bandwidth).put("records", new JSONArray(records.values()));
+                .put("configuration", configuration).put("concurrency", concurrency).put("bandwidth", bandwidth).put("records", new JSONArray(records.values()))
+                .put("removedAutomatic", new JSONArray(removedAutomatic));
             output = file.startWrite();
             output.write(saved.toString().getBytes(StandardCharsets.UTF_8));
             file.finishWrite(output);

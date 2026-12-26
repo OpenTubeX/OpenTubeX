@@ -21,4 +21,19 @@ final class PluginWork {
             call.reject("The app is closing");
         }
     }
+
+    interface Task {
+        void run() throws Exception;
+    }
+
+    /** Rejects the call with {@code failure} when the work throws. */
+    static void execute(ExecutorService executor, PluginCall call, String failure, Task work) {
+        execute(executor, call, () -> {
+            try {
+                work.run();
+            } catch (Exception error) {
+                call.reject(failure, error);
+            }
+        });
+    }
 }

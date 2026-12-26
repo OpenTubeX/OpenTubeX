@@ -8,12 +8,16 @@ import java.util.List;
 import static org.junit.Assert.*;
 
 public class YtDlpDownloadProgressTest {
+    private static void updateProgress(JSONObject record, String line) throws Exception {
+        YtDlpDownloads.updateProgress(record, line, null, null);
+    }
+
     private static final String LIVE = YtDlpDownloads.liveLinePrefix("token");
 
     @Test public void preparationAndProcessingClearStaleTransferMetrics() throws Exception {
         JSONObject record = new JSONObject().put("status", "downloading").put("percent", 97.3)
             .put("speed", "2MiB/s").put("eta", "00:00");
-        YtDlpDownloads.updateProgress(record, "__OPENTUBEX_PREPARING__:aaaaaaaaaaa\t3\t12\t\"Caf\\u00e9\\tvideo\"");
+        updateProgress(record, "__OPENTUBEX_PREPARING__:aaaaaaaaaaa\t3\t12\t\"Caf\\u00e9\\tvideo\"");
         assertEquals("aaaaaaaaaaa", record.getString("currentVideoId"));
         assertEquals("Caf\u00e9\tvideo", record.getString("currentTitle"));
         assertEquals(3, record.getInt("playlistIndex"));
@@ -22,16 +26,16 @@ public class YtDlpDownloadProgressTest {
         assertEquals(0, record.getDouble("percent"), 0);
         assertTrue(record.isNull("eta"));
         assertTrue(record.isNull("speed"));
-        YtDlpDownloads.updateProgress(record, "__OPENTUBEX_DOWNLOAD__:downloading\t97.3%\t2MiB/s\t00:00");
+        updateProgress(record, "__OPENTUBEX_DOWNLOAD__:downloading\t97.3%\t2MiB/s\t00:00");
         assertEquals("downloading", record.getString("status"));
         assertEquals(97.3, record.getDouble("percent"), 0);
-        YtDlpDownloads.updateProgress(record, "__OPENTUBEX_DOWNLOAD__:finished\t97.3%\t2MiB/s\t00:00");
+        updateProgress(record, "__OPENTUBEX_DOWNLOAD__:finished\t97.3%\t2MiB/s\t00:00");
         assertEquals("processing", record.getString("status"));
         assertTrue(record.isNull("eta"));
         assertTrue(record.isNull("speed"));
-        YtDlpDownloads.updateProgress(record, "__OPENTUBEX_PROCESSING__:Merger\tstarted");
+        updateProgress(record, "__OPENTUBEX_PROCESSING__:Merger\tstarted");
         assertEquals("processing", record.getString("status"));
-        YtDlpDownloads.updateProgress(record, "__OPENTUBEX_DOWNLOAD__:downloading\t0.1%\t Unknown B/s\tUnknown");
+        updateProgress(record, "__OPENTUBEX_DOWNLOAD__:downloading\t0.1%\t Unknown B/s\tUnknown");
         assertEquals("downloading", record.getString("status"));
         assertTrue(record.isNull("speed"));
         assertTrue(record.isNull("eta"));
@@ -39,11 +43,11 @@ public class YtDlpDownloadProgressTest {
 
     @Test public void savingAChatShowsHowFarItIs() throws Exception {
         JSONObject record = new JSONObject().put("status", "preparing");
-        YtDlpDownloads.updateProgress(record, "__OPENTUBEX_PROCESSING__:OpenTubeXTwitchChat\tprocessing\t42.5");
+        updateProgress(record, "__OPENTUBEX_PROCESSING__:OpenTubeXTwitchChat\tprocessing\t42.5");
         assertEquals("processing", record.getString("status"));
         assertEquals("OpenTubeXTwitchChat", record.getString("step"));
         assertEquals(42.5, record.getDouble("percent"), 0);
-        YtDlpDownloads.updateProgress(record, "__OPENTUBEX_PROCESSING__:Merger\tstarted\t");
+        updateProgress(record, "__OPENTUBEX_PROCESSING__:Merger\tstarted\t");
         assertEquals(0, record.getDouble("percent"), 0);
     }
 
@@ -56,7 +60,7 @@ public class YtDlpDownloadProgressTest {
         YtDlpDownloads.updateProgress(part, LIVE + "True", null, LIVE);
         for (String line : Arrays.asList("total_size=N/A", "out_time_us=N/A", "progress=continue", "total_size=10485760",
             "out_time_us=9648333", "out_time=00:00:09.648333", "speed=1.01x", "progress=continue")) {
-            YtDlpDownloads.updateProgress(part, line);
+            updateProgress(part, line);
         }
         assertEquals("downloading", part.getString("status"));
         assertEquals(9.648333, part.getDouble("recordedSeconds"), 0);
@@ -68,18 +72,18 @@ public class YtDlpDownloadProgressTest {
 
         // FFmpeg reports once more while it finishes a stopped recording
         part.put("stopping", System.currentTimeMillis()).put("status", "processing");
-        YtDlpDownloads.updateProgress(part, "progress=continue");
+        updateProgress(part, "progress=continue");
         assertEquals("processing", part.getString("status"));
         // A recording that keeps going after the stop request can be stopped again
         part.put("stopping", System.currentTimeMillis() - YtDlpDownloads.STOP_UNANSWERED_MS);
-        YtDlpDownloads.updateProgress(part, "progress=continue");
+        updateProgress(part, "progress=continue");
         assertEquals("downloading", part.getString("status"));
         assertFalse(part.has("stopping"));
         part.put("stopping", System.currentTimeMillis()).put("status", "processing");
 
         // A live video earlier in a playlist must not mark the next one as live,
         // and non-live FFmpeg downloads (such as clipped sections) report percentage and ETA
-        YtDlpDownloads.updateProgress(part, "__OPENTUBEX_PREPARING__:bbbbbbbbbbb\t2\t2\t\"Video\"");
+        updateProgress(part, "__OPENTUBEX_PREPARING__:bbbbbbbbbbb\t2\t2\t\"Video\"");
         assertFalse(part.getBoolean("live"));
         assertFalse(part.has("recordedSeconds"));
         assertFalse(part.has("stopping"));
@@ -120,10 +124,10 @@ public class YtDlpDownloadProgressTest {
         // Parts of a split playlist keep their own live state, and the row shows the recording
         // even after an earlier video, so it cannot be paused
         JSONObject live = new JSONObject().put("status", "preparing").put("percent", 0);
-        YtDlpDownloads.updateProgress(live, "__OPENTUBEX_PREPARING__:ccccccccccc\t3\t3\t\"Live stream\"");
+        updateProgress(live, "__OPENTUBEX_PREPARING__:ccccccccccc\t3\t3\t\"Live stream\"");
         YtDlpDownloads.updateProgress(live, LIVE + "True", null, LIVE);
-        YtDlpDownloads.updateProgress(live, "out_time_us=5000000");
-        YtDlpDownloads.updateProgress(live, "progress=continue");
+        updateProgress(live, "out_time_us=5000000");
+        updateProgress(live, "progress=continue");
         JSONObject combined = new JSONObject();
         YtDlpDownloads.showProgress(combined, Arrays.asList(live, part), null);
         assertTrue(combined.getBoolean("live"));
@@ -132,9 +136,9 @@ public class YtDlpDownloadProgressTest {
 
         // An ended stream that is processing doesn't hide the stop button of one still recording
         JSONObject ended = new JSONObject().put("status", "preparing").put("percent", 0);
-        YtDlpDownloads.updateProgress(ended, "__OPENTUBEX_PREPARING__:ddddddddddd\t1\t3\t\"Ended stream\"");
+        updateProgress(ended, "__OPENTUBEX_PREPARING__:ddddddddddd\t1\t3\t\"Ended stream\"");
         YtDlpDownloads.updateProgress(ended, LIVE + "True", null, LIVE);
-        YtDlpDownloads.updateProgress(ended, "__OPENTUBEX_PROCESSING__:Merger\tstarted");
+        updateProgress(ended, "__OPENTUBEX_PROCESSING__:Merger\tstarted");
         YtDlpDownloads.showProgress(combined, Arrays.asList(ended, part, live), null);
         assertEquals("downloading", combined.getString("status"));
         assertEquals(3, combined.getInt("playlistIndex"));
@@ -142,46 +146,46 @@ public class YtDlpDownloadProgressTest {
 
     @Test public void partsNameWhatYtDlpDoesBetweenAndAfterTransfers() throws Exception {
         JSONObject part = new JSONObject().put("status", "preparing").put("percent", 0);
-        YtDlpDownloads.updateProgress(part, "[youtube] Extracting URL: https://www.youtube.com/watch?v=aaaaaaaaaaa");
-        YtDlpDownloads.updateProgress(part, "\u001b[0;33m[youtube] aaaaaaaaaaa: Downloading webpage\u001b[0m\r");
+        updateProgress(part, "[youtube] Extracting URL: https://www.youtube.com/watch?v=aaaaaaaaaaa");
+        updateProgress(part, "\u001b[0;33m[youtube] aaaaaaaaaaa: Downloading webpage\u001b[0m\r");
         assertEquals("preparing", part.getString("status"));
         assertEquals("[youtube] aaaaaaaaaaa: Downloading webpage", part.getString("output"));
         assertFalse(part.has("step"));
         long preparingSince = part.getLong("stepStartedAt");
 
         // A merged format downloads its video and then its audio stream
-        YtDlpDownloads.updateProgress(part, "__OPENTUBEX_DOWNLOAD__:downloading\t50.0%\t2MiB/s\t00:05\tavc1.640028\tnone");
+        updateProgress(part, "__OPENTUBEX_DOWNLOAD__:downloading\t50.0%\t2MiB/s\t00:05\tavc1.640028\tnone");
         assertEquals("video", part.getString("step"));
         assertFalse(part.has("output"));
         part.put("stepStartedAt", preparingSince - 1000);
-        YtDlpDownloads.updateProgress(part, "__OPENTUBEX_DOWNLOAD__:downloading\t60.0%\t2MiB/s\t00:04\tavc1.640028\tnone");
+        updateProgress(part, "__OPENTUBEX_DOWNLOAD__:downloading\t60.0%\t2MiB/s\t00:04\tavc1.640028\tnone");
         assertEquals("the same step keeps its start", preparingSince - 1000, part.getLong("stepStartedAt"));
-        YtDlpDownloads.updateProgress(part, "__OPENTUBEX_DOWNLOAD__:downloading\t5.0%\t2MiB/s\t00:05\tnone\tmp4a.40.2");
+        updateProgress(part, "__OPENTUBEX_DOWNLOAD__:downloading\t5.0%\t2MiB/s\t00:05\tnone\tmp4a.40.2");
         assertEquals("audio", part.getString("step"));
         assertTrue("the next stream restarts the time", part.getLong("stepStartedAt") >= preparingSince);
-        YtDlpDownloads.updateProgress(part, "__OPENTUBEX_DOWNLOAD__:downloading\t5.0%\t2MiB/s\t00:05\tavc1\tmp4a.40.2");
+        updateProgress(part, "__OPENTUBEX_DOWNLOAD__:downloading\t5.0%\t2MiB/s\t00:05\tavc1\tmp4a.40.2");
         assertFalse(part.has("step"));
 
         // A retry stops the progress reports, so its line shows until they resume
-        YtDlpDownloads.updateProgress(part, "[download] Got error: HTTP Error 403: Forbidden. Retrying (1/10)...");
+        updateProgress(part, "[download] Got error: HTTP Error 403: Forbidden. Retrying (1/10)...");
         assertEquals("downloading", part.getString("status"));
         assertEquals("[download] Got error: HTTP Error 403: Forbidden. Retrying (1/10)...", part.getString("output"));
 
-        YtDlpDownloads.updateProgress(part, "__OPENTUBEX_PROCESSING__:Merger\tstarted");
-        YtDlpDownloads.updateProgress(part, "[Merger] Merging formats into \"Video.mp4\"");
+        updateProgress(part, "__OPENTUBEX_PROCESSING__:Merger\tstarted");
+        updateProgress(part, "[Merger] Merging formats into \"Video.mp4\"");
         assertEquals("processing", part.getString("status"));
         assertEquals("Merger", part.getString("step"));
         assertEquals("[Merger] Merging formats into \"Video.mp4\"", part.getString("output"));
         // Custom --print arguments cannot put arbitrary text into the step
-        YtDlpDownloads.updateProgress(part, "__OPENTUBEX_PROCESSING__:<b>\tstarted");
+        updateProgress(part, "__OPENTUBEX_PROCESSING__:<b>\tstarted");
         assertFalse(part.has("step"));
         // Downloads queued before an update still report processing without a name
-        YtDlpDownloads.updateProgress(part, "__OPENTUBEX_PROCESSING__");
+        updateProgress(part, "__OPENTUBEX_PROCESSING__");
         assertEquals("processing", part.getString("status"));
 
         // The next video of a playlist is extracted after the previous one was processed
-        YtDlpDownloads.updateProgress(part, "__OPENTUBEX_PROCESSING__:MoveFiles\tfinished");
-        YtDlpDownloads.updateProgress(part, "[youtube] Extracting URL: https://www.youtube.com/watch?v=bbbbbbbbbbb");
+        updateProgress(part, "__OPENTUBEX_PROCESSING__:MoveFiles\tfinished");
+        updateProgress(part, "[youtube] Extracting URL: https://www.youtube.com/watch?v=bbbbbbbbbbb");
         assertEquals("preparing", part.getString("status"));
         assertFalse(part.has("step"));
 
@@ -204,9 +208,9 @@ public class YtDlpDownloadProgressTest {
 
     @Test public void roundedPercentageDoesNotFinishTheTransfer() throws Exception {
         JSONObject record = new JSONObject();
-        YtDlpDownloads.updateProgress(record, "__OPENTUBEX_DOWNLOAD__:downloading\t100.0%\t1MiB/s\t00:00");
+        updateProgress(record, "__OPENTUBEX_DOWNLOAD__:downloading\t100.0%\t1MiB/s\t00:00");
         assertEquals("downloading", record.getString("status"));
-        YtDlpDownloads.updateProgress(record, "__OPENTUBEX_DOWNLOAD__:downloading\tUnknown %\t Unknown B/s\tUnknown");
+        updateProgress(record, "__OPENTUBEX_DOWNLOAD__:downloading\tUnknown %\t Unknown B/s\tUnknown");
         assertEquals(0, record.getDouble("percent"), 0);
     }
 
@@ -235,10 +239,10 @@ public class YtDlpDownloadProgressTest {
 
         JSONObject first = new JSONObject();
         JSONObject second = new JSONObject();
-        YtDlpDownloads.updateProgress(first, "__OPENTUBEX_PREPARING__:ccccccccccc\t\t\t\"Third\"");
-        YtDlpDownloads.updateProgress(first, "__OPENTUBEX_DOWNLOAD__:downloading\t40.0%\t  1.50MiB/s\t00:10");
-        YtDlpDownloads.updateProgress(second, "__OPENTUBEX_PREPARING__:bbbbbbbbbbb\t\t\t\"Second\"");
-        YtDlpDownloads.updateProgress(second, "__OPENTUBEX_DOWNLOAD__:downloading\t20.0%\t512.00KiB/s\t00:30");
+        updateProgress(first, "__OPENTUBEX_PREPARING__:ccccccccccc\t\t\t\"Third\"");
+        updateProgress(first, "__OPENTUBEX_DOWNLOAD__:downloading\t40.0%\t  1.50MiB/s\t00:10");
+        updateProgress(second, "__OPENTUBEX_PREPARING__:bbbbbbbbbbb\t\t\t\"Second\"");
+        updateProgress(second, "__OPENTUBEX_DOWNLOAD__:downloading\t20.0%\t512.00KiB/s\t00:30");
         JSONObject record = new JSONObject();
         YtDlpDownloads.showProgress(record, Arrays.asList(first, second), videoIds);
         assertEquals("bbbbbbbbbbb", record.getString("currentVideoId"));

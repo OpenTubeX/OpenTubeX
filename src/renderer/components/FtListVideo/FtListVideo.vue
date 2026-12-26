@@ -102,9 +102,7 @@
             class="watchedProgressBar"
             :progress="progressPercentage"
             :corner-radius="thumbnailProgressRadius"
-            :end-arc-fraction="0.5"
             :line-width="3"
-            :start-arc-fraction="0.5"
           />
         </a>
         <div
@@ -607,8 +605,6 @@
 import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 import { getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
 import '../FtInlineMetadata/FtInlineMetadata.css'
-import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
-import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { useContextMenuHold } from '../../composables/useContextMenuHold'
 import { lightHaptic } from '../../helpers/mobileHaptics'
@@ -1899,11 +1895,6 @@ const {
     store.getters.getThumbnailRightSwipeAction !== 'disabled',
   cancelHold: cancelMenuHold,
   suppressClick: suppressMenuHoldClick,
-  getSettleDuration: () => isReducedMotionEnabled() ? 0 : 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
-  onCommit: action => {
-    lightHaptic()
-    action.run()
-  },
 })
 
 watch([id, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)

@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="floatingRefreshSection"
-    :class="{ embedded: props.embedded }"
-  >
+  <div class="floatingRefreshSection">
     <p
       v-if="lastRefreshTimestamp"
       class="lastRefreshTimestamp"
@@ -108,10 +105,6 @@ const props = defineProps({
   autoRefreshInterval: {
     type: Number,
     default: 0
-  },
-  embedded: {
-    type: Boolean,
-    default: false
   },
   refreshInProgress: {
     type: Boolean,

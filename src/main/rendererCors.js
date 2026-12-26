@@ -9,7 +9,7 @@ const ACCESS_CONTROL_PREFIX_RE = /^access-control-(allow|expose)-/i
  * @param {string} lowerName
  * @returns {string | null}
  */
-function readHeader(headers, lowerName) {
+export function readHeader(headers, lowerName) {
   if (!headers) return null
   const len = lowerName.length
   for (const key in headers) {
@@ -30,10 +30,6 @@ function readHeader(headers, lowerName) {
 export class RendererCors {
   /** @type {Map<number, {frame: import('electron').WebFrameMain, origin: string, authenticated: boolean, method: string | null, headers: string | null, redirectUrl?: string}>} */
   requests = new Map()
-  /** @type {string | null} */
-  _lastFrameUrl = null
-  /** @type {string | null} */
-  _lastAppOrigin = null
 
   /**
    * Record final credentials while checking the renderer's unmodified origin.
@@ -47,15 +43,8 @@ export class RendererCors {
       return
     }
 
-    let appOrigin
-    if (frame.url === this._lastFrameUrl) {
-      appOrigin = this._lastAppOrigin
-    } else {
-      const frameUrl = new URL(frame.url)
-      appOrigin = `${frameUrl.protocol}//${frameUrl.host}`
-      this._lastFrameUrl = frame.url
-      this._lastAppOrigin = appOrigin
-    }
+    const frameUrl = new URL(frame.url)
+    const appOrigin = `${frameUrl.protocol}//${frameUrl.host}`
     // Chromium changes Origin to null on a cross-origin redirect. Only accept
     // that for a request already authorized for this exact frame, or for the
     // preflight Chromium sends to its redirect target under a new request ID.

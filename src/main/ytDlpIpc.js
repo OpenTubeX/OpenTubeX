@@ -9,29 +9,29 @@ import { choosePathSetting } from './pathSettingPicker'
 import { EXECUTABLE_PATH_SETTINGS } from './settingWriteGuard'
 import { getSubscriptionAutoRefreshOwner } from './subscriptionAutoRefresh'
 import { handleTrusted, onTrusted } from './ipc'
+import { handleYtDlpCheckBinaryUpdate, handleYtDlpDownloadBinary, handleYtDlpGetInfo } from './ytDlpBinaries'
 import {
   getYtDlpDownloadChatFile,
   getYtDlpDownloadFile,
   handleYtDlpCancelDownload,
-  handleYtDlpCancelHistoryRepair,
-  handleYtDlpCheckBinaryUpdate,
   handleYtDlpClearDownloads,
   handleYtDlpControlDownload,
   handleYtDlpDownload,
-  handleYtDlpDownloadBinary,
   handleYtDlpGetDownloadLog,
-  handleYtDlpGetHistoryMetadata,
-  handleYtDlpGetInfo,
-  handleYtDlpGetPlaybackInfo,
-  handleYtDlpGetRecommendations,
-  handleYtDlpGetSubtitle,
   handleYtDlpListDownloads,
   handleYtDlpOpenDownload,
   handleYtDlpQueueAction,
-  handleYtDlpRegisterStreamRequests,
   handleYtDlpRemoveDownload,
+} from './ytDlpDownloads'
+import {
+  handleYtDlpCancelHistoryRepair,
+  handleYtDlpGetHistoryMetadata,
+  handleYtDlpGetPlaybackInfo,
+  handleYtDlpGetRecommendations,
+  handleYtDlpGetSubtitle,
+  handleYtDlpRegisterStreamRequests,
   handleYtDlpSearch,
-} from './ytDlp'
+} from './ytDlpPlayback'
 import { getPickedFilePath, handleAddLocalTwitchVod, handleChooseLocalTwitchVodFile } from './localTwitchVods'
 import {
   handleYtDlpPlaybackCacheClear,

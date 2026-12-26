@@ -294,10 +294,10 @@ test.describe('SponsorBlock highlight settings', () => {
 
     const highlightCategory = page.locator('.sponsorBlockCategory')
       .filter({ has: page.getByText('Highlight', { exact: true }) })
-    const skipOption = highlightCategory.locator('select')
+    const skipOption = highlightCategory.locator('.select-text')
 
     await expect(highlightCategory.getByRole('radio', { name: 'Blue', exact: true })).toBeChecked()
-    await expect(skipOption).toHaveValue('promptToSkip')
+    await expect(skipOption).toHaveAttribute('data-value', 'promptToSkip')
     await highlightCategory.getByRole('button', {
       name: 'Reset this setting to its default'
     }).click()

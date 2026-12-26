@@ -85,7 +85,7 @@ test('mutes SponsorBlock mute segments without skipping', async ({ app, page }) 
   await page.locator('.sponsorblock-end-button').click({ force: true })
 
   const submissionMenu = page.locator('.sponsorBlockSubmissionMenu')
-  await chooseSelectOption(submissionMenu.locator('select').nth(1), 'mute')
+  await chooseSelectOption(submissionMenu.locator('.select-text').nth(1), 'mute')
   await submissionMenu.getByRole('button', { name: 'Preview' }).click()
   await video.evaluate(element => {
     element.currentTime = 11.5

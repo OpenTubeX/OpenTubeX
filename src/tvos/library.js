@@ -15,15 +15,8 @@ import { subscribeToChannel, unsubscribeFromChannel } from '../renderer/helpers/
 import { ToastEventBus } from '../renderer/helpers/utils'
 import { hasReachedWatchedThreshold, isHistoryEntryWatched } from '../history.js'
 import { continueList, rememberContinuation, thumbnailOf, toVideo } from './youtube.js'
+import { emit } from './emit.js'
 import { status as syncStatus } from './sync.js'
-
-/** @type {(name: string, data: unknown) => void} */
-let emit = () => {}
-
-/** @param {(name: string, data: unknown) => void} emitter */
-export function setEmitter(emitter) {
-  emit = emitter
-}
 
 /**
  * @param {string} key
@@ -31,15 +24,6 @@ export function setEmitter(emitter) {
  * @returns {string}
  */
 function t(key, ...args) {
-  return translate(key, ...args)
-}
-
-/**
- * @param {string} key
- * @param {...any} args
- * @returns {string}
- */
-function translate(key, ...args) {
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
   return /** @type {any} */ (i18n.global.t)(key, ...args)
 }
@@ -98,7 +82,7 @@ async function load() {
   // Deep watchers would walk every subscription and saved video on each change,
   // so these only read what the app shows. The store replaces the video lists,
   // apart from metadata repairs, which it counts.
-  store.watch(() => store.getters.getProfileList.map(({ _id, name, bgColor, textColor }) => [_id, name, bgColor, textColor]),
+  store.watch(() => store.getters.getProfileList.map(({ _id, name }) => [_id, name]),
     () => emit('profilesChanged', {}))
   store.watch(() => store.getters.getHistoryCacheSorted, () => emit('historyChanged', {}))
   store.watch(() => [
@@ -132,10 +116,12 @@ export function messages({ keys }) {
   const raw = key => {
     for (const locale of locales) {
       let value = i18n.global.getLocaleMessage(locale)
-      for (const part of key.split('.')) value = value?.[part]
+      // Some keys are sentences, whose last period doesn't separate anything.
+      for (const part of key.split(/\.(?=.)/)) value = value?.[part]
       if (typeof value === 'string') return value
     }
-    return translate(key)
+    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+    return t(key)
   }
   return { locale: currentLocale(), messages: Object.fromEntries(keys.map(key => [key, raw(key)])) }
 }
@@ -155,8 +141,6 @@ export function profiles() {
   return store.getters.getProfileList.map(profile => ({
     id: profile._id,
     name: profile._id === MAIN_PROFILE_ID ? t('Profile.All Channels') : profile.name,
-    bgColor: profile.bgColor,
-    textColor: profile.textColor,
     isActive: profile._id === active,
   }))
 }
@@ -335,13 +319,14 @@ export function playlists() {
 const USER_PLAYLIST_PAGE = 100
 
 /**
- * @param {{ videoId: string }[]} videos
+ * @param {{ videoId: string, playlistItemId?: string }[]} videos
  * @param {number} start
  * @param {number} end
  */
 function userPlaylistPage(videos, start, end) {
   return {
-    items: videos.slice(start, end).map(toVideo),
+    // The entry tells which copy of a repeated video to remove
+    items: videos.slice(start, end).map(video => ({ ...toVideo(video), playlistItemId: video.playlistItemId })),
     continuation: videos.length > end
       ? rememberContinuation('userPlaylist', { videos, scope: store.getters.getActiveDataScope }, end)
       : null,
@@ -389,9 +374,9 @@ export async function addToPlaylist({ playlistId, video }) {
   })
 }
 
-/** @param {{ playlistId: string, videoId: string }} input */
-export async function removeFromPlaylist({ playlistId, videoId }) {
-  await store.dispatch('removeVideo', { _id: playlistId, videoId })
+/** @param {{ playlistId: string, videoId: string, playlistItemId?: string }} input */
+export async function removeFromPlaylist({ playlistId, videoId, playlistItemId }) {
+  await store.dispatch('removeVideo', { _id: playlistId, videoId, playlistItemId })
 }
 
 /** @param {{ videoId: string }} input */

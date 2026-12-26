@@ -11,7 +11,7 @@ import org.junit.Test;
 public class SubscriptionRefreshCoordinatorTest {
     @After
     public void resetCoordinator() {
-        SubscriptionRefreshCoordinator.resetForTest();
+        SubscriptionRefreshCoordinator.finish(SubscriptionRefreshCoordinator.snapshot().token());
     }
 
     @Test

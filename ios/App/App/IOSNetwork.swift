@@ -38,10 +38,11 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
     private let fileReads = DispatchQueue(label: "org.opentubex.files", qos: .userInitiated, attributes: .concurrent)
     private var transfers: [ObjectIdentifier: WKURLSchemeTask] = [:]
     private var tasks: [ObjectIdentifier: URLSessionDataTask] = [:]
+    private let sabrResourceTimeout: TimeInterval
     private lazy var session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 30
-        configuration.timeoutIntervalForResource = 120
+        configuration.timeoutIntervalForResource = sabrResourceTimeout
         return URLSession(configuration: configuration, delegate: self, delegateQueue: .main)
     }()
 
@@ -52,6 +53,10 @@ final class IOSNetwork: NSObject, URLSessionDataDelegate {
         configuration.timeoutIntervalForRequest = 30
         return URLSession(configuration: configuration, delegate: self, delegateQueue: .main)
     }()
+
+    init(sabrResourceTimeout: TimeInterval = 120) {
+        self.sabrResourceTimeout = sabrResourceTimeout
+    }
 
     func prepare(_ request: URLRequest) -> String {
         let id = UUID().uuidString
@@ -369,21 +374,8 @@ public class IOSHttpPlugin: CAPPlugin, CAPBridgedPlugin {
         return URLSession(configuration: configuration, delegate: delegate, delegateQueue: nil)
     }
 
-    private var followRedirectsSession: URLSession?
-    private var noRedirectsSession: URLSession?
-
-    private func session(disableRedirects: Bool) -> URLSession {
-        if disableRedirects {
-            if let existing = noRedirectsSession { return existing }
-            let created = Self.makeStatelessSession(delegate: NoRedirectDelegate.shared)
-            noRedirectsSession = created
-            return created
-        }
-        if let existing = followRedirectsSession { return existing }
-        let created = Self.makeStatelessSession(delegate: nil)
-        followRedirectsSession = created
-        return created
-    }
+    private let followRedirectsSession = IOSHttpPlugin.makeStatelessSession(delegate: nil)
+    private let noRedirectsSession = IOSHttpPlugin.makeStatelessSession(delegate: NoRedirectDelegate.shared)
 
     @objc func request(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
@@ -404,7 +396,7 @@ public class IOSHttpPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             var urlRequest = request.getUrlRequest()
             urlRequest.httpShouldHandleCookies = false
-            let session = self.session(disableRedirects: call.getBool("disableRedirects") == true)
+            let session = call.getBool("disableRedirects") == true ? self.noRedirectsSession : self.followRedirectsSession
             let task = session.dataTask(with: urlRequest) { [weak self] data, response, error in
                 DispatchQueue.main.async {
                     self?.tasks.removeValue(forKey: id)
@@ -436,8 +428,8 @@ public class IOSHttpPlugin: CAPPlugin, CAPBridgedPlugin {
 
     deinit {
         for task in tasks.values { task.cancel() }
-        followRedirectsSession?.invalidateAndCancel()
-        noRedirectsSession?.invalidateAndCancel()
+        followRedirectsSession.invalidateAndCancel()
+        noRedirectsSession.invalidateAndCancel()
     }
 }
 

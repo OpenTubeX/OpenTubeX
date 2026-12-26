@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo, goToSettingsSection, setWindowSize, updateInputWithoutScrolling, sel, readDatastore, scrollPageToEnd, expectPageScrollWithinRenderedRange, mainProfile, expectOverlayScrollRange } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, goToSettingsSection, setWindowSize, updateInputWithoutScrolling, sel, readDatastore, scrollPageToEnd, expectPageScrollWithinRenderedRange, mainProfile, expectOverlayScrollRange, chooseSelectOptionInPlace } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const DAY = 86_400_000
@@ -213,7 +213,7 @@ test.describe('watch history', () => {
 
     await goToSettingsSection(page, 'content-appearance')
     await page.locator('.settingsContent').getByRole('button', { name: 'Layouts per page' }).click()
-    await chooseSelectOption(page.locator('.select[data-setting-key="historyListType"] select'), 'list')
+    await chooseSelectOption(page.locator('.select[data-setting-key="historyListType"] .select-text'), 'list')
     await page.locator('.settingsWindowHeader').getByRole('button', { name: 'Close', exact: true }).click()
     await expect(page.locator('.settingsWindow')).toBeHidden()
     await expect(historyVideo).toHaveClass(/\blist\b/)
@@ -229,7 +229,7 @@ test.describe('watch history', () => {
     // On a page with its own view type, Quick Settings changes that one.
     await page.locator('.profileTrigger').click()
     const quickSettings = page.getByRole('dialog', { name: 'Quick settings', exact: true })
-    await chooseSelectOption(quickSettings.locator('.select[data-setting-key="historyListType"] select'), '')
+    await chooseSelectOption(quickSettings.locator('.select[data-setting-key="historyListType"] .select-text'), '')
     await expect.poll(() => page.evaluate(() => window.$store.getters.getHistoryListType)).toBe('')
     await expect(quickSettings.locator('.select[data-setting-key="listType"]')).toBeVisible()
     await expect(historyVideo).toHaveClass(/\bgrid\b/)
@@ -605,7 +605,7 @@ test.describe('history cleanup', () => {
     await expect(page.getByText('Old video')).toBeVisible()
 
     await page.locator('.headingActions').getByRole('button', { name: 'Delete', exact: true }).click()
-    await chooseSelectOption(page.locator('.cleanupPromptContent select'), '30')
+    await chooseSelectOption(page.locator('.cleanupPromptContent .select-text'), '30')
     await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
 
     await expect(page.getByText('Old video')).toBeHidden()
@@ -619,7 +619,7 @@ test.describe('history cleanup', () => {
     await expect(page.getByText('Recent video')).toBeVisible()
 
     await page.locator('.headingActions').getByRole('button', { name: 'Delete', exact: true }).click()
-    await chooseSelectOption(page.locator('.cleanupPromptContent select'), 'all')
+    await chooseSelectOption(page.locator('.cleanupPromptContent .select-text'), 'all')
     await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
 
     await expect(page.getByText('Watch history has been cleared')).toBeVisible()
@@ -635,7 +635,7 @@ test.describe('history cleanup', () => {
     await page.evaluate(() => { window.$store._actions.removeAllHistory = [() => Promise.resolve(false)] })
 
     await page.locator('.headingActions').getByRole('button', { name: 'Delete', exact: true }).click()
-    await chooseSelectOption(page.locator('.cleanupPromptContent select'), 'all')
+    await chooseSelectOption(page.locator('.cleanupPromptContent .select-text'), 'all')
     await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
 
     await expect(page.getByText('Storage cleanup failed')).toBeVisible()
@@ -1119,12 +1119,7 @@ test.describe('history date and channel browsing', () => {
     await expect(videos).toHaveCount(100)
     await scrollPageToEnd(page)
     // Change the picker without scrolling the page back to the control.
-    await page.locator('.historyChannelFilter select').evaluate(select => {
-      // The hidden native select only holds the current channel.
-      select.add(new Option('Other Channel', 'id:UC-other'))
-      select.value = 'id:UC-other'
-      select.dispatchEvent(new Event('change', { bubbles: true }))
-    })
+    await chooseSelectOptionInPlace(page.locator('.historyChannelFilter .select-text'), 'id:UC-other')
     await expect(videos).toHaveCount(1)
     await expectPageScrollWithinRenderedRange(page)
 

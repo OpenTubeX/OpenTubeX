@@ -86,7 +86,7 @@ public class LibraryDatabaseTest {
             ), true);
 
             ByteArrayOutputStream output = new ByteArrayOutputStream();
-            database.query("SELECT id, data, 1.5, NULL, 7 FROM docs ORDER BY id", null, 1, output);
+            database.query("SELECT id, data, 1.5, NULL, 7 FROM docs ORDER BY id", null, 1, -1, output);
             JSONArray rows = new JSONArray(output.toString("UTF-8"));
 
             JSONArray first = rows.getJSONArray(0);
@@ -103,7 +103,7 @@ public class LibraryDatabaseTest {
             assertEquals("\"member\"", rows.getJSONArray(2).getString(1));
 
             output.reset();
-            database.query("SELECT data FROM docs WHERE id = ?", new JSONArray().put("b"), -1, output);
+            database.query("SELECT data FROM docs WHERE id = ?", new JSONArray().put("b"), -1, -1, output);
             assertEquals(dated, new JSONArray(output.toString("UTF-8")).getJSONArray(0).getString(0));
 
             // SQLite's date check in a helper column replaces the byte scan and is left out of the rows.

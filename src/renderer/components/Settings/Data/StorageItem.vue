@@ -4,7 +4,7 @@
     :class="{ hasSetting: !!$slots.setting }"
   >
     <span
-      class="storageItemIcon"
+      class="settingsIconTile storageItemIcon"
       aria-hidden="true"
     >
       <FtIcon :icon="icon" />
@@ -54,4 +54,5 @@ defineProps({
 })
 </script>
 
+<style scoped src="../../FtSettingsRow/settingsIconTile.css" />
 <style scoped src="./StorageItem.css" />

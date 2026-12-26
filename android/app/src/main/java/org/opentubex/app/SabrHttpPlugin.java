@@ -31,7 +31,7 @@ public class SabrHttpPlugin extends Plugin {
             return;
         }
 
-        if (encodedBody == null || !isAllowedUrl(url)) {
+        if (encodedBody == null || !SabrRequestRegistry.isAllowedUrl(url)) {
             call.reject("Invalid SABR request");
             return;
         }
@@ -68,10 +68,6 @@ public class SabrHttpPlugin extends Plugin {
             registry.discard(requestId);
         }
         call.resolve();
-    }
-
-    static boolean isAllowedUrl(URL url) {
-        return SabrRequestRegistry.isAllowedUrl(url);
     }
 
     @Override

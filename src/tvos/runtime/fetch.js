@@ -270,20 +270,6 @@ class Body {
   }
 }
 
-/**
- * Stops reading a streamed request body once no request that shares it is left.
- * @param {Request} request
- * @param {any} reason
- */
-function stopStreamSource(request, reason) {
-  const source = request._streamSource
-  if (!source?.requests.delete(request) || source.requests.size > 0) return
-  source.stream.cancel(reason).catch(() => {})
-}
-
-/** Marks the init of a clone, which shares the body instead of taking it over */
-const CLONE = Symbol('clone')
-
 export class Request extends Body {
   /**
    * @param {any} input
@@ -305,21 +291,8 @@ export class Request extends Body {
     if (type && !this.headers.has('content-type')) this.headers.set('content-type', type)
     // An explicit null drops the signal of the source request.
     this.signal = init.signal !== undefined ? init.signal : source?.signal ?? null
-    /**
-     * The stream the body is read from, if any, and the requests that share it,
-     * as clones do. The stream stops only once every one of them was aborted.
-     * @type {{ stream: ReadableStream, requests: Set<Request> } | null}
-     */
-    this._streamSource = inherits
-      ? source._streamSource
-      : init.body instanceof ReadableStream ? { stream: init.body, requests: new Set() } : null
-    this._streamSource?.requests.add(this)
-    // A request made from another one takes over its body, which leaves the
-    // source unusable; clone() shares it.
-    if (inherits && init[CLONE] !== true) {
-      source.bodyUsed = true
-      this._streamSource?.requests.delete(source)
-    }
+    // A request made from another one takes over its body, which leaves the source unusable.
+    if (inherits) source.bodyUsed = true
     this.credentials = init.credentials ?? source?.credentials ?? 'same-origin'
     this.redirect = init.redirect ?? source?.redirect ?? 'follow'
     this.cache = init.cache ?? source?.cache ?? 'default'
@@ -329,7 +302,10 @@ export class Request extends Body {
   }
 
   clone() {
-    return new Request(this, { [CLONE]: true })
+    const request = new Request(this)
+    // Unlike other requests made from this one, a clone shares its body.
+    this.bodyUsed = false
+    return request
   }
 }
 
@@ -362,32 +338,6 @@ export class Response extends Body {
     response.redirected = this.redirected
     response.type = this.type
     return response
-  }
-
-  static error() {
-    const response = new Response(null, { status: 0 })
-    response.type = 'error'
-    return response
-  }
-
-  /**
-   * @param {any} data
-   * @param {{ status?: number, statusText?: string, headers?: any }} [init]
-   */
-  static json(data, init = {}) {
-    const headers = new Headers(init.headers)
-    if (!headers.has('content-type')) headers.set('content-type', 'application/json')
-    const json = JSON.stringify(data)
-    if (json === undefined) throw new TypeError('The value cannot be serialized to JSON')
-    return new Response(json, { ...init, headers })
-  }
-
-  /**
-   * @param {string} url
-   * @param {number} [status]
-   */
-  static redirect(url, status = 302) {
-    return new Response(null, { status, headers: { location: String(url) } })
   }
 }
 
@@ -425,10 +375,7 @@ export function fetch(input, init) {
     return Promise.reject(error)
   }
   const signal = request.signal
-  if (signal?.aborted) {
-    stopStreamSource(request, signal.reason)
-    return Promise.reject(signal.reason)
-  }
+  if (signal?.aborted) return Promise.reject(signal.reason)
   const { protocol, origin } = new URL(request.url)
   if (origin === APP_ORIGIN) {
     try {
@@ -444,7 +391,6 @@ export function fetch(input, init) {
   return new Promise((resolve, reject) => {
     const id = nextRequestId++
     let settled = false
-    let started = false
     /** @returns {boolean} whether this call settled the request */
     const settle = () => {
       if (settled) return false
@@ -455,15 +401,13 @@ export function fetch(input, init) {
     // An internal abort step, so that no abort listener can keep it from running
     const detach = signal?._addAlgorithm(() => {
       if (!settle()) return
-      if (started) native.cancelRequest(id)
-      else stopStreamSource(request, signal?.reason)
+      native.cancelRequest(id)
       reject(signal?.reason)
     })
 
     Promise.resolve(request._bytes).then(body => {
       // Aborted while the request body was read
       if (settled) return
-      started = true
       native.request({
         id,
         method: request.method,

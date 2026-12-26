@@ -206,7 +206,6 @@ final class ExternalStreamRequestRegistry {
     }
 
     private Map<String, String> sourceHeadersFor(URL url) {
-        if (isTwitchVodPath(url)) return Map.of();
         Map<String, String> source = exact.get(url.toString());
         if (source == null) source = storyboardExact.get(url.toString());
         if (source == null) {
@@ -273,20 +272,5 @@ final class ExternalStreamRequestRegistry {
         if (map.size() > limit) map.remove(map.keySet().iterator().next());
     }
 
-    private static final class Cookie {
-        final String domain;
-        final boolean includeSubdomains;
-        final String path;
-        final boolean secure;
-        final long expires;
-        final String value;
-        Cookie(String domain, boolean includeSubdomains, String path, boolean secure, long expires, String value) {
-            this.domain = domain;
-            this.includeSubdomains = includeSubdomains;
-            this.path = path;
-            this.secure = secure;
-            this.expires = expires;
-            this.value = value;
-        }
-    }
+    private record Cookie(String domain, boolean includeSubdomains, String path, boolean secure, long expires, String value) {}
 }

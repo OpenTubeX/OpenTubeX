@@ -5,7 +5,8 @@ import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { FcastManager, FcastOpcode, createFcastPacketReader, encodeFcastPacket } from '../../src/main/fcast.js'
+import { FcastManager, createFcastPacketReader, encodeFcastPacket } from '../../src/main/fcast.js'
+import { FcastOpcode } from '../../src/fcastSession.js'
 
 test('FCast packets use a little-endian size, an opcode and a JSON body', () => {
   const packet = encodeFcastPacket(FcastOpcode.SEEK, { time: 12.5 })

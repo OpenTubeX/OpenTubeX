@@ -105,44 +105,16 @@
       </h4>
       <div class="settingsSelectGrid autoRefreshIntervalSelects">
         <FtSelect
+          v-for="{ setting, label, icon } in autoRefreshSelects"
+          :key="setting"
           size-to-content
-          :placeholder="$t('Global.Videos')"
-          :value="subscriptionFeedAutoRefreshInterval"
-          setting-key="subscriptionFeedAutoRefreshInterval"
+          :placeholder="label"
+          :value="store.getters[defaultGetterId(setting)]"
+          :setting-key="setting"
           :select-names="autoRefreshIntervalNames"
           :select-values="AUTO_REFRESH_INTERVAL_VALUES"
-          :icon="['fas', 'video']"
-          @change="value => store.dispatch('updateSubscriptionFeedAutoRefreshInterval', value)"
-        />
-        <FtSelect
-          size-to-content
-          :placeholder="$t('Global.Shorts')"
-          :value="subscriptionShortsAutoRefreshInterval"
-          setting-key="subscriptionShortsAutoRefreshInterval"
-          :select-names="autoRefreshIntervalNames"
-          :select-values="AUTO_REFRESH_INTERVAL_VALUES"
-          :icon="['fas', 'clapperboard']"
-          @change="value => store.dispatch('updateSubscriptionShortsAutoRefreshInterval', value)"
-        />
-        <FtSelect
-          size-to-content
-          :placeholder="$t('Global.Live')"
-          :value="subscriptionLiveAutoRefreshInterval"
-          setting-key="subscriptionLiveAutoRefreshInterval"
-          :select-names="autoRefreshIntervalNames"
-          :select-values="AUTO_REFRESH_INTERVAL_VALUES"
-          :icon="['fas', 'tower-broadcast']"
-          @change="value => store.dispatch('updateSubscriptionLiveAutoRefreshInterval', value)"
-        />
-        <FtSelect
-          size-to-content
-          :placeholder="$t('Global.Posts')"
-          :value="subscriptionPostsAutoRefreshInterval"
-          setting-key="subscriptionPostsAutoRefreshInterval"
-          :select-names="autoRefreshIntervalNames"
-          :select-values="AUTO_REFRESH_INTERVAL_VALUES"
-          :icon="['fas', 'message']"
-          @change="value => store.dispatch('updateSubscriptionPostsAutoRefreshInterval', value)"
+          :icon="icon"
+          @change="value => store.dispatch(defaultUpdaterId(setting), value)"
         />
       </div>
     </div>
@@ -179,6 +151,7 @@ import FtButton from '../../FtButton/FtButton.vue'
 import InterfaceCustomizer from '../Appearance/InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
+import { defaultGetterId, defaultUpdaterId } from '../../../store/modules/settings'
 import { useSetting } from '../../../composables/useSetting'
 import { AUTO_REFRESH_INTERVAL_VALUES, getAutoRefreshIntervalNames } from '../../../helpers/autoRefreshIntervals'
 import {
@@ -233,14 +206,12 @@ const lockedNewFeedTypes = computed(() => {
 
 const autoRefreshIntervalNames = computed(() => getAutoRefreshIntervalNames(t))
 
-/** @type {import('vue').ComputedRef<string>} */
-const subscriptionFeedAutoRefreshInterval = computed(() => store.getters.getSubscriptionFeedAutoRefreshInterval)
-/** @type {import('vue').ComputedRef<string>} */
-const subscriptionShortsAutoRefreshInterval = computed(() => store.getters.getSubscriptionShortsAutoRefreshInterval)
-/** @type {import('vue').ComputedRef<string>} */
-const subscriptionLiveAutoRefreshInterval = computed(() => store.getters.getSubscriptionLiveAutoRefreshInterval)
-/** @type {import('vue').ComputedRef<string>} */
-const subscriptionPostsAutoRefreshInterval = computed(() => store.getters.getSubscriptionPostsAutoRefreshInterval)
+const autoRefreshSelects = computed(() => [
+  { setting: 'subscriptionFeedAutoRefreshInterval', label: t('Global.Videos'), icon: ['fas', 'video'] },
+  { setting: 'subscriptionShortsAutoRefreshInterval', label: t('Global.Shorts'), icon: ['fas', 'clapperboard'] },
+  { setting: 'subscriptionLiveAutoRefreshInterval', label: t('Global.Live'), icon: ['fas', 'tower-broadcast'] },
+  { setting: 'subscriptionPostsAutoRefreshInterval', label: t('Global.Posts'), icon: ['fas', 'message'] }
+])
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const useRssFeeds = computed(() => store.getters.getUseRssFeeds)

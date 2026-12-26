@@ -30,8 +30,6 @@ const CHANNEL_TABS = new Map([
   ['channels', 'about'], ['about', 'about'], ['community', 'community']
 ])
 
-export { videoLinkDownloadPrompt }
-
 /**
  * The app's address for a link that the app opens itself when clicked: a
  * YouTube channel, playlist, hashtag, post or search, or a channel of another

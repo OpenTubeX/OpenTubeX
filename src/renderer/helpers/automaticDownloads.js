@@ -25,8 +25,51 @@ const scheduledVideoIds = new Set()
  * @param {object} download
  */
 export function releaseAutomaticDownloadSchedule(download) {
-  if (download?.automatic === true && ['failed', 'cancelled'].includes(download.status)) {
+  if (isAutomaticDownload(download) && ['failed', 'cancelled'].includes(download.status)) {
     scheduledVideoIds.delete(download.videoId)
+  }
+}
+
+// A removed download has no record anymore, but its video stays new in the
+// feeds until it is watched or marked as seen, also after a restart.
+const REMOVED_STORAGE_KEY = 'removedAutomaticDownloads'
+const MAX_REMOVED_VIDEOS = 1000
+
+/**
+ * iOS only keeps the flag in the payload.
+ * @param {object | undefined} download
+ */
+function isAutomaticDownload(download) {
+  return download?.automatic === true || download?.retryPayload?.automatic === true
+}
+
+/** @returns {string[]} */
+function readRemovedVideoIds() {
+  try {
+    const videoIds = JSON.parse(localStorage.getItem(REMOVED_STORAGE_KEY))
+    return Array.isArray(videoIds) ? videoIds : []
+  } catch (error) {
+    console.warn('Could not read the removed automatic downloads', error)
+    return []
+  }
+}
+
+/**
+ * Keeps later feed refreshes from downloading the video of a removed automatic
+ * download again. Failed and canceled ones may be retried, like before their
+ * removal.
+ * @param {object | undefined} download the record before its removal
+ */
+export function keepAutomaticDownloadRemoved(download) {
+  if (!isAutomaticDownload(download) || !download.videoId || ['failed', 'cancelled'].includes(download.status)) return
+  // A refresh that is still starting downloads has already read the saved IDs
+  scheduledVideoIds.add(download.videoId)
+  const videoIds = readRemovedVideoIds().filter(videoId => videoId !== download.videoId)
+  videoIds.push(download.videoId)
+  try {
+    localStorage.setItem(REMOVED_STORAGE_KEY, JSON.stringify(videoIds.slice(-MAX_REMOVED_VIDEOS)))
+  } catch (error) {
+    console.warn('Could not save the removed automatic download', error)
   }
 }
 
@@ -107,10 +150,10 @@ export async function startAutomaticDownloadsForChannel(channel, videos, source,
     return
   }
 
-  const existingDownloads = Object.values(store.getters.getYtDlpDownloads)
-  const knownVideoIds = new Set(existingDownloads
+  const knownVideoIds = new Set(Object.values(store.getters.getYtDlpDownloads)
     .filter(download => !['failed', 'cancelled'].includes(download.status))
-    .map(download => download.videoId))
+    .map(download => download.videoId)
+    .concat(readRemovedVideoIds()))
   const candidates = videos.filter(video => matchesAutomaticDownloadRule(video, source, rule) &&
     !scheduledVideoIds.has(video.videoId) && !knownVideoIds.has(video.videoId))
   // The cleanup removed the downloads of watched videos, which would otherwise download again
@@ -162,10 +205,11 @@ export async function startAutomaticDownloadsForChannel(channel, videos, source,
       result = { error }
     }
 
+    // Nothing would release one without a download of its own, such as one that the user is retrying
+    if (!result?.id) scheduledVideoIds.delete(video.videoId)
     if (result == null || 'error' in result) {
       // The main process logged why it refused the download
       if (result) console.error('Automatic download could not start', result.error)
-      scheduledVideoIds.delete(video.videoId)
       const message = t('Downloads.Automatic Download Could Not Start', { title })
       showToastOnAllTabs(message, 5000, ['fas', 'circle-exclamation'])
       recordNotification({

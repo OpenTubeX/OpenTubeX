@@ -29,9 +29,7 @@ export function getStartupFeedHistoryVideoIds(store) {
       }
     }
   }
-  if (recent.length > 0) {
-    recent.sort((a, b) => b[0] - a[0])
-    for (let i = 0; i < Math.min(40, recent.length); i++) candidateIds.add(recent[i][1])
-  }
+  recent.sort((a, b) => b[0] - a[0])
+  for (const [, id] of recent.slice(0, 40)) candidateIds.add(id)
   return [...candidateIds]
 }

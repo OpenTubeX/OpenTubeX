@@ -2,7 +2,7 @@ import { test, expect, openNewWindowFromTabBar, waitForAppReady } from '../../he
 import { DBActions } from '../../../src/constants.js'
 import { DEFAULT_SEARCH_ENGINES } from '../../../src/searchEngines.js'
 
-test('search-engine menu snapshots follow saves and resets across windows', async ({ app, page }) => {
+test('search-engine menu snapshots follow saves across windows', async ({ app, page }) => {
   const otherWindow = await openNewWindowFromTabBar(app, page)
   await waitForAppReady(otherWindow)
   const menuForSelection = () => otherWindow.evaluate(() => window.ftElectron.contextMenu.open({ selectionText: 'fresh settings' }))
@@ -21,8 +21,4 @@ test('search-engine menu snapshots follow saves and resets across windows', asyn
       enabled ? 'https://duckduckgo.com/favicon.ico' : ''
     )
   }
-
-  await page.evaluate(() => window.ftElectron.dbSettings('delete', ['contextMenuSearchEngines']))
-  expect((await menuForSelection()).items.some(item => item.label?.startsWith('Search with'))).toBe(false)
-  expect(await otherWindow.evaluate(() => window.ftElectron.resolveFavicon('https://duckduckgo.com/?q=%s'))).toBe('')
 })

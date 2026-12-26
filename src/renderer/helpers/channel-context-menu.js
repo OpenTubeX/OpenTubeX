@@ -5,7 +5,8 @@ import { findFollowedChannel, followPlatformChannel, unfollowPlatformChannel } f
 import { isPlatformChannelHidden, setPlatformChannelHidden } from './hiddenPlatformChannels'
 import { isPlatformEnabled } from './enabledPlatforms'
 import { copyToClipboard, showToast } from './utils'
-import { getPlatform, getPlatformChannelKey } from '../../platforms/index'
+import { getPlatform } from '../../platforms/index'
+import { getPlatformChannelKey } from '../../platforms/routes'
 
 export { channelUnsubscribeConfirmation }
 

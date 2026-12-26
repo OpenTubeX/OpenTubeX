@@ -653,7 +653,7 @@ test('external media in an incognito tab saves no position, even when the tab cl
   const video = await waitForPlayback(page)
   await video.evaluate(element => { element.currentTime = 12 })
   await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
-  await page.evaluate(() => window.$store.dispatch('closeActiveTab'))
+  await page.evaluate(() => window.$store.dispatch('closeTab', window.$store.getters.getActiveTabId))
   await expect(page.locator('.tab .incognitoIcon')).toHaveCount(0)
   // A regular tab saves the same media, so the closed tab's save would have landed before it
   await submitSearch(page, TWITCH_VOD_URL)

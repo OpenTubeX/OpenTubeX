@@ -32,8 +32,6 @@ function logger(level) {
   return (/** @type {unknown[]} */ ...values) => native.log(level, values.map(value => format(value)).join(' '))
 }
 
-const counters = new Map()
-const timings = new Map()
 const console = {
   log: logger('log'),
   info: logger('info'),
@@ -41,25 +39,6 @@ const console = {
   warn: logger('warn'),
   error: logger('error'),
   trace: logger('debug'),
-  group: logger('log'),
-  groupCollapsed: logger('log'),
-  groupEnd() {},
-  table: logger('log'),
-  dir: logger('log'),
-  assert(/** @type {unknown} */ condition, /** @type {unknown[]} */ ...values) {
-    if (!condition) native.log('error', `Assertion failed: ${values.map(value => format(value)).join(' ')}`)
-  },
-  count(label = 'default') {
-    counters.set(label, (counters.get(label) ?? 0) + 1)
-    native.log('log', `${label}: ${counters.get(label)}`)
-  },
-  time(label = 'default') {
-    timings.set(label, Date.now())
-  },
-  timeEnd(label = 'default') {
-    native.log('log', `${label}: ${Date.now() - (timings.get(label) ?? Date.now())} ms`)
-    timings.delete(label)
-  },
 }
 
 // JSContext has no SharedArrayBuffer. Libraries check values against it.

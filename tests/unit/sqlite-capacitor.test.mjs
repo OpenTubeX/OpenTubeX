@@ -45,6 +45,7 @@ const modules = {
   '@capacitor/core': {
     Capacitor: { convertFileSrc: path => `https://localhost/_capacitor_file_${path}` },
     registerPlugin: () => ({
+      inspectAll: async () => ({}),
       query: async ({ name, sql, params, documentColumn }) => {
         const path = `/cache/library-results/${nextResult++}.json`
         const rows = (await driver(name).execute([[sql, JSON.parse(JSON.stringify(params))]]))[0]

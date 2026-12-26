@@ -12,19 +12,19 @@
       <li
         v-for="thread in threads"
         :key="`${thread.videoId}/${thread.threadId}/${thread.channelId}`"
-        class="watchedCommentRow"
+        class="notificationRow"
       >
         <component
           :is="opensTabs ? RouterLink : 'button'"
           :type="opensTabs ? null : 'button'"
           :to="opensTabs ? getWatchedCommentTarget(thread) : null"
           :data-tab-title="opensTabs ? thread.videoTitle || undefined : null"
-          class="watchedComment"
+          class="notificationEntry"
           @click.capture="open(thread, $event)"
         >
           <span
             v-if="showThumbnails"
-            class="watchedCommentThumbnail"
+            class="notificationThumbnail"
           >
             <FtIcon
               v-if="isPostWatchedComment(thread)"
@@ -40,13 +40,13 @@
               alt=""
             />
           </span>
-          <span class="watchedCommentText">
+          <span class="notificationText">
             <strong
               v-if="!isOwnWatchedComment(thread) && thread.handle"
               dir="auto"
             >{{ thread.handle }}</strong>
             <span
-              class="watchedCommentBody"
+              class="notificationBody watchedCommentBody"
               dir="auto"
             >{{ thread.text || t('Settings.General Settings.Your Comment') }}</span>
             <span
@@ -62,7 +62,7 @@
         </component>
         <button
           type="button"
-          class="stopWatching"
+          class="entryAction"
           :aria-label="t('Settings.General Settings.Stop Watching')"
           :title="t('Settings.General Settings.Stop Watching')"
           @click="stopWatching(thread)"
@@ -189,6 +189,8 @@ function open(thread, event) {
 }
 </script>
 
+<style scoped src="../../FtNotificationCenter/notificationRow.css" />
+
 <style scoped>
 .watchedComments {
   display: flex;
@@ -199,52 +201,12 @@ function open(thread, event) {
   list-style: none;
 }
 
-.watchedCommentRow {
-  display: flex;
-  align-items: flex-start;
-  border-radius: var(--shape-corner-medium);
-}
-
-/* Highlight the whole row, including the button beside the entry. */
-.watchedCommentRow:hover,
-.watchedCommentRow:has(.watchedComment:focus-visible) {
-  background-color: var(--side-nav-hover-color);
-  color: var(--side-nav-hover-text-color);
-}
-
-.watchedComment {
-  display: flex;
-  flex: 1;
-  align-items: flex-start;
-  gap: 12px;
-  min-inline-size: 0;
-  padding: 10px;
-  border: 0;
-  border-radius: var(--shape-corner-medium);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  line-height: 1.4;
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.watchedComment:focus-visible {
+.notificationEntry:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: -2px;
 }
 
-.watchedCommentThumbnail {
-  flex-shrink: 0;
-  inline-size: 112px;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: var(--shape-corner-small);
-  background-color: var(--side-nav-color);
-}
-
-.watchedCommentThumbnail:has(.watchedCommentPostIcon) {
+.notificationThumbnail:has(.watchedCommentPostIcon) {
   display: grid;
   place-items: center;
 }
@@ -254,32 +216,7 @@ function open(thread, event) {
   opacity: 0.7;
 }
 
-.watchedCommentThumbnail :deep(img) {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
-}
-
-.watchedCommentThumbnail :deep(.blur) {
-  filter: blur(20px) var(--content-filter,);
-}
-
-.watchedCommentText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
 .watchedCommentBody {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
   white-space: pre-line;
 }
 
@@ -291,36 +228,8 @@ function open(thread, event) {
   white-space: nowrap;
 }
 
-.watchedCommentText time {
-  color: var(--secondary-text-color);
-  font-size: 12px;
-}
-
-.stopWatching {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  inline-size: 36px;
-  block-size: 36px;
-  margin-block-start: 6px;
-  margin-inline-end: 4px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--secondary-text-color);
-  font-size: 16px;
-  cursor: pointer;
-}
-
-/* Translucent so it stands out on the row's hover background. */
-.stopWatching:hover,
-.stopWatching:focus-visible {
-  background-color: color-mix(in srgb, currentcolor 12%, transparent);
-}
-
-/* Secondary text can match the hover background, as in Hot Pink. */
-.watchedCommentRow:is(:hover, :has(.watchedComment:focus-visible)) :is(.watchedCommentVideo, time, .stopWatching) {
+/* Like the row's other secondary text */
+.notificationRow:is(:hover, :has(.notificationEntry:focus-visible)) .watchedCommentVideo {
   color: inherit;
 }
 </style>

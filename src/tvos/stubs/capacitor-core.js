@@ -68,6 +68,7 @@ globalThis.__opentubexPluginEvent = (plugin, event, data) => {
  * @returns {any}
  */
 export function registerPlugin(name, _implementations) {
+  if (name === 'IOSHttp') return IOSHttp
   return new Proxy({}, {
     get(target, property) {
       if (typeof property === 'symbol' || property === 'then') return undefined
@@ -96,68 +97,40 @@ export const Capacitor = {
   isPluginAvailable: name => native.hasPlugin(name),
   /** @param {string} path */
   convertFileSrc: path => path,
-  Plugins: {},
 }
 
-const Http = registerPlugin('IOSHttp')
-
-export const CapacitorHttp = {
+/**
+ * The iOS app's plugin for API requests, for `capacitor-http.js`, which follows
+ * the redirects itself. The core only asks for text.
+ */
+const IOSHttp = {
   /** @param {any} options */
-  request: options => Http.request({ ...options, requestId: crypto.randomUUID() }),
+  request: ({ requestId, method, url, headers, data, connectTimeout }) => new Promise((resolve, reject) => {
+    native.request({
+      id: requestId,
+      method,
+      url,
+      headers: Object.entries(headers),
+      redirect: 'manual',
+      timeout: connectTimeout,
+    }, data === undefined ? null : native.encodeUtf8(data), (error, head, body) => {
+      if (error) reject(new CapacitorException(error))
+      else resolve({ status: head.status, headers: Object.fromEntries(head.headers), url: head.url, data: native.decodeUtf8(body, false) })
+    })
+  }),
+  /** @param {{ requestId: string }} options */
+  abort: async ({ requestId }) => native.cancelRequest(requestId),
 }
 
-export const CapacitorCookies = {
-  getCookies: async () => ({}),
-  setCookie: async () => {},
-  deleteCookie: async () => {},
-  clearCookies: async () => {},
-  clearAllCookies: async () => {},
-}
+// Only the interface's images use it.
+export const CapacitorHttp = {}
 
-export class WebPlugin {
-  constructor() {
-    /** @type {Record<string, Function[]>} */
-    this.listeners = {}
-  }
-
-  /**
-   * @param {string} event
-   * @param {Function} listener
-   */
-  async addListener(event, listener) {
-    (this.listeners[event] ??= []).push(listener)
-    return { remove: async () => { this.listeners[event] = this.listeners[event].filter(item => item !== listener) } }
-  }
-
-  async removeAllListeners() {
-    this.listeners = {}
-  }
-
-  /**
-   * @param {string} event
-   * @param {unknown} data
-   */
-  notifyListeners(event, data) {
-    for (const listener of this.listeners[event] ?? []) listener(data)
-  }
-
-  /** @param {string} [message] */
-  unimplemented(message = 'not implemented') {
-    return new CapacitorException(message, ExceptionCode.Unimplemented)
-  }
-
-  /** @param {string} [message] */
-  unavailable(message = 'not available') {
-    return new CapacitorException(message, ExceptionCode.Unavailable)
-  }
-}
+// Plugins' web implementations extend this, and registerPlugin never loads them.
+export class WebPlugin {}
 
 export const SystemBars = registerPlugin('SystemBars')
 export const SystemBarType = Object.freeze({ StatusBar: 'StatusBar', NavigationBar: 'NavigationBar' })
 export const SystemBarsStyle = Object.freeze({ Dark: 'DARK', Light: 'LIGHT', Default: 'DEFAULT' })
-export const WebView = registerPlugin('WebView')
 
-/** @param {any} options */
-export function buildRequestInit(options) {
-  return { method: options.method ?? 'GET', headers: options.headers, body: options.data }
-}
+// Imported by the Filesystem plugin's web implementation.
+export function buildRequestInit() {}

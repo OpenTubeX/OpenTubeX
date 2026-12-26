@@ -5,9 +5,6 @@ import { EventEmitter } from 'node:events'
 import { isIP } from 'node:net'
 
 const execFileAsync = promisify(execFile)
-export const CAST_CONNECTION = 'urn:x-cast:com.google.cast.tp.connection'
-export const CAST_RECEIVER = 'urn:x-cast:com.google.cast.receiver'
-export const CAST_MEDIA = 'urn:x-cast:com.google.cast.media'
 
 /** `command` is `discover` for Google Cast or `discover-fcast` for FCast receivers. */
 export async function discoverCastDevices(executable, command = 'discover', timeoutMs = 6000) {

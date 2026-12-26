@@ -6,7 +6,7 @@ import { getSyncTabRoute } from '../helpers/sync-sessions'
  * and sends their state to the store; Capacitor keeps them in
  * CapacitorTabService. The web build has none, so its methods do nothing.
  *
- * Methods that change several tabs at once, groups, colors and the tab
+ * Methods that change several tabs at once, groups, and the tab
  * organizer exist only in Electron and do nothing elsewhere.
  *
  * @typedef {object} TabsPlatform
@@ -18,12 +18,9 @@ import { getSyncTabRoute } from '../helpers/sync-sessions'
  * @property {(tabIds: string[]) => boolean} setSelected whether the platform keeps a tab selection
  * @property {(tabId: string) => Promise<boolean>} close whether tabs remain open
  * @property {(tabIds: string[]) => Promise<boolean>} closeMultiple whether tabs remain open
- * @property {(tabId: string) => Promise<object | null>} duplicate
- * @property {(tabId: string, toIndex: number) => void} move
  * @property {(tabIds: string[], groupChanges: Record<string, string | null> | null) => string | null} reorder
  *   the ID of the request that the new tab state confirms, or `null` when the platform cannot reorder tabs
  * @property {(tabId: string, isPinned: boolean) => void} setPinned
- * @property {(tabId: string, color: string | null) => void} setColor
  * @property {(closedTabId: string | null) => Promise<unknown>} restoreClosed resolves to `null` when nothing was restored
  * @property {() => Promise<boolean>} clearClosed
  * @property {(group: object) => Promise<object | null>} createGroup
@@ -46,11 +43,8 @@ const none = {
   setSelected: () => false,
   close: async () => false,
   closeMultiple: async () => false,
-  duplicate: async () => null,
-  move: () => {},
   reorder: () => null,
   setPinned: () => {},
-  setColor: () => {},
   restoreClosed: async () => null,
   clearClosed: async () => false,
   createGroup: async () => null,
@@ -104,15 +98,12 @@ const electron = {
       return true
     }
   },
-  duplicate: tabId => window.ftElectron.tabs.duplicate(tabId),
-  move: (tabId, toIndex) => window.ftElectron.tabs.move(tabId, toIndex),
   reorder(tabIds, groupChanges) {
     const requestId = window.crypto.randomUUID()
     window.ftElectron.tabs.reorder(tabIds, requestId, groupChanges)
     return requestId
   },
   setPinned: (tabId, isPinned) => window.ftElectron.tabs.setPinned(tabId, isPinned),
-  setColor: (tabId, color) => window.ftElectron.tabs.setColor(tabId, color),
   restoreClosed: closedTabId => window.ftElectron.tabs.restoreClosed(closedTabId),
   clearClosed: () => window.ftElectron.tabs.clearClosed(),
   createGroup: group => window.ftElectron.tabs.createGroup(group),

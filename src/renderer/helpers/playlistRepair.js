@@ -1,10 +1,9 @@
 import { computed } from 'vue'
 import store from '../store'
 import { needsPlaylistRepair, playlistRepairRecords } from '../../playlistRepair'
-import { cancelMetadataRepair, createRepairState, runMetadataRepair } from './historyRepair'
+import { createRepairState, runMetadataRepair } from './historyRepair'
 
 export const playlistRepairState = createRepairState()
-export const cancelPlaylistRepair = cancelMetadataRepair
 
 export function startPlaylistRepair({ playlistIds, useCookies = false }) {
   const selected = new Set(playlistIds)

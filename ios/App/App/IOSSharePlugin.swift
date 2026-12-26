@@ -21,10 +21,6 @@ public class IOSSharePlugin: CAPPlugin, CAPBridgedPlugin {
                                                name: UIApplication.didBecomeActiveNotification, object: nil)
     }
 
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
-
     @objc private func becameActive() {
         queue.async {
             guard !ShareActionStore.pending().isEmpty else { return }

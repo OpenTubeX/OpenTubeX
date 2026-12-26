@@ -3,14 +3,7 @@
     <!-- The media controls of Android 13 and later, as in the notification
          shade and on the lock screen. -->
     <div class="previewControls">
-      <div
-        class="previewVideo"
-        aria-hidden="true"
-      >
-        <span class="previewVideoSun" />
-        <span class="previewVideoHill" />
-        <span class="previewVideoHill back" />
-      </div>
+      <PreviewVideo />
       <div class="previewDetails">
         <div class="previewText">
           <span class="previewTitle">{{ t('Settings.Interface Customizer.Example Video Title') }}</span>
@@ -66,6 +59,8 @@ import { FtIcon } from '@opentubex/icons'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import PreviewVideo from './PreviewVideo.vue'
+
 import { layoutMediaNotificationButtons, MEDIA_NOTIFICATION_BUTTON_DEFINITIONS } from '../../../../helpers/mediaNotificationButtons'
 
 const props = defineProps({
@@ -103,7 +98,6 @@ const trailingButtons = computed(() => [
 ])
 </script>
 
-<style scoped src="./previewVideo.css" />
 <style scoped>
 .mediaNotificationPreview {
   align-items: center;

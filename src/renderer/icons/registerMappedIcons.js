@@ -7,8 +7,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
 
 /**
  * Register the pre-extracted Iconify glyphs used by the selected icon pack.
- * Project-specific glyphs stay registered as `otx:*` fallbacks; both packs use
- * native playlist/tab icons where mappings are available.
+ * Project-specific glyphs stay registered as `otx:*` fallbacks.
  */
 const PACK_LOADERS = {
   material: () => import('./iconifyBundles/material.json'),
@@ -24,17 +23,11 @@ const svgTemplateCache = new Map()
 let svgParser = null
 /** Changes whenever a pack finishes loading, so that `getLoadedIconData` callers rerun */
 const loadedPackCount = ref(0)
-let customIconsRegistered = false
 
-function registerCustomIcons() {
-  if (customIconsRegistered) return
-  customIconsRegistered = true
-
-  for (const [name, data] of Object.entries(CUSTOM_ICONS)) {
-    const id = `otx:${name}`
-    addIcon(id, data)
-    loadedIcons.set(id, data)
-  }
+for (const [name, data] of Object.entries(CUSTOM_ICONS)) {
+  const id = `otx:${name}`
+  addIcon(id, data)
+  loadedIcons.set(id, data)
 }
 
 async function loadAndRegisterPack(pack) {
@@ -45,8 +38,6 @@ async function loadAndRegisterPack(pack) {
     loadedIcons.set(id, data)
   }
   loadedPackCount.value++
-
-  registerCustomIcons()
 }
 
 /**
@@ -55,9 +46,6 @@ async function loadAndRegisterPack(pack) {
  * @returns {Promise<void>}
  */
 export function registerMappedIcons(pack) {
-  registerCustomIcons()
-  if (!PACK_LOADERS[pack]) return Promise.reject(new Error(`Unknown icon pack: ${pack}`))
-
   if (!packPromises.has(pack)) {
     const promise = loadAndRegisterPack(pack).catch(error => {
       packPromises.delete(pack)

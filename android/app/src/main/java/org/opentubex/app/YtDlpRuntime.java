@@ -7,6 +7,7 @@ import android.os.SystemClock;
 import com.yausername.ffmpeg.FFmpeg;
 import com.yausername.youtubedl_android.YoutubeDL;
 import java.io.*;
+import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -90,23 +91,19 @@ final class YtDlpRuntime {
             recordVersion(context, BuildConfig.YT_DLP_VERSION);
         }
         FFmpeg.getInstance().init(context);
-        try (InputStream input = context.getAssets().open("opentubex_mp3_thumbnail.py")) {
-            mp3ThumbnailBootstrap = new String(YtDlpFiles.read(input, 64 * 1024), StandardCharsets.UTF_8);
-        }
-        try (InputStream input = context.getAssets().open("opentubex_rumble_http.py")) {
-            rumbleHttpBootstrap = new String(YtDlpFiles.read(input, 64 * 1024), StandardCharsets.UTF_8);
-        }
-        try (InputStream input = context.getAssets().open("opentubex_output_paths.py")) {
-            outputPathsBootstrap = new String(YtDlpFiles.read(input, 64 * 1024), StandardCharsets.UTF_8);
-        }
+        mp3ThumbnailBootstrap = asset(context, "opentubex_mp3_thumbnail.py");
+        rumbleHttpBootstrap = asset(context, "opentubex_rumble_http.py");
+        outputPathsBootstrap = asset(context, "opentubex_output_paths.py");
         // Shared with the desktop and iOS apps, see src/ytDlpPlugins
-        try (InputStream input = context.getAssets().open("opentubex_caption_translation.py")) {
-            captionTranslationBootstrap = new String(YtDlpFiles.read(input, 64 * 1024), StandardCharsets.UTF_8);
-        }
-        try (InputStream input = context.getAssets().open("opentubex_twitch_chat.py")) {
-            twitchChatBootstrap = new String(YtDlpFiles.read(input, 64 * 1024), StandardCharsets.UTF_8);
-        }
+        captionTranslationBootstrap = asset(context, "opentubex_caption_translation.py");
+        twitchChatBootstrap = asset(context, "opentubex_twitch_chat.py");
         initialized = true;
+    }
+
+    private static String asset(Context context, String name) throws IOException {
+        try (InputStream input = context.getAssets().open(name)) {
+            return new String(YtDlpFiles.read(input, 64 * 1024), StandardCharsets.UTF_8);
+        }
     }
 
     /** Where youtubedl-android unpacks Python, FFmpeg and yt-dlp from the APK */
@@ -182,7 +179,7 @@ final class YtDlpRuntime {
                 entryPoint.getAbsolutePath(),
                 "--ignore-config", "--no-plugin-dirs", "--no-cache-dir", "--js-runtimes", "quickjs:" + nativeDir + "/libqjs.so",
                 "--ffmpeg-location", nativeDir + "/libffmpeg.so"));
-            command.addAll(cookies.args);
+            command.addAll(cookies.args());
             // Last option wins over custom arguments; --geo-verification-proxy must
             // follow the same policy instead of escaping through a second proxy.
             command.addAll(asList("--proxy", AndroidProxy.authenticatedUrl(), "--geo-verification-proxy", AndroidProxy.authenticatedUrl()));
@@ -268,7 +265,6 @@ final class YtDlpRuntime {
     }
 
     static String extractBeforeDeadline(Callable<String> operation, long deadline) throws Exception {
-        if (SystemClock.elapsedRealtime() >= deadline) throw new TimeoutException("Extraction deadline expired");
         Future<String> future = EXTRACTORS.submit(() -> {
             if (SystemClock.elapsedRealtime() >= deadline) throw new TimeoutException("Extraction deadline expired");
             return operation.call();

@@ -43,7 +43,7 @@ test('incognito tabs save no watch or search history, unlike regular tabs', asyn
   await search(page, 'incognito query')
   await watch(page, 'aaaaaaaaaaa')
   // Closing the tab while the video plays saves nothing either
-  await page.evaluate(() => window.$store.dispatch('closeActiveTab'))
+  await page.evaluate(() => window.$store.dispatch('closeTab', window.$store.getters.getActiveTabId))
   await expect(page.locator('.tab .incognitoIcon')).toHaveCount(0)
   expect(await page.evaluate(() => window.$store.getters.getClosedTabs.length)).toBe(0)
 

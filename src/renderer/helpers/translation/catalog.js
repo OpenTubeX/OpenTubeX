@@ -8,8 +8,6 @@ import { TRANSLATION_ATTACHMENTS_HOST } from '../../../translationDownloads.js'
 
 const COLLECTIONS_URL = 'https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/'
 export const ATTACHMENTS_URL = `https://${TRANSLATION_ATTACHMENTS_HOST}/`
-/** The host that the settings name as the source of the downloads */
-export const DOWNLOAD_HOST = TRANSLATION_ATTACHMENTS_HOST
 const ENGINE_COLLECTION = 'translations-wasm-v2'
 const MODELS_COLLECTION = 'translations-models-v2'
 export const ENGINE_MAJOR_VERSION = 4

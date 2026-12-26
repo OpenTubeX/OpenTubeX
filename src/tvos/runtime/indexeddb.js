@@ -17,8 +17,6 @@ function fileName(name) {
   return `indexeddb-${encoded.replaceAll('%', '_')}.json`
 }
 
-const MARKERS = ['$date', '$buffer', '$bytes', '$number', '$object']
-
 /**
  * Keeps Dates, binary data and infinite numbers, which structured cloning
  * preserves and JSON does not.
@@ -30,11 +28,6 @@ function serialize(value) {
     if (original instanceof Date) return { $date: original.getTime() }
     if (original instanceof ArrayBuffer) return { $buffer: Array.from(new Uint8Array(original)) }
     if (original instanceof Uint8Array) return { $bytes: Array.from(original) }
-    // An object that looks like one of these markers keeps its own shape.
-    if (item !== null && typeof item === 'object' && !Array.isArray(item)) {
-      const keys = Object.keys(item)
-      if (keys.length === 1 && MARKERS.includes(keys[0])) return { $object: Object.entries(item) }
-    }
     return item
   })
 }
@@ -47,7 +40,6 @@ function deserialize(text) {
     if (typeof item.$number === 'string') return Number(item.$number)
     if (Array.isArray(item.$buffer)) return new Uint8Array(item.$buffer).buffer
     if (Array.isArray(item.$bytes)) return new Uint8Array(item.$bytes)
-    if (Array.isArray(item.$object)) return Object.fromEntries(item.$object)
     return item
   })
 }
@@ -78,47 +70,8 @@ function clone(value) {
   return copy
 }
 
-/** @param {any} key */
-function keyString(key) {
-  if (typeof key === 'string') return `s${key}`
-  if (typeof key === 'number' && !Number.isNaN(key)) return `n${key}`
-  if (key instanceof Date) return `d${key.getTime()}`
-  if (Array.isArray(key)) return `a${JSON.stringify(key.map(keyString))}`
-  throw new DOMException('The key is not a valid key', 'DataError')
-}
-
-/** @param {any} key */
-function keyType(key) {
-  if (typeof key === 'number') return 0
-  if (key instanceof Date) return 1
-  if (typeof key === 'string') return 2
-  if (Array.isArray(key)) return 3
-  throw new DOMException('The key is not a valid key', 'DataError')
-}
-
 /**
- * IndexedDB's key order: numbers, then dates, strings and arrays.
- * @param {any} a
- * @param {any} b
- * @returns {number}
- */
-function compareKeys(a, b) {
-  const type = keyType(a) - keyType(b)
-  if (type !== 0) return Math.sign(type)
-  if (Array.isArray(a)) {
-    for (let index = 0; index < Math.min(a.length, b.length); index++) {
-      const order = compareKeys(a[index], b[index])
-      if (order !== 0) return order
-    }
-    return Math.sign(a.length - b.length)
-  }
-  const left = a instanceof Date ? a.getTime() : a
-  const right = b instanceof Date ? b.getTime() : b
-  return left < right ? -1 : left > right ? 1 : 0
-}
-
-/**
- * @typedef {{ keyPath: string | null, records: Map<string, { key: any, value: any }> }} StoreData
+ * @typedef {{ keyPath: string | null, records: Map<string, { key: string, value: any }> }} StoreData
  */
 
 /** @param {Map<string, StoreData>} stores */
@@ -164,32 +117,9 @@ class OpenRequest extends Request {
   constructor() {
     super()
     /** @type {((event: Event) => void) | null} */
-    this._onupgradeneeded = null
+    this.onupgradeneeded = null
     /** @type {((event: Event) => void) | null} */
     this.onblocked = null
-    /** @type {unknown} */
-    this._upgradeError = undefined
-    this._upgradeFailed = false
-  }
-
-  get onupgradeneeded() {
-    return this._onupgradeneeded
-  }
-
-  // An upgrade handler that throws aborts the upgrade, so the next open runs it again.
-  set onupgradeneeded(handler) {
-    this._onupgradeneeded = typeof handler === 'function'
-      ? (/** @type {Event} */ event) => {
-          try {
-            return handler.call(this, event)
-          } catch (error) {
-            // A handler may throw anything, even `undefined`.
-            if (!this._upgradeFailed) this._upgradeError = error
-            this._upgradeFailed = true
-            throw error
-          }
-        }
-      : null
   }
 }
 
@@ -220,68 +150,33 @@ class ObjectStore {
     return this.transaction._schedule(operation)
   }
 
-  /** @param {any} value @param {any} [key] */
-  _keyOf(value, key) {
-    const recordKey = this.keyPath ? value?.[this.keyPath] : key
-    if (recordKey === undefined) throw new DOMException('The object store requires a key', 'DataError')
-    keyString(recordKey)
-    return clone(recordKey)
-  }
-
-  /** @param {any} key */
+  /** @param {string} key */
   get(key) {
-    const id = keyString(key)
-    return this._request(() => clone(this._data.records.get(id)?.value))
-  }
-
-  _sortedRecords() {
-    return [...this._data.records.values()].sort((a, b) => compareKeys(a.key, b.key))
+    return this._request(() => clone(this._data.records.get(key)?.value))
   }
 
   getAll() {
-    return this._request(() => this._sortedRecords().map(record => clone(record.value)))
+    return this._request(() => [...this._data.records.values()]
+      .sort((a, b) => a.key < b.key ? -1 : 1)
+      .map(record => clone(record.value)))
   }
 
-  getAllKeys() {
-    return this._request(() => this._sortedRecords().map(record => clone(record.key)))
-  }
-
-  count() {
-    return this._request(() => this._data.records.size)
-  }
-
-  /**
-   * @param {any} value
-   * @param {any} key
-   * @param {boolean} overwrite
-   */
-  _store(value, key, overwrite) {
-    const recordKey = this._keyOf(value, key)
-    const id = keyString(recordKey)
+  /** @param {any} value @param {string} [key] unless the store has a key path */
+  put(value, key) {
+    const recordKey = this.keyPath ? value?.[this.keyPath] : key
+    // Shared code uses no other keys.
+    if (typeof recordKey !== 'string') throw new DOMException('The key is not a string', 'DataError')
     const stored = clone(value)
     return this._request(() => {
-      const records = this._data.records
-      if (!overwrite && records.has(id)) throw new DOMException('The key already exists', 'ConstraintError')
-      records.set(id, { key: recordKey, value: stored })
-      return clone(recordKey)
+      this._data.records.set(recordKey, { key: recordKey, value: stored })
+      return recordKey
     }, true)
   }
 
-  /** @param {any} value @param {any} [key] */
-  put(value, key) {
-    return this._store(value, key, true)
-  }
-
-  /** @param {any} value @param {any} [key] */
-  add(value, key) {
-    return this._store(value, key, false)
-  }
-
-  /** @param {any} key */
+  /** @param {string} key */
   delete(key) {
-    const id = keyString(key)
     return this._request(() => {
-      this._data.records.delete(id)
+      this._data.records.delete(key)
     }, true)
   }
 
@@ -345,12 +240,6 @@ class Transaction extends EventTarget {
 
   _start() {
     this._started = true
-    // An upgrade that ran before this transaction deleted one of its stores.
-    const missing = this._scope?.find(name => !this.db._stores.has(name))
-    if (missing !== undefined) {
-      this.abort(new DOMException(`No object store named ${missing}`, 'NotFoundError'))
-      return
-    }
     if (this.mode !== 'readonly') {
       const stores = this._scope
         ? new Map(this._scope.map(name => [name, /** @type {StoreData} */ (this.db._stores.get(name))]))
@@ -424,10 +313,6 @@ class Transaction extends EventTarget {
       this.dispatchEvent(new Event('abort'))
       this.db._finish(this)
     })
-  }
-
-  commit() {
-    this._maybeComplete()
   }
 }
 
@@ -509,12 +394,6 @@ class Database extends EventTarget {
     return upgrade.objectStore(name)
   }
 
-  /** @param {string} name */
-  deleteObjectStore(name) {
-    this._upgrade()
-    this._stores.delete(name)
-  }
-
   close() {}
 
   // Saves coalesce, as a feed refresh updates one channel after another.
@@ -564,7 +443,7 @@ function load(name) {
   const { version, stores } = deserialize(saved)
   const database = new Database(name, version, new Map(Object.entries(stores).map(([storeName, data]) => [storeName, {
     keyPath: data.keyPath,
-    records: new Map(data.records.map((/** @type {{ key: any, value: any }} */ record) => [keyString(record.key), record])),
+    records: new Map(data.records.map((/** @type {{ key: string, value: any }} */ record) => [record.key, record])),
   }])))
   databases.set(name, database)
   return database
@@ -621,7 +500,6 @@ export const indexedDB = {
           request.result = opened
           request.transaction = upgrade
           request.dispatchEvent(Object.assign(new Event('upgradeneeded'), { oldVersion, newVersion }))
-          if (request._upgradeFailed) upgrade.abort(request._upgradeError)
         })
         upgrade.addEventListener('complete', () => {
           request.transaction = null
@@ -661,14 +539,5 @@ export const indexedDB = {
       request._succeed(undefined)
     })
     return request
-  },
-
-  async databases() {
-    return [...databases.values()].map(database => ({ name: database.name, version: database.version }))
-  },
-
-  /** @param {any} a @param {any} b */
-  cmp(a, b) {
-    return compareKeys(a, b)
   },
 }

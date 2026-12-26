@@ -124,7 +124,7 @@
             class="historyActionButton"
             :label="t('Cancel')"
             :icon="['fas', 'xmark']"
-            @click="cancelHistoryRepair"
+            @click="cancelMetadataRepair"
           />
           <FtButton
             v-else
@@ -446,7 +446,7 @@ import { needsHistoryRepair } from '../../../historyRepair'
 import { filterBySearchAsync, VIDEO_SEARCH_FIELDS } from '../../helpers/localSearch'
 import { filterHistoryByDateAndChannel, getHistoryChannels, parseHistoryDate } from '../../helpers/historyBrowse'
 import { canMarkHistoryEntryAsWatched } from '../../helpers/history'
-import { historyRepairState, metadataRepairBusy, repairCookiesConfigured, startHistoryRepair, cancelHistoryRepair } from '../../helpers/historyRepair'
+import { historyRepairState, metadataRepairBusy, repairCookiesConfigured, startHistoryRepair, cancelMetadataRepair } from '../../helpers/historyRepair'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { debounce, showToast } from '../../helpers/utils'
 import { tabForegroundKey, useTabContext } from '../../tabs/TabContext'

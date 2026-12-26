@@ -6,7 +6,8 @@
 
 import { isUnfinishedSyncDisconnect } from '../../helpers/sync-server-errors.js'
 
-function activityAccountKey(settings) {
+export function activityAccountKey(settings) {
+  // NeDB rejects dots in field names. A JSON escape preserves the account identity.
   return JSON.stringify([
     settings.syncServerUrl,
     settings.syncServerUsername,
@@ -14,7 +15,7 @@ function activityAccountKey(settings) {
   ]).replaceAll('.', '\\u002e')
 }
 
-function unclearedActivity(entries, settings) {
+export function unclearedActivity(entries, settings) {
   const cutoff = settings.syncServerActivityClearedThrough?.[activityAccountKey(settings)]
   return typeof cutoff === 'string'
     ? entries.filter(entry => entry.id.split(':')[0] > cutoff)
@@ -46,12 +47,13 @@ const state = {
   syncServerStatus: 'idle',
   syncServerProgress: null,
   syncServerError: '',
+  /** Whether the error should not be notified because the next sync retries it */
   syncServerErrorQuiet: false,
-  syncServerLastResult: null,
   syncServerHistorySupported: null,
   syncServerWatchStatsSupported: null,
   syncServerLiveRemindersSupported: null,
   syncServerLiveRemindersPending: false,
+  /** Whether this device has deletions it failed to share with other devices */
   syncServerDeletionMarksPending: false,
   syncServerNotificationDismissalsSupported: null,
   syncServerSearchHistorySupported: null,
@@ -59,7 +61,9 @@ const state = {
   syncServerSeparateProfilesSupported: null,
   syncServerOtherDeviceSessions: [],
   syncServerDevices: {},
+  /** Deletions the last sync stopped at, until the user reviews them */
   syncServerPendingDeletion: null,
+  /** The OIDC flow waiting for the browser: 'login', 'delete', or null */
   syncServerOidcPending: null,
 }
 
@@ -76,7 +80,6 @@ const getters = {
     return loadedModule ? loadedModule.getters.getSyncServerError(state) : state.syncServerError
   },
   getSyncServerErrorQuiet: state => state.syncServerErrorQuiet,
-  getSyncServerLastResult: state => state.syncServerLastResult,
   getSyncServerPendingDeletion: state => state.syncServerPendingDeletion,
   getSyncServerOidcPending: state => state.syncServerOidcPending,
   getSyncServerHistorySupported: state => state.syncServerHistorySupported,
@@ -182,9 +185,6 @@ const mutations = {
   setSyncServerQuietError(state, error) {
     state.syncServerError = error
     state.syncServerErrorQuiet = true
-  },
-  setSyncServerLastResult(state, result) {
-    state.syncServerLastResult = result
   },
   setSyncServerHistorySupported(state, supported) {
     state.syncServerHistorySupported = supported

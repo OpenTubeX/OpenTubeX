@@ -199,6 +199,34 @@ test('generated setting updaters report whether the write was saved and save eve
   }
 })
 
+test('a setting shows the saved value after its newest change failed to save', async () => {
+  const saved = new Map()
+  const started = Promise.withResolvers()
+  const release = Promise.withResolvers()
+  const { default: { actions, mutations }, state } = await loadSettings({
+    saveSettingEdit: (commit, id, save) => save(),
+    DBSettingHandlers: {
+      findValue: async id => saved.get(id),
+      upsert: async (id, value) => {
+        started.resolve()
+        await release.promise
+        if (value === 'compact') throw new Error('disk full')
+        saved.set(id, value)
+      },
+    },
+    console: { error () {} },
+  })
+  const context = { commit: (mutation, value) => mutations[mutation](state, value), dispatch () {}, state }
+  state.listType = 'grid'
+  const older = actions.updateListType(context, 'list')
+  await started.promise
+  const newer = actions.updateListType(context, 'compact')
+  release.resolve()
+
+  assert.deepEqual(await Promise.all([older, newer]), [true, false])
+  assert.equal(state.listType, 'list')
+})
+
 test('a setting saved by another window during this window\'s write shows the last saved value', async () => {
   const saved = new Map([['listType', 'grid']])
   const editTimes = new Map()

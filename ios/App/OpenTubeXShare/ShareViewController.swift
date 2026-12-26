@@ -2,21 +2,6 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-extension View {
-    /// Shows the strings in the language chosen in the app's settings, which
-    /// can differ from the system's.
-    @ViewBuilder func appLocale() -> some View {
-        if let locale = HomeWidgetStore.appLocale {
-            environment(\.locale, locale)
-                .environment(\.layoutDirection, locale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight)
-        } else {
-            self
-        }
-    }
-}
-
-private let urlScheme = Bundle.main.object(forInfoDictionaryKey: "OpenTubeXURLScheme") as? String ?? "opentubex"
-
 /// The "OpenTubeX" entry of the share sheet. It queues what the user picked
 /// for the app, which runs it once it opens, as an extension cannot run the
 /// app's code. Opening and downloading switch to the app right away.

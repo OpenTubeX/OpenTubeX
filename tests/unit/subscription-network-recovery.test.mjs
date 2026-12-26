@@ -15,6 +15,8 @@ import { createAbortError } from '../../src/renderer/helpers/api/requestErrors.j
 import { createSubscriptionNetworkRecovery, SubscriptionNetworkError } from '../../src/renderer/helpers/subscriptionNetworkRecovery.js'
 import { fillYatteeShortDates } from '../../src/renderer/helpers/api/yattee.js'
 import { SUBSCRIPTION_REFRESH_CHANNEL_EVENT } from '../../src/renderer/helpers/subscriptionRefreshEvents.js'
+import { getSubscriptionRefreshTitle, SUBSCRIPTION_FEEDS } from '../../src/renderer/helpers/subscriptionFeeds.js'
+import { shouldShowProgressStartToast } from '../../src/renderer/helpers/progressPresentation.js'
 import { createSlots, mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
 import { waitForPlaybackStartup } from '../../src/renderer/helpers/playbackStartup.js'
 import { waitUnlessAborted } from '../../src/renderer/helpers/abortable.js'
@@ -49,7 +51,7 @@ const source = (await readFile(new URL('../../src/renderer/helpers/subscriptions
 
 // Exercise the real refresh, fallback, cache, and notification paths with fake
 // platform APIs. Bundler-only imports are supplied in the isolated context.
-function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('Failed to fetch'), webCors = false, backend = 'local', fallbackWorks = false, rssStatus = 200, channelInfo = { has_shorts: true, getShorts: async () => ({ videos: [] }) }, playlistError = null, playlistItems = [], stallChannelProbe = false, channelStatus = rssStatus, scraperError = null, shortPublishDate = '2026-09-06T12:00:00Z', watchPageStatus = 200, beforeShortMetadata = async () => {}, beforeWrite = async () => {}, finishNative = async () => {}, useRssFeeds = true, channelFeeds = {}, beforeCollaborations = async () => {}, beforeAutomaticDownloads = async () => {}, desktop = false, beforeRequest = async () => {}, startTimer = setTimeout } = {}) {
+function createRefresh({ online = true, feed = 'shorts', error = new TypeError('Failed to fetch'), webCors = false, backend = 'local', fallbackWorks = false, rssStatus = 200, channelInfo = { has_shorts: true, getShorts: async () => ({ videos: [] }) }, playlistError = null, playlistItems = [], stallChannelProbe = false, channelStatus = rssStatus, scraperError = null, shortPublishDate = '2026-09-06T12:00:00Z', watchPageStatus = 200, beforeShortMetadata = async () => {}, beforeWrite = async () => {}, finishNative = async () => {}, useRssFeeds = true, channelFeeds = {}, beforeCollaborations = async () => {}, beforeAutomaticDownloads = async () => {}, desktop = false, beforeRequest = async () => {}, startTimer = setTimeout } = {}) {
   const window = new EventTarget()
   if (desktop) {
     window.ftElectron = {
@@ -181,7 +183,10 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     startAutomaticDownloadsForChannel: async () => beforeAutomaticDownloads(),
     reportSubscriptionUploads: (channelId, feedType) => reports.push(`${channelId}:${feedType}`),
     getChannelPlaylistId: id => id,
-    showApiErrorToast: (...args) => toasts.push(args),
+    SUBSCRIPTION_FEEDS,
+    getSubscriptionRefreshTitle,
+    shouldShowProgressStartToast,
+    showToastOnAllTabs: () => {},
     showInvidiousFallbackToast: () => warnings.push('direct fallback warning'),
     usesInvidiousApi,
     getInvidiousApiErrorMessage: () => 'Invidious API Error (Click to copy)',
@@ -239,7 +244,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
       init?.signal?.addEventListener('abort', () => reject(createAbortError()), { once: true })
     })
   }
-  vm.runInContext(`${errorStoreSource}\n${filtersSource}\n${shortPublicationSource}\n${source}\nglobalThis.api = { refreshSubscriptionVideosFromRemote, refreshSubscriptionShortsFromRemote, refreshSubscriptionLiveFromRemote, refreshSubscriptionPostsFromRemote, retrySubscriptionChannels, cancelSubscriptionRefresh, updateVideoListAfterProcessing, subscriptionChannelErrors, setSubscriptionChannelError, clearSubscriptionChannelErrors, registerShownSubscriptionErrorBox, notifyNewSubscriptionChannelErrors }`, context)
+  vm.runInContext(`${errorStoreSource}\n${filtersSource}\n${shortPublicationSource}\n${source}\nglobalThis.api = { refreshSubscriptionFeedFromRemote, retrySubscriptionChannels, cancelSubscriptionRefresh, updateVideoListAfterProcessing, subscriptionChannelErrors, setSubscriptionChannelError, clearSubscriptionChannelErrors, registerShownSubscriptionErrorBox, notifyNewSubscriptionChannelErrors }`, context)
   return {
     get details() {
       return [...context.api.subscriptionChannelErrors.values()].flatMap(errors => Object.values(errors).map(error => error.trace)).join('\n')
@@ -248,7 +253,7 @@ function createRefresh({ online = true, feed = 'Shorts', error = new TypeError('
     context,
     navigations,
     ...context.api,
-    refresh: context.api[`refreshSubscription${feed}FromRemote`],
+    refresh: options => context.api.refreshSubscriptionFeedFromRemote(feed, options),
     navigator,
     requests,
     fallbackRequests,
@@ -293,7 +298,7 @@ test('a mobile feed does not release its refresh promise until native finishing 
 })
 
 test('a feed refresh starts despite a late shared progress update of the previous feed', async () => {
-  const app = createRefresh({ feed: 'Live' })
+  const app = createRefresh({ feed: 'live' })
   app.navigator.locks = { request: async (_name, _options, callback) => callback({}) }
   app.reconnect()
   // Refresh all starts the next feed while the main process still reports the
@@ -310,7 +315,7 @@ test('with Faster Subscription Refresh, a scraper refresh keeps cached feeds who
     `<entry><yt:videoId>${videoId}</yt:videoId><title>Upload</title><link rel="alternate" href="https://www.youtube.com/watch?v=${videoId}"/><published>${new Date(now - 3_600_000).toISOString()}</published></entry>`
   ).join('')}</feed>`
   const app = createRefresh({
-    feed: 'Videos',
+    feed: 'videos',
     useRssFeeds: false,
     channelFeeds: { UC0: channelFeed(['known0']), UC1: channelFeed(['new1', 'known1']), UC2: channelFeed(['known2']) }
   })
@@ -341,7 +346,7 @@ test('with Faster Subscription Refresh, a kept feed gets the exact dates that it
   const now = Date.now()
   const exact = Math.floor(now / 1000) * 1000 - 5_400_000
   const app = createRefresh({
-    feed: 'Videos',
+    feed: 'videos',
     useRssFeeds: false,
     channelFeeds: { UC0: `<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"><author><name>Channel</name></author><entry><yt:videoId>known0</yt:videoId><title>Upload</title><link rel="alternate" href="https://www.youtube.com/watch?v=known0"/><published>${new Date(exact).toISOString()}</published></entry></feed>` }
   })
@@ -371,7 +376,7 @@ test('with collaborations included, the refresh keeps unchanged feeds and checks
   const hour = 3_600_000
   const homeTabs = Promise.withResolvers()
   const app = createRefresh({
-    feed: 'Videos',
+    feed: 'videos',
     useRssFeeds: false,
     beforeCollaborations: () => homeTabs.promise,
     beforeWrite: async key => key === 'updateSubscriptionCollaborationsByChannel' ? [{ videoId: 'stored' }] : undefined,
@@ -411,7 +416,7 @@ test('with collaborations included, the refresh keeps unchanged feeds and checks
 test('failed and cancelled collaboration checks store nothing', async () => {
   const homeTabs = Promise.withResolvers()
   const app = createRefresh({
-    feed: 'Videos',
+    feed: 'videos',
     useRssFeeds: false,
     beforeCollaborations: async id => {
       await homeTabs.promise
@@ -429,7 +434,7 @@ test('failed and cancelled collaboration checks store nothing', async () => {
   assert.deepEqual(app.writes.filter(write => write.key === 'updateSubscriptionCollaborationsByChannel').map(write => write.value.channelId),
     ['UC1', 'UC2', 'UC3', 'UC4', 'UC5'], 'a failed check is not stored, so the channel stays due')
 
-  const cancelled = createRefresh({ feed: 'Videos', useRssFeeds: false, beforeCollaborations: () => settle() })
+  const cancelled = createRefresh({ feed: 'videos', useRssFeeds: false, beforeCollaborations: () => settle() })
   cancelled.getters.getVideoCache = app.getters.getVideoCache
   cancelled.getters.getIncludeSubscriptionCollaborations = true
   cancelled.reconnect()
@@ -442,7 +447,7 @@ test('failed and cancelled collaboration checks store nothing', async () => {
 
   // Every channel was fetched moments ago, and the refresh is cancelled while
   // their cached feeds are handed on
-  const omitted = createRefresh({ feed: 'Videos', beforeAutomaticDownloads: async () => omitted.cancelSubscriptionRefresh() })
+  const omitted = createRefresh({ feed: 'videos', beforeAutomaticDownloads: async () => omitted.cancelSubscriptionRefresh() })
   omitted.getters.getVideoCache = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`UC${i}`, { timestamp: new Date(), videos: [] }]))
   omitted.getters.getFastSubscriptionRefresh = true
   omitted.getters.getIncludeSubscriptionCollaborations = true
@@ -454,7 +459,7 @@ test('failed and cancelled collaboration checks store nothing', async () => {
 })
 
 test('with Faster Subscription Refresh, automatic refreshes leave out channels fetched moments ago, manual ones load them', async () => {
-  const app = createRefresh({ feed: 'Posts' })
+  const app = createRefresh({ feed: 'posts' })
   app.getters.getPostsCache = { UC0: { timestamp: new Date(Date.now() - 60_000), posts: [] } }
   app.reconnect()
 
@@ -493,7 +498,7 @@ test('mobile Shorts refresh waits offline without requests or error toasts, then
 
 const MOBILE_CONCURRENCY = 8
 
-for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
+for (const feed of ['videos', 'shorts', 'live', 'posts']) {
   test(`mobile ${feed} connection failure pauses the channel queue and fallbacks without toast spam`, async () => {
     const app = createRefresh({ feed })
     const refresh = app.refresh({ t: key => key })
@@ -643,7 +648,7 @@ test('going offline during backoff stops probes until an online event', async t 
   }
 })
 
-for (const feed of ['Videos', 'Shorts', 'Live']) {
+for (const feed of ['videos', 'shorts', 'live']) {
   test(`mobile ${feed} RSS refresh uses native HTTP when WebView CORS blocks YouTube`, { timeout: 5000 }, async () => {
     const app = createRefresh({ feed, webCors: true })
     const refresh = app.refresh({ t: key => key })
@@ -659,7 +664,7 @@ for (const feed of ['Videos', 'Shorts', 'Live']) {
   })
 }
 
-for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
+for (const feed of ['videos', 'shorts', 'live', 'posts']) {
   for (const backend of ['local', 'invidious']) {
     test(`mobile ${feed} recovers through the alternate backend when ${backend} is unreachable`, async t => {
       t.mock.timers.enable({ apis: ['setTimeout'] })
@@ -695,7 +700,7 @@ for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
   }
 }
 
-for (const feed of ['Videos', 'Shorts', 'Live']) {
+for (const feed of ['videos', 'shorts', 'live']) {
   test(`${feed} RSS 404 falls back to the API without marking existing channels unavailable`, async () => {
     const app = createRefresh({ feed, rssStatus: 404 })
     app.reconnect()
@@ -865,7 +870,7 @@ test('a channel without Shorts is empty without an API error or an unavailable-c
   assert.equal(app.writes.filter(write => write.key.endsWith('CacheByChannel')).length, 20)
 })
 
-for (const feed of ['Videos', 'Shorts', 'Live']) {
+for (const feed of ['videos', 'shorts', 'live']) {
   test(`cancelling ${feed} releases a stalled secondary Invidious channel probe`, { timeout: 10_000 }, async () => {
     const app = createRefresh({ feed, backend: 'invidious', rssStatus: 404, stallChannelProbe: true })
     app.reconnect()
@@ -881,13 +886,13 @@ for (const feed of ['Videos', 'Shorts', 'Live']) {
   })
 }
 
-for (const feed of ['Videos', 'Shorts', 'Live']) {
+for (const feed of ['videos', 'shorts', 'live']) {
   // Local Shorts load through the API instead, see the next test
-  for (const backend of feed === 'Shorts' ? ['invidious'] : ['local', 'invidious']) {
+  for (const backend of feed === 'shorts' ? ['invidious'] : ['local', 'invidious']) {
     const status = 500
     test(`${backend} ${feed} RSS HTTP ${status} produces one error toast without a connection banner`, async () => {
       const app = createRefresh({ feed, backend, rssStatus: status, scraperError: Object.assign(new Error(`HTTP ${status}`), { status }) })
-      if (feed === 'Shorts') app.getters.getBackendFallback = false
+      if (feed === 'shorts') app.getters.getBackendFallback = false
       app.reconnect()
       await app.refresh({ t: key => key })
       assert.equal(app.toasts.length, 1)
@@ -916,7 +921,7 @@ for (const status of [429, 500]) {
   })
 }
 
-for (const feed of ['Videos', 'Shorts', 'Live']) {
+for (const feed of ['videos', 'shorts', 'live']) {
   for (const status of [404, 500]) {
     test(`${feed} failed Invidious channel verification HTTP ${status} reports one toast`, async () => {
       const app = createRefresh({ feed, backend: 'invidious', rssStatus: 404, channelStatus: status, scraperError: Object.assign(new Error(`HTTP ${status}`), { status }) })
@@ -926,14 +931,14 @@ for (const feed of ['Videos', 'Shorts', 'Live']) {
       assert.equal(app.toasts.length, 1)
       assert.match(app.details, new RegExp(`HTTP ${status}`))
       assert.equal(app.recovery.state, 'online')
-      const unavailable = [...app.errors.values()].filter(errors => errors[feed.toLowerCase()].unavailable)
+      const unavailable = [...app.errors.values()].filter(errors => errors[feed].unavailable)
       assert.equal(unavailable.length, status === 404 ? 20 : 0)
     })
   }
 }
 
 test('Videos keep the Invidious fallback while YouTube\'s feeds are paused', async () => {
-  const app = createRefresh({ feed: 'Videos', rssStatus: 429, fallbackWorks: true, scraperError: new Error('Could not parse the videos tab') })
+  const app = createRefresh({ feed: 'videos', rssStatus: 429, fallbackWorks: true, scraperError: new Error('Could not parse the videos tab') })
   app.reconnect()
   await app.refresh({ t: key => key })
   assert.ok(app.requests.filter(url => url.includes('/feeds/videos.xml')).length <= 8)
@@ -946,7 +951,7 @@ const translateSummary = createI18n({
   messages: { 'en-US': load(await readFile(new URL('../../static/locales/en-US.yaml', import.meta.url), 'utf8')) }
 }).global.t
 
-for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
+for (const feed of ['videos', 'shorts', 'live', 'posts']) {
   test(`${feed} HTTP failures recovered by fallback do not appear in the summary`, async () => {
     const app = createRefresh({ feed, error: Object.assign(new Error('HTTP 500'), { status: 500 }), fallbackWorks: true })
     await app.refresh({ t: translateSummary })
@@ -955,7 +960,7 @@ for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
   })
 }
 
-for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
+for (const feed of ['videos', 'shorts', 'live', 'posts']) {
   test(`${feed} unrecovered failures preserve cached entries and report all channels`, async () => {
     const app = createRefresh({ feed, error: Object.assign(new Error('HTTP 500'), { status: 500 }) })
     await app.refresh({ t: translateSummary })
@@ -964,7 +969,7 @@ for (const feed of ['Videos', 'Shorts', 'Live', 'Posts']) {
     assert.equal(app.toasts.length, 1)
     app.toasts[0][0].action()
     await settle()
-    assert.deepEqual(JSON.parse(JSON.stringify(app.navigations)), [{ path: '/subscriptions', query: { tab: feed === 'Posts' ? 'community' : feed.toLowerCase() } }])
+    assert.deepEqual(JSON.parse(JSON.stringify(app.navigations)), [{ path: '/subscriptions', query: { tab: feed === 'posts' ? 'community' : feed } }])
     assert.equal(app.writes.some(write => write.key === 'selectSubscriptionGroup'), false, 'the selected group lists every failed channel')
   })
 }
@@ -1032,16 +1037,16 @@ test('cancelling while a retry waits for the network keeps the first HTTP failur
 test('a channel failing in several feeds is listed once and clears each feed once it loads', async () => {
   const app = createRefresh({ error: Object.assign(new Error('HTTP 500'), { status: 500 }) })
   app.getters.getActiveProfile.subscriptions = [{ id: 'UC0' }, { id: 'UC1' }]
-  await app.refreshSubscriptionVideosFromRemote({ t: key => key })
-  await app.refreshSubscriptionShortsFromRemote({ t: key => key })
+  await app.refreshSubscriptionFeedFromRemote('videos', { t: key => key })
+  await app.refreshSubscriptionFeedFromRemote('shorts', { t: key => key })
   assert.deepEqual([...app.errors.keys()], ['UC0', 'UC1'])
   assert.deepEqual(Object.keys(app.errors.get('UC0')), ['videos', 'shorts'])
   assert.equal(app.toasts.length, 1, 'channels that already failed are not reported again')
 
   app.reconnect()
-  await app.refreshSubscriptionVideosFromRemote({ t: key => key })
+  await app.refreshSubscriptionFeedFromRemote('videos', { t: key => key })
   assert.deepEqual(Object.keys(app.errors.get('UC0')), ['shorts'])
-  await app.refreshSubscriptionShortsFromRemote({ t: key => key })
+  await app.refreshSubscriptionFeedFromRemote('shorts', { t: key => key })
   assert.equal(app.errors.size, 0)
   // A background import can load a channel after it reported its failure
   app.notifyNewSubscriptionChannelErrors([{ feed: 'videos', channelId: 'UC0' }], key => key)
@@ -1288,7 +1293,7 @@ test('a desktop refresh whose channel pages fail requests at most eight feeds at
   let peak = 0
   const app = createRefresh({
     desktop: true,
-    feed: 'Videos',
+    feed: 'videos',
     useRssFeeds: false,
     scraperError: new Error('Request failed with status code 403'),
     beforeRequest: async () => {
@@ -1309,7 +1314,7 @@ test('a desktop refresh whose channel pages fail requests at most eight feeds at
 
 test('a desktop refresh loads the whole batch after its channel pages lost the connection', async () => {
   // The whole batch waits for its pages before the first one fails
-  const app = createRefresh({ desktop: true, feed: 'Videos', useRssFeeds: false, beforeRequest: settle })
+  const app = createRefresh({ desktop: true, feed: 'videos', useRssFeeds: false, beforeRequest: settle })
   app.getters.getBackendFallback = false
   app.getters.getActiveProfile.subscriptions = Array.from({ length: 60 }, (_, index) => ({ id: `UC${index}` }))
   const refresh = app.refresh({ t: key => key })
@@ -1328,7 +1333,7 @@ test('a desktop refresh loads the whole batch after its channel pages lost the c
 
 test('a desktop refresh stops contacting Invidious once the user switches to the local API', async () => {
   const servers = { Invidious: 0, YouTube: 0 }
-  const app = createRefresh({ desktop: true, feed: 'Videos', backend: 'invidious', useRssFeeds: false, fallbackWorks: true, beforeRequest: settle })
+  const app = createRefresh({ desktop: true, feed: 'videos', backend: 'invidious', useRssFeeds: false, fallbackWorks: true, beforeRequest: settle })
   app.getters.getBackendFallback = false
   app.getters.getActiveProfile.subscriptions = Array.from({ length: 40 }, (_, index) => ({ id: `UC${index}` }))
   app.reconnect()
@@ -1346,7 +1351,7 @@ test('a refresh pauses between batches only for requests that YouTube limits, an
   const refreshInBatches = async options => {
     const pauses = []
     const app = createRefresh({
-      feed: 'Videos',
+      feed: 'videos',
       startTimer: (callback, ms) => {
         // The pause of a batch grows with its channels, up to 2 seconds for 80
         const isPause = ms >= 1000 && ms <= 2000

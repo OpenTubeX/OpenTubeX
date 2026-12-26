@@ -17,16 +17,16 @@ import java.util.concurrent.atomic.AtomicLong;
 public class SabrHttpPluginTest {
     @Test
     public void onlyAllowsHttpsGoogleVideoUrls() throws Exception {
-        assertTrue(SabrHttpPlugin.isAllowedUrl(
+        assertTrue(SabrRequestRegistry.isAllowedUrl(
             new URL("https://rr1---sn.example.googlevideo.com/videoplayback")
         ));
-        assertFalse(SabrHttpPlugin.isAllowedUrl(
+        assertFalse(SabrRequestRegistry.isAllowedUrl(
             new URL("http://rr1---sn.example.googlevideo.com/videoplayback")
         ));
-        assertFalse(SabrHttpPlugin.isAllowedUrl(
+        assertFalse(SabrRequestRegistry.isAllowedUrl(
             new URL("https://googlevideo.com.example.com/videoplayback")
         ));
-        assertFalse(SabrHttpPlugin.isAllowedUrl(
+        assertFalse(SabrRequestRegistry.isAllowedUrl(
             new URL("https://example.googlevideo.com/not-video")
         ));
     }
@@ -53,7 +53,7 @@ public class SabrHttpPluginTest {
 
     @Test
     public void preparedRequestsCanOnlyBeConsumedOnce() throws Exception {
-        SabrRequestRegistry registry = SabrRequestRegistry.forTests(() -> 0, 100);
+        SabrRequestRegistry registry = new SabrRequestRegistry(() -> 0, 100);
         String id = registry.prepare(
             new URL("https://example.googlevideo.com/videoplayback"),
             new byte[] { 1, 2, 3 },
@@ -61,7 +61,7 @@ public class SabrHttpPluginTest {
         );
 
         SabrRequestRegistry.PreparedRequest request = registry.consume(id);
-        assertEquals(id, request.id());
+        assertEquals(id, request.id);
         assertNull(registry.consume(id));
         assertEquals(1, registry.size());
 
@@ -72,7 +72,7 @@ public class SabrHttpPluginTest {
     @Test
     public void unconsumedRequestsExpireAndCanBeDiscarded() throws Exception {
         AtomicLong now = new AtomicLong(10);
-        SabrRequestRegistry registry = SabrRequestRegistry.forTests(now::get, 100);
+        SabrRequestRegistry registry = new SabrRequestRegistry(now::get, 100);
         String expiredId = registry.prepare(
             new URL("https://example.googlevideo.com/videoplayback"),
             new byte[] { 1 },
@@ -93,7 +93,7 @@ public class SabrHttpPluginTest {
 
     @Test
     public void discardingAConsumedRequestCancelsIt() throws Exception {
-        SabrRequestRegistry registry = SabrRequestRegistry.forTests(() -> 0, 100);
+        SabrRequestRegistry registry = new SabrRequestRegistry(() -> 0, 100);
         String id = registry.prepare(
             new URL("https://example.googlevideo.com/videoplayback"),
             new byte[] { 1 },

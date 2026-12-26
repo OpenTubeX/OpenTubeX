@@ -123,24 +123,24 @@ test('marking a feed as seen writes every channel in one transaction', async () 
   delete globalThis.indexedDB
 })
 
-test('a prefetched read is used once, and never after a write that started after it', async () => {
+test('a prefetched startup snapshot is used once, and never after a write that started after it', async () => {
   const { indexedDB, counts } = fakeIndexedDB()
   globalThis.indexedDB = indexedDB
   const video = (videoId, isNewInSubscriptionFeed = true) => ({ videoId, isNewInSubscriptionFeed })
   const cache = createBrowserSubscriptionCache(async () => [{ _id: 'channel', videos: [video('a')] }])
   // Opens the database and imports the legacy records
-  await cache.find()
+  await cache.saveStartupSnapshot(await cache.find())
   const before = counts.readonly
 
-  cache.prefetchAll()
-  assert.deepEqual((await cache.find()).map(record => record._id), ['channel'])
-  assert.equal(counts.readonly - before, 1, 'the read uses the prefetched records')
-  await cache.find()
+  cache.prefetchStartupSnapshot()
+  assert.deepEqual((await cache.findStartupSnapshot()).map(record => record._id), ['channel'])
+  assert.equal(counts.readonly - before, 1, 'the read uses the prefetched snapshot')
+  await cache.findStartupSnapshot()
   assert.equal(counts.readonly - before, 2, 'which it uses only once')
 
-  cache.prefetchAll()
+  cache.prefetchStartupSnapshot()
   await cache.markEntriesAsSeen('channel', 'videos', [video('a', false)])
-  const [record] = await cache.find()
+  const [record] = await cache.findStartupSnapshot()
   assert.deepEqual(record.videos.map(entry => entry.isNewInSubscriptionFeed), [false], 'the write discards the prefetch')
   delete globalThis.indexedDB
 })

@@ -67,10 +67,6 @@ final class RumblePages {
         return fetch(url, transport, SESSION, requestedAt);
     }
 
-    static JSONObject fetch(String url, Transport transport, Session session) throws Exception {
-        return fetch(url, transport, session, System.nanoTime());
-    }
-
     /** Takes the cookies of a browser where the user passed Cloudflare's check, from its Cookie header. */
     static void acceptBrowserSession(String cookieHeader, String userAgent) {
         acceptBrowserSession(SESSION, cookieHeader, userAgent);
@@ -86,7 +82,7 @@ final class RumblePages {
         }
     }
 
-    private static JSONObject fetch(String url, Transport transport, Session session, long requestedAt) throws Exception {
+    static JSONObject fetch(String url, Transport transport, Session session, long requestedAt) throws Exception {
         Map<String, String> cookies = session.cookies;
         URI uri = url == null ? null : URI.create(url);
         long deadline = requestedAt + TimeUnit.MILLISECONDS.toNanos(TIMEOUT_MS);
@@ -135,14 +131,12 @@ final class RumblePages {
     }
 
     private static String cookieHeader(Map<String, String> cookies) {
-        synchronized (cookies) {
-            StringBuilder header = new StringBuilder();
-            for (var cookie : cookies.entrySet()) {
-                if (header.length() > 0) header.append("; ");
-                header.append(cookie.getKey()).append('=').append(cookie.getValue());
-            }
-            return header.toString();
+        StringBuilder header = new StringBuilder();
+        for (var cookie : cookies.entrySet()) {
+            if (header.length() > 0) header.append("; ");
+            header.append(cookie.getKey()).append('=').append(cookie.getValue());
         }
+        return header.toString();
     }
 
     /** Keeps the name and value of a Set-Cookie header, or forgets an expired cookie. */

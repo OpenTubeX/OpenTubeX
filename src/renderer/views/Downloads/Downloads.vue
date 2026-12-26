@@ -168,7 +168,7 @@
         :retrying="retryingDownloadIds.includes(download.id)"
         windowed
         :first-screen="index < FIRST_SCREEN_ROWS"
-        @clear="clearDownload(download.id)"
+        @clear="clearDownloads([download.id])"
         @open="openDownload(download.id)"
         @play="playDownload(download)"
         @queue="queueDownload(download)"
@@ -189,7 +189,7 @@
         :key="download.id"
         :download="download"
         :retrying="retryingDownloadIds.includes(download.id)"
-        @clear="clearDownload(download.id)"
+        @clear="clearDownloads([download.id])"
         @retry="retryDownload(download)"
       />
     </section>
@@ -296,6 +296,7 @@ import { formatBytes } from '../../helpers/fileSize'
 import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { downloadFormats, filterCompletedDownloads } from '../../helpers/downloadFilters'
 import { downloadStartFailedMessage } from '../../helpers/downloadErrors'
+import { UNFINISHED_DOWNLOAD_STATUSES } from '../../helpers/downloadStatuses'
 import { showToast } from '../../helpers/utils'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
@@ -346,7 +347,7 @@ function keepUnchangedList(previous, next) {
 }
 const canceledDownloads = computed(previous => keepUnchangedList(previous, downloads.value.filter(download => download.status === 'cancelled')))
 const finishedDownloads = computed(previous => keepUnchangedList(previous, downloads.value.filter(download => (
-  !['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused', 'cancelled'].includes(download.status)
+  download.status !== 'cancelled' && !UNFINISHED_DOWNLOAD_STATUSES.has(download.status)
 ))))
 const completedDownloads = computed(() => finishedDownloads.value.filter(download => download.status === 'completed'))
 const otherFinishedDownloads = computed(() => finishedDownloads.value.filter(download => download.status !== 'completed'))
@@ -456,14 +457,13 @@ watch(
   }
 )
 
-async function clearDownload(id) {
-  await ytDlp.ytDlpClearDownloads([id])
-  store.commit('removeYtDlpDownload', id)
+async function clearDownloads(ids) {
+  if (!await ytDlp.ytDlpClearDownloads(ids)) {
+    showToast({ message: t('Settings.Storage Settings.Cleanup Failed'), icon: ['fas', 'circle-exclamation'] })
+  }
 }
-async function clearFailedAndMissing() {
-  const ids = clearableDownloads.value.map(download => download.id)
-  await ytDlp.ytDlpClearDownloads(ids)
-  ids.forEach(id => store.commit('removeYtDlpDownload', id))
+function clearFailedAndMissing() {
+  return clearDownloads(clearableDownloads.value.map(download => download.id))
 }
 async function controlDownload(id, action, value) {
   await ytDlp.ytDlpControlDownload(id, action, value)
@@ -537,7 +537,7 @@ async function retryDownload(download) {
     return
   }
 
-  if (result.id !== download.id) await clearDownload(download.id)
+  if (result.id !== download.id) await clearDownloads([download.id])
 }
 </script>
 

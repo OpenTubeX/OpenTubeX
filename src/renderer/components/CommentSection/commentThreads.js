@@ -24,7 +24,15 @@ const NEAR_VIEWPORT_MARGIN = `${WINDOWED_LIST_OVERSCAN_PX}px 0px`
 const nearCallbacks = new WeakMap()
 /** @type {IntersectionObserver | null} */
 let nearObserver = null
-let nearObservedCount = 0
+
+/**
+ * Not created in `observeNearViewport`, where the shared observer would keep
+ * the first thread's page from being collected.
+ * @param {IntersectionObserverEntry[]} entries
+ */
+function handleNearEntries(entries) {
+  for (const entry of entries) nearCallbacks.get(entry.target)?.(entry.isIntersecting)
+}
 
 /**
  * Reports whether the element is near the viewport, now and whenever that
@@ -34,20 +42,16 @@ let nearObservedCount = 0
  * @returns {() => void} stops observing
  */
 export function observeNearViewport(element, callback) {
-  nearObserver ??= new IntersectionObserver(entries => {
-    for (const entry of entries) nearCallbacks.get(entry.target)?.(entry.isIntersecting)
-  }, { rootMargin: NEAR_VIEWPORT_MARGIN, scrollMargin: NEAR_VIEWPORT_MARGIN })
+  nearObserver ??= new IntersectionObserver(handleNearEntries, {
+    rootMargin: NEAR_VIEWPORT_MARGIN,
+    scrollMargin: NEAR_VIEWPORT_MARGIN
+  })
   nearCallbacks.set(element, callback)
   nearObserver.observe(element)
-  nearObservedCount++
 
   return () => {
-    if (!nearCallbacks.delete(element)) return
+    nearCallbacks.delete(element)
     nearObserver.unobserve(element)
-    if (--nearObservedCount === 0) {
-      nearObserver.disconnect()
-      nearObserver = null
-    }
   }
 }
 
@@ -59,7 +63,6 @@ const observedThreadLines = new WeakSet()
 const pendingThreadLines = new Set()
 /** @type {ResizeObserver | null} */
 let threadLineObserver = null
-let observedThreadLineCount = 0
 let threadLineFrame = null
 
 /**
@@ -107,7 +110,6 @@ function scheduleThreadLine(element) {
 function observeThreadLine(element) {
   if (observedThreadLines.has(element)) return
   observedThreadLines.add(element)
-  observedThreadLineCount++
   // One observer for every filtered thread. Observing reports each thread's
   // size once, which measures its line.
   threadLineObserver ??= new ResizeObserver(entries => updateThreadLines(entries.map(entry => entry.target)))
@@ -117,12 +119,7 @@ function observeThreadLine(element) {
 /** @param {HTMLElement} element */
 function unobserveThreadLine(element) {
   pendingThreadLines.delete(element)
-  if (!observedThreadLines.delete(element)) return
-  threadLineObserver.unobserve(element)
-  if (--observedThreadLineCount === 0) {
-    threadLineObserver.disconnect()
-    threadLineObserver = null
-  }
+  if (observedThreadLines.delete(element)) threadLineObserver.unobserve(element)
 }
 
 /**

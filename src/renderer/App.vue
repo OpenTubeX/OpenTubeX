@@ -165,10 +165,7 @@
           ref="changeLogContent"
           class="changeLogContent"
         >
-          <SaferHtmlContent
-            :html="updateChangelog"
-            lenient
-          />
+          <SaferHtmlContent :html="updateChangelog" />
         </div>
       </div>
       <p
@@ -434,7 +431,7 @@ import { MAIN_PROFILE_ID, MULTIPLE_TABS_CONFIRM_THRESHOLD, KeyboardShortcuts } f
 import { DBHistoryHandlers, DBProfileHandlers, DBSettingHandlers, getDataScope, setDataScope } from '../datastores/handlers/index'
 import { holdSyncServerUntil } from './helpers/syncServerStartupHold'
 import { LOCAL_SEARCH_EVENT } from './composables/useLocalSearch'
-import { matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
+import { isTypingTarget, matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
 import { getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
 import { resolveExternalLinkAction } from './helpers/mobileLinkActions'
@@ -484,7 +481,7 @@ import { isPageCovered, leaveFullWindow } from './helpers/player/fullWindowPage'
 import { getTabsKeptLoaded } from './tabs/TabResidency'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
 import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
-import { isVideoId } from '../sharedUtils.js'
+import { isVideoId, withTimeoutFallback } from '../sharedUtils.js'
 
 const loadTabBar = () => import('./components/TabBar/TabBar.vue')
 const TabBar = defineAsyncComponent(loadTabBar)
@@ -738,11 +735,6 @@ const FEEDLESS_LANDING_PAGES = new Set(['/userplaylists', '/history', '/trending
 /** @type {import('vue').ComputedRef<string>} */
 const defaultInvidiousInstance = computed(() => store.getters.getDefaultInvidiousInstance)
 
-/** @type {import('vue').ComputedRef<string>} */
-const historyRetentionDays = computed(() => store.getters.getHistoryRetentionDays)
-/** @type {import('vue').ComputedRef<string>} */
-const searchHistoryRetentionDays = computed(() => store.getters.getSearchHistoryRetentionDays)
-
 const dataReady = ref(false)
 const appRoot = useTemplateRef('appRoot')
 // Page-wide and teleported styles read the layout from <html>.
@@ -778,17 +770,9 @@ const removeShowToastListener = process.env.IS_ELECTRON
     })
   : null
 let gamepadNavigationModule = null
-let gamepadNavigationPromise = null
-function loadGamepadNavigation() {
-  if (gamepadNavigationModule) return Promise.resolve(gamepadNavigationModule)
-  gamepadNavigationPromise ??= import('./helpers/gamepadNavigation').then(mod => {
-    gamepadNavigationModule = mod
-    return mod
-  }).catch(error => {
-    gamepadNavigationPromise = null
-    throw error
-  })
-  return gamepadNavigationPromise
+async function loadGamepadNavigation() {
+  gamepadNavigationModule ??= await import('./helpers/gamepadNavigation')
+  return gamepadNavigationModule
 }
 const hasVisibleGamepadLayer = () => gamepadNavigationModule?.hasVisibleGamepadLayer() ?? false
 const deactivateActiveRangeInput = () => gamepadNavigationModule?.deactivateActiveRangeInput() ?? false
@@ -853,8 +837,6 @@ function startTabMemoryPressureMonitor(getHeapStatistics, unloadTabs) {
 }
 
 const HISTORY_CLEANUP_INTERVAL = 60 * 60 * 1000
-let historyCleanupTimer = null
-let searchHistoryCleanupTimer = null
 let removeTabsStateListener = null
 let stopMemoryPressureMonitor = null
 let removeReloadRequestListener = null
@@ -1058,7 +1040,7 @@ onMounted(async () => {
   // Start reading profiles in parallel with startup settings; queue seen marks
   // right after findStartupSettings so the small settings read finishes first
   // while seen marks overlap with settings processing.
-  if (typeof DBProfileHandlers !== 'undefined') DBProfileHandlers.prefetchAll?.()
+  DBProfileHandlers.prefetchAll?.()
   const deferSeenMarks = typeof DBSettingHandlers.findStartupSettings === 'function'
   const settingsReady = store.dispatch('grabUserSettings', { deferSeenMarks }).then(async tutorialState => {
     removeInternetConnectivitySettingsListener = store.watch(
@@ -1405,8 +1387,6 @@ onBeforeUnmount(() => {
     window.ftElectron.tabs.setShortcutsBlocked(false).catch(() => {})
   }
   cancelWatchSideNavTransitionReset()
-  clearInterval(historyCleanupTimer)
-  clearInterval(searchHistoryCleanupTimer)
   store.dispatch('stopSyncServerAutoSync')
   document.removeEventListener('keydown', handleKeyboardShortcuts)
   window.removeEventListener('opentubex:close-context-menu', closeOwnedMobileContextMenu)
@@ -1461,24 +1441,15 @@ watch([
 ], async ([ready, presented, loadState, fullPath], _, onCleanup) => {
   if (!usesLogicalTabs || !ready || (!presented && loadState !== 'unloaded') || !isStartupRevealPending()) return
   let cancelled = false
-  let preloadTimeout
-  onCleanup(() => {
-    cancelled = true
-    clearTimeout(preloadTimeout)
-  })
+  onCleanup(() => { cancelled = true })
   if (presented && fullPath) {
     try {
       // Tab presentation acknowledges its container before an async route has
       // loaded. Wait for its content, but expose the shell if the chunk stalls.
-      await Promise.race([
-        preloadResolvedRoute(router.resolve(fullPath)),
-        new Promise(resolve => { preloadTimeout = setTimeout(resolve, STARTUP_PRELOAD_TIMEOUT_MS) })
-      ])
+      await withTimeoutFallback(preloadResolvedRoute(router.resolve(fullPath)), STARTUP_PRELOAD_TIMEOUT_MS)
     } catch (error) {
       // A failed route must still expose the shell so navigation can recover.
       console.error('Failed to load the startup route', error)
-    } finally {
-      clearTimeout(preloadTimeout)
     }
   }
   await nextTick()
@@ -1487,29 +1458,16 @@ watch([
   }
 }, { flush: 'post' })
 
-watch(historyRetentionDays, days => {
-  clearInterval(historyCleanupTimer)
-  historyCleanupTimer = scheduleRetentionCleanup('removeHistoryOlderThan', days)
-})
-watch(searchHistoryRetentionDays, days => {
-  clearInterval(searchHistoryCleanupTimer)
-  searchHistoryCleanupTimer = scheduleRetentionCleanup('removeSearchHistoryOlderThan', days)
-})
-
-/**
- * @param {string} action
- * @param {string} days
- * @returns {ReturnType<typeof setInterval> | null}
- */
-function scheduleRetentionCleanup(action, days) {
-  const parsedDays = Number(days)
-  if (!Number.isInteger(parsedDays) || parsedDays < 1) {
-    return null
-  }
-
-  return setInterval(() => {
-    store.dispatch(action, parsedDays)
-  }, HISTORY_CLEANUP_INTERVAL)
+for (const [getter, action] of [
+  ['getHistoryRetentionDays', 'removeHistoryOlderThan'],
+  ['getSearchHistoryRetentionDays', 'removeSearchHistoryOlderThan'],
+]) {
+  watch(() => store.getters[getter], (value, _previous, onCleanup) => {
+    const days = Number(value)
+    if (!Number.isInteger(days) || days < 1) return
+    const timer = setInterval(() => store.dispatch(action, days), HISTORY_CLEANUP_INTERVAL)
+    onCleanup(() => clearInterval(timer))
+  })
 }
 
 let appUnmounted = false
@@ -1524,67 +1482,29 @@ watch(() => store.getters.getUiScale, value => {
 onBeforeUnmount(setupPhoneViewport(window, document, isCapacitor && !process.env.IS_IOS))
 onBeforeUnmount(() => capacitorUiScale?.dispose())
 
-const appFont = computed(() => store.getters.getAppFont)
 const { updateTheme, cacheNextStartupAppearance, applySavedAppearance, disposeAppTheme } = useAppTheme({ store })
-watch(appFont, updateAppFont)
+updateTheme()
 
-/** @type {import('vue').ComputedRef<number>} */
-const uiRoundness = computed(() => store.getters.getUiRoundness)
-
-watch(uiRoundness, updateUiRoundness)
-
-/** @type {import('vue').ComputedRef<number>} */
-const fontSize = computed(() => store.getters.getFontSize)
-
-watch(fontSize, updateFontSize)
-
-/** @type {import('vue').ComputedRef<number>} */
-const scrollbarThumbWidth = computed(() => store.getters.getScrollbarThumbWidth)
-
-watch(scrollbarThumbWidth, updateScrollbarThumbWidth)
-
-/** @type {import('vue').ComputedRef<number>} */
-const thumbnailSize = computed(() => store.getters.getThumbnailSize)
-
-watch(thumbnailSize, updateThumbnailListSize)
-
-function updateAppFont() {
-  ensureAppFontLoaded(appFont.value)
-  document.body.style.setProperty(
-    '--app-font-family',
-    getAppFontFamily(appFont.value)
-  )
-}
-
-function updateUiRoundness() {
-  document.body.style.setProperty('--ui-roundness', String(uiRoundness.value / 100))
-}
-
-function updateFontSize() {
-  document.body.style.setProperty('--font-scale', String(fontSize.value / 100))
-}
-
-function updateScrollbarThumbWidth() {
-  document.documentElement.style.setProperty(
-    '--scrollbar-thumb-width',
-    `${normalizeScrollbarThumbWidth(scrollbarThumbWidth.value)}px`
-  )
-}
-
+watch(() => store.getters.getAppFont, font => {
+  ensureAppFontLoaded(font)
+  document.body.style.setProperty('--app-font-family', getAppFontFamily(font))
+}, { immediate: true })
+watch(() => store.getters.getUiRoundness, roundness => {
+  document.body.style.setProperty('--ui-roundness', String(roundness / 100))
+}, { immediate: true })
+watch(() => store.getters.getFontSize, size => {
+  document.body.style.setProperty('--font-scale', String(size / 100))
+}, { immediate: true })
+watch(() => store.getters.getScrollbarThumbWidth, width => {
+  document.documentElement.style.setProperty('--scrollbar-thumb-width', `${normalizeScrollbarThumbWidth(width)}px`)
+}, { immediate: true })
 // Setting these once on the body keeps a thumbnail size change from
 // re-rendering every list that shows thumbnails.
-function updateThumbnailListSize() {
-  for (const [property, value] of Object.entries(getThumbnailListStyles(thumbnailSize.value))) {
+watch(() => store.getters.getThumbnailSize, size => {
+  for (const [property, value] of Object.entries(getThumbnailListStyles(size))) {
     document.body.style.setProperty(property, value)
   }
-}
-
-updateTheme()
-updateAppFont()
-updateUiRoundness()
-updateFontSize()
-updateScrollbarThumbWidth()
-updateThumbnailListSize()
+}, { immediate: true })
 
 const {
   showReleaseNotes,
@@ -1632,26 +1552,24 @@ getAndroidAmazonWebView().then(amazon => { amazonWebView.value = amazon })
   .catch(error => console.error('Failed to read the WebView provider', error))
 useRootClass('appAmazonWebView', amazonWebView)
 useRootClass('appTvScreenMargin', computed(() => television.value && store.getters.getTvScreenMargin))
-let removeRemoteNavigation = null
-let remoteNavigationSession = 0
-watch(television, enabled => {
-  remoteNavigationSession++
-  const session = remoteNavigationSession
-  removeRemoteNavigation?.()
-  removeRemoteNavigation = null
-  if (enabled) {
-    store.dispatch('showOutlines')
-    loadGamepadNavigation()
-      .then(({ initializeRemoteNavigation }) => {
-        if (appUnmounted || session !== remoteNavigationSession) return
-        removeRemoteNavigation = initializeRemoteNavigation({
-          onNavigate: () => { if (outlinesHidden.value) store.dispatch('showOutlines') },
-        })
+watch(television, (enabled, _previous, onCleanup) => {
+  if (!enabled) return
+  let stopped = false
+  let removeRemoteNavigation
+  onCleanup(() => {
+    stopped = true
+    removeRemoteNavigation?.()
+  })
+  store.dispatch('showOutlines')
+  loadGamepadNavigation()
+    .then(({ initializeRemoteNavigation }) => {
+      if (stopped) return
+      removeRemoteNavigation = initializeRemoteNavigation({
+        onNavigate: () => { if (outlinesHidden.value) store.dispatch('showOutlines') },
       })
-      .catch(error => console.error('Failed to initialize remote navigation', error))
-  }
+    })
+    .catch(error => console.error('Failed to initialize remote navigation', error))
 }, { immediate: true })
-onBeforeUnmount(() => removeRemoteNavigation?.())
 // Back from a video returns the remote's focus to where the page had it.
 watch(() => route.fullPath, () => {
   if (television.value) requestAnimationFrame(() => requestAnimationFrame(restorePageFocus))
@@ -1689,7 +1607,6 @@ const {
 } = useCommandPalette({
   store,
   t,
-  locale,
   route,
   router,
   navigation,
@@ -2010,18 +1927,6 @@ let pendingTabLayoutUpdate = Promise.resolve()
 function cycleTabLayout() {
   pendingTabLayoutUpdate = pendingTabLayoutUpdate.then(() =>
     store.dispatch('updateTabBarPosition', getNextTabBarPosition(tabBarPosition.value))
-  )
-}
-
-/**
- * @param {EventTarget | null} target
- * @returns {boolean}
- */
-function isTypingTarget(target) {
-  return target instanceof HTMLElement && (
-    target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.isContentEditable
   )
 }
 

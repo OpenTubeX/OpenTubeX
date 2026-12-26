@@ -79,10 +79,6 @@ final class DlnaMediaServer implements AutoCloseable {
         }
     }
 
-    DlnaMediaServer(HttpUrl media, String address, InetAddress local) throws IOException {
-        this(media, address, local, null);
-    }
-
     DlnaMediaServer(HttpUrl media, String address, InetAddress local, DlnaAuthorization authorization) throws IOException {
         timers.setRemoveOnCancelPolicy(true);
         this.media = media;
@@ -90,15 +86,7 @@ final class DlnaMediaServer implements AutoCloseable {
         client = new OkHttpClient.Builder().cookieJar(CookieJar.NO_COOKIES)
             .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
             .connectTimeout(10, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
-            .addNetworkInterceptor(chain -> {
-                Request.Builder request = chain.request().newBuilder();
-                // Re-evaluate native yt-dlp credentials at each redirect destination.
-                for (String name : new String[]{"Cookie", "Authorization", "Origin", "Referer"}) request.removeHeader(name);
-                var headers = ExternalStreamRequestRegistry.shared().headersForRedirect(media.url(), chain.request().url().url());
-                if (headers != null) headers.forEach(request::header);
-                if (authorization != null) authorization.apply(request, media, chain.request().url());
-                return chain.proceed(request.build());
-            }).build();
+            .addNetworkInterceptor(chain -> DlnaAuthorization.proceed(chain, media, authorization)).build();
         server = new ServerSocket(0, 4, local);
         Thread listener = new Thread(this::accept, "OpenTubeX DLNA relay");
         listener.setDaemon(true);
@@ -137,18 +125,9 @@ final class DlnaMediaServer implements AutoCloseable {
         socket.setSoTimeout(10_000);
         InputStream input = socket.getInputStream();
         OutputStream output = socket.getOutputStream();
-        ByteArrayOutputStream header = new ByteArrayOutputStream();
-        int tail = 0;
-        while (header.size() < 8192) {
-            int value = input.read();
-            if (value < 0) return;
-            header.write(value);
-            tail = (tail << 8) | value;
-            if (tail == 0x0d0a0d0a) break;
-        }
-        String[] lines = header.toString(StandardCharsets.US_ASCII.name()).split("\r\n");
+        String[] lines = AndroidProxyRelay.readHeaders(input, 8192).split("\r\n");
         String[] request = lines[0].split(" ");
-        if (header.size() >= 8192 || request.length != 3 ||
+        if (request.length != 3 ||
             !(request[0].equals("GET") || request[0].equals("HEAD")) ||
             !request[1].equals("/" + castId + "/video.mp4")) {
             output.write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"

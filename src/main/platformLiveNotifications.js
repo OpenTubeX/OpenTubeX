@@ -64,17 +64,8 @@ export function normalizeLiveConfiguration(platform, value) {
  * those whose streams play on their own. The platform learns of no others.
  * @param {PlatformLiveConfiguration} configuration
  */
-export function getCheckedChannels(configuration) {
+function getCheckedChannels(configuration) {
   return configuration.channels.filter(channel => (configuration.enabled && channel.notify) || channel.autoplay)
-}
-
-/**
- * Whether the checks run: for the notifications, or for the channels whose
- * streams play on their own.
- * @param {PlatformLiveConfiguration} configuration
- */
-export function checksLiveStreams(configuration) {
-  return getCheckedChannels(configuration).length > 0
 }
 
 /**
@@ -150,7 +141,7 @@ export function createPlatformLiveNotifier({
   function schedule(delay) {
     if (timer) timers.clearTimeout(timer)
     timer = null
-    if (stopped || !checksLiveStreams(configuration)) return
+    if (stopped || getCheckedChannels(configuration).length === 0) return
     timer = timers.setTimeout(() => {
       timer = null
       // A check that runs schedules the next one when it ends

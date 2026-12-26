@@ -2,7 +2,6 @@
   <FtListVideo
     :data="data"
     appearance="result"
-    :force-list-type="forceListType"
     can-hide-video
     @display-title-change="displayTitle = $event"
     @click.capture="recordClick"
@@ -44,7 +43,6 @@ const props = defineProps({
   data: { type: Object, required: true },
   /** Records feedback; resolves to whether it was saved. */
   feedback: { type: Function, required: true },
-  forceListType: { type: String, default: null },
 })
 
 const { t } = useI18n()

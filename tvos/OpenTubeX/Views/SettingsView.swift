@@ -131,7 +131,7 @@ struct PairingView: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 1100)
-                Text(t(.pairingExpires, ["time": Date(timeIntervalSince1970: code.expiresAt > 1e11 ? code.expiresAt / 1000 : code.expiresAt).formatted(date: .omitted, time: .shortened)]))
+                Text(t(.pairingExpires, ["time": Date(timeIntervalSince1970: code.expiresAt / 1000).formatted(date: .omitted, time: .shortened)]))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Button(t(.cancel), role: .cancel) { cancel() }

@@ -17,16 +17,15 @@ let ipBlockRecoveryScriptPromise = null
 let ipBlockRecoveryScriptRunning = false
 
 /**
- * @param {string} scriptPath
+ * Runs the script of the saved setting, which windows can neither name nor change.
  * @param {number} [timeoutMs] subscription refreshes wait for the run, so a hung script must not block them for the rest of the session
  * @param {() => void} [onStart] runs once the script passed its checks, right before it starts
  * @returns {Promise<{ exitCode: number | null, signal: NodeJS.Signals | null, stdout: string, stderr: string }>}
  */
-async function executeIpBlockRecoveryScript(scriptPath, timeoutMs = 5 * 60_000, onStart = () => {}) {
+async function executeIpBlockRecoveryScript(timeoutMs = 5 * 60_000, onStart = () => {}) {
   const configuredPath = await readSetting('videoIpBlockScriptPath')
-  if (typeof configuredPath !== 'string' || configuredPath.trim().length === 0 ||
-    path.resolve(scriptPath) !== path.resolve(configuredPath)) {
-    throw new Error('Requested recovery script does not match the saved setting')
+  if (typeof configuredPath !== 'string' || configuredPath.trim().length === 0) {
+    throw new Error('No recovery script is set')
   }
   const normalizedPath = path.normalize(path.resolve(configuredPath))
   if (!(await asyncFs.stat(normalizedPath)).isFile()) {
@@ -153,17 +152,14 @@ async function forgetPreviousIpAddress() {
   sendToAppWindows(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED)
 }
 
-/**
- * @param {string} scriptPath
- * @returns {boolean} whether a new run was started
- */
-function startIpBlockRecoveryScript(scriptPath) {
+/** @returns {boolean} whether a new run was started */
+function startIpBlockRecoveryScript() {
   if (ipBlockRecoveryScriptPromise != null) {
     return false
   }
 
   let started = false
-  ipBlockRecoveryScriptPromise = executeIpBlockRecoveryScript(scriptPath, undefined, () => {
+  ipBlockRecoveryScriptPromise = executeIpBlockRecoveryScript(undefined, () => {
     started = true
     ipBlockRecoveryScriptRunning = true
     // The script may take the connection down, for example to switch VPN
@@ -183,14 +179,6 @@ function startIpBlockRecoveryScript(scriptPath) {
   // the renderer has time to invoke it.
   ipBlockRecoveryScriptPromise.catch(() => {})
   return true
-}
-
-/**
- * @param {unknown} scriptPath
- * @returns {scriptPath is string}
- */
-function isValidIpBlockRecoveryScriptPath(scriptPath) {
-  return typeof scriptPath === 'string' && scriptPath.trim().length > 0
 }
 
 /**
@@ -229,21 +217,11 @@ export function setupIpBlockRecoveryIpc({ updateSettingFromMain }) {
     })
   })
 
-  handleTrusted(IpcChannels.START_IP_BLOCK_RECOVERY_SCRIPT, (_event, scriptPath) => {
-    if (!isValidIpBlockRecoveryScriptPath(scriptPath)) {
-      return false
-    }
+  handleTrusted(IpcChannels.START_IP_BLOCK_RECOVERY_SCRIPT, () => startIpBlockRecoveryScript(), false)
 
-    return startIpBlockRecoveryScript(scriptPath)
-  }, false)
-
-  handleTrusted(IpcChannels.EXECUTE_IP_BLOCK_RECOVERY_SCRIPT, async (_event, scriptPath) => {
-    if (!isValidIpBlockRecoveryScriptPath(scriptPath)) {
-      return
-    }
-
+  handleTrusted(IpcChannels.EXECUTE_IP_BLOCK_RECOVERY_SCRIPT, async () => {
     try {
-      startIpBlockRecoveryScript(scriptPath)
+      startIpBlockRecoveryScript()
 
       return await ipBlockRecoveryScriptPromise
     } catch (error) {

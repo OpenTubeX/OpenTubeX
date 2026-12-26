@@ -9,12 +9,13 @@ import { readSetting } from './settings'
  * @param {import('electron').WebContents} options.webContents
  * @param {string} options.settingId
  * @param {string} options.fallbackPath
+ * @param {boolean} [options.ignoreSavedPath] opens at the fallback path, for example when the saved folder isn't writable
  * @param {import('electron').OpenDialogOptions} options.dialogOptions
  * @param {(settingKey: string, value: unknown) => Promise<unknown>} options.updateSettingFromMain
  * @returns {Promise<string | undefined>}
  */
-export async function choosePathSetting({ webContents, settingId, fallbackPath, dialogOptions, updateSettingFromMain }) {
-  const currentPath = await readSetting(settingId)
+export async function choosePathSetting({ webContents, settingId, fallbackPath, ignoreSavedPath = false, dialogOptions, updateSettingFromMain }) {
+  const currentPath = ignoreSavedPath ? '' : await readSetting(settingId)
   const options = { ...dialogOptions, defaultPath: typeof currentPath === 'string' && currentPath !== '' ? currentPath : fallbackPath }
   const window = BrowserWindow.fromWebContents(webContents)
   const result = window

@@ -4,10 +4,10 @@ import i18n from '../../i18n/index'
 import store from '../../store/index'
 import { formatBytes } from '../fileSize'
 import { showToast } from '../utils'
-import { DOWNLOAD_HOST, ENGINE_MAJOR_VERSION, getCatalog, getDirectionKey, MODEL_MAJOR_VERSION } from './catalog'
+import { ENGINE_MAJOR_VERSION, getCatalog, getDirectionKey, MODEL_MAJOR_VERSION } from './catalog'
 import { confirmTranslationDownload, TranslationDownloadNotConfirmedError } from './downloadConfirmation'
 import { getTranslationSteps, MODEL_LANGUAGES, toModelLanguage } from './languages'
-import { TRANSLATION_DOWNLOAD_USER_AGENT } from '../../../translationDownloads'
+import { TRANSLATION_ATTACHMENTS_HOST, TRANSLATION_DOWNLOAD_USER_AGENT } from '../../../translationDownloads'
 import {
   deleteStoredEngine,
   deleteStoredModel,
@@ -381,7 +381,7 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
         source: getLanguageName(sourceLanguage),
         target: getLanguageName(targetLanguage),
         size: formatBytes(size),
-        host: DOWNLOAD_HOST,
+        host: TRANSLATION_ATTACHMENTS_HOST,
       }))
       if (!confirmed) {
         declineCount++
@@ -404,7 +404,7 @@ async function startDownloads(steps, sourceLanguage, targetLanguage, automatic) 
             source: getLanguageName(source),
             target: getLanguageName(target),
             size: formatBytes(getModelSize(model)),
-            host: DOWNLOAD_HOST,
+            host: TRANSLATION_ATTACHMENTS_HOST,
           }),
           icon: ['fas', 'download'],
         })
@@ -529,7 +529,7 @@ export async function downloadLanguage(language) {
       message: i18n.global.t('Text Translation.Downloading Language Models', {
         language: getLanguageName(language),
         size: formatBytes(size),
-        host: DOWNLOAD_HOST,
+        host: TRANSLATION_ATTACHMENTS_HOST,
       }),
       icon: ['fas', 'download'],
     })

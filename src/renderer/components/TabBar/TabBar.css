@@ -5,7 +5,6 @@
   /* Keep the rounded tabs clear of both edges of the strip. */
   align-items: center;
   background-color: var(--tab-bar-color);
-  box-shadow: none;
   block-size: var(--top-tab-bar-height, 32px);
   min-block-size: var(--top-tab-bar-height, 32px);
   padding-inline: var(--tab-bar-inline-padding);
@@ -121,7 +120,6 @@
   background-color: color-mix(in srgb, var(--tab-group-color) 18%, var(--inactive-tab-color));
   color: var(--tab-group-color);
   cursor: pointer;
-  flex-shrink: 0;
   transition: transform 0.2s ease;
   touch-action: manipulation;
   -webkit-app-region: no-drag;
@@ -147,11 +145,6 @@
   transition: none;
 }
 
-.tabGroupHeader.bottom {
-  border-block-end: 1px solid transparent;
-  border-radius: var(--shape-corner-large);
-}
-
 /* The chip sits above the line that runs down the indent of the group's tabs.
    A collapsed group's chip lines up with the icons of the tabs instead. */
 .tabGroupHeader.vertical {
@@ -163,8 +156,6 @@
   min-inline-size: 0;
   max-inline-size: none;
   padding-inline-start: calc(var(--tab-group-line-center) - 1px - var(--tab-group-chip-size) / 2);
-  border-block-end: 1px solid transparent;
-  border-radius: var(--shape-corner-large);
 }
 
 /* Its content slides between the two places as the group collapses and
@@ -183,11 +174,6 @@
 
 .tabGroupHeader.vertical.collapsed:dir(rtl) {
   --tab-group-content-shift: calc(-1 * var(--tab-group-collapsed-shift));
-}
-
-.tabGroupHeader.bottom.active,
-.tabGroupHeader.vertical.active {
-  border-color: color-mix(in srgb, var(--tab-group-color) 55%, var(--border-color));
 }
 
 /* A white icon reads on every group color once the chip is a fifth darker. */
@@ -361,13 +347,12 @@
 }
 
 .tabBarActions {
-  display: contents;
+  display: flex;
+  gap: 2px;
 }
 
 .tabBar:not(.vertical) .tabBarActions {
-  display: flex;
   align-self: stretch;
-  gap: 2px;
 }
 
 /* ===== Bottom layout: fixed row on the bottom edge ===== */
@@ -376,7 +361,6 @@
   /* Leave the same gap on both sides, including above the compositor frame. */
   --tab-bar-block-gap: 2px;
 
-  box-shadow: none;
   block-size: var(--bottom-tab-bar-height, 34px);
   min-block-size: var(--bottom-tab-bar-height, 34px);
   position: fixed;
@@ -409,7 +393,6 @@
      at the very bottom still land on it */
   padding-block: 4px 0;
   padding-inline: 0;
-  border-block-end: 0;
 }
 
 /* These settings name physical window edges, independent of text direction. */
@@ -417,13 +400,11 @@
 .tabBar.vertical.position-left {
   left: 0;
   right: auto;
-  box-shadow: none;
 }
 
 .tabBar.vertical.position-right {
   left: auto;
   right: 0;
-  box-shadow: none;
 }
 
 /* Keep the scrollbar against the window edge, leaving tab content and the
@@ -456,9 +437,7 @@
 /* stylelint-enable liberty/use-logical-spec */
 
 .tabBar.vertical .tabBarActions {
-  display: flex;
   flex: 0 0 auto;
-  gap: 2px;
   margin-inline: var(--tab-bar-inline-padding);
 }
 

@@ -1,8 +1,5 @@
 package org.opentubex.app;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.Set;
 
 final class AndroidMediaActions {
@@ -22,39 +19,13 @@ final class AndroidMediaActions {
     // Saves the current moment as a timestamp marker without pausing
     static final String MARK = "mark";
 
-    private static final Set<String> SUPPORTED = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-        PLAY,
-        PAUSE,
-        STOP,
-        SEEK_BACKWARD,
-        SEEK_FORWARD,
-        SEEK_TO,
-        PREVIOUS,
-        NEXT,
-        PREVIOUS_CHAPTER,
-        NEXT_CHAPTER,
-        ENABLE_LOOP,
-        DISABLE_LOOP,
-        MARK
-    )));
-
     // The buttons that users can add to the notification, besides previous,
     // play or pause, and next.
-    private static final Set<String> CUSTOM = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
-        SEEK_BACKWARD,
-        SEEK_FORWARD,
-        PREVIOUS_CHAPTER,
-        NEXT_CHAPTER,
-        ENABLE_LOOP,
-        DISABLE_LOOP,
-        MARK
-    )));
+    private static final Set<String> CUSTOM = Set.of(
+        SEEK_BACKWARD, SEEK_FORWARD, PREVIOUS_CHAPTER, NEXT_CHAPTER, ENABLE_LOOP, DISABLE_LOOP, MARK
+    );
 
     private AndroidMediaActions() {}
-
-    static boolean isSupported(String action) {
-        return SUPPORTED.contains(action);
-    }
 
     static boolean isCustom(String action) {
         return CUSTOM.contains(action);

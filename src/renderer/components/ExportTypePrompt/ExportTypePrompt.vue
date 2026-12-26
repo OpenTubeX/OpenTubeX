@@ -9,7 +9,7 @@
     <div class="exportTypeOptions">
       <FtButton
         v-for="option in options"
-        :key="option.value"
+        :key="option.label"
         :label="option.label"
         :icon="option.icon"
         size="medium"
@@ -37,7 +37,7 @@ import FtButton from '../FtButton/FtButton.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 
 defineProps({
-  /** @type {import('vue').PropType<{ label: string, value: string, icon: string[] }[]>} */
+  /** @type {import('vue').PropType<{ label: string, value: unknown, icon: string[] }[]>} */
   options: {
     type: Array,
     required: true

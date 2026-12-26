@@ -8,7 +8,6 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 import java.io.ByteArrayInputStream;
-import java.net.URL;
 
 import org.junit.Test;
 
@@ -16,6 +15,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.net.UnknownHostException;
 import java.lang.reflect.Field;
+import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
 
 public class AndroidMediaArtworkUrlTest {
@@ -31,7 +31,8 @@ public class AndroidMediaArtworkUrlTest {
             } else second.countDown();
             throw new UnknownHostException("Test ends before connecting");
         }).build();
-        try (AndroidMediaArtwork artwork = new AndroidMediaArtwork(Runnable::run)) {
+        AndroidMediaArtwork artwork = new AndroidMediaArtwork(Runnable::run);
+        try {
             Field field = AndroidMediaArtwork.class.getDeclaredField("client");
             field.setAccessible(true);
             field.set(artwork, client);
@@ -41,6 +42,7 @@ public class AndroidMediaArtworkUrlTest {
             assertTrue("Replacement starts while obsolete DNS is blocked",
                 second.await(2, TimeUnit.SECONDS));
         } finally {
+            artwork.cancel();
             release.countDown();
             client.dispatcher().executorService().shutdownNow();
         }
@@ -49,17 +51,17 @@ public class AndroidMediaArtworkUrlTest {
     @Test
     public void acceptsPublicHttpsArtworkUrls() throws Exception {
         assertTrue(AndroidMediaArtwork.isSafeArtworkUrl(
-            new URL("https://8.8.8.8/thumbnail.jpg")
+            HttpUrl.get("https://8.8.8.8/thumbnail.jpg")
         ));
     }
 
     @Test
     public void rejectsUnsafeArtworkSchemesAndCredentials() throws Exception {
         assertFalse(AndroidMediaArtwork.isSafeArtworkUrl(
-            new URL("http://8.8.8.8/thumbnail.jpg")
+            HttpUrl.get("http://8.8.8.8/thumbnail.jpg")
         ));
         assertFalse(AndroidMediaArtwork.isSafeArtworkUrl(
-            new URL("https://user:password@8.8.8.8/thumbnail.jpg")
+            HttpUrl.get("https://user:password@8.8.8.8/thumbnail.jpg")
         ));
     }
 
@@ -82,7 +84,7 @@ public class AndroidMediaArtworkUrlTest {
         };
         for (String address : addresses) {
             assertFalse(AndroidMediaArtwork.isSafeArtworkUrl(
-                new URL("https://" + address + "/thumbnail.jpg")
+                HttpUrl.get("https://" + address + "/thumbnail.jpg")
             ));
         }
     }

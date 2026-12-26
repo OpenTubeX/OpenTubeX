@@ -17,7 +17,6 @@
         />
       </FtStatusMessage>
       <PlatformResultList
-        appear
         :results="visibleResults"
       />
       <!-- Slow platforms add their results after those of the others -->

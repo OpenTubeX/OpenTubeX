@@ -176,10 +176,9 @@ import {
   unfollowPlatformChannel,
   updatePlatformChannelNotifications
 } from '../../helpers/platformFeed'
-import { placePopup, snapToDevicePixels, trackPopupPlacement } from '../../helpers/popupPlacement'
+import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { isRendered } from '../../helpers/rendered'
 import { showToast } from '../../helpers/utils'
-import { getViewportWidth } from '../../helpers/viewport'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useTabContext } from '../../tabs/TabContext'
@@ -398,23 +397,6 @@ async function positionDropdown() {
   positioned.value = true
 }
 
-/** Places the dropdown below the button before it measures itself. */
-function preparePosition() {
-  const trigger = buttonList.value
-  if (!trigger) return
-  const margin = 8
-  const width = Math.min(340, getViewportWidth() - 2 * margin)
-  const rect = trigger.getBoundingClientRect()
-  anchoredLeftEdge.value = getComputedStyle(trigger).direction === 'rtl'
-  const left = anchoredLeftEdge.value ? rect.left : rect.right - width
-  dropdownStyle.value = {
-    left: `${snapToDevicePixels(Math.max(margin, Math.min(left, getViewportWidth() - width - margin)))}px`,
-    top: `${snapToDevicePixels(Math.max(margin, rect.bottom + 4))}px`
-  }
-  opensAbove.value = false
-  positioned.value = false
-}
-
 function toggleOptions() {
   if (optionsOpen.value) {
     closeOptions()
@@ -422,7 +404,7 @@ function toggleOptions() {
   }
   optionsSheet.value = phoneLayout.value
   optionsSheetOpen.value = true
-  preparePosition()
+  positioned.value = false
   optionsOpen.value = true
 }
 

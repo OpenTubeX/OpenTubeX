@@ -33,15 +33,10 @@ final class SubscriptionRefreshHttpClient {
         String fetch(JSONObject request, String type, String channelId) throws IOException, JSONException;
     }
 
-    static JSONObject fetch(SubscriptionRefreshConfiguration.Feed feed, String channelId)
-        throws IOException, JSONException {
-        return fetch(feed, channelId, false);
-    }
-
     /** @param withoutShorts the channel had no Shorts last time */
     static JSONObject fetch(SubscriptionRefreshConfiguration.Feed feed, String channelId, boolean withoutShorts)
         throws IOException, JSONException {
-        return fetch(feed, channelId, resendingBrokenConnections(SubscriptionRefreshHttpClient::fetchRequest), withoutShorts);
+        return fetch(feed, channelId, withoutShorts, resendingBrokenConnections(SubscriptionRefreshHttpClient::fetchRequest));
     }
 
     /**
@@ -76,16 +71,11 @@ final class SubscriptionRefreshHttpClient {
             .matches(".*(unexpected end of stream|connection reset|broken pipe).*");
     }
 
-    static JSONObject fetch(SubscriptionRefreshConfiguration.Feed feed, String channelId, RequestFetcher fetcher)
-        throws IOException, JSONException {
-        return fetch(feed, channelId, fetcher, false);
-    }
-
     static JSONObject fetch(
         SubscriptionRefreshConfiguration.Feed feed,
         String channelId,
-        RequestFetcher fetcher,
-        boolean withoutShorts
+        boolean withoutShorts,
+        RequestFetcher fetcher
     ) throws IOException, JSONException {
         // Older installed configurations used Invidious only. They are replaced
         // by the settings snapshot when the updated app first opens.
@@ -123,7 +113,7 @@ final class SubscriptionRefreshHttpClient {
                     JSONObject metadata = response.optJSONObject("metadata");
                     JSONObject channelMetadata = metadata == null ? null : metadata.optJSONObject("channelMetadataRenderer");
                     if (format.equals("local") && feed.type.equals("videos") && channelMetadata != null &&
-                        !channelMetadata.optString("musicArtistName").isEmpty() && !hasSelectedVideosTab(response.opt("contents"))) {
+                        !channelMetadata.optString("musicArtistName").isEmpty() && !tabUrl(selectedTab(response.optJSONObject("contents"))).endsWith("/videos")) {
                         topicChannelWithoutVideosTab = channelMetadata.optString("externalId").equals(channelId);
                         throw new IOException("Topic channel requires its uploads playlist");
                     }
@@ -248,25 +238,16 @@ final class SubscriptionRefreshHttpClient {
         JSONObject channel = metadata == null ? null : metadata.optJSONObject("channelMetadataRenderer");
         if (path == null || response.has("error") || hasErrorAlert(response) ||
             channel == null || !channel.optString("externalId").equals(channelId)) return false;
-        JSONObject contents = response.optJSONObject("contents");
-        if (contents == null) return false;
-        JSONObject browse = contents.optJSONObject("twoColumnBrowseResultsRenderer");
-        org.json.JSONArray tabs = browse == null ? null : browse.optJSONArray("tabs");
-        if (tabs == null) {
-            browse = contents.optJSONObject("singleColumnBrowseResultsRenderer");
-            tabs = browse == null ? null : browse.optJSONArray("tabs");
-        }
-        if (tabs == null) return false;
+        org.json.JSONArray tabs = tabs(response.optJSONObject("contents"));
         boolean isChannelPage = false;
         for (int index = 0; index < tabs.length(); index++) {
             JSONObject item = tabs.optJSONObject(index);
             JSONObject tab = item == null ? null : item.optJSONObject("tabRenderer");
             // Channels without any content only have a Home tab showing an empty state.
             if (tab != null && Boolean.TRUE.equals(tab.opt("selected")) && isEmptyChannelContent(tab.optJSONObject("content"))) isChannelPage = true;
-            Object url = tab == null ? null : find(tab.opt("endpoint"), "url");
-            if (!(url instanceof String)) continue;
-            if (((String) url).endsWith(path)) return false;
-            if (((String) url).matches(".*/(featured|videos|shorts|streams|posts|playlists)$")) isChannelPage = true;
+            String url = tabUrl(tab);
+            if (url.endsWith(path)) return false;
+            if (url.matches(".*/(featured|videos|shorts|streams|posts|playlists)$")) isChannelPage = true;
         }
         return isChannelPage;
     }
@@ -283,24 +264,31 @@ final class SubscriptionRefreshHttpClient {
     }
 
     private static boolean hasSelectedContentTab(JSONObject contents, String path) {
-        if (contents == null) return false;
-        JSONObject browse = contents.optJSONObject("twoColumnBrowseResultsRenderer");
-        Object tabs = browse == null ? null : browse.opt("tabs");
-        if (tabs == null || tabs == JSONObject.NULL) {
-            browse = contents.optJSONObject("singleColumnBrowseResultsRenderer");
-            tabs = browse == null ? null : browse.opt("tabs");
+        JSONObject tab = selectedTab(contents);
+        return tab != null && tab.optJSONObject("content") != null && (path == null || tabUrl(tab).endsWith(path));
+    }
+
+    private static org.json.JSONArray tabs(JSONObject contents) {
+        for (String layout : List.of("twoColumnBrowseResultsRenderer", "singleColumnBrowseResultsRenderer")) {
+            JSONObject browse = contents == null ? null : contents.optJSONObject(layout);
+            org.json.JSONArray tabs = browse == null ? null : browse.optJSONArray("tabs");
+            if (tabs != null) return tabs;
         }
-        if (!(tabs instanceof org.json.JSONArray)) return false;
-        org.json.JSONArray items = (org.json.JSONArray) tabs;
-        for (int i = 0; i < items.length(); i++) {
-            JSONObject item = items.optJSONObject(i);
+        return new org.json.JSONArray();
+    }
+
+    private static JSONObject selectedTab(JSONObject contents) {
+        org.json.JSONArray tabs = tabs(contents);
+        for (int index = 0; index < tabs.length(); index++) {
+            JSONObject item = tabs.optJSONObject(index);
             JSONObject tab = item == null ? null : item.optJSONObject("tabRenderer");
-            if (tab != null && Boolean.TRUE.equals(tab.opt("selected"))) {
-                Object url = find(tab.opt("endpoint"), "url");
-                return tab.optJSONObject("content") != null && (path == null || (url instanceof String && ((String) url).endsWith(path)));
-            }
+            if (tab != null && Boolean.TRUE.equals(tab.opt("selected"))) return tab;
         }
-        return false;
+        return null;
+    }
+
+    private static String tabUrl(JSONObject tab) {
+        return tab != null && find(tab.opt("endpoint"), "url") instanceof String url ? url : "";
     }
 
     private static Object find(Object node, String key) {
@@ -319,24 +307,6 @@ final class SubscriptionRefreshHttpClient {
             }
         }
         return null;
-    }
-
-    private static boolean hasSelectedVideosTab(Object node) {
-        if (node instanceof JSONObject) {
-            JSONObject object = (JSONObject) node;
-            JSONObject tab = object.optJSONObject("tabRenderer");
-            if (tab != null && tab.optBoolean("selected")) {
-                Object url = find(tab.opt("endpoint"), "url");
-                return url instanceof String && ((String) url).endsWith("/videos");
-            }
-            for (java.util.Iterator<String> keys = object.keys(); keys.hasNext();) {
-                if (hasSelectedVideosTab(object.opt(keys.next()))) return true;
-            }
-        } else if (node instanceof org.json.JSONArray) {
-            org.json.JSONArray array = (org.json.JSONArray) node;
-            for (int i = 0; i < array.length(); i++) if (hasSelectedVideosTab(array.opt(i))) return true;
-        }
-        return false;
     }
 
     static String emptyLiveContinuation(JSONObject response) {

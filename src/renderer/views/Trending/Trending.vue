@@ -99,7 +99,6 @@
               </div>
             </FtTabs>
             <FtRefreshWidget
-              embedded
               class="headerRefreshWidget"
               :disable-refresh="isLoading[currentTab]"
               :last-refresh-timestamp="lastTrendingRefreshTimestamp"

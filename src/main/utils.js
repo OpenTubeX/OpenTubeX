@@ -145,10 +145,8 @@ export function isOpenTubeXUrl(url) {
 
   if (url instanceof URL) {
     url_ = url
-  } else if (typeof url === 'string') {
-    url_ = URL.parse(url)
   } else {
-    return false
+    url_ = URL.parse(url)
   }
 
   if (process.env.NODE_ENV === 'development') {
@@ -163,20 +161,24 @@ export function isOpenTubeXUrl(url) {
  * Reads at most `limit` bytes of a response body and cancels the rest.
  * @param {Response} response
  * @param {number} limit
+ * @param {AbortSignal} [signal] ends the read of a body that stalls. The
+ *   result then holds what arrived until then, so check the signal too.
  * @returns {Promise<{ data: Buffer, complete: boolean }>}
  */
-export async function readAtMost(response, limit) {
+export async function readAtMost(response, limit, signal) {
   const chunks = []
   let size = 0
   if (!response.body) return { data: Buffer.alloc(0), complete: true }
 
   const reader = response.body.getReader()
+  const stop = () => { reader.cancel().catch(() => {}) }
+  signal?.addEventListener('abort', stop, { once: true })
   try {
     for (let read = await reader.read(); !read.done; read = await reader.read()) {
       chunks.push(read.value)
       size += read.value.byteLength
       if (size > limit) {
-        reader.cancel().catch(() => {})
+        stop()
         return { data: Buffer.concat(chunks).subarray(0, limit), complete: false }
       }
     }

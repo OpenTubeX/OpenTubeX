@@ -431,21 +431,13 @@ export const tabMediaCoordinator = {
   },
 
   setActionHandlers(tabId, source, actionHandlers) {
-    if (actionHandlers == null && source && typeof source === 'object') {
-      actionHandlers = source
-      source = 'default'
-    }
-
-    const entry = getEntry(tabId, actionHandlers != null && Object.keys(actionHandlers).length > 0)
+    const hasHandlers = Object.keys(actionHandlers).length > 0
+    const entry = getEntry(tabId, hasHandlers)
     if (!entry) {
       return
     }
 
-    if (typeof source !== 'string' || source.length === 0) {
-      return
-    }
-
-    if (actionHandlers && Object.keys(actionHandlers).length > 0) {
+    if (hasHandlers) {
       entry.actionHandlerSources.set(source, actionHandlers)
     } else {
       entry.actionHandlerSources.delete(source)
@@ -511,5 +503,3 @@ export const tabMediaCoordinator = {
 globalThis.window?.ftElectron?.tabs?.onMediaSessionAction?.((action, details) => {
   tabMediaCoordinator.dispatchAction(action, details)
 })
-
-export default tabMediaCoordinator

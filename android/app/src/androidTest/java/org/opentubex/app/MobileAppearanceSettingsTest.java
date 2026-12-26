@@ -339,26 +339,16 @@ public class MobileAppearanceSettingsTest {
             prepare(view);
             String store = "document.querySelector('#app').__vue_app__.config.globalProperties.$store";
             evaluate(view, "document.querySelector('.profileTrigger').click()");
-            await(view, "!!document.querySelector('.quickSettingsContent select')");
-            if (android.os.Build.VERSION.SDK_INT < 31) {
-                // Without a wallpaper palette, Dynamic colors follows the selected accent.
-                assertEquals("Dynamic option remains available on older Android", "true", evaluate(view,
-                    "!!document.querySelector('.quickSettingsContent option[value=dynamic]')"));
-                return;
-            }
-            await(view, "!!document.querySelector('.quickSettingsContent option[value=dynamic]')");
+            String themeSelect = "document.querySelector('.quickSettingsContent [data-setting-key=baseTheme] .select-text')";
+            await(view, "!!" + themeSelect);
+            evaluate(view, themeSelect + ".click()");
+            await(view, "!!document.querySelector('[role=option][data-value=dynamic]')");
+            evaluate(view, themeSelect + ".click()");
+            // Without a wallpaper palette, Dynamic colors follows the selected accent.
+            if (android.os.Build.VERSION.SDK_INT < 31) return;
             evaluate(view, store + ".commit('setBaseTheme', 'dynamic')");
             String primary = "document.body.style.getPropertyValue('--primary-color')";
-            await(view, primary + " !== ''");
-            android.content.Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-            boolean dark = (context.getResources().getConfiguration().uiMode &
-                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-                android.content.res.Configuration.UI_MODE_NIGHT_YES;
-            int colorId = context.getResources().getIdentifier(
-                "system_accent1_" + (dark ? "200" : "600"), "color", "android");
-            String expected = String.format(java.util.Locale.ROOT, "#%06x", context.getColor(colorId) & 0xffffff);
-            String actualPrimary = (String) new JSONTokener(evaluate(view, primary + ".toLowerCase()")).nextValue();
-            assertSimilarColor("Renderer uses the actual system accent", expected, actualPrimary);
+            String actualPrimary = awaitSimilarColor(view, "Renderer uses the actual system accent", systemAccent(), primary);
             assertEquals("Dynamic fields, tracks and text retain accessible contrast", "true", evaluate(view,
                 """
                 (() => {
@@ -417,10 +407,10 @@ public class MobileAppearanceSettingsTest {
             evaluate(view, store + ".commit('setBaseTheme', 'dynamic')");
             evaluate(view, store + ".commit('setSettingsWindowMinimized', false); " +
                 store + ".commit('setSettingsWindowOpen', true)");
-            String background = "document.body.style.getPropertyValue('--bg-color').toLowerCase()";
-            await(view, background + " !== '' && !!document.querySelector('.settingsWindow')");
-            String actualBackground = (String) new JSONTokener(evaluate(view, background)).nextValue();
-            assertSimilarColor("Dynamic background respects system dark-theme overlays", expected, actualBackground);
+            String background = "document.body.style.getPropertyValue('--bg-color')";
+            await(view, "!!document.querySelector('.settingsWindow')");
+            String actualBackground = awaitSimilarColor(view,
+                "Dynamic background respects system dark-theme overlays", expected, background);
             String expectedCard = String.format(java.util.Locale.ROOT, "#%06x", context.getColor(dark
                 ? android.R.color.system_surface_container_low_dark
                 : android.R.color.system_surface_container_low_light) & 0xffffff);
@@ -438,7 +428,7 @@ public class MobileAppearanceSettingsTest {
             evaluate(view, "document.body.style.removeProperty('--bg-color')");
             scenario.onActivity(activity -> activity.onConfigurationChanged(
                 new android.content.res.Configuration(activity.getResources().getConfiguration())));
-            await(view, background + " === '" + actualBackground + "'");
+            await(view, background + ".toLowerCase() === '" + actualBackground + "'");
         }
     }
 
@@ -446,12 +436,41 @@ public class MobileAppearanceSettingsTest {
      * The app resolves Material 3 roles from the wallpaper palette itself, which
      * can round a channel differently from Android's own roles.
      */
-    private static void assertSimilarColor(String message, String expected, String actual) {
+    private static boolean similarColor(String expected, String actual) {
+        if (!actual.matches("#[0-9a-f]{6}")) return false;
         int a = Integer.parseInt(expected.substring(1), 16);
         int b = Integer.parseInt(actual.substring(1), 16);
         for (int shift = 0; shift <= 16; shift += 8) {
-            assertTrue(message + ": expected " + expected + " but was " + actual,
-                Math.abs(((a >> shift) & 255) - ((b >> shift) & 255)) <= 2);
+            if (Math.abs(((a >> shift) & 255) - ((b >> shift) & 255)) > 2) return false;
+        }
+        return true;
+    }
+
+    private static void assertSimilarColor(String message, String expected, String actual) {
+        assertTrue(message + ": expected " + expected + " but was " + actual, similarColor(expected, actual));
+    }
+
+    private static String systemAccent() {
+        android.content.Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        boolean dark = (context.getResources().getConfiguration().uiMode &
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        int color = context.getResources().getIdentifier(
+            "system_accent1_" + (dark ? "200" : "600"), "color", "android");
+        return String.format(java.util.Locale.ROOT, "#%06x", context.getColor(color) & 0xffffff);
+    }
+
+    /**
+     * The app asks for the system's colors only after its startup splash, and a dynamic
+     * theme selected before they arrive shows a default palette until then.
+     */
+    private static String awaitSimilarColor(WebView view, String message, String expected, String color) throws Exception {
+        long deadline = SystemClock.uptimeMillis() + 15000;
+        for (;;) {
+            String actual = (String) new JSONTokener(evaluate(view, color + ".toLowerCase()")).nextValue();
+            if (similarColor(expected, actual)) return actual;
+            if (SystemClock.uptimeMillis() >= deadline) assertSimilarColor(message, expected, actual);
+            Thread.sleep(50);
         }
     }
 
@@ -472,8 +491,9 @@ public class MobileAppearanceSettingsTest {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             WebView view = readyWebView(scenario);
             evaluate(view, store + ".dispatch('updateBaseTheme', 'dynamic').then(() => window.__themeSaved = true)");
-            await(view, "window.__themeSaved === true && document.body.style.getPropertyValue('--primary-color') !== ''");
-            String originalColor = evaluate(view, "document.body.style.getPropertyValue('--primary-color')");
+            await(view, "window.__themeSaved === true");
+            String originalColor = JSONObject.quote(awaitSimilarColor(view, "Renderer uses the original system accent",
+                systemAccent(), "document.body.style.getPropertyValue('--primary-color')"));
             String seed = originalPalette != null && originalPalette.contains("FF0066") ? "6750A4" : "FF0066";
             android.provider.Settings.Secure.putString(context.getContentResolver(), setting,
                 new JSONObject()
@@ -484,7 +504,7 @@ public class MobileAppearanceSettingsTest {
                     .toString());
             await(view, store + ".getters.getBaseTheme === 'dynamic' && " +
                 "document.body.style.getPropertyValue('--primary-color') !== '' && " +
-                "document.body.style.getPropertyValue('--primary-color') !== " + originalColor);
+                "document.body.style.getPropertyValue('--primary-color').toLowerCase() !== " + originalColor);
         } finally {
             android.provider.Settings.Secure.putString(context.getContentResolver(), setting, originalPalette);
             automation.dropShellPermissionIdentity();

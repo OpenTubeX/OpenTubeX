@@ -6,7 +6,7 @@
     data-tab-loading-indicator
   >
     <div
-      v-for="n in count"
+      v-for="n in 12"
       :key="n"
       class="skeletonCard"
       :class="{
@@ -29,10 +29,6 @@ import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
 import { useListType } from '../../composables/useListType'
 
 defineProps({
-  count: {
-    type: Number,
-    default: 12
-  },
   youtubeStyleShorts: {
     type: Boolean,
     default: false

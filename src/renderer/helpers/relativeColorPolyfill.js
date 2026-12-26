@@ -16,7 +16,6 @@
 
 // Code that only shares the theme helpers, such as tests, runs without CSS.
 export const supportsRelativeColors = typeof CSS === 'undefined' || CSS.supports('color', 'rgb(from red r g b)')
-const supported = supportsRelativeColors
 
 const RELATIVE_COLOR = /\b(rgba?|oklch)\(\s*from\s/gi
 const SCOPE_SELECTOR = '.themeScope'
@@ -51,11 +50,11 @@ const OBSERVED_ATTRIBUTES = ['class', 'style', 'data-system-theme', 'data-custom
  * @param {Iterable<Element>} [scopes]
  */
 export function refreshRelativeColors(scopes = []) {
-  if (supported) return
+  if (supportsRelativeColors) return
   update(true, [...scopes])
 }
 
-if (!supported) install()
+if (!supportsRelativeColors) install()
 
 function install() {
   const start = () => {
@@ -388,7 +387,6 @@ function parseComputedColor(text) {
   const numbers = parts.map((part, index) => {
     if (part === 'none') return 0
     const value = parseFloat(part)
-    if (name === 'oklch' && index === 2) return toDegrees(value, part)
     if (!part.endsWith('%')) return value
     if (index === 3) return value / 100
     if (name === 'oklch') return value / 100 * (index === 0 ? 1 : 0.4)
@@ -399,20 +397,6 @@ function parseComputedColor(text) {
   if (name === 'oklch') return [...oklchToSrgb(numbers[0], numbers[1], numbers[2]), alpha]
   if (name === 'color') return [numbers[0], numbers[1], numbers[2], alpha]
   return [numbers[0] / 255, numbers[1] / 255, numbers[2] / 255, alpha]
-}
-
-/**
- * @param {number} value
- * @param {string} text the value with its unit
- */
-function toDegrees(value, text) {
-  const unit = /[a-z]*$/i.exec(text)?.[0].toLowerCase()
-  switch (unit) {
-    case 'rad': return value * 180 / Math.PI
-    case 'turn': return value * 360
-    case 'grad': return value * 0.9
-    default: return value
-  }
 }
 
 /** @param {number} value */
@@ -469,8 +453,8 @@ export function oklchToSrgb(lightness, chroma, hue) {
 
 /**
  * Evaluates a channel of a relative color: a number, a percentage of the
- * channel's reference range, a channel keyword, or calc(), min(), max(),
- * clamp(), round(), abs() and sign() of them.
+ * channel's reference range, a channel keyword, or calc(), min(), max() and
+ * clamp() of them.
  * @param {string} text
  * @param {Record<string, number>} keywords
  * @param {number} percentReference what 100% stands for in this channel
@@ -509,10 +493,6 @@ export function evaluateExpression(text, keywords, percentReference) {
   }
   const parseArguments = () => {
     const values = []
-    if (peek() === ')') {
-      next()
-      return values
-    }
     for (;;) {
       values.push(parseSum())
       const separator = next()
@@ -528,31 +508,20 @@ export function evaluateExpression(text, keywords, percentReference) {
       expect(')')
       return value
     }
-    const number = /^(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|deg|rad|turn|grad)?$/i.exec(token)
+    const number = /^(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)(%|deg)?$/i.exec(token)
     if (number) {
       const value = Number(number[1])
-      return number[2] === '%' ? value / 100 * percentReference : toDegrees(value, token)
+      return number[2] === '%' ? value / 100 * percentReference : value
     }
     const lower = token.toLowerCase()
     if (lower.endsWith('(')) {
       const name = lower.slice(0, -1)
-      if (name === 'round') {
-        let strategy = 'nearest'
-        if (['nearest', 'up', 'down', 'to-zero'].includes(peek())) {
-          strategy = next()
-          expect(',')
-        }
-        const [value, step = 1] = parseArguments()
-        return roundTo(value, step, strategy)
-      }
       const values = parseArguments()
       switch (name) {
         case 'calc': return values[0]
         case 'min': return Math.min(...values)
         case 'max': return Math.max(...values)
         case 'clamp': return Math.max(values[0], Math.min(values[1], values[2]))
-        case 'abs': return Math.abs(values[0])
-        case 'sign': return Math.sign(values[0])
         default: throw new SyntaxError(`Unsupported function ${name} in ${text}`)
       }
     }
@@ -564,22 +533,6 @@ export function evaluateExpression(text, keywords, percentReference) {
   const value = parseSum()
   if (position !== tokens.length) throw new SyntaxError(`Unexpected ${peek()} in ${text}`)
   return value
-}
-
-/**
- * @param {number} value
- * @param {number} step
- * @param {string} strategy
- */
-function roundTo(value, step, strategy) {
-  if (step === 0) return NaN
-  const quotient = value / step
-  switch (strategy) {
-    case 'up': return Math.ceil(quotient) * step
-    case 'down': return Math.floor(quotient) * step
-    case 'to-zero': return Math.trunc(quotient) * step
-    default: return Math.round(quotient) * step
-  }
 }
 
 /** @param {string} text */

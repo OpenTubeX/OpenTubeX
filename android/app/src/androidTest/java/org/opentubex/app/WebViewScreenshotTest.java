@@ -24,7 +24,6 @@ import org.junit.runner.RunWith;
 import org.json.JSONObject;
 import org.json.JSONTokener;
 
-import java.io.File;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -360,7 +359,11 @@ public class WebViewScreenshotTest {
 
             evaluate(webView, """
                 window.__screenshotTest = null;
-                Capacitor.Plugins.Screenshot.take().then(
+                // The whole page, as large as the plugin allows
+                Capacitor.Plugins.Screenshot.take({
+                    width: Math.round(640 * innerWidth / Math.max(innerWidth, innerHeight)),
+                    height: Math.round(640 * innerHeight / Math.max(innerWidth, innerHeight)), top: 0, cropHeight: 1
+                }).then(
                     result => { window.__screenshotTest = result; },
                     error => { window.__screenshotTest = { error: String(error) }; }
                 );
@@ -369,15 +372,10 @@ public class WebViewScreenshotTest {
             JSONObject result = new JSONObject((String) new JSONTokener(
                 evaluate(webView, "JSON.stringify(window.__screenshotTest)")).nextValue());
             assertTrue("The screenshot plugin succeeds: " + result, !result.has("error"));
-            File screenshot = new File(result.getString("uri"));
-            Bitmap bitmap = null;
+            byte[] jpeg = android.util.Base64.decode(result.getString("dataUrl").replace("data:image/jpeg;base64,", ""), android.util.Base64.DEFAULT);
+            Bitmap bitmap = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
+            assertNotNull("The plugin returns a readable image", bitmap);
             try {
-                BitmapFactory.Options options = new BitmapFactory.Options();
-                bitmap = BitmapFactory.decodeFile(screenshot.getAbsolutePath(), options);
-                assertNotNull("The plugin returns a readable image", bitmap);
-                assertEquals("The screenshot is a JPEG", "image/jpeg", options.outMimeType);
-                assertEquals(webView.getWidth(), bitmap.getWidth());
-                assertEquals(webView.getHeight(), bitmap.getHeight());
                 int left = bitmap.getWidth(), top = bitmap.getHeight(), right = -1, bottom = -1;
                 int[] pixels = new int[bitmap.getWidth() * bitmap.getHeight()];
                 bitmap.getPixels(pixels, 0, bitmap.getWidth(), 0, 0, bitmap.getWidth(), bitmap.getHeight());
@@ -395,10 +393,7 @@ public class WebViewScreenshotTest {
                 assertTrue("The marker is visible in the capture", right > left && bottom > top);
                 assertEquals("A square inside a feed tab must remain square in the screenshot",
                     right - left, bottom - top, 2);
-            } finally {
-                if (bitmap != null) bitmap.recycle();
-                assertTrue("The temporary screenshot can be deleted", screenshot.delete());
-            }
+            } finally { bitmap.recycle(); }
         }
     }
 

@@ -66,34 +66,16 @@ export function normalizeWatchTimeSource(value) {
  */
 export function normalizeChannelWatchTimes(value) {
   if (!Array.isArray(value)) return []
-  /** @type {Map<string, ChannelWatchTime>} */
-  const byId = new Map()
-  for (const entry of value) {
-    if (entry === null || typeof entry !== 'object' || !validKey(entry.id) ||
-      !Number.isFinite(entry.seconds) || entry.seconds < 0) continue
-    const name = typeof entry.name === 'string' ? entry.name.slice(0, MAX_NAME_LENGTH) : ''
-    const videos = keyList(entry.videos)
-    const completed = keyList(entry.completed)
-    const existing = byId.get(entry.id)
-    if (!existing) {
-      byId.set(entry.id, {
-        id: entry.id,
-        name,
-        seconds: entry.seconds,
-        videos,
-        completed,
-      })
-    } else {
-      byId.set(entry.id, {
-        id: entry.id,
-        name: name || existing.name,
-        seconds: existing.seconds + entry.seconds,
-        videos: union(existing.videos, videos),
-        completed: union(existing.completed, completed),
-      })
-    }
-  }
-  return [...byId.values()]
+  return combineChannelWatchTimes([], value
+    .filter(entry => entry !== null && typeof entry === 'object' && validKey(entry.id) &&
+      Number.isFinite(entry.seconds) && entry.seconds >= 0)
+    .map(({ id, name, seconds, videos, completed }) => ({
+      id,
+      name: typeof name === 'string' ? name.slice(0, MAX_NAME_LENGTH) : '',
+      seconds,
+      videos: keyList(videos),
+      completed: keyList(completed),
+    })))
 }
 
 /**

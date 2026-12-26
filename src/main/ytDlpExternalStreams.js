@@ -68,10 +68,6 @@ export function isYtDlpStoryboardUrl(webContents, requestUrl) {
   return externalStoryboardHeaders.get(webContents)?.has(requestUrl) ?? false
 }
 
-export function isYtDlpHttpStoryboardUrl(webContents, requestUrl) {
-  return requestUrl.startsWith('http:') && isYtDlpStoryboardUrl(webContents, requestUrl)
-}
-
 /** @returns {boolean} whether the streams got any cookies */
 export function registerExternalStreamCookies(webContents, formats, cookieFileContents) {
   const hosts = new Set(formats.flatMap(format => [
@@ -178,7 +174,7 @@ export function registerExternalStreamCookies(webContents, formats, cookieFileCo
 }
 
 export function getYtDlpExternalStreamCookieHeader(webContents, requestUrl) {
-  if (isYtDlpHttpStoryboardUrl(webContents, requestUrl)) return null
+  if (requestUrl.startsWith('http:') && isYtDlpStoryboardUrl(webContents, requestUrl)) return null
   const url = new URL(requestUrl)
   const cookies = externalStreamCookies.get(webContents)?.get(url.hostname)
   if (!cookies) return null

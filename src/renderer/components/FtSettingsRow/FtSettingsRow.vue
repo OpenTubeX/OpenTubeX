@@ -9,7 +9,7 @@
   >
     <span
       v-if="icon || $slots.icon"
-      class="settingsRowIcon"
+      class="settingsIconTile settingsRowIcon"
       aria-hidden="true"
     >
       <slot name="icon">
@@ -162,4 +162,5 @@ function toggleSwitch(event) {
 }
 </script>
 
+<style scoped src="./settingsIconTile.css" />
 <style scoped src="./FtSettingsRow.css" />

@@ -36,10 +36,8 @@ test('every app icon preset has a unique launcher alias, translations and packag
     }
     if (id === 'default') continue
     assert.ok(translationKey, id)
-    for (const version of [26, 33]) {
-      const adaptive = read(`android/main/res/mipmap-anydpi-v${version}/ic_preset_${id.toLowerCase()}.xml`)
-      assert.match(adaptive, /<adaptive-icon/)
-      if (version === 33) assert.match(adaptive, /@drawable\/ic_preset_monochrome/)
-    }
+    const adaptive = read(`android/main/res/mipmap-anydpi-v26/ic_preset_${id.toLowerCase()}.xml`)
+    assert.match(adaptive, /<adaptive-icon/)
+    assert.match(adaptive, /@drawable\/ic_preset_monochrome/)
   }
 })

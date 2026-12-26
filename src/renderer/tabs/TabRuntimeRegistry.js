@@ -35,32 +35,16 @@ export const tabRuntimeRegistry = {
     return runtimes.get(tabId)?.root ?? null
   },
 
-  markMounted(tabId, mountRevision) {
+  settleMount(tabId, mountRevision, succeeded) {
     const runtime = getOrCreateRuntime(tabId)
-    if (mountRevision >= runtime.mountedRevision) {
-      runtime.mountedRevision = mountRevision
-      runtime.mountSucceeded = true
-    }
+    if (mountRevision < runtime.mountedRevision) return
 
+    runtime.mountedRevision = mountRevision
+    runtime.mountSucceeded = succeeded
     for (const waiter of runtime.mountWaiters) {
-      if (waiter.mountRevision <= runtime.mountedRevision) {
+      if (waiter.mountRevision <= mountRevision) {
         runtime.mountWaiters.delete(waiter)
-        waiter.resolve(runtime.mountSucceeded)
-      }
-    }
-  },
-
-  markMountFailed(tabId, mountRevision) {
-    const runtime = getOrCreateRuntime(tabId)
-    if (mountRevision >= runtime.mountedRevision) {
-      runtime.mountedRevision = mountRevision
-      runtime.mountSucceeded = false
-    }
-
-    for (const waiter of runtime.mountWaiters) {
-      if (waiter.mountRevision <= runtime.mountedRevision) {
-        runtime.mountWaiters.delete(waiter)
-        waiter.resolve(false)
+        waiter.resolve(succeeded)
       }
     }
   },
@@ -89,5 +73,3 @@ export const tabRuntimeRegistry = {
     runtimes.delete(tabId)
   }
 }
-
-export default tabRuntimeRegistry

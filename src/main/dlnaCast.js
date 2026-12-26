@@ -6,9 +6,6 @@ import { createMuxedMediaServer } from './dlnaMux.js'
 import { readLimitedText, ResponseTooLargeError } from '../platforms/request.js'
 import { createAvTransportBody, createDlnaMetadata, parseDlnaPosition, parseDlnaDevice, parseSsdpLocation, seekDlnaStart, serializeDlnaActions } from '../dlnaProtocol.js'
 
-export { createMediaServer } from './dlnaMediaServer.js'
-export { parseDlnaDevice } from '../dlnaProtocol.js'
-
 const SSDP_ADDRESS = '239.255.255.250'
 const DISCOVERY_TIME_MS = 2500
 const MAX_RESPONSE_BYTES = 256_000

@@ -21,7 +21,6 @@ for (const electron of [true, false]) {
       }
       const { bindings: { updateItems } } = await mountComponent('src/renderer/components/NavigationCustomizer/NavigationCustomizer.vue', {
         stand: {
-          listenForOutsidePress: () => () => {},
           store,
           process: { env: { IS_ELECTRON: electron } },
           useRoute: () => ({ path: '/home' }),

@@ -180,13 +180,11 @@ const actions = {
       try {
         const cutoff = getRetentionCutoff(rootGetters.getHistoryRetentionDays)
         let results = await DBHistoryHandlers.find(true)
-        if (cutoff !== null) {
-          if (hasExpiredHistory(results, cutoff)) {
-            await DBHistoryHandlers.deleteOlderThan(cutoff)
-            // Other windows may have changed history during the cleanup, and the
-            // main process keeps expired entries they are playing.
-            results = await DBHistoryHandlers.find(true)
-          }
+        if (cutoff !== null && hasExpiredHistory(results, cutoff)) {
+          await DBHistoryHandlers.deleteOlderThan(cutoff)
+          // Other windows may have changed history during the cleanup, and the
+          // main process keeps expired entries they are playing.
+          results = await DBHistoryHandlers.find(true)
         }
         // A switch to another profile's data started meanwhile.
         if (scope !== getDataScope()) return false

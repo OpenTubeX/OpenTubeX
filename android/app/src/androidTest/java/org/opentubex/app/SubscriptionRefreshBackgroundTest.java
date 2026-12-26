@@ -64,16 +64,16 @@ public class SubscriptionRefreshBackgroundTest {
                 .put("url", "http://127.0.0.1:" + server.getLocalPort() + "/browse")
                 .put("body", "{\"browseId\":\"%CHANNEL%\",\"params\":\"shorts\"}"));
             try {
-                JSONObject payload = SubscriptionRefreshHttpClient.fetch(feed, channelId);
+                JSONObject payload = SubscriptionRefreshHttpClient.fetch(feed, channelId, false);
                 assertEquals(0, payload.getJSONArray("videos").length());
                 Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
                 String slot = profileId + "\nshorts\n" + channelId;
                 File resultFile = new File(new File(context.getFilesDir(), "subscription-refresh-results"), UUID.nameUUIDFromBytes(slot.getBytes(StandardCharsets.UTF_8)) + ".json");
                 try {
-                    SubscriptionRefreshResultStore.writeChannel(context, profileId, "shorts", channelId, payload, System.currentTimeMillis());
+                    SubscriptionRefreshResultStore.writeChannel(context, profileId, "shorts", new SubscriptionRefreshResultStore.ChannelPayload(channelId, payload), System.currentTimeMillis());
                     JSONObject saved = new JSONObject(new String(Files.readAllBytes(resultFile.toPath()), StandardCharsets.UTF_8));
                     assertEquals(0, saved.getJSONObject("payload").getJSONArray("videos").length());
-                    assertTrue(SubscriptionRefreshResultStore.acknowledge(context, saved.getString("id")));
+                    assertTrue(SubscriptionRefreshResultStore.acknowledge(context, saved.getString("id"), false));
                 } finally { resultFile.delete(); }
             } finally {
                 server.close();
@@ -151,7 +151,7 @@ public class SubscriptionRefreshBackgroundTest {
                 assertEquals("profiles share one fetch time", all.getLong("timestamp"), custom.getLong("timestamp"));
                 assertEquals("rss", custom.getJSONObject("payload").getString("backgroundFormat"));
                 assertEquals("the index reads the ID from the start of a result", custom.getString("id"),
-                    SubscriptionRefreshResultStore.readId(new File(results, slotName(customProfile + "\nvideos\n" + channelId) + ".json")));
+                    SubscriptionRefreshResultStore.readHeader(new File(results, slotName(customProfile + "\nvideos\n" + channelId) + ".json")).id());
             }
             assertFalse("the profile with the failed channel is retried sooner",
                 new File(results, slotName(allProfile + "\nvideos\ncompletion") + ".json").exists());
@@ -264,12 +264,12 @@ public class SubscriptionRefreshBackgroundTest {
         String slot = profileId + "\nvideos\nUCtest";
         File feed = new File(results, slotName(slot) + ".json");
         File failure = new File(results, slotName(slot + "\nfailure") + ".json");
-        JSONObject payload = new JSONObject().put("videos", new JSONArray());
-        SubscriptionRefreshResultStore.writeChannel(context, profileId, "videos", "UCtest", payload, 1);
-        assertTrue(SubscriptionRefreshResultStore.acknowledge(context, SubscriptionRefreshResultStore.readId(feed)));
+        var payload = new SubscriptionRefreshResultStore.ChannelPayload("UCtest", new JSONObject().put("videos", new JSONArray()));
+        SubscriptionRefreshResultStore.writeChannel(context, profileId, "videos", payload, 1);
+        assertTrue(SubscriptionRefreshResultStore.acknowledge(context, SubscriptionRefreshResultStore.readHeader(feed).id(), false));
         SubscriptionRefreshResultStore.writeChannelFailure(context, profileId, "videos", "UCtest",
             SubscriptionRefreshRequestDiagnostic.create("videos", "Subscription backend", new java.io.IOException("HTTP 500")), true, 2);
-        SubscriptionRefreshResultStore.writeChannel(context, profileId, "videos", "UCtest", payload, 3);
+        SubscriptionRefreshResultStore.writeChannel(context, profileId, "videos", payload, 3);
         assertTrue("the unchanged feed is saved again, so that the app stops listing the channel", feed.exists());
         JSONObject saved = savedResult(results, slot + "\nfailure");
         assertEquals("the failure does not replace the feed", "channelFailure", saved.getString("kind"));

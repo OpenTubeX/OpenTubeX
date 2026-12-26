@@ -34,59 +34,40 @@ public class HomeWidgetsPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func setContinueWatching(_ call: CAPPluginCall) {
         let videos = Array((call.getArray("videos") as? [[String: Any]] ?? [])
             .compactMap(HomeWidgetVideo.init(json:)).prefix(HomeWidgetStore.maxVideos))
-        let authorization = Self.authorization(call)
-        queue.async {
-            do {
-                try HomeWidgetStore.save(videos)
-            } catch {
-                call.reject("Unable to update home screen widgets", nil, error)
-                return
-            }
-            WidgetCenter.shared.reloadTimelines(ofKind: HomeWidgetStore.continueWatchingKind)
-            call.resolve()
-            let thumbnails = videos.compactMap { video in
-                HomeWidgetStore.thumbnailFile(for: video).flatMap { file in URL(string: video.thumbnail).map { (file, $0) } }
-            }
-            if let directory = HomeWidgetStore.directory, self.updateThumbnails(thumbnails, in: directory, authorization: authorization) {
-                WidgetCenter.shared.reloadTimelines(ofKind: HomeWidgetStore.continueWatchingKind)
-            }
-        }
+        update(call, kind: HomeWidgetStore.continueWatchingKind, in: HomeWidgetStore.directory,
+               thumbnails: videos.map { (HomeWidgetStore.thumbnailFile(for: $0), $0.thumbnail) }) { try HomeWidgetStore.save(videos) }
     }
 
     @objc func setDownloads(_ call: CAPPluginCall) {
         let downloads = Array((call.getArray("downloads") as? [[String: Any]] ?? [])
             .compactMap(HomeWidgetDownload.init(json:)).prefix(HomeWidgetStore.maxVideos))
-        let authorization = Self.authorization(call)
-        queue.async {
-            do {
-                try HomeWidgetStore.save(downloads)
-            } catch {
-                call.reject("Unable to update home screen widgets", nil, error)
-                return
-            }
-            WidgetCenter.shared.reloadTimelines(ofKind: HomeWidgetStore.recentDownloadsKind)
-            call.resolve()
-            let thumbnails = downloads.compactMap { download in
-                HomeWidgetStore.thumbnailFile(for: download).flatMap { file in URL(string: download.thumbnail).map { (file, $0) } }
-            }
-            if let directory = HomeWidgetStore.downloadThumbnailDirectory,
-               self.updateThumbnails(thumbnails, in: directory, authorization: authorization) {
-                WidgetCenter.shared.reloadTimelines(ofKind: HomeWidgetStore.recentDownloadsKind)
-            }
-        }
+        update(call, kind: HomeWidgetStore.recentDownloadsKind, in: HomeWidgetStore.downloadThumbnailDirectory,
+               thumbnails: downloads.map { (HomeWidgetStore.thumbnailFile(for: $0), $0.thumbnail) }) { try HomeWidgetStore.save(downloads) }
     }
 
     @objc func setWatchTime(_ call: CAPPluginCall) {
         let days = HomeWidgetStore.parseWatchTime(call.getObject("days") ?? [:])
+        update(call, kind: HomeWidgetStore.watchTimeKind) { try HomeWidgetStore.saveWatchTime(days) }
+    }
+
+    /// Saves what a widget shows, then downloads its thumbnails into `directory`.
+    private func update(_ call: CAPPluginCall, kind: String, in directory: URL? = nil, thumbnails: [(file: URL?, url: String)] = [],
+                        save: @escaping () throws -> Void) {
+        let authorization = Self.authorization(call)
         queue.async {
             do {
-                try HomeWidgetStore.saveWatchTime(days)
+                try save()
             } catch {
                 call.reject("Unable to update home screen widgets", nil, error)
                 return
             }
-            WidgetCenter.shared.reloadTimelines(ofKind: HomeWidgetStore.watchTimeKind)
+            WidgetCenter.shared.reloadTimelines(ofKind: kind)
             call.resolve()
+            guard let directory else { return }
+            let missing = thumbnails.compactMap { file, url in file.flatMap { file in URL(string: url).map { (file, $0) } } }
+            if self.updateThumbnails(missing, in: directory, authorization: authorization) {
+                WidgetCenter.shared.reloadTimelines(ofKind: kind)
+            }
         }
     }
 

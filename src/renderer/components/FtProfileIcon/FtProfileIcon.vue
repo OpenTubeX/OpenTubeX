@@ -26,23 +26,24 @@
 
 <script setup>
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
 import FtRetryImage from '../FtRetryImage.vue'
 
 import { getProfileTextColor } from '../../helpers/colors'
 import { getCustomIconImageSource } from '../../helpers/customIcons'
 import { PROFILE_ICONS } from '../../helpers/profileIcons'
+import { translateProfileName } from '../../helpers/profileSwitching'
+import { getFirstCharacter } from '../../helpers/strings'
 
 const props = defineProps({
   profile: {
     type: Object,
     required: true
-  },
-  fallback: {
-    type: String,
-    default: ''
   }
 })
+
+const { locale, t } = useI18n()
 
 const textColor = computed(() => getProfileTextColor(props.profile))
 
@@ -57,7 +58,7 @@ const iconText = computed(() => {
   const icon = props.profile.icon
   return icon?.type === 'emoji' && typeof icon.value === 'string'
     ? icon.value
-    : props.fallback
+    : getFirstCharacter(translateProfileName(props.profile, t) ?? '', locale.value)
 })
 </script>
 

@@ -59,11 +59,4 @@ final class SubscriptionRefreshCoordinator {
         percentage = 0;
         return true;
     }
-
-    static synchronized void resetForTest() {
-        token = null;
-        cancelled = false;
-        tab = null;
-        percentage = 0;
-    }
 }

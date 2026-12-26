@@ -34,9 +34,8 @@ public class AndroidStorageTest {
             codeCacheDirectory
         );
 
-        assertEquals(3, usage.appDataBytes);
-        assertEquals(12, usage.cacheBytes);
-        assertEquals(15, usage.totalBytes());
+        assertEquals(3, usage.appDataBytes());
+        assertEquals(12, usage.cacheBytes());
     }
 
     @Test

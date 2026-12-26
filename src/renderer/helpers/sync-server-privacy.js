@@ -8,9 +8,7 @@ import { isRecord } from '../../sharedUtils.js'
 
 export const PRIVACY_KEY_FORMAT = privacy.PRIVACY_KEY_FORMAT
 export const SYNC_EVENT_CONTEXT = privacy.SYNC_EVENT_CONTEXT
-export const SYNC_LEGACY_DOCUMENT_CONTEXT = privacy.SYNC_LEGACY_DOCUMENT_CONTEXT
 export const syncCollectionContext = privacy.syncCollectionContext
-export const getPrivacySalt = privacy.getPrivacySalt
 export const preparePrivacyKey = privacy.preparePrivacyKey
 export const verifyPrivacyKey = privacy.verifyPrivacyKey
 
@@ -23,8 +21,23 @@ export function decryptSyncDocument(payload, exportedKey, context) {
   return runBackgroundJob('decryptSyncDocument', { payload, exportedKey, context })
 }
 
-export function decryptLegacySyncDocument(payload, exportedKey) {
-  return runBackgroundJob('decryptLegacySyncDocument', { payload, exportedKey })
+/**
+ * Checks that a key received by pairing opens the account's data.
+ * @param {import('./sync-server.js').SyncServerClient} client
+ * @param {string} exportedKey
+ * @param {string} unavailableMessage the error for an account without data to check
+ */
+export async function verifyPairedPrivacyKey(client, exportedKey, unavailableMessage) {
+  const manifest = await client.getEncryptedSyncManifest()
+  const firstCollection = manifest.collections[0]?.collection
+  if (firstCollection) {
+    // `since` keeps newer servers from refusing a collection with appended changes.
+    const collection = await client.getEncryptedSyncCollection(firstCollection, 0)
+    if (!collection.payload) throw new Error(unavailableMessage)
+    await decryptSyncDocument(collection.payload, exportedKey, syncCollectionContext(firstCollection))
+    return
+  }
+  throw new Error(unavailableMessage)
 }
 
 /**
@@ -250,24 +263,7 @@ export class EncryptedSyncAdapter {
 
   constructor(document) {
     this.document = document
-    this.document.subscriptions ??= []
-    this.document.playlists ??= []
-    this.document.history ??= []
-    this.document.watchStats ??= []
-    this.document.liveReminders ??= []
-    this.document.notificationDismissals ??= { readThrough: 0, clearedThrough: 0, dismissals: [] }
-    this.document.searchHistory ??= { entries: [], removals: [], clearedAt: 0 }
-    this.document.commentPins ??= {}
-    this.document.seenVideos ??= []
-    this.document.seenPosts ??= []
-    this.document.seenRssItems ??= []
-    this.document.playbackSpeeds ??= []
-    this.document.profiles ??= []
-    this.document.separateProfiles ??= []
-    this.document.settings ??= []
-    this.document.sessions ??= []
-    this.document.sessionsV2 ??= null
-    this.document.playlistBookmarks ??= []
+    for (const [collection, empty] of Object.entries(createEmptySyncDocument())) this.document[collection] ??= empty
   }
 
   #set(collection, value) {

@@ -42,7 +42,7 @@
             :data="item"
             :layout="feedItemLayout"
             :avatar="section.avatar(item)"
-            :seen-marks="section.seenMarks"
+            :set-seen="section.setSeen"
             :blocked="isFeedItemBlurred(item)"
             in-new-feed
           />
@@ -67,9 +67,6 @@
     :has-other-refresh-sources="rssFeeds.length > 0 || platformChannels.length > 0"
     :is-community="activeCategory === 'posts'"
     :youtube-style-shorts="activeCategory === 'shorts' && useCustomShortsPlayer"
-    :track-global-refresh="false"
-    :show-loading-placeholder="false"
-    stable-item-keys
     @refresh="refreshNewContent"
   >
     <template #before-list="{ hasVisibleContent }">
@@ -84,63 +81,23 @@
       </Transition>
     </template>
     <Transition
+      v-for="{ feed: feedType, title, items, listProps } in feedSections"
+      :key="feedType"
       name="new-feed-section"
       :duration="getSectionDurations()"
     >
       <section
-        v-if="showCombinedView && newShorts.length > 0"
-        class="mediaSection"
+        v-if="showCombinedView && items.length > 0"
+        :class="feedType === 'posts' ? 'postsSection' : 'mediaSection'"
       >
-        <h3>{{ $t('Global.Shorts') }}</h3>
+        <h3>{{ title }}</h3>
         <FtElementList
-          :data="newShorts"
+          :data="items"
           :data-overrides="newFeedDataOverrides"
-          subscription-feed-type="shorts"
-          :render-all-items-lazily="isElectron || newVideos.length > 0"
-          stable-item-keys
-          :youtube-style-shorts="useCustomShortsPlayer"
-          :use-channels-hidden-preference="false"
-          use-videos-hidden-preference
-        />
-      </section>
-    </Transition>
-    <Transition
-      name="new-feed-section"
-      :duration="getSectionDurations()"
-    >
-      <section
-        v-if="showCombinedView && newLive.length > 0"
-        class="mediaSection"
-      >
-        <h3>{{ $t('Global.Live') }}</h3>
-        <FtElementList
-          :data="newLive"
-          :data-overrides="newFeedDataOverrides"
-          subscription-feed-type="live"
-          :render-all-items-lazily="isElectron || newVideos.length > 0 || newShorts.length > 0"
+          :subscription-feed-type="feedType"
           stable-item-keys
           :use-channels-hidden-preference="false"
-          use-videos-hidden-preference
-        />
-      </section>
-    </Transition>
-    <Transition
-      name="new-feed-section"
-      :duration="getSectionDurations()"
-    >
-      <section
-        v-if="showCombinedView && newPosts.length > 0"
-        class="postsSection"
-      >
-        <h3>{{ $t('Global.Posts') }}</h3>
-        <FtElementList
-          :data="newPosts"
-          :data-overrides="newFeedDataOverrides"
-          subscription-feed-type="posts"
-          :render-all-items-lazily="isElectron || newVideos.length > 0 || newShorts.length > 0 || newLive.length > 0"
-          display="list"
-          stable-item-keys
-          :use-channels-hidden-preference="false"
+          v-bind="listProps"
         />
       </section>
     </Transition>
@@ -171,7 +128,7 @@
               :data="item"
               :layout="feedItemLayout"
               :avatar="section.avatar(item)"
-              :seen-marks="section.seenMarks"
+              :set-seen="section.setSeen"
               :blocked="isFeedItemBlurred(item)"
               in-new-feed
             />
@@ -218,9 +175,9 @@ import {
   getFollowedChannels,
   platformFeed,
   platformFeedLoading,
-  platformSeenMarks,
   refreshPlatformFeed,
-  refreshPlatformFeedIfNeeded
+  refreshPlatformFeedIfNeeded,
+  setPlatformItemsSeen
 } from '../helpers/platformFeed'
 import { sortNewestFirst } from '../../platforms/normalize'
 import { getPlatformChannelKey, getPlatformItemKey } from '../../platforms/routes'
@@ -440,6 +397,19 @@ onActivated(refreshPlatformFeedIfNeeded)
 const listType = useListType()
 const feedItemLayout = computed(() => listType.value === 'list' ? 'list' : 'grid')
 const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => feedItemLayout.value)
+/** The subscription feeds after the videos. Sections below others render lazily. */
+const feedSections = computed(() => {
+  let lazy = isElectron || newVideos.value.length > 0
+  return [
+    { feed: 'shorts', title: t('Global.Shorts'), items: newShorts.value, listProps: { youtubeStyleShorts: useCustomShortsPlayer.value, useVideosHiddenPreference: true } },
+    { feed: 'live', title: t('Global.Live'), items: newLive.value, listProps: { useVideosHiddenPreference: true } },
+    { feed: 'posts', title: t('Global.Posts'), items: newPosts.value, listProps: { display: 'list' } }
+  ].map(section => {
+    section.listProps.renderAllItemsLazily = lazy
+    lazy ||= section.items.length > 0
+    return section
+  })
+})
 /** Items from other platforms, after the subscription feeds */
 const otherSections = computed(() => [
   {
@@ -448,15 +418,14 @@ const otherSections = computed(() => [
     items: newPlatformItems.value,
     keys: newPlatformItems.value.map(getPlatformItemKey),
     avatar: item => platformAvatars.value.get(getPlatformChannelKey({ platform: item.platform, id: item.channelId })),
-    seenMarks: platformSeenMarks
+    setSeen: setPlatformItemsSeen
   },
   {
     id: 'feeds',
     title: t('Subscriptions.RSS Feeds.Tab'),
     items: newRssItems.value,
     keys: newRssItemKeys.value,
-    avatar: item => rssFeedAvatars.value.get(item.feedUrl),
-    seenMarks: null
+    avatar: item => rssFeedAvatars.value.get(item.feedUrl)
   }
 ])
 // The tab of another platform, or the combined feed while it includes no subscription feed
@@ -542,8 +511,6 @@ defineExpose({
   markAllAsSeen,
   refresh: refreshNewContent,
   isLoading,
-  lastRefreshTimestamp: '',
-  nextAutoRefreshTimestamp: '',
   refreshTitle: computed(() => t('Subscriptions.New Content')),
   hasNewContent,
   hasNewContentByCategory

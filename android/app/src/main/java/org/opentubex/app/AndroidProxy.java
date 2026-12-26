@@ -17,7 +17,6 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.Authenticator;
 import java.net.InetSocketAddress;
@@ -141,14 +140,8 @@ final class AndroidProxy {
 
     static CompletableFuture<Void> ready() { return webViewReady; }
 
-    static String url() {
-        if (relay == null) throw new IllegalStateException("Android proxy has not initialized");
-        return relay.url();
-    }
-
     /** Whether the app's or Android's proxy carries requests to this target. */
     static boolean proxies(URI target) {
-        if (relay == null) throw new IllegalStateException("Android proxy has not initialized");
         return relay.proxies(target);
     }
 
@@ -168,7 +161,6 @@ final class AndroidProxy {
 
     /** For child processes, which send the credentials in the proxy URL. */
     static String authenticatedUrl() {
-        if (relay == null) throw new IllegalStateException("Android proxy has not initialized");
         return relay.authenticatedUrl();
     }
 
@@ -237,15 +229,7 @@ final class AndroidProxy {
                 Log.e(TAG, "Unable to encrypt the proxy password, saving it unencrypted", error);
             }
         }
-        FileOutputStream output = null;
-        try {
-            output = settings.startWrite();
-            output.write(saved.toString().getBytes(StandardCharsets.UTF_8));
-            settings.finishWrite(output);
-        } catch (IOException error) {
-            settings.failWrite(output);
-            throw error;
-        }
+        YtDlpFiles.write(settings.getBaseFile(), saved.toString().getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -255,24 +239,21 @@ final class AndroidProxy {
      * outage. An explicit proxy has no such fallback.
      */
     static URLConnection openConnection(URL url) throws IOException {
-        ProxySelector selector = ProxySelector.getDefault();
-        List<Proxy> proxies;
         try {
-            proxies = selector == null ? null : selector.select(url.toURI());
+            return url.openConnection(ProxySelector.getDefault().select(url.toURI()).get(0));
         } catch (URISyntaxException error) {
             throw new MalformedURLException(error.getMessage());
         }
-        return url.openConnection(proxies == null || proxies.isEmpty() ? Proxy.NO_PROXY : proxies.get(0));
     }
 
     /** The current routing policy. A BotGuard attestation is bound to the route it was made on. */
     static synchronized ProxyConfiguration configuration() { return configuration; }
 
     static synchronized JSObject getConfiguration() {
-        return new JSObject().put("enabled", configuration.enabled)
-            .put("protocol", configuration.protocol).put("hostname", configuration.hostname)
-            .put("port", Integer.toString(configuration.port))
-            .put("username", configuration.username).put("password", configuration.password);
+        return new JSObject().put("enabled", configuration.enabled())
+            .put("protocol", configuration.protocol()).put("hostname", configuration.hostname())
+            .put("port", Integer.toString(configuration.port()))
+            .put("username", configuration.username()).put("password", configuration.password());
     }
 
     private static ProxyConfiguration configuration(JSONObject value) {

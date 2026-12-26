@@ -58,17 +58,7 @@ final class CastMediaServer implements AutoCloseable {
         client = CastMediaDestinations.restrict(upstream).newBuilder().cookieJar(CookieJar.NO_COOKIES)
             .connectTimeout(10, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
             .eventListener(OkHttpCancellation.LISTENER)
-            .addNetworkInterceptor(chain -> {
-                Request.Builder request = chain.request().newBuilder();
-                for (String name : new String[]{"Cookie", "Authorization", "Origin", "Referer"}) request.removeHeader(name);
-                HttpUrl original = chain.request().tag(HttpUrl.class);
-                if (original != null) {
-                    var headers = ExternalStreamRequestRegistry.shared().headersForRedirect(original.url(), chain.request().url().url());
-                    if (headers != null) headers.forEach(request::header);
-                    if (authorization != null) authorization.apply(request, original, chain.request().url());
-                }
-                return chain.proceed(request.build());
-            }).build();
+            .addNetworkInterceptor(chain -> DlnaAuthorization.proceed(chain, chain.request().tag(HttpUrl.class), authorization)).build();
         server = new ServerSocket(0, MAX_CONNECTIONS, InetAddress.getByName(local));
         Thread listener = new Thread(this::accept, "OpenTubeX Cast relay");
         listener.setDaemon(true);
@@ -224,17 +214,9 @@ final class CastMediaServer implements AutoCloseable {
         socket.setSoTimeout(10_000);
         InputStream input = socket.getInputStream();
         OutputStream output = socket.getOutputStream();
-        ByteArrayOutputStream header = new ByteArrayOutputStream();
-        while (header.size() < 8192) {
-            int value = input.read();
-            if (value < 0) return;
-            header.write(value);
-            byte[] bytes = header.toByteArray();
-            if (bytes.length >= 4 && bytes[bytes.length - 4] == '\r' && bytes[bytes.length - 3] == '\n' && bytes[bytes.length - 2] == '\r' && bytes[bytes.length - 1] == '\n') break;
-        }
-        String[] lines = header.toString(StandardCharsets.US_ASCII.name()).split("\r\n");
+        String[] lines = AndroidProxyRelay.readHeaders(input, 8192).split("\r\n");
         String[] request = lines[0].split(" ");
-        if (header.size() >= 8192 || request.length != 3 || !Set.of("GET", "HEAD", "OPTIONS").contains(request[0])) {
+        if (request.length != 3 || !Set.of("GET", "HEAD", "OPTIONS").contains(request[0])) {
             reply(output, 404, "text/plain", new byte[0], true); return;
         }
         String prefix = "/" + castId + "/";

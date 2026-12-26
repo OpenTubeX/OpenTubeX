@@ -79,6 +79,13 @@ public class AutomaticThumbnailSavingTest {
             assertTrue(imported.has("freshvideo0"));
             assertNull(imported.save("oldsaved000", folderUri.toString(), "Again.jpg", "image/jpeg", image, true));
             assertEquals(1, folder.listFiles().length);
+
+            // Before Android 11, an interrupted write of an earlier build left only AtomicFile's backup.
+            assertTrue(record.renameTo(new File(record.getPath() + ".bak")));
+            new SavedThumbnails(context, record).importRecords(new JSONObject().put("latersaved0", now));
+            SavedThumbnails restored = new SavedThumbnails(context, record);
+            assertTrue(restored.has("freshvideo0"));
+            assertTrue(restored.has("latersaved0"));
         } finally {
             for (DocumentFile file : folder.listFiles()) file.delete();
             folder.delete();

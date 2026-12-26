@@ -87,6 +87,18 @@ struct DlnaAuthorization {
     }
 }
 
+/// The request that follows a media redirect, without the credentials for another origin, or nil to refuse it.
+func dlnaRedirect(from response: HTTPURLResponse, to request: URLRequest) -> URLRequest? {
+    guard let url = request.url, ["http", "https"].contains(url.scheme), url.user == nil, url.password == nil else { return nil }
+    var next = request
+    if response.url?.scheme != url.scheme || response.url?.host != url.host || response.url?.port != url.port {
+        for name in ["Authorization", "Cookie", "Host", "Proxy-Authorization", "Origin", "Referer"] {
+            next.setValue(nil, forHTTPHeaderField: name)
+        }
+    }
+    return next
+}
+
 // Never redirect local control requests or send application cookies to a TV.
 private final class DlnaRequest: NSObject, URLSessionDataDelegate {
     private var data = Data()
@@ -270,18 +282,8 @@ final class DlnaTransfer: NSObject, URLSessionDataDelegate {
     }
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        guard let url = request.url, ["http", "https"].contains(url.scheme), url.user == nil, url.password == nil else {
-            completionHandler(nil)
-            return
-        }
-        var next = request
-        if response.url?.scheme != url.scheme || response.url?.host != url.host || response.url?.port != url.port {
-            for name in ["Authorization", "Cookie", "Host", "Proxy-Authorization", "Origin", "Referer"] {
-                next.setValue(nil, forHTTPHeaderField: name)
-            }
-        }
-        if let authorization, authorization.contains(media.url) { next = authorization.apply(next) }
-        completionHandler(next)
+        let covering = authorization?.contains(media.url) == true ? authorization : nil
+        completionHandler(dlnaRedirect(from: response, to: request).map { covering?.apply($0) ?? $0 })
     }
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         if !sentHeaders {

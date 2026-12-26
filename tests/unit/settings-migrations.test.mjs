@@ -123,12 +123,12 @@ async function settingsWithFailingWrites(initial, failingIds) {
 }
 
 test('a failed write keeps the former settings for the next start without failing the others', async () => {
-  for (const failingId of ['aiVideoSummaryMode', 'syncServerSettingUpdatedAt', 'hideAiVideoSummaries', 'scrollMiniPlayerEnabled']) {
+  for (const failingId of ['showProgressBarToast', 'syncServerSettingUpdatedAt', 'showSubscriptionRefreshToast', 'scrollMiniPlayerEnabled']) {
     const initial = {
-      hideAiVideoSummaries: false,
+      showSubscriptionRefreshToast: false,
       scrollPlayerMode: 'mini',
       scrollMiniPlayerEnabled: false,
-      syncServerSettingUpdatedAt: { hideAiVideoSummaries: 20 },
+      syncServerSettingUpdatedAt: { showSubscriptionRefreshToast: 20 },
     }
     const { settings, failing, read } = await settingsWithFailingWrites(initial, [failingId])
 
@@ -140,11 +140,11 @@ test('a failed write keeps the former settings for the next start without failin
     failing.ids = []
     await migrateStoredSettings(settings)
     const migrated = await read()
-    assert.equal(migrated.aiVideoSummaryMode, 'collapsed', `retried after ${failingId}`)
-    assert.equal(migrated.syncServerSettingUpdatedAt.aiVideoSummaryMode, 20, `retried after ${failingId}`)
+    assert.equal(migrated.showProgressBarToast, false, `retried after ${failingId}`)
+    assert.equal(migrated.syncServerSettingUpdatedAt.showProgressBarToast, 20, `retried after ${failingId}`)
     // Keeping the player visible came from the newer When Scrolling Down select.
     assert.notEqual(migrated.keepPlayerVisibleOnScroll, false, `retried after ${failingId}`)
-    for (const key of ['hideAiVideoSummaries', 'scrollPlayerMode', 'scrollMiniPlayerEnabled']) {
+    for (const key of ['showSubscriptionRefreshToast', 'scrollPlayerMode', 'scrollMiniPlayerEnabled']) {
       assert.equal(Object.hasOwn(migrated, key), false, `retried after ${failingId}: ${key}`)
     }
   }
@@ -810,8 +810,6 @@ const LEGACY_SETTING_CASES = [
   [{ generalAutoLoadMorePaginatedItemsEnabled: false }, { generalAutoLoadMorePaginatedItemsEnabled: false, autoLoadComments: false }],
   [{ useVerticalTabBar: true }, { tabBarPosition: 'left' }],
   [{ thumbnailSize: 150 }, { thumbnailSize: 150, playlistThumbnailSize: 150 }, { sync: false }],
-  [{ moveDownloadsToQuickSettings: false }, { moveDownloadsToAppHeader: true }],
-  [{ hideAiVideoSummaries: false }, { aiVideoSummaryMode: 'collapsed' }],
   [{ autoDownloadTranslationModels: false }, { translationModelDownloads: 'ask' }],
   [{ autoDownloadTranslationModels: true }, { translationModelDownloads: 'always' }],
   [
@@ -858,8 +856,6 @@ const LEGACY_SETTING_CASES = [
   ],
   [{ useVerticalTabBar: true, tabBarPosition: 'right' }, { tabBarPosition: 'right' }],
   [{ thumbnailSize: 150, playlistThumbnailSize: 120 }, { thumbnailSize: 150, playlistThumbnailSize: 120 }, { sync: false }],
-  [{ moveDownloadsToQuickSettings: false, moveDownloadsToAppHeader: false }, { moveDownloadsToAppHeader: false }],
-  [{ hideAiVideoSummaries: false, aiVideoSummaryMode: 'expanded' }, { aiVideoSummaryMode: 'expanded' }],
   // These former settings decide even over a saved replacement.
   [{ defaultTheatreMode: true, defaultViewingMode: 'fullscreen' }, { defaultViewingMode: 'theatre' }, { times: { defaultViewingMode: 5 } }],
   [{ screenshotAskPath: false, screenshotMode: 'prompt_folder' }, { screenshotMode: 'default_folder' }, { times: { screenshotMode: 5 } }],
@@ -871,8 +867,6 @@ test('imports state choices that are the default now, as another value may be sa
   assert.deepEqual(migrateLegacySettings({
     showSubscriptionRefreshToast: true,
     generalAutoLoadMorePaginatedItemsEnabled: true,
-    moveDownloadsToQuickSettings: true,
-    hideAiVideoSummaries: true,
     hideVideoDescription: false,
     limitTitlesToTwoLines: true,
     holdToDoublePlaybackSpeed: true,
@@ -883,8 +877,6 @@ test('imports state choices that are the default now, as another value may be sa
     showProgressBarToast: true,
     generalAutoLoadMorePaginatedItemsEnabled: true,
     autoLoadComments: true,
-    moveDownloadsToAppHeader: false,
-    aiVideoSummaryMode: 'hide',
     videoDescriptionMode: 'collapsed',
     titleLineLimit: 2,
     holdPlaybackRateMultiplier: 2,

@@ -8,7 +8,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 import org.json.JSONObject;
@@ -25,10 +24,10 @@ public class SubscriptionRefreshCheckpointTest {
         List<Integer> visited = new ArrayList<>();
         for (int batch = 0; batch < 9; batch++) {
             SubscriptionRefreshCheckpoint checkpoint = SubscriptionRefreshCheckpoint.load(file, "configuration", 900);
-            int completed = checkpoint.completed;
             for (int index = checkpoint.nextIndex; index < (batch + 1) * 100; index++) {
                 visited.add(index);
-                checkpoint.save(index + 1, ++completed, 0, Set.of(), List.of(), Map.of());
+                checkpoint.completed++;
+                checkpoint.save(index + 1);
             }
             // Recreating the checkpoint above simulates process loss between batches.
         }
@@ -44,7 +43,10 @@ public class SubscriptionRefreshCheckpointTest {
     public void failureStateSurvivesRestartsButChangedConfigurationStartsANewPass() throws Exception {
         File file = new File(temporary.newFolder(), "progress.properties");
         SubscriptionRefreshCheckpoint checkpoint = SubscriptionRefreshCheckpoint.load(file, "first", 10);
-        checkpoint.save(3, 2, 1, Set.of("profile-with-failure"), List.of(), Map.of());
+        checkpoint.completed = 2;
+        checkpoint.failed = 1;
+        checkpoint.failedProfileIds.add("profile-with-failure");
+        checkpoint.save(3);
         SubscriptionRefreshCheckpoint resumed = SubscriptionRefreshCheckpoint.load(file, "first", 10);
         assertEquals(3, resumed.nextIndex);
         assertEquals(2, resumed.completed);
@@ -61,7 +63,11 @@ public class SubscriptionRefreshCheckpointTest {
         // The first pass is done, one channel loaded, and the first retry failed again
         // UCa's retry is still to come, so a cancellation lists its first failure
         JSONObject failure = new JSONObject().put("diagnostic", new JSONObject().put("message", "HTTP 500")).put("unavailable", false);
-        checkpoint.save(4, 1, 1, Set.of("profile"), List.of("UCb", "UCa"), Map.of("UCa", failure));
+        checkpoint.completed = 1;
+        checkpoint.failed = 1;
+        checkpoint.retryChannelIds.addAll(List.of("UCb", "UCa"));
+        checkpoint.pendingRetryFailures.put("UCa", failure);
+        checkpoint.save(4);
         SubscriptionRefreshCheckpoint resumed = SubscriptionRefreshCheckpoint.load(file, "configuration", 3);
         assertEquals(4, resumed.nextIndex);
         assertEquals(1, resumed.completed);
@@ -70,7 +76,8 @@ public class SubscriptionRefreshCheckpointTest {
         assertEquals(Set.of("UCa"), resumed.pendingRetryFailures.keySet());
         assertEquals(failure.toString(), resumed.pendingRetryFailures.get("UCa").toString());
         // Counts that don't add up to the processed positions start a new pass
-        checkpoint.save(4, 2, 1, Set.of(), List.of("UCb", "UCa"), Map.of());
+        checkpoint.completed = 2;
+        checkpoint.save(4);
         SubscriptionRefreshCheckpoint inconsistent = SubscriptionRefreshCheckpoint.load(file, "configuration", 3);
         assertEquals(0, inconsistent.nextIndex);
         assertEquals(List.of(), inconsistent.retryChannelIds);
@@ -94,7 +101,8 @@ public class SubscriptionRefreshCheckpointTest {
         Files.write(file.toPath(), "bad=\\u12G4\n".getBytes(StandardCharsets.UTF_8));
         SubscriptionRefreshCheckpoint checkpoint = SubscriptionRefreshCheckpoint.load(file, "configuration", 10);
         assertEquals(0, checkpoint.nextIndex);
-        checkpoint.save(1, 1, 0, Set.of(), List.of(), Map.of());
+        checkpoint.completed = 1;
+        checkpoint.save(1);
         assertEquals(1, SubscriptionRefreshCheckpoint.load(file, "configuration", 10).nextIndex);
     }
 

@@ -66,17 +66,14 @@
         class="timeout-indicator-clip"
         :style="{
           '--toast-duration': `${toast.duration}ms`,
-          '--toast-indicator-start-inset': `${indicatorInsets.start}px`,
-          '--toast-indicator-end-inset': `${indicatorInsets.end}px`,
+          '--toast-indicator-inset': `${indicatorInset}px`,
         }"
       >
         <FtEmbeddedProgress
           ref="indicator"
           class="timeout-indicator"
           :corner-radius="toastProgressRadius"
-          :end-arc-fraction="0.5"
           :line-width="toastProgressLineWidth"
-          :start-arc-fraction="0.5"
         />
       </div>
     </div>
@@ -114,9 +111,6 @@ const props = defineProps({
   }
 })
 
-// vue-sonner passes its dismiss handler in as `onCloseToast`
-const emit = defineEmits(['closeToast'])
-
 /** @type {number | null} */
 let pointerDownX = null
 let pointerMoved = false
@@ -126,7 +120,7 @@ let row = null
 const slot = useTemplateRef('slot')
 const indicator = useTemplateRef('indicator')
 /** Where the line starts and ends, for the clip that drains it */
-const indicatorInsets = computed(() => indicator.value?.lineInsets ?? { start: 0, end: 0 })
+const indicatorInset = computed(() => indicator.value?.lineInset ?? 0)
 
 const showTimeoutIndicator = computed(() => {
   return store.getters.getShowToastTimeoutIndicator && Number.isFinite(props.toast.duration)
@@ -134,15 +128,6 @@ const showTimeoutIndicator = computed(() => {
 // Matches --shape-corner-large on the toast.
 const toastProgressRadius = computed(() => 16 * store.getters.getUiRoundness / 100)
 const toastProgressLineWidth = computed(() => Math.min(4, Math.max(2, 2 * store.getters.getUiRoundness / 100)))
-
-function close() {
-  if (!props.toast.dismissible) {
-    props.toast.dismiss()
-    return
-  }
-
-  emit('closeToast')
-}
 
 /**
  * Dismisses a toast the user has reached with the keyboard. The handler belongs
@@ -156,7 +141,7 @@ function onRowKeydown(event) {
   if (event.key !== 'Escape' || !props.toast.dismissible) { return }
 
   event.preventDefault()
-  close()
+  props.toast.dismiss()
 }
 
 onMounted(() => {
@@ -172,7 +157,7 @@ function performAction() {
   if (!props.toast.action) { return }
 
   props.toast.action()
-  if (props.toast.dismissOnAction !== false) close()
+  if (props.toast.dismissOnAction !== false) props.toast.dismiss()
 }
 
 /**
@@ -180,7 +165,7 @@ function performAction() {
  */
 function performButtonAction(button) {
   button.action?.()
-  close()
+  props.toast.dismiss()
 }
 
 /**

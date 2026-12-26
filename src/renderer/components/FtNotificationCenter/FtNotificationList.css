@@ -18,10 +18,6 @@
 }
 
 .notificationRow {
-  display: flex;
-  align-items: flex-start;
-  border-radius: var(--shape-corner-medium);
-
   /* Horizontal touch movement swipes the row away. */
   touch-action: pan-y pinch-zoom;
 }
@@ -91,31 +87,6 @@
   background-color: color-mix(in srgb, var(--primary-color) 12%, transparent);
 }
 
-.notificationEntry {
-  display: flex;
-  flex: 1;
-  align-items: flex-start;
-  gap: 12px;
-  min-inline-size: 0;
-  padding: 10px;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  line-height: 1.4;
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-/* Highlight the whole row, including the action column beside the entry. */
-.notificationRow:hover,
-.notificationRow:has(.notificationEntry:focus-visible) {
-  background-color: var(--side-nav-hover-color);
-  color: var(--side-nav-hover-text-color);
-}
-
 .notificationRow.unread:hover,
 .notificationRow.unread:has(.notificationEntry:focus-visible) {
   background-color: color-mix(in srgb, var(--primary-color) 20%, transparent);
@@ -133,51 +104,11 @@
   vertical-align: 0.1em;
 }
 
-.entryAction {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  inline-size: 36px;
-  block-size: 36px;
-  margin-block-start: 6px;
-  margin-inline-end: 4px;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--secondary-text-color);
-  font-size: 16px;
-  cursor: pointer;
-}
-
-/* Translucent so it stands out on the row's hover background. */
-.entryAction:hover,
-.entryAction:focus-visible {
-  background-color: color-mix(in srgb, currentcolor 12%, transparent);
-}
-
 .notificationKind {
   flex-shrink: 0;
   margin-block-start: 2px;
   color: var(--secondary-text-color);
   font-size: 18px;
-}
-
-.notificationThumbnail {
-  position: relative;
-  flex-shrink: 0;
-  inline-size: 112px;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: var(--shape-corner-small);
-  background-color: var(--side-nav-color);
-}
-
-.notificationThumbnail :deep(img) {
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
 }
 
 .notificationThumbnail :deep(.retryImagePlaceholder) {
@@ -188,10 +119,6 @@
   block-size: 100%;
   color: var(--secondary-text-color);
   font-size: 22px;
-}
-
-.notificationThumbnail :deep(.blur) {
-  filter: blur(20px) var(--content-filter,);
 }
 
 .thumbnailKind {
@@ -205,32 +132,3 @@
   color: #fff;
   font-size: 11px;
 }
-
-.notificationText {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
-.notificationBody {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-.notificationText time {
-  color: var(--secondary-text-color);
-  font-size: 12px;
-}
-
-/* Secondary text can match the hover background, as in Hot Pink. */
-.notificationRow:hover :is(.entryAction, .notificationKind, .notificationText time),
-.notificationRow:has(.notificationEntry:focus-visible) :is(.entryAction, .notificationKind, .notificationText time) {
-  color: inherit;
-}
-

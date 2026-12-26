@@ -3,19 +3,7 @@ package org.opentubex.app;
 import java.io.File;
 
 final class AndroidStorage {
-    static final class Usage {
-        final long appDataBytes;
-        final long cacheBytes;
-
-        Usage(long appDataBytes, long cacheBytes) {
-            this.appDataBytes = appDataBytes;
-            this.cacheBytes = cacheBytes;
-        }
-
-        long totalBytes() {
-            return appDataBytes + cacheBytes;
-        }
-    }
+    record Usage(long appDataBytes, long cacheBytes) {}
 
     private AndroidStorage() {}
 

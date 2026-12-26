@@ -58,7 +58,6 @@ export async function loadDownloads(folder, { settings = {}, stand = {} } = {}) 
     pushProxyArgument: async () => {},
     resolveExecutable: async sourceKey => ({ source: 'system', executable: sourceKey === 'ytDlpSource' ? 'yt-dlp' : 'ffmpeg' }),
     sendToAppWindows() {},
-    shouldUseGioTrash: () => false,
     showAutomaticDownloadNotification() {},
     signalProcessTree: (child, signal = 'SIGTERM') => child.kill(signal),
     spawn: (_executable, args) => {

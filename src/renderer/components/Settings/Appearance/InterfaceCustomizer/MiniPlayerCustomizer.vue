@@ -14,7 +14,7 @@
     <ActionListCustomizer
       :key="layout"
       :definitions="MINI_PLAYER_BUTTON_DEFINITIONS"
-      :items="buttons"
+      :get-items="() => buttons"
       :default-items="getMiniPlayerButtons(defaults)"
       :update-items="updateButtons"
       item-id-attribute="data-mini-player-control"

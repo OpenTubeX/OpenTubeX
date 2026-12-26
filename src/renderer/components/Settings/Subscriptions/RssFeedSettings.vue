@@ -97,7 +97,7 @@
           />
           <div
             v-if="isAdding"
-            class="addFeedProgress"
+            class="fieldProgress"
             role="progressbar"
             :aria-label="t('Subscriptions.RSS Feeds.Add Feed')"
           />
@@ -281,7 +281,7 @@ import {
   retryRssFeed,
   rssFeedErrors
 } from '../../../helpers/rssFeeds'
-import { followRssFeed, removeRssFeeds, showRssFeedError } from '../../../helpers/rssFeedActions'
+import { followRssFeed, removeRssFeeds, showFeedsNotSavedToast, showRssFeedError } from '../../../helpers/rssFeedActions'
 import {
   getIconForSortPreference,
   getTodayDateStrLocalTimezone,
@@ -402,10 +402,6 @@ const INITIALLY_VISIBLE_ROWS = 20
 
 // #endregion searching and sorting
 
-function showFeedsNotSavedToast() {
-  showToast({ message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'), icon: ['fas', 'circle-exclamation'] })
-}
-
 // #region selecting and removing
 
 /** @type {import('vue').ShallowRef<Set<string>>} */
@@ -443,7 +439,6 @@ watch(feeds, (current) => {
 })
 
 async function removeSelectedFeeds() {
-  if (selectedFeeds.value.length === 0) return
   await removeFeeds(selectedFeeds.value)
   // The disabled Remove button can't keep the focus
   await nextTick()
@@ -483,7 +478,7 @@ async function renameFeed(feed, title) {
   const saved = await store.dispatch('updateFollowedRssFeeds', followed => followed.map(item => (
     item.url === feed.url ? { ...item, title } : item
   )))
-  if (saved === false) showFeedsNotSavedToast()
+  if (saved === false) showFeedsNotSavedToast(t)
 }
 
 // #endregion renaming
@@ -505,7 +500,7 @@ async function setFeedNotifications(feed, enabled) {
     return enabled ? { ...rest, notifications: true } : rest
   }))
   if (saved === false) {
-    showFeedsNotSavedToast()
+    showFeedsNotSavedToast(t)
     return
   }
   // The bell only changes its icon, so confirm what it did
@@ -551,7 +546,7 @@ async function moveFeed(url, order) {
     return result
   })
   if (saved === false) {
-    showFeedsNotSavedToast()
+    showFeedsNotSavedToast(t)
     return
   }
   const position = shownFeeds.value.findIndex(feed => feed.url === url)
@@ -603,7 +598,7 @@ async function addFeedFromInput(text) {
   if (isAdding.value) return
   isAdding.value = true
   try {
-    if (await addFeed(text)) feedInput.value?.clear()
+    if (await followRssFeed(text, t)) feedInput.value?.clear()
   } finally {
     isAdding.value = false
   }
@@ -617,10 +612,9 @@ const addingPodcastUrls = shallowRef(new Set())
  * @param {string} url
  */
 async function followPodcast(url) {
-  if (addingPodcastUrls.value.has(url)) return
   addingPodcastUrls.value = new Set([...addingPodcastUrls.value, url])
   try {
-    await addFeed(url)
+    await followRssFeed(url, t)
   } finally {
     addingPodcastUrls.value = new Set([...addingPodcastUrls.value].filter(adding => adding !== url))
   }
@@ -638,14 +632,6 @@ async function addFeedFromPrompt(url) {
   // The dialog couldn't return focus to the button that opened it, which is disabled while the feed loads
   await nextTick()
   if (document.activeElement === document.body) feedInput.value?.focus()
-}
-
-/**
- * @param {string} text
- * @returns {Promise<boolean>} whether the feed is followed now
- */
-function addFeed(text) {
-  return followRssFeed(text, t)
 }
 
 const retryingFeedUrls = shallowRef(new Set())
@@ -705,7 +691,7 @@ async function importOpml() {
     return [...followed, ...added]
   })
   if (saved === false) {
-    showFeedsNotSavedToast()
+    showFeedsNotSavedToast(t)
     return
   }
   const messages = [
@@ -743,4 +729,5 @@ async function exportOpml() {
 
 </script>
 
+<style scoped src="../../FtInput/fieldProgress.css" />
 <style scoped src="./RssFeedSettings.css" />

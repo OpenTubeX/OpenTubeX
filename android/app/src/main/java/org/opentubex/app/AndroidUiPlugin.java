@@ -3,7 +3,6 @@ package org.opentubex.app;
 import android.app.Activity;
 import android.app.PictureInPictureParams;
 import android.app.UiModeManager;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Rect;
@@ -31,7 +30,6 @@ import android.view.InputDevice;
 import android.view.OrientationEventListener;
 import android.view.Surface;
 
-import androidx.annotation.RequiresApi;
 import androidx.webkit.WebViewCompat;
 import androidx.webkit.WebViewFeature;
 
@@ -42,6 +40,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.util.Collections;
+import java.util.function.Predicate;
 
 @CapacitorPlugin(name = "AndroidUi")
 public class AndroidUiPlugin extends Plugin {
@@ -69,7 +68,7 @@ public class AndroidUiPlugin extends Plugin {
     private TelephonyManager roamingTelephonyManager;
     private int roamingSubscriptionId = SubscriptionManager.INVALID_SUBSCRIPTION_ID;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    private InputManager.InputDeviceListener gamepadListener;
+    private InputManager.InputDeviceListener inputDeviceListener;
     // Written on the main looper, read on the plugin thread.
     private volatile boolean gamepadConnected;
     private final Runnable applyPictureInPictureActions = this::applyPictureInPictureActions;
@@ -112,24 +111,24 @@ public class AndroidUiPlugin extends Plugin {
 
         // Listening for gamepads makes Chromium poll them 60 times a second, so
         // the page only listens while one is connected.
-        gamepadListener = new InputManager.InputDeviceListener() {
+        inputDeviceListener = new InputManager.InputDeviceListener() {
             @Override
             public void onInputDeviceAdded(int deviceId) {
-                updateGamepadConnected();
+                onInputDevicesChanged();
             }
 
             @Override
             public void onInputDeviceRemoved(int deviceId) {
-                updateGamepadConnected();
+                onInputDevicesChanged();
             }
 
             @Override
             public void onInputDeviceChanged(int deviceId) {
-                updateGamepadConnected();
+                onInputDevicesChanged();
             }
         };
         getContext().getSystemService(InputManager.class)
-            .registerInputDeviceListener(gamepadListener, new Handler(Looper.getMainLooper()));
+            .registerInputDeviceListener(inputDeviceListener, new Handler(Looper.getMainLooper()));
         // Read the state after registering, so no change falls between the two.
         gamepadConnected = hasGamepad();
     }
@@ -160,6 +159,21 @@ public class AndroidUiPlugin extends Plugin {
         }
     }
 
+    private void onInputDevicesChanged() {
+        updateGamepadConnected();
+        notifyHardwareKeyboard();
+    }
+
+    @Override
+    protected void handleOnConfigurationChanged(Configuration newConfig) {
+        super.handleOnConfigurationChanged(newConfig);
+        notifyHardwareKeyboard();
+    }
+
+    private void notifyHardwareKeyboard() {
+        getBridge().triggerWindowJSEvent("opentubex:hardware-keyboard", "{\"attached\":" + hasHardwareKeyboard() + "}");
+    }
+
     private void updateGamepadConnected() {
         boolean connected = hasGamepad();
         if (connected == gamepadConnected) return;
@@ -188,12 +202,14 @@ public class AndroidUiPlugin extends Plugin {
     }
 
     private boolean hasGamepad() {
+        return hasInputDevice(device -> isGamepadDevice(device.getName(), device.getSources()));
+    }
+
+    private boolean hasInputDevice(Predicate<InputDevice> matches) {
         InputManager inputManager = getContext().getSystemService(InputManager.class);
         for (int deviceId : inputManager.getInputDeviceIds()) {
             InputDevice device = inputManager.getInputDevice(deviceId);
-            if (device != null && isGamepadDevice(device.getName(), device.getSources())) {
-                return true;
-            }
+            if (device != null && matches.test(device)) return true;
         }
         return false;
     }
@@ -418,9 +434,7 @@ public class AndroidUiPlugin extends Plugin {
     /** The device's language, which navigator.language stops reporting once the app has its own. */
     @PluginMethod
     public void getSystemLocale(PluginCall call) {
-        JSObject result = new JSObject();
-        result.put("locale", AppLocale.systemLocales(getContext()).get(0).toLanguageTag());
-        call.resolve(result);
+        call.resolve(new JSObject().put("locale", AppLocale.systemLocales(getContext()).get(0).toLanguageTag()));
     }
 
     /** Native strings follow the app's language; an empty locale follows the device's. */
@@ -468,14 +482,6 @@ public class AndroidUiPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void getPictureInPictureSupport(PluginCall call) {
-        JSObject result = new JSObject();
-        result.put("supported", supportsPictureInPicture());
-        result.put("automaticSupported", Build.VERSION.SDK_INT >= Build.VERSION_CODES.S);
-        call.resolve(result);
-    }
-
-    @PluginMethod
     public void isLauncherReturnInProgress(PluginCall call) {
         call.resolve(new JSObject().put("inProgress", LauncherActivity.isReturningToApp()));
     }
@@ -504,12 +510,8 @@ public class AndroidUiPlugin extends Plugin {
                 return;
             }
             try {
-                boolean entered = PictureInPicture.enter(
-                    getActivity(),
-                    pictureInPictureAspectRatio,
-                    false,
-                    pictureInPictureSourceRect
-                );
+                boolean entered = getActivity().enterPictureInPictureMode(
+                    pictureInPictureParams(pictureInPictureAspectRatio, false, pictureInPictureSourceRect));
                 if (entered) {
                     call.resolve();
                 } else {
@@ -531,12 +533,7 @@ public class AndroidUiPlugin extends Plugin {
         getActivity().runOnUiThread(() -> {
             if (supportsPictureInPicture()) {
                 updateSourceRect(call);
-                if (!PictureInPicture.configure(
-                    getActivity(),
-                    pictureInPictureAspectRatio,
-                    autoPictureInPictureEnabled && pictureInPictureSourceRect != null,
-                    pictureInPictureSourceRect
-                )) {
+                if (!configurePictureInPicture()) {
                     call.reject("Android rejected the Picture-in-Picture settings");
                     return;
                 }
@@ -550,8 +547,7 @@ public class AndroidUiPlugin extends Plugin {
         getActivity().runOnUiThread(() -> {
             if (supportsPictureInPicture() && !getActivity().isInPictureInPictureMode()) {
                 updateSourceRect(call);
-                if (!PictureInPicture.configure(getActivity(), pictureInPictureAspectRatio,
-                    autoPictureInPictureEnabled && pictureInPictureSourceRect != null, pictureInPictureSourceRect)) {
+                if (!configurePictureInPicture()) {
                     call.reject("Android rejected the Picture-in-Picture settings");
                     return;
                 }
@@ -675,38 +671,16 @@ public class AndroidUiPlugin extends Plugin {
 
     @PluginMethod
     public void getHardwareKeyboardState(PluginCall call) {
-        JSObject result = new JSObject();
-        result.put("attached", hasHardwareKeyboard());
-        call.resolve(result);
+        call.resolve(new JSObject().put("attached", hasHardwareKeyboard()));
     }
 
     @PluginMethod
     public void getDeviceArchitecture(PluginCall call) {
-        JSObject result = new JSObject();
-        result.put(
-            "architecture",
-            Build.SUPPORTED_ABIS.length == 0 ? "" : Build.SUPPORTED_ABIS[0]
-        );
-        call.resolve(result);
+        call.resolve(new JSObject().put("architecture", Build.SUPPORTED_ABIS.length == 0 ? "" : Build.SUPPORTED_ABIS[0]));
     }
 
-    public boolean hasHardwareKeyboard() {
-        InputManager inputManager = (InputManager) getContext()
-            .getSystemService(Context.INPUT_SERVICE);
-        for (int deviceId : inputManager.getInputDeviceIds()) {
-            InputDevice device = inputManager.getInputDevice(deviceId);
-            if (isHardwareKeyboardDevice(device)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    static boolean isHardwareKeyboardDevice(InputDevice device) {
-        return device != null && isHardwareKeyboardDevice(
-            device.isVirtual(),
-            device.getKeyboardType()
-        );
+    private boolean hasHardwareKeyboard() {
+        return hasInputDevice(device -> isHardwareKeyboardDevice(device.isVirtual(), device.getKeyboardType()));
     }
 
     static boolean isHardwareKeyboardDevice(boolean virtual, int keyboardType) {
@@ -736,8 +710,8 @@ public class AndroidUiPlugin extends Plugin {
         surface().showVideoOnly();
         boolean entered = false;
         try {
-            entered = PictureInPicture.enter(getActivity(), pictureInPictureAspectRatio, false,
-                pictureInPictureSourceRect);
+            entered = getActivity().enterPictureInPictureMode(
+                pictureInPictureParams(pictureInPictureAspectRatio, false, pictureInPictureSourceRect));
         } finally {
             if (!entered) {
                 cancelPictureInPictureEntry();
@@ -819,8 +793,7 @@ public class AndroidUiPlugin extends Plugin {
     private void applyPictureInPictureActions() {
         if (!supportsPictureInPicture() || getActivity().isFinishing() || getActivity().isDestroyed()) return;
         // A rejected update keeps the previous controls until the next playback change.
-        PictureInPicture.configure(getActivity(), pictureInPictureAspectRatio,
-            autoPictureInPictureEnabled && pictureInPictureSourceRect != null, pictureInPictureSourceRect);
+        configurePictureInPicture();
     }
 
     @Override
@@ -831,13 +804,12 @@ public class AndroidUiPlugin extends Plugin {
         getContext().getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkStateCallback);
         mainHandler.removeCallbacksAndMessages(null);
         if (roamingTelephonyManager != null) roamingTelephonyManager.listen(roamingListener, PhoneStateListener.LISTEN_NONE);
-        getContext().getSystemService(InputManager.class).unregisterInputDeviceListener(gamepadListener);
+        getContext().getSystemService(InputManager.class).unregisterInputDeviceListener(inputDeviceListener);
         super.handleOnDestroy();
     }
 
     private boolean supportsPictureInPicture() {
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            getContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
+        return getContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE);
     }
 
     private void updateAspectRatio(PluginCall call) {
@@ -851,42 +823,30 @@ public class AndroidUiPlugin extends Plugin {
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
-    private static final class PictureInPicture {
-        private PictureInPicture() {}
+    /** @return false when Android rejects the settings, such as when it rate-limits aspect-ratio changes */
+    private boolean configurePictureInPicture() {
+        try {
+            getActivity().setPictureInPictureParams(pictureInPictureParams(pictureInPictureAspectRatio,
+                autoPictureInPictureEnabled && pictureInPictureSourceRect != null, pictureInPictureSourceRect));
+            return true;
+        } catch (IllegalStateException error) {
+            // The activity can close before a queued request runs. It has no
+            // Picture-in-Picture settings left to update then.
+            return getActivity().isFinishing() || getActivity().isDestroyed();
+        }
+    }
 
-        static boolean enter(Activity activity, Rational aspectRatio, boolean automatic, Rect sourceRect) {
-            return activity.enterPictureInPictureMode(buildParams(aspectRatio, automatic, sourceRect));
+    static PictureInPictureParams pictureInPictureParams(Rational aspectRatio, boolean automatic, Rect sourceRect) {
+        PictureInPictureParams.Builder builder = new PictureInPictureParams.Builder()
+            .setAspectRatio(aspectRatio)
+            .setSourceRectHint(sourceRect)
+            .setActions(PictureInPictureActions.get());
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            builder.setAutoEnterEnabled(automatic);
+            builder.setSeamlessResizeEnabled(true);
         }
 
-        /** @return false when Android rejects the settings, such as when it rate-limits aspect-ratio changes */
-        static boolean configure(Activity activity, Rational aspectRatio, boolean automatic, Rect sourceRect) {
-            try {
-                activity.setPictureInPictureParams(buildParams(aspectRatio, automatic, sourceRect));
-                return true;
-            } catch (IllegalStateException error) {
-                // The activity can close before a queued request runs. It has no
-                // Picture-in-Picture settings left to update then.
-                return activity.isFinishing() || activity.isDestroyed();
-            }
-        }
-
-        private static PictureInPictureParams buildParams(
-            Rational aspectRatio,
-            boolean automatic,
-            Rect sourceRect
-        ) {
-            PictureInPictureParams.Builder builder = new PictureInPictureParams.Builder()
-                .setAspectRatio(aspectRatio)
-                .setSourceRectHint(sourceRect)
-                .setActions(PictureInPictureActions.get());
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                builder.setAutoEnterEnabled(automatic);
-                builder.setSeamlessResizeEnabled(true);
-            }
-
-            return builder.build();
-        }
+        return builder.build();
     }
 }

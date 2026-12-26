@@ -1,10 +1,8 @@
 <template>
   <div class="settingsCategory">
-    <div class="focusPanel">
-      <DistractionSettings v-if="activeTab === 'distraction'" />
-      <DigitalWellbeingSettings v-else-if="activeTab === 'wellbeing'" />
-      <ParentalControlSettings v-else />
-    </div>
+    <DistractionSettings v-if="activeTab === 'distraction'" />
+    <DigitalWellbeingSettings v-else-if="activeTab === 'wellbeing'" />
+    <ParentalControlSettings v-else />
   </div>
 </template>
 
@@ -21,9 +19,3 @@ defineProps({
   }
 })
 </script>
-
-<style scoped>
-.focusPanel {
-  min-inline-size: 0;
-}
-</style>

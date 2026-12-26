@@ -51,18 +51,32 @@ export function prepareForTabOrganizer() {
   cache.invalidate()
 }
 
-export function initializeCapacitorTabPreviews(store, pageSwipe, tabsReady = Promise.resolve(), isTabLoading = () => false, getHiddenTabs = () => []) {
+/**
+ * Starts the previews of the app's tabs, which pause while the header's page
+ * swipe or the tab organizer pull runs or prewarms, and skip loading tabs.
+ * @param {import('vuex').Store} store
+ * @param {object} gestures
+ * @param {import('vue').Ref<object | null>} gestures.pageSwipe
+ * @param {import('vue').Ref<boolean>} gestures.organizerSwipeActive
+ * @param {import('vue').Ref<boolean>} gestures.organizerPrewarming
+ * @param {Promise<void>} tabsReady
+ * @param {{ isTabLoading: (tabId: string) => boolean }} navigation
+ * @param {() => object[]} getHiddenTabs tabs that turning tabs off hid, which keep their previews
+ * @returns {() => void} stops the previews
+ */
+export function initializeCapacitorTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation, getHiddenTabs) {
   if (!process.env.IS_CAPACITOR || !Capacitor.isPluginAvailable('Screenshot')) return () => {}
   let disposed = false
+  const swiping = computed(() => pageSwipe.value !== null || organizerSwipeActive.value || organizerPrewarming.value)
   const getOpenTabs = () => [...store.getters.getTabs, ...getHiddenTabs()]
-  const canCapture = () => !pageSwipe.value && canCaptureCapacitorTab(store.getters, !isAppHidden()) && !hasVisibleOverlay()
+  const canCapture = () => !swiping.value && canCaptureCapacitorTab(store.getters, !isAppHidden()) && !hasVisibleOverlay()
   const captureCurrent = async () => {
     clearTimeout(timer)
     capturePending = false
     if (!canCapture()) return
     // Page loaders do not mark mobile tabs as loading. Keep the last-seen
     // preview until the spinner is gone instead of capturing a blank page.
-    if (isTabLoading(store.getters.getPresentedTabId)) {
+    if (navigation.isTabLoading(store.getters.getPresentedTabId)) {
       capturePending = true
       timer = setTimeout(captureCurrent, 600)
       return
@@ -76,7 +90,7 @@ export function initializeCapacitorTabPreviews(store, pageSwipe, tabsReady = Pro
     timer = setTimeout(captureCurrent, 600)
   }
   // Invalidate before the pages move, including a swipe cancelled on the same tab.
-  const stopSwipe = watch(() => !!pageSwipe.value, schedule, { flush: 'sync' })
+  const stopSwipe = watch(swiping, schedule, { flush: 'sync' })
   const stopEnabled = watch(() => store.getters.getShowTabPreviews, () => {
     if (store.getters.getShowTabPreviews) return
     discardPreviews()
@@ -138,29 +152,6 @@ export function initializeCapacitorTabPreviews(store, pageSwipe, tabsReady = Pro
     document.removeEventListener('visibilitychange', schedule)
     window.removeEventListener('resize', schedule)
   }
-}
-
-/**
- * Starts the previews of the app's tabs, which pause while the header's page
- * swipe or the tab organizer pull runs or prewarms, and skip loading tabs.
- * @param {import('vuex').Store} store
- * @param {object} gestures
- * @param {import('vue').Ref<object | null>} gestures.pageSwipe
- * @param {import('vue').Ref<boolean>} gestures.organizerSwipeActive
- * @param {import('vue').Ref<boolean>} gestures.organizerPrewarming
- * @param {Promise<void>} tabsReady
- * @param {{ isTabLoading: (tabId: string) => boolean }} navigation
- * @param {() => object[]} [getHiddenTabs] tabs that turning tabs off hid, which keep their previews
- * @returns {() => void} stops the previews
- */
-export function initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation, getHiddenTabs) {
-  return initializeCapacitorTabPreviews(
-    store,
-    computed(() => pageSwipe.value || organizerSwipeActive.value || organizerPrewarming.value),
-    tabsReady,
-    tabId => navigation.isTabLoading(tabId),
-    getHiddenTabs
-  )
 }
 
 /**

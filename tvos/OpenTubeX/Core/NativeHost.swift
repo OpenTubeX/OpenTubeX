@@ -16,9 +16,9 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     private let files: CoreFiles
     private var timers: [Int: DispatchWorkItem] = [:]
     private var nextTimer = 1
-    private var requests: [Int: URLSessionTask] = [:]
+    private var requests: [String: URLSessionTask] = [:]
     /// The `redirect` mode of each request, by task.
-    private var redirectModes: [Int: String] = [:]
+    private var redirectModes: [String: String] = [:]
     private let logger = Logger(subsystem: "org.opentubex.tv", category: "core")
     private lazy var session: URLSession = {
         // Like the other apps' API requests: no cookies or cache, so YouTube never
@@ -28,7 +28,6 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         configuration.httpCookieAcceptPolicy = .never
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
-        configuration.timeoutIntervalForRequest = 30
         return URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
     }()
 
@@ -93,9 +92,8 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             self?.request(request, body: body, callback: callback)
         }
         set("request", request)
-        let cancelRequest: @convention(block) (Int) -> Void = { [weak self] id in
-            self?.redirectModes.removeValue(forKey: id)
-            self?.requests.removeValue(forKey: id)?.cancel()
+        let cancelRequest: @convention(block) (String) -> Void = { [weak self] id in
+            self?.requests[id]?.cancel()
         }
         set("cancelRequest", cancelRequest)
 
@@ -247,11 +245,11 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         }
         set("aesGcm", aesGcm)
 
-        let transformCompression: @convention(block) (String, Bool, JSValue) -> JSValue = { [weak self] format, compress, value in
+        let transformCompression: @convention(block) (Bool, JSValue) -> JSValue = { [weak self] compress, value in
             guard let self else { return JSValue() }
             do {
                 let input = data(value) ?? Data()
-                return bytes(try compress ? Zlib.compress(input, format: format) : Zlib.decompress(input, format: format))
+                return bytes(try compress ? Zlib.compress(input) : Zlib.decompress(input))
             } catch {
                 throwError("\(error)")
                 return JSValue(undefinedIn: context)
@@ -273,18 +271,10 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
             do { try self?.files.write(name, contents) } catch { self?.throwError("\(error)") }
         }
         set("writeFile", writeFile)
-        let appendFile: @convention(block) (String, String) -> Void = { [weak self] name, contents in
-            do { try self?.files.append(name, contents) } catch { self?.throwError("\(error)") }
-        }
-        set("appendFile", appendFile)
         let removeFile: @convention(block) (String) -> Void = { [weak self] name in
             do { try self?.files.remove(name) } catch { self?.throwError("\(error)") }
         }
         set("removeFile", removeFile)
-        let fileExists: @convention(block) (String) -> Bool = { [weak self] name in
-            (try? self?.files.read(name)) != nil
-        }
-        set("fileExists", fileExists)
         let readResource: @convention(block) (String) -> Any = { path in
             // Only files inside the app's static folder, such as locales/de.json
             guard let base = Bundle.main.resourceURL?.appendingPathComponent("static", isDirectory: true),
@@ -363,15 +353,18 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     // MARK: HTTP
 
     private func request(_ request: JSValue, body: JSValue, callback: JSValue) {
-        guard let id = request.objectForKeyedSubscript("id")?.toNumber()?.intValue,
+        guard let id = request.objectForKeyedSubscript("id")?.toString(),
               let raw = request.objectForKeyedSubscript("url")?.toString(), let url = URL(string: raw),
               ["https", "http"].contains(url.scheme?.lowercased()) else {
             callback.call(withArguments: ["Invalid request", NSNull(), NSNull()])
             return
         }
-        var urlRequest = URLRequest(url: url)
+        var urlRequest = URLRequest(url: url, timeoutInterval: 30)
         urlRequest.httpMethod = request.objectForKeyedSubscript("method")?.toString() ?? "GET"
         urlRequest.httpShouldHandleCookies = false
+        if let timeout = request.objectForKeyedSubscript("timeout"), timeout.isNumber {
+            urlRequest.timeoutInterval = timeout.toDouble() / 1000
+        }
         for pair in request.objectForKeyedSubscript("headers")?.toArray() ?? [] {
             guard let pair = pair as? [Any], pair.count == 2, let name = pair[0] as? String, let value = pair[1] as? String else { continue }
             urlRequest.addValue(value, forHTTPHeaderField: name)
@@ -405,7 +398,7 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
                 callback.call(withArguments: [NSNull(), head, self.bytes(data ?? Data())])
             }
         }
-        task.taskDescription = String(id)
+        task.taskDescription = id
         requests[id] = task
         redirectModes[id] = request.objectForKeyedSubscript("redirect")?.toString() ?? "follow"
         task.resume()
@@ -414,7 +407,7 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
         queue.async {
-            let mode = task.taskDescription.flatMap(Int.init).flatMap { self.redirectModes[$0] } ?? "follow"
+            let mode = task.taskDescription.flatMap { self.redirectModes[$0] } ?? "follow"
             switch mode {
             // The response then is the redirect itself, which fetch's `manual` mode returns.
             case "manual": completionHandler(nil)
@@ -450,7 +443,7 @@ final class CoreFiles {
 
     private func url(_ name: String) throws -> URL {
         guard name.range(of: "^[A-Za-z0-9_.-]+$", options: .regularExpression) != nil, !name.hasPrefix(".") else {
-            throw CoreRuntime.CoreError(message: "Invalid file name", code: nil)
+            throw CoreRuntime.CoreError(message: "Invalid file name")
         }
         return directory.appendingPathComponent(name)
     }
@@ -463,15 +456,6 @@ final class CoreFiles {
 
     func write(_ name: String, _ contents: String) throws {
         try Data(contents.utf8).write(to: url(name), options: .atomic)
-    }
-
-    func append(_ name: String, _ contents: String) throws {
-        let url = try url(name)
-        guard FileManager.default.fileExists(atPath: url.path) else { return try write(name, contents) }
-        let handle = try FileHandle(forWritingTo: url)
-        defer { try? handle.close() }
-        try handle.seekToEnd()
-        try handle.write(contentsOf: Data(contents.utf8))
     }
 
     func remove(_ name: String) throws {

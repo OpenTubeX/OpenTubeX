@@ -267,11 +267,11 @@ import { useI18n } from 'vue-i18n'
 import { profileMenuDescription } from '../../helpers/profileSwitching'
 import store from '../../store/index'
 import { normalizeTabBarPosition, TAB_BAR_POSITIONS } from '../../constants/tabBarPosition'
-import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { placePopup } from '../../helpers/popupPlacement'
 import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 import { useLandingPageOptions } from '../../composables/useLandingPageOptions'
+import { useQualityOptions } from '../../composables/useQualityOptions'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { enabledPlatforms, setEnabledPlatforms } from '../../helpers/enabledPlatforms'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
@@ -392,7 +392,6 @@ async function showSubpage(scrollTop) {
   heading?.focus()
 }
 
-const RESOLUTION_VALUES = ['2160', '1440', '1080', '720', '480', '360', '240', '144']
 const PLATFORM_IDS = PLATFORM_METADATA.map(platform => platform.id)
 const PLATFORM_NAMES = PLATFORM_METADATA.map(platform => platform.name)
 const PLATFORM_CHIP_ICONS = PLATFORM_METADATA.map(platform => PLATFORM_ICONS[platform.id])
@@ -485,19 +484,7 @@ const tabBarPositionNames = computed(() => [
   t('Settings.Theme Settings.Tab Layout.Vertical Right')
 ])
 const tabBarPosition = computed(() => normalizeTabBarPosition(store.getters.getTabBarPosition))
-const autoQualityAvailable = computed(() => playbackEngineSupportsAutoQuality(store.getters.getVideoPlaybackEngine, store.getters.getBuiltInStreams))
-const qualityValues = computed(() => autoQualityAvailable.value ? [...RESOLUTION_VALUES, 'auto'] : RESOLUTION_VALUES)
-const qualityNames = computed(() => [
-  t('Settings.Player Settings.Default Quality.4k'),
-  t('Settings.Player Settings.Default Quality.1440p'),
-  t('Settings.Player Settings.Default Quality.1080p'),
-  t('Settings.Player Settings.Default Quality.720p'),
-  t('Settings.Player Settings.Default Quality.480p'),
-  t('Settings.Player Settings.Default Quality.360p'),
-  t('Settings.Player Settings.Default Quality.240p'),
-  t('Settings.Player Settings.Default Quality.144p'),
-  ...(autoQualityAvailable.value ? [t('Settings.Player Settings.Default Quality.Auto')] : [])
-])
+const { qualityNames, qualityValues, defaultQuality } = useQualityOptions()
 const { landingPageNames, landingPageValues, landingPageIcons } = useLandingPageOptions()
 const landingPage = computed(() => store.getters.getLandingPage)
 const regionNames = computed(() => store.getters.getRegionNames)
@@ -532,11 +519,6 @@ const playbackToggles = computed(() => [
 const usedPlatforms = computed({
   get: () => enabledPlatforms.value.map(platform => platform.id),
   set: setEnabledPlatforms
-})
-
-const defaultQuality = computed(() => {
-  const value = store.getters.getDefaultQuality
-  return value === 'auto' && !autoQualityAvailable.value ? getAutoQualityFallback() : value
 })
 
 // The tabs step highlights the tab bar, which moves when its layout changes.

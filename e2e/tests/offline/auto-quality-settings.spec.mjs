@@ -1,4 +1,4 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { openSelect, test, expect, goTo } from '../../helpers/app.mjs'
 
 async function openDefaultQualitySelect(page) {
   await goTo(page, 'settings')
@@ -6,7 +6,7 @@ async function openDefaultQualitySelect(page) {
 
   return page.locator('[data-section="playback"] .select')
     .filter({ hasText: 'Default quality' })
-    .locator('select')
+    .locator('.select-text')
 }
 
 test.describe('auto quality setting', () => {
@@ -25,8 +25,10 @@ test.describe('auto quality setting', () => {
       const defaultQuality = await openDefaultQualitySelect(page)
 
       // Which one depends on the screen size
-      await expect(defaultQuality).toHaveValue(/^\d+$/)
-      await expect(defaultQuality.locator('option[value="auto"]')).toHaveCount(0)
+      await expect(defaultQuality).toHaveAttribute('data-value', /^\d+$/)
+      const qualities = await openSelect(defaultQuality)
+      await expect(qualities.locator('[data-value="720"]')).toBeVisible()
+      await expect(qualities.locator('[data-value="auto"]')).toHaveCount(0)
     })
   })
 })

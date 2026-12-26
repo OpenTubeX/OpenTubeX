@@ -17,7 +17,6 @@ import java.io.File;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -30,7 +29,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public final class SubscriptionRefreshWorker extends Worker {
@@ -60,11 +58,6 @@ public final class SubscriptionRefreshWorker extends Worker {
     /** How the refresh of one feed type ended. An unfinished one continues from its checkpoint. */
     private enum Outcome { REFRESHED, FAILED, UNFINISHED, CANCELLED }
 
-    @FunctionalInterface
-    interface ProfileCompletionWriter {
-        void write(SubscriptionRefreshConfiguration.Feed profileFeed) throws Exception;
-    }
-
     public SubscriptionRefreshWorker(@NonNull Context context, @NonNull WorkerParameters parameters) {
         super(context, parameters);
     }
@@ -88,8 +81,8 @@ public final class SubscriptionRefreshWorker extends Worker {
                 .cancel(SubscriptionRefreshNotification.NOTIFICATION_ID);
         } else if (rendererSnapshot() != null) {
             SubscriptionRefreshState.Snapshot state = rendererSnapshot();
-            service.putExtra("token", state.token).putExtra("title", state.title)
-                .putExtra("cancelLabel", state.cancelLabel);
+            service.putExtra("token", state.token()).putExtra("title", state.title())
+                .putExtra("cancelLabel", state.cancelLabel());
             try {
                 if (!SubscriptionRefreshService.start(context, service)) {
                     Log.w(LOG_TAG, "Android declined the subscription refresh service");
@@ -123,30 +116,30 @@ public final class SubscriptionRefreshWorker extends Worker {
     }
 
     private static synchronized void publishNotification(Context context, SubscriptionRefreshState.Snapshot snapshot) {
-        if (!SubscriptionRefreshCoordinator.isCurrent(snapshot.token) ||
-            SubscriptionRefreshCoordinator.isCancelled(snapshot.token)) return;
-        SubscriptionRefreshCoordinator.setProgress(snapshot.token, snapshot.progress);
+        if (!SubscriptionRefreshCoordinator.isCurrent(snapshot.token()) ||
+            SubscriptionRefreshCoordinator.isCancelled(snapshot.token())) return;
+        SubscriptionRefreshCoordinator.setProgress(snapshot.token(), snapshot.progress());
         lastNotificationSnapshot = snapshot;
         if (AppVisibility.isVisible()) return;
         context.getSystemService(NotificationManager.class).notify(
             SubscriptionRefreshNotification.NOTIFICATION_ID,
             SubscriptionRefreshNotification.build(
                 context,
-                snapshot.token,
-                snapshot.title,
-                snapshot.cancelLabel,
-                snapshot.progress
+                snapshot.token(),
+                snapshot.title(),
+                snapshot.cancelLabel(),
+                snapshot.progress()
             )
         );
     }
 
     static synchronized boolean finish(Context context, String token) {
         boolean finished = STATE.finish(token);
-        if (SubscriptionRefreshCoordinator.finish(token)) lastNotificationSnapshot = null;
-        if (finished) {
-            NotificationManager notifications = context.getSystemService(NotificationManager.class);
-            notifications.cancel(SubscriptionRefreshNotification.NOTIFICATION_ID);
+        if (SubscriptionRefreshCoordinator.finish(token)) {
+            lastNotificationSnapshot = null;
             SubscriptionRefreshService.stopIfStarted(context);
+            context.getSystemService(NotificationManager.class)
+                .cancel(SubscriptionRefreshNotification.NOTIFICATION_ID);
         }
         return finished;
     }
@@ -170,23 +163,9 @@ public final class SubscriptionRefreshWorker extends Worker {
         }
     }
 
-    static synchronized void completeWorker(Context context, String token) {
-        STATE.finish(token);
-        if (SubscriptionRefreshCoordinator.finish(token)) {
-            lastNotificationSnapshot = null;
-            SubscriptionRefreshService.stopIfStarted(context);
-            context.getSystemService(NotificationManager.class)
-                .cancel(SubscriptionRefreshNotification.NOTIFICATION_ID);
-        }
-    }
-
     @NonNull
     @Override
     public Result doWork() {
-        return doScheduledWork();
-    }
-
-    private Result doScheduledWork() {
         Context context = getApplicationContext();
         // Android freezes the hidden app between jobs, so a server may have closed
         // kept-alive connections unseen. Requests would reuse their relay tunnels
@@ -223,7 +202,7 @@ public final class SubscriptionRefreshWorker extends Worker {
                 cancelled |= outcome == Outcome.CANCELLED;
             }
         } finally {
-            completeWorker(context, token);
+            finish(context, token);
             SubscriptionRefreshScheduler.reconcile(context);
         }
         return Result.success();
@@ -243,11 +222,7 @@ public final class SubscriptionRefreshWorker extends Worker {
         }
 
         SubscriptionRefreshCoordinator.update(token, feedType, 0);
-        int completed = 0;
-        int failed = 0;
-        Set<String> failedProfileIds = new LinkedHashSet<>();
-        SubscriptionRefreshNotificationProgress notificationProgress =
-            new SubscriptionRefreshNotificationProgress();
+        int notifiedProgress = 0;
         ExecutorService fetches = Executors.newFixedThreadPool(FETCH_CONCURRENCY);
         // Channels whose last Shorts refresh found none, so their Shorts tab is
         // asked before the RSS feed and playlist, which are missing for them
@@ -266,12 +241,7 @@ public final class SubscriptionRefreshWorker extends Worker {
             );
             // Channels that failed once are fetched again after the others, so
             // errors that go away on their own, such as HTTP 404 or 500, aren't listed
-            List<String> retryChannelIds = new ArrayList<>(checkpoint.retryChannelIds);
-            orderedChannelIds.addAll(retryChannelIds);
-            Map<String, JSONObject> pendingRetryFailures = new LinkedHashMap<>(checkpoint.pendingRetryFailures);
-            completed = checkpoint.completed;
-            failed = checkpoint.failed;
-            failedProfileIds.addAll(checkpoint.failedProfileIds);
+            orderedChannelIds.addAll(checkpoint.retryChannelIds);
             // A periodic job may recreate the process while the app is closed, where
             // Android does not allow starting WorkManager's foreground service. Keep
             // the durable work owned by JobScheduler and make its progress visible
@@ -281,7 +251,7 @@ public final class SubscriptionRefreshWorker extends Worker {
                     token,
                     feed.title,
                     feed.cancelLabel,
-                    channelIds.isEmpty() ? 100 : (int) Math.round((completed + failed) * 100.0 / channelIds.size())
+                    channelIds.isEmpty() ? 100 : (int) Math.round((checkpoint.completed + checkpoint.failed) * 100.0 / channelIds.size())
                 )
             );
 
@@ -310,7 +280,7 @@ public final class SubscriptionRefreshWorker extends Worker {
                 Exception fetchError = null;
                 while (payload == null && fetchError == null) {
                     if (SubscriptionRefreshCoordinator.isCancelled(token)) {
-                        recordPendingRetryFailures(context, feeds, feedType, pendingRetryFailures);
+                        recordPendingRetryFailures(context, feeds, feedType, checkpoint.pendingRetryFailures);
                         checkpoint.clear();
                         return Outcome.CANCELLED;
                     }
@@ -328,7 +298,7 @@ public final class SubscriptionRefreshWorker extends Worker {
                     }
                 }
                 // The retry's own result replaces the first failure
-                if (index >= firstPassCount) pendingRetryFailures.remove(channelId);
+                if (index >= firstPassCount) checkpoint.pendingRetryFailures.remove(channelId);
                 try {
                     if (fetchError != null) throw fetchError;
                     if (channelsWithoutShorts != null && (SubscriptionRefreshHttpClient.hasNoEntries(payload)
@@ -352,7 +322,7 @@ public final class SubscriptionRefreshWorker extends Worker {
                             );
                             stored = true;
                         } catch (Exception error) {
-                            failedProfileIds.add(profileId);
+                            checkpoint.failedProfileIds.add(profileId);
                             recordFailure(
                                 context,
                                 Collections.singletonList(profileId),
@@ -368,24 +338,24 @@ public final class SubscriptionRefreshWorker extends Worker {
                         if (BuildConfig.BUNDLES_YT_DLP) try { YtDlpDownloads.get(context).discover(channelId, feedType, payload); }
                         catch (Exception error) { android.util.Log.w("OpenTubeXYtDlp", "Unable to queue automatic downloads", error); }
                         AutomaticThumbnails.saveLater(context, feed, channelId, payload);
-                        completed++;
+                        checkpoint.completed++;
                     } else {
-                        failed++;
+                        checkpoint.failed++;
                     }
                 } catch (Exception error) {
                     if (index < firstPassCount) {
-                        retryChannelIds.add(channelId);
+                        checkpoint.retryChannelIds.add(channelId);
                         orderedChannelIds.add(channelId);
                         // Listed if the retry doesn't run because the refresh is cancelled
                         SubscriptionRefreshRequestDiagnostic diagnostic = logFailure(feedType, "Subscription backend", error);
-                        pendingRetryFailures.put(channelId, new JSONObject()
+                        checkpoint.pendingRetryFailures.put(channelId, new JSONObject()
                             .put("diagnostic", diagnostic.toJson())
                             .put("unavailable", isUnavailable(error)));
-                        checkpoint.save(index + 1, completed, failed, failedProfileIds, retryChannelIds, pendingRetryFailures);
+                        checkpoint.save(index + 1);
                         continue;
                     }
-                    failed++;
-                    failedProfileIds.addAll(profileIds);
+                    checkpoint.failed++;
+                    checkpoint.failedProfileIds.addAll(profileIds);
                     recordFailure(
                         context,
                         profileIds,
@@ -396,9 +366,10 @@ public final class SubscriptionRefreshWorker extends Worker {
                     );
                 }
 
-                checkpoint.save(index + 1, completed, failed, failedProfileIds, retryChannelIds, pendingRetryFailures);
-                int progress = total == 0 ? 100 : (int) Math.round((completed + failed) * 100.0 / total);
-                if (notificationProgress.advanceTo(progress)) {
+                checkpoint.save(index + 1);
+                int progress = total == 0 ? 100 : (int) Math.round((checkpoint.completed + checkpoint.failed) * 100.0 / total);
+                if (progress != notifiedProgress) {
+                    notifiedProgress = progress;
                     publishNotification(context,
                         new SubscriptionRefreshState.Snapshot(
                             token,
@@ -411,47 +382,30 @@ public final class SubscriptionRefreshWorker extends Worker {
             }
 
             if (SubscriptionRefreshCoordinator.isCancelled(token)) {
-                recordPendingRetryFailures(context, feeds, feedType, pendingRetryFailures);
+                recordPendingRetryFailures(context, feeds, feedType, checkpoint.pendingRetryFailures);
                 checkpoint.clear();
                 return Outcome.CANCELLED;
             }
             if (isStopped()) return Outcome.UNFINISHED;
-            if (failed > 0 && completed == 0 && !channelIds.isEmpty()) {
+            if (checkpoint.failed > 0 && checkpoint.completed == 0 && !channelIds.isEmpty()) {
                 checkpoint.clear();
                 return Outcome.FAILED;
             }
 
             long completionTimestamp = System.currentTimeMillis();
-            Set<String> completionFailedProfileIds = new LinkedHashSet<>();
-            writeProfileCompletions(
-                feeds,
-                failedProfileIds,
-                profileFeed -> {
-                    SubscriptionRefreshResultStore.clearFailure(
-                        context,
-                        profileFeed.profileId,
-                        feedType
-                    );
-                    SubscriptionRefreshResultStore.writeCompletion(
-                        context,
-                        profileFeed.profileId,
-                        feedType,
-                        completionTimestamp
-                    );
-                },
-                (profileFeed, error) -> {
-                    completionFailedProfileIds.add(profileFeed.profileId);
-                    recordFailure(
-                        context,
-                        Collections.singletonList(profileFeed.profileId),
-                        feedType,
-                        null,
-                        "Android result store",
-                        error
-                    );
+            boolean completionFailed = false;
+            for (SubscriptionRefreshConfiguration.Feed profileFeed : feeds) {
+                String profileId = profileFeed.profileId;
+                if (checkpoint.failedProfileIds.contains(profileId)) continue;
+                try {
+                    SubscriptionRefreshResultStore.clearFailure(context, profileId, feedType);
+                    SubscriptionRefreshResultStore.writeCompletion(context, profileId, feedType, completionTimestamp);
+                } catch (Exception error) {
+                    completionFailed = true;
+                    recordFailure(context, List.of(profileId), feedType, null, "Android result store", error);
                 }
-            );
-            if (!completionFailedProfileIds.isEmpty()) return Outcome.FAILED;
+            }
+            if (completionFailed) return Outcome.FAILED;
             checkpoint.clear();
             return Outcome.REFRESHED;
         } catch (Exception error) {
@@ -483,22 +437,6 @@ public final class SubscriptionRefreshWorker extends Worker {
             if (feed.channelIds.contains(channelId)) profileIds.add(feed.profileId);
         }
         return profileIds;
-    }
-
-    static void writeProfileCompletions(
-        List<SubscriptionRefreshConfiguration.Feed> feeds,
-        Set<String> failedProfileIds,
-        ProfileCompletionWriter writer,
-        BiConsumer<SubscriptionRefreshConfiguration.Feed, Exception> onFailure
-    ) {
-        for (SubscriptionRefreshConfiguration.Feed profileFeed : feeds) {
-            if (failedProfileIds.contains(profileFeed.profileId)) continue;
-            try {
-                writer.write(profileFeed);
-            } catch (Exception error) {
-                onFailure.accept(profileFeed, error);
-            }
-        }
     }
 
     /**

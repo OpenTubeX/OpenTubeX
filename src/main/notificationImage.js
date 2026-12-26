@@ -2,6 +2,7 @@
 import { nativeImage, net } from 'electron'
 
 import { isThumbnailUrl } from '../notificationHistory.js'
+import { readAtMost } from './utils.js'
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
 const TIMEOUT_MS = 3000
@@ -31,26 +32,10 @@ export async function loadNotificationImage(url) {
     if (!response.ok || !response.body || Number(response.headers.get('content-length')) > MAX_IMAGE_BYTES) return undefined
     // The timeout also ends a body that stalls, and without a length, reading
     // stops once the body exceeds the limit.
-    const reader = response.body.getReader()
-    const stop = () => { reader.cancel().catch(() => {}) }
-    signal.addEventListener('abort', stop, { once: true })
-    const chunks = []
-    let size = 0
-    try {
-      for (let read = await reader.read(); !read.done; read = await reader.read()) {
-        size += read.value.length
-        if (size > MAX_IMAGE_BYTES) {
-          stop()
-          return undefined
-        }
-        chunks.push(read.value)
-      }
-    } finally {
-      signal.removeEventListener('abort', stop)
-    }
+    const { data, complete } = await readAtMost(response, MAX_IMAGE_BYTES, signal)
     // The thumbnail settings may have changed while the image loaded.
-    if (signal.aborted || !imagesAllowed()) return undefined
-    const image = nativeImage.createFromBuffer(Buffer.concat(chunks))
+    if (!complete || signal.aborted || !imagesAllowed()) return undefined
+    const image = nativeImage.createFromBuffer(data)
     if (image.isEmpty()) return undefined
     return process.platform === 'linux' ? cropToSquare(image) : image
   } catch {

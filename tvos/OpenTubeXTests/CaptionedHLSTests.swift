@@ -4,7 +4,7 @@ import XCTest
 /// AVPlayer only shows captions that the manifest lists as subtitle renditions.
 final class CaptionedHLSTests: XCTestCase {
     private let base = URL(string: "https://manifest.googlevideo.com/api/manifest/hls_variant/id/1/file/index.m3u8")!
-    private let caption = Caption(url: "https://www.youtube.com/api/timedtext?v=x&lang=de&fmt=vtt", label: "Deutsch \"automatisch\"", languageCode: "de", isAutomatic: true)
+    private let caption = Caption(url: "https://www.youtube.com/api/timedtext?v=x&lang=de&fmt=vtt", label: "Deutsch \"automatisch\"", languageCode: "de")
 
     func testAddsTheCaptionsToEveryVariant() {
         let manifest = """

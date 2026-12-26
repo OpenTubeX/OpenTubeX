@@ -244,18 +244,9 @@ function parseCustomArguments(value) {
 }
 
 /**
- * The value the user approves: custom arguments can run code or write files
- * through some players, and the renderer can change them, so a native
- * dialog in this process asks before they are first used with a player and program.
- * @param {string} externalPlayer
- * @param {string} executable
- * @param {string[]} customArgs
- */
-function customArgumentsApprovalKey(externalPlayer, executable, customArgs) {
-  return JSON.stringify([externalPlayer, executable, customArgs])
-}
-
-/**
+ * Asks before custom arguments are first used with a player and program: they
+ * can run code or write files through some players, and the renderer can change
+ * them, so the native dialog belongs in this process.
  * @param {import('electron').WebContents} webContents
  * @param {string} externalPlayer
  * @param {string} executable
@@ -265,7 +256,7 @@ function customArgumentsApprovalKey(externalPlayer, executable, customArgs) {
 async function confirmCustomArguments(webContents, externalPlayer, executable, customArgs) {
   if (customArgs.length === 0) return true
 
-  const approvalKey = customArgumentsApprovalKey(externalPlayer, executable, customArgs)
+  const approvalKey = JSON.stringify([externalPlayer, executable, customArgs])
   if (await readSetting(EXTERNAL_PLAYER_APPROVED_ARGS_SETTING) === approvalKey) return true
 
   const t = await getMainTranslator()

@@ -13,7 +13,7 @@ import { PlatformBrowserCheckError } from '../../platforms/browserCheck'
  */
 
 /** @param {Translate} t */
-function showFeedsNotSavedToast(t) {
+export function showFeedsNotSavedToast(t) {
   showToast({ message: t('Subscriptions.RSS Feeds.Feeds Could Not Be Saved'), icon: ['fas', 'circle-exclamation'] })
 }
 

@@ -473,8 +473,8 @@ test.describe('watch page', () => {
 
     const submissionMenu = page.locator('.sponsorBlockSubmissionMenu')
     await expect(submissionMenu).toBeVisible()
-    await chooseSelectOption(submissionMenu.locator('select').first(), 'exclusive_access')
-    await expect(submissionMenu.locator('select').nth(1)).toHaveValue('full')
+    await chooseSelectOption(submissionMenu.locator('.select-text').first(), 'exclusive_access')
+    await expect(submissionMenu.locator('.select-text').nth(1)).toHaveAttribute('data-value', 'full')
     await expect(submissionMenu.locator('.sponsorBlockDraftTimeText')).toHaveText('Full Video')
 
     await submissionMenu.locator('.sponsorBlockSubmissionButton').click()

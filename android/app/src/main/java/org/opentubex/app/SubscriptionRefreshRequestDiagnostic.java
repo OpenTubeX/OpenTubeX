@@ -5,35 +5,9 @@ import org.json.JSONObject;
 
 import java.util.Locale;
 
-final class SubscriptionRefreshRequestDiagnostic {
+record SubscriptionRefreshRequestDiagnostic(String category, String backend, String failure, String code, String message) {
     private static final int MAX_MESSAGE_LENGTH = 500;
     private static final String TRUNCATION_MARKER = "<truncated>";
-
-    final String category;
-    final String backend;
-    final String lifecycle;
-    final String failure;
-    final String code;
-    final String message;
-
-    private SubscriptionRefreshRequestDiagnostic(
-        String category,
-        String backend,
-        String failure,
-        String code,
-        String message
-    ) {
-        this.category = category;
-        this.backend = backend;
-        this.lifecycle = "background";
-        this.failure = failure;
-        this.code = code;
-        this.message = message;
-    }
-
-    static SubscriptionRefreshRequestDiagnostic create(String feedType, Throwable error) {
-        return create(feedType, "Invidious API", error);
-    }
 
     static SubscriptionRefreshRequestDiagnostic create(
         String feedType,
@@ -66,7 +40,7 @@ final class SubscriptionRefreshRequestDiagnostic {
         return new JSONObject()
             .put("category", category)
             .put("backend", backend)
-            .put("lifecycle", lifecycle)
+            .put("lifecycle", "background")
             .put("failure", failure)
             .put("code", code)
             .put("message", message);
@@ -76,7 +50,7 @@ final class SubscriptionRefreshRequestDiagnostic {
     public String toString() {
         return "request=" + category +
             "; backend=" + backend +
-            "; lifecycle=" + lifecycle +
+            "; lifecycle=background" +
             "; failure=" + failure +
             "; code=" + code +
             "; message=" + message;

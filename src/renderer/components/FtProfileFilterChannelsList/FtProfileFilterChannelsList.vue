@@ -193,12 +193,8 @@ if (typeof props.profile.subscriptions !== 'undefined') {
   loadChannels()
 }
 
-watch(() => props.profile, (profile, oldProfile) => {
+watch(() => props.profile, () => {
   loadChannels()
-  if (profile._id !== oldProfile._id) {
-    selectNone()
-    return
-  }
   // Feed refreshes update channel names and thumbnails, so only drop channels that are gone
   const channelIds = new Set(channels.value.map(channel => channel.id))
   selected.forEach(channelId => {

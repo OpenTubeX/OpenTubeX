@@ -20,7 +20,7 @@ public class ExternalStreamRedirectsTest {
             server.enqueue(new MockResponse().setResponseCode(200).setBody("video"));
             Request request = new Request.Builder().url(server.url("/video.mp4"))
                 .header("If-None-Match", "old-tag").build();
-            try (Response response = ExternalStreamRedirects.fetchForWebView(request)) {
+            try (Response response = ExternalStreamRedirects.fetchForWebView(request, ExternalStreamRedirects.client())) {
                 assertEquals(200, response.code());
             }
             RecordedRequest conditional = server.takeRequest(5, TimeUnit.SECONDS);

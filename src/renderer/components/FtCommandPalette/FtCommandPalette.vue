@@ -109,7 +109,6 @@
                       v-if="command.profile"
                       class="commandPaletteOptionProfileIcon"
                       :profile="command.profile"
-                      :fallback="command.profileFallback"
                       aria-hidden="true"
                     />
                     <FtRetryImage

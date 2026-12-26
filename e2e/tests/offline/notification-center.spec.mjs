@@ -469,8 +469,8 @@ test('phone layouts show the list in a sheet', { tag: '@scale' }, async ({ app, 
 test('the notification setting turns the bell and the notification options off and on', async ({ app, page }) => {
   await expect(page.locator('.notificationCenter')).toBeVisible()
   const general = await goToSettingsSection(page, 'general-notifications')
-  const mode = general.locator('.select').filter({ hasText: 'Notifications' }).locator('select')
-  await expect(mode).toHaveValue('both')
+  const mode = general.locator('.select').filter({ hasText: 'Notifications' }).locator('.select-text')
+  await expect(mode).toHaveAttribute('data-value', 'both')
 
   await chooseSelectOption(mode, 'off')
   await expect.poll(() => readSettings(app.userDataDir).notificationMode).toBe('off')

@@ -100,194 +100,85 @@
             android:importantForAccessibility="noHideDescendants"
             android:orientation="horizontal">
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            <LinearLayout style="@style/HomeWidgetDay">
 
-            <ProgressBar
-                android:id="@+id/widget_bar_0"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="14dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:max="1000"
-                android:progressDrawable="@drawable/widget_bar" />
+                <ProgressBar
+                    android:id="@+id/widget_bar_0"
+                    style="@style/HomeWidgetDayBar" />
 
-            <TextView
-                android:id="@+id/widget_day_0"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:importantForAccessibility="no"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="11sp" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/widget_day_0"
+                    style="@style/HomeWidgetDayLabel" />
+            </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            <LinearLayout style="@style/HomeWidgetDay">
 
-            <ProgressBar
-                android:id="@+id/widget_bar_1"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="14dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:max="1000"
-                android:progressDrawable="@drawable/widget_bar" />
+                <ProgressBar
+                    android:id="@+id/widget_bar_1"
+                    style="@style/HomeWidgetDayBar" />
 
-            <TextView
-                android:id="@+id/widget_day_1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:importantForAccessibility="no"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="11sp" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/widget_day_1"
+                    style="@style/HomeWidgetDayLabel" />
+            </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            <LinearLayout style="@style/HomeWidgetDay">
 
-            <ProgressBar
-                android:id="@+id/widget_bar_2"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="14dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:max="1000"
-                android:progressDrawable="@drawable/widget_bar" />
+                <ProgressBar
+                    android:id="@+id/widget_bar_2"
+                    style="@style/HomeWidgetDayBar" />
 
-            <TextView
-                android:id="@+id/widget_day_2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:importantForAccessibility="no"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="11sp" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/widget_day_2"
+                    style="@style/HomeWidgetDayLabel" />
+            </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            <LinearLayout style="@style/HomeWidgetDay">
 
-            <ProgressBar
-                android:id="@+id/widget_bar_3"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="14dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:max="1000"
-                android:progressDrawable="@drawable/widget_bar" />
+                <ProgressBar
+                    android:id="@+id/widget_bar_3"
+                    style="@style/HomeWidgetDayBar" />
 
-            <TextView
-                android:id="@+id/widget_day_3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:importantForAccessibility="no"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="11sp" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/widget_day_3"
+                    style="@style/HomeWidgetDayLabel" />
+            </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            <LinearLayout style="@style/HomeWidgetDay">
 
-            <ProgressBar
-                android:id="@+id/widget_bar_4"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="14dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:max="1000"
-                android:progressDrawable="@drawable/widget_bar" />
+                <ProgressBar
+                    android:id="@+id/widget_bar_4"
+                    style="@style/HomeWidgetDayBar" />
 
-            <TextView
-                android:id="@+id/widget_day_4"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:importantForAccessibility="no"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="11sp" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/widget_day_4"
+                    style="@style/HomeWidgetDayLabel" />
+            </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            <LinearLayout style="@style/HomeWidgetDay">
 
-            <ProgressBar
-                android:id="@+id/widget_bar_5"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="14dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:max="1000"
-                android:progressDrawable="@drawable/widget_bar" />
+                <ProgressBar
+                    android:id="@+id/widget_bar_5"
+                    style="@style/HomeWidgetDayBar" />
 
-            <TextView
-                android:id="@+id/widget_day_5"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:importantForAccessibility="no"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_secondary"
-                android:textSize="11sp" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/widget_day_5"
+                    style="@style/HomeWidgetDayLabel" />
+            </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            <LinearLayout style="@style/HomeWidgetDay">
 
-            <ProgressBar
-                android:id="@+id/widget_bar_6"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="14dp"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:max="1000"
-                android:progressDrawable="@drawable/widget_bar_today" />
+                <ProgressBar
+                    android:id="@+id/widget_bar_6"
+                    style="@style/HomeWidgetDayBar"
+                    android:progressTint="@color/widget_accent" />
 
-            <TextView
-                android:id="@+id/widget_day_6"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:importantForAccessibility="no"
-                android:maxLines="1"
-                android:textColor="@color/widget_text"
-                android:textSize="11sp" android:textStyle="bold" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/widget_day_6"
+                    style="@style/HomeWidgetDayLabel"
+                    android:textColor="@color/widget_text"
+                    android:textStyle="bold" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

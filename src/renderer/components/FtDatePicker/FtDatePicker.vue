@@ -5,14 +5,13 @@
     :class="{ open }"
     @focusout="handleFocusOut"
   >
-    <!-- Holds the value as a form field, like the hidden native select of FtSelect. -->
+    <!-- Holds the value as a form field. -->
     <input
       class="nativeSelect"
       type="date"
       :value="value"
       :min="min"
       :max="max"
-      :disabled="disabled"
       aria-hidden="true"
       inert
       tabindex="-1"
@@ -23,14 +22,12 @@
       ref="trigger"
       type="button"
       class="select-text"
-      :class="{ disabled }"
       aria-haspopup="dialog"
       :aria-expanded="open"
       :aria-controls="open ? `${id}-dialog` : null"
       :aria-labelledby="`${id}-label`"
       :aria-describedby="`${id}-value`"
       :aria-invalid="invalid || null"
-      :disabled="disabled"
       :style="{ anchorName: rendered && !phoneLayout ? popupAnchor : null }"
       @click="open ? closePicker() : openPicker()"
       @keydown="handleTriggerKeydown"
@@ -265,8 +262,7 @@ const props = defineProps({
   max: { type: String, default: null },
   // Shown while no day is chosen
   emptyLabel: { type: String, default: '' },
-  invalid: { type: Boolean, default: false },
-  disabled: { type: Boolean, default: false }
+  invalid: { type: Boolean, default: false }
 })
 
 const emit = defineEmits(['change'])
@@ -479,7 +475,7 @@ async function showMonth(date, moveFocus = false) {
 }
 
 function openPicker() {
-  if (props.disabled || !settingsOverlayActive.value) return
+  if (!settingsOverlayActive.value) return
   todayKey.value = toDateKey(new Date())
   view.value = 'days'
   viewDate.value = new Date(0)
@@ -567,10 +563,6 @@ onBeforeUnmount(removeOpenListeners)
 watch([() => open.value && !phoneLayout.value, trigger, popup], ([shown, button, element], _, onCleanup) => {
   if (shown && button && element) onCleanup(trackPopupPlacement(button, element, updatePosition))
 }, { flush: 'post' })
-
-watch(() => props.disabled, disabled => {
-  if (disabled) closePicker()
-})
 
 /** @param {PointerEvent} event */
 function handleOutsidePress(event) {

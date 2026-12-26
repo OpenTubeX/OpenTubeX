@@ -10,7 +10,7 @@
       :value="requestedPreset ?? preset"
       :select-names="presetNames"
       :select-values="presetValues"
-      :sync-setting-keys="settingKeys"
+      :sync-setting-keys="showSync ? settingKeys : []"
       :is-changed="preset !== defaultPreset"
       @change="applyPreset"
       @reset="applyPreset(defaultPreset)"
@@ -56,6 +56,11 @@ const props = defineProps({
   defaultPreset: {
     type: String,
     default: 'off'
+  },
+  /** Not for settings that have rows of their own beside this one */
+  showSync: {
+    type: Boolean,
+    default: true
   }
 })
 

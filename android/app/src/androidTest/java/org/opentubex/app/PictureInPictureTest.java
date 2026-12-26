@@ -5,7 +5,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import android.app.PictureInPictureParams;
 import android.app.PictureInPictureUiState;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -24,7 +23,6 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.PluginCall;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -286,23 +284,16 @@ public class PictureInPictureTest {
     }
 
     @Test
-    public void animationTargetsTheVideoInsteadOfTheWholeActivity() throws Exception {
+    public void animationTargetsTheVideoInsteadOfTheWholeActivity() {
         Rect video = new Rect(12, 156, 1068, 750);
         assertEquals("PiP must animate from and back to the video bounds", video,
-            params(video).getSourceRectHint());
+            AndroidUiPlugin.pictureInPictureParams(new Rational(16, 9), false, video).getSourceRectHint());
     }
 
     @Test
-    public void liveVideoUsesSeamlessNativeResizing() throws Exception {
+    public void liveVideoUsesSeamlessNativeResizing() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
         assertTrue("Scale the live video without reallocating its surface",
-            params(null).isSeamlessResizeEnabled());
-    }
-
-    private static PictureInPictureParams params(Rect sourceRect) throws Exception {
-        Class<?> factory = Class.forName("org.opentubex.app.AndroidUiPlugin$PictureInPicture");
-        Method method = factory.getDeclaredMethod("buildParams", Rational.class, boolean.class, Rect.class);
-        method.setAccessible(true);
-        return (PictureInPictureParams) method.invoke(null, new Rational(16, 9), false, sourceRect);
+            AndroidUiPlugin.pictureInPictureParams(new Rational(16, 9), false, null).isSeamlessResizeEnabled());
     }
 }

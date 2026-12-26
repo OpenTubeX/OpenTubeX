@@ -347,10 +347,13 @@ export function setupTray({
   }
 
   /**
-   * Follows a new window's state, so the menu lists it and minimizing can hide it.
+   * Forwards a new window's minimized state to its renderer and follows it in
+   * the tray, so the menu lists it and minimizing, also KWin's, can hide it.
    * @param {BrowserWindow} window
+   * @param {Omit<Parameters<typeof forwardWindowState>[1], 'onKdeMinimized'>} windowState
    */
-  function attachWindow(window) {
+  function followWindow(window, windowState) {
+    forwardWindowState(window, { ...windowState, onKdeMinimized: () => minimizeToTray(window) })
     window.on('minimize', () => minimizeToTray(window))
     window.on('maximize', () => { maximizedWindows[window.id] = true })
     window.on('unmaximize', () => {
@@ -371,17 +374,6 @@ export function setupTray({
       closingWindowIds.delete(window.id)
       refreshMenu()
     })
-  }
-
-  /**
-   * Forwards a new window's minimized state to its renderer and follows it in
-   * the tray, so KWin's minimize also hides it to the tray.
-   * @param {BrowserWindow} window
-   * @param {Omit<Parameters<typeof forwardWindowState>[1], 'onKdeMinimized'>} windowState
-   */
-  function followWindow(window, windowState) {
-    forwardWindowState(window, { ...windowState, onKdeMinimized: () => minimizeToTray(window) })
-    attachWindow(window)
   }
 
   /**
@@ -412,9 +404,7 @@ export function setupTray({
     showWindow,
     showHiddenWindows,
     refreshMenu,
-    attachWindow,
     followWindow,
-    minimizeToTray,
     hideOnCloseIfEnabled,
     /** @param {BrowserWindow} window */
     isHidden: window => hiddenWindows.includes(window),

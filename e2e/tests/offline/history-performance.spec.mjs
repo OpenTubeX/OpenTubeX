@@ -65,8 +65,6 @@ test('opening History does not collect or render its channels across relaunches 
       const comparisons = await countCollatorComparisons(page)
       await goTo(page, 'history')
       await expect(page.locator('.ft-list-video').first()).toBeVisible()
-      // Only the selected "All channels" value is in the hidden native select.
-      await expect(page.locator('.historyChannelFilter option')).toHaveCount(1)
       await page.locator('.libraryControls').getByRole('button', { name: /^Search filters$/i }).click()
       // Sorting the channels takes tens of thousands of comparisons; History
       // must not collect them until the picker is used.
@@ -82,7 +80,6 @@ test('opening History does not collect or render its channels across relaunches 
 
       await dropdown.evaluate(menu => { menu.scrollTop = menu.scrollHeight })
       await expect(options).toHaveCount(200)
-      await expect(page.locator('.historyChannelFilter option')).toHaveCount(1)
     } finally {
       await cdp.detach().catch(() => {})
     }

@@ -100,13 +100,6 @@
   cursor: not-allowed;
 }
 
-.capacitorPhoneTabHeaderButton :deep(svg),
-.capacitorPhoneTabClose :deep(svg) {
-  display: block;
-  margin: auto;
-  vertical-align: middle;
-}
-
 .capacitorPhoneTabClose {
   position: absolute;
   inset-block-end: 4px;
@@ -268,7 +261,8 @@
   border-start-end-radius: inherit;
 }
 
-.capacitorPhoneTabTitle {
+.capacitorPhoneTabTitle,
+.capacitorPhoneSyncedTabTitle {
   display: flex;
   flex-shrink: 0;
   align-items: center;
@@ -365,7 +359,7 @@
   justify-content: flex-end;
 }
 
-.capacitorPhoneTabTitle > span[dir] {
+:is(.capacitorPhoneTabTitle, .capacitorPhoneSyncedTabTitle) > span[dir] {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -500,14 +494,6 @@
   outline-offset: -3px;
 }
 
-.capacitorPhoneSyncedOpenAll {
-  flex: 0 1 auto;
-}
-
-.capacitorPhoneSyncedDelete {
-  flex: 0 1 auto;
-}
-
 .dangerButton {
   color: var(--error-text-color);
 }
@@ -530,25 +516,7 @@
 }
 
 .capacitorPhoneSyncedTabTitle {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 6px;
-  align-self: stretch;
-  min-inline-size: 0;
-  block-size: 2.7em;
-  margin: 8px;
-  overflow: hidden;
-  font-size: 14px;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.capacitorPhoneSyncedTabTitle > span[dir] {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  margin-inline-end: 8px;
 }
 
 :global(.prompt:has(.capacitorTabsPrompt)) {

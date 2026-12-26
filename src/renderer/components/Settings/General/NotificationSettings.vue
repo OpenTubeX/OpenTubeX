@@ -5,21 +5,12 @@
     :icon="['fas', 'display']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="notificationMode"
         :tooltip="t('Tooltips.General Settings.Notifications')"
         :title="t('Settings.General Settings.Notifications.Notifications')"
         :icon="['fas', 'bell']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Notifications.Notifications')"
-          :value="store.getters.getNotificationMode"
-          setting-key="notificationMode"
-          :select-names="notificationModeNames"
-          :select-values="NOTIFICATION_MODE_VALUES"
-          @change="store.dispatch('updateNotificationMode', $event)"
-        />
-      </FtSettingsRow>
+      />
     </div>
   </FtSettingsSection>
   <FtSettingsSection
@@ -43,7 +34,6 @@
         />
         <template #details>
           <FtButton
-            class="rowDetailsButton"
             :label="t('Settings.Theme Settings.Toast Position.Test Toast')"
             :icon="['fas', 'message']"
             @click="showTestToast"
@@ -104,22 +94,15 @@
           @change="updateLiveNotifications"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="inactiveChannelNotificationsShown"
+        setting="inactiveChannelNotificationDays"
         :description="t('Tooltips.Subscription Settings.Notify About Inactive Channels')"
         :title="t('Settings.Subscription Settings.Notify About Inactive Channels')"
         :icon="['fas', 'clock']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Subscription Settings.Notify About Inactive Channels')"
-          :value="String(store.getters.getInactiveChannelNotificationDays)"
-          setting-key="inactiveChannelNotificationDays"
-          :select-names="inactiveChannelNotificationNames"
-          :select-values="INACTIVE_CHANNEL_NOTIFICATION_VALUES"
-          @change="store.dispatch('updateInactiveChannelNotificationDays', Number($event))"
-        />
-      </FtSettingsRow>
+        :select-names="inactiveChannelNotificationNames"
+        :select-values="INACTIVE_CHANNEL_NOTIFICATION_VALUES"
+      />
       <FtSettingsRow
         v-if="canNotifyReplies"
         :tooltip="t('Tooltips.General Settings.Reply Notifications')"
@@ -138,7 +121,6 @@
           #details
         >
           <FtButton
-            class="rowDetailsButton"
             :label="t('Settings.General Settings.Watched Comments')"
             :icon="['fas', 'bell']"
             @click="watchedCommentsOpen = true"
@@ -161,6 +143,7 @@ import { useI18n } from 'vue-i18n'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
@@ -168,7 +151,6 @@ import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import WatchedCommentsPrompt from './WatchedCommentsPrompt.vue'
 
 import store from '../../../store/index'
-import { NOTIFICATION_MODES } from '../../../../notificationModes'
 import { findPlatformMetadata } from '../../../../platforms/routes'
 import { normalizeToastPosition, TOAST_POSITION_ICONS, TOAST_POSITION_VALUES } from '../../../constants/toastPosition'
 import { enabledPlatforms } from '../../../helpers/enabledPlatforms'
@@ -183,15 +165,6 @@ const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const IS_IOS = !!process.env.IS_IOS
 
 const { locale, t } = useI18n()
-
-const NOTIFICATION_MODE_VALUES = NOTIFICATION_MODES
-
-const notificationModeNames = computed(() => [
-  t('Settings.General Settings.Notifications.System and In-App'),
-  t('Settings.General Settings.Notifications.In-App Only'),
-  t('Settings.General Settings.Notifications.System Only'),
-  t('Settings.General Settings.Notifications.Off')
-])
 
 const notificationsOff = computed(() => store.getters.getNotificationMode === 'off')
 
@@ -245,7 +218,7 @@ function updateLiveNotifications(value) {
 // The web build has no notification mode and shows these in the app.
 const inactiveChannelNotificationsShown = computed(() => !(USING_ELECTRON || IS_CAPACITOR) || !notificationsOff.value)
 
-const INACTIVE_CHANNEL_NOTIFICATION_VALUES = ['0', ...INACTIVITY_PERIODS.map(String)]
+const INACTIVE_CHANNEL_NOTIFICATION_VALUES = [0, ...INACTIVITY_PERIODS]
 const inactiveChannelNotificationNames = computed(() => [
   t('Global.Off'),
   ...INACTIVITY_PERIODS.map(days => t('Channels.Inactive For', { period: formatInactivityPeriod(days, locale.value) })),
@@ -260,11 +233,3 @@ function updateReplyNotifications(value) {
   if (IS_CAPACITOR && value) requestCapacitorNotificationPermission()
 }
 </script>
-
-<style scoped>
-/* Buttons that act on a row's setting sit below its text. */
-.rowDetailsButton {
-  margin-block-start: 8px;
-  margin-inline-start: 0;
-}
-</style>
