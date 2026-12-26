@@ -409,7 +409,8 @@ function signalDownload(entry, signal) {
 /** @type {Map<number, YtDlpDownloadStatus>} */
 const downloadRecords = new Map()
 const MAX_SAVED_FILELESS_DOWNLOAD_RECORDS = 200
-const FILELESS_DOWNLOAD_STATUSES = ['failed', 'cancelled', 'skipped']
+/** @param {YtDlpDownloadStatus} record */
+const isFilelessDownload = record => ['failed', 'cancelled', 'skipped'].includes(record.status) && !(record.destinations?.length > 0)
 /** @type {Map<number, (slots: number) => void>} */
 const queuedDownloadWaiters = new Map()
 /** @type {Map<number, number>} how many slots a queued download can use */
@@ -713,10 +714,9 @@ function saveDownloadRecords() {
     // Completed and unfinished downloads stay listed and playable. Records
     // without a file have their own limit, so recent failures stay retryable
     // however many downloads completed.
-    let excessRecords = records.filter(record => FILELESS_DOWNLOAD_STATUSES.includes(record.status)).length -
-      MAX_SAVED_FILELESS_DOWNLOAD_RECORDS
+    let excessRecords = records.filter(isFilelessDownload).length - MAX_SAVED_FILELESS_DOWNLOAD_RECORDS
     const savedRecords = records.filter(record => {
-      if (excessRecords <= 0 || !FILELESS_DOWNLOAD_STATUSES.includes(record.status)) return true
+      if (excessRecords <= 0 || !isFilelessDownload(record)) return true
       excessRecords--
       return false
     })
@@ -1126,7 +1126,7 @@ async function startYtDlpDownload(
     // if it lists files.
     const replacedIds = [...downloadRecords.values()]
       .filter(record => record.id !== id && record.automatic === true && record.videoId === status.videoId &&
-        ['failed', 'cancelled'].includes(record.status) && !(record.destinations?.length > 0))
+        isFilelessDownload(record))
       .map(record => record.id)
     for (const replacedId of replacedIds) {
       downloadRecords.delete(replacedId)

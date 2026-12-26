@@ -64,10 +64,10 @@ export function keepAutomaticDownloadRemoved(download) {
   if (!isAutomaticDownload(download) || !download.videoId || ['failed', 'cancelled'].includes(download.status)) return
   // A refresh that is still starting downloads has already read the saved IDs
   scheduledVideoIds.add(download.videoId)
-  const videoIds = new Set(readRemovedVideoIds())
-  videoIds.add(download.videoId)
+  const videoIds = readRemovedVideoIds().filter(videoId => videoId !== download.videoId)
+  videoIds.push(download.videoId)
   try {
-    localStorage.setItem(REMOVED_STORAGE_KEY, JSON.stringify([...videoIds].slice(-MAX_REMOVED_VIDEOS)))
+    localStorage.setItem(REMOVED_STORAGE_KEY, JSON.stringify(videoIds.slice(-MAX_REMOVED_VIDEOS)))
   } catch (error) {
     console.warn('Could not save the removed automatic download', error)
   }

@@ -55,7 +55,7 @@ final class YtDlpDownloads {
     static final int MAX_LOG_LINES = 1000;
     // Logs stay in memory until the process ends, so only the latest downloads keep theirs
     static final int MAX_LOGGED_DOWNLOADS = 50;
-    private static final int MAX_REMOVED_AUTOMATIC = 1000;
+    private static final int MAX_EXCLUDED_AUTOMATIC = 1000;
     /** What the current phase does, see the step of YtDlpDownloadStatus in src/main/ytDlpDownloads.js */
     private static final List<String> ACTIVITY_KEYS = asList("step", "output", "stepStartedAt");
     static final long STOP_UNANSWERED_MS = 10_000;
@@ -93,10 +93,10 @@ final class YtDlpDownloads {
     private int bandwidth;
     private JSONObject configuration = new JSONObject();
     /**
-     * Videos whose automatic download was removed, oldest first. They have no record
-     * anymore, but the feeds that background refreshes check still list them.
+     * Videos that background refreshes don't download although the feeds still list them, oldest
+     * first: ones whose download was removed, and ones that were watched before their download.
      */
-    private final Set<String> removedAutomatic = new LinkedHashSet<>();
+    private final Set<String> excludedAutomatic = new LinkedHashSet<>();
     Conditions conditions;
     private String scheduledConditions;
 
@@ -149,8 +149,8 @@ final class YtDlpDownloads {
                 clearActivity(record);
                 records.put(record.getLong("id"), record);
             }
-            JSONArray removed = saved.optJSONArray("removedAutomatic");
-            for (int i = 0; removed != null && i < removed.length(); i++) removedAutomatic.add(removed.getString(i));
+            JSONArray excluded = saved.optJSONArray("excludedAutomatic");
+            for (int i = 0; excluded != null && i < excluded.length(); i++) excludedAutomatic.add(excluded.getString(i));
         } catch (Exception error) {
             // Preserve corrupt history rather than silently replacing it with an empty queue.
             throw new IllegalStateException("Unable to read Android download history", error);
@@ -213,12 +213,18 @@ final class YtDlpDownloads {
         JSONArray videos = SubscriptionRefreshDownloadMetadata.forDownloads(response, System.currentTimeMillis()).optJSONArray("videos");
         if (videos == null) return;
         Set<String> watched = UploadNotifications.watchedVideos(context);
+        boolean changed = false;
         for (int i = 0; i < videos.length(); i++) {
             JSONObject video = videos.optJSONObject(i);
             if (video == null || !YtDlpAutomaticDownloads.matches(video, feedType, rule, System.currentTimeMillis())) continue;
             String videoId = video.getString("videoId");
-            // Like the refreshes of the open app, for which watched videos aren't new
-            if (watched.contains(videoId)) continue;
+            // Like the refreshes of the open app, for which watched videos aren't new.
+            // The app only passes on recent watches, so remember the video for later refreshes.
+            if (watched.contains(videoId)) {
+                changed |= !excludedAutomatic.contains(videoId);
+                excludeAutomatic(videoId);
+                continue;
+            }
             JSONObject payload = new JSONObject(entry.getJSONObject("payload").toString());
             payload.put("videoId", videoId).put("title", video.optString("title", videoId));
             JSONArray thumbnails = video.optJSONArray("videoThumbnails");
@@ -231,6 +237,14 @@ final class YtDlpDownloads {
             }
             add(payload, args, configuration, -1);
         }
+        if (changed) save();
+    }
+
+    private void excludeAutomatic(String videoId) {
+        // Removed first, so that one that is already in the set becomes the newest
+        excludedAutomatic.remove(videoId);
+        excludedAutomatic.add(videoId);
+        if (excludedAutomatic.size() > MAX_EXCLUDED_AUTOMATIC) excludedAutomatic.remove(excludedAutomatic.iterator().next());
     }
 
     void observe(Consumer<JSONObject> listener) { listeners.add(listener); }
@@ -250,7 +264,7 @@ final class YtDlpDownloads {
         YtDlpArguments.validate(args);
         if (payload.optBoolean("automatic")) {
             String videoId = payload.optString("videoId");
-            if (retryId < 0 && removedAutomatic.contains(videoId)) return new JSONObject().put("skipped", "already-downloaded");
+            if (retryId < 0 && excludedAutomatic.contains(videoId)) return new JSONObject().put("skipped", "already-downloaded");
             for (JSONObject record : records.values()) {
                 if (!record.optString("videoId").equals(videoId)) continue;
                 if (!asList("failed", "cancelled").contains(record.optString("status"))) {
@@ -1355,7 +1369,7 @@ final class YtDlpDownloads {
 
     synchronized JSONArray clear(JSONArray ids) throws Exception {
         Map<Long, JSONObject> previous = new LinkedHashMap<>(records);
-        List<String> previousRemoved = new ArrayList<>(removedAutomatic);
+        List<String> previousExcluded = new ArrayList<>(excludedAutomatic);
         for (int i = 0; i < ids.length(); i++) {
             long id = ids.getLong(i);
             JSONObject record = records.get(id);
@@ -1363,18 +1377,14 @@ final class YtDlpDownloads {
             records.remove(id);
             // Failed and canceled ones may be tried again, like before their removal
             if (record.optBoolean("automatic") && !asList("failed", "cancelled").contains(record.optString("status"))) {
-                removedAutomatic.add(record.optString("videoId"));
+                excludeAutomatic(record.optString("videoId"));
             }
-        }
-        for (Iterator<String> oldest = removedAutomatic.iterator(); removedAutomatic.size() > MAX_REMOVED_AUTOMATIC;) {
-            oldest.next();
-            oldest.remove();
         }
         try { save(); }
         catch (IllegalStateException error) {
             records.putAll(previous);
-            removedAutomatic.clear();
-            removedAutomatic.addAll(previousRemoved);
+            excludedAutomatic.clear();
+            excludedAutomatic.addAll(previousExcluded);
             throw error;
         }
         previous.keySet().removeAll(records.keySet());
@@ -1454,7 +1464,7 @@ final class YtDlpDownloads {
         try {
             JSONObject saved = new JSONObject().put("counter", counter).put("paused", paused)
                 .put("configuration", configuration).put("concurrency", concurrency).put("bandwidth", bandwidth).put("records", new JSONArray(records.values()))
-                .put("removedAutomatic", new JSONArray(removedAutomatic));
+                .put("excludedAutomatic", new JSONArray(excludedAutomatic));
             output = file.startWrite();
             output.write(saved.toString().getBytes(StandardCharsets.UTF_8));
             file.finishWrite(output);
