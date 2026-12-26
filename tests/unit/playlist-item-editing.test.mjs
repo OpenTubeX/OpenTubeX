@@ -37,6 +37,7 @@ async function createHarness({ ids = ['a', 'b', 'c', 'd', 'e'], shown = null, re
     console: { error() {} },
     i18n: { global: { t: key => key } },
     onScopeDispose() {},
+    saveMoveStep: save => save(),
     setTimeout: callback => timers.push(callback),
     showToast: toast => toasts.push(toast.message),
     store,
