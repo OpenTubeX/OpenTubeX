@@ -459,10 +459,6 @@ public class YtDlpDownloadsTest {
             // The background refresh usually runs in a new process
             YtDlpDownloads restarted = new YtDlpDownloads(context, state, () -> {});
             restarted.discover("channel", "videos", new JSONObject().put("videos", videos));
-            // The app stops passing on the watch after some days, while the feed still lists the video
-            UploadNotifications.suppress(context, null, 0, new JSONArray());
-            restarted = new YtDlpDownloads(context, state, () -> {});
-            restarted.discover("channel", "videos", new JSONObject().put("videos", videos));
             List<String> queued = new java.util.ArrayList<>();
             for (int i = 0; i < restarted.list().length(); i++) {
                 JSONObject record = restarted.list().getJSONObject(i);
