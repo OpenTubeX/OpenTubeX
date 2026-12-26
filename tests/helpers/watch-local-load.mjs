@@ -103,7 +103,7 @@ export async function loadLocalVideo(info, options = {}) {
     setTabAvatar() {},
     updateSubscriptionDetails() {},
     initializePlaybackRate() {},
-    loadIsMusicGenre: async () => false,
+    loadIsMusicGenre: options.loadIsMusicGenre ?? (async () => false),
     initializeVideoQuality() {},
     extractChaptersFromDescription,
     finalizeChapters() {},

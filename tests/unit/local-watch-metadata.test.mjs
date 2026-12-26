@@ -487,6 +487,28 @@ for (const state of ['cached', 'in flight']) {
   })
 }
 
+for (const change of ['none', 'navigation']) {
+  test(`handles a music lookup that ends after the video started after ${change}`, async t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    const lookup = Promise.withResolvers()
+    const watch = await loadMetadata({
+      playability_status: { status: 'OK' },
+      basic_info: { title: 'Ready video', duration: 42 },
+      page: [],
+    }, 'disabled', {
+      loadIsMusicGenre: () => {
+        setImmediate(() => t.mock.timers.tick(1000))
+        return lookup.promise
+      },
+    })
+    assert.equal(watch.videoGenreIsMusic, false)
+    if (change === 'navigation') watch.isCurrentVideoLoad = () => false
+    lookup.resolve(true)
+    await new Promise(resolve => setImmediate(resolve))
+    assert.equal(watch.videoGenreIsMusic, change === 'none')
+  })
+}
+
 for (const change of ['navigation', 'another title source']) {
   test(`ignores a late oEmbed title after ${change}`, async () => {
     let respond

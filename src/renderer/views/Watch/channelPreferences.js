@@ -6,10 +6,6 @@ import {
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
 import { getLocalVideoCategory } from '../../helpers/api/local'
 import { isMusicCategory } from '../../helpers/liveMusic'
-import { withTimeoutFallback } from '../../../sharedUtils.js'
-
-// How long the start of a video waits to learn whether it is music
-const MUSIC_LOOKUP_TIMEOUT_MS = 1000
 
 /** Applies and saves the channel's playback settings: rate, quality, audio track, volume, subtitles and SponsorBlock. */
 export const channelPreferencesComputed = {
@@ -187,13 +183,13 @@ export const channelPreferencesMethods = {
    * @param {string} videoId
    * @returns {Promise<boolean>}
    */
-  async loadIsMusicGenre({ basic_info: { category, channel_id: channelId }, playability_status: playability }, videoId) {
+  async loadIsMusicGenre({ basic_info: { category, channel_id: channelId, is_live: isLive }, playability_status: playability }, videoId) {
     if (category) return category === 'Music'
-    if (this.isMusicVideo || this.musicMode || this.playerHandoffState?.playbackRate !== undefined ||
+    if (isLive || this.isMusicVideo || this.musicMode || this.playerHandoffState?.playbackRate !== undefined ||
       playability.status !== 'OK' || Number(this.getChannelPlaybackRate(channelId)) === 1) {
       return this.videoGenreIsMusic
     }
-    return await withTimeoutFallback(isMusicCategory(videoId, getLocalVideoCategory), MUSIC_LOOKUP_TIMEOUT_MS, false)
+    return await isMusicCategory(videoId, getLocalVideoCategory)
   },
 
   initializeVideoQuality() {
