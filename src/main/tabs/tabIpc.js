@@ -42,8 +42,10 @@ export async function setupTabsIPC(options = {}) {
     try {
       hasRemainingTabs = await manager.closeTabs(tabIds)
     } catch (error) {
+      // A window without tabs still closes
+      if (manager.tabs.size > 0) throw error
       console.error('Failed to close tabs:', error)
-      hasRemainingTabs = manager.tabs.size > 0
+      hasRemainingTabs = false
     }
     if (!hasRemainingTabs) {
       markWindowCloseConfirmed(manager.browserWindow)

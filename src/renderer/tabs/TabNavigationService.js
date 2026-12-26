@@ -286,6 +286,8 @@ export class TabNavigationService {
 
   async go(tabId, offset) {
     if (!Number.isInteger(offset) || offset === 0) return
+    // An unfinished navigation can still leave the page before this one runs
+    this.saveScroll(tabId)
     await this.navigate(tabId, null, 'history', { offset })
   }
 
@@ -626,6 +628,7 @@ export class TabNavigationService {
     }
 
     // A restore still waiting for the page to grow keeps the offset it restores.
+    // History navigations save twice, so the restore continues until the page changes.
     const pendingScroll = this.pendingScrollRestore?.tabId === tabId ? this.pendingScrollRestore.scroll : null
     this.store.commit('setHistoryEntryScroll', {
       tabId,

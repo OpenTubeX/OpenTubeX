@@ -51,7 +51,9 @@ export function parseAppUrl(url) {
   // routes leave out, rather than as the empty value URLSearchParams reads
   const search = routeUrl.search.slice(1).split('&').filter(part => part.includes('=')).join('&')
   for (const [key, value] of new URLSearchParams(search)) {
-    query[key] = key in query ? [query[key], value].flat() : value
+    const existing = query[key]
+    if (Array.isArray(existing)) existing.push(value)
+    else query[key] = key in query ? [existing, value] : value
   }
   return { path: routeUrl.pathname, query, hash: routeUrl.hash }
 }
