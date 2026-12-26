@@ -239,8 +239,6 @@ let frontToastResizeObserver = null
 let toastListObserver = null
 /** @type {DOMRect[]|null} */
 let progressToastBounds = null
-/** @type {HTMLElement|null} */
-let measuredProgressToastStack = null
 /** @type {number|null} */
 let progressToastPointerFrame = null
 let progressToastPointerX = 0
@@ -469,23 +467,8 @@ function onProgressToastPointerMove(event) {
 
 function updateProgressToastProximity() {
   progressToastPointerFrame = null
-  const element = progressToastStack.value
-
-  if (!element) {
-    measuredProgressToastStack = null
-    progressToastBounds = null
-    progressToastMinimized.value = false
-    return
-  }
-
-  if (element !== measuredProgressToastStack) {
-    measuredProgressToastStack = element
-    progressToastBounds = null
-    progressToastMinimized.value = false
-  }
-
   if (!progressToastMinimized.value || progressToastBounds === null) {
-    progressToastBounds = [...element.children].map(slot => slot.getBoundingClientRect())
+    progressToastBounds = [...progressToastStack.value.children].map(slot => slot.getBoundingClientRect())
   }
 
   const distance = Math.min(...progressToastBounds.map(bounds => {
@@ -542,9 +525,6 @@ function open(event) {
   }
   time ||= 3000
 
-  /** @type {number | string | null} */
-  let toastId = null
-
   /** @type {ToastState} */
   const state = reactive({
     message: typeof message === 'function' ? message({ elapsedMs: 0, remainingMs: time }) : message,
@@ -553,11 +533,7 @@ function open(event) {
     buttons: buttons ?? [],
     verticalButtons: verticalButtons ?? false,
     dismissible: dismissible ?? true,
-    dismiss: () => {
-      if (toastId !== null) {
-        sonner.dismiss(toastId)
-      }
-    },
+    dismiss: () => sonner.dismiss(id),
     image: image ?? null,
     avatar: avatar ?? false,
     icon: icon ?? null,
@@ -576,7 +552,6 @@ function open(event) {
     onDismiss: forgetToast,
     onAutoClose: forgetToast
   })
-  toastId = id
   if (event.detail.onClose) closeListeners.set(id, event.detail.onClose)
 
   if (typeof message === 'function') {
