@@ -5,8 +5,7 @@ import {
   app, BrowserWindow, Menu, dialog,
   powerSaveBlocker, screen, session,
   nativeTheme, net, protocol, clipboard, ClipboardItem,
-  shell, ShareMenu,
-  webContents as electronWebContents
+  shell, ShareMenu
 } from 'electron'
 import './applicationDataBootstrap'
 import { isPortableBuild } from './applicationDataPaths'
@@ -334,7 +333,7 @@ function runApp() {
     showCopyImageAddress: true,
     showSelectAll: false,
     showCopyLink: false,
-    prepend: (defaultActions, parameters, webContents) => {
+    prepend: (parameters, webContents) => {
       const pageUrl = parameters.pageURL || ''
       const isInAppUrl = isOpenTubeXUrl(pageUrl) && parameters.linkURL.split('#')[0] === pageUrl.split('#')[0]
 
@@ -410,7 +409,7 @@ function runApp() {
     },
     // only show the copy link entry for external links and the /playlist, /channel and /watch in-app URLs
     // the /playlist, /channel and /watch in-app URLs get transformed to their equivalent YouTube or Invidious URLs
-    append: async (defaultActions, parameters, webContents) => {
+    append: async (parameters, webContents) => {
       const pageUrl = parameters.pageURL || ''
       let visible = false
       const urlParts = parameters.linkURL.split('#')
@@ -1451,14 +1450,7 @@ function runApp() {
       startupUrl = null
     }
     if (isDebug) {
-      // Logical tabs share the BrowserWindow renderer.
-      const tabManager = TabManager.getForWindow(mainWindow.id)
-      if (tabManager) {
-        const webContents = tabManager.getActiveWebContents()
-        if (webContents) {
-          webContents.openDevTools()
-        }
-      }
+      mainWindow.webContents.openDevTools()
     }
   })
 
@@ -1639,10 +1631,6 @@ function runApp() {
     // TabManager; logical tabs do not create child webContents.
 
     // Initialize TabManager for this window
-    const preloadPath = process.env.NODE_ENV === 'development'
-      ? path.resolve(__dirname, '../../dist/preload.js')
-      : path.resolve(__dirname, 'preload.js')
-
     // Sync can give an open window a closed window's session, also while this
     // window awaited its settings. Two windows saving to one session would
     // overwrite each other's tabs, so check right before registering this one.
@@ -1654,7 +1642,6 @@ function runApp() {
     const tabManager = new TabManager(
       newWindow,
       ROOT_APP_URL,
-      preloadPath,
       sessionData?.sessionId,
       title => newWindow.setTitle(kdeWindowIdentity.formatTitle(title))
     )
@@ -2169,8 +2156,8 @@ function runApp() {
 
   setupBackupIpc({ createBackupArchive, updateSettingFromMain, checkScheduledBackup })
 
-  setupScreenshotFolderIpc()
-  setupThumbnailSavingIpc()
+  setupScreenshotFolderIpc({ updateSettingFromMain })
+  setupThumbnailSavingIpc({ updateSettingFromMain })
 
   setupIpBlockRecoveryIpc({ updateSettingFromMain })
 
@@ -2644,12 +2631,8 @@ function runApp() {
   function sendSyncServerOidcCallback(args) {
     const url = args.find(isSyncServerOidcCallbackUrl)
     if (!url) return false
-    // Tabs run in their own renderers. Only app pages may receive the token.
-    for (const contents of electronWebContents.getAllWebContents()) {
-      if (!contents.isDestroyed() && isOpenTubeXUrl(contents.getURL())) {
-        contents.send(IpcChannels.SYNC_SERVER_OIDC_CALLBACK, url)
-      }
-    }
+    // Only app pages may receive the token, which this checks.
+    sendToAppWindows(IpcChannels.SYNC_SERVER_OIDC_CALLBACK, url)
     if (mainWindow && !mainWindow.isDestroyed()) showWindowForUrl(mainWindow)
     return true
   }

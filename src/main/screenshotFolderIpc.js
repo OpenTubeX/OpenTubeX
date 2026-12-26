@@ -1,60 +1,37 @@
-import { app, BrowserWindow, dialog } from 'electron'
+import { app } from 'electron'
 import { constants as fsConstants } from 'node:fs'
 import asyncFs from 'node:fs/promises'
 import path from 'node:path'
 
 import { IpcChannels } from '../constants'
-import * as baseHandlers from '../datastores/handlers/base'
-import { handleTrusted, sendToAppWindows } from './ipc'
-import { settingSyncMessage, writeSynced } from './datastoreSync'
+import { handleTrusted } from './ipc'
+import { choosePathSetting } from './pathSettingPicker'
 import { writeNewFile } from './writeNewFile'
 import { readSetting } from './settings'
 
 /**
  * Lets the user pick a folder for an image setting and saves it.
  * @param {import('electron').WebContents} webContents
- * @param {string | undefined} [currentPath]
- * @param {'screenshotFolderPath' | 'thumbnailFolderPath'} [settingId]
- * @returns {Promise<string | undefined>}
+ * @param {'screenshotFolderPath' | 'thumbnailFolderPath'} settingId
+ * @param {(settingKey: string, value: unknown) => Promise<unknown>} updateSettingFromMain
+ * @param {boolean} [ignoreSavedPath]
  */
-export async function chooseImageFolder(webContents, currentPath, settingId = 'screenshotFolderPath') {
-  if (typeof currentPath !== 'string' || currentPath.length === 0) {
-    currentPath = app.getPath('pictures')
-  }
-
-  const dialogOptions = {
-    defaultPath: currentPath,
-    properties: ['openDirectory']
-  }
-
-  let result
-
-  const window = BrowserWindow.fromWebContents(webContents)
-  if (window) {
-    result = await dialog.showOpenDialog(window, dialogOptions)
-  } else {
-    result = await dialog.showOpenDialog(dialogOptions)
-  }
-
-  if (result.canceled) {
-    return
-  }
-
-  await writeSynced([IpcChannels.SYNC_SETTINGS], async () => {
-    await baseHandlers.settings.upsert(settingId, result.filePaths[0])
-    sendToAppWindows(IpcChannels.SYNC_SETTINGS, settingSyncMessage(settingId, result.filePaths[0]))
+export function chooseImageFolder(webContents, settingId, updateSettingFromMain, ignoreSavedPath) {
+  return choosePathSetting({
+    webContents,
+    settingId,
+    fallbackPath: app.getPath('pictures'),
+    ignoreSavedPath,
+    dialogOptions: { properties: ['openDirectory'] },
+    updateSettingFromMain
   })
-
-  return result.filePaths[0]
 }
 
 /** Lets windows pick the screenshot folder and save screenshots into it. */
-export function setupScreenshotFolderIpc() {
-  handleTrusted(IpcChannels.CHOOSE_DEFAULT_FOLDER, async (event) => {
-    const currentPath = await readSetting('screenshotFolderPath')
-
-    return await chooseImageFolder(event.sender, currentPath)
-  })
+export function setupScreenshotFolderIpc({ updateSettingFromMain }) {
+  handleTrusted(IpcChannels.CHOOSE_DEFAULT_FOLDER, (event) => (
+    chooseImageFolder(event.sender, 'screenshotFolderPath', updateSettingFromMain)
+  ))
 
   handleTrusted(IpcChannels.WRITE_TO_DEFAULT_FOLDER, async (event, filename, arrayBuffer) => {
     if (typeof filename !== 'string' || !(arrayBuffer instanceof ArrayBuffer)) {
@@ -76,7 +53,7 @@ export function setupScreenshotFolderIpc() {
     // not having write access can happen if the user copies their settings to different machines
     // or if they revoke a previously permitted folder in flatseal
     if (directory === undefined) {
-      directory = await chooseImageFolder(event.sender)
+      directory = await chooseImageFolder(event.sender, 'screenshotFolderPath', updateSettingFromMain, true)
 
       if (typeof directory !== 'string' || directory.length === 0) {
         return false

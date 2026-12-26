@@ -259,9 +259,8 @@ export const restrictedPlaybackMethods = {
       return false
     }
 
-    const scriptPath = this.videoIpBlockScriptPath.trim()
     if (
-      scriptPath.length === 0 ||
+      this.videoIpBlockScriptPath.trim().length === 0 ||
       typeof window.ftElectron?.startIpBlockRecoveryScript !== 'function' ||
       typeof window.ftElectron?.executeIpBlockRecoveryScript !== 'function'
     ) {
@@ -272,7 +271,7 @@ export const restrictedPlaybackMethods = {
     const videoId = this.videoId
     this.playbackRecovery.ipBlockRecovery.tryConsume()
     const longToastDurationMs = 10000
-    const startedRecovery = await window.ftElectron.startIpBlockRecoveryScript(scriptPath)
+    const startedRecovery = await window.ftElectron.startIpBlockRecoveryScript()
     if (startedRecovery) {
       // IP block recovery affects the whole app (network level), so surface it
       // globally once, from the tab that atomically started the shared run.
@@ -281,7 +280,7 @@ export const restrictedPlaybackMethods = {
 
     let failureExitCode = null
     try {
-      const result = await window.ftElectron.executeIpBlockRecoveryScript(scriptPath)
+      const result = await window.ftElectron.executeIpBlockRecoveryScript()
       if (result?.exitCode !== 0) {
         failureExitCode = result?.exitCode == null ? 'unknown' : `${result.exitCode}`
       }

@@ -1,9 +1,9 @@
 // @ts-check
-import { app, BrowserWindow, dialog } from 'electron'
+import { app } from 'electron'
 
 import { IpcChannels } from '../constants'
-import { readSetting } from './settings'
 import { handleTrusted } from './ipc'
+import { choosePathSetting } from './pathSettingPicker'
 
 /**
  * @param {object} options
@@ -21,14 +21,14 @@ export function setupBackupIpc({ createBackupArchive, updateSettingFromMain, che
   }, null)
 
   handleTrusted(IpcChannels.CHOOSE_SCHEDULED_BACKUP_FOLDER, async (event) => {
-    const currentPath = await readSetting('scheduledBackupFolderPath')
-    /** @type {import('electron').OpenDialogOptions} */
-    const options = { defaultPath: currentPath || app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] }
-    const window = BrowserWindow.fromWebContents(event.sender)
-    const result = await (window ? dialog.showOpenDialog(window, options) : dialog.showOpenDialog(options))
-    if (result.canceled || !result.filePaths[0]) return
-    await updateSettingFromMain('scheduledBackupFolderPath', result.filePaths[0])
-    checkScheduledBackup()
-    return result.filePaths[0]
+    const folder = await choosePathSetting({
+      webContents: event.sender,
+      settingId: 'scheduledBackupFolderPath',
+      fallbackPath: app.getPath('documents'),
+      dialogOptions: { properties: ['openDirectory', 'createDirectory'] },
+      updateSettingFromMain
+    })
+    if (folder) checkScheduledBackup()
+    return folder
   })
 }

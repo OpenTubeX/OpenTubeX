@@ -2,7 +2,6 @@ import { redactDiagnosticText } from '../diagnosticLog'
 import { AUTOMATIC_NUMBER_LIMITS, automaticNumber } from '../ytDlpArguments'
 import { toFiniteNumber } from '../ytDlpMetadata'
 import { execFile } from 'node:child_process'
-import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -13,7 +12,7 @@ import { IpcChannels } from '../constants'
 import { supportsNativeNotifications } from './nativeNotifications'
 import { getDownloadTarget, isThumbnailUrl } from '../notificationHistory'
 import { loadNotificationImage } from './notificationImage'
-import { downloadManagedYtDlp, pushProxyArgument, resolveExecutable } from './ytDlpBinaries'
+import { ensureYtDlp, pushProxyArgument } from './ytDlpBinaries'
 import { isVideoId } from '../sharedUtils'
 import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from '../renderer/helpers/downloadTemplates'
 
@@ -162,14 +161,10 @@ async function getAutomaticDiscoveryVideoIds(channelId) {
  * @returns {Promise<number | null>} publication time in milliseconds
  */
 async function getAutomaticVideoPublishedAt(videoId, channelId) {
-  const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
-
-  if (source === 'managed' && !existsSync(executable)) {
-    const result = await downloadManagedYtDlp()
-    if ('error' in result) {
-      console.error('Could not install yt-dlp for an automatic download', result.error)
-      return null
-    }
+  const ytDlp = await ensureYtDlp()
+  if ('error' in ytDlp) {
+    console.error('Could not install yt-dlp for an automatic download', ytDlp.error)
+    return null
   }
 
   const args = [
@@ -187,7 +182,7 @@ async function getAutomaticVideoPublishedAt(videoId, channelId) {
 
   let info
   try {
-    const { stdout } = await execFileAsync(executable, args, {
+    const { stdout } = await execFileAsync(ytDlp.executable, args, {
       timeout: AUTOMATIC_METADATA_TIMEOUT_MS,
       maxBuffer: AUTOMATIC_METADATA_MAX_BUFFER,
       windowsHide: true

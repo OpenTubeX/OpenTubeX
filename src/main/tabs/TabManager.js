@@ -484,11 +484,10 @@ export class TabManager {
   /**
    * @param {import('electron').BrowserWindow} browserWindow
    * @param {string} rootAppUrl
-   * @param {string} _preloadPath
    * @param {string} [sessionId]
    * @param {(title: string) => void} [setWindowTitle]
    */
-  constructor(browserWindow, rootAppUrl, _preloadPath, sessionId, setWindowTitle) {
+  constructor(browserWindow, rootAppUrl, sessionId, setWindowTitle) {
     this.browserWindow = browserWindow
     const setTitle = setWindowTitle ?? (title => browserWindow.setTitle(title))
     this._setWindowTitle = title => setTitle(formatWindowTitle(title))
@@ -2765,13 +2764,6 @@ export class TabManager {
       reorderRequestId: this.lastReorderRequestId,
       tabBarScrollPosition: this.tabBarScrollPosition
     }
-  }
-
-  /**
-   * @returns {import('electron').WebContents|null}
-   */
-  getActiveWebContents() {
-    return this.browserWindow.webContents.isDestroyed() ? null : this.browserWindow.webContents
   }
 
   /**

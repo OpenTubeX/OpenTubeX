@@ -10,7 +10,7 @@ import { desktopDatastorePaths } from '../datastores/sqliteNode'
 import { fetchCastMedia, resolveCastMediaAddresses } from './castMediaServer'
 import { fetchOriginalTitle } from './originalTitle'
 import { createSerialQueue } from '../serialQueue.js'
-import { isNonPublicNetworkHost } from './utils'
+import { isNonPublicNetworkHost, readAtMost } from './utils'
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { readSetting } from './settings'
 import { isVideoId } from '../sharedUtils'
@@ -657,13 +657,8 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
   async function fetchVideoMetadataThumbnail(url) {
     if (typeof url !== 'string' || url.length > 20_000) return null
 
-    let parsedUrl
-    try {
-      parsedUrl = new URL(url)
-    } catch {
-      return null
-    }
-    if (!['http:', 'https:'].includes(parsedUrl.protocol)) return null
+    let parsedUrl = URL.parse(url)
+    if (!['http:', 'https:'].includes(parsedUrl?.protocol)) return null
 
     let allowedPrivateOrigin = null
     try {
@@ -673,14 +668,13 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
       }
     } catch { }
 
-    const abortController = new AbortController()
-    const timeout = setTimeout(() => abortController.abort(), 15_000)
+    const signal = AbortSignal.timeout(15_000)
 
     try {
       let response
 
       for (let redirectCount = 0; redirectCount <= MAX_VIDEO_METADATA_THUMBNAIL_REDIRECTS; redirectCount += 1) {
-        response = await fetchVideoMetadataThumbnailHop(parsedUrl, allowedPrivateOrigin, abortController.signal)
+        response = await fetchVideoMetadataThumbnailHop(parsedUrl, allowedPrivateOrigin, signal)
         if (!response) return null
 
         if (response.status < 300 || response.status >= 400) break
@@ -694,7 +688,6 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
         if (parsedUrl.href.length > 20_000) return null
       }
 
-      if (!response) return null
       const mimeType = response.headers.get('content-type')?.split(';', 1)[0].toLowerCase()
       const contentLength = Number(response.headers.get('content-length'))
 
@@ -707,30 +700,11 @@ export function setupVideoMetadataCacheIpc({ getConfiguredApiServerUrl }) {
         return null
       }
 
-      const chunks = []
-      let byteLength = 0
-      const reader = response.body.getReader()
-
-      while (true) {
-        const { done, value } = await reader.read()
-        if (done) break
-
-        byteLength += value.byteLength
-        if (byteLength > MAX_VIDEO_METADATA_THUMBNAIL_BYTES) {
-          await reader.cancel()
-          return null
-        }
-        chunks.push(Buffer.from(value))
-      }
-
-      return `data:${mimeType};base64,${Buffer.concat(chunks).toString('base64')}`
+      const { data, complete } = await readAtMost(response, MAX_VIDEO_METADATA_THUMBNAIL_BYTES)
+      return complete ? `data:${mimeType};base64,${data.toString('base64')}` : null
     } catch (error) {
-      if (error?.name !== 'AbortError') {
-        console.warn('Could not cache the video thumbnail', error)
-      }
+      if (!signal.aborted) console.warn('Could not cache the video thumbnail', error)
       return null
-    } finally {
-      clearTimeout(timeout)
     }
   }
 
