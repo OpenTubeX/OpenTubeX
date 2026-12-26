@@ -236,9 +236,9 @@
                     class="statIcon"
                   />{{ hostname }}</a>
                   <time
-                    v-if="publishedDate"
+                    v-if="publishedAt !== null"
                     class="publishedDate"
-                    :datetime="publishedDate"
+                    :datetime="new Date(publishedAt).toISOString()"
                     :title="`${publishedDateLabel} ${formattedPublishedDate}`"
                   ><FtIcon
                     :icon="['fas', 'calendar-days']"
@@ -266,17 +266,19 @@
                     class="statIcon"
                   />{{ formattedViewCount }}</span>
                   <!-- Like on Twitch, the viewers of a stream with other channels count them all, and list each one's
-                       on hover or when pressed -->
+                       on hover or when pressed. With hidden view counts, the label lists the channels instead. -->
                   <button
-                    v-if="concurrentViewCount !== null && streamCollaborators.length > 0"
+                    v-if="streamCollaborators.length > 0"
                     ref="streamTogetherTrigger"
                     type="button"
                     class="streamTogetherViewers"
                   >
                     <FtIcon
-                      :icon="['fas', 'users']"
+                      :icon="['fas', concurrentViewCount === null ? 'tower-broadcast' : 'users']"
                       class="statIcon"
-                    />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}<FtIcon
+                    />{{ concurrentViewCount === null
+                      ? t('Video.Stream Together.Title')
+                      : t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}<FtIcon
                       :icon="['fas', 'angle-down']"
                       class="streamTogetherViewersChevron"
                     />
@@ -285,23 +287,8 @@
                     :icon="['fas', 'users']"
                     class="statIcon"
                   />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}</span>
-                  <!-- With hidden view counts, the label lists the channels instead -->
-                  <button
-                    v-if="streamCollaborators.length > 0 && concurrentViewCount === null"
-                    ref="streamTogetherTrigger"
-                    type="button"
-                    class="streamTogetherLabel streamTogetherViewers"
-                  >
-                    <FtIcon
-                      :icon="['fas', 'tower-broadcast']"
-                      class="statIcon"
-                    />{{ t('Video.Stream Together.Title') }}<FtIcon
-                      :icon="['fas', 'angle-down']"
-                      class="streamTogetherViewersChevron"
-                    />
-                  </button>
                   <span
-                    v-else-if="streamCollaborators.length > 0"
+                    v-if="streamCollaborators.length > 0 && concurrentViewCount !== null"
                     class="streamTogetherLabel"
                   ><FtIcon
                     :icon="['fas', 'tower-broadcast']"
@@ -795,7 +782,7 @@ import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAv
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
-import { webUrl } from '../../helpers/sharedMediaEntry'
+import { webUrl, ytDlpDate } from '../../helpers/sharedMediaEntry'
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
@@ -1097,9 +1084,7 @@ const watchTimeTracker = createWatchTimeTracker(
     // Like the history, only the channels of supported platforms are known,
     // and a later extraction that lacks the creator keeps the saved one.
     getSource: () => ({
-      id: creatorChannel.value
-        ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id)
-        : historyEntry.value?.authorId,
+      id: creatorAuthorId.value,
       name: creatorName.value || historyEntry.value?.author,
       videoId: historyId.value,
     }),
@@ -1275,22 +1260,33 @@ const externalPlayer = computed(() => store.getters.getExternalPlayer)
 // channel's address, so playlists don't take them.
 const mediaPlaylistEntry = computed(() => {
   if (!info.value || !source.value || source.value.isLive || historyId.value === null) return null
+  return mediaRecord(info.value.duration)
+})
+const creatorAuthorId = computed(() => creatorChannel.value
+  ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id)
+  : historyEntry.value?.authorId)
+
+/**
+ * What playlists and the history save of the media. A later extraction can
+ * lack the creator, or the image that the feed of a media file supplied.
+ * @param {number | undefined} duration
+ */
+function mediaRecord(duration) {
   const entry = historyEntry.value
-  const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN
-  const duration = info.value.duration
+  const savedThumbnail = thumbnail.value || entry?.thumbnail
   return {
     videoId: historyId.value,
     title: info.value.title || entry?.title || historyId.value,
     author: creatorName.value || entry?.author || '',
-    authorId: creatorChannel.value ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id) : (entry?.authorId ?? ''),
+    authorId: creatorAuthorId.value ?? '',
     ...(creatorAvatarUrl.value ? { authorThumbnail: creatorAvatarUrl.value } : {}),
-    ...(thumbnail.value || entry?.thumbnail ? { thumbnail: thumbnail.value || entry.thumbnail } : {}),
+    ...(savedThumbnail ? { thumbnail: savedThumbnail } : {}),
     lengthSeconds: Number.isFinite(duration) && duration > 0 ? duration : (entry?.lengthSeconds ?? 0),
-    published: Number.isFinite(published) && published > 0 ? published : (entry?.published ?? 0),
+    published: publishedAt.value > 0 ? publishedAt.value : (entry?.published ?? 0),
     ...(Number.isFinite(info.value.viewCount) ? { viewCount: info.value.viewCount } : {}),
     type: 'video',
   }
-})
+}
 const mediaPlaylistSaving = useMediaPlaylistSaving(() => mediaPlaylistEntry.value, () => thumbnail.value || null)
 const toolbarActions = computed(() => ({
   quickBookmark: {
@@ -1594,21 +1590,16 @@ async function openStreamCollaborator(collaborator, event) {
   twitchChat.value?.openUser({ login, name: collaborator.name, color: '' }, opener)
 }
 const liveCategory = twitchLive.category
-function parseYtDlpDate(value) {
-  if (typeof value !== 'string' || !/^\d{8}$/.test(value)) return ''
-  const date = new Date(`${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6)}T00:00:00Z`)
-  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 10)
-}
 const publishedTimestamp = computed(() => {
   const value = metadata.value.timestamp
   return Number.isFinite(value) && Number.isFinite(new Date(value * 1000).getTime()) ? value : null
 })
-const publishedDate = computed(() => {
-  if (publishedTimestamp.value !== null) return new Date(publishedTimestamp.value * 1000).toISOString()
-  return parseYtDlpDate(info.value?.uploadDate)
-})
+/** In ms since the epoch */
+const publishedAt = computed(() => publishedTimestamp.value === null
+  ? ytDlpDate(info.value?.uploadDate)
+  : publishedTimestamp.value * 1000)
 const formattedPublishedDate = computed(() => formatDate(
-  new Date(publishedDate.value),
+  publishedAt.value,
   locale.value,
   store.getters.getDateFormat,
   { dateStyle: 'medium', ...(publishedTimestamp.value === null ? { timeZone: 'UTC' } : {}) }
@@ -1619,9 +1610,8 @@ const liveStartedAt = computed(() => {
   return liveStreamInfo.value?.startedAt ?? (publishedTimestamp.value === null ? null : publishedTimestamp.value * 1000)
 })
 const publishedTimeAgo = computed(() => {
-  const date = new Date(publishedDate.value).getTime()
-  if (!locale.value || !Number.isFinite(date) || date <= 0 || date > relativeTimeNow.value) return ''
-  return getRelativeTimeFromDate(date, false, true, relativeTimeNow.value)
+  if (!locale.value || publishedAt.value === null || publishedAt.value <= 0 || publishedAt.value > relativeTimeNow.value) return ''
+  return getRelativeTimeFromDate(publishedAt.value, false, true, relativeTimeNow.value)
 })
 const publishedDateLabel = computed(() => {
   if (info.value?.liveStatus === 'is_live') return t('Video.Started streaming on')
@@ -1687,16 +1677,14 @@ const metadataRows = computed(() => {
     return [{ label, value: displayValue }]
   })
   const hasReleaseTime = metadata.value.releaseTimestamp !== null && metadata.value.releaseTimestamp !== undefined
-  const releaseDate = hasReleaseTime
-    ? new Date(metadata.value.releaseTimestamp * 1000)
-    : metadata.value.releaseDate ? new Date(`${parseYtDlpDate(metadata.value.releaseDate)}T00:00:00Z`) : null
-  if (releaseDate && !Number.isNaN(releaseDate.getTime())) {
+  const releasedAt = hasReleaseTime ? metadata.value.releaseTimestamp * 1000 : ytDlpDate(metadata.value.releaseDate)
+  if (releasedAt !== null && !Number.isNaN(new Date(releasedAt).getTime())) {
     const { getDateFormat, getTimeFormat } = store.getters
     rows.push({
       label: t('Video.External Media.Release Date'),
       value: hasReleaseTime
-        ? formatDateTime(releaseDate, locale.value, getDateFormat, { dateStyle: 'medium' }, { timeStyle: 'short' }, getTimeFormat)
-        : formatDate(releaseDate, locale.value, getDateFormat, { dateStyle: 'medium', timeZone: 'UTC' })
+        ? formatDateTime(releasedAt, locale.value, getDateFormat, { dateStyle: 'medium' }, { timeStyle: 'short' }, getTimeFormat)
+        : formatDate(releasedAt, locale.value, getDateFormat, { dateStyle: 'medium', timeZone: 'UTC' })
     })
   }
   return rows
@@ -1833,31 +1821,16 @@ function addToHistory(watchProgress, isWatched) {
  */
 function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
   if (typeof watchProgress === 'function') watchProgress = watchProgress()
-  const entry = historyEntry.value
-  const duration = getMediaDuration()
-  const published = publishedDate.value ? new Date(publishedDate.value).getTime() : NaN
   return trackAppExitWrite(store.dispatch('updateHistory', {
-    ...entry,
-    videoId: historyId.value,
-    title: info.value.title || entry?.title || historyId.value,
-    // A later extraction can lack the creator
-    author: creatorName.value || entry?.author || '',
-    authorId: creatorChannel.value
-      ? getExternalMediaAuthorId(creatorChannel.value.platform, creatorChannel.value.id)
-      : (entry?.authorId ?? ''),
-    ...(creatorAvatarUrl.value ? { authorThumbnail: creatorAvatarUrl.value } : {}),
-    // A later extraction can lack the image that the feed of a media file supplied
-    thumbnail: thumbnail.value || entry?.thumbnail || '',
-    published: Number.isFinite(published) && published > 0 ? published : (entry?.published ?? 0),
+    ...historyEntry.value,
+    thumbnail: '',
+    ...mediaRecord(getMediaDuration()),
     description: info.value.description ?? '',
-    ...(Number.isFinite(info.value.viewCount) ? { viewCount: info.value.viewCount } : {}),
-    lengthSeconds: Number.isFinite(duration) && duration > 0 ? duration : (entry?.lengthSeconds ?? 0),
     watchProgress,
     isWatched,
     timeWatched: Date.now(),
     isLive: source.value.isLive === true,
     isUpcoming: false,
-    type: 'video',
   }))
 }
 

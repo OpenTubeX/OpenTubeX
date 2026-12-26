@@ -1734,10 +1734,10 @@ async function toggleOutgoingTranslation() {
 
 /**
  * @param {string} text
- * @param {'youtube' | 'device'} [service] the selected one by default
- * @param {boolean} [automatic] whether the user didn't ask for it, such as a preview while typing
+ * @param {'youtube' | 'device'} service
+ * @param {boolean} automatic whether the user didn't ask for it, such as a preview while typing
  */
-async function translateOutgoingText(text, service, automatic = false) {
+async function translateOutgoingText(text, service, automatic) {
   const { translateOwnChatMessage } = await import('../../helpers/translation/index')
   return toChatMessage(await translateOwnChatMessage(text, outgoingLanguage.value, {
     sourceLanguage: normalizeYouTubeCaptionLanguageCode(locale.value),
@@ -1783,10 +1783,36 @@ function getTranslatableDraft() {
   return translateOutgoing.value && outgoingLanguage.value !== '' && typed !== '' && !typed.startsWith('/') ? typed : ''
 }
 
+/**
+ * @param {string} typed
+ * @param {'youtube' | 'device'} service
+ * @param {boolean} [automatic] see `translateOutgoingText`
+ */
+async function showOutgoingTranslation(typed, service, automatic = false) {
+  const generation = ++outgoingGeneration
+  const language = outgoingLanguage.value
+  outgoingLoading.value = true
+  outgoingError.value = ''
+  try {
+    const text = await translateOutgoingText(typed, service, automatic)
+    if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
+  } catch (error) {
+    if (generation === outgoingGeneration) {
+      outgoingPreview.value = null
+      // A download the user declined needs no message.
+      if (!(error instanceof TranslationDownloadNotConfirmedError)) {
+        outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
+      }
+    }
+  } finally {
+    if (generation === outgoingGeneration) outgoingLoading.value = false
+  }
+}
+
 function scheduleOutgoingPreview() {
   if (outgoingTimer !== null) clearTimeout(outgoingTimer)
   outgoingTimer = null
-  const generation = ++outgoingGeneration
+  outgoingGeneration++
   outgoingError.value = ''
   const edited = editedTranslation.value
   if (edited !== null) {
@@ -1814,24 +1840,11 @@ function scheduleOutgoingPreview() {
   }
 
   outgoingLoading.value = true
-  outgoingTimer = setTimeout(async () => {
+  outgoingTimer = setTimeout(() => {
     outgoingTimer = null
-    const language = outgoingLanguage.value
-    try {
-      // The preview stays on the device, even if the setting changes before it runs.
-      // Previews ask for each download once a session, while Send asks again.
-      const text = await translateOutgoingText(typed, 'device', true)
-      if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
-    } catch (error) {
-      if (generation === outgoingGeneration) {
-        outgoingPreview.value = null
-        if (!(error instanceof TranslationDownloadNotConfirmedError)) {
-          outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
-        }
-      }
-    } finally {
-      if (generation === outgoingGeneration) outgoingLoading.value = false
-    }
+    // The preview stays on the device, even if the setting changes before it runs.
+    // Previews ask for each download once a session, while Send asks again.
+    showOutgoingTranslation(typed, 'device', true)
   }, OUTGOING_PREVIEW_DELAY_MS)
 }
 
@@ -1871,27 +1884,10 @@ async function sendComposerMessage(text) {
 
   if (outgoingTimer !== null) clearTimeout(outgoingTimer)
   outgoingTimer = null
-  const generation = ++outgoingGeneration
-  // The service that the translate bar showed when the user pressed Send
-  const service = translationService.value
   sendingTranslation = true
-  outgoingLoading.value = true
-  outgoingError.value = ''
-  try {
-    const text = await translateOutgoingText(typed, service)
-    if (generation === outgoingGeneration) outgoingPreview.value = { source: typed, language, text }
-  } catch (error) {
-    if (generation === outgoingGeneration) {
-      outgoingPreview.value = null
-      // A download the user declined needs no message.
-      if (!(error instanceof TranslationDownloadNotConfirmedError)) {
-        outgoingError.value = t('Twitch Chat.Translation Failed', { error: error instanceof Error ? error.message : String(error) })
-      }
-    }
-  } finally {
-    sendingTranslation = false
-    if (generation === outgoingGeneration) outgoingLoading.value = false
-  }
+  // The service that the translate bar showed when the user pressed Send
+  await showOutgoingTranslation(typed, translationService.value)
+  sendingTranslation = false
 }
 const caret = ref(0)
 const composerFocused = ref(false)
@@ -2252,15 +2248,24 @@ function removeMessages(removal) {
   }
   // The recent messages on their way can include the removed ones.
   removalsWhileLoadingRecent?.push(removal)
-  const mark = getRemovalMark(removal)
-  const marked = messages.value.map(mark)
-  if (marked.some((message, index) => message !== messages.value[index])) messages.value = marked
-  liveChatList.pending = liveChatList.pending.map(mark)
+  rewriteMessages(getRemovalMark(removal))
+}
+
+/**
+ * Changes the shown and pending messages and those of the open thread.
+ * @param {(message: any) => any} change returns the message, a copy, or null to drop it
+ */
+function rewriteMessages(change) {
+  const rewrite = list => list.flatMap(message => change(message) ?? [])
+  const shown = rewrite(messages.value)
+  if (shown.length !== messages.value.length || shown.some((message, index) => message !== messages.value[index])) messages.value = shown
+  liveChatList.pending = rewrite(liveChatList.pending)
   let threadChanged = false
   for (const [id, message] of threadMessages) {
-    const next = mark(message)
+    const next = change(message)
     if (next === message) continue
-    threadMessages.set(id, next)
+    if (next === null) threadMessages.delete(id)
+    else threadMessages.set(id, next)
     threadChanged = true
   }
   if (threadChanged) threadVersion.value++
@@ -2286,19 +2291,7 @@ async function loadBlockedUsers() {
     blockedUsers = blocked
     if (blocked.size === 0) return
     // The messages that arrived meanwhile go too, and what they quote of the blocked accounts.
-    const hide = list => list.flatMap(message => withoutBlocked(message, blocked) ?? [])
-    const shown = hide(messages.value)
-    if (shown.length !== messages.value.length || shown.some((message, index) => message !== messages.value[index])) messages.value = shown
-    liveChatList.pending = hide(liveChatList.pending)
-    let threadChanged = false
-    for (const [id, message] of threadMessages) {
-      const next = withoutBlocked(message, blocked)
-      if (next === message) continue
-      if (next === null) threadMessages.delete(id)
-      else threadMessages.set(id, next)
-      threadChanged = true
-    }
-    if (threadChanged) threadVersion.value++
+    rewriteMessages(message => withoutBlocked(message, blocked))
   } catch (error) {
     if (generation === blockedUsersGeneration && !stopped) console.warn('Could not load the blocked Twitch users', error)
   }

@@ -1134,6 +1134,25 @@ const removeFromPlaylistItem = computed(() => inUserPlaylist.value && props.canR
   : null)
 const canMarkAsFullyWatched = computed(() => position.value?.seconds > 0 &&
   position.value.seconds < (historyEntry.value.lengthSeconds || Infinity) - 2)
+const watchedItem = computed(() => {
+  if (props.data.isLive) return null
+  const watched = position.value?.watched === true
+  return {
+    label: watched ? t('Video.Unmark As Watched') : t('Video.Mark As Watched'),
+    icon: ['fas', watched ? 'eye-slash' : 'eye'],
+    undo: watched,
+    run: () => setWatched(!watched)
+  }
+})
+const fullyWatchedItem = computed(() => ({
+  label: t('Video.Mark As Fully Watched'),
+  icon: ['fas', 'flag-checkered'],
+  run: () => setWatched(true, true)
+}))
+const seenItem = computed(() => {
+  if (showMarkAsSeen.value) return { label: t('Subscriptions.Mark As Seen'), icon: ['fas', 'check'], run: () => markAsSeen() }
+  return showMarkAsUnseen.value ? { label: t('Subscriptions.Mark As Unseen'), icon: ['fas', 'eye-slash'], run: markAsUnseen } : null
+})
 const openWebsiteItem = computed(() => ({
   // Feeds that aren't from a supported platform link to any website
   label: platform.value ? t('Platforms.Open Website', { platform: platform.value.name }) : t('Share.Open Link'),
@@ -1145,19 +1164,13 @@ const openWebsiteItem = computed(() => ({
 // The extra thumbnail button of the settings, like on YouTube videos, with
 // this item's counterparts of the YouTube link actions.
 const extraThumbnailActionButton = computed(() => {
-  const watched = position.value?.watched === true
   switch (store.getters.getExtraThumbnailAction) {
     case 'history':
-      return props.data.isLive
-        ? null
-        : { label: watched ? t('Video.Unmark As Watched') : t('Video.Mark As Watched'), icon: ['fas', watched ? 'eye-slash' : 'eye'], run: () => setWatched(!watched) }
+      return watchedItem.value
     case 'markAsFullySeen':
-      return canMarkAsFullyWatched.value
-        ? { label: t('Video.Mark As Fully Watched'), icon: ['fas', 'flag-checkered'], run: () => setWatched(true, true) }
-        : null
+      return canMarkAsFullyWatched.value ? fullyWatchedItem.value : null
     case 'markAsSeen':
-      if (showMarkAsSeen.value) return { label: t('Subscriptions.Mark As Seen'), icon: ['fas', 'check'], run: () => markAsSeen() }
-      return showMarkAsUnseen.value ? { label: t('Subscriptions.Mark As Unseen'), icon: ['fas', 'eye-slash'], run: markAsUnseen } : null
+      return seenItem.value
     case 'playNext':
     case 'addToQueue':
       return canQueue.value
@@ -1194,7 +1207,6 @@ const hideChannelItem = computed(() => {
 })
 
 const menuItems = computed(() => {
-  const watched = position.value?.watched === true
   // The bottom sheet leads with the thumbnail actions, so it leaves out list
   // actions that repeat them, such as moving the item in a user playlist.
   const thumbnailLabels = new Set(useMobileThumbnailActions.value ? thumbnailActions.value.map(action => action.label) : [])
@@ -1223,35 +1235,10 @@ const menuItems = computed(() => {
     if (quickBookmarkItem.value) items.push(quickBookmarkItem.value)
     if (addToPlaylistItem.value) items.push({ type: 'separator' })
   }
-  if (!props.data.isLive) {
-    items.push({
-      label: watched ? t('Video.Unmark As Watched') : t('Video.Mark As Watched'),
-      icon: ['fas', watched ? 'eye-slash' : 'eye'],
-      run: () => setWatched(!watched)
-    })
-  }
+  if (watchedItem.value) items.push(watchedItem.value)
   // Without a saved position, marking it as watched already starts it over next time
-  if (canMarkAsFullyWatched.value) {
-    items.push({
-      label: t('Video.Mark As Fully Watched'),
-      icon: ['fas', 'flag-checkered'],
-      run: () => setWatched(true, true)
-    })
-  }
-  if (showMarkAsSeen.value) {
-    items.push({
-      label: t('Subscriptions.Mark As Seen'),
-      icon: ['fas', 'check'],
-      run: markAsSeen
-    })
-  }
-  if (showMarkAsUnseen.value) {
-    items.push({
-      label: t('Subscriptions.Mark As Unseen'),
-      icon: ['fas', 'eye-slash'],
-      run: markAsUnseen
-    })
-  }
+  if (canMarkAsFullyWatched.value) items.push(fullyWatchedItem.value)
+  if (seenItem.value) items.push(seenItem.value)
   if (historyEntry.value) {
     items.push({
       label: t('Video.Remove From History'),
@@ -1337,7 +1324,6 @@ function getThumbnailSwipeAction(direction) {
   const actionId = direction === 'left'
     ? store.getters.getThumbnailLeftSwipeAction
     : store.getters.getThumbnailRightSwipeAction
-  const watched = position.value?.watched === true
   switch (actionId) {
     case 'addToPlaylist':
     case 'quickBookmark':
@@ -1348,17 +1334,8 @@ function getThumbnailSwipeAction(direction) {
       return actionId === 'addToPlaylist' ? addToPlaylistItem.value : quickBookmarkItem.value
     case 'history':
     case 'markAsFullySeen':
-      if (props.data.isLive) return null
       // Like on YouTube videos, a watched item is unmarked instead
-      if (actionId === 'history' || watched) {
-        return {
-          label: watched ? t('Video.Unmark As Watched') : t('Video.Mark As Watched'),
-          icon: ['fas', watched ? 'eye-slash' : 'eye'],
-          undo: watched,
-          run: () => setWatched(!watched)
-        }
-      }
-      return { label: t('Video.Mark As Fully Watched'), icon: ['fas', 'flag-checkered'], run: () => setWatched(true, true) }
+      return actionId === 'history' || watchedItem.value?.undo !== false ? watchedItem.value : fullyWatchedItem.value
     case 'copyYoutube':
       return copyLinkItem.value
     case 'share':

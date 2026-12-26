@@ -2608,7 +2608,7 @@ async function handleYoutubeLink(href, {
   }
   const makeActive = !background
   const openPath = (options) => {
-    if (navigation && sourceTabId && !options.doCreateNewWindow && !options.doCreateNewTab) {
+    if (navigation && sourceTabId && !doCreateNewWindow && !doCreateNewTab) {
       // A closed source tab opens nothing
       return navigation.push(sourceTabId, {
         path: options.path,
@@ -2616,7 +2616,7 @@ async function handleYoutubeLink(href, {
         state: options.title ? { tabTitle: options.title } : undefined
       })
     }
-    return openInternalPath({ ...options, tabId: sourceTabId, lazyLoad, incognito, morphFrom })
+    return openInternalPath({ ...options, doCreateNewWindow, doCreateNewTab, makeActive, tabId: sourceTabId, lazyLoad, incognito, morphFrom })
   }
 
   switch (result.urlType) {
@@ -2640,10 +2640,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/watch/${videoId}`,
         query,
-        title,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive
+        title
       })
       break
     }
@@ -2654,10 +2651,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/playlist/${playlistId}`,
         query,
-        title,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive
+        title
       })
       break
     }
@@ -2668,9 +2662,6 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/search/${encodeURIComponent(searchQuery)}`,
         query,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive,
         searchQueryText: searchQuery
       })
       break
@@ -2679,10 +2670,7 @@ async function handleYoutubeLink(href, {
     case 'hashtag': {
       const { hashtag } = result
       openPath({
-        path: `/hashtag/${encodeURIComponent(hashtag)}`,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive
+        path: `/hashtag/${encodeURIComponent(hashtag)}`
       })
       break
     }
@@ -2693,10 +2681,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/post/${postId}`,
         query,
-        title,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive
+        title
       })
       break
     }
@@ -2707,9 +2692,6 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/channel/${channelId}/${subPath}`,
         title,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive,
         query: {
           url
         }
@@ -2722,10 +2704,7 @@ async function handleYoutubeLink(href, {
     case 'history':
     case 'userplaylists':
       openPath({
-        path: `/${result.urlType}`,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive
+        path: `/${result.urlType}`
       })
       break
 
