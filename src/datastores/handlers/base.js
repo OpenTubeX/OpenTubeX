@@ -1608,9 +1608,10 @@ class Playlists {
       const merged = mergeBackupPlaylist(current, imported)
       // Reordering finds entries by playlistItemId, so restored entries need
       // one. Copies keep the backup unchanged for a retry's duplicate check.
+      const now = Date.now()
       const videos = merged.videos.map(video => {
         const copy = { ...video }
-        processToBeAddedPlaylistVideo(copy)
+        processToBeAddedPlaylistVideo(copy, now)
         return copy
       })
       // The restore stamps the time it started, so keep a later edit's time. Added
