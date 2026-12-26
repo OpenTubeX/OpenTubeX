@@ -2929,6 +2929,15 @@ export default defineComponent({
             this.videoLengthSeconds = result.lengthSeconds
           }
 
+          const getHlsUrl = () => {
+            // Yattee relays its own signed URLs
+            if (isYattee) return result.hlsUrl
+            // Invidious returns a relative URL when it has no domain configured
+            const url = new URL(result.hlsUrl, this.currentInvidiousInstanceUrl)
+            if (this.proxyVideos) url.searchParams.set('local', 'true')
+            return url.toString()
+          }
+
           if (this.isUpcoming) {
             // Invidious has no trailers, so an upcoming video has nothing to play yet
             this.setUpcomingStart(result.premiereTimestamp > 0 ? new Date(result.premiereTimestamp * 1000) : null, loadGeneration, videoId)
@@ -2942,30 +2951,16 @@ export default defineComponent({
             // // https://github.com/iv-org/invidious/pull/4589
             // if (this.proxyVideos) {
 
-            let hlsManifestUrl = result.hlsUrl
-
-            if (isYattee) {
-              if (!hlsManifestUrl) {
-                throw this.createYatteeMissingStreamsError()
-              }
-              this.streamingDataExpiryDate = getYatteeStreamExpiry(hlsManifestUrl)
-            } else {
-              if (!hlsManifestUrl) {
-                throw new Error('Invidious returned no HLS manifest for this live stream')
-              }
-              this.streamingDataExpiryDate = this.extractExpiryDateFromStreamingUrl(result.adaptiveFormats[0].url)
+            if (!result.hlsUrl) {
+              throw isYattee
+                ? this.createYatteeMissingStreamsError()
+                : new Error('Invidious returned no HLS manifest for this live stream')
             }
+            this.streamingDataExpiryDate = isYattee
+              ? getYatteeStreamExpiry(result.hlsUrl)
+              : this.extractExpiryDateFromStreamingUrl(result.adaptiveFormats[0].url)
 
-            if (!isYattee) {
-              // Invidious returns a relative URL when it has no domain configured
-              const url = new URL(hlsManifestUrl, this.currentInvidiousInstanceUrl)
-              if (this.proxyVideos) {
-                url.searchParams.set('local', 'true')
-              }
-              hlsManifestUrl = url.toString()
-            }
-
-            this.manifestSrc = hlsManifestUrl
+            this.manifestSrc = getHlsUrl()
             this.manifestMimeType = MANIFEST_TYPE_HLS
 
             // The HLS manifests only contain combined audio+video streams, so we can't do audio only
@@ -3018,15 +3013,7 @@ export default defineComponent({
                 videoId,
                 findHlsRendition: result.hlsUrl
                   ? async () => {
-                    let url = result.hlsUrl
-                    // Invidious only: Yattee relays its own signed URLs
-                    if (!isYattee) {
-                      const instanceUrl = new URL(url, this.currentInvidiousInstanceUrl)
-                      if (this.proxyVideos) {
-                        instanceUrl.searchParams.set('local', 'true')
-                      }
-                      url = instanceUrl.toString()
-                    }
+                    const url = getHlsUrl()
                     // Invidious doesn't say whether a mesh video is VR180, but its HLS rendition shows it
                     const hlsKind = await probeVrHlsManifest(url)
                     if (hlsKind === null) return null
