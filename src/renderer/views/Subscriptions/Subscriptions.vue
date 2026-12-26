@@ -712,7 +712,7 @@ function updateNewFeedSortBy(value) {
 async function toggleNewFeedView() {
   const value = newFeedView.value === 'tabbed' ? 'combined' : 'tabbed'
   await store.dispatch('updateNewSubscriptionFeedView', value)
-  resetNewFeedScroll()
+  resetTabScroll('new')
 }
 
 const platformFeedView = computed(() => store.getters.getPlatformFeedView === 'tabbed' ? 'tabbed' : 'combined')
@@ -1293,7 +1293,7 @@ function changeNewFeedTab(tab) {
   }
 
   currentNewFeedTab.value = tab
-  resetNewFeedScroll()
+  resetTabScroll('new')
 }
 
 /**
@@ -1340,10 +1340,6 @@ function setNewFeedTabRef(tab, element) {
   } else {
     newFeedTabRefs.delete(tab)
   }
-}
-
-function resetNewFeedScroll() {
-  return resetTabScroll('new')
 }
 
 /**
@@ -1521,7 +1517,7 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
         }
       }
       if (isVisibleNewFeed()) {
-        await resetNewFeedScroll()
+        await resetTabScroll('new')
       }
     }
 

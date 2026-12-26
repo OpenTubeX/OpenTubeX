@@ -493,7 +493,10 @@ function getRefreshedSubscriptionChannels(profile, feed, channelIds) {
   const subscriptions = getSubscriptionsForFeed(profile.subscriptions, feed)
   // Posts are never downloaded
   const channels = feed === 'posts' ? subscriptions : includeAutomaticDownloadChannels(subscriptions, feed)
-  return onlyRequestedChannels(includeNotificationChannels(channels, feed), channelIds)
+  const fetched = includeNotificationChannels(channels, feed)
+  if (channelIds === null) return fetched
+  const idSet = new Set(channelIds)
+  return fetched.filter(channel => idSet.has(channel.id))
 }
 
 /**
@@ -886,15 +889,6 @@ async function checkSubscriptionCollaborations(channels) {
 }
 
 /**
- * Starts `checkSubscriptionCollaborations` without waiting for it, so the
- * refresh finishes without it.
- * @param {{ id: string }[]} channels
- */
-function startSubscriptionCollaborationChecks(channels) {
-  checkSubscriptionCollaborations(channels).catch(error => console.error(error))
-}
-
-/**
  * Keeps the cached feed of a channel without new uploads. Automatic downloads
  * and upload notifications still see it, so failed downloads are retried and
  * newly enabled notifications get their baseline as after a full fetch.
@@ -920,18 +914,6 @@ async function keepUnchangedSubscriptionFeed(feed, channel, backend, t) {
   await startAutomaticDownloadsForChannel(channel, videos, feed, t, electronRefreshOwnerTabId)
   reportSubscriptionUploads(channel.id, feed, videos)
   return true
-}
-
-/**
- * @template {{ id: string }} T
- * @param {T[]} channels
- * @param {string[] | null} channelIds only these channels, or all when null
- * @returns {T[]}
- */
-function onlyRequestedChannels(channels, channelIds) {
-  if (channelIds === null) return channels
-  const idSet = new Set(channelIds)
-  return channels.filter(channel => idSet.has(channel.id))
 }
 
 /**
@@ -1200,17 +1182,6 @@ async function fetchRssVideoUpcomingInfoUncached(videoId) {
 }
 
 /**
- * @param {any} video
- */
-async function enrichRssVideoIfNeeded(video) {
-  if (!isRssUpcomingPremiereCandidate(video.viewCount)) {
-    return video
-  }
-
-  return applyRssPremiereVerdict(video, await fetchRssVideoUpcomingInfo(video.videoId))
-}
-
-/**
  * Restore missing Local Shorts dates before importing native background
  * results. `newOnly` applies to the playlist, like in foreground refreshes.
  * @param {any[]} entries
@@ -1224,8 +1195,10 @@ export function enrichSubscriptionShortDates(entries, channelId, newOnly = false
 
 /** Enrich imported RSS entries using the same cache and limits as foreground refreshes. */
 export function enrichSubscriptionRssEntries(entries) {
-  return mapConcurrently(entries, RSS_ENRICHMENT_CONCURRENCY, entry =>
-    entry.isRSS && entry.isUpcoming == null ? enrichRssVideoIfNeeded(entry) : entry)
+  return mapConcurrently(entries, RSS_ENRICHMENT_CONCURRENCY, async entry =>
+    entry.isRSS && entry.isUpcoming == null && isRssUpcomingPremiereCandidate(entry.viewCount)
+      ? applyRssPremiereVerdict(entry, await fetchRssVideoUpcomingInfo(entry.videoId))
+      : entry)
 }
 
 async function parseRssFeedOffThread(rssString, channelId) {
@@ -1415,8 +1388,9 @@ async function refreshChannelPosts(channel, backend, subscriptionUpdates) {
 async function refreshSubscriptionFeedUnlocked(feed, { t, automatic = false }, activeProfile, requestedChannels) {
   const complete = () => {
     completeSubscriptionRefresh(feed, activeProfile._id)
-    // Channels whose uploads were fetched recently can still be due
-    if (feed === 'videos') startSubscriptionCollaborationChecks(requestedChannels)
+    // Channels whose uploads were fetched recently can still be due. The
+    // refresh finishes without waiting for them.
+    if (feed === 'videos') checkSubscriptionCollaborations(requestedChannels).catch(error => console.error(error))
     return []
   }
 

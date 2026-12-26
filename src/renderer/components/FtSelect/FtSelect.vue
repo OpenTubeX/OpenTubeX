@@ -151,7 +151,7 @@
           v-if="dropdownRendered"
           ref="dropdownPanel"
           class="selectDropdownPanel"
-          :class="searchPanel ? ['selectDropdown', 'searchPanel', dropdownPlacement] : null"
+          :class="searchPanel ? ['selectDropdown', 'searchPanel'] : null"
           :style="searchPanel ? dropdownStyle : null"
           @pointerdown="handleDropdownPointerDown"
           @mousedown="handleDropdownMouseDown"
@@ -196,7 +196,7 @@
             data-scrollbar-always-visible
             :data-scrollbar-keep-contained="inSettings ? '' : null"
             class="selectOptionList"
-            :class="[searchPanel ? null : ['selectDropdown', dropdownPlacement], { phonePicker: phoneLayout, lazyOptions, multiple }]"
+            :class="[searchPanel ? null : 'selectDropdown', { phonePicker: phoneLayout, lazyOptions, multiple }]"
             role="listbox"
             :aria-multiselectable="multiple || null"
             tabindex="-1"
@@ -591,7 +591,6 @@ const settingsOverlayActive = useSettingsOverlay(() => {
 const activeIndex = ref(0)
 const dropdownStyle = ref({})
 const dropdownTarget = shallowRef(getFullscreenLayer() ?? document.body)
-const dropdownPlacement = ref('below')
 let typeahead = ''
 let typeaheadTimer = null
 let pointerDownInDropdown = false
@@ -825,7 +824,6 @@ async function updateDropdownPosition() {
     if (request !== dropdownPlacementRequest || !dropdownShown.value) return
   }
 
-  dropdownPlacement.value = placement.side === 'top' ? 'above' : 'below'
   dropdownStyle.value = {
     inlineSize: `${placement.width}px`,
     ...placement.style,

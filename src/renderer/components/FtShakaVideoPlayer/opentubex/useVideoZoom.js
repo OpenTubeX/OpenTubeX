@@ -476,7 +476,6 @@ export function useVideoZoom({
       zoom: geometry.zoom,
       offset: geometry.offset,
       focal,
-      currentFocal: focal,
       center: geometry.center,
       size: geometry.size,
       fullscreen,
@@ -627,7 +626,6 @@ export function useVideoZoom({
         size: videoZoomPinchStart.size,
         maximumZoom: Math.max(VIDEO_ZOOM_LEVELS.at(-1), videoZoomPinchStart.fillZoom ?? 0),
       })
-      videoZoomPinchStart.currentFocal = focal
       const movingTowardFill = videoZoomPinchStart.fillZoom !== null &&
         Math.abs(resolved.zoom - videoZoomPinchStart.zoom) >= 0.01 &&
         Math.abs(resolved.zoom - videoZoomPinchStart.fillZoom) <

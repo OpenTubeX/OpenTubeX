@@ -296,7 +296,7 @@
                 :is="activeSettingsSection.component"
                 v-else-if="activeSettingsSection"
                 :id="activeSettingsSection.tabs ? sectionTabPanelId : undefined"
-                :key="activeSettingsSection.renderKey ?? activeSettingsSection.type"
+                :key="activeSettingsSection.type"
                 :active-tab="activeSectionTab"
                 class="section"
                 :style="{ '--settings-icon-hue': activeSettingsSection.hue }"
@@ -481,7 +481,6 @@ import { getViewportHeight, getViewportWidth } from '../../helpers/viewport'
 import { createFrameWrite } from '../../helpers/frameWrite'
 import {
   createSettingsSearchIndex,
-  findSettingsSearchTab,
   normalizeSettingsSearchText,
   searchSettings,
   settingsSearchNavigationKey,
@@ -696,12 +695,6 @@ const SETTINGS_SECTION_COMPONENTS = {
   sync: AccountsSection,
   advanced: AdvancedSection
 }
-// Keys that make the kept-alive category render again after a change to what it shows
-const SETTINGS_SECTION_RENDER_KEYS = {
-  general: 'general-without-navigation-history',
-  'add-ons': 'add-ons-standalone-voice-over',
-  privacy: 'privacy-with-navigation-history'
-}
 const settingsSectionComponents = computed(() => getSettingsCategories({
   // Builds without yt-dlp still save thumbnails
   supportsDownloads: supportsThumbnailSaving,
@@ -714,7 +707,6 @@ const settingsSectionComponents = computed(() => getSettingsCategories({
   supportsTabs: USING_ELECTRON || IS_CAPACITOR
 }).map(({ titleKey, descriptionKey, tabs, aliases: _aliases, ...category }) => ({
   ...category,
-  renderKey: SETTINGS_SECTION_RENDER_KEYS[category.type],
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
   title: t(titleKey),
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
@@ -1453,9 +1445,8 @@ async function openSearchResult(sectionType, match) {
 
   const { label } = match
   const normalizedLabel = normalizeSearchText(label.trim())
-  const searchTab = findSettingsSearchTab(match)
-  if (searchTab) {
-    await activateSectionTab(searchTab)
+  if (match.tab) {
+    await activateSectionTab(match.tab)
     await nextTick()
   }
 

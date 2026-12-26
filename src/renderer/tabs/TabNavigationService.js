@@ -210,7 +210,7 @@ export class TabNavigationService {
         }
 
         if (outgoingTabId && outgoingTabId !== tabId) {
-          await tabLifecycleService.run(outgoingTabId, 'deactivate', { toTabId: tabId })
+          await tabLifecycleService.run(outgoingTabId, 'deactivate')
         }
 
         if (this.isTransitionStale(tabId, revision, requestId)) {
@@ -227,7 +227,7 @@ export class TabNavigationService {
         })
         await nextAnimationFrame()
 
-        await tabLifecycleService.run(tabId, 'activate', { fromTabId: outgoingTabId })
+        await tabLifecycleService.run(tabId, 'activate')
         if (this.isTransitionStale(tabId, revision, requestId)) {
           return false
         }

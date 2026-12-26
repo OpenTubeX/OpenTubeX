@@ -11,7 +11,6 @@ async function createSwitcher() {
   const { cycleTabSwitcher, cancelTabSwitcher, handleKeyboardShortcutKeyup } = await setUpComponent('src/renderer/components/TabBar/TabSwitcherOverlay.vue', {
     stand: {
       tabSwitcherVisible: visible,
-      process: { env: { IS_ELECTRON: true } },
       store: { getters: { getActiveTabId: 'first', getTabs: tabs, getShowTabPreviews: true }, dispatch: (_, id) => work.activated.push(id) },
       window: {
         ftElectron: {

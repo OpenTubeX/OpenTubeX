@@ -407,7 +407,7 @@ export function usePlaybackSource({
     // Background tabs may finish loading without emitting play or pause.
     shortsPaused.value = playbackIntent.isPausedByUser(mediaElement)
     if (process.env.IS_ELECTRON && !mediaElement.autoplay && mediaElement.paused) {
-      window.ftElectron?.tabs?.setPlaybackState('paused', tabId)
+      window.ftElectron.tabs.setPlaybackState('paused', tabId)
     }
     if (props.format === 'legacy' && activeLegacyFormat.value?.localFile &&
       mediaElement.videoWidth > 0 && mediaElement.videoHeight > 0) {

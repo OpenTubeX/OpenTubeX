@@ -5,10 +5,8 @@ import store from '../store/index'
 // Static card labels are identical across every video card for a given locale;
 // computing them once per locale avoids repeating vue-i18n resolution on every card mount.
 export const sharedVideoCardLabels = computed(() => {
-  const locale = i18n.global.locale.value
   const translate = i18n.global.t
   return {
-    locale,
     reorderHint: translate('User Playlists.Reorder Hint'),
     downloaded: translate('Downloads.Downloaded'),
     musicVideoBadge: translate('Video.Music Video Badge'),
@@ -34,22 +32,18 @@ export const sharedVideoCardLabels = computed(() => {
 })
 
 export const sharedQuickBookmarkLabels = computed(() => {
-  const locale = i18n.global.locale.value
   const playlistName = store.getters.getQuickBookmarkPlaylist?.playlistName ?? ''
-  if (!playlistName) return { locale, add: '', remove: '' }
+  if (!playlistName) return { add: '', remove: '' }
   const translate = i18n.global.t
   return {
-    locale,
     add: translate('User Playlists.Add to Favorites', { playlistName }),
     remove: translate('User Playlists.Remove from Favorites', { playlistName }),
   }
 })
 
 export const sharedSubscribeButtonLabels = computed(() => {
-  const locale = i18n.global.locale.value
   const translate = i18n.global.t
   return {
-    locale,
     notifyAboutNewUploads: translate('Channel.Notify about new uploads'),
     subscribe: translate('Channel.Subscribe'),
     unsubscribe: translate('Channel.Unsubscribe'),

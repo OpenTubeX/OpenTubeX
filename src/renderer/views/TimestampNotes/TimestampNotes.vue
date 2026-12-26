@@ -66,7 +66,7 @@
             :labels="[t('Select all')]"
             :values="['all']"
             :indeterminate-values="selectedNotes.length > 0 && !allSelected ? ['all'] : []"
-            @update:model-value="selectAll($event.length > 0)"
+            @update:model-value="setSelected(shownNotes, $event.length > 0)"
           />
           <span
             v-if="selectedNotes.length > 0"
@@ -108,7 +108,7 @@
               :labels="[t('Timestamp Notes.Select Video Notes', { title: groupTitle(group) })]"
               :values="['all']"
               :indeterminate-values="groupSelection(group) === 'some' ? ['all'] : []"
-              @update:model-value="selectGroup(group, $event.length > 0)"
+              @update:model-value="setSelected(group.notes, $event.length > 0)"
             />
             <RouterLink
               class="recordThumbnail"
@@ -175,11 +175,11 @@
                 :model-value="selectedIds.has(note.id) ? ['note'] : []"
                 :labels="[t('Timestamp Notes.Select Note', { time: formatDurationAsTimestamp(note.seconds) })]"
                 :values="['note']"
-                @update:model-value="selectNote(note, $event.length > 0)"
+                @update:model-value="setSelected([note], $event.length > 0)"
               />
               <RouterLink
                 class="noteTime"
-                :to="noteRoute(note)"
+                :to="getTimestampNoteRoute(note)"
                 :data-tab-title="group.title || null"
                 :title="t('Timestamp Notes.Play From', { time: formatDurationAsTimestamp(note.seconds) })"
               >
@@ -396,18 +396,6 @@ function setSelected(changed, selected) {
   selectedIds.value = ids
 }
 
-function selectAll(selected) {
-  setSelected(shownNotes.value, selected)
-}
-
-function selectGroup(group, selected) {
-  setSelected(group.notes, selected)
-}
-
-function selectNote(note, selected) {
-  setSelected([note], selected)
-}
-
 /** @returns {'all' | 'some' | 'none'} */
 function groupSelection(group) {
   const count = group.notes.filter(note => selectedIds.value.has(note.id)).length
@@ -450,11 +438,6 @@ function videoRoute(group) {
   return group.externalUrl === ''
     ? `/watch/${group.videoId}`
     : { path: '/external-media', query: { url: group.externalUrl } }
-}
-
-/** @param {import('../../helpers/timestampNotes').TimestampNote} note */
-function noteRoute(note) {
-  return getTimestampNoteRoute(note)
 }
 
 /** @param {import('../../helpers/timestampNotes').TimestampNoteGroup} group */

@@ -49,7 +49,6 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
   let blendTicksRemaining = 0
   let hasAmbientFrame = false
   let hasLoggedRenderError = false
-  let framePending = false
   /** @type {IntersectionObserver | null} */
   let visibilityObserver = null
   /** The canvases that are on screen, once the observer has reported them. */
@@ -63,7 +62,6 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
   }
 
   function drawAmbientFrame() {
-    if (framePending) return
     const canvas = ambientCanvas.value
     const videoElement = video.value
 
@@ -96,9 +94,7 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
     }
 
     const wasInitialized = hasAmbientFrame
-    framePending = true
     try {
-      if (!enabled.value || isAppHidden() || canvas !== ambientCanvas.value || videoElement !== video.value) return
       context.globalAlpha = wasInitialized ? AMBIENT_FRAME_BLEND_ALPHA : 1
       // Match the glow to a rotated or mirrored video, stretching a quarter
       // turn over the whole canvas like any other frame.
@@ -128,7 +124,6 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
         hasLoggedRenderError = true
       }
     } finally {
-      framePending = false
       context.globalAlpha = 1
       context.resetTransform()
     }
@@ -299,7 +294,6 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
   onBeforeUnmount(() => {
     document.removeEventListener('visibilitychange', handleVisibilityChange)
     visibilityObserver?.disconnect()
-    visibilityObserver = null
     visibleCanvases.clear()
     stopAmbientFrames()
     if (backdropOwner === backdropToken) clearBackdrop()

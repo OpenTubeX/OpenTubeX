@@ -389,9 +389,9 @@ import { parseChannelPreferences } from '../../helpers/channel-preferences'
 import { formatDate, getLocalesWithFallback } from '../../helpers/dateFormat'
 import { useToday } from '../../composables/useToday'
 import { containsWatchStatsDevice, syncedWatchStatsAvailable, watchChannelsForDevice, watchSecondsForDevice } from '../../helpers/sync-watch-stats'
-import { WATCH_STATS_RANGES, currentWeekWatchSeconds, fromDateKey, startOfWeek as startOfWeekOn, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
+import { WATCH_STATS_RANGES, currentWeekWatchSeconds, fromDateKey, startOfWeek, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
 import { clampOverlayScrollLeft } from '../../helpers/overlayScrollbars'
-import { formatWatchDuration, formatWholeMinutes as formatMinutes } from '../../helpers/digitalWellbeing'
+import { formatWatchDuration, formatWholeMinutes } from '../../helpers/digitalWellbeing'
 import { getCurrentSyncServerDeviceInfo, getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
 
 const { locale, t } = useI18n()
@@ -468,7 +468,6 @@ const showResetPrompt = ref(false)
 const showHistoricalAdjustment = ref(false)
 const selectedPlaybackSpeed = ref('1')
 const hasShownHistoricalAdjustment = ref(false)
-const statsPageMounted = ref(false)
 const resetPromptNames = computed(() => [t('Stats.Reset'), t('Cancel')])
 
 watch(isLocalDeviceSelected, localSelected => {
@@ -561,14 +560,12 @@ onBeforeUnmount(() => deviceSegmentsResizeObserver?.disconnect())
 watch([hasHistoricalEstimate, historicalPlaybackSpeed, isLocalDeviceSelected], maybeOpenHistoricalAdjustment)
 
 onMounted(() => {
-  statsPageMounted.value = true
   maybeOpenHistoricalAdjustment()
   getCurrentSyncServerDeviceInfo().then(info => { currentDevicePlatform.value = info.platform })
 })
 
 function maybeOpenHistoricalAdjustment() {
-  if (!statsPageMounted.value ||
-    !isLocalDeviceSelected.value ||
+  if (!isLocalDeviceSelected.value ||
     !hasHistoricalEstimate.value ||
     historicalPlaybackSpeed.value !== null ||
     hasShownHistoricalAdjustment.value) {
@@ -607,16 +604,8 @@ async function handleResetStats(option) {
   showToast({ message: t('Stats.Reset success'), icon: ['fas', 'arrow-rotate-left'] })
 }
 
-function startOfWeek(date) {
-  return startOfWeekOn(date, statsWeekStartsOn.value)
-}
-
 function formatDuration(seconds) {
   return formatWatchDuration(t, seconds)
-}
-
-function formatWholeMinutes(totalMinutes) {
-  return formatMinutes(t, totalMinutes)
 }
 
 /**
@@ -662,8 +651,8 @@ const todayHint = computed(() => {
   // Match the playback limit, which also counts time the statistics did not record.
   const remaining = limitMinutes * 60 + extraSeconds.watch - (watchSecondsByDate.value[date] ?? 0) - unrecordedSeconds
   return remaining > 0
-    ? t('Stats.Left of daily limit', { duration: formatDuration(remaining), limit: formatWholeMinutes(limitMinutes) })
-    : t('Stats.Daily limit reached', { limit: formatWholeMinutes(limitMinutes) })
+    ? t('Stats.Left of daily limit', { duration: formatDuration(remaining), limit: formatWholeMinutes(t, limitMinutes) })
+    : t('Stats.Daily limit reached', { limit: formatWholeMinutes(t, limitMinutes) })
 })
 
 const summaries = computed(() => [
@@ -677,7 +666,7 @@ const summaries = computed(() => [
     label: t('Stats.This week'),
     seconds: currentWeekSeconds.value,
     hint: t('Stats.Since', {
-      day: new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { weekday: 'long' }).format(startOfWeek(today.value)),
+      day: new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { weekday: 'long' }).format(startOfWeek(today.value, statsWeekStartsOn.value)),
     }),
     icon: ['fas', 'calendar-days'],
   },
@@ -857,7 +846,7 @@ function smoothPath(points) {
 
 const weeklyTotals = computed(() => {
   const labelFormatter = new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { month: 'short', day: 'numeric' })
-  const currentWeek = startOfWeek(today.value)
+  const currentWeek = startOfWeek(today.value, statsWeekStartsOn.value)
   const weeks = Array.from({ length: 8 }, (_, index) => {
     const date = new Date(currentWeek)
     date.setDate(date.getDate() - (7 - index) * 7)

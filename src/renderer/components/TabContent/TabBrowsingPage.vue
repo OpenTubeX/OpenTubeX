@@ -138,7 +138,6 @@ watch(() => props.suspended, suspended => {
   if (suspended && shownWidth > 0) element.style.setProperty('--browsing-page-width', `${shownWidth}px`)
   else element.style.removeProperty('--browsing-page-width')
 })
-provide('isTabActive', presented)
 provide('tabRoute', injectedRoute)
 provide(routeLocationKey, injectedRoute)
 provide(routerKey, router)

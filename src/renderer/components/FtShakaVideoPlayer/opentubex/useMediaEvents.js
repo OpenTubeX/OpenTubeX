@@ -190,18 +190,14 @@ export function useMediaEvents({
     bufferingSpinner.mediaWaiting.value = false
     paidPromotionBadge.startPaidPromotionTimer()
 
-    if (process.env.IS_ELECTRON && window.ftElectron?.tabs?.setPlaybackState) {
-      window.ftElectron.tabs.setPlaybackState('playing', tabId)
-    }
+    if (process.env.IS_ELECTRON) window.ftElectron.tabs.setPlaybackState('playing', tabId)
     emit('playing')
   }
 
   function handleWaiting() {
     bufferingSpinner.mediaWaiting.value = true
     if (shortsNavigationSuspended.value) return
-    if (process.env.IS_ELECTRON && window.ftElectron?.tabs?.setPlaybackState) {
-      window.ftElectron.tabs.setPlaybackState('waiting', tabId)
-    }
+    if (process.env.IS_ELECTRON) window.ftElectron.tabs.setPlaybackState('waiting', tabId)
     emit('waiting')
   }
 
@@ -243,9 +239,7 @@ export function useMediaEvents({
       if (playbackState.initialAutoplayCanceled && video_?.played.length === 0) tabMediaCoordinator.releasePlaybackStart(mediaTabId)
     }
 
-    if (process.env.IS_ELECTRON && window.ftElectron?.tabs?.setPlaybackState) {
-      window.ftElectron.tabs.setPlaybackState('paused', tabId)
-    }
+    if (process.env.IS_ELECTRON) window.ftElectron.tabs.setPlaybackState('paused', tabId)
 
     autoPictureInPicture.updateAutoPip()
     scrollMiniPlayer.scheduleScrollMiniPlayerUpdate()
@@ -263,7 +257,7 @@ export function useMediaEvents({
     playbackState.endSeekTarget = null
     waitCountdown.clearSabrBackoffTimer({ refreshPreview: true })
     const sleepTimerEnded = sleepTimer.consumeEndOfVideo()
-    if (!sleepTimerEnded && abRepeat.abRepeatEnabled.value && abRepeat.hasValidAbRepeatRange()) {
+    if (!sleepTimerEnded && abRepeat.abRepeatEnabled.value) {
       // Seeking to the media end can queue ended after seeked has returned
       // playback to A, which must not count or seek again.
       abRepeat.checkAbRepeatBoundary()
@@ -290,9 +284,7 @@ export function useMediaEvents({
 
     tabMediaCoordinator.endPlayback(mediaTabId)
 
-    if (process.env.IS_ELECTRON && window.ftElectron?.tabs?.setPlaybackState) {
-      window.ftElectron.tabs.setPlaybackState('none', tabId)
-    }
+    if (process.env.IS_ELECTRON) window.ftElectron.tabs.setPlaybackState('none', tabId)
 
     autoPictureInPicture.updateAutoPip()
 
@@ -358,7 +350,7 @@ export function useMediaEvents({
     // A paused seek can reach the end without dispatching an ended event.
     // Show replay without starting autoplay from a paused video.
     if (!props.shortsPlayer && video.value?.paused && !video.value.loop && !isLive.value &&
-        !(abRepeat.abRepeatEnabled.value && abRepeat.hasValidAbRepeatRange()) &&
+        !abRepeat.abRepeatEnabled.value &&
         (playbackEnded.value || video.value.ended || getPlayer()?.isEnded())) {
       playbackEnded.value = true
       autoplayCanceled.value = true

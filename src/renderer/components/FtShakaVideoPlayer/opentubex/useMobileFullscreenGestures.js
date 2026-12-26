@@ -1198,19 +1198,9 @@ export function useMobileFullscreenGestures({
     clearTimeout(mobileFullscreenSettleTimer)
     clearTimeout(mobileSurfaceTapTimer)
     clearTimeout(mobileCenterTapTimer)
-    mobileSwipeStyleFramePending = false
     releaseMobileSwipePageGesture?.()
-    releaseMobileSwipePageGesture = null
     mobileFullscreenGesture = null
     mobileSeekPreview.value = null
-    mobilePlayerSuppressClickUntil = 0
-    mobileSurfaceSuppressTouchEndUntil = 0
-    mobileAdjustmentTouchEnd = false
-    mobileShakaTouchMoved = false
-    mobileSurfaceTapHidControls = false
-    mobileTitleSuppressClickUntil = 0
-    mobileFullscreenTitleGesture = null
-    lastMobileFullscreenTitleTap = null
   })
 
   return {
