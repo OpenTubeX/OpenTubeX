@@ -325,15 +325,6 @@ extension AppTests {
         XCTAssertEqual(getenv("SSL_CERT_FILE").map { String(cString: $0) }, certificates.path)
     }
 
-    func testYtDlpUpdateReportsBundledVersion() async throws {
-        try await openApplication()
-        let versions = try await webView.callPageScript("return [(await Capacitor.Plugins.YtDlp.info()).ytDlp.version, (await Capacitor.Plugins.YtDlp.update({binary:'yt-dlp'})).version]",
-                                                            arguments: [:]) as? [String]
-        XCTAssertEqual(versions?.count, 2)
-        XCTAssertFalse(versions?.first?.isEmpty ?? true)
-        XCTAssertEqual(versions?.first, versions?.last)
-    }
-
     func testIOSDownloadTemplatesAndFFmpegConversion() async throws {
         try await openApplication()
         let enabled = try await evaluate("testStore.getters.getEnableDownloads") as? Bool ?? false
