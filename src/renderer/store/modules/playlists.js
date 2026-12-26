@@ -712,15 +712,11 @@ const actions = {
                 anythingUpdated = true
               }
 
-              // Undesired attributes, even with `null` values
-              [
-                'description',
-              ].forEach(attrName => {
-                if (typeof v[attrName] !== 'undefined') {
-                  delete v[attrName]
-                  anythingUpdated = true
-                }
-              })
+              // Undesired, even with a `null` value
+              if (typeof v.description !== 'undefined') {
+                delete v.description
+                anythingUpdated = true
+              }
             })
             // Save updated playlist object
             if (anythingUpdated) {

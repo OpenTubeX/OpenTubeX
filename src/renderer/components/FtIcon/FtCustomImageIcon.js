@@ -36,7 +36,7 @@ export function applyForwardedAttrs(attrs, target) {
   let hasAria = false
   for (const key in attrs) {
     if (key === 'class' || key === 'style') continue
-    if (key === 'aria-hidden' || key === 'aria-label' || key === 'aria-labelledby') {
+    if (attrs[key] != null && (key === 'aria-hidden' || key === 'aria-label' || key === 'aria-labelledby')) {
       hasAria = true
     }
     target[key] = attrs[key]

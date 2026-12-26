@@ -1,6 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { appLockStrings, homeWidgetStrings, loadTranslator, locales, outdatedWebViewStrings, root, shareMenuStrings } from '../i18n/nativeTranslations.mjs'
 
 // Android still resolves Hebrew and Indonesian through their legacy language codes.
@@ -46,7 +45,7 @@ const resourceFiles = [
   ['outdated_webview_strings.xml', null, outdatedWebViewStrings, { outdated_webview_message: ['version', 'minimum'] }]
 ]
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
   for (const locale of locales) {
     const translate = loadTranslator(locale)
     const directory = new URL(`android/app/src/main/res/${resourceDirectory(locale)}/`, root)

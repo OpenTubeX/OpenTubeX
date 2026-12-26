@@ -12,7 +12,6 @@
       <FtIcon
         class="errorBannerIcon"
         :icon="['fas', 'triangle-exclamation']"
-        aria-hidden="true"
       />
       <p class="errorBannerText">
         {{ message }}

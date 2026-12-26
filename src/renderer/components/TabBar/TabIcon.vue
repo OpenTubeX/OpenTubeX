@@ -22,7 +22,6 @@
     v-bind="parentScope"
     class="tabPageIcon"
     :icon="icon"
-    aria-hidden="true"
   />
 </template>
 
