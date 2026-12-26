@@ -283,3 +283,4 @@ function addChannelsToProfile() {
 </script>
 
 <style scoped src="./FtProfileFilterChannelsList.css" />
+<style scoped src="../profileChannelScroller.css" />

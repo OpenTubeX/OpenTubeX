@@ -6,10 +6,6 @@
   margin-inline: auto;
 }
 
-.headingIcon {
-  color: var(--primary-color);
-}
-
 .statsHeader {
   display: flex;
   align-items: center;

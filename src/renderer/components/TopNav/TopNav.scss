@@ -127,9 +127,48 @@
   vertical-align: 0;
 }
 
+.pinnedSearchTrigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding-inline: 12px;
+  border: 0;
+
+  // Half of the 48px bar, so the press morph starts moving at once.
+  border-radius: calc(24px * var(--ui-roundness));
+  background-color: var(--search-bar-color);
+  box-shadow: inset 0 0 0 1px var(--input-border-color, transparent);
+  color: var(--primary-text-color);
+  font: inherit;
+  font-size: 14px;
+  line-height: normal;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+
+  &:focus-visible {
+    background-color: var(--header-button-hover-color);
+    color: var(--header-button-hover-text-color);
+  }
+
+  .ft-icon {
+    flex-shrink: 0;
+    font-size: 20px;
+  }
+
+  .pinnedSearchLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 // Touch input keeps :hover on the last touched element, so a header control
 // would stay highlighted after a tap or after a swipe started on it.
 .navButton,
+.pinnedSearchTrigger,
 :deep(.ftIconButton:not(.arrowDisabled) .iconButton) {
   @media (hover: hover) {
     &:hover {
@@ -507,57 +546,6 @@
     inline-size: 48px;
     block-size: 48px;
     padding: 0;
-  }
-
-  .pinnedSearchTrigger {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    inline-size: 100%;
-    min-block-size: 48px;
-    padding-inline: 12px;
-    border: 0;
-
-    // Half of the 48px bar, so the press morph starts moving at once.
-    border-radius: calc(24px * var(--ui-roundness));
-    background-color: var(--search-bar-color);
-    box-shadow: inset 0 0 0 1px var(--input-border-color, transparent);
-    color: var(--primary-text-color);
-    font: inherit;
-    font-size: 14px;
-    line-height: normal;
-    text-align: start;
-    cursor: pointer;
-    transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
-
-    &:focus-visible {
-      background-color: var(--header-button-hover-color);
-      color: var(--header-button-hover-text-color);
-    }
-
-    @media (hover: hover) {
-      &:hover {
-        background-color: var(--header-button-hover-color);
-        color: var(--header-button-hover-text-color);
-      }
-    }
-
-    &:active {
-      background-color: var(--header-button-pressed-color);
-      color: var(--header-button-pressed-text-color);
-      border-radius: var(--shape-corner-medium);
-    }
-
-    .ft-icon {
-      flex-shrink: 0;
-      font-size: 20px;
-    }
-
-    .pinnedSearchLabel {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
   }
 
   .profiles .navSearchButton {
