@@ -241,14 +241,9 @@ export function useVideoZoom({
     }
   })
 
-  // The zoom level belongs to this player (and therefore this tab), while the
-  // framing belongs to one specific video. A player reused for the next video
-  // keeps its zoom level but starts centered again.
-  watch(() => props.videoId, () => {
-    invalidateVideoZoomPinch()
-    recenterVideoZoom()
-    if (selectedVideoZoom.value > VIDEO_ZOOM_LEVELS.at(-1)) updateVideoZoom(VIDEO_ZOOM_LEVELS.at(-1))
-  })
+  // The tab keeps its zoom level for the next video, which gets a player of its own.
+  // Only a pinch that fills the screen goes beyond the largest level.
+  if (selectedVideoZoom.value > VIDEO_ZOOM_LEVELS.at(-1)) updateVideoZoom(VIDEO_ZOOM_LEVELS.at(-1))
 
   function recenterVideoZoom() {
     videoZoomOffset.x = 0

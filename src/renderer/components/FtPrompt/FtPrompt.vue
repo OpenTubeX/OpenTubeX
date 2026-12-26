@@ -27,7 +27,7 @@
           v-overlay-scrollbars="!fixedLayout"
           :fixed-background="false"
           class="promptCard"
-          :class="{ autosize, fixedLayout, reservesSpace: !!$slots.reserve, optionPrompt: !fixedLayout && !$slots.default, [theme]: true, [cardClass]: cardClass !== '' }"
+          :class="{ autosize, fixedLayout, optionPrompt: !fixedLayout && !$slots.default, [theme]: true, [cardClass]: cardClass !== '' }"
           :inert="busy"
           role="dialog"
           aria-modal="true"
@@ -60,16 +60,6 @@
               >
                 <slot />
               </div>
-            </div>
-            <!-- Content that is never shown but gives the card its size, so
-                 that the card stays in place when the content above changes -->
-            <div
-              v-if="$slots.reserve"
-              class="promptReserve"
-              aria-hidden="true"
-              inert
-            >
-              <slot name="reserve" />
             </div>
             <div class="promptFixedFooter">
               <slot name="footer" />

@@ -86,25 +86,6 @@
   padding-block-start: 12px;
 }
 
-/* The reserved space shares the content's row instead of its scroller, so that
-   shorter content doesn't scroll into it. */
-.promptCard.fixedLayout.reservesSpace {
-  display: grid;
-  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
-}
-
-.reservesSpace > .promptContentScroller,
-.promptReserve {
-  grid-area: 2 / 1;
-}
-
-.promptReserve {
-  min-block-size: 0;
-  padding-block-start: 12px;
-  overflow: hidden;
-  visibility: hidden;
-}
-
 .modal-leave-active {
   animation: prompt-backdrop-leave var(--motion-default-effects) forwards;
   pointer-events: none;

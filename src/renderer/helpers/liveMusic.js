@@ -19,17 +19,18 @@ function mayBeUnmarkedMusic(video) {
 }
 
 /**
+ * Whether a video is in the Music category, `false` when the lookup fails.
  * @param {string} videoId
  * @param {(videoId: string, signal: AbortSignal) => Promise<string>} getCategory
  * @returns {Promise<boolean>}
  */
-function isMusicCategory(videoId, getCategory) {
+export function isMusicCategory(videoId, getCategory) {
   let lookup = lookups.get(videoId)
   if (!lookup) {
     lookup = getCategory(videoId, AbortSignal.timeout(LOOKUP_TIMEOUT_MS))
       .then(category => category === 'Music')
       .catch((error) => {
-        // An unknown video stays visible, and the next feed asks again.
+        // An unknown video counts as no music, and the next lookup asks again.
         lookups.delete(videoId)
         console.warn(`Could not load the category of ${videoId}`, error)
         return false

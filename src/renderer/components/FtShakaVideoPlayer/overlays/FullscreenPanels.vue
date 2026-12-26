@@ -19,6 +19,8 @@
       :title="$t('Video.Player.Resize dock width', 'Resize dock width')"
       @pointerdown="handleFullscreenDockWidthPointerDown"
       @keydown="handleFullscreenDockWidthKeydown"
+      @keyup="saveFullscreenDockWidth"
+      @blur="saveFullscreenDockWidth"
       @dblclick.stop.prevent="resetFullscreenDockWidth"
     />
     <Transition
@@ -222,6 +224,7 @@ const {
   handleFullscreenDockWidthPointerDown,
   handleFullscreenDockWidthKeydown,
   resetFullscreenDockWidth,
+  saveFullscreenDockWidth,
   fullscreenDockCanReorder,
   fullscreenDockStyle,
   handleFullscreenDockHeaderDoubleClick,

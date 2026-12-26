@@ -192,6 +192,8 @@ import { createVideoState } from './videoState'
 
 // Loading the language detector takes about 0.2 seconds, so this only stops a stalled one from delaying playback
 const LANGUAGE_DETECTION_TIMEOUT_MS = 1000
+// How long the start of a video waits to learn whether it is music
+const MUSIC_LOOKUP_TIMEOUT_MS = 1000
 let nextSabrSchemeId = 0
 
 /**
@@ -2030,6 +2032,10 @@ export default defineComponent({
           }
         }
 
+        const musicGenreLookup = this.loadIsMusicGenre(result, videoId)
+        const videoGenreIsMusic = await withTimeoutFallback(musicGenreLookup, MUSIC_LOOKUP_TIMEOUT_MS, false)
+        if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+
         const playabilityStatus = result.playability_status
         this.playabilityStatus = playabilityStatus.status
         if (!metadataOnly) this.paidTrailerMessage = paidTrailer ? this.getPaidContentMessage(paidTrailer, availableCountries) : null
@@ -2151,7 +2157,11 @@ export default defineComponent({
 
         this.videoCategory = result.basic_info.category ?? ''
         this.videoTags = result.basic_info.keywords ?? []
-        this.videoGenreIsMusic = this.videoCategory === 'Music'
+        this.videoGenreIsMusic = videoGenreIsMusic
+        // The answer can also come once the video already plays
+        musicGenreLookup.then(isMusic => {
+          if (isMusic && !backendFailed && this.isCurrentVideoLoad(loadGeneration, videoId)) this.videoGenreIsMusic = true
+        })
 
         this.updateSubscriptionDetails({
           channelThumbnailUrl: this.channelThumbnail.length === 0 ? null : this.channelThumbnail,

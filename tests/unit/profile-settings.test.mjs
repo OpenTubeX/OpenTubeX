@@ -420,7 +420,9 @@ test('a saved edit of a profile setting keeps the optimistic edits still saving'
   const editedParts = []
   let unreadable = false
   let unwritable = false
+  const page = new EventTarget()
   const settings = await loadSettings({
+    window: page,
     withLock: (_name, run) => run(),
     saveSettingEdit: (_commit, _id, save, _editedAt, parts) => {
       editedParts.push(...parts)
@@ -512,6 +514,48 @@ test('a saved edit of a profile setting keeps the optimistic edits still saving'
   releases.shift()()
   assert.equal(await reset, true)
   assert.deepEqual(saved.get(id), {})
+
+  // A slider moved on while its last value saves, or while another window saves
+  // the profile's settings, keeps its value until that is saved.
+  Object.assign(state.profileSettingsState, { applied: 'car', shared: {} })
+  state.uiRoundness = 100
+  const preview = value => settings.default.actions.previewSetting({ commit }, { settingId: 'uiRoundness', value })
+  const release = value => updateProfileSetting(commit, 'car', 'uiRoundness', value)
+  const saveElsewhere = value => {
+    saved.set(id, value)
+    commit('setProfileOwnSettings', { profileId: 'car', settings: value })
+  }
+  preview(95)
+  const released = release(95)
+  await untilSaving(released)
+  preview(90)
+  releases.shift()()
+  await released
+  assert.deepEqual([saved.get(id), overrides.car], [{ uiRoundness: 95 }, { uiRoundness: 90 }])
+  saveElsewhere({ uiRoundness: 95, hideComments: true })
+  assert.deepEqual(overrides.car, { uiRoundness: 90, hideComments: true })
+  const releasedAgain = release(90)
+  await untilSaving(releasedAgain)
+  releases.shift()()
+  await releasedAgain
+  assert.deepEqual([saved.get(id), overrides.car], Array(2).fill({ uiRoundness: 90, hideComments: true }))
+
+  // A slider released where it was, or hidden while dragged, saves nothing, so
+  // the values that other windows saved meanwhile show again.
+  preview(80)
+  saveElsewhere({ uiRoundness: 70 })
+  preview(90)
+  assert.deepEqual(overrides.car, { uiRoundness: 90 })
+  const lift = async isPrimary => {
+    page.dispatchEvent(Object.assign(new Event('pointerup'), { isPrimary }))
+    await new Promise(resolve => setTimeout(resolve))
+  }
+  await lift(false)
+  assert.deepEqual(overrides.car, { uiRoundness: 90 })
+  await lift(true)
+  assert.deepEqual(overrides.car, { uiRoundness: 70 })
+  saveElsewhere({ uiRoundness: 60 })
+  assert.deepEqual(overrides.car, { uiRoundness: 60 })
 })
 
 test('sync saves a profile\'s own settings only if none was edited since it read them', async () => {

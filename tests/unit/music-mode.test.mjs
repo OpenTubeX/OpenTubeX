@@ -5,7 +5,7 @@ import { loadModule } from '../helpers/load-module.mjs'
 import { loadWatch } from '../helpers/watch.mjs'
 
 const { getSavedChannelPreference } = await loadModule('src/renderer/helpers/channel-preferences.js')
-const { computed: { startTimeSeconds }, methods: { initializePlaybackRate, openSubscriptionShort } } = await loadWatch({ getSavedChannelPreference })
+const { computed: { startTimeSeconds }, methods: { getChannelPlaybackRate, initializePlaybackRate, openSubscriptionShort } } = await loadWatch({ getSavedChannelPreference })
 const view = {
   isLoading: false,
   isLive: false,
@@ -71,6 +71,7 @@ test('music mode overrides global, channel, and recovery speeds without changing
     channelId: 'channel',
     isMusicVideo: false,
     playerHandoffState: { playbackRate: 3 },
+    getChannelPlaybackRate,
     $store: { getters: settings },
   }
   initializePlaybackRate.call(watch)

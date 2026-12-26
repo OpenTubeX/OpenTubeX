@@ -4,6 +4,8 @@ import {
   saveChannelPreferenceWithToast,
 } from '../../helpers/channel-preferences'
 import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
+import { getLocalVideoCategory } from '../../helpers/api/local'
+import { isMusicCategory } from '../../helpers/liveMusic'
 
 /** Applies and saves the channel's playback settings: rate, quality, audio track, volume, subtitles and SponsorBlock. */
 export const channelPreferencesComputed = {
@@ -162,8 +164,32 @@ export const channelPreferencesMethods = {
       return
     }
 
-    const savedRate = getSavedChannelPreference(this.$store, this.channelId, 'playbackSpeed')
-    this.currentPlaybackRate = savedRate === undefined ? this.$store.getters.getDefaultPlayback : savedRate
+    this.currentPlaybackRate = this.getChannelPlaybackRate(this.channelId)
+  },
+
+  /**
+   * @param {string | undefined} channelId
+   */
+  getChannelPlaybackRate(channelId) {
+    const savedRate = getSavedChannelPreference(this.$store, channelId, 'playbackSpeed')
+    return savedRate === undefined ? this.$store.getters.getDefaultPlayback : savedRate
+  },
+
+  /**
+   * Whether the video is in the Music category. The streams can arrive before the metadata
+   * with the category. If music would then start at another speed, this looks the category up,
+   * as the speed would otherwise change during playback.
+   * @param {import('youtubei.js').YT.VideoInfo} info
+   * @param {string} videoId
+   * @returns {Promise<boolean>}
+   */
+  async loadIsMusicGenre({ basic_info: { category, channel_id: channelId, is_live: isLive }, playability_status: playability }, videoId) {
+    if (category) return category === 'Music'
+    if (isLive || this.isMusicVideo || this.musicMode || this.playerHandoffState?.playbackRate !== undefined ||
+      playability.status !== 'OK' || Number(this.getChannelPlaybackRate(channelId)) === 1) {
+      return this.videoGenreIsMusic
+    }
+    return await isMusicCategory(videoId, getLocalVideoCategory)
   },
 
   initializeVideoQuality() {

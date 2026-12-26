@@ -1,26 +1,15 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
+
 import { computeReorderOffsets } from '../../src/renderer/helpers/reorderOffsets.js'
 import * as reorder from '../../src/renderer/components/TabBar/tabReorder.js'
+import { loadModule } from '../helpers/load-module.mjs'
+import { setUpComponent } from '../helpers/mount-component.mjs'
 
-const component = readFileSync(new URL('../../src/renderer/components/TabBar/TabBar.vue', import.meta.url), 'utf8')
-const source = component.slice(
-  component.indexOf('// ===== Drag and drop state ====='),
-  component.indexOf('// ===== Vertical tab bar resizing =====')
-)
-const scrollHandler = component.match(/function handleScroll\(\) \{[\s\S]*?\n\}/)[0]
-// Runs with the harness's frames and clock.
-const edgeAutoScroll = readFileSync(new URL('../../src/renderer/helpers/edgeAutoScroll.js', import.meta.url), 'utf8')
-  .replaceAll(/^export /gm, '')
-
-function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedCount = 0, sourceIndex = 0, groupSize = 0 } = {}) {
+async function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedCount = 0, sourceIndex = 0, groupSize = 0 } = {}) {
   const frames = new Map()
   let frameId = 0
-  const timers = new Map()
-  let timerId = 0
   const calls = { orders: 0, offsets: 0, updates: 0, transforms: 0 }
   let now = 0
   // The first groupSize tabs form an expanded group, which dragged tabs can leave
@@ -54,51 +43,34 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     querySelectorAll: () => elements,
     getBoundingClientRect: () => ({ left: 0, top: 0, right: 1000, bottom: 1000, width: 1000, height: 1000 })
   }
-  const api = vm.runInNewContext(`${edgeAutoScroll}\n${source}\n${scrollHandler}\n({
-    handleTabContainerPointerDown, handleDragPointerMove, handleDragPointerUp,
-    handleDragPointerCancel, handleScroll, cleanupDragListeners, tabOffsets,
-    getSession: () => dragSession, getPendingOrder: () => pendingSettleReorder
-  })`, {
-    ...reorder,
-    buildShiftedTabIds(...args) { calls.orders++; return reorder.buildShiftedTabIds(...args) },
-    computeReorderOffsets(...args) { calls.offsets++; return computeReorderOffsets(...args) },
-    computed,
-    ref,
-    shallowRef,
-    watch,
-    nextTick,
-    Element: TabElement,
-    HTMLElement: TabElement,
-    vertical: ref(vertical),
-    tabs,
-    stripItems: tabs,
-    selectedTabIds: ref(new Set()),
-    dismissTabTooltips() {},
-    dropZoneRef: { value: container },
-    inlineNewTabButtonRef: { value: null },
-    buildStripItems: items => items,
-    clearTabSelection() {},
-    setTabSelection() {},
-    cancelScrollAnimation() {},
-    stripTransition: { finishAll() {} },
-    // The harness's tabs lay out where they are drawn.
-    getLayoutRect: element => element.getBoundingClientRect(),
-    performance: { now: () => now },
-    getComputedStyle: () => ({ direction: rtl ? 'rtl' : 'ltr' }),
-    getAnimationSpeedMultiplier: () => 1,
-    store: { getters: {} },
-    isElectron: false,
-    document: { body: { classList: { add() {}, remove() {} } } },
-    window: {
-      addEventListener() {},
-      removeEventListener() {},
-      setTimeout(callback) { timers.set(++timerId, callback); return timerId },
-      clearTimeout(id) { timers.delete(id) }
-    },
-    setTimeout(callback) { timers.set(++timerId, callback); return timerId },
-    clearTimeout(id) { timers.delete(id) },
+  const frameQueue = {
     requestAnimationFrame(callback) { frames.set(++frameId, callback); return frameId },
-    cancelAnimationFrame(id) { frames.delete(id) }
+    cancelAnimationFrame(id) { frames.delete(id) },
+  }
+  const edgeAutoScroll = await loadModule('src/renderer/helpers/edgeAutoScroll.js', { ...frameQueue, performance: { now: () => now } })
+  const api = await setUpComponent('src/renderer/components/TabBar/TabBar.vue', {
+    stand: {
+      ...frameQueue,
+      AUTO_SCROLL_EDGE: edgeAutoScroll.AUTO_SCROLL_EDGE,
+      createEdgeAutoScroll: edgeAutoScroll.createEdgeAutoScroll,
+      edgeScrollSpeed: edgeAutoScroll.edgeScrollSpeed,
+      ...reorder,
+      buildShiftedTabIds(...args) { calls.orders++; return reorder.buildShiftedTabIds(...args) },
+      computeReorderOffsets(...args) { calls.offsets++; return computeReorderOffsets(...args) },
+      Element: TabElement,
+      HTMLElement: TabElement,
+      vertical: ref(vertical),
+      tabs,
+      dismissTabTooltips() {},
+      dropZoneRef: { value: container },
+      buildStripItems: items => items,
+      setTabSelection() {},
+      // The harness's tabs lay out where they are drawn.
+      getLayoutRect: element => element.getBoundingClientRect(),
+      getComputedStyle: () => ({ direction: rtl ? 'rtl' : 'ltr' }),
+      window: { addEventListener() {}, removeEventListener() {}, setTimeout() {} },
+      setTimeout() {},
+    },
   })
   watch(api.tabOffsets, () => calls.updates++, { flush: 'sync' })
   const event = (position, target = elements[0]) => ({
@@ -109,6 +81,9 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
     preventDefault() {}
   })
   api.handleTabContainerPointerDown(event(50.25, elements[sourceIndex]))
+  // Grabbing a tab turns transitions back on in a frame of its own.
+  await nextTick()
+  frames.clear()
   calls.orders = calls.offsets = calls.updates = calls.transforms = 0
 
   return {
@@ -127,8 +102,8 @@ function createDragHarness({ vertical = false, rtl = false, count = 100, pinnedC
   }
 }
 
-test('coalesces pointer and scroll bursts into one drag update per frame', () => {
-  const harness = createDragHarness()
+test('coalesces pointer and scroll bursts into one drag update per frame', async () => {
+  const harness = await createDragHarness()
   for (let index = 0; index < 50; index++) {
     harness.move(60 + index)
     harness.container.scrollLeft = index / 2
@@ -147,9 +122,9 @@ test('coalesces pointer and scroll bursts into one drag update per frame', () =>
   assert.equal(harness.calls.transforms, 1, 'unchanged input does not trigger another visual update')
 })
 
-test('reuses tab order and neighbor offsets until the dragged tab crosses a slot', () => {
+test('reuses tab order and neighbor offsets until the dragged tab crosses a slot', async () => {
   for (const groupSize of [0, 5]) {
-    assertSlotWorkReused(createDragHarness({ groupSize }))
+    assertSlotWorkReused(await createDragHarness({ groupSize }))
   }
 })
 
@@ -170,22 +145,22 @@ function assertSlotWorkReused(harness) {
   assert.equal(harness.calls.offsets, baseline.offsets + 1)
 }
 
-test('releasing before the frame commits the latest drag position in both layouts', () => {
+test('releasing before the frame commits the latest drag position in both layouts', async () => {
   for (const vertical of [false, true]) {
-    const harness = createDragHarness({ vertical })
+    const harness = await createDragHarness({ vertical })
     harness.move(160)
     harness.move(365)
     harness.api.handleDragPointerUp()
-    assert.equal(harness.api.getPendingOrder().indexShift, 3)
-    assert.equal(harness.api.getSession(), null)
+    assert.equal(harness.api.pendingSettleReorder.indexShift, 3)
+    assert.equal(harness.api.dragSession, null)
     assert.equal(harness.frames.size, 0, 'release cancels queued drag work')
     assert.equal(harness.api.tabOffsets.value['tab-0'], 307.5)
   }
 })
 
-test('cancel and listener cleanup discard queued drag work', () => {
+test('cancel and listener cleanup discard queued drag work', async () => {
   for (const cleanup of ['handleDragPointerCancel', 'cleanupDragListeners']) {
-    const harness = createDragHarness()
+    const harness = await createDragHarness()
     harness.move(160)
     harness.api[cleanup]()
     const updates = harness.calls.updates
@@ -195,9 +170,9 @@ test('cancel and listener cleanup discard queued drag work', () => {
   }
 })
 
-test('scrolls toward the end the dragged pointer is held near in both layouts and directions', () => {
+test('scrolls toward the end the dragged pointer is held near in both layouts and directions', async () => {
   for (const { vertical = false, rtl = false } of [{}, { vertical: true }, { rtl: true }]) {
-    const harness = createDragHarness({ vertical, rtl })
+    const harness = await createDragHarness({ vertical, rtl })
     const axis = vertical ? 'scrollTop' : 'scrollLeft'
     // Right-to-left strips end at the left edge and scroll toward negative offsets
     const move = position => harness.move(rtl ? 1000 - position : position)

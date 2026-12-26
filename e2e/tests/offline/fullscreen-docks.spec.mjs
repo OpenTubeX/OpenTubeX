@@ -260,14 +260,14 @@ test('full-window docks preserve zoom, stacked panel controls and rapid toggles'
   expect(Math.abs(await widthOf(chapters) - dockWidth - 100)).toBeLessThan(1)
   expect(Math.abs(videoWidth - await video.evaluate(element => element.clientWidth) - 100)).toBeLessThanOrEqual(1)
   await expectOverlayScrollRange(scroller)
-  const savedWidth = await page.evaluate(() => window.$store.getters.getFullscreenDockWidth)
   // The saved width spans from the column edge to the player's end.
   const columnStart = (await widthHandle.boundingBox()).x
   const playerEnd = await player.evaluate(element => element.getBoundingClientRect().right)
-  expect(Math.abs(savedWidth - (playerEnd - columnStart))).toBeLessThanOrEqual(1)
+  const savedWidth = Math.round(playerEnd - columnStart)
   await expect.poll(() => readSettings(app.userDataDir).fullscreenDockWidth).toBe(savedWidth)
   await widthHandle.press('ArrowRight')
   await expect.poll(() => widthOf(metadata)).toBeLessThan(dockWidth + 99)
+  await expect.poll(() => readSettings(app.userDataDir).fullscreenDockWidth).toBe(savedWidth - 20)
   await widthHandle.dblclick()
   await expect.poll(() => page.evaluate(() => window.$store.getters.getFullscreenDockWidth)).toBe(0)
   await expect.poll(() => widthOf(metadata)).toBeCloseTo(dockWidth, 1)

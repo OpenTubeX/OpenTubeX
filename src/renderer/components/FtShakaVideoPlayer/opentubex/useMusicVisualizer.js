@@ -3,7 +3,8 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const FFT_SIZE = 256
 const MAX_DEVICE_PIXEL_RATIO = 2
-const MIN_FRAME_INTERVAL_MS = 1000 / 30
+// Two frames at 60 Hz can be slightly less than 1000 / 30 ms apart
+const MIN_FRAME_INTERVAL_MS = 1000 / 30 - 2
 
 /**
  * Draws a spectrum from the media element's captured audio without changing

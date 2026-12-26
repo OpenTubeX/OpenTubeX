@@ -5,7 +5,7 @@ import { loadModule } from '../helpers/load-module.mjs'
 import { loadWatch } from '../helpers/watch.mjs'
 
 const { getSavedChannelPreference } = await loadModule('src/renderer/helpers/channel-preferences.js')
-const { computed: { isMusicVideo }, methods: { initializePlaybackRate } } = await loadWatch({ getSavedChannelPreference })
+const { computed: { isMusicVideo }, methods: { getChannelPlaybackRate, initializePlaybackRate } } = await loadWatch({ getSavedChannelPreference })
 
 test('treats videos as music from their genre or the list hint in the route', () => {
   assert.equal(isMusicVideo.call({ videoGenreIsMusic: true, tabRoute: { query: {} } }), true)
@@ -19,6 +19,7 @@ test('starts music videos at normal speed', () => {
     channelId: 'channel',
     isMusicVideo: true,
     playerHandoffState: null,
+    getChannelPlaybackRate,
     $store: { getters: { getDefaultPlayback: 2, getChannelPlaybackSpeeds: '{"channel":2.5}', getEnableChannelSettings: true } },
   }
   initializePlaybackRate.call(watch)

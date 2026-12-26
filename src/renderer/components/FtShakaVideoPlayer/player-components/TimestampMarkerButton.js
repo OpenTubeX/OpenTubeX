@@ -2,7 +2,7 @@ import shaka from 'shaka-player'
 
 import i18n from '../../../i18n/index'
 import { KeyboardShortcuts, PlayerIcons } from '../../../../constants'
-import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
+import { localizeAndAddKeyboardShortcutToActionTitle } from '../../../helpers/utils'
 
 /** Saves the current moment as a marker without pausing. */
 export class TimestampMarkerButton extends shaka.ui.Element {
@@ -49,7 +49,7 @@ export class TimestampMarkerButton extends shaka.ui.Element {
 
   /** @private */
   updateLocalizedStrings_() {
-    const label = addKeyboardShortcutToActionTitle(
+    const label = localizeAndAddKeyboardShortcutToActionTitle(
       i18n.global.t('Video.Player.Timestamp Notes.Add Marker'),
       KeyboardShortcuts.VIDEO_PLAYER.GENERAL.ADD_TIMESTAMP_MARKER
     )

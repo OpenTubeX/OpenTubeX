@@ -11,11 +11,21 @@
   padding-block: 4px 12px;
 }
 
+/* Platforms take more or fewer filters. The top edge stays where it is, so that
+   only the bottom edge moves when the platform changes. */
+:global(.promptCard.slim.searchFiltersCard:not(.autosize)) {
+  margin-block-end: auto;
+}
+
 /* Wide enough for the content types to fit on one row, while the longer
    feature set wraps instead of stretching across a wide window. Phone layouts keep
-   the prompt's full width. */
+   the prompt's full width.
+   The top edge centers the dialog when it shows YouTube's filters, which are the
+   most and make it about 740px tall. */
 @media (width > 600px) and (height > 600px) {
   :global(.promptCard.slim.searchFiltersCard:not(.autosize)) {
+    inset-block-start: max(2.5%, 50% - 370px);
+    max-block-size: min(95%, 47.5% + 370px);
     max-inline-size: min(95%, 720px);
     margin-inline: auto;
     inset-inline: 0;

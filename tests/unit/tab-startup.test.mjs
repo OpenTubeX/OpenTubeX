@@ -1,48 +1,30 @@
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { registerHooks } from 'node:module'
 import test from 'node:test'
 
-const hooks = registerHooks({
-  resolve(specifier, context, nextResolve) {
-    if (specifier === 'electron') {
-      return {
-        shortCircuit: true,
-        url: 'data:text/javascript,' + encodeURIComponent(`
-        export const BrowserWindow = {}, ipcMain = {}, nativeImage = {}, shell = {};
-        export const app = { getName: () => 'OpenTubeX' };
-      `)
-      }
-    }
-    if (specifier.endsWith('/datastores/handlers/base.js')) {
-      return {
-        shortCircuit: true,
-        url: 'data:text/javascript,' + encodeURIComponent(`
-        export const settings = { _findOne: async () => null };
-        export const tabSession = {
-          saved: null,
-          cleared: [],
-          async save(id, data) { this.saved = structuredClone(data); },
-          async clear(id) { this.cleared.push(id); },
-          all: [],
-          async loadAll() { return structuredClone(this.all); },
-          async replaceAll(sessions) { this.all = structuredClone(sessions); }
-        };
-      `)
-      }
-    }
-    return nextResolve(specifier, context)
-  }
-})
-const { TabManager } = await import('../../src/main/tabs/TabManager.js')
-const { settings, tabSession } = await import('../../src/datastores/handlers/base.js')
+import { IpcChannels } from '../../src/constants.js'
+import { loadModules } from '../helpers/load-module.mjs'
+
 // Tab IPC only answers OpenTubeX pages
 const APP_FRAME = { url: 'app://bundle/index.html' }
-const { setupTabsIPC } = await import('../../src/main/tabs/tabIpc.js')
-const { getRouteFromUrl } = await import('../../src/main/tabs/tabRoutes.js')
-const { BrowserWindow, ipcMain, nativeImage } = await import('electron')
-const { IpcChannels } = await import('../../src/constants.js')
-hooks.deregister()
+const BrowserWindow = {}
+const ipcMain = {}
+const nativeImage = {}
+const settings = { _findOne: async () => null }
+const tabSession = {
+  saved: null,
+  cleared: [],
+  async save(id, data) { this.saved = structuredClone(data) },
+  async clear(id) { this.cleared.push(id) },
+  all: [],
+  async loadAll() { return structuredClone(this.all) },
+  async replaceAll(sessions) { this.all = structuredClone(sessions) },
+}
+const [{ TabManager }, { setupTabsIPC }, { getRouteFromUrl }] = await loadModules([
+  'src/main/tabs/TabManager.js',
+  'src/main/tabs/tabIpc.js',
+  'src/main/tabs/tabRoutes.js',
+], { app: { getName: () => 'OpenTubeX' }, BrowserWindow, ipcMain, nativeImage }, { modules: { 'src/datastores/handlers/base.js': { settings, tabSession } } })
 
 function createManager(t, sessionId, windowId = 1) {
   const window = new EventEmitter()

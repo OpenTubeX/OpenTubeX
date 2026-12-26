@@ -1,81 +1,55 @@
-import { createHash } from 'node:crypto'
-import { toRaw } from 'vue'
-import { DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo, mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote, selectChangedHistory, mergeChangedHistoryBaseline } from '../../src/renderer/helpers/sync-history-merge.js'
-import { createHistoryChangeTracker } from '../../src/renderer/helpers/sync-history-changes.js'
-import {
-  SYNC_DELETION_MARKS_COLLECTION,
-  addSyncDeletionMarks,
-  createSyncDeletionDecisions,
-  createUnsentSyncDeletionMarks,
-  parseSyncDeletionListKey,
-  readSyncDeletionMarks,
-  syncDeletionKey,
-  syncDeletionListKey,
-  translateSyncDeletionMarks,
-  withRemoteSyncDeletions,
-} from '../../src/renderer/helpers/sync-deletions.js'
-import * as dataScopes from '../../src/renderer/helpers/sync-data-scope.js'
-import * as syncCollections from '../../src/renderer/helpers/sync-collections.js'
-import { isValidSeparateProfileId } from '../../src/datastores/profileDatastoreNames.js'
-import { isExternalMediaHistoryId, isValidExternalMediaId } from '../../src/renderer/helpers/externalMediaHistory.js'
-import { executeBackgroundJob as runBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
-import * as releasedClient from '../helpers/released-sync-sessions.mjs'
-import * as sessions from '../../src/renderer/helpers/sync-sessions.js'
-import { isValidSyncServerDeviceId } from '../../src/renderer/helpers/sync-server-sessions.js'
-import * as bookmarks from '../../src/renderer/helpers/playlist-bookmarks.js'
-import * as syncLive from '../../src/renderer/helpers/sync-server-live.js'
-import { syncLiveReminders } from '../../src/renderer/helpers/sync-live-reminders.js'
-import { syncNotificationDismissals } from '../../src/renderer/helpers/sync-notification-dismissals.js'
-import { createSearchHistorySyncMarks, searchHistoryMarksScope, syncSearchHistory } from '../../src/renderer/helpers/sync-search-history.js'
-import { onCommentPinsSaved, syncCommentPins } from '../../src/renderer/helpers/sync-comment-pins.js'
-import { changedCommentPinRecords, commentPinsByKey } from '../../src/commentPins.js'
-import { getSearchHistoryEntryKey } from '../../src/search-history.js'
-import { getRetentionCutoff } from '../../src/history.js'
-import { mergeNotificationDismissals, normalizeNotificationDismissals } from '../../src/notificationHistory.js'
-import * as subscriptionSettingsSync from '../../src/renderer/helpers/subscription-settings-sync.js'
-import * as playlistPreferencesSync from '../../src/renderer/helpers/playlist-preferences-sync.js'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
 import test from 'node:test'
-import vm from 'node:vm'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
 
-import { encryptLegacyDocument } from '../helpers/encrypt-legacy-sync-document.mjs'
+import { changedCommentPinRecords, commentPinsByKey } from '../../src/commentPins.js'
+import { MAIN_PROFILE_ID } from '../../src/constants.js'
 import { CUSTOM_THEMES_SYNC_KEY, DEFAULT_CUSTOM_THEME, normalizeCustomThemes } from '../../src/customTheme.js'
-import { areSyncSettingValuesEqual, isListSetting, mergeSettingEntry, mergeSettingItemsEntry, mergeSettingListEntry, mergeProfileSettingsEntry, migrateLegacySyncedSettings, profileSettingTimesOf, resolveMergedThemeEntry } from '../../src/renderer/helpers/sync-settings-conflict.js'
-import * as settingPlaylistIds from '../../src/renderer/helpers/sync-setting-playlist-ids.js'
-
+import { mergeNotificationDismissals, normalizeNotificationDismissals } from '../../src/notificationHistory.js'
+import { sharedSettingValue, syncedProfileSettingsOf } from '../../src/profileSettings.js'
+import { executeBackgroundJob as runBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
+import * as bookmarks from '../../src/renderer/helpers/playlist-bookmarks.js'
+import { mergeRssFeedSeenItems } from '../../src/renderer/helpers/rssFeedSeenItems.js'
+import { createSyncDeletionDecisions, createUnsentSyncDeletionMarks } from '../../src/renderer/helpers/sync-deletions.js'
+import { createHistoryChangeTracker } from '../../src/renderer/helpers/sync-history-changes.js'
+import { syncLiveReminders } from '../../src/renderer/helpers/sync-live-reminders.js'
+import { createSearchHistorySyncMarks, searchHistoryMarksScope } from '../../src/renderer/helpers/sync-search-history.js'
 import * as errors from '../../src/renderer/helpers/sync-server-errors.js'
-import { bytesToBase64Url } from '../../src/renderer/helpers/sync-server-protocol.js'
-import * as oidc from '../../src/renderer/helpers/sync-server-oidc.js'
+import * as syncLive from '../../src/renderer/helpers/sync-server-live.js'
 import * as privacy from '../../src/renderer/helpers/sync-server-privacy.js'
 import * as recoveryPhrase from '../../src/renderer/helpers/sync-server-recovery-phrase.js'
-import { dispatchRemoteSyncAction, isRecentSync, isSyncReasonEnabled } from '../../src/renderer/helpers/sync-server-scheduling.js'
-import { createSyncServerRequestHeaders } from '../../src/renderer/helpers/sync-server-request.js'
+import * as sessions from '../../src/renderer/helpers/sync-sessions.js'
+import { getSearchHistoryEntryKey } from '../../src/search-history.js'
 import { mergeSubscriptionSeenPosts } from '../../src/subscriptionSeenPosts.js'
 import { mergeSubscriptionSeenVideos } from '../../src/subscriptionSeenVideos.js'
-import { syncSubscriptionSeenVideos, syncSubscriptionSeenPosts } from '../../src/renderer/helpers/subscription-seen-videos.js'
-import { mergeRssFeedSeenItems, syncRssFeedSeenItems } from '../../src/renderer/helpers/rssFeedSeenItems.js'
-import * as profileSettings from '../../src/profileSettings.js'
+
+import { encryptLegacyDocument } from '../helpers/encrypt-legacy-sync-document.mjs'
 import { settleRunningTimers } from '../helpers/fake-timers.mjs'
-import { watchMembers } from '../helpers/watch-source.mjs'
+import { loadModule, loadModules } from '../helpers/load-module.mjs'
+import { memoryDatastore } from '../helpers/memory-datastore.mjs'
+import * as releasedClient from '../helpers/released-sync-sessions.mjs'
+import { loadWatch } from '../helpers/watch.mjs'
 
-const collectionContext = privacy.syncCollectionContext
+const KEY = Buffer.alloc(32, 1).toString('base64')
+const SALT = Buffer.alloc(16, 2).toString('base64')
+/** Encrypts what a device uploads to a collection. */
+const encrypt = (collection, data) => privacy.encryptSyncDocument(data, KEY, SALT, privacy.syncCollectionContext(collection))
+const decrypt = (collection, payload) => privacy.decryptSyncDocument(payload, KEY, privacy.syncCollectionContext(collection))
 
-// These modules use bundler imports. Keep their actual request, merge, and store
-// code while replacing platform dependencies and the network with local fixtures.
-function withoutImports (source) {
-  return source.replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-    .replace(/^export \{[\s\S]*?\}\n/gm, '')
-    .replace(/^export (?=(async )?(function|class|const))/gm, '')
-}
+// Helpers without a state of their own, or whose state each fixture replaces.
+const sharedModules = Object.fromEntries(await Promise.all([
+  ...['constants', 'customTheme', 'datastores/profileDatastoreNames', 'history', 'profileSettings', 'sharedUtils', 'syncServerUserAgent'].map(name => `src/${name}.js`),
+  ...[
+    'customTheme', 'customThemeSync', 'externalMediaHistory', 'jsonValues', 'playlist-bookmarks', 'playlist-preferences-sync', 'playlist-thumbnails', 'profile-sync', 'rssFeedSeenItems',
+    'subscription-seen-videos', 'subscription-settings-sync', 'sync-collections', 'sync-comment-pins', 'sync-data-scope', 'sync-deletions', 'sync-history-merge', 'sync-live-reminders',
+    'sync-notification-dismissals', 'sync-search-history', 'sync-server-errors', 'sync-server-live', 'sync-server-oidc', 'sync-server-privacy', 'sync-server-protocol', 'sync-server-recovery-phrase',
+    'sync-server-request', 'sync-server-scheduling', 'sync-server-sessions', 'sync-sessions', 'sync-setting-playlist-ids', 'sync-settings-conflict', 'watchStatsChannels',
+  ].map(name => `src/renderer/helpers/${name}.js`),
+].map(async path => [path, await import(`../../${path}`)])))
 
-const helperSource = await readFile(new URL('../../src/renderer/helpers/sync-server.js', import.meta.url), 'utf8')
-const storeSource = await readFile(new URL('../../src/renderer/store/modules/sync-server.js', import.meta.url), 'utf8')
-const schedulerSource = await readFile(new URL('../../src/renderer/helpers/sync-server-scheduler.js', import.meta.url), 'utf8')
-const locksSource = await readFile(new URL('../../src/renderer/helpers/locks.js', import.meta.url), 'utf8')
-
-function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, settingsReader, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null, searchHistory = [], searchHistoryMarks = createSearchHistorySyncMarks(null), commentPins = [], syncServerHold = null, playlistChanges = { revision: NaN } } = {}) {
+// Runs the real requests, merges and store code with fake platform APIs and a
+// fake server. Each fixture is a window of its own.
+async function fixture (overrides = {}, { encrypted = false, respond, connectionState = 'online', online = true, browser = false, deferLock = false, syncableSettingKeys = ['channelPlaybackSpeeds'], reminderService, connected = false, timer, locks, desktopTabs, connectionChanges, capacitor = false, backgroundJob = runBackgroundJob, savedSettings = settings => settings, receiptStorage, openExternalLink = async () => {}, notificationDismissals = normalizeNotificationDismissals(null), hiddenRenderer = false, deletions = createSyncDeletionDecisions(), unsentMarks = createUnsentSyncDeletionMarks(), checkConnection, dataScope = null, searchHistory = [], searchHistoryMarks = createSearchHistorySyncMarks(null), commentPins = [], syncServerHold = null, playlistChanges = { revision: NaN } } = {}) {
   const connectionEvents = new EventTarget()
   const ipBlockRecoveryRunEvents = new EventTarget()
   const network = { state: connectionState, online, ipBlockRecoveryRunning: false }
@@ -90,8 +64,8 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
     syncServerUsername: 'alice',
     syncServerToken: 'saved-token',
     syncServerPrivacyMode: 'enhanced',
-    syncServerPrivacyKey: Buffer.alloc(32, 1).toString('base64'),
-    syncServerPrivacySalt: Buffer.alloc(16, 2).toString('base64'),
+    syncServerPrivacyKey: KEY,
+    syncServerPrivacySalt: SALT,
     syncServerSnapshot: '{}',
     syncServerAutoSync: true,
     syncServerResumeAutoSync: false,
@@ -100,217 +74,158 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
   }
   const storedReceipts = new Map()
   const local = { notificationDismissals, searchHistory, commentPins }
-  const common = {
-    DBSettingHandlers: {
-      find: () => settingsReader?.(settings) ?? Object.entries(settings).map(([_id, value]) => ({ _id, value })),
-      async findValue(_id) { return (await this.find()).find(setting => setting._id === _id)?.value },
-    },
-    DEFAULT_CHANNEL_AVATAR,
-    UNKNOWN_SYNC_UPLOADER_ID,
-    uploaderToLocal,
-    normalizeChannelAvatar,
-    enrichSyncVideo,
-    mergeSyncIds,
-    syncVideoToRemote,
-    selectChangedHistory,
-    mergeChangedHistoryBaseline,
-    runBackgroundJob: backgroundJob,
-    toRaw,
-    ...syncLive,
-    ...(connectionChanges
-      ? {
-          SyncLiveConnectionState: class extends syncLive.SyncLiveConnectionState {
-            setConnected(value) {
-              connectionChanges.push(value)
-              super.setConnected(value)
-            }
-          },
-        }
-      : {}),
-    ...(reminderService
-      ? {
-          syncLiveReminders: (client, previous, _service, options) => syncLiveReminders(client, previous, reminderService, options),
-          SyncLiveConnectionState: class { async isConnected() { return connected } setConnected() {} },
-        }
-      : {}),
-    ...bookmarks,
-    ...sessions,
-    isValidSyncServerDeviceId,
-    applySyncServerUserAgent: headers => headers,
-    capacitorHttpFetch: (url, options) => common.fetch(url, options),
-    delegateRequests: () => () => {},
-    ...subscriptionSettingsSync,
-    ...playlistPreferencesSync,
-    ...errors,
-    bytesToBase64Url,
-    ...oidc,
-    openExternalLink: url => openExternalLink(url),
-    showToast: options => notifications.push(options),
-    showToastOnAllTabs: (message, time, icon, buttonAction) => notifications.push({
-      message, time, icon, buttonAction, broadcast: true,
-    }),
-    i18n: { global: { t: key => key } },
-    ...privacy,
-    ...recoveryPhrase,
-    syncSubscriptionSeenVideos,
-    syncSubscriptionSeenPosts,
-    syncRssFeedSeenItems,
-    syncNotificationDismissals,
-    syncSearchHistory,
-    searchHistorySyncMarks: searchHistoryMarks,
-    searchHistoryMarksScope,
-    syncCommentPins,
-    onCommentPinsSaved,
-    getRetentionCutoff,
-    DBSearchHistoryHandlers: { find: async () => structuredClone(local.searchHistory) },
-    DBCommentPinsHandlers: {
-      find: async () => structuredClone(local.commentPins),
-      async mergeImported(records) {
-        const changed = changedCommentPinRecords(local.commentPins, records)
-        const pins = { ...commentPinsByKey(local.commentPins), ...commentPinsByKey(changed) }
-        local.commentPins = Object.entries(pins).map(([_id, pinState]) => ({ _id, ...pinState }))
-        return changed
-      },
-    },
-    notificationHistory: {
-      async mergeDismissals(remote) {
-        local.notificationDismissals = mergeNotificationDismissals(local.notificationDismissals, remote)
-        return local.notificationDismissals
-      },
-      onDismissed: () => () => {},
-    },
-    liveReminder: { onUpdated: () => () => {} },
-    recordNotification: () => {},
-    removeOverNotifications: () => {},
-    getSettingsNotificationTarget: section => ({ path: '/settings', query: { section } }),
-    dispatchRemoteSyncAction,
-    isRecentSync,
-    isSyncReasonEnabled,
-    AUTO_SYNC_INTERVAL_MS: 5 * 60 * 1000,
-    getConnectionState: () => network.state,
-    isIpBlockRecoveryRunning: () => network.ipBlockRecoveryRunning,
-    ipBlockRecoveryRunEvents,
-    checkConnection: async () => checkConnection ? checkConnection() : network.state !== 'offline' && network.online,
+  const fetchFromServer = async (url, options) => {
+    requests.push({ url, method: options.method ?? 'GET', body: options.body })
+    if (respond) {
+      const response = await respond(url, options)
+      if (response instanceof Response) return response
+      if (response !== undefined) return new Response(JSON.stringify(response))
+    }
+    let result = null
+    if (url.endsWith('/health')) result = encrypted ? { capabilities: { encrypted_sync: 1, live_sync: 1 } } : 'OK'
+    else if (url.endsWith('/account/login') || url.endsWith('/account/register')) result = { jwt: 'new-token' }
+    else if (new URL(url).pathname === '/v1/encrypted_sync/events') result = []
+    else if (url.endsWith('/encrypted_sync')) result = { collections: [], legacy_data: false }
+    else if (url.includes('/encrypted_sync/')) result = { revision: 0, payload: null }
+    else if (url.endsWith('/subscriptions/') && !options.method) result = []
+    return new Response(JSON.stringify(result))
+  }
+  const startTimer = timer ?? setTimeout
+  const [{ actions }, { state, mutations }, { SyncServerClient, normalizeSyncServerUrl }] = await loadModules([
+    'src/renderer/store/modules/sync-server.js', 'src/renderer/store/modules/sync-server-shell.js', 'src/renderer/helpers/sync-server.js',
+  ], {
     navigator: {
       get onLine() { return network.online },
       ...(locks ? { locks } : deferLock ? { locks: { request: (name, options, callback) => Promise.resolve().then(() => (callback ?? options)({ name })) } } : {})
     },
-    connectionEvents,
-    ...(browser ? { window: new EventTarget(), document: new EventTarget(), isAppHidden: () => false } : {}),
-    ...(desktopTabs ? { getCapacitorTabService: () => desktopTabs, platformTabs: desktopTabs, window: { ftElectron: { tabs: desktopTabs } }, localStorage: receiptStorage ?? { getItem: key => storedReceipts.get(key) ?? null, setItem: (key, value) => storedReceipts.set(key, value) } } : {}),
-    crypto,
-    Date,
-    URL,
-    Headers,
-    Response,
-    AbortController,
-    setTimeout: timer ?? setTimeout,
-    clearTimeout,
-    setActiveTimeout: (callback, ms) => {
-      const timeout = (timer ?? setTimeout)(callback, ms)
-      return () => clearTimeout(timeout)
-    },
-    holdAndroidBackgroundWork: () => () => {},
-    afterPageGestures: callback => callback(),
-    setPeriodicBackgroundTask: () => {},
-    onPeriodicBackgroundTask: task => { periodicTasks.push(task) },
-    onAndroidWindowBlur: () => {},
-    isAndroidBackgroundRenderer: hiddenRenderer,
-    structuredClone,
-    TextEncoder,
-    TextDecoder,
+    window: browser ? new EventTarget() : desktopTabs && { ftElectron: { tabs: desktopTabs } },
+    document: browser ? new EventTarget() : undefined,
+    localStorage: receiptStorage ?? { getItem: key => storedReceipts.get(key) ?? null, setItem: (key, value) => storedReceipts.set(key, value) },
     process: { env: { IS_ELECTRON: !capacitor && Boolean(reminderService || desktopTabs), IS_CAPACITOR: capacitor, IS_ANDROID: capacitor, IS_NATIVE: capacitor || Boolean(reminderService || desktopTabs) } },
+    setTimeout: startTimer,
     packageDetails: { version: 'test' },
-    MAIN_PROFILE_ID: 'main',
-    isValidSeparateProfileId,
     // Without recorded mutations, every sync merges the whole history.
     historyChanges: createHistoryChangeTracker(),
     // Tests edit the playlists without mutations, so by default these always count as changed.
     playlistChanges,
     syncDeletions: deletions,
     unsentSyncDeletionMarks: unsentMarks,
-    syncDeletionKey,
-    SYNC_DELETION_MARKS_COLLECTION,
-    addSyncDeletionMarks,
-    parseSyncDeletionListKey,
-    readSyncDeletionMarks,
-    translateSyncDeletionMarks,
-    withRemoteSyncDeletions,
-    syncDeletionListKey,
-    ...dataScopes,
-    ...syncCollections,
-    getDataScope: () => dataScope,
-    withDataScope: (_scope, operation) => operation(),
-    deepCopy: structuredClone,
-    createSyncServerRequestHeaders,
-    CUSTOM_THEMES_SYNC_KEY,
-    normalizeCustomThemes,
-    DEFAULT_SETTINGS: {},
-    areSyncSettingValuesEqual,
-    mergeSettingEntry,
-    mergeSettingItemsEntry,
-    isListSetting,
-    ...settingPlaylistIds,
-    mergeSettingListEntry,
-    mergeProfileSettingsEntry,
-    profileSettingTimesOf,
-    migrateLegacySyncedSettings,
-    resolveMergedThemeEntry,
-    // App settings sync only with the Settings option
-    getSyncableSettingKeys: settings => settings.syncServerSyncSettings ? syncableSettingKeys : [],
-    isSettingSyncEnabled: (settings, key) => !settings.syncServerSettingsExcluded?.includes(key),
-    readSavedSettingEditTimes: async () => ({}),
-    whenSyncServerSnapshotLoaded: async () => {},
-    catchUpSyncServerSnapshot: async () => {},
-    whenSyncServerUnheld: async () => { await syncServerHold?.() },
-    settingWritesSettled: () => null,
-    ...profileSettings,
-    syncedProfileSettings: profileSettings.syncedProfileSettingsOf,
-    withSharedSettings: operation => operation(),
-    isPlaylistSortOrder: () => false,
-    isExternalMediaHistoryId,
-    isValidExternalMediaId,
-    fetch: async (url, options) => {
-      requests.push({ url, method: options.method ?? 'GET', body: options.body })
-      if (respond) {
-        const response = await respond(url, options)
-        if (response instanceof Response) return response
-        if (response !== undefined) return new Response(JSON.stringify(response))
-      }
-      let result = null
-      if (url.endsWith('/health')) result = encrypted ? { capabilities: { encrypted_sync: 1, live_sync: 1 } } : 'OK'
-      else if (url.endsWith('/account/login') || url.endsWith('/account/register')) result = { jwt: 'new-token' }
-      else if (new URL(url).pathname === '/v1/encrypted_sync/events') result = []
-      else if (url.endsWith('/encrypted_sync')) result = { collections: [], legacy_data: false }
-      else if (url.includes('/encrypted_sync/')) result = { revision: 0, payload: null }
-      else if (url.endsWith('/subscriptions/') && !options.method) result = []
-      return new Response(JSON.stringify(result))
+    searchHistorySyncMarks: searchHistoryMarks,
+    ...connectionChanges && {
+      SyncLiveConnectionState: class extends syncLive.SyncLiveConnectionState {
+        setConnected(value) {
+          connectionChanges.push(value)
+          super.setConnected(value)
+        }
+      },
     },
-  }
-  const helper = vm.createContext({ ...common })
-  vm.runInContext(withoutImports(helperSource) + '\nglobalThis.exports = { SyncServerClient, syncSubscriptions, syncSettings, syncHistory, syncPlaylists, syncPlaylistBookmarks, syncProfiles, syncSeparateProfiles, syncSessions, normalizeSyncServerUrl, createSyncWriteId };', helper)
-  const store = vm.createContext({ ...common, ...helper.exports, getSavedOtherDeviceSessions: () => [] })
-  // The store locks with the fixture's Web Locks, if it has any.
-  vm.runInContext(withoutImports(locksSource) + withoutImports(schedulerSource) + withoutImports(storeSource).replace('export default { state, getters, actions, mutations }', 'globalThis.exports = { state, actions, mutations }'), store)
+    ...reminderService && {
+      syncLiveReminders: (client, previous, _service, options) => syncLiveReminders(client, previous, reminderService, options),
+      SyncLiveConnectionState: class { async isConnected() { return connected } setConnected() {} },
+    },
+    fetch: fetchFromServer,
+  }, {
+    modules: {
+      ...sharedModules,
+      'src/datastores/handlers/index.js': {
+        DBSettingHandlers: {
+          find: () => Object.entries(savedSettings(settings)).map(([_id, value]) => ({ _id, value })),
+          async findValue(_id) { return (await this.find()).find(setting => setting._id === _id)?.value },
+        },
+        DBSearchHistoryHandlers: { find: async () => structuredClone(local.searchHistory) },
+        DBCommentPinsHandlers: {
+          find: async () => structuredClone(local.commentPins),
+          async mergeImported(records) {
+            const changed = changedCommentPinRecords(local.commentPins, records)
+            const pins = { ...commentPinsByKey(local.commentPins), ...commentPinsByKey(changed) }
+            local.commentPins = Object.entries(pins).map(([_id, pinState]) => ({ _id, ...pinState }))
+            return changed
+          },
+        },
+        getDataScope: () => dataScope,
+        withDataScope: (_scope, operation) => operation(),
+      },
+      'src/renderer/store/modules/settings.js': {
+        DEFAULT_SETTINGS: {},
+        // App settings sync only with the Settings option
+        getSyncableSettingKeys: settings => settings.syncServerSyncSettings ? syncableSettingKeys : [],
+        isSettingSyncEnabled: (settings, key) => !settings.syncServerSettingsExcluded?.includes(key),
+        readSavedSettingEditTimes: async () => ({}),
+        whenSyncServerSnapshotLoaded: async () => {},
+        catchUpSyncServerSnapshot: async () => {},
+        settingWritesSettled: () => null,
+        sharedSettingValue,
+        syncedProfileSettings: syncedProfileSettingsOf,
+        withSharedSettings: operation => operation(),
+      },
+      'src/renderer/helpers/utils.js': {
+        deepCopy: structuredClone,
+        openExternalLink: url => openExternalLink(url),
+        showToast: options => notifications.push(options),
+        showToastOnAllTabs: (message, time, icon, buttonAction) => notifications.push({ message, time, icon, buttonAction, broadcast: true }),
+      },
+      'src/renderer/helpers/networkRecovery.js': {
+        connectionEvents,
+        getConnectionState: () => network.state,
+        checkConnection: async () => checkConnection ? checkConnection() : network.state !== 'offline' && network.online,
+        delegateRequests: () => () => {},
+      },
+      'src/renderer/helpers/ipBlockRecoveryRun.js': { ipBlockRecoveryRunEvents, isIpBlockRecoveryRunning: () => network.ipBlockRecoveryRunning },
+      'src/renderer/helpers/androidBackgroundSync.js': {
+        holdAndroidBackgroundWork: () => () => {},
+        isAndroidBackgroundRenderer: hiddenRenderer,
+        onAndroidWindowBlur: () => {},
+        onPeriodicBackgroundTask: task => { periodicTasks.push(task) },
+        setPeriodicBackgroundTask: () => {},
+      },
+      'src/renderer/helpers/notificationHistory.js': {
+        notificationHistory: {
+          async mergeDismissals(remote) {
+            local.notificationDismissals = mergeNotificationDismissals(local.notificationDismissals, remote)
+            return local.notificationDismissals
+          },
+          onDismissed: () => () => {},
+        },
+        recordNotification: () => {},
+        removeOverNotifications: () => {},
+        getSettingsNotificationTarget: section => ({ path: '/settings', query: { section } }),
+      },
+      'src/renderer/i18n/index.js': { default: { global: { t: key => key } } },
+      'src/renderer/helpers/activeTimeout.js': {
+        setActiveTimeout: (callback, ms) => {
+          const timeout = startTimer(callback, ms)
+          return () => clearTimeout(timeout)
+        },
+      },
+      'src/renderer/helpers/background-jobs.js': { runBackgroundJob: backgroundJob },
+      'src/renderer/helpers/appVisibility.js': { isAppHidden: () => false },
+      'src/renderer/helpers/pageGestures.js': { afterPageGestures: callback => callback() },
+      'src/renderer/helpers/liveReminders.js': { liveReminder: { onUpdated: () => () => {} } },
+      'src/renderer/helpers/syncServerStartupHold.js': { whenSyncServerUnheld: async () => { await syncServerHold?.() } },
+      'src/renderer/helpers/api/capacitor-http.js': { capacitorHttpFetch: fetchFromServer },
+      'src/renderer/platform/tabs.js': { tabs: desktopTabs },
+      'src/renderer/tabs/CapacitorTabService.js': { getCapacitorTabService: () => desktopTabs },
+    },
+  })
   const context = {
     rootState: {
       settings,
-      syncServer: store.exports.state,
+      syncServer: state,
       history: { historyCacheSorted: [] },
       playlists: { playlists: [] },
       utils: { customThemes: [] },
-      profiles: { profileList: [{ _id: 'main', subscriptions: [{ id: 'private-channel', name: 'Private subscription' }] }] },
+      profiles: { profileList: [{ _id: MAIN_PROFILE_ID, subscriptions: [{ id: 'private-channel', name: 'Private subscription' }] }] },
     },
     rootGetters: {
       getActiveDataScope: dataScope,
       get getPlaylistBookmarks() { return Array.isArray(settings.playlistBookmarks) ? settings.playlistBookmarks : [] },
       get getTabsEnabled() { return !settings.tvLayout && settings.enableMobileTabs !== false },
     },
-    state: store.exports.state,
+    state,
     commit: (action, value) => {
       commits.push([action, value])
       if (action === 'setSyncServerEnabled') settings.syncServerEnabled = value
-      store.exports.mutations[action]?.(store.exports.state, value)
+      else if (/^setSyncServer(?!Token$)/.test(action)) mutations[action](state, value)
     },
     dispatch: async (action, value) => {
       dispatched.push([action, value])
@@ -329,9 +244,9 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
         Object.assign(channel, value.settings, { subscriptionSettingsUpdatedAt: value.updatedAt })
         return true
       }
-      if (action === 'setSyncServerAutoSync') return store.exports.actions.setSyncServerAutoSync(context, value)
-      if (action === 'expireSyncServerSession') return store.exports.actions.expireSyncServerSession(context, value)
-      if (action === 'applySyncServerEnabled') return store.exports.actions.applySyncServerEnabled(context, value)
+      if (action === 'setSyncServerAutoSync') return actions.setSyncServerAutoSync(context, value)
+      if (action === 'expireSyncServerSession') return actions.expireSyncServerSession(context, value)
+      if (action === 'applySyncServerEnabled') return actions.applySyncServerEnabled(context, value)
       if (action === 'mergeSubscriptionSeenPosts') {
         settings.subscriptionSeenPosts = JSON.stringify(mergeSubscriptionSeenPosts(settings.subscriptionSeenPosts, value))
       }
@@ -355,18 +270,85 @@ function fixture (overrides = {}, { encrypted = false, respond, connectionState 
       if (action === 'updateBaseTheme') settings.baseTheme = value
       if (action === 'updateChannelsHidden') settings.channelsHidden = typeof value === 'function' ? value(settings.channelsHidden) : value
       if (action === 'replaceSyncServerToken') settings.syncServerToken = value
-      if (action === 'initializeSyncServer') return store.exports.actions.initializeSyncServer(context, value)
-      if (action === 'syncWithSyncServer') return store.exports.actions.syncWithSyncServer(context, value)
-      if (action === 'syncSyncServerInBackground') return store.exports.actions.syncSyncServerInBackground(context, value)
+      if (action === 'initializeSyncServer') return actions.initializeSyncServer(context, value)
+      if (action === 'syncWithSyncServer') return actions.syncWithSyncServer(context, value)
+      if (action === 'syncSyncServerInBackground') return actions.syncSyncServerInBackground(context, value)
     },
   }
-  return { network, connectionEvents, ipBlockRecoveryRunEvents, periodicTasks, settings, requests, commits, notifications, dispatched, context, local, actions: store.exports.actions, Client: helper.exports.SyncServerClient, normalizeSyncServerUrl: helper.exports.normalizeSyncServerUrl }
+  return { network, connectionEvents, ipBlockRecoveryRunEvents, periodicTasks, settings, requests, commits, notifications, dispatched, context, local, actions, Client: SyncServerClient, normalizeSyncServerUrl }
 }
+
+/**
+ * Handles an action instead of the fixture's store.
+ * @returns {() => void} lets the store handle it again
+ */
+function onDispatch (f, action, handle) {
+  const { dispatch } = f.context
+  f.context.dispatch = async (...args) => args[0] === action ? handle(args[1]) : dispatch(...args)
+  return () => { f.context.dispatch = dispatch }
+}
+
+/**
+ * A server that keeps the encrypted collections devices upload, except the one named by `failingUpload`.
+ * @param {object} [options]
+ * @param {Record<string, number>} [options.capabilities]
+ * @param {(collection: string, payload: string) => unknown} [options.onPut] is called for each upload it keeps
+ */
+function encryptedSyncServer({ capabilities = {}, onPut } = {}) {
+  const collections = new Map()
+  const writes = new Map()
+  const server = {
+    collections,
+    failingUpload: null,
+    async respond(url, options) {
+      const path = new URL(url).pathname
+      if (path === '/health') return { capabilities: { encrypted_sync: 1, live_sync: 1, ...capabilities } }
+      if (path === '/v1/encrypted_sync') {
+        return { collections: Array.from(collections, ([collection, { revision }]) => ({ collection, revision })), legacy_data: false }
+      }
+      if (path === '/v1/encrypted_sync/events') return []
+      const [, collection, writeId] = path.match(/^\/v1\/encrypted_sync\/([^/]+)(?:\/writes\/([^/]+))?$/) ?? []
+      if (!collection) return
+      if (writeId) {
+        const revision = writes.get(`${collection}/${writeId}`)
+        return revision === undefined ? new Response('{}', { status: 404 }) : { revision }
+      }
+      const saved = collections.get(collection) ?? { revision: 0, payload: null }
+      if (options.method !== 'PUT') return saved
+      if (collection === server.failingUpload) return new Response('{}', { status: 503 })
+      const { revision, payload, write_id: id } = JSON.parse(options.body)
+      if (revision !== saved.revision) return new Response('{}', { status: 409 })
+      await onPut?.(collection, payload)
+      collections.set(collection, { revision: revision + 1, payload })
+      if (id) writes.set(`${collection}/${id}`, revision + 1)
+      return { revision: revision + 1 }
+    },
+  }
+  return server
+}
+
+/** Responds as an account that these sessions are signed in to. */
+const respondWithSessions = (...sessions) => url => {
+  const path = new URL(url).pathname
+  if (path === '/health') return { capabilities: { account_sessions: 1 } }
+  if (path === '/v1/account/sessions') return { sessions }
+  if (path.startsWith('/v1/account/sessions/')) return new Response(null, { status: 204 })
+}
+
+/** The server's event with what a device sent. */
+async function syncEvent (id, content) {
+  const payload = await privacy.encryptSyncDocument({ version: 1, ...content }, KEY, SALT, privacy.SYNC_EVENT_CONTEXT)
+  return { id, recipient: content.recipient ?? '', payload, created_at: Date.now(), expires_at: Date.now() + 60_000 }
+}
+const settingActivity = { type: 'activity', deviceName: 'Laptop', changes: [{ key: 'autoplayVideos', value: true }] }
+const videoRequest = (recipient, position = 0) => ({
+  type: 'openVideo', recipient, videoId: 'jNQXAC9IVRw', title: 'Video', position, expiresAt: Date.now() + 60_000,
+})
 
 test('unsupported watch-stat initialization preserves another window’s newer sync baseline', async () => {
   const newer = { playlists: { local: { remoteId: 'server-generated', videos: ['uploaded-video'] } }, watchStats: [] }
   let locked = false
-  const f = fixture({
+  const f = await fixture({
     syncServerPrivacyMode: 'legacy',
     syncServerPrivacyKey: '',
     syncServerAutoSync: false,
@@ -381,9 +363,9 @@ test('unsupported watch-stat initialization preserves another window’s newer s
         try { return await callback() } finally { locked = false }
       }
     },
-    settingsReader: settings => {
+    savedSettings: settings => {
       assert.equal(locked, true, 'read the persisted baseline while holding the shared sync lock')
-      return Object.entries({ ...settings, syncServerSnapshot: JSON.stringify(newer) }).map(([_id, value]) => ({ _id, value }))
+      return { ...settings, syncServerSnapshot: JSON.stringify(newer) }
     },
   })
   await f.actions.initializeSyncServer(f.context)
@@ -396,7 +378,7 @@ for (const stage of ['waiting for lock', 'reading snapshot']) {
     const release = Promise.withResolvers()
     const newerSnapshot = JSON.stringify({ playlists: { otherAccount: { remoteId: 'keep' } } })
     let reads = 0
-    const f = fixture({
+    const f = await fixture({
       syncServerPrivacyMode: 'legacy',
       syncServerPrivacyKey: '',
       syncServerAutoSync: false,
@@ -412,11 +394,11 @@ for (const stage of ['waiting for lock', 'reading snapshot']) {
           return callback()
         }
       },
-      settingsReader: settings => {
+      savedSettings: settings => {
         reads++
         settings.syncServerToken = 'other-account-token'
         settings.syncServerSnapshot = newerSnapshot
-        return [{ _id: 'syncServerSnapshot', value: JSON.stringify({ watchStats: [] }) }]
+        return { syncServerSnapshot: JSON.stringify({ watchStats: [] }) }
       },
     })
     const initializing = f.actions.initializeSyncServer(f.context)
@@ -440,7 +422,7 @@ for (const transition of ['concurrent snapshot', 'disabled', 'new token', 'new p
     let remote = ['kept', 'first', 'second'].map(record)
     let failed = false
     let snapshots = 0
-    const f = fixture({
+    const f = await fixture({
       syncServerPrivacyMode: 'legacy',
       syncServerPrivacyKey: '',
       syncServerSyncHistory: true,
@@ -501,7 +483,7 @@ for (const transition of ['concurrent snapshot', 'disabled', 'new token', 'new p
 }
 
 test('a sync whose baseline could not be saved does not record the sync time', async () => {
-  const f = fixture({
+  const f = await fixture({
     syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSyncHistory: true, syncServerSyncSubscriptions: false,
   }, {
     respond: url => {
@@ -511,14 +493,13 @@ test('a sync whose baseline could not be saved does not record the sync time', a
     },
   })
   f.context.rootState.history = { historyCacheSorted: [{ videoId: 'kept', title: 'kept', authorId: 'channel', author: 'Channel', timeWatched: 1, watchProgress: 15, lengthSeconds: 120 }] }
-  const dispatch = f.context.dispatch
-  f.context.dispatch = async (action, ...args) => {
-    if (action !== 'updateSyncServerSnapshot') return dispatch(action, ...args)
-    f.dispatched.push([action, args[0]])
+  const saves = []
+  onDispatch(f, 'updateSyncServerSnapshot', value => {
+    saves.push(value)
     return false
-  }
+  })
   await f.actions.syncWithSyncServer(f.context).catch(() => {})
-  assert.ok(f.dispatched.some(([action]) => action === 'updateSyncServerSnapshot'))
+  assert.ok(saves.length > 0)
   assert.equal(f.dispatched.some(([action]) => action === 'updateSyncServerLastSyncAt'), false)
 })
 
@@ -526,7 +507,7 @@ test('an unchanged history baseline is not saved or broadcast again', async () =
   const metadata = { added_date: 1, watched_state: 'watching', position_millis: 15_000 }
   const remote = [{ video: { id: 'kept', title: 'kept', duration: 120, uploader: { id: 'channel', name: 'Channel' } }, metadata }]
   const jobs = []
-  const f = fixture({
+  const f = await fixture({
     syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSyncHistory: true, syncServerSyncSubscriptions: false,
   }, {
     backgroundJob: (operation, input) => { jobs.push(operation); return runBackgroundJob(operation, input) },
@@ -555,13 +536,11 @@ test('an unchanged history baseline is not saved or broadcast again', async () =
   assert.deepEqual(JSON.parse(f.settings.syncServerSnapshot).history.kept, { added_date: 2, watched_state: 'watching', position_millis: 30_000 })
 })
 
-test('repeated reads of the same sync snapshot parse it once and return independent copies', () => {
-  const start = storeSource.indexOf('let parsedSnapshot')
-  const parseSource = storeSource.slice(start, storeSource.indexOf('\nasync function clearUnsupportedWatchStats', start))
+test('repeated reads of the same sync snapshot parse it once and return independent copies', async () => {
   let parses = 0
-  const parseSnapshot = vm.runInNewContext(`${parseSource}\nparseSnapshot`, {
+  const { parseSnapshot } = await loadModule('src/renderer/store/modules/sync-server.js', {
     JSON: { parse: value => { parses++; return JSON.parse(value) } },
-  })
+  }, { shallow: true })
   const value = JSON.stringify({ history: { video: { added_date: 1 } }, watchStats: [] })
   const first = parseSnapshot(value)
   delete first.watchStats
@@ -569,28 +548,22 @@ test('repeated reads of the same sync snapshot parse it once and return independ
   assert.equal(parses, 1)
   assert.deepEqual(Object.keys(second), ['history', 'watchStats'])
   assert.equal(second.history, first.history)
-  assert.deepEqual({ ...parseSnapshot('{"history":{}}') }, { history: {} })
-  assert.deepEqual({ ...parseSnapshot('invalid') }, {})
+  assert.deepEqual(parseSnapshot('{"history":{}}'), { history: {} })
+  assert.deepEqual(parseSnapshot('invalid'), {})
   assert.equal(parses, 3)
 })
 
 for (const refreshAction of ['refreshSyncServerEvents', 'refreshSyncServerDevices']) {
   for (const cached of [false, true]) {
     test(`${cached ? 'cached' : 'completed'} library sync does not wait for ${refreshAction}`, async () => {
-      const f = liveFixture()
+      const f = await liveFixture()
       if (cached) await f.actions.syncWithSyncServer(f.context)
-      let releaseRefresh
-      const refreshPending = new Promise(resolve => { releaseRefresh = resolve })
-      let refreshStarted
-      const started = new Promise(resolve => { refreshStarted = resolve })
-      const originalDispatch = f.context.dispatch
-      f.context.dispatch = (action, ...args) => {
-        if (action === refreshAction) {
-          refreshStarted()
-          return refreshPending
-        }
-        return originalDispatch(action, ...args)
-      }
+      const { promise: refreshPending, resolve: releaseRefresh } = Promise.withResolvers()
+      const { promise: started, resolve: refreshStarted } = Promise.withResolvers()
+      onDispatch(f, refreshAction, () => {
+        refreshStarted()
+        return refreshPending
+      })
       let completed = false
       const syncing = f.actions.syncWithSyncServer(f.context, { remoteOnly: cached }).then(() => { completed = true })
       try {
@@ -610,7 +583,7 @@ for (const refreshAction of ['refreshSyncServerEvents', 'refreshSyncServerDevice
 
 test('encrypted activity downloads can outlast the ordinary request timeout', async () => {
   const events = Array.from({ length: 81 }, (_, index) => ({ id: String(index), payload: 'encrypted activity' }))
-  const f = fixture({}, {
+  const f = await fixture({}, {
     // Scale deadlines to keep the regression fast: the response takes the
     // equivalent of 90 seconds, longer than the ordinary 60-second timeout.
     timer: (callback, delay) => setTimeout(callback, delay / 1000),
@@ -628,29 +601,23 @@ test('encrypted activity downloads can outlast the ordinary request timeout', as
   assert.equal(f.requests.length, 1)
 })
 
-for (const [method, args, path, verb] of [
-  ['authenticate', ['login', 'alice', 'password'], '/account/login', 'POST'],
-]) {
-  test(`${verb} ${path} preserves v1 errors without trying an unversioned alias`, async () => {
-    const f = fixture({}, {
-      respond: () => new Response('Resource missing', { status: 404 }),
-    })
-    const client = new f.Client('https://sync.example', 'saved-token')
-    await assert.rejects(client[method](...args), error =>
-      error.status === 404 && error.message === 'Resource missing')
-    assert.deepEqual(f.requests.map(({ url, method }) => [url, method]), [
-      [`https://sync.example/v1${path}`, verb],
-    ])
+test('signing in reports v1 errors without trying an unversioned alias', async () => {
+  const f = await fixture({}, {
+    respond: () => new Response('Resource missing', { status: 404 }),
   })
+  const client = new f.Client('https://sync.example', 'saved-token')
+  await assert.rejects(client.authenticate('login', 'alice', 'password'), error =>
+    error.status === 404 && error.message === 'Resource missing')
+  assert.deepEqual(f.requests.map(({ url, method }) => [url, method]), [['https://sync.example/v1/account/login', 'POST']])
+})
 
-  test(`${verb} ${path} stays on v1 after legacy API prefix discovery`, async () => {
-    const f = fixture()
-    const client = new f.Client('https://sync.example', 'saved-token')
-    client.apiPrefix = ''
-    await client[method](...args)
-    assert.equal(f.requests[0].url, `https://sync.example/v1${path}`)
-  })
-}
+test('signing in stays on v1 after legacy API prefix discovery', async () => {
+  const f = await fixture()
+  const client = new f.Client('https://sync.example', 'saved-token')
+  client.apiPrefix = ''
+  await client.authenticate('login', 'alice', 'password')
+  assert.equal(f.requests[0].url, 'https://sync.example/v1/account/login')
+})
 
 for (const [collection, idKey, setting, capability] of [
   ['seenVideos', 'videoId', 'subscriptionSeenVideos', 'seen_videos'],
@@ -659,7 +626,7 @@ for (const [collection, idKey, setting, capability] of [
 ]) {
   test(`a live check discovers newly supported ${collection} before consuming its revision`, async () => {
     let supported = false
-    const f = fixture({
+    const f = await fixture({
       syncServerSyncSubscriptions: false,
       syncServerSyncHistory: true,
       [setting]: '[]',
@@ -686,8 +653,7 @@ for (const [collection, idKey, setting, capability] of [
         if (supported && url.endsWith(`/encrypted_sync/${collection}`)) {
           return {
             revision: 1,
-            payload: await privacy.encryptSyncDocument([{ [idKey]: 'peer-entry', seenAt: 1000 }],
-              f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext(collection)),
+            payload: await encrypt(collection, [{ [idKey]: 'peer-entry', seenAt: 1000 }]),
           }
         }
       },
@@ -705,7 +671,7 @@ for (const [collection, idKey, setting, capability] of [
   for (const historyEnabled of [false, true]) {
     for (const supported of [false, true]) {
       test(`${collection} sync requires history enabled=${historyEnabled} and server support=${supported}`, async () => {
-        const f = fixture({
+        const f = await fixture({
           syncServerSyncHistory: historyEnabled,
           [setting]: JSON.stringify([{ [idKey]: 'private-seen-entry', seenAt: 1000 }]),
         }, {
@@ -721,7 +687,7 @@ for (const [collection, idKey, setting, capability] of [
         if (seenRequests.length > 0) {
           const upload = seenRequests.find(request => request.method === 'PUT')
           assert.ok(!upload.body.includes('private-seen-entry'))
-          const entries = await privacy.decryptSyncDocument(JSON.parse(upload.body).payload, f.settings.syncServerPrivacyKey, collectionContext(collection))
+          const entries = await decrypt(collection, JSON.parse(upload.body).payload)
           assert.equal(entries[0][idKey], 'private-seen-entry')
         }
       })
@@ -729,11 +695,9 @@ for (const [collection, idKey, setting, capability] of [
   }
 
   test(`${collection} upload conflicts retain marks added by both devices`, async () => {
-    const key = Buffer.alloc(32, 1).toString('base64')
-    const salt = Buffer.alloc(16, 2).toString('base64')
-    const remote = await privacy.encryptSyncDocument([{ [idKey]: 'other-device', seenAt: 2000 }], key, salt, collectionContext(collection))
+    const remote = await encrypt(collection, [{ [idKey]: 'other-device', seenAt: 2000 }])
     let uploads = 0
-    const f = fixture({
+    const f = await fixture({
       syncServerSyncHistory: true,
       [setting]: JSON.stringify([{ [idKey]: 'local-device', seenAt: 1000 }]),
     }, {
@@ -748,14 +712,14 @@ for (const [collection, idKey, setting, capability] of [
     await f.actions.syncWithSyncServer(f.context)
     assert.equal(f.context.state.syncServerStatus, 'success')
     const upload = f.requests.filter(request => request.method === 'PUT' && request.url.endsWith(`/${collection}`)).at(-1)
-    const entries = await privacy.decryptSyncDocument(JSON.parse(upload.body).payload, key, collectionContext(collection))
+    const entries = await decrypt(collection, JSON.parse(upload.body).payload)
     assert.deepEqual(entries.map(entry => entry[idKey]), ['local-device', 'other-device'])
     assert.equal(uploads, 2)
   })
 }
 
 test('syncing history leaves the external media positions of older versions on the server', async () => {
-  const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncHistory: true }, {
+  const f = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncHistory: true }, {
     encrypted: true,
     respond: url => {
       if (url.endsWith('/health')) return { capabilities: { encrypted_sync: 1, live_sync: 1, external_media_positions: 1 } }
@@ -771,18 +735,17 @@ test('unchanged playlists merge only once, and later edits on either side still 
   let remote = []
   let revision = 0
   let reads = 0
-  const context = collectionContext('playlists')
   const playlistChanges = { revision: 0 }
-  const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true }, {
+  const f = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true }, {
     encrypted: true,
     playlistChanges,
     respond: async (url, options) => {
       if (url.endsWith('/encrypted_sync')) return { collections: revision ? [{ collection: 'playlists', revision }] : [], legacy_data: false }
       if (!url.endsWith('/encrypted_sync/playlists')) return
       if (options.method !== 'PUT') {
-        return { revision, payload: revision ? await privacy.encryptSyncDocument(remote, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, context) : null }
+        return { revision, payload: revision ? await encrypt('playlists', remote) : null }
       }
-      remote = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, context)
+      remote = await decrypt('playlists', JSON.parse(options.body).payload)
       return { revision: ++revision }
     },
   })
@@ -791,13 +754,11 @@ test('unchanged playlists merge only once, and later edits on either side still 
   // Only merges read the saved videos.
   const local = { _id: 'mix', playlistName: 'Mix', description: '', protected: false, get videos() { reads++; return videos }, set videos(value) { videos = value } }
   f.context.rootState.playlists = { playlists: [local] }
-  const { dispatch } = f.context
-  f.context.dispatch = async (action, value) => {
-    if (action !== 'updatePlaylistFromSync') return dispatch(action, value)
-    Object.assign(local, value.playlist)
+  onDispatch(f, 'updatePlaylistFromSync', ({ playlist }) => {
+    Object.assign(local, playlist)
     playlistChanges.revision++
     return true
-  }
+  })
   const sync = async () => {
     reads = 0
     await f.actions.syncWithSyncServer(f.context)
@@ -834,14 +795,14 @@ test('unchanged playlists merge only once, and later edits on either side still 
 test('a subscription removed during an upload conflict stays removed, and unsent local ones survive', async () => {
   let uploads = 0
   let uploaded
-  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['private-channel'] }) }, {
+  const f = await fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['private-channel'] }) }, {
     encrypted: true,
     respond: async (url, options) => {
       if (url.endsWith('/encrypted_sync')) return { collections: [{ collection: 'subscriptions', revision: 1 }], legacy_data: false }
       if (!url.endsWith('/encrypted_sync/subscriptions')) return
       if (options.method === 'PUT') {
         if (++uploads === 1) return new Response('{}', { status: 409 })
-        uploaded = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext('subscriptions'))
+        uploaded = await decrypt('subscriptions', JSON.parse(options.body).payload)
         return { revision: 3 }
       }
       // Another device removed the downloaded subscription before this upload.
@@ -849,7 +810,7 @@ test('a subscription removed during an upload conflict stays removed, and unsent
       if (uploads === 0) channels.push({ id: 'remote-channel', name: 'Remote subscription' })
       return {
         revision: uploads === 0 ? 1 : 2,
-        payload: await privacy.encryptSyncDocument(channels, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('subscriptions')),
+        payload: await encrypt('subscriptions', channels),
       }
     },
   })
@@ -864,14 +825,12 @@ test('a subscription removed during an upload conflict stays removed, and unsent
 
 test('a separate profile syncs its library only in its own collections and never into the shared ones', async () => {
   const scope = Buffer.from('separate-1').toString('hex')
-  const key = Buffer.alloc(32, 1).toString('base64')
-  const salt = Buffer.alloc(16, 2).toString('base64')
   const entry = id => ({ id, name: id, bgColor: '#123456', textColor: '#FFFFFF' })
   const metadata = id => ({ name: id, bgColor: '#123456', textColor: '#FFFFFF', icon: null })
   const newer = { ...entry('newer-1'), bgColor: 'color(display-p3 0 0 1)' }
   const sharedHistory = { 'shared-video': { added_date: 1, watched_state: 'watching', position_millis: 1000 } }
   const uploads = {}
-  const f = fixture({
+  const f = await fixture({
     syncServerSyncHistory: true,
     syncServerSyncProfiles: true,
     syncServerSnapshot: JSON.stringify({
@@ -889,11 +848,11 @@ test('a separate profile syncs its library only in its own collections and never
       if (path === '/v1/encrypted_sync/separateProfiles' && !options.method) {
         // Another device deleted the profile `gone-1`, and a newer version added
         // one this version can't read.
-        return { revision: 1, payload: await privacy.encryptSyncDocument([entry('separate-1'), entry('gone-1'), newer], key, salt, collectionContext('separateProfiles')) }
+        return { revision: 1, payload: await encrypt('separateProfiles', [entry('separate-1'), entry('gone-1'), newer]) }
       }
       if (options.method === 'PUT') {
         const body = JSON.parse(options.body)
-        uploads[path.split('/').at(-1)] = { activity: body.activity, data: await privacy.decryptSyncDocument(body.payload, key, collectionContext(path.split('/').at(-1))) }
+        uploads[path.split('/').at(-1)] = { activity: body.activity, data: await decrypt(path.split('/').at(-1), body.payload) }
         return { revision: 2 }
       }
     },
@@ -940,12 +899,10 @@ test('a separate profile syncs its library only in its own collections and never
 
 for (const failure of ['deletion', 'later upload']) {
   test(`a removed separate profile's data is deleted by the next sync after a failed ${failure}`, async () => {
-    const key = Buffer.alloc(32, 1).toString('base64')
-    const salt = Buffer.alloc(16, 2).toString('base64')
     const entry = id => ({ id, name: id, bgColor: '#123456', textColor: '#FFFFFF' })
     const metadata = id => ({ name: id, bgColor: '#123456', textColor: '#FFFFFF', icon: null })
     // This device deleted `gone-1`, which the server still lists.
-    let listed = { revision: 1, payload: await privacy.encryptSyncDocument([entry('kept-1'), entry('gone-1')], key, salt, collectionContext('separateProfiles')) }
+    let listed = { revision: 1, payload: await encrypt('separateProfiles', [entry('kept-1'), entry('gone-1')]) }
     let failing = true
     const respond = async (url, options) => {
       const path = new URL(url).pathname
@@ -965,13 +922,13 @@ for (const failure of ['deletion', 'later upload']) {
       syncServerSyncSettings: failure === 'later upload',
       syncServerSnapshot: JSON.stringify({ separateProfiles: { 'kept-1': metadata('kept-1'), 'gone-1': metadata('gone-1') } }),
     }
-    const f = fixture(settings, { encrypted: true, respond })
+    const f = await fixture(settings, { encrypted: true, respond })
     f.context.rootState.profiles.profileList.push({ _id: 'kept-1', name: 'kept-1', bgColor: '#123456', textColor: '#FFFFFF', separate: true, subscriptions: [] })
     const deletes = () => f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname)
 
     await assert.rejects(f.actions.syncWithSyncServer(f.context))
     // The upload no longer lists the profile, but the baseline keeps it until its data is gone.
-    assert.deepEqual((await privacy.decryptSyncDocument(listed.payload, key, collectionContext('separateProfiles'))).map(profile => profile.id), ['kept-1'])
+    assert.deepEqual((await decrypt('separateProfiles', listed.payload)).map(profile => profile.id), ['kept-1'])
     assert.deepEqual(Object.keys(JSON.parse(f.settings.syncServerSnapshot).separateProfiles).sort(), ['gone-1', 'kept-1'])
 
     failing = false
@@ -988,7 +945,7 @@ test('a sync that leaves out a list keeps the deletions made in it for a sync th
   const deletions = createSyncDeletionDecisions()
   deletions.confirm('subscriptions', ['removed-channel'])
   deletions.confirm('playlistBookmarks', ['removed-playlist'])
-  const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true }, { encrypted: true, deletions })
+  const f = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true }, { encrypted: true, deletions })
   await f.actions.syncWithSyncServer(f.context)
   assert.equal(f.context.state.syncServerStatus, 'success', f.context.state.syncServerError)
   assert.deepEqual(Object.keys(deletions.snapshot()), ['subscriptions'])
@@ -997,7 +954,7 @@ test('a sync that leaves out a list keeps the deletions made in it for a sync th
   const legacyDeletions = createSyncDeletionDecisions()
   legacyDeletions.confirm('history', ['removed-video'])
   legacyDeletions.confirm('profiles', ['removed-profile'])
-  const legacy = fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerPrivacySalt: '', syncServerSyncHistory: true, syncServerSyncProfiles: true }, {
+  const legacy = await fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerPrivacySalt: '', syncServerSyncHistory: true, syncServerSyncProfiles: true }, {
     deletions: legacyDeletions,
     respond: url => /\/(watch_history|subscriptions\/groups)\//.test(new URL(url).pathname)
       ? new Response('Resource missing', { status: 404 })
@@ -1009,8 +966,7 @@ test('a sync that leaves out a list keeps the deletions made in it for a sync th
 })
 
 test('a separate profile does not sync its library without server support', async () => {
-  const key = Buffer.alloc(32, 1).toString('base64')
-  const f = fixture({ syncServerSyncHistory: true, syncServerSyncSettings: true }, {
+  const f = await fixture({ syncServerSyncHistory: true, syncServerSyncSettings: true }, {
     encrypted: true,
     dataScope: 'separate-1',
     respond: url => url.endsWith('/health')
@@ -1030,7 +986,7 @@ test('a separate profile does not sync its library without server support', asyn
   assert.deepEqual(f.requests.filter(request => /\/encrypted_sync\/(history|subscriptions|playlists|watchStats|seenVideos)/.test(request.url)), [])
   // The separate profile's channel settings stay here, while the shared settings and RSS seen marks sync.
   const settingsUpload = f.requests.find(request => request.method === 'PUT' && request.url.endsWith('/encrypted_sync/settings'))
-  const keys = (await privacy.decryptSyncDocument(JSON.parse(settingsUpload.body).payload, key, collectionContext('settings'))).map(entry => entry.key)
+  const keys = (await decrypt('settings', JSON.parse(settingsUpload.body).payload)).map(entry => entry.key)
   assert.ok(keys.includes('subscriptionChannelSettings'))
   assert.ok(!keys.some(key => key.startsWith('subscriptionChannelSettings.')))
   assert.ok(f.requests.some(request => request.method === 'PUT' && request.url.endsWith('/encrypted_sync/seenRssItems')))
@@ -1042,7 +998,7 @@ for (const overrides of [
   { syncServerPrivacyMode: 'legacy' },
 ]) {
   test(`startup refuses a capability downgrade with ${JSON.stringify(overrides)}`, async () => {
-    const f = fixture(overrides)
+    const f = await fixture(overrides)
     const saved = { ...f.settings }
     await f.actions.initializeSyncServer(f.context)
     assert.deepEqual(f.settings, saved)
@@ -1052,28 +1008,25 @@ for (const overrides of [
 }
 
 test('legacy clients still upload subscriptions to legacy servers', async () => {
-  const f = fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '' })
+  const f = await fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '' })
   await f.actions.initializeSyncServer(f.context)
   assert.equal(f.settings.syncServerPrivacyMode, 'legacy')
   assert.ok(f.requests.some(request => request.method === 'PUT' && request.url.endsWith('/subscriptions/') && request.body.includes('Private subscription')))
 })
 
 test('encrypted accounts still sync when the server supports encryption', async () => {
-  const f = fixture({}, { encrypted: true })
+  const f = await fixture({}, { encrypted: true })
   await f.actions.initializeSyncServer(f.context)
   assert.equal(f.settings.syncServerPrivacyMode, 'enhanced')
   const uploads = f.requests.filter(request => request.method === 'PUT')
   assert.equal(uploads.length, 1)
   assert.ok(uploads[0].url.endsWith('/encrypted_sync/subscriptions'))
-  const document = await privacy.decryptSyncDocument(
-    JSON.parse(uploads[0].body).payload,
-    f.settings.syncServerPrivacyKey, collectionContext('subscriptions')
-  )
+  const document = await decrypt('subscriptions', JSON.parse(uploads[0].body).payload)
   assert.equal(document[0].name, 'Private subscription')
 })
 
 test('encrypted servers without live sync stop before authentication or data transfer', async () => {
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
     respond: url => url.endsWith('/health') ? { capabilities: { encrypted_sync: 1 } } : undefined,
   })
@@ -1087,7 +1040,7 @@ test('encrypted servers without live sync stop before authentication or data tra
 })
 
 test('saved legacy accounts cannot bypass the encrypted live requirement with manual sync', async () => {
-  const f = fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '' }, {
+  const f = await fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '' }, {
     respond: url => url.endsWith('/health') ? { capabilities: { encrypted_sync: 1 } } : undefined,
   })
   await assert.rejects(f.actions.syncWithSyncServer(f.context), errors.SyncServerUnsupportedError)
@@ -1095,7 +1048,7 @@ test('saved legacy accounts cannot bypass the encrypted live requirement with ma
 })
 
 test('manual sync uses encryption when a saved key survives an earlier downgrade', async () => {
-  const f = fixture({ syncServerPrivacyMode: 'legacy' }, { encrypted: true })
+  const f = await fixture({ syncServerPrivacyMode: 'legacy' }, { encrypted: true })
   await f.actions.syncWithSyncServer(f.context)
   const uploads = f.requests.filter(request => request.method === 'PUT')
   assert.equal(uploads.length, 1)
@@ -1114,7 +1067,7 @@ const credentials = {
 }
 
 test('reauthentication cannot downgrade the same encrypted account', async () => {
-  const f = fixture()
+  const f = await fixture()
   const saved = { ...f.settings }
   await assert.rejects(f.actions.authenticateSyncServer(f.context, credentials), /encrypted sync/)
   assert.deepEqual(f.settings, saved)
@@ -1130,7 +1083,7 @@ const expiredSession = {
 
 for (const remoteData of ['saved key', 'other key', 'other salt']) {
   test(`signing in again after the server ended the session ${remoteData === 'saved key' ? 'reuses the saved privacy key' : `asks for the passphrase when the data has another ${remoteData.slice(6)}`}`, async () => {
-    const f = fixture(expiredSession, {
+    const f = await fixture(expiredSession, {
       encrypted: true,
       respond: async (url, options) => {
         const path = new URL(url).pathname
@@ -1140,7 +1093,7 @@ for (const remoteData of ['saved key', 'other key', 'other salt']) {
         const salt = remoteData === 'other salt' ? Buffer.alloc(16, 4).toString('base64') : f.settings.syncServerPrivacySalt
         return {
           revision: 1,
-          payload: await privacy.encryptSyncDocument([{ id: 'private-channel', name: 'Private subscription' }], key, salt, collectionContext('subscriptions')),
+          payload: await privacy.encryptSyncDocument([{ id: 'private-channel', name: 'Private subscription' }], key, salt, privacy.syncCollectionContext('subscriptions')),
         }
       },
     })
@@ -1160,14 +1113,14 @@ for (const remoteData of ['saved key', 'other key', 'other salt']) {
 }
 
 test('a saved privacy key does not sign in to an account without data to check it against', async () => {
-  const f = fixture(expiredSession, { encrypted: true })
+  const f = await fixture(expiredSession, { encrypted: true })
   await assert.rejects(f.actions.authenticateSyncServer(f.context, credentials), { message: errors.SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE })
   assert.equal(f.settings.syncServerToken, '')
 })
 
 test('registering under an expired account’s username starts with a fresh baseline', async () => {
   // A deleted account looks expired, and the server may let its username be registered again.
-  const f = fixture(expiredSession, { encrypted: true })
+  const f = await fixture(expiredSession, { encrypted: true })
   await f.actions.authenticateSyncServer(f.context, { ...credentials, mode: 'register', privacyPassphrase: 'alice-new-privacy-passphrase' })
   assert.equal(f.settings.syncServerToken, 'new-token')
   // Against the old baseline, the empty new account would delete the local subscription.
@@ -1180,14 +1133,14 @@ for (const replacementData of [true, false]) {
     // The account was deleted, and someone registered its username again with their own passphrase.
     const passphrase = 'replacement-privacy-passphrase'
     const replacement = await privacy.preparePrivacyKey(null, passphrase)
-    const f = fixture(expiredSession, {
+    const f = await fixture(expiredSession, {
       encrypted: true,
       respond: async (url, options) => {
         const path = new URL(url).pathname
         if (!replacementData) return
         if (path === '/v1/encrypted_sync') return { collections: [{ collection: 'subscriptions', revision: 1 }], legacy_data: false }
         if (path !== '/v1/encrypted_sync/subscriptions' || options.method === 'PUT') return
-        return { revision: 1, payload: await privacy.encryptSyncDocument([], replacement.key, replacement.salt, collectionContext('subscriptions')) }
+        return { revision: 1, payload: await privacy.encryptSyncDocument([], replacement.key, replacement.salt, privacy.syncCollectionContext('subscriptions')) }
       },
     })
     await f.actions.authenticateSyncServer(f.context, { ...credentials, privacyPassphrase: passphrase })
@@ -1200,14 +1153,14 @@ for (const replacementData of [true, false]) {
 
 test('logging in to an expired plaintext account starts with a fresh baseline', async () => {
   // Without a key, nothing shows that the username still names the same account.
-  const f = fixture({ ...expiredSession, syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerPrivacySalt: '' })
+  const f = await fixture({ ...expiredSession, syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerPrivacySalt: '' })
   await f.actions.authenticateSyncServer(f.context, credentials)
   assert.equal(f.settings.syncServerToken, 'new-token')
   assert.ok(f.dispatched.some(([action, value]) => action === 'updateSyncServerSnapshot' && value === '{}'))
 })
 
 test('an interrupted sign-in to another account leaves neither its baseline nor a resumable session', async () => {
-  const f = fixture(expiredSession, { encrypted: true })
+  const f = await fixture(expiredSession, { encrypted: true })
   const dispatch = f.context.dispatch
   f.context.dispatch = async (action, value) => {
     const result = await dispatch(action, value)
@@ -1225,9 +1178,8 @@ test('an interrupted sign-in to another account leaves neither its baseline nor 
 })
 
 test('signing in to another account stops when the previous baseline cannot be cleared', async () => {
-  const f = fixture(expiredSession, { encrypted: true })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = async (action, value) => action === 'updateSyncServerSnapshot' ? false : dispatch(action, value)
+  const f = await fixture(expiredSession, { encrypted: true })
+  onDispatch(f, 'updateSyncServerSnapshot', () => false)
   await assert.rejects(f.actions.authenticateSyncServer(f.context, {
     ...credentials, username: 'bob', privacyPassphrase: 'bob-privacy-passphrase',
   }), { message: errors.SYNC_SIGN_IN_SAVE_FAILED_MESSAGE })
@@ -1238,7 +1190,7 @@ test('signing in to another account stops when the previous baseline cannot be c
 })
 
 test('a supplied privacy passphrase cannot silently select plaintext login', async () => {
-  const f = fixture({ syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '' })
+  const f = await fixture({ syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '' })
   await assert.rejects(f.actions.authenticateSyncServer(f.context, {
     ...credentials, privacyPassphrase: 'privacy-passphrase',
   }), /encrypted sync/)
@@ -1248,7 +1200,7 @@ test('a supplied privacy passphrase cannot silently select plaintext login', asy
 test('a recovery phrase that matches the password in another case is rejected before registering', async () => {
   const phrase = recoveryPhrase.generateRecoveryPhrase()
   for (const [password, privacyPassphrase] of [[phrase, phrase.toUpperCase()], [phrase.toUpperCase(), phrase]]) {
-    const f = fixture({}, { encrypted: true })
+    const f = await fixture({}, { encrypted: true })
     await assert.rejects(f.actions.authenticateSyncServer(f.context, {
       ...credentials,
       mode: 'register',
@@ -1261,7 +1213,7 @@ test('a recovery phrase that matches the password in another case is rejected be
 })
 
 test('connecting a different legacy account does not inherit the previous account encryption requirement', async () => {
-  const f = fixture()
+  const f = await fixture()
   await f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' })
   assert.equal(f.settings.syncServerPrivacyMode, 'legacy')
   assert.equal(f.settings.syncServerPrivacyKey, '')
@@ -1271,36 +1223,22 @@ test('connecting a different legacy account does not inherit the previous accoun
 
 for (const source of ['plaintext', 'single document', 'collection']) {
   test(`migrates ${source} playback speeds into settings without recreating the deleted collection`, async () => {
-    const collections = new Map()
+    const { collections, respond } = encryptedSyncServer()
     const speeds = [{ channel_id: 'legacy-channel', playback_speed: 1.5 }]
     // Retain the legacy migration flag on subsequent runs, as an older server
     // does when playbackSpeeds is missing or plaintext data remains.
-    const f = fixture({
+    const f = await fixture({
       syncServerSyncSettings: true,
       channelPlaybackSpeeds: JSON.stringify({ 'local-channel': 2 }),
     }, {
       encrypted: true,
-      respond: (url, options) => {
+      respond: async (url, options) => {
         const path = new URL(url).pathname
-        if (path === '/v1/encrypted_sync') {
-          return {
-            collections: [...collections].map(([collection, entry]) => ({ collection, revision: entry.revision })),
-            legacy_data: source === 'plaintext',
-            legacy_encrypted_data: source === 'single document',
-          }
-        }
         if (path === '/v1/encrypted_sync/legacy') return { revision: 1, payload: legacyPayload }
-        if (path.startsWith('/v1/encrypted_sync/')) {
-          const collection = path.split('/').at(-1)
-          if (options.method === 'PUT') {
-            const entry = JSON.parse(options.body)
-            assert.equal(entry.revision, collections.get(collection)?.revision ?? 0)
-            collections.set(collection, { revision: entry.revision + 1, payload: entry.payload })
-          }
-          return collections.get(collection) ?? { revision: 0, payload: null }
-        }
         if (path === '/v1/channel_playback_speeds/') return speeds
-        if (path.startsWith('/v1/')) return []
+        const response = await respond(url, options)
+        if (path !== '/v1/encrypted_sync') return response ?? (path.startsWith('/v1/') ? [] : undefined)
+        return { ...response, legacy_data: source === 'plaintext', legacy_encrypted_data: source === 'single document' }
       },
     })
     const legacyPayload = await encryptLegacyDocument({
@@ -1309,7 +1247,7 @@ for (const source of ['plaintext', 'single document', 'collection']) {
     if (source === 'collection') {
       collections.set('playbackSpeeds', {
         revision: 1,
-        payload: await privacy.encryptSyncDocument(speeds, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('playbackSpeeds')),
+        payload: await encrypt('playbackSpeeds', speeds),
       })
     }
 
@@ -1321,9 +1259,7 @@ for (const source of ['plaintext', 'single document', 'collection']) {
       assert.equal(f.context.state.syncServerError, '')
       assert.equal(f.requests.some(request => request.method === 'PUT' &&
         request.url.endsWith('/encrypted_sync/playbackSpeeds')), false)
-      const settings = await privacy.decryptSyncDocument(
-        collections.get('settings').payload, f.settings.syncServerPrivacyKey, collectionContext('settings')
-      )
+      const settings = await decrypt('settings', collections.get('settings').payload)
       assert.deepEqual(JSON.parse(settings.find(entry => entry.key === 'channelPlaybackSpeeds').value), expected)
       assert.deepEqual(JSON.parse(f.settings.channelPlaybackSpeeds), expected)
       if (run === 0) collections.delete('playbackSpeeds')
@@ -1339,7 +1275,7 @@ for (const overrides of [
   { syncServerSyncSettings: true, syncServerSettingsExcluded: ['channelPlaybackSpeeds'] },
 ]) {
   test(`does not acknowledge playback-speed migration with disabled sync: ${JSON.stringify(overrides)}`, async () => {
-    const f = fixture({
+    const f = await fixture({
       ...overrides,
       channelPlaybackSpeeds: '{}',
       syncServerSnapshot: JSON.stringify({ settings: { channelPlaybackSpeeds: { value: '{}', updatedAt: 1 } } }),
@@ -1358,8 +1294,8 @@ const LOST_CHANNELS = [
   { id: 'third-channel', name: 'Third subscription' },
 ]
 
-function serverLostFixture (overrides = {}, options) {
-  const f = fixture({
+async function serverLostFixture (overrides = {}, options) {
+  const f = await fixture({
     syncServerPrivacyMode: 'legacy',
     syncServerPrivacyKey: '',
     syncServerSnapshot: JSON.stringify({ subscriptions: LOST_CHANNELS.map(channel => channel.id) }),
@@ -1370,7 +1306,7 @@ function serverLostFixture (overrides = {}, options) {
 }
 
 test('blocked background sync notifies the user and links to sync settings', async () => {
-  const f = serverLostFixture()
+  const f = await serverLostFixture()
 
   await assert.rejects(f.actions.syncWithSyncServer(f.context), errors.SyncServerDataLossError)
 
@@ -1385,7 +1321,7 @@ test('blocked background sync notifies the user and links to sync settings', asy
 
 for (const choice of ['keep', 'delete']) {
   test(`reviewing blocked deletions with ${choice} applies the choice once and resumes automatic sync`, async () => {
-    const f = serverLostFixture()
+    const f = await serverLostFixture()
     await assert.rejects(f.actions.syncWithSyncServer(f.context), errors.SyncServerDataLossError)
     // Sync settings reviews the deletions of a background sync when it opens.
     assert.deepEqual(structuredClone(f.context.state.syncServerPendingDeletion), {
@@ -1417,7 +1353,7 @@ for (const choice of ['keep', 'delete']) {
 }
 
 test('startup checks a paused sync again and shows its review only in the new window', async () => {
-  const f = serverLostFixture({ syncServerAutoSync: false, syncServerResumeAutoSync: true })
+  const f = await serverLostFixture({ syncServerAutoSync: false, syncServerResumeAutoSync: true })
   await f.actions.initializeSyncServer(f.context)
   assert.equal(f.context.state.syncServerPendingDeletion?.deleted, LOST_CHANNELS.length)
   assert.deepEqual(f.notifications.map(({ message, broadcast }) => [message, broadcast]), [
@@ -1430,42 +1366,21 @@ test('startup checks a paused sync again and shows its review only in the new wi
 test('other devices apply shared deletions without asking, while a server that lost data still asks', async () => {
   const ids = LOST_CHANNELS.map(channel => channel.id)
   const settings = { syncServerSnapshot: JSON.stringify({ subscriptions: ids }) }
-  const collections = new Map()
   const puts = []
-  const key = Buffer.alloc(32, 1).toString('base64')
-  const salt = Buffer.alloc(16, 2).toString('base64')
-  collections.set('subscriptions', { revision: 1, payload: await privacy.encryptSyncDocument(LOST_CHANNELS, key, salt, collectionContext('subscriptions')) })
-  const respond = async (url, options) => {
-    const path = new URL(url).pathname
-    if (path === '/health') return { capabilities: { encrypted_sync: 1, live_sync: 1, sync_deletions: 1 } }
-    if (path === '/v1/encrypted_sync') {
-      return {
-        collections: Array.from(collections, ([collection, { revision }]) => ({ collection, revision })),
-        legacy_data: false,
-      }
-    }
-    const collection = path.match(/^\/v1\/encrypted_sync\/(subscriptions|syncDeletions)$/)?.[1]
-    if (!collection) return
-    const saved = collections.get(collection) ?? { revision: 0, payload: null }
-    if (options.method !== 'PUT') return saved
-    const body = JSON.parse(options.body)
-    if (body.revision !== saved.revision) return new Response('{}', { status: 409 })
-    puts.push(collection)
-    collections.set(collection, { revision: saved.revision + 1, payload: body.payload })
-    return { revision: saved.revision + 1 }
-  }
+  const { collections, respond } = encryptedSyncServer({ capabilities: { sync_deletions: 1 }, onPut: collection => puts.push(collection) })
+  collections.set('subscriptions', { revision: 1, payload: await encrypt('subscriptions', LOST_CHANNELS) })
 
   // The user unsubscribed from all channels on one device.
   const deletions = createSyncDeletionDecisions()
   deletions.confirm('subscriptions', ids)
-  const deleting = fixture(settings, { encrypted: true, respond, deletions })
+  const deleting = await fixture(settings, { encrypted: true, respond, deletions })
   deleting.context.rootState.profiles.profileList[0].subscriptions = []
   await deleting.actions.syncWithSyncServer(deleting.context)
   assert.equal(deleting.context.state.syncServerStatus, 'success')
   // Shared before the deletion, so no device sees one without the other.
   assert.deepEqual(puts, ['syncDeletions', 'subscriptions'])
 
-  const other = fixture(settings, { encrypted: true, respond })
+  const other = await fixture(settings, { encrypted: true, respond })
   other.context.rootState.profiles.profileList[0].subscriptions = structuredClone(LOST_CHANNELS)
   await other.actions.syncWithSyncServer(other.context)
   assert.equal(other.context.state.syncServerPendingDeletion, null)
@@ -1474,7 +1389,7 @@ test('other devices apply shared deletions without asking, while a server that l
 
   // Without the marks, the same deletions look like a server that lost data.
   collections.delete('syncDeletions')
-  const unaware = fixture(settings, { encrypted: true, respond })
+  const unaware = await fixture(settings, { encrypted: true, respond })
   unaware.context.rootState.profiles.profileList[0].subscriptions = structuredClone(LOST_CHANNELS)
   await assert.rejects(unaware.actions.syncWithSyncServer(unaware.context), errors.SyncServerDataLossError)
 })
@@ -1482,34 +1397,17 @@ test('other devices apply shared deletions without asking, while a server that l
 test('a failed transfer of the shared deletions does not stop the sync, and a later sync shares them', async () => {
   const ids = LOST_CHANNELS.map(channel => channel.id)
   const settings = { syncServerSnapshot: JSON.stringify({ subscriptions: ids }) }
-  const key = Buffer.alloc(32, 1).toString('base64')
-  const salt = Buffer.alloc(16, 2).toString('base64')
-  const collections = new Map([
-    ['subscriptions', { revision: 1, payload: await privacy.encryptSyncDocument(LOST_CHANNELS, key, salt, collectionContext('subscriptions')) }],
-  ])
+  const { collections, respond: respondFully } = encryptedSyncServer({ capabilities: { sync_deletions: 1 } })
+  collections.set('subscriptions', { revision: 1, payload: await encrypt('subscriptions', LOST_CHANNELS) })
   let marksAvailable = false
-  const respond = async (url, options) => {
-    const path = new URL(url).pathname
-    if (path === '/health') return { capabilities: { encrypted_sync: 1, live_sync: 1, sync_deletions: 1 } }
-    if (path === '/v1/encrypted_sync') {
-      return {
-        collections: Array.from(collections, ([collection, { revision }]) => ({ collection, revision })),
-        legacy_data: false,
-      }
-    }
-    const collection = path.match(/^\/v1\/encrypted_sync\/(subscriptions|syncDeletions)$/)?.[1]
-    if (!collection) return
-    if (collection === 'syncDeletions' && !marksAvailable) return new Response('{}', { status: 500 })
-    const saved = collections.get(collection) ?? { revision: 0, payload: null }
-    if (options.method !== 'PUT') return saved
-    collections.set(collection, { revision: saved.revision + 1, payload: JSON.parse(options.body).payload })
-    return { revision: saved.revision + 1 }
-  }
+  const respond = (url, options) => url.endsWith('/encrypted_sync/syncDeletions') && !marksAvailable
+    ? new Response('{}', { status: 500 })
+    : respondFully(url, options)
 
   const deletions = createSyncDeletionDecisions()
   const unsentMarks = createUnsentSyncDeletionMarks()
   deletions.confirm('subscriptions', ids)
-  const deleting = fixture(settings, { encrypted: true, respond, deletions, unsentMarks })
+  const deleting = await fixture(settings, { encrypted: true, respond, deletions, unsentMarks })
   deleting.context.rootState.profiles.profileList[0].subscriptions = []
   await deleting.actions.syncWithSyncServer(deleting.context)
   assert.equal(deleting.context.state.syncServerStatus, 'success')
@@ -1525,8 +1423,8 @@ test('a failed transfer of the shared deletions does not stop the sync, and a la
   assert.equal(deleting.context.state.syncServerDeletionMarksPending, false)
 
   // A device that still had the channels did not see the deletions as data loss.
-  collections.set('subscriptions', { revision: 3, payload: await privacy.encryptSyncDocument([], key, salt, collectionContext('subscriptions')) })
-  const other = fixture(settings, { encrypted: true, respond })
+  collections.set('subscriptions', { revision: 3, payload: await encrypt('subscriptions', []) })
+  const other = await fixture(settings, { encrypted: true, respond })
   other.context.rootState.profiles.profileList[0].subscriptions = structuredClone(LOST_CHANNELS)
   await other.actions.syncWithSyncServer(other.context)
   assert.equal(other.context.state.syncServerPendingDeletion, null)
@@ -1534,7 +1432,7 @@ test('a failed transfer of the shared deletions does not stop the sync, and a la
 })
 
 test('dismissing the deletion review keeps sync paused', async () => {
-  const f = serverLostFixture()
+  const f = await serverLostFixture()
   await assert.rejects(f.actions.syncWithSyncServer(f.context), errors.SyncServerDataLossError)
   await f.actions.dismissSyncServerDeletion(f.context)
   assert.equal(f.context.state.syncServerPendingDeletion, null)
@@ -1545,7 +1443,7 @@ test('dismissing the deletion review keeps sync paused', async () => {
 
 for (const previouslyEnabled of [true, false]) {
   test(`successful confirmation restores automatic sync only when previously enabled: ${previouslyEnabled}`, async () => {
-    const f = serverLostFixture({ syncServerAutoSync: previouslyEnabled })
+    const f = await serverLostFixture({ syncServerAutoSync: previouslyEnabled })
     // Cancel and retry must not overwrite the remembered preference with false.
     for (let attempt = 0; attempt < 2; attempt++) {
       await assert.rejects(f.actions.syncWithSyncServer(f.context), errors.SyncServerDataLossError)
@@ -1558,10 +1456,10 @@ for (const previouslyEnabled of [true, false]) {
 }
 
 test('remembers paused automatic sync across restart and resumes only after success', async () => {
-  const f = serverLostFixture()
+  const f = await serverLostFixture()
   await assert.rejects(f.actions.syncWithSyncServer(f.context), errors.SyncServerDataLossError)
   let fail = true
-  const restarted = fixture(structuredClone(f.settings), {
+  const restarted = await fixture(structuredClone(f.settings), {
     respond: () => fail ? new Response('Offline', { status: 503 }) : undefined,
   })
   await assert.rejects(restarted.actions.syncWithSyncServer(restarted.context, { allowDataLoss: true }))
@@ -1573,7 +1471,7 @@ test('remembers paused automatic sync across restart and resumes only after succ
 })
 
 test('an explicit automatic-sync choice clears a pending resume', async () => {
-  const f = fixture({
+  const f = await fixture({
     syncServerPrivacyMode: 'legacy',
     syncServerPrivacyKey: '',
     syncServerAutoSync: false,
@@ -1586,7 +1484,7 @@ test('an explicit automatic-sync choice clears a pending resume', async () => {
 })
 
 test('disabling sync clears recovery before a later manual sync succeeds', async () => {
-  const f = serverLostFixture()
+  const f = await serverLostFixture()
   await assert.rejects(f.actions.syncWithSyncServer(f.context), errors.SyncServerDataLossError)
   assert.equal(f.settings.syncServerResumeAutoSync, true)
   await f.actions.setSyncServerEnabled(f.context, false)
@@ -1598,7 +1496,7 @@ test('disabling sync clears recovery before a later manual sync succeeds', async
 })
 
 test('turning sync off and on quickly keeps it enabled', async () => {
-  const f = fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerAutoSync: false })
+  const f = await fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerAutoSync: false })
   await Promise.all([
     f.actions.setSyncServerEnabled(f.context, false),
     f.actions.setSyncServerEnabled(f.context, true),
@@ -1609,7 +1507,7 @@ test('turning sync off and on quickly keeps it enabled', async () => {
 
 for (const offline of [{ connectionState: 'offline' }, { online: false }]) {
   test(`sync skips requests while offline: ${JSON.stringify(offline)}`, async () => {
-    const f = fixture({}, { encrypted: true, ...offline })
+    const f = await fixture({}, { encrypted: true, ...offline })
     await f.actions.initializeSyncServer(f.context)
     assert.equal(f.requests.length, 0, 'startup must not contact the server offline')
     await f.actions.syncWithSyncServer(f.context)
@@ -1623,7 +1521,7 @@ for (const offline of [{ connectionState: 'offline' }, { online: false }]) {
 }
 
 test('offline startup registers recovery and reconnect initializes sync', async () => {
-  const f = fixture({}, { encrypted: true, connectionState: 'offline', browser: true })
+  const f = await fixture({}, { encrypted: true, connectionState: 'offline', browser: true })
   await f.actions.initializeSyncServer(f.context)
   assert.equal(f.requests.length, 0)
   f.network.state = 'restored'
@@ -1635,7 +1533,7 @@ test('offline startup registers recovery and reconnect initializes sync', async 
 })
 
 test('a queued sync rechecks connectivity after acquiring its lock', async () => {
-  const f = fixture({}, { encrypted: true, deferLock: true })
+  const f = await fixture({}, { encrypted: true, deferLock: true })
   const syncing = f.actions.syncWithSyncServer(f.context)
   f.network.state = 'offline'
   await syncing
@@ -1644,7 +1542,7 @@ test('a queued sync rechecks connectivity after acquiring its lock', async () =>
 
 for (const settings of [{ syncServerSyncSubscriptions: false }, { syncServerAutoSync: false }]) {
   test(`reconnect respects automatic sync preferences: ${JSON.stringify(settings)}`, async () => {
-    const f = fixture(settings, { encrypted: true, connectionState: 'offline', browser: true })
+    const f = await fixture(settings, { encrypted: true, connectionState: 'offline', browser: true })
     await f.actions.initializeSyncServer(f.context)
     f.network.state = 'restored'
     f.connectionEvents.dispatchEvent(new CustomEvent('change', { detail: 'restored' }))
@@ -1655,7 +1553,7 @@ for (const settings of [{ syncServerSyncSubscriptions: false }, { syncServerAuto
 }
 
 test('startup without an account still registers reconnect handling for a later connection', async () => {
-  const f = fixture({ syncServerToken: '' }, { encrypted: true, connectionState: 'offline', browser: true })
+  const f = await fixture({ syncServerToken: '' }, { encrypted: true, connectionState: 'offline', browser: true })
   await f.actions.initializeSyncServer(f.context)
   f.settings.syncServerToken = 'connected-token'
   f.network.state = 'restored'
@@ -1665,14 +1563,13 @@ test('startup without an account still registers reconnect handling for a later 
 })
 
 test('reconnect sync includes offline changes even when the last sync was recent', async () => {
-  const f = fixture({ syncServerLastSyncAt: Date.now() }, { encrypted: true, connectionState: 'offline', browser: true })
+  const f = await fixture({ syncServerLastSyncAt: Date.now() }, { encrypted: true, connectionState: 'offline', browser: true })
   await f.actions.initializeSyncServer(f.context)
   let options
-  const dispatch = f.context.dispatch
-  f.context.dispatch = async (action, value) => {
-    if (action === 'syncWithSyncServer') { options = value; return null }
-    return dispatch(action, value)
-  }
+  onDispatch(f, 'syncWithSyncServer', value => {
+    options = value
+    return null
+  })
   f.network.state = 'restored'
   f.connectionEvents.dispatchEvent(new CustomEvent('change', { detail: 'restored' }))
   for (let i = 0; i < 100 && !options; i++) await Promise.resolve()
@@ -1686,13 +1583,13 @@ for (const restored of ['by its check', 'just before it ran']) {
       f.connectionEvents.dispatchEvent(new CustomEvent('change', { detail: 'restored' }))
     }
     let uploaded
-    const f = fixture({}, {
+    const f = await fixture({}, {
       encrypted: true,
       connectionState: 'offline',
       browser: true,
       respond: async (url, options) => {
         if (options.method === 'PUT' && url.endsWith('/encrypted_sync/subscriptions')) {
-          uploaded = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext('subscriptions'))
+          uploaded = await decrypt('subscriptions', JSON.parse(options.body).payload)
         }
       },
       // Android blocked the hidden app's check when the connection returned; the job has network access.
@@ -1715,27 +1612,15 @@ for (const restored of ['by its check', 'just before it ran']) {
 }
 
 test('a failed reconnect makes the next background sync merge the offline edits', async () => {
-  const collections = new Map()
+  const { collections, respond } = encryptedSyncServer()
   let serverDown = false
-  const f = fixture({ syncServerSyncSettings: true, channelPlaybackSpeeds: '{}' }, {
+  const f = await fixture({ syncServerSyncSettings: true, channelPlaybackSpeeds: '{}' }, {
     encrypted: true,
     browser: true,
     deferLock: true,
-    respond: (url, options) => {
-      const path = new URL(url).pathname
-      if (serverDown && path === '/health') return new Response('Unavailable', { status: 503 })
-      if (path === '/v1/encrypted_sync') {
-        return { collections: [...collections].map(([collection, entry]) => ({ collection, revision: entry.revision })), legacy_data: false }
-      }
-      if (path.startsWith('/v1/encrypted_sync/') && path !== '/v1/encrypted_sync/events') {
-        const collection = path.split('/').at(-1)
-        if (options.method === 'PUT') {
-          const body = JSON.parse(options.body)
-          collections.set(collection, { revision: body.revision + 1, payload: body.payload })
-        }
-        return collections.get(collection) ?? { revision: 0, payload: null }
-      }
-    },
+    respond: (url, options) => serverDown && url.endsWith('/health')
+      ? new Response('Unavailable', { status: 503 })
+      : respond(url, options),
     checkConnection: async () => {
       f.network.state = 'restored'
       f.connectionEvents.dispatchEvent(new CustomEvent('change', { detail: 'restored' }))
@@ -1754,13 +1639,13 @@ test('a failed reconnect makes the next background sync merge the offline edits'
   // The next job only checks the server for changes, which it has none of, and
   // the last successful sync was recent.
   await f.periodicTasks[0]()
-  const saved = await privacy.decryptSyncDocument(collections.get('settings').payload, f.settings.syncServerPrivacyKey, collectionContext('settings'))
+  const saved = await decrypt('settings', collections.get('settings').payload)
   assert.deepEqual(JSON.parse(saved.find(entry => entry.key === 'channelPlaybackSpeeds').value), { channel: 1.5 },
     'the offline edit is uploaded')
 })
 
 test('a hidden app syncs before showing notifications, also right after another sync', async () => {
-  const f = fixture({}, { encrypted: true, browser: true, deferLock: true })
+  const f = await fixture({}, { encrypted: true, browser: true, deferLock: true })
   await f.actions.initializeSyncServer(f.context)
   const manifestReads = () => f.requests.filter(({ url, method }) => method === 'GET' && new URL(url).pathname === '/v1/encrypted_sync').length
   const before = manifestReads()
@@ -1774,9 +1659,8 @@ test('a hidden app syncs before showing notifications, also right after another 
 test('disconnect cancels an active sync and reconnect waits for it to settle', async () => {
   let releaseRequest
   let signal
-  let started
-  const requestStarted = new Promise(resolve => { started = resolve })
-  const f = fixture({}, {
+  const { promise: requestStarted, resolve: started } = Promise.withResolvers()
+  const f = await fixture({}, {
     encrypted: true,
     connectionState: 'offline',
     browser: true,
@@ -1812,9 +1696,8 @@ test('disconnect cancels an active sync and reconnect waits for it to settle', a
 test('an IP block recovery run cancels a sync quietly, holds syncs back and syncs once it ends', async () => {
   let releaseRequest
   let signal
-  let started
-  const requestStarted = new Promise(resolve => { started = resolve })
-  const f = fixture({}, {
+  const { promise: requestStarted, resolve: started } = Promise.withResolvers()
+  const f = await fixture({}, {
     encrypted: true,
     browser: true,
     respond: (url, options) => {
@@ -1852,39 +1735,19 @@ test('an IP block recovery run cancels a sync quietly, holds syncs back and sync
 })
 
 test('unchanged collection revisions skip downloads and uploads; remote changes download only their collection', async () => {
-  const collections = new Map()
-  const f = fixture({ syncServerSyncSettings: true, channelPlaybackSpeeds: '{}' }, {
-    encrypted: true,
-    respond: (url, options) => {
-      const path = new URL(url).pathname
-      if (path === '/v1/encrypted_sync') {
-        return {
-          collections: [...collections].map(([collection, entry]) => ({ collection, revision: entry.revision })),
-          legacy_data: false,
-        }
-      }
-      if (path.startsWith('/v1/encrypted_sync/')) {
-        const collection = path.split('/').at(-1)
-        if (options.method === 'PUT') {
-          const body = JSON.parse(options.body)
-          assert.equal(body.revision, collections.get(collection)?.revision ?? 0)
-          collections.set(collection, { revision: body.revision + 1, payload: body.payload })
-        }
-        return collections.get(collection) ?? { revision: 0, payload: null }
-      }
-    },
-  })
+  const { collections, respond } = encryptedSyncServer()
+  const f = await fixture({ syncServerSyncSettings: true, channelPlaybackSpeeds: '{}' }, { encrypted: true, respond })
   await f.actions.syncWithSyncServer(f.context)
   f.requests.length = 0
   await f.actions.syncWithSyncServer(f.context)
   assert.equal(f.requests.some(request => request.url.includes('/encrypted_sync/')), false)
-  const remote = await privacy.decryptSyncDocument(collections.get('settings').payload, f.settings.syncServerPrivacyKey, collectionContext('settings'))
+  const remote = await decrypt('settings', collections.get('settings').payload)
   const entry = remote.find(entry => entry.key === 'channelPlaybackSpeeds')
   entry.value = JSON.stringify({ channel: 1.5 })
   entry.updatedAt = Date.now() + 1000
   collections.set('settings', {
     revision: collections.get('settings').revision + 1,
-    payload: await privacy.encryptSyncDocument(remote, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('settings')),
+    payload: await encrypt('settings', remote),
   })
   f.requests.length = 0
   await f.actions.syncWithSyncServer(f.context)
@@ -1898,20 +1761,20 @@ test('a sync reads only the collections an account has, and all of them while it
   const server = encryptedSyncServer()
   const reads = f => f.requests.filter(({ url, method }) => method !== 'PUT' && /\/encrypted_sync\/(?!events)/.test(url))
     .map(({ url }) => new URL(url).pathname.split('/').at(-1))
-  const first = fixture({ syncServerSyncSubscriptions: false, syncServerSyncSettings: true, channelPlaybackSpeeds: '{}' }, { encrypted: true, respond: server.respond })
+  const first = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncSettings: true, channelPlaybackSpeeds: '{}' }, { encrypted: true, respond: server.respond })
   await first.actions.syncWithSyncServer(first.context)
   // Servers append changes only once every session has read a collection.
   assert.ok(reads(first).includes('settings'))
   assert.deepEqual([...server.collections.keys()], ['settings'])
 
-  const second = fixture({ syncServerDeviceId: 'phone', syncServerSyncSettings: true, channelPlaybackSpeeds: '{}' }, { encrypted: true, respond: server.respond })
+  const second = await fixture({ syncServerDeviceId: 'phone', syncServerSyncSettings: true, channelPlaybackSpeeds: '{}' }, { encrypted: true, respond: server.respond })
   await second.actions.syncWithSyncServer(second.context)
   assert.deepEqual(reads(second), ['settings'])
   assert.ok(server.collections.has('subscriptions'))
 })
 
 test('a sign-out received from another window stops sync and clears account activity', async () => {
-  const f = fixture({ syncServerToken: '' })
+  const f = await fixture({ syncServerToken: '' })
   f.context.state.syncServerActivity = [{ id: 'old-account-event' }]
   f.context.state.syncServerLiveSupported = true
   await f.actions.applySyncServerToken(f.context)
@@ -1923,7 +1786,7 @@ test('a sign-out received from another window stops sync and clears account acti
 
 test('failed capability discovery can be retried on the same client', async () => {
   let attempts = 0
-  const f = fixture({}, {
+  const f = await fixture({}, {
     respond: () => ++attempts === 1
       ? new Response('temporarily unavailable', { status: 503 })
       : { capabilities: { encrypted_sync: 1, live_sync: 1 } }
@@ -1934,14 +1797,6 @@ test('failed capability discovery can be retried on the same client', async () =
   assert.equal(attempts, 2)
 })
 
-test('encrypted uploads with activity use the full transfer deadline', async () => {
-  const f = fixture()
-  const client = new f.Client(f.settings.syncServerUrl)
-  client.request = async (_path, options) => options
-  const response = await client.putEncryptedSyncCollection('settings', 0, 'x'.repeat(1024 * 1024), 'a'.repeat(256 * 1024))
-  assert.equal(response.timeoutMs, 300000)
-})
-
 test('unreadable and expired broadcast events advance the activity cursor', async () => {
   const now = Date.now()
   const events = [
@@ -1949,7 +1804,7 @@ test('unreadable and expired broadcast events advance the activity cursor', asyn
     { id: '002', recipient: '', payload: 'expired', expires_at: now - 1000 },
   ]
   const cursors = []
-  const f = fixture({}, {
+  const f = await fixture({}, {
     respond: url => {
       const since = new URL(url).searchParams.get('since')
       cursors.push(since)
@@ -1962,41 +1817,23 @@ test('unreadable and expired broadcast events advance the activity cursor', asyn
   assert.equal(f.context.state.syncServerActivity.length, 0)
 })
 
-function liveFixture(settings = {}) {
-  const collections = new Map()
+async function liveFixture(settings = {}) {
+  const { collections, respond } = encryptedSyncServer()
   let polls = 0
-  const f = fixture(settings, {
+  const f = await fixture(settings, {
     encrypted: true,
     syncableSettingKeys: ['autoplayVideos'],
     respond: (url, options) => {
-      const path = new URL(url).pathname
-      if (path === '/health') return { capabilities: { encrypted_sync: 1, live_sync: 1 } }
-      if (path === '/v1/encrypted_sync/changes') {
-        const cursor = String(collections.get('subscriptions')?.revision ?? 0)
-        if (++polls === 3) queueMicrotask(() => f.actions.stopSyncServerLive())
-        return { cursor }
-      }
-      if (path === '/v1/encrypted_sync') {
-        return {
-          collections: [...collections].map(([collection, entry]) => ({ collection, revision: entry.revision })),
-          legacy_data: false,
-        }
-      }
-      if (path.startsWith('/v1/encrypted_sync/')) {
-        const collection = path.split('/').at(-1)
-        if (options.method === 'PUT') {
-          const body = JSON.parse(options.body)
-          collections.set(collection, { revision: body.revision + 1, payload: body.payload })
-        }
-        return collections.get(collection) ?? { revision: 0, payload: null }
-      }
+      if (new URL(url).pathname !== '/v1/encrypted_sync/changes') return respond(url, options)
+      if (++polls === 3) queueMicrotask(() => f.actions.stopSyncServerLive())
+      return { cursor: String(collections.get('subscriptions')?.revision ?? 0) }
     },
   })
   return { ...f, collections }
 }
 
 test('startup and its own live notifications produce only one visible sync', async () => {
-  const f = liveFixture()
+  const f = await liveFixture()
   await Promise.all([
     f.actions.syncWithSyncServer(f.context),
     f.actions.startSyncServerLive(f.context),
@@ -2010,14 +1847,12 @@ test('startup and its own live notifications produce only one visible sync', asy
 
 test('a failed pending local sync does not back off or skip the live change check', async () => {
   let releaseFailure
-  let reachedSync
-  let reachedPoll
   let polls = 0
   let manifests = 0
   const connectionChanges = []
-  const syncReached = new Promise(resolve => { reachedSync = resolve })
-  const pollReached = new Promise(resolve => { reachedPoll = resolve })
-  const f = fixture({ syncServerSyncSubscriptions: false }, {
+  const { promise: syncReached, resolve: reachedSync } = Promise.withResolvers()
+  const { promise: pollReached, resolve: reachedPoll } = Promise.withResolvers()
+  const f = await fixture({ syncServerSyncSubscriptions: false }, {
     encrypted: true,
     connectionChanges,
     respond: url => {
@@ -2059,9 +1894,8 @@ test('a failed pending local sync does not back off or skip the live change chec
 test('a full sync refreshes capabilities reused by subsequent live checks', async () => {
   let upgraded = false
   let releasePoll
-  let reachedPoll
-  const pollReached = new Promise(resolve => { reachedPoll = resolve })
-  const f = fixture({ syncServerSyncSubscriptions: false }, {
+  const { promise: pollReached, resolve: reachedPoll } = Promise.withResolvers()
+  const f = await fixture({ syncServerSyncSubscriptions: false }, {
     encrypted: true,
     respond: (url) => {
       if (url.endsWith('/health')) {
@@ -2097,7 +1931,7 @@ test('a full sync refreshes capabilities reused by subsequent live checks', asyn
 
 test('remote capability discovery expires and remains isolated by server and token', async t => {
   t.mock.timers.enable({ apis: ['Date'], now: 1000000 })
-  const f = fixture({ syncServerSyncSubscriptions: false }, { encrypted: true })
+  const f = await fixture({ syncServerSyncSubscriptions: false }, { encrypted: true })
   const check = () => f.actions.syncWithSyncServer(f.context, { automatic: true, remoteOnly: true })
   const discoveries = () => f.requests.filter(request => request.url.endsWith('/health')).length
   await check()
@@ -2117,12 +1951,10 @@ test('remote capability discovery expires and remains isolated by server and tok
 test('an older live discovery cannot overwrite a newer full-sync capability result', async () => {
   let discoveries = 0
   let releaseDiscovery
-  let reachedDiscovery
   let releasePoll
-  let reachedPoll
-  const discoveryReached = new Promise(resolve => { reachedDiscovery = resolve })
-  const pollReached = new Promise(resolve => { reachedPoll = resolve })
-  const f = fixture({ syncServerSyncSubscriptions: false }, {
+  const { promise: discoveryReached, resolve: reachedDiscovery } = Promise.withResolvers()
+  const { promise: pollReached, resolve: reachedPoll } = Promise.withResolvers()
+  const f = await fixture({ syncServerSyncSubscriptions: false }, {
     encrypted: true,
     respond: url => {
       if (url.endsWith('/health')) {
@@ -2156,7 +1988,7 @@ test('an older live discovery cannot overwrite a newer full-sync capability resu
 })
 
 test('an automatic check with no net local change neither uploads nor displays a sync cycle', async () => {
-  const f = liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
+  const f = await liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
   await f.actions.syncWithSyncServer(f.context)
   f.commits.length = 0
   f.requests.length = 0
@@ -2170,7 +2002,7 @@ test('an automatic check with no net local change neither uploads nor displays a
 })
 
 test('automatic sync still uploads a real setting change and reports progress', async () => {
-  const f = liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
+  const f = await liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
   await f.actions.syncWithSyncServer(f.context)
   f.commits.length = 0
   f.requests.length = 0
@@ -2181,10 +2013,10 @@ test('automatic sync still uploads a real setting change and reports progress', 
 })
 
 test('remote-only checks process changed revisions and keep message delivery on unchanged revisions', async () => {
-  const f = liveFixture()
+  const f = await liveFixture()
   await f.actions.syncWithSyncServer(f.context)
   const remote = [{ id: 'private-channel', name: 'Private subscription' }, { id: 'remote-channel', name: 'Remote channel' }]
-  f.collections.set('subscriptions', { revision: 2, payload: await privacy.encryptSyncDocument(remote, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('subscriptions')) })
+  f.collections.set('subscriptions', { revision: 2, payload: await encrypt('subscriptions', remote) })
   f.requests.length = 0
   f.dispatched.length = 0
   await f.actions.syncWithSyncServer(f.context, { automatic: true, remoteOnly: true })
@@ -2199,7 +2031,7 @@ test('remote-only checks process changed revisions and keep message delivery on 
 })
 
 test('live retries a downloaded revision when applying its snapshot failed', async () => {
-  const f = liveFixture()
+  const f = await liveFixture()
   const dispatch = f.context.dispatch
   let attempts = 0
   f.context.dispatch = (action, value) => {
@@ -2212,7 +2044,7 @@ test('live retries a downloaded revision when applying its snapshot failed', asy
 })
 
 test('a local sync requested during a remote-only check still uploads local changes', async () => {
-  const f = liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
+  const f = await liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
   await f.actions.syncWithSyncServer(f.context)
   f.settings.autoplayVideos = false
   f.requests.length = 0
@@ -2224,7 +2056,7 @@ test('a local sync requested during a remote-only check still uploads local chan
 })
 
 test('successful silent remote checks clear a transient error without showing sync progress', async () => {
-  const f = liveFixture()
+  const f = await liveFixture()
   await f.actions.syncWithSyncServer(f.context)
   const manifest = f.Client.prototype.getEncryptedSyncManifest
   f.Client.prototype.getEncryptedSyncManifest = () => { throw new Error('Temporary network failure') }
@@ -2238,7 +2070,7 @@ test('successful silent remote checks clear a transient error without showing sy
 })
 
 test('a failed remote-only check does not consume a queued local setting upload', async () => {
-  const f = liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
+  const f = await liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
   await f.actions.syncWithSyncServer(f.context)
   f.settings.autoplayVideos = false
   f.requests.length = 0
@@ -2261,17 +2093,17 @@ test('bookmark upload conflicts persist the merged baseline and local bookmarks'
   const remote = bookmarks.createPlaylistBookmark({ id: 'remote', title: 'Remote', uploaderId: 'channel', uploaderName: 'Channel', savedAt: 456 })
   let uploads = 0
   let uploaded
-  const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true, playlistBookmarks: [local] }, {
+  const f = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true, playlistBookmarks: [local] }, {
     encrypted: true,
     respond: async (url, options) => {
       if (!url.endsWith('/encrypted_sync/playlistBookmarks')) return undefined
       if (options.method === 'PUT') {
         if (++uploads === 1) return new Response('{}', { status: 409 })
-        uploaded = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext('playlistBookmarks'))
+        uploaded = await decrypt('playlistBookmarks', JSON.parse(options.body).payload)
         return { revision: 2 }
       }
       if (!uploads) return { revision: 0, payload: null }
-      return { revision: 1, payload: await privacy.encryptSyncDocument([bookmarks.playlistBookmarkForSync(remote)], f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('playlistBookmarks')) }
+      return { revision: 1, payload: await encrypt('playlistBookmarks', [bookmarks.playlistBookmarkForSync(remote)]) }
     },
   })
   await f.actions.syncWithSyncServer(f.context)
@@ -2285,13 +2117,13 @@ test('a failed upload after a bookmark conflict keeps unsent bookmarks out of th
   const local = bookmarks.createPlaylistBookmark({ id: 'local', title: 'Local', uploaderId: 'channel', uploaderName: 'Channel', savedAt: 123 })
   const remote = bookmarks.createPlaylistBookmark({ id: 'remote', title: 'Remote', uploaderId: 'channel', uploaderName: 'Channel', savedAt: 456 })
   let uploads = 0
-  const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true, playlistBookmarks: [local] }, {
+  const f = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true, playlistBookmarks: [local] }, {
     encrypted: true,
     respond: async (url, options) => {
       if (!url.endsWith('/encrypted_sync/playlistBookmarks')) return undefined
       if (options.method === 'PUT') return new Response('{}', { status: ++uploads === 1 ? 409 : 503 })
       if (!uploads) return { revision: 0, payload: null }
-      return { revision: 1, payload: await privacy.encryptSyncDocument([bookmarks.playlistBookmarkForSync(remote)], f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('playlistBookmarks')) }
+      return { revision: 1, payload: await encrypt('playlistBookmarks', [bookmarks.playlistBookmarkForSync(remote)]) }
     },
   })
   await assert.rejects(f.actions.syncWithSyncServer(f.context))
@@ -2304,23 +2136,21 @@ test('a failed upload after a bookmark conflict keeps unsent bookmarks out of th
 for (const conflict of [true, false]) {
   test(`a playlist merge ${conflict ? 'retried after a conflict ' : ''}that fails to save a download keeps only the saved ones in the baseline`, async () => {
     let uploads = 0
-    const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true }, {
+    const f = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true }, {
       encrypted: true,
       respond: async (url, options) => {
         if (!url.endsWith('/encrypted_sync/playlists')) return undefined
         if (options.method === 'PUT') return new Response('{}', { status: ++uploads === 1 ? 409 : 503 })
         if (conflict && !uploads) return { revision: 0, payload: null }
         const remote = ['saved', 'unsaved'].map(id => ({ playlist: { id, title: id }, videos: [] }))
-        return { revision: 1, payload: await privacy.encryptSyncDocument(remote, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('playlists')) }
+        return { revision: 1, payload: await encrypt('playlists', remote) }
       },
     })
-    const dispatch = f.context.dispatch
-    f.context.dispatch = async (action, value) => {
-      if (action !== 'addPlaylist') return dispatch(action, value)
-      if (value._id !== 'saved') return false
-      f.context.rootState.playlists.playlists.push(value)
+    onDispatch(f, 'addPlaylist', playlist => {
+      if (playlist._id !== 'saved') return false
+      f.context.rootState.playlists.playlists.push(playlist)
       return true
-    }
+    })
     await assert.rejects(f.actions.syncWithSyncServer(f.context), /Could not save synced playlist/)
     assert.equal(uploads, conflict ? 1 : 0)
     // The next sync downloads the unsaved playlist again instead of removing it from the server,
@@ -2336,7 +2166,7 @@ test('a shared tab closed during an upload conflict stays closed', async () => {
   let local = [first]
   let uploads = 0
   let uploaded
-  const f = fixture({
+  const f = await fixture({
     syncServerSyncSubscriptions: false,
     syncServerSyncSessions: true,
     syncServerSharedTabs: true,
@@ -2353,14 +2183,13 @@ test('a shared tab closed during an upload conflict stays closed', async () => {
       if (!url.endsWith('/encrypted_sync/sessionsV2')) return
       if (options.method === 'PUT') {
         if (++uploads === 1) return new Response('{}', { status: 409 })
-        uploaded = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext('sessionsV2'))
+        uploaded = await decrypt('sessionsV2', JSON.parse(options.body).payload)
         return { revision: 3 }
       }
       // Another device opens a shared tab, then closes it before this upload.
       return {
         revision: uploads + 1,
-        payload: await privacy.encryptSyncDocument(document(uploads === 0 ? [first, second] : [first]),
-          f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('sessionsV2')),
+        payload: await encrypt('sessionsV2', document(uploads === 0 ? [first, second] : [first])),
       }
     },
   })
@@ -2376,19 +2205,19 @@ test('a bookmark removed during a second upload conflict stays removed', async (
   const remote = bookmarks.createPlaylistBookmark({ id: 'remote', title: 'Remote', uploaderId: 'channel', uploaderName: 'Channel', savedAt: 456 })
   let uploads = 0
   let uploaded
-  const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true, playlistBookmarks: [local] }, {
+  const f = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true, playlistBookmarks: [local] }, {
     encrypted: true,
     respond: async (url, options) => {
       if (!url.endsWith('/encrypted_sync/playlistBookmarks')) return undefined
       if (options.method === 'PUT') {
         if (++uploads < 3) return new Response('{}', { status: 409 })
-        uploaded = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext('playlistBookmarks'))
+        uploaded = await decrypt('playlistBookmarks', JSON.parse(options.body).payload)
         return { revision: 3 }
       }
       if (!uploads) return { revision: 0, payload: null }
       // Another device saves a bookmark, then removes it before the third upload.
       const entries = uploads === 1 ? [bookmarks.playlistBookmarkForSync(remote)] : []
-      return { revision: uploads, payload: await privacy.encryptSyncDocument(entries, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('playlistBookmarks')) }
+      return { revision: uploads, payload: await encrypt('playlistBookmarks', entries) }
     },
   })
   await f.actions.syncWithSyncServer(f.context)
@@ -2420,7 +2249,7 @@ test('automatic sync retries reminders after notification permission becomes ava
     },
     cancel: async () => {},
   }
-  const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncLiveReminders: true }, {
+  const f = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncLiveReminders: true }, {
     encrypted: true,
     reminderService,
     connected: true,
@@ -2431,7 +2260,7 @@ test('automatic sync retries reminders after notification permission becomes ava
       if (url.endsWith('/encrypted_sync/liveReminders')) {
         return {
           revision: 1,
-          payload: await privacy.encryptSyncDocument([reminder], f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('liveReminders')),
+          payload: await encrypt('liveReminders', [reminder]),
         }
       }
     },
@@ -2469,7 +2298,7 @@ test('a skipped reminder merge after a 409 keeps the prior snapshot and does not
     },
     cancel: async () => {},
   }
-  const f = fixture({
+  const f = await fixture({
     syncServerSyncSubscriptions: false,
     syncServerSyncLiveReminders: true,
     syncServerSnapshot: JSON.stringify({ liveReminders: [] }),
@@ -2487,14 +2316,14 @@ test('a skipped reminder merge after a 409 keeps the prior snapshot and does not
       if (url.endsWith('/encrypted_sync/liveReminders')) {
         if (options.method === 'PUT') {
           uploads++
-          if (uploads > 1) uploaded = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext('liveReminders'))
+          if (uploads > 1) uploaded = await decrypt('liveReminders', JSON.parse(options.body).payload)
           return uploads === 1 ? new Response('{}', { status: 409 }) : { revision: 2 }
         }
         return uploads === 0
           ? { revision: 0, payload: null }
           : {
               revision: 1,
-              payload: await privacy.encryptSyncDocument([remoteReminder], f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('liveReminders')),
+              payload: await encrypt('liveReminders', [remoteReminder]),
             }
       }
     },
@@ -2513,7 +2342,7 @@ test('a skipped reminder merge after a 409 keeps the prior snapshot and does not
 })
 
 test('live checks retry failed local uploads before clearing the sync error', async () => {
-  const f = liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
+  const f = await liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
   await f.actions.syncWithSyncServer(f.context)
   f.settings.autoplayVideos = false
   const put = f.Client.prototype.putEncryptedSyncCollection
@@ -2530,53 +2359,18 @@ test('live checks retry failed local uploads before clearing the sync error', as
   assert.equal(JSON.parse(f.settings.syncServerSnapshot).settings.autoplayVideos.value, false)
 })
 
-// A server that keeps the encrypted collections devices upload, except the one named by `failingUpload`
-function encryptedSyncServer({ writeReceipts = false } = {}) {
-  const server = { collections: new Map(), failingUpload: null, writes: new Map() }
-  server.respond = async (url, options) => {
-    const path = new URL(url).pathname
-    if (path === '/health') return { capabilities: { encrypted_sync: 1, live_sync: 1, ...(writeReceipts ? { write_receipts: 1 } : {}) } }
-    const receipt = writeReceipts && path.match(/^\/v1\/encrypted_sync\/([^/]+)\/writes\/([^/]+)$/)
-    if (receipt) {
-      const revision = server.writes.get(`${receipt[1]}/${receipt[2]}`)
-      return revision === undefined ? new Response('{}', { status: 404 }) : { revision }
-    }
-    if (path === '/v1/encrypted_sync') {
-      return {
-        collections: [...server.collections].map(([collection, entry]) => ({ collection, revision: entry.revision })),
-        legacy_data: false,
-      }
-    }
-    if (path === '/v1/encrypted_sync/events') return []
-    if (path.startsWith('/v1/encrypted_sync/')) {
-      const collection = path.split('/').at(-1)
-      if (options.method === 'PUT') {
-        if (collection === server.failingUpload) return new Response('{}', { status: 503 })
-        const body = JSON.parse(options.body)
-        if (body.revision !== (server.collections.get(collection)?.revision ?? 0)) return new Response('{}', { status: 409 })
-        server.collections.set(collection, { revision: body.revision + 1, payload: body.payload })
-        if (writeReceipts && body.write_id) server.writes.set(`${collection}/${body.write_id}`, body.revision + 1)
-      }
-      return server.collections.get(collection) ?? { revision: 0, payload: null }
-    }
-  }
-  return server
-}
-
 test('a failed upload keeps the applied server settings as the baseline, so removals on other devices stay removed', async () => {
   const { collections, respond } = encryptedSyncServer()
   const settings = { syncServerSyncSubscriptions: false, syncServerSyncSettings: true, autoplayVideos: true, baseTheme: 'dark', channelsHidden: '[]' }
   const syncableSettingKeys = ['autoplayVideos', 'baseTheme', 'channelsHidden']
-  const a = fixture({ ...settings, syncServerDeviceId: 'desktop' }, { encrypted: true, respond, syncableSettingKeys })
-  const b = fixture({ ...settings, syncServerDeviceId: 'phone' }, { encrypted: true, respond, syncableSettingKeys })
+  const a = await fixture({ ...settings, syncServerDeviceId: 'desktop' }, { encrypted: true, respond, syncableSettingKeys })
+  const b = await fixture({ ...settings, syncServerDeviceId: 'phone' }, { encrypted: true, respond, syncableSettingKeys })
   const hidden = (...names) => JSON.stringify(names.map(name => ({ name, preferredName: '' })))
   const edit = (f, key, value) => {
     f.settings[key] = value
     f.settings.syncServerSettingUpdatedAt = { ...f.settings.syncServerSettingUpdatedAt, [key]: Date.now() }
   }
-  const remote = async () => Object.fromEntries((await privacy.decryptSyncDocument(
-    collections.get('settings').payload, a.settings.syncServerPrivacyKey, collectionContext('settings')
-  )).map(entry => [entry.key, entry.value]))
+  const remote = async () => Object.fromEntries((await decrypt('settings', collections.get('settings').payload)).map(entry => [entry.key, entry.value]))
   await a.actions.syncWithSyncServer(a.context)
   await b.actions.syncWithSyncServer(b.context)
 
@@ -2616,8 +2410,8 @@ test('a failed setting save keeps its baseline, so the next sync applies the ser
   const server = encryptedSyncServer()
   const settings = { syncServerSyncSubscriptions: false, syncServerSyncSettings: true, autoplayVideos: true, baseTheme: 'dark' }
   const options = { encrypted: true, respond: server.respond, syncableSettingKeys: ['autoplayVideos', 'baseTheme'] }
-  const a = fixture({ ...settings, syncServerDeviceId: 'desktop' }, options)
-  const b = fixture({ ...settings, syncServerDeviceId: 'phone' }, options)
+  const a = await fixture({ ...settings, syncServerDeviceId: 'desktop' }, options)
+  const b = await fixture({ ...settings, syncServerDeviceId: 'phone' }, options)
   await a.actions.syncWithSyncServer(a.context)
   await b.actions.syncWithSyncServer(b.context)
   b.settings.autoplayVideos = false
@@ -2627,19 +2421,18 @@ test('a failed setting save keeps its baseline, so the next sync applies the ser
   // Saving the other device's value fails, with the upload of this device's edit failing and then succeeding.
   a.settings.baseTheme = 'light'
   a.settings.syncServerSettingUpdatedAt = { baseTheme: Date.now() }
-  const dispatch = a.context.dispatch
-  a.context.dispatch = async (action, value) => action === 'updateAutoplayVideos' ? false : dispatch(action, value)
+  const restore = onDispatch(a, 'updateAutoplayVideos', () => false)
   for (const failingUpload of ['settings', null]) {
     server.failingUpload = failingUpload
     const sync = a.actions.syncWithSyncServer(a.context)
     await (failingUpload ? assert.rejects(sync) : sync)
   }
-  a.context.dispatch = dispatch
+  restore()
   assert.equal(a.settings.autoplayVideos, true)
 
   await a.actions.syncWithSyncServer(a.context)
   assert.equal(a.settings.autoplayVideos, false)
-  const remote = await privacy.decryptSyncDocument(server.collections.get('settings').payload, a.settings.syncServerPrivacyKey, collectionContext('settings'))
+  const remote = await decrypt('settings', server.collections.get('settings').payload)
   assert.equal(remote.find(entry => entry.key === 'autoplayVideos').value, false)
 })
 
@@ -2647,12 +2440,10 @@ test('a failed upload keeps what the sync applied as the baseline, so removals o
   const server = encryptedSyncServer()
   const { collections, respond } = server
   const bookmark = id => bookmarks.createPlaylistBookmark({ id, title: id, uploaderId: 'channel', uploaderName: 'Channel', savedAt: 1 })
-  const a = fixture({ syncServerSyncPlaylists: true, playlistBookmarks: [bookmark('PL-shared')], syncServerDeviceId: 'desktop' }, { encrypted: true, respond })
-  const b = fixture({ syncServerSyncPlaylists: true, playlistBookmarks: [], syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  const a = await fixture({ syncServerSyncPlaylists: true, playlistBookmarks: [bookmark('PL-shared')], syncServerDeviceId: 'desktop' }, { encrypted: true, respond })
+  const b = await fixture({ syncServerSyncPlaylists: true, playlistBookmarks: [], syncServerDeviceId: 'phone' }, { encrypted: true, respond })
   const subscriptions = f => f.context.rootState.profiles.profileList[0].subscriptions
-  const remote = async collection => (await privacy.decryptSyncDocument(
-    collections.get(collection).payload, a.settings.syncServerPrivacyKey, collectionContext(collection)
-  ))
+  const remote = async collection => (await decrypt(collection, collections.get(collection).payload))
   await a.actions.syncWithSyncServer(a.context)
   await b.actions.syncWithSyncServer(b.context)
 
@@ -2685,7 +2476,7 @@ test('a failed upload keeps what the sync applied as the baseline, so removals o
 test('a sync the user starts runs during an IP block recovery run, and the run does not cancel it', async () => {
   let release
   let signal
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
     browser: true,
     respond: (url, options) => {
@@ -2709,7 +2500,7 @@ test('a sync the user starts runs during an IP block recovery run, and the run d
 })
 
 test('a manual-sync startup that an IP block recovery run deferred initializes once the connection returns', async () => {
-  const f = fixture({ syncServerAutoSync: false }, { encrypted: true, browser: true })
+  const f = await fixture({ syncServerAutoSync: false }, { encrypted: true, browser: true })
   f.network.ipBlockRecoveryRunning = true
   await f.actions.initializeSyncServer(f.context)
   assert.equal(f.requests.length, 0, 'startup waits for the run')
@@ -2728,7 +2519,7 @@ test('a manual-sync startup that an IP block recovery run deferred initializes o
 test('a sync cancelled by an IP block recovery run keeps what it applied as the baseline', async () => {
   const { collections, respond } = encryptedSyncServer()
   let cancelUpload = null
-  const a = fixture({ syncServerDeviceId: 'desktop' }, {
+  const a = await fixture({ syncServerDeviceId: 'desktop' }, {
     encrypted: true,
     browser: true,
     respond: (url, options) => {
@@ -2740,11 +2531,9 @@ test('a sync cancelled by an IP block recovery run keeps what it applied as the 
       return respond(url, options)
     },
   })
-  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  const b = await fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
   const subscriptions = f => f.context.rootState.profiles.profileList[0].subscriptions
-  const remote = async () => (await privacy.decryptSyncDocument(
-    collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
-  ))
+  const remote = async () => (await decrypt('subscriptions', collections.get('subscriptions').payload))
   // Installs the listeners without contacting the server
   a.network.state = 'offline'
   await a.actions.initializeSyncServer(a.context)
@@ -2777,9 +2566,9 @@ test('a sync cancelled by an IP block recovery run keeps what it applied as the 
 
 for (const writeReceipts of [true, false]) {
   test(`an upload whose response was lost ${writeReceipts ? 'becomes the baseline once the server confirms it' : 'still counts as unsent without write receipts'}`, async () => {
-    const { collections, respond } = encryptedSyncServer({ writeReceipts })
+    const { collections, respond } = encryptedSyncServer({ capabilities: { write_receipts: writeReceipts ? 1 : 0 } })
     let loseResponse = false
-    const a = fixture({ syncServerDeviceId: 'desktop' }, {
+    const a = await fixture({ syncServerDeviceId: 'desktop' }, {
       encrypted: true,
       respond: async (url, options) => {
         const response = await respond(url, options)
@@ -2790,11 +2579,9 @@ for (const writeReceipts of [true, false]) {
         return response
       },
     })
-    const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+    const b = await fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
     const subscriptions = f => f.context.rootState.profiles.profileList[0].subscriptions
-    const remote = async () => (await privacy.decryptSyncDocument(
-      collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
-    )).map(channel => channel.id).sort()
+    const remote = async () => (await decrypt('subscriptions', collections.get('subscriptions').payload)).map(channel => channel.id).sort()
     await a.actions.syncWithSyncServer(a.context)
     await b.actions.syncWithSyncServer(b.context)
 
@@ -2819,11 +2606,11 @@ for (const writeReceipts of [true, false]) {
 
 for (const removedElsewhere of [false, true]) {
   test(`an upload saved only after the next sync downloaded ${removedElsewhere ? 'resolves at its conflict' : 'keeps its additions'} and stops counting as pending`, async () => {
-    const server = encryptedSyncServer({ writeReceipts: true })
-    const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond: server.respond })
+    const server = encryptedSyncServer({ capabilities: { write_receipts: 1 } })
+    const b = await fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond: server.respond })
     let delayedUpload = null
     let delayUpload = false
-    const a = fixture({ syncServerDeviceId: 'desktop' }, {
+    const a = await fixture({ syncServerDeviceId: 'desktop' }, {
       encrypted: true,
       respond: async (url, options) => {
         if (delayUpload && options.method === 'PUT') {
@@ -2848,9 +2635,7 @@ for (const removedElsewhere of [false, true]) {
     })
     const ids = list => Array.from(list, channel => channel.id).sort()
     const subscriptions = f => f.context.rootState.profiles.profileList[0].subscriptions
-    const remote = async () => ids(await privacy.decryptSyncDocument(
-      server.collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
-    ))
+    const remote = async () => ids(await decrypt('subscriptions', server.collections.get('subscriptions').payload))
     await a.actions.syncWithSyncServer(a.context)
 
     subscriptions(a).push({ id: 'UC-here', name: 'Here' })
@@ -2875,13 +2660,13 @@ for (const removedElsewhere of [false, true]) {
 }
 
 test('a bookmark conflict applies the removal of a bookmark from a lost upload the server saved', async () => {
-  const server = encryptedSyncServer({ writeReceipts: true })
+  const server = encryptedSyncServer({ capabilities: { write_receipts: 1 } })
   const bookmark = id => bookmarks.createPlaylistBookmark({ id, title: id, uploaderId: 'channel', uploaderName: 'Channel', savedAt: 1 })
   const settings = { syncServerSyncSubscriptions: false, syncServerSyncPlaylists: true }
-  const b = fixture({ ...settings, syncServerDeviceId: 'phone', playlistBookmarks: [bookmark('kept')] }, { encrypted: true, respond: server.respond })
+  const b = await fixture({ ...settings, syncServerDeviceId: 'phone', playlistBookmarks: [bookmark('kept')] }, { encrypted: true, respond: server.respond })
   let delayedUpload = null
   let delayUpload = false
-  const a = fixture({ ...settings, syncServerDeviceId: 'desktop', playlistBookmarks: [bookmark('kept')] }, {
+  const a = await fixture({ ...settings, syncServerDeviceId: 'desktop', playlistBookmarks: [bookmark('kept')] }, {
     encrypted: true,
     respond: async (url, options) => {
       if (delayUpload && options.method === 'PUT' && url.endsWith('/playlistBookmarks')) {
@@ -2913,18 +2698,16 @@ test('a bookmark conflict applies the removal of a bookmark from a lost upload t
   a.settings.playlistBookmarks = [...a.settings.playlistBookmarks, bookmark('unsent')]
   await a.actions.syncWithSyncServer(a.context)
   assert.deepEqual(ids(a.settings.playlistBookmarks), ['kept', 'unsent'])
-  assert.deepEqual(ids(await privacy.decryptSyncDocument(
-    server.collections.get('playlistBookmarks').payload, a.settings.syncServerPrivacyKey, collectionContext('playlistBookmarks')
-  )), ['kept', 'unsent'])
+  assert.deepEqual(ids(await decrypt('playlistBookmarks', server.collections.get('playlistBookmarks').payload)), ['kept', 'unsent'])
 })
 
 for (const lost of [2, 5]) {
   test(`the first of ${lost} lost uploads based on the same revision can be the one the server saved`, async () => {
-    const server = encryptedSyncServer({ writeReceipts: true })
-    const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond: server.respond })
+    const server = encryptedSyncServer({ capabilities: { write_receipts: 1 } })
+    const b = await fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond: server.respond })
     let delayedUpload = null
     let lostUploads = 0
-    const a = fixture({ syncServerDeviceId: 'desktop' }, {
+    const a = await fixture({ syncServerDeviceId: 'desktop' }, {
       encrypted: true,
       respond: (url, options) => {
         if (lostUploads > 0 && options.method === 'PUT') {
@@ -2955,7 +2738,7 @@ for (const lost of [2, 5]) {
 test('turning sync off right after an upload keeps the baseline the server acknowledged', async () => {
   const server = encryptedSyncServer()
   let disableAfterUpload = false
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
     respond: async (url, options) => {
       const response = await server.respond(url, options)
@@ -2976,7 +2759,7 @@ test('turning sync off right after an upload keeps the baseline the server ackno
 test('disconnecting while a cancelled sync saves its baselines leaves them cleared', async () => {
   const { respond } = encryptedSyncServer()
   let cancelUpload = null
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
     browser: true,
     respond: (url, options) => {
@@ -2994,15 +2777,14 @@ test('disconnecting while a cancelled sync saves its baselines leaves them clear
   f.network.state = 'online'
   await f.actions.syncWithSyncServer(f.context)
   // Another device adds a subscription, which this sync downloads and applies.
-  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  const b = await fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
   await b.actions.syncWithSyncServer(b.context)
   b.context.rootState.profiles.profileList[0].subscriptions.push({ id: 'UC-elsewhere', name: 'Elsewhere' })
   await b.actions.syncWithSyncServer(b.context)
 
   let release
   let disconnecting
-  let savingBaselines
-  const baselinesSaving = new Promise(resolve => { savingBaselines = resolve })
+  const { promise: baselinesSaving, resolve: savingBaselines } = Promise.withResolvers()
   const dispatch = f.context.dispatch
   f.context.dispatch = async (action, value, options) => {
     // The cancelled sync saves its baselines while the user disconnects.
@@ -3033,10 +2815,9 @@ test('disconnecting while a cancelled sync saves its baselines leaves them clear
 })
 
 test('a sync does not start when another window replaced the account it has not heard of yet', async () => {
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-window-token' })
-      .map(([_id, value]) => ({ _id, value })),
+    savedSettings: settings => ({ ...settings, syncServerToken: 'other-window-token' }),
   })
   assert.equal(await f.actions.syncWithSyncServer(f.context), null)
   assert.deepEqual(f.requests, [])
@@ -3045,10 +2826,9 @@ test('a sync does not start when another window replaced the account it has not 
 test('a skipped expiry finishes the sync without signing out the session another window signed in with', async () => {
   // Another window signs in once this sync started.
   let reads = 0
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: reads++ === 0 ? settings.syncServerToken : 'other-window-token' })
-      .map(([_id, value]) => ({ _id, value })),
+    savedSettings: settings => ({ ...settings, syncServerToken: reads++ === 0 ? settings.syncServerToken : 'other-window-token' }),
     respond: url => new URL(url).pathname === '/v1/encrypted_sync' ? new Response('{}', { status: 401 }) : undefined,
   })
   assert.equal(await f.actions.syncWithSyncServer(f.context), null)
@@ -3060,10 +2840,9 @@ test('a skipped expiry finishes the sync without signing out the session another
 test('a sync saves no baselines once another window signed out', async () => {
   // Another window signs out once this sync started, but its settings have not reached this window yet.
   let reads = 0
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: reads++ === 0 ? settings.syncServerToken : '' })
-      .map(([_id, value]) => ({ _id, value })),
+    savedSettings: settings => ({ ...settings, syncServerToken: reads++ === 0 ? settings.syncServerToken : '' }),
   })
   assert.equal(await f.actions.syncWithSyncServer(f.context), null)
   assert.ok(f.requests.some(request => request.url.endsWith('/encrypted_sync/subscriptions')), 'the sync downloaded the collections')
@@ -3075,16 +2854,15 @@ test('a sync saves its baselines after another window changed the password twice
   // The password changes save their tokens once this sync started, which has not heard of them yet.
   const digest = token => createHash('sha256').update(token).digest('hex')
   let reads = 0
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
-    settingsReader: settings => Object.entries(reads++ === 0
+    savedSettings: settings => reads++ === 0
       ? settings
       : {
           ...settings,
           syncServerToken: 'third-token',
           syncServerTokenRotation: JSON.stringify([[digest('saved-token'), digest('second-token')], [digest('second-token'), digest('third-token')]]),
-        })
-      .map(([_id, value]) => ({ _id, value })),
+        },
   })
   assert.notEqual(await f.actions.syncWithSyncServer(f.context), null)
   assert.notEqual(f.settings.syncServerSnapshot, '{}')
@@ -3093,7 +2871,7 @@ test('a sync saves its baselines after another window changed the password twice
 
 test('password changes save which tokens they replaced, and save the new token also when that fails', async () => {
   const digest = token => createHash('sha256').update(token).digest('hex')
-  const f = fixture({}, {
+  const f = await fixture({}, {
     respond: url => new URL(url).pathname === '/health' ? { capabilities: {} } : undefined,
   })
   // Left by another account, whose tokens no longer matter
@@ -3103,8 +2881,7 @@ test('password changes save which tokens they replaced, and save the new token a
   assert.equal(f.settings.syncServerToken, 'third-token')
   assert.equal(f.settings.syncServerTokenRotation, JSON.stringify([[digest('saved-token'), digest('second-token')], [digest('second-token'), digest('third-token')]]))
 
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'updateSyncServerTokenRotation' ? false : dispatch(action, value, options)
+  onDispatch(f, 'updateSyncServerTokenRotation', () => false)
   // The server revoked the previous session.
   assert.equal(await f.actions.replaceSyncServerPasswordToken(f.context, { serverUrl: 'https://sync.example', previousToken: 'third-token', token: 'fourth-token' }), true)
   assert.equal(f.settings.syncServerToken, 'fourth-token')
@@ -3112,10 +2889,9 @@ test('password changes save which tokens they replaced, and save the new token a
 
 test('a rejected earlier session does not sign out the one another window signed in with since', async () => {
   let savedToken = 'saved-token'
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: savedToken })
-      .map(([_id, value]) => ({ _id, value })),
+    savedSettings: settings => ({ ...settings, syncServerToken: savedToken }),
     respond: url => new URL(url).pathname === '/v1/encrypted_sync' ? new Response('{}', { status: 401 }) : undefined,
   })
   // The sync reports the token the server rejected.
@@ -3139,15 +2915,9 @@ test('a rejected earlier session does not sign out the one another window signed
 })
 
 test('a sign-in writes nothing and ends its session when another window signed in meanwhile', async () => {
-  const f = fixture({ syncServerUrl: '', syncServerUsername: '', syncServerToken: '', syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '', syncServerPrivacySalt: '' }, {
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-window-token' })
-      .map(([_id, value]) => ({ _id, value })),
-    respond: url => {
-      const path = new URL(url).pathname
-      if (path === '/health') return { capabilities: { account_sessions: 1 } }
-      if (path === '/v1/account/sessions') return { sessions: [{ id: 'other-login' }, { id: 'refused-login', current: true }] }
-      if (path.startsWith('/v1/account/sessions/')) return new Response(null, { status: 204 })
-    },
+  const f = await fixture({ syncServerUrl: '', syncServerUsername: '', syncServerToken: '', syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '', syncServerPrivacySalt: '' }, {
+    savedSettings: settings => ({ ...settings, syncServerToken: 'other-window-token' }),
+    respond: respondWithSessions({ id: 'other-login' }, { id: 'refused-login', current: true }),
   })
   const saved = { ...f.settings }
   await assert.rejects(f.actions.authenticateSyncServer(f.context, credentials), /Account Changed Elsewhere/)
@@ -3158,9 +2928,8 @@ test('a sign-in writes nothing and ends its session when another window signed i
 
 test('disconnecting after a session ended keeps the account another window signed in with since', async () => {
   let savedToken = 'other-window-token'
-  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-kept'] }) }, {
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: savedToken })
-      .map(([_id, value]) => ({ _id, value })),
+  const f = await fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-kept'] }) }, {
+    savedSettings: settings => ({ ...settings, syncServerToken: savedToken }),
   })
   const saved = { ...f.settings }
   await f.actions.disconnectSyncServer(f.context, { token: 'saved-token' })
@@ -3180,9 +2949,8 @@ test('disconnecting after a session ended keeps the account another window signe
 
 test('a sign-in while connected writes nothing when it cannot sign the earlier account out', async () => {
   const snapshot = JSON.stringify({ subscriptions: ['UC-kept'] })
-  const f = fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSnapshot: snapshot })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  const f = await fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSnapshot: snapshot })
+  onDispatch(f, 'replaceSyncServerToken', () => false)
   await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sign-in on this device/)
   assert.equal(f.settings.syncServerSnapshot, snapshot)
   assert.equal(f.settings.syncServerUsername, 'alice')
@@ -3192,7 +2960,7 @@ test('a sign-in while connected writes nothing when it cannot sign the earlier a
 const confirmedDeletion = { password: 'account-password', account: { url: 'https://sync.example', username: 'alice', token: 'saved-token' } }
 
 test('deleting the account signs out only the session that deleted it', async () => {
-  const f = fixture({}, {
+  const f = await fixture({}, {
     respond: url => new URL(url).pathname === '/v1/account/delete' ? new Response(null, { status: 204 }) : undefined,
   })
   await f.actions.deleteSyncServerAccount(f.context, confirmedDeletion)
@@ -3204,7 +2972,7 @@ test('deleting the account signs out only the session that deleted it', async ()
 
 test('a deletion interrupted by a lost connection keeps the account, and a retry signs out once the server says it is gone', async () => {
   let interrupt = true
-  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-kept'] }) }, {
+  const f = await fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-kept'] }) }, {
     browser: true,
     respond: url => {
       if (new URL(url).pathname !== '/v1/account/delete') return
@@ -3214,10 +2982,7 @@ test('a deletion interrupted by a lost connection keeps the account, and a retry
       throw new TypeError('Failed to fetch')
     },
   })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value) => action === 'disconnectSyncServer'
-    ? f.actions.disconnectSyncServer(f.context, value)
-    : dispatch(action, value)
+  onDispatch(f, 'disconnectSyncServer', value => f.actions.disconnectSyncServer(f.context, value))
   await f.actions.initializeSyncServer(f.context)
   const saved = { ...f.settings }
 
@@ -3238,15 +3003,15 @@ for (const [change, settings] of [
   ['a new account of the same name', {}],
 ]) {
   test(`a confirmed deletion sends nothing once another window signed in to ${change}`, async () => {
-    const f = fixture({ ...settings, syncServerToken: 'other-window-token' })
+    const f = await fixture({ ...settings, syncServerToken: 'other-window-token' })
     await assert.rejects(f.actions.deleteSyncServerAccount(f.context, confirmedDeletion), /Account Changed Elsewhere/)
     await assert.rejects(f.actions.deleteSyncServerOidcAccount(f.context, confirmedDeletion.account), /Account Changed Elsewhere/)
     assert.deepEqual(f.requests, [])
   })
 }
 
-test('a sync address without a scheme uses HTTPS, never HTTP', () => {
-  const { normalizeSyncServerUrl } = fixture()
+test('a sync address without a scheme uses HTTPS, never HTTP', async () => {
+  const { normalizeSyncServerUrl } = await fixture()
   for (const [address, expected] of [
     [' sync.example ', 'https://sync.example'],
     ['localhost:8080/v1', 'https://localhost:8080'],
@@ -3256,16 +3021,10 @@ test('a sync address without a scheme uses HTTPS, never HTTP', () => {
 })
 
 test('a pairing that cannot sign the earlier account out ends the session it was given', async () => {
-  const f = fixture({}, {
-    respond: url => {
-      const path = new URL(url).pathname
-      if (path === '/health') return { capabilities: { account_sessions: 1 } }
-      if (path === '/v1/account/sessions') return { sessions: [{ id: 'paired-login', current: true }] }
-      if (path.startsWith('/v1/account/sessions/')) return new Response(null, { status: 204 })
-    },
+  const f = await fixture({}, {
+    respond: respondWithSessions({ id: 'paired-login', current: true }),
   })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  onDispatch(f, 'replaceSyncServerToken', () => false)
   await assert.rejects(f.actions.completeSyncServerPairing(f.context, {
     serverUrl: 'https://sync.example',
     username: 'bob',
@@ -3281,9 +3040,8 @@ test('a pairing that cannot sign the earlier account out ends the session it was
 
 test('a sign-in whose baseline reset fails keeps them with the account they belong to', async () => {
   const snapshot = JSON.stringify({ subscriptions: ['UC-alice'] })
-  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSnapshot: snapshot, syncServerExpiredSession: JSON.stringify(['https://sync.example', 'alice']) })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'updateSyncServerSnapshot' ? Promise.resolve(false) : dispatch(action, value, options)
+  const f = await fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerSnapshot: snapshot, syncServerExpiredSession: JSON.stringify(['https://sync.example', 'alice']) })
+  onDispatch(f, 'updateSyncServerSnapshot', () => false)
   await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sign-in on this device/)
   // A retry as the other account doesn't resume these baselines.
   assert.equal(f.settings.syncServerUsername, 'alice')
@@ -3291,32 +3049,24 @@ test('a sign-in whose baseline reset fails keeps them with the account they belo
 })
 
 test('a sign-in to another account that reset the baselines resumes nothing later', async () => {
-  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerLastSyncAt: 5, syncServerExpiredSession: JSON.stringify(['https://sync.example', 'alice']) })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'updateSyncServerLastSyncAt' ? Promise.resolve(false) : dispatch(action, value, options)
+  const f = await fixture({ syncServerToken: '', syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '', syncServerLastSyncAt: 5, syncServerExpiredSession: JSON.stringify(['https://sync.example', 'alice']) })
+  onDispatch(f, 'updateSyncServerLastSyncAt', () => false)
   await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sign-in on this device/)
   assert.equal(f.settings.syncServerExpiredSession, '')
 })
 
 test('a sign-in whose account fields could not be saved does not save its token', async () => {
-  const f = fixture({ syncServerToken: '', syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '' })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'updateSyncServerSnapshot' ? Promise.resolve(false) : dispatch(action, value, options)
+  const f = await fixture({ syncServerToken: '', syncServerPrivacyMode: 'unknown', syncServerPrivacyKey: '' })
+  onDispatch(f, 'updateSyncServerSnapshot', () => false)
   await assert.rejects(f.actions.authenticateSyncServer(f.context, { ...credentials, username: 'bob' }), /Could not save the sign-in on this device/)
   assert.equal(f.settings.syncServerToken, '')
 })
 
 test('a pairing whose sign-in could not be saved fails and ends the session it was given', async () => {
-  const f = fixture({ syncServerToken: '' }, {
-    respond: url => {
-      const path = new URL(url).pathname
-      if (path === '/health') return { capabilities: { account_sessions: 1 } }
-      if (path === '/v1/account/sessions') return { sessions: [{ id: 'paired-login', current: true }] }
-      if (path.startsWith('/v1/account/sessions/')) return new Response(null, { status: 204 })
-    },
+  const f = await fixture({ syncServerToken: '' }, {
+    respond: respondWithSessions({ id: 'paired-login', current: true }),
   })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  onDispatch(f, 'replaceSyncServerToken', () => false)
   await assert.rejects(f.actions.completeSyncServerPairing(f.context, {
     serverUrl: 'https://sync.example',
     username: 'bob',
@@ -3332,9 +3082,8 @@ test('a pairing whose sign-in could not be saved fails and ends the session it w
 for (const savedToken of ['', 'other-window-token']) {
   test(`a deleted account goes ${savedToken ? 'after another window signed in to it again' : 'even after its session expired'}, but another account stays`, async () => {
     let savedUsername = 'alice'
-    const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-deleted'] }) }, {
-      settingsReader: settings => Object.entries({ ...settings, syncServerToken: savedToken, syncServerUsername: savedUsername })
-        .map(([_id, value]) => ({ _id, value })),
+    const f = await fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-deleted'] }) }, {
+      savedSettings: settings => ({ ...settings, syncServerToken: savedToken, syncServerUsername: savedUsername }),
     })
     const account = { url: 'https://sync.example', username: 'alice' }
     // Another account signed in and expired meanwhile.
@@ -3351,9 +3100,8 @@ for (const savedToken of ['', 'other-window-token']) {
 
 test('revoking this session disconnects also after another window expired it, but keeps a new sign-in', async () => {
   let savedToken = 'other-window-token'
-  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-kept'] }) }, {
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: savedToken })
-      .map(([_id, value]) => ({ _id, value })),
+  const f = await fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-kept'] }) }, {
+    savedSettings: settings => ({ ...settings, syncServerToken: savedToken }),
   })
   const ended = { token: 'saved-token', account: { url: 'https://sync.example', username: 'alice' } }
   assert.equal(await f.actions.disconnectSyncServer(f.context, ended), false)
@@ -3365,9 +3113,8 @@ test('revoking this session disconnects also after another window expired it, bu
 })
 
 test('deleting the account clears it also when clearing its token could not be saved', async () => {
-  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-deleted'] }) })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  const f = await fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-deleted'] }) })
+  onDispatch(f, 'replaceSyncServerToken', () => false)
   assert.equal(await f.actions.disconnectSyncServer(f.context, {
     token: 'saved-token', account: { url: 'https://sync.example', username: 'alice' }, deleted: true,
   }), true)
@@ -3377,15 +3124,9 @@ test('deleting the account clears it also when clearing its token could not be s
 
 test('a password change saves its new token only while the session that changed it is saved', async () => {
   let savedToken = 'other-window-token'
-  const f = fixture({}, {
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: savedToken })
-      .map(([_id, value]) => ({ _id, value })),
-    respond: url => {
-      const path = new URL(url).pathname
-      if (path === '/health') return { capabilities: { account_sessions: 1 } }
-      if (path === '/v1/account/sessions') return { sessions: [{ id: 'new-password-login', current: true }] }
-      if (path.startsWith('/v1/account/sessions/')) return new Response(null, { status: 204 })
-    },
+  const f = await fixture({}, {
+    savedSettings: settings => ({ ...settings, syncServerToken: savedToken }),
+    respond: respondWithSessions({ id: 'new-password-login', current: true }),
   })
   const change = { serverUrl: 'https://sync.example', previousToken: 'saved-token', token: 'new-password-token' }
   assert.equal(await f.actions.replaceSyncServerPasswordToken(f.context, change), false)
@@ -3398,9 +3139,8 @@ test('a password change saves its new token only while the session that changed 
 })
 
 test('revoking this session clears it also when clearing its token could not be saved', async () => {
-  const f = fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-revoked'] }) })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  const f = await fixture({ syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-revoked'] }) })
+  onDispatch(f, 'replaceSyncServerToken', () => false)
   assert.equal(await f.actions.disconnectSyncServer(f.context, {
     token: 'saved-token', account: { url: 'https://sync.example', username: 'alice' }, revoked: true,
   }), true)
@@ -3409,15 +3149,11 @@ test('revoking this session clears it also when clearing its token could not be 
 })
 
 test('deleting the account finishes when another window signed in to another account meanwhile', async () => {
-  const f = fixture({}, {
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-window-token', syncServerUsername: 'carol' })
-      .map(([_id, value]) => ({ _id, value })),
+  const f = await fixture({}, {
+    savedSettings: settings => ({ ...settings, syncServerToken: 'other-window-token', syncServerUsername: 'carol' }),
     respond: url => new URL(url).pathname === '/v1/account/delete' ? new Response(null, { status: 204 }) : undefined,
   })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'disconnectSyncServer'
-    ? f.actions.disconnectSyncServer(f.context, value)
-    : dispatch(action, value, options)
+  onDispatch(f, 'disconnectSyncServer', value => f.actions.disconnectSyncServer(f.context, value))
   await f.actions.deleteSyncServerAccount(f.context, confirmedDeletion)
   assert.equal(f.context.state.syncServerStatus, 'idle')
   assert.equal(f.settings.syncServerUsername, 'alice')
@@ -3427,11 +3163,10 @@ for (const replacedElsewhere of [false, true]) {
   test(`signing in again after an expiry ${replacedElsewhere ? 'resets the baselines when another account expired in another window meanwhile' : 'resumes the baselines of the account it expired'}`, async () => {
     const server = encryptedSyncServer()
     let savedRecord
-    const f = fixture({}, {
+    const f = await fixture({}, {
       encrypted: true,
       respond: server.respond,
-      settingsReader: settings => Object.entries({ ...settings, ...(savedRecord === undefined ? {} : { syncServerExpiredSession: savedRecord }) })
-        .map(([_id, value]) => ({ _id, value })),
+      savedSettings: settings => ({ ...settings, ...(savedRecord === undefined ? {} : { syncServerExpiredSession: savedRecord }) }),
     })
     await f.actions.syncWithSyncServer(f.context)
     await f.actions.expireSyncServerSession(f.context, 'saved-token')
@@ -3444,22 +3179,16 @@ for (const replacedElsewhere of [false, true]) {
 }
 
 test('a disconnect that could not clear the privacy key is reported as unfinished', async () => {
-  const f = fixture()
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'updateSyncServerPrivacyKey'
-    ? false
-    : dispatch(action, value, options)
+  const f = await fixture()
+  onDispatch(f, 'updateSyncServerPrivacyKey', () => false)
   await assert.rejects(f.actions.disconnectSyncServer(f.context), /Could not sign out of sync/)
   assert.equal(f.settings.syncServerToken, '')
   assert.equal(f.settings.syncServerUsername, '')
 })
 
 test('starting finishes a disconnect that stopped after signing out', async () => {
-  const f = fixture({ syncServerToken: '', syncServerUsername: '', syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-left'] }) })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'disconnectSyncServer'
-    ? f.actions.disconnectSyncServer(f.context, value)
-    : dispatch(action, value, options)
+  const f = await fixture({ syncServerToken: '', syncServerUsername: '', syncServerSnapshot: JSON.stringify({ subscriptions: ['UC-left'] }) })
+  onDispatch(f, 'disconnectSyncServer', value => f.actions.disconnectSyncServer(f.context, value))
   await f.actions.initializeSyncServer(f.context)
   assert.equal(f.settings.syncServerPrivacyKey, '')
   assert.equal(f.settings.syncServerPrivacyMode, 'unknown')
@@ -3468,23 +3197,19 @@ test('starting finishes a disconnect that stopped after signing out', async () =
 })
 
 test('starting keeps an account another window signed in to before it could finish a disconnect', async () => {
-  const f = fixture({ syncServerToken: '', syncServerUsername: '' }, {
+  const f = await fixture({ syncServerToken: '', syncServerUsername: '' }, {
     // Saved by the other window, which this one has not heard of yet
-    settingsReader: settings => Object.entries({ ...settings, syncServerToken: 'other-token', syncServerUsername: 'bob' })
-      .map(([_id, value]) => ({ _id, value })),
+    savedSettings: settings => ({ ...settings, syncServerToken: 'other-token', syncServerUsername: 'bob' }),
   })
   const key = f.settings.syncServerPrivacyKey
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'disconnectSyncServer'
-    ? f.actions.disconnectSyncServer(f.context, value)
-    : dispatch(action, value, options)
+  onDispatch(f, 'disconnectSyncServer', value => f.actions.disconnectSyncServer(f.context, value))
   await f.actions.initializeSyncServer(f.context)
   assert.equal(f.settings.syncServerPrivacyKey, key)
   assert.equal(f.settings.syncServerPrivacyMode, 'enhanced')
 })
 
 test('starting keeps an expired session to sign in again', async () => {
-  const f = fixture({ syncServerToken: '', syncServerExpiredSession: JSON.stringify(['https://sync.example', 'alice']) })
+  const f = await fixture({ syncServerToken: '', syncServerExpiredSession: JSON.stringify(['https://sync.example', 'alice']) })
   const key = f.settings.syncServerPrivacyKey
   await f.actions.initializeSyncServer(f.context)
   assert.equal(f.settings.syncServerPrivacyKey, key)
@@ -3493,19 +3218,17 @@ test('starting keeps an expired session to sign in again', async () => {
 
 test('a disconnect whose sign-out could not be saved keeps the baselines of the signed-in account', async () => {
   const snapshot = JSON.stringify({ subscriptions: ['UC-kept'] })
-  const f = fixture({ syncServerSnapshot: snapshot })
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value, options) => action === 'replaceSyncServerToken' ? Promise.resolve(false) : dispatch(action, value, options)
+  const f = await fixture({ syncServerSnapshot: snapshot })
+  onDispatch(f, 'replaceSyncServerToken', () => false)
   await assert.rejects(f.actions.disconnectSyncServer(f.context), /Could not sign out of sync/)
   assert.equal(f.settings.syncServerSnapshot, snapshot)
   assert.equal(f.settings.syncServerUsername, 'alice')
 })
 
 test('disconnecting does not wait for a sync the startup hold blocks', async () => {
-  let releaseHold
-  const held = new Promise(resolve => { releaseHold = resolve })
+  const { promise: held, resolve: releaseHold } = Promise.withResolvers()
   let holding = true
-  const f = fixture({}, { encrypted: true, syncServerHold: () => holding ? held : undefined })
+  const f = await fixture({}, { encrypted: true, syncServerHold: () => holding ? held : undefined })
   // Sync now waits for the restored-device check, which has not finished yet.
   const syncing = f.actions.syncWithSyncServer(f.context)
   for (let i = 0; i < 20; i++) await Promise.resolve()
@@ -3522,10 +3245,9 @@ test('disconnecting does not wait for a sync the startup hold blocks', async () 
 })
 
 test('a sync requested for one account does not sync another that signed in while it waited', async () => {
-  let releaseHold
   let holding = true
-  const held = new Promise(resolve => { releaseHold = resolve })
-  const f = fixture({}, { encrypted: true, syncServerHold: () => holding ? held : undefined })
+  const { promise: held, resolve: releaseHold } = Promise.withResolvers()
+  const f = await fixture({}, { encrypted: true, syncServerHold: () => holding ? held : undefined })
   const syncing = f.actions.syncWithSyncServer(f.context)
   for (let i = 0; i < 20; i++) await Promise.resolve()
   // Another window signs in to another account meanwhile.
@@ -3538,13 +3260,11 @@ test('a sync requested for one account does not sync another that signed in whil
 
 test('an encrypted sync whose second profile fails to save keeps the download the main profile saved in the baseline', async () => {
   const { collections, respond } = encryptedSyncServer()
-  const a = fixture({ syncServerDeviceId: 'desktop' }, { encrypted: true, respond })
-  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  const a = await fixture({ syncServerDeviceId: 'desktop' }, { encrypted: true, respond })
+  const b = await fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
   const profiles = a.context.rootState.profiles.profileList
   const ids = list => Array.from(list, channel => channel.id).sort()
-  const remote = async () => ids(await privacy.decryptSyncDocument(
-    collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
-  ))
+  const remote = async () => ids(await decrypt('subscriptions', collections.get('subscriptions').payload))
   profiles.push({ _id: 'second', subscriptions: [{ id: 'UC-gone', name: 'Gone' }] })
   profiles[0].subscriptions.push({ id: 'UC-gone', name: 'Gone' })
   await a.actions.syncWithSyncServer(a.context)
@@ -3589,14 +3309,12 @@ test('an encrypted conflict retry whose second profile fails to save keeps the r
     }
     return server.respond(url, options)
   }
-  const a = fixture({ syncServerDeviceId: 'desktop' }, { encrypted: true, respond })
-  const b = fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
+  const a = await fixture({ syncServerDeviceId: 'desktop' }, { encrypted: true, respond })
+  const b = await fixture({ syncServerDeviceId: 'phone' }, { encrypted: true, respond })
   const profiles = a.context.rootState.profiles.profileList
   const phone = () => b.context.rootState.profiles.profileList[0]
   const ids = list => Array.from(list, channel => channel.id).sort()
-  const remote = async () => ids(await privacy.decryptSyncDocument(
-    collections.get('subscriptions').payload, a.settings.syncServerPrivacyKey, collectionContext('subscriptions')
-  ))
+  const remote = async () => ids(await decrypt('subscriptions', collections.get('subscriptions').payload))
   profiles.push({ _id: 'second', subscriptions: [{ id: 'UC-gone', name: 'Gone' }] })
   profiles[0].subscriptions.push({ id: 'UC-gone', name: 'Gone' })
   await a.actions.syncWithSyncServer(a.context)
@@ -3633,7 +3351,7 @@ test('a legacy sync cancelled while retrying another profile keeps the merge the
   const remote = new Map([['private-channel', { id: 'private-channel', name: 'Private subscription' }]])
   let cancelRetry = null
   let reads = 0
-  const f = fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '' }, {
+  const f = await fixture({ syncServerPrivacyMode: 'legacy', syncServerPrivacyKey: '' }, {
     browser: true,
     respond: (url, options) => {
       const path = new URL(url).pathname
@@ -3672,7 +3390,7 @@ test('a legacy sync cancelled while retrying another profile keeps the merge the
   const dispatch = f.context.dispatch
   f.context.dispatch = async (action, value, options) => {
     const saved = await dispatch(action, value, options)
-    if (action === 'updateProfileSubscriptionsFromSync' && value.profileId === 'main') {
+    if (action === 'updateProfileSubscriptionsFromSync' && value.profileId === MAIN_PROFILE_ID) {
       profiles[1].subscriptions = []
     }
     return saved
@@ -3701,33 +3419,17 @@ for (const [scenario, desktopKeys, phoneKeys] of [
   ['different theme defaults and orders', ['autoplayVideos'], ['autoplayVideos']],
 ]) {
   test(`two devices with ${scenario} settle after live notifications`, async () => {
-    const collections = new Map()
     const writes = []
     const documents = []
-    const respond = async (url, options) => {
-      const path = new URL(url).pathname
-      if (path === '/health') return { capabilities: { encrypted_sync: 1, live_sync: 1 } }
-      if (path === '/v1/encrypted_sync') {
-        return {
-          collections: [...collections].map(([collection, entry]) => ({ collection, revision: entry.revision })),
-          legacy_data: false,
-        }
-      }
-      if (path === '/v1/encrypted_sync/events') return []
-      if (path.startsWith('/v1/encrypted_sync/')) {
-        const collection = path.split('/').at(-1)
-        if (options.method === 'PUT') {
-          const body = JSON.parse(options.body)
-          writes.push(collection)
-          documents.push(await privacy.decryptSyncDocument(body.payload, Buffer.alloc(32, 1).toString('base64'), collectionContext(collection)))
-          collections.set(collection, { revision: body.revision + 1, payload: body.payload })
-        }
-        return collections.get(collection) ?? { revision: 0, payload: null }
-      }
-    }
+    const { collections, respond } = encryptedSyncServer({
+      onPut: async (collection, payload) => {
+        writes.push(collection)
+        documents.push(await decrypt(collection, payload))
+      },
+    })
     const settings = { syncServerSyncSubscriptions: false, syncServerSyncSettings: true, autoplayVideos: true, baseTheme: 'dark' }
-    const a = fixture({ ...settings, syncServerDeviceId: 'desktop' }, { encrypted: true, respond, syncableSettingKeys: desktopKeys })
-    const b = fixture({ ...settings, syncServerDeviceId: 'phone' }, { encrypted: true, respond, syncableSettingKeys: phoneKeys })
+    const a = await fixture({ ...settings, syncServerDeviceId: 'desktop' }, { encrypted: true, respond, syncableSettingKeys: desktopKeys })
+    const b = await fixture({ ...settings, syncServerDeviceId: 'phone' }, { encrypted: true, respond, syncableSettingKeys: phoneKeys })
     if (scenario === 'different theme defaults and orders') {
       const themes = normalizeCustomThemes([
         { ...DEFAULT_CUSTOM_THEME, id: 'youtube', name: 'YouTube Web Dark' },
@@ -3742,7 +3444,7 @@ for (const [scenario, desktopKeys, phoneKeys] of [
       const received = { key: CUSTOM_THEMES_SYNC_KEY, value: phoneThemes, updatedAt: 10 }
       collections.set('settings', {
         revision: 1,
-        payload: await privacy.encryptSyncDocument([received], a.settings.syncServerPrivacyKey, a.settings.syncServerPrivacySalt, collectionContext('settings')),
+        payload: await encrypt('settings', [received]),
       })
       for (const f of [a, b]) {
         f.settings.syncServerSnapshot = JSON.stringify({ settings: { [CUSTOM_THEMES_SYNC_KEY]: received } })
@@ -3760,10 +3462,10 @@ for (const [scenario, desktopKeys, phoneKeys] of [
     await b.actions.syncWithSyncServer(b.context)
     // A peer can serialize the same entries in another order. Do not echo it.
     const saved = collections.get('settings')
-    const reordered = (await privacy.decryptSyncDocument(saved.payload, a.settings.syncServerPrivacyKey, collectionContext('settings'))).reverse()
+    const reordered = (await decrypt('settings', saved.payload)).reverse()
     collections.set('settings', {
       revision: saved.revision + 1,
-      payload: await privacy.encryptSyncDocument(reordered, a.settings.syncServerPrivacyKey, a.settings.syncServerPrivacySalt, collectionContext('settings')),
+      payload: await encrypt('settings', reordered),
     })
     writes.length = 0
     for (let notification = 0; notification < 4; notification++) {
@@ -3787,18 +3489,16 @@ for (const [scenario, desktopKeys, phoneKeys] of [
 
 test('a user edit during remote collection application schedules a follow-up upload', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const f = liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
+  const f = await liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
   f.context.rootState.syncServer = f.context.state
   await f.actions.syncWithSyncServer(f.context)
-  const remote = await privacy.decryptSyncDocument(f.collections.get('settings').payload, f.settings.syncServerPrivacyKey, collectionContext('settings'))
+  const remote = await decrypt('settings', f.collections.get('settings').payload)
   const entry = remote.find(entry => entry.key === 'autoplayVideos')
   entry.value = false
   entry.updatedAt = Date.now() + 1000
-  f.collections.set('settings', { revision: 2, payload: await privacy.encryptSyncDocument(remote, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('settings')) })
-  let releaseRemote
-  let reachedRemote
-  const blocked = new Promise(resolve => { releaseRemote = resolve })
-  const reached = new Promise(resolve => { reachedRemote = resolve })
+  f.collections.set('settings', { revision: 2, payload: await encrypt('settings', remote) })
+  const { promise: blocked, resolve: releaseRemote } = Promise.withResolvers()
+  const { promise: reached, resolve: reachedRemote } = Promise.withResolvers()
   const dispatch = f.context.dispatch
   f.context.dispatch = async (...args) => {
     const result = await dispatch(...args)
@@ -3823,12 +3523,12 @@ test('a user edit during remote collection application schedules a follow-up upl
   assert.ok(f.dispatched.some(([action, options]) => action === 'syncWithSyncServer' && options.automatic && !options.remoteOnly))
   await f.actions.syncWithSyncServer(f.context, { automatic: true })
   assert.ok(f.requests.some(request => request.method === 'PUT' && request.url.endsWith('/encrypted_sync/settings')))
-  const saved = await privacy.decryptSyncDocument(f.collections.get('settings').payload, f.settings.syncServerPrivacyKey, collectionContext('settings'))
+  const saved = await decrypt('settings', f.collections.get('settings').payload)
   assert.equal(saved.find(entry => entry.key === 'autoplayVideos').value, true)
 })
 
 test('a non-sync operation does not leave a stale follow-up sync request', async () => {
-  const f = liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
+  const f = await liveFixture({ syncServerSyncSettings: true, autoplayVideos: true })
   f.context.rootState.syncServer = f.context.state
   f.context.commit('setSyncServerStatus', 'syncing')
   f.actions.scheduleSyncServer(f.context, 'settings')
@@ -3839,7 +3539,7 @@ test('a non-sync operation does not leave a stale follow-up sync request', async
 
 for (const syncServerPrivacyMode of ['enhanced', 'legacy']) {
   test(`manual sync rejects an encryption downgrade with a saved key in ${syncServerPrivacyMode} mode`, async () => {
-    const f = fixture({ syncServerPrivacyMode })
+    const f = await fixture({ syncServerPrivacyMode })
     await assert.rejects(f.actions.syncWithSyncServer(f.context), /server no longer supports it/)
     assert.ok(f.requests.every(request => request.url.endsWith('/health')))
   })
@@ -3849,7 +3549,7 @@ test('activity refresh shares an in-flight download and retries after failure', 
   let fail = true
   let release
   let pending = new Promise(resolve => { release = resolve })
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
     respond: async url => {
       if (new URL(url).pathname !== '/v1/encrypted_sync/events') return
@@ -3877,7 +3577,7 @@ for (const [syncServerUrl, syncServerUsername, syncServerDeviceId] of [
 ]) {
   test(`activity cutoffs persist in the settings datastore for ${syncServerUrl} and ${syncServerUsername}`, async () => {
     const database = memoryDatastore('settings')
-    const f = fixture({ syncServerUrl, syncServerUsername, syncServerDeviceId })
+    const f = await fixture({ syncServerUrl, syncServerUsername, syncServerDeviceId })
     const dispatch = f.context.dispatch
     f.context.dispatch = async (action, value) => {
       if (action === 'updateSyncServerActivityClearedThrough') {
@@ -3897,29 +3597,21 @@ for (const [syncServerUrl, syncServerUsername, syncServerDeviceId] of [
 }
 
 test('cleared activity stays hidden after reauthentication while newer activity remains visible', async () => {
-  let events = []
-  const f = fixture({ syncServerDeviceId: 'laptop' }, {
+  const events = [await syncEvent('0001', settingActivity), await syncEvent('0002', settingActivity)]
+  const f = await fixture({ syncServerDeviceId: 'laptop' }, {
     encrypted: true,
     respond: url => {
       if (new URL(url).pathname === '/v1/encrypted_sync/events') return events
     }
   })
-  const payload = await privacy.encryptSyncDocument({
-    version: 1, type: 'activity', deviceName: 'Laptop', changes: [{ key: 'autoplayVideos', value: true }],
-  }, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, privacy.SYNC_EVENT_CONTEXT)
-  const event = id => ({ id, recipient: '', payload, created_at: Date.now(), expires_at: Date.now() + 60000 })
-  events = [event('0001'), event('0002')]
   await f.actions.refreshSyncServerEvents(f.context)
   await f.actions.clearSyncServerActivity(f.context)
   assert.equal(f.context.state.syncServerActivity.length, 0)
   assert.ok(f.dispatched.some(([action]) => action === 'updateSyncServerActivityClearedThrough'))
   assert.equal(f.requests.some(request => request.method !== 'GET'), false)
-  const dispatch = f.context.dispatch
-  f.context.dispatch = (action, value) => action === 'initializeSyncServer'
-    ? Promise.resolve()
-    : dispatch(action, value)
+  onDispatch(f, 'initializeSyncServer', () => {})
   await f.actions.applySyncServerToken(f.context)
-  events.push(event('0003'))
+  events.push(await syncEvent('0003', settingActivity))
   await f.actions.refreshSyncServerEvents(f.context)
   assert.deepEqual(Array.from(f.context.state.syncServerActivity, entry => entry.id), ['0003:0'])
 
@@ -3930,9 +3622,9 @@ test('cleared activity stays hidden after reauthentication while newer activity 
 })
 
 test('a download already in flight cannot restore cleared activity', async () => {
-  let release
-  const pending = new Promise(resolve => { release = resolve })
-  const f = fixture({}, {
+  const events = [await syncEvent('0001', settingActivity), await syncEvent('0002', settingActivity)]
+  const { promise: pending, resolve: release } = Promise.withResolvers()
+  const f = await fixture({}, {
     respond: async url => {
       if (new URL(url).pathname === '/v1/encrypted_sync/events') {
         await pending
@@ -3940,12 +3632,6 @@ test('a download already in flight cannot restore cleared activity', async () =>
       }
     }
   })
-  const payload = await privacy.encryptSyncDocument({
-    version: 1, type: 'activity', deviceName: 'Laptop', changes: [{ key: 'autoplayVideos', value: true }],
-  }, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, privacy.SYNC_EVENT_CONTEXT)
-  const events = ['0001', '0002'].map(id => ({
-    id, recipient: '', payload, created_at: Date.now(), expires_at: Date.now() + 60000,
-  }))
   f.context.commit('setSyncServerActivity', [{ id: '0001:0', createdAt: Date.now() }])
   const refreshing = f.actions.refreshSyncServerEvents(f.context)
   await f.actions.clearSyncServerActivity(f.context)
@@ -3955,11 +3641,10 @@ test('a download already in flight cannot restore cleared activity', async () =>
 })
 
 test('an in-flight activity refresh cannot commit after the username changes before the token', async () => {
-  let release
-  let downloadStarted
-  const pending = new Promise(resolve => { release = resolve })
-  const started = new Promise(resolve => { downloadStarted = resolve })
-  const f = fixture({ syncServerDeviceId: 'laptop' }, {
+  const events = [await syncEvent('0001', settingActivity)]
+  const { promise: pending, resolve: release } = Promise.withResolvers()
+  const { promise: started, resolve: downloadStarted } = Promise.withResolvers()
+  const f = await fixture({ syncServerDeviceId: 'laptop' }, {
     respond: async url => {
       if (new URL(url).pathname === '/v1/encrypted_sync/events') {
         downloadStarted()
@@ -3968,10 +3653,6 @@ test('an in-flight activity refresh cannot commit after the username changes bef
       }
     }
   })
-  const payload = await privacy.encryptSyncDocument({
-    version: 1, type: 'activity', deviceName: 'Laptop', changes: [{ key: 'autoplayVideos', value: true }],
-  }, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, privacy.SYNC_EVENT_CONTEXT)
-  const events = [{ id: '0001', recipient: '', payload, created_at: Date.now(), expires_at: Date.now() + 60000 }]
   const accountKey = JSON.stringify([f.settings.syncServerUrl, 'alice', 'laptop']).replaceAll('.', '\\u002e')
   f.settings.syncServerActivityClearedThrough = { [accountKey]: '0001' }
 
@@ -3986,7 +3667,7 @@ test('an in-flight activity refresh cannot commit after the username changes bef
 })
 
 test('failed persistence leaves activity available to retry clearing', async () => {
-  const f = fixture()
+  const f = await fixture()
   f.context.commit('setSyncServerActivity', [{ id: '0001:0', createdAt: Date.now() }])
   f.context.dispatch = async () => { throw new Error('Disk full') }
   await assert.rejects(f.actions.clearSyncServerActivity(f.context), /Disk full/)
@@ -3995,11 +3676,8 @@ test('failed persistence leaves activity available to retry clearing', async () 
 
 for (const refreshAction of ['refreshSyncServerEvents', 'refreshSyncServerDevices']) {
   test(`failure of ${refreshAction} cannot turn a saved library sync into an error`, async () => {
-    const f = liveFixture()
-    const originalDispatch = f.context.dispatch
-    f.context.dispatch = (action, ...args) => action === refreshAction
-      ? Promise.reject(new Error('Account metadata unavailable'))
-      : originalDispatch(action, ...args)
+    const f = await liveFixture()
+    onDispatch(f, refreshAction, () => Promise.reject(new Error('Account metadata unavailable')))
     await f.actions.syncWithSyncServer(f.context)
     await new Promise(resolve => setImmediate(resolve))
     assert.equal(f.context.state.syncServerStatus, 'success')
@@ -4010,7 +3688,7 @@ for (const refreshAction of ['refreshSyncServerEvents', 'refreshSyncServerDevice
 
 test('background activity skips another renderer download while explicit refresh waits for the lock', async () => {
   const lockOptions = []
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
     locks: {
       request(name, options, callback) {
@@ -4029,7 +3707,7 @@ test('background activity skips another renderer download while explicit refresh
 
 test('the live listener retries failed message refresh independently of completed library sync', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
-  const f = liveFixture()
+  const f = await liveFixture()
   const dispatch = f.context.dispatch
   let refreshes = 0
   f.context.dispatch = (action, value) => {
@@ -4048,7 +3726,7 @@ test('the live listener retries failed message refresh independently of complete
 })
 
 test('an explicit activity refresh still downloads when a concurrent background refresh skipped a busy renderer', async () => {
-  const f = fixture({}, {
+  const f = await fixture({}, {
     encrypted: true,
     locks: {
       async request(name, options, callback) {
@@ -4066,17 +3744,14 @@ test('an explicit activity refresh still downloads when a concurrent background 
 
 test('a new live device message is delivered after an older activity response finishes', { timeout: 10_000 }, async () => {
   const recipient = 'test-device'
-  let releaseOldResponse
-  const oldResponse = new Promise(resolve => { releaseOldResponse = resolve })
-  let firstStarted
-  const started = new Promise(resolve => { firstStarted = resolve })
-  let notified
-  const notification = new Promise(resolve => { notified = resolve })
-  let syncFinished
-  const synced = new Promise(resolve => { syncFinished = resolve })
+  const event = await syncEvent('request', videoRequest(recipient, 12))
+  const { promise: oldResponse, resolve: releaseOldResponse } = Promise.withResolvers()
+  const { promise: started, resolve: firstStarted } = Promise.withResolvers()
+  const { promise: notification, resolve: notified } = Promise.withResolvers()
+  const { promise: synced, resolve: syncFinished } = Promise.withResolvers()
   let downloads = 0
   const opened = []
-  const f = fixture({ syncServerDeviceId: recipient }, {
+  const f = await fixture({ syncServerDeviceId: recipient }, {
     encrypted: true,
     desktopTabs: {
       async create(route) {
@@ -4100,18 +3775,9 @@ test('a new live device message is delivered after an older activity response fi
       }
       // Delivery can take longer than a short fixed assertion delay.
       await new Promise(resolve => setTimeout(resolve, 150))
-      return [{ id: 'new-message', recipient, payload, created_at: Date.now(), expires_at: Date.now() + 60000 }]
+      return [event]
     },
   })
-  const payload = await privacy.encryptSyncDocument({
-    version: 1,
-    type: 'openVideo',
-    recipient,
-    videoId: 'jNQXAC9IVRw',
-    title: 'Local fixture',
-    position: 12,
-    expiresAt: Date.now() + 60000,
-  }, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, privacy.SYNC_EVENT_CONTEXT)
   const dispatch = f.context.dispatch
   f.context.dispatch = async (action, value) => {
     if (action === 'refreshSyncServerEvents') return f.actions.refreshSyncServerEvents(f.context, value)
@@ -4140,29 +3806,21 @@ test('a new live device message is delivered after an older activity response fi
 
 test('a device request replayed under new event ids opens only once', async () => {
   const recipient = 'test-device'
+  const event = await syncEvent('request', videoRequest(recipient))
   const opened = []
   const acknowledged = []
   let ids = ['first', 'second']
-  const f = fixture({ syncServerDeviceId: recipient }, {
+  const f = await fixture({ syncServerDeviceId: recipient }, {
     encrypted: true,
     desktopTabs: { async create({ route }) { opened.push(route); return true } },
     respond: (url, options) => {
       const path = new URL(url).pathname
       if (options?.method === 'DELETE') acknowledged.push(path)
       return path === '/v1/encrypted_sync/events'
-        ? ids.map(id => ({ id, recipient, payload, created_at: Date.now(), expires_at: Date.now() + 60000 }))
+        ? ids.map(id => ({ ...event, id }))
         : undefined
     },
   })
-  const payload = await privacy.encryptSyncDocument({
-    version: 1,
-    type: 'openVideo',
-    recipient,
-    videoId: 'jNQXAC9IVRw',
-    title: 'Video',
-    position: 0,
-    expiresAt: Date.now() + 60000,
-  }, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, privacy.SYNC_EVENT_CONTEXT)
   await f.actions.refreshSyncServerEvents(f.context)
   ids = ['third']
   await f.actions.refreshSyncServerEvents(f.context)
@@ -4172,12 +3830,13 @@ test('a device request replayed under new event ids opens only once', async () =
 
 test('a device request opens only after its receipt is saved', async () => {
   const recipient = 'test-device'
+  const event = await syncEvent('request', videoRequest(recipient))
   const opened = []
   const acknowledged = []
   const stored = new Map()
   let quotaExceeded = true
   let failOpen = false
-  const f = fixture({ syncServerDeviceId: recipient }, {
+  const f = await fixture({ syncServerDeviceId: recipient }, {
     encrypted: true,
     desktopTabs: { async create({ route }) { if (failOpen) return false; opened.push(route); return true } },
     receiptStorage: {
@@ -4191,19 +3850,10 @@ test('a device request opens only after its receipt is saved', async () => {
       const path = new URL(url).pathname
       if (options?.method === 'DELETE') acknowledged.push(path)
       return path === '/v1/encrypted_sync/events'
-        ? [{ id: 'event', recipient, payload, created_at: Date.now(), expires_at: Date.now() + 60000 }]
+        ? [event]
         : undefined
     },
   })
-  const payload = await privacy.encryptSyncDocument({
-    version: 1,
-    type: 'openVideo',
-    recipient,
-    videoId: 'jNQXAC9IVRw',
-    title: 'Video',
-    position: 0,
-    expiresAt: Date.now() + 60000,
-  }, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, privacy.SYNC_EVENT_CONTEXT)
   // A receipt that cannot be saved would let the next refresh open the video again
   await f.actions.refreshSyncServerEvents(f.context).catch(() => {})
   assert.deepEqual(opened, [])
@@ -4232,7 +3882,7 @@ for (const conflict of [false, true]) {
     let remote = sessions.removeSyncSession(previous, deviceId, 'mobile', { revokedAccountSessionId: 'old-login' })
     let revision = 1
     let puts = 0
-    const f = fixture({
+    const f = await fixture({
       syncServerDeviceId: deviceId,
       syncServerSyncSubscriptions: false,
       syncServerSyncSessions: true,
@@ -4254,10 +3904,10 @@ for (const conflict of [false, true]) {
             }
             return new Response('Retry', { status: conflict ? 409 : 503 })
           }
-          remote = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext('sessionsV2'))
+          remote = await decrypt('sessionsV2', JSON.parse(options.body).payload)
           revision++
         }
-        return { revision, payload: await privacy.encryptSyncDocument(remote, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('sessionsV2')) }
+        return { revision, payload: await encrypt('sessionsV2', remote) }
       }
     })
     if (!conflict) {
@@ -4299,7 +3949,7 @@ for (const platform of ['mobile', 'desktop']) {
       let revision = 1
       let reads = 0
       let puts = 0
-      const f = fixture({
+      const f = await fixture({
         syncServerDeviceId: deviceId,
         syncServerSyncSubscriptions: false,
         syncServerSyncSessions: true,
@@ -4322,10 +3972,10 @@ for (const platform of ['mobile', 'desktop']) {
           if (!url.endsWith('/v1/encrypted_sync/sessionsV2')) return undefined
           if (options.method === 'PUT') {
             puts++
-            remote = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext('sessionsV2'))
+            remote = await decrypt('sessionsV2', JSON.parse(options.body).payload)
             revision++
           }
-          return { revision, payload: await privacy.encryptSyncDocument(remote, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('sessionsV2')) }
+          return { revision, payload: await encrypt('sessionsV2', remote) }
         }
       })
       if (['ambiguous', 'missing', 'wrong-device'].includes(login)) {
@@ -4352,7 +4002,7 @@ test('a reclamation conflict rechecks login identity against refreshed revocatio
   let puts = 0
   let reads = 0
   const baseline = structuredClone(remote)
-  const f = fixture({
+  const f = await fixture({
     syncServerDeviceId: deviceId,
     syncServerSyncSubscriptions: false,
     syncServerSyncSessions: true,
@@ -4373,10 +4023,10 @@ test('a reclamation conflict rechecks login identity against refreshed revocatio
           revision++
           return new Response('Conflict', { status: 409 })
         }
-        remote = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext('sessionsV2'))
+        remote = await decrypt('sessionsV2', JSON.parse(options.body).payload)
         revision++
       }
-      return { revision, payload: await privacy.encryptSyncDocument(remote, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('sessionsV2')) }
+      return { revision, payload: await encrypt('sessionsV2', remote) }
     },
   })
   await assert.rejects(f.actions.syncWithSyncServer(f.context), /Tab Sync Revocation Pending/)
@@ -4403,7 +4053,7 @@ for (const initiallyEmpty of [false, true]) {
     let revision = 1
     let puts = 0
     const local = [original, newlyOpened]
-    const f = fixture({
+    const f = await fixture({
       syncServerDeviceId: deviceId,
       syncServerSyncSubscriptions: true,
       syncServerSyncSessions: true
@@ -4425,10 +4075,10 @@ for (const initiallyEmpty of [false, true]) {
         if (!url.endsWith('/v1/encrypted_sync/sessionsV2')) return undefined
         if (options.method === 'PUT') {
           puts++
-          remote = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext('sessionsV2'))
+          remote = await decrypt('sessionsV2', JSON.parse(options.body).payload)
           revision++
         }
-        return { revision, payload: await privacy.encryptSyncDocument(remote, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('sessionsV2')) }
+        return { revision, payload: await encrypt('sessionsV2', remote) }
       }
     })
     const cleaned = structuredClone(remote)
@@ -4437,7 +4087,7 @@ for (const initiallyEmpty of [false, true]) {
     assert.ok(f.commits.some(([name, value]) => name === 'setSyncServerError' && value === 'Settings.Sync Settings.Tab Sync Revocation Pending'))
     const subscriptionUpload = f.requests.find(request => request.method === 'PUT' && request.url.endsWith('/v1/encrypted_sync/subscriptions'))
     assert.ok(subscriptionUpload)
-    const subscriptions = await privacy.decryptSyncDocument(JSON.parse(subscriptionUpload.body).payload, f.settings.syncServerPrivacyKey, collectionContext('subscriptions'))
+    const subscriptions = await decrypt('subscriptions', JSON.parse(subscriptionUpload.body).payload)
     assert.equal(subscriptions[0].id, 'private-channel')
     assert.equal(puts, 0)
     assert.deepEqual(remote, cleaned)
@@ -4459,32 +4109,25 @@ for (const initiallyEmpty of [false, true]) {
   })
 }
 
+const { computed: { startTimeSeconds }, methods: { checkIfTimestamp, consumeTimestamp, handleVideoLoaded, startPlaybackHistory } } = await loadWatch({
+  process: { env: { IS_CAPACITOR: true, IS_ELECTRON: false, IS_ANDROID: true, IS_NATIVE: true } },
+})
 for (const rememberHistory of [false, true]) {
   for (const position of [0, 125.75]) {
     test(`received video resumes at the transferred position ${position} instead of stale history (remember history: ${rememberHistory})`, async () => {
       const recipient = 'test-device'
+      const event = await syncEvent('request', videoRequest(recipient, position))
       const opened = []
-      const f = fixture({ syncServerDeviceId: recipient }, {
+      const f = await fixture({ syncServerDeviceId: recipient }, {
         encrypted: true,
         desktopTabs: { async create({ route }) { opened.push(route); return true } },
         respond: url => new URL(url).pathname === '/v1/encrypted_sync/events'
-          ? [{ id: 'handoff', recipient, payload, created_at: Date.now(), expires_at: Date.now() + 60000 }]
+          ? [event]
           : undefined,
       })
-      const payload = await privacy.encryptSyncDocument({
-        version: 1,
-        type: 'openVideo',
-        recipient,
-        videoId: 'jNQXAC9IVRw',
-        title: 'Video',
-        position,
-        expiresAt: Date.now() + 60000,
-      }, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, privacy.SYNC_EVENT_CONTEXT)
       await f.actions.refreshSyncServerEvents(f.context)
       assert.equal(opened.length, 1)
 
-      const checkTimestamp = vm.runInNewContext(`({ ${watchMembers('checkIfTimestamp')} }).checkIfTimestamp`)
-      const startTime = vm.runInNewContext(`({ ${watchMembers('startTimeSeconds')} }).startTimeSeconds`)
       const watch = {
         tabRoute: { query: Object.fromEntries(new URL(opened[0], 'https://localhost').searchParams) },
         isLoading: false,
@@ -4496,11 +4139,8 @@ for (const rememberHistory of [false, true]) {
         historyEntryExists: true,
         historyEntry: { watchProgress: 30 },
       }
-      checkTimestamp.call(watch)
-      assert.equal(startTime.call(watch), Math.floor(position))
-      const consumeTimestamp = vm.runInNewContext(`({ ${watchMembers('consumeTimestamp')} }).consumeTimestamp`)
-      const loaded = vm.runInNewContext(`({ ${watchMembers('handleVideoLoaded')} }).handleVideoLoaded`)
-      const startPlaybackHistory = vm.runInNewContext(`({ ${watchMembers('startPlaybackHistory')} }).startPlaybackHistory`, { process: { env: { IS_CAPACITOR: true, IS_ELECTRON: false, IS_ANDROID: true, IS_NATIVE: true } } })
+      checkIfTimestamp.call(watch)
+      assert.equal(startTimeSeconds.call(watch), Math.floor(position))
       const savedPositions = []
       Object.assign(watch, {
         preparingVideoLoadGeneration: null,
@@ -4519,18 +4159,18 @@ for (const rememberHistory of [false, true]) {
         consumeTimestamp: () => consumeTimestamp.call(watch),
         tabRouter: { async replace(route) { watch.tabRoute = route } },
       })
-      loaded.call(watch)
+      handleVideoLoaded.call(watch)
       assert.deepEqual(savedPositions, [], 'loading alone leaves the history unchanged')
-      assert.equal(startTime.call(watch), Math.floor(position), 'a reload before playback still starts at the handoff position')
+      assert.equal(startTimeSeconds.call(watch), Math.floor(position), 'a reload before playback still starts at the handoff position')
       watch.historyEngaged = true
       startPlaybackHistory.call(watch)
       await new Promise(resolve => setImmediate(resolve))
       assert.equal(watch.tabRoute.query.timestamp, undefined, 'Android consumes the handoff timestamp once playback joins the history')
       assert.deepEqual(savedPositions, rememberHistory ? [Math.floor(position)] : [])
-      if (rememberHistory) assert.equal(startTime.call(watch), Math.floor(position) || null, 'a later source load cannot resurrect stale history')
+      if (rememberHistory) assert.equal(startTimeSeconds.call(watch), Math.floor(position) || null, 'a later source load cannot resurrect stale history')
       watch.historyEntry.watchProgress = 30
-      checkTimestamp.call(watch)
-      assert.equal(startTime.call(watch), 30, 'reopening the saved route uses newer watch history')
+      checkIfTimestamp.call(watch)
+      assert.equal(startTimeSeconds.call(watch), 30, 'reopening the saved route uses newer watch history')
     })
   }
 }
@@ -4540,7 +4180,7 @@ test('OIDC sign-in reports a browser that fails to open', async () => {
   const onUnhandled = error => unhandled.push(error)
   process.on('unhandledRejection', onUnhandled)
   try {
-    const { actions, context } = fixture({ syncServerToken: '' }, {
+    const { actions, context } = await fixture({ syncServerToken: '' }, {
       respond: () => ({ capabilities: {} }),
       openExternalLink: async () => { throw new Error('no browser') },
     })
@@ -4554,7 +4194,7 @@ test('OIDC sign-in reports a browser that fails to open', async () => {
 })
 
 test('a replaced OIDC sign-in leaves the newer one waiting', async () => {
-  const { actions, context, dispatched } = fixture({ syncServerToken: '' }, {
+  const { actions, context, dispatched } = await fixture({ syncServerToken: '' }, {
     respond: () => ({ capabilities: {} }),
   })
   const login = { serverUrl: 'https://sync.example', privacyPassphrase: '', deviceId: 'device-1' }
@@ -4574,9 +4214,8 @@ test('a replaced OIDC sign-in leaves the newer one waiting', async () => {
 for (const supported of [true, false]) {
   test(`OIDC sign-in ${supported ? 'accepts only callbacks with its state' : 'accepts callbacks without state from older servers'}`, async () => {
     let state
-    let opened
-    const browserOpened = new Promise(resolve => { opened = resolve })
-    const { actions, context, dispatched } = fixture({ syncServerToken: '' }, {
+    const { promise: browserOpened, resolve: opened } = Promise.withResolvers()
+    const { actions, context, dispatched } = await fixture({ syncServerToken: '' }, {
       respond: url => new URL(url).pathname === '/meta' ? { oidc: true, oidc_state: supported } : { capabilities: {} },
       openExternalLink: async (url) => {
         state = new URL(url).searchParams.get('state')
@@ -4602,9 +4241,8 @@ for (const supported of [true, false]) {
 test('OIDC deletion ignores callbacks without its state', async () => {
   let deleted = false
   let state
-  let opened
-  const browserOpened = new Promise(resolve => { opened = resolve })
-  const { actions, context, dispatched } = fixture({ syncServerUsername: 'OIDC-ACCOUNT-1' }, {
+  const { promise: browserOpened, resolve: opened } = Promise.withResolvers()
+  const { actions, context, dispatched } = await fixture({ syncServerUsername: 'OIDC-ACCOUNT-1' }, {
     respond: (url, options) => {
       const { pathname } = new URL(url)
       if (pathname === '/health') return { capabilities: { account_sessions: 1 } }
@@ -4629,7 +4267,7 @@ test('OIDC deletion ignores callbacks without its state', async () => {
 
 test('OIDC deletion does not take a revoked session as proof of deletion', async () => {
   let callbackSent = false
-  const { actions, context, dispatched, settings } = fixture({}, {
+  const { actions, context, dispatched, settings } = await fixture({}, {
     respond: (url) => {
       const { pathname } = new URL(url)
       if (pathname === '/health') return { capabilities: { account_sessions: 1 } }
@@ -4652,7 +4290,7 @@ test('OIDC deletion does not take a revoked session as proof of deletion', async
 
 test('OIDC deletion clears the account a background sync already signed out', async () => {
   let deleted = false
-  const { actions, context, dispatched, settings } = fixture({ syncServerUsername: 'OIDC-ACCOUNT-1' }, {
+  const { actions, context, dispatched, settings } = await fixture({ syncServerUsername: 'OIDC-ACCOUNT-1' }, {
     respond: (url) => {
       const { pathname } = new URL(url)
       if (pathname === '/health') return { capabilities: { account_sessions: 1 } }
@@ -4677,7 +4315,7 @@ for (const supported of [true, false]) {
     const now = Date.now()
     const remote = { readThrough: 0, clearedThrough: now - 10, dismissals: [{ key: 'video:/watch/remote', at: now, removedAt: now }] }
     const uploads = []
-    const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncNotifications: true }, {
+    const f = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncNotifications: true }, {
       encrypted: true,
       capacitor: true,
       notificationDismissals: { readThrough: 0, clearedThrough: 0, dismissals: [{ key: 'post:/post/local', at: now - 5 }] },
@@ -4686,10 +4324,10 @@ for (const supported of [true, false]) {
         if (url.endsWith('/encrypted_sync')) return { collections: [{ collection: 'notificationDismissals', revision: 1 }], legacy_data: false }
         if (url.endsWith('/encrypted_sync/notificationDismissals')) {
           if (options.method === 'PUT') {
-            uploads.push(await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext('notificationDismissals')))
+            uploads.push(await decrypt('notificationDismissals', JSON.parse(options.body).payload))
             return { revision: 2 }
           }
-          return { revision: 1, payload: await privacy.encryptSyncDocument(remote, f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext('notificationDismissals')) }
+          return { revision: 1, payload: await encrypt('notificationDismissals', remote) }
         }
       },
     })
@@ -4727,7 +4365,7 @@ for (const supported of [true, false]) {
       commentPins: { 'main:video:remote': { commentIds: ['remote'], commentSnapshots: [], updatedAt: now - 4 } },
     }
     const uploads = {}
-    const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncSearchHistory: true, rememberSearchHistory: true, syncServerSyncCommentPins: true }, {
+    const f = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncSearchHistory: true, rememberSearchHistory: true, syncServerSyncCommentPins: true }, {
       encrypted: true,
       searchHistory: [{ _id: 'local', query: 'local', lastUpdatedAt: now - 5 }, { _id: 'removed', query: 'removed', lastUpdatedAt: now - 10 }],
       searchHistoryMarks,
@@ -4738,10 +4376,10 @@ for (const supported of [true, false]) {
         if (url.endsWith('/encrypted_sync')) return { collections: [{ collection: 'searchHistory', revision: 1 }, { collection: 'commentPins', revision: 1 }], legacy_data: false }
         if (Object.hasOwn(remote, collection)) {
           if (options.method === 'PUT') {
-            uploads[collection] = await privacy.decryptSyncDocument(JSON.parse(options.body).payload, f.settings.syncServerPrivacyKey, collectionContext(collection))
+            uploads[collection] = await decrypt(collection, JSON.parse(options.body).payload)
             return { revision: 2 }
           }
-          return { revision: 1, payload: await privacy.encryptSyncDocument(remote[collection], f.settings.syncServerPrivacyKey, f.settings.syncServerPrivacySalt, collectionContext(collection)) }
+          return { revision: 1, payload: await encrypt(collection, remote[collection]) }
         }
       },
     })
@@ -4769,7 +4407,7 @@ for (const supported of [true, false]) {
 
 test('the renderer syncing while the Android app is closed leaves live reminders to the app, but syncs notification dismissals', async () => {
   const requests = []
-  const f = fixture({ syncServerSyncSubscriptions: false, syncServerSyncLiveReminders: true, syncServerSyncNotifications: true }, {
+  const f = await fixture({ syncServerSyncSubscriptions: false, syncServerSyncLiveReminders: true, syncServerSyncNotifications: true }, {
     encrypted: true,
     capacitor: true,
     hiddenRenderer: true,
@@ -4793,7 +4431,7 @@ test('the renderer syncing while the Android app is closed leaves live reminders
 
 test('signing in during the session starts the reconnect and background sync listeners once', async () => {
   // Startup skips the sync module while sync is not set up, so it installs no listeners.
-  const f = fixture({ syncServerAutoSync: false }, { browser: true })
+  const f = await fixture({ syncServerAutoSync: false }, { browser: true })
   assert.equal(f.periodicTasks.length, 0)
   await f.actions.startSyncServerAutoSync(f.context)
   await f.actions.startSyncServerAutoSync(f.context)
