@@ -145,13 +145,10 @@ const profileSettingLabel = computed(() => t('Settings.Profile Setting', {
 }))
 
 function useSharedValue() {
-  if (props.disabled) return
   store.dispatch('useSharedSettingValue', profileSpecificKeys.value)
 }
 
 function resetToDefault() {
-  if (props.disabled) return
-
   if (props.isChanged !== null) {
     emit('reset')
   } else {
@@ -160,8 +157,6 @@ function resetToDefault() {
 }
 
 async function toggleSync() {
-  if (props.disabled) return
-
   const excluded = Array.isArray(store.state.settings.syncServerSettingsExcluded)
     ? store.state.settings.syncServerSettingsExcluded
     : []
@@ -269,6 +264,5 @@ async function toggleSync() {
 .indicatorDisabled {
   pointer-events: none;
   opacity: 0.4;
-  cursor: not-allowed;
 }
 </style>

@@ -5,7 +5,7 @@
     :label="t('Subscriptions.RSS Feeds.RSSHub.Title')"
     @click="emit('close')"
   >
-    <div class="rssHubForm">
+    <div class="feedPromptForm">
       <p class="formHint">
         {{ t('Subscriptions.RSS Feeds.RSSHub.Description') }}
       </p>
@@ -316,4 +316,5 @@ function addFeed() {
 }
 </script>
 
+<style scoped src="./feedPrompt.css" />
 <style scoped src="./RssHubFeedPrompt.css" />

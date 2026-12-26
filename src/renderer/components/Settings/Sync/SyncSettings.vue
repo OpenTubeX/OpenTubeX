@@ -1365,8 +1365,8 @@ function setSyncEnabled(enabled) {
 // These prompts confirm an action for one account with its password. When
 // another window signs in to a different account, they must not reach it.
 watch([() => store.getters.getSyncServerUrl, savedUsername], () => {
-  closeDeleteAccountPrompt(null)
-  resetPasswordPrompt()
+  closeDeleteAccountPrompt()
+  closePasswordPrompt()
 })
 
 function openDeleteAccountPrompt() {
@@ -1374,13 +1374,11 @@ function openDeleteAccountPrompt() {
   accountToDelete.value = { url: store.getters.getSyncServerUrl, username: savedUsername.value, token: syncServerToken.value }
 }
 
-function closeDeleteAccountPrompt(value) {
+function closeDeleteAccountPrompt() {
   // The user may give up on the provider, so a deletion waiting for the
   // browser can always be cancelled.
   if (oidcPending.value === 'delete') {
     store.dispatch('cancelSyncServerOidc')
-  } else if ((busy.value || accountActionBusy.value) && value !== null) {
-    return
   }
   accountToDelete.value = null
   deleteAccountPassword.value = ''
@@ -1446,12 +1444,7 @@ function openPasswordPrompt() {
   showPasswordPrompt.value = true
 }
 
-function closePasswordPrompt(value) {
-  if (accountActionBusy.value && value !== null) return
-  resetPasswordPrompt()
-}
-
-function resetPasswordPrompt() {
+function closePasswordPrompt() {
   showPasswordPrompt.value = false
   passwordPromptError.value = ''
   currentPassword.value = ''
@@ -1485,11 +1478,11 @@ async function changePassword() {
       previousToken: client.token,
       token: response.jwt,
     })) {
-      resetPasswordPrompt()
+      closePasswordPrompt()
       showToast({ message: t('Settings.Sync Settings.Account Changed Elsewhere'), icon: ['fas', 'circle-exclamation'] })
       return
     }
-    resetPasswordPrompt()
+    closePasswordPrompt()
     showToast({
       message: t('Settings.Sync Settings.Password Changed'),
       icon: ['fas', 'key'],

@@ -82,7 +82,7 @@
           :select-names="['1', '2', '3', '4', '5', '6', '8', '10']"
           :select-values="[1, 2, 3, 4, 5, 6, 8, 10]"
           :tooltip="t('Tooltips.Download Settings.Concurrent Downloads')"
-          @change="updateYtDlpMaxConcurrentDownloads"
+          @change="ytDlpMaxConcurrentDownloads = $event"
         />
         <FtInput
           input-type="number"
@@ -95,7 +95,7 @@
           :value="ytDlpDownloadBandwidthLimit"
           setting-key="ytDlpDownloadBandwidthLimit"
           :tooltip="t('Tooltips.Download Settings.Bandwidth Limit')"
-          @input="updateYtDlpDownloadBandwidthLimit"
+          @input="ytDlpDownloadBandwidthLimit = $event"
         />
       </div>
     </FtAdvancedSettings>
@@ -146,23 +146,11 @@ const downloadFolderTooltip = computed(() => {
 })
 
 const ytDlpDownloadCustomArgs = useSetting('ytDlpDownloadCustomArgs')
-const ytDlpMaxConcurrentDownloads = computed(() => store.getters.getYtDlpMaxConcurrentDownloads)
-const ytDlpDownloadBandwidthLimit = computed(() => store.getters.getYtDlpDownloadBandwidthLimit)
+const ytDlpMaxConcurrentDownloads = useSetting('ytDlpMaxConcurrentDownloads')
+const ytDlpDownloadBandwidthLimit = useSetting('ytDlpDownloadBandwidthLimit')
 
 function openDownloads() {
   store.dispatch('showSettingsViewFromSettings', 'downloads')
-}
-
-function updateQueueSetting(action, value) {
-  return store.dispatch(action, value)
-}
-
-function updateYtDlpMaxConcurrentDownloads(value) {
-  return updateQueueSetting('updateYtDlpMaxConcurrentDownloads', value)
-}
-
-function updateYtDlpDownloadBandwidthLimit(value) {
-  return updateQueueSetting('updateYtDlpDownloadBandwidthLimit', value)
 }
 
 async function chooseDownloadFolder() {

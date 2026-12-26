@@ -12,7 +12,6 @@
       <FtProfileIcon
         class="profileInitial"
         :profile="activeProfile"
-        :fallback="activeProfileInitial"
       />
     </span>
     <button
@@ -35,7 +34,6 @@
       <FtProfileIcon
         class="profileInitial"
         :profile="activeProfile"
-        :fallback="activeProfileInitial"
       />
       <FtIcon
         v-if="musicMode"
@@ -78,8 +76,6 @@ import { useI18n } from 'vue-i18n'
 import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
 import store from '../../store/index'
 import { getProfileTextColor } from '../../helpers/colors'
-import { translateProfileName } from '../../helpers/profileSwitching'
-import { getFirstCharacter } from '../../helpers/strings'
 import { whenStartupSplashHidden } from '../../helpers/startupSplash'
 
 const loadQuickSettingsMenuPanel = () => import('./FtQuickSettingsMenuPanel.vue')
@@ -98,7 +94,7 @@ if (!props.preview) {
   })
 }
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const id = useId()
 const triggerRef = useTemplateRef('triggerRef')
 
@@ -116,10 +112,6 @@ const triggerLabel = computed(() => {
   const label = openProfileListFirst.value ? t('Profile.Profile Select') : t('Settings.Quick Settings.Quick Settings')
   return musicMode.value ? `${label} — ${t('Video.Player.Music Mode')}` : label
 })
-
-const activeProfileInitial = computed(() => activeProfile.value?.name
-  ? getFirstCharacter(translateProfileName(activeProfile.value, t), locale.value)
-  : '')
 
 function toggleMenu() {
   menuOpen.value = !menuOpen.value

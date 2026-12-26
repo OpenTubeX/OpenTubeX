@@ -221,24 +221,23 @@
           @click="requestCleanup('android-cache')"
         />
       </StorageItem>
-      <template v-if="USING_ELECTRON">
-        <StorageItem
-          :icon="['fas', 'network-wired']"
-          :title="t('Settings.Storage Settings.HTTP Cache')"
-          :size="sizeText('httpCache')"
-          :description="t('Settings.Storage Settings.HTTP Cache Description')"
-          :location="t('Settings.Storage Settings.Managed By Electron')"
-        >
-          <FtButton
-            :label="t('Settings.Storage Settings.Clear HTTP Cache')"
-            theme="destructive"
-            variant="outlined"
-            :icon="['fas', 'trash']"
-            :disabled="isUsageEmpty('httpCache')"
-            @click="requestCleanup('http-cache')"
-          />
-        </StorageItem>
-      </template>
+      <StorageItem
+        v-if="USING_ELECTRON"
+        :icon="['fas', 'network-wired']"
+        :title="t('Settings.Storage Settings.HTTP Cache')"
+        :size="sizeText('httpCache')"
+        :description="t('Settings.Storage Settings.HTTP Cache Description')"
+        :location="t('Settings.Storage Settings.Managed By Electron')"
+      >
+        <FtButton
+          :label="t('Settings.Storage Settings.Clear HTTP Cache')"
+          theme="destructive"
+          variant="outlined"
+          :icon="['fas', 'trash']"
+          :disabled="isUsageEmpty('httpCache')"
+          @click="requestCleanup('http-cache')"
+        />
+      </StorageItem>
       <StorageItem
         v-if="SUPPORTS_STORAGE_USAGE"
         :icon="['fas', 'images']"
@@ -257,37 +256,36 @@
           @click="requestCleanup('tab-previews')"
         />
       </StorageItem>
-      <template v-if="USING_ELECTRON">
-        <StorageItem
-          :icon="['fas', 'circle-play']"
-          :title="t('Settings.Storage Settings.Playback Caches')"
-          :size="playbackCachesText"
-          :description="t('Settings.Storage Settings.Playback Caches Description')"
-          location="yt-dlp-playback-cache/, player_cache/"
-        >
-          <template #setting>
-            <FtSlider
-              :label="t('Settings.Storage Settings.Playback URL Cache Entry Size')"
-              :tooltip="t('Settings.Storage Settings.Playback URL Cache Entry Size Tooltip')"
-              :default-value="ytDlpPlaybackCacheMaxEntrySize"
-              setting-key="ytDlpPlaybackCacheMaxEntrySize"
-              :min-value="MIN_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB"
-              :max-value="MAX_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB"
-              :step="1"
-              value-extension=" MB"
-              @change="store.dispatch('updateYtDlpPlaybackCacheMaxEntrySize', $event)"
-            />
-          </template>
-          <FtButton
-            :label="t('Settings.Storage Settings.Clear Playback Caches')"
-            theme="destructive"
-            variant="outlined"
-            :icon="['fas', 'trash']"
-            :disabled="isUsageEmpty('ytDlpPlayback', 'playerCache')"
-            @click="requestCleanup('playback-caches')"
+      <StorageItem
+        v-if="USING_ELECTRON"
+        :icon="['fas', 'circle-play']"
+        :title="t('Settings.Storage Settings.Playback Caches')"
+        :size="playbackCachesText"
+        :description="t('Settings.Storage Settings.Playback Caches Description')"
+        location="yt-dlp-playback-cache/, player_cache/"
+      >
+        <template #setting>
+          <FtSlider
+            :label="t('Settings.Storage Settings.Playback URL Cache Entry Size')"
+            :tooltip="t('Settings.Storage Settings.Playback URL Cache Entry Size Tooltip')"
+            :default-value="ytDlpPlaybackCacheMaxEntrySize"
+            setting-key="ytDlpPlaybackCacheMaxEntrySize"
+            :min-value="MIN_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB"
+            :max-value="MAX_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB"
+            :step="1"
+            value-extension=" MB"
+            @change="store.dispatch('updateYtDlpPlaybackCacheMaxEntrySize', $event)"
           />
-        </StorageItem>
-      </template>
+        </template>
+        <FtButton
+          :label="t('Settings.Storage Settings.Clear Playback Caches')"
+          theme="destructive"
+          variant="outlined"
+          :icon="['fas', 'trash']"
+          :disabled="isUsageEmpty('ytDlpPlayback', 'playerCache')"
+          @click="requestCleanup('playback-caches')"
+        />
+      </StorageItem>
       <StorageItem
         :icon="['fas', 'language']"
         :title="t('Settings.Storage Settings.Language Models')"
@@ -573,16 +571,12 @@ const downloadFolderLocation = computed(() => (
   store.getters.getYtDlpDownloadFolderPath || t('Settings.Storage Settings.Selected Download Folders')
 ))
 
-function sumSizeText(...keys) {
+function sizeText(...keys) {
   if (!hasLoadedUsage.value) return t('Settings.Storage Settings.Calculating')
   if (keys.some(key => !Number.isFinite(usage.value[key]))) {
     return t('Settings.Storage Settings.Not Available')
   }
   return formatBytes(keys.reduce((total, key) => total + usage.value[key], 0))
-}
-
-function sizeText(key) {
-  return sumSizeText(key)
 }
 
 function storedDataSizeText(...keys) {
@@ -591,7 +585,7 @@ function storedDataSizeText(...keys) {
     ? t('Settings.Storage Settings.Included In Category', {
         category: t('Settings.Storage Settings.Browser Runtime Data')
       })
-    : sumSizeText(...keys)
+    : sizeText(...keys)
 }
 
 function storedDataLocation(electronLocation) {
@@ -604,7 +598,7 @@ function isUsageEmpty(...keys) {
     keys.reduce((total, key) => total + usage.value[key], 0) === 0
 }
 
-const playbackCachesText = computed(() => sumSizeText('ytDlpPlayback', 'playerCache'))
+const playbackCachesText = computed(() => sizeText('ytDlpPlayback', 'playerCache'))
 // The parts with a segment of their own. The rest share one, so that the chart stays readable at a glance.
 const MAX_CHART_PARTS = 7
 // The parts that the desktop and the mobile apps share, named like their items below the chart. In
@@ -842,8 +836,7 @@ const cleanupPrompt = computed(() => {
     },
     'partial-downloads': {
       label: t('Settings.Storage Settings.Delete Partial Files Confirmation'),
-      extraLabels: [t('Settings.Storage Settings.Delete Partial Files Effect')],
-      confirm: t('Yes, Delete')
+      extraLabels: [t('Settings.Storage Settings.Delete Partial Files Effect')]
     },
     'tab-previews': {
       label: t('Settings.Storage Settings.Clear Tab Image Cache Confirmation'),
@@ -852,8 +845,7 @@ const cleanupPrompt = computed(() => {
     },
     'language-models': {
       label: t('Settings.Storage Settings.Delete Language Models Confirmation'),
-      extraLabels: [t('Settings.Storage Settings.Delete Language Models Effect')],
-      confirm: t('Yes, Delete')
+      extraLabels: [t('Settings.Storage Settings.Delete Language Models Effect')]
     },
     'playback-caches': {
       label: t('Settings.Storage Settings.Clear Playback Caches Confirmation'),
@@ -866,18 +858,15 @@ const cleanupPrompt = computed(() => {
         t('Settings.Storage Settings.Video Metadata Effect'),
         // Removed videos live in the same database, including the kept ones, even with tracking off
         ...(USING_ELECTRON ? [t('Settings.Storage Settings.Removed Videos Effect')] : [])
-      ],
-      confirm: t('Yes, Delete')
+      ]
     },
     'watch-history': {
       label: t('Settings.Privacy Settings.Are you sure you want to remove your entire watch history?'),
-      extraLabels: [t('Settings.Storage Settings.Watch History Effect')],
-      confirm: t('Yes, Delete')
+      extraLabels: [t('Settings.Storage Settings.Watch History Effect')]
     },
     'watch-statistics': {
       label: t('Settings.Storage Settings.Clear Watch Statistics Confirmation'),
-      extraLabels: [t('Settings.Storage Settings.Watch Statistics Effect')],
-      confirm: t('Yes, Delete')
+      extraLabels: [t('Settings.Storage Settings.Watch Statistics Effect')]
     },
     recommendations: {
       label: t('Settings.Storage Settings.Reset Recommendations Confirmation'),
@@ -887,18 +876,15 @@ const cleanupPrompt = computed(() => {
     },
     'search-history': {
       label: t('Settings.Storage Settings.Delete Search History Confirmation'),
-      extraLabels: [t('Settings.Storage Settings.Search History Effect')],
-      confirm: t('Yes, Delete')
+      extraLabels: [t('Settings.Storage Settings.Search History Effect')]
     },
     'subscriptions-profiles': {
       label: t('Settings.Privacy Settings["Are you sure you want to remove all subscriptions and profiles?  This cannot be undone."]'),
-      extraLabels: [t('Settings.Storage Settings.Subscriptions And Profiles Effect')],
-      confirm: t('Yes, Delete')
+      extraLabels: [t('Settings.Storage Settings.Subscriptions And Profiles Effect')]
     },
     playlists: {
       label: t('Settings.Privacy Settings.Are you sure you want to remove all your playlists?'),
-      extraLabels: [t('Settings.Storage Settings.Playlists Effect')],
-      confirm: t('Yes, Delete')
+      extraLabels: [t('Settings.Storage Settings.Playlists Effect')]
     },
     'factory-reset': {
       label: t('Settings.Storage Settings.Factory Reset Confirmation'),
@@ -912,7 +898,7 @@ const cleanupPrompt = computed(() => {
       icon: ['fas', 'arrow-rotate-left']
     }
   }
-  return prompts[pendingAction.value] ?? { label: '', extraLabels: [], confirm: t('Yes, Delete') }
+  return { confirm: t('Yes, Delete'), ...prompts[pendingAction.value] }
 })
 
 /** The number of channels the channel index holds, see src/channelIndex.js */

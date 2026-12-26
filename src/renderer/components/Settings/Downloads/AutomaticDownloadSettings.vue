@@ -105,12 +105,11 @@
                 :src="channel.thumbnail"
                 alt=""
               />
-              <span
+              <FtIcon
                 v-else
-                class="channelThumbnail channelThumbnailPlaceholder"
-              >
-                <FtIcon :icon="['fas', 'circle-user']" />
-              </span>
+                class="channelThumbnail"
+                :icon="['fas', 'circle-user']"
+              />
               <FtToggleSwitch
                 class="channelToggle"
                 :label="channel.name || channel.id"
@@ -164,89 +163,32 @@
                 @change="value => updateSaveThumbnail(channel.id, value)"
               />
               <div class="filterGrid">
-                <FtInput
-                  input-type="number"
-                  min="1"
-                  :icon="['fas', 'clock']"
-                  :label="t('Settings.Download Settings.Minimum Duration Seconds')"
-                  :placeholder="t('Form Inputs.No Minimum')"
-                  :show-label="true"
-                  :show-action-button="false"
-                  :maxlength="9"
-                  :value="displayNumber(ruleFor(channel.id).minDurationSeconds)"
-                  @input="value => updateNumber(channel.id, 'minDurationSeconds', value)"
-                />
-                <FtInput
-                  input-type="number"
-                  min="1"
-                  :icon="['fas', 'clock']"
-                  :label="t('Settings.Download Settings.Maximum Duration Seconds')"
-                  :placeholder="t('Form Inputs.No Maximum')"
-                  :show-label="true"
-                  :show-action-button="false"
-                  :maxlength="9"
-                  :value="displayNumber(ruleFor(channel.id).maxDurationSeconds)"
-                  @input="value => updateNumber(channel.id, 'maxDurationSeconds', value)"
-                />
-                <FtInput
-                  v-if="downloadsMedia(channel.id)"
-                  input-type="number"
-                  min="1"
-                  :icon="['fas', 'file-lines']"
-                  :label="t('Settings.Download Settings.Minimum File Size MB')"
-                  :placeholder="t('Form Inputs.No Minimum')"
-                  :show-label="true"
-                  :show-action-button="false"
-                  :maxlength="9"
-                  :value="displayNumber(ruleFor(channel.id).minFileSizeMb)"
-                  @input="value => updateNumber(channel.id, 'minFileSizeMb', value)"
-                />
-                <FtInput
-                  v-if="downloadsMedia(channel.id)"
-                  input-type="number"
-                  min="1"
-                  :icon="['fas', 'file-lines']"
-                  :label="t('Settings.Download Settings.Maximum File Size MB')"
-                  :placeholder="t('Form Inputs.No Maximum')"
-                  :show-label="true"
-                  :show-action-button="false"
-                  :maxlength="9"
-                  :value="displayNumber(ruleFor(channel.id).maxFileSizeMb)"
-                  @input="value => updateNumber(channel.id, 'maxFileSizeMb', value)"
-                />
-                <FtInput
-                  input-type="number"
-                  min="1"
-                  :icon="['fas', 'clock']"
-                  :label="t('Settings.Download Settings.Maximum Age Days')"
-                  :placeholder="t('Form Inputs.Any Age')"
-                  :show-label="true"
-                  :show-action-button="false"
-                  :maxlength="6"
-                  :value="displayNumber(ruleFor(channel.id).maxAgeDays)"
-                  @input="value => updateNumber(channel.id, 'maxAgeDays', value)"
-                />
+                <template
+                  v-for="{ key, media, ...input } in numberFilters"
+                  :key="key"
+                >
+                  <FtInput
+                    v-if="!media || downloadsMedia(channel.id)"
+                    v-bind="input"
+                    input-type="number"
+                    min="1"
+                    :show-label="true"
+                    :show-action-button="false"
+                    :value="displayNumber(ruleFor(channel.id)[key])"
+                    @input="value => updateNumber(channel.id, key, value)"
+                  />
+                </template>
               </div>
               <div class="titleFilters">
                 <FtInput
-                  :icon="['fas', 'filter']"
-                  :label="t('Settings.Download Settings.Title Includes')"
-                  :placeholder="t('Form Inputs.Included Terms Example')"
+                  v-for="{ key, ...input } in titleFilters"
+                  :key="key"
+                  v-bind="input"
                   :show-label="true"
                   :show-action-button="false"
                   :maxlength="200"
-                  :value="ruleFor(channel.id).titleIncludes"
-                  @input="value => updateRule(channel.id, 'titleIncludes', value)"
-                />
-                <FtInput
-                  :icon="['fas', 'filter']"
-                  :label="t('Settings.Download Settings.Title Excludes')"
-                  :placeholder="t('Form Inputs.Excluded Terms Example')"
-                  :show-label="true"
-                  :show-action-button="false"
-                  :maxlength="200"
-                  :value="ruleFor(channel.id).titleExcludes"
-                  @input="value => updateRule(channel.id, 'titleExcludes', value)"
+                  :value="ruleFor(channel.id)[key]"
+                  @input="value => updateRule(channel.id, key, value)"
                 />
               </div>
               <p class="filterHint">
@@ -298,7 +240,7 @@ import {
   normalizeAutomaticDownloadRule,
   parseAutomaticDownloadRules
 } from '../../../helpers/automaticDownloadRules'
-import { DEFAULT_DOWNLOAD_TEMPLATES } from '../../../helpers/downloadTemplates'
+import { DEFAULT_DOWNLOAD_TEMPLATES, parseCustomDownloadTemplates } from '../../../helpers/downloadTemplates'
 import { supportsThumbnailFolder } from '../../../helpers/thumbnailSaving'
 import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
@@ -313,6 +255,7 @@ const thumbnailSavingEnabled = computed(() => supportsThumbnailFolder && store.g
 const isAndroid = process.env.IS_ANDROID
 /** @type {import('vue').ComputedRef<string[]>} */
 const conditions = computed(() => {
+  // Imported backups can hold anything here.
   const value = store.getters.getYtDlpAutomaticDownloadConditions
   return Array.isArray(value) ? value : []
 })
@@ -358,14 +301,7 @@ const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedCh
   focusItem: index => automaticDownloadsContent.value?.querySelectorAll('.channelToggle .switch-input')[index]?.focus()
 })
 
-const customTemplates = computed(() => {
-  try {
-    const parsed = JSON.parse(store.getters.getYtDlpDownloadTemplates || '[]')
-    return Array.isArray(parsed) ? parsed : []
-  } catch {
-    return []
-  }
-})
+const customTemplates = computed(() => parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates))
 const templateNames = computed(() => [
   ...DEFAULT_DOWNLOAD_TEMPLATES.map(template => template.label(t)),
   ...customTemplates.value.map(template => template.name),
@@ -375,6 +311,18 @@ const templateValues = computed(() => [
   ...DEFAULT_DOWNLOAD_TEMPLATES.map(template => template.value),
   ...customTemplates.value.map(template => `template:${template.name}`),
   NO_MEDIA_TEMPLATE
+])
+
+const numberFilters = computed(() => [
+  { key: 'minDurationSeconds', label: t('Settings.Download Settings.Minimum Duration Seconds'), icon: ['fas', 'clock'], placeholder: t('Form Inputs.No Minimum'), maxlength: 9 },
+  { key: 'maxDurationSeconds', label: t('Settings.Download Settings.Maximum Duration Seconds'), icon: ['fas', 'clock'], placeholder: t('Form Inputs.No Maximum'), maxlength: 9 },
+  { key: 'minFileSizeMb', label: t('Settings.Download Settings.Minimum File Size MB'), icon: ['fas', 'file-lines'], placeholder: t('Form Inputs.No Minimum'), maxlength: 9, media: true },
+  { key: 'maxFileSizeMb', label: t('Settings.Download Settings.Maximum File Size MB'), icon: ['fas', 'file-lines'], placeholder: t('Form Inputs.No Maximum'), maxlength: 9, media: true },
+  { key: 'maxAgeDays', label: t('Settings.Download Settings.Maximum Age Days'), icon: ['fas', 'clock'], placeholder: t('Form Inputs.Any Age'), maxlength: 6 }
+])
+const titleFilters = computed(() => [
+  { key: 'titleIncludes', label: t('Settings.Download Settings.Title Includes'), icon: ['fas', 'filter'], placeholder: t('Form Inputs.Included Terms Example') },
+  { key: 'titleExcludes', label: t('Settings.Download Settings.Title Excludes'), icon: ['fas', 'filter'], placeholder: t('Form Inputs.Excluded Terms Example') }
 ])
 
 function ruleFor(channelId) {
@@ -448,24 +396,9 @@ function displayNumber(value) {
 }
 </script>
 
+<style scoped src="../manageButton.css" />
+
 <style scoped>
-.manageButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-  max-inline-size: 100%;
-}
-
-.manageButton :deep(.btn) {
-  min-inline-size: 0;
-  white-space: normal;
-}
-
-.manageButton :deep(.syncedSettingIndicator) {
-  font-size: 0.8em;
-  margin-inline-start: 0;
-}
-
 .automaticDownloadsHeader {
   --input-bottom-spacing: 0;
 
@@ -542,10 +475,6 @@ function displayNumber(value) {
   border-radius: 50%;
   object-fit: cover;
   font-size: 44px;
-}
-
-.channelThumbnailPlaceholder {
-  display: flex;
 }
 
 .channelToggle {

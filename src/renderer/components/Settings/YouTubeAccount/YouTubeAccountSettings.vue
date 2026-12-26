@@ -188,6 +188,7 @@ import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import YouTubeSignInPrompt from './YouTubeSignInPrompt.vue'
 
 import store from '../../../store/index'
+import { errorMessage } from '../../../helpers/accountSync'
 import { ERROR_TOAST_ICON, showToast } from '../../../helpers/utils'
 import { getSelectedYouTubeProfile, getYouTubeSyncKey } from '../../../helpers/youtube-account-state'
 import { errorMessage } from '../../../helpers/accountSync'

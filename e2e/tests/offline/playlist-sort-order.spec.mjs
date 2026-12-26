@@ -1,4 +1,4 @@
-import { chooseSelectOption, test, expect, goTo, YOUTUBE_ACCOUNT } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goTo, YOUTUBE_ACCOUNT, openSelect } from '../../helpers/app.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
@@ -58,7 +58,7 @@ function titles(page) {
 test('each playlist keeps its own sort order across restarts', async ({ app, page }) => {
   await openPlaylist(page, 'Sorted mix')
   await expect(titles(page)).toHaveText(customTitles)
-  await chooseSelectOption(page.locator('.sortSelect select'), 'video_title_ascending')
+  await chooseSelectOption(page.locator('.sortSelect .select-text'), 'video_title_ascending')
   await expect(titles(page)).toHaveText(ascendingTitles)
 
   expect(await page.evaluate(() => {
@@ -69,7 +69,7 @@ test('each playlist keeps its own sort order across restarts', async ({ app, pag
 
   await openPlaylist(page, 'Unsorted mix')
   await expect(titles(page)).toHaveText(customTitles)
-  await expect(page.locator('.sortSelect select')).toHaveValue('custom')
+  await expect(page.locator('.sortSelect .select-text')).toHaveAttribute('data-value', 'custom')
 
   // A playlist deleted in another window is not recreated from its sort order.
   await page.evaluate(() => window.$store.dispatch('updatePlaylistSortOrder', { _id: 'deleted', sortOrder: 'custom' }))
@@ -77,14 +77,14 @@ test('each playlist keeps its own sort order across restarts', async ({ app, pag
   page = (await app.relaunch()).page
   expect(await page.evaluate(() => window.$store.getters.getAllPlaylists.map(playlist => playlist._id))).not.toContain('deleted')
   await openPlaylist(page, 'Sorted mix')
-  await expect(page.locator('.sortSelect select')).toHaveValue('video_title_ascending')
+  await expect(page.locator('.sortSelect .select-text')).toHaveAttribute('data-value', 'video_title_ascending')
   await expect(titles(page)).toHaveText(ascendingTitles)
 })
 
 test('the watch page playlist follows the playlist sort order', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
   await openPlaylist(page, 'Sorted mix')
-  await chooseSelectOption(page.locator('.sortSelect select'), 'video_title_ascending')
+  await chooseSelectOption(page.locator('.sortSelect .select-text'), 'video_title_ascending')
   await titles(page).first().click()
   await waitForPlayback(page)
 
@@ -203,11 +203,11 @@ test.describe('a playlist synced from YouTube', () => {
     await goTo(page, 'userplaylists')
     // The link's name starts with the synced icon's label.
     await page.getByRole('link', { name: 'Synced mix' }).click()
-    await expect(page.locator('.sortSelect select')).toHaveValue('date_added_ascending')
+    await expect(page.locator('.sortSelect .select-text')).toHaveAttribute('data-value', 'date_added_ascending')
     await expect(titles(page)).toHaveText(youTubeVideos.map(item => item.title))
 
     // YouTube has no title order, so that one sorts here.
-    await chooseSelectOption(page.locator('.sortSelect select'), 'video_title_ascending')
+    await chooseSelectOption(page.locator('.sortSelect .select-text'), 'video_title_ascending')
     await expect(titles(page)).toHaveText(ascendingTitles)
   })
 })
@@ -343,12 +343,13 @@ test.describe('a remote YouTube playlist', () => {
     await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
     await expect(page.locator('.playlistInfo .playlistTitle')).toHaveText('Remote duration playlist')
 
-    const sortSelect = page.locator('.sortSelect select')
-    await expect(sortSelect).toHaveValue('custom')
-    const optionValues = await sortSelect.locator('option').evaluateAll(options => options.map(option => option.value))
-    expect(optionValues).not.toContain('date_added_descending')
-    expect(optionValues).toContain('video_duration_ascending')
-    expect(optionValues).toContain('video_duration_descending')
+    const sortSelect = page.locator('.sortSelect .select-text')
+    await expect(sortSelect).toHaveAttribute('data-value', 'custom')
+    const sortOptions = await openSelect(sortSelect)
+    await expect(sortOptions.locator('[data-value="video_duration_ascending"]')).toHaveCount(1)
+    await expect(sortOptions.locator('[data-value="video_duration_descending"]')).toHaveCount(1)
+    await expect(sortOptions.locator('[data-value="date_added_descending"]')).toHaveCount(0)
+    await sortSelect.press('Escape')
 
     // Sorting loads page 2 automatically and keeps the list as it was until then,
     // instead of sorting page 1 first and reordering again.
@@ -429,7 +430,7 @@ test.describe('a remote YouTube playlist', () => {
     const tab = await page.evaluate(route => window.ftElectron.tabs.create({ route, makeActive: false }), `/playlist/${playlistId}`)
     await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
     await expect(titles(page)).toHaveText(newestFirstTitles)
-    await chooseSelectOption(page.locator('.sortSelect select'), 'published_ascending')
+    await chooseSelectOption(page.locator('.sortSelect .select-text'), 'published_ascending')
     await expect(titles(page)).toHaveText(newestFirstTitles.toReversed())
 
     // The watch page sorts the handed over videos itself instead of reversing them again

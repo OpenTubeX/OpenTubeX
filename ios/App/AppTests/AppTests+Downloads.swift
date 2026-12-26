@@ -340,9 +340,10 @@ extension AppTests {
         _ = try await evaluate("document.querySelector('.settingsMenu button[data-section=download]').click(); true")
         try await wait("Array.from(document.querySelectorAll('.section[data-section=download] button')).some(button=>button.textContent.includes('Manage download templates'))")
         _ = try await evaluate("Array.from(document.querySelectorAll('.section[data-section=download] button')).find(button=>button.textContent.includes('Manage download templates')).click(); true")
-        try await wait("!!document.querySelector('.templateManagerHeader select')")
-        let options = try await evaluate("Array.from(document.querySelector('.templateManagerHeader select').options).map(option=>option.textContent).join(' ')") as? String
-        XCTAssertTrue(options?.contains("MP3") == true)
+        try await wait("!!document.querySelector('.templateManagerHeader .select-text')")
+        _ = try await evaluate("document.querySelector('.templateManagerHeader .select-text').click(); true")
+        try await wait("Array.from(document.querySelectorAll('[role=option]')).some(option=>option.textContent.includes('MP3'))")
+        _ = try await evaluate("document.querySelector('.templateManagerHeader .select-text').click(); true")
         _ = try await evaluate("testRouter.push('/'); true")
 
         let media = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "fixture", withExtension: "m4a"))

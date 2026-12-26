@@ -110,7 +110,7 @@
         <template #searchStatus>
           <div
             v-if="isAdding"
-            class="addChannelProgress"
+            class="fieldProgress"
             role="progressbar"
             :aria-label="$t('Subscriptions.Platforms.Add Channel')"
           />
@@ -1820,4 +1820,5 @@ const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
 
 </script>
 <style scoped src="../../components/FtSelect/headerSelect.css" />
+<style scoped src="../../components/FtInput/fieldProgress.css" />
 <style scoped src="./SubscribedChannels.css" />

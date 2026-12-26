@@ -412,8 +412,7 @@ function openRenamePrompt(session) {
   renamedDeviceName.value = session.deviceInfo.name
 }
 
-function closeRenamePrompt(value) {
-  if (actionBusy.value && value !== null) return
+function closeRenamePrompt() {
   sessionToRename.value = null
   renamedDeviceName.value = ''
   promptError.value = ''
@@ -466,8 +465,7 @@ function openRevokePrompt(session) {
   sessionToRevoke.value = session
 }
 
-function closeRevokePrompt(value) {
-  if (actionBusy.value && value !== null) return
+function closeRevokePrompt() {
   sessionToRevoke.value = null
   promptError.value = ''
 }

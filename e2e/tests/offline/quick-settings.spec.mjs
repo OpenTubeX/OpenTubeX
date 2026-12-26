@@ -581,9 +581,9 @@ test.describe('quick thumbnail blur', () => {
       const appearance = await goToSettingsSection(page, 'content-appearance')
       const select = appearance.locator('.select').filter({
         has: page.getByRole('combobox', { name: 'Thumbnail preference' })
-      }).locator('select')
+      }).locator('.select-text')
       await chooseSelectOption(select, preference)
-      await expect(select).toHaveValue(preference)
+      await expect(select).toHaveAttribute('data-value', preference)
       await page.locator('.settingsCloseButton').click()
       await page.locator('.profileTrigger').click()
       const menu = page.getByRole('dialog', { name: 'Quick settings' })
@@ -605,8 +605,8 @@ test.describe('quick thumbnail blur', () => {
       const reopened = await goToSettingsSection(page, 'content-appearance')
       const reopenedSelect = reopened.locator('.select').filter({
         has: page.getByRole('combobox', { name: 'Thumbnail preference' })
-      }).locator('select')
-      await expect(reopenedSelect).toHaveValue(preference === 'blur' ? '' : preference)
+      }).locator('.select-text')
+      await expect(reopenedSelect).toHaveAttribute('data-value', preference === 'blur' ? '' : preference)
     }
   })
 })

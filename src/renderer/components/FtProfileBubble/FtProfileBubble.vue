@@ -10,7 +10,6 @@
     <FtProfileIcon
       class="bubble"
       :profile="profile"
-      :fallback="profileInitial"
     />
     <div
       :id="id"
@@ -46,7 +45,6 @@ import { computed, useId } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 import { useI18n } from 'vue-i18n'
 
-import { getFirstCharacter } from '../../helpers/strings'
 import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
 
 const props = defineProps({
@@ -82,7 +80,7 @@ const props = defineProps({
   }
 })
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 
 const id = useId()
 
@@ -90,13 +88,8 @@ const translatedProfileName = computed(() => {
   return props.isMainProfile ? t('Profile.All Channels') : props.profileName
 })
 
-const profileInitial = computed(() => {
-  return props.profileName
-    ? getFirstCharacter(translatedProfileName.value, locale.value)
-    : ''
-})
-
 const profile = computed(() => ({
+  name: translatedProfileName.value,
   bgColor: props.backgroundColor,
   textColor: props.textColor,
   icon: props.icon

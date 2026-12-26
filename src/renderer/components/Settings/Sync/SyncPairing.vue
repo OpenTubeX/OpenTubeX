@@ -585,13 +585,9 @@ let activeInvite = null
 let inviteTimer = null
 const pairingApproval = ref(null)
 
-const currentDeviceInfoPromise = getCurrentSyncServerDeviceInfo().catch(() => ({ name: '' }))
-currentDeviceInfoPromise.then(({ name }) => {
-  const trimmedName = name?.trim()
-  if (trimmedName && deviceName.value === fallbackDeviceName) {
-    deviceName.value = trimmedName
-  }
-})
+const systemDeviceNameLoaded = getCurrentSyncServerDeviceInfo().then(({ name }) => {
+  if (name && deviceName.value === fallbackDeviceName) deviceName.value = name
+}).catch(() => {})
 
 function openReceiver() {
   resetReceiver()
@@ -650,12 +646,8 @@ async function startReceiving(invite = null) {
   receiveError.value = ''
   receiveComparisonCode.value = invite ? '' : null
 
-  const { name } = await currentDeviceInfoPromise
+  await systemDeviceNameLoaded
   if (sequence !== receiveSequence || !receivePromptOpen.value) return
-  const trimmedSystemName = name?.trim()
-  if (trimmedSystemName && deviceName.value === fallbackDeviceName) {
-    deviceName.value = trimmedSystemName
-  }
   const requestedName = deviceName.value.trim()
   if (!requestedName) {
     receiveError.value = t('Settings.Sync Settings.Device Name Required')

@@ -184,172 +184,33 @@
           >
             <summary>{{ t('Settings.Categories.Advanced') }}</summary>
 
-            <section class="optionSection">
-              <FtInput
-                class="fullWidth"
-                :icon="['fas', 'file-lines']"
-                :label="t('Downloads.File Name Template')"
-                placeholder="{title}.{ext}"
-                :tooltip="fileNameTemplateHelp"
-                :invalid="filenameTemplateInvalid"
-                :supporting-text="filenameTemplateInvalid ? t('Downloads.File Name Template Invalid') : ''"
-                :show-action-button="false"
-                :show-label="true"
-                :value="options.filenameTemplate"
-                @input="setOption('filenameTemplate', $event)"
-              />
-            </section>
-
-            <section class="optionSection">
-              <h3>{{ t('Downloads.Time Range and Chapters') }}</h3>
-              <div class="segmentGrid">
-                <FtInput
-                  :icon="['fas', 'clock']"
-                  :label="t('Downloads.Start Time')"
-                  :input-filter="filterDownloadTimeInput"
-                  placeholder="HH:MM:SS"
-                  :disabled="subtitlesOnly"
-                  :show-action-button="false"
-                  :show-label="true"
-                  :value="options.startTime"
-                  @input="setOption('startTime', $event)"
-                />
-                <span
-                  class="timeRangeSeparator"
-                  aria-hidden="true"
-                />
-                <FtInput
-                  :icon="['fas', 'clock']"
-                  :label="t('Downloads.End Time')"
-                  :input-filter="filterDownloadTimeInput"
-                  placeholder="HH:MM:SS"
-                  :disabled="subtitlesOnly"
-                  :show-action-button="false"
-                  :show-label="true"
-                  :value="options.endTime"
-                  @input="setOption('endTime', $event)"
-                />
-              </div>
-              <div class="centeredToggle">
-                <FtToggleSwitch
-                  compact
-                  :label="t('Downloads.Split by Chapters')"
-                  :default-value="!subtitlesOnly && options.splitChapters"
-                  :disabled="subtitlesOnly"
-                  @change="setOption('splitChapters', $event)"
-                />
-              </div>
-            </section>
-
-            <section class="optionSection">
-              <h3>{{ t('Settings.SponsorBlock Settings.SponsorBlock Settings') }}</h3>
-              <div class="centeredToggle">
-                <FtToggleSwitch
-                  compact
-                  :label="t('Downloads.Remove Segments')"
-                  :default-value="!subtitlesOnly && options.removeSponsorblock"
-                  :disabled="subtitlesOnly"
-                  @change="setOption('removeSponsorblock', $event)"
-                />
-              </div>
-              <div
-                :class="{ disabledOptions: !sponsorBlockCategoriesEnabled }"
-                :inert="!sponsorBlockCategoriesEnabled"
-                :aria-disabled="!sponsorBlockCategoriesEnabled"
-              >
-                <FtCheckboxList
-                  v-model="sponsorBlockCategories"
-                  class="sponsorCategories"
-                  :labels="sponsorBlockCategoryLabels"
-                  :values="SPONSORBLOCK_CATEGORIES"
-                />
-              </div>
-            </section>
-
-            <section class="optionSection">
-              <h3>{{ t('Downloads.Subtitles and Metadata') }}</h3>
-              <div class="toggleGrid">
-                <FtToggleSwitch
-                  compact
-                  :label="t('Downloads.Embed Cover Art')"
-                  :default-value="!subtitlesOnly && options.embedThumbnail"
-                  :disabled="subtitlesOnly"
-                  @change="setOption('embedThumbnail', $event)"
-                />
-                <FtToggleSwitch
-                  compact
-                  :label="t('Downloads.Embed Metadata')"
-                  :default-value="!subtitlesOnly && options.embedMetadata"
-                  :disabled="subtitlesOnly"
-                  @change="setOption('embedMetadata', $event)"
-                />
-                <FtToggleSwitch
-                  compact
-                  :label="t('Downloads.Include Subtitles')"
-                  :default-value="subtitlesOnly || options.includeSubtitles"
-                  :disabled="subtitlesOnly"
-                  @change="setOption('includeSubtitles', $event)"
-                />
-                <FtToggleSwitch
-                  compact
-                  :label="t('Downloads.Embed Subtitles')"
-                  :default-value="!subtitlesOnly && options.embedSubtitles"
-                  :disabled="subtitlesOnly || !options.includeSubtitles"
-                  @change="setOption('embedSubtitles', $event)"
-                />
-                <FtToggleSwitch
-                  v-if="twitchVod"
-                  compact
-                  :label="t('Downloads.Save Chat Replay')"
-                  :default-value="!subtitlesOnly && options.saveChat"
-                  :disabled="subtitlesOnly"
-                  @change="setOption('saveChat', $event)"
-                />
-              </div>
-              <FtSelect
+            <DownloadOptionFields
+              :options="options"
+              :chat-replay="twitchVod"
+              @set-option="setOption"
+            >
+              <template
                 v-if="subtitleLanguageOptions !== null"
-                class="fullWidth subtitleLanguages"
-                multiple
-                searchable
-                :icon="['fas', 'language']"
-                :placeholder="t('Downloads.Subtitle Languages')"
-                :empty-label="subtitleLanguagesEmptyLabel"
-                :disabled="(!subtitlesOnly && !options.includeSubtitles) || (!lookupPending && subtitleLanguageOptions.length === 0)"
-                :loading="lookupPending"
-                :value="selectedSubtitleLanguages"
-                :select-names="subtitleLanguageOptions.map(option => option.label)"
-                :select-values="subtitleLanguageOptions.map(option => option.code)"
-                :option-groups="subtitleLanguageOptions.map(option => option.translation ? 'translations' : 'tracks')"
-                :option-group-labels="{ translations: t('Video.Player.Auto-translate') }"
-                @change="setOption('subtitleLanguages', subtitleLanguagesSelector($event))"
-              />
-              <FtInput
-                v-else
-                class="fullWidth subtitleLanguages"
-                :icon="['fas', 'language']"
-                :label="t('Downloads.Subtitle Languages')"
-                placeholder="en.*,de.*"
-                :tooltip="t('Downloads.Subtitle Languages Help')"
-                :disabled="!subtitlesOnly && !options.includeSubtitles"
-                :show-action-button="false"
-                :show-label="true"
-                :value="options.subtitleLanguages"
-                @input="setOption('subtitleLanguages', $event)"
-              />
-            </section>
-
-            <section class="optionSection">
-              <FtInput
-                class="fullWidth"
-                :icon="['fas', 'terminal']"
-                :label="t('Downloads.Additional yt-dlp Arguments')"
-                :placeholder="t('Form Inputs.Download Arguments Hint')"
-                :show-action-button="false"
-                :show-label="true"
-                :value="options.customArgs"
-                @input="setOption('customArgs', $event)"
-              />
-            </section>
+                #subtitle-languages
+              >
+                <FtSelect
+                  class="fullWidth subtitleLanguages"
+                  multiple
+                  searchable
+                  :icon="['fas', 'language']"
+                  :placeholder="t('Downloads.Subtitle Languages')"
+                  :empty-label="subtitleLanguagesEmptyLabel"
+                  :disabled="(!subtitlesOnly && !options.includeSubtitles) || (!lookupPending && subtitleLanguageOptions.length === 0)"
+                  :loading="lookupPending"
+                  :value="selectedSubtitleLanguages"
+                  :select-names="subtitleLanguageOptions.map(option => option.label)"
+                  :select-values="subtitleLanguageOptions.map(option => option.code)"
+                  :option-groups="subtitleLanguageOptions.map(option => option.translation ? 'translations' : 'tracks')"
+                  :option-group-labels="{ translations: t('Video.Player.Auto-translate') }"
+                  @change="setOption('subtitleLanguages', subtitleLanguagesSelector($event))"
+                />
+              </template>
+            </DownloadOptionFields>
           </details>
         </div>
       </div>
@@ -539,8 +400,10 @@ import { computed, nextTick, reactive, ref, shallowRef, useTemplateRef, watch } 
 import { useI18n } from 'vue-i18n'
 
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useDownloadFormatOptions } from '../../composables/useDownloadFormatOptions'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import DownloadSizeOption from './DownloadSizeOption.vue'
+import DownloadOptionFields from '../DownloadOptionFields/DownloadOptionFields.vue'
 import DownloadActiveVideos from '../DownloadActiveVideos/DownloadActiveVideos.vue'
 import DownloadFailureHint from '../DownloadFailureHint/DownloadFailureHint.vue'
 import DownloadStatusText from '../DownloadStatusText/DownloadStatusText.vue'
@@ -552,13 +415,10 @@ import FtInput from '../FtInput/FtInput.vue'
 import FtLinearProgress from '../FtLinearProgress/FtLinearProgress.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
-import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import store from '../../store/index'
 import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
-  DOWNLOAD_SPONSORBLOCK_CATEGORIES,
-  filterDownloadTimeInput,
   getDownloadTemplateOptions,
   normalizeDownloadOptions,
   parseCustomDownloadTemplates,
@@ -618,56 +478,10 @@ const showSaveTemplatePrompt = ref(false)
 const templateNameInput = useTemplateRef('templateNameInput')
 const options = reactive({ ...BASE_OPTIONS })
 
-const SPONSORBLOCK_CATEGORIES = DOWNLOAD_SPONSORBLOCK_CATEGORIES
-const sponsorBlockCategories = computed({
-  get: () => options.sponsorBlockCategories,
-  set: value => setOption('sponsorBlockCategories', value)
-})
-const sponsorBlockCategoryLabels = computed(() => [
-  t('Video.Sponsor Block category.sponsor'),
-  t('Video.Sponsor Block category.intro'),
-  t('Video.Sponsor Block category.outro'),
-  t('Video.Sponsor Block category.self-promotion'),
-  t('Video.Sponsor Block category.interaction'),
-  t('Video.Sponsor Block category.music offtopic'),
-  t('Video.Sponsor Block category.recap'),
-  t('Video.Sponsor Block category.filler')
-])
 const subtitlesOnly = computed(() => options.mode === 'subtitles')
 const twitchVod = computed(() => parseTwitchVodId(props.externalUrl) !== null)
-// the codec select doubles as the subtitle format select, as neither codec applies to subtitles
-const formatOptionKey = computed(() => {
-  if (subtitlesOnly.value) return 'subtitleFormat'
-  return options.mode === 'video' ? 'videoCodec' : 'audioFormat'
-})
-const formatLabel = computed(() => {
-  if (subtitlesOnly.value) return t('Downloads.Subtitle Format')
-  return options.mode === 'video' ? t('Downloads.Video Codec') : t('Downloads.Audio Codec')
-})
-const sponsorBlockCategoriesEnabled = computed(() => !subtitlesOnly.value && options.removeSponsorblock)
-const selectedCodec = computed(() => options[formatOptionKey.value])
-const codecNames = computed(() => {
-  if (subtitlesOnly.value) return [t('Downloads.Automatic'), 'SRT', 'VTT', 'ASS', 'LRC']
-  return options.mode === 'video'
-    ? [t('Downloads.Automatic'), 'H.264', 'H.265 / HEVC', 'VP9', 'AV1']
-    : [t('Downloads.Best Available'), 'MP3', 'M4A', 'Opus', 'FLAC']
-})
-const codecValues = computed(() => {
-  if (subtitlesOnly.value) return ['', 'srt', 'vtt', 'ass', 'lrc']
-  return options.mode === 'video'
-    ? ['', 'h264', 'h265', 'vp9', 'av1']
-    : ['', 'mp3', 'm4a', 'opus', 'flac']
-})
+const { formatOptionKey, formatLabel, selectedCodec, codecNames, codecValues } = useDownloadFormatOptions(options)
 const filenameTemplateInvalid = computed(() => !isSafeDownloadFilenameTemplate(options.filenameTemplate))
-const fileNameTemplateHelp = computed(() => t('Downloads.File Name Template Help', {
-  title: '{title}',
-  author: '{author}',
-  upload_date: '{upload_date}',
-  id: '{id}',
-  playlist: '{playlist}',
-  playlist_index: '{playlist_index}',
-  ext: '{ext}'
-}))
 
 function getTemplateOptions(value) {
   return getDownloadTemplateOptions(value, customTemplates.value) ?? {}

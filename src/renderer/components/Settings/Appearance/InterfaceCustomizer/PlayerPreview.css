@@ -209,9 +209,6 @@
   display: flex;
   inline-size: calc(40 * var(--u));
   justify-content: center;
-}
-
-.previewIconButton:has(> .previewCaptionSlash) {
   position: relative;
 }
 
@@ -250,6 +247,8 @@
 }
 
 .previewOverflowMenu {
+  --menu-unit: var(--u);
+
   backdrop-filter: blur(16px) saturate(1.15);
   background: linear-gradient(145deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 3%)), rgb(0 0 0 / 52%);
   border-radius: calc(16 * var(--u) * var(--ui-roundness));
@@ -287,29 +286,27 @@
 }
 
 .previewOverflowItem {
-  --corner-unit: var(--u);
-
   align-items: center;
   background-color: rgb(255 255 255 / 7%);
-  border-radius: calc(10 * var(--u) * var(--ui-roundness));
+  border-radius: calc(10 * var(--menu-unit) * var(--ui-roundness));
   display: flex;
   flex-direction: column;
-  font-size: calc(11 * var(--u));
-  gap: calc(2 * var(--u));
+  font-size: calc(11 * var(--menu-unit));
+  gap: calc(2 * var(--menu-unit));
   justify-content: center;
   line-height: 1.25;
   min-inline-size: 0;
-  padding-block: calc(6 * var(--u));
-  padding-inline: calc(4 * var(--u));
+  padding-block: calc(6 * var(--menu-unit));
+  padding-inline: calc(4 * var(--menu-unit));
   text-align: center;
 }
 
 .previewOverflowItem .previewIcon,
 .previewOverflowFtIcon {
-  block-size: calc(20 * var(--u));
-  font-size: calc(20 * var(--u));
-  inline-size: calc(20 * var(--u));
-  margin-block-end: calc(1 * var(--u));
+  block-size: calc(20 * var(--menu-unit));
+  font-size: calc(20 * var(--menu-unit));
+  inline-size: calc(20 * var(--menu-unit));
+  margin-block-end: calc(1 * var(--menu-unit));
 }
 
 .previewOverflowLabel {
@@ -321,7 +318,7 @@
 }
 
 .previewOverflowValue {
-  font-size: calc(10 * var(--u));
+  font-size: calc(10 * var(--menu-unit));
   max-inline-size: 100%;
   opacity: 0.75;
   overflow: hidden;
@@ -348,27 +345,27 @@
 
 .list .previewOverflowItem {
   background-color: transparent;
-  border-radius: calc(12 * var(--u) * var(--ui-roundness));
+  border-radius: calc(12 * var(--menu-unit) * var(--ui-roundness));
   box-sizing: border-box;
   flex-direction: row;
   flex-shrink: 0;
-  font-size: calc(14 * var(--u));
+  font-size: calc(14 * var(--menu-unit));
   gap: 0;
   justify-content: flex-start;
-  min-block-size: calc(44 * var(--u));
-  padding: calc(10 * var(--u));
+  min-block-size: calc(44 * var(--menu-unit));
+  padding: calc(10 * var(--menu-unit));
   text-align: start;
   white-space: nowrap;
 }
 
 .list .previewOverflowItem .previewIcon,
 .list .previewOverflowFtIcon {
-  block-size: calc(24 * var(--u));
+  block-size: calc(24 * var(--menu-unit));
   flex-shrink: 0;
-  font-size: calc(24 * var(--u));
-  inline-size: calc(24 * var(--u));
+  font-size: calc(24 * var(--menu-unit));
+  inline-size: calc(24 * var(--menu-unit));
   margin: 0;
-  margin-inline-end: calc(10 * var(--u));
+  margin-inline-end: calc(10 * var(--menu-unit));
 }
 
 .list .previewOverflowLabel {
@@ -379,10 +376,10 @@
 
 .list .previewOverflowValue {
   flex-shrink: 0;
-  font-size: calc(12 * var(--u));
-  margin-inline-end: calc(8 * var(--u));
+  font-size: calc(12 * var(--menu-unit));
+  margin-inline-end: calc(8 * var(--menu-unit));
   opacity: 1;
-  padding-inline-start: calc(10 * var(--u));
+  padding-inline-start: calc(10 * var(--menu-unit));
 }
 
 .list .previewOverflowItem.submenu .previewOverflowValue {
@@ -396,43 +393,41 @@
 }
 
 .list .previewOverflowSwitch {
-  --switch-unit: var(--u);
-
   align-items: center;
   background-color: rgb(255 255 255 / 8%);
-  block-size: calc(20 * var(--switch-unit));
-  border: calc(2 * var(--switch-unit)) solid rgb(255 255 255 / 70%);
-  border-radius: calc(10 * var(--switch-unit) * max(1, var(--ui-roundness)));
+  block-size: calc(20 * var(--menu-unit));
+  border: calc(2 * var(--menu-unit)) solid rgb(255 255 255 / 70%);
+  border-radius: calc(10 * var(--menu-unit) * max(1, var(--ui-roundness)));
   box-sizing: border-box;
   display: flex;
   flex-shrink: 0;
-  inline-size: calc(34 * var(--switch-unit));
+  inline-size: calc(34 * var(--menu-unit));
 
   /* Ends where the glyph of the chevrons ends, which leaves 8 units of its box empty. */
-  margin-inline: calc(10 * var(--switch-unit)) calc(8 * var(--switch-unit));
-  padding-inline: calc(1 * var(--switch-unit));
+  margin-inline: calc(10 * var(--menu-unit)) calc(8 * var(--menu-unit));
+  padding-inline: calc(1 * var(--menu-unit));
 }
 
 .list .previewOverflowSwitchThumb {
   align-items: center;
   background-color: rgb(255 255 255 / 70%);
-  block-size: calc(14 * var(--switch-unit));
+  block-size: calc(14 * var(--menu-unit));
   border-radius: 50%;
   color: #1c1c1c;
   display: flex;
   flex-shrink: 0;
-  font-size: calc(11 * var(--switch-unit));
-  inline-size: calc(14 * var(--switch-unit));
+  font-size: calc(11 * var(--menu-unit));
+  inline-size: calc(14 * var(--menu-unit));
   justify-content: center;
 }
 
 /* The same chevron as the player's submenu entries. */
 .list .previewOverflowItem.submenu::after {
   background-color: currentcolor;
-  block-size: calc(24 * var(--u));
+  block-size: calc(24 * var(--menu-unit));
   content: '';
   flex-shrink: 0;
-  inline-size: calc(24 * var(--u));
+  inline-size: calc(24 * var(--menu-unit));
   mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
@@ -443,11 +438,11 @@
 
 .previewOverflowMenu:not(.list) .previewOverflowItem.submenu::after {
   background-color: rgb(255 255 255 / 38%);
-  block-size: calc(6 * var(--corner-unit) + 6 * var(--corner-unit) * var(--ui-roundness));
-  border-end-end-radius: calc(10 * var(--corner-unit) * var(--ui-roundness));
+  block-size: calc(6 * var(--menu-unit) + 6 * var(--menu-unit) * var(--ui-roundness));
+  border-end-end-radius: calc(10 * var(--menu-unit) * var(--ui-roundness));
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
   content: '';
-  inline-size: calc(6 * var(--corner-unit) + 6 * var(--corner-unit) * var(--ui-roundness));
+  inline-size: calc(6 * var(--menu-unit) + 6 * var(--menu-unit) * var(--ui-roundness));
   inset-block-end: 0;
   inset-inline-end: 0;
   position: absolute;
@@ -464,16 +459,17 @@
     --p: calc(var(--u) * 800 / 360);
   }
 
-  .previewOverflowMenu {
+  .previewOverflowMenu,
+  .previewOverflowMenu.list {
+    --menu-unit: var(--p);
+
     backdrop-filter: blur(calc(16 * var(--p))) saturate(1.15);
     background: linear-gradient(145deg, rgb(255 255 255 / 10%), rgb(255 255 255 / 2%)), rgb(0 0 0 / 68%);
-    border: 0;
     border-radius: 0;
     box-shadow: inset 0 1px rgb(255 255 255 / 16%);
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
     inset: 0;
+    max-block-size: none;
+    min-inline-size: 0;
     padding-block: calc(48 * var(--p)) calc(8 * var(--p));
     padding-inline: 0;
     z-index: 1;
@@ -501,8 +497,6 @@
     gap: calc(3 * var(--p));
     grid-auto-rows: calc(68 * var(--p));
     grid-template-columns: repeat(auto-fit, minmax(calc(70 * var(--p)), 1fr));
-    min-block-size: 0;
-    overflow-y: auto;
     padding: calc(8 * var(--p));
   }
 
@@ -524,76 +518,17 @@
   }
 
   .previewOverflowItem {
-    --corner-unit: var(--p);
-
-    border-radius: calc(10 * var(--p) * var(--ui-roundness));
-    font-size: calc(11 * var(--p));
     gap: calc(1 * var(--p));
     padding: calc(2 * var(--p));
   }
 
   .previewOverflowItem .previewIcon,
   .previewOverflowFtIcon {
-    block-size: calc(20 * var(--p));
-    font-size: calc(20 * var(--p));
-    inline-size: calc(20 * var(--p));
     margin-block-end: 0;
   }
 
-  .previewOverflowValue {
-    font-size: calc(10 * var(--p));
+  .previewOverflowMenu:not(.list) .previewOverflowValue {
     margin-block-start: calc(1 * var(--p));
-  }
-
-  .previewOverflowMenu,
-  .previewOverflowMenu.list {
-    max-block-size: none;
-  }
-
-  /* The list fills the width of the phone menu, from its top down. */
-  .previewOverflowMenu.list {
-    min-inline-size: 0;
-    padding-block: calc(48 * var(--p)) calc(8 * var(--p));
-    padding-inline: 0;
-  }
-
-  .list .previewOverflowGrid {
-    padding: calc(8 * var(--p));
-  }
-
-  .list .previewOverflowItem {
-    border-radius: calc(12 * var(--p) * var(--ui-roundness));
-    font-size: calc(14 * var(--p));
-    min-block-size: calc(44 * var(--p));
-    padding: calc(10 * var(--p));
-  }
-
-  .list .previewOverflowItem .previewIcon,
-  .list .previewOverflowFtIcon {
-    block-size: calc(24 * var(--p));
-    font-size: calc(24 * var(--p));
-    inline-size: calc(24 * var(--p));
-    margin-inline-end: calc(10 * var(--p));
-  }
-
-  .list .previewOverflowValue {
-    font-size: calc(12 * var(--p));
-    margin-block-start: 0;
-    margin-inline-end: calc(8 * var(--p));
-    padding-inline-start: calc(10 * var(--p));
-  }
-
-  .list .previewOverflowItem.submenu .previewOverflowValue {
-    margin-inline-end: 0;
-  }
-
-  .list .previewOverflowSwitch {
-    --switch-unit: var(--p);
-  }
-
-  .list .previewOverflowItem.submenu::after {
-    block-size: calc(24 * var(--p));
-    inline-size: calc(24 * var(--p));
   }
 }
 

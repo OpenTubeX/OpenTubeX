@@ -493,6 +493,7 @@ import { GAMEPAD_ACTION_EVENT } from '../../helpers/gamepadNavigation'
 import { MUSIC_MEDIA_TYPE } from '../../helpers/player/musicMediaType'
 import { getLimitedConnection } from '../../helpers/player/networkQualityLimit'
 import { getSavedChannelPreference } from '../../helpers/channel-preferences'
+import { parseQuickPlaybackSpeedOptions } from '../../helpers/player/quickPlaybackRateLabel'
 import { getVideoRotationFit } from '../../helpers/player/videoRotation'
 import { uncoverPage } from '../../helpers/player/fullWindowPage'
 import { useAbRepeat } from './opentubex/useAbRepeat'
@@ -1515,28 +1516,7 @@ const fullscreenOrientation = useFullscreenOrientation({
 })
 const { enableMobileFullscreenSwipe } = fullscreenOrientation
 
-/** @type {import('vue').ComputedRef<Array<{speed: number, name: string}>>} */
-const quickPlaybackSpeedBarOptions = computed(() => {
-  try {
-    const parsedOptions = JSON.parse(store.getters.getQuickPlaybackSpeedBarOptions || '[]')
-
-    if (!Array.isArray(parsedOptions)) {
-      return [{ speed: 1, name: '' }]
-    }
-
-    const options = parsedOptions
-      .map((option) => ({
-        speed: Number.parseFloat(option?.speed),
-        name: typeof option?.name === 'string' ? option.name : '',
-      }))
-      .filter((option) => Number.isFinite(option.speed) && option.speed > 0)
-
-    return options.length > 0 ? options : [{ speed: 1, name: '' }]
-  } catch (error) {
-    console.error('Failed to parse quick playback speed bar options:', error)
-    return [{ speed: 1, name: '' }]
-  }
-})
+const quickPlaybackSpeedBarOptions = computed(() => parseQuickPlaybackSpeedOptions(store.getters.getQuickPlaybackSpeedBarOptions))
 
 /** @type {import('vue').ComputedRef<number | null>} */
 const savedChannelPlaybackRate = computed(() => {

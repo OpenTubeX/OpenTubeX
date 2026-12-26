@@ -90,7 +90,6 @@
                 <FtProfileIcon
                   class="profileAvatar"
                   :profile="profile"
-                  :fallback="profileInitials[profile._id]"
                 />
                 <span class="profileOptionName">
                   <span
@@ -138,7 +137,6 @@
               <FtProfileIcon
                 class="profileAvatar"
                 :profile="activeProfile"
-                :fallback="activeProfileInitial"
               />
               <span class="profileSummaryText">
                 <strong dir="auto">{{ translateProfileName(activeProfile, t) }}</strong>
@@ -230,58 +228,14 @@
                   :data-setting-id="setting.id"
                 >
                   <FtSelect
-                    v-if="setting.id === 'baseTheme'"
-                    class="quickSelect"
-                    :placeholder="t('Settings.Theme Settings.Base Theme.Base Theme')"
-                    :value="baseTheme"
-                    setting-key="baseTheme"
-                    :select-names="baseThemeNames"
-                    :select-values="baseThemeValues"
-                    :option-groups="baseThemeValues.map(baseThemeGroup)"
-                    :option-group-labels="baseThemeGroupLabels"
-                    :disabled="customThemeEditorOpen"
-                    :icon="['fas', 'palette']"
-                    @change="updateSetting('BaseTheme', $event)"
-                  />
-                  <FtSelect
-                    v-else-if="setting.id === 'systemLightTheme' || setting.id === 'systemDarkTheme'"
+                    v-if="selectProps[setting.id]"
                     class="quickSelect"
                     :placeholder="setting.label"
                     :value="store.state.settings[setting.id]"
                     :setting-key="setting.id"
-                    :select-names="systemThemeOptions[setting.id].map(({ name }) => name)"
-                    :select-values="systemThemeOptions[setting.id].map(({ value }) => value)"
-                    :option-groups="systemThemeOptions[setting.id].map(({ value }) => baseThemeGroup(value))"
-                    :option-group-labels="baseThemeGroupLabels"
-                    :disabled="customThemeEditorOpen"
                     :icon="setting.icon"
-                    @change="updateBasicQuickSetting(setting.id, $event)"
-                  />
-                  <FtSelect
-                    v-else-if="setting.id === 'mainColor'"
-                    class="quickSelect"
-                    :placeholder="t('Settings.Theme Settings.Main Color Theme.Main Color Theme')"
-                    :value="mainColor"
-                    setting-key="mainColor"
-                    :select-names="colorNames"
-                    :select-values="COLOR_VALUES"
-                    :option-colors="COLOR_SWATCHES"
-                    :icon="['fas', 'palette']"
-                    icon-color="var(--primary-color)"
-                    @change="updateSetting('MainColor', $event)"
-                  />
-                  <FtSelect
-                    v-else-if="setting.id === 'secColor'"
-                    class="quickSelect"
-                    :placeholder="t('Settings.Theme Settings.Secondary Color Theme')"
-                    :value="secColor"
-                    setting-key="secColor"
-                    :select-names="colorNames"
-                    :select-values="COLOR_VALUES"
-                    :option-colors="COLOR_SWATCHES"
-                    :icon="['fas', 'palette']"
-                    icon-color="var(--accent-color)"
-                    @change="updateSetting('SecColor', $event)"
+                    v-bind="selectProps[setting.id]"
+                    @change="updateQuickSetting(selectProps[setting.id].settingKey ?? setting.id, $event)"
                   />
                   <div
                     v-else-if="setting.id === 'uiScale'"
@@ -294,7 +248,7 @@
                       :max-value="IS_CAPACITOR ? CAPACITOR_UI_SCALE_MAX : 300"
                       :step="5"
                       value-extension="%"
-                      @change="updateUiScale"
+                      @change="updateQuickSetting('uiScale', $event)"
                     />
                   </div>
                   <div
@@ -310,30 +264,10 @@
                       :max-value="setting.id === 'playlistThumbnailSize' ? maxPlaylistThumbnailSize : maxThumbnailSize"
                       :step="THUMBNAIL_SIZE_STEP"
                       value-extension="%"
-                      @input="previewThumbnailSize($event, setting.id)"
-                      @change="updateThumbnailSize($event, setting.id)"
+                      @input="store.dispatch('previewSetting', { settingId: setting.id, value: $event })"
+                      @change="updateQuickSetting(setting.id, $event)"
                     />
                   </div>
-                  <FtSelect
-                    v-else-if="setting.id === 'defaultQuality'"
-                    class="quickSelect"
-                    :placeholder="t('Settings.Player Settings.Default Quality.Default Quality')"
-                    :value="defaultQuality"
-                    setting-key="defaultQuality"
-                    :select-names="qualityNames"
-                    :select-values="qualityValues"
-                    :icon="['fas', 'photo-film']"
-                    @change="updateSetting('DefaultQuality', $event)"
-                  />
-                  <FtToggleSwitch
-                    v-else-if="setting.id === 'playNextVideo'"
-                    :label="t('Settings.Player Settings.Play Next Video')"
-                    :default-value="playNextVideo"
-                    :disabled="hideRecommendedVideos"
-                    setting-key="playNextVideo"
-                    compact
-                    @change="updateSetting('PlayNextVideo', $event)"
-                  />
                   <FtSlider
                     v-else-if="setting.id === 'defaultPlayback'"
                     :label="t('Settings.Player Settings.Default Playback Rate')"
@@ -343,108 +277,17 @@
                     :max-value="store.getters.getMaxVideoPlaybackRate"
                     :step="PLAYBACK_RATE_SLIDER_STEP"
                     value-extension="x"
-                    @change="updateSetting('DefaultPlayback', $event)"
-                  />
-                  <FtToggleSwitch
-                    v-else-if="setting.id === 'enableSubtitlesByDefault'"
-                    :label="t('Settings.Player Settings.Turn on Subtitles by Default')"
-                    :default-value="enableSubtitlesByDefault"
-                    setting-key="enableSubtitlesByDefault"
-                    compact
-                    @change="updateSetting('EnableSubtitlesByDefault', $event)"
+                    @change="updateQuickSetting('defaultPlayback', $event)"
                   />
                   <IconPackSelect
                     v-else-if="setting.id === 'iconPack'"
                     class="quickSelect"
-                    @change="updateBasicQuickSetting('iconPack', $event)"
-                  />
-                  <FtSelect
-                    v-else-if="setting.id === 'listType' && pageListTypeSetting !== null"
-                    class="quickSelect"
-                    :placeholder="t('Settings.General Settings.Video View Type.For Page', { page: pageListTypeLabel })"
-                    :value="store.state.settings[pageListTypeSetting]"
-                    :setting-key="pageListTypeSetting"
-                    :select-names="pageViewTypeNames"
-                    :select-values="PAGE_VIEW_TYPE_VALUES"
-                    :option-icons="PAGE_VIEW_TYPE_OPTION_ICONS"
-                    :icon="setting.icon"
-                    @change="updateBasicQuickSetting(pageListTypeSetting, $event)"
-                  />
-                  <FtSelect
-                    v-else-if="setting.id === 'listType'"
-                    class="quickSelect"
-                    :placeholder="t('Settings.General Settings.Video View Type.Video View Type')"
-                    :value="listType"
-                    setting-key="listType"
-                    :select-names="viewTypeNames"
-                    :select-values="VIEW_TYPE_VALUES"
-                    :option-icons="VIEW_TYPE_OPTION_ICONS"
-                    :icon="setting.icon"
-                    @change="updateSetting('ListType', $event)"
-                  />
-                  <FtSelect
-                    v-else-if="setting.id === 'playlistViewType'"
-                    class="quickSelect"
-                    :placeholder="t('Settings.General Settings.Playlist View Type.Playlist View Type')"
-                    :value="playlistViewType"
-                    setting-key="playlistViewType"
-                    :select-names="viewTypeNames"
-                    :select-values="VIEW_TYPE_VALUES"
-                    :option-icons="VIEW_TYPE_OPTION_ICONS"
-                    :icon="setting.icon"
-                    @change="updateSetting('PlaylistViewType', $event)"
-                  />
-                  <FtToggleSwitch
-                    v-else-if="setting.id === 'hideRecommendedVideos'"
-                    :label="t('Settings.Distraction Free Settings.Hide Recommended Videos')"
-                    :default-value="hideRecommendedVideos"
-                    setting-key="hideRecommendedVideos"
-                    compact
-                    @change="handleHideRecommendedVideos"
-                  />
-                  <FtToggleSwitch
-                    v-else-if="setting.id === 'hideComments'"
-                    :label="t('Settings.Distraction Free Settings.Hide Comments')"
-                    :default-value="hideComments"
-                    setting-key="hideComments"
-                    compact
-                    @change="updateSetting('HideComments', $event)"
-                  />
-                  <FtSelect
-                    v-else-if="setting.id === 'currentLocale'"
-                    class="quickSelect"
-                    :placeholder="t('Settings.General Settings.Locale Preference')"
-                    :value="currentLocale"
-                    setting-key="currentLocale"
-                    :select-names="localeNames"
-                    :select-values="LOCALE_VALUES"
-                    :icon="['fas', 'language']"
-                    is-locale-selector
-                    @change="updateSetting('CurrentLocale', $event)"
-                  />
-                  <FtSelect
-                    v-else-if="setting.id === 'region'"
-                    class="quickSelect"
-                    :placeholder="t('Settings.General Settings.Region for Trending')"
-                    :value="region"
-                    setting-key="region"
-                    :select-names="regionNames"
-                    :select-values="regionValues"
-                    :icon="['fas', 'globe']"
-                    @change="updateSetting('Region', $event)"
-                  />
-                  <FtToggleSwitch
-                    v-else-if="setting.id === 'useProxy'"
-                    :label="t('Settings.Proxy Settings.Enable Tor / Proxy')"
-                    :default-value="useProxy"
-                    setting-key="useProxy"
-                    compact
-                    @change="updateProxy"
+                    @change="updateQuickSetting('iconPack', $event)"
                   />
                   <FtQuickSettingControl
                     v-else
                     :definition="setting"
-                    @update="updateBasicQuickSetting"
+                    @update="updateQuickSetting"
                   />
                 </div>
               </section>
@@ -500,7 +343,6 @@ import FtSelect from '../FtSelect/FtSelect.vue'
 import IconPackSelect from '../Settings/Appearance/IconPackSelect.vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtSlider from '../FtSlider/FtSlider.vue'
-import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import FtQuickSettingControl from '../FtQuickSettingControl/FtQuickSettingControl.vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -516,6 +358,7 @@ import { colors } from '../../helpers/colors'
 import { OPEN_COMMAND_PALETTE_EVENT } from '../../helpers/commandPalette'
 import { useColorTranslations } from '../../composables/colors'
 import { baseThemeGroup, useBaseThemeOptions } from '../../composables/baseThemes'
+import { useQualityOptions } from '../../composables/useQualityOptions'
 import { useThumbnailSizeSlider } from '../../composables/useThumbnailSizeSlider'
 import { PAGE_VIEW_TYPE_OPTION_ICONS, useViewTypeNames, VIEW_TYPE_OPTION_ICONS } from '../../composables/useListType'
 import { getPageListTypeSetting, LIST_TYPE_PAGES, VIEW_TYPE_VALUES } from '../../../pageListTypes'
@@ -523,8 +366,6 @@ import {
   MIN_THUMBNAIL_SIZE,
   THUMBNAIL_SIZE_STEP
 } from '../../constants/thumbnailSize'
-import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../helpers/player/autoQuality'
-import { getFirstCharacter } from '../../helpers/strings'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import {
   createQuickSettingCatalog,
@@ -552,7 +393,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['close', 'close-for-action', 'closed', 'update:profile-panel-open'])
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 const menuTitle = computed(() => props.profilePanelOpen ? t('Profile.Profile Select') : t('Settings.Quick Settings.Quick Settings'))
 const shortViewport = usePhoneLayout('(max-height: 600px)')
 const phoneLayout = computed(() => !props.preview && (props.compactHeader || shortViewport.value))
@@ -576,47 +417,19 @@ const clampMainContentScroll = useScrollClamp(mainScrollRef, mainContentRef, { e
 const profileList = computed(() => store.getters.getProfileList)
 const activeProfile = computed(() => store.getters.getActiveProfile)
 
-const activeProfileInitial = computed(() => activeProfile.value?.name
-  ? getFirstCharacter(translateProfileName(activeProfile.value, t), locale.value)
-  : '')
-const profileInitials = computed(() => profileList.value.reduce((initials, profile) => {
-  initials[profile._id] = profile?.name
-    ? getFirstCharacter(translateProfileName(profile, t), locale.value)
-    : ''
-  return initials
-}, {}))
-
 const customThemes = computed(() => store.getters.getCustomThemes)
 const { baseThemeValues, baseThemeNames, baseThemeGroupLabels } = useBaseThemeOptions(customThemes)
-const systemThemeOptions = computed(() => {
-  const options = { systemLightTheme: [], systemDarkTheme: [] }
-  baseThemeValues.value.forEach((value, index) => {
-    const classification = getThemeClassification(value, customThemes.value)
-    if (classification === null) return
-    const settingId = classification === 'light' ? 'systemLightTheme' : 'systemDarkTheme'
-    options[settingId].push({ name: baseThemeNames.value[index], value })
-  })
-  return options
-})
-
 const COLOR_VALUES = colors.map(color => color.name)
 const COLOR_SWATCHES = colors.map(color => color.value)
 const colorNames = useColorTranslations()
 const { viewTypeNames, pageViewTypeNames } = useViewTypeNames()
-const PAGE_VIEW_TYPE_VALUES = ['', ...VIEW_TYPE_VALUES]
 const LOCALE_VALUES = ['system', ...allLocales]
-const localeNames = computed(() => [
-  t('Settings.General Settings.System Default'),
-  ...process.env.LOCALE_NAMES.map((name, index) => `${name} (${localeTranslationPercentages.value[index]}%)`)
-])
 
 const baseTheme = computed(() => store.getters.getBaseTheme)
 const usesFixedThemePalette = computed(() => hasFixedThemeColors(baseTheme.value === 'system'
   ? (systemUsesDarkTheme.value ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
   : baseTheme.value))
 const customThemeEditorOpen = computed(() => store.getters.getCustomThemeEditorOpen)
-const mainColor = computed(() => store.getters.getMainColor)
-const secColor = computed(() => store.getters.getSecColor)
 const mainColorAvailable = computed(() => (
   !customThemeEditorOpen.value &&
   !usesFixedThemePalette.value
@@ -624,9 +437,6 @@ const mainColorAvailable = computed(() => (
 const uiScale = computed(() => store.getters.getUiScale)
 const { thumbnailSize, maxThumbnailSize } = useThumbnailSizeSlider()
 const { thumbnailSize: playlistThumbnailSize, maxThumbnailSize: maxPlaylistThumbnailSize } = useThumbnailSizeSlider('playlistThumbnailSize')
-const playNextVideo = computed(() => store.getters.getPlayNextVideo)
-const enableSubtitlesByDefault = computed(() => store.getters.getEnableSubtitlesByDefault)
-const listType = computed(() => store.getters.getListType)
 // While the page shown has its own view type, the quick setting changes that
 // one instead, since changing the global one would not change the page.
 const route = useRoute()
@@ -639,14 +449,58 @@ const pageListTypeLabel = computed(() => {
   // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys -- labelKey is a static key from the navigation item definitions.
   return page ? t(page.labelKey) : ''
 })
-const playlistViewType = computed(() => store.getters.getPlaylistViewType)
-const hideRecommendedVideos = computed(() => store.getters.getHideRecommendedVideos)
-const hideComments = computed(() => store.getters.getHideComments)
-const currentLocale = computed(() => store.getters.getCurrentLocale)
-const region = computed(() => store.getters.getRegion)
-const regionNames = computed(() => store.getters.getRegionNames)
 const regionValues = computed(() => store.getters.getRegionValues)
-const useProxy = computed(() => store.getters.getUseProxy)
+const { qualityNames, qualityValues, defaultQuality } = useQualityOptions()
+
+/**
+ * The FtSelect props of the selects that need more than the settings catalog
+ * describes, by setting ID
+ * @type {import('vue').ComputedRef<Record<string, Record<string, unknown>>>}
+ */
+const selectProps = computed(() => {
+  const themeSelect = (classification) => {
+    const themes = baseThemeValues.value.map((value, index) => ({ value, name: baseThemeNames.value[index] }))
+      .filter(({ value }) => classification === null || getThemeClassification(value, customThemes.value) === classification)
+    return {
+      selectNames: themes.map(({ name }) => name),
+      selectValues: themes.map(({ value }) => value),
+      optionGroups: themes.map(({ value }) => baseThemeGroup(value)),
+      optionGroupLabels: baseThemeGroupLabels.value,
+      disabled: customThemeEditorOpen.value,
+    }
+  }
+  const colorSelect = { selectNames: colorNames.value, selectValues: COLOR_VALUES, optionColors: COLOR_SWATCHES }
+  const viewTypeSelect = { selectNames: viewTypeNames.value, selectValues: VIEW_TYPE_VALUES, optionIcons: VIEW_TYPE_OPTION_ICONS }
+
+  return {
+    baseTheme: themeSelect(null),
+    systemLightTheme: themeSelect('light'),
+    systemDarkTheme: themeSelect('dark'),
+    mainColor: { ...colorSelect, iconColor: 'var(--primary-color)' },
+    secColor: { ...colorSelect, iconColor: 'var(--accent-color)' },
+    defaultQuality: { selectNames: qualityNames.value, selectValues: qualityValues.value, value: defaultQuality.value },
+    listType: pageListTypeSetting.value === null
+      ? viewTypeSelect
+      : {
+          placeholder: t('Settings.General Settings.Video View Type.For Page', { page: pageListTypeLabel.value }),
+          value: store.state.settings[pageListTypeSetting.value],
+          settingKey: pageListTypeSetting.value,
+          selectNames: pageViewTypeNames.value,
+          selectValues: ['', ...VIEW_TYPE_VALUES],
+          optionIcons: PAGE_VIEW_TYPE_OPTION_ICONS,
+        },
+    playlistViewType: viewTypeSelect,
+    currentLocale: {
+      selectNames: [
+        t('Settings.General Settings.System Default'),
+        ...process.env.LOCALE_NAMES.map((name, index) => `${name} (${localeTranslationPercentages.value[index]}%)`)
+      ],
+      selectValues: LOCALE_VALUES,
+      isLocaleSelector: true,
+    },
+    region: { selectNames: store.getters.getRegionNames, selectValues: regionValues.value },
+  }
+})
 const proxyUrl = computed(() => (
   `${store.getters.getProxyProtocol}://${store.getters.getProxyHostname}:${store.getters.getProxyPort}`
 ))
@@ -712,25 +566,6 @@ function isPairedQuickSetting(settings, settingId) {
   const settingIndex = laidOut.findIndex(setting => setting.id === settingId)
   return isQuickSettingPaired(laidOut, settingIndex)
 }
-
-const RESOLUTION_VALUES = ['2160', '1440', '1080', '720', '480', '360', '240', '144']
-const autoQualityAvailable = computed(() => playbackEngineSupportsAutoQuality(store.getters.getVideoPlaybackEngine, store.getters.getBuiltInStreams))
-const qualityValues = computed(() => autoQualityAvailable.value ? [...RESOLUTION_VALUES, 'auto'] : RESOLUTION_VALUES)
-const qualityNames = computed(() => [
-  t('Settings.Player Settings.Default Quality.4k'),
-  t('Settings.Player Settings.Default Quality.1440p'),
-  t('Settings.Player Settings.Default Quality.1080p'),
-  t('Settings.Player Settings.Default Quality.720p'),
-  t('Settings.Player Settings.Default Quality.480p'),
-  t('Settings.Player Settings.Default Quality.360p'),
-  t('Settings.Player Settings.Default Quality.240p'),
-  t('Settings.Player Settings.Default Quality.144p'),
-  ...(autoQualityAvailable.value ? [t('Settings.Player Settings.Default Quality.Auto')] : [])
-])
-const defaultQuality = computed(() => {
-  const value = store.getters.getDefaultQuality
-  return value === 'auto' && !autoQualityAvailable.value ? getAutoQualityFallback() : value
-})
 
 function handleOpened() {
   preloadUtilityRoutes()
@@ -837,10 +672,6 @@ function closeProfilePanel() {
   focusMenu()
 }
 
-function updateBasicQuickSetting(settingId, value) {
-  return runSettingUpdate(() => store.dispatch(defaultUpdaterId(settingId), value))
-}
-
 function handleMenuFocusOut(event) {
   if (phoneLayout.value) return
   if (event.relatedTarget === null) {
@@ -935,11 +766,22 @@ function openProfileSettings() {
 }
 
 /**
- * @param {string} setting
- * @param {string | boolean} value
+ * @param {string} settingId
+ * @param {unknown} value
  */
-async function updateSetting(setting, value) {
-  return runSettingUpdate(() => store.dispatch(`update${setting}`, value))
+function updateQuickSetting(settingId, value) {
+  return runSettingUpdate(async () => {
+    if (settingId === 'useProxy' && USING_ELECTRON) {
+      if (value) {
+        await window.ftElectron.enableProxy(proxyUrl.value)
+      } else {
+        await window.ftElectron.disableProxy()
+      }
+    } else if (settingId === 'hideRecommendedVideos' && value) {
+      await store.dispatch('updatePlayNextVideo', false)
+    }
+    await store.dispatch(defaultUpdaterId(settingId), value)
+  })
 }
 
 async function runSettingUpdate(update) {
@@ -962,40 +804,6 @@ async function runSettingUpdate(update) {
     }
     pendingSettingUpdateCount--
   }
-}
-
-function updateUiScale(value) {
-  return runSettingUpdate(() => store.dispatch('updateUiScale', value))
-}
-
-function updateProxy(value) {
-  return runSettingUpdate(async () => {
-    if (USING_ELECTRON) {
-      if (value) {
-        await window.ftElectron.enableProxy(proxyUrl.value)
-      } else {
-        await window.ftElectron.disableProxy()
-      }
-    }
-    await store.dispatch('updateUseProxy', value)
-  })
-}
-
-function previewThumbnailSize(value, settingId) {
-  store.dispatch('previewSetting', { settingId, value })
-}
-
-function updateThumbnailSize(value, settingKey) {
-  return runSettingUpdate(() => store.dispatch(settingKey === 'playlistThumbnailSize' ? 'updatePlaylistThumbnailSize' : 'updateThumbnailSize', value))
-}
-
-function handleHideRecommendedVideos(value) {
-  return runSettingUpdate(async () => {
-    if (value) {
-      await store.dispatch('updatePlayNextVideo', false)
-    }
-    await store.dispatch('updateHideRecommendedVideos', value)
-  })
 }
 
 function openSettings() {
