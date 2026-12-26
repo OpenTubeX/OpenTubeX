@@ -3191,8 +3191,10 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
 
     if (needsUploadsPlaylist) {
       try {
-        const uploads = await getLocalSubscriptionPlaylistVideos(getChannelPlaylistId(channelId, 'videos', 'newest'), channelId, signal)
-        return { name, thumbnailUrl, handle, videos: uploads }
+        const uploads = await loadSubscriptionFeed(innertube, {
+          browseId: `VL${getChannelPlaylistId(channelId, 'videos', 'newest')}`
+        }, { format: 'localPlaylist', channelId })
+        return { name, thumbnailUrl, handle, videos: uploads.videos }
       } catch (error) {
         // If the channel doesn't exist, the API call to channel page above would have already failed,
         // so if we get an error that the playlist doesn't exist here, it just means that this artist topic channel
