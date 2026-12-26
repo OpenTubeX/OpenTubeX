@@ -62,7 +62,7 @@
           :layout="layout"
           :avatar="avatars.get(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))"
           :seen-actions="section.id !== 'clips'"
-          :seen-marks="platformSeenMarks"
+          :set-seen="setPlatformItemsSeen"
           :blocked="isFeedItemBlurred(item)"
         />
       </FtAutoGrid>
@@ -97,9 +97,9 @@ import {
   platformFeedFailedChannels,
   platformFeedLastRefresh,
   platformFeedLoading,
-  platformSeenMarks,
   refreshPlatformFeed,
-  refreshPlatformFeedIfNeeded
+  refreshPlatformFeedIfNeeded,
+  setPlatformItemsSeen
 } from '../../helpers/platformFeed'
 import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'

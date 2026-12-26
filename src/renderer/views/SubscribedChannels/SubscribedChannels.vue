@@ -524,11 +524,11 @@ import {
   getFollowedChannels,
   PlatformChannelInputError,
   platformFeed,
-  platformFeedCacheLoaded,
+  loadPlatformFeedCache,
   platformFeedFailedChannels
 } from '../../helpers/platformFeed'
 import { enabledPlatforms, findEnabledPlatformChannel } from '../../helpers/enabledPlatforms'
-import { rssFeedCacheLoaded, rssFeedErrors, rssFeedItems } from '../../helpers/rssFeeds'
+import { loadRssFeedCache, rssFeedErrors, rssFeedItems } from '../../helpers/rssFeeds'
 import { followRssFeed, removeRssFeeds } from '../../helpers/rssFeedActions'
 import { getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
@@ -927,8 +927,8 @@ async function reloadLastUploads() {
   const [youtube] = await Promise.all([
     loadYouTubeLastUploads(lastUploadChannelIds.value),
     // Startup reads the cached items of other platforms and of the feeds only when needed
-    platformFeedCacheLoaded.then(() => {}, () => {}),
-    rssFeedsEnabled.value ? rssFeedCacheLoaded.then(() => {}, () => {}) : null,
+    loadPlatformFeedCache().then(() => {}, () => {}),
+    rssFeedsEnabled.value ? loadRssFeedCache().then(() => {}, () => {}) : null,
   ])
   if (request === lastUploadsRequest) {
     statusNow.value = Date.now()

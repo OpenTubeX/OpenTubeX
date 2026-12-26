@@ -42,7 +42,7 @@
             :data="item"
             :layout="feedItemLayout"
             :avatar="section.avatar(item)"
-            :seen-marks="section.seenMarks"
+            :set-seen="section.setSeen"
             :blocked="isFeedItemBlurred(item)"
             in-new-feed
           />
@@ -171,7 +171,7 @@
               :data="item"
               :layout="feedItemLayout"
               :avatar="section.avatar(item)"
-              :seen-marks="section.seenMarks"
+              :set-seen="section.setSeen"
               :blocked="isFeedItemBlurred(item)"
               in-new-feed
             />
@@ -218,9 +218,9 @@ import {
   getFollowedChannels,
   platformFeed,
   platformFeedLoading,
-  platformSeenMarks,
   refreshPlatformFeed,
-  refreshPlatformFeedIfNeeded
+  refreshPlatformFeedIfNeeded,
+  setPlatformItemsSeen
 } from '../helpers/platformFeed'
 import { sortNewestFirst } from '../../platforms/normalize'
 import { getPlatformChannelKey, getPlatformItemKey } from '../../platforms/routes'
@@ -448,15 +448,14 @@ const otherSections = computed(() => [
     items: newPlatformItems.value,
     keys: newPlatformItems.value.map(getPlatformItemKey),
     avatar: item => platformAvatars.value.get(getPlatformChannelKey({ platform: item.platform, id: item.channelId })),
-    seenMarks: platformSeenMarks
+    setSeen: setPlatformItemsSeen
   },
   {
     id: 'feeds',
     title: t('Subscriptions.RSS Feeds.Tab'),
     items: newRssItems.value,
     keys: newRssItemKeys.value,
-    avatar: item => rssFeedAvatars.value.get(item.feedUrl),
-    seenMarks: null
+    avatar: item => rssFeedAvatars.value.get(item.feedUrl)
   }
 ])
 // The tab of another platform, or the combined feed while it includes no subscription feed

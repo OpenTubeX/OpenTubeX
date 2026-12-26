@@ -435,13 +435,13 @@ import { getEnabledSubscriptionFeedSources, getNewSubscriptionFeedSources, isNew
 import {
   activeRssFeedFilter,
   getRssFeedsAutoRefreshInterval,
-  markRssFeedItemsAsSeen,
   openRssFeedManager,
   refreshRssFeeds,
   rssFeedItems,
   rssFeedsNextAutoRefresh,
   rssFeedsRefreshing,
-  setRssFeedFilter
+  setRssFeedFilter,
+  setRssFeedItemsSeen
 } from '../../helpers/rssFeeds'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import {
@@ -455,13 +455,13 @@ import {
   followedPlatforms,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
-  markPlatformItemsAsSeen,
   platformFeed,
   platformFeedCategories,
   platformFeedNextAutoRefresh,
   platformFeedRefreshing,
   refreshPlatformFeed,
-  setPlatformFeedFilter
+  setPlatformFeedFilter,
+  setPlatformItemsSeen
 } from '../../helpers/platformFeed'
 import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { holdPageGesture } from '../../helpers/pageGestures'
@@ -1508,8 +1508,8 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
             item.isNew === true && followedKeys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))
           ))
     const markSeen = async () => {
-      markRssFeedItemsAsSeen(rssItems)
-      markPlatformItemsAsSeen(platformItems)
+      setRssFeedItemsSeen(rssItems, true)
+      setPlatformItemsSeen(platformItems, true)
       if (cacheFeedTabs.length > 0) {
         await store.dispatch('markSubscriptionEntriesAsSeen', {
           tabs: cacheFeedTabs,

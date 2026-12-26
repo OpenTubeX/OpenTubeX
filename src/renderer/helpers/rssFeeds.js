@@ -182,7 +182,7 @@ function fromLocalStorageCache(items, history) {
 
 /**
  * Resolves once the cached items and seen history loaded. Before, a refresh
- * would take every feed for new. Loaded lazily on first await so importing this
+ * would take every feed for new. Loaded by the first call so importing this
  * module does not open the feed-cache datastore when RSS feeds are disabled.
  */
 let rssFeedCacheLoadPromise = null
@@ -191,7 +191,7 @@ let rssFeedCacheLoadPromise = null
  * can't tell whether they are empty or still have to load.
  */
 export const rssFeedCacheReady = shallowRef(false)
-function loadRssFeedCache() {
+export function loadRssFeedCache() {
   rssFeedCacheLoadPromise ??= loadMigratedFeedCache(feedCache, {
     localStorageKeys: ['rssFeedItems', 'rssFeedSeenHistory'],
     toDocuments: fromLocalStorageCache,
@@ -199,11 +199,6 @@ function loadRssFeedCache() {
     save: saveRssFeedCache
   }).finally(() => { rssFeedCacheReady.value = true })
   return rssFeedCacheLoadPromise
-}
-export const rssFeedCacheLoaded = {
-  then(onFulfilled, onRejected) {
-    return loadRssFeedCache().then(onFulfilled, onRejected)
-  }
 }
 
 /**
@@ -401,23 +396,9 @@ function announce(announcements) {
 
 /**
  * @param {RssFeedItem[]} items
- */
-export function markRssFeedItemsAsSeen(items) {
-  setRssFeedItemsSeen(items, true)
-}
-
-/**
- * @param {RssFeedItem[]} items
- */
-export function markRssFeedItemsAsUnseen(items) {
-  setRssFeedItemsSeen(items, false)
-}
-
-/**
- * @param {RssFeedItem[]} items
  * @param {boolean} seen
  */
-function setRssFeedItemsSeen(items, seen) {
+export function setRssFeedItemsSeen(items, seen) {
   const changedKeys = getChangedSeenKeys(items, rssFeedItems.value, seen, getRssFeedItemKey)
   if (changedKeys.length === 0) return
   store.dispatch('mergeRssFeedSeenItems', { keys: changedKeys, seen }).catch((error) => {
@@ -508,7 +489,7 @@ function refreshUncachedRssFeeds(attempted) {
  * failed in them don't load again.
  */
 export async function refreshRssFeedsIfNeeded() {
-  await rssFeedCacheLoaded
+  await loadRssFeedCache()
   return crossWindowRefresh.checkWhenIdle((attempted) => {
     refreshUncachedRssFeeds(attempted)
     // Only now, as the window of the refresh can close before it settles
@@ -576,7 +557,7 @@ export function findRssFeedItem(url, mediaFile = false) {
 export async function getRssEpisodeDownloadFields(externalUrl) {
   if (!externalUrl || !store.getters.getEnableRssFeeds) return {}
   try {
-    await rssFeedCacheLoaded
+    await loadRssFeedCache()
   } catch (error) {
     console.error('Failed to read the cached feeds', error)
     return {}
@@ -632,7 +613,7 @@ export async function updateMissingRssFeedAvatars(results) {
  * @returns {Promise<void>} once the items are cached
  */
 export async function addLoadedRssFeed(feed, result) {
-  await rssFeedCacheLoaded
+  await loadRssFeedCache()
   const previousItems = rssFeedItems.value.filter(item => item.feedUrl === feed.url)
   // Items can be marked on another device before they load here
   unwatchItemsMarkedUnseen(result.items)
@@ -745,7 +726,7 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     await Promise.all(unlimited)
     // The checks that wait for the refresh load removed feeds that are followed again
     if (removedUrls.size > 0) refresh.attempt(fetchedFeeds.map(feed => feed.url).filter(url => !removedUrls.has(url)))
-    await rssFeedCacheLoaded
+    await loadRssFeedCache()
     // Publishing the items during a tab swipe would make it stutter
     await waitForPageGestures(signal)
     if (signal.aborted) return
