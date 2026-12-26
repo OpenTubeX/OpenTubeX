@@ -3237,7 +3237,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Достигнуто начало плейлиста. Включите повтор, чтобы продолжить воспроизведение
 External link opening has been disabled in Settings → Privacy: Открытие внешних ссылок отключено в разделе «Настройки» → «Конфиденциальность»
 KeyboardShortcutPrompt:
+  Focus First Video: "Перевести фокус на первое видимое видео"
   Mark Seen or Watched: "Отметить выбранный элемент как просмотренный в ленте или переключить отметку о просмотре"
+  Move Between Videos: "Перемещаться между видео, когда одно из них в фокусе"
+  Switch Page Tabs: "Переключаться между вкладками канала или ленты подписок"
   Toggle Quick Bookmark: Добавить в плейлист закладок или удалить из него
   Reopen Closed Window: Открыть последнее закрытое окно
   Edit Hint: Выберите сочетание, затем нажмите новую комбинацию клавиш. Чтобы удалить назначение, нажмите Backspace или Delete.

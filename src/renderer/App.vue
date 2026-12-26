@@ -420,6 +420,7 @@ import { DBHistoryHandlers, DBProfileHandlers, DBSettingHandlers, getDataScope, 
 import { holdSyncServerUntil } from './helpers/syncServerStartupHold'
 import { LOCAL_SEARCH_EVENT } from './composables/useLocalSearch'
 import { isTypingTarget, matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
+import { focusFirstVideo } from './helpers/tileFocus'
 import { getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
 import { initializePlatformInfo } from './helpers/platform'
@@ -1684,6 +1685,13 @@ function handleGamepadBack() {
   goHistoryFromCommandPalette(-1)
 }
 
+async function focusFirstVideoOfPage() {
+  const { getNavigationRoot } = await loadGamepadNavigation()
+  // Focus can reach a text field while the module loads. Open menus, dialogs
+  // and full window videos cover the page.
+  if (!isTypingTarget(document.activeElement) && getNavigationRoot() === document) focusFirstVideo()
+}
+
 /**
  * @param {KeyboardEvent} event
  */
@@ -1724,6 +1732,14 @@ function handleKeyboardShortcuts(event) {
     !isAnyPromptOpen.value && !isTypingTarget(event.target)) {
     event.preventDefault()
     if (!event.repeat) window.dispatchEvent(new CustomEvent(REFRESH_SUBSCRIPTIONS_EVENT))
+    return
+  }
+
+  // Tiles handle the arrow keys first, which can also be assigned here.
+  if (!event.defaultPrevented && matchesKeyboardShortcut(event, shortcuts.FOCUS_FIRST_VIDEO) &&
+    !isAnyPromptOpen.value && !isTypingTarget(event.target)) {
+    event.preventDefault()
+    if (!event.repeat) focusFirstVideoOfPage()
     return
   }
 

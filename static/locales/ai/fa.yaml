@@ -3377,7 +3377,10 @@ External link opening has been disabled in Settings → Privacy: بازکردن 
 Screenshot Clipboard Success: نماگرفت در بریده‌دان ذخیره شد
 Screenshot Clipboard Error: کپی نماگرفت در بریده‌دان ناموفق بود
 KeyboardShortcutPrompt:
+  Focus First Video: "تمرکز روی نخستین ویدیوی قابل مشاهده"
   Mark Seen or Watched: "علامت‌گذاری مورد انتخاب‌شده به‌عنوان دیده‌شده، یا تغییر وضعیت تماشای آن"
+  Move Between Videos: "جابه‌جایی میان ویدیوها وقتی یکی در تمرکز است"
+  Switch Page Tabs: "جابه‌جایی میان زبانه‌های یک کانال یا خوراک اشتراک‌ها"
   Toggle Quick Bookmark: افزودن به فهرست پخش نشانک سریع یا حذف از آن
   Reopen Closed Window: باز کردن دوبارهٔ آخرین پنجرهٔ بسته‌شده
   Edit Hint: یک میان‌بر را انتخاب کنید، سپس ترکیب کلید جدید را فشار دهید. برای حذف انتساب، Backspace یا Delete را فشار دهید.

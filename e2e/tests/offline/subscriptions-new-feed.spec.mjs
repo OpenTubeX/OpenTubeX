@@ -948,7 +948,11 @@ test.describe('tile keyboard navigation in a long feed', () => {
 
   test.use({
     seed: {
-      settings: { ...commonSettings, listType: 'list' },
+      settings: {
+        ...commonSettings,
+        listType: 'list',
+        keyboardShortcuts: JSON.stringify({ APP: { GENERAL: { FOCUS_FIRST_VIDEO: 'v' } } })
+      },
       profiles: [profile()],
       subscriptionCache: [{ _id: CHANNEL_ID, videos, videosTimestamp: new Date(now - HOUR).toISOString() }]
     }
@@ -980,6 +984,40 @@ test.describe('tile keyboard navigation in a long feed', () => {
       }
     })
     expect(ringTop).toBeGreaterThanOrEqual(headerBottom)
+  })
+
+  test('focuses the first video in view with its shortcut, from where the arrow keys move on', async ({ page }) => {
+    const titleLink = index => page.locator(`a.title[href$="/watch/long-feed-${index}"]`)
+
+    await goTo(page, 'subscriptions')
+    await expect(titleLink(0)).toBeVisible()
+    await page.keyboard.press('v')
+    await expect(titleLink(0)).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(titleLink(1)).toBeFocused()
+
+    // A scrolled feed stays where it is, unless the focus ring needs the room.
+    await page.evaluate(() => {
+      document.activeElement.blur()
+      window.scrollTo({ top: 900, behavior: 'instant' })
+    })
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900)
+    await page.keyboard.press('v')
+    await expect.poll(() => page.evaluate(() => document.activeElement.matches('a.title'))).toBe(true)
+    const { index, tileTop, previousTop, headerBottom, scrollTop } = await page.evaluate(() => {
+      const tile = document.activeElement.closest('[data-feed-item-key]')
+      return {
+        index: Number(document.activeElement.href.split('-').at(-1)),
+        tileTop: tile.getBoundingClientRect().top,
+        previousTop: tile.previousElementSibling.getBoundingClientRect().top,
+        headerBottom: document.querySelector('.subscriptionsHeader').getBoundingClientRect().bottom,
+        scrollTop: window.scrollY
+      }
+    })
+    expect(index).toBeGreaterThan(1)
+    expect(tileTop).toBeGreaterThanOrEqual(headerBottom)
+    expect(previousTop).toBeLessThan(headerBottom)
+    expect(Math.abs(scrollTop - 900)).toBeLessThanOrEqual(10)
   })
 })
 

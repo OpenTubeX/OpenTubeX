@@ -4299,7 +4299,10 @@ KeyboardShortcutPrompt:
   Focus Search: Suchleiste fokussieren
   Search in New Window: In einem neuen Fenster suchen
   Refresh: Feed mit aktuellen Inhalten aktualisieren
+  Focus First Video: Erstes sichtbares Video fokussieren
   Mark Seen or Watched: Fokussiertes Element als gesehen markieren oder seinen Angesehen-Status umschalten
+  Move Between Videos: Zwischen Videos wechseln, sobald eines fokussiert ist
+  Switch Page Tabs: Zwischen den Tabs eines Kanals oder des Abo-Feeds wechseln
   Sequence Hint: 'Diese Tastenkürzel können auch zwei nacheinander gedrückte Tasten sein, etwa G G. Ein fokussierter Player behält seine eigenen Tastenkürzel.'
   Scroll Down: 'Nach unten scrollen'
   Scroll Up: 'Nach oben scrollen'

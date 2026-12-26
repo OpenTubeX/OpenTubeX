@@ -135,8 +135,8 @@ h3 {
   gap: 0.2em;
 }
 
-.shortcutBinding + .shortcutBinding {
-  margin-inline-start: 0.4em;
+.shortcutBinding:not(:last-child) {
+  margin-inline-end: 0.4em;
 }
 
 .shortcutButton {

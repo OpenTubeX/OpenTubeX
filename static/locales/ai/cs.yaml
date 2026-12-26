@@ -3270,7 +3270,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Playlist je na začátku. Chcete-li pokračovat v přehrávání, zapněte opakování
 External link opening has been disabled in Settings → Privacy: Otevírání externích odkazů bylo zakázáno v Nastavení → Soukromí
 KeyboardShortcutPrompt:
+  Focus First Video: "Zaměřit na první viditelné video"
   Mark Seen or Watched: "Označit vybranou položku jako zobrazenou nebo přepnout, zda je zhlédnutá"
+  Move Between Videos: "Přecházet mezi videi, když je některé zaměřené"
+  Switch Page Tabs: "Přepínat mezi kartami kanálu nebo odběrů"
   Toggle Quick Bookmark: Přidat do playlistu rychlé záložky nebo z něj odebrat
   Reopen Closed Window: Znovu otevřít naposledy zavřené okno
   Edit Hint: Vyberte zkratku a stiskněte novou kombinaci kláves. Klávesou Backspace nebo Delete přiřazení zrušíte.

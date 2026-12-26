@@ -11,6 +11,12 @@ export const tileKeyboardShortcutsKey = Symbol('tileKeyboardShortcuts')
 
 // Controls inside a tile that use arrow keys or letters themselves.
 const NESTED_CONTROL_SELECTOR = 'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"], .iconDropdown'
+// The lists whose children are tiles: feeds and results, playlists in list
+// view, and the shelves of the Home page.
+const TILE_LIST_SELECTOR = '.autoGrid, .playlistItems, .shelfPage > ul'
+// The page of the tab that is shown
+const PAGE_SELECTOR = '.tabContent[aria-hidden="false"]'
+const VIDEO_LINK_SELECTOR = 'a[href*="#/watch/"], a[href*="#/external-media?"]'
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 // Fractional UI Scale values can offset tiles of one row by a subpixel.
 const ROW_TOLERANCE = 1
@@ -48,7 +54,7 @@ export function isTileMarkShortcut(event) {
  * @param {boolean} rtl
  * @returns {TileDirection | null}
  */
-export function getTileDirection(event, rtl) {
+function getTileDirection(event, rtl) {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !isTileKeyboardEvent(event)) {
     return null
   }
@@ -117,18 +123,20 @@ export function findAdjacentTileIndex(rects, index, direction) {
  * @returns {boolean}
  */
 export function isTileLeaving(tile) {
-  return !tile.isConnected || tile.classList.contains('feed-leave-active')
+  return !tile.isConnected ||
+    tile.classList.contains('feed-leave-active') ||
+    tile.classList.contains('playlistItem-leave-active')
 }
 
 /**
- * The tiles of every visible grid on the page in document order, so focus can
- * move between grids, such as the categories of the New feed.
- * @param {Element} grid
+ * The tiles of every visible list on the page in document order, so focus can
+ * move between lists, such as the categories of the New feed.
+ * @param {Element} element the page or an element in it
  * @returns {Element[]}
  */
-export function getPageTiles(grid) {
-  const page = grid.closest('.tabContent') ?? document.body
-  return Array.from(page.querySelectorAll('.autoGrid'))
+export function getPageTiles(element) {
+  const page = element.closest('.tabContent') ?? document.body
+  return Array.from(page.querySelectorAll(TILE_LIST_SELECTOR))
     .filter(pageGrid => pageGrid.closest('[inert]') === null && isRendered(pageGrid))
     .flatMap(pageGrid => Array.from(pageGrid.children))
 }
@@ -139,7 +147,7 @@ export function getPageTiles(grid) {
  * @returns {boolean}
  */
 function isLazyTile(tile) {
-  return tile.hasAttribute('data-feed-item-key')
+  return tile.hasAttribute('data-feed-item-key') || tile.matches('.playlistItem.placeholder')
 }
 
 /**
@@ -208,6 +216,52 @@ export function focusTile(tile) {
   observer.observe(tile, { childList: true, subtree: true })
   revealTile(tile)
   return true
+}
+
+/**
+ * Moves the focus from the tile that has it to the next one in the direction
+ * of an arrow key.
+ * @param {KeyboardEvent} event
+ * @returns {boolean} false when the key keeps its default, such as scrolling the page
+ */
+export function focusAdjacentTile(event) {
+  const target = event.target
+  // Not the target's own direction, which follows the language of a title.
+  const list = target instanceof Element ? target.closest(TILE_LIST_SELECTOR) : null
+  if (!(target instanceof Element) || list === null) return false
+  const direction = getTileDirection(event, getComputedStyle(list).direction === 'rtl')
+  if (direction === null) return false
+
+  const tiles = getPageTiles(target).filter(isTileFocusable)
+  const index = tiles.findIndex(tile => tile.contains(target))
+  if (index === -1) return false
+
+  // Left and right follow the tile order, so only up and down need geometry.
+  const horizontal = direction === 'previous' || direction === 'next'
+  const rects = horizontal ? Array(tiles.length) : tiles.map(tile => tile.getBoundingClientRect())
+  const adjacentIndex = findAdjacentTileIndex(rects, index, direction)
+  return adjacentIndex !== -1 && focusTile(tiles[adjacentIndex])
+}
+
+/**
+ * Focuses the first video that is fully in view, so a scrolled page stays where
+ * it is, or else the closest one, such as below a tall channel header. Pages
+ * without videos, such as a list of playlists, use their other tiles.
+ * @returns {boolean} false when the page has no tiles
+ */
+export function focusFirstVisibleVideo() {
+  const pageTiles = getPageTiles(document.querySelector(PAGE_SELECTOR) ?? document.body).filter(isTileFocusable)
+  const videos = pageTiles.filter(tile => getTileFocusTarget(tile)?.matches(VIDEO_LINK_SELECTOR))
+  const tiles = videos.length > 0 ? videos : pageTiles
+  if (tiles.length === 0) return false
+
+  const rects = tiles.map(tile => tile.getBoundingClientRect())
+  const top = getStickyHeaderBottom(tiles[0], (rects[0].left + rects[0].right) / 2) - ROW_TOLERANCE
+  const bottom = window.innerHeight + ROW_TOLERANCE
+  let index = rects.findIndex(rect => rect.top >= top && rect.bottom <= bottom)
+  // A tile taller than the space, or the first one below the window
+  if (index === -1) index = rects.findIndex(rect => rect.bottom > top)
+  return focusTile(tiles[index === -1 ? tiles.length - 1 : index])
 }
 
 /**

@@ -197,6 +197,7 @@
             class="playlistItems"
             :data-skip-move="isVideoDragging ? '' : null"
             @pointerdown.capture="startVideoDrag"
+            @keydown="moveTileFocus"
           >
             <FtListVideoNumbered
               v-for="(item, index) in visiblePlaylistItems"
@@ -293,6 +294,7 @@ import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrappe
 
 import store from '../../store/index'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
+import { moveTileFocus } from '../../helpers/tileFocus'
 import { addNewSourceVideosToPlaylist } from '../../helpers/playlistTasks'
 import { refreshYouTubePlaylist } from '../../helpers/youtube-sync'
 import { usesInvidiousApi } from '../../../apiBackends'

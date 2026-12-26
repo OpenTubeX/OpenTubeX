@@ -3379,7 +3379,10 @@ External link opening has been disabled in Settings → Privacy: Адкрыцц�
 Screenshot Clipboard Success: Здымак экрана захаваны ў буферы абмену
 Screenshot Clipboard Error: Не ўдалося скапіяваць здымак экрана ў буфер абмену
 KeyboardShortcutPrompt:
+  Focus First Video: "Перанесці фокус на першае бачнае відэа"
   Mark Seen or Watched: "Пазначыць выбраны элемент як прагледжаны або пераключыць, ці ён прагледжаны"
+  Move Between Videos: "Перамяшчацца паміж відэа, калі адно з іх у фокусе"
+  Switch Page Tabs: "Пераключацца паміж карткамі канала або стужкі падпісак"
   Toggle Quick Bookmark: Дадаць у плэйліст хуткай закладкі або выдаліць з яго
   Reopen Closed Window: Адкрыць апошняе закрытае акно
   Edit Hint: Выберыце спалучэнне клавіш, а потым націсніце новую камбінацыю. Каб выдаліць прызначэнне, націсніце Backspace або Delete.

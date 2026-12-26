@@ -417,6 +417,7 @@ const DefaultKeyboardShortcuts = {
       FOCUS_SEARCH_ALT: 'ctrl+L',
       FOCUS_SEARCH_ALT_MAC: 'cmd+L',
       FOCUS_SEARCH_ALT_SLASH: '/',
+      FOCUS_FIRST_VIDEO: '',
       SEARCH_IN_NEW_WINDOW: 'shift+enter',
       FIND_IN_PAGE: 'ctrl+F',
       FIND_NEXT: 'ctrl+G',

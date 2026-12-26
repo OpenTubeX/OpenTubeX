@@ -3290,7 +3290,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Danh sách phát đang ở đầu. Hãy bật lặp lại để tiếp tục phát
 External link opening has been disabled in Settings → Privacy: Tính năng mở liên kết bên ngoài đã bị tắt trong Cài đặt → Quyền riêng tư
 KeyboardShortcutPrompt:
+  Focus First Video: "Đặt tiêu điểm vào video đầu tiên đang hiển thị"
   Mark Seen or Watched: "Đánh dấu mục đang chọn là đã thấy, hoặc bật/tắt trạng thái đã xem"
+  Move Between Videos: "Di chuyển giữa các video khi một video có tiêu điểm"
+  Switch Page Tabs: "Chuyển giữa các thẻ của kênh hoặc nguồn cấp đăng ký"
   Toggle Quick Bookmark: Thêm vào hoặc xóa khỏi danh sách phát dấu trang nhanh
   Reopen Closed Window: Mở lại cửa sổ vừa đóng
   Edit Hint: Chọn một phím tắt rồi nhấn tổ hợp phím mới. Nhấn Backspace hoặc Delete để bỏ gán.

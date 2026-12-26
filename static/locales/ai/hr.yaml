@@ -3306,7 +3306,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Popis za reprodukciju je na početku. Omogućite ponavljanje za nastavak reprodukcije
 External link opening has been disabled in Settings → Privacy: Otvaranje vanjskih poveznica onemogućeno je u Postavke → Privatnost
 KeyboardShortcutPrompt:
+  Focus First Video: "Fokusiraj prvi vidljivi video"
   Mark Seen or Watched: "Označi odabranu stavku kao viđenu ili promijeni je li pogledana"
+  Move Between Videos: "Kreći se između videa kad je jedan fokusiran"
+  Switch Page Tabs: "Prebacuj između kartica kanala ili feeda pretplata"
   Toggle Quick Bookmark: Dodaj na popis za reprodukciju brzih zabilješki ili ukloni s njega
   Reopen Closed Window: Ponovno otvori posljednji zatvoreni prozor
   Edit Hint: Odaberite prečac, a zatim pritisnite novu kombinaciju tipki. Pritisnite Backspace ili Delete da biste uklonili dodjelu.

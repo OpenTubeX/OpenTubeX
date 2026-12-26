@@ -3459,7 +3459,10 @@ External link opening has been disabled in Settings → Privacy: بیرونی ل
 Screenshot Clipboard Success: اسکرین شاٹ کلپ بورڈ پر محفوظ ہو گیا
 Screenshot Clipboard Error: اسکرین شاٹ کلپ بورڈ پر کاپی کرنا ناکام ہو گیا
 KeyboardShortcutPrompt:
+  Focus First Video: "نظر آنے والی پہلی ویڈیو پر توجہ دیں"
   Mark Seen or Watched: "منتخب آئٹم کو دیکھا ہوا نشان زد کریں، یا اس کے دیکھے جانے کی حالت بدلیں"
+  Move Between Videos: "کسی ویڈیو پر توجہ ہونے پر ویڈیوز کے درمیان جائیں"
+  Switch Page Tabs: "چینل یا سبسکرپشن فیڈ کے ٹیبز کے درمیان بدلیں"
   Reopen Closed Window: آخری بند ونڈو دوبارہ کھولیں
   Edit Hint: کوئی شارٹ کٹ منتخب کریں، پھر نیا کی کمبی نیشن دبائیں۔ اسے ہٹانے کے لیے Backspace یا Delete دبائیں۔
   Change Shortcut: '{action} کا شارٹ کٹ تبدیل کریں'

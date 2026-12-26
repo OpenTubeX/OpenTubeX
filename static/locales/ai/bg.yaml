@@ -3294,7 +3294,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Плейлистът е в началото. Включете повтарянето, за да продължите възпроизвеждането
 External link opening has been disabled in Settings → Privacy: Отварянето на външни връзки е изключено в Настройки → Поверителност
 KeyboardShortcutPrompt:
+  Focus First Video: "Фокусиране върху първото видимо видео"
   Mark Seen or Watched: "Маркиране на избрания елемент като видян или превключване дали е гледан"
+  Move Between Videos: "Придвижване между видеата, когато едно от тях е на фокус"
+  Switch Page Tabs: "Превключване между разделите на канал или на емисията с абонаменти"
   Toggle Quick Bookmark: Добавяне към плейлиста за бързи отметки или премахване от него
   Reopen Closed Window: Повторно отваряне на последния затворен прозорец
   Edit Hint: Изберете клавишна комбинация, след което натиснете нова комбинация. Натиснете Backspace или Delete, за да премахнете зададената комбинация.

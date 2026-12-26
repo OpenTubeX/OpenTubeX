@@ -3280,7 +3280,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Erreprodukzio-zerrenda hasieran dago. Gaitu begizta erreproduzitzen jarraitzeko
 External link opening has been disabled in Settings → Privacy: Kanpoko estekak irekitzea desgaitu da Ezarpenak → Pribatutasuna atalean
 KeyboardShortcutPrompt:
+  Focus First Video: "Fokuratu ikusgai dagoen lehen bideoa"
   Mark Seen or Watched: "Markatu fokuratutako elementua ikusitako gisa, edo aldatu ikusita dagoen ala ez"
+  Move Between Videos: "Mugitu bideoen artean, bat fokuratuta dagoenean"
+  Switch Page Tabs: "Aldatu kanal baten edo harpidetzen jarioaren fitxen artean"
   Toggle Quick Bookmark: Gehitu laster-markaren erreprodukzio-zerrendara edo kendu bertatik
   Reopen Closed Window: Ireki berriro itxitako azken leihoa
   Edit Hint: Hautatu lasterbide bat eta sakatu tekla-konbinazio berria. Sakatu Atzera-tekla edo Ezabatu esleipena kentzeko.

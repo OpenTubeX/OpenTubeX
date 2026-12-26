@@ -3310,7 +3310,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Mae'r rhestr chwarae ar y dechrau. Galluogwch ailadrodd i barhau i chwarae
 External link opening has been disabled in Settings → Privacy: Mae agor dolenni allanol wedi'i analluogi yn Gosodiadau → Preifatrwydd
 KeyboardShortcutPrompt:
+  Focus First Video: "Canolbwyntio ar y fideo cyntaf yn y golwg"
   Mark Seen or Watched: "Marcio'r eitem dan sylw fel wedi'i gweld, neu doglo a yw wedi'i gwylio"
+  Move Between Videos: "Symud rhwng fideos pan fydd ffocws ar un"
+  Switch Page Tabs: "Newid rhwng tabiau sianel neu'r ffrwd danysgrifiadau"
   Toggle Quick Bookmark: Ychwanegu at y rhestr chwarae nod tudalen cyflym neu dynnu ohoni
   Reopen Closed Window: Ailagor y ffenestr ddiwethaf a gaewyd
   Edit Hint: Dewiswch lwybr byr, yna pwyswch gyfuniad newydd o fysellau. Pwyswch Backspace neu Delete i dynnu ei aseiniad.

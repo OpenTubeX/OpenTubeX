@@ -4634,7 +4634,10 @@ KeyboardShortcutPrompt:
   Navigate to History: Navigate to the History page
   Refresh Subscriptions: Refresh the subscriptions feed
   Refresh: Refresh feed with latest content
+  Focus First Video: Focus the first video in view
   Mark Seen or Watched: Mark the focused item as seen, or toggle whether it is watched
+  Move Between Videos: Move between videos once one is focused
+  Switch Page Tabs: Switch between the tabs of a channel or the subscriptions feed
   Sequence Hint: 'These shortcuts can also be two keys pressed one after the other, such as G G. A focused player keeps its own shortcuts.'
   Scroll Down: 'Scroll down'
   Scroll Up: 'Scroll up'
