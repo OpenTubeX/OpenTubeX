@@ -291,6 +291,8 @@ let mobileContextTrigger = null
 // Sheets opened from a fullscreen dock take its dark glass, see themes.css.
 const mobileContextDockTheme = ref(false)
 let mobileContextReturnFocus = null
+/** @type {HTMLElement | null} */
+let mobileContextReturnFocusContainer = null
 /**
  * Menu buttons bind `aria-expanded` to their own popover, which the sheet
  * replaces, so report the sheet's state on them while it is open.
@@ -321,13 +323,16 @@ async function openMobileContextActions(menu) {
 
 /**
  * A menu opened from a control's context menu, such as by a keyboard or a TV
- * remote, returns the focus to that control when it closes.
+ * remote, returns the focus to that control when it closes. When that went away
+ * while the menu was open, its container takes focus, so a dropdown that held
+ * it still closes when focus leaves it.
  */
 function rememberMobileContextFocus() {
   const focused = document.activeElement
   if (mobileContextTrigger === null && focused instanceof HTMLElement && focused !== document.body &&
     !mobileLinkActionsRef.value?.contains(focused)) {
     mobileContextReturnFocus = focused
+    mobileContextReturnFocusContainer = focused.parentElement?.closest('[tabindex]') ?? null
   }
 }
 
@@ -409,8 +414,9 @@ function releaseMobileContextSheet() {
   unlockBodyScroll()
   document.removeEventListener('selectstart', preventMobileContextSelection, true)
   mobileLinkActionsLocked = false
-  const trigger = mobileContextReturnFocus
+  const trigger = mobileContextReturnFocus?.isConnected ? mobileContextReturnFocus : mobileContextReturnFocusContainer
   mobileContextReturnFocus = null
+  mobileContextReturnFocusContainer = null
   // The app stays inert until the prompt is removed. Skip it when an action already moved focus, like into a dialog.
   nextTick(() => {
     if (trigger instanceof HTMLElement && trigger.isConnected && (!document.activeElement || document.activeElement === document.body)) {

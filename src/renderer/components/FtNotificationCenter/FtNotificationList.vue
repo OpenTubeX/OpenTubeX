@@ -270,10 +270,7 @@ function moveSwipe(event) {
   const offset = event.clientX - swipe.x
   if (!swipe.locked) {
     // The finger still rests on an entry whose menu its hold opened.
-    if (store.getters.isAnyPromptOpen) {
-      swipe = null
-      return
-    }
+    if (store.getters.isAnyPromptOpen) return
     const vertical = Math.abs(event.clientY - swipe.y)
     if (vertical > 10 && vertical >= Math.abs(offset)) {
       swipe = null
