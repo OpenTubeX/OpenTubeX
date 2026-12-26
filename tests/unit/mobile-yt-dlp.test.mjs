@@ -4,13 +4,14 @@ import test from 'node:test'
 import { loadModule } from '../helpers/load-module.mjs'
 
 /** The app's yt-dlp bridge on a phone, whose native plugin a test provides */
-async function loadBridge(native, { platform = 'IS_IOS', getters = {}, log = console } = {}) {
+async function loadBridge(native, { platform = 'IS_IOS', getters = {}, log = console, globals = {} } = {}) {
   const { ytDlp } = await loadModule('src/renderer/helpers/ytDlp.js', {
     process: { env: { IS_CAPACITOR: true, [platform]: true } },
     appFetch: async () => { throw new Error('Unexpected request') },
     console: log,
     registerPluginOnce: () => ({ info: async () => ({ ytDlp: { version: 'fixture' } }), ...native }),
     store: { getters },
+    ...globals,
   })
   return ytDlp
 }
@@ -116,6 +117,17 @@ test('retrying or clearing a canceled download waits until its run has stopped',
   assert.equal(await ytDlp.ytDlpClearDownloads([1, 2, 3]), true)
   assert.deepEqual(calls, [[1, 2, 3], [1]], 'only the stopping download is cleared again')
   assert.deepEqual(Object.keys(downloads), ['3'])
+})
+
+test('clearing a download whose run does not stop reports a failure after a while', async () => {
+  const downloads = { 1: { status: 'cancelled' } }
+  let now = 0
+  const ytDlp = await loadBridge({ clear: async () => ({ ok: true }) }, {
+    getters: { getYtDlpDownloads: downloads },
+    globals: { Date: { now: () => { now += 20_000; return now } } },
+  })
+  assert.equal(await ytDlp.ytDlpClearDownloads([1]), false)
+  assert.deepEqual(Object.keys(downloads), ['1'])
 })
 
 test('byte-range probes send a Range header through the iOS proxy and to other CDNs than googlevideo', async () => {

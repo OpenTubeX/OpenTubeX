@@ -175,12 +175,12 @@ const capacitor = {
     return downloads
   },
   ytDlpClearDownloads: async ids => {
-    const result = await onceStopped(() => native.clear({ ids }), () => {
+    await onceStopped(() => native.clear({ ids }), () => {
       // One that was retried meanwhile stays
       ids = ids.filter(hasDownloadEnded)
       return ids.length > 0
     })
-    return result.ok
+    return ids.length === 0
   },
   // Of canceled, failed and removed downloads; failed ones start over when retried.
   ytDlpDeletePartialFiles: () => native.deletePartialFiles().then(result => result.ok),
