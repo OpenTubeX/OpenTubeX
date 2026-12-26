@@ -75,7 +75,6 @@
         :message="t('Platforms.Empty Tab')"
       />
       <PlatformResultList
-        appear
         :results="results"
         :hide-forbidden-titles="false"
       />

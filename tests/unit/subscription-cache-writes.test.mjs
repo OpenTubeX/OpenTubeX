@@ -8,9 +8,28 @@ import * as feedState from '../../src/subscriptionFeedState.js'
 import { applySubscriptionSeenVideosToCache } from '../../src/renderer/helpers/subscription-seen-videos.js'
 import { seenMarksState } from '../../src/renderer/helpers/seenMarksState.js'
 import { DBActions } from '../../src/constants.js'
-import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadDatastoreHandlers as loadBaseHandlers } from '../helpers/datastore-handlers.mjs'
 import { loadElectronDatastoreHandlers } from '../helpers/electron-datastore-handlers.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
+
+const FEED_WRITES = {
+  updateVideosByChannelId: 'videos',
+  updateShortsByChannelId: 'shorts',
+  updateLiveStreamsByChannelId: 'liveStreams',
+  updateCommunityPostsByChannelId: 'communityPosts',
+}
+
+/** The base handlers with the windows' writes of one feed, which reach them as `updateFeeds`. */
+async function loadDatastoreHandlers(t) {
+  const handlers = await loadBaseHandlers(t)
+  const { SubscriptionCache } = handlers
+  for (const [write, field] of Object.entries(FEED_WRITES)) {
+    SubscriptionCache[write] = async (channelId, entries, timestamp, collaborationsCheckedAt) => (
+      await SubscriptionCache.updateFeeds([{ channelId, field, entries, timestamp, collaborationsCheckedAt }])
+    )[0]
+  }
+  return handlers
+}
 
 const cacheStore = async stand => (await loadModule('src/renderer/store/modules/subscription-cache.js', { saveIndexedFeedEntries() {}, ...stand })).default
 

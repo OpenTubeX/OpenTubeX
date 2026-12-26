@@ -43,7 +43,6 @@ const videoMetadataCache = {
 }
 
 const { recordFeedVideoTitles, recordOriginalFeedTitles, recordSubscriptionFeedTitles, updateVideoMetadataCache } = await loadModule('src/main/videoMetadataCache.js', {
-  desktopDatastorePaths: {},
   net: { fetch: url => fetchOembed(url) },
   readSetting: async id => settings[id] ?? settingDefaults[id],
   videoMetadataCache,

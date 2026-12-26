@@ -80,50 +80,47 @@ function getOpenTubeXRouteFromUrl(url) {
   return route || '/'
 }
 
-function createDefaultContextMenuActions(parameters, webContents) {
+function createDefaultContextMenuItems(parameters, webContents) {
   const hasSelection = parameters.selectionText.length > 0
   const can = action => parameters.editFlags[`can${action}`] === true
 
-  return {
-    separator: () => ({ type: 'separator' }),
-    cut: () => ({
+  return [
+    {
       label: contextMenuLabel('Cut'),
       visible: parameters.isEditable,
       enabled: can('Cut') && hasSelection,
       click: () => webContents.cut()
-    }),
-    copy: () => ({
+    },
+    {
       label: contextMenuLabel('Copy'),
       visible: parameters.isEditable || hasSelection,
       enabled: can('Copy') && hasSelection,
       click: () => webContents.copy()
-    }),
-    paste: () => ({
+    },
+    {
       label: contextMenuLabel('Paste'),
       visible: parameters.isEditable,
       enabled: can('Paste'),
       click: () => webContents.paste()
-    }),
-    selectAll: () => ({
-      label: contextMenuLabel('Select All'),
-      click: () => webContents.selectAll()
-    }),
-    saveImageAs: () => ({
+    },
+    { type: 'separator' },
+    {
       label: contextMenuLabel('Save Image As…'),
       visible: parameters.mediaType === 'image',
       click: () => webContents.downloadURL(parameters.srcURL)
-    }),
-    copyImage: () => ({
+    },
+    {
       label: contextMenuLabel('Copy Image'),
       visible: parameters.mediaType === 'image',
       click: () => webContents.copyImageAt(parameters.x, parameters.y)
-    }),
-    copyImageAddress: () => ({
+    },
+    {
       label: contextMenuLabel('Copy Image Address'),
       visible: parameters.mediaType === 'image',
       click: () => clipboard.writeText(parameters.srcURL)
-    })
-  }
+    },
+    { type: 'separator' }
+  ]
 }
 
 function removeUnusedContextMenuItems(items) {
@@ -882,21 +879,10 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
         canSelectAll: rawParameters.editFlags?.canSelectAll === true
       }
     }
-    const defaultActions = createDefaultContextMenuActions(parameters, webContents)
-    const defaultItems = [
-      defaultActions.cut(),
-      defaultActions.copy(),
-      defaultActions.paste(),
-      defaultActions.separator(),
-      defaultActions.saveImageAs(),
-      defaultActions.copyImage(),
-      defaultActions.copyImageAddress(),
-      defaultActions.separator()
-    ]
     const items = [
-      ...contextMenuOptions.prepend(defaultActions, parameters, webContents),
-      ...defaultItems,
-      ...await contextMenuOptions.append(defaultActions, parameters, webContents)
+      ...contextMenuOptions.prepend(parameters, webContents),
+      ...createDefaultContextMenuItems(parameters, webContents),
+      ...await contextMenuOptions.append(parameters, webContents)
     ]
     const actions = new Map()
     const serializedItems = serializeContextMenuItems(items, actions)

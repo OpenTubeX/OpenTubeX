@@ -5,10 +5,10 @@ import {
   AndroidSubscriptionRefreshIncompleteError,
   AndroidSubscriptionRefreshPayloadError,
   createAndroidSubscriptionRefreshConfiguration,
-  createSubscriptionRefreshStartController,
   importAndroidSubscriptionRefreshChannelResults,
   processAndroidSubscriptionRefreshChannelResult,
 } from '../../src/renderer/helpers/androidSubscriptionRefreshData.js'
+import { createSubscriptionRefreshStartController } from '../../src/renderer/helpers/androidSubscriptionRefreshStart.js'
 
 test('a pending native refresh start keeps ownership until it finishes', async () => {
   const controller = createSubscriptionRefreshStartController()

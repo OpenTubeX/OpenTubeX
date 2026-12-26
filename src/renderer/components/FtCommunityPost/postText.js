@@ -11,13 +11,10 @@ const cache = new Map()
 /**
  * The post's text with its links, and the unlinked text that translations use,
  * as Autolinker shortens link labels.
- * @param {string | undefined} text
+ * @param {string} text
  * @returns {{ linked: string, source: string }}
  */
 export function getPostText(text) {
-  if (typeof text !== 'string') {
-    return { linked: autolinker.link(text), source: getDescriptionText(text ?? '') }
-  }
   let entry = cache.get(text)
   if (entry) {
     cache.delete(text)

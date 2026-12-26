@@ -296,6 +296,7 @@ import { formatBytes } from '../../helpers/fileSize'
 import { downloadQueueVideos, playDownloadedFile, refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { downloadFormats, filterCompletedDownloads } from '../../helpers/downloadFilters'
 import { downloadStartFailedMessage } from '../../helpers/downloadErrors'
+import { UNFINISHED_DOWNLOAD_STATUSES } from '../../helpers/downloadStatuses'
 import { showToast } from '../../helpers/utils'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
@@ -346,7 +347,7 @@ function keepUnchangedList(previous, next) {
 }
 const canceledDownloads = computed(previous => keepUnchangedList(previous, downloads.value.filter(download => download.status === 'cancelled')))
 const finishedDownloads = computed(previous => keepUnchangedList(previous, downloads.value.filter(download => (
-  !['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused', 'cancelled'].includes(download.status)
+  download.status !== 'cancelled' && !UNFINISHED_DOWNLOAD_STATUSES.has(download.status)
 ))))
 const completedDownloads = computed(() => finishedDownloads.value.filter(download => download.status === 'completed'))
 const otherFinishedDownloads = computed(() => finishedDownloads.value.filter(download => download.status !== 'completed'))

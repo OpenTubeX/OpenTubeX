@@ -127,7 +127,7 @@ export async function resolveExecutable(sourceSettingId, pathSettingId, binaryNa
 /** Reuse the configured FFmpeg installation for streaming DLNA remuxing. */
 export async function getDlnaFfmpegExecutable() {
   const { executable } = await resolveExecutable('ytDlpFfmpegSource', 'ytDlpFfmpegPath', 'ffmpeg')
-  if (await getFfmpegVersion(executable) === null) throw new Error('FFmpeg is required to cast separate video and audio tracks')
+  if (await getFfmpegToolVersion('ffmpeg', executable) === null) throw new Error('FFmpeg is required to cast separate video and audio tracks')
   return executable
 }
 
@@ -213,6 +213,19 @@ export async function prependPluginArguments(executable, args) {
     // Translating on the device promises to send no text anywhere, which the post-processor's fallback does
     translateCaptions: await readSetting('translationService') !== 'device'
   }))
+}
+
+/**
+ * The yt-dlp to run, installed first when the managed one is missing.
+ * @returns {Promise<{ executable: string } | { error: string }>}
+ */
+export async function ensureYtDlp() {
+  const { source, executable } = await resolveExecutable('ytDlpSource', 'ytDlpPath', 'yt-dlp')
+  if (source === 'managed' && !existsSync(executable)) {
+    const result = await downloadManagedYtDlp()
+    if ('error' in result) return { error: result.error }
+  }
+  return { executable }
 }
 
 /** Makes `--js-runtimes node:<execPath>` start Electron as plain Node.js. */
@@ -340,38 +353,20 @@ async function getYtDlpSupportedBrowsers(executable, signal) {
 }
 
 /**
+ * @param {'ffmpeg' | 'ffprobe'} name
  * @param {string} executable
  * @param {AbortSignal} [signal] aborts a superseded ytDlpGetInfo probe
  * @returns {Promise<string | null>} the version, or null if the executable doesn't work
  */
-async function getFfmpegVersion(executable, signal) {
+async function getFfmpegToolVersion(name, executable, signal) {
   try {
     const { stdout } = await execFileAsync(executable, ['-version'], {
       timeout: 60_000,
       windowsHide: true,
       signal
     })
-    const version = /^ffmpeg version (\S+)/.exec(stdout)?.[1] ?? null
+    const version = new RegExp(`^${name} version (\\S+)`).exec(stdout)?.[1]
     // the martin-riedl.de builds embed their website URL in the version string
-    return version?.replace(/-https?:.*$/, '') ?? null
-  } catch {
-    return null
-  }
-}
-
-/**
- * @param {string} executable
- * @param {AbortSignal} [signal] aborts a superseded ytDlpGetInfo probe
- * @returns {Promise<string | null>} the version, or null if the executable doesn't work
- */
-async function getFfprobeVersion(executable, signal) {
-  try {
-    const { stdout } = await execFileAsync(executable, ['-version'], {
-      timeout: 60_000,
-      windowsHide: true,
-      signal
-    })
-    const version = /^ffprobe version (\S+)/.exec(stdout)?.[1] ?? null
     return version?.replace(/-https?:.*$/, '') ?? null
   } catch {
     return null
@@ -393,6 +388,17 @@ async function getFfprobeVersion(executable, signal) {
  */
 
 /**
+ * @param {BinaryDownloadValidators | null | undefined} validators
+ * @returns {Record<string, string>}
+ */
+function conditionalHeaders(validators) {
+  return {
+    ...(validators?.etag && { 'If-None-Match': validators.etag }),
+    ...(validators?.lastModified && { 'If-Modified-Since': validators.lastModified })
+  }
+}
+
+/**
  * @param {string} url
  * @param {BinaryDownloadProgressCallback} [onProgress]
  * @param {() => void} [onDownloadStart]
@@ -400,13 +406,7 @@ async function getFfprobeVersion(executable, signal) {
  * @returns {Promise<{ data: Buffer | null, validators: BinaryDownloadValidators }>}
  */
 async function downloadFile(url, onProgress, onDownloadStart, validators) {
-  const headers = {}
-  if (validators?.etag) {
-    headers['If-None-Match'] = validators.etag
-  }
-  if (validators?.lastModified) {
-    headers['If-Modified-Since'] = validators.lastModified
-  }
+  const headers = conditionalHeaders(validators)
 
   // use Electron's net module instead of fetch, so that the download
   // goes through the configured proxy (including its authentication)
@@ -508,13 +508,7 @@ async function isFileUpdateAvailable(url, validators) {
     return false
   }
 
-  const headers = {}
-  if (validators.etag) {
-    headers['If-None-Match'] = validators.etag
-  }
-  if (validators.lastModified) {
-    headers['If-Modified-Since'] = validators.lastModified
-  }
+  const headers = conditionalHeaders(validators)
 
   const response = await net.fetch(url, {
     method: 'HEAD',
@@ -935,8 +929,8 @@ export async function downloadManagedFfmpeg(onProgress, onDownloadStart) {
       }
 
       const [ffmpegVersion, ffprobeVersion] = await Promise.all([
-        getFfmpegVersion(ffmpegPath),
-        getFfprobeVersion(ffprobePath)
+        getFfmpegToolVersion('ffmpeg', ffmpegPath),
+        getFfmpegToolVersion('ffprobe', ffprobePath)
       ])
 
       if (ffmpegVersion === null) {
@@ -1021,34 +1015,11 @@ async function getBinaryInfo(resolved, getVersion) {
  * @returns {Promise<YtDlpInfo>}
  */
 async function getYtDlpInfo(resolved, signal) {
-  if (resolved.source === 'managed' && !existsSync(resolved.executable)) {
-    return { source: resolved.source, available: false, version: null, supportedBrowsers: [] }
-  }
-
-  const [version, supportedBrowsers] = await Promise.all([
-    getYtDlpVersion(resolved.executable, signal),
+  const [info, supportedBrowsers] = await Promise.all([
+    getBinaryInfo(resolved, executable => getYtDlpVersion(executable, signal)),
     getYtDlpSupportedBrowsers(resolved.executable, signal)
   ])
-
-  return {
-    source: resolved.source,
-    available: version !== null,
-    version,
-    supportedBrowsers
-  }
-}
-
-/**
- * @param {{ ytDlpSource: 'system' | 'managed', ffmpegSource: 'system' | 'managed' } | undefined} options
- * @param {number} windowId
- * @returns {string}
- */
-function getInfoProbeKey(options, windowId) {
-  if (options === undefined) {
-    return 'startup'
-  }
-
-  return `${windowId}:${options.ytDlpSource}:${options.ffmpegSource}`
+  return { ...info, supportedBrowsers }
 }
 
 /**
@@ -1081,7 +1052,7 @@ export async function handleYtDlpGetInfo(event, options) {
   // Abort superseded probes for this key (e.g. repeated path changes) so the longer
   // PyInstaller cold-start timeout cannot accumulate children. System vs managed
   // and other windows' settings use different keys and stay concurrent.
-  const probeKey = getInfoProbeKey(options, event.sender.id)
+  const probeKey = options === undefined ? 'startup' : `${event.sender.id}:${options.ytDlpSource}:${options.ffmpegSource}`
   const signal = takeGetInfoAbortSignal(probeKey)
 
   try {
@@ -1092,11 +1063,11 @@ export async function handleYtDlpGetInfo(event, options) {
       ),
       getBinaryInfo(
         await resolveExecutable('ytDlpFfmpegSource', 'ytDlpFfmpegPath', 'ffmpeg', options?.ffmpegSource),
-        (executable) => getFfmpegVersion(executable, signal)
+        (executable) => getFfmpegToolVersion('ffmpeg', executable, signal)
       ),
       getBinaryInfo(
         await resolveFfprobeExecutable(options?.ffmpegSource),
-        (executable) => getFfprobeVersion(executable, signal)
+        (executable) => getFfmpegToolVersion('ffprobe', executable, signal)
       )
     ])
 

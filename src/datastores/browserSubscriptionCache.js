@@ -109,7 +109,6 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
    * from before it started.
    */
   function compactDeltas(metadata, source) {
-    if (typeof IDBKeyRange === 'undefined' || typeof metadata.openCursor !== 'function') return
     const range = IDBKeyRange.bound(STARTUP_SNAPSHOT_DELTA_PREFIX, `${STARTUP_SNAPSHOT_DELTA_PREFIX}\uffff`)
     const cursorRequest = metadata.openCursor(range)
     cursorRequest.onsuccess = () => {
@@ -457,9 +456,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
         const metadata = tx.objectStore('metadata')
         metadata.put(cleared, CLEAR_KEY)
         metadata.put({ version: STARTUP_SNAPSHOT_VERSION, records: [] }, STARTUP_SNAPSHOT_KEY)
-        if (typeof IDBKeyRange !== 'undefined' && typeof metadata.delete === 'function') {
-          metadata.delete(IDBKeyRange.bound(STARTUP_SNAPSHOT_DELTA_PREFIX, `${STARTUP_SNAPSHOT_DELTA_PREFIX}\uffff`))
-        }
+        metadata.delete(IDBKeyRange.bound(STARTUP_SNAPSHOT_DELTA_PREFIX, `${STARTUP_SNAPSHOT_DELTA_PREFIX}\uffff`))
       })
       // The store clears its state along with this.
       await clearing

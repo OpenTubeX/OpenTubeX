@@ -4,17 +4,6 @@ import { IpcChannels } from '../constants'
 import { getTrayMenuIcon } from './trayMenuIcons'
 
 /**
- * Decide whether a renderer update represents newly started or resumed
- * playback rather than another publication of the current Media Session state.
- * @param {string} playbackState
- * @param {boolean} playbackStarted
- * @returns {boolean}
- */
-export function shouldAdvanceDockMediaSequence(playbackState, playbackStarted) {
-  return playbackState === 'playing' && playbackStarted === true
-}
-
-/**
  * Controls the media of the app's windows from the macOS Dock menu, the
  * Windows taskbar thumbnail toolbar and the tray menu.
  * @param {object} options
@@ -24,7 +13,6 @@ export function shouldAdvanceDockMediaSequence(playbackState, playbackStarted) {
  */
 export function setupDockMedia({ createWindow, getIconPack, refreshTrayMenu }) {
   const sessions = new Map()
-  const trackedWindowIds = new Set()
   let playSequence = 0
   let labels = {
     previous: 'Previous',
@@ -179,27 +167,22 @@ export function setupDockMedia({ createWindow, getIconPack, refreshTrayMenu }) {
     const playbackState = ['playing', 'paused', 'none'].includes(state.playbackState)
       ? state.playbackState
       : 'none'
-    const shouldAdvanceSequence = shouldAdvanceDockMediaSequence(
-      playbackState,
-      state.playbackStarted
-    )
     sessions.set(windowId, {
       manager,
       playbackState,
       hasMetadata: state.hasMetadata === true,
       actions: new Set(Array.isArray(state.actions) ? state.actions : []),
-      lastPlayedAt: shouldAdvanceSequence
+      // Only when playback starts or resumes, not when its state is published again
+      lastPlayedAt: playbackState === 'playing' && state.playbackStarted === true
         ? ++playSequence
         : previous?.lastPlayedAt ?? 0,
       updatedAt: Date.now()
     })
 
-    if (!trackedWindowIds.has(windowId)) {
-      trackedWindowIds.add(windowId)
+    if (!previous) {
       manager.browserWindow.on('focus', updateMenus)
       manager.browserWindow.once('closed', () => {
         sessions.delete(windowId)
-        trackedWindowIds.delete(windowId)
         thumbarSignatures.delete(windowId)
         updateMenus()
       })

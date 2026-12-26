@@ -32,6 +32,39 @@ export function createSettingUpdateQueue() {
 }
 
 /**
+ * Saves settings in order and shows each value once it is saved. A value that
+ * a newer one replaced while it saved shows only if that one fails.
+ */
+export function createSettingSaver() {
+  const runUpdate = createSettingUpdateQueue()
+  /** @type {Map<string, () => void>} */
+  const replaced = new Map()
+
+  /**
+   * @param {string} settingId
+   * @param {() => Promise<unknown>} save
+   * @param {() => void} show
+   */
+  return (settingId, save, show) => runUpdate(settingId, async isLatest => {
+    try {
+      await save()
+    } catch (error) {
+      if (isLatest()) {
+        replaced.get(settingId)?.()
+        replaced.delete(settingId)
+      }
+      throw error
+    }
+    if (isLatest()) {
+      replaced.delete(settingId)
+      show()
+    } else {
+      replaced.set(settingId, show)
+    }
+  })
+}
+
+/**
  * Publishes list edits immediately so the next edit starts from the intended
  * value. Failed writes restore the last persisted value, unless superseded.
  */

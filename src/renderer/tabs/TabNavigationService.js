@@ -1050,5 +1050,3 @@ function waitForTabElement(tabId, selector, timeout = 3000) {
     }
   })
 }
-
-export default TabNavigationService

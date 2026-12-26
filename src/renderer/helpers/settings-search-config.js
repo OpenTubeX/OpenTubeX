@@ -783,15 +783,6 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
   'automatic-downloads': {
     'Automatic Download Conditions': ['Download Automatically Only']
   },
-  // Leaves out the select's options, such as Hidden.
-  navigation: {
-    'Phone History Buttons': ['Phone History Buttons']
-  },
-  // Leaves out the menus' options, such as Off and 90° right.
-  'player-control-labels': {
-    'Volume Boost': ['Volume Boost'],
-    'Rotate Video': ['Rotate Video']
-  },
   // Leaves out select options such as Off and Always.
   'digital-wellbeing': {
     '': [
@@ -824,54 +815,23 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     ]
   },
   general: {
-    'Stream Extraction Method': ['Stream Extraction Method'],
-    'Built-in Streams': ['Built-in Streams'],
     'System Tray': ['System Tray', 'Show Icon', 'Close to Tray', 'Minimize to Tray'],
-    'Mobile Layout': ['Mobile Layout'],
-    'Default Comment Order': ['Default Comment Order'],
-    'New Tab Position': ['New Tab Position'],
-    'Tab Close Focus': ['Tab Close Focus'],
-    'Startup Behavior': ['Startup Behavior'],
-    Notifications: ['Notifications'],
-    'Reduced Motion': ['Reduced Motion'],
     'Avoid translation': ['Avoid translation', 'Untranslated Languages'],
-    'Content Language': ['Content Language'],
     'Comment Translation': ['Translation', 'Translation Service', 'Download Language', 'Download Models', 'Language Models', 'Offer Translations For', 'Translate Automatically', 'Never Translate'],
-    'Preferred API Backend': ['Preferred API Backend'],
     'Yattee Server': ['Server URL', 'Username', 'Password', 'Proxy Videos', 'Test Connection'],
-    'Playlist View Type': ['Playlist View Type'],
-    'Video View Type': ['Video View Type'],
-    'Grid Columns': ['Grid Columns', 'Playlist Grid Columns'],
-    'Thumbnail Preference': ['Thumbnail Preference'],
-    'Link Underlines': ['Link Underlines'],
-    'Extra Thumbnail Action Button': ['Extra Thumbnail Action Button'],
-    'External Link Handling': ['External Link Handling']
+    'Grid Columns': ['Grid Columns', 'Playlist Grid Columns']
   },
   theme: {
-    'Tab Layout': ['Tab Layout'],
-    'Tab Loading Indicator': ['Tab Loading Indicator'],
-    'Toast Position': ['Toast Position'],
-    'Modal Backdrop': ['Modal Backdrop'],
-    'Base Theme': ['Base Theme'],
-    'Icon Pack': ['Icon Pack'],
     Font: ['App Font'],
-    'Main Color Theme': ['Main Color Theme'],
     'Custom Theme': ['Create Custom Theme', 'Edit Custom Theme']
   },
   player: {
     'Caption Appearance': [],
     'Default Viewing Mode': ['Default Viewing Mode', 'Tooltip'],
-    'Auto Picture in Picture': ['Auto Picture in Picture'],
-    'Picture in Picture Buttons': ['Picture in Picture Buttons'],
     'Swipe Gestures': ['Left', 'Right', 'Fullscreen Brightness'],
-    'Default Media Format': ['Default Media Format'],
-    'Default Quality': ['Default Quality'],
-    'Quality Limit on Metered Networks': ['Quality Limit on Metered Networks'],
-    'Quality Limit While Roaming': ['Quality Limit While Roaming'],
     'Screenshot.Modes': [],
     'Landscape Rotation Modes': [],
     Buffering: ['Buffering', 'Preset', 'Buffer Ahead', 'Rewind Buffer', 'Buffer Before Playing'],
-    'Data Saver': ['Data Saver'],
     // Leaves out the attribution and the language names.
     'Voice-over Translation': ['Title', 'Enable', 'Prepare in Background', 'Language', 'Voice Volume', 'Original Volume']
   },
@@ -920,12 +880,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       'Export Settings'
     ]
   },
-  'caption-appearance': {
-    Anchor: ['Anchor'],
-    Colors: [],
-    'Edge Style': ['Edge Style'],
-    'Font Family': ['Font Family']
-  },
+  'caption-appearance': { Colors: [] },
   'external-player': { Players: [] },
   'external-software': {
     Sources: [],
@@ -933,7 +888,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
     'Cookie Sources': [],
     'Cookie Uses': ['Use Cookies For']
   },
-  distraction: { 'Blocked Items': ['Blocked Items'], Level: ['Level'], 'Video Description Modes': [] },
+  distraction: { 'Video Description Modes': [] },
   privacy: { 'Watched Progress Saving Mode.Modes': [] },
   'sponsor-block': { 'Skip Options': ['Skip Option'], 'Color Palettes': [], 'Category Descriptions': [] }
 }

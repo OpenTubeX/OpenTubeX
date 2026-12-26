@@ -88,37 +88,19 @@ async function digestVideoHash(videoId) {
     hashArray[1].toString(16).padStart(2, '0')
 }
 
-/** @type {Map<string, Promise<string>>} */
-const userHashCache = new Map()
-const USER_HASH_CACHE_LIMIT = 8
+/** @type {{ userId: string, hash: string } | null} the last ID, as each hash takes 5000 digests */
+let lastUserHash = null
 
 async function getUserHash(userId) {
-  const cached = userHashCache.get(userId)
-  if (cached) return cached
+  if (lastUserHash?.userId === userId) return lastUserHash.hash
   const textEncoder = new TextEncoder()
-  const pending = (async () => {
-    let hashHex = userId
-    for (let round = 0; round < 5000; round++) {
-      const hashBuffer = await crypto.subtle.digest('SHA-256', textEncoder.encode(hashHex))
-      const bytes = new Uint8Array(hashBuffer)
-      let next = ''
-      for (let i = 0; i < bytes.length; i++) {
-        const b = bytes[i]
-        next += b < 16 ? `0${b.toString(16)}` : b.toString(16)
-      }
-      hashHex = next
-    }
-    return hashHex
-  })().catch(error => {
-    // A retry after this request was evicted keeps its own entry
-    if (userHashCache.get(userId) === pending) userHashCache.delete(userId)
-    throw error
-  })
-  if (userHashCache.size >= USER_HASH_CACHE_LIMIT) {
-    userHashCache.delete(userHashCache.keys().next().value)
+  let hash = userId
+  for (let round = 0; round < 5000; round++) {
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', textEncoder.encode(hash)))
+    hash = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('')
   }
-  userHashCache.set(userId, pending)
-  return pending
+  lastUserHash = { userId, hash }
+  return hash
 }
 
 /**
