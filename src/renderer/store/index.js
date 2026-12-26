@@ -36,8 +36,8 @@ import { dataScopeLoading } from '../helpers/sync-data-scope.js'
 
 function syncOnLocalChanges(store) {
   const revisions = new Map()
-  const actionRevisions = new WeakMap()
-  const remoteActions = new WeakSet()
+  // Changes from other devices are not in it
+  const localActions = new WeakMap()
   // Tracked lazily: serializing all settings and subscriptions at startup is
   // wasted work when sync is off or before the first local edit runs.
   let trackingInitialized = false
@@ -86,32 +86,27 @@ function syncOnLocalChanges(store) {
 
   store.subscribeAction({
     before: action => {
-      if (isRemoteSyncDispatch()) remoteActions.add(action)
-      const setting = action.type.startsWith('update')
-        ? action.type.charAt(6).toLowerCase() + action.type.slice(7)
-        : ''
-      const reason = isSettingSyncable(setting)
-        ? settingSyncReason(setting)
-        : SYNC_ACTION_REASONS.get(action.type)
-      if (reason) {
-        // Tracking the values starts with sync. Recording the revision without
-        // it still schedules an edit that commits after sync is turned on.
-        if (!trackingInitialized && canSync(store.state)) ensureTracking(store.state)
-        actionRevisions.set(action, revisions.get(revisionReason(reason)) ?? 0)
-      }
-    },
-    after: action => {
-      if (remoteActions.has(action) || !actionRevisions.has(action)) return
       const setting = action.type.startsWith('update')
         ? action.type.charAt(6).toLowerCase() + action.type.slice(7)
         : ''
       const syncableSetting = isSettingSyncable(setting)
       const reason = syncableSetting ? settingSyncReason(setting) : SYNC_ACTION_REASONS.get(action.type)
-      if (reason && (revisions.get(revisionReason(reason)) ?? 0) !== actionRevisions.get(action)) {
-        const syncEnabled = isSettingSyncEnabled(store.state.settings, setting)
-        if (!syncableSetting || syncEnabled) {
-          store.dispatch('scheduleSyncServer', reason)
-        }
+      if (!reason) return
+      // Tracking the values starts with sync. Recording the revision without
+      // it still schedules an edit that commits after sync is turned on.
+      if (!trackingInitialized && canSync(store.state)) ensureTracking(store.state)
+      if (isRemoteSyncDispatch()) return
+      localActions.set(action, {
+        reason,
+        setting: syncableSetting ? setting : null,
+        revision: revisions.get(revisionReason(reason)) ?? 0
+      })
+    },
+    after: action => {
+      const local = localActions.get(action)
+      if (!local || (revisions.get(revisionReason(local.reason)) ?? 0) === local.revision) return
+      if (local.setting === null || isSettingSyncEnabled(store.state.settings, local.setting)) {
+        store.dispatch('scheduleSyncServer', local.reason)
       }
     },
   })
