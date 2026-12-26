@@ -1,9 +1,10 @@
 import { getInlineCastManifestType } from './castManifest.js'
+import { CastSession } from './castSession.js'
 import { MAX_CAST_SUBTITLE_BYTES } from './castManifestRewrite.js'
 import { toTimedAutomaticCaptionUrl } from './youtubeSubtitle.js'
 
-export const CAST_CONNECTION = 'urn:x-cast:com.google.cast.tp.connection'
-export const CAST_RECEIVER = 'urn:x-cast:com.google.cast.receiver'
+const CAST_CONNECTION = 'urn:x-cast:com.google.cast.tp.connection'
+const CAST_RECEIVER = 'urn:x-cast:com.google.cast.receiver'
 export const CAST_MEDIA = 'urn:x-cast:com.google.cast.media'
 
 const RECEIVER_APP = 'CC1AD845' // Default Media Receiver, independent of YouTube.
@@ -34,32 +35,10 @@ function mediaState(status) {
   }
 }
 
-/** One owned session prevents different windows from controlling each other. */
-export class ChromecastSession {
-  constructor({ discover, createSender, createMedia, randomId, powerSaveBlocker }) {
-    this.discoverDevices = discover
+export class ChromecastSession extends CastSession {
+  constructor({ createSender, ...options }) {
+    super(options)
     this.createSender = createSender
-    this.createMedia = createMedia
-    this.randomId = randomId
-    this.powerSaveBlocker = powerSaveBlocker
-    this.devices = new Map()
-    this.active = null
-    this.starting = false
-    this.discovery = null
-  }
-
-  async discover() {
-    if (!this.discovery) {
-      this.discovery = this.discoverDevices().then(devices => {
-        this.devices = new Map(devices.map(device => [device.id, device]))
-        return devices.map(({ id, name }) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name))
-      }).finally(() => { this.discovery = null })
-    }
-    return this.discovery
-  }
-
-  owned(ownerId, castId) {
-    return this.active && this.active.ownerId === ownerId && this.active.castId === castId ? this.active : null
   }
 
   async start(ownerId, payload, getHeaders, isAllowedUrl, fetchMedia, onProgress = () => {}) {
@@ -190,17 +169,8 @@ export class ChromecastSession {
     } finally { this.starting = false }
   }
 
-  updatePowerSaveBlocker(cast) {
-    if (['PLAYING', 'BUFFERING'].includes(cast.status.playerState)) {
-      if (cast.powerSaveBlockerId === null) cast.powerSaveBlockerId = this.powerSaveBlocker?.start('prevent-app-suspension') ?? null
-    } else this.releasePowerSaveBlocker(cast)
-  }
-
-  releasePowerSaveBlocker(cast) {
-    if (cast.powerSaveBlockerId === null) return
-    const id = cast.powerSaveBlockerId
-    cast.powerSaveBlockerId = null
-    this.powerSaveBlocker.stop(id)
+  isPlaying(cast) {
+    return ['PLAYING', 'BUFFERING'].includes(cast.status.playerState)
   }
 
   cleanup(cast) {

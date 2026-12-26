@@ -44,10 +44,6 @@ export const playbackEventsMethods = {
     }
   },
 
-  updateCurrentTime: function (currentSeconds) {
-    this.currentTime = currentSeconds
-  },
-
   getCurrentTime: function () {
     return this.currentTime
   },
@@ -116,7 +112,7 @@ export const playbackEventsMethods = {
     // time update.
     const shortReachedEnd = shortsCompletion.reachedEnd
 
-    this.updateCurrentTime(currentSeconds)
+    this.currentTime = currentSeconds
     this.preloadNextVideoStreams(currentSeconds)
 
     if (

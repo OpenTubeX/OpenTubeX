@@ -650,8 +650,6 @@ defineExpose({
    * @param {HTMLElement | null} [trigger]
    */
   open: trigger => handleIconClick(null, false, trigger),
-  updateDropdownLayout: keepDropdownInViewport,
-
   hideDropdown: () => {
     setDropdownShown(false)
     if (props.mobileActions) closeMobileSheet()

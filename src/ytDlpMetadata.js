@@ -3,6 +3,7 @@
 
 import { isDubbedCaptionLanguage, isSameLanguage } from './captionLanguages.js'
 import { getTranslationLanguage } from './youtubeSubtitle.js'
+import { buildYtDlpStoryboardVtt } from './main/ytDlpStoryboard.js'
 
 const PLAYBACK_FORMAT_OUTPUT_FIELDS = [
   'format_id',
@@ -11,7 +12,6 @@ const PLAYBACK_FORMAT_OUTPUT_FIELDS = [
   'http_headers',
   'protocol',
   'ext',
-  'container',
   'vcodec',
   'acodec',
   'width',
@@ -263,7 +263,6 @@ export function mapPlaybackFormat(format) {
     manifestUrl: toNonEmptyString(format.manifest_url),
     protocol: typeof format.protocol === 'string' ? format.protocol : '',
     ext: getPlaybackFormatExtension(format),
-    container: toNonEmptyString(format.container),
     vcodec: toNonEmptyString(format.vcodec),
     acodec: toNonEmptyString(format.acodec),
     width: toFiniteNumber(format.width),
@@ -515,4 +514,39 @@ export function matchSubtitleTracks(selector, tracks) {
  */
 export function subtitleLanguagesSelector(codes) {
   return codes.map(code => code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join(',')
+}
+
+/**
+ * What the player and downloads read from yt-dlp's info, without the version,
+ * captions and stream requests, which the apps add in their own ways.
+ * @param {object} info
+ * @param {object[]} formats the formats of `info`, with the URLs they play from
+ * @param {{ creatorUrl: string | null, creatorAvatarUrl: string | null }} creator looked up when yt-dlp doesn't name it
+ */
+export function mapYtDlpPlaybackInfo(info, formats, { creatorUrl, creatorAvatarUrl }) {
+  return {
+    incomplete: info.incomplete === true,
+    noFormatsReason: toNonEmptyString(info.noFormatsReason),
+    title: toNonEmptyString(info.title),
+    description: toNonEmptyString(info.description),
+    uploader: toNonEmptyString(info.uploader),
+    uploaderUrl: toNonEmptyString(info.uploader_url) ?? creatorUrl,
+    uploaderThumbnail: info.channel ? null : creatorAvatarUrl,
+    channel: toNonEmptyString(info.channel),
+    channelUrl: toNonEmptyString(info.channel_url) ?? creatorUrl,
+    channelThumbnail: info.channel ? creatorAvatarUrl : null,
+    thumbnail: toNonEmptyString(info.thumbnail),
+    webpageUrl: toNonEmptyString(info.webpage_url),
+    viewCount: toFiniteNumber(info.view_count),
+    uploadDate: toNonEmptyString(info.upload_date),
+    isLive: !!info.is_live,
+    liveStatus: toNonEmptyString(info.live_status),
+    duration: toFiniteNumber(info.duration),
+    externalMetadata: mapExternalPlaybackMetadata(info),
+    hlsManifestUrl: toNonEmptyString(info.manifest_url) ??
+      formats.find(format => format.protocol === 'm3u8_native' && format.manifest_url)?.manifest_url ??
+      null,
+    storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
+    formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
+  }
 }

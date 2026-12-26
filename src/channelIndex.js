@@ -1,5 +1,6 @@
 // @ts-check
 
+import { decodeEntities } from './platforms/normalize.js'
 import { isRecord } from './sharedUtils.js'
 
 /**
@@ -87,15 +88,9 @@ export function channelIndexItemId(item) {
   return isChannelIndexId(id) ? id : null
 }
 
-const HTML_ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }
-
-/**
- * One pass, so an escaped entity such as `&amp;lt;` stays `&lt;`
- * @param {string} html
- */
+/** @param {string} html */
 function textOf(html) {
-  return html.replaceAll(/<[^>]*>/g, ' ').replaceAll(/&(?:amp|lt|gt|quot|#39);/g, entity => HTML_ENTITIES[entity])
-    .replaceAll(/\s+/g, ' ').trim()
+  return decodeEntities(html.replaceAll(/<[^>]*>/g, ' ')).replaceAll(/\s+/g, ' ').trim()
 }
 
 /**

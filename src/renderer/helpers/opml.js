@@ -1,18 +1,8 @@
+import { decodeEntities } from '../../platforms/normalize.js'
 import { escapeHTML } from './feed-metadata.js'
 
 const OUTLINE_PATTERN = /<outline\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<\/outline\s*>/gi
 const ATTRIBUTE_PATTERN = /([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g
-const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
-
-function decodeXmlEntities(value) {
-  return value.replaceAll(/&(?:#(\d+)|#x([\da-f]+)|(\w+));/gi, (entity, decimal, hex, name) => {
-    if (name !== undefined) {
-      return NAMED_ENTITIES[name.toLowerCase()] ?? entity
-    }
-    const codePoint = decimal !== undefined ? Number.parseInt(decimal, 10) : Number.parseInt(hex, 16)
-    return codePoint <= 0x10FFFF ? String.fromCodePoint(codePoint) : entity
-  })
-}
 
 /**
  * Read the feeds of an OPML subscription list. Imported files are not markup for
@@ -41,7 +31,7 @@ export function parseOpmlFeeds(content) {
     }
     const values = new Map()
     for (const [, name, doubleQuoted, singleQuoted] of attributes.matchAll(ATTRIBUTE_PATTERN)) {
-      values.set(name.toLowerCase(), decodeXmlEntities(doubleQuoted ?? singleQuoted))
+      values.set(name.toLowerCase(), decodeEntities(doubleQuoted ?? singleQuoted))
     }
     if (values.has('xmlurl')) {
       feeds.push({

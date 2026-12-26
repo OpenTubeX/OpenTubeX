@@ -16,7 +16,7 @@ function checkSignal(signal) {
 }
 
 /** The desktop app's main process tracks removed videos, which needs the metadata history. */
-export const supportsRemovedVideoTracking = !!process.env.IS_ELECTRON
+const supportsRemovedVideoTracking = !!process.env.IS_ELECTRON
 
 export function isRemovedVideoTrackingEnabled() {
   return supportsRemovedVideoTracking && store.getters.getEnableVideoMetadataCache && store.getters.getTrackRemovedVideos
@@ -108,7 +108,7 @@ async function checkClaimedVideos() {
  * or queued for a scheduled check, and the view counts of the channels it
  * asks for, when they are due. Other windows check the ones they claimed.
  */
-export function checkRemovedVideos() {
+function checkRemovedVideos() {
   if (!isRemovedVideoTrackingEnabled()) return Promise.resolve()
   if (checking) {
     checkAgain = true

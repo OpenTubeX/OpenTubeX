@@ -30,7 +30,7 @@ const CORE_QUICK_SETTINGS = [
   ['useProxy', 'advanced', 'Settings.Proxy Settings.Enable Tor / Proxy', { control: 'toggle', electronOnly: true, capacitorSupported: true, iosUnsupported: true, icon: ['fas', 'globe'] }],
 ]
 
-export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
+const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
   {
     id: 'defaultVideoFormat',
     section: 'playback',
@@ -270,7 +270,7 @@ export const BASIC_QUICK_SETTING_DEFINITIONS = Object.freeze([
     }
   : definition)))
 
-export const QUICK_SETTING_DEFINITIONS = Object.freeze([
+const QUICK_SETTING_DEFINITIONS = Object.freeze([
   ...CORE_QUICK_SETTINGS.map(([id, section, labelKey, options = {}]) => Object.freeze({
     id,
     section,

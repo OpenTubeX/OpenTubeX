@@ -21,3 +21,19 @@ export function legacyLinesWithout(raw, ids) {
   })
   return kept.length === lines.length ? null : kept
 }
+
+/**
+ * The records in the lines of a NeDB datafile, without those that cannot be read.
+ * @param {string} raw
+ * @returns {object[]}
+ */
+export function legacyRecords(raw) {
+  return raw.split('\n').flatMap(line => {
+    try {
+      const record = JSON.parse(line)
+      return record !== null && typeof record === 'object' && '_id' in record ? [record] : []
+    } catch {
+      return []
+    }
+  })
+}

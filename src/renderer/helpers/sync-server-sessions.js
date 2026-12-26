@@ -200,3 +200,20 @@ export function getSyncServerDeviceIcon(platform) {
 export function orderSyncServerAccountSessions(sessions) {
   return [...sessions].sort((a, b) => Number(Boolean(b?.current)) - Number(Boolean(a?.current)))
 }
+
+/**
+ * This device's ID and name for the sync server, which it saves once.
+ * @param {{ getters: any, dispatch: (action: string, payload: any) => Promise<any> }} store
+ * @param {(key: string) => string} t
+ */
+export async function ensureSyncServerDeviceIdentity(store, t) {
+  let id = store.getters.getSyncServerDeviceId
+  if (!isValidSyncServerDeviceId(id)) {
+    id = randomSyncServerDeviceId()
+    await store.dispatch('updateSyncServerDeviceId', id)
+  }
+  const { name: systemName, ...systemInfo } = await getCurrentSyncServerDeviceInfo()
+  const name = resolveSyncServerDeviceName(store.getters.getSyncServerDeviceName, systemName, t('Settings.Sync Settings.This Device'))
+  if (name !== store.getters.getSyncServerDeviceName) await store.dispatch('updateSyncServerDeviceName', name)
+  return { id, name, systemInfo }
+}

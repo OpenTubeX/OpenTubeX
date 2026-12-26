@@ -1,5 +1,6 @@
-import { dismissAutoSyncNotice, showAutoSyncNoticeOnce } from '../helpers/sync-auto-sync-notice'
+import { AUTO_SYNC_NOTICE_KEY } from '../helpers/sync-auto-sync-notice'
 import { reportOutdatedWebViewStarted } from '../helpers/androidUi'
+import { dismissNotice, showNoticeOnce } from '../helpers/oneTimeNotice'
 import { showToast } from '../helpers/utils'
 
 const isAndroid = process.env.IS_ANDROID
@@ -11,9 +12,9 @@ const isAndroid = process.env.IS_ANDROID
  * @param {(key: string) => string} t
  */
 export function showPreviousAutoSyncNotice(store, t) {
-  showAutoSyncNoticeOnce(release => {
-    const dismissNotice = () => {
-      dismissAutoSyncNotice()
+  showNoticeOnce(AUTO_SYNC_NOTICE_KEY, release => {
+    const dismiss = () => {
+      dismissNotice(AUTO_SYNC_NOTICE_KEY)
       release()
     }
     showToast({
@@ -25,7 +26,7 @@ export function showPreviousAutoSyncNotice(store, t) {
       buttons: [{
         label: t('Dismiss'),
         icon: ['fas', 'xmark'],
-        action: dismissNotice,
+        action: dismiss,
       }, {
         label: t('Settings.Sync Settings.Enable Automatic Sync'),
         icon: ['fas', 'arrows-rotate'],
@@ -33,7 +34,7 @@ export function showPreviousAutoSyncNotice(store, t) {
         action: async () => {
           try {
             await store.dispatch('setSyncServerAutoSync', true)
-            dismissNotice()
+            dismiss()
           } catch (error) {
             showToast({ message: error.message, icon: ['fas', 'circle-exclamation'] })
           } finally {

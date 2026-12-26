@@ -164,7 +164,6 @@ provide(tabLifecycleKey, {
   }
 })
 provide(tabPresentedKey, presented)
-provide('isTabActive', presented)
 provide(routeLocationKey, injectedRoute)
 provide('tabRoute', injectedRoute)
 const router = navigation.createRouterFacade(props.tabId)

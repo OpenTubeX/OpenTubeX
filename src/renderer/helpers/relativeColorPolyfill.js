@@ -415,7 +415,7 @@ function fromLinear(value) {
  * @param {number} g
  * @param {number} b
  */
-export function srgbToOklch(r, g, b) {
+function srgbToOklch(r, g, b) {
   const [lr, lg, lb] = [toLinear(r), toLinear(g), toLinear(b)]
   const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb)
   const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb)
@@ -434,7 +434,7 @@ export function srgbToOklch(r, g, b) {
  * @param {number} chroma
  * @param {number} hue in degrees
  */
-export function oklchToSrgb(lightness, chroma, hue) {
+function oklchToSrgb(lightness, chroma, hue) {
   const radians = hue * Math.PI / 180
   const a = chroma * Math.cos(radians)
   const b = chroma * Math.sin(radians)
@@ -456,7 +456,7 @@ export function oklchToSrgb(lightness, chroma, hue) {
  * @param {Record<string, number>} keywords
  * @param {number} percentReference what 100% stands for in this channel
  */
-export function evaluateExpression(text, keywords, percentReference) {
+function evaluateExpression(text, keywords, percentReference) {
   const tokens = tokenize(text)
   let position = 0
 

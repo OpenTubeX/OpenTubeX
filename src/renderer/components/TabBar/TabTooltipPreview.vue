@@ -65,11 +65,10 @@ let requestId = 0
 watch([() => props.tab.id, tabPreviewFilter], async ([tabId]) => {
   const currentRequestId = ++requestId
   previewUrl.value = null
-  if (!process.env.IS_ELECTRON || typeof window.ftElectron?.tabs?.getCachedPreviews !== 'function') return
   try {
     const dataUrl = (await window.ftElectron.tabs.getCachedPreviews([tabId]))[tabId]
     if (currentRequestId === requestId) {
-      previewUrl.value = typeof dataUrl === 'string' && dataUrl.length > 0 ? dataUrl : getTabVideoThumbnailUrl(props.tab)
+      previewUrl.value = dataUrl || getTabVideoThumbnailUrl(props.tab)
     }
   } catch {
     // Unloaded tabs or failed captures keep their avatar or page icon.

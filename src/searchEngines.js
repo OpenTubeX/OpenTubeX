@@ -61,7 +61,7 @@ function isValidCustomEngine(value) {
  * accepting valid custom engines.
  *
  * @param {unknown} setting
- * @returns {{ id: string, name: string, url: string, icon: string, enabled: boolean }[]}
+ * @returns {{ id: string, name: string, url: string, enabled: boolean }[]}
  */
 export function parseSearchEngines(setting) {
   let entries
@@ -79,7 +79,6 @@ export function parseSearchEngines(setting) {
 
   const builtIns = DEFAULT_SEARCH_ENGINES.map(engine => ({
     ...engine,
-    icon: '',
     enabled: typeof storedById.get(engine.id)?.enabled === 'boolean'
       ? storedById.get(engine.id).enabled
       : engine.enabled
@@ -92,7 +91,6 @@ export function parseSearchEngines(setting) {
       id: engine.id,
       name: engine.name.trim(),
       url: engine.url,
-      icon: '',
       enabled: engine.enabled
     }))
 

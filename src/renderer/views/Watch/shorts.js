@@ -53,11 +53,8 @@ export const shortsComputed = {
   shortsPlayerHeight: function () {
     return this.shortsPlayerWidth / (this.videoAspectRatio ?? 9 / 16)
   },
-  subscriptionShortsFeedActive: function () {
-    return this.customShortsPlayerActive
-  },
   subscriptionShortsFeed: function () {
-    if (!this.subscriptionShortsFeedActive) {
+    if (!this.customShortsPlayerActive) {
       return []
     }
 

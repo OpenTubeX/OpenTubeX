@@ -1,3 +1,4 @@
+import { CastSession } from './castSession.js'
 import { castSourceAvailable } from './chromecastSession.js'
 
 // v3 is the newest JSON version. Receivers that speak v4 still accept it, and
@@ -45,41 +46,19 @@ function mediaState(cast, connected = true) {
 }
 
 /**
- * One owned session prevents different windows from controlling each other.
  * Media goes through the Cast relay, so receivers never get upstream URLs or
  * credentials. `createConnection(device, { onPacket, onClosed })` returns a
  * platform transport with `open()`, `send(opcode, body)` and `close()`.
  */
-export class FcastSession {
-  constructor({ discover, createConnection, createMedia, randomId, powerSaveBlocker, appVersion, versionTimeoutMs = 3000, loadTimeoutMs = 30_000 }) {
-    this.discoverDevices = discover
+export class FcastSession extends CastSession {
+  constructor({ createConnection, appVersion, versionTimeoutMs = 3000, loadTimeoutMs = 30_000, ...options }) {
+    super(options)
     this.createConnection = createConnection
-    this.createMedia = createMedia
-    this.randomId = randomId
-    this.powerSaveBlocker = powerSaveBlocker
     this.appVersion = appVersion
     this.versionTimeoutMs = versionTimeoutMs
     this.loadTimeoutMs = loadTimeoutMs
-    this.devices = new Map()
-    this.active = null
     // The last ended session, so status can report a receiver playback error.
     this.finished = null
-    this.starting = false
-    this.discovery = null
-  }
-
-  async discover() {
-    if (!this.discovery) {
-      this.discovery = this.discoverDevices().then(devices => {
-        this.devices = new Map(devices.map(device => [device.id, device]))
-        return devices.map(({ id, name }) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name))
-      }).finally(() => { this.discovery = null })
-    }
-    return this.discovery
-  }
-
-  owned(ownerId, castId) {
-    return this.active && this.active.ownerId === ownerId && this.active.castId === castId ? this.active : null
   }
 
   async start(ownerId, payload, getHeaders, isAllowedUrl, fetchMedia, onProgress = () => {}) {
@@ -249,17 +228,8 @@ export class FcastSession {
     }
   }
 
-  updatePowerSaveBlocker(cast) {
-    if (cast.status.state === PLAYING) {
-      if (cast.powerSaveBlockerId === null) cast.powerSaveBlockerId = this.powerSaveBlocker?.start('prevent-app-suspension') ?? null
-    } else this.releasePowerSaveBlocker(cast)
-  }
-
-  releasePowerSaveBlocker(cast) {
-    if (cast.powerSaveBlockerId === null) return
-    const id = cast.powerSaveBlockerId
-    cast.powerSaveBlockerId = null
-    this.powerSaveBlocker.stop(id)
+  isPlaying(cast) {
+    return cast.status.state === PLAYING
   }
 
   cleanup(cast) {

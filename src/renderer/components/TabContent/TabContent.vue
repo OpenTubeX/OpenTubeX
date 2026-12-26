@@ -501,7 +501,6 @@ provide(playInBackgroundKey, async (location, metadata) => {
 })
 provide(tabLifecycleKey, tabLifecycleService)
 provide(tabForegroundKey, computed(() => !isBackground.value))
-provide('tabId', props.tab.id)
 provide(routerKey, navigation.createRouterFacade(props.tab.id))
 
 let removeRootRegistration = null

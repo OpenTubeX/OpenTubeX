@@ -99,7 +99,7 @@ function reportForm(tree) {
   return forms.find(form => form.required.every(heading => headings.has(heading)))
 }
 
-export function usesTemplate(description) {
+function usesTemplate(description) {
   return Boolean(reportForm(parse(description ?? '')))
 }
 
@@ -112,7 +112,7 @@ const formLabels = { Bug: 'bug', Feature: 'enhancement' }
  * list of the checked options, and empty fields as "_No response_". The issue labeler
  * and type detection then treat it like a GitHub report.
  */
-export function formatReport(description) {
+function formatReport(description) {
   description ??= ''
   const tree = parse(description)
   const form = reportForm(tree)
@@ -163,7 +163,7 @@ export function formatReport(description) {
   ].filter(Boolean).join('\n\n')
 }
 
-export function reportLabels(description) {
+function reportLabels(description) {
   const label = formLabels[reportForm(parse(description ?? ''))?.type]
   return label ? [label] : []
 }

@@ -546,7 +546,7 @@ export async function getRssEpisodeDownloadFields(externalUrl) {
  * @param {{ image: string | null, isRssHub: boolean }} feed
  * @returns {Promise<string | null>}
  */
-export async function resolveRssFeedAvatar(feedUrl, { image, isRssHub }) {
+async function resolveRssFeedAvatar(feedUrl, { image, isRssHub }) {
   const creator = isRssHub ? getRssHubCreator(feedUrl) : null
   // The lookup loads the modules of the platforms it asks
   const avatar = creator ? await (await import('../../main/ytDlpCreatorAvatar')).resolveYtDlpCreatorAvatarUrl(creator, appFetch) : null

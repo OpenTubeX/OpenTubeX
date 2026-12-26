@@ -73,10 +73,10 @@ export function measureTabPreviewContentBounds(window, document) {
 
 // The tooltip lays its preview out in CSS pixels (~324px wide at the widest),
 // so these are a CSS pixel budget, not a device pixel one.
-export const TAB_PREVIEW_MAX_CSS_WIDTH = 360
-export const TAB_PREVIEW_MAX_CSS_HEIGHT = 220
+const TAB_PREVIEW_MAX_CSS_WIDTH = 360
+const TAB_PREVIEW_MAX_CSS_HEIGHT = 220
 // Bounds the stored file on displays that report a very high pixel ratio.
-export const TAB_PREVIEW_MAX_PIXEL_RATIO = 3
+const TAB_PREVIEW_MAX_PIXEL_RATIO = 3
 
 /**
  * Picks the size a cropped capture should be stored at.

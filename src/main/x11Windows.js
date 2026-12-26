@@ -25,7 +25,7 @@ const pad = length => (4 - length % 4) % 4
  * @param {string} display a DISPLAY value such as `:0`, `:1.0` or `localhost:10.0`
  * @returns {{ host: string, number: number, screen: number } | null}
  */
-export function parseDisplay(display) {
+function parseDisplay(display) {
   const match = /^([^:]*):(\d+)(?:\.(\d+))?$/.exec(display)
   return match && { host: match[1], number: Number(match[2]), screen: Number(match[3] ?? 0) }
 }
@@ -36,7 +36,7 @@ export function parseDisplay(display) {
  * @param {number} displayNumber
  * @returns {Buffer | null}
  */
-export function findXauthorityCookie(data, displayNumber) {
+function findXauthorityCookie(data, displayNumber) {
   const localHost = hostname()
   let offset = 0
   const read = () => {
@@ -68,7 +68,7 @@ export function findXauthorityCookie(data, displayNumber) {
  * height, then its pixels as non-premultiplied ARGB in client byte order.
  * @param {{ width: number, height: number, bitmap: Buffer }[]} images premultiplied BGRA, as Electron's `toBitmap` returns
  */
-export function encodeNetWmIcon(images) {
+function encodeNetWmIcon(images) {
   const result = Buffer.alloc(images.reduce((total, { width, height }) => total + 8 + width * height * 4, 0))
   let offset = 0
   for (const { width, height, bitmap } of images) {

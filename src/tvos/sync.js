@@ -16,12 +16,7 @@ import {
 } from '../renderer/helpers/sync-server-pairing'
 import { verifyPairedPrivacyKey } from '../renderer/helpers/sync-server-privacy'
 import { SyncServerClient, normalizeSyncServerUrl } from '../renderer/helpers/sync-server'
-import {
-  getCurrentSyncServerDeviceInfo,
-  isValidSyncServerDeviceId,
-  randomSyncServerDeviceId,
-  resolveSyncServerDeviceName,
-} from '../renderer/helpers/sync-server-sessions'
+import { ensureSyncServerDeviceIdentity, getCurrentSyncServerDeviceInfo } from '../renderer/helpers/sync-server-sessions'
 import { emit } from './emit.js'
 
 /** @param {string} key */
@@ -52,18 +47,6 @@ export async function disconnect() {
   await Promise.allSettled([...confirming])
   await store.dispatch('disconnectSyncServer')
   return status()
-}
-
-async function ensureDeviceIdentity() {
-  let id = store.getters.getSyncServerDeviceId
-  if (!isValidSyncServerDeviceId(id)) {
-    id = randomSyncServerDeviceId()
-    await store.dispatch('updateSyncServerDeviceId', id)
-  }
-  const { name: systemName } = await getCurrentSyncServerDeviceInfo()
-  const name = resolveSyncServerDeviceName(store.getters.getSyncServerDeviceName, systemName, t('Settings.Sync Settings.This Device'))
-  if (name !== store.getters.getSyncServerDeviceName) await store.dispatch('updateSyncServerDeviceName', name)
-  return { id, name }
 }
 
 /**
@@ -108,7 +91,7 @@ export async function startPairing({ serverUrl }) {
   if (!origin.startsWith('https://')) throw new Error(t('Settings.Sync Settings.Pairing Unsupported'))
   if (origin !== store.getters.getSyncServerUrl) await store.dispatch('updateSyncServerUrl', origin)
   if (!store.getters.getSyncServerEnabled) await store.dispatch('setSyncServerEnabled', true)
-  const device = await ensureDeviceIdentity()
+  const device = await ensureSyncServerDeviceIdentity(store, t)
 
   const client = new SyncServerClient(origin)
   try {

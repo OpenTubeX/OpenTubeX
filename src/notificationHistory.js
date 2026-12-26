@@ -5,18 +5,11 @@ import { getLiveNotificationTarget, isLiveNotificationFeedType, isSameLiveChanne
 /** Older entries are dropped once the history holds this many. */
 export const NOTIFICATION_HISTORY_LIMIT = 100
 
-export const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
-  'live-reminder',
-  'live',
-  'video',
-  'short',
-  'post',
-  'video-removed',
-  'comment-reply',
-  'comment-heart',
-  'comment-like',
-  'feed-item',
-  'download-started',
+/**
+ * What the app adds to the history itself, without a system notification,
+ * for news it otherwise shows only as a toast.
+ */
+const RECORDED_NOTIFICATION_KINDS = /** @type {const} */ ([
   'download-completed',
   'download-failed',
   'app-update',
@@ -33,25 +26,19 @@ export const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
   'feeds-inactive'
 ])
 
-/**
- * What the app adds to the history itself, without a system notification,
- * for news it otherwise shows only as a toast.
- */
-export const RECORDED_NOTIFICATION_KINDS = /** @type {const} */ ([
-  'download-completed',
-  'download-failed',
-  'app-update',
-  'sync-blocked',
-  'youtube-signed-out',
-  'youtube-subscriptions',
-  'twitch-signed-out',
-  'twitch-follows',
-  'odysee-signed-out',
-  'odysee-follows',
-  'tool-update-failed',
-  'tool-outdated',
-  'channels-inactive',
-  'feeds-inactive'
+const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
+  'live-reminder',
+  'live',
+  'video',
+  'short',
+  'post',
+  'video-removed',
+  'comment-reply',
+  'comment-heart',
+  'comment-like',
+  'feed-item',
+  'download-started',
+  ...RECORDED_NOTIFICATION_KINDS
 ])
 
 /** News about this device alone, which other devices cannot dismiss. */
@@ -93,7 +80,7 @@ function isQuery(query) {
  * @param {any} entry
  * @returns {entry is NotificationHistoryEntry}
  */
-export function isNotificationHistoryEntry(entry) {
+function isNotificationHistoryEntry(entry) {
   return typeof entry?.id === 'string' &&
     NOTIFICATION_HISTORY_KINDS.includes(entry.kind) &&
     typeof entry.title === 'string' &&
@@ -349,7 +336,7 @@ export function parseRecordedNotification(value) {
  * @param {NotificationHistoryEntry[]} entries
  * @param {NotificationHistoryInput} notification
  */
-export function hasRecordedNotification(entries, { kind, title, body, path, query }) {
+function hasRecordedNotification(entries, { kind, title, body, path, query }) {
   const search = JSON.stringify(query ?? null)
   return entries.some(entry => entry.kind === kind && entry.path === path && JSON.stringify(entry.query ?? null) === search &&
     (kind === 'app-update' || (!entry.read && entry.title === title && entry.body === body)))

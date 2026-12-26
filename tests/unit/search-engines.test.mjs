@@ -16,7 +16,6 @@ test('uses canonical built-ins and preserves their enabled states', () => {
   assert.equal(engines.length, DEFAULT_SEARCH_ENGINES.length)
   assert.deepEqual(engines[0], {
     ...DEFAULT_SEARCH_ENGINES[0],
-    icon: '',
     enabled: false
   })
 })
@@ -41,7 +40,6 @@ test('accepts valid custom engines and rejects unsafe templates', () => {
     id: 'custom-valid',
     name: 'Example',
     url: 'https://example.com/search?q=%s',
-    icon: '',
     enabled: true
   })
   assert.equal(engines.some(engine => engine.id === 'custom-unsafe'), false)

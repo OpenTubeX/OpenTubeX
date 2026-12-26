@@ -4,7 +4,7 @@
 export const INFO_FILE = 'info.json'
 // The description of the stored version while an update replaces it, which
 // readers fall back to when the new one couldn't be written.
-export const PREVIOUS_INFO_FILE = 'info.previous.json'
+const PREVIOUS_INFO_FILE = 'info.previous.json'
 
 /**
  * @typedef {(directory: FileSystemDirectoryHandle, name: string, contents: Uint8Array | string) => Promise<void>} FileWriter
@@ -58,7 +58,6 @@ async function readValidInfo(directory, name) {
  * @param {FileWriter} writeFile
  */
 export async function writeFiles(directory, files, contents, info, writeFile) {
-  const total = Object.values(files).reduce((sum, file) => sum + file.size, 0)
   /** @type {Record<string, { name: string, size: number, file: string }>} */
   const stored = {}
   const removeNewFiles = async () => {
@@ -87,7 +86,7 @@ export async function writeFiles(directory, files, contents, info, writeFile) {
     throw error
   }
   try {
-    await writeFile(directory, INFO_FILE, JSON.stringify({ ...info, files: stored, downloadSize: total }))
+    await writeFile(directory, INFO_FILE, JSON.stringify({ ...info, files: stored }))
   } catch (error) {
     if (previousInfo !== null) await writeFile(directory, INFO_FILE, previousInfo).catch(() => {})
     await removeNewFiles()

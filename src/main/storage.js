@@ -160,7 +160,7 @@ async function readSize(read, label) {
   }
 }
 
-export async function getStorageUsage() {
+async function getStorageUsage() {
   const userDataPath = app.getPath('userData')
   const entrySizes = await readSize(() => profileEntrySizes(userDataPath), 'profile directory')
   const fileEntries = Object.entries(USER_DATA_FILES).map(([key, fileNames]) => (
@@ -195,12 +195,11 @@ export async function getStorageUsage() {
 
   return {
     ...categorizedUsage,
-    otherProfileData,
-    profileTotal
+    otherProfileData
   }
 }
 
-export async function clearStorage(category) {
+async function clearStorage(category) {
   const userDataPath = app.getPath('userData')
   switch (category) {
     case 'http-cache':

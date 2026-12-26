@@ -6,7 +6,7 @@ import { fetchGoogleVideo } from './googleVideoFallback'
 import { probeStreamByteRanges } from './streamByteRanges'
 import { getCompatibleAdaptiveFormats } from './compatibleAdaptiveFormats'
 import { getLiveHeadSegment, hasLimitedLiveDvrWindow, toLiveDashManifest } from './liveManifest'
-import { generateAudioTrackField } from '../api/local'
+import { addAudioTrackFields, applyAudioTrackTags } from './audioTrackTags'
 import { waitForYtDlpFormatAvailability } from './ytDlpFormatAvailability'
 import { getEarliestYtDlpFormatExpiry, getExternalYtDlpPlaybackInfoExpiry, YtDlpPlaybackSourceCache } from './ytDlpPlaybackCache'
 import { capacitorHttpFetch } from '../api/capacitor-http'
@@ -938,25 +938,7 @@ function convertYtDlpToLocalFormat(format, byteRanges, fallbackDuration) {
   })
 
   if (localFormat.has_audio) {
-    // googlevideo puts the audio track details into the URL rather than into yt-dlp's output
-    const xtags = (url.searchParams.get('xtags') ?? '').split(':')
-
-    localFormat.language = xtags.find(tag => tag.startsWith('lang='))?.split('=')[1] || format.language
-    localFormat.is_drc = xtags.includes('drc=1')
-
-    const audioContent = xtags.find(tag => tag.startsWith('acont='))?.split('=')[1]
-    localFormat.is_dubbed = audioContent === 'dubbed'
-    localFormat.is_descriptive = audioContent === 'descriptive'
-    localFormat.is_secondary = audioContent === 'secondary'
-    localFormat.is_auto_dubbed = audioContent === 'dubbed-auto'
-    localFormat.is_original = audioContent === 'original' ||
-      (
-        !localFormat.is_dubbed &&
-        !localFormat.is_descriptive &&
-        !localFormat.is_secondary &&
-        !localFormat.is_auto_dubbed &&
-        !localFormat.is_drc
-      )
+    applyAudioTrackTags(localFormat, url, { language: format.language })
   }
 
   return localFormat
@@ -1138,25 +1120,6 @@ async function convertSequencedFormats(formats, duration) {
   }))
 
   return addAudioTrackFields(results.filter(format => format !== null))
-}
-
-/**
- * @param {import('youtubei.js').Misc.Format[]} localFormats
- */
-function addAudioTrackFields(localFormats) {
-  const audioFormats = localFormats.filter(format => format.has_audio)
-
-  // YouTube only labels the audio tracks when there is more than one to choose from
-  if (new Set(audioFormats.map(format => `${format.language}-${format.is_original}`)).size > 1) {
-    // match YouTube's local API response with English
-    const languageNames = new Intl.DisplayNames('en-US', { type: 'language', languageDisplay: 'standard' })
-
-    for (const format of audioFormats) {
-      generateAudioTrackField(format, languageNames)
-    }
-  }
-
-  return localFormats
 }
 
 /**

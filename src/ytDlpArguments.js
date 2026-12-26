@@ -320,7 +320,7 @@ export function splitDownloadArguments(payload, args, count) {
  * that fails would shift the numbers, and so the file names, of the ones after it.
  * The native bridges accept `--parse-metadata` only with this value.
  */
-export const LOCAL_PLAYLIST_INDEX_METADATA = 'original_url:[?&]index=(?P<opentubex_playlist_index>[0-9]+)(?:&|$)'
+const LOCAL_PLAYLIST_INDEX_METADATA = 'original_url:[?&]index=(?P<opentubex_playlist_index>[0-9]+)(?:&|$)'
 /**
  * Deletes subtitle files after embedding them. The native bridges accept
  * `--compat-options` only with this value, as others can turn off yt-dlp's

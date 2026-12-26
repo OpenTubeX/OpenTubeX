@@ -169,7 +169,7 @@
                 @seeked="handleSeeked"
                 @dock-panel-change="handleDockPanelChange"
                 @toggle-theatre-mode="toggleTheatreMode"
-                @chapters-overlay-change="handleChaptersOverlayChange"
+                @chapters-overlay-change="showChapters = $event"
                 @chapter-thumbnails-change="chapterThumbnails = $event"
                 @looped-chapter-change="loopedChapterIndex = $event"
                 @toggle-transcript="toggleTranscript"
@@ -1207,10 +1207,6 @@ watch(theatreTogglePossible, (possible, wasPossible) => {
   if (possible && !wasPossible && !loading.value && !theatreModeToggledManually &&
     store.getters.getDefaultViewingMode === 'theatre') useTheatreMode.value = true
 })
-
-function handleChaptersOverlayChange(open) {
-  showChapters.value = open
-}
 
 function toggleTheatreMode() {
   theatreModeToggledManually = true
@@ -2525,32 +2521,15 @@ async function getDownloadedPlayback(url, unavailable = false) {
     sectionStart: parseDownloadTimestamp(download.retryPayload.startTime) ?? 0,
     files,
     info: {
-      version: null,
-      rateLimitFallback: false,
       // The feed or the history name the media, see withMediaFileMetadataFor
       title: null,
       description: null,
-      uploader: null,
-      uploaderUrl: null,
-      uploaderThumbnail: null,
       channel: file.author || null,
-      channelUrl: null,
-      channelThumbnail: null,
       thumbnail: download.thumbnail || null,
       webpageUrl: url,
-      viewCount: null,
-      uploadDate: null,
-      isLive: false,
       liveStatus: 'not_live',
       duration,
       externalMetadata: mapExternalPlaybackMetadata({ duration }),
-      hlsManifestUrl: null,
-      storyboardVtt: null,
-      captions: [],
-      captionTranslations: [],
-      formats: [],
-      incomplete: false,
-      noFormatsReason: null,
       downloadTitle: downloadFileTitle(download, file)
     },
     source: {
