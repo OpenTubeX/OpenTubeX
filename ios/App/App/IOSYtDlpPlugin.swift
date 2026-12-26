@@ -403,8 +403,6 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     private var records: [Int: [String: Any]] = [:]
     private var nextId = 0
     private var running: Set<Int> = []
-    /// What the page asked for canceled downloads whose run hasn't stopped yet
-    private var afterStop: [Int: [() -> Void]] = [:]
     // A playlist takes several slots for parallel parts and frees them as its parts finish.
     private var slots: [Int: Int] = [:]
     private var configuration: [String: Any] = [:]
@@ -431,19 +429,6 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         if Thread.isMainThread { return false }
         DispatchQueue.main.async(execute: operation)
         return true
-    }
-
-    /// A canceled download shows as canceled at once, but its run needs a moment to stop and still uses its
-    /// partial files. Returns true if the operation has to wait for that, and runs it then.
-    private func onceStopped(_ id: Int, _ operation: @escaping () -> Void) -> Bool {
-        guard running.contains(id), records[id]?["status"] as? String == "cancelled" else { return false }
-        afterStop[id, default: []].append(operation)
-        return true
-    }
-
-    /// Whether a download has ended and stopped. One that was retried while an operation waited hasn't.
-    private func hasEnded(_ id: Int) -> Bool {
-        !running.contains(id) && ["completed", "failed", "cancelled"].contains(records[id]?["status"] as? String ?? "")
     }
 
     public override func load() {
@@ -846,11 +831,6 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         if onMain({ self.download(call) }) { return }
         // The renderer sends its current settings, which can arrive before its separate configure call
         if let current = call.getObject("configuration") as? [String: Any] { configuration = current }
-        queueDownload(call)
-    }
-
-    /// A retry can wait before it gets here, so this must not apply the settings it was sent with again.
-    private func queueDownload(_ call: CAPPluginCall) {
         guard let payload = call.getObject("payload") as? [String: Any],
               let mode = payload["mode"] as? String, ["video", "audio", "subtitles", "custom"].contains(mode),
               let args = call.getArray("args") as? [String] else {
@@ -872,9 +852,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         let reference = configuration["folder"] as? String ?? ""
         do { _ = try directory(reference) }
         catch { call.resolve(["error": "download-folder-required"]); return }
-        // A download that was cleared while its retry waited starts as a new one
-        let id = call.getInt("retryDownloadId").flatMap { records[$0] == nil ? nil : $0 } ?? { nextId += 1; return nextId }()
-        if onceStopped(id, { self.queueDownload(call) }) { return }
+        let id = call.getInt("retryDownloadId") ?? { nextId += 1; return nextId }()
         if running.contains(id) { call.resolve(["error": "download-active"]); return }
         var record: [String: Any] = [
             "id": id, "status": "queued", "percent": 0, "started": false,
@@ -1033,7 +1011,6 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             }
         }
         publish(id)
-        for operation in afterStop.removeValue(forKey: id) ?? [] { operation() }
         startNext()
         if running.isEmpty {
             timer?.invalidate()
@@ -1227,23 +1204,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     @objc func clear(_ call: CAPPluginCall) {
         if onMain({ self.clear(call) }) { return }
         let ids = call.getArray("ids") as? [Int] ?? []
-        var waiting = 0
-        for id in ids {
-            let waits = onceStopped(id) {
-                self.forget([id])
-                waiting -= 1
-                if waiting == 0 { call.resolve(["ok": true]) }
-            }
-            if waits { waiting += 1 }
-        }
-        forget(ids)
-        if waiting == 0 { call.resolve(["ok": true]) }
-    }
-
-    /// Takes downloads that have ended off the list and deletes their partial files
-    private func forget(_ ids: [Int]) {
-        let removed = ids.filter { hasEnded($0) }
-        if removed.isEmpty { return }
+        let removed = ids.filter { !running.contains($0) }
         for id in removed {
             records.removeValue(forKey: id)
             try? FileManager.default.removeItem(at: folder(for: id))
@@ -1251,6 +1212,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         }
         persist()
         notifyListeners("downloadsRemoved", data: ["ids": removed])
+        call.resolve(["ok": true])
     }
 
     @objc func deletePartialFiles(_ call: CAPPluginCall) {
@@ -1313,9 +1275,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     @objc func remove(_ call: CAPPluginCall) {
         if onMain({ self.remove(call) }) { return }
         let id = call.getInt("id") ?? -1
-        if onceStopped(id, { self.remove(call) }) { return }
         // The files the user added are theirs, so the list only forgets them
-        guard let record = records[id], hasEnded(id), record["imported"] as? Bool != true else { call.resolve(["ok": false]); return }
+        guard let record = records[id], !running.contains(id), record["imported"] as? Bool != true else { call.resolve(["ok": false]); return }
         do {
             let target = try directory(record["folder"] as? String ?? "")
             let accessed = target.startAccessingSecurityScopedResource()

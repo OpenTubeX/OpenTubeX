@@ -18,6 +18,7 @@ import { registerPluginOnce } from './capacitorPlugins'
 import { isKickUrl } from '../../kickUrls'
 import { isVideoId } from '../../sharedUtils'
 import { getDownloadHistoryId, holdMedia } from './watchedDownloads'
+import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses'
 
 const native = process.env.IS_CAPACITOR ? registerPluginOnce('YtDlp') : null
 
@@ -83,6 +84,28 @@ function listen(event, callback) {
   return () => { handle.then(listener => listener.remove()) }
 }
 
+function hasDownloadEnded(id) {
+  const download = store.getters.getYtDlpDownloads[id]
+  return download !== undefined && !UNFINISHED_DOWNLOAD_STATUSES.has(download.status)
+}
+
+/**
+ * A canceled download shows as canceled at once, but Android and iOS refuse to retry or clear it until its run
+ * has stopped, which can take a moment. Repeats an action for a while as long as it was refused.
+ * @template T
+ * @param {() => Promise<T>} action
+ * @param {(result: T) => boolean} isRefused
+ */
+async function onceStopped(action, isRefused) {
+  const deadline = Date.now() + 30_000
+  let result = await action()
+  while (isRefused(result) && Date.now() < deadline) {
+    await new Promise(resolve => setTimeout(resolve, 250))
+    result = await action()
+  }
+  return result
+}
+
 let removeSettingsProgressListener = null
 
 /** The lookup of creator avatars, which loads the modules of the platforms it asks */
@@ -114,13 +137,13 @@ const capacitor = {
       const { args } = buildYtDlpDownloadArguments(payload, store.getters.getYtDlpDownloadCustomArgs)
       // The queue allows at most 10 concurrent downloads
       const partLimit = Math.min(10, playlistDownloadPartLimit(payload, args))
-      return await native.download({
+      return await onceStopped(() => native.download({
         payload: withGlobalSectionsFlag(payload, store.getters.getYtDlpDownloadCustomArgs),
         args,
         partLimit,
         retryDownloadId,
         configuration: configuration()
-      })
+      }), result => result.error === 'download-active' && hasDownloadEnded(retryDownloadId))
     } catch (error) {
       return { error: error.message }
     }
@@ -153,7 +176,14 @@ const capacitor = {
     }
     return downloads
   },
-  ytDlpClearDownloads: ids => native.clear({ ids }).then(result => result.ok),
+  ytDlpClearDownloads: async ids => {
+    const result = await onceStopped(() => native.clear({ ids }), () => {
+      // One that was retried meanwhile stays
+      ids = ids.filter(hasDownloadEnded)
+      return ids.length > 0
+    })
+    return result.ok
+  },
   // Of canceled, failed and removed downloads; failed ones start over when retried.
   ytDlpDeletePartialFiles: () => native.deletePartialFiles().then(result => result.ok),
   // null when this app session has not run the download

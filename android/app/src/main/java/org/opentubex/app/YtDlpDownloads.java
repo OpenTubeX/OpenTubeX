@@ -249,9 +249,6 @@ final class YtDlpDownloads {
         DocumentFile target = DocumentFile.fromTreeUri(context, Uri.parse(folder));
         if (target == null || !target.canWrite()) return new JSONObject().put("error", "download-folder-unavailable");
         YtDlpArguments.validate(args);
-        // Settings and other downloads can change while this waits, so the settings go first
-        configure(config);
-        awaitStopped(retryId);
         if (payload.optBoolean("automatic")) {
             for (JSONObject record : records.values()) {
                 if (record.optString("videoId").equals(payload.optString("videoId")) &&
@@ -260,6 +257,7 @@ final class YtDlpDownloads {
                 }
             }
         }
+        configure(config);
         JSONObject previous = records.get(retryId);
         if (previous != null && (running.contains(retryId) || ACTIVE.contains(previous.optString("status")))) return new JSONObject().put("error", "download-active");
         long position = ++counter;
@@ -281,20 +279,6 @@ final class YtDlpDownloads {
         save();
         wake();
         return new JSONObject().put("id", id);
-    }
-
-    /**
-     * An ended download shows its status at once, but its run needs a moment to stop and still uses its
-     * partial files. Waits for that, so that the download can be retried or removed right away. Call it
-     * off the main thread.
-     */
-    private synchronized void awaitStopped(long id) throws InterruptedException {
-        long deadline = SystemClock.elapsedRealtime() + 30000;
-        while (running.contains(id) && records.containsKey(id) && !ACTIVE.contains(records.get(id).optString("status"))) {
-            long left = deadline - SystemClock.elapsedRealtime();
-            if (left <= 0) return;
-            wait(left);
-        }
     }
 
     void wake() {
@@ -1322,7 +1306,6 @@ final class YtDlpDownloads {
                 deleteCancelledStaging(id);
             }
         }
-        notifyAll();
     }
 
     JSONArray list() throws Exception {
@@ -1369,19 +1352,11 @@ final class YtDlpDownloads {
     }
 
     synchronized JSONArray clear(JSONArray ids) throws Exception {
-        // A download that is retried while this waits for another one gets a new position and stays
-        Map<Long, Long> positions = new LinkedHashMap<>();
-        for (int i = 0; i < ids.length(); i++) {
-            JSONObject record = records.get(ids.getLong(i));
-            if (record != null && !ACTIVE.contains(record.optString("status"))) positions.put(ids.getLong(i), record.optLong("queuePosition"));
-        }
-        for (long id : positions.keySet()) awaitStopped(id);
         Map<Long, JSONObject> previous = new LinkedHashMap<>(records);
-        for (Map.Entry<Long, Long> entry : positions.entrySet()) {
-            long id = entry.getKey();
+        for (int i = 0; i < ids.length(); i++) {
+            long id = ids.getLong(i);
             JSONObject record = records.get(id);
-            if (record != null && !ACTIVE.contains(record.optString("status")) && !running.contains(id) &&
-                record.optLong("queuePosition") == entry.getValue()) records.remove(id);
+            if (record != null && !ACTIVE.contains(record.optString("status")) && !running.contains(id)) records.remove(id);
         }
         try { save(); }
         catch (IllegalStateException error) {
@@ -1432,7 +1407,6 @@ final class YtDlpDownloads {
     }
 
     synchronized boolean remove(long id) throws Exception {
-        awaitStopped(id);
         JSONObject record = records.get(id);
         // The files the user added are theirs, so the list only forgets them
         if (record == null || record.optBoolean("imported") || ACTIVE.contains(record.optString("status")) || running.contains(id)) return false;

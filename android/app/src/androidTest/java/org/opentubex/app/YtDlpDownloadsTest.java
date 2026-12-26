@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.*;
 
 public class YtDlpDownloadsTest {
@@ -119,7 +118,7 @@ public class YtDlpDownloadsTest {
         assertEquals("A canceled download's files go", asList("2"), sorted(staging.list()));
     }
 
-    @Test public void cancelingARunningDownloadDeletesItsPartialFilesAndAllowsARetryAtOnce() throws Exception {
+    @Test public void cancelingARunningDownloadDeletesItsPartialFiles() throws Exception {
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
         Thread running = null;
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
@@ -136,75 +135,14 @@ public class YtDlpDownloadsTest {
             assertTrue("Download failed before it was canceled: " + queue.list(), running.isAlive());
             assertTrue(staging.exists());
             assertTrue(queue.control(id, "cancel", 0));
-            assertEquals("cancelled", queue.list().getJSONObject(0).getString("status"));
-            // Its run still stops now
-            assertEquals(id, queue.add(payload, args, config, id).optLong("id"));
-            assertEquals("queued", queue.list().getJSONObject(0).getString("status"));
             running.join(10000);
             assertFalse(running.isAlive());
+            assertEquals("cancelled", queue.list().getJSONObject(0).getString("status"));
             assertArrayEquals(new String[0], new File(state, "yt-dlp-downloads").list());
         } finally {
             queue.cancelAll();
             if (running != null) { running.interrupt(); running.join(5000); }
         }
-    }
-
-    @Test public void waitingForACanceledRunKeepsNewerSettingsAndDownloads() throws Exception {
-        YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
-        JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri).put("concurrency", 1);
-        JSONObject newer = new JSONObject(config.toString()).put("concurrency", 2);
-        JSONObject payload = new JSONObject().put("mode", "video").put("videoId", "___________");
-        JSONArray args = new JSONArray(asList("--output", "demo.%(ext)s", "https://example.com/demo.webm"));
-        long first = queue.add(payload, args, config, -1).getLong("id");
-        long second = queue.add(payload, args, config, -1).getLong("id");
-        long third = queue.add(payload, args, config, -1).getLong("id");
-        assertTrue(queue.control(third, "cancel", 0));
-        AtomicReference<Object> result = new AtomicReference<>();
-
-        // The settings change while a retry waits for the run to stop
-        assertEquals(asList(first), queue.claim());
-        assertTrue(queue.control(first, "cancel", 0));
-        Thread waiting = waiting(() -> result.set(queue.add(payload, args, config, first).getLong("id")));
-        queue.configure(newer);
-        queue.run(first);
-        waiting.join(5000);
-        assertEquals(first, result.get());
-        assertEquals("The newer limit must stay", asList(second, first), queue.claim());
-
-        // One of the downloads to clear is retried while clearing waits for the other one
-        assertTrue(queue.control(first, "cancel", 0));
-        waiting = waiting(() -> result.set(queue.clear(new JSONArray(asList(third, first))).toString()));
-        assertEquals(third, queue.add(payload, args, newer, third).getLong("id"));
-        assertTrue(queue.control(third, "cancel", 0));
-        queue.run(first);
-        waiting.join(5000);
-        assertEquals("Only the canceled download goes", new JSONArray(asList(first)).toString(), result.get());
-
-        // The same video is downloaded automatically while the retry of its canceled download waits
-        JSONObject automatic = new JSONObject().put("mode", "video").put("videoId", "aaaaaaaaaaa").put("automatic", true);
-        long canceled = queue.add(automatic, args, newer, -1).getLong("id");
-        assertEquals(asList(canceled), queue.claim());
-        assertTrue(queue.control(canceled, "cancel", 0));
-        waiting = waiting(() -> result.set(queue.add(automatic, args, newer, canceled).optString("skipped")));
-        queue.add(automatic, args, newer, -1);
-        queue.run(canceled);
-        waiting.join(5000);
-        assertEquals("already-downloaded", result.get());
-    }
-
-    private interface Action { void run() throws Exception; }
-
-    /** Starts a thread and returns once it waits in the queue. */
-    private static Thread waiting(Action action) throws Exception {
-        Thread thread = new Thread(() -> {
-            try { action.run(); }
-            catch (Exception error) { throw new IllegalStateException(error); }
-        });
-        thread.start();
-        long deadline = System.currentTimeMillis() + 5000;
-        while (thread.getState() != Thread.State.TIMED_WAITING && System.currentTimeMillis() < deadline) Thread.sleep(10);
-        assertEquals(Thread.State.TIMED_WAITING, thread.getState());
-        return thread;
     }
 
     private static List<String> sorted(String[] names) {
