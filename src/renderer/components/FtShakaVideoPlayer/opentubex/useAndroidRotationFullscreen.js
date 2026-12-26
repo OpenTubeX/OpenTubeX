@@ -1,7 +1,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { androidRotationFullscreenHandoffs } from '../../../helpers/player/androidFullscreen'
 import store from '../../../store/index'
-import { isLandscapeLocked, isRequestedTurnPending, lockScreenOrientation, setLandscapeOrientation } from '../../../helpers/capacitorUi'
+import { isLandscapeLocked, isRequestedTurnPending, requestOrientation, setLandscapeOrientation } from '../../../helpers/capacitorUi'
 import {
   observeAndroidDisplayRotation,
   observeAndroidDeviceRotation,
@@ -120,7 +120,7 @@ export function useAndroidRotationFullscreen({
   function lockAndroidRotationFullscreenOrientation() {
     androidRotationOrientationLocked = true
     const attempt = ++androidRotationLockAttempt
-    lockScreenOrientation(fullscreenOrientation.chosenFullscreenOrientation.value ?? 'landscape').catch(() => {
+    requestOrientation(fullscreenOrientation.chosenFullscreenOrientation.value ?? 'landscape').catch(() => {
       if (attempt === androidRotationLockAttempt) exitAndroidRotationFullscreen()
     })
   }

@@ -1,4 +1,6 @@
-import { isDeniedCustomArgument, splitArguments } from '../../ytDlpArguments.js'
+import splitArguments from 'string-argv'
+
+import { isDeniedCustomArgument } from '../../ytDlpArguments.js'
 
 // GrapheneOS can block the native libraries that youtubedl-android unpacks into app data.
 const BLOCKED_NATIVE_LIBRARY = /couldn't map "[^"]*\/youtubedl-android\/[^"]*" segment \d+: Permission denied/

@@ -1,8 +1,8 @@
-import { ALIAS_WEIGHT, GROUP_WEIGHT, MAX_VIDEO_MATCHES, SEARCH_ONLY_PENALTY, compareMatches, createSharedTextScorer, insertMatch, normalizeCommandText, queryTokens, scoreQuery } from './commandPalette.js'
+import { ALIAS_WEIGHT, GROUP_WEIGHT, MAX_VIDEO_MATCHES, SEARCH_ONLY_PENALTY, compareMatches, createSharedTextScorer, insertMatch, queryTokens, scoreQuery } from './commandPalette.js'
 import { runCooperatively } from './cooperativeTask.js'
 import { downloadFileTitle, isDownloadPlaybackSupported, isExternalMediaDownload, playsDownloadFile } from './downloadPlayback.js'
 import { getExternalMediaHistoryId, isExternalMediaHistoryId } from './externalMediaHistory.js'
-import { fuzzyTextScore, textCharacterMask } from './textSearch.js'
+import { fuzzyTextScore, normalizeSearchText, textCharacterMask } from './textSearch.js'
 
 /**
  * The searchable videos of the local library. Keep source entries separate so
@@ -85,12 +85,12 @@ export function searchLocalVideosAsync(indexes, query, locale, isCancelled) {
 const VIDEOS_PER_STEP = 32
 
 function * searchSteps(indexes, query, locale) {
-  const normalizedQuery = normalizeCommandText(query, locale)
+  const normalizedQuery = normalizeSearchText(query, locale)
   if (normalizedQuery === '') return []
 
   const tokens = queryTokens(normalizedQuery)
   const shared = createSharedTextScorer(locale)
-  const normalize = text => normalizeCommandText(text, locale)
+  const normalize = text => normalizeSearchText(text, locale)
   /** @type {{ index: number, score: number, part: number, position: number }[]} */
   const matches = []
   for (let part = 0; part < indexes.length; part++) {

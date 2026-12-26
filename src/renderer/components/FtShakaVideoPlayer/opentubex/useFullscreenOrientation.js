@@ -2,7 +2,7 @@ import { computed, ref, watch } from 'vue'
 import store from '../../../store/index'
 import {
   getFullscreenAspectRatio,
-  lockScreenOrientation,
+  requestOrientation,
   setFullscreenOrientation,
   shouldRotateFullscreenToLandscape,
 } from '../../../helpers/capacitorUi'
@@ -79,7 +79,7 @@ export function useFullscreenOrientation({
     if (fullscreen && touchControlsLock.touchControlsLocked.value) return
     if (fullscreen && chosenFullscreenOrientation.value) {
       androidFullscreenRotationRequested ||= chosenFullscreenOrientation.value === 'landscape'
-      return lockScreenOrientation(chosenFullscreenOrientation.value).catch(() => {})
+      return requestOrientation(chosenFullscreenOrientation.value).catch(() => {})
     }
     // Keep this until exit finishes: unlocking after a preference/metadata
     // change can still have a rotation in flight when fullscreen closes.

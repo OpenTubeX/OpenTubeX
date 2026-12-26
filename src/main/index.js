@@ -52,7 +52,7 @@ import { createPlatformLiveNotifier, normalizeLiveConfiguration } from './platfo
 import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
 import { parseTwitchChannelLogin } from '../twitchUrls'
 import { isLiveAutoplayTab, normalizeRoute } from './tabs/tabRoutes'
-import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, resumeYtDlpDownloads, shutdownYtDlpDownloads } from './ytDlpDownloads'
+import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, requestDownloadQueueDrain, restoreYtDlpDownloadQueue, resumeYtDlpDownloads, shutdownYtDlpDownloads } from './ytDlpDownloads'
 import { getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, isYtDlpStoryboardUrl } from './ytDlpExternalStreams'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
 import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
@@ -2396,7 +2396,7 @@ function runApp() {
       case 'ytDlpMaxConcurrentDownloads':
       case 'ytDlpDownloadBandwidthLimit':
       case 'ytDlpAutomaticDownloadConditions':
-        await refreshYtDlpDownloadQueue()
+        await requestDownloadQueueDrain()
         break
       case 'ytDlpPlaybackCacheMaxEntrySize':
         try {

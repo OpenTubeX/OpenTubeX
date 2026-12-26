@@ -241,24 +241,3 @@ export function isUnfinishedSyncDisconnect({ syncServerToken, syncServerUsername
   return !syncServerToken && !syncServerUsername &&
     (syncServerPrivacyMode !== 'unknown' || Boolean(syncServerPrivacyKey) || Boolean(syncServerPrivacySalt))
 }
-
-/**
- * Whether authentication is recovering the same expired sync session.
- * @param {object} session
- * @param {boolean} session.expired
- * @param {string} session.savedServerUrl
- * @param {string} session.savedUsername
- * @param {string} session.serverUrl
- * @param {string} session.username
- */
-export function isExpiredSessionReauthentication({
-  expired,
-  savedServerUrl,
-  savedUsername,
-  serverUrl,
-  username,
-}) {
-  return expired &&
-    serverUrl === savedServerUrl &&
-    username === savedUsername
-}

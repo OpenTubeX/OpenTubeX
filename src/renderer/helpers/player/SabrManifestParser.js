@@ -1,7 +1,7 @@
 import shaka from 'shaka-player'
 import { parseWebmSegmentIndex } from './WebmSegmentIndexParser'
 import { parseMp4SegmentIndex } from './Mp4SegmentIndexParser'
-import { decodeSabrLiveHead, onSabrLiveHead, onSabrLiveSegment } from './sabrProtocol'
+import { decodeSabrLiveHead, sabrLiveHeads, sabrLiveSegments } from './sabrProtocol'
 import { getSabrFormatId } from './formatIds'
 import { SABR_LIVE_CAPTION_MIME_TYPE } from './SabrLiveCaptionParser'
 import { toStyledYouTubeCaptionUrl } from './youtubeTimedText'
@@ -1010,7 +1010,7 @@ class SabrLiveWindow {
    */
   start(scheme, refreshHead) {
     this._refreshHead = refreshHead
-    this._removeHeadListener = onSabrLiveHead(scheme, (head) => {
+    this._removeHeadListener = sabrLiveHeads.on(scheme, (head) => {
       // Audio and video requests can report heads out of order
       if (head.sequenceNumber < this._head.sequenceNumber) return
 
@@ -1018,7 +1018,7 @@ class SabrLiveWindow {
       this._update()
     })
 
-    this._removeSegmentListener = onSabrLiveSegment(scheme, segment => this._retime(segment))
+    this._removeSegmentListener = sabrLiveSegments.on(scheme, segment => this._retime(segment))
 
     // A paused player makes no requests, so follow the clock between head reports
     this._intervalId = setInterval(() => this._update(), LIVE_UPDATE_INTERVAL_MS)

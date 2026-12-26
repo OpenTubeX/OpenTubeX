@@ -1,17 +1,8 @@
 import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 import { isYouTubeHostname } from '../../youTubeHostname.js'
 
-/**
- * URLs entered in the search bar may be handed to yt-dlp for media extraction.
- * Keep this limited to web URLs, with no embedded credentials.
- * @param {unknown} value
- */
-export function isExternalMediaUrl(value) {
-  return isYtDlpMediaUrl(value)
-}
-
 export function isYouTubeMediaUrl(value) {
-  if (!isExternalMediaUrl(value)) return false
+  if (!isYtDlpMediaUrl(value)) return false
   return isYouTubeHostname(new URL(value).hostname)
 }
 
@@ -23,7 +14,7 @@ export function isYouTubeMediaUrl(value) {
  * @param {string} invidiousInstanceUrl
  */
 export function shouldOpenExternalMediaUrl(value, invidiousInstanceUrl = '') {
-  if (!isExternalMediaUrl(value)) return false
+  if (!isYtDlpMediaUrl(value)) return false
 
   const url = new URL(value)
   const hostname = url.hostname.toLowerCase().replace(/\.$/, '')

@@ -1,7 +1,7 @@
 import { toRaw } from 'vue'
 import {
   DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo,
-  mergeIds as mergeSyncIds, videoToRemote as syncVideoToRemote, selectChangedHistory, mergeChangedHistoryBaseline,
+  mapBy, mergeIds, videoToRemote as syncVideoToRemote, selectChangedHistory, mergeChangedHistoryBaseline,
 } from './sync-history-merge.js'
 import { runBackgroundJob } from './background-jobs.js'
 import { historyChanges } from './sync-history-changes.js'
@@ -738,10 +738,6 @@ export class SyncServerClient {
   }
 }
 
-function mapBy(items, getId) {
-  return new Map(items.map(item => [getId(item), item]))
-}
-
 async function uploadInChunks(items, supportsBulk, uploadBulk, uploadSingle) {
   if (items.length === 0) return
 
@@ -769,10 +765,6 @@ async function uploadInChunks(items, supportsBulk, uploadBulk, uploadSingle) {
       await uploadSingle(chunk[resultIndex])
     }
   }
-}
-
-export function mergeIds(...args) {
-  return mergeSyncIds(...args)
 }
 
 function channelToRemote(channel) {

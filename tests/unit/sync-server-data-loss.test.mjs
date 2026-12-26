@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import { MAIN_PROFILE_ID } from '../../src/constants.js'
 import { executeBackgroundJob as runBackgroundJob } from '../../src/renderer/helpers/background-job-operations.js'
-import { videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
+import { mergeIds, videoToRemote as syncVideoToRemote } from '../../src/renderer/helpers/sync-history-merge.js'
 import * as errors from '../../src/renderer/helpers/sync-server-errors.js'
 import * as bookmarks from '../../src/renderer/helpers/playlist-bookmarks.js'
 import { EncryptedSyncAdapter, createEmptySyncDocument } from '../../src/renderer/helpers/sync-server-privacy.js'
@@ -129,12 +129,12 @@ for (const scenario of cases) {
 
 test('deletion details fall back to IDs and exclude surviving and new items', () => {
   const previous = Array.from({ length: 20 }, (_, index) => `item-${index}`)
-  assert.throws(() => context.mergeIds(previous, [...previous.slice(10), 'new-item'], previous), error => {
+  assert.throws(() => mergeIds(previous, [...previous.slice(10), 'new-item'], previous), error => {
     assert.equal(error.deleted, 10)
     assert.deepEqual(error.items, previous.slice(0, 10).map(id => ({ id, name: id })))
     return true
   })
-  assert.deepEqual(context.mergeIds(previous, [], previous, { allowDataLoss: true }), new Set())
+  assert.deepEqual(mergeIds(previous, [], previous, { allowDataLoss: true }), new Set())
 })
 
 test('playlist sync enriches existing remote metadata without losing duplicates or populated values', async () => {
