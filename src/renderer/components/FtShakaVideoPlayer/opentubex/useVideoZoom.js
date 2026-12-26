@@ -24,7 +24,7 @@ import { toVideoCoordinates } from '../../../helpers/player/videoRotation'
  *   mediaTabId: string,
  *   mirrored: import('vue').Ref<boolean>,
  *   onPinchStart: () => void,
- *   props: { format: string, shortsPlayer: boolean, videoId: string },
+ *   props: { format: string, shortsPlayer: boolean },
  *   rotation: import('vue').Ref<number>,
  *   rotationFit: import('vue').Ref<number>,
  *   showValueChange: (message: string, icons: string, options?: { revealControls?: boolean }) => void,
@@ -479,7 +479,6 @@ export function useVideoZoom({
       currentFocal: focal,
       center: geometry.center,
       size: geometry.size,
-      videoId: props.videoId,
       fullscreen,
       fillZoom: fullscreen
         ? getVideoFillZoom(
@@ -730,7 +729,6 @@ export function useVideoZoom({
     }
 
     const stale = videoZoomPinchStart.invalidated ||
-      videoZoomPinchStart.videoId !== props.videoId ||
       videoZoomPinchStart.fullscreen !== isNativeFullscreenActive()
     if (stale) invalidateVideoZoomPinch()
     const frame = videoZoomGestureFrame

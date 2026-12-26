@@ -1,12 +1,10 @@
 import { getIOSMediaElementUrl } from '../../../helpers/player/iosMediaTransport'
 import { registerIOSMedia } from '../../../helpers/ytDlp'
-import { LegacyQualitySelection } from '../player-components/LegacyQualitySelection'
 import { findMostSimilarAudioBandwidth } from '../../../helpers/player/utils'
 import { avoidUnreachableGoogleVideoHost } from '../../../helpers/player/googleVideoFallback'
 import { findLegacyFormatForQuality } from '../../../helpers/player/legacyFormats'
 import { waitForYtDlpFormatAvailability } from '../../../helpers/player/ytDlpFormatAvailability'
 import { getDashQualityFromDimensions } from '../../../helpers/player/videoQuality'
-import { shakaControls, shakaOverflowMenu } from './usePlayerControls'
 
 /**
  * @param {number | undefined} width
@@ -30,12 +28,12 @@ function getQualityFromDimensions(width, height) {
  *   playbackIntent: import('./usePlaybackIntent').PlaybackIntent,
  *   playbackSpeed: import('./usePlayerPlaybackRate').PlayerPlaybackRate,
  *   playerConfig: import('./usePlayerConfig').PlayerConfig,
- *   playerControls: import('./usePlayerControls').PlayerControls,
  *   activeLegacyFormat: import('vue').ShallowRef<object | null>,
  *   getFormatSwitchGeneration: () => number,
  *   getCurrentTime: () => any,
  *   handleError: (error: shaka.util.Error, context: string, details: object | null) => void,
  *   hasMultipleAudioTracks: import('vue').Ref<boolean>,
+ *   holdActiveCaption: () => boolean,
  *   loadPlaybackSource: (url: string, startTime: number | null, mimeType: string) => Promise<void>,
  * }} options
  */
@@ -52,12 +50,12 @@ export function useQualitySelection({
   playbackIntent,
   playbackSpeed,
   playerConfig,
-  playerControls,
   activeLegacyFormat,
   getFormatSwitchGeneration,
   getCurrentTime,
   handleError,
   hasMultipleAudioTracks,
+  holdActiveCaption,
   loadPlaybackSource,
 }) {
   /**
@@ -244,7 +242,7 @@ export function useQualitySelection({
 
       // A format switch already hid the captions
       if (keepsPlaybackState) {
-        networkQuality.holdActiveCaptionForLegacyReload()
+        holdActiveCaption()
       }
 
       activeLegacyFormat.value = event.detail.format
@@ -322,32 +320,6 @@ export function useQualitySelection({
     }
   }
 
-  /**
-   * Registers the legacy quality controls, which the player removes from the
-   * global factories again once its custom controls are cleaned up.
-   */
-  function registerLegacyQualityControls() {
-    /**
-     * @implements {shaka.extern.IUIElement.Factory}
-     */
-    class LegacyQualitySelectionFactory {
-      create(rootElement, controls) {
-        return new LegacyQualitySelection(
-          () => activeLegacyFormat.value,
-          props.legacyFormats,
-          events,
-          rootElement,
-          controls
-        )
-      }
-    }
-
-    const legacyQualitySelectionFactory = new LegacyQualitySelectionFactory()
-
-    playerControls.registerOwnElement(shakaControls, 'ft_legacy_quality', legacyQualitySelectionFactory)
-    playerControls.registerOwnElement(shakaOverflowMenu, 'ft_legacy_quality', legacyQualitySelectionFactory)
-  }
-
   function emitChosenQuality() {
     // A retained Short that is hidden must not change the quality of the one that is shown
     if (shortsNavigationSuspended.value) return
@@ -372,7 +344,6 @@ export function useQualitySelection({
     setLegacyQuality,
     getLegacyFormatSelection: () => legacyFormatSelection,
     registerLegacyQualitySelection,
-    registerLegacyQualityControls,
     emitChosenQuality,
   }
 }

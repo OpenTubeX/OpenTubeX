@@ -10,6 +10,8 @@
 - `opentubex/*.css`: styles for Shaka's elements, and rules that apply to several overlays.
 - `player-components/`: controls that extend Shaka's UI elements.
 
+Each video gets a player of its own: the pages key the component, so `videoId` and `externalUrl` never change while it is mounted.
+
 Overlay styles load before the player's own. Vue scopes a selector like `.a :is(.b, .c)` on `.a`, so it only works in the component that renders `.a`.
 
 ## Overflow-menu controls

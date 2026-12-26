@@ -2,6 +2,7 @@ import shaka from 'shaka-player'
 import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
+import { appendOverflowLabel } from './overflowMenu'
 
 export class ChapterOverlayButton extends shaka.ui.Element {
   /**
@@ -28,12 +29,8 @@ export class ChapterOverlayButton extends shaka.ui.Element {
     this.button_ = document.createElement('button')
     this.button_.classList.add('ft-chapters-button', 'shaka-no-propagation', 'shaka-tooltip')
 
-    /** @private */
-    this.icon_ = new shaka.ui.Icon(
-      this.button_,
-      shaka.ui.Enums.MaterialDesignSVGIcons.CHAPTER
-    )
-    this.icon_.getSvgElement().classList.add('ft-chapters-icon')
+    new shaka.ui.Icon(this.button_, shaka.ui.Enums.MaterialDesignSVGIcons.CHAPTER)
+      .getSvgElement().classList.add('ft-chapters-icon')
 
     /** @private */
     this.currentTitleSpan_ = document.createElement('span')
@@ -46,23 +43,12 @@ export class ChapterOverlayButton extends shaka.ui.Element {
     chevron.ariaHidden = 'true'
     this.button_.appendChild(chevron)
 
-    const label = document.createElement('label')
-    label.classList.add(
-      'shaka-overflow-button-label',
-      'shaka-overflow-menu-only',
-      'shaka-simple-overflow-button-label-inline'
-    )
-
+    const { name, state } = appendOverflowLabel(this.button_, true)
     /** @private */
-    this.nameSpan_ = document.createElement('span')
-    label.appendChild(this.nameSpan_)
-
+    this.nameSpan_ = name
     /** @private */
-    this.currentState_ = document.createElement('span')
-    this.currentState_.classList.add('shaka-current-selection-span')
-    label.appendChild(this.currentState_)
+    this.currentState_ = state
 
-    this.button_.appendChild(label)
     this.parent.appendChild(this.button_)
 
     this.eventManager.listen(this.button_, 'click', () => {
@@ -73,27 +59,23 @@ export class ChapterOverlayButton extends shaka.ui.Element {
 
     this.eventManager.listen(events, 'setChaptersOverlay', (/** @type {CustomEvent} */ event) => {
       this.overlayOpen_ = event.detail
-      this.updateLocalisedStrings_()
-    })
-
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
+      this.updateLocalizedStrings()
     })
 
     /** @private */
     this.stopCurrentChapterTitleWatch_ = watch(this.currentChapterTitle_, () => {
-      this.updateLocalisedStrings_()
+      this.updateLocalizedStrings()
     })
 
     // The control stays registered for every video so chapters loading later
     // do not rebuild the player controls; it only hides without chapters.
     /** @private */
     this.stopChaptersAvailableWatch_ = watch(this.chaptersAvailable_, () => {
-      this.updateVisibility_()
+      this.checkAvailability()
     })
 
-    this.updateLocalisedStrings_()
-    this.updateVisibility_()
+    this.updateLocalizedStrings()
+    this.checkAvailability()
   }
 
   release() {
@@ -102,8 +84,8 @@ export class ChapterOverlayButton extends shaka.ui.Element {
     super.release()
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     const currentTitle = this.currentChapterTitle_.value
     const actionLabel = this.overlayOpen_
       ? i18n.global.t('Chapters.Close Chapters')
@@ -117,13 +99,8 @@ export class ChapterOverlayButton extends shaka.ui.Element {
     this.button_.classList.toggle('open', this.overlayOpen_)
   }
 
-  /** @private */
-  updateVisibility_() {
-    this.button_.classList.toggle('shaka-hidden', !this.chaptersAvailable_.value || this.isSubMenuOpened)
-  }
-
   /** @override */
   checkAvailability() {
-    this.updateVisibility_()
+    this.button_.classList.toggle('shaka-hidden', !this.chaptersAvailable_.value || this.isSubMenuOpened)
   }
 }

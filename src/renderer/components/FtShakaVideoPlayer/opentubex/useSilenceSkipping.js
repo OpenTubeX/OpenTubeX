@@ -96,6 +96,8 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
   let analysisAudioContext = null
   /** @type {HTMLAudioElement | null} */
   let analysisAudio = null
+  /** @type {AbortController | null} */
+  let analysisListeners = null
   /** @type {MediaSource | null} */
   let analysisMediaSource = null
   /** @type {SourceBuffer | null} */
@@ -126,7 +128,6 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
   let lastRemovedTime = 0
 
   let destroyed = false
-  let analysisIsSilent = false
   /** @type {number | null} */
   let analysisSilenceStart = null
   /** @type {number | null} */
@@ -187,17 +188,15 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
   }
 
   function resetAnalysisDetection() {
-    analysisIsSilent = false
     analysisSilenceStart = null
     lastAnalysisTime = null
   }
 
   function flushPendingSilence() {
-    if (analysisIsSilent && analysisSilenceStart !== null && lastAnalysisTime !== null) {
+    if (analysisSilenceStart !== null) {
       addSilenceRange({ start: analysisSilenceStart, end: lastAnalysisTime })
     }
 
-    analysisIsSilent = false
     analysisSilenceStart = null
   }
 
@@ -262,7 +261,6 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
 
     if (lastAnalysisTime === null || currentTime - lastAnalysisTime > ANALYSIS_GAP_SECONDS) {
       flushPendingSilence()
-      resetAnalysisDetection()
       lastAnalysisTime = currentTime
       analysisFrame = requestAnimationFrame(analyseAhead)
       return
@@ -273,16 +271,12 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
 
     const containsAudiblePeak = peakDb >= AUDIBLE_PEAK_THRESHOLD_DB
     const containsSpeechPeak = peakDb >= SPEECH_PEAK_THRESHOLD_DB
-    if (analysisIsSilent) {
+    if (analysisSilenceStart !== null) {
       if (containsAudiblePeak || (containsSpeechPeak && volumeDb > dynamicThresholdDb + HYSTERESIS_DB)) {
-        if (analysisSilenceStart !== null) {
-          addSilenceRange({ start: analysisSilenceStart, end: currentTime })
-        }
-        analysisIsSilent = false
+        addSilenceRange({ start: analysisSilenceStart, end: currentTime })
         analysisSilenceStart = null
       }
     } else if (!containsAudiblePeak && (!containsSpeechPeak || volumeDb < dynamicThresholdDb)) {
-      analysisIsSilent = true
       analysisSilenceStart = lastAnalysisTime
     }
 
@@ -434,11 +428,22 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
     processAppendQueue()
   }
 
-  async function setupAnalysisGraph(generation) {
-    if (!analysisAudio || generation !== analysisGeneration) {
-      return
-    }
+  /** @param {string} src */
+  function createAnalysisAudio(src) {
+    analysisListeners = new AbortController()
+    const { signal } = analysisListeners
+    analysisAudio = document.createElement('audio')
+    analysisAudio.preload = 'auto'
+    analysisAudio.defaultPlaybackRate = ANALYSIS_PLAYBACK_RATE
+    analysisAudio.playbackRate = ANALYSIS_PLAYBACK_RATE
+    analysisAudio.preservesPitch = false
+    analysisAudio.src = src
+    analysisAudio.addEventListener('playing', scheduleAnalysis, { signal })
+    analysisAudio.addEventListener('seeking', resetAnalysisDetection, { signal })
+    analysisAudio.addEventListener('seeked', ensureAnalysisPlayback, { signal })
+  }
 
+  async function setupAnalysisGraph(generation) {
     analysisAudioContext = new AudioContext()
     await analysisAudioContext.resume()
     if (!analysisAudio || generation !== analysisGeneration) {
@@ -476,15 +481,8 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
       analysisFrame = null
     }
 
-    if (analysisAudio) {
-      analysisAudio.removeEventListener('playing', scheduleAnalysis)
-      analysisAudio.removeEventListener('canplay', ensureAnalysisPlayback)
-      analysisAudio.removeEventListener('progress', ensureAnalysisPlayback)
-      analysisAudio.removeEventListener('seeking', resetAnalysisDetection)
-      analysisAudio.removeEventListener('seeked', ensureAnalysisPlayback)
-      analysisAudio.pause()
-    }
-    analysisSourceBuffer?.removeEventListener('updateend', processAppendQueue)
+    analysisListeners?.abort()
+    analysisAudio?.pause()
     analysisSourceNode?.disconnect()
     analysisSink?.disconnect()
     analysisAudioContext?.close().catch(() => {})
@@ -522,26 +520,14 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
    * @param {CapturedStream} stream
    */
   function setupSegmentAnalysis(streamId, stream) {
-    if (!stream.initData || !globalThis.MediaSource?.isTypeSupported(stream.contentType)) {
-      destroyAnalysisPipeline()
-      return
-    }
-
     destroyAnalysisPipeline()
+    if (!stream.initData || !globalThis.MediaSource?.isTypeSupported(stream.contentType)) return
+
     const generation = analysisGeneration
     analysisStreamId = streamId
-    analysisAudio = document.createElement('audio')
-    analysisAudio.preload = 'auto'
-    analysisAudio.defaultPlaybackRate = ANALYSIS_PLAYBACK_RATE
-    analysisAudio.playbackRate = ANALYSIS_PLAYBACK_RATE
-    analysisAudio.preservesPitch = false
-    analysisAudio.addEventListener('playing', scheduleAnalysis)
-    analysisAudio.addEventListener('seeking', resetAnalysisDetection)
-    analysisAudio.addEventListener('seeked', ensureAnalysisPlayback)
-
     analysisMediaSource = new MediaSource()
     analysisObjectUrl = URL.createObjectURL(analysisMediaSource)
-    analysisAudio.src = analysisObjectUrl
+    createAnalysisAudio(analysisObjectUrl)
 
     const initSegment = {
       data: stream.initData,
@@ -561,7 +547,7 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
 
       try {
         analysisSourceBuffer = analysisMediaSource.addSourceBuffer(stream.contentType)
-        analysisSourceBuffer.addEventListener('updateend', processAppendQueue)
+        analysisSourceBuffer.addEventListener('updateend', processAppendQueue, { signal: analysisListeners.signal })
         await setupAnalysisGraph(generation)
         processAppendQueue()
       } catch (error) {
@@ -582,17 +568,9 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
 
     destroyAnalysisPipeline()
     const generation = analysisGeneration
-    analysisAudio = document.createElement('audio')
-    analysisAudio.preload = 'auto'
-    analysisAudio.defaultPlaybackRate = ANALYSIS_PLAYBACK_RATE
-    analysisAudio.playbackRate = ANALYSIS_PLAYBACK_RATE
-    analysisAudio.preservesPitch = false
-    analysisAudio.src = source
-    analysisAudio.addEventListener('playing', scheduleAnalysis)
-    analysisAudio.addEventListener('canplay', ensureAnalysisPlayback)
-    analysisAudio.addEventListener('progress', ensureAnalysisPlayback)
-    analysisAudio.addEventListener('seeking', resetAnalysisDetection)
-    analysisAudio.addEventListener('seeked', ensureAnalysisPlayback)
+    createAnalysisAudio(source)
+    analysisAudio.addEventListener('canplay', ensureAnalysisPlayback, { signal: analysisListeners.signal })
+    analysisAudio.addEventListener('progress', ensureAnalysisPlayback, { signal: analysisListeners.signal })
 
     try {
       await setupAnalysisGraph(generation)
@@ -732,9 +710,6 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
     }
 
     const streamId = shakaStream.id
-    if (streamId === undefined || streamId === null) {
-      return
-    }
 
     const contentType = shakaStream.codecs
       ? `${shakaStream.mimeType}; codecs="${shakaStream.codecs}"`
@@ -813,24 +788,21 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
 
   watch([enabled, isLive], updateEnabledState)
 
+  const videoListeners = new AbortController()
+
   onMounted(() => {
-    video.value?.addEventListener('play', updateSkipState)
-    video.value?.addEventListener('pause', updateSkipState)
-    video.value?.addEventListener('volumechange', updateSkipState)
-    video.value?.addEventListener('seeking', updateSkipState)
-    video.value?.addEventListener('seeked', syncAnalysisAfterSeek)
-    video.value?.addEventListener('loadedmetadata', startAnalysisPipeline)
+    const { signal } = videoListeners
+    for (const type of ['play', 'pause', 'volumechange', 'seeking']) {
+      video.value?.addEventListener(type, updateSkipState, { signal })
+    }
+    video.value?.addEventListener('seeked', syncAnalysisAfterSeek, { signal })
+    video.value?.addEventListener('loadedmetadata', startAnalysisPipeline, { signal })
     updateEnabledState()
   })
 
   onBeforeUnmount(() => {
     destroyed = true
-    video.value?.removeEventListener('play', updateSkipState)
-    video.value?.removeEventListener('pause', updateSkipState)
-    video.value?.removeEventListener('volumechange', updateSkipState)
-    video.value?.removeEventListener('seeking', updateSkipState)
-    video.value?.removeEventListener('seeked', syncAnalysisAfterSeek)
-    video.value?.removeEventListener('loadedmetadata', startAnalysisPipeline)
+    videoListeners.abort()
     if (skipFrame !== null) {
       cancelAnimationFrame(skipFrame)
     }

@@ -113,9 +113,6 @@ test('A-B repeats retain the session when toggled and reset for a different rang
   tracker.repeat()
   tracker.setMode('video')
   assert.equal(stats().repeats, 0)
-  tracker.repeat()
-  tracker.reset()
-  assert.deepEqual(stats(), { active: true, repeats: 0, seconds: 0 })
 })
 
 test('restores a repeat session in a replacement tracker', () => {

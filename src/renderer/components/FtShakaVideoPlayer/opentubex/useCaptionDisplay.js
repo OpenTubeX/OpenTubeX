@@ -103,8 +103,6 @@ export function useCaptionDisplay({
     nativeCaptionTiming?.update()
   }
 
-  watch([() => props.videoId, () => props.externalUrl], () => updateCaptionTiming(0))
-
   /**
    * Saves the style picked in the captions menu, which configures the player.
    * @param {shaka.Player} captionPlayer
