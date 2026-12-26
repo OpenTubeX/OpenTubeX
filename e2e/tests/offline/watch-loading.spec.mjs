@@ -814,7 +814,8 @@ test.describe('local player request concurrency', () => {
       try {
         await openMockedVideo(page)
         await expect(page.locator('.toast', { hasText: 'Detected music video, playing back at 1x' })).toBeVisible()
-        expect(await page.evaluate(() => window.startRates[0])).toBe(1)
+        // The toast can show before the first frame plays
+        await expect.poll(() => page.evaluate(() => window.startRates[0])).toBe(1)
       } finally {
         finishWatchPage()
       }
