@@ -1323,6 +1323,8 @@ Settings:
       Seek Bar Filmstrip Description: Pri ťahaní jazdca zobrazí snímky okolo neho
       Center Play Button: Tlačidlo prehrávania v strede
       Center Play Button Description: Zobrazí veľké tlačidlá prehrávania nad videom
+      Center Skip Buttons: "Tlačidlá predchádzajúce a ďalšie v strede"
+      Center Skip Buttons Description: "Zobrazí ich nad videom. Videá možno prepínať aj v playliste, v miniprehrávači a ovládaním médií."
       Google Cast: Google Cast
       Google Cast Description: Chromecast a televízory so vstavaným Google Cast
       FCast: FCast

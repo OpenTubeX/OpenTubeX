@@ -1324,6 +1324,8 @@ Settings:
       Seek Bar Filmstrip Description: Hiện khung hình quanh núm khi bạn kéo
       Center Play Button: Nút phát ở giữa
       Center Play Button Description: Hiện các nút phát lớn trên video
+      Center Skip Buttons: "Nút trước và tiếp theo ở giữa"
+      Center Skip Buttons Description: "Hiện chúng trên video. Bạn cũng có thể chuyển video từ danh sách phát, trình phát thu nhỏ và điều khiển đa phương tiện."
       Google Cast: Google Cast
       Google Cast Description: Chromecast và TV tích hợp Google Cast
       FCast: FCast

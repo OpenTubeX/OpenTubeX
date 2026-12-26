@@ -672,6 +672,15 @@
           :description="t('Settings.Player Settings.Player Controls.Center Play Button Description')"
           :icon="['fas', 'circle-play']"
         />
+        <FtSettingSwitchRow
+          setting="displayCenterSkipButtons"
+          :title="t('Settings.Player Settings.Player Controls.Center Skip Buttons')"
+          :description="centerButtonsHidden
+            ? t('Settings.Turn On Above', { setting: t('Settings.Player Settings.Player Controls.Center Play Button') })
+            : t('Settings.Player Settings.Player Controls.Center Skip Buttons Description')"
+          :icon="['fas', 'backward-step']"
+          :disabled="centerButtonsHidden"
+        />
       </div>
     </FtSettingsSection>
     <FtSettingsSection
@@ -1073,6 +1082,9 @@ const videoVolumeMouseScroll = computed(() => !usesMobilePlayer && store.getters
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const rememberVolume = computed(() => store.getters.getRememberVolume)
+
+// The mobile player always shows its center buttons.
+const centerButtonsHidden = computed(() => !usesMobilePlayer && !store.getters.getDisplayVideoPlayButton)
 
 const showSkipSilenceButton = computed(() => store.getters.getShowSkipSilenceButton)
 

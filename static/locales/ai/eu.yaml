@@ -1324,6 +1324,8 @@ Settings:
       Seek Bar Filmstrip Description: Kontrolaren inguruko fotogramak erakusten ditu arrastatzean
       Center Play Button: Erdiko erreproduzitzeko botoia
       Center Play Button Description: Erreprodukzio-botoi handiak erakusten ditu bideoaren gainean
+      Center Skip Buttons: "Erdiko aurrekoa eta hurrengoa botoiak"
+      Center Skip Buttons Description: "Bideoaren gainean erakusten ditu. Erreprodukzio-zerrendatik, minierreproduzigailutik eta multimedia-kontroletatik ere alda dezakezu bideoa."
       Google Cast: Google Cast
       Google Cast Description: Chromecast eta Google Cast integratua duten telebistak
       FCast: FCast

@@ -1503,6 +1503,8 @@ Settings:
       Seek Bar Filmstrip Description: 손잡이를 끄는 동안 주변 프레임을 표시합니다
       Center Play Button: 가운데 재생 버튼
       Center Play Button Description: 동영상 위에 큰 재생 버튼을 표시합니다
+      Center Skip Buttons: "가운데 이전 및 다음 버튼"
+      Center Skip Buttons Description: "동영상 위에 표시합니다. 재생 목록, 미니 플레이어, 미디어 컨트롤로도 동영상을 넘길 수 있습니다."
       Google Cast: Google Cast
       Google Cast Description: Chromecast 및 Google Cast 내장 TV
       FCast: FCast

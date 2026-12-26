@@ -1324,6 +1324,8 @@ Settings:
       Seek Bar Filmstrip Description: Viser bilder rundt knappen mens du drar den
       Center Play Button: Avspillingsknapp i midten
       Center Play Button Description: Viser store avspillingsknapper over videoen
+      Center Skip Buttons: "Forrige- og neste-knapper i midten"
+      Center Skip Buttons Description: "Viser dem over videoen. Du kan også bytte video fra spillelisten, minispilleren og mediekontrollene."
       Google Cast: Google Cast
       Google Cast Description: Chromecast og TV-er med innebygd Google Cast
       FCast: FCast

@@ -1415,6 +1415,8 @@ Settings:
       Seek Bar Filmstrip Description: Muestra fotogramas alrededor del control mientras lo arrastrás
       Center Play Button: Botón de reproducción central
       Center Play Button Description: Muestra botones de reproducción grandes sobre el video
+      Center Skip Buttons: "Botones centrales de anterior y siguiente"
+      Center Skip Buttons Description: "Los muestra sobre el video. También podés cambiar de video desde la lista de reproducción, el minirreproductor y los controles multimedia."
       Google Cast: Google Cast
       Google Cast Description: Chromecast y televisores con Google Cast integrado
       FCast: FCast

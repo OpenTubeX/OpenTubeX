@@ -1417,6 +1417,8 @@ Settings:
       Seek Bar Filmstrip Description: Montras kadrojn ĉirkaŭ la tenilo dum vi trenas ĝin
       Center Play Button: Centra ludbutono
       Center Play Button Description: Montras grandajn ludbutonojn super la video
+      Center Skip Buttons: "Centraj butonoj por antaŭa kaj sekva"
+      Center Skip Buttons Description: "Montras ilin super la video. Vi povas ŝanĝi videon ankaŭ per la ludlisto, la ludileto kaj la aŭdvidaj regiloj."
       Google Cast: Google Cast
       Google Cast Description: Chromecast kaj televidiloj kun enkonstruita Google Cast
       FCast: FCast

@@ -1837,6 +1837,8 @@ Settings:
       Seek Bar Filmstrip Description: Shows frames around the knob while you drag it
       Center Play Button: "Center play button"
       Center Play Button Description: Shows large playback buttons over the video
+      Center Skip Buttons: "Center previous and next buttons"
+      Center Skip Buttons Description: "Shows them over the video. You can also skip from the playlist, the mini player, and media controls."
       Google Cast: Google Cast
       Google Cast Description: Chromecast and TVs with Google Cast built in
       FCast: FCast

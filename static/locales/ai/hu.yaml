@@ -1323,6 +1323,8 @@ Settings:
       Seek Bar Filmstrip Description: Húzás közben képkockákat mutat a csúszka körül
       Center Play Button: Középső lejátszás gomb
       Center Play Button Description: Nagy lejátszásvezérlő gombokat jelenít meg a videón
+      Center Skip Buttons: "Középső előző és következő gomb"
+      Center Skip Buttons Description: "A videó fölött jeleníti meg őket. A lejátszási listából, a minilejátszóval és a médiavezérlőkkel is lehet videót váltani."
       Google Cast: Google Cast
       Google Cast Description: Chromecast és beépített Google Casttal rendelkező tévék
       FCast: FCast

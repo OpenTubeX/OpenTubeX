@@ -1339,6 +1339,8 @@ Settings:
       Seek Bar Filmstrip Description: מציג פריימים סביב הידית בזמן הגרירה
       Center Play Button: כפתור ניגון במרכז
       Center Play Button Description: מציג כפתורי ניגון גדולים מעל הסרטון
+      Center Skip Buttons: "כפתורי הקודם והבא במרכז"
+      Center Skip Buttons Description: "מציג אותם מעל הסרטון. אפשר להחליף סרטון גם מרשימת הנגינה, בנגן הממוזער ובפקדי המדיה."
       Google Cast: Google Cast
       Google Cast Description: Chromecast וטלוויזיות עם Google Cast מובנה
       FCast: FCast

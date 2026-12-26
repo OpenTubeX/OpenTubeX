@@ -1324,6 +1324,8 @@ Settings:
       Seek Bar Filmstrip Description: Näyttää ruutuja liukusäätimen ympäriltä vetäessäsi sitä
       Center Play Button: Keskitetty toistopainike
       Center Play Button Description: Näyttää suuret toistopainikkeet videon päällä
+      Center Skip Buttons: "Keskitetyt edellinen- ja seuraava-painikkeet"
+      Center Skip Buttons Description: "Näyttää ne videon päällä. Videota voi vaihtaa myös soittolistasta, pienoissoittimessa ja mediasäätimillä."
       Google Cast: Google Cast
       Google Cast Description: Chromecast ja televisiot, joissa on sisäänrakennettu Google Cast
       FCast: FCast

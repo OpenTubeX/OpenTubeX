@@ -1324,6 +1324,8 @@ Settings:
       Seek Bar Filmstrip Description: Menampilkan bingkai di sekitar kenop saat Anda menyeretnya
       Center Play Button: Tombol Putar di Tengah
       Center Play Button Description: Menampilkan tombol pemutaran besar di atas video
+      Center Skip Buttons: "Tombol sebelumnya dan berikutnya di tengah"
+      Center Skip Buttons Description: "Menampilkannya di atas video. Anda juga bisa mengganti video dari daftar putar, pemutar mini, dan kontrol media."
       Google Cast: Google Cast
       Google Cast Description: Chromecast dan TV dengan Google Cast bawaan
       FCast: FCast

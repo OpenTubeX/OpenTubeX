@@ -294,6 +294,7 @@ export const SETTING_TRAITS = Object.freeze({
   continuePlaybackWhenScreenIsLocked: { deviceLocal: true },
   controlBarButtons: { deviceLocal: true },
   defaultVolume: { deviceLocal: true },
+  displayCenterSkipButtons: { deviceLocal: true },
   displayVideoPlayButton: { deviceLocal: true },
   enableDoubleTapSeek: { deviceLocal: true },
   enableMobileChapterTaps: { deviceLocal: true },

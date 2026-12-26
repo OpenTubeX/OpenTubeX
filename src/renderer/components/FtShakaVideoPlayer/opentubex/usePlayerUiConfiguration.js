@@ -20,8 +20,9 @@ import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 
 const TrackLabelFormat = shaka.ui.Overlay.TrackLabelFormat
 
-function getBigButtons(showPlayButton, mobile) {
+function getBigButtons(showPlayButton, showSkipButtons, mobile) {
   if (!mobile && !showPlayButton) return []
+  if (!showSkipButtons) return ['play_pause']
   // The skip buttons hide themselves while there is nothing to skip to.
   return ['ft_skip_previous', 'play_pause', 'ft_skip_next']
 }
@@ -157,7 +158,7 @@ export function usePlayerUiConfiguration({
     const uiConfig = {
       addSeekBar: seekingIsPossible.value,
       controlPanelElements: controlPanelElements,
-      bigButtons: getBigButtons(store.getters.getDisplayVideoPlayButton, mobile),
+      bigButtons: getBigButtons(store.getters.getDisplayVideoPlayButton, store.getters.getDisplayCenterSkipButtons, mobile),
       // Shaka's mobile defaults turn the spinner off for their buffering play
       // button, which our center play button replaces.
       showBufferingSpinner: true,

@@ -1441,6 +1441,8 @@ Settings:
       Seek Bar Filmstrip Description: ہینڈل گھسیٹتے وقت اس کے آس پاس کے فریم دکھاتا ہے
       Center Play Button: درمیانی پلے بٹن
       Center Play Button Description: ویڈیو کے اوپر بڑے پلے بیک بٹن دکھاتا ہے
+      Center Skip Buttons: "درمیانی پچھلا اور اگلا بٹن"
+      Center Skip Buttons Description: "انہیں ویڈیو کے اوپر دکھاتا ہے۔ پلے لسٹ، منی پلیئر اور میڈیا کنٹرولز سے بھی ویڈیو بدلی جا سکتی ہے۔"
       Google Cast: Google Cast
       Google Cast Description: Chromecast اور بلٹ اِن Google Cast والے ٹی وی
       FCast: FCast

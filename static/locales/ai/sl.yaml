@@ -1535,6 +1535,8 @@ Settings:
       Seek Bar Filmstrip Description: Med vlečenjem drsnika prikaže sličice okoli njega
       Center Play Button: Gumb za predvajanje na sredini
       Center Play Button Description: Prikaže velike gumbe za predvajanje čez videoposnetek
+      Center Skip Buttons: "Gumba za prejšnji in naslednji na sredini"
+      Center Skip Buttons Description: "Prikaže ju čez videoposnetek. Videoposnetek lahko zamenjate tudi na seznamu predvajanja, v mini predvajalniku in z upravljanjem medijev."
       Google Cast: Google Cast
       Google Cast Description: Chromecast in televizorji z vgrajenim Google Cast
       FCast: FCast

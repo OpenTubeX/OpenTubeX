@@ -1349,6 +1349,8 @@ Settings:
       Seek Bar Filmstrip Description: குமிழை இழுக்கும்போது அதைச் சுற்றியுள்ள பிரேம்களைக் காட்டும்
       Center Play Button: மையத்தில் ப்ளே பொத்தான்
       Center Play Button Description: காணொளியின் மேல் பெரிய இயக்கப் பொத்தான்களைக் காட்டும்
+      Center Skip Buttons: "மையத்தில் முந்தைய, அடுத்த பொத்தான்கள்"
+      Center Skip Buttons Description: "அவற்றை வீடியோவின் மேல் காட்டும். பிளேலிச்ட், மினி பிளேயர், மீடியா கட்டுப்பாடுகள் மூலமும் வீடியோவை மாற்றலாம்."
       Google Cast: Google Cast
       Google Cast Description: Chromecast மற்றும் Google Cast உள்ளமைந்த டிவிகள்
       FCast: FCast

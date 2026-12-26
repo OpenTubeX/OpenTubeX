@@ -1524,6 +1524,8 @@ Settings:
       Seek Bar Filmstrip Description: Tempiant rankenėlę rodo aplink ją esančius kadrus
       Center Play Button: Centrinis paleidimo mygtukas
       Center Play Button Description: Virš vaizdo įrašo rodo didelius atkūrimo mygtukus
+      Center Skip Buttons: "Centriniai ankstesnio ir kito mygtukai"
+      Center Skip Buttons Description: "Rodo juos virš vaizdo įrašo. Vaizdo įrašą perjungti galima ir grojaraštyje, mini leistuve bei medijos valdikliais."
       Google Cast: Google Cast
       Google Cast Description: Chromecast ir televizoriai su integruota Google Cast
       FCast: FCast
