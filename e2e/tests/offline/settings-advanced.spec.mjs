@@ -143,24 +143,3 @@ test.describe('settings', () => {
     })
   })
 })
-
-test.describe('Downloads placement migration', () => {
-  test.use({ seed: { settings: { moveDownloadsToQuickSettings: false } } })
-
-  test('preserves an existing app header placement choice', async ({ app }) => {
-    await expect.poll(() => app.page.evaluate(async (findAction) => {
-      const settings = Object.fromEntries(
-        (await window.ftElectron.dbSettings(findAction)).map(({ _id, value }) => [_id, value])
-      )
-      return {
-        legacyPlacement: settings.moveDownloadsToQuickSettings,
-        headerPlacement: settings.moveDownloadsToAppHeader
-      }
-    }, DBActions.GENERAL.FIND)).toEqual({
-      legacyPlacement: undefined,
-      headerPlacement: true
-    })
-
-    await expect(app.page.locator('.topNav .downloadsButton')).toBeVisible()
-  })
-})

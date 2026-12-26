@@ -139,7 +139,6 @@
           <!-- Remounts per tab, so each tab's results fade in like YouTube channel tabs -->
           <PlatformResultList
             :key="currentTab"
-            appear
             :results="page.results"
             :channel="channel"
           />

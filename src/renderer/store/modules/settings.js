@@ -47,7 +47,7 @@ import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls }
 import { normalizeSubscriptionTabs } from '../../helpers/subscriptionTabs.js'
 import { getShownControlBarButtons, normalizeControlBarButtons } from '../../helpers/controlBarButtons.js'
 import { normalizeHiddenPlayerMenuControls, normalizePlayerMenuControls, withoutControlBarButtons } from '../../helpers/playerMenuControls.js'
-import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingUpdateQueue, createSettingWriteTracker } from '../../helpers/settingUpdateQueue.js'
+import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingSaver, createSettingUpdateQueue, createSettingWriteTracker } from '../../helpers/settingUpdateQueue.js'
 import { seenMarksState, withSeenMarkChanges } from '../../helpers/seenMarksState.js'
 import { hasSeenMarkChanges } from '../../../seenMarks.js'
 import { SEEN_VIDEO_MARKS } from '../../../subscriptionSeenVideos.js'
@@ -688,7 +688,7 @@ export function trackSettingWrite(settingId, write) {
 // settings with their own updater keep data rather than a preference.
 const PROFILE_ROUTED_CUSTOM_SETTINGS = new Set([
   'preferredCaptionLocale', 'baseTheme', 'systemLightTheme', 'systemDarkTheme', 'mainColor', 'secColor',
-  'tabBarPosition', 'materialSeedColor', 'signalAccentColor', 'iconPack', 'moveDownloadsToAppHeader',
+  'tabBarPosition', 'materialSeedColor', 'signalAccentColor', 'iconPack',
   'fullscreenActions', 'mediaNotificationButtons', 'floatingMiniPlayerControls', 'phoneMiniPlayerControls', 'subscriptionTabs', 'controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls',
   'quickSettings', 'quickPlaybackSpeedBarOptions', 'navigationItems', 'homeSectionLayout',
 ])
@@ -1205,8 +1205,6 @@ const customGetters = {
   getTransferableSettings: (state) => {
     return getTransferableSettings({ ...state, ...state.profileSettingsState.shared })
   },
-
-  getSharedSettingValue: (state) => (settingId) => sharedSettingValue(state, settingId),
 
   /** The own settings of a profile, or null if it uses the shared settings */
   getProfileOwnSettings: (state) => (profileId) => {
@@ -1812,19 +1810,6 @@ const customActions = {
     'appFont',
     normalizeAppFont(value)
   ),
-
-  updateMoveDownloadsToAppHeader: ({ commit }, value) => {
-    const target = settingTarget('moveDownloadsToAppHeader')
-    if (target !== null) return updateProfileSetting(commit, target, 'moveDownloadsToAppHeader', value)
-    return settingWrites.track('moveDownloadsToAppHeader', async () => {
-      await saveSettingEdit(commit, 'moveDownloadsToAppHeader', () => DBSettingHandlers.upsert('moveDownloadsToAppHeader', value))
-      commit('setMoveDownloadsToAppHeader', value)
-      await DBSettingHandlers.delete('moveDownloadsToQuickSettings')
-    }).then(() => true, error => {
-      console.error(error)
-      return false
-    })
-  },
 
   updateMaterialSeedColor: ({ commit, state }, value) => updateOrderedSetting(
     commit, state, 'materialSeedColor', normalizeMaterialSeedColor(value)
@@ -2535,7 +2520,13 @@ const customActions = {
 const getters = {}
 const mutations = {}
 const actions = {}
-const runSettingUpdate = createSettingUpdateQueue()
+const runSettingSave = createSettingSaver()
+const saveSetting = (commit, settingId, value, show) => settingWrites.track(settingId, () => runSettingSave(
+  settingId,
+  // Once its edit time is saved, the value must be saved too, even if a newer update replaced it.
+  () => saveSettingEdit(commit, settingId, () => DBSettingHandlers.upsert(settingId, value)),
+  show
+))
 let pendingAutomaticDownloadRuleUpdate = Promise.resolve()
 
 // Build default getters, mutations and actions for every setting id
@@ -2563,27 +2554,19 @@ for (const settingId of Object.keys(state)) {
     actions[updaterId] = ({ commit, dispatch }, value) => {
       const target = settingTarget(settingId)
       if (target !== null) return updateProfileSetting(commit, target, settingId, value)
-      return settingWrites.track(settingId, () => runSettingUpdate(settingId, async isLatest => {
-        // Once its edit time is saved, the value must be saved too, even if a newer update replaced it.
-        await saveSettingEdit(commit, settingId, () => DBSettingHandlers.upsert(settingId, value))
-
-        if (!isLatest()) return
+      return saveSetting(commit, settingId, value, () => {
         // The active profile's own value keeps showing.
         if (!isSettingReplaced(settingId)) dispatch(triggerId, value)
 
         commit(mutationId, value)
-      })).then(() => true, handleUpdateError)
+      }).then(() => true, handleUpdateError)
     }
   } else {
     actions[updaterId] = ({ commit }, value) => {
       const target = settingTarget(settingId)
       if (target !== null) return updateProfileSetting(commit, target, settingId, value)
-      return settingWrites.track(settingId, () => runSettingUpdate(settingId, async isLatest => {
-        // Once its edit time is saved, the value must be saved too, even if a newer update replaced it.
-        await saveSettingEdit(commit, settingId, () => DBSettingHandlers.upsert(settingId, value))
-
-        if (isLatest()) commit(mutationId, value)
-      })).then(() => true, handleUpdateError)
+      return saveSetting(commit, settingId, value, () => commit(mutationId, value))
+        .then(() => true, handleUpdateError)
     }
   }
 }

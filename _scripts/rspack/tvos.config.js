@@ -61,7 +61,7 @@ config.plugins.push(
   }),
   // The interface modules that shared helpers import for a few functions the
   // core never calls.
-  new rspack.NormalModuleReplacementPlugin(/[\\/]renderer[\\/]router[\\/]index(\.js)?$/, path.join(stubs, 'router.js')),
+  new rspack.NormalModuleReplacementPlugin(/[\\/]renderer[\\/]router[\\/]index(\.js)?$/, path.join(stubs, 'component.js')),
   new rspack.NormalModuleReplacementPlugin(/^shaka-player$/, path.join(stubs, 'shaka-player.js')),
   new rspack.NormalModuleReplacementPlugin(/\.vue$/, path.join(stubs, 'component.js')),
   // JavaScriptCore has no workers.

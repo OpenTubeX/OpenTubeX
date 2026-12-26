@@ -1,27 +1,14 @@
 /* Seven colors that stay apart next to any other, also with color blindness,
-   since the parts are sorted by size. Browsers without light-dark() take the
-   colors for dark themes. */
+   since the parts are sorted by size. */
 .storageBreakdown {
-  --storage-chart-1: #3066cb;
-  --storage-chart-2: #b34a00;
-  --storage-chart-3: #027a5a;
-  --storage-chart-4: #ca9308;
-  --storage-chart-5: #d15a9f;
-  --storage-chart-6: #26b976;
-  --storage-chart-7: #938efe;
+  --storage-chart-1: light-dark(#2088c5, #3066cb);
+  --storage-chart-2: light-dark(#a85400, #b34a00);
+  --storage-chart-3: light-dark(#4bb793, #027a5a);
+  --storage-chart-4: light-dark(#d89c39, #ca9308);
+  --storage-chart-5: light-dark(#c75991, #d15a9f);
+  --storage-chart-6: light-dark(#247e54, #26b976);
+  --storage-chart-7: light-dark(#7a4bba, #938efe);
   --storage-chart-rest: color-mix(in srgb, var(--primary-text-color) 52%, var(--card-bg-color));
-}
-
-@supports (color: light-dark(red, red)) {
-  .storageBreakdown {
-    --storage-chart-1: light-dark(#2088c5, #3066cb);
-    --storage-chart-2: light-dark(#a85400, #b34a00);
-    --storage-chart-3: light-dark(#4bb793, #027a5a);
-    --storage-chart-4: light-dark(#d89c39, #ca9308);
-    --storage-chart-5: light-dark(#c75991, #d15a9f);
-    --storage-chart-6: light-dark(#247e54, #26b976);
-    --storage-chart-7: light-dark(#7a4bba, #938efe);
-  }
 }
 
 /* Legend rows carry their own 8px inset for the highlight, so the figure

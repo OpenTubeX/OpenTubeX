@@ -62,7 +62,7 @@
         :use-channels-hidden-preference="false"
         use-videos-hidden-preference
         :display="isCommunity ? 'list' : ''"
-        :stable-item-keys="stableItemKeys"
+        stable-item-keys
         :render-all-items-lazily="isElectron"
         :youtube-style-shorts="youtubeStyleShorts"
       />
@@ -158,21 +158,14 @@ const props = defineProps({
     type: Number,
     default: 100
   },
+  /** Keeps the empty state visible during refreshes, which show a skeleton in the other feeds */
   onlyShowNew: {
     type: Boolean,
     default: false
   },
-  trackGlobalRefresh: {
-    type: Boolean,
-    default: true
-  },
   refreshTab: {
     type: String,
     default: null
-  },
-  stableItemKeys: {
-    type: Boolean,
-    default: true
   },
   hasAdditionalContent: {
     type: Boolean,
@@ -195,20 +188,12 @@ const props = defineProps({
   hideEntries: {
     type: Boolean,
     default: false
-  },
-  /**
-   * Shows a skeleton instead of the empty state while an empty feed loads.
-   * Without it, the empty state stays visible during refreshes.
-   */
-  showLoadingPlaceholder: {
-    type: Boolean,
-    default: true
   }
 })
 
 const emit = defineEmits(['refresh'])
 
-const paginationKey = props.refreshTab ?? (props.onlyShowNew ? 'new' : 'subscriptions')
+const paginationKey = props.refreshTab ?? 'new'
 const subscriptionLimitStorageKey = tabId
   ? `Subscriptions/${tabId}/${paginationKey}/dataLimit`
   : `subscriptionLimit/${paginationKey}`
@@ -234,7 +219,7 @@ const activeProfileHasSubscriptions = computed(() => {
   return store.getters.getActiveProfile.subscriptions.length > 0
 })
 
-const channelErrorFeeds = computed(() => props.errorFeeds ?? (props.refreshTab === null ? [] : [props.refreshTab]))
+const channelErrorFeeds = computed(() => props.errorFeeds ?? [props.refreshTab])
 
 const activeGroupIsEmpty = computed(() => {
   return store.getters.getActiveSubscriptionGroupId !== null && store.getters.getActiveFeedSubscriptions.length === 0
@@ -261,9 +246,9 @@ const subscriptionFeedRefreshTab = computed(() => {
 })
 
 const displayIsLoading = computed(() => {
-  const isRelevantGlobalRefresh = props.trackGlobalRefresh &&
+  const isRelevantGlobalRefresh = !props.onlyShowNew &&
     subscriptionFeedRefreshInProgress.value &&
-    (props.refreshTab === null || subscriptionFeedRefreshTab.value === props.refreshTab)
+    subscriptionFeedRefreshTab.value === props.refreshTab
 
   return props.isLoading || isRelevantGlobalRefresh
 })
@@ -282,7 +267,7 @@ const hasNoChannels = computed(() => {
 })
 
 const showsLoadingPlaceholder = computed(() => {
-  return props.showLoadingPlaceholder && displayIsLoading.value && activeVideoList.value.length === 0 && !hasNoChannels.value
+  return !props.onlyShowNew && displayIsLoading.value && activeVideoList.value.length === 0 && !hasNoChannels.value
 })
 
 /** Why the feed is empty */
@@ -319,7 +304,7 @@ const showsEmptyState = computed(() => {
   return !subscriptionCacheLoadFailed.value && (props.hideEntries || (
     activeVideoList.value.length === 0 &&
     !props.hasAdditionalContent &&
-    (props.showLoadingPlaceholder ? !displayIsLoading.value || hasNoChannels.value : store.getters.getSubscriptionCacheReady)
+    (props.onlyShowNew ? store.getters.getSubscriptionCacheReady : !displayIsLoading.value || hasNoChannels.value)
   ))
 })
 

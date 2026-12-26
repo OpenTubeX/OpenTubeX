@@ -624,17 +624,6 @@ test.describe('quick settings menu', () => {
     await expect(palette.locator('input')).toBeFocused()
   })
 
-  test('cancels a pending phone command palette when another action runs', async ({ app, page }) => {
-    await setWindowSize(app, page, { width: 480, height: 800 })
-    await page.locator('.profileTrigger').click()
-    await page.locator('.mobileSheet[open]').evaluate(sheet => {
-      sheet.querySelector('.commandPaletteShortcut').click()
-      sheet.querySelector('.allSettingsShortcut').click()
-    })
-    await expect(page.locator('.settingsWindow')).toBeVisible()
-    await expect(page.getByRole('dialog', { name: 'Command palette' })).toHaveCount(0)
-  })
-
   test('hands off from the phone sheet to Settings and About without exposing the page underneath', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 375, height: 812 })
     const trigger = page.locator('.profileTrigger')

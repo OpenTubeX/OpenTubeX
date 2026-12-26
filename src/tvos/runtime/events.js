@@ -1,19 +1,6 @@
 // @ts-check
 // DOMException, Event, EventTarget, AbortController and AbortSignal for JavaScriptCore.
 
-const ERROR_CODES = {
-  IndexSizeError: 1,
-  HierarchyRequestError: 3,
-  NotFoundError: 8,
-  NotSupportedError: 9,
-  InvalidStateError: 11,
-  SyntaxError: 12,
-  InvalidAccessError: 15,
-  TimeoutError: 23,
-  DataCloneError: 25,
-  AbortError: 20,
-}
-
 export class DOMException extends Error {
   /**
    * @param {string} [message]
@@ -22,10 +9,6 @@ export class DOMException extends Error {
   constructor(message = '', name = 'Error') {
     super(message)
     this.name = name
-  }
-
-  get code() {
-    return ERROR_CODES[this.name] ?? 0
   }
 }
 

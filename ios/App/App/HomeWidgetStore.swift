@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// A Continue watching video cached for the home screen widgets.
 struct HomeWidgetVideo: Codable, Equatable {
@@ -8,16 +8,9 @@ struct HomeWidgetVideo: Codable, Equatable {
     let watchProgress: Int
     let lengthSeconds: Int
     let thumbnail: String
+}
 
-    init(videoId: String, title: String, author: String, watchProgress: Int, lengthSeconds: Int, thumbnail: String) {
-        self.videoId = videoId
-        self.title = title
-        self.author = author
-        self.watchProgress = watchProgress
-        self.lengthSeconds = lengthSeconds
-        self.thumbnail = thumbnail
-    }
-
+extension HomeWidgetVideo {
     init?(json: [String: Any]) {
         guard let id = json["videoId"] as? String,
               id.range(of: "^[A-Za-z0-9_-]{11}$", options: .regularExpression) != nil else { return nil }
@@ -35,14 +28,9 @@ struct HomeWidgetDownload: Codable, Equatable {
     let title: String
     let author: String
     let thumbnail: String
+}
 
-    init(id: Int, title: String, author: String, thumbnail: String) {
-        self.id = id
-        self.title = title
-        self.author = author
-        self.thumbnail = thumbnail
-    }
-
+extension HomeWidgetDownload {
     init?(json: [String: Any]) {
         guard let id = (json["id"] as? NSNumber)?.intValue, id >= 0 else { return nil }
         let thumbnail = json["thumbnail"] as? String ?? ""
@@ -154,12 +142,12 @@ enum HomeWidgetStore {
         return true
     }
 
-    private static func read<Value: Decodable>(_ type: Value.Type, from name: String) -> Value? {
+    static func read<Value: Decodable>(_ type: Value.Type, from name: String) -> Value? {
         guard let file = directory?.appendingPathComponent(name), let data = try? Data(contentsOf: file) else { return nil }
         return try? JSONDecoder().decode(type, from: data)
     }
 
-    private static func write<Value: Encodable>(_ value: Value, to name: String) throws {
+    static func write<Value: Encodable>(_ value: Value, to name: String) throws {
         guard let directory else { return }
         try createDirectoryOutsideBackups(directory)
         try JSONEncoder().encode(value).write(to: directory.appendingPathComponent(name), options: .atomic)
@@ -186,3 +174,19 @@ enum HomeWidgetStore {
         String(value.utf8.reduce(UInt64(14_695_981_039_346_656_037)) { ($0 ^ UInt64($1)) &* 1_099_511_628_211 }, radix: 16)
     }
 }
+
+extension View {
+    /// Shows the strings in the language chosen in the app's settings, which
+    /// can differ from the system's.
+    @ViewBuilder func appLocale() -> some View {
+        if let locale = HomeWidgetStore.appLocale {
+            environment(\.locale, locale)
+                .environment(\.layoutDirection, locale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight)
+        } else {
+            self
+        }
+    }
+}
+
+/// The scheme of the links that open the app from its extensions.
+let urlScheme = Bundle.main.object(forInfoDictionaryKey: "OpenTubeXURLScheme") as? String ?? "opentubex"

@@ -21,8 +21,3 @@
   color: rgb(255 255 255 / 70%);
   font-size: 12px;
 }
-
-:deep(.sponsorBlockDraftCategory .select-bar::before),
-:deep(.sponsorBlockDraftCategory .select-bar::after) {
-  background: rgb(255 255 255 / 55%);
-}
