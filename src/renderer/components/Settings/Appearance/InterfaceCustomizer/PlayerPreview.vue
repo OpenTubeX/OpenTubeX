@@ -156,15 +156,15 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, h, onBeforeUnmount, useTemplateRef, watch } from 'vue'
+import { computed, h, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../../../../store/index'
 import { PlayerIcons, ZOOM_IN_ICON_VIEWBOX } from '../../../../../constants'
 import { CONTROL_BAR_BUTTON_DEFINITIONS, getPreviewMenuControlBarButtons } from '../../../../helpers/controlBarButtons'
 import { usesMobilePlayer } from '../../../../helpers/mobilePlayer'
-import { clampOverlayScrollTop } from '../../../../helpers/overlayScrollbars'
 import { usePhoneLayout } from '../../../../composables/usePhoneLayout'
+import { useScrollClamp } from '../../../../composables/useScrollClamp'
 import { FULLSCREEN_ACTION_DEFINITIONS, getDisabledFullscreenActions } from '../../../../helpers/fullscreenActions'
 import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'
 import { getQuickPlaybackRateLabel, parseQuickPlaybackSpeedOptions } from '../../../../helpers/player/quickPlaybackRateLabel'
@@ -365,18 +365,8 @@ const overflowItems = computed(() => {
 // The phone layout scrolls the tiles. Fewer tiles or a smaller player can leave
 // the offset past the new end, which the scrolling element doesn't clamp itself.
 const overflowGrid = useTemplateRef('overflowGrid')
-function clampOverflowGrid() {
-  const grid = overflowGrid.value
-  if (grid) clampOverlayScrollTop(grid, [...grid.querySelectorAll('.previewOverflowItem')].at(-1) ?? null)
-}
-let overflowGridObserver = null
-watch(overflowGrid, grid => {
-  overflowGridObserver?.disconnect()
-  overflowGridObserver = grid ? new ResizeObserver(clampOverflowGrid) : null
-  overflowGridObserver?.observe(grid)
-})
+const clampOverflowGrid = useScrollClamp(overflowGrid, () => [...(overflowGrid.value?.querySelectorAll('.previewOverflowItem') ?? [])].at(-1))
 watch(overflowItems, clampOverflowGrid, { flush: 'post' })
-onBeforeUnmount(() => overflowGridObserver?.disconnect())
 </script>
 
 <style scoped src="./PlayerPreview.css" />

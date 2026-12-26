@@ -63,8 +63,7 @@
   object-fit: cover;
 }
 
-.recordThumbnail .blur,
-.recordThumbnail .blur :deep(img) {
+.recordThumbnail .blur {
   filter: blur(20px);
 }
 

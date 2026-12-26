@@ -1,10 +1,7 @@
 <template>
   <div>
     <FtCard class="videoRecordsPage">
-      <h2
-        class="pageTitle"
-        tabindex="-1"
-      >
+      <h2 class="pageTitle">
         <FtIcon
           :icon="['fas', 'link-slash']"
           class="headingIcon"
@@ -144,7 +141,6 @@
             <FtButton
               v-if="video.hasHistory"
               :title="t('Settings.Privacy Settings.Cache Video Metadata')"
-              :aria-label="t('Settings.Privacy Settings.Cache Video Metadata')"
               :icon="['fas', 'clock-rotate-left']"
               variant="text"
               @click="showHistory(video)"
@@ -155,7 +151,6 @@
             </FtButton>
             <FtButton
               :title="t('Removed Videos.Keep')"
-              :aria-label="t('Removed Videos.Keep')"
               :icon="[video.kept ? 'fas' : 'far', 'bookmark']"
               :selected="video.kept"
               variant="text"
@@ -167,7 +162,6 @@
             </FtButton>
             <FtButton
               :title="t('Dismiss')"
-              :aria-label="t('Dismiss')"
               :icon="['fas', 'xmark']"
               variant="text"
               @click="dismiss(video)"
@@ -224,6 +218,7 @@ import FtWindowedListItem from '../../components/FtWindowedListItem/FtWindowedLi
 import WatchVideoMetadataHistory from '../../components/WatchVideoMetadataHistory/WatchVideoMetadataHistory.vue'
 
 import store from '../../store/index'
+import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { getKnownResultChannelThumbnail } from '../../composables/useResultChannelAvatar'
 import { formatDate } from '../../helpers/dateFormat'
 import { isRemovedVideoTrackingEnabled } from '../../helpers/removedVideos'
@@ -298,8 +293,7 @@ function channelAvatar(channelId) {
 }
 
 // Videos leave the detected filter as time passes
-const now = ref(Date.now())
-const clock = setInterval(() => { now.value = Date.now() }, 60_000)
+const now = useRelativeTimeClock()
 
 const filteredVideos = computed(() => {
   const detectedAfter = detectedFilter.value ? now.value - Number(detectedFilter.value) * DAY_MS : 0
@@ -400,7 +394,6 @@ onMounted(async () => {
   highlightRequestedVideo()
 })
 onBeforeUnmount(() => {
-  clearInterval(clock)
   removeUpdatedListener?.()
   removeClearedListener?.()
 })

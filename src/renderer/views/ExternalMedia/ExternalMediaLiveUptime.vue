@@ -12,10 +12,11 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { FtIcon } from '@opentubex/icons'
+import { useOnScreen } from '../../composables/useOnScreen'
 import { isAppHidden } from '../../helpers/appVisibility'
 import { formatDurationAsTimestamp } from '../../helpers/utils'
 
@@ -38,12 +39,7 @@ const now = ref(Date.now())
 /** @type {ReturnType<typeof setTimeout> | null} */
 let timer = null
 const root = useTemplateRef('root')
-// Whether the uptime is scrolled into view, unknown until the observer first reports
-let onScreen = false
-const observer = new IntersectionObserver(entries => {
-  onScreen = entries[entries.length - 1].isIntersecting
-  update()
-})
+const onScreen = useOnScreen(root)
 
 function tick() {
   now.value = Date.now()
@@ -55,14 +51,12 @@ function tick() {
 function update() {
   clearTimeout(timer)
   timer = null
-  if (props.active && onScreen && !isAppHidden()) tick()
+  if (props.active && onScreen.value && !isAppHidden()) tick()
 }
 
-watch(() => [props.active, props.startedAt], update)
+watch(() => [props.active, props.startedAt, onScreen.value], update, { immediate: true })
 document.addEventListener('visibilitychange', update)
-onMounted(() => observer.observe(root.value))
 onBeforeUnmount(() => {
-  observer.disconnect()
   document.removeEventListener('visibilitychange', update)
   clearTimeout(timer)
 })
