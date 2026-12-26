@@ -244,7 +244,7 @@ import FtButton from '../../FtButton/FtButton.vue'
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'
 
-import { debounce, randomArrayItem, showToast } from '../../../helpers/utils'
+import { debounce, showToast } from '../../../helpers/utils'
 import { getInvidiousInstanceCredentials, normalizeYatteeServerUrl, splitInvidiousInstanceCredentials, usesInvidiousInstance } from '../../../../apiBackends'
 import { checkYatteeServer, createYatteeAuthorization } from '../../../helpers/api/yattee'
 import { capacitorHttpFetch } from '../../../helpers/api/capacitor-http'
@@ -391,14 +391,7 @@ const currentInvidiousInstance = computed(() => store.getters.getCurrentInvidiou
 
 onBeforeUnmount(() => {
   if (currentInvidiousInstance.value === '') {
-    // FIXME: If we call an action from here, there's no guarantee it will finish
-    // before the component is destroyed, which could bring up some problems
-    // Since I can't see any way to await it (because lifecycle hooks must be
-    // synchronous), unfortunately, we have to copy/paste the logic
-    // from the `setRandomCurrentInvidiousInstance` action onto here
-    // Fix when we migrate to Pinia
-    const instanceList = invidiousInstancesList.value
-    store.commit('setCurrentInvidiousInstance', randomArrayItem(instanceList))
+    store.dispatch('setRandomCurrentInvidiousInstance')
   }
 })
 

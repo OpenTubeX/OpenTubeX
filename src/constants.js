@@ -963,6 +963,7 @@ export {
   getElectronAccelerator,
   isKeyboardShortcutEditable,
   isKeyboardShortcutRange,
+  parseKeyboardShortcutOverrides,
   sanitizeKeyboardShortcutOverrides,
   PlayerIcons,
   SPONSORBLOCK_ICON_VIEWBOX,
