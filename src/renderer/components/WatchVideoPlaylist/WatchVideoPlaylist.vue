@@ -488,20 +488,11 @@ const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvid
 
 const isUserPlaylist = computed(() => props.playlistType === 'user')
 
-const playlistReverseStateKey = computed(() => {
-  if (props.playlistId == null || props.playlistId === '') { return null }
-
-  return `${props.playlistType ?? 'default'}:${props.playlistId}`
-})
+const sessionKey = computed(() => props.playlistId ? playlistSessionKey(props.playlistType, props.playlistId) : null)
 
 const playlistReverseStates = computed(() => store.getters.getPlaylistReverseStates)
 
-const storedReversePlaylist = computed(() => {
-  const key = playlistReverseStateKey.value
-  if (key == null) { return false }
-
-  return playlistReverseStates.value?.[key] === true
-})
+const storedReversePlaylist = computed(() => playlistReverseStates.value?.[sessionKey.value] === true)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const userPlaylistsReady = computed(() => store.getters.getPlaylistsReady)
@@ -998,7 +989,6 @@ let shuffleFromDefault = false
  * @type {string[] | null}
  */
 let sessionOrder = null
-const sessionKey = computed(() => props.playlistId ? playlistSessionKey(props.playlistType, props.playlistId) : null)
 
 /**
  * Entries of media from other sites play on the media page, which unmounts
@@ -1128,14 +1118,11 @@ function showReversedPlaylistItems() {
 }
 
 function persistReversePlaylistState() {
-  const key = playlistReverseStateKey.value
-  if (key == null) { return }
-
-  const updatedPlaylistReverseStates = { ...(playlistReverseStates.value ?? {}) }
+  const updatedPlaylistReverseStates = { ...playlistReverseStates.value }
   if (reversePlaylist.value) {
-    updatedPlaylistReverseStates[key] = true
+    updatedPlaylistReverseStates[sessionKey.value] = true
   } else {
-    delete updatedPlaylistReverseStates[key]
+    delete updatedPlaylistReverseStates[sessionKey.value]
   }
 
   store.dispatch('updatePlaylistReverseStates', updatedPlaylistReverseStates)

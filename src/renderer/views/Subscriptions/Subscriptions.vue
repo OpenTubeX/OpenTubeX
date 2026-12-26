@@ -3,7 +3,7 @@
     class="subscriptionsPage"
     @contextmenu="handleFeedContextMenu"
     @pointerdown="startFeedTabHold"
-    @pointermove="moveFeedTabHold"
+    @pointermove="feedTabHold?.move($event)"
     @pointerup="cancelFeedTabHold"
     @pointercancel="cancelFeedTabHold"
   >
@@ -408,11 +408,13 @@ import { applyAnimationSpeed, finishTransition, getAnimationSpeedMultiplier } fr
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { createMobileNavigationScroll, lastScrollPosition, readScrollPosition, setLastScrollPosition } from '../../helpers/mobileNavigationScroll'
 import { lightHaptic } from '../../helpers/mobileHaptics'
+import { MENU_HOLD_DELAY, startPointerHold } from '../../helpers/pointerHold'
 import { ERROR_TOAST_ICON, getIconForSortPreference, showToast } from '../../helpers/utils'
 import store from '../../store/index'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 import { getTabNavigationService } from '../../tabs/TabNavigationService'
+import { useContextMenuHold } from '../../composables/useContextMenuHold'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { subscriptionFeedShowsGroup } from '../../composables/usePinnedNavigation'
 import { useRefreshAllSubscriptionFeeds } from '../../composables/useRefreshAllSubscriptionFeeds'
@@ -488,51 +490,31 @@ const usesLogicalTabs = process.env.IS_NATIVE
 const openMobileContextActions = inject('openMobileContextActions')
 const FEED_TAB_SELECTOR = '[data-subscription-feed-tab], [data-new-feed-tab], [data-rss-feeds-tab], [data-new-feed-rss-tab], ' +
   '[data-platforms-tab], [data-new-feed-platforms-tab]'
+const { suppressMenuHoldClick } = useContextMenuHold()
+/** @type {ReturnType<typeof startPointerHold> | null} */
 let feedTabHold = null
 
 function cancelFeedTabHold() {
-  clearTimeout(feedTabHold?.timer)
-  feedTabHold = null
+  feedTabHold?.cancel()
 }
 
 function startFeedTabHold(event) {
-  resetFeedTabHold()
+  cancelFeedTabHold()
   if (event.pointerType !== 'touch' || !event.isPrimary) return
   const tab = event.target.closest(FEED_TAB_SELECTOR)
   if (!tab) return
 
-  feedTabHold = {
-    x: event.clientX,
-    y: event.clientY,
-    timer: setTimeout(() => {
-      cancelFeedTabHold()
+  feedTabHold = startPointerHold(event, {
+    delay: MENU_HOLD_DELAY,
+    onHold: () => {
       lightHaptic()
       tab.dispatchEvent(new PointerEvent('contextmenu', {
         bubbles: true,
         cancelable: true,
         pointerType: 'touch'
       }))
-    }, 500)
-  }
-}
-
-function moveFeedTabHold(event) {
-  if (feedTabHold && Math.hypot(event.clientX - feedTabHold.x, event.clientY - feedTabHold.y) > 10) {
-    cancelFeedTabHold()
-  }
-}
-
-function resetFeedTabHold() {
-  cancelFeedTabHold()
-  document.removeEventListener('click', suppressFeedTabHoldClick, true)
-  document.removeEventListener('pointerdown', resetFeedTabHold, true)
-  document.removeEventListener('keydown', resetFeedTabHold, true)
-}
-
-function suppressFeedTabHoldClick(event) {
-  event.preventDefault()
-  event.stopImmediatePropagation()
-  resetFeedTabHold()
+    }
+  })
 }
 
 function handleFeedContextMenu(event) {
@@ -544,13 +526,9 @@ function handleFeedContextMenu(event) {
   event.preventDefault()
   event.stopPropagation()
   cancelFeedTabHold()
-  if (event.pointerType === 'touch') {
-    // The sheet can become the release target. Suppress the opening touch's
-    // click globally, but let the next pointer or keyboard interaction through.
-    document.addEventListener('click', suppressFeedTabHoldClick, true)
-    document.addEventListener('pointerdown', resetFeedTabHold, true)
-    document.addEventListener('keydown', resetFeedTabHold, true)
-  }
+  // The sheet can become the release target. Suppress the opening touch's
+  // click globally, but let the next pointer or keyboard interaction through.
+  if (event.pointerType === 'touch') suppressMenuHoldClick()
   const feedTab = tab.dataset.subscriptionFeedTab ?? tab.dataset.newFeedTab ??
     (tab.matches('[data-platforms-tab], [data-new-feed-platforms-tab]') ? 'platforms' : 'feeds')
   const reloadLabels = {
@@ -856,7 +834,7 @@ let scrollPositionOwnerTab = currentTab.value
 let restoreScrollOnActivate = false
 
 useTabLifecycle({
-  deactivate: resetFeedTabHold,
+  deactivate: cancelFeedTabHold,
   activate: () => {
     resetHeaderScrollVisibility()
     if (!restoreScrollOnActivate) {
@@ -929,7 +907,7 @@ onBeforeUnmount(() => {
       window.clearTimeout(tabPreloadId)
     }
   }
-  resetFeedTabHold()
+  cancelFeedTabHold()
   tabChangeSequence++
   window.removeEventListener('scroll', updateHeaderScrollVisibility)
   window.removeEventListener('resize', resetHeaderScrollVisibility)
