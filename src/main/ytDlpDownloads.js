@@ -18,7 +18,6 @@ import { IpcChannels } from '../constants'
 import { createSerialQueue } from '../serialQueue.js'
 import { readJsonState } from './readJsonState'
 import { writeFileAtomic } from './writeFileAtomic'
-import { shouldUseGioTrash } from './trashPlatform'
 import { interruptProcess, killProcessTreeSync, PROCESS_TREE_SPAWN_OPTIONS, signalProcessTree } from './processTree'
 import {
   cleanOutputLine,
@@ -672,6 +671,10 @@ function loadDownloadRecords() {
         const normalizedRecord = {
           ...record,
           queuePosition: Number.isFinite(record.queuePosition) ? record.queuePosition : record.id,
+          destinations: Array.isArray(record.destinations) && record.destinations.length > 0
+            ? record.destinations
+            : [record.destination].filter(destination => typeof destination === 'string'),
+          subtitleFiles: Array.isArray(record.subtitleFiles) ? record.subtitleFiles.filter(path => typeof path === 'string') : [],
         }
         if (!downloadRecords.has(record.id)) downloadRecords.set(record.id, normalizedRecord)
         downloadCounter = Math.max(downloadCounter, record.id)
@@ -1060,9 +1063,7 @@ async function startYtDlpDownload(
     destinations: [],
     // A restarted playlist can reuse the subtitles of the videos it finished,
     // which keep the time they were first written.
-    subtitleFiles: Array.isArray(restartedRecord?.subtitleFiles)
-      ? restartedRecord.subtitleFiles.filter(path => typeof path === 'string')
-      : [],
+    subtitleFiles: [...restartedRecord?.subtitleFiles ?? []],
     files: [],
     titleTruncated: false,
     estimatedSizeBytes: Number.isSafeInteger(payload.estimatedSizeBytes) && payload.estimatedSizeBytes > 0
@@ -2171,14 +2172,10 @@ export async function handleYtDlpControlDownload(event, id, action, value) {
 
 /**
  * @param {import('electron').IpcMainInvokeEvent} event
- * @param {'pause-all' | 'resume-all' | 'retry-all' | 'refresh'} action
+ * @param {'pause-all' | 'resume-all' | 'retry-all'} action
  */
 export async function handleYtDlpQueueAction(event, action) {
   await loadDownloadRecords()
-  if (action === 'refresh') {
-    await requestDownloadQueueDrain()
-    return true
-  }
   if (action === 'pause-all') {
     downloadQueuePaused = true
     downloadQueuePauseAllRequested = true
@@ -2256,7 +2253,7 @@ export async function handleYtDlpQueueAction(event, action) {
  * @param {string} destination
  */
 async function moveToTrash(destination) {
-  if (shouldUseGioTrash()) {
+  if (process.platform === 'linux' && existsSync('/.flatpak-info')) {
     await execFileAsync('gio', ['trash', destination])
   } else {
     await shell.trashItem(destination)
@@ -2274,10 +2271,7 @@ export async function handleYtDlpOpenDownload(event, id) {
 
   await loadDownloadRecords()
   const record = downloadRecords.get(id)
-  const destinations = Array.isArray(record?.destinations) && record.destinations.length > 0
-    ? record.destinations
-    : [record?.destination].filter(destination => typeof destination === 'string')
-  const destination = destinations.find(existsSync)
+  const destination = record?.destinations.find(existsSync)
   if (destination === undefined) {
     return false
   }
@@ -2300,19 +2294,14 @@ export async function handleYtDlpRemoveDownload(event, id, permanent = false) {
 
   await loadDownloadRecords()
   const record = downloadRecords.get(id)
-  const destinations = Array.isArray(record?.destinations) && record.destinations.length > 0
-    ? record.destinations
-    : [record?.destination].filter(destination => typeof destination === 'string')
+  const destinations = record?.destinations ?? []
   // The files the user added are theirs, so the list only forgets them
   if (record?.status !== 'completed' || record.imported === true || destinations.length === 0 || !destinations.some(existsSync)) {
     return false
   }
 
-  const subtitleFiles = Array.isArray(record.subtitleFiles)
-    ? record.subtitleFiles.filter(path => typeof path === 'string')
-    : []
   const chatFiles = typeof record.chatFile === 'string' ? [record.chatFile] : []
-  for (const destination of [...destinations, ...subtitleFiles, ...chatFiles]) {
+  for (const destination of [...destinations, ...record.subtitleFiles ?? [], ...chatFiles]) {
     if (!existsSync(destination)) continue
     try {
       // A download saves files, so a folder that took a recorded path since, or a
@@ -2351,9 +2340,7 @@ export async function handleYtDlpListDownloads(event, ids) {
   const records = await Promise.all(listed.map(async record => {
     if (record.status !== 'completed') return record
 
-    const destinations = Array.isArray(record.destinations) && record.destinations.length > 0
-      ? record.destinations
-      : [record.destination].filter(destination => typeof destination === 'string')
+    const { destinations } = record
     const destinationStats = await Promise.all(destinations.map(async destination => {
       try {
         return await stat(destination)

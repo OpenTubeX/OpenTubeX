@@ -74,7 +74,7 @@ export class ImageCache {
     const now = Math.trunc(Date.now() / 1000)
 
     for (const [key, entry] of this._cache.entries()) {
-      if (!(entry.expiry > now)) {
+      if (entry.expiry <= now) {
         this._delete(key)
       }
     }
@@ -161,11 +161,16 @@ export function createImageCacheHandler(imageCache, getAuthorizationHeaders, req
         headers
       })
       let settled = false
-      const fail = (error) => {
-        if (settled) return
-        settled = true
+      /** @returns whether the request was still open */
+      const settle = () => {
+        if (settled) return false
         clearTimeout(timeout)
         protocolRequest.signal?.removeEventListener('abort', cancel)
+        settled = true
+        return true
+      }
+      const fail = (error) => {
+        if (!settle()) return
         newRequest.abort()
         reject(error)
       }
@@ -175,22 +180,16 @@ export function createImageCacheHandler(imageCache, getAuthorizationHeaders, req
       const timeout = setTimeout(() => fail(new Error(`Image request timed out: ${url}`)), REQUEST_TIMEOUT_MS)
       protocolRequest.signal?.addEventListener('abort', cancel, { once: true })
       const succeed = (response) => {
-        if (settled) return
-        settled = true
-        clearTimeout(timeout)
-        protocolRequest.signal?.removeEventListener('abort', cancel)
-        resolve(response)
+        if (settle()) resolve(response)
       }
 
       newRequest.on('response', (response) => {
         const chunks = []
         let receivedBytes = 0
-        let tooLarge = false
         response.on('data', (chunk) => {
-          if (tooLarge) return
+          if (settled) return
           receivedBytes += chunk.length
           if (receivedBytes > maxBytes) {
-            tooLarge = true
             chunks.length = 0
             fail(new Error(`Image is too large: ${url}`))
             return
@@ -199,7 +198,7 @@ export function createImageCacheHandler(imageCache, getAuthorizationHeaders, req
         })
 
         response.on('end', () => {
-          if (tooLarge || settled) return
+          if (settled) return
           const data = Buffer.concat(chunks)
           const mimeType = response.headers['content-type']
 

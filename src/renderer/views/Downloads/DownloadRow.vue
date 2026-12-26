@@ -104,7 +104,7 @@
           <FtLinearProgress
             v-if="showsProgress"
             class="downloadRowProgress"
-            :value="progressPercentage"
+            :value="download.percent"
             :indeterminate="!hasDownloadPercent(download)"
             :aria-label="download.title || t('Downloads.Downloading')"
             :aria-valuetext="progressText"
@@ -452,6 +452,7 @@ import DownloadLogPrompt from '../../components/DownloadLogPrompt/DownloadLogPro
 import DownloadStatusText from '../../components/DownloadStatusText/DownloadStatusText.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
+import { UNFINISHED_DOWNLOAD_STATUSES } from '../../helpers/downloadStatuses'
 import { downloadTemplateName } from '../../helpers/downloadTemplates'
 import { formatBytes } from '../../helpers/fileSize'
 import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
@@ -656,12 +657,7 @@ const transferText = computed(() => downloadTransferText(props.download, t, loca
 const detailLineShown = computed(() => hasDownloadDetailLine(props.download))
 const progressText = computed(() => [statusText.value, transferText.value].filter(Boolean).join(' • '))
 const hasLog = computed(() => hasDownloadLog(props.download))
-const progressPercentage = computed(() => (
-  Number.isFinite(props.download.percent)
-    ? Math.min(100, Math.max(0, props.download.percent))
-    : 0
-))
-const controllable = computed(() => ['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'].includes(props.download.status))
+const controllable = computed(() => UNFINISHED_DOWNLOAD_STATUSES.has(props.download.status))
 const queuePending = computed(() => (
   ['queued', 'paused'].includes(props.download.status) && props.download.started !== true
 ))
@@ -765,7 +761,7 @@ const errorText = computed(() => {
     : downloadErrorMessage(props.download.errorMessage, t)
 })
 const spaceWarningText = computed(() => {
-  if (!['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'].includes(props.download.status)) return ''
+  if (!controllable.value) return ''
   if (props.download.spaceWarning === 'unknown-estimate' && Number.isFinite(props.download.availableSpaceBytes)) {
     return t('Downloads.Unknown Download Size', { available: formatBytes(props.download.availableSpaceBytes) })
   }
@@ -791,10 +787,6 @@ const statusText = computed(() => {
       return t('Downloads.Pausing')
     case 'downloading':
       return t('Downloads.Downloading')
-    case 'preparing':
-      return t('Downloads.Preparing')
-    case 'processing':
-      return t('Downloads.Processing')
     case 'completed':
       return ''
     case 'cancelled':

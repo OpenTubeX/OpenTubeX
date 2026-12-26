@@ -53,7 +53,8 @@ import { createPlatformLiveNotifier, normalizeLiveConfiguration } from './platfo
 import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
 import { parseTwitchChannelLogin } from '../twitchUrls'
 import { isLiveAutoplayTab } from './tabs/tabRoutes'
-import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, isYtDlpStoryboardUrl, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, resumeYtDlpDownloads, shutdownYtDlpDownloads } from './ytDlp'
+import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, resumeYtDlpDownloads, shutdownYtDlpDownloads } from './ytDlpDownloads'
+import { getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, isYtDlpStoryboardUrl } from './ytDlpExternalStreams'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
 import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
 import { disableSpellChecker } from './spellChecker'
@@ -63,7 +64,7 @@ import { buildProxyUrl, DEFAULT_PROXY_SETTINGS, isConfiguredProxyChallenge, isEx
 import { createBackgroundExternalLinkOpener } from './backgroundExternalLink'
 import { isInvidiousInstanceUrl } from './invidiousAuthorization'
 import { usesInvidiousApi, usesInvidiousInstance } from '../apiBackends'
-import { RendererCors } from './rendererCors'
+import { readHeader, RendererCors } from './rendererCors'
 import { RequestErrors } from './requestErrors'
 import { TabManager } from './tabs/TabManager'
 import { tabPreviewStorage } from './tabs/TabPreviewStorage'
@@ -226,14 +227,6 @@ function runApp() {
 
   let backendPreference = settingDefault('backendPreference')
   let backendFallback = settingDefault('backendFallback')
-  const DEFAULT_STARTUP_BEHAVIOR = settingDefault('startupBehavior')
-  const VALID_STARTUP_BEHAVIORS = new Set([
-    'loadAllTabs',
-    'restoreTabLoadState',
-    'loadLastActiveTab',
-    'loadLandingPage',
-    'emptySession'
-  ])
   const closeConfirmedWindowIds = new Set()
   const closingWindowIds = new Set()
   /** @type {Set<Promise<void>>} */
@@ -450,6 +443,14 @@ function runApp() {
       const selectionText = parameters.selectionText.trim()
       const selectionLabelText = truncateSelectionForLabel(selectionText)
       const textShortEnoughForSearch = selectionText.length <= SEARCH_CHAR_LIMIT
+      const canSearchSelection =
+        !isInAppUrl &&
+        !parameters.isEditable &&
+        (parameters.linkURL != null && !parameters.linkURL.includes(parameters.selectionText) && !(/(\d{1,2}:)*\d{1,2}:\d{2}/.test(parameters.linkText))) &&
+        selectionText.length > 0
+      const searchLabel = (key, target) => textShortEnoughForSearch
+        ? contextMenuLabel(key, { selection: selectionLabelText }, `Search "${selectionLabelText}" in a New ${target}`)
+        : contextMenuLabel('Selection Too Long', { count: SEARCH_CHAR_LIMIT }, `"${selectionLabelText}" is too long for search (> ${SEARCH_CHAR_LIMIT} chars)`)
       const externalSearch = await contextMenu.createExternalSearchItem(selectionText)
 
       return [
@@ -474,25 +475,9 @@ function runApp() {
         // NOT link with no customized link text
         // NOT link for timestamp
         {
-          label: textShortEnoughForSearch
-            ? contextMenuLabel(
-                'Search Selection in New Tab',
-                { selection: selectionLabelText },
-                `Search "${selectionLabelText}" in a New Tab`
-              )
-            : contextMenuLabel(
-                'Selection Too Long',
-                { count: SEARCH_CHAR_LIMIT },
-                `"${selectionLabelText}" is too long for search (> ${SEARCH_CHAR_LIMIT} chars)`
-              ),
+          label: searchLabel('Search Selection in New Tab', 'Tab'),
           enabled: textShortEnoughForSearch,
-          visible: (
-            TabManager.areTabsEnabled() &&
-            !isInAppUrl &&
-            !parameters.isEditable &&
-            (parameters.linkURL != null && !parameters.linkURL.includes(parameters.selectionText) && !(/(\d{1,2}:)*\d{1,2}:\d{2}/.test(parameters.linkText))) &&
-            selectionText.length > 0
-          ),
+          visible: TabManager.areTabsEnabled() && canSearchSelection,
           click: () => {
             const manager = TabManager.getFromWebContents(webContents)
             if (manager) {
@@ -509,24 +494,9 @@ function runApp() {
           }
         },
         {
-          label: textShortEnoughForSearch
-            ? contextMenuLabel(
-                'Search Selection in New Window',
-                { selection: selectionLabelText },
-                `Search "${selectionLabelText}" in a New Window`
-              )
-            : contextMenuLabel(
-                'Selection Too Long',
-                { count: SEARCH_CHAR_LIMIT },
-                `"${selectionLabelText}" is too long for search (> ${SEARCH_CHAR_LIMIT} chars)`
-              ),
+          label: searchLabel('Search Selection in New Window', 'Window'),
           enabled: textShortEnoughForSearch,
-          visible: (
-            !isInAppUrl &&
-            !parameters.isEditable &&
-            (parameters.linkURL != null && !parameters.linkURL.includes(parameters.selectionText) && !(/(\d{1,2}:)*\d{1,2}:\d{2}/.test(parameters.linkText))) &&
-            selectionText.length > 0
-          ),
+          visible: canSearchSelection,
           click: () => {
             createWindow({
               replaceMainWindow: false,
@@ -578,11 +548,7 @@ function runApp() {
   // The icon pack of the tray menu and the taskbar's media buttons
   let menuIconPack = settingDefault('iconPack')
   const ozonePlatform = app.commandLine.getSwitchValue('ozone-platform')
-  const isWaylandPlatform = detectWaylandPlatform({
-    platform: process.platform,
-    ozonePlatform,
-    environment: process.env,
-  })
+  const isWaylandPlatform = detectWaylandPlatform({ platform: process.platform, ozonePlatform })
   const monitorsKdeWaylandWindowState = shouldMonitorKdeWaylandWindowState({
     platform: process.platform,
     ozonePlatform,
@@ -906,34 +872,18 @@ function runApp() {
     app.commandLine.appendSwitch('disable-http-cache')
   }
 
-  if (process.platform === 'linux') {
-    const middleClickAutoscrollFeature = 'MiddleClickAutoscroll'
-    const enabledBlinkFeatures = app.commandLine.getSwitchValue('enable-blink-features')
-      .split(',')
-      .filter(Boolean)
-
-    if (!enabledBlinkFeatures.includes(middleClickAutoscrollFeature)) {
-      app.commandLine.appendSwitch('enable-blink-features', [
-        ...enabledBlinkFeatures,
-        middleClickAutoscrollFeature
-      ].join(','))
-    }
+  /** Adds a feature to those the switch already lists, such as from the command line. */
+  const addFeature = (switchName, feature) => {
+    const features = app.commandLine.getSwitchValue(switchName).split(',').filter(Boolean)
+    if (!features.includes(feature)) app.commandLine.appendSwitch(switchName, [...features, feature].join(','))
   }
+
+  if (process.platform === 'linux') addFeature('enable-blink-features', 'MiddleClickAutoscroll')
 
   // Electron patches the live caption button out of Chromium's video
   // Picture-in-Picture window, and with it the code that positions the mute
   // button next to it, so the mute button sits on top of the site icon.
-  const pictureInPictureMuteControlFeature = 'PictureInPictureMuteControl'
-  const disabledFeatures = app.commandLine.getSwitchValue('disable-features')
-    .split(',')
-    .filter(Boolean)
-
-  if (!disabledFeatures.includes(pictureInPictureMuteControlFeature)) {
-    app.commandLine.appendSwitch('disable-features', [
-      ...disabledFeatures,
-      pictureInPictureMuteControlFeature
-    ].join(','))
-  }
+  addFeature('disable-features', 'PictureInPictureMuteControl')
 
   const DISABLE_HARDWARE_ACCELERATION_PATH = `${userDataPath}/experiment-disable-hardware-acceleration`
   const disableHardwareAcceleration = existsSync(DISABLE_HARDWARE_ACCELERATION_PATH)
@@ -949,19 +899,11 @@ function runApp() {
       // would lose the launch when the pending quit closes it again.
       // AppImage cannot use Electron's relaunch on its FUSE mount.
       if (isQuitting && !process.env.APPIMAGE) {
-        // Retry scheduling once; later launch requests can retry if both fail.
-        for (let attempt = 0; attempt < 2 && !relaunchRequested; attempt++) {
-          try {
-            const scheduled = app.relaunch({
-              args: commandLine.slice(1),
-              execPath: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath
-            })
-            if (scheduled === false) throw new Error('Electron could not schedule the relaunch')
-            relaunchRequested = true
-          } catch (error) {
-            console.error('Failed to schedule app relaunch', error)
-          }
-        }
+        // If it fails, a later launch request tries again.
+        relaunchRequested ||= app.relaunch({
+          args: commandLine.slice(1),
+          execPath: process.env.PORTABLE_EXECUTABLE_FILE || process.execPath
+        }) !== false
         return
       }
 
@@ -1260,14 +1202,7 @@ function runApp() {
     const storyboardRequestIds = new Set()
     session.defaultSession.webRequest.onBeforeSendHeaders(onBeforeSendHeadersRequestFilter, (details, callback) => {
       // Capture the app's original Origin before the YouTube header adjustments.
-      let originalOrigin = null
-      for (const key in details.requestHeaders) {
-        if (key.length === 6 && key.toLowerCase() === 'origin') {
-          const val = details.requestHeaders[key]
-          originalOrigin = Array.isArray(val) ? val.join(', ') : val ?? null
-          break
-        }
-      }
+      const originalOrigin = readHeader(details.requestHeaders, 'origin')
       let { requestHeaders } = details
       const { url, webContents } = details
       const urlObj = new URL(url)
@@ -1465,8 +1400,7 @@ function runApp() {
       console.error('Failed to initialize live stream reminders', error)
     })
 
-    const rawStartupBehavior = startupSettings.get('startupBehavior')?.value
-    const startupBehavior = VALID_STARTUP_BEHAVIORS.has(rawStartupBehavior) ? rawStartupBehavior : DEFAULT_STARTUP_BEHAVIOR
+    const startupBehavior = startupSetting('startupBehavior')
     const shouldRestoreSession = startupBehavior !== 'emptySession'
     const savedSessionsReady = shouldRestoreSession
       ? loadAllTabSessions()
@@ -1494,22 +1428,16 @@ function runApp() {
         startupSettings
       })
     } else {
-      firstWindow = await createWindow({
-        sessionData: savedSessions[0],
-        loadInactiveTabsOnRestore: startupBehavior === 'loadAllTabs',
-        restoreTabLoadStateOnRestore: startupBehavior === 'restoreTabLoadState',
-        loadLandingPageOnRestore: startupBehavior === 'loadLandingPage',
-        startupSettings
-      })
-      for (let i = 1; i < savedSessions.length; i++) {
-        await createWindow({
-          replaceMainWindow: false,
-          sessionData: savedSessions[i],
+      for (const [index, sessionData] of savedSessions.entries()) {
+        const window = await createWindow({
+          replaceMainWindow: index === 0,
+          sessionData,
           loadInactiveTabsOnRestore: startupBehavior === 'loadAllTabs',
           restoreTabLoadStateOnRestore: startupBehavior === 'restoreTabLoadState',
           loadLandingPageOnRestore: startupBehavior === 'loadLandingPage',
           startupSettings
         })
+        firstWindow ??= window
       }
     }
     startupWindowsCreated = true
@@ -2824,19 +2752,26 @@ function runApp() {
     // Without tabs, Close Tab closes the window and Reload Tab reloads the page.
     // Hidden items would still take their shortcuts, so the others are left out.
     const tabsEnabled = TabManager.areTabsEnabled()
-    const reloadTabs = (_menuItem, browserWindow) => {
-      if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
-        const tabManager = TabManager.getForWindow(browserWindow.id)
-        if (tabManager) {
-          const tabIds = tabManager.selectedTabIds.length > 1
-            ? tabManager.selectedTabIds
-            : [tabManager.activeTabId]
-          for (const tabId of tabIds) {
-            tabManager.requestReload(tabId)
-          }
-        }
-      }
+    /** @param {(tabManager: TabManager) => void} action */
+    const onTabManager = action => (_menuItem, browserWindow) => {
+      if (!browserWindow || appShortcutBlockedWindows.has(browserWindow)) return
+      const tabManager = TabManager.getForWindow(browserWindow.id)
+      if (tabManager) action(tabManager)
     }
+    const reloadTabs = onTabManager(tabManager => {
+      const tabIds = tabManager.selectedTabIds.length > 1
+        ? tabManager.selectedTabIds
+        : [tabManager.activeTabId]
+      for (const tabId of tabIds) {
+        tabManager.requestReload(tabId)
+      }
+    })
+    const switchTab = offset => onTabManager(tabManager => {
+      const tabIds = Array.from(tabManager.tabs.keys())
+      if (tabIds.length < 2) return
+      const currentIndex = tabIds.indexOf(tabManager.activeTabId)
+      tabManager.activateTab(tabIds[(currentIndex + offset + tabIds.length) % tabIds.length])
+    })
 
     const template = [
       ...process.platform === 'darwin'
@@ -3109,27 +3044,20 @@ function runApp() {
           tabsEnabled && {
             label: t('New Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEW_TAB),
-            click: (_menuItem, browserWindow) => {
-              if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
-                const tabManager = TabManager.getForWindow(browserWindow.id)
-                if (tabManager) {
-                  tabManager.createTabWithPreference({ makeActive: true }).catch(error => {
-                    console.error('Failed to create a new tab from the app menu:', error)
-                  })
-                }
-              }
-            }
+            click: onTabManager(tabManager => {
+              tabManager.createTabWithPreference({ makeActive: true }).catch(error => {
+                console.error('Failed to create a new tab from the app menu:', error)
+              })
+            })
           },
           tabsEnabled && {
             label: t('New Incognito Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEW_INCOGNITO_TAB),
-            click: (_menuItem, browserWindow) => {
-              if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
-                TabManager.getForWindow(browserWindow.id)?.createTabWithPreference({ makeActive: true, isIncognito: true }).catch(error => {
-                  console.error('Failed to create an incognito tab from the app menu:', error)
-                })
-              }
-            }
+            click: onTabManager(tabManager => {
+              tabManager.createTabWithPreference({ makeActive: true, isIncognito: true }).catch(error => {
+                console.error('Failed to create an incognito tab from the app menu:', error)
+              })
+            })
           },
           {
             label: t('Close Tab'),
@@ -3173,45 +3101,18 @@ function runApp() {
           tabsEnabled && {
             label: t('Context Menu.Reopen Closed Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.RESTORE_CLOSED_TAB),
-            click: (_menuItem, browserWindow) => {
-              if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
-                const tabManager = TabManager.getForWindow(browserWindow.id)
-                if (tabManager) {
-                  tabManager.restoreClosedTab()
-                }
-              }
-            }
+            click: onTabManager(tabManager => tabManager.restoreClosedTab())
           },
           tabsEnabled && { type: 'separator' },
           tabsEnabled && {
             label: t('App Menu.Next Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.NEXT_TAB),
-            click: (_menuItem, browserWindow) => {
-              if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
-                const tabManager = TabManager.getForWindow(browserWindow.id)
-                if (tabManager && tabManager.tabs.size > 1) {
-                  const tabIds = Array.from(tabManager.tabs.keys())
-                  const currentIndex = tabIds.indexOf(tabManager.activeTabId)
-                  const nextIndex = (currentIndex + 1) % tabIds.length
-                  tabManager.activateTab(tabIds[nextIndex])
-                }
-              }
-            }
+            click: switchTab(1)
           },
           tabsEnabled && {
             label: t('App Menu.Previous Tab'),
             accelerator: getElectronAccelerator(keyboardShortcuts.APP.GENERAL.PREV_TAB),
-            click: (_menuItem, browserWindow) => {
-              if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
-                const tabManager = TabManager.getForWindow(browserWindow.id)
-                if (tabManager && tabManager.tabs.size > 1) {
-                  const tabIds = Array.from(tabManager.tabs.keys())
-                  const currentIndex = tabIds.indexOf(tabManager.activeTabId)
-                  const prevIndex = (currentIndex - 1 + tabIds.length) % tabIds.length
-                  tabManager.activateTab(tabIds[prevIndex])
-                }
-              }
-            }
+            click: switchTab(-1)
           }
         ].filter((v) => v !== false)
       },

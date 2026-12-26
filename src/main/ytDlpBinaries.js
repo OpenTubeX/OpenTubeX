@@ -1039,19 +1039,6 @@ async function getYtDlpInfo(resolved, signal) {
 }
 
 /**
- * @param {{ ytDlpSource: 'system' | 'managed', ffmpegSource: 'system' | 'managed' } | undefined} options
- * @param {number} windowId
- * @returns {string}
- */
-function getInfoProbeKey(options, windowId) {
-  if (options === undefined) {
-    return 'startup'
-  }
-
-  return `${windowId}:${options.ytDlpSource}:${options.ffmpegSource}`
-}
-
-/**
  * System sources probe the saved paths, never paths from the renderer.
  * @param {import('electron').IpcMainInvokeEvent} event
  * @param {{ ytDlpSource: 'system' | 'managed', ffmpegSource: 'system' | 'managed' } | undefined} [options]
@@ -1081,7 +1068,7 @@ export async function handleYtDlpGetInfo(event, options) {
   // Abort superseded probes for this key (e.g. repeated path changes) so the longer
   // PyInstaller cold-start timeout cannot accumulate children. System vs managed
   // and other windows' settings use different keys and stay concurrent.
-  const probeKey = getInfoProbeKey(options, event.sender.id)
+  const probeKey = options === undefined ? 'startup' : `${event.sender.id}:${options.ytDlpSource}:${options.ffmpegSource}`
   const signal = takeGetInfoAbortSignal(probeKey)
 
   try {

@@ -10,7 +10,8 @@ import { discoverDlnaDevices, startDlnaCast, stopDlnaCast, hasDlnaCastFailed, ge
 import { isInvidiousInstanceUrl } from './invidiousAuthorization'
 import { getMainTranslator } from './mainTranslator'
 import { handleTrusted, isTrustedSender, onTrusted } from './ipc'
-import { getDlnaFfmpegExecutable, getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders } from './ytDlp'
+import { getDlnaFfmpegExecutable } from './ytDlpBinaries'
+import { getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders } from './ytDlpExternalStreams'
 
 /**
  * Registers the Google Cast, FCast and DLNA handlers. Only a focused OpenTubeX window

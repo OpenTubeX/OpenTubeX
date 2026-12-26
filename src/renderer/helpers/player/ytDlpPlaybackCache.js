@@ -184,17 +184,8 @@ export class YtDlpPlaybackSourceCache {
    */
   getUsableEntry(videoId, cacheKey) {
     const entry = this.sources.get(videoId)
-    const expiryTime = entry?.source.expiryDate instanceof Date
-      ? entry.source.expiryDate.getTime()
-      : NaN
 
-    if (
-      entry === undefined ||
-      entry.cacheKey !== cacheKey ||
-      entry.source.incomplete ||
-      !Number.isFinite(expiryTime) ||
-      this.now() >= expiryTime - this.expiryMarginMs
-    ) {
+    if (entry?.cacheKey !== cacheKey || !isYtDlpPlaybackSourceCacheable(entry.source, this.now(), this.expiryMarginMs)) {
       this.sources.delete(videoId)
       return null
     }

@@ -436,8 +436,8 @@ const ytDlpFfmpegPath = computed(() => store.getters.getYtDlpFfmpegPath)
 
 const externalSoftwareUpdateMode = useSetting('externalSoftwareUpdateMode')
 
-/** @typedef {import('../../../../main/ytDlp').YtDlpBinaryInfo} BinaryInfo */
-/** @typedef {import('../../../../main/ytDlp').YtDlpInfo} YtDlpInfo */
+/** @typedef {import('../../../../main/ytDlpBinaries').YtDlpBinaryInfo} BinaryInfo */
+/** @typedef {import('../../../../main/ytDlpBinaries').YtDlpInfo} YtDlpInfo */
 
 /** @type {import('vue').Ref<{
  *   ytDlp: {
@@ -528,7 +528,7 @@ async function getBinariesInfo(options) {
   } catch (error) {
     console.error('Checking the yt-dlp, FFmpeg, and FFprobe binaries failed', error)
 
-    /** @type {import('../../../../main/ytDlp').YtDlpBinaryInfo} */
+    /** @type {import('../../../../main/ytDlpBinaries').YtDlpBinaryInfo} */
     const unavailable = { source: options.ytDlpSource, available: false, version: null }
 
     const unavailableFfmpegTool = { ...unavailable, source: options.ffmpegSource }

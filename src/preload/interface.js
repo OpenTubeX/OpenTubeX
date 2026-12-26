@@ -217,15 +217,6 @@ function createCastInterface(protocol) {
 }
 
 const subscribeToYtDlpBinaryDownloadProgress = sharedSubscription(IpcChannels.YT_DLP_BINARY_DOWNLOAD_PROGRESS)
-const subscribeToYtDlpBinaryUpdated = sharedSubscription(IpcChannels.YT_DLP_BINARY_UPDATED)
-// Video lists subscribe once per row
-const subscribeToLiveReminderUpdated = sharedSubscription(IpcChannels.LIVE_REMINDER_UPDATED)
-const subscribeToIpBlockRecoveryScriptStarted = sharedSubscription(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_STARTED)
-const subscribeToIpBlockRecoveryScriptFinished = sharedSubscription(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED)
-const subscribeToVideoMetadataCacheCleared = sharedSubscription(IpcChannels.VIDEO_METADATA_CACHE_CLEARED)
-// Every player subscribes to these
-const subscribeToWindowMinimizedState = sharedSubscription(IpcChannels.WINDOW_MINIMIZED_STATE)
-const subscribeToWindowFocusedState = sharedSubscription(IpcChannels.WINDOW_FOCUSED_STATE)
 
 export default {
   /**
@@ -594,7 +585,8 @@ export default {
    * @param {(minimized: boolean) => void} handler
    * @returns {() => void} unsubscribe
    */
-  handleWindowMinimizedState: subscribeToWindowMinimizedState,
+  // Every player subscribes to this and the focused state
+  handleWindowMinimizedState: sharedSubscription(IpcChannels.WINDOW_MINIMIZED_STATE),
 
   /**
    * Listen for native window focus changes, which are more reliable than DOM
@@ -602,7 +594,7 @@ export default {
    * @param {(focused: boolean) => void} handler
    * @returns {() => void} unsubscribe
    */
-  handleWindowFocusedState: subscribeToWindowFocusedState,
+  handleWindowFocusedState: sharedSubscription(IpcChannels.WINDOW_FOCUSED_STATE),
 
   /**
    * @param {string} key
@@ -740,14 +732,14 @@ export default {
    * @param {() => void} handler
    * @returns {() => void}
    */
-  onIpBlockRecoveryScriptStarted: subscribeToIpBlockRecoveryScriptStarted,
+  onIpBlockRecoveryScriptStarted: sharedSubscription(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_STARTED),
 
   /**
    * Runs after every IP block recovery run, which may have changed the IP address.
    * @param {() => void} handler
    * @returns {() => void}
    */
-  onIpBlockRecoveryScriptFinished: subscribeToIpBlockRecoveryScriptFinished,
+  onIpBlockRecoveryScriptFinished: sharedSubscription(IpcChannels.IP_BLOCK_RECOVERY_SCRIPT_FINISHED),
 
   relaunch: () => {
     ipcRenderer.send(IpcChannels.RELAUNCH_REQUEST)
@@ -790,7 +782,7 @@ export default {
   fcast: createCastInterface('fcast'),
 
   /**
-   * @param {import('../main/ytDlp').YtDlpDownloadPayload} payload
+   * @param {import('../main/ytDlpDownloads').YtDlpDownloadPayload} payload
    * @param {number} [retryDownloadId]
    * @returns {Promise<{ id: number } | { error: string } | { skipped: string } | null>}
    */
@@ -820,7 +812,7 @@ export default {
   },
 
   /**
-   * @param {'pause-all' | 'resume-all' | 'retry-all' | 'refresh'} action
+   * @param {'pause-all' | 'resume-all' | 'retry-all'} action
    */
   ytDlpQueueAction: (action) => {
     return ipcRenderer.invoke(IpcChannels.YT_DLP_QUEUE_ACTION, action)
@@ -880,7 +872,7 @@ export default {
   },
 
   /**
-   * @param {(status: import('../main/ytDlp').YtDlpDownloadStatus) => void} handler
+   * @param {(status: import('../main/ytDlpDownloads').YtDlpDownloadStatus) => void} handler
    * @returns {() => void}
    */
   handleYtDlpDownloadStatus: handler => subscribe(IpcChannels.YT_DLP_DOWNLOAD_STATUS, handler),
@@ -931,9 +923,9 @@ export default {
    *   ffmpegSource: 'system' | 'managed'
    * } | undefined} [options]
    * @returns {Promise<{
-   *   ytDlp: import('../main/ytDlp').YtDlpInfo,
-   *   ffmpeg: import('../main/ytDlp').YtDlpBinaryInfo,
-   *   ffprobe: import('../main/ytDlp').YtDlpBinaryInfo
+   *   ytDlp: import('../main/ytDlpBinaries').YtDlpInfo,
+   *   ffmpeg: import('../main/ytDlpBinaries').YtDlpBinaryInfo,
+   *   ffprobe: import('../main/ytDlpBinaries').YtDlpBinaryInfo
    * } | null>}
    */
   ytDlpGetInfo: (options) => {
@@ -950,7 +942,7 @@ export default {
    * @param {boolean} [liveFromStart]
    * @param {boolean} [preferHls]
    * @param {boolean} [forDownload] lists YouTube's subtitles under the codes a download selects
-   * @returns {Promise<import('../main/ytDlp').YtDlpPlaybackInfo | { error: string } | null>}
+   * @returns {Promise<import('../main/ytDlpPlayback').YtDlpPlaybackInfo | { error: string } | null>}
    */
   ytDlpGetPlaybackInfo: (videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false, forDownload = false) => {
     return ipcRenderer.invoke(
@@ -1001,7 +993,7 @@ export default {
 
   /**
    * @param {string} currentVideoId
-   * @returns {Promise<import('../main/ytDlp').YtDlpRecommendation[] | { error: string } | null>}
+   * @returns {Promise<import('../main/ytDlpPlayback').YtDlpRecommendation[] | { error: string } | null>}
    */
   ytDlpGetRecommendations: (currentVideoId) => {
     return ipcRenderer.invoke(IpcChannels.YT_DLP_GET_RECOMMENDATIONS, currentVideoId)
@@ -1091,7 +1083,7 @@ export default {
    * @param {() => void} handler
    * @returns {() => void}
    */
-  addYtDlpBinaryUpdatedListener: subscribeToYtDlpBinaryUpdated,
+  addYtDlpBinaryUpdatedListener: sharedSubscription(IpcChannels.YT_DLP_BINARY_UPDATED),
 
   /**
    * @param {number} factor
@@ -1212,13 +1204,7 @@ export default {
    * @returns {() => void}
    */
   handleOpenUrl: (handler) => {
-    const unsubscribe = subscribe(IpcChannels.OPEN_URL, payload => {
-      if (typeof payload === 'string') {
-        handler(payload)
-      } else {
-        handler(payload?.url, payload?.tabId)
-      }
-    })
+    const unsubscribe = subscribe(IpcChannels.OPEN_URL, ({ url, tabId }) => handler(url, tabId))
     ipcRenderer.send(IpcChannels.APP_READY)
     return unsubscribe
   },
@@ -1265,7 +1251,8 @@ export default {
      * @param {(videoId: string, scheduled: boolean) => void} handler
      * @returns {() => void}
      */
-    onUpdated: subscribeToLiveReminderUpdated
+    // Video lists subscribe once per row
+    onUpdated: sharedSubscription(IpcChannels.LIVE_REMINDER_UPDATED)
   },
 
   notificationHistory: {
@@ -1356,7 +1343,7 @@ export default {
      * @param {() => void} handler
      * @returns {() => void}
      */
-    onCleared: subscribeToVideoMetadataCacheCleared
+    onCleared: sharedSubscription(IpcChannels.VIDEO_METADATA_CACHE_CLEARED)
   },
 
   removedVideos: {
