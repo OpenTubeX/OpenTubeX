@@ -337,7 +337,7 @@ test('reopening the casting menu refreshes each receiver list once per opening',
 })
 
 test('the casting device list clamps themed scrolling', { tag: '@scale' }, async ({ app, page, uiScale }) => {
-  const watch = await openCastVideo(app, page)
+  await openCastVideo(app, page)
   await mockDlna(app)
   await app.electronApp.evaluate(({ ipcMain }) => {
     globalThis.castDevices = Array.from({ length: 40 }, (_, index) => ({ id: `tv-${index}`, name: `Google TV ${index}` }))
@@ -374,7 +374,7 @@ test('the casting device list clamps themed scrolling', { tag: '@scale' }, async
   await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
   await app.electronApp.evaluate(() => { globalThis.castDevices = [{ id: 'test-tv', name: 'Test TV' }] })
   // Rediscovery replaces the long list while the menu is still open.
-  await watch.evaluate(vm => vm.$refs.chromecast.$refs.googleCast.refreshDevices())
+  await castMenu(page).getByRole('button', { name: 'Refresh', exact: true }).click()
   await expect(castMenu(page).getByRole('button', { name: 'Test TV', exact: true })).toBeVisible()
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
   await expect(scrollbar).toHaveClass(/os-scrollbar-unusable/)
