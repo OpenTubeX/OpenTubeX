@@ -1649,11 +1649,8 @@ const unseenVideo = useUnseenVideo({
 
 const networkQuality = useNetworkQualityLimit({
   ...playerContext,
-  captionTracks,
   activeLegacyFormat,
   getActiveVariantQuality: (...args) => qualitySelection.getActiveVariantQuality(...args),
-  setRestoreCaptionIndex: value => playbackSource.setRestoreCaptionIndex(value),
-  setRestoreCaptionTranslation: value => playbackSource.setRestoreCaptionTranslation(value),
   setDashQuality: (...args) => qualitySelection.setDashQuality(...args),
   videoUnseen: unseenVideo.videoUnseen,
 })
@@ -1930,9 +1927,7 @@ const controlPanelLayout = useAdaptiveControlPanelLayout({
   container,
   events,
   isActiveTab: autoPictureInPicture.isActiveTab,
-  scrollMiniPlayerActive: scrollMiniPlayer.scrollMiniPlayerActive,
-  scrollMiniPlayerAnimating: scrollMiniPlayer.scrollMiniPlayerAnimating,
-  scrollMiniPlayerDragStyle: scrollMiniPlayer.scrollMiniPlayerDragStyle,
+  scrollMiniPlayerEngaged: scrollMiniPlayer.scrollMiniPlayerEngaged,
 })
 
 // The page reserves room below its content for the bar (mirrors the template's classes).
@@ -2147,9 +2142,6 @@ const pictureInPicture = usePlayerPictureInPicture({
 })
 const { handleEnterPictureInPicture, handleLeavePictureInPicture } = pictureInPicture
 
-/** @type {AbortController | undefined} */
-let foregroundLoadAbortController
-
 const waitCountdown = useWaitCountdown({
   ...playerContext,
   playbackIntent,
@@ -2275,6 +2267,7 @@ const qualitySelection = useQualitySelection({
   getCurrentTime,
   handleError: (...args) => errors.handleError(...args),
   hasMultipleAudioTracks,
+  holdActiveCaption: () => playbackSource.holdActiveCaption(),
   loadPlaybackSource: (...args) => playbackSource.loadPlaybackSource(...args),
 })
 
@@ -2691,7 +2684,7 @@ onMounted(async () => {
   controls.addEventListener('uiupdated', controlsSetup.addUICustomizations)
   controls.addEventListener('timeandseekrangeupdated', () => {
     liveEdge.updateAtLiveEdge()
-    if (scrollMiniPlayer.scrollMiniPlayerActive.value || scrollMiniPlayer.scrollMiniPlayerAnimating.value || scrollMiniPlayer.scrollMiniPlayerDragStyle.value) {
+    if (scrollMiniPlayer.scrollMiniPlayerEngaged.value) {
       scrollMiniPlayer.updateMobileMiniBarProgress()
     }
   })
@@ -2794,8 +2787,6 @@ const playbackSource = usePlaybackSource({
   timestampNotes,
   waitCountdown,
   activeLegacyFormat,
-  getForegroundLoadAbortController: () => foregroundLoadAbortController,
-  setForegroundLoadAbortController: value => { foregroundLoadAbortController = value },
   getCurrentTime,
   hasMultipleAudioTracks,
   presentedOutsideTab,
@@ -3021,7 +3012,7 @@ function destroyPlayer(options = {}) {
 }
 
 async function destroyPlayerRuntime({ preservePoster = true } = {}) {
-  foregroundLoadAbortController?.abort()
+  playbackSource.abortForegroundLoad()
   requests.cancelPlayerRequestFilters()
   waitCountdown.clearSabrBackoffTimer()
   videoLoop.getRepeatStatsTracker()?.destroy()

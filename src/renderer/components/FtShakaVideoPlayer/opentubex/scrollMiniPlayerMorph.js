@@ -1,4 +1,12 @@
 /**
+ * @param {{ left: number, top: number, width: number, height: number }} rect
+ * @param {{ left: number, top: number }} origin
+ */
+export function getRelativeRect({ left, top, width, height }, origin) {
+  return { left: left - origin.left, top: top - origin.top, width, height }
+}
+
+/**
  * Measures and renders the morph between the inline player and the mobile mini
  * bar. The first frame fixes both layout boxes at a base geometry, later frames
  * only update transforms, clipping and opacity.
@@ -45,12 +53,7 @@ export function createMobileMiniMorph({ container, video, mobileMiniBarOverlay, 
         width: bounds.width,
         height: bounds.height
       },
-      video: {
-        left: videoBounds.left - bounds.left,
-        top: videoBounds.top - bounds.top,
-        width: videoBounds.width,
-        height: videoBounds.height
-      }
+      video: getRelativeRect(videoBounds, bounds)
     }
   }
 

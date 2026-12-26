@@ -290,6 +290,7 @@ test('destroying the player aborts SABR backoff before waiting for Shaka', async
       onMounted() {},
       store: { getters: {} },
       process: { env: { SUPPORTS_LOCAL_API: true } },
+      playbackSource: { __proto__: inert, abortForegroundLoad: () => calls.push('foreground') },
       requests: {
         __proto__: inert,
         getSabrStream: () => ({ cleanup: () => calls.push('sabr') }),
@@ -298,7 +299,6 @@ test('destroying the player aborts SABR backoff before waiting for Shaka', async
     },
     load: { shallow: true },
   })
-  bindings.foregroundLoadAbortController = { abort: () => calls.push('foreground') }
   bindings.ui = {
     getControls: () => null,
     async destroy() {

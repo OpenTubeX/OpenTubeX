@@ -10,18 +10,14 @@ import { isRendered } from '../../../helpers/rendered'
  *   container: import('vue').Ref<HTMLElement | null>,
  *   events: EventTarget,
  *   isActiveTab: import('vue').Ref<boolean>,
- *   scrollMiniPlayerActive: import('vue').Ref<boolean>,
- *   scrollMiniPlayerAnimating: import('vue').Ref<boolean>,
- *   scrollMiniPlayerDragStyle: import('vue').Ref<object | null>
+ *   scrollMiniPlayerEngaged: import('vue').ComputedRef<boolean>
  * }} options
  */
 export function useAdaptiveControlPanelLayout({
   container,
   events,
   isActiveTab,
-  scrollMiniPlayerActive,
-  scrollMiniPlayerAnimating,
-  scrollMiniPlayerDragStyle,
+  scrollMiniPlayerEngaged,
 }) {
   /** @type {ResizeObserver|null} */
   let controlPanelResizeObserver = null
@@ -58,6 +54,16 @@ export function useAdaptiveControlPanelLayout({
     'ft-controls-overflow-rotate',
     'ft-controls-overflow-marker'
   ]
+
+  // The control that a compact mode makes smaller or hides. The other modes compact the time display.
+  const compactedControls = {
+    'ft-controls-hide-highlight-label': '.ft-shaka-highlight-button:not(.ft-shaka-highlight-button-collapsed)',
+    'ft-controls-compact-chapters': '.ft-chapters-button',
+    'ft-controls-overflow-pip': '.shaka-pip-button',
+    'ft-controls-overflow-captions': '.caption-toggle-button',
+    'ft-controls-overflow-rotate': '.rotate-screen-button',
+    'ft-controls-overflow-marker': '.timestamp-marker-button',
+  }
 
   /**
    * How much wider the time display gets once the position has as many digits
@@ -157,24 +163,9 @@ export function useAdaptiveControlPanelLayout({
    * @param {string} compactClass
    */
   function compactClassAffectsVisibleControl(panel, compactClass) {
-    switch (compactClass) {
-      case 'ft-controls-hide-highlight-label':
-        return panel.querySelector(':scope > .ft-shaka-highlight-button:not(.shaka-hidden, .ft-shaka-highlight-button-collapsed)') !== null
-      case 'ft-controls-compact-chapters':
-        return panel.querySelector(':scope > .ft-chapters-button:not(.shaka-hidden)') !== null
-      case 'ft-controls-stack-times':
-        return true
-      case 'ft-controls-overflow-pip':
-        return usesMobilePlayer && panel.querySelector(':scope > .shaka-pip-button:not(.shaka-hidden)') !== null
-      case 'ft-controls-overflow-captions':
-        return usesMobilePlayer && panel.querySelector(':scope > .caption-toggle-button:not(.shaka-hidden)') !== null
-      case 'ft-controls-overflow-rotate':
-        return usesMobilePlayer && panel.querySelector(':scope > .rotate-screen-button:not(.shaka-hidden)') !== null
-      case 'ft-controls-overflow-marker':
-        return usesMobilePlayer && panel.querySelector(':scope > .timestamp-marker-button:not(.shaka-hidden)') !== null
-      default:
-        return true
-    }
+    if (compactClass.startsWith('ft-controls-overflow-') && !usesMobilePlayer) return false
+    const control = compactedControls[compactClass]
+    return !control || panel.querySelector(`:scope > ${control}:not(.shaka-hidden)`) !== null
   }
 
   /**
@@ -244,31 +235,38 @@ export function useAdaptiveControlPanelLayout({
       .filter(([, hidden]) => !hidden)
       .map(([button]) => button)
 
-    const rightGlass = controlPanel.querySelector(':scope > .ft-right-control-glass')
-    let glassGeometry = null
-    if (rightGlass instanceof HTMLElement && visibleRightButtons.length > 0) {
-      const panelBounds = controlPanel.getBoundingClientRect()
-      const firstBounds = visibleRightButtons[0].getBoundingClientRect()
-      const lastBounds = visibleRightButtons[visibleRightButtons.length - 1].getBoundingClientRect()
-      const scale = controlPanel.clientWidth > 0 ? panelBounds.width / controlPanel.clientWidth : 1
-      glassGeometry = {
-        left: `${(firstBounds.left - panelBounds.left) / scale}px`,
-        width: `${(lastBounds.right - firstBounds.left) / scale}px`
-      }
-    }
+    const glassGeometry = measureRightGlass(controlPanel, visibleRightButtons)
 
     for (const [button, hidden] of buttonVisibility) {
       button.toggleAttribute('data-ft-control-hidden', hidden)
     }
-    if (rightGlass instanceof HTMLElement) {
-      if (glassGeometry) {
-        rightGlass.hidden = false
-        rightGlass.style.left = glassGeometry.left
-        rightGlass.style.width = glassGeometry.width
-      } else {
-        rightGlass.hidden = true
-      }
+    applyRightGlass(controlPanel, glassGeometry)
+  }
+
+  /**
+   * @param {HTMLElement} controlPanel
+   * @param {Element[]} buttons the visible buttons the glass covers
+   */
+  function measureRightGlass(controlPanel, buttons) {
+    if (buttons.length === 0) return null
+    const panelBounds = controlPanel.getBoundingClientRect()
+    const start = buttons[0].getBoundingClientRect().left
+    const scale = controlPanel.clientWidth > 0 ? panelBounds.width / controlPanel.clientWidth : 1
+    return {
+      left: `${(start - panelBounds.left) / scale}px`,
+      width: `${(buttons.at(-1).getBoundingClientRect().right - start) / scale}px`
     }
+  }
+
+  /**
+   * @param {HTMLElement} controlPanel
+   * @param {ReturnType<typeof measureRightGlass>} geometry
+   */
+  function applyRightGlass(controlPanel, geometry) {
+    const rightGlass = controlPanel.querySelector(':scope > .ft-right-control-glass')
+    if (!rightGlass) return
+    rightGlass.hidden = geometry === null
+    Object.assign(rightGlass.style, geometry)
   }
 
   /**
@@ -371,23 +369,8 @@ export function useAdaptiveControlPanelLayout({
 
   /** @param {HTMLElement} controlPanel */
   function updateRightControlGlass(controlPanel) {
-    const rightGlass = controlPanel.querySelector(':scope > .ft-right-control-glass')
-    if (rightGlass instanceof HTMLElement) {
-      const rightButtons = [...controlPanel.querySelectorAll(':scope > .shaka-spacer ~ button:not(.shaka-hidden)')]
-        .filter(button => button.getClientRects().length > 0)
-
-      if (rightButtons.length > 0) {
-        const panelBounds = controlPanel.getBoundingClientRect()
-        const firstBounds = rightButtons[0].getBoundingClientRect()
-        const lastBounds = rightButtons[rightButtons.length - 1].getBoundingClientRect()
-        const scale = controlPanel.clientWidth > 0 ? panelBounds.width / controlPanel.clientWidth : 1
-        rightGlass.hidden = false
-        rightGlass.style.left = `${(firstBounds.left - panelBounds.left) / scale}px`
-        rightGlass.style.width = `${(lastBounds.right - firstBounds.left) / scale}px`
-      } else {
-        rightGlass.hidden = true
-      }
-    }
+    applyRightGlass(controlPanel, measureRightGlass(controlPanel, [...controlPanel.querySelectorAll(':scope > .shaka-spacer ~ button')]
+      .filter(button => button.getClientRects().length > 0)))
   }
 
   /**
@@ -398,7 +381,7 @@ export function useAdaptiveControlPanelLayout({
     // Background tabs remain mounted but hidden. Do not let their control bars
     // enter a resize/mutation feedback loop or lay out the hidden tab.
     // The active-tab watcher schedules a fresh measurement when presented.
-    if (!isActiveTab.value || scrollMiniPlayerActive.value || scrollMiniPlayerAnimating.value || scrollMiniPlayerDragStyle.value) {
+    if (!isActiveTab.value || scrollMiniPlayerEngaged.value) {
       return
     }
 
@@ -420,7 +403,7 @@ export function useAdaptiveControlPanelLayout({
         controlPanelMeasurementPending = true
         return
       }
-      if (!scrollMiniPlayerActive.value && !scrollMiniPlayerAnimating.value && !scrollMiniPlayerDragStyle.value) {
+      if (!scrollMiniPlayerEngaged.value) {
         const measure = controlPanelMeasurementPending
         controlPanelMeasurementPending = false
         updateControlPanelLayout(controlPanel, measure)

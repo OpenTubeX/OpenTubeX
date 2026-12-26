@@ -515,11 +515,8 @@ export function useMobileFullscreenGestures({
     if (gesture.seeking) {
       const preview = mobileSeekPreview.value
       mobileSeekPreview.value = null
-      const container = getContainer()
-      if (container?.hasPointerCapture(event.pointerId)) container.releasePointerCapture(event.pointerId)
-      mobilePlayerSuppressClickUntil = performance.now() + 350
-      mobileSurfaceSuppressTouchEndUntil = performance.now() + 350
-      mobileControlSuppressClickUntil = performance.now() + 350
+      releaseGesturePointer(event.pointerId)
+      suppressFollowingEvents()
       event.preventDefault()
       event.stopImmediatePropagation()
       if (preview && isFullscreenActive() && isSeekSwipeEnabled()) seekToTime(preview.time)
@@ -542,11 +539,8 @@ export function useMobileFullscreenGestures({
         (gesture.dismissing || gesture.skipping ? MOBILE_DISMISS_TAP_SLOP : MOBILE_RESTORE_TAP_SLOP)
     if (restoreTap) suppressNextClick()
     if (gesture.minimizing || gesture.dismissing || gesture.skipping) {
-      const container = getContainer()
-      if (container?.hasPointerCapture(event.pointerId)) container.releasePointerCapture(event.pointerId)
-      mobilePlayerSuppressClickUntil = performance.now() + 350
-      mobileSurfaceSuppressTouchEndUntil = performance.now() + 350
-      mobileControlSuppressClickUntil = performance.now() + 350
+      releaseGesturePointer(event.pointerId)
+      suppressFollowingEvents()
       event.preventDefault()
       event.stopImmediatePropagation()
       if (restoreTap) {
@@ -571,12 +565,9 @@ export function useMobileFullscreenGestures({
     if (gesture.restoring) return false
     if (gesture.adjusting) {
       adjustments.finish()
-      const container = getContainer()
-      if (container?.hasPointerCapture(event.pointerId)) container.releasePointerCapture(event.pointerId)
-      mobilePlayerSuppressClickUntil = performance.now() + 350
-      mobileSurfaceSuppressTouchEndUntil = performance.now() + 350
+      releaseGesturePointer(event.pointerId)
+      suppressFollowingEvents()
       mobileAdjustmentTouchEnd = true
-      mobileControlSuppressClickUntil = performance.now() + 350
       event.preventDefault()
       event.stopImmediatePropagation()
       return true
@@ -597,19 +588,25 @@ export function useMobileFullscreenGestures({
       return true
     }
 
-    const container = getContainer()
-    if (container?.hasPointerCapture(event.pointerId)) {
-      container.releasePointerCapture(event.pointerId)
-    }
+    releaseGesturePointer(event.pointerId)
+    suppressFollowingEvents()
     event.preventDefault()
     event.stopPropagation()
-    mobilePlayerSuppressClickUntil = performance.now() + 350
-    mobileSurfaceSuppressTouchEndUntil = performance.now() + 350
-    mobileControlSuppressClickUntil = performance.now() + 350
 
     // The commit tick already confirmed a swipe released past the commit distance.
     settleMobileFullscreenGesture(swipeCommitted, gesture.fullscreen, !gesture.pastCommit)
     return true
+  }
+
+  /** @param {number} pointerId */
+  function releaseGesturePointer(pointerId) {
+    const container = getContainer()
+    if (container?.hasPointerCapture(pointerId)) container.releasePointerCapture(pointerId)
+  }
+
+  // Of the touch that made the gesture
+  function suppressFollowingEvents() {
+    mobilePlayerSuppressClickUntil = mobileSurfaceSuppressTouchEndUntil = mobileControlSuppressClickUntil = performance.now() + 350
   }
 
   // The tap's click may still follow and would land on the restored Watch page.
@@ -800,13 +797,9 @@ export function useMobileFullscreenGestures({
         adjustments.cancel()
         mobileAdjustmentTouchEnd = true
       }
-      mobilePlayerSuppressClickUntil = performance.now() + 350
-      mobileSurfaceSuppressTouchEndUntil = performance.now() + 350
-      mobileControlSuppressClickUntil = performance.now() + 350
+      suppressFollowingEvents()
     }
-    const container = getContainer()
-    const pointerId = mobileFullscreenGesture?.pointerId
-    if (pointerId !== undefined && container?.hasPointerCapture(pointerId)) container.releasePointerCapture(pointerId)
+    if (mobileFullscreenGesture) releaseGesturePointer(mobileFullscreenGesture.pointerId)
     mobileFullscreenGesture = null
     mobileSeekPreview.value = null
     if (mobileFullscreenSwiping.value) settleMobileFullscreenGesture(false, false)

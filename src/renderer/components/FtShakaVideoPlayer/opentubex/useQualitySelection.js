@@ -33,6 +33,7 @@ function getQualityFromDimensions(width, height) {
  *   getCurrentTime: () => any,
  *   handleError: (error: shaka.util.Error, context: string, details: object | null) => void,
  *   hasMultipleAudioTracks: import('vue').Ref<boolean>,
+ *   holdActiveCaption: () => boolean,
  *   loadPlaybackSource: (url: string, startTime: number | null, mimeType: string) => Promise<void>,
  * }} options
  */
@@ -54,6 +55,7 @@ export function useQualitySelection({
   getCurrentTime,
   handleError,
   hasMultipleAudioTracks,
+  holdActiveCaption,
   loadPlaybackSource,
 }) {
   /**
@@ -240,7 +242,7 @@ export function useQualitySelection({
 
       // A format switch already hid the captions
       if (keepsPlaybackState) {
-        networkQuality.holdActiveCaptionForLegacyReload()
+        holdActiveCaption()
       }
 
       activeLegacyFormat.value = event.detail.format

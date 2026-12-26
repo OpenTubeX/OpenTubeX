@@ -36,8 +36,6 @@ import { ErrorCategory, ErrorCode, ErrorSeverity } from './shakaEnums'
  *   timestampNotes: import('./useTimestampNotes').TimestampNotes,
  *   waitCountdown: import('./useWaitCountdown').WaitCountdown,
  *   activeLegacyFormat: import('vue').ShallowRef<object | null>,
- *   getForegroundLoadAbortController: () => AbortController | undefined,
- *   setForegroundLoadAbortController: (value: AbortController | undefined) => void,
  *   getCurrentTime: () => any,
  *   hasMultipleAudioTracks: import('vue').Ref<boolean>,
  *   presentedOutsideTab: import('vue').ComputedRef<boolean>,
@@ -81,8 +79,6 @@ export function usePlaybackSource({
   timestampNotes,
   waitCountdown,
   activeLegacyFormat,
-  getForegroundLoadAbortController,
-  setForegroundLoadAbortController,
   getCurrentTime,
   hasMultipleAudioTracks,
   presentedOutsideTab,
@@ -103,6 +99,26 @@ export function usePlaybackSource({
   let restoreCaptionIndex = props.playerHandoffState?.captionIndex ?? null
   // An auto-translation picked in the menu, which isn't in props.captions and has to be added again
   let restoreCaptionTranslation = null
+
+  /**
+   * Hides the active caption before a source reload, as Shaka and the browser keep showing it, and
+   * remembers it, including a translation that the reload removes, for once the new source loaded.
+   * @returns {boolean} whether a caption was active
+   */
+  function holdActiveCaption() {
+    const textTracks = getPlayer().getTextTracks()
+    const activeCaptionIndex = textTracks.findIndex(caption => caption.active)
+    if (activeCaptionIndex < 0) return false
+
+    const activeCaption = captionTracks.captionSources.get(getPlayer())?.get(textTracks[activeCaptionIndex].id)
+    restoreCaptionTranslation = activeCaption && !props.captions.some(caption => caption.id === activeCaption.id) &&
+      props.captionTranslations.some(caption => caption.id === activeCaption.id)
+      ? activeCaption
+      : null
+    restoreCaptionIndex = activeCaptionIndex
+    getPlayer().selectTextTrack(null, false)
+    return true
+  }
 
   // The channel's subtitles state is more specific than the global default, so it wins
   const enableSubtitlesInitially = getSavedChannelSubtitlesState() ?? store.getters.getEnableSubtitlesByDefault
@@ -129,6 +145,8 @@ export function usePlaybackSource({
    */
   let pendingSourceLoad = null
   let sourceLoadRequests = 0
+  /** @type {AbortController | null} */
+  let foregroundLoadAbortController = null
 
   /** Ends a src= load that waits for its file, so that another source can replace it. */
   async function interruptPendingSourceLoad() {
@@ -144,7 +162,7 @@ export function usePlaybackSource({
    * @param {string} mimeType
    */
   async function loadPlaybackSource(url, startTime, mimeType) {
-    getForegroundLoadAbortController()?.abort()
+    foregroundLoadAbortController?.abort()
     const loadingPlayer = getPlayer()
     const mediaElement = video.value
     const request = ++sourceLoadRequests
@@ -165,14 +183,14 @@ export function usePlaybackSource({
       if (getAndroidAppActive() !== true && !tabMediaCoordinator.holdsPlaybackService(mediaTabId)) {
         const controller = new AbortController()
         const generation = formatSwitchGeneration
-        setForegroundLoadAbortController(controller)
+        foregroundLoadAbortController = controller
         while (getAndroidAppActive() !== true) {
           const activityState = getAndroidAppActive()
           if (activityState === false && !store.getters.getContinuePlaybackWhenScreenIsLocked) break
           await waitForAndroidAppState(controller.signal, activityState)
           if (controller.signal.aborted) return
         }
-        if (getForegroundLoadAbortController() === controller) setForegroundLoadAbortController(undefined)
+        if (foregroundLoadAbortController === controller) foregroundLoadAbortController = null
         if (controller.signal.aborted || loadingPlayer !== getPlayer() || generation !== formatSwitchGeneration) return
       }
       const continuesHidden = store.getters.getContinuePlaybackWhenScreenIsLocked
@@ -625,7 +643,7 @@ export function usePlaybackSource({
       recoverySourceSwitch = false
       if (props.autoplayRequested && newSourceKey !== oldSourceKey && !recovery) restartedSourceKey = newSourceKey
       const queuedSourceSwitch = packetRestart === null && props.autoplayRequested && newSourceKey === restartedSourceKey
-      getForegroundLoadAbortController()?.abort()
+      foregroundLoadAbortController?.abort()
       const isCurrentFormatSwitch = () => generation === formatSwitchGeneration
       errors.setIgnoreErrors(true)
 
@@ -668,10 +686,6 @@ export function usePlaybackSource({
         const activeVariant = oldFormat === 'legacy'
           ? undefined
           : getPlayer().getVariantTracks().find(track => track.active)
-        const activeCaptionIndex = getPlayer().getTextTracks().findIndex(caption => caption.active)
-        const activeCaption = activeCaptionIndex >= 0
-          ? captionTracks.captionSources.get(getPlayer())?.get(getPlayer().getTextTracks()[activeCaptionIndex].id)
-          : undefined
 
         // The quality that plays while nobody sees the video isn't one to return to. The
         // format has changed by now, so this asks about the source that is being replaced.
@@ -715,17 +729,8 @@ export function usePlaybackSource({
           video_.pause()
         }
 
-        restoreCaptionTranslation = activeCaption && !props.captions.some(caption => caption.id === activeCaption.id) &&
-          props.captionTranslations.some(caption => caption.id === activeCaption.id)
-          ? activeCaption
-          : null
-        if (activeCaptionIndex >= 0) {
-          restoreCaptionIndex = activeCaptionIndex
-
-          // hide captions before switching as shaka/the browser doesn't clean up the displayed captions
-          // when switching away from the legacy formats
-          getPlayer().selectTextTrack(null, false)
-        } else {
+        if (!holdActiveCaption()) {
+          restoreCaptionTranslation = null
           restoreCaptionIndex = null
         }
 
@@ -877,7 +882,8 @@ export function usePlaybackSource({
   return {
     getRestoreCaptionIndex: () => restoreCaptionIndex,
     setRestoreCaptionIndex: value => { restoreCaptionIndex = value },
-    setRestoreCaptionTranslation: value => { restoreCaptionTranslation = value },
+    holdActiveCaption,
+    abortForegroundLoad: () => foregroundLoadAbortController?.abort(),
     loadPlaybackSource,
     performFirstLoad,
     getLoadGeneration: () => loadGeneration,
