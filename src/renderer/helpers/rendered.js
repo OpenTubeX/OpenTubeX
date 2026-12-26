@@ -3,23 +3,19 @@
 // subtree. A backport made a debug check fatal there, see
 // https://github.com/electron/electron/issues/56405. Give the range an upper
 // bound once a release fixes it.
-const FIRST_CRASHING_ELECTRON = { 43: [10, 0, Infinity], 44: [13, 2, Infinity], 45: [8, 1, Infinity], 46: [0, 0, 5] }
+const FIRST_CRASHING_ELECTRON = { 43: [10, 0], 44: [13, 2], 45: [8, 1] }
 
 /**
- * @param {string | undefined} version Electron version, such as 45.8.2 or 46.0.0-beta.5
+ * @param {string | undefined} version Electron version, such as 45.8.2
  * @returns {boolean}
  */
-export function crashesOnContentVisibility(version) {
-  const match = version?.match(/^(\d+)\.(\d+)\.(\d+)(?:-(alpha|beta)\.(\d+))?/)
+function crashesOnContentVisibility(version) {
+  const match = version?.match(/^(\d+)\.(\d+)\.(\d+)/)
   if (!match) return false
-  const [major, minor, patch] = match.slice(1, 4).map(Number)
+  const [major, minor, patch] = match.slice(1).map(Number)
   const first = FIRST_CRASHING_ELECTRON[major]
-  if (!first) return major > 46
-  // A release follows its prereleases, alphas precede betas.
-  const prerelease = match[4] === undefined ? Infinity : match[4] === 'alpha' ? -1 : Number(match[5])
-  const current = [minor, patch, prerelease]
-  const index = current.findIndex((part, i) => part !== first[i])
-  return index === -1 || current[index] > first[index]
+  if (!first) return major > 45
+  return minor > first[0] || (minor === first[0] && patch >= first[1])
 }
 
 /**
