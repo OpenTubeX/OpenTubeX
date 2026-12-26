@@ -201,9 +201,7 @@
 }
 
 .shortsReplayIcon {
-  inline-size: 24px;
-  block-size: 24px;
-  fill: currentcolor;
+  font-size: 24px;
 }
 
 .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) .shortsTopControls {
