@@ -58,7 +58,6 @@
         :key="uuid"
         class="skippedSegment"
         :class="{ editing: sponsorBlockToastEditingUuid === uuid }"
-        @click.stop
         @mouseenter="pauseSponsorBlockToastCountdown(uuid)"
         @mouseleave="resumeSponsorBlockToastCountdown(uuid)"
         @focusin="pauseSponsorBlockToastCountdown(uuid)"
@@ -128,28 +127,15 @@
           class="skippedSegmentActions"
         >
           <button
-            v-if="unskipped"
             class="unskipButton"
-            :title="getSponsorBlockToastActionLabel(true, uuid)"
-            @click.stop.prevent="redoSkipSponsorBlockSegment(uuid)"
+            :title="getSponsorBlockToastActionLabel(unskipped, uuid)"
+            @click.stop.prevent="unskipped ? redoSkipSponsorBlockSegment(uuid) : unskipSponsorBlockSegment(uuid)"
           >
             <ft-icon
-              :icon="getSponsorBlockActionIcon('unskipped', uuid)"
+              :icon="getSponsorBlockActionIcon(unskipped ? 'unskipped' : 'skipped', uuid)"
               aria-hidden="true"
             />
-            {{ getSponsorBlockToastActionLabel(true, uuid) }}
-          </button>
-          <button
-            v-else
-            class="unskipButton"
-            :title="getSponsorBlockToastActionLabel(false, uuid)"
-            @click.stop.prevent="unskipSponsorBlockSegment(uuid)"
-          >
-            <ft-icon
-              :icon="getSponsorBlockActionIcon('skipped', uuid)"
-              aria-hidden="true"
-            />
-            {{ getSponsorBlockToastActionLabel(false, uuid) }}
+            {{ getSponsorBlockToastActionLabel(unskipped, uuid) }}
           </button>
         </div>
       </div>

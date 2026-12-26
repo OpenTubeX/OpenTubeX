@@ -30,7 +30,6 @@ export function useSponsorBlockSegments({
   emit,
   t,
   locale,
-  events,
   container,
   video,
   isLive,
@@ -170,7 +169,7 @@ export function useSponsorBlockSegments({
    * }[]}
    */
   let sponsorBlockSegments = []
-  let sponsorBlockLoadedVideoId = null
+  let sponsorBlockSegmentsLoaded = false
   let sponsorBlockRequestGeneration = 0
   let sponsorBlockAverageVideoDuration = 0
 
@@ -187,7 +186,6 @@ export function useSponsorBlockSegments({
     },
     container,
     emit,
-    events,
     getPlayer: () => getPlayer(),
     getRequestGeneration: () => sponsorBlockRequestGeneration,
     getSegments: () => sponsorBlockSegments,
@@ -237,7 +235,6 @@ export function useSponsorBlockSegments({
     sponsorBlockCurrentTime,
     sponsorBlockDismissedPromptSegments,
     sponsorBlockDoNotSkipSegments,
-    sponsorBlockEnableSubmission,
     sponsorBlockInfoLoading,
     sponsorBlockInfoOpen,
     sponsorBlockInfoSegments,
@@ -254,15 +251,13 @@ export function useSponsorBlockSegments({
     loadSponsorBlockDrafts,
     sponsorBlockCompleteDraftSegments,
     sponsorBlockDraftSegmentsByVideoId,
-    sponsorBlockSubmissionVisibleButtons,
-    updateSponsorBlockSubmissionState,
+    sponsorBlockEnableSubmission,
   } = sponsorBlockSubmission
 
   async function setupSponsorBlock() {
-    const videoId = props.videoId
     const generation = ++sponsorBlockRequestGeneration
-    const isCurrentRequest = () => generation === sponsorBlockRequestGeneration && videoId === props.videoId
-    sponsorBlockLoadedVideoId = null
+    const isCurrentRequest = () => generation === sponsorBlockRequestGeneration
+    sponsorBlockSegmentsLoaded = false
     let segments
     let averageDuration = 0
     let refetchWhenNotFound = false
@@ -275,12 +270,12 @@ export function useSponsorBlockSegments({
     emitSponsorBlockInfoState()
     try {
       ({ segments, averageDuration } = await getSponsorBlockSegments(
-        videoId,
+        props.videoId,
         SPONSORBLOCK_INFO_CATEGORIES,
         SPONSORBLOCK_INFO_ACTION_TYPES
       ))
       if (!isCurrentRequest()) return
-      sponsorBlockLoadedVideoId = videoId
+      sponsorBlockSegmentsLoaded = true
       refetchWhenNotFound = segments.length === 0
     } catch (e) {
       if (!isCurrentRequest()) return
@@ -434,10 +429,6 @@ export function useSponsorBlockSegments({
     return Math.max(targetTime, Math.min(clampedTime, currentTime))
   }
 
-  watch(sponsorBlockSubmissionVisibleButtons, () => {
-    updateSponsorBlockSubmissionState()
-  }, { immediate: true })
-
   watch(useSponsorBlock, enabled => {
     if (!enabled) {
       closeSponsorBlockInfo()
@@ -452,7 +443,7 @@ export function useSponsorBlockSegments({
         .map(({ uuid }) => uuid)
         .forEach(removeSponsorBlockToast)
       promptSponsorBlockSegments.value = []
-    } else if (sponsorBlockLoadedVideoId === props.videoId) {
+    } else if (sponsorBlockSegmentsLoaded) {
       syncSponsorBlockPlaybackState()
     } else if (!sponsorBlockInfoLoading.value) {
       setupSponsorBlock()
@@ -524,9 +515,6 @@ export function useSponsorBlockSegments({
     sponsorBlockShowSkippedToast,
     sponsorSkips,
     getSponsorBlockSegments: () => sponsorBlockSegments,
-    setSponsorBlockLoadedVideoId: value => { sponsorBlockLoadedVideoId = value },
-    getSponsorBlockRequestGeneration: () => sponsorBlockRequestGeneration,
-    setSponsorBlockRequestGeneration: value => { sponsorBlockRequestGeneration = value },
     getSponsorBlockAverageVideoDuration: () => sponsorBlockAverageVideoDuration,
     skippedSponsorBlockSegments,
     setupSponsorBlock,

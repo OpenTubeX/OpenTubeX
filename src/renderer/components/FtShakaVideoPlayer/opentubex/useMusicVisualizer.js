@@ -290,34 +290,17 @@ export function useMusicVisualizer({ active, video, sourceKey }) {
     }
   }
 
-  function handleVisibilityChange() {
-    if (isAppHidden()) {
-      stopDrawing()
-    } else {
-      runVisualizerTask(startDrawing())
-    }
-  }
-
-  function handlePlaybackStateChange() {
-    if (video.value?.paused) {
-      stopDrawing()
-    } else {
-      runVisualizerTask(startDrawing())
-    }
+  function syncDrawing() {
+    if (!canDraw()) stopDrawing()
+    runVisualizerTask(startDrawing())
   }
 
   function attachVideoListeners(element) {
-    element?.addEventListener('play', handlePlaybackStateChange)
-    element?.addEventListener('pause', handlePlaybackStateChange)
-    element?.addEventListener('ended', handlePlaybackStateChange)
-    element?.addEventListener('seeked', handlePlaybackStateChange)
+    for (const type of ['play', 'pause', 'ended', 'seeked']) element?.addEventListener(type, syncDrawing)
   }
 
   function detachVideoListeners(element) {
-    element?.removeEventListener('play', handlePlaybackStateChange)
-    element?.removeEventListener('pause', handlePlaybackStateChange)
-    element?.removeEventListener('ended', handlePlaybackStateChange)
-    element?.removeEventListener('seeked', handlePlaybackStateChange)
+    for (const type of ['play', 'pause', 'ended', 'seeked']) element?.removeEventListener(type, syncDrawing)
   }
 
   watch(video, (nextVideo, previousVideo) => {
@@ -350,20 +333,14 @@ export function useMusicVisualizer({ active, video, sourceKey }) {
 
   onMounted(() => {
     attachVideoListeners(video.value)
-    document.addEventListener('visibilitychange', handleVisibilityChange)
+    document.addEventListener('visibilitychange', syncDrawing)
 
     resizeObserver = new ResizeObserver(resizeCanvas)
     if (musicVisualizerCanvas.value) {
       resizeObserver.observe(musicVisualizerCanvas.value)
     }
 
-    reducedMotionObserver = new MutationObserver(() => {
-      if (document.documentElement.dataset.reducedMotion === 'reduce') {
-        stopDrawing()
-      } else {
-        runVisualizerTask(startDrawing())
-      }
-    })
+    reducedMotionObserver = new MutationObserver(syncDrawing)
     reducedMotionObserver.observe(document.documentElement, {
       attributeFilter: ['data-reduced-motion']
     })
@@ -375,7 +352,7 @@ export function useMusicVisualizer({ active, video, sourceKey }) {
   onBeforeUnmount(() => {
     disposed = true
     detachVideoListeners(video.value)
-    document.removeEventListener('visibilitychange', handleVisibilityChange)
+    document.removeEventListener('visibilitychange', syncDrawing)
     resizeObserver?.disconnect()
     reducedMotionObserver?.disconnect()
     runVisualizerTask(disposeAudioGraph())

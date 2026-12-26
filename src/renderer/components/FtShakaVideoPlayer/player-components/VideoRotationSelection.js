@@ -1,12 +1,10 @@
 import shaka from 'shaka-player'
-import { h, render, watch } from 'vue'
-import { Icon } from '@iconify/vue/offline'
+import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
-import { PlayerIcons } from '../../../../constants'
-import { currentIconPack } from '../../../icons/iconPackState'
-import { resolveIconifyId } from '../../../icons/resolveIconifyId'
 import { VIDEO_ROTATIONS } from '../../../helpers/player/videoRotation'
+import { drawMappedIcon } from './mappedIcon'
+import { createCheckmarkIcon } from './overflowMenu'
 
 /** @type {Record<number, () => string>} */
 export const ROTATION_LABELS = {
@@ -25,20 +23,15 @@ export class VideoRotationSelection extends shaka.ui.SettingsMenu {
    * @param {{
    *   value: import('vue').ComputedRef<number>,
    *   updateValue: (value: number) => void,
-   *   events: EventTarget,
    * }} options
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    */
-  constructor({ value, updateValue, events }, parent, controls) {
+  constructor({ value, updateValue }, parent, controls) {
     super(parent, controls)
 
     /** @private Follows the selected icon pack */
-    this.stopIconWatch_ = watch(currentIconPack, () => {
-      const svg = this.icon.getSvgElement()
-      svg.setAttribute('viewBox', '0 0 24 24')
-      render(h(Icon, { icon: resolveIconifyId('rotate-right'), width: 24, height: 24 }), svg)
-    }, { immediate: true })
+    this.stopIconWatch_ = drawMappedIcon(this.icon.getSvgElement(), () => 'rotate-right')
 
     this.button.classList.add('rotate-video-button', 'shaka-tooltip-status')
     this.menu.classList.add('rotate-video-menu')
@@ -46,13 +39,8 @@ export class VideoRotationSelection extends shaka.ui.SettingsMenu {
     /** @private */
     this.rotation_ = value
 
-    /** @type {SVGElement} */
-    const checkmarkIcon = new shaka.ui.Icon(null, PlayerIcons.DONE_FILLED).getSvgElement()
-    checkmarkIcon.classList.add('shaka-chosen-item')
-    checkmarkIcon.ariaHidden = 'true'
-
     /** @private */
-    this.checkmarkIcon_ = checkmarkIcon
+    this.checkmarkIcon_ = createCheckmarkIcon()
 
     /** @private @type {Map<number, HTMLButtonElement>} */
     this.optionButtons_ = new Map()
@@ -67,22 +55,17 @@ export class VideoRotationSelection extends shaka.ui.SettingsMenu {
       this.optionButtons_.set(rotation, button)
     }
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
     /** @private */
     this.stopValueWatch_ = watch(this.rotation_, () => {
       this.updateSelection_()
     })
 
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
   }
 
   release() {
     this.stopValueWatch_()
     this.stopIconWatch_()
-    render(null, this.icon.getSvgElement())
     super.release()
   }
 
@@ -91,8 +74,8 @@ export class VideoRotationSelection extends shaka.ui.SettingsMenu {
     this.button.classList.toggle('shaka-hidden', this.isSubMenuOpened)
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     const label = i18n.global.t('Video.Player.Rotate Video.Rotate Video')
 
     this.button.ariaLabel = label

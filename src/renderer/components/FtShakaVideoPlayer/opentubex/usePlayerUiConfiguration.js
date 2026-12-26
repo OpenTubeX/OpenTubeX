@@ -9,7 +9,6 @@ import {
   DEFAULT_CONTROL_BAR_BUTTONS,
   getRemovedControlBarButtons,
 } from '../../../helpers/controlBarButtons'
-import { removeFromArrayIfExists } from '../../../helpers/utils'
 import { CAPTION_FONT_FAMILIES } from '../../../helpers/player/caption-settings'
 import {
   PLAYBACK_RATE_SLIDER_MIN,
@@ -314,130 +313,44 @@ export function usePlayerUiConfiguration({
       )
     }
 
-    if (!playbackSpeed.showPlaybackRateControls.value) {
-      removeFromArrayIfExists(uiConfig.controlPanelElements, 'playback_rate')
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'playback_rate')
-    }
-
-    if (!store.getters.getEnableScreenshot || musicAudio.audioOnlyMedia.value) {
-      removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_screenshot')
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_screenshot')
-    }
-
+    const audioOnly = musicAudio.audioOnlyMedia.value
     // A live stream has no stable time to link to
-    if (!store.getters.getEnableTimestampNotes || isLive.value) {
-      for (const element of ['ft_timestamp_note', 'ft_timestamp_marker']) {
-        removeFromArrayIfExists(uiConfig.controlPanelElements, element)
-        removeFromArrayIfExists(uiConfig.overflowMenuButtons, element)
-      }
+    const takesNotes = store.getters.getEnableTimestampNotes && !isLive.value
+    const usesVr = playerConfig.useVrMode.value
+    /** @type {Record<string, boolean>} whether the controls that can be missing work for this video and these settings */
+    const available = {
+      playback_rate: playbackSpeed.showPlaybackRateControls.value,
+      ft_screenshot: store.getters.getEnableScreenshot && !audioOnly,
+      ft_timestamp_note: takesNotes,
+      ft_timestamp_marker: takesNotes,
+      // Keep the control mounted when a panel can make theatre mode available.
+      ft_theatre_mode: props.liveChatAvailable || props.theatrePossible || props.chapters.length > 0 || (!props.externalUrl && sponsorBlock.useSponsorBlock.value),
+      ft_autoplay_toggle: props.autoplayPossible,
+      [pictureInPictureElement]: !audioOnly,
+      ft_ambient_mode: !audioOnly && !usesVr,
+      ft_hide_video: store.getters.getShowHideVideoToggle && !usesVr,
+      ft_music_visualizer: musicAudio.audioPlayerMode.value,
+      ft_video_zoom: videoZoomGestures.videoZoomPossible.value,
+      ft_volume_boost: audioGains.volumeBoostPossible.value,
+      ft_mono_audio: showMonoAudioToggle.value,
+      ft_lights_off: store.getters.getShowLightsOffToggle,
+      ft_mirror_video: mirrorVideoPossible.value,
+      ft_rotate_video: rotateVideoPossible.value,
+      // Shorts swipe between videos instead of entering full screen.
+      ft_lock_controls: process.env.IS_ANDROID && !props.shortsPlayer,
+      ft_rotate_screen: showRotateScreenButton.value && !props.shortsPlayer,
+      ft_music_mode: store.getters.getShowMusicModeToggle,
+      ft_skip_silence: showSkipSilenceButton.value && !isLive.value,
+      ft_voice_over_translation: voiceOver.voiceOverTranslationAvailable.value,
+      ft_loop: !isLive.value,
+      ft_ab_repeat: !isLive.value && !store.getters.getDisableAbRepeat,
+      ft_seek_history: seekHistoryNavigation.seekHistoryAvailable.value,
+      recenter_vr: usesVr,
+      toggle_stereoscopic: usesVr,
     }
-
-    if (props.externalUrl) {
-      for (const element of [
-        'ft_sponsorblock_highlight',
-        'ft_sponsorblock_open_menu',
-        'ft_sponsorblock_clear',
-        'ft_sponsorblock_start',
-        'ft_sponsorblock_cancel',
-        'ft_sponsorblock_end'
-      ]) {
-        removeFromArrayIfExists(uiConfig.controlPanelElements, element)
-      }
-    }
-
-    // Keep the control mounted when a panel can make theatre mode available.
-    if (!props.liveChatAvailable && !props.theatrePossible && props.chapters.length === 0 && (props.externalUrl || !sponsorBlock.useSponsorBlock.value)) {
-      removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_theatre_mode')
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_theatre_mode')
-    }
-
-    if (!props.autoplayPossible) {
-      removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_autoplay_toggle')
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_autoplay_toggle')
-    }
-
-    if (musicAudio.audioOnlyMedia.value) {
-      removeFromArrayIfExists(uiConfig.controlPanelElements, pictureInPictureElement)
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, pictureInPictureElement)
-    }
-
-    if (musicAudio.audioOnlyMedia.value || playerConfig.useVrMode.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_ambient_mode')
-    }
-
-    if (!store.getters.getShowHideVideoToggle || playerConfig.useVrMode.value) {
-      removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_hide_video')
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_hide_video')
-    }
-
-    if (!musicAudio.audioPlayerMode.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_music_visualizer')
-    }
-
-    if (!videoZoomGestures.videoZoomPossible.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_video_zoom')
-    }
-
-    if (!audioGains.volumeBoostPossible.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_volume_boost')
-    }
-
-    if (!showMonoAudioToggle.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_mono_audio')
-    }
-
-    if (!store.getters.getShowLightsOffToggle) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_lights_off')
-    }
-
-    if (!mirrorVideoPossible.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_mirror_video')
-    }
-
-    if (!rotateVideoPossible.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_rotate_video')
-    }
-
-    // Shorts swipe between videos instead of entering full screen.
-    if (!process.env.IS_ANDROID || props.shortsPlayer) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_lock_controls')
-    }
-
-    if (!showRotateScreenButton.value || props.shortsPlayer) {
-      removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_rotate_screen')
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_rotate_screen')
-    }
-
-    if (!store.getters.getShowMusicModeToggle) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_music_mode')
-    }
-
-    if (!showSkipSilenceButton.value || isLive.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_skip_silence')
-    }
-
-    if (!voiceOver.voiceOverTranslationAvailable.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_voice_over_translation')
-    }
-
-    if (isLive.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'loop')
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_loop')
-      removeFromArrayIfExists(uiConfig.controlPanelElements, 'ft_loop')
-    }
-
-    if (isLive.value || store.getters.getDisableAbRepeat) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_ab_repeat')
-    }
-
-    if (!seekHistoryNavigation.seekHistoryAvailable.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'ft_seek_history')
-    }
-
-    if (!playerConfig.useVrMode.value) {
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'recenter_vr')
-      removeFromArrayIfExists(uiConfig.overflowMenuButtons, 'toggle_stereoscopic')
-    }
+    const isAvailable = id => id in available ? available[id] : !(props.externalUrl && id.startsWith('ft_sponsorblock_'))
+    uiConfig.controlPanelElements = uiConfig.controlPanelElements.filter(isAvailable)
+    uiConfig.overflowMenuButtons = uiConfig.overflowMenuButtons.filter(isAvailable)
 
     return uiConfig
   })
@@ -528,8 +441,6 @@ export function usePlayerUiConfiguration({
     if (firstTime) {
       /** @type {shaka.extern.UIConfiguration} */
       const firstTimeConfig = {
-        customContextMenu: true,
-        contextMenuElements: contextMenuElements.value,
         enableTooltips: true,
         seekBarColors: {
           // shaka-player's chapter markers only show up part of the time for the DASH and audio formats

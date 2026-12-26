@@ -1,5 +1,4 @@
 import { ref, watch } from 'vue'
-import { shouldStartPaidPromotionTimer } from '../../../helpers/player/paidPromotion'
 
 /**
  * Shows the paid promotion badge for a while after a sponsored video starts.
@@ -27,18 +26,10 @@ export function usePaidPromotion({ props, video }) {
   }
 
   watch(
-    [() => props.videoId, () => props.paidPromotion, () => props.shortsPlayer],
-    ([videoId, paidPromotion, shortsPlayer], previous = []) => {
+    [() => props.paidPromotion, () => props.shortsPlayer],
+    () => {
       resetPaidPromotion()
-      if (shouldStartPaidPromotionTimer({
-        videoId,
-        previousVideoId: previous[0],
-        paidPromotion,
-        shortsPlayer,
-        paused: video.value?.paused,
-      })) {
-        startPaidPromotionTimer()
-      }
+      if (video.value?.paused === false) startPaidPromotionTimer()
     },
     { immediate: true }
   )

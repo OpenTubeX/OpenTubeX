@@ -2,35 +2,6 @@ import { translateSponsorBlockCategory } from '../../../helpers/player/utils'
 import { isHexColor } from '../../../helpers/colors'
 import { updateSponsorBlockSeekBarState } from '../../../helpers/player/sponsorBlockSeekBar'
 
-function createSponsorBlockMarker(
-  duration,
-  startTime,
-  endTime,
-  title,
-  className,
-  isPointMarker = false,
-  customColor = null
-) {
-  const markerDiv = document.createElement('div')
-
-  markerDiv.title = title
-  markerDiv.className = className
-  markerDiv.style.setProperty('--marker-start', (startTime / duration * 100).toString())
-  // A point switches state as a whole; keep its gradient divisor nonzero.
-  markerDiv.style.setProperty('--marker-width', Math.max((endTime - startTime) / duration * 100, 0.001).toString())
-  if (customColor !== null) {
-    markerDiv.style.setProperty('--primary-color', customColor)
-  }
-  if (isPointMarker) {
-    markerDiv.style.left = `calc(${(startTime / duration) * 100}% - 1px)`
-  } else {
-    markerDiv.style.width = `${((endTime - startTime) / duration) * 100}%`
-    markerDiv.style.left = `${(startTime / duration) * 100}%`
-  }
-
-  return markerDiv
-}
-
 /**
  * Draws the SponsorBlock segments on the seek bar.
  * @param {import('./playerContext').PlayerContext & {
@@ -52,6 +23,28 @@ export function useSponsorBlockMarkers({ container, hasLoaded, getPlayer, sponso
     return sponsorBlock.getSponsorBlockAverageVideoDuration() || sponsorBlock.getSponsorBlockSubmissionVideoDuration() || 0
   }
 
+  /**
+   * @param {{ category: import('../../../helpers/sponsorblock').SponsorBlockCategory, startTime: number, endTime: number }} segment
+   * @param {number} duration
+   * @param {string} [className]
+   */
+  function createMarker(segment, duration, className = '') {
+    const marker = document.createElement('div')
+    const isPoint = sponsorBlock.isSponsorBlockPointSegment(segment)
+    const start = segment.startTime / duration * 100
+    const width = (segment.endTime - segment.startTime) / duration * 100
+
+    marker.title = translateSponsorBlockCategory(segment.category)
+    marker.className = `sponsorBlockMarker ${className}`
+    marker.classList.toggle('sponsorBlockPointMarker', isPoint)
+    marker.style.setProperty('--marker-start', String(start))
+    // A point switches state as a whole; keep its gradient divisor nonzero.
+    marker.style.setProperty('--marker-width', String(Math.max(width, 0.001)))
+    marker.style.left = isPoint ? `calc(${start}% - 1px)` : `${start}%`
+    if (!isPoint) marker.style.width = `${width}%`
+    return marker
+  }
+
   function refreshSponsorBlockMarkers() {
     clearSponsorBlockMarkers()
 
@@ -61,35 +54,17 @@ export function useSponsorBlockMarkers({ container, hasLoaded, getPlayer, sponso
     }
 
     const markers = sponsorBlock.getSponsorBlockSegments().map((segment) => {
-      const isPointMarker = sponsorBlock.isSponsorBlockPointSegment(segment)
       const color = sponsorBlock.sponsorSkips.value.categoryData[segment.category]?.color ?? 'Green'
-      const customColor = isHexColor(color) ? color : null
+      if (!isHexColor(color)) return createMarker(segment, duration, `main${color}`)
 
-      return createSponsorBlockMarker(
-        duration,
-        segment.startTime,
-        segment.endTime,
-        translateSponsorBlockCategory(segment.category),
-        `sponsorBlockMarker${isPointMarker ? ' sponsorBlockPointMarker' : ''}${customColor === null ? ` main${color}` : ''}`,
-        isPointMarker,
-        customColor
-      )
+      const marker = createMarker(segment, duration)
+      marker.style.setProperty('--primary-color', color)
+      return marker
     })
 
     const draftMarkers = sponsorBlock.sponsorBlockCompleteDraftSegments.value
       .filter(segment => !sponsorBlock.isSponsorBlockFullVideoSegment(segment))
-      .map((segment) => {
-        const isPointMarker = sponsorBlock.isSponsorBlockPointSegment(segment)
-
-        return createSponsorBlockMarker(
-          duration,
-          segment.startTime,
-          segment.endTime,
-          translateSponsorBlockCategory(segment.category),
-          `sponsorBlockMarker sponsorBlockDraftMarker${isPointMarker ? ' sponsorBlockPointMarker' : ''}`,
-          isPointMarker
-        )
-      })
+      .map(segment => createMarker(segment, duration, 'sponsorBlockDraftMarker'))
 
     const allMarkers = markers.concat(draftMarkers)
     addMarkers(allMarkers)

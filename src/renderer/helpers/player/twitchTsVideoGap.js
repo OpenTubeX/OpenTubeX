@@ -1,4 +1,5 @@
 import shaka from 'shaka-player'
+import { findBox } from './vrLayout.js'
 
 // Shaka transmuxes TS video and audio into separate MP4 tracks. When Twitch's
 // video stops early within a segment, its final MP4 sample ends before the
@@ -8,25 +9,13 @@ const MIN_GAP_TICKS = VIDEO_TIMESCALE / 2
 const playlistPrefixes = new Map()
 let registered = false
 
-function findBox(view, bytes, start, end, type) {
-  for (let offset = start; offset + 8 <= end;) {
-    const size = view.getUint32(offset)
-    if (size < 8 || offset + size > end) return null
-    if (String.fromCharCode(...bytes.subarray(offset + 4, offset + 8)) === type) {
-      return { start: offset + 8, end: offset + size }
-    }
-    offset += size
-  }
-  return null
-}
-
 /** Extend Shaka's final TS video sample when the segment has a video hole. */
 export function fillTsVideoGap(bytes, segmentDuration) {
   if (!Number.isFinite(segmentDuration) || segmentDuration <= 0) return bytes
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-  const moof = findBox(view, bytes, 0, bytes.length, 'moof')
-  const traf = moof && findBox(view, bytes, moof.start, moof.end, 'traf')
-  const trun = traf && findBox(view, bytes, traf.start, traf.end, 'trun')
+  const moof = findBox(bytes, 0, bytes.length, 'moof')
+  const traf = moof && findBox(bytes, moof.start, moof.end, 'traf')
+  const trun = traf && findBox(bytes, traf.start, traf.end, 'trun')
   if (!trun || trun.start + 12 > trun.end) return bytes
 
   const flags = view.getUint32(trun.start) & 0xffffff

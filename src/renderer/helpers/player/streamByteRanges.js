@@ -5,6 +5,7 @@
  * reading a few kilobytes of the stream itself.
  */
 
+import { EBML_HEADER_ID, readEbmlElementHeader, SEGMENT_ID } from './ebml'
 import { fetchGoogleVideo } from './googleVideoFallback'
 
 /** @typedef {{ start: number, end: number }} ByteRange */
@@ -14,9 +15,6 @@ import { fetchGoogleVideo } from './googleVideoFallback'
 const MOOV = 0x6d6f6f76
 const SIDX = 0x73696478
 
-// EBML element ids, including their length descriptor bits
-const EBML_HEADER_ID = 0x1a45dfa3
-const SEGMENT_ID = 0x18538067
 const CUES_ID = 0x1c53bb6b
 const CLUSTER_ID = 0x1f43b675
 
@@ -67,71 +65,6 @@ function parseMp4ByteRanges(view, offset = 0) {
   }
 
   return { requiredBytes: offset + 8 }
-}
-
-/**
- * @param {DataView} view
- * @param {number} offset
- * @returns {number | null} the number of bytes the variable length integer at `offset` occupies
- */
-function readVintLength(view, offset) {
-  if (offset >= view.byteLength) {
-    return null
-  }
-
-  const firstByte = view.getUint8(offset)
-
-  if (firstByte === 0) {
-    return null
-  }
-
-  let length = 1
-  for (let mask = 0x80; (firstByte & mask) === 0; mask >>= 1) {
-    length++
-  }
-
-  return length
-}
-
-/**
- * @param {DataView} view
- * @param {number} offset
- * @returns {{ id: number, size: number | null, dataStart: number } | null}
- */
-function readEbmlElementHeader(view, offset) {
-  const idLength = readVintLength(view, offset)
-
-  if (idLength === null || idLength > 4 || offset + idLength > view.byteLength) {
-    return null
-  }
-
-  let id = 0
-  for (let i = 0; i < idLength; i++) {
-    id = id * 256 + view.getUint8(offset + i)
-  }
-
-  const sizeOffset = offset + idLength
-  const sizeLength = readVintLength(view, sizeOffset)
-
-  if (sizeLength === null || sizeOffset + sizeLength > view.byteLength) {
-    return null
-  }
-
-  let size = view.getUint8(sizeOffset) & (0xff >> sizeLength)
-  // an all ones value marks an element with an unknown size
-  let unknownSize = size === (0xff >> sizeLength)
-
-  for (let i = 1; i < sizeLength; i++) {
-    const byte = view.getUint8(sizeOffset + i)
-    unknownSize &&= byte === 0xff
-    size = size * 256 + byte
-  }
-
-  return {
-    id,
-    size: unknownSize ? null : size,
-    dataStart: sizeOffset + sizeLength
-  }
 }
 
 /**

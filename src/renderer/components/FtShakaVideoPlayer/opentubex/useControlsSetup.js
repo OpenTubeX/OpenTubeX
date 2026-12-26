@@ -107,13 +107,6 @@ export function useControlsSetup({
     cleanupControlStates?.()
     cleanupControlStates = mirrorControlStates(container.value, controlsContainer)
 
-    controlsContainer.removeEventListener('pointerdown', pointerGestures.handleTemporaryPlaybackRatePointerDown, true)
-    controlsContainer.removeEventListener('pointerleave', pointerGestures.handleTemporaryPlaybackRatePointerLeave)
-    controlsContainer.removeEventListener('click', pointerGestures.handleTemporaryPlaybackRateClick, true)
-    controlsContainer.removeEventListener('mousedown', containerClicks.handleFullscreenTitleMouseDown, true)
-    controlsContainer.removeEventListener('mousedown', keepBrowserFromMovingSlider, true)
-    controlsContainer.removeEventListener('dblclick', containerClicks.handleControlsContainerDoubleClick, true)
-
     controlsContainer.addEventListener('pointerdown', pointerGestures.handleTemporaryPlaybackRatePointerDown, true)
     controlsContainer.addEventListener('pointerleave', pointerGestures.handleTemporaryPlaybackRatePointerLeave)
     controlsContainer.addEventListener('click', pointerGestures.handleTemporaryPlaybackRateClick, true)
@@ -130,7 +123,6 @@ export function useControlsSetup({
     // instead of starting a swipe. This surface below the controls responds to
     // taps itself, which keeps such touches on the video. Its events bubble to
     // the controls container like before.
-    controlsContainer.querySelector(':scope > .playerTouchSurface')?.remove()
     const touchSurface = document.createElement('div')
     touchSurface.className = 'playerTouchSurface'
     touchSurface.addEventListener('click', () => {})
@@ -179,8 +171,7 @@ export function useControlsSetup({
     abRepeat.refreshAbRepeatMarkers()
     timestampNotes.refreshTimestampNoteMarkers()
 
-    seekBarPreview.setupChapterPreview()
-    seekBarPreview.setupSeekBarTooltip()
+    seekBarPreview.setupSeekBarPreview()
     popularityGraph.refreshPopularityGraph()
 
     const fullscreenButton = controlsContainer.querySelector('.shaka-fullscreen-button')
@@ -194,7 +185,6 @@ export function useControlsSetup({
       sponsorBlockMarkers.refreshSponsorBlockMarkers()
     }
 
-    sponsorBlock.updateSponsorBlockSubmissionState()
     controlPanelLayout.setupAdaptiveControlPanelLayout()
     overflowMenuLayout.setupOverflowMenuLayout(controlsContainer)
     endedScreen.controlsRebuilds.value++

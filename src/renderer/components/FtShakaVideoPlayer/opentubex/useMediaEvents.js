@@ -414,7 +414,7 @@ export function useMediaEvents({
       if (sleepTimer.checkChapterBoundary()) return
       abRepeat.checkAbRepeatBoundary()
       const currentTime = video.value.currentTime
-      if (scrollMiniPlayer.scrollMiniPlayerActive.value || scrollMiniPlayer.scrollMiniPlayerAnimating.value || scrollMiniPlayer.scrollMiniPlayerDragStyle.value) {
+      if (scrollMiniPlayer.scrollMiniPlayerEngaged.value) {
         scrollMiniPlayer.updateMobileMiniBarProgress()
         // A live seek range moves on without changing the progress, so refresh its time text.
         miniPlayerButtons.renderMiniPlayerProgress()

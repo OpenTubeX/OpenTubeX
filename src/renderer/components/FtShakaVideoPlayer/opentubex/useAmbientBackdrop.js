@@ -43,18 +43,14 @@ export function useAmbientBackdrop({
 
   const ambientModeVisible = computed(() => {
     return ambientModeAvailable.value &&
-      !scrollMiniPlayer.scrollMiniPlayerActive.value &&
-      !scrollMiniPlayer.scrollMiniPlayerAnimating.value &&
-      !scrollMiniPlayer.scrollMiniPlayerDragStyle.value
+      !scrollMiniPlayer.scrollMiniPlayerEngaged.value
   })
 
   const musicVisualizerActive = computed(() => {
     return musicAudio.musicVisualizerEnabled.value &&
       isActiveTab.value &&
       !videoHidden.value &&
-      !scrollMiniPlayer.scrollMiniPlayerActive.value &&
-      !scrollMiniPlayer.scrollMiniPlayerAnimating.value &&
-      !scrollMiniPlayer.scrollMiniPlayerDragStyle.value &&
+      !scrollMiniPlayer.scrollMiniPlayerEngaged.value &&
       !playerPaused.value
   })
 
