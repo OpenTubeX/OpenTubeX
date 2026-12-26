@@ -4,6 +4,7 @@ import { createLocalFeedParsers, getAuthorVerification, getLocalMusicChartPlayli
 import { createOriginalChannelNameResolver } from './original-channel-name'
 import { fetchMissingVideoMetadata } from './missing-video-metadata.js'
 import { runBackgroundJob } from '../background-jobs.js'
+import { processSubscriptionFeed } from '../../../subscriptionFeedProcessing.js'
 import { mightContainAutolink } from '../descriptionLinks.js'
 import { ClientType, Constants, Innertube, Mixins, Parser, Platform, Session, UniversalCache, Utils, YT, YTNodes } from 'youtubei.js'
 import Autolinker from 'autolinker'
@@ -32,7 +33,7 @@ import { getPaidPromotionDurationMs } from '../player/paidPromotion'
 import { classifyMusicMediaType, MUSIC_MEDIA_TYPE } from '../player/musicMediaType'
 import { isMusicCategory } from '../liveMusic.js'
 import { getLocalPremiereState } from '../premiere'
-import { getAndroidLiveDashManifestUrl, getAndroidLiveHlsManifestUrl, getLiveDvrEnabled } from '../player/liveManifest'
+import { getAndroidLiveManifestUrl, getLiveDvrEnabled } from '../player/liveManifest'
 import { shouldHideMembersOnlyContent } from '../restricted-playback'
 import { getThumbnailPreviewUrl } from '../thumbnailPreview'
 import { normalizeVideoPopularityResponse } from '../player/videoPopularity'
@@ -78,8 +79,7 @@ const {
   parseLocalListVideo,
   parseLocalListPlaylist,
   parseLocalListPlaylists,
-  parseLocalChannelVideos,
-  parseLocalChannelCollaborations
+  parseLocalChannelVideos
 } = createLocalFeedParsers(
   isMembersOnly => shouldHideMembersOnlyContent(isMembersOnly, store.getters),
   preferOriginalChannelNames
@@ -645,13 +645,12 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
 
   // Browsers hide manual redirects behind an opaque status 0 response.
   const redirected = htmlResponse.type === 'opaqueredirect' || (htmlResponse.status >= 300 && htmlResponse.status < 400)
-  const isIpBlockResponse = redirected || htmlResponse.status === 429
 
   if (!htmlResponse.ok) {
     const error = new Error(redirected
       ? `YouTube redirected the ${kind} HTML page`
       : `YouTube returned HTTP ${htmlResponse.status} for the ${kind} HTML page`)
-    error.isIpBlock = isIpBlockResponse
+    error.isIpBlock = redirected || htmlResponse.status === 429
     error.isRedirect = redirected
     throw error
   }
@@ -661,9 +660,7 @@ async function getHTMLPage(url, kind, fetchFunc, language = 'en') {
   const ytConfigStr = htmlPage.match(/ytcfg\.set\(({.+?})\);/s)?.[1]
   if (!ytConfigStr) {
     // required for botguard
-    const error = new Error(`Could not find ytcfg in the ${kind} HTML page`)
-    error.isIpBlock = isIpBlockResponse
-    throw error
+    throw new Error(`Could not find ytcfg in the ${kind} HTML page`)
   }
 
   const ytConfig = JSON.parse(ytConfigStr)
@@ -1255,7 +1252,7 @@ const GOOGLE_VIDEO_WARM_INTERVAL_MS = 5000
  * one-byte connection warm when a response lacks byte ranges.
  * @param {any} data
  * @param {string} [videoId]
- * @param {{ kind?: 'intent' | 'upcoming', indexOnly?: boolean, startTime?: number, connectionOnly?: boolean }} [options]
+ * @param {{ kind?: 'intent' | 'upcoming', startTime?: number, connectionOnly?: boolean }} [options]
  *   `connectionOnly` only opens the connection, for loads that won't play right away
  */
 function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?? '', options = {}) {
@@ -1285,7 +1282,7 @@ function warmGoogleVideoConnection(data, videoId = data?.videoDetails?.videoId ?
       kind,
       startTime,
       exactStart: options.startTime !== undefined,
-      indexOnly: options.indexOnly ?? (kind === 'upcoming' && saveData),
+      indexOnly: kind === 'upcoming' && saveData,
       // Below every quality while nobody sees the video, which picks the lowest one
       defaultQuality: videoOffScreen.value ? '1' : limitQuality(quality, networkQualityLimit),
       defaultVideoFormat: store.getters.getDefaultVideoFormat,
@@ -1429,6 +1426,30 @@ async function loadWatchNext(videoId, requestNext, fetchFunc, language) {
 }
 
 /**
+ * @param {string} videoId
+ * @param {number} signatureTimestamp
+ * @param {string | undefined} poToken
+ * @param {import('googlevideo/protos').ReloadPlaybackContext | undefined} [reloadPlaybackContext]
+ */
+function createPlayerRequestBody(videoId, signatureTimestamp, poToken, reloadPlaybackContext) {
+  return {
+    videoId,
+    racyCheckOk: true,
+    contentCheckOk: true,
+    playbackContext: {
+      contentPlaybackContext: {
+        vis: 0,
+        splay: false,
+        lactMilliseconds: '-1',
+        signatureTimestamp
+      },
+      ...(reloadPlaybackContext && { reloadPlaybackContext })
+    },
+    serviceIntegrityDimensions: { poToken }
+  }
+}
+
+/**
  * Requests /player and /next directly with a locally generated session. The
  * watch page takes about a second longer, as YouTube only sends its end, with
  * the embedded responses, once /next is ready. Only BotGuard needs the page's
@@ -1465,21 +1486,7 @@ async function requestDirectPlayer(videoId, fetchFunc, reloadPlaybackContext) {
     const player = await loadPlayerScript(lastWatchPageClient?.playerId)
     session.player = player
 
-    const { data: playerResponse } = await session.actions.execute('/player', {
-      videoId,
-      racyCheckOk: true,
-      contentCheckOk: true,
-      playbackContext: {
-        contentPlaybackContext: {
-          vis: 0,
-          splay: false,
-          lactMilliseconds: '-1',
-          signatureTimestamp: player.signature_timestamp
-        },
-        ...(reloadPlaybackContext && { reloadPlaybackContext })
-      },
-      serviceIntegrityDimensions: { poToken }
-    })
+    const { data: playerResponse } = await session.actions.execute('/player', createPlayerRequestBody(videoId, player.signature_timestamp, poToken, reloadPlaybackContext))
 
     const fallbackReason = getDirectPlayerFallbackReason(playerResponse)
     if (fallbackReason !== null) {
@@ -1972,6 +1979,13 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
 
   let htmlExtracts
   let player
+  const generateToken = (videoId, isNeeded) => generateContentPoToken(
+    videoId,
+    htmlExtracts.session.context,
+    htmlExtracts.initialAttestationData,
+    htmlExtracts.ytConfig,
+    isNeeded
+  )
 
   // Deciphering the streams needs the interpreter right after the watch page loads
   prewarmPlayerScriptEvaluator()
@@ -2100,20 +2114,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       player.po_token = contentPoToken
     } else if (!pageAccount && process.env.IS_NATIVE &&
         !watchPageIpBlocked && shouldGeneratePoToken()) {
-      const requestToken = () => generateContentPoToken(
-        id,
-        htmlExtracts.session.context,
-        htmlExtracts.initialAttestationData,
-        htmlExtracts.ytConfig,
-        shouldGeneratePoToken
-      )
+      const requestToken = () => generateToken(id, shouldGeneratePoToken)
       // Unlike the load, a SABR session outlives later loads in the same tab
-      mintPoToken = () => generateContentPoToken(
-        id,
-        htmlExtracts.session.context,
-        htmlExtracts.initialAttestationData,
-        htmlExtracts.ytConfig
-      )
+      mintPoToken = () => generateToken(id)
       if (visionOsStreams && htmlExtracts.playerResponse) {
         // The watch page's metadata and visionOS's streams need no token. Attest
         // anyway, without waiting, so later videos can skip the watch page.
@@ -2133,25 +2136,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       }
     }
     // The account's streams replace the page's
-    const playerResponse = pageStreams || pageAccount
+    let playerResponse = pageStreams || pageAccount
       ? { data: pagePlayerResponse }
-      : await htmlExtracts.session.actions.execute('/player', {
-          videoId: id,
-          racyCheckOk: true,
-          contentCheckOk: true,
-          playbackContext: {
-            contentPlaybackContext: {
-              vis: 0,
-              splay: false,
-              lactMilliseconds: '-1',
-              signatureTimestamp: player.signature_timestamp
-            },
-            ...(reloadPlaybackContext && { reloadPlaybackContext })
-          },
-          serviceIntegrityDimensions: {
-            poToken: contentPoToken
-          }
-        })
+      : await htmlExtracts.session.actions.execute('/player', createPlayerRequestBody(id, player.signature_timestamp, contentPoToken, reloadPlaybackContext))
     const triedYouTubeAccount = pagePlayerResponse && !direct
       ? pageTriesAccount
       : shouldRequestAccountPlayer(playerResponse.data, useYouTubeAccount)
@@ -2162,19 +2149,10 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       // Its preroll holds its streams back from now on
       responseTime = Date.now()
       paidPromotionDurationMs ??= getPaidPromotionDurationMs(account.data)
-      return {
-        // The WEB response can still have the details the account's lacks
-        playerResponse: { data: { ...account.data, microformat: account.data.microformat ?? playerResponse.data.microformat } },
-        contentPoToken,
-        requestWebStreamsToken,
-        mintPoToken,
-        visionOsResult,
-        visionOsStreams,
-        accountClient: account.client,
-        triedYouTubeAccount
-      }
+      // The WEB response can still have the details the account's lacks
+      playerResponse = { data: { ...account.data, microformat: account.data.microformat ?? playerResponse.data.microformat } }
     }
-    return { playerResponse, contentPoToken, requestWebStreamsToken, mintPoToken, visionOsResult, visionOsStreams, accountClient: null, triedYouTubeAccount }
+    return { playerResponse, contentPoToken, requestWebStreamsToken, mintPoToken, visionOsResult, visionOsStreams, accountClient: account?.client ?? null, triedYouTubeAccount }
   }
 
   const requestNext = () => htmlExtracts.session.actions.execute('/next', {
@@ -2268,9 +2246,9 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     }
   }
   const [androidLiveHlsManifestUrl, androidLiveDashManifestUrl] = await Promise.all([
-    decipherAndroidManifest(getAndroidLiveHlsManifestUrl(androidPlayerResponse), false),
+    decipherAndroidManifest(getAndroidLiveManifestUrl(androidPlayerResponse, 'hlsManifestUrl'), false),
     info.basic_info.is_post_live_dvr
-      ? decipherAndroidManifest(getAndroidLiveDashManifestUrl(androidPlayerResponse), true)
+      ? decipherAndroidManifest(getAndroidLiveManifestUrl(androidPlayerResponse, 'dashManifestUrl'), true)
       : Promise.resolve(null)
   ])
   const totalAdTimeMilliseconds = extractTotalAdTimeMilliseconds(playerResponse.data)
@@ -2370,20 +2348,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
    * @param {string | undefined} poToken
    */
   const requestWebLegacyFormats = async (poToken) => {
-    const response = await htmlExtracts.session.actions.execute('/player', {
-      videoId: id,
-      racyCheckOk: true,
-      contentCheckOk: true,
-      playbackContext: {
-        contentPlaybackContext: {
-          vis: 0,
-          splay: false,
-          lactMilliseconds: '-1',
-          signatureTimestamp: player.signature_timestamp
-        }
-      },
-      serviceIntegrityDimensions: { poToken }
-    })
+    const response = await htmlExtracts.session.actions.execute('/player', createPlayerRequestBody(id, player.signature_timestamp, poToken))
     return {
       formats: new YT.VideoInfo([response], htmlExtracts.session.actions, cpn).streaming_data?.formats ?? [],
       adEndTimeUnixMs: Date.now() + extractTotalAdTimeMilliseconds(response.data),
@@ -2423,12 +2388,7 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
       const trailerId = trailerInfo.basic_info.id
       try {
         if (mintPoToken) {
-          mintStreamPoToken = () => generateContentPoToken(
-            trailerId,
-            htmlExtracts.session.context,
-            htmlExtracts.initialAttestationData,
-            htmlExtracts.ytConfig
-          )
+          mintStreamPoToken = () => generateToken(trailerId)
           streamPoToken = await mintStreamPoToken()
         } else {
           // The direct /player request minted its token from the last attestation
@@ -3123,63 +3083,19 @@ export function isLocalChannelRemovedError(error) {
 }
 
 /**
- * @param {object} input
- * @param {string} input.language the YouTube `hl` code of the request
- */
-async function processForegroundSubscriptionResponse(input) {
-  try {
-    const options = {
-      ...input,
-      hideMembersOnly: shouldHideMembersOnlyContent(true, store.getters),
-      preferOriginalChannelNames: preferOriginalChannelNames(),
-    }
-    if (process.env.IS_ELECTRON) {
-      // Passing a parsed graph through Electron's context bridge copies it on
-      // the renderer thread. Raw JSON strings bypass both parse and stringify.
-      const data = typeof input.data === 'string'
-        ? input.data
-        : await runBackgroundJob('stringify', { value: input.data })
-      return await window.ftElectron.subscriptionAutoRefresh.processFeed({ ...options, data })
-    }
-    if (process.env.IS_CAPACITOR) {
-      return await runBackgroundJob('processSubscriptionFeed', options)
-    }
-    return undefined
-  } catch (error) {
-    console.warn('Background feed processing failed; parsing in the renderer:', error)
-    return undefined
-  }
-}
-
-const offloadsSubscriptionFeedParsing = !!process.env.IS_NATIVE
-
-/**
  * Fetches an Innertube `/browse` payload as raw JSON text so off-thread feed
- * parsers can skip main-thread `Response` body encoding and `JSON.parse`.
+ * parsers can skip main-thread `Response` body encoding and `JSON.parse`, and
+ * Electron's context bridge doesn't copy a parsed graph.
  * @param {import('youtubei.js').Innertube} innertube
  * @param {Record<string, unknown>} payload
  */
 async function executeLocalBrowseRaw(innertube, payload) {
-  if (typeof innertube.session?.http?.fetch !== 'function') {
-    const response = await innertube.actions.execute('/browse', payload)
-    return {
-      success: response.success,
-      status_code: response.status_code,
-      rawText: null,
-      data: response.data
-    }
-  }
   const response = await innertube.session.http.fetch('/browse', {
     method: 'POST',
     body: JSON.stringify(payload),
     headers: { 'Content-Type': 'application/json' }
   })
-  return {
-    success: response.ok,
-    status_code: response.status,
-    rawText: await response.text(),
-    data: null
-  }
+  return response.text()
 }
 
 /**
@@ -3198,7 +3114,42 @@ function createSubscriptionInnertube({ safetyMode = false, signal } = {}) {
 }
 
 /**
- * Loads and parses a YouTube playlist for subscription refreshes off the UI thread.
+ * Loads a page of a subscription feed and parses it off the UI thread, or here
+ * in the web build and when that fails.
+ * @param {import('youtubei.js').Innertube} innertube
+ * @param {Record<string, unknown>} payload of the `/browse` request
+ * @param {object} options for `processSubscriptionFeed`
+ */
+async function loadSubscriptionFeed(innertube, payload, options) {
+  const input = {
+    ...options,
+    data: await executeLocalBrowseRaw(innertube, payload),
+    language: innertube.session.lang,
+    hideMembersOnly: shouldHideMembersOnlyContent(true, store.getters),
+    preferOriginalChannelNames: preferOriginalChannelNames(),
+  }
+
+  let result
+  try {
+    if (process.env.IS_ELECTRON) {
+      result = await window.ftElectron.subscriptionAutoRefresh.processFeed(input)
+    } else if (process.env.IS_CAPACITOR) {
+      result = await runBackgroundJob('processSubscriptionFeed', input)
+    }
+  } catch (error) {
+    console.warn('Background feed processing failed; parsing in the renderer:', error)
+  }
+  result ??= processSubscriptionFeed(input)
+
+  const { alert } = result
+  if (!alert) return result
+  throw typeof alert === 'string'
+    ? new Utils.ChannelError(alert)
+    : new Utils.InnertubeError(alert.message, { type: alert.type, alert_type: alert.alert_type })
+}
+
+/**
+ * Loads a YouTube playlist for subscription refreshes.
  * @param {string} id
  * @param {string} [channelId]
  * @param {AbortSignal} [signal]
@@ -3206,27 +3157,7 @@ function createSubscriptionInnertube({ safetyMode = false, signal } = {}) {
 export async function getLocalSubscriptionPlaylistVideos(id, channelId, signal) {
   const innertube = await createSubscriptionInnertube({ signal })
   const browseId = id.startsWith('VL') ? id : `VL${id}`
-  if (offloadsSubscriptionFeedParsing) {
-    const raw = await executeLocalBrowseRaw(innertube, { browseId })
-    const result = await processForegroundSubscriptionResponse({
-      format: 'localPlaylist',
-      data: raw.rawText ?? raw.data,
-      channelId,
-      language: innertube.session.lang,
-    })
-    if (result?.alert) {
-      throw new Utils.InnertubeError(result.alert.message, {
-        type: result.alert.type,
-        alert_type: result.alert.alert_type,
-      })
-    }
-    if (result) return result.videos
-    const fallbackResponse = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
-    const playlist = new YT.Playlist(null, fallbackResponse)
-    return parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items, channelId))
-  }
-  const playlist = await innertube.getPlaylist(id)
-  return parseInRequestLanguage(playlist, () => parseLocalPlaylistVideos(playlist.items, channelId))
+  return (await loadSubscriptionFeed(innertube, { browseId }, { format: 'localPlaylist', channelId })).videos
 }
 
 /**
@@ -3236,18 +3167,7 @@ export async function getLocalSubscriptionPlaylistVideos(id, channelId, signal) 
  */
 export async function getLocalChannelCollaborations(id, signal) {
   const innertube = await createSubscriptionInnertube({ signal })
-
-  if (offloadsSubscriptionFeedParsing) {
-    const raw = await executeLocalBrowseRaw(innertube, { browseId: id })
-    const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'collaborations', channelId: id, language: innertube.session.lang })
-    if (result?.alert) throw new Utils.ChannelError(result.alert)
-    if (result) return result.videos
-    const fallbackResponse = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
-    return parseInRequestLanguage(innertube, () => parseLocalChannelCollaborations(new YT.Channel(null, fallbackResponse).videos, id))
-  }
-
-  const response = await innertube.actions.execute('/browse', { browseId: id })
-  return parseInRequestLanguage(innertube, () => parseLocalChannelCollaborations(new YT.Channel(null, response).videos, id))
+  return (await loadSubscriptionFeed(innertube, { browseId: id }, { format: 'local', feedType: 'collaborations', channelId: id })).videos
 }
 
 /**
@@ -3262,62 +3182,23 @@ export async function getLocalChannelVideos(id, safetyMode = false, signal) {
   })
 
   try {
-    let response
-    if (offloadsSubscriptionFeedParsing) {
-      const raw = await executeLocalBrowseRaw(innertube, {
-        browseId: id,
-        params: 'EgZ2aWRlb3PyBgQKAjoA'
-      })
-      const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'videos', channelId: id, language: innertube.session.lang })
-      if (result?.alert) throw new Utils.ChannelError(result.alert)
-      if (result?.needsUploadsPlaylist) {
-        try {
-          result.videos = await getLocalSubscriptionPlaylistVideos(
-            getChannelPlaylistId(result.channelId, 'videos', 'newest'),
-            result.channelId,
-            signal
-          )
-        } catch (error) {
-          if (!isLocalPlaylistAlertError(error)) throw error
-        }
-      }
-      if (result) return { name: result.name, thumbnailUrl: result.thumbnailUrl, handle: result.handle, videos: result.videos }
-      response = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
-    } else {
-      response = await innertube.actions.execute('/browse', {
-        browseId: id,
-        params: 'EgZ2aWRlb3PyBgQKAjoA'
-        // protobuf for the videos tab (this is the one that YouTube uses,
-        // it has some empty fields in the protobuf but it doesn't work if you remove them)
-      })
-    }
+    const { channelId, name, thumbnailUrl, handle, videos, needsUploadsPlaylist } = await loadSubscriptionFeed(innertube, {
+      browseId: id,
+      params: 'EgZ2aWRlb3PyBgQKAjoA'
+      // protobuf for the videos tab (this is the one that YouTube uses,
+      // it has some empty fields in the protobuf but it doesn't work if you remove them)
+    }, { format: 'local', feedType: 'videos', channelId: id })
 
-    const videosTab = new YT.Channel(null, response)
-    const { id: channelId = id, name, thumbnailUrl, handle } = parseLocalChannelHeader(videosTab, true)
-
-    let videos
-
-    // if the channel doesn't have a videos tab, YouTube returns the home tab instead
-    // so we need to check that we got the right tab
-    if (videosTab.current_tab?.endpoint.metadata.url?.endsWith('/videos')) {
-      videos = parseInRequestLanguage(innertube, () => parseLocalChannelVideos(videosTab.videos, channelId, name))
-    } else if (videosTab.metadata.music_artist_name) {
+    if (needsUploadsPlaylist) {
       try {
-        const playlist = await innertube.getPlaylist(getChannelPlaylistId(channelId, 'videos', 'newest'))
-
-        videos = parseInRequestLanguage(innertube, () => parseLocalPlaylistVideos(playlist.items, channelId))
+        const uploads = await getLocalSubscriptionPlaylistVideos(getChannelPlaylistId(channelId, 'videos', 'newest'), channelId, signal)
+        return { name, thumbnailUrl, handle, videos: uploads }
       } catch (error) {
         // If the channel doesn't exist, the API call to channel page above would have already failed,
         // so if we get an error that the playlist doesn't exist here, it just means that this artist topic channel
         // doesn't have any videos.
-        if (isLocalPlaylistAlertError(error)) {
-          videos = []
-        } else {
-          throw error
-        }
+        if (!isLocalPlaylistAlertError(error)) throw error
       }
-    } else {
-      videos = []
     }
 
     return {
@@ -3341,62 +3222,22 @@ export async function getLocalChannelLiveStreams(id, signal) {
   const innertube = await createSubscriptionInnertube({ signal })
 
   try {
-    let response
-    if (offloadsSubscriptionFeedParsing) {
-      const raw = await executeLocalBrowseRaw(innertube, {
-        browseId: id,
-        params: 'EgdzdHJlYW1z8gYECgJ6AA%3D%3D'
-      })
-      let result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'live', channelId: id, language: innertube.session.lang })
-      if (result?.alert) throw new Utils.ChannelError(result.alert)
-      while (result && result.videos.length === 0 && result.continuation) {
-        const page = await executeLocalBrowseRaw(innertube, { continuation: result.continuation })
-        const next = await processForegroundSubscriptionResponse({
-          format: 'localContinuation',
-          data: page.rawText ?? page.data,
-          feedType: 'live',
-          channelId: result.channelId,
-          channelName: result.name,
-          language: innertube.session.lang,
-        })
-        if (!next) {
-          result = undefined
-          break
-        }
-        result.videos = next.videos
-        result.continuation = next.continuation
-      }
-      if (result) return { name: result.name, thumbnailUrl: result.thumbnailUrl, handle: result.handle, videos: result.videos }
-      response = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
-    } else {
-      response = await innertube.actions.execute('/browse', {
-        browseId: id,
-        params: 'EgdzdHJlYW1z8gYECgJ6AA%3D%3D'
-        // protobuf for the live tab (this is the one that YouTube uses,
-        // it has some empty fields in the protobuf but it doesn't work if you remove them)
-      })
-    }
+    const { channelId, name, thumbnailUrl, handle, ...page } = await loadSubscriptionFeed(innertube, {
+      browseId: id,
+      params: 'EgdzdHJlYW1z8gYECgJ6AA%3D%3D'
+      // protobuf for the live tab (this is the one that YouTube uses,
+      // it has some empty fields in the protobuf but it doesn't work if you remove them)
+    }, { format: 'local', feedType: 'live', channelId: id })
 
-    let liveStreamsTab = new YT.Channel(innertube.actions, response)
-    const { id: channelId = id, name, thumbnailUrl, handle } = parseLocalChannelHeader(liveStreamsTab, true)
-
-    let videos
-
-    // if the channel doesn't have a live tab, YouTube returns the home tab instead
-    // so we need to check that we got the right tab
-    if (liveStreamsTab.current_tab?.endpoint.metadata.url?.endsWith('/streams')) {
-      // work around YouTube bug where it will return a bunch of responses with only continuations in them
-      // e.g. https://www.youtube.com/@TWLIVES/streams
-
-      let tempVideos = liveStreamsTab.videos
-      while (tempVideos.length === 0 && liveStreamsTab.has_continuation) {
-        liveStreamsTab = await liveStreamsTab.getContinuation()
-        tempVideos = liveStreamsTab.videos
-      }
-
-      videos = parseInRequestLanguage(innertube, () => parseLocalChannelVideos(tempVideos, channelId, name))
-    } else {
-      videos = []
+    // work around YouTube bug where it will return a bunch of responses with only continuations in them
+    // e.g. https://www.youtube.com/@TWLIVES/streams
+    let { videos, continuation } = page
+    while (videos.length === 0 && continuation) {
+      ({ videos, continuation } = await loadSubscriptionFeed(innertube, { continuation }, {
+        format: 'localContinuation',
+        channelId,
+        channelName: name
+      }))
     }
 
     return {
@@ -3416,34 +3257,13 @@ export async function getLocalChannelCommunity(id, signal) {
   const innertube = await createSubscriptionInnertube({ signal })
 
   try {
-    let response
-    if (offloadsSubscriptionFeedParsing) {
-      const raw = await executeLocalBrowseRaw(innertube, {
-        browseId: id,
-        params: 'EgVwb3N0c_IGBAoCSgA%3D'
-      })
-      const result = await processForegroundSubscriptionResponse({ format: 'local', data: raw.rawText ?? raw.data, feedType: 'posts', channelId: id, language: innertube.session.lang })
-      if (result?.alert) throw new Utils.ChannelError(result.alert)
-      if (result !== undefined) return result.posts
-      response = { success: raw.success, status_code: raw.status_code, data: raw.data ?? JSON.parse(raw.rawText) }
-    } else {
-      response = await innertube.actions.execute('/browse', {
-        browseId: id,
-        params: 'EgVwb3N0c_IGBAoCSgA%3D'
-        // protobuf for the community tab (this is the one that YouTube uses,
-        // it has some empty fields in the protobuf but it doesn't work if you remove them)
-      })
-    }
-
-    const communityTab = new YT.Channel(null, response)
-
-    // if the channel doesn't have a community tab, YouTube returns the home tab instead
-    // so we need to check that we got the right tab
-    if (communityTab.current_tab?.endpoint.metadata.url?.endsWith('/posts')) {
-      return parseInRequestLanguage(innertube, () => parseLocalCommunityPosts(communityTab))
-    } else {
-      return []
-    }
+    const { posts } = await loadSubscriptionFeed(innertube, {
+      browseId: id,
+      params: 'EgVwb3N0c_IGBAoCSgA%3D'
+      // protobuf for the community tab (this is the one that YouTube uses,
+      // it has some empty fields in the protobuf but it doesn't work if you remove them)
+    }, { format: 'local', feedType: 'posts', channelId: id })
+    return posts
   } catch (error) {
     // Callers report removed channels with YouTube's reason
     if (!signal?.aborted && !(error instanceof Utils.ChannelError)) console.error(error)

@@ -193,8 +193,8 @@ const capacitor = {
   },
   ytDlpCreateSession: labels => native.createSession(labels).then(result => result.path),
   ytDlpGetInfo: () => native.info(),
-  ytDlpCheckBinaryUpdate: binary => native.checkUpdate({ binary, channel: configuration().channel }),
-  ytDlpDownloadBinary: binary => native.update({ binary, channel: configuration().channel }),
+  ytDlpCheckBinaryUpdate: binary => native.checkUpdate({ binary, channel: store.getters.getYtDlpChannel }),
+  ytDlpDownloadBinary: binary => native.update({ binary, channel: store.getters.getYtDlpChannel }),
   addYtDlpBinaryDownloadProgressListener: callback => listen('binaryProgress', callback),
   addYtDlpBinaryUpdatedListener: callback => listen('binaryUpdated', callback),
   async ytDlpSearch(query, params = '', page = 1) {
@@ -250,10 +250,8 @@ const capacitor = {
   async ytDlpGetPlaybackInfo(videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false, forDownload = false) {
     const isYouTubeVideo = isVideoId(videoId)
     if (!isYouTubeVideo) {
-      try {
-        const url = new URL(videoId)
-        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || videoId.length > 8192) return null
-      } catch { return null }
+      const url = URL.parse(videoId)
+      if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || videoId.length > 8192) return null
     }
     let rateLimitFallback = false
     try {

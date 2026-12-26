@@ -32,7 +32,6 @@
           >
             <FtIcon
               :icon="action.icon"
-              aria-hidden="true"
             />
           </button>
         </div>
@@ -55,7 +54,6 @@
         >
           <FtIcon
             :icon="action.icon"
-            aria-hidden="true"
           />
         </button>
       </template>

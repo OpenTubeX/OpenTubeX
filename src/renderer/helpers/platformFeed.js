@@ -74,9 +74,9 @@ async function getPlatformFeedHooks(platformId) {
 }
 
 // Other windows refresh the feed too
-const lastRefresh = storedTimestamp('platformFeedLastRefresh', 'the last platform feed refresh')
+const lastRefresh = storedTimestamp('platformFeedLastRefresh')
 /** The deadline is shared, so that only one window refreshes the feed. */
-const nextAutoRefresh = storedTimestamp('platformFeedNextAutoRefresh', 'the next platform feed refresh')
+const nextAutoRefresh = storedTimestamp('platformFeedNextAutoRefresh')
 const crossWindowRefresh = createCrossWindowRefresh('platform-feed')
 
 export const loadPlatformFeedNextAutoRefresh = nextAutoRefresh.load
@@ -630,11 +630,7 @@ export function toFollowedChannel({ platform, id, name, url, avatar }) {
  * @param {FollowedChannel} channel
  */
 function channelServer(channel) {
-  try {
-    return new URL(channel.url).hostname
-  } catch {
-    return ''
-  }
+  return URL.parse(channel.url)?.hostname ?? ''
 }
 
 /**

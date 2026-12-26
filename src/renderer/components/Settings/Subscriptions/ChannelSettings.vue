@@ -163,7 +163,6 @@
                     ><FtIcon
                       class="channelPlatformIcon"
                       :icon="channel.platform.icon"
-                      aria-hidden="true"
                     />{{ channel.platform.name }}</span>
                   </p>
                 </component>
@@ -348,13 +347,11 @@
                   ><FtIcon
                     class="channelPlatformIcon"
                     :icon="channel.platform.icon"
-                    aria-hidden="true"
                   />{{ channel.platform.name }}</span>
                 </span>
                 <FtIcon
                   class="addSubscribedChannelIcon"
                   :icon="['fas', 'plus']"
-                  aria-hidden="true"
                 />
               </button>
             </li>
@@ -422,14 +419,13 @@ import {
   getAudioTrackName,
   getCachedChannelInfo,
   parseChannelPreferences,
-  parsePlatformChannelPreferenceKey,
   removeChannelPreference,
   saveChannelPreference,
   updateChannelPreferences
 } from '../../../helpers/channel-preferences'
 import { getPlatformChannelPreferenceKey } from '../../../helpers/platformChannelPreferenceKey'
 import { findFollowedChannel, getFollowedChannels, supportsPlatformFollows } from '../../../helpers/platformFeed'
-import { getPlatformChannelRoute, getPlatformName, PLATFORM_ICONS } from '../../../../platforms/routes'
+import { getPlatformChannelRoute, getPlatformName, parsePlatformChannelKey, PLATFORM_ICONS } from '../../../../platforms/routes'
 import { readFileWithPicker, showToast } from '../../../helpers/utils'
 import { startProgressBarOperation } from '../../../helpers/progressBar'
 import { resolveChannelId } from '../../../helpers/channels'
@@ -461,7 +457,7 @@ const QUALITY_VALUES_WITH_AUTO = [...RESOLUTION_VALUES, 'auto']
  * @returns {boolean}
  */
 function isAutoQualityAvailable(channelId) {
-  return parsePlatformChannelPreferenceKey(channelId) !== null ||
+  return parsePlatformChannelKey(channelId) !== null ||
     playbackEngineSupportsAutoQuality(store.getters.getVideoPlaybackEngine, store.getters.getBuiltInStreams)
 }
 
@@ -576,7 +572,7 @@ function getPlatformLabel(platformChannel) {
  * @param {string} channelId
  */
 function getKnownChannelInfo(channelId) {
-  const platformChannel = parsePlatformChannelPreferenceKey(channelId)
+  const platformChannel = parsePlatformChannelKey(channelId)
   const followed = platformChannel && findFollowedChannel(platformChannel.platform, platformChannel.id)
   if (followed) return { name: followed.name, thumbnail: followed.avatar ?? '' }
   return getCachedChannelInfo(channelId, subscriptionsById.value)
@@ -646,7 +642,7 @@ const channelEntries = computed(() => {
     // Read unconditionally, so this recomputes once a fetch fills the channel in
     const fetched = fetchedChannels.value.get(channelId)
     const channel = getKnownChannelInfo(channelId) ?? fetched
-    const platformChannel = parsePlatformChannelPreferenceKey(channelId)
+    const platformChannel = parsePlatformChannelKey(channelId)
 
     const preferences = PREFERENCES
       .filter(({ type }) => values.has(type))
@@ -714,7 +710,6 @@ const visibleAvailableSubscriptions = computed(() => (
 // Mount subscriptions in batches so the picker opens quickly with thousands of them.
 const { page: addChannelPage, hasMore: hasMoreAvailableSubscriptions, displayedItems: displayedAvailableSubscriptions, reset: resetAddChannelPage, loadMore: loadMoreAvailableSubscriptions } = useListPagination(visibleAvailableSubscriptions, {
   pageSize: 50,
-  append: true,
   resetOn: addChannelSearchQuery,
   scrollTarget: addChannelScroller,
   focusItem: index => addChannelList.value?.children[index]?.querySelector('button')?.focus()
@@ -727,7 +722,6 @@ const visibleChannelEntries = computed(() => (
 // Mount editors in batches so large saved channel lists open quickly.
 const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedChannelEntries, reset: resetChannelPage, restoreScroll: restoreChannelScroll, loadMore: loadMoreChannels } = useListPagination(visibleChannelEntries, {
   pageSize: channelsPerPage,
-  append: true,
   resetOn: searchQuery,
   scrollTarget: channelListContainer,
   focusItem: index => channelListContent.value?.querySelectorAll('.channelEntry')[index]?.querySelector('.channelLink')?.focus()

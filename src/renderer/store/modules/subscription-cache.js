@@ -305,7 +305,7 @@ function queueVideoCacheWrite(channelId, write) {
  * @param {object[] | null | undefined} entries
  */
 function entriesInActiveScope(entries, rootGetters) {
-  const scope = rootGetters?.getActiveDataScope ?? null
+  const scope = rootGetters.getActiveDataScope ?? null
   return scope === null || !Array.isArray(entries) ? entries : entries.map(entry => feedEntryInScope(entry, scope))
 }
 
@@ -514,8 +514,8 @@ function getUnseenIds(marks) {
 }
 
 function hasMissingUnseenOverride(snapshotRecords, rootGetters) {
-  const videoIds = getUnseenIds(rootGetters?.getSubscriptionSeenVideos)
-  const postIds = getUnseenIds(rootGetters?.getSubscriptionSeenPosts)
+  const videoIds = getUnseenIds(rootGetters.getSubscriptionSeenVideos)
+  const postIds = getUnseenIds(rootGetters.getSubscriptionSeenPosts)
   for (const record of snapshotRecords) {
     if (videoIds.size > 0) {
       for (const field of ['videos', 'shorts', 'liveStreams']) {
@@ -584,19 +584,10 @@ const actions = {
           subscribedChannelIdSet = new Set(storedChannelIds)
         }
       }
-      const withFeedState = entries => {
-        let needsCopy = false
-        for (let i = 0; i < entries.length; i++) {
-          if (typeof entries[i].isNewInSubscriptionFeed !== 'boolean') {
-            needsCopy = true
-            break
-          }
-        }
-        if (!needsCopy) return entries
-        return entries.map(entry => typeof entry.isNewInSubscriptionFeed === 'boolean'
-          ? entry
-          : { ...entry, isNewInSubscriptionFeed: false })
-      }
+      const hasFeedState = entry => typeof entry.isNewInSubscriptionFeed === 'boolean'
+      const withFeedState = entries => entries.every(hasFeedState)
+        ? entries
+        : entries.map(entry => hasFeedState(entry) ? entry : { ...entry, isNewInSubscriptionFeed: false })
 
       for (const dataEntry of payload) {
         const channelId = dataEntry._id
@@ -782,9 +773,9 @@ const actions = {
     const { dispatch, state, rootGetters } = context
     // Separate profiles mark entries seen in their own feeds. Read the profile
     // before waiting for the cache, as a profile switch can complete meanwhile.
-    const scope = rootGetters?.getActiveDataScope ?? null
-    const seenVideosState = rootGetters?.getSubscriptionSeenVideos
-    const seenPostsState = rootGetters?.getSubscriptionSeenPosts
+    const scope = rootGetters.getActiveDataScope ?? null
+    const seenVideosState = rootGetters.getSubscriptionSeenVideos
+    const seenPostsState = rootGetters.getSubscriptionSeenPosts
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     const cacheConfigs = {
       videos: {
@@ -860,9 +851,9 @@ const actions = {
     const { dispatch, state, rootGetters } = context
     const { videoId, channelIds = [], isMembersOnly = false } = typeof payload === 'string' ? { videoId: payload } : payload
     // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
-    const scope = rootGetters?.getActiveDataScope ?? null
-    const seenVideosState = rootGetters?.getSubscriptionSeenVideos
-    const subscribedChannelIds = rootGetters?.getSubscribedChannelIdSet
+    const scope = rootGetters.getActiveDataScope ?? null
+    const seenVideosState = rootGetters.getSubscriptionSeenVideos
+    const subscribedChannelIds = rootGetters.getSubscribedChannelIdSet
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     const listed = findVideoChannels(state, videoId)
     if (listed.length === 0) {
@@ -896,9 +887,9 @@ const actions = {
 
   async markSubscriptionVideoAsUnseen({ dispatch, state, rootGetters }, videoId) {
     // The mark belongs to the profile shown when it was made.
-    const scope = rootGetters?.getActiveDataScope ?? null
+    const scope = rootGetters.getActiveDataScope ?? null
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
-    if ((rootGetters?.getActiveDataScope ?? null) !== scope) return
+    if ((rootGetters.getActiveDataScope ?? null) !== scope) return
     const listed = findVideoChannels(state, videoId)[0]
     const video = listed && toRaw(toRaw(state[listed.cacheKey])[listed.channelId]?.videos)?.find(video => video.videoId === videoId)
     if (!video) return
@@ -917,9 +908,9 @@ const actions = {
     const { dispatch, state, rootGetters } = context
     const { postId, channelIds = [] } = typeof payload === 'string' ? { postId: payload } : payload
     // Read the profile before waiting for the cache, see markSubscriptionEntriesAsSeen.
-    const scope = rootGetters?.getActiveDataScope ?? null
-    const seenPostsState = rootGetters?.getSubscriptionSeenPosts
-    const subscribedChannelIds = rootGetters?.getSubscribedChannelIdSet
+    const scope = rootGetters.getActiveDataScope ?? null
+    const seenPostsState = rootGetters.getSubscriptionSeenPosts
+    const subscribedChannelIds = rootGetters.getSubscribedChannelIdSet
     if (state.subscriptionCachePartial) await dispatch('ensureFullSubscriptionCacheLoaded')
     // Search the raw lists once. Seen marks apply only to the channels listing the post.
     const listed = Object.entries(toRaw(state.postsCache))
@@ -1004,7 +995,7 @@ const mutations = {
       preserveSubscriptionSeenEntries(entries, marked, tab === 'posts' ? 'postId' : 'videoId')
         .forEach((entry, index) => {
           if (entry !== entries[index]) {
-            const target = typeof reactive === 'function' ? reactive(entries[index]) : entries[index]
+            const target = reactive(entries[index])
             Object.assign(target, entry)
             changed = true
           }
@@ -1031,7 +1022,7 @@ const mutations = {
         const channelVideo = entriesById.get(rawVideo.videoId)
 
         if (channelVideo) {
-          const cachedVideo = typeof reactive === 'function' ? reactive(rawVideo) : rawVideo
+          const cachedVideo = reactive(rawVideo)
           // authorId probably never changes, so we don't need to update that
 
           cachedVideo.title = channelVideo.title

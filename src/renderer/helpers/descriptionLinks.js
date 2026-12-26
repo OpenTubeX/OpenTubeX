@@ -17,11 +17,7 @@ export function mightContainAutolink(text) {
 }
 
 function linkYouTubeMatch(match) {
-  if (match.type === 'hashtag' && SHORT_NUMERIC_HASHTAG_PATTERN.test(match.getHashtag())) {
-    return false
-  }
-
-  return true
+  return !(match.type === 'hashtag' && SHORT_NUMERIC_HASHTAG_PATTERN.test(match.getHashtag()))
 }
 
 // YouTube only links the `#hashtags` and `@handles` that it recognised itself,

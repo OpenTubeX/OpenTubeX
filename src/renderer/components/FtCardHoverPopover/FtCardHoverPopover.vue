@@ -15,7 +15,6 @@
       <p class="popoverHeading">
         <FtIcon
           :icon="icon"
-          aria-hidden="true"
         />
         {{ heading }}
       </p>

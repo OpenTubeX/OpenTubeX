@@ -13,7 +13,6 @@
       >
         <FtIcon
           :icon="['fas', 'right-to-bracket']"
-          aria-hidden="true"
         />
         {{ t('Storage Startup Error.Use Here') }}
       </button>
@@ -43,7 +42,6 @@
       >
         <FtIcon
           :icon="['fas', 'arrows-rotate']"
-          aria-hidden="true"
         />
         {{ t('Storage Startup Error.Retry') }}
       </button>

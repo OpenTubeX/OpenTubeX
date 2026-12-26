@@ -220,21 +220,19 @@ export function useManagedExternalSoftware({ store, t, showProgressStartToast })
             : t('Settings.Download Settings.Managed Tools Update Finished Template', { tools: updatedTools }),
           icon: ['fas', 'check'],
         })
-      } else {
-        if (failures.length > 0) {
-          const errors = failures.map(({ binary, result }) => `${binary}: ${managedToolErrorMessage(result, t)}`).join('; ')
-          const message = t('Settings.Download Settings.Managed Tools Download Error Template', { errors })
-          showToast({ message, icon: ['fas', 'circle-exclamation'] })
-          const target = getSettingsNotificationTarget('external-software')
-          recordNotification({
-            kind: 'tool-update-failed',
-            ...target,
-            // Lets a later update remove the entry once these tools work again.
-            query: { ...target.query, tools: failures.map(({ binary }) => binary).join(',') },
-            title: t('Settings.External Software Settings.External Software Settings'),
-            body: message
-          })
-        }
+      } else if (failures.length > 0) {
+        const errors = failures.map(({ binary, result }) => `${binary}: ${managedToolErrorMessage(result, t)}`).join('; ')
+        const message = t('Settings.Download Settings.Managed Tools Download Error Template', { errors })
+        showToast({ message, icon: ['fas', 'circle-exclamation'] })
+        const target = getSettingsNotificationTarget('external-software')
+        recordNotification({
+          kind: 'tool-update-failed',
+          ...target,
+          // Lets a later update remove the entry once these tools work again.
+          query: { ...target.query, tools: failures.map(({ binary }) => binary).join(',') },
+          title: t('Settings.External Software Settings.External Software Settings'),
+          body: message
+        })
       }
     } finally {
       removeProgressListener()
@@ -385,17 +383,8 @@ export function useManagedExternalSoftware({ store, t, showProgressStartToast })
 
   const MANAGED_TOOLS_UPDATE_PREVIEW_EVENT = 'opentubex:preview-managed-tools-update'
 
-  /**
-   * Allows the real actionable update prompt to be previewed from DevTools.
-   * @param {Event} event
-   */
-  function previewManagedExternalSoftwareUpdatePrompt(event) {
-    const detail = event instanceof CustomEvent ? event.detail : null
-    const availableUpdates = Array.isArray(detail)
-      ? detail.filter(binary => binary === 'yt-dlp' || binary === 'ffmpeg')
-      : []
-    showManagedExternalSoftwareUpdatePrompt(availableUpdates.length > 0 ? [...new Set(availableUpdates)] : ['yt-dlp'])
-  }
+  /** Lets E2E tests show the update prompt. */
+  const previewManagedExternalSoftwareUpdatePrompt = ({ detail }) => showManagedExternalSoftwareUpdatePrompt(detail)
 
   /**
    * Sets up or updates the managed tools as the settings ask, and follows

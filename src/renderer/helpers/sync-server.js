@@ -274,14 +274,11 @@ export class SyncServerClient {
   async getPrivacyPolicyUrl() {
     const { privacy_policy_url: value } = await this.getServerInfo()
     if (typeof value !== 'string') return null
-    try {
-      const url = new URL(value)
-      return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password
-        ? url.href
-        : null
-    } catch {
-      return null
-    }
+    const url = URL.parse(value)
+    if (!url) return null
+    return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password
+      ? url.href
+      : null
   }
 
   /**
@@ -534,10 +531,7 @@ export class SyncServerClient {
       method: 'POST',
       body: { redirect_url: redirectUrl, state },
     })
-    let url = null
-    try {
-      url = new URL(response?.authorization_url)
-    } catch {}
+    const url = URL.parse(response?.authorization_url)
     if (url?.protocol !== 'https:' && url?.protocol !== 'http:') {
       throw new SyncServerError('The sync server returned an invalid sign-in URL')
     }

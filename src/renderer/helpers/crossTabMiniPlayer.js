@@ -54,19 +54,6 @@ export function markCrossTabMiniPlayerInactive(candidate) {
 }
 
 /**
- * Stops presenting a player that has become the active tab again.
- *
- * @param {CrossTabMiniPlayerCandidate} candidate
- */
-export function markCrossTabMiniPlayerActive(candidate) {
-  if (latestCandidate === candidate) {
-    latestCandidate = null
-  }
-
-  releaseCrossTabMiniPlayerOwnership(candidate)
-}
-
-/**
  * Applies preference and playback-state changes to a mounted candidate.
  *
  * @param {CrossTabMiniPlayerCandidate} candidate
@@ -114,11 +101,11 @@ export function releaseCrossTabMiniPlayerOwnership(candidate) {
 }
 
 /**
- * Removes an unmounted player from the coordinator.
+ * Withdraws a player that unmounted or whose tab became the active one again.
  *
  * @param {CrossTabMiniPlayerCandidate} candidate
  */
-export function unregisterCrossTabMiniPlayer(candidate) {
+export function withdrawCrossTabMiniPlayer(candidate) {
   if (latestCandidate === candidate) {
     latestCandidate = null
   }

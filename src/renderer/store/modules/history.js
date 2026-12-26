@@ -155,7 +155,7 @@ const actions = {
     const missing = videoIds.filter(id => typeof id === 'string' && !Object.hasOwn(state.historyCacheById, id))
     if (missing.length === 0) return true
     try {
-      const cutoff = getRetentionCutoff(rootGetters?.getHistoryRetentionDays)
+      const cutoff = getRetentionCutoff(rootGetters.getHistoryRetentionDays)
       // The full read deletes expired records first, so leave them out here too.
       const records = (await DBHistoryHandlers.findByVideoIds(missing))
         .filter(record => cutoff === null || !(record.timeWatched < cutoff))
@@ -596,12 +596,10 @@ const mutations = {
     const deletedIds = new Set(deletions)
     const upsertsById = new Map(upserts.map(record => [record.videoId, record]))
     // Records whose watch time is unchanged keep their place, which also keeps
-    // the order of equal times. Only the others are placed by their watch
-    // time, instead of sorting the whole history again.
+    // the order of equal times and leaves the sort little to do.
     const kept = []
     const placed = []
     const replacedIds = new Set()
-    let sorted = true
     for (const record of toRaw(state.historyCacheSorted)) {
       if (deletedIds.has(record.videoId)) continue
       const upsert = upsertsById.get(record.videoId)
@@ -614,30 +612,13 @@ const mutations = {
         }
         next = upsert
       }
-      if (sorted && kept.length > 0 && compareHistoryRecordsNewestFirst(kept[kept.length - 1], next) > 0) sorted = false
       kept.push(next)
     }
     for (const record of upsertsById.values()) {
       if (!replacedIds.has(record.videoId)) placed.push(record)
     }
 
-    if (!sorted) {
-      // Such as a record without a watch time that a playback save put first
-      state.historyCacheSorted = kept.concat(placed).sort(compareHistoryRecordsNewestFirst)
-    } else if (placed.length === 0) {
-      state.historyCacheSorted = kept
-    } else {
-      placed.sort(compareHistoryRecordsNewestFirst)
-      // Merge the two sorted lists, with placed records after kept ones of the same time
-      const merged = []
-      let next = 0
-      for (const record of kept) {
-        while (next < placed.length && compareHistoryRecordsNewestFirst(placed[next], record) < 0) merged.push(placed[next++])
-        merged.push(record)
-      }
-      while (next < placed.length) merged.push(placed[next++])
-      state.historyCacheSorted = merged
-    }
+    state.historyCacheSorted = kept.concat(placed).sort(compareHistoryRecordsNewestFirst)
 
     for (const videoId of deletions) {
       delete state.historyCacheById[videoId]

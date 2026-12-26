@@ -560,7 +560,7 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
   const adaptiveFormats = preferredHttpFormats.filter(format => isVideoFormat(format) !== isAudioFormat(format))
   const localFormats = getCompatibleAdaptiveFormats(await convertAdaptiveFormats(adaptiveFormats, info.duration))
   if (localFormats.some(format => format.has_video) && localFormats.some(format => format.has_audio)) {
-    const manifest = await createDashManifest({ adaptive_formats: localFormats })
+    const manifest = await createDashManifest(localFormats)
     return makeSource({
       manifestSrc: `data:${MANIFEST_TYPE_DASH};charset=UTF-8,${encodeURIComponent(manifest)}`,
       manifestMimeType: MANIFEST_TYPE_DASH,
@@ -1223,15 +1223,7 @@ async function createLiveDashManifestSrc(formats) {
   }
 
   const manifest = toLiveDashManifest(
-    await createDashManifest(
-      { adaptive_formats: localFormats },
-      true,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      createPostLiveDvrActions(duration, head.sequenceNumber + 1)
-    ),
+    await createDashManifest(localFormats, createPostLiveDvrActions(duration, head.sequenceNumber + 1)),
     head,
     segmentDuration
   )
@@ -1461,15 +1453,7 @@ async function loadYtDlpPlaybackSource(
       const localFormats = await convertSequencedFormats(postLiveDvrFormats, duration)
 
       if (localFormats.some(format => format.has_video) && localFormats.some(format => format.has_audio)) {
-        const manifest = await createDashManifest(
-          { adaptive_formats: localFormats },
-          true,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          createPostLiveDvrActions(duration, fragmentCount)
-        )
+        const manifest = await createDashManifest(localFormats, createPostLiveDvrActions(duration, fragmentCount))
         const source = {
           ...common,
           manifestSrc: `data:${MANIFEST_TYPE_DASH};charset=UTF-8,${encodeURIComponent(manifest)}`,
@@ -1501,7 +1485,7 @@ async function loadYtDlpPlaybackSource(
       const localFormats = getCompatibleAdaptiveFormats(await convertAdaptiveFormats(adaptiveFormats, info.duration, () => { adaptiveProbeTimedOut = true }))
 
       if (localFormats.some(format => format.has_video) && localFormats.some(format => format.has_audio)) {
-        const manifest = await createDashManifest({ adaptive_formats: localFormats })
+        const manifest = await createDashManifest(localFormats)
         const legacyFormats = await legacyFormatsPromise
 
         const source = {
@@ -1648,15 +1632,13 @@ async function registerCachedSourceMedia(source) {
  * youtubei.js writes NaN for yt-dlp audio formats without a sample rate, which ExoPlayer rejects.
  * It also adds YouTube's cpn parameter to every stream URL and encodes their queries again.
  * The streams of other platforms keep the URLs that yt-dlp returned, which their headers are registered for.
- * @param {{ adaptive_formats: { url?: string }[] }} streamingData
- * @param {boolean} [isPostLiveDvr]
- * @param {((url: URL) => URL) | undefined} [urlTransformer]
- * @param {...any} rest
+ * @param {{ url?: string }[]} localFormats
+ * @param {object} [postLiveDvrActions]
  */
-async function createDashManifest(streamingData, isPostLiveDvr, urlTransformer, ...rest) {
+async function createDashManifest(localFormats, postLiveDvrActions) {
   /** @type {Map<string, string>} */
   const externalUrls = new Map()
-  for (const { url } of streamingData.adaptive_formats) {
+  for (const { url } of localFormats) {
     // The iOS media proxy's URLs are opaque, and its registrations don't depend on their queries
     if (typeof url !== 'string' || !/^https?:\/\//.test(url)) continue
     const withCpn = new URL(url)
@@ -1664,9 +1646,14 @@ async function createDashManifest(streamingData, isPostLiveDvr, urlTransformer, 
     withCpn.searchParams.set('cpn', '')
     externalUrls.set(withCpn.href, url)
   }
-  const transformUrl = (/** @type {URL} */ url) => {
-    const transformed = urlTransformer ? urlTransformer(url) : url
-    return externalUrls.get(String(transformed)) ?? transformed
-  }
-  return (await FormatUtils.toDash(streamingData, isPostLiveDvr, transformUrl, ...rest)).replaceAll(' audioSamplingRate="NaN"', '')
+  const manifest = await FormatUtils.toDash(
+    { adaptive_formats: localFormats },
+    postLiveDvrActions !== undefined,
+    (/** @type {URL} */ url) => externalUrls.get(String(url)) ?? url,
+    undefined,
+    undefined,
+    undefined,
+    postLiveDvrActions
+  )
+  return manifest.replaceAll(' audioSamplingRate="NaN"', '')
 }

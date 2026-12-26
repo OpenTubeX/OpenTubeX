@@ -12,7 +12,6 @@
       <FtIcon
         v-if="groupStates.get(group.id) !== false || group.icon"
         :icon="stateIcon(group)"
-        aria-hidden="true"
       />
       <bdi>{{ group.name }}</bdi>
     </button>
@@ -23,7 +22,6 @@
     >
       <FtIcon
         :icon="['fas', 'plus']"
-        aria-hidden="true"
       />
       <bdi>{{ t('Subscription Groups.New Group') }}</bdi>
     </button>

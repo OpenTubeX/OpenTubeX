@@ -32,17 +32,7 @@
         :key="autoLoadRevision"
         :loading="state.loading"
         @load-next-page="search.loadMore()"
-      >
-        <div
-          class="getNextPage"
-          role="button"
-          tabindex="0"
-          @click="search.loadMore()"
-          @keydown.enter.space.prevent="search.loadMore()"
-        >
-          <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
-        </div>
-      </FtAutoLoadNextPageWrapper>
+      />
       <FtStatusMessage
         v-else-if="state.pending.length === 0 && failedSources.length === 0 && visibleResults.length === 0"
         role="status"
@@ -64,7 +54,6 @@
 <script setup>
 import { computed, onBeforeUnmount, provide, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { FtIcon } from '@opentubex/icons'
 
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'

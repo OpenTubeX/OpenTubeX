@@ -182,3 +182,14 @@ export function formatShortDateTime(
     timeFormat
   )
 }
+
+/**
+ * @param {Date | number} date
+ * @param {string} locale
+ * @param {string} dateFormat
+ * @param {string} timeFormat
+ * @param {'short' | 'medium'} [timeStyle]
+ */
+export function formatMediumDateTime(date, locale, dateFormat, timeFormat, timeStyle = 'short') {
+  return formatDateTime(date, locale, dateFormat, { dateStyle: 'medium' }, { timeStyle }, timeFormat)
+}

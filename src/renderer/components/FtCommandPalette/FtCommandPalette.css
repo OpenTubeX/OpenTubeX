@@ -274,15 +274,6 @@ kbd {
   gap: 4px;
 }
 
-.visuallyHidden {
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-}
-
 /* Spring curves exceed 1, which only clamps opacity. */
 @keyframes command-palette-enter {
   from {

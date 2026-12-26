@@ -56,7 +56,6 @@ updates:
       - dependency-name: "@iconify-json/ri"
       - dependency-name: "@iconify-json/simple-icons"
       - dependency-name: "@iconify/utils"
-      - dependency-name: "@iconify/vue"
       - dependency-name: "@jitl/quickjs-wasmfile-release-sync"
       - dependency-name: "@jsquash/jxl"
       - dependency-name: "@lezer/html"

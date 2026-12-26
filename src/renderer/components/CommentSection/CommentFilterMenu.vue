@@ -20,7 +20,6 @@
     >
       <FtIcon
         :icon="['fas', 'filter']"
-        aria-hidden="true"
       />
     </button>
     <!-- Phones show the filters in a bottom sheet. -->
@@ -71,7 +70,6 @@
             <FtIcon
               v-if="filter.active"
               :icon="['fas', 'check']"
-              aria-hidden="true"
             />
           </button>
         </div>

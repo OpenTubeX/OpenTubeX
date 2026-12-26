@@ -46,7 +46,6 @@
                 <FtIcon
                   :icon="['fas', 'circle-exclamation']"
                   class="externalMediaErrorIcon"
-                  aria-hidden="true"
                 />
                 <h1>{{ info?.title || hostname || mediaUrl || t('Change Format.Stream Source') }}</h1>
                 <span
@@ -235,7 +234,6 @@
                   ><FtIcon
                     :icon="['fas', 'globe']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ hostname }}</a>
                   <time
                     v-if="publishedDate"
@@ -259,7 +257,6 @@
                   ><FtIcon
                     :icon="['fas', 'clock']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ publishedTimeAgo }}</span>
                   <span
                     v-if="formattedViewCount"
@@ -267,7 +264,6 @@
                   ><FtIcon
                     :icon="['fas', 'eye']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ formattedViewCount }}</span>
                   <!-- Like on Twitch, the viewers of a stream with other channels count them all, and list each one's
                        on hover or when pressed -->
@@ -280,17 +276,14 @@
                     <FtIcon
                       :icon="['fas', 'users']"
                       class="statIcon"
-                      aria-hidden="true"
                     />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}<FtIcon
                       :icon="['fas', 'angle-down']"
                       class="streamTogetherViewersChevron"
-                      aria-hidden="true"
                     />
                   </button>
                   <span v-else-if="concurrentViewCount !== null"><FtIcon
                     :icon="['fas', 'users']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ t('Global.Counts.Watching Count', { count: formattedConcurrentViewCount }, concurrentViewCount) }}</span>
                   <!-- With hidden view counts, the label lists the channels instead -->
                   <button
@@ -302,11 +295,9 @@
                     <FtIcon
                       :icon="['fas', 'tower-broadcast']"
                       class="statIcon"
-                      aria-hidden="true"
                     />{{ t('Video.Stream Together.Title') }}<FtIcon
                       :icon="['fas', 'angle-down']"
                       class="streamTogetherViewersChevron"
-                      aria-hidden="true"
                     />
                   </button>
                   <span
@@ -315,7 +306,6 @@
                   ><FtIcon
                     :icon="['fas', 'tower-broadcast']"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ t('Video.Stream Together.Title') }}</span>
                   <span
                     v-if="liveCategory"
@@ -353,7 +343,6 @@
                   ><FtIcon
                     :icon="item.icon"
                     class="statIcon"
-                    aria-hidden="true"
                   />{{ item.text }}</span>
                 </FtInlineMetadata>
               </div>
@@ -471,24 +460,20 @@
                     :types="channelPreferenceTypes"
                     @save="saveChannelPreferenceManually"
                   />
-                  <FtIconButton
-                    v-if="inToolbar('liveChat')"
-                    :title="toolbarActions.liveChat.label"
-                    :icon="['fas', 'message']"
-                    :class="{ toolbarActive: toolbarActions.liveChat.active }"
-                    theme="base-no-default"
-                    :aria-pressed="toolbarActions.liveChat.active"
-                    @click="toggleChat"
-                  />
-                  <FtIconButton
-                    v-if="inToolbar('transcript')"
-                    :title="toolbarActions.transcript.label"
-                    :icon="['fas', 'file-lines']"
-                    :class="{ toolbarActive: toolbarActions.transcript.active }"
-                    theme="base-no-default"
-                    :aria-pressed="toolbarActions.transcript.active"
-                    @click="toggleTranscript"
-                  />
+                  <template
+                    v-for="key in ['liveChat', 'transcript']"
+                    :key="key"
+                  >
+                    <FtIconButton
+                      v-if="inToolbar(key)"
+                      :title="toolbarActions[key].label"
+                      :icon="toolbarActions[key].icon"
+                      :class="{ toolbarActive: toolbarActions[key].active }"
+                      theme="base-no-default"
+                      :aria-pressed="toolbarActions[key].active"
+                      @click="toolbarActions[key].run()"
+                    />
+                  </template>
                 </template>
                 <template #secondary="{ inToolbar }">
                   <FtShareButton
@@ -553,16 +538,20 @@
             class="watchVideo phoneDescriptionPreview"
             @open="mobilePanel = 'description'"
           />
-          <PhoneQueueButton
+          <PhonePanelButton
             v-if="phonePanelsEnabled && nextInQueue"
-            class="watchVideo"
-            :next-title="nextInQueue.title"
+            class="watchVideo phoneQueueButton"
+            :icon="['fas', 'queue']"
+            :label="t('Video.Queue')"
+            :preview="nextInQueue.title"
             :expanded="mobilePanel === 'queue'"
             @open="mobilePanel = 'queue'"
           />
-          <PhonePlaylistButton
+          <PhonePanelButton
             v-if="phonePanelsEnabled && playlistPanelAvailable"
-            class="watchVideo"
+            class="watchVideo phonePlaylistButton"
+            :icon="['fas', 'list']"
+            :label="t('Playlist.Playlist')"
             :expanded="mobilePanel === 'playlist'"
             @open="mobilePanel = 'playlist'"
           />
@@ -758,8 +747,7 @@ import FtAgeRestricted from '../../components/FtAgeRestricted/FtAgeRestricted.vu
 import FtShakaVideoPlayer from '../../components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue'
 import WatchVideoDescription from '../../components/WatchVideoDescription/WatchVideoDescription.vue'
 import PhoneDescriptionButton from '../../components/PhoneDescriptionButton/PhoneDescriptionButton.vue'
-import PhoneQueueButton from '../../components/PhoneQueueButton/PhoneQueueButton.vue'
-import PhonePlaylistButton from '../../components/PhonePlaylistButton/PhonePlaylistButton.vue'
+import PhonePanelButton from '../../components/PhonePanelButton/PhonePanelButton.vue'
 import WatchVideoChaptersPanel from '../../components/WatchVideoChaptersPanel/WatchVideoChaptersPanel.vue'
 import WatchVideoDownloadPrompt from '../../components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import WatchVideoLikes from '../../components/WatchVideoLikes/WatchVideoLikes.vue'
@@ -807,11 +795,12 @@ import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAv
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { webUrl } from '../../helpers/sharedMediaEntry'
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { fetchPodcastChapters, findSearchedPodcastEpisode, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedMediaItem, isRssFeedMediaUrl, loadRssFeedCache, normalizeHttpUrl, rssFeedItems, setRssFeedItemsSeen } from '../../helpers/rssFeeds'
+import { findRssFeedItem, isRssFeedMediaUrl, loadRssFeedCache, normalizeHttpUrl, rssFeedItems, setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
@@ -1166,13 +1155,7 @@ function playbackRepeats() {
   return getPositionMedia() === companionAudio.value ? companionLoopsEndlessly.value : player.value?.isRepeating() === true
 }
 
-const hostname = computed(() => {
-  try {
-    return new URL(mediaUrl.value).hostname
-  } catch {
-    return ''
-  }
-})
+const hostname = computed(() => URL.parse(mediaUrl.value)?.hostname ?? '')
 const isCoub = computed(() => hostname.value === 'coub.com' || hostname.value.endsWith('.coub.com'))
 const twitchChatTarget = computed(() => {
   if (loading.value || (errorMessage.value && !info.value)) return getTwitchChatTarget(mediaUrl.value, true)
@@ -1469,15 +1452,7 @@ onMounted(() => {
   if (process.env.IS_IOS) window.addEventListener('opentubex:enter-background', savePositionWhenAppHides)
   addAppExitTask(savePositionBeforeAppExit)
 })
-function safeWebUrl(value) {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : ''
-  } catch {
-    return ''
-  }
-}
-const thumbnail = computed(() => safeWebUrl(info.value?.thumbnail))
+const thumbnail = computed(() => webUrl(info.value?.thumbnail))
 const metadata = computed(() => info.value?.externalMetadata ?? {})
 /** Whether parental control hides the media, which its site says is for adults */
 const ageRestricted = computed(() => store.getters.getShowFamilyFriendlyOnly && metadata.value.ageLimit > 0)
@@ -1502,14 +1477,14 @@ const musicPlayerArtist = computed(() => metadata.value.artists?.join(', ') || c
 useMediaSessionMetadata(() => source.value && !errorMessage.value
   ? { title: info.value.title ?? '', artist: musicPlayerArtist.value, artworkSrc: thumbnail.value }
   : null)
-const creatorUrl = computed(() => safeWebUrl(info.value?.channel ? info.value.channelUrl : info.value?.uploaderUrl))
+const creatorUrl = computed(() => webUrl(info.value?.channel ? info.value.channelUrl : info.value?.uploaderUrl))
 // Only the creator's profile names the channel; the media URL can be a clip or VOD
 const creatorChannel = computed(() => findPlatformChannel(creatorUrl.value))
 // yt-dlp only finds the avatars of some sites, so the channels of supported platforms load theirs
 const creatorAvatarUrl = usePlatformChannelAvatar(() => ({
   platform: creatorChannel.value?.platform,
   channelId: creatorChannel.value?.id,
-  avatar: safeWebUrl(info.value?.channel ? info.value.channelThumbnail : info.value?.uploaderThumbnail)
+  avatar: webUrl(info.value?.channel ? info.value.channelThumbnail : info.value?.uploaderThumbnail)
 }), { inList: false })
 // Like YouTube channels, the creator's channel remembers the playback settings picked for its media
 const channelPreferenceKey = computed(() => creatorChannel.value ? getPlatformChannelPreferenceKey(creatorChannel.value) : '')
@@ -2478,7 +2453,7 @@ function withMediaFileMetadataFor(url, mediaInfo) {
   // The history keeps the show notes of an episode that left its feed, or
   // that the cached feed no longer has the details of, see MAX_DETAILED_RSS_ITEMS
   const savedDescription = typeof entry?.description === 'string' && entry.description !== '' ? entry.description : undefined
-  const feedItem = findRssFeedMediaItem(url)
+  const feedItem = findRssFeedItem(url, true)
   const item = feedItem?.item ?? findSearchedPodcastEpisode(url)
   if (item) {
     const feed = feedItem?.feed
@@ -2514,7 +2489,7 @@ function withMediaFileMetadataFor(url, mediaInfo) {
  * @param {number} generation
  */
 function loadFeedChapters(url, generation) {
-  const chaptersUrl = findRssFeedMediaItem(url)?.item.chaptersUrl
+  const chaptersUrl = findRssFeedItem(url, true)?.item.chaptersUrl
   if (!chaptersUrl || store.getters.getHideChapters || metadata.value.chapters?.length) return
   const controller = new AbortController()
   feedChaptersController = controller

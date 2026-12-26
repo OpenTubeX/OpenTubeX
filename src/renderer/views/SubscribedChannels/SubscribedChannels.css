@@ -82,15 +82,6 @@
   letter-spacing: normal;
 }
 
-.visuallyHidden {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .fieldProgress {
   inset-inline: var(--shape-corner-extra-large);
 }
@@ -116,14 +107,6 @@
   row-gap: 0.75rem;
   padding: 0.5rem;
   border-radius: var(--shape-corner-medium);
-}
-
-.channel.reorderable {
-  cursor: grab;
-}
-
-.channel.draggedChannel {
-  opacity: 0.5;
 }
 
 .channelMove-move {
@@ -632,7 +615,6 @@
       'grab check avatar status status';
     column-gap: 8px;
   }
-
 
   .listView .channelThumbnail {
     inline-size: 40px;

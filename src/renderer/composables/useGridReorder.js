@@ -7,8 +7,6 @@ import { DRAG_HOLD_DELAY, startPointerHold, suppressReleaseClick } from '../help
 import { computeReorderOffsets } from '../helpers/reorderOffsets'
 import { getViewportHeight } from '../helpers/viewport'
 
-export { droppedIndex } from '../../orderedItems'
-
 const DRAG_THRESHOLD = 4
 // Touch picks up clickable handles after a still hold, like the tablet tab strip.
 const TOUCH_SLOP = 8

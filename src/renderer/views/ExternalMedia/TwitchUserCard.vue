@@ -28,7 +28,6 @@
         v-else
         class="twitchUserCardAvatar"
         :icon="['fas', 'circle-user']"
-        aria-hidden="true"
       />
       <div class="twitchUserCardNames">
         <h4
@@ -82,7 +81,6 @@
           >
             <FtIcon
               :icon="['fas', fact.icon]"
-              aria-hidden="true"
             />
             {{ fact.text }}
           </li>
@@ -101,7 +99,6 @@
           >
             <FtIcon
               :icon="['fas', 'circle-user']"
-              aria-hidden="true"
             />
             {{ t('Twitch Chat.Open Channel') }}
           </component>

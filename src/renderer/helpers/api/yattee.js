@@ -30,12 +30,8 @@ export class YatteeUnsupportedError extends Error {
  * @param {string} serverUrl
  */
 export function isYatteeServerPlayableOnAndroid(serverUrl) {
-  try {
-    const { protocol, hostname } = new URL(serverUrl)
-    return protocol === 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(hostname) || hostname.endsWith('.localhost')
-  } catch {
-    return false
-  }
+  const url = URL.parse(serverUrl)
+  return !!url && (url.protocol === 'https:' || ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.hostname.endsWith('.localhost'))
 }
 
 /**
@@ -50,12 +46,8 @@ export function resolveYatteeUrl(url, serverUrl) {
   if (url.startsWith('/')) return serverUrl + url
   if (url.startsWith(`${serverUrl}/`)) return url
 
-  let parsed
-  try {
-    parsed = new URL(url)
-  } catch {
-    return url
-  }
+  const parsed = URL.parse(url)
+  if (!parsed) return url
 
   const match = SERVER_ROUTE_REGEX.exec(parsed.pathname)
   return match ? serverUrl + parsed.pathname.slice(match.index) + parsed.search : url
@@ -66,13 +58,8 @@ export function resolveYatteeUrl(url, serverUrl) {
  * @returns {string} the YouTube URL behind a signed relay URL
  */
 export function getYatteeUpstreamUrl(url) {
-  try {
-    const parsed = new URL(url)
-    if (parsed.pathname.endsWith('/proxy/relay')) {
-      return parsed.searchParams.get('url') ?? url
-    }
-  } catch { }
-  return url
+  const parsed = URL.parse(url)
+  return parsed?.pathname.endsWith('/proxy/relay') ? parsed.searchParams.get('url') ?? url : url
 }
 
 /**
@@ -81,19 +68,14 @@ export function getYatteeUpstreamUrl(url) {
  * @returns {Date | null}
  */
 export function getYatteeStreamExpiry(url) {
-  const timestamps = []
+  const relayUrl = URL.parse(url)
+  const upstreamUrl = URL.parse(getYatteeUpstreamUrl(url))
+  if (!relayUrl || !upstreamUrl) return null
 
-  try {
-    const relayUrl = new URL(url)
-    if (relayUrl.pathname.endsWith('/proxy/relay')) {
-      timestamps.push(Number(relayUrl.searchParams.get('exp')))
-    }
-
-    const upstreamUrl = new URL(getYatteeUpstreamUrl(url))
-    // Manifest URLs carry their parameters in the path
-    timestamps.push(Number(upstreamUrl.searchParams.get('expire') ?? /\/expire\/(\d+)/.exec(upstreamUrl.pathname)?.[1]))
-  } catch {
-    return null
+  // Manifest URLs carry their parameters in the path
+  const timestamps = [Number(upstreamUrl.searchParams.get('expire') ?? /\/expire\/(\d+)/.exec(upstreamUrl.pathname)?.[1])]
+  if (relayUrl.pathname.endsWith('/proxy/relay')) {
+    timestamps.push(Number(relayUrl.searchParams.get('exp')))
   }
 
   const valid = timestamps.filter(timestamp => Number.isFinite(timestamp) && timestamp > 0)

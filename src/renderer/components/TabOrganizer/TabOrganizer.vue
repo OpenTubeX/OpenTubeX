@@ -31,7 +31,6 @@
             >
               <FtIcon
                 :icon="['fas', 'xmark']"
-                aria-hidden="true"
               />
             </button>
           </header>
@@ -47,7 +46,6 @@
             >
               <FtIcon
                 :icon="['fas', hasSelectedTabs ? 'xmark' : 'check']"
-                aria-hidden="true"
               />
               {{ hasSelectedTabs ? t('Tab Organizer.Select None') : t('Tab Organizer.Select All') }}
             </button>
@@ -81,7 +79,6 @@
             >
               <FtIcon
                 :icon="['fas', 'thumbtack']"
-                aria-hidden="true"
               />
               {{ t('Tab Organizer.Pin') }}
             </button>
@@ -92,7 +89,6 @@
             >
               <FtIcon
                 :icon="['fas', 'thumbtack-slash']"
-                aria-hidden="true"
               />
               {{ t('Tab Organizer.Unpin') }}
             </button>
@@ -103,7 +99,6 @@
             >
               <FtIcon
                 :icon="['fas', 'download']"
-                aria-hidden="true"
               />
               {{ t('Tab Organizer.Load') }}
             </button>
@@ -114,7 +109,6 @@
             >
               <FtIcon
                 :icon="['fas', 'right-from-bracket']"
-                aria-hidden="true"
               />
               {{ t('Tab Organizer.Unload') }}
             </button>
@@ -126,7 +120,6 @@
             >
               <FtIcon
                 :icon="['fas', 'rectangle-xmark']"
-                aria-hidden="true"
               />
               {{ t('Close') }}
             </button>
@@ -136,7 +129,6 @@
             >
               <FtIcon
                 :icon="['fas', 'plus']"
-                aria-hidden="true"
               />
               {{ t('Tab Organizer.Create Group') }}
             </button>
@@ -144,7 +136,6 @@
               <FtIcon
                 class="searchIcon"
                 :icon="['fas', 'magnifying-glass']"
-                aria-hidden="true"
               />
               <input
                 ref="searchRef"
@@ -195,7 +186,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'angle-down']"
-                      aria-hidden="true"
                     />
                   </button>
                   <div
@@ -215,7 +205,6 @@
                     >
                       <FtIcon
                         :icon="['fas', normalizeTabGroupIcon(section.icon)]"
-                        aria-hidden="true"
                       />
                     </button>
                     <div
@@ -261,7 +250,6 @@
                         >
                           <FtIcon
                             :icon="['fas', icon]"
-                            aria-hidden="true"
                           />
                         </button>
                       </div>
@@ -292,7 +280,6 @@
                       <span>{{ section.name }}</span>
                       <FtIcon
                         :icon="['fas', 'pen-to-square']"
-                        aria-hidden="true"
                       />
                     </button>
                     <template v-else>
@@ -314,7 +301,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'right-from-bracket']"
-                        aria-hidden="true"
                       />
                       {{ t('Tab Organizer.Unload All') }}
                     </button>
@@ -336,7 +322,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'rectangle-xmark']"
-                        aria-hidden="true"
                       />
                       {{ t('Tab Organizer.Close All') }}
                     </button>
@@ -346,7 +331,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'link-slash']"
-                        aria-hidden="true"
                       />
                       {{ t('Tab Organizer.Ungroup') }}
                     </button>
@@ -410,7 +394,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'xmark']"
-                        aria-hidden="true"
                       />
                     </button>
                   </li>
@@ -439,7 +422,6 @@
                       <FtIcon
                         class="sectionIcon"
                         :icon="['fas', 'layer-group']"
-                        aria-hidden="true"
                       />
                       {{ t('Settings.Sync Settings.Tabs From Other Devices') }}
                     </h3>
@@ -459,7 +441,6 @@
                         <span class="syncedSessionIcon">
                           <FtIcon
                             :icon="session.syncPlatform === 'mobile' ? ['fas', 'smartphone'] : ['fas', 'display']"
-                            aria-hidden="true"
                           />
                         </span>
                         <strong>{{ formatDeviceSessionLabel(session, t) }}</strong>
@@ -476,7 +457,6 @@
                       >
                         <FtIcon
                           :icon="['fas', 'folder-open']"
-                          aria-hidden="true"
                         />
                         {{ t('Settings.Sync Settings.Open All Tabs') }}
                       </button>
@@ -489,7 +469,6 @@
                       >
                         <FtIcon
                           :icon="['fas', 'trash']"
-                          aria-hidden="true"
                         />
                         {{ t('Delete') }}
                       </button>
@@ -520,7 +499,6 @@
                           <FtIcon
                             class="syncedTabOpenIcon"
                             :icon="['fas', 'arrow-up-right-from-square']"
-                            aria-hidden="true"
                           />
                         </button>
                       </li>
@@ -535,7 +513,6 @@
                     <FtIcon
                       class="sectionIcon"
                       :icon="['fas', 'clock-rotate-left']"
-                      aria-hidden="true"
                     />
                     {{ t('Tab Organizer.Recently Closed') }}
                   </h3>
@@ -547,7 +524,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'trash']"
-                      aria-hidden="true"
                     />
                     {{ t('Tab Organizer.Clear') }}
                   </button>
@@ -574,7 +550,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'clock-rotate-left']"
-                        aria-hidden="true"
                       />
                       {{ t('Restore') }}
                     </button>

@@ -44,7 +44,7 @@
               theme="secondary"
               dropdown-portal
               :dropdown-options="platformOptions"
-              :mobile-actions="toMobileActions(platformOptions, changeSearchPlatform)"
+              :mobile-actions="platformMobileActions"
               @click="changeSearchPlatform"
             />
           </div>
@@ -162,17 +162,7 @@
           :loading="isLoadingMore"
           :paused="nextPageFailed"
           @load-next-page="nextPage"
-        >
-          <div
-            class="getNextPage"
-            role="button"
-            tabindex="0"
-            @click="nextPage"
-            @keydown.enter.space.prevent="nextPage"
-          >
-            <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t("Search Filters.Fetch more results") }}
-          </div>
-        </FtAutoLoadNextPageWrapper>
+        />
         <FtStatusMessage
           v-else-if="showsEmptySearch"
           class="searchStatus"
@@ -282,6 +272,7 @@ import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { getPlatform } from '../../../platforms/index'
 import { getAvailableSearchSettings, getSearchPlatformIcon, getSearchPlatformName, getSearchPlatforms } from '../../helpers/searchPlatforms'
 import { subscribedBadgesKey } from '../../helpers/subscribedBadges'
+import { useSortMenu } from '../../composables/useSortMenu'
 import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 
 const { t } = useI18n()
@@ -310,28 +301,7 @@ const searchPlatformIcons = computed(() => searchPlatformValues.value.map(getSea
 const platform = computed(() => getPlatform(searchPlatform.value))
 const alwaysShowFiltersButton = computed(() => store.getters.getHideSearchBar || store.getters.getTvLayout)
 
-const platformOptions = computed(() => searchPlatformValues.value.map((value, index) => ({
-  label: searchPlatformNames.value[index],
-  value,
-  icon: searchPlatformIcons.value[index],
-  active: value === searchPlatform.value
-})))
-
-/**
- * The phone sheet's rows for the options of an icon button
- * @param {{ label: string, value: string, icon: string[], active: boolean }[]} options
- * @param {(value: string) => void} change
- */
-function toMobileActions(options, change) {
-  return options.map(({ label, value, icon, active }) => ({
-    label,
-    icon: active ? ['fas', 'check'] : icon,
-    type: 'radio',
-    checked: active,
-    enabled: true,
-    run: () => change(value)
-  }))
-}
+const { options: platformOptions, mobileActions: platformMobileActions } = useSortMenu(searchPlatformValues, searchPlatformNames, searchPlatform, changeSearchPlatform, searchPlatformIcons)
 
 const restorePlatformFocus = useSwappedSelectFocus(useTemplateRef('platformControl'), useTemplateRef('platformButton'), 'searchPlatformMenu')
 
@@ -476,12 +446,7 @@ watch(searchKey, (key) => {
   restoreActiveSearchFilters()
 
   setTabTitle(processedQuery.value)
-  checkSearchCache({
-    query: query.value,
-    options: {},
-    searchSettings: pageSettings.value,
-    spellCorrection: route.query.spellCorrection !== 'false'
-  })
+  search()
 })
 
 // Android keeps a search page mounted for Back. Showing it again changes no
@@ -493,14 +458,7 @@ useTabLifecycle({
 watch(showFamilyFriendlyOnly, (enabled) => {
   // Replace unrestricted results and ignore responses still loading for them,
   // the setting cleared the search cache before this runs
-  if (enabled) {
-    checkSearchCache({
-      query: processedQuery.value,
-      options: {},
-      searchSettings: pageSettings.value,
-      spellCorrection: route.query.spellCorrection !== 'false'
-    })
-  }
+  if (enabled) search()
 })
 
 onMounted(() => {
@@ -514,15 +472,18 @@ onMounted(() => {
     router.replace({ query: { ...route.query, platform: searchPlatform.value }, state: { preserveScroll: true } })
   }
 
-  const payload = {
+  search()
+})
+
+/** Searches for the page's query with its settings */
+function search() {
+  checkSearchCache({
     query: processedQuery.value,
     options: {},
-    searchSettings: searchSettings.value,
+    searchSettings: pageSettings.value,
     spellCorrection: route.query.spellCorrection !== 'false'
-  }
-
-  checkSearchCache(payload)
-})
+  })
+}
 
 function updateSearchHistoryEntry(searchSettings) {
   const persistentSearchHistoryPayload = {

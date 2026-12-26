@@ -17,8 +17,7 @@ function getThemeClassification(value, customThemes = []) {
   return null
 }
 
-function resolveBaseTheme(value, fallback, customThemes = [], allowSystem = true) {
-  if (!allowSystem && value === 'system') return fallback
+function resolveBaseTheme(value, fallback, customThemes = []) {
   if (BUILTIN_BASE_THEMES.has(value) || customThemes.some(({ id }) => value === `custom:${id}`)) {
     return value
   }

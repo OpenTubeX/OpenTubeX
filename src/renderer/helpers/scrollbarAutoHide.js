@@ -17,7 +17,6 @@ export function addScrollbarAutoHide({ host, scrollEventElement, scrollbars }) {
   let hidden = false
   let hideTimer
   let activePointer = null
-  let documentListenersAttached = false
 
   const setHidden = (value) => {
     if (hidden === value) return
@@ -25,14 +24,10 @@ export function addScrollbarAutoHide({ host, scrollEventElement, scrollbars }) {
     for (const scrollbar of scrollbars) scrollbar.classList.toggle(HIDDEN_CLASS, value)
   }
   const detachDocumentListeners = () => {
-    if (!documentListenersAttached) return
-    documentListenersAttached = false
     document.removeEventListener('pointerup', onPointerEnd, { capture: true })
     document.removeEventListener('pointercancel', onPointerEnd, { capture: true })
   }
   const attachDocumentListeners = () => {
-    if (documentListenersAttached) return
-    documentListenersAttached = true
     // Capture also sees the page drag handler's stopped pointerup/pointercancel.
     document.addEventListener('pointerup', onPointerEnd, { passive: true, capture: true })
     document.addEventListener('pointercancel', onPointerEnd, { passive: true, capture: true })

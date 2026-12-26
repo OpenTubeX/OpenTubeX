@@ -111,13 +111,8 @@ function adoptUpcomingPrefetch(videoId) {
  * @returns {string | null}
  */
 export function getGoogleVideoStreamKey(input) {
-  let url
-  try {
-    url = input instanceof URL ? input : new URL(input)
-  } catch {
-    return null
-  }
-  if (url.protocol !== 'https:' || !url.hostname.endsWith('.googlevideo.com') || url.pathname !== '/videoplayback') {
+  const url = input instanceof URL ? input : URL.parse(input)
+  if (!url || url.protocol !== 'https:' || !url.hostname.endsWith('.googlevideo.com') || url.pathname !== '/videoplayback') {
     return null
   }
   const id = url.searchParams.get('id')
@@ -135,12 +130,8 @@ export function getGoogleVideoStreamKey(input) {
  * @returns {{ start: number, end: number | null } | null}
  */
 export function parseByteRange(input) {
-  /** @type {string | null} */
-  let rangeText = null
-  try {
-    const url = input instanceof URL ? input : new URL(input)
-    rangeText = url.searchParams.get('range')
-  } catch {}
+  const url = input instanceof URL ? input : URL.parse(input)
+  const rangeText = url?.searchParams.get('range')
   if (!rangeText) return null
   const match = /^(\d+)-(\d*)$/.exec(rangeText.trim())
   if (!match) return null
@@ -159,15 +150,11 @@ export function parseByteRange(input) {
  * @returns {string | null}
  */
 function normalizeRedirectBaseUrl(redirectUrl) {
-  try {
-    const parsed = new URL(redirectUrl.trim())
-    if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.googlevideo.com')) return null
-    parsed.searchParams.delete('range')
-    parsed.searchParams.delete('alr')
-    return parsed.toString()
-  } catch {
-    return null
-  }
+  const parsed = URL.parse(redirectUrl.trim())
+  if (!parsed || parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.googlevideo.com')) return null
+  parsed.searchParams.delete('range')
+  parsed.searchParams.delete('alr')
+  return parsed.toString()
 }
 
 /**
@@ -175,11 +162,7 @@ function normalizeRedirectBaseUrl(redirectUrl) {
  * @returns {string}
  */
 function getHost(url) {
-  try {
-    return new URL(url).hostname
-  } catch {
-    return ''
-  }
+  return URL.parse(url)?.hostname ?? ''
 }
 
 /**
@@ -673,10 +656,7 @@ function isDrcAudioFormat(format) {
   if (format?.isDrc || format?.is_drc) return true
   if (typeof format?.xtags === 'string' && format.xtags.includes('drc=1')) return true
   if (typeof format?.url === 'string' && format.url.includes('drc')) {
-    try {
-      const xtags = new URL(format.url).searchParams.get('xtags')
-      if (xtags?.includes('drc=1')) return true
-    } catch {}
+    if (URL.parse(format.url)?.searchParams.get('xtags')?.includes('drc=1')) return true
   }
   return false
 }

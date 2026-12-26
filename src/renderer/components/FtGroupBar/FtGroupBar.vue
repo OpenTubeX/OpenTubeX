@@ -27,7 +27,6 @@
         <FtIcon
           v-if="tab.icon"
           :icon="getGroupIconProp(tab.icon)"
-          aria-hidden="true"
         />
         <span
           class="groupName"
@@ -54,7 +53,6 @@
       <FtIcon
         v-else
         :icon="['fas', 'ellipsis']"
-        aria-hidden="true"
       />
     </button>
     <div
@@ -89,7 +87,6 @@
       >
         <FtIcon
           :icon="['fas', 'plus']"
-          aria-hidden="true"
         />
         {{ t('Subscription Groups.New Group') }}
       </button>

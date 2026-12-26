@@ -1,0 +1,14 @@
+.phonePanelLabel {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.phonePanelPreview {
+  display: block;
+  margin-block-start: 4px;
+  font-size: 0.875em;
+  color: var(--secondary-text-color);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

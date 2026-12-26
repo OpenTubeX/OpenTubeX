@@ -61,25 +61,21 @@
               v-if="tab.isPinned"
               :icon="['fas', 'thumbtack']"
               class="capacitorTabletTabStateIcon"
-              aria-hidden="true"
             />
             <FtIcon
               v-if="tab.isIncognito"
               :icon="['fas', 'user-secret']"
               class="capacitorTabletTabStateIcon"
-              aria-hidden="true"
             />
             <FtIcon
               v-if="isTabPlaying(tab)"
               :icon="['fas', 'play']"
               class="capacitorTabletTabStateIcon"
-              aria-hidden="true"
             />
             <FtIcon
               v-else-if="tab.isUnloaded && tab.automaticallyUnloaded"
               :icon="['fas', 'memory']"
               class="capacitorTabletTabStateIcon"
-              aria-hidden="true"
             />
             <span
               class="capacitorTabletTabTitle"
@@ -108,7 +104,6 @@
           >
             <FtIcon
               :icon="['fas', 'xmark']"
-              aria-hidden="true"
             />
           </button>
         </div>
@@ -130,7 +125,6 @@
     >
       <FtIcon
         :icon="['fas', 'plus']"
-        aria-hidden="true"
       />
     </button>
     <button
@@ -143,7 +137,6 @@
     >
       <FtIcon
         :icon="['fas', 'user-secret']"
-        aria-hidden="true"
       />
     </button>
     <button
@@ -164,7 +157,6 @@
     >
       <FtIcon
         :icon="['fas', 'clock-rotate-left']"
-        aria-hidden="true"
       />
     </button>
     <Teleport to="body">

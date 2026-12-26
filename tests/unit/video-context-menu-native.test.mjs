@@ -4,6 +4,18 @@ import { getYoutubeVideoShareUrl } from '../../src/renderer/helpers/share.js'
 import { setUpListVideo } from '../helpers/list-video.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
 
+const items = { value: [{ label: 'Play Next' }] }
+const sheetItems = { value: [{ label: 'Play Next' }] }
+
+/** The menu of a video card. */
+async function loadCardMenu (stand) {
+  const { useCardContextMenu } = await loadModule('src/renderer/composables/useCardContextMenu.js', {
+    onBeforeUnmount () {},
+    ...stand
+  })
+  return useCardContextMenu({ items, sheetItems, title: () => 'Test video' })
+}
+
 /**
  * @param {{ media?: false | 'img' | 'video', secure?: boolean, shift?: boolean } & Record<string, boolean>} [options]
  */
@@ -33,27 +45,19 @@ async function openMenu ({ electron = false, capacitor = false, media = false, s
     preventDefault () { this.defaultPrevented = true },
     stopPropagation () { this.propagationStopped = true }
   }
-  const page = {
+  const menu = await loadCardMenu({
     process: { env: { IS_ELECTRON: electron, IS_CAPACITOR: capacitor } },
+    Element,
     window: {
       isSecureContext: secure,
       getSelection: () => selection,
       dispatchEvent: event => dispatched.push(event)
     },
-  }
-  const { keepsBrowserContextMenu } = await loadModule('src/renderer/helpers/browserContextMenu.js', { ...page, Element })
-  const { openVideoContextMenu } = await setUpListVideo({
-    ...page,
     document: { addEventListener: type => listeners.push(type) },
-    keepsBrowserContextMenu,
-    displayTitle: { value: 'Test video' },
-    mobileThumbnailActions: { value: [] },
-    openMobileContextActions: menu => mobileMenus.push(menu),
+    inject: () => menu => mobileMenus.push(menu),
     lightHaptic: () => { if (capacitor) haptics.push('impact') },
-    videoContextMenuItems: { value: [{ label: 'Play Next', icon: ['fas', 'forward-step'], quickAction: true }] },
-    sheetVideoContextMenuItems: { value: [{ label: 'Play Next', icon: ['fas', 'forward-step'], quickAction: true }] },
   })
-  openVideoContextMenu(event)
+  menu.openContextMenu(event)
   return { event, dispatched, listeners, mobileMenus, haptics }
 }
 
@@ -108,30 +112,21 @@ for (const { capacitor, phone } of [
 ]) {
   test(`video menu button uses the appropriate menu for capacitor=${capacitor}, phone=${phone}`, async () => {
     const dispatched = []
-    const mobileMenus = []
-    const items = { value: [{ label: 'Play Next' }] }
     const button = { focus () {} }
-    const { openVideoOptionsMenu } = await setUpListVideo({
+    const menu = await loadCardMenu({
       process: { env: { IS_CAPACITOR: capacitor } },
-      displayTitle: { value: 'Test video' },
-      videoContextMenuItems: items,
-      sheetVideoContextMenuItems: items,
-      mobileThumbnailActions: { value: [] },
-      openMobileContextActions: menu => mobileMenus.push(menu),
-      videoMenuButton: { value: { $el: { querySelector: () => button } } },
+      inject: () => {},
       window: {
         dispatchEvent: event => dispatched.push(event),
         matchMedia: () => ({ matches: phone })
       },
     })
-    openVideoOptionsMenu()
+    menu.openOptionsMenu(button)
     if (capacitor || phone) {
-      assert.equal(dispatched.length, 0, 'mobile taps must not open the desktop context menu')
-      assert.equal(mobileMenus.length, 1)
-      assert.equal(mobileMenus[0].title, 'Test video')
-      assert.equal(mobileMenus[0].actions, items)
+      assert.deepEqual(dispatched.map(event => event.type), ['opentubex:mobile-context-menu'], 'mobile taps must not open the desktop context menu')
+      assert.equal(dispatched[0].detail.title, 'Test video')
+      assert.equal(dispatched[0].detail.actions, sheetItems)
     } else {
-      assert.equal(mobileMenus.length, 0)
       assert.equal(dispatched[0].type, 'opentubex:context-menu')
       assert.equal(dispatched[0].detail.items, items)
       assert.equal(dispatched[0].detail.trigger, button, 'the menu follows its button')

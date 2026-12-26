@@ -11,13 +11,7 @@
       v-bind="platformErrorAppearance(null, notFound)"
       :message="notFound ? t('Platforms.Playlist Not Found') : t('Platforms.Load Error', { platform: platform?.name ?? '' })"
     >
-      <FtButton
-        :label="t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
-        @click="loadPlaylist"
-      />
+      <FtRetryButton @click="loadPlaylist" />
     </FtStatusMessage>
     <FtCard
       v-else
@@ -35,7 +29,6 @@
             <span>
               <FtIcon
                 :icon="PLATFORM_ICONS[platform.id]"
-                aria-hidden="true"
               />
               {{ platform.name }}
             </span>
@@ -85,17 +78,7 @@
         :loading="moreLoading"
         :paused="moreError"
         @load-next-page="loadMore"
-      >
-        <div
-          class="getNextPage"
-          role="button"
-          tabindex="0"
-          @click="loadMore"
-          @keydown.enter.space.prevent="loadMore"
-        >
-          <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
-        </div>
-      </FtAutoLoadNextPageWrapper>
+      />
     </FtCard>
   </div>
 </template>
@@ -107,7 +90,7 @@ import { useRoute } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
 
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
-import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'

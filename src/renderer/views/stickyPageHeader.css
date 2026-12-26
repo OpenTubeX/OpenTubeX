@@ -1,0 +1,49 @@
+.card {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 92dvi;
+  margin-block: 0 60px;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.pageHeader {
+  position: sticky;
+  inset-block-start: var(--top-nav-sticky-offset);
+  z-index: 3;
+
+  /* Room for the focus ring of the first row, which the header would cover. */
+  margin-block-end: 6px;
+  margin-inline: -16px;
+  padding-block: var(--page-title-offset) 12px;
+  padding-inline: 16px;
+  border-start-start-radius: var(--shape-corner-medium);
+  border-start-end-radius: var(--shape-corner-medium);
+  background-color: var(--card-bg-color);
+  background-image: var(--card-bg-image);
+  background-repeat: no-repeat;
+
+  /* FtFixedBackground paints the background fixed to the viewport. */
+  background-clip: var(--fixed-background-host-clip, border-box);
+  background-attachment: var(--fixed-background-host-attachment, scroll);
+  backdrop-filter: var(--card-bg-blur, none);
+  box-shadow: 0 1px 0 var(--primary-shadow-color);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+}
+
+@media only screen and (width <= 680px) {
+  .pageHeader {
+    padding-block-end: 10px;
+  }
+
+  .titleRow {
+    align-items: flex-start;
+  }
+}

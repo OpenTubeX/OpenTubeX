@@ -8,7 +8,6 @@
     <FtIcon
       :icon="['fas', 'magnifying-glass']"
       class="findbarIcon"
-      aria-hidden="true"
     />
     <input
       ref="findbarInputRef"
@@ -36,7 +35,6 @@
     >
       <FtIcon
         :icon="['fas', 'angle-up']"
-        aria-hidden="true"
       />
     </button>
     <button
@@ -48,7 +46,6 @@
     >
       <FtIcon
         :icon="['fas', 'angle-down']"
-        aria-hidden="true"
       />
     </button>
     <button
@@ -60,7 +57,6 @@
     >
       <FtIcon
         :icon="['fas', 'xmark']"
-        aria-hidden="true"
       />
     </button>
   </div>

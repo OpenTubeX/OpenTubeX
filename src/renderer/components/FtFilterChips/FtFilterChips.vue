@@ -24,13 +24,11 @@
         <FtIcon
           class="filterChipCheck"
           :icon="['fas', 'check']"
-          aria-hidden="true"
         />
         <FtIcon
           v-if="icons[index]"
           class="filterChipIcon"
           :icon="icons[index]"
-          aria-hidden="true"
         />
         <span class="filterChipLabel">{{ label }}</span>
       </label>

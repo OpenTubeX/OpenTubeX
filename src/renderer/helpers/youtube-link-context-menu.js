@@ -1,12 +1,19 @@
 import store from '../store/index'
 import { videoLinkDownloadPrompt } from './contextMenuPrompts'
-import { getExternalMediaLinkDetails, getExternalMediaLinkMenuItems } from './external-media-link-context-menu'
+import {
+  getExternalMediaLinkDetails,
+  getExternalMediaLinkMenuItems,
+  removeFromHistoryMenuItem,
+  showHistoryUpdateFailed,
+  unwatchMenuItem
+} from './external-media-link-context-menu'
 import { usesInvidiousInstance } from '../../apiBackends'
 import { getPlatformChannelRoute } from '../../platforms/routes'
 import { findEnabledPlatformChannel } from './enabledPlatforms'
 import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import { canMarkHistoryEntryAsWatched, isHistoryEntryWatched } from './history'
-import { getSyncServerDeviceIcon } from './sync-server-sessions'
+import { openElsewhereMenuItems } from './openElsewhereMenuItems'
+import { getDeviceMenuItem } from './tab-device-menu'
 import { downloadMenuItem } from './templateDownloads'
 import {
   copyToClipboard,
@@ -151,10 +158,10 @@ export function getVideoLinkDetails(link) {
  * The video's details for the watch queue, a playlist or the history. The
  * history has them already, otherwise they load like for shared links.
  * @param {string} videoId
- * @param {boolean} [refreshLive] Whether a history entry saved while the video was live or upcoming loads its current state, keeping its progress
- * @param {boolean} [forHistory] Whether the details replace the history record, which then must have been read
+ * @param {boolean} forHistory Whether the details replace the history record, which then must have been read. An entry
+ *   saved while the video was live or upcoming then loads its current state, keeping its progress.
  */
-async function loadVideo(videoId, refreshLive = false, forHistory = false) {
+async function loadVideo(videoId, forHistory) {
   // Startup may not have read the history yet
   try {
     await store.dispatch('ensureHistoryEntries', [videoId])
@@ -164,18 +171,13 @@ async function loadVideo(videoId, refreshLive = false, forHistory = false) {
     console.error(error)
   }
   const entry = store.getters.getHistoryCacheById[videoId]
-  if (entry && (!refreshLive || canMarkHistoryEntryAsWatched(entry))) return { ...entry, type: 'video' }
+  if (entry && (!forHistory || canMarkHistoryEntryAsWatched(entry))) return { ...entry, type: 'video' }
   // Loaded on demand, as the backends it uses would otherwise load with the app's startup bundle.
   const { loadVideoMetadata } = await import('./videoMetadata')
   const video = await loadVideoMetadata(videoId, new AbortController().signal)
   if (!entry) return video
   // Only the state, since the backends don't load every detail the entry has
   return { ...entry, type: 'video', isLive: video.isLive, isUpcoming: video.isUpcoming, lengthSeconds: video.lengthSeconds || entry.lengthSeconds }
-}
-
-/** @param {(key: string) => string} t */
-function showHistoryUpdateFailed(t) {
-  showToast({ message: t('Video.History could not be updated'), icon: ['fas', 'circle-exclamation'] })
 }
 
 /**
@@ -185,14 +187,13 @@ function showHistoryUpdateFailed(t) {
  * @param {string} videoId
  * @param {(key: string) => string} t
  * @param {(video: object) => unknown} action
- * @param {boolean} [refreshLive] See `loadVideo`
  * @param {boolean} [forHistory] See `loadVideo`
  */
-async function withVideo(videoId, t, action, refreshLive = false, forHistory = false) {
+async function withVideo(videoId, t, action, forHistory = false) {
   const scope = getDataScope()
   let video
   try {
-    video = await loadVideo(videoId, refreshLive, forHistory)
+    video = await loadVideo(videoId, forHistory)
   } catch (error) {
     console.error('Unable to load video information for a link', error)
     showToast({ message: t('Share.Video Information Failed'), icon: ['fas', 'circle-exclamation'] })
@@ -226,34 +227,7 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
   const invidiousUrl = store.getters.getCurrentInvidiousInstanceUrl
   const thumbnail = getVideoThumbnailUrl(videoId, store.getters.getBackendPreference, invidiousUrl, store.getters.getThumbnailPreference)
   const displayTitle = title || videoId
-  const open = options => openInternalPath({ path, query, title: title || undefined, avatar, ...options })
-
-  const items = []
-  if (store.getters.getTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in a New Tab'),
-      shortLabel: t('New Tab'),
-      quickAction: true,
-      icon: ['fas', 'arrow-up-right-from-square'],
-      run: () => open({ doCreateNewTab: true, makeActive: !store.getters.getOpenNewTabsInBackground, morphFrom })
-    })
-  }
-  if (process.env.IS_ELECTRON) {
-    items.push({
-      label: t('Context Menu.Open in a New Window'),
-      shortLabel: t('New Window'),
-      quickAction: true,
-      icon: ['fas', 'up-right-from-square'],
-      run: () => open({ doCreateNewWindow: true })
-    })
-  }
-  if (store.getters.getIncognitoTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in an Incognito Tab'),
-      icon: ['fas', 'user-secret'],
-      run: () => open({ doCreateNewTab: true, incognito: true, morphFrom })
-    })
-  }
+  const items = openElsewhereMenuItems(t, options => openInternalPath({ path, query, title: title || undefined, avatar, morphFrom, ...options }))
 
   const addToQueue = playNext => withVideo(videoId, t, (video) => {
     store.commit('addVideoToWatchQueue', { video, playNext })
@@ -287,26 +261,7 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
 
   const historyEntry = store.getters.getHistoryCacheById[videoId]
   if (isHistoryEntryWatched(historyEntry)) {
-    items.push({
-      label: t('Video.Unmark As Watched'),
-      icon: ['fas', 'eye-slash'],
-      run: async () => {
-        // Like video cards, which keep the progress when it counts as watched by itself
-        let saved
-        if (store.getters.getWatchedPercentageThreshold === 0) {
-          saved = await store.dispatch('removeFromHistory', videoId)
-        } else {
-          // Progress saved since the menu opened stays
-          const latestEntry = store.getters.getHistoryCacheById[videoId] ?? historyEntry
-          saved = await store.dispatch('updateHistory', { ...latestEntry, isWatched: false })
-        }
-        if (saved === false) {
-          showHistoryUpdateFailed(t)
-          return
-        }
-        showToast({ message: t('Video.Video has been unmarked as watched'), image: thumbnail, icon: ['fas', 'eye-slash'] })
-      }
-    })
+    items.push(unwatchMenuItem(videoId, historyEntry, thumbnail, t))
   } else {
     items.push({
       label: t('Video.Mark As Watched'),
@@ -335,22 +290,10 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
           return
         }
         showToast({ message: t('Video.Video has been marked as watched'), image: thumbnail, icon: ['fas', 'eye'] })
-      }, true, true)
+      }, true)
     })
   }
-  if (historyEntry) {
-    items.push({
-      label: t('Video.Remove From History'),
-      icon: ['fas', 'trash'],
-      run: async () => {
-        if (await store.dispatch('removeFromHistory', videoId) === false) {
-          showHistoryUpdateFailed(t)
-          return
-        }
-        showToast({ message: t('Video.Video has been removed from your history'), image: thumbnail, icon: ['fas', 'trash'] })
-      }
-    })
-  }
+  if (historyEntry) items.push(removeFromHistoryMenuItem(videoId, thumbnail, t))
   if (supportsYtDlp && store.getters.getEnableDownloads) {
     items.push(downloadMenuItem({
       label: t('Downloads.Download'),
@@ -392,26 +335,8 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
     openItems.length === 1 ? openItems[0] : { label: t('Share.Open Link'), icon: ['fas', 'up-right-from-square'], submenu: openItems }
   )
 
-  if (store.getters.getSyncServerEnabled && store.getters.getSyncServerLiveSupported) {
-    const devices = store.getters.getSyncServerDevices
-    items.push({
-      label: t('Settings.Sync Settings.Open On Device'),
-      icon: ['fas', 'devices'],
-      enabled: devices.length > 0,
-      submenu: devices.map(device => ({
-        label: device.name,
-        icon: getSyncServerDeviceIcon(device.platform),
-        run: async () => {
-          try {
-            await store.dispatch('sendSyncServerVideo', { recipient: device.id, videoId, title })
-            showToast({ message: t('Settings.Sync Settings.Video Sent'), icon: ['fas', 'devices'] })
-          } catch (error) {
-            showToast({ message: error.message, icon: ['fas', 'circle-exclamation'] })
-          }
-        }
-      }))
-    })
-  }
+  const deviceItem = getDeviceMenuItem([{ videoId, title }], t)
+  if (deviceItem) items.push(deviceItem)
   if (process.env.IS_CAPACITOR) {
     items.push({
       label: t('Share.Share Link'),

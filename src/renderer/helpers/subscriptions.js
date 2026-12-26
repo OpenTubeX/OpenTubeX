@@ -4,6 +4,7 @@ import {
   isUpcomingPremiere,
   updateVideoListAfterProcessing
 } from './subscriptionFilters'
+import { writeStored } from './deviceStorage'
 import { enrichShortPublicationDates } from './api/short-publication'
 import { parseSubscriptionRss, parseRssUpcomingInfo, isRssUpcomingPremiereCandidate } from './api/feed-rss'
 import {
@@ -111,7 +112,7 @@ export function holdsSubscriptionRefreshLock() {
  * Cancellation state of the refresh this renderer is running, if any.
  * `partial` refreshes only fetch some channels again, so they don't count as a refresh of the feed.
  * `pageOnlyChannels` tells whether a channel needed nothing but its channel page.
- * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, slots: ReturnType<typeof createSlots>, pageOnlyChannels: Map<string, boolean>, lostConnection: SubscriptionNetworkError | null, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
+ * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, slots: ReturnType<typeof createSlots>, pageOnlyChannels: Map<string, boolean>, lostConnection: SubscriptionNetworkError | null, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> } | null}
  */
 let activeRefresh = null
 let nextRefreshId = 0
@@ -271,7 +272,7 @@ function markActiveSubscriptionRefreshCancelled() {
   if (activeRefresh !== null && !activeRefresh.cancelled) {
     activeRefresh.cancelled = true
     activeRefresh.controller.abort()
-    activeRefresh.networkRecovery?.cancel()
+    activeRefresh.networkRecovery.cancel()
     window.dispatchEvent(new CustomEvent(SUBSCRIPTION_REFRESH_CANCELLED_EVENT, {
       detail: {
         tab: activeRefresh.tab,
@@ -296,11 +297,7 @@ export function requestSubscriptionRefreshCancellation() {
     return
   }
 
-  try {
-    localStorage.setItem(SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY, `${Date.now()}-${cancelCount}`)
-  } catch {
-    // Only the refresh of this browser tab can be cancelled then.
-  }
+  writeStored(SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY, `${Date.now()}-${cancelCount}`)
 }
 
 /**
@@ -389,7 +386,7 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
     try {
       return await refresh()
     } finally {
-      activeRefresh.networkRecovery?.cancel()
+      activeRefresh.networkRecovery.cancel()
       if (!activeRefresh.cancelled) {
         notifyNewSubscriptionChannelErrors(
           [...activeRefresh.newErrorChannelIds].map(channelId => ({ feed: tab, channelId })),
@@ -698,17 +695,13 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
         fetched = true
       })
       try {
-        if (refresh.networkRecovery) {
-          await refresh.networkRecovery.run(attempt)
-        } else {
-          await attempt()
-        }
+        await refresh.networkRecovery.run(attempt)
       } catch (error) {
         if (refresh.cancelled) return
         // Stop the other channels in flight, so the failure is reported
         // without waiting for them to retry or recover.
         refresh.controller.abort()
-        refresh.networkRecovery?.cancel()
+        refresh.networkRecovery.cancel()
         throw error
       }
       if (skipped) return
@@ -1055,7 +1048,7 @@ async function fetchSubscriptionsInBatches(channels, fetchChannel) {
  */
 function handleSubscriptionFetchError(channel, error, context, unavailable = isMissingChannelError(error) && 'removed') {
   if (activeRefresh?.controller.signal.aborted) throw error
-  if (activeRefresh?.networkRecovery && isRecoverableNetworkError(error)) {
+  if (activeRefresh && isRecoverableNetworkError(error)) {
     // Let the shared queue probe both enabled backends after backoff without
     // cache writes, completion timestamps, or one toast per subscribed channel.
     throw new SubscriptionNetworkError(error)

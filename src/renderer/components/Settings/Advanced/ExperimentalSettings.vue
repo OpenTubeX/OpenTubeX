@@ -7,7 +7,6 @@
       <FtIcon
         :icon="['fas', 'triangle-exclamation']"
         class="settingsNoticeIcon"
-        aria-hidden="true"
       />
       <span>{{ $t('Settings.Experimental Settings.Warning') }}</span>
     </p>

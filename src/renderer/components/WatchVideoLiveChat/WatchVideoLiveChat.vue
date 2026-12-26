@@ -271,7 +271,6 @@
                   <FtIcon
                     class="chatTranslationIcon"
                     :icon="['fas', 'language']"
-                    aria-hidden="true"
                   />{{ chatTranslations.get(comment.id).text }}
                 </p>
               </template>
@@ -356,7 +355,6 @@
                   <FtIcon
                     class="chatTranslationIcon"
                     :icon="['fas', 'language']"
-                    aria-hidden="true"
                   />{{ chatTranslations.get(comment.id).text }}
                 </p>
               </template>
@@ -376,7 +374,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'language']"
-                  aria-hidden="true"
                 />
               </button>
             </Teleport>
@@ -1212,17 +1209,14 @@ function queueLiveComment(comment) {
 /**
  * Adds parsed messages to the chat in a single reactive update.
  * @param {any[]} batch
- * @param {{ recordSuperChats?: boolean }} [options]
  */
-function deliverComments(batch, { recordSuperChats = true } = {}) {
+function deliverComments(batch) {
   if (batch.length === 0) {
     return
   }
 
-  if (recordSuperChats) {
-    for (const comment of batch) {
-      recordSuperChat(comment)
-    }
+  for (const comment of batch) {
+    recordSuperChat(comment)
   }
 
   pushComments(batch)

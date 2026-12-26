@@ -22,7 +22,7 @@
           :supporting-text="$t('Form Inputs.Default Value', { value: 'https://ryd-proxy.kavin.rocks' })"
           :show-action-button="false"
           :show-label="true"
-          :data-list="returnYoutubeDislikesInstances"
+          :data-list="RYD_INSTANCES"
           :value="returnYoutubeDislikesUrl"
           setting-key="returnYouTubeDislikesUrl"
           @input="handleUpdateReturnYouTubeDislikesUrl"
@@ -42,15 +42,13 @@ import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
 
 import store from '../../../store/index'
-import { getRYDInstances } from '../../../helpers/returnyoutubedislike'
+import { RYD_INSTANCES } from '../../../helpers/returnyoutubedislike'
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const useReturnYoutubeDislikes = computed(() => store.getters.getUseReturnYouTubeDislikes)
 
 /** @type {import('vue').ComputedRef<string>} */
 const returnYoutubeDislikesUrl = computed(() => store.getters.getReturnYouTubeDislikesUrl)
-
-const returnYoutubeDislikesInstances = getRYDInstances()
 
 /**
  * @param {string} value

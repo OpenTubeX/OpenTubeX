@@ -11,13 +11,7 @@
       v-bind="platformErrorAppearance(null, notFound)"
       :message="notFound ? t('Platforms.Category Not Found') : t('Platforms.Load Error', { platform: platform?.name ?? '' })"
     >
-      <FtButton
-        :label="t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
-        @click="loadCategory"
-      />
+      <FtRetryButton @click="loadCategory" />
     </FtStatusMessage>
     <template v-else>
       <FtCard class="card">
@@ -40,7 +34,6 @@
               <span>
                 <FtIcon
                   :icon="PLATFORM_ICONS[platform.id]"
-                  aria-hidden="true"
                 />
                 {{ platform.name }}
               </span>
@@ -98,7 +91,6 @@
             {{ descriptionExpanded ? t('Description.Collapse Description') : t('Description.Expand Description') }}
             <FtIcon
               :icon="['fas', descriptionExpanded ? 'angle-up' : 'angle-down']"
-              aria-hidden="true"
             />
           </button>
         </template>
@@ -113,7 +105,6 @@
             v-for="tab in tabs"
             :id="`${panelId}-${tab}`"
             :key="tab"
-            :ref="element => setTabRef(tab, element)"
             class="tab"
             role="tab"
             :aria-selected="currentTab === tab"
@@ -122,7 +113,7 @@
             :data-category-tab="tab"
             @click="changeTab(tab)"
             @keydown.space.enter.prevent="changeTab(tab)"
-            @keydown.left.right="focusNextTab(tab, $event)"
+            @keydown.left.right="selectAdjacentTab"
           >
             <FtIcon
               :icon="TAB_ICONS[tab]"
@@ -154,13 +145,7 @@
           role="alert"
           :message="t('Platforms.Load Error', { platform: platform.name })"
         >
-          <FtButton
-            :label="t('User Playlists.SinglePlaylistView.Retry')"
-            :icon="['fas', 'arrows-rotate']"
-            variant="filled"
-            theme="primary"
-            @click="loadCategory"
-          />
+          <FtRetryButton @click="loadCategory" />
         </FtStatusMessage>
         <template v-else>
           <FtStatusMessage
@@ -190,17 +175,7 @@
             :loading="moreLoading"
             :paused="moreError"
             @load-next-page="loadMore"
-          >
-            <div
-              class="getNextPage"
-              role="button"
-              tabindex="0"
-              @click="loadMore"
-              @keydown.enter.space.prevent="loadMore"
-            >
-              <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
-            </div>
-          </FtAutoLoadNextPageWrapper>
+          />
         </template>
       </FtCard>
     </template>
@@ -214,7 +189,7 @@ import { useRoute } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
 
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
-import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
@@ -230,6 +205,7 @@ import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { formatSubscriberCount, formatViewCount, openExternalLink } from '../../helpers/utils'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 import { useTabTitle } from '../../tabs/TabContext'
 import { getPlatform } from '../../../platforms/index'
 import { itemResults } from '../../../platforms/normalize'
@@ -276,33 +252,6 @@ function changeTab(tab) {
   if (tab === currentTab.value) return
   // The languages apply to every tab, the other filters only to their own
   updateQuery({ tab: tab === tabs.value[0] ? undefined : tab, sort: undefined, type: undefined, tag: undefined })
-}
-
-/** @type {Map<string, HTMLElement>} */
-const tabRefs = new Map()
-
-/**
- * @param {string} tab
- * @param {unknown} element
- */
-function setTabRef(tab, element) {
-  if (element instanceof HTMLElement) tabRefs.set(tab, element)
-  else tabRefs.delete(tab)
-}
-
-/**
- * @param {PlatformCategoryTab} tab
- * @param {KeyboardEvent} event
- */
-function focusNextTab(tab, event) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
-  event.preventDefault()
-  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-  const index = tabs.value.indexOf(tab)
-  const next = tabs.value[(index + (back ? tabs.value.length - 1 : 1)) % tabs.value.length]
-  changeTab(next)
-  tabRefs.get(next)?.focus()
 }
 
 const description = useTemplateRef('description')

@@ -1,5 +1,6 @@
 // @ts-check
 import { customRef } from 'vue'
+import { writeStored } from '../helpers/deviceStorage.js'
 
 /**
  * @typedef {object} PanelSize
@@ -20,15 +21,13 @@ function parseSize(stored) {
 }
 
 // Other windows share local storage, so they follow its changes too.
-if (typeof window !== 'undefined') {
-  window.addEventListener('storage', (event) => {
-    if (event.key === null) {
-      for (const [key, size] of sizes) size.update(parseSize(localStorage.getItem(key)))
-    } else {
-      sizes.get(event.key)?.update(parseSize(event.newValue))
-    }
-  })
-}
+window.addEventListener('storage', (event) => {
+  if (event.key === null) {
+    for (const [key, size] of sizes) size.update(parseSize(localStorage.getItem(key)))
+  } else {
+    sizes.get(event.key)?.update(parseSize(event.newValue))
+  }
+})
 
 /**
  * The height a sidebar panel was resized to, or null while it keeps its
@@ -61,15 +60,7 @@ export function usePanelSize(storageKey) {
       set(next) {
         const normalized = next !== null && next > 0 ? Math.round(next) : null
         if (normalized === value) return
-        try {
-          if (normalized === null) {
-            localStorage.removeItem(storageKey)
-          } else {
-            localStorage.setItem(storageKey, String(normalized))
-          }
-        } catch {
-          // Without storage the size still applies until the app reloads.
-        }
+        writeStored(storageKey, normalized === null ? null : String(normalized))
         update(normalized)
       }
     }

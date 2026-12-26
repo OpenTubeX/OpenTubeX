@@ -30,7 +30,6 @@
         >
           <FtIcon
             :icon="mode.icon"
-            aria-hidden="true"
           />
           <span class="materialTabLabel">{{ mode.label }}</span>
         </button>

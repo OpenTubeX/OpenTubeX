@@ -40,12 +40,14 @@ const SKIPPED_COMMENT_TREE_KEYS = new Set([
 ])
 
 /**
+ * YouTube serves both flat and nested comment replies. youtubei.js expects
+ * nested threads, including in continuation responses, for both variants.
  * Walks only the subtrees that can contain comment reply renderers or
  * continuation actions, returning whether any node was mutated.
  * @param {object} node
  * @returns {boolean}
  */
-function normalizeCommentTree(node) {
+export function normalizeCommentTree(node) {
   if (!node || typeof node !== 'object') return false
   let mutated = false
 
@@ -64,19 +66,9 @@ function normalizeCommentTree(node) {
   }
   for (const key of ['appendContinuationItemsAction', 'reloadContinuationItemsCommand']) {
     const action = node[key]
-    if (Array.isArray(action?.continuationItems)) {
-      const items = action.continuationItems
-      let itemChanged = false
-      for (let i = 0; i < items.length; i++) {
-        if (items[i]?.commentViewModel) {
-          itemChanged = true
-          break
-        }
-      }
-      if (itemChanged) {
-        action.continuationItems = items.map(asThread)
-        mutated = true
-      }
+    if (Array.isArray(action?.continuationItems) && action.continuationItems.some(item => item?.commentViewModel)) {
+      action.continuationItems = action.continuationItems.map(asThread)
+      mutated = true
     }
   }
   for (const key in node) {
@@ -87,15 +79,6 @@ function normalizeCommentTree(node) {
     }
   }
   return mutated
-}
-
-/**
- * YouTube serves both flat and nested comment replies. youtubei.js expects
- * nested threads, including in continuation responses, for both variants.
- * @param {object} data
- */
-export function normalizeCommentResponse(data) {
-  normalizeCommentTree(data)
 }
 
 function asThread(item) {
@@ -121,13 +104,9 @@ export async function normalizeCommentFetchResponse(response, onResponse = undef
     return new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers })
   }
   onResponse?.(data)
-  const mutated = normalizeCommentTree(data)
-  if (!mutated) {
-    return new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers })
-  }
   const headers = new Headers(response.headers)
   headers.delete('content-length')
-  return new Response(JSON.stringify(data), { status: response.status, statusText: response.statusText, headers })
+  return new Response(normalizeCommentTree(data) ? JSON.stringify(data) : text, { status: response.status, statusText: response.statusText, headers })
 }
 
 export const COMMENT_SORT_TOP = 0

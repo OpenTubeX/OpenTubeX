@@ -7,8 +7,8 @@
       list: listType === 'list',
       grid: listType !== 'list'
     }"
-    @contextmenu="openPlaylistContextMenu"
-    @keydown="handleContextMenuKeydown"
+    @contextmenu="openContextMenu"
+    @keydown="handleMenuKeydown"
     @pointerdown="startMenuHold"
     @pointermove="moveMenuHold"
     @pointerup="cancelMenuHold"
@@ -88,16 +88,16 @@
         v-if="!isUserPlaylist"
         class="infoLine"
       >
-        <RouterLink
-          v-if="playlistMetadata.channelId && enableChannelLinks"
+        <component
+          :is="playlistMetadata.channelId && enableChannelLinks ? 'router-link' : 'bdi'"
           class="channelName"
           dir="auto"
-          :to="`/channel/${playlistMetadata.channelId}`"
+          :to="playlistMetadata.channelId && enableChannelLinks ? `/channel/${playlistMetadata.channelId}` : undefined"
           :data-tab-title="playlistMetadata.channelName"
         >
           <FtChannelAvatar
             v-if="showChannelAvatar"
-            :thumbnail="channelThumbnail"
+            :thumbnail="channelThumbnails[0]"
           />
           <span class="channelNameText"><FtVerifiedBadge
             :name="playlistMetadata.channelName"
@@ -113,30 +113,7 @@
             aria-label="YouTube"
             title="YouTube"
           />
-        </RouterLink>
-        <bdi
-          v-else
-          class="channelName"
-        >
-          <FtChannelAvatar
-            v-if="showChannelAvatar"
-            :thumbnail="channelThumbnail"
-          />
-          <span class="channelNameText"><FtVerifiedBadge
-            :name="playlistMetadata.channelName"
-            :verified="data.authorVerified"
-            :artist="data.authorVerifiedArtist"
-            :subscribed="channelSubscribed"
-          /></span>
-          <FtIcon
-            v-if="showPlatformBadge"
-            class="platformIcon"
-            :icon="['fab', 'youtube']"
-            role="img"
-            aria-label="YouTube"
-            title="YouTube"
-          />
-        </bdi>
+        </component>
       </div>
       <div class="buttonStack playlistButtonStack">
         <FtIconButton
@@ -148,7 +125,7 @@
           theme="base-no-default"
           :size="16"
           :aria-expanded="false"
-          @click="openPlaylistOptionsMenu"
+          @click="openOptionsMenu(menuButton.$el.querySelector('button'))"
         />
       </div>
     </div>
@@ -171,12 +148,10 @@
 </template>
 
 <script setup>
-import { useContextMenuHold } from '../../composables/useContextMenuHold'
-import { lightHaptic } from '../../helpers/mobileHaptics'
 import FtRetryImage from '../FtRetryImage.vue'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { FtIcon } from '@opentubex/icons'
-import { computed, inject, onBeforeUnmount, ref, toRaw, toRef, useTemplateRef, watch } from 'vue'
+import { computed, inject, ref, toRaw, toRef, useTemplateRef, watch } from 'vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 import { downloadMenuItem } from '../../helpers/templateDownloads'
 import { useI18n } from 'vue-i18n'
@@ -187,6 +162,7 @@ import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import { platformBadgesKey, subscribedBadgesKey } from '../../helpers/subscribedBadges'
 
 import store from '../../store/index'
+import { useCardContextMenu } from '../../composables/useCardContextMenu'
 import { useListType } from '../../composables/useListType'
 import { getDataScope } from '../../../datastores/handlers/index'
 
@@ -194,10 +170,9 @@ import { useResultChannelAvatar } from '../../composables/useResultChannelAvatar
 import { usePlaylistDownloadVideos } from '../../composables/usePlaylistDownloadVideos'
 import { copyToClipboard, getSavedVideoThumbnailUrl, openInExternalPlayer, openInternalPath, showToast } from '../../helpers/utils'
 import { isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
-import { openButtonMenu } from '../../helpers/buttonMenu'
+import { openElsewhereMenuItems } from '../../helpers/openElsewhereMenuItems'
 import { getGroupIconProp } from '../../helpers/groups'
 import { playlistGroupKey } from '../../helpers/playlist-groups'
-import { keepsBrowserContextMenu } from '../../helpers/browserContextMenu'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 
 const props = defineProps({
@@ -222,22 +197,16 @@ const props = defineProps({
 const { t, locale } = useI18n()
 const menuButton = useTemplateRef('menuButton')
 const card = useTemplateRef('card')
-const openMobileContextActions = inject('openMobileContextActions')
 // Only the Playlists page sorts pinned playlists first.
 const canPinPlaylistsToTop = inject('canPinPlaylistsToTop', false)
 const isPinnedToTop = computed(() => canPinPlaylistsToTop && store.getters.getUserPlaylistsPinnedIds.includes(playlistMetadata.value.playlistId))
-function togglePinnedToTop() {
-  const id = playlistMetadata.value.playlistId
-  const pin = !isPinnedToTop.value
-  store.dispatch('updateUserPlaylistsPinnedIds', pinnedIds => [...pinnedIds.filter(pinnedId => pinnedId !== id), ...pin ? [id] : []])
-}
 // User playlists and saved ones can show in the navigation.
 const canPinToNavigation = computed(() => isUserPlaylist.value || isPlaylistBookmark.value)
 const isPinnedToNavigation = computed(() => canPinToNavigation.value && store.getters.getPinnedPlaylistIds.includes(playlistMetadata.value.playlistId))
-function togglePinnedToNavigation() {
+/** @param {'updateUserPlaylistsPinnedIds' | 'updatePinnedPlaylistIds'} action @param {boolean} pinned whether it is pinned now */
+function togglePinned(action, pinned) {
   const id = playlistMetadata.value.playlistId
-  const pin = !isPinnedToNavigation.value
-  store.dispatch('updatePinnedPlaylistIds', pinnedIds => [...pinnedIds.filter(pinnedId => pinnedId !== id), ...pin ? [id] : []])
+  store.dispatch(action, pinnedIds => [...pinnedIds.filter(pinnedId => pinnedId !== id), ...pinned ? [] : [id]])
 }
 // The Playlists page lets its cards add playlists to groups, and opens its group editor for new ones.
 const openPlaylistGroupEditor = inject('openPlaylistGroupEditor', null)
@@ -271,31 +240,7 @@ async function setPlaylistInGroup(groupId, playlistId, included) {
   }
 }
 const playlistMenuItems = computed(() => {
-  const items = store.getters.getTabsEnabled
-    ? [{
-        label: t('Context Menu.Open in a New Tab'),
-        shortLabel: t('New Tab'),
-        icon: ['fas', 'arrow-up-right-from-square'],
-        quickAction: true,
-        run: () => openInternalPath({ ...playlistPageLinkTo.value, title: titleForDisplay.value, doCreateNewTab: true, makeActive: !store.getters.getOpenNewTabsInBackground, morphFrom: card.value })
-      }]
-    : []
-  if (process.env.IS_ELECTRON) {
-    items.push({
-      label: t('Context Menu.Open in a New Window'),
-      shortLabel: t('New Window'),
-      icon: ['fas', 'up-right-from-square'],
-      quickAction: true,
-      run: () => openInternalPath({ ...playlistPageLinkTo.value, title: titleForDisplay.value, doCreateNewWindow: true, makeActive: true })
-    })
-  }
-  if (store.getters.getIncognitoTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in an Incognito Tab'),
-      icon: ['fas', 'user-secret'],
-      run: () => openInternalPath({ ...playlistPageLinkTo.value, title: titleForDisplay.value, doCreateNewTab: true, incognito: true, morphFrom: card.value })
-    })
-  }
+  const items = openElsewhereMenuItems(t, options => openInternalPath({ ...playlistPageLinkTo.value, title: titleForDisplay.value, morphFrom: card.value, ...options }))
   if (items.length > 0) items.push({ type: 'separator' })
   if (externalPlayer.value !== '' && !isUserPlaylist.value) {
     items.push({
@@ -325,14 +270,14 @@ const playlistMenuItems = computed(() => {
     items.push({
       label: isPinnedToNavigation.value ? t('User Playlists.Unpin from Navigation') : t('User Playlists.Pin to Navigation'),
       icon: ['fas', isPinnedToNavigation.value ? 'thumbtack-slash' : 'thumbtack'],
-      run: togglePinnedToNavigation,
+      run: () => togglePinned('updatePinnedPlaylistIds', isPinnedToNavigation.value),
     })
   }
   if (canPinPlaylistsToTop) {
     items.push({
       label: isPinnedToTop.value ? t('User Playlists.Unpin from Top of Playlists') : t('User Playlists.Pin to Top of Playlists'),
       icon: ['fas', 'arrow-up-to-line'],
-      run: togglePinnedToTop,
+      run: () => togglePinned('updateUserPlaylistsPinnedIds', isPinnedToTop.value),
     })
   }
   if (openPlaylistGroupEditor !== null) items.push(playlistGroupMenuItem())
@@ -363,36 +308,10 @@ const playlistMenuItems = computed(() => {
   return items.map(item => ({ enabled: true, ...item }))
 })
 
-const { startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, suppressMenuHoldClick } = useContextMenuHold(openPlaylistContextMenu)
-
-function openPlaylistOptionsMenu() {
-  cancelMenuHold()
-  openButtonMenu(menuButton.value.$el.querySelector('button'), playlistMenuItems, titleForDisplay.value)
-}
-function openPlaylistContextMenu(event) {
-  if (event.target.closest('a.channelName, [role="dialog"], [role="menu"], .iconDropdown')) return
-  if (event.pointerType !== 'touch' && keepsBrowserContextMenu(event)) return
-  event.preventDefault()
-  event.stopPropagation()
-  cancelMenuHold()
-  if (event.pointerType === 'touch') {
-    suppressMenuHoldClick()
-    openMobileContextActions({ title: titleForDisplay.value, actions: playlistMenuItems, source: event.target })
-    lightHaptic()
-    return
-  }
-  const bounds = event.target.getBoundingClientRect()
-  const keyboard = event.type === 'keydown' || (event.clientX === 0 && event.clientY === 0)
-  window.dispatchEvent(new CustomEvent('opentubex:context-menu', {
-    detail: { x: keyboard ? bounds.left : event.clientX, y: keyboard ? bounds.bottom : event.clientY, items: playlistMenuItems, contextEvent: event }
-  }))
-}
-function handleContextMenuKeydown(event) {
-  if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) openPlaylistContextMenu(event)
-}
-onBeforeUnmount(() => {
-  window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: playlistMenuItems }))
-})
+const {
+  startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart,
+  openContextMenu, openOptionsMenu, handleMenuKeydown,
+} = useCardContextMenu({ items: playlistMenuItems, title: () => titleForDisplay.value })
 
 const showDownloadPrompt = ref(false)
 const enableDownloads = computed(() => store.getters.getEnableDownloads)
@@ -552,7 +471,7 @@ const showChannelAvatar = computed(() => (
   playlistMetadata.value.channelId !== ''
 ))
 
-const { channelThumbnail } = useResultChannelAvatar(
+const { channelThumbnails } = useResultChannelAvatar(
   toRef(props, 'data'),
   channelId,
   showChannelAvatar

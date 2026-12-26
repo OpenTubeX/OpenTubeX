@@ -1,38 +1,9 @@
 .card {
   --subscriptions-header-padding-block-end: 12px;
-  --subscriptions-top-bar-block-size: var(--top-nav-sticky-offset);
-
-  box-sizing: border-box;
-  inline-size: 100%;
-  max-inline-size: 92dvi;
-  margin-block: 0 60px;
-  margin-inline: auto;
-  overflow: visible;
 }
 
 .subscriptionsHeader {
   --new-feed-groups-gap: 16px;
-
-  position: sticky;
-  inset-block-start: var(--subscriptions-top-bar-block-size);
-  z-index: 3;
-
-  /* Room for the focus ring of the first row, which the header would cover. */
-  margin-block-end: 6px;
-  margin-inline: -16px;
-  padding-block: var(--page-title-offset) var(--subscriptions-header-padding-block-end);
-  padding-inline: 16px;
-  border-start-start-radius: var(--shape-corner-medium);
-  border-start-end-radius: var(--shape-corner-medium);
-  background-color: var(--card-bg-color);
-  background-image: var(--card-bg-image);
-  background-repeat: no-repeat;
-
-  /* FtFixedBackground paints the background fixed to the viewport. */
-  background-clip: var(--fixed-background-host-clip, border-box);
-  background-attachment: var(--fixed-background-host-attachment, scroll);
-  backdrop-filter: var(--card-bg-blur, none);
-  box-shadow: 0 1px 0 var(--primary-shadow-color);
 }
 
 .subscriptionsHeader.tabbedNewFeed {
@@ -421,17 +392,17 @@
      of the page it is laid out in full. `--subscriptions-header-collapse`
      comes from `updateHeaderCollapse`. */
   .subscriptionsHeader {
-    inset-block-start: calc(var(--subscriptions-top-bar-block-size) - var(--subscriptions-header-collapse, 0px));
+    inset-block-start: calc(var(--top-nav-sticky-offset) - var(--subscriptions-header-collapse, 0px));
     transition: var(--mobile-nav-reveal-transition);
   }
 
   /* Keyboard focus in the rows above the tabs brings them back */
   .subscriptionsHeader.expanded:not(.unpinned) {
-    inset-block-start: var(--subscriptions-top-bar-block-size);
+    inset-block-start: var(--top-nav-sticky-offset);
   }
 
   .subscriptionsHeader.scrollHidden:not(:has(:focus-visible)) {
-    transform: translateY(calc(-100% - var(--subscriptions-top-bar-block-size) - 2px));
+    transform: translateY(calc(-100% - var(--top-nav-sticky-offset) - 2px));
 
     /* Accelerates out, unlike the navigation bar. The top bar covers the header
        after most of its travel, which a decelerating curve covers in its first
@@ -460,8 +431,6 @@
 @media only screen and (width <= 680px) {
   .card {
     --subscriptions-header-padding-block-end: 10px;
-
-    inline-size: 100%;
   }
 
   .headerRow {

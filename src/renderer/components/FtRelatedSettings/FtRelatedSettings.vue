@@ -21,7 +21,6 @@
           <FtIcon
             :icon="['fas', 'arrow-right']"
             class="relatedSettingsIcon"
-            aria-hidden="true"
           />
           <span class="relatedSettingsText">
             <span class="relatedSettingsLabel">{{ target.label }}</span>
