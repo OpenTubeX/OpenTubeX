@@ -434,7 +434,7 @@ import { MAIN_PROFILE_ID, MULTIPLE_TABS_CONFIRM_THRESHOLD, KeyboardShortcuts } f
 import { DBHistoryHandlers, DBProfileHandlers, DBSettingHandlers, getDataScope, setDataScope } from '../datastores/handlers/index'
 import { holdSyncServerUntil } from './helpers/syncServerStartupHold'
 import { LOCAL_SEARCH_EVENT } from './composables/useLocalSearch'
-import { matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
+import { isTypingTarget, matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
 import { getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
 import { resolveExternalLinkAction } from './helpers/mobileLinkActions'
@@ -2010,18 +2010,6 @@ let pendingTabLayoutUpdate = Promise.resolve()
 function cycleTabLayout() {
   pendingTabLayoutUpdate = pendingTabLayoutUpdate.then(() =>
     store.dispatch('updateTabBarPosition', getNextTabBarPosition(tabBarPosition.value))
-  )
-}
-
-/**
- * @param {EventTarget | null} target
- * @returns {boolean}
- */
-function isTypingTarget(target) {
-  return target instanceof HTMLElement && (
-    target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.isContentEditable
   )
 }
 
