@@ -1383,7 +1383,7 @@ Settings:
     Managed Tools Update Started Template: '{tools} için güncelleme bulundu. İndiriliyor…'
     Managed Tools Update Finished Template: '{tools} güncellendi'
     Managed Tools Update Available Template: '{tools} için bir güncelleme var.'
-    Managed Tools Update Source Notice: "OpenTubeX bunu doğrudan GitHub’dan indirir, bu nedenle F-Droid ve diğer uygulama mağazaları bunu denetlemez."
+    Managed Tools Update Source Notice: "Güncellemeler doğrudan GitHub’dan gelir, bu nedenle F-Droid ve diğer uygulama mağazaları bunları denetlemez."
     Update Managed Tools: Güncelle
     Managed Tools Download Error Template: 'Yönetilen araçlar indirilemedi: {errors}'
     Download Folder: İndirme Klasörü
@@ -3921,6 +3921,7 @@ Text Translation:
   Unknown Language: "Bu metnin dili bilinmiyor"
   Already In Language: "Bu mesaj zaten {language} dilinde"
   Confirm Download: "Bu cihazda {source} → {target} çevirisi için {host} adresinden dil modelleri ({size}) gerekiyor."
+  Confirm Engine Download: "Bu cihazda çeviri için Mozilla’nın bir program olan çeviri motoru ve dil modelleri ({size}) gerekiyor. Bunlar doğrudan {host} adresinden indirilir, bu nedenle F-Droid ve diğer uygulama mağazaları bunları denetlemez."
   Browser Not Allowed To Download: "Mozilla, dil modellerinin yalnızca Firefox ve Safari ile indirilmesine izin veriyor. Cihazda çeviri yapmak için web uygulamasını bunlardan birinde açın."
 Invidious:
   Errors:

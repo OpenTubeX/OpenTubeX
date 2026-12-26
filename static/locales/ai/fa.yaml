@@ -1424,7 +1424,7 @@ Settings:
     Managed Tools Update Started Template: به‌روزرسانی {tools} پیدا شد. در حال بارگیری…
     Managed Tools Update Finished Template: به‌روزرسانی {tools} تمام شد
     Managed Tools Update Available Template: به‌روزرسانی برای {tools} موجود است.
-    Managed Tools Update Source Notice: "OpenTubeX آن را مستقیماً از GitHub بارگیری می‌کند، بنابراین F-Droid و دیگر فروشگاه‌های برنامه آن را بررسی نمی‌کنند."
+    Managed Tools Update Source Notice: "به‌روزرسانی‌ها مستقیماً از GitHub می‌آیند، بنابراین F-Droid و دیگر فروشگاه‌های برنامه آن‌ها را بررسی نمی‌کنند."
     Update Managed Tools: به‌روزرسانی
     Managed Tools Download Error Template: 'ابزارهای مدیریت‌شده بارگیری نشدند: {errors}'
     Download Folder: پوشهٔ بارگیری
@@ -4014,6 +4014,7 @@ Text Translation:
   Unknown Language: "زبان این متن ناشناخته است"
   Already In Language: "این پیام از قبل به {language} است"
   Confirm Download: "ترجمهٔ {source} به {target} روی این دستگاه به مدل‌های زبانی ({size}) از {host} نیاز دارد."
+  Confirm Engine Download: "ترجمه روی این دستگاه به موتور ترجمهٔ Mozilla، که یک برنامه است، و مدل‌های زبانی ({size}) نیاز دارد. آن‌ها مستقیماً از {host} بارگیری می‌شوند، بنابراین F-Droid و دیگر فروشگاه‌های برنامه آن‌ها را بررسی نمی‌کنند."
   Browser Not Allowed To Download: "Mozilla فقط به Firefox و Safari اجازه می‌دهد مدل‌های زبانی‌اش را بارگیری کنند. برای ترجمه روی دستگاه، برنامهٔ وب را در یکی از آن‌ها باز کنید."
 Invidious:
   Errors:

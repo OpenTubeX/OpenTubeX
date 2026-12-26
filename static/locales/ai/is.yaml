@@ -1385,7 +1385,7 @@ Settings:
     Managed Tools Update Started Template: Uppfærsla fannst fyrir {tools}. Hleð niður…
     Managed Tools Update Finished Template: Uppfærslu á {tools} lokið
     Managed Tools Update Available Template: Uppfærsla er tiltæk fyrir {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX sækir hana beint af GitHub, svo F-Droid og aðrar forritaverslanir yfirfara hana ekki."
+    Managed Tools Update Source Notice: "Uppfærslur koma beint frá GitHub, svo F-Droid og aðrar forritaverslanir yfirfara þær ekki."
     Update Managed Tools: Uppfæra
     Managed Tools Download Error Template: 'Ekki tókst að hlaða niður verkfærunum í umsjón OpenTubeX: {errors}'
     Download Folder: Niðurhalsmappa
@@ -3937,6 +3937,7 @@ Text Translation:
   Unknown Language: "Tungumál þessa texta er óþekkt"
   Already In Language: "Þessi skilaboð eru þegar á {language}"
   Confirm Download: "Þýðing {source} → {target} á þessu tæki þarfnast tungumálalíkana ({size}) frá {host}."
+  Confirm Engine Download: "Þýðing á þessu tæki þarfnast þýðingarvélar Mozilla, sem er forrit, og tungumálalíkana ({size}). Þau eru sótt beint frá {host}, svo F-Droid og aðrar forritaverslanir yfirfara þau ekki."
   Browser Not Allowed To Download: "Mozilla leyfir aðeins Firefox og Safari að sækja tungumálalíkön sín. Opnaðu vefforritið í öðrum hvorum til að þýða í tækinu."
 Invidious:
   Errors:

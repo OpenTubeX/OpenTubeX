@@ -259,3 +259,11 @@ test('an outdated managed yt-dlp is reported even when the ask prompt cannot che
   assert.equal(app.toasts[0].abortSignal.aborted, true)
   assert.deepEqual([...app.offeredUpdates[1]], [])
 })
+
+test('the outdated yt-dlp warning on Android says that app stores do not check the update it offers', async t => {
+  const app = await setup(t, true)
+  app.getters.getExternalSoftwareUpdateMode = 'manual'
+  app.ytDlp.ytDlpGetInfo = async () => ({ ytDlp: { source: 'managed', available: true, version: '2026.06.09' }, ffmpeg: { available: true }, ffprobe: { available: true } })
+  await app.initialize()
+  assert.match(app.toasts[0].message, /Outdated Managed yt-dlp Template .*Managed Tools Update Source Notice$/)
+})

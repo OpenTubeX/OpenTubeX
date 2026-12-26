@@ -2143,7 +2143,7 @@ Settings:
     Managed Tools Update Started Template: 'An update was found for {tools}. Downloading…'
     Managed Tools Update Finished Template: 'Finished updating {tools}'
     Managed Tools Update Available Template: 'An update is available for {tools}.'
-    Managed Tools Update Source Notice: OpenTubeX downloads it directly from GitHub, so F-Droid and other app stores do not check it.
+    Managed Tools Update Source Notice: "Updates come directly from GitHub, so F-Droid and other app stores do not check them."
     Update Managed Tools: Update
     Managed Tools Download Error Template: 'Could not download the managed tools: {errors}'
     Download Folder: "Download folder"
@@ -5300,4 +5300,5 @@ Text Translation:
   Unknown Language: The language of this text is unknown
   Already In Language: This message is already in {language}
   Confirm Download: "Translating {source} into {target} on this device needs language models ({size}) from {host}."
+  Confirm Engine Download: "Translating on this device needs Mozilla's translation engine, which is a program, and language models ({size}). They download directly from {host}, so F-Droid and other app stores do not check them."
   Browser Not Allowed To Download: Mozilla only lets Firefox and Safari download its language models. Open the web app in one of them to translate on the device.

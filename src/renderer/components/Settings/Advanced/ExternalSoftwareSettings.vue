@@ -81,6 +81,12 @@
           >
             {{ t('Settings.External Software Settings.Detected Version Template', { version: ytDlpInfo.version }) }}
           </p>
+          <p
+            v-if="IS_CAPACITOR"
+            class="ytDlpStatus"
+          >
+            {{ t('Settings.Download Settings.Managed Tools Update Source Notice') }}
+          </p>
         </div>
         <FtButton
           v-if="ytDlpSource === 'managed'"
@@ -229,7 +235,7 @@
         setting-key="externalSoftwareUpdateMode"
         :select-names="updateModeNames"
         :select-values="UPDATE_MODE_VALUES"
-        :tooltip="t('Tooltips.External Software Settings.Managed Tool Updates')"
+        :tooltip="updateModeTooltip"
         :icon="['fas', 'arrows-rotate']"
         @change="externalSoftwareUpdateMode = $event"
       />
@@ -385,6 +391,10 @@ const sourceNames = computed(() => [
   t('Settings.External Software Settings.Sources.Managed')
 ])
 
+const updateModeTooltip = computed(() => [
+  t('Tooltips.External Software Settings.Managed Tool Updates'),
+  ...(IS_CAPACITOR ? [t('Settings.Download Settings.Managed Tools Update Source Notice')] : [])
+].join('\n'))
 const updateModeNames = computed(() => [
   t('Settings.External Software Settings.Update Modes.Automatic'),
   t('Settings.External Software Settings.Update Modes.Ask'),
@@ -902,6 +912,7 @@ async function createYouTubeSession() {
 
 .ytDlpStatus {
   margin-block: 0;
+  text-wrap: balance;
 }
 
 .ytDlpWarning {

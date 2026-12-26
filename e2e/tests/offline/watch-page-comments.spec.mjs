@@ -458,7 +458,7 @@ test.describe('manual comment loading', () => {
     expect(downloads).toEqual([])
 
     await translate.click()
-    await confirmation.getByRole('button').click()
+    await confirmation.getByRole('button', { name: 'Herunterladen' }).click()
     await expect.poll(() => downloads.length).toBeGreaterThan(0)
     await expect(confirmation).toHaveCount(0)
     // The mocked server has no files, which the translation reports.

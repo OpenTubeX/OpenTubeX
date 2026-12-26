@@ -1386,7 +1386,7 @@ Settings:
     Managed Tools Update Started Template: Canfuwyd diweddariad ar gyfer {tools}. Wrthi'n lawrlwytho…
     Managed Tools Update Finished Template: Wedi gorffen diweddaru {tools}
     Managed Tools Update Available Template: Mae diweddariad ar gael ar gyfer {tools}.
-    Managed Tools Update Source Notice: "Mae OpenTubeX yn ei lwytho i lawr yn uniongyrchol o GitHub, felly nid yw F-Droid a siopau apiau eraill yn ei wirio."
+    Managed Tools Update Source Notice: "Daw diweddariadau yn uniongyrchol o GitHub, felly nid yw F-Droid a siopau apiau eraill yn eu gwirio."
     Update Managed Tools: Diweddaru
     Managed Tools Download Error Template: 'Nid oedd modd lawrlwytho''r offer a reolir: {errors}'
     Download Folder: Ffolder lawrlwytho
@@ -3959,6 +3959,7 @@ Text Translation:
   Unknown Language: "Mae iaith y testun hwn yn anhysbys"
   Already In Language: "Mae'r neges hon eisoes yn {language}"
   Confirm Download: "Mae cyfieithu o {source} i {target} ar y ddyfais hon angen modelau iaith ({size}) o {host}."
+  Confirm Engine Download: "Mae cyfieithu ar y ddyfais hon angen peiriant cyfieithu Mozilla, sy'n rhaglen, a modelau iaith ({size}). Maen nhw'n cael eu llwytho i lawr yn uniongyrchol o {host}, felly nid yw F-Droid a siopau apiau eraill yn eu gwirio."
   Browser Not Allowed To Download: "Dim ond Firefox a Safari y mae Mozilla yn eu caniatáu i lwytho ei modelau iaith i lawr. Agorwch yr ap gwe yn un ohonyn nhw i gyfieithu ar y ddyfais."
 Invidious:
   Errors:

@@ -1564,7 +1564,7 @@ Settings:
     Managed Tools Update Started Template: '{tools} 업데이트를 찾았습니다. 다운로드하는 중…'
     Managed Tools Update Finished Template: '{tools} 업데이트 완료'
     Managed Tools Update Available Template: '{tools} 업데이트를 사용할 수 있습니다.'
-    Managed Tools Update Source Notice: "OpenTubeX가 GitHub에서 직접 다운로드하므로 F-Droid 및 다른 앱 스토어에서 검사하지 않습니다."
+    Managed Tools Update Source Notice: "업데이트는 GitHub에서 직접 제공되므로 F-Droid 및 다른 앱 스토어에서 검사하지 않습니다."
     Update Managed Tools: 업데이트
     Managed Tools Download Error Template: '관리되는 도구를 다운로드할 수 없습니다: {errors}'
     Download Folder: 다운로드 폴더
@@ -4361,6 +4361,7 @@ Text Translation:
   Unknown Language: "이 텍스트의 언어를 알 수 없습니다"
   Already In Language: "이 메시지는 이미 {language}(으)로 되어 있습니다"
   Confirm Download: "이 기기에서 {source}→{target} 번역에는 {host}의 언어 모델({size})이 필요합니다."
+  Confirm Engine Download: "이 기기에서 번역하려면 프로그램인 Mozilla의 번역 엔진과 언어 모델({size})이 필요합니다. {host}에서 직접 다운로드되므로 F-Droid 및 다른 앱 스토어에서 검사하지 않습니다."
   Browser Not Allowed To Download: "Mozilla는 Firefox와 Safari에서만 언어 모델을 다운로드할 수 있게 합니다. 기기에서 번역하려면 둘 중 하나에서 웹 앱을 여세요."
 Invidious:
   Errors:

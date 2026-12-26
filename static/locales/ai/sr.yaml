@@ -1406,7 +1406,7 @@ Settings:
     Managed Tools Update Started Template: Пронађено је ажурирање за {tools}. Преузима се…
     Managed Tools Update Finished Template: 'Ажурирање је завршено: {tools}'
     Managed Tools Update Available Template: Доступно је ажурирање за {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX га преузима директно са GitHub-а, па га F-Droid и друге продавнице апликација не проверавају."
+    Managed Tools Update Source Notice: "Ажурирања долазе директно са GitHub-а, па их F-Droid и друге продавнице апликација не проверавају."
     Update Managed Tools: Ажурирај
     Managed Tools Download Error Template: 'Није могуће преузети алате којима управља апликација: {errors}'
     Download Folder: Фасцикла за преузимање
@@ -4006,6 +4006,7 @@ Text Translation:
   Unknown Language: "Језик овог текста није познат"
   Already In Language: "Ова порука је већ на језику {language}"
   Confirm Download: "За превод {source} → {target} на овом уређају потребни су језички модели ({size}) са {host}."
+  Confirm Engine Download: "За превођење на овом уређају потребни су Mozilla-ин преводилачки механизам, који је програм, и језички модели ({size}). Преузимају се директно са {host}, па их F-Droid и друге продавнице апликација не проверавају."
   Browser Not Allowed To Download: "Mozilla дозвољава преузимање својих језичких модела само у Firefox-у и Safari-ју. Отворите веб апликацију у једном од њих да бисте преводили на уређају."
 Invidious:
   Errors:

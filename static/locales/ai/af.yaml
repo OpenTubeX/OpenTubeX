@@ -1610,7 +1610,7 @@ Settings:
     Managed Tools Update Started Template: ’n Bywerking is vir {tools} gevind. Laai af…
     Managed Tools Update Finished Template: Klaar met bywerking van {tools}
     Managed Tools Update Available Template: ’n Bywerking is beskikbaar vir {tools}.
-    Managed Tools Update Source Notice: OpenTubeX laai dit direk van GitHub af, dus gaan F-Droid en ander toepwinkels dit nie na nie.
+    Managed Tools Update Source Notice: "Opdaterings kom direk van GitHub af, dus gaan F-Droid en ander toepwinkels dit nie na nie."
     Update Managed Tools: Werk by
     Managed Tools Download Error Template: 'Kon nie die bestuurde gereedskap aflaai nie: {errors}'
     Download Folder: Aflaaivouer
@@ -4121,6 +4121,7 @@ Text Translation:
   Unknown Language: "Die taal van hierdie teks is onbekend"
   Already In Language: "Hierdie boodskap is reeds in {language}"
   Confirm Download: "Om {source} op hierdie toestel na {target} te vertaal, is taalmodelle ({size}) van {host} nodig."
+  Confirm Engine Download: "Vertaling op hierdie toestel benodig Mozilla se vertaalenjin, wat 'n program is, en taalmodelle ({size}). Dit word direk van {host} afgelaai, dus gaan F-Droid en ander toepwinkels dit nie na nie."
   Browser Not Allowed To Download: "Mozilla laat slegs Firefox en Safari toe om sy taalmodelle af te laai. Maak die webtoepassing in een daarvan oop om op die toestel te vertaal."
 Invidious:
   Errors:

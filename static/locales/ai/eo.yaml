@@ -1476,7 +1476,7 @@ Settings:
     Managed Tools Update Started Template: Ĝisdatigo troviĝis por {tools}. Elŝutado…
     Managed Tools Update Finished Template: Finis ĝisdatigi {tools}
     Managed Tools Update Available Template: Ĝisdatigo disponeblas por {tools}.
-    Managed Tools Update Source Notice: OpenTubeX elŝutas ĝin rekte de GitHub, do F-Droid kaj aliaj aplikaĵvendejoj ne kontrolas ĝin.
+    Managed Tools Update Source Notice: "Ĝisdatigoj venas rekte de GitHub, do F-Droid kaj aliaj aplikaĵvendejoj ne kontrolas ilin."
     Update Managed Tools: Ĝisdatigi
     Managed Tools Download Error Template: 'Ne eblis elŝuti la administratajn ilojn: {errors}'
     Download Folder: Elŝuta dosierujo
@@ -3919,6 +3919,7 @@ Text Translation:
   Unknown Language: "La lingvo de ĉi tiu teksto estas nekonata"
   Already In Language: "Ĉi tiu mesaĝo jam estas en {language}"
   Confirm Download: "Traduki {source} → {target} en ĉi tiu aparato bezonas lingvomodelojn ({size}) de {host}."
+  Confirm Engine Download: "Traduki en ĉi tiu aparato bezonas la tradukilon de Mozilla, kiu estas programo, kaj lingvomodelojn ({size}). Ili elŝutiĝas rekte de {host}, do F-Droid kaj aliaj aplikaĵvendejoj ne kontrolas ilin."
   Browser Not Allowed To Download: "Mozilla permesas elŝuti siajn lingvomodelojn nur per Firefox kaj Safari. Malfermu la retaplikaĵon en unu el ili por traduki en la aparato."
 Invidious:
   Errors:

@@ -951,7 +951,7 @@ Settings:
       Feeds Per Channel: Źródła według kanału
       Feeds Per Channel Description: Wybierz dla każdego subskrybowanego kanału, które z jego filmów pojawiają się w Twoich źródłach, a o których otrzymujesz powiadomienia.
   Download Settings:
-    Managed Tools Update Source Notice: "OpenTubeX pobiera ją bezpośrednio z GitHuba, więc F-Droid ani inne sklepy z aplikacjami jej nie sprawdzają."
+    Managed Tools Update Source Notice: "Aktualizacje pochodzą bezpośrednio z GitHuba, więc F-Droid ani inne sklepy z aplikacjami ich nie sprawdzają."
     Concurrent Downloads: Jednoczesne pobieranie
     Bandwidth Limit: Limit przepustowości (KiB/s)
     Automatic Downloads Require Charging: "Tylko podczas ładowania"
@@ -3189,6 +3189,7 @@ Text Translation:
   Unknown Language: "Język tego tekstu jest nieznany"
   Already In Language: "Ta wiadomość jest już w języku {language}"
   Confirm Download: "Tłumaczenie {source} → {target} na tym urządzeniu wymaga modeli językowych ({size}) z {host}."
+  Confirm Engine Download: "Tłumaczenie na tym urządzeniu wymaga silnika tłumaczeń Mozilli, który jest programem, oraz modeli językowych ({size}). Są pobierane bezpośrednio z {host}, więc F-Droid ani inne sklepy z aplikacjami ich nie sprawdzają."
   Browser Not Allowed To Download: "Mozilla pozwala pobierać swoje modele językowe tylko w Firefoksie i Safari. Otwórz aplikację internetową w jednej z nich, aby tłumaczyć na urządzeniu."
 Invidious:
   Errors:

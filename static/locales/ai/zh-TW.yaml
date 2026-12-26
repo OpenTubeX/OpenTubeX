@@ -1383,7 +1383,7 @@ Settings:
     Managed Tools Update Started Template: 發現 {tools} 的更新。正在下載…
     Managed Tools Update Finished Template: 已完成 {tools} 的更新
     Managed Tools Update Available Template: 已有適用於 {tools} 的更新。
-    Managed Tools Update Source Notice: "OpenTubeX 直接從 GitHub 下載更新，因此 F-Droid 和其他應用程式商店不會檢查它。"
+    Managed Tools Update Source Notice: "更新直接來自 GitHub，因此 F-Droid 和其他應用程式商店不會檢查它們。"
     Update Managed Tools: 更新
     Managed Tools Download Error Template: '無法下載由應用程式管理的工具：{errors}'
     Download Folder: 下載資料夾
@@ -3924,6 +3924,7 @@ Text Translation:
   Unknown Language: "無法辨識這段文字的語言"
   Already In Language: "這則訊息已經是{language}"
   Confirm Download: "在此裝置上將{source}翻譯為{target}需要從 {host} 下載語言模型（{size}）。"
+  Confirm Engine Download: "在此裝置上翻譯需要 Mozilla 的翻譯引擎（一個程式）和語言模型（{size}）。它們直接從 {host} 下載，因此 F-Droid 和其他應用程式商店不會檢查它們。"
   Browser Not Allowed To Download: "Mozilla 只允許 Firefox 與 Safari 下載其語言模型。請在其中一個瀏覽器中開啟網頁應用程式，以便在裝置上翻譯。"
 Invidious:
   Errors:

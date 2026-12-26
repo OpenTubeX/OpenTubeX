@@ -92,6 +92,8 @@ export function useAndroidRotationFullscreen({
     if (!mobileAdjustmentsVisible.value) return
     // Use display rotation by default; physical rotation is an explicit opt-in.
     if (!store.getters.getEnterFullscreenOnDisplayRotate) return
+    // Fullscreen would cover them.
+    if (store.getters.getSettingsWindowOpen || store.getters.isAnyPromptOpen) return
     fullscreenOrientation.chosenFullscreenOrientation.value = null
     enterAndroidRotationFullscreen(store.getters.getFullscreenRotationIgnoresSystemLock)
   }

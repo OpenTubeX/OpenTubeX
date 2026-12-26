@@ -234,6 +234,7 @@ import {
   getStoredTranslationFiles,
   storedModelsVersion,
 } from '../../../helpers/translation/deviceTranslation'
+import { TranslationDownloadNotConfirmedError } from '../../../helpers/translation/downloadConfirmation'
 import { MODEL_LANGUAGES } from '../../../helpers/translation/languages'
 import { showApiErrorToast } from '../../../helpers/utils'
 import store from '../../../store/index'
@@ -359,6 +360,7 @@ async function downloadLanguage(language) {
   try {
     await downloadModelLanguage(language)
   } catch (error) {
+    if (error instanceof TranslationDownloadNotConfirmedError) return
     console.error('Could not download the language models', error)
     showApiErrorToast(t('Settings.General Settings.Comment Translation.Language Download Failed', { language: getLanguageName(language) }), error instanceof Error ? error.message : error)
   } finally {

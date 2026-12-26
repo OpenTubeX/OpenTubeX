@@ -1382,7 +1382,7 @@ Settings:
     Managed Tools Update Started Template: Frissítés érhető el a(z) {tools} eszközhöz. Letöltés…
     Managed Tools Update Finished Template: A(z) {tools} frissítése befejeződött
     Managed Tools Update Available Template: Frissítés érhető el a(z) {tools} eszközhöz.
-    Managed Tools Update Source Notice: "Az OpenTubeX közvetlenül a GitHubról tölti le, ezért az F-Droid és más alkalmazásboltok nem ellenőrzik."
+    Managed Tools Update Source Notice: "A frissítések közvetlenül a GitHubról érkeznek, ezért az F-Droid és más alkalmazásboltok nem ellenőrzik őket."
     Update Managed Tools: Frissítés
     Managed Tools Download Error Template: 'Nem sikerült letölteni a felügyelt eszközöket: {errors}'
     Download Folder: Letöltési mappa
@@ -3921,6 +3921,7 @@ Text Translation:
   Unknown Language: "A szöveg nyelve ismeretlen"
   Already In Language: "Ez az üzenet már {language} nyelvű"
   Confirm Download: "A(z) {source}–{target} fordításhoz ezen az eszközön nyelvi modellek ({size}) kellenek innen: {host}."
+  Confirm Engine Download: "Az ezen az eszközön végzett fordításhoz a Mozilla fordítómotorja, amely egy program, és nyelvi modellek ({size}) kellenek. Közvetlenül innen töltődnek le: {host}, ezért az F-Droid és más alkalmazásboltok nem ellenőrzik őket."
   Browser Not Allowed To Download: "A Mozilla csak a Firefoxban és a Safariban engedi letölteni a nyelvi modelljeit. Nyissa meg a webalkalmazást az egyikben az eszközön történő fordításhoz."
 Invidious:
   Errors:

@@ -1383,7 +1383,7 @@ Settings:
     Managed Tools Update Started Template: Pembaruan untuk {tools} ditemukan. Mengunduh…
     Managed Tools Update Finished Template: Selesai memperbarui {tools}
     Managed Tools Update Available Template: Pembaruan tersedia untuk {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX mengunduhnya langsung dari GitHub, sehingga F-Droid dan toko aplikasi lain tidak memeriksanya."
+    Managed Tools Update Source Notice: "Pembaruan berasal langsung dari GitHub, sehingga F-Droid dan toko aplikasi lain tidak memeriksanya."
     Update Managed Tools: Perbarui
     Managed Tools Download Error Template: 'Tidak dapat mengunduh alat terkelola: {errors}'
     Download Folder: Folder Unduhan
@@ -3937,6 +3937,7 @@ Text Translation:
   Unknown Language: "Bahasa teks ini tidak diketahui"
   Already In Language: "Pesan ini sudah dalam bahasa {language}"
   Confirm Download: "Menerjemahkan {source} ke {target} di perangkat ini memerlukan model bahasa ({size}) dari {host}."
+  Confirm Engine Download: "Menerjemahkan di perangkat ini memerlukan mesin terjemahan Mozilla, yang merupakan program, dan model bahasa ({size}). Semuanya diunduh langsung dari {host}, sehingga F-Droid dan toko aplikasi lain tidak memeriksanya."
   Browser Not Allowed To Download: "Mozilla hanya mengizinkan Firefox dan Safari mengunduh model bahasanya. Buka aplikasi web di salah satunya untuk menerjemahkan di perangkat."
 Invidious:
   Errors:
