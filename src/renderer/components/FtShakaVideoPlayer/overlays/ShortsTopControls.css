@@ -176,7 +176,7 @@
 .shortsCaptionsControlSlash {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: 50%;
+  left: 50%;
   inline-size: 25px;
   block-size: 2.5px;
   border-radius: calc(999px * var(--ui-roundness));
@@ -215,7 +215,7 @@
   inline-size: auto;
   max-inline-size: calc(100% - var(--shorts-dock-width, 0px));
   aspect-ratio: var(--shorts-aspect-ratio);
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% * var(--horizontal-directionality-coefficient)));
   align-items: flex-start;
   background: none;
 }

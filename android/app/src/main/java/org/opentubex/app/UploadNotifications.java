@@ -69,6 +69,8 @@ final class UploadNotifications {
     // Feeds can surface older entries, for example when a video becomes public.
     private static final long MAXIMUM_AGE_MILLIS = 7L * 86_400_000L;
     private static final int ORIGINAL_TITLE_TIMEOUT_MILLIS = 5_000;
+    /** What the state file holds, which only this class writes, or null before it was read */
+    private static JSONObject savedState;
 
     private UploadNotifications() {}
 
@@ -77,12 +79,14 @@ final class UploadNotifications {
         // Start from a fresh baseline when notifications are enabled again.
         if (!configuration.optBoolean("enabled")) {
             file(context, STATE_FILE).delete();
+            savedState = null;
             return;
         }
         try {
-            JSONObject state = readObject(file(context, STATE_FILE));
+            JSONObject state = readState(context);
             if (forgetUnconfiguredFeeds(state, configuration)) writeState(context, state);
         } catch (Exception error) {
+            savedState = null;
             android.util.Log.w("OpenTubeXUploads", "Unable to update upload notification state", error);
         }
     }
@@ -224,15 +228,17 @@ final class UploadNotifications {
      * Replaces what to leave out and removes the matching shown notifications:
      * `dismissed` holds the notifications read or removed in the app's history,
      * also on other devices, as `{ feedType, id }`, and `watched` the IDs of the
-     * videos in the watch history. A null list keeps its last value. With the
+     * videos in the watch history. `finished` holds the ones of them that count as
+     * watched, for automatic downloads. A null list keeps its last value. With the
      * dismissals, `dismissedThrough` tells until when every notification was
      * read or removed, as when the history was cleared on another device.
      */
-    static synchronized void suppress(Context context, JSONArray dismissed, long dismissedThrough, JSONArray watched) {
+    static synchronized void suppress(Context context, JSONArray dismissed, long dismissedThrough, JSONArray watched, JSONArray finished) {
         try {
             JSONObject suppressed = readObject(file(context, SUPPRESSED_FILE));
             if (dismissed != null) suppressed.put("dismissed", dismissed).put("dismissedThrough", dismissedThrough);
             if (watched != null) suppressed.put("watched", watched);
+            if (finished != null) suppressed.put("finished", finished);
             writeAtomically(file(context, SUPPRESSED_FILE), suppressed.toString());
             Set<Integer> ids = new HashSet<>();
             JSONArray dismissedNotifications = suppressed.optJSONArray("dismissed");
@@ -253,6 +259,18 @@ final class UploadNotifications {
         } catch (Exception error) {
             android.util.Log.w("OpenTubeXUploads", "Unable to update the suppressed notifications", error);
         }
+    }
+
+    /** The videos in the recent watch history of any profile that count as watched. */
+    static synchronized Set<String> finishedVideos(Context context) {
+        Set<String> videoIds = new HashSet<>();
+        try {
+            JSONArray finished = readObject(file(context, SUPPRESSED_FILE)).optJSONArray("finished");
+            for (int i = 0; finished != null && i < finished.length(); i++) videoIds.add(finished.optString(i));
+        } catch (java.io.IOException error) {
+            android.util.Log.w("OpenTubeXUploads", "Unable to read the watched videos", error);
+        }
+        return videoIds;
     }
 
     private static boolean isSuppressed(Context context, String feedType, String id) {
@@ -365,11 +383,28 @@ final class UploadNotifications {
         List<JSONObject> available) throws Exception {
         JSONObject channel = configuredChannel(configuration(context), channelId, feedType);
         if (channel == null) return new ArrayList<>();
-        JSONObject state = readObject(file(context, STATE_FILE));
-        List<JSONObject> uploads = takeVisibleUploads(state, channelId, feedType, available,
-            channel.optBoolean("membersOnly"), System.currentTimeMillis());
-        writeState(context, state);
-        return uploads;
+        JSONObject state = readState(context);
+        String before = channelState(state, channelId, feedType);
+        try {
+            List<JSONObject> uploads = takeVisibleUploads(state, channelId, feedType, available,
+                channel.optBoolean("membersOnly"), System.currentTimeMillis());
+            // Most feeds are unchanged. Writing the state of all channels for each of them, like
+            // reading it again, would grow with the square of the channels.
+            if (!uploads.isEmpty() || !before.equals(channelState(state, channelId, feedType))) writeState(context, state);
+            return uploads;
+        } catch (Exception error) {
+            // The next check starts from the last saved state, so it finds these uploads again.
+            savedState = null;
+            throw error;
+        }
+    }
+
+    /** What a check of a channel's feed can change without finding uploads */
+    private static String channelState(JSONObject state, String channelId, String feedType) {
+        JSONObject known = state.optJSONObject("known");
+        JSONObject withheld = state.optJSONObject("withheld");
+        return (known == null ? null : known.optJSONArray(channelId + ":" + feedType)) + "\n" +
+            (withheld == null ? null : withheld.optJSONArray(channelId));
     }
 
     private static JSONObject configuration(Context context) throws Exception {
@@ -768,6 +803,11 @@ final class UploadNotifications {
             result.put(value);
         }
         return result;
+    }
+
+    private static JSONObject readState(Context context) throws java.io.IOException {
+        if (savedState == null) savedState = readObject(file(context, STATE_FILE));
+        return savedState;
     }
 
     /** Starts fresh for a missing or corrupt file; other read errors propagate so state is not overwritten. */

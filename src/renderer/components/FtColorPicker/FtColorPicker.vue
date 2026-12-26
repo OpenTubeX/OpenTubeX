@@ -905,6 +905,13 @@ onBeforeUnmount(() => {
     linear-gradient(to right, #fff, transparent);
 }
 
+/* Their colors run from left to right in every language, so the thumbs do too. */
+.saturationValue,
+.hueSlider,
+.alphaSlider {
+  direction: ltr;
+}
+
 .saturationValue:focus-visible {
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;

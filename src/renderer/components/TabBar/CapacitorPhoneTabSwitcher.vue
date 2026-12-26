@@ -148,7 +148,7 @@
                 :aria-selected="activeView === 'open'"
                 :tabindex="activeView === 'open' ? 0 : -1"
                 @click="selectView('open')"
-                @keydown.left.right.prevent="selectView('synced', true)"
+                @keydown.left.right.exact.prevent="selectView('synced', true)"
               >
                 {{ t('Tab Organizer.Open Tab Count', { count: tabs.length }, tabs.length) }}
               </button>
@@ -161,7 +161,7 @@
                 :aria-selected="activeView === 'synced'"
                 :tabindex="activeView === 'synced' ? 0 : -1"
                 @click="selectView('synced')"
-                @keydown.left.right.prevent="selectView('open', true)"
+                @keydown.left.right.exact.prevent="selectView('open', true)"
               >
                 {{ t('Settings.Sync Settings.Tabs From Other Devices') }}
               </button>
