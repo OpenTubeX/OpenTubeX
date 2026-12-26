@@ -3654,7 +3654,6 @@ Yes, Delete: Sí, eliminar
 Yes, Restart: Sí, reiniciar
 Yes, Open Link: Sí, abrir el enlace
 Cancel: Cancelar
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +

@@ -3594,7 +3594,6 @@ Yes, Delete: Ja, slett
 Yes, Restart: Ja, start på nytt
 Yes, Open Link: Ja, opna lenkja
 Cancel: Avbryt
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +

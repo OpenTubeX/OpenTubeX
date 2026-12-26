@@ -3808,7 +3808,6 @@ Yes, Delete: Da, izbriši
 Yes, Restart: Da, znova zaženi
 Yes, Open Link: Da, odpri povezavo
 Cancel: Prekliči
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +

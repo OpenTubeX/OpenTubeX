@@ -3674,7 +3674,6 @@ Yes, Delete: 예, 삭제
 Yes, Restart: 예, 다시 시작
 Yes, Open Link: 예, 링크 열기
 Cancel: 취소
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +

@@ -2202,7 +2202,6 @@ Yes, Delete: ແມ່ນ, ລຶບເລີຍ
 Yes, Restart: ແມ່ນ, ເລີ່ມໃໝ່
 Yes, Open Link: ແມ່ນ, ເປີດລິ້ງ
 Cancel: ຍົກເລີກ
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +

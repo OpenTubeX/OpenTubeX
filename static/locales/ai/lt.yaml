@@ -3711,7 +3711,6 @@ Yes, Delete: Taip, ištrinti
 Yes, Restart: Taip, paleisti iš naujo
 Yes, Open Link: Taip, atverti nuorodą
 Cancel: Atšaukti
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +

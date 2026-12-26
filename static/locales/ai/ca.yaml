@@ -3893,7 +3893,6 @@ Yes, Delete: Sí, suprimeix
 Yes, Restart: Sí, reinicia
 Yes, Open Link: Sí, obre l'enllaç
 Cancel: Cancel·la
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +

@@ -1074,7 +1074,6 @@ Description:
   Expand Description: '...máis'
   Collapse Description: Amosar menos
 Cancel: Cancelar
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +

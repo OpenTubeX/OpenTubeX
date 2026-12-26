@@ -1057,7 +1057,6 @@ Yes, Delete: جی ہاں، حذف کریں
 Yes, Restart: جی ہاں، دوبارہ شروع کریں
 Yes, Open Link: جی ہاں، لنک کھولیں
 Cancel: منسوخ کریں
-checkmark: ✓
 Display Label: '{label}: {value}'
 KeyboardShortcutTemplate: '{label} ({shortcut})'
 shortcutJoinOperator: +
