@@ -210,7 +210,7 @@
 .progress-toast-holder.position-bottom-left,
 .progress-toast-holder.position-bottom-center,
 .progress-toast-holder.position-bottom-right {
-  inset-block-end: calc(24px + var(--mobile-toast-inset, 0px) + var(--connection-height, 0px));
+  inset-block-end: calc(24px + var(--mobile-toast-inset, 0px) + var(--connection-height, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 .progress-toast-holder.position-top-left,
@@ -255,7 +255,7 @@
 .progress-toast-holder.bottom-tabs.position-bottom-left,
 .progress-toast-holder.bottom-tabs.position-bottom-center,
 .progress-toast-holder.bottom-tabs.position-bottom-right {
-  inset-block-end: calc(24px + var(--bottom-tab-bar-height) + var(--mobile-toast-inset, 0px) + var(--connection-height, 0px));
+  inset-block-end: calc(24px + var(--bottom-tab-bar-height) + var(--mobile-toast-inset, 0px) + var(--connection-height, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 :is(.toast-holder, .progress-toast-holder) .toast-slot {
@@ -766,14 +766,17 @@
 }
 
 /* The two newest toasts are readable while the stack is collapsed. The ones
-   behind them are trimmed to the size of the second, which is what they are
-   stacked behind, so the pile tucks under it as one run of equally sized cards
-   rather than a ragged edge. */
+   behind them take the size of the second, which is what they are stacked
+   behind, so the pile tucks under it as one run of equally sized cards rather
+   than a ragged edge. The slot is the card there: it clips wider toasts and
+   fills in around narrower ones. */
 .toast-holder[data-sonner-toaster] [data-sonner-toast][data-expanded='false']:not([data-index='0'], [data-index='1']) .toast-slot {
   box-sizing: border-box;
-  inline-size: var(--stacked-toast-width, var(--front-toast-width));
+  inline-size: var(--stacked-toast-width);
   block-size: 100%;
   overflow: hidden;
+  background-color: rgb(28 28 28);
+  border-radius: var(--shape-corner-large);
 }
 
 /* Keep the toast's own layout width stable while its collapsed slot clips the
@@ -804,12 +807,15 @@
 
 /* Everything from the third toast back piles up behind the second rather than
    behind the front one, so the two readable toasts sit clear of it and each
-   sliver still shows there is more waiting. Measured from the front toast's slot
-   plus a gap per toast behind it, which assumes the second is about as tall as
-   the front: a taller one covers part of the pile, which costs nothing beyond a
-   shorter peek. */
+   sliver still shows there is more waiting. Messages wrap to different heights,
+   above all on phones, so the pile takes the second toast's height instead of
+   the front one's, which sonner gives it: next to a taller front toast it would
+   stick out from behind a short second one as a tall blank card, and behind a
+   taller second one it would not show at all. */
 .toast-holder[data-sonner-toaster] [data-sonner-toast][data-expanded='false']:not([data-index='0'], [data-index='1']) {
   --y: translateY(calc(var(--lift) * (var(--front-toast-height) + var(--gap) * var(--toasts-before))));
+
+  block-size: var(--second-toast-height);
 }
 
 /* Stacked cards overlap by design. Keep their surfaces opaque while collapsed
