@@ -117,6 +117,7 @@
             <div class="channelIdentity">
               <FtCheckboxList
                 class="channelSelectionOption"
+                hide-labels
                 :model-value="isChannelSelected(channel.id) ? [channel.id] : []"
                 :labels="[channel.name || channel.id]"
                 :values="[channel.id]"

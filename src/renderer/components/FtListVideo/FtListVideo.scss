@@ -83,16 +83,6 @@
   line-height: inherit;
 }
 
-// Leave the category text to the tooltip, the prompt and screen readers.
-.watchPlaylistItem .sponsorBlockVideoLabel > span:last-child {
-  position: absolute;
-  overflow: hidden;
-  clip-path: inset(50%);
-  block-size: 1px;
-  inline-size: 1px;
-  white-space: nowrap;
-}
-
 // Clear the Watched badge and the external player button, which the label
 // would otherwise cover and take clicks from.
 .watchPlaylistItem.watched .sponsorBlockVideoLabel,

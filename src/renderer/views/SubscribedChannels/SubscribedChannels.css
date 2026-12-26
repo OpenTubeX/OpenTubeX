@@ -39,13 +39,6 @@
   margin-block: 0;
 }
 
-.platformSelect :deep(.select-label) {
-  block-size: 1px;
-  inline-size: 1px;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .platformSelect :deep(.select-text) {
   padding-inline-start: 12px;
 }
@@ -403,15 +396,6 @@
 .selectionCheckbox.pure-checkbox :deep(label::after),
 .selectionCheckbox :deep(.checkboxStateLayer) {
   inset-inline-start: 50%;
-}
-
-.selectionCheckbox :deep(.checkboxLabelText) {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Stays in sight while scrolling through the channels to select */
