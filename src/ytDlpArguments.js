@@ -4,7 +4,7 @@ import { findPlatformByHost } from './platforms/routes.js'
 import { isYtDlpMediaUrl } from './ytDlpMediaUrl.js'
 import { isVideoId } from './sharedUtils.js'
 import { parseTwitchVodId } from './twitchUrls.js'
-import parseArgsStringToArgv from 'string-argv'
+import splitArguments from 'string-argv'
 
 export { isYtDlpMediaUrl }
 
@@ -394,16 +394,6 @@ export function withGlobalSectionsFlag(payload, globalArgs) {
   const { globalSections, ...rest } = payload
   return /** @type {T} */ (hasDownloadSectionsArgument(globalArgs) ? { ...rest, globalSections: true } : rest)
 }
-/**
- * Splits a custom argument string like a shell does for quotes, so
- * `--format="bv*+ba"` and `"foo"bar` each stay one argument without quotes.
- * @param {string} argsString
- * @returns {string[]}
- */
-export function splitArguments(argsString) {
-  return parseArgsStringToArgv(argsString)
-}
-
 export function automaticNumber(value, maximum) {
   return Number.isFinite(Number(value)) && Number(value) > 0 && Number(value) <= maximum
     ? Number(value)

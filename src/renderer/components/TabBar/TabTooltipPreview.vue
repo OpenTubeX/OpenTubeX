@@ -46,7 +46,7 @@
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { getTabAvatarSubject, getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
+import { getTabAvatarSubject, getTabAvatarUrl, getTabPageIcon, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
 import { tabPreviewFilter } from '../../tabs/tabPreviewFilter'
 import TabIcon from './TabIcon.vue'
 
@@ -57,7 +57,7 @@ const props = defineProps({
 })
 const previewUrl = ref(null)
 const failedAvatarUrl = ref(null)
-const avatarUrl = computed(() => getTabAvatarUrl(props.tab) || getTabPreviewFallbackUrl(props.tab))
+const avatarUrl = computed(() => getTabAvatarUrl(props.tab))
 const pageIcon = computed(() => getTabPageIcon(props.tab))
 let requestId = 0
 

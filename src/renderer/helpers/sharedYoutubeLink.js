@@ -1,5 +1,5 @@
 import Autolinker from 'autolinker'
-import { shouldOpenExternalMediaUrl } from './externalMediaUrl.js'
+import { shouldOpenExternalMediaUrl } from './externalMediaUrlChecks.js'
 import { isVideoId } from '../../sharedUtils.js'
 
 const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be'])

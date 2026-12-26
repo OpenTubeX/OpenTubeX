@@ -7,13 +7,6 @@ import { withYouTubeTextLanguage } from '../youtube-text.js'
  */
 export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true) {
   /**
-   * @returns {string}
-   */
-  function getCurrentInstanceUrl() {
-    return instanceUrl()
-  }
-
-  /**
    * @param {string} url
    * @param {string?} currentInstance
    * @returns {string?}
@@ -32,7 +25,7 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
       if (!proxyImages()) {
         return url
       }
-      currentInstance = getCurrentInstanceUrl()
+      currentInstance = instanceUrl()
     }
     return url.replace(/^https:\/\/(?:yt[34]\.ggpht\.com|yt3\.googleusercontent\.com|i\d*\.ytimg\.com)(?=[/?#]|$)/, `${currentInstance}/ggpht`)
   }
@@ -271,7 +264,6 @@ export function createInvidiousFeedParsers(instanceUrl, proxyImages = () => true
     normalizeInvidiousSubscriptionFeed,
     parseInvidiousCommunityData,
     youtubeImageUrlToInvidious,
-    getCurrentInstanceUrl,
     normalizeInvidiousRecommendedVideos,
     normalizeManyInvidiousVideosAttributes,
     normalizeOneInvidiousVideoAttributes,

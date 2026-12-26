@@ -73,15 +73,3 @@ export function getInvidiousChannelSearchResultType(item) {
 
   return CHANNEL_SEARCH_FILTERS.VIDEOS
 }
-
-/**
- * @param {{ channelSearchResultType?: string }[]} results
- * @param {string} filter
- */
-export function filterChannelSearchResults(results, filter) {
-  if (filter === CHANNEL_SEARCH_FILTERS.ALL) {
-    return results
-  }
-
-  return results.filter(result => result.channelSearchResultType === filter)
-}
