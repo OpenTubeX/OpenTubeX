@@ -479,6 +479,7 @@ import {
 } from '../../helpers/api/local-channel-playlists'
 import { parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { resolveChannelId } from '../../helpers/channels'
+import { canonicalChannelAvatarUrl } from '../../helpers/playlist-bookmarks'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabTitle } from '../../tabs/TabContext'
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
@@ -1141,7 +1142,7 @@ function updateChannelDetails({ channelId, channelName, channelThumbnailUrl, cha
   store.dispatch('refreshPinnedChannelMetadata', {
     id: channelId,
     name: channelName,
-    thumbnail: channelThumbnailUrl?.replace(/^https?:\/\/[^/]+\/ggpht/, 'https://yt3.googleusercontent.com')
+    thumbnail: canonicalChannelAvatarUrl(channelThumbnailUrl)
   })
 }
 
@@ -1604,20 +1605,6 @@ const filteredLive = computed(() => {
   return videos
 })
 
-watch(videoSortBy, () => {
-  if (!autoRefreshOnSortByChangeEnabled) { return }
-
-  setElementListLoading('videos', true)
-  latestVideos.value = []
-  videoContinuationData.value = null
-
-  if (process.env.SUPPORTS_LOCAL_API && apiUsed === 'local') {
-    getChannelVideosLocal()
-  } else {
-    channelInvidiousVideos(true)
-  }
-})
-
 async function getChannelVideosLocal() {
   const isCurrentRequest = startElementListRequest('videos')
   setElementListLoading('videos', true)
@@ -1713,47 +1700,38 @@ async function getChannelVideosLocalMore() {
 }
 
 /**
- * @param {boolean} sortByChanged
+ * Loads the first page of a tab from Invidious, or the next one.
+ * @param {'videos' | 'shorts' | 'live'} tab
+ * @param {typeof getInvidiousChannelVideos} getPage
+ * @param {import('vue').Ref<string>} sortBy
  */
-async function channelInvidiousVideos(sortByChanged = false) {
-  const isCurrentRequest = startElementListRequest('videos')
-  if (sortByChanged) {
-    videoContinuationData.value = null
-  }
-
-  let more = false
-  if (videoContinuationData.value) {
-    more = true
-  } else {
-    setElementListLoading('videos', true)
-  }
+async function loadInvidiousVideoTab(tab, getPage, sortBy) {
+  const isCurrentRequest = startElementListRequest(tab)
+  const { list, continuation } = listTabs[tab]
+  const more = !!continuation.value
+  if (!more) setElementListLoading(tab, true)
 
   try {
-    const response = await getInvidiousChannelVideos(id.value, videoSortBy.value, videoContinuationData.value)
-    if (!isCurrentRequest()) {
-      return
-    }
-    if (more) {
-      latestVideos.value = latestVideos.value.concat(response.videos)
-    } else {
-      latestVideos.value = response.videos
-    }
-    videoContinuationData.value = response.continuation || null
-    tabApiUsed.set('videos', 'invidious')
-    setElementListLoading('videos', false)
+    const response = await getPage(id.value, sortBy.value, continuation.value)
+    if (!isCurrentRequest()) return
+    if (tab === 'shorts') withChannelShortsContext(response.videos)
+    list.value = more ? list.value.concat(response.videos) : response.videos
+    continuation.value = response.continuation || null
+    tabApiUsed.set(tab, 'invidious')
+    setElementListLoading(tab, false)
 
-    if (isSubscribedInAnyProfile.value && !more && latestVideos.value.length > 0 && videoSortBy.value === 'newest') {
-      cacheTab.videos()
+    if (isSubscribedInAnyProfile.value && !more && list.value.length > 0 && sortBy.value === 'newest') {
+      cacheTab[tab]()
     }
   } catch (err) {
-    if (!isCurrentRequest()) {
-      return
-    }
-    setElementListLoading('videos', false)
+    if (!isCurrentRequest()) return
+    setElementListLoading(tab, false)
     showInvidiousError(err)
-    if (!more) failedTabs.add('videos')
+    if (!more) failedTabs.add(tab)
   }
 }
+
+const channelInvidiousVideos = () => loadInvidiousVideoTab('videos', getInvidiousChannelVideos, videoSortBy)
 
 const latestShorts = shallowRef([])
 const shortContinuationData = shallowRef(null)
@@ -1777,20 +1755,6 @@ function withChannelShortsContext(shorts) {
   }
   return shorts
 }
-
-watch(shortSortBy, () => {
-  if (!autoRefreshOnSortByChangeEnabled) { return }
-
-  setElementListLoading('shorts', true)
-  latestShorts.value = []
-  shortContinuationData.value = null
-
-  if (process.env.SUPPORTS_LOCAL_API && apiUsed === 'local') {
-    getChannelShortsLocal()
-  } else {
-    channelInvidiousShorts(true)
-  }
-})
 
 async function getChannelShortsLocal() {
   const isCurrentRequest = startElementListRequest('shorts')
@@ -1828,13 +1792,7 @@ async function getChannelShortsLocal() {
     setElementListLoading('shorts', false)
 
     if (isSubscribedInAnyProfile.value && latestShorts.value.length > 0 && shortSortBy.value === 'newest') {
-      // As the shorts tab API response doesn't include the published dates,
-      // we can't just write the results to the subscriptions cache like we do with videos and live (can't sort chronologically without the date).
-      // However we can still update the metadata in the cache such as the view count and title that might have changed since it was cached
-      store.dispatch('updateSubscriptionShortsCacheWithChannelPageShorts', {
-        channelId: id.value,
-        videos: latestShorts.value
-      })
+      cacheTab.shorts()
     }
   } catch (err) {
     if (!isCurrentRequest()) return
@@ -1867,71 +1825,12 @@ async function getChannelShortsLocalMore() {
   }
 }
 
-/**
- * @param {boolean} sortByChanged
- */
-async function channelInvidiousShorts(sortByChanged = false) {
-  const isCurrentRequest = startElementListRequest('shorts')
-  if (sortByChanged) {
-    shortContinuationData.value = null
-  }
-
-  let more = false
-  if (shortContinuationData.value) {
-    more = true
-  } else {
-    setElementListLoading('shorts', true)
-  }
-
-  try {
-    const response = await getInvidiousChannelShorts(id.value, shortSortBy.value, shortContinuationData.value)
-    if (!isCurrentRequest()) return
-    withChannelShortsContext(response.videos)
-    if (more) {
-      latestShorts.value = latestShorts.value.concat(response.videos)
-    } else {
-      latestShorts.value = response.videos
-    }
-    shortContinuationData.value = response.continuation || null
-    tabApiUsed.set('shorts', 'invidious')
-    setElementListLoading('shorts', false)
-
-    if (isSubscribedInAnyProfile.value && !more && latestShorts.value.length > 0 && shortSortBy.value === 'newest') {
-      // As the shorts tab API response doesn't include the published dates,
-      // we can't just write the results to the subscriptions cache like we do with videos and live (can't sort chronologically without the date).
-      // However we can still update the metadata in the cache e.g. adding the duration, as that isn't included in the RSS feeds
-      // and updating the view count and title that might have changed since it was cached
-      store.dispatch('updateSubscriptionShortsCacheWithChannelPageShorts', {
-        channelId: id.value,
-        videos: latestShorts.value
-      })
-    }
-  } catch (err) {
-    if (!isCurrentRequest()) return
-    setElementListLoading('shorts', false)
-    showInvidiousError(err)
-    if (!more) failedTabs.add('shorts')
-  }
-}
+const channelInvidiousShorts = () => loadInvidiousVideoTab('shorts', getInvidiousChannelShorts, shortSortBy)
 
 const latestLive = shallowRef([])
 const liveContinuationData = shallowRef(null)
 const showLiveSortBy = ref(backendPreference.value !== 'yattee')
 const liveSortBy = ref('newest')
-
-watch(liveSortBy, () => {
-  if (!autoRefreshOnSortByChangeEnabled) { return }
-
-  setElementListLoading('live', true)
-  latestLive.value = []
-  liveContinuationData.value = null
-
-  if (process.env.SUPPORTS_LOCAL_API && apiUsed === 'local') {
-    getChannelLiveLocal()
-  } else {
-    channelInvidiousLive(true)
-  }
-})
 
 async function getChannelLiveLocal() {
   const isCurrentRequest = startElementListRequest('live')
@@ -1996,63 +1895,12 @@ async function getChannelLiveLocalMore() {
   }
 }
 
-/**
- * @param {boolean} sortByChanged
- */
-async function channelInvidiousLive(sortByChanged) {
-  const isCurrentRequest = startElementListRequest('live')
-  if (sortByChanged) {
-    liveContinuationData.value = null
-  }
-
-  let more = false
-  if (liveContinuationData.value) {
-    more = true
-  } else {
-    setElementListLoading('live', true)
-  }
-
-  try {
-    const response = await getInvidiousChannelLive(id.value, liveSortBy.value, liveContinuationData.value)
-    if (!isCurrentRequest()) return
-    if (more) {
-      latestLive.value = latestLive.value.concat(response.videos)
-    } else {
-      latestLive.value = response.videos
-    }
-    liveContinuationData.value = response.continuation || null
-    tabApiUsed.set('live', 'invidious')
-    setElementListLoading('live', false)
-
-    if (isSubscribedInAnyProfile.value && !more && latestLive.value.length > 0 && liveSortBy.value === 'newest') {
-      cacheTab.live()
-    }
-  } catch (err) {
-    if (!isCurrentRequest()) return
-    setElementListLoading('live', false)
-    showInvidiousError(err)
-    if (!more) failedTabs.add('live')
-  }
-}
+const channelInvidiousLive = () => loadInvidiousVideoTab('live', getInvidiousChannelLive, liveSortBy)
 
 const latestPlaylists = shallowRef([])
 const playlistContinuationData = shallowRef(null)
 const showPlaylistSortBy = ref(backendPreference.value !== 'yattee')
 const playlistSortBy = ref('newest')
-
-watch(playlistSortBy, () => {
-  if (!autoRefreshOnSortByChangeEnabled) { return }
-
-  setElementListLoading('playlists', true)
-  latestPlaylists.value = []
-  playlistContinuationData.value = null
-
-  if (process.env.SUPPORTS_LOCAL_API && apiUsed === 'local') {
-    getChannelPlaylistsLocal()
-  } else {
-    getPlaylistsInvidious(true)
-  }
-})
 
 function parseChannelPlaylists(playlists) {
   return parseLocalListPlaylists(playlists, id.value, channelName.value)
@@ -3173,12 +3021,8 @@ function restoreRouteSearch() {
 
 /** The origin the channel loads from, whose requests wait while it is unreachable */
 function channelRequestOrigin() {
-  try {
-    // Yattee servers answer Invidious requests too
-    return apiUsed === 'invidious' ? new URL(store.getters.getApiServerUrl).origin : 'https://www.youtube.com'
-  } catch {
-    return null
-  }
+  // Yattee servers answer Invidious requests too
+  return apiUsed === 'invidious' ? URL.parse(store.getters.getApiServerUrl)?.origin ?? null : 'https://www.youtube.com'
 }
 
 /** Shows the saved copy while the channel's requests wait for the connection to return */
@@ -3353,6 +3197,19 @@ function resetChannelIndexState() {
   playlistCounts.value = new Map()
 }
 
+for (const [tab, sortBy] of Object.entries({ videos: videoSortBy, shorts: shortSortBy, live: liveSortBy, playlists: playlistSortBy })) {
+  watch(sortBy, () => {
+    if (!autoRefreshOnSortByChangeEnabled) { return }
+
+    setElementListLoading(tab, true)
+    listTabs[tab].list.value = []
+    listTabs[tab].continuation.value = null
+
+    const loaders = process.env.SUPPORTS_LOCAL_API && apiUsed === 'local' ? localTabLoaders : invidiousTabLoaders
+    loaders[tab]()
+  })
+}
+
 const localTabLoaders = {
   about: getChannelAboutLocal,
   videos: getChannelVideosLocal,
@@ -3431,6 +3288,11 @@ function changeTab(tab, moveFocus = true) {
 /** Save a loaded list to the subscription cache. useChannelTabIndexing already indexes it. */
 const cacheTab = {
   videos: () => store.dispatch('updateSubscriptionVideosCacheByChannel', { channelId: id.value, indexed: false, videos: latestVideos.value }),
+  // As the shorts tab API response doesn't include the published dates,
+  // we can't just write the results to the subscriptions cache like we do with videos and live (can't sort chronologically without the date).
+  // However we can still update the metadata in the cache e.g. adding the duration, as that isn't included in the RSS feeds
+  // and updating the view count and title that might have changed since it was cached
+  shorts: () => store.dispatch('updateSubscriptionShortsCacheWithChannelPageShorts', { channelId: id.value, videos: latestShorts.value }),
   live: () => store.dispatch('updateSubscriptionLiveCacheByChannel', { channelId: id.value, indexed: false, videos: latestLive.value }),
   community: () => store.dispatch('updateSubscriptionPostsCacheByChannel', { channelId: id.value, indexed: false, posts: latestCommunityPosts.value }),
 }

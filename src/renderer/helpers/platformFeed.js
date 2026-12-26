@@ -651,11 +651,7 @@ export function toFollowedChannel({ platform, id, name, url, avatar }) {
  * @param {FollowedChannel} channel
  */
 function channelServer(channel) {
-  try {
-    return new URL(channel.url).hostname
-  } catch {
-    return ''
-  }
+  return URL.parse(channel.url)?.hostname ?? ''
 }
 
 /**

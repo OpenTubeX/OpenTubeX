@@ -34,7 +34,6 @@
           v-for="tab in TABS"
           :id="`${panelId}-${tab}`"
           :key="tab"
-          :ref="element => setTabRef(tab, element)"
           class="tab"
           role="tab"
           :aria-selected="currentTab === tab"
@@ -43,7 +42,7 @@
           :data-twitch-tab="tab"
           @click="changeTab(tab)"
           @keydown.space.enter.prevent="changeTab(tab)"
-          @keydown.left.right="focusNextTab(tab, $event)"
+          @keydown.left.right="selectAdjacentTab"
         >
           <FtIcon
             :icon="TAB_ICONS[tab]"
@@ -171,6 +170,7 @@ import { usePagedResults } from '../../composables/usePagedResults'
 import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch } from '../../helpers/platformFetch'
 import { getFollowedChannels } from '../../helpers/platformFeed'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 import twitch from '../../../platforms/twitch'
 import { fetchTwitchChannels } from '../../../twitchFollows'
 import { getTwitchChannelUrl } from '../../../twitchUrls'
@@ -218,32 +218,6 @@ function search(text) {
  */
 function changeTab(tab) {
   if (tab !== currentTab.value) updateRoute({ tab, ...(tab === 'following' ? { query: undefined } : {}) })
-}
-
-/** @type {Map<string, HTMLElement>} */
-const tabRefs = new Map()
-
-/**
- * @param {string} tab
- * @param {unknown} element
- */
-function setTabRef(tab, element) {
-  if (element instanceof HTMLElement) tabRefs.set(tab, element)
-  else tabRefs.delete(tab)
-}
-
-/**
- * @param {string} tab
- * @param {KeyboardEvent} event
- */
-function focusNextTab(tab, event) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
-  event.preventDefault()
-  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-  const next = TABS[(TABS.indexOf(/** @type {any} */ (tab)) + (back ? TABS.length - 1 : 1)) % TABS.length]
-  changeTab(next)
-  tabRefs.get(next)?.focus()
 }
 
 // Only the live streams have more than one page

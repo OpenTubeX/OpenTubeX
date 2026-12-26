@@ -29,12 +29,7 @@ export function isSyncServerOidcCallbackUrl(value) {
  * @returns {URL | null}
  */
 function parseUrl(value) {
-  if (typeof value !== 'string') return null
-  try {
-    return new URL(value)
-  } catch {
-    return null
-  }
+  return typeof value === 'string' ? URL.parse(value) : null
 }
 
 /**

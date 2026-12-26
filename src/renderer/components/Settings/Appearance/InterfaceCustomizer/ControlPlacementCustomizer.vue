@@ -51,7 +51,6 @@
             <FtIcon
               class="reorderIcon"
               :icon="item.icon"
-              aria-hidden="true"
             />
             <span>{{ item.label }}</span>
             <div class="itemActions">
@@ -102,7 +101,7 @@
     </section>
 
     <p
-      class="reorderStatus"
+      class="reorderStatus visuallyHidden"
       role="status"
       aria-live="polite"
       aria-atomic="true"
@@ -373,5 +372,4 @@ async function resetPlacement() {
 .emptyState {
   margin-block: 8px;
 }
-
 </style>

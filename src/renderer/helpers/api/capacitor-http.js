@@ -207,23 +207,18 @@ async function nativeHttpFetch(input, init) {
  * @returns {URL | null}
  */
 function getRecoverableImageUrl(src, invidiousInstance) {
-  try {
-    const url = new URL(src)
-    if (url.protocol !== 'https:') return null
-    if (!YOUTUBE_AVATAR_HOSTS.has(url.hostname)) {
-      const instance = new URL(invidiousInstance)
-      const proxyPath = `${instance.pathname.replace(/\/$/, '')}/ggpht/`
-      if (url.origin !== instance.origin || !url.pathname.startsWith(proxyPath)) return null
-    }
-
-    // YouTube serves the same avatar paths from both numbered CDN hosts. Some
-    // Android DNS blocklists sinkhole yt4 while leaving the canonical yt3 host
-    // available, so use yt3 for the native fallback request.
-    if (url.hostname === 'yt4.ggpht.com') url.hostname = 'yt3.ggpht.com'
-    return url
-  } catch {
-    return null
+  const url = URL.parse(src)
+  if (url?.protocol !== 'https:') return null
+  if (!YOUTUBE_AVATAR_HOSTS.has(url.hostname)) {
+    const instance = URL.parse(invidiousInstance)
+    if (url.origin !== instance?.origin || !url.pathname.startsWith(`${instance.pathname.replace(/\/$/, '')}/ggpht/`)) return null
   }
+
+  // YouTube serves the same avatar paths from both numbered CDN hosts. Some
+  // Android DNS blocklists sinkhole yt4 while leaving the canonical yt3 host
+  // available, so use yt3 for the native fallback request.
+  if (url.hostname === 'yt4.ggpht.com') url.hostname = 'yt3.ggpht.com'
+  return url
 }
 
 /**

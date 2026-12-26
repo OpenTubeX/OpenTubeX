@@ -108,15 +108,6 @@
   min-inline-size: 0;
 }
 
-.hiddenLabel {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .sliderTrack {
   position: absolute;
   inset-block-start: 50%;

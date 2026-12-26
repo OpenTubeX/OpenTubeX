@@ -38,11 +38,8 @@ export function rememberOpenedTabAvatar(path, query, avatar) {
   if (typeof avatar !== 'string' || avatar === '') return
   let mediaUrl = null
   if (path === '/external-media') {
-    try {
-      mediaUrl = new URL(String(query?.url)).href
-    } catch {
-      return
-    }
+    mediaUrl = URL.parse(String(query?.url))?.href
+    if (!mediaUrl) return
   }
   const key = getKey(path, mediaUrl)
   if (!key) return

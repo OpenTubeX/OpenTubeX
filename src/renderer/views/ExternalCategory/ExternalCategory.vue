@@ -34,7 +34,6 @@
               <span>
                 <FtIcon
                   :icon="PLATFORM_ICONS[platform.id]"
-                  aria-hidden="true"
                 />
                 {{ platform.name }}
               </span>
@@ -92,7 +91,6 @@
             {{ descriptionExpanded ? t('Description.Collapse Description') : t('Description.Expand Description') }}
             <FtIcon
               :icon="['fas', descriptionExpanded ? 'angle-up' : 'angle-down']"
-              aria-hidden="true"
             />
           </button>
         </template>
@@ -107,7 +105,6 @@
             v-for="tab in tabs"
             :id="`${panelId}-${tab}`"
             :key="tab"
-            :ref="element => setTabRef(tab, element)"
             class="tab"
             role="tab"
             :aria-selected="currentTab === tab"
@@ -116,7 +113,7 @@
             :data-category-tab="tab"
             @click="changeTab(tab)"
             @keydown.space.enter.prevent="changeTab(tab)"
-            @keydown.left.right="focusNextTab(tab, $event)"
+            @keydown.left.right="selectAdjacentTab"
           >
             <FtIcon
               :icon="TAB_ICONS[tab]"
@@ -208,6 +205,7 @@ import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { formatSubscriberCount, formatViewCount, openExternalLink } from '../../helpers/utils'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 import { useTabTitle } from '../../tabs/TabContext'
 import { getPlatform } from '../../../platforms/index'
 import { itemResults } from '../../../platforms/normalize'
@@ -254,33 +252,6 @@ function changeTab(tab) {
   if (tab === currentTab.value) return
   // The languages apply to every tab, the other filters only to their own
   updateQuery({ tab: tab === tabs.value[0] ? undefined : tab, sort: undefined, type: undefined, tag: undefined })
-}
-
-/** @type {Map<string, HTMLElement>} */
-const tabRefs = new Map()
-
-/**
- * @param {string} tab
- * @param {unknown} element
- */
-function setTabRef(tab, element) {
-  if (element instanceof HTMLElement) tabRefs.set(tab, element)
-  else tabRefs.delete(tab)
-}
-
-/**
- * @param {PlatformCategoryTab} tab
- * @param {KeyboardEvent} event
- */
-function focusNextTab(tab, event) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
-  event.preventDefault()
-  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-  const index = tabs.value.indexOf(tab)
-  const next = tabs.value[(index + (back ? tabs.value.length - 1 : 1)) % tabs.value.length]
-  changeTab(next)
-  tabRefs.get(next)?.focus()
 }
 
 const description = useTemplateRef('description')

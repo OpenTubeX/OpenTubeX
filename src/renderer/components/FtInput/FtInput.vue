@@ -56,7 +56,6 @@
         v-if="showLeadingIcon"
         :icon="icon"
         class="leadingIcon"
-        aria-hidden="true"
       />
       <!-- Draws the text with its highlights, as the textarea cannot color
            parts of it. Its text is transparent instead. Only for multiline. -->
@@ -92,7 +91,6 @@
               v-if="icon !== null"
               :icon="icon"
               class="selectLabelIcon"
-              aria-hidden="true"
             />
             <span
               class="selectLabelText"
@@ -116,7 +114,6 @@
       >
         <FtIcon
           :icon="['fas', 'xmark']"
-          aria-hidden="true"
         />
       </button>
       <slot name="extraAction" />
@@ -158,7 +155,6 @@
         <FtIcon
           class="buttonIcon"
           :icon="['fas', passwordVisible ? 'eye-slash' : 'eye']"
-          aria-hidden="true"
         />
       </button>
       <button
@@ -178,7 +174,6 @@
         <FtIcon
           class="buttonIcon"
           :icon="actionButtonIconName"
-          aria-hidden="true"
         />
       </button>
       <span
@@ -280,7 +275,6 @@
           >
             <FtIcon
               :icon="['fas', 'arrow-up-left']"
-              aria-hidden="true"
             />
           </button>
           <a
@@ -667,21 +661,17 @@ const showClearButton = computed(() => television.value && props.inputType === '
   inputDataPresent.value && !props.disabled && !props.readonly)
 // The field's own clear button keeps its place hidden, just inside the end padding.
 const clearButtonInset = ref(0)
-/** @type {ResizeObserver | null} */
-let clearButtonObserver = null
 // The content box also changes with the padding, such as in another layout.
 // A field can mount with text, before its input exists.
-watch([showClearButton, inputRef], ([shown, input]) => {
-  clearButtonObserver?.disconnect()
-  clearButtonObserver = null
+watch([showClearButton, inputRef], ([shown, input], _, onCleanup) => {
   if (!shown || !input) return
-  clearButtonObserver = new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     const style = getComputedStyle(input)
     clearButtonInset.value = parseFloat(style.paddingInlineEnd) + parseFloat(style.borderInlineEndWidth)
   })
-  clearButtonObserver.observe(input)
+  observer.observe(input)
+  onCleanup(() => observer.disconnect())
 }, { flush: 'post', immediate: true })
-onBeforeUnmount(() => clearButtonObserver?.disconnect())
 
 const highlightsRef = useTemplateRef('highlightsRef')
 // The highlights draw over the textarea, so they draw its selected text too.

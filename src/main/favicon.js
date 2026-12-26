@@ -58,13 +58,9 @@ export function extractFaviconUrl(html, pageUrl) {
     const rel = new Set((attributes.rel ?? '').toLowerCase().split(/\s+/))
     if (!rel.has('icon') || !attributes.href) continue
 
-    try {
-      const url = new URL(attributes.href, pageUrl)
-      if (url.protocol !== 'https:' && url.protocol !== 'http:') continue
-      candidates.push({ url: url.href, score: faviconScore(attributes) })
-    } catch {
-      // Ignore malformed icon declarations.
-    }
+    const url = URL.parse(attributes.href, pageUrl)
+    if (url?.protocol !== 'https:' && url?.protocol !== 'http:') continue
+    candidates.push({ url: url.href, score: faviconScore(attributes) })
   }
 
   return candidates.toSorted((a, b) => b.score - a.score)[0]?.url ?? null

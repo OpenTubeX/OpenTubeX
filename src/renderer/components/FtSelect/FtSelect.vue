@@ -39,7 +39,6 @@
         v-else-if="selectedOptionIcon"
         :icon="selectedOptionIcon"
         class="optionIcon"
-        aria-hidden="true"
       />
       <span
         v-else-if="selectedOptionColor !== undefined"
@@ -111,7 +110,7 @@
     <span
       v-if="hideLabel"
       :id="`${id}-label`"
-      class="selectHiddenLabel"
+      class="visuallyHidden"
     >{{ placeholder }}</span>
     <span
       class="selectIndicators"
@@ -270,7 +269,6 @@
                   v-else-if="optionIcons[index]"
                   :icon="optionIcons[index]"
                   class="optionIcon"
-                  aria-hidden="true"
                 />
                 <span
                   v-else-if="optionColors[index] !== undefined"

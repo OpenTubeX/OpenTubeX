@@ -38,7 +38,6 @@
             >
               <FtIcon
                 :icon="['fas', 'eye-slash']"
-                aria-hidden="true"
               />
               {{ t('Video.Unlisted') }}
             </div>
@@ -48,7 +47,6 @@
             >
               <FtIcon
                 :icon="['fas', 'user-lock']"
-                aria-hidden="true"
               />
               {{ t('Video.Age Restricted Badge') }}
             </div>
@@ -296,45 +294,20 @@
             :dropdown-portal="channelSettingDropdownPortal"
             @save="setting => emit('save-channel-preference', setting)"
           />
-          <FtIconButton
-            v-if="inToolbar('sponsorBlock')"
-            :title="sponsorBlockInfoTitle"
-            :icon="['fas', 'shield-halved']"
-            :class="{ toolbarActive: sponsorBlockPanelOpen }"
-            theme="base-no-default"
-            @click="emit('toggle-sponsorblock-info')"
-          />
-          <FtIconButton
-            v-if="inToolbar('liveChat')"
-            :title="liveChatToggleTitle"
-            :icon="['fas', 'message']"
-            :class="{ toolbarActive: liveChatOpen }"
-            theme="base-no-default"
-            :aria-pressed="liveChatOpen"
-            @click="emit('toggle-live-chat')"
-          />
-          <FtIconButton
-            v-if="inToolbar('transcript')"
-            :title="toolbarActions.transcript.label"
-            :icon="['fas', 'file-lines']"
-            :class="{ toolbarActive: transcriptOpen }"
-            theme="base-no-default"
-            @click="emit('toggle-transcript')"
-          />
-          <FtIconButton
-            v-if="inToolbar('saveThumbnail')"
-            :title="toolbarActions.saveThumbnail.label"
-            :icon="['fas', 'file-image']"
-            theme="base-no-default"
-            @click="saveThumbnail"
-          />
-          <FtIconButton
-            v-if="inToolbar('metadataHistory')"
-            :title="toolbarActions.metadataHistory.label"
-            :icon="['fas', 'clock-rotate-left']"
-            theme="base-no-default"
-            @click="showMetadataHistory = true"
-          />
+          <template
+            v-for="key in ['sponsorBlock', 'liveChat', 'transcript', 'saveThumbnail', 'metadataHistory']"
+            :key="key"
+          >
+            <FtIconButton
+              v-if="inToolbar(key)"
+              :title="toolbarActions[key].label"
+              :icon="toolbarActions[key].icon"
+              :class="{ toolbarActive: toolbarActions[key].active }"
+              theme="base-no-default"
+              :aria-pressed="toolbarActions[key].active"
+              @click="toolbarActions[key].run()"
+            />
+          </template>
         </template>
         <template #secondary="{ inToolbar }">
           <FtIconButton

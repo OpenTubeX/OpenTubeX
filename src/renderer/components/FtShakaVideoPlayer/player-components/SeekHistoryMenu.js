@@ -1,12 +1,10 @@
 import shaka from 'shaka-player'
-import { h, render, watch } from 'vue'
-import { Icon } from '@iconify/vue/offline'
+import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
 import { PlayerIcons } from '../../../../constants'
-import { currentIconPack } from '../../../icons/iconPackState'
-import { resolveIconifyId } from '../../../icons/resolveIconifyId'
 import { formatDurationAsTimestamp, getRelativeTimeFromDate } from '../../../helpers/utils'
+import { drawMappedIcon } from './mappedIcon'
 import { scheduleOverflowMenuScrollClamp } from './overflowMenu'
 
 export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
@@ -21,11 +19,7 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
     super(parent, controls)
 
     /** @private Follows the selected icon pack */
-    this.stopIconWatch_ = watch(currentIconPack, () => {
-      const svg = this.icon.getSvgElement()
-      svg.setAttribute('viewBox', '0 0 24 24')
-      render(h(Icon, { icon: resolveIconifyId('clock-rotate-left'), width: 24, height: 24 }), svg)
-    }, { immediate: true })
+    this.stopIconWatch_ = drawMappedIcon(this.icon.getSvgElement(), () => 'clock-rotate-left')
 
     this.button.classList.add('seek-history-button', 'shaka-tooltip-status')
     this.menu.classList.add('seek-history-menu')
@@ -70,7 +64,6 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
   release() {
     this.stopHistoryWatch_()
     this.stopIconWatch_()
-    render(null, this.icon.getSvgElement())
     super.release()
   }
 

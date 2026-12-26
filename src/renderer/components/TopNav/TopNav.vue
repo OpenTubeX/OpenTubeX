@@ -76,7 +76,6 @@
         >
           <FtIcon
             :icon="['fas', 'magnifying-glass']"
-            aria-hidden="true"
           />
           <span class="pinnedSearchLabel">{{ pinnedSearchText || searchPlaceholder }}</span>
         </button>
@@ -98,7 +97,6 @@
           >
             <FtIcon
               :icon="['fas', 'arrow-left']"
-              aria-hidden="true"
             />
           </button>
           <FtInput
@@ -187,7 +185,6 @@
                     <FtIcon
                       class="linkBatchActionIcon"
                       :icon="action.icon"
-                      aria-hidden="true"
                     />
                     <span class="linkBatchActionLabel">{{ action.label }}</span>
                   </button>
@@ -201,7 +198,6 @@
                   <FtIcon
                     class="linkBatchActionIcon"
                     :icon="['fas', 'arrow-up-right-from-square']"
-                    aria-hidden="true"
                   />
                   <span class="linkBatchActionLabel">{{ t('Search Bar.Open All in New Tabs') }}</span>
                 </button>
@@ -250,7 +246,6 @@
           <FtIcon
             class="navIcon"
             :icon="['fas', 'magnifying-glass']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -264,7 +259,6 @@
           <FtIcon
             class="navIcon"
             :icon="['fas', 'arrows-rotate']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -293,7 +287,6 @@
           <FtIcon
             class="navIcon"
             :icon="['fas', 'arrows-rotate']"
-            aria-hidden="true"
           />
         </button>
         <FtNotificationCenter v-if="supportsNotificationHistory && showsInAppNotifications(store.getters.getNotificationMode) && !tvLayout" />
@@ -350,7 +343,6 @@
                 <FtIcon
                   class="phoneOverflowIcon"
                   :icon="['fas', 'arrows-rotate']"
-                  aria-hidden="true"
                 />
                 <span>{{ syncIndicatorLabel }}</span>
               </button>
@@ -363,7 +355,6 @@
                 <FtIcon
                   class="phoneOverflowIcon"
                   :icon="minimizedSettingsWindowIcon"
-                  aria-hidden="true"
                 />
                 <span>{{ restoreSettingsWindowLabel }}</span>
               </button>
@@ -823,7 +814,7 @@ const latestMatchingSearchHistoryEntries = computed(() => {
 })
 
 /** @type {import('vue').ComputedRef<object[]>} */
-const latestSearchHistoryEntries = computed(() => store.getters.getLatestSearchHistoryEntries.filter(isOnAvailablePlatform))
+const latestSearchHistoryEntries = computed(() => store.getters.getSearchHistoryEntries.filter(isOnAvailablePlatform))
 
 const activeSearchHistoryEntries = computed(() => usingOnlySearchHistoryResults.value
   ? latestSearchHistoryEntries.value

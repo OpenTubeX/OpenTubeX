@@ -74,12 +74,8 @@ export function parseOpmlFeeds(content) {
  * @returns {string | null}
  */
 export function getOpmlYouTubeChannelId(xmlUrl) {
-  let url
-  try {
-    url = new URL(xmlUrl)
-  } catch {
-    return null
-  }
+  const url = URL.parse(xmlUrl)
+  if (!url) return null
   const id = /^(?:www\.)?youtube\.com$/.test(url.hostname) && url.pathname === '/feeds/videos.xml'
     ? url.searchParams.get('channel_id')
     // Invidious exports, such as https://yewtu.be/feed/channel/{CHANNELID}

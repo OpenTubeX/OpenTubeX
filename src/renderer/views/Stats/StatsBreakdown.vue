@@ -53,7 +53,6 @@
       >
         <FtIcon
           :icon="view === 'channels' ? ['fas', 'users'] : ['fas', 'layer-group']"
-          aria-hidden="true"
         />
         {{ view === 'channels' ? t('Stats.Channels') : t('Stats.Groups') }}
       </button>
@@ -154,10 +153,9 @@ import FtChannelAvatar from '../../components/FtChannelAvatar/FtChannelAvatar.vu
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
 import store from '../../store'
-import { findPlatformMetadata, getPlatformChannelRoute } from '../../../platforms/routes'
+import { findPlatformMetadata, getPlatformChannelRoute, parsePlatformChannelKey } from '../../../platforms/routes'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { fetchChannelInfo, getCachedChannelInfo } from '../../helpers/channel-preferences'
-import { parseExternalMediaAuthorId } from '../../helpers/externalMediaHistory'
 import { findFollowedChannel } from '../../helpers/platformFeed'
 import { getGroupIconProp } from '../../helpers/groups'
 import { summarizeChannelWatchTime, summarizeGroupWatchTime } from '../../helpers/watchStatsChannels'
@@ -249,7 +247,7 @@ const loadedChannels = reactive(new Map())
 
 /** @param {import('../../helpers/watchStatsChannels').ChannelWatchSummary} summary */
 function channelRow(summary) {
-  const platformChannel = parseExternalMediaAuthorId(summary.id)
+  const platformChannel = parsePlatformChannelKey(summary.id)
   const known = platformChannel
     ? findFollowedChannel(platformChannel.platform, platformChannel.id)
     : getCachedChannelInfo(summary.id, store.getters.getSubscribedChannelsById)
