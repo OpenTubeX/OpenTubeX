@@ -2,7 +2,8 @@ import { computed } from 'vue'
 
 import store from '../store/index'
 import { useVisibleSubscriptionTabs } from '../composables/useVisibleSubscriptionTabs'
-import { loadRssFeedCache, normalizeHttpUrl, rssFeedItems, setRssFeedFilter } from './rssFeeds'
+import { loadRssFeedCache, rssFeedItems, setRssFeedFilter } from './rssFeeds'
+import { normalizeHttpUrl } from '../../sharedUtils'
 
 /**
  * Feeds have no page, so their names link to the RSS tab with only their

@@ -17,6 +17,7 @@ import { removeDownloadNotifications } from './notificationHistory'
 import { registerPluginOnce } from './capacitorPlugins'
 import { isKickUrl } from '../../kickUrls'
 import { isVideoId } from '../../sharedUtils'
+import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl'
 import { getDownloadHistoryId, holdMedia } from './watchedDownloads'
 
 const native = process.env.IS_CAPACITOR ? registerPluginOnce('YtDlp') : null
@@ -249,10 +250,7 @@ const capacitor = {
   },
   async ytDlpGetPlaybackInfo(videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false, forDownload = false) {
     const isYouTubeVideo = isVideoId(videoId)
-    if (!isYouTubeVideo) {
-      const url = URL.parse(videoId)
-      if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || videoId.length > 8192) return null
-    }
+    if (!isYouTubeVideo && !isYtDlpMediaUrl(videoId)) return null
     let rateLimitFallback = false
     try {
       const extractWithClients = (clientArguments) => {

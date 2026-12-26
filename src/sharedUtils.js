@@ -17,6 +17,20 @@ export function isVideoId(value) {
 }
 
 /**
+ * Addresses from feeds and other sites can point anywhere. Only plain web URLs
+ * without embedded credentials are accepted.
+ * @param {unknown} value
+ * @param {string} [base]
+ * @returns {string | null}
+ */
+export function normalizeHttpUrl(value, base) {
+  if (typeof value !== 'string' || value.trim() === '') return null
+  const url = URL.parse(value.trim(), base)
+  if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null
+  return url.href
+}
+
+/**
  * The comment a YouTube post link highlights, as the post page's query.
  * @param {URL} url
  * @returns {{ commentId?: string }}
