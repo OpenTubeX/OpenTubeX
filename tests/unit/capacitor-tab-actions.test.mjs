@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { effectScope, nextTick, ref } from 'vue'
+import { effectScope, nextTick, reactive, ref } from 'vue'
 
 import { loadModule, loadModules } from '../helpers/load-module.mjs'
 import { mountComponent, setUpComponent } from '../helpers/mount-component.mjs'
@@ -307,6 +307,7 @@ test('tablet selection arrows move focus without toggling or activating tabs', a
 test('an unavailable close submenu keeps keyboard focus on its Back button', async () => {
   let focused = false
   const { setMenu } = await setUpComponent('src/renderer/components/TabBar/CapacitorTabActionsMenu.vue', {
+    props: { actions: { actionTab: null }, mode: 'phone' },
     stand: {
       actionList: { value: { scrollTop: 24, querySelector: () => null } },
       actionContent: { value: {} },
@@ -319,16 +320,20 @@ test('an unavailable close submenu keeps keyboard focus on its Back button', asy
 
 test('closing the bulk action menu restores focus after Escape and while an action runs', async () => {
   const focused = []
-  const { props, bindings: controls } = await mountComponent('src/renderer/components/TabBar/CapacitorTabSelectionControls.vue', {
-    props: {
-      busy: false,
-      onAction(action) {
-        assert.equal(action, 'unload')
-        props.busy = true
-      }
+  const actions = reactive({
+    selectedTabIds: new Set(['tab']),
+    selectedTabLinks: [],
+    closingTabs: false,
+    runningSelectionAction: false,
+    runSelectedTabAction(action) {
+      assert.equal(action, 'unload')
+      actions.runningSelectionAction = true
     },
+  })
+  const { bindings: controls } = await mountComponent('src/renderer/components/TabBar/CapacitorTabSelectionControls.vue', {
+    props: { actions },
     stand: {
-      moreButton: { value: { get disabled() { return props.busy }, focus() { focused.push('more') } } },
+      moreButton: { value: { get disabled() { return actions.runningSelectionAction }, focus() { focused.push('more') } } },
       controlsRoot: { value: { focus() { focused.push('controls') } } },
     },
     load: { shallow: true },

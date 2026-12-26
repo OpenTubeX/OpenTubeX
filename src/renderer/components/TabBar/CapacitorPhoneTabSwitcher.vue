@@ -500,17 +500,8 @@
             </div>
             <CapacitorTabSelectionControls
               v-if="selecting && activeView === 'open'"
-              :count="selectedTabIds.size"
-              :busy="closingTabs || runningSelectionAction"
-              :can-pin="canPinSelectedTabs"
-              :can-unpin="canUnpinSelectedTabs"
-              :can-load="canLoadSelectedTabs"
-              :can-unload="canUnloadSelectedTabs"
-              :can-copy-links="canCopySelectedTabLinks"
-              :all-youtube-links="selectedTabLinks.every(link => link?.isYouTube)"
+              :actions="tabActions"
               floating
-              @action="runSelectedTabAction"
-              @close="closeSelectedTabs"
             />
             <div
               v-else-if="activeView === 'open'"
@@ -566,23 +557,10 @@
               </button>
             </div>
             <CapacitorTabActionsMenu
-              :related-tab-ids="relatedTabIds"
-              :tab="actionTab"
-              :title="actionTab ? tabTitle(actionTab) : ''"
-              :share-link="actionTabShareLink"
-              :can-toggle-loaded="canToggleActionTabLoaded"
+              :actions="tabActions"
               :show-history="!selecting && actionTab?.id === presentedTabId && actionTab?.history.length > 1"
               mode="phone"
-              @select="selectActionTab"
-              @close-related="closeRelatedTabs"
-              @close="closeActionTab"
-              @copy-link="copyActionTabLink"
-              @dismiss="closeTabActions"
-              @duplicate="duplicateActionTab"
-              @reload="reloadActionTab"
               @history="openTabHistory"
-              @toggle-loaded="toggleActionTabLoaded"
-              @toggle-pinned="toggleActionTabPinned"
             />
           </section>
         </div>
@@ -779,45 +757,7 @@ const drag = reactive({
   ready: false,
   moved: false,
 })
-const {
-  selecting,
-  selectedTabIds,
-  closingTabs,
-  runningSelectionAction,
-  canPinSelectedTabs,
-  canUnpinSelectedTabs,
-  canLoadSelectedTabs,
-  canUnloadSelectedTabs,
-  canCopySelectedTabLinks,
-  selectedTabLinks,
-  clearSelection,
-  selectAllTabs,
-  toggleTabSelection,
-  selectActionTab,
-  relatedTabIds,
-  closeRelatedTabs,
-  closeSelectedTabs,
-  runSelectedTabAction,
-  actionTab,
-  actionTabShareLink,
-  activateTab: activateTabAction,
-  canToggleActionTabLoaded,
-  closeActionTab,
-  closeTab,
-  closeTabActions,
-  createTab,
-  createIncognitoTab,
-  copyActionTabLink,
-  duplicateActionTab,
-  handleTabTargetKeydown,
-  isTabPlaying,
-  openTabActions,
-  reloadActionTab,
-  tabAriaLabel,
-  tabTitle,
-  toggleActionTabLoaded,
-  toggleActionTabPinned,
-} = useCapacitorTabActions({
+const tabActionRefs = useCapacitorTabActions({
   tabs,
   presentedTabId,
   afterSelect: tabId => {
@@ -844,6 +784,25 @@ const {
     }, 0)
   },
 })
+const tabActions = reactive(tabActionRefs)
+const {
+  selecting,
+  selectedTabIds,
+  clearSelection,
+  selectAllTabs,
+  toggleTabSelection,
+  actionTab,
+  activateTab: activateTabAction,
+  closeTab,
+  closeTabActions,
+  createTab,
+  createIncognitoTab,
+  handleTabTargetKeydown,
+  isTabPlaying,
+  openTabActions,
+  tabAriaLabel,
+  tabTitle,
+} = tabActionRefs
 
 let disposed = false
 function openSwitcher() {
