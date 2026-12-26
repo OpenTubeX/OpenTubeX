@@ -392,6 +392,27 @@ test('foreground feeds fall back to local parsing if the utility process fails',
   assert.equal((await parseYouTubeRSSFeed(rss, 'UCtest')).videos.length, 1)
 })
 
+test('the uploads of an artist channel follow the family friendly setting', async () => {
+  const requests = []
+  const processFeed = async ({ format }) => format === 'localPlaylist'
+    ? { videos: [{ videoId: 'upload' }] }
+    : { channelId: 'UCartist', name: 'Artist', videos: [], needsUploadsPlaylist: true }
+  const { getLocalChannelVideos } = await loadLocalApi({
+    process: { env: { IS_ELECTRON: true } },
+    window: { ftElectron: { subscriptionAutoRefresh: { processFeed } } },
+    getChannelPlaylistId: () => 'UULFartist',
+    createInnertube: async ({ safetyMode }) => {
+      const fetch = async (_url, { body }) => {
+        requests.push([JSON.parse(body).browseId, safetyMode])
+        return new Response('{}')
+      }
+      return { session: { lang: 'en', http: { fetch } } }
+    },
+  })
+  assert.deepEqual((await getLocalChannelVideos('UCartist', true)).videos, [{ videoId: 'upload' }])
+  assert.deepEqual(requests, [['UCartist', true], ['VLUULFartist', true]])
+})
+
 test('backup archives are created and read in the worker', async () => {
   const jobs = createJobs()
   const history = Array.from({ length: 3 }, (_, index) => ({ ...historyRecord(`video-${index}`), title: `Video ${index}` }))
