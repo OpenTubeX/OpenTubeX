@@ -143,7 +143,7 @@
     .switch-input:checked + .switch-label & {
       color: var(--toggle-checked-track-color, var(--accent-color));
       font-size: calc((var(--switch-track-height) - 2 * var(--switch-thumb-inset)) * 0.8);
-      background-color: var(--toggle-checked-thumb-color, var(--accent-thumb-color, var(--text-with-accent-color)));
+      background-color: var(--toggle-checked-thumb-color, var(--text-with-accent-color));
       inset-inline-start: calc(var(--switch-track-start) + var(--switch-track-width) - var(--switch-track-height) + var(--switch-thumb-inset));
       block-size: calc(var(--switch-track-height) - 2 * var(--switch-thumb-inset));
       inline-size: calc(var(--switch-track-height) - 2 * var(--switch-thumb-inset));
@@ -151,7 +151,7 @@
 
     .switch-input:indeterminate + .switch-label & {
       color: var(--toggle-checked-track-color, var(--accent-color));
-      background-color: var(--toggle-checked-thumb-color, var(--accent-thumb-color, var(--text-with-accent-color)));
+      background-color: var(--toggle-checked-thumb-color, var(--text-with-accent-color));
       inset-inline-start: calc(var(--switch-track-start) + (var(--switch-track-width) - var(--switch-unchecked-thumb-size)) / 2);
     }
   }

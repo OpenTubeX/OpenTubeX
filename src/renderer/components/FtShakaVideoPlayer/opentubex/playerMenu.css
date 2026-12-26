@@ -397,7 +397,7 @@
 }
 
 :deep(button:is([aria-checked='true'], .ft-active) .ft-menu-switch-thumb) {
-  background-color: var(--toggle-checked-thumb-color, var(--accent-thumb-color, var(--text-with-accent-color)));
+  background-color: var(--toggle-checked-thumb-color, var(--text-with-accent-color));
   color: var(--toggle-checked-track-color, var(--accent-color));
   translate: calc(var(--ft-menu-switch-width) - var(--ft-menu-switch-height));
 }
