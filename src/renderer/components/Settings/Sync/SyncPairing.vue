@@ -492,7 +492,6 @@ import {
 } from '../../../helpers/sync-server-pairing'
 import {
   PRIVACY_KEY_FORMAT,
-  decryptLegacySyncDocument,
   decryptSyncDocument,
   syncCollectionContext,
 } from '../../../helpers/sync-server-privacy'
@@ -843,13 +842,6 @@ async function verifyPrivacyKey(client, privacyKey) {
     if (!collection.payload) throw new Error(t('Settings.Sync Settings.Pairing Verification Unavailable'))
     await decryptSyncDocument(collection.payload, privacyKey, syncCollectionContext(firstCollection))
     return
-  }
-  if (manifest.legacy_encrypted_data) {
-    const legacy = await client.getLegacyEncryptedSync()
-    if (legacy.payload) {
-      await decryptLegacySyncDocument(legacy.payload, privacyKey)
-      return
-    }
   }
   throw new Error(t('Settings.Sync Settings.Pairing Verification Unavailable'))
 }

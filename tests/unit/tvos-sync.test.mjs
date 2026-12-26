@@ -61,7 +61,6 @@ async function createSync() {
     createPairingQrPayload: () => 'qr',
     decryptPairingKey: async () => ({ username: 'user', token: 'token', key: 'key', salt: 'salt', verificationCode: '123456' }),
     decryptSyncDocument: async () => {},
-    decryptLegacySyncDocument: async () => {},
     syncCollectionContext: collection => collection,
     setTimeout: callback => timers.push(callback),
     clearTimeout: () => {},

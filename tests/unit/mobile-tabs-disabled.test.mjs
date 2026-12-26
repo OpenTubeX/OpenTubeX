@@ -196,7 +196,7 @@ test('incoming video requests wait while tabs are disabled', async () => {
     for (const enabled of [true, false]) {
       const opened = []
       const acknowledged = []
-      const { default: { actions, state } } = await loadSyncStore({
+      const { default: { actions } } = await loadSyncStore({
         SyncServerClient: class {
           async getSyncEvents() { return [{ id: 'event', recipient: 'device', payload: 'encrypted', expires_at: Infinity }] }
           async acknowledgeDeviceRequest(id) { acknowledged.push(id) }
@@ -210,7 +210,7 @@ test('incoming video requests wait while tabs are disabled', async () => {
         window: { ftElectron: inert },
       })
       const settings = { syncServerEnabled: true, syncServerToken: 'token', syncServerPrivacyKey: 'key', syncServerDeviceId: 'device' }
-      await actions.refreshSyncServerEvents({ commit() {}, dispatch() {}, rootGetters: { getTabsEnabled: enabled }, rootState: { settings }, state })
+      await actions.refreshSyncServerEvents({ commit() {}, dispatch() {}, rootGetters: { getTabsEnabled: enabled }, rootState: { settings }, state: { syncServerActivity: [] } })
       assert.deepEqual(opened, enabled ? ['/watch/aaaaaaaaaaa?timestamp=0'] : [])
       assert.deepEqual(acknowledged, enabled ? ['event'] : [])
     }

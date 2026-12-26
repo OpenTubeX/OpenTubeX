@@ -247,9 +247,9 @@ import {
   encryptSyncServerDeviceInfo,
   getCurrentSyncServerSystemInfo,
   isValidSyncServerDeviceId,
-  isValidSyncServerDeviceName,
   orderSyncServerAccountSessions,
 } from '../../../helpers/sync-server-sessions'
+import { isValidSyncServerDeviceName } from '../../../helpers/sync-server-protocol'
 import { getRelativeTimeFromDate, showToast } from '../../../helpers/utils'
 import store from '../../../store/index'
 

@@ -285,18 +285,9 @@ const feedTypeLabels = {
   videos: 'Global.Videos', shorts: 'Global.Shorts', live: 'Global.Live', posts: 'Global.Posts',
 }
 
-/** @type {Map<string, Intl.DisplayNames>} */
-const displayNamesCache = new Map()
-
 function displayIntlName(value, type) {
   try {
-    const key = `${locale.value}|${type}`
-    let displayNames = displayNamesCache.get(key)
-    if (!displayNames) {
-      displayNames = new Intl.DisplayNames(locale.value, { type })
-      displayNamesCache.set(key, displayNames)
-    }
-    return displayNames.of(value) || value
+    return new Intl.DisplayNames(locale.value, { type }).of(value) || value
   } catch {
     return value
   }
@@ -417,18 +408,11 @@ const visibleEntries = computed(() => (showAll.value ? entries.value : entries.v
   }
 }))
 
-async function expandActivity() {
-  showAll.value = true
+async function toggleActivity() {
+  showAll.value = !showAll.value
+  if (!showAll.value) return
   await nextTick()
   activityList.value?.children[3]?.focus()
-}
-
-async function toggleActivity() {
-  if (showAll.value) {
-    showAll.value = false
-  } else {
-    await expandActivity()
-  }
 }
 
 function dateLabel(timestamp) {
