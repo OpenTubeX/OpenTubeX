@@ -85,7 +85,6 @@ function compareVersionParts(left, right) {
 }
 
 /**
- * Whether a release tag names an older version than another one.
  * @param {string} tagName
  * @param {string} otherTagName
  * @returns {boolean}

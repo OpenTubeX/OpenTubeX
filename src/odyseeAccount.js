@@ -132,7 +132,6 @@ export async function refreshOdyseeTokens(fetch, refreshToken) {
 }
 
 /**
- * Ends the sign-in at Odysee.
  * @param {PlatformFetch} fetch
  * @param {string} refreshToken
  */

@@ -64,7 +64,6 @@ public final class BackgroundSyncWorker extends Worker {
         workManager.enqueueUniquePeriodicWork(PERIODIC_WORK, ExistingPeriodicWorkPolicy.KEEP, request);
     }
 
-    /** Whether a task of the periodic job is on. */
     static synchronized boolean isEnabled(Context context, String task) {
         return context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
             .getStringSet(TASKS_KEY, Collections.emptySet()).contains(task);

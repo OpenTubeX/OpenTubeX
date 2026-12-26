@@ -100,7 +100,6 @@ export async function loadPollResults(postId, channelId) {
 }
 
 /**
- * The account's rating of a post.
  * @param {string} postId
  * @returns {'LIKE' | 'DISLIKE' | null}
  */

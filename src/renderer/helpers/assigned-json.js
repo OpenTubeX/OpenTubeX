@@ -1,6 +1,4 @@
 /**
- * Extracts the JSON object assigned to a named JavaScript variable.
- *
  * @param {string} source
  * @param {string} variableName
  * @returns {string | undefined}
