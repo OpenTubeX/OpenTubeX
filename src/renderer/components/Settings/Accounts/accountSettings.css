@@ -10,6 +10,12 @@
   max-inline-size: calc(480px + 40px);
 }
 
+/* The signed-in account is the only entry, so center it instead of the shared list's column. */
+.signedInAccount {
+  inline-size: fit-content;
+  margin-inline: auto;
+}
+
 .profileOption {
   display: flex;
   align-items: center;

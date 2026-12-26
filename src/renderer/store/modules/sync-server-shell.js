@@ -93,6 +93,12 @@ const getters = {
     ...session,
     syncDeviceName: state.syncServerDevices[session.syncDeviceId]?.name ?? '',
   })),
+  getShowOtherDeviceSessions: (state, getters) => getters.getSyncServerEnabled &&
+    getters.getSyncServerToken !== '' &&
+    getters.getSyncServerPrivacyMode === 'enhanced' &&
+    getters.getSyncServerSyncSessions &&
+    !getters.getSyncServerSharedTabs &&
+    state.syncServerOtherDeviceSessions.length > 0,
 }
 
 // Actions that do nothing when sync is unconfigured and the full module has not

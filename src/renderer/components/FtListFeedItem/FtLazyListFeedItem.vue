@@ -58,7 +58,7 @@ const props = defineProps({
     type: String,
     default: 'grid'
   },
-  /** Rows that can be on screen right away mount with the list, see useFeedFirstScreenItemCount */
+  /** Rows that can be on screen right away mount with the list, see useFeedItemLayout */
   firstScreen: {
     type: Boolean,
     default: false

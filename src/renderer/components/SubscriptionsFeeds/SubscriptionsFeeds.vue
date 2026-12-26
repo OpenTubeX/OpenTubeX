@@ -72,8 +72,7 @@ import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import RefreshErrorBanner from '../RefreshErrorBanner/RefreshErrorBanner.vue'
 
-import { useListType } from '../../composables/useListType'
-import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
+import { useFeedItemLayout } from '../FtListFeedItem/feedFirstScreen'
 import { useFeedRefreshShortcut } from '../../composables/useFeedRefreshShortcut'
 import { useFollowedRssFeedItems } from '../../composables/useFollowedRssFeedItems'
 import { useEarlyHistoryEntries } from '../../composables/useEarlyHistoryEntries'
@@ -132,10 +131,7 @@ const isLoading = computed(() => rssFeedsRefreshing.value || cacheLoading.value)
 
 const isBannerShown = computed(() => !isLoading.value && errorFeedUrls.value.length > 0 && !rssFeedErrorsDismissed.value)
 
-// Full width is a single-column grid, so its items render as grid cards.
-const listType = useListType()
-const layout = computed(() => listType.value === 'list' ? 'list' : 'grid')
-const getFirstScreenItemCount = useFeedFirstScreenItemCount(() => layout.value)
+const { layout, getFirstScreenItemCount } = useFeedItemLayout()
 
 const { lastRefreshTimestamp, nextAutoRefreshTimestamp } = useFeedRefreshStatus({
   lastRefresh: rssFeedsLastRefresh,

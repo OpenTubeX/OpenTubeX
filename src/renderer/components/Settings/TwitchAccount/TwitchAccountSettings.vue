@@ -11,7 +11,7 @@
       <span>{{ t('Settings.Twitch Account Settings.Unofficial App Warning') }}</span>
     </p>
     <template v-if="account">
-      <div class="profileList">
+      <div class="profileList signedInAccount">
         <div class="profileOption">
           <FtRetryImage
             :src="account.avatar ?? ''"
@@ -127,11 +127,3 @@ async function syncNow() {
 </script>
 
 <style scoped src="../Accounts/accountSettings.css" />
-
-<style scoped>
-/* The signed-in account is the only entry, so center it instead of the shared list's column. */
-.profileList {
-  inline-size: fit-content;
-  margin-inline: auto;
-}
-</style>

@@ -71,46 +71,10 @@
               </p>
             </div>
           </div>
-          <div
-            class="recommendationSavedVideos"
-            role="radiogroup"
-            :aria-labelledby="`${id}-saved`"
-            :aria-describedby="`${id}-saved-description`"
-          >
-            <div
-              :id="`${id}-saved`"
-              class="recommendationSettingHeading"
-            >
-              {{ t('Home Page.Hide saved videos') }}
-            </div>
-            <div class="recommendationChoices">
-              <label
-                v-for="choice in savedChoices"
-                :key="choice.value"
-                class="recommendationChoice"
-              >
-                <input
-                  type="radio"
-                  :name="`${id}-saved`"
-                  :value="choice.value"
-                  :checked="hideSaved === choice.value"
-                  @change="hideSaved = choice.value"
-                >
-                <span>
-                  <FtIcon
-                    :icon="choice.icon"
-                  />
-                  {{ choice.label }}
-                </span>
-              </label>
-            </div>
-            <p
-              :id="`${id}-saved-description`"
-              class="recommendationSettingDescription"
-            >
-              {{ t('Home Page.Hide saved videos description') }}
-            </p>
-          </div>
+          <RecommendationSavedChoice
+            v-model="hideSaved"
+            :description="t('Home Page.Hide saved videos description')"
+          />
           <div class="recommendationToggles">
             <FtToggleSwitch
               :label="t('Home Page.Show in full on the overview')"
@@ -177,6 +141,7 @@ import { useI18n } from 'vue-i18n'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import RecommendationOptionsSheet from '../../components/RecommendationOptionsSheet.vue'
+import RecommendationSavedChoice from '../../components/RecommendationSavedChoice.vue'
 import { useSetting } from '../../composables/useSetting'
 
 defineProps({
@@ -213,12 +178,6 @@ const choices = computed(() => [
     value: 0.5,
   },
 ])
-const savedChoices = computed(() => [
-  { label: t('Home Page.Hide saved off'), icon: ['fas', 'eye'], value: 'off' },
-  { label: t('Home Page.Hide saved favorites and Watch Later'), icon: ['fas', 'heart'], value: 'favoritesAndWatchLater' },
-  { label: t('Home Page.Hide saved all playlists'), icon: ['fas', 'bookmark'], value: 'allPlaylists' },
-])
-
 function reset() {
   // Closing the sheet or dropdown returns focus to the button. The feed
   // reloads once the phone sheet has slid out, not under its animation.

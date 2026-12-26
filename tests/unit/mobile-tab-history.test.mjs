@@ -12,7 +12,6 @@ for (const [view, focusableTabId] of [['history', 'active'], ['closed', 'first-r
       scrollRef: { value: { scrollTop: 0 } },
       nextTick: async () => {},
       restoreOverlayScrollTop(_element, offset) { assert.equal(offset, 120) },
-      shouldShowOtherDeviceSessions: () => true,
       dialogRef: {
         value: {
           querySelector: selector => selector === `.capacitorPhoneTabTarget[data-tab-id="${focusableTabId}"]`
@@ -20,7 +19,7 @@ for (const [view, focusableTabId] of [['history', 'active'], ['closed', 'first-r
             : { focus() { assert.fail('Focus must return to the card rather than the Open tabs header') } }
         }
       },
-    }, { getters: { getTabs: [{ id: 'first-result' }, ...view === 'history' ? [{ id: 'active' }] : []], getActiveTabId: 'active' } })
+    }, { getters: { getShowOtherDeviceSessions: true, getTabs: [{ id: 'first-result' }, ...view === 'history' ? [{ id: 'active' }] : []], getActiveTabId: 'active' } })
     await bindings.selectView('open', true)
     assert.equal(focused, true)
   })
