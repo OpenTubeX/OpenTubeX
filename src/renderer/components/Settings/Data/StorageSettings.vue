@@ -112,11 +112,8 @@
         }, finishedDownloads.length)"
         location="downloads.json"
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Clear Download History Records')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           :disabled="finishedDownloads.length === 0"
           @click="requestCleanup('download-records')"
         />
@@ -139,11 +136,8 @@
           :icon="['fas', 'download']"
           @click="openDownloads"
         />
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Delete Partial Files')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           :disabled="isUsageEmpty('unfinishedDownloads')"
           @click="requestCleanup('partial-downloads')"
         />
@@ -161,11 +155,8 @@
         :description="t('Settings.Storage Settings.Subscription Feed Cache Description')"
         :location="storedDataLocation('subscription-cache.sqlite')"
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Clear Subscription Feed Cache')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           :disabled="isUsageEmpty('subscriptionCache')"
           @click="requestCleanup('subscription-cache')"
         />
@@ -179,11 +170,8 @@
         })"
         :location="storedDataLocation('channel-index.sqlite')"
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Clear Channel Index')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           :disabled="channelIndexEmpty"
           @click="requestCleanup('channel-index')"
         />
@@ -196,11 +184,8 @@
           count: sessionSearchCount
         }, sessionSearchCount)"
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Clear Session Search Cache')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           :disabled="sessionSearchCount === 0"
           @click="requestCleanup('session-search')"
         />
@@ -212,11 +197,8 @@
         :size="sizeText('androidCache')"
         :description="t('Settings.Storage Settings.Browser Caches Hint')"
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Clear Cache')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           :disabled="isUsageEmpty('androidCache')"
           @click="requestCleanup('android-cache')"
         />
@@ -229,11 +211,8 @@
         :description="t('Settings.Storage Settings.HTTP Cache Description')"
         :location="t('Settings.Storage Settings.Managed By Electron')"
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Clear HTTP Cache')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           :disabled="isUsageEmpty('httpCache')"
           @click="requestCleanup('http-cache')"
         />
@@ -247,11 +226,8 @@
         :location="storedDataLocation('tab-previews/')"
         location-is-directory
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Clear Tab Image Cache')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           :disabled="isUsageEmpty('tabPreviews')"
           @click="requestCleanup('tab-previews')"
         />
@@ -277,11 +253,8 @@
             @change="store.dispatch('updateYtDlpPlaybackCacheMaxEntrySize', $event)"
           />
         </template>
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Clear Playback Caches')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           :disabled="isUsageEmpty('ytDlpPlayback', 'playerCache')"
           @click="requestCleanup('playback-caches')"
         />
@@ -297,11 +270,8 @@
           :icon="['fas', 'language']"
           @click="openLanguageSettings"
         />
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Delete Language Models')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           :disabled="isUsageEmpty('languageModels')"
           @click="requestCleanup('language-models')"
         />
@@ -331,11 +301,8 @@
             @change="enableVideoMetadataCache = $event"
           />
         </template>
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Privacy Settings.Clear Video Metadata Cache')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           :disabled="isUsageEmpty('videoMetadata')"
           @click="requestCleanup('video-metadata')"
         />
@@ -347,18 +314,12 @@
         :description="t('Settings.Storage Settings.Watch History Description')"
         :location="storedDataLocation('history.sqlite, watch-stats.sqlite')"
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Privacy Settings.Remove Watch History')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           @click="requestCleanup('watch-history')"
         />
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Clear Watch Statistics')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           @click="requestCleanup('watch-statistics')"
         />
       </StorageItem>
@@ -369,10 +330,8 @@
         :description="t('Settings.Storage Settings.Recommendation Data Description')"
         :location="storedDataLocation('recommendations.sqlite')"
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Home Page.Reset recommendations')"
-          theme="destructive"
-          variant="outlined"
           :icon="['fas', 'arrow-rotate-left']"
           @click="requestCleanup('recommendations')"
         />
@@ -384,11 +343,8 @@
         :description="t('Settings.Storage Settings.Search History Description')"
         :location="storedDataLocation('search-history.sqlite')"
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Delete Search History')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           @click="requestCleanup('search-history')"
         />
       </StorageItem>
@@ -405,11 +361,8 @@
         :description="t('Settings.Storage Settings.Subscriptions And Profiles Description')"
         :location="storedDataLocation('profiles.sqlite')"
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Privacy Settings.Remove All Subscriptions / Profiles')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           @click="requestCleanup('subscriptions-profiles')"
         />
       </StorageItem>
@@ -420,11 +373,8 @@
         :description="t('Settings.Storage Settings.Playlists Description')"
         :location="storedDataLocation('playlists.sqlite')"
       >
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Privacy Settings.Remove All Playlists')"
-          theme="destructive"
-          variant="outlined"
-          :icon="['fas', 'trash']"
           @click="requestCleanup('playlists')"
         />
       </StorageItem>
@@ -479,10 +429,8 @@
           :icon="['fas', 'export']"
           @click="openDataSettings"
         />
-        <FtButton
+        <StorageCleanupButton
           :label="t('Settings.Storage Settings.Factory Reset')"
-          theme="destructive"
-          variant="outlined"
           :icon="['fas', 'arrow-rotate-left']"
           :disabled="cleanupInProgress"
           @click="requestCleanup('factory-reset')"
@@ -517,6 +465,7 @@ import FtDataScopeNotice from '../../FtDataScopeNotice/FtDataScopeNotice.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtTooltip from '../../FtTooltip/FtTooltip.vue'
+import StorageCleanupButton from './StorageCleanupButton.vue'
 import StorageItem from './StorageItem.vue'
 
 import { MAIN_PROFILE_ID } from '../../../../constants'
