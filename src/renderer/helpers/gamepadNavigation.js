@@ -325,6 +325,10 @@ export function initializeGamepadNavigation({ onBack, onNavigate, onPlayPause })
   startPolling()
 
   return () => {
+    // Unplugging the gamepad can stop this before a poll sees the release.
+    for (const action of heldActions.keys()) {
+      if (DIRECTION_ACTIONS.has(action)) dispatchGamepadAction('release', false, action)
+    }
     stopped = true
     gamepadNavigationActive = false
     gamepadInputLast.value = false

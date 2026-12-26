@@ -20,7 +20,7 @@ const ID_PATTERN = /^[\w-]+$/
 // characters of video IDs, which tells the pages that comments are on apart.
 const POST_ID_PATTERN = /^Ug[\w-]{20,}$/
 
-const HANDLE_CHARACTERS = String.raw`\p{L}\p{M}\p{N}_\-·`
+const HANDLE_CHARACTERS = String.raw`\p{L}\p{M}\p{N}_\-\u00B7`
 
 /**
  * A watched comment, the account's or anyone else's. `commentId` is

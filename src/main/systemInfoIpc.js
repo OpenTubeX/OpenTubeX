@@ -6,6 +6,7 @@ import { hostname, release } from 'node:os'
 import { IpcChannels } from '../constants'
 import { normalizeSystemAccentColor } from '../materialThemeConstants.js'
 import { createAudioOutputDeviceWatcher } from './audioOutputDevice'
+import { createGamepadWatcher } from './gamepadWatcher'
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { getLinuxDistributionInfo } from './linuxDistribution'
 import { getPackageManagerUpdate } from './packageManagerUpdate'
@@ -21,8 +22,9 @@ export function getSystemAccentColor() {
 
 /**
  * Answers questions about the device for sync device names, diagnostics,
- * update prompts, font and accent color settings and the volume of each audio
- * output device, and tells windows when the accent color or that device changes.
+ * update prompts, font and accent color settings, the volume of each audio
+ * output device and gamepad navigation, and tells windows when the accent
+ * color, that device or the presence of a gamepad changes.
  */
 export function setupSystemInfoIpc() {
   handleTrusted(IpcChannels.GET_DEVICE_NAME, () => hostname())
@@ -60,6 +62,11 @@ export function setupSystemInfoIpc() {
     : null
   handleTrusted(IpcChannels.GET_AUDIO_OUTPUT_DEVICE, () => audioOutputDevice?.getDevice() ?? null, null)
   app.once('will-quit', () => audioOutputDevice?.stop())
+
+  const gamepads = process.platform === 'linux'
+    ? createGamepadWatcher(connected => sendToAppWindows(IpcChannels.GAMEPAD_CONNECTED_CHANGED, connected))
+    : null
+  handleTrusted(IpcChannels.GET_GAMEPAD_CONNECTED, () => gamepads?.isConnected() ?? true, true)
 
   handleTrusted(IpcChannels.GET_SYSTEM_ACCENT_COLOR, getSystemAccentColor, null)
 

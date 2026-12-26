@@ -14,6 +14,11 @@ function driver(filename, backupDirectory) {
 }
 
 parentPort.on('message', async ({ id, method, filename, backupDirectory, statements, transaction }) => {
+  if (method === 'stop') {
+    for (const instance of drivers.values()) instance.close()
+    parentPort.close()
+    return
+  }
   try {
     const target = driver(filename, backupDirectory)
     const result = method === 'execute' ? await target.execute(statements, transaction) : await target[method](statements)

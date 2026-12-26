@@ -861,6 +861,27 @@ test('desktop databases run in a worker thread', async (t) => {
   assert.equal(existsSync(join(dir, 'playlists.sqlite')), false)
 })
 
+test('requests sent while the idle background worker stops reach the next one in order', { timeout: 20_000 }, async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const dir = await directory(t)
+  const filename = join(dir, 'feed-cache.sqlite')
+  const driver = createWorkerDrivers(new URL('../../src/datastores/sqliteNodeWorker.js', import.meta.url))(filename)
+  t.after(() => driver.close())
+  await driver.execute([['CREATE TABLE entries (id INTEGER)'], ['INSERT INTO entries VALUES (1)']], true)
+  assert.equal(existsSync(`${filename}-wal`), true)
+
+  t.mock.timers.tick(30_000)
+  const [, rows] = await Promise.all([
+    driver.execute([['INSERT INTO entries VALUES (2)']]),
+    driver.execute([['SELECT id FROM entries ORDER BY id']]),
+  ])
+  assert.deepEqual(rows, [[[1], [2]]])
+
+  // Closing the last connection removes the write-ahead log.
+  t.mock.timers.tick(30_000)
+  while (existsSync(`${filename}-wal`)) await new Promise(resolve => setImmediate(resolve))
+})
+
 test('a prefetched full read is used once, and never after a write', async (t) => {
   const store = memory(t)
   await store.insertAsync([{ _id: 'a', n: 1 }, { _id: 'b', n: 2 }])

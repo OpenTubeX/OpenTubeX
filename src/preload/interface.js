@@ -421,6 +421,15 @@ export default {
    */
   handleAudioOutputDeviceChanged: handler => subscribe(IpcChannels.AUDIO_OUTPUT_DEVICE_CHANGED, handler),
 
+  /** @returns {Promise<boolean>} `true` if the main process can't tell, such as on Windows and macOS */
+  getGamepadConnected: () => ipcRenderer.invoke(IpcChannels.GET_GAMEPAD_CONNECTED),
+
+  /**
+   * @param {(connected: boolean) => void} handler
+   * @returns {() => void}
+   */
+  handleGamepadConnectedChanged: handler => subscribe(IpcChannels.GAMEPAD_CONNECTED_CHANGED, handler),
+
   /**
    * @returns {Promise<string>}
    */

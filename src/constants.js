@@ -25,6 +25,8 @@ const IpcChannels = {
   SYSTEM_ACCENT_COLOR_UPDATED: 'system-accent-color-updated',
   GET_AUDIO_OUTPUT_DEVICE: 'get-audio-output-device',
   AUDIO_OUTPUT_DEVICE_CHANGED: 'audio-output-device-changed',
+  GET_GAMEPAD_CONNECTED: 'get-gamepad-connected',
+  GAMEPAD_CONNECTED_CHANGED: 'gamepad-connected-changed',
   APP_READY: 'app-ready',
   RELAUNCH_REQUEST: 'relaunch-request',
   CONFIRM_RESTART: 'confirm-restart',
