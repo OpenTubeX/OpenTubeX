@@ -76,30 +76,33 @@ export function setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getCo
     }
     return stopped
   }
+  /**
+   * The headers for each address a cast loads, with credentials only where they belong.
+   * @param {import('electron').WebContents} sender
+   */
+  const createSourceHeaders = sender => {
+    const ownerId = sender.id
+    return mediaUrl => {
+      const url = new URL(mediaUrl)
+      const headers = { 'User-Agent': session.defaultSession.getUserAgent() }
+      if (url.hostname.endsWith('.googlevideo.com') && url.pathname === '/videoplayback') {
+        headers.Referer = 'https://www.youtube.com/'
+        headers.Origin = 'https://www.youtube.com'
+      }
+      const authorization = invidiousAuthorizations.get(ownerId)
+      if (authorization && isInvidiousInstanceUrl(mediaUrl, authorization.url)) headers.Authorization = authorization.authorization
+      Object.assign(headers, getYtDlpExternalStreamHeaders(sender, mediaUrl))
+      applyTwitchPlaylistOrigin(url, headers)
+      const cookies = getYtDlpExternalStreamCookieHeader(sender, mediaUrl)
+      if (cookies !== null) headers.Cookie = cookies
+      return headers
+    }
+  }
   const startDlnaForWindow = async (event, payload) => {
     // Recovering and the fallback without muxing call this after awaiting
     // other work, during which the frame can navigate away.
     if (!isTrustedSender(event)) {
       return { error: 'Casting requires an active OpenTubeX window' }
-    }
-    const sourceHeaders = mediaUrl => {
-      let headers = {}
-      if (typeof mediaUrl === 'string' && /^https?:\/\//.test(mediaUrl)) {
-        try {
-          const url = new URL(mediaUrl)
-          if (url.hostname.endsWith('.googlevideo.com') && url.pathname === '/videoplayback') {
-            headers = { Referer: 'https://www.youtube.com/', Origin: 'https://www.youtube.com' }
-          }
-          const invidiousAuthorization = invidiousAuthorizations.get(event.sender.id)
-          if (invidiousAuthorization && isInvidiousInstanceUrl(mediaUrl, invidiousAuthorization.url)) {
-            headers.Authorization = invidiousAuthorization.authorization
-          }
-          Object.assign(headers, getYtDlpExternalStreamHeaders(event.sender, mediaUrl))
-          const cookies = getYtDlpExternalStreamCookieHeader(event.sender, mediaUrl)
-          if (cookies !== null) headers.Cookie = cookies
-        } catch { /* startDlnaCast reports an invalid URL. */ }
-      }
-      return headers
     }
     let muxOptions = {}
     if (payload?.audioUrl !== undefined) {
@@ -119,7 +122,7 @@ export function setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getCo
       if (!await resolveAddresses(url)) return { error: 'Media address is not allowed' }
     }
     if (event.sender.isDestroyed()) return { error: 'Casting requires an active OpenTubeX window' }
-    const result = await startDlnaCast(event.sender.id, payload, sourceHeaders, muxOptions, resolveAddresses, resolveProxy)
+    const result = await startDlnaCast(event.sender.id, payload, createSourceHeaders(event.sender), muxOptions, resolveAddresses, resolveProxy)
     if (result.castId) {
       if (dlnaPowerSaveBlocker !== null) powerSaveBlocker.stop(dlnaPowerSaveBlocker.id)
       // a stop during startup, e.g. when the window closed while seeking, leaves nothing to keep awake
@@ -210,21 +213,6 @@ export function setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getCo
     }
     // Consume the focused-window grant once, preserving it across subtitle work.
     castPreparations.delete(ownerId)
-    const getHeaders = mediaUrl => {
-      const url = new URL(mediaUrl)
-      const headers = { 'User-Agent': session.defaultSession.getUserAgent() }
-      if (url.hostname.endsWith('.googlevideo.com') && url.pathname === '/videoplayback') {
-        headers.Referer = 'https://www.youtube.com/'
-        headers.Origin = 'https://www.youtube.com'
-      }
-      const authorization = invidiousAuthorizations.get(ownerId)
-      if (authorization && isInvidiousInstanceUrl(mediaUrl, authorization.url)) headers.Authorization = authorization.authorization
-      Object.assign(headers, getYtDlpExternalStreamHeaders(event.sender, mediaUrl))
-      applyTwitchPlaylistOrigin(url, headers)
-      const cookies = getYtDlpExternalStreamCookieHeader(event.sender, mediaUrl)
-      if (cookies !== null) headers.Cookie = cookies
-      return headers
-    }
     const manager = castManager(protocol)
     const { privateInstance, resolveAddresses } = await createMediaAddressResolver(event.sender, protocol === 'fcast' ? 'fcast' : 'google')
     const fetchMedia = async (url, options) => fetchCastMedia(new URL(url).protocol === 'https:' ? https : http, url, {
@@ -245,7 +233,7 @@ export function setupCastIpc({ chromecast, fcast, invidiousAuthorizations, getCo
         }
       }
     }
-    const result = await manager.start(ownerId, payload, getHeaders, resolveAddresses, fetchMedia, onProgress)
+    const result = await manager.start(ownerId, payload, createSourceHeaders(event.sender), resolveAddresses, fetchMedia, onProgress)
     if (result.castId) {
       if (event.sender.isDestroyed()) await manager.stop(ownerId, result.castId)
     }
