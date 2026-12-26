@@ -138,7 +138,7 @@
           :sync-setting-keys="['thumbnailPreference', 'blurThumbnails']"
           :is-changed="thumbnailPreferenceChanged"
           :select-names="thumbnailTypeNames"
-          :select-values="THUMBNAIL_TYPE_VALUES"
+          :select-values="thumbnailTypeValues"
           @change="handleThumbnailPreferenceChange"
           @reset="resetThumbnailPreference"
         />
@@ -149,8 +149,6 @@
         :description="t('Tooltips.General Settings.Thumbnail Previews')"
         performance-impact-key="thumbnailPreviewMode"
         :icon="['fas', 'film']"
-        :select-names="thumbnailPreviewModeNames"
-        :select-values="THUMBNAIL_PREVIEW_MODE_VALUES"
       />
       <FtSettingsRow
         :title="t('Settings.General Settings.Data Saver Thumbnails')"
@@ -164,7 +162,7 @@
           :value="thumbnailDataSaverMode"
           setting-key="thumbnailDataSaverMode"
           :select-names="thumbnailDataSaverModeNames"
-          :select-values="THUMBNAIL_DATA_SAVER_MODE_VALUES"
+          :select-values="thumbnailDataSaverModeValues"
           @change="store.dispatch('updateThumbnailDataSaverMode', $event)"
         />
         <FtToggleSwitch
@@ -194,9 +192,9 @@ import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import PageViewTypeSettings from './PageViewTypeSettings.vue'
 
-import { THUMBNAIL_PREVIEW_LABELS } from '../../../helpers/thumbnailPreview'
 import store from '../../../store/index'
 import { useSetting } from '../../../composables/useSetting'
+import { useSettingOptions } from '../../../composables/useSettingOptions'
 import { DEFAULT_SETTINGS, defaultGetterId } from '../../../store/modules/settings'
 import { useThumbnailSizeSlider } from '../../../composables/useThumbnailSizeSlider'
 import { useViewTypeNames, VIEW_TYPE_ICONS, VIEW_TYPE_OPTION_ICONS } from '../../../composables/useListType'
@@ -229,19 +227,10 @@ const gridColumnNames = computed(() => GRID_COLUMN_VALUES.map(columns => (
 const { thumbnailSize, maxThumbnailSize } = useThumbnailSizeSlider()
 const { thumbnailSize: playlistThumbnailSize, maxThumbnailSize: maxPlaylistThumbnailSize } = useThumbnailSizeSlider('playlistThumbnailSize')
 
-const THUMBNAIL_PREVIEW_MODE_VALUES = Object.keys(THUMBNAIL_PREVIEW_LABELS)
-// eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys -- Static keys shared with Quick Settings and sync.
-const thumbnailPreviewModeNames = computed(() => Object.values(THUMBNAIL_PREVIEW_LABELS).map(key => t(key)))
-
 // Only Android reports metered networks, elsewhere the switch toggles Always.
 const SUPPORTS_METERED_NETWORK_DETECTION = process.env.IS_ANDROID
 
-const THUMBNAIL_DATA_SAVER_MODE_VALUES = ['off', 'metered', 'always']
-const thumbnailDataSaverModeNames = computed(() => [
-  t('Settings.General Settings.Data Saver Thumbnail Modes.Off'),
-  t('Settings.General Settings.Data Saver Thumbnail Modes.On Metered Networks'),
-  t('Settings.General Settings.Data Saver Thumbnail Modes.Always'),
-])
+const { optionValues: thumbnailDataSaverModeValues, optionNames: thumbnailDataSaverModeNames } = useSettingOptions('thumbnailDataSaverMode')
 
 /** @type {import('vue').ComputedRef<'off' | 'metered' | 'always'>} */
 const thumbnailDataSaverMode = computed(() => store.getters.getThumbnailDataSaverMode)
@@ -253,16 +242,7 @@ const titleLineLimitNames = computed(() => TITLE_LINE_LIMIT_VALUES.map(lines => 
   lines === 0 ? t('Settings.General Settings.Title Lines.Unlimited') : String(lines)
 )))
 
-const THUMBNAIL_TYPE_VALUES = ['', 'start', 'middle', 'end', 'hidden', 'blur']
-
-const thumbnailTypeNames = computed(() => [
-  t('Settings.General Settings.Thumbnail Preference.Default'),
-  t('Settings.General Settings.Thumbnail Preference.Beginning'),
-  t('Settings.General Settings.Thumbnail Preference.Middle'),
-  t('Settings.General Settings.Thumbnail Preference.End'),
-  t('Settings.General Settings.Thumbnail Preference.Hidden'),
-  t('Settings.General Settings.Thumbnail Preference.Blur')
-])
+const { optionValues: thumbnailTypeValues, optionNames: thumbnailTypeNames } = useSettingOptions('thumbnailPreference')
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)

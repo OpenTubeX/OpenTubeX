@@ -8,7 +8,7 @@ test.describe('touch customization', { tag: '@scale' }, () => {
 
   test('reorders control bar by touch and cancels interrupted drags', async ({ page, uiScale }) => {
     // Keep the editor's CSS height at every UI scale, so a whole drag fits
-    // between the edges where useOrderedItemReorder scrolls the editor.
+    // between the edges where useGridReorder scrolls the editor.
     await page.setViewportSize({ width: 375, height: Math.ceil(812 * uiScale / 100) })
     await openInterfaceCustomizer(page, 'control bar')
 
@@ -40,11 +40,11 @@ test.describe('touch customization', { tag: '@scale' }, () => {
         element.scrollBy({ top: middle - bounds.top - bounds.height / 2, behavior: 'instant' })
       }, (path.start.y + path.end.y) / 2)
       const { start, end } = await measure()
-      // useOrderedItemReorder scrolls within 40px of the editor's edges
+      // useGridReorder scrolls within 64px of the editor's edges
       const editor = await scroller.boundingBox()
       for (const y of [start.y, end.y]) {
-        expect(y).toBeGreaterThan(editor.y + 40)
-        expect(y).toBeLessThan(editor.y + editor.height - 40)
+        expect(y).toBeGreaterThan(editor.y + 64)
+        expect(y).toBeLessThan(editor.y + editor.height - 64)
       }
       await sendTouch(session, 'touchStart', { ...start, id: 1 })
       for (let step = 1; step <= 5; step++) {
@@ -56,7 +56,7 @@ test.describe('touch customization', { tag: '@scale' }, () => {
         .toSorted((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
         .map(element => element.getAttribute(attribute)), idAttribute)).toEqual(preview)
       await sendTouch(session, cancel ? 'touchCancel' : 'touchEnd')
-      await expect(page.locator(`${rowSelector}.dragging`)).toHaveCount(0)
+      await expect(page.locator(`${rowSelector}.reorderDragged`)).toHaveCount(0)
       await expect(page.locator(`${rowSelector}.dropBefore, ${rowSelector}.dropAfter`)).toHaveCount(0)
     }
 

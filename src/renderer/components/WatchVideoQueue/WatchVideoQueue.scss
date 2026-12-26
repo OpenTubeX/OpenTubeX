@@ -119,7 +119,7 @@
 }
 
 /* A dragged row lifts out of the group with fully rounded corners. */
-.queueItem.dragging {
+.queueItem.reorderDragged {
   border-radius: var(--shape-corner-large-increased);
 }
 

@@ -15,7 +15,7 @@
     :value="value"
     :setting-key="definition.id"
     :select-names="selectNames"
-    :select-values="definition.values"
+    :select-values="selectValues"
     :option-icons="optionIcons"
     :disabled="disabled"
     @change="emitUpdate"
@@ -61,13 +61,12 @@ const value = computed(() => (
   props.definition.effectiveValue?.(store.state.settings) ?? store.state.settings[props.definition.id]
 ))
 const disabled = computed(() => props.definition.disabledWhen?.(store.state.settings) ?? false)
-// Labels that aren't plain translations, such as multipliers, come from `optionLabels`.
-const selectNames = computed(() => props.definition.optionLabels?.(t) ?? props.definition.optionLabelKeys?.map((key) => {
-  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
-  return t(key)
-}) ?? [])
+// Options whose labels aren't plain translations, such as multipliers, come from `values` and `optionLabels`.
+const selectValues = computed(() => props.definition.values ?? Object.keys(props.definition.options))
+// eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+const selectNames = computed(() => props.definition.optionLabels?.(t) ?? Object.values(props.definition.options).map(key => t(key)))
 // `optionIcons` maps option values to their icons.
-const optionIcons = computed(() => props.definition.optionIcons ? getOptionIcons(props.definition.values, props.definition.optionIcons) : [])
+const optionIcons = computed(() => props.definition.optionIcons ? getOptionIcons(selectValues.value, props.definition.optionIcons) : [])
 
 function emitUpdate(value) {
   // Switches for non-boolean settings, such as Data Saver Thumbnails, map to `toggleValues`.
