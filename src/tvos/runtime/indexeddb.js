@@ -52,9 +52,30 @@ function deserialize(text) {
   })
 }
 
-/** @param {any} value */
+/**
+ * Copies a value as writing it to the file and reading it back would, which
+ * drops undefined fields and keeps Dates and binary data.
+ * @param {any} value
+ * @returns {any}
+ */
 function clone(value) {
-  return value === undefined ? undefined : deserialize(serialize(value))
+  if (typeof value === 'function' || typeof value === 'symbol') return undefined
+  if (typeof value === 'bigint') throw new DOMException('The value could not be cloned.', 'DataCloneError')
+  if (value === null || typeof value !== 'object') return value
+  if (Array.isArray(value)) return Array.from(value, item => clone(item) ?? null)
+  if (value instanceof Date) return new Date(value.getTime())
+  if (value instanceof ArrayBuffer) return value.slice(0)
+  if (value instanceof Uint8Array) return new Uint8Array(value)
+  /** @type {Record<string, any>} */
+  const copy = {}
+  for (const key of Object.keys(value)) {
+    const item = clone(value[key])
+    if (item === undefined) continue
+    // Assigning `__proto__` would set the prototype instead. Defining every field takes several times as long.
+    if (key === '__proto__') Object.defineProperty(copy, key, { value: item, writable: true, enumerable: true, configurable: true })
+    else copy[key] = item
+  }
+  return copy
 }
 
 /** @param {any} key */
