@@ -41,7 +41,8 @@ import { applyAnimationSpeed, getAnimationSpeedMultiplier } from '../../helpers/
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { getViewportWidth } from '../../helpers/viewport'
 import { measureLeavingItemLayouts } from './leavingItemLayout'
-import { findAdjacentTileIndex, focusTile, getPageTiles, getTileDirection, isTileFocusable, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
+import { focusTile, getPageTiles, isTileFocusable, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
+import { moveTileFocus } from '../../helpers/tileFocus'
 import { isRendered } from '../../helpers/rendered'
 import { getRememberedGridWidth, rememberGridWidth } from '../../helpers/windowedList.js'
 
@@ -355,33 +356,6 @@ function captureLeavingItemLayout(element) {
   }
   pendingLeavingItems = []
   applyLeavingItemLayout(element)
-}
-
-/**
- * Moves focus between tiles with the arrow keys once a tile has focus.
- * @param {KeyboardEvent} event
- */
-function moveTileFocus(event) {
-  // The TV layout moves by what lies in the direction, so left reaches its rail instead of the previous row.
-  if (store.getters.getTvLayout) return
-  const grid = gridElement.value?.$el
-  if (!(grid instanceof Element) || !(event.target instanceof Element)) return
-  const direction = getTileDirection(event, getComputedStyle(grid).direction === 'rtl')
-  if (direction === null) return
-
-  const tiles = getPageTiles(grid).filter(isTileFocusable)
-  const index = tiles.findIndex(tile => tile.contains(event.target))
-  if (index === -1) return
-
-  // Left and right follow the tile order, so only up and down need geometry.
-  const horizontal = direction === 'previous' || direction === 'next'
-  const rects = tiles.map(tile => horizontal ? null : tile.getBoundingClientRect())
-  const adjacentIndex = findAdjacentTileIndex(rects, index, direction)
-  // Without a tile in that direction, the key keeps scrolling the page.
-  if (adjacentIndex === -1) return
-  event.preventDefault()
-  focusTile(tiles[adjacentIndex])
-  store.dispatch('showOutlines')
 }
 
 /**

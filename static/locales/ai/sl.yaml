@@ -3823,7 +3823,10 @@ Keys:
   arrowright: Puščica desno
   arrowup: Puščica gor
 KeyboardShortcutPrompt:
+  Focus First Video: "Premakni žarišče na prvi vidni videoposnetek"
   Mark Seen or Watched: "Označi izbrani element kot viden ali preklopi, ali je ogledan"
+  Move Between Videos: "Premikanje med videoposnetki, ko je eden v žarišču"
+  Switch Page Tabs: "Preklapljanje med zavihki kanala ali vira naročnin"
   Toggle Quick Bookmark: Dodaj na seznam predvajanja hitrega zaznamka ali odstrani z njega
   Reopen Closed Window: Znova odpri nazadnje zaprto okno
   Keyboard Shortcuts: Bližnjice na tipkovnici

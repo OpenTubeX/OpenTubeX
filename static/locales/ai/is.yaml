@@ -3285,7 +3285,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Þú ert við upphaf spilunarlistans. Kveiktu á endurtekningu til að halda spilun áfram
 External link opening has been disabled in Settings → Privacy: Slökkt hefur verið á opnun ytri tengla undir Stillingar → Persónuvernd
 KeyboardShortcutPrompt:
+  Focus First Video: "Færa virkni á fyrsta sýnilega myndskeiðið"
   Mark Seen or Watched: "Merkja valið atriði sem séð, eða víxla hvort það sé áhorft"
+  Move Between Videos: "Fara á milli myndskeiða þegar eitt þeirra er virkt"
+  Switch Page Tabs: "Skipta á milli flipa á rás eða í áskriftastreyminu"
   Toggle Quick Bookmark: Bæta við eða fjarlægja af spilunarlista flýtibókamerkja
   Reopen Closed Window: Opna aftur síðasta lokaða glugga
   Edit Hint: Veldu flýtilykil og ýttu síðan á nýja lyklasamsetningu. Ýttu á Backspace eða Delete til að fjarlægja úthlutunina.

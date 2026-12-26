@@ -3142,7 +3142,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Esitusloend on alguses. Esitamise jätkamiseks luba kordus
 External link opening has been disabled in Settings → Privacy: Väliste linkide avamine on jaotises Seaded → Privaatsus keelatud
 KeyboardShortcutPrompt:
+  Focus First Video: "Aseta fookus esimesele nähtavale videole"
   Mark Seen or Watched: "Märgi fookuses olev üksus nähtuks või lülita, kas see on vaadatud"
+  Move Between Videos: "Liigu videote vahel, kui üks neist on fookuses"
+  Switch Page Tabs: "Liigu kanali või tellimuste voo vahekaartide vahel"
   Toggle Quick Bookmark: Lisa kiirjärjehoidjate esitusloendisse või eemalda sellest
   Reopen Closed Window: Ava viimati suletud aken uuesti
   Edit Hint: Vali kiirklahv ja vajuta seejärel uut klahvikombinatsiooni. Määrangu eemaldamiseks vajuta Backspace või Delete.

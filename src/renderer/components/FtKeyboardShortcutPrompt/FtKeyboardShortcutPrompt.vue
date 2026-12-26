@@ -301,6 +301,7 @@ const searchAndPageAppShortcuts = computed(() => [
       'FOCUS_SEARCH',
       'FOCUS_SEARCH_ALT',
       'FOCUS_SEARCH_ALT_SLASH',
+      'FOCUS_FIRST_VIDEO',
       'SEARCH_IN_NEW_WINDOW',
       'FIND_IN_PAGE',
       'FIND_NEXT',
@@ -315,8 +316,28 @@ const searchAndPageAppShortcuts = computed(() => [
   ...getLocalizedShortcutNamesAndValues(
     configuredKeyboardShortcuts.value.APP.SITUATIONAL,
     ['APP', 'SITUATIONAL']
-  )
+  ),
+  ...arrowKeyShortcuts.value
 ])
+
+// The arrow keys work by what has the focus, so they are no configurable
+// shortcuts, which would conflict with the player's. The TV layout moves the
+// focus with them instead.
+const arrowKeyShortcuts = computed(() => store.getters.getTvLayout
+  ? []
+  : [
+      getFixedShortcut(t('KeyboardShortcutPrompt.Move Between Videos'), 'arrowleft arrowright arrowup arrowdown', '← → ↑ ↓'),
+      getFixedShortcut(t('KeyboardShortcutPrompt.Switch Page Tabs'), 'arrowleft arrowright', '← →'),
+    ])
+
+/**
+ * @param {string} label
+ * @param {string} shortcut the keys, whose names the search finds
+ * @param {string} text shown instead of the names, which take several lines
+ */
+function getFixedShortcut(label, shortcut, text) {
+  return { label, bindings: [{ path: shortcut, shortcut, text, editable: false, modified: false }] }
+}
 
 const windowAndViewAppShortcuts = computed(() => getLocalizedShortcutNamesAndValues(
   configuredKeyboardShortcuts.value.APP.GENERAL,
@@ -475,6 +496,8 @@ function getShortcutButtonLabel(binding) {
       ? `${getLocalizedShortcut(joinKeyboardShortcutSteps(recordedSequence.value))} …`
       : t('KeyboardShortcutPrompt.Press Shortcut')
   }
+
+  if (binding.text) return binding.text
 
   return binding.shortcut
     ? getLocalizedShortcut(binding.shortcut)

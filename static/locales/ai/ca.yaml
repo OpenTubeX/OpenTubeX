@@ -3908,7 +3908,10 @@ Keys:
   arrowright: Fletxa dreta
   arrowup: Fletxa amunt
 KeyboardShortcutPrompt:
+  Focus First Video: "Enfoca el primer vídeo visible"
   Mark Seen or Watched: "Marca l'element enfocat com a vist o commuta si s'ha mirat"
+  Move Between Videos: "Mou-te entre els vídeos quan n'hi ha un d'enfocat"
+  Switch Page Tabs: "Canvia entre les pestanyes d'un canal o del canal de subscripcions"
   Toggle Quick Bookmark: Afegeix a la llista de reproducció d'adreces d'interès ràpides o elimina'n
   Reopen Closed Window: Torna a obrir l’última finestra tancada
   Keyboard Shortcuts: Dreceres de teclat

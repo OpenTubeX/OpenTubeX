@@ -3278,7 +3278,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Soittolista on alussa. Jatka toistoa ottamalla jatkuva toisto käyttöön
 External link opening has been disabled in Settings → Privacy: Ulkoisten linkkien avaaminen on poistettu käytöstä kohdassa Asetukset → Tietosuoja
 KeyboardShortcutPrompt:
+  Focus First Video: "Kohdista ensimmäiseen näkyvään videoon"
   Mark Seen or Watched: "Merkitse valittu kohde nähdyksi tai vaihda, onko se katsottu"
+  Move Between Videos: "Siirry videoiden välillä, kun yksi niistä on kohdistettu"
+  Switch Page Tabs: "Vaihda kanavan tai tilausten syötteen välilehtien välillä"
   Toggle Quick Bookmark: Lisää pikakirjanmerkin soittolistaan tai poista siitä
   Reopen Closed Window: Avaa viimeksi suljettu ikkuna uudelleen
   Edit Hint: Valitse pikanäppäin ja paina sitten uutta näppäinyhdistelmää. Poista määritys painamalla Backspace- tai Delete-näppäintä.

@@ -38,6 +38,7 @@ export function getKeyboardShortcutLabelMappings(t, isCapacitor = false) {
       'FOCUS_SEARCH_ALT_MAC',
       'FOCUS_SEARCH_ALT_SLASH',
     ]],
+    [t('KeyboardShortcutPrompt.Focus First Video'), ['FOCUS_FIRST_VIDEO']],
     [t('KeyboardShortcutPrompt.Search in New Window'), ['SEARCH_IN_NEW_WINDOW']],
     [t('KeyboardShortcutPrompt.Find in Page'), ['FIND_IN_PAGE']],
     [t('KeyboardShortcutPrompt.Find Next Match'), ['FIND_NEXT', 'FIND_NEXT_ALT', 'FIND_NEXT_ALT_ENTER']],

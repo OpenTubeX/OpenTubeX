@@ -40,6 +40,7 @@
       ref="shelfViewport"
       class="shelfViewport"
       @focusin="revealMoreTvItems($event.target)"
+      @keydown="moveTileFocus"
       @pointerdown="startSwipe"
       @pointermove="moveSwipe"
       @pointerup="finishSwipe"
@@ -92,6 +93,7 @@ import { shouldFinishPageSwipe } from '../../helpers/capacitorPageSwipe'
 import { createFrameWrite } from '../../helpers/frameWrite'
 import { holdPageGesture } from '../../helpers/pageGestures'
 import { getHomeShelfLayout } from '../../helpers/homeShelfPagination'
+import { moveTileFocus } from '../../helpers/tileFocus'
 import store from '../../store/index'
 import { attachTvRowScroll } from '../../helpers/tvRowScroll'
 

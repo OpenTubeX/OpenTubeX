@@ -3669,7 +3669,10 @@ Keys:
   arrowright: Flecha hacía la derecha
   arrowup: Flecha hacia arriba
 KeyboardShortcutPrompt:
+  Focus First Video: "Enfocar el primer video visible"
   Mark Seen or Watched: "Marcar el elemento seleccionado como visto o alternar si se reprodujo"
+  Move Between Videos: "Moverse entre videos cuando uno está enfocado"
+  Switch Page Tabs: "Cambiar entre las pestañas de un canal o de las suscripciones"
   Toggle Quick Bookmark: Agregar a la lista de reproducción de marcador rápido o quitar de ella
   Reopen Closed Window: Volver a abrir la última ventana cerrada
   Keyboard Shortcuts: Atajos de teclado

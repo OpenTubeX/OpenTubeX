@@ -3280,7 +3280,10 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: "Ar roll-videoioù zo en e zerou. Gweredekait al lenn en ur voul evit kenderc'hel da lenn"
 External link opening has been disabled in Settings → Privacy: "Diweredekaet eo bet digeriñ al liammoù diavaez en Arventennoù → Prevezded"
 KeyboardShortcutPrompt:
+  Focus First Video: "Lakaat war-wel ar video gentañ a weler"
   Mark Seen or Watched: "Merkañ an elfenn diuzet evel gwelet, pe cheñch ma 'z eo bet sellet outañ"
+  Move Between Videos: "Mont eus ur video d'eben pa vez unan war-wel"
+  Switch Page Tabs: "Mont eus un ivinell d'eben er chadenn pe e lanv ar c'houmanantoù"
   Toggle Quick Bookmark: Ouzhpennañ d'ar roll-lenn sined prim pe dilemel diouti
   Reopen Closed Window: Digeriñ ar prenestr diwezhañ serret en-dro
   Edit Hint: "Diuzit ur verradenn, ha pouezit war ur c'hediad stokelloù nevez. Pouezit war Kilennañ pe Dilemel evit distagañ anezhi."

@@ -3609,7 +3609,10 @@ Keys:
   arrowright: Pil høgre
   arrowup: Pil opp
 KeyboardShortcutPrompt:
+  Focus First Video: "Flytt fokus til den første synlege videoen"
   Mark Seen or Watched: "Merk det valde elementet som sett, eller byt om det er sett ferdig"
+  Move Between Videos: "Flytt mellom videoar når ein har fokus"
+  Switch Page Tabs: "Byt mellom fanene i ein kanal eller abonnementsstraumen"
   Toggle Quick Bookmark: Legg til i eller fjern frå hurtigbokmerke-spelelista
   Reopen Closed Window: Opne det sist lukka vindauget igjen
   Keyboard Shortcuts: Hurtigtastar
