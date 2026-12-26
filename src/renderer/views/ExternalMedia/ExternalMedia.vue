@@ -59,7 +59,7 @@
                   {{ t('Settings.Proxy Settings.Proxy May Be Blocked') }}
                 </p>
                 <FtButton
-                  v-if="isExternalMediaUrl(mediaUrl)"
+                  v-if="isYtDlpMediaUrl(mediaUrl)"
                   class="externalMediaRetry"
                   :label="t('User Playlists.SinglePlaylistView.Retry')"
                   :icon="['fas', 'arrows-rotate']"
@@ -793,7 +793,7 @@ import { escapeHTML } from '../../helpers/feed-metadata'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
-import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
+import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { webUrl } from '../../helpers/sharedMediaEntry'
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
@@ -1086,7 +1086,7 @@ let mediaPlaying = false
 let mediaStarted = false
 // A replacement for media the viewer paused stays paused
 const pausedForRecovery = ref(false)
-const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isExternalMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
+const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isYtDlpMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
   hasConfiguredRestrictedPlaybackAuthentication(store.getters))
 let seekTimer = null
 // Digital wellbeing limits count playback even when watch statistics are off.
@@ -2735,7 +2735,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     mediaHold?.release()
     mediaHold = historyId.value === null ? null : holdMedia(historyId.value)
   }
-  if (!isExternalMediaUrl(url)) {
+  if (!isYtDlpMediaUrl(url)) {
     errorMessage.value = t('Video.Invalid Media URL')
     loading.value = false
     tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')

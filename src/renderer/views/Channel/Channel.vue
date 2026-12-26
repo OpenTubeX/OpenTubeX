@@ -488,7 +488,6 @@ import { setChannelShortsNavigationContext } from '../../helpers/player/shorts'
 import { rememberChannelInfo } from '../../helpers/channel-preferences'
 import {
   CHANNEL_SEARCH_FILTERS,
-  filterChannelSearchResults,
   getInvidiousChannelSearchResultType,
   getLocalChannelSearchResultType,
 } from './channel-search'
@@ -2436,7 +2435,9 @@ const searchContinuationData = shallowRef(null)
 const channelSearchFilter = ref(CHANNEL_SEARCH_FILTERS.ALL)
 
 const filteredSearchResults = computed(() => {
-  return filterChannelSearchResults(combinedSearchResults.value, channelSearchFilter.value)
+  const filter = channelSearchFilter.value
+  if (filter === CHANNEL_SEARCH_FILTERS.ALL) return combinedSearchResults.value
+  return combinedSearchResults.value.filter(result => result.channelSearchResultType === filter)
 })
 
 const availableChannelSearchFilters = computed(() => {

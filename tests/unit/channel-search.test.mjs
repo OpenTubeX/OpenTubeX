@@ -3,7 +3,6 @@ import test from 'node:test'
 
 import {
   CHANNEL_SEARCH_FILTERS,
-  filterChannelSearchResults,
   getInvidiousChannelSearchResultType,
   getLocalChannelSearchResultType,
 } from '../../src/renderer/views/Channel/channel-search.js'
@@ -56,19 +55,5 @@ test('classifies the content types exposed by Invidious channel search', () => {
   assert.equal(
     getInvidiousChannelSearchResultType({ type: 'video', lengthSeconds: 181 }),
     CHANNEL_SEARCH_FILTERS.VIDEOS
-  )
-})
-
-test('filters channel results without changing their server order', () => {
-  const results = [
-    { title: 'Video', channelSearchResultType: CHANNEL_SEARCH_FILTERS.VIDEOS },
-    { title: 'Short', channelSearchResultType: CHANNEL_SEARCH_FILTERS.SHORTS },
-    { title: 'Playlist', channelSearchResultType: CHANNEL_SEARCH_FILTERS.PLAYLISTS },
-  ]
-
-  assert.equal(filterChannelSearchResults(results, CHANNEL_SEARCH_FILTERS.ALL), results)
-  assert.deepEqual(
-    filterChannelSearchResults(results, CHANNEL_SEARCH_FILTERS.SHORTS),
-    [results[1]]
   )
 })

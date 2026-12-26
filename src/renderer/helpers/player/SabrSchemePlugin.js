@@ -26,8 +26,8 @@ import {
   parseSabrCuepoints,
   parseSabrFormatId,
   parseSabrLiveHead,
-  publishSabrLiveHead,
-  publishSabrLiveSegment,
+  sabrLiveHeads,
+  sabrLiveSegments,
   readUmpVarInt,
   SABR_LIVE_HEAD_TIME_MS
 } from './sabrProtocol'
@@ -849,7 +849,7 @@ async function doRequest(
             const head = liveMetadata && parseSabrLiveHead(liveMetadata, Date.now())
             if (!head) break
 
-            publishSabrLiveHead(currentState.scheme, head)
+            sabrLiveHeads.publish(currentState.scheme, head)
             if (operationInputs.isLiveHead) {
               // The head arrives before the media at the live edge, which is not needed
               liveHead = head
@@ -1016,7 +1016,7 @@ async function doRequest(
         deliveredLiveStartsMs.delete(deliveredLiveStartsMs.keys().next().value)
       }
       // The live window re-times its segments before the player asks for the next one
-      publishSabrLiveSegment(currentState.scheme, {
+      sabrLiveSegments.publish(currentState.scheme, {
         windowSequenceNumber: operationInputs.liveWindowSequenceNumber,
         windowGeneration: operationInputs.liveWindowGeneration,
         sequenceNumber: mediaSequenceNumber,

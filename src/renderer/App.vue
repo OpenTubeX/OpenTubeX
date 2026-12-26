@@ -434,7 +434,6 @@ import { LOCAL_SEARCH_EVENT } from './composables/useLocalSearch'
 import { isTypingTarget, matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
 import { getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
-import { resolveExternalLinkAction } from './helpers/mobileLinkActions'
 import { initializePlatformInfo } from './helpers/platform'
 import { isStartupRevealPending, revealStartupSplash, whenStartupSplashHidden } from './helpers/startupSplash'
 import { mirrorAppState, useRootClass } from './helpers/rootClasses'
@@ -2501,13 +2500,12 @@ function handleAuxClick(event) {
  * @param {boolean} [options.background] keep the app in front of the browser, as for middle-clicks
  */
 function handleExternalLink(href, { background = false } = {}) {
-  const action = resolveExternalLinkAction(externalLinkHandling.value)
-  if (action === 'disabled') {
+  if (externalLinkHandling.value === 'doNothing') {
     showToast({
       message: t('External link opening has been disabled in Settings → Privacy'),
       icon: ['fas', 'link-slash'],
     })
-  } else if (action === 'prompt') {
+  } else if (externalLinkHandling.value === 'openLinkAfterPrompt') {
     lastExternalLinkToBeOpened.value = href
     lastExternalLinkInBackground = background
     showExternalLinkOpeningPrompt.value = true

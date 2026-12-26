@@ -185,45 +185,13 @@ class SabrLiveEvents {
 }
 
 /** @type {SabrLiveEvents<SabrLiveHead>} */
-const liveHeads = new SabrLiveEvents()
-/** @type {SabrLiveEvents<SabrLiveSegment>} */
-const liveSegments = new SabrLiveEvents()
-
+export const sabrLiveHeads = new SabrLiveEvents()
 /**
- * @param {string} scheme
- * @param {(head: SabrLiveHead) => void} listener
- * @returns {() => void} removes the listener
+ * The delivered live audio and video segments, which the live window compares
+ * with its estimate before the player asks for the next one.
+ * @type {SabrLiveEvents<SabrLiveSegment>}
  */
-export function onSabrLiveHead(scheme, listener) {
-  return liveHeads.on(scheme, listener)
-}
-
-/**
- * @param {string} scheme
- * @param {SabrLiveHead} head
- */
-export function publishSabrLiveHead(scheme, head) {
-  liveHeads.publish(scheme, head)
-}
-
-/**
- * @param {string} scheme
- * @param {(segment: SabrLiveSegment) => void} listener
- * @returns {() => void} removes the listener
- */
-export function onSabrLiveSegment(scheme, listener) {
-  return liveSegments.on(scheme, listener)
-}
-
-/**
- * Reports a delivered live audio or video segment, which the live window
- * compares with its estimate before the player asks for the next one.
- * @param {string} scheme
- * @param {SabrLiveSegment} segment
- */
-export function publishSabrLiveSegment(scheme, segment) {
-  liveSegments.publish(scheme, segment)
-}
+export const sabrLiveSegments = new SabrLiveEvents()
 
 /**
  * @param {SabrLiveHead} head
