@@ -652,9 +652,7 @@ function getAndroidBackCover(element) {
 }
 
 onMounted(() => {
-  if (tabContentRef.value) {
-    removeRootRegistration = tabRuntimeRegistry.registerRoot(props.tab.id, tabContentRef.value)
-  }
+  removeRootRegistration = tabRuntimeRegistry.registerRoot(props.tab.id, tabContentRef.value)
 
   if (RETAINS_PAGES) {
     removeAndroidBackPage = registerAndroidBackPage(props.tab.id, options => createAndroidBackSlidePreview({
@@ -663,18 +661,16 @@ onMounted(() => {
     }))
   }
 
-  if (typeof MutationObserver === 'function' && tabContentRef.value) {
-    loaderObserver = new MutationObserver((records) => {
-      if (loaderAnimationFrameId !== null) return
-      if (records.some(recordAffectsLoader)) scheduleLoaderUpdate()
-    })
-    loaderObserver.observe(tabContentRef.value, {
-      attributes: true,
-      attributeFilter: ['data-tab-loading-indicator'],
-      childList: true,
-      subtree: true
-    })
-  }
+  loaderObserver = new MutationObserver((records) => {
+    if (loaderAnimationFrameId !== null) return
+    if (records.some(recordAffectsLoader)) scheduleLoaderUpdate()
+  })
+  loaderObserver.observe(tabContentRef.value, {
+    attributes: true,
+    attributeFilter: ['data-tab-loading-indicator'],
+    childList: true,
+    subtree: true
+  })
   scheduleLoaderUpdate()
 })
 

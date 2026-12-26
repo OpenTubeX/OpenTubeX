@@ -5,7 +5,7 @@
         class="tabOrganizerBackdrop"
         @pointerdown.self.stop
         @click.self.stop="close"
-        @keydown.esc="handleBackdropEscape"
+        @keydown="handleKeydown"
       >
         <section
           ref="dialogRef"
@@ -14,7 +14,6 @@
           aria-modal="true"
           :aria-labelledby="titleId"
           :inert="showCreateGroupPrompt || syncedSessionPromptOpen"
-          @keydown="handleDialogKeydown"
         >
           <header class="tabOrganizerHeader">
             <div>
@@ -1095,12 +1094,8 @@ function finishTabDrag() {
   dragTargetGroupId.value = undefined
 }
 
-function handleBackdropEscape(event) {
+function handleKeydown(event) {
   // An IME cancels its composition with Escape.
-  if (!event.isComposing) close()
-}
-
-function handleDialogKeydown(event) {
   if (event.key === 'Escape' && !event.isComposing) {
     event.preventDefault()
     close()
