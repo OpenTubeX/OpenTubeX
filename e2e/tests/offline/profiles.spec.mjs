@@ -313,10 +313,10 @@ test.describe('many profiles', () => {
     await expect(options).toHaveText([/Music 20$/])
     await page.keyboard.press('Enter')
     await expect(menu).toBeHidden()
-    await expect(profileIconInitial(page)).toHaveText('M')
 
     await openProfileList(page)
     await expect(search).toHaveValue('')
+    await expect(menu.getByRole('option', { selected: true })).toHaveText(/Music 20$/)
     await menu.getByRole('button', { name: 'Profile', exact: true }).click()
     const manager = page.locator('.profileSettingsContent')
     const subpage = page.locator('.settingsSubpageScroll')
