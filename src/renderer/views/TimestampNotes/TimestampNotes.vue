@@ -255,6 +255,7 @@
       v-if="obsidianPromptOpen"
       autosize
       fixed-layout
+      initial-focus=".vaultInput .ft-input"
       :busy="busy"
       :label="t('Timestamp Notes.Add to Obsidian')"
       @click="obsidianPromptOpen = false"
@@ -264,7 +265,6 @@
       </p>
       <FtFlexBox>
         <FtInput
-          ref="vaultInput"
           class="vaultInput"
           :label="t('Timestamp Notes.Obsidian Vault')"
           :placeholder="t('Form Inputs.Vault Name Hint')"
@@ -300,7 +300,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
@@ -595,12 +595,10 @@ async function saveSelected() {
 
 const obsidianPromptOpen = ref(false)
 const vault = ref('')
-const vaultInput = useTemplateRef('vaultInput')
 
 function openObsidianPrompt() {
   vault.value = store.getters.getObsidianVault
   obsidianPromptOpen.value = true
-  nextTick(() => vaultInput.value?.focus())
 }
 
 async function addToObsidian() {

@@ -20,21 +20,15 @@
       </div>
     </Teleport>
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="preferredCaptionLocale"
         :title="t('Settings.Player Settings.Caption Appearance.Preferred Language')"
         :icon="['fas', 'language']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Player Settings.Caption Appearance.Preferred Language')"
-          :value="preferredCaptionSelectValue"
-          setting-key="preferredCaptionLocale"
-          :select-names="captionLocaleNames"
-          :select-values="captionLocaleValues"
-          :is-locale-selector="true"
-          @change="preferredCaptionLocale = $event"
-        />
-      </FtSettingsRow>
+        :value="preferredCaptionSelectValue"
+        :select-names="captionLocaleNames"
+        :select-values="captionLocaleValues"
+        :is-locale-selector="true"
+      />
       <FtSettingSwitchRow
         setting="enableCaptionTranslations"
         :title="t('Settings.Player Settings.Caption Appearance.Auto-select Translated Captions')"
@@ -101,6 +95,7 @@ import { useI18n } from 'vue-i18n'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'

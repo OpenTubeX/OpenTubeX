@@ -62,6 +62,8 @@ const tabs = computed(() => visibleTabs.value.map(id => ({
 })))
 </script>
 
+<style scoped src="./previewCards.css" />
+
 <style scoped>
 .subscriptionTabsPreview {
   background-color: var(--card-bg-color);
@@ -123,27 +125,5 @@ const tabs = computed(() => visibleTabs.value.map(id => ({
   overflow: hidden;
   padding-block: 0 16px;
   padding-inline: 16px;
-}
-
-.previewCard {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.previewThumbnail {
-  aspect-ratio: 16 / 9;
-  background-color: var(--secondary-card-bg-color);
-  border-radius: var(--shape-corner-medium);
-}
-
-.previewLine {
-  background-color: var(--secondary-card-bg-color);
-  block-size: 10px;
-  border-radius: calc(5px * var(--ui-roundness));
-}
-
-.previewLine.short {
-  inline-size: 60%;
 }
 </style>

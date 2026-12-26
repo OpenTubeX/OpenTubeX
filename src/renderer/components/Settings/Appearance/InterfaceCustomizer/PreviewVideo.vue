@@ -1,4 +1,16 @@
-/* The example video scene that the player previews draw. */
+<!-- The example video scene that the player previews draw. -->
+<template>
+  <div
+    class="previewVideo"
+    aria-hidden="true"
+  >
+    <span class="previewVideoSun" />
+    <span class="previewVideoHill" />
+    <span class="previewVideoHill back" />
+  </div>
+</template>
+
+<style scoped>
 .previewVideo {
   aspect-ratio: 16 / 9;
   background: linear-gradient(180deg, #3a4d6b 0%, #c98a6b 62%, #e8b48a 100%);
@@ -35,3 +47,4 @@
   inset-inline-start: 40%;
   z-index: -1;
 }
+</style>

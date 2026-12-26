@@ -283,6 +283,7 @@ import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_ACCENT_PRESETS, SIGNAL_THEME_VALUES
 import { colors } from '../../../helpers/colors'
 import { androidDynamicColors, getSystemAccentColor, registerMaterialTheme } from '../../../helpers/dynamicColors.js'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
+import { useSettingToggles } from '../../../composables/useSettingToggles'
 import { useColorTranslations } from '../../../composables/colors'
 import { baseThemeGroup, useThemeMode } from '../../../composables/baseThemes'
 import { usePhoneLayout } from '../../../composables/usePhoneLayout'
@@ -447,12 +448,7 @@ const colorSummary = computed(() => {
 })
 
 const THEME_SETTING_KEYS = ['baseTheme', 'systemLightTheme', 'systemDarkTheme', 'mainColor', 'secColor', 'materialSeedColor', 'signalAccentColor']
-const themeSettingsChanged = computed(() => THEME_SETTING_KEYS.some(key => store.state.settings[key] !== DEFAULT_SETTINGS[key]))
-function resetThemeSettings() {
-  for (const key of THEME_SETTING_KEYS) {
-    if (store.state.settings[key] !== DEFAULT_SETTINGS[key]) store.dispatch('resetSettingToDefault', key)
-  }
-}
+const { changed: themeSettingsChanged, reset: resetThemeSettings } = useSettingToggles(THEME_SETTING_KEYS)
 
 const subpageScroller = () => contentRef.value?.closest('.settingsSubpageScroll')
 useScrollClamp(subpageScroller, contentRef, {

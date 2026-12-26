@@ -94,7 +94,7 @@ test.describe('navigation options outline', { tag: '@scale' }, () => {
     await setWindowSize(app, page, { width: 500, height: 600 })
     const scroller = page.locator('.customizerEditorScroll:visible')
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
-    const items = page.locator('.selectedItems .selectedItem')
+    const items = page.locator('.selectedActions .selectedAction')
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     while (await items.count() > 0) {
       await items.last().getByRole('button', { name: /^Remove / }).click()
@@ -345,8 +345,8 @@ test.describe('side nav navigation', () => {
     test('customizes navigation order on the side bar and mobile bar', async ({ page }) => {
       await openInterfaceCustomizer(page, 'navigation')
 
-      const selectedItems = page.locator('.selectedItems')
-      const selectedIds = () => selectedItems.locator('.selectedItem').evaluateAll(rows => (
+      const selectedItems = page.locator('.selectedActions')
+      const selectedIds = () => selectedItems.locator('.selectedAction').evaluateAll(rows => (
         rows.map(row => row.dataset.navigationItemId)
       ))
       await expect.poll(selectedIds).toEqual(DEFAULT_NAVIGATION_ITEMS)
@@ -391,7 +391,7 @@ test.describe('side nav navigation', () => {
       await openInterfaceCustomizer(page, 'navigation')
 
       // Eight options overflow the picker, and seven fit. Electron offers every item.
-      const selectedItems = page.locator('.selectedItems .selectedItem')
+      const selectedItems = page.locator('.selectedActions .selectedAction')
       while (await selectedItems.count() > NAVIGATION_ITEM_DEFINITIONS.length - 8) {
         await selectedItems.first().getByRole('button', { name: /^Remove / }).click()
       }

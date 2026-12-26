@@ -28,7 +28,7 @@
             @change="store.dispatch('updateYtDlpSource', $event)"
           />
           <FtSelect
-            v-if="!IS_IOS && ytDlpSource === 'managed'"
+            v-if="ytDlpSource === 'managed'"
             class="externalSoftwareSelect"
             :placeholder="t('Settings.External Software Settings.yt-dlp Channel')"
             :value="ytDlpChannel"
@@ -40,7 +40,7 @@
             @change="ytDlpChannel = $event"
           />
           <FtPathPicker
-            v-else-if="!IS_IOS"
+            v-else
             class="externalSoftwarePath"
             :label="t('Settings.External Software Settings.yt-dlp Executable Path')"
             placeholder="yt-dlp"
@@ -83,7 +83,7 @@
           </p>
         </div>
         <FtButton
-          v-if="!IS_IOS && ytDlpSource === 'managed'"
+          v-if="ytDlpSource === 'managed'"
           class="externalSoftwareToolAction"
           :label="ytDlpBinaryDownloadInProgress
             ? t('Settings.External Software Settings.Downloading yt-dlp')
@@ -219,7 +219,7 @@
     </div>
 
     <div
-      v-if="!IS_IOS && (ytDlpSource === 'managed' || ytDlpFfmpegSource === 'managed')"
+      v-if="ytDlpSource === 'managed' || ytDlpFfmpegSource === 'managed'"
       class="managedSoftwareControls"
     >
       <FtSelect
@@ -247,7 +247,6 @@
     </div>
   </FtSettingsSection>
   <FtSettingsSection
-    v-if="!IS_IOS"
     :title="t('Settings.External Software Settings.Restricted Playback Authentication')"
     :icon="['fas', 'key']"
   >
@@ -270,7 +269,7 @@
           :option-icons="[['fas', 'ban'], ['fas', 'file-lines'], ['fas', 'globe']]"
           :icon="['fas', 'cookie']"
           :tooltip="t('Tooltips.External Software Settings.Cookie Source')"
-          @change="updateYtDlpPlaybackAuthMode"
+          @change="store.dispatch('updateYtDlpPlaybackAuthMode', $event)"
         />
       </div>
       <div
@@ -374,7 +373,6 @@ import { hasConfiguredRestrictedPlaybackAuthentication } from '../../../helpers/
 const { t } = useI18n()
 
 const YT_DLP_NAME = 'yt-dlp'
-const IS_IOS = process.env.IS_IOS
 const FFMPEG_TOOL_NAME = 'FFmpeg / FFprobe'
 const SOURCE_VALUES = ['system', 'managed']
 const CHANNEL_NAMES = ['Stable', 'Nightly', 'Master']
@@ -460,12 +458,19 @@ const binariesInfoCache = ref({
   ffprobe: { managed: null, system: null }
 })
 
+/**
+ * @param {'ytDlp' | 'ffmpeg' | 'ffprobe'} tool
+ * @param {'managed' | 'system'} source
+ * @param {string} path
+ */
+function cachedInfo(tool, source, path) {
+  const { managed, system } = binariesInfoCache.value[tool]
+  if (source === 'managed') return managed
+  return system?.path === path ? system.info : null
+}
+
 /** @type {import('vue').ComputedRef<YtDlpInfo | null>} */
-const ytDlpInfo = computed(() => ytDlpSource.value === 'managed'
-  ? binariesInfoCache.value.ytDlp.managed
-  : binariesInfoCache.value.ytDlp.system?.path === ytDlpPath.value
-    ? binariesInfoCache.value.ytDlp.system.info
-    : null)
+const ytDlpInfo = computed(() => cachedInfo('ytDlp', ytDlpSource.value, ytDlpPath.value))
 
 // Signed-in playback needs a newer yt-dlp
 const signedInPlayback = computed(() => hasConfiguredRestrictedPlaybackAuthentication(store.getters))
@@ -489,18 +494,10 @@ const browserNames = computed(() => browserValues.value.map(browser => browser =
   : browser.charAt(0).toUpperCase() + browser.slice(1)))
 
 /** @type {import('vue').ComputedRef<BinaryInfo | null>} */
-const ffmpegInfo = computed(() => ytDlpFfmpegSource.value === 'managed'
-  ? binariesInfoCache.value.ffmpeg.managed
-  : binariesInfoCache.value.ffmpeg.system?.path === ytDlpFfmpegPath.value
-    ? binariesInfoCache.value.ffmpeg.system.info
-    : null)
+const ffmpegInfo = computed(() => cachedInfo('ffmpeg', ytDlpFfmpegSource.value, ytDlpFfmpegPath.value))
 
 /** @type {import('vue').ComputedRef<BinaryInfo | null>} */
-const ffprobeInfo = computed(() => ytDlpFfmpegSource.value === 'managed'
-  ? binariesInfoCache.value.ffprobe.managed
-  : binariesInfoCache.value.ffprobe.system?.path === ytDlpFfmpegPath.value
-    ? binariesInfoCache.value.ffprobe.system.info
-    : null)
+const ffprobeInfo = computed(() => cachedInfo('ffprobe', ytDlpFfmpegSource.value, ytDlpFfmpegPath.value))
 
 const ffmpegToolsAvailable = computed(() => ffmpegInfo.value?.available === true && ffprobeInfo.value?.available === true)
 const ffmpegVersionsMatch = computed(() => ffmpegToolsAvailable.value && ffmpegInfo.value.version === ffprobeInfo.value.version)
@@ -560,14 +557,8 @@ async function refreshManagedBinariesInfo() {
 
   // Stale "not downloaded" must not stick around while we re-probe after a
   // download — null means the UI shows "Checking…".
-  if (binariesInfoCache.value.ytDlp.managed?.available === false) {
-    binariesInfoCache.value.ytDlp.managed = null
-  }
-  if (binariesInfoCache.value.ffmpeg.managed?.available === false) {
-    binariesInfoCache.value.ffmpeg.managed = null
-  }
-  if (binariesInfoCache.value.ffprobe.managed?.available === false) {
-    binariesInfoCache.value.ffprobe.managed = null
+  for (const tool of Object.values(binariesInfoCache.value)) {
+    if (tool.managed?.available === false) tool.managed = null
   }
 
   const info = await getBinariesInfo({ ytDlpSource: 'managed', ffmpegSource: 'managed' })
@@ -644,10 +635,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearTimeout(refreshTimeout)
-  systemInfoRequestId++
-  managedInfoRequestId++
-  activeBinaryDownloads.clear()
-  binaryDownloadPercentages.clear()
   removeProgressListener()
 })
 
@@ -658,13 +645,6 @@ watch([ytDlpPath, ytDlpFfmpegPath], () => {
   systemInfoRequestId++
   refreshTimeout = setTimeout(refreshSystemBinariesInfo, 500)
 })
-
-/**
- * @param {'none' | 'file' | 'browser'} value
- */
-function updateYtDlpPlaybackAuthMode(value) {
-  store.dispatch('updateYtDlpPlaybackAuthMode', value)
-}
 
 const browserProfileInvalid = ref(false)
 watch(ytDlpPlaybackCookiesBrowserProfile, () => { browserProfileInvalid.value = false })
@@ -731,10 +711,6 @@ async function downloadBinary(binary) {
     // leaving the failure unexplained
     showDownloadErrorToast(binary, { error: error.message })
   } finally {
-    if (activeBinaryDownloads.size === 0) {
-      binaryDownloadProgress.value = null
-      binaryDownloadPercentages.clear()
-    }
     // The progress listener checks the tools again.
     inProgress.value = false
   }
@@ -874,7 +850,8 @@ async function createYouTubeSession() {
   margin-inline-end: 70px;
 }
 
-.restrictedPlaybackAuthControl > :deep(.select) {
+.restrictedPlaybackAuthControl > :deep(.select),
+.restrictedPlaybackCookieUses > :deep(.select) {
   box-sizing: border-box;
   inline-size: calc(340px + var(--select-indicator-space));
   min-inline-size: 0;
@@ -885,14 +862,6 @@ async function createYouTubeSession() {
 .restrictedPlaybackBrowserProfile,
 .restrictedPlaybackCookieUses {
   margin-block-start: 14px;
-}
-
-.restrictedPlaybackCookieUses > :deep(.select) {
-  box-sizing: border-box;
-  inline-size: calc(340px + var(--select-indicator-space));
-  min-inline-size: 0;
-  max-inline-size: calc(100% - 70px + var(--select-indicator-space));
-  margin-inline-end: calc(70px - var(--select-indicator-space));
 }
 
 .invalidBrowserProfile {
@@ -972,16 +941,8 @@ async function createYouTubeSession() {
 }
 
 @keyframes binary-progress-indeterminate {
-  0% {
-    opacity: 1;
-  }
-
   50% {
     opacity: 0.4;
-  }
-
-  100% {
-    opacity: 1;
   }
 }
 

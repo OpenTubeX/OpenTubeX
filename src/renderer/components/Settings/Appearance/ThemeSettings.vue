@@ -17,53 +17,40 @@
           @change="store.dispatch('updateIconPack', $event)"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="appFont"
         :title="t('Settings.Theme Settings.Font.App Font')"
         :icon="['fas', 'font']"
+        :value="appFont"
+        :select-names="fontNames"
+        :select-values="fontValues"
+        :sizing-names="fixedFontNames"
+        :option-groups="fontGroups"
+        :option-group-labels="{
+          bundled: t('Settings.Theme Settings.Font.Bundled Fonts'),
+          system: t('Settings.Theme Settings.Font.System Fonts')
+        }"
+        searchable
+        lazy-options
+        :loading="loadingSystemFonts"
+        @open="loadSystemFonts"
       >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Theme Settings.Font.App Font')"
-          :value="appFont"
-          setting-key="appFont"
-          :select-names="fontNames"
-          :select-values="fontValues"
-          :sizing-names="fixedFontNames"
-          :option-groups="fontGroups"
-          :option-group-labels="{
-            bundled: t('Settings.Theme Settings.Font.Bundled Fonts'),
-            system: t('Settings.Theme Settings.Font.System Fonts')
-          }"
-          searchable
-          lazy-options
-          :loading="loadingSystemFonts"
-          @change="store.dispatch('updateAppFont', $event)"
-          @open="loadSystemFonts"
-        >
-          <template #option="{ label, value }">
-            <span
-              class="fontPreview"
-              :style="{ fontFamily: getAppFontFamily(value) }"
-            >{{ label }}</span>
-          </template>
-        </FtSelect>
-      </FtSettingsRow>
-      <FtSettingsRow
+        <template #option="{ label, value }">
+          <span
+            class="fontPreview"
+            :style="{ fontFamily: getAppFontFamily(value) }"
+          >{{ label }}</span>
+        </template>
+      </FtSettingSelectRow>
+      <FtSettingSliderRow
+        setting="fontSize"
         :title="t('Settings.Theme Settings.Font Size')"
         :icon="['fas', 'font']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.Theme Settings.Font Size')"
-          :default-value="fontSize"
-          setting-key="fontSize"
-          :min-value="MIN_FONT_SIZE"
-          :max-value="MAX_FONT_SIZE"
-          :step="5"
-          value-extension="%"
-          @change="store.dispatch('updateFontSize', $event)"
-        />
-      </FtSettingsRow>
+        :min-value="MIN_FONT_SIZE"
+        :max-value="MAX_FONT_SIZE"
+        :step="5"
+        value-extension="%"
+      />
     </div>
     <FtFlexBox
       v-if="IS_CAPACITOR || usingElectron"
@@ -86,10 +73,10 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
-import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import AppIconSettings from './AppIconSettings.vue'
 import DesktopIconSettings from './DesktopIconSettings.vue'
@@ -121,8 +108,6 @@ const loadingSystemFonts = ref(false)
 let systemFontsPromise = null
 
 const appFont = computed(() => normalizeAppFont(store.getters.getAppFont))
-/** @type {import('vue').ComputedRef<number>} */
-const fontSize = computed(() => store.getters.getFontSize)
 const bundledFonts = [
   { name: 'Geist', value: DEFAULT_APP_FONT },
   { name: 'Roboto', value: 'Roboto' },
@@ -152,7 +137,7 @@ const fontNames = computed(() => [
 const fontGroups = computed(() => fontValues.value.map((font, index) =>
   index < bundledFonts.length ? 'bundled' : 'system'))
 
-async function loadSystemFonts() {
+function loadSystemFonts() {
   ensureAllBundledAppFontsLoaded()
   if (IS_CAPACITOR || systemFontsPromise !== null) return
 
@@ -164,12 +149,7 @@ async function loadSystemFonts() {
 
   loadingSystemFonts.value = true
   systemFontsPromise = fontRequest
-    .then(fonts => {
-      const families = fonts
-        .map(font => font.trim())
-        .filter(Boolean)
-      systemFonts.value = [...new Set(families)]
-    })
+    .then(fonts => { systemFonts.value = fonts })
     .catch(error => {
       console.error('Failed to load system fonts', error)
       showToast({ message: t('Settings.Theme Settings.Font.Unable to Load'), icon: ['fas', 'circle-exclamation'] })
@@ -177,8 +157,6 @@ async function loadSystemFonts() {
     .finally(() => {
       loadingSystemFonts.value = false
     })
-
-  await systemFontsPromise
 }
 
 </script>

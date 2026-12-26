@@ -13,23 +13,16 @@
         :title="t('Settings.Subscription Settings.Platforms.Enable Twitch Page')"
         :icon="['fab', 'twitch']"
       />
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="platformFeedAutoRefreshInterval"
         :description="t('Tooltips.Subscription Settings.Platforms Auto Refresh Interval')"
         :title="t('Settings.Subscription Settings.Auto Refresh Interval')"
         :icon="['fas', 'clock']"
         performance-impact-key="platformFeedAutoRefreshInterval"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Subscription Settings.Auto Refresh Interval')"
-          :describe-by-id="titleId"
-          :value="autoRefreshInterval"
-          setting-key="platformFeedAutoRefreshInterval"
-          :select-names="autoRefreshIntervalNames"
-          :select-values="AUTO_REFRESH_INTERVAL_VALUES"
-          @change="value => store.dispatch('updatePlatformFeedAutoRefreshInterval', value)"
-        />
-      </FtSettingsRow>
+        :describe-by-id="titleId"
+        :select-names="autoRefreshIntervalNames"
+        :select-values="AUTO_REFRESH_INTERVAL_VALUES"
+      />
     </div>
     <!-- Searches only go to the server while PeerTube is used -->
     <FtAdvancedSettings v-if="usesPeerTube">
@@ -63,8 +56,7 @@ import { useI18n } from 'vue-i18n'
 import FtAdvancedSettings from '../../FtAdvancedSettings/FtAdvancedSettings.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtInput from '../../FtInput/FtInput.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 
@@ -123,6 +115,5 @@ async function savePeerTubeSearchServer() {
 // Closing Settings while typing removes the field without a change event
 onBeforeUnmount(savePeerTubeSearchServer)
 
-const autoRefreshInterval = computed(() => store.getters.getPlatformFeedAutoRefreshInterval)
 const autoRefreshIntervalNames = computed(() => getAutoRefreshIntervalNames(t))
 </script>

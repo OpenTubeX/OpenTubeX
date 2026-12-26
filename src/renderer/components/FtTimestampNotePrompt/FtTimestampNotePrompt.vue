@@ -2,13 +2,13 @@
   <FtPrompt
     autosize
     fixed-layout
+    initial-focus=".noteInput .ft-input"
     :busy="busy"
     :label="t('Video.Player.Timestamp Notes.Note at {time}', { time: timestamp })"
     @click="close"
   >
     <FtFlexBox>
       <FtInput
-        ref="noteInput"
         class="noteInput"
         :label="t('Video.Player.Timestamp Notes.Note')"
         :placeholder="t('Form Inputs.Enter Text')"
@@ -43,7 +43,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
@@ -78,12 +78,6 @@ const { t } = useI18n()
 
 const note = ref(props.text)
 const timestamp = computed(() => formatDurationAsTimestamp(props.seconds))
-
-const noteInput = useTemplateRef('noteInput')
-
-onMounted(() => {
-  nextTick(() => noteInput.value?.focus())
-})
 
 /** @param {KeyboardEvent} event */
 function handleKeydown(event) {

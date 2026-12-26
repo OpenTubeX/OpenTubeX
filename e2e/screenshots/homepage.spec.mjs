@@ -578,7 +578,7 @@ test.describe('feature cards', () => {
 
     await camera.resize(1440, 900)
     await openInterfaceCustomizer(page, 'navigation')
-    await take('navigation', visible(page, '.interfaceCustomizer .selectedItems'), 760, '8px')
+    await take('navigation', visible(page, '.interfaceCustomizer .selectedActions'), 760, '8px')
 
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Show Keyboard Shortcuts' }).click()

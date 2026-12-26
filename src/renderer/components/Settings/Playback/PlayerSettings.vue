@@ -12,71 +12,42 @@
           :presets="dataSaverPresets"
           :names="dataSaverNames"
         />
-        <FtSettingsRow
+        <FtSettingSelectRow
+          setting="defaultQuality"
           :title="t('Settings.Player Settings.Default Quality.Default Quality')"
           :icon="['fas', 'video']"
           performance-impact-key="defaultQuality"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Default Quality.Default Quality')"
-            :value="defaultQuality"
-            setting-key="defaultQuality"
-            :select-names="qualityNames"
-            :select-values="qualityValues"
-            @change="store.dispatch('updateDefaultQuality', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :value="defaultQuality"
+          :select-names="qualityNames"
+          :select-values="qualityValues"
+        />
+        <FtSettingSelectRow
           v-if="IS_CAPACITOR && !IS_IOS"
+          setting="meteredNetworkQualityLimit"
           :title="t('Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks')"
           :description="t('Settings.Player Settings.Quality Limit on Metered Networks.Description')"
           :tooltip="t('Settings.Player Settings.Quality Limit on Metered Networks.Tooltip')"
           :icon="['fas', 'signal']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks')"
-            :value="meteredNetworkQualityLimit"
-            setting-key="meteredNetworkQualityLimit"
-            :select-names="networkQualityLimitNames"
-            :select-values="NETWORK_QUALITY_LIMIT_VALUES"
-            @change="meteredNetworkQualityLimit = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :select-names="networkQualityLimitNames"
+          :select-values="NETWORK_QUALITY_LIMIT_VALUES"
+        />
+        <FtSettingSelectRow
           v-if="IS_CAPACITOR && !IS_IOS"
+          setting="roamingQualityLimit"
           :title="t('Settings.Player Settings.Quality Limit While Roaming.Quality Limit While Roaming')"
           :description="t('Settings.Player Settings.Quality Limit While Roaming.Description')"
           :tooltip="t('Settings.Player Settings.Quality Limit While Roaming.Tooltip')"
           :icon="['fas', 'globe']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Quality Limit While Roaming.Quality Limit While Roaming')"
-            :value="roamingQualityLimit"
-            setting-key="roamingQualityLimit"
-            :select-names="networkQualityLimitNames"
-            :select-values="NETWORK_QUALITY_LIMIT_VALUES"
-            @change="roamingQualityLimit = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :select-names="networkQualityLimitNames"
+          :select-values="NETWORK_QUALITY_LIMIT_VALUES"
+        />
+        <FtSettingSelectRow
+          setting="defaultVideoFormat"
           :title="t('Settings.Player Settings.Default Media Format.Default Media Format')"
           :tooltip="t('Tooltips.Player Settings.Default Media Format')"
           :icon="['fas', 'file-video']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Default Media Format.Default Media Format')"
-            :value="defaultVideoFormat"
-            setting-key="defaultVideoFormat"
-            :select-names="formatNames"
-            :select-values="FORMAT_VALUES"
-            :option-icons="getOptionIcons(FORMAT_VALUES, MEDIA_FORMAT_ICONS)"
-            @change="defaultVideoFormat = $event"
-          />
-        </FtSettingsRow>
+          :option-icons="getOptionIcons(FORMAT_VALUES, MEDIA_FORMAT_ICONS)"
+        />
         <FtSettingSwitchRow
           setting="enableSubtitlesByDefault"
           :title="t('Settings.Player Settings.Turn on Subtitles by Default')"
@@ -101,22 +72,15 @@
           :icon="['fas', 'sun']"
         />
         <template v-if="ambientMode">
-          <FtSettingsRow
+          <FtSettingSliderRow
+            setting="ambientModeStrength"
             :title="t('Settings.Player Settings.Ambient Mode Strength')"
             :icon="['fas', 'sliders']"
-          >
-            <FtSlider
-              hide-label
-              :label="t('Settings.Player Settings.Ambient Mode Strength')"
-              :default-value="ambientModeStrength"
-              setting-key="ambientModeStrength"
-              :min-value="0"
-              :max-value="100"
-              :step="5"
-              value-extension="%"
-              @change="ambientModeStrength = $event"
-            />
-          </FtSettingsRow>
+            :min-value="0"
+            :max-value="100"
+            :step="5"
+            value-extension="%"
+          />
           <FtSettingSwitchRow
             setting="expandedAmbientMode"
             :title="t('Settings.Player Settings.Expanded Ambient Mode')"
@@ -194,23 +158,16 @@
               @change="updateDefaultVolume"
             />
           </FtSettingsRow>
-          <FtSettingsRow
+          <FtSettingSliderRow
+            setting="videoVolumeInterval"
             :title="t('Settings.Player Settings.Video Volume Interval')"
             :tooltip="t('Tooltips.Player Settings.Video Volume Interval')"
             :icon="['fas', 'list-ol']"
-          >
-            <FtSlider
-              hide-label
-              :label="t('Settings.Player Settings.Video Volume Interval')"
-              :default-value="store.getters.getVideoVolumeInterval"
-              setting-key="videoVolumeInterval"
-              :min-value="1"
-              :max-value="25"
-              :step="1"
-              value-extension="%"
-              @change="store.dispatch('updateVideoVolumeInterval', $event)"
-            />
-          </FtSettingsRow>
+            :min-value="1"
+            :max-value="25"
+            :step="1"
+            value-extension="%"
+          />
         </template>
         <FtSettingSwitchRow
           v-if="!IS_IOS"
@@ -232,63 +189,42 @@
       :icon="['fas', 'forward-10']"
     >
       <div class="settingsRows">
-        <FtSettingsRow
+        <FtSettingSliderRow
+          setting="defaultSkipInterval"
           :title="t('Settings.Player Settings.Fast-Forward / Rewind Interval')"
           :icon="['fas', 'forward-10']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Fast-Forward / Rewind Interval')"
-            :default-value="defaultSkipInterval"
-            setting-key="defaultSkipInterval"
-            :min-value="1"
-            :max-value="70"
-            :step="1"
-            value-extension="s"
-            @change="defaultSkipInterval = $event"
-          />
-        </FtSettingsRow>
+          :min-value="1"
+          :max-value="70"
+          :step="1"
+          value-extension="s"
+        />
         <FtSettingSwitchRow
           setting="seekIntervalMultiplyByPlaybackRate"
           :title="t('Settings.Player Settings.Multiply Seek Interval by Playback Rate')"
           :tooltip="t('Tooltips.Player Settings.Multiply Seek Interval by Playback Rate')"
           :icon="['fas', 'forward-fast']"
         />
-        <FtSettingsRow
+        <FtSettingSliderRow
+          setting="rewindOnResume"
           :title="t('Settings.Player Settings.Rewind on Resume')"
           :description="t('Tooltips.Player Settings.Rewind on Resume')"
           :icon="['fas', 'replay']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Rewind on Resume')"
-            :default-value="store.getters.getRewindOnResume"
-            setting-key="rewindOnResume"
-            :min-value="0"
-            :max-value="30"
-            :step="1"
-            value-extension="s"
-            @change="store.dispatch('updateRewindOnResume', $event)"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :min-value="0"
+          :max-value="30"
+          :step="1"
+          value-extension="s"
+        />
+        <FtSettingSliderRow
           v-if="store.getters.getRewindOnResume !== 0"
+          setting="rewindOnResumeMinimumPause"
           :title="t('Settings.Player Settings.Minimum Pause Before Rewinding')"
           :description="t('Tooltips.Player Settings.Minimum Pause Before Rewinding')"
           :icon="['fas', 'clock']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Minimum Pause Before Rewinding')"
-            :default-value="store.getters.getRewindOnResumeMinimumPause"
-            setting-key="rewindOnResumeMinimumPause"
-            :min-value="0"
-            :max-value="60"
-            :step="1"
-            value-extension="s"
-            @change="store.dispatch('updateRewindOnResumeMinimumPause', $event)"
-          />
-        </FtSettingsRow>
+          :min-value="0"
+          :max-value="60"
+          :step="1"
+          value-extension="s"
+        />
         <FtSettingSwitchRow
           setting="enableSeekHistory"
           :title="t('Settings.Player Settings.Enable Seek History')"
@@ -340,38 +276,24 @@
           :description="t('Settings.Player Settings.Show Up Next Prompt Description')"
           :icon="['fas', 'forward-step']"
         />
-        <FtSettingsRow
+        <FtSettingSliderRow
+          setting="defaultInterval"
           :title="t('Settings.Player Settings.Next Video Interval')"
           :icon="['fas', 'clock']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Next Video Interval')"
-            :default-value="defaultInterval"
-            setting-key="defaultInterval"
-            :min-value="0"
-            :max-value="60"
-            :step="1"
-            value-extension="s"
-            @change="defaultInterval = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :min-value="0"
+          :max-value="60"
+          :step="1"
+          value-extension="s"
+        />
+        <FtSettingSliderRow
+          setting="defaultAutoplayInterruptionIntervalHours"
           :title="t('Settings.Player Settings.Autoplay Interruption Timer')"
           :icon="['fas', 'stop']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Autoplay Interruption Timer')"
-            :default-value="defaultAutoplayInterruptionIntervalHours"
-            setting-key="defaultAutoplayInterruptionIntervalHours"
-            :min-value="1"
-            :max-value="12"
-            :step="1"
-            value-extension="h"
-            @change="defaultAutoplayInterruptionIntervalHours = $event"
-          />
-        </FtSettingsRow>
+          :min-value="1"
+          :max-value="12"
+          :step="1"
+          value-extension="h"
+        />
       </div>
     </FtSettingsSection>
     <FtSettingsSection
@@ -379,67 +301,40 @@
       :icon="['fas', 'gauge']"
     >
       <div class="settingsRows">
-        <FtSettingsRow
+        <FtSettingSliderRow
+          setting="defaultPlayback"
           :title="t('Settings.Player Settings.Default Playback Rate')"
           :icon="['fas', 'gauge']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Default Playback Rate')"
-            :default-value="defaultPlayback"
-            setting-key="defaultPlayback"
-            :min-value="PLAYBACK_RATE_SLIDER_MIN"
-            :max-value="maxVideoPlaybackRate"
-            :step="PLAYBACK_RATE_SLIDER_STEP"
-            value-extension="x"
-            @change="defaultPlayback = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :min-value="PLAYBACK_RATE_SLIDER_MIN"
+          :max-value="maxVideoPlaybackRate"
+          :step="PLAYBACK_RATE_SLIDER_STEP"
+          value-extension="x"
+        />
+        <FtSettingSliderRow
+          setting="maxVideoPlaybackRate"
           :title="t('Settings.Player Settings.Max Video Playback Rate')"
           :icon="['fas', 'gauge-high']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Player Settings.Max Video Playback Rate')"
-            :default-value="maxVideoPlaybackRate"
-            setting-key="maxVideoPlaybackRate"
-            :min-value="2"
-            :max-value="10"
-            :step="1"
-            value-extension="x"
-            @change="maxVideoPlaybackRate = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :min-value="2"
+          :max-value="10"
+          :step="1"
+          value-extension="x"
+        />
+        <FtSettingSelectRow
+          setting="videoPlaybackRateInterval"
           :title="t('Settings.Player Settings.Video Playback Rate Interval')"
           :icon="['fas', 'list-ol']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Video Playback Rate Interval')"
-            :value="videoPlaybackRateIntervalString"
-            setting-key="videoPlaybackRateInterval"
-            :select-names="PLAYBACK_RATE_INTERVAL_VALUES"
-            :select-values="PLAYBACK_RATE_INTERVAL_VALUES"
-            @change="updateVideoPlaybackRateInterval"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+          :select-names="PLAYBACK_RATE_INTERVAL_NAMES"
+          :select-values="PLAYBACK_RATE_INTERVAL_VALUES"
+        />
+        <FtSettingSelectRow
+          setting="holdPlaybackRateMultiplier"
           :title="t('Settings.Player Settings.Hold to Speed Up.Hold to Speed Up')"
           :description="t('Tooltips.Player Settings.Hold to Speed Up')"
           :icon="['fas', 'forward-fast']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Hold to Speed Up.Hold to Speed Up')"
-            :value="holdPlaybackRateMultiplier"
-            setting-key="holdPlaybackRateMultiplier"
-            :select-names="holdPlaybackRateMultiplierNames"
-            :select-values="HOLD_PLAYBACK_RATE_MULTIPLIERS"
-            @change="store.dispatch('updateHoldPlaybackRateMultiplier', $event)"
-          />
-        </FtSettingsRow>
+          :value="holdPlaybackRateMultiplier"
+          :select-names="holdPlaybackRateMultiplierNames"
+          :select-values="HOLD_PLAYBACK_RATE_MULTIPLIERS"
+        />
         <FtSettingSwitchRow
           setting="showPlaybackRateAdjustedTimestamp"
           :title="t('Settings.Player Settings.Show Playback Rate Adjusted Timestamp')"
@@ -577,10 +472,10 @@
                     class="quickPlaybackSpeedNameInput"
                     :label="t('Settings.Player Settings.Playback Speed Name')"
                     :icon="['fas', 'font']"
-                    :placeholder="getAutomaticQuickPlaybackSpeedName(option.speed)"
+                    :placeholder="getQuickPlaybackRateLabel(option.speed, '', t)"
                     :value="option.name"
                     :show-action-button="false"
-                    @input="(value) => updateQuickPlaybackSpeedName(option.id, value)"
+                    @input="editQuickPlaybackSpeed(option.id, { name: $event })"
                   />
                   <FtIconButton
                     class="quickPlaybackSpeedIconButton"
@@ -602,7 +497,7 @@
                 step="0.01"
                 :value="String(option.speed)"
                 :show-action-button="false"
-                @change="updateQuickPlaybackSpeed(option.id, $event)"
+                @change="editQuickPlaybackSpeed(option.id, { speed: $event })"
               />
               <div class="quickPlaybackSpeedActions">
                 <FtIconButton
@@ -627,7 +522,7 @@
                   :title="t('Delete')"
                   :icon="['fas', 'trash']"
                   theme="base-no-default"
-                  @click="deleteQuickPlaybackSpeed(option.id)"
+                  @click="saveQuickPlaybackSpeedBarEntries(quickPlaybackSpeedBarEntries.filter(({ id }) => id !== option.id))"
                 />
               </div>
             </div>
@@ -862,38 +757,20 @@
             :title="t('Settings.Player Settings.Swipe Gestures.Fullscreen Brightness')"
             :icon="['fas', 'sun']"
           />
-          <FtSettingsRow
+          <FtSettingSelectRow
+            setting="mobileLeftSwipeAction"
             :title="t('Settings.Player Settings.Swipe Gestures.Left')"
             :description="t('Settings.Player Settings.Swipe Gestures.Hint')"
             :icon="MOBILE_SWIPE_ACTION_ICONS[store.getters.getMobileLeftSwipeAction]"
-          >
-            <FtSelect
-              hide-label
-              :placeholder="t('Settings.Player Settings.Swipe Gestures.Left')"
-              :value="store.getters.getMobileLeftSwipeAction"
-              setting-key="mobileLeftSwipeAction"
-              :select-names="mobileSwipeActionNames"
-              :select-values="MOBILE_SWIPE_ACTION_VALUES"
-              :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
-              @change="store.dispatch('updateMobileLeftSwipeAction', $event)"
-            />
-          </FtSettingsRow>
-          <FtSettingsRow
+            :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
+          />
+          <FtSettingSelectRow
+            setting="mobileRightSwipeAction"
             :title="t('Settings.Player Settings.Swipe Gestures.Right')"
             :description="t('Settings.Player Settings.Swipe Gestures.Hint')"
             :icon="MOBILE_SWIPE_ACTION_ICONS[store.getters.getMobileRightSwipeAction]"
-          >
-            <FtSelect
-              hide-label
-              :placeholder="t('Settings.Player Settings.Swipe Gestures.Right')"
-              :value="store.getters.getMobileRightSwipeAction"
-              setting-key="mobileRightSwipeAction"
-              :select-names="mobileSwipeActionNames"
-              :select-values="MOBILE_SWIPE_ACTION_VALUES"
-              :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
-              @change="store.dispatch('updateMobileRightSwipeAction', $event)"
-            />
-          </FtSettingsRow>
+            :option-icons="getOptionIcons(MOBILE_SWIPE_ACTION_VALUES, MOBILE_SWIPE_ACTION_ICONS)"
+          />
         </template>
       </div>
     </FtSettingsSection>
@@ -904,22 +781,16 @@
       :icon="['fas', 'expand']"
     >
       <div class="settingsRows">
-        <FtSettingsRow
+        <FtSettingSelectRow
+          setting="defaultViewingMode"
           :title="t('Settings.Player Settings.Default Viewing Mode.Default Viewing Mode')"
           :tooltip="t('Settings.Player Settings.Default Viewing Mode.Tooltip')"
           :icon="['fas', 'expand']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Default Viewing Mode.Default Viewing Mode')"
-            :value="defaultViewingMode"
-            setting-key="defaultViewingMode"
-            :select-names="viewingModeNames"
-            :select-values="viewingModeValues"
-            :option-icons="getOptionIcons(viewingModeValues, VIEWING_MODE_ICONS)"
-            @change="store.dispatch('updateDefaultViewingMode', $event)"
-          />
-        </FtSettingsRow>
+          :value="defaultViewingMode"
+          :select-names="viewingModes.map(({ name }) => name)"
+          :select-values="viewingModes.map(({ value }) => value)"
+          :option-icons="viewingModes.map(({ icon }) => icon)"
+        />
         <FtSettingSwitchRow
           v-if="IS_CAPACITOR"
           setting="mobileAutoPictureInPicture"
@@ -945,22 +816,13 @@
             @change="updateAutoPictureInPictureTriggers"
           />
         </FtSettingsRow>
-        <FtSettingsRow
+        <FtSettingSelectRow
           v-if="IS_CAPACITOR && !IS_IOS"
+          setting="pictureInPictureButtons"
           :title="t('Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons')"
           :description="t('Tooltips.Player Settings.Picture in Picture Buttons')"
           :icon="['fas', 'forward-step']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons')"
-            :value="store.getters.getPictureInPictureButtons"
-            setting-key="pictureInPictureButtons"
-            :select-names="pictureInPictureButtonNames"
-            :select-values="PICTURE_IN_PICTURE_BUTTON_VALUES"
-            @change="store.dispatch('updatePictureInPictureButtons', $event)"
-          />
-        </FtSettingsRow>
+        />
         <FtSettingSwitchRow
           v-if="USING_ELECTRON || IS_CAPACITOR"
           setting="keepPlayingOnNavigation"
@@ -986,21 +848,12 @@
             :description="t('Tooltips.Player Settings.Ignore System Rotation Lock for Fullscreen')"
             :icon="['fas', 'lock']"
           />
-          <FtSettingsRow
+          <FtSettingSelectRow
+            setting="fullscreenLandscapeRotation"
             :title="t('Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
             :description="t('Tooltips.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
             :icon="['fas', 'rotate-right']"
-          >
-            <FtSelect
-              hide-label
-              :placeholder="t('Settings.Player Settings.Rotate Wide Videos to Landscape in Fullscreen')"
-              :value="store.getters.getFullscreenLandscapeRotation"
-              setting-key="fullscreenLandscapeRotation"
-              :select-names="fullscreenLandscapeRotationNames"
-              :select-values="FULLSCREEN_LANDSCAPE_ROTATION_VALUES"
-              @change="store.dispatch('updateFullscreenLandscapeRotation', $event)"
-            />
-          </FtSettingsRow>
+          />
           <FtSettingSwitchRow
             v-if="!IS_IOS"
             setting="keepStatusBarHiddenInFullscreen"
@@ -1009,22 +862,15 @@
             :icon="['fas', 'eye-slash']"
           />
         </template>
-        <FtSettingsRow
+        <FtSettingSliderRow
+          setting="playingInterfaceHideDelay"
           :title="t('Settings.Distraction Free Settings.Playing Interface Hide Delay')"
           :icon="['fas', 'eye-slash']"
-        >
-          <FtSlider
-            hide-label
-            :label="t('Settings.Distraction Free Settings.Playing Interface Hide Delay')"
-            :default-value="store.getters.getPlayingInterfaceHideDelay"
-            setting-key="playingInterfaceHideDelay"
-            :min-value="0.5"
-            :max-value="10"
-            :step="0.5"
-            value-extension="s"
-            @change="store.dispatch('updatePlayingInterfaceHideDelay', $event)"
-          />
-        </FtSettingsRow>
+          :min-value="0.5"
+          :max-value="10"
+          :step="0.5"
+          value-extension="s"
+        />
       </div>
       <PlayerInterfaceSettings />
     </FtSettingsSection>
@@ -1039,58 +885,37 @@
           :icon="['fas', 'camera']"
         />
         <template v-if="enableScreenshot">
-          <FtSettingsRow
+          <FtSettingSelectRow
+            setting="screenshotMode"
             :title="t('Settings.Player Settings.Screenshot.Mode')"
             :icon="['fas', 'file-export']"
-          >
-            <FtSelect
-              hide-label
-              :placeholder="t('Settings.Player Settings.Screenshot.Mode')"
-              :value="screenshotMode"
-              setting-key="screenshotMode"
-              :select-names="screenshotModeNames"
-              :select-values="screenshotModeValues"
-              :option-icons="getOptionIcons(screenshotModeValues, SCREENSHOT_MODE_ICONS)"
-              @change="handleUpdateScreenshotMode"
-            />
-          </FtSettingsRow>
+            :select-names="screenshotModeNames"
+            :select-values="screenshotModeValues"
+            :option-icons="getOptionIcons(screenshotModeValues, SCREENSHOT_MODE_ICONS)"
+          />
           <template v-if="screenshotMode !== 'clipboard'">
-            <FtSettingsRow
+            <FtSettingSelectRow
+              setting="screenshotFormat"
               :title="t('Settings.Player Settings.Screenshot.Format Label')"
               :icon="['fas', 'file-image']"
-            >
-              <FtSelect
-                hide-label
-                :placeholder="t('Settings.Player Settings.Screenshot.Format Label')"
-                :value="screenshotFormat"
-                setting-key="screenshotFormat"
-                :select-names="SCREENSHOT_FORMAT_NAMES"
-                :select-values="SCREENSHOT_FORMAT_VALUES"
-                :option-groups="SCREENSHOT_FORMAT_GROUPS"
-                :option-group-labels="{
-                  legacy: t('Settings.Player Settings.Screenshot.Legacy Formats'),
-                  modern: t('Settings.Player Settings.Screenshot.Modern Formats')
-                }"
-                @change="handleUpdateScreenshotFormat"
-              />
-            </FtSettingsRow>
-            <FtSettingsRow
+              :select-names="SCREENSHOT_FORMAT_NAMES"
+              :select-values="SCREENSHOT_FORMAT_VALUES"
+              :option-groups="SCREENSHOT_FORMAT_GROUPS"
+              :option-group-labels="{
+                legacy: t('Settings.Player Settings.Screenshot.Legacy Formats'),
+                modern: t('Settings.Player Settings.Screenshot.Modern Formats')
+              }"
+            />
+            <FtSettingSliderRow
+              setting="screenshotQuality"
               :title="t('Settings.Player Settings.Screenshot.Quality Label')"
               :icon="['fas', 'images']"
-            >
-              <FtSlider
-                hide-label
-                :label="t('Settings.Player Settings.Screenshot.Quality Label')"
-                :default-value="screenshotQuality"
-                setting-key="screenshotQuality"
-                :min-value="0"
-                :max-value="100"
-                :step="1"
-                value-extension="%"
-                :disabled="screenshotFormat === 'png'"
-                @change="screenshotQuality = $event"
-              />
-            </FtSettingsRow>
+              :min-value="0"
+              :max-value="100"
+              :step="1"
+              value-extension="%"
+              :disabled="screenshotFormat === 'png'"
+            />
           </template>
           <FtSettingsRow
             v-if="(USING_ELECTRON || IS_CAPACITOR) && screenshotMode === 'default_folder'"
@@ -1149,7 +974,6 @@
             #details
           >
             <FtButton
-              class="showTimestampNotes"
               :label="t('Settings.Player Settings.Timestamp Notes.Show Notes')"
               :icon="['fas', 'note-sticky']"
               to="/notes"
@@ -1170,6 +994,8 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingPresetRow from '../../FtSettingPresetRow/FtSettingPresetRow.vue'
@@ -1187,6 +1013,7 @@ import InterfaceCustomizer from '../Appearance/InterfaceCustomizer/InterfaceCust
 
 import store from '../../../store/index'
 import { saveMoveStep, useOrderedItemReorder } from '../../../composables/useOrderedItemReorder'
+import { RESOLUTION_VALUES, useQualityOptions } from '../../../composables/useQualityOptions'
 import { useSetting } from '../../../composables/useSetting'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
@@ -1200,8 +1027,8 @@ import {
   HOLD_PLAYBACK_RATE_MULTIPLIERS,
   normalizeHoldPlaybackRateMultiplier,
 } from '../../../helpers/holdPlaybackRate.js'
-import { initializePlatformInfo, supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
-import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../../../helpers/player/autoQuality'
+import { supportsAutoPictureInPictureMinimize } from '../../../helpers/platform'
+import { getQuickPlaybackRateLabel, parseQuickPlaybackSpeedOptions } from '../../../helpers/player/quickPlaybackRateLabel'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 import { hasTouchScreen } from '../../../helpers/touchScreen'
 import { usesMobilePlayer } from '../../../helpers/mobilePlayer'
@@ -1238,17 +1065,6 @@ const dataSaverNames = computed(() => ({
   always: t('Settings.Player Settings.Data Saver.Always'),
   custom: t('Settings.Player Settings.Data Saver.Custom')
 }))
-const PICTURE_IN_PICTURE_BUTTON_VALUES = ['previousNext', 'seek']
-const pictureInPictureButtonNames = computed(() => [
-  t('Settings.Player Settings.Picture in Picture Buttons.Previous and Next'),
-  t('Settings.Player Settings.Picture in Picture Buttons.Rewind and Fast Forward'),
-])
-const FULLSCREEN_LANDSCAPE_ROTATION_VALUES = ['always', 'button', 'never']
-const fullscreenLandscapeRotationNames = computed(() => [
-  t('Settings.Player Settings.Landscape Rotation Modes.Always'),
-  t('Settings.Player Settings.Landscape Rotation Modes.Fullscreen Button'),
-  t('Settings.Player Settings.Landscape Rotation Modes.Never'),
-])
 
 const MOBILE_SWIPE_ACTION_VALUES = ['disabled', 'brightness', 'volume', 'speed']
 const MOBILE_SWIPE_ACTION_ICONS = {
@@ -1257,12 +1073,6 @@ const MOBILE_SWIPE_ACTION_ICONS = {
   volume: ['fas', 'volume-high'],
   speed: ['fas', 'gauge-high'],
 }
-const mobileSwipeActionNames = computed(() => [
-  t('Settings.Player Settings.Swipe Gestures.Disabled'),
-  t('Settings.Player Settings.Swipe Gestures.Brightness'),
-  t('Settings.Player Settings.Swipe Gestures.Volume'),
-  t('Settings.Player Settings.Playback Speed'),
-])
 
 /** @type {import('vue').ComputedRef<boolean>} */
 // The mobile player has no volume to scroll.
@@ -1339,80 +1149,38 @@ const externalPlayer = computed(() => store.getters.getExternalPlayer)
 // Android starts these in its rotation fullscreen, which needs no user gesture.
 const fullscreenViewingModesSupported = process.env.IS_ELECTRON || process.env.IS_ANDROID
 
-const defaultViewingMode = computed(() => {
-  /** @type {'default' | 'theatre' | 'fullwindow' | 'fullscreen' | 'pip' | 'external_player'} */
-  const defaultViewingMode = store.getters.getDefaultViewingMode
+const viewingModes = computed(() => [
+  { value: 'default', name: t('Settings.General Settings.Thumbnail Preference.Default'), icon: ['fas', 'circle-play'] },
+  { value: 'theatre', name: t('Settings.Player Settings.Default Viewing Mode.Theater'), icon: ['fas', 'theatre-mode'] },
+  ...process.env.IS_CAPACITOR
+    ? []
+    : [
+        { value: 'fullwindow', name: t('Video.Player.Full Window'), icon: ['fas', 'full-window'] },
+        { value: 'fullwindow_always_on', name: t('Settings.Player Settings.Default Viewing Mode.Full Window (Always On)'), icon: ['fas', 'full-window'] },
+      ],
+  ...fullscreenViewingModesSupported
+    ? [
+        { value: 'fullscreen', name: t('Settings.Player Settings.Default Viewing Mode.Full Screen'), icon: ['fas', 'fullscreen'] },
+        { value: 'fullscreen_always_on', name: t('Settings.Player Settings.Default Viewing Mode.Full Screen (Always On)'), icon: ['fas', 'fullscreen'] },
+      ]
+    : [],
+  ...process.env.IS_ELECTRON
+    ? [{ value: 'pip', name: t('Settings.Player Settings.Default Viewing Mode.Picture in Picture'), icon: ['fas', 'picture-in-picture'] }]
+    : [],
+  ...process.env.IS_ELECTRON && externalPlayer.value !== ''
+    ? [{
+        value: 'external_player',
+        name: t('Settings.Player Settings.Default Viewing Mode.External Player', { externalPlayerName: externalPlayer.value }),
+        icon: ['fas', 'external-player']
+      }]
+    : [],
+])
 
-  if ((process.env.IS_CAPACITOR && ['fullwindow', 'fullwindow_always_on'].includes(defaultViewingMode)) ||
-    (defaultViewingMode === 'external_player' && (!process.env.IS_ELECTRON || externalPlayer.value === '')) ||
-    (!process.env.IS_ELECTRON && defaultViewingMode === 'pip') ||
-    (!fullscreenViewingModesSupported && ['fullscreen', 'fullscreen_always_on'].includes(defaultViewingMode))) {
-    return 'default'
-  }
-
-  return defaultViewingMode
-})
-
-const viewingModeNames = computed(() => {
-  const viewingModeNames = [
-    t('Settings.General Settings.Thumbnail Preference.Default'),
-    t('Settings.Player Settings.Default Viewing Mode.Theater'),
-    ...(!process.env.IS_CAPACITOR
-      ? [
-          t('Video.Player.Full Window'),
-          t('Settings.Player Settings.Default Viewing Mode.Full Window (Always On)'),
-        ]
-      : []),
-
-    ...fullscreenViewingModesSupported
-      ? [
-          t('Settings.Player Settings.Default Viewing Mode.Full Screen'),
-          t('Settings.Player Settings.Default Viewing Mode.Full Screen (Always On)'),
-        ]
-      : [],
-    ...process.env.IS_ELECTRON ? [t('Settings.Player Settings.Default Viewing Mode.Picture in Picture')] : []
-  ]
-
-  if (process.env.IS_ELECTRON && externalPlayer.value !== '') {
-    viewingModeNames.push(
-      t('Settings.Player Settings.Default Viewing Mode.External Player', { externalPlayerName: externalPlayer.value })
-    )
-  }
-
-  return viewingModeNames
-})
-
-const viewingModeValues = computed(() => {
-  const viewingModeValues = [
-    'default',
-    'theatre',
-    ...(!process.env.IS_CAPACITOR ? ['fullwindow', 'fullwindow_always_on'] : []),
-
-    ...fullscreenViewingModesSupported ? ['fullscreen', 'fullscreen_always_on'] : [],
-    ...process.env.IS_ELECTRON ? ['pip'] : []
-  ]
-
-  if (process.env.IS_ELECTRON && externalPlayer.value !== '') {
-    viewingModeValues.push('external_player')
-  }
-
-  return viewingModeValues
-})
-
-const VIEWING_MODE_ICONS = {
-  default: ['fas', 'circle-play'],
-  theatre: ['fas', 'theatre-mode'],
-  fullwindow: ['fas', 'full-window'],
-  fullwindow_always_on: ['fas', 'full-window'],
-  fullscreen: ['fas', 'fullscreen'],
-  fullscreen_always_on: ['fas', 'fullscreen'],
-  pip: ['fas', 'picture-in-picture'],
-  external_player: ['fas', 'external-player'],
-}
+// Synced settings can hold a mode that this device doesn't offer.
+const defaultViewingMode = computed(() => viewingModes.value
+  .find(({ value }) => value === store.getters.getDefaultViewingMode)?.value ?? 'default')
 
 const AUTO_PIP_TRIGGER_VALUES = ['tab', 'minimize', 'blur']
-
-initializePlatformInfo()
 
 const autoPictureInPictureTriggerLabels = computed(() => [
   t('Settings.Player Settings.Auto Picture in Picture.On Tab Change'),
@@ -1437,10 +1205,7 @@ const autoPictureInPictureTooltip = computed(() => [
 ].join('\n'))
 
 /** @type {import('vue').WritableComputedRef<string[]>} */
-const autoPictureInPictureTriggers = computed({
-  get: () => store.getters.getAutoPictureInPictureTriggers,
-  set: (value) => store.dispatch('updateAutoPictureInPictureTriggers', value)
-})
+const autoPictureInPictureTriggers = useSetting('autoPictureInPictureTriggers')
 
 // Unavailable triggers show as off, but stay saved for when they are available again.
 const activeAutoPictureInPictureTriggers = computed(() => autoPictureInPictureTriggers.value
@@ -1456,83 +1221,20 @@ function updateAutoPictureInPictureTriggers(triggers) {
 
 const FORMAT_VALUES = ['dash', 'legacy', 'audio']
 
-const formatNames = computed(() => [
-  t('Settings.Player Settings.Default Media Format.Dash Formats'),
-  t('Settings.Player Settings.Default Media Format.Legacy Formats'),
-  t('Settings.Player Settings.Default Media Format.Audio Formats')
-])
-
-const defaultVideoFormat = useSetting('defaultVideoFormat')
-
-const RESOLUTION_VALUES = ['2160', '1440', '1080', '720', '480', '360', '240', '144']
-
-/**
- * Auto quality is broken with SABR, so it is only offered unless every
- * video's streams use it.
- * @type {import('vue').ComputedRef<boolean>}
- */
-const autoQualityAvailable = computed(() => {
-  return playbackEngineSupportsAutoQuality(store.getters.getVideoPlaybackEngine, store.getters.getBuiltInStreams)
-})
-
-const qualityValues = computed(() => {
-  return autoQualityAvailable.value ? [...RESOLUTION_VALUES, 'auto'] : RESOLUTION_VALUES
-})
-
-const qualityNames = computed(() => [
-  t('Settings.Player Settings.Default Quality.4k'),
-  t('Settings.Player Settings.Default Quality.1440p'),
-  t('Settings.Player Settings.Default Quality.1080p'),
-  t('Settings.Player Settings.Default Quality.720p'),
-  t('Settings.Player Settings.Default Quality.480p'),
-  t('Settings.Player Settings.Default Quality.360p'),
-  t('Settings.Player Settings.Default Quality.240p'),
-  t('Settings.Player Settings.Default Quality.144p'),
-
-  ...(autoQualityAvailable.value ? [t('Settings.Player Settings.Default Quality.Auto')] : [])
-])
-
-/** @type {import('vue').ComputedRef<'2160' | '1440' | '1080' | '720' | '480' | '360' | '240' | '144' | 'auto'>} */
-const defaultQuality = computed(() => {
-  const value = store.getters.getDefaultQuality
-
-  if (value === 'auto' && !autoQualityAvailable.value) { return getAutoQualityFallback() }
-
-  return value
-})
+const { resolutionNames, qualityNames, qualityValues, defaultQuality } = useQualityOptions()
 
 const NETWORK_QUALITY_LIMIT_VALUES = ['none', ...RESOLUTION_VALUES]
 
 const networkQualityLimitNames = computed(() => [
   t('Settings.Player Settings.Quality Limit on Metered Networks.No Limit'),
-  ...qualityNames.value.slice(0, RESOLUTION_VALUES.length)
+  ...resolutionNames.value
 ])
 
-const meteredNetworkQualityLimit = useSetting('meteredNetworkQualityLimit')
-const roamingQualityLimit = useSetting('roamingQualityLimit')
+const PLAYBACK_RATE_INTERVAL_VALUES = [0.1, 0.25, 0.5, 1]
+const PLAYBACK_RATE_INTERVAL_NAMES = PLAYBACK_RATE_INTERVAL_VALUES.map(String)
+const videoPlaybackRateInterval = useSetting('videoPlaybackRateInterval')
 
-const PLAYBACK_RATE_INTERVAL_VALUES = ['0.1', '0.25', '0.5', '1']
-
-/** @type {import('vue').ComputedRef<number>} */
-const videoPlaybackRateInterval = computed(() => store.getters.getVideoPlaybackRateInterval)
-
-/** @type {import('vue').ComputedRef<string>} */
-const videoPlaybackRateIntervalString = computed(() => store.getters.getVideoPlaybackRateInterval.toString())
-
-/**
- * @param {string} value
- */
-function updateVideoPlaybackRateInterval(value) {
-  store.dispatch('updateVideoPlaybackRateInterval', parseFloat(value))
-}
-
-const defaultInterval = useSetting('defaultInterval')
-
-const defaultAutoplayInterruptionIntervalHours = useSetting('defaultAutoplayInterruptionIntervalHours')
-
-const defaultSkipInterval = useSetting('defaultSkipInterval')
 const ambientMode = useSetting('ambientMode')
-const ambientModeStrength = useSetting('ambientModeStrength')
 
 /** @type {import('vue').ComputedRef<number>} */
 const defaultVolume = computed(() => Math.round(store.getters.getDefaultVolume * 100))
@@ -1543,8 +1245,6 @@ const defaultVolume = computed(() => Math.round(store.getters.getDefaultVolume *
 function updateDefaultVolume(value) {
   store.dispatch('updateDefaultVolume', value / 100)
 }
-
-const defaultPlayback = useSetting('defaultPlayback')
 
 const maxVideoPlaybackRate = useSetting('maxVideoPlaybackRate')
 
@@ -1560,13 +1260,11 @@ useScrollClamp(useTemplateRef('quickPlaybackSpeedScrollRef'), useTemplateRef('qu
 /** @type {import('vue').Ref<string | null>} */
 const editingQuickPlaybackSpeedNameId = ref(null)
 
-/** @type {import('vue').ComputedRef<string>} */
-const quickPlaybackSpeedBarOptions = computed(() => store.getters.getQuickPlaybackSpeedBarOptions)
-
 /** @type {import('vue').ComputedRef<Array<{id: string, speed: number, name: string}>>} */
-const quickPlaybackSpeedBarEntries = computed(() => {
-  return parseQuickPlaybackSpeedBarOptions(quickPlaybackSpeedBarOptions.value)
-})
+const quickPlaybackSpeedBarEntries = computed(() => (
+  parseQuickPlaybackSpeedOptions(store.getters.getQuickPlaybackSpeedBarOptions)
+    .map(option => ({ ...option, id: option.id || createQuickPlaybackSpeedOptionId() }))
+))
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hasModifiedQuickPlaybackSpeedBarOptions = computed(() => {
@@ -1578,63 +1276,14 @@ const hasModifiedQuickPlaybackSpeedBarOptions = computed(() => {
 })
 
 /**
- * @param {string} value
- * @returns {Array<{id: string, speed: number, name: string}>}
+ * @param {Array<{id: string, speed: number | string, name: string}>} entries
  */
-function parseQuickPlaybackSpeedBarOptions(value) {
-  try {
-    const parsedOptions = JSON.parse(value || '[]')
-
-    if (!Array.isArray(parsedOptions)) {
-      return getDefaultQuickPlaybackSpeedBarEntries()
-    }
-
-    const options = parsedOptions
-      .map((option) => {
-        const speed = Number.parseFloat(option?.speed)
-
-        return {
-          id: typeof option?.id === 'string' && option.id !== '' ? option.id : createQuickPlaybackSpeedOptionId(),
-          speed,
-          name: typeof option?.name === 'string' ? option.name : '',
-        }
-      })
-      .filter((option) => Number.isFinite(option.speed) && option.speed > 0)
-
-    return options.length > 0 ? options : getDefaultQuickPlaybackSpeedBarEntries()
-  } catch (error) {
-    console.error('Failed to parse quick playback speed bar options:', error)
-    return getDefaultQuickPlaybackSpeedBarEntries()
-  }
-}
-
-/**
- * @returns {Array<{id: string, speed: number, name: string}>}
- */
-function getDefaultQuickPlaybackSpeedBarEntries() {
-  return DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS.map((option, index) => ({
-    id: `default-${index}`,
-    ...option,
-  }))
-}
-
-/**
- * @param {Array<{id?: string, speed: number, name: string}>} options
- */
-function saveQuickPlaybackSpeedBarOptions(options) {
-  const normalizedOptions = options
-    .map((option) => ({
-      id: typeof option.id === 'string' && option.id !== '' ? option.id : createQuickPlaybackSpeedOptionId(),
-      speed: normalizeQuickPlaybackSpeed(option.speed),
-      name: option.name.trim(),
-    }))
-    .filter((option) => option.speed > 0)
-    .slice(0, QUICK_PLAYBACK_SPEED_LIMIT)
-
-  return store.dispatch(
-    'updateQuickPlaybackSpeedBarOptions',
-    JSON.stringify(normalizedOptions.length > 0 ? normalizedOptions : [{ id: createQuickPlaybackSpeedOptionId(), speed: 1, name: '' }])
-  )
+function saveQuickPlaybackSpeedBarEntries(entries) {
+  return store.dispatch('updateQuickPlaybackSpeedBarOptions', JSON.stringify(entries.map(({ id, speed, name }) => ({
+    id,
+    speed: normalizeQuickPlaybackSpeed(speed),
+    name: name.trim(),
+  }))))
 }
 
 /**
@@ -1663,119 +1312,37 @@ function normalizeQuickPlaybackSpeed(speed) {
  * @returns {string}
  */
 function getQuickPlaybackSpeedDisplayName(option) {
-  return option.name.trim() || getAutomaticQuickPlaybackSpeedName(option.speed)
-}
-
-/**
- * @param {number} speed
- * @returns {string}
- */
-function getAutomaticQuickPlaybackSpeedName(speed) {
-  if (Math.abs(speed - 1) < 0.01) {
-    return t('Video.Player.Normal')
-  }
-
-  if (speed < 1) {
-    return `${Math.round(speed * 100)}%`
-  }
-
-  return `${speed}x`
+  return getQuickPlaybackRateLabel(option.speed, option.name, t)
 }
 
 function addQuickPlaybackSpeed() {
-  const options = getEditableQuickPlaybackSpeedBarOptions()
-
-  if (options.length >= QUICK_PLAYBACK_SPEED_LIMIT) {
-    return
-  }
-
-  const lastSpeed = options.length > 0 ? options[options.length - 1].speed : 1
-  options.push({
+  saveQuickPlaybackSpeedBarEntries([...quickPlaybackSpeedBarEntries.value, {
     id: createQuickPlaybackSpeedOptionId(),
-    speed: normalizeQuickPlaybackSpeed(lastSpeed + videoPlaybackRateInterval.value),
+    speed: quickPlaybackSpeedBarEntries.value.at(-1).speed + videoPlaybackRateInterval.value,
     name: '',
-  })
-  saveQuickPlaybackSpeedBarOptions(options)
+  }])
 }
 
 function resetQuickPlaybackSpeedBarOptions() {
-  saveQuickPlaybackSpeedBarOptions(DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS)
+  store.dispatch('updateQuickPlaybackSpeedBarOptions', DEFAULT_SETTINGS.quickPlaybackSpeedBarOptions)
   editingQuickPlaybackSpeedNameId.value = null
 }
 
 /**
  * @param {string} id
- * @param {string} name
+ * @param {{ speed?: string, name?: string }} changes
  */
-function updateQuickPlaybackSpeedName(id, name) {
-  const options = getEditableQuickPlaybackSpeedBarOptions()
-  const option = options.find((option) => option.id === id)
-
-  if (!option) {
-    return
-  }
-
-  option.name = name
-  saveQuickPlaybackSpeedBarOptions(options)
+function editQuickPlaybackSpeed(id, changes) {
+  saveQuickPlaybackSpeedBarEntries(quickPlaybackSpeedBarEntries.value
+    .map(option => option.id === id ? { ...option, ...changes } : option))
 }
 
 /**
  * @param {string} id
  */
 function resetQuickPlaybackSpeedName(id) {
-  updateQuickPlaybackSpeedName(id, '')
+  editQuickPlaybackSpeed(id, { name: '' })
   editingQuickPlaybackSpeedNameId.value = null
-}
-
-/**
- * @param {string} id
- * @param {string} speed
- */
-function updateQuickPlaybackSpeed(id, speed) {
-  const options = getEditableQuickPlaybackSpeedBarOptions()
-  const option = options.find((option) => option.id === id)
-
-  if (!option) {
-    return
-  }
-
-  option.speed = normalizeQuickPlaybackSpeed(speed)
-  saveQuickPlaybackSpeedBarOptions(options)
-}
-
-/**
- * @param {string} id
- */
-function deleteQuickPlaybackSpeed(id) {
-  const options = getEditableQuickPlaybackSpeedBarOptions()
-
-  if (options.length <= 1) {
-    return
-  }
-
-  const index = options.findIndex((option) => option.id === id)
-
-  if (index === -1) {
-    return
-  }
-
-  options.splice(index, 1)
-  saveQuickPlaybackSpeedBarOptions(options)
-
-  if (editingQuickPlaybackSpeedNameId.value === id) {
-    editingQuickPlaybackSpeedNameId.value = null
-  }
-}
-
-/**
- * @returns {Array<{id: string, speed: number, name: string}>}
- */
-function getEditableQuickPlaybackSpeedBarOptions() {
-  return quickPlaybackSpeedBarEntries.value.map((option) => ({
-    id: option.id,
-    speed: option.speed,
-    name: option.name,
-  }))
 }
 
 const quickPlaybackSpeedIds = computed(() => quickPlaybackSpeedBarEntries.value.map(({ id }) => id))
@@ -1786,8 +1353,8 @@ const quickPlaybackSpeedReorderStatus = ref('')
  * @returns {Promise<boolean>}
  */
 function saveQuickPlaybackSpeedOrder(ids) {
-  return saveQuickPlaybackSpeedBarOptions(getEditableQuickPlaybackSpeedBarOptions()
-    .sort((left, right) => ids.indexOf(left.id) - ids.indexOf(right.id)))
+  return saveQuickPlaybackSpeedBarEntries(quickPlaybackSpeedBarEntries.value
+    .toSorted((left, right) => ids.indexOf(left.id) - ids.indexOf(right.id)))
 }
 
 /**
@@ -1843,16 +1410,8 @@ const SCREENSHOT_FORMAT_NAMES = ['PNG', 'JPEG', 'WebP', 'JPEG XL']
 const SCREENSHOT_FORMAT_VALUES = ['png', 'jpeg', 'webp', 'jxl']
 const SCREENSHOT_FORMAT_GROUPS = ['legacy', 'legacy', 'modern', 'modern']
 
-/** @type {import('vue').ComputedRef<'png' | 'jpeg' | 'webp' | 'jxl'>} */
-const screenshotFormat = computed(() => store.getters.getScreenshotFormat)
-
-/**
- * @param {'png' | 'jpeg' | 'webp' | 'jxl'} format
- */
-async function handleUpdateScreenshotFormat(format) {
-  await store.dispatch('updateScreenshotFormat', format)
-  getScreenshotFilenameExample(screenshotFilenamePattern.value)
-}
+/** @type {import('vue').WritableComputedRef<'png' | 'jpeg' | 'webp' | 'jxl'>} */
+const screenshotFormat = useSetting('screenshotFormat')
 
 const screenshotModeNames = computed(() => [
   t('Settings.Player Settings.Screenshot.Modes.Ask Path'),
@@ -1870,17 +1429,8 @@ const screenshotModeValues = computed(() => [
   'clipboard'
 ])
 
-/** @type {import('vue').ComputedRef<'prompt_folder' | 'default_folder' | 'clipboard'>} */
-const screenshotMode = computed(() => store.getters.getScreenshotMode)
-
-/**
- * @param {'prompt_folder' | 'default_folder' | 'clipboard'} mode
- */
-async function handleUpdateScreenshotMode(mode) {
-  await store.dispatch('updateScreenshotMode', mode)
-}
-
-const screenshotQuality = useSetting('screenshotQuality')
+/** @type {import('vue').WritableComputedRef<'prompt_folder' | 'default_folder' | 'clipboard'>} */
+const screenshotMode = useSetting('screenshotMode')
 
 /** @type {import('vue').ComputedRef<string>} */
 const screenshotFolder = computed(() => store.getters.getScreenshotFolderPath)
@@ -1913,7 +1463,7 @@ async function handleScreenshotFilenamePatternChanged(input) {
 const screenshotFilenameExample = ref('')
 
 // Also covers store-side changes, such as a reset or a synced pattern.
-watch(screenshotFilenamePattern, (pattern) => {
+watch([screenshotFilenamePattern, screenshotFormat], ([pattern]) => {
   getScreenshotFilenameExample(pattern)
 }, { immediate: true })
 

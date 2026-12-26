@@ -385,4 +385,5 @@ function handleAuxClick(entry, event) {
 }
 </script>
 
+<style scoped src="./notificationRow.css" />
 <style scoped src="./FtNotificationList.css" />

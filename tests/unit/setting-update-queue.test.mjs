@@ -199,16 +199,19 @@ test('generated setting updaters report whether the write was saved and save eve
   }
 })
 
-test('a setting shows the value saved before a newer change that failed to save', async () => {
+test('a setting shows the saved value after its newest change failed to save', async () => {
+  const saved = new Map()
   const started = Promise.withResolvers()
   const release = Promise.withResolvers()
   const { default: { actions, mutations }, state } = await loadSettings({
     saveSettingEdit: (commit, id, save) => save(),
     DBSettingHandlers: {
+      findValue: async id => saved.get(id),
       upsert: async (id, value) => {
         started.resolve()
         await release.promise
         if (value === 'compact') throw new Error('disk full')
+        saved.set(id, value)
       },
     },
     console: { error () {} },

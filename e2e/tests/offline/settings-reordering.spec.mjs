@@ -193,7 +193,7 @@ test.describe('in-place settings reordering', { tag: '@scale' }, () => {
 for (const cancellation of ['pointercancel', 'resize']) {
   test(`cancels a navigation drag on ${cancellation}`, async ({ app, page }) => {
     await openInterfaceCustomizer(page, 'navigation')
-    const rows = page.locator('.selectedItem')
+    const rows = page.locator('.selectedAction')
     const ids = () => rows.evaluateAll(elements => elements.map(element => element.dataset.navigationItemId))
     const original = await ids()
     const handle = rows.first().locator('.dragHandle')
@@ -216,7 +216,7 @@ for (const cancellation of ['pointercancel', 'resize']) {
     }
     await page.mouse.up()
     await expect.poll(ids).toEqual(original)
-    await expect(page.locator('.selectedItem.dragging')).toHaveCount(0)
+    await expect(page.locator('.selectedAction.dragging')).toHaveCount(0)
     await expect.poll(() => rows.evaluateAll(elements => elements.every(element => getComputedStyle(element).transform === 'none'))).toBe(true)
   })
 }
@@ -253,7 +253,7 @@ test.describe('reorder edge scrolling', () => {
   test('scrolls while holding a row near the edge without extending the content range', async ({ app, page }) => {
     await setWindowSize(app, page, { width: 800, height: 600 })
     await openInterfaceCustomizer(page, 'navigation')
-    const rows = page.locator('.selectedItem')
+    const rows = page.locator('.selectedAction')
     const original = await rows.evaluateAll(elements => elements.map(element => element.dataset.navigationItemId))
     const scroller = page.locator('.customizerEditorScroll')
     await scroller.evaluate(element => { element.scrollTop = 0 })
@@ -267,7 +267,7 @@ test.describe('reorder edge scrolling', () => {
     expect(await scroller.evaluate(element => element.scrollHeight)).toBe(scrollHeight)
     await page.mouse.up()
     await expect.poll(() => rows.evaluateAll(elements => elements.map(element => element.dataset.navigationItemId))).not.toEqual(original)
-    await expect(page.locator('.selectedItem.dragging')).toHaveCount(0)
+    await expect(page.locator('.selectedAction.dragging')).toHaveCount(0)
     expect(await scroller.evaluate(element => element.scrollHeight)).toBe(scrollHeight)
   })
 })

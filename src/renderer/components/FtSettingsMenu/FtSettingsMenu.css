@@ -96,26 +96,6 @@
   align-items: center;
 }
 
-/* Each category has its own hue: a pastel circle with a stronger icon of the
-   same hue. Where light-dark() or relative colors are missing, the circle
-   tints the text color instead. */
-.titleIcon {
-  inline-size: calc(24px + 12px * var(--ui-density));
-  block-size: calc(24px + 12px * var(--ui-density));
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: inherit;
-  background: color-mix(in srgb, currentcolor 12%, transparent);
-}
-
-@supports (color: light-dark(oklch(50% 0.1 0), red)) {
-  .titleIcon {
-    color: light-dark(oklch(46% 0.15 var(--settings-icon-hue, 0)), oklch(88% 0.09 var(--settings-icon-hue, 0)));
-    background: light-dark(oklch(91% 0.06 var(--settings-icon-hue, 0)), oklch(36% 0.07 var(--settings-icon-hue, 0)));
-  }
-}
-
 /* The selected tile's circle keeps its category's hue, filled more strongly
    so it stands out from the accent-tinted tile. Without light-dark(), it takes
    the solid accent. */
@@ -129,11 +109,6 @@
     color: light-dark(oklch(98% 0.02 var(--settings-icon-hue, 0)), oklch(24% 0.08 var(--settings-icon-hue, 0)));
     background: light-dark(oklch(52% 0.17 var(--settings-icon-hue, 0)), oklch(80% 0.13 var(--settings-icon-hue, 0)));
   }
-}
-
-.titleIcon > svg {
-  inline-size: 18px;
-  block-size: 18px;
 }
 
 .titleText {
@@ -163,7 +138,7 @@
     block-size: calc(28px + 12px * var(--ui-density));
   }
 
-  .titleIcon > svg {
+  .titleIcon > :deep(svg) {
     inline-size: 20px;
     block-size: 20px;
   }
