@@ -173,6 +173,64 @@
   block-size: var(--phone-touch-target, 48px);
 }
 
+/* Material 3 input chips, filled like the selected chips of the filters dialog */
+.activeFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 0 16px;
+
+  /* In line with the thumbnails, which the results inset */
+  margin-inline: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.activeFilter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-block-size: 32px;
+  padding-block: 5px;
+  padding-inline: 12px 8px;
+  border: 0;
+  border-radius: var(--shape-corner-medium);
+  background-color: var(--selected-container-color);
+  color: var(--on-selected-container-color);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: start;
+  transition: background-color var(--motion-fast-effects);
+}
+
+.activeFilter:hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, var(--selected-container-color));
+}
+
+.activeFilter:active {
+  background-color: color-mix(in srgb, var(--primary-text-color) 12%, var(--selected-container-color));
+}
+
+.activeFilter:focus-visible {
+  outline: var(--focus-border-width) solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* FtIcon draws its glyph at 1em, so the font size sets the icon size. */
+.activeFilterIcon {
+  flex: none;
+  font-size: 18px;
+}
+
+@media (any-pointer: coarse), (width <= 680px) {
+  .activeFilter {
+    min-block-size: 40px;
+  }
+}
+
 /* As wide as the header that hides the search bar behind a button or its text */
 @container route (inline-size <= 680px) {
   .searchFiltersButton {

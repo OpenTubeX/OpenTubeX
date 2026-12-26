@@ -1,4 +1,5 @@
 import { searchDurationMinutes } from '../../platforms/searchFilters.js'
+import { getSearchTypes } from '../../searchSettings.js'
 
 /**
  * The names of the search filters of YouTube and the other platforms, by their
@@ -65,6 +66,24 @@ export function getSearchDurationLabel(duration, t, locale) {
   const format = new Intl.NumberFormat([locale, 'en'], { style: 'unit', unit: 'minute', unitDisplay: 'long' })
   if (minutes.min === undefined) return `< ${format.format(minutes.max)}`
   return minutes.max === undefined ? `> ${format.format(minutes.min)}` : format.formatRange(minutes.min, minutes.max)
+}
+
+/**
+ * The filters that a search has, which its platform isn't, with their names.
+ * @param {import('../../searchSettings.js').SearchSettings} settings
+ * @param {ReturnType<typeof getSearchFilterLabels>} labels
+ * @param {(key: string) => string} t
+ * @param {string} locale
+ * @returns {{ name: 'prioritize' | 'time' | 'type' | 'duration' | 'features', value: string, label: string }[]}
+ */
+export function getActiveSearchFilters({ platform, prioritize, time, type, duration, features }, labels, t, locale) {
+  return [
+    { name: 'prioritize', value: prioritize, label: prioritize !== 'relevance' && labels.prioritize[prioritize] },
+    { name: 'time', value: time, label: labels.time[time] },
+    { name: 'type', value: type, label: type !== getSearchTypes(platform)[0] && labels.type[type] },
+    { name: 'duration', value: duration, label: duration !== '' && getSearchDurationLabel(duration, t, locale) },
+    ...features.map(feature => ({ name: 'features', value: feature, label: labels.features[feature] ?? feature })),
+  ].filter(({ label }) => label)
 }
 
 export const SEARCH_TYPE_ICONS = {
