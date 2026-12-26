@@ -855,13 +855,6 @@ function runApp() {
     await appIcon.set(dataUrl)
   })
 
-  asyncFs.rm(path.join(userDataPath, 'voice_over_translation_cache'), {
-    force: true,
-    recursive: true
-  }).catch(error => {
-    console.error('Failed to remove the obsolete voice-over translation cache:', error)
-  })
-
   function broadcastLiveReminderUpdate(videoId, scheduled) {
     sendToAppWindows(IpcChannels.LIVE_REMINDER_UPDATED, videoId, scheduled)
   }
