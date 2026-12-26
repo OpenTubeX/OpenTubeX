@@ -30,6 +30,7 @@ import {
 import { parseLocalShortLinkedVideo } from '../player/shorts'
 import { getPaidPromotionDurationMs } from '../player/paidPromotion'
 import { classifyMusicMediaType, MUSIC_MEDIA_TYPE } from '../player/musicMediaType'
+import { isMusicCategory } from '../liveMusic.js'
 import { getLocalPremiereState } from '../premiere'
 import { getAndroidLiveDashManifestUrl, getAndroidLiveHlsManifestUrl, getLiveDvrEnabled } from '../player/liveManifest'
 import { shouldHideMembersOnlyContent } from '../restricted-playback'
@@ -1150,6 +1151,8 @@ function rememberVisionOsStreams(videoId, request) {
  * @returns {Promise<VisionOsStreams | null>}
  */
 function getVisionOsStreams(videoId, previewSignal) {
+  // The response lacks the category, which tells whether the default speed applies
+  if (!previewSignal && Number(store.getters.getDefaultPlayback) !== 1) isMusicCategory(videoId, getLocalVideoCategory)
   const cache = visionOsStreamsCache
   const cached = cache.get(videoId)
   if (cached && Date.now() - cached.startedAt < VISIONOS_STREAMS_REUSE_MS && isVisionOsStreamsEnabled(videoId)) {

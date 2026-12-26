@@ -70,6 +70,7 @@ export function usePlaybackRate({
   let playbackRateUserSet = normalizePlaybackRate(props.playerHandoffState?.playbackRate) !== null
   let musicPlaybackRateToastShown = false
   let pendingMusicPlaybackRateToast = false
+  let playbackStarted = false
 
   /** @type {Map<string, ReturnType<typeof setTimeout>>} */
   const temporaryPlaybackRateHoldTimeouts = new Map()
@@ -136,16 +137,12 @@ export function usePlaybackRate({
     return defaultPlaybackRate.value
   }
 
-  /**
-   * @param {number|null} unforcedPlaybackRate
-   */
-  function showMusicPlaybackRateToast(unforcedPlaybackRate) {
+  function showMusicPlaybackRateToast() {
     if (
       musicPlaybackRateToastShown ||
       playbackRateUserSet ||
       !isMusicVideoDetected.value ||
-      unforcedPlaybackRate === null ||
-      Math.abs(unforcedPlaybackRate - NORMAL_PLAYBACK_RATE) < 0.01
+      Math.abs(getUnforcedPlaybackRate() - NORMAL_PLAYBACK_RATE) < 0.01
     ) {
       return
     }
@@ -153,6 +150,14 @@ export function usePlaybackRate({
     // Defer the toast until the video is actually played in this tab, so it
     // doesn't pop up in whatever tab happened to be open when the video loaded.
     pendingMusicPlaybackRateToast = true
+    // Music can also be detected only after playback started
+    if (playbackStarted && !video.value?.paused) flushPendingMusicPlaybackRateToast()
+  }
+
+  /** Call when the video plays, once it may play in this tab. */
+  function handlePlaybackStarted() {
+    playbackStarted = true
+    flushPendingMusicPlaybackRateToast()
   }
 
   function flushPendingMusicPlaybackRateToast() {
@@ -409,8 +414,6 @@ export function usePlaybackRate({
   )
 
   watch(shouldUseNormalPlaybackRateByDefault, (shouldUseNormalPlaybackRate) => {
-    const unforcedPlaybackRate = getCurrentPlaybackRate()
-
     if (video.value) {
       video.value.defaultPlaybackRate = getDefaultPlaybackRateForVideo()
     }
@@ -420,7 +423,7 @@ export function usePlaybackRate({
     }
 
     queuePlaybackRateRestore(NORMAL_PLAYBACK_RATE)
-    showMusicPlaybackRateToast(unforcedPlaybackRate)
+    showMusicPlaybackRateToast()
 
     const player = getPlayer()
     if (!hasLoaded.value || !player || !video.value) {
@@ -584,12 +587,10 @@ export function usePlaybackRate({
   return {
     showTemporaryPlaybackRateIndicator,
     temporaryPlaybackRateIndicatorMessage,
-    isMusicVideoDetected,
     getDefaultPlaybackRateForVideo,
     getInitialPlaybackRate,
-    getUnforcedPlaybackRate,
     showMusicPlaybackRateToast,
-    flushPendingMusicPlaybackRateToast,
+    handlePlaybackStarted,
     getCurrentPlaybackRate,
     getPlaybackRateToRestore,
     isPlaybackRateRestoreQueued,
