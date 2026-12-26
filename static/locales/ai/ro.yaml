@@ -1875,6 +1875,8 @@ Settings:
     Import backup formats: "Formate acceptate: OpenTubeX (.zip), copie de rezervă NewPipe (.zip)"
     Feeds Skipped: Podcasturile și alte fluxuri au fost omise. Pentru a le urmări, activează fluxurile RSS în Abonamente › Fluxuri RSS, apoi importă fișierul acolo.
   Sync Settings:
+    Deletion Interrupted: "Ștergerea a fost întreruptă înainte ca serverul să răspundă. Este posibil ca contul dvs. să fie deja șters. Verificați conexiunea și încercați din nou."
+    Separate profiles not supported: "Această versiune a serverului nu acceptă sincronizarea profilurilor separate. Datele lor rămân pe acest dispozitiv."
     Saved Privacy Key Login Hint: "Acest dispozitiv are încă cheia de confidențialitate pentru acest cont, așa că poți lăsa necompletată fraza de acces pentru confidențialitate."
     Pairing Unavailable: "Asocierea cu alt dispozitiv necesită un server de sincronizare cu o adresă https:// care acceptă asocierea securizată."
     Saved Privacy Key Rejected: "Cheia de confidențialitate salvată pe acest dispozitiv nu mai deblochează datele sincronizate. Introdu fraza de acces pentru confidențialitate."

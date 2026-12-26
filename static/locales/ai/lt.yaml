@@ -2128,6 +2128,8 @@ Settings:
     Import backup formats: "Palaikomi formatai: OpenTubeX (.zip), NewPipe atsarginė kopija (.zip)"
     Feeds Skipped: Tinklalaidės ir kiti sklaidos kanalai praleisti. Norėdami juos sekti, įjunkite RSS sklaidos kanalus skiltyje „Prenumeratos › RSS sklaidos kanalai“ ir ten importuokite failą.
   Sync Settings:
+    Deletion Interrupted: "Ištrynimas nutrūko dar serveriui neatsakius. Jūsų paskyra jau gali būti ištrinta. Patikrinkite ryšį ir bandykite dar kartą."
+    Separate profiles not supported: "Ši serverio versija nepalaiko atskirų profilių sinchronizavimo. Jų duomenys lieka šiame įrenginyje."
     Saved Privacy Key Login Hint: "Šiame įrenginyje vis dar yra šios paskyros privatumo raktas, todėl privatumo slaptafrazės laukelį galite palikti tuščią."
     Pairing Unavailable: "Susiejimui su kitu įrenginiu reikia sinchronizavimo serverio su https:// adresu, kuris palaiko saugų susiejimą."
     Saved Privacy Key Rejected: "Šiame įrenginyje išsaugotas privatumo raktas nebeatrakina sinchronizuotų duomenų. Įveskite savo privatumo slaptafrazę."

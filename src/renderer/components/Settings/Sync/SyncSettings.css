@@ -120,7 +120,7 @@
 }
 
 .privacyWarning {
-  color: var(--error-color, #c62828);
+  color: var(--error-text-color);
   font-weight: 600;
 }
 
@@ -130,7 +130,7 @@
 }
 
 .error {
-  color: var(--error-color, #c62828);
+  color: var(--error-text-color);
   overflow-wrap: anywhere;
 }
 

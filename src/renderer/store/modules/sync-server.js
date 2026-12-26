@@ -335,6 +335,19 @@ function assertAccountUnchanged(savedToken, previousToken) {
 }
 
 /**
+ * Throws when another window signed in while a prompt asked to delete this
+ * account. Another server must not get its password, and a new account can have
+ * the same name as one that an interrupted attempt already deleted.
+ * @param {{ syncServerUrl: string, syncServerUsername: string, syncServerToken: string }} settings
+ * @param {{ url: string, username: string, token: string }} account the account the prompt was opened for
+ */
+function assertConfirmedAccount({ syncServerUrl, syncServerUsername, syncServerToken }, account) {
+  if (syncServerUrl !== account.url || syncServerUsername !== account.username || syncServerToken !== account.token) {
+    throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
+  }
+}
+
+/**
  * Clears a signed-in account's token before a sign-in replaces its fields, so
  * that a failed save never pairs the new account's reset baselines with it.
  * @param {Function} dispatch
@@ -1604,25 +1617,32 @@ async function runSync(context, { allowDataLoss = false, notifyDataLoss = true, 
           ...uploadCollections,
           ...compatibilityCollections,
         ]))
+        const revisions = new Map(manifest.collections.map(entry => [entry.collection, entry.revision]))
+        const manifestRevisionOf = collection => revisions.get(remoteName(collection)) ?? 0
         // A cursor also changes for our own uploads and device messages. Avoid
         // merging every collection again when its revision is already cached.
         if (remoteOnly && context.state.syncServerStatus !== 'error' && !manifest.legacy_data && !legacyEncrypted?.payload &&
             !(capabilities.sync_deletions === 1 && unsentSyncDeletionMarks.read(deletionMarksAccount).length > 0) &&
             downloadCollections.every(collection => collectionCache.isSynced(
-              remoteName(collection), manifest.collections.find(entry => entry.collection === remoteName(collection))?.revision ?? 0
+              remoteName(collection), manifestRevisionOf(collection)
             ))) return { unchanged: true }
+        // Servers only append changes once every session has read a collection
+        // with `since`, so a session reads the missing ones when it has no other.
+        const skipsMissing = downloadCollections.some(collection => manifestRevisionOf(collection) > 0)
         const document = createEmptySyncDocument()
         // Legacy speeds are read for migration into settings, never uploaded.
         document.playbackSpeeds = legacy.playbackSpeeds ?? []
         const original = {}
         const entries = await Promise.all(downloadCollections.map(async collection => {
           const name = remoteName(collection)
-          const manifestRevision = manifest.collections.find(entry => entry.collection === name)?.revision ?? 0
+          const manifestRevision = manifestRevisionOf(collection)
           const known = !manifest.legacy_data && !legacyEncrypted?.payload
             ? collectionCache.latest(name)
             : null
           let remote = known?.revision === manifestRevision ? known : null
-          if (!remote) {
+          if (!remote && manifestRevision === 0 && skipsMissing) {
+            remote = { revision: 0, data: undefined }
+          } else if (!remote) {
             startProgress('download')
             // An older cached revision lets the server send only later changes.
             remote = await readSyncCollection(
@@ -3035,13 +3055,16 @@ const actions = {
     }
   },
 
-  async deleteSyncServerAccount({ commit, dispatch, rootState }, password) {
-    if (!rootState.settings.syncServerToken) {
+  /** Resolves to null when the request was cancelled, and the server may or may not have deleted the account. */
+  async deleteSyncServerAccount({ commit, dispatch, rootState }, { password, account }) {
+    const token = rootState.settings.syncServerToken
+    if (!token) {
       throw new Error('Connect to a sync server first')
     }
     if (!password) {
       throw new Error('Password is required')
     }
+    assertConfirmedAccount(rootState.settings, account)
 
     commit('setSyncServerStatus', 'syncing')
     commit('setSyncServerProgress', null)
@@ -3049,13 +3072,16 @@ const actions = {
     await dispatch('stopSyncServerAutoSync')
 
     try {
-      const { syncServerUrl: url, syncServerToken: token, syncServerUsername: username } = rootState.settings
-      const client = trackSyncClient(new SyncServerClient(url, token))
+      const client = trackSyncClient(new SyncServerClient(account.url, token))
       try {
-        await client.deleteAccount(password)
-        assertSyncEnabled(rootState, client)
+        try {
+          await client.deleteAccount(password)
+        } catch (error) {
+          // An earlier attempt whose answer was lost can have deleted it
+          if (!isAccountDeletedError(error)) throw error
+        }
         // Another window signed in since keeps its account.
-        if (!await dispatch('disconnectSyncServer', { token, account: { url, username }, deleted: true })) {
+        if (!await dispatch('disconnectSyncServer', { token, account, deleted: true })) {
           commit('setSyncServerStatus', 'idle')
         }
       } finally {
@@ -3074,13 +3100,15 @@ const actions = {
     }
   },
 
-  async deleteSyncServerOidcAccount({ commit, dispatch, rootState }) {
-    if (!rootState.settings.syncServerToken) {
+  /** Resolves to null when checking the outcome was cancelled, like `deleteSyncServerAccount`. */
+  async deleteSyncServerOidcAccount({ commit, dispatch, rootState }, account) {
+    const token = rootState.settings.syncServerToken
+    if (!token) {
       throw new Error('Connect to a sync server first')
     }
+    assertConfirmedAccount(rootState.settings, account)
 
-    const { syncServerUrl: url, syncServerToken: token, syncServerUsername: username } = rootState.settings
-    let client = trackSyncClient(new SyncServerClient(url, token))
+    let client = trackSyncClient(new SyncServerClient(account.url, token))
     const state = createSyncServerOidcState()
     let authorizationUrl
     let checksState
@@ -3096,18 +3124,18 @@ const actions = {
     // account. A 401 only means the session ended, for example because another
     // device signed this one out. A sync may have noticed the deletion first
     // and expired the session, which keeps the account's saved state.
-    client = trackSyncClient(new SyncServerClient(url, token))
+    client = trackSyncClient(new SyncServerClient(account.url, token))
     try {
       try {
         await (await client.supportsAccountSessions()
           ? client.getAccountSessions()
           : client.getSubscriptions())
       } catch (error) {
+        if (error instanceof SyncServerCancelledError) return null
         if (!isAccountDeletedError(error)) throw error
-        assertSyncEnabled(rootState, client)
         const { syncServerUrl, syncServerUsername } = rootState.settings
-        if (syncServerUrl === url && syncServerUsername === username) {
-          await dispatch('disconnectSyncServer', { token, account: { url, username }, deleted: true })
+        if (syncServerUrl === account.url && syncServerUsername === account.username) {
+          await dispatch('disconnectSyncServer', { token, account, deleted: true })
         }
         return
       }

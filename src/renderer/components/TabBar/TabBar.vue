@@ -192,6 +192,7 @@ import { removeLegacyTabAvatar } from '../../helpers/channelThumbnailStorage'
 import { cacheTabAvatar } from '../../helpers/tabAvatar'
 import { getPlatformPageLink } from '../../helpers/platformPageLinks'
 import { computeReorderOffsets } from '../../helpers/reorderOffsets'
+import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { clampOverlayScrollLeft, clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import SortableTab from './SortableTab.vue'
 import { AUTO_SCROLL_EDGE, createEdgeAutoScroll, edgeScrollSpeed } from '../../helpers/edgeAutoScroll'
@@ -1183,7 +1184,7 @@ function handleDragPointerUp() {
     if (pendingReorder) {
       commitReorder(pendingReorder)
     }
-  }, SETTLE_DURATION_MS)
+  }, SETTLE_DURATION_MS / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed))
 
   dragSession = null
 }
@@ -1316,7 +1317,7 @@ function handleDragPointerCancel() {
       settleTimeoutId = null
       isSettling.value = false
       settlingTabIds.value = new Set()
-    }, SETTLE_DURATION_MS)
+    }, SETTLE_DURATION_MS / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed))
   }
 
   dragSession = null
@@ -1729,6 +1730,10 @@ onMounted(() => {
   })
 })
 
+// A reload ends the animation a dropped tab waits for.
+const commitDroppedTabs = () => finishSettle(false)
+window.addEventListener('pagehide', commitDroppedTabs)
+
 onUnmounted(() => {
   if (isElectron) {
     document.removeEventListener('pointerdown', handleContextMenuPointerDown, true)
@@ -1741,6 +1746,7 @@ onUnmounted(() => {
   }
 
   cleanupDragListeners()
+  window.removeEventListener('pagehide', commitDroppedTabs)
   if (settleTimeoutId != null) {
     clearTimeout(settleTimeoutId)
     settleTimeoutId = null

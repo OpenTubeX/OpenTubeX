@@ -1794,7 +1794,7 @@ async function saveStateInRouter(query) {
 }
 
 watch(activeProfileId, () => {
-  query.value = ''
+  if (query.value !== '') handleQueryChange('')
 })
 
 // region created

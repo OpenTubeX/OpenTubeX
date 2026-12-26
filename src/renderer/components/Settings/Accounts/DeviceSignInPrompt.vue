@@ -229,7 +229,7 @@ onBeforeUnmount(() => attempt?.abort())
 }
 
 .signInError {
-  color: var(--error-color, #c62828);
+  color: var(--error-text-color);
   overflow-wrap: anywhere;
 }
 </style>

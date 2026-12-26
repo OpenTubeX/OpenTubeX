@@ -1828,6 +1828,8 @@ Settings:
     Import backup formats: "Formatos suportados: OpenTubeX (.zip), backup do NewPipe (.zip)"
     Feeds Skipped: Os podcasts e outros feeds foram ignorados. Para segui-los, ative os feeds RSS em Inscrições › Feeds RSS e depois importe o arquivo lá.
   Sync Settings:
+    Deletion Interrupted: "A exclusão foi interrompida antes de o servidor responder. Sua conta talvez já tenha sido excluída. Verifique sua conexão e tente novamente."
+    Separate profiles not supported: "Esta versão do servidor não suporta a sincronização de perfis separados. Os dados deles ficam neste dispositivo."
     Saved Privacy Key Login Hint: "Este dispositivo ainda tem a chave de privacidade desta conta, então você pode deixar a frase secreta de privacidade em branco."
     Pairing Unavailable: "Parear com outro dispositivo requer um servidor de sincronização com um endereço https:// que ofereça suporte a pareamento seguro."
     Saved Privacy Key Rejected: "A chave de privacidade salva neste dispositivo não desbloqueia mais os dados sincronizados. Digite sua frase secreta de privacidade."

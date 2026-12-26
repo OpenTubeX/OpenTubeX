@@ -22,29 +22,41 @@ export function decode(value) {
 }
 
 /**
- * @param {string} videoId
- * @returns {string | undefined}
+ * Reads the saved feeds and playlists once for all videos.
+ * @param {string[]} videoIds
+ * @returns {Map<string, string>} titles by video ID
  */
-function findSavedVideoTitle(videoId) {
-  const watchedTitle = store.getters.getHistoryCacheById[videoId]?.title
-  if (watchedTitle) return watchedTitle
+function findSavedVideoTitles(videoIds) {
+  const titles = new Map()
+  const missing = new Set(videoIds)
+  /** @param {string} videoId @param {string | undefined} title */
+  const addTitle = (videoId, title) => {
+    if (title && missing.delete(videoId)) titles.set(videoId, title)
+  }
+  for (const videoId of videoIds) addTitle(videoId, store.getters.getHistoryCacheById[videoId]?.title)
+  if (missing.size === 0) return titles
 
   // Feeds and playlists replace their video lists, so this follows the lists
   // without tracking the thousands of videos in them.
   const { videoCache, shortsCache, liveCache } = store.state.subscriptionCache
   for (const cache of [videoCache, shortsCache, liveCache]) {
     for (const entry of Object.values(cache)) {
-      const title = toRaw(entry?.videos)?.find(video => video.videoId === videoId)?.title
-      if (title) return title
+      for (const video of toRaw(entry?.videos) ?? []) {
+        addTitle(video.videoId, video.title)
+        if (missing.size === 0) return titles
+      }
     }
   }
 
   // Metadata repairs edit saved videos in place
   store.getters.getPlaylistMetadataVersion // eslint-disable-line no-unused-expressions
   for (const playlist of store.getters.getAllPlaylists) {
-    const title = toRaw(playlist.videos)?.find(video => video.videoId === videoId)?.title
-    if (title) return title
+    for (const video of toRaw(playlist.videos) ?? []) {
+      addTitle(video.videoId, video.title)
+      if (missing.size === 0) return titles
+    }
   }
+  return titles
 }
 
 /**
@@ -84,9 +96,10 @@ async function fetchChannelName(channelId, usesInvidious, signal) {
  * contacting a backend.
  * @param {string} path
  * @param {Record<string, unknown>} query
+ * @param {Map<string, string>} [videoTitles] the saved titles of videos, if already looked up
  * @returns {string | undefined}
  */
-export function findSavedTitle(path, query) {
+export function findSavedTitle(path, query, videoTitles = undefined) {
   if (path === '/external-media') {
     // Like the page before its media loads
     return URL.parse(String(query.url ?? ''))?.hostname || undefined
@@ -99,7 +112,7 @@ export function findSavedTitle(path, query) {
   const id = encodedId && decode(encodedId)
   switch (type) {
     case 'watch':
-      return findSavedVideoTitle(id)
+      return (videoTitles ?? findSavedVideoTitles([id])).get(id)
     case 'playlist':
       return query.playlistType === 'user' ? store.getters.getPlaylist(id)?.playlistName : undefined
     case 'channel':
@@ -218,10 +231,17 @@ export function titleUnloadedTabsFromSavedData() {
     // come from, such as feed caches that a refresh fills in later. Covers tabs
     // whose lookup is pending too, so that data loading after that lookup
     // failed still titles them.
-    () => store.getters.getTabs.filter(showsPlaceholder).map(tab => {
-      const { path, query } = tab.route
-      return [tab.id, findSavedTitle(path, query ?? {}) ?? getFallbackTitle(path)]
-    }),
+    () => {
+      const tabs = store.getters.getTabs.filter(showsPlaceholder)
+      const videoTitles = findSavedVideoTitles(tabs.flatMap(({ route }) => {
+        const [, type, id] = ROUTE_PATTERN.exec(route.path) ?? []
+        return type === 'watch' ? [decode(id)] : []
+      }))
+      return tabs.map(tab => {
+        const { path, query } = tab.route
+        return [tab.id, findSavedTitle(path, query ?? {}, videoTitles) ?? getFallbackTitle(path)]
+      })
+    },
     (titles) => {
       for (const [tabId, title] of titles) {
         const tab = store.getters.getTabById(tabId)

@@ -1278,10 +1278,13 @@ for (const action of ['closeTab', 'detachTabForTransfer']) {
     await manager.restoreFromData(saved, { restoreTabLoadState: true })
     presentActive(manager)
 
+    manager.selectedTabIds = ['tab-0', 'tab-1']
     manager[action]('tab-0')
     assert.deepEqual([...manager._deferredStartupTabIds], ['tab-1'])
     manager[action]('tab-1')
     assert.equal(manager._deferredStartupTabIds.size, 0)
+    // Close Tab and Reload Tab act on the selection
+    assert.deepEqual(manager.selectedTabIds, [])
 
     const tab = manager.createTab({ route: '/watch/new', makeActive: false })
     manager.activateTab(tab.id)

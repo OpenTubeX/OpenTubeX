@@ -1875,6 +1875,8 @@ Settings:
     Import backup formats: 支持的格式：OpenTubeX (.zip)、NewPipe 备份 (.zip)
     Feeds Skipped: 已跳过播客和其他订阅源。如需关注它们，请在“订阅 › RSS 订阅源”中开启 RSS 订阅源，然后在那里导入此文件。
   Sync Settings:
+    Deletion Interrupted: "服务器响应前删除操作已中断。您的账户可能已被删除。请检查网络连接后重试。"
+    Separate profiles not supported: "此服务器版本不支持同步独立个人资料。其数据会保留在此设备上。"
     Saved Privacy Key Login Hint: "此设备仍保存着该账户的隐私密钥，因此隐私口令可以留空。"
     Pairing Unavailable: "与其他设备配对需要使用 https:// 地址且支持安全配对的同步服务器。"
     Saved Privacy Key Rejected: "此设备上保存的隐私密钥已无法解锁同步数据。请输入你的隐私口令。"

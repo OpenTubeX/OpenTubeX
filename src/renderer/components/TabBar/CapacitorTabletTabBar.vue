@@ -312,7 +312,10 @@ function handleTabListKeydown(event) {
   let targetIndex
   if (event.key === 'Home') targetIndex = 0
   else if (event.key === 'End') targetIndex = tabIds.length - 1
-  else targetIndex = (currentIndex + (event.key === 'ArrowLeft' ? -1 : 1) + tabIds.length) % tabIds.length
+  else {
+    const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
+    targetIndex = (currentIndex + (back ? -1 : 1) + tabIds.length) % tabIds.length
+  }
 
   const tabId = tabIds[targetIndex]
   if (!tabId) return

@@ -21,6 +21,7 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
   const pageGesture = ref(false)
   const callbacks = new Map()
   let updates = 0
+  const succeeded = []
   let now = 1_000_000
   const scope = effectScope()
   const context = vm.createContext({
@@ -32,6 +33,7 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
     store: { getters: state },
     getSubscriptionsForFeed,
     SUBSCRIPTION_REFRESH_CHANNEL_EVENT: 'channel',
+    FEED_STATUS_SOURCES: { [feed]: { lastRefresh: 'lastRefresh' } },
     useTabContext: () => ({ isTabPresented: visibility }),
     isPageGestureActive: pageGesture,
     onActivated() {},
@@ -42,8 +44,14 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
     clearTimeout: id => callbacks.delete(id)
   })
   vm.runInContext(source, context)
-  scope.run(() => context.useSubscriptionChannelUpdates(feed, () => { updates++; now += publishDuration }, isLargeFeed))
+  const publishRefresh = scope.run(() => context.useSubscriptionChannelUpdates(feed, (refreshSucceeded) => {
+    updates++
+    succeeded.push(refreshSucceeded)
+    now += publishDuration
+  }, isLargeFeed))
   return {
+    publishRefresh,
+    succeeded,
     state,
     visibility,
     pageGesture,
@@ -205,6 +213,29 @@ test('a tab swipe holds back publications until it has settled, then publishes t
     assert.deepEqual(app.delays, [500])
     await app.flush()
     assert.equal(app.updates, 2)
+  } finally { app.scope.stop() }
+})
+
+test('a refresh that ended waits for a swipe and a hidden tab, and is still published as finished then', async () => {
+  const app = setup(40, false)
+  try {
+    app.pageGesture.value = true
+    await nextTick()
+    assert.equal(app.publishRefresh(true), false)
+    app.visibility.value = true
+    await nextTick()
+    await app.flush()
+    assert.deepEqual(app.succeeded, [])
+
+    app.pageGesture.value = false
+    await nextTick()
+    await app.flush()
+    assert.deepEqual(app.succeeded, [true])
+    // Later channel updates belong to no finished refresh.
+    await app.channel()
+    await app.flush()
+    assert.deepEqual(app.succeeded, [true, false])
+    assert.equal(app.publishRefresh(true), true)
   } finally { app.scope.stop() }
 })
 
