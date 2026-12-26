@@ -46,10 +46,7 @@ public class BackgroundSyncPlugin extends Plugin {
             if (plugin == null && beforeNotifications) plugin = hidden.get();
             if (plugin == null || !plugin.hasListeners("sync")) return null;
             String id = BackgroundSync.begin(context);
-            JSObject data = new JSObject();
-            data.put("id", id);
-            data.put("beforeNotifications", beforeNotifications);
-            plugin.notifyListeners("sync", data);
+            plugin.notifyListeners("sync", new JSObject().put("id", id).put("beforeNotifications", beforeNotifications));
             return id;
         }
     }

@@ -16,10 +16,10 @@ final class SabrRequestRegistry {
     );
 
     static final class PreparedRequest {
-        private final String id;
-        private final URL url;
-        private final byte[] body;
-        private final Map<String, String> headers;
+        final String id;
+        final URL url;
+        final byte[] body;
+        final Map<String, String> headers;
         private final long expiresAtMs;
         private boolean consumed;
         private boolean cancelled;
@@ -38,39 +38,19 @@ final class SabrRequestRegistry {
             this.headers = Map.copyOf(headers);
             this.expiresAtMs = expiresAtMs;
         }
-
-        String id() {
-            return id;
-        }
-
-        URL url() {
-            return url;
-        }
-
-        byte[] body() {
-            return body;
-        }
-
-        Map<String, String> headers() {
-            return headers;
-        }
     }
 
     private final LongSupplier clock;
     private final long ttlMs;
     private final Map<String, PreparedRequest> requests = new HashMap<>();
 
-    private SabrRequestRegistry(LongSupplier clock, long ttlMs) {
+    SabrRequestRegistry(LongSupplier clock, long ttlMs) {
         this.clock = clock;
         this.ttlMs = ttlMs;
     }
 
     static SabrRequestRegistry shared() {
         return SHARED;
-    }
-
-    static SabrRequestRegistry forTests(LongSupplier clock, long ttlMs) {
-        return new SabrRequestRegistry(clock, ttlMs);
     }
 
     static boolean isAllowedUrl(URL url) {
