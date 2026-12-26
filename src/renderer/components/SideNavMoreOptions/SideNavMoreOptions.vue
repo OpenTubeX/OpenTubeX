@@ -131,7 +131,7 @@
                     :aria-label="$t('User Playlists.Reorder Hint')"
                     :title="$t('User Playlists.Reorder Hint')"
                     aria-keyshortcuts="ArrowUp ArrowDown"
-                    @keydown="movePinnedWithKeyboard($event, group, item.id)"
+                    @keydown="reorderWithKeyboard($event, item.id, group.items.map(({ id }) => id), (id, order) => emit('move-pinned', group.id, id, order))"
                   >
                     <FtIcon
                       :icon="['fas', 'grip']"
@@ -157,6 +157,7 @@ import FtBottomSheet from '../FtBottomSheet/FtBottomSheet.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import NavLabel from '../SideNav/NavLabel.vue'
 import { useGridReorder } from '../../composables/useGridReorder'
+import { reorderWithKeyboard } from '../../helpers/keyboardReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePointerHold } from '../../composables/usePointerHold'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -234,27 +235,6 @@ const { onPointerDown: startPinDrag } = useGridReorder({
     if (group) emit('move-pinned', group.id, id, order)
   },
 })
-
-/**
- * @param {KeyboardEvent} event
- * @param {{ id: string, items: { id: string }[] }} group
- * @param {string} id
- */
-async function movePinnedWithKeyboard(event, group, id) {
-  const offset = { ArrowUp: -1, ArrowDown: 1 }[event.key]
-  if (!offset || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-  event.preventDefault()
-  const order = group.items.map(item => item.id)
-  const index = order.indexOf(id)
-  if (index + offset < 0 || index + offset >= order.length) return
-  order.splice(index, 1)
-  order.splice(index + offset, 0, id)
-  const grip = /** @type {HTMLElement} */ (event.currentTarget)
-  emit('move-pinned', group.id, id, order)
-  // Moving the row in the document drops its focus.
-  await nextTick()
-  if (grip.isConnected && document.activeElement !== grip) grip.focus()
-}
 
 function moveFocus(event) {
   if (!openMoreOptions.value || !sheetRef.value) return

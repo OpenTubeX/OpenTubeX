@@ -93,12 +93,6 @@
   }
 }
 
-:root[data-reduced-motion='reduce'] .settingsWindow.settings-window-enter-active,
-:root[data-reduced-motion='reduce'] .settingsWindow.settings-window-leave-active {
-  animation: none;
-  transition: none;
-}
-
 .settingsWindowHeader {
   --settings-header-button-size: 38px;
   --settings-header-gap: 8px;
@@ -324,7 +318,6 @@
      line, but leaves most of a narrow window to the settings. */
   grid-template-columns: clamp(250px, calc(250px * var(--font-scale)), 35%) minmax(0, 1fr);
   overflow: hidden;
-  background: var(--base-color);
 }
 
 /* The last rows and the scrollbars end above the navigation bar, and inside the
@@ -680,10 +673,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.settingsDownloadsPage {
-  background: var(--base-color);
-}
-
 .settingsKeyboardShortcutPage {
   overflow: hidden;
 }
@@ -794,13 +783,6 @@
     opacity: 0;
     transform: translateX(calc(-28px * var(--horizontal-directionality-coefficient)));
   }
-}
-
-:root[data-reduced-motion='reduce'] .settingsSectionSlideForward,
-:root[data-reduced-motion='reduce'] .settingsSectionSlideBackward,
-:root[data-reduced-motion='reduce'] .settingsCompactSlideForward,
-:root[data-reduced-motion='reduce'] .settingsCompactSlideBackward {
-  animation: none;
 }
 
 /* On its own layer, a moving window is only recomposited instead of

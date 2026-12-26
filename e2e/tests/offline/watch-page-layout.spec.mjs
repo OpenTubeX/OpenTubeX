@@ -151,7 +151,7 @@ test('touch scrolling chains from sidebar chapters to the page (30 chapters)', {
   const panel = page.locator(`${activeTab} .watchVideoChaptersPanel`)
   const chapters = panel.locator('.chaptersWrapper')
   await expect(panel).toBeVisible()
-  await expect(panel).not.toHaveClass(/chapters-panel-enter-active/)
+  await expect(panel).not.toHaveClass(/sidebar-panel-enter-active/)
   await expect(chapters).toHaveCSS('overscroll-behavior-y', 'contain')
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   await expect.poll(() => page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
@@ -649,7 +649,7 @@ test('sidebar chapters resize from their handle and keep the size for later pane
     })
     await expect(panel).toHaveCount(0)
     await view.evaluate(view => { view.showSidebarChapters = true })
-    await expect(panel).not.toHaveClass(/chapters-panel-enter-active/)
+    await expect(panel).not.toHaveClass(/sidebar-panel-enter-active/)
   }
   const panel = page.locator(`${activeTab} .watchVideoChaptersPanel`)
   const chapters = panel.locator('.chaptersWrapper')
@@ -670,7 +670,7 @@ test('sidebar chapters resize from their handle and keep the size for later pane
   }
 
   await setChapters(40)
-  await expect(panel).not.toHaveClass(/chapters-panel-enter-active/)
+  await expect(panel).not.toHaveClass(/sidebar-panel-enter-active/)
   await expect(handle).toBeVisible()
   await expect.poll(async () => Math.abs(await listHeight() - 480)).toBeLessThan(2)
 

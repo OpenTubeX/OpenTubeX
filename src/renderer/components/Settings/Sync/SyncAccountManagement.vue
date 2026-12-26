@@ -120,7 +120,7 @@
             @click="openRenamePrompt(session)"
           />
           <FtIconButton
-            class="sessionAction revokeAction"
+            class="sessionAction"
             :title="t('Settings.Sync Settings.Revoke Session')"
             :icon="['fas', 'trash']"
             :disabled="actionBusy"

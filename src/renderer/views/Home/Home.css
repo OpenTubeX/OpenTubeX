@@ -191,7 +191,6 @@
   margin-block-start: 8px;
 }
 
-.headingIcon,
 .sectionHeading :deep(h2 svg) {
   color: var(--primary-color);
 }

@@ -227,7 +227,7 @@
                 @remove="removeFeeds([feed])"
                 @rename="renameFeed(feed, $event)"
                 @toggle-notifications="setFeedNotifications(feed, $event)"
-                @move-key="moveWithKeyboard($event, feed)"
+                @move-key="reorderWithKeyboard($event, feed.url, shownFeeds.map(item => item.url), moveFeed, { toEnds: true })"
               />
             </FtWindowedListItem>
           </ul>
@@ -269,6 +269,7 @@ import RssHubFeedPrompt from './RssHubFeedPrompt.vue'
 
 import store from '../../../store/index'
 import { useGridReorder } from '../../../composables/useGridReorder'
+import { reorderWithKeyboard } from '../../../helpers/keyboardReorder'
 import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useSortMenu } from '../../../composables/useSortMenu'
@@ -556,34 +557,6 @@ async function moveFeed(url, order) {
     position: position + 1,
     total: shownFeeds.value.length,
   })
-}
-
-const KEYBOARD_MOVES = {
-  ArrowUp: (index) => index - 1,
-  ArrowDown: (index) => index + 1,
-  Home: () => 0,
-  End: (_index, lastIndex) => lastIndex,
-}
-
-/**
- * @param {KeyboardEvent} event
- * @param {import('../../../helpers/rssFeeds').RssFeed} feed
- */
-async function moveWithKeyboard(event, feed) {
-  const move = KEYBOARD_MOVES[event.key]
-  if (!move || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-  event.preventDefault()
-  const order = shownFeeds.value.map(item => item.url)
-  const index = order.indexOf(feed.url)
-  const target = move(index, order.length - 1)
-  if (index === -1 || target === index || target < 0 || target >= order.length) return
-  order.splice(index, 1)
-  order.splice(target, 0, feed.url)
-  const grip = /** @type {HTMLElement} */ (event.currentTarget)
-  moveFeed(feed.url, order)
-  // Moving the row in the document drops its focus
-  await nextTick()
-  if (grip.isConnected && document.activeElement !== grip) grip.focus()
 }
 
 // #endregion reordering

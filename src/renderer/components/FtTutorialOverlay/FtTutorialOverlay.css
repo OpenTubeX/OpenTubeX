@@ -334,8 +334,3 @@
     inset-inline-end: 8px;
   }
 }
-
-:root[data-reduced-motion='reduce'] .tutorialHighlight,
-:root[data-reduced-motion='reduce'] .tutorialProgress span {
-  transition: none;
-}

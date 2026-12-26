@@ -113,8 +113,6 @@
 }
 
 .removeSelected {
-  --button-text-color: var(--destructive-color);
-
   color: var(--destructive-color);
   flex-shrink: 0;
   margin-block: 0;

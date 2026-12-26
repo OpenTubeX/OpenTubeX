@@ -25,7 +25,6 @@
             :key="item.key"
             class="storageBarSegment"
             :class="{ active: item.key === activeChartKey }"
-            :data-chart-segment="item.key"
             :style="{ backgroundColor: item.color, flexGrow: item.bytes }"
             role="img"
             tabindex="0"

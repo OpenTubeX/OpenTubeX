@@ -16,8 +16,7 @@
   aspect-ratio: auto;
 }
 
-:global(.appMobilePlayer .ftVideoPlayer.shortsPlayer .shaka-big-buttons-container),
-:global(.appMobilePlayer .ftVideoPlayer.shortsPlayer .shaka-play-button-container) {
+:global(.appMobilePlayer .ftVideoPlayer.shortsPlayer .shaka-big-buttons-container) {
   display: none;
 }
 

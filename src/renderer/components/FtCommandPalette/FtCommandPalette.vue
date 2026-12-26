@@ -12,7 +12,8 @@
           role="dialog"
           aria-modal="true"
           :aria-label="t('CommandPalette.Title')"
-          @keydown="handleDialogKeydown"
+          @keydown.esc.prevent.stop="close"
+          @keydown.tab="trapTabKey($event, $event.currentTarget)"
         >
           <header class="commandPaletteHeader">
             <label class="commandPaletteSearch">
@@ -43,7 +44,6 @@
               >
             </label>
             <button
-              ref="closeButtonRef"
               type="button"
               class="commandPaletteClose"
               :aria-label="t('Close')"
@@ -193,6 +193,7 @@ import { useI18n } from 'vue-i18n'
 import { filterCommandPaletteCommands, highlightCommandText } from '../../helpers/commandPalette'
 import { createLibraryVideoIndex, createSubscriptionVideoIndex, hasDownloadSearchChanged, isLocalVideoMutation, searchLocalVideosAsync } from '../../helpers/commandPaletteVideos'
 import { findIndexedVideos } from '../../helpers/channelIndex'
+import { trapTabKey } from '../../helpers/focusTrap'
 import { ModalLeaveTransition } from '../../helpers/modalTransition'
 import { restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { getLocalizedShortcut } from '../../helpers/utils'
@@ -227,7 +228,6 @@ const teleportTarget = useFullscreenTeleportTarget(close)
 const query = ref('')
 const selectedIndex = ref(0)
 const inputRef = useTemplateRef('inputRef')
-const closeButtonRef = useTemplateRef('closeButtonRef')
 const resultsRef = useTemplateRef('resultsRef')
 const resultsContentRef = useTemplateRef('resultsContentRef')
 const spacerBeforeRef = useTemplateRef('spacerBeforeRef')
@@ -532,13 +532,6 @@ function moveSelectionByPage(direction) {
   revealSelection()
 }
 
-function selectBoundary(index) {
-  if (displayedCommands.value.length === 0) return
-  selectedIndex.value = index
-  // Even when already selected, it can be scrolled away
-  revealSelection()
-}
-
 /**
  * Home and End move the cursor in the search field, and with Ctrl (or
  * Command) select the first or last result.
@@ -548,7 +541,10 @@ function selectBoundary(index) {
 function selectBoundaryByKey(event, index) {
   if (!event.ctrlKey && !event.metaKey) return
   event.preventDefault()
-  selectBoundary(index)
+  if (displayedCommands.value.length === 0) return
+  selectedIndex.value = index
+  // Even when already selected, it can be scrolled away
+  revealSelection()
 }
 
 function selectCommand(command) {
@@ -571,23 +567,6 @@ function scrollSelectionIntoView() {
     if (!selectedCommand.value) return
     document.getElementById(optionId(selectedCommand.value))?.scrollIntoView({ block: 'nearest' })
   })
-}
-
-function handleDialogKeydown(event) {
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    event.stopPropagation()
-    close()
-    return
-  }
-  if (event.key !== 'Tab') return
-
-  const focusTargets = [inputRef.value, closeButtonRef.value].filter(Boolean)
-  const currentIndex = focusTargets.indexOf(document.activeElement)
-  const direction = event.shiftKey ? -1 : 1
-  const nextIndex = (currentIndex + direction + focusTargets.length) % focusTargets.length
-  event.preventDefault()
-  focusTargets[nextIndex]?.focus()
 }
 </script>
 

@@ -62,10 +62,6 @@
   transition-delay: 0s;
 }
 
-:global([data-reduced-motion='reduce'] .ft-popularity-graph) {
-  transition: none;
-}
-
 :deep(.ft-has-popularity :is(.shaka-player-ui-thumbnail-container, .ft-seek-filmstrip)) {
   margin-block-end: 40px;
 }
@@ -408,8 +404,6 @@
 }
 
 :deep(.shaka-controls-button-panel > .shaka-spacer ~ button) {
-  --ft-control-item-hover-color: transparent;
-
   z-index: 1;
   border-radius: 0;
 }
@@ -422,19 +416,11 @@
   transition: filter var(--ft-control-fade-duration) cubic-bezier(0.4, 0, 0.6, 1);
 }
 
-:deep(.shaka-controls-button-panel > .shaka-spacer ~ button:is(:active, :focus-visible)) {
-  --ft-control-item-hover-color: rgb(255 255 255 / 12%);
-}
-
 :deep(.shaka-spacer ~ button:is(:active, :focus-visible) > .ft-control-glass) {
   opacity: 1;
 }
 
 @media (hover: hover) {
-  :deep(.shaka-controls-button-panel > .shaka-spacer ~ button:hover) {
-    --ft-control-item-hover-color: rgb(255 255 255 / 12%);
-  }
-
   :deep(.shaka-spacer ~ button:hover > .ft-control-glass) {
     opacity: 1;
   }

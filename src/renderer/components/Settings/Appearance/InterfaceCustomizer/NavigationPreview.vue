@@ -57,7 +57,6 @@
             :key="item.id"
             class="previewNavItem"
             :class="{ active: index === 0 }"
-            :data-preview-navigation-item="item.id"
           >
             <span class="previewNavIcon">
               <FtIcon
@@ -106,7 +105,6 @@
           :key="item.id"
           class="previewNavItem"
           :class="{ active: index === 0 }"
-          :data-preview-navigation-item="item.id"
         >
           <span class="previewNavIcon">
             <FtIcon
@@ -118,7 +116,6 @@
         <div
           v-if="showMobileMore"
           class="previewNavItem"
-          data-preview-navigation-item="more"
         >
           <span class="previewNavIcon">
             <FtIcon

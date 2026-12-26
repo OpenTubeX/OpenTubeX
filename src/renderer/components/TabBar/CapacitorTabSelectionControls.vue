@@ -342,8 +342,4 @@ button:not(:disabled):active {
     transform: translateY(24px) scale(0.9);
   }
 }
-
-:root[data-reduced-motion='reduce'] .capacitorTabSelectionFloating {
-  animation: none;
-}
 </style>

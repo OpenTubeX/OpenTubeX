@@ -9,7 +9,6 @@
       stack-labels
       :aria-label="label"
       @labels-fit="(fits, resized) => emit('labels-fit', fits, resized)"
-      @keydown="handleTabKeydown($event, tabs, activeTabId, id => emit('select', id))"
     >
       <button
         v-for="tab in tabs"
@@ -22,6 +21,7 @@
         :tabindex="tab.id === activeTabId ? 0 : -1"
         :data-settings-subpage-tab="tab.id"
         @click="emit('select', tab.id)"
+        @keydown.left.right.home.end="selectAdjacentTab"
       >
         <FtIcon
           :icon="tab.icon"
@@ -36,7 +36,7 @@
 import { FtIcon } from '@opentubex/icons'
 
 import FtTabs from '../../../FtTabs/FtTabs.vue'
-import { handleTabKeydown } from './tabKeydown'
+import { selectAdjacentTab } from '../../../../helpers/tabKeys'
 
 defineProps({
   idPrefix: {

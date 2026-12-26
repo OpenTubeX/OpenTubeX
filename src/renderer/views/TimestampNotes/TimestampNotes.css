@@ -42,8 +42,6 @@
 }
 
 .selectionActions .destructive {
-  --button-text-color: var(--destructive-color);
-
   color: var(--destructive-color);
 }
 

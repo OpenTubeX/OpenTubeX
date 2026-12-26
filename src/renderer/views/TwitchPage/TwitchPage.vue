@@ -26,7 +26,6 @@
       />
       <FtTabs
         class="channelTabs"
-        role="tablist"
         :aria-labelledby="headingId"
       >
         <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- the tabs use a roving tabindex, which the rule can't see -->
@@ -39,7 +38,6 @@
           :aria-selected="currentTab === tab"
           :aria-controls="panelId"
           :tabindex="currentTab === tab ? 0 : -1"
-          :data-twitch-tab="tab"
           @click="changeTab(tab)"
           @keydown.space.enter.prevent="changeTab(tab)"
           @keydown.left.right="selectAdjacentTab"
@@ -329,10 +327,6 @@ watch(followedIds, (ids) => {
   align-items: center;
   gap: 12px;
   margin-block: 0 16px;
-}
-
-.headingIcon {
-  color: var(--primary-color);
 }
 
 .twitchSearch {

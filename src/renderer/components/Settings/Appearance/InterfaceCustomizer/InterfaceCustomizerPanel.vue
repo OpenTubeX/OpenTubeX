@@ -13,7 +13,6 @@
         variant="segmented"
         stack-labels
         :aria-label="t('Settings.Interface Customizer.Preview')"
-        @keydown="handleTabKeydown($event, tab.previewModes, previewMode, selectPreviewMode)"
       >
         <button
           v-for="mode in tab.previewModes"
@@ -27,6 +26,7 @@
           :data-preview-mode="mode.id"
           :title="mode.label"
           @click="selectPreviewMode(mode.id)"
+          @keydown.left.right.home.end="selectAdjacentTab"
         >
           <FtIcon
             :icon="mode.icon"
@@ -168,9 +168,9 @@ import { DEFAULT_MEDIA_NOTIFICATION_BUTTONS, MEDIA_NOTIFICATION_BUTTON_DEFINITIO
 import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'
 import { supportsPlatformFollows } from '../../../../helpers/platformFeed'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../../../helpers/overlayScrollbars'
+import { selectAdjacentTab } from '../../../../helpers/tabKeys'
 import { useScrollClamp } from '../../../../composables/useScrollClamp'
 import { useVisibleSubscriptionTabs } from '../../../../composables/useVisibleSubscriptionTabs'
-import { handleTabKeydown } from './tabKeydown'
 
 const props = defineProps({
   /** The customizer tab whose preview and editor this shows */

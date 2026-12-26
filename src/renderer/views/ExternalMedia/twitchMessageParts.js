@@ -1,6 +1,7 @@
 // @ts-check
 import Autolinker from 'autolinker'
 import { postGql } from '../../../twitchAccount.js'
+import { createRequestCache } from '../../helpers/requestCache.js'
 
 /**
  * @typedef {import('./twitchEmotes.js').MessagePart} EmotePart
@@ -162,8 +163,8 @@ export function parseTwitchCheermotes(body) {
 const CHEERMOTES_QUERY = 'query($id: ID!) { cheerConfig { groups { templateURL nodes { prefix tiers { bits } } } } ' +
   'user(id: $id) { cheer { cheerGroups { templateURL nodes { prefix tiers { bits } } } } } }'
 const CHEERMOTES_CACHE_MS = 60 * 60 * 1000
-/** @type {Map<string, { time: number, cheermotes: Promise<Map<string, Cheermote>> }>} */
-const cheermoteCache = new Map()
+/** @type {ReturnType<typeof createRequestCache<Map<string, Cheermote>>>} */
+const requestCheermotes = createRequestCache(CHEERMOTES_CACHE_MS)
 
 /**
  * Loads the cheermotes that a channel's chat shows.
@@ -172,19 +173,7 @@ const cheermoteCache = new Map()
  * @returns {Promise<Map<string, Cheermote>>}
  */
 export function loadTwitchCheermotes(fetcher, channelId) {
-  const now = Date.now()
-  // Expired ones go, so visiting many channels doesn't keep them all.
-  for (const [id, entry] of cheermoteCache) {
-    if (now - entry.time >= CHEERMOTES_CACHE_MS) cheermoteCache.delete(id)
-  }
-  const cached = cheermoteCache.get(channelId)
-  if (cached) return cached.cheermotes
-  const cheermotes = postGql(fetcher, null, CHEERMOTES_QUERY, { id: channelId }).then(parseTwitchCheermotes)
-  const entry = { time: now, cheermotes }
-  cheermoteCache.set(channelId, entry)
-  // A failed request is tried again with the next cheer.
-  cheermotes.catch(() => { if (cheermoteCache.get(channelId) === entry) cheermoteCache.delete(channelId) })
-  return cheermotes
+  return requestCheermotes(channelId, () => postGql(fetcher, null, CHEERMOTES_QUERY, { id: channelId }).then(parseTwitchCheermotes))
 }
 
 const DEFAULT_NAME_COLORS = ['#FF0000', '#0000FF', '#008000', '#B22222', '#FF7F50', '#9ACD32', '#FF4500', '#2E8B57', '#DAA520', '#D2691E', '#5F9EA0', '#1E90FF', '#FF69B4', '#8A2BE2', '#00FF7F']

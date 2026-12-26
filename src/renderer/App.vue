@@ -253,11 +253,11 @@
       v-if="multipleTabsActionPrompt != null"
       autosize
       :card-class="isCapacitor ? 'capacitorTabsPrompt' : ''"
-      :label="multipleTabsActionPromptTitle"
-      :extra-labels="[multipleTabsActionPromptMessage, t('Confirmations.Settings Hint')]"
-      :option-names="multipleTabsActionPromptNames"
+      :label="multipleTabsActionPromptTexts.title"
+      :extra-labels="[multipleTabsActionPromptTexts.message, t('Confirmations.Settings Hint')]"
+      :option-names="[multipleTabsActionPromptTexts.confirm, t('Cancel'), t('Confirmations.Never Ask Again')]"
       :option-values="MULTIPLE_TABS_ACTION_PROMPT_VALUES"
-      :option-icons="multipleTabsActionPromptIcons"
+      :option-icons="[['fas', MULTIPLE_TABS_ACTIONS[multipleTabsActionPrompt].icon], ['fas', 'xmark'], ['fas', 'eye-slash']]"
       @click="handleMultipleTabsActionPromptAnswer"
     />
     <FtPrompt
@@ -363,7 +363,7 @@
       @copy-current-url="copyCurrentPageLink"
       @history="goHistoryFromCommandPalette"
       @new-tab="store.dispatch('createTab', { makeActive: true })"
-      @close-tab="closeVimNavigationTabs"
+      @close-tab="closeTabsOrWindow"
       @restore-closed-tab="store.dispatch('restoreClosedTab')"
       @next-tab="store.dispatch('nextTab')"
       @previous-tab="store.dispatch('prevTab')"
@@ -416,6 +416,7 @@ import FtProgressBar from './components/FtProgressBar/FtProgressBar.vue'
 import FtLinearProgress from './components/FtLinearProgress/FtLinearProgress.vue'
 
 import store from './store/index'
+import { defaultGetterId, defaultUpdaterId } from './store/modules/settings'
 import {
   getAndroidAmazonWebView,
   getAndroidTelevision,
@@ -550,8 +551,7 @@ const hasCustomTitleBar = isElectron && window.ftElectron.customTitleBar
 const hasLinuxWindowControls = hasCustomTitleBar && process.platform === 'linux'
 /** @type {import('vue').Ref<{ left: number, right: number } | null>} */
 const windowControlsInsets = ref(null)
-const tabletTabStripQuery = window.matchMedia('(min-width: 768px)')
-const automaticTabletTabStrip = ref(tabletTabStripQuery.matches)
+const automaticTabletTabStrip = usePhoneLayout('(min-width: 768px)')
 const capacitorLayoutMode = computed(() => store.getters.getCapacitorLayoutMode)
 const capacitorTabletLayout = computed(() => isCapacitor && (
   usesCapacitorTabletLayout(capacitorLayoutMode.value, automaticTabletTabStrip.value)
@@ -559,7 +559,6 @@ const capacitorTabletLayout = computed(() => isCapacitor && (
 const tvLayout = computed(() => store.getters.getTvLayout)
 useRootClass('appTvLayout', tvLayout)
 const showTabletTabStrip = computed(() => capacitorTabletLayout.value && store.getters.getTabsEnabled && !tvLayout.value)
-tabletTabStripQuery.addEventListener('change', handleTabletTabStripChange)
 
 // Always an object, since patching to no style would remove the attribute
 // along with the tab bar width written below.
@@ -574,10 +573,6 @@ const appStyle = computed(() => {
 
   return style
 })
-
-function handleTabletTabStripChange(event) {
-  automaticTabletTabStrip.value = event.matches
-}
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const useWatchSideNavOverlay = computed(() => {
@@ -1370,7 +1365,6 @@ onBeforeUnmount(() => {
   cancelPageSwipe()
   removeShimmerVisibility?.()
   removeInternetConnectivitySettingsListener?.()
-  tabletTabStripQuery.removeEventListener('change', handleTabletTabStripChange)
   releasePageSwipeGesture()
   capacitorTabService?.dispose()
   document.documentElement.classList.remove('hideOutlines', 'touchInput', 'limitTitleLines')
@@ -1855,11 +1849,7 @@ function handleKeyboardShortcuts(event) {
     // Ctrl+W: Close tab (handled in menu, but also here for robustness)
     if (matchesKeyboardShortcut(event, shortcuts.CLOSE_TAB)) {
       event.preventDefault()
-      closeShortcutTabs().then((hasRemainingTabs) => {
-        if (!hasRemainingTabs && process.env.IS_ELECTRON) {
-          window.close()
-        }
-      })
+      closeTabsOrWindow()
       return
     }
 
@@ -1910,7 +1900,7 @@ function copyCurrentPageLink() {
     .catch(error => console.error('Failed to copy the page link', error))
 }
 
-async function closeVimNavigationTabs() {
+async function closeTabsOrWindow() {
   const hasRemainingTabs = await closeShortcutTabs()
   if (!hasRemainingTabs && process.env.IS_ELECTRON) {
     window.close()
@@ -2011,62 +2001,33 @@ let multipleTabsActionPromptResolve = null
 /** @type {Promise<boolean> | null} */
 let multipleTabsActionPromptPromise = null
 
-const multipleTabsActionPromptTitle = computed(() => {
-  if (multipleTabsActionPrompt.value === 'load') return t('Load Multiple Tabs Confirmation.Title')
-  if (multipleTabsActionPrompt.value === 'unload') return t('Unload Multiple Tabs Confirmation.Title')
-  return t('Close Multiple Tabs Confirmation.Title')
-})
-const multipleTabsActionPromptMessage = computed(() => {
+const MULTIPLE_TABS_ACTIONS = {
+  close: { icon: 'rectangle-xmark', setting: 'confirmCloseMultipleTabs' },
+  load: { icon: 'download', setting: 'confirmLoadMultipleTabs' },
+  unload: { icon: 'right-from-bracket', setting: 'confirmUnloadMultipleTabs' },
+}
+
+const multipleTabsActionPromptTexts = computed(() => {
   const count = multipleTabsActionPromptCount.value
   const parameters = { count }
-  if (multipleTabsActionPrompt.value === 'load') return t('Load Multiple Tabs Confirmation.Message', parameters, count)
-  if (multipleTabsActionPrompt.value === 'unload') return t('Unload Multiple Tabs Confirmation.Message', parameters, count)
-  return t('Close Multiple Tabs Confirmation.Message', parameters, count)
+  return {
+    close: {
+      title: t('Close Multiple Tabs Confirmation.Title'),
+      message: t('Close Multiple Tabs Confirmation.Message', parameters, count),
+      confirm: t('Close Multiple Tabs Confirmation.Close Tabs', parameters, count),
+    },
+    load: {
+      title: t('Load Multiple Tabs Confirmation.Title'),
+      message: t('Load Multiple Tabs Confirmation.Message', parameters, count),
+      confirm: t('Load Multiple Tabs Confirmation.Load Tabs', parameters, count),
+    },
+    unload: {
+      title: t('Unload Multiple Tabs Confirmation.Title'),
+      message: t('Unload Multiple Tabs Confirmation.Message', parameters, count),
+      confirm: t('Unload Multiple Tabs Confirmation.Unload Tabs', parameters, count),
+    },
+  }[multipleTabsActionPrompt.value]
 })
-const multipleTabsActionPromptNames = computed(() => [
-  multipleTabsActionPrompt.value === 'load'
-    ? t(
-        'Load Multiple Tabs Confirmation.Load Tabs',
-        { count: multipleTabsActionPromptCount.value },
-        multipleTabsActionPromptCount.value
-      )
-    : multipleTabsActionPrompt.value === 'unload'
-      ? t(
-          'Unload Multiple Tabs Confirmation.Unload Tabs',
-          { count: multipleTabsActionPromptCount.value },
-          multipleTabsActionPromptCount.value
-        )
-      : t(
-          'Close Multiple Tabs Confirmation.Close Tabs',
-          { count: multipleTabsActionPromptCount.value },
-          multipleTabsActionPromptCount.value
-        ),
-  t('Cancel'),
-  t('Confirmations.Never Ask Again')
-])
-const multipleTabsActionPromptIcons = computed(() => [
-  ['fas', { load: 'download', unload: 'right-from-bracket' }[multipleTabsActionPrompt.value] ?? 'rectangle-xmark'],
-  ['fas', 'xmark'],
-  ['fas', 'eye-slash']
-])
-
-/**
- * @param {'close' | 'load' | 'unload'} action
- */
-function isMultipleTabsActionConfirmationEnabled(action) {
-  if (action === 'load') return store.getters.getConfirmLoadMultipleTabs
-  if (action === 'unload') return store.getters.getConfirmUnloadMultipleTabs
-  return store.getters.getConfirmCloseMultipleTabs
-}
-
-/**
- * @param {'close' | 'load' | 'unload'} action
- */
-function disableMultipleTabsActionConfirmation(action) {
-  if (action === 'load') return store.dispatch('updateConfirmLoadMultipleTabs', false)
-  if (action === 'unload') return store.dispatch('updateConfirmUnloadMultipleTabs', false)
-  return store.dispatch('updateConfirmCloseMultipleTabs', false)
-}
 
 /**
  * Ask the user to confirm an action affecting several tabs at once. Concurrent
@@ -2076,7 +2037,7 @@ function disableMultipleTabsActionConfirmation(action) {
  * @returns {Promise<boolean>}
  */
 function confirmMultipleTabsAction(count, action) {
-  if (!isMultipleTabsActionConfirmationEnabled(action)) return Promise.resolve(true)
+  if (!store.getters[defaultGetterId(MULTIPLE_TABS_ACTIONS[action].setting)]) return Promise.resolve(true)
 
   if (multipleTabsActionPromptPromise) {
     if (multipleTabsActionPrompt.value !== action) return Promise.resolve(false)
@@ -2110,7 +2071,7 @@ async function handleMultipleTabsActionPromptAnswer(option) {
   multipleTabsActionPromptPromise = null
   if (option === 'neverAskAgain' && action != null) {
     try {
-      await disableMultipleTabsActionConfirmation(action)
+      await store.dispatch(defaultUpdaterId(MULTIPLE_TABS_ACTIONS[action].setting), false)
     } catch (error) {
       console.error('Failed to disable the bulk tab action confirmation', error)
     }
@@ -2615,7 +2576,7 @@ async function handleYoutubeLink(href, {
   }
   const makeActive = !background
   const openPath = (options) => {
-    if (navigation && sourceTabId && !options.doCreateNewWindow && !options.doCreateNewTab) {
+    if (navigation && sourceTabId && !doCreateNewWindow && !doCreateNewTab) {
       // A closed source tab opens nothing
       return navigation.push(sourceTabId, {
         path: options.path,
@@ -2623,7 +2584,7 @@ async function handleYoutubeLink(href, {
         state: options.title ? { tabTitle: options.title } : undefined
       })
     }
-    return openInternalPath({ ...options, tabId: sourceTabId, lazyLoad, incognito, morphFrom })
+    return openInternalPath({ ...options, doCreateNewWindow, doCreateNewTab, makeActive, tabId: sourceTabId, lazyLoad, incognito, morphFrom })
   }
 
   switch (result.urlType) {
@@ -2647,10 +2608,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/watch/${videoId}`,
         query,
-        title,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive
+        title
       })
       break
     }
@@ -2661,10 +2619,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/playlist/${playlistId}`,
         query,
-        title,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive
+        title
       })
       break
     }
@@ -2675,9 +2630,6 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/search/${encodeURIComponent(searchQuery)}`,
         query,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive,
         searchQueryText: searchQuery
       })
       break
@@ -2686,10 +2638,7 @@ async function handleYoutubeLink(href, {
     case 'hashtag': {
       const { hashtag } = result
       openPath({
-        path: `/hashtag/${encodeURIComponent(hashtag)}`,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive
+        path: `/hashtag/${encodeURIComponent(hashtag)}`
       })
       break
     }
@@ -2700,10 +2649,7 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/post/${postId}`,
         query,
-        title,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive
+        title
       })
       break
     }
@@ -2714,9 +2660,6 @@ async function handleYoutubeLink(href, {
       openPath({
         path: `/channel/${channelId}/${subPath}`,
         title,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive,
         query: {
           url
         }
@@ -2729,10 +2672,7 @@ async function handleYoutubeLink(href, {
     case 'history':
     case 'userplaylists':
       openPath({
-        path: `/${result.urlType}`,
-        doCreateNewWindow,
-        doCreateNewTab,
-        makeActive
+        path: `/${result.urlType}`
       })
       break
 

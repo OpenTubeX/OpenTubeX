@@ -140,10 +140,7 @@ function schedule() {
  */
 function update(all, elements = []) {
   if (!document.body) return
-  if (output === null) {
-    output = document.createElement('style')
-    output.dataset.relativeColorPolyfill = ''
-  }
+  output ??= document.createElement('style')
   if (all) collectPropertyNames()
   // Read the theme's own values, not the ones this applied last time. Single
   // elements only leave their own rules, which restyles nothing else.

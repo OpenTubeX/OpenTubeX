@@ -131,7 +131,6 @@
             <FtTabs
               v-if="showSyncedTabsView && (activeView === 'open' || activeView === 'synced')"
               class="capacitorPhoneTabViewTabs"
-              role="tablist"
               :aria-label="t('Tab Organizer.Title')"
             >
               <button
@@ -317,7 +316,6 @@
                 >
                   <FtTabs
                     class="capacitorPhoneSyncedSessionTabsInner"
-                    role="tablist"
                     :aria-label="t('Settings.Sync Settings.Tabs From Other Devices')"
                   >
                     <button
@@ -566,7 +564,7 @@ import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { registerAndroidBackView } from '../../helpers/androidBackGesture'
 import { createAndroidBackSlidePreview } from '../../helpers/androidBackSlide'
-import { formatDeviceSessionLabel, shouldShowOtherDeviceSessions } from '../../helpers/sync-sessions'
+import { formatDeviceSessionLabel } from '../../helpers/sync-sessions'
 import { getViewportHeight } from '../../helpers/viewport'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
 import { getTabAvatarUrl, getTabPageIcon } from '../../tabs/tabPreview'
@@ -658,22 +656,11 @@ const tabHistoryEntries = computed(() => presentedTab.value?.history.map((entry,
   label: entry.title || entry.route.fullPath,
   icon: getTabPageIcon(entry),
 })) ?? [])
-const syncEnabled = computed(() => store.getters.getSyncServerEnabled)
-const syncConnected = computed(() => store.getters.getSyncServerToken !== '')
-const syncSessionsEnabled = computed(() => store.getters.getSyncServerSyncSessions)
-const sharedTabsEnabled = computed(() => store.getters.getSyncServerSharedTabs)
 const otherDeviceSessions = computed(() => store.getters.getSyncServerOtherDeviceSessions)
 // The synced sessions panel loads the avatars of the tabs it shows.
 useChannelTabAvatars(computed(() => open.value && activeView.value !== 'synced' ? tabs.value : []))
 
-const showSyncedTabsView = computed(() => shouldShowOtherDeviceSessions({
-  syncEnabled: syncEnabled.value,
-  syncConnected: syncConnected.value,
-  enhancedSyncEnabled: store.getters.getSyncServerPrivacyMode === 'enhanced' &&
-    syncSessionsEnabled.value,
-  sharedTabsEnabled: sharedTabsEnabled.value,
-  sessions: otherDeviceSessions.value,
-}))
+const showSyncedTabsView = computed(() => store.getters.getShowOtherDeviceSessions)
 const triggerLabel = computed(() => `${t('Tab Organizer.Title')}: ${t(
   'Tab Organizer.Open Tab Count',
   { count: tabs.value.length },

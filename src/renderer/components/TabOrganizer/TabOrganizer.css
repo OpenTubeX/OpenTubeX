@@ -965,11 +965,6 @@
   }
 }
 
-:root[data-reduced-motion='reduce'] .tabOrganizerBackdrop,
-:root[data-reduced-motion='reduce'] .tabOrganizer {
-  animation: none;
-}
-
 /* Stays on its own layer on Android so the backdrop's layer does not re-raster
    when the animation ends, which flickers on Android. See FtPrompt's card. */
 :root.appCapacitorTabs .tabOrganizerBackdrop::before {

@@ -203,9 +203,6 @@ const engines = computed(() => [
 ])
 
 const options = computed(() => {
-  const activeDownloadId = props.localFilePlayback
-    ? props.localPlaybackDownloads.find(download => download.active)?.id
-    : undefined
   const localOptions = props.localPlaybackDownloads.map(download => ({
     value: `local:${download.id}`,
     label: download.mode === 'audio'
@@ -214,7 +211,7 @@ const options = computed(() => {
     description: t('Change Format.Descriptions.Local File'),
     icon: ['fas', download.mode === 'audio' ? 'volume-high' : 'file-video'],
     available: true,
-    active: download.id === activeDownloadId
+    active: download.active
   }))
 
   if (props.offline) return localOptions

@@ -33,10 +33,6 @@
   padding-block-end: 12px;
 }
 
-.twitchChatComposer :deep(.ft-input-component) {
-  inline-size: 100%;
-}
-
 .twitchChatNotice {
   margin: 0;
   color: var(--secondary-text-color);

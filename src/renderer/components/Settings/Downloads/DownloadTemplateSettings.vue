@@ -157,8 +157,8 @@ const templateSelectionNames = computed(() => [
 ])
 const templateSelectionValues = computed(() => [
   '',
-  ...DEFAULT_DOWNLOAD_TEMPLATES.map(template => `builtin:${template.value}`),
-  ...customTemplates.value.map(template => `custom:${template.name}`)
+  ...DEFAULT_DOWNLOAD_TEMPLATES.map(template => template.value),
+  ...customTemplates.value.map(template => `template:${template.name}`)
 ])
 const { formatOptionKey, formatLabel, selectedCodec, codecNames, codecValues } = useDownloadFormatOptions(options)
 const filenameTemplateInvalid = computed(() => !isSafeDownloadFilenameTemplate(options.filenameTemplate))
@@ -177,39 +177,15 @@ function setSelectedCodec(value) {
 
 function openManager() {
   showManager.value = true
-  loadTemplateSource(customTemplates.value[0] ? `custom:${customTemplates.value[0].name}` : '')
+  loadTemplateSource(customTemplates.value[0] ? `template:${customTemplates.value[0].name}` : '')
 }
 
 function loadTemplateSource(value) {
+  const name = customTemplates.value.find(template => `template:${template.name}` === value)?.name ?? ''
   selectedSourceValue.value = value
-
-  if (value.startsWith('builtin:')) {
-    const templateValue = value.slice('builtin:'.length)
-    selectedTemplateName.value = ''
-    draftName.value = ''
-    Object.assign(options, normalizedOptions(
-      getDownloadTemplateOptions(templateValue, customTemplates.value) ?? {}
-    ))
-    return
-  }
-
-  if (value.startsWith('custom:')) {
-    const name = value.slice('custom:'.length)
-    const template = customTemplates.value.find(template => template.name === name)
-    if (template) {
-      selectedTemplateName.value = template.name
-      draftName.value = template.name
-      Object.assign(options, normalizedOptions(
-        template.options ?? (template.args ? { customArgs: template.args } : {})
-      ))
-      return
-    }
-  }
-
-  selectedSourceValue.value = ''
-  selectedTemplateName.value = ''
-  draftName.value = ''
-  Object.assign(options, normalizedOptions({}))
+  selectedTemplateName.value = name
+  draftName.value = name
+  Object.assign(options, normalizedOptions(getDownloadTemplateOptions(value, customTemplates.value)))
 }
 
 function createCopy() {
@@ -249,7 +225,7 @@ function saveTemplate() {
   }
 
   selectedTemplateName.value = name
-  selectedSourceValue.value = `custom:${name}`
+  selectedSourceValue.value = `template:${name}`
   draftName.value = name
   showToast({ message: t('Downloads.Template Saved', { name }), icon: ['fas', 'floppy-disk'] })
 }
