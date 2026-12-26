@@ -59,15 +59,9 @@ export function boundedPlatformFetch(fetchPage, host) {
  */
 export async function completeYtDlpCreator(info, fetchPage) {
   if (info.uploader_id) return info
-  let roomId
-  try {
-    const pageUrl = new URL(info.webpage_url)
-    roomId = pageUrl.protocol === 'https:' && pageUrl.hostname === 'live.bilibili.com'
-      ? pageUrl.pathname.match(/^\/(?:blanc\/)?([1-9]\d{0,15})$/)?.[1]
-      : undefined
-  } catch {
-    return info
-  }
+  const pageUrl = URL.parse(info.webpage_url)
+  if (pageUrl?.protocol !== 'https:' || pageUrl.hostname !== 'live.bilibili.com') return info
+  const roomId = pageUrl.pathname.match(/^\/(?:blanc\/)?([1-9]\d{0,15})$/)?.[1]
   if (!roomId) return info
   try {
     const fetchRoom = boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.bilibiliLive)
