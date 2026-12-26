@@ -115,7 +115,7 @@ export function getTimestampNoteGroupKey(note) {
  * The link to the moment of a note, which other apps open too.
  * @param {Pick<TimestampNote, 'videoId' | 'externalUrl' | 'seconds'>} note
  */
-export function getTimestampNoteUrl(note) {
+function getTimestampNoteUrl(note) {
   return appendTimestamp(note.externalUrl === '' ? getYoutubeVideoShareUrl(note.videoId) : note.externalUrl, note.seconds)
 }
 
@@ -214,7 +214,7 @@ export function groupTimestampNotes(notes, { query = '', type = 'all', sort = 'n
  * @param {string} options.timestamp the displayed time, such as `1:02:03`
  * @param {string} options.note
  */
-export function formatTimestampNote({ url, timestamp, note }) {
+function formatTimestampNote({ url, timestamp, note }) {
   // Parentheses and spaces would end the link target
   const target = escapeLinkTarget(url)
   const text = note.trim().replaceAll(/\r?\n/g, '\n  ')

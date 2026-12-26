@@ -203,7 +203,7 @@ export function parseTwitchCollaborations(sessions) {
  * @param {AbortSignal} [signal]
  * @returns {Promise<Map<string, TwitchCollaboration>>} by channel ID, for the channels that stream together
  */
-export async function fetchTwitchCollaborations(fetcher, channelIds, signal) {
+async function fetchTwitchCollaborations(fetcher, channelIds, signal) {
   const ids = [...new Set(channelIds)].filter(id => TWITCH_ID_PATTERN.test(id))
   const pages = await Promise.all(batches(ids, COLLABORATION_BATCH_SIZE).map(async batch => {
     const data = await twitchGqlData({ fetcher, query: `query($ids: [ID!]!) { ${COLLABORATION_FIELD} }`, variables: { ids: batch }, signal })
@@ -220,7 +220,7 @@ export async function fetchTwitchCollaborations(fetcher, channelIds, signal) {
  * @param {Map<string, TwitchCollaboration>} collaborations by channel ID
  * @returns {T[]}
  */
-export function withTwitchCollaborations(items, collaborations) {
+function withTwitchCollaborations(items, collaborations) {
   if (collaborations.size === 0) return items
   return items.map(item => {
     const collaboration = item.isLive ? collaborations.get(item.channelId) : undefined

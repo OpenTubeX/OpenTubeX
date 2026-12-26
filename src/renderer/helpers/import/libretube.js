@@ -47,7 +47,7 @@ export function extractChannelIdFromUploaderUrl(uploaderUrl) {
 /**
  * @param {unknown} data
  */
-export function isLibreTubeBackup(data) {
+function isLibreTubeBackup(data) {
   return isRecord(data) &&
     (data.format === 'Piped' ||
       Array.isArray(data.watchHistory) ||
@@ -72,7 +72,7 @@ export function isLibreTubeWatchHistoryBackup(data) {
 /**
  * @param {unknown} subscription
  */
-export function convertLibreTubeSubscription(subscription) {
+function convertLibreTubeSubscription(subscription) {
   if (!isRecord(subscription)) {
     return null
   }

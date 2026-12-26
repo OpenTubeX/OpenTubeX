@@ -6,7 +6,7 @@
  */
 
 /** A YouTube video ID, without anything around it */
-export const VIDEO_ID_REGEX = /^[\w-]{11}$/
+const VIDEO_ID_REGEX = /^[\w-]{11}$/
 
 /**
  * @param {unknown} value

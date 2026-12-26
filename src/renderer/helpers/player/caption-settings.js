@@ -173,7 +173,7 @@ function normalizeOpacity(value, legacyDefault) {
  * @param {unknown} value
  * @returns {number}
  */
-export function normalizeFontScaleFactor(value) {
+function normalizeFontScaleFactor(value) {
   const scale = typeof value === 'string' ? Number.parseFloat(value) : value
   if (typeof scale !== 'number' || !Number.isFinite(scale)) {
     return DEFAULT_CAPTION_SETTINGS.fontScaleFactor
@@ -271,7 +271,7 @@ export function getSecondaryCaptionPosition(positionArea) {
  * @param {number} playerHeight height of the player in CSS pixels
  * @returns {number}
  */
-export function getCaptionPlayerScale(playerHeight) {
+function getCaptionPlayerScale(playerHeight) {
   if (!Number.isFinite(playerHeight) || playerHeight <= 0) {
     return 1
   }

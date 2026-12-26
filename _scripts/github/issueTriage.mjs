@@ -229,7 +229,7 @@ const stopWords = new Set(('the and for are but not with this that from when wha
   'also only just like more most other such very via using use used opentubex app application ' +
   'bug issue feature request add support option please make work working works problem error').split(' '))
 
-export function searchTerms(title) {
+function searchTerms(title) {
   const words = title.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{N}'-]*/gu) || []
   return [...new Set(words.filter(word => word.length > 2 && !stopWords.has(word)))].slice(0, 6)
 }
@@ -241,7 +241,7 @@ function excerpt(body) {
 }
 
 // The release version from the bug template, or null for nightlies and unclear answers.
-export function reportedVersion(body) {
+function reportedVersion(body) {
   const field = (body || '').match(/^### OpenTubeX Version\s*\n+([^\n]*)/m)?.[1] || ''
   const version = field.match(/\b(\d+)\.(\d+)(?:\.(\d+))?\b/)
   return version && !/nightly/i.test(field) ? version.slice(1).map(part => Number(part || 0)) : null
@@ -310,7 +310,7 @@ function modelView(issue) {
   }
 }
 
-export async function assess(issue, { candidates = [], readSource: loadSource = readSource } = {}) {
+async function assess(issue, { candidates = [], readSource: loadSource = readSource } = {}) {
   const { issue: shown, recentComments, partial } = modelView(issue)
   const decision = await claude(instructions, {
     issue: shown,
@@ -362,7 +362,7 @@ function sourceLink(key, content, evidence) {
   return heading[1] === '##' ? page : `${page}#${slug(heading[2])}`
 }
 
-export function sourceChunks(content, key, limit = SOURCE_LIMIT) {
+function sourceChunks(content, key, limit = SOURCE_LIMIT) {
   const chunks = []
   for (const part of content.split(/(?=^#{2,3} )/m)) {
     if (part.length > limit) {
@@ -410,16 +410,16 @@ async function answerFromChunk(issue, chunk, content, key, featureRequest) {
   return `${answer.answer.trim()} [Source](${sourceLink(key, content, answer.evidence)})`
 }
 
-export function backfillCandidates(issues) {
+function backfillCandidates(issues) {
   return issues.filter(issue => !issue.pull_request && eligibleAuthor(issue.user))
 }
 
-export function hasBotReaction(reactions) {
+function hasBotReaction(reactions) {
   return reactions.some(reaction => reaction.content === 'eyes' &&
     reaction.user?.login?.toLowerCase() === 'github-actions[bot]')
 }
 
-export function sweepCandidates(issues, now) {
+function sweepCandidates(issues, now) {
   return backfillCandidates(issues).filter(issue => {
     const created = Date.parse(issue.created_at)
     return created >= now - SWEEP_WINDOW_MS && created <= now - SWEEP_DELAY_MS
@@ -461,7 +461,7 @@ function isBot(comment) {
 }
 
 // What earlier triage comments contained: question, answer, or duplicates.
-export function replyKinds(comment) {
+function replyKinds(comment) {
   if (!isBot(comment) || !comment.body?.startsWith('> [!NOTE]')) return []
   const marker = comment.body.match(/<!-- opentubex-triage: ([a-z,]+) -->/)
   if (marker) return marker[1].split(',')

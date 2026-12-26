@@ -1,7 +1,7 @@
 import { customThemeContentHash, normalizeCustomTheme } from '../../customTheme.js'
 import { appFetch } from './appFetch.js'
 
-export const THEME_DISCUSSIONS_URL = 'https://github.com/OpenTubeX/OpenTubeX/discussions/categories/themes'
+const THEME_DISCUSSIONS_URL = 'https://github.com/OpenTubeX/OpenTubeX/discussions/categories/themes'
 const DISCUSSION_URL = /^https:\/\/github\.com\/OpenTubeX\/OpenTubeX\/discussions\/([1-9]\d*)$/
 
 export function themeScreenshotUrl(source) {
@@ -22,7 +22,7 @@ export function themeScreenshotUrl(source) {
   return null
 }
 
-export async function parseThemeFeed(source) {
+async function parseThemeFeed(source) {
   const feed = new DOMParser().parseFromString(source, 'application/xml')
   if (feed.querySelector('parsererror') || feed.documentElement.localName !== 'feed' ||
     feed.documentElement.namespaceURI !== 'http://www.w3.org/2005/Atom') {

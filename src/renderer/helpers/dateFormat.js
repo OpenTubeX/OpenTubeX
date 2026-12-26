@@ -1,5 +1,5 @@
-export const DEFAULT_DATE_FORMAT = 'locale'
-export const DEFAULT_TIME_FORMAT = 'locale'
+const DEFAULT_DATE_FORMAT = 'locale'
+const DEFAULT_TIME_FORMAT = 'locale'
 
 export const DATE_FORMAT_OPTIONS = Object.freeze([
   DEFAULT_DATE_FORMAT,

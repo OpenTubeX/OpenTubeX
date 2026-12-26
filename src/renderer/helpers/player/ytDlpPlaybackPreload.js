@@ -59,7 +59,7 @@ export function buildYtDlpPlaybackCacheKey(getters) {
 /**
  * @param {unknown} value
  */
-export function normalizeYtDlpPreloadCount(value) {
+function normalizeYtDlpPreloadCount(value) {
   const count = Number(value)
   if (!Number.isInteger(count) || count <= 0) return 0
   return Math.min(count, MAX_YT_DLP_PRELOAD_COUNT)
@@ -68,7 +68,7 @@ export function normalizeYtDlpPreloadCount(value) {
 /**
  * @param {unknown} value
  */
-export function normalizeYtDlpPreloadConcurrency(value) {
+function normalizeYtDlpPreloadConcurrency(value) {
   const concurrency = Number(value)
   if (!Number.isInteger(concurrency) || concurrency <= 0) {
     return DEFAULT_YT_DLP_PRELOAD_CONCURRENCY
