@@ -191,7 +191,6 @@ import store from '../../../store/index'
 import { errorMessage } from '../../../helpers/accountSync'
 import { ERROR_TOAST_ICON, showToast } from '../../../helpers/utils'
 import { getSelectedYouTubeProfile, getYouTubeSyncKey } from '../../../helpers/youtube-account-state'
-import { errorMessage } from '../../../helpers/accountSync'
 import { supportsNotificationHistory } from '../../../helpers/notificationHistory'
 import { isCommentWatchingEnabled } from '../../../helpers/commentReplyNotifications'
 import {
