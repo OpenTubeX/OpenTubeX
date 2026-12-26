@@ -7,15 +7,16 @@ import { IpcChannels } from '../constants'
 import { videoMetadataCache } from '../datastores'
 import { fetchCastMedia, resolveCastMediaAddresses } from './castMediaServer'
 import { fetchOriginalTitle } from './originalTitle'
+import { createSlots } from '../renderer/helpers/concurrent-map'
 import { createSerialQueue } from '../serialQueue.js'
 import { isNonPublicNetworkHost, readAtMost } from './utils'
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { readSetting } from './settings'
 import { isVideoId } from '../sharedUtils'
+
 const MAX_TITLE_LENGTH = 10_000
 const MAX_DESCRIPTION_LENGTH = 1_000_000
 const MAX_THUMBNAIL_DATA_URL_LENGTH = 8_000_000
-const ORIGINAL_TITLE_LOOKUP_CONCURRENCY = 4
 const CARD_TITLE_LIMIT = 2000
 
 /**
@@ -299,9 +300,7 @@ export function updateVideoMetadataCache(input) {
  */
 const cardTitles = new Map()
 
-let runningLookups = 0
-/** @type {(() => void)[]} */
-const waitingLookups = []
+const lookupSlots = createSlots(4)
 /** @type {Map<string, Promise<{ title: string | null | undefined, lookedUpAt: number }>>} */
 const pendingLookups = new Map()
 
@@ -314,23 +313,10 @@ const pendingLookups = new Map()
 function lookUpOriginalTitle(videoId) {
   let lookup = pendingLookups.get(videoId)
   if (!lookup) {
-    lookup = (async () => {
-      if (runningLookups < ORIGINAL_TITLE_LOOKUP_CONCURRENCY) {
-        runningLookups += 1
-      } else {
-        // A finished lookup hands its slot to the next one.
-        await new Promise(resolve => waitingLookups.push(resolve))
-      }
-      try {
-        const lookedUpAt = Date.now()
-        return { title: await fetchOriginalTitle((input, init) => net.fetch(input, init), videoId), lookedUpAt }
-      } finally {
-        const next = waitingLookups.shift()
-        if (next) next()
-        else runningLookups -= 1
-        pendingLookups.delete(videoId)
-      }
-    })()
+    lookup = lookupSlots.run(async () => {
+      const lookedUpAt = Date.now()
+      return { title: await fetchOriginalTitle((input, init) => net.fetch(input, init), videoId), lookedUpAt }
+    }).finally(() => pendingLookups.delete(videoId))
     pendingLookups.set(videoId, lookup)
   }
   return lookup
