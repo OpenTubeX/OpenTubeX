@@ -420,7 +420,9 @@ test('a saved edit of a profile setting keeps the optimistic edits still saving'
   const editedParts = []
   let unreadable = false
   let unwritable = false
+  const page = new EventTarget()
   const settings = await loadSettings({
+    window: page,
     withLock: (_name, run) => run(),
     saveSettingEdit: (_commit, _id, save, _editedAt, parts) => {
       editedParts.push(...parts)
@@ -538,18 +540,17 @@ test('a saved edit of a profile setting keeps the optimistic edits still saving'
   await releasedAgain
   assert.deepEqual([saved.get(id), overrides.car], Array(2).fill({ uiRoundness: 90, hideComments: true }))
 
-  // A slider moved back to where it was saves nothing, so the values that
-  // other windows save show again.
+  // A slider released where it was, or hidden while dragged, saves nothing, so
+  // the values that other windows saved meanwhile show again.
   preview(80)
+  saveElsewhere({ uiRoundness: 70 })
   preview(90)
-  saveElsewhere({ uiRoundness: 70 })
+  assert.deepEqual(overrides.car, { uiRoundness: 90 })
+  page.dispatchEvent(new Event('pointerup'))
+  await new Promise(resolve => setTimeout(resolve))
   assert.deepEqual(overrides.car, { uiRoundness: 70 })
-
-  // Neither does one whose profile went back to the shared settings meanwhile.
-  preview(60)
-  commit('setProfileOwnSettings', { profileId: 'car', settings: null })
-  saveElsewhere({ uiRoundness: 70 })
-  assert.deepEqual(overrides.car, { uiRoundness: 70 })
+  saveElsewhere({ uiRoundness: 60 })
+  assert.deepEqual(overrides.car, { uiRoundness: 60 })
 })
 
 test('sync saves a profile\'s own settings only if none was edited since it read them', async () => {
