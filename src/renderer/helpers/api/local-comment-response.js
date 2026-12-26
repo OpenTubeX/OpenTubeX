@@ -66,19 +66,9 @@ export function normalizeCommentTree(node) {
   }
   for (const key of ['appendContinuationItemsAction', 'reloadContinuationItemsCommand']) {
     const action = node[key]
-    if (Array.isArray(action?.continuationItems)) {
-      const items = action.continuationItems
-      let itemChanged = false
-      for (let i = 0; i < items.length; i++) {
-        if (items[i]?.commentViewModel) {
-          itemChanged = true
-          break
-        }
-      }
-      if (itemChanged) {
-        action.continuationItems = items.map(asThread)
-        mutated = true
-      }
+    if (Array.isArray(action?.continuationItems) && action.continuationItems.some(item => item?.commentViewModel)) {
+      action.continuationItems = action.continuationItems.map(asThread)
+      mutated = true
     }
   }
   for (const key in node) {
@@ -114,13 +104,9 @@ export async function normalizeCommentFetchResponse(response, onResponse = undef
     return new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers })
   }
   onResponse?.(data)
-  const mutated = normalizeCommentTree(data)
-  if (!mutated) {
-    return new Response(text, { status: response.status, statusText: response.statusText, headers: response.headers })
-  }
   const headers = new Headers(response.headers)
   headers.delete('content-length')
-  return new Response(JSON.stringify(data), { status: response.status, statusText: response.statusText, headers })
+  return new Response(normalizeCommentTree(data) ? JSON.stringify(data) : text, { status: response.status, statusText: response.statusText, headers })
 }
 
 export const COMMENT_SORT_TOP = 0

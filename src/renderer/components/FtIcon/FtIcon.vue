@@ -19,10 +19,6 @@ export default defineComponent({
       type: Boolean,
       default: false
     },
-    size: {
-      type: [String, Number],
-      default: null
-    },
     color: {
       type: String,
       default: null
@@ -48,7 +44,7 @@ export default defineComponent({
             // own, so switching between them replaces the element.
             key: 'emoji',
             class: ['ft-custom-icon', { 'ft-custom-icon--checked': icon.checked }, attrs.class],
-            style: buildIconStyle(attrs.style, props.size, props.color),
+            style: buildIconStyle(attrs.style, props.color),
             dir: 'auto'
           }
           applyForwardedAttrs(attrs, wrapperProps)
@@ -62,7 +58,6 @@ export default defineComponent({
             ...attrs,
             class: [{ 'ft-custom-icon--checked': icon.checked }, attrs.class],
             src: customImageSource,
-            size: props.size,
             color: props.color
           })
         }
@@ -86,7 +81,7 @@ export default defineComponent({
         'data-icon-pack': activePack,
         class: attrs.class ? [className, attrs.class] : className
       }
-      const style = buildIconStyle(attrs.style, props.size, props.color)
+      const style = buildIconStyle(attrs.style, props.color)
       if (style !== undefined) wrapperProps.style = style
       applyForwardedAttrs(attrs, wrapperProps)
 

@@ -1,41 +1,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { isRendered } from '../helpers/rendered'
-
-/** @type {ResizeObserver | null} */
-let sharedChannelResizeObserver = null
-/** @type {WeakMap<Element, Set<() => void>>} */
-const channelResizeHandlers = new WeakMap()
-
-export function observeChannelResize(element, handler) {
-  sharedChannelResizeObserver ??= new ResizeObserver((entries) => {
-    const pending = new Set()
-    for (const entry of entries) {
-      const handlers = channelResizeHandlers.get(entry.target)
-      if (handlers) {
-        for (const callback of handlers) pending.add(callback)
-      }
-    }
-    for (const callback of pending) callback()
-  })
-  let handlers = channelResizeHandlers.get(element)
-  if (!handlers) {
-    handlers = new Set()
-    channelResizeHandlers.set(element, handlers)
-    sharedChannelResizeObserver.observe(element)
-  }
-  handlers.add(handler)
-}
-
-export function unobserveChannelResize(element, handler) {
-  const handlers = channelResizeHandlers.get(element)
-  if (!handlers) return
-  handlers.delete(handler)
-  if (handlers.size === 0) {
-    channelResizeHandlers.delete(element)
-    sharedChannelResizeObserver?.unobserve(element)
-  }
-}
+import { observeResize, unobserveResize } from '../helpers/sharedResizeObserver'
 
 /**
  * Whether the second item of a channel card's metadata line wraps, where a dot before it would stray.
@@ -55,13 +21,12 @@ export function useMetadataWrapped(metadataLine) {
 
   onMounted(() => {
     updateMetadataWrapping()
-    if (typeof ResizeObserver !== 'function') return
     observedElements = [metadataLine.value, ...metadataLine.value.children]
-    for (const element of observedElements) observeChannelResize(element, updateMetadataWrapping)
+    for (const element of observedElements) observeResize(element, updateMetadataWrapping)
   })
 
   onBeforeUnmount(() => {
-    for (const element of observedElements) unobserveChannelResize(element, updateMetadataWrapping)
+    for (const element of observedElements) unobserveResize(element)
   })
 
   return metadataWrapped

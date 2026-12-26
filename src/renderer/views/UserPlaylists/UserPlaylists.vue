@@ -110,59 +110,13 @@
         @close="closeGroupEditor"
         @created="selectCreatedGroup"
       />
-      <section
+      <MetadataRepairStatus
         v-if="playlistRepairState.started"
-        class="repairStatus"
-        :aria-label="t('User Playlists.Repair Playlists')"
-      >
-        <div class="repairStatusHeader">
-          <h3
-            class="repairStatusTitle"
-            aria-live="polite"
-          >
-            <FtIcon
-              :icon="['fas', 'wrench']"
-              aria-hidden="true"
-            />
-            {{ repairPhaseLabel }}
-          </h3>
-          <FtButton
-            v-if="playlistRepairState.running"
-            ref="repairCancel"
-            class="playlistActionButton"
-            :label="t('Cancel')"
-            :icon="['fas', 'xmark']"
-            @click="cancelMetadataRepair"
-          />
-          <FtButton
-            v-else
-            ref="repairClose"
-            class="playlistActionButton"
-            :label="t('Close')"
-            :icon="['fas', 'xmark']"
-            @click="closePlaylistRepairStatus"
-          />
-        </div>
-        <p
-          class="repairCounts"
-          role="status"
-        >
-          {{ t('History.Repair Progress', playlistRepairState) }}
-        </p>
-        <progress
-          class="repairProgress"
-          :max="playlistRepairState.total || 1"
-          :value="repairProgressValue"
-          :aria-label="t('History.Repair Progress', playlistRepairState)"
-        />
-        <p
-          v-if="playlistRepairState.error"
-          class="repairError"
-          role="alert"
-        >
-          {{ playlistRepairState.error }}
-        </p>
-      </section>
+        ref="repairStatus"
+        :state="playlistRepairState"
+        :label="t('User Playlists.Repair Playlists')"
+        @close="closePlaylistRepairStatus"
+      />
       <FtStatusMessage
         v-if="allPlaylists.length === 0"
         tone="neutral"
@@ -235,7 +189,6 @@
             <FtIcon
               :icon="['fas', 'wrench']"
               class="headingIcon"
-              aria-hidden="true"
             />
             {{ t('User Playlists.Repair Playlists') }}
           </h2>
@@ -313,11 +266,12 @@ import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtLibraryHeader from '../../components/FtLibraryHeader.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import MetadataRepairStatus from '../../components/MetadataRepairStatus.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../store/index'
 import { needsPlaylistRepair } from '../../../playlistRepair'
-import { cancelMetadataRepair, metadataRepairBusy, repairCookiesConfigured } from '../../helpers/historyRepair'
+import { metadataRepairBusy, repairCookiesConfigured } from '../../helpers/historyRepair'
 import { playlistRepairState, startPlaylistRepair } from '../../helpers/playlistRepair'
 import { cancelPlaylistBookmarkRefresh, playlistBookmarkRefreshState, refreshPlaylistBookmarks } from '../../helpers/playlistBookmarkRefresh'
 import { getConfiguredKeyboardShortcuts } from '../../../constants'
@@ -606,29 +560,17 @@ watch(repairPlaylists, playlists => {
   selectedPlaylistIds.value = selectedPlaylistIds.value.filter(id => validIds.has(id))
 })
 const repairAction = useTemplateRef('repairAction')
-const repairCancel = useTemplateRef('repairCancel')
-const repairClose = useTemplateRef('repairClose')
+const repairStatus = useTemplateRef('repairStatus')
 const playlistHeading = useTemplateRef('playlistHeading')
-const repairPhaseLabel = computed(() => ({
-  checking: t('History.Repair Checking'),
-  waiting: t('History.Repair Waiting'),
-  retrying: t('History.Repair Retrying'),
-  finished: t('History.Repair Finished'),
-  stopped: t('History.Repair Stopped')
-})[playlistRepairState.phase])
-const repairProgressValue = computed(() => playlistRepairState.running && playlistRepairState.phase !== 'checking'
-  ? undefined
-  : playlistRepairState.checked)
 
 function beginPlaylistRepair() {
   if (selectedPlaylistIds.value.length === 0 || metadataRepairBusy.value) return
   showRepairPrompt.value = false
   startPlaylistRepair({ playlistIds: [...selectedPlaylistIds.value], useCookies: repairUseCookies.value })
-  nextTick(() => repairCancel.value?.$el.focus({ preventScroll: true }))
+  nextTick(() => repairStatus.value?.focus())
 }
 
 function closePlaylistRepairStatus() {
-  if (playlistRepairState.running) return
   playlistRepairState.started = false
   nextTick(() => {
     // The icon button on phones wraps its button element.
@@ -637,12 +579,6 @@ function closePlaylistRepairStatus() {
     target?.focus({ preventScroll: true })
   })
 }
-
-watch(() => playlistRepairState.running, running => {
-  if (!running && document.activeElement === repairCancel.value?.$el) {
-    nextTick(() => repairClose.value?.$el.focus({ preventScroll: true }))
-  }
-})
 
 const fullData = computed(() => {
   return groupPlaylists.value.length < dataLimit.value

@@ -18,7 +18,6 @@
             v-if="oneRowHeader"
             class="transcriptTitleIcon"
             :icon="['fas', 'file-lines']"
-            aria-hidden="true"
           />
           <span
             ref="titleLabel"
@@ -84,7 +83,6 @@
           >
             <FtIcon
               :icon="['fas', 'ellipsis-vertical']"
-              aria-hidden="true"
             />
           </button>
           <FtIconButton
@@ -122,7 +120,6 @@
                 <FtIcon
                   v-if="selectedCaptionIndex === String(index)"
                   :icon="['fas', 'check']"
-                  aria-hidden="true"
                 />
               </button>
             </div>
@@ -382,18 +379,7 @@ const activeSegmentIndex = computed(() => {
 const segmentChunkStates = computed(() => {
   const activeIndex = activeSegmentIndex.value
   const { chunks } = segmentChunks.value
-  let activeChunk = -1
-  if (activeIndex >= 0 && chunks.length > 0) {
-    let low = 0
-    let high = chunks.length - 1
-    while (low <= high) {
-      const mid = (low + high) >> 1
-      const chunk = chunks[mid]
-      if (activeIndex < chunk[0].index) high = mid - 1
-      else if (activeIndex > chunk[chunk.length - 1].index) low = mid + 1
-      else { activeChunk = mid; break }
-    }
-  }
+  const activeChunk = chunks.findIndex(chunk => activeIndex >= chunk[0].index && activeIndex <= chunk.at(-1).index)
   return chunks.map((chunk, index) => ({
     chunk,
     active: index === activeChunk ? activeIndex : -1,

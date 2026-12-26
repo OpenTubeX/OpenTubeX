@@ -11,8 +11,10 @@ export const localeTranslationPercentages = ref(process.env.LOCALE_TRANSLATION_P
 const aiLocales = new Set(process.env.AI_LOCALES ?? [])
 const humanMessages = new Map()
 const aiMessages = new Map()
-const humanRequests = new Map()
-const aiRequests = new Map()
+const catalogs = {
+  human: { messages: humanMessages, requests: new Map() },
+  ai: { messages: aiMessages, requests: new Map() }
+}
 const requestedLocales = new Set()
 let aiTranslationCompletionsEnabled = false
 let compositionRevision = 0
@@ -55,54 +57,21 @@ async function fetchLocaleMessages(locale, source) {
   return await response.json()
 }
 
-/** @param {string} locale */
-function loadHumanMessages(locale) {
-  if (humanMessages.has(locale)) return Promise.resolve(humanMessages.get(locale))
-  if (humanRequests.has(locale)) return humanRequests.get(locale)
-
-  const request = fetchLocaleMessages(locale, 'human')
-    .then((messages) => {
-      if (humanRequests.get(locale) !== request) return humanMessages.get(locale) ?? messages
-
-      humanRequests.delete(locale)
-      humanMessages.set(locale, messages)
-      return messages
-    })
-    .catch((error) => {
-      if (humanRequests.get(locale) !== request) {
-        return humanMessages.get(locale) ?? Promise.reject(error)
-      }
-
-      humanRequests.delete(locale)
-      throw error
-    })
-  humanRequests.set(locale, request)
-  return request
-}
-
-/** @param {string} locale */
-function loadAIMessages(locale) {
-  if (!aiLocales.has(locale)) return Promise.resolve(null)
-  if (aiMessages.has(locale)) return Promise.resolve(aiMessages.get(locale))
-  if (aiRequests.has(locale)) return aiRequests.get(locale)
-
-  const request = fetchLocaleMessages(locale, 'ai')
-    .then((messages) => {
-      if (aiRequests.get(locale) !== request) return aiMessages.get(locale) ?? messages
-
-      aiRequests.delete(locale)
-      aiMessages.set(locale, messages)
-      return messages
-    })
-    .catch((error) => {
-      if (aiRequests.get(locale) !== request) return aiMessages.get(locale) ?? null
-
-      aiRequests.delete(locale)
-      console.error(error)
-      return null
-    })
-  aiRequests.set(locale, request)
-  return request
+/**
+ * Loads the messages of a locale once.
+ * @param {string} locale
+ * @param {'human' | 'ai'} source
+ */
+async function loadMessages(locale, source) {
+  const { messages, requests } = catalogs[source]
+  if (messages.has(locale)) return
+  if (!requests.has(locale)) {
+    requests.set(locale, fetchLocaleMessages(locale, source)
+      // A hot reload can set newer messages meanwhile
+      .then(loaded => { if (!messages.has(locale)) messages.set(locale, loaded) })
+      .finally(() => requests.delete(locale)))
+  }
+  await requests.get(locale)
 }
 
 /** @param {string} locale */
@@ -119,8 +88,11 @@ async function recomposeLocale(locale) {
     const baseLocale = getBaseLocale(locale)
     const localesToLoad = baseLocale ? [locale, baseLocale] : [locale]
 
-    await Promise.all(localesToLoad.map(loadHumanMessages))
-    if (includeAI) await Promise.all(localesToLoad.map(loadAIMessages))
+    await Promise.all(localesToLoad.map(locale => loadMessages(locale, 'human')))
+    if (includeAI) {
+      await Promise.all(localesToLoad.filter(locale => aiLocales.has(locale))
+        .map(locale => loadMessages(locale, 'ai').catch(console.error)))
+    }
 
     if (revision !== compositionRevision) continue
 
@@ -173,7 +145,7 @@ export function preloadStartupLocales() {
 
   for (const locale of locales) {
     // `loadLocale` reports a failed request when it waits for the same one.
-    loadHumanMessages(locale).catch(() => {})
+    loadMessages(locale, 'human').catch(() => {})
   }
 }
 
@@ -221,10 +193,7 @@ if (process.env.HOT_RELOAD_LOCALES) {
       }
 
       for (const [locale, data] of message.data.locales) {
-        const target = source === 'ai' ? aiMessages : humanMessages
-        const requests = source === 'ai' ? aiRequests : humanRequests
-        requests.delete(locale)
-        target.set(locale, JSON.parse(data))
+        catalogs[source].messages.set(locale, JSON.parse(data))
       }
 
       compositionRevision += 1

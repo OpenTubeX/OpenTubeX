@@ -621,7 +621,6 @@ defineExpose({
   openActions: openMobileContextActions,
   openLinkMenu: openMobileLinkContextMenu,
   closeOwned: closeOwnedMobileContextMenu,
-  close: closeMobileLinkActions,
   back: backMobileContextMenu
 })
 </script>

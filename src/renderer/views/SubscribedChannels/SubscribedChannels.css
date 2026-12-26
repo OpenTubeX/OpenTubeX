@@ -118,14 +118,6 @@
   border-radius: var(--shape-corner-medium);
 }
 
-.channel.reorderable {
-  cursor: grab;
-}
-
-.channel.draggedChannel {
-  opacity: 0.5;
-}
-
 .channelMove-move {
   transition: transform 200ms ease;
 }

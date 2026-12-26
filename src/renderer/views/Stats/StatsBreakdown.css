@@ -11,66 +11,13 @@
   padding-inline: 22px;
 }
 
-.eyebrow {
-  margin: 0;
-  color: var(--primary-color);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 .chartHeading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   margin-block-end: 16px;
-}
-
-.chartHeading h2 {
-  margin-block: 4px 0;
-  font-size: 1.375rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-}
-
-.chartScale {
-  flex-shrink: 0;
-  padding-block: 7px;
-  padding-inline: 12px;
-  border-radius: var(--shape-corner-full);
-  color: var(--tertiary-text-color);
-  background-color: color-mix(in srgb, var(--primary-color) 16%, var(--secondary-card-bg-color));
-  font-size: 0.75rem;
-}
-
-.headingActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
 }
 
 .breakdownTabs {
   align-self: flex-start;
   margin-block-end: 12px;
-}
-
-.sortSelect {
-  --settings-stacked-field-min: 160px;
-
-  margin-block: 0;
-}
-
-/* Narrow cards stack the heading's title and its total and sort instead of squeezing them. */
-@container (inline-size < 520px) {
-  /* Extra room for the select's floating label. */
-  .breakdownHeading {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-  }
 }
 
 .breakdownList {

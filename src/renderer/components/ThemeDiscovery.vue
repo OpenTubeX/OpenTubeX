@@ -29,12 +29,8 @@
             :compact="entries.length > 0"
             :message="t('Theme Discovery.Load Error')"
           >
-            <FtButton
+            <FtRetryButton
               v-if="refreshFailed"
-              :label="t('User Playlists.SinglePlaylistView.Retry')"
-              :icon="['fas', 'arrows-rotate']"
-              variant="filled"
-              theme="primary"
               @click="load(true)"
             />
           </FtStatusMessage>
@@ -224,6 +220,7 @@ import { Zoom } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/zoom'
 import FtButton from './FtButton/FtButton.vue'
+import FtRetryButton from './FtRetryButton.vue'
 import FtStatusMessage from './FtStatusMessage/FtStatusMessage.vue'
 import FtRetryImage from './FtRetryImage.vue'
 import FtPrompt from './FtPrompt/FtPrompt.vue'

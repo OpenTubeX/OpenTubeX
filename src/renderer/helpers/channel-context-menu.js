@@ -2,7 +2,7 @@ import store from '../store/index'
 import { channelGroupPrompt, channelUnsubscribeConfirmation, confirmUnsubscription } from './contextMenuPrompts'
 import { getPlatformFetch } from './platformFetch'
 import { findFollowedChannel, followPlatformChannel, unfollowPlatformChannel } from './platformFeed'
-import { isPlatformChannelHidden, setPlatformChannelHidden } from './hiddenPlatformChannels'
+import { isPlatformChannelHidden, setChannelTagHidden, setPlatformChannelHidden } from './hiddenPlatformChannels'
 import { isPlatformEnabled } from './enabledPlatforms'
 import { copyToClipboard, showToast } from './utils'
 import { getPlatform } from '../../platforms/index'
@@ -81,23 +81,7 @@ export function getChannelLinkMenuItems(channel, t, { copyLink = true } = {}) {
     label: hidden ? t('Video.Unhide Channel') : t('Video.Hide Channel'),
     icon: hidden ? ['fas', 'user-check'] : ['fas', 'user-lock'],
     enabled: true,
-    run: async () => {
-      // Edit the saved list, which sync or another window may have changed.
-      const saved = await store.dispatch('updateChannelsHidden', saved => {
-        const others = JSON.parse(saved).filter(channel => (typeof channel === 'string' ? channel : channel?.name) !== id)
-        return JSON.stringify(hidden ? others : [...others, { name: id, preferredName: name }])
-      })
-      if (!saved) {
-        showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
-        return
-      }
-      showToast({
-        message: hidden
-          ? t('Channel Unhidden', { channel: name })
-          : t('Channel Hidden', { channel: name }),
-        icon: hidden ? ['fas', 'eye'] : ['fas', 'eye-slash']
-      })
-    }
+    run: () => setChannelTagHidden({ name: id, preferredName: name }, !hidden, t)
   }]
 
   // Subscriptions are saved by channel ID only.

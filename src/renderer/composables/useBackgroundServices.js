@@ -42,141 +42,83 @@ export function useBackgroundServices({ store, dataReady, t }) {
     }
   }
 
-  let subscriptionAutoRefresh = null
-  let subscriptionAutoRefreshScope = null
+  /** @type {(() => void)[]} */
+  const stopServices = []
   let subscriptionAutoRefreshPromise = null
   function startSubscriptionAutoRefresh() {
     if (subscriptionAutoRefreshPromise || disposed) return subscriptionAutoRefreshPromise
     subscriptionAutoRefreshPromise = import('./useSubscriptionAutoRefresh')
       .then(async ({ useSubscriptionAutoRefresh }) => {
         if (disposed) return
-        subscriptionAutoRefreshScope = effectScope()
-        subscriptionAutoRefresh = subscriptionAutoRefreshScope.run(() => useSubscriptionAutoRefresh({ dataReady, t }))
-        subscriptionAutoRefresh.start()
+        const scope = effectScope()
+        const { start, listenForNativeCancellation, stop } = scope.run(() => useSubscriptionAutoRefresh({ dataReady, t }))
+        stopServices.push(stop, () => scope.stop())
+        start()
         if (isCapacitor) {
-          await subscriptionAutoRefresh.listenForNativeCancellation()
+          await listenForNativeCancellation()
         }
       })
       .catch(error => console.error('Failed to start subscription auto refresh', error))
     return subscriptionAutoRefreshPromise
   }
-  let rssFeedAutoRefresh = null
-  let rssFeedAutoRefreshScope = null
-  let platformFeedAutoRefresh = null
-  let platformFeedAutoRefreshScope = null
-  let playlistSourceChecks = null
-  let playlistSourceChecksScope = null
-  // Starts once the followed channels and the notification settings have loaded
-  let stopPlatformLiveNotifications = null
-  let stopCommentReplyNotifications = null
-  let commentReplyNotificationsLoading = false
-  let stopAndroidNotificationSuppressions = null
-  let stopRemovedVideoChecks = null
-  let stopChannelIndexCrawler = null
-  let stopInactiveChannelNotifications = null
+
+  /**
+   * @param {string} name names the service in the log when it fails
+   * @param {() => Promise<() => () => void>} load resolves to a function that starts the service and returns one that stops it
+   */
+  function startService(name, load) {
+    load()
+      .then(start => {
+        if (disposed) return
+        const scope = effectScope()
+        stopServices.push(scope.run(start), () => scope.stop())
+      })
+      .catch(error => console.error(`Failed to start ${name}`, error))
+  }
+
+  /** @param {(ready: typeof dataReady) => { start: () => void, stop: () => void }} useCheck */
+  function startCheck(useCheck) {
+    const { start, stop } = useCheck(dataReady)
+    start()
+    return stop
+  }
+
+  // Runs once, when the followed channels and the notification settings have loaded
   function startBackgroundMonitors() {
     if (disposed) return
-    if (rssFeedAutoRefresh === null) {
-      rssFeedAutoRefresh = { stop: () => {} }
-      import('./useRssFeedAutoRefresh')
-        .then(({ useRssFeedAutoRefresh }) => {
-          if (disposed) return
-          rssFeedAutoRefreshScope = effectScope()
-          rssFeedAutoRefresh = rssFeedAutoRefreshScope.run(() => useRssFeedAutoRefresh(dataReady))
-          rssFeedAutoRefresh.start()
-        })
-        .catch(error => console.error('Failed to start RSS feed auto refresh', error))
-    }
-    if (platformFeedAutoRefresh === null) {
-      platformFeedAutoRefresh = { stop: () => {} }
-      import('./usePlatformFeedAutoRefresh')
-        .then(({ usePlatformFeedAutoRefresh }) => {
-          if (disposed) return
-          platformFeedAutoRefreshScope = effectScope()
-          platformFeedAutoRefresh = platformFeedAutoRefreshScope.run(() => usePlatformFeedAutoRefresh(dataReady))
-          platformFeedAutoRefresh.start()
-        })
-        .catch(error => console.error('Failed to start platform feed auto refresh', error))
-    }
-    if (playlistSourceChecks === null) {
-      playlistSourceChecks = { stop: () => {} }
-      import('./usePlaylistSourceChecks')
-        .then(({ usePlaylistSourceChecks }) => {
-          if (disposed) return
-          playlistSourceChecksScope = effectScope()
-          playlistSourceChecks = playlistSourceChecksScope.run(() => usePlaylistSourceChecks(dataReady))
-          playlistSourceChecks.start()
-        })
-        .catch(error => console.error('Failed to start the source playlist checks', error))
-    }
-    if (stopInactiveChannelNotifications === null) {
-      // Notifies about channels that stopped uploading, see helpers/inactiveChannelNotifications.js
-      stopInactiveChannelNotifications = () => {}
-      import('../helpers/inactiveChannelNotifications')
-        .then(({ startInactiveChannelNotifications }) => {
-          if (!disposed) stopInactiveChannelNotifications = startInactiveChannelNotifications()
-        })
-        .catch(error => console.error('Failed to start inactive channel notifications', error))
-    }
-    if (stopPlatformLiveNotifications === null) {
-      stopPlatformLiveNotifications = () => {}
-      import('../helpers/platformLiveNotifications')
-        .then(({ startPlatformLiveNotifications }) => {
-          if (!disposed) stopPlatformLiveNotifications = startPlatformLiveNotifications()
-        })
-        .catch(error => console.error('Failed to start live notifications', error))
-    }
-    if (stopChannelIndexCrawler === null) {
-      // Indexes the subscribed channels while the setting is on, see helpers/channelIndexCrawler.js
-      stopChannelIndexCrawler = () => {}
-      import('../helpers/channelIndexCrawler')
-        .then(({ startChannelIndexCrawler }) => {
-          if (!disposed) stopChannelIndexCrawler = startChannelIndexCrawler(store)
-        })
-        .catch(error => console.error('Failed to start the channel indexer', error))
-    }
-    if (process.env.IS_ELECTRON && stopRemovedVideoChecks === null) {
+    startService('RSS feed auto refresh', async () => {
+      const { useRssFeedAutoRefresh } = await import('./useRssFeedAutoRefresh')
+      return () => startCheck(useRssFeedAutoRefresh)
+    })
+    startService('platform feed auto refresh', async () => {
+      const { usePlatformFeedAutoRefresh } = await import('./usePlatformFeedAutoRefresh')
+      return () => startCheck(usePlatformFeedAutoRefresh)
+    })
+    startService('the source playlist checks', async () => {
+      const { usePlaylistSourceChecks } = await import('./usePlaylistSourceChecks')
+      return () => startCheck(usePlaylistSourceChecks)
+    })
+    // Notifies about channels that stopped uploading, see helpers/inactiveChannelNotifications.js
+    startService('inactive channel notifications', async () => (await import('../helpers/inactiveChannelNotifications')).startInactiveChannelNotifications)
+    startService('live notifications', async () => (await import('../helpers/platformLiveNotifications')).startPlatformLiveNotifications)
+    // Indexes the subscribed channels while the setting is on, see helpers/channelIndexCrawler.js
+    startService('the channel indexer', async () => {
+      const { startChannelIndexCrawler } = await import('../helpers/channelIndexCrawler')
+      return () => startChannelIndexCrawler(store)
+    })
+    if (process.env.IS_ELECTRON) {
       // Checks the videos that disappeared from subscription feeds, see the main process' removedVideos.js
-      stopRemovedVideoChecks = () => {}
-      import('../helpers/removedVideos')
-        .then(({ startRemovedVideoChecks }) => {
-          if (!disposed) stopRemovedVideoChecks = startRemovedVideoChecks()
-        })
-        .catch(error => console.error('Failed to start removed video checks', error))
+      startService('removed video checks', async () => (await import('../helpers/removedVideos')).startRemovedVideoChecks)
     }
-    if (stopAndroidNotificationSuppressions === null) {
-      stopAndroidNotificationSuppressions = startAndroidNotificationSuppressions()
-    }
-    if (supportsNotificationHistory && stopCommentReplyNotifications === null && !commentReplyNotificationsLoading) {
-      commentReplyNotificationsLoading = true
-      import('../helpers/commentReplyNotifications')
-        .then(({ startCommentReplyNotifications }) => {
-          if (disposed) return
-          stopCommentReplyNotifications = startCommentReplyNotifications()
-        })
-        .catch(error => {
-          commentReplyNotificationsLoading = false
-          console.error('Failed to start comment reply notifications', error)
-        })
+    stopServices.push(startAndroidNotificationSuppressions())
+    if (supportsNotificationHistory) {
+      startService('comment reply notifications', async () => (await import('../helpers/commentReplyNotifications')).startCommentReplyNotifications)
     }
   }
 
   onBeforeUnmount(() => {
     disposed = true
-    subscriptionAutoRefresh?.stop()
-    subscriptionAutoRefreshScope?.stop()
-    rssFeedAutoRefresh?.stop()
-    rssFeedAutoRefreshScope?.stop()
-    platformFeedAutoRefresh?.stop()
-    platformFeedAutoRefreshScope?.stop()
-    playlistSourceChecks?.stop()
-    playlistSourceChecksScope?.stop()
-    stopPlatformLiveNotifications?.()
-    stopRemovedVideoChecks?.()
-    stopChannelIndexCrawler?.()
-    stopInactiveChannelNotifications?.()
-    stopCommentReplyNotifications?.()
-    stopAndroidNotificationSuppressions?.()
+    for (const stop of stopServices) stop()
   })
 
   return {

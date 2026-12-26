@@ -83,12 +83,12 @@ export function useThumbnailPlayback() {
     active = null
   }
 
-  function start(event, video, { fallback, isShort = video.isShort } = {}) {
+  function start(event, video, { isShort = video.isShort } = {}) {
     if (event.pointerType !== 'mouse' || event.buttons || !enabled() || document.hidden ||
       getConnectionState() === 'offline' || !isVideoId(video.videoId) ||
       video.isLive || video.liveNow || video.isUpcoming || video.premiere || video.isStation) return false
 
-    const animatedUrl = !fallback && video.thumbnailPreviewUrl
+    const animatedUrl = video.thumbnailPreviewUrl
     const mode = getters.getThumbnailPreviewMode
     // Notes and notifications can lack the metadata needed to enforce a limit.
     const needsDuration = getters.getDailyLimitAction === 'fit' &&
@@ -158,7 +158,6 @@ export function useThumbnailPlayback() {
         return
       }
       stop()
-      fallback?.()
     }
 
     const timer = setTimeout(async () => {

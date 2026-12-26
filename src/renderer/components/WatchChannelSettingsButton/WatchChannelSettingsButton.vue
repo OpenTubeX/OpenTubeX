@@ -19,13 +19,12 @@
     >
       <button
         type="button"
-        class="channelSettingSave"
+        class="menuAction channelSettingSave"
         :disabled="action.disabled"
         @click="save(action.value)"
       >
         <FtIcon
           :icon="action.icon"
-          aria-hidden="true"
         />
         <span>{{ action.label }}</span>
       </button>
@@ -187,4 +186,5 @@ async function remove(type) {
 }
 </script>
 
+<style scoped src="../menuAction.css" />
 <style scoped src="./WatchChannelSettingsButton.css" />

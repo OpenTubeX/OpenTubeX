@@ -1,5 +1,4 @@
-.repairPromptTitle,
-.repairStatusTitle {
+.repairPromptTitle {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -57,74 +56,6 @@
   margin: 0;
 }
 
-.repairStatus {
-  padding: 16px;
-  margin-block: 16px;
-  border-radius: var(--shape-corner-large);
-  background: var(--secondary-card-bg-color);
-}
-
-.repairStatusHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.repairStatusTitle {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-.repairCounts {
-  margin-block: 12px;
-  color: var(--secondary-text-color);
-  font-size: 0.9rem;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-
-.repairProgress {
-  display: block;
-  appearance: none;
-  inline-size: 100%;
-  block-size: 6px;
-  border: 0;
-  border-radius: var(--shape-corner-full);
-  background: var(--border-color);
-  accent-color: var(--primary-color);
-}
-
-.repairProgress::-webkit-progress-bar {
-  border-radius: var(--shape-corner-full);
-  background: var(--border-color);
-}
-
-.repairProgress::-webkit-progress-value {
-  border-radius: var(--shape-corner-full);
-  background: var(--primary-color);
-}
-
-.repairProgress::-moz-progress-bar {
-  border-radius: var(--shape-corner-full);
-  background: var(--primary-color);
-}
-
-.repairError {
-  margin-block: 12px 0;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-
-.repairStatusHeader > .btn {
-  flex: 0 0 auto;
-  min-block-size: 44px;
-}
-
-.repairPromptTitle :deep(svg),
-.repairStatusTitle :deep(svg) {
+.repairPromptTitle :deep(svg) {
   flex: 0 0 auto;
 }

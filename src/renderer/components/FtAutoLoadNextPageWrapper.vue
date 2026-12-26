@@ -16,11 +16,20 @@
       compact
       :tab-loading-indicator="false"
     />
-    <slot v-else />
+    <slot v-else>
+      <button
+        type="button"
+        class="getNextPage"
+        @click="emit('load-next-page')"
+      >
+        <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ $t('Search Filters.Fetch more results') }}
+      </button>
+    </slot>
   </div>
 </template>
 
 <script setup>
+import { FtIcon } from '@opentubex/icons'
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { vVisibility } from '../directives/vVisibility.js'
 
@@ -87,28 +96,31 @@ const observeVisibilityOptions = computed(() => {
 <style scoped>
 /* The radius is half the minimum height rather than full, so the press morph is
    smooth. */
-:slotted(.getNextPage) {
+.getNextPage {
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: 48px;
   margin-block-start: 16px;
   padding: 12px;
+  border: 0;
   border-radius: calc(24px * var(--ui-roundness));
   background-color: var(--search-bar-color);
   backdrop-filter: var(--search-bar-blur, none);
+  color: inherit;
+  font: inherit;
   line-height: 1.5;
   text-align: center;
   cursor: pointer;
   transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 }
 
-:slotted(.getNextPage:hover),
-:slotted(.getNextPage:focus) {
+.getNextPage:hover,
+.getNextPage:focus {
   background-color: var(--side-nav-hover-color);
   color: var(--side-nav-hover-text-color);
 }
 
-:slotted(.getNextPage:active) {
+.getNextPage:active {
   border-radius: var(--shape-corner-medium);
 }
 </style>

@@ -57,7 +57,6 @@
           >
             <FtIcon
               :icon="['fab', 'youtube']"
-              aria-hidden="true"
             />
             {{ YOUTUBE_NAME }}
           </span>
@@ -94,7 +93,6 @@
           <span class="channelTag aiSlopTag">
             <FtIcon
               :icon="['fas', 'robot']"
-              aria-hidden="true"
             />
             {{ $t('Search Listing.Label.Possibly AI-generated') }}
           </span>
@@ -124,7 +122,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, inject, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { isRendered } from '../../helpers/rendered'
-import { observeChannelResize, unobserveChannelResize, useMetadataWrapped } from '../../composables/useMetadataWrapped'
+import { useMetadataWrapped } from '../../composables/useMetadataWrapped'
 
 import FtSubscribeButton from '../FtSubscribeButton/FtSubscribeButton.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
@@ -136,6 +134,7 @@ import { useListType } from '../../composables/useListType'
 import { isOnAiSlopList } from '../../helpers/aiSlopList'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getOriginalChannelName } from '../../helpers/api/local'
+import { observeResize, unobserveResize } from '../../helpers/sharedResizeObserver'
 import { platformBadgesKey } from '../../helpers/subscribedBadges'
 import { labeledSubscribeButtonWidth } from '../../helpers/subscribeButton'
 import { formatNumber, formatSubscriberCount } from '../../helpers/utils'
@@ -197,7 +196,7 @@ function updateSubscribeLayout() {
 
 function unobserveSubscribeElements() {
   for (const element of observedSubscribeElements) {
-    unobserveChannelResize(element, updateSubscribeLayout)
+    unobserveResize(element)
   }
   observedSubscribeElements = []
 }
@@ -205,13 +204,13 @@ function unobserveSubscribeElements() {
 function observeSubscribeButton() {
   unobserveSubscribeElements()
   const buttonList = infoAndSubscribe.value?.querySelector('.buttonList')
-  if (typeof ResizeObserver === 'function' && buttonList) {
+  if (buttonList) {
     const targets = [infoAndSubscribe.value, buttonList]
     // The hidden label of the compact button changes width without resizing the group.
     const label = buttonList.querySelector('.subscribeLabel')
     if (label) targets.push(label)
     for (const target of targets) {
-      observeChannelResize(target, updateSubscribeLayout)
+      observeResize(target, updateSubscribeLayout)
     }
     observedSubscribeElements = targets
   }

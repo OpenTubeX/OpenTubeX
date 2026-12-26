@@ -67,41 +67,7 @@
 }
 
 .linkAction {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-block-size: 40px;
-  padding-block: 8px;
-  padding-inline: 12px;
-  border: 0;
-  border-radius: var(--shape-corner-medium);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
   overflow-wrap: anywhere;
-  cursor: pointer;
-  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
-}
-
-.linkAction > .ft-icon {
-  flex: none;
-  inline-size: 18px;
-  color: var(--secondary-text-color);
-  font-size: 16px;
-}
-
-.linkAction:is(:hover, :focus-visible) {
-  background-color: var(--side-nav-hover-color);
-  color: var(--side-nav-hover-text-color);
-}
-
-.linkAction:is(:hover, :focus-visible) > .ft-icon {
-  color: inherit;
-}
-
-.linkAction:active {
-  border-radius: var(--shape-corner-extra-small);
 }
 
 .youtubeLogo {

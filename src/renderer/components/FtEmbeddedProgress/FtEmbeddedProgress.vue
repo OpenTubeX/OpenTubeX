@@ -17,6 +17,8 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
+import { observeResize, unobserveResize } from '../../helpers/sharedResizeObserver'
+
 const props = defineProps({
   progress: {
     type: Number,
@@ -100,39 +102,20 @@ function updateGeometry(entry) {
 defineExpose({ lineInset })
 
 onMounted(() => {
-  if (svg.value) observeProgressResize(svg.value, updateGeometry)
+  if (svg.value) observeResize(svg.value, updateGeometry)
 })
 
 onBeforeUnmount(() => {
-  if (svg.value) unobserveProgressResize(svg.value)
+  if (svg.value) unobserveResize(svg.value)
 })
 </script>
 
 <script>
 /** @type {Map<number, { width: number, height: number }>} */
 const rememberedProgressSizes = new Map()
-/** @type {ResizeObserver | null} */
-let sharedProgressResizeObserver = null
-/** @type {WeakMap<Element, (entry: ResizeObserverEntry) => void>} */
-const progressResizeHandlers = new WeakMap()
 
 function getRememberedProgressSize(key) {
   return rememberedProgressSizes.get(key)
-}
-
-function observeProgressResize(element, handler) {
-  sharedProgressResizeObserver ??= new ResizeObserver((entries) => {
-    for (const entry of entries) {
-      progressResizeHandlers.get(entry.target)?.(entry)
-    }
-  })
-  progressResizeHandlers.set(element, handler)
-  sharedProgressResizeObserver.observe(element)
-}
-
-function unobserveProgressResize(element) {
-  progressResizeHandlers.delete(element)
-  sharedProgressResizeObserver?.unobserve(element)
 }
 </script>
 

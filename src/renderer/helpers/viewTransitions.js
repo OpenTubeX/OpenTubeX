@@ -239,55 +239,28 @@ export function installViewTransitions(router, { preloadRoute = () => Promise.re
   router.beforeEach(() => { navigations++ })
   router.beforeResolve(async (to) => {
     // Ignore stale requests from clicks whose navigation was cancelled
-    if (navigationRequestedAt === 0 || Date.now() - navigationRequestedAt > 1000) {
+    if (!hasPendingViewTransition()) {
       cleanupMorphSource()
       return
     }
 
-    navigationRequestedAt = 0
-    const source = morphSourceElement
-    morphSourceElement = null
-    const shortMorph = shortMorphRequested
-    shortMorphRequested = false
-
+    const runTransition = takePendingViewTransition()
     const navigation = navigations
     await loadMorphDestination(() => preloadRoute(to))
     // A newer navigation replaces this one, which must not wrap that one in its morph
     if (navigation !== navigations) {
-      if (source) source.style.viewTransitionName = ''
+      runTransition.cancel()
       return
     }
-    return new Promise((resolve) => {
-      const transition = document.startViewTransition(() => {
-        // The old snapshot has been captured, so the thumbnail can give its
-        // name to the destination player. This matters for watch-to-watch
-        // navigation where both elements remain mounted during the update.
-        if (source) {
-          source.style.viewTransitionName = ''
-        }
-        document.documentElement.classList.add('viewTransitionMorphActive')
-        document.documentElement.classList.toggle('viewTransitionShortMorphActive', shortMorph)
-
-        return new Promise((_resolve) => {
-          // Let the navigation proceed, then wait for the new view to render
-          const stop = router.afterEach(() => {
-            stop()
-            nextTick(_resolve)
-          })
-          resolve()
+    return new Promise(resolve => {
+      runTransition(() => new Promise(_resolve => {
+        // Let the navigation proceed, then wait for the new view to render
+        const stop = router.afterEach(() => {
+          stop()
+          _resolve()
         })
-      })
-      animateMorphOnCompositor(transition)
-
-      transition.finished.finally(() => {
-        document.documentElement.classList.remove(
-          'viewTransitionMorphActive',
-          'viewTransitionShortMorphActive'
-        )
-        if (source) {
-          source.style.viewTransitionName = ''
-        }
-      })
+        resolve()
+      })).catch(() => resolve())
     })
   })
 }

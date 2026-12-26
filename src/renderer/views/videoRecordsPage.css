@@ -1,0 +1,104 @@
+.videoRecordsPage {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 92dvi;
+  margin-block: 0 60px;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.pageTitle {
+  padding-block-start: var(--page-title-offset);
+}
+
+.headingIcon {
+  color: var(--primary-color);
+}
+
+.pageDescription {
+  margin-block: 0 16px;
+  color: var(--tertiary-text-color);
+}
+
+.pageNotice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-block-end: 16px;
+  padding-block: 12px;
+  padding-inline: 16px;
+  border-radius: calc(12px * var(--ui-roundness));
+  background-color: var(--secondary-card-bg-color);
+}
+
+.recordList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recordThumbnail {
+  position: relative;
+  display: grid;
+
+  /* Fit the 4:3 placeholders of missing thumbnails instead of growing past the box. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(8px * var(--ui-roundness));
+  background-color: var(--secondary-card-bg-color);
+  color: var(--tertiary-text-color);
+}
+
+.recordThumbnail :deep(img) {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.recordThumbnail .blur,
+.recordThumbnail .blur :deep(img) {
+  filter: blur(20px);
+}
+
+.thumbnailFallback {
+  font-size: 1.5rem;
+}
+
+.recordDetails {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.recordTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--primary-text-color);
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* Narrow pages keep the actions as icons. */
+@container (inline-size < 760px) {
+  .actionLabel {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    white-space: nowrap;
+  }
+}

@@ -52,13 +52,7 @@
         v-if="currentTabFailed && !isCurrentTabLoading"
         :message="$t('Channel.Tab Load Error')"
       >
-        <FtButton
-          :label="$t('User Playlists.SinglePlaylistView.Retry')"
-          :icon="['fas', 'arrows-rotate']"
-          variant="filled"
-          theme="primary"
-          @click="retryTab(currentTab)"
-        />
+        <FtRetryButton @click="retryTab(currentTab)" />
       </FtStatusMessage>
       <ChannelAbout
         v-if="currentTab === 'about' && !isElementListLoading && !currentTabFailed"
@@ -382,17 +376,7 @@
           v-if="showFetchMoreButton && !isFetchMoreLoading"
           :paused="autoLoadPaused"
           @load-next-page="handleFetchMore"
-        >
-          <div
-            class="getNextPage"
-            role="button"
-            tabindex="0"
-            @click="handleFetchMore"
-            @keydown.enter.space.prevent="handleFetchMore"
-          >
-            <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ $t("Search Filters.Fetch more results") }}
-          </div>
-        </FtAutoLoadNextPageWrapper>
+        />
       </div>
     </FtCard>
     <FtStatusMessage
@@ -403,12 +387,8 @@
       :icon="channelLoadFailed ? ['fas', 'circle-exclamation'] : ['fas', 'link-slash']"
       :message="errorMessage"
     >
-      <FtButton
+      <FtRetryButton
         v-if="channelLoadFailed"
-        :label="$t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
         @click="retryChannel"
       />
     </FtStatusMessage>
@@ -421,7 +401,6 @@
 </template>
 
 <script setup>
-import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
@@ -441,6 +420,7 @@ import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 
 import store from '../../store/index'
@@ -618,6 +598,54 @@ function currentElementListRequest(tab) {
   const channelId = id.value
   return () => requestId === elementListRequestIds[tab] &&
     routeGeneration === channelRouteGeneration && channelId === id.value
+}
+
+/** @param {Error} err */
+function showLocalError(err) {
+  console.error(err)
+  showApiErrorToast(t('Local API Error (Click to copy)'), err)
+}
+
+/** @param {Error} err */
+function showInvidiousError(err) {
+  console.error(err)
+  showApiErrorToast(getInvidiousApiErrorMessage(backendPreference.value), err)
+}
+
+/**
+ * Ends a tab's first page request that failed, or starts it on the other backend.
+ * @param {string} tab
+ * @param {Error} err
+ * @param {() => void} loadFromInvidious
+ */
+function failLocalTab(tab, err, loadFromInvidious) {
+  setElementListLoading(tab, false)
+  showLocalError(err)
+  if (backendPreference.value === 'local' && backendFallback.value) {
+    showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
+    loadFromInvidious()
+  } else {
+    failedTabs.add(tab)
+    isLoading.value = false
+  }
+}
+
+/**
+ * Like `failLocalTab`, for a request to Invidious
+ * @param {string} tab
+ * @param {Error} err
+ * @param {() => void} loadFromLocal
+ */
+function failInvidiousTab(tab, err, loadFromLocal) {
+  setElementListLoading(tab, false)
+  showInvidiousError(err)
+  if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
+    showInvidiousFallbackToast(backendPreference.value)
+    loadFromLocal()
+  } else {
+    failedTabs.add(tab)
+    isLoading.value = false
+  }
 }
 
 const isCurrentTabLoading = computed(() => {
@@ -959,39 +987,26 @@ function loadChannelRoute() {
   if (route.query.url) {
     abortChannelRequests()
     channelInstance = null
-    resolveChannelUrl(route.query.url, route.params.currentTab)
-    return
+    return resolveChannelUrl(route.query.url, route.params.currentTab)
   }
 
   // Disable auto refresh on sort value change during state reset
   autoRefreshOnSortByChangeEnabled = false
 
   id.value = route.params.id
-  elementListLoadingTabs.value = {}
   relatedChannels.value = []
   links.value = []
-  latestVideos.value = []
-  latestShorts.value = []
-  latestLive.value = []
+  for (const { list } of Object.values(listTabs)) list.value = []
   videoSortBy.value = 'newest'
   shortSortBy.value = 'newest'
   liveSortBy.value = 'newest'
   playlistSortBy.value = 'newest'
-  latestPlaylists.value = []
-  latestPodcasts.value = []
-  latestReleases.value = []
-  latestCourses.value = []
-  latestShows.value = []
-  latestCommunityPosts.value = []
   searchResults.value = []
   resetChannelIndexState()
   apiUsed = ''
   abortChannelRequests()
   channelInstance = null
   mayContainContentFromOtherChannels = false
-  loadedTabs.clear()
-  failedTabs.clear()
-  pendingTabs.clear()
   channelLoaded = false
   isArtistTopicChannel.value = false
   resetTabContinuations()
@@ -1000,11 +1015,7 @@ function loadChannelRoute() {
   tabApiUsed.clear()
   showSearchBar.value = true
   // Yattee servers ignore the sort order of channel tabs
-  const sortable = backendPreference.value !== 'yattee'
-  showVideoSortBy.value = sortable
-  showShortSortBy.value = sortable
-  showLiveSortBy.value = sortable
-  showPlaylistSortBy.value = sortable
+  setTabsSortable(backendPreference.value !== 'yattee')
 
   currentTab.value = currentOrFirstTab(route.params.currentTab)
 
@@ -1029,38 +1040,22 @@ function loadChannelRoute() {
   }
 }
 
+/** @param {boolean} sortable */
+function setTabsSortable(sortable) {
+  showVideoSortBy.value = sortable
+  showShortSortBy.value = sortable
+  showLiveSortBy.value = sortable
+  showPlaylistSortBy.value = sortable
+}
+
 onMounted(async () => {
   connectionEvents.addEventListener('change', showSavedChannelWhileWaiting)
   connectionEvents.addEventListener('waiting', showSavedChannelWhileWaiting)
 
-  if (route.query.url) {
-    await resolveChannelUrl(route.query.url, route.params.currentTab)
-    return
-  }
-
-  id.value = route.params.id
-
-  currentTab.value = currentOrFirstTab(route.params.currentTab)
-
-  if (id.value === '@@@') {
-    showShareMenu.value = false
-    setErrorMessage(t('Channel.This channel does not exist'))
-    return
-  }
-
-  // Enable auto refresh on sort value change AFTER initial update done
-  if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
-    await getChannelInfoInvidious().finally(() => {
-      autoRefreshOnSortByChangeEnabled = true
-    })
-  } else {
-    await getChannelLocal().finally(() => {
-      autoRefreshOnSortByChangeEnabled = true
-    })
-  }
-
+  const opensUrl = !!route.query.url
+  await loadChannelRoute()
   // Unless the saved copy or the load after it restored it already
-  restoreRouteSearch()
+  if (!opensUrl && id.value !== '@@@') restoreRouteSearch()
 })
 
 onBeforeUnmount(() => {
@@ -1153,41 +1148,42 @@ function updateChannelDetails({ channelId, channelName, channelThumbnailUrl, cha
  * so their continuations must not carry over. The search tab keeps its own.
  */
 function resetTabContinuations() {
-  videoContinuationData.value = null
-  shortContinuationData.value = null
-  liveContinuationData.value = null
-  playlistContinuationData.value = null
-  podcastContinuationData.value = null
-  releaseContinuationData.value = null
-  coursesContinuationData.value = null
-  showsContinuationData.value = null
-  communityContinuationData.value = null
+  for (const { continuation } of Object.values(listTabs)) continuation.value = null
 }
 
-async function getChannelLocal() {
+/**
+ * @param {'local' | 'invidious'} api
+ * @returns {() => boolean} whether this load is still the current one
+ */
+function startChannelLoad(api) {
   // Tab requests from an earlier load, such as one falling back to another
   // backend, must not land in this one.
   channelRouteGeneration += 1
   // Those requests stop without clearing their loading state.
   elementListLoadingTabs.value = {}
-  apiUsed = 'local'
+  apiUsed = api
   resetTabContinuations()
   loadedTabs.clear()
   failedTabs.clear()
   pendingTabs.clear()
   channelLoaded = false
   isLoading.value = true
-  const expectedId = id.value
-  const expectedRouteGeneration = channelRouteGeneration
   // Requests to an origin that is already unreachable wait without a new event
   setTimeout(showSavedChannelWhileWaiting)
+  const expectedId = id.value
+  const expectedRouteGeneration = channelRouteGeneration
+  return () => expectedId === id.value && expectedRouteGeneration === channelRouteGeneration
+}
+
+async function getChannelLocal() {
+  const isCurrentLoad = startChannelLoad('local')
 
   try {
     await ensureChannelInstance({ failOver: true })
 
     // Bail out if the channel changed while we were resolving this instance, so a
     // delayed response can't update the tab title (including the age-gate branch).
-    if (expectedId !== id.value || expectedRouteGeneration !== channelRouteGeneration) {
+    if (!isCurrentLoad()) {
       return
     }
 
@@ -1343,12 +1339,10 @@ async function getChannelLocal() {
   } catch (err) {
     // A failure for a channel we already left must not show its error or start
     // the Invidious fallback for the channel that replaced it.
-    if (expectedId !== id.value || expectedRouteGeneration !== channelRouteGeneration) {
+    if (!isCurrentLoad()) {
       return
     }
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
     if (backendPreference.value === 'local' && backendFallback.value) {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
       // Callers that restore a search wait for the channel that replaces this one
@@ -1418,17 +1412,7 @@ async function getChannelAboutLocal() {
   } catch (err) {
     if (!isCurrentRoute()) return
 
-    setElementListLoading('about', false)
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
-    if (backendPreference.value === 'local' && backendFallback.value) {
-      showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      getChannelInfoInvidious()
-    } else {
-      failedTabs.add('about')
-      isLoading.value = false
-    }
+    failLocalTab('about', err, getChannelInfoInvidious)
   }
 }
 
@@ -1500,33 +1484,14 @@ function getChannelHomeLocal() {
     setElementListLoading('home', false)
   } catch (err) {
     setElementListLoading('home', false)
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
   }
 }
 
 async function getChannelInfoInvidious() {
-  // Tab requests from an earlier load, such as the local one falling back to
-  // this backend, must not land in this one.
-  channelRouteGeneration += 1
-  // Those requests stop without clearing their loading state.
-  elementListLoadingTabs.value = {}
-  isLoading.value = true
-  apiUsed = 'invidious'
-  resetTabContinuations()
-  loadedTabs.clear()
-  failedTabs.clear()
-  pendingTabs.clear()
-  channelLoaded = false
+  const isCurrentLoad = startChannelLoad('invidious')
   abortChannelRequests()
   channelInstance = null
-
-  const expectedId = id.value
-  const expectedRouteGeneration = channelRouteGeneration
-  const isCurrentLoad = () => expectedId === id.value && expectedRouteGeneration === channelRouteGeneration
-  // Requests to an origin that is already unreachable wait without a new event
-  setTimeout(showSavedChannelWhileWaiting)
   try {
     const response = await invidiousGetChannelInfo(id.value, invidiousFallbackSignal())
 
@@ -1589,10 +1554,7 @@ async function getChannelInfoInvidious() {
   } catch (err) {
     // A newer load owns the page now; its own errors and fallbacks apply.
     if (!isCurrentLoad()) return
-    console.error(err)
-
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
+    showInvidiousError(err)
 
     if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
       showInvidiousFallbackToast(backendPreference.value)
@@ -1708,25 +1670,13 @@ async function getChannelVideosLocal() {
       cacheTab.videos()
     }
   } catch (err) {
-    if (!isCurrentRequest()) {
-      return
-    }
-    setElementListLoading('videos', false)
+    if (!isCurrentRequest()) return
     if (isArtistTopicChannel.value && isLocalPlaylistAlertError(err)) {
       // If this artist topic channel doesn't have any videos, ignore the error.
+      setElementListLoading('videos', false)
       return
     }
-
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
-    if (backendPreference.value === 'local' && backendFallback.value) {
-      showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      getChannelInfoInvidious()
-    } else {
-      failedTabs.add('videos')
-      isLoading.value = false
-    }
+    failLocalTab('videos', err, getChannelInfoInvidious)
   }
 }
 
@@ -1756,9 +1706,7 @@ async function getChannelVideosLocalMore() {
     }
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
   }
 }
 
@@ -1800,9 +1748,7 @@ async function channelInvidiousVideos(sortByChanged = false) {
       return
     }
     setElementListLoading('videos', false)
-    console.error(err)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
+    showInvidiousError(err)
     if (!more) failedTabs.add('videos')
   }
 }
@@ -1890,17 +1836,7 @@ async function getChannelShortsLocal() {
     }
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('shorts', false)
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
-    if (backendPreference.value === 'local' && backendFallback.value) {
-      showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      getChannelInfoInvidious()
-    } else {
-      failedTabs.add('shorts')
-      isLoading.value = false
-    }
+    failLocalTab('shorts', err, getChannelInfoInvidious)
   }
 }
 
@@ -1925,9 +1861,7 @@ async function getChannelShortsLocalMore() {
     shortContinuationData.value = continuation.has_continuation ? continuation : null
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
   }
 }
 
@@ -1973,9 +1907,7 @@ async function channelInvidiousShorts(sortByChanged = false) {
   } catch (err) {
     if (!isCurrentRequest()) return
     setElementListLoading('shorts', false)
-    console.error(err)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
+    showInvidiousError(err)
     if (!more) failedTabs.add('shorts')
   }
 }
@@ -2041,17 +1973,7 @@ async function getChannelLiveLocal() {
     }
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('live', false)
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
-    if (backendPreference.value === 'local' && backendFallback.value) {
-      showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      getChannelInfoInvidious()
-    } else {
-      failedTabs.add('live')
-      isLoading.value = false
-    }
+    failLocalTab('live', err, getChannelInfoInvidious)
   }
 }
 
@@ -2068,9 +1990,7 @@ async function getChannelLiveLocalMore() {
     liveContinuationData.value = continuation.has_continuation ? continuation : null
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
   }
 }
 
@@ -2108,9 +2028,7 @@ async function channelInvidiousLive(sortByChanged) {
   } catch (err) {
     if (!isCurrentRequest()) return
     setElementListLoading('live', false)
-    console.error(err)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
+    showInvidiousError(err)
     if (!more) failedTabs.add('live')
   }
 }
@@ -2170,17 +2088,7 @@ async function getChannelPlaylistsLocal() {
     setElementListLoading('playlists', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('playlists', false)
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
-    if (backendPreference.value === 'local' && backendFallback.value) {
-      showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      getPlaylistsInvidious()
-    } else {
-      failedTabs.add('playlists')
-      isLoading.value = false
-    }
+    failLocalTab('playlists', err, getPlaylistsInvidious)
   }
 }
 
@@ -2198,9 +2106,7 @@ async function getChannelPlaylistsLocalMore() {
     playlistContinuationData.value = continuation.has_continuation ? continuation : null
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
   }
 }
 
@@ -2217,17 +2123,7 @@ async function getPlaylistsInvidious() {
     setElementListLoading('playlists', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('playlists', false)
-    console.error(err)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
-    if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
-      showInvidiousFallbackToast(backendPreference.value)
-      getChannelPlaylistsLocal()
-    } else {
-      failedTabs.add('playlists')
-      isLoading.value = false
-    }
+    failInvidiousTab('playlists', err, getChannelPlaylistsLocal)
   }
 }
 
@@ -2241,10 +2137,7 @@ async function getPlaylistsInvidiousMore() {
     setElementListLoading('playlists', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
+    showInvidiousError(err)
   }
 }
 
@@ -2283,19 +2176,7 @@ async function getChannelReleasesLocal() {
     setElementListLoading('releases', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('releases', false)
-    console.error(err)
-
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
-
-    if (backendPreference.value === 'local' && backendFallback.value) {
-      showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      channelInvidiousReleases()
-    } else {
-      failedTabs.add('releases')
-      isLoading.value = false
-    }
+    failLocalTab('releases', err, channelInvidiousReleases)
   }
 }
 
@@ -2326,9 +2207,7 @@ async function getChannelReleasesLocalMore() {
     }
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
   }
 }
 
@@ -2345,17 +2224,7 @@ async function channelInvidiousReleases() {
     setElementListLoading('releases', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('releases', false)
-    console.error(err)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
-    if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
-      showInvidiousFallbackToast(backendPreference.value)
-      getChannelReleasesLocal()
-    } else {
-      failedTabs.add('releases')
-      isLoading.value = false
-    }
+    failInvidiousTab('releases', err, getChannelReleasesLocal)
   }
 }
 
@@ -2369,9 +2238,7 @@ async function channelInvidiousReleasesMore() {
     setElementListLoading('releases', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
+    showInvidiousError(err)
   }
 }
 
@@ -2398,17 +2265,7 @@ async function getChannelPodcastsLocal() {
     setElementListLoading('podcasts', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('podcasts', false)
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
-    if (backendPreference.value === 'local' && backendFallback.value) {
-      showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      channelInvidiousPodcasts()
-    } else {
-      failedTabs.add('podcasts')
-      isLoading.value = false
-    }
+    failLocalTab('podcasts', err, channelInvidiousPodcasts)
   }
 }
 
@@ -2426,9 +2283,7 @@ async function getChannelPodcastsLocalMore() {
     podcastContinuationData.value = continuation.has_continuation ? continuation : null
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
   }
 }
 
@@ -2445,19 +2300,7 @@ async function channelInvidiousPodcasts() {
     setElementListLoading('podcasts', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('podcasts', false)
-    console.error(err)
-
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
-
-    if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
-      showInvidiousFallbackToast(backendPreference.value)
-      getChannelPodcastsLocal()
-    } else {
-      failedTabs.add('podcasts')
-      isLoading.value = false
-    }
+    failInvidiousTab('podcasts', err, getChannelPodcastsLocal)
   }
 }
 
@@ -2471,9 +2314,7 @@ async function channelInvidiousPodcastsMore() {
     setElementListLoading('podcasts', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
+    showInvidiousError(err)
   }
 }
 
@@ -2500,19 +2341,7 @@ async function getChannelCoursesLocal() {
     setElementListLoading('courses', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('courses', false)
-    console.error(err)
-
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
-
-    if (backendPreference.value === 'local' && backendFallback.value) {
-      showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      channelInvidiousCourses()
-    } else {
-      failedTabs.add('courses')
-      isLoading.value = false
-    }
+    failLocalTab('courses', err, channelInvidiousCourses)
   }
 }
 
@@ -2530,9 +2359,7 @@ async function getChannelCoursesLocalMore() {
     coursesContinuationData.value = continuation.has_continuation ? continuation : null
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
   }
 }
 
@@ -2549,19 +2376,7 @@ async function channelInvidiousCourses() {
     setElementListLoading('courses', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('courses', false)
-    console.error(err)
-
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
-
-    if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
-      showInvidiousFallbackToast(backendPreference.value)
-      getChannelCoursesLocal()
-    } else {
-      failedTabs.add('courses')
-      isLoading.value = false
-    }
+    failInvidiousTab('courses', err, getChannelCoursesLocal)
   }
 }
 
@@ -2575,9 +2390,7 @@ async function channelInvidiousCoursesMore() {
     setElementListLoading('courses', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
+    showInvidiousError(err)
   }
 }
 
@@ -2604,19 +2417,7 @@ async function getChannelShowsLocal() {
     setElementListLoading('shows', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('shows', false)
-    console.error(err)
-
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
-
-    if (backendPreference.value === 'local' && backendFallback.value) {
-      showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      channelInvidiousShows()
-    } else {
-      failedTabs.add('shows')
-      isLoading.value = false
-    }
+    failLocalTab('shows', err, channelInvidiousShows)
   }
 }
 
@@ -2634,9 +2435,7 @@ async function getChannelShowsLocalMore() {
     showsContinuationData.value = continuation.has_continuation ? continuation : null
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
   }
 }
 
@@ -2653,19 +2452,7 @@ async function channelInvidiousShows() {
     setElementListLoading('shows', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('shows', false)
-    console.error(err)
-
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
-
-    if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
-      showInvidiousFallbackToast(backendPreference.value)
-      getChannelShowsLocal()
-    } else {
-      failedTabs.add('shows')
-      isLoading.value = false
-    }
+    failInvidiousTab('shows', err, getChannelShowsLocal)
   }
 }
 
@@ -2679,9 +2466,7 @@ async function channelInvidiousShowsMore() {
     setElementListLoading('shows', false)
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
+    showInvidiousError(err)
   }
 }
 
@@ -2724,19 +2509,7 @@ async function getCommunityPostsLocal() {
     }
   } catch (err) {
     if (!isCurrentRequest()) return
-    setElementListLoading('community', false)
-    console.error(err)
-
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
-
-    if (backendPreference.value === 'local' && backendFallback.value) {
-      showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      getCommunityPostsInvidious()
-    } else {
-      failedTabs.add('community')
-      isLoading.value = false
-    }
+    failLocalTab('community', err, getCommunityPostsInvidious)
   }
 }
 
@@ -2762,9 +2535,7 @@ async function getCommunityPostsLocalMore() {
     communityContinuationData.value = continuation.has_continuation ? continuation : null
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
   }
 }
 
@@ -2794,10 +2565,7 @@ async function getCommunityPostsInvidious() {
   } catch (err) {
     if (!isCurrentRequest()) return
     setElementListLoading('community', false)
-    console.error(err)
-
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
+    showInvidiousError(err)
 
     // Another backend can only start over at its first page, which would
     // replace the loaded posts, so a later page fails here and can be fetched again.
@@ -2904,10 +2672,7 @@ async function searchChannelLocal() {
     isSearchTabLoading.value = false
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-    const errorMessage = t('Local API Error (Click to copy)')
-
-    showApiErrorToast(errorMessage, err)
+    showLocalError(err)
 
     if (isNewSearch && backendPreference.value === 'local' && backendFallback.value) {
       showToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
@@ -2946,10 +2711,7 @@ async function searchChannelInvidious() {
     tabApiUsed.set('search', 'invidious')
   } catch (err) {
     if (!isCurrentRequest()) return
-    console.error(err)
-
-    const errorMessage = getInvidiousApiErrorMessage(backendPreference.value)
-    showApiErrorToast(errorMessage, err)
+    showInvidiousError(err)
 
     if (page === 1 && process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
       showInvidiousFallbackToast(backendPreference.value)
@@ -3089,33 +2851,33 @@ function setErrorMessage(message, responseHasNameAndThumbnail = false, loadFaile
  * @param {string} tab
  */
 function tabContinuation(tab) {
-  switch (tab) {
-    case 'videos':
-      return videoContinuationData.value
-    case 'shorts':
-      return shortContinuationData.value
-    case 'live':
-      return liveContinuationData.value
-    case 'releases':
-      return releaseContinuationData.value
-    case 'podcasts':
-      return podcastContinuationData.value
-    case 'courses':
-      return coursesContinuationData.value
-    case 'shows':
-      return showsContinuationData.value
-    case 'playlists':
-      return playlistContinuationData.value
-    case 'community':
-      return communityContinuationData.value
-    case 'search':
-      return searchContinuationData.value
-    default:
-      return null
-  }
+  return tab === 'search' ? searchContinuationData.value : listTabs[tab]?.continuation.value
 }
 
 const showFetchMoreButton = computed(() => !isNullOrEmpty(tabContinuation(currentTab.value)))
+
+const localNextPageLoaders = {
+  videos: getChannelVideosLocalMore,
+  shorts: getChannelShortsLocalMore,
+  live: getChannelLiveLocalMore,
+  releases: getChannelReleasesLocalMore,
+  podcasts: getChannelPodcastsLocalMore,
+  courses: getChannelCoursesLocalMore,
+  shows: getChannelShowsLocalMore,
+  playlists: getChannelPlaylistsLocalMore,
+  search: searchChannelLocal,
+  community: getCommunityPostsLocalMore,
+}
+
+/** For the other tabs, their first page's loader also loads the next ones */
+const invidiousNextPageLoaders = {
+  releases: channelInvidiousReleasesMore,
+  podcasts: channelInvidiousPodcastsMore,
+  courses: channelInvidiousCoursesMore,
+  shows: channelInvidiousShowsMore,
+  playlists: getPlaylistsInvidiousMore,
+  search: searchChannelInvidious,
+}
 
 async function handleFetchMore() {
   if (isFetchMoreLoading.value) return
@@ -3123,82 +2885,8 @@ async function handleFetchMore() {
   isFetchMoreLoading.value = true
   const tab = currentTab.value
   const continuation = tabContinuation(tab)
-  const useLocalApi = process.env.SUPPORTS_LOCAL_API && tabApiUsed.get(currentTab.value) === 'local'
-
-  switch (currentTab.value) {
-    case 'videos':
-      if (useLocalApi) {
-        await getChannelVideosLocalMore()
-      } else {
-        await channelInvidiousVideos()
-      }
-      break
-    case 'shorts':
-      if (useLocalApi) {
-        await getChannelShortsLocalMore()
-      } else {
-        await channelInvidiousShorts()
-      }
-      break
-    case 'live':
-      if (useLocalApi) {
-        await getChannelLiveLocalMore()
-      } else {
-        await channelInvidiousLive()
-      }
-      break
-    case 'releases':
-      if (useLocalApi) {
-        await getChannelReleasesLocalMore()
-      } else {
-        await channelInvidiousReleasesMore()
-      }
-      break
-    case 'podcasts':
-      if (useLocalApi) {
-        await getChannelPodcastsLocalMore()
-      } else {
-        await channelInvidiousPodcastsMore()
-      }
-      break
-    case 'courses':
-      if (useLocalApi) {
-        await getChannelCoursesLocalMore()
-      } else {
-        await channelInvidiousCoursesMore()
-      }
-      break
-    case 'shows':
-      if (useLocalApi) {
-        await getChannelShowsLocalMore()
-      } else {
-        await channelInvidiousShowsMore()
-      }
-      break
-    case 'playlists':
-      if (useLocalApi) {
-        await getChannelPlaylistsLocalMore()
-      } else {
-        await getPlaylistsInvidiousMore()
-      }
-      break
-    case 'search':
-      if (useLocalApi) {
-        await searchChannelLocal()
-      } else {
-        await searchChannelInvidious()
-      }
-      break
-    case 'community':
-      if (useLocalApi) {
-        await getCommunityPostsLocalMore()
-      } else {
-        await getCommunityPostsInvidious()
-      }
-      break
-    default:
-      console.error(currentTab.value)
-  }
+  const useLocalApi = process.env.SUPPORTS_LOCAL_API && tabApiUsed.get(tab) === 'local'
+  await (useLocalApi ? localNextPageLoaders[tab] : invidiousNextPageLoaders[tab] ?? invidiousTabLoaders[tab])()
 
   // A page that failed to load keeps its continuation. Leave the pause alone for a tab selected meanwhile.
   if (currentTab.value === tab) {
@@ -3275,17 +2963,17 @@ usePanelArrowNavigation('[role="tabpanel"]', event => {
 
 const hideMembersOnly = computed(() => shouldHideMembersOnlyContent(true, store.getters))
 
-/** The lists of the tabs the channel index keeps */
-const tabLists = {
-  videos: latestVideos,
-  shorts: latestShorts,
-  live: latestLive,
-  releases: latestReleases,
-  podcasts: latestPodcasts,
-  courses: latestCourses,
-  shows: latestShows,
-  playlists: latestPlaylists,
-  community: latestCommunityPosts,
+/** The tabs with lists. The channel index keeps them all, but not the search tab's results. */
+const listTabs = {
+  videos: { list: latestVideos, continuation: videoContinuationData, order: listOrder(videoSortBy) },
+  shorts: { list: latestShorts, continuation: shortContinuationData, order: listOrder(shortSortBy) },
+  live: { list: latestLive, continuation: liveContinuationData, order: listOrder(liveSortBy) },
+  releases: { list: latestReleases, continuation: releaseContinuationData },
+  podcasts: { list: latestPodcasts, continuation: podcastContinuationData },
+  courses: { list: latestCourses, continuation: coursesContinuationData },
+  shows: { list: latestShows, continuation: showsContinuationData },
+  playlists: { list: latestPlaylists, continuation: playlistContinuationData, order: listOrder(playlistSortBy) },
+  community: { list: latestCommunityPosts, continuation: communityContinuationData },
 }
 
 /** @param {import('vue').Ref<string>} sortBy */
@@ -3297,17 +2985,7 @@ function listOrder(sortBy) {
 useChannelTabIndexing({
   channelId: () => id.value,
   enabled: () => apiUsed !== 'saved' && !isIncognitoTab.value && store.getters.getSaveChannelData,
-  tabs: [
-    { tab: 'videos', list: latestVideos, continuation: videoContinuationData, order: listOrder(videoSortBy) },
-    { tab: 'shorts', list: latestShorts, continuation: shortContinuationData, order: listOrder(shortSortBy) },
-    { tab: 'live', list: latestLive, continuation: liveContinuationData, order: listOrder(liveSortBy) },
-    { tab: 'releases', list: latestReleases, continuation: releaseContinuationData },
-    { tab: 'podcasts', list: latestPodcasts, continuation: podcastContinuationData },
-    { tab: 'courses', list: latestCourses, continuation: coursesContinuationData },
-    { tab: 'shows', list: latestShows, continuation: showsContinuationData },
-    { tab: 'playlists', list: latestPlaylists, continuation: playlistContinuationData, order: listOrder(playlistSortBy) },
-    { tab: 'community', list: latestCommunityPosts, continuation: communityContinuationData },
-  ],
+  tabs: Object.entries(listTabs).map(([tab, state]) => ({ tab, ...state })),
 })
 
 // Saves the details once the channel loaded, and its About tab once that did,
@@ -3417,10 +3095,7 @@ async function showSavedChannel(message) {
     savedTabs.includes(tab) && (tab === 'about' ? channel.about !== undefined : indexed.tabs[tab]?.length > 0)
   ))
   // Sorting would need YouTube
-  showVideoSortBy.value = false
-  showShortSortBy.value = false
-  showLiveSortBy.value = false
-  showPlaylistSortBy.value = false
+  setTabsSortable(false)
   showSearchBar.value = true
   currentTab.value = currentOrFirstTab(route.params.currentTab)
   channelLoaded = true
@@ -3443,11 +3118,7 @@ function leaveSavedChannel(api) {
   loadedTabs.clear()
   failedTabs.clear()
   resetTabContinuations()
-  const sortable = backendPreference.value !== 'yattee'
-  showVideoSortBy.value = sortable
-  showShortSortBy.value = sortable
-  showLiveSortBy.value = sortable
-  showPlaylistSortBy.value = sortable
+  setTabsSortable(backendPreference.value !== 'yattee')
   return true
 }
 
@@ -3489,7 +3160,7 @@ function loadSavedTab(tab) {
   const items = (indexedChannel.value?.tabs[tab] ?? [])
     .map(doc => doc.item)
     .filter(item => !(hideMembersOnly.value && item.isMembersOnly))
-  tabLists[tab].value = tab === 'shorts' ? withChannelShortsContext(items.map(item => ({ ...item }))) : items
+  listTabs[tab].list.value = tab === 'shorts' ? withChannelShortsContext(items.map(item => ({ ...item }))) : items
 }
 
 // Search
@@ -3681,7 +3352,7 @@ function fetchTab(tab) {
   if (!channelLoaded || loadedTabs.has(tab)) return
 
   if (apiUsed === 'saved') {
-    if (tab !== 'about' && !Object.hasOwn(tabLists, tab)) return
+    if (tab !== 'about' && !Object.hasOwn(listTabs, tab)) return
     loadedTabs.add(tab)
     loadSavedTab(tab)
     return

@@ -48,7 +48,7 @@ test('shows the moving thumbnail of a video while the pointer rests on it', asyn
 
   const video = page.locator('.ft-list-video').first()
   const thumbnail = video.locator('.thumbnailLink')
-  const preview = video.locator('.thumbnailPreview')
+  const preview = video.locator('.thumbnailPlayback')
   await expect(video).toHaveClass(/watched/)
 
   await thumbnail.hover()
@@ -62,11 +62,9 @@ test('shows the moving thumbnail of a video while the pointer rests on it', asyn
   await expect(preview).toHaveCount(0)
 
   await thumbnail.hover()
-  await expect(preview).toHaveClass(/active/, { timeout: 400 })
-  await expect(preview).toHaveCSS('opacity', '1')
   await expect.poll(() => preview.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true)
   const [thumbnailBox, previewBox] = await Promise.all([
-    video.locator('.thumbnailImage:not(.thumbnailPreview):visible').boundingBox(),
+    video.locator('.thumbnailImage:visible').boundingBox(),
     preview.boundingBox()
   ])
   for (const side of ['x', 'y', 'width', 'height']) expect(previewBox[side]).toBeCloseTo(thumbnailBox[side], 1)
@@ -88,8 +86,8 @@ test('shows the moving thumbnail of a video while the pointer rests on it', asyn
   await secondVideo.locator('.thumbnailLink').hover()
   await expect.poll(() => finished).toContain('missing0000')
   await page.waitForTimeout(600)
-  await expect(secondVideo.locator('.thumbnailPreview')).toHaveCount(0)
-  await expect(secondVideo.locator('.thumbnailImage:not(.thumbnailPreview):visible')).toBeVisible()
+  await expect(secondVideo.locator('.thumbnailPlayback')).toHaveCount(0)
+  await expect(secondVideo.locator('.thumbnailImage:visible')).toBeVisible()
   const loaders = await page.evaluate(() => window.__previewLoaders)
   await page.mouse.move(0, 0)
   await secondVideo.locator('.thumbnailLink').hover()

@@ -544,9 +544,6 @@ function removeFromPlaylist(videoId, playlistItemId) {
   emit('remove-from-playlist', videoId, playlistItemId)
 }
 
-/** @import { VideoData } from '../../helpers/dragAndDrop' */
-
-/** @type {VideoData} */
 const videoData = isPlaylistCard
   ? { videoId: props.data._id ?? props.data.playlistId, playlistItemId: props.data._id ?? props.data.playlistId }
   : { videoId: props.data.videoId, playlistItemId: props.playlistItemId }

@@ -9,13 +9,7 @@
       :icon="['fas', 'database']"
       :message="$t('Subscriptions.Cache Load Error')"
     >
-      <FtButton
-        :label="$t('User Playlists.SinglePlaylistView.Retry')"
-        :icon="['fas', 'arrows-rotate']"
-        variant="filled"
-        theme="primary"
-        @click="retrySubscriptionCacheLoad"
-      />
+      <FtRetryButton @click="retrySubscriptionCacheLoad" />
     </FtStatusMessage>
     <FtLoader
       v-else-if="showsLoadingPlaceholder && isCommunity"
@@ -93,6 +87,7 @@ import { useI18n } from 'vue-i18n'
 
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../FtButton/FtButton.vue'
+import FtRetryButton from '../FtRetryButton.vue'
 import FtElementList from '../FtElementList/FtElementList.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'

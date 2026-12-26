@@ -9,7 +9,7 @@ import { getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { trackAppExitWrite } from '../../helpers/appExit.js'
-import { showToast } from '../../helpers/utils'
+import { removeVideoFromPlaylist } from '../../helpers/playlistVideos'
 
 /** Keeps the watch history, the saved progress and the watch statistics up to date while a video plays. */
 export const watchHistoryComputed = {
@@ -372,20 +372,7 @@ export const watchHistoryMethods = {
       videoId: this.videoId,
       playlistItemId: this.playlistItemId ?? null,
     }
-    const playlistName = playlist.playlistName
-    this.$store.dispatch('removeVideo', {
-      _id: playlist._id,
-      videoId: playlistItem.videoId,
-      playlistItemId: playlistItem.playlistItemId,
-    }).then((removed) => {
-      showToast({
-        message: removed
-          ? this.$t('Video.Video has been removed from {playlistName}', { playlistName })
-          : this.$t('Video.There was a problem removing the video from {playlistName}', { playlistName }),
-        image: this.toastThumbnail,
-        icon: removed ? ['fas', 'trash'] : ['fas', 'circle-exclamation'],
-      })
-    })
+    removeVideoFromPlaylist(playlist, { videoId: playlistItem.videoId, playlistItemId: playlistItem.playlistItemId }, this.toastThumbnail)
   },
 
   /** Whether the playing playlist entry was removed once watched, unlike a later entry of the same video. */

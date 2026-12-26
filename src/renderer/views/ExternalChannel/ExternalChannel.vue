@@ -149,17 +149,7 @@
             :loading="page.loading"
             :paused="page.error"
             @load-next-page="loadMore"
-          >
-            <div
-              class="getNextPage"
-              role="button"
-              tabindex="0"
-              @click="loadMore"
-              @keydown.enter.space.prevent="loadMore"
-            >
-              <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
-            </div>
-          </FtAutoLoadNextPageWrapper>
+          />
         </template>
       </FtCard>
     </template>

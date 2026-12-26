@@ -131,7 +131,7 @@ test('video thumbnails, titles, and metadata share one menu', async ({ page, app
   await expect(card.getByRole('button', { name: /^More options$/i })).toHaveCount(0)
   const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
 
-  for (const selector of ['.thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)', '.h3Title', '.videoInfo']) {
+  for (const selector of ['.thumbnailImage:not(.retryImagePlaceholder)', '.h3Title', '.videoInfo']) {
     await card.locator(selector).first().click({ button: 'right' })
     await expect(menu).toBeVisible()
     for (const label of ['Play Next', 'Add to Queue', 'Mark As Watched', 'Remove From History', 'Copy Link', 'Open in a New Tab', 'Open in a New Window']) {
@@ -163,8 +163,8 @@ test.describe('video context menu', () => {
     for (const viewport of [{ width: 375, height: 812 }, { width: 812, height: 375 }, { width: 1024, height: 768 }]) {
       await page.setViewportSize(viewport)
       const card = page.locator('.ft-list-video').first()
-      await card.locator('.thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)').scrollIntoViewIfNeeded()
-      const bounds = await card.locator('.thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)').boundingBox()
+      await card.locator('.thumbnailImage:not(.retryImagePlaceholder)').scrollIntoViewIfNeeded()
+      const bounds = await card.locator('.thumbnailImage:not(.retryImagePlaceholder)').boundingBox()
       await sendTouch(session, 'touchStart', { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 })
       await expect(menu).toBeVisible({ timeout: 3000 })
       await sendTouch(session, 'touchEnd')
@@ -369,7 +369,7 @@ for (const playlistType of ['youtube', 'user']) {
 test('retains image and selected-text actions alongside video actions', async ({ page, app }) => {
   await goTo(page, 'history')
   const card = page.locator('.ft-list-video').first()
-  const thumbnail = card.locator('.thumbnailImage:not(.retryImagePlaceholder):not(.thumbnailPreview)')
+  const thumbnail = card.locator('.thumbnailImage:not(.retryImagePlaceholder)')
   await expectImagesLoaded(thumbnail)
   const menu = page.locator('.contextMenu')
   await thumbnail.click({ button: 'right' })

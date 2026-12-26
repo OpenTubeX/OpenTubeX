@@ -2050,9 +2050,7 @@ const customActions = {
         }
       }
 
-      const preferredCaptionLocaleEntry = userSettings.find(
-        entry => entry._id === 'preferredCaptionLocale'
-      )
+      const preferredCaptionLocaleEntry = settingsById.get('preferredCaptionLocale')
       if (
         preferredCaptionLocaleEntry &&
         preferredCaptionLocaleEntry.value !== state.preferredCaptionLocale
@@ -2079,14 +2077,8 @@ const customActions = {
         }
       }
 
-      const legacyPlaybackSpeedSyncEntry = userSettings.find(
-        entry => entry._id === 'syncServerSyncPlaybackSpeeds'
-      )
-      const hasMigratedChannelSettingsSync = userSettings.some(
-        entry => entry._id === CHANNEL_SETTINGS_SYNC_MIGRATION_SETTING
-      )
-
-      if (!hasMigratedChannelSettingsSync) {
+      const legacyPlaybackSpeedSyncEntry = settingsById.get('syncServerSyncPlaybackSpeeds')
+      if (!settingsById.has(CHANNEL_SETTINGS_SYNC_MIGRATION_SETTING)) {
         try {
           if (legacyPlaybackSpeedSyncEntry?.value === false) {
             const excluded = Array.isArray(state.syncServerSettingsExcluded)

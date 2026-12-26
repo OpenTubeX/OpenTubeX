@@ -1,3 +1,4 @@
+import { decodeEntities } from './platforms/normalize.js'
 import { normalizeSubscriptionChannelSettings } from './renderer/helpers/subscription-channels.js'
 import { isWithinDailyWindow, minuteOfDay } from './renderer/helpers/digitalWellbeing.js'
 
@@ -96,12 +97,7 @@ function htmlToText(html) {
     text += breaks.slice(index, open)
     index = close + 1
   }
-  return text
-    .replaceAll(/&(?:#(\d+)|#x([\da-f]+)|(amp|lt|gt|quot|apos|nbsp));/gi, (match, decimal, hex, name) => {
-      if (name) return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00A0' }[name.toLowerCase()]
-      const codePoint = decimal ? Number(decimal) : Number.parseInt(hex, 16)
-      return codePoint <= 0x10FFFF ? String.fromCodePoint(codePoint) : match
-    })
+  return decodeEntities(text)
 }
 
 /** @returns {{ known: Record<string, string[]>, notified: string[], withheld?: Record<string, string[]> }} */

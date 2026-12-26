@@ -1,3 +1,5 @@
+import { escapeHTML } from './feed-metadata.js'
+
 const OUTLINE_PATTERN = /<outline\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<\/outline\s*>/gi
 const ATTRIBUTE_PATTERN = /([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g
 const NAMED_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }
@@ -86,17 +88,6 @@ export function getOpmlYouTubeChannelId(xmlUrl) {
 }
 
 /**
- * @param {string} value
- */
-function escapeXml(value) {
-  return value.replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&apos;')
-}
-
-/**
  * Write a subscription list that other apps can import. The feeds are wrapped
  * in one outline named `title`.
  * @param {string} title
@@ -108,15 +99,15 @@ export function buildOpml(title, feeds) {
   const folders = new Map()
   const outlines = []
   for (const feed of feeds) {
-    const name = escapeXml(feed.title)
-    const outline = `<outline text="${name}" title="${name}" type="rss" xmlUrl="${escapeXml(feed.xmlUrl)}"/>`
+    const name = escapeHTML(feed.title)
+    const outline = `<outline text="${name}" title="${name}" type="rss" xmlUrl="${escapeHTML(feed.xmlUrl)}"/>`
     if (!feed.groups?.length) outlines.push(outline)
     for (const group of feed.groups ?? []) {
       if (!folders.has(group)) folders.set(group, [])
       folders.get(group).push(outline)
     }
   }
-  const wrap = (name, content) => `<outline text="${escapeXml(name)}" title="${escapeXml(name)}">${content.join('')}</outline>`
+  const wrap = (name, content) => `<outline text="${escapeHTML(name)}" title="${escapeHTML(name)}">${content.join('')}</outline>`
   const content = [...Array.from(folders, ([name, feedOutlines]) => wrap(name, feedOutlines)), ...outlines]
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="1.1"><head><title>${escapeXml(title)}</title></head><body>${wrap(title, content)}</body></opml>\n`
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<opml version="1.1"><head><title>${escapeHTML(title)}</title></head><body>${wrap(title, content)}</body></opml>\n`
 }

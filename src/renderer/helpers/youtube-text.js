@@ -154,41 +154,20 @@ function escapeRegExp(text) {
 
 /** Scripts of alphabets, whose abbreviations end with their word */
 const WORD_END_SCRIPTS = /[\p{scx=Latin}\p{scx=Cyrillic}\p{scx=Greek}\p{scx=Armenian}\p{scx=Georgian}\p{scx=Hebrew}\p{scx=Arabic}]$/u
-const LETTER_OR_MARK = /[\p{L}\p{M}]/u
 
 /**
  * Matches `(?<![\p{L}\p{M}])` without compiling per-pattern Unicode lookbehinds.
  * @param {string} text
  * @param {number} index
  */
-function hasLeadingWordChar(text, index) {
-  if (index <= 0) return false
-  const code = text.charCodeAt(index - 1)
-  if (code >= 0xDC00 && code <= 0xDFFF && index >= 2) {
-    const lead = text.charCodeAt(index - 2)
-    if (lead >= 0xD800 && lead <= 0xDBFF) {
-      return LETTER_OR_MARK.test(text.slice(index - 2, index))
-    }
-  }
-  return LETTER_OR_MARK.test(text[index - 1])
-}
+const hasLeadingWordChar = (text, index) => /[\p{L}\p{M}]$/u.test(text.slice(Math.max(0, index - 2), index))
 
 /**
  * Matches `(?![\p{L}\p{M}])` without compiling per-pattern Unicode lookaheads.
  * @param {string} text
  * @param {number} index
  */
-function hasTrailingWordChar(text, index) {
-  if (index >= text.length) return false
-  const code = text.charCodeAt(index)
-  if (code >= 0xD800 && code <= 0xDBFF && index + 1 < text.length) {
-    const trail = text.charCodeAt(index + 1)
-    if (trail >= 0xDC00 && trail <= 0xDFFF) {
-      return LETTER_OR_MARK.test(text.slice(index, index + 2))
-    }
-  }
-  return LETTER_OR_MARK.test(text[index])
-}
+const hasTrailingWordChar = (text, index) => /^[\p{L}\p{M}]/u.test(text.slice(index, index + 2))
 
 /**
  * Finds the first match of a global regex whose boundaries obey Unicode word checks.
@@ -207,7 +186,7 @@ function execWithWordBoundary(text, regex, checkStart, checkEnd) {
     if ((!checkStart || !hasLeadingWordChar(text, start)) && (!checkEnd || !hasTrailingWordChar(text, end))) {
       return match
     }
-    regex.lastIndex = match[0].length === 0 ? start + 1 : start + 1
+    regex.lastIndex = start + 1
   }
   return null
 }
@@ -237,7 +216,7 @@ const PLURAL_SAMPLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 20, 2
  * @typedef {{
  *   plainSource: string,
  *   unicodeSource: string,
- *   plainRegex: RegExp | null,
+ *   plainRegex?: RegExp,
  *   checkStart: boolean,
  *   checkEnd: boolean,
  *   duration: number,
@@ -355,7 +334,6 @@ function getRelativeTimePatterns(locale) {
         return {
           plainSource: source,
           unicodeSource: source,
-          plainRegex: null,
           checkStart: false,
           checkEnd: false,
           ...value
@@ -371,7 +349,6 @@ function getRelativeTimePatterns(locale) {
       return {
         plainSource,
         unicodeSource: `${start}${plainSource}${end}`,
-        plainRegex: null,
         checkStart,
         checkEnd,
         ...value
@@ -393,12 +370,6 @@ function parseRelativeTime(text, locale, loose) {
   if (relativeTimeResults.has(key)) return relativeTimeResults.get(key)
 
   const hasDigit = /\d/.test(text)
-  if (!hasDigit && locale === 'en') {
-    if (relativeTimeResults.size >= 1000) relativeTimeResults.clear()
-    relativeTimeResults.set(key, null)
-    return null
-  }
-
   let result = null
   const groupKey = `${locale}\u0000${loose}`
   let group = relativeTimeAnyPatterns.get(groupKey)

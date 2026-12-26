@@ -151,50 +151,15 @@ export function transformOpenTubeXRouteUrl(routeWithQuery, toYouTube) {
       return toYouTube ? `${origin}/results?search_query=${searchQuery}` : `${origin}/search?q=${searchQuery}`
     }
     case 'watch': {
-      let url
-
-      if (toYouTube) {
-        url = new URL(`https://youtu.be/${id}`)
-      } else {
-        url = new URL(`https://redirect.invidious.io/watch?v=${id}`)
-      }
-
-      if (query) {
-        const params = new URLSearchParams(query)
-        const newParams = new URLSearchParams(url.search)
-        let hasParams = false
-
-        if (params.has('playlistId') && params.get('playlistType') !== 'user') {
-          newParams.set('list', params.get('playlistId'))
-          hasParams = true
-        }
-
-        if (params.has('timestamp')) {
-          newParams.set('t', params.get('timestamp'))
-          hasParams = true
-        }
-
-        if (hasParams) {
-          url.search = newParams.toString()
-        }
-      }
-
+      const url = new URL(toYouTube ? `https://youtu.be/${id}` : `https://redirect.invidious.io/watch?v=${id}`)
+      const params = new URLSearchParams(query)
+      if (params.has('playlistId') && params.get('playlistType') !== 'user') url.searchParams.set('list', params.get('playlistId'))
+      if (params.has('timestamp')) url.searchParams.set('t', params.get('timestamp'))
       return url.toString()
     }
     case 'post': {
-      if (toYouTube) {
-        return `${origin}/post/${id}`
-      }
-
-      if (query) {
-        const authorId = new URLSearchParams(query).get('authorId')
-
-        if (authorId) {
-          return `${origin}/post/${id}?ucid=${authorId}`
-        }
-      }
-
-      return `${origin}/post/${id}`
+      const authorId = toYouTube ? null : new URLSearchParams(query).get('authorId')
+      return `${origin}/post/${id}${authorId ? `?ucid=${authorId}` : ''}`
     }
   }
 }
