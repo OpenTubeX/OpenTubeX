@@ -21,12 +21,12 @@ const PERSISTED_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000
 // five seconds, so a later query asks again instead of waiting for it too.
 const PENDING_QUERY_TIMEOUT_MS = 5000
 
-/** @type {Map<string, Promise<MediaCapabilitiesDecodingInfo>>} */
+/**
+ * `info` and `answeredAt` are missing until the browser answers the query
+ * @typedef {{ query: Promise<MediaCapabilitiesDecodingInfo>, info?: MediaCapabilitiesDecodingInfo, answeredAt?: number }} TrackInfo
+ */
+/** @type {Map<string, TrackInfo>} */
 const trackInfos = new Map()
-/** @type {Map<string, MediaCapabilitiesDecodingInfo>} */
-const resolvedTrackInfos = new Map()
-/** @type {Map<string, number>} when the browser gave each answer */
-const answeredAt = new Map()
 
 /** @type {((config: MediaDecodingConfiguration) => Promise<MediaCapabilitiesDecodingInfo>) | null} */
 let queryDecodingInfo = null
@@ -52,19 +52,11 @@ function schedulePersist() {
     try {
       const ua = getDecodingEnvironment()
       if (!ua || typeof globalThis.localStorage === 'undefined') return
-      /** @type {Array<[string, [boolean, boolean, boolean], number]>} */
       const entries = []
-      const start = Math.max(0, resolvedTrackInfos.size - MAX_PERSISTED_TRACKS)
-      let index = 0
-      for (const [key, info] of resolvedTrackInfos) {
-        if (index++ < start) continue
-        entries.push([
-          key,
-          [Boolean(info.supported), Boolean(info.smooth), Boolean(info.powerEfficient)],
-          answeredAt.get(key) ?? Date.now(),
-        ])
+      for (const [key, { info, answeredAt }] of trackInfos) {
+        if (info) entries.push([key, [Boolean(info.supported), Boolean(info.smooth), Boolean(info.powerEfficient)], answeredAt])
       }
-      globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ua, entries }))
+      globalThis.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ua, entries: entries.slice(-MAX_PERSISTED_TRACKS) }))
     } catch {
       // Storage quota or private context; keep working purely in memory.
     }
@@ -90,9 +82,7 @@ function hydratePersistedCache() {
         powerEfficient: Boolean(flags[2]),
         keySystemAccess: null,
       }
-      resolvedTrackInfos.set(key, info)
-      answeredAt.set(key, Number(savedAt))
-      trackInfos.set(key, Promise.resolve(info))
+      trackInfos.set(key, { query: Promise.resolve(info), info, answeredAt: Number(savedAt) })
     }
   } catch {
     // Ignore malformed cache entries.
@@ -141,41 +131,34 @@ function audioKey(type, audio) {
  * @param {MediaDecodingConfiguration} config
  */
 function queryTrack(key, config) {
-  let info = trackInfos.get(key)
-  if (!info) {
-    info = /** @type {NonNullable<typeof queryDecodingInfo>} */ (queryDecodingInfo)(config)
-    trackInfos.set(key, info)
-    if (trackInfos.size > MAX_CACHED_TRACKS) {
-      const oldest = trackInfos.keys().next().value
-      if (oldest !== undefined) {
-        trackInfos.delete(oldest)
-        resolvedTrackInfos.delete(oldest)
-        answeredAt.delete(oldest)
-      }
-    }
-    const query = info
-    const forget = () => {
-      if (trackInfos.get(key) === query) {
-        trackInfos.delete(key)
-        resolvedTrackInfos.delete(key)
-        answeredAt.delete(key)
-      }
-    }
-    const timer = setTimeout(forget, PENDING_QUERY_TIMEOUT_MS)
-    // A failed query is asked again
-    query.then(result => {
-      clearTimeout(timer)
-      if (trackInfos.get(key) === query) {
-        resolvedTrackInfos.set(key, result)
-        answeredAt.set(key, Date.now())
-        schedulePersist()
-      }
-    }, () => {
-      clearTimeout(timer)
-      forget()
-    })
+  const cached = trackInfos.get(key)
+  if (cached) return cached.query
+
+  const query = /** @type {NonNullable<typeof queryDecodingInfo>} */ (queryDecodingInfo)(config)
+  /** @type {TrackInfo} */
+  const track = { query }
+  trackInfos.set(key, track)
+  if (trackInfos.size > MAX_CACHED_TRACKS) {
+    const [oldest] = trackInfos.keys()
+    trackInfos.delete(oldest)
   }
-  return info
+  const forget = () => {
+    if (trackInfos.get(key) === track) trackInfos.delete(key)
+  }
+  const timer = setTimeout(forget, PENDING_QUERY_TIMEOUT_MS)
+  // A failed query is asked again
+  query.then(info => {
+    clearTimeout(timer)
+    if (trackInfos.get(key) === track) {
+      track.info = info
+      track.answeredAt = Date.now()
+      schedulePersist()
+    }
+  }, () => {
+    clearTimeout(timer)
+    forget()
+  })
+  return query
 }
 
 /**
@@ -226,10 +209,10 @@ export function getCachedDecodingInfoSync(config) {
   if (config.keySystemConfiguration || (!config.video && !config.audio)) return undefined
   if (config.video && !config.audio) {
     if (!(config.video.width > 0 && config.video.height > 0 && config.video.framerate > 0)) return undefined
-    return resolvedTrackInfos.get(videoKey(config.type, config.video))
+    return trackInfos.get(videoKey(config.type, config.video))?.info
   }
   if (config.audio && !config.video) {
-    return resolvedTrackInfos.get(audioKey(config.type, config.audio))
+    return trackInfos.get(audioKey(config.type, config.audio))?.info
   }
   return undefined
 }
