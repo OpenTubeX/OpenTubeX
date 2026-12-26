@@ -12,7 +12,6 @@
   padding-inline: var(--tab-bar-inline-padding, 4px);
   color: var(--primary-text-color);
   background-color: var(--tab-bar-color);
-  box-shadow: none;
   overflow: hidden;
   user-select: none;
   -webkit-tap-highlight-color: transparent;

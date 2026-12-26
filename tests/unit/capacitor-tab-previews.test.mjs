@@ -17,7 +17,6 @@ const {
   clearCapacitorTabImages,
   prepareForTabOrganizer,
   getCapacitorTabPreview,
-  initializeAppTabPreviews,
   initializeCapacitorTabPreviews,
 } = await import('../../src/renderer/tabs/capacitorTabPreviews.js')
 delete globalThis.androidBridge
@@ -91,9 +90,11 @@ function setup(t, { decodeError, videos = [], filesystem } = {}) {
   const organizerPrewarming = ref(false)
   const loadingTabs = new Set()
   const navigation = { isTabLoading: tabId => loadingTabs.has(tabId) }
-  const dispose = initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, Promise.resolve(), navigation)
+  const start = () => initializeCapacitorTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, Promise.resolve(), navigation, () => [])
+  const dispose = start()
   overlayReads = 0
   return {
+    start,
     document,
     store,
     tab,
@@ -231,7 +232,7 @@ test('captured previews are restored after the app restarts', async t => {
   state.dispose()
   assert.equal(getCapacitorTabPreview(state.tab), null)
 
-  const dispose = initializeCapacitorTabPreviews(state.store, shallowRef(null), Promise.resolve())
+  const dispose = state.start()
   await new Promise(setImmediate)
   assert.equal(getCapacitorTabPreview(state.tab), state.preview)
   assert.equal(state.take.mock.callCount(), 1, 'the restored preview needs no new screenshot')
@@ -244,7 +245,7 @@ test('restored previews of closed or navigated tabs are deleted', async t => {
   state.dispose()
   state.tab.route.fullPath = '/history'
 
-  const dispose = initializeCapacitorTabPreviews(state.store, shallowRef(null), Promise.resolve())
+  const dispose = state.start()
   await new Promise(setImmediate)
   assert.equal(getCapacitorTabPreview(state.tab), null)
   assert.equal(state.filesystem.files.size, 0)

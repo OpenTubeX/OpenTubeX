@@ -17,7 +17,6 @@
   display: flex;
   flex-direction: column;
   min-block-size: 0;
-  padding-block: 0;
   padding-inline: 0;
   overflow: hidden;
   color: var(--primary-text-color);
@@ -319,7 +318,6 @@
   flex: 1;
   block-size: auto;
   padding: 0;
-  gap: 8px;
   min-inline-size: 0;
   background: transparent;
   color: var(--primary-text-color);
@@ -329,16 +327,6 @@
 .phoneCommentHeader h3 {
   flex: 1 1 auto;
   overflow: hidden;
-}
-
-.phoneCommentHeader h3 > :first-child {
-  flex: none;
-}
-
-.phoneCommentHeader .commentHeaderTitle {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .phoneCommentHeader .fullscreenCommentActions {

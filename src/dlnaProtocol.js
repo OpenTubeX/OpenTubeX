@@ -1,5 +1,7 @@
 import sax from 'sax'
 
+import { createSerialQueue } from './serialQueue.js'
+
 // SSDP discovery uses IPv4. Also reject foreign numeric IPv6 URL hosts.
 function isNumericHost(host) {
   return /^[\d.]+$/.test(host) || host.startsWith('[')
@@ -61,12 +63,8 @@ export function parseDlnaPosition(description) {
  * @returns {(action: string, fields: object) => Promise<string | undefined>}
  */
 export function serializeDlnaActions(send) {
-  let previous = Promise.resolve()
-  return (action, fields) => {
-    const result = previous.then(() => send(action, fields))
-    previous = result.catch(() => {})
-    return result
-  }
+  const enqueue = createSerialQueue()
+  return (action, fields) => enqueue(() => send(action, fields))
 }
 
 // A renderer that reached the start position may report it slightly rounded.

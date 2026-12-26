@@ -90,6 +90,27 @@ test('a Short queued behind Back does not replace the page Back reached', async 
   assert.equal(tab().history.some(entry => entry.route.path === '/watch/second'), false)
 })
 
+test('Back queued behind an unfinished navigation remembers where the page was left', async () => {
+  const window = { setTimeout: () => 0, clearTimeout() {}, scrollX: 0, scrollY: 100, scrollTo({ top }) { this.scrollY = top } }
+  const { store, router, navigation, tab } = await setup({ window, isAppHidden: () => true })
+  store.registerModule('app', { mutations: { setAppTitle() {} } })
+  await navigation.push('tab', '/channel/UC-other')
+  await router.push('/channel/UC-other')
+  store.commit('setPresentedTab', 'tab')
+  const cleanupStarted = Promise.withResolvers()
+  const cleanup = Promise.withResolvers()
+  navigation.beforeEachHooksByTabId.set('tab', [() => { cleanupStarted.resolve(); return cleanup.promise }])
+  const push = navigation.push('tab', '/subscriptions')
+  await Promise.race([cleanupStarted.promise, push])
+  window.scrollY = 500
+  const back = navigation.back('tab')
+  navigation.beforeEachHooksByTabId.clear()
+  cleanup.resolve()
+  await Promise.all([push, back])
+  assert.equal(tab().route.path, '/channel/UC-other')
+  assert.equal(window.scrollY, 500)
+})
+
 test('history restores an unresolved Watch title without marking its metadata resolved', async () => {
   const { navigation, tab } = await setup()
   await navigation.push('tab', { path: '/watch/video', state: { tabTitle: 'Test video' } })

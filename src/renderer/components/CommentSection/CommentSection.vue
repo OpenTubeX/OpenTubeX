@@ -632,21 +632,15 @@ function addReplyToPinnedSnapshot(parentId, reply) {
  * @param {(snapshot: Comment) => Comment} update
  */
 function updatePinnedSnapshot(rootId, update) {
-  changeCommentPins(() => updateLoadedPinnedSnapshot(rootId, update))
-}
+  changeCommentPins(() => {
+    const snapshot = personalPinnedCommentSnapshots.value.find(comment => comment.id === rootId)
+    if (!snapshot) return
 
-/**
- * @param {string} rootId
- * @param {(snapshot: Comment) => Comment} update
- */
-function updateLoadedPinnedSnapshot(rootId, update) {
-  const snapshot = personalPinnedCommentSnapshots.value.find(comment => comment.id === rootId)
-  if (!snapshot) return
-
-  const updated = sanitizeCommentSnapshot(update(snapshot))
-  const commentIds = new Set(personalPinnedCommentIds.value)
-  const commentSnapshots = personalPinnedCommentSnapshots.value.map(comment => comment.id === rootId ? updated : comment)
-  setCommentPins({ commentIds, commentSnapshots })
+    const updated = sanitizeCommentSnapshot(update(snapshot))
+    const commentIds = new Set(personalPinnedCommentIds.value)
+    const commentSnapshots = personalPinnedCommentSnapshots.value.map(comment => comment.id === rootId ? updated : comment)
+    setCommentPins({ commentIds, commentSnapshots })
+  })
 }
 
 /**
@@ -769,23 +763,21 @@ function withLocalCommentChanges(comments) {
  * @param {string} rootId
  */
 function forgetDeletedCommentPins(commentId, rootId) {
-  changeCommentPins(() => forgetLoadedDeletedCommentPins(commentId, rootId))
-}
+  changeCommentPins(() => {
+    const snapshot = personalPinnedCommentSnapshots.value.find(comment => comment.id === rootId)
+    const commentIds = new Set(personalPinnedCommentIds.value)
+    commentIds.delete(commentId)
+    if (commentId !== rootId) commentIds.delete(getCommentReplyPinMarker(rootId, commentId))
+    if (!snapshot && commentIds.size === personalPinnedCommentIds.value.size) return
 
-function forgetLoadedDeletedCommentPins(commentId, rootId) {
-  const snapshot = personalPinnedCommentSnapshots.value.find(comment => comment.id === rootId)
-  const commentIds = new Set(personalPinnedCommentIds.value)
-  commentIds.delete(commentId)
-  if (commentId !== rootId) commentIds.delete(getCommentReplyPinMarker(rootId, commentId))
-  if (!snapshot && commentIds.size === personalPinnedCommentIds.value.size) return
+    const commentSnapshots = personalPinnedCommentSnapshots.value.filter(comment => comment.id !== rootId)
+    if (snapshot && commentId !== rootId && (commentIds.has(rootId) || hasPinnedCommentReply(commentIds, rootId))) {
+      const thread = commentData.value.find(entry => entry.id === rootId) ?? withoutReply(snapshot, commentId)
+      commentSnapshots.push(sanitizeCommentSnapshot(thread))
+    }
 
-  const commentSnapshots = personalPinnedCommentSnapshots.value.filter(comment => comment.id !== rootId)
-  if (snapshot && commentId !== rootId && (commentIds.has(rootId) || hasPinnedCommentReply(commentIds, rootId))) {
-    const thread = commentData.value.find(entry => entry.id === rootId) ?? withoutReply(snapshot, commentId)
-    commentSnapshots.push(sanitizeCommentSnapshot(thread))
-  }
-
-  setCommentPins({ commentIds, commentSnapshots })
+    setCommentPins({ commentIds, commentSnapshots })
+  })
 }
 
 /**
@@ -840,7 +832,7 @@ let commentPinRevision = 0
 // The key whose saved pins are shown. Until then, a save would replace them.
 let loadedCommentPinKey = null
 
-function showCommentPins({ commentIds, commentSnapshots }, contentKey = commentPinStorageKey.value) {
+function showCommentPins({ commentIds, commentSnapshots }, contentKey) {
   commentPinRevision++
   loadedCommentPinKey = contentKey
   personalPinnedCommentIds.value = commentIds
@@ -881,12 +873,11 @@ function changeCommentPins(change) {
 }
 
 /**
- * Shows and saves the pins of the comments shown, see `changeCommentPins`.
+ * Shows and saves the pins of the comments shown. Only `changeCommentPins` may run it.
  * @param {{ commentIds: Set<string>, commentSnapshots: Comment[] }} pins
  */
 function setCommentPins(pins) {
   const contentKey = commentPinStorageKey.value
-  if (loadedCommentPinKey !== contentKey) return
   showCommentPins(pins, contentKey)
   const save = saveCommentPins(contentKey, pins, commentPinScope.value)
     .catch(error => console.error('Unable to save the pinned comments', error))
@@ -1243,31 +1234,29 @@ function isCommentPersonallyPinned(commentId) {
 }
 
 function togglePersonalCommentPin(commentId, rootComment) {
-  changeCommentPins(() => toggleLoadedPersonalCommentPin(commentId, rootComment))
-}
-
-function toggleLoadedPersonalCommentPin(commentId, rootComment) {
-  const commentIds = new Set(personalPinnedCommentIds.value)
-  const isReply = commentId !== rootComment.id
-  if (commentIds.has(commentId)) {
-    commentIds.delete(commentId)
-    if (isReply) {
-      commentIds.delete(getCommentReplyPinMarker(rootComment.id, commentId))
+  changeCommentPins(() => {
+    const commentIds = new Set(personalPinnedCommentIds.value)
+    const isReply = commentId !== rootComment.id
+    if (commentIds.has(commentId)) {
+      commentIds.delete(commentId)
+      if (isReply) {
+        commentIds.delete(getCommentReplyPinMarker(rootComment.id, commentId))
+      }
+    } else {
+      commentIds.add(commentId)
+      if (isReply) {
+        commentIds.add(getCommentReplyPinMarker(rootComment.id, commentId))
+      }
     }
-  } else {
-    commentIds.add(commentId)
-    if (isReply) {
-      commentIds.add(getCommentReplyPinMarker(rootComment.id, commentId))
+
+    const commentSnapshots = personalPinnedCommentSnapshots.value
+      .filter(comment => comment.id !== rootComment.id)
+    if (commentIds.has(rootComment.id) || hasPinnedCommentReply(commentIds, rootComment.id)) {
+      commentSnapshots.push(sanitizeCommentSnapshot(rootComment))
     }
-  }
 
-  const commentSnapshots = personalPinnedCommentSnapshots.value
-    .filter(comment => comment.id !== rootComment.id)
-  if (commentIds.has(rootComment.id) || hasPinnedCommentReply(commentIds, rootComment.id)) {
-    commentSnapshots.push(sanitizeCommentSnapshot(rootComment))
-  }
-
-  setCommentPins({ commentIds, commentSnapshots })
+    setCommentPins({ commentIds, commentSnapshots })
+  })
 }
 
 // Signing out leaves nothing to match.

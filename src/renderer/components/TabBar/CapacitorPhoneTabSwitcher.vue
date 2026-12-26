@@ -187,14 +187,14 @@
             <div
               v-if="activeView === 'open'"
               id="capacitor-phone-open-tabs-panel"
-              ref="openTabsScrollRef"
+              ref="scrollRef"
               v-overlay-scrollbars
               class="capacitorPhoneTabList"
               :role="showSyncedTabsView ? 'tabpanel' : undefined"
               :aria-labelledby="showSyncedTabsView ? 'capacitor-phone-open-tabs-tab' : undefined"
             >
               <div
-                ref="openTabsContentRef"
+                ref="contentRef"
                 class="capacitorPhoneOpenTabs"
                 role="tablist"
                 :aria-label="t('Tab Organizer.Title')"
@@ -346,12 +346,12 @@
                   </FtTabs>
                 </div>
                 <div
-                  ref="syncedTabsScrollRef"
+                  ref="scrollRef"
                   v-overlay-scrollbars
                   class="capacitorPhoneSyncedTabs"
                 >
                   <div
-                    ref="syncedTabsContentRef"
+                    ref="contentRef"
                     class="capacitorPhoneSyncedTabsContent"
                   >
                     <article
@@ -416,12 +416,12 @@
             </SyncedSessionsPanel>
             <div
               v-else-if="activeView === 'closed'"
-              ref="closedScrollRef"
+              ref="scrollRef"
               v-overlay-scrollbars
               class="capacitorPhoneTabHistory"
             >
               <div
-                ref="closedContentRef"
+                ref="contentRef"
                 class="capacitorPhoneTabHistoryContent"
               >
                 <div class="capacitorPhoneClosedTabsHeader">
@@ -462,12 +462,12 @@
             </div>
             <div
               v-else
-              ref="historyScrollRef"
+              ref="scrollRef"
               v-overlay-scrollbars
               class="capacitorPhoneTabHistory"
             >
               <div
-                ref="historyContentRef"
+                ref="contentRef"
                 class="capacitorPhoneTabHistoryContent"
               >
                 <button
@@ -500,17 +500,8 @@
             </div>
             <CapacitorTabSelectionControls
               v-if="selecting && activeView === 'open'"
-              :count="selectedTabIds.size"
-              :busy="closingTabs || runningSelectionAction"
-              :can-pin="canPinSelectedTabs"
-              :can-unpin="canUnpinSelectedTabs"
-              :can-load="canLoadSelectedTabs"
-              :can-unload="canUnloadSelectedTabs"
-              :can-copy-links="canCopySelectedTabLinks"
-              :all-youtube-links="selectedTabLinks.every(link => link?.isYouTube)"
+              :actions="tabActions"
               floating
-              @action="runSelectedTabAction"
-              @close="closeSelectedTabs"
             />
             <div
               v-else-if="activeView === 'open'"
@@ -566,23 +557,10 @@
               </button>
             </div>
             <CapacitorTabActionsMenu
-              :related-tab-ids="relatedTabIds"
-              :tab="actionTab"
-              :title="actionTab ? tabTitle(actionTab) : ''"
-              :share-link="actionTabShareLink"
-              :can-toggle-loaded="canToggleActionTabLoaded"
+              :actions="tabActions"
               :show-history="!selecting && actionTab?.id === presentedTabId && actionTab?.history.length > 1"
               mode="phone"
-              @select="selectActionTab"
-              @close-related="closeRelatedTabs"
-              @close="closeActionTab"
-              @copy-link="copyActionTabLink"
-              @dismiss="closeTabActions"
-              @duplicate="duplicateActionTab"
-              @reload="reloadActionTab"
               @history="openTabHistory"
-              @toggle-loaded="toggleActionTabLoaded"
-              @toggle-pinned="toggleActionTabPinned"
             />
           </section>
         </div>
@@ -649,14 +627,8 @@ const syncedSessionPromptOpen = ref(false)
 const selectedSyncedSessionKey = ref(null)
 const triggerRef = useTemplateRef('triggerRef')
 const dialogRef = useTemplateRef('dialogRef')
-const openTabsScrollRef = useTemplateRef('openTabsScrollRef')
-const openTabsContentRef = useTemplateRef('openTabsContentRef')
-const syncedTabsScrollRef = useTemplateRef('syncedTabsScrollRef')
-const syncedTabsContentRef = useTemplateRef('syncedTabsContentRef')
-const historyScrollRef = useTemplateRef('historyScrollRef')
-const historyContentRef = useTemplateRef('historyContentRef')
-const closedScrollRef = useTemplateRef('closedScrollRef')
-const closedContentRef = useTemplateRef('closedContentRef')
+const scrollRef = useTemplateRef('scrollRef')
+const contentRef = useTemplateRef('contentRef')
 const searchInputRef = useTemplateRef('searchInputRef')
 const searchOpen = ref(false)
 const searchQuery = ref('')
@@ -667,15 +639,15 @@ if (process.env.IS_ANDROID) {
     if (!dialog) return
     onCleanup(registerAndroidBackView(dialog, options => createAndroidBackSlidePreview({
       ...options,
-      getTarget: () => (activeView.value === 'history' || activeView.value === 'closed') && !selecting.value && activeScrollRef()
+      getTarget: () => (activeView.value === 'history' || activeView.value === 'closed') && !selecting.value && scrollRef.value
         ? {
-            element: activeScrollRef(),
+            element: scrollRef.value,
             area: dialog,
             // Nothing waits behind it, so it casts no shadow.
             styles: { 'box-shadow': 'none' },
             getEntering: async () => {
               await nextTick()
-              return activeScrollRef()
+              return scrollRef.value
             }
           }
         : null
@@ -779,45 +751,7 @@ const drag = reactive({
   ready: false,
   moved: false,
 })
-const {
-  selecting,
-  selectedTabIds,
-  closingTabs,
-  runningSelectionAction,
-  canPinSelectedTabs,
-  canUnpinSelectedTabs,
-  canLoadSelectedTabs,
-  canUnloadSelectedTabs,
-  canCopySelectedTabLinks,
-  selectedTabLinks,
-  clearSelection,
-  selectAllTabs,
-  toggleTabSelection,
-  selectActionTab,
-  relatedTabIds,
-  closeRelatedTabs,
-  closeSelectedTabs,
-  runSelectedTabAction,
-  actionTab,
-  actionTabShareLink,
-  activateTab: activateTabAction,
-  canToggleActionTabLoaded,
-  closeActionTab,
-  closeTab,
-  closeTabActions,
-  createTab,
-  createIncognitoTab,
-  copyActionTabLink,
-  duplicateActionTab,
-  handleTabTargetKeydown,
-  isTabPlaying,
-  openTabActions,
-  reloadActionTab,
-  tabAriaLabel,
-  tabTitle,
-  toggleActionTabLoaded,
-  toggleActionTabPinned,
-} = useCapacitorTabActions({
+const tabActionRefs = useCapacitorTabActions({
   tabs,
   presentedTabId,
   afterSelect: tabId => {
@@ -844,6 +778,25 @@ const {
     }, 0)
   },
 })
+const tabActions = reactive(tabActionRefs)
+const {
+  selecting,
+  selectedTabIds,
+  clearSelection,
+  selectAllTabs,
+  toggleTabSelection,
+  actionTab,
+  activateTab: activateTabAction,
+  closeTab,
+  closeTabActions,
+  createTab,
+  createIncognitoTab,
+  handleTabTargetKeydown,
+  isTabPlaying,
+  openTabActions,
+  tabAriaLabel,
+  tabTitle,
+} = tabActionRefs
 
 let disposed = false
 function openSwitcher() {
@@ -906,7 +859,7 @@ const organizerSwipe = {
       await nextTick()
       if (organizerTransition !== state) return
       const target = dialogRef.value?.querySelector(`[data-tab-id="${CSS.escape(presentedTabId.value)}"]`)
-      const scroll = openTabsScrollRef.value
+      const scroll = scrollRef.value
       if (target && scroll) {
         const scrollTop = scroll.scrollTop
         state.restoreScroll = () => restoreOverlayScrollTop(scroll, scrollTop)
@@ -1048,7 +1001,7 @@ async function closeSwitcherToPage() {
     const page = document.querySelector('.app > .routerView')
     const preview = dialogRef.value
       ?.querySelector(`[data-tab-id="${CSS.escape(presentedTabId.value)}"] .capacitorTabPreview`)
-    const scroll = openTabsScrollRef.value
+    const scroll = scrollRef.value
     const bounds = preview?.closest('.capacitorPhoneTabRow').getBoundingClientRect()
     const viewport = scroll?.getBoundingClientRect()
     const style = scroll && getComputedStyle(scroll)
@@ -1085,11 +1038,11 @@ const headerTitle = computed(() => {
 async function selectView(view, focus = false) {
   clearSelection()
   const previousView = activeView.value
-  const outgoingScroll = activeScrollRef()
+  const outgoingScroll = scrollRef.value
   if (outgoingScroll) viewScrollTop[activeView.value] = outgoingScroll.scrollTop
   activeView.value = view
   await nextTick()
-  const incomingScroll = activeScrollRef()
+  const incomingScroll = scrollRef.value
   if (incomingScroll) restoreOverlayScrollTop(incomingScroll, viewScrollTop[view])
   if (!focus) return
 
@@ -1101,18 +1054,6 @@ async function selectView(view, focus = false) {
     ? 'capacitor-phone-synced-tabs-tab'
     : 'capacitor-phone-open-tabs-tab'
   dialogRef.value?.querySelector(`#${id}`)?.focus({ preventScroll: true })
-}
-
-function activeScrollRef() {
-  if (activeView.value === 'history') return historyScrollRef.value
-  if (activeView.value === 'closed') return closedScrollRef.value
-  return activeView.value === 'open' ? openTabsScrollRef.value : syncedTabsScrollRef.value
-}
-
-function activeContentRef() {
-  if (activeView.value === 'history') return historyContentRef.value
-  if (activeView.value === 'closed') return closedContentRef.value
-  return activeView.value === 'open' ? openTabsContentRef.value : syncedTabsContentRef.value
 }
 
 async function openSearch() {
@@ -1135,7 +1076,7 @@ async function openClosedTabs() {
   closeTabActions()
   viewScrollTop.closed = 0
   await selectView('closed')
-  closedContentRef.value?.querySelector('.capacitorPhoneTabHistoryEntry')?.focus({ preventScroll: true })
+  contentRef.value?.querySelector('.capacitorPhoneTabHistoryEntry')?.focus({ preventScroll: true })
 }
 
 // A tap reopens the last closed tab; holding it, or its context menu, lists them all.
@@ -1150,7 +1091,7 @@ async function openTabHistory() {
   closeTabActions()
   viewScrollTop.history = 0
   await selectView('history')
-  const current = historyContentRef.value?.querySelector('[aria-current="page"]')
+  const current = contentRef.value?.querySelector('[aria-current="page"]')
   current?.focus({ preventScroll: true })
   current?.scrollIntoView({ block: 'nearest' })
 }
@@ -1162,7 +1103,7 @@ async function jumpToHistory(offset) {
   closeSwitcher()
 }
 
-useScrollClamp(activeScrollRef, activeContentRef, {
+useScrollClamp(scrollRef, contentRef, {
   // The drag measured the cards and the scroll range before the resize.
   onResize: () => {
     if (drag.ready) cancelTabGesture()
@@ -1236,7 +1177,7 @@ function applyDragOffsets(offsets) {
 
 function holdTab(tabId, target, pointerId) {
   dragRows = new Map()
-  dragRects = Array.from(openTabsContentRef.value.querySelectorAll('.capacitorPhoneTabRow')).map(row => {
+  dragRects = Array.from(contentRef.value.querySelectorAll('.capacitorPhoneTabRow')).map(row => {
     const rect = row.getBoundingClientRect()
     const id = row.querySelector('[data-tab-id]').dataset.tabId
     dragRows.set(id, row)
@@ -1256,9 +1197,9 @@ function holdTab(tabId, target, pointerId) {
     lightHaptic()
     return
   }
-  dragScrollStart = openTabsScrollRef.value.scrollTop
-  const viewport = openTabsScrollRef.value
-  const contentBottom = openTabsContentRef.value.getBoundingClientRect().bottom
+  dragScrollStart = scrollRef.value.scrollTop
+  const viewport = scrollRef.value
+  const contentBottom = contentRef.value.getBoundingClientRect().bottom
   dragMaximumScrollTop = Math.max(0, contentBottom - viewport.getBoundingClientRect().top +
     dragScrollStart + Number.parseFloat(getComputedStyle(viewport).paddingBottom) - viewport.clientHeight)
   drag.ready = true
@@ -1420,7 +1361,7 @@ function handleTabContextMenu(event, tabId) {
 
 function updateTabDrag() {
   dragDirty = false
-  const scrollDelta = openTabsScrollRef.value.scrollTop - dragScrollStart
+  const scrollDelta = scrollRef.value.scrollTop - dragScrollStart
   dragLayout = getTabGridReorder(
     dragRects, drag.tabId,
     drag.currentX - drag.startX,
@@ -1433,11 +1374,11 @@ function updateTabDrag() {
 const dragAutoScroll = createEdgeAutoScroll({
   keepRunning: true,
   getSpeed: () => {
-    const bounds = openTabsScrollRef.value.getBoundingClientRect()
+    const bounds = scrollRef.value.getBoundingClientRect()
     return edgeScrollSpeed(drag.currentY, bounds.top, bounds.bottom, AUTO_SCROLL_EDGE)
   },
   scrollBy: distance => {
-    const viewport = openTabsScrollRef.value
+    const viewport = scrollRef.value
     const before = viewport.scrollTop
     // Transforms can extend scrollHeight. Bound scrolling by the real grid,
     // otherwise the floating card continuously creates room beneath itself.
@@ -1478,8 +1419,8 @@ function resetTabDrag() {
   drag.moved = false
   if (hadOffsets) {
     nextTick(() => {
-      if (openTabsScrollRef.value && openTabsContentRef.value) {
-        clampOverlayScrollTop(openTabsScrollRef.value, openTabsContentRef.value)
+      if (scrollRef.value && contentRef.value) {
+        clampOverlayScrollTop(scrollRef.value, contentRef.value)
       }
       requestAnimationFrame(() => {
         for (const row of movedRows) row.style.removeProperty('transition')
@@ -1647,14 +1588,14 @@ function handleDialogKeydown(event) {
 watch(open, async (isOpen) => {
   if (isOpen) {
     await nextTick()
-    const scroll = activeScrollRef()
+    const scroll = scrollRef.value
     if (scroll) restoreOverlayScrollTop(scroll, viewScrollTop[activeView.value])
     if (!organizerGesture.value) focusActiveTab()
   } else {
     // Runs before the organizer and its prompts leave the DOM. Focus can be in a
     // prompt above the organizer, such as Open All Tabs confirmed by keyboard.
     organizerFocusVisible = document.activeElement?.matches(':focus-visible') === true
-    const scroll = activeScrollRef()
+    const scroll = scrollRef.value
     if (scroll) viewScrollTop[activeView.value] = scroll.scrollTop
   }
 })
@@ -1698,7 +1639,7 @@ watch(open, (isOpen) => {
 watch(normalizedSearchQuery, async () => {
   if (drag.ready) cancelTabGesture()
   await nextTick()
-  if (openTabsScrollRef.value) restoreOverlayScrollTop(openTabsScrollRef.value, 0)
+  if (activeView.value === 'open' && scrollRef.value) restoreOverlayScrollTop(scrollRef.value, 0)
 })
 
 watch(showSyncedTabsView, (visible) => {

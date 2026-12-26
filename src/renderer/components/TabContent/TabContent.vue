@@ -165,7 +165,7 @@ const pageSwipeStyle = computed(() => {
   }
   return undefined
 })
-const shouldMount = computed(() => !props.tab.mountDeferred && props.tab.loadState !== 'unloaded' && props.tab.loadState !== 'unloading')
+const shouldMount = computed(() => !props.tab.mountDeferred && props.tab.loadState !== 'unloaded')
 const initialized = ref(shouldMount.value)
 // Main metadata snapshots replace the containing tab object frequently (title,
 // loading, preview, playback, etc.). Resolve from the serialized fullPath so a
@@ -563,10 +563,10 @@ watch(
     updateLoaderState()
     if (mountRevision > acknowledgedMountRevision) {
       acknowledgedMountRevision = mountRevision
-      tabRuntimeRegistry.markMounted(props.tab.id, mountRevision)
+      tabRuntimeRegistry.settleMount(props.tab.id, mountRevision, true)
       window.ftElectron?.tabs?.mountReady?.(props.tab.id, mountRevision)
       if (process.env.IS_CAPACITOR) {
-        getCapacitorTabService().markTabMounted(props.tab.id, mountRevision)
+        getCapacitorTabService().settleTabMount(props.tab.id, mountRevision, true)
       }
       // Mount readiness can race the initial active-tab watcher. Retry now that
       // the runtime is guaranteed to exist so the tab cannot remain hidden.
@@ -652,9 +652,7 @@ function getAndroidBackCover(element) {
 }
 
 onMounted(() => {
-  if (tabContentRef.value) {
-    removeRootRegistration = tabRuntimeRegistry.registerRoot(props.tab.id, tabContentRef.value)
-  }
+  removeRootRegistration = tabRuntimeRegistry.registerRoot(props.tab.id, tabContentRef.value)
 
   if (RETAINS_PAGES) {
     removeAndroidBackPage = registerAndroidBackPage(props.tab.id, options => createAndroidBackSlidePreview({
@@ -663,18 +661,16 @@ onMounted(() => {
     }))
   }
 
-  if (typeof MutationObserver === 'function' && tabContentRef.value) {
-    loaderObserver = new MutationObserver((records) => {
-      if (loaderAnimationFrameId !== null) return
-      if (records.some(recordAffectsLoader)) scheduleLoaderUpdate()
-    })
-    loaderObserver.observe(tabContentRef.value, {
-      attributes: true,
-      attributeFilter: ['data-tab-loading-indicator'],
-      childList: true,
-      subtree: true
-    })
-  }
+  loaderObserver = new MutationObserver((records) => {
+    if (loaderAnimationFrameId !== null) return
+    if (records.some(recordAffectsLoader)) scheduleLoaderUpdate()
+  })
+  loaderObserver.observe(tabContentRef.value, {
+    attributes: true,
+    attributeFilter: ['data-tab-loading-indicator'],
+    childList: true,
+    subtree: true
+  })
   scheduleLoaderUpdate()
 })
 
@@ -685,10 +681,10 @@ onErrorCaptured((error) => {
   // yet been acknowledged as mounted. A later descendant render error on an
   // already-mounted tab is logged but must not flip the tab back to failed.
   if (mountRevision > acknowledgedMountRevision) {
-    tabRuntimeRegistry.markMountFailed(props.tab.id, mountRevision)
+    tabRuntimeRegistry.settleMount(props.tab.id, mountRevision, false)
     window.ftElectron?.tabs?.mountFailed?.(props.tab.id, mountRevision)
     if (process.env.IS_CAPACITOR) {
-      getCapacitorTabService().markTabMountFailed(props.tab.id, mountRevision)
+      getCapacitorTabService().settleTabMount(props.tab.id, mountRevision, false)
     }
   }
   // Return undefined (not false) so the error still propagates to the app-level

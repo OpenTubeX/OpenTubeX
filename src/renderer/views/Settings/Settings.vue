@@ -506,7 +506,6 @@ const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const phoneLayout = usePhoneLayout()
 const automaticTabletViewport = usePhoneLayout('(min-width: 768px)')
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
-const IS_MAC = process.platform === 'darwin'
 const SETTINGS_DESKTOP_WIDTH_THRESHOLD = 760
 const SETTINGS_BOUNDS_STORAGE_KEY = 'opentubex-settings-window-bounds'
 const WINDOW_MARGIN = 12
@@ -742,7 +741,6 @@ const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   capacitorTabletLayout: usesCapacitorTabletLayout(store.getters.getCapacitorLayoutMode, automaticTabletViewport.value),
   isIos: !!process.env.IS_IOS,
   supportsLocalApi: SUPPORTS_LOCAL_API,
-  isMac: IS_MAC,
   isLinuxWayland: isLinuxWayland.value,
   supportsAutoPictureInPictureMinimize: supportsAutoPictureInPictureMinimize.value,
 }))

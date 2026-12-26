@@ -34,16 +34,11 @@
 }
 
 /* Sonner drives the enter, the leave and the reflow from the row's transform, so
-   each state carries its own curve. The reflow has to stay on a plain curve: an
+   the leave carries its own curve. The reflow has to stay on a plain curve: an
    overshoot here reads as the whole stack bouncing every time a toast in the
    middle of it is dismissed. The overshoot that makes a toast look dropped onto
    the stack lives on the scale instead, further down, which only the enter and
    the leave touch. */
-.toast-holder[data-sonner-toaster] [data-sonner-toast][data-mounted='true'] {
-  /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- toasts make and give up room in their stack */
-  transition: transform var(--toast-transition-duration) ease, opacity var(--toast-transition-duration), block-size var(--toast-transition-duration);
-}
-
 .toast-holder[data-sonner-toaster] [data-sonner-toast][data-removed='true'] {
   /* stylelint-disable-next-line plugin/no-low-performance-animation-properties -- toasts make and give up room in their stack */
   transition: transform var(--toast-transition-duration) ease-in, opacity var(--toast-transition-duration), block-size var(--toast-transition-duration);
@@ -70,25 +65,22 @@
    position is anchored here instead. Every rule outweighs sonner's own, both the
    default ones and the narrow-window ones it applies below 600px, which would
    otherwise stretch the stack across the window. */
-.toast-holder.position-top-left[data-sonner-toaster],
-.toast-holder.position-top-center[data-sonner-toaster],
-.toast-holder.position-top-right[data-sonner-toaster] {
+.toast-holder:is(.position-top-left, .position-top-center, .position-top-right)[data-sonner-toaster] {
+  --slide: translateY(-15px);
+
   inset-block: var(--offset-top) auto;
 }
 
-.toast-holder.position-bottom-left[data-sonner-toaster],
-.toast-holder.position-bottom-center[data-sonner-toaster],
-.toast-holder.position-bottom-right[data-sonner-toaster] {
+.toast-holder:is(.position-bottom-left, .position-bottom-center, .position-bottom-right)[data-sonner-toaster] {
+  --slide: translateY(15px);
+
   inset-block: auto calc(var(--offset-bottom) + var(--mobile-toast-inset, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
 /* Toasts stack away from the edge they are anchored to, which for the top
    positions is the opposite of the direction sonner assumes. */
-.toast-holder.position-top-left[data-sonner-toaster] [data-sonner-toast],
-.toast-holder.position-top-center[data-sonner-toaster] [data-sonner-toast],
-.toast-holder.position-top-right[data-sonner-toaster] [data-sonner-toast] {
+.toast-holder:is(.position-top-left, .position-top-center, .position-top-right)[data-sonner-toaster] [data-sonner-toast] {
   --lift: 1;
-  --lift-amount: calc(1 * var(--gap));
 
   inset-block: 0 auto;
 }
@@ -97,6 +89,8 @@
 /* stylelint-disable liberty/use-logical-spec */
 .toast-holder.position-bottom-left[data-sonner-toaster],
 .toast-holder.position-top-left[data-sonner-toaster] {
+  --slide: translateX(-15px);
+
   right: auto;
   left: var(--offset-left);
   transform: none;
@@ -104,6 +98,8 @@
 
 .toast-holder.position-bottom-right[data-sonner-toaster],
 .toast-holder.position-top-right[data-sonner-toaster] {
+  --slide: translateX(15px);
+
   right: var(--offset-right);
   left: auto;
   transform: none;
@@ -140,49 +136,15 @@
    toast inside the row: sonner measures the row's box to lay the stack out, and
    it does so while the enter transition is still running, so a scale on the row
    itself would have it record a height that is too small. */
-.toast-holder.position-bottom-left [data-sonner-toast]:not([data-mounted='true']),
-.toast-holder.position-top-left [data-sonner-toast]:not([data-mounted='true']) {
-  --y: translateX(-15px);
-}
-
-.toast-holder.position-bottom-right [data-sonner-toast]:not([data-mounted='true']),
-.toast-holder.position-top-right [data-sonner-toast]:not([data-mounted='true']) {
-  --y: translateX(15px);
-}
-
-.toast-holder.position-bottom-center [data-sonner-toast]:not([data-mounted='true']) {
-  --y: translateY(15px);
-}
-
-.toast-holder.position-top-center [data-sonner-toast]:not([data-mounted='true']) {
-  --y: translateY(-15px);
+.toast-holder[data-sonner-toaster] [data-sonner-toast]:not([data-mounted='true']) {
+  --y: var(--slide);
 }
 
 /* Leaving toasts drift back out the way they came in, but keep the stacking
    offset they were removed at, so the ones above can animate into the gap.
    Toasts swiped away are left to sonner's swipe-out animation. */
-.toast-holder.position-bottom-left [data-sonner-toast][data-removed='true']:not([data-swipe-out='true']),
-.toast-holder.position-top-left [data-sonner-toast][data-removed='true']:not([data-swipe-out='true']) {
-  --y: translateY(calc(var(--lift) * var(--offset))) translateX(-15px);
-
-  opacity: 0;
-}
-
-.toast-holder.position-bottom-right [data-sonner-toast][data-removed='true']:not([data-swipe-out='true']),
-.toast-holder.position-top-right [data-sonner-toast][data-removed='true']:not([data-swipe-out='true']) {
-  --y: translateY(calc(var(--lift) * var(--offset))) translateX(15px);
-
-  opacity: 0;
-}
-
-.toast-holder.position-bottom-center [data-sonner-toast][data-removed='true']:not([data-swipe-out='true']) {
-  --y: translateY(calc(var(--lift) * var(--offset) + 15px));
-
-  opacity: 0;
-}
-
-.toast-holder.position-top-center [data-sonner-toast][data-removed='true']:not([data-swipe-out='true']) {
-  --y: translateY(calc(var(--lift) * var(--offset) - 15px));
+.toast-holder[data-sonner-toaster] [data-sonner-toast][data-removed='true']:not([data-swipe-out='true']) {
+  --y: translateY(calc(var(--lift) * var(--offset))) var(--slide);
 
   opacity: 0;
 }
@@ -192,7 +154,6 @@
    and the toaster is offset past it. */
 .progress-toast-holder {
   flex-direction: column;
-  gap: 10px;
   position: fixed;
   z-index: 300;
   display: flex;
@@ -207,15 +168,17 @@
   z-index: 1002;
 }
 
-.progress-toast-holder.position-bottom-left,
-.progress-toast-holder.position-bottom-center,
-.progress-toast-holder.position-bottom-right {
+.progress-toast-holder:is(.position-bottom-left, .position-bottom-center, .position-bottom-right) {
+  --origin-y: bottom;
+  --tuck-y: 18px;
+
   inset-block-end: calc(24px + var(--mobile-toast-inset, 0px) + var(--connection-height, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
-.progress-toast-holder.position-top-left,
-.progress-toast-holder.position-top-center,
-.progress-toast-holder.position-top-right {
+.progress-toast-holder:is(.position-top-left, .position-top-center, .position-top-right) {
+  --origin-y: top;
+  --tuck-y: -18px;
+
   inset-block-start: 24px;
 }
 
@@ -223,6 +186,9 @@
 /* stylelint-disable liberty/use-logical-spec */
 .progress-toast-holder.position-bottom-left,
 .progress-toast-holder.position-top-left {
+  --origin-x: left;
+  --tuck-x: -18px;
+
   left: calc(24px + var(--left-tab-bar-offset, 0px));
   justify-content: flex-start;
   align-items: flex-start;
@@ -230,6 +196,9 @@
 
 .progress-toast-holder.position-bottom-center,
 .progress-toast-holder.position-top-center {
+  --origin-x: center;
+  --tuck-x: 0;
+
   right: 0;
   left: 0;
   justify-content: center;
@@ -238,6 +207,9 @@
 
 .progress-toast-holder.position-bottom-right,
 .progress-toast-holder.position-top-right {
+  --origin-x: right;
+  --tuck-x: 18px;
+
   right: calc(24px + var(--right-tab-bar-offset, 0px));
   justify-content: flex-end;
   align-items: flex-end;
@@ -245,16 +217,16 @@
 /* stylelint-enable liberty/use-logical-spec */
 
 /* Keep top-positioned toasts below the horizontal tab bar. */
-.progress-toast-holder.top-tabs.position-top-left,
-.progress-toast-holder.top-tabs.position-top-center,
-.progress-toast-holder.top-tabs.position-top-right {
+.progress-toast-holder.top-tabs:is(.position-top-left, .position-top-center, .position-top-right) {
+  --tuck-y: 0;
+
   inset-block-start: calc(24px + var(--top-tab-bar-height));
 }
 
 /* Keep bottom-positioned toasts above the bottom horizontal tab bar. */
-.progress-toast-holder.bottom-tabs.position-bottom-left,
-.progress-toast-holder.bottom-tabs.position-bottom-center,
-.progress-toast-holder.bottom-tabs.position-bottom-right {
+.progress-toast-holder.bottom-tabs:is(.position-bottom-left, .position-bottom-center, .position-bottom-right) {
+  --tuck-y: 0;
+
   inset-block-end: calc(24px + var(--bottom-tab-bar-height) + var(--mobile-toast-inset, 0px) + var(--connection-height, 0px) + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
 
@@ -298,6 +270,7 @@
   flex-direction: column;
   align-items: inherit;
   gap: 10px;
+  transform-origin: var(--origin-x) var(--origin-y);
   transition: transform var(--motion-default-spatial);
 }
 
@@ -306,76 +279,8 @@
   flex-direction: column-reverse;
 }
 
-.progress-toast-holder.position-bottom-left .persistent-stack {
-  transform-origin: bottom left;
-}
-
-.progress-toast-holder.position-bottom-center .persistent-stack {
-  transform-origin: bottom center;
-}
-
-.progress-toast-holder.position-bottom-right .persistent-stack {
-  transform-origin: bottom right;
-}
-
-.progress-toast-holder.position-top-left .persistent-stack {
-  transform-origin: top left;
-}
-
-.progress-toast-holder.position-top-center .persistent-stack {
-  transform-origin: top center;
-}
-
-.progress-toast-holder.position-top-right .persistent-stack {
-  transform-origin: top right;
-}
-
-.progress-toast-holder.position-bottom-left .persistent-stack.minimized {
-  transform: translate(-18px, 18px) scale(0.5);
-}
-
-.progress-toast-holder.position-bottom-center .persistent-stack.minimized {
-  transform: translateY(18px) scale(0.5);
-}
-
-.progress-toast-holder.position-bottom-right .persistent-stack.minimized {
-  transform: translate(18px, 18px) scale(0.5);
-}
-
-.progress-toast-holder.position-top-left .persistent-stack.minimized {
-  transform: translate(-18px, -18px) scale(0.5);
-}
-
-.progress-toast-holder.position-top-center .persistent-stack.minimized {
-  transform: translateY(-18px) scale(0.5);
-}
-
-.progress-toast-holder.position-top-right .persistent-stack.minimized {
-  transform: translate(18px, -18px) scale(0.5);
-}
-
-.progress-toast-holder.top-tabs.position-top-left .persistent-stack.minimized {
-  transform: translateX(-18px) scale(0.5);
-}
-
-.progress-toast-holder.top-tabs.position-top-center .persistent-stack.minimized {
-  transform: scale(0.5);
-}
-
-.progress-toast-holder.top-tabs.position-top-right .persistent-stack.minimized {
-  transform: translateX(18px) scale(0.5);
-}
-
-.progress-toast-holder.bottom-tabs.position-bottom-left .persistent-stack.minimized {
-  transform: translateX(-18px) scale(0.5);
-}
-
-.progress-toast-holder.bottom-tabs.position-bottom-center .persistent-stack.minimized {
-  transform: scale(0.5);
-}
-
-.progress-toast-holder.bottom-tabs.position-bottom-right .persistent-stack.minimized {
-  transform: translateX(18px) scale(0.5);
+.progress-toast-holder .persistent-stack.minimized {
+  transform: translate(var(--tuck-x), var(--tuck-y)) scale(0.5);
 }
 
 :is(.toast-holder, .progress-toast-holder) .toast {
@@ -838,9 +743,7 @@
   /* stylelint-enable liberty/use-logical-spec */
 }
 
-:root.appPhoneLayout body .progress-toast-holder.position-top-left,
-:root.appPhoneLayout body .progress-toast-holder.position-top-center,
-:root.appPhoneLayout body .progress-toast-holder.position-top-right {
+:root.appPhoneLayout body .progress-toast-holder:is(.position-top-left, .position-top-center, .position-top-right) {
   inset-block: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--top-nav-height, 60px) + 7px) auto;
 }
 
@@ -849,9 +752,7 @@
 :root.appTabletLayout body .toast-holder.position-top-left[data-sonner-toaster],
 :root.appTabletLayout body .toast-holder.position-top-center[data-sonner-toaster],
 :root.appTabletLayout body .toast-holder.position-top-right[data-sonner-toaster],
-:root.appTabletLayout body .progress-toast-holder.position-top-left,
-:root.appTabletLayout body .progress-toast-holder.position-top-center,
-:root.appTabletLayout body .progress-toast-holder.position-top-right {
+:root.appTabletLayout body .progress-toast-holder:is(.position-top-left, .position-top-center, .position-top-right) {
   inset-block-start: calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 48px + var(--top-nav-height, 60px) + 12px);
 }
 

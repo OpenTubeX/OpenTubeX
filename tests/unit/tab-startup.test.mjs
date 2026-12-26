@@ -695,11 +695,11 @@ test('avatar images are only decoded when their header dimensions fit the pixel 
   }
   t.after(() => { delete nativeImage.createFromBuffer })
   for (const bytes of [pngHeader(20_000, 20_000), jpegHeader(65_535, 65_535), Buffer.from('not an image')]) {
-    assert.equal(await manager.applyTabAvatar(tab, bytes, tab.route.path), false)
+    assert.equal(await manager.previews.applyAvatar(tab, bytes, tab.route.path), false)
   }
   assert.equal(decoded.length, 0)
   for (const bytes of [pngHeader(900, 900), jpegHeader(900, 900)]) {
-    await manager.applyTabAvatar(tab, bytes, tab.route.path)
+    await manager.previews.applyAvatar(tab, bytes, tab.route.path)
   }
   assert.equal(decoded.length, 2)
 })
@@ -1190,6 +1190,20 @@ test('duplicate tab IDs cannot bypass close confirmation', async t => {
   assert.equal(windowCloses, 1)
 })
 
+test('a failed close is not reported as closed tabs', async t => {
+  const manager = createManager(t)
+  const { id } = manager.createTab({ route: '/history' })
+  let windowCloses = 0
+  manager.browserWindow.close = () => { windowCloses++ }
+  const handlers = await setupIpc(t, [manager], { confirmCloseWindow: () => true })
+  const event = { senderFrame: APP_FRAME, sender: manager.browserWindow.webContents }
+  t.mock.method(manager, 'closeTabs', async () => { throw new Error('close failed') })
+  await assert.rejects(handlers.get(IpcChannels.TABS_CLOSE)(event, id), /close failed/)
+  await assert.rejects(handlers.get(IpcChannels.TABS_CLOSE_MULTIPLE)(event, [id]), /close failed/)
+  await assert.rejects(handlers.get(IpcChannels.TABS_RUN_ORGANIZER_ACTION)(event, 'close', [id]), /close failed/)
+  assert.equal(windowCloses, 0)
+})
+
 test('saved tab URLs leave out bare query keys, which pages read as missing rather than empty', () => {
   // Earlier versions saved post links without a channel as `?authorId`
   const route = getRouteFromUrl('app://bundle/index.html#/post/post-id?authorId&commentId=comment-id&empty=')
@@ -1421,12 +1435,13 @@ test('repeated query parameters are collected without copying the accumulated va
   // Rebuilding the array per occurrence copies about count² / 2 values. Count
   // the copied values, since a time limit also fails on a busy machine.
   let copied = 0
-  const methods = ['concat', 'slice', Symbol.iterator]
+  const methods = ['concat', 'slice', 'flat', Symbol.iterator]
   const originals = methods.map(method => Array.prototype[method])
   methods.forEach((method, index) => {
     Array.prototype[method] = function (...args) {
-      copied += this.length
-      return originals[index].apply(this, args)
+      const result = originals[index].apply(this, args)
+      copied += result.length ?? this.length
+      return result
     }
   })
   let route

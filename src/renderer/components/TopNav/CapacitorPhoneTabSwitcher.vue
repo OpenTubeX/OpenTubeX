@@ -75,36 +75,23 @@ async function waitForMountedSwitcher() {
 
 async function handleEarlyClick() {
   const switcher = await waitForMountedSwitcher()
-  if (switcher?.organizerSwipe?.begin(true)) {
-    switcher.organizerSwipe.finish(0, false, true)
-  }
+  if (switcher?.organizerSwipe.begin(true)) switcher.organizerSwipe.finish(0, false, true)
 }
 
-const organizerSwipe = {
-  begin(committed = false) {
-    if (switcherRef.value?.organizerSwipe) return switcherRef.value.organizerSwipe.begin(committed)
+// Until the switcher has loaded, a pull only starts loading it.
+const unloadedSwipe = {
+  begin() {
     loadSwitcher().catch(() => {})
     return false
   },
-  update(distance) {
-    switcherRef.value?.organizerSwipe?.update(distance)
-  },
-  finish(elapsed, cancelled, forceOpen = false) {
-    return switcherRef.value?.organizerSwipe?.finish(elapsed, cancelled, forceOpen)
-  },
+  cancel() {},
   async prewarm() {
     const switcher = await waitForMountedSwitcher()
-    return switcher?.organizerSwipe?.prewarm()
-  },
-  resize() {
-    switcherRef.value?.organizerSwipe?.resize()
-  },
-  cancel() {
-    switcherRef.value?.organizerSwipe?.cancel()
+    return switcher?.organizerSwipe.prewarm()
   },
 }
 
-defineExpose({ organizerSwipe })
+defineExpose({ organizerSwipe: computed(() => switcherRef.value?.organizerSwipe ?? unloadedSwipe) })
 
 watch(() => props.enabled, (enabled) => {
   if (!enabled) return
