@@ -1427,7 +1427,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
     }
 
     let added = []
-    const removed = []
+    let removed = []
     try {
       if (remoteVideosToAdd.length > 0) {
         await client.addPlaylistVideos(remoteId, remoteVideosToAdd)
@@ -1436,7 +1436,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       const videosToRemove = [...remoteVideosById.keys()].filter(videoId => !mergedVideoIds.has(videoId))
       if (videosToRemove.length > 0 && typeof client.removePlaylistVideos === 'function') {
         await client.removePlaylistVideos(remoteId, videosToRemove)
-        removed.push(...videosToRemove)
+        removed = videosToRemove
       } else {
         for (const videoId of videosToRemove) {
           await client.removePlaylistVideo(remoteId, videoId)

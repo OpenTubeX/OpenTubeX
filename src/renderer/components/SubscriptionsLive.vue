@@ -123,7 +123,10 @@ function scheduleScheduledStartUpdate() {
 
   scheduledStartTimer = setTimeout(() => {
     scheduledStartTimer = null
-    afterPageGestures(loadVideosFromCacheForAllActiveProfileChannels)
+    afterPageGestures(() => {
+      // A gesture that hid this tab leaves the update for when it shows again
+      if (isActive && isTabPresented?.value !== false) loadVideosFromCacheForAllActiveProfileChannels()
+    })
   }, Math.min(Math.max(nextScheduledStartTimestamp - Date.now(), 0), MAX_TIMEOUT_MS))
 }
 
