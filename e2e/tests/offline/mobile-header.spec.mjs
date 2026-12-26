@@ -60,18 +60,7 @@ test.describe('centered desktop header', { tag: '@scale' }, () => {
 async function enablePhoneHeader(page) {
   await keepAppClasses(page, 'capacitorTabs')
   await page.evaluate(async () => {
-    const seen = new Set()
-    const visit = vnode => {
-      if (!vnode || typeof vnode !== 'object' || seen.has(vnode)) return
-      seen.add(vnode)
-      if (vnode.component) {
-        if (vnode.component.type?.__name === 'CapacitorPhoneTabSwitcher') vnode.component.props.enabled = true
-        visit(vnode.component.subTree)
-      }
-      if (Array.isArray(vnode.children)) vnode.children.forEach(visit)
-      if (Array.isArray(vnode.dynamicChildren)) vnode.dynamicChildren.forEach(visit)
-    }
-    visit(document.querySelector('#app')._vnode)
+    window.$component('CapacitorPhoneTabSwitcher').props.enabled = true
     // The header pins the search only in the phone apps and browsers, which it
     // checks again once the setting changes.
     const pinned = window.$store.getters.getAlwaysShowMobileSearchBar
