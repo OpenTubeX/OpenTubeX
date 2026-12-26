@@ -173,7 +173,7 @@ function processNewPlayist(playlist) {
 
   // Ensure all videos have required attributes
   if (Array.isArray(playlist.videos)) {
-    playlist.videos.forEach(processToBeAddedPlaylistVideo)
+    playlist.videos.forEach(video => processToBeAddedPlaylistVideo(video, now))
   }
 }
 

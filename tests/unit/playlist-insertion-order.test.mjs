@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { SqliteDatastore } from '../../src/datastores/sqlite.js'
 import { createNodeSqliteDriver } from '../../src/datastores/sqliteNode.js'
 import { DBActions, IpcChannels, PlaylistVideoAddResult, SyncEvents } from '../../src/constants.js'
+import { getSortedPlaylistItems } from '../../src/renderer/helpers/playlists.js'
 import { playlistTakesVideo } from '../../src/renderer/helpers/externalMediaHistory.js'
 import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
@@ -66,6 +67,21 @@ for (const preference of [undefined, false, true]) {
     assert.equal(state.playlistVideoCounts.get('single'), 1)
   })
 }
+
+test('videos saved together in a new playlist keep their order when sorted by the date added', async t => {
+  const { db, Playlists } = await loadDatastoreHandlers(t)
+  // Every read of the clock finds the next millisecond.
+  let time = 1000
+  t.mock.method(Date, 'now', () => time++)
+  const actions = await storeActions(Playlists)
+  const context = {
+    state: { playlists: [] }, commit() {}, dispatch: async () => {}, getters: {},
+  }
+  const videos = ['first', 'second', 'third'].map(videoId => ({ videoId }))
+  assert.equal(await actions.addPlaylist(context, { _id: 'new', playlistName: 'New', videos }), true)
+  const saved = await db.playlists.findOneAsync({ _id: 'new' })
+  assert.deepEqual(getSortedPlaylistItems(saved.videos, 'date_added_descending', 'en-US').map(v => v.videoId), ['first', 'second', 'third'])
+})
 
 test('top insertion still deduplicates simultaneous single-video adds and never recreates a deleted playlist', async t => {
   const { db, Playlists } = await fixture(t, true)
