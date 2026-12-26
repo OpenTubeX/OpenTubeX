@@ -504,7 +504,6 @@ export async function fetchTwitchChannelRewards(fetcher, accessToken, login) {
 }
 
 /**
- * Spends channel points on a reward.
  * @param {Fetcher} fetcher
  * @param {string} accessToken
  * @param {string} channelId

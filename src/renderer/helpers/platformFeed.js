@@ -892,7 +892,6 @@ export const cancelPlatformFeedRefresh = crossWindowRefresh.cancel
 export class PlatformChannelInputError extends Error {}
 
 /**
- * Follows a channel.
  * @param {string} platformId
  * @param {string} id the channel's ID, or one from the address of one of its pages
  * @returns {Promise<{ channel: FollowedChannel, followed: boolean } | null>} null for

@@ -860,7 +860,6 @@ function toErrorResult(error) {
 }
 
 /**
- * Whether the installed binary came from the pinned archive.
  * @param {string} binaryPath
  * @param {import('./ffmpegBuilds').PinnedFfmpegArchive} archive
  * @returns {Promise<boolean>}

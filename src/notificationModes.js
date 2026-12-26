@@ -18,10 +18,7 @@ export function showsInAppNotifications(mode) {
   return mode === 'both' || mode === 'inApp'
 }
 
-/**
- * Whether notifications can appear as system notifications.
- * @param {unknown} mode
- */
+/** @param {unknown} mode */
 export function showsSystemNotifications(mode) {
   return mode === 'both' || mode === 'system'
 }

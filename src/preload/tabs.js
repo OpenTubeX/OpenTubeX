@@ -111,7 +111,6 @@ export const tabs = {
   },
 
   /**
-   * Pin or unpin a tab.
    * @param {string} tabId
    * @param {boolean} isPinned
    */
@@ -163,7 +162,6 @@ export const tabs = {
   },
 
   /**
-   * Capture a thumbnail preview for a tab when available.
    * @param {string} tabId
    * @returns {Promise<string | null>} Data URL for the thumbnail, or null.
    */
@@ -213,10 +211,7 @@ export const tabs = {
     ipcRenderer.send(IpcChannels.TABS_REQUEST_PREVIEW_REFRESH, options)
   },
 
-  /**
-   * Restore the last closed tab
-   * @returns {Promise<{id: string, url: string, title: string}|null>}
-   */
+  /** @returns {Promise<{id: string, url: string, title: string}|null>} */
   restoreClosed: (closedTabId = null) => {
     return ipcRenderer.invoke(IpcChannels.TABS_RESTORE_CLOSED, closedTabId)
   },
@@ -266,7 +261,6 @@ export const tabs = {
   onRequestReload: handler => subscribe(IpcChannels.TABS_REQUEST_RELOAD, handler),
 
   /**
-   * Set playback state for a logical tab.
    * @param {'playing' | 'paused' | 'waiting' | 'failed' | 'none'} state
    * @param {string} tabId
    */
@@ -290,7 +284,6 @@ export const tabs = {
   onMediaSessionAction: handler => subscribe(IpcChannels.TABS_REQUEST_MEDIA_SESSION_ACTION, handler),
 
   /**
-   * Set silence skipping for a logical tab.
    * @param {boolean} enabled
    * @param {string} tabId
    */
@@ -328,7 +321,6 @@ export const tabs = {
   },
 
   /**
-   * Set loading state for a logical tab.
    * @param {boolean} isLoading
    * @param {string} tabId
    */
@@ -381,7 +373,6 @@ export const tabs = {
   },
 
   /**
-   * Listen for tab state updates.
    * @param {(state: {tabs: Array, activeTabId: string|null}) => void} handler
    * @returns {() => void}
    */

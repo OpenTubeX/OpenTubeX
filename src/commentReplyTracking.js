@@ -123,10 +123,7 @@ export function normalizeTrackedCommentThreads(value, now = Date.now()) {
     : []
 }
 
-/**
- * Whether a watched comment is the account's own.
- * @param {TrackedCommentThread} thread
- */
+/** @param {TrackedCommentThread} thread */
 export function isOwnWatchedComment(thread) {
   const accountId = thread.accountId ?? thread.channelId
   return accountId !== '' && accountId === thread.channelId
