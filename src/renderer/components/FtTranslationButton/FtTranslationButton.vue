@@ -15,7 +15,6 @@
     <template v-else>
       <FtIcon
         :icon="['fas', 'language']"
-        aria-hidden="true"
       />
       <template v-if="translated">
         {{ $t('Comments.Show original') }}

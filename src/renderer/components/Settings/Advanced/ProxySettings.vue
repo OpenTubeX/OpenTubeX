@@ -10,7 +10,6 @@
       <FtIcon
         :icon="['fas', 'triangle-exclamation']"
         class="settingsNoticeIcon"
-        aria-hidden="true"
       />
       <span>{{ $t('Settings.Proxy Settings.Proxy Warning') }}</span>
     </p>

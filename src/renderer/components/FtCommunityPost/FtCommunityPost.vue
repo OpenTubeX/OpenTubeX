@@ -100,7 +100,6 @@
       >
         <FtIcon
           :icon="['fas', 'angle-left']"
-          aria-hidden="true"
         />
       </div>
       <div
@@ -110,7 +109,6 @@
       >
         <FtIcon
           :icon="['fas', 'angle-right']"
-          aria-hidden="true"
         />
       </div>
       <div
@@ -201,7 +199,6 @@
           <FtIcon
             class="thumbs-up-icon"
             :icon="['fas', rating === 'LIKE' ? 'thumbs-up-filled' : 'thumbs-up']"
-            aria-hidden="true"
           />
           <span v-if="voteCount != null">{{ formattedVoteCount }}</span>
         </button>
@@ -215,7 +212,6 @@
         >
           <FtIcon
             :icon="['fas', rating === 'DISLIKE' ? 'thumbs-down-filled' : 'thumbs-down']"
-            aria-hidden="true"
           />
         </button>
       </template>
@@ -228,7 +224,6 @@
         <FtIcon
           class="thumbs-up-icon"
           :icon="['fas', 'thumbs-up']"
-          aria-hidden="true"
         /> {{ formattedVoteCount }}</span>
       <router-link
         v-if="!singlePost && !hideComments"
@@ -248,7 +243,6 @@
           <FtIcon
             class="comment-count-icon"
             :icon="['fas', 'comment']"
-            aria-hidden="true"
           /> {{ formattedCommentCount }}</span>
       </router-link>
       <FtShareButton

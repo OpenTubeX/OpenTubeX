@@ -18,7 +18,6 @@
             <label class="commandPaletteSearch">
               <FtIcon
                 :icon="['fas', 'magnifying-glass']"
-                aria-hidden="true"
               />
               <input
                 ref="inputRef"
@@ -53,7 +52,6 @@
             >
               <FtIcon
                 :icon="['fas', 'xmark']"
-                aria-hidden="true"
               />
             </button>
           </header>
@@ -124,7 +122,6 @@
                       v-else-if="command.icon"
                       class="commandPaletteOptionIcon"
                       :icon="command.icon"
-                      aria-hidden="true"
                     />
                     <span class="commandPaletteOptionText">
                       <span>

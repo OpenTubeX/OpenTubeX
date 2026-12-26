@@ -57,7 +57,6 @@
           <FtIcon
             class="twitchSharedChatIcon"
             :icon="['fas', 'comments']"
-            aria-hidden="true"
           />
           <span class="twitchSharedChatTitle">{{ t('Twitch Chat.Shared Chat') }}</span>
           <span
@@ -77,7 +76,6 @@
           <FtIcon
             class="twitchSharedChatChevron"
             :icon="['fas', 'angle-down']"
-            aria-hidden="true"
           />
         </summary>
         <ul class="twitchSharedChatChannels">
@@ -105,7 +103,6 @@
               class="twitchSharedChatViewers"
             ><FtIcon
               :icon="['fas', 'users']"
-              aria-hidden="true"
             />{{ t('Global.Counts.Watching Count', { count: formatNumber(channel.viewers) }, channel.viewers) }}</span>
           </li>
         </ul>
@@ -260,7 +257,6 @@
         >
           <FtIcon
             :icon="['fas', 'language']"
-            aria-hidden="true"
           />
         </button>
       </Teleport>
@@ -310,7 +306,6 @@
         <FtIcon
           class="twitchChatModesIcon"
           :icon="['fas', 'shield-halved']"
-          aria-hidden="true"
         />
         <!-- Each mode wraps whole, unless it is wider than the chat -->
         <span>
@@ -345,7 +340,6 @@
         <FtIcon
           class="twitchChatReplyBarIcon"
           :icon="['fas', 'reply']"
-          aria-hidden="true"
         />
         <p class="twitchChatReplyBarText">
           <span class="twitchChatReplyBarName">{{ t('Twitch Chat.Replying To', { name: `@${replyTarget.name}` }) }}</span>
@@ -368,7 +362,6 @@
         <FtIcon
           class="twitchChatTranslateIcon"
           :icon="['fas', 'language']"
-          aria-hidden="true"
         />
         <FtSelect
           class="twitchChatTranslateLanguage"

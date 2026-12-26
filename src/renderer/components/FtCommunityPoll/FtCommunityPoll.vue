@@ -64,7 +64,6 @@
           <FtIcon
             class="quizResultIcon"
             :icon="['fas', answeredChoice.isCorrect ? 'check' : 'xmark']"
-            aria-hidden="true"
           />
           {{ answeredChoice.isCorrect ? $t('Channel.Posts.Correct') : $t('Channel.Posts.Incorrect') }}
         </p>

@@ -1,5 +1,6 @@
 import { getPlatformChannelKey, isKnownPlatform, parsePlatformChannelKey } from '../../platforms/routes.js'
 import { isHistoryEntryWatched } from '../../history.js'
+import { writeStored } from './deviceStorage.js'
 
 // Before media from other sites had history records, it saved only where it was left.
 const LEGACY_POSITION_PREFIX = 'externalMediaPosition:'
@@ -217,9 +218,5 @@ export function readLegacyExternalMediaPositions(historyById, cutoff) {
 
 /** @param {string[]} keys */
 export function removeLegacyExternalMediaPositions(keys) {
-  try {
-    for (const key of keys) localStorage.removeItem(key)
-  } catch (error) {
-    console.error('Failed to remove saved external media positions:', error)
-  }
+  for (const key of keys) writeStored(key, null)
 }

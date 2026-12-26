@@ -82,7 +82,6 @@
       >
         <ft-icon
           :icon="['fas', 'xmark']"
-          aria-hidden="true"
         />
       </button>
       <div
@@ -104,7 +103,6 @@
           >
             <ft-icon
               :icon="['fas', playbackEnded ? 'replay' : scrollMiniIsPaused ? 'play' : 'pause']"
-              aria-hidden="true"
             />
           </button>
           <button
@@ -117,7 +115,6 @@
           >
             <ft-icon
               :icon="MINI_PLAYER_BUTTONS[control].icon"
-              aria-hidden="true"
             />
           </button>
         </template>

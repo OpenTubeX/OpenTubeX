@@ -23,7 +23,6 @@
     >
       <FtIcon
         :icon="['fas', 'circle-info']"
-        aria-hidden="true"
       />
       {{ note }}
     </p>

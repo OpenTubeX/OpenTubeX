@@ -8,7 +8,6 @@
       <FtIcon
         :icon="['fas', 'angle-down']"
         class="advancedSettingsIcon"
-        aria-hidden="true"
       />
       {{ t('Settings.Advanced Options') }}
     </summary>

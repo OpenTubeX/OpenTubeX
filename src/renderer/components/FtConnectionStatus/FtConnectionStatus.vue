@@ -18,7 +18,6 @@
         v-else
         class="connectionStatusIcon"
         :icon="['fas', state === 'restored' ? 'wifi' : 'wifi-slash']"
-        aria-hidden="true"
       />
       <span class="connectionStatusMessage">
         {{ reconnecting ? t('Connection.Reconnecting') : state === 'offline' ? t('Connection.Offline') : t('Connection.Back Online') }}

@@ -12,7 +12,6 @@
     >
       <FtIcon
         :icon="['fas', rating === 'LIKE' ? 'thumbs-up-filled' : 'thumbs-up']"
-        aria-hidden="true"
       />
       <span v-if="!hideCount">{{ formattedLikeCount }}</span>
     </button>
@@ -26,7 +25,6 @@
     >
       <FtIcon
         :icon="['fas', rating === 'DISLIKE' ? 'thumbs-down-filled' : 'thumbs-down']"
-        aria-hidden="true"
       />
     </button>
     <button
@@ -37,7 +35,6 @@
     >
       <FtIcon
         :icon="['fas', 'reply']"
-        aria-hidden="true"
       />
       {{ t('YouTube Account.Reply') }}
     </button>
@@ -52,7 +49,6 @@
     >
       <FtIcon
         :icon="['fas', 'pen-to-square']"
-        aria-hidden="true"
       />
     </button>
     <button
@@ -66,7 +62,6 @@
     >
       <FtIcon
         :icon="['fas', 'trash']"
-        aria-hidden="true"
       />
     </button>
     <FtPrompt

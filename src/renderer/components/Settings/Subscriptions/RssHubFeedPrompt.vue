@@ -32,7 +32,6 @@
       >
         <FtIcon
           :icon="['fas', 'circle-exclamation']"
-          aria-hidden="true"
         />
         {{ t('Subscriptions.RSS Feeds.RSSHub.Services Could Not Be Loaded') }}
       </p>
@@ -66,7 +65,6 @@
         >
           <FtIcon
             :icon="['fas', 'triangle-exclamation']"
-            aria-hidden="true"
           />
           {{ t('Subscriptions.RSS Feeds.RSSHub.Requires Configuration') }}
         </p>

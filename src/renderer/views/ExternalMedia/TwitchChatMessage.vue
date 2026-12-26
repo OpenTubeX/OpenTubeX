@@ -17,7 +17,6 @@
       <FtIcon
         class="chatNoticeIcon"
         :icon="['fas', item.notice.icon]"
-        aria-hidden="true"
       />
       <span class="chatNoticeText">{{ item.notice.before }}<button
         v-if="item.notice.target"
@@ -35,7 +34,6 @@
       <FtIcon
         class="chatNoticeIcon"
         :icon="['fas', item.label.icon]"
-        aria-hidden="true"
       />
       {{ item.label.text }}
     </p>
@@ -53,7 +51,6 @@
       <FtIcon
         class="chatReplyParentIcon"
         :icon="['fas', 'reply']"
-        aria-hidden="true"
       />
       <span class="chatReplyParentName">{{ t('Twitch Chat.Replying To', { name: `@${item.message.reply.name}` }) }}</span>
       <bdi
@@ -179,7 +176,6 @@
       <FtIcon
         class="chatTranslationIcon"
         :icon="['fas', 'language']"
-        aria-hidden="true"
       />{{ translation.text }}
     </p>
     <button
@@ -192,7 +188,6 @@
     >
       <FtIcon
         :icon="['fas', 'reply']"
-        aria-hidden="true"
       />
     </button>
   </div>

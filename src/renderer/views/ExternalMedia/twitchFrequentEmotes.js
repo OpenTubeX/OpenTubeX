@@ -1,6 +1,8 @@
 // @ts-check
 import { shallowRef } from 'vue'
 
+import { writeStored } from '../../helpers/deviceStorage.js'
+
 /** The emotes the user sends most, by name, which the picker and suggestions show first */
 const STORAGE_KEY = 'opentubex-twitch-frequent-emotes'
 const MAX_REMEMBERED = 60
@@ -48,11 +50,7 @@ export function recordTwitchEmoteUses(names) {
   const others = [...current].filter(([name]) => !sent.has(name)).sort(byUse)
   const kept = [...[...current].filter(([name]) => sent.has(name)), ...others].slice(0, MAX_REMEMBERED).sort(byUse)
   uses.value = new Map(kept)
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(kept.map(([name, { count, last }]) => [name, count, last])))
-  } catch {
-    // They still count until the app closes.
-  }
+  writeStored(STORAGE_KEY, JSON.stringify(kept.map(([name, { count, last }]) => [name, count, last])))
 }
 
 /**

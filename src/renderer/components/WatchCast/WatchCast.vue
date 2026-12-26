@@ -95,7 +95,6 @@
           <FtIcon
             :icon="['fas', 'arrows-rotate']"
             :spin="refreshing"
-            aria-hidden="true"
           />
         </button>
       </div>
@@ -112,7 +111,6 @@
       >
         <FtIcon
           :icon="['fas', 'power-off']"
-          aria-hidden="true"
         />
         {{ t('Video.Player.DLNA.Stop') }}
       </button>
@@ -155,7 +153,6 @@
         >
           <FtIcon
             :icon="['fas', 'arrow-rotate-left']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -168,7 +165,6 @@
         >
           <FtIcon
             :icon="['fas', remoteSession.control.status.paused ? 'play' : 'pause']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -182,7 +178,6 @@
         >
           <FtIcon
             :icon="['fas', 'forward']"
-            aria-hidden="true"
           />
         </button>
       </div>
@@ -197,7 +192,6 @@
         >
           <FtIcon
             :icon="['fas', remoteSession.control.status.muted ? 'volume-xmark' : 'volume-high']"
-            aria-hidden="true"
           />
         </button>
         <input
@@ -231,7 +225,6 @@
         >
           <FtIcon
             :icon="['fas', 'closed-captioning']"
-            aria-hidden="true"
           />
           {{ caption.label }}
         </button>
@@ -244,7 +237,6 @@
       >
         <FtIcon
           :icon="['fas', 'display']"
-          aria-hidden="true"
         />
         {{ t('Video.Player.Google Cast.Return') }}
       </button>

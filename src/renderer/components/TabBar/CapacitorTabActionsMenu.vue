@@ -22,7 +22,6 @@
       >
         <FtIcon
           :icon="['fas', 'arrow-left']"
-          aria-hidden="true"
         />
         {{ t('Back') }}
       </button>
@@ -54,13 +53,11 @@
         >
           <FtIcon
             :icon="item.icon"
-            aria-hidden="true"
           />
           <span>{{ item.label }}</span>
           <FtIcon
             v-if="item.submenu"
             :icon="['fas', 'chevron-right']"
-            aria-hidden="true"
           />
         </button>
       </div>

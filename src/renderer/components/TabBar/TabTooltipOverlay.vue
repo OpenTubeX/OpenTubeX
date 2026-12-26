@@ -32,7 +32,6 @@
           <FtIcon
             :icon="['fas', content.group.icon || 'layer-group']"
             class="tabTooltipGroupIcon"
-            aria-hidden="true"
           />
           {{ content.group.name }}
         </div>

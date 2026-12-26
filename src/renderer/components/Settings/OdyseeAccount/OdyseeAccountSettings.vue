@@ -9,7 +9,6 @@
           <FtIcon
             :icon="['fas', 'circle-user']"
             class="profileAvatar"
-            aria-hidden="true"
           />
           <span class="profileNames">
             <span class="profileName">{{ account.email }}</span>

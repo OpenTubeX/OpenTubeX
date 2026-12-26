@@ -30,7 +30,6 @@
               v-if="isPostWatchedComment(thread)"
               class="watchedCommentPostIcon"
               :icon="NOTIFICATION_KIND_ICONS.post"
-              aria-hidden="true"
             />
             <FtRetryImage
               v-else
@@ -69,7 +68,6 @@
         >
           <FtIcon
             :icon="['fas', 'bell-slash']"
-            aria-hidden="true"
           />
         </button>
       </li>

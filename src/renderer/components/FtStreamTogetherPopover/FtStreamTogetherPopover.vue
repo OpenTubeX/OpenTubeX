@@ -27,7 +27,6 @@
         >
           <FtIcon
             :icon="['fas', 'users']"
-            aria-hidden="true"
           />
           {{ summary }}
         </p>

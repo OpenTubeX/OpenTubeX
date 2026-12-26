@@ -63,6 +63,7 @@ import {
   SUBSCRIPTION_REFRESH_PROGRESS_EVENT,
   SUBSCRIPTION_REFRESH_STARTED_EVENT
 } from '../helpers/subscriptions'
+import { readStored, writeStored } from '../helpers/deviceStorage'
 
 const isElectron = process.env.IS_ELECTRON
 const isCapacitor = process.env.IS_CAPACITOR
@@ -549,12 +550,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    * @param {string} key
    */
   function getStoredSubscriptionAutoRefreshTimestamp(key) {
-    try {
-      const timestamp = Number(localStorage.getItem(key))
-      return Number.isFinite(timestamp) && timestamp > 0 ? timestamp : null
-    } catch {
-      return null
-    }
+    const timestamp = Number(readStored(key))
+    return Number.isFinite(timestamp) && timestamp > 0 ? timestamp : null
   }
 
   /**
@@ -562,15 +559,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    * @param {number | null} timestamp
    */
   function setStoredSubscriptionAutoRefreshTimestamp(key, timestamp) {
-    try {
-      if (timestamp === null) {
-        localStorage.removeItem(key)
-      } else {
-        localStorage.setItem(key, String(timestamp))
-      }
-    } catch {
-      // Auto refresh still works for the current session when storage is unavailable.
-    }
+    writeStored(key, timestamp === null ? null : String(timestamp))
   }
 
   /**
@@ -696,11 +685,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     lastProgressStorageWriteAt = performance.now()
     pendingGestureProgress = null
     if (!process.env.IS_ELECTRON) {
-      try {
-        localStorage.setItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY, JSON.stringify(activeProgressStorageState))
-      } catch {
-        // The owner still has its renderer-local progress state.
-      }
+      writeStored(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY, JSON.stringify(activeProgressStorageState))
     }
     // Shown before the native start returns, so the feed's tab shows the refresh
     // as soon as it is in progress
@@ -781,16 +766,11 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       return
     }
     lastProgressStorageWriteAt = now
-    try {
-      const progressState = activeProgressStorageState ?? getStoredSubscriptionRefreshProgressState() ?? {}
-      activeProgressStorageState = {
-        ...progressState,
-        percentage
-      }
-      localStorage.setItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY, JSON.stringify(activeProgressStorageState))
-    } catch {
-      // The owner still has its renderer-local progress state.
+    activeProgressStorageState = {
+      ...activeProgressStorageState ?? getStoredSubscriptionRefreshProgressState(),
+      percentage
     }
+    writeStored(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY, JSON.stringify(activeProgressStorageState))
   }
 
   function handleSubscriptionRefreshFinished() {
@@ -798,11 +778,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     activeProgressStorageState = null
     pendingGestureProgress = null
     if (!process.env.IS_ELECTRON) {
-      try {
-        localStorage.removeItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY)
-      } catch {
-        // The owner still clears its renderer-local progress state.
-      }
+      writeStored(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY, null)
     }
     applySubscriptionAutoRefreshState({ inProgress: false, percentage: 0 })
   }
@@ -1159,13 +1135,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   }
 
   function getStoredSubscriptionRefreshProgressState() {
-    try {
-      return getSubscriptionRefreshProgressState(
-        localStorage.getItem(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY)
-      )
-    } catch {
-      return null
-    }
+    return getSubscriptionRefreshProgressState(readStored(SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY))
   }
 
   /**

@@ -24,7 +24,6 @@
       <FtIcon
         class="settingChipIcon"
         :icon="['fas', item.value ? 'eye-slash' : 'eye']"
-        aria-hidden="true"
       />
       <span class="settingChipText">{{ item.shortLabel }}</span>
       <!-- Inside the label like a switch's. Buttons don't pass their clicks

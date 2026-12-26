@@ -17,7 +17,6 @@
         <h3 :aria-label="phonePanelHeader ? commentsTitle : null">
           <FtIcon
             :icon="['fas', 'comment']"
-            aria-hidden="true"
           />
           <span
             ref="commentHeaderLabel"
@@ -73,7 +72,6 @@
           >
             <FtIcon
               :icon="['fas', 'ellipsis-vertical']"
-              aria-hidden="true"
             />
           </button>
           <button
@@ -108,7 +106,6 @@
               <FtIcon
                 v-if="sortOrder === sortValues[index]"
                 :icon="['fas', 'check']"
-                aria-hidden="true"
               />
             </button>
           </div>
@@ -179,7 +176,6 @@
         >
           <FtIcon
             :icon="['fas', 'angle-up']"
-            aria-hidden="true"
           />
         </button>
       </div>

@@ -15,7 +15,6 @@
         >
           <FtIcon
             :icon="['fas', 'pause']"
-            aria-hidden="true"
           />
         </span>
       </div>
@@ -31,7 +30,6 @@
           <FtIcon
             v-if="button.icon"
             :icon="button.icon"
-            aria-hidden="true"
           />
         </span>
         <span class="previewProgress" />
@@ -46,7 +44,6 @@
           <FtIcon
             v-if="button.icon"
             :icon="button.icon"
-            aria-hidden="true"
           />
         </span>
       </div>

@@ -12,6 +12,7 @@ import {
 } from '../helpers/watchedDownloads'
 import { showToast } from '../helpers/utils'
 import { ytDlp } from '../helpers/ytDlp'
+import { writeStored } from '../helpers/deviceStorage'
 
 /**
  * Downloads waiting to be removed, kept across restarts, as the download of a
@@ -38,12 +39,7 @@ function readPending() {
  * @param {boolean} pending
  */
 function setPending(id, pending) {
-  try {
-    if (pending) localStorage.setItem(`${PENDING_STORAGE_PREFIX}${id}`, '1')
-    else localStorage.removeItem(`${PENDING_STORAGE_PREFIX}${id}`)
-  } catch (error) {
-    console.warn('Could not save the episode downloads to remove', error)
-  }
+  writeStored(`${PENDING_STORAGE_PREFIX}${id}`, pending ? '1' : null)
 }
 
 /**

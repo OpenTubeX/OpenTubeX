@@ -8,7 +8,6 @@
       <FtIcon
         class="infoPanelIcon"
         :icon="['fas', 'circle-info']"
-        aria-hidden="true"
       />
       <div class="infoPanelContent">
         <h3
@@ -45,7 +44,6 @@
           <FtIcon
             class="infoPanelSourceIcon"
             :icon="['fas', 'arrow-up-right-from-square']"
-            aria-hidden="true"
           />
         </a>
         <span

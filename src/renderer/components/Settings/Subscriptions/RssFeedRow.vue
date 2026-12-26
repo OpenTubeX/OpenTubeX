@@ -21,7 +21,6 @@
       v-else-if="hasError"
       class="feedIcon"
       :icon="['fas', 'circle-exclamation']"
-      aria-hidden="true"
     />
     <FtRetryImage
       v-else-if="avatar"
@@ -34,7 +33,6 @@
       v-else
       class="feedIcon"
       :icon="['fas', 'rss']"
-      aria-hidden="true"
     />
     <div class="feedText">
       <input
@@ -62,7 +60,6 @@
         <bdi class="feedTitle">{{ name }}</bdi>
         <FtIcon
           :icon="['fas', 'pen-to-square']"
-          aria-hidden="true"
         />
       </button>
       <span class="feedUrl">{{ url }}</span>
@@ -116,7 +113,6 @@
     >
       <FtIcon
         :icon="['fas', 'grip']"
-        aria-hidden="true"
       />
     </button>
   </div>

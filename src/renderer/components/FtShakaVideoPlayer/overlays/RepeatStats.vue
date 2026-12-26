@@ -10,7 +10,6 @@
     <span class="repeatStatsMode">
       <ft-icon
         :icon="['fas', 'retweet']"
-        aria-hidden="true"
       />
       {{ repeatStatsRange ? $t('Video.Player.A-B Repeat.A-B Repeat') : $t('Video.Player.Repeat Stats.Looping') }}
       <bdi v-if="repeatStatsRange">{{ repeatStatsRange }}</bdi>

@@ -11,7 +11,6 @@
     <ft-icon
       class="streamRecoveryNoticeIcon"
       :icon="['fas', 'wifi']"
-      aria-hidden="true"
     />
     <span class="streamRecoveryNoticeMessage">{{ $t('Video.Waiting For Connection') }}</span>
     <button
@@ -24,7 +23,6 @@
       <ft-icon
         :icon="['fas', 'arrows-rotate']"
         :spin="retryingConnection"
-        aria-hidden="true"
       />
       {{ $t('Video.Retry Now') }}
     </button>

@@ -38,7 +38,6 @@
               <span>
                 <FtIcon
                   :icon="choice.icon"
-                  aria-hidden="true"
                 />
                 {{ choice.label }}
               </span>

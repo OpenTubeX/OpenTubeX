@@ -52,7 +52,6 @@
           >
             <FtIcon
               :icon="['fas', 'arrow-left']"
-              aria-hidden="true"
             />
           </button>
           <slot name="heading">
@@ -60,7 +59,6 @@
               <FtIcon
                 v-if="icon"
                 :icon="icon"
-                aria-hidden="true"
               />
               {{ title }}
             </h2>
@@ -75,7 +73,6 @@
           >
             <FtIcon
               :icon="['fas', 'xmark']"
-              aria-hidden="true"
             />
           </button>
         </header>

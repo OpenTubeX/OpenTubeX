@@ -6,7 +6,6 @@
     <FtIcon
       class="dataScopeNoticeIcon"
       :icon="settings ? ['fas', 'circle-user'] : ['fas', 'user-lock']"
-      aria-hidden="true"
     />
     <span>{{ message }}</span>
   </p>

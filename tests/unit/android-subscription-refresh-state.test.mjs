@@ -186,7 +186,6 @@ async function setupCancellation(t, { deadline = Date.now() - 1000, enabled = tr
     process: { env: { IS_CAPACITOR: true } },
     cancelAndroidSubscriptionRefresh: () => calls.push('cancel'),
     store: { getters: { getSubscriptionFeedRefreshInProgress: true, getSubscriptionFeedRefreshTab: 'videos', getActiveProfile: { _id: 'all' } } },
-    localStorage: { setItem() {} },
     SUBSCRIPTION_REFRESH_CANCELLED_EVENT: events.cancelled,
   }, { shallow: true })
   return {

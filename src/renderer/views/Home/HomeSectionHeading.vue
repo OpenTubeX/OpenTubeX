@@ -4,7 +4,6 @@
       <FtIcon
         :icon="icon"
         color="var(--primary-color)"
-        aria-hidden="true"
       />
       {{ title }}
     </h2>

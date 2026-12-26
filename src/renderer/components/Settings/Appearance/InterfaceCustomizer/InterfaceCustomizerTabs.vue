@@ -25,7 +25,6 @@
       >
         <FtIcon
           :icon="tab.icon"
-          aria-hidden="true"
         />
         <span class="materialTabLabel">{{ tab.label }}</span>
       </button>

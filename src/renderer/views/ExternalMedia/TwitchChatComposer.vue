@@ -53,7 +53,6 @@
     >
       <FtIcon
         :icon="['fas', 'paper-plane']"
-        aria-hidden="true"
       />
     </button>
   </div>

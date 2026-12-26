@@ -216,7 +216,6 @@
                   <FtIcon
                     class="menuSectionIcon"
                     :icon="section.icon"
-                    aria-hidden="true"
                   />
                   <span>{{ section.label }}</span>
                 </h3>

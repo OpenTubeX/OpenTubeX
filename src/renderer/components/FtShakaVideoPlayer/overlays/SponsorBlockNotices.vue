@@ -47,7 +47,6 @@
           >
             <ft-icon
               :icon="getSponsorBlockActionIcon('prompt', uuid)"
-              aria-hidden="true"
             />
             {{ getSponsorBlockPromptActionLabel(uuid) }}
           </button>
@@ -133,7 +132,6 @@
           >
             <ft-icon
               :icon="getSponsorBlockActionIcon(unskipped ? 'unskipped' : 'skipped', uuid)"
-              aria-hidden="true"
             />
             {{ getSponsorBlockToastActionLabel(unskipped, uuid) }}
           </button>
@@ -151,7 +149,6 @@
           <ft-icon
             class="skippedSegmentShield"
             :icon="['fas', 'forward-step']"
-            aria-hidden="true"
           />
           <span class="skippedSegmentText">
             {{ $t('Up Next') }}
@@ -181,7 +178,6 @@
         >
           <ft-icon
             :icon="['fas', 'play']"
-            aria-hidden="true"
           />
           {{ $t('Video.Player.Play now') }}
         </button>

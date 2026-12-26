@@ -46,7 +46,6 @@
         >
           <FtIcon
             :icon="['fas', 'trash']"
-            aria-hidden="true"
           />
           {{ t('Tab Organizer.Clear') }}
         </button>

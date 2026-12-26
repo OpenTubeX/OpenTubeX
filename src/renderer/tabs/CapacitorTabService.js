@@ -19,6 +19,7 @@ import { getWebViewHeapStatistics } from '../helpers/memoryPressure.js'
 import { findSharedSession, getSyncTabRoute } from '../helpers/sync-sessions.js'
 import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
 import { findOpenerTabReplacementId } from '../../tabCloseFocus.js'
+import { readStoredJson } from '../helpers/deviceStorage.js'
 
 const STORAGE_KEY = 'opentubex-capacitor-tabs'
 const SESSION_SAVE_DELAY_MS = 250
@@ -76,7 +77,7 @@ export class CapacitorTabService {
     if (this.initialized) return
 
     const startupBehavior = this.store.getters.getStartupBehavior ?? 'loadLastActiveTab'
-    const persisted = startupBehavior === 'emptySession' ? null : readPersistedSession()
+    const persisted = startupBehavior === 'emptySession' ? null : readStoredJson(STORAGE_KEY)
     const initialRoute = currentRoute.path === '/'
       ? this.router.resolve(`/${this.store.getters.getLandingPage}`)
       : currentRoute
@@ -809,15 +810,5 @@ function toPersistedSession(session, rememberHistory) {
     activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null,
     selectionRevision: session.selectionRevision,
     updatedAt: session.updatedAt
-  }
-}
-
-function readPersistedSession() {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY)
-    return value === null ? null : JSON.parse(value)
-  } catch (error) {
-    console.error('Failed to restore Capacitor tabs:', error)
-    return null
   }
 }

@@ -260,7 +260,6 @@
       <span>{{ isExpanded ? t('Description.Collapse Description') : t('Description.Expand Description') }}</span>
       <FtIcon
         :icon="['fas', isExpanded ? 'angle-up' : 'angle-down']"
-        aria-hidden="true"
       />
     </button>
   </FtCard>

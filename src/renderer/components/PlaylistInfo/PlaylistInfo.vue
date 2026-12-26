@@ -293,7 +293,6 @@
               <FtIcon
                 :icon="queueSnapshotPending ? ['fas', 'arrows-rotate'] : ['fas', 'add-to-queue']"
                 :spin="queueSnapshotPending"
-                aria-hidden="true"
               />
               <span class="buttonLabel">{{ t('Video.Add to Queue') }}</span>
             </FtButton>
@@ -322,7 +321,6 @@
               <FtIcon
                 :icon="['fas', 'arrows-rotate']"
                 spin
-                aria-hidden="true"
               />
               {{ `${t('User Playlists.Cancel')} (${unavailableVideoScan.checked}/${unavailableVideoScan.total})` }}
             </FtButton>
@@ -347,7 +345,6 @@
               <FtIcon
                 :icon="moreOptionsPending ? ['fas', 'arrows-rotate'] : ['fas', 'ellipsis']"
                 :spin="moreOptionsPending"
-                aria-hidden="true"
               />
               <span class="buttonLabel">{{ t('More') }}</span>
             </FtButton>

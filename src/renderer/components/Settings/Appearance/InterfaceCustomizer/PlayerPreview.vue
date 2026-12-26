@@ -46,7 +46,6 @@
               v-else
               class="previewOverflowFtIcon"
               :icon="item.icon"
-              aria-hidden="true"
             />
             <span class="previewOverflowLabel">{{ item.label }}</span>
             <span
@@ -60,7 +59,6 @@
               <span class="previewOverflowSwitchThumb">
                 <FtIcon
                   :icon="['fas', 'minus']"
-                  aria-hidden="true"
                 />
               </span>
             </span>
@@ -80,7 +78,6 @@
         >
           <FtIcon
             :icon="action.icon"
-            aria-hidden="true"
           />
         </span>
       </div>
@@ -143,7 +140,6 @@
                   v-else
                   class="previewFtIcon"
                   :icon="button.icon"
-                  aria-hidden="true"
                 />
                 <span
                   v-if="button.id === 'captions'"
