@@ -52,7 +52,7 @@ export function usePlayerPlaybackRate({
   })
 
   const maxVideoPlaybackRate = computed(() => {
-    return parseInt(store.getters.getMaxVideoPlaybackRate)
+    return store.getters.getMaxVideoPlaybackRate
   })
 
   watch(maxVideoPlaybackRate, (maximum) => {

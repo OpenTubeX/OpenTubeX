@@ -522,7 +522,7 @@ function getDefaultQuality(channelId) {
 }
 
 /** @type {import('vue').ComputedRef<number>} */
-const maxVideoPlaybackRate = computed(() => parseInt(store.getters.getMaxVideoPlaybackRate))
+const maxVideoPlaybackRate = computed(() => store.getters.getMaxVideoPlaybackRate)
 
 /** @type {import('vue').ComputedRef<Map<string, { name: string, thumbnail: string, handle?: string }>>} */
 const subscriptionsById = computed(() => store.getters.getSubscribedChannelsById)
