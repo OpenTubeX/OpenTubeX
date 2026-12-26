@@ -71,6 +71,20 @@ export function isNonPublicNetworkAddress(address) {
 }
 
 /**
+ * @param {string} hostname
+ * @param {(hostname: string) => Promise<string[]>} resolveAddresses
+ * @returns {Promise<string[]>} no addresses for hosts that cannot be resolved
+ */
+export async function lookupHost(hostname, resolveAddresses) {
+  const host = hostname.replaceAll(/^\[|\]$/g, '')
+  try {
+    return isIP(host) ? [host] : (await resolveAddresses(host)).filter(address => isIP(address))
+  } catch {
+    return []
+  }
+}
+
+/**
  * Whether a URL's host is this computer, a private address or a name that only
  * local networks use, without looking it up. A proxy resolves names itself, so
  * for a proxied request a lookup here would only tell the local resolver which

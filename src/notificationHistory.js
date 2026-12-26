@@ -5,34 +5,6 @@ import { getLiveNotificationTarget, isLiveNotificationFeedType, isSameLiveChanne
 /** Older entries are dropped once the history holds this many. */
 export const NOTIFICATION_HISTORY_LIMIT = 100
 
-export const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
-  'live-reminder',
-  'live',
-  'video',
-  'short',
-  'post',
-  'video-removed',
-  'comment-reply',
-  'comment-heart',
-  'comment-like',
-  'feed-item',
-  'download-started',
-  'download-completed',
-  'download-failed',
-  'app-update',
-  'sync-blocked',
-  'youtube-signed-out',
-  'youtube-subscriptions',
-  'twitch-signed-out',
-  'twitch-follows',
-  'odysee-signed-out',
-  'odysee-follows',
-  'tool-update-failed',
-  'tool-outdated',
-  'channels-inactive',
-  'feeds-inactive'
-])
-
 /**
  * What the app adds to the history itself, without a system notification,
  * for news it otherwise shows only as a toast.
@@ -52,6 +24,21 @@ export const RECORDED_NOTIFICATION_KINDS = /** @type {const} */ ([
   'tool-outdated',
   'channels-inactive',
   'feeds-inactive'
+])
+
+export const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
+  'live-reminder',
+  'live',
+  'video',
+  'short',
+  'post',
+  'video-removed',
+  'comment-reply',
+  'comment-heart',
+  'comment-like',
+  'feed-item',
+  'download-started',
+  ...RECORDED_NOTIFICATION_KINDS
 ])
 
 /** News about this device alone, which other devices cannot dismiss. */
