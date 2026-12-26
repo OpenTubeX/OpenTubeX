@@ -76,6 +76,7 @@ export class TabNavigationService {
     this.navigationQueuesByTabId = new Map()
     this.routeLoadingStateByTabId = new Map()
     this.beforeEachHooksByTabId = new Map()
+    this.afterEachHooksByTabId = new Map()
     /** @type {{ tabId: string, scroll: { left: number, top: number }, cancel: () => void } | null} */
     this.pendingScrollRestore = null
   }
@@ -518,6 +519,10 @@ export class TabNavigationService {
         await applyNavigation()
       }
 
+      for (const hook of this.afterEachHooksByTabId.get(tabId) ?? []) {
+        await hook(to, from)
+      }
+
       await tabLifecycleService.run(tabId, 'afterNavigate', { to, from })
     } finally {
       if (!navigationCommitted && resetsTitle) {
@@ -580,7 +585,8 @@ export class TabNavigationService {
       back: { value: () => this.back(tabId) },
       forward: { value: () => this.forward(tabId) },
       resolve: { value: location => this.resolve(location, currentRoute.value) },
-      beforeEach: { value: hook => this.registerRouterHook(tabId, hook) }
+      beforeEach: { value: hook => this.registerRouterHook(this.beforeEachHooksByTabId, tabId, hook) },
+      afterEach: { value: hook => this.registerRouterHook(this.afterEachHooksByTabId, tabId, hook) }
     })
 
     return facade
@@ -608,18 +614,18 @@ export class TabNavigationService {
     return { ...target, state: { ...target.state, tabTitle: title } }
   }
 
-  registerRouterHook(tabId, hook) {
-    let hooks = this.beforeEachHooksByTabId.get(tabId)
+  registerRouterHook(registry, tabId, hook) {
+    let hooks = registry.get(tabId)
     if (!hooks) {
       hooks = new Set()
-      this.beforeEachHooksByTabId.set(tabId, hooks)
+      registry.set(tabId, hooks)
     }
     hooks.add(hook)
 
     return () => {
       hooks.delete(hook)
       if (hooks.size === 0) {
-        this.beforeEachHooksByTabId.delete(tabId)
+        registry.delete(tabId)
       }
     }
   }
@@ -925,6 +931,7 @@ export class TabNavigationService {
     }
     this.routeLoadingStateByTabId.delete(tabId)
     this.beforeEachHooksByTabId.delete(tabId)
+    this.afterEachHooksByTabId.delete(tabId)
     tabRuntimeRegistry.dispose(tabId)
     tabLifecycleService.clear(tabId)
     tabMediaCoordinator.unregister(tabId)
