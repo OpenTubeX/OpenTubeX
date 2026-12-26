@@ -1,5 +1,5 @@
 import { twitchGql } from './twitchGql.js'
-import { isTwitchLogin, isTwitchMediaHost, TWITCH_ID_PATTERN } from './twitchUrls.js'
+import { isTwitchLogin, isTwitchMediaHost, TWITCH_ID_PATTERN, twitchUsherUrl } from './twitchUrls.js'
 import { buildYtDlpStoryboardVtt } from './main/ytDlpStoryboard.js'
 
 const REQUEST_TIMEOUT_MS = 10_000
@@ -206,20 +206,7 @@ export async function fetchTwitchVodManifestUrl(videoId, fetcher, accessToken) {
     fetcher,
     accessToken
   ))?.videoPlaybackAccessToken
-  if (typeof token?.value !== 'string' || typeof token.signature !== 'string') return null
-  const url = new URL(`https://usher.ttvnw.net/vod/${videoId}.m3u8`)
-  url.search = new URLSearchParams({
-    allow_source: 'true',
-    allow_audio_only: 'true',
-    allow_spectre: 'true',
-    platform: 'web',
-    player: 'twitchweb',
-    supported_codecs: 'av1,h265,h264',
-    playlist_include_framerate: 'true',
-    sig: token.signature,
-    token: token.value
-  }).toString()
-  return url.href
+  return twitchUsherUrl(`vod/${videoId}`, token)
 }
 
 /**
