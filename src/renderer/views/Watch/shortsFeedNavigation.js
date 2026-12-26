@@ -2,6 +2,7 @@
 import { markRaw, nextTick, reactive } from 'vue'
 import { applyAnimationSpeed } from '../../helpers/animationSpeed.js'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion.js'
+import { isContainedBoundaryEvent } from '../../helpers/scrollSpeed.js'
 
 const EXPANDED_PLAYER_SELECTOR = '.ftVideoPlayer:is(.fullWindow, :fullscreen)'
 // The channel's settings scroll on their own. They only sit in the viewport in fullscreen.
@@ -222,8 +223,8 @@ export function createShortsFeedNavigation({
     const target = /** @type {Element | null} */ (event.target)
     if (
       !isActive() ||
-      // The player already used it, such as to change the playback speed.
-      event.defaultPrevented ||
+      // Something already used it, such as the player to change the playback speed.
+      (event.defaultPrevented && !isContainedBoundaryEvent(event)) ||
       target?.closest?.(WHEEL_PANEL_SELECTOR) ||
       isNestedScroll(event) ||
       Math.abs(event.deltaY) < 20
