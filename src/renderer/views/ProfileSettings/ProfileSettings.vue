@@ -33,7 +33,6 @@
           <FtIcon
             class="createProfileIcon"
             :icon="['fas', 'user-plus']"
-            aria-hidden="true"
           />
           <span class="createProfileLabel">{{ $t('Profile.Create New Profile') }}</span>
         </button>
@@ -45,7 +44,6 @@
     >
       <FtIcon
         :icon="['fas', 'user-plus']"
-        aria-hidden="true"
       />
       {{ $t('Profile.Create New Profile') }}
     </h2>
@@ -78,7 +76,6 @@
         >
           <FtIcon
             :icon="['fas', 'palette']"
-            aria-hidden="true"
           />
           {{ $t('Profile.Customization') }}
         </button>
@@ -99,7 +96,6 @@
         >
           <FtIcon
             :icon="['fas', 'users']"
-            aria-hidden="true"
           />
           {{ $t('Profile.Manage Profile Subscriptions') }}
         </button>

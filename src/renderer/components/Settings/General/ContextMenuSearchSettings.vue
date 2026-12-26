@@ -61,7 +61,6 @@
               <span>{{ engine.name }}</span>
               <FtIcon
                 :icon="['fas', 'pen-to-square']"
-                aria-hidden="true"
               />
             </button>
           </template>
@@ -91,7 +90,6 @@
             <code dir="ltr">{{ engine.url }}</code>
             <FtIcon
               :icon="['fas', 'pen-to-square']"
-              aria-hidden="true"
             />
           </button>
           <FtIconButton

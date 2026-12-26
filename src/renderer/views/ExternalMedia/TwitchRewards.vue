@@ -143,7 +143,6 @@
                 <FtIcon
                   v-else
                   :icon="['fas', 'coins']"
-                  aria-hidden="true"
                 />
               </span>
               <span class="twitchRewardText">

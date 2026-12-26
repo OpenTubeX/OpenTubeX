@@ -16,7 +16,6 @@
         <FtIcon
           class="errorBannerIcon"
           :icon="['fas', 'triangle-exclamation']"
-          aria-hidden="true"
         />
         <p class="errorBannerText">
           {{ t('Subscriptions.RSS Feeds.Refresh Errors', { count: errorFeedUrls.length }, errorFeedUrls.length) }}

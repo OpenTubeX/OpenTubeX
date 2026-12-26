@@ -21,7 +21,6 @@
       >
         <FtIcon
           :icon="action.icon"
-          aria-hidden="true"
         />
         {{ action.label }}
       </button>
@@ -44,7 +43,6 @@
       >
         <FtIcon
           :icon="action.icon"
-          aria-hidden="true"
         />
         <span class="phoneTabActionLabel">{{ action.shortLabel }}</span>
       </button>
@@ -58,7 +56,6 @@
       >
         <FtIcon
           :icon="['fas', 'ellipsis-vertical']"
-          aria-hidden="true"
         />
         <span class="phoneTabActionLabel">{{ t('More') }}</span>
       </button>
@@ -73,7 +70,6 @@
     >
       <FtIcon
         :icon="['fas', 'rectangle-xmark']"
-        aria-hidden="true"
       />
       <span class="phoneTabActionLabel">{{ t('Close') }}</span>
     </button>
@@ -94,7 +90,6 @@
     >
       <FtIcon
         :icon="['fas', 'ellipsis']"
-        aria-hidden="true"
       />
       {{ t('More') }}
     </button>
@@ -105,7 +100,6 @@
     >
       <FtIcon
         :icon="['fas', 'rectangle-xmark']"
-        aria-hidden="true"
       />
       {{ closeLabel }}
     </button>
@@ -116,7 +110,6 @@
     >
       <FtIcon
         :icon="['fas', 'xmark']"
-        aria-hidden="true"
       />
       {{ t('Cancel') }}
     </button>
@@ -135,7 +128,6 @@
       >
         <FtIcon
           :icon="['fas', 'check-double']"
-          aria-hidden="true"
         />
         {{ t('Tab Organizer.Select All') }}
       </button>
@@ -148,7 +140,6 @@
       >
         <FtIcon
           :icon="action.icon"
-          aria-hidden="true"
         />
         {{ action.label }}
       </button>

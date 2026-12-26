@@ -31,7 +31,6 @@
           >
             <ft-icon
               :icon="['fas', 'replay']"
-              aria-hidden="true"
             />
             {{ replayLabel }}
           </button>

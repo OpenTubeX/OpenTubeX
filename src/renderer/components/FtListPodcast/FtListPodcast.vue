@@ -28,7 +28,6 @@
           <span class="platformName">
             <FtIcon
               :icon="['fas', 'podcast']"
-              aria-hidden="true"
             />
             {{ t('Channel.Podcasts.Podcasts') }}
           </span>

@@ -82,7 +82,6 @@
         >
           <FtIcon
             :icon="['fas', 'circle-info']"
-            aria-hidden="true"
           />
           {{ $t('Chapters.Auto-generated') }}
         </p>

@@ -52,7 +52,6 @@
                 v-if="icon"
                 :class="iconClass ?? 'settingsBreadcrumbCategoryIcon'"
                 :icon="icon"
-                aria-hidden="true"
               />
               <span class="settingsBreadcrumbText">{{ title }}</span>
             </component>
@@ -257,7 +256,6 @@
                 >
                   <FtIcon
                     :icon="tab.icon"
-                    aria-hidden="true"
                   />
                   <span class="materialTabLabel">{{ tab.label }}</span>
                 </button>

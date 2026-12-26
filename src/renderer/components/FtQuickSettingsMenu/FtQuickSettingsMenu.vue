@@ -39,7 +39,6 @@
         v-if="musicMode"
         class="musicModeIndicator"
         :icon="['fas', 'headphones']"
-        aria-hidden="true"
       />
     </button>
 

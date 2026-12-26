@@ -187,7 +187,6 @@
               <FtIcon
                 v-if="sortedByName"
                 :icon="sortIcon"
-                aria-hidden="true"
               />
             </button>
             <button
@@ -200,7 +199,6 @@
               <FtIcon
                 v-if="sortedByLastUpload"
                 :icon="sortIcon"
-                aria-hidden="true"
               />
             </button>
           </div>
@@ -265,7 +263,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'grip']"
-                  aria-hidden="true"
                 />
               </div>
               <FtCheckboxList
@@ -337,7 +334,6 @@
                       <FtIcon
                         v-if="group.icon"
                         :icon="getGroupIconProp(group.icon)"
-                        aria-hidden="true"
                       />
                       <bdi>{{ group.name }}</bdi>
                     </span>
@@ -368,7 +364,6 @@
                 >
                   <FtIcon
                     :icon="platformOptionIcons[platformValues.indexOf(entry.platform)] ?? ['fas', 'globe']"
-                    aria-hidden="true"
                   />
                   {{ platformNames[platformValues.indexOf(entry.platform)] ?? entry.platform }}
                 </span>
@@ -399,7 +394,6 @@
                 >
                   <FtIcon
                     :icon="['fas', 'triangle-exclamation']"
-                    aria-hidden="true"
                   />
                   {{ refreshErrors.get(entry.key).unavailable ? t('Channel.This channel does not exist') : t('Channels.Refresh Failed') }}
                 </span>

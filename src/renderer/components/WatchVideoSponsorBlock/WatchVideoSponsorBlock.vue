@@ -74,7 +74,6 @@
           <ft-icon
             :icon="['fas', 'arrows-rotate']"
             spin
-            aria-hidden="true"
           />
           {{ $t('Video.Player.SponsorBlock.ContributionStatsLoading') }}
         </div>
@@ -201,7 +200,6 @@
             >
               <ft-icon
                 :icon="['fas', 'pencil']"
-                aria-hidden="true"
               />
             </button>
             <button

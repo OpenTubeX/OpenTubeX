@@ -73,7 +73,6 @@
                 v-if="item.emote.locked"
                 class="emotePickerLock"
                 :icon="['fas', 'lock']"
-                aria-hidden="true"
               />
             </button>
           </div>

@@ -26,7 +26,6 @@
         >
           <FtIcon
             :icon="['fas', rating === 'LIKE' ? 'thumbs-up-filled' : 'thumbs-up']"
-            aria-hidden="true"
           />
           <!-- The phone toolbar labels every button, by name without a count -->
           <span
@@ -46,7 +45,6 @@
         >
           <FtIcon
             :icon="['fas', rating === 'DISLIKE' ? 'thumbs-down-filled' : 'thumbs-down']"
-            aria-hidden="true"
           />
           <span
             v-if="(shownDislikeCount !== null && !hideVideoLikesAndDislikes) || stacked"
@@ -65,7 +63,6 @@
           :aria-label="t('Global.Counts.Like Count', { count: parsedLikeCount }, likeCount)"
         ><FtIcon
           :icon="['fas', 'thumbs-up']"
-          aria-hidden="true"
         /> <span class="countValue">{{ formatCount(likeCount) }}</span></span>
         <span
           v-if="dislikeCount !== null"
@@ -74,7 +71,6 @@
           :aria-label="`${parsedDislikeCount} ${t('Video.External Media.Dislikes', {}, dislikeCount)}`"
         ><FtIcon
           :icon="['fas', 'thumbs-down']"
-          aria-hidden="true"
         /> <span class="countValue">{{ formatCount(dislikeCount) }}</span></span>
       </div>
     </div>
