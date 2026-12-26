@@ -1,6 +1,7 @@
 import { computed, nextTick, onBeforeUnmount, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
 import store from '../../../store/index'
 import { applyAnimationSpeed } from '../../../helpers/animationSpeed'
+import { createFrameWrite } from '../../../helpers/frameWrite'
 import {
   FULLSCREEN_DOCK_GAP,
   FULLSCREEN_DOCK_OUTER_INSET,
@@ -449,10 +450,7 @@ export function useFullscreenDocks({
     event.preventDefault()
   }
 
-  /** @type {number | null} */
-  let dockResizeFrame = null
-  /** @type {number | null} */
-  let pendingDockResizeClientY = null
+  const dockResizeWrite = createFrameWrite()
 
   function applyDraggedFullscreenDockInsets() {
     if (!fullscreenDockResizing.value || !draggedFullscreenDockWeights) return
@@ -465,11 +463,9 @@ export function useFullscreenDocks({
     }
   }
 
-  function flushFullscreenDockResize() {
-    dockResizeFrame = null
-    if (pendingDockResizeClientY === null || !resizingFullscreenDock || !resizingFullscreenDockBounds || !draggedFullscreenDockWeights || !container.value) return
-    const clientY = pendingDockResizeClientY
-    pendingDockResizeClientY = null
+  /** @param {number} clientY */
+  function resizeFullscreenDockTo(clientY) {
+    if (!resizingFullscreenDock || !resizingFullscreenDockBounds || !draggedFullscreenDockWeights || !container.value) return
     const pointerWeight = (clientY - resizingFullscreenDockBounds.top) /
       resizingFullscreenDockBounds.height * resizingFullscreenDockTotalWeight
     setFullscreenDockBoundary(
@@ -483,16 +479,13 @@ export function useFullscreenDocks({
 
   function handleFullscreenDockResizePointerMove(event) {
     if (isOtherFullscreenDockPointer(event)) return
-    pendingDockResizeClientY = event.clientY
-    dockResizeFrame ??= requestAnimationFrame(flushFullscreenDockResize)
+    const { clientY } = event
+    dockResizeWrite.schedule(() => resizeFullscreenDockTo(clientY))
   }
 
   function stopFullscreenDockResize(event) {
     if (isOtherFullscreenDockPointer(event)) return
-    if (dockResizeFrame !== null) {
-      cancelAnimationFrame(dockResizeFrame)
-      flushFullscreenDockResize()
-    }
+    dockResizeWrite.flush()
     fullscreenDockGesturePointerId = null
     // Commit the drag. The player binds the same insets again when it renders,
     // before the next frame.
@@ -501,7 +494,6 @@ export function useFullscreenDocks({
     fullscreenDockResizing.value = false
     resizingFullscreenDock = null
     resizingFullscreenDockBounds = null
-    pendingDockResizeClientY = null
     window.removeEventListener('pointermove', handleFullscreenDockResizePointerMove)
     window.removeEventListener('pointerup', stopFullscreenDockResize)
     window.removeEventListener('pointercancel', stopFullscreenDockResize)
@@ -623,15 +615,7 @@ export function useFullscreenDocks({
     event.preventDefault()
   }
 
-  /** @type {number | null} */
-  let dockWidthResizeFrame = null
-
-  function flushFullscreenDockWidthResize() {
-    dockWidthResizeFrame = null
-    if (draggedFullscreenDockWidth !== null && fullscreenDockWidthResizing.value) {
-      applyDraggedFullscreenDockWidth(draggedFullscreenDockWidth)
-    }
-  }
+  const dockWidthResizeWrite = createFrameWrite()
 
   function handleFullscreenDockWidthPointerMove(event) {
     if (isOtherFullscreenDockPointer(event)) return
@@ -640,13 +624,12 @@ export function useFullscreenDocks({
       getFullscreenDockWidthAt(event.clientX, bounds) + resizingFullscreenDockWidthOffset,
       bounds.maximumWidth
     )
-    dockWidthResizeFrame ??= requestAnimationFrame(flushFullscreenDockWidthResize)
+    dockWidthResizeWrite.schedule(() => applyDraggedFullscreenDockWidth(draggedFullscreenDockWidth))
   }
 
   function stopFullscreenDockWidthResize(event) {
     if (!fullscreenDockWidthResizing.value || isOtherFullscreenDockPointer(event)) return
-    cancelAnimationFrame(dockWidthResizeFrame)
-    dockWidthResizeFrame = null
+    dockWidthResizeWrite.cancel()
     fullscreenDockGesturePointerId = null
     window.removeEventListener('pointermove', handleFullscreenDockWidthPointerMove)
     window.removeEventListener('pointerup', stopFullscreenDockWidthResize)

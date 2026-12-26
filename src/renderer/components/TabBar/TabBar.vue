@@ -182,6 +182,7 @@ import { normalizeVerticalTabHeight } from '../../constants/tabHeight'
 import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../../constants/tabBarPosition'
 import { getTabAvatarUrl } from '../../tabs/tabPreview'
 import { getTabAccentColor } from '../../constants/tabColors'
+import { createFrameWrite } from '../../helpers/frameWrite'
 import { cacheTabAvatar } from '../../helpers/tabAvatar'
 import { getPlatformPageLink } from '../../helpers/platformPageLinks'
 import { computeReorderOffsets } from '../../helpers/reorderOffsets'
@@ -559,7 +560,7 @@ const groupEndTabIds = computed(() => {
 
 /** @type {DragSession | null} */
 let dragSession = null
-let dragAnimationFrameId = null
+const dragPositionWrite = createFrameWrite()
 let settleTimeoutId = null
 /**
  * @typedef {object} PendingReorder
@@ -924,12 +925,7 @@ function getDragAutoScrollSpeed() {
 }
 
 function scheduleDragPositionUpdate() {
-  if (!dragSession?.started || dragAnimationFrameId != null) return
-
-  dragAnimationFrameId = requestAnimationFrame(() => {
-    dragAnimationFrameId = null
-    updateActiveDragPosition(!dragSession?.deferPositionUpdates)
-  })
+  if (dragSession?.started) dragPositionWrite.schedule(() => updateActiveDragPosition(!dragSession?.deferPositionUpdates))
 }
 
 /**
@@ -1292,10 +1288,7 @@ function handleDragPointerCancel() {
 }
 
 function cleanupDragListeners() {
-  if (dragAnimationFrameId != null) {
-    cancelAnimationFrame(dragAnimationFrameId)
-    dragAnimationFrameId = null
-  }
+  dragPositionWrite.cancel()
   dragAutoScroll.stop()
   window.removeEventListener('pointermove', handleDragPointerMove)
   window.removeEventListener('pointerup', handleDragPointerUp)
@@ -1358,16 +1351,14 @@ const DEFAULT_VERTICAL_TAB_BAR_WIDTH = 220
 let isResizingTabBar = false
 /** @type {DOMRect | null} */
 let resizeBarRect = null
-/** @type {number | null} */
-let resizeFrameId = null
+const resizeWrite = createFrameWrite()
 /**
  * The width the current drag chose, or null before it moves
  * @type {number | null}
  */
 let resizeWidth = null
 
-function flushTabBarResize() {
-  resizeFrameId = null
+function previewTabBarResize() {
   if (resizeWidth !== null && resizeWidth !== store.getters.getVerticalTabBarWidth) {
     // The pointerup handler saves the result.
     store.dispatch('previewSetting', { settingId: 'verticalTabBarWidth', value: resizeWidth })
@@ -1406,14 +1397,11 @@ function handleResizePointerMove(event) {
   resizeWidth = Math.round(
     Math.max(MIN_VERTICAL_TAB_BAR_WIDTH, Math.min(MAX_VERTICAL_TAB_BAR_WIDTH, width))
   )
-  resizeFrameId ??= requestAnimationFrame(flushTabBarResize)
+  resizeWrite.schedule(previewTabBarResize)
 }
 
 function handleResizePointerUp() {
-  if (resizeFrameId !== null) {
-    cancelAnimationFrame(resizeFrameId)
-    flushTabBarResize()
-  }
+  resizeWrite.flush()
   const width = resizeWidth
   stopTabBarResize()
   if (width !== null) store.dispatch('updateVerticalTabBarWidth', width)
@@ -1425,10 +1413,7 @@ function stopTabBarResize() {
   isResizingTabBar = false
   resizeBarRect = null
   resizeWidth = null
-  if (resizeFrameId !== null) {
-    cancelAnimationFrame(resizeFrameId)
-    resizeFrameId = null
-  }
+  resizeWrite.cancel()
   document.body.classList.remove('tab-bar-resizing')
   window.removeEventListener('pointermove', handleResizePointerMove)
   window.removeEventListener('pointerup', handleResizePointerUp)

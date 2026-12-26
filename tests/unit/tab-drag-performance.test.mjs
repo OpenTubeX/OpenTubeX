@@ -48,9 +48,11 @@ async function createDragHarness({ vertical = false, rtl = false, count = 100, p
     cancelAnimationFrame(id) { frames.delete(id) },
   }
   const edgeAutoScroll = await loadModule('src/renderer/helpers/edgeAutoScroll.js', { ...frameQueue, performance: { now: () => now } })
+  const { createFrameWrite } = await loadModule('src/renderer/helpers/frameWrite.js', frameQueue)
   const api = await setUpComponent('src/renderer/components/TabBar/TabBar.vue', {
     stand: {
       ...frameQueue,
+      createFrameWrite,
       AUTO_SCROLL_EDGE: edgeAutoScroll.AUTO_SCROLL_EDGE,
       createEdgeAutoScroll: edgeAutoScroll.createEdgeAutoScroll,
       edgeScrollSpeed: edgeAutoScroll.edgeScrollSpeed,

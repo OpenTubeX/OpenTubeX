@@ -6,6 +6,7 @@ import {
   DEFAULT_SCROLL_SPEED,
   normalizeScrollSpeed
 } from './scrollSpeed'
+import { createFrameWrite } from './frameWrite'
 import { initializePageScrollbar, observePageScrollbarStart, observePageScrollbarVisibility } from './pageScrollbar'
 import { addScrollbarAutoHide } from './scrollbarAutoHide'
 import { setAndroidAlwaysShowScrollbars, setAndroidPageScrollbarInsetTop, setAndroidPageScrollbarsHidden } from './androidUi'
@@ -467,9 +468,8 @@ function create(element) {
     }
   }
 
-  let positionFrame = null
+  const positionWrite = createFrameWrite()
   function positionFromScroll() {
-    positionFrame = null
     const { scrollLeft, scrollTop } = scrollElement
     for (const bar of scrollbars) {
       if (!bar.usable) {
@@ -484,9 +484,7 @@ function create(element) {
         : `translateY(${travel}px)`
     }
   }
-  const schedulePosition = () => {
-    positionFrame ??= requestAnimationFrame(positionFromScroll)
-  }
+  const schedulePosition = () => positionWrite.schedule(positionFromScroll)
   const positionEventTarget = isPage ? window : element
 
   /** @param {boolean} [intended] whether the app has just set the offset itself */
@@ -619,7 +617,7 @@ function create(element) {
 
   function destroy() {
     scheduledInstances.delete(instance)
-    if (positionFrame !== null) cancelAnimationFrame(positionFrame)
+    positionWrite.cancel()
     positionEventTarget.removeEventListener('scroll', schedulePosition)
     mutationObserver.disconnect()
     pageStyleObserver.disconnect()
@@ -683,10 +681,9 @@ function addHandleDrag(instance, bar) {
       ? (event.clientY - handleBounds.top) / handleBounds.height
       : (rtl ? handleBounds.right - event.clientX : event.clientX - handleBounds.left) / handleBounds.width
     let pointer = axis === 'x' ? event.clientX : event.clientY
-    let frame = null
+    const dragWrite = createFrameWrite()
 
     const applyDrag = () => {
-      frame = null
       const { scrollElement } = instance
       const trackBounds = track.getBoundingClientRect()
       const handleLength = axis === 'x' ? handle.offsetWidth : handle.offsetHeight
@@ -708,9 +705,7 @@ function addHandleDrag(instance, bar) {
       }
     }
 
-    const scheduleDrag = () => {
-      frame ??= requestAnimationFrame(applyDrag)
-    }
+    const scheduleDrag = () => dragWrite.schedule(applyDrag)
 
     const onPointerMove = (moveEvent) => {
       if (moveEvent.pointerId !== pointerId) return
@@ -728,10 +723,7 @@ function addHandleDrag(instance, bar) {
       handle.removeEventListener('pointercancel', finish)
       handle.removeEventListener('lostpointercapture', finish)
       if (instance.drag === scheduleDrag) instance.drag = null
-      if (frame !== null) {
-        cancelAnimationFrame(frame)
-        applyDrag()
-      }
+      dragWrite.flush()
     }
 
     handle.addEventListener('pointermove', onPointerMove)
