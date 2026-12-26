@@ -1,0 +1,28 @@
+.card {
+  /* Fills the space ProfileSettings leaves for the list */
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+.channelScroller {
+  flex: 1 1 0;
+  margin-inline-end: calc(-1 * var(--card-padding-inline));
+  padding-inline-end: max(var(--card-padding-inline), var(--scrollbar-track-width));
+
+  /* One row of channels */
+  min-block-size: 128px;
+}
+
+/* An empty scroller would still scroll its own scrollbar's padding. */
+.channelScroller:has(> .ft-flex-box:empty) {
+  display: none;
+}
+
+@media only screen and (width <= 680px) {
+  /* The profiles and actions wrap and leave little room for the channels, so
+     the window scrolls to a list that still shows a few rows. */
+  .channelScroller {
+    min-block-size: 50vb;
+  }
+}

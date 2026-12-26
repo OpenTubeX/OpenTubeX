@@ -224,7 +224,7 @@ export function createWatchLayoutAnimator() {
     // drawn, so a panel showed a sliver and then jumped open. Panels opened
     // later still grow. Marked before measuring, as it changes their height.
     if (!hadSidebar && hasSidebar && sidebar) {
-      panelsEnteringWithColumn = [...sidebar.querySelectorAll('.chapters-panel-enter-from, .sidebar-panel-enter-from')]
+      panelsEnteringWithColumn = [...sidebar.querySelectorAll('.sidebar-panel-enter-from')]
       panelsEnteringWithColumn.forEach(panel => { panel.dataset.enteringWithColumn = '' })
     }
 

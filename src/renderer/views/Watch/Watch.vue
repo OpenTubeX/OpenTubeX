@@ -1128,7 +1128,6 @@
         :phone-open="mobilePanel === 'chapters'"
         :title="videoChaptersKind === 'keyMoments' ? $t('Chapters.Key Moments') : $t('Chapters.Chapters')"
         :icon="['fas', 'list-ol']"
-        transition="chapters-panel"
         @close="closeSidebarChapters"
       >
         <WatchVideoChaptersPanel

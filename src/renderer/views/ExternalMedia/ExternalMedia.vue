@@ -582,7 +582,6 @@
             :phone-open="chaptersSheetOpen"
             :title="t('Chapters.Chapters')"
             :icon="['fas', 'list-ol']"
-            transition="chapters-panel"
             @close="showChapters = false"
           >
             <WatchVideoChaptersPanel
