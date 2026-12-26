@@ -18,6 +18,7 @@ import { registerExternalStreamCookies, registerExternalStreamHeaders } from './
 import { withYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
 import { isVideoId } from '../sharedUtils'
+import { isYtDlpMediaUrl } from '../ytDlpMediaUrl'
 
 const execFileAsync = promisify(execFile)
 
@@ -290,9 +291,8 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   const isYouTubeVideo = isVideoId(videoId)
   let mediaUrl = `https://www.youtube.com/watch?v=${videoId}`
   if (!isYouTubeVideo) {
-    const parsedUrl = URL.parse(videoId)
-    if (!parsedUrl || !['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password || videoId.length > 8192) return null
-    mediaUrl = parsedUrl.toString()
+    if (!isYtDlpMediaUrl(videoId)) return null
+    mediaUrl = new URL(videoId).href
   }
 
   if (

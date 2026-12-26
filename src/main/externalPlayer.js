@@ -7,7 +7,7 @@ import { readSetting } from './settings'
 import { getMainTranslator } from './mainTranslator'
 import { EXTERNAL_PLAYER_APPROVED_ARGS_SETTING } from './settingWriteGuard'
 import { UnsupportedPlayerActions } from '../constants'
-import { isYtDlpMediaUrl } from '../ytDlpArguments'
+import { isYtDlpMediaUrl } from '../ytDlpMediaUrl'
 import { isVideoId } from '../sharedUtils'
 
 /**

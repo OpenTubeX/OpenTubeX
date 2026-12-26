@@ -218,7 +218,7 @@ export const ytDlpPlaybackSourceMethods = {
     } catch (error) {
       if (!load.isCurrent()) { return null }
 
-      console.error(`yt-dlp could not provide streams for ${load.videoId}`, error)
+      console.error('yt-dlp could not provide streams for %s', load.videoId, error)
       const message = appendProxyBlockHint(
         useAuthentication
           ? this.t('Video.Restricted Playback Authentication Failed Template', { error: error.message })

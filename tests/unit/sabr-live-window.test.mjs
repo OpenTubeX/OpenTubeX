@@ -87,12 +87,12 @@ test('a live SABR window follows reported heads and expects few segments without
   const { liveWindow, scheme, stream, headRefreshes } = await load(t)
 
   t.mock.timers.tick(10_000)
-  protocol.publishSabrLiveHead(scheme, head(1002))
+  protocol.sabrLiveHeads.publish(scheme, head(1002))
   assert.deepEqual(sequenceNumbers(stream.segmentIndex), [902, 1002])
   assert.equal(liveWindow.presentationTimeline.getSeekRangeEnd(), 4990)
 
   // A head reported late by another request does not move the window back
-  protocol.publishSabrLiveHead(scheme, head(1001))
+  protocol.sabrLiveHeads.publish(scheme, head(1001))
   assert.deepEqual(sequenceNumbers(stream.segmentIndex), [902, 1002])
 
   // A paused player reports no heads, so the window follows the clock, but
@@ -101,7 +101,7 @@ test('a live SABR window follows reported heads and expects few segments without
   t.mock.timers.tick(20_000)
   assert.deepEqual(sequenceNumbers(stream.segmentIndex), [902, 1005])
   assert.equal(headRefreshes.length, 1)
-  protocol.publishSabrLiveHead(scheme, head(1006))
+  protocol.sabrLiveHeads.publish(scheme, head(1006))
   t.mock.timers.tick(1000)
   assert.deepEqual(sequenceNumbers(stream.segmentIndex), [906, 1006])
   assert.equal(headRefreshes.length, 1)
@@ -115,7 +115,7 @@ for (const segmentDurationMs of [5040, 4960]) {
     // buffered ranges map media times to segments, and requests ask for times.
     for (let sequenceNumber = 1001; sequenceNumber <= 1100; sequenceNumber++) {
       t.mock.timers.tick(segmentDurationMs)
-      protocol.publishSabrLiveHead(scheme, head(sequenceNumber, Date.now(), segmentDurationMs))
+      protocol.sabrLiveHeads.publish(scheme, head(sequenceNumber, Date.now(), segmentDurationMs))
     }
     const { timeMs } = head(1100, 0, segmentDurationMs)
     const reference = stream.segmentIndex.get(stream.segmentIndex.find(timeMs / 1000 + 2.5))
@@ -191,9 +191,9 @@ for (const segmentDurationMs of [4920, 5040]) {
     }
 
     // Audio and video both ask before either segment arrives
-    for (const segment of players.map(request)) protocol.publishSabrLiveSegment(scheme, segment)
+    for (const segment of players.map(request)) protocol.sabrLiveSegments.publish(scheme, segment)
     for (const player of players) {
-      for (let segment; (segment = request(player));) protocol.publishSabrLiveSegment(scheme, segment)
+      for (let segment; (segment = request(player));) protocol.sabrLiveSegments.publish(scheme, segment)
     }
 
     // SABR answers the seek with the segment at the middle of the window's segment
@@ -208,7 +208,7 @@ for (const segmentDurationMs of [4920, 5040]) {
     // old way, so its segment leaves the window as it is, even one that starts elsewhere
     const placed = () => [...video.segmentIndex].map(reference => [reference.startTime, reference.getUris()[0]])
     const before = placed()
-    protocol.publishSabrLiveSegment(scheme, { windowSequenceNumber: 995, windowGeneration: 0, sequenceNumber: 990, startMs: realStartMs(990) + 3000 })
+    protocol.sabrLiveSegments.publish(scheme, { windowSequenceNumber: 995, windowGeneration: 0, sequenceNumber: 990, startMs: realStartMs(990) + 3000 })
     assert.deepEqual(placed(), before)
   })
 }

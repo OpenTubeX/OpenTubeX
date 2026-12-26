@@ -52,7 +52,7 @@ import { createPlatformLiveNotifier, normalizeLiveConfiguration } from './platfo
 import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
 import { parseTwitchChannelLogin } from '../twitchUrls'
 import { isLiveAutoplayTab, normalizeRoute } from './tabs/tabRoutes'
-import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, resumeYtDlpDownloads, shutdownYtDlpDownloads } from './ytDlpDownloads'
+import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, requestDownloadQueueDrain, restoreYtDlpDownloadQueue, resumeYtDlpDownloads, shutdownYtDlpDownloads } from './ytDlpDownloads'
 import { getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, isYtDlpStoryboardUrl } from './ytDlpExternalStreams'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
 import { generatePoToken, mintPoTokenFromAttestation } from './poTokenGenerator'
@@ -853,13 +853,6 @@ function runApp() {
   handleTrusted(IpcChannels.SET_APP_ICON, async (event, dataUrl) => {
     if (!TabManager.getFromWebContents(event.sender)) return
     await appIcon.set(dataUrl)
-  })
-
-  asyncFs.rm(path.join(userDataPath, 'voice_over_translation_cache'), {
-    force: true,
-    recursive: true
-  }).catch(error => {
-    console.error('Failed to remove the obsolete voice-over translation cache:', error)
   })
 
   function broadcastLiveReminderUpdate(videoId, scheduled) {
@@ -2396,7 +2389,7 @@ function runApp() {
       case 'ytDlpMaxConcurrentDownloads':
       case 'ytDlpDownloadBandwidthLimit':
       case 'ytDlpAutomaticDownloadConditions':
-        await refreshYtDlpDownloadQueue()
+        await requestDownloadQueueDrain()
         break
       case 'ytDlpPlaybackCacheMaxEntrySize':
         try {

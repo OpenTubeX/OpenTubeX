@@ -405,7 +405,7 @@ class OpenTubeXTwitchChatPP(PostProcessor):
             for service in services:
                 parse = EMOTE_LISTS[service][2]
                 try:
-                    data = json.loads(self._get(EMOTE_LISTS[service][index].format(channel_id), MAX_LIST_BYTES))
+                    data = json.loads(self._request(EMOTE_LISTS[service][index].format(channel_id), MAX_LIST_BYTES))
                     for name, emote in parse(data):
                         emotes[name] = {**emote, 'service': service}
                 except Exception as error:
@@ -467,7 +467,7 @@ class OpenTubeXTwitchChatPP(PostProcessor):
             if self._stopped():
                 return None
             try:
-                return self._get(entry[1], MAX_IMAGE_BYTES)
+                return self._request(entry[1], MAX_IMAGE_BYTES)
             except Exception:
                 return None
 
@@ -492,9 +492,6 @@ class OpenTubeXTwitchChatPP(PostProcessor):
     def _gql(self, body):
         return json.loads(self._request(GQL_URL, MAX_LIST_BYTES, json.dumps(body).encode(), {
             'Client-ID': CLIENT_ID, 'Content-Type': 'application/json'}))
-
-    def _get(self, url, limit):
-        return self._request(url, limit)
 
     def _request(self, url, limit, data=None, headers=None):
         from yt_dlp.networking import Request

@@ -1243,7 +1243,7 @@ test('a live head request returns the head without waiting for media', async t =
 
 test('live segment responses report the head to the live window', async t => {
   const heads = []
-  t.after(protocol.onSabrLiveHead('sabr1', head => heads.push(head.sequenceNumber)))
+  t.after(protocol.sabrLiveHeads.on('sabr1', head => heads.push(head.sequenceNumber)))
   const transport = await openTransport(t, async () => new Response(liveResponse(1005, [1, 2, 3])))
   const uri = 'sabr1:audio?formatId=140-123-&startTimeMs=5002500&sq=1001'
   const segment = await transport.request(uri, request(uri), 1).promise
@@ -1356,7 +1356,7 @@ test('older live footage starts at the segment SABR has for the requested time',
     return new Response(utils.concatenateChunks(buffer.chunks))
   }, { getContext: uri => uri.startsWith('sabr1:text') ? { ...context, captionFormatId } : context })
   const reported = []
-  t.after(protocol.onSabrLiveSegment('sabr1', segment => reported.push(segment)))
+  t.after(protocol.sabrLiveSegments.on('sabr1', segment => reported.push(segment)))
   const get = async uri => (await transport.request(uri, request(uri), 1).promise).data[0] + 800
 
   // The estimates place sq 878 at 4390s, so seeking there asks for 4392.5s

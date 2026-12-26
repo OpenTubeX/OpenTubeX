@@ -1688,6 +1688,14 @@ test.describe('custom playlist order', () => {
     })
     await thirdVideo.getByTitle('Move Video Up').click()
     await expect(page.locator('.playlistItemsCard .h3Title').first()).toHaveText('Custom playlist video 3')
+
+    // The next step needs the button's focus, although its card moved in the document.
+    const moveFourthUp = page.locator('.ft-list-video').filter({
+      has: page.getByText('Custom playlist video 4', { exact: true })
+    }).getByRole('button', { name: 'Move Video Up' })
+    await moveFourthUp.press('Enter')
+    await expect(page.locator('.playlistItemsCard .h3Title').nth(1)).toHaveText('Custom playlist video 4')
+    await expect(moveFourthUp).toBeFocused()
   })
 
   test('keeps the playlist header below the navigation while scrolling the grid', async ({ page }) => {

@@ -3,14 +3,15 @@ import test from 'node:test'
 
 import { findPlatformChannel } from '../../src/platforms/index.js'
 import { getExternalUrlRoute } from '../../src/renderer/helpers/externalMediaUrl.js'
-import { isExternalMediaUrl, isYouTubeMediaUrl, shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrlChecks.js'
+import { isYouTubeMediaUrl, shouldOpenExternalMediaUrl } from '../../src/renderer/helpers/externalMediaUrlChecks.js'
+import { isYtDlpMediaUrl } from '../../src/ytDlpMediaUrl.js'
 
 test('accepts only web media URLs without embedded credentials', () => {
-  assert.equal(isExternalMediaUrl('https://example.org/video'), true)
-  assert.equal(isExternalMediaUrl('http://example.org/video'), true)
-  assert.equal(isExternalMediaUrl('file:///tmp/video.mp4'), false)
-  assert.equal(isExternalMediaUrl('https://user:secret@example.org/video'), false)
-  assert.equal(isExternalMediaUrl('a search query'), false)
+  assert.equal(isYtDlpMediaUrl('https://example.org/video'), true)
+  assert.equal(isYtDlpMediaUrl('http://example.org/video'), true)
+  assert.equal(isYtDlpMediaUrl('file:///tmp/video.mp4'), false)
+  assert.equal(isYtDlpMediaUrl('https://user:secret@example.org/video'), false)
+  assert.equal(isYtDlpMediaUrl('a search query'), false)
 })
 
 test('sends external video paths to yt-dlp before YouTube channel parsing', () => {

@@ -9,7 +9,7 @@ const MAX_HLS_VARIABLES_SIZE = 8192
 const escapeXml = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
-function httpUrl(value, base) {
+export function httpUrl(value, base) {
   const url = new URL(value, base)
   if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) throw new Error('Unsupported Cast resource URL')
   return url

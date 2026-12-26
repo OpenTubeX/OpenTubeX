@@ -8,7 +8,7 @@ export const UNKNOWN_SYNC_UPLOADER_ID = 'opentubex:unknown-uploader'
 const YOUTUBE_VIDEO_THUMBNAIL_REGEX = /^https?:\/\/i\.ytimg\.com\/vi(?:_webp)?\//
 const knownText = (value, placeholder) => typeof value === 'string' && value.trim().length > 0 && value !== placeholder
 
-function mapBy(items, getId) {
+export function mapBy(items, getId) {
   return new Map(items.map(item => [getId(item), item]))
 }
 

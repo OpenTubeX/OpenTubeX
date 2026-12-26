@@ -379,7 +379,7 @@ export const playerErrorRecoveryMethods = {
       console.warn(`Loaded fresh visionOS streams for ${videoId} after ${reason}: ${errorLabel}`)
       return true
     } catch (error) {
-      console.warn(`Could not refresh the visionOS streams of ${videoId} after ${reason}`, error)
+      console.warn('Could not refresh the visionOS streams of %s after %s', videoId, reason, error)
       // An error for a replaced source must not change the current one
       return !isCurrent()
     } finally {

@@ -4,7 +4,6 @@ import packageDetails from '../../../package.json'
 import { getLoadedIconData } from '../icons/registerMappedIcons.js'
 import { resolveIconifyId } from '../icons/resolveIconifyId.js'
 import { cancelAndroidUpdate, findAndroidUpdate, installAndroidUpdate, installedReleaseVersion, openAndroidUpdater } from '../helpers/androidAppUpdate'
-import { resolveExternalLinkAction } from '../helpers/mobileLinkActions'
 import { recordNotification, removeOverNotifications, setUpdateNotificationHandler } from '../helpers/notificationHistory'
 import { dismissNotice, showNoticeOnce } from '../helpers/oneTimeNotice'
 import { fetchReleasePages, findUpdateReleases, formatReleaseChangelog, isOlderRelease, scheduleUpdateChecks } from '../helpers/releaseUpdates'
@@ -315,7 +314,7 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
           action: () => {
             handleExternalLink(getArm64DownloadUrl(tagName))
             // Show it again next time if the link was blocked or still needs confirmation
-            if (resolveExternalLinkAction(externalLinkHandling.value) === 'open') dismiss()
+            if (externalLinkHandling.value === '') dismiss()
             else release()
           },
         }],
@@ -328,7 +327,7 @@ export function useAppUpdates({ store, t, handleExternalLink }) {
       ? getArm64DownloadUrl(availableUpdate?.tagName ?? null)
       : 'https://opentubex.org/downloads/')
     // Keep the update reachable unless the link opened right away
-    if (resolveExternalLinkAction(externalLinkHandling.value) !== 'open') return
+    if (externalLinkHandling.value !== '') return
     dismissAvailableUpdate()
     showReleaseNotes.value = false
   }

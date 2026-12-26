@@ -3,8 +3,7 @@
 // `importFreeTubeSearchHistory` in DataSettings.vue.
 
 import { parseExportedSearchHistoryEntry } from '../../../search-history.js'
-import { isRecord } from '../../../sharedUtils.js'
-import { normalizeHttpUrl } from '../rssFeedParser.js'
+import { isRecord, normalizeHttpUrl } from '../../../sharedUtils.js'
 import { importResult } from './records.js'
 
 const REQUIRED_HISTORY_KEYS = [

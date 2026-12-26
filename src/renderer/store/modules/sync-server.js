@@ -41,7 +41,6 @@ import {
   SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
   localizeSyncErrorMessage,
   expiredSyncSession,
-  isExpiredSessionReauthentication,
   isUnfinishedSyncDisconnect,
   UNFINISHED_DISCONNECT_SETTINGS,
   isAccountDeletedError,
@@ -2584,13 +2583,8 @@ const actions = {
     const expiredRecord = rootState.settings.syncServerExpiredSession ?? ''
     // A new account starts with a fresh baseline, even when it reuses the
     // username of a deleted one.
-    const resumesExpiredSession = mode !== 'register' && isExpiredSessionReauthentication({
-      expired: expired !== null,
-      savedServerUrl: expired?.serverUrl,
-      savedUsername: expired?.username,
-      serverUrl: normalizedUrl,
-      username: trimmedUsername,
-    })
+    const resumesExpiredSession = mode !== 'register' &&
+      expired?.serverUrl === normalizedUrl && expired.username === trimmedUsername
     if (!trimmedUsername || (!oidc && !password) || !deviceId || !deviceName || !deviceSystemInfo) {
       throw new Error('Username, password, and device information are required')
     }

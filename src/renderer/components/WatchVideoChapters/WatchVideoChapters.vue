@@ -93,7 +93,6 @@ import { FtIcon } from '@opentubex/icons'
 import { vVisibility } from '../../directives/vVisibility.js'
 
 import WatchPanelSyncButton from '../WatchPanelSyncButton/WatchPanelSyncButton.vue'
-import { getCenteredChapterScrollTop } from './chapterScroll'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
 import { formatDurationAsTimestamp } from '../../helpers/durationFormat'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -339,21 +338,10 @@ function scrollToCurrentChapter(remainingAttempts = 5) {
     requestAnimationFrame(() => scrollToCurrentChapter(remainingAttempts - 1))
     return
   }
+  if (containerRect.height === 0) return
 
   const maxScrollTop = container.scrollHeight - container.clientHeight
-  let top = getCenteredChapterScrollTop(
-    container.scrollTop + (currentItemRect.top - containerRect.top),
-    currentItemRect.height,
-    containerRect.height,
-    maxScrollTop
-  )
-
-  if (top == null) {
-    if (remainingAttempts > 0) {
-      requestAnimationFrame(() => scrollToCurrentChapter(remainingAttempts - 1))
-    }
-    return
-  }
+  let top = container.scrollTop + currentItemRect.top - containerRect.top - (containerRect.height - currentItemRect.height) / 2
 
   // At fractional UI scales the real end can lie past the rounded maximum.
   // Stopping short of it lets the next touch swipe latch onto the list

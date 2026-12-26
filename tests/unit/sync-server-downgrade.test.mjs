@@ -42,7 +42,7 @@ const sharedModules = Object.fromEntries(await Promise.all([
     'customTheme', 'customThemeSync', 'externalMediaHistory', 'jsonValues', 'playlist-bookmarks', 'playlist-preferences-sync', 'playlist-thumbnails', 'profile-sync', 'rssFeedSeenItems',
     'subscription-seen-videos', 'subscription-settings-sync', 'sync-collections', 'sync-comment-pins', 'sync-data-scope', 'sync-deletions', 'sync-history-merge', 'sync-live-reminders',
     'sync-notification-dismissals', 'sync-search-history', 'sync-server-errors', 'sync-server-live', 'sync-server-oidc', 'sync-server-privacy', 'sync-server-protocol', 'sync-server-recovery-phrase',
-    'sync-server-request', 'sync-server-scheduling', 'sync-server-sessions', 'sync-sessions', 'sync-setting-playlist-ids', 'sync-settings-conflict', 'watchStatsChannels',
+    'sync-server-scheduling', 'sync-server-sessions', 'sync-sessions', 'sync-setting-playlist-ids', 'sync-settings-conflict', 'watchStatsChannels',
   ].map(name => `src/renderer/helpers/${name}.js`),
 ].map(async path => [path, await import(`../../${path}`)])))
 

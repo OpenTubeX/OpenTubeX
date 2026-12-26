@@ -1,5 +1,4 @@
 // @ts-check
-import Datastore from '@seald-io/nedb'
 import { PROFILE_DATASTORES, profileDatastorePrefix } from './profileDatastoreNames.js'
 import { DATASTORE_OPTIONS } from './datastoreOptions.js'
 
@@ -25,8 +24,6 @@ export function onLegacyDatastoreImported(listener) {
   legacyImportListeners.add(listener)
 }
 
-/** @type {(dbName: string) => string} */
-let dbPath
 let createDatastore
 /** Creates a datastore that has no legacy NeDB file to import */
 let createNewDatastore
@@ -43,7 +40,6 @@ if (process.env.IS_ELECTRON_MAIN) {
   const createDriver = createWorkerDrivers(process.env.NODE_ENV === 'development'
     ? resolve(__dirname, '../../dist/sqliteNodeWorker.js')
     : join(__dirname, 'sqliteNodeWorker.js'))
-  dbPath = (dbName) => desktopDatastorePaths(userDataPath, dbName).legacy
 
   // Each NeDB file is imported on first use and deleted on a later start.
   createDatastore = (name) => {
@@ -63,7 +59,6 @@ if (process.env.IS_ELECTRON_MAIN) {
   })
 } else {
   const { createBrowserDatastore, preinspectBrowserDatastores } = require('./sqliteBrowser.js')
-  dbPath = (dbName) => `${dbName}.db`
   createDatastore = (name) => createBrowserDatastore(name, DATASTORE_OPTIONS[name])
   createNewDatastore = (name, kind) => createBrowserDatastore(name, { ...DATASTORE_OPTIONS[kind], legacy: false })
   preinspectDatastores = preinspectBrowserDatastores
@@ -76,18 +71,8 @@ export const history = createDatastore('history')
 export const watchStats = createDatastore('watch-stats')
 export const recommendations = createDatastore('recommendations')
 export const searchHistory = createDatastore('search-history')
-// Web/Android use channel records in IndexedDB. Load the old NeDB cache only
-// when importing an existing installation, not on every application startup.
+// Web/Android use channel records in IndexedDB, see `browserSubscriptionCache.js`.
 export const subscriptionCache = process.env.IS_ELECTRON_MAIN ? createDatastore('subscription-cache') : null
-
-// The legacy browser cache stays in NeDB's own storage, read only to import it.
-export function loadLegacySubscriptionCache() {
-  return new Datastore({ filename: dbPath('subscription-cache'), autoload: true, corruptAlertThreshold: 1 }).findAsync({})
-}
-
-export function removeLegacySubscriptionCache() {
-  return new Datastore({ filename: dbPath('subscription-cache') }).dropDatabaseAsync()
-}
 export const tabSession = createDatastore('tab-session')
 export const liveReminders = createDatastore('live-reminders')
 export const videoMetadataCache = createDatastore('video-metadata-cache')

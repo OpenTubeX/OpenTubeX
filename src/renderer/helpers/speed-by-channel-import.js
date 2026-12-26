@@ -56,7 +56,7 @@ export async function resolveSpeedByChannelValues(entries, { subscriptions, reso
     try {
       id = await resolveHandle(key)
     } catch (error) {
-      console.error(`Failed to resolve ${key}:`, error)
+      console.error('Failed to resolve %s:', key, error)
     }
     onProgress?.(++resolved, handles.length)
     return id

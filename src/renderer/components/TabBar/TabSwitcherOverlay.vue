@@ -101,7 +101,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import TabIcon from './TabIcon.vue'
 import store from '../../store/index'
 import { getTabAccentColor } from '../../constants/tabColors'
-import { getTabAvatarSubject, getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
+import { getTabAvatarSubject, getTabAvatarUrl, getTabPageIcon, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
 import { tabPreviewFilter } from '../../tabs/tabPreviewFilter'
 
 const { t } = useI18n()
@@ -227,7 +227,7 @@ watch(tabPreviewFilter, () => {
 })
 
 function getUsableTabSwitcherAvatarUrl(tab) {
-  const avatarUrl = getTabAvatarUrl(tab) || getTabPreviewFallbackUrl(tab)
+  const avatarUrl = getTabAvatarUrl(tab)
   return avatarUrl !== tabSwitcherFailedAvatarUrls.value[tab.id] ? avatarUrl : null
 }
 

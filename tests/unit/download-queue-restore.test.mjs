@@ -76,7 +76,7 @@ test('queued downloads are listed and controllable while they restart at launch'
   const listedDuringRestarts = downloads.handleYtDlpListDownloads(appEvent)
   restartsReleased.resolve()
   await downloads.restoreYtDlpDownloadQueue()
-  await downloads.refreshYtDlpDownloadQueue()
+  await downloads.requestDownloadQueueDrain()
   await downloads.flushYtDlpDownloadRecords()
   releaseStat()
   statGate = null

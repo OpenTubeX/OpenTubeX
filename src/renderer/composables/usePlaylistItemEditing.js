@@ -6,6 +6,7 @@ import { getSavedVideoThumbnailUrl, showToast } from '../helpers/utils'
 import { isHistoryEntryWatched } from '../helpers/history'
 import { flushBeforeDataScopeSwitch, holdDataScope } from '../helpers/dataScopeActions'
 import { applyEntryOrder, droppedIndex } from '../../orderedItems'
+import { saveMoveStep } from './useOrderedItemReorder'
 
 const UNDO_TIMEOUT_MS = 5000
 
@@ -164,8 +165,11 @@ export function usePlaylistItemEditing({
 
   /** @param {object[]} entries */
   function showAndSaveOrder(entries) {
-    items.value = entries
-    queueOrderSave(entries)
+    // The save itself can take a while, and the next step may follow before it is done.
+    saveMoveStep(async () => {
+      items.value = entries
+      queueOrderSave(entries)
+    })
   }
 
   /**

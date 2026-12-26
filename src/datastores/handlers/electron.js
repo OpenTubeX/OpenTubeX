@@ -148,7 +148,6 @@ const dbRecommendations = createSender((...args) => window.ftElectron.dbRecommen
 export const recommendations = {
   find: () => dbRecommendations(DBActions.GENERAL.FIND),
   record: event => dbRecommendations(DBActions.GENERAL.UPSERT, event),
-  remove: ids => dbRecommendations(DBActions.GENERAL.DELETE_MULTIPLE, ids),
   reset: () => dbRecommendations(DBActions.GENERAL.DELETE_ALL),
 }
 const dbProfiles = createSender((...args) => window.ftElectron.dbProfiles(...args))
