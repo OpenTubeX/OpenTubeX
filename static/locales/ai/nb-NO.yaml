@@ -3809,6 +3809,7 @@ x64 Build on Windows on Arm: 'Du bruker x64-versjonen på en Windows-PC med Arm-
 Download for Arm64: 'Last ned for Arm64'
 Outdated WebView: 'Android System WebView {version} er for gammel for OpenTubeX, så deler av appen kan se ødelagte ut eller ikke fungere. Oppdater Android System WebView til versjon {minimum} eller nyere, eller velg en nyere WebView-implementering i Utvikleralternativer.'
 Update WebView: Oppdater
+Donation Notice: 'Liker du OpenTubeX? Appen er gratis og uten reklame. En donasjon bidrar til å finansiere utviklingen. Dette er en engangsmelding, og den kommer ikke tilbake etter at du har lukket den.'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} igjen av den daglige seertidsgrensen din"
   Shorts limit almost reached: "{duration} igjen av den daglige Shorts-grensen din"

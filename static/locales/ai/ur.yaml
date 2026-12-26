@@ -99,6 +99,7 @@ x64 Build on Windows on Arm: 'آپ Arm پروسیسر والے Windows PC پر x
 Download for Arm64: 'Arm64 کے لیے ڈاؤن لوڈ کریں'
 Outdated WebView: 'Android System WebView {version} OpenTubeX کے لیے بہت پرانا ہے، اس لیے ایپ کے کچھ حصے خراب نظر آ سکتے ہیں یا کام نہیں کر سکتے۔ Android System WebView کو ورژن {minimum} یا نئے ورژن پر اپ ڈیٹ کریں، یا ڈویلپر کے اختیارات میں نیا WebView نفاذ منتخب کریں۔'
 Update WebView: اپ ڈیٹ کریں
+Donation Notice: 'OpenTubeX پسند آیا؟ یہ مفت ہے اور اس میں اشتہارات نہیں ہیں۔ عطیہ اس کی تیاری کے اخراجات میں مدد کرتا ہے۔ یہ پیغام صرف ایک بار آتا ہے اور بند کرنے کے بعد دوبارہ نہیں آئے گا۔'
 Global:
   Counts:
     Playlist Count: '1 پلے لسٹ | {count} پلے لسٹس'
