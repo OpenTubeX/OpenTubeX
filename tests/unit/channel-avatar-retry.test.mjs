@@ -573,6 +573,52 @@ test('pending embedded images never receive an HTTP timeout retry', async t => {
   }
 })
 
+test('a tab avatar stays until the next one of its page loads, fails or stalls, but not on another page', async t => {
+  const page = Vue.ref('tab:/watch/first')
+  const f = await mountAvatar(t, null, 'FtRetryImage.vue', new Map(), { fallbackIcon: ['fas', 'display'], get subject() { return page.value } }, { isCapacitor: false })
+  const image = f.find('img')
+  const load = async () => {
+    image.props.onLoad({ target: { naturalWidth: 48, naturalHeight: 48 } })
+    await Vue.nextTick()
+  }
+  const replace = async name => {
+    f.thumbnail.value = `https://yt3.ggpht.com/${name}`
+    await Vue.nextTick()
+    assert.equal(image.props.src, f.thumbnail.value)
+  }
+  const isShown = () => !f.find('fallback') && image.props.style?.visibility !== 'hidden'
+
+  assert.equal(isShown(), false, 'the first avatar has nothing to stand in for it')
+  await load()
+  await replace('larger')
+  assert.equal(isShown(), true)
+  await load()
+  assert.equal(isShown(), true)
+
+  await replace('broken')
+  assert.equal(isShown(), true)
+  await fail(image)
+  assert.equal(isShown(), false, 'a failed avatar gives way to the page icon')
+
+  await replace('working')
+  assert.equal(isShown(), false, 'nothing is left to stand in after a failure')
+  await load()
+  await replace('stalled')
+  assert.equal(isShown(), true)
+  await [...f.timers.values()].find(timer => timer.delay === 10_000)()
+  await Vue.nextTick()
+  assert.equal(isShown(), false, 'a stalled avatar gives way to the page icon')
+
+  await replace('current')
+  await load()
+  // The route changes before the main process clears the avatar.
+  page.value = 'tab:/watch/second'
+  await Vue.nextTick()
+  assert.equal(isShown(), true)
+  await replace('other-channel')
+  assert.equal(isShown(), false, 'another page must not show the avatar of the last one')
+})
+
 test('lazy images retain their skeleton until visible and get a bounded loading deadline', async t => {
   const f = await mountAvatar(t, null, 'FtRetryImage.vue', new Map(), { loading: 'lazy' })
   const placeholder = () => f.find('img').parent.children.find(node => node.props?.class?.includes('retryImagePlaceholder'))

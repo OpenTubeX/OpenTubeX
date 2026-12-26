@@ -53,6 +53,7 @@
             v-else-if="!tabSwitcherPreviewPending[tab.id] && getUsableTabSwitcherAvatarUrl(tab)"
             :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
             :src="getUsableTabSwitcherAvatarUrl(tab)"
+            :subject="getTabAvatarSubject(tab)"
             alt=""
             class="tabSwitcherPreviewAvatar"
             loading="lazy"
@@ -100,7 +101,7 @@ import FtRetryImage from '../FtRetryImage.vue'
 import TabIcon from './TabIcon.vue'
 import store from '../../store/index'
 import { getTabAccentColor } from '../../constants/tabColors'
-import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
+import { getTabAvatarSubject, getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
 import { tabPreviewFilter } from '../../tabs/tabPreviewFilter'
 
 const { t } = useI18n()
