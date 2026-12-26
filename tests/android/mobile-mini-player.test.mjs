@@ -325,7 +325,12 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
       const artwork = player.locator('.musicAudioSurface')
       for (const fullscreen of [false, true]) {
         if (fullscreen) {
-          await player.locator('.shaka-fullscreen-button').evaluate(button => button.click())
+          // Shaka ignores the button while its controls are hidden, which a
+          // busy device reaches before this click.
+          await player.locator('.shaka-fullscreen-button').evaluate(button => {
+            button.closest('.shaka-controls-container').setAttribute('shown', 'true')
+            button.click()
+          })
           await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true)
         }
         const before = await artwork.boundingBox()
