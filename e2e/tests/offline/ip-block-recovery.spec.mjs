@@ -273,8 +273,10 @@ test('the connection banner waits for an IP block recovery run to end', async ({
     await writeFile(doneFile, '')
     expect(await page.evaluate(() => window.ipBlockRecoveryRun)).toBe(true)
     await expect(banner).toHaveText('Offline')
+    // The status only shows for 3 s, so start waiting for it first.
+    const restored = expect(banner).toHaveText('Back online')
     await setOnline(page, true)
-    await expect(banner).toHaveText('Back online')
+    await restored
   } finally {
     // A failed test must not leave the script running
     await writeFile(doneFile, '')

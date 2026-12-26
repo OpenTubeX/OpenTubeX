@@ -90,8 +90,11 @@ test.describe('full-window connection banner', () => {
     }
     await toggleFullWindow()
     await page.route(INTERNET_CHECK_URL, route => route.fulfill({ status: 204 }))
+    // The status only shows for 3 s, which a busy machine can spend on the
+    // reconnect itself, so start waiting for it first.
+    const restored = expect(banner).toHaveText('Back online')
     await page.evaluate(() => window.dispatchEvent(new Event('online')))
-    await expect(banner).toHaveText('Back online')
+    await restored
     await expect(banner).toBeHidden()
     await expect.poll(() => player.evaluate(element => Math.abs(innerHeight - element.getBoundingClientRect().bottom))).toBeLessThan(1)
   })
@@ -224,10 +227,11 @@ test('connection banner pauses requests and confirms recovery', async ({ page })
   // Electron zoom can round the viewport below the fractional layout edges.
   expect(geometry.right).toBeLessThanOrEqual(geometry.width + 1)
   expect(geometry.bottom).toBeLessThanOrEqual(geometry.height - 59)
+  const restored = expect(banner).toHaveText('Back online')
   await setOnline(page, true)
   expect(await page.evaluate(() => window.connectionTestRequests)).toEqual(Array(8).fill('restored'))
   expect(requests).toBe(8)
-  await expect(banner).toHaveText('Back online')
+  await restored
   await expect(banner).toBeHidden({ timeout: 5000 })
 })
 
@@ -310,9 +314,10 @@ test('a connected router without internet pauses requests and recovers without a
   expect(await page.evaluate(() => navigator.onLine)).toBe(true)
   expect(requests).toBe(1)
   await expect(page.locator('.toast-slot:not(.persistent-slot)')).toHaveCount(0)
+  const restored = expect(banner).toHaveText('Back online')
   reachable = true
   expect(await page.evaluate(() => window.wanRequest)).toBe('recovered')
-  await expect(banner).toHaveText('Back online')
+  await restored
   expect(requests).toBe(2)
 })
 
@@ -345,8 +350,9 @@ test.describe('internet check privacy setting', () => {
     expect(requests).toBe(1)
     await setOnline(page, false)
     await expect(page.locator('.connectionStatus')).toHaveText('Offline')
+    const restored = expect(page.locator('.connectionStatus')).toHaveText('Back online')
     await setOnline(page, true)
-    await expect(page.locator('.connectionStatus')).toHaveText('Back online')
+    await restored
     expect(requests).toBe(1)
   })
 })
