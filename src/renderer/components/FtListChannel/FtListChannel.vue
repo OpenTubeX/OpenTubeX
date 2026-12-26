@@ -57,7 +57,6 @@
           >
             <FtIcon
               :icon="['fab', 'youtube']"
-              aria-hidden="true"
             />
             {{ YOUTUBE_NAME }}
           </span>
@@ -94,7 +93,6 @@
           <span class="channelTag aiSlopTag">
             <FtIcon
               :icon="['fas', 'robot']"
-              aria-hidden="true"
             />
             {{ $t('Search Listing.Label.Possibly AI-generated') }}
           </span>

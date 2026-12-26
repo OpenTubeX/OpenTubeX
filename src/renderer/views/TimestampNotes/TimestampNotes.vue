@@ -185,7 +185,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'play']"
-                  aria-hidden="true"
                 />
                 {{ formatDurationAsTimestamp(note.seconds) }}
               </RouterLink>
@@ -202,7 +201,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'flag']"
-                  aria-hidden="true"
                 />
                 {{ t('Timestamp Notes.Marker') }}
               </p>

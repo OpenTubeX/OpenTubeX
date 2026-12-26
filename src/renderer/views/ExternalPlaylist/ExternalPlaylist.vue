@@ -29,7 +29,6 @@
             <span>
               <FtIcon
                 :icon="PLATFORM_ICONS[platform.id]"
-                aria-hidden="true"
               />
               {{ platform.name }}
             </span>

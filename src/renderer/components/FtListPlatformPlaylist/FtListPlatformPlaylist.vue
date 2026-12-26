@@ -37,7 +37,6 @@
           <div>
             <FtIcon
               :icon="['fas', 'list']"
-              aria-hidden="true"
             />
           </div>
         </div>

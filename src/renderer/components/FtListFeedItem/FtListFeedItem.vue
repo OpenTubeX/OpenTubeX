@@ -94,7 +94,6 @@
           >
             <FtIcon
               :icon="platformIcon ?? ['fas', 'rss']"
-              aria-hidden="true"
             />
           </span>
           <span
@@ -292,7 +291,6 @@
             ><FtIcon
               :icon="['fas', data.isLive ? 'users' : 'eye']"
               class="statIcon"
-              aria-hidden="true"
             />{{ viewCountText }}</span>
             <span
               v-if="streamCategory"
@@ -315,7 +313,6 @@
             ><FtIcon
               :icon="['fas', 'clock']"
               class="statIcon"
-              aria-hidden="true"
             />{{ publishedText }}</span>
           </FtInlineMetadata>
           <FtInlineMetadata
@@ -326,7 +323,6 @@
             <span><FtIcon
               :icon="['fas', 'clock-rotate-left']"
               class="statIcon"
-              aria-hidden="true"
             />{{ watchDateText }}</span>
           </FtInlineMetadata>
         </div>
@@ -345,7 +341,6 @@
             >
               <FtIcon
                 :icon="['fas', 'list-ol']"
-                aria-hidden="true"
               />
               <span class="chaptersLabel">{{ t('Chapters.Chapters') }}</span>
               <span class="chapterCount">{{ chapterMenuItems.length }}</span>
@@ -360,7 +355,6 @@
               <FtIcon
                 class="tagIcon"
                 :icon="['fas', 'hourglass-end']"
-                aria-hidden="true"
               />
               <span class="tagText">{{ expiryText }}</span>
               <span class="shortTagText">{{ expiryTime }}</span>
@@ -375,7 +369,6 @@
               <FtIcon
                 class="tagIcon"
                 :icon="['fas', 'volume-xmark']"
-                aria-hidden="true"
               />
               <span class="tagText">{{ mutedText }}</span>
               <span class="shortTagText">{{ mutedDuration }}</span>

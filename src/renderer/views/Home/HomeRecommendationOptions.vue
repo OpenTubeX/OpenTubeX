@@ -55,7 +55,6 @@
                 <span>
                   <FtIcon
                     :icon="choice.icon"
-                    aria-hidden="true"
                   />
                   {{ choice.label }}
                 </span>
@@ -100,7 +99,6 @@
                 <span>
                   <FtIcon
                     :icon="choice.icon"
-                    aria-hidden="true"
                   />
                   {{ choice.label }}
                 </span>
@@ -153,7 +151,6 @@
             >
               <FtIcon
                 :icon="['fas', 'arrow-rotate-left']"
-                aria-hidden="true"
               />
               <span>{{ t('Home Page.Reset recommendations') }}</span>
             </button>
@@ -163,7 +160,6 @@
             >
               <FtIcon
                 :icon="['fas', 'power-off']"
-                aria-hidden="true"
               />
               <span>{{ t('Home Page.Turn off recommendations') }}</span>
             </button>

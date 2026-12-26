@@ -49,7 +49,6 @@
                   v-if="phonePanelHeader"
                   class="phonePanelTitleIcon"
                   :icon="['fas', 'list']"
-                  aria-hidden="true"
                 />
                 <RouterLink
                   class="playlistTitleLink"

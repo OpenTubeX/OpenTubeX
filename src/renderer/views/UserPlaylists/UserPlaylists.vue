@@ -189,7 +189,6 @@
             <FtIcon
               :icon="['fas', 'wrench']"
               class="headingIcon"
-              aria-hidden="true"
             />
             {{ t('User Playlists.Repair Playlists') }}
           </h2>

@@ -128,7 +128,6 @@
             >
               <FtIcon
                 :icon="STATUS_ICONS[video.status]"
-                aria-hidden="true"
               />
               {{ statusName(video.status) }}
             </span>

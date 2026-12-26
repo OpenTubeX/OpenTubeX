@@ -141,7 +141,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'circle-user']"
-                      aria-hidden="true"
                     />
                     {{ $t('Settings.Sync Settings.Profiles') }}
                   </p>
@@ -159,7 +158,6 @@
                       <FtIcon
                         v-if="isProfileSubscribed(profile)"
                         :icon="['fas', 'check']"
-                        aria-hidden="true"
                       />
                       <FtProfileIcon
                         v-else
@@ -183,7 +181,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'layer-group']"
-                      aria-hidden="true"
                     />
                     {{ $t('Subscription Groups.Groups') }}
                   </p>

@@ -98,7 +98,6 @@
                 <FtIcon
                   :icon="['fas', 'arrows-rotate']"
                   :spin="retryingConnection"
-                  aria-hidden="true"
                 />
                 {{ $t('Video.Retry Now') }}
               </FtButton>
@@ -431,7 +430,6 @@
                 >
                   <ft-icon
                     :icon="customErrorIcon || ['fas', 'circle-exclamation']"
-                    aria-hidden="true"
                     class="errorIcon"
                   />
                 </div>

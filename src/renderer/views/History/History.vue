@@ -253,7 +253,6 @@
             <FtIcon
               :icon="['fas', 'wrench']"
               class="headingIcon"
-              aria-hidden="true"
             />
             {{ t('History.Repair') }}
           </h2>

@@ -375,7 +375,6 @@
             ><FtIcon
               :icon="['fas', 'eye']"
               class="statIcon"
-              aria-hidden="true"
             />{{ t('Global.Counts.View Count', { count: parsedViewCount }, viewCount) }}</span>
             <span
               v-if="displayedUploadedTime !== '' && !isLive && !isStation"
@@ -383,7 +382,6 @@
             ><FtIcon
               :icon="['fas', 'clock']"
               class="statIcon"
-              aria-hidden="true"
             />{{ displayedUploadedTime }}</span>
             <span
               v-if="subscriptionHiddenVideoCount > 0"
@@ -391,7 +389,6 @@
             ><FtIcon
               :icon="['fas', 'eye-slash']"
               class="statIcon"
-              aria-hidden="true"
             />{{ t('Channel.More videos hidden', { count: subscriptionHiddenVideoCount }, subscriptionHiddenVideoCount) }}</span>
             <span
               v-if="(isLive || isStation) && !hideViews"
@@ -399,7 +396,6 @@
             ><FtIcon
               :icon="['fas', 'users']"
               class="statIcon"
-              aria-hidden="true"
             />{{ t('Global.Counts.Watching Count', { count: parsedViewCount }, data.viewCount) }}</span>
           </span>
           <span
@@ -409,7 +405,6 @@
             <span><FtIcon
               :icon="['fas', 'clock-rotate-left']"
               class="statIcon"
-              aria-hidden="true"
             />{{ watchDateText }}</span>
           </span>
         </div>
@@ -428,7 +423,6 @@
           >
             <FtIcon
               :icon="['fas', 'robot']"
-              aria-hidden="true"
             />
             {{ cardLabels.possiblyAiGenerated }}
           </div>
@@ -438,7 +432,6 @@
           >
             <FtIcon
               :icon="['fas', 'users']"
-              aria-hidden="true"
             />
             {{ cardLabels.membersOnly }}
           </div>

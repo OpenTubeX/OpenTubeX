@@ -41,7 +41,6 @@
               <FtIcon
                 :icon="deviceIcons[index]"
                 class="deviceSegmentIcon"
-                aria-hidden="true"
               />
               {{ deviceNames[index] }}
             </button>
@@ -300,7 +299,6 @@
             @click="openHistoricalAdjustment"
           >
             <FtIcon
-              aria-hidden="true"
               :icon="['fas', 'clock-rotate-left']"
             />
             {{ t('Stats.Adjust imported watch time') }}

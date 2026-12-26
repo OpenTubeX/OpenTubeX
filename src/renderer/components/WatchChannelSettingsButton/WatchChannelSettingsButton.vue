@@ -25,7 +25,6 @@
       >
         <FtIcon
           :icon="action.icon"
-          aria-hidden="true"
         />
         <span>{{ action.label }}</span>
       </button>

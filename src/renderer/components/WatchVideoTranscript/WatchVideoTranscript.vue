@@ -18,7 +18,6 @@
             v-if="oneRowHeader"
             class="transcriptTitleIcon"
             :icon="['fas', 'file-lines']"
-            aria-hidden="true"
           />
           <span
             ref="titleLabel"
@@ -84,7 +83,6 @@
           >
             <FtIcon
               :icon="['fas', 'ellipsis-vertical']"
-              aria-hidden="true"
             />
           </button>
           <FtIconButton
@@ -122,7 +120,6 @@
                 <FtIcon
                   v-if="selectedCaptionIndex === String(index)"
                   :icon="['fas', 'check']"
-                  aria-hidden="true"
                 />
               </button>
             </div>

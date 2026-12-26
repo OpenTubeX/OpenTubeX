@@ -101,7 +101,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'bell']"
-                      aria-hidden="true"
                     />
                     {{ t('Channel.Notify about new uploads') }}
                   </p>
@@ -117,7 +116,6 @@
                     >
                       <FtIcon
                         :icon="notifications.includes(type.id) ? ['fas', 'check'] : type.icon"
-                        aria-hidden="true"
                       />
                       {{ type.label }}
                     </button>
@@ -130,7 +128,6 @@
                   <FtIcon
                     class="togglePreferenceIcon"
                     :icon="['fas', 'circle-play']"
-                    aria-hidden="true"
                   />
                   <FtToggleSwitch
                     :label="t('Subscriptions.Platforms.Play Live Streams Automatically')"

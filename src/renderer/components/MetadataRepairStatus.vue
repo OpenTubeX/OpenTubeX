@@ -10,7 +10,6 @@
       >
         <FtIcon
           :icon="['fas', 'wrench']"
-          aria-hidden="true"
         />
         {{ phaseLabel }}
       </h3>

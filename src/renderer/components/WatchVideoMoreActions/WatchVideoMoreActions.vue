@@ -27,14 +27,12 @@
         >
           <FtIcon
             :icon="action.icon"
-            aria-hidden="true"
           />
           <span class="moreActionLabel">{{ action.label }}</span>
           <FtIcon
             v-if="action.active"
             class="moreActionCheck"
             :icon="['fas', 'check']"
-            aria-hidden="true"
           />
         </button>
       </div>

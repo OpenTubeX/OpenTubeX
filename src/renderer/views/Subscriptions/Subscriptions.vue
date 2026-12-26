@@ -208,7 +208,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'check-double']"
-                        aria-hidden="true"
                       />
                       <span class="markAllSeenLabel">
                         {{ $t('Subscriptions.Mark All as Seen') }}

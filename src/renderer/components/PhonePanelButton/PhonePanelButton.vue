@@ -10,7 +10,6 @@
   >
     <FtIcon
       :icon="icon"
-      aria-hidden="true"
     />
     <span class="phonePanelLabel">
       <span>{{ label }}</span>
@@ -22,7 +21,6 @@
     </span>
     <FtIcon
       :icon="['fas', 'angle-down']"
-      aria-hidden="true"
     />
   </button>
 </template>
