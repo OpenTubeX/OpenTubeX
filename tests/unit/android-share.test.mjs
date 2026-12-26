@@ -47,20 +47,23 @@ async function createShareActions(props = {}, userPlaylist = null) {
       appendTimestamp,
       getInvidiousVideoUrl,
       getYoutubeVideoShareUrl,
+      usesInvidiousInstance: () => true,
       useTemplateRef: () => ({ value: { hideDropdown: () => calls.push('close') } }),
       store: { getters: { getCurrentInvidiousInstanceUrl: 'https://invidious.example', getPlaylist: () => userPlaylist } },
       platformShare: { isSupported: true, shareLink: url => { calls.push(url) } },
     },
   })
-  return { ...actions, calls }
+  const share = kind => actions.shareSections.value.find(section => section.kind === kind).actions
+    .find(action => action.label === 'Share.Share Link').run()
+  return { ...actions, share, calls }
 }
 
 test('share panel closes and sends the public URL with the selected timestamp and playlist', async () => {
   const actions = await createShareActions({ playlistId: 'PL123' })
-  actions.shareYoutube()
+  actions.share('youtube')
   actions.updateIncludeTimestamp()
-  actions.shareYoutube()
-  actions.shareInvidious()
+  actions.share('youtube')
+  actions.share('invidious')
   assert.deepEqual(actions.calls, [
     'close', 'https://youtu.be/video123?list=PL123',
     'close', 'https://youtu.be/video123?list=PL123&t=42',
@@ -70,8 +73,8 @@ test('share panel closes and sends the public URL with the selected timestamp an
 
 test('native sharing excludes local playlist IDs', async () => {
   const actions = await createShareActions({ playlistId: 'private-playlist' }, { id: 'private-playlist' })
-  actions.shareYoutube()
-  actions.shareInvidious()
+  actions.share('youtube')
+  actions.share('invidious')
   assert.deepEqual(actions.calls, [
     'close', 'https://youtu.be/video123',
     'close', 'https://invidious.example/watch?v=video123',
@@ -85,8 +88,8 @@ for (const [type, youtubePath, invidiousPath] of [
   test(`native sharing preserves ${type} URLs without a timestamp`, async () => {
     const actions = await createShareActions({ shareTargetType: type, id: 'id123', getTimestamp: null })
     actions.updateIncludeTimestamp()
-    actions.shareYoutube()
-    actions.shareInvidious()
+    actions.share('youtube')
+    actions.share('invidious')
     assert.deepEqual(actions.calls, [
       'close', `https://${youtubePath}`,
       'close', `https://invidious.example/${invidiousPath}`,
