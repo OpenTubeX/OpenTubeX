@@ -454,7 +454,8 @@ public class YtDlpDownloadsTest {
         File suppressed = new File(context.getFilesDir(), "suppressed-notifications.json");
         byte[] previous = suppressed.exists() ? YtDlpFiles.readFile(suppressed) : null;
         try {
-            UploadNotifications.suppress(context, null, 0, new JSONArray().put(ids[3]));
+            // The last one was only started, so it still downloads
+            UploadNotifications.suppress(context, null, 0, new JSONArray().put(ids[3]).put(ids[4]), new JSONArray().put(ids[3]));
             assertTrue(new YtDlpDownloads(context, state, () -> {}).remove(1));
             // The background refresh usually runs in a new process
             YtDlpDownloads restarted = new YtDlpDownloads(context, state, () -> {});

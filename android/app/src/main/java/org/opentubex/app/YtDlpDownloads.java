@@ -212,13 +212,13 @@ final class YtDlpDownloads {
         JSONObject rule = entry.getJSONObject("rule");
         JSONArray videos = SubscriptionRefreshDownloadMetadata.forDownloads(response, System.currentTimeMillis()).optJSONArray("videos");
         if (videos == null) return;
-        Set<String> watched = UploadNotifications.watchedVideos(context);
+        Set<String> finished = UploadNotifications.finishedVideos(context);
         for (int i = 0; i < videos.length(); i++) {
             JSONObject video = videos.optJSONObject(i);
             if (video == null || !YtDlpAutomaticDownloads.matches(video, feedType, rule, System.currentTimeMillis())) continue;
             String videoId = video.getString("videoId");
             // Like the refreshes of the open app, for which watched videos aren't new
-            if (watched.contains(videoId)) continue;
+            if (finished.contains(videoId)) continue;
             JSONObject payload = new JSONObject(entry.getJSONObject("payload").toString());
             payload.put("videoId", videoId).put("title", video.optString("title", videoId));
             JSONArray thumbnails = video.optJSONArray("videoThumbnails");

@@ -498,11 +498,21 @@ class History {
    * @param {number} limit
    * @param {string | null} [skippedScope] a data scope whose history the caller
    *   already has, which then is not read: reading a whole history takes seconds
-   * @returns {Promise<{ videoId: string, timeWatched: number }[]>}
+   * @returns {Promise<object[]>} the fields that tell whether each counts as watched
    */
   static async findRecentlyWatchedInEveryScope(since, limit, skippedScope = undefined) {
     return (await everyScopeHistory(datastore => datastore
-      .findAsync({ timeWatched: { $gte: since } }, { _id: 0, videoId: 1, timeWatched: 1 })
+      .findAsync({ timeWatched: { $gte: since } }, {
+        _id: 0,
+        videoId: 1,
+        timeWatched: 1,
+        isWatched: 1,
+        watchProgress: 1,
+        lengthSeconds: 1,
+        isLive: 1,
+        isUpcoming: 1,
+        premiereTimestamp: 1,
+      })
       .sort({ timeWatched: -1 })
       .limit(limit),
     skippedScope)).flat()

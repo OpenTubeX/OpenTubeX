@@ -1,4 +1,5 @@
 import { DBHistoryHandlers, getDataScope } from '../../datastores/handlers/index'
+import { isHistoryEntryWatched } from '../../history'
 import store from '../store/index'
 import { setAndroidNotificationSync, suppressAndroidNotifications } from './androidBackgroundSync.js'
 import { capacitorNotificationHistory } from './capacitorNotificationHistory.js'
@@ -9,16 +10,20 @@ import { closeDeferredReminders, suppressDismissedAndroidNotifications } from '.
 const WATCHED_WINDOW_MS = 365 * 24 * 60 * 60 * 1000
 const WATCHED_LIMIT = 1000
 
+function toRecentEntry(record) {
+  return { videoId: record.videoId, timeWatched: record.timeWatched, finished: isHistoryEntryWatched(record) }
+}
+
 /**
- * @param {{ videoId: string, timeWatched: number }[]} history newest first
+ * @param {object[]} history newest first
  * @param {number} [since]
- * @returns {{ videoId: string, timeWatched: number }[]}
+ * @returns {{ videoId: string, timeWatched: number, finished: boolean }[]}
  */
 function getRecentlyWatchedStoreEntries(history, since = Date.now() - WATCHED_WINDOW_MS) {
   const entries = []
-  for (const { videoId, timeWatched } of history) {
-    if (entries.length === WATCHED_LIMIT || !(timeWatched >= since)) break
-    entries.push({ videoId, timeWatched })
+  for (const record of history) {
+    if (entries.length === WATCHED_LIMIT || !(record.timeWatched >= since)) break
+    entries.push(toRecentEntry(record))
   }
   return entries
 }
@@ -28,25 +33,31 @@ function getRecentlyWatchedStoreEntries(history, since = Date.now() - WATCHED_WI
  * cover the channels of every profile, while the store only holds the history
  * of one data scope. That one comes from the store, which has it loaded and
  * reflects its writes, rather than from reading the whole history again.
- * @returns {Promise<string[]>}
  */
-async function getRecentlyWatchedIds() {
+async function getRecentlyWatchedEntries() {
   const since = Date.now() - WATCHED_WINDOW_MS
   const scope = getDataScope()
   const others = await DBHistoryHandlers.findRecentlyWatchedInEveryScope(since, WATCHED_LIMIT, scope)
   // A switch to another profile's data meanwhile runs this again once its history loads.
   const shown = scope === getDataScope() ? store.state.history.historyCacheSorted : []
-  const entries = [...others, ...getRecentlyWatchedStoreEntries(shown, since)]
-  entries.sort((a, b) => b.timeWatched - a.timeWatched)
+  const entries = [...others.map(toRecentEntry), ...getRecentlyWatchedStoreEntries(shown, since)]
+  return entries.sort((a, b) => b.timeWatched - a.timeWatched)
+}
+
+function getNewestIds(entries) {
   return [...new Set(entries.map(entry => entry.videoId))].slice(0, WATCHED_LIMIT)
 }
 
 /**
- * Keeps Android from announcing videos in the watch history and from downloading
- * them automatically, also ones watched on another device.
+ * Keeps Android from announcing videos in the watch history, also ones watched on
+ * another device, and from automatically downloading those that count as watched.
  */
 export async function suppressWatchedAndroidNotifications() {
-  return suppressAndroidNotifications({ watched: await getRecentlyWatchedIds() })
+  const entries = await getRecentlyWatchedEntries()
+  return suppressAndroidNotifications({
+    watched: getNewestIds(entries),
+    finished: getNewestIds(entries.filter(entry => entry.finished))
+  })
 }
 
 /**
@@ -74,12 +85,13 @@ export function startAndroidNotificationSuppressions() {
     }
   })
   // Reads the histories again when a video joins or leaves the recent history
-  // the store shows, or when separate profiles come or go. Datastore reads
-  // queue behind the history writes the store reflects.
+  // the store shows or its watched status changes, or when separate profiles
+  // come or go. Datastore reads queue behind the history writes the store
+  // reflects.
   return store.watch(
     state => [
       ...state.profiles.profileList.filter(profile => profile.separate === true).map(profile => profile._id),
-      ...getRecentlyWatchedStoreEntries(state.history.historyCacheSorted).map(entry => entry.videoId),
+      ...getRecentlyWatchedStoreEntries(state.history.historyCacheSorted).map(entry => `${entry.videoId} ${entry.finished}`),
     ].join('\n'),
     () => {
       update = update.then(suppressWatchedAndroidNotifications).catch(error => console.error(error))

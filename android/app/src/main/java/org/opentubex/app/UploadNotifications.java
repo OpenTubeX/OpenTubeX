@@ -228,15 +228,17 @@ final class UploadNotifications {
      * Replaces what to leave out and removes the matching shown notifications:
      * `dismissed` holds the notifications read or removed in the app's history,
      * also on other devices, as `{ feedType, id }`, and `watched` the IDs of the
-     * videos in the watch history. A null list keeps its last value. With the
+     * videos in the watch history. `finished` holds the ones of them that count as
+     * watched, for automatic downloads. A null list keeps its last value. With the
      * dismissals, `dismissedThrough` tells until when every notification was
      * read or removed, as when the history was cleared on another device.
      */
-    static synchronized void suppress(Context context, JSONArray dismissed, long dismissedThrough, JSONArray watched) {
+    static synchronized void suppress(Context context, JSONArray dismissed, long dismissedThrough, JSONArray watched, JSONArray finished) {
         try {
             JSONObject suppressed = readObject(file(context, SUPPRESSED_FILE));
             if (dismissed != null) suppressed.put("dismissed", dismissed).put("dismissedThrough", dismissedThrough);
             if (watched != null) suppressed.put("watched", watched);
+            if (finished != null) suppressed.put("finished", finished);
             writeAtomically(file(context, SUPPRESSED_FILE), suppressed.toString());
             Set<Integer> ids = new HashSet<>();
             JSONArray dismissedNotifications = suppressed.optJSONArray("dismissed");
@@ -259,12 +261,12 @@ final class UploadNotifications {
         }
     }
 
-    /** The videos in the recent watch history of any profile. */
-    static synchronized Set<String> watchedVideos(Context context) {
+    /** The videos in the recent watch history of any profile that count as watched. */
+    static synchronized Set<String> finishedVideos(Context context) {
         Set<String> videoIds = new HashSet<>();
         try {
-            JSONArray watched = readObject(file(context, SUPPRESSED_FILE)).optJSONArray("watched");
-            for (int i = 0; watched != null && i < watched.length(); i++) videoIds.add(watched.optString(i));
+            JSONArray finished = readObject(file(context, SUPPRESSED_FILE)).optJSONArray("finished");
+            for (int i = 0; finished != null && i < finished.length(); i++) videoIds.add(finished.optString(i));
         } catch (java.io.IOException error) {
             android.util.Log.w("OpenTubeXUploads", "Unable to read the watched videos", error);
         }
