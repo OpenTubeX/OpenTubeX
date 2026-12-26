@@ -2322,6 +2322,7 @@ About:
   Matrix: Matrix
   Show tutorial: Sýna kynningu
 Profile:
+  Search Profiles: Leita í notandasniðum
   Keep Data Separate: "Halda gögnum aðskildum"
   Keep Data Separate Tooltip: "Gefur þessu notandasniði sínar eigin áskriftir, áhorfsferil, spilunarlista, leitarferil, áhorfstölfræði og biðröð. Önnur notandasnið þín sjá þetta ekki og þetta notandasnið sér ekki gögn þeirra. Ekki er hægt að breyta þessu eftir að notandasniðið hefur verið búið til."
   Separate Profile: "Aðskilið notandasnið"

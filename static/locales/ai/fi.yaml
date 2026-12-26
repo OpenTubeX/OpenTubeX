@@ -2319,6 +2319,7 @@ About:
   Matrix: Matrix
   Show tutorial: Näytä opastus
 Profile:
+  Search Profiles: Etsi profiileja
   Keep Data Separate: "Pidä tiedot erillään"
   Keep Data Separate Tooltip: "Antaa tälle profiilille omat tilaukset, katseluhistorian, soittolistat, hakuhistorian, katselutilastot ja jonon. Muut profiilisi eivät näe niitä, eikä tämä profiili näe niiden tietoja. Tätä ei voi muuttaa profiilin luomisen jälkeen."
   Separate Profile: "Erillinen profiili"

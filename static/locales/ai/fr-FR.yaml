@@ -2287,6 +2287,7 @@ About:
   Matrix: Matrix
   Show tutorial: Afficher le tutoriel
 Profile:
+  Search Profiles: Rechercher des profils
   Keep Data Separate: "Garder les données séparées"
   Keep Data Separate Tooltip: "Donne à ce profil ses propres abonnements, historique de visionnage, playlists, historique de recherche, statistiques de visionnage et file d’attente. Vos autres profils ne les voient pas, et ce profil ne voit pas les leurs. Vous ne pouvez pas modifier ce choix après la création du profil."
   Separate Profile: "Profil séparé"

@@ -2316,6 +2316,7 @@ About:
   Matrix: Matrix
   Show tutorial: 顯示教學
 Profile:
+  Search Profiles: 搜尋設定檔
   Keep Data Separate: "分開保存資料"
   Keep Data Separate Tooltip: "為此設定檔提供獨立的訂閱、觀看記錄、播放清單、搜尋記錄、觀看統計資料和佇列。你的其他設定檔看不到這些內容，此設定檔也看不到它們的資料。建立設定檔後無法變更此設定。"
   Separate Profile: "獨立設定檔"

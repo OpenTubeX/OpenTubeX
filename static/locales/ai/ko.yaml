@@ -2571,6 +2571,7 @@ About:
   Matrix: Matrix
   Show tutorial: 튜토리얼 보기
 Profile:
+  Search Profiles: 프로필 검색
   Keep Data Separate: "데이터 별도 보관"
   Keep Data Separate Tooltip: "이 프로필에 자체 구독, 시청 기록, 재생 목록, 검색 기록, 시청 통계, 대기열을 제공합니다. 다른 프로필에서는 이를 볼 수 없고, 이 프로필도 다른 프로필의 데이터를 볼 수 없습니다. 프로필을 만든 후에는 변경할 수 없습니다."
   Separate Profile: "독립 프로필"

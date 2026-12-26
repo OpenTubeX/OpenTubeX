@@ -282,6 +282,57 @@ test.describe('profile selector', () => {
   })
 })
 
+test.describe('many profiles', () => {
+  test.use({
+    seed: {
+      profiles: [mainProfile, ...Array.from({ length: 30 }, (_, index) => ({
+        ...secondProfile, _id: `profile${index}`, name: `${index < 15 ? 'Work' : 'Music'} ${index}`
+      }))]
+    }
+  })
+
+  test('searches the profile lists from the bottom and switches with Enter', { tag: '@scale' }, async ({ app, page, uiScale }) => {
+    await setWindowSize(app, page, { width: 1000, height: 700 }, uiScale)
+    await openProfileList(page)
+    const menu = page.locator('.quickSettingsMenu')
+    const search = menu.getByRole('searchbox', { name: 'Search profiles' })
+    const scroller = menu.locator('.quickSettingsScroll')
+    const options = menu.getByRole('option')
+    await expect(search).toBeFocused()
+    // Focusing a field wider than the menu scrolls the menu sideways
+    expect(await menu.evaluate(element => element.scrollLeft)).toBe(0)
+
+    await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    await page.keyboard.type('music')
+    await expect(options).toHaveCount(15)
+    await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBe(0)
+    await expectOverlayScrollRange(scroller)
+
+    await search.fill('music 20')
+    await expect(options).toHaveText([/Music 20$/])
+    await page.keyboard.press('Enter')
+    await expect(menu).toBeHidden()
+    await expect(profileIconInitial(page)).toHaveText('M')
+
+    await openProfileList(page)
+    await expect(search).toHaveValue('')
+    await menu.getByRole('button', { name: 'Profile', exact: true }).click()
+    const manager = page.locator('.profileSettingsContent')
+    const subpage = page.locator('.settingsSubpageScroll')
+    await expect(manager.locator('.bubblePadding')).toHaveCount(31)
+    await subpage.evaluate(element => { element.scrollTop = element.scrollHeight })
+    await expect.poll(() => subpage.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+    // Typing would scroll the field into view, which hides a stale offset
+    await manager.getByRole('searchbox', { name: 'Search profiles' }).evaluate(input => {
+      input.value = 'music 20'
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await expect(manager.locator('.bubblePadding')).toHaveText([/Music 20$/])
+    await expectOverlayScrollRange(subpage)
+  })
+})
+
 test.describe('separate profile', () => {
   const watched = (videoId, title) => ({
     _id: videoId,

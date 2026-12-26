@@ -2322,6 +2322,7 @@ About:
   Matrix: Matrix
   Show tutorial: Hiện hướng dẫn
 Profile:
+  Search Profiles: Tìm hồ sơ
   Keep Data Separate: "Giữ dữ liệu riêng biệt"
   Keep Data Separate Tooltip: "Cấp cho hồ sơ này các mục đăng ký, lịch sử xem, danh sách phát, lịch sử tìm kiếm, thống kê xem và hàng đợi riêng. Các hồ sơ khác của bạn không thấy chúng, và hồ sơ này cũng không thấy dữ liệu của các hồ sơ đó. Bạn không thể thay đổi điều này sau khi tạo hồ sơ."
   Separate Profile: "Hồ sơ riêng biệt"

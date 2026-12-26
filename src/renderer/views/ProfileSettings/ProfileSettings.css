@@ -31,6 +31,19 @@ h2 {
   margin-inline: auto;
 }
 
+.profileSearch {
+  --input-bottom-spacing: 0;
+
+  /* The outlined label sits above the field. */
+  margin-block: 7px 15px;
+}
+
+.noProfileMatches {
+  color: var(--tertiary-text-color);
+  margin-block: 0 15px;
+  text-align: center;
+}
+
 .createProfileOption {
   align-items: center;
   background: transparent;

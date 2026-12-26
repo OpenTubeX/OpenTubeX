@@ -2371,6 +2371,7 @@ About:
   Matrix: Matrix
   Show tutorial: Vis vejledning
 Profile:
+  Search Profiles: Søg efter profiler
   Keep Data Separate: "Hold data adskilt"
   Keep Data Separate Tooltip: "Giver denne profil sine egne abonnementer, visningshistorik, playlister, søgehistorik, seerstatistik og kø. Dine andre profiler kan ikke se dem, og denne profil kan ikke se deres. Du kan ikke ændre det, når profilen er oprettet."
   Separate Profile: "Adskilt profil"
