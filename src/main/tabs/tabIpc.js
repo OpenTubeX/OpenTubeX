@@ -2,7 +2,7 @@
 import { IpcChannels } from '../../constants.js'
 import { handleTrusted, onTrusted } from '../ipc.js'
 import { TabManager } from './TabManager.js'
-import { getStoredRememberTabNavigationHistory } from './tabPreferences.js'
+import { getStoredRememberTabNavigationHistory, loadTabPreferences } from './tabPreferences.js'
 import { loadUnopenedSyncSessions, replaceAllTabSessions } from './TabSessionStore.js'
 import { isYtDlpMediaUrl } from '../../ytDlpArguments.js'
 import { getSyncTabRoute } from '../../renderer/helpers/sync-sessions.js'
@@ -23,15 +23,34 @@ export async function setupTabsIPC(options = {}) {
   } = options
 
   // Load synchronous tab-lifecycle preferences before the first window exists.
-  await Promise.all([
-    TabManager.refreshStoredTabCloseFocus(),
-    TabManager.refreshStoredSkipSilenceSettings(),
-    TabManager.refreshStoredTabsEnabled()
-  ])
+  await loadTabPreferences()
 
   // handleTrusted and onTrusted keep frames and documents that navigated
   // elsewhere from controlling tabs. Each window controls only its own.
   const getManager = event => TabManager.getFromWebContents(event.sender)
+
+  /**
+   * Closes tabs, and the window once it has none left.
+   * @param {TabManager} manager
+   * @param {string[]} tabIds
+   * @returns {Promise<boolean | null>} whether tabs remain, or null when the user kept the window
+   */
+  const closeTabs = async (manager, tabIds) => {
+    if (await manager.closingTabsClosesWindow(tabIds.length) && !await confirmCloseWindow(manager.browserWindow)) return null
+
+    let hasRemainingTabs
+    try {
+      hasRemainingTabs = await manager.closeTabs(tabIds)
+    } catch (error) {
+      console.error('Failed to close tabs:', error)
+      hasRemainingTabs = manager.tabs.size > 0
+    }
+    if (!hasRemainingTabs) {
+      markWindowCloseConfirmed(manager.browserWindow)
+      manager.browserWindow.close()
+    }
+    return hasRemainingTabs
+  }
 
   onTrusted(IpcChannels.TABS_RENDERER_READY, (event) => {
     getManager(event)?.markRendererReady()
@@ -210,7 +229,7 @@ export async function setupTabsIPC(options = {}) {
     return {
       id: tab.id,
       url: tab.url,
-      route: structuredClone(tab.route),
+      route: tab.route,
       title: tab.title,
       isPinned: tab.isPinned,
       isIncognito: tab.isIncognito,
@@ -244,19 +263,7 @@ export async function setupTabsIPC(options = {}) {
 
   handleTrusted(IpcChannels.TABS_CLOSE, async (event, tabId) => {
     const manager = getManager(event)
-    if (manager && typeof tabId === 'string') {
-      if (await manager.closingTabsClosesWindow(1) && !await confirmCloseWindow(manager.browserWindow)) {
-        return { hasRemainingTabs: true }
-      }
-
-      const hasRemainingTabs = await manager.closeTabs([tabId])
-      if (!hasRemainingTabs) {
-        markWindowCloseConfirmed(manager.browserWindow)
-        manager.browserWindow.close()
-      }
-      return { hasRemainingTabs }
-    }
-    return { hasRemainingTabs: false }
+    return { hasRemainingTabs: manager != null && typeof tabId === 'string' && (await closeTabs(manager, [tabId]) ?? true) }
   }, { hasRemainingTabs: false })
 
   handleTrusted(IpcChannels.TABS_CLOSE_MULTIPLE, async (event, tabIds) => {
@@ -272,25 +279,7 @@ export async function setupTabsIPC(options = {}) {
       return { hasRemainingTabs: manager.tabs.size > 0 }
     }
 
-    if (
-      await manager.closingTabsClosesWindow(closingTabIds.length) &&
-      !await confirmCloseWindow(manager.browserWindow)
-    ) {
-      return { hasRemainingTabs: true }
-    }
-
-    let hasRemainingTabs
-    try {
-      hasRemainingTabs = await manager.closeTabs(closingTabIds)
-    } catch (error) {
-      console.error('Failed to close tabs:', error)
-      hasRemainingTabs = manager.tabs.size > 0
-    }
-    if (!hasRemainingTabs) {
-      markWindowCloseConfirmed(manager.browserWindow)
-      manager.browserWindow.close()
-    }
-    return { hasRemainingTabs }
+    return { hasRemainingTabs: await closeTabs(manager, closingTabIds) ?? true }
   }, { hasRemainingTabs: false })
 
   onTrusted(IpcChannels.TABS_MOVE, (event, tabId, toIndex) => {
@@ -398,15 +387,8 @@ export async function setupTabsIPC(options = {}) {
       return { success: true, hasRemainingTabs: true }
     }
 
-    if (await manager.closingTabsClosesWindow(actionableTabIds.length) && !await confirmCloseWindow(manager.browserWindow)) {
-      return { success: false, hasRemainingTabs: true }
-    }
-    const hasRemainingTabs = await manager.closeTabs(actionableTabIds)
-    if (!hasRemainingTabs) {
-      markWindowCloseConfirmed(manager.browserWindow)
-      manager.browserWindow.close()
-    }
-    return { success: true, hasRemainingTabs }
+    const hasRemainingTabs = await closeTabs(manager, actionableTabIds)
+    return { success: hasRemainingTabs !== null, hasRemainingTabs: hasRemainingTabs ?? true }
   }, { success: false, hasRemainingTabs: false })
 
   handleTrusted(IpcChannels.TABS_GET_MOVE_TARGETS, (event) => {
@@ -429,7 +411,7 @@ export async function setupTabsIPC(options = {}) {
 
   handleTrusted(IpcChannels.TABS_CAPTURE_PREVIEW, (event, tabId) => {
     const manager = getManager(event)
-    return manager && typeof tabId === 'string' ? manager.captureTabPreview(tabId) : null
+    return manager && typeof tabId === 'string' ? manager.previews.capture(tabId) : null
   }, null)
 
   handleTrusted(IpcChannels.TABS_GET_CACHED_PREVIEWS, (event, tabIds) => {
@@ -441,12 +423,11 @@ export async function setupTabsIPC(options = {}) {
     const validTabIds = Array.isArray(tabIds)
       ? tabIds.filter(tabId => typeof tabId === 'string' && manager.tabs.has(tabId))
       : []
-    return manager.getCachedTabPreviews(validTabIds)
+    return manager.previews.getCached(validTabIds)
   }, {})
 
   onTrusted(IpcChannels.TABS_SET_PREVIEWS_ENABLED, (event, enabled) => {
-    const manager = getManager(event)
-    manager?.setTabPreviewsEnabled(enabled === true).catch(error => {
+    getManager(event)?.previews.setPreviewsEnabled(enabled === true).catch(error => {
       console.error('Failed to update tab previews:', error)
     })
   })
@@ -456,8 +437,7 @@ export async function setupTabsIPC(options = {}) {
   })
 
   onTrusted(IpcChannels.TABS_SET_PREVIEW_CAPTURE_PAUSED, (event, paused) => {
-    const manager = getManager(event)
-    manager?.setPreviewCapturePaused(paused === true)
+    getManager(event)?.previews.setCapturePaused(paused === true)
   })
 
   onTrusted(IpcChannels.TABS_REQUEST_PREVIEW_REFRESH, (event, options = {}) => {
@@ -478,7 +458,7 @@ export async function setupTabsIPC(options = {}) {
     const manager = getManager(event)
     const tab = await manager?.restoreClosedTab(typeof closedTabId === 'string' ? closedTabId : null)
     return tab
-      ? { id: tab.id, url: tab.url, route: structuredClone(tab.route), title: tab.title, isPinned: tab.isPinned, color: tab.color }
+      ? { id: tab.id, url: tab.url, route: tab.route, title: tab.title, isPinned: tab.isPinned, color: tab.color }
       : null
   }, null)
 
@@ -505,14 +485,13 @@ export async function setupTabsIPC(options = {}) {
     const manager = getManager(event)
     const tab = typeof tabId === 'string' ? manager?.tabs.get(tabId) : null
     if (manager && tab && typeof routePath === 'string') {
-      return await manager.applyTabAvatar(tab, avatarBytes, routePath, sourceUrl)
+      return await manager.previews.applyAvatar(tab, avatarBytes, routePath, sourceUrl)
     }
     return false
   }, false)
 
   onTrusted(IpcChannels.TABS_SET_AVATARS_ENABLED, (event, enabled) => {
-    const manager = getManager(event)
-    manager?.setTabAvatarsEnabled(enabled === true).catch(error => {
+    getManager(event)?.previews.setAvatarsEnabled(enabled === true).catch(error => {
       console.error('Failed to update tab avatar caching:', error)
     })
   })

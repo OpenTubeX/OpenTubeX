@@ -1,6 +1,5 @@
 import { app } from 'electron'
 import { getFixedInternalRouteTitle, getRouteDerivedTitle } from '../../internalRoutes.js'
-import { isVideoId } from '../../sharedUtils.js'
 import { TWITCH_LIVE_AUTOPLAY_QUERY } from '../../twitchUrls.js'
 
 const MAX_PERSISTED_NAV_HISTORY_ENTRIES = 25
@@ -129,42 +128,6 @@ export function isLiveAutoplayTab(tab) {
 }
 
 /**
- * @param {string} url
- * @returns {string | null}
- */
-export function getVideoIdFromUrl(url) {
-  const parsed = URL.parse(url)
-  if (parsed == null) {
-    return null
-  }
-
-  const route = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash
-  const appVideoId = route.match(/^\/watch\/(?<videoId>[^/?#]+)/)?.groups?.videoId
-  if (isVideoId(appVideoId)) {
-    return appVideoId
-  }
-
-  const directVideoId = parsed.searchParams.get('v')
-  if (isVideoId(directVideoId)) {
-    return directVideoId
-  }
-
-  const pathVideoId = parsed.pathname.match(/^\/(?:shorts|embed|live)\/(?<videoId>[^/?#]+)/)?.groups?.videoId
-  if (isVideoId(pathVideoId)) {
-    return pathVideoId
-  }
-
-  if (parsed.hostname === 'youtu.be') {
-    const shortUrlVideoId = parsed.pathname.match(/^\/(?<videoId>[^/?#]+)/)?.groups?.videoId
-    if (isVideoId(shortUrlVideoId)) {
-      return shortUrlVideoId
-    }
-  }
-
-  return null
-}
-
-/**
  * @param {string} title
  * @returns {string}
  */
@@ -262,12 +225,4 @@ export function normalizeRoute(route) {
     hash,
     fullPath: `${path}${search.length > 0 ? `?${search}` : ''}${hash}`
   }
-}
-
-/**
- * @param {ReturnType<typeof normalizeRoute>} route
- * @returns {ReturnType<typeof normalizeRoute>}
- */
-export function cloneRoute(route) {
-  return normalizeRoute(route)
 }

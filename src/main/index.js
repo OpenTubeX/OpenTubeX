@@ -284,6 +284,32 @@ function runApp() {
   }
 
   /**
+   * Closes tabs, and the window with its last one. Asks first, so canceling
+   * or hiding the window keeps the tabs.
+   * @param {TabManager} manager
+   * @param {string[]} tabIds
+   */
+  async function closeTabs(manager, tabIds) {
+    if (await manager.closingTabsClosesWindow(tabIds.length)) {
+      // The window or quit confirmation already covers these tabs
+      if (!await confirmCloseWindow(manager.browserWindow)) return
+    } else if (!await confirmMultipleTabsAction(manager, tabIds.length, 'close')) {
+      return
+    }
+    if (await manager.closeTabs(tabIds)) return
+    markWindowCloseConfirmed(manager.browserWindow)
+    manager.browserWindow.close()
+  }
+
+  /**
+   * Once confirmCloseWindow() confirmed the quit that closing the last window is.
+   * @param {BrowserWindow} browserWindow
+   */
+  function markWindowCloseConfirmed(browserWindow) {
+    if (TabManager.getWindows().length === 1) closeConfirmedWindowIds.add(browserWindow.id)
+  }
+
+  /**
    * Closing the last window's last tabs offers the close button's choices.
    * Without a prompt it still quits instead of hiding, also in background
    * mode and on macOS, once the emptied window has closed.
@@ -512,9 +538,8 @@ function runApp() {
 
   const contextMenu = setupContextMenu(contextMenuOptions, {
     createWindow,
-    confirmCloseWindow,
-    confirmMultipleTabsAction,
-    closeConfirmedWindowIds
+    closeTabs,
+    confirmMultipleTabsAction
   })
 
   const watchQueues = createScopedFileWatchQueues(app.getPath('userData'), profileDatastorePrefix)
@@ -1384,11 +1409,7 @@ function runApp() {
     const tabsIpcReady = setupTabsIPC({
       confirmCloseWindow,
       confirmMultipleTabsAction,
-      markWindowCloseConfirmed: (browserWindow) => {
-        if (TabManager.getWindows().length === 1) {
-          closeConfirmedWindowIds.add(browserWindow.id)
-        }
-      },
+      markWindowCloseConfirmed,
       mediaSessionStateChanged: dockMedia.updateMediaSession
     })
 
@@ -3049,21 +3070,9 @@ function runApp() {
               if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
                 const tabManager = TabManager.getForWindow(browserWindow.id)
                 if (tabManager && tabManager.activeTabId) {
-                  const tabIds = tabManager.selectedTabIds.length > 1
+                  await closeTabs(tabManager, tabManager.selectedTabIds.length > 1
                     ? [...tabManager.selectedTabIds]
-                    : [tabManager.activeTabId]
-                  // Confirm before closing the tabs, so canceling or hiding the window keeps them
-                  if (await tabManager.closingTabsClosesWindow(tabIds.length)) {
-                    if (!await confirmCloseWindow(browserWindow)) return
-                  } else if (!await confirmMultipleTabsAction(tabManager, tabIds.length, 'close')) {
-                    return
-                  }
-                  const hasRemainingTabs = await tabManager.closeTabs(tabIds)
-                  if (!hasRemainingTabs) {
-                    // confirmCloseWindow confirmed the quit if this became the last window
-                    if (TabManager.getWindows().length === 1) closeConfirmedWindowIds.add(browserWindow.id)
-                    browserWindow.close()
-                  }
+                    : [tabManager.activeTabId])
                 } else {
                   browserWindow.close()
                 }

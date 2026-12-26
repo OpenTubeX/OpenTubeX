@@ -35,20 +35,15 @@ import {
   getTabCloseFocus,
   areTabsEnabled,
   normalizeNewTabPosition,
-  refreshStoredSkipSilenceSettings,
-  refreshStoredTabCloseFocus,
-  refreshStoredTabsEnabled,
   setEnableSkipSilenceByDefault,
   setShowSkipSilenceButton,
   setTabCloseFocus,
   setTabsSetting
 } from './tabPreferences.js'
 import {
-  cloneRoute,
   formatDefaultTabTitle,
   formatWindowTitle,
   getRouteFromUrl,
-  getVideoIdFromUrl,
   isLiveAutoplayTab,
   normalizeRoute,
   normalizeRoutePath,
@@ -145,12 +140,9 @@ async function trackPromise(running, promise) {
 export class TabManager {
   // Preference entry points for the main process and the tab IPC handlers.
   static setTabCloseFocus = setTabCloseFocus
-  static refreshStoredTabCloseFocus = refreshStoredTabCloseFocus
   static setEnableSkipSilenceByDefault = setEnableSkipSilenceByDefault
   static setShowSkipSilenceButton = setShowSkipSilenceButton
-  static refreshStoredSkipSilenceSettings = refreshStoredSkipSilenceSettings
   static areTabsEnabled = areTabsEnabled
-  static refreshStoredTabsEnabled = refreshStoredTabsEnabled
 
   /**
    * Turning tabs off leaves every window with the tab it shows, and turning
@@ -254,14 +246,6 @@ export class TabManager {
     }
   }
 
-  /**
-   * @param {string} url
-   * @returns {string}
-   */
-  static getOpenTubeXRoute(url) {
-    return getRouteFromUrl(url).fullPath
-  }
-
   /** @returns {IterableIterator<TabManager>} */
   static getAll() {
     return tabManagers.values()
@@ -315,10 +299,8 @@ export class TabManager {
     const videoIds = new Set()
     for (const manager of tabManagers.values()) {
       for (const tab of manager.tabs.values()) {
-        const videoId = getVideoIdFromUrl(tab.url)
-        if (videoId !== null) {
-          videoIds.add(videoId)
-        }
+        const videoId = tab.route.path.match(/^\/watch\/([^/]+)/)?.[1]
+        if (videoId) videoIds.add(videoId)
       }
     }
     return videoIds
@@ -425,11 +407,7 @@ export class TabManager {
       }
 
       const stagedTab = target.adoptTransferredTab(snapshot)
-      const mounted = await target.waitForTabMount(
-        stagedTab.id,
-        stagedTab.mountRevision,
-        TAB_TRANSFER_MOUNT_TIMEOUT_MS
-      )
+      const mounted = await target.waitForTabMount(stagedTab.id, stagedTab.mountRevision)
 
       if (
         !mounted ||
@@ -580,7 +558,6 @@ export class TabManager {
      * @type {Promise<void>}
      */
     this.initialTabsCreated = Promise.resolve()
-    this._initialPresentationResolved = false
     this._initialPresentationPromise = new Promise(resolve => {
       this._resolveInitialPresentation = resolve
     })
@@ -656,16 +633,9 @@ export class TabManager {
     this._broadcastStateUpdate()
   }
 
-  /**
-   * @param {number} [timeoutMs]
-   * @returns {Promise<boolean>}
-   */
-  async waitForInitialPresentation(timeoutMs = 8000) {
-    if (this._initialPresentationResolved) {
-      return true
-    }
-
-    return await withTimeoutFallback(this._initialPresentationPromise.then(() => true), timeoutMs, false)
+  /** @returns {Promise<void>} */
+  waitForInitialPresentation() {
+    return withTimeoutFallback(this._initialPresentationPromise, 8000)
   }
 
   /**
@@ -687,25 +657,6 @@ export class TabManager {
     this._broadcastStateUpdate()
     this._scheduleSessionSave()
     return true
-  }
-
-  /**
-   * @param {TabInfo} tab
-   * @param {unknown} avatarBytes
-   * @param {string} routePath
-   * @param {unknown} sourceUrl
-   * @returns {Promise<boolean>}
-   */
-  applyTabAvatar(tab, avatarBytes, routePath, sourceUrl) {
-    return this.previews.applyAvatar(tab, avatarBytes, routePath, sourceUrl)
-  }
-
-  /**
-   * @param {boolean} enabled
-   * @returns {Promise<void>}
-   */
-  setTabAvatarsEnabled(enabled) {
-    return this.previews.setAvatarsEnabled(enabled)
   }
 
   /**
@@ -781,14 +732,12 @@ export class TabManager {
       avatarSourceUrl = null,
       isPinned = false,
       color = null,
-      previewDataUrl = null,
       previewCapturedAt = 0,
       previewFileName = null,
       previewFilter = '',
       makeActive = true,
       openPosition = DEFAULT_NEW_TAB_POSITION,
       lazyLoad = false,
-      isUnloaded = false,
       automaticallyUnloaded = false,
       preloadInBackground = false,
       history = null,
@@ -812,15 +761,12 @@ export class TabManager {
     }
 
     const location = this._resolveTabLocation(url, route, query)
-    const startsUnloaded = (Boolean(lazyLoad) || Boolean(isUnloaded)) && !makeActive && !preloadInBackground
+    const startsUnloaded = Boolean(lazyLoad) && !makeActive && !preloadInBackground
     const shouldMount = !startsUnloaded
-    const restoredPreviewDataUrl = isTabPreviewDataUrl(previewDataUrl)
-      ? previewDataUrl
-      : null
     const restoredPreviewFileName = normalizeTabPreviewFileName(previewFileName)
     const restoredAvatarFileName = normalizeTabPreviewFileName(avatarFileName)
     const restoredAvatarDataUrl = isTabPreviewDataUrl(avatarDataUrl) ? avatarDataUrl : null
-    const restoredPreviewCapturedAt = (restoredPreviewDataUrl != null || restoredPreviewFileName != null) && Number.isFinite(previewCapturedAt)
+    const restoredPreviewCapturedAt = restoredPreviewFileName != null && Number.isFinite(previewCapturedAt)
       ? previewCapturedAt
       : 0
     const restoredNavigationHistory = sanitizeNavigationHistory(history, historyIndex)
@@ -841,7 +787,7 @@ export class TabManager {
       isLoading: shouldMount && getFixedInternalRouteTitle(location.route.path) === null,
       loadingSources: new Set(shouldMount ? [TAB_LOADING_SOURCE_MOUNT] : []),
       color: TabManager.normalizeTabColor(color),
-      previewDataUrl: restoredPreviewDataUrl,
+      previewDataUrl: null,
       previewCapturedAt: restoredPreviewCapturedAt,
       previewFileName: restoredPreviewFileName,
       previewFilter: normalizeTabPreviewFilter(previewFilter),
@@ -1034,13 +980,8 @@ export class TabManager {
     if (this.activeTabId !== shownTabId) this.activateTab(shownTabId)
 
     for (const tab of hidden.values()) {
-      this.previews.clearRefresh(tab)
-      this.tabs.delete(tab.id)
-      this.previews.forget(tab.id)
-      this._deferredUnloadTabIds.delete(tab.id)
-      this._deferredStartupTabIds.delete(tab.id)
-      this._startupMountQueue.delete(tab.id)
-      this._resolveTabMountWaiters(tab.id, Number.MAX_SAFE_INTEGER, false)
+      // The selected tab replaces one still shown while it mounts
+      this._forgetTab(tab)
       // Shown again unloaded, so they load once selected
       tab.loadState = 'unloaded'
       tab.automaticallyUnloaded = false
@@ -1050,11 +991,7 @@ export class TabManager {
       tab.loadingSources = new Set()
       tab.isLoading = false
       tab.refreshKey += 1
-      if (this.contextMenuTabId === tab.id) this.contextMenuTabId = null
-      // The selected tab replaces one still shown while it mounts
-      if (this.presentedTabId === tab.id) this.presentedTabId = null
     }
-    this.selectedTabIds = this.selectedTabIds.filter(tabId => this.tabs.has(tabId))
     for (const tabId of closingTabIds) this.closeTab(tabId)
     this._broadcastStateUpdate()
     this._scheduleSessionSave()
@@ -1200,10 +1137,9 @@ export class TabManager {
   /**
    * @param {string} tabId
    * @param {number} mountRevision
-   * @param {number} [timeoutMs]
    * @returns {Promise<boolean>}
    */
-  waitForTabMount(tabId, mountRevision, timeoutMs = TAB_TRANSFER_MOUNT_TIMEOUT_MS) {
+  waitForTabMount(tabId, mountRevision) {
     const tab = this.tabs.get(tabId)
     if (!tab || tab.mountRevision !== mountRevision) {
       return Promise.resolve(false)
@@ -1223,7 +1159,7 @@ export class TabManager {
             this._pendingTabMountWaiters.delete(tabId)
           }
           resolve(false)
-        }, timeoutMs)
+        }, TAB_TRANSFER_MOUNT_TIMEOUT_MS)
       }
 
       let waiters = this._pendingTabMountWaiters.get(tabId)
@@ -1329,10 +1265,7 @@ export class TabManager {
     if (tabId === this._startupPriorityTabId && !this.tabs.get(tabId).route.path.startsWith('/watch/')) {
       this._resumeDeferredStartupTabs()
     }
-    if (!this._initialPresentationResolved) {
-      this._initialPresentationResolved = true
-      this._resolveInitialPresentation()
-    }
+    this._resolveInitialPresentation()
 
     this._scheduleStartupMount()
     this._finalizeDeferredDisposals(tabId)
@@ -1438,15 +1371,6 @@ export class TabManager {
       this._getNeighborTabId(tabId, false, excludedTabIds)
   }
 
-  _prepareNeighborActivation(tabId) {
-    const tab = this.tabs.get(tabId)
-    if (!tab || tab.isTransferStaged === true) {
-      return false
-    }
-
-    return true
-  }
-
   /**
    * Return the tab's position in the live and recently-closed tabs combined.
    * Closed positions keep later closes from collapsing into the same index.
@@ -1508,9 +1432,7 @@ export class TabManager {
         this.bridge.send(IpcChannels.TABS_EXIT_FULLSCREEN, tabId)
         if (this.activeTabId === tabId) {
           this.activeTabId = null
-          if (this._prepareNeighborActivation(nextTabId)) {
-            this.activateTab(nextTabId)
-          }
+          this.activateTab(nextTabId)
         }
         this._scheduleSessionSave()
         return true
@@ -1529,11 +1451,9 @@ export class TabManager {
       this.bridge.send(IpcChannels.TABS_EXIT_FULLSCREEN, tabId)
     }
 
-    this.previews.clearRefresh(tab)
     // Closed incognito tabs cannot be reopened, nor streams the app played on its own
     // A deferred close keeps the order of its request
     const closeOrder = this._deferredCloseOrder.get(tabId) ?? ++this._closeCount
-    this._deferredCloseOrder.delete(tabId)
     if (!tab.isIncognito && !isLiveAutoplayTab(tab)) {
       this.closedTabs.push({
         id: randomUUID(),
@@ -1560,44 +1480,51 @@ export class TabManager {
       ? this._getReplacementTabId(tabId)
       : null
 
-    this.tabs.delete(tabId)
-    this.previews.forget(tabId)
-    this.selectedTabIds = this.selectedTabIds.filter(selectedTabId => selectedTabId !== tabId)
-    this._deferredCloseTabIds.delete(tabId)
-    this._deferredUnloadTabIds.delete(tabId)
-    this._unloadCancelledRevisions.delete(tabId)
-    this._deferredStartupTabIds.delete(tabId)
-    this._resolveTabMountWaiters(tabId, Number.MAX_SAFE_INTEGER, false)
-    if (this.contextMenuTabId === tabId) {
-      this.contextMenuTabId = null
-    }
-    if (this.presentedTabId === tabId) {
-      this.presentedTabId = null
-    }
-
-    tabPreviewStorage.remove(tab.previewFileName).catch(error => {
-      console.error('Failed to delete closed tab preview:', error)
-    })
-    this.previews.releaseAvatarFile(tab.avatarFileName).catch(error => {
-      console.error('Failed to delete closed tab avatar:', error)
-    })
-
-    if (nextTabId) {
-      this.activeTabId = null
-      if (this._prepareNeighborActivation(nextTabId)) {
-        this.activateTab(nextTabId)
-      }
-    } else if (this.activeTabId === tabId) {
-      this.activeTabId = null
-      this.selectionRevision += 1
-      this._broadcastStateUpdate()
-      this._scheduleSessionSave()
-    } else {
-      this._broadcastStateUpdate()
-      this._scheduleSessionSave()
-    }
+    this._forgetTab(tab)
+    tabPreviewStorage.remove(tab.previewFileName)
+    this.previews.releaseAvatarFile(tab.avatarFileName)
+    this._selectAfterRemoval(tabId, nextTabId)
 
     return this.tabs.size > 0
+  }
+
+  /**
+   * Drops everything this window keeps for a tab that leaves it.
+   * @param {TabInfo} tab
+   */
+  _forgetTab(tab) {
+    const { id } = tab
+    this.previews.clearRefresh(tab)
+    this.tabs.delete(id)
+    this.previews.forget(id)
+    this.selectedTabIds = this.selectedTabIds.filter(tabId => tabId !== id)
+    this._deferredCloseTabIds.delete(id)
+    this._deferredCloseOrder.delete(id)
+    this._deferredUnloadTabIds.delete(id)
+    this._unloadCancelledRevisions.delete(id)
+    this._deferredStartupTabIds.delete(id)
+    this._startupMountQueue.delete(id)
+    this._resolveTabMountWaiters(id, Number.MAX_SAFE_INTEGER, false)
+    if (this.contextMenuTabId === id) this.contextMenuTabId = null
+    if (this.presentedTabId === id) this.presentedTabId = null
+  }
+
+  /**
+   * @param {string} tabId the tab that left
+   * @param {string | null} nextTabId the tab that replaces it when it was active
+   */
+  _selectAfterRemoval(tabId, nextTabId) {
+    if (nextTabId) {
+      this.activeTabId = null
+      this.activateTab(nextTabId)
+      return
+    }
+    if (this.activeTabId === tabId) {
+      this.activeTabId = null
+      this.selectionRevision += 1
+    }
+    this._broadcastStateUpdate()
+    this._scheduleSessionSave()
   }
 
   /**
@@ -1643,9 +1570,7 @@ export class TabManager {
       const closingTabIdSet = new Set(closingTabIds)
       if (this.activeTabId != null && closingTabIdSet.has(this.activeTabId)) {
         const nextTabId = this._getReplacementTabId(this.activeTabId, closingTabIdSet)
-        if (nextTabId != null && this._prepareNeighborActivation(nextTabId)) {
-          this.activateTab(nextTabId)
-        }
+        if (nextTabId != null) this.activateTab(nextTabId)
       }
 
       // Close the presented tab last so its replacement can be shown before the
@@ -1716,9 +1641,7 @@ export class TabManager {
       const unloadingTabIdSet = new Set(unloadingTabIds)
       if (this.activeTabId != null && unloadingTabIdSet.has(this.activeTabId)) {
         const nextTabId = this._getReplacementTabId(this.activeTabId, unloadingTabIdSet)
-        if (nextTabId != null && this._prepareNeighborActivation(nextTabId)) {
-          this.activateTab(nextTabId)
-        }
+        if (nextTabId != null) this.activateTab(nextTabId)
       }
 
       for (const tabId of batchedTabIds) {
@@ -1852,10 +1775,8 @@ export class TabManager {
     tab.isPinned = nextPinned
     // Like in browsers, pinned tabs leave their group
     if (nextPinned) tab.groupId = null
-    const entries = Array.from(this.tabs.entries()).filter(([id]) => id !== tabId)
-    const pinnedCount = entries.filter(([, candidate]) => candidate.isPinned).length
-    entries.splice(pinnedCount, 0, [tabId, tab])
-    this.tabs = new Map(entries)
+    this.tabs.delete(tabId)
+    this._insertTabEntry(tabId, tab, nextPinned ? this.tabs.size : 0)
     this._broadcastStateUpdate()
     this._scheduleSessionSave()
     return true
@@ -2070,26 +1991,14 @@ export class TabManager {
 
   /**
    * @param {TabInfo} tab
-   * @returns {Set<string>}
-   */
-  _getTabLoadingSources(tab) {
-    if (!(tab.loadingSources instanceof Set)) {
-      tab.loadingSources = new Set()
-    }
-    return tab.loadingSources
-  }
-
-  /**
-   * @param {TabInfo} tab
    * @returns {boolean}
    */
   _getTabLoadingState(tab) {
     if (this._deferredStartupTabIds.has(tab.id) || tab.mountDeferred) return true
-    const loadingSources = this._getTabLoadingSources(tab)
     if (getFixedInternalRouteTitle(tab.route.path) !== null) {
-      return loadingSources.has(TAB_LOADING_SOURCE_RENDERER)
+      return tab.loadingSources.has(TAB_LOADING_SOURCE_RENDERER)
     }
-    return loadingSources.size > 0 || tab.loadState === 'mounting'
+    return tab.loadingSources.size > 0 || tab.loadState === 'mounting'
   }
 
   /**
@@ -2114,44 +2023,12 @@ export class TabManager {
    * @param {boolean} isLoading
    */
   _setTabLoadingSource(tab, source, isLoading) {
-    const loadingSources = this._getTabLoadingSources(tab)
     if (isLoading) {
-      loadingSources.add(source)
+      tab.loadingSources.add(source)
     } else {
-      loadingSources.delete(source)
+      tab.loadingSources.delete(source)
     }
     this._syncTabLoadingState(tab)
-  }
-
-  /**
-   * @param {string} tabId
-   * @returns {Promise<string | null>}
-   */
-  captureTabPreview(tabId) {
-    return this.previews.capture(tabId)
-  }
-
-  /**
-   * @param {string[]} tabIds
-   * @returns {Promise<Record<string, string | null>>}
-   */
-  getCachedTabPreviews(tabIds) {
-    return this.previews.getCached(tabIds)
-  }
-
-  /**
-   * @param {boolean} paused
-   */
-  setPreviewCapturePaused(paused) {
-    this.previews.setCapturePaused(paused)
-  }
-
-  /**
-   * @param {boolean} enabled
-   * @returns {Promise<void>}
-   */
-  setTabPreviewsEnabled(enabled) {
-    return this.previews.setPreviewsEnabled(enabled)
   }
 
   /**
@@ -2253,9 +2130,7 @@ export class TabManager {
           this.bridge.send(IpcChannels.TABS_EXIT_FULLSCREEN, tabId)
           if (this.activeTabId === tabId) {
             this.activeTabId = null
-            if (this._prepareNeighborActivation(nextTabId)) {
-              this.activateTab(nextTabId)
-            }
+            this.activateTab(nextTabId)
           }
           this._scheduleSessionSave()
           return true
@@ -2281,9 +2156,7 @@ export class TabManager {
       }
 
       this.activeTabId = null
-      if (this._prepareNeighborActivation(nextTabId)) {
-        this.activateTab(nextTabId)
-      }
+      this.activateTab(nextTabId)
     }
 
     tab.loadState = 'unloaded'
@@ -2310,26 +2183,14 @@ export class TabManager {
    * @param {number} toIndex
    */
   moveTab(tabId, toIndex) {
+    const tab = this.tabs.get(tabId)
+    if (!tab) return
+
     const currentTabIds = Array.from(this.tabs.keys())
-    const entries = Array.from(this.tabs.entries())
-    const fromIndex = entries.findIndex(([id]) => id === tabId)
-    if (fromIndex === -1) return
-
-    const [entry] = entries.splice(fromIndex, 1)
-    const [, tab] = entry
-    const pinnedCount = entries.filter(([, candidate]) => candidate.isPinned).length
-    let targetIndex = Math.max(0, Math.min(toIndex, entries.length))
-
-    if (tab.isPinned) {
-      targetIndex = Math.min(targetIndex, pinnedCount)
-    } else {
-      targetIndex = Math.max(targetIndex, pinnedCount)
-    }
-
-    entries.splice(targetIndex, 0, entry)
+    this.tabs.delete(tabId)
+    this._insertTabEntry(tabId, tab, toIndex)
     // Tabs moved to the beginning or end leave their group
     tab.groupId = null
-    this.tabs = new Map(entries)
     this._normalizeTabGroups()
     if (Array.from(this.tabs.keys()).some((id, index) => id !== currentTabIds[index])) {
       resetTabPlacementOpeners(this.tabs)
@@ -2385,24 +2246,25 @@ export class TabManager {
       return null
     }
 
+    const group = this.tabGroups.get(tab.groupId)
     return {
       id: tab.id,
       url: tab.url,
-      route: cloneRoute(tab.route),
+      route: tab.route,
       title: tab.title,
       avatarDataUrl: tab.avatarDataUrl,
       avatarFileName: tab.avatarFileName,
       avatarSourceUrl: tab.avatarSourceUrl,
       isPinned: tab.isPinned,
       color: tab.color,
-      groupId: tab.groupId,
-      group: tab.groupId == null ? null : { ...this.tabGroups.get(tab.groupId) },
+      groupId: group ? tab.groupId : null,
+      group,
       previewDataUrl: tab.previewDataUrl,
       previewCapturedAt: tab.previewCapturedAt,
       previewFileName: tab.previewFileName,
       previewFilter: tab.previewFilter,
-      skipSilence: tab.skipSilence === true,
-      isIncognito: tab.isIncognito === true,
+      skipSilence: tab.skipSilence,
+      isIncognito: tab.isIncognito,
       syncedNavigationRevision: tab.syncedNavigationRevision
     }
   }
@@ -2415,104 +2277,43 @@ export class TabManager {
     const tab = this.tabs.get(tabId)
     if (!tab) return null
 
-    this.previews.clearRefresh(tab)
     const nextTabId = this.activeTabId === tabId
       ? this._getReplacementTabId(tabId)
       : null
 
-    this.tabs.delete(tabId)
-    this.previews.forget(tabId)
-    this.selectedTabIds = this.selectedTabIds.filter(selectedTabId => selectedTabId !== tabId)
-    this._deferredCloseTabIds.delete(tabId)
-    this._deferredCloseOrder.delete(tabId)
-    this._deferredUnloadTabIds.delete(tabId)
-    this._deferredStartupTabIds.delete(tabId)
-    this._resolveTabMountWaiters(tabId, Number.MAX_SAFE_INTEGER, false)
-    if (this.contextMenuTabId === tabId) {
-      this.contextMenuTabId = null
-    }
-    if (this.presentedTabId === tabId) {
-      this.presentedTabId = null
-    }
-
-    if (nextTabId) {
-      this.activeTabId = null
-      if (this._prepareNeighborActivation(nextTabId)) {
-        this.activateTab(nextTabId)
-      }
-    } else if (this.activeTabId === tabId) {
-      this.activeTabId = null
-      this.selectionRevision += 1
-      this._broadcastStateUpdate()
-      this._scheduleSessionSave()
-    } else {
-      this._broadcastStateUpdate()
-      this._scheduleSessionSave()
-    }
-
+    this._forgetTab(tab)
+    this._selectAfterRemoval(tabId, nextTabId)
     return tab
   }
 
   /**
    * Stage a transferred tab in this window and mount it in the background. The
    * source remains authoritative until the destination acknowledges the mount.
-   * @param {object} snapshot
+   * @param {object} snapshot from the source's `createTransferSnapshot()`
    * @returns {TabInfo}
    */
   adoptTransferredTab(snapshot) {
-    if (this.tabs.has(snapshot.id)) {
-      throw new Error(`Cannot adopt duplicate tab ID ${snapshot.id}`)
+    const { group, ...tab } = snapshot
+    if (this.tabs.has(tab.id)) {
+      throw new Error(`Cannot adopt duplicate tab ID ${tab.id}`)
     }
-
-    const groupName = TabManager.normalizeTabGroupName(snapshot.group?.name)
-    if (
-      typeof snapshot.groupId === 'string' &&
-      !this.tabGroups.has(snapshot.groupId) &&
-      groupName.length > 0
-    ) {
-      this.tabGroups.set(snapshot.groupId, {
-        id: snapshot.groupId,
-        name: groupName,
-        color: TabManager.normalizeTabColor(snapshot.group.color),
-        icon: normalizeTabGroupIcon(snapshot.group.icon),
-        isCollapsed: snapshot.group.isCollapsed === true
-      })
-    }
+    if (group && !this.tabGroups.has(group.id)) this.tabGroups.set(group.id, { ...group })
 
     /** @type {TabInfo} */
     const tabInfo = {
-      id: snapshot.id,
-      url: snapshot.url,
-      route: cloneRoute(snapshot.route),
-      title: snapshot.title,
-      avatarDataUrl: isTabPreviewDataUrl(snapshot.avatarDataUrl) ? snapshot.avatarDataUrl : null,
-      avatarFileName: normalizeTabPreviewFileName(snapshot.avatarFileName),
-      avatarSourceUrl: isTabPreviewDataUrl(snapshot.avatarDataUrl) ? this.previews.rememberAvatar(snapshot.avatarSourceUrl, snapshot.avatarDataUrl) : null,
+      ...tab,
+      avatarSourceUrl: tab.avatarDataUrl == null ? null : this.previews.rememberAvatar(tab.avatarSourceUrl, tab.avatarDataUrl),
       lastActiveAt: Date.now(),
       isPlaying: false,
-      isPinned: snapshot.isPinned === true,
-      isLoading: getFixedInternalRouteTitle(snapshot.route.path) === null,
+      isLoading: getFixedInternalRouteTitle(tab.route.path) === null,
       loadingSources: new Set([TAB_LOADING_SOURCE_MOUNT]),
-      color: TabManager.normalizeTabColor(snapshot.color),
-      previewDataUrl: snapshot.previewDataUrl ?? null,
-      previewCapturedAt: snapshot.previewCapturedAt ?? 0,
-      previewFileName: normalizeTabPreviewFileName(snapshot.previewFileName),
-      previewFilter: normalizeTabPreviewFilter(snapshot.previewFilter),
       previewCaptureTimeoutId: null,
       previewCapturePromise: null,
-      skipSilence: snapshot.skipSilence === true,
-      isIncognito: snapshot.isIncognito === true,
       loadState: 'mounting',
       preloadInBackground: true,
       mountRevision: 1,
       refreshKey: 0,
-      syncedNavigationRevision: Number.isInteger(snapshot.syncedNavigationRevision)
-        ? snapshot.syncedNavigationRevision
-        : 0,
       placementOpenerTabId: null,
-      groupId: typeof snapshot.groupId === 'string' && this.tabGroups.has(snapshot.groupId)
-        ? snapshot.groupId
-        : null,
       isTransferStaged: true
     }
 
@@ -2543,13 +2344,7 @@ export class TabManager {
       return
     }
 
-    this.previews.clearRefresh(tab)
-    this.tabs.delete(tabId)
-    this.previews.forget(tabId)
-    this._resolveTabMountWaiters(tabId, Number.MAX_SAFE_INTEGER, false)
-    if (this.contextMenuTabId === tabId) {
-      this.contextMenuTabId = null
-    }
+    this._forgetTab(tab)
     this._broadcastStateUpdate()
   }
 
@@ -2572,9 +2367,7 @@ export class TabManager {
       tab.avatarDataUrl = null
       tab.avatarFileName = null
       tab.avatarSourceUrl = null
-      this.previews.releaseAvatarFile(avatarFileName).catch(error => {
-        console.error('Failed to delete stale tab avatar:', error)
-      })
+      this.previews.releaseAvatarFile(avatarFileName)
     }
     tab.route = nextRoute
     if (tabId === this._startupPriorityTabId && !nextRoute.path.startsWith('/watch/')) {
@@ -2815,34 +2608,13 @@ export class TabManager {
       return
     }
 
-    const historyForTabIds = new Set()
-    for (const tabId of this.tabs.keys()) {
-      if (!this._historyAnnouncedTabIds.has(tabId)) {
-        historyForTabIds.add(tabId)
-      }
-    }
-
+    const tabIds = new Set(this.tabs.keys())
     this.bridge.send(IpcChannels.TABS_STATE_UPDATED, this.getState({
-      historyForTabIds,
+      historyForTabIds: tabIds.difference(this._historyAnnouncedTabIds),
       announcedAvatarUrls: this._announcedAvatarUrls
     }))
-
-    for (const tabId of historyForTabIds) {
-      this._historyAnnouncedTabIds.add(tabId)
-    }
-    for (const tabId of this._historyAnnouncedTabIds) {
-      if (!this.tabs.has(tabId)) {
-        this._historyAnnouncedTabIds.delete(tabId)
-      }
-    }
-    for (const [tabId, tab] of this.tabs) {
-      this._announcedAvatarUrls.set(tabId, tab.avatarDataUrl ?? null)
-    }
-    for (const tabId of this._announcedAvatarUrls.keys()) {
-      if (!this.tabs.has(tabId)) {
-        this._announcedAvatarUrls.delete(tabId)
-      }
-    }
+    this._historyAnnouncedTabIds = tabIds
+    this._announcedAvatarUrls = new Map(Array.from(this.tabs, ([tabId, tab]) => [tabId, tab.avatarDataUrl ?? null]))
   }
 
   // Local previews and window metadata must not make unchanged synced tabs newer.
@@ -2909,61 +2681,28 @@ export class TabManager {
 
   getSessionData() {
     this._resolveSessionTimestamp()
-    // With the tabs that turning tabs off hid, which come back with them
-    const tabs = this._tabsWithHidden()
-      // A presented tab stays mounted until its replacement is ready, but a
-      // shutdown during that handoff must not resurrect the already-closed tab.
-      .filter(tab => (
-        tab.isTransferStaged !== true &&
-        !tab.isIncognito &&
-        !isLiveAutoplayTab(tab) &&
-        !this._deferredCloseTabIds.has(tab.id)
-      ))
-      .map(tab => {
-        const tabData = {
-          id: tab.id,
-          url: stripOneTimeTimestampFromUrl(tab.url),
-          title: tab.title,
-          isPinned: tab.isPinned,
-          color: TabManager.normalizeTabColor(tab.color),
-          groupId: tab.groupId,
+    const { tabs, groups, activeTabId } = this._buildSyncSession()
+    const liveTabs = new Map(this._tabsWithHidden().map(tab => [tab.id, tab]))
+    return {
+      tabs: tabs.map(tabData => {
+        const tab = liveTabs.get(tabData.id)
+        const previewFileName = normalizeTabPreviewFileName(tab.previewFileName)
+        const avatarFileName = normalizeTabPreviewFileName(tab.avatarFileName)
+        return {
+          ...tabData,
           skipSilence: tab.skipSilence === true,
-          // Startup deferral delays mounting without changing the saved load intent.
-          automaticallyUnloaded: tab.loadState === 'unloaded' && tab.automaticallyUnloaded === true,
-          isUnloaded: (tab.loadState === 'unloaded' && !this._deferredStartupTabIds.has(tab.id)) ||
-            this._deferredUnloadTabIds.has(tab.id),
-          ...(tab.placementOpenerTabId != null && {
-            placementOpenerTabId: tab.placementOpenerTabId
+          ...(previewFileName != null && tab.previewCapturedAt > 0 && {
+            previewFileName,
+            previewCapturedAt: tab.previewCapturedAt,
+            ...(tab.previewFilter !== '' && { previewFilter: tab.previewFilter })
+          }),
+          ...(avatarFileName != null && {
+            avatarFileName,
+            ...(tab.avatarSourceUrl != null && { avatarSourceUrl: tab.avatarSourceUrl })
           })
         }
-
-        const previewFileName = normalizeTabPreviewFileName(tab.previewFileName)
-        if (previewFileName != null && tab.previewCapturedAt > 0) {
-          tabData.previewFileName = previewFileName
-          tabData.previewCapturedAt = tab.previewCapturedAt
-          if (tab.previewFilter !== '') tabData.previewFilter = tab.previewFilter
-        }
-
-        const avatarFileName = normalizeTabPreviewFileName(tab.avatarFileName)
-        if (avatarFileName != null) {
-          tabData.avatarFileName = avatarFileName
-          if (tab.avatarSourceUrl != null) tabData.avatarSourceUrl = tab.avatarSourceUrl
-        }
-
-        if (tab.persistNavigationHistory && tab.navigationHistory != null) {
-          tabData.history = tab.navigationHistory
-          tabData.historyIndex = tab.navigationHistoryIndex
-        }
-
-        return tabData
-      })
-    const activeTabId = tabs.some(tab => tab.id === this.activeTabId)
-      ? this.activeTabId
-      : tabs[0]?.id ?? null
-
-    return {
-      tabs,
-      groups: Array.from(this.tabGroups.values(), group => ({ ...group })),
+      }),
+      groups,
       activeTabId,
       bounds: this._getCurrentBounds(),
       updatedAt: this.sessionUpdatedAt
@@ -2979,15 +2718,18 @@ export class TabManager {
     return { ...this._buildSyncSession(), updatedAt: this.sessionUpdatedAt }
   }
 
-  /** The synced session without its timestamp. */
+  /** What the synced and the saved session share. */
   _buildSyncSession() {
-    // With the hidden tabs, so a session read while tabs turn off or on is never missing them
+    // With the tabs that turning tabs off hid, which come back with them. A
+    // session read while tabs turn off or on is then never missing them either.
     const tabs = this._tabsWithHidden()
       .filter(tab => (
         // Its previous window still has it until its page has moved
         tab.isTransferStaged !== true &&
         !tab.isIncognito &&
         !isLiveAutoplayTab(tab) &&
+        // A presented tab stays mounted until its replacement is ready, but a
+        // shutdown during that handoff must not resurrect the already-closed tab.
         !this._deferredCloseTabIds.has(tab.id)
       ))
       .map(tab => ({
@@ -3111,12 +2853,8 @@ export class TabManager {
             // it owns live navigation. Mark this remote route as authoritative.
             tab.syncedNavigationRevision += 1
             this._historyAnnouncedTabIds.delete(tab.id)
-            tabPreviewStorage.remove(previewFileName).catch(error => {
-              console.error('Failed to delete stale synced tab preview:', error)
-            })
-            this.previews.releaseAvatarFile(avatarFileName).catch(error => {
-              console.error('Failed to delete stale synced tab avatar:', error)
-            })
+            tabPreviewStorage.remove(previewFileName)
+            this.previews.releaseAvatarFile(avatarFileName)
           }
           const syncedTitle = normalizeLegacyTabTitle(tabData.title)
           if (syncedTitle.trim().length > 0 && !changedTabs.has(tab)) {
@@ -3183,12 +2921,8 @@ export class TabManager {
         if (this.presentedTabId === tab.id) {
           this.presentedTabId = null
         }
-        tabPreviewStorage.remove(tab.previewFileName).catch(error => {
-          console.error('Failed to delete remotely closed tab preview:', error)
-        })
-        this.previews.releaseAvatarFile(tab.avatarFileName).catch(error => {
-          console.error('Failed to delete remotely closed tab avatar:', error)
-        })
+        tabPreviewStorage.remove(tab.previewFileName)
+        this.previews.releaseAvatarFile(tab.avatarFileName)
       }
 
       const retainedTabIds = new Set(this.tabs.keys())
@@ -3250,9 +2984,8 @@ export class TabManager {
     if (moved.length === 0) return
     for (const { id, previewFileName, avatarFileName } of moved) {
       this.detachTabForTransfer(id)
-      Promise.all([tabPreviewStorage.remove(previewFileName), this.previews.releaseAvatarFile(avatarFileName)]).catch(error => {
-        console.error('Failed to delete the images of a tab moved by sync:', error)
-      })
+      tabPreviewStorage.remove(previewFileName)
+      this.previews.releaseAvatarFile(avatarFileName)
     }
     // Skips the close handler, like for the last tab moved to a new window
     if (Array.from(this.tabs.keys()).every(id => this._deferredCloseTabIds.has(id))) this.browserWindow.destroy()
@@ -3260,17 +2993,9 @@ export class TabManager {
 
   _getCurrentBounds() {
     const win = this.browserWindow
-    if (!win || win.isDestroyed()) return undefined
-
-    try {
-      return {
-        ...win.getNormalBounds(),
-        maximized: win.isMaximized(),
-        fullScreen: win.isFullScreen()
-      }
-    } catch {
-      return undefined
-    }
+    return win.isDestroyed()
+      ? undefined
+      : { ...win.getNormalBounds(), maximized: win.isMaximized(), fullScreen: win.isFullScreen() }
   }
 
   async clearSession({ preservePersistedSession = false } = {}) {
@@ -3339,7 +3064,6 @@ export class TabManager {
           const makeActive = tabData === activeTabData
           const savedTitle = normalizeLegacyTabTitle(tabData.title)
           const hasSavedTitle = savedTitle.trim().length > 0
-          const previewFileName = normalizeTabPreviewFileName(tabData.previewFileName)
           const avatarFileName = normalizeTabPreviewFileName(tabData.avatarFileName)
           const avatarDataUrl = avatars.get(avatarFileName) ?? null
           const loadInBackground = tabsEnabled && !loadLandingPage && (loadInactiveTabs || (restoreTabLoadState && tabData.isUnloaded === false))
@@ -3368,10 +3092,8 @@ export class TabManager {
             // Preview images are only needed when the switcher asks for them.
             // Keep the cache reference and let getTabPreview load it on demand
             // instead of serially reading every restored tab before first paint.
-            previewCapturedAt: previewFileName != null && Number.isFinite(tabData.previewCapturedAt)
-              ? tabData.previewCapturedAt
-              : 0,
-            previewFileName,
+            previewCapturedAt: tabData.previewCapturedAt,
+            previewFileName: tabData.previewFileName,
             previewFilter: tabData.previewFilter,
             history: restoreNavigationHistory ? tabData.history : null,
             historyIndex: restoreNavigationHistory ? tabData.historyIndex : null,
@@ -3439,14 +3161,6 @@ export class TabManager {
   }
 
   /**
-   * @param {string} url
-   */
-  navigateActiveTabTo(url) {
-    if (!this.activeTabId) return
-    this.bridge.send(IpcChannels.OPEN_URL, { tabId: this.activeTabId, url })
-  }
-
-  /**
    * @param {number} offset
    */
   navigateHistory(offset) {
@@ -3455,5 +3169,3 @@ export class TabManager {
     this.bridge.send(IpcChannels.TABS_GO_HISTORY, { tabId, offset })
   }
 }
-
-export default TabManager
