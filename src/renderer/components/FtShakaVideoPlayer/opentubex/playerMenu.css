@@ -170,22 +170,17 @@
   display: contents;
 }
 
-:deep(.shaka-menu-group:has(> .shaka-sub-menu:not(.shaka-hidden)) > .os-scrollbar) {
-  display: none;
-}
-
 /*
   The menu is always dark, so its overlay scrollbar can't take the app's
   scrollbar colour, which is dark itself in most themes.
 */
-:deep(.shaka-overflow-menu > .os-scrollbar) {
+:deep(:is(.shaka-overflow-menu, .ft-scrolling-submenu, .ft-caption-list-options, .ft-caption-timing-controls) > .os-scrollbar) {
   --os-handle-bg: rgb(255 255 255 / 40%);
   --os-handle-bg-hover: rgb(255 255 255 / 55%);
   --os-handle-bg-active: rgb(255 255 255 / 70%);
 }
 
-:deep(.shaka-overflow-menu.ft-menu-grid > button),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)) {
+:deep(:is(.shaka-overflow-menu, .shaka-menu-group).ft-menu-grid > button:not(.shaka-back-to-overflow-button)) {
   grid-column: auto;
   flex-direction: column;
   justify-content: center;
@@ -197,10 +192,7 @@
   white-space: normal;
 }
 
-:deep(.shaka-overflow-menu.ft-menu-grid > button:hover),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button):hover),
-:deep(.shaka-overflow-menu.ft-menu-grid > button:focus-visible),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button):focus-visible) {
+:deep(:is(.shaka-overflow-menu, .shaka-menu-group).ft-menu-grid > button:not(.shaka-back-to-overflow-button):is(:hover, :focus-visible)) {
   background: rgb(255 255 255 / 20%);
 }
 
@@ -211,21 +203,11 @@
   `ft-active`. Submenu entries are hidden while their submenu is open, and
   Shaka leaves them expanded when the overflow menu closes over the submenu.
 */
-:deep(.shaka-overflow-menu.ft-menu-grid > button[aria-checked='true']),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-checked='true']),
-:deep(.shaka-overflow-menu.ft-menu-grid > button[aria-expanded='true']:not([aria-haspopup='true'])),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-expanded='true']:not([aria-haspopup='true'])),
-:deep(.shaka-overflow-menu.ft-menu-grid > button.ft-active),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button).ft-active) {
+:deep(:is(.shaka-overflow-menu, .shaka-menu-group).ft-menu-grid > button:not(.shaka-back-to-overflow-button):is([aria-checked='true'], [aria-expanded='true']:not([aria-haspopup='true']), .ft-active)) {
   background: color-mix(in srgb, var(--primary-color) 32%, transparent);
 }
 
-:deep(.shaka-overflow-menu.ft-menu-grid > button[aria-checked='true']:hover),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-checked='true']:hover),
-:deep(.shaka-overflow-menu.ft-menu-grid > button[aria-expanded='true']:not([aria-haspopup='true']):hover),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button)[aria-expanded='true']:not([aria-haspopup='true']):hover),
-:deep(.shaka-overflow-menu.ft-menu-grid > button.ft-active:hover),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button).ft-active:hover) {
+:deep(:is(.shaka-overflow-menu, .shaka-menu-group).ft-menu-grid > button:not(.shaka-back-to-overflow-button):is([aria-checked='true'], [aria-expanded='true']:not([aria-haspopup='true']), .ft-active):hover) {
   background: color-mix(in srgb, var(--primary-color) 48%, transparent);
 }
 
@@ -235,14 +217,12 @@
 }
 
 /* The icon sits above the label instead of next to it. */
-:deep(.shaka-overflow-menu.ft-menu-grid > button > .shaka-ui-icon),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button) > .shaka-ui-icon) {
+:deep(:is(.shaka-overflow-menu, .shaka-menu-group).ft-menu-grid > button:not(.shaka-back-to-overflow-button) > .shaka-ui-icon) {
   padding-inline-end: 0;
   font-size: var(--ft-tile-icon-size, 20px);
 }
 
-:deep(.shaka-overflow-menu.ft-menu-grid > button > .shaka-overflow-button-label),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button) > .shaka-overflow-button-label) {
+:deep(:is(.shaka-overflow-menu, .shaka-menu-group).ft-menu-grid > button:not(.shaka-back-to-overflow-button) > .shaka-overflow-button-label) {
   flex-direction: column;
   align-items: center;
   gap: 2px;
@@ -259,18 +239,15 @@
   it becomes a folded corner instead. The corner grows with the tile's radius,
   which would otherwise cut most of it off.
 */
-:deep(.shaka-overflow-menu.ft-menu-grid > button:has(> .shaka-overflow-button-label-inline)),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button):has(> .shaka-overflow-button-label-inline)) {
+:deep(:is(.shaka-overflow-menu, .shaka-menu-group).ft-menu-grid > button:not(.shaka-back-to-overflow-button):has(> .shaka-overflow-button-label-inline)) {
   position: relative;
 }
 
-:deep(.shaka-overflow-menu.ft-menu-grid > button > .shaka-overflow-button-label-inline),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button) > .shaka-overflow-button-label-inline) {
+:deep(:is(.shaka-overflow-menu, .shaka-menu-group).ft-menu-grid > button:not(.shaka-back-to-overflow-button) > .shaka-overflow-button-label-inline) {
   position: static;
 }
 
-:deep(.shaka-overflow-menu.ft-menu-grid > button > .shaka-overflow-button-label-inline::after),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button) > .shaka-overflow-button-label-inline::after) {
+:deep(:is(.shaka-overflow-menu, .shaka-menu-group).ft-menu-grid > button:not(.shaka-back-to-overflow-button) > .shaka-overflow-button-label-inline::after) {
   inset: auto;
   inset-block-end: 0;
   inset-inline-end: 0;
@@ -283,8 +260,7 @@
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
-:deep(.shaka-overflow-menu.ft-menu-grid > button > .shaka-overflow-button-label-inline:dir(rtl)::after),
-:deep(.shaka-menu-group.ft-menu-grid > button:not(.shaka-back-to-overflow-button) > .shaka-overflow-button-label-inline:dir(rtl)::after) {
+:deep(:is(.shaka-overflow-menu, .shaka-menu-group).ft-menu-grid > button:not(.shaka-back-to-overflow-button) > .shaka-overflow-button-label-inline:dir(rtl)::after) {
   clip-path: polygon(0 0, 100% 100%, 0 100%);
 }
 
@@ -564,7 +540,8 @@
 :deep(.shaka-sub-menu.ft-menu-grid:where(:not(.shaka-menu-group)) > button:not(
   .shaka-back-to-overflow-button,
   .ft-caption-options-button
-)) {
+)),
+:deep(.ft-caption-list-options.ft-menu-grid > button) {
   flex-wrap: wrap;
   place-content: center;
   gap: 0 2px;
@@ -615,7 +592,7 @@
   background: color-mix(in srgb, var(--primary-color) 32%, transparent);
 }
 
-:deep(.shaka-sub-menu.ft-menu-grid > button > span) {
+:deep(:is(.shaka-sub-menu, .ft-caption-list-options).ft-menu-grid > button > span) {
   display: -webkit-box;
   overflow: hidden;
   max-inline-size: 100%;
@@ -761,10 +738,6 @@
   overflow: hidden;
 }
 
-:deep(.shaka-overflow-menu:has(.ft-caption-list-menu:not(.shaka-hidden)) > .os-scrollbar) {
-  display: none;
-}
-
 /* As tall as the other submenus, growing with a long list up to a cap after which the options scroll */
 :deep(.ft-caption-list-menu) {
   display: flex;
@@ -800,12 +773,6 @@
   inline-size: 100%;
 }
 
-:deep(.ft-caption-list-options > .os-scrollbar) {
-  --os-handle-bg: rgb(255 255 255 / 40%);
-  --os-handle-bg-hover: rgb(255 255 255 / 55%);
-  --os-handle-bg-active: rgb(255 255 255 / 70%);
-}
-
 :deep(.ft-caption-list-options.ft-menu-grid) {
   display: flex;
   flex-flow: row wrap;
@@ -816,35 +783,10 @@
   padding: 4px;
 }
 
-:deep(.ft-caption-list-options.ft-menu-grid > button) {
-  flex-wrap: wrap;
-  place-content: center;
-  inline-size: var(--ft-option-inline-size, 90px);
-  min-block-size: var(--ft-option-block-size, 40px);
-  padding: 6px 4px;
-  border-radius: calc(var(--ft-tile-radius, 10px) * var(--ui-roundness));
-  font-size: calc(var(--ft-option-font-size, 11px) * var(--font-scale, 1));
-  line-height: 1.25;
-  text-align: center;
-  background: rgb(255 255 255 / 7%);
-  white-space: normal;
-}
-
 /* The selected tile keeps its highlight, like in the other submenus. */
 :deep(.ft-caption-list-options.ft-menu-grid > button:not(:has(.shaka-chosen-item)):hover),
 :deep(.ft-caption-list-options.ft-menu-grid > button:not(:has(.shaka-chosen-item)):focus-visible) {
   background: rgb(255 255 255 / 20%);
-}
-
-:deep(.ft-caption-list-options.ft-menu-grid > button > span) {
-  display: -webkit-box;
-  overflow: hidden;
-  max-inline-size: 100%;
-  margin-inline-start: 0;
-  text-align: center;
-  -webkit-box-orient: vertical;
-  line-clamp: 2;
-  -webkit-line-clamp: 2;
 }
 
 /*
@@ -862,6 +804,8 @@
   contain: layout;
 }
 
+:deep(.shaka-menu-group:has(> .shaka-sub-menu:not(.shaka-hidden)) > .os-scrollbar),
+:deep(.shaka-overflow-menu:has(:is(.shaka-text-languages, .ft-caption-list-menu, .ft-caption-timing-menu):not(.shaka-hidden)) > .os-scrollbar),
 :deep(.shaka-overflow-menu:not(.phonePlayerOptions > *):has(.ft-scrolling-submenu:not(.shaka-hidden)) > .os-scrollbar) {
   display: none;
 }
@@ -925,12 +869,6 @@
 
 :deep(.shaka-controls-container > .ft-scrolling-submenu > .os-scrollbar-vertical) {
   top: var(--ft-bar-menu-header-size);
-}
-
-:deep(.ft-scrolling-submenu > .os-scrollbar) {
-  --os-handle-bg: rgb(255 255 255 / 40%);
-  --os-handle-bg-hover: rgb(255 255 255 / 55%);
-  --os-handle-bg-active: rgb(255 255 255 / 70%);
 }
 
 /*
