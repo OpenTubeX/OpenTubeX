@@ -382,9 +382,8 @@ watch(
 )
 
 function formatMinutesSaved(minutes) {
-  const safeMinutes = Number.isFinite(minutes) ? Math.max(minutes, 0) : 0
-  const totalMinutes = Math.round(safeMinutes)
-  if (safeMinutes > 0 && totalMinutes === 0) {
+  const totalMinutes = Math.round(minutes)
+  if (minutes > 0 && totalMinutes === 0) {
     return t('Stats.Less than a minute')
   }
   return formatWholeMinutes(t, totalMinutes)
@@ -740,17 +739,8 @@ const passedUuids = computed((previous) => {
 
 .sponsorBlockFooter {
   display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
   padding-block: 9px;
   padding-inline: 14px;
-}
-
-.sponsorBlockFooterOptions {
-  display: flex;
-  inline-size: 100%;
 }
 
 .sponsorBlockOption {

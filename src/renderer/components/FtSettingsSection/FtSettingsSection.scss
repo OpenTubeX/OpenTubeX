@@ -77,10 +77,6 @@
 
   /* A switch's label padding already adds space below it. Compact switches
      have no margin, so their row makes up the rest. */
-  > :deep(:last-child > .switch-ctn:not(.compact):last-child) {
-    margin-block-end: calc(var(--settings-control-margin) - 6px);
-  }
-
   > :deep(:last-child:has(> .switch-ctn.compact:last-child)) {
     padding-block-end: calc(8px * var(--ui-density) + var(--settings-control-margin) - 6px);
   }
@@ -88,13 +84,6 @@
   /* A slider's box extends below its handle. */
   > :deep(:has(> .pure-material-slider:last-child)) {
     padding-block-end: 0;
-  }
-
-  /* The row after the slider is named: a `:has()` on any element would make
-     Chromium restyle the next sibling's subtree whenever a `:has()` is
-     checked again anywhere, also in the player. */
-  > :deep(:has(> .pure-material-slider:last-child) + :is(.ft-flex-box, .customizerLauncher):has(> .btn:first-child)) {
-    padding-block-start: 0;
   }
 
   /* Controls that start a card bring their own space above them: a switch
@@ -268,22 +257,6 @@
   text-align: center;
 }
 
-/* A select's icons sit after it, so a select alone in its row reserves as
-   much space before it, keeping the field itself centered. The
-   changed-setting marker gutter already reserves part of it. When space runs
-   out, that reserve gives way before the field narrows past its minimum. */
-@mixin balanced-select {
-  --select-balance-space: calc(var(--select-indicator-space) - var(--settings-marker-gutter, 0px));
-  --select-fitted-balance-space: clamp(
-    min(0px, var(--select-balance-space)),
-    100% - var(--settings-stacked-field-min, 200px) - var(--select-indicator-space) - var(--settings-marker-gutter, 0px),
-    var(--select-balance-space)
-  );
-
-  margin-inline-start: var(--select-fitted-balance-space);
-  max-inline-size: calc(100% - max(0px, var(--select-fitted-balance-space)));
-}
-
 /* Selects in shared columns, each column as wide as its widest select, so
    their fields line up across rows. Set --settings-select-grid-columns for
    another column count. */
@@ -306,28 +279,20 @@
 /* In one column, a track before the fields balances the icons' room after
    them, minus the marker gutter, so the fields are centered. When space runs
    out, it gives way before the fields narrow past their minimum. */
-@mixin balanced-select-column {
-  grid-template-columns:
-    clamp(
-      0px,
-      100% - var(--settings-stacked-field-min, 200px) - var(--settings-marker-gutter, 0px) - var(--settings-select-indicator-space),
-      var(--settings-select-indicator-space) - var(--settings-marker-gutter, 0px)
-    )
-    minmax(0, max-content);
-  column-gap: 0;
-
-  > .select {
-    grid-column: 2;
-  }
-}
-
-:deep(.settingsSelectGrid.singleColumn) {
-  @include balanced-select-column;
-}
-
 @container settings-content (inline-size <= 680px) {
   :deep(.settingsSelectGrid) {
-    @include balanced-select-column;
+    grid-template-columns:
+      clamp(
+        0px,
+        100% - var(--settings-stacked-field-min, 200px) - var(--settings-marker-gutter, 0px) - var(--settings-select-indicator-space),
+        var(--settings-select-indicator-space) - var(--settings-marker-gutter, 0px)
+      )
+      minmax(0, max-content);
+    column-gap: 0;
+
+    > .select {
+      grid-column: 2;
+    }
   }
 }
 
@@ -349,7 +314,11 @@
   margin-inline: 0;
 }
 
-/* Layouts that line their selects up with other fields place them themselves. */
+/* A select's icons sit after it, so a select alone in its row reserves as
+   much space before it, keeping the field itself centered. The
+   changed-setting marker gutter already reserves part of it. When space runs
+   out, that reserve gives way before the field narrows past its minimum.
+   Layouts that line their selects up with other fields place them themselves. */
 .sectionBody :deep(.select:only-child:not(
   .settingsSelectGrid > *,
   .settingsRowControl > *,
@@ -357,7 +326,15 @@
   .restrictedPlaybackAuthControl > *,
   .restrictedPlaybackCookieUses > *
 )) {
-  @include balanced-select;
+  --select-balance-space: calc(var(--select-indicator-space) - var(--settings-marker-gutter, 0px));
+  --select-fitted-balance-space: clamp(
+    min(0px, var(--select-balance-space)),
+    100% - var(--settings-stacked-field-min, 200px) - var(--select-indicator-space) - var(--settings-marker-gutter, 0px),
+    var(--select-balance-space)
+  );
+
+  margin-inline-start: var(--select-fitted-balance-space);
+  max-inline-size: calc(100% - max(0px, var(--select-fitted-balance-space)));
 }
 
 /* Balance the indicator gutter so a standalone field's outline is centered. */

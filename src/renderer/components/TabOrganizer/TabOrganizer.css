@@ -154,7 +154,6 @@
   align-items: center;
   display: grid;
   flex: 1 1 180px;
-  grid-template-columns: minmax(0, 1fr);
   min-inline-size: min(180px, 100%);
   position: relative;
 }
@@ -197,6 +196,7 @@
 }
 
 .tabOrganizerControls {
+  align-items: flex-end;
   border-block-end: 1px solid var(--divider-color);
   display: flex;
   flex: 0 0 auto;
@@ -204,20 +204,6 @@
   gap: 8px;
   padding-block: 4px 16px;
   padding-inline: 24px;
-}
-
-.selectionControls,
-.bulkActions,
-.selectionControls label {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.selectionControls,
-.bulkActions {
-  align-items: flex-end;
 }
 
 .selectionControls > span {
@@ -229,7 +215,6 @@
   min-inline-size: 100px;
 }
 
-.selectionControls > button,
 .bulkActions button {
   display: inline-flex;
 }
@@ -950,12 +935,6 @@
      and the appearance picker needs the width. */
   .tabGroupHeader {
     padding-inline-start: 8px;
-  }
-
-  .selectionControls label {
-    align-items: stretch;
-    flex-direction: column;
-    inline-size: 100%;
   }
 
   .selectionControls .compactSelect {
