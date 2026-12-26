@@ -425,6 +425,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
+import { usePanelArrowNavigation } from '../../composables/usePanelArrowNavigation'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 import { YTNodes } from 'youtubei.js'
 
@@ -500,7 +501,7 @@ import {
 import { parseInRequestLanguage, parseYouTubeDate } from '../../helpers/youtube-text'
 import { resolveChannelId } from '../../helpers/channels'
 import { isHistoryEntryWatched } from '../../helpers/history'
-import { useIncognitoTab, useTabAvatar, useTabContext, useTabTitle } from '../../tabs/TabContext'
+import { useIncognitoTab, useTabAvatar, useTabTitle } from '../../tabs/TabContext'
 import { reportLoadedPageTitle } from '../../helpers/loadedPageTitles'
 import { setChannelShortsNavigationContext } from '../../helpers/player/shorts'
 import { rememberChannelInfo } from '../../helpers/channel-preferences'
@@ -532,7 +533,6 @@ const isOwnRoute = useOwnRoute(route)
 const router = useRouter()
 const setTabTitle = useTabTitle()
 const setTabAvatar = useTabAvatar()
-const { isTabPresented } = useTabContext()
 const isIncognitoTab = useIncognitoTab()
 
 // Full paths of routes this view is replacing itself, so the route watcher doesn't reload the channel for them.
@@ -1030,7 +1030,6 @@ function loadChannelRoute() {
 }
 
 onMounted(async () => {
-  document.addEventListener('keydown', handlePanelTabNavigation)
   connectionEvents.addEventListener('change', showSavedChannelWhileWaiting)
   connectionEvents.addEventListener('waiting', showSavedChannelWhileWaiting)
 
@@ -1065,7 +1064,6 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('keydown', handlePanelTabNavigation)
   connectionEvents.removeEventListener('change', showSavedChannelWhileWaiting)
   connectionEvents.removeEventListener('waiting', showSavedChannelWhileWaiting)
   // Leaving for another view stops the route watcher, so invalidate pending
@@ -3318,40 +3316,7 @@ async function replaceTabRoute(tab) {
   }
 }
 
-/**
- * @param {KeyboardEvent} event
- */
-function handlePanelTabNavigation(event) {
-  // The TV layout's remote moves the focus left and right, such as to its rail.
-  if (store.getters.getTvLayout) return
-  // Tiles in the panel take the arrow keys while another tile lies that way.
-  if (
-    event.defaultPrevented ||
-    (isTabPresented && !isTabPresented.value) ||
-    event.altKey ||
-    (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
-  ) {
-    return
-  }
-
-  const target = event.target
-  const isDocumentTarget = target === document.body || target === document.documentElement
-  const isPanelTarget = target instanceof Element && target.closest('[role="tabpanel"]') !== null
-  const isPointerFocusedAppTab =
-    store.getters.getOutlinesHidden &&
-    target instanceof Element &&
-    target.closest('.tab[data-tab-id]') !== null
-
-  if (!isDocumentTarget && !isPanelTarget && !isPointerFocusedAppTab) {
-    return
-  }
-
-  if (target instanceof HTMLElement && (
-    target.matches('input, textarea, select') || target.isContentEditable
-  )) {
-    return
-  }
-
+usePanelArrowNavigation('[role="tabpanel"]', event => {
   const visibleTabs = tabInfoValues.value
   const currentIndex = visibleTabs.indexOf(currentTab.value)
 
@@ -3364,7 +3329,7 @@ function handlePanelTabNavigation(event) {
 
   event.preventDefault()
   handleTabChange(visibleTabs[nextIndex], false)
-}
+})
 
 // Channel index, see src/channelIndex.js
 

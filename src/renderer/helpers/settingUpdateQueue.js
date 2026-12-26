@@ -182,6 +182,18 @@ export function createSettingWriteTracker(readSaved) {
       if (entry) entry.apply = apply
     },
 
+    /**
+     * Records that a write of `settingId` failed, so `apply` receives the saved
+     * value after the writes finish. An earlier write can have been saved
+     * without showing because of the failed one.
+     * @param {string} settingId
+     * @param {(saved: unknown) => void} apply
+     */
+    failed(settingId, apply) {
+      const entry = writes.get(settingId)
+      if (entry) entry.apply ??= apply
+    },
+
     /** A promise for the writes in flight, or `null` if there are none */
     settled: () => running.size > 0 ? Promise.allSettled(running) : null,
   }

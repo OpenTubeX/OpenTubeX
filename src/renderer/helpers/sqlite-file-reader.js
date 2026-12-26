@@ -29,25 +29,9 @@ export function parseColumnNames(sql) {
   /** @type {string | null} */
   let quote = null
   let current = ''
-  // SQLite keeps the statement as written, comments included
-  /** @type {'--' | '/*' | null} */
-  let comment = null
-  for (let position = 0; position < body.length; position++) {
-    const char = body[position]
-    if (comment !== null) {
-      if (comment === '--' ? char === '\n' : body.startsWith('*/', position)) {
-        if (comment === '/*') position++
-        comment = null
-      }
-      continue
-    }
+  for (const char of body) {
     if (quote !== null) {
       if (char === quote) quote = null
-    } else if (body.startsWith('--', position) || body.startsWith('/*', position)) {
-      comment = /** @type {'--' | '/*'} */ (body.slice(position, position + 2))
-      position++
-      current += ' '
-      continue
     } else if (char === '"' || char === '`' || char === '\'') {
       quote = char
     } else if (char === '[') {
@@ -76,14 +60,7 @@ export function parseColumnNames(sql) {
     const name = match[1]?.replaceAll('""', '"') ?? match[2]?.replaceAll('``', '`') ?? match[3] ?? match[4]?.replaceAll('\'\'', '\'') ?? bare
     const integer = /^integer(?:\s|$)/i.test(match[6])
     // An INTEGER PRIMARY KEY column stores the row ID instead of a value
-    columns.push({
-      name,
-      integer,
-      rowId: integer && /\bprimary\s+key\b(?!\s+desc)/i.test(match[6]),
-      defaultValue: parseDefaultValue(match[6]),
-      // Records leave out virtual generated columns
-      virtual: isVirtualGenerated(match[6]),
-    })
+    columns.push({ name, integer, rowId: integer && /\bprimary\s+key\b(?!\s+desc)/i.test(match[6]) })
   }
   // So does an INTEGER column that a table constraint makes the only primary key column
   for (const constraint of definitions.slice(index)) {
@@ -92,86 +69,7 @@ export function parseColumnNames(sql) {
     const column = columns.find(({ name }) => name.toLowerCase() === key)
     if (column?.integer) column.rowId = true
   }
-  return columns.map(({ name, rowId, defaultValue, virtual }) => ({
-    name,
-    rowId,
-    ...(defaultValue !== null && { defaultValue }),
-    ...(virtual && { virtual }),
-  }))
-}
-
-/**
- * Whether a column definition makes a virtual generated column, ignoring
- * quoted text such as `DEFAULT 'saved as (copy)'`.
- * @param {string} definition the column definition after its name
- */
-function isVirtualGenerated(definition) {
-  const unquoted = blankQuotedText(definition)
-  return /(?:^|\s)(?:generated\s+always\s+)?as\s*\(/i.test(unquoted) && !/\)\s*stored\b/i.test(unquoted)
-}
-
-/**
- * The literal value of a column definition's DEFAULT clause, which rows
- * written before ALTER TABLE added the column read as. ALTER TABLE accepts
- * only constant defaults; other expressions read as null.
- * @param {string} definition the column definition after its name
- * @returns {string | number | null}
- */
-function parseDefaultValue(definition) {
-  // The DEFAULT keyword outside quoted text, such as a CHECK constraint's string
-  const start = blankQuotedText(definition).search(/\bdefault\s/i)
-  if (start === -1) return null
-  const literal = definition.slice(start).match(/^default\s+(?:\(\s*)?('(?:[^']|'')*'|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|true|false)(?=\s*\)|\s|$)/i)?.[1]
-  if (literal === undefined) return null
-  if (literal.startsWith('\'')) return applyAffinity(literal.slice(1, -1).replaceAll('\'\'', '\''), definition)
-  if (/^true$/i.test(literal)) return applyAffinity(1, definition, '1')
-  if (/^false$/i.test(literal)) return applyAffinity(0, definition, '0')
-  return applyAffinity(Number(literal), definition, numericLiteralText(literal))
-}
-
-/**
- * The text that rows written before ALTER TABLE added a TEXT column read for
- * its numeric default: reals as written without a unary plus, such as `1e20`
- * or `7.0`, and integers without leading zeros.
- * @param {string} literal
- */
-function numericLiteralText(literal) {
-  const unsigned = literal.replace(/^\+/, '')
-  return /[.e]/i.test(literal) ? unsigned : BigInt(unsigned).toString()
-}
-
-// Text that NUMERIC, INTEGER and REAL columns store as a number
-// SQLite only skips ASCII whitespace around it, not U+00A0
-const DECIMAL_TEXT = /^[ \t\n\r\f\v]*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?[ \t\n\r\f\v]*$/i
-const COLUMN_CONSTRAINT = /^(?:constraint|primary|not|null|unique|check|default|collate|references|generated|as)\b/i
-
-/**
- * Converts a default to the column's type affinity, as SQLite does when it
- * stores the value. https://www.sqlite.org/datatype3.html#type_affinity
- * @param {string | number} value
- * @param {string} definition the column definition after its name
- * @param {string} [text] how SQLite writes a numeric value as text
- */
-function applyAffinity(value, definition, text = String(value)) {
-  // A column without a declared type starts with its first constraint and has BLOB affinity.
-  const type = COLUMN_CONSTRAINT.test(definition.trim())
-    ? ''
-    : definition.match(/^(.*?)(?=\s+(?:constraint|primary|not|null|unique|check|default|collate|references|generated|as)\b|$)/is)?.[1].toUpperCase() ?? ''
-  if (type.includes('INT') || (!/CHAR|CLOB|TEXT|BLOB/.test(type) && type !== '')) {
-    // INTEGER, REAL and NUMERIC affinity store decimal text as a number, but keep `0x10`
-    return typeof value === 'string' && DECIMAL_TEXT.test(value) ? Number(value) : value
-  }
-  if (/CHAR|CLOB|TEXT/.test(type)) return typeof value === 'string' ? value : text
-  return value
-}
-
-/**
- * Replaces quoted strings and identifiers with spaces of the same length, so
- * keywords inside them are not found.
- * @param {string} definition
- */
-function blankQuotedText(definition) {
-  return definition.replaceAll(/'(?:[^']|'')*'|"(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]/g, quoted => ' '.repeat(quoted.length))
+  return columns.map(({ name, rowId }) => ({ name, rowId }))
 }
 
 /**
@@ -312,7 +210,7 @@ export function openSqliteDatabase(bytes) {
     return rows
   }
 
-  /** @type {Map<string, { rootPage: number, columns: ReturnType<typeof parseColumnNames> }>} */
+  /** @type {Map<string, { rootPage: number, columns: { name: string, rowId: boolean }[] }>} */
   const tables = new Map()
   for (const { values: [type, name, , rootPage, sql] } of readTableTree(1)) {
     if (type === 'table' && typeof name === 'string' && typeof rootPage === 'number' && rootPage > 0 && typeof sql === 'string') {
@@ -325,23 +223,16 @@ export function openSqliteDatabase(bytes) {
     hasTable: name => tables.has(name.toLowerCase()),
     /**
      * The rows of a table in row ID order. Columns that were added after a
-     * row was written read as their literal default or null, and virtual
-     * generated columns as null.
+     * row was written read as null.
      * @param {string} name
      * @returns {Record<string, unknown>[]}
      */
     rows(name) {
       const table = tables.get(name.toLowerCase())
       if (table === undefined) return []
-      return readTableTree(table.rootPage).map(({ rowId, values }) => {
-        let index = 0
-        return Object.fromEntries(table.columns.map((column) => {
-          if (column.virtual) return [column.name, null]
-          const value = index < values.length ? values[index] : column.defaultValue ?? null
-          index++
-          return [column.name, column.rowId ? rowId : value]
-        }))
-      })
+      return readTableTree(table.rootPage).map(({ rowId, values }) => Object.fromEntries(
+        table.columns.map((column, index) => [column.name, column.rowId ? rowId : values[index] ?? null])
+      ))
     },
   }
 }

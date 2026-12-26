@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { AUTOMATIC_NUMBER_LIMITS, automaticNumber } from '../../src/ytDlpArguments.js'
 import { isVideoId } from '../../src/sharedUtils.js'
+import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from '../../src/renderer/helpers/downloadTemplates.js'
 import { loadModule } from '../helpers/load-module.mjs'
 
 const channelId = 'UCabcdefghijklmnopqrstuv'
@@ -16,7 +17,9 @@ async function authorize(templateOptions, rule = {}) {
   const { authorizeAutomaticDownload } = await loadModule('src/main/ytDlpAutomaticDownloads.js', {
     AUTOMATIC_NUMBER_LIMITS,
     automaticNumber,
+    getDownloadTemplateOptions,
     isVideoId,
+    parseCustomDownloadTemplates,
     readSetting: async key => settingValues[key],
   }, { shallow: true, reuse: true })
   return authorizeAutomaticDownload({

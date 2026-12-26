@@ -133,8 +133,6 @@ for (const currentSettings of [false, true]) {
       useVerticalTabBar: true,
       showSubscriptionRefreshToast: false,
       hideLiveChat: true,
-      moveDownloadsToQuickSettings: false,
-      hideAiVideoSummaries: true,
       hideHome: true,
       hidePopularVideos: true,
       hideTrendingVideos: true,
@@ -146,8 +144,6 @@ for (const currentSettings of [false, true]) {
       tabBarPosition: 'right',
       showProgressBarToast: true,
       hideLiveChatReplay: false,
-      moveDownloadsToAppHeader: false,
-      aiVideoSummaryMode: 'expanded',
       navigationItems: ['history'],
       autoPictureInPictureTriggers: ['minimize'],
       keepPlayerVisibleOnScroll: true,
@@ -169,16 +165,14 @@ for (const currentSettings of [false, true]) {
           tabBarPosition: 'left',
           showProgressBarToast: false,
           hideLiveChatReplay: true,
-          moveDownloadsToAppHeader: true,
-          aiVideoSummaryMode: 'hide',
           navigationItems: ['subscriptions', 'userplaylists', 'history', 'subscribedchannels', 'stats', 'twitch', 'notes'],
           autoPictureInPictureTriggers: ['tab', 'minimize'],
           keepPlayerVisibleOnScroll: false,
           playlistThumbnailSize: 240,
         }
     for (const [key, value] of Object.entries(expected)) assert.deepEqual(backup.data.settings[key], value, key)
-    for (const key of ['hideHome', 'hidePopularVideos', 'hideTrendingVideos', 'useVerticalTabBar', 'showSubscriptionRefreshToast', 'moveDownloadsToQuickSettings',
-      'hideAiVideoSummaries', 'autoPictureInPictureMode', 'autoPictureInPictureOnTabChange', 'scrollMiniPlayerEnabled',
+    for (const key of ['hideHome', 'hidePopularVideos', 'hideTrendingVideos', 'useVerticalTabBar', 'showSubscriptionRefreshToast',
+      'autoPictureInPictureMode', 'autoPictureInPictureOnTabChange', 'scrollMiniPlayerEnabled',
       'scrollPlayerMode']) {
       assert.equal(Object.hasOwn(backup.data.settings, key), false, key)
     }

@@ -8,7 +8,6 @@
       showPasswordToggle: inputType === 'password',
       numberInput: inputType === 'number',
       floatingLabel: labelVisible,
-      hasValue: inputDataPresent,
       hasHighlights: highlightSegments !== null,
       hasSupportingText: supportingText !== '',
       invalid,
@@ -87,7 +86,7 @@
           <label
             :for="id"
             class="selectLabel"
-            :class="{ disabled, hasIcon: icon !== null }"
+            :class="{ disabled }"
           >
             <FtIcon
               v-if="icon !== null"
@@ -166,8 +165,7 @@
         v-if="showActionButton"
         class="inputAction"
         :class="{
-          enabled: !disabled && (inputDataPresent || allowActionButtonWhenEmpty),
-          withLabel: labelVisible
+          enabled: !disabled && (inputDataPresent || allowActionButtonWhenEmpty)
         }"
         :disabled="disabled"
         :aria-label="actionButtonLabel"
@@ -342,7 +340,7 @@ const props = defineProps({
   variant: {
     type: String,
     default: 'outlined',
-    validator: value => ['filled', 'outlined', 'rounded'].includes(value)
+    validator: value => ['outlined', 'rounded'].includes(value)
   },
   inputType: {
     type: String,
@@ -734,12 +732,11 @@ const inputTextStyle = computed(() => {
   if (!props.isSearch) return null
 
   const offset = getInputTextAscentOffset(inputDataDisplayed.value)
-  const paddingStart = labelVisible.value ? 20 : (45 - 20) / 2
-  const paddingEnd = labelVisible.value ? 5 : (45 - 20) / 2
+  const padding = (45 - 20) / 2
 
   return {
-    '--search-input-padding-block-start': `${paddingStart - offset}px`,
-    '--search-input-padding-block-end': `${paddingEnd + offset}px`
+    '--search-input-padding-block-start': `${padding - offset}px`,
+    '--search-input-padding-block-end': `${padding + offset}px`
   }
 })
 
@@ -948,8 +945,7 @@ async function handleActionIconChange() {
     }
 
     if (props.forceActionButtonIconName === null) {
-      if (isYoutubeLink || (props.externalMediaNavigation && supportsYtDlp &&
-        shouldOpenExternalMediaUrl(inputText, store.getters.getCurrentInvidiousInstanceUrl))) {
+      if (isYoutubeLink) {
         // Go to URL (i.e. Video/Playlist/Channel
         actionButtonIconName.value = ['fas', 'arrow-right']
       } else {

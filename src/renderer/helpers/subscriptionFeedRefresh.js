@@ -1,23 +1,13 @@
 import store from '../store/index'
 import {
   getSubscriptionRefreshCancelCount,
-  refreshSubscriptionLiveFromRemote,
-  refreshSubscriptionPostsFromRemote,
-  refreshSubscriptionShortsFromRemote,
-  refreshSubscriptionVideosFromRemote,
+  refreshSubscriptionFeedFromRemote,
   withSharedChannelRequests
 } from './subscriptions'
 import { withAndroidSubscriptionRefreshBatch } from './androidSubscriptionRefresh'
 import { getEnabledSubscriptionFeedSources } from './newSubscriptionFeed'
 
 /** @typedef {'videos' | 'shorts' | 'live' | 'posts'} SubscriptionFeedCategory */
-
-const REFRESHERS = {
-  videos: refreshSubscriptionVideosFromRemote,
-  shorts: refreshSubscriptionShortsFromRemote,
-  live: refreshSubscriptionLiveFromRemote,
-  posts: refreshSubscriptionPostsFromRemote
-}
 
 /**
  * Refreshes the feeds one after another, sharing the channels' uploads, and
@@ -36,7 +26,7 @@ export async function refreshSubscriptionFeeds(categories, options, onRefreshed)
         break
       }
 
-      const result = await REFRESHERS[category](options)
+      const result = await refreshSubscriptionFeedFromRemote(category, options)
       onRefreshed?.(category, result)
     }
   }), { title: options.t('Subscriptions.Subscriptions'), cancelLabel: options.t('Feed.Cancel Refresh') })
@@ -62,7 +52,7 @@ export function startSubscriptionFeedRefresh(category, options) {
         .map(feed => feed.category)
         .filter(feed => feed !== category && together.includes(feed))
   if (otherFeeds.length === 0) {
-    const result = REFRESHERS[category](options)
+    const result = refreshSubscriptionFeedFromRemote(category, options)
     return { result, refreshes: result }
   }
 

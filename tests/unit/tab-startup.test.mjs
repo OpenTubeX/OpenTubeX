@@ -40,7 +40,7 @@ function createManager(t, sessionId, windowId = 1) {
   window.isDestroyed = () => false
   window.isMaximized = () => false
   window.isFullScreen = () => false
-  const manager = new TabManager(window, 'app://bundle/index.html', undefined, sessionId)
+  const manager = new TabManager(window, 'app://bundle/index.html', sessionId)
   manager.previews.previewsEnabled = false
   t.after(() => {
     window.isDestroyed = () => true

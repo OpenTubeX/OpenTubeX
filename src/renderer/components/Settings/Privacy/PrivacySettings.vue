@@ -9,22 +9,13 @@
         :title="$t('Settings.Privacy Settings.Remember History')"
         :icon="['fas', 'clock-rotate-left']"
       />
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="rememberHistory"
+        setting="watchedProgressSavingMode"
         :tooltip="$t('Settings.Privacy Settings.Watched Progress Saving Mode.Tooltip')"
         :title="$t('Settings.Privacy Settings.Save Watched Progress')"
         :icon="['fas', 'bars-progress']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="$t('Settings.Privacy Settings.Save Watched Progress')"
-          :value="watchedProgressSavingMode"
-          setting-key="watchedProgressSavingMode"
-          :select-names="watchedProgressSavingModeNames"
-          :select-values="WATCHED_PROGRESS_SAVING_MODE_VALUES"
-          @change="watchedProgressSavingMode = $event"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingSwitchRow
         v-if="rememberHistory"
         setting="saveVideoHistoryWithLastViewedPlaylist"
@@ -37,21 +28,14 @@
         :title="$t('Settings.Privacy Settings.Enable Watch Statistics')"
         :icon="['fas', 'chart-line']"
       />
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="rememberHistory && enableWatchStats"
+        setting="statsWeekStartsOn"
         :title="$t('Settings.Privacy Settings.Week Starts On')"
         :icon="['fas', 'calendar-days']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="$t('Settings.Privacy Settings.Week Starts On')"
-          :value="store.getters.getStatsWeekStartsOn"
-          setting-key="statsWeekStartsOn"
-          :select-names="weekStartNames"
-          :select-values="WEEK_START_VALUES"
-          @change="store.dispatch('updateStatsWeekStartsOn', $event)"
-        />
-      </FtSettingsRow>
+        :select-names="weekStartNames"
+        :select-values="WEEK_START_VALUES"
+      />
       <FtSettingSwitchRow
         setting="rememberSearchHistory"
         :title="$t('Settings.Privacy Settings.Remember Search History')"
@@ -69,22 +53,13 @@
         :title="$t('Settings.General Settings.Remember Tab Navigation History')"
         :icon="['fas', 'tab-history']"
       />
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="externalLinkHandling"
         :tooltip="$t('Tooltips.General Settings.External Link Handling')"
         :title="$t('Settings.General Settings.External Link Handling.External Link Handling')"
         :icon="['fas', 'up-right-from-square']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="$t('Settings.General Settings.External Link Handling.External Link Handling')"
-          :value="externalLinkHandling"
-          setting-key="externalLinkHandling"
-          :select-names="externalLinkHandlingNames"
-          :select-values="EXTERNAL_LINK_HANDLING_VALUES"
-          :option-icons="[['fas', 'arrow-up-right-from-square'], ['fas', 'circle-question'], ['fas', 'ban']]"
-          @change="externalLinkHandling = $event"
-        />
-      </FtSettingsRow>
+        :option-icons="[['fas', 'arrow-up-right-from-square'], ['fas', 'circle-question'], ['fas', 'ban']]"
+      />
       <FtSettingSwitchRow
         setting="internetConnectivityChecks"
         :description="$t('Settings.Privacy Settings.Internet Connectivity Checks Tooltip')"
@@ -166,8 +141,7 @@ import { useI18n } from 'vue-i18n'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtInput from '../../FtInput/FtInput.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
@@ -263,25 +237,6 @@ async function saveRetention(kind) {
     icon: ['fas', 'check']
   })
 }
-
-const EXTERNAL_LINK_HANDLING_VALUES = ['', 'openLinkAfterPrompt', 'doNothing']
-
-const externalLinkHandlingNames = computed(() => [
-  t('Settings.General Settings.External Link Handling.Open Link'),
-  t('Settings.General Settings.External Link Handling.Ask Before Opening Link'),
-  t('Settings.General Settings.External Link Handling.No Action')
-])
-
-const externalLinkHandling = useSetting('externalLinkHandling')
-
-const WATCHED_PROGRESS_SAVING_MODE_VALUES = ['auto', 'semi-auto', 'never']
-const watchedProgressSavingModeNames = computed(() => [
-  t('Settings.Privacy Settings.Watched Progress Saving Mode.Modes.Auto'),
-  t('Settings.Privacy Settings.Watched Progress Saving Mode.Modes.Semi-auto'),
-  t('Settings.Privacy Settings.Watched Progress Saving Mode.Modes.Never')
-])
-
-const watchedProgressSavingMode = useSetting('watchedProgressSavingMode')
 
 // Playlists that remove watched videos use the threshold even without history,
 // unless they have their own

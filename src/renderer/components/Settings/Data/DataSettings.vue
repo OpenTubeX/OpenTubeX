@@ -7,7 +7,7 @@
     <div class="dataHighlights">
       <section class="dataHighlight">
         <span
-          class="dataIcon"
+          class="settingsIconTile dataIcon"
           aria-hidden="true"
         >
           <FtIcon :icon="['fas', 'box-archive']" />
@@ -36,7 +36,7 @@
       </section>
       <section class="dataHighlight">
         <span
-          class="dataIcon"
+          class="settingsIconTile dataIcon"
           aria-hidden="true"
         >
           <FtIcon :icon="['fab', 'youtube']" />
@@ -65,7 +65,7 @@
         class="dataItem"
       >
         <span
-          class="dataIcon"
+          class="settingsIconTile dataIcon"
           aria-hidden="true"
         >
           <FtIcon :icon="item.icon" />
@@ -214,19 +214,9 @@
       </div>
     </FtSettingsSubpage>
     <ExportTypePrompt
-      v-if="showExportSubscriptionsPrompt"
-      :options="subscriptionsExportOptions"
-      @select="exportSubscriptions"
-    />
-    <ExportTypePrompt
-      v-if="showExportWatchHistoryPrompt"
-      :options="historyExportOptions"
-      @select="exportWatchHistory"
-    />
-    <ExportTypePrompt
-      v-if="showExportSearchHistoryPrompt"
-      :options="historyExportOptions"
-      @select="exportSearchHistory"
+      v-if="exportOptions !== null"
+      :options="exportOptions"
+      @select="runExport"
     />
   </FtSettingsSection>
   <ScheduledBackupSettings v-if="USING_ELECTRON && !importOnly" />
@@ -325,7 +315,7 @@ const dataItems = computed(() => [{
   importLabel: t('Settings.Data Settings.Import Subscriptions'),
   exportLabel: t('Settings.Data Settings.Export Subscriptions'),
   import: importSubscriptions,
-  export: () => { showExportSubscriptionsPrompt.value = true },
+  export: () => { exportOptions.value = subscriptionsExportOptions.value },
 }, {
   id: 'history',
   icon: ['fas', 'clock-rotate-left'],
@@ -334,7 +324,7 @@ const dataItems = computed(() => [{
   importLabel: t('Settings.Data Settings.Import History'),
   exportLabel: t('Settings.Data Settings.Export History'),
   import: importWatchHistory,
-  export: () => { showExportWatchHistoryPrompt.value = true },
+  export: () => { exportOptions.value = getHistoryExportOptions(exportFreeTubeWatchHistory, exportYouTubeWatchHistory) },
 }, {
   id: 'playlists',
   icon: ['fas', 'list'],
@@ -352,7 +342,7 @@ const dataItems = computed(() => [{
   importLabel: t('Settings.Data Settings.Import search history'),
   exportLabel: t('Settings.Data Settings.Export search history'),
   import: importSearchHistory,
-  export: () => { showExportSearchHistoryPrompt.value = true },
+  export: () => { exportOptions.value = getHistoryExportOptions(exportFreeTubeSearchHistory, exportYouTubeSearchHistory) },
 }, {
   id: 'settings',
   icon: ['fas', 'sliders'],
@@ -600,7 +590,7 @@ async function importNewPipeBackup() {
   const data = backupData.value
   const scope = getDataScope()
   try {
-    if (selected.has('subscriptions')) await runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(data.subscriptions))
+    if (selected.has('subscriptions')) await importSubscriptionChannels(data.subscriptions)
     if (selected.has('history')) {
       checkImportScope(scope)
       await runImport('history', importResult(data.history), NEWPIPE_HISTORY_RULE)
@@ -650,10 +640,10 @@ async function importUnifiedBackup() {
         return
       }
     }
-    const compaction = await compactAllDatastores().catch(() => false)
+    const compacted = await compactAllDatastores().catch(() => false)
     closeBackupImport()
     showToast({ message: t('Settings.Data Settings.Backup imported'), icon: ['fas', 'check'] })
-    if (compaction !== true && (!Array.isArray(compaction) || compaction.some(result => result.status === 'rejected'))) {
+    if (!compacted) {
       showToast({ message: t('Settings.Storage Settings.Cleanup Failed'), icon: ['fas', 'circle-exclamation'] })
     }
   } catch (error) {
@@ -993,13 +983,25 @@ const subscriptionsExportOptions = computed(() => {
   const exportYouTube = t('Settings.Data Settings.Export YouTube')
 
   return [
-    { label: `${exportFreeTube} (.db)`, value: 'freetube', icon: ['fas', 'database'] },
-    { label: `${exportYouTube} (.csv)`, value: 'youtubenew', icon: ['fab', 'youtube'] },
-    { label: `${exportYouTube} (.json)`, value: 'youtube', icon: ['fab', 'youtube'] },
-    { label: `${exportYouTube} (.opml)`, value: 'youtubeold', icon: ['fab', 'youtube'] },
-    { label: `${t('Settings.Data Settings.Export NewPipe')} (.json)`, value: 'newpipe', icon: ['fas', 'file-export'] }
+    { label: `${exportFreeTube} (.db)`, value: exportFreeTubeSubscriptions, icon: ['fas', 'database'] },
+    { label: `${exportYouTube} (.csv)`, value: exportCsvYouTubeSubscriptions, icon: ['fab', 'youtube'] },
+    { label: `${exportYouTube} (.json)`, value: exportYouTubeSubscriptions, icon: ['fab', 'youtube'] },
+    { label: `${exportYouTube} (.opml)`, value: exportOpmlYouTubeSubscriptions, icon: ['fab', 'youtube'] },
+    { label: `${t('Settings.Data Settings.Export NewPipe')} (.json)`, value: exportNewPipeSubscriptions, icon: ['fas', 'file-export'] }
   ]
 })
+
+/**
+ * The file types that the open export prompt offers, or null while it is closed
+ * @type {import('vue').ShallowRef<{ label: string, value: () => void, icon: string[] }[] | null>}
+ */
+const exportOptions = shallowRef(null)
+
+/** @param {(() => void) | null} exportData the export of the chosen file type */
+function runExport(exportData) {
+  exportOptions.value = null
+  exportData?.()
+}
 
 const profileList = computed(() => store.getters.getProfileList)
 // Imports and exports use the active profile's data: a separate profile's own
@@ -1025,7 +1027,8 @@ async function importSubscriptions() {
 
   try {
     if (filename.endsWith('.zip')) {
-      await importNewPipeBackupSubscriptions(file)
+      const subscriptions = await readNewPipeBackupSection(file, 'subscriptions')
+      if (subscriptions !== null) await importSubscriptionChannels(subscriptions)
       return
     }
     // Mobile pickers let users select any file
@@ -1055,11 +1058,8 @@ async function importSubscriptions() {
       const subscriptionFormat = detectSubscriptionJsonFormat(jsonContent)
 
       switch (subscriptionFormat) {
-        case 'libretube-backup':
-          await importLibreTubeSubscriptions(getLibreTubeSubscriptions(jsonContent))
-          break
-        case 'libretube-freetube':
-          await importLibreTubeSubscriptions(jsonContent.subscriptions)
+        case 'libretube':
+          await importSubscriptionChannels(convertLibreTubeSubscriptions(getLibreTubeSubscriptions(jsonContent)))
           break
         case 'newpipe':
           await importNewPipeSubscriptions(jsonContent)
@@ -1076,27 +1076,6 @@ async function importSubscriptions() {
     }
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
-  }
-}
-
-/**
- * @param {(progressOperation: ReturnType<typeof startProgressBarOperation>) => Promise<void> | void} importSubscriptions
- */
-function runWithDataImportProgress(importSubscriptions) {
-  const progressOperation = startProgressBarOperation(store, {
-    icon: ['fas', 'arrows-rotate'],
-    message: '',
-    percentage: 0,
-  })
-  try {
-    const result = importSubscriptions(progressOperation)
-    if (result instanceof Promise) {
-      return result.finally(() => progressOperation.finish())
-    }
-    progressOperation.finish()
-  } catch (error) {
-    progressOperation.finish()
-    throw error
   }
 }
 
@@ -1308,7 +1287,7 @@ function importYouTubeSubscriptions(filename, content) {
     return
   }
 
-  return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
+  return importSubscriptionChannels(subscriptions)
 }
 
 /**
@@ -1328,15 +1307,24 @@ function importOpmlYouTubeSubscriptions(data) {
   }
   // Podcast apps such as AntennaPod export their podcasts' feeds, which the RSS feed settings follow
   const feedsSkipped = supportsYtDlp && otherFeedCount > 0 ? t('Settings.Data Settings.Feeds Skipped') : null
-  return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions, feedsSkipped))
+  return importSubscriptionChannels(subscriptions, feedsSkipped)
 }
 
 /**
- * @param {object[]} libreTubeSubscriptions
+ * Adds channels like `addSubscriptionsToPrimaryProfile`, with a progress bar.
+ * @param {Parameters<typeof addSubscriptionsToPrimaryProfile>} args
  */
-function importLibreTubeSubscriptions(libreTubeSubscriptions) {
-  const subscriptions = convertLibreTubeSubscriptions(libreTubeSubscriptions)
-  return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
+async function importSubscriptionChannels(...args) {
+  const progressOperation = startProgressBarOperation(store, {
+    icon: ['fas', 'arrows-rotate'],
+    message: '',
+    percentage: 0,
+  })
+  try {
+    await addSubscriptionsToPrimaryProfile(...args)
+  } finally {
+    progressOperation.finish()
+  }
 }
 
 /**
@@ -1399,52 +1387,12 @@ function importNewPipeSubscriptions(newPipeData) {
     })
     .filter(subscription => subscription !== null)
 
-  return runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
-}
-
-/**
- * @param {File} file
- */
-async function importNewPipeBackupSubscriptions(file) {
-  const subscriptions = await readNewPipeBackupSection(file, 'subscriptions')
-  if (subscriptions === null) return
-  await runWithDataImportProgress(() => addSubscriptionsToPrimaryProfile(subscriptions))
+  return importSubscriptionChannels(subscriptions)
 }
 
 // #endregion subscriptions import
 
 // #region subscriptions export
-
-const showExportSubscriptionsPrompt = ref(false)
-
-/**
- * @param {'freetube' | 'youtubenew' | 'youtube' | 'youtubeold' | 'newpipe' | null} option
- */
-function exportSubscriptions(option) {
-  showExportSubscriptionsPrompt.value = false
-
-  if (option === null) {
-    return
-  }
-
-  switch (option) {
-    case 'freetube':
-      exportFreeTubeSubscriptions()
-      break
-    case 'youtubenew':
-      exportCsvYouTubeSubscriptions()
-      break
-    case 'youtube':
-      exportYouTubeSubscriptions()
-      break
-    case 'youtubeold':
-      exportOpmlYouTubeSubscriptions()
-      break
-    case 'newpipe':
-      exportNewPipeSubscriptions()
-      break
-  }
-}
 
 async function exportFreeTubeSubscriptions() {
   const subscriptionsDb = dataScopeProfiles.value.map((profile) => {
@@ -1599,10 +1547,12 @@ async function exportNewPipeSubscriptions() {
 
 // #endregion subscriptions export
 
-const historyExportOptions = computed(() => [
-  { label: `${t('Settings.Data Settings.Export OpenTubeX')} (.db)`, value: 'freetube', icon: ['fas', 'database'] },
-  { label: `${t('Settings.Data Settings.Export YouTube')} (.json)`, value: 'youtube', icon: ['fab', 'youtube'] }
-])
+function getHistoryExportOptions(exportFreeTube, exportYouTube) {
+  return [
+    { label: `${t('Settings.Data Settings.Export OpenTubeX')} (.db)`, value: exportFreeTube, icon: ['fas', 'database'] },
+    { label: `${t('Settings.Data Settings.Export YouTube')} (.json)`, value: exportYouTube, icon: ['fab', 'youtube'] }
+  ]
+}
 
 // #region watch history
 
@@ -1632,24 +1582,6 @@ async function importWatchHistory() {
     await importDetectedFormat('history', file)
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
-  }
-}
-
-const showExportWatchHistoryPrompt = ref(false)
-
-/**
- * @param {'freetube' | 'youtube' | null} option
- */
-async function exportWatchHistory(option) {
-  showExportWatchHistoryPrompt.value = false
-
-  switch (option) {
-    case 'freetube':
-      exportFreeTubeWatchHistory()
-      break
-    case 'youtube':
-      exportYouTubeWatchHistory()
-      break
   }
 }
 
@@ -1724,10 +1656,11 @@ async function importExternalPlaylist(playlist, videoKey = video => `${video.vid
   } else {
     const videos = deepCopy(existing.videos)
     const known = new Set(videos.map(videoKey))
+    const now = Date.now()
     for (const video of playlist.videos) {
       const key = videoKey(video)
       if (!known.has(key)) {
-        processToBeAddedPlaylistVideo(video)
+        processToBeAddedPlaylistVideo(video, now)
         videos.push(video)
         known.add(key)
       }
@@ -1908,10 +1841,8 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     'videos',
   ]
 
-  const optionalKeys = [
-    '_id',
-    'description',
-    'createdAt',
+  /** Options that also replace those of a playlist that exists already */
+  const optionKeys = [
     'customThumbnail',
     'addVideosToTop',
     'shuffleByDefault',
@@ -1922,8 +1853,9 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     'sortOrder',
     'sourcePlaylistId',
     'addNewSourceVideos',
-    'sourceRead',
   ]
+
+  const optionalKeys = ['_id', 'description', 'createdAt', ...optionKeys, 'sourceRead']
 
   const BOOLEAN_PLAYLIST_KEYS = ['addVideosToTop', 'shuffleByDefault', 'removeWatchedVideos', 'audioOnly', 'musicMode', 'addNewSourceVideos']
 
@@ -1990,7 +1922,6 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
 
     const playlistObject = {}
     const videoIdToBeAddedSet = new Set()
-    let countRequiredKeysPresent = 0
 
     Object.keys(playlistData).forEach((key) => {
       if (!knownKeys.includes(key)) {
@@ -1999,20 +1930,13 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
         const videoArray = []
         // Media from other sites must be a plain web address, which the media page opens.
         normalizeImportedPlaylistVideos(playlistData.videos.filter(isRecord)).forEach((video) => {
-          const videoPropertyKeys = Object.keys(video)
-          const videoObjectHasAllRequiredKeys = requiredVideoKeys.every((k) => videoPropertyKeys.includes(k))
-
-          if (videoObjectHasAllRequiredKeys) {
+          if (requiredVideoKeys.every(k => Object.hasOwn(video, k))) {
             videoArray.push(video)
             videoIdToBeAddedSet.add(video.videoId)
           }
         })
 
         playlistObject.videos = videoArray
-
-        if (requiredKeys.includes(key)) {
-          countRequiredKeysPresent++
-        }
       } else if (key === 'sortOrder') {
         if (isPlaylistSortOrder(playlistData.sortOrder)) {
           playlistObject.sortOrder = playlistData.sortOrder
@@ -2028,15 +1952,11 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
       } else if (!ignoredKeys.includes(key)) {
         // Do nothing for keys to be ignored
         playlistObject[key] = BOOLEAN_PLAYLIST_KEYS.includes(key) ? playlistData[key] === true : playlistData[key]
-
-        if (requiredKeys.includes(key)) {
-          countRequiredKeysPresent++
-        }
       }
     })
 
     const allVideosSkipped = playlistData.videos.length > 0 && playlistObject.videos.length === 0
-    if (countRequiredKeysPresent !== requiredKeys.length || allVideosSkipped) {
+    if (!requiredKeys.every(k => Object.hasOwn(playlistObject, k)) || allVideosSkipped) {
       warn(t('Settings.Data Settings.Playlist insufficient data', { playlist: playlistData.playlistName }))
       return
     }
@@ -2075,6 +1995,7 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     const timeKey = video => JSON.stringify([video.videoId, 'time', video.timeAdded])
     const existingKeys = new Set(shouldAddDuplicateVideos ? playlistVideos.flatMap(video => [itemKey(video), timeKey(video)]) : [])
 
+    const now = Date.now()
     playlistObject.videos.forEach((video) => {
       const videoExists = shouldAddDuplicateVideos
         ? existingKeys.has(video.playlistItemId != null ? itemKey(video) : timeKey(video))
@@ -2082,7 +2003,7 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
 
       if (!videoExists) {
         // Keep original `timeAdded` value
-        processToBeAddedPlaylistVideo(video)
+        processToBeAddedPlaylistVideo(video, now)
         playlistVideos.push(video)
         if (shouldAddDuplicateVideos) existingKeys.add(itemKey(video)).add(timeKey(video))
         else existingVideoIdSet.add(video.videoId)
@@ -2101,16 +2022,7 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
       // Only these attributes would be updated (besides videos)
       playlistName: playlistObject.playlistName,
       description: playlistObject.description,
-      ...(Object.hasOwn(playlistObject, 'customThumbnail') ? { customThumbnail: playlistObject.customThumbnail } : {}),
-      ...(Object.hasOwn(playlistObject, 'addVideosToTop') ? { addVideosToTop: playlistObject.addVideosToTop } : {}),
-      ...(Object.hasOwn(playlistObject, 'shuffleByDefault') ? { shuffleByDefault: playlistObject.shuffleByDefault } : {}),
-      ...(Object.hasOwn(playlistObject, 'removeWatchedVideos') ? { removeWatchedVideos: playlistObject.removeWatchedVideos } : {}),
-      ...(Object.hasOwn(playlistObject, 'removeWatchedVideosThreshold') ? { removeWatchedVideosThreshold: playlistObject.removeWatchedVideosThreshold } : {}),
-      ...(Object.hasOwn(playlistObject, 'audioOnly') ? { audioOnly: playlistObject.audioOnly } : {}),
-      ...(Object.hasOwn(playlistObject, 'musicMode') ? { musicMode: playlistObject.musicMode } : {}),
-      ...(Object.hasOwn(playlistObject, 'sortOrder') ? { sortOrder: playlistObject.sortOrder } : {}),
-      ...(Object.hasOwn(playlistObject, 'sourcePlaylistId') ? { sourcePlaylistId: playlistObject.sourcePlaylistId } : {}),
-      ...(Object.hasOwn(playlistObject, 'addNewSourceVideos') ? { addNewSourceVideos: playlistObject.addNewSourceVideos } : {}),
+      ...Object.fromEntries(optionKeys.filter(key => Object.hasOwn(playlistObject, key)).map(key => [key, playlistObject[key]])),
       ...mergeSourceRead(existingPlaylist, playlistObject),
       videos: orderedVideos
     })
@@ -2181,24 +2093,6 @@ async function importSearchHistory() {
     await importDetectedFormat('searchHistory', file)
   } catch (error) {
     showToast({ message: `${t('Settings.Data Settings.Unable to read file')}: ${error}`, icon: ['fas', 'circle-exclamation'] })
-  }
-}
-
-const showExportSearchHistoryPrompt = ref(false)
-
-/**
- * @param {'freetube' | 'youtube' | null} option
- */
-async function exportSearchHistory(option) {
-  showExportSearchHistoryPrompt.value = false
-
-  switch (option) {
-    case 'freetube':
-      exportFreeTubeSearchHistory()
-      break
-    case 'youtube':
-      exportYouTubeSearchHistory()
-      break
   }
 }
 
@@ -2433,4 +2327,5 @@ async function exportSettings() {
 watch(() => backupBusy.value || takeoutBusy.value, busy => emit('busy', busy))
 </script>
 
+<style scoped src="../../FtSettingsRow/settingsIconTile.css" />
 <style scoped src="./DataSettings.css" />

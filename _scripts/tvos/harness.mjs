@@ -38,10 +38,9 @@ export function createTvosCore({
   const files = {
     read: name => fs.existsSync(filePath(name)) ? fs.readFileSync(filePath(name), 'utf8') : null,
     write: (name, contents) => fs.writeFileSync(filePath(name), contents),
-    append: (name, contents) => fs.appendFileSync(filePath(name), contents),
     remove: name => fs.rmSync(filePath(name), { force: true }),
   }
-  const plugins = createPlugins({ dataDirectory, fetch })
+  const plugins = createPlugins(dataDirectory)
   const { context, dispose } = createScriptContext({ bundle, files, plugins, log, fetch, staticDirectory: path.join(path.dirname(bundle), 'static') })
   return {
     context,
@@ -57,7 +56,7 @@ export function createTvosCore({
  * Runs a bundle in a new context with the app's host functions.
  * @param {object} options
  * @param {string} options.bundle
- * @param {{ read: (name: string) => string | null, write: (name: string, contents: string) => void, append: (name: string, contents: string) => void, remove: (name: string) => void }} options.files
+ * @param {{ read: (name: string) => string | null, write: (name: string, contents: string) => void, remove: (name: string) => void }} options.files
  * @param {Record<string, Record<string, Function>>} options.plugins
  * @param {(level: string, message: string) => void} options.log
  * @param {typeof globalThis.fetch} options.fetch
@@ -83,7 +82,7 @@ function createScriptContext({ bundle, files, plugins, log, fetch, staticDirecto
  * The host functions of the app, with Node.js. Tests of the runtime modules
  * use them without a context.
  * @param {object} options
- * @param {{ read: (name: string) => string | null, write: (name: string, contents: string) => void, append: (name: string, contents: string) => void, remove: (name: string) => void }} options.files
+ * @param {{ read: (name: string) => string | null, write: (name: string, contents: string) => void, remove: (name: string) => void }} options.files
  * @param {Record<string, Record<string, Function>>} [options.plugins]
  * @param {(level: string, message: string) => void} [options.log]
  * @param {typeof globalThis.fetch} [options.fetch]
@@ -130,7 +129,7 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
             headers: request.headers,
             body: body ? bytesOf(body) : undefined,
             redirect: request.redirect,
-            signal: controller.signal,
+            signal: AbortSignal.any([controller.signal, AbortSignal.timeout(request.timeout ?? 30000)]),
           })
           const bytes = new Uint8Array(await response.arrayBuffer())
           requests.delete(request.id)
@@ -143,14 +142,13 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
           })), toContextBytes(bytes))
         } catch (error) {
           requests.delete(request.id)
-          if (!controller.signal.aborted) callback(String(error?.cause ?? error), null, null)
+          if (!disposed) callback(String(error?.cause ?? error), null, null)
         }
       }
       send()
     },
     cancelRequest(id) {
       requests.get(id)?.abort()
-      requests.delete(id)
     },
     setTimer(milliseconds, callback) {
       const id = nextTimer++
@@ -190,20 +188,10 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
       decipher.setAuthTag(bytes.subarray(bytes.length - tagLength))
       return toContextBytes(Buffer.concat([decipher.update(bytes.subarray(0, bytes.length - tagLength)), decipher.final()]))
     },
-    transformCompression(format, compress, data) {
-      const input = bytesOf(data)
-      const output = format === 'gzip'
-        ? (compress ? zlib.gzipSync(input) : zlib.gunzipSync(input))
-        : format === 'deflate'
-          ? (compress ? zlib.deflateSync(input) : zlib.inflateSync(input))
-          : (compress ? zlib.deflateRawSync(input) : zlib.inflateRawSync(input))
-      return toContextBytes(output)
-    },
+    transformCompression: (compress, data) => toContextBytes((compress ? zlib.gzipSync : zlib.gunzipSync)(bytesOf(data))),
     readFile: name => files.read(name),
     writeFile: (name, contents) => files.write(name, contents),
-    appendFile: (name, contents) => files.append(name, contents),
     removeFile: name => files.remove(name),
-    fileExists: name => files.read(name) !== null,
     readResource(resource) {
       const file = path.join(staticDirectory, resource)
       return file.startsWith(staticDirectory + path.sep) && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null
@@ -228,10 +216,9 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
 
 /**
  * The native plugins of the app, see tvos/OpenTubeX/Core/NativePlugins.swift.
- * @param {{ dataDirectory: string, fetch: typeof globalThis.fetch }} options
+ * @param {string} dataDirectory
  */
-function createPlugins({ dataDirectory, fetch }) {
-  const requests = new Map()
+function createPlugins(dataDirectory) {
   const databases = new Map()
   const database = name => {
     if (typeof name !== 'string' || !/^[a-z0-9-]+$/.test(name)) throw new Error('Invalid library name')
@@ -271,37 +258,6 @@ function createPlugins({ dataDirectory, fetch }) {
         }),
       }),
     },
-    IOSHttp: {
-      async request({ requestId, url, method = 'GET', headers = {}, data, responseType, disableRedirects, connectTimeout = 30000 }) {
-        const controller = new AbortController()
-        requests.set(requestId, controller)
-        const timer = setTimeout(() => controller.abort(new Error('The request timed out.')), connectTimeout)
-        try {
-          const response = await fetch(url, {
-            method,
-            headers,
-            body: data,
-            redirect: disableRedirects ? 'manual' : 'follow',
-            signal: controller.signal,
-          })
-          const bytes = Buffer.from(await response.arrayBuffer())
-          return {
-            status: response.status,
-            headers: Object.fromEntries(response.headers),
-            url: response.url,
-            data: responseType === 'arraybuffer' || responseType === 'blob' ? bytes.toString('base64') : bytes.toString('utf8'),
-          }
-        } catch (error) {
-          throw new Error(controller.signal.aborted ? 'cancelled' : `Failed to fetch: ${error.cause ?? error}`, { cause: error })
-        } finally {
-          clearTimeout(timer)
-          requests.delete(requestId)
-        }
-      },
-      abort({ requestId }) {
-        requests.get(requestId)?.abort()
-      },
-    },
     LibraryDatabase: {
       execute({ name, statements, transaction = false }) {
         const db = database(name)
@@ -330,7 +286,6 @@ function createPlugins({ dataDirectory, fetch }) {
       },
     },
     dispose() {
-      for (const request of requests.values()) request.abort()
       for (const db of databases.values()) db.close()
     },
   }

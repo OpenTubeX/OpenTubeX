@@ -24,7 +24,7 @@
         <div class="titleContent">
           <div class="iconAndTitleText">
             <span
-              class="titleIcon"
+              class="categoryIcon titleIcon"
               aria-hidden="true"
             >
               <FtIcon :icon="settingsSection.icon" />
@@ -83,4 +83,5 @@ defineExpose({
 })
 </script>
 
+<style scoped src="./categoryIcon.css" />
 <style scoped src="./FtSettingsMenu.css" />

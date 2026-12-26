@@ -17,7 +17,7 @@ const exactTime = Date.parse('2026-10-18T20:00:00Z')
 
 async function fetchLiveTab(showScheduledLiveStreamsFirst, { activeRefresh = null, showExactPublishDates = false, cachedVideos = [], beforeParse = async () => {} } = {}) {
   const requests = []
-  const { getChannelLiveLocal } = await loadModule('src/renderer/helpers/subscriptions.js', {
+  const { getChannelUploadsLocal } = await loadModule('src/renderer/helpers/subscriptions.js', {
     activeRefresh,
     store: {
       getters: {
@@ -48,7 +48,7 @@ async function fetchLiveTab(showScheduledLiveStreamsFirst, { activeRefresh = nul
     waitUnlessAborted
   }, { shallow: true })
 
-  return { requests, result: getChannelLiveLocal({ id: CHANNEL_ID }, key => key, []) }
+  return { requests, result: getChannelUploadsLocal('live', { id: CHANNEL_ID }) }
 }
 
 test('adds RSS announcement dates to scheduled Local API live streams when they stay in place', async () => {

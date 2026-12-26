@@ -1,9 +1,4 @@
 .accountManagement {
-  background-color: var(--secondary-card-bg-color);
-  border-radius: var(--shape-corner-extra-large);
-  box-sizing: border-box;
-  margin-inline: auto;
-  max-inline-size: 64rem;
   padding: 1.25rem;
 }
 
@@ -15,49 +10,10 @@
   margin-block-end: 1.25rem;
 }
 
-.managementTitle {
-  align-items: center;
-  display: flex;
-  gap: 0.875rem;
-  min-inline-size: 0;
-}
-
-.managementIcon,
-.sessionDeviceIcon {
-  position: relative;
-  align-items: center;
-  display: inline-flex;
-  flex-shrink: 0;
-  isolation: isolate;
-  justify-content: center;
-}
-
-.managementIcon::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--primary-color);
-  content: '';
-  clip-path: var(--shape-cookie-9);
-}
-
-.managementIcon {
-  block-size: 2.75rem;
-  color: var(--text-with-main-color);
-  font-size: 1.25rem;
-  inline-size: 2.75rem;
-}
-
-.managementHeader h3,
 .managementHeader p,
 .sessionSummary h4,
 .promptContent p {
   margin: 0;
-}
-
-.managementHeader h3 {
-  font-size: 1.25rem;
-  font-weight: 600;
 }
 
 .managementHeader p {
@@ -84,19 +40,8 @@
   gap: 0.5rem;
 }
 
-/* Sessions form one segmented group: large outer corners, tight inner ones. */
-.sessionList {
-  display: grid;
-  gap: 2px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .sessionCard {
   align-items: start;
-  background-color: var(--card-bg-color);
-  border-radius: var(--shape-corner-extra-small);
   box-sizing: border-box;
   display: grid;
   gap: 1rem;
@@ -104,27 +49,21 @@
   padding: 1.25rem;
 }
 
-.sessionCard:first-child {
-  border-start-start-radius: var(--shape-corner-large-increased);
-  border-start-end-radius: var(--shape-corner-large-increased);
-}
-
-.sessionCard:last-child {
-  border-end-start-radius: var(--shape-corner-large-increased);
-  border-end-end-radius: var(--shape-corner-large-increased);
-}
-
 .sessionCard.currentSession {
   background-color: color-mix(in srgb, var(--primary-color) 14%, var(--card-bg-color));
 }
 
 .sessionDeviceIcon {
+  align-items: center;
   background-color: color-mix(in srgb, var(--primary-color) 16%, var(--card-bg-color));
   block-size: 3.5rem;
   border-radius: 50%;
   color: var(--primary-color);
+  display: inline-flex;
+  flex-shrink: 0;
   font-size: 1.5rem;
   inline-size: 3.5rem;
+  justify-content: center;
 }
 
 .currentSession .sessionDeviceIcon {
@@ -254,10 +193,6 @@
 @media only screen and (width <= 480px) {
   .managementHeader {
     align-items: flex-start;
-  }
-
-  .managementIcon {
-    display: none;
   }
 
   .sessionCard {

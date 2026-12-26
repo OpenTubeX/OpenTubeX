@@ -64,7 +64,6 @@ const commentAutolinker = new Autolinker()
 const preferOriginalChannelNames = () => store.getters.getAvoidTranslation === 'entire_app'
 
 const {
-  normalizeLocalSubscriptionFeed,
   parseLocalPlaylistVideos,
   parseLocalPlaylistVideo,
   parseLockupView,
@@ -85,7 +84,7 @@ const {
   isMembersOnly => shouldHideMembersOnlyContent(isMembersOnly, store.getters),
   preferOriginalChannelNames
 )
-export { isLocalPlaylistAlertError, normalizeLocalSubscriptionFeed, parseLocalPlaylistVideos, parseLocalPlaylistVideo, parseLocalSubscriberCount, parseLocalHashtagHeader, parseLocalChannelHeader, parseLocalChannelShorts, parseShort, parseLocalCommunityPosts, parseLocalTextRuns, parseLocalListVideo, parseLocalListPlaylist, parseLocalListPlaylists, parseLocalChannelVideos, parseLockupView }
+export { isLocalPlaylistAlertError, parseLocalPlaylistVideos, parseLocalPlaylistVideo, parseLocalSubscriberCount, parseLocalHashtagHeader, parseLocalChannelHeader, parseLocalChannelShorts, parseShort, parseLocalCommunityPosts, parseLocalTextRuns, parseLocalListVideo, parseLocalListPlaylist, parseLocalListPlaylists, parseLocalChannelVideos, parseLockupView }
 
 /**
  * Uses native HTTP on Android, where YouTube does not allow WebView CORS access.

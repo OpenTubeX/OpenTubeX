@@ -6,7 +6,7 @@ import { getTabLink } from '../../helpers/platformPageLinks'
 import { copyToClipboard, showToast } from '../../helpers/utils'
 import { getCapacitorTabService } from '../../tabs/CapacitorTabService'
 import { multipleTabsActionConfirmationKey } from '../../tabs/multipleTabsActionConfirmation'
-import tabMediaCoordinator from '../../tabs/TabMediaCoordinator'
+import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 
 const noop = () => {}
 

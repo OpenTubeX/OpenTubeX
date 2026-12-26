@@ -71,11 +71,11 @@ async function withMedia(url, t, action) {
  */
 async function markFeedItemSeen(url) {
   if (!store.getters.getEnableRssFeeds) return
-  const { markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedItems } = await import('./rssFeeds')
+  const { normalizeHttpUrl, rssFeedItems, setRssFeedItemsSeen } = await import('./rssFeeds')
   // Feeds save their addresses normalized, while links keep their spelling
   const href = normalizeHttpUrl(url)
   const newItems = rssFeedItems.value.filter(item => item.isNew === true && item.url === href)
-  if (newItems.length > 0) markRssFeedItemsAsSeen(newItems)
+  if (newItems.length > 0) setRssFeedItemsSeen(newItems, true)
 }
 
 /**

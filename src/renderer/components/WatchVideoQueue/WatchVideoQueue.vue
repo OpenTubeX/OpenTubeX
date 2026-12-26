@@ -168,9 +168,7 @@
                 class="queueProgress"
                 :progress="externalProgress(item) * 100"
                 :corner-radius="8 * store.getters.getUiRoundness / 100"
-                :end-arc-fraction="0.5"
                 :line-width="3"
-                :start-arc-fraction="0.5"
               />
             </span>
             <span class="queueDetails">

@@ -4,7 +4,6 @@ import android.app.PictureInPictureUiState;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
-import android.hardware.input.InputManager;
 import android.os.Bundle;
 import android.os.LocaleList;
 import android.os.Build;
@@ -38,7 +37,6 @@ public class MainActivity extends BridgeActivity {
     private static final String PEERTUBE_REDIRECT_ACTION = "dev.zwander.peertuberedirect.intent.action.OPEN_FEDI_LINK";
     /** AndroidProxyRelay.clock when the app was last hidden, kept if Android recreates the activity. */
     private static Long hiddenAt;
-    private InputManager inputManager;
     private int lastOrientation;
     private LocaleList lastLocales;
     private WebViewRotationFrame rotationFrame;
@@ -48,24 +46,6 @@ public class MainActivity extends BridgeActivity {
     private StatusBarSwipeFilter statusBarSwipeFilter;
     private IdleRefreshRate idleRefreshRate;
     private AppLock appLock;
-    private final InputManager.InputDeviceListener inputDeviceListener =
-        new InputManager.InputDeviceListener() {
-            @Override
-            public void onInputDeviceAdded(int deviceId) {
-                notifyHardwareKeyboardState();
-            }
-
-            @Override
-            public void onInputDeviceRemoved(int deviceId) {
-                notifyHardwareKeyboardState();
-            }
-
-            @Override
-            public void onInputDeviceChanged(int deviceId) {
-                notifyHardwareKeyboardState();
-            }
-        };
-
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (bridge != null) {
@@ -206,8 +186,6 @@ public class MainActivity extends BridgeActivity {
         getBridge().setWebViewClient(new OpenTubeXWebViewClient(getBridge()));
         final android.content.Context appContext = getApplicationContext();
         new Thread(() -> OpenTubeXNotificationChannels.createAll(appContext), "otx-notif-channels").start();
-        inputManager = (InputManager) getSystemService(INPUT_SERVICE);
-        inputManager.registerInputDeviceListener(inputDeviceListener, null);
         appLock = new AppLock(this);
         OutdatedWebView.warnIfNeeded(this, getBridge().getWebView());
     }
@@ -253,7 +231,6 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onDestroy() {
         if (rotationFrame != null) rotationFrame.run();
-        inputManager.unregisterInputDeviceListener(inputDeviceListener);
         if (isFinishing() && bridge != null) {
             PluginHandle handle = bridge.getPlugin("SubscriptionRefresh");
             if (handle != null && handle.getInstance() instanceof SubscriptionRefreshPlugin refresh &&
@@ -479,19 +456,6 @@ public class MainActivity extends BridgeActivity {
         if (!newConfig.getLocales().equals(lastLocales)) {
             lastLocales = newConfig.getLocales();
             if (appLock != null) appLock.onLocaleChanged();
-        }
-
-        notifyHardwareKeyboardState();
-    }
-
-    private void notifyHardwareKeyboardState() {
-        PluginHandle handle = getBridge().getPlugin("AndroidUi");
-        if (handle != null && handle.getInstance() instanceof AndroidUiPlugin) {
-            boolean attached = ((AndroidUiPlugin) handle.getInstance()).hasHardwareKeyboard();
-            getBridge().triggerWindowJSEvent(
-                "opentubex:hardware-keyboard",
-                "{\"attached\":" + attached + "}"
-            );
         }
     }
 }

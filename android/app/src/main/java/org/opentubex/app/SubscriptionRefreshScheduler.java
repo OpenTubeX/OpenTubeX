@@ -1,6 +1,7 @@
 package org.opentubex.app;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.work.BackoffPolicy;
 import androidx.work.Constraints;
@@ -19,7 +20,6 @@ import java.util.concurrent.TimeUnit;
 
 final class SubscriptionRefreshScheduler {
     private static final long MINIMUM_INTERVAL_MILLIS = TimeUnit.MINUTES.toMillis(15);
-    private static final String SCHEDULE_TAG = "subscription-refresh-schedule";
     // One job for all feed types. Earlier versions scheduled one for each, with the type at the end.
     static final String WORK_NAME = "subscription-refresh-scheduled";
 
@@ -51,13 +51,18 @@ final class SubscriptionRefreshScheduler {
                 .setNextScheduleTimeOverride(nextRun)
                 .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.MINUTES)
-                .addTag(SCHEDULE_TAG)
                 .build();
             // Leaves a refresh that is running alone
             workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request);
         }
 
-        SubscriptionRefreshScheduleNames.replace(context, intervals.isEmpty() ? Set.of() : Set.of(WORK_NAME), workManager);
+        // Cancels the jobs of earlier versions, and this one without a feed to refresh
+        Set<String> names = intervals.isEmpty() ? Set.of() : Set.of(WORK_NAME);
+        SharedPreferences preferences = context.getSharedPreferences("subscription-refresh", Context.MODE_PRIVATE);
+        for (String previous : preferences.getStringSet("schedule-names", Set.of())) {
+            if (!names.contains(previous)) workManager.cancelUniqueWork(previous);
+        }
+        preferences.edit().putStringSet("schedule-names", names).commit();
     }
 
     /** The feed types to refresh now, with those whose own turn comes soon after. */

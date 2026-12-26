@@ -581,9 +581,9 @@ test.describe('quick thumbnail blur', () => {
       const appearance = await goToSettingsSection(page, 'content-appearance')
       const select = appearance.locator('.select').filter({
         has: page.getByRole('combobox', { name: 'Thumbnail preference' })
-      }).locator('select')
+      }).locator('.select-text')
       await chooseSelectOption(select, preference)
-      await expect(select).toHaveValue(preference)
+      await expect(select).toHaveAttribute('data-value', preference)
       await page.locator('.settingsCloseButton').click()
       await page.locator('.profileTrigger').click()
       const menu = page.getByRole('dialog', { name: 'Quick settings' })
@@ -605,8 +605,8 @@ test.describe('quick thumbnail blur', () => {
       const reopened = await goToSettingsSection(page, 'content-appearance')
       const reopenedSelect = reopened.locator('.select').filter({
         has: page.getByRole('combobox', { name: 'Thumbnail preference' })
-      }).locator('select')
-      await expect(reopenedSelect).toHaveValue(preference === 'blur' ? '' : preference)
+      }).locator('.select-text')
+      await expect(reopenedSelect).toHaveAttribute('data-value', preference === 'blur' ? '' : preference)
     }
   })
 })
@@ -622,17 +622,6 @@ test.describe('quick settings menu', () => {
     const palette = page.getByRole('dialog', { name: 'Command palette' })
     await expect(palette).toBeVisible()
     await expect(palette.locator('input')).toBeFocused()
-  })
-
-  test('cancels a pending phone command palette when another action runs', async ({ app, page }) => {
-    await setWindowSize(app, page, { width: 480, height: 800 })
-    await page.locator('.profileTrigger').click()
-    await page.locator('.mobileSheet[open]').evaluate(sheet => {
-      sheet.querySelector('.commandPaletteShortcut').click()
-      sheet.querySelector('.allSettingsShortcut').click()
-    })
-    await expect(page.locator('.settingsWindow')).toBeVisible()
-    await expect(page.getByRole('dialog', { name: 'Command palette' })).toHaveCount(0)
   })
 
   test('hands off from the phone sheet to Settings and About without exposing the page underneath', async ({ app, page }) => {

@@ -38,8 +38,8 @@ export async function loadSharedMediaEntry(url, signal, { feedPages = false } = 
   if (videoId === null) return null
 
   // Loaded only for such media, as the feeds are large
-  const { findRssFeedItem, rssFeedCacheLoaded } = await import('./rssFeeds')
-  await Promise.resolve(rssFeedCacheLoaded).catch(error => console.error('Failed to read the cached feeds', error))
+  const { findRssFeedItem, loadRssFeedCache } = await import('./rssFeeds')
+  await loadRssFeedCache().catch(error => console.error('Failed to read the cached feeds', error))
   // Live streams play from their channel's address, which no entry takes.
   const feedItem = findRssFeedItem(url, !feedPages || findPlatformChannel(url) !== null)
   if (feedItem) {

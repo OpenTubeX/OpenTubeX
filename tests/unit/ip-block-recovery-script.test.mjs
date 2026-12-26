@@ -28,9 +28,9 @@ function loadRunner(platform, spawn, fileStat = async () => ({ isFile: () => tru
       return savedPath
     }
   })
-  return async (scriptPath, configuredPath = scriptPath, timeoutMs = undefined) => {
+  return async (configuredPath, timeoutMs = undefined) => {
     savedPath = configuredPath
-    return (await loaded).executeIpBlockRecoveryScript(scriptPath, timeoutMs)
+    return (await loaded).executeIpBlockRecoveryScript(timeoutMs)
   }
 }
 
@@ -88,7 +88,7 @@ test('stops a timed-out script with the subprocesses it started and closes its s
     spawnOptions.push(options)
     return cp.spawn(command, args, options)
   }, stat)
-  await assert.rejects(run(script, script, 2000), /did not finish/)
+  await assert.rejects(run(script, 2000), /did not finish/)
   assert.deepEqual(spawnOptions[0].stdio, ['ignore', 'pipe', 'pipe'])
   const pid = Number(await readFile(pidFile, 'utf8'))
   assert.ok(pid > 0)
@@ -102,7 +102,7 @@ test('a timed-out run still ends when stopping its process tree fails', async ()
     child.stderr = new EventEmitter()
     return child
   }, undefined, async () => { throw new Error('kill failed') })
-  await assert.rejects(run('/scripts/recover.sh', '/scripts/recover.sh', 10), /did not finish within/)
+  await assert.rejects(run('/scripts/recover.sh', 10), /did not finish within/)
 })
 
 test('rejects missing files and directories before spawning', async () => {
@@ -123,14 +123,13 @@ test('executes a literal Unix filename containing spaces and shell syntax', { sk
   assert.equal(result.exitCode, 7)
 })
 
-test('only executes the recovery script configured in saved settings', async () => {
+test('runs nothing without a saved recovery script', async () => {
   const calls = []
   const run = loadRunner('linux', captureSpawn(calls))
-  await assert.rejects(run('/attacker/script.sh', '/saved/recovery.sh'))
-  await assert.rejects(run('/attacker/script.sh', ''))
-  await assert.rejects(run('/attacker/script.sh', 42))
+  await assert.rejects(run(''))
+  await assert.rejects(run(42))
   assert.equal(calls.length, 0)
-  await run('/saved/recovery.sh', '/saved/recovery.sh')
+  await run('/saved/recovery.sh')
   assert.equal(calls[0].command, '/saved/recovery.sh')
 })
 
@@ -157,8 +156,8 @@ async function loadRunStarter(execute, { closeAllConnections = async () => {}, c
 }
 
 for (const [outcome, execute] of [
-  ['an exit code', async (scriptPath, timeoutMs, onStart) => { onStart(); return { exitCode: 1 } }],
-  ['an error', async (scriptPath, timeoutMs, onStart) => { onStart(); throw new Error('VPN client failed') }],
+  ['an exit code', async (_timeoutMs, onStart) => { onStart(); return { exitCode: 1 } }],
+  ['an error', async (_timeoutMs, onStart) => { onStart(); throw new Error('VPN client failed') }],
 ]) {
   test(`forgets the previous IP address before a run with ${outcome} settles`, async () => {
     // The script may have switched the server behind an unchanged proxy URL
@@ -166,8 +165,8 @@ for (const [outcome, execute] of [
     const { start, getRun, isRunning, resets } = await loadRunStarter(execute, {
       clearYtDlpPlaybackCache: () => new Promise(resolve => { finishClear = resolve })
     })
-    assert.equal(start('/scripts/recover.sh'), true)
-    assert.equal(start('/scripts/recover.sh'), false, 'Only one run at a time')
+    assert.equal(start(), true)
+    assert.equal(start(), false, 'Only one run at a time')
     // Windows hold off their connection and sync errors while it runs
     assert.equal(resets[0], 'started')
     assert.equal(isRunning(), true)
@@ -185,18 +184,18 @@ for (const [outcome, execute] of [
 }
 
 test('a rejected script never tells the windows that a run started', async () => {
-  const { start, getRun, isRunning, resets } = await loadRunStarter(async () => { throw new Error('Requested recovery script does not match the saved setting') })
-  start('/scripts/other.sh')
+  const { start, getRun, isRunning, resets } = await loadRunStarter(async () => { throw new Error('No recovery script is set') })
+  start()
   await assert.rejects(getRun())
   assert.equal(resets.includes('started'), false)
   assert.equal(isRunning(), false)
 })
 
 test('a failed reset neither fails the run nor skips the other resets', async () => {
-  const { start, getRun, resets } = await loadRunStarter(async (scriptPath, timeoutMs, onStart) => { onStart(); return { exitCode: 0 } }, {
+  const { start, getRun, resets } = await loadRunStarter(async (_timeoutMs, onStart) => { onStart(); return { exitCode: 0 } }, {
     closeAllConnections: async () => { throw new Error('closing failed') }
   })
-  start('/scripts/recover.sh')
+  start()
   assert.deepEqual(await getRun(), { exitCode: 0 })
   assert.deepEqual(resets.toSorted(), ['attestation', 'finished', 'started', 'yt-dlp cache'])
 })

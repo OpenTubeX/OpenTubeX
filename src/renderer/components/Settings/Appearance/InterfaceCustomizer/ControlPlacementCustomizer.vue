@@ -30,7 +30,7 @@
           <li
             v-for="(item, index) in list.items"
             :key="item.id"
-            class="placementItem"
+            class="placementItem reorderRow"
             v-bind="{ [section.idAttribute]: item.id }"
             :class="{ dragging: list.reorder?.draggedItemId.value === item.id, unordered: !list.reorder }"
             :style="list.reorder?.rowStyle(item.id)"
@@ -49,7 +49,7 @@
               <FtIcon :icon="['fas', 'grip']" />
             </span>
             <FtIcon
-              class="placementIcon"
+              class="reorderIcon"
               :icon="item.icon"
               aria-hidden="true"
             />
@@ -317,6 +317,8 @@ async function resetPlacement() {
 }
 </script>
 
+<style scoped src="../../../ActionListCustomizer/reorderEditor.css" />
+
 <style scoped>
 .controlPlacementCustomizer {
   display: flex;
@@ -340,8 +342,6 @@ async function resetPlacement() {
   text-transform: uppercase;
 }
 
-/* Each section's rows form one segmented group: large outer corners, tight
-   inner ones. A dragged row lifts out of the group with fully rounded corners. */
 .placementLists,
 .placementList {
   display: grid;
@@ -349,23 +349,6 @@ async function resetPlacement() {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.placementItem {
-  --reorder-row-color: color-mix(in srgb, var(--primary-text-color) 6%, var(--card-bg-color));
-  --icon-button-hover-color: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
-  --icon-button-hover-text-color: var(--primary-text-color);
-
-  align-items: center;
-  background: var(--reorder-row-color);
-  border-radius: var(--shape-corner-extra-small);
-  display: grid;
-  grid-template-columns: 44px 24px minmax(0, 1fr) auto;
-  min-block-size: 56px;
-  padding-inline-end: 8px;
-  position: relative;
-  transition: border-radius var(--motion-fast-spatial);
-  user-select: none;
 }
 
 .placementList:first-child > .placementItem:first-child {
@@ -387,42 +370,8 @@ async function resetPlacement() {
   padding-inline-start: 16px;
 }
 
-.dragHandle {
-  align-items: center;
-  align-self: stretch;
-  color: var(--secondary-text-color);
-  cursor: grab;
-  display: flex;
-  justify-content: center;
-  touch-action: none;
-}
-
-.dragHandle:active {
-  cursor: grabbing;
-}
-
-.placementIcon {
-  block-size: 20px;
-  color: var(--secondary-text-color);
-  inline-size: 20px;
-}
-
-.itemActions {
-  align-items: center;
-  align-self: stretch;
-  display: flex;
-}
-
 .emptyState {
   margin-block: 8px;
 }
 
-.reorderStatus {
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-}
 </style>

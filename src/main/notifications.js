@@ -14,7 +14,7 @@ import { TabManager } from './tabs/TabManager'
 import { isOpenTubeXUrl } from './utils'
 import { NOTIFICATION_MODES, showsInAppNotifications } from '../notificationModes'
 import { setAutomaticDownloadNotifier } from './ytDlpAutomaticDownloads'
-import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlp'
+import { setEndedDownloadListener, setFinishedDownloadListener } from './ytDlpDownloads'
 
 /**
  * The notification history behind the bell, and the system notifications

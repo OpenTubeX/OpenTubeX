@@ -1,20 +1,18 @@
 <template>
   <div class="settingsCategory">
-    <div class="advancedPanel">
-      <template v-if="activeTab === 'providers'">
-        <AlternativeProvidersSettings />
-        <ProxySettings v-if="USING_ELECTRON || IS_ANDROID" />
-        <YtDlpStreamingSettings v-if="supportsYtDlp" />
-      </template>
-      <template v-else-if="activeTab === 'external'">
-        <ExternalPlayerSettings v-if="USING_ELECTRON" />
-        <ExternalSoftwareSettings v-if="USING_ELECTRON || (IS_ANDROID && supportsYtDlp)" />
-      </template>
-      <template v-else>
-        <ExperimentalSettings v-if="USING_ELECTRON" />
-        <DiagnosticsSettings />
-      </template>
-    </div>
+    <template v-if="activeTab === 'providers'">
+      <AlternativeProvidersSettings />
+      <ProxySettings v-if="USING_ELECTRON || IS_ANDROID" />
+      <YtDlpStreamingSettings v-if="supportsYtDlp" />
+    </template>
+    <template v-else-if="activeTab === 'external'">
+      <ExternalPlayerSettings v-if="USING_ELECTRON" />
+      <ExternalSoftwareSettings v-if="USING_ELECTRON || (IS_ANDROID && supportsYtDlp)" />
+    </template>
+    <template v-else>
+      <ExperimentalSettings v-if="USING_ELECTRON" />
+      <DiagnosticsSettings />
+    </template>
   </div>
 </template>
 
@@ -39,11 +37,3 @@ defineProps({
   }
 })
 </script>
-
-<style scoped>
-/* The tab's sections join the category's grid, so they are spaced like the
-   sections of other categories. */
-.advancedPanel {
-  display: contents;
-}
-</style>

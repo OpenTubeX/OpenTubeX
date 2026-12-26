@@ -22,10 +22,10 @@ test.describe('settings', () => {
     const setting = appearance.locator('.select').filter({
       has: page.getByRole('combobox', { name: 'Thumbnail preference' })
     })
-    const select = setting.locator('select')
+    const select = setting.locator('.select-text')
 
     await chooseSelectOption(select, 'blur')
-    await expect(select).toHaveValue('blur')
+    await expect(select).toHaveAttribute('data-value', 'blur')
 
     const resetButton = setting.getByRole('button', {
       name: 'Reset this setting to its default'
@@ -40,7 +40,7 @@ test.describe('settings', () => {
         thumbnailPreference: store.getters.getThumbnailPreference
       }
     })).toEqual({ blurThumbnails: false, thumbnailPreference: '' })
-    await expect(select).toHaveValue('')
+    await expect(select).toHaveAttribute('data-value', '')
     await expect(resetButton).toHaveCount(0)
   })
 })

@@ -66,7 +66,6 @@
           :key="profile._id"
           class="otherProfileIcon"
           :profile="profile"
-          :fallback="profileInitials[profile._id]"
           aria-hidden="true"
         />
       </button>
@@ -171,7 +170,6 @@
                         v-else
                         class="profileChipIcon"
                         :profile="profile"
-                        :fallback="profileInitials[profile._id]"
                         aria-hidden="true"
                       />
                       <bdi>{{ translateProfileName(profile, $t) }}</bdi>
@@ -237,9 +235,8 @@ import {
   subscribeToChannel,
   unsubscribeFromChannel
 } from '../../helpers/channel-subscriptions'
-import { getFirstCharacter } from '../../helpers/strings'
 import { translateProfileName } from '../../helpers/profileSwitching'
-import { placePopup, snapToDevicePixels, trackPopupPlacement } from '../../helpers/popupPlacement'
+import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
 import { PHONE_LAYOUT_QUERY } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
@@ -252,7 +249,6 @@ import {
   parseSubscriptionDailyVideoLimit
 } from '../../helpers/subscription-channels'
 import { isRendered } from '../../helpers/rendered'
-import { getViewportWidth } from '../../helpers/viewport'
 
 const { locale, t } = useI18n()
 const subscribeLabels = sharedSubscribeButtonLabels
@@ -346,19 +342,6 @@ const profileDisplayList = computed(() => {
     ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && subscribedProfileIdsAtOpen.value.has(profile._id)),
     ...profileList.value.filter((profile, i) => i !== 0 && !isActiveProfile(profile) && !subscribedProfileIdsAtOpen.value.has(profile._id))
   ]
-})
-
-const profileInitials = computed(() => {
-  if (!isProfileDropdownOpen.value && otherSubscribedProfiles.value.length === 0) return {}
-  const locale_ = locale.value
-
-  return profileList.value.reduce((accumulator, profile) => {
-    accumulator[profile._id] = profile.name
-      ? getFirstCharacter(translateProfileName(profile, t), locale_)
-      : ''
-
-    return accumulator
-  }, {})
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -628,25 +611,6 @@ async function positionProfileDropdown() {
   isProfileDropdownPositioned.value = true
 }
 
-function prepareProfileDropdownPosition() {
-  const trigger = buttonList.value
-  if (trigger === null) return
-
-  const viewportMargin = 8
-  const dropdownWidth = Math.min(340, getViewportWidth() - 2 * viewportMargin)
-  const triggerRect = trigger.getBoundingClientRect()
-  const anchoredLeftEdge = getComputedStyle(trigger).direction === 'rtl'
-  const left = anchoredLeftEdge ? triggerRect.left : triggerRect.right - dropdownWidth
-
-  profileDropdownStyle.value = {
-    left: `${snapToDevicePixels(Math.max(viewportMargin, Math.min(left, getViewportWidth() - dropdownWidth - viewportMargin)))}px`,
-    top: `${snapToDevicePixels(Math.max(viewportMargin, triggerRect.bottom + 4))}px`
-  }
-  profileDropdownAnchoredLeftEdge.value = anchoredLeftEdge
-  profileDropdownOpensAbove.value = false
-  isProfileDropdownPositioned.value = false
-}
-
 // The dropdown's teleport target only matches the fullscreen state it opened in.
 function closeProfileDropdownOnFullscreenChange() {
   isProfileDropdownOpen.value = false
@@ -720,7 +684,7 @@ function toggleProfileDropdown() {
     profileSheetOpen.value = true
     profileSheetTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
     profileDropdownTarget.value = subscribeButton.value?.closest(':fullscreen') ?? document.body
-    prepareProfileDropdownPosition()
+    isProfileDropdownPositioned.value = false
     isProfileDropdownOpen.value = true
   }
 }

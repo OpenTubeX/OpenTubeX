@@ -1,4 +1,4 @@
-import { chooseSelectOption, setPlayerFullscreen, setWindowSize, test, expect, expectOverlayScrollRange } from '../../helpers/app.mjs'
+import { chooseSelectOption, setPlayerFullscreen, setWindowSize, test, expect, expectOverlayScrollRange, openSelect } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, mockSponsorSegments } from '../../helpers/watch.mjs'
 
@@ -64,13 +64,15 @@ test('submits category corrections, preserves failed edits, and updates marker c
   await expect(panel.getByRole('button', { name: 'Copy & downvote', exact: true })).toHaveCount(0)
   await panel.getByRole('button', { name: 'Edit', exact: true }).click()
   await panel.getByRole('button', { name: 'Change category', exact: true }).click()
-  const category = panel.locator('select')
-  await expect(category.locator('option[value="exclusive_access"]')).toHaveCount(0)
-  await expect(category.locator('option[value="poi_highlight"]')).toHaveCount(0)
-  await chooseSelectOption(category, 'intro')
+  const category = panel.locator('.select-text')
+  const categories = await openSelect(category)
+  await expect(categories.locator('[data-value="intro"]')).toBeVisible()
+  await expect(categories.locator('[data-value="exclusive_access"]')).toHaveCount(0)
+  await expect(categories.locator('[data-value="poi_highlight"]')).toHaveCount(0)
+  await categories.locator('[data-value="intro"]').click()
   await panel.getByRole('button', { name: 'Submit category vote', exact: true }).click()
   await expect(page.getByText('Failed to submit SponsorBlock vote.', { exact: true })).toBeVisible()
-  await expect(category).toHaveValue('intro')
+  await expect(category).toHaveAttribute('data-value', 'intro')
   await expect(panel.locator('.sponsorBlockCategory')).toHaveText('Sponsor')
 
   failVote = false
@@ -154,7 +156,7 @@ test('keeps the editable copy when its downvote fails and never toggles an exist
   const editor = page.locator('.sponsorBlockSubmissionMenu')
   await expect(editor).toBeVisible()
   await expect(page.getByText('Failed to submit SponsorBlock vote.', { exact: true })).toBeVisible()
-  await expect(editor.locator('select').nth(1)).toHaveValue('mute')
+  await expect(editor.locator('.select-text').nth(1)).toHaveAttribute('data-value', 'mute')
   await editor.locator('.sponsorBlockSubmissionClose').click()
   failVote = false
   await openPanel(page)
@@ -180,8 +182,10 @@ test('stops muting when a category correction disables the last playback segment
   await panel.locator('.sponsorBlockSegmentSummary').click()
   await panel.getByRole('button', { name: 'Edit', exact: true }).click()
   await panel.getByRole('button', { name: 'Change category', exact: true }).click()
-  await expect(panel.locator('select option[value="music_offtopic"]')).toHaveCount(0)
-  await chooseSelectOption(panel.locator('select'), 'intro')
+  const categories = await openSelect(panel.locator('.select-text'))
+  await expect(categories.locator('[data-value="intro"]')).toBeVisible()
+  await expect(categories.locator('[data-value="music_offtopic"]')).toHaveCount(0)
+  await categories.locator('[data-value="intro"]').click()
   await panel.getByRole('button', { name: 'Submit category vote', exact: true }).click()
   await expect(panel.locator('.sponsorBlockCategory')).toHaveText('Intermission')
   await expect.poll(() => video.evaluate(element => element.muted)).toBe(false)
@@ -204,7 +208,7 @@ test('keeps a grouped skip toast working after its first segment is disabled by 
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBe(13)
   await toast.getByRole('button', { name: 'Edit', exact: true }).click()
   await toast.getByRole('button', { name: 'Change category', exact: true }).click()
-  await chooseSelectOption(toast.locator('select'), 'intro')
+  await chooseSelectOption(toast.locator('.select-text'), 'intro')
   await toast.getByRole('button', { name: 'Submit category vote', exact: true }).click()
   await expect(page.locator('.sponsorBlockMarker')).toHaveCount(1)
   // the label describes the segment the toast still acts on, not the disabled one
@@ -240,7 +244,7 @@ test('closes an unskipped toast when a category correction disables its segment'
   await expect(toast.getByRole('button', { name: /^Reskip/ })).toBeVisible()
   await toast.getByRole('button', { name: 'Edit', exact: true }).click()
   await toast.getByRole('button', { name: 'Change category', exact: true }).click()
-  await chooseSelectOption(toast.locator('select'), 'intro')
+  await chooseSelectOption(toast.locator('.select-text'), 'intro')
   await toast.getByRole('button', { name: 'Submit category vote', exact: true }).click()
   await expect(page.locator('.sponsorBlockMarker')).toHaveCount(0)
   await expect(toast).toHaveCount(0)
@@ -250,7 +254,7 @@ test('closes an unskipped toast when a category correction disables its segment'
   await panel.locator('.sponsorBlockSegmentSummary').click()
   await panel.getByRole('button', { name: 'Edit', exact: true }).click()
   await panel.getByRole('button', { name: 'Change category', exact: true }).click()
-  await chooseSelectOption(panel.locator('select'), 'sponsor')
+  await chooseSelectOption(panel.locator('.select-text'), 'sponsor')
   await panel.getByRole('button', { name: 'Submit category vote', exact: true }).click()
   await expect(page.locator('.sponsorBlockMarker')).toHaveCount(1)
   await video.evaluate(element => {
@@ -278,7 +282,7 @@ test('shrinks an unskipped group to its remaining segments after a category corr
   await expect.poll(() => video.evaluate(element => element.currentTime)).toBe(11)
   await toast.getByRole('button', { name: 'Edit', exact: true }).click()
   await toast.getByRole('button', { name: 'Change category', exact: true }).click()
-  await chooseSelectOption(toast.locator('select'), 'intro')
+  await chooseSelectOption(toast.locator('.select-text'), 'intro')
   await toast.getByRole('button', { name: 'Submit category vote', exact: true }).click()
   await expect(page.locator('.sponsorBlockMarker')).toHaveCount(1)
 
@@ -419,7 +423,7 @@ test.describe('segment editor layout', { tag: '@scale' }, () => {
     await expect(toast.getByRole('button', { name: 'Copy & downvote', exact: true })).toBeVisible()
     await expect(toast.locator('.btn')).toHaveCount(2)
     await toast.getByRole('button', { name: 'Change category', exact: true }).click()
-    await chooseSelectOption(toast.locator('select'), 'intro')
+    await chooseSelectOption(toast.locator('.select-text'), 'intro')
     await toast.getByRole('button', { name: 'Submit category vote', exact: true }).click()
     await expect(toast.locator('.skippedSegmentText')).toContainText('Intermission')
     expect(votes[0].category).toBe('intro')

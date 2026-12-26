@@ -1,6 +1,5 @@
 // @ts-check
 import { base64ToBytes, bytesToBase64 } from './sync-server-protocol.js'
-import { LEGACY_DOCUMENT_COLLECTIONS } from './sync-collections.js'
 import {
   SYNC_DATA_NEWER_VERSION_MESSAGE,
   SYNC_DATA_UNSUPPORTED_MESSAGE,
@@ -37,8 +36,6 @@ export function syncChangeContext(collection) {
 
 /** Device requests and the activity the server shares as events. */
 export const SYNC_EVENT_CONTEXT = 'event'
-/** The single document of the original format, which only exists as version 1. */
-export const SYNC_LEGACY_DOCUMENT_CONTEXT = 'legacy'
 
 /** @param {string} context */
 function additionalData(context) {
@@ -123,7 +120,7 @@ function parseEnvelope(payload) {
   }
 }
 
-async function decryptWithKey(payload, key, context, { allowLegacyDocument = false } = {}) {
+async function decryptWithKey(payload, key, context) {
   const bound = additionalData(context)
   const envelope = parseEnvelope(payload)
   const unbound = envelope.version === UNBOUND_PRIVACY_VERSION
@@ -154,11 +151,6 @@ async function decryptWithKey(payload, key, context, { allowLegacyDocument = fal
     const document = JSON.parse(new TextDecoder().decode(documentBytes))
     if (document.version !== envelope.version) throw new Error()
     if ('data' in document) return document.data
-    if (allowLegacyDocument && unbound && LEGACY_DOCUMENT_COLLECTIONS.some(collection => (
-      Array.isArray(document[collection])
-    ))) {
-      return document
-    }
     throw new Error()
   } catch {
     throw new Error(SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE)
@@ -175,7 +167,7 @@ export async function preparePrivacyKey(payload, passphrase, context) {
     ? base64ToBytes(parseEnvelope(payload).kdf.salt)
     : crypto.getRandomValues(new Uint8Array(16))
   const key = await derivePrivacyKey(passphrase, salt)
-  if (payload) await decryptWithKey(payload, key, context, { allowLegacyDocument: true })
+  if (payload) await decryptWithKey(payload, key, context)
   const rawKey = await crypto.subtle.exportKey('raw', key)
   return {
     key: bytesToBase64(new Uint8Array(rawKey)),
@@ -193,7 +185,7 @@ export async function preparePrivacyKey(payload, passphrase, context) {
  * @param {string} context What the payload holds
  */
 export async function verifyPrivacyKey(payload, exportedKey, salt, context) {
-  await decryptWithKey(payload, await importPrivacyKey(exportedKey), context, { allowLegacyDocument: true })
+  await decryptWithKey(payload, await importPrivacyKey(exportedKey), context)
   if (parseEnvelope(payload).kdf.salt !== salt) throw new Error(SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE)
 }
 
@@ -205,16 +197,6 @@ export async function verifyPrivacyKey(payload, exportedKey, salt, context) {
 export async function decryptSyncDocument(payload, exportedKey, context) {
   if (!payload) return null
   return decryptWithKey(payload, await importPrivacyKey(exportedKey), context)
-}
-
-export async function decryptLegacySyncDocument(payload, exportedKey) {
-  if (!payload) return null
-  return decryptWithKey(
-    payload,
-    await importPrivacyKey(exportedKey),
-    SYNC_LEGACY_DOCUMENT_CONTEXT,
-    { allowLegacyDocument: true }
-  )
 }
 
 /**
@@ -263,8 +245,4 @@ export async function encryptSyncDocument(data, exportedKey, salt, context, { pa
     }),
     ciphertext: bytesToBase64(new Uint8Array(ciphertext)),
   })
-}
-
-export function getPrivacySalt(payload) {
-  return parseEnvelope(payload).kdf.salt
 }

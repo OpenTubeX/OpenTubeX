@@ -6,7 +6,6 @@
     <FtSelect
       v-if="choosingCategory"
       class="sponsorBlockCategorySelect"
-      variant="outlined"
       :placeholder="$t('Video.Player.SponsorBlock.CategoryLabel')"
       :value="categoryVoteValue"
       :select-values="categoryOptions"

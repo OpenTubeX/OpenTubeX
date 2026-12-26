@@ -93,7 +93,7 @@
             class="thumbnailImage thumbnailPlaceholder"
           >
             <FtIcon
-              :icon="placeholderIcon ?? platformIcon ?? ['fas', 'rss']"
+              :icon="platformIcon ?? ['fas', 'rss']"
               aria-hidden="true"
             />
           </span>
@@ -114,9 +114,7 @@
             class="watchedProgressBar"
             :progress="progress * 100"
             :corner-radius="thumbnailProgressRadius"
-            :end-arc-fraction="0.5"
             :line-width="3"
-            :start-arc-fraction="0.5"
           />
         </RouterLink>
         <div
@@ -461,7 +459,7 @@ import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaH
 import { getHistoryEntryProgress, isHistoryEntryWatched } from '../../helpers/history'
 import { lightHaptic } from '../../helpers/mobileHaptics'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
-import { markRssFeedItemsAsSeen, markRssFeedItemsAsUnseen } from '../../helpers/rssFeeds'
+import { setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { downloadSwipeAction, findSwipeDownload, queueSwipeAction } from '../../helpers/videoSwipeActions'
 import { ytDlp } from '../../helpers/ytDlp'
@@ -522,16 +520,11 @@ const props = defineProps({
   },
   /**
    * Saves the seen marks of items from other sources than RSS feeds
-   * @type {import('vue').PropType<{ markSeen: (items: object[]) => void, markUnseen: (items: object[]) => void } | null>}
+   * @type {import('vue').PropType<(items: object[], seen: boolean) => void>}
    */
-  seenMarks: {
-    type: Object,
-    default: null
-  },
-  /** Shown instead of a missing thumbnail, by default the icon of the item's platform */
-  placeholderIcon: {
-    type: Array,
-    default: null
+  setSeen: {
+    type: Function,
+    default: setRssFeedItemsSeen
   },
   /** Like YouTube videos in the history, watched items are dimmed */
   showWatchedStyle: {
@@ -756,10 +749,8 @@ const showMarkAsSeen = computed(() => props.seenActions && props.data.isNew === 
 const showMarkAsUnseen = computed(() => props.seenActions && !props.inNewFeed &&
   (props.data.isNew !== true || position.value?.watched === true))
 
-function markAsSeen(data = props.data, seenMarks = props.seenMarks) {
-  if (data.isNew !== true) return
-  const markSeen = seenMarks?.markSeen ?? markRssFeedItemsAsSeen
-  markSeen([data])
+function markAsSeen(data = props.data, setSeen = props.setSeen) {
+  if (data.isNew === true) setSeen([data], true)
 }
 
 const isIncognitoTab = useIncognitoTab()
@@ -772,8 +763,7 @@ function markAsOpened() {
 function markAsUnseen() {
   // The New feed leaves out watched items
   if (position.value?.watched) store.dispatch('updateHistory', { ...historyEntry.value, isWatched: false })
-  const markUnseen = props.seenMarks?.markUnseen ?? markRssFeedItemsAsUnseen
-  markUnseen([props.data])
+  props.setSeen([props.data], false)
 }
 
 const externalPlayer = computed(() => store.getters.getExternalPlayer)
@@ -959,8 +949,7 @@ async function setWatched(watched, fully = false) {
 /** @returns {Promise<boolean | null | undefined>} false when the history was not saved, null when the item changed */
 async function saveWatched(watched, fully) {
   // The item can show another one while this waits, so it saves the one it started with.
-  const data = props.data
-  const seenMarks = props.seenMarks
+  const { data, setSeen } = props
   const avatar = channelAvatar.value
   // Startup may not have read the history yet, and the record keeps its details
   const id = historyId.value
@@ -1004,7 +993,7 @@ async function saveWatched(watched, fully) {
       // Marking it fully watched sets the progress even when it already equals the length
       explicitFields: fully ? ['watchProgress'] : [],
     })
-    if (saved !== false) markAsSeen(data, seenMarks)
+    if (saved !== false) markAsSeen(data, setSeen)
   }
   // The item shows another one now, whose feedback this would be.
   if (historyId.value !== id) return null

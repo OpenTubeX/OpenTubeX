@@ -22,11 +22,9 @@ class OpenTubeXViewController: CAPBridgeViewController {
 
     override func webView(with frame: CGRect, configuration: WKWebViewConfiguration) -> WKWebView {
         let view = super.webView(with: frame, configuration: configuration)
-        if #available(iOS 16.4, *) {
-            #if DEBUG
-            view.isInspectable = true
-            #endif
-        }
+        #if DEBUG
+        view.isInspectable = true
+        #endif
         return view
     }
 
@@ -105,8 +103,6 @@ public class IOSUiPlugin: CAPPlugin, CAPBridgedPlugin {
             self.notifyListeners("boldTextChange", data: ["enabled": UIAccessibility.isBoldTextEnabled])
         }
     }
-
-    deinit { NotificationCenter.default.removeObserver(self) }
 }
 
 private final class IOSWebViewConfiguration: WKWebViewConfiguration {

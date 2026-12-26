@@ -6,7 +6,7 @@ test.use({ seed: { settings: { currentLocale: 'en-US' } } })
 function densitySelect(appearance) {
   return appearance.locator('.select').filter({
     has: appearance.page().getByRole('combobox', { name: 'Spacing' })
-  }).locator('select')
+  }).locator('.select-text')
 }
 
 for (const reveal of ['back', 'resize']) {

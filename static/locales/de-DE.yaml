@@ -2493,7 +2493,6 @@ Settings:
   Highlight Changed Settings Label: Geändert
   Reset Setting to Default: Diese Einstellung auf den Standardwert zurücksetzen
   Profile Setting: 'Nur für {profile}. Auswählen, um stattdessen den gemeinsamen Wert zu verwenden.'
-  Experimental Badge: Experimentell
   Performance Impact:
     Show Performance Impact: Hinweise zu Leistungsauswirkungen anzeigen
     Label: Leistung

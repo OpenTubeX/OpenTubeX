@@ -1384,19 +1384,6 @@ function getLeadingMention(html) {
   }
 }
 
-/**
- * @param {Comment} comment
- * @param {{ channelId: string, handle: string, author: string }} mention
- */
-function commentMatchesMention(comment, mention) {
-  const channelIds = [comment.authorId, comment.authorLink].filter(Boolean)
-  const author = normalizeCommentAuthor(comment.author)
-
-  return (mention.channelId !== '' && channelIds.includes(mention.channelId)) ||
-    (mention.handle !== '' && author === mention.handle) ||
-    author === mention.author
-}
-
 /** @type {WeakMap<object, { replies: Comment[], children?: object[][], nodes: object[] }>} */
 const replyTreeCache = new WeakMap()
 
@@ -1435,10 +1422,11 @@ function buildReplyTree(comment) {
  */
 function buildMentionReplyTree(comment, childNodes = []) {
   const roots = []
-  // The latest earlier reply for each channel ID and normalized author, which
-  // is the one commentMatchesMention would find first when scanning backwards.
+  // The latest earlier reply for each channel ID and normalized author
   const latestByChannelId = new Map()
   const latestByAuthor = new Map()
+
+  const commentAuthor = normalizeCommentAuthor(comment.author)
 
   comment.replies.forEach((reply, index) => {
     const node = { reply, index, children: [...(childNodes[index] ?? [])] }
@@ -1450,7 +1438,7 @@ function buildMentionReplyTree(comment, childNodes = []) {
     if (mention && mention.channelId !== '') {
       const linksComment = [comment.authorId, comment.authorLink].includes(mention.channelId)
       parent = linksComment ? null : latestByChannelId.get(mention.channelId) ?? null
-    } else if (mention && !commentMatchesMention(comment, mention)) {
+    } else if (mention && commentAuthor !== mention.author && (mention.handle === '' || commentAuthor !== mention.handle)) {
       const byHandle = mention.handle !== '' ? latestByAuthor.get(mention.handle) : undefined
       const byAuthor = latestByAuthor.get(mention.author)
       parent = (byHandle && byAuthor ? (byHandle.index > byAuthor.index ? byHandle : byAuthor) : byHandle ?? byAuthor) ?? null

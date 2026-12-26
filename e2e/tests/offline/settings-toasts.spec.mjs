@@ -16,7 +16,7 @@ test.describe('settings', () => {
     const notificationSettings = page.locator('[data-section="general"]')
     const positionSelect = notificationSettings.locator('.select')
       .filter({ hasText: 'Pop-up message position' })
-      .locator('select')
+      .locator('.select-text')
     const holder = page.locator('.toast-holder')
 
     async function showToast (message) {
@@ -66,7 +66,7 @@ test.describe('settings', () => {
       }))
     }
 
-    await expect(positionSelect).toHaveValue('bottom-center')
+    await expect(positionSelect).toHaveAttribute('data-value', 'bottom-center')
     await expect(holder).toHaveClass(/position-bottom-center/)
 
     const dismissDragDistance = 120
@@ -148,7 +148,7 @@ test.describe('settings', () => {
     await page.evaluate(() => window.$store.dispatch('updateToastPosition', 'top-left'))
     await goToSettingsSection(page, 'general-notifications')
     const setting = page.locator('[data-section="general"] .select').filter({ hasText: 'Pop-up message position' })
-    const select = setting.locator('select')
+    const select = setting.locator('.select-text')
     await app.electronApp.evaluate(({ ipcMain }, { channel, upsert }) => {
       const original = ipcMain._invokeHandlers.get(channel)
       let holdNextWrite = true
@@ -181,7 +181,7 @@ test.describe('settings', () => {
       await app.electronApp.evaluate(() => globalThis.__releaseToastPositionSave())
     }
     await expect.poll(() => page.evaluate(() => window.__toastPositionUpdatesFinished)).toBe(3)
-    await expect(select).toHaveValue('bottom-center')
+    await expect(select).toHaveAttribute('data-value', 'bottom-center')
     await expect(setting.getByRole('button', { name: 'Reset this setting to its default' })).toHaveCount(0)
     await page.getByRole('button', { name: 'Show a test message', exact: true }).click()
     await expect(page.locator('.toast-holder')).toHaveClass(/position-bottom-center/)
@@ -244,7 +244,7 @@ test.describe('settings', () => {
 
     const positionSelect = page.locator('[data-section="general"] .select')
       .filter({ hasText: 'Pop-up message position' })
-      .locator('select')
+      .locator('.select-text')
     const holder = page.locator('.toast-holder')
     const progressToast = page.getByTestId('progress-toast')
 
@@ -366,20 +366,21 @@ test.describe('settings', () => {
       .filter({ hasText: 'Pop-up message position' })
     await chooseSelectOption(toastPositionRow.locator('.select')
       .filter({ hasText: 'Pop-up message position' })
-      .locator('select'), 'top-left')
+      .locator('.select-text'), 'top-left')
     await page.evaluate(() => {
-      window.ftElectron.showToastOnAllTabs('Earlier tablet toast', 10000)
+      window.ftElectron.showToastOnAllTabs('Earlier tablet toast', 60000)
+      window.ftElectron.showToastOnAllTabs('Later tablet toast', 60000)
     })
-    await toastPositionRow.getByRole('button', { name: 'Show a test message' }).click()
 
-    const toast = page.locator('.toast', { hasText: 'Show a test message' })
+    const toast = page.locator('.toast', { hasText: 'Later tablet toast' })
     const earlierToast = page.locator('.toast', { hasText: 'Earlier tablet toast' })
     await expect(toast).toBeVisible()
     await expect(earlierToast).toBeVisible()
     await expect(toast).toHaveCSS('transform', 'none')
-    await waitForToastsToSettle(page)
 
     async function expectHeaderClearance() {
+      // Resizing the window slides the stack to its new place
+      await waitForToastsToSettle(page)
       const [toastBounds, earlierToastBounds, headerBounds] = await Promise.all([
         toast.boundingBox(),
         earlierToast.boundingBox(),

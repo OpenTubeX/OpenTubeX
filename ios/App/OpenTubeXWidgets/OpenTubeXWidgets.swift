@@ -13,21 +13,6 @@ struct OpenTubeXWidgets: WidgetBundle {
     }
 }
 
-extension View {
-    /// Shows the strings in the language chosen in the app's settings, which
-    /// can differ from the system's.
-    @ViewBuilder func appLocale() -> some View {
-        if let locale = HomeWidgetStore.appLocale {
-            environment(\.locale, locale)
-                .environment(\.layoutDirection, locale.language.characterDirection == .rightToLeft ? .rightToLeft : .leftToRight)
-        } else {
-            self
-        }
-    }
-}
-
-private let urlScheme = Bundle.main.object(forInfoDictionaryKey: "OpenTubeXURLScheme") as? String ?? "opentubex"
-
 private func appURL(_ path: String) -> URL {
     URL(string: "\(urlScheme)://\(path)")!
 }
@@ -36,35 +21,42 @@ private func videoURL(_ video: HomeWidgetVideo) -> URL {
     appURL("https://www.youtube.com/watch?v=\(video.videoId)&t=\(video.watchProgress)s")
 }
 
-// MARK: Continue watching
+// MARK: Lists the app cached
 
-struct ContinueWatchingEntry: TimelineEntry {
+struct ItemsEntry<Item>: TimelineEntry {
     let date: Date
-    let videos: [HomeWidgetVideo]
+    let items: [Item]
 }
 
-struct ContinueWatchingProvider: TimelineProvider {
-    private static let sample = HomeWidgetVideo(videoId: "00000000000", title: String(repeating: " ", count: 24),
-                                                author: String(repeating: " ", count: 12), watchProgress: 1,
-                                                lengthSeconds: 3, thumbnail: "")
+struct ItemsProvider<Item>: TimelineProvider {
+    let sample: Item
+    let load: () -> [Item]
 
-    func placeholder(in context: Context) -> ContinueWatchingEntry {
-        ContinueWatchingEntry(date: .now, videos: Array(repeating: Self.sample, count: HomeWidgetStore.maxVideos))
+    func placeholder(in context: Context) -> ItemsEntry<Item> {
+        ItemsEntry(date: .now, items: Array(repeating: sample, count: HomeWidgetStore.maxVideos))
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (ContinueWatchingEntry) -> Void) {
-        completion(ContinueWatchingEntry(date: .now, videos: HomeWidgetStore.videos()))
+    func getSnapshot(in context: Context, completion: @escaping (ItemsEntry<Item>) -> Void) {
+        completion(ItemsEntry(date: .now, items: load()))
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<ContinueWatchingEntry>) -> Void) {
-        // The app reloads this timeline whenever Continue watching changes.
-        completion(Timeline(entries: [ContinueWatchingEntry(date: .now, videos: HomeWidgetStore.videos())], policy: .never))
+    func getTimeline(in context: Context, completion: @escaping (Timeline<ItemsEntry<Item>>) -> Void) {
+        // The app reloads this timeline whenever the list changes.
+        completion(Timeline(entries: [ItemsEntry(date: .now, items: load())], policy: .never))
     }
 }
+
+private let sampleTitle = String(repeating: " ", count: 24)
+private let sampleAuthor = String(repeating: " ", count: 12)
+
+// MARK: Continue watching
 
 struct ContinueWatchingWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: HomeWidgetStore.continueWatchingKind, provider: ContinueWatchingProvider()) { entry in
+        let sample = HomeWidgetVideo(videoId: "00000000000", title: sampleTitle, author: sampleAuthor, watchProgress: 1,
+                                     lengthSeconds: 3, thumbnail: "")
+        return StaticConfiguration(kind: HomeWidgetStore.continueWatchingKind,
+                                   provider: ItemsProvider(sample: sample, load: HomeWidgetStore.videos)) { entry in
             ContinueWatchingView(entry: entry)
                 .appLocale()
                 .containerBackground(.fill.tertiary, for: .widget)
@@ -77,12 +69,12 @@ struct ContinueWatchingWidget: Widget {
 
 struct ContinueWatchingView: View {
     @Environment(\.widgetFamily) private var family
-    let entry: ContinueWatchingEntry
+    let entry: ItemsEntry<HomeWidgetVideo>
 
     var body: some View {
-        if entry.videos.isEmpty {
+        if entry.items.isEmpty {
             EmptyWidgetMessage(message: "Videos you start watching appear here", systemImage: "clock.arrow.circlepath")
-        } else if family == .systemSmall, let video = entry.videos.first {
+        } else if family == .systemSmall, let video = entry.items.first {
             // Small widgets have a single tap target.
             VStack(alignment: .leading, spacing: 6) {
                 Thumbnail(file: HomeWidgetStore.thumbnailFile(for: video), progress: video.progress)
@@ -94,7 +86,7 @@ struct ContinueWatchingView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label("Continue watching", systemImage: "clock.arrow.circlepath")
                     .font(.subheadline.weight(.semibold)).foregroundStyle(.primary).labelStyle(TintedIconLabelStyle())
-                ForEach(Array(entry.videos.prefix(family == .systemLarge ? 4 : 2).enumerated()), id: \.offset) { _, video in
+                ForEach(Array(entry.items.prefix(family == .systemLarge ? 4 : 2).enumerated()), id: \.offset) { _, video in
                     Link(destination: videoURL(video)) { VideoRow(video: video) }
                 }
                 Spacer(minLength: 0)
@@ -197,32 +189,11 @@ private func downloadURL(_ download: HomeWidgetDownload) -> URL {
     appURL("open/download/\(download.id)")
 }
 
-struct RecentDownloadsEntry: TimelineEntry {
-    let date: Date
-    let downloads: [HomeWidgetDownload]
-}
-
-struct RecentDownloadsProvider: TimelineProvider {
-    private static let sample = HomeWidgetDownload(id: 0, title: String(repeating: " ", count: 24),
-                                                   author: String(repeating: " ", count: 12), thumbnail: "")
-
-    func placeholder(in context: Context) -> RecentDownloadsEntry {
-        RecentDownloadsEntry(date: .now, downloads: Array(repeating: Self.sample, count: HomeWidgetStore.maxVideos))
-    }
-
-    func getSnapshot(in context: Context, completion: @escaping (RecentDownloadsEntry) -> Void) {
-        completion(RecentDownloadsEntry(date: .now, downloads: HomeWidgetStore.downloads()))
-    }
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<RecentDownloadsEntry>) -> Void) {
-        // The app reloads this timeline whenever its downloads change.
-        completion(Timeline(entries: [RecentDownloadsEntry(date: .now, downloads: HomeWidgetStore.downloads())], policy: .never))
-    }
-}
-
 struct RecentDownloadsWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: HomeWidgetStore.recentDownloadsKind, provider: RecentDownloadsProvider()) { entry in
+        let sample = HomeWidgetDownload(id: 0, title: sampleTitle, author: sampleAuthor, thumbnail: "")
+        return StaticConfiguration(kind: HomeWidgetStore.recentDownloadsKind,
+                                   provider: ItemsProvider(sample: sample, load: HomeWidgetStore.downloads)) { entry in
             RecentDownloadsView(entry: entry)
                 .appLocale()
                 .containerBackground(.fill.tertiary, for: .widget)
@@ -235,13 +206,13 @@ struct RecentDownloadsWidget: Widget {
 
 struct RecentDownloadsView: View {
     @Environment(\.widgetFamily) private var family
-    let entry: RecentDownloadsEntry
+    let entry: ItemsEntry<HomeWidgetDownload>
 
     var body: some View {
-        if entry.downloads.isEmpty {
+        if entry.items.isEmpty {
             EmptyWidgetMessage(message: "Videos you download appear here", systemImage: "arrow.down.to.line")
                 .widgetURL(appURL("open/downloads"))
-        } else if family == .systemSmall, let download = entry.downloads.first {
+        } else if family == .systemSmall, let download = entry.items.first {
             // Small widgets have a single tap target.
             VStack(alignment: .leading, spacing: 6) {
                 Thumbnail(file: HomeWidgetStore.thumbnailFile(for: download))
@@ -256,7 +227,7 @@ struct RecentDownloadsView: View {
                     Label("Recent downloads", systemImage: "arrow.down.to.line")
                         .font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary).labelStyle(TintedIconLabelStyle())
                 }
-                ForEach(Array(entry.downloads.prefix(family == .systemLarge ? 4 : 2).enumerated()), id: \.offset) { _, download in
+                ForEach(Array(entry.items.prefix(family == .systemLarge ? 4 : 2).enumerated()), id: \.offset) { _, download in
                     Link(destination: downloadURL(download)) { VideoRow(download: download) }
                 }
                 Spacer(minLength: 0)

@@ -1,5 +1,4 @@
 import { RECOMMENDATION_RECORD_LIMIT, RECOMMENDATION_RETENTION_MS, updateRecommendationRecord } from '../recommendation-learning.js'
-import { createIdQuery } from './idQuery.js'
 import { createSerialQueue } from '../serialQueue.js'
 
 /** Local evidence store, shared by Electron windows through its main process. */
@@ -54,20 +53,14 @@ export function createRecommendationStore(db, createEpoch = () => crypto.randomU
             const inserted = [...changed.values()].filter(record => !existing.has(record._id))
             const updated = [...changed.values()].filter(record => existing.has(record._id))
             if (inserted.length) await db.insertAsync(inserted)
-            if (updated.length) {
-              if (typeof db.replaceManyAsync === 'function') {
-                await db.replaceManyAsync(updated)
-              } else {
-                for (const record of updated) await db.updateAsync({ _id: record._id }, record)
-              }
-            }
+            if (updated.length) await db.replaceManyAsync(updated)
             // Only insertions add records. Updates, such as watch progress
             // saved during playback, never need the full scan.
             if (recordCount !== null) recordCount += inserted.length
             if (inserted.length && (recordCount === null || recordCount > RECOMMENDATION_RECORD_LIMIT)) {
               const all = (await db.findFieldsAsync({}, ['_id', 'updatedAt'])).filter(([id]) => id !== 'meta')
               removed = all.sort(([, a], [, b]) => b - a).slice(RECOMMENDATION_RECORD_LIMIT).map(([id]) => id)
-              if (removed.length) await db.removeAsync(createIdQuery('_id', removed), { multi: true })
+              if (removed.length) await db.removeAsync({ _id: { $in: removed } }, { multi: true })
               recordCount = all.length - removed.length
             }
             await db.updateAsync({ _id: 'meta' }, { $set: { revision: revision + 1 } })
@@ -84,7 +77,7 @@ export function createRecommendationStore(db, createEpoch = () => crypto.randomU
     },
     remove: videoIds => queue(async () => {
       const { revision } = await meta()
-      const removed = await db.removeAsync(createIdQuery('_id', videoIds), { multi: true })
+      const removed = await db.removeAsync({ _id: { $in: videoIds } }, { multi: true })
       if (recordCount !== null) recordCount -= removed
       await db.updateAsync({ _id: 'meta' }, { _id: 'meta', version: 1, epoch: createEpoch(), revision: revision + 1 }, { upsert: true })
       return snapshot()

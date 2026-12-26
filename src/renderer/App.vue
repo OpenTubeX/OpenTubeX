@@ -165,10 +165,7 @@
           ref="changeLogContent"
           class="changeLogContent"
         >
-          <SaferHtmlContent
-            :html="updateChangelog"
-            lenient
-          />
+          <SaferHtmlContent :html="updateChangelog" />
         </div>
       </div>
       <p
@@ -434,7 +431,7 @@ import { MAIN_PROFILE_ID, MULTIPLE_TABS_CONFIRM_THRESHOLD, KeyboardShortcuts } f
 import { DBHistoryHandlers, DBProfileHandlers, DBSettingHandlers, getDataScope, setDataScope } from '../datastores/handlers/index'
 import { holdSyncServerUntil } from './helpers/syncServerStartupHold'
 import { LOCAL_SEARCH_EVENT } from './composables/useLocalSearch'
-import { matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
+import { isTypingTarget, matchesKeyboardShortcut } from './helpers/keyboardShortcuts'
 import { getUtilityWindowMorphHooks } from './helpers/utilityWindowMorph'
 import { keyboardEventInitFromShortcut, OPEN_COMMAND_PALETTE_EVENT } from './helpers/commandPalette'
 import { resolveExternalLinkAction } from './helpers/mobileLinkActions'
@@ -484,7 +481,7 @@ import { isPageCovered, leaveFullWindow } from './helpers/player/fullWindowPage'
 import { getTabsKeptLoaded } from './tabs/TabResidency'
 import { getWebViewHeapStatistics, startMemoryPressureMonitor } from './helpers/memoryPressure'
 import WatchVideoDownloadPrompt from './components/WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
-import { isVideoId } from '../sharedUtils.js'
+import { isVideoId, withTimeoutFallback } from '../sharedUtils.js'
 
 const loadTabBar = () => import('./components/TabBar/TabBar.vue')
 const TabBar = defineAsyncComponent(loadTabBar)
@@ -1461,24 +1458,15 @@ watch([
 ], async ([ready, presented, loadState, fullPath], _, onCleanup) => {
   if (!usesLogicalTabs || !ready || (!presented && loadState !== 'unloaded') || !isStartupRevealPending()) return
   let cancelled = false
-  let preloadTimeout
-  onCleanup(() => {
-    cancelled = true
-    clearTimeout(preloadTimeout)
-  })
+  onCleanup(() => { cancelled = true })
   if (presented && fullPath) {
     try {
       // Tab presentation acknowledges its container before an async route has
       // loaded. Wait for its content, but expose the shell if the chunk stalls.
-      await Promise.race([
-        preloadResolvedRoute(router.resolve(fullPath)),
-        new Promise(resolve => { preloadTimeout = setTimeout(resolve, STARTUP_PRELOAD_TIMEOUT_MS) })
-      ])
+      await withTimeoutFallback(preloadResolvedRoute(router.resolve(fullPath)), STARTUP_PRELOAD_TIMEOUT_MS)
     } catch (error) {
       // A failed route must still expose the shell so navigation can recover.
       console.error('Failed to load the startup route', error)
-    } finally {
-      clearTimeout(preloadTimeout)
     }
   }
   await nextTick()
@@ -1689,7 +1677,6 @@ const {
 } = useCommandPalette({
   store,
   t,
-  locale,
   route,
   router,
   navigation,
@@ -2010,18 +1997,6 @@ let pendingTabLayoutUpdate = Promise.resolve()
 function cycleTabLayout() {
   pendingTabLayoutUpdate = pendingTabLayoutUpdate.then(() =>
     store.dispatch('updateTabBarPosition', getNextTabBarPosition(tabBarPosition.value))
-  )
-}
-
-/**
- * @param {EventTarget | null} target
- * @returns {boolean}
- */
-function isTypingTarget(target) {
-  return target instanceof HTMLElement && (
-    target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.isContentEditable
   )
 }
 

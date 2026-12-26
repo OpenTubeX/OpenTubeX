@@ -107,37 +107,16 @@ export async function resolveYtDlpCreatorAvatarUrl(info, fetchPage, { skipPlatfo
   const creatorUrl = (info.channel ? info.channel_url : info.uploader_url) || getCreatorUrl(info)
   if (skipPlatforms && [twitch, soundcloud, dailymotion, bilibili, kick].some(platform => platform.parseChannelUrl(creatorUrl))) return null
 
-  let pageUrl
-  try {
-    pageUrl = new URL(info.webpage_url)
-  } catch {
-    return null
-  }
-  if (pageUrl.protocol !== 'https:') return null
+  const pageUrl = URL.parse(info.webpage_url)
+  if (pageUrl?.protocol !== 'https:') return null
 
   try {
-    const twitchCreatorUrl = getTwitchCreatorUrl(info)
-    if (twitchCreatorUrl) {
-      // An @ keeps all-digit logins apart from user IDs
-      const channel = await twitch.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.twitch), `@${new URL(twitchCreatorUrl).pathname.slice(1)}`)
-      return channel?.avatar || null
-    }
-    // Without an xid, yt-dlp gives the owner's screen name, which can be another user's username
-    const dailymotionCreatorUrl = getDailymotionCreatorUrl(info)
-    if (dailymotionCreatorUrl) {
-      const channel = await dailymotion.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.dailymotion), new URL(dailymotionCreatorUrl).pathname.slice(1))
-      return channel?.avatar || null
-    }
-    const bilibiliCreatorUrl = getBilibiliCreatorUrl(info)
-    if (bilibiliCreatorUrl) {
-      const channel = await bilibili.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.bilibili), new URL(bilibiliCreatorUrl).pathname.slice(1))
-      return channel?.avatar || null
-    }
-    const kickCreatorUrl = getKickCreatorUrl(info)
-    if (kickCreatorUrl) {
-      // The feed waits for the avatar, so it doesn't wait for Kick's rate limit
-      const channel = await kick.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS.kick), new URL(kickCreatorUrl).pathname.slice(1),
-        AbortSignal.timeout(REQUEST_TIMEOUT_MS))
+    const creator = findCreator(info)
+    if (creator) {
+      const { platform, id } = creator
+      const channel = await platform.getChannel(boundedPlatformFetch(fetchPage, PLATFORM_API_HOSTS[platform.id]), id,
+        // The feed waits for the avatar, so it doesn't wait for Kick's rate limit
+        platform === kick ? AbortSignal.timeout(REQUEST_TIMEOUT_MS) : undefined)
       return channel?.avatar || null
     }
     return await scrapeCreatorAvatar(pageUrl, httpsUrl(info.uploader_url), fetchPage)
@@ -180,74 +159,50 @@ async function scrapeCreatorAvatar(pageUrl, uploaderUrl, fetchPage) {
   return imageUrl.includes('/avatars-') ? imageUrl : null
 }
 
-/** @param {Record<string, unknown>} info */
-export function getTwitchCreatorUrl(info) {
-  try {
-    const pageUrl = new URL(info.webpage_url)
-    if (pageUrl.protocol !== 'https:' || ![...TWITCH_HOSTS, ...TWITCH_EMBED_HOSTS].includes(pageUrl.hostname)) return null
+/**
+ * The creator of media on a platform whose metadata from yt-dlp doesn't link
+ * them, with the ID that the platform's channel lookup takes.
+ * @param {Record<string, unknown>} info
+ */
+function findCreator(info) {
+  const pageUrl = URL.parse(info.webpage_url)
+  if (pageUrl?.protocol !== 'https:') return null
+  const uploaderId = typeof info.uploader_id === 'string' ? info.uploader_id : ''
+  if ([...TWITCH_HOSTS, ...TWITCH_EMBED_HOSTS].includes(pageUrl.hostname)) {
     // Clips name the broadcaster's display name, which can differ from the
     // login, and their uploader is whoever made the clip. The clip page names the login.
     const clipLogin = pageUrl.pathname.match(/^\/([^/]+)\/clip\//)?.[1]
     const isClip = pageUrl.hostname === 'clips.twitch.tv' || clipLogin !== undefined
-    const login = [clipLogin, isClip ? info.channel : info.channel ?? info.uploader_id].find(isTwitchLogin)
-    return login ? `https://www.twitch.tv/${login.toLowerCase()}` : null
-  } catch {
-    return null
+    const login = [clipLogin, isClip ? info.channel : info.channel ?? info.uploader_id].find(isTwitchLogin)?.toLowerCase()
+    // An @ keeps all-digit logins apart from user IDs
+    return login ? { platform: twitch, id: `@${login}`, url: `https://www.twitch.tv/${login}` } : null
   }
-}
-
-/**
- * Dailymotion media name their owner's xid, whose page redirects to the
- * owner's username.
- * @param {Record<string, unknown>} info
- */
-export function getDailymotionCreatorUrl(info) {
-  try {
-    const pageUrl = new URL(info.webpage_url)
-    if (pageUrl.protocol !== 'https:' || findPlatformByHost(pageUrl.hostname)?.id !== 'dailymotion') return null
-    return typeof info.uploader_id === 'string' && /^x[a-z\d]{1,19}$/i.test(info.uploader_id)
-      ? `https://www.dailymotion.com/${info.uploader_id}`
-      : null
-  } catch {
-    return null
-  }
-}
-
-/**
- * Bilibili videos name their uploader's mid, and live rooms after `completeYtDlpCreator`.
- * @param {Record<string, unknown>} info
- */
-export function getBilibiliCreatorUrl(info) {
-  try {
-    const pageUrl = new URL(info.webpage_url)
-    if (pageUrl.protocol !== 'https:' || findPlatformByHost(pageUrl.hostname)?.id !== 'bilibili') return null
-    return typeof info.uploader_id === 'string' && /^[1-9]\d{0,19}$/.test(info.uploader_id)
-      ? `https://space.bilibili.com/${info.uploader_id}`
-      : null
-  } catch {
-    return null
-  }
-}
-
-/**
- * Kick media name their channel's slug.
- * @param {Record<string, unknown>} info
- */
-export function getKickCreatorUrl(info) {
-  try {
-    const pageUrl = new URL(info.webpage_url)
-    if (pageUrl.protocol !== 'https:' || findPlatformByHost(pageUrl.hostname)?.id !== 'kick') return null
-    const slug = typeof info.uploader_id === 'string' ? info.uploader_id.toLowerCase() : null
-    return isKickSlug(slug) ? getKickChannelUrl(slug) : null
-  } catch {
-    return null
+  switch (findPlatformByHost(pageUrl.hostname)?.id) {
+    case 'dailymotion':
+      // The owner's xid, whose page redirects to their username. Without one, yt-dlp
+      // gives the owner's screen name, which can be another user's username.
+      return /^x[a-z\d]{1,19}$/i.test(uploaderId)
+        ? { platform: dailymotion, id: uploaderId, url: `https://www.dailymotion.com/${uploaderId}` }
+        : null
+    case 'bilibili':
+      // The uploader's mid, which live rooms have after `completeYtDlpCreator`
+      return /^[1-9]\d{0,19}$/.test(uploaderId)
+        ? { platform: bilibili, id: uploaderId, url: `https://space.bilibili.com/${uploaderId}` }
+        : null
+    case 'kick': {
+      const slug = uploaderId.toLowerCase()
+      return isKickSlug(slug) ? { platform: kick, id: slug, url: getKickChannelUrl(slug) } : null
+    }
+    default:
+      return null
   }
 }
 
 /**
  * The creator's page on platforms whose metadata from yt-dlp doesn't link it.
  * @param {Record<string, unknown>} info
+ * @returns {string | null}
  */
 export function getCreatorUrl(info) {
-  return getTwitchCreatorUrl(info) ?? getDailymotionCreatorUrl(info) ?? getBilibiliCreatorUrl(info) ?? getKickCreatorUrl(info)
+  return findCreator(info)?.url ?? null
 }

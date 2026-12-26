@@ -16,7 +16,6 @@ import { changedCommentPinRecords, commentPinKeyOwner, nextPinUpdatedAt, normali
 import { createRecommendationStore } from '../recommendations'
 import { createSyncSnapshotStore } from '../syncSnapshotStore.js'
 import { WATCH_STATS_MIGRATION_ID, findHistoricalAdjustment, findSearchHistory, findWatchStatsDays } from '../backupReaders.js'
-import { createIdQuery } from '../idQuery'
 import { createSerialQueue } from '../../serialQueue.js'
 import { SEEN_VIDEO_MARKS, keepsSeenVideoMark } from '../../subscriptionSeenVideos'
 import { applySeenMarkChanges, hasSeenMarkChanges, indexSeenMarks, latestSeenMarkTimestamp, planSeenMarkChanges } from '../../seenMarks'
@@ -191,21 +190,16 @@ class Settings {
       // only happens once the list evicts marks, which would otherwise drop
       // recent ones; saved marks were checked when they arrived.
       const historyById = {}
-      // NeDB checks each candidate against every ID in $in. Small indexed
-      // batches avoid quadratic work when merging thousands of seen marks.
-      const batchSize = 250
-      for (let index = 0; index < videoIds.length; index += batchSize) {
-        const records = await history.findAsync({ videoId: { $in: videoIds.slice(index, index + batchSize) } }, {
-          videoId: 1,
-          isWatched: 1,
-          isLive: 1,
-          isUpcoming: 1,
-          premiereTimestamp: 1,
-          watchProgress: 1,
-          lengthSeconds: 1,
-        })
-        for (const entry of records) historyById[entry.videoId] = entry
-      }
+      const records = await history.findAsync({ videoId: { $in: videoIds } }, {
+        videoId: 1,
+        isWatched: 1,
+        isLive: 1,
+        isUpcoming: 1,
+        premiereTimestamp: 1,
+        watchProgress: 1,
+        lengthSeconds: 1,
+      })
+      for (const entry of records) historyById[entry.videoId] = entry
       return keepsSeenVideoMark(historyById)
     })
   }
@@ -358,15 +352,6 @@ class Settings {
     return updateSettingIfUnchanged(db.settings, _id, expectedValue, value)
   }
 
-  static delete(_id) {
-    if (_id === 'syncServerSnapshot') return syncSnapshot.write('{}')
-    this._invalidateSeenMarksPrefetch(_id)
-    if (_id === HISTORY_WATCHED_STATUS_MIGRATION_ID) {
-      History.migrationPromise = null
-    }
-    return db.settings.removeAsync({ _id })
-  }
-
   // ******************** //
   // Unique Electron main process handlers
   static _findAppReadyRelatedSettings() {
@@ -469,7 +454,7 @@ class History {
       // Keep the newest record of each video so updates by video ID and the
       // cache agree on one document.
       const { records, duplicateIds } = newestUniqueHistoryRecords(await this.db.history.findAsync({}))
-      if (duplicateIds.length > 0) await this.db.history.removeAsync(createIdQuery('_id', duplicateIds), { multi: true })
+      if (duplicateIds.length > 0) await this.db.history.removeAsync({ _id: { $in: duplicateIds } }, { multi: true })
       return records
     })
   }
@@ -629,7 +614,7 @@ class History {
 
   static _mergeRecords(records, merge) {
     return Settings.runSeenStateUpdate(async () => {
-      const saved = new Map((await this.db.history.findAsync(createIdQuery('videoId', records.map(record => record.videoId))))
+      const saved = new Map((await this.db.history.findAsync({ videoId: { $in: records.map(record => record.videoId) } }))
         .map(record => [record.videoId, record]))
       const merged = new Map()
       for (const record of records) {
@@ -665,13 +650,13 @@ class History {
   static async _applySyncChanges({ insertions, updates, deletions }) {
     if (deletions.length > 0) {
       await this.recommendations.remove(deletions)
-      await this.db.history.removeAsync(createIdQuery('videoId', deletions), { multi: true })
+      await this.db.history.removeAsync({ videoId: { $in: deletions } }, { multi: true })
     }
     // Playback can store a video while the merge waits on the server. Update
     // it instead of inserting a duplicate, unless it was watched more recently.
     const insertionIds = insertions.map(record => record.videoId)
     const stored = insertionIds.length > 0
-      ? new Map((await this.db.history.findAsync(createIdQuery('videoId', insertionIds), { videoId: 1, timeWatched: 1 }))
+      ? new Map((await this.db.history.findAsync({ videoId: { $in: insertionIds } }, { videoId: 1, timeWatched: 1 }))
           .map(record => [record.videoId, record.timeWatched]))
       : new Map()
     // Progress-only records have no watch time, so a synced record replaces them.
@@ -762,7 +747,7 @@ class History {
   static unsetLastViewedPlaylistForVideos(videoIds, lastViewedPlaylistId) {
     return this.db.history.updateAsync(
       {
-        ...createIdQuery('videoId', videoIds),
+        videoId: { $in: videoIds },
         lastViewedPlaylistId: lastViewedPlaylistId
       },
       { $unset: { lastViewedPlaylistId: '', lastViewedPlaylistType: '', lastViewedPlaylistItemId: '' } },
@@ -791,35 +776,22 @@ class History {
   static deleteOlderThan(cutoff, excludedVideoIds = []) {
     // Queue with the history writes, so a video watched again meanwhile isn't removed.
     return Settings.runSeenStateUpdate(async () => {
-      let recordIds
-      let videoIds
-      if (typeof this.db.history.findFieldsAsync === 'function' && typeof cutoff === 'number' && Number.isFinite(cutoff)) {
-        const rows = await this.db.history.findFieldsAsync({ timeWatched: { $lt: cutoff } }, ['_id', 'videoId'])
-        const excluded = excludedVideoIds.length > 0 ? new Set(excludedVideoIds) : null
-        const matched = excluded ? rows.filter(([, videoId]) => !excluded.has(videoId)) : rows
-        recordIds = matched.map(([id]) => id)
-        videoIds = matched.map(([, videoId]) => videoId)
-      } else {
-        const query = { timeWatched: { $lt: cutoff } }
-        if (excludedVideoIds.length > 0) {
-          query.videoId = { $nin: excludedVideoIds }
-        }
-        const records = await this.db.history.findAsync(query, { _id: 1, videoId: 1 })
-        recordIds = records.map(record => record._id)
-        videoIds = records.map(record => record.videoId)
-      }
-
+      const excluded = new Set(excludedVideoIds)
+      const matched = (await this.db.history.findFieldsAsync({ timeWatched: { $lt: cutoff } }, ['_id', 'videoId']))
+        .filter(([, videoId]) => !excluded.has(videoId))
+      const recordIds = matched.map(([id]) => id)
+      const videoIds = matched.map(([, videoId]) => videoId)
       if (videoIds.length === 0) return videoIds
       // A video with a newer record than the removed ones stays in history.
       // Found before removing anything, so a failed step can be retried.
       const removedRecords = new Set(recordIds)
-      const surviving = new Set((await this.db.history.findAsync(createIdQuery('videoId', videoIds), { _id: 1, videoId: 1 }))
+      const surviving = new Set((await this.db.history.findAsync({ videoId: { $in: videoIds } }, { _id: 1, videoId: 1 }))
         .filter(record => !removedRecords.has(record._id))
         .map(record => record.videoId))
       const listed = new Set()
       const removedVideoIds = videoIds.filter(videoId => !surviving.has(videoId) && !listed.has(videoId) && listed.add(videoId))
       if (removedVideoIds.length > 0) await this.recommendations.remove(removedVideoIds)
-      await this.db.history.removeAsync(createIdQuery('_id', recordIds), { multi: true })
+      await this.db.history.removeAsync({ _id: { $in: recordIds } }, { multi: true })
       return removedVideoIds
     })
   }
@@ -864,22 +836,13 @@ class WatchStats {
       const changed = records
         .filter(record => record !== currentByDate.get(record.date))
         .map(record => ({ ...record, _id: currentByDate.get(record.date)?._id ?? uid(16) }))
-      await this._replaceDocuments([
+      await this.db.watchStats.replaceManyAsync([
         ...changed,
         { _id: this.migrationId, completedAt: Date.now(), hadEstimates: records.some(record => record.historyEstimateApplied === true), adjustment },
       ])
       this.migrationPromise = null
       return { records, adjustment }
     })
-  }
-
-  /**
-   * Replaces or inserts whole documents in one transaction, which costs one
-   * disk sync instead of one per day.
-   * @param {object[]} docs documents with their `_id`
-   */
-  static async _replaceDocuments(docs) {
-    return this.db.watchStats.replaceManyAsync(docs)
   }
 
   /**
@@ -1035,7 +998,7 @@ class WatchStats {
     }
 
     const adjustment = { defaultSpeed: normalizedDefaultSpeed, updatedAt: Date.now() }
-    await this._replaceDocuments([...adjusted, { ...migration, adjustment }])
+    await this.db.watchStats.replaceManyAsync([...adjusted, { ...migration, adjustment }])
 
     return { records: await this.find(), ...adjustment }
   }
@@ -1484,14 +1447,10 @@ class Playlists {
    * @returns {Promise<{status: 'added' | 'already-present' | 'playlist-missing', videos?: object[], addVideosToTop?: boolean, lastUpdatedAt?: number}>}
    */
   static upsertVideoByPlaylistId(_id, lastUpdatedAt, videoData) {
-    return this.insertVideos(_id, lastUpdatedAt, [videoData], true)
+    return this.upsertVideosByPlaylistId(_id, lastUpdatedAt, [videoData], true)
   }
 
   static upsertVideosByPlaylistId(_id, lastUpdatedAt, videos, deduplicate = false) {
-    return this.insertVideos(_id, lastUpdatedAt, videos, deduplicate)
-  }
-
-  static insertVideos(_id, lastUpdatedAt, videos, deduplicate = false) {
     const previous = this.pendingVideoInsertions.get(_id) ?? Promise.resolve()
     const operation = previous.catch(() => {}).then(() => this._insertVideos(_id, lastUpdatedAt, videos, deduplicate))
     this.pendingVideoInsertions.set(_id, operation)
@@ -1608,9 +1567,10 @@ class Playlists {
       const merged = mergeBackupPlaylist(current, imported)
       // Reordering finds entries by playlistItemId, so restored entries need
       // one. Copies keep the backup unchanged for a retry's duplicate check.
+      const now = Date.now()
       const videos = merged.videos.map(video => {
         const copy = { ...video }
-        processToBeAddedPlaylistVideo(copy)
+        processToBeAddedPlaylistVideo(copy, now)
         return copy
       })
       // The restore stamps the time it started, so keep a later edit's time. Added
@@ -1879,10 +1839,6 @@ class SubscriptionCache {
     })
   }
 
-  static queueUpdate(channelId, operation) {
-    return this.queueUpdates([channelId], operation)
-  }
-
   /**
    * Stores fetched feeds for many channels in one SQLite transaction. A feed whose
    * stored timestamp is newer than the fetched one stays as it is. Video feeds
@@ -1931,28 +1887,16 @@ class SubscriptionCache {
         changed.add(channelId)
         applied.push(true)
       }
-      await this._replaceDocuments([...changed].map(channelId => documents.get(channelId)))
+      await db.subscriptionCache.replaceManyAsync([...changed].map(channelId => documents.get(channelId)))
       if (onReplaced) replacements.forEach(onReplaced)
       return applied
     })
   }
 
-  static async updateFeed(channelId, entries, timestamp, field) {
-    return (await this.updateFeeds([{ channelId, field, entries, timestamp }]))[0]
-  }
-
   /** @returns {Promise<Map<string, object>>} the stored channel documents by ID */
   static async _loadDocuments(channelIds) {
-    // SQLite, the desktop datastore, looks `_id` lists up through its primary
-    // key. createIdQuery's `$where` for large lists would scan every row there.
     const docs = await db.subscriptionCache.findAsync({ _id: { $in: channelIds } })
     return new Map(docs.map(doc => [doc._id, doc]))
-  }
-
-  /** Replaces the documents in one transaction */
-  static _replaceDocuments(docs) {
-    if (docs.length === 0) return Promise.resolve()
-    return db.subscriptionCache.replaceManyAsync(docs)
   }
 
   static find() {
@@ -1988,7 +1932,7 @@ class SubscriptionCache {
         documents.set(channelId, { ...current, [field]: marked })
         changed.add(channelId)
       }
-      await this._replaceDocuments([...changed].map(channelId => documents.get(channelId)))
+      await db.subscriptionCache.replaceManyAsync([...changed].map(channelId => documents.get(channelId)))
     })
   }
 
@@ -1996,20 +1940,8 @@ class SubscriptionCache {
     return this.markEntriesAsSeenMany([{ channelId, tab, entries }])
   }
 
-  static async updateVideosByChannelId(channelId, entries, timestamp, collaborationsCheckedAt) {
-    return (await SubscriptionCache.updateFeeds([{ channelId, field: 'videos', entries, timestamp, collaborationsCheckedAt }]))[0]
-  }
-
-  static updateLiveStreamsByChannelId(channelId, entries, timestamp) {
-    return SubscriptionCache.updateFeed(channelId, entries, timestamp, 'liveStreams')
-  }
-
-  static updateShortsByChannelId(channelId, entries, timestamp) {
-    return SubscriptionCache.updateFeed(channelId, entries, timestamp, 'shorts')
-  }
-
   static updateShortsWithChannelPageShortsByChannelId(channelId, entries) {
-    return SubscriptionCache.queueUpdate(channelId, async () => {
+    return SubscriptionCache.queueUpdates([channelId], async () => {
       const doc = await db.subscriptionCache.findOneAsync({ _id: channelId }, { shorts: 1 })
 
       if (!Array.isArray(doc?.shorts)) {
@@ -2049,10 +1981,6 @@ class SubscriptionCache {
         )
       }
     })
-  }
-
-  static updateCommunityPostsByChannelId(channelId, entries, timestamp) {
-    return SubscriptionCache.updateFeed(channelId, entries, timestamp, 'communityPosts')
   }
 
   static deleteMultipleChannels(channelIds) {
@@ -2114,16 +2042,6 @@ class ChannelIndex {
   static batches = new Map()
 
   /**
-   * Replaces documents and removes others in one transaction.
-   * @param {Record<string, any>[]} docs
-   * @param {string[]} [removedIds]
-   */
-  static async _replace(docs, removedIds = []) {
-    if (docs.length === 0 && removedIds.length === 0) return
-    await db.channelIndex.replaceManyAsync(docs, removedIds)
-  }
-
-  /**
    * Saves a channel's details, keeping the stored ones it does not include.
    * @param {{ channelId: string } & Record<string, any>} details
    */
@@ -2132,7 +2050,7 @@ class ChannelIndex {
       const _id = channelDocumentId(details.channelId)
       const stored = await db.channelIndex.findOneAsync({ _id })
       const { _id: _ignored, kind: _kind, complete: _complete, crawledAt: _crawledAt, ...changes } = details
-      await this._replace([{ complete: {}, ...stored, ...changes, _id, kind: 'channel', savedAt: Date.now() }])
+      await db.channelIndex.replaceManyAsync([{ complete: {}, ...stored, ...changes, _id, kind: 'channel', savedAt: Date.now() }])
     })
   }
 
@@ -2259,7 +2177,7 @@ class ChannelIndex {
           }]
         : []
       // One transaction, so the tab is never marked complete without its items, or the other way around
-      await this._replace([...docs, ...renumbered, ...channelDocs], removed)
+      await db.channelIndex.replaceManyAsync([...docs, ...renumbered, ...channelDocs], removed)
       return { latestUploadChanged, completeChanged }
     })
   }
@@ -2286,7 +2204,7 @@ class ChannelIndex {
           ? [...parsed, ...stored.videos.slice(parsed.length)]
           : [...parsed, ...stored.videos.filter(video => !seen.has(video.videoId))]
       }
-      await this._replace([{
+      await db.channelIndex.replaceManyAsync([{
         _id,
         kind: 'playlist',
         playlistId,
@@ -2309,7 +2227,7 @@ class ChannelIndex {
     return this.queue(async () => {
       const _id = channelDocumentId(channelId)
       const channel = await db.channelIndex.findOneAsync({ _id })
-      await this._replace([{ complete: {}, savedAt: Date.now(), ...channel, _id, kind: 'channel', channelId, crawledAt: Date.now(), crawlFailed: failed, crawledVideosOnly: videosOnly }])
+      await db.channelIndex.replaceManyAsync([{ complete: {}, savedAt: Date.now(), ...channel, _id, kind: 'channel', channelId, crawledAt: Date.now(), crawlFailed: failed, crawledVideosOnly: videosOnly }])
     })
   }
 
@@ -2441,7 +2359,7 @@ class AccountRatings {
 
   /** @param {string[]} ids */
   static delete(ids) {
-    return this.runWrite(() => db.accountRatings.removeAsync(createIdQuery('_id', ids), { multi: true }))
+    return this.runWrite(() => db.accountRatings.removeAsync({ _id: { $in: ids } }, { multi: true }))
   }
 
   /**
@@ -2454,14 +2372,6 @@ class AccountRatings {
 }
 
 class TabSession {
-  static async load(sessionId = 'session') {
-    const doc = await db.tabSession.findOneAsync({ _id: sessionId })
-    if (doc && doc.value) {
-      return doc.value
-    }
-    return null
-  }
-
   static async loadAll() {
     const docs = await db.tabSession.findAsync({})
     return docs
@@ -2470,11 +2380,6 @@ class TabSession {
   }
 
   static async save(sessionId, sessionData) {
-    // Backwards-compatible single argument form: treat as legacy singleton record.
-    if (typeof sessionId !== 'string') {
-      sessionData = sessionId
-      sessionId = 'session'
-    }
     return db.tabSession.updateAsync(
       { _id: sessionId },
       { _id: sessionId, value: sessionData },
@@ -2654,6 +2559,7 @@ function loadDeferredDatastores() {
   ])
 }
 
+/** @returns {Promise<boolean>} whether every datastore was compacted */
 function compactAllDatastores() {
   return Promise.allSettled([
     db.settings.compactDatafileAsync(),
@@ -2673,7 +2579,7 @@ function compactAllDatastores() {
     db.channelIndex.compactDatafileAsync(),
     db.syncSnapshot.compactDatafileAsync(),
     db.accountRatings.compactDatafileAsync(),
-  ])
+  ]).then(results => results.every(result => result.status === 'fulfilled'))
 }
 
 /**

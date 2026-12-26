@@ -139,7 +139,7 @@ export class TabNavigationService {
       return false
     }
 
-    this.store.commit('setTabTransition', { revision, tabId })
+    this.store.commit('setTabTransition', tabId)
     let targetTab = this.store.getters.getTabById(tabId)
     if (!targetTab) {
       return false
@@ -1050,5 +1050,3 @@ function waitForTabElement(tabId, selector, timeout = 3000) {
     }
   })
 }
-
-export default TabNavigationService

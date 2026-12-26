@@ -43,7 +43,7 @@ public class SubscriptionRefreshResultStoreTest {
     }
 
     private void write(JSONObject payload, long timestamp) throws Exception {
-        SubscriptionRefreshResultStore.writeChannel(context, profileId, "videos", "UCchannel", payload, timestamp);
+        SubscriptionRefreshResultStore.writeChannel(context, profileId, "videos", new SubscriptionRefreshResultStore.ChannelPayload("UCchannel", payload), timestamp);
     }
 
     private JSONObject saved() throws Exception {
@@ -63,7 +63,7 @@ public class SubscriptionRefreshResultStoreTest {
             pending.getString("id"), saved().getString("id"));
         assertEquals(1000, saved().getLong("timestamp"));
 
-        assertTrue(SubscriptionRefreshResultStore.acknowledge(context, pending.getString("id")));
+        assertTrue(SubscriptionRefreshResultStore.acknowledge(context, pending.getString("id"), false));
         write(payload("Video", "third"), 3000);
         assertFalse("an imported unchanged feed is not imported again", resultFile.exists());
 
@@ -123,7 +123,7 @@ public class SubscriptionRefreshResultStoreTest {
     @Test
     public void clearingAChannelsCacheQueuesItsUnchangedFeedAgain() throws Exception {
         write(payload("Video", "first"), 1000);
-        assertTrue(SubscriptionRefreshResultStore.acknowledge(context, saved().getString("id")));
+        assertTrue(SubscriptionRefreshResultStore.acknowledge(context, saved().getString("id"), false));
 
         assertTrue(SubscriptionRefreshResultStore.forgetFingerprints(context, Collections.singleton("UCother")));
         write(payload("Video", "second"), 2000);
@@ -133,7 +133,7 @@ public class SubscriptionRefreshResultStoreTest {
         write(payload("Video", "third"), 3000);
         assertEquals(3000, saved().getLong("timestamp"));
 
-        assertTrue(SubscriptionRefreshResultStore.acknowledge(context, saved().getString("id")));
+        assertTrue(SubscriptionRefreshResultStore.acknowledge(context, saved().getString("id"), false));
         assertTrue(SubscriptionRefreshResultStore.forgetFingerprints(context, null));
         write(payload("Video", "fourth"), 4000);
         assertEquals("clearing the whole cache forgets every fingerprint", 4000, saved().getLong("timestamp"));

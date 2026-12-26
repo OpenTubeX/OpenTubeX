@@ -45,7 +45,7 @@ const actions = {}
 const mutations = {
   /**
    * @param {object} state
-   * @param {import('../../../main/ytDlp').YtDlpDownloadStatus} download
+   * @param {import('../../../main/ytDlpDownloads').YtDlpDownloadStatus} download
    */
   upsertYtDlpDownload(state, download) {
     const previous = toRaw(state.ytDlpDownloads)[download.id]

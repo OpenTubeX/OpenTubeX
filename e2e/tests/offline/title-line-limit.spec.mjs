@@ -49,9 +49,9 @@ async function chooseTitleLines(page, lines) {
   const appearance = await goToSettingsSection(page, 'content-appearance')
   const select = appearance.locator('.select').filter({
     has: page.getByRole('combobox', { name: 'Title lines' })
-  }).locator('select')
+  }).locator('.select-text')
   await chooseSelectOption(select, String(lines))
-  await expect(select).toHaveValue(String(lines))
+  await expect(select).toHaveAttribute('data-value', String(lines))
   await page.locator('.settingsWindow').getByRole('button', { name: 'Close', exact: true }).click()
   await expect(page.locator('.settingsWindow')).toBeHidden()
 }

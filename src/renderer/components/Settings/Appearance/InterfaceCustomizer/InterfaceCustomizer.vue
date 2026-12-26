@@ -1,7 +1,6 @@
 <template>
   <FtSettingsRow
     :title="title"
-    :description="description"
     :icon="icon"
     :subpage="subpage"
     @open="openCustomizer"
@@ -131,10 +130,6 @@ const props = defineProps({
   title: {
     type: String,
     required: true
-  },
-  description: {
-    type: String,
-    default: ''
   },
   icon: {
     type: Array,

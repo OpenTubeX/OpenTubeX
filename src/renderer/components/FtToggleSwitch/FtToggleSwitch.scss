@@ -317,52 +317,17 @@
   inset-inline-start: calc(var(--switch-track-start) + var(--switch-track-width) - var(--switch-track-height) + 2px);
 }
 
-
-/* Matches the performance impact badge, in neutral colors. */
-.experimentalBadge {
-  align-items: center;
-  border: 1px solid var(--divider-color);
-  border-radius: var(--shape-corner-medium);
-  color: var(--secondary-text-color);
-  display: inline-flex;
-  font-size: 0.7em;
-  font-weight: 600;
-  gap: 4px;
-  padding-block: 1px;
-  padding-inline: 6px;
-  text-transform: uppercase;
-}
-
-/* Without a visible label, only badges follow the track. The text, not the
-   label, makes room for the track, so badges that wrap start below it instead
-   of keeping its indent and squeezing into the space beside it. The first line
-   is as tall as the track, so a wrapped badge clears it. Switches without
-   badges keep the label around the track, as their focus ring follows the
-   label. */
-.labelHidden:not(.trailing):has(> .switch-label > :is(.performanceImpact, .experimentalBadge)) {
-  .switch-label {
-    padding-inline-start: 6px;
-  }
-
-  .switch-label-main {
-    margin-inline-start: calc(var(--switch-track-width) + 12px);
-    min-block-size: var(--switch-track-height);
-  }
-}
-
 /* In a settings row, the track ends the row, beside its text, as in Material
    settings lists. Its icons come before it, 8px from the track and 6px apart,
    as a select's do. Those shown only for some values are furthest out, so no
    icon moves when they appear. The row shows the performance badge beside its
-   title; a switch with an experimental badge keeps its own layout. */
-.switch-ctn.inSettingsRow.labelHidden:not(:has(> .switch-label > .experimentalBadge)) {
+   title. */
+.switch-ctn.inSettingsRow.labelHidden {
   .switch-label-icons > .selectTooltip,
   .switch-label-icons > :deep(:is(.syncedSettingIndicator, .changedSettingIndicator, .changedSettingIndicatorPlaceholder)) {
     margin-inline-start: 0;
   }
 
-  /* Outranks the input Settings moves past the marker gutter, which comes
-     before the icons here. */
   .switch-input {
     inset-inline: auto 0;
   }
@@ -378,5 +343,22 @@
   .switch-label-icons {
     flex-direction: row-reverse;
     gap: 6px;
+  }
+}
+
+/* Without a visible label, only badges follow the track. The text, not the
+   label, makes room for the track, so badges that wrap start below it instead
+   of keeping its indent and squeezing into the space beside it. The first line
+   is as tall as the track, so a wrapped badge clears it. Switches without
+   badges keep the label around the track, as their focus ring follows the
+   label. */
+.labelHidden:not(.trailing):has(> .switch-label > .performanceImpact) {
+  .switch-label {
+    padding-inline-start: 6px;
+  }
+
+  .switch-label-main {
+    margin-inline-start: calc(var(--switch-track-width) + 12px);
+    min-block-size: var(--switch-track-height);
   }
 }

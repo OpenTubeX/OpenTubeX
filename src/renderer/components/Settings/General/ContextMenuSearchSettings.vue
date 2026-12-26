@@ -33,7 +33,7 @@
             :default-value="engine.enabled"
             :compact="true"
             :hide-label="isCustomEngine(engine)"
-            @change="updateEnabled(engine.id, $event)"
+            @change="updateEngine(engine.id, { enabled: $event })"
           />
           <template v-if="isCustomEngine(engine)">
             <input
@@ -200,12 +200,6 @@ watch(configuredSearchEngines, (engines) => {
   }
 }, { immediate: true })
 
-function updateEnabled(id, enabled) {
-  saveSearchEngines(searchEngines.value.map(engine => (
-    engine.id === id ? { ...engine, enabled } : engine
-  )))
-}
-
 function showInvalidEngineToast() {
   showToast({
     message: t('Settings.Context Menu Search Settings.Invalid Engine'),
@@ -228,7 +222,7 @@ function isCustomEngine(engine) {
   return engine.id.startsWith('custom-')
 }
 
-function updateCustomEngine(id, changes) {
+function updateEngine(id, changes) {
   saveSearchEngines(searchEngines.value.map(engine => (
     engine.id === id ? { ...engine, ...changes } : engine
   )))
@@ -265,18 +259,13 @@ function finishEdit(id, field, keepFocus = false) {
 
   if (field === 'name') {
     // Like renaming a tab group, an empty name keeps the old one.
-    if (value.length > 0) updateCustomEngine(id, { name: value })
+    if (value.length > 0) updateEngine(id, { name: value })
   } else if (isValidSearchUrlTemplate(value)) {
-    updateCustomEngine(id, { url: value })
+    updateEngine(id, { url: value })
   } else {
     // The saved address stays.
     showInvalidEngineToast()
   }
-}
-
-function cancelEdit(id, field) {
-  if (!isEditing(id, field)) return
-  stopEdit(id, field, true)
 }
 
 function handleEditKeydown(event, id, field) {
@@ -288,7 +277,7 @@ function handleEditKeydown(event, id, field) {
   } else if (event.key === 'Escape') {
     event.preventDefault()
     event.stopPropagation()
-    cancelEdit(id, field)
+    stopEdit(id, field, true)
   }
 }
 

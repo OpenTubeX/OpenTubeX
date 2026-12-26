@@ -12,10 +12,6 @@ import {
   replaceFilenameForbiddenChars,
   searchFiltersMatch,
 } from '../../helpers/utils'
-import {
-  loadLegacyChannelThumbnailCache,
-  loadLegacyVideoAvatarCache,
-} from '../../helpers/channelThumbnailStorage'
 import { getSettingsWindowIconButton, morphUtilityWindow } from '../../helpers/utilityWindowMorph'
 import { startsOnTelevision } from '../../helpers/television'
 import { getAvailableSearchSettings, loadLastSearchPlatform, saveLastSearchPlatform } from '../../helpers/searchPlatforms'
@@ -137,10 +133,8 @@ const state = {
    */
   playlistAutoplayByTabId: {},
   deArrowCache: {},
-  // Seed the in-memory fallback once so upgraded sessions can migrate unloaded
-  // tabs to image files without opening every tab first.
-  channelThumbnailCache: loadLegacyChannelThumbnailCache(),
-  videoAvatarCache: loadLegacyVideoAvatarCache(),
+  channelThumbnailCache: {},
+  videoAvatarCache: {},
   /** @type {{ id: number, icon: string[], message: string, percentage: number }[]} */
   progressOperations: [],
   showAddToPlaylistPrompt: false,
@@ -180,12 +174,6 @@ const state = {
     music: '',
     sports: '',
     podcasts: ''
-  },
-  subscriptionFirstAutoFetchRunData: {
-    videos: false,
-    liveStreams: false,
-    shorts: false,
-    posts: false,
   },
   appTitle: '',
   openPrompts: new Set()
@@ -367,18 +355,6 @@ const getters = {
     return state.lastPopularRefreshTimestamp
   },
 
-  getSubscriptionForVideosFirstAutoFetchRun(state) {
-    return state.subscriptionFirstAutoFetchRunData.videos === true
-  },
-  getSubscriptionForLiveStreamsFirstAutoFetchRun (state) {
-    return state.subscriptionFirstAutoFetchRunData.liveStreams === true
-  },
-  getSubscriptionForShortsFirstAutoFetchRun (state) {
-    return state.subscriptionFirstAutoFetchRunData.shorts === true
-  },
-  getSubscriptionForPostsFirstAutoFetchRun (state) {
-    return state.subscriptionFirstAutoFetchRunData.posts === true
-  },
   getAppTitle (state) {
     return state.appTitle
   },
@@ -1311,19 +1287,6 @@ const mutations = {
 
   removeOpenPrompt(state, id) {
     state.openPrompts.delete(id)
-  },
-
-  setSubscriptionForVideosFirstAutoFetchRun (state) {
-    state.subscriptionFirstAutoFetchRunData.videos = true
-  },
-  setSubscriptionForLiveStreamsFirstAutoFetchRun (state) {
-    state.subscriptionFirstAutoFetchRunData.liveStreams = true
-  },
-  setSubscriptionForShortsFirstAutoFetchRun (state) {
-    state.subscriptionFirstAutoFetchRunData.shorts = true
-  },
-  setSubscriptionForPostsFirstAutoFetchRun (state) {
-    state.subscriptionFirstAutoFetchRunData.posts = true
   }
 }
 

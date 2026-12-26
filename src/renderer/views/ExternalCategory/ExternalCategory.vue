@@ -174,7 +174,6 @@
           <PlatformResultList
             :key="`${currentTab}:${filtersKey}`"
             class="items"
-            appear
             :results="results"
             :show-categories="false"
           />
@@ -232,8 +231,9 @@ import { getPlatformFetch, platformErrorAppearance } from '../../helpers/platfor
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { formatSubscriberCount, formatViewCount, openExternalLink } from '../../helpers/utils'
 import { useTabTitle } from '../../tabs/TabContext'
-import { getPlatform, PLATFORM_ICONS } from '../../../platforms/index'
+import { getPlatform } from '../../../platforms/index'
 import { itemResults } from '../../../platforms/normalize'
+import { PLATFORM_ICONS } from '../../../platforms/routes'
 
 /** @typedef {import('../../../platforms/types').PlatformCategoryTab} PlatformCategoryTab */
 

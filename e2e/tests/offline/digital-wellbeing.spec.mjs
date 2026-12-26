@@ -223,7 +223,8 @@ test.describe('break and bedtime reminders', () => {
 })
 
 test.describe('watch statistics turned off', () => {
-  test.use({ seed: { settings: { ...playbackSettings, enableWatchStats: false } } })
+  // Otherwise turning statistics on also estimates the video's time from the history.
+  test.use({ seed: { settings: { ...playbackSettings, enableWatchStats: false }, watchStats: [migrationDone] } })
 
   test('time watched before statistics turn on stays unrecorded', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)

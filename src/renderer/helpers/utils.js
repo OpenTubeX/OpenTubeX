@@ -18,9 +18,6 @@ import { getAndroidSystemLocale } from './androidUi'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX }
 export { formatDurationAsTimestamp } from './durationFormat'
 
-// allowed characters in channel handle: A-Z, a-z, 0-9, -, _, .
-// https://support.google.com/youtube/answer/11585688#change_handle
-
 /**
  * @param {string} sortPreference
  * @returns {string[]}
@@ -911,16 +908,15 @@ export function getVideoParamsFromUrl(url) {
 }
 
 const FIRST_LETTER_REGEX = /[\p{L}]/u
-const DISTRACTION_FREE_REGEX_CACHE = new Map()
+const UPPER_CASE_REGEX = /[\p{Lu}']{3,}/ug
 
 /**
  * This will match sequences of upper case characters and convert them into title cased words.
  * This will also match excessive strings of punctionation and convert them to one representative character
  * @param {string} title the title to process
- * @param {number} minUpperCase the minimum number of consecutive upper case characters to match
  * @returns {string} the title with upper case characters removed and punctuation normalized
  */
-export function toDistractionFreeTitle(title, minUpperCase = 3) {
+export function toDistractionFreeTitle(title) {
   const capitalizedWord = (word) => {
     const index = word.search(FIRST_LETTER_REGEX)
     if (index === -1) return word
@@ -929,15 +925,10 @@ export function toDistractionFreeTitle(title, minUpperCase = 3) {
     return chars.join('')
   }
 
-  let reg = DISTRACTION_FREE_REGEX_CACHE.get(minUpperCase)
-  if (!reg) {
-    reg = RegExp(`[\\p{Lu}']{${minUpperCase},}`, 'ug')
-    DISTRACTION_FREE_REGEX_CACHE.set(minUpperCase, reg)
-  }
   return title
     .replaceAll(/!{2,}/g, '!')
     .replaceAll(/[!?]{2,}/g, '?')
-    .replace(reg, x => capitalizedWord(x.toLowerCase()))
+    .replaceAll(UPPER_CASE_REGEX, x => capitalizedWord(x.toLowerCase()))
 }
 
 // Constructing Intl formatters is expensive and some of them are used once per list item,
@@ -955,17 +946,7 @@ const COMPACT_SUBSCRIBER_OPTIONS = { notation: 'compact', maximumSignificantDigi
  */
 export function formatNumber(number, options = undefined) {
   const locale = i18n.global.locale.value
-  let key
-  if (!options) {
-    key = locale
-  } else if (options === COMPACT_VIEW_COUNT_OPTIONS) {
-    key = `${locale}|compact`
-  } else if (options === COMPACT_SUBSCRIBER_OPTIONS) {
-    key = `${locale}|compact3`
-  } else {
-    // Sorted keys give equivalent option objects the same formatter.
-    key = `${locale}|${JSON.stringify(options, Object.keys(options).sort())}`
-  }
+  const key = options ? `${locale}|${JSON.stringify(options)}` : locale
   let formatter = numberFormatCache.get(key)
 
   if (!formatter) {

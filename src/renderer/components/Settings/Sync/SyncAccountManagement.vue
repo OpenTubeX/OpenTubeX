@@ -1,12 +1,12 @@
 <template>
   <section
-    class="accountManagement settingsCard"
+    class="accountManagement syncCard settingsCard"
     :aria-labelledby="headingId"
   >
     <div class="managementHeader">
-      <div class="managementTitle">
+      <div class="syncCardTitle">
         <span
-          class="managementIcon"
+          class="syncCardIcon"
           aria-hidden="true"
         >
           <FtIcon :icon="['fas', 'devices']" />
@@ -40,7 +40,7 @@
     </p>
     <ul
       v-else
-      class="sessionList"
+      class="syncCardList"
     >
       <li
         v-for="session in sessions"
@@ -237,19 +237,17 @@ import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 
 import { useRelativeTimeClock } from '../../../composables/useRelativeTimeClock'
 import { formatDateTime } from '../../../helpers/dateFormat'
-import {
-  SyncServerClient,
-  isSessionExpiredError,
-} from '../../../helpers/sync-server'
+import { SyncServerClient } from '../../../helpers/sync-server'
+import { isSessionExpiredError } from '../../../helpers/sync-server-errors'
 import {
   decryptSyncServerDeviceInfo,
   getSyncServerDeviceIcon,
   encryptSyncServerDeviceInfo,
   getCurrentSyncServerSystemInfo,
   isValidSyncServerDeviceId,
-  isValidSyncServerDeviceName,
   orderSyncServerAccountSessions,
 } from '../../../helpers/sync-server-sessions'
+import { isValidSyncServerDeviceName } from '../../../helpers/sync-server-protocol'
 import { getRelativeTimeFromDate, showToast } from '../../../helpers/utils'
 import store from '../../../store/index'
 
@@ -425,8 +423,7 @@ function openRenamePrompt(session) {
   renamedDeviceName.value = session.deviceInfo.name
 }
 
-function closeRenamePrompt(value) {
-  if (actionBusy.value && value !== null) return
+function closeRenamePrompt() {
   sessionToRename.value = null
   renamedDeviceName.value = ''
   promptError.value = ''
@@ -479,8 +476,7 @@ function openRevokePrompt(session) {
   sessionToRevoke.value = session
 }
 
-function closeRevokePrompt(value) {
-  if (actionBusy.value && value !== null) return
+function closeRevokePrompt() {
   sessionToRevoke.value = null
   promptError.value = ''
 }
@@ -566,4 +562,5 @@ defineExpose({ loadSessions })
 onMounted(loadSessions)
 </script>
 
+<style scoped src="./syncCard.css" />
 <style scoped src="./SyncAccountManagement.css" />
