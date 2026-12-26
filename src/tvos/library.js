@@ -116,7 +116,8 @@ export function messages({ keys }) {
   const raw = key => {
     for (const locale of locales) {
       let value = i18n.global.getLocaleMessage(locale)
-      for (const part of key.split('.')) value = value?.[part]
+      // Some keys are sentences, whose last period doesn't separate anything.
+      for (const part of key.split(/\.(?=.)/)) value = value?.[part]
       if (typeof value === 'string') return value
     }
     // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
