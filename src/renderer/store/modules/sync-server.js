@@ -332,13 +332,14 @@ function assertAccountUnchanged(savedToken, previousToken) {
 }
 
 /**
- * Throws when another window signed in to another account while a prompt asked
- * to delete this one, whose password the other server must not get.
- * @param {{ syncServerUrl: string, syncServerUsername: string }} settings
- * @param {{ url: string, username: string }} account the account the prompt was opened for
+ * Throws when another window signed in while a prompt asked to delete this
+ * account. Another server must not get its password, and a new account can have
+ * the same name as one that an interrupted attempt already deleted.
+ * @param {{ syncServerUrl: string, syncServerUsername: string, syncServerToken: string }} settings
+ * @param {{ url: string, username: string, token: string }} account the account the prompt was opened for
  */
-function assertConfirmedAccount({ syncServerUrl, syncServerUsername }, account) {
-  if (syncServerUrl !== account.url || syncServerUsername !== account.username) {
+function assertConfirmedAccount({ syncServerUrl, syncServerUsername, syncServerToken }, account) {
+  if (syncServerUrl !== account.url || syncServerUsername !== account.username || syncServerToken !== account.token) {
     throw new Error(i18n.global.t('Settings.Sync Settings.Account Changed Elsewhere'))
   }
 }

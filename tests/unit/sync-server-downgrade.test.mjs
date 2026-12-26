@@ -3120,7 +3120,7 @@ test('a sign-in while connected writes nothing when it cannot sign the earlier a
   assert.equal(f.settings.syncServerToken, 'saved-token')
 })
 
-const confirmedDeletion = { password: 'account-password', account: { url: 'https://sync.example', username: 'alice' } }
+const confirmedDeletion = { password: 'account-password', account: { url: 'https://sync.example', username: 'alice', token: 'saved-token' } }
 
 test('deleting the account signs out only the session that deleted it', async () => {
   const f = fixture({}, {
@@ -3129,7 +3129,7 @@ test('deleting the account signs out only the session that deleted it', async ()
   await f.actions.deleteSyncServerAccount(f.context, confirmedDeletion)
   // Another window's sign-in since stays, see `disconnectSyncServer`.
   assert.deepEqual(JSON.parse(JSON.stringify(f.dispatched.filter(([action]) => action === 'disconnectSyncServer'))), [['disconnectSyncServer', {
-    token: 'saved-token', account: { url: 'https://sync.example', username: 'alice' }, deleted: true,
+    token: 'saved-token', account: confirmedDeletion.account, deleted: true,
   }]])
 })
 
@@ -3166,6 +3166,7 @@ test('a deletion interrupted by a lost connection keeps the account, and a retry
 for (const [change, settings] of [
   ['another server', { syncServerUrl: 'https://other.example' }],
   ['another user', { syncServerUsername: 'carol' }],
+  ['a new account of the same name', {}],
 ]) {
   test(`a confirmed deletion sends nothing once another window signed in to ${change}`, async () => {
     const f = fixture({ ...settings, syncServerToken: 'other-window-token' })
@@ -4547,7 +4548,7 @@ test('OIDC deletion ignores callbacks without its state', async () => {
     },
     openExternalLink: async () => opened(),
   })
-  const deletion = actions.deleteSyncServerOidcAccount(context, { url: 'https://sync.example', username: 'OIDC-ACCOUNT-1' })
+  const deletion = actions.deleteSyncServerOidcAccount(context, { ...confirmedDeletion.account, username: 'OIDC-ACCOUNT-1' })
   await browserOpened
   assert.match(state, /^[\w-]{43}$/)
   assert.equal(actions.receiveSyncServerOidcCallback(context, 'opentubex://oidc'), false)
@@ -4598,7 +4599,7 @@ test('OIDC deletion clears the account a background sync already signed out', as
       })
     },
   })
-  await actions.deleteSyncServerOidcAccount(context, { url: 'https://sync.example', username: 'OIDC-ACCOUNT-1' })
+  await actions.deleteSyncServerOidcAccount(context, { ...confirmedDeletion.account, username: 'OIDC-ACCOUNT-1' })
   assert.equal(dispatched.some(([action]) => action === 'disconnectSyncServer'), true)
 })
 

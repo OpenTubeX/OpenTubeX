@@ -804,7 +804,7 @@ const serverCheckStatus = ref('idle')
 const serverCheckError = ref('')
 const localError = ref('')
 const authenticating = ref(false)
-/** @type {import('vue').Ref<{ url: string, username: string } | null>} the account the prompt was opened for */
+/** @type {import('vue').Ref<{ url: string, username: string, token: string } | null>} the account the prompt was opened for */
 const accountToDelete = ref(null)
 const showSharedTabsPrompt = ref(false)
 let sharedTabsUpdateGeneration = 0
@@ -1380,7 +1380,7 @@ watch([() => store.getters.getSyncServerUrl, savedUsername], () => {
 
 function openDeleteAccountPrompt() {
   deleteAccountError.value = ''
-  accountToDelete.value = { url: store.getters.getSyncServerUrl, username: savedUsername.value }
+  accountToDelete.value = { url: store.getters.getSyncServerUrl, username: savedUsername.value, token: syncServerToken.value }
 }
 
 function closeDeleteAccountPrompt(value) {
