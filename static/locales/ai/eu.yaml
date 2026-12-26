@@ -2445,7 +2445,8 @@ Video:
     Empty: (hutsik)
   Fetching Streams: Korronteak yt-dlp bidez eskuratzen…
   yt-dlp Rate Limit Fallback: "YouTube zure konexioko eskaerak mugatzen ari da, eta horregatik yt-dlp-k bideo hau beste modu batean kargatu du, agian kalitate txikiagoan."
-  Waiting For Connection: "Ezin izan da zerbitzarira iritsi. Automatikoki berriro saiatzen…"
+  Server Unreachable: "Ezin izan da zerbitzarira iritsi"
+  Retrying Automatically: "Automatikoki berriro saiatzen…"
   Retry Now: "Saiatu berriro orain"
   Transcript:
     Title: Transkripzioa

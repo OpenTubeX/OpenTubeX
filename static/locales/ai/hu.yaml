@@ -2444,7 +2444,8 @@ Video:
     Empty: (üres)
   Fetching Streams: Adatfolyamok lekérése az yt-dlp-vel…
   yt-dlp Rate Limit Fallback: "A YouTube korlátozza a kapcsolatodról érkező kéréseket, ezért a yt-dlp más módon töltötte be ezt a videót, lehet, hogy gyengébb minőségben."
-  Waiting For Connection: "Nem sikerült elérni a kiszolgálót. Automatikus újrapróbálkozás…"
+  Server Unreachable: "Nem sikerült elérni a kiszolgálót"
+  Retrying Automatically: "Automatikus újrapróbálkozás…"
   Retry Now: "Újrapróbálás most"
   Transcript:
     Title: Átirat

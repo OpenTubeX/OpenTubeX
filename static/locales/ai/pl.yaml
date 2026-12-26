@@ -1871,7 +1871,8 @@ Video:
     Empty: (puste)
   Fetching Streams: Pobieranie strumieni za pomocą yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube ogranicza żądania z Twojego połączenia, dlatego yt-dlp wczytał ten film w inny sposób, być może w niższej jakości."
-  Waiting For Connection: "Nie można połączyć się z serwerem. Ponawianie automatyczne…"
+  Server Unreachable: "Nie można połączyć się z serwerem"
+  Retrying Automatically: "Ponawianie automatyczne…"
   Retry Now: "Ponów teraz"
   Retry With Built-in Extraction: Spróbuj ponownie za pomocą wbudowanego mechanizmu
   Retry With yt-dlp Extraction: Spróbuj ponownie za pomocą yt-dlp

@@ -2444,7 +2444,8 @@ Video:
     Empty: (prázdné)
   Fetching Streams: Získávání streamů pomocí yt-dlp…
   yt-dlp Rate Limit Fallback: "YouTube omezuje požadavky z vašeho připojení, proto yt-dlp načetl toto video jiným způsobem, možná v nižší kvalitě."
-  Waiting For Connection: "Server se nepodařilo kontaktovat. Automaticky se zkouší znovu…"
+  Server Unreachable: "Server se nepodařilo kontaktovat"
+  Retrying Automatically: "Automaticky se zkouší znovu…"
   Retry Now: "Zkusit znovu nyní"
   Transcript:
     Title: Přepis
