@@ -1,6 +1,6 @@
 import { OLDER_UPLOADS_FEED_FIELDS, isOlderCollaborationCheck, keepOlderSubscriptionUploads, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, subscriptionFeedField } from '../subscriptionFeedState'
 
-// An unused prefetch holds the whole cache, so drop it after a while.
+// An unused prefetch holds the whole snapshot, so drop it after a while.
 const PREFETCH_LIFETIME_MS = 30_000
 const STARTUP_SNAPSHOT_KEY = 'startupSnapshot'
 const STARTUP_SNAPSHOT_DELTA_PREFIX = 'delta:'
@@ -33,95 +33,39 @@ function isAlwaysIncludedInStartupSnapshot(entry) {
 }
 
 /**
- * Compacts one channel record for delta persistence in `metadata`, keeping
- * every entry that can appear in the New feed plus the newest entries for that
- * channel so incremental writes never invalidate the full startup snapshot.
- * @param {object} record
- */
-function compactSingleChannelRecord(record) {
-  const compact = { _id: record._id }
-  if (typeof record.collaborationsCheckedAt === 'number') {
-    compact.collaborationsCheckedAt = record.collaborationsCheckedAt
-  }
-  for (const [field, limit] of Object.entries(STARTUP_SNAPSHOT_CHANNEL_LIMITS)) {
-    const list = record[field]
-    if (!Array.isArray(list)) continue
-    const keep = new Set()
-    const candidates = []
-    for (let i = 0; i < list.length; i++) {
-      const entry = list[i]
-      if (isAlwaysIncludedInStartupSnapshot(entry)) {
-        keep.add(entry)
-      } else {
-        candidates.push([entryTimestamp(entry), entry])
-      }
-    }
-    if (candidates.length > limit) {
-      candidates.sort((a, b) => b[0] - a[0])
-      for (let i = 0; i < limit; i++) keep.add(candidates[i][1])
-    } else {
-      for (let i = 0; i < candidates.length; i++) keep.add(candidates[i][1])
-    }
-    compact[field] = list.filter(entry => keep.has(entry))
-    const tsField = `${field}Timestamp`
-    if (record[tsField] !== undefined) compact[tsField] = record[tsField]
-  }
-  return compact
-}
-
-/**
- * Builds a compact startup snapshot from full subscription cache records:
- * keeps every channel's timestamps (so cache completeness checks stay exact),
- * every entry that can appear in the New feed, and the newest entries per feed
- * for instant first-page rendering.
+ * Compacts channel records for the startup: keeps every channel's timestamps
+ * (so cache completeness checks stay exact), every entry that can appear in the
+ * New feed, and the newest entries per feed for instant first-page rendering.
  * @param {object[]} records
+ * @param {Record<string, number>} limits how many of the newest entries to keep per feed, across all records
  */
-function buildSubscriptionCacheStartupSnapshot(records) {
-  const selectedByFeed = {}
-  for (const [field, limit] of Object.entries(STARTUP_SNAPSHOT_LIMITS)) {
+function compactRecords(records, limits) {
+  const compactedRecords = records.map(record => ({
+    _id: record._id,
+    ...(typeof record.collaborationsCheckedAt === 'number' ? { collaborationsCheckedAt: record.collaborationsCheckedAt } : {})
+  }))
+  for (const [field, limit] of Object.entries(limits)) {
     const keep = new Set()
     const candidates = []
-    for (let c = 0; c < records.length; c++) {
-      const list = records[c]?.[field]
-      if (!Array.isArray(list)) continue
-      for (let i = 0; i < list.length; i++) {
-        const entry = list[i]
-        if (isAlwaysIncludedInStartupSnapshot(entry)) {
-          keep.add(entry)
-        } else {
-          candidates.push([entryTimestamp(entry), entry])
-        }
+    for (const record of records) {
+      if (!Array.isArray(record[field])) continue
+      for (const entry of record[field]) {
+        if (isAlwaysIncludedInStartupSnapshot(entry)) keep.add(entry)
+        else candidates.push([entryTimestamp(entry), entry])
       }
     }
-    if (candidates.length > limit) {
-      candidates.sort((a, b) => b[0] - a[0])
-      for (let i = 0; i < limit; i++) keep.add(candidates[i][1])
-    } else {
-      for (let i = 0; i < candidates.length; i++) keep.add(candidates[i][1])
-    }
-    selectedByFeed[field] = keep
-  }
+    if (candidates.length > limit) candidates.sort((a, b) => b[0] - a[0])
+    for (const [, entry] of candidates.slice(0, limit)) keep.add(entry)
 
-  const compactRecords = records.map(record => {
-    const compact = { _id: record._id }
-    if (typeof record.collaborationsCheckedAt === 'number') {
-      compact.collaborationsCheckedAt = record.collaborationsCheckedAt
+    for (const [index, record] of records.entries()) {
+      if (!Array.isArray(record[field])) continue
+      const compacted = compactedRecords[index]
+      compacted[field] = record[field].filter(entry => keep.has(entry))
+      const tsField = `${field}Timestamp`
+      if (record[tsField] !== undefined) compacted[tsField] = record[tsField]
     }
-    for (const field of Object.keys(STARTUP_SNAPSHOT_LIMITS)) {
-      if (Array.isArray(record[field])) {
-        const keep = selectedByFeed[field]
-        compact[field] = record[field].filter(entry => keep.has(entry))
-        const tsField = `${field}Timestamp`
-        if (record[tsField] !== undefined) compact[tsField] = record[tsField]
-      }
-    }
-    return compact
-  })
-
-  return {
-    version: STARTUP_SNAPSHOT_VERSION,
-    records: compactRecords,
   }
+  return compactedRecords
 }
 
 /**
@@ -149,14 +93,12 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
   // read, or of this instance's own clear. Unknown until the first full read.
   /** @type {string | null | undefined} */
   let stateCleared
-  /** @type {{ writes: number, records: Promise<() => object[]>, expiry: ReturnType<typeof setTimeout> } | null} */
-  let prefetched = null
   /** @type {{ writes: number, snapshot: Promise<object[] | null>, expiry: ReturnType<typeof setTimeout> } | null} */
   let prefetchedSnapshot = null
 
   function putDelta(metadata, seq, channelId, record) {
     metadata.put(
-      { kind: 'delta', channelId, token: instanceToken, seq, at: Date.now(), record: record === null ? null : compactSingleChannelRecord(record) },
+      { kind: 'delta', channelId, token: instanceToken, seq, at: Date.now(), record: record === null ? null : compactRecords([record], STARTUP_SNAPSHOT_CHANNEL_LIMITS)[0] },
       `${STARTUP_SNAPSHOT_DELTA_PREFIX}${channelId}`
     )
   }
@@ -270,12 +212,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
     return ready
   }
 
-  /**
-   * @param {boolean} [deferred] Return a function that returns the records.
-   * Reading the result decodes every record on the main thread, so a prefetch
-   * leaves that to the read that uses it.
-   */
-  async function readAll(deferred = false) {
+  async function readAll() {
     const db = await database()
     const readSeq = txSeq
     const readAt = Date.now()
@@ -288,7 +225,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
         const cleared = clearRequest.result ?? null
         fullReadSeqs.set(request.result, { seq: readSeq, at: readAt, cleared })
         stateCleared = cleared
-        done(deferred ? () => request.result : request.result)
+        done(request.result)
       }
       request.onsuccess = finish
       clearRequest.onsuccess = finish
@@ -299,40 +236,16 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
     return transaction(await database(), ['metadata'], 'readonly', (tx, done) => {
       const request = tx.objectStore('metadata').getAll()
       request.onsuccess = () => {
-        const entries = request.result
-        if (!Array.isArray(entries)) {
+        const base = request.result.find(entry => entry?.version === STARTUP_SNAPSHOT_VERSION)
+        if (!base) {
           done(null)
           return
         }
-        let base = null
-        const deltas = []
-        for (let i = 0; i < entries.length; i++) {
-          const entry = entries[i]
-          if (entry?.version === STARTUP_SNAPSHOT_VERSION && Array.isArray(entry.records)) {
-            base = entry
-          } else if (entry?.kind === 'delta' && typeof entry.channelId === 'string') {
-            deltas.push(entry)
-          }
-        }
-        if (base === null) {
-          done(null)
-          return
-        }
-        if (deltas.length === 0) {
-          done(base.records)
-          return
-        }
-        const byId = new Map()
-        for (let i = 0; i < base.records.length; i++) {
-          byId.set(base.records[i]._id, base.records[i])
-        }
-        for (let i = 0; i < deltas.length; i++) {
-          const delta = deltas[i]
-          if (delta.record === null) {
-            byId.delete(delta.channelId)
-          } else {
-            byId.set(delta.channelId, delta.record)
-          }
+        const byId = new Map(base.records.map(record => [record._id, record]))
+        for (const entry of request.result) {
+          if (entry?.kind !== 'delta') continue
+          if (entry.record === null) byId.delete(entry.channelId)
+          else byId.set(entry.channelId, entry.record)
         }
         done([...byId.values()])
       }
@@ -432,6 +345,10 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
         }
       })
     },
+    /**
+     * Starts reading the startup snapshot, for the next `findStartupSnapshot` to
+     * use instead of waiting for its own read. A write started meanwhile discards it.
+     */
     prefetchStartupSnapshot() {
       if (prefetchedSnapshot) return
       const snapshot = readStartupSnapshot()
@@ -448,7 +365,10 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
     findStartupSnapshot() {
       const current = prefetchedSnapshot
       prefetchedSnapshot = null
+      // The timer would keep the records in memory until it fires.
       if (current) clearTimeout(current.expiry)
+      // Transactions run in the order they are created, so a write started
+      // after the prefetch is missing from it, and one before it is included.
       if (current?.writes !== writes) return readStartupSnapshot()
       return current.snapshot.catch(() => readStartupSnapshot())
     },
@@ -464,7 +384,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
       // bring the cleared channels back, and those of an unknown read may.
       const cleared = readFrom ? source?.cleared : stateCleared
       if (cleared === undefined) return
-      const snapshot = buildSubscriptionCacheStartupSnapshot(records)
+      const snapshot = { version: STARTUP_SNAPSHOT_VERSION, records: compactRecords(records, STARTUP_SNAPSHOT_LIMITS) }
       if (!readFrom) {
         // The store's entries can be Vue proxies, which IndexedDB cannot clone
         for (const record of snapshot.records) {
@@ -487,33 +407,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
         }
       })
     },
-    /**
-     * Starts reading every channel, for the next `find` to use instead of
-     * waiting for its own read. A write started meanwhile discards it.
-     */
-    prefetchAll() {
-      if (prefetched) return
-      const records = readAll(true)
-      records.catch(() => {})
-      const current = {
-        writes,
-        records,
-        expiry: setTimeout(() => {
-          if (prefetched === current) prefetched = null
-        }, PREFETCH_LIFETIME_MS),
-      }
-      prefetched = current
-    },
-    find() {
-      const current = prefetched
-      prefetched = null
-      // The timer would keep the records in memory until it fires.
-      if (current) clearTimeout(current.expiry)
-      // Transactions run in the order they are created, so a write started
-      // after the prefetch is missing from it, and one before it is included.
-      if (current?.writes !== writes) return readAll()
-      return current.records.then(records => records(), () => readAll())
-    },
+    find: readAll,
     updateVideosByChannelId: (id, entries, timestamp, collaborationsCheckedAt) => updateFeed(id, entries, timestamp, 'videos', collaborationsCheckedAt),
     updateShortsByChannelId: (id, entries, timestamp) => updateFeed(id, entries, timestamp, 'shorts'),
     updateLiveStreamsByChannelId: (id, entries, timestamp) => updateFeed(id, entries, timestamp, 'liveStreams'),

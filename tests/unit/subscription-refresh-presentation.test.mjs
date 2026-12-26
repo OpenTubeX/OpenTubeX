@@ -12,6 +12,7 @@ async function setup(channelCount, presented = true, feed = 'videos', isLargeFee
     getSubscriptionFeedRefreshInProgress: true,
     getSubscriptionFeedRefreshTab: feed,
     getSubscriptionFeedImportTab: null,
+    getSubscriptionRefreshTimestamps: { [feed]: { last: null } },
     getActiveProfile: { subscriptions: Array.from({ length: channelCount }, (_, index) => ({ id: `UC${index}` })) }
   })
   const visibility = reactive({ value: presented })

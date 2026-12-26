@@ -27,7 +27,6 @@ export function mergeLiveReminders(localRecords, remoteRecords, previousRecords,
     const localRecord = local.get(id)
     const remoteRecord = remote.get(id)
     const prior = previous.get(id)
-    if (!localRecord && !remoteRecord) continue
     if (!localRecord || !remoteRecord) {
       const survivor = localRecord ?? remoteRecord
       // Preserve a reschedule made concurrently with a cancellation.

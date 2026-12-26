@@ -15,7 +15,6 @@ export async function executeBackgroundJob(operation, input) {
     case 'applyRemoteHistoryChanges': return applyRemoteHistoryChanges(input)
     case 'encryptSyncDocument': return privacy.encryptSyncDocument(input.data, input.exportedKey, input.salt, input.context, input.options)
     case 'decryptSyncDocument': return privacy.decryptSyncDocument(input.payload, input.exportedKey, input.context)
-    case 'decryptLegacySyncDocument': return privacy.decryptLegacySyncDocument(input.payload, input.exportedKey)
     case 'createUnifiedBackup': return createUnifiedBackup(input)
     case 'readUnifiedBackup': return readUnifiedBackup(input)
     case 'readNewPipeBackup': return readNewPipeBackup(input)

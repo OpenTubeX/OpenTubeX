@@ -393,7 +393,7 @@ import { usesInvidiousApi } from '../../../apiBackends'
 import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 
 import { getConfiguredKeyboardShortcuts, SEARCH_RESULTS_DISPLAY_LIMIT } from '../../../constants'
-import { matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
+import { isTypingTarget, matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
 import { getDataScope } from '../../../datastores/handlers/index'
 import { getSearchFilterTabId, getSearchHistoryEntryQuery } from '../../../search-history'
 import { ALL_PLATFORMS, defaultSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, getSearchTypes, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
@@ -1820,9 +1820,7 @@ function handleFocusSearch() {
  */
 function handleKeyboardShortcuts(event) {
   const target = event.target
-  const isTypingInInput = target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.isContentEditable
+  const isTypingInInput = isTypingTarget(target)
   const shortcuts = appKeyboardShortcuts.value
   const focusSearchShortcut = [
     shortcuts.FOCUS_SEARCH,

@@ -91,6 +91,7 @@ import { Toaster, toast as sonner } from 'vue-sonner'
 import 'vue-sonner/style.css'
 import { normalizeToastPosition } from '../../constants/toastPosition'
 import { shouldUseProgressToast } from '../../helpers/progressPresentation'
+import { getSubscriptionRefreshTitle } from '../../helpers/subscriptionFeeds'
 import { isImportantToast } from '../../helpers/toastImportance'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
 import { markToastListenerReady, resetToastListenerReady, ToastEventBus } from '../../helpers/utils'
@@ -290,18 +291,6 @@ const subscriptionRefreshIcon = computed(() => {
       return ['fa', 'video']
   }
 })
-const subscriptionRefreshMessage = computed(() => {
-  switch (store.getters.getSubscriptionFeedRefreshTab) {
-    case 'shorts':
-      return t('Subscriptions.Refreshing Subscription Shorts')
-    case 'live':
-      return t('Subscriptions.Refreshing Subscription Live Streams')
-    case 'posts':
-      return t('Subscriptions.Refreshing Subscription Posts')
-    default:
-      return t('Subscriptions.Refreshing Subscription Videos')
-  }
-})
 /**
  * One toast per running operation. The subscription refresh comes first and
  * the others follow in the order they started, so the toasts already on screen
@@ -320,7 +309,7 @@ const progressToasts = computed(previous => {
       key: 'subscription-refresh',
       testId: 'subscription-refresh-toast',
       icon: subscriptionRefreshIcon.value,
-      message: subscriptionRefreshMessage.value
+      message: getSubscriptionRefreshTitle(store.getters.getSubscriptionFeedRefreshTab, t)
     })
   }
 

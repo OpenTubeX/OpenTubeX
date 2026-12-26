@@ -25,7 +25,7 @@ export async function mockSyncServer(page, remote, capabilities = {}) {
     } else if (pathname === '/v1/account/sessions') {
       body = { sessions: [] }
     } else if (pathname === '/v1/encrypted_sync') {
-      body = { collections: [], legacy_data: false, legacy_encrypted_data: false }
+      body = { collections: [], legacy_data: false }
     } else {
       const collection = pathname.split('/').at(-1)
       expect(Object.hasOwn(remote, collection)).toBe(true)
