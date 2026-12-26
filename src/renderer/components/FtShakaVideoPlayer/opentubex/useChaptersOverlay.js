@@ -70,7 +70,7 @@ export function useChaptersOverlay({
       closeChaptersOverlay()
     }
     if (hasLoaded.value) {
-      // Chapters no longer rebuild the controls, so redraw their markers here.
+      // Chapters do not rebuild the controls, so redraw their markers here.
       refreshChapterMarkers()
       loadChapterThumbnails()
     }

@@ -601,17 +601,10 @@
    or over one that has just been dismissed, and then reopens as the next toast
    slides under the pointer.
 
-   It has to be a single region behind the whole stack rather than something each
-   toast carries: the rows are stacked in front of one another, so anything a
-   toast held on to would reach over its neighbours and take the clicks and drags
-   meant for them. This sits behind every row instead, so it can only ever be hit
-   where no toast is. Sonner's own equivalents, which do ride along with their
-   toast, are left inert for the same reason.
-
-   It is tied to the stack being fanned out and nothing else. A toast on its way
-   out needs no backdrop of its own: the stack is open for as long as the pointer
-   is on this one, and keeping it alive past that only catches the pointer again
-   once the stack has closed, and opens it right back up. */
+   One region behind every row can only be hit where no toast is, while one that
+   each toast carried, like Sonner's own, would take the clicks and drags meant
+   for its neighbors. Outliving the fanned out stack, it would catch the pointer
+   and open the stack again. */
 .toast-holder[data-sonner-toaster]:has([data-sonner-toast][data-expanded='true'])::before {
   position: absolute;
   z-index: 0;

@@ -946,10 +946,8 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
   const { controllers } = group
   const generation = ++prefetchGenerations[kind]
 
-  // Pick the target formats FIRST, which takes 1-3 queries. That takes no await
-  // when MediaCapabilities answers are already cached (the normal case after
-  // startup idle prewarm), so our range fetches go onto the wire BEFORE YT.VideoInfo,
-  // toDash(), Vue mount, and Shaka mount run synchronously on this tick!
+  // Pick the formats before anything else runs on this tick, so the range
+  // requests go out first. Cached MediaCapabilities answers take no await.
   const selection = selectPrefetchFormats(formats, options)
   const { video, audio } = selection instanceof Promise ? await selection : selection
   // The video may have been left meanwhile, also after it was opened as the upcoming one
@@ -977,7 +975,7 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
     }
 
     // For resumed MP4 streams (`startTime > 2`), parse `sidx` as soon as the
-    // tiny `0..indexEnd` packet arrives and prefetch the exact resumed segment!
+    // `0..indexEnd` bytes arrive and prefetch the resumed segment.
     if (startTime > 0 && !options.indexOnly && typeof format.mimeType === 'string' && format.mimeType.includes('/mp4')) {
       const indexStart = Number(format.indexRange?.start)
       const indexEnd = Number(format.indexRange?.end)
@@ -999,15 +997,13 @@ export async function prefetchVisionOsMedia(videoId, data, options) {
     }
   }
 
-  // Now that the media prefix fetches are already in flight on the network,
-  // pre-warm MediaCapabilities for the remaining formats in parallel so Shaka's
-  // manifest variant filtering hits the cache in 0ms.
+  // Shaka asks for the decoding info of the remaining formats next.
   prewarmDecodingInfo(formats.map(getAdaptiveFormatDecodingConfig).filter(config => config !== null))
 }
 
 /**
  * Stores a completed small/initial Shaka response in the cache so duplicate
- * `init` fetches and video reopens resolve in 0ms without hitting the network.
+ * `init` fetches and video reopens don't hit the network.
  * @param {string} uri
  * @param {{ data: ArrayBuffer, status?: number, headers?: Record<string, string>, uri?: string }} response
  */
@@ -1046,10 +1042,9 @@ function rememberShakaSegmentResponse(uri, response) {
 
 /**
  * Wraps a Shaka networking scheme plugin (`http`/`https`) so `googlevideo.com`
- * segment requests are fulfilled from our streaming prefix cache whenever
- * covered (progressively as TCP chunks arrive!), stitched seamlessly when a
- * requested segment extends past the prefetched prefix, and cached on miss for
- * small initial segments.
+ * segment requests are fulfilled from the prefix cache where it covers them,
+ * also while it still loads. Only the rest of a longer segment is requested,
+ * and small initial segments are cached on a miss.
  *
  * Sets `fromCache: true` on cached responses so Shaka's `AbrManager` does not
  * mistake instant RAM reads for infinite network bandwidth.
@@ -1119,7 +1114,7 @@ export function createCachedMediaTransport(shaka, basePlugin) {
       }
 
       // 2. Partial overlap (Segment 0 extends past our prefetched prefix):
-      // wait for the prefetched head and fetch ONLY the missing tail in parallel!
+      // wait for the prefetched head and fetch only the missing tail in parallel.
       const overlapping = entry.ranges.find(r =>
         usable(r) &&
         r.start <= start &&

@@ -9,7 +9,7 @@ import { isRecord } from './sharedUtils.js'
  * and search, and the command palette searches it across subscriptions.
  *
  * Documents, keyed so that each kind can be found by `channelId`:
- * - `c:<channel ID>`: the channel's details, see `ChannelIndexChannel`
+ * - `c:<channel ID>`: the channel's details
  * - `i:<tab>:<channel ID>:<item ID>`: an item of a tab, see `ChannelIndexItem`
  * - `p:<playlist ID>`: a playlist's videos, see `ChannelIndexPlaylist`
  */

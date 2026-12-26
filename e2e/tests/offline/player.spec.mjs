@@ -5,11 +5,6 @@ import { DEMO_MEDIA_URL } from '../../helpers/media.mjs'
 import { decodeCommentTranslationAction } from '../../helpers/innertube.mjs'
 import { sendTouch } from '../../helpers/touch.mjs'
 
-// These used to live in the network suite, where they only ran when YouTube
-// served both the watch page and a media stream. Everything they need is the
-// player actually playing something, so they run against the local demo
-// video and recorded metadata instead.
-
 // yt-dlp isn't installed in the test environment, so its extraction attempt
 // only costs time and puts a fallback toast over the player. The migration
 // marker stops the store from switching the engine back on launch.

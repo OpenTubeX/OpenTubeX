@@ -3923,12 +3923,8 @@ export async function getHashtagShortsLocal(hashtagFeed) {
 /**
  * @param {string} postId
  * @param {string} [channelId] resolved from the post when missing
- * @returns the post, or `null` when it was deleted or never existed
- */
-/**
- * @param {string} postId
- * @param {string} [channelId] resolved from the post when missing
  * @param {AbortSignal} [signal]
+ * @returns the post, or `null` when it was deleted or never existed
  */
 export async function getLocalCommunityPost(postId, channelId, signal = undefined) {
   const innertube = await createInnertube({ signal })
