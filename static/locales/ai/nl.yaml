@@ -4,20 +4,7 @@ Color Picker:
   Opacity: Ondoorzichtigheid
   Backdrop Blur: Achtergrondvervaging
   Hex Color: Hexkleur
-  Apply Color: Toepassen
-  Reset Color: Herstellen
-  Copy Color: Kopiëren
-  Copy From Another Color: Van een andere kleur kopiëren
-  Color Copied: Kleur gekopieerd
-  Invalid Color: Voer een geldige hexkleur in
-  Clipboard Unavailable: Klembord niet beschikbaar
-  Saturation and Brightness: Verzadiging en helderheid
-New Tab: Nieuw tabblad
-Maximize: Maximaliseren
-Restore: Herstellen
-Close Tab: Tabblad sluiten
 App Menu:
-  About App: Over {appName}
   Services: Diensten
   Hide App: Verberg {appName}
   Hide Others: Verberg andere
@@ -3978,8 +3965,6 @@ Twitch Page:
   Offline: "Offline"
   No Followed Channels: "Je volgt nog geen Twitch-kanalen."
   No Followed Channels Live: "Geen van de kanalen die je volgt is nu live."
-New Incognito Tab: Nieuw incognitotabblad
-Incognito Tab: Incognitotabblad
 Text Translation:
   Translating, please wait: Vertalen, even geduld
   Translation failed: Vertalen mislukt
@@ -4202,14 +4187,6 @@ Emote Picker:
   Frequently Used: "Vaak gebruikt"
 Hashtag:
   Load Error: De video’s van deze hashtag kunnen niet worden geladen.
-Date Picker:
-  Choose Month: Maand en jaar kiezen
-  Previous Month: Vorige maand
-  Next Month: Volgende maand
-  Previous Year: Vorig jaar
-  Next Year: Volgend jaar
-  Today: Vandaag
-  Clear: Wissen
 Restart Confirmation:
   Title: 'OpenTubeX herstarten?'
   Message: 'Er loopt nog een download. OpenTubeX toch herstarten? | Downloads die nog lopen: {count}. OpenTubeX toch herstarten?'

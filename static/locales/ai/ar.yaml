@@ -1,43 +1,10 @@
 # Optional AI-generated translations for keys missing from ../ar.yaml.
-Confirmations:
-  Settings Hint: يمكنك إعادة تمكين هذا التأكيد في الإعدادات → عام → التأكيد قبل...
-Close Multiple Tabs Confirmation:
-  Title: هل تريد إغلاق علامات تبويب متعددة؟
-  Message: 'سيؤدي هذا إلى إغلاق علامتي تبويب ({count}). | سيؤدي هذا إلى إغلاق {count} علامات تبويب. | سيؤدي هذا إلى إغلاق {count} علامة تبويب. | سيؤدي هذا إلى إغلاق {count} علامة تبويب.'
-  Close Tabs: 'إغلاق علامتي تبويب ({count}) | إغلاق {count} علامات تبويب | إغلاق {count} علامة تبويب | إغلاق {count} علامة تبويب'
-Load Multiple Tabs Confirmation:
-  Title: هل تريد تحميل علامات تبويب متعددة؟
-  Message: 'سيؤدي هذا إلى تحميل علامتي تبويب ({count}). | سيؤدي هذا إلى تحميل {count} علامات تبويب. | سيؤدي هذا إلى تحميل {count} علامة تبويب. | سيؤدي هذا إلى تحميل {count} علامة تبويب.'
-  Load Tabs: 'تحميل علامتي تبويب ({count}) | تحميل {count} علامات تبويب | تحميل {count} علامة تبويب | تحميل {count} علامة تبويب'
-Unload Multiple Tabs Confirmation:
-  Title: هل تريد إلغاء تحميل علامات تبويب متعددة؟
-  Message: 'سيؤدي هذا إلى تفريغ علامتي تبويب ({count}). | سيؤدي هذا إلى تفريغ {count} علامات تبويب. | سيؤدي هذا إلى تفريغ {count} علامة تبويب. | سيؤدي هذا إلى تفريغ {count} علامة تبويب.'
-  Unload Tabs: 'تفريغ علامتي تبويب ({count}) | تفريغ {count} علامات تبويب | تفريغ {count} علامة تبويب | تفريغ {count} علامة تبويب'
-Tabs Unloaded To Free Memory: تم تفريغ {count} علامة تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ علامة تبويب واحدة ({count}) لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ علامتي تبويب ({count}) لم تستخدمهما مؤخرًا لتحرير الذاكرة | تم تفريغ {count} علامات تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ {count} علامة تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة | تم تفريغ {count} علامة تبويب لم تستخدمها مؤخرًا لتحرير الذاكرة
-Resize Tab Bar: تغيير حجم شريط علامات التبويب
-Resize Panel: تغيير حجم اللوحة
-Find in page: البحث في الصفحة
-Dismiss: 'تجاهل'
 Global:
   Counts:
     Playlist Count: '{count} قائمة تشغيل | قائمة تشغيل واحدة | قائمتا تشغيل ({count}) | {count} قوائم تشغيل | {count} قائمة تشغيل | {count} قائمة تشغيل'
     Hashtag Count: '{count} هاشتاج | هاشتاج واحد | هاشتاجان ({count}) | {count} هاشتاجات | {count} هاشتاج | {count} هاشتاج'
-  Ambient Mode: الوضع المحيط
-  Loading More: جارٍ تحميل المزيد
-  New: جديد
-  Show Blocked Item: إظهار العنصر المحظور
-  Auto: تلقائي
-  'Off': إيقاف
-  None: لا شيء
-Search Listing:
-  Label:
-    Members Only: الأعضاء فقط
-    Possibly AI-generated: قد يكون مُنشأً بالذكاء الاصطناعي
 Stats:
   Left of daily limit: "تبقى {duration} من حدك اليومي البالغ {limit}"
-  Daily limit reached: "تم بلوغ الحد اليومي البالغ {limit}"
-  Replace old device: "استبدال الجهاز القديم"
-  Replacement explanation: "ادمج {device} مع هذا الجهاز فقط إذا كان الإدخالان يخصان الجهاز الفعلي نفسه."
   Overlapping days: "الأيام الموجودة في السجلين: {count}"
   Overlapping watch time: "وقت المشاهدة المتداخل"
   Keep larger daily total: "الاحتفاظ بالإجمالي اليومي الأكبر"
@@ -3566,12 +3533,6 @@ Channels:
     Last Upload Oldest: آخر رفع (الأقدم)
     Recently Added: المضافة حديثًا
 Search Bar:
-  Use Suggestion: استخدام الاقتراح
-  Open Search Container: فتح مربع البحث
-  Search: بحث
-  Video Link: "فيديو: {title}"
-  Channel Link: "قناة: {title}"
-  Open in New Tabs: فتح في علامات تبويب جديدة
   Videos Added to Queue: 'تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديوهات إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار | تمت إضافة {count} فيديو إلى قائمة الانتظار'
   Links Failed to Load: 'تعذّر تحميل {count} رابط وتم استبعادها | تعذّر تحميل {count} رابط وتم استبعاده | تعذّر تحميل رابطين ({count}) وتم استبعادهما | تعذّر تحميل {count} روابط وتم استبعادها | تعذّر تحميل {count} رابطًا وتم استبعادها | تعذّر تحميل {count} رابط وتم استبعادها'
   Opened Links in Background Tabs: 'تم فتح {count} رابط في علامات تبويب في الخلفية | تم فتح {count} رابط في علامة تبويب في الخلفية | تم فتح رابطين ({count}) في علامتي تبويب في الخلفية | تم فتح {count} روابط في علامات تبويب في الخلفية | تم فتح {count} رابطًا في علامات تبويب في الخلفية | تم فتح {count} رابط في علامات تبويب في الخلفية'
@@ -3667,14 +3628,6 @@ Form Inputs:
   Default Value: "الافتراضي: {value}"
 
 Search Filters:
-  Possible Age Restriction Hint: "قد يكون YouTube قد فرض قيدًا عمريًا على عبارة البحث هذه."
-  Cookie Search Failed: "فشل البحث باستخدام ملفات تعريف الارتباط المحددة."
-  Account Search Failed: "فشل البحث باستخدام حسابك على YouTube."
-  Showing results for: "عرض النتائج لـ {query}"
-  Search instead for: "البحث بدلاً من ذلك عن {query}"
-  Including results for: "تتضمن نتائج لـ {query}"
-  Search only for: "البحث فقط عن {query}"
-  Did you mean: "هل تقصد {query}؟"
   Included Platforms: المنصات المشمولة
   Still Searching: "لا يزال البحث جاريًا: {platforms}"
   Prioritize:
@@ -3724,8 +3677,6 @@ Mobile Navigation:
 
 Installer:
   Create Desktop Shortcut: إنشاء اختصار على سطح المكتب
-Library Format Changed:
-  Older Versions: "يمكن للإصدارات الأقدم من OpenTubeX فتح مكتبتك كما كانت قبل هذا التحديث إلى أن تشغّل هذا الإصدار مرة أخرى. بعد ذلك تُحذف نسختها لتوفير المساحة."
 Invidious Fallback Warning: "يتجاوز هذا الطلب خادم Invidious الذي أعددته ويتصل مباشرةً بـ YouTube، مما يكشف عنوان IP الخاص بك."
 Automatically unloaded to free memory: "أُلغي تحميلها تلقائيًا لتحرير الذاكرة"
 Home Widgets:
@@ -3784,23 +3735,6 @@ Yattee Server:
     Unreachable: تعذر الوصول إلى خادم Yattee ({instance}). تحقق من عنوان URL وما إذا كان الخادم يعمل من الإعدادات ← متقدم.
     Invalid response: أرسل خادم Yattee ({instance}) صفحة ويب أو استجابة أخرى غير مقروءة بدلًا من البيانات المطلوبة. تحقق من عنوان URL في الإعدادات ← متقدم، ومما إذا كان وكيل (proxy) أمام الخادم يحظر الطلب.
 Yattee Fallback Warning: يتجاوز هذا الطلب خادم Yattee الذي أعددته ويتصل مباشرةً بـ YouTube، مما يكشف عنوان IP الخاص بك.
-App Update:
-  Update: تحديث
-  Downloading: جارٍ تنزيل التحديث… {percent}%
-  Installing: جارٍ تثبيت التحديث. يُغلَق OpenTubeX أثناء تثبيت Android له.
-  Updated By App: يُبقي {app} تطبيق OpenTubeX محدّثًا.
-  Open App: فتح {app}
-  Permission Denied: اسمح لـ OpenTubeX بتثبيت التطبيقات غير المعروفة لتثبيت التحديث.
-  Not Enough Storage: لا توجد مساحة تخزين فارغة كافية لتنزيل التحديث.
-  Download Failed: تعذّر تنزيل التحديث.
-  Verification Failed: لم يجتز التحديث الذي تم تنزيله التحقق، لذا لم يُثبَّت.
-  Install Failed: 'تعذّر على Android تثبيت التحديث: {error}'
-Intel Build on Apple Silicon: 'أنت تستخدم إصدار Intel على جهاز Mac بمعالج Apple silicon، لذا يعمل التطبيق ببطء أكبر. ثبّت إصدار Apple silicon بدلًا منه.'
-Download for Apple Silicon: 'تنزيل لـ Apple silicon'
-x64 Build on Windows on Arm: 'أنت تستخدم إصدار x64 على جهاز Windows بمعالج Arm، لذا يعمل التطبيق ببطء أكبر. ثبّت إصدار Arm64 بدلًا منه.'
-Download for Arm64: 'تنزيل لـ Arm64'
-Outdated WebView: 'إصدار Android System WebView {version} قديم جدًا بالنسبة إلى OpenTubeX، لذا قد تبدو أجزاء من التطبيق معطلة أو لا تعمل. حدّث Android System WebView إلى الإصدار {minimum} أو أحدث، أو اختر تنفيذ WebView أحدث من خيارات المطوّرين.'
-Update WebView: تحديث
 Digital Wellbeing:
   Watch time limit almost reached: "تبقى {duration} من حدك اليومي لوقت المشاهدة"
   Shorts limit almost reached: "تبقى {duration} من حدك اليومي لـ Shorts"
