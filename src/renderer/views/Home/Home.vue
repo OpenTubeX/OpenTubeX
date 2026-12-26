@@ -43,24 +43,19 @@
         :aria-label="t('Home Page.Customize')"
       >
         <p>{{ t('Home Page.Customize description') }}</p>
-        <ol class="customizerList">
+        <ol
+          class="customizerList"
+          @pointerdown.capture="startSectionDrag"
+        >
           <li
             v-for="(section, index) in configurableSections"
             :key="section.id"
             class="customizerItem"
             :data-home-section-id="section.id"
-            :class="{ dragging: draggedSectionId === section.id }"
-            :style="sectionRowStyle(section.id)"
           >
             <span
               class="dragHandle"
               aria-hidden="true"
-              @dragstart.prevent
-              @pointerdown="startSectionDrag($event, section.id)"
-              @pointermove="moveSectionDrag"
-              @pointerup="endSectionDrag"
-              @pointercancel="cancelSectionDrag"
-              @lostpointercapture="cancelSectionDrag"
             >
               <FtIcon :icon="['fas', 'grip']" />
             </span>
@@ -799,7 +794,7 @@ import { currentWeekWatchSeconds, toDateKey } from '../../helpers/watchStatsPeri
 import { useHomeRecommendations } from '../../composables/useHomeRecommendations'
 import { useHomeYouTubeRecommendations } from '../../composables/useHomeYouTubeRecommendations'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
-import { saveMoveStep, useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
+import { saveMoveStep, useGridReorder } from '../../composables/useGridReorder'
 import { moveItemByVisibleOffset } from '../../../orderedItems'
 import { isVideoId } from '../../../sharedUtils.js'
 
@@ -1309,37 +1304,24 @@ function updateSectionOrder(ids) {
   return store.dispatch('updateHomeSectionLayout', ids.map(id => sectionsById.get(id)))
 }
 
-function announceSectionMoved(sectionId, position, total) {
-  reorderStatus.value = t('Home Page.Section moved', {
-    section: sectionLabel(sectionId),
-    position: position + 1,
-    total,
-  })
-}
-
 async function moveSection(sectionId, offset) {
   const visibleIds = configurableSections.value.map(section => section.id)
   const reordered = moveItemByVisibleOffset(sectionLayoutIds.value, visibleIds, sectionId, offset)
   if (reordered === sectionLayoutIds.value) return
 
-  if (await saveMoveStep(() => updateSectionOrder(reordered))) {
-    announceSectionMoved(sectionId, visibleIds.indexOf(sectionId) + offset, visibleIds.length)
-  }
+  if (!await saveMoveStep(() => updateSectionOrder(reordered))) return
+  reorderStatus.value = t('Home Page.Section moved', {
+    section: sectionLabel(sectionId),
+    position: visibleIds.indexOf(sectionId) + offset + 1,
+    total: visibleIds.length,
+  })
 }
 
-const {
-  draggedItemId: draggedSectionId,
-  rowStyle: sectionRowStyle,
-  startPointerDrag: startSectionDrag,
-  movePointerDrag: moveSectionDrag,
-  endPointerDrag: endSectionDrag,
-  cancelPointerDrag: cancelSectionDrag,
-} = useOrderedItemReorder({
-  items: sectionLayoutIds,
-  rowSelector: '.customizerItem',
-  itemIdAttribute: 'data-home-section-id',
-  updateItems: updateSectionOrder,
-  announceMoved: announceSectionMoved,
+const { onPointerDown: startSectionDrag } = useGridReorder({
+  itemSelector: '.customizerItem',
+  handleSelector: '.dragHandle',
+  getId: row => row.dataset.homeSectionId,
+  commit: (sectionId, _order, offset) => moveSection(sectionId, offset),
 })
 
 function formatDuration(seconds) {

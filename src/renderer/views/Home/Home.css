@@ -352,7 +352,7 @@
   border-end-end-radius: var(--shape-corner-large-increased);
 }
 
-.customizerItem.dragging {
+.customizerItem.reorderDragged {
   border-radius: var(--shape-corner-large-increased);
 }
 
