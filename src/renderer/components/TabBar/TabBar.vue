@@ -1397,17 +1397,17 @@ let isResizingTabBar = false
 let resizeBarRect = null
 /** @type {number | null} */
 let resizeFrameId = null
-/** @type {number | null} */
-let pendingResizeWidth = null
+/**
+ * The width the current drag chose, or null before it moves
+ * @type {number | null}
+ */
+let resizeWidth = null
 
 function flushTabBarResize() {
   resizeFrameId = null
-  if (pendingResizeWidth === null) return
-  const width = pendingResizeWidth
-  pendingResizeWidth = null
-  if (width !== store.getters.getVerticalTabBarWidth) {
+  if (resizeWidth !== null && resizeWidth !== store.getters.getVerticalTabBarWidth) {
     // The pointerup handler saves the result.
-    store.dispatch('previewSetting', { settingId: 'verticalTabBarWidth', value: width })
+    store.dispatch('previewSetting', { settingId: 'verticalTabBarWidth', value: resizeWidth })
   }
 }
 
@@ -1423,7 +1423,7 @@ function handleResizePointerDown(event) {
   }
   isResizingTabBar = true
   resizeBarRect = tabBarRef.value?.getBoundingClientRect() ?? null
-  pendingResizeWidth = null
+  resizeWidth = null
   document.body.classList.add('tab-bar-resizing')
   window.addEventListener('pointermove', handleResizePointerMove)
   window.addEventListener('pointerup', handleResizePointerUp)
@@ -1440,7 +1440,7 @@ function handleResizePointerMove(event) {
   const width = tabBarPosition.value === 'right'
     ? rect.right - event.clientX
     : event.clientX - rect.left
-  pendingResizeWidth = Math.round(
+  resizeWidth = Math.round(
     Math.max(MIN_VERTICAL_TAB_BAR_WIDTH, Math.min(MAX_VERTICAL_TAB_BAR_WIDTH, width))
   )
   resizeFrameId ??= requestAnimationFrame(flushTabBarResize)
@@ -1451,8 +1451,9 @@ function handleResizePointerUp() {
     cancelAnimationFrame(resizeFrameId)
     flushTabBarResize()
   }
+  const width = resizeWidth
   stopTabBarResize()
-  store.dispatch('updateVerticalTabBarWidth', store.getters.getVerticalTabBarWidth)
+  if (width !== null) store.dispatch('updateVerticalTabBarWidth', width)
 }
 
 function stopTabBarResize() {
@@ -1460,7 +1461,7 @@ function stopTabBarResize() {
 
   isResizingTabBar = false
   resizeBarRect = null
-  pendingResizeWidth = null
+  resizeWidth = null
   if (resizeFrameId !== null) {
     cancelAnimationFrame(resizeFrameId)
     resizeFrameId = null

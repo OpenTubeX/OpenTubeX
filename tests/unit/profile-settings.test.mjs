@@ -546,8 +546,13 @@ test('a saved edit of a profile setting keeps the optimistic edits still saving'
   saveElsewhere({ uiRoundness: 70 })
   preview(90)
   assert.deepEqual(overrides.car, { uiRoundness: 90 })
-  page.dispatchEvent(new Event('pointerup'))
-  await new Promise(resolve => setTimeout(resolve))
+  const lift = async isPrimary => {
+    page.dispatchEvent(Object.assign(new Event('pointerup'), { isPrimary }))
+    await new Promise(resolve => setTimeout(resolve))
+  }
+  await lift(false)
+  assert.deepEqual(overrides.car, { uiRoundness: 90 })
+  await lift(true)
   assert.deepEqual(overrides.car, { uiRoundness: 70 })
   saveElsewhere({ uiRoundness: 60 })
   assert.deepEqual(overrides.car, { uiRoundness: 60 })

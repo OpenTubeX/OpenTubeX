@@ -871,7 +871,9 @@ let watchingPreviews = false
 function endPreviewsOnRelease(commit) {
   if (watchingPreviews) return
   watchingPreviews = true
-  const end = () => {
+  const end = event => {
+    // Another finger doesn't move the slider.
+    if (!event.isPrimary) return
     window.removeEventListener('pointerup', end, true)
     window.removeEventListener('pointercancel', end, true)
     watchingPreviews = false
