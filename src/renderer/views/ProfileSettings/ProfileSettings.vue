@@ -56,55 +56,32 @@
         v-if="!isNewProfileOpen"
         class="profileTabs"
         variant="segmented"
-        role="tablist"
         :aria-label="$t('Profile.Profile Settings')"
       >
         <button
-          :id="customizationTabId"
-          ref="customizationTabRef"
+          v-for="tab in ['customization', 'subscriptions']"
+          :id="`${tabsId}-${tab}`"
+          :key="tab"
           type="button"
           class="profileTab"
-          :class="{ selected: activeTab === 'customization' }"
           role="tab"
-          :aria-controls="customizationPanelId"
-          :aria-selected="activeTab === 'customization'"
-          :tabindex="activeTab === 'customization' ? 0 : -1"
-          @click="activateTab('customization')"
-          @keydown.left.right.prevent="activateTab('subscriptions', true)"
-          @keydown.home.prevent="activateTab('customization', true)"
-          @keydown.end.prevent="activateTab('subscriptions', true)"
+          :aria-controls="`${tabsId}-${tab}-panel`"
+          :aria-selected="activeTab === tab"
+          :tabindex="activeTab === tab ? 0 : -1"
+          @click="activateTab(tab)"
+          @keydown.left.right.home.end="selectAdjacentTab"
         >
           <FtIcon
-            :icon="['fas', 'palette']"
+            :icon="['fas', tab === 'customization' ? 'palette' : 'users']"
           />
-          {{ $t('Profile.Customization') }}
-        </button>
-        <button
-          :id="subscriptionsTabId"
-          ref="subscriptionsTabRef"
-          type="button"
-          class="profileTab"
-          :class="{ selected: activeTab === 'subscriptions' }"
-          role="tab"
-          :aria-controls="subscriptionsPanelId"
-          :aria-selected="activeTab === 'subscriptions'"
-          :tabindex="activeTab === 'subscriptions' ? 0 : -1"
-          @click="activateTab('subscriptions')"
-          @keydown.left.right.prevent="activateTab('customization', true)"
-          @keydown.home.prevent="activateTab('customization', true)"
-          @keydown.end.prevent="activateTab('subscriptions', true)"
-        >
-          <FtIcon
-            :icon="['fas', 'users']"
-          />
-          {{ $t('Profile.Manage Profile Subscriptions') }}
+          {{ tab === 'customization' ? $t('Profile.Customization') : $t('Profile.Manage Profile Subscriptions') }}
         </button>
       </FtTabs>
       <div
         v-show="isNewProfileOpen || activeTab === 'customization'"
-        :id="customizationPanelId"
+        :id="`${tabsId}-customization-panel`"
         :role="isNewProfileOpen ? undefined : 'tabpanel'"
-        :aria-labelledby="isNewProfileOpen ? undefined : customizationTabId"
+        :aria-labelledby="isNewProfileOpen ? undefined : `${tabsId}-customization`"
       >
         <FtProfileEdit
           :profile="openSettingsProfile"
@@ -119,10 +96,10 @@
       <div
         v-if="!isNewProfileOpen"
         v-show="activeTab === 'subscriptions'"
-        :id="subscriptionsPanelId"
+        :id="`${tabsId}-subscriptions-panel`"
         class="subscriptionsPanel"
         role="tabpanel"
-        :aria-labelledby="subscriptionsTabId"
+        :aria-labelledby="`${tabsId}-subscriptions`"
       >
         <!-- Mounted on first open, as large subscription lists slow down opening a profile -->
         <template v-if="subscriptionsTabOpened">
@@ -174,6 +151,7 @@ import store from '../../store/index'
 import { MAIN_PROFILE_ID, THEME_BG_COLOR, THEME_TEXT_COLOR } from '../../../constants'
 import { DEFAULT_PROFILE_ICON } from '../../helpers/profileIcons'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 
 /**
  * @typedef {object} Profile
@@ -193,12 +171,7 @@ const activeTab = ref('customization')
 const subscriptionsTabOpened = ref(false)
 const subscriptionQuery = ref('')
 const rootRef = useTemplateRef('rootRef')
-const customizationTabRef = useTemplateRef('customizationTabRef')
-const subscriptionsTabRef = useTemplateRef('subscriptionsTabRef')
-const customizationTabId = useId()
-const customizationPanelId = useId()
-const subscriptionsTabId = useId()
-const subscriptionsPanelId = useId()
+const tabsId = useId()
 
 /** @type {import('vue').Ref<string>} */
 const openSettingsProfileId = ref('')
@@ -252,20 +225,14 @@ function openSettingsForProfileWithId(profileId) {
   openSettingsProfile.value = getProfileById(profileId)
 }
 
-async function activateTab(tab, focus = false) {
-  const changed = activeTab.value !== tab
+async function activateTab(tab) {
+  if (activeTab.value === tab) return
   activeTab.value = tab
   if (tab === 'subscriptions') subscriptionsTabOpened.value = true
   await nextTick()
 
-  if (focus) {
-    const tabElement = tab === 'customization' ? customizationTabRef.value : subscriptionsTabRef.value
-    tabElement?.focus({ preventScroll: true })
-  }
-  if (changed) {
-    const scrollViewport = rootRef.value?.closest('.settingsSubpageScroll')
-    if (scrollViewport) restoreOverlayScrollTop(scrollViewport, 0)
-  }
+  const scrollViewport = rootRef.value?.closest('.settingsSubpageScroll')
+  if (scrollViewport) restoreOverlayScrollTop(scrollViewport, 0)
 }
 
 /**

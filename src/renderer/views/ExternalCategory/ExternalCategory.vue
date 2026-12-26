@@ -97,7 +97,6 @@
         <FtTabs
           v-if="tabs.length > 1"
           class="channelTabs"
-          role="tablist"
           :aria-labelledby="headingId"
         >
           <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -- the tabs use a roving tabindex, which the rule can't see -->

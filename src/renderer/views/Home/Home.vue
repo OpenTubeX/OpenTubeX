@@ -116,7 +116,7 @@
           :aria-controls="`${homeTabsId}-panel`"
           :tabindex="activeTab === tab.id ? 0 : -1"
           @click="selectTab(tab.id)"
-          @keydown.left.right.home.end="focusAdjacentTab($event, tab.id)"
+          @keydown.left.right.home.end="selectAdjacentTab"
         >
           <FtIcon
             :icon="tab.icon"
@@ -795,6 +795,7 @@ import { getPostTabTitle } from '../../helpers/tabTitles'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
 import { formatMediumDateTime } from '../../helpers/dateFormat'
 import { formatWatchDuration } from '../../helpers/digitalWellbeing'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 import { currentWeekWatchSeconds, toDateKey } from '../../helpers/watchStatsPeriods'
 import { useHomeRecommendations } from '../../composables/useHomeRecommendations'
 import { useHomeYouTubeRecommendations } from '../../composables/useHomeYouTubeRecommendations'
@@ -916,25 +917,6 @@ function tabRoute(id) {
 function selectTab(id) {
   // The route can still name a feed whose tab is gone, such as after turning it off.
   if ((homeRoute.query.tab ?? 'overview') !== id) router.replace({ ...tabRoute(id), state: { preserveScroll: true } })
-}
-
-/**
- * @param {KeyboardEvent} event
- * @param {string} id the focused tab
- */
-function focusAdjacentTab(event, id) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
-  event.preventDefault()
-  const ids = homeTabs.value.map(tab => tab.id)
-  const index = ids.indexOf(id)
-  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
-  let target
-  if (event.key === 'Home') target = 0
-  else if (event.key === 'End') target = ids.length - 1
-  else target = (index + ((event.key === 'ArrowRight') !== rtl ? 1 : -1) + ids.length) % ids.length
-  selectTab(ids[target])
-  nextTick(() => document.getElementById(`${homeTabsId}-${ids[target]}`)?.focus())
 }
 
 // Each tab keeps its scroll position, so the overview returns to the row

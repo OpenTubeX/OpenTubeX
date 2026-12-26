@@ -79,7 +79,6 @@
         <FtTabs
           v-if="platform.channelTabs.length > 1"
           class="channelTabs"
-          role="tablist"
           :aria-labelledby="headingId"
         >
           <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->

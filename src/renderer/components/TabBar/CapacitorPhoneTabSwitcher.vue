@@ -131,7 +131,6 @@
             <FtTabs
               v-if="showSyncedTabsView && (activeView === 'open' || activeView === 'synced')"
               class="capacitorPhoneTabViewTabs"
-              role="tablist"
               :aria-label="t('Tab Organizer.Title')"
             >
               <button
@@ -317,7 +316,6 @@
                 >
                   <FtTabs
                     class="capacitorPhoneSyncedSessionTabsInner"
-                    role="tablist"
                     :aria-label="t('Settings.Sync Settings.Tabs From Other Devices')"
                   >
                     <button
