@@ -30,9 +30,7 @@ export function usePlatformFullscreen({
   presentation,
   getAndroidFullscreenHost,
 }) {
-  let iosFullscreenCleanup = null
-  let androidFullscreenCleanup = null
-  let macFullscreenCleanup = null
+  let platformFullscreenCleanup = null
 
   let androidFullscreenEntryCovered = false
 
@@ -131,7 +129,7 @@ export function usePlatformFullscreen({
    */
   function bindPlatformFullscreen(controls, videoElement) {
     if (process.env.IS_ANDROID) {
-      androidFullscreenCleanup = bindAndroidFullscreen(controls, {
+      platformFullscreenCleanup = bindAndroidFullscreen(controls, {
         isActive: () => isActiveTab.value,
         prepareEnter: async () => {
           finishAndroidFullscreenExit(true)
@@ -157,13 +155,13 @@ export function usePlatformFullscreen({
       })
     }
     if (process.env.IS_ELECTRON && process.platform === 'darwin') {
-      macFullscreenCleanup = bindMacFullscreen(controls, {
+      platformFullscreenCleanup = bindMacFullscreen(controls, {
         enterWindowFullscreen: () => window.ftElectron.enterWindowFullscreenForVideo(),
         leaveWindowFullscreen: () => window.ftElectron.leaveWindowFullscreenForVideo(),
       })
     }
     if (process.env.IS_IOS) {
-      iosFullscreenCleanup = bindIosFullscreen(controls, {
+      platformFullscreenCleanup = bindIosFullscreen(controls, {
         isEnabled: () => presentation.fullWindowEnabled.value,
         setEnabled: enabled => {
           if (enabled && !presentation.fullWindowEnabled.value) fullscreenOrientation.chosenFullscreenOrientation.value = null
@@ -178,12 +176,8 @@ export function usePlatformFullscreen({
   }
 
   function releasePlatformFullscreen() {
-    androidFullscreenCleanup?.()
-    androidFullscreenCleanup = null
-    macFullscreenCleanup?.()
-    macFullscreenCleanup = null
-    iosFullscreenCleanup?.()
-    iosFullscreenCleanup = null
+    platformFullscreenCleanup?.()
+    platformFullscreenCleanup = null
   }
 
   return {

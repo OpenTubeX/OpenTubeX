@@ -7,13 +7,16 @@ test('touch sliders allow scrolling without changing settings', { tag: '@scale' 
   await setWindowSize(app, page, { width: 480, height: 850 })
   await goToSettingsSection(page, 'content-appearance')
   const slider = page.getByRole('slider', { name: /^Thumbnail size:/ })
-  await slider.evaluate(element => element.scrollIntoView({ block: 'center' }))
+  async function centerSlider() {
+    // The tab's animation or the scroll of the gesture before can still move the slider, so wait until it rests.
+    // While it moves, the trial click can scroll it to the top of the page, so center it afterward.
+    await slider.click({ trial: true })
+    await slider.evaluate(element => element.scrollIntoView({ block: 'center' }))
+  }
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   async function gesture(dx, dy) {
-    await slider.evaluate(element => element.scrollIntoView({ block: 'center' }))
-    // The scroll of the gesture before can still be running, so wait until the slider stays in place.
-    await slider.click({ trial: true })
+    await centerSlider()
     const bounds = await slider.boundingBox()
     const x = bounds.x + bounds.width * 0.2
     const y = bounds.y + bounds.height / 2
@@ -24,6 +27,7 @@ test('touch sliders allow scrolling without changing settings', { tag: '@scale' 
     await sendTouch(cdp, 'touchEnd')
   }
   const viewport = page.locator('.settingsContent')
+  await centerSlider()
   const before = await viewport.evaluate(element => element.scrollTop)
   // The slider sits near the end of the page, so scroll back towards the top.
   await gesture(4, 120)

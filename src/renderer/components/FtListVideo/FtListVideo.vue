@@ -565,11 +565,8 @@
 import FtAddToPlaylistDropdown from '../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
 import { getDeviceMenuItem } from '../../helpers/tab-device-menu'
 import '../FtInlineMetadata/FtInlineMetadata.css'
-import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
-import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { useCardContextMenu } from '../../composables/useCardContextMenu'
-import { lightHaptic } from '../../helpers/mobileHaptics'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import FtRetryImage from '../FtRetryImage.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
@@ -1729,11 +1726,6 @@ const {
     store.getters.getThumbnailRightSwipeAction !== 'disabled',
   cancelHold: cancelMenuHold,
   suppressClick: suppressMenuHoldClick,
-  getSettleDuration: () => isReducedMotionEnabled() ? 0 : 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
-  onCommit: action => {
-    lightHaptic()
-    action.run()
-  },
 })
 
 watch([id, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)

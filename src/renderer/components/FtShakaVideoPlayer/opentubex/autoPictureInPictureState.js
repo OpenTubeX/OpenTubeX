@@ -50,38 +50,25 @@ export function resolveAndroidAutoPictureInPictureUpdate(
  */
 
 /**
- * @param {{
- *   minimized?: boolean,
- *   focused?: boolean,
- *   autoPipActive?: boolean,
- *   pendingPipTarget?: boolean | null,
- *   blurTriggerArmed?: boolean,
- *   pictureInPictureDismissed?: boolean
- * }} [initial]
+ * @param {Partial<AutoPictureInPictureState>} [initial]
  * @returns {AutoPictureInPictureState}
  */
-export function createAutoPictureInPictureState({
-  minimized = false,
-  focused = true,
-  autoPipActive = false,
-  pendingPipTarget = null,
-  blurTriggerArmed = true,
-  pictureInPictureDismissed = false
-} = {}) {
+export function createAutoPictureInPictureState(initial) {
   return {
-    windowMinimized: minimized,
-    windowFocused: focused,
+    windowMinimized: false,
+    windowFocused: true,
     // Whether the current PiP window was opened automatically. Only then may it
     // be closed again automatically, so a manually opened one is left alone.
-    autoPipActive,
+    autoPipActive: false,
     // Desired PiP state of a toggle that was requested but not observed yet.
-    pendingPipTarget,
+    pendingPipTarget: null,
     // A blur only counts as a trigger once the document has been focused since
     // the last restore, see `applyMinimizedState`.
-    blurTriggerArmed,
+    blurTriggerArmed: true,
     // Whether the user closed an automatically opened PiP window while its
     // trigger still applies, see `applyPictureInPictureState`.
-    pictureInPictureDismissed
+    pictureInPictureDismissed: false,
+    ...initial
   }
 }
 

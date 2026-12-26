@@ -125,7 +125,7 @@ test.describe('subscriptions header layout', () => {
     await page.evaluate(() => {
       const store = window.$store
       store.commit('setSubscriptionFeedAutoRefreshInterval', String(60 * 60 * 1000))
-      store.commit('setSubscriptionFeedNextAutoRefreshTimestamp', Date.now() + 60 * 60 * 1000)
+      store.commit('setSubscriptionRefreshTimestamp', { feed: 'videos', kind: 'next', timestamp: Date.now() + 60 * 60 * 1000 })
     })
 
     await expect(page.getByText(/Videos feed last updated:/)).toBeVisible()

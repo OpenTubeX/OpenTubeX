@@ -270,46 +270,17 @@ export const ERROR_TOAST_ICON = ['fas', 'circle-exclamation']
  * @param {AbortSignal} abortSignal
  */
 export function showToast(message, time = null, action = null, abortSignal = null) {
-  let image = null
-  let avatar = false
-  let icon = null
-  let buttons = []
-  let buttonAction = null
-  let verticalButtons = false
-  let dismissible = true
-  let dismissOnAction = true
-  let important = false
-  let onClose = null
-
   // Allow calling with a single options object while staying backwards compatible
   // with the positional (message, time, action, abortSignal) signature
-  if (message !== null && typeof message === 'object') {
-    ({ message, time = null, action = null, abortSignal = null, image = null, avatar = false, icon = null, buttons = [], buttonAction = null, verticalButtons = false, dismissible = true, dismissOnAction = true, important = false, onClose = null } = message)
-  }
+  const detail = message !== null && typeof message === 'object' ? message : { message, time, action, abortSignal }
 
   // Sometimes caller just pass user setting based value in and it can be zero
-  if (time === 0) {
-    console.warn('showToast called with time: 0', { message, time, action, abortSignal })
-    onClose?.()
+  if (detail.time === 0) {
+    console.warn('showToast called with time: 0', detail)
+    detail.onClose?.()
     return
   }
 
-  const detail = {
-    message,
-    time,
-    action,
-    abortSignal,
-    image,
-    avatar,
-    icon,
-    buttons,
-    buttonAction,
-    verticalButtons,
-    dismissible,
-    dismissOnAction,
-    important,
-    onClose,
-  }
   if (!toastListenerReady) {
     pendingToastEvents.push(detail)
     if (pendingToastEvents.length > MAX_PENDING_TOAST_EVENTS) pendingToastEvents.shift().onClose?.()

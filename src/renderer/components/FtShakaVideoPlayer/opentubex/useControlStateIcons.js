@@ -95,7 +95,7 @@ export function useControlStateIcons({ container, video, playbackEnded, getPlaye
    */
   function syncPlaybackRateToggleState() {
     const rate = getCurrentPlaybackRate()
-    const active = rate !== null && Math.abs(rate - NORMAL_PLAYBACK_RATE) >= 0.01
+    const active = Math.abs(rate - NORMAL_PLAYBACK_RATE) >= 0.01
     container.value?.querySelectorAll('.shaka-playbackrate-button').forEach((button) => {
       button.classList.toggle('ft-active', active)
     })

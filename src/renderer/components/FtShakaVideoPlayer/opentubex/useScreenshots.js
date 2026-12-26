@@ -1,21 +1,18 @@
 import { folders } from '../../../platform/folders'
 import { computed } from 'vue'
 import store from '../../../store/index'
-import { ScreenshotButton } from '../player-components/ScreenshotButton'
 import { showToast, writeFileWithPicker, copyToClipboard } from '../../../helpers/utils'
 import { encodeJxl } from '../../../helpers/jxl-encoder'
 import { playMedia } from './playMedia'
-import { shakaControls, shakaOverflowMenu } from './usePlayerControls'
 
 /**
  * Takes a screenshot of the video and copies or saves it.
  * @param {import('./playerContext').PlayerContext & {
  *   playbackState: import('./playbackState').PlaybackState,
- *   playerControls: import('./usePlayerControls').PlayerControls,
  *   timestampNotes: import('./useTimestampNotes').TimestampNotes,
  * }} options
  */
-export function useScreenshots({ props, t, events, video, playbackState, playerControls, timestampNotes }) {
+export function useScreenshots({ props, t, events, video, playbackState, timestampNotes }) {
   /** @type {import('vue').ComputedRef<string>} */
   const screenshotMode = computed(() => {
     const mode = store.getters.getScreenshotMode
@@ -77,20 +74,11 @@ export function useScreenshots({ props, t, events, video, playbackState, playerC
       if (screenshotMode.value === 'clipboard') {
         await copyToClipboard(await encodeScreenshot(), { messageOnSuccess: t('Screenshot Clipboard Success'), messageOnError: t('Screenshot Clipboard Error') })
       } else if (screenshotMode.value === 'prompt_folder' || screenshotMode.value === 'default_folder') {
-        let filename
-        try {
-          filename = await store.dispatch('parseScreenshotCustomFileName', {
-            date: new Date(),
-            playerTime: video_.currentTime,
-            videoId: props.videoId || props.externalUrl
-          })
-        } catch (err) {
-          console.error(`Parse failed: ${err.message}`)
-          showToast({ message: t('Screenshot Error', { error: err.message }), icon: ['fas', 'circle-exclamation'] })
-          canvas.remove()
-          return
-        }
-
+        const filename = await store.dispatch('parseScreenshotCustomFileName', {
+          date: new Date(),
+          playerTime: video_.currentTime,
+          videoId: props.videoId || props.externalUrl
+        })
         const filenameWithExtension = `${filename}.${format}`
 
         if (!process.env.IS_ELECTRON || screenshotMode.value === 'prompt_folder') {
@@ -123,10 +111,8 @@ export function useScreenshots({ props, t, events, video, playbackState, playerC
       }
     } catch (error) {
       console.error(error)
-      showToast({ message: t('Screenshot Error', { error }), icon: ['fas', 'circle-exclamation'] })
+      showToast({ message: t('Screenshot Error', { error: error.message }), icon: ['fas', 'circle-exclamation'] })
     } finally {
-      canvas.remove()
-
       if (pauseForScreenshot && wasPlaying && !playbackState.automaticResumeCanceled) {
         // A note opened meanwhile resumes playback once it closes
         if (timestampNotes.timestampNote.value !== null) {
@@ -138,27 +124,10 @@ export function useScreenshots({ props, t, events, video, playbackState, playerC
     }
   }
 
-  function registerScreenshotButton() {
-    events.addEventListener('takeScreenshot', () => {
-      takeScreenshot()
-    })
+  // From FreeTube's screenshot button
+  events.addEventListener('takeScreenshot', takeScreenshot)
 
-    /**
-     * @implements {shaka.extern.IUIElement.Factory}
-     */
-    class ScreenshotButtonFactory {
-      create(rootElement, controls) {
-        return new ScreenshotButton(events, rootElement, controls)
-      }
-    }
-
-    const screenshotButtonFactory = new ScreenshotButtonFactory()
-
-    playerControls.registerOwnElement(shakaControls, 'ft_screenshot', screenshotButtonFactory)
-    playerControls.registerOwnElement(shakaOverflowMenu, 'ft_screenshot', screenshotButtonFactory)
-  }
-
-  return { takeScreenshot, registerScreenshotButton }
+  return { takeScreenshot }
 }
 
 /** @typedef {ReturnType<typeof useScreenshots>} Screenshots */

@@ -130,6 +130,20 @@ export const SYNC_MUTATION_REASONS = new Map([
   ['setSearchHistoryEntries', 'searchHistory'],
 ])
 
+const COLLECTION_REASONS = [
+  'subscriptions',
+  'playlists',
+  'history',
+  'watchStats',
+  'liveReminders',
+  'notificationDismissals',
+  'searchHistory',
+  'commentPins',
+  'profiles',
+  'sessions',
+  'settings',
+]
+
 export function isSyncReasonEnabled(settings, reason) {
   switch (reason) {
     case 'subscriptions':
@@ -165,18 +179,7 @@ export function isSyncReasonEnabled(settings, reason) {
         settings.syncServerSyncSubscriptions
     case 'data':
     case 'automatic':
-      return settings.syncServerSyncSubscriptions ||
-        settings.syncServerSyncPlaylists ||
-        settings.syncServerSyncHistory ||
-        (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncWatchStats) ||
-        (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncLiveReminders) ||
-        (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncNotifications) ||
-        (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncSearchHistory && settings.rememberSearchHistory) ||
-        (settings.syncServerPrivacyMode === 'enhanced' && settings.syncServerSyncCommentPins) ||
-        settings.syncServerSyncProfiles ||
-        (settings.syncServerPrivacyMode === 'enhanced' && (
-          settings.syncServerSyncSessions || settings.syncServerSyncSettings
-        ))
+      return COLLECTION_REASONS.some(collectionReason => isSyncReasonEnabled(settings, collectionReason))
     default:
       return false
   }

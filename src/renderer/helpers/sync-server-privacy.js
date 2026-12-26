@@ -8,7 +8,6 @@ import { isRecord } from '../../sharedUtils.js'
 
 export const PRIVACY_KEY_FORMAT = privacy.PRIVACY_KEY_FORMAT
 export const SYNC_EVENT_CONTEXT = privacy.SYNC_EVENT_CONTEXT
-export const SYNC_LEGACY_DOCUMENT_CONTEXT = privacy.SYNC_LEGACY_DOCUMENT_CONTEXT
 export const syncCollectionContext = privacy.syncCollectionContext
 export const preparePrivacyKey = privacy.preparePrivacyKey
 export const verifyPrivacyKey = privacy.verifyPrivacyKey
@@ -20,10 +19,6 @@ export const verifyPrivacyKey = privacy.verifyPrivacyKey
  */
 export function decryptSyncDocument(payload, exportedKey, context) {
   return runBackgroundJob('decryptSyncDocument', { payload, exportedKey, context })
-}
-
-export function decryptLegacySyncDocument(payload, exportedKey) {
-  return runBackgroundJob('decryptLegacySyncDocument', { payload, exportedKey })
 }
 
 /**
@@ -41,13 +36,6 @@ export async function verifyPairedPrivacyKey(client, exportedKey, unavailableMes
     if (!collection.payload) throw new Error(unavailableMessage)
     await decryptSyncDocument(collection.payload, exportedKey, syncCollectionContext(firstCollection))
     return
-  }
-  if (manifest.legacy_encrypted_data) {
-    const legacy = await client.getLegacyEncryptedSync()
-    if (legacy.payload) {
-      await decryptLegacySyncDocument(legacy.payload, exportedKey)
-      return
-    }
   }
   throw new Error(unavailableMessage)
 }
@@ -275,24 +263,7 @@ export class EncryptedSyncAdapter {
 
   constructor(document) {
     this.document = document
-    this.document.subscriptions ??= []
-    this.document.playlists ??= []
-    this.document.history ??= []
-    this.document.watchStats ??= []
-    this.document.liveReminders ??= []
-    this.document.notificationDismissals ??= { readThrough: 0, clearedThrough: 0, dismissals: [] }
-    this.document.searchHistory ??= { entries: [], removals: [], clearedAt: 0 }
-    this.document.commentPins ??= {}
-    this.document.seenVideos ??= []
-    this.document.seenPosts ??= []
-    this.document.seenRssItems ??= []
-    this.document.playbackSpeeds ??= []
-    this.document.profiles ??= []
-    this.document.separateProfiles ??= []
-    this.document.settings ??= []
-    this.document.sessions ??= []
-    this.document.sessionsV2 ??= null
-    this.document.playlistBookmarks ??= []
+    for (const [collection, empty] of Object.entries(createEmptySyncDocument())) this.document[collection] ??= empty
   }
 
   #set(collection, value) {

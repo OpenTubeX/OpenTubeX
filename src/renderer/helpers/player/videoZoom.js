@@ -33,18 +33,9 @@ export function sanitizeVideoZoom(zoom) {
 export function stepVideoZoom(zoom, direction) {
   const value = sanitizeVideoZoom(zoom)
 
-  if (direction > 0) {
-    if (value >= VIDEO_ZOOM_LEVELS.at(-1)) return value
-    return VIDEO_ZOOM_LEVELS.find(level => level > value) ?? VIDEO_ZOOM_LEVELS.at(-1)
-  }
-
-  if (direction < 0) {
-    for (let index = VIDEO_ZOOM_LEVELS.length - 1; index >= 0; index--) {
-      if (VIDEO_ZOOM_LEVELS[index] < value) return VIDEO_ZOOM_LEVELS[index]
-    }
-  }
-
-  return direction === 0 ? value : DEFAULT_VIDEO_ZOOM
+  return direction > 0
+    ? VIDEO_ZOOM_LEVELS.find(level => level > value) ?? value
+    : VIDEO_ZOOM_LEVELS.findLast(level => level < value) ?? DEFAULT_VIDEO_ZOOM
 }
 
 /**

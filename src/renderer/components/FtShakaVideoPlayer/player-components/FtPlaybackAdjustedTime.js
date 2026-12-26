@@ -4,19 +4,16 @@ import { formatDurationAsTimestamp } from '../../../helpers/utils'
 
 export class FtPlaybackAdjustedTime extends shaka.ui.Element {
   /**
-   * @param {() => boolean} getShowPlaybackRateAdjustedTimestamp
+   * @param {import('vue').Ref<boolean>} enabled
    * @param {EventTarget} events
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    */
-  constructor(getShowPlaybackRateAdjustedTimestamp, events, parent, controls) {
+  constructor(enabled, events, parent, controls) {
     super(parent, controls)
 
     /** @private */
-    this.getShowPlaybackRateAdjustedTimestamp_ = getShowPlaybackRateAdjustedTimestamp
-
-    /** @private */
-    this.video_ = controls.getVideo()
+    this.enabled_ = enabled
 
     /** @private */
     this.timeElement_ = document.createElement('span')
@@ -27,119 +24,35 @@ export class FtPlaybackAdjustedTime extends shaka.ui.Element {
     /** @private */
     this.showProgress_ = !controls.getConfig().showRemainingTimeInPresentationTime
 
-    this.eventManager.listen(this.controls, 'timeandseekrangeupdated', () => {
-      this.updateAdjusted_()
-    })
-    this.eventManager.listen(this.controls, 'loading', () => {
-      this.updateAdjusted_()
-    })
-    this.eventManager.listen(this.controls, 'trackschanged', () => {
-      this.updateAdjusted_()
-    })
-    this.eventManager.listen(this.video_, 'ratechange', () => {
-      this.updateAdjusted_()
-    })
-    this.eventManager.listen(events, 'timeDisplaySettingsChanged', () => {
-      this.updateAdjusted_()
-    })
+    this.eventManager.listen(this.controls, 'timeandseekrangeupdated', () => this.update_())
+    this.eventManager.listen(this.video, 'ratechange', () => this.update_())
+    this.eventManager.listen(events, 'timeDisplaySettingsChanged', () => this.update_())
     this.eventManager.listen(events, 'timeDisplayToggled', () => {
       this.showProgress_ = !this.showProgress_
-      this.updateAdjusted_()
+      this.update_()
     })
 
-    this.updateAdjusted_()
+    this.update_()
   }
 
   /** @private */
-  updateAdjusted_() {
-    const player = this.controls.getPlayer()
+  update_() {
+    const { start, end } = this.player.seekRange()
+    const playbackRate = this.player.getPlaybackRate()
+    const shown = this.enabled_.value && !this.player.isDynamic() && Number.isFinite(end) && end > start &&
+      playbackRate > 0 && Math.abs(playbackRate - 1) >= 0.01
 
-    if (!this.getShowPlaybackRateAdjustedTimestamp_() || !player) {
-      this.hide_()
-      return
+    let text = ''
+    if (shown) {
+      const currentTime = Math.min(Math.max(this.video.currentTime, start), end)
+      const position = formatDurationAsTimestamp(Math.floor((this.showProgress_ ? currentTime - start : end - currentTime) / playbackRate))
+      const duration = formatDurationAsTimestamp(Math.floor((end - start) / playbackRate))
+      text = `(${this.showProgress_ ? '' : '-'}${position} / ${duration})`
     }
-
-    const ad = this.controls.getAd?.()
-    if (ad?.isLinear?.()) {
-      this.hide_()
-      return
-    }
-
-    if (player.isDynamic?.()) {
-      this.hide_()
-      return
-    }
-
-    const seekRange = player.seekRange?.()
-    if (!seekRange) {
-      this.hide_()
-      return
-    }
-
-    const seekStart = seekRange.start
-    const seekEnd = seekRange.end
-
-    if (!Number.isFinite(seekStart) || !Number.isFinite(seekEnd) || seekEnd <= seekStart) {
-      this.hide_()
-      return
-    }
-
-    const playbackRate = player.getPlaybackRate?.() ?? this.video_.playbackRate
-
-    if (!Number.isFinite(playbackRate) || Math.abs(playbackRate - 1) < 0.01) {
-      this.hide_()
-      return
-    }
-
-    const displayTime = Math.min(Math.max(this.video_.currentTime, seekStart), seekEnd)
-    const duration = seekEnd - seekStart
-    const progress = displayTime - seekStart
-    const remaining = seekEnd - displayTime
-
-    if (!Number.isFinite(duration) || duration <= 0) {
-      this.hide_()
-      return
-    }
-
-    const adjustedDuration = duration / playbackRate
-    const adjustedPosition = (this.showProgress_ ? progress : remaining) / playbackRate
-
-    if (!Number.isFinite(adjustedDuration) || !Number.isFinite(adjustedPosition)) {
-      this.hide_()
-      return
-    }
-
-    const adjustedLeft = this.buildTimeString_(Math.max(0, adjustedPosition))
-    const adjustedRight = this.buildTimeString_(Math.max(0, adjustedDuration))
-    const leftText = this.showProgress_ ? adjustedLeft : `-${adjustedLeft}`
-    const text = `(${leftText} / ${adjustedRight})`
 
     if (this.timeElement_.textContent !== text) {
       this.timeElement_.textContent = text
     }
-
-    if (this.timeElement_.classList.contains('shaka-hidden')) {
-      this.timeElement_.classList.remove('shaka-hidden')
-    }
-  }
-
-  /** @private */
-  hide_() {
-    if (this.timeElement_.textContent !== '') {
-      this.timeElement_.textContent = ''
-    }
-
-    if (!this.timeElement_.classList.contains('shaka-hidden')) {
-      this.timeElement_.classList.add('shaka-hidden')
-    }
-  }
-
-  /**
-   * @private
-   * @param {number} seconds
-   * @returns {string}
-   */
-  buildTimeString_(seconds) {
-    return formatDurationAsTimestamp(Math.floor(seconds))
+    this.timeElement_.classList.toggle('shaka-hidden', !shown)
   }
 }

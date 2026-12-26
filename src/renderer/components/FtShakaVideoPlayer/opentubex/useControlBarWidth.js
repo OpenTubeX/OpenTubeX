@@ -29,7 +29,7 @@ export function useControlBarWidth({ container, getUi, scrollMiniPlayer, schedul
     // Changing their layout here rebuilds every Shaka control at both ends of
     // the animation, even though the inline layout often has not changed.
     // Mobile players always use the overflow menu.
-    if (!getUi()?.isMobile() && !scrollMiniPlayer.scrollMiniPlayerActive.value && !scrollMiniPlayer.scrollMiniPlayerAnimating.value && !scrollMiniPlayer.scrollMiniPlayerDragStyle.value) {
+    if (!getUi()?.isMobile() && !scrollMiniPlayer.scrollMiniPlayerEngaged.value) {
       onlyUseOverFlowMenu.value = inlineSize <= USE_OVERFLOW_MENU_WIDTH_THRESHOLD
     }
     scrollMiniPlayer.rememberInlinePlayerLayoutHeight()
@@ -40,7 +40,7 @@ export function useControlBarWidth({ container, getUi, scrollMiniPlayer, schedul
   // that mounted in a background tab could not measure its real width, and the
   // ResizeObserver does not always fire for an ancestor display:none toggle.
   function remeasureControlPanelWidth() {
-    if (!getUi() || scrollMiniPlayer.scrollMiniPlayerActive.value || scrollMiniPlayer.scrollMiniPlayerAnimating.value || scrollMiniPlayer.scrollMiniPlayerDragStyle.value) {
+    if (!getUi() || scrollMiniPlayer.scrollMiniPlayerEngaged.value) {
       return
     }
     const width = container.value?.getBoundingClientRect().width ?? 0

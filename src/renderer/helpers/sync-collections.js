@@ -20,8 +20,7 @@
  * @property {true} [afterHistory] Merges right after the history, once the
  *   server's capabilities show that it keeps the collection
  * @property {string} [progressStage] The stage the progress shows while it merges
- * @property {string} [legacyName] Its name in the data of the legacy sync,
- *   which migrates into it
+ * @property {true} [legacy] The legacy sync has it too, whose data migrates into it
  * @property {string[]} [deletionLists] The collection part of the keys of its
  *   deletion lists, see `syncDeletionKey`
  * @property {true} [serverIds] Its items, and the lists nested in them, have
@@ -41,7 +40,7 @@ export const SYNC_COLLECTIONS = Object.freeze([
     name: 'subscriptions',
     settingGate: settings => settings.syncServerSyncSubscriptions,
     scoped: true,
-    legacyName: 'subscriptions',
+    legacy: true,
     deletionLists: ['subscriptions'],
     activity: { id: entry => entry?.id, title: entry => entry?.name },
   },
@@ -49,7 +48,7 @@ export const SYNC_COLLECTIONS = Object.freeze([
     name: 'playlists',
     settingGate: settings => settings.syncServerSyncPlaylists,
     scoped: true,
-    legacyName: 'playlists',
+    legacy: true,
     deletionLists: ['playlists', 'playlistVideos'],
     serverIds: true,
     activity: { id: entry => entry?.playlist?.id, title: entry => entry?.playlist?.title },
@@ -58,7 +57,7 @@ export const SYNC_COLLECTIONS = Object.freeze([
     name: 'playlistBookmarks',
     settingGate: settings => settings.syncServerSyncPlaylists,
     scoped: true,
-    legacyName: 'playlistBookmarks',
+    legacy: true,
     deletionLists: ['playlistBookmarks'],
     activity: { id: entry => entry?.playlist?.id, title: entry => entry?.playlist?.title },
   },
@@ -66,7 +65,7 @@ export const SYNC_COLLECTIONS = Object.freeze([
     name: 'history',
     settingGate: settings => settings.syncServerSyncHistory,
     scoped: true,
-    legacyName: 'history',
+    legacy: true,
     deletionLists: ['history'],
   },
   // Seen marks sync with the history.
@@ -126,8 +125,7 @@ export const SYNC_COLLECTIONS = Object.freeze([
   {
     name: 'profiles',
     settingGate: settings => settings.syncServerSyncProfiles,
-    // Older versions named the profiles subscription groups.
-    legacyName: 'subscriptionGroups',
+    legacy: true,
     deletionLists: ['profiles', 'profileChannels'],
     serverIds: true,
     activity: { id: entry => entry?.group?.id, title: entry => entry?.group?.title },
@@ -185,16 +183,7 @@ export function enabledSyncCollections(settings, { encrypted, dataScope, platfor
 export const SCOPED_SYNC_COLLECTIONS = new Set(SYNC_COLLECTIONS.filter(collection => collection.scoped).map(collection => collection.name))
 
 /** The collections of the legacy sync, which migrate to the encrypted ones */
-export const LEGACY_SYNC_COLLECTIONS = SYNC_COLLECTIONS.filter(collection => collection.legacyName).map(collection => collection.name)
-
-/**
- * The collections of the single document that the original encrypted format
- * held. Legacy speeds migrate into the settings.
- */
-export const LEGACY_DOCUMENT_COLLECTIONS = [
-  ...SYNC_COLLECTIONS.flatMap(collection => collection.legacyName ? [collection.legacyName] : []),
-  'playbackSpeeds',
-]
+export const LEGACY_SYNC_COLLECTIONS = SYNC_COLLECTIONS.filter(collection => collection.legacy).map(collection => collection.name)
 
 /** @type {ReadonlyMap<string, Readonly<SyncCollection>>} */
 const COLLECTIONS_BY_DELETION_LIST = new Map(SYNC_COLLECTIONS.flatMap(collection => (

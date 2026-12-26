@@ -178,7 +178,9 @@ export async function deliverAndroidNotification({ silent, mode, isWanted, ...no
  * also on another device, and removes the shown ones. Each list replaces the
  * one sent before; an omitted list stays. `dismissedThrough` comes with the
  * dismissals: every notification shown until then was read or removed.
- * @param {{ dismissed?: { feedType: string, id: string }[], dismissedThrough?: number, watched?: string[] }} suppressed
+ * `watched` holds the videos in the history, and `finished` the ones of them that
+ * count as watched, which automatic downloads skip.
+ * @param {{ dismissed?: { feedType: string, id: string }[], dismissedThrough?: number, watched?: string[], finished?: string[] }} suppressed
  */
 export async function suppressAndroidNotifications(suppressed) {
   try {

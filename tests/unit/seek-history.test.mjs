@@ -76,7 +76,8 @@ let videos = 0
 async function recorder() {
   const state = { now: 0, dragging: false }
   const player = await runPlayerComposables(['useSeekHistory'], {
-    props: { videoId: `video-${videos++}`, chapters: [] },
+    props: { chapters: [] },
+    mediaKey: { value: `video-${videos++}` },
     enableSeekHistory: { value: true },
     seekingIsPossible: { value: true },
     isLive: { value: false },

@@ -7,19 +7,8 @@ export function useSeekBarMarkers({ props, container, getPlayer }) {
     const { start, end } = getPlayer().seekRange()
     const duration = end - start
 
-    /**
-     * @type {{
-     *   title: string,
-     *   timestamp: string,
-     *   startSeconds: number,
-     *   endSeconds: number,
-     *   thumbnail?: string
-     * }[]}
-     */
-    const chapters = props.chapters
-
     addMarkers(
-      chapters.map(chapter => {
+      props.chapters.map(chapter => {
         const markerDiv = document.createElement('div')
 
         markerDiv.title = chapter.title
@@ -51,19 +40,13 @@ export function useSeekBarMarkers({ props, container, getPlayer }) {
     // addUICustomizations draws them once the controls exist
     if (!(seekBarContainer instanceof HTMLElement)) return
 
-    if (seekBarContainer.firstElementChild?.classList.contains('markerContainer')) {
-      /** @type {HTMLDivElement} */
-      const markerBar = seekBarContainer.firstElementChild
-
-      markers.forEach(marker => markerBar.appendChild(marker))
-    } else {
-      const markerBar = document.createElement('div')
+    let markerBar = seekBarContainer.querySelector(':scope > .markerContainer')
+    if (!markerBar) {
+      markerBar = document.createElement('div')
       markerBar.className = 'markerContainer'
-
-      markers.forEach(marker => markerBar.appendChild(marker))
-
-      seekBarContainer.insertBefore(markerBar, seekBarContainer.firstElementChild)
+      seekBarContainer.prepend(markerBar)
     }
+    markerBar.append(...markers)
   }
 
   return { createChapterMarkers, refreshChapterMarkers, addMarkers }

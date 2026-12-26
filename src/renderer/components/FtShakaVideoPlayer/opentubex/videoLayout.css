@@ -183,6 +183,7 @@
 /* stylelint-disable no-descending-specificity */
 .ftVideoPlayer[data-mobile-mini-morph] > .player,
 .ftVideoPlayer[data-mobile-mini-morph] > .countdownPoster,
+.ftVideoPlayer[data-mobile-mini-morph] > .musicAudioSurface,
 :global(.app .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar[data-mobile-mini-morph] > :is(.player, .countdownPoster, .musicAudioSurface)) {
   position: absolute !important;
   inset: var(--mobile-mini-video-base-top) auto auto var(--mobile-mini-video-base-left) !important;

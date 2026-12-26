@@ -19,6 +19,8 @@ struct Video: Codable, Hashable, Identifiable, Sendable {
     var thumbnail: String?
     /// The position the profile stopped watching at, in seconds
     var watchProgress: Double?
+    /// The entry in one of the profile's own playlists, which can hold a video more than once
+    var playlistItemId: String?
 
     var thumbnailURL: URL? { thumbnail.flatMap(URL.init(string:)) }
     var isLive: Bool { liveNow == true }

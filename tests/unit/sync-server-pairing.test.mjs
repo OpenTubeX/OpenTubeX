@@ -22,8 +22,8 @@ import {
   parsePairingInvitePayload,
   parsePairingQrPayload,
   syncServerTokenAccountId,
-  randomPairingDeviceId,
 } from '../../src/renderer/helpers/sync-server-pairing.js'
+import { randomSyncServerDeviceId } from '../../src/renderer/helpers/sync-server-sessions.js'
 
 const ORIGIN = 'https://sync.example.com'
 const ACCOUNT_ID = '0198e2d4-8ad2-7f73-8d6e-4f076707ce25'
@@ -50,7 +50,7 @@ async function pairingRequest (deviceName = 'Living room laptop') {
 }
 
 test('pairing again keeps the saved device identity but refreshes pairing credentials', async () => {
-  const id = randomPairingDeviceId()
+  const id = randomSyncServerDeviceId()
   const first = await createPairingRecipient('Pixel', id)
   const second = await createPairingRecipient('Pixel', id)
   assert.equal(first.recipientDeviceId, id)
@@ -72,7 +72,7 @@ test('pairing creates a valid identity when the saved one is missing or corrupt'
 
 test('transfers account authorization and the privacy key with HPKE PSK authentication', async () => {
   const { recipient, request } = await pairingRequest()
-  const approvingDeviceId = randomPairingDeviceId()
+  const approvingDeviceId = randomSyncServerDeviceId()
   const payload = await encryptPairingKey(request, approvingDeviceId, TRANSFER)
 
   const received = await decryptPairingKey(
@@ -179,7 +179,7 @@ test('pairs on WebViews without Web Crypto X25519', async (t) => {
   }
 
   const { recipient, request } = await pairingRequest()
-  const approvingDeviceId = randomPairingDeviceId()
+  const approvingDeviceId = randomSyncServerDeviceId()
   const payload = await encryptPairingKey(request, approvingDeviceId, TRANSFER)
   assert.deepEqual(
     await decryptPairingKey(request, approvingDeviceId, recipient.recipientKey, payload),
@@ -189,7 +189,7 @@ test('pairs on WebViews without Web Crypto X25519', async (t) => {
 
 test('binds the encrypted key to the server, account, session, and both devices', async () => {
   const { recipient, request } = await pairingRequest()
-  const approvingDeviceId = randomPairingDeviceId()
+  const approvingDeviceId = randomSyncServerDeviceId()
   const payload = await encryptPairingKey(request, approvingDeviceId, TRANSFER)
   const tampered = { ...request, sessionId: 'A'.repeat(43) }
 
@@ -205,7 +205,7 @@ test('binds the encrypted key to the server, account, session, and both devices'
 
 test('rejects a relay response made without the QR-only pairing secret', async () => {
   const { recipient, request } = await pairingRequest()
-  const approvingDeviceId = randomPairingDeviceId()
+  const approvingDeviceId = randomSyncServerDeviceId()
   const payload = await encryptPairingKey(request, approvingDeviceId, TRANSFER)
   const forgedRequest = { ...request, pairingSecret: 'C'.repeat(43) }
 
@@ -256,7 +256,7 @@ test('matches an authenticated server session against every QR relay field', asy
   assert.equal(pairingSessionMatchesRequest({
     ...session,
     account_id: request.accountId,
-    approving_device_id: randomPairingDeviceId(),
+    approving_device_id: randomSyncServerDeviceId(),
     approved: true,
   }, request, true), true)
   assert.equal(pairingSessionMatchesRequest({ ...session, account_id: crypto.randomUUID() }, qrRequest), false)
@@ -281,7 +281,7 @@ function unclaimedSession (request) {
 
 test('invites from a connected device let the new device register its own key', async () => {
   const invite = parsePairingInvitePayload(createPairingInvitePayload(createPairingInvite(ORIGIN, ACCOUNT_ID)))
-  const deviceId = randomPairingDeviceId()
+  const deviceId = randomSyncServerDeviceId()
   const recipient = await createPairingRecipient('Phone', deviceId, invite)
   assert.equal(recipient.sessionId, invite.sessionId)
   assert.equal(recipient.pairingSecret, invite.pairingSecret)
@@ -298,7 +298,7 @@ test('invites from a connected device let the new device register its own key', 
   assert.match(comparisonCode, /^\d{6}$/)
   assert.equal(await pairingComparisonCode(recipientRequest), comparisonCode)
 
-  const approvingDeviceId = randomPairingDeviceId()
+  const approvingDeviceId = randomSyncServerDeviceId()
   const request = bindPairingRequestToAccount(approverRequest, ACCOUNT_ID)
   const payload = await encryptPairingKey(request, approvingDeviceId, {
     ...TRANSFER,

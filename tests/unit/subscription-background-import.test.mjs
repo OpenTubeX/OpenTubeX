@@ -73,7 +73,7 @@ test('restoring an Electron window imports completed background results', async 
   hooks.getNextResult = async () => { calls.push('import'); return null }
   const commit = hooks.store.commit
   hooks.store.commit = (type, value) => {
-    if (type.endsWith('NextAutoRefreshTimestamp')) calls.push('schedule')
+    if (type === 'setSubscriptionRefreshTimestamp' && value.kind === 'next') calls.push('schedule')
     commit(type, value)
   }
   showApp()

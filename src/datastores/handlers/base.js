@@ -492,16 +492,27 @@ class History {
 
   /**
    * The videos watched since `since` in every profile's history, for leaving
-   * out their upload notifications. Each history gives its newest `limit`.
+   * out their upload notifications and automatic downloads. Each history gives
+   * its newest `limit`.
    * @param {number} since
    * @param {number} limit
    * @param {string | null} [skippedScope] a data scope whose history the caller
    *   already has, which then is not read: reading a whole history takes seconds
-   * @returns {Promise<{ videoId: string, timeWatched: number }[]>}
+   * @returns {Promise<object[]>} the fields that tell whether each counts as watched
    */
   static async findRecentlyWatchedInEveryScope(since, limit, skippedScope = undefined) {
     return (await everyScopeHistory(datastore => datastore
-      .findAsync({ timeWatched: { $gte: since } }, { _id: 0, videoId: 1, timeWatched: 1 })
+      .findAsync({ timeWatched: { $gte: since } }, {
+        _id: 0,
+        videoId: 1,
+        timeWatched: 1,
+        isWatched: 1,
+        watchProgress: 1,
+        lengthSeconds: 1,
+        isLive: 1,
+        isUpcoming: 1,
+        premiereTimestamp: 1,
+      })
       .sort({ timeWatched: -1 })
       .limit(limit),
     skippedScope)).flat()
@@ -1567,9 +1578,10 @@ class Playlists {
       const merged = mergeBackupPlaylist(current, imported)
       // Reordering finds entries by playlistItemId, so restored entries need
       // one. Copies keep the backup unchanged for a retry's duplicate check.
+      const now = Date.now()
       const videos = merged.videos.map(video => {
         const copy = { ...video }
-        processToBeAddedPlaylistVideo(copy)
+        processToBeAddedPlaylistVideo(copy, now)
         return copy
       })
       // The restore stamps the time it started, so keep a later edit's time. Added

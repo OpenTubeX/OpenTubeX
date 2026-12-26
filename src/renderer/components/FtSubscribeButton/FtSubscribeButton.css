@@ -261,15 +261,7 @@
     --subscribe-radius: calc(24px * var(--ui-roundness));
   }
 
-  .notificationBell,
-  .profileDropdownToggle {
-    border-start-start-radius: 0;
-    border-end-start-radius: 0;
-  }
-
   .notificationBell {
-    border-start-end-radius: 0;
-    border-end-end-radius: 0;
     min-block-size: 48px;
   }
 

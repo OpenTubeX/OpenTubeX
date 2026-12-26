@@ -111,19 +111,9 @@
     </div>
     <CapacitorTabSelectionControls
       v-if="selecting"
-      :count="selectedTabIds.size"
-      :busy="closingTabs || runningSelectionAction"
-      :can-pin="canPinSelectedTabs"
-      :can-unpin="canUnpinSelectedTabs"
-      :can-load="canLoadSelectedTabs"
-      :can-unload="canUnloadSelectedTabs"
-      :can-copy-links="canCopySelectedTabLinks"
-      :all-youtube-links="selectedTabLinks.every(link => link?.isYouTube)"
+      :actions="tabActions"
       :can-select-all="tabs.some(tab => !selectedTabIds.has(tab.id))"
-      @action="runSelectedTabAction"
       @select-all="selectAllTabs(tabs.map(tab => tab.id))"
-      @close="closeSelectedTabs"
-      @cancel="clearSelection"
     />
     <button
       v-if="!selecting"
@@ -171,22 +161,9 @@
     </button>
     <Teleport to="body">
       <CapacitorTabActionsMenu
-        :related-tab-ids="relatedTabIds"
-        :tab="actionTab"
-        :title="actionTab ? tabTitle(actionTab) : ''"
-        :share-link="actionTabShareLink"
-        :can-toggle-loaded="canToggleActionTabLoaded"
+        :actions="tabActions"
         mode="tablet"
-        @select="selectActionTab"
-        @close-related="closeRelatedTabs"
-        @close="closeActionTab"
-        @copy-link="copyActionTabLink"
-        @dismiss="closeTabActions"
         @closed="releaseTabActions"
-        @duplicate="duplicateActionTab"
-        @reload="reloadActionTab"
-        @toggle-loaded="toggleActionTabLoaded"
-        @toggle-pinned="toggleActionTabPinned"
       />
       <CapacitorClosedTabsMenu
         :open="closedTabsMenuOpen"
@@ -201,7 +178,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { fixedTabWidthStyle } from '../../constants/tabWidth'
@@ -232,45 +209,7 @@ const closedTabs = computed(() => store.getters.getClosedTabs)
 const closedTabsMenuOpen = ref(false)
 const showTabIcons = computed(() => store.getters.getShowTabIcons)
 const tabWidthStyle = computed(() => fixedTabWidthStyle(store.getters.getFixedTabWidth))
-const {
-  selecting,
-  selectedTabIds,
-  closingTabs,
-  runningSelectionAction,
-  canPinSelectedTabs,
-  canUnpinSelectedTabs,
-  canLoadSelectedTabs,
-  canUnloadSelectedTabs,
-  canCopySelectedTabLinks,
-  selectedTabLinks,
-  clearSelection,
-  selectAllTabs,
-  toggleTabSelection,
-  selectActionTab,
-  relatedTabIds,
-  closeRelatedTabs,
-  closeSelectedTabs,
-  runSelectedTabAction,
-  actionTab,
-  actionTabShareLink,
-  activateTab,
-  canToggleActionTabLoaded,
-  closeActionTab,
-  closeTab,
-  closeTabActions,
-  createTab,
-  createIncognitoTab,
-  copyActionTabLink,
-  duplicateActionTab,
-  handleTabTargetKeydown,
-  isTabPlaying,
-  openTabActions,
-  reloadActionTab,
-  tabAriaLabel,
-  tabTitle,
-  toggleActionTabLoaded,
-  toggleActionTabPinned,
-} = useCapacitorTabActions({
+const tabActionRefs = useCapacitorTabActions({
   tabs,
   presentedTabId,
   afterSelect: tabId => {
@@ -281,6 +220,24 @@ const {
   requestExit: () => emit('request-exit'),
   stopContextMenuPropagation: true,
 })
+const tabActions = reactive(tabActionRefs)
+const {
+  selecting,
+  selectedTabIds,
+  selectAllTabs,
+  toggleTabSelection,
+  actionTab,
+  activateTab,
+  closeTab,
+  closeTabActions,
+  createTab,
+  createIncognitoTab,
+  handleTabTargetKeydown,
+  isTabPlaying,
+  openTabActions,
+  tabAriaLabel,
+  tabTitle,
+} = tabActionRefs
 
 const {
   heldTabId, holding, dragging, settling, suppressClick,
@@ -295,7 +252,8 @@ const {
 })
 
 function handleTabListKeydown(event) {
-  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+  // Alt+Left and Alt+Right navigate back and forward
+  if (event.altKey || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
 
   const tabIds = tabs.value.map(tab => tab.id)
   const focusedTabId = event.target.closest('.capacitorTabletTab')

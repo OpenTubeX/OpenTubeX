@@ -227,3 +227,15 @@ function normalizeKeyboardKey(key) {
       return key.toLowerCase()
   }
 }
+
+/**
+ * @param {EventTarget | null} target
+ * @returns {boolean}
+ */
+export function isTypingTarget(target) {
+  return target instanceof HTMLElement && (
+    target.tagName === 'INPUT' ||
+    target.tagName === 'TEXTAREA' ||
+    target.isContentEditable
+  )
+}

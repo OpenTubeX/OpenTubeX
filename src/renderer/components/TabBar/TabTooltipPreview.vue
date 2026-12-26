@@ -12,6 +12,7 @@
       v-else-if="avatarUrl && avatarUrl !== failedAvatarUrl"
       :fallback-icon="pageIcon || ['fas', 'display']"
       :src="avatarUrl"
+      :subject="getTabAvatarSubject(tab)"
       alt=""
       class="tabTooltipPreviewAvatar"
       draggable="false"
@@ -45,7 +46,7 @@
 import FtRetryImage from '../FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
+import { getTabAvatarSubject, getTabAvatarUrl, getTabPageIcon, getTabPreviewFallbackUrl, getTabVideoThumbnailUrl, isPageCapture } from '../../tabs/tabPreview'
 import { tabPreviewFilter } from '../../tabs/tabPreviewFilter'
 import TabIcon from './TabIcon.vue'
 

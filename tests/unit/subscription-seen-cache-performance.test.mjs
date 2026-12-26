@@ -6,6 +6,8 @@ import { seenMarksState, withSeenMarkChanges } from '../../src/renderer/helpers/
 import { SEEN_VIDEO_MARKS } from '../../src/subscriptionSeenVideos.js'
 import { loadModule } from '../helpers/load-module.mjs'
 
+const seenMarks = marks => seenMarksState(SEEN_VIDEO_MARKS, marks)
+
 /** A cache of channels with 36 new videos each, which reports every read of a video ID. */
 const countingCache = (channels, onRead) => reactive(Object.fromEntries(Array.from({ length: channels }, (_, channel) => [channel, {
   videos: Array.from({ length: 36 }, (_, video) => ({
@@ -17,7 +19,8 @@ const countingCache = (channels, onRead) => reactive(Object.fromEntries(Array.fr
 test('looking up one cached channel does not scan every channel with seen marks', () => {
   let reads = 0
   const cache = countingCache(100, () => { reads++ })
-  const feed = computed(() => applySubscriptionSeenVideosToCache(cache, '[{"videoId":"0-0","seenAt":1000}]'))
+  const marks = seenMarks([{ videoId: '0-0', seenAt: 1000 }])
+  const feed = computed(() => applySubscriptionSeenVideosToCache(cache, marks))
 
   assert.equal(feed.value[0].videos[0].isNewInSubscriptionFeed, false)
   assert.ok(reads <= 40, `one channel lookup read ${reads} entries`)
@@ -27,7 +30,7 @@ test('looking up one cached channel does not scan every channel with seen marks'
 test('refreshing a channel does not rescan seen state in unchanged channels', () => {
   let reads = 0
   const cache = countingCache(933, () => { reads++ })
-  const marks = JSON.stringify([{ videoId: '1-0', seenAt: 1000 }])
+  const marks = seenMarks([{ videoId: '1-0', seenAt: 1000 }])
   const feed = computed(() => applySubscriptionSeenVideosToCache(cache, marks))
   const unchanged = feed.value[1]
   reads = 0
@@ -42,74 +45,62 @@ test('refreshing a channel does not rescan seen state in unchanged channels', ()
 test('marking another video seen only reapplies seen state in its channel', () => {
   let reads = 0
   const cache = countingCache(933, () => { reads++ })
-  const marks = ref(JSON.stringify([{ videoId: '1-0', seenAt: 1000 }]))
+  const marks = ref(seenMarks([{ videoId: '1-0', seenAt: 1000 }]))
   const feed = computed(() => Object.values(applySubscriptionSeenVideosToCache(cache, marks.value)))
   assert.equal(feed.value[1].videos[0].isNewInSubscriptionFeed, false)
   const unchanged = feed.value[1]
   reads = 0
-  marks.value = JSON.stringify([{ videoId: '1-0', seenAt: 1000 }, { videoId: '2-0', seenAt: 2000 }])
+  marks.value = seenMarks([{ videoId: '1-0', seenAt: 1000 }, { videoId: '2-0', seenAt: 2000 }])
   assert.equal(feed.value[2].videos[0].isNewInSubscriptionFeed, false)
   assert.equal(feed.value[1], unchanged)
   assert.ok(reads <= 80, `marking one channel read ${reads} video IDs`)
 })
 
-for (const reactiveMarks of [false, true]) {
-  test(`cached seen state follows metadata and ${reactiveMarks ? 'reactive' : 'serialized'} mark edits`, () => {
-    const cache = reactive({
-      channel: {
-        timestamp: 1,
-        videos: [{ videoId: 'video', title: 'Old', isNewInSubscriptionFeed: true, isMembersOnly: true }],
-      }
-    })
-    const initial = [{ videoId: 'video', seenAt: 1000, isMembersOnly: true }]
-    const marks = ref(reactiveMarks ? initial : JSON.stringify(initial))
-    const feed = computed(() => applySubscriptionSeenVideosToCache(cache, marks.value))
-    assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, false)
-    cache.channel.videos[0].title = 'Updated'
-    cache.channel.timestamp = 2
-    assert.equal(feed.value.channel.videos[0].title, 'Updated')
-    assert.equal(feed.value.channel.timestamp, 2)
-    cache.channel.videos[0].isMembersOnly = false
-    assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, true)
-    const publicMark = [{ videoId: 'video', seenAt: 2000, isMembersOnly: false }]
-    if (reactiveMarks) Object.assign(marks.value[0], publicMark[0])
-    else marks.value = JSON.stringify(publicMark)
-    assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, false)
-    if (reactiveMarks) marks.value[0].unseenAt = 3000
-    else marks.value = JSON.stringify([{ ...publicMark[0], unseenAt: 3000 }])
-    assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, true)
-    if (reactiveMarks) marks.value[0].seenAt = 4000
-    else marks.value = JSON.stringify([{ ...publicMark[0], unseenAt: 3000, seenAt: 4000 }])
-    assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, false)
-    cache.channel.videos.push({ videoId: 'added', isNewInSubscriptionFeed: true })
-    assert.equal(feed.value.channel.videos.length, 2)
-    cache.channel.videos.splice(0, 1)
-    assert.equal(feed.value.channel.videos[0].videoId, 'added')
-    assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, true, 'the remaining entry keeps its own seen state')
-    cache.channel.videos = [{ videoId: 'replaced' }]
-    assert.equal(feed.value.channel.videos[0].videoId, 'replaced')
-    marks.value = reactiveMarks ? [] : '[]'
-    assert.equal(feed.value, cache)
-    delete cache.channel
-    assert.deepEqual(Object.keys(feed.value), [])
+test('cached seen state follows metadata and mark edits', () => {
+  const cache = reactive({
+    channel: {
+      timestamp: 1,
+      videos: [{ videoId: 'video', title: 'Old', isNewInSubscriptionFeed: true, isMembersOnly: true }],
+    }
   })
-}
-
-test('plain mutable cache and marks never reuse stale results', () => {
-  const cache = { channel: { videos: [{ videoId: 'video', isNewInSubscriptionFeed: true }] } }
-  const marks = [{ videoId: 'video', seenAt: 1000 }]
-  assert.equal(applySubscriptionSeenVideosToCache(cache, marks).channel.videos[0].isNewInSubscriptionFeed, false)
-  marks[0].unseenAt = 2000
-  assert.equal(applySubscriptionSeenVideosToCache(cache, marks).channel.videos[0].isNewInSubscriptionFeed, true)
+  const marks = ref(seenMarks([{ videoId: 'video', seenAt: 1000, isMembersOnly: true }]))
+  const feed = computed(() => applySubscriptionSeenVideosToCache(cache, marks.value))
+  assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, false)
   cache.channel.videos[0].title = 'Updated'
-  assert.equal(applySubscriptionSeenVideosToCache(cache, marks).channel.videos[0].title, 'Updated')
+  cache.channel.timestamp = 2
+  assert.equal(feed.value.channel.videos[0].title, 'Updated')
+  assert.equal(feed.value.channel.timestamp, 2)
+  cache.channel.videos[0].isMembersOnly = false
+  assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, true)
+  for (const [mark, isNew] of [
+    [{ seenAt: 2000 }, false],
+    [{ seenAt: 2000, unseenAt: 3000 }, true],
+    [{ seenAt: 4000, unseenAt: 3000 }, false],
+  ]) {
+    marks.value = withSeenMarkChanges(SEEN_VIDEO_MARKS, marks.value, {
+      upserts: [{ videoId: 'video', isMembersOnly: false, ...mark }],
+      removals: [],
+    })
+    assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, isNew)
+  }
+  cache.channel.videos.push({ videoId: 'added', isNewInSubscriptionFeed: true })
+  assert.equal(feed.value.channel.videos.length, 2)
+  cache.channel.videos.splice(0, 1)
+  assert.equal(feed.value.channel.videos[0].videoId, 'added')
+  assert.equal(feed.value.channel.videos[0].isNewInSubscriptionFeed, true, 'the remaining entry keeps its own seen state')
+  cache.channel.videos = [{ videoId: 'replaced' }]
+  assert.equal(feed.value.channel.videos[0].videoId, 'replaced')
+  marks.value = seenMarks([])
+  assert.equal(feed.value, cache)
+  delete cache.channel
+  assert.deepEqual(Object.keys(feed.value), [])
 })
 
 test('applying a merge to the store marks reads only the changed video and its channel', () => {
   let markReads = 0
   let idReads = 0
   const cache = countingCache(300, () => { idReads++ })
-  const store = { marks: seenMarksState(SEEN_VIDEO_MARKS, '[]') }
+  const store = { marks: seenMarks([]) }
   // A full list, whose marks count their reads
   const byId = toRaw(store.marks.byId)
   for (let index = 0; index < 10000; index++) {
@@ -146,7 +137,7 @@ test('quiet channels skip scanning seen marks when unseenCount is 0 and react wh
       })))
     }
   })
-  const marks = ref(seenMarksState(SEEN_VIDEO_MARKS, JSON.stringify([{ videoId: 'q-0', seenAt: 1000 }])))
+  const marks = ref(seenMarks([{ videoId: 'q-0', seenAt: 1000 }]))
   assert.equal(marks.value.unseenCount, 0)
   const feed = computed(() => applySubscriptionSeenVideosToCache(cache, marks.value))
   assert.equal(feed.value.quiet.videos[0].isNewInSubscriptionFeed, false)
