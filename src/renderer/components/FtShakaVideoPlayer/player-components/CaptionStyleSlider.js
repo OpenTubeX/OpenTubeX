@@ -9,7 +9,7 @@ import {
   MAX_CAPTION_FONT_SCALE_FACTOR,
   MIN_CAPTION_FONT_SCALE_FACTOR,
 } from '../../../helpers/player/caption-settings'
-import { addSliderMenu, choosePreset, fillSlider } from './sliderMenu'
+import { addSliderMenu, choosePreset, fillSlider, snapToStep } from './sliderMenu'
 
 /**
  * @typedef {{
@@ -48,22 +48,14 @@ export class CaptionStyleSlider extends shaka.ui.TextStyleMenu {
     this.button.classList.add(options.buttonClass, 'shaka-tooltip')
     this.menu.classList.add(options.menuClass)
 
-    const { value, slider, decreaseButton, increaseButton, presetButtons } = addSliderMenu(this, {
+    /** @private */
+    this.sliderMenu_ = addSliderMenu(this, {
       step: options.step,
       presets: options.presets,
-      onStep: delta => this.applyValue_(this.normalize_(this.getSliderValue_() + delta)),
+      onStep: delta => this.applyValue_(this.getSliderValue_() + delta),
       onPreset: preset => this.applyValue_(preset),
     })
-    /** @private */
-    this.value_ = value
-    /** @private */
-    this.slider_ = slider
-    /** @private */
-    this.decreaseButton_ = decreaseButton
-    /** @private */
-    this.increaseButton_ = increaseButton
-    /** @private */
-    this.presetButtons_ = presetButtons
+    const { slider } = this.sliderMenu_
 
     slider.setRange(options.min, options.max)
     slider.onChange = () => this.updateSlider_(slider.getValue(), slider.getValue())
@@ -74,7 +66,7 @@ export class CaptionStyleSlider extends shaka.ui.TextStyleMenu {
     this.eventManager.listen(slider.container, 'wheel', (event) => {
       if (event.ctrlKey || event.metaKey) return
       event.preventDefault()
-      slider.changeTo(this.normalize_(slider.getValue() + (event.deltaY > 0 ? -options.step : options.step)))
+      slider.changeTo(snapToStep(slider.getValue() + (event.deltaY > 0 ? -options.step : options.step), options))
     })
 
     // After Shaka's listeners, which clear the current value, as its label method is private in Shaka's build
@@ -90,14 +82,14 @@ export class CaptionStyleSlider extends shaka.ui.TextStyleMenu {
 
   /** @override */
   release() {
-    this.slider_.release()
+    this.sliderMenu_.slider.release()
     super.release()
   }
 
   /** @override */
   updateLocalizedStrings() {
     // Called by Shaka's constructors before the slider exists, the constructor calls it again
-    if (!this.slider_) return
+    if (!this.sliderMenu_) return
 
     this.backButton.ariaLabel = this.localization.resolve('BACK')
     // Inside a menu group, the group already names the context, like Shaka's style menus
@@ -105,8 +97,8 @@ export class CaptionStyleSlider extends shaka.ui.TextStyleMenu {
     this.button.ariaLabel = label
     this.nameSpan.textContent = label
     this.backSpan.textContent = label
-    this.slider_.bar.ariaLabel = label
-    for (const button of this.presetButtons_) {
+    this.sliderMenu_.slider.bar.ariaLabel = label
+    for (const button of this.sliderMenu_.presetButtons) {
       button.textContent = this.format_(Number(button.dataset.value))
     }
     this.updateSelection_()
@@ -119,19 +111,6 @@ export class CaptionStyleSlider extends shaka.ui.TextStyleMenu {
    */
   format_(value) {
     return Number.isNaN(value) ? this.localization.resolve('DEFAULT') : `${Math.round(value * 100)}%`
-  }
-
-  /**
-   * Keeps a value within the range of the slider and snaps it to its step.
-   * @param {number} value
-   * @returns {number}
-   * @private
-   */
-  normalize_(value) {
-    const { min, max, step } = this.options_
-    // Removes floating-point noise, such as 1.3 becoming 1.3000000000000003
-    const stepped = Number((Math.round(value / step) * step).toFixed(2))
-    return Math.min(max, Math.max(min, stepped))
   }
 
   /**
@@ -159,8 +138,8 @@ export class CaptionStyleSlider extends shaka.ui.TextStyleMenu {
    * @private
    */
   updateSlider_(value, sliderValue) {
-    this.value_.textContent = this.format_(value)
-    fillSlider(this.slider_, this.controls, sliderValue)
+    this.sliderMenu_.value.textContent = this.format_(value)
+    fillSlider(this.sliderMenu_.slider, this.controls, sliderValue)
   }
 
   /**
@@ -168,7 +147,7 @@ export class CaptionStyleSlider extends shaka.ui.TextStyleMenu {
    * @private
    */
   applyValue_(value) {
-    const normalized = Number.isNaN(value) ? value : this.normalize_(value)
+    const normalized = Number.isNaN(value) ? value : snapToStep(value, this.options_)
     if (!Object.is(normalized, this.getValue_())) {
       this.player.configure(`textDisplayer.${this.options_.configName}`, normalized)
     }
@@ -179,12 +158,13 @@ export class CaptionStyleSlider extends shaka.ui.TextStyleMenu {
   updateSelection_() {
     const value = this.getValue_()
     const sliderValue = this.getSliderValue_()
-    this.slider_.setValue(sliderValue)
+    const { slider, decreaseButton, increaseButton, presetButtons } = this.sliderMenu_
+    slider.setValue(sliderValue)
     this.updateSlider_(value, sliderValue)
     this.currentSelection.textContent = this.format_(value)
-    this.decreaseButton_.disabled = sliderValue <= this.options_.min
-    this.increaseButton_.disabled = sliderValue >= this.options_.max
-    choosePreset(this.presetButtons_, value)
+    decreaseButton.disabled = sliderValue <= this.options_.min
+    increaseButton.disabled = sliderValue >= this.options_.max
+    choosePreset(presetButtons, value)
   }
 }
 

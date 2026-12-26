@@ -9,7 +9,7 @@ import { addOverlayScrollbars, removeOverlayScrollbars } from '../../../helpers/
  * Lays out the player's overflow menu: its grid, scrollbars, height while a submenu is open, and the full titles of shortened labels.
  * @param {import('./playerContext').PlayerContext} options
  */
-export function useOverflowMenuLayout({ t, container, isActiveTab, getUi }) {
+export function useOverflowMenuLayout({ t, isActiveTab, getUi }) {
   /**
    * The overflow menu and its submenus are rebuilt from scratch whenever the
    * UI is configured, so they need their scrollbars and their height tracking
@@ -18,23 +18,8 @@ export function useOverflowMenuLayout({ t, container, isActiveTab, getUi }) {
    * @param {HTMLElement} controlsContainer
    */
   function setupOverflowMenuLayout(controlsContainer) {
-    cleanupPhoneOptionsMenu?.()
-    cleanupPhoneOptionsMenu = null
-    cleanupSubmenuScrolling?.()
-    cleanupSubmenuScrolling = null
-    overflowMenuResizeObserver?.disconnect()
-    overflowMenuResizeObserver = null
-    overflowMenuMutationObserver?.disconnect()
-    overflowMenuMutationObserver = null
-    if (overflowMenuTitleFrame !== null) {
-      cancelAnimationFrame(overflowMenuTitleFrame)
-      overflowMenuTitleFrame = null
-    }
+    releaseOverflowMenu()
     overflowMenuIdleHeight = 0
-
-    if (overflowMenuElement) {
-      removeOverlayScrollbars(overflowMenuElement)
-    }
 
     const menu = controlsContainer.querySelector('.shaka-overflow-menu')
     overflowMenuElement = menu instanceof HTMLElement ? menu : null
@@ -151,21 +136,15 @@ export function useOverflowMenuLayout({ t, container, isActiveTab, getUi }) {
   }
 
   function keepOverflowMenuHeight() {
-    const menu = container.value?.querySelector('.shaka-overflow-menu')
-    if (menu instanceof HTMLElement && overflowMenuIdleHeight > 0) {
-      menu.style.minBlockSize = `${overflowMenuIdleHeight}px`
-    }
-    if (menu instanceof HTMLElement) {
-      scheduleOverflowMenuLabelTitles(menu)
-    }
+    if (!overflowMenuElement) return
+    if (overflowMenuIdleHeight > 0) overflowMenuElement.style.minBlockSize = `${overflowMenuIdleHeight}px`
+    scheduleOverflowMenuLabelTitles(overflowMenuElement)
   }
 
   function releaseOverflowMenuHeight() {
-    const menu = container.value?.querySelector('.shaka-overflow-menu')
-    if (menu instanceof HTMLElement) {
-      menu.style.minBlockSize = ''
-      scheduleOverflowMenuLabelTitles(menu)
-    }
+    if (!overflowMenuElement) return
+    overflowMenuElement.style.minBlockSize = ''
+    scheduleOverflowMenuLabelTitles(overflowMenuElement)
   }
 
   // The menu is only rebuilt when the UI configuration changes, so switching
@@ -194,20 +173,13 @@ export function useOverflowMenuLayout({ t, container, isActiveTab, getUi }) {
   let cleanupSubmenuScrolling = null
 
   function releaseOverflowMenu() {
-    if (overflowMenuResizeObserver) {
-      overflowMenuResizeObserver.disconnect()
-      overflowMenuResizeObserver = null
-    }
+    overflowMenuResizeObserver?.disconnect()
+    overflowMenuResizeObserver = null
+    overflowMenuMutationObserver?.disconnect()
+    overflowMenuMutationObserver = null
 
-    if (overflowMenuMutationObserver) {
-      overflowMenuMutationObserver.disconnect()
-      overflowMenuMutationObserver = null
-    }
-
-    if (overflowMenuTitleFrame !== null) {
-      cancelAnimationFrame(overflowMenuTitleFrame)
-      overflowMenuTitleFrame = null
-    }
+    cancelAnimationFrame(overflowMenuTitleFrame)
+    overflowMenuTitleFrame = null
 
     cleanupPhoneOptionsMenu?.()
     cleanupPhoneOptionsMenu = null

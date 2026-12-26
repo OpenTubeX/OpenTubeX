@@ -300,23 +300,6 @@ export function createMobileFcast(native, screenWake = castScreenWake) {
   }))
 }
 
-/** @param {'chromecast' | 'fcast'} name */
-const electronCast = name => ({
-  discover: () => window.ftElectron[name].discover(),
-  start: (prepare, onProgress) => window.ftElectron[name].start(prepare, onProgress),
-  status: castId => window.ftElectron[name].status(castId),
-  control: (castId, action, value) => window.ftElectron[name].control(castId, action, value),
-  stop: castId => window.ftElectron[name].stop(castId)
-})
-
-const unsupportedCast = {
-  discover: async () => [],
-  start: async () => ({ error: 'Casting is not supported on this platform' }),
-  status: async () => ({ connected: false }),
-  control: async () => ({ error: 'Casting is not supported on this platform' }),
-  stop: async () => ({ connected: false })
-}
-
 const androidCast = process.env.IS_ANDROID ? registerPluginOnce('Chromecast') : null
 
 /** Google Cast and FCast need the Android plugin or the desktop main process. */
@@ -324,9 +307,9 @@ export const supportsCasting = !!(androidCast || process.env.IS_ELECTRON)
 
 export const chromecast = androidCast
   ? createMobileChromecast(androidCast)
-  : process.env.IS_ELECTRON ? electronCast('chromecast') : unsupportedCast
+  : process.env.IS_ELECTRON ? window.ftElectron.chromecast : null
 
 /** FCast needs TCP sockets, which the Electron main process or the Android plugin opens. */
 export const fcast = androidCast
   ? createMobileFcast(androidCast)
-  : process.env.IS_ELECTRON ? electronCast('fcast') : unsupportedCast
+  : process.env.IS_ELECTRON ? window.ftElectron.fcast : null

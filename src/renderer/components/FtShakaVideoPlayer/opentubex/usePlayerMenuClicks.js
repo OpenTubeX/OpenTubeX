@@ -1,4 +1,4 @@
-import { NORMAL_PLAYBACK_RATE, normalizePlaybackRate } from './usePlaybackRate'
+import { normalizePlaybackRate } from './usePlaybackRate'
 
 /**
  * Handles choices in Shaka's playback rate and quality menus that Shaka can't apply by itself.
@@ -93,7 +93,7 @@ export function usePlayerMenuClicks({
     } else if (!button.disabled) {
       const interval = videoPlaybackRateInterval.value
       const delta = button === button.parentElement.querySelector('.shaka-playback-rate-step-btn') ? -interval : interval
-      playbackSpeed.setPlaybackRate(playbackSpeed.getSteppedPlaybackRate(playbackSpeed.getCurrentPlaybackRate() ?? NORMAL_PLAYBACK_RATE, delta))
+      playbackSpeed.setPlaybackRate(playbackSpeed.getSteppedPlaybackRate(playbackSpeed.getCurrentPlaybackRate(), delta))
     }
   }
 
@@ -163,5 +163,3 @@ export function usePlayerMenuClicks({
     handleQualityMenuClick,
   }
 }
-
-/** @typedef {ReturnType<typeof usePlayerMenuClicks>} PlayerMenuClicks */

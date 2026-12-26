@@ -4,8 +4,6 @@
 }
 
 .ftVideoPlayer.classicPlayerControls :deep(.shaka-controls-button-panel > :is(button, .ft-volume-control-group, .ft-time-display-group)) {
-  background-color: transparent;
-  background-image: none;
   border-radius: 0;
   opacity: 0.9;
 }
@@ -75,16 +73,7 @@
   backdrop-filter: none !important;
 }
 
-.ftVideoPlayer.classicPlayerControls :is(
-  .fullscreenMetadataOverlay,
-  .fullscreenTranscriptOverlay,
-  .fullscreenSponsorBlockOverlay,
-  .fullscreenLiveChatOverlay,
-  .fullscreenCommentsOverlay,
-  .fullscreenPlaylistOverlay,
-  .fullscreenQueueOverlay,
-  .fullscreenRecommendationsOverlay
-)::before {
+.ftVideoPlayer.classicPlayerControls :deep(.dockedPanelOverlay)::before {
   background-color: rgb(0 0 0 / 55%);
 }
 

@@ -1,11 +1,9 @@
 import { nextTick, ref, watch } from 'vue'
 import store from '../../../store/index'
-import { FullWindowButton } from '../player-components/FullWindowButton'
 import { applyAnimationSpeed, getAnimationSpeedMultiplier } from '../../../helpers/animationSpeed'
 import { updateOverlayScrollbars } from '../../../helpers/overlayScrollbars'
 import { coverPage, keepFocusOffCoveredPage, uncoverPage } from '../../../helpers/player/fullWindowPage'
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
-import { shakaControls, shakaOverflowMenu } from './usePlayerControls'
 
 const FULL_WINDOW_ANIMATION_DURATION_MS = 400
 
@@ -15,7 +13,6 @@ const FULL_WINDOW_ANIMATION_DURATION_MS = 400
  *   chaptersOverlay: import('./useChaptersOverlay').ChaptersOverlay,
  *   fullscreenPanels: import('./useFullscreenPanels').FullscreenPanels,
  *   gestures: import('./useMobileGestures').MobileGestures,
- *   playerControls: import('./usePlayerControls').PlayerControls,
  *   presentation: ReturnType<typeof import('./usePlayerPresentation').usePlayerPresentation>,
  *   rotationFullscreen: import('./useAndroidRotationFullscreen').AndroidRotationFullscreen,
  *   shortsControls: import('./useShortsControls').ShortsControls,
@@ -31,7 +28,6 @@ export function useFullWindow({
   chaptersOverlay,
   fullscreenPanels,
   gestures,
-  playerControls,
   presentation,
   rotationFullscreen,
   shortsControls,
@@ -97,9 +93,6 @@ export function useFullWindow({
 
       if (presentation.fullWindowEnabled.value) {
         fullscreenPanels.restoreDockedPanels()
-      }
-
-      if (presentation.fullWindowEnabled.value) {
         coverPage(mediaTabId)
       } else if (uncoverPage(mediaTabId)) {
         // Nested fullscreen or Picture-in-Picture can leave the page instance
@@ -145,37 +138,22 @@ export function useFullWindow({
     applyPendingPresentationModes()
   }
 
+  function cancelFullWindowAnimation() {
+    fullWindowAnimation?.cancel()
+    fullWindowAnimation = null
+  }
+
   /** Enters full window for a video that starts there, without the animation. */
   function startInFullWindow() {
     skipNextFullWindowAnimation = true
     events.dispatchEvent(new CustomEvent('setFullWindow', { detail: true }))
   }
 
-  function registerFullWindowButton() {
-    applyPendingPresentationModes()
-
-    /**
-     * @implements {shaka.extern.IUIElement.Factory}
-     */
-    class FullWindowButtonFactory {
-      create(rootElement, controls) {
-        return new FullWindowButton(presentation.fullWindowEnabled.value, events, rootElement, controls)
-      }
-    }
-
-    const fullWindowButtonFactory = new FullWindowButtonFactory()
-
-    playerControls.registerOwnElement(shakaControls, 'ft_full_window', fullWindowButtonFactory)
-    playerControls.registerOwnElement(shakaOverflowMenu, 'ft_full_window', fullWindowButtonFactory)
-  }
-
   return {
     fullWindowPlaceholderHeight,
-    getFullWindowAnimation: () => fullWindowAnimation,
-    setFullWindowAnimation: value => { fullWindowAnimation = value },
+    cancelFullWindowAnimation,
     getFullWindowListenerReady: () => fullWindowListenerReady,
     registerFullWindowListener,
-    registerFullWindowButton,
     startInFullWindow,
   }
 }

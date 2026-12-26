@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { isAppHidden } from '../../../helpers/appVisibility'
 
@@ -23,23 +23,6 @@ export function isSleepTimerDuration(minutes) {
 }
 
 /**
- * @param {number} remainingMs
- * @returns {string}
- */
-export function formatSleepTimerRemaining(remainingMs) {
-  const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000))
-  const hours = Math.floor(totalSeconds / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
-
-  if (hours > 0) {
-    return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
-  }
-
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`
-}
-
-/**
  * @param {{ getVideoId: () => string, getCurrentTime: () => number, getPlaybackRate: () => number, isPaused: () => boolean, isSeeking: () => boolean, onExpired: () => void, pausePlayback: () => void, seekTo: (seconds: number) => void, tabId?: string | null }} options
  */
 export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isPaused, isSeeking, onExpired, pausePlayback, seekTo, tabId = null }) {
@@ -49,7 +32,6 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
   const durationMinutes = ref(null)
   const remainingMs = ref(0)
 
-  let targetVideoId = null
   let targetChapterEndSeconds = null
   let expirationTimeoutId = null
   let chapterTimeoutId = null
@@ -71,40 +53,14 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
     }
   }
 
-  // A reload pauses the countdown, like it did when the remaining time was
-  // stored every second.
-  function storeRemainingTime() {
-    if (endsAt === null) return
-    updateRemainingTime()
-    if (mode.value !== 'duration') return
-    sessionStorage.setItem(storageKey, JSON.stringify({
-      mode: mode.value,
-      durationMinutes: durationMinutes.value,
-      remainingMs: remainingMs.value,
-    }))
-  }
-
   function clearScheduledUpdates() {
-    if (expirationTimeoutId !== null) {
-      clearTimeout(expirationTimeoutId)
-      expirationTimeoutId = null
-    }
-
-    if (remainingIntervalId !== null) {
-      clearInterval(remainingIntervalId)
-      remainingIntervalId = null
-    }
-
-    if (chapterTimeoutId !== null) {
-      clearTimeout(chapterTimeoutId)
-      chapterTimeoutId = null
-    }
-
-    if (endsAt !== null) {
-      endsAt = null
-      document.removeEventListener('visibilitychange', updateRemainingTicker)
-      window.removeEventListener('pagehide', storeRemainingTime)
-    }
+    clearTimeout(expirationTimeoutId)
+    clearInterval(remainingIntervalId)
+    remainingIntervalId = null
+    clearTimeout(chapterTimeoutId)
+    endsAt = null
+    document.removeEventListener('visibilitychange', updateRemainingTicker)
+    window.removeEventListener('pagehide', pauseCountdown)
   }
 
   function clearStoredTimer() {
@@ -116,7 +72,6 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
     mode.value = null
     durationMinutes.value = null
     remainingMs.value = 0
-    targetVideoId = null
     targetChapterEndSeconds = null
     clearStoredTimer()
   }
@@ -167,20 +122,13 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
     expirationTimeoutId = setTimeout(expireDurationTimer, remainingMs.value)
     storeDurationTimer()
     document.addEventListener('visibilitychange', updateRemainingTicker)
-    window.addEventListener('pagehide', storeRemainingTime)
+    // A reload pauses the countdown.
+    window.addEventListener('pagehide', pauseCountdown)
     updateRemainingTicker()
   }
 
   function pauseCountdown() {
-    if (chapterTimeoutId !== null) {
-      clearTimeout(chapterTimeoutId)
-      chapterTimeoutId = null
-    }
-
-    if (mode.value !== 'duration') {
-      return
-    }
-
+    clearTimeout(chapterTimeoutId)
     updateRemainingTime()
     if (mode.value !== 'duration') {
       return
@@ -196,13 +144,10 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
       return
     }
 
+    resetState()
     mode.value = 'duration'
     durationMinutes.value = minutes
     remainingMs.value = minutes * 60 * 1000
-    targetVideoId = null
-    targetChapterEndSeconds = null
-
-    clearScheduledUpdates()
     storeDurationTimer()
 
     if (!isPaused()) {
@@ -216,17 +161,9 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
       return
     }
 
-    clearScheduledUpdates()
+    resetState()
     mode.value = 'end-of-video'
-    durationMinutes.value = null
-    remainingMs.value = 0
-    targetVideoId = videoId
-    targetChapterEndSeconds = null
-
-    sessionStorage.setItem(storageKey, JSON.stringify({
-      mode: mode.value,
-      videoId,
-    }))
+    sessionStorage.setItem(storageKey, JSON.stringify({ mode: mode.value, videoId }))
   }
 
   /** @param {number} endSeconds */
@@ -236,30 +173,18 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
       return
     }
 
-    clearScheduledUpdates()
+    resetState()
     mode.value = 'end-of-chapter'
-    durationMinutes.value = null
-    remainingMs.value = 0
-    targetVideoId = videoId
     targetChapterEndSeconds = endSeconds
-
     sessionStorage.setItem(storageKey, JSON.stringify({ mode: mode.value, videoId, endSeconds }))
     checkChapterBoundary()
   }
 
   /** @returns {boolean} Whether the chapter boundary stopped playback. */
   function checkChapterBoundary() {
-    if (chapterTimeoutId !== null) {
-      clearTimeout(chapterTimeoutId)
-      chapterTimeoutId = null
-    }
+    clearTimeout(chapterTimeoutId)
 
     if (mode.value !== 'end-of-chapter' || isPaused() || isSeeking()) {
-      return false
-    }
-
-    if (targetVideoId !== getVideoId()) {
-      cancel()
       return false
     }
 
@@ -286,21 +211,17 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
     }
 
     if (getCurrentTime() >= targetChapterEndSeconds) {
-      cancel()
+      resetState()
     } else {
       checkChapterBoundary()
     }
-  }
-
-  function cancel() {
-    resetState()
   }
 
   /**
    * @returns {boolean} Whether autoplay should be suppressed for this video ending.
    */
   function consumeEndOfVideo() {
-    if (!['end-of-video', 'end-of-chapter'].includes(mode.value) || targetVideoId !== getVideoId()) {
+    if (!['end-of-video', 'end-of-chapter'].includes(mode.value)) {
       return false
     }
 
@@ -346,7 +267,6 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
 
     if (storedTimer?.mode === 'end-of-video' && storedTimer.videoId === getVideoId()) {
       mode.value = storedTimer.mode
-      targetVideoId = storedTimer.videoId
       return
     }
 
@@ -354,7 +274,6 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
       storedTimer.videoId === getVideoId() &&
       Number.isFinite(storedTimer.endSeconds) && storedTimer.endSeconds > 0) {
       mode.value = storedTimer.mode
-      targetVideoId = storedTimer.videoId
       targetChapterEndSeconds = storedTimer.endSeconds
       checkChapterBoundary()
       return
@@ -363,17 +282,11 @@ export function useSleepTimer({ getVideoId, getCurrentTime, getPlaybackRate, isP
     clearStoredTimer()
   }
 
-  watch(getVideoId, (videoId) => {
-    if (['end-of-video', 'end-of-chapter'].includes(mode.value) && targetVideoId !== videoId) {
-      cancel()
-    }
-  })
-
   onMounted(restore)
   onBeforeUnmount(pauseCountdown)
 
   return {
-    cancel,
+    cancel: resetState,
     consumeEndOfVideo,
     durationMinutes,
     checkChapterBoundary,

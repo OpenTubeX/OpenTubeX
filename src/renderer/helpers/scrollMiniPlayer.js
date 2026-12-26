@@ -565,44 +565,17 @@ export function getResizeHandleCorner(rect, insets) {
  * @param {ScrollMiniPlayerRect} rect
  * @param {'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'} corner
  * @param {number} pointerX
- * @param {number} pointerY
  * @param {{ left: number, right: number, top: number, bottom: number }} insets
  * @param {number} [aspectRatio]
  * @returns {ScrollMiniPlayerRect}
  */
-export function resizeScrollMiniPlayerFromCorner(rect, corner, pointerX, pointerY, insets, aspectRatio = DEFAULT_ASPECT_RATIO) {
+export function resizeScrollMiniPlayerFromCorner(rect, corner, pointerX, insets, aspectRatio = DEFAULT_ASPECT_RATIO) {
   const dock = getDockFromRect(rect, insets)
-  const normalizedAspectRatio = normalizeAspectRatio(aspectRatio)
-  const widthFactor = Math.min(1, normalizedAspectRatio)
-  const maxWidth = Math.min(MAX_SIZE * widthFactor, getViewportWidth() - insets.left - insets.right)
-  const maxHeight = window.innerHeight - insets.top - insets.bottom
-
-  let width
-  if (corner.endsWith('right')) {
-    width = pointerX - rect.left
-  } else {
-    width = rect.left + rect.width - pointerX
-  }
-
-  width = Math.min(Math.max(width, MIN_SIZE * widthFactor), maxWidth)
-  let height = getHeightForAspectRatio(width, normalizedAspectRatio)
-
-  if (height > maxHeight) {
-    height = maxHeight
-    width = getWidthForAspectRatio(height, normalizedAspectRatio)
-  }
-
+  const pointerWidth = corner.endsWith('right') ? pointerX - rect.left : rect.left + rect.width - pointerX
+  const { width, height } = clampScrollMiniPlayerRect({ ...rect, width: pointerWidth }, aspectRatio, insets)
   const left = dock === 'left' ? insets.left : getViewportWidth() - insets.right - width
-  let top
-
-  if (corner.startsWith('top')) {
-    top = rect.top + rect.height - height
-  } else {
-    top = rect.top
-  }
-
-  const clamped = clampScrollMiniPlayerRect({ left, top, width, height, dock }, normalizedAspectRatio, insets)
-  return { ...clamped, dock }
+  const top = corner.startsWith('top') ? rect.top + rect.height - height : rect.top
+  return { ...clampScrollMiniPlayerRect({ left, top, width, height, dock }, aspectRatio, insets), dock }
 }
 
 /**

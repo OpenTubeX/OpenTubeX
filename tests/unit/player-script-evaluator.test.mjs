@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { setImmediate as nextTurn } from 'node:timers/promises'
 
 import { PlayerScriptEvaluator } from '../../src/renderer/helpers/api/player-script-evaluator.js'
 
@@ -74,6 +75,7 @@ test('retries a QuickJS runtime abort in a fresh worker for all pending player s
     id: workers[0].requests[0].id,
     error: 'RuntimeError: Aborted(Assertion failed: list_empty(&rt->gc_obj_list), at: ../../vendor/quickjs/quickjs.c,2036,JS_FreeRuntime)'
   })
+  await nextTurn()
   assert.equal(workers[0].terminated, true)
   assert.equal(workers.length, 2)
   assert.deepEqual(workers[1].requests.map(request => request.code), ['first', 'second'])
@@ -94,6 +96,7 @@ test('stops retrying after a second QuickJS runtime abort', async () => {
   const pending = assert.rejects(evaluator.evaluate('return 42'), /list_empty\(&rt->gc_obj_list\)/)
   const error = 'RuntimeError: Aborted(Assertion failed: list_empty(&rt->gc_obj_list), at: ../../vendor/quickjs/quickjs.c,2036,JS_FreeRuntime)'
   workers[0].reply({ id: workers[0].requests[0].id, error })
+  await nextTurn()
   workers[1].reply({ id: workers[1].requests[0].id, error })
   await pending
   assert.equal(workers.length, 2)
@@ -111,8 +114,10 @@ test('retries a new request after an older request exhausts its retry', async ()
   const error = 'RuntimeError: Aborted(Assertion failed: list_empty(&rt->gc_obj_list), at: ../../vendor/quickjs/quickjs.c,2036,JS_FreeRuntime)'
   const older = assert.rejects(evaluator.evaluate('older'), /JS_FreeRuntime/)
   workers[0].reply({ id: workers[0].requests[0].id, error })
+  await nextTurn()
   const newer = evaluator.evaluate('newer')
   workers[1].reply({ id: workers[1].requests[0].id, error })
+  await nextTurn()
   assert.equal(workers.length, 3)
   assert.deepEqual(workers[2].requests.map(request => request.code), ['newer'])
   workers[2].reply({ id: workers[2].requests[0].id, result: 'recovered' })

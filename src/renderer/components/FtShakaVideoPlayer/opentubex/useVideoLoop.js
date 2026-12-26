@@ -80,7 +80,6 @@ export function useVideoLoop({ props, video, isLive, abRepeat }) {
     getRepeatStatsLoopObserver: () => repeatStatsLoopObserver,
     loopActive,
     toggleLoop,
-    syncRepeatStatsMode,
   }
 }
 

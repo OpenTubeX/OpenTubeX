@@ -1,10 +1,8 @@
 import shaka from 'shaka-player'
-import { h, render, watch } from 'vue'
-import { Icon } from '@iconify/vue/offline'
+import { watch } from 'vue'
 
-import { currentIconPack } from '../../../icons/iconPackState'
-import { resolveIconifyId } from '../../../icons/resolveIconifyId'
-import { addSliderMenu, choosePreset, fillSlider } from './sliderMenu'
+import { drawMappedIcon } from './mappedIcon'
+import { addSliderMenu, choosePreset, fillSlider, snapToStep } from './sliderMenu'
 
 /**
  * A settings submenu that picks a level, such as zoom or volume boost, with a
@@ -25,120 +23,69 @@ export class LevelSelection extends shaka.ui.SettingsMenu {
    *   mappedIcon?: string,
    *   className: string
    * }} options
-   * @param {EventTarget} events
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    */
-  constructor({ value, updateValue, levels, step, defaultLevel, formatLevel, getLabel, icon, mappedIcon, className }, events, parent, controls) {
+  constructor(options, parent, controls) {
+    const { value, updateValue, levels, step, icon, mappedIcon, className } = options
     super(parent, controls, icon)
 
+    /** @private */
+    this.options_ = options
+
     /** @private Follows the selected icon pack */
-    this.stopIconWatch_ = mappedIcon && watch(currentIconPack, () => {
-      const svg = this.icon.getSvgElement()
-      svg.setAttribute('viewBox', '0 0 24 24')
-      render(h(Icon, { icon: resolveIconifyId(mappedIcon), width: 24, height: 24 }), svg)
-    }, { immediate: true })
+    this.stopIconWatch_ = mappedIcon && drawMappedIcon(this.icon.getSvgElement(), () => mappedIcon)
 
     this.button.classList.add(`${className}-button`, 'shaka-tooltip-status')
     this.menu.classList.add(`${className}-menu`)
 
     /** @private */
-    this.level_ = value
+    this.range_ = { min: levels[0], max: levels.at(-1), step }
 
     /** @private */
-    this.min_ = levels[0]
-
-    /** @private */
-    this.max_ = levels.at(-1)
-
-    /** @private */
-    this.step_ = step
-
-    /** @private */
-    this.defaultLevel_ = defaultLevel
-
-    /** @private */
-    this.formatLevel_ = formatLevel
-
-    /** @private */
-    this.getLabel_ = getLabel
-
-    const { value: valueLabel, slider, decreaseButton, increaseButton, presetButtons } = addSliderMenu(this, {
+    this.sliderMenu_ = addSliderMenu(this, {
       step,
       presets: levels,
-      onStep: delta => updateValue(this.normalize_(this.level_.value + delta)),
+      onStep: delta => updateValue(snapToStep(value.value + delta, this.range_)),
       onPreset: updateValue,
       enableWheel: true,
     })
-
-    /** @private */
-    this.valueLabel_ = valueLabel
-
-    /** @private */
-    this.slider_ = slider
-
-    /** @private */
-    this.decreaseButton_ = decreaseButton
-
-    /** @private */
-    this.increaseButton_ = increaseButton
-
-    /** @private */
-    this.presetButtons_ = presetButtons
+    const { slider } = this.sliderMenu_
 
     // Levels are only kept for the session, so they apply while the slider moves.
     // Releasing the mouse can move the slider once more and only ends the change.
     // The wheel can leave a level past the largest one as it is, which would clamp it.
     slider.onChange = slider.onChangeEnd = () => {
-      if (slider.getValue() !== this.level_.value) updateValue(this.normalize_(slider.getValue()))
+      if (slider.getValue() !== value.value) updateValue(snapToStep(slider.getValue(), this.range_))
     }
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
     /** @private */
-    this.stopValueWatch_ = watch(this.level_, () => {
+    this.stopValueWatch_ = watch(value, () => {
       this.updateState_()
     })
 
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
   }
 
   release() {
     this.stopValueWatch_()
-    if (this.stopIconWatch_) {
-      this.stopIconWatch_()
-      render(null, this.icon.getSvgElement())
-    }
-    this.slider_.release()
+    this.stopIconWatch_?.()
+    this.sliderMenu_.slider.release()
     super.release()
   }
 
-  /**
-   * Keeps a value within the range of the slider and snaps it to its step.
-   * @param {number} value
-   * @returns {number}
-   * @private
-   */
-  normalize_(value) {
-    // Removes floating-point noise, such as 1.3 becoming 1.3000000000000003
-    const stepped = Number((Math.round(value / this.step_) * this.step_).toFixed(2))
-    return Math.min(this.max_, Math.max(this.min_, stepped))
-  }
-
-  /** @private */
-  updateLocalisedStrings_() {
-    const label = this.getLabel_()
+  /** @override */
+  updateLocalizedStrings() {
+    const label = this.options_.getLabel()
 
     this.button.ariaLabel = label
     this.nameSpan.textContent = label
     this.backSpan.textContent = label
     this.backButton.ariaLabel = this.localization.resolve('BACK')
-    this.slider_.bar.ariaLabel = label
+    this.sliderMenu_.slider.bar.ariaLabel = label
 
-    for (const button of this.presetButtons_) {
-      button.textContent = this.formatLevel_(Number(button.dataset.value))
+    for (const button of this.sliderMenu_.presetButtons) {
+      button.textContent = this.options_.formatLevel(Number(button.dataset.value))
     }
 
     this.updateState_()
@@ -146,20 +93,22 @@ export class LevelSelection extends shaka.ui.SettingsMenu {
 
   /** @private */
   updateState_() {
-    const currentLevel = this.level_.value
-    const status = this.formatLevel_(currentLevel)
+    const { value: { value: currentLevel }, formatLevel, defaultLevel } = this.options_
+    const { value: valueLabel, slider, decreaseButton, increaseButton, presetButtons } = this.sliderMenu_
+    const { min, max } = this.range_
+    const status = formatLevel(currentLevel)
 
     // A pinch can zoom past the largest level, which the slider then reaches to show it
-    this.slider_.setRange(Math.min(this.min_, currentLevel), Math.max(this.max_, currentLevel))
-    this.slider_.setValue(currentLevel)
-    fillSlider(this.slider_, this.controls)
-    this.valueLabel_.textContent = status
-    this.decreaseButton_.disabled = currentLevel <= this.min_
-    this.increaseButton_.disabled = currentLevel >= this.max_
-    choosePreset(this.presetButtons_, currentLevel)
+    slider.setRange(Math.min(min, currentLevel), Math.max(max, currentLevel))
+    slider.setValue(currentLevel)
+    fillSlider(slider, this.controls)
+    valueLabel.textContent = status
+    decreaseButton.disabled = currentLevel <= min
+    increaseButton.disabled = currentLevel >= max
+    choosePreset(presetButtons, currentLevel)
 
     this.currentSelection.textContent = status
     this.button.setAttribute('shaka-status', status)
-    this.button.classList.toggle('ft-active', currentLevel !== this.defaultLevel_)
+    this.button.classList.toggle('ft-active', currentLevel !== defaultLevel)
   }
 }

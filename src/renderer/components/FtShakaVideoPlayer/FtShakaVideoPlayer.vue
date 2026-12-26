@@ -91,7 +91,6 @@
         mobileMiniBar: mobileMiniBar && (scrollMiniPlayerActive || scrollMiniPlayerAnimating),
         mobileMiniBarSingleRow,
         scrollMiniPlayerStashed,
-        scrollMiniPlayerStashedRight: scrollMiniPlayerStashedSide === 'right',
         scrollMiniPlayerAnimating,
         scrollMiniPlayerDismissed,
         chaptersOverlayOpen: showChaptersOverlay && chapters.length > 0,
@@ -226,7 +225,6 @@
       <EndedScreen
         :ended-screen="endedScreen"
         :player-locale="playerLocale"
-        :show-ended-screen="showEndedScreen"
       />
       <MusicAudioSurface
         :ambient-backdrop="ambientBackdrop"
@@ -330,7 +328,7 @@
       <FtVideoAnnotations
         v-if="!hideAnnotations"
         v-model:hidden="annotationsHidden"
-        :active="isActiveTab"
+        :active="playerIsPresented"
         :annotations="shownAnnotations"
         :video-aspect-ratio="annotationVideoAspectRatio"
         :video-fit="annotationVideoFit"
@@ -1246,6 +1244,7 @@ let startInPip = props.startInPip
 // one, also while its Watch page is hidden.
 const pictureInPictureStartPending = ref(startInPip)
 let exitFullscreenCleanup = null
+const globalListeners = new AbortController()
 
 const isCrossTabMiniPlayerPresented = ref(false)
 // This player replaces one that played in the mini player, for example
@@ -1278,12 +1277,11 @@ const autoPictureInPicture = useAutoPictureInPicture({
   props,
   video,
   tabId,
-  isTabPresented: playerIsPresented,
+  isActiveTab: playerIsPresented,
   isCrossTabMiniPlayerPresented,
   isPictureInPictureRestorePending: () => startInPip,
   initialState: props.autoPictureInPictureState,
 })
-const { isActiveTab } = autoPictureInPicture
 
 // Mirroring and rotation only apply to the media they were chosen for. External media has no video ID.
 const mediaKey = computed(() => props.videoId || props.externalUrl)
@@ -1329,7 +1327,7 @@ const playerContext = definePlayerContext({
   events,
   container,
   video,
-  isActiveTab: autoPictureInPicture.isActiveTab,
+  isActiveTab: playerIsPresented,
   isLive,
   hasLoaded,
   hasPlaybackPosition,
@@ -1353,14 +1351,14 @@ const { pauseWhenMuted } = usePauseWhenMuted({
 const nextVideoCountdown = useAutoplayCountdown({ ...playerContext, autoplayCanceled })
 
 // The user returned to the Watch page before this player mounted.
-if (autoPictureInPicture.isActiveTab.value) {
+if (playerIsPresented.value) {
   miniPlayerStartPending.value = false
   pictureInPictureStartPending.value = false
 }
 
 const touchControlsUnlockButton = useTemplateRef('touchControlsUnlockButton')
 const touchControlsLock = useTouchControlsLock({
-  isAvailable: () => autoPictureInPicture.isActiveTab.value && (presentation.fullscreenOrFullWindow.value || presentation.androidFullscreenHostActive.value),
+  isAvailable: () => playerIsPresented.value && (presentation.fullscreenOrFullWindow.value || presentation.androidFullscreenHostActive.value),
   getUnlockButton: () => touchControlsUnlockButton.value,
   onLock() {
     gestures.cancelMobileFullscreenGesture()
@@ -1422,7 +1420,7 @@ const loopShorts = computed(() => {
   return store.getters.getLoopShorts
 })
 
-watch(autoPictureInPicture.isActiveTab, (active) => {
+watch(playerIsPresented, (active) => {
   if (active) {
     miniPlayerStartPending.value = false
     pictureInPictureStartPending.value = false
@@ -1629,11 +1627,8 @@ const unseenVideo = useUnseenVideo({
 
 const networkQuality = useNetworkQualityLimit({
   ...playerContext,
-  captionTracks,
   activeLegacyFormat,
   getActiveVariantQuality: (...args) => qualitySelection.getActiveVariantQuality(...args),
-  setRestoreCaptionIndex: value => playbackSource.setRestoreCaptionIndex(value),
-  setRestoreCaptionTranslation: value => playbackSource.setRestoreCaptionTranslation(value),
   setDashQuality: (...args) => qualitySelection.setDashQuality(...args),
   videoUnseen: unseenVideo.videoUnseen,
 })
@@ -1775,35 +1770,12 @@ const { sponsorBlockNoticeSize } = sponsorBlock
 
 const fullscreenActions = useFullscreenActions({ ...playerContext, sponsorBlock })
 
-watch(() => props.videoId, () => {
-  sponsorBlock.setSponsorBlockRequestGeneration(sponsorBlock.getSponsorBlockRequestGeneration() + 1)
-  sponsorBlock.setSponsorBlockLoadedVideoId(null)
-  sponsorBlock.sponsorBlockInfoLoading.value = false
-  abRepeat.resetAbRepeat()
-  videoLoop.getRepeatStatsTracker()?.reset()
-  videoLoop.syncRepeatStatsMode()
-  playbackState.mediaSessionStopped = false
-  voiceOver.voiceOverTranslation.reset()
-  showPoster.value = true
-  playbackEnded.value = false
-  playbackState.endSeekTarget = null
-  seeking.pendingSeek.value = null
-  sponsorBlock.sponsorBlockMuteController.reset()
-  sponsorBlock.clearSponsorBlockMuteSegments()
-  if (props.shortsPlayer) {
-    shortsPaused.value = false
-    shortsControls.shortsCaptionsAvailable.value = false
-    shortsControls.shortsCaptionsEnabled.value = false
-  }
-  chaptersOverlay.closeChaptersOverlay()
-  if (!props.shortsPlayer) {
-    sponsorBlock.closeSponsorBlockInfo()
-  }
-  sponsorBlock.resetSponsorBlockHighlightLabel()
-  sponsorBlock.loadSponsorBlockDrafts()
-  sponsorBlock.sponsorBlockSubmissionError.value = ''
-  sponsorBlock.updateSponsorBlockSubmissionState()
-}, { immediate: true })
+// The panels the page kept from the previous video's player
+chaptersOverlay.closeChaptersOverlay()
+if (!props.shortsPlayer) {
+  sponsorBlock.closeSponsorBlockInfo()
+}
+sponsorBlock.loadSponsorBlockDrafts()
 
 const upNextPrompt = useUpNextPrompt({
   currentTime: computed(() => props.upNextTimeline?.currentTime ?? sponsorBlock.sponsorBlockCurrentTime.value),
@@ -1896,7 +1868,7 @@ const scrollMiniPlayer = useScrollMiniPlayer({
   inlineSixteenByNine: computed(() => musicAudio.audioPlayerMode.value || (!props.shortsPlayer && !videoLayoutReady.value)),
   getUi: () => ui,
   getSeekRange: () => hasLoaded.value ? player?.seekRange() : null,
-  isActiveTab: autoPictureInPicture.isActiveTab,
+  isActiveTab: playerIsPresented,
   isPlayerSuspended: shortsNavigationSuspended,
   miniPlayerStartPending,
   pictureInPictureActive,
@@ -1920,7 +1892,6 @@ const {
   scrollMiniPlayerDismissed,
   scrollMiniPlayerStyle,
   scrollMiniPlayerStashed,
-  scrollMiniPlayerStashedSide,
   scrollPinnedPlayer,
 } = scrollMiniPlayer
 
@@ -1933,10 +1904,8 @@ const controlBarWidth = useControlBarWidth({
 const controlPanelLayout = useAdaptiveControlPanelLayout({
   container,
   events,
-  isActiveTab: autoPictureInPicture.isActiveTab,
-  scrollMiniPlayerActive: scrollMiniPlayer.scrollMiniPlayerActive,
-  scrollMiniPlayerAnimating: scrollMiniPlayer.scrollMiniPlayerAnimating,
-  scrollMiniPlayerDragStyle: scrollMiniPlayer.scrollMiniPlayerDragStyle,
+  isActiveTab: playerIsPresented,
+  scrollMiniPlayerEngaged: scrollMiniPlayer.scrollMiniPlayerEngaged,
 })
 
 // The page reserves room below its content for the bar (mirrors the template's classes).
@@ -2104,6 +2073,7 @@ const playerControls = usePlayerControls({
   videoLoop,
   videoZoomGestures,
   voiceOver,
+  activeLegacyFormat,
   addTimestampMarker: (...args) => timestampNotes.addTimestampMarker(...args),
   chaptersAvailable,
   hideVideo,
@@ -2149,9 +2119,6 @@ const pictureInPicture = usePlayerPictureInPicture({
   pictureInPictureStartPending,
 })
 const { handleEnterPictureInPicture, handleLeavePictureInPicture } = pictureInPicture
-
-/** @type {AbortController | undefined} */
-let foregroundLoadAbortController
 
 const waitCountdown = useWaitCountdown({
   ...playerContext,
@@ -2257,7 +2224,6 @@ const fullWindow = useFullWindow({
   chaptersOverlay,
   fullscreenPanels,
   gestures,
-  playerControls,
   presentation,
   rotationFullscreen,
   shortsControls,
@@ -2274,19 +2240,18 @@ const qualitySelection = useQualitySelection({
   playbackIntent,
   playbackSpeed,
   playerConfig,
-  playerControls,
   activeLegacyFormat,
   getFormatSwitchGeneration: () => playbackSource.getFormatSwitchGeneration(),
   getCurrentTime,
   handleError: (...args) => errors.handleError(...args),
   hasMultipleAudioTracks,
+  holdActiveCaption: () => playbackSource.holdActiveCaption(),
   loadPlaybackSource: (...args) => playbackSource.loadPlaybackSource(...args),
 })
 
 const screenshots = useScreenshots({
   ...playerContext,
   playbackState,
-  playerControls,
   timestampNotes,
 })
 
@@ -2309,7 +2274,6 @@ const keyboard = useKeyboardShortcuts({
   musicAudio,
   playbackSpeed,
   playerConfig,
-  playerControls,
   playerInterface,
   playerStats,
   playerVolume,
@@ -2485,9 +2449,10 @@ const controlsSetup = useControlsSetup({
 
 onMounted(async () => {
   releasePlaybackStartup = holdForPlaybackStartup(tabId ?? null)
+  const { signal } = globalListeners
   // Before the awaits below, so a click on the page during them still counts
-  document.addEventListener('pointerdown', keyboard.trackNavigationKeysOwner, true)
-  document.addEventListener('focusin', keyboard.trackNavigationKeysOwner, true)
+  document.addEventListener('pointerdown', keyboard.trackNavigationKeysOwner, { capture: true, signal })
+  document.addEventListener('focusin', keyboard.trackNavigationKeysOwner, { capture: true, signal })
   const videoElement = video.value
   if (process.env.IS_ANDROID) {
     unbindAndroidMediaErrors = bindAndroidMediaErrors(videoElement)
@@ -2508,7 +2473,7 @@ onMounted(async () => {
   fullWindow.registerFullWindowListener()
 
   screenWakeBinding = playbackScreenWake?.bindVideo(videoElement, () =>
-    !musicAudio.audioPlayerMode.value && !scrollMiniPlayer.scrollMiniPlayerDismissed.value && (autoPictureInPicture.isActiveTab.value || isCrossTabMiniPlayerPresented.value)
+    !musicAudio.audioPlayerMode.value && !scrollMiniPlayer.scrollMiniPlayerDismissed.value && (playerIsPresented.value || isCrossTabMiniPlayerPresented.value)
   )
 
   // iOS ignores the element volume, and the player applies no gains there.
@@ -2617,7 +2582,7 @@ onMounted(async () => {
 
   player.addEventListener('loading', () => {
     audioGains.activeAudioId.value = null
-    thumbnails.setChapterThumbnailLoadGeneration(thumbnails.getChapterThumbnailLoadGeneration() + 1)
+    thumbnails.cancelChapterThumbnailLoad()
     thumbnails.setChapterThumbnailsWanted(chaptersOverlay.showChaptersOverlay.value || props.sidebarChaptersOpen)
     musicAudio.silenceSkipping.reset()
     hasLoaded.value = false
@@ -2667,11 +2632,7 @@ onMounted(async () => {
       sponsorBlock.refreshSponsorBlockContributionStats()
     }
   }
-  await autoPictureInPicture.initializeActiveTab()
-  if (!ui || !player || playerDestruction !== null) {
-    return
-  }
-
+  autoPictureInPicture.initializeActiveTab()
   await playerLocale.setLocale(locale.value)
 
   playbackSpeed.showMusicPlaybackRateToast()
@@ -2684,13 +2645,8 @@ onMounted(async () => {
 
   videoGeometry.videoResizeObserver.observe(videoElement)
 
-  screenshots.registerScreenshotButton()
-  playerControls.registerAudioTrackSelection()
-  playerControls.registerAutoplayToggle()
   playerControls.registerOwnControls()
-
-  playerControls.registerTheatreModeButton()
-  fullWindow.registerFullWindowButton()
+  presentationModes.applyPendingPresentationModes()
 
   if (
     props.autoOpenChapters &&
@@ -2701,18 +2657,12 @@ onMounted(async () => {
     emit('chapters-overlay-change', true)
   }
 
-  qualitySelection.registerLegacyQualityControls()
-  playerControls.registerStatsButton()
-  playerControls.registerSkipButtons()
-
-  playerControls.activateOwnControls()
-
   controlBarWidth.trackControlBarWidth()
 
   controls.addEventListener('uiupdated', controlsSetup.addUICustomizations)
   controls.addEventListener('timeandseekrangeupdated', () => {
     liveEdge.updateAtLiveEdge()
-    if (scrollMiniPlayer.scrollMiniPlayerActive.value || scrollMiniPlayer.scrollMiniPlayerAnimating.value || scrollMiniPlayer.scrollMiniPlayerDragStyle.value) {
+    if (scrollMiniPlayer.scrollMiniPlayerEngaged.value) {
       scrollMiniPlayer.updateMobileMiniBarProgress()
     }
   })
@@ -2720,52 +2670,46 @@ onMounted(async () => {
 
   document.removeEventListener('keydown', keyboard.keyboardShortcutHandler)
   document.addEventListener('keydown', keyboard.keyboardShortcutHandler)
-  document.addEventListener('keyup', keyboard.keyboardShortcutKeyupHandler)
-  document.addEventListener('keydown', videoZoomGestures.handleVideoZoomModifierKey)
-  document.addEventListener('keyup', videoZoomGestures.handleVideoZoomModifierKey)
+  document.addEventListener('keyup', keyboard.keyboardShortcutKeyupHandler, { signal })
+  document.addEventListener('keydown', videoZoomGestures.handleVideoZoomModifierKey, { signal })
+  document.addEventListener('keyup', videoZoomGestures.handleVideoZoomModifierKey, { signal })
   // Not a template listener: it only swallows the click that shaka-player
   // would otherwise read as play/pause at the end of a pan.
-  container.value?.addEventListener('click', pointerGestures.handleVideoZoomClickCapture, true)
-  container.value?.addEventListener(GAMEPAD_ACTION_EVENT, keyboard.handleGamepadAction)
+  container.value?.addEventListener('click', pointerGestures.handleVideoZoomClickCapture, { capture: true, signal })
+  container.value?.addEventListener(GAMEPAD_ACTION_EVENT, keyboard.handleGamepadAction, { signal })
   // Release the hold before mobile gestures consume pointerup on window.
-  window.addEventListener('pointerup', pointerGestures.handleTemporaryPlaybackRatePointerUp, true)
-  window.addEventListener('keydown', keptControls.handleWindowKeyDown, { capture: true, passive: true })
-  window.addEventListener('pointerdown', keptControls.handleWindowPointerDown, { capture: true, passive: true })
-  window.addEventListener('pointercancel', pointerGestures.handleTemporaryPlaybackRatePointerCancel, true)
-  document.addEventListener('visibilitychange', keyboard.handleTemporaryPlaybackRateVisibilityChange)
+  window.addEventListener('pointerup', pointerGestures.handleTemporaryPlaybackRatePointerUp, { capture: true, signal })
+  window.addEventListener('keydown', keptControls.handleWindowKeyDown, { capture: true, passive: true, signal })
+  window.addEventListener('pointerdown', keptControls.handleWindowPointerDown, { capture: true, passive: true, signal })
+  window.addEventListener('pointercancel', pointerGestures.handleTemporaryPlaybackRatePointerCancel, { capture: true, signal })
+  document.addEventListener('visibilitychange', keyboard.handleTemporaryPlaybackRateVisibilityChange, { signal })
   document.addEventListener('fullscreenchange', presentationModes.fullscreenChangeHandler)
   // iOS fullscreen is full-window, which a next video already restored above,
   // before this listener heard of it.
   if (process.env.IS_IOS && presentation.fullWindowEnabled.value) presentationModes.fullscreenChangeHandler()
-  window.addEventListener('opentubex:android-window-focus', systemBars.restoreAndroidStatusBarVisibility)
+  window.addEventListener('opentubex:android-window-focus', systemBars.restoreAndroidStatusBarVisibility, { signal })
   // Use event delegation on document with capture phase to catch events before shaka-no-propagation stops them from bubbling
-  document.addEventListener('click', menuClicks.handlePlaybackRateMenuClick, true)
-  document.addEventListener('input', menuClicks.handlePlaybackRateSliderInput, true)
-  document.addEventListener('change', menuClicks.handlePlaybackRateSliderInput, true)
-  document.addEventListener('click', menuClicks.handleQualityMenuClick, true)
+  document.addEventListener('click', menuClicks.handlePlaybackRateMenuClick, { capture: true, signal })
+  document.addEventListener('input', menuClicks.handlePlaybackRateSliderInput, { capture: true, signal })
+  document.addEventListener('change', menuClicks.handlePlaybackRateSliderInput, { capture: true, signal })
+  document.addEventListener('click', menuClicks.handleQualityMenuClick, { capture: true, signal })
 
   // Set up IPC listener for exit fullscreen when tab becomes inactive (Electron only)
   // Only set up after UI is fully initialized
-  if (process.env.IS_ELECTRON && ui && window.ftElectron?.tabs?.onExitFullscreen) {
-    try {
-      exitFullscreenCleanup = window.ftElectron.tabs.onExitFullscreen(presentationModes.exitPresentationModes, tabId)
-    } catch (error) {
-      console.error('Failed to set up exit fullscreen listener:', error)
-    }
+  if (process.env.IS_ELECTRON) {
+    exitFullscreenCleanup = window.ftElectron.tabs.onExitFullscreen(presentationModes.exitPresentationModes, tabId)
   }
 
   autoPictureInPicture.setupAutoPictureInPicture()
 
-  if (container.value) {
-    scrollMiniPlayer.setupScrollMiniIntersectionObserver()
-  }
+  scrollMiniPlayer.setupScrollMiniIntersectionObserver()
 
-  window.addEventListener('scroll', scrollMiniPlayer.handleScrollMiniWindowScroll, { passive: true })
-  window.addEventListener('resize', scrollMiniPlayer.handleScrollMiniWindowResize)
-  window.addEventListener('blur', keyboard.handleTemporaryPlaybackRateFocusLoss)
+  window.addEventListener('scroll', scrollMiniPlayer.handleScrollMiniWindowScroll, { passive: true, signal })
+  window.addEventListener('resize', scrollMiniPlayer.handleScrollMiniWindowResize, { signal })
+  window.addEventListener('blur', keyboard.handleTemporaryPlaybackRateFocusLoss, { signal })
   // A key released outside the window sends no keyup.
-  window.addEventListener('blur', seeking.commitPendingSeek)
-  window.addEventListener('blur', seekBarPreview.endSeekBarDrag)
+  window.addEventListener('blur', seeking.commitPendingSeek, { signal })
+  window.addEventListener('blur', seekBarPreview.endSeekBarDrag, { signal })
 
   await (firstLoadPromise ?? playbackSource.performFirstLoad())
   // Whatever runs after `performFirstLoad` might be after switching to another page due to SABR backoff
@@ -2794,7 +2738,7 @@ onUnmounted(() => {
 // that the page it was opened from had.
 watch(hasLoaded, () => {
   const focused = document.activeElement
-  if (store.getters.getTelevision && autoPictureInPicture.isActiveTab.value &&
+  if (store.getters.getTelevision && playerIsPresented.value &&
     (!(focused instanceof HTMLElement) || focused === document.body || !isElementRendered(focused))) {
     container.value?.focus({ preventScroll: true, focusVisible: true })
   }
@@ -2821,8 +2765,6 @@ const playbackSource = usePlaybackSource({
   timestampNotes,
   waitCountdown,
   activeLegacyFormat,
-  getForegroundLoadAbortController: () => foregroundLoadAbortController,
-  setForegroundLoadAbortController: value => { foregroundLoadAbortController = value },
   getCurrentTime,
   hasMultipleAudioTracks,
   presentedOutsideTab,
@@ -2841,7 +2783,7 @@ onBeforeUnmount(() => {
   paidPromotionBadge.cancelPaidPromotionTimer()
   disableTwitchTsVideoGap?.()
   playerVolume.cancelPendingVolumeUserSet()
-  fullWindow.getFullWindowAnimation()?.cancel()
+  fullWindow.cancelFullWindowAnimation()
   hasLoaded.value = false
   hasPlaybackPosition.value = false
   playbackState.pendingMetadataSeek = null
@@ -2854,36 +2796,14 @@ onBeforeUnmount(() => {
   }
 
   document.removeEventListener('keydown', keyboard.keyboardShortcutHandler)
-  document.removeEventListener('pointerdown', keyboard.trackNavigationKeysOwner, true)
-  document.removeEventListener('focusin', keyboard.trackNavigationKeysOwner, true)
-  document.removeEventListener('keyup', keyboard.keyboardShortcutKeyupHandler)
-  document.removeEventListener('keydown', videoZoomGestures.handleVideoZoomModifierKey)
-  document.removeEventListener('keyup', videoZoomGestures.handleVideoZoomModifierKey)
-  container.value?.removeEventListener('click', pointerGestures.handleVideoZoomClickCapture, true)
-  container.value?.removeEventListener(GAMEPAD_ACTION_EVENT, keyboard.handleGamepadAction)
-  window.removeEventListener('pointerup', pointerGestures.handleTemporaryPlaybackRatePointerUp, true)
-  window.removeEventListener('keydown', keptControls.handleWindowKeyDown, true)
-  window.removeEventListener('pointerdown', keptControls.handleWindowPointerDown, true)
-  window.removeEventListener('pointercancel', pointerGestures.handleTemporaryPlaybackRatePointerCancel, true)
-  document.removeEventListener('visibilitychange', keyboard.handleTemporaryPlaybackRateVisibilityChange)
   document.removeEventListener('fullscreenchange', presentationModes.fullscreenChangeHandler)
-  window.removeEventListener('opentubex:android-window-focus', systemBars.restoreAndroidStatusBarVisibility)
-  document.removeEventListener('click', menuClicks.handlePlaybackRateMenuClick, true)
-  document.removeEventListener('input', menuClicks.handlePlaybackRateSliderInput, true)
-  document.removeEventListener('change', menuClicks.handlePlaybackRateSliderInput, true)
-  document.removeEventListener('click', menuClicks.handleQualityMenuClick, true)
-  window.removeEventListener('blur', keyboard.handleTemporaryPlaybackRateFocusLoss)
-  window.removeEventListener('blur', seeking.commitPendingSeek)
-  window.removeEventListener('blur', seekBarPreview.endSeekBarDrag)
+  globalListeners.abort()
   player?.removeEventListener('textchanged', captionTracks.handleTextTrackChanged)
 
   playbackSpeed.cancelTemporaryPlaybackRateHolds()
 
   // Clean up IPC listener for exit fullscreen
-  if (exitFullscreenCleanup) {
-    exitFullscreenCleanup()
-    exitFullscreenCleanup = null
-  }
+  exitFullscreenCleanup?.()
 
   autoPictureInPicture.teardownAutoPictureInPicture()
   scrollMiniPlayer.teardownScrollMiniPlayer()
@@ -2892,8 +2812,7 @@ onBeforeUnmount(() => {
 
   seekBarPreview.releaseChapterPreview()
   overflowMenuLayout.releaseOverflowMenu()
-  controlsSetup.getCleanupControlStates()?.()
-  controlsSetup.setCleanupControlStates(null)
+  controlsSetup.releaseControlStates()
   shortsControls.releaseShortsContextMenu()
 
   controlPanelLayout.destroyAdaptiveControlPanelLayout()
@@ -2904,11 +2823,9 @@ onBeforeUnmount(() => {
 
   systemBars.releaseAndroidSystemBars()
 
-  if (videoGeometry.videoResizeObserver) {
-    videoGeometry.videoResizeObserver.disconnect()
-  }
+  videoGeometry.videoResizeObserver.disconnect()
 
-  playerControls.cleanUpCustomPlayerControls()
+  playerControls.releaseOwnControls()
 
   if (!shortsNavigationSuspended.value) {
     mediaSession.releaseTabMedia()
@@ -2920,8 +2837,6 @@ onBeforeUnmount(() => {
   sponsorBlock.clearSponsorBlockNotFoundRefetchTimeout()
   sponsorBlock.sponsorBlockMuteController.reset()
 
-  window.removeEventListener('online', connectionStatus.onlineHandler)
-  window.removeEventListener('offline', connectionStatus.offlineHandler)
   if (ui || player) {
     destroyPlayer().catch(error => {
       console.warn('Could not release an evicted Short player', error)
@@ -3072,7 +2987,7 @@ function destroyPlayer(options = {}) {
 }
 
 async function destroyPlayerRuntime({ preservePoster = true } = {}) {
-  foregroundLoadAbortController?.abort()
+  playbackSource.abortForegroundLoad()
   requests.cancelPlayerRequestFilters()
   waitCountdown.clearSabrBackoffTimer()
   videoLoop.getRepeatStatsTracker()?.destroy()
@@ -3168,7 +3083,6 @@ async function destroyPlayerRuntime({ preservePoster = true } = {}) {
 }
 
 defineExpose({
-  isFullscreen: presentation.isFullscreen,
   stopAutoplay: nextVideoCountdown.stopAutoplay,
   hasLoaded,
   hasPlaybackPosition,

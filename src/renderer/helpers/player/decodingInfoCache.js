@@ -240,9 +240,7 @@ export function getCachedDecodingInfoSync(config) {
  * @returns {Promise<MediaCapabilitiesDecodingInfo | null>}
  */
 export function queryDecodingInfoCached(config) {
-  if (queryDecodingInfo === null) {
-    installDecodingInfoCache()
-  }
+  installDecodingInfoCache()
   if (queryDecodingInfo === null) return Promise.resolve(null)
   // Some Android WebViews never answer, so the caller goes on without one
   return withTimeoutFallback(cachedDecodingInfo(config).catch(() => null), PENDING_QUERY_TIMEOUT_MS, null)
@@ -254,14 +252,10 @@ export function queryDecodingInfoCached(config) {
  * @param {MediaDecodingConfiguration[]} configs single-track configurations
  */
 export function prewarmDecodingInfo(configs) {
-  if (queryDecodingInfo === null) {
-    installDecodingInfoCache()
-  }
+  installDecodingInfoCache()
   if (queryDecodingInfo === null) return
   for (const config of configs) cachedDecodingInfo(config).catch(() => {})
 }
-
-let commonDecodingPrewarmed = false
 
 /**
  * Pre-warms MediaCapabilities for the standard YouTube codec/resolution matrix
@@ -269,11 +263,6 @@ let commonDecodingPrewarmed = false
  * queries to the browser media process.
  */
 export function prewarmCommonDecodingInfo() {
-  if (commonDecodingPrewarmed) return
-  if (queryDecodingInfo === null) installDecodingInfoCache()
-  if (queryDecodingInfo === null) return
-  commonDecodingPrewarmed = true
-
   /** @type {MediaDecodingConfiguration[]} */
   const configs = [
     { type: 'media-source', audio: { contentType: 'audio/webm; codecs="opus"', channels: '2', bitrate: 128_000, samplerate: 48_000, spatialRendering: false } },
@@ -323,19 +312,18 @@ export function prewarmCommonDecodingInfo() {
 
 /**
  * Builds the MediaCapabilities single-track configuration for one raw YouTube
- * adaptive format (from `/player` JSON or SABR manifest), matching the keys
+ * adaptive format from `/player` JSON, matching the keys
  * Shaka queries via `getDashDecodingConfigs`.
  * @param {any} format
  * @returns {MediaDecodingConfiguration | null}
  */
 export function getAdaptiveFormatDecodingConfig(format) {
-  const rawMime = format?.mimeType ?? format?.mime_type
-  if (typeof rawMime !== 'string' || !rawMime) return null
-  const contentType = normalizeContentType(rawMime)
+  if (typeof format?.mimeType !== 'string') return null
+  const contentType = normalizeContentType(format.mimeType)
   if (contentType.startsWith('video/')) {
     const width = Number(format.width) || 64
     const height = Number(format.height) || 64
-    const rawFps = Number(format.fps ?? format.frameRate)
+    const rawFps = Number(format.fps)
     const framerate = rawFps > 0 ? rawFps : 30
     /** @type {VideoConfiguration} */
     const video = {
@@ -345,13 +333,11 @@ export function getAdaptiveFormatDecodingConfig(format) {
       bitrate: Number(format.bitrate) || 1,
       framerate,
     }
-    const color = format.colorInfo ?? format.color_info
-    const transfer = color?.transferCharacteristics ?? color?.transfer_characteristics
-    const primaries = color?.primaries
-    if (transfer === 'COLOR_TRANSFER_CHARACTERISTICS_SMPTEST2084' || transfer === 16) video.transferFunction = 'pq'
-    if (transfer === 'COLOR_TRANSFER_CHARACTERISTICS_ARIB_STD_B67' || transfer === 18) video.transferFunction = 'hlg'
-    if (primaries === 'COLOR_PRIMARIES_BT709' || primaries === 1) video.colorGamut = 'srgb'
-    if (primaries === 'COLOR_PRIMARIES_BT2020' || primaries === 9) video.colorGamut = 'rec2020'
+    const { transferCharacteristics: transfer, primaries } = format.colorInfo ?? {}
+    if (transfer === 'COLOR_TRANSFER_CHARACTERISTICS_SMPTEST2084') video.transferFunction = 'pq'
+    if (transfer === 'COLOR_TRANSFER_CHARACTERISTICS_ARIB_STD_B67') video.transferFunction = 'hlg'
+    if (primaries === 'COLOR_PRIMARIES_BT709') video.colorGamut = 'srgb'
+    if (primaries === 'COLOR_PRIMARIES_BT2020') video.colorGamut = 'rec2020'
     return { type: 'media-source', video }
   }
   if (contentType.startsWith('audio/')) {
@@ -359,31 +345,14 @@ export function getAdaptiveFormatDecodingConfig(format) {
       type: 'media-source',
       audio: {
         contentType,
-        channels: String(Number(format.audioChannels ?? format.audio_channels) || 2),
+        channels: String(Number(format.audioChannels) || 2),
         bitrate: Number(format.bitrate) || 1,
-        samplerate: Number(format.audioSampleRate ?? format.audio_sample_rate) || 1,
+        samplerate: Number(format.audioSampleRate) || 1,
         spatialRendering: false,
       }
     }
   }
   return null
-}
-
-/**
- * Builds single-track MediaCapabilities configurations for an array of raw
- * YouTube adaptive formats so they can be pre-warmed as soon as `/player`
- * answers, before Shaka even mounts.
- * @param {any[]} formats
- * @returns {MediaDecodingConfiguration[]}
- */
-export function getAdaptiveFormatsDecodingConfigs(formats) {
-  /** @type {MediaDecodingConfiguration[]} */
-  const configs = []
-  for (const format of formats ?? []) {
-    const config = getAdaptiveFormatDecodingConfig(format)
-    if (config) configs.push(config)
-  }
-  return configs
 }
 
 /**

@@ -111,10 +111,6 @@
   overflow: hidden;
 }
 
-:deep(.shaka-overflow-menu:has(.shaka-text-languages:not(.shaka-hidden)) > .os-scrollbar) {
-  display: none;
-}
-
 /* The grid's tiles wrap inside the choices, which fill the space between the header and the actions. */
 :deep(.shaka-sub-menu.shaka-text-languages.ft-menu-grid) {
   flex-direction: column;
@@ -179,10 +175,6 @@
   overflow: hidden;
 }
 
-:deep(.shaka-overflow-menu:has(.ft-caption-timing-menu:not(.shaka-hidden)) > .os-scrollbar) {
-  display: none;
-}
-
 :deep(.ft-caption-timing-menu > .shaka-back-to-overflow-button) {
   flex: 0 0 auto;
 }
@@ -194,12 +186,6 @@
   min-block-size: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-}
-
-:deep(.ft-caption-timing-controls > .os-scrollbar) {
-  --os-handle-bg: rgb(255 255 255 / 40%);
-  --os-handle-bg-hover: rgb(255 255 255 / 55%);
-  --os-handle-bg-active: rgb(255 255 255 / 70%);
 }
 
 :deep(.ft-caption-timing-content) {

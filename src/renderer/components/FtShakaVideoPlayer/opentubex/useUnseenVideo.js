@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { videoOffScreen } from '../../../helpers/player/offScreenVideo'
 
 /**
@@ -10,10 +10,9 @@ import { videoOffScreen } from '../../../helpers/player/offScreenVideo'
  *   videoHidden: import('vue').ComputedRef<boolean>,
  * }} options
  */
-export function useUnseenVideo({ mediaKey, musicAudio, pictureInPictureActive, videoHidden }) {
+export function useUnseenVideo({ musicAudio, pictureInPictureActive, videoHidden }) {
   /** Whether the viewer picked a quality for this video while the page hid it, which then stays */
   const qualityPicked = ref(false)
-  watch(mediaKey, () => { qualityPicked.value = false })
 
   const hiddenOnPage = computed(() => (musicAudio.musicAudioTrack.value || videoHidden.value) &&
     !pictureInPictureActive.value)

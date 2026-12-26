@@ -42,7 +42,7 @@
   display: none;
 }
 
-.ftVideoPlayer.portraitFullscreenDocks :deep(:is(.chapterOverlayHeader, .fullscreenMetadataHeader, .transcriptHeader, .sponsorBlockHeader, .liveChatDockHeader, .fullscreenCommentHeader, .playlistDockHeader, .fullscreenDockHeader)) {
+.ftVideoPlayer.portraitFullscreenDocks :deep(:is(.fullscreenDockHeader, .transcriptHeader, .sponsorBlockHeader, .fullscreenCommentHeader)) {
   position: relative;
   flex: 0 0 auto;
   min-block-size: 64px;
@@ -66,7 +66,7 @@
   will-change: transform;
 }
 
-.ftVideoPlayer.portraitFullscreenDocks :deep(:is(.chapterOverlayHeader, .fullscreenMetadataHeader, .transcriptHeader, .sponsorBlockHeader, .liveChatDockHeader, .fullscreenCommentHeader, .playlistDockHeader, .fullscreenDockHeader)::before) {
+.ftVideoPlayer.portraitFullscreenDocks :deep(:is(.fullscreenDockHeader, .transcriptHeader, .sponsorBlockHeader, .fullscreenCommentHeader)::before) {
   content: '';
   position: absolute;
   inline-size: 32px;
@@ -78,7 +78,7 @@
   opacity: 0.5;
 }
 
-.ftVideoPlayer.portraitFullscreenDocks :deep(:is(.chapterOverlayHeader, .fullscreenMetadataHeader, .transcriptHeader, .sponsorBlockHeader, .liveChatDockHeader, .fullscreenCommentHeader, .playlistDockHeader, .fullscreenDockHeader) button) {
+.ftVideoPlayer.portraitFullscreenDocks :deep(:is(.fullscreenDockHeader, .transcriptHeader, .sponsorBlockHeader, .fullscreenCommentHeader) button) {
   min-inline-size: 48px;
   min-block-size: 48px;
 }

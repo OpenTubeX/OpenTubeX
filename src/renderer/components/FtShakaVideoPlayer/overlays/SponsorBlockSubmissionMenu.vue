@@ -36,13 +36,7 @@
           :key="segment.id"
           class="sponsorBlockDraftSegment"
         >
-          <div
-            class="sponsorBlockDraftTimes"
-            :class="{
-              editing: isSponsorBlockDraftEditing(segment.id),
-              viewing: !isSponsorBlockDraftEditing(segment.id)
-            }"
-          >
+          <div class="sponsorBlockDraftTimes">
             <span
               v-if="isSponsorBlockFullVideoSegment(segment)"
               class="sponsorBlockDraftTimeText"

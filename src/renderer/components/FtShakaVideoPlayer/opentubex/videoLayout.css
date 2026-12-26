@@ -8,10 +8,7 @@
   watch page sidebar on fullscreen/full window exit.
 */
 .ftVideoPlayer.presentationModeChanging .player,
-.ftVideoPlayer.presentationModeChanging :deep(.shaka-controls-container),
-.ftVideoPlayer.presentationModeChanging :deep(.shaka-spinner-container),
 .ftVideoPlayer.presentationModeChanging .countdownPoster,
-.ftVideoPlayer.presentationModeChanging :deep(.videoAnnotations),
 .ftVideoPlayer.presentationModeChanging :deep(.shaka-text-container) {
   transition: none !important;
 }
@@ -22,27 +19,11 @@
   aside instead of covering it. Loaded after scrollMiniPlayer.css so the
   higher-specificity .player rules follow the scroll mini player ones.
 */
-.ftVideoPlayer:fullscreen.fullscreenDockLayoutOpen :is(.player, .ambientFullscreenCanvas),
-.ftVideoPlayer.fullWindow.fullscreenDockLayoutOpen :is(.player, .ambientFullscreenCanvas) {
+.ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen :is(.player, .ambientFullscreenCanvas, :deep(.shaka-controls-container)) {
   inline-size: calc(100% - var(--side-panel-width));
 }
 
-.ftVideoPlayer:fullscreen.fullscreenDockLayoutOpen :deep(.shaka-controls-container),
-.ftVideoPlayer.fullWindow.fullscreenDockLayoutOpen :deep(.shaka-controls-container) {
-  inline-size: calc(100% - var(--side-panel-width));
-}
-
-.ftVideoPlayer:fullscreen.fullscreenDockLayoutOpen :is(
-  :deep(.shaka-spinner-container),
-  .musicAudioSurface,
-  .endedPoster,
-  .endedScreen,
-  .countdownPoster,
-  .countdownOverlay,
-  :deep(.videoAnnotations),
-  :deep(.shaka-text-container)
-),
-.ftVideoPlayer.fullWindow.fullscreenDockLayoutOpen :is(
+.ftVideoPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen :is(
   :deep(.shaka-spinner-container),
   .musicAudioSurface,
   .endedPoster,
@@ -61,14 +42,7 @@
   transition: transform 200ms ease-out;
 }
 
-.ftVideoPlayer:is(:fullscreen, .fullWindow) :is(
-  .shortsFullscreenMetadata,
-  :deep(.shaka-controls-container),
-  :deep(.shaka-spinner-container),
-  .countdownPoster,
-  .countdownOverlay,
-  :deep(.videoAnnotations)
-) {
+.ftVideoPlayer:is(:fullscreen, .fullWindow) .countdownOverlay {
   transition: none;
 }
 
@@ -78,11 +52,7 @@
 }
 
 /* Panning must track the pointer instead of easing toward it. */
-.ftVideoPlayer.videoZoomPanning > .player {
-  transition: none;
-}
-
-.ftVideoPlayer.videoZoomPinching > .player {
+.ftVideoPlayer:is(.videoZoomPanning, .videoZoomPinching) > .player {
   transition: none;
 }
 
@@ -183,6 +153,7 @@
 /* stylelint-disable no-descending-specificity */
 .ftVideoPlayer[data-mobile-mini-morph] > .player,
 .ftVideoPlayer[data-mobile-mini-morph] > .countdownPoster,
+.ftVideoPlayer[data-mobile-mini-morph] > .musicAudioSurface,
 :global(.app .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar[data-mobile-mini-morph] > :is(.player, .countdownPoster, .musicAudioSurface)) {
   position: absolute !important;
   inset: var(--mobile-mini-video-base-top) auto auto var(--mobile-mini-video-base-left) !important;
@@ -211,9 +182,6 @@
     object-fit: contain !important;
   }
 
-}
-
-@media (orientation: landscape) and (height <= 600px) {
   :global(.capacitorTabs .ftVideoPlayer.shortsPlayer:not(:fullscreen, .fullWindow) .phonePlayerOptions[open]) {
     inset-block: 0 auto;
     inset-inline: calc(100% + 12px) auto;
@@ -242,29 +210,11 @@
 /* On a phone the dock already contains the metadata. Reserving another
    metadata column squeezes the Shorts title into a one-character strip. */
 @media only screen and (width <= 680px) {
-  :global(.appMobilePlayer .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow):is(
-    .fullscreenDockLayoutOpen,
-    .fullscreenMetadataOpen,
-    .fullscreenTranscriptOpen,
-    .fullscreenSponsorBlockOpen,
-    .fullscreenLiveChatOpen,
-    .fullscreenCommentsOpen,
-    .fullscreenPlaylistOpen, .fullscreenQueueOpen, .fullscreenRecommendationsOpen,
-    .chaptersOverlayOpen
-  )) {
+  :global(.appMobilePlayer .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen) {
     --shorts-metadata-min-width: 0;
   }
 
-  :global(.appMobilePlayer .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow):is(
-    .fullscreenDockLayoutOpen,
-    .fullscreenMetadataOpen,
-    .fullscreenTranscriptOpen,
-    .fullscreenSponsorBlockOpen,
-    .fullscreenLiveChatOpen,
-    .fullscreenCommentsOpen,
-    .fullscreenPlaylistOpen, .fullscreenQueueOpen, .fullscreenRecommendationsOpen,
-    .chaptersOverlayOpen
-  ) .shortsFullscreenMetadataSide) {
+  :global(.appMobilePlayer .ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen .shortsFullscreenMetadataSide) {
     display: none;
   }
 }

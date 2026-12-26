@@ -204,10 +204,7 @@ export function useAbRepeat({
       window.removeEventListener('pointerup', handlePointerEnd)
       window.removeEventListener('pointercancel', handlePointerEnd)
       resizeObserver.disconnect()
-      if (updateFrame !== null) {
-        cancelAnimationFrame(updateFrame)
-        updateFrame = null
-      }
+      cancelAnimationFrame(updateFrame)
       container.value?.classList.remove('abRepeatDragging')
       container.value?.querySelectorAll('.abRepeatMarker, .abRepeatRange').forEach(element => {
         if (!(element instanceof HTMLElement)) return
