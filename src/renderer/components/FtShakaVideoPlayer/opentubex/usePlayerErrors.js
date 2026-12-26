@@ -129,9 +129,7 @@ export function usePlayerErrors({
 
       tabMediaCoordinator.setPlaybackState(mediaTabId, 'none')
 
-      if (process.env.IS_ELECTRON && window.ftElectron?.tabs?.setPlaybackState) {
-        window.ftElectron.tabs.setPlaybackState('none', tabId)
-      }
+      if (process.env.IS_ELECTRON) window.ftElectron.tabs.setPlaybackState('none', tabId)
     }
   }
 

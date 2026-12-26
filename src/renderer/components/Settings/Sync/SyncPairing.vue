@@ -282,7 +282,7 @@
             :label="t('Settings.Sync Settings.Check Pairing Code')"
             :icon="['fas', 'check']"
             :disabled="manualPairingCode.trim() === ''"
-            @click="submitManualCode"
+            @click="handleScan(manualPairingCode.trim())"
           />
           <FtButton
             :label="t('Settings.Sync Settings.Scan QR Code')"
@@ -347,14 +347,12 @@
           <span>{{ t('Settings.Sync Settings.Pairing Expires', { time: inviteExpiryLabel }) }}</span>
         </div>
       </template>
-      <template v-else-if="approveStage === 'inviting' || approveStage === 'checking' || approveStage === 'approving'">
+      <template v-else-if="approveStage === 'inviting' || approveStage === 'approving'">
         <FtLoader />
         <p aria-live="polite">
           {{ approveStage === 'inviting'
             ? t('Settings.Sync Settings.Creating Pairing Code')
-            : approveStage === 'checking'
-              ? t('Settings.Sync Settings.Checking Pairing Request')
-              : t('Settings.Sync Settings.Approving Pairing Request') }}
+            : t('Settings.Sync Settings.Approving Pairing Request') }}
         </p>
       </template>
       <template v-else-if="approveStage === 'confirm'">
@@ -405,7 +403,7 @@
           {{ t('Settings.Sync Settings.Compare Pairing Codes') }}
         </p>
         <p class="pairingVerificationCode">
-          {{ approvalVerificationCode }}
+          {{ pairingApproval.verificationCode }}
         </p>
         <p>{{ t('Settings.Sync Settings.Pairing Approval Code Hint') }}</p>
       </template>
@@ -558,7 +556,6 @@ const approveError = ref('')
 const approveScanAttempt = ref(0)
 const manualPairingCode = ref('')
 const pairingRequest = ref(null)
-const approvalVerificationCode = ref('')
 const approveComparisonCode = ref('')
 const inviteQrImage = ref('')
 const inviteCode = ref('')
@@ -869,7 +866,6 @@ function resetApproval() {
   approveError.value = ''
   pairingRequest.value = null
   pairingApproval.value = null
-  approvalVerificationCode.value = ''
 }
 
 function openScanner() {
@@ -900,14 +896,8 @@ async function openManualEntry() {
   manualPairingCodeInput.value?.focus()
 }
 
-function submitManualCode() {
-  const code = manualPairingCode.value.trim()
-  if (code) handleScan(code)
-}
-
 function handleScan(code) {
   if (approveStage.value !== 'scanning' && approveStage.value !== 'manual') return
-  approveStage.value = 'checking'
   try {
     const request = parsePairingQrPayload(code)
     manualPairingCode.value = ''
@@ -1081,7 +1071,6 @@ async function approvePairing() {
     if (pairingClient === client) pairingClient = null
     if (activeInvite) activeInvite.approved = true
     if (sequence !== approveSequence || !approvePromptOpen.value) return
-    approvalVerificationCode.value = approval.verificationCode
     approveStage.value = 'approved'
     emit('paired', 'approved')
   } catch (error) {

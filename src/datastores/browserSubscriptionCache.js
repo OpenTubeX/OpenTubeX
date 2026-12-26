@@ -402,7 +402,6 @@ export function createBrowserSubscriptionCache() {
     async deleteAll() {
       writes++
       const db = await database()
-      ++txSeq
       // Snapshot saves of records from before this clear compare against it.
       const cleared = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
       const clearing = transaction(db, ['channels', 'metadata'], 'readwrite', tx => {

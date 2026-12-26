@@ -16,14 +16,6 @@ import { openExternalLink, showToast } from '../../../helpers/utils'
 const SPONSORBLOCK_PREVIEW_SECONDS = 2
 const SPONSORBLOCK_PREVIEW_END_EPSILON_SECONDS = 0.01
 
-function createSponsorBlockDraftId() {
-  if (typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID()
-  }
-
-  return `sb-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
-}
-
 /** @param {number} seconds */
 export function formatSponsorBlockTimestamp(seconds) {
   const milliseconds = Math.max(0, Math.round((Number.isFinite(seconds) ? seconds : 0) * 1000))
@@ -186,7 +178,7 @@ export function useSponsorBlockSubmission({
       : normalizeSponsorBlockDraftTime(segment?.endTime)
 
     return {
-      id: typeof segment?.id === 'string' && segment.id !== '' ? segment.id : createSponsorBlockDraftId(),
+      id: typeof segment?.id === 'string' && segment.id !== '' ? segment.id : crypto.randomUUID(),
       startTime,
       endTime,
       category,
@@ -291,7 +283,7 @@ export function useSponsorBlockSubmission({
       return false
     }
 
-    const draft = normalizeSponsorBlockDraftSegment({ ...segment, id: createSponsorBlockDraftId(), previewed: false })
+    const draft = normalizeSponsorBlockDraftSegment({ ...segment, id: crypto.randomUUID(), previewed: false })
     sponsorBlockDraftSegments.value.push(draft)
     setSponsorBlockDraftEditValue(draft)
     await persistSponsorBlockDrafts()
@@ -305,7 +297,7 @@ export function useSponsorBlockSubmission({
     }
 
     const draft = {
-      id: createSponsorBlockDraftId(),
+      id: crypto.randomUUID(),
       startTime: Math.max(video.value?.currentTime ?? 0, 0),
       endTime: null,
       category: 'sponsor',

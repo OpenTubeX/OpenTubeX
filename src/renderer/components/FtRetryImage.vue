@@ -199,7 +199,6 @@ function stopVisibilityObserver() {
 function resetSource(src, isFallback = false) {
   cancelNativeRecovery()
   clearTimeout(retryTimeoutId)
-  retryTimeoutId = undefined
   sourceVersion++
   hasRetried = false
   retryPending = false
@@ -252,7 +251,6 @@ function handleImageLoad(event) {
   cancelNativeRecovery()
   stopVisibilityObserver()
   clearTimeout(retryTimeoutId)
-  retryTimeoutId = undefined
   retryPending = false
   hasLoaded.value = true
   emit('load', event)
@@ -273,16 +271,12 @@ async function retryImageLoad(event) {
 
   // Embedded images cannot recover through an HTTP retry or a query parameter.
   if (/^(data|blob):/.test(currentSource)) {
-    hasFailed.value = true
     emit('error', event)
     return
   }
 
   if (hasRetried) {
-    if (!retryPending) {
-      hasFailed.value = true
-      emit('error', event)
-    }
+    if (!retryPending) emit('error', event)
     return
   }
 
@@ -328,14 +322,12 @@ async function recoverImage() {
 
 function cancelNativeRecovery() {
   clearTimeout(nativeRecoveryTimeoutId)
-  nativeRecoveryTimeoutId = undefined
   finishNativeRecovery?.(null)
   finishNativeRecovery = undefined
 }
 
 function scheduleBrowserRetry() {
   retryTimeoutId = setTimeout(() => {
-    retryTimeoutId = undefined
     retryPending = false
     clearTimeout(skeletonTimeoutId)
     skeletonTimeoutId = undefined

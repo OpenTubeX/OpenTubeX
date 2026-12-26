@@ -124,7 +124,7 @@ export const upNextComputed = {
     if (this.nextQueuedVideo) return this.nextQueuedVideo
     if (this.returnsToPlaylist) return this.playlistAfterQueue.video ?? null
     // Also recomputes once the playlist has mounted and reported its videos
-    if (this.returnsToPlaylist || !this.watchingPlaylist || !this.playlistSkipAvailability.canPlayNext ||
+    if (!this.watchingPlaylist || !this.playlistSkipAvailability.canPlayNext ||
       this.upcomingPlaylistVideos.length === 0) return null
     // Unlike its upcoming videos, the playlist's next video is null until it can be played,
     // such as while a sorted playlist loads its other pages.

@@ -73,9 +73,7 @@ export function restoreCapacitorTabSession(value, currentRoute, createId = () =>
     tabs,
     closedTabs,
     activeTabId,
-    selectionRevision: Number.isInteger(value.selectionRevision) && value.selectionRevision >= 0
-      ? value.selectionRevision
-      : 0
+    selectionRevision: 0
   }
 }
 

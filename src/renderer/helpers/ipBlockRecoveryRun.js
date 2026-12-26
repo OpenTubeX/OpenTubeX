@@ -43,7 +43,7 @@ function setRunning(value) {
 
 /** Follows the runs of the main process, once per window. */
 export function initializeIpBlockRecoveryRun() {
-  if (!process.env.IS_ELECTRON || initialized || typeof window.ftElectron?.isIpBlockRecoveryScriptRunning !== 'function') return
+  if (!process.env.IS_ELECTRON || initialized) return
   initialized = true
   connectionEvents.addEventListener('change', updateOutage)
   window.ftElectron.onIpBlockRecoveryScriptStarted(() => setRunning(true))

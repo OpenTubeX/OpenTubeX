@@ -313,10 +313,6 @@ function handleUpdateProxyPassword(value) {
 }
 
 async function handlePickVideoIpBlockRecoveryScriptPath() {
-  if (!process.env.IS_ELECTRON || typeof window.ftElectron?.chooseIpBlockRecoveryScript !== 'function') {
-    return
-  }
-
   try {
     await window.ftElectron.chooseIpBlockRecoveryScript()
   } catch (error) {

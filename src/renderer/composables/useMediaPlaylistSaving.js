@@ -55,9 +55,7 @@ export function useMediaPlaylistSaving(getEntry, getThumbnail) {
   }
 
   return {
-    entry,
     canSave,
-    isInAnyPlaylist,
     addToPlaylistIcon,
     quickBookmarkEnabled,
     quickBookmarkRefused,

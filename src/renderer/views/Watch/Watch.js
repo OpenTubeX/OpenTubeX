@@ -378,9 +378,6 @@ export default defineComponent({
       supportsLiveReminders,
       liveReminderStartTimer: null,
       downloadedPlaybackFallbackTimer: null,
-      removeLiveReminderUpdatedListener: null,
-      removeVideoMetadataCacheClearedListener: null,
-      removeIpBlockRecoveryScriptFinishedListener: null,
       /** @type {'dash' | 'audio' | 'legacy'} */
       activeFormat: 'legacy',
       isOffline: getConnectionState() === 'offline',
@@ -785,11 +782,8 @@ export default defineComponent({
     hideEndScreenAnnotations: function () {
       return this.$store.getters.getHideEndScreenAnnotations
     },
-    hidePaidPromotion: function () {
-      return this.$store.getters.getHidePaidPromotion
-    },
     showPaidPromotion: function () {
-      return this.hasPaidPromotion && !this.hidePaidPromotion
+      return this.hasPaidPromotion && !this.$store.getters.getHidePaidPromotion
     },
     hideLiveChat: function () {
       return this.$store.getters.getHideLiveChat
@@ -1303,7 +1297,7 @@ export default defineComponent({
     ])
     this.layoutAnimator = createWatchLayoutAnimator()
     this.shortsNavigation = createShortsFeedNavigation({
-      isActive: () => this.subscriptionShortsFeedActive,
+      isActive: () => this.customShortsPlayerActive,
       getFeed: () => this.subscriptionShortsFeed,
       getIndex: () => this.subscriptionShortsFeedIndex,
       isPresented: () => this.isCurrentlyPresented(),
@@ -1425,11 +1419,8 @@ export default defineComponent({
     this.layoutAnimator.cancel()
     this.clearLiveReminderStartTimer()
     this.removeLiveReminderUpdatedListener?.()
-    this.removeLiveReminderUpdatedListener = null
     this.removeVideoMetadataCacheClearedListener?.()
-    this.removeVideoMetadataCacheClearedListener = null
     this.removeIpBlockRecoveryScriptFinishedListener?.()
-    this.removeIpBlockRecoveryScriptFinishedListener = null
     if ('mediaSession' in navigator) {
       tabMediaCoordinator.setActionHandlers(this.tabId ?? 'web', 'playlist', {})
     }

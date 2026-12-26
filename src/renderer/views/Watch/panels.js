@@ -318,7 +318,7 @@ export const panelsMethods = {
     if (opening !== 'metadata') this.shortsMetadataOpen = false
     if (opening !== 'transcript' && this.showTranscript) this.closeTranscript()
     if (opening !== 'sponsorBlock' && this.showSidebarSponsorBlock) this.closeSidebarSponsorBlock()
-    if (opening !== 'comments') this.closeShortsComments()
+    if (opening !== 'comments') this.shortsCommentsOpen = false
   },
 
   closeSidebarSponsorBlock() {
@@ -368,10 +368,6 @@ export const panelsMethods = {
     this.showTranscript = false
     this.$refs.player?.dismissFullscreenTranscript()
     this.clampShortsAuxPanelScroll()
-  },
-
-  closeShortsComments() {
-    this.shortsCommentsOpen = false
   },
 
   toggleShortsMetadata() {
