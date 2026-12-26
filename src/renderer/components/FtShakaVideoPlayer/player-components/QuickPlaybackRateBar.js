@@ -77,12 +77,15 @@ export class QuickPlaybackRateBar extends shaka.ui.Element {
         return
       }
 
+      const maximum = this.root_.scrollWidth - this.root_.clientWidth
+      // A pixel is rounding at fractional UI scales. Without overflow, the page scrolls.
+      if (maximum <= 1) return
+
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
       const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE
         ? 16
         : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? this.root_.clientWidth : 1
 
-      const maximum = Math.max(0, this.root_.scrollWidth - this.root_.clientWidth)
       // Accumulate ticks against the destination while the animation is running.
       // Clamp it first in case the presets or available width changed.
       const target = Math.min(Math.max(this.scrollTarget_ ?? this.root_.scrollLeft, 0), maximum)
@@ -95,7 +98,7 @@ export class QuickPlaybackRateBar extends shaka.ui.Element {
         })
       }
 
-      // Keep wheel input inside the bar even at its ends or without overflow.
+      // Keep wheel input inside the bar even at its ends.
       event.preventDefault()
       event.stopPropagation()
     }, { passive: false })

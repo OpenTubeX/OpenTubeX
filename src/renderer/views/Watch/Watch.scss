@@ -1022,6 +1022,8 @@
       block-size: var(--shorts-player-height);
       inline-size: min(420px, calc(100vi - 32px));
       overflow: hidden;
+      // Scrolling the page would open the next Short.
+      overscroll-behavior: contain;
       border-radius: var(--shape-corner-extra-large);
       background-color: var(--card-bg-color);
       backdrop-filter: var(--card-bg-blur, none);

@@ -7,6 +7,8 @@ const CONTAINED_OVERSCROLL = new Set(['contain', 'none'])
 const CLIPPED_OVERFLOW = new Set(['hidden', 'clip'])
 /** Wheel events that reached the boundary an animated scroll is heading to. */
 const pendingBoundaryEvents = new WeakSet()
+/** Wheel events canceled at a contained boundary, where nothing scrolled. */
+const containedBoundaryEvents = new WeakSet()
 /** @type {Set<() => void>} stops of the handlers' animations */
 const animationStops = new Set()
 const MODIFIER_KEYS = new Set(['Alt', 'Control', 'Meta', 'Shift'])
@@ -204,6 +206,7 @@ export function addScrollSpeedHandler(element, getScrollSpeed, { smoothScrolling
         // The default scroll is canceled at a contained boundary. Parent
         // handlers see defaultPrevented and leave the page in place.
         event.preventDefault()
+        containedBoundaryEvents.add(event)
       } else if (pending) {
         // Parents may take the input. If none does, a native scroll would
         // compete with the animation toward the boundary.
@@ -253,6 +256,15 @@ export function addScrollSpeedHandler(element, getScrollSpeed, { smoothScrolling
   }
 }
 
+/**
+ * Whether the event was canceled only to keep a scroller's parents still at its
+ * boundary, so a gesture that needs no scrolling can still use it.
+ * @param {WheelEvent} event
+ */
+export function isContainedBoundaryEvent(event) {
+  return containedBoundaryEvents.has(event)
+}
+
 /** @param {WheelEvent} event */
 function cancelPendingBoundaryEvent(event) {
   if (!event.defaultPrevented && pendingBoundaryEvents.has(event)) {
@@ -295,6 +307,8 @@ function hasNativeScrollerBetween(target, element, axis, delta) {
 
     const style = getComputedStyle(node)
     const overflow = axis === 'x' ? style.overflowX : style.overflowY
+    // A clipped surface, such as the Settings window, holds the page still.
+    if (overflow === 'hidden' && hasContainedOverscroll(style, axis)) return true
     if (overflow !== 'auto' && overflow !== 'scroll') continue
     // Containment also applies to scroll containers with nothing to scroll.
     if (range < 1) {

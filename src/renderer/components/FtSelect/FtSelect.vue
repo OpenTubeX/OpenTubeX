@@ -221,6 +221,7 @@
             ref="dropdown"
             v-overlay-scrollbars
             data-scrollbar-always-visible
+            :data-scrollbar-keep-contained="inSettings ? '' : null"
             class="selectOptionList"
             :class="[searchPanel ? null : ['selectDropdown', dropdownPlacement], { phonePicker: phoneLayout, lazyOptions, multiple }]"
             role="listbox"
@@ -351,6 +352,7 @@
 import { FtIcon } from '@opentubex/icons'
 import { computed, inject, nextTick, onBeforeUnmount, ref, shallowRef, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
+import { settingsSubpageKey } from '../FtSettingsSubpage/settingsSubpage'
 
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
 import FtInput from '../FtInput/FtInput.vue'
@@ -524,6 +526,8 @@ const id = useId()
 const rowDescriptionId = inject(SETTINGS_ROW_DESCRIPTION_ID, null)
 // The selects of a settings row list share the width of their longest option.
 const inSettingsRow = rowDescriptionId !== null
+// The dropdown renders outside the Settings window, which keeps the wheel off the page behind it.
+const inSettings = inject(settingsSubpageKey, null) !== null
 const describedBy = computed(() => [props.describeById, rowDescriptionId?.value].filter(Boolean).join(' ') || null)
 const dropdownAnchor = `--select-${id}`
 const selectRoot = useTemplateRef('selectRoot')
