@@ -80,14 +80,6 @@
   inline-size: calc(100% - var(--select-indicator-space));
 }
 
-.selectSearchHighlightFrame {
-  display: block;
-  position: absolute;
-  inset-block: calc(-7px * var(--font-scale, 1)) 0;
-  inset-inline: 0;
-  pointer-events: none;
-}
-
 .select-text {
   position: relative;
   font-family: inherit;

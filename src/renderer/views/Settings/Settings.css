@@ -550,20 +550,71 @@
   white-space: nowrap;
 }
 
-.settingsContent :deep(.settingsSearchTarget),
-.settingsSubpageScroll :deep(.settingsSearchTarget),
-.settingsContent :deep(.select.settingsSearchTarget > .selectSearchHighlightFrame),
-.settingsSubpageScroll :deep(.select.settingsSearchTarget > .selectSearchHighlightFrame) {
-  outline: 2px solid transparent;
+/* A ring around the setting a search result opened, on the part of it that
+   shows its shape. It follows that part's corners. Reduced motion removes the
+   animation, so the ring stays until the class goes. */
+.settingsWindow :deep(.settingsSearchTarget),
+.settingsWindow :deep(.select.settingsSearchTarget > .selectOutline),
+.settingsWindow :deep(.switch-ctn.settingsSearchTarget > .switch-label),
+.settingsWindow :deep(.settingsSection.settingsSearchTarget > .sectionBody),
+.settingsWindow :deep(.section.settingsSearchTarget .sectionBody) {
+  outline: 2px solid var(--primary-color);
   outline-offset: 4px;
-  border-radius: var(--shape-corner-extra-small);
   animation: settings-search-highlight 2.2s ease-in-out;
 }
 
-.settingsContent :deep(.select.settingsSearchTarget),
-.settingsSubpageScroll :deep(.select.settingsSearchTarget) {
+:global(:where(.settingsSearchTarget, .settingsSearchTarget > .switch-label)) {
+  border-radius: var(--shape-corner-extra-small);
+}
+
+.settingsWindow :deep(.settingsSearchTarget:is(.select, .switch-ctn, .settingsSection, .section)) {
   outline: none;
   animation: none;
+}
+
+/* A switch's label has padding of its own, and a checkbox starts right below
+   the one before it, so a wider ring would cross the text above them. */
+.settingsWindow :deep(.switch-ctn.settingsSearchTarget > .switch-label) {
+  outline-offset: 0;
+}
+
+.settingsWindow :deep(.pure-checkbox > .settingsSearchTarget) {
+  outline-offset: 2px;
+}
+
+/* A subpage's content can fill the window, which would clip a ring around it. */
+.settingsWindow :deep(.settingsSubpageContent.settingsSearchTarget) {
+  outline-offset: -2px;
+}
+
+/* Rows have no inline padding, so their ring reaches a little past the icon
+   and control, like the hover state of a row that opens a subpage. */
+.settingsWindow :deep(.settingsSearchTarget:is(.settingsRow, .settingsRows, .storageItem, .dataItem, .dataItems, .sectionBody > [role='group'])) {
+  outline: none;
+  animation: none;
+  position: relative;
+}
+
+.settingsWindow :deep(.settingsSearchTarget:is(.settingsRow, .settingsRows, .storageItem, .dataItem, .dataItems, .sectionBody > [role='group'])::after) {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -8px;
+  border-radius: var(--shape-corner-medium);
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+  pointer-events: none;
+  animation: settings-search-highlight 2.2s ease-in-out;
+}
+
+/* These have inline padding themselves, so their ring lines up with the rows'. */
+.settingsWindow :deep(.settingsSearchTarget:is(.settingsRows, .dataItems, .storageItem, .sectionBody > [role='group'])::after) {
+  inset-inline: 12px;
+}
+
+/* Room above a title that search scrolls to the top. */
+.settingsWindow :deep(:is(.section, .settingsSection, .groupTitle)) {
+  scroll-margin-block-start: 20px;
 }
 
 @keyframes settings-search-highlight {

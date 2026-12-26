@@ -128,10 +128,6 @@
         @reset="emit('reset')"
       />
     </span>
-    <span
-      class="selectSearchHighlightFrame"
-      aria-hidden="true"
-    />
     <Teleport
       v-if="settingsOverlayActive"
       :to="dropdownTarget"

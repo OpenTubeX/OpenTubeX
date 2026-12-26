@@ -65,7 +65,7 @@ test.describe('settings search in a partially translated locale', () => {
     await expect(page.locator('.settingsSearchResultLabel'))
       .toHaveText(['Title lines'])
     await page.getByRole('button', { name: 'Title lines', exact: true }).click()
-    await expect(page.locator('.select.settingsSearchTarget')).toContainText('Title lines')
+    await expect(page.locator('.settingsRow.settingsSearchTarget')).toContainText('Title lines')
   })
 })
 
@@ -138,7 +138,7 @@ test.describe('settings', () => {
 
     await search.fill('External player')
     await page.getByRole('button', { name: 'External player', exact: true }).click()
-    await expect(page.locator('.settingsSearchTarget.select')).toBeVisible()
+    await expect(page.locator('.settingsRow.settingsSearchTarget')).toContainText('External player')
 
     await page.getByRole('combobox', { name: 'External player', exact: true }).click()
     await page.getByRole('option', { name: 'mpv', exact: true }).click()
