@@ -858,9 +858,11 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                 call.resolve(["skipped": "already-downloaded"])
                 return
             }
-            // Every feed refresh can try a failed one again, which would add a record each time
+            // Every feed refresh can try a failed one again, which would add a record each time.
+            // One with files keeps its record, as it is what lists and removes them.
             retryID = retryID ?? earlier.first { id, record in
-                !running.contains(id) && (record["retryPayload"] as? [String: Any])?["automatic"] as? Bool == true
+                !running.contains(id) && (record["retryPayload"] as? [String: Any])?["automatic"] as? Bool == true &&
+                    (record["destinations"] as? [String] ?? []).isEmpty
             }?.key
         }
         let id = retryID ?? { nextId += 1; return nextId }()

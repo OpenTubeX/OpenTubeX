@@ -62,6 +62,8 @@ function readRemovedVideoIds() {
  */
 export function keepAutomaticDownloadRemoved(download) {
   if (!isAutomaticDownload(download) || !download.videoId || ['failed', 'cancelled'].includes(download.status)) return
+  // A refresh that is still starting downloads has already read the saved IDs
+  scheduledVideoIds.add(download.videoId)
   const videoIds = new Set(readRemovedVideoIds())
   videoIds.add(download.videoId)
   try {

@@ -256,9 +256,11 @@ final class YtDlpDownloads {
                 if (!asList("failed", "cancelled").contains(record.optString("status"))) {
                     return new JSONObject().put("skipped", "already-downloaded");
                 }
-                // Every feed refresh can try a failed one again, which would add a record each time
+                // Every feed refresh can try a failed one again, which would add a record each time. One with files
+                // keeps its record, as removing it deletes those files and must not include the ones of the retry.
                 long id = record.getLong("id");
-                if (retryId < 0 && record.optBoolean("automatic") && !running.contains(id)) retryId = id;
+                if (retryId < 0 && record.optBoolean("automatic") && !running.contains(id) &&
+                    record.getJSONArray("destinations").length() == 0) retryId = id;
             }
         }
         configure(config);
