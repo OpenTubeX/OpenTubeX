@@ -291,7 +291,7 @@ export function useManagedExternalSoftware({ store, t, showProgressStartToast })
       abortSignal: outdatedYtDlpToast.signal,
       icon: ['fas', 'triangle-exclamation'],
       buttons: [
-        { label: t('Cancel') },
+        { label: t('Cancel'), icon: ['fas', 'xmark'] },
         managed
           ? {
               label: t('Settings.External Software Settings.Update yt-dlp'),
@@ -375,7 +375,7 @@ export function useManagedExternalSoftware({ store, t, showProgressStartToast })
       time: Infinity,
       icon: ['fas', 'download'],
       buttons: [
-        { label: t('Cancel') },
+        { label: t('Cancel'), icon: ['fas', 'xmark'] },
         {
           label: t('Settings.Download Settings.Update Managed Tools'),
           primary: true,
