@@ -104,6 +104,7 @@
           <div class="noteGroupHeader">
             <FtCheckboxList
               class="noteCheckbox"
+              hide-labels
               :model-value="groupSelection(group) === 'all' ? ['all'] : []"
               :labels="[t('Timestamp Notes.Select Video Notes', { title: groupTitle(group) })]"
               :values="['all']"
@@ -172,6 +173,7 @@
             >
               <FtCheckboxList
                 class="noteCheckbox"
+                hide-labels
                 :model-value="selectedIds.has(note.id) ? ['note'] : []"
                 :labels="[t('Timestamp Notes.Select Note', { time: formatDurationAsTimestamp(note.seconds) })]"
                 :values="['note']"

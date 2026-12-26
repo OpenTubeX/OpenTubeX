@@ -161,17 +161,18 @@
                     <FtSelect
                       v-if="currentTab === 'platforms' && followedPlatforms.length > 1"
                       class="headerSortSelect headerFilterSelect"
+                      hide-label
                       :placeholder="$t('Subscriptions.Platforms.Platform')"
                       :value="activePlatformFeedFilter"
                       :select-names="platformFilterOptions.map(option => option.label)"
                       :select-values="platformFilterOptions.map(option => option.id)"
                       :option-icons="platformFilterOptions.map(option => option.icon)"
-                      :icon="['fas', 'filter']"
                       @change="setPlatformFeedFilter"
                     />
                     <FtSelect
                       v-if="currentTab === 'feeds' && followedRssFeeds.length > 1"
                       class="headerSortSelect headerFilterSelect"
+                      hide-label
                       searchable
                       :placeholder="$t('Subscriptions.RSS Feeds.Feed')"
                       :value="activeRssFeedFilter"
@@ -179,7 +180,6 @@
                       :select-values="rssFeedFilterOptions.map(option => option.url)"
                       :option-icons="rssFeedFilterOptions.map(() => ['fas', 'rss'])"
                       :option-images="rssFeedFilterOptions.map(option => option.avatar)"
-                      :icon="['fas', 'filter']"
                       @change="setRssFeedFilter"
                     />
                   </div>

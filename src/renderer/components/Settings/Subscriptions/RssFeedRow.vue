@@ -5,6 +5,7 @@
   >
     <FtCheckboxList
       class="feedCheckbox"
+      hide-labels
       :model-value="selected ? ['selected'] : []"
       :labels="[t('Subscriptions.RSS Feeds.Select Feed', { feed: name })]"
       :values="['selected']"

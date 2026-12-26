@@ -708,13 +708,6 @@
   inline-size: 190px;
 }
 
-.headerControls .headerFilterSelect :deep(.select-label) {
-  block-size: 1px;
-  inline-size: 1px;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .headerControls .headerFilterSelect :deep(.select-text) {
   padding-inline-start: 12px;
 }
