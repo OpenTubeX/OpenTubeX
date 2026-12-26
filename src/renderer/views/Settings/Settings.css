@@ -11,6 +11,9 @@
   max-block-size: calc(100vb - 24px);
   resize: none;
   overflow: hidden;
+
+  /* The window covers the page, so the wheel never scrolls the page behind it. */
+  overscroll-behavior: contain;
   flex: none;
   margin: 0 !important;
   box-sizing: border-box;
@@ -116,13 +119,13 @@
   user-select: none;
 }
 
-.settingsWindowIcon {
+.settingsWindowIcon,
+.settingsBreadcrumbCategoryIcon {
   display: block;
   flex: 0 0 auto;
   inline-size: 18px;
   block-size: 18px;
   color: var(--tertiary-text-color);
-  vertical-align: 0;
 }
 
 .settingsHeaderNavigation {
@@ -153,15 +156,6 @@
   flex: 0 0 auto;
   color: var(--tertiary-text-color);
   font-size: 13px;
-}
-
-.settingsBreadcrumbCategoryIcon {
-  display: block;
-  flex: 0 0 auto;
-  inline-size: 18px;
-  block-size: 18px;
-  color: var(--tertiary-text-color);
-  vertical-align: 0;
 }
 
 .settingsBreadcrumbRoot,
@@ -240,13 +234,7 @@
   min-inline-size: 150px;
 }
 
-.settingsHeaderActions {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: var(--settings-header-actions-gap);
-}
-
+.settingsHeaderActions,
 .settingsHeaderTools,
 .settingsWindowControls {
   flex: 0 0 auto;
@@ -541,31 +529,6 @@
   border-end-end-radius: var(--settings-tile-outer-radius);
 }
 
-/* Each result shows its category's icon in the category's hue, as in the
-   settings menu. Where light-dark() is missing, the circle tints the text
-   color instead. */
-.settingsSearchResultIcon {
-  inline-size: calc(24px + 12px * var(--ui-density));
-  block-size: calc(24px + 12px * var(--ui-density));
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: inherit;
-  background: color-mix(in srgb, currentcolor 12%, transparent);
-}
-
-@supports (color: light-dark(oklch(50% 0.1 0), red)) {
-  .settingsSearchResultIcon {
-    color: light-dark(oklch(46% 0.15 var(--settings-icon-hue, 0)), oklch(88% 0.09 var(--settings-icon-hue, 0)));
-    background: light-dark(oklch(91% 0.06 var(--settings-icon-hue, 0)), oklch(36% 0.07 var(--settings-icon-hue, 0)));
-  }
-}
-
-.settingsSearchResultIcon > svg {
-  inline-size: 18px;
-  block-size: 18px;
-}
-
 .settingsSearchResultText {
   min-inline-size: 0;
   display: flex;
@@ -654,8 +617,7 @@
   .select,
   .ft-input-component:not(:has(.ft-input[type='search'])),
   .pure-material-slider,
-  .pure-checkbox,
-  .inputTags
+  .pure-checkbox
 ):where(:not(.customizerPreview *))) {
   --select-outline-inline-start: 9px;
 
@@ -663,17 +625,11 @@
   padding-inline-start: 9px;
 }
 
-/* Reserve the marker gutter for labels that still use absolute positioning. */
-.highlightChangedSettings :deep(.select-label:where(:not(.customizerPreview *))) {
-  inset-inline-start: 25px;
-}
-
 :deep(.switch-ctn:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
 :deep(.select:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
 :deep(.ft-input-component:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
 :deep(.pure-material-slider:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
-:deep(.pure-checkbox:has(.changedSettingIndicator):where(:not(.customizerPreview *))),
-:deep(.inputTags:has(.changedSettingIndicator):where(:not(.customizerPreview *))) {
+:deep(.pure-checkbox:has(.changedSettingIndicator):where(:not(.customizerPreview *))) {
   --select-outline-inline-start: 9px;
 
   border-inline-start: 3px solid var(--settings-changed-color, var(--primary-color));
@@ -681,9 +637,10 @@
 }
 
 /* The transparent input over a switch's track is placed from the padding
-   edge, so it moves past the gutter with the track. */
-.highlightChangedSettings :deep(.switch-ctn:not(.trailing) > .switch-input),
-:deep(.switch-ctn:not(.trailing):has(.changedSettingIndicator) > .switch-input) {
+   edge, so it moves past the gutter with the track. In a settings row, the
+   track is at the other end. */
+.highlightChangedSettings :deep(.switch-ctn:not(.trailing, :where(.inSettingsRow.labelHidden)) > .switch-input),
+:deep(.switch-ctn:not(.trailing, :where(.inSettingsRow.labelHidden)):has(.changedSettingIndicator) > .switch-input) {
   inset-inline-start: 15px;
 }
 

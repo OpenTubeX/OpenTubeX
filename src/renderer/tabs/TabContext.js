@@ -2,7 +2,6 @@ import { computed, inject, onBeforeUnmount, watch } from 'vue'
 
 import store from '../store/index'
 import { getTabNavigationService } from './TabNavigationService'
-import { removeLegacyTabAvatar } from '../helpers/channelThumbnailStorage'
 import { cacheTabAvatar } from '../helpers/tabAvatar'
 import { getTabAvatarPath } from '../../tabAvatarRoute.js'
 
@@ -131,12 +130,9 @@ export function useTabAvatar() {
       const routeKey = getRouteKey(route)
       if (routeKey == null || typeof avatarUrl !== 'string' || avatarUrl === '') return
 
-      const cached = await cacheTabAvatar(tabId, routeKey, avatarUrl, () => (
+      await cacheTabAvatar(tabId, routeKey, avatarUrl, () => (
         isMounted && !watchNavigation?.detached.value && getRouteKey(store.getters.getTabById(tabId)?.route) === routeKey
       ))
-      if (cached) {
-        removeLegacyTabAvatar(route)
-      }
     } catch (error) {
       console.error('Failed to cache tab avatar:', error)
     }

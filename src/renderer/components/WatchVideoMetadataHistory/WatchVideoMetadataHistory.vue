@@ -107,7 +107,7 @@ import { useI18n } from 'vue-i18n'
 
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
-import { formatDateTime } from '../../helpers/dateFormat'
+import { formatMediumDateTime } from '../../helpers/dateFormat'
 import store from '../../store'
 import FtButton from '../FtButton/FtButton.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
@@ -209,14 +209,7 @@ function versionLabel(index) {
 }
 
 function formatDate(cachedAt) {
-  return formatDateTime(
-    cachedAt,
-    locale.value,
-    dateFormat.value,
-    { dateStyle: 'medium' },
-    { timeStyle: 'short' },
-    timeFormat.value
-  )
+  return formatMediumDateTime(cachedAt, locale.value, dateFormat.value, timeFormat.value)
 }
 
 function dateTime(cachedAt) {

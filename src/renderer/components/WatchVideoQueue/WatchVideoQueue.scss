@@ -45,25 +45,14 @@
   font-size: 13px;
 }
 
-.queueReorderInstructions,
-.queueReorderStatus {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .queueHeaderAction {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   border: 0;
   background: transparent;
-  color: var(--link-color);
+  color: inherit;
   cursor: pointer;
   font: inherit;
 }
@@ -75,12 +64,10 @@
   gap: 8px;
 
   .queueHeaderAction {
-    justify-content: center;
     inline-size: 40px;
     block-size: 40px;
     padding: 0;
     border-radius: 50%;
-    color: inherit;
     font-size: 20px;
     transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 
@@ -103,11 +90,8 @@
 .queueItems {
   max-block-size: var(--panel-resize-size, 496px);
   overflow-anchor: none;
-  margin: 0;
-  padding: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  list-style: none;
 }
 
 .queueItem {
@@ -299,7 +283,6 @@
     min-block-size: 36px;
     padding: 6px;
     border-radius: var(--shape-corner-small);
-    color: inherit;
     font-size: 13px;
     white-space: nowrap;
 
@@ -307,10 +290,6 @@
     &:focus-visible {
       background-color: rgb(255 255 255 / 20%);
     }
-  }
-
-  .saveQueue {
-    justify-content: center;
   }
 
   /* Without the clear label, both actions match the close button. */
@@ -414,10 +393,6 @@
   .queueHeaderAction {
     min-inline-size: var(--phone-touch-target, 48px);
     min-block-size: var(--phone-touch-target, 48px);
-  }
-
-  .saveQueue {
-    justify-content: center;
   }
 }
 

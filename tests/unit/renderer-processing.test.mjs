@@ -374,7 +374,7 @@ test('foreground feeds fall back to local parsing if the utility process fails',
     process: { env: { IS_ELECTRON: true } },
     console: { error() {}, warn() {} },
     window: { ftElectron: { subscriptionAutoRefresh: { processFeed: async () => { throw new Error('Process exited') } } } },
-    createInnertube: async () => ({ session: { lang: 'de' }, actions: { execute: async () => ({ data }) } }),
+    createInnertube: async () => ({ session: { lang: 'de', http: { fetch: async () => Response.json(data) } }, actions: { execute: async () => ({ data }) } }),
     shouldHideMembersOnlyContent: isMembersOnly => isMembersOnly,
     runBackgroundJob: executeBackgroundJob,
   })

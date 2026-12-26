@@ -51,7 +51,6 @@ export function useChapterThumbnails({ props, emit, hasLoaded, getPlayer, chapte
     }
 
     const activePlayer = getPlayer()
-    const videoId = props.videoId
 
     if (!activePlayer || activePlayer.getImageTracks().length === 0) {
       return
@@ -105,7 +104,7 @@ export function useChapterThumbnails({ props, emit, hasLoaded, getPlayer, chapte
       }
     }))
 
-    if (loadGeneration === chapterThumbnailLoadGeneration && getPlayer() === activePlayer && props.videoId === videoId) {
+    if (loadGeneration === chapterThumbnailLoadGeneration && getPlayer() === activePlayer) {
       chapterThumbnails.value = thumbnails
     }
   }
@@ -113,8 +112,7 @@ export function useChapterThumbnails({ props, emit, hasLoaded, getPlayer, chapte
   return {
     chapterThumbnails,
     setChapterThumbnailsWanted: value => { chapterThumbnailsWanted = value },
-    getChapterThumbnailLoadGeneration: () => chapterThumbnailLoadGeneration,
-    setChapterThumbnailLoadGeneration: value => { chapterThumbnailLoadGeneration = value },
+    cancelChapterThumbnailLoad: () => { chapterThumbnailLoadGeneration++ },
     loadChapterThumbnails,
   }
 }

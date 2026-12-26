@@ -22,9 +22,10 @@ const context = {
   drcEnabled: false,
   enableVoiceBoost: false,
   bandwidthEstimate: 2000000,
-  playbackRate: 1.5,
   width: 640,
-  height: 360
+  height: 360,
+  getBufferedAheadSeconds: () => 0,
+  getPlaybackRate: () => 1.5
 }
 const sabrData = { url: 'https://example.test/sabr', scheme: 'sabr1', poToken: '', ustreamerConfig: '', clientInfo: {} }
 const request = uri => ({ uris: [uri], retryParameters: { timeout: 1000 } })

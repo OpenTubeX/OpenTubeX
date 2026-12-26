@@ -45,7 +45,6 @@
               <span>
                 <FtIcon
                   :icon="PLATFORM_ICONS[platform.id]"
-                  aria-hidden="true"
                 />
                 {{ platform.name }}
               </span>
@@ -88,7 +87,6 @@
             v-for="tab in platform.channelTabs"
             :id="`${panelId}-${tab}`"
             :key="tab"
-            :ref="element => setTabRef(tab, element)"
             class="tab"
             role="tab"
             :aria-selected="currentTab === tab"
@@ -97,7 +95,7 @@
             :data-channel-tab="tab"
             @click="changeTab(tab)"
             @keydown.space.enter.prevent="changeTab(tab)"
-            @keydown.left.right="focusNextTab(tab, $event)"
+            @keydown.left.right="selectAdjacentTab"
           >
             <FtIcon
               :icon="TAB_ICONS[tab]"
@@ -139,7 +137,6 @@
           <!-- Remounts per tab, so each tab's results fade in like YouTube channel tabs -->
           <PlatformResultList
             :key="currentTab"
-            appear
             :results="page.results"
             :channel="channel"
           />
@@ -150,17 +147,7 @@
             :loading="page.loading"
             :paused="page.error"
             @load-next-page="loadMore"
-          >
-            <div
-              class="getNextPage"
-              role="button"
-              tabindex="0"
-              @click="loadMore"
-              @keydown.enter.space.prevent="loadMore"
-            >
-              <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
-            </div>
-          </FtAutoLoadNextPageWrapper>
+          />
         </template>
       </FtCard>
     </template>
@@ -190,8 +177,10 @@ import { forgetChannel, getRecentChannel, rememberChannel, startChannelLoad } fr
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { formatSubscriberCount, openExternalLink } from '../../helpers/utils'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 import { useTabAvatar, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
-import { getPlatform, getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/index'
+import { getPlatform } from '../../../platforms/index'
+import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { appendPlatformResults } from '../../../platforms/results'
 
 const TAB_ICONS = {
@@ -365,34 +354,6 @@ function changeTab(tab) {
   loadPage(tab)
   // Back and reload return to the tab
   if (route.query.tab !== tab) router.replace({ query: { ...route.query, tab }, state: { preserveScroll: true } })
-}
-
-/** @type {Map<string, HTMLElement>} */
-const tabRefs = new Map()
-
-/**
- * @param {string} tab
- * @param {unknown} element
- */
-function setTabRef(tab, element) {
-  if (element instanceof HTMLElement) tabRefs.set(tab, element)
-  else tabRefs.delete(tab)
-}
-
-/**
- * @param {string} tab
- * @param {KeyboardEvent} event
- */
-function focusNextTab(tab, event) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
-  event.preventDefault()
-  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-  const tabs = platform.value.channelTabs
-  const index = tabs.indexOf(tab)
-  const next = tabs[(index + (back ? tabs.length - 1 : 1)) % tabs.length]
-  changeTab(next)
-  tabRefs.get(next)?.focus()
 }
 
 // Reloading the tab, also by pulling down, loads the channel again, and

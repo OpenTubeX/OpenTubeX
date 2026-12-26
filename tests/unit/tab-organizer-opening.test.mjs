@@ -33,7 +33,7 @@ async function createOrganizer () {
     getters: {
       getShowTabPreviews: true, getPresentedTab: tab, getActiveTabId: 'active', getTabs: [tab]
     }
-  }, { value: null })
+  }, { pageSwipe: ref(null), organizerSwipeActive: ref(false), organizerPrewarming: ref(false) }, Promise.resolve(), { isTabLoading: () => false }, () => [])
   const { bindings: { openSwitcher, organizerSwipe } } = await mountPhoneTabSwitcher({
     open,
     getViewportHeight: () => 800,

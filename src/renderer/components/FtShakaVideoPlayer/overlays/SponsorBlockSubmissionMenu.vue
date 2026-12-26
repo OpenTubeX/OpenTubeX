@@ -36,13 +36,7 @@
           :key="segment.id"
           class="sponsorBlockDraftSegment"
         >
-          <div
-            class="sponsorBlockDraftTimes"
-            :class="{
-              editing: isSponsorBlockDraftEditing(segment.id),
-              viewing: !isSponsorBlockDraftEditing(segment.id)
-            }"
-          >
+          <div class="sponsorBlockDraftTimes">
             <span
               v-if="isSponsorBlockFullVideoSegment(segment)"
               class="sponsorBlockDraftTimeText"
@@ -114,7 +108,6 @@
           </div>
           <FtSelect
             class="sponsorBlockDraftCategory"
-            variant="outlined"
             :placeholder="$t('Video.Player.SponsorBlock.CategoryLabel')"
             :value="sponsorBlockDraftEditValues[segment.id]?.category ?? segment.category"
             :select-names="sponsorBlockSubmissionCategoryNames"
@@ -126,7 +119,6 @@
           <FtSelect
             v-if="!isSponsorBlockPointSegment(segment)"
             class="sponsorBlockDraftCategory"
-            variant="outlined"
             :placeholder="$t('Video.Player.SponsorBlock.ActionTypeLabel')"
             :value="sponsorBlockDraftEditValues[segment.id]?.actionType ?? segment.actionType"
             :select-names="getSponsorBlockActionTypeSelectNames(sponsorBlockDraftEditValues[segment.id]?.category ?? segment.category)"
@@ -142,7 +134,6 @@
             >
               <ft-icon
                 :icon="['fas', 'trash']"
-                aria-hidden="true"
               />
               {{ $t('Delete') }}
             </button>
@@ -154,7 +145,6 @@
             >
               <ft-icon
                 :icon="['fas', 'play']"
-                aria-hidden="true"
               />
               {{ $t('Video.Player.SponsorBlock.PreviewSegment') }}
             </button>
@@ -165,7 +155,6 @@
             >
               <ft-icon
                 :icon="['fas', 'magnifying-glass']"
-                aria-hidden="true"
               />
               {{ $t('Video.Player.SponsorBlock.InspectSegment') }}
             </button>
@@ -177,7 +166,6 @@
             >
               <ft-icon
                 :icon="['fas', 'forward-step']"
-                aria-hidden="true"
               />
               {{ $t('Video.Player.SponsorBlock.EndActionLabel') }}
             </button>
@@ -187,7 +175,6 @@
             >
               <ft-icon
                 :icon="['fas', isSponsorBlockDraftEditing(segment.id) ? 'check' : 'pencil']"
-                aria-hidden="true"
               />
               {{
                 isSponsorBlockDraftEditing(segment.id)
@@ -205,7 +192,6 @@
         >
           <ft-icon
             :icon="['fas', 'book-open']"
-            aria-hidden="true"
           />
           {{ $t('Video.Player.SponsorBlock.Guidelines') }}
         </button>
@@ -216,7 +202,6 @@
         >
           <ft-icon
             :icon="['fas', 'share-nodes']"
-            aria-hidden="true"
           />
           {{ $t('Video.Player.SponsorBlock.SubmitSegments') }}
         </button>

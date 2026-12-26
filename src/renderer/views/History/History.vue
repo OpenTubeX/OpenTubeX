@@ -102,59 +102,13 @@
           />
         </template>
       </FtLibraryHeader>
-      <section
+      <MetadataRepairStatus
         v-if="historyRepairState.started"
-        class="repairStatus"
-        :aria-label="t('History.Repair')"
-      >
-        <div class="repairStatusHeader">
-          <h3
-            class="repairStatusTitle"
-            aria-live="polite"
-          >
-            <FtIcon
-              :icon="['fas', 'wrench']"
-              aria-hidden="true"
-            />
-            {{ repairPhaseLabel }}
-          </h3>
-          <FtButton
-            v-if="historyRepairState.running"
-            ref="repairCancel"
-            class="historyActionButton"
-            :label="t('Cancel')"
-            :icon="['fas', 'xmark']"
-            @click="cancelHistoryRepair"
-          />
-          <FtButton
-            v-else
-            ref="repairClose"
-            class="historyActionButton"
-            :label="t('Close')"
-            :icon="['fas', 'xmark']"
-            @click="closeHistoryRepairStatus"
-          />
-        </div>
-        <p
-          class="repairCounts"
-          role="status"
-        >
-          {{ t('History.Repair Progress', historyRepairState) }}
-        </p>
-        <progress
-          class="repairProgress"
-          :max="historyRepairState.total || 1"
-          :value="repairProgressValue"
-          :aria-label="t('History.Repair Progress', historyRepairState)"
-        />
-        <p
-          v-if="historyRepairState.error"
-          class="repairError"
-          role="alert"
-        >
-          {{ historyRepairState.error }}
-        </p>
-      </section>
+        ref="repairStatus"
+        :state="historyRepairState"
+        :label="t('History.Repair')"
+        @close="closeHistoryRepairStatus"
+      />
       <section
         v-if="historyCacheSorted.length > 0"
         v-show="showFilters"
@@ -299,7 +253,6 @@
             <FtIcon
               :icon="['fas', 'wrench']"
               class="headingIcon"
-              aria-hidden="true"
             />
             {{ t('History.Repair') }}
           </h2>
@@ -438,6 +391,7 @@ import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtPrompt from '../../components/FtPrompt/FtPrompt.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import MetadataRepairStatus from '../../components/MetadataRepairStatus.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../store'
@@ -446,7 +400,7 @@ import { needsHistoryRepair } from '../../../historyRepair'
 import { filterBySearchAsync, VIDEO_SEARCH_FIELDS } from '../../helpers/localSearch'
 import { filterHistoryByDateAndChannel, getHistoryChannels, parseHistoryDate } from '../../helpers/historyBrowse'
 import { canMarkHistoryEntryAsWatched } from '../../helpers/history'
-import { historyRepairState, metadataRepairBusy, repairCookiesConfigured, startHistoryRepair, cancelHistoryRepair } from '../../helpers/historyRepair'
+import { historyRepairState, metadataRepairBusy, repairCookiesConfigured, startHistoryRepair } from '../../helpers/historyRepair'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { debounce, showToast } from '../../helpers/utils'
 import { tabForegroundKey, useTabContext } from '../../tabs/TabContext'
@@ -493,40 +447,21 @@ watch(showRepairPrompt, open => {
   if (open) repairOptions.value = []
 })
 const repairAction = useTemplateRef('repairAction')
-const repairCancel = useTemplateRef('repairCancel')
-const repairClose = useTemplateRef('repairClose')
+const repairStatus = useTemplateRef('repairStatus')
 const showMarkAllPrompt = ref(false)
 const showHistoryCleanupPrompt = ref(false)
-
-const repairPhaseLabel = computed(() => ({
-  checking: t('History.Repair Checking'),
-  waiting: t('History.Repair Waiting'),
-  retrying: t('History.Repair Retrying'),
-  finished: t('History.Repair Finished'),
-  stopped: t('History.Repair Stopped')
-})[historyRepairState.phase])
-
-const repairProgressValue = computed(() => historyRepairState.running && historyRepairState.phase !== 'checking'
-  ? undefined
-  : historyRepairState.checked)
 
 function beginHistoryRepair() {
   if (metadataRepairBusy.value) return
   showRepairPrompt.value = false
   startHistoryRepair({ useCookies: repairUseCookies.value })
-  nextTick(() => repairCancel.value?.$el.focus({ preventScroll: true }))
+  nextTick(() => repairStatus.value?.focus())
 }
 
 function closeHistoryRepairStatus() {
   historyRepairState.started = false
   nextTick(() => (repairAction.value?.$el ?? historyHeading.value)?.focus({ preventScroll: true }))
 }
-
-watch(() => historyRepairState.running, running => {
-  if (!running && document.activeElement === repairCancel.value?.$el) {
-    nextTick(() => repairClose.value?.$el.focus({ preventScroll: true }))
-  }
-})
 
 watch(() => historyRepairState.phase, clampHistoryScroll)
 watch(showFilters, clampHistoryScroll)

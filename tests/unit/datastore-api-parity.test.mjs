@@ -96,19 +96,6 @@ const recorded = {
       calls: [],
       reply: undefined,
     }],
-    delete: [{
-      name: 'resets a setting the renderer may write',
-      args: ['contextMenuSearchEngines'],
-      context: { canRendererWriteSetting: () => true },
-      calls: [['delete', ['contextMenuSearchEngines']], ['onSettingDeleted', ['contextMenuSearchEngines']]],
-      reply: null,
-    }, {
-      name: 'refuses a setting the renderer may not write',
-      args: ['backupFolder'],
-      context: { canRendererWriteSetting: () => false },
-      calls: [],
-      reply: null,
-    }],
   },
 
   history: {
@@ -619,14 +606,13 @@ async function dispatch(api, method, recordedCase, log = { calls: [], broadcasts
   }
   const store = new Proxy({}, { get: (_, name) => record(name, recordedCase.store?.[name]) })
   const context = Object.fromEntries(Object.entries(recordedCase.context ?? {}).map(([name, implementation]) => (
-    [name, name === 'canRendererWriteSetting' || name === 'getPlayingVideoIds' ? implementation : record(name, implementation)]
+    [name, name === 'getPlayingVideoIds' ? implementation : record(name, implementation)]
   )))
   const reply = await dispatchDatastoreAction(api, api.methods[method].action ?? method, 'data' in recordedCase ? recordedCase.data : recordedCase.args, {
     store,
     scope: recordedCase.scope ?? null,
     broadcast: message => broadcasts.push(structuredClone(message)),
     syncSeenMarkChanges: (...args) => seenMarks.push(args),
-    onSettingDeleted: record('onSettingDeleted'),
     ...context,
   })
   return { reply, calls, broadcasts, seenMarks }

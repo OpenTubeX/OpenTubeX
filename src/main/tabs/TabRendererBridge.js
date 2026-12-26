@@ -75,5 +75,3 @@ export class TabRendererBridge {
     }
   }
 }
-
-export default TabRendererBridge

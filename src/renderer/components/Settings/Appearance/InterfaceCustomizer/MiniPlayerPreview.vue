@@ -22,19 +22,11 @@
         v-if="layout === 'desktop'"
         class="previewFloating"
       >
-        <div
-          class="previewVideo"
-          aria-hidden="true"
-        >
-          <span class="previewVideoSun" />
-          <span class="previewVideoHill" />
-          <span class="previewVideoHill back" />
-        </div>
+        <PreviewVideo />
         <span class="previewHandle" />
         <span class="previewSurface previewReturn">
           <FtIcon
             :icon="['fas', 'angle-up']"
-            aria-hidden="true"
           />
         </span>
         <span
@@ -56,7 +48,6 @@
             >
               <FtIcon
                 :icon="['fas', 'volume-high']"
-                aria-hidden="true"
               />
             </span>
             <span
@@ -69,7 +60,6 @@
             >
               <FtIcon
                 :icon="button.id === 'playPause' ? ['fas', 'pause'] : button.icon"
-                aria-hidden="true"
               />
             </span>
           </div>
@@ -83,14 +73,7 @@
         :style="{ '--preview-buttons': buttons.length }"
       >
         <span class="previewBarProgress" />
-        <div
-          class="previewVideo previewBarThumbnail"
-          aria-hidden="true"
-        >
-          <span class="previewVideoSun" />
-          <span class="previewVideoHill" />
-          <span class="previewVideoHill back" />
-        </div>
+        <PreviewVideo class="previewBarThumbnail" />
         <div
           v-if="controls.includes('title')"
           class="previewBarDetails"
@@ -109,7 +92,6 @@
           >
             <FtIcon
               :icon="button.id === 'playPause' ? ['fas', 'pause'] : button.icon"
-              aria-hidden="true"
             />
           </span>
         </div>
@@ -132,6 +114,8 @@
 import { FtIcon } from '@opentubex/icons'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+
+import PreviewVideo from './PreviewVideo.vue'
 
 import store from '../../../../store/index'
 import { getMiniPlayerButtons, MINI_PLAYER_BUTTON_DEFINITIONS, phoneMiniPlayerFitsOneRow } from '../../../../helpers/miniPlayerControls'
@@ -166,5 +150,5 @@ const floatingGroups = computed(() => {
 const singleRow = computed(() => phoneMiniPlayerFitsOneRow(controls.value))
 </script>
 
-<style scoped src="./previewVideo.css" />
+<style scoped src="./previewCards.css" />
 <style scoped src="./MiniPlayerPreview.css" />

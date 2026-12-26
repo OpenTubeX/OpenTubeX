@@ -7,38 +7,24 @@
       {{ t('Settings.Channel Settings.Channel Settings Description') }}
     </p>
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSwitchRow
+        setting="enableChannelSettings"
         :title="t('Settings.Channel Settings.Enable Channel Playback Settings')"
         :icon="['fas', 'users']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Channel Settings.Enable Channel Playback Settings')"
-          hide-label
-          :default-value="settings.enableChannelSettings"
-          setting-key="enableChannelSettings"
-          @change="value => updateSetting('enableChannelSettings', value)"
-        />
-      </FtSettingsRow>
+      />
     </div>
     <template v-if="settings.enableChannelSettings">
       <h4 class="groupTitle">
         {{ t('Settings.Channel Settings.Auto Save Changes') }}
       </h4>
       <div class="settingsRows">
-        <FtSettingsRow
+        <FtSettingSwitchRow
           v-for="preference in PREFERENCES"
           :key="preference.type"
+          :setting="preference.autoUpdateKey"
           :title="preferenceLabels[preference.type]"
           :icon="PREFERENCE_ICONS[preference.type]"
-        >
-          <FtToggleSwitch
-            :label="preferenceLabels[preference.type]"
-            hide-label
-            :default-value="settings[preference.autoUpdateKey]"
-            :setting-key="preference.autoUpdateKey"
-            @change="value => updateSetting(preference.autoUpdateKey, value)"
-          />
-        </FtSettingsRow>
+        />
       </div>
     </template>
     <FtFlexBox>
@@ -177,7 +163,6 @@
                     ><FtIcon
                       class="channelPlatformIcon"
                       :icon="channel.platform.icon"
-                      aria-hidden="true"
                     />{{ channel.platform.name }}</span>
                   </p>
                 </component>
@@ -287,6 +272,7 @@
         :label="t('Settings.Channel Settings.Add Subscribed Channel')"
         theme="readable-width"
         fixed-layout
+        initial-focus=".addSubscribedChannelSearch .ft-input"
         @click="closeAddChannelPrompt"
       >
         <template #label="{ labelId }">
@@ -298,7 +284,6 @@
               {{ t('Settings.Channel Settings.Add Subscribed Channel') }}
             </h2>
             <FtInput
-              ref="addChannelSearch"
               class="addSubscribedChannelSearch"
               input-type="search"
               :label="t('Settings.Channel Settings.Search Channels')"
@@ -362,13 +347,11 @@
                   ><FtIcon
                     class="channelPlatformIcon"
                     :icon="channel.platform.icon"
-                    aria-hidden="true"
                   />{{ channel.platform.name }}</span>
                 </span>
                 <FtIcon
                   class="addSubscribedChannelIcon"
                   :icon="['fas', 'plus']"
-                  aria-hidden="true"
                 />
               </button>
             </li>
@@ -414,6 +397,7 @@ import { Translation, useI18n } from 'vue-i18n'
 import FtButton from '../../FtButton/FtButton.vue'
 import FtAutoLoadNextPageWrapper from '../../FtAutoLoadNextPageWrapper.vue'
 import { useListPagination } from '../../../composables/useListPagination'
+import { RESOLUTION_VALUES, useQualityOptions } from '../../../composables/useQualityOptions'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
@@ -421,7 +405,7 @@ import FtInput from '../../FtInput/FtInput.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
@@ -435,14 +419,13 @@ import {
   getAudioTrackName,
   getCachedChannelInfo,
   parseChannelPreferences,
-  parsePlatformChannelPreferenceKey,
   removeChannelPreference,
   saveChannelPreference,
   updateChannelPreferences
 } from '../../../helpers/channel-preferences'
 import { getPlatformChannelPreferenceKey } from '../../../helpers/platformChannelPreferenceKey'
 import { findFollowedChannel, getFollowedChannels, supportsPlatformFollows } from '../../../helpers/platformFeed'
-import { getPlatformChannelRoute, getPlatformName, PLATFORM_ICONS } from '../../../../platforms/routes'
+import { getPlatformChannelRoute, getPlatformName, parsePlatformChannelKey, PLATFORM_ICONS } from '../../../../platforms/routes'
 import { readFileWithPicker, showToast } from '../../../helpers/utils'
 import { startProgressBarOperation } from '../../../helpers/progressBar'
 import { resolveChannelId } from '../../../helpers/channels'
@@ -465,7 +448,6 @@ const disableChannelLinks = computed(() => store.getters.getDisableChannelLinks)
 /** Only offer the search field once scanning the list by eye gets tedious */
 const SEARCH_THRESHOLD = 5
 
-const RESOLUTION_VALUES = ['2160', '1440', '1080', '720', '480', '360', '240', '144']
 const QUALITY_VALUES_WITH_AUTO = [...RESOLUTION_VALUES, 'auto']
 
 /**
@@ -475,21 +457,11 @@ const QUALITY_VALUES_WITH_AUTO = [...RESOLUTION_VALUES, 'auto']
  * @returns {boolean}
  */
 function isAutoQualityAvailable(channelId) {
-  return parsePlatformChannelPreferenceKey(channelId) !== null ||
+  return parsePlatformChannelKey(channelId) !== null ||
     playbackEngineSupportsAutoQuality(store.getters.getVideoPlaybackEngine, store.getters.getBuiltInStreams)
 }
 
-const qualityNames = computed(() => [
-  t('Settings.Player Settings.Default Quality.4k'),
-  t('Settings.Player Settings.Default Quality.1440p'),
-  t('Settings.Player Settings.Default Quality.1080p'),
-  t('Settings.Player Settings.Default Quality.720p'),
-  t('Settings.Player Settings.Default Quality.480p'),
-  t('Settings.Player Settings.Default Quality.360p'),
-  t('Settings.Player Settings.Default Quality.240p'),
-  t('Settings.Player Settings.Default Quality.144p')
-])
-
+const { resolutionNames: qualityNames } = useQualityOptions()
 const qualityNamesWithAuto = computed(() => [...qualityNames.value, t('Settings.Player Settings.Default Quality.Auto')])
 
 /** Saved languages that YouTube's list lacks, such as `de-DE`. As a string, it only changes with its content. */
@@ -565,23 +537,12 @@ const showAddChannelPrompt = ref(false)
 const addChannelSearchQuery = ref('')
 const addingSubscribedChannel = ref(false)
 const pendingPreferenceInitializations = new Map()
-const addChannelSearch = useTemplateRef('addChannelSearch')
 const addChannelPrompt = useTemplateRef('addChannelPrompt')
 const addChannelList = useTemplateRef('addChannelList')
 const addChannelScroller = computed(() => addChannelPrompt.value?.contentScroller ?? null)
 
-watch(showAddChannelPrompt, async (open) => {
-  if (!open) {
-    return
-  }
-
-  resetAddChannelPage()
-
-  // FtPrompt assigns its initial focus after mounting. Wait for that pass,
-  // then put keyboard users directly in the channel search.
-  await nextTick()
-  await nextTick()
-  addChannelSearch.value?.focus()
+watch(showAddChannelPrompt, (open) => {
+  if (open) resetAddChannelPage()
 })
 
 /**
@@ -611,7 +572,7 @@ function getPlatformLabel(platformChannel) {
  * @param {string} channelId
  */
 function getKnownChannelInfo(channelId) {
-  const platformChannel = parsePlatformChannelPreferenceKey(channelId)
+  const platformChannel = parsePlatformChannelKey(channelId)
   const followed = platformChannel && findFollowedChannel(platformChannel.platform, platformChannel.id)
   if (followed) return { name: followed.name, thumbnail: followed.avatar ?? '' }
   return getCachedChannelInfo(channelId, subscriptionsById.value)
@@ -623,7 +584,9 @@ const channelListContent = useTemplateRef('channelListContent')
 useScrollClamp(channelListContainer, channelListContent)
 
 watch(showManager, (open) => {
-  if (open) resetChannelPage()
+  if (!open) return
+  resetChannelPage()
+  failedChannelIds.clear()
 })
 
 /**
@@ -631,14 +594,6 @@ watch(showManager, (open) => {
  * @type {import('vue').Ref<Map<string, { name: string, thumbnail: string }>>}
  */
 const fetchedChannels = ref(new Map())
-
-/**
- * @param {string} settingKey
- * @param {boolean} value
- */
-function updateSetting(settingKey, value) {
-  store.dispatch(`update${settingKey[0].toUpperCase()}${settingKey.slice(1)}`, value)
-}
 
 const collator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base' }))
 
@@ -687,7 +642,7 @@ const channelEntries = computed(() => {
     // Read unconditionally, so this recomputes once a fetch fills the channel in
     const fetched = fetchedChannels.value.get(channelId)
     const channel = getKnownChannelInfo(channelId) ?? fetched
-    const platformChannel = parsePlatformChannelPreferenceKey(channelId)
+    const platformChannel = parsePlatformChannelKey(channelId)
 
     const preferences = PREFERENCES
       .filter(({ type }) => values.has(type))
@@ -755,7 +710,6 @@ const visibleAvailableSubscriptions = computed(() => (
 // Mount subscriptions in batches so the picker opens quickly with thousands of them.
 const { page: addChannelPage, hasMore: hasMoreAvailableSubscriptions, displayedItems: displayedAvailableSubscriptions, reset: resetAddChannelPage, loadMore: loadMoreAvailableSubscriptions } = useListPagination(visibleAvailableSubscriptions, {
   pageSize: 50,
-  append: true,
   resetOn: addChannelSearchQuery,
   scrollTarget: addChannelScroller,
   focusItem: index => addChannelList.value?.children[index]?.querySelector('button')?.focus()
@@ -768,7 +722,6 @@ const visibleChannelEntries = computed(() => (
 // Mount editors in batches so large saved channel lists open quickly.
 const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedChannelEntries, reset: resetChannelPage, restoreScroll: restoreChannelScroll, loadMore: loadMoreChannels } = useListPagination(visibleChannelEntries, {
   pageSize: channelsPerPage,
-  append: true,
   resetOn: searchQuery,
   scrollTarget: channelListContainer,
   focusItem: index => channelListContent.value?.querySelectorAll('.channelEntry')[index]?.querySelector('.channelLink')?.focus()
@@ -829,10 +782,6 @@ async function fetchMissingChannels() {
     fetchingMissingChannels = false
   }
 }
-
-watch(showManager, isManagerOpen => {
-  if (isManagerOpen) failedChannelIds.clear()
-})
 
 watch([showManager, channelEntries], ([isManagerOpen]) => {
   if (isManagerOpen) {
@@ -1076,4 +1025,5 @@ async function importChannelPlaybackSpeeds() {
 // #endregion channel playback speeds
 </script>
 
+<style scoped src="../manageButton.css" />
 <style scoped src="./ChannelSettings.css" />

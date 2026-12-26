@@ -4,7 +4,7 @@ import { getPlatformFetch } from './platformFetch'
 import { ORIGINAL_AUDIO } from './player/defaultAudioTrack'
 import { showToast } from './utils'
 import { supportsYtDlp } from './ytDlpCapabilities'
-import { isKnownPlatform } from '../../platforms/routes'
+import { parsePlatformChannelKey } from '../../platforms/routes'
 
 const checkYoutubeChannelId = id => /^UC[\w-]{22}$/.test(id)
 const findChannelTagInfo = (id, backendOptions) =>
@@ -99,19 +99,6 @@ export function autoSaveChannelPreference(store, channelKey, type, value) {
   if (store.getters.getEnableChannelSettings && store.getters[getterName(autoUpdateKey)]) {
     saveChannelPreference(store, channelKey, type, value)
   }
-}
-
-/**
- * YouTube channel IDs never contain a colon, so only platform keys split.
- * @param {string} key
- * @returns {{ platform: string, id: string } | null}
- */
-export function parsePlatformChannelPreferenceKey(key) {
-  const separator = key.indexOf(':')
-  if (separator === -1) return null
-  const platform = key.slice(0, separator)
-  const id = key.slice(separator + 1)
-  return isKnownPlatform(platform) && id ? { platform, id } : null
 }
 
 /**
@@ -253,10 +240,7 @@ const resolvedChannels = new Map()
 function cacheResolvedChannel(channelId, info) {
   resolvedChannels.delete(channelId)
   resolvedChannels.set(channelId, info)
-  if (resolvedChannels.size > RESOLVED_CHANNELS_LIMIT) {
-    const oldestKey = resolvedChannels.keys().next().value
-    if (oldestKey !== undefined) resolvedChannels.delete(oldestKey)
-  }
+  if (resolvedChannels.size > RESOLVED_CHANNELS_LIMIT) resolvedChannels.delete(resolvedChannels.keys().next().value)
 }
 
 /**
@@ -320,7 +304,7 @@ export function rememberChannelInfo(channelId, info) {
  * @returns {Promise<ChannelInfo | null>} `null` when the channel couldn't be resolved
  */
 export async function fetchChannelInfo(channelId, backendOptions, { throttle = false, isWanted = () => true } = {}) {
-  const platformChannel = parsePlatformChannelPreferenceKey(channelId)
+  const platformChannel = parsePlatformChannelKey(channelId)
   // Another backend can find a channel that this one misses
   const lookupKey = platformChannel ? channelId : `${channelId} ${backendOptions.preference} ${backendOptions.fallback}`
 

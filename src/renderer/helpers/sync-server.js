@@ -22,26 +22,11 @@ import {
   SyncServerTabRevocationPendingError,
   SyncServerError,
   SyncServerUnsupportedError,
-  SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
-  SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
-  SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
-  SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
-  SYNC_SIGN_IN_SAVE_FAILED_MESSAGE,
-  SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
   SYNC_SERVER_TIMEOUT_MESSAGE,
   SYNC_SUBSCRIPTIONS_CHANGED_MESSAGE,
   SYNC_PROFILES_CHANGED_MESSAGE,
   SYNC_PLAYLIST_CHANGED_MESSAGE,
   SYNC_HISTORY_CHANGED_MESSAGE,
-  isAccountDeletedError,
-  localizeSyncErrorMessage,
-  expiredSyncSession,
-  isExpiredSessionReauthentication,
-  isUnfinishedSyncDisconnect,
-  UNFINISHED_DISCONNECT_SETTINGS,
-  isServerBusyError,
-  isSessionExpiredError,
-  isUnknownWriteOutcome,
   serverBusyRetryAfterMs,
   syncServerResponseErrorMessage,
 } from './sync-server-errors'
@@ -118,29 +103,6 @@ function syncServerFetch(input, init, timeoutMs) {
         headers: applySyncServerUserAgent(Object.fromEntries(new Headers(init.headers))),
       })
     : fetch(input, init)
-}
-
-export {
-  SyncServerDataLossError,
-  SyncServerCancelledError,
-  SyncServerTabRevocationPendingError,
-  SyncServerError,
-  SyncServerUnsupportedError,
-  SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
-  SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
-  SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
-  SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
-  SYNC_SIGN_IN_SAVE_FAILED_MESSAGE,
-  SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
-  isAccountDeletedError,
-  localizeSyncErrorMessage,
-  expiredSyncSession,
-  isExpiredSessionReauthentication,
-  isUnfinishedSyncDisconnect,
-  UNFINISHED_DISCONNECT_SETTINGS,
-  isServerBusyError,
-  isSessionExpiredError,
-  isUnknownWriteOutcome,
 }
 
 /** A new name for an upload, see `putEncryptedSyncCollection` */
@@ -312,14 +274,11 @@ export class SyncServerClient {
   async getPrivacyPolicyUrl() {
     const { privacy_policy_url: value } = await this.getServerInfo()
     if (typeof value !== 'string') return null
-    try {
-      const url = new URL(value)
-      return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password
-        ? url.href
-        : null
-    } catch {
-      return null
-    }
+    const url = URL.parse(value)
+    if (!url) return null
+    return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password
+      ? url.href
+      : null
   }
 
   /**
@@ -444,9 +403,8 @@ export class SyncServerClient {
     })
   }
 
-  getEncryptedSyncManifest({ playbackSpeedsInSettings = false } = {}) {
-    const query = playbackSpeedsInSettings ? '?playback_speeds_in_settings=true' : ''
-    return this.request(`/v1/encrypted_sync${query}`, { timeoutMs: MAX_ENCRYPTED_SYNC_TIMEOUT_MS })
+  getEncryptedSyncManifest() {
+    return this.request('/v1/encrypted_sync', { timeoutMs: MAX_ENCRYPTED_SYNC_TIMEOUT_MS })
   }
 
   /**
@@ -463,10 +421,6 @@ export class SyncServerClient {
       `/v1/encrypted_sync/${encodeURIComponent(collection)}${query}`,
       { timeoutMs: MAX_ENCRYPTED_SYNC_TIMEOUT_MS }
     )
-  }
-
-  getLegacyEncryptedSync() {
-    return this.request('/v1/encrypted_sync/legacy', { timeoutMs: MAX_ENCRYPTED_SYNC_TIMEOUT_MS })
   }
 
   /**
@@ -577,10 +531,7 @@ export class SyncServerClient {
       method: 'POST',
       body: { redirect_url: redirectUrl, state },
     })
-    let url = null
-    try {
-      url = new URL(response?.authorization_url)
-    } catch {}
+    const url = URL.parse(response?.authorization_url)
     if (url?.protocol !== 'https:' && url?.protocol !== 'http:') {
       throw new SyncServerError('The sync server returned an invalid sign-in URL')
     }
@@ -759,7 +710,7 @@ export class SyncServerClient {
       history.push(...entries)
       // An empty page ends paging even if the server ignored the requested
       // size, so a misreported capability cannot keep this loop running.
-      if (entries.length === 0 || entries.length < pageSize) {
+      if (entries.length < pageSize) {
         return history
       }
     }
@@ -1172,13 +1123,12 @@ async function mergeSubscriptions(client, store, previousIds, options) {
   const mergedSubscriptions = Array.from(mergedIds).map(id => {
     return localById.get(id) ?? channelToLocal(remoteById.get(id))
   })
-  const mergedIdSet = new Set(mergedIds)
 
   let mainProfileSaved = false
   for (const profile of scopeProfiles) {
     const subscriptions = profile._id === mainProfile._id
       ? mergedSubscriptions
-      : profile.subscriptions.filter(channel => mergedIdSet.has(channel.id))
+      : profile.subscriptions.filter(channel => mergedIds.has(channel.id))
 
     if (!metadataEquals(profile.subscriptions, subscriptions)) {
       const saved = await store.dispatch('updateProfileSubscriptionsFromSync', {
@@ -1188,7 +1138,7 @@ async function mergeSubscriptions(client, store, previousIds, options) {
       })
       if (!saved) {
         // Once the main profile holds the merge, both sides agree on it.
-        return { baseline: Array.from(mainProfileSaved ? mergedIds : localById.keys()), remoteIds: Array.from(remoteById.keys()) }
+        return { baseline: Array.from(mainProfileSaved ? mergedIds : localById.keys()) }
       }
     }
     if (profile._id === mainProfile._id) {
@@ -1199,7 +1149,7 @@ async function mergeSubscriptions(client, store, previousIds, options) {
     }
   }
 
-  return { mergedIds: Array.from(mergedIds), remoteIds: Array.from(remoteById.keys()) }
+  return { mergedIds: Array.from(mergedIds) }
 }
 
 // Merges the bookmarks of the profile whose data the store shows: a separate
@@ -1705,6 +1655,18 @@ function remoteProfileMetadata(group, fallback = {}) {
 
 const PROFILES_CHANGED = Symbol('profiles changed')
 
+/** Like `syncDeletions.confirm`, the new decision replaces an earlier one to keep an item. */
+function confirmDeletions(options, list, ids) {
+  const { confirmed = [], kept = [] } = options.deletions?.[list] ?? {}
+  return {
+    ...options,
+    deletions: {
+      ...options.deletions,
+      [list]: { confirmed: [...confirmed, ...ids], kept: kept.filter(id => !ids.includes(id)) },
+    },
+  }
+}
+
 // A profile edited, added, or deleted here while the server responds would be
 // overwritten or recreated, so merge again. For profiles the attempt did not
 // save, the retry keeps the baseline, so their remote changes are not mistaken
@@ -1730,19 +1692,7 @@ export async function syncProfiles(client, store, previous = {}, options = {}) {
         channels: profile.subscriptions.map(channel => channel.id),
       }
     }
-    const deletedIds = new Set(deleted.map(profile => profile._id))
-    const decision = retryOptions.deletions?.profiles
-    retryOptions = {
-      ...retryOptions,
-      deletions: {
-        ...retryOptions.deletions,
-        // Like syncDeletions.confirm, the new decision replaces an earlier one to keep it
-        profiles: {
-          confirmed: [...(decision?.confirmed ?? []), ...deletedIds],
-          kept: (decision?.kept ?? []).filter(id => !deletedIds.has(id)),
-        },
-      },
-    }
+    retryOptions = confirmDeletions(retryOptions, 'profiles', deleted.map(profile => profile._id))
   }
   throw new Error(SYNC_PROFILES_CHANGED_MESSAGE)
 }
@@ -1948,17 +1898,7 @@ export async function syncSeparateProfiles(client, store, previous = {}, options
     const remaining = new Set(store.state.profiles.profileList.map(profile => profile._id))
     const deletedIds = [...new Set([...read, ...Object.keys(saved)])].filter(id => !remaining.has(id) && Object.hasOwn(baseline, id))
     if (deletedIds.length === 0) continue
-    const decision = retryOptions.deletions?.separateProfiles
-    retryOptions = {
-      ...retryOptions,
-      deletions: {
-        ...retryOptions.deletions,
-        separateProfiles: {
-          confirmed: [...(decision?.confirmed ?? []), ...deletedIds],
-          kept: (decision?.kept ?? []).filter(id => !deletedIds.includes(id)),
-        },
-      },
-    }
+    retryOptions = confirmDeletions(retryOptions, 'separateProfiles', deletedIds)
   }
   throw new Error(SYNC_PROFILES_CHANGED_MESSAGE)
 }

@@ -193,18 +193,13 @@ const allVisibleSelected = computed(() => {
 const channelGrid = useTemplateRef('channelGrid')
 const { page: subscriptionPage, displayedItems: displayedSubscriptions, hasMore: hasMoreSubscriptions, loadMore: loadMoreSubscriptions } = useListPagination(visibleSubscriptions, {
   pageSize: 100,
-  append: true,
   resetOn: () => props.query,
   scrollTarget: useTemplateRef('channelScroller'),
   focusItem: index => channelGrid.value?.$el.querySelectorAll('.bubblePadding')[index]?.focus()
 })
 
-watch(() => props.profile, (profile, oldProfile) => {
+watch(() => props.profile, () => {
   loadSubscriptions()
-  if (profile._id !== oldProfile._id) {
-    selectNone()
-    return
-  }
   // Feed refreshes update channel names and thumbnails, so only drop channels that are gone
   const channelIds = new Set(subscriptions.value.map(channel => channel.id))
   selected.forEach(channelId => {

@@ -2,7 +2,7 @@
   --command-palette-backdrop-color: rgb(0 0 0 / 68%);
 
   align-items: flex-start;
-  animation: command-palette-backdrop-enter var(--motion-fast-effects);
+  animation: prompt-backdrop-enter var(--motion-fast-effects);
   backdrop-filter: var(--modal-backdrop-blur);
   block-size: 100%;
   box-sizing: border-box;
@@ -26,7 +26,7 @@
   inset: 0;
   z-index: -1;
   background-color: var(--command-palette-backdrop-color);
-  animation: command-palette-dim-enter var(--motion-fast-effects);
+  animation: prompt-dim-enter var(--motion-fast-effects);
   pointer-events: none;
 }
 
@@ -274,37 +274,6 @@ kbd {
   gap: 4px;
 }
 
-.visuallyHidden {
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
-}
-
-/* Fades the dim layer and animates the blur rather than the backdrop's
-   opacity, like FtPrompt. */
-@keyframes command-palette-backdrop-enter {
-  from {
-    backdrop-filter: var(--modal-backdrop-enter-filter, blur(0));
-  }
-
-  to {
-    backdrop-filter: var(--modal-backdrop-blur);
-  }
-}
-
-@keyframes command-palette-dim-enter {
-  from {
-    opacity: var(--modal-backdrop-enter-opacity, 0);
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
 /* Spring curves exceed 1, which only clamps opacity. */
 @keyframes command-palette-enter {
   from {
@@ -314,36 +283,16 @@ kbd {
 }
 
 .modal-leave-active {
-  animation: command-palette-backdrop-leave var(--motion-fast-effects) forwards;
+  animation: prompt-backdrop-leave var(--motion-fast-effects) forwards;
   pointer-events: none;
 }
 
 .modal-leave-active::before {
-  animation: command-palette-dim-leave var(--motion-fast-effects) forwards;
+  animation: prompt-dim-leave var(--motion-fast-effects) forwards;
 }
 
 .modal-leave-active > .commandPalette {
   animation: command-palette-leave var(--motion-fast-effects) forwards;
-}
-
-@keyframes command-palette-backdrop-leave {
-  from {
-    backdrop-filter: var(--modal-backdrop-blur);
-  }
-
-  to {
-    backdrop-filter: blur(0);
-  }
-}
-
-@keyframes command-palette-dim-leave {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-  }
 }
 
 @keyframes command-palette-leave {

@@ -83,8 +83,6 @@ function listen(event, callback) {
   return () => { handle.then(listener => listener.remove()) }
 }
 
-let removeSettingsProgressListener = null
-
 /** The lookup of creator avatars, which loads the modules of the platforms it asks */
 function loadCreatorAvatarLookup() {
   return import('../../main/ytDlpCreatorAvatar')
@@ -188,8 +186,6 @@ const capacitor = {
   // Only iOS limits the access to them, see downloadFiles.js
   openDownloadFiles: (id, path) => native.openFiles({ id, path }),
   closeDownloadFiles: token => native.closeFiles({ token }),
-  handleYtDlpDownloadStatus: callback => listen('downloadStatus', callback),
-  handleYtDlpDownloadsRemoved: callback => listen('downloadsRemoved', result => callback(result.ids)),
   async ytDlpChooseCookies() {
     const { path } = await native.chooseCookies()
     if (path) await store.dispatch('updateYtDlpPlaybackCookiesPath', path)
@@ -197,13 +193,8 @@ const capacitor = {
   },
   ytDlpCreateSession: labels => native.createSession(labels).then(result => result.path),
   ytDlpGetInfo: () => native.info(),
-  ytDlpCheckBinaryUpdate: binary => native.checkUpdate({ binary, channel: configuration().channel }),
-  ytDlpDownloadBinary: binary => native.update({ binary, channel: configuration().channel }),
-  setYtDlpBinaryDownloadProgressListener(callback) {
-    removeSettingsProgressListener?.()
-    removeSettingsProgressListener = callback ? listen('binaryProgress', callback) : null
-  },
-  handleYtDlpBinaryDownloadProgress: callback => listen('binaryProgress', callback),
+  ytDlpCheckBinaryUpdate: binary => native.checkUpdate({ binary, channel: store.getters.getYtDlpChannel }),
+  ytDlpDownloadBinary: binary => native.update({ binary, channel: store.getters.getYtDlpChannel }),
   addYtDlpBinaryDownloadProgressListener: callback => listen('binaryProgress', callback),
   addYtDlpBinaryUpdatedListener: callback => listen('binaryUpdated', callback),
   async ytDlpSearch(query, params = '', page = 1) {
@@ -259,10 +250,8 @@ const capacitor = {
   async ytDlpGetPlaybackInfo(videoId, useAuthentication = false, includeSubtitles = true, liveFromStart = false, preferHls = false, forDownload = false) {
     const isYouTubeVideo = isVideoId(videoId)
     if (!isYouTubeVideo) {
-      try {
-        const url = new URL(videoId)
-        if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || videoId.length > 8192) return null
-      } catch { return null }
+      const url = URL.parse(videoId)
+      if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password || videoId.length > 8192) return null
     }
     let rateLimitFallback = false
     try {

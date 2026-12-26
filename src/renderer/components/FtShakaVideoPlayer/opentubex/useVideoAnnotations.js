@@ -17,15 +17,16 @@ export function useVideoAnnotations({ props, video, musicAudio, presentation, sh
   const activeAnnotations = shallowRef(NO_ANNOTATIONS)
   const annotationsHidden = ref(false)
 
-  function updateActiveAnnotations() {
-    const time = annotationCurrentTime
+  /** @param {number} time */
+  function updateActiveAnnotations(time) {
+    annotationCurrentTime = time
     const next = props.annotations.filter(annotation => time >= annotation.startTime && time <= annotation.endTime)
     const current = activeAnnotations.value
     if (next.length === current.length && next.every((annotation, index) => annotation === current[index])) return
     activeAnnotations.value = next.length === 0 ? NO_ANNOTATIONS : next
   }
 
-  watch(() => props.annotations, updateActiveAnnotations, { immediate: true })
+  watch(() => props.annotations, () => updateActiveAnnotations(annotationCurrentTime), { immediate: true })
   // End cards are placed on the video picture, which the end screen and
   // audio-only playback cover. The overlay stays mounted to keep the viewer's
   // Hide choice.
@@ -48,7 +49,6 @@ export function useVideoAnnotations({ props, video, musicAudio, presentation, sh
   }
 
   return {
-    setAnnotationCurrentTime: value => { annotationCurrentTime = value },
     annotationsHidden,
     updateActiveAnnotations,
     shownAnnotations,

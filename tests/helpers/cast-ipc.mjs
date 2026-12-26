@@ -31,7 +31,7 @@ export async function loadCastIpc(event, { chromecast = {}, settings }, stand) {
     getYtDlpExternalStreamCookieHeader: () => null,
     ...stand,
   }, {
-    modules: { 'src/main/ytDlp.js': {}, 'src/main/mainTranslator.js': {}, 'src/datastores/handlers/base.js': {} },
+    modules: { 'src/main/ytDlpBinaries.js': {}, 'src/main/ytDlpExternalStreams.js': {}, 'src/main/mainTranslator.js': {}, 'src/datastores/handlers/base.js': {} },
   })
   castIpc.setupCastIpc({ chromecast, fcast: {}, invidiousAuthorizations: new Map(), getConfiguredApiServerUrl })
   return { api: preload.default, castIpc, handlers, userActivation }

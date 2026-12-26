@@ -14,7 +14,6 @@
       >
         <FtIcon
           :icon="group.icon"
-          aria-hidden="true"
         />
         {{ group.label }}
       </p>
@@ -31,7 +30,6 @@
         >
           <FtIcon
             :icon="chipIcon(group.states[feedType.id], feedType.icon)"
-            aria-hidden="true"
           />
           {{ feedType.label }}
         </button>
@@ -48,7 +46,6 @@
       >
         <FtIcon
           :icon="['fas', 'calendar-day']"
-          aria-hidden="true"
         />
         {{ t('Channel.Videos per day') }}
       </p>
@@ -76,7 +73,6 @@
           >
             <FtIcon
               :icon="['fas', 'minus']"
-              aria-hidden="true"
             />
           </button>
           <button
@@ -96,7 +92,6 @@
           >
             <FtIcon
               :icon="['fas', 'plus']"
-              aria-hidden="true"
             />
           </button>
         </div>
@@ -109,7 +104,6 @@
       <FtIcon
         class="togglePreferenceIcon"
         :icon="['fas', 'users']"
-        aria-hidden="true"
       />
       <FtToggleSwitch
         :label="t('Channel.Show members-only videos')"
@@ -128,7 +122,6 @@
       <FtIcon
         class="togglePreferenceIcon"
         :icon="['fas', 'link-slash']"
-        aria-hidden="true"
       />
       <FtToggleSwitch
         :label="t('Channel.Track removed videos')"

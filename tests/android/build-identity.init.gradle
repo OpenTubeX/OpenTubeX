@@ -14,10 +14,8 @@ gradle.beforeProject { app ->
                 def liteName = lite ? ' Lite' : ''
                 assert variants.release.applicationId.get() == "org.opentubex.app${liteIdSuffix}"
                 if (lite) {
-                    for (name in ['app_name', 'title_activity_main']) {
-                        def release = variants.release
-                        assert release.resValues.get()[release.makeResValueKey('string', name)]?.value == 'OpenTubeX Lite'
-                    }
+                    def release = variants.release
+                    assert release.resValues.get()[release.makeResValueKey('string', 'app_name')]?.value == 'OpenTubeX Lite'
                 }
                 for (entry in [
                     [
@@ -42,9 +40,7 @@ gradle.beforeProject { app ->
                         app.file(entry.resources),
                         app.rootProject.file("../build/generated/app-icons/${entry.generatedResources}")
                     ] as Set
-                    for (name in ['app_name', 'title_activity_main']) {
-                        assert variant.resValues.get()[variant.makeResValueKey('string', name)]?.value == entry.label
-                    }
+                    assert variant.resValues.get()[variant.makeResValueKey('string', 'app_name')]?.value == entry.label
                     assert buildType.signingConfig.storeFile == app.rootProject.file('nightly.keystore')
                     println "Verified ${variant.applicationId.get()}: ${entry.label}, isolated from production"
                 }

@@ -11,44 +11,28 @@ import { getQuickPlaybackRateLabel } from '../../../helpers/player/quickPlayback
  */
 
 /**
- * @typedef {object} QuickPlaybackRateBarContext
- * @property {() => QuickPlaybackRateOption[]} getPlaybackRateOptions
- * @property {() => number | null} getDisplayedPlaybackRate
- * @property {() => number | null} getSavedChannelPlaybackRate
- * @property {() => boolean} getCanSaveChannelPlaybackSpeed
- * @property {EventTarget} events
+ * @typedef {object} PlaybackRates
+ * @property {() => QuickPlaybackRateOption[]} getOptions
+ * @property {() => number} getCurrent
+ * @property {(rate: number) => void} setCurrent
+ * @property {() => number | null} getSavedForChannel
+ * @property {() => boolean} canSaveForChannel
+ * @property {() => void} saveForChannel
+ * @property {() => void} removeForChannel
  */
-
-/**
- * Shaka's element registry is shared by every player in the renderer. Resolve
- * instance-specific state through the Controls object instead of capturing the
- * state of whichever player registered the global factory most recently.
- * @type {WeakMap<shaka.ui.Controls, QuickPlaybackRateBarContext>}
- */
-const quickPlaybackRateBarContexts = new WeakMap()
-
-/**
- * @param {shaka.ui.Controls} controls
- * @param {QuickPlaybackRateBarContext} context
- * @returns {() => void}
- */
-export function setQuickPlaybackRateBarContext(controls, context) {
-  quickPlaybackRateBarContexts.set(controls, context)
-
-  return () => {
-    if (quickPlaybackRateBarContexts.get(controls) === context) {
-      quickPlaybackRateBarContexts.delete(controls)
-    }
-  }
-}
 
 export class QuickPlaybackRateBar extends shaka.ui.Element {
   /**
+   * @param {PlaybackRates} rates
+   * @param {EventTarget} events
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    */
-  constructor(parent, controls) {
+  constructor(rates, events, parent, controls) {
     super(parent, controls)
+
+    /** @private */
+    this.rates_ = rates
 
     /** @private */
     this.root_ = document.createElement('div')
@@ -60,7 +44,7 @@ export class QuickPlaybackRateBar extends shaka.ui.Element {
     this.saveButton_.type = 'button'
     this.root_.appendChild(this.saveButton_)
 
-    /** @private @type {Array<{speed: number, button: HTMLButtonElement}>} */
+    /** @private @type {Array<{speed: number, name?: string, button: HTMLButtonElement}>} */
     this.rateButtons_ = []
 
     /** @private @type {number | null} */
@@ -77,12 +61,15 @@ export class QuickPlaybackRateBar extends shaka.ui.Element {
         return
       }
 
+      const maximum = this.root_.scrollWidth - this.root_.clientWidth
+      // A pixel is rounding at fractional UI scales. Without overflow, the page scrolls.
+      if (maximum <= 1) return
+
       const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
       const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE
         ? 16
         : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? this.root_.clientWidth : 1
 
-      const maximum = Math.max(0, this.root_.scrollWidth - this.root_.clientWidth)
       // Accumulate ticks against the destination while the animation is running.
       // Clamp it first in case the presets or available width changed.
       const target = Math.min(Math.max(this.scrollTarget_ ?? this.root_.scrollLeft, 0), maximum)
@@ -95,13 +82,14 @@ export class QuickPlaybackRateBar extends shaka.ui.Element {
         })
       }
 
-      // Keep wheel input inside the bar even at its ends or without overflow.
+      // Keep wheel input inside the bar even at its ends.
       event.preventDefault()
       event.stopPropagation()
     }, { passive: false })
 
     this.eventManager.listen(this.saveButton_, 'click', () => {
-      quickPlaybackRateBarContexts.get(this.controls)?.events.dispatchEvent(new CustomEvent(this.saveButton_.dataset.remove === 'true' ? 'removeChannelPlaybackSpeed' : 'saveChannelPlaybackSpeed'))
+      if (this.saveButton_.dataset.remove === 'true') rates.removeForChannel()
+      else rates.saveForChannel()
     })
 
     this.eventManager.listen(this.player, 'ratechange', () => {
@@ -112,22 +100,11 @@ export class QuickPlaybackRateBar extends shaka.ui.Element {
       this.updateButtonStates_()
     })
 
-    const context = quickPlaybackRateBarContexts.get(this.controls)
-    if (context) {
-      this.eventManager.listen(context.events, 'quickPlaybackRateBarStateChanged', () => {
-        this.rebuildRateButtons_()
-        this.updateButtonStates_()
-      })
-
-      this.eventManager.listen(context.events, 'localeChanged', () => {
-        this.updateLocalizedStrings_()
-        this.updateButtonStates_()
-      })
-    }
+    this.eventManager.listen(events, 'quickPlaybackRateBarStateChanged', () => {
+      this.rebuildRateButtons_()
+    })
 
     this.rebuildRateButtons_()
-    this.updateLocalizedStrings_()
-    this.updateButtonStates_()
   }
 
   /** @private */
@@ -138,58 +115,36 @@ export class QuickPlaybackRateBar extends shaka.ui.Element {
 
     this.rateButtons_ = []
 
-    const context = quickPlaybackRateBarContexts.get(this.controls)
-    for (const { speed } of context?.getPlaybackRateOptions() ?? []) {
+    for (const { speed, name } of this.rates_.getOptions()) {
       const button = document.createElement('button')
       button.classList.add('ft-quick-playback-rate-button')
       button.type = 'button'
       button.dataset.rate = String(speed)
 
       button.addEventListener('click', () => {
-        this.setPlaybackRate_(speed)
+        this.rates_.setCurrent(speed)
+        this.updateButtonStates_()
       })
 
-      this.rateButtons_.push({ speed, button })
+      this.rateButtons_.push({ speed, name, button })
       this.root_.appendChild(button)
     }
 
-    this.updateLocalizedStrings_()
+    this.updateLocalizedStrings()
   }
 
-  /** @private */
-  updateLocalizedStrings_() {
-    const options = quickPlaybackRateBarContexts.get(this.controls)?.getPlaybackRateOptions() ?? []
-
-    for (const [index, { speed, name }] of options.entries()) {
-      const entry = this.rateButtons_[index]
-      if (!entry) {
-        continue
-      }
-
-      const label = this.getPlaybackRateLabel_(speed, name)
-
-      entry.button.textContent = label
-      entry.button.title = label
-      entry.button.ariaLabel = label
+  /** @override */
+  updateLocalizedStrings() {
+    for (const { speed, name, button } of this.rateButtons_) {
+      button.textContent = button.title = button.ariaLabel = getQuickPlaybackRateLabel(speed, name, i18n.global.t)
     }
-  }
-
-  /**
-   * @private
-   * @param {number} speed
-   * @param {string | null | undefined} name
-   * @returns {string}
-   */
-  getPlaybackRateLabel_(speed, name) {
-    return getQuickPlaybackRateLabel(speed, name, i18n.global.t)
+    this.updateButtonStates_()
   }
 
   /** @private */
   updateButtonStates_() {
-    const context = quickPlaybackRateBarContexts.get(this.controls)
-    const currentRate = context?.getDisplayedPlaybackRate?.() ?? this.player.getPlaybackRate?.() ?? this.video.playbackRate
-    const savedRate = context?.getSavedChannelPlaybackRate() ?? null
-    const canSave = context?.getCanSaveChannelPlaybackSpeed() ?? false
+    const currentRate = this.rates_.getCurrent()
+    const savedRate = this.rates_.getSavedForChannel()
 
     const remove = savedRate != null && this.isSameRate_(currentRate, savedRate)
     this.saveButton_.dataset.remove = String(remove)
@@ -201,11 +156,7 @@ export class QuickPlaybackRateBar extends shaka.ui.Element {
       h('span', label)
     ]), this.saveButton_)
 
-    if (canSave) {
-      this.saveButton_.classList.remove('shaka-hidden')
-    } else {
-      this.saveButton_.classList.add('shaka-hidden')
-    }
+    this.saveButton_.classList.toggle('shaka-hidden', !this.rates_.canSaveForChannel())
 
     for (const { speed, button } of this.rateButtons_) {
       const isCurrentRate = this.isSameRate_(currentRate, speed)
@@ -220,17 +171,6 @@ export class QuickPlaybackRateBar extends shaka.ui.Element {
   release() {
     render(null, this.saveButton_)
     super.release()
-  }
-
-  /**
-   * @private
-   * @param {number} rate
-   */
-  setPlaybackRate_(rate) {
-    quickPlaybackRateBarContexts.get(this.controls)?.events.dispatchEvent(new CustomEvent('quickPlaybackRateUserSet', {
-      detail: rate
-    }))
-    this.updateButtonStates_()
   }
 
   /**

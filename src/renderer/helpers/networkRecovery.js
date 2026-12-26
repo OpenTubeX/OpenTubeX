@@ -120,15 +120,6 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
     })
   }
 
-  function waitForPromise(promise, signal) {
-    return new Promise((resolve, reject) => {
-      const aborted = () => reject(createAbortError())
-      signal.addEventListener('abort', aborted, { once: true })
-      promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', aborted))
-      if (signal.aborted) aborted()
-    })
-  }
-
   /**
    * Requests that reach a real host keep their own backoff while the internet
    * check fails, so a blocked check endpoint cannot stop reachable services.
@@ -140,7 +131,7 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
     const failsOver = () => failOver && isOnline()
     const signal = callerSignal ? AbortSignal.any([callerSignal, shutdown.signal]) : shutdown.signal
     if (signal.aborted) throw createAbortError()
-    if (connectivity) await waitForPromise(connectivity.ready, signal)
+    if (connectivity) await waitForRequest(connectivity.ready, signal)
     if (signal.aborted) throw createAbortError()
     let origin = origins.get(originKey)
     if (!origin) {
@@ -159,10 +150,10 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
           // with another backend stop following once the internet is reachable again.
           if (failOver) {
             const stopWaiting = new AbortController()
-            await waitForPromise(Promise.race([origin.probe, untilOnline(AbortSignal.any([signal, stopWaiting.signal]))]), signal)
+            await waitForRequest(Promise.race([origin.probe, untilOnline(AbortSignal.any([signal, stopWaiting.signal]))]), signal)
               .finally(() => stopWaiting.abort())
           } else {
-            await waitForPromise(origin.probe, signal)
+            await waitForRequest(origin.probe, signal)
           }
           continue
         }
@@ -192,7 +183,7 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
                     origin.failed = false
                     throw error
                   }
-                  if (online && connectivity) await waitForPromise(connectivity.check(), signal)
+                  if (online && connectivity) await waitForRequest(connectivity.check(), signal)
                   if (!retry || failsOver()) throw error
                   origin.failed = true
                   delay = Math.min(delay * 2, 60000)
@@ -222,7 +213,7 @@ export function createNetworkRecovery({ eventTarget, isOnline, visibilityTarget,
           return result
         } catch (error) {
           if (signal.aborted || !await isNetworkError(error)) throw error
-          if (online && connectivity) await waitForPromise(connectivity.check(), signal)
+          if (online && connectivity) await waitForRequest(connectivity.check(), signal)
           if (!retry || failsOver()) throw error
           origin.failed = true
         }

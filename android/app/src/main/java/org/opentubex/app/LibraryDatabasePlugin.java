@@ -17,7 +17,6 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -91,34 +90,14 @@ public class LibraryDatabasePlugin extends Plugin {
     private static final int PREFETCH_DATE_COLUMN = 3;
 
     /** A read made before JavaScript asked for it, and the database state it saw. */
-    private static final class Prefetched {
-        final String sql;
-        final String paramsJson;
-        final InlineOrFileOutput output;
-        final String stamp;
-
-        Prefetched(String sql, String paramsJson, InlineOrFileOutput output, String stamp) {
-            this.sql = sql;
-            this.paramsJson = paramsJson;
-            this.output = output;
-            this.stamp = stamp;
-        }
-
+    private record Prefetched(InlineOrFileOutput output, String stamp) {
         void discard() {
             File file = output.spilledFile();
             if (file != null) file.delete();
         }
     }
 
-    private static final class Inspected {
-        final JSONObject info;
-        final String stamp;
-
-        Inspected(JSONObject info, String stamp) {
-            this.info = info;
-            this.stamp = stamp;
-        }
-    }
+    private record Inspected(JSONObject info, String stamp) {}
 
     // One prefix per process: every renderer's plugin instance shares the results
     // directory, so load() must only delete files left by earlier processes.
@@ -221,7 +200,7 @@ public class LibraryDatabasePlugin extends Plugin {
             }
             // Materialize the UTF-8 String on the prefetch thread and release the raw byte buffer.
             output.inlineText();
-            read = new Prefetched(sql, paramsJson, output, database(name).changeStamp());
+            read = new Prefetched(output, database(name).changeStamp());
         } catch (Exception error) {
             // The renderer's own read reports any error.
             File file = output.spilledFile();
@@ -270,9 +249,7 @@ public class LibraryDatabasePlugin extends Plugin {
     public void inspectAll(PluginCall call) {
         JSArray names = call.getArray("names");
         if (names == null || names.length() == 0) {
-            JSObject result = new JSObject();
-            result.put("results", new JSObject());
-            call.resolve(result);
+            call.resolve(new JSObject().put("results", new JSObject()));
             return;
         }
         int total = names.length();
@@ -309,9 +286,7 @@ public class LibraryDatabasePlugin extends Plugin {
                             for (Map.Entry<String, JSONObject> entry : collected.entrySet()) {
                                 map.put(entry.getKey(), entry.getValue());
                             }
-                            JSObject response = new JSObject();
-                            response.put("results", map);
-                            call.resolve(response);
+                            call.resolve(new JSObject().put("results", map));
                         }
                     } catch (Exception error) {
                         if (failed.compareAndSet(false, true)) {
@@ -333,7 +308,6 @@ public class LibraryDatabasePlugin extends Plugin {
         private final String prefix;
         private ByteArrayOutputStream buffer = new ByteArrayOutputStream(16 * 1024);
         private String cachedInlineText;
-        private boolean spilled;
         private File file;
         private OutputStream fileOutput;
 
@@ -350,7 +324,6 @@ public class LibraryDatabasePlugin extends Plugin {
             fileOutput = new BufferedOutputStream(new FileOutputStream(file), 64 * 1024);
             buffer.writeTo(fileOutput);
             buffer = null;
-            spilled = true;
         }
 
         @Override
@@ -368,11 +341,6 @@ public class LibraryDatabasePlugin extends Plugin {
         }
 
         @Override
-        public void flush() throws IOException {
-            if (fileOutput != null) fileOutput.flush();
-        }
-
-        @Override
         public void close() throws IOException {
             if (fileOutput != null) fileOutput.close();
         }
@@ -382,9 +350,8 @@ public class LibraryDatabasePlugin extends Plugin {
         }
 
         String inlineText() {
-            if (spilled) return null;
+            if (file != null) return null;
             if (cachedInlineText == null) {
-                if (buffer == null) return null;
                 cachedInlineText = new String(buffer.toByteArray(), StandardCharsets.UTF_8);
                 buffer = null;
             }
@@ -405,9 +372,7 @@ public class LibraryDatabasePlugin extends Plugin {
             try {
                 if (statements == null) throw new IllegalArgumentException("Missing statements");
                 inspected.remove(name);
-                JSObject result = new JSObject();
-                result.put("results", database(name).execute(statements, transaction));
-                call.resolve(result);
+                call.resolve(new JSObject().put("results", database(name).execute(statements, transaction)));
             } catch (Exception error) {
                 call.reject(error.getMessage(), error);
             }

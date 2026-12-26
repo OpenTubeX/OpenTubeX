@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nextTick } from 'vue'
-import { useThumbnailSwipe } from '../../src/renderer/composables/useThumbnailSwipe.js'
+import { loadModule } from '../helpers/load-module.mjs'
 import { setUpListVideo } from '../helpers/list-video.mjs'
 
 const frames = new Map()
@@ -16,8 +16,11 @@ function runFrame() {
   return pending.length
 }
 
-function gesture(actions = { left: { label: 'Left' }, right: { label: 'Right' } }, duration = 0) {
+const { useThumbnailSwipe } = await loadModule('src/renderer/composables/useThumbnailSwipe.js', { isReducedMotionEnabled: () => true })
+
+function gesture() {
   const calls = []
+  const actions = { left: { run: () => calls.push('Left') }, right: { run: () => calls.push('Right') } }
   const resolved = []
   const swipe = useThumbnailSwipe({
     getAction: direction => {
@@ -26,8 +29,6 @@ function gesture(actions = { left: { label: 'Left' }, right: { label: 'Right' } 
     },
     cancelHold: () => calls.push('cancelHold'),
     suppressClick: () => calls.push('suppressClick'),
-    onCommit: action => calls.push(action.label),
-    getSettleDuration: () => duration,
   })
   // The card and the feedback the swipe writes its position and progress to.
   const card = { style: { translate: '' } }
@@ -54,7 +55,7 @@ function gesture(actions = { left: { label: 'Left' }, right: { label: 'Right' } 
     for (const [x, y] of positions) swipe.moveSwipe(event(x, y))
     swipe[finish](event(...positions.at(-1)))
   }
-  return { swipe, calls, resolved, card, feedback, event, run, actions }
+  return { swipe, calls, resolved, card, feedback, event, run }
 }
 
 test('left swipe commits once on release and suppresses navigation', async () => {

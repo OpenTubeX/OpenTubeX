@@ -5,6 +5,8 @@ import { HistoryRepairUnavailableError, parseHistoryRepairPlayer, parseHistoryRe
 import { ytDlp } from './ytDlp'
 import { getLocalHistoryMetadata } from './api/local'
 import { getInvidiousHistoryMetadata } from './api/invidious'
+import { waitForRequest } from './api/requestWait'
+import { hasConfiguredRestrictedPlaybackAuthentication } from './restricted-playback'
 import { supportsYtDlp } from './ytDlpCapabilities'
 
 export const metadataRepairBusy = ref(false)
@@ -19,13 +21,7 @@ export function createRepairState() {
 
 export const historyRepairState = createRepairState()
 
-export const repairCookiesConfigured = computed(() => {
-  if (!supportsYtDlp) return false
-  const getters = store.getters
-  return getters.getYtDlpPlaybackAuthMode === 'file'
-    ? !!getters.getYtDlpPlaybackCookiesPath?.trim()
-    : process.env.IS_ELECTRON && getters.getYtDlpPlaybackAuthMode === 'browser' && !!getters.getYtDlpPlaybackCookiesBrowser?.trim()
-})
+export const repairCookiesConfigured = computed(() => hasConfiguredRestrictedPlaybackAuthentication(store.getters, supportsYtDlp))
 
 let controller
 
@@ -39,15 +35,7 @@ export async function fetchRepairMetadata(videoId, signal, useCookies) {
     signal.throwIfAborted()
     // Native extraction has its own timeout. Stop waiting on cancellation and
     // discard its eventual result, just as aborted API requests are discarded.
-    const { promise, reject } = Promise.withResolvers()
-    const abort = () => reject(signal.reason)
-    signal.addEventListener('abort', abort, { once: true })
-    try {
-      const info = await Promise.race([ytDlp.ytDlpGetHistoryMetadata(videoId), promise])
-      return parseHistoryRepairYtDlp(info, videoId)
-    } finally {
-      signal.removeEventListener('abort', abort)
-    }
+    return parseHistoryRepairYtDlp(await waitForRequest(ytDlp.ytDlpGetHistoryMetadata(videoId), signal), videoId)
   }
   const timeoutSignal = AbortSignal.any([signal, AbortSignal.timeout(20_000)])
   if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(store.getters.getBackendPreference)) {
@@ -85,8 +73,6 @@ export async function runMetadataRepair(state, { useCookies = false, ...options 
     metadataRepairBusy.value = false
   }
 }
-
-export const cancelHistoryRepair = cancelMetadataRepair
 
 export function startHistoryRepair({ useCookies = false } = {}) {
   return runMetadataRepair(historyRepairState, {

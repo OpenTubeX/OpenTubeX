@@ -426,7 +426,7 @@ test.describe('phone layout in ar', () => {
           const box = element.getBoundingClientRect()
           return box.left >= -1 && box.right <= innerWidth + 1 && box.bottom <= innerHeight + 1
         })).toBe(true)
-        await menu.locator('.select').filter({ has: page.locator('option[value="de-DE"]') }).getByRole('combobox').click()
+        await menu.locator('[data-setting-key="currentLocale"]').getByRole('combobox').click()
         const sheet = page.locator('dialog[open]').last()
         await sheet.getByRole('searchbox').fill('Deutsch')
         await expect(sheet.getByRole('option')).toHaveCount(1)

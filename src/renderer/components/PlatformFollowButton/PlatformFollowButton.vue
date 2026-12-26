@@ -65,7 +65,7 @@
       @closed="optionsOpen = false"
     >
       <Teleport
-        to="body"
+        :to="teleportTarget"
         :disabled="optionsSheet"
       >
         <Transition
@@ -77,13 +77,8 @@
             ref="dropdown"
             tabindex="-1"
             class="profileDropdown"
-            :class="{
-              profileSheet: optionsSheet,
-              profileDropdownAnchoredLeftEdge: anchoredLeftEdge,
-              profileDropdownPositioned: positioned,
-              profileDropdownOpensAbove: opensAbove
-            }"
-            :style="optionsSheet ? null : dropdownStyle"
+            :class="dropdownClass"
+            :style="dropdownStyle"
             @focusout="handleFocusOut"
             @keydown.esc.stop.prevent="closeOptions"
           >
@@ -106,7 +101,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'bell']"
-                      aria-hidden="true"
                     />
                     {{ t('Channel.Notify about new uploads') }}
                   </p>
@@ -122,7 +116,6 @@
                     >
                       <FtIcon
                         :icon="notifications.includes(type.id) ? ['fas', 'check'] : type.icon"
-                        aria-hidden="true"
                       />
                       {{ type.label }}
                     </button>
@@ -135,7 +128,6 @@
                   <FtIcon
                     class="togglePreferenceIcon"
                     :icon="['fas', 'circle-play']"
-                    aria-hidden="true"
                   />
                   <FtToggleSwitch
                     :label="t('Subscriptions.Platforms.Play Live Streams Automatically')"
@@ -158,7 +150,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
@@ -176,13 +168,8 @@ import {
   unfollowPlatformChannel,
   updatePlatformChannelNotifications
 } from '../../helpers/platformFeed'
-import { placePopup, snapToDevicePixels, trackPopupPlacement } from '../../helpers/popupPlacement'
-import { isRendered } from '../../helpers/rendered'
 import { showToast } from '../../helpers/utils'
-import { getViewportWidth } from '../../helpers/viewport'
-import { useAnchoredViewportBounds } from '../../composables/useAnchoredViewportBounds'
-import { usePhoneLayout } from '../../composables/usePhoneLayout'
-import { useTabContext } from '../../tabs/TabContext'
+import { useOptionsDropdown } from '../../composables/useOptionsDropdown'
 import { findPlatformMetadata } from '../../../platforms/routes'
 
 const props = defineProps({
@@ -323,127 +310,28 @@ const anchor = `--platform-follow-${id}`
 const followButton = useTemplateRef('followButton')
 const buttonList = useTemplateRef('buttonList')
 const dropdown = useTemplateRef('dropdown')
-const phoneLayout = usePhoneLayout()
-const optionsOpen = ref(false)
-// Whether the open options use the phone bottom sheet instead of the dropdown
-const optionsSheet = ref(false)
-const optionsSheetOpen = ref(false)
-const dropdownStyle = ref({ left: '8px', top: '8px' })
-const anchoredLeftEdge = ref(false)
-const positioned = ref(false)
-const opensAbove = ref(false)
-useAnchoredViewportBounds(buttonList, dropdown, computed(() => optionsOpen.value && !optionsSheet.value))
+const {
+  isOpen: optionsOpen,
+  isSheet: optionsSheet,
+  isSheetOpen: optionsSheetOpen,
+  teleportTarget,
+  dropdownClass,
+  dropdownStyle,
+  toggle: toggleOptions,
+  close: closeOptions,
+  handleFocusOut,
+} = useOptionsDropdown({ control: followButton, trigger: buttonList, dropdown, anchor })
 
 // Unfollowing leaves no options
 watch(hasOptions, (value) => {
   if (!value) optionsOpen.value = false
 })
 
-// The dropdown renders outside the page, so it would stay open over the tab switched to.
-const { isTabPresented } = useTabContext()
-watch(() => optionsOpen.value && isTabPresented?.value === false, (hidden) => {
-  if (hidden) optionsOpen.value = false
-})
-
-let openGeneration = 0
-let placementRequest = 0
-let stopTrackingPlacement = null
-
-function stopTracking() {
-  openGeneration++
-  placementRequest++
-  stopTrackingPlacement?.()
-  stopTrackingPlacement = null
-}
-
-watch(optionsOpen, async (open) => {
-  stopTracking()
-  if (!open || optionsSheet.value) return
-  const generation = openGeneration
-  const isCurrent = () => generation === openGeneration && optionsOpen.value && dropdown.value && buttonList.value
-  await nextTick()
-  if (!isCurrent()) return
-  await positionDropdown()
-  if (!isCurrent()) return
-  dropdown.value.focus({ preventScroll: true })
-  stopTrackingPlacement = trackPopupPlacement(buttonList.value, dropdown.value, positionDropdown)
-})
-
 onBeforeUnmount(() => {
-  stopTracking()
   // A bell save that settles later confirms nothing
   latestBellClick++
   notificationsToastController?.abort()
 })
-
-async function positionDropdown() {
-  const popup = dropdown.value
-  const trigger = buttonList.value
-  if (!popup || !trigger) return
-  // A hidden trigger leaves nothing to anchor to.
-  if (!isRendered(trigger)) {
-    optionsOpen.value = false
-    return
-  }
-  popup.style.maxBlockSize = ''
-  const request = ++placementRequest
-  const placement = await placePopup(trigger, popup, { placement: 'bottom-end', fitHeight: true, anchor })
-  if (request !== placementRequest || !optionsOpen.value) return
-  dropdownStyle.value = {
-    ...placement.style,
-    maxBlockSize: placement.maxHeight === null ? null : `${placement.maxHeight}px`
-  }
-  anchoredLeftEdge.value = getComputedStyle(trigger).direction === 'rtl'
-  opensAbove.value = placement.side === 'top'
-  positioned.value = true
-}
-
-/** Places the dropdown below the button before it measures itself. */
-function preparePosition() {
-  const trigger = buttonList.value
-  if (!trigger) return
-  const margin = 8
-  const width = Math.min(340, getViewportWidth() - 2 * margin)
-  const rect = trigger.getBoundingClientRect()
-  anchoredLeftEdge.value = getComputedStyle(trigger).direction === 'rtl'
-  const left = anchoredLeftEdge.value ? rect.left : rect.right - width
-  dropdownStyle.value = {
-    left: `${snapToDevicePixels(Math.max(margin, Math.min(left, getViewportWidth() - width - margin)))}px`,
-    top: `${snapToDevicePixels(Math.max(margin, rect.bottom + 4))}px`
-  }
-  opensAbove.value = false
-  positioned.value = false
-}
-
-function toggleOptions() {
-  if (optionsOpen.value) {
-    closeOptions()
-    return
-  }
-  optionsSheet.value = phoneLayout.value
-  optionsSheetOpen.value = true
-  preparePosition()
-  optionsOpen.value = true
-}
-
-function closeOptions() {
-  // The sheet closes with its animation and restores focus itself.
-  if (optionsSheet.value) {
-    optionsSheetOpen.value = false
-    return
-  }
-  optionsOpen.value = false
-  nextTick(() => followButton.value?.querySelector('.profileDropdownToggle')?.focus({ preventScroll: true }))
-}
-
-/** @param {FocusEvent} event */
-function handleFocusOut(event) {
-  if (optionsSheet.value) return
-  const next = event.relatedTarget
-  if (!(next instanceof Node && (followButton.value?.contains(next) || dropdown.value?.contains(next)))) {
-    optionsOpen.value = false
-  }
-}
 </script>
 
 <style scoped src="../FtSubscribeButton/FtSubscribeButton.css" />

@@ -22,22 +22,12 @@ import org.xml.sax.InputSource;
 final class SubscriptionRefreshDownloadMetadata {
     private static final Pattern AGE = Pattern.compile("(\\d+) (second|minute|hour|day|week|month|year)s? ago");
 
-    /** A relative time in the content language, such as "vor (\d+) tagen" */
-    private static final class RelativeTime {
-        final Pattern pattern;
-        final long seconds;
-        /** For text that spells out its amount, such as Arabic's "one hour ago", otherwise 0 */
-        final long amount;
-        /** Matches the time unit alone, so also counts such as "12 M views" */
-        final boolean loose;
-
-        RelativeTime(Pattern pattern, long seconds, long amount, boolean loose) {
-            this.pattern = pattern;
-            this.seconds = seconds;
-            this.amount = amount;
-            this.loose = loose;
-        }
-    }
+    /**
+     * A relative time in the content language, such as "vor (\d+) tagen".
+     * @param amount for text that spells out its amount, such as Arabic's "one hour ago", otherwise 0
+     * @param loose matches the time unit alone, so also counts such as "12 M views"
+     */
+    private record RelativeTime(Pattern pattern, long seconds, long amount, boolean loose) {}
 
     /** The app builds these patterns with the browser's Intl data, which Android's Java lacks. */
     private static volatile List<RelativeTime> relativeTimes = Collections.emptyList();

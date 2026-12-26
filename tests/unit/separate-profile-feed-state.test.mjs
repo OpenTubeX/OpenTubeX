@@ -5,6 +5,8 @@ import { reactive } from 'vue'
 import { feedEntryInScope, isNewInFeedScope, preserveSubscriptionSeenEntries, seenFeedEntryMark, toCachedFeedEntry } from '../../src/subscriptionFeedState.js'
 import { reconcileFetchedSubscriptionEntries } from '../../src/renderer/helpers/subscription-entries.js'
 import { applySubscriptionSeenVideosToCache } from '../../src/renderer/helpers/subscription-seen-videos.js'
+import { seenMarksState } from '../../src/renderer/helpers/seenMarksState.js'
+import { SEEN_VIDEO_MARKS } from '../../src/subscriptionSeenVideos.js'
 
 const states = entry => [isNewInFeedScope(entry, null), isNewInFeedScope(entry, 'first'), isNewInFeedScope(entry, 'second')]
 const mark = (entry, scope) => preserveSubscriptionSeenEntries([entry], [seenFeedEntryMark({ videoId: entry.videoId, isMembersOnly: false }, scope)])[0]
@@ -49,8 +51,8 @@ test('a separate profile’s feeds show its own state and seen marks', () => {
       ],
     },
   })
-  const marks = JSON.stringify([{ videoId: 'markedHere', seenAt: 10, isMembersOnly: false }])
+  const marks = seenMarksState(SEEN_VIDEO_MARKS, [{ videoId: 'markedHere', seenAt: 10, isMembersOnly: false }])
   const shown = applySubscriptionSeenVideosToCache(cache, marks, 'first').channel.videos
   assert.deepEqual(shown.map(entry => entry.isNewInSubscriptionFeed), [true, false])
-  assert.deepEqual(applySubscriptionSeenVideosToCache(cache, '[]', null).channel.videos.map(entry => entry.isNewInSubscriptionFeed), [false, true])
+  assert.deepEqual(applySubscriptionSeenVideosToCache(cache, seenMarksState(SEEN_VIDEO_MARKS, []), null).channel.videos.map(entry => entry.isNewInSubscriptionFeed), [false, true])
 })

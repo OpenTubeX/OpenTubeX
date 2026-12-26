@@ -34,12 +34,8 @@ function findLinks(text) {
       if (match.getType() !== 'url') return []
       const matched = match.getMatchedText()
       const href = /^[a-z][\w+.-]*:\/\//i.test(matched) ? matched : `https://${matched}`
-      try {
-        // Only web pages open, not other schemes such as ftp://.
-        if (!['http:', 'https:'].includes(new URL(href).protocol)) return []
-      } catch {
-        return []
-      }
+      // Only web pages open, not other schemes such as ftp://.
+      if (!['http:', 'https:'].includes(URL.parse(href)?.protocol ?? '')) return []
       return [{ start: match.getOffset(), end: match.getOffset() + matched.length, href }]
     })
 }

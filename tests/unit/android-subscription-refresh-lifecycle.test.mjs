@@ -47,8 +47,7 @@ test('Refresh All holds its native batch until every feed and its native finish 
     getFollowedChannels: () => [],
     getEnabledSubscriptionFeedSources: () => [{ category: 'videos' }, { category: 'shorts' }],
     refreshSubscriptionFeeds: (await loadFeedRefresh({
-      refreshSubscriptionVideosFromRemote: refreshFeed(1),
-      refreshSubscriptionShortsFromRemote: refreshFeed(2),
+      refreshSubscriptionFeedFromRemote: feed => refreshFeed(feed === 'videos' ? 1 : 2)(),
       withAndroidSubscriptionRefreshBatch: helpers.withAndroidSubscriptionRefreshBatch,
     })).refreshSubscriptionFeeds,
   }, { shallow: true })
@@ -73,10 +72,11 @@ test('a feed refreshes the feeds chosen to refresh with it after itself, and onl
     // Posts are hidden, Shorts aren't chosen
     getEnabledSubscriptionFeedSources: () => [{ category: 'videos' }, { category: 'shorts' }, { category: 'live' }],
     withAndroidSubscriptionRefreshBatch: refresh => (batch = refresh()),
-    async refreshSubscriptionVideosFromRemote({ automatic }) { calls.push(`videos:${automatic}`); return 'videos' },
-    async refreshSubscriptionShortsFromRemote() { calls.push('shorts') },
-    async refreshSubscriptionLiveFromRemote() { calls.push('live'); await liveRefresh.promise },
-    async refreshSubscriptionPostsFromRemote() { calls.push('posts') },
+    async refreshSubscriptionFeedFromRemote(feed, { automatic }) {
+      calls.push(feed === 'videos' ? `videos:${automatic}` : feed)
+      if (feed === 'live') await liveRefresh.promise
+      return feed
+    },
   })
   // The feed shows its own results without waiting for the other feeds
   assert.equal(await refreshSubscriptionFeed('videos', { t: value => value }), 'videos')

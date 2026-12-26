@@ -4,21 +4,14 @@ import test from 'node:test'
 import { loadModule } from '../helpers/load-module.mjs'
 
 const elements = new Map()
-const bigElements = new Map()
 // Shaka's registries are shared by every player.
-const registry = {
-  registerElement: (name, factory) => elements.set(name, factory),
-  registerBigElement: (name, factory) => bigElements.set(name, factory),
-}
-const { createCustomControlRegistry } = await loadModule('src/renderer/components/FtShakaVideoPlayer/opentubex/customControlRegistry.js', {
-  shaka: { ui: { Controls: registry } },
-})
+const registry = { registerElement: (name, factory) => elements.set(name, factory) }
+const { createCustomControlRegistry } = await loadModule('src/renderer/components/FtShakaVideoPlayer/opentubex/customControlRegistry.js')
 
 function mountPlayer() {
   const controls = createCustomControlRegistry()
   const factory = { create() {} }
   for (const name of ['captions', 'quality', 'ft_lights_off', 'ft_chapters']) controls.registerOwnElement(registry, name, factory)
-  for (const name of ['ft_skip_previous', 'ft_skip_next']) controls.registerOwnBigElement(name, factory)
   controls.activateOwnControls()
   return { controls, factory }
 }
@@ -28,7 +21,6 @@ test('the last player to unmount leaves no factories behind', () => {
   controls.releaseOwnControls()
 
   for (const name of ['ft_lights_off', 'ft_chapters']) assert.equal(elements.get(name), null)
-  for (const name of ['ft_skip_previous', 'ft_skip_next']) assert.equal(bigElements.get(name), null)
   // Shaka's default layout includes these, so they get Shaka's own controls back
   for (const name of ['captions', 'quality']) {
     assert.equal(typeof elements.get(name)?.create, 'function')
@@ -39,8 +31,7 @@ test('the last player to unmount leaves no factories behind', () => {
 test('a surviving player gets its factories back when another one unmounts', () => {
   const survivor = mountPlayer()
   const closing = mountPlayer()
-  const isSurvivors = () => ['captions', 'quality', 'ft_lights_off', 'ft_chapters'].every(name => elements.get(name) === survivor.factory) &&
-    ['ft_skip_previous', 'ft_skip_next'].every(name => bigElements.get(name) === survivor.factory)
+  const isSurvivors = () => ['captions', 'quality', 'ft_lights_off', 'ft_chapters'].every(name => elements.get(name) === survivor.factory)
   assert.equal(isSurvivors(), false)
 
   closing.controls.releaseOwnControls()

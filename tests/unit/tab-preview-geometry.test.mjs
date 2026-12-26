@@ -59,6 +59,7 @@ test('crops device pixels using the viewport scale', () => {
     contentTop: 92,
     contentLeft: 220,
     contentRight: VIEWPORT_WIDTH,
+    contentBottom: VIEWPORT_HEIGHT,
     viewportWidth: VIEWPORT_WIDTH,
     viewportHeight: VIEWPORT_HEIGHT
   })

@@ -10,7 +10,6 @@
         v-if="rows.length > 0"
         class="channelErrorsIcon"
         :icon="['fas', 'triangle-exclamation']"
-        aria-hidden="true"
       />
       <!-- Stays mounted so that screen readers announce the failures when they appear -->
       <p

@@ -8,8 +8,6 @@ import { TRANSLATION_ATTACHMENTS_HOST } from '../../../translationDownloads.js'
 
 const COLLECTIONS_URL = 'https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/'
 export const ATTACHMENTS_URL = `https://${TRANSLATION_ATTACHMENTS_HOST}/`
-/** The host that the settings name as the source of the downloads */
-export const DOWNLOAD_HOST = TRANSLATION_ATTACHMENTS_HOST
 const ENGINE_COLLECTION = 'translations-wasm-v2'
 const MODELS_COLLECTION = 'translations-models-v2'
 export const ENGINE_MAJOR_VERSION = 4
@@ -102,12 +100,8 @@ function toRemoteFile(record) {
     !Number.isFinite(record.decompressedSize)) return null
 
   // Downloads only come from Mozilla's server, even if a record names another.
-  let url
-  try {
-    url = new URL(attachment.location, ATTACHMENTS_URL)
-  } catch {
-    return null
-  }
+  const url = URL.parse(attachment.location, ATTACHMENTS_URL)
+  if (!url) return null
   if (url.protocol !== 'https:' || url.host !== TRANSLATION_ATTACHMENTS_HOST) return null
   // The name tells the engine how the model is quantized.
   const name = typeof record.name === 'string' && record.name !== '' ? record.name : attachment.filename
@@ -201,11 +195,10 @@ let catalogPromise = null
 
 /**
  * @param {string} collection
- * @param {typeof fetch} fetchFunction
  * @returns {Promise<any[]>}
  */
-async function fetchRecords(collection, fetchFunction) {
-  const response = await fetchFunction(`${COLLECTIONS_URL}${collection}/records`, {
+async function fetchRecords(collection) {
+  const response = await fetch(`${COLLECTIONS_URL}${collection}/records`, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
@@ -218,15 +211,14 @@ async function fetchRecords(collection, fetchFunction) {
 
 /**
  * The engine and the models that can be downloaded. Loaded once per session.
- * @param {typeof fetch} [fetchFunction]
  * @returns {Promise<Catalog>}
  */
-export function getCatalog(fetchFunction = globalThis.fetch.bind(globalThis)) {
+export function getCatalog() {
   catalogPromise ??= (async () => {
     const environment = { os: process.env.IS_CAPACITOR ? 'Android' : 'Desktop' }
     const [engineRecords, modelRecords] = await Promise.all([
-      fetchRecords(ENGINE_COLLECTION, fetchFunction),
-      fetchRecords(MODELS_COLLECTION, fetchFunction),
+      fetchRecords(ENGINE_COLLECTION),
+      fetchRecords(MODELS_COLLECTION),
     ])
     const engine = selectEngine(engineRecords, environment)
     if (engine === null) throw new Error("Mozilla's model list has no compatible translation engine")

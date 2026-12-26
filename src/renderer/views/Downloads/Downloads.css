@@ -63,10 +63,6 @@
   margin-block: 4px;
 }
 
-.downloadSection {
-  margin-block-start: 0;
-}
-
 .downloadSection + .downloadSection {
   margin-block-start: 28px;
 }
@@ -259,10 +255,6 @@
   margin-inline: auto;
   overflow-wrap: anywhere;
   text-align: center;
-}
-
-.downloadMetadata h3 {
-  white-space: normal;
 }
 
 .downloadMetadata .downloadThumbnail {

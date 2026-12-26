@@ -1,10 +1,9 @@
 import shaka from 'shaka-player'
-import { h, render, watch } from 'vue'
-import { Icon } from '@iconify/vue/offline'
-import { currentIconPack } from '../../../icons/iconPackState'
-import { resolveIconifyId } from '../../../icons/resolveIconifyId'
+import { watch } from 'vue'
 import { setPressed } from '../../../helpers/player/toggleState'
+import { drawMappedIcon } from './mappedIcon'
 import { appendMenuSwitch } from './menuSwitch'
+import { appendOverflowLabel } from './overflowMenu'
 
 /**
  * Shared Shaka overflow-menu control for boolean Vue settings.
@@ -14,7 +13,6 @@ export class BooleanSettingButton extends shaka.ui.Element {
    * @param {object} options
    * @param {import('vue').ComputedRef<boolean>} options.value
    * @param {(value: boolean) => void} options.updateValue
-   * @param {EventTarget} options.events
    * @param {string} options.className
    * @param {string} [options.icon]
    * @param {string} [options.mappedIcon]
@@ -23,7 +21,7 @@ export class BooleanSettingButton extends shaka.ui.Element {
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    */
-  constructor({ value, updateValue, events, className, icon, mappedIcon, activeMappedIcon, getLabel }, parent, controls) {
+  constructor({ value, updateValue, className, icon, mappedIcon, activeMappedIcon, getLabel }, parent, controls) {
     super(parent, controls)
 
     /** @private */
@@ -41,43 +39,27 @@ export class BooleanSettingButton extends shaka.ui.Element {
 
     /** @private */
     this.icon_ = new shaka.ui.Icon(this.button_, icon)
-    this.icon_.getSvgElement().setAttribute('aria-hidden', 'true')
 
     /** @private */
-    this.stopIconWatch_ = mappedIcon && watch(() => [currentIconPack.value, value.value], () => {
-      const svg = this.icon_.getSvgElement()
-      svg.setAttribute('viewBox', '0 0 24 24')
-      const iconName = activeMappedIcon && value.value ? activeMappedIcon : mappedIcon
-      render(h(Icon, { icon: resolveIconifyId(iconName), width: 24, height: 24 }), svg)
-    }, { immediate: true })
-
-    const label = document.createElement('label')
-    label.classList.add(
-      'shaka-overflow-button-label',
-      'shaka-overflow-menu-only',
-      'shaka-simple-overflow-button-label-inline'
+    this.stopIconWatch_ = mappedIcon && drawMappedIcon(
+      this.icon_.getSvgElement(),
+      () => activeMappedIcon && value.value ? activeMappedIcon : mappedIcon
     )
 
-    /** @private */
-    this.nameSpan_ = document.createElement('span')
-    label.appendChild(this.nameSpan_)
+    const { name, state } = appendOverflowLabel(this.button_, true)
+    state.classList.add('ft-toggle-state')
 
     /** @private */
-    this.currentState_ = document.createElement('span')
-    this.currentState_.classList.add('shaka-current-selection-span', 'ft-toggle-state')
+    this.nameSpan_ = name
 
     /** @private */
     this.currentStateValue_ = document.createElement('span')
-    this.currentState_.appendChild(this.currentStateValue_)
 
     /** @private */
     this.currentStateSizer_ = document.createElement('span')
     this.currentStateSizer_.classList.add('ft-toggle-state-sizer')
     this.currentStateSizer_.ariaHidden = 'true'
-    this.currentState_.appendChild(this.currentStateSizer_)
-    label.appendChild(this.currentState_)
-
-    this.button_.appendChild(label)
+    state.append(this.currentStateValue_, this.currentStateSizer_)
 
     /** @private */
     this.menuSwitch_ = appendMenuSwitch(this.button_)
@@ -88,30 +70,23 @@ export class BooleanSettingButton extends shaka.ui.Element {
       this.updateValue_(!this.value_.value)
     })
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
     /** @private */
     this.stopValueWatch_ = watch(this.value_, () => {
-      this.updateLocalisedStrings_()
+      this.updateLocalizedStrings()
     })
 
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
   }
 
   release() {
     this.stopValueWatch_()
-    if (this.stopIconWatch_) {
-      this.stopIconWatch_()
-      render(null, this.icon_.getSvgElement())
-    }
+    this.stopIconWatch_?.()
     this.menuSwitch_.release()
     super.release()
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     const label = this.getLabel_()
     const enabledLabel = this.localization.resolve('ON')
     const disabledLabel = this.localization.resolve('OFF')
@@ -123,13 +98,8 @@ export class BooleanSettingButton extends shaka.ui.Element {
     setPressed(this.button_, this.value_.value)
   }
 
-  /** @private */
-  updateVisibility_() {
-    this.button_.classList.toggle('shaka-hidden', this.isSubMenuOpened)
-  }
-
   /** @override */
   checkAvailability() {
-    this.updateVisibility_()
+    this.button_.classList.toggle('shaka-hidden', this.isSubMenuOpened)
   }
 }

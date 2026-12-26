@@ -21,7 +21,6 @@
       >
         <FtIcon
           :icon="action.icon"
-          aria-hidden="true"
         />
         {{ action.label }}
       </button>
@@ -44,7 +43,6 @@
       >
         <FtIcon
           :icon="action.icon"
-          aria-hidden="true"
         />
         <span class="phoneTabActionLabel">{{ action.shortLabel }}</span>
       </button>
@@ -58,7 +56,6 @@
       >
         <FtIcon
           :icon="['fas', 'ellipsis-vertical']"
-          aria-hidden="true"
         />
         <span class="phoneTabActionLabel">{{ t('More') }}</span>
       </button>
@@ -69,11 +66,10 @@
       :disabled="busy || count === 0"
       :aria-label="closeLabel"
       :title="closeLabel"
-      @click="emit('close')"
+      @click="actions.closeSelectedTabs()"
     >
       <FtIcon
         :icon="['fas', 'rectangle-xmark']"
-        aria-hidden="true"
       />
       <span class="phoneTabActionLabel">{{ t('Close') }}</span>
     </button>
@@ -94,29 +90,26 @@
     >
       <FtIcon
         :icon="['fas', 'ellipsis']"
-        aria-hidden="true"
       />
       {{ t('More') }}
     </button>
     <button
       type="button"
       :disabled="busy || count === 0"
-      @click="$emit('close')"
+      @click="actions.closeSelectedTabs()"
     >
       <FtIcon
         :icon="['fas', 'rectangle-xmark']"
-        aria-hidden="true"
       />
       {{ closeLabel }}
     </button>
     <button
       type="button"
       :disabled="busy"
-      @click="$emit('cancel')"
+      @click="actions.clearSelection()"
     >
       <FtIcon
         :icon="['fas', 'xmark']"
-        aria-hidden="true"
       />
       {{ t('Cancel') }}
     </button>
@@ -135,12 +128,11 @@
       >
         <FtIcon
           :icon="['fas', 'check-double']"
-          aria-hidden="true"
         />
         {{ t('Tab Organizer.Select All') }}
       </button>
       <button
-        v-for="action in [...actions, ...secondaryActions]"
+        v-for="action in [...primaryActions, ...secondaryActions]"
         :key="action.name"
         type="button"
         :disabled="busy"
@@ -148,7 +140,6 @@
       >
         <FtIcon
           :icon="action.icon"
-          aria-hidden="true"
         />
         {{ action.label }}
       </button>
@@ -163,65 +154,62 @@ import { useI18n } from 'vue-i18n'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 
 const props = defineProps({
-  count: { type: Number, required: true },
-  busy: { type: Boolean, default: false },
-  canPin: { type: Boolean, default: false },
-  canUnpin: { type: Boolean, default: false },
-  canLoad: { type: Boolean, default: false },
-  canUnload: { type: Boolean, default: false },
-  canCopyLinks: { type: Boolean, default: false },
-  allYoutubeLinks: { type: Boolean, default: false },
+  // The result of `useCapacitorTabActions()`, made reactive
+  actions: { type: Object, required: true },
   // The phone header offers Select All, the tablet strip has no room for it.
   canSelectAll: { type: Boolean, default: false },
   // Phones show the actions in a floating toolbar; the tablet tab strip keeps the compact row.
   floating: { type: Boolean, default: false },
 })
-const emit = defineEmits(['close', 'cancel', 'action', 'select-all'])
+const emit = defineEmits(['select-all'])
 const { t } = useI18n()
+const count = computed(() => props.actions.selectedTabIds.size)
+const busy = computed(() => props.actions.closingTabs || props.actions.runningSelectionAction)
 const showActions = ref(false)
 const moreButton = useTemplateRef('moreButton')
 const controlsRoot = useTemplateRef('controlsRoot')
-const actions = computed(() => [
-  { name: 'pin', label: t('Context Menu.Pin Tabs'), shortLabel: t('Tab Organizer.Pin'), icon: ['fas', 'thumbtack'], enabled: props.canPin },
-  { name: 'unpin', label: t('Context Menu.Unpin Tabs'), shortLabel: t('Tab Organizer.Unpin'), icon: ['fas', 'thumbtack-slash'], enabled: props.canUnpin },
-  { name: 'load', label: t('Context Menu.Load Tabs'), shortLabel: t('Tab Organizer.Load'), icon: ['fas', 'download'], enabled: props.canLoad },
-  { name: 'unload', label: t('Context Menu.Unload Tabs'), shortLabel: t('Tab Organizer.Unload'), icon: ['fas', 'right-from-bracket'], enabled: props.canUnload },
-  { name: 'reload', label: t('Context Menu.Reload Tabs'), shortLabel: t('Tab Organizer.Reload'), icon: ['fas', 'arrows-rotate'], enabled: props.count > 0 },
+const primaryActions = computed(() => [
+  { name: 'pin', label: t('Context Menu.Pin Tabs'), shortLabel: t('Tab Organizer.Pin'), icon: ['fas', 'thumbtack'], enabled: props.actions.canPinSelectedTabs },
+  { name: 'unpin', label: t('Context Menu.Unpin Tabs'), shortLabel: t('Tab Organizer.Unpin'), icon: ['fas', 'thumbtack-slash'], enabled: props.actions.canUnpinSelectedTabs },
+  { name: 'load', label: t('Context Menu.Load Tabs'), shortLabel: t('Tab Organizer.Load'), icon: ['fas', 'download'], enabled: props.actions.canLoadSelectedTabs },
+  { name: 'unload', label: t('Context Menu.Unload Tabs'), shortLabel: t('Tab Organizer.Unload'), icon: ['fas', 'right-from-bracket'], enabled: props.actions.canUnloadSelectedTabs },
+  { name: 'reload', label: t('Context Menu.Reload Tabs'), shortLabel: t('Tab Organizer.Reload'), icon: ['fas', 'arrows-rotate'], enabled: count.value > 0 },
 ].filter(action => action.enabled))
+const allYoutubeLinks = computed(() => props.actions.selectedTabLinks.every(link => link?.isYouTube))
 const secondaryActions = computed(() => [
   {
     name: 'duplicate',
-    label: props.count === 1 ? t('Context Menu.Duplicate Tab') : t('Context Menu.Duplicate Multiple Tabs', { count: props.count }, props.count),
+    label: count.value === 1 ? t('Context Menu.Duplicate Tab') : t('Context Menu.Duplicate Multiple Tabs', { count: count.value }, count.value),
     icon: ['fas', 'clone'],
-    enabled: props.count > 0,
+    enabled: count.value > 0,
   },
   {
     name: 'copy-links',
-    label: props.allYoutubeLinks
-      ? props.count === 1 ? t('Context Menu.Copy YouTube Link') : t('Context Menu.Copy YouTube Links')
-      : props.count === 1 ? t('Context Menu.Copy Link') : t('Context Menu.Copy Links'),
-    icon: props.allYoutubeLinks ? ['fab', 'youtube'] : ['fas', 'link'],
-    enabled: props.canCopyLinks,
+    label: allYoutubeLinks.value
+      ? count.value === 1 ? t('Context Menu.Copy YouTube Link') : t('Context Menu.Copy YouTube Links')
+      : count.value === 1 ? t('Context Menu.Copy Link') : t('Context Menu.Copy Links'),
+    icon: allYoutubeLinks.value ? ['fab', 'youtube'] : ['fas', 'link'],
+    enabled: props.actions.canCopySelectedTabLinks,
   },
 ].filter(action => action.enabled))
 // More labeled actions than these don't fit beside More and Close. A large UI scale narrows phones too.
 const narrowToolbar = usePhoneLayout('(max-width: 339px)')
 const maxToolbarActions = computed(() => narrowToolbar.value ? 2 : 3)
-const toolbarActions = computed(() => actions.value.slice(0, maxToolbarActions.value))
-const menuActions = computed(() => [...actions.value.slice(maxToolbarActions.value), ...secondaryActions.value])
+const toolbarActions = computed(() => primaryActions.value.slice(0, maxToolbarActions.value))
+const menuActions = computed(() => [...primaryActions.value.slice(maxToolbarActions.value), ...secondaryActions.value])
 const toolbar = useTemplateRef('toolbar')
 let refocusToolbar = false
 
 function runToolbarAction(event, action) {
   refocusToolbar = event.currentTarget.matches(':focus')
-  emit('action', action)
+  props.actions.runSelectedTabAction(action)
 }
 
 // The running action disables the focused button, and pinning or loading then swaps it
 // for its opposite, so return focus to the toolbar once the buttons settle.
-watch(() => [actions.value, props.busy], async () => {
+watch([primaryActions, busy], async () => {
   await nextTick()
-  if (!refocusToolbar || props.busy) return
+  if (!refocusToolbar || busy.value) return
   refocusToolbar = false
   if (document.activeElement === document.body) {
     toolbar.value?.querySelector('button:enabled')?.focus({ preventScroll: true })
@@ -238,7 +226,7 @@ watch([toolbarActions, menuActions], async () => {
   }
 })
 
-const closeLabel = computed(() => props.count === 1 ? t('Close Tab') : t('Context Menu.Close Multiple Tabs', { count: props.count }, props.count))
+const closeLabel = computed(() => count.value === 1 ? t('Close Tab') : t('Context Menu.Close Multiple Tabs', { count: count.value }, count.value))
 
 async function closeActions() {
   showActions.value = false
@@ -259,7 +247,7 @@ function onEscape(event) {
 }
 
 async function run(action) {
-  emit('action', action)
+  props.actions.runSelectedTabAction(action)
   await closeActions()
 }
 
@@ -268,7 +256,7 @@ async function selectAll() {
   await closeActions()
 }
 
-watch(() => props.count, count => {
+watch(count, count => {
   if (props.floating && count === 0) showActions.value = false
 })
 </script>

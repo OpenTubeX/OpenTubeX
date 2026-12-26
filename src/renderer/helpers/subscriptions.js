@@ -4,6 +4,7 @@ import {
   isUpcomingPremiere,
   updateVideoListAfterProcessing
 } from './subscriptionFilters'
+import { writeStored } from './deviceStorage'
 import { enrichShortPublicationDates } from './api/short-publication'
 import { parseSubscriptionRss, parseRssUpcomingInfo, isRssUpcomingPremiereCandidate } from './api/feed-rss'
 import {
@@ -39,11 +40,9 @@ import {
 } from './api/local'
 import { parseInRequestLanguage } from './youtube-text'
 import {
-  getInvidiousApiErrorMessage,
   showInvidiousFallbackToast,
   getChannelPlaylistId,
   openInternalPath,
-  showApiErrorToast,
   showToast,
   showToastOnAllTabs,
 } from './utils'
@@ -66,7 +65,6 @@ import { runBackgroundJob } from './background-jobs'
 import { includeAutomaticDownloadChannels, startAutomaticDownloadsForChannel } from './automaticDownloads'
 import { includeNotificationChannels, reportSubscriptionUploads } from './uploadNotifications'
 import { getInvidiousSubscriptionPremiereUpdate, getLocalSubscriptionPremiereUpdate, shouldRefreshSubscriptionPremiere } from './subscription-premieres'
-import { shouldShowProgressStartToast } from './progressPresentation'
 import { cancelAndroidSubscriptionRefresh, finishAndroidSubscriptionRefresh, isAndroidSubscriptionRefreshActive } from './androidSubscriptionRefresh'
 import { isRecoverableNetworkError } from './networkRecovery'
 import { createSubscriptionNetworkRecovery, SubscriptionNetworkError } from './subscriptionNetworkRecovery'
@@ -78,8 +76,11 @@ import {
 } from './subscriptionUploadCheck'
 import { selectSubscriptionCollaborationChecks } from './subscriptionCollaborationChecks'
 import { SUBSCRIPTION_REFRESH_CHANNEL_EVENT } from './subscriptionRefreshEvents'
+import { getSubscriptionRefreshTitle, SUBSCRIPTION_FEEDS } from './subscriptionFeeds'
+import { shouldShowProgressStartToast } from './progressPresentation'
 
 const AUTO_REFRESH_TOAST_DURATION = 5000
+
 export const SUBSCRIPTION_REFRESH_CANCELLED_EVENT = 'opentubex-subscription-refresh-cancelled'
 export const SUBSCRIPTION_REFRESH_COMPLETED_EVENT = 'opentubex-subscription-refresh-completed'
 export const SUBSCRIPTION_REFRESH_FINISHED_EVENT = 'opentubex-subscription-refresh-finished'
@@ -111,7 +112,7 @@ export function holdsSubscriptionRefreshLock() {
  * Cancellation state of the refresh this renderer is running, if any.
  * `partial` refreshes only fetch some channels again, so they don't count as a refresh of the feed.
  * `pageOnlyChannels` tells whether a channel needed nothing but its channel page.
- * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, slots: ReturnType<typeof createSlots>, pageOnlyChannels: Map<string, boolean>, lostConnection: SubscriptionNetworkError | null, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> | null } | null}
+ * @type {{ cancelled: boolean, tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, refreshId: number, controller: AbortController, slots: ReturnType<typeof createSlots>, pageOnlyChannels: Map<string, boolean>, lostConnection: SubscriptionNetworkError | null, errors: Map<string, Map<string, string>>, unavailableChannelIds: Set<string>, removedChannelIds: Set<string>, rateLimitedChannelIds: Set<string>, newErrorChannelIds: Set<string>, partial: boolean, networkRecovery: ReturnType<typeof createSubscriptionNetworkRecovery> } | null}
  */
 let activeRefresh = null
 let nextRefreshId = 0
@@ -146,11 +147,6 @@ const SUBSCRIPTION_FETCH_CONCURRENCY = process.env.IS_IOS ? 4 : 8
 // answers bursts of RSS feed and watch page requests with HTTP 429.
 const CHANNEL_PAGE_FETCH_CONCURRENCY = process.env.IS_ELECTRON ? SUBSCRIPTION_FETCH_BATCH_SIZE : SUBSCRIPTION_FETCH_CONCURRENCY
 const RSS_ENRICHMENT_CONCURRENCY = 3
-const UPLOAD_CACHE_ACTIONS = {
-  videos: 'updateSubscriptionVideosCacheByChannel',
-  shorts: 'updateSubscriptionShortsCacheByChannel',
-  live: 'updateSubscriptionLiveCacheByChannel'
-}
 const RSS_ENRICHMENT_TIMEOUT_MS = 15_000
 const COLLABORATION_CHECK_CONCURRENCY = 2
 const COLLABORATION_CHECK_TIMEOUT_MS = 30_000
@@ -276,7 +272,7 @@ function markActiveSubscriptionRefreshCancelled() {
   if (activeRefresh !== null && !activeRefresh.cancelled) {
     activeRefresh.cancelled = true
     activeRefresh.controller.abort()
-    activeRefresh.networkRecovery?.cancel()
+    activeRefresh.networkRecovery.cancel()
     window.dispatchEvent(new CustomEvent(SUBSCRIPTION_REFRESH_CANCELLED_EVENT, {
       detail: {
         tab: activeRefresh.tab,
@@ -301,11 +297,7 @@ export function requestSubscriptionRefreshCancellation() {
     return
   }
 
-  try {
-    localStorage.setItem(SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY, `${Date.now()}-${cancelCount}`)
-  } catch {
-    // Only the refresh of this browser tab can be cancelled then.
-  }
+  writeStored(SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY, `${Date.now()}-${cancelCount}`)
 }
 
 /**
@@ -394,7 +386,7 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
     try {
       return await refresh()
     } finally {
-      activeRefresh.networkRecovery?.cancel()
+      activeRefresh.networkRecovery.cancel()
       if (!activeRefresh.cancelled) {
         notifyNewSubscriptionChannelErrors(
           [...activeRefresh.newErrorChannelIds].map(channelId => ({ feed: tab, channelId })),
@@ -508,20 +500,19 @@ function getRefreshedSubscriptionChannels(profile, feed, channelIds) {
  * Refreshes a feed of the profile active now. Without channels to fetch, such
  * as without subscriptions, the refresh only completes instead of starting,
  * which would show its progress and, on Android, its notification for nothing.
- * @template T
- * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
+ * @param {'videos' | 'shorts' | 'live' | 'posts'} feed
  * @param {{ t: (key: string, named?: Record<string, unknown>, plural?: number) => string, channelIds?: string[] | null, automatic?: boolean }} options
- * @param {(activeProfile: any, channels: { id: string }[]) => Promise<T>} refresh
- * @returns {Promise<T | [] | null>}
+ * @returns {Promise<[] | null>} null when it was cancelled or could not start
  */
-function refreshSubscriptionFeedChannels(tab, options, refresh) {
+export function refreshSubscriptionFeedFromRemote(feed, options) {
   return withYouTubeSubscriptionChanges(options, async activeProfile => {
-    const channels = getRefreshedSubscriptionChannels(activeProfile, tab, options.channelIds ?? null)
+    const channels = getRefreshedSubscriptionChannels(activeProfile, feed, options.channelIds ?? null)
     if (channels.length === 0) {
-      if (options.channelIds == null) dispatchSubscriptionRefreshCompleted(tab, activeProfile._id)
+      if (options.channelIds == null) dispatchSubscriptionRefreshCompleted(feed, activeProfile._id)
       return []
     }
-    return withSubscriptionRefreshLock(tab, activeProfile._id, () => refresh(activeProfile, channels), options)
+    return withSubscriptionRefreshLock(feed, activeProfile._id, () =>
+      refreshSubscriptionFeedUnlocked(feed, options, activeProfile, channels), options)
   })
 }
 
@@ -704,17 +695,13 @@ async function fetchSubscriptionsConcurrently(channels, fetchChannel, deferred, 
         fetched = true
       })
       try {
-        if (refresh.networkRecovery) {
-          await refresh.networkRecovery.run(attempt)
-        } else {
-          await attempt()
-        }
+        await refresh.networkRecovery.run(attempt)
       } catch (error) {
         if (refresh.cancelled) return
         // Stop the other channels in flight, so the failure is reported
         // without waiting for them to retry or recover.
         refresh.controller.abort()
-        refresh.networkRecovery?.cancel()
+        refresh.networkRecovery.cancel()
         throw error
       }
       if (skipped) return
@@ -822,20 +809,15 @@ async function getUnchangedSubscriptionFeed(feed, channelId, backend) {
   if (feed === 'videos' && store.getters.getIncludeSubscriptionCollaborations !== true &&
     (cachedVideos?.collaborationsCheckedAt != null || cachedVideos?.videos?.some(video => video.isCollaboration === true))) return null
 
-  const getCaches = () => ({
-    videos: store.getters.getVideoCache,
-    shorts: store.getters.getShortsCache,
-    live: store.getters.getLiveCache
-  })
-  if (!canKeepSubscriptionFeedWithoutNewUploads(getCaches()[feed][channelId], Date.now())) return null
+  const getCacheEntry = cachedFeed => store.getters[SUBSCRIPTION_FEEDS[cachedFeed].cache][channelId]
+  if (!canKeepSubscriptionFeedWithoutNewUploads(getCacheEntry(feed), Date.now())) return null
 
   const uploads = await getChannelUploads(channelId)
   if (uploads === null) return null
 
-  const caches = getCaches()
-  const cacheEntry = caches[feed][channelId]
-  const knownVideoIds = new Set(Object.values(caches)
-    .flatMap(cache => cache[channelId]?.videos ?? [])
+  const cacheEntry = getCacheEntry(feed)
+  const knownVideoIds = new Set(['videos', 'shorts', 'live']
+    .flatMap(cachedFeed => getCacheEntry(cachedFeed)?.videos ?? [])
     .map(video => video.videoId))
   return canKeepSubscriptionFeedWithoutNewUploads(cacheEntry, Date.now()) &&
     hasNoNewSubscriptionUploads(feed, cacheEntry, uploads, knownVideoIds)
@@ -931,7 +913,7 @@ async function keepUnchangedSubscriptionFeed(feed, channel, backend, t) {
     const dated = mergeExactPublicationDates(videos, unchanged.uploads)
     if (dated.some((video, index) => video !== videos[index])) {
       videos = dated
-      await store.dispatch(UPLOAD_CACHE_ACTIONS[feed], { channelId: channel.id, videos, timestamp: unchanged.cacheEntry.timestamp })
+      await store.dispatch(SUBSCRIPTION_FEEDS[feed].updateCache, { channelId: channel.id, videos, timestamp: unchanged.cacheEntry.timestamp })
       notifySubscriptionChannelRefreshed(feed)
     }
   }
@@ -974,12 +956,7 @@ async function omitRecentlyFetchedChannels(channels, feed, automatic, t) {
     return channels
   }
 
-  const cache = {
-    videos: store.getters.getVideoCache,
-    shorts: store.getters.getShortsCache,
-    live: store.getters.getLiveCache,
-    posts: store.getters.getPostsCache
-  }[feed]
+  const cache = store.getters[SUBSCRIPTION_FEEDS[feed].cache]
   const now = Date.now()
   const remaining = []
   for (const channel of channels) {
@@ -1061,24 +1038,17 @@ async function fetchSubscriptionsInBatches(channels, fetchChannel) {
   }
 }
 
-// Routine fallback notices stay quiet during bulk refreshes. Direct retries use
-// showInvidiousFallbackToast so privacy warnings remain visible.
-function showSubscriptionFallbackToast(options) {
-  if (!activeRefresh) showToast(options)
-}
-
 /**
  * @param {{ id: string, name?: string }} channel
  * @param {unknown} error
- * @param {string} title
  * @param {{ category: string, backend: string }} context
  * @param {boolean | 'removed'} [unavailable] the channel seems to be deleted or terminated,
  * or `'removed'` when YouTube's or Invidious's API says so. Feeds also answer
  * 404 during outages, so only an API's answer skips the retry.
  */
-function handleSubscriptionFetchError(channel, error, title, context, unavailable = isMissingChannelError(error) && 'removed') {
+function handleSubscriptionFetchError(channel, error, context, unavailable = isMissingChannelError(error) && 'removed') {
   if (activeRefresh?.controller.signal.aborted) throw error
-  if (activeRefresh?.networkRecovery && isRecoverableNetworkError(error)) {
+  if (activeRefresh && isRecoverableNetworkError(error)) {
     // Let the shared queue probe both enabled backends after backoff without
     // cache writes, completion timestamps, or one toast per subscribed channel.
     throw new SubscriptionNetworkError(error)
@@ -1090,15 +1060,11 @@ function handleSubscriptionFetchError(channel, error, title, context, unavailabl
   const message = `${channelLabel}: ${diagnostic}`
 
   console.error(`Failed to fetch subscription channel ${channelLabel}: ${diagnostic}`)
-  if (activeRefresh) {
-    if (!activeRefresh.errors.has(channel.id)) activeRefresh.errors.set(channel.id, new Map())
-    activeRefresh.errors.get(channel.id).set(message, details.message)
-    if (unavailable) activeRefresh.unavailableChannelIds.add(channel.id)
-    if (unavailable === 'removed') activeRefresh.removedChannelIds.add(channel.id)
-    if (error?.status === 429) activeRefresh.rateLimitedChannelIds.add(channel.id)
-  } else {
-    showApiErrorToast(title, message)
-  }
+  if (!activeRefresh.errors.has(channel.id)) activeRefresh.errors.set(channel.id, new Map())
+  activeRefresh.errors.get(channel.id).set(message, details.message)
+  if (unavailable) activeRefresh.unavailableChannelIds.add(channel.id)
+  if (unavailable === 'removed') activeRefresh.removedChannelIds.add(channel.id)
+  if (error?.status === 429) activeRefresh.rateLimitedChannelIds.add(channel.id)
 }
 
 export {
@@ -1282,16 +1248,10 @@ export async function parseYouTubeRSSFeed(rssString, channelId) {
   // A body that is not a feed (consent page, bot challenge, truncated response)
   // must surface as an error so the caller keeps the cached entries and falls
   // back, instead of treating it as a channel without videos.
-  const { name: channelName, videos } = process.env.IS_ELECTRON
-    ? await window.ftElectron.subscriptionAutoRefresh.processFeed({ format: 'rss', text: rssString, channelId })
-        .catch(() => parseSubscriptionRss(rssString, channelId))
-    : process.env.IS_CAPACITOR
-      ? await runBackgroundJob('processSubscriptionFeed', { format: 'rss', text: rssString, channelId })
-          .catch(() => parseSubscriptionRss(rssString, channelId))
-      : parseSubscriptionRss(rssString, channelId)
+  const { name, videos } = await parseRssFeedOffThread(rssString, channelId)
 
   return {
-    name: channelName,
+    name,
     // Enrichment downloads a watch page per candidate, so cap how many of them
     // a single channel can have in flight at once.
     videos: await enrichSubscriptionRssEntries(videos)
@@ -1330,433 +1290,164 @@ export async function enrichScrapedPublicationDates(
 }
 
 /**
- * @param {{
- *  t: (key: string, named?: Record<string, unknown>) => string,
- *  showStartToast?: boolean,
- *  automatic?: boolean,
- *  channelIds?: string[] | null
- * }} options
+ * @typedef {object} FetchedUploads
+ * @property {any[] | null} videos null when no source could load them
+ * @property {string} [name]
+ * @property {string} [thumbnailUrl]
+ * @property {string} [handle]
  */
-export function refreshSubscriptionVideosFromRemote(options) {
-  return refreshSubscriptionFeedChannels('videos', options, (activeProfile, channels) =>
-    refreshSubscriptionVideosFromRemoteUnlocked(options, activeProfile, channels))
-}
 
-async function refreshSubscriptionVideosFromRemoteUnlocked({
-  t,
-  showStartToast = false,
-  automatic = false
-}, activeProfile, requestedChannels) {
-  const subscriptionList = await omitRecentlyFetchedChannels(
-    requestedChannels,
-    'videos',
-    automatic,
-    t
-  )
-  if (subscriptionList.length === 0) {
-    // Cancelled while handing on the cached feeds of the omitted channels
-    if (isRefreshCancelled()) return null
-    completeSubscriptionRefresh('videos', activeProfile._id)
-    // Channels whose uploads were fetched recently can still be due
-    startSubscriptionCollaborationChecks(requestedChannels)
-    return []
+/**
+ * Loads the uploads that a feed lists for a channel.
+ * @param {'videos' | 'shorts' | 'live'} feed
+ * @param {{ id: string, name?: string }} channel
+ * @param {string} backend
+ * @param {boolean} useRss
+ * @returns {Promise<FetchedUploads>}
+ */
+function fetchChannelUploads(feed, channel, backend, useRss) {
+  if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backend)) {
+    if (feed === 'shorts') return hasInvidiousRssFeeds() ? getChannelShortsInvidious(channel) : getChannelShortsYattee(channel)
+    return useRss && hasInvidiousRssFeeds()
+      ? getChannelUploadsInvidiousRSS(feed, channel)
+      : getChannelUploadsInvidious(feed, channel)
   }
-
-  store.commit('setSubscriptionFeedRefreshInProgress', true)
-  setSubscriptionRefreshProgress(0)
-
-  if (showStartToast && shouldShowProgressStartToast(store.getters.getEffectiveShowProgressBarToast)) {
-    showToastOnAllTabs(t('Subscriptions.Refreshing Subscription Videos'), AUTO_REFRESH_TOAST_DURATION, ['fas', 'arrows-rotate'])
-  }
-
-  const subscriptionUpdates = []
-  const useRss = store.getters.getUseRssFeeds
-
-  try {
-    const fetchChannel = async (channel, backend = store.getters.getBackendPreference) => {
-      if (await keepUnchangedSubscriptionFeed('videos', channel, backend, t)) {
-        return false
-      }
-
-      let videos, name, thumbnailUrl, handle
-
-      if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backend)) {
-        if (useRss && hasInvidiousRssFeeds()) {
-          ({ videos, name, thumbnailUrl, handle } = await getChannelVideosInvidiousRSS(channel, t))
-        } else {
-          ({ videos, name, thumbnailUrl, handle } = await getChannelVideosInvidiousScraper(channel, t))
-        }
-      } else {
-        if (useRss) {
-          ({ videos, name, thumbnailUrl, handle } = await getChannelVideosLocalRSS(channel, t))
-        } else {
-          ({ videos, name, thumbnailUrl, handle } = await getChannelVideosLocalScraper(channel, t))
-        }
-      }
-
-      if (videos != null) {
-        activeRefresh.errors.delete(channel.id)
-        await waitForPageGestures(activeRefresh.controller.signal)
-        const previousCache = store.getters.getVideoCache[channel.id]
-        // New entries are recognized by their position before cached ones,
-        // so the collaborations that follow the uploads are left out
-        videos = reconcileFetchedSubscriptionEntries(
-          videos,
-          previousCache?.videos?.filter(video => video.isCollaboration !== true),
-          'videoId',
-          previousCache?.timestamp,
-          store.getters.getHistoryCacheById
-        )
-        await store.dispatch('updateSubscriptionVideosCacheByChannel', {
-          channelId: channel.id,
-          videos
-        })
-        // With the collaborations that the write kept
-        videos = store.getters.getVideoCache[channel.id]?.videos ?? videos
-        await startAutomaticDownloadsForChannel(channel, videos, 'videos', t, electronRefreshOwnerTabId)
-        reportSubscriptionUploads(channel.id, 'videos', videos)
-        notifySubscriptionChannelRefreshed('videos')
-      }
-
-      if (name || thumbnailUrl || handle) {
-        subscriptionUpdates.push({
-          channelId: channel.id,
-          channelName: name,
-          channelThumbnailUrl: thumbnailUrl,
-          channelHandle: handle
-        })
-      }
-    }
-
-    await fetchSubscriptionsInBatches(subscriptionList, fetchChannel)
-
-    store.dispatch('batchUpdateSubscriptionDetails', subscriptionUpdates)
-
-    if (isRefreshCancelled()) {
-      return null
-    }
-
-    completeSubscriptionRefresh('videos', activeProfile._id)
-    startSubscriptionCollaborationChecks(requestedChannels)
-
-    return []
-  } finally {
-    store.commit('setSubscriptionFeedRefreshInProgress', false)
-  }
+  if (feed === 'shorts') return getChannelShortsLocal(channel)
+  return useRss ? getChannelUploadsLocalRSS(feed, channel) : getChannelUploadsLocal(feed, channel)
 }
 
 /**
- * @param {{
- *  t: (key: string, named?: Record<string, unknown>) => string,
- *  showStartToast?: boolean,
- *  automatic?: boolean,
- *  channelIds?: string[] | null
- * }} options
+ * Refreshes the uploads that a feed lists for a channel.
+ * @param {'videos' | 'shorts' | 'live'} feed
+ * @param {{ id: string, name?: string }} channel
+ * @param {string} backend
+ * @param {{ t: (key: string, named?: Record<string, unknown>) => string, useRss: boolean, subscriptionUpdates: object[] }} refresh
+ * @returns {Promise<false | void>} false when it kept the cached feed
  */
-export function refreshSubscriptionShortsFromRemote(options) {
-  return refreshSubscriptionFeedChannels('shorts', options, (activeProfile, channels) =>
-    refreshSubscriptionShortsFromRemoteUnlocked(options, activeProfile, channels))
-}
+async function refreshChannelUploads(feed, channel, backend, { t, useRss, subscriptionUpdates }) {
+  if (await keepUnchangedSubscriptionFeed(feed, channel, backend, t)) return false
 
-async function refreshSubscriptionShortsFromRemoteUnlocked({
-  t,
-  showStartToast = false,
-  automatic = false
-}, activeProfile, requestedChannels) {
-  const subscriptionList = await omitRecentlyFetchedChannels(
-    requestedChannels,
-    'shorts',
-    automatic,
-    t
-  )
-  if (subscriptionList.length === 0) {
-    if (isRefreshCancelled()) return null
-    completeSubscriptionRefresh('shorts', activeProfile._id)
-    return []
+  let { videos, name, thumbnailUrl, handle } = await fetchChannelUploads(feed, channel, backend, useRss)
+
+  if (videos != null) {
+    activeRefresh.errors.delete(channel.id)
+    await waitForPageGestures(activeRefresh.controller.signal)
+    const previousCache = store.getters[SUBSCRIPTION_FEEDS[feed].cache][channel.id]
+    // New entries are recognized by their position before cached ones,
+    // so the collaborations that follow the uploads are left out
+    videos = reconcileFetchedSubscriptionEntries(
+      videos,
+      previousCache?.videos?.filter(video => video.isCollaboration !== true),
+      'videoId',
+      previousCache?.timestamp,
+      store.getters.getHistoryCacheById
+    )
+    await store.dispatch(SUBSCRIPTION_FEEDS[feed].updateCache, { channelId: channel.id, videos })
+    // With the collaborations that the write kept
+    if (feed === 'videos') videos = store.getters.getVideoCache[channel.id]?.videos ?? videos
+    await startAutomaticDownloadsForChannel(channel, videos, feed, t, electronRefreshOwnerTabId)
+    reportSubscriptionUploads(channel.id, feed, videos)
+    notifySubscriptionChannelRefreshed(feed)
   }
 
-  store.commit('setSubscriptionFeedRefreshInProgress', true)
-  setSubscriptionRefreshProgress(0)
-
-  if (showStartToast && shouldShowProgressStartToast(store.getters.getEffectiveShowProgressBarToast)) {
-    showToastOnAllTabs(t('Subscriptions.Refreshing Subscription Shorts'), AUTO_REFRESH_TOAST_DURATION, ['fas', 'arrows-rotate'])
-  }
-
-  const subscriptionUpdates = []
-
-  try {
-    await fetchSubscriptionsInBatches(subscriptionList, async (channel, backend = store.getters.getBackendPreference) => {
-      if (await keepUnchangedSubscriptionFeed('shorts', channel, backend, t)) {
-        return false
-      }
-
-      let videos, name
-
-      if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backend)) {
-        ({ videos, name } = hasInvidiousRssFeeds()
-          ? await getChannelShortsInvidious(channel, t)
-          : await getChannelShortsYattee(channel, t))
-      } else {
-        ({ videos, name } = await getChannelShortsLocal(channel, t))
-      }
-
-      if (videos != null) {
-        activeRefresh.errors.delete(channel.id)
-        await waitForPageGestures(activeRefresh.controller.signal)
-        const previousCache = store.getters.getShortsCache[channel.id]
-        videos = reconcileFetchedSubscriptionEntries(
-          videos,
-          previousCache?.videos,
-          'videoId',
-          previousCache?.timestamp,
-          store.getters.getHistoryCacheById
-        )
-        await store.dispatch('updateSubscriptionShortsCacheByChannel', {
-          channelId: channel.id,
-          videos
-        })
-        await startAutomaticDownloadsForChannel(channel, videos, 'shorts', t, electronRefreshOwnerTabId)
-        reportSubscriptionUploads(channel.id, 'shorts', videos)
-        notifySubscriptionChannelRefreshed('shorts')
-      }
-
-      if (name) {
-        subscriptionUpdates.push({
-          channelId: channel.id,
-          channelName: name
-        })
-      }
+  if (name || thumbnailUrl || handle) {
+    subscriptionUpdates.push({
+      channelId: channel.id,
+      channelName: name,
+      channelThumbnailUrl: thumbnailUrl,
+      channelHandle: handle
     })
-
-    store.dispatch('batchUpdateSubscriptionDetails', subscriptionUpdates)
-
-    if (isRefreshCancelled()) {
-      return null
-    }
-
-    completeSubscriptionRefresh('shorts', activeProfile._id)
-
-    return []
-  } finally {
-    store.commit('setSubscriptionFeedRefreshInProgress', false)
   }
 }
 
 /**
- * @param {{
- *  t: (key: string, named?: Record<string, unknown>) => string,
- *  showStartToast?: boolean,
- *  automatic?: boolean,
- *  channelIds?: string[] | null
- * }} options
+ * @param {{ id: string, name?: string }} channel
+ * @param {string} backend
+ * @param {object[]} subscriptionUpdates
  */
-export function refreshSubscriptionLiveFromRemote(options) {
-  return refreshSubscriptionFeedChannels('live', options, (activeProfile, channels) =>
-    refreshSubscriptionLiveFromRemoteUnlocked(options, activeProfile, channels))
-}
+async function refreshChannelPosts(channel, backend, subscriptionUpdates) {
+  // Yattee servers have no posts, so only the fallback can load them
+  let posts = backend !== 'yattee' && (!process.env.SUPPORTS_LOCAL_API || backend === 'invidious')
+    ? await getChannelPostsInvidious(channel)
+    : await getChannelPostsLocal(channel)
 
-async function refreshSubscriptionLiveFromRemoteUnlocked({
-  t,
-  showStartToast = false,
-  automatic = false
-}, activeProfile, requestedChannels) {
-  const subscriptionList = await omitRecentlyFetchedChannels(
-    requestedChannels,
-    'live',
-    automatic,
-    t
+  if (posts === null) return
+  activeRefresh.errors.delete(channel.id)
+  await waitForPageGestures(activeRefresh.controller.signal)
+  const previousCache = store.getters.getPostsCache[channel.id]
+  posts = reconcileFetchedSubscriptionEntries(
+    posts,
+    previousCache?.posts,
+    'postId',
+    previousCache?.timestamp
   )
-  if (subscriptionList.length === 0) {
-    if (isRefreshCancelled()) return null
-    completeSubscriptionRefresh('live', activeProfile._id)
-    return []
-  }
+  await store.dispatch('updateSubscriptionPostsCacheByChannel', {
+    channelId: channel.id,
+    posts
+  })
+  reportSubscriptionUploads(channel.id, 'posts', posts)
+  notifySubscriptionChannelRefreshed('posts')
 
-  store.commit('setSubscriptionFeedRefreshInProgress', true)
-  setSubscriptionRefreshProgress(0)
+  const channelPost = posts.find(post => post.authorId === channel.id)
+  if (channelPost) {
+    let thumbnailUrl = channelPost.authorThumbnails?.[0]?.url
 
-  if (showStartToast && shouldShowProgressStartToast(store.getters.getEffectiveShowProgressBarToast)) {
-    showToastOnAllTabs(t('Subscriptions.Refreshing Subscription Live Streams'), AUTO_REFRESH_TOAST_DURATION, ['fas', 'arrows-rotate'])
-  }
-
-  const subscriptionUpdates = []
-  const useRss = store.getters.getUseRssFeeds
-
-  try {
-    const fetchChannel = async (channel, backend = store.getters.getBackendPreference) => {
-      if (await keepUnchangedSubscriptionFeed('live', channel, backend, t)) {
-        return false
-      }
-
-      let videos, name, thumbnailUrl, handle
-
-      if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backend)) {
-        if (useRss && hasInvidiousRssFeeds()) {
-          ({ videos, name, thumbnailUrl, handle } = await getChannelLiveInvidiousRSS(channel, t))
-        } else {
-          ({ videos, name, thumbnailUrl, handle } = await getChannelLiveInvidious(channel, t))
-        }
-      } else {
-        if (useRss) {
-          ({ videos, name, thumbnailUrl, handle } = await getChannelLiveLocalRSS(channel, t))
-        } else {
-          ({ videos, name, thumbnailUrl, handle } = await getChannelLiveLocal(channel, t))
-        }
-      }
-
-      if (videos != null) {
-        activeRefresh.errors.delete(channel.id)
-        await waitForPageGestures(activeRefresh.controller.signal)
-        const previousCache = store.getters.getLiveCache[channel.id]
-        videos = reconcileFetchedSubscriptionEntries(
-          videos,
-          previousCache?.videos,
-          'videoId',
-          previousCache?.timestamp,
-          store.getters.getHistoryCacheById
-        )
-        await store.dispatch('updateSubscriptionLiveCacheByChannel', {
-          channelId: channel.id,
-          videos
-        })
-        await startAutomaticDownloadsForChannel(channel, videos, 'live', t, electronRefreshOwnerTabId)
-        reportSubscriptionUploads(channel.id, 'live', videos)
-        notifySubscriptionChannelRefreshed('live')
-      }
-
-      if (name || thumbnailUrl || handle) {
-        subscriptionUpdates.push({
-          channelId: channel.id,
-          channelName: name,
-          channelThumbnailUrl: thumbnailUrl,
-          channelHandle: handle
-        })
-      }
+    if (thumbnailUrl?.startsWith('//')) {
+      thumbnailUrl = 'https:' + thumbnailUrl
     }
 
-    await fetchSubscriptionsInBatches(subscriptionList, fetchChannel)
-
-    store.dispatch('batchUpdateSubscriptionDetails', subscriptionUpdates)
-
-    if (isRefreshCancelled()) {
-      return null
+    if (channelPost.author || thumbnailUrl) {
+      subscriptionUpdates.push({
+        channelId: channel.id,
+        channelName: channelPost.author,
+        channelThumbnailUrl: thumbnailUrl
+      })
     }
-
-    completeSubscriptionRefresh('live', activeProfile._id)
-
-    return []
-  } finally {
-    store.commit('setSubscriptionFeedRefreshInProgress', false)
   }
 }
 
 /**
- * @param {{
- *  t: (key: string, named?: Record<string, unknown>) => string,
- *  showStartToast?: boolean,
- *  automatic?: boolean,
- *  channelIds?: string[] | null
- * }} options
+ * @param {'videos' | 'shorts' | 'live' | 'posts'} feed
+ * @param {{ t: (key: string, named?: Record<string, unknown>) => string, automatic?: boolean }} options
+ * @param {{ _id: string }} activeProfile
+ * @param {{ id: string }[]} requestedChannels
  */
-export function refreshSubscriptionPostsFromRemote(options) {
-  return refreshSubscriptionFeedChannels('posts', options, (activeProfile, channels) =>
-    refreshSubscriptionPostsFromRemoteUnlocked(options, activeProfile, channels))
-}
-
-async function refreshSubscriptionPostsFromRemoteUnlocked({
-  t,
-  showStartToast = false,
-  automatic = false
-}, activeProfile, requestedChannels) {
-  const subscriptionList = await omitRecentlyFetchedChannels(
-    requestedChannels,
-    'posts',
-    automatic,
-    t
-  )
-  if (subscriptionList.length === 0) {
-    if (isRefreshCancelled()) return null
-    completeSubscriptionRefresh('posts', activeProfile._id)
+async function refreshSubscriptionFeedUnlocked(feed, { t, automatic = false }, activeProfile, requestedChannels) {
+  const complete = () => {
+    completeSubscriptionRefresh(feed, activeProfile._id)
+    // Channels whose uploads were fetched recently can still be due
+    if (feed === 'videos') startSubscriptionCollaborationChecks(requestedChannels)
     return []
   }
+
+  const subscriptionList = await omitRecentlyFetchedChannels(requestedChannels, feed, automatic, t)
+  // Cancelled while handing on the cached feeds of the omitted channels
+  if (subscriptionList.length === 0) return isRefreshCancelled() ? null : complete()
 
   // Yattee servers have no posts, so only the local API fallback can load them
-  if (store.getters.getBackendPreference === 'yattee') {
-    if (!process.env.SUPPORTS_LOCAL_API || !store.getters.getBackendFallback) {
-      completeSubscriptionRefresh('posts', activeProfile._id)
-      return []
-    }
+  if (feed === 'posts' && store.getters.getBackendPreference === 'yattee') {
+    if (!process.env.SUPPORTS_LOCAL_API || !store.getters.getBackendFallback) return complete()
     showInvidiousFallbackToast('yattee')
   }
 
   store.commit('setSubscriptionFeedRefreshInProgress', true)
   setSubscriptionRefreshProgress(0)
 
-  if (showStartToast && shouldShowProgressStartToast(store.getters.getEffectiveShowProgressBarToast)) {
-    showToastOnAllTabs(t('Subscriptions.Refreshing Subscription Posts'), AUTO_REFRESH_TOAST_DURATION, ['fas', 'arrows-rotate'])
+  if (automatic && shouldShowProgressStartToast(store.getters.getEffectiveShowProgressBarToast)) {
+    showToastOnAllTabs(getSubscriptionRefreshTitle(feed, t), AUTO_REFRESH_TOAST_DURATION, ['fas', 'arrows-rotate'])
   }
 
   const subscriptionUpdates = []
+  const useRss = store.getters.getUseRssFeeds
 
   try {
-    const processChannel = async (channel, backend = store.getters.getBackendPreference) => {
-      let posts
-
-      if (backend === 'yattee') {
-        // Yattee servers have no posts, so only the fallback can load them
-        posts = await getChannelPostsLocal(channel, t)
-      } else if (!process.env.SUPPORTS_LOCAL_API || backend === 'invidious') {
-        posts = await getChannelPostsInvidious(channel, t)
-      } else {
-        posts = await getChannelPostsLocal(channel, t)
-      }
-
-      if (posts === null) return
-      activeRefresh.errors.delete(channel.id)
-      await waitForPageGestures(activeRefresh.controller.signal)
-      const previousCache = store.getters.getPostsCache[channel.id]
-      posts = reconcileFetchedSubscriptionEntries(
-        posts,
-        previousCache?.posts,
-        'postId',
-        previousCache?.timestamp
-      )
-      await store.dispatch('updateSubscriptionPostsCacheByChannel', {
-        channelId: channel.id,
-        posts
-      })
-      reportSubscriptionUploads(channel.id, 'posts', posts)
-      notifySubscriptionChannelRefreshed('posts')
-
-      const channelPost = posts.find(post => post.authorId === channel.id)
-      if (channelPost) {
-        let thumbnailUrl = channelPost.authorThumbnails?.[0]?.url
-
-        if (thumbnailUrl?.startsWith('//')) {
-          thumbnailUrl = 'https:' + thumbnailUrl
-        }
-
-        if (channelPost.author || thumbnailUrl) {
-          subscriptionUpdates.push({
-            channelId: channel.id,
-            channelName: channelPost.author,
-            channelThumbnailUrl: thumbnailUrl
-          })
-        }
-      }
-    }
-
-    await fetchSubscriptionsInBatches(subscriptionList, processChannel)
+    await fetchSubscriptionsInBatches(subscriptionList, (channel, backend = store.getters.getBackendPreference) => feed === 'posts'
+      ? refreshChannelPosts(channel, backend, subscriptionUpdates)
+      : refreshChannelUploads(feed, channel, backend, { t, useRss, subscriptionUpdates }))
 
     store.dispatch('batchUpdateSubscriptionDetails', subscriptionUpdates)
 
-    if (isRefreshCancelled()) {
-      return null
-    }
-
-    completeSubscriptionRefresh('posts', activeProfile._id)
-
-    return []
+    return isRefreshCancelled() ? null : complete()
   } finally {
     store.commit('setSubscriptionFeedRefreshInProgress', false)
   }
@@ -1768,18 +1459,12 @@ async function refreshSubscriptionPostsFromRemoteUnlocked({
  * @param {(key: string, named?: Record<string, unknown>) => string} t
  */
 export async function retrySubscriptionChannels(channels, t) {
-  const refreshers = {
-    videos: refreshSubscriptionVideosFromRemote,
-    shorts: refreshSubscriptionShortsFromRemote,
-    live: refreshSubscriptionLiveFromRemote,
-    posts: refreshSubscriptionPostsFromRemote
-  }
   const cancelCountAtStart = cancelCount
-  for (const [feed, refresh] of Object.entries(refreshers)) {
+  for (const feed of /** @type {import('./subscriptionFeeds').SubscriptionFeed[]} */ (Object.keys(SUBSCRIPTION_FEEDS))) {
     const channelIds = channels.filter(channel => channel.feeds.includes(feed)).map(channel => channel.id)
     if (channelIds.length === 0) continue
     // Cancelled, also between two feeds, or another refresh is running
-    if (cancelCount !== cancelCountAtStart || await refresh({ t, channelIds }) === null) return
+    if (cancelCount !== cancelCountAtStart || await refreshSubscriptionFeedFromRemote(feed, { t, channelIds }) === null) return
   }
 }
 
@@ -1801,33 +1486,32 @@ async function requestChannelPage(channel, failedAttempts, request) {
   return page
 }
 
-async function getChannelPostsLocal(channel, t, failedAttempts = 0) {
+async function getChannelPostsLocal(channel, failedAttempts = 0) {
   try {
     return await requestChannelPage(channel, failedAttempts, () => getLocalChannelCommunity(channel.id, activeRefresh?.controller.signal))
   } catch (err) {
     // Other backends can't load a removed channel either
     const removed = isLocalChannelRemovedError(err)
-    handleSubscriptionFetchError(channel, err, t('Local API Error (Click to copy)'), {
+    handleSubscriptionFetchError(channel, err, {
       category: 'subscription posts',
       backend: 'local API'
     }, removed ? 'removed' : undefined)
 
     if (!removed && store.getters.getBackendPreference === 'local' && store.getters.getBackendFallback) {
-      showSubscriptionFallbackToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      return await getChannelPostsInvidious(channel, t)
+      return await getChannelPostsInvidious(channel)
     }
 
     return null
   }
 }
 
-async function getChannelPostsInvidious(channel, t) {
+async function getChannelPostsInvidious(channel) {
   try {
     const result = await invidiousGetCommunityPosts(channel.id, null, activeRefresh?.controller.signal)
 
     return result.posts
   } catch (err) {
-    handleSubscriptionFetchError(channel, err, t('Invidious API Error (Click to copy)'), {
+    handleSubscriptionFetchError(channel, err, {
       category: 'subscription posts',
       backend: 'Invidious API'
     })
@@ -1838,41 +1522,54 @@ async function getChannelPostsInvidious(channel, t) {
       store.getters.getBackendFallback
     ) {
       showInvidiousFallbackToast('invidious')
-      return await getChannelPostsLocal(channel, t, 1)
+      return await getChannelPostsLocal(channel, 1)
     }
 
     return null
   }
 }
 
-async function getChannelVideosLocalScraper(channel, t, failedAttempts = 0) {
+/** Names the feeds in the details of an error */
+const UPLOAD_FEED_CATEGORIES = {
+  videos: 'subscription videos',
+  shorts: 'subscription Shorts',
+  live: 'subscription live streams'
+}
+
+/**
+ * @param {'videos' | 'live'} feed
+ * @param {{ id: string, name?: string }} channel
+ * @param {number} [failedAttempts] how many other sources were asked before
+ */
+async function getChannelUploadsLocal(feed, channel, failedAttempts = 0) {
   try {
-    const result = await requestChannelPage(channel, failedAttempts, () => getLocalChannelVideos(channel.id, false, activeRefresh?.controller.signal))
+    const signal = activeRefresh?.controller.signal
+    const result = await requestChannelPage(channel, failedAttempts, () => feed === 'live'
+      ? getLocalChannelLiveStreams(channel.id, signal)
+      : getLocalChannelVideos(channel.id, false, signal))
 
     return {
       ...result,
-      videos: await enrichScrapedPublicationDates('videos', channel.id, result.videos, false)
+      videos: await enrichScrapedPublicationDates(feed, channel.id, result.videos, false)
     }
   } catch (err) {
     // Other backends can't load a removed channel either
     const removed = isLocalChannelRemovedError(err)
-    handleSubscriptionFetchError(channel, err, t('Local API Error (Click to copy)'), {
-      category: 'subscription videos',
+    handleSubscriptionFetchError(channel, err, {
+      category: UPLOAD_FEED_CATEGORIES[feed],
       backend: 'local API'
     }, removed ? 'removed' : undefined)
     if (removed) return { videos: null }
 
     switch (failedAttempts) {
       case 0:
-        return await getChannelVideosLocalRSS(channel, t, failedAttempts + 1)
+      case 2:
+        return await getChannelUploadsLocalRSS(feed, channel, failedAttempts + 1)
       case 1:
         if (store.getters.getBackendFallback) {
-          showSubscriptionFallbackToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-          return await getChannelVideosInvidiousScraper(channel, t, failedAttempts + 1)
+          return await getChannelUploadsInvidious(feed, channel, failedAttempts + 1)
         }
         return { videos: null }
-      case 2:
-        return await getChannelVideosLocalRSS(channel, t, failedAttempts + 1)
       default:
         return { videos: null }
     }
@@ -1892,8 +1589,13 @@ function checkSubscriptionFeedResponse(response, source = 'Subscription feed') {
   }
 }
 
-async function getChannelVideosLocalRSS(channel, t, failedAttempts = 0) {
-  const playlistId = getChannelPlaylistId(channel.id, 'videos', 'newest')
+/**
+ * @param {'videos' | 'live'} feed
+ * @param {{ id: string, name?: string }} channel
+ * @param {number} [failedAttempts]
+ */
+async function getChannelUploadsLocalRSS(feed, channel, failedAttempts = 0) {
+  const playlistId = getChannelPlaylistId(channel.id, feed, 'newest')
 
   try {
     const response = await fetchYouTubeFeed(`playlist_id=${playlistId}`)
@@ -1902,52 +1604,53 @@ async function getChannelVideosLocalRSS(channel, t, failedAttempts = 0) {
     if (response.status === 404) {
       // RSS can return 404 for channels that still exist. Verify through
       // the API instead of treating a second RSS response as channel removal.
-      return await getChannelVideosLocalScraper(channel, t, 3)
+      return await getChannelUploadsLocal(feed, channel, 3)
     }
 
     checkSubscriptionFeedResponse(response)
     return await parseYouTubeRSSFeed(await response.text(), channel.id)
   } catch (error) {
     if (error !== youTubeFeedsPausedError) {
-      handleSubscriptionFetchError(channel, error, t('Local API Error (Click to copy)'), {
-        category: 'subscription videos',
+      handleSubscriptionFetchError(channel, error, {
+        category: UPLOAD_FEED_CATEGORIES[feed],
         backend: 'YouTube RSS'
       })
     }
 
     switch (failedAttempts) {
       case 0:
-        return await getChannelVideosLocalScraper(channel, t, failedAttempts + 1)
+      case 2:
+        return await getChannelUploadsLocal(feed, channel, failedAttempts + 1)
       case 1:
         if (store.getters.getBackendFallback) {
-          showSubscriptionFallbackToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-          return await getChannelVideosInvidiousRSS(channel, t, failedAttempts + 1)
+          return await getChannelUploadsInvidiousRSS(feed, channel, failedAttempts + 1)
         }
         return { videos: null }
-      case 2:
-        return await getChannelVideosLocalScraper(channel, t, failedAttempts + 1)
       default:
         return { videos: null }
     }
   }
 }
 
-async function getChannelVideosInvidiousScraper(channel, t, failedAttempts = 0) {
+/**
+ * @param {'videos' | 'live'} feed
+ * @param {{ id: string, name?: string }} channel
+ * @param {number} [failedAttempts]
+ */
+async function getChannelUploadsInvidious(feed, channel, failedAttempts = 0) {
   try {
-    const result = await getInvidiousChannelVideos(channel.id, undefined, undefined, { signal: activeRefresh?.controller.signal })
-    let name
-
-    if (result.videos.length > 0) {
-      name = result.videos.find(video => video.type === 'video' && video.author)?.author
-    }
+    const signal = activeRefresh?.controller.signal
+    const result = feed === 'live'
+      ? await getInvidiousChannelLive(channel.id, undefined, undefined, signal)
+      : await getInvidiousChannelVideos(channel.id, undefined, undefined, { signal })
 
     return {
-      name,
-      videos: await enrichScrapedPublicationDates('videos', channel.id, result.videos, true)
+      name: result.videos.find(video => video.type === 'video' && video.author)?.author,
+      videos: await enrichScrapedPublicationDates(feed, channel.id, result.videos, true)
     }
   } catch (err) {
-    handleSubscriptionFetchError(channel, err, getInvidiousApiErrorMessage(store.getters.getBackendPreference), {
-      category: 'subscription videos',
+    handleSubscriptionFetchError(channel, err, {
+      category: UPLOAD_FEED_CATEGORIES[feed],
       backend: 'Invidious API'
     })
 
@@ -1955,78 +1658,90 @@ async function getChannelVideosInvidiousScraper(channel, t, failedAttempts = 0) 
       if (process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback) {
         showInvidiousFallbackToast('yattee')
         // Skips the local API's own fallback to Invidious
-        return await getChannelVideosLocalScraper(channel, t, 2)
+        return await getChannelUploadsLocal(feed, channel, 2)
       }
       return { videos: null }
     }
 
     switch (failedAttempts) {
       case 0:
-        return await getChannelVideosInvidiousRSS(channel, t, failedAttempts + 1)
+      case 2:
+        return await getChannelUploadsInvidiousRSS(feed, channel, failedAttempts + 1)
       case 1:
         if (process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback) {
           showInvidiousFallbackToast('invidious')
-          return await getChannelVideosLocalScraper(channel, t, failedAttempts + 1)
+          return await getChannelUploadsLocal(feed, channel, failedAttempts + 1)
         }
         return { videos: null }
-      case 2:
-        return await getChannelVideosInvidiousRSS(channel, t, failedAttempts + 1)
       default:
         return { videos: null }
     }
   }
 }
 
-async function getChannelVideosInvidiousRSS(channel, t, failedAttempts = 0) {
-  const playlistId = getChannelPlaylistId(channel.id, 'videos', 'newest')
-  const feedUrl = `${store.getters.getCurrentInvidiousInstanceUrl}/feed/playlist/${playlistId}`
-
-  try {
-    const response = await invidiousFetch(feedUrl, activeRefresh?.controller.signal)
-
-    if (response.status === 404) {
-      const response2 = await invidiousFetch(`${store.getters.getCurrentInvidiousInstanceUrl}/feed/channel/${channel.id}`, activeRefresh?.controller.signal)
-
-      if (response2.status === 404) {
-        handleSubscriptionFetchError(channel, Object.assign(new Error('Subscription feed returned HTTP 404'), { status: 404 }), t('Invidious API Error (Click to copy)'), {
-          category: 'subscription videos',
-          backend: 'Invidious RSS'
-        }, true)
-        return { videos: null }
-      }
-
-      checkSubscriptionFeedResponse(response2)
-      // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
-      parseSubscriptionRss(await response2.text(), channel.id)
-      return { videos: [] }
-    }
-
+/**
+ * Loads a channel tab from Invidious' copy of its playlist feed. When that is
+ * missing, the channel's own feed tells an empty tab from a removed channel.
+ * @param {'videos' | 'shorts' | 'live'} feed
+ * @param {{ id: string, name?: string }} channel
+ * @param {boolean} [asksChannel] without it, a missing playlist counts as a failed request
+ */
+async function loadInvidiousTabFeed(feed, channel, asksChannel = true) {
+  const feedsUrl = `${store.getters.getCurrentInvidiousInstanceUrl}/feed`
+  const signal = activeRefresh?.controller.signal
+  const response = await invidiousFetch(`${feedsUrl}/playlist/${getChannelPlaylistId(channel.id, feed, 'newest')}`, signal)
+  if (response.status !== 404) {
     checkSubscriptionFeedResponse(response)
     return await parseYouTubeRSSFeed(await response.text(), channel.id)
+  }
+  if (!asksChannel) return { videos: null }
+
+  const channelResponse = await invidiousFetch(`${feedsUrl}/channel/${channel.id}`, signal)
+  if (channelResponse.status === 404) {
+    handleSubscriptionFetchError(channel, Object.assign(new Error('Subscription feed returned HTTP 404'), { status: 404 }), {
+      category: UPLOAD_FEED_CATEGORIES[feed],
+      backend: 'Invidious RSS'
+    }, true)
+    return { videos: null }
+  }
+
+  checkSubscriptionFeedResponse(channelResponse)
+  // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
+  parseSubscriptionRss(await channelResponse.text(), channel.id)
+  return { videos: [] }
+}
+
+/**
+ * @param {'videos' | 'live'} feed
+ * @param {{ id: string, name?: string }} channel
+ * @param {number} [failedAttempts]
+ */
+async function getChannelUploadsInvidiousRSS(feed, channel, failedAttempts = 0) {
+  try {
+    return await loadInvidiousTabFeed(feed, channel)
   } catch (error) {
-    handleSubscriptionFetchError(channel, error, t('Invidious API Error (Click to copy)'), {
-      category: 'subscription videos',
+    handleSubscriptionFetchError(channel, error, {
+      category: UPLOAD_FEED_CATEGORIES[feed],
       backend: 'Invidious RSS'
     })
 
     switch (failedAttempts) {
       case 0:
-        return await getChannelVideosInvidiousScraper(channel, t, failedAttempts + 1)
+      case 2:
+        return await getChannelUploadsInvidious(feed, channel, failedAttempts + 1)
       case 1:
         if (process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback) {
           showInvidiousFallbackToast('invidious')
-          return await getChannelVideosLocalRSS(channel, t, failedAttempts + 1)
+          return await getChannelUploadsLocalRSS(feed, channel, failedAttempts + 1)
         }
         return { videos: null }
-      case 2:
-        return await getChannelVideosInvidiousScraper(channel, t, failedAttempts + 1)
       default:
         return { videos: null }
     }
   }
 }
 
-async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
+async function getChannelShortsLocal(channel, failedAttempts = 0) {
   const playlistId = getChannelPlaylistId(channel.id, 'shorts', 'newest')
   let backend = 'YouTube RSS'
 
@@ -2043,8 +1758,8 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
       try {
         const channelPage = await getLocalChannel(channel.id, activeRefresh?.controller.signal)
         if (channelPage.alert) {
-          handleSubscriptionFetchError(channel, new Error(String(channelPage.alert)), t('Local API Error (Click to copy)'), {
-            category: 'subscription Shorts',
+          handleSubscriptionFetchError(channel, new Error(String(channelPage.alert)), {
+            category: UPLOAD_FEED_CATEGORIES.shorts,
             backend: 'local API'
           }, 'removed')
           return { videos: null }
@@ -2084,14 +1799,13 @@ async function getChannelShortsLocal(channel, t, failedAttempts = 0) {
     result.videos.forEach(video => { video.isShort = true })
     return result
   } catch (error) {
-    handleSubscriptionFetchError(channel, error, t('Local API Error (Click to copy)'), {
-      category: 'subscription Shorts',
+    handleSubscriptionFetchError(channel, error, {
+      category: UPLOAD_FEED_CATEGORIES.shorts,
       backend
     })
 
     if (failedAttempts === 0 && store.getters.getBackendFallback) {
-      showSubscriptionFallbackToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-      return await getChannelShortsInvidious(channel, t, failedAttempts + 1)
+      return await getChannelShortsInvidious(channel, failedAttempts + 1)
     }
 
     return { videos: null }
@@ -2132,7 +1846,7 @@ function hasInvidiousRssFeeds() {
   return store.getters.getBackendPreference !== 'yattee'
 }
 
-async function getChannelShortsYattee(channel, t) {
+async function getChannelShortsYattee(channel) {
   try {
     const signal = activeRefresh?.controller.signal
     const result = await getInvidiousChannelShorts(channel.id, undefined, undefined, signal)
@@ -2142,229 +1856,39 @@ async function getChannelShortsYattee(channel, t) {
     signal?.throwIfAborted()
     return { videos }
   } catch (err) {
-    handleSubscriptionFetchError(channel, err, getInvidiousApiErrorMessage('yattee'), {
-      category: 'subscription Shorts',
+    handleSubscriptionFetchError(channel, err, {
+      category: UPLOAD_FEED_CATEGORIES.shorts,
       backend: 'Yattee API'
     })
 
     if (process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback) {
       showInvidiousFallbackToast('yattee')
       // Skips the local API's own fallback to Invidious
-      return await getChannelShortsLocal(channel, t, 1)
+      return await getChannelShortsLocal(channel, 1)
     }
 
     return { videos: null }
   }
 }
 
-async function getChannelShortsInvidious(channel, t, failedAttempts = 0) {
-  const playlistId = getChannelPlaylistId(channel.id, 'shorts', 'newest')
-  const feedUrl = `${store.getters.getCurrentInvidiousInstanceUrl}/feed/playlist/${playlistId}`
-
+async function getChannelShortsInvidious(channel, failedAttempts = 0) {
   try {
-    const response = await invidiousFetch(feedUrl, activeRefresh?.controller.signal)
-
-    if (response.status === 404) {
-      // As the local API's fallback, a missing playlist means the fallback
-      // failed too, not that the channel has no Shorts. Keep the cached ones.
-      if (failedAttempts > 0) return { videos: null }
-      const response2 = await invidiousFetch(`${store.getters.getCurrentInvidiousInstanceUrl}/feed/channel/${channel.id}`, activeRefresh?.controller.signal)
-
-      if (response2.status === 404) {
-        handleSubscriptionFetchError(channel, Object.assign(new Error('Subscription feed returned HTTP 404'), { status: 404 }), t('Invidious API Error (Click to copy)'), {
-          category: 'subscription Shorts',
-          backend: 'Invidious RSS'
-        }, true)
-        return { videos: null }
-      }
-
-      checkSubscriptionFeedResponse(response2)
-      // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
-      parseSubscriptionRss(await response2.text(), channel.id)
-      return { videos: [] }
-    }
-
-    checkSubscriptionFeedResponse(response)
-    const result = await parseYouTubeRSSFeed(await response.text(), channel.id)
-    result.videos.forEach(video => { video.isShort = true })
+    // As the local API's fallback, a missing playlist means the fallback
+    // failed too, not that the channel has no Shorts. Keep the cached ones.
+    const result = await loadInvidiousTabFeed('shorts', channel, failedAttempts === 0)
+    result.videos?.forEach(video => { video.isShort = true })
     return result
   } catch (error) {
-    handleSubscriptionFetchError(channel, error, t('Invidious API Error (Click to copy)'), {
-      category: 'subscription Shorts',
+    handleSubscriptionFetchError(channel, error, {
+      category: UPLOAD_FEED_CATEGORIES.shorts,
       backend: 'Invidious RSS'
     })
 
     if (failedAttempts === 0 && process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback) {
       showInvidiousFallbackToast('invidious')
-      return await getChannelShortsLocal(channel, t, failedAttempts + 1)
+      return await getChannelShortsLocal(channel, failedAttempts + 1)
     }
 
     return { videos: null }
-  }
-}
-
-async function getChannelLiveLocal(channel, t, failedAttempts = 0) {
-  try {
-    const result = await requestChannelPage(channel, failedAttempts, () => getLocalChannelLiveStreams(channel.id, activeRefresh?.controller.signal))
-
-    return {
-      ...result,
-      videos: await enrichScrapedPublicationDates('live', channel.id, result.videos, false)
-    }
-  } catch (err) {
-    // Other backends can't load a removed channel either
-    const removed = isLocalChannelRemovedError(err)
-    handleSubscriptionFetchError(channel, err, t('Local API Error (Click to copy)'), {
-      category: 'subscription live streams',
-      backend: 'local API'
-    }, removed ? 'removed' : undefined)
-    if (removed) return { videos: null }
-
-    switch (failedAttempts) {
-      case 0:
-        return await getChannelLiveLocalRSS(channel, t, failedAttempts + 1)
-      case 1:
-        if (store.getters.getBackendFallback) {
-          showSubscriptionFallbackToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-          return await getChannelLiveInvidious(channel, t, failedAttempts + 1)
-        }
-        return { videos: null }
-      case 2:
-        return await getChannelLiveLocalRSS(channel, t, failedAttempts + 1)
-      default:
-        return { videos: null }
-    }
-  }
-}
-
-async function getChannelLiveLocalRSS(channel, t, failedAttempts = 0) {
-  const playlistId = getChannelPlaylistId(channel.id, 'live', 'newest')
-
-  try {
-    const response = await fetchYouTubeFeed(`playlist_id=${playlistId}`)
-    if (response === null) throw youTubeFeedsPausedError
-
-    if (response.status === 404) {
-      return await getChannelLiveLocal(channel, t, 3)
-    }
-
-    checkSubscriptionFeedResponse(response)
-    return await parseYouTubeRSSFeed(await response.text(), channel.id)
-  } catch (error) {
-    if (error !== youTubeFeedsPausedError) {
-      handleSubscriptionFetchError(channel, error, t('Local API Error (Click to copy)'), {
-        category: 'subscription live streams',
-        backend: 'YouTube RSS'
-      })
-    }
-
-    switch (failedAttempts) {
-      case 0:
-        return await getChannelLiveLocal(channel, t, failedAttempts + 1)
-      case 1:
-        if (store.getters.getBackendFallback) {
-          showSubscriptionFallbackToast({ message: t('Falling back to Invidious API'), icon: ['fas', 'right-left'] })
-          return await getChannelLiveInvidiousRSS(channel, t, failedAttempts + 1)
-        }
-        return { videos: null }
-      case 2:
-        return await getChannelLiveLocal(channel, t, failedAttempts + 1)
-      default:
-        return { videos: null }
-    }
-  }
-}
-
-async function getChannelLiveInvidious(channel, t, failedAttempts = 0) {
-  try {
-    const result = await getInvidiousChannelLive(channel.id, undefined, undefined, activeRefresh?.controller.signal)
-    let name
-
-    if (result.videos.length > 0) {
-      name = result.videos.find(video => video.type === 'video' && video.author)?.author
-    }
-
-    return {
-      name,
-      videos: await enrichScrapedPublicationDates('live', channel.id, result.videos, true)
-    }
-  } catch (err) {
-    handleSubscriptionFetchError(channel, err, getInvidiousApiErrorMessage(store.getters.getBackendPreference), {
-      category: 'subscription live streams',
-      backend: 'Invidious API'
-    })
-
-    if (!hasInvidiousRssFeeds()) {
-      if (process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback) {
-        showInvidiousFallbackToast('yattee')
-        // Skips the local API's own fallback to Invidious
-        return await getChannelLiveLocal(channel, t, 2)
-      }
-      return { videos: null }
-    }
-
-    switch (failedAttempts) {
-      case 0:
-        return await getChannelLiveInvidiousRSS(channel, t, failedAttempts + 1)
-      case 1:
-        if (process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback) {
-          showInvidiousFallbackToast('invidious')
-          return await getChannelLiveLocal(channel, t, failedAttempts + 1)
-        }
-        return { videos: null }
-      case 2:
-        return await getChannelLiveInvidiousRSS(channel, t, failedAttempts + 1)
-      default:
-        return { videos: null }
-    }
-  }
-}
-
-async function getChannelLiveInvidiousRSS(channel, t, failedAttempts = 0) {
-  const playlistId = getChannelPlaylistId(channel.id, 'live', 'newest')
-  const feedUrl = `${store.getters.getCurrentInvidiousInstanceUrl}/feed/playlist/${playlistId}`
-
-  try {
-    const response = await invidiousFetch(feedUrl, activeRefresh?.controller.signal)
-
-    if (response.status === 404) {
-      const response2 = await invidiousFetch(`${store.getters.getCurrentInvidiousInstanceUrl}/feed/channel/${channel.id}`, activeRefresh?.controller.signal)
-
-      if (response2.status === 404) {
-        handleSubscriptionFetchError(channel, Object.assign(new Error('Subscription feed returned HTTP 404'), { status: 404 }), t('Invidious API Error (Click to copy)'), {
-          category: 'subscription live streams',
-          backend: 'Invidious RSS'
-        }, true)
-        return { videos: null }
-      }
-
-      checkSubscriptionFeedResponse(response2)
-      // Only a channel feed shows that the tab is empty, not a page that a redirect ended on
-      parseSubscriptionRss(await response2.text(), channel.id)
-      return { videos: [] }
-    }
-
-    checkSubscriptionFeedResponse(response)
-    return await parseYouTubeRSSFeed(await response.text(), channel.id)
-  } catch (error) {
-    handleSubscriptionFetchError(channel, error, t('Invidious API Error (Click to copy)'), {
-      category: 'subscription live streams',
-      backend: 'Invidious RSS'
-    })
-
-    switch (failedAttempts) {
-      case 0:
-        return await getChannelLiveInvidious(channel, t, failedAttempts + 1)
-      case 1:
-        if (process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback) {
-          showInvidiousFallbackToast('invidious')
-          return await getChannelLiveLocalRSS(channel, t, failedAttempts + 1)
-        }
-        return { videos: null }
-      case 2:
-        return await getChannelLiveInvidious(channel, t, failedAttempts + 1)
-      default:
-        return { videos: null }
-    }
   }
 }

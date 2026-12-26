@@ -75,18 +75,6 @@ export const settings = defineDatastoreApi('settings', {
       return { revision, value: (await store._findOne(_id))?.value }
     },
   },
-  delete: {
-    run: async (store, [_id], { canRendererWriteSetting, onSettingDeleted }) => {
-      // Deleting resets a setting to its default, which the guard treats like an empty value
-      if (!canRendererWriteSetting(_id, '')) {
-        console.warn(`Refused a renderer delete of the ${String(_id)} setting`)
-        return null
-      }
-      await store.delete(_id)
-      onSettingDeleted(_id)
-      return null
-    },
-  },
 }, {
   [SEEN_MARKS_SYNC_EVENT]: (commit, data) => {
     // Other windows can show another profile's seen marks. RSS feeds are the

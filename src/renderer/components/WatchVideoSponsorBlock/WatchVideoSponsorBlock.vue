@@ -74,7 +74,6 @@
           <ft-icon
             :icon="['fas', 'arrows-rotate']"
             spin
-            aria-hidden="true"
           />
           {{ $t('Video.Player.SponsorBlock.ContributionStatsLoading') }}
         </div>
@@ -201,7 +200,6 @@
             >
               <ft-icon
                 :icon="['fas', 'pencil']"
-                aria-hidden="true"
               />
             </button>
             <button
@@ -233,71 +231,69 @@
         ref="contentEnd"
         class="sponsorBlockFooter"
       >
-        <div class="sponsorBlockFooterOptions">
-          <div class="sponsorBlockOption">
-            <label
-              class="sponsorBlockToggle"
-              :class="{ disabled: channelWhitelisted }"
+        <div class="sponsorBlockOption">
+          <label
+            class="sponsorBlockToggle"
+            :class="{ disabled: channelWhitelisted }"
+          >
+            <input
+              id="sponsorBlockAutoSkip"
+              class="sponsorBlockToggleInput"
+              type="checkbox"
+              :checked="!autoSkipDisabled"
+              :disabled="channelWhitelisted"
+              :aria-label="$t('Video.Player.SponsorBlock.AutoSkipEnabled')"
+              @change="$emit('auto-skip-change', $event.target.checked)"
             >
-              <input
-                id="sponsorBlockAutoSkip"
-                class="sponsorBlockToggleInput"
-                type="checkbox"
-                :checked="!autoSkipDisabled"
-                :disabled="channelWhitelisted"
-                :aria-label="$t('Video.Player.SponsorBlock.AutoSkipEnabled')"
-                @change="$emit('auto-skip-change', $event.target.checked)"
-              >
-              <span
-                class="sponsorBlockToggleTrack"
-                aria-hidden="true"
-              >
-                <span class="sponsorBlockToggleThumb">
-                  <ft-icon :icon="['fas', autoSkipDisabled ? 'pause' : 'forward-fast']" />
-                </span>
-              </span>
-            </label>
-            <label
-              for="sponsorBlockAutoSkip"
-              class="sponsorBlockOptionLabel"
-              :class="{ muted: channelWhitelisted }"
+            <span
+              class="sponsorBlockToggleTrack"
+              aria-hidden="true"
             >
-              {{ $t('Video.Player.SponsorBlock.AutoSkipEnabled') }}
-              <span class="sponsorBlockOptionState">
-                {{ autoSkipDisabled
-                  ? $t('Video.Player.SponsorBlock.AutoSkipOff')
-                  : $t('Video.Player.SponsorBlock.AutoSkipOn') }}
+              <span class="sponsorBlockToggleThumb">
+                <ft-icon :icon="['fas', autoSkipDisabled ? 'pause' : 'forward-fast']" />
               </span>
-            </label>
-          </div>
-          <div class="sponsorBlockOption">
-            <button
-              type="button"
-              class="sponsorBlockWhitelistButton"
-              :class="{ active: channelWhitelisted }"
-              :disabled="!canWhitelistChannel"
-              :aria-pressed="String(channelWhitelisted)"
-              :aria-label="channelWhitelisted
-                ? $t('Video.Player.SponsorBlock.RemoveChannelFromWhitelist')
-                : $t('Video.Player.SponsorBlock.WhitelistChannel')"
-              :title="channelWhitelisted
-                ? $t('Video.Player.SponsorBlock.RemoveChannelFromWhitelist')
-                : $t('Video.Player.SponsorBlock.WhitelistChannel')"
-              @click="$emit('channel-whitelist-change', !channelWhitelisted)"
+            </span>
+          </label>
+          <label
+            for="sponsorBlockAutoSkip"
+            class="sponsorBlockOptionLabel"
+            :class="{ muted: channelWhitelisted }"
+          >
+            {{ $t('Video.Player.SponsorBlock.AutoSkipEnabled') }}
+            <span class="sponsorBlockOptionState">
+              {{ autoSkipDisabled
+                ? $t('Video.Player.SponsorBlock.AutoSkipOff')
+                : $t('Video.Player.SponsorBlock.AutoSkipOn') }}
+            </span>
+          </label>
+        </div>
+        <div class="sponsorBlockOption">
+          <button
+            type="button"
+            class="sponsorBlockWhitelistButton"
+            :class="{ active: channelWhitelisted }"
+            :disabled="!canWhitelistChannel"
+            :aria-pressed="String(channelWhitelisted)"
+            :aria-label="channelWhitelisted
+              ? $t('Video.Player.SponsorBlock.RemoveChannelFromWhitelist')
+              : $t('Video.Player.SponsorBlock.WhitelistChannel')"
+            :title="channelWhitelisted
+              ? $t('Video.Player.SponsorBlock.RemoveChannelFromWhitelist')
+              : $t('Video.Player.SponsorBlock.WhitelistChannel')"
+            @click="$emit('channel-whitelist-change', !channelWhitelisted)"
+          >
+            <span
+              class="sponsorBlockWhitelistBadge"
+              aria-hidden="true"
             >
-              <span
-                class="sponsorBlockWhitelistBadge"
-                aria-hidden="true"
-              >
-                <ft-icon :icon="['fas', channelWhitelisted ? 'check' : 'plus']" />
-              </span>
-              <span class="sponsorBlockWhitelistLabel">
-                {{ channelWhitelisted
-                  ? $t('Video.Player.SponsorBlock.ChannelWhitelisted')
-                  : $t('Video.Player.SponsorBlock.WhitelistChannel') }}
-              </span>
-            </button>
-          </div>
+              <ft-icon :icon="['fas', channelWhitelisted ? 'check' : 'plus']" />
+            </span>
+            <span class="sponsorBlockWhitelistLabel">
+              {{ channelWhitelisted
+                ? $t('Video.Player.SponsorBlock.ChannelWhitelisted')
+                : $t('Video.Player.SponsorBlock.WhitelistChannel') }}
+            </span>
+          </button>
         </div>
       </footer>
     </div>
@@ -382,9 +378,8 @@ watch(
 )
 
 function formatMinutesSaved(minutes) {
-  const safeMinutes = Number.isFinite(minutes) ? Math.max(minutes, 0) : 0
-  const totalMinutes = Math.round(safeMinutes)
-  if (safeMinutes > 0 && totalMinutes === 0) {
+  const totalMinutes = Math.round(minutes)
+  if (minutes > 0 && totalMinutes === 0) {
     return t('Stats.Less than a minute')
   }
   return formatWholeMinutes(t, totalMinutes)
@@ -740,17 +735,8 @@ const passedUuids = computed((previous) => {
 
 .sponsorBlockFooter {
   display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
   padding-block: 9px;
   padding-inline: 14px;
-}
-
-.sponsorBlockFooterOptions {
-  display: flex;
-  inline-size: 100%;
 }
 
 .sponsorBlockOption {

@@ -439,8 +439,7 @@
   right: 5px;
 }
 
-.ftVideoPlayer:fullscreen :deep(.playerFullscreenTitleOverlay),
-.ftVideoPlayer.fullWindow :deep(.playerFullscreenTitleOverlay) {
+.ftVideoPlayer:is(:fullscreen, .fullWindow) :deep(.playerFullscreenTitleOverlay) {
   display: block;
 }
 

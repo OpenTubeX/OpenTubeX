@@ -3,6 +3,7 @@ import { REMINDER_EARLY_MS, parseNotificationKey } from '../../notificationHisto
 import { isAndroidBackgroundRenderer, suppressAndroidNotifications } from './androidBackgroundSync.js'
 import { cancelAndroidUploadNotifications } from './androidSubscriptionRefresh.js'
 import { getAndroidLiveNotification, parseLiveChannel } from '../../liveNotificationTargets.js'
+import { readStoredJson } from './deviceStorage.js'
 
 const UPLOAD_FEED_TYPES = { video: 'videos', live: 'live', short: 'shorts', post: 'posts' }
 
@@ -13,18 +14,26 @@ const UPLOAD_FEED_TYPES = { video: 'videos', live: 'live', short: 'shorts', post
 const isCommentKind = kind => kind === 'comment-reply' || kind === 'comment-heart' || kind === 'comment-like'
 
 /**
+ * The same ID for the same text, so a notification can be found again.
+ * @param {string} text
+ */
+function getLocalNotificationId(text) {
+  let hash = 0x811c9dc5
+  for (const character of text) {
+    hash ^= character.codePointAt(0)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return hash >>> 1
+}
+
+/**
  * The ID of the system notification for a live stream of another platform on
  * iOS, where the app announces streams itself.
  * @param {string} platform
  * @param {string} streamId
  */
 export function getLiveStreamLocalNotificationId(platform, streamId) {
-  let hash = 0x811c9dc5
-  for (const character of `${platform}:${streamId}`) {
-    hash ^= character.codePointAt(0)
-    hash = Math.imul(hash, 0x01000193)
-  }
-  return hash >>> 1
+  return getLocalNotificationId(`${platform}:${streamId}`)
 }
 
 /**
@@ -33,12 +42,7 @@ export function getLiveStreamLocalNotificationId(platform, streamId) {
  * @param {string} url the item's link
  */
 export function getFeedItemLocalNotificationId(url) {
-  let hash = 0x811c9dc5
-  for (const character of `feed-item:${url}`) {
-    hash ^= character.codePointAt(0)
-    hash = Math.imul(hash, 0x01000193)
-  }
-  return hash >>> 1
+  return getLocalNotificationId(`feed-item:${url}`)
 }
 
 /**
@@ -49,12 +53,7 @@ export function getFeedItemLocalNotificationId(url) {
  * @param {string} [likes] the milestone of a like notification
  */
 export function getCommentLocalNotificationId(kind, commentId, likes = undefined) {
-  let hash = 0x811c9dc5
-  for (const character of likes === undefined ? `${kind}:${commentId}` : `${kind}:${commentId}:${likes}`) {
-    hash ^= character.codePointAt(0)
-    hash = Math.imul(hash, 0x01000193)
-  }
-  return hash >>> 1
+  return getLocalNotificationId(likes === undefined ? `${kind}:${commentId}` : `${kind}:${commentId}:${likes}`)
 }
 
 /**
@@ -116,12 +115,8 @@ const DEFERRED_REMINDER_LIMIT = 200
 
 /** @returns {{ kind: string, path: string, createdAt: number }[]} */
 function readDeferredReminders() {
-  try {
-    const value = JSON.parse(localStorage.getItem(DEFERRED_REMINDERS_KEY) ?? '[]')
-    return Array.isArray(value) ? value : []
-  } catch {
-    return []
-  }
+  const value = readStoredJson(DEFERRED_REMINDERS_KEY)
+  return Array.isArray(value) ? value : []
 }
 
 /** @param {import('../../notificationHistory').NotificationHistoryEntry[]} entries */

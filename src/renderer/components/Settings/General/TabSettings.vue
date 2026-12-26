@@ -11,35 +11,17 @@
         :icon="['fas', 'horizontal-tabs']"
       />
       <template v-if="store.getters.getTabsEnabled">
-        <FtSettingsRow
+        <FtSettingSelectRow
+          setting="newTabPosition"
           :title="t('Settings.General Settings.New Tab Position.New Tab Position')"
           :icon="['fas', 'plus']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.General Settings.New Tab Position.New Tab Position')"
-            :value="newTabPosition"
-            setting-key="newTabPosition"
-            :select-names="newTabPositionNames"
-            :select-values="NEW_TAB_POSITION_VALUES"
-            @change="newTabPosition = $event"
-          />
-        </FtSettingsRow>
-        <FtSettingsRow
+        />
+        <FtSettingSelectRow
+          setting="tabCloseFocus"
           :title="t('Settings.General Settings.Tab Close Focus.Tab Close Focus')"
           :description="tabCloseFocus === 'lastActiveTab' ? t('Settings.General Settings.Tab Close Focus.Last active tab Description') : ''"
           :icon="['fas', 'xmark']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.General Settings.Tab Close Focus.Tab Close Focus')"
-            :value="tabCloseFocus"
-            setting-key="tabCloseFocus"
-            :select-names="tabCloseFocusNames"
-            :select-values="TAB_CLOSE_FOCUS_VALUES"
-            @change="tabCloseFocus = $event"
-          />
-        </FtSettingsRow>
+        />
       </template>
       <template v-if="USING_ELECTRON">
         <FtSettingSwitchRow
@@ -71,24 +53,16 @@
     :icon="['fas', 'palette']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="USING_ELECTRON"
+        setting="tabBarPosition"
         :title="t('Settings.Theme Settings.Tab Layout.Tab Layout')"
         :description="tabsOffHint"
         :icon="['fas', 'vertical-tabs']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Theme Settings.Tab Layout.Tab Layout')"
-          :value="tabBarPosition"
-          setting-key="tabBarPosition"
-          :select-names="tabBarPositionNames"
-          :select-values="TAB_BAR_POSITIONS"
-          :option-icons="[['fas', 'panel-top'], ['fas', 'panel-bottom'], ['fas', 'panel-left'], ['fas', 'panel-right']]"
-          :disabled="!store.getters.getTabsEnabled"
-          @change="store.dispatch('updateTabBarPosition', $event)"
-        />
-      </FtSettingsRow>
+        :value="tabBarPosition"
+        :option-icons="[['fas', 'panel-top'], ['fas', 'panel-bottom'], ['fas', 'panel-left'], ['fas', 'panel-right']]"
+        :disabled="!store.getters.getTabsEnabled"
+      />
       <FtSettingSwitchRow
         setting="showTabIcons"
         :title="t('Settings.Theme Settings.Show Tab Icons')"
@@ -101,7 +75,6 @@
           #details
         >
           <FtButton
-            class="loadTabIconsButton"
             :label="loadingTabIcons
               ? t('Settings.Theme Settings.Loading Missing Tab Icons')
               : t('Settings.Theme Settings.Load Missing Tab Icons')"
@@ -147,26 +120,14 @@
           :icon="['fas', 'computer-mouse']"
           :disabled="!store.getters.getTabsEnabled"
         />
-        <FtSettingsRow
+        <FtSettingSelectRow
+          setting="tabLoadingIndicator"
           :title="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
           :description="tabsOffHint"
           :icon="['fas', 'circle-half-stroke']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.Theme Settings.Tab Loading Indicator.Tab Loading Indicator')"
-            :value="store.getters.getTabLoadingIndicator"
-            setting-key="tabLoadingIndicator"
-            :select-names="[
-              t('Settings.Theme Settings.Tab Loading Indicator.Bar'),
-              t('Settings.Theme Settings.Tab Loading Indicator.Dot')
-            ]"
-            :select-values="['bar', 'dot']"
-            :option-icons="[['fas', 'minus'], ['fas', 'circle']]"
-            :disabled="!store.getters.getTabsEnabled"
-            @change="store.dispatch('updateTabLoadingIndicator', $event)"
-          />
-        </FtSettingsRow>
+          :option-icons="[['fas', 'minus'], ['fas', 'circle']]"
+          :disabled="!store.getters.getTabsEnabled"
+        />
       </template>
       <FtSettingsRow
         :title="t('Settings.Theme Settings.Tab Width')"
@@ -184,30 +145,23 @@
           :min-value-label="t('Global.Auto')"
           :disabled="!store.getters.getTabsEnabled"
           value-extension="px"
-          @input="previewFixedTabWidth"
-          @change="updateFixedTabWidth"
+          @input="store.dispatch('previewSetting', { settingId: 'fixedTabWidth', value: tabWidthFromSlider($event) })"
+          @change="store.dispatch('updateFixedTabWidth', tabWidthFromSlider($event))"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSliderRow
         v-if="USING_ELECTRON && isVerticalTabBarPosition(tabBarPosition)"
+        setting="verticalTabHeight"
         :title="t('Settings.Theme Settings.Vertical Tab Height')"
         :description="tabsOffHint"
         :icon="['fas', 'grip-lines']"
-      >
-        <FtSlider
-          hide-label
-          :label="t('Settings.Theme Settings.Vertical Tab Height')"
-          :default-value="verticalTabHeight"
-          setting-key="verticalTabHeight"
-          :min-value="MIN_VERTICAL_TAB_HEIGHT"
-          :max-value="MAX_VERTICAL_TAB_HEIGHT"
-          :step="VERTICAL_TAB_HEIGHT_STEP"
-          :disabled="!store.getters.getTabsEnabled"
-          value-extension="px"
-          @input="previewVerticalTabHeight"
-          @change="verticalTabHeight = $event"
-        />
-      </FtSettingsRow>
+        :min-value="MIN_VERTICAL_TAB_HEIGHT"
+        :max-value="MAX_VERTICAL_TAB_HEIGHT"
+        :step="VERTICAL_TAB_HEIGHT_STEP"
+        :disabled="!store.getters.getTabsEnabled"
+        value-extension="px"
+        @input="store.dispatch('previewSetting', { settingId: 'verticalTabHeight', value: $event })"
+      />
     </div>
   </FtSettingsSection>
 </template>
@@ -218,7 +172,8 @@ import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../FtButton/FtButton.vue'
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
@@ -239,8 +194,7 @@ import {
 } from '../../../constants/tabHeight'
 import {
   isVerticalTabBarPosition,
-  normalizeTabBarPosition,
-  TAB_BAR_POSITIONS
+  normalizeTabBarPosition
 } from '../../../constants/tabBarPosition'
 import { getMissingTabAvatarTabs, loadMissingTabAvatars } from '../../../helpers/loadTabAvatars'
 import { getLocalizedShortcut, showToast } from '../../../helpers/utils'
@@ -261,32 +215,7 @@ const tabsOffHint = computed(() => {
   return t('Settings.Turn On Above', { setting: t('Settings.General Settings.Enable Tabs') })
 })
 
-const NEW_TAB_POSITION_VALUES = ['end', 'afterCurrent', 'afterCurrentInOrder']
-
-const newTabPositionNames = computed(() => [
-  t('Settings.General Settings.New Tab Position.At the end'),
-  t('Settings.General Settings.New Tab Position.After current tab'),
-  t('Settings.General Settings.New Tab Position.After current tab in opened order')
-])
-
-const newTabPosition = useSetting('newTabPosition')
-
-const TAB_CLOSE_FOCUS_VALUES = ['lastActiveTab', 'nextTab', 'previousTab']
-
-const tabCloseFocusNames = computed(() => [
-  t('Settings.General Settings.Tab Close Focus.Last active tab'),
-  t('Settings.General Settings.Tab Close Focus.Next tab in tab order'),
-  t('Settings.General Settings.Tab Close Focus.Previous tab in tab order')
-])
-
 const tabCloseFocus = useSetting('tabCloseFocus')
-
-const tabBarPositionNames = computed(() => [
-  t('Settings.Theme Settings.Tab Layout.Horizontal Top'),
-  t('Settings.Theme Settings.Tab Layout.Horizontal Bottom'),
-  t('Settings.Theme Settings.Tab Layout.Vertical Left'),
-  t('Settings.Theme Settings.Tab Layout.Vertical Right')
-])
 
 const tabBarPosition = computed(() => normalizeTabBarPosition(store.getters.getTabBarPosition))
 
@@ -333,34 +262,4 @@ function tabWidthFromSlider(value) {
   return value === AUTO_TAB_WIDTH_SLIDER_VALUE ? 0 : value
 }
 
-/**
- * @param {number} value
- */
-function previewFixedTabWidth(value) {
-  store.dispatch('previewSetting', { settingId: 'fixedTabWidth', value: tabWidthFromSlider(value) })
-}
-
-/**
- * @param {number} value
- */
-function updateFixedTabWidth(value) {
-  store.dispatch('updateFixedTabWidth', tabWidthFromSlider(value))
-}
-
-const verticalTabHeight = useSetting('verticalTabHeight')
-
-/**
- * @param {number} value
- */
-function previewVerticalTabHeight(value) {
-  store.dispatch('previewSetting', { settingId: 'verticalTabHeight', value })
-}
 </script>
-
-<style scoped>
-/* Buttons that act on a row's setting sit below its text. */
-.loadTabIconsButton {
-  margin-block-start: 8px;
-  margin-inline-start: 0;
-}
-</style>

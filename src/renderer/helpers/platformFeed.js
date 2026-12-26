@@ -74,9 +74,9 @@ async function getPlatformFeedHooks(platformId) {
 }
 
 // Other windows refresh the feed too
-const lastRefresh = storedTimestamp('platformFeedLastRefresh', 'the last platform feed refresh')
+const lastRefresh = storedTimestamp('platformFeedLastRefresh')
 /** The deadline is shared, so that only one window refreshes the feed. */
-const nextAutoRefresh = storedTimestamp('platformFeedNextAutoRefresh', 'the next platform feed refresh')
+const nextAutoRefresh = storedTimestamp('platformFeedNextAutoRefresh')
 const crossWindowRefresh = createCrossWindowRefresh('platform-feed')
 
 export const loadPlatformFeedNextAutoRefresh = nextAutoRefresh.load
@@ -225,13 +225,13 @@ function toCacheDocuments(feed, historyByChannel) {
 
 /**
  * Resolves once the cached items and history loaded. Before, a refresh would
- * take every channel for new. Loaded lazily on first await so importing this
+ * take every channel for new. Loaded by the first call so importing this
  * module does not open the feed-cache datastore when no channels are followed.
  */
 let platformFeedCacheLoadPromise = null
 /** Whether the cache loaded, also when that failed */
 const platformFeedCacheReady = shallowRef(false)
-function loadPlatformFeedCache() {
+export function loadPlatformFeedCache() {
   platformFeedCacheLoadPromise ??= loadMigratedFeedCache(feedCache, {
     localStorageKeys: ['platformFeed', 'platformFeedHistory'],
     toDocuments: fromLocalStorageCache,
@@ -239,11 +239,6 @@ function loadPlatformFeedCache() {
     save: savePlatformFeedCache
   }).finally(() => { platformFeedCacheReady.value = true })
   return platformFeedCacheLoadPromise
-}
-export const platformFeedCacheLoaded = {
-  then(onFulfilled, onRejected) {
-    return loadPlatformFeedCache().then(onFulfilled, onRejected)
-  }
 }
 
 /** Writes the documents of the channels that changed */
@@ -351,23 +346,24 @@ export async function updatePlatformChannelNotifications(channel, notifications)
 }
 
 /**
- * The IDs that some channels' items add to their history, in the order of the
- * items. Grouping them once keeps thousands of channels from each scanning
- * every item.
+ * What some channels' items add to their channel, such as the IDs for its
+ * history, in the order of the items. Grouping them once keeps thousands of
+ * channels from each scanning every item.
+ * @template T
  * @param {PlatformItem[]} items
  * @param {ReadonlySet<string>} channelKeys
- * @param {(item: PlatformItem) => string[]} idsOf
- * @returns {Map<string, string[]>} by channel key
+ * @param {(item: PlatformItem) => T[]} valuesOf
+ * @returns {Map<string, T[]>} by channel key
  */
-function groupIdsByChannel(items, channelKeys, idsOf) {
-  /** @type {Map<string, string[]>} */
+function groupByChannel(items, channelKeys, valuesOf) {
+  /** @type {Map<string, T[]>} */
   const byChannel = new Map()
   for (const item of items) {
     const key = itemChannelKey(item)
     if (!channelKeys.has(key)) continue
-    const ids = byChannel.get(key)
-    if (ids) ids.push(...idsOf(item))
-    else byChannel.set(key, idsOf(item))
+    const values = byChannel.get(key)
+    if (values) values.push(...valuesOf(item))
+    else byChannel.set(key, valuesOf(item))
   }
   return byChannel
 }
@@ -393,7 +389,7 @@ function reconcileNewItems(items, channelKeys) {
       ? Array.isArray(known) && (wasNew.has(key) || !known.includes(item.id))
       : !seen)
   })
-  const idsByChannel = groupIdsByChannel(items, new Set(channelKeys), item => item.archiveId ? [item.id, item.archiveId] : [item.id])
+  const idsByChannel = groupByChannel(items, new Set(channelKeys), item => item.archiveId ? [item.id, item.archiveId] : [item.id])
   for (const channelKey of channelKeys) {
     history[channelKey] = [...new Set([...idsByChannel.get(channelKey) ?? [], ...history[channelKey] ?? []])].slice(0, MAX_HISTORY_PER_CHANNEL)
   }
@@ -416,23 +412,9 @@ function applyFeedSeenMarks(feed, marks) {
 
 /**
  * @param {PlatformItem[]} items
- */
-export function markPlatformItemsAsSeen(items) {
-  setPlatformItemsSeen(items, true)
-}
-
-/**
- * @param {PlatformItem[]} items
- */
-export function markPlatformItemsAsUnseen(items) {
-  setPlatformItemsSeen(items, false)
-}
-
-/**
- * @param {PlatformItem[]} items
  * @param {boolean} seen
  */
-function setPlatformItemsSeen(items, seen) {
+export function setPlatformItemsSeen(items, seen) {
   const { live, videos } = platformFeed.value
   const changedKeys = getChangedSeenKeys(items, [...live, ...videos], seen, getPlatformItemKey)
   if (changedKeys.length === 0) return
@@ -441,9 +423,6 @@ function setPlatformItemsSeen(items, seen) {
   })
   setFeed(applyFeedSeenMarks(platformFeed.value, new Map(changedKeys.map(key => [key, seen]))))
 }
-
-/** For the cards of live streams and uploads */
-export const platformSeenMarks = { markSeen: markPlatformItemsAsSeen, markUnseen: markPlatformItemsAsUnseen }
 
 // Marks also change in other windows and with syncs
 store.watch((_, getters) => getters.getRssFeedSeenItems, (value) => {
@@ -536,7 +515,7 @@ function splitLoadedItems(items, channelKeys) {
  * streams, as with those whose notifications are off.
  */
 export async function applyPlatformLiveStreams(platformId, live, channelIds) {
-  await platformFeedCacheLoaded
+  await loadPlatformFeedCache()
   // A check that ends after the platform was turned off keeps the cached streams, and with them their new marks
   if (!isPlatformEnabled(platformId)) return
   const followedKeys = new Set(getFollowedChannels().filter(channel => channel.platform === platformId).map(getPlatformChannelKey))
@@ -597,7 +576,7 @@ export const platformFeedLoading = computed(() => platformFeedRefreshing.value |
  */
 export async function refreshPlatformFeedIfNeeded() {
   if (getFollowedChannels().length === 0) return
-  await platformFeedCacheLoaded
+  await loadPlatformFeedCache()
   if (!platformFeedNeedsRefresh()) return
   if (!platformFeedRefreshing.value) {
     refreshPlatformFeed()
@@ -651,11 +630,7 @@ export function toFollowedChannel({ platform, id, name, url, avatar }) {
  * @param {FollowedChannel} channel
  */
 function channelServer(channel) {
-  try {
-    return new URL(channel.url).hostname
-  } catch {
-    return ''
-  }
+  return URL.parse(channel.url)?.hostname ?? ''
 }
 
 /**
@@ -681,7 +656,7 @@ const CLIP_HISTORY_PREFIX = 'clip:'
  */
 function recordClipHistory(channelKeys, clips) {
   if (channelKeys.size === 0) return
-  const byChannel = groupIdsByChannel(clips, channelKeys, item => [CLIP_HISTORY_PREFIX + item.id])
+  const byChannel = groupByChannel(clips, channelKeys, item => [CLIP_HISTORY_PREFIX + item.id])
   const history = { ...channelHistory }
   for (const key of channelKeys) {
     history[key] = [...new Set([...byChannel.get(key) ?? [], CLIP_HISTORY_PREFIX, ...history[key] ?? []])].slice(0, MAX_HISTORY_PER_CHANNEL)
@@ -710,19 +685,7 @@ function findAnnouncements(channels, loaded, previous, historyBefore, clipKeys) 
   })
   if (announcing.length === 0) return []
   const keys = new Set(announcing.map(({ key }) => key))
-  /** @param {PlatformItem[]} items */
-  const byChannel = (items) => {
-    /** @type {Map<string, PlatformItem[]>} */
-    const grouped = new Map()
-    for (const item of items) {
-      const key = itemChannelKey(item)
-      if (!keys.has(key)) continue
-      const list = grouped.get(key)
-      if (list) list.push(item)
-      else grouped.set(key, [item])
-    }
-    return grouped
-  }
+  const byChannel = (/** @type {PlatformItem[]} */ items) => groupByChannel(items, keys, item => [item])
   const lists = {
     videos: { loaded: byChannel(loaded.videos), previous: byChannel(previous.videos) },
     clips: { loaded: byChannel(loaded.clips), previous: byChannel(previous.clips) }
@@ -847,7 +810,7 @@ export async function refreshPlatformFeed() {
         }
       }, limits)
     }))
-    await platformFeedCacheLoaded
+    await loadPlatformFeedCache()
     // Publishing the items during a tab swipe would make it stutter
     await waitForPageGestures(signal)
     if (signal.aborted) return
@@ -957,7 +920,7 @@ export async function followPlatformChannel(platformId, id) {
     // next refresh loads them.
     try {
       const items = await loadChannelItems(platform, channel)
-      await platformFeedCacheLoaded
+      await loadPlatformFeedCache()
       const { live, videos } = splitLoadedItems(items, [key])
       await replaceChannelItems(new Set([key]), { live, videos, clips: [] })
     } catch (error) {
@@ -1013,7 +976,7 @@ const timesForgotten = new Map()
  */
 async function forgetChannels(keys) {
   for (const key of keys) timesForgotten.set(key, (timesForgotten.get(key) ?? 0) + 1)
-  await platformFeedCacheLoaded
+  await loadPlatformFeedCache()
   const history = { ...channelHistory }
   for (const key of keys) delete history[key]
   channelHistory = history

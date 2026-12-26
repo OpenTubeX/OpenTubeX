@@ -86,12 +86,8 @@ function hasExactFields(value, fields) {
 }
 
 function normalizePairingOrigin(origin) {
-  let url
-  try {
-    url = new URL(origin)
-  } catch {
-    throw new Error()
-  }
+  const url = URL.parse(origin)
+  if (!url) throw new Error()
   url.username = ''
   url.password = ''
   url.search = ''
@@ -284,7 +280,7 @@ export async function createPairingRecipient(deviceName, savedDeviceId, invite =
     sessionId: invite?.sessionId ?? randomBase64Url(SESSION_ID_BYTES),
     recipientDeviceId: isCanonicalBase64Url(savedDeviceId, DEVICE_ID_BYTES)
       ? savedDeviceId
-      : randomPairingDeviceId(),
+      : randomBase64Url(DEVICE_ID_BYTES),
     recipientDeviceName: validateSyncServerDeviceName(deviceName),
     recipientPublicKey: bytesToBase64Url(new Uint8Array(recipientPublicKey)),
     pairingSecret: invite?.pairingSecret ?? randomBase64Url(PAIRING_SECRET_BYTES),
@@ -462,10 +458,6 @@ export async function decryptPairingKey(request, approvingDeviceId, recipientKey
   } catch {
     throw new Error('The pairing response could not be authenticated')
   }
-}
-
-export function randomPairingDeviceId() {
-  return randomBase64Url(DEVICE_ID_BYTES)
 }
 
 export function randomPairingVerificationCode() {

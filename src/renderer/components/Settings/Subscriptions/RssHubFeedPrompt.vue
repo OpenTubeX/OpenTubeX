@@ -5,7 +5,7 @@
     :label="t('Subscriptions.RSS Feeds.RSSHub.Title')"
     @click="emit('close')"
   >
-    <div class="rssHubForm">
+    <div class="feedPromptForm">
       <p class="formHint">
         {{ t('Subscriptions.RSS Feeds.RSSHub.Description') }}
       </p>
@@ -32,7 +32,6 @@
       >
         <FtIcon
           :icon="['fas', 'circle-exclamation']"
-          aria-hidden="true"
         />
         {{ t('Subscriptions.RSS Feeds.RSSHub.Services Could Not Be Loaded') }}
       </p>
@@ -66,7 +65,6 @@
         >
           <FtIcon
             :icon="['fas', 'triangle-exclamation']"
-            aria-hidden="true"
           />
           {{ t('Subscriptions.RSS Feeds.RSSHub.Requires Configuration') }}
         </p>
@@ -316,4 +314,5 @@ function addFeed() {
 }
 </script>
 
+<style scoped src="./feedPrompt.css" />
 <style scoped src="./RssHubFeedPrompt.css" />

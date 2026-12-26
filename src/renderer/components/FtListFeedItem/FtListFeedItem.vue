@@ -93,8 +93,7 @@
             class="thumbnailImage thumbnailPlaceholder"
           >
             <FtIcon
-              :icon="placeholderIcon ?? platformIcon ?? ['fas', 'rss']"
-              aria-hidden="true"
+              :icon="platformIcon ?? ['fas', 'rss']"
             />
           </span>
           <span
@@ -114,9 +113,7 @@
             class="watchedProgressBar"
             :progress="progress * 100"
             :corner-radius="thumbnailProgressRadius"
-            :end-arc-fraction="0.5"
             :line-width="3"
-            :start-arc-fraction="0.5"
           />
         </RouterLink>
         <div
@@ -294,7 +291,6 @@
             ><FtIcon
               :icon="['fas', data.isLive ? 'users' : 'eye']"
               class="statIcon"
-              aria-hidden="true"
             />{{ viewCountText }}</span>
             <span
               v-if="streamCategory"
@@ -317,7 +313,6 @@
             ><FtIcon
               :icon="['fas', 'clock']"
               class="statIcon"
-              aria-hidden="true"
             />{{ publishedText }}</span>
           </FtInlineMetadata>
           <FtInlineMetadata
@@ -328,7 +323,6 @@
             <span><FtIcon
               :icon="['fas', 'clock-rotate-left']"
               class="statIcon"
-              aria-hidden="true"
             />{{ watchDateText }}</span>
           </FtInlineMetadata>
         </div>
@@ -347,7 +341,6 @@
             >
               <FtIcon
                 :icon="['fas', 'list-ol']"
-                aria-hidden="true"
               />
               <span class="chaptersLabel">{{ t('Chapters.Chapters') }}</span>
               <span class="chapterCount">{{ chapterMenuItems.length }}</span>
@@ -362,7 +355,6 @@
               <FtIcon
                 class="tagIcon"
                 :icon="['fas', 'hourglass-end']"
-                aria-hidden="true"
               />
               <span class="tagText">{{ expiryText }}</span>
               <span class="shortTagText">{{ expiryTime }}</span>
@@ -377,7 +369,6 @@
               <FtIcon
                 class="tagIcon"
                 :icon="['fas', 'volume-xmark']"
-                aria-hidden="true"
               />
               <span class="tagText">{{ mutedText }}</span>
               <span class="shortTagText">{{ mutedDuration }}</span>
@@ -455,14 +446,13 @@ import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { useWatchDate } from '../../composables/useWatchDate'
-import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { formatDate } from '../../helpers/dateFormat.js'
 import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { getHistoryEntryProgress, isHistoryEntryWatched } from '../../helpers/history'
-import { lightHaptic } from '../../helpers/mobileHaptics'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
-import { markRssFeedItemsAsSeen, markRssFeedItemsAsUnseen } from '../../helpers/rssFeeds'
+import { setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { openElsewhereMenuItems } from '../../helpers/openElsewhereMenuItems'
 import { downloadSwipeAction, findSwipeDownload, queueSwipeAction } from '../../helpers/videoSwipeActions'
 import { ytDlp } from '../../helpers/ytDlp'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
@@ -522,16 +512,11 @@ const props = defineProps({
   },
   /**
    * Saves the seen marks of items from other sources than RSS feeds
-   * @type {import('vue').PropType<{ markSeen: (items: object[]) => void, markUnseen: (items: object[]) => void } | null>}
+   * @type {import('vue').PropType<(items: object[], seen: boolean) => void>}
    */
-  seenMarks: {
-    type: Object,
-    default: null
-  },
-  /** Shown instead of a missing thumbnail, by default the icon of the item's platform */
-  placeholderIcon: {
-    type: Array,
-    default: null
+  setSeen: {
+    type: Function,
+    default: setRssFeedItemsSeen
   },
   /** Like YouTube videos in the history, watched items are dimmed */
   showWatchedStyle: {
@@ -756,10 +741,8 @@ const showMarkAsSeen = computed(() => props.seenActions && props.data.isNew === 
 const showMarkAsUnseen = computed(() => props.seenActions && !props.inNewFeed &&
   (props.data.isNew !== true || position.value?.watched === true))
 
-function markAsSeen(data = props.data, seenMarks = props.seenMarks) {
-  if (data.isNew !== true) return
-  const markSeen = seenMarks?.markSeen ?? markRssFeedItemsAsSeen
-  markSeen([data])
+function markAsSeen(data = props.data, setSeen = props.setSeen) {
+  if (data.isNew === true) setSeen([data], true)
 }
 
 const isIncognitoTab = useIncognitoTab()
@@ -772,8 +755,7 @@ function markAsOpened() {
 function markAsUnseen() {
   // The New feed leaves out watched items
   if (position.value?.watched) store.dispatch('updateHistory', { ...historyEntry.value, isWatched: false })
-  const markUnseen = props.seenMarks?.markUnseen ?? markRssFeedItemsAsUnseen
-  markUnseen([props.data])
+  props.setSeen([props.data], false)
 }
 
 const externalPlayer = computed(() => store.getters.getExternalPlayer)
@@ -959,8 +941,7 @@ async function setWatched(watched, fully = false) {
 /** @returns {Promise<boolean | null | undefined>} false when the history was not saved, null when the item changed */
 async function saveWatched(watched, fully) {
   // The item can show another one while this waits, so it saves the one it started with.
-  const data = props.data
-  const seenMarks = props.seenMarks
+  const { data, setSeen } = props
   const avatar = channelAvatar.value
   // Startup may not have read the history yet, and the record keeps its details
   const id = historyId.value
@@ -1004,7 +985,7 @@ async function saveWatched(watched, fully) {
       // Marking it fully watched sets the progress even when it already equals the length
       explicitFields: fully ? ['watchProgress'] : [],
     })
-    if (saved !== false) markAsSeen(data, seenMarks)
+    if (saved !== false) markAsSeen(data, setSeen)
   }
   // The item shows another one now, whose feedback this would be.
   if (historyId.value !== id) return null
@@ -1026,18 +1007,10 @@ async function removeFromHistory() {
   })
 }
 
-function openElsewhere({ newWindow = false, background = false, incognito = false } = {}) {
-  openInternalPath({
-    ...to.value,
-    title: props.data.title,
-    avatar: channelAvatar.value,
-    doCreateNewTab: !newWindow,
-    doCreateNewWindow: newWindow,
-    makeActive: !background,
-    incognito,
-    morphFrom: card.value
-  })
-  if (!incognito) markAsOpened()
+/** @param {object} options of `openInternalPath` */
+function openElsewhere(options) {
+  openInternalPath({ ...to.value, title: props.data.title, avatar: channelAvatar.value, morphFrom: card.value, ...options })
+  if (!options.incognito) markAsOpened()
 }
 
 const copyLinkItem = computed(() => ({
@@ -1192,7 +1165,7 @@ const extraThumbnailActionButton = computed(() => {
         : null
     case 'openBackgroundTab':
       return process.env.IS_ELECTRON && store.getters.getTabsEnabled
-        ? { label: t('Context Menu.Open in a Background Tab'), icon: ['fas', 'clone'], run: () => openElsewhere({ background: true }) }
+        ? { label: t('Context Menu.Open in a Background Tab'), icon: ['fas', 'clone'], run: () => openElsewhere({ doCreateNewTab: true, makeActive: false }) }
         : null
     case 'copyYoutube':
       return copyLinkItem.value
@@ -1227,31 +1200,7 @@ const menuItems = computed(() => {
   const thumbnailLabels = new Set(useMobileThumbnailActions.value ? thumbnailActions.value.map(action => action.label) : [])
   const items = props.rowMenuItems.filter(item => !thumbnailLabels.has(item.label))
   if (items.length > 0) items.push({ type: 'separator' })
-  if (store.getters.getTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in a New Tab'),
-      shortLabel: t('New Tab'),
-      icon: ['fas', 'arrow-up-right-from-square'],
-      quickAction: true,
-      run: () => openElsewhere({ background: store.getters.getOpenNewTabsInBackground })
-    })
-  }
-  if (process.env.IS_ELECTRON) {
-    items.push({
-      label: t('Context Menu.Open in a New Window'),
-      shortLabel: t('New Window'),
-      icon: ['fas', 'up-right-from-square'],
-      quickAction: true,
-      run: () => openElsewhere({ newWindow: true })
-    })
-  }
-  if (store.getters.getIncognitoTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in an Incognito Tab'),
-      icon: ['fas', 'user-secret'],
-      run: () => openElsewhere({ incognito: true })
-    })
-  }
+  items.push(...openElsewhereMenuItems(t, openElsewhere))
   if (canOpenInExternalPlayer.value) items.push({ ...externalPlayerItem.value, actionId: 'externalPlayer' })
   if (items.length > 0) items.push({ type: 'separator' })
   if (canQueue.value) {
@@ -1339,7 +1288,7 @@ const thumbnailActions = computed(() => {
       shortLabel: t('Context Menu.Background Tab'),
       icon: ['fas', 'clone'],
       enabled: true,
-      run: () => openElsewhere({ background: true })
+      run: () => openElsewhere({ doCreateNewTab: true, makeActive: false })
     })
   }
   if (useMobileThumbnailActions.value) {
@@ -1439,11 +1388,6 @@ const {
   getAction: getThumbnailSwipeAction,
   cancelHold: cancelMenuHold,
   suppressClick: suppressMenuHoldClick,
-  getSettleDuration: () => isReducedMotionEnabled() ? 0 : 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
-  onCommit: action => {
-    lightHaptic()
-    action.run()
-  },
 })
 
 watch([() => props.data.url, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)

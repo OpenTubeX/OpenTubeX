@@ -4,7 +4,7 @@
     :class="{ hasSetting: !!$slots.setting }"
   >
     <span
-      class="storageItemIcon"
+      class="settingsIconTile storageItemIcon"
       aria-hidden="true"
     >
       <FtIcon :icon="icon" />
@@ -19,7 +19,6 @@
     >
       <FtIcon
         :icon="locationIsDirectory ? ['fas', 'folder-open'] : ['fas', 'file-lines']"
-        aria-hidden="true"
       />
       <code dir="ltr">{{ location }}</code>
     </p>
@@ -54,4 +53,5 @@ defineProps({
 })
 </script>
 
+<style scoped src="../../FtSettingsRow/settingsIconTile.css" />
 <style scoped src="./StorageItem.css" />

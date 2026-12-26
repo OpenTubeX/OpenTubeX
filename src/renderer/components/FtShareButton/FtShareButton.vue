@@ -21,7 +21,6 @@
         <FtIcon
           class="linkTimestampIcon"
           :icon="['fas', 'clock']"
-          aria-hidden="true"
         />
         <FtToggleSwitch
           :label="t('Share.Include Timestamp')"
@@ -73,12 +72,11 @@
               />
               <button
                 type="button"
-                class="linkAction promptAction"
+                class="menuAction linkAction promptAction"
                 @click="action.run"
               >
                 <FtIcon
                   :icon="action.icon"
-                  aria-hidden="true"
                 />
                 <span>{{ action.label }}</span>
               </button>
@@ -171,13 +169,7 @@ const isVideo = computed(() => {
   return props.shareTargetType === 'Video'
 })
 
-const externalHostname = computed(() => {
-  try {
-    return new URL(props.externalUrl).hostname
-  } catch {
-    return ''
-  }
-})
+const externalHostname = computed(() => URL.parse(props.externalUrl)?.hostname ?? '')
 
 const shareTitle = computed(() => {
   if (isChannel.value) {
@@ -416,4 +408,5 @@ function getFinalUrl(url) {
   return includeTimestamp.value && props.getTimestamp ? appendTimestamp(url, Math.floor(props.getTimestamp())) : url
 }
 </script>
+<style scoped src="../menuAction.css" />
 <style scoped src="./FtShareButton.css" />

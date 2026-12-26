@@ -193,12 +193,8 @@ if (typeof props.profile.subscriptions !== 'undefined') {
   loadChannels()
 }
 
-watch(() => props.profile, (profile, oldProfile) => {
+watch(() => props.profile, () => {
   loadChannels()
-  if (profile._id !== oldProfile._id) {
-    selectNone()
-    return
-  }
   // Feed refreshes update channel names and thumbnails, so only drop channels that are gone
   const channelIds = new Set(channels.value.map(channel => channel.id))
   selected.forEach(channelId => {
@@ -213,7 +209,6 @@ const visibleChannels = computed(() => filterBySearch(channels.value, props.quer
 const channelGrid = useTemplateRef('channelGrid')
 const { page: channelPage, displayedItems: displayedChannels, hasMore: hasMoreChannels, loadMore: loadMoreChannels } = useListPagination(visibleChannels, {
   pageSize: 100,
-  append: true,
   resetOn: [filteredProfileIndex, () => props.query],
   scrollTarget: useTemplateRef('channelScroller'),
   focusItem: index => channelGrid.value?.$el.querySelectorAll('.bubblePadding')[index]?.focus()

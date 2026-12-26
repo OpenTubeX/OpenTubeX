@@ -1,13 +1,13 @@
 <template>
-  <section class="syncActivity settingsCard">
+  <section class="syncActivity syncCard settingsCard">
     <div
       ref="activityHeader"
       class="activityHeader"
       :class="{ activityStacked: actionLayout === 'stacked' }"
     >
-      <div class="activityTitle">
+      <div class="syncCardTitle">
         <span
-          class="activityIcon"
+          class="syncCardIcon"
           aria-hidden="true"
         >
           <FtIcon :icon="['fas', 'clock-rotate-left']" />
@@ -79,7 +79,7 @@
       <ol
         :id="activityListId"
         ref="activityList"
-        class="activityList"
+        class="activityList syncCardList"
         :class="{ activityPreview: hasHiddenEntries }"
       >
         <li
@@ -139,7 +139,6 @@
       <span>{{ showAll ? t('Description.Collapse Description') : t('Settings.Sync Settings.Show More') }}</span>
       <FtIcon
         :icon="['fas', 'angle-down']"
-        aria-hidden="true"
       />
     </button>
     <FtPrompt
@@ -189,7 +188,7 @@ import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useRelativeTimeClock } from '../../../composables/useRelativeTimeClock'
 import { formatNumber, getRelativeTimeFromDate, getLocalizedShortcut } from '../../../helpers/utils'
 import { getKeyboardShortcutLabelMappings } from '../../../helpers/keyboardShortcutLabels'
-import { formatDate, formatDateTime } from '../../../helpers/dateFormat'
+import { formatDate, formatMediumDateTime } from '../../../helpers/dateFormat'
 
 const navigation = inject(settingsSearchNavigationKey, null)
 const relativeTimeNow = useRelativeTimeClock()
@@ -221,8 +220,8 @@ function updateActionLayout() {
   if (!scale) return
   const width = element => element.getBoundingClientRect().width / scale
   const button = clearButton.value.$el
-  const title = header.querySelector('.activityTitle')
-  const titleIcon = title.querySelector('.activityIcon')
+  const title = header.querySelector('.syncCardTitle')
+  const titleIcon = title.querySelector('.syncCardIcon')
   const buttonIcon = button.firstElementChild
   const buttonStyle = getComputedStyle(button)
   const titleIconWidth = width(titleIcon)
@@ -243,7 +242,7 @@ onMounted(() => {
   headerObserver = new ResizeObserver(updateActionLayout)
   for (const element of [
     activityHeader.value, titleMeasure.value, fullLabelMeasure.value, shortLabelMeasure.value,
-    activityHeader.value.querySelector('.activityIcon'), clearButton.value.$el.firstElementChild,
+    activityHeader.value.querySelector('.syncCardIcon'), clearButton.value.$el.firstElementChild,
     refreshButton.value.$el
   ]) {
     headerObserver.observe(element)
@@ -285,18 +284,9 @@ const feedTypeLabels = {
   videos: 'Global.Videos', shorts: 'Global.Shorts', live: 'Global.Live', posts: 'Global.Posts',
 }
 
-/** @type {Map<string, Intl.DisplayNames>} */
-const displayNamesCache = new Map()
-
 function displayIntlName(value, type) {
   try {
-    const key = `${locale.value}|${type}`
-    let displayNames = displayNamesCache.get(key)
-    if (!displayNames) {
-      displayNames = new Intl.DisplayNames(locale.value, { type })
-      displayNamesCache.set(key, displayNames)
-    }
-    return displayNames.of(value) || value
+    return new Intl.DisplayNames(locale.value, { type }).of(value) || value
   } catch {
     return value
   }
@@ -417,23 +407,15 @@ const visibleEntries = computed(() => (showAll.value ? entries.value : entries.v
   }
 }))
 
-async function expandActivity() {
-  showAll.value = true
+async function toggleActivity() {
+  showAll.value = !showAll.value
+  if (!showAll.value) return
   await nextTick()
   activityList.value?.children[3]?.focus()
 }
 
-async function toggleActivity() {
-  if (showAll.value) {
-    showAll.value = false
-  } else {
-    await expandActivity()
-  }
-}
-
 function dateLabel(timestamp) {
-  return formatDateTime(timestamp, locale.value, store.getters.getDateFormat,
-    { dateStyle: 'medium' }, { timeStyle: 'medium' }, store.getters.getTimeFormat)
+  return formatMediumDateTime(timestamp, locale.value, store.getters.getDateFormat, store.getters.getTimeFormat, 'medium')
 }
 
 async function refresh() {
@@ -450,7 +432,6 @@ async function refresh() {
 }
 
 async function clearActivity(option) {
-  if (clearing.value && option !== null) return
   clearError.value = ''
   if (option !== 'clear') {
     showClearPrompt.value = false
@@ -473,4 +454,5 @@ async function clearActivity(option) {
 onMounted(refresh)
 </script>
 
+<style scoped src="./syncCard.css" />
 <style scoped src="./SyncActivity.css" />

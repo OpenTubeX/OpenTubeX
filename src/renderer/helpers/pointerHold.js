@@ -7,16 +7,15 @@ export const HOLD_TOLERANCE = 10
 
 /**
  * Runs `onHold` once the press that `event` started has stayed down and
- * within `tolerance` of where it started for `delay`. Feed the press's moves
+ * within `HOLD_TOLERANCE` of where it started for `delay`. Feed the press's moves
  * to `move` and end it with `cancel` when it is released or cancelled.
  *
  * @param {PointerEvent} event
  * @param {object} options
  * @param {number} options.delay
- * @param {number} [options.tolerance]
  * @param {() => void} options.onHold
  */
-export function startPointerHold(event, { delay, tolerance = HOLD_TOLERANCE, onHold }) {
+export function startPointerHold(event, { delay, onHold }) {
   const { pointerId, clientX: startX, clientY: startY } = event
   let timer = setTimeout(() => {
     timer = null
@@ -39,7 +38,7 @@ export function startPointerHold(event, { delay, tolerance = HOLD_TOLERANCE, onH
      */
     move(moveEvent) {
       if (timer === null || moveEvent.pointerId !== pointerId ||
-        Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) <= tolerance) return false
+        Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) <= HOLD_TOLERANCE) return false
       cancel()
       return true
     },

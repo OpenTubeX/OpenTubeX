@@ -1,6 +1,7 @@
 import { decompress } from 'fzstd'
 
 import loadBergamot from '../helpers/translation/bergamot/bergamot-translator.js'
+import { withLock } from '../helpers/locks.js'
 import { readFile, readInfo, writeFiles as writeModelFiles } from '../helpers/translation/modelFiles.js'
 import { getEngineDirectory, getModelDirectory, getModelsDirectory } from '../helpers/translation/modelStorage.js'
 
@@ -319,19 +320,7 @@ async function translate(keys, texts) {
 // holds, or read files that a download is replacing.
 // Other windows have their own workers for the same files, so the turns are
 // taken across them with a lock.
-let queue = Promise.resolve()
 const FILES_LOCK = 'opentubex-translation-files'
-
-/**
- * @template T
- * @param {() => Promise<T> | T} task
- * @returns {Promise<T>}
- */
-function runExclusive(task) {
-  const result = queue.then(() => navigator.locks ? navigator.locks.request(FILES_LOCK, task) : task())
-  queue = result.catch(() => {})
-  return result
-}
 
 /** The models belong to the engine that loaded them, so a new engine needs them loaded again. */
 function resetEngine() {
@@ -357,10 +346,10 @@ globalThis.addEventListener('message', async ({ data }) => {
   try {
     let result
     if (type === 'translate') {
-      result = await runExclusive(() => translate(data.keys, data.texts))
+      result = await withLock(FILES_LOCK, () => translate(data.keys, data.texts))
     } else if (type === 'download-engine') {
       const contents = await downloadAll({ engine: data.file })
-      await runExclusive(async () => {
+      await withLock(FILES_LOCK, async () => {
         const directory = await getEngineDirectory()
         // Another window may have stored it meanwhile, which needs no second write,
         // but the engine this worker loaded may be the older one.
@@ -373,7 +362,7 @@ globalThis.addEventListener('message', async ({ data }) => {
     } else if (type === 'download-model') {
       const { key, model } = data
       const contents = await downloadAll(model.files)
-      await runExclusive(async () => {
+      await withLock(FILES_LOCK, async () => {
         const directory = await getModelDirectory(key, true)
         // Another window may have stored the same version meanwhile, which is kept as it is,
         // while this worker loads it again in place of an older one.
@@ -398,13 +387,13 @@ globalThis.addEventListener('message', async ({ data }) => {
         }
       })
     } else if (type === 'keep-loaded') {
-      await runExclusive(async () => {
+      await withLock(FILES_LOCK, async () => {
         keptModels = new Set(data.keys)
         unloadUnkeptModels()
         await loadKeptModels()
       })
     } else if (type === 'unload') {
-      await runExclusive(() => {
+      await withLock(FILES_LOCK, () => {
         keptModels.delete(data.key)
         unloadModel(data.key)
       })

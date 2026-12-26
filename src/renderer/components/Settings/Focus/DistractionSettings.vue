@@ -29,21 +29,14 @@
           @change="updateChip"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="searchMinimumViews"
         :description="t('Tooltips.Distraction Free Settings.Minimum Views in Search Results')"
         :title="t('Settings.Distraction Free Settings.Minimum Views in Search Results')"
         :icon="['fas', 'filter']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Minimum Views in Search Results')"
-          :value="store.getters.getSearchMinimumViews"
-          setting-key="searchMinimumViews"
-          :select-names="searchMinimumViewsNames"
-          :select-values="SEARCH_MINIMUM_VIEWS_VALUES"
-          @change="store.dispatch('updateSearchMinimumViews', Number($event))"
-        />
-      </FtSettingsRow>
+        :select-names="searchMinimumViewsNames"
+        :select-values="SEARCH_MINIMUM_VIEWS_VALUES"
+      />
       <FtSettingsRow
         v-slot="{ titleId }"
         :title="t('Settings.Distraction Free Settings.Rows.App Interface')"
@@ -105,75 +98,43 @@
           @change="updateChip"
         />
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="aiVideoSummaryMode"
         :title="t('Settings.Distraction Free Settings.AI Video Summaries')"
         :icon="['fas', 'robot']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.AI Video Summaries')"
-          :value="store.getters.getAiVideoSummaryMode"
-          setting-key="aiVideoSummaryMode"
-          :select-names="visibilityModeNames"
-          :select-values="VISIBILITY_MODES"
-          :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
-          @change="store.dispatch('updateAiVideoSummaryMode', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
+      />
+      <FtSettingSelectRow
+        setting="videoCardAiSummaries"
         :title="t('Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries')"
         :icon="['fas', 'robot']"
-      >
-        <FtSelect
-          hide-label
-          multiple
-          :placeholder="t('Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries')"
-          :empty-label="t('Global.Off')"
-          :value="store.getters.getVideoCardAiSummaries"
-          setting-key="videoCardAiSummaries"
-          :select-names="videoCardAiSummaryNames"
-          :select-values="VIDEO_CARD_AI_SUMMARY_PLACES"
-          :option-icons="[['fas', 'ellipsis-vertical'], ['fas', 'arrow-pointer']]"
-          @change="store.dispatch('updateVideoCardAiSummaries', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        multiple
+        :empty-label="t('Global.Off')"
+        :select-names="videoCardAiSummaryNames"
+        :select-values="VIDEO_CARD_AI_SUMMARY_PLACES"
+        :option-icons="[['fas', 'ellipsis-vertical'], ['fas', 'arrow-pointer']]"
+      />
+      <FtSettingSelectRow
+        setting="videoDescriptionMode"
         :title="t('Settings.Distraction Free Settings.Video Descriptions')"
         :icon="['fas', 'file-lines']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Video Descriptions')"
-          :value="store.getters.getVideoDescriptionMode"
-          setting-key="videoDescriptionMode"
-          :select-names="videoDescriptionModeNames"
-          :select-values="VISIBILITY_MODES"
-          :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
-          @change="store.dispatch('updateVideoDescriptionMode', $event)"
-        />
-      </FtSettingsRow>
+        :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
+      />
     </div>
     <h4 class="groupTitle">
       {{ t('Settings.Distraction Free Settings.Sections.Blocked Content') }}
     </h4>
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="blockedItemsMode"
         :description="t('Settings.Distraction Free Settings.Blocked Items.Description')"
         :tooltip="t('Tooltips.Distraction Free Settings.Blocked Items')"
         :title="t('Settings.Distraction Free Settings.Blocked Items.Blocked Items')"
         :icon="['fas', 'eye-slash']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Blocked Items.Blocked Items')"
-          :value="store.getters.getBlockedItemsMode"
-          setting-key="blockedItemsMode"
-          :select-names="blockedItemsModeNames"
-          :select-values="BLOCKED_ITEMS_MODES"
-          :option-icons="getOptionIcons(BLOCKED_ITEMS_MODES, BLOCKED_ITEMS_MODE_ICONS)"
-          @change="store.dispatch('updateBlockedItemsMode', $event)"
-        />
-      </FtSettingsRow>
+        :select-names="blockedItemsModeNames"
+        :select-values="BLOCKED_ITEMS_MODES"
+        :option-icons="getOptionIcons(BLOCKED_ITEMS_MODES, BLOCKED_ITEMS_MODE_ICONS)"
+      />
     </div>
     <FtFlexBox>
       <FtInputTags
@@ -193,7 +154,7 @@
         @error-find-tag-info="handleChannelAPIError"
         @change="handleChannelsHidden"
         @already-exists="handleChannelsExists"
-        @toggle-show-tags="handleAddedChannelsHidden"
+        @toggle-show-tags="store.dispatch('updateShowAddedChannelsHidden', !showAddedChannelsHidden)"
       />
     </FtFlexBox>
     <FtFlexBox
@@ -222,7 +183,7 @@
         :min-input-length="1"
         :tooltip="t('Tooltips.Distraction Free Settings.Hide Videos, Playlists and Channels Containing Text')"
         @change="handleForbiddenTitles"
-        @toggle-show-tags="handleAddedForbiddenTitles"
+        @toggle-show-tags="store.dispatch('updateShowAddedForbiddenTitles', !showAddedForbiddenTitles)"
       />
     </FtFlexBox>
   </FtSettingsSection>
@@ -235,14 +196,14 @@ import { useI18n } from 'vue-i18n'
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSettingPresetRow from '../../FtSettingPresetRow/FtSettingPresetRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingChips from '../../FtSettingChips/FtSettingChips.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtInputTags from '../../FtInputTags/FtInputTags.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 
 import store from '../../../store/index'
-import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
+import { DEFAULT_SETTINGS, defaultGetterId, defaultUpdaterId } from '../../../store/modules/settings'
 import { getFocusPresets } from '../../../helpers/settingPresets'
 
 import { formatNumber, showToast } from '../../../helpers/utils'
@@ -262,14 +223,6 @@ const VISIBILITY_MODES = ['hide', 'collapsed', 'expanded']
 const channelHiderDisabled = ref(false)
 
 /**
- * @param {string} settingKey
- * @returns {string}
- */
-function upperFirst(settingKey) {
-  return settingKey.charAt(0).toUpperCase() + settingKey.slice(1)
-}
-
-/**
  * A chip for a switch that hides something. The full label names the chip's
  * checkbox and finds it in Settings search; the short label is shown.
  * @param {string} settingKey
@@ -283,7 +236,7 @@ function chip(settingKey, label, shortLabel, overrides = {}) {
     settingKey,
     label,
     shortLabel,
-    value: store.getters[`get${upperFirst(settingKey)}`],
+    value: store.getters[defaultGetterId(settingKey)],
     ...overrides
   }
 }
@@ -418,31 +371,18 @@ function updateChip({ settingKey }, value) {
   if (settingKey === 'hideRecommendedVideos' && value) {
     store.dispatch('updatePlayNextVideo', false)
   }
-  store.dispatch(`update${upperFirst(settingKey)}`, value)
+  store.dispatch(defaultUpdaterId(settingKey), value)
 }
 
 const searchMinimumViewsNames = computed(() => SEARCH_MINIMUM_VIEWS_VALUES.map(value => value === 0
   ? t('Global.Off')
   : t('Global.Counts.View Count', { count: formatNumber(value) }, value)))
 
-const visibilityModeNames = computed(() => [
-  t('Settings.Distraction Free Settings.Hide'),
-  t('Settings.Distraction Free Settings.Collapsed'),
-  t('Settings.Distraction Free Settings.Expanded'),
-])
-
 const VIDEO_CARD_AI_SUMMARY_PLACES = ['menu', 'hover']
 
 const videoCardAiSummaryNames = computed(() => [
   t('Settings.Distraction Free Settings.Video Card AI Summaries.Context Menu'),
   t('Settings.Distraction Free Settings.Video Card AI Summaries.Hover'),
-])
-
-// Separate keys so languages can match the grammatical gender of "descriptions"
-const videoDescriptionModeNames = computed(() => [
-  t('Settings.Distraction Free Settings.Video Description Modes.Hide'),
-  t('Settings.Distraction Free Settings.Video Description Modes.Collapsed'),
-  t('Settings.Distraction Free Settings.Video Description Modes.Expanded'),
 ])
 
 const BLOCKED_ITEMS_MODES = ['hide', 'blur', 'show']
@@ -466,10 +406,6 @@ const backendOptions = computed(() => ({
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const showAddedChannelsHidden = computed(() => store.getters.getShowAddedChannelsHidden)
-
-function handleAddedChannelsHidden() {
-  store.dispatch('updateShowAddedChannelsHidden', !showAddedChannelsHidden.value)
-}
 
 /** @type {import('vue').ComputedRef<any[]>} */
 const channelsHidden = computed(() => store.getters.getChannelsHiddenParsed)
@@ -513,10 +449,6 @@ function handleVideosHidden(value) {
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const showAddedForbiddenTitles = computed(() => store.getters.getShowAddedForbiddenTitles)
-
-function handleAddedForbiddenTitles() {
-  store.dispatch('updateShowAddedForbiddenTitles', !showAddedForbiddenTitles.value)
-}
 
 /** @type {import('vue').ComputedRef<string[]>} */
 const forbiddenTitles = computed(() => JSON.parse(store.getters.getForbiddenTitles))
@@ -565,14 +497,9 @@ async function findChannelTagInfoWrapper(text) {
  * @param {string} text
  */
 function resolvePlatformChannelAddress(text) {
-  let hostname
-  try {
-    hostname = new URL(text).hostname
-  } catch {
-    return null
-  }
+  const hostname = URL.parse(text)?.hostname
   // PeerTube's channel paths also appear on YouTube
-  if (isYouTubeHostname(hostname)) return null
+  if (hostname === undefined || isYouTubeHostname(hostname)) return null
   const channel = findEnabledPlatformChannel(text)
   if (!channel) return null
   return {

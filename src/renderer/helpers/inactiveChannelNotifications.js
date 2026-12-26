@@ -3,11 +3,12 @@ import { watch } from 'vue'
 import { getPlatformChannelKey } from '../../platforms/routes'
 import { formatInactivityPeriod, getPlatformLastUploads, getRssFeedLastItems, isInactive, loadYouTubeLastUploads } from './lastUploads'
 import { recordNotification, supportsNotificationHistory } from './notificationHistory'
-import { getFollowedChannels, platformFeedCacheLoaded } from './platformFeed'
-import { rssFeedCacheLoaded } from './rssFeeds'
+import { getFollowedChannels, loadPlatformFeedCache } from './platformFeed'
+import { loadRssFeedCache } from './rssFeeds'
 import { openInternalPath, showToast } from './utils'
 import i18n from '../i18n/index'
 import store from '../store/index'
+import { readStoredJson, writeStored } from './deviceStorage'
 
 /**
  * Notifies once about subscribed channels and followed feeds that stopped
@@ -20,12 +21,8 @@ const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000
 
 /** @returns {Record<string, number>} */
 function loadNotified() {
-  try {
-    const value = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')
-    return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}
-  } catch {
-    return {}
-  }
+  const value = readStoredJson(STORAGE_KEY)
+  return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}
 }
 
 /**
@@ -72,7 +69,7 @@ function notificationsOn() {
 async function check(isCurrent) {
   const days = store.getters.getInactiveChannelNotificationDays
   if (!(days > 0) || !store.getters.getSubscriptionCacheReady || !notificationsOn()) return
-  await Promise.all([rssFeedCacheLoaded, platformFeedCacheLoaded])
+  await Promise.all([loadRssFeedCache(), loadPlatformFeedCache()])
   const now = Date.now()
   const t = i18n.global.t
   const period = formatInactivityPeriod(days, i18n.global.locale.value)
@@ -112,11 +109,7 @@ async function check(isCurrent) {
       body: t('Subscriptions.RSS Feeds.Inactive Notification', { count: feedResult.newly.length, period }, feedResult.newly.length),
     })
   }
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...channelResult.keep, ...feedResult.keep }))
-  } catch (error) {
-    console.error(error)
-  }
+  writeStored(STORAGE_KEY, JSON.stringify({ ...channelResult.keep, ...feedResult.keep }))
 }
 
 /**

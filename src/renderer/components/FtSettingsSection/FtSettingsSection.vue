@@ -9,7 +9,7 @@
     >
       <span
         v-if="icon"
-        class="sectionTitleIcon"
+        class="categoryIcon sectionTitleIcon"
         aria-hidden="true"
       >
         <FtIcon :icon="icon" />
@@ -57,4 +57,5 @@ defineProps({
 })
 </script>
 
+<style scoped src="../FtSettingsMenu/categoryIcon.css" />
 <style scoped src="./FtSettingsSection.scss" lang="scss" />

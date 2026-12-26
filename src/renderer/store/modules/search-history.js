@@ -34,10 +34,6 @@ const getters = {
     return state.searchHistoryEntries
   },
 
-  getLatestSearchHistoryEntries: (state) => {
-    return state.searchHistoryEntries
-  },
-
   // `accepts` leaves entries out before they count towards the limit
   getLatestMatchingSearchHistoryEntries: (state) => (query, accepts = () => true) => {
     const matches = []

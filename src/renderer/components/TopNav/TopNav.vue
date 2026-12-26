@@ -76,7 +76,6 @@
         >
           <FtIcon
             :icon="['fas', 'magnifying-glass']"
-            aria-hidden="true"
           />
           <span class="pinnedSearchLabel">{{ pinnedSearchText || searchPlaceholder }}</span>
         </button>
@@ -98,7 +97,6 @@
           >
             <FtIcon
               :icon="['fas', 'arrow-left']"
-              aria-hidden="true"
             />
           </button>
           <FtInput
@@ -187,7 +185,6 @@
                     <FtIcon
                       class="linkBatchActionIcon"
                       :icon="action.icon"
-                      aria-hidden="true"
                     />
                     <span class="linkBatchActionLabel">{{ action.label }}</span>
                   </button>
@@ -201,7 +198,6 @@
                   <FtIcon
                     class="linkBatchActionIcon"
                     :icon="['fas', 'arrow-up-right-from-square']"
-                    aria-hidden="true"
                   />
                   <span class="linkBatchActionLabel">{{ t('Search Bar.Open All in New Tabs') }}</span>
                 </button>
@@ -250,7 +246,6 @@
           <FtIcon
             class="navIcon"
             :icon="['fas', 'magnifying-glass']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -264,7 +259,6 @@
           <FtIcon
             class="navIcon"
             :icon="['fas', 'arrows-rotate']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -293,7 +287,6 @@
           <FtIcon
             class="navIcon"
             :icon="['fas', 'arrows-rotate']"
-            aria-hidden="true"
           />
         </button>
         <FtNotificationCenter v-if="supportsNotificationHistory && showsInAppNotifications(store.getters.getNotificationMode) && !tvLayout" />
@@ -350,7 +343,6 @@
                 <FtIcon
                   class="phoneOverflowIcon"
                   :icon="['fas', 'arrows-rotate']"
-                  aria-hidden="true"
                 />
                 <span>{{ syncIndicatorLabel }}</span>
               </button>
@@ -363,7 +355,6 @@
                 <FtIcon
                   class="phoneOverflowIcon"
                   :icon="minimizedSettingsWindowIcon"
-                  aria-hidden="true"
                 />
                 <span>{{ restoreSettingsWindowLabel }}</span>
               </button>
@@ -393,7 +384,7 @@ import { usesInvidiousApi } from '../../../apiBackends'
 import { invidiousFallbackSignal } from '../../helpers/api/fallback'
 
 import { getConfiguredKeyboardShortcuts, SEARCH_RESULTS_DISPLAY_LIMIT } from '../../../constants'
-import { matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
+import { isTypingTarget, matchesKeyboardShortcut } from '../../helpers/keyboardShortcuts'
 import { getDataScope } from '../../../datastores/handlers/index'
 import { getSearchFilterTabId, getSearchHistoryEntryQuery } from '../../../search-history'
 import { ALL_PLATFORMS, defaultSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, getSearchTypes, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
@@ -420,7 +411,6 @@ import { isMobilePlayer } from '../../helpers/mobilePlayer'
 const { t, locale } = useI18n()
 const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
 const syncLabel = computed(() => syncProgressLabel(t, store.getters.getSyncServerProgress?.stage))
-const hideHeaderSyncIndicator = computed(() => store.getters.getHideHeaderSyncIndicator)
 const syncIndicatorLabel = computed(() => `${t('Settings.Sync Settings.Sync Settings')}: ${syncLabel.value}`)
 const {
   available: manualSyncAvailable,
@@ -430,7 +420,7 @@ const {
 } = useManualSync()
 const showSyncButton = computed(() => manualSyncAvailable.value && store.getters.getMoveSyncToAppHeader)
 // The Sync now button in the header turns while it syncs instead.
-const showSyncIndicator = computed(() => syncing.value && !hideHeaderSyncIndicator.value &&
+const showSyncIndicator = computed(() => syncing.value && !store.getters.getHideHeaderSyncIndicator &&
   !(showSyncButton.value && !headerShortcutsOverflow.value))
 const emit = defineEmits(['request-android-exit'])
 const appKeyboardShortcuts = computed(() => getConfiguredKeyboardShortcuts(
@@ -751,9 +741,6 @@ function historyForward(offset) {
 }
 
 const isElectron = process.env.IS_ELECTRON
-const enableDownloads = computed(() => store.getters.getEnableDownloads)
-const moveDownloadsToAppHeader = computed(() => store.getters.getMoveDownloadsToAppHeader)
-const moveSettingsToAppHeader = computed(() => store.getters.getMoveSettingsToAppHeader)
 const settingsWindowMinimized = computed(() => store.getters.getSettingsWindowMinimized)
 const settingsWindowView = computed(() => store.getters.getSettingsWindowView)
 const downloadsWindowOpen = computed(() => (
@@ -766,13 +753,13 @@ const settingsWindowOpen = computed(() => (
 ))
 const showDownloadsButton = computed(() => (
   supportsYtDlp &&
-  enableDownloads.value &&
-  moveDownloadsToAppHeader.value &&
+  store.getters.getEnableDownloads &&
+  store.getters.getMoveDownloadsToAppHeader &&
   !(settingsWindowMinimized.value && settingsWindowView.value === 'downloads')
 ))
 const showSettingsButton = computed(() => (
   (isElectron || process.env.IS_CAPACITOR) &&
-  moveSettingsToAppHeader.value &&
+  store.getters.getMoveSettingsToAppHeader &&
   !(settingsWindowMinimized.value && !['about', 'downloads'].includes(settingsWindowView.value))
 ))
 const minimizedSettingsWindowTitle = computed(() => {
@@ -823,7 +810,7 @@ const latestMatchingSearchHistoryEntries = computed(() => {
 })
 
 /** @type {import('vue').ComputedRef<object[]>} */
-const latestSearchHistoryEntries = computed(() => store.getters.getLatestSearchHistoryEntries.filter(isOnAvailablePlatform))
+const latestSearchHistoryEntries = computed(() => store.getters.getSearchHistoryEntries.filter(isOnAvailablePlatform))
 
 const activeSearchHistoryEntries = computed(() => usingOnlySearchHistoryResults.value
   ? latestSearchHistoryEntries.value
@@ -1292,12 +1279,8 @@ async function goToSearch(queryText, { event, dataListProperty }) {
   const makeActive = !background
 
   if (!background) {
-    if (phoneLayout.value) {
-      searchInput.value?.blur()
-      showSearchContainer.value = false
-    } else {
-      searchInput.value?.blur()
-    }
+    searchInput.value?.blur()
+    if (phoneLayout.value) showSearchContainer.value = false
   }
 
   const loadedLinkPreview = linkPreview.value
@@ -1367,11 +1350,8 @@ function handleSearchFocusOut(event) {
 }
 
 function handleSearchInputClear() {
-  resetLinkPreview()
-  lastSuggestionQuery.value = ''
+  updateSearchInputText('')
   searchSuggestionsDataList.value = []
-  currentSearchText.value = ''
-  cancelSearchSuggestions()
 }
 
 /**
@@ -1636,20 +1616,15 @@ async function loadChannelLinkPreview(queryText, { channelId, url }, signal) {
     return
   }
 
-  let channel
+  let channel = null
   try {
     const { loadChannelSummary } = await import('../../helpers/channels')
     channel = await loadChannelSummary(channelId, url, { preference: backendPreference.value, fallback: backendFallback.value }, signal)
-  } catch (error) {
+  } finally {
     // Focusing the search again retries.
-    if (!signal.aborted) linkPreviewQuery = null
-    throw error
+    if (channel === null && !signal.aborted) linkPreviewQuery = null
   }
-  if (channel === null) {
-    // Focusing the search again retries.
-    if (!signal.aborted) linkPreviewQuery = null
-    return
-  }
+  if (channel === null) return
 
   linkPreview.value = {
     queryText,
@@ -1820,9 +1795,7 @@ function handleFocusSearch() {
  */
 function handleKeyboardShortcuts(event) {
   const target = event.target
-  const isTypingInInput = target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA' ||
-    target.isContentEditable
+  const isTypingInInput = isTypingTarget(target)
   const shortcuts = appKeyboardShortcuts.value
   const focusSearchShortcut = [
     shortcuts.FOCUS_SEARCH,
@@ -1841,9 +1814,7 @@ function handleKeyboardShortcuts(event) {
     // and the selection" feature from being triggered when running
     // Chromium on KDE Plasma, it seems both focus() focus and
     // select() have to be called asynchronously (see issue #2019).
-    setTimeout(() => {
-      focusSearch(true)
-    }, 0)
+    handleFocusSearch()
   }
 }
 

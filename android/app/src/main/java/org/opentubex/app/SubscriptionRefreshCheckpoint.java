@@ -95,14 +95,8 @@ final class SubscriptionRefreshCheckpoint {
         return checkpoint;
     }
 
-    void save(
-        int nextIndex,
-        int completed,
-        int failed,
-        Set<String> failedProfileIds,
-        List<String> retryChannelIds,
-        Map<String, JSONObject> pendingRetryFailures
-    ) throws IOException {
+    void save(int nextIndex) throws IOException {
+        this.nextIndex = nextIndex;
         Properties saved = new Properties();
         saved.setProperty("configuration", configuration);
         saved.setProperty("nextIndex", String.valueOf(nextIndex));

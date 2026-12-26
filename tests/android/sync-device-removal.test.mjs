@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import { verifySyncDeviceReconnection } from '../../e2e/helpers/sync-device-reconnection.mjs'
 import { verifySyncDeviceRemoval } from '../../e2e/helpers/sync-device-removal.mjs'
-import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
+import { blockAppNetwork, connectAndroidApp, reloadAndroidApp } from '../helpers/android-webview.mjs'
 
 // sync-device-removal.spec.mjs runs these and the other cases in Electron.
 for (const [title, verify, options] of [
@@ -15,7 +15,7 @@ for (const [title, verify, options] of [
   }, async () => {
     const { browser, page } = await connectAndroidApp()
     try {
-      await page.reload()
+      await reloadAndroidApp(page)
       // The restored tabs must not reach YouTube; the fixture serves sync.
       await blockAppNetwork(page)
       await verify(page, { phone: true, ...options })

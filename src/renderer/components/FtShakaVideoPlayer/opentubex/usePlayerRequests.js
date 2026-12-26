@@ -233,7 +233,7 @@ export function usePlayerRequests({
   function cancelPlayerRequestFilters() {
     playerUnloading = true
     // Translations that go on don't change the captions of the next load
-    captionTracks.setCaptionTranslationSelectionGeneration(captionTracks.getCaptionTranslationSelectionGeneration() + 1)
+    captionTracks.supersedeCaptionTranslation()
     for (const cancel of playerRequestFilterCancels) cancel()
     playerRequestFilterCancels.clear()
   }

@@ -1,4 +1,4 @@
-import { test, expect, chooseSelectOption, expectPageScrollWithinRenderedRange, goTo, readSettings, scrollPageToEnd } from '../../helpers/app.mjs'
+import { test, expect, chooseSelectOption, expectPageScrollWithinRenderedRange, goTo, readSettings, scrollPageToEnd, chooseSelectOptionInPlace } from '../../helpers/app.mjs'
 import { openMockedVideo, seekAsViewer } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -38,7 +38,7 @@ test('saves timestamp notes and manages them on the Notes page', async ({ app, p
   // The notes persist with the settings
   await expect.poll(() => (readSettings(app.userDataDir).timestampNotes ?? []).map(note => note.text))
     .toEqual(['First idea\nwith a second line', 'Other thought'])
-  const notesPage = page.locator('.notesPage')
+  const notesPage = page.locator('.videoRecordsPage')
   const group = notesPage.locator('.noteGroup')
   await expect(group).toHaveCount(1)
   await group.getByRole('button', { name: '2 notes' }).click()
@@ -144,7 +144,7 @@ test.describe('without autoplay', () => {
     })
     await goTo(page, 'notes')
     const group = page.locator('.noteGroup')
-    await expect(group.locator('.noteGroupTitle')).toHaveText('Placeholder video')
+    await expect(group.locator('.recordTitle')).toHaveText('Placeholder video')
     await group.getByRole('button', { name: '1 note' }).click()
     await group.getByRole('link', { name: '0:12' }).click()
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
@@ -208,13 +208,13 @@ test('adds markers without pausing and shows them on the seek bar and the Notes 
   // watch page hides the side navigation.
   await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
   await goTo(page, 'notes')
-  const notesPage = page.locator('.notesPage')
+  const notesPage = page.locator('.videoRecordsPage')
   const group = notesPage.locator('.noteGroup')
   await group.getByRole('button', { name: '1 note' }).click()
   const note = group.locator('.note')
   await expect(note.locator('.noteMarker')).toHaveText('Marker')
   // Only markers lack text, so showing only notes leaves nothing
-  const typeFilter = notesPage.locator('.notesFilters select').first()
+  const typeFilter = notesPage.locator('.notesFilters .select-text').first()
   await chooseSelectOption(typeFilter, 'notes')
   await expect(group).toHaveCount(0)
   await chooseSelectOption(typeFilter, 'markers')
@@ -238,17 +238,17 @@ test.describe('Notes page scroll range', () => {
 
   test('keeps the scroll position in range when searching, filtering, collapsing and deleting', { tag: '@scale' }, async ({ page }) => {
     await goTo(page, 'notes')
-    const notesPage = page.locator('.notesPage')
+    const notesPage = page.locator('.videoRecordsPage')
     const search = notesPage.getByRole('searchbox', { name: 'Search notes' })
-    const typeFilter = notesPage.locator('.notesFilters select').first()
+    const typeFilter = notesPage.locator('.notesFilters .select-text').first()
     const groups = notesPage.locator('.noteGroup')
     await expect(groups).toHaveCount(20)
 
     // Focusing the search field or the filter would scroll the page back up
     // before the content shrinks, so change them without focus
-    const setField = (field, value) => field.evaluate((element, wanted) => {
+    const setSearch = value => search.evaluate((element, wanted) => {
       element.value = wanted
-      element.dispatchEvent(new Event(element instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }))
+      element.dispatchEvent(new Event('input', { bubbles: true }))
     }, value)
     // Each change starts at the end of the page and leaves less to scroll
     // than the position it started from, so the position has to move
@@ -261,21 +261,21 @@ test.describe('Notes page scroll range', () => {
     }
 
     // Searching expands the matches, so a search with fewer results shortens the page
-    await setField(search, 'Note')
+    await setSearch('Note')
     await expect(notesPage.locator('.note')).toHaveCount(20)
     // Each word matches on its own, so only the note of video 12 has both
-    await shrinkFromEnd(() => setField(search, 'Note 12'))
+    await shrinkFromEnd(() => setSearch('Note 12'))
     await expect(groups).toHaveCount(1)
 
     // Filtering out the markers removes a row from every video
-    await setField(search, 'Placeholder')
+    await setSearch('Placeholder')
     await expect(notesPage.locator('.note')).toHaveCount(40)
-    await shrinkFromEnd(() => setField(typeFilter, 'notes'))
+    await shrinkFromEnd(() => chooseSelectOptionInPlace(typeFilter, 'notes'))
     await expect(notesPage.locator('.noteMarker')).toHaveCount(0)
-    await setField(typeFilter, 'all')
+    await chooseSelectOptionInPlace(typeFilter, 'all')
 
     // Collapsing the last video
-    await setField(search, '')
+    await setSearch('')
     const lastToggle = groups.last().getByRole('button', { name: '2 notes' })
     await lastToggle.click()
     await shrinkFromEnd(() => lastToggle.click())

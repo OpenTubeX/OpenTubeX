@@ -115,7 +115,7 @@ const widthObserver = new ResizeObserver(([entry]) => {
   if (props.suspended) return
   // Height changes during feed scrolling fire ResizeObserver without changing
   // width; skip getBoundingClientRect() and getComputedStyle() when unchanged.
-  const inlineSize = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width
+  const inlineSize = entry.borderBoxSize[0].inlineSize
   if (inlineSize === lastObservedInlineSize) return
   lastObservedInlineSize = inlineSize
   // The observed sizes are rounded to layout units, which a fractional UI

@@ -1,5 +1,6 @@
 import i18n from '../../i18n/index'
 import { applyMemberChanges, sortGroupsByName } from '../../helpers/groups'
+import { readStored, writeStored } from '../../helpers/deviceStorage'
 
 /**
  * The store module of groups that a setting holds, such as subscription and
@@ -18,30 +19,8 @@ import { applyMemberChanges, sortGroupsByName } from '../../helpers/groups'
  *   and the actions and the mutation
  */
 export function createGroupModule({ settingId, update, normalize, membersKey, memberKey, storageKey, names }) {
-  // Blocked site storage throws, which must not break loading the store.
-  function readActiveGroupId() {
-    try {
-      return localStorage.getItem(storageKey)
-    } catch (error) {
-      console.error(`Failed to read ${storageKey}`, error)
-      return null
-    }
-  }
-
-  function saveActiveGroupId(groupId) {
-    try {
-      if (groupId === null) {
-        localStorage.removeItem(storageKey)
-      } else {
-        localStorage.setItem(storageKey, groupId)
-      }
-    } catch (error) {
-      console.error(`Failed to save ${storageKey}`, error)
-    }
-  }
-
   const state = {
-    [names.activeId]: readActiveGroupId()
+    [names.activeId]: readStored(storageKey)
   }
 
   const getters = {
@@ -130,7 +109,7 @@ export function createGroupModule({ settingId, update, normalize, membersKey, me
   const mutations = {
     [names.setActiveId](state, groupId) {
       state[names.activeId] = groupId
-      saveActiveGroupId(groupId)
+      writeStored(storageKey, groupId)
     },
   }
 

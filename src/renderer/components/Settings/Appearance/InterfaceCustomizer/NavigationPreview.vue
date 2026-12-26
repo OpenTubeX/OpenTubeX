@@ -10,19 +10,16 @@
             v-if="layout === 'desktop'"
             class="previewTopBarIcon"
             :icon="['fas', 'bars']"
-            aria-hidden="true"
           />
           <template v-if="mobileHistoryButtons">
             <FtIcon
               v-if="phoneHistoryButtons === 'both'"
               class="previewTopBarIcon"
               :icon="['fas', 'arrow-left']"
-              aria-hidden="true"
             />
             <FtIcon
               class="previewTopBarIcon"
               :icon="['fas', 'arrow-right']"
-              aria-hidden="true"
             />
             <!-- Like the header on a narrow phone, the arrows leave room only for the icon. -->
             <FtLogoFull
@@ -38,7 +35,6 @@
         <span class="previewSearch">
           <FtIcon
             :icon="['fas', 'magnifying-glass']"
-            aria-hidden="true"
           />
         </span>
         <span
@@ -48,7 +44,6 @@
           <FtProfileIcon
             class="previewProfileIcon"
             :profile="activeProfile"
-            :fallback="profileInitial"
           />
         </span>
       </header>
@@ -67,7 +62,6 @@
             <span class="previewNavIcon">
               <FtIcon
                 :icon="item.icon"
-                aria-hidden="true"
               />
             </span>
             <span class="previewNavLabel">{{ item.label }}</span>
@@ -117,7 +111,6 @@
           <span class="previewNavIcon">
             <FtIcon
               :icon="item.icon"
-              aria-hidden="true"
             />
           </span>
           <span class="previewNavLabel">{{ item.shortLabel }}</span>
@@ -130,7 +123,6 @@
           <span class="previewNavIcon">
             <FtIcon
               :icon="['fas', 'ellipsis']"
-              aria-hidden="true"
             />
           </span>
           <span class="previewNavLabel">{{ t('More') }}</span>
@@ -150,14 +142,10 @@ import FtRetryImage from '../../../FtRetryImage.vue'
 import FtProfileIcon from '../../../FtProfileIcon/FtProfileIcon.vue'
 
 import store from '../../../../store/index'
+import { useNavigationItems } from '../../../../composables/useNavigationItems'
 import { usePinnedNavigation } from '../../../../composables/usePinnedNavigation'
 import { youtubeImageUrlToInvidious } from '../../../../helpers/api/invidious'
 import { getProfileTextColor } from '../../../../helpers/colors'
-import { getFirstCharacter } from '../../../../helpers/strings'
-import { translateProfileName } from '../../../../helpers/profileSwitching'
-import { supportsYtDlp } from '../../../../helpers/ytDlpCapabilities'
-import { filterAvailableNavigationItems } from '../../../../../navigationAvailability'
-import { NAVIGATION_ITEM_DEFINITIONS } from '../../../../../navigationItems'
 
 const props = defineProps({
   layout: {
@@ -167,12 +155,9 @@ const props = defineProps({
   }
 })
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 
 const activeProfile = computed(() => store.getters.getActiveProfile)
-const profileInitial = computed(() => activeProfile.value?.name
-  ? getFirstCharacter(translateProfileName(activeProfile.value, t), locale.value)
-  : '')
 const navigationBarLabels = computed(() => store.getters.getNavigationBarLabels)
 const floatingNavigationBar = computed(() => store.getters.getFloatingNavigationBar)
 const hideActiveSubscriptions = computed(() => store.getters.getHideActiveSubscriptions)
@@ -180,27 +165,7 @@ const hideLabelsSideBar = computed(() => store.getters.getHideLabelsSideBar)
 const phoneHistoryButtons = computed(() => store.getters.getPhoneHistoryButtons)
 const mobileHistoryButtons = computed(() => props.layout === 'mobile' && phoneHistoryButtons.value !== 'none')
 
-const definitions = new Map(NAVIGATION_ITEM_DEFINITIONS.map(item => [item.id, item]))
-
-// Use the same availability rules as the side navigation.
-const items = computed(() => filterAvailableNavigationItems(store.getters.getNavigationItems, {
-  supportsLocalApi: !!process.env.SUPPORTS_LOCAL_API,
-  backendPreference: store.getters.getBackendPreference,
-  backendFallback: store.getters.getBackendFallback,
-  showWatchStats: store.getters.getRememberHistory && store.getters.getEnableWatchStats,
-  supportsYtDlp,
-  enableTwitchPage: store.getters.getEnableTwitchPage,
-  enableTimestampNotes: store.getters.getEnableTimestampNotes,
-})
-  .map(id => definitions.get(id))
-  .filter(item => item != null)
-  .map(item => ({
-    ...item,
-    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
-    label: t(item.labelKey),
-    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
-    shortLabel: t(`Mobile Navigation.${item.id}`),
-  })))
+const items = useNavigationItems()
 
 // Like the side navigation, pins move the fifth destination into More.
 const { pinnedChannels, pinnedPlaylists, pinnedSubscriptionGroups } = usePinnedNavigation()
@@ -226,4 +191,5 @@ const channels = computed(() => {
 })
 </script>
 
+<style scoped src="./previewCards.css" />
 <style scoped src="./NavigationPreview.css" />

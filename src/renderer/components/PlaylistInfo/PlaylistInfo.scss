@@ -165,7 +165,9 @@
 }
 
 .searchInputsRow {
-  margin-block-start: 8px;
+  --input-bottom-spacing: 6px;
+
+  margin-block-start: calc(16px + var(--playlist-label-outset));
 }
 
 .base {
@@ -192,12 +194,6 @@
 
   .playlistOptions {
     justify-content: center;
-  }
-
-  .searchInputsRow {
-    --input-bottom-spacing: 6px;
-
-    margin-block-start: calc(16px + var(--playlist-label-outset));
   }
 }
 
@@ -265,12 +261,6 @@
 
   .inputElement {
     inline-size: 100%;
-  }
-
-  .searchInputsRow {
-    --input-bottom-spacing: 6px;
-
-    margin-block-start: calc(16px + var(--playlist-label-outset));
   }
 }
 

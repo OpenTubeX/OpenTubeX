@@ -1,5 +1,5 @@
 import { ALIAS_WEIGHT, GROUP_WEIGHT, MAX_VIDEO_MATCHES, SEARCH_ONLY_PENALTY, compareMatches, createSharedTextScorer, insertMatch, normalizeCommandText, queryTokens, scoreQuery } from './commandPalette.js'
-import { runCooperatively, runSynchronously } from './cooperativeTask.js'
+import { runCooperatively } from './cooperativeTask.js'
 import { downloadFileTitle, isDownloadPlaybackSupported, isExternalMediaDownload, playsDownloadFile } from './downloadPlayback.js'
 import { getExternalMediaHistoryId, isExternalMediaHistoryId } from './externalMediaHistory.js'
 import { fuzzyTextScore, textCharacterMask } from './textSearch.js'
@@ -69,18 +69,8 @@ function createLocalVideoIndex(iterate, createShownTitleLookup) {
 
 /**
  * The best matching videos of each index, as palette commands, in the order
- * `filterCommandPaletteCommands` ranks them.
- * @param {LocalVideoIndex[]} indexes
- * @param {string} query
- * @param {string} locale
- * @returns {object[]}
- */
-export function searchLocalVideos(indexes, query, locale) {
-  return runSynchronously(searchSteps(indexes, query, locale))
-}
-
-/**
- * Searches in small batches, allowing typing and rendering between them.
+ * `filterCommandPaletteCommands` ranks them. Searches in small batches,
+ * allowing typing and rendering between them.
  * @param {LocalVideoIndex[]} indexes
  * @param {string} query
  * @param {string} locale

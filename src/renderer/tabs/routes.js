@@ -1,6 +1,8 @@
 // Route snapshots for tab state. The main process validates untrusted routes
 // separately and more strictly in src/main/tabs/tabRoutes.js.
 
+import { buildFullPath, normalizeQuery } from '../../tabRouteParts.js'
+
 export function normalizeRoute(route) {
   const path = typeof route?.path === 'string' && route.path.length > 0
     ? route.path
@@ -21,44 +23,29 @@ export function normalizeRoute(route) {
   }
 }
 
-export function cloneRoute(route) {
-  const normalized = normalizeRoute(route)
+export function normalizeHistoryEntry(entry) {
   return {
-    ...normalized,
-    params: { ...normalized.params },
-    query: cloneQuery(normalized.query)
+    route: normalizeRoute(entry?.route),
+    title: typeof entry?.title === 'string' ? entry.title : entry?.route?.fullPath || '/',
+    titlePending: entry?.titlePending === true,
+    scroll: normalizeScroll(entry?.scroll)
   }
 }
 
-function normalizeQuery(query) {
-  if (!query || typeof query !== 'object') {
-    return {}
+export function normalizeScroll(scroll) {
+  return {
+    left: Number.isFinite(scroll?.left) ? scroll.left : 0,
+    top: Number.isFinite(scroll?.top) ? scroll.top : 0
   }
-
-  return Object.fromEntries(
-    Object.entries(query)
-      .filter(([, value]) => value != null)
-      .map(([key, value]) => [
-        key,
-        // Vue Router parses a bare key such as `a` in `?a&a=1` as a null item
-        Array.isArray(value) ? value.filter(item => item != null).map(String) : String(value)
-      ])
-  )
 }
 
-function cloneQuery(query) {
-  return Object.fromEntries(
-    Object.entries(query).map(([key, value]) => [key, Array.isArray(value) ? [...value] : value])
-  )
-}
-
-function buildFullPath(path, query, hash) {
-  const search = new URLSearchParams()
-  for (const [key, value] of Object.entries(query)) {
-    for (const item of Array.isArray(value) ? value : [value]) {
-      search.append(key, item)
-    }
-  }
-  const queryString = search.toString()
-  return `${path.startsWith('/') ? path : `/${path}`}${queryString ? `?${queryString}` : ''}${hash}`
+/**
+ * @param {string} fullPath
+ * @param {...string} names of the query parameters to leave out
+ * @returns {string}
+ */
+export function routeWithoutQuery(fullPath, ...names) {
+  const url = new URL(fullPath, 'https://opentubex.invalid')
+  for (const name of names) url.searchParams.delete(name)
+  return `${url.pathname}${url.search}${url.hash}`
 }

@@ -30,7 +30,6 @@
         >
           <FtIcon
             :icon="mode.icon"
-            aria-hidden="true"
           />
           <span class="materialTabLabel">{{ mode.label }}</span>
         </button>
@@ -89,7 +88,7 @@
           </p>
           <ActionListCustomizer
             :definitions="subscriptionTabDefinitions"
-            :items="store.getters.getSubscriptionTabs"
+            :get-items="() => store.getters.getSubscriptionTabs"
             :default-items="DEFAULT_SUBSCRIPTION_TABS"
             :update-items="items => store.dispatch('updateSubscriptionTabs', items)"
             item-id-attribute="data-subscription-tab-id"
@@ -113,7 +112,7 @@
           </p>
           <ActionListCustomizer
             :definitions="MEDIA_NOTIFICATION_BUTTON_DEFINITIONS"
-            :items="store.getters.getMediaNotificationButtons"
+            :get-items="() => store.getters.getMediaNotificationButtons"
             :default-items="DEFAULT_MEDIA_NOTIFICATION_BUTTONS"
             :update-items="items => store.dispatch('updateMediaNotificationButtons', items)"
             item-id-attribute="data-media-notification-button"
@@ -129,7 +128,7 @@
           </p>
           <ActionListCustomizer
             :definitions="FULLSCREEN_ACTION_DEFINITIONS"
-            :items="store.getters.getFullscreenActions"
+            :get-items="() => store.getters.getFullscreenActions"
             :default-items="DEFAULT_FULLSCREEN_ACTIONS"
             :update-items="items => store.dispatch('updateFullscreenActions', items)"
             item-id-attribute="data-fullscreen-action-id"

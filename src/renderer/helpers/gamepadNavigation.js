@@ -1,3 +1,4 @@
+import { findPinnedAncestor } from './focusClearance'
 import { gamepadInputLast } from './gamepadInput'
 import { focusWithRemote, isTextField } from './focusWithRemote'
 import { isCovered } from './player/fullWindowPage'
@@ -1058,43 +1059,24 @@ function getFocusableElements(navigationRootOverride = null) {
   // In TV layout each list item has one focus stop (preferring `.title[href]`).
   // Check that preferred stop first so we skip layout/visibility reads on the
   // 5-10 other hidden/secondary controls inside every card.
+  /** @type {HTMLElement[][]} */
+  const stops = []
   /** @type {Map<Element, HTMLElement[]>} */
   const listItems = new Map()
-  /** @type {HTMLElement[]} */
-  const result = []
-  /** @type {Map<Element, number>} */
-  const listItemSlot = new Map()
   for (const element of candidates) {
     const listItem = element.closest(LIST_ITEM_SELECTOR)
-    if (listItem === null) {
-      if (isVisible(element)) result.push(element)
+    const group = listItems.get(listItem)
+    if (group !== undefined) {
+      group.push(element)
       continue
     }
-    let group = listItems.get(listItem)
-    if (group === undefined) {
-      group = []
-      listItems.set(listItem, group)
-      listItemSlot.set(listItem, result.length)
-      result.push(null)
-    }
-    group.push(element)
+    const stop = [element]
+    stops.push(stop)
+    if (listItem !== null) listItems.set(listItem, stop)
   }
-  for (const [listItem, group] of listItems) {
-    let chosen = null
-    const title = group.find(element => element.matches('.title[href]'))
-    if (title !== undefined && isVisible(title)) {
-      chosen = title
-    } else {
-      for (const element of group) {
-        if (element !== title && isVisible(element)) {
-          chosen = element
-          break
-        }
-      }
-    }
-    result[listItemSlot.get(listItem)] = chosen
-  }
-  return result.filter(Boolean)
+  return stops
+    .map(stop => [stop.find(element => element.matches('.title[href]')), ...stop].find(element => element && isVisible(element)))
+    .filter(Boolean)
 }
 
 /**
@@ -1161,7 +1143,7 @@ function findSpatialCandidate(currentElement, candidates, direction) {
   const group = currentElement.closest('[data-focus-group]')
   // From bars that stay in place, such as the header, the page that scrolled
   // out of view is no neighbor.
-  const pinned = getPinnedAncestor(currentElement)
+  const pinned = findPinnedAncestor(currentElement)?.element ?? null
   /** @type {Map<Element, Element | null>} */
   const sections = new Map()
   /** @type {Map<Element | null, DOMRect>} */
@@ -1637,19 +1619,6 @@ function getNavigationRect(element) {
     navigationElement.offsetWidth,
     navigationElement.offsetHeight
   )
-}
-
-/**
- * The nearest element from the given one up that stays in place while the
- * page scrolls, such as the header, a page toolbar or a dialog.
- * @param {Element} element
- * @returns {Element | null}
- */
-function getPinnedAncestor(element) {
-  for (let ancestor = element; ancestor !== null && ancestor !== document.body; ancestor = ancestor.parentElement) {
-    if (isPinned(getComputedStyle(ancestor))) return ancestor
-  }
-  return null
 }
 
 /**

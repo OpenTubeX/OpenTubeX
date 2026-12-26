@@ -5,7 +5,7 @@
         class="tabOrganizerBackdrop"
         @pointerdown.self.stop
         @click.self.stop="close"
-        @keydown.esc="handleBackdropEscape"
+        @keydown="handleKeydown"
       >
         <section
           ref="dialogRef"
@@ -14,7 +14,6 @@
           aria-modal="true"
           :aria-labelledby="titleId"
           :inert="showCreateGroupPrompt || syncedSessionPromptOpen"
-          @keydown="handleDialogKeydown"
         >
           <header class="tabOrganizerHeader">
             <div>
@@ -32,7 +31,6 @@
             >
               <FtIcon
                 :icon="['fas', 'xmark']"
-                aria-hidden="true"
               />
             </button>
           </header>
@@ -48,12 +46,10 @@
             >
               <FtIcon
                 :icon="['fas', hasSelectedTabs ? 'xmark' : 'check']"
-                aria-hidden="true"
               />
               {{ hasSelectedTabs ? t('Tab Organizer.Select None') : t('Tab Organizer.Select All') }}
             </button>
             <FtSelect
-              variant="outlined"
               class="compactSelect bulkActionSelect"
               :placeholder="t('Tab Organizer.Move To Group')"
               :value="selectedGroupTarget"
@@ -67,7 +63,6 @@
             />
             <FtSelect
               v-if="moveTargets.length > 0"
-              variant="outlined"
               class="compactSelect"
               :placeholder="t('Tab Organizer.Move To Window')"
               :value="selectedWindowTarget"
@@ -84,7 +79,6 @@
             >
               <FtIcon
                 :icon="['fas', 'thumbtack']"
-                aria-hidden="true"
               />
               {{ t('Tab Organizer.Pin') }}
             </button>
@@ -95,7 +89,6 @@
             >
               <FtIcon
                 :icon="['fas', 'thumbtack-slash']"
-                aria-hidden="true"
               />
               {{ t('Tab Organizer.Unpin') }}
             </button>
@@ -106,7 +99,6 @@
             >
               <FtIcon
                 :icon="['fas', 'download']"
-                aria-hidden="true"
               />
               {{ t('Tab Organizer.Load') }}
             </button>
@@ -117,7 +109,6 @@
             >
               <FtIcon
                 :icon="['fas', 'right-from-bracket']"
-                aria-hidden="true"
               />
               {{ t('Tab Organizer.Unload') }}
             </button>
@@ -129,7 +120,6 @@
             >
               <FtIcon
                 :icon="['fas', 'rectangle-xmark']"
-                aria-hidden="true"
               />
               {{ t('Close') }}
             </button>
@@ -139,7 +129,6 @@
             >
               <FtIcon
                 :icon="['fas', 'plus']"
-                aria-hidden="true"
               />
               {{ t('Tab Organizer.Create Group') }}
             </button>
@@ -147,7 +136,6 @@
               <FtIcon
                 class="searchIcon"
                 :icon="['fas', 'magnifying-glass']"
-                aria-hidden="true"
               />
               <input
                 ref="searchRef"
@@ -198,7 +186,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'angle-down']"
-                      aria-hidden="true"
                     />
                   </button>
                   <div
@@ -218,7 +205,6 @@
                     >
                       <FtIcon
                         :icon="['fas', normalizeTabGroupIcon(section.icon)]"
-                        aria-hidden="true"
                       />
                     </button>
                     <div
@@ -264,7 +250,6 @@
                         >
                           <FtIcon
                             :icon="['fas', icon]"
-                            aria-hidden="true"
                           />
                         </button>
                       </div>
@@ -295,7 +280,6 @@
                       <span>{{ section.name }}</span>
                       <FtIcon
                         :icon="['fas', 'pen-to-square']"
-                        aria-hidden="true"
                       />
                     </button>
                     <template v-else>
@@ -317,13 +301,11 @@
                     >
                       <FtIcon
                         :icon="['fas', 'right-from-bracket']"
-                        aria-hidden="true"
                       />
                       {{ t('Tab Organizer.Unload All') }}
                     </button>
                     <FtSelect
                       v-if="section.allTabs.length > 0 && moveTargets.length > 0"
-                      variant="outlined"
                       class="compactSelect groupWindowSelect"
                       :placeholder="t('Tab Organizer.Move To Window')"
                       value=""
@@ -340,7 +322,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'rectangle-xmark']"
-                        aria-hidden="true"
                       />
                       {{ t('Tab Organizer.Close All') }}
                     </button>
@@ -350,7 +331,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'link-slash']"
-                        aria-hidden="true"
                       />
                       {{ t('Tab Organizer.Ungroup') }}
                     </button>
@@ -414,7 +394,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'xmark']"
-                        aria-hidden="true"
                       />
                     </button>
                   </li>
@@ -443,7 +422,6 @@
                       <FtIcon
                         class="sectionIcon"
                         :icon="['fas', 'layer-group']"
-                        aria-hidden="true"
                       />
                       {{ t('Settings.Sync Settings.Tabs From Other Devices') }}
                     </h3>
@@ -463,7 +441,6 @@
                         <span class="syncedSessionIcon">
                           <FtIcon
                             :icon="session.syncPlatform === 'mobile' ? ['fas', 'smartphone'] : ['fas', 'display']"
-                            aria-hidden="true"
                           />
                         </span>
                         <strong>{{ formatDeviceSessionLabel(session, t) }}</strong>
@@ -480,7 +457,6 @@
                       >
                         <FtIcon
                           :icon="['fas', 'folder-open']"
-                          aria-hidden="true"
                         />
                         {{ t('Settings.Sync Settings.Open All Tabs') }}
                       </button>
@@ -493,7 +469,6 @@
                       >
                         <FtIcon
                           :icon="['fas', 'trash']"
-                          aria-hidden="true"
                         />
                         {{ t('Delete') }}
                       </button>
@@ -524,7 +499,6 @@
                           <FtIcon
                             class="syncedTabOpenIcon"
                             :icon="['fas', 'arrow-up-right-from-square']"
-                            aria-hidden="true"
                           />
                         </button>
                       </li>
@@ -539,7 +513,6 @@
                     <FtIcon
                       class="sectionIcon"
                       :icon="['fas', 'clock-rotate-left']"
-                      aria-hidden="true"
                     />
                     {{ t('Tab Organizer.Recently Closed') }}
                   </h3>
@@ -551,7 +524,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'trash']"
-                      aria-hidden="true"
                     />
                     {{ t('Tab Organizer.Clear') }}
                   </button>
@@ -578,7 +550,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'clock-rotate-left']"
-                        aria-hidden="true"
                       />
                       {{ t('Restore') }}
                     </button>
@@ -605,6 +576,7 @@
     :busy="isCreatingGroup"
     autosize
     fixed-layout
+    initial-focus=".newGroupNameInput .ft-input"
     @click="closeCreateGroupPrompt"
   >
     <FtInput
@@ -908,13 +880,10 @@ async function runAction(action, tabIds) {
   await store.dispatch('runTabOrganizerAction', { action, tabIds })
 }
 
-async function openCreateGroupPrompt() {
+function openCreateGroupPrompt() {
   pendingGroup = null
   newGroupName.value = ''
   showCreateGroupPrompt.value = true
-  await nextTick()
-  await nextTick()
-  newGroupNameInput.value?.focus()
 }
 
 function closeCreateGroupPrompt() {
@@ -1098,12 +1067,8 @@ function finishTabDrag() {
   dragTargetGroupId.value = undefined
 }
 
-function handleBackdropEscape(event) {
+function handleKeydown(event) {
   // An IME cancels its composition with Escape.
-  if (!event.isComposing) close()
-}
-
-function handleDialogKeydown(event) {
   if (event.key === 'Escape' && !event.isComposing) {
     event.preventDefault()
     close()

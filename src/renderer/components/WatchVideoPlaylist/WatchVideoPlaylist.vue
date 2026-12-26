@@ -49,7 +49,6 @@
                   v-if="phonePanelHeader"
                   class="phonePanelTitleIcon"
                   :icon="['fas', 'list']"
-                  aria-hidden="true"
                 />
                 <RouterLink
                   class="playlistTitleLink"
@@ -464,7 +463,6 @@ const randomizedPlaylistItems = shallowRef([])
 const skippedUnavailableItems = new Set()
 let expectedAutoSkipItem = null
 let keptUnavailableItem = null
-/** @import { VideoData } from '../../helpers/dragAndDrop' */
 const showProgressBarPreview = ref(false)
 const previewPositionPixels = ref(0)
 const previewVideoIndex = ref(1)
@@ -1325,7 +1323,7 @@ function parseVisibleLocalPlaylistVideos(items, offset = 0) {
 /**
  * The visible videos of a remote playlist in the order its pages returned
  * them, see `appendPlaylistVideos`
- * @type {VideoData[]}
+ * @type {object[]}
  */
 let remotePlaylistVideosInLoadOrder = []
 
@@ -1451,7 +1449,7 @@ function invidiousPlaylistPageLoader(playlistId, loaded, { videoCount, pageNumbe
 /**
  * Sorts playlist items for playback and display, falling back to history
  * durations when sorting by length so the watch page matches the playlist page.
- * @param {VideoData[]} videos
+ * @param {object[]} videos
  * @param {string} order
  */
 function sortPlaylistItemsForDisplay(videos, order) {
@@ -1466,7 +1464,7 @@ function sortPlaylistItemsForDisplay(videos, order) {
 /**
  * Orders the first videos of a remote playlist for display and keeps them in
  * load order for sorting again once later pages load.
- * @param {VideoData[]} videos
+ * @param {object[]} videos
  */
 function showFirstRemotePlaylistVideos(videos) {
   remotePlaylistVideosInLoadOrder = videos.slice()
@@ -1476,7 +1474,7 @@ function showFirstRemotePlaylistVideos(videos) {
 }
 
 /**
- * @param {{ id: string, title: string, channelName: string, channelId: string, items: VideoData[], sortOrder?: string, continuationData: string | null, nextInvidiousPage?: number | null }} cachedPlaylist
+ * @param {{ id: string, title: string, channelName: string, channelId: string, items: object[], sortOrder?: string, continuationData: string | null, nextInvidiousPage?: number | null }} cachedPlaylist
  */
 function loadCachedPlaylistInformation(cachedPlaylist) {
   getPlaylistInfoRun = true

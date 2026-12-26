@@ -22,7 +22,7 @@ function urlOpener(supportsYtDlp = true, platform = 'android') {
   }
   // Starts the app with the link, which waits for what opening it waits for
   const openUrl = async url => {
-    const { registerCapacitorIntegrations } = await loadCapacitorIntegrations({
+    const { enableCapacitorIntegrations } = await loadCapacitorIntegrations({
       store: {
         dispatch: async (...args) => { dispatched.push(args) },
         getters: { getCurrentInvidiousInstanceUrl: 'https://invidious.example' },
@@ -40,7 +40,7 @@ function urlOpener(supportsYtDlp = true, platform = 'android') {
       },
       handleExternalLink: url => externalLinks.push(url),
     }, { ...stand, CapacitorApp: { getLaunchUrl: async () => ({ url }) } })
-    await registerCapacitorIntegrations(Promise.resolve())
+    await enableCapacitorIntegrations(Promise.resolve())
   }
   return { openUrl, youtube, externalMedia, externalLinks, dispatched, browserClosed, newTabs, internalPaths }
 }

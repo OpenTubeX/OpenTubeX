@@ -1,7 +1,7 @@
 // @ts-check
 
 // YouTube publishes new player scripts several times a week
-export const PLAYER_SCRIPT_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000
+const PLAYER_SCRIPT_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000
 
 /**
  * Keeps YouTube's current player script cached while the app runs, so the
@@ -10,10 +10,9 @@ export const PLAYER_SCRIPT_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000
  * @param {object} options
  * @param {() => boolean} options.shouldRefresh
  * @param {() => Promise<void>} options.refresh
- * @param {number} [options.intervalMs]
  * @returns {() => void} stops refreshing
  */
-export function startPlayerScriptRefresh({ shouldRefresh, refresh, intervalMs = PLAYER_SCRIPT_REFRESH_INTERVAL_MS }) {
+export function startPlayerScriptRefresh({ shouldRefresh, refresh }) {
   const useIdleCallback = typeof globalThis.requestIdleCallback === 'function'
   /** @type {number | ReturnType<typeof setTimeout> | null} */
   let pending = null
@@ -29,7 +28,7 @@ export function startPlayerScriptRefresh({ shouldRefresh, refresh, intervalMs = 
   }
 
   schedule()
-  const interval = setInterval(schedule, intervalMs)
+  const interval = setInterval(schedule, PLAYER_SCRIPT_REFRESH_INTERVAL_MS)
   return () => {
     clearInterval(interval)
     if (pending === null) return

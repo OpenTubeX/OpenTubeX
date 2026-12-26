@@ -104,7 +104,7 @@
           <FtLinearProgress
             v-if="showsProgress"
             class="downloadRowProgress"
-            :value="progressPercentage"
+            :value="download.percent"
             :indeterminate="!hasDownloadPercent(download)"
             :aria-label="download.title || t('Downloads.Downloading')"
             :aria-valuetext="progressText"
@@ -129,7 +129,6 @@
             >
               <FtIcon
                 :icon="['fas', 'triangle-exclamation']"
-                aria-hidden="true"
               />
               {{ t('Downloads.Some Videos Not Downloaded') }}
             </p>
@@ -139,7 +138,6 @@
             >
               <FtIcon
                 :icon="['fas', 'triangle-exclamation']"
-                aria-hidden="true"
               />
               {{ t('Downloads.Chat Not Saved') }}
             </p>
@@ -156,7 +154,6 @@
             >
               <FtIcon
                 :icon="['fas', 'triangle-exclamation']"
-                aria-hidden="true"
               />
               {{ t('Downloads.File Name Shortened') }}
             </p>
@@ -379,7 +376,6 @@
           >
             <FtIcon
               :icon="['fas', 'triangle-exclamation']"
-              aria-hidden="true"
             />
             {{ t('Downloads.File Name Shortened') }}
           </p>
@@ -442,9 +438,6 @@ import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { queueSwipeAction, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { ERROR_TOAST_ICON, showToast } from '../../helpers/utils'
-import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
-import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
-import { lightHaptic } from '../../helpers/mobileHaptics'
 import { useI18n } from 'vue-i18n'
 import DownloadFailureHint from '../../components/DownloadFailureHint/DownloadFailureHint.vue'
 import DownloadActiveVideos from '../../components/DownloadActiveVideos/DownloadActiveVideos.vue'
@@ -452,14 +445,15 @@ import DownloadLogPrompt from '../../components/DownloadLogPrompt/DownloadLogPro
 import DownloadStatusText from '../../components/DownloadStatusText/DownloadStatusText.vue'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
+import { UNFINISHED_DOWNLOAD_STATUSES } from '../../helpers/downloadStatuses'
 import { downloadTemplateName } from '../../helpers/downloadTemplates'
 import { formatBytes } from '../../helpers/fileSize'
 import { downloadErrorMessage, suggestsYtDlpUpdate } from '../../helpers/downloadErrors'
 import { isDownloadPlaybackSupported, downloadQueueVideos, playsDownloadFile } from '../../helpers/downloadPlayback'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { savesTwitchChat } from '../../../ytDlpArguments'
-import { canStopRecording, recordingStatusText } from '../../helpers/downloadRecording'
-import { downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadLog, hasDownloadPercent } from '../../helpers/downloadActivity'
+import { recordingStatusText } from '../../helpers/downloadRecording'
+import { canStopRecording, downloadActivityStart, downloadActivityText, downloadOutputLine, downloadTransferText, hasDownloadDetailLine, hasDownloadPercent } from '../../helpers/downloadActivity'
 
 // keeps a playlist download from filling the page with one line per video
 const MAX_VISIBLE_DESTINATIONS = 3
@@ -605,11 +599,6 @@ const {
   getAction: getThumbnailSwipeAction,
   cancelHold: () => {},
   suppressClick: () => {},
-  getSettleDuration: () => isReducedMotionEnabled() ? 0 : 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
-  onCommit: action => {
-    lightHaptic()
-    action.run()
-  },
 })
 watch([() => props.download.id, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)
 
@@ -655,13 +644,9 @@ const outputLine = computed(() => downloadOutputLine(props.download))
 const transferText = computed(() => downloadTransferText(props.download, t, locale.value))
 const detailLineShown = computed(() => hasDownloadDetailLine(props.download))
 const progressText = computed(() => [statusText.value, transferText.value].filter(Boolean).join(' • '))
-const hasLog = computed(() => hasDownloadLog(props.download))
-const progressPercentage = computed(() => (
-  Number.isFinite(props.download.percent)
-    ? Math.min(100, Math.max(0, props.download.percent))
-    : 0
-))
-const controllable = computed(() => ['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'].includes(props.download.status))
+// The apps keep logs in memory, so downloads from before they started have none
+const hasLog = computed(() => props.download.hasLog === true)
+const controllable = computed(() => UNFINISHED_DOWNLOAD_STATUSES.has(props.download.status))
 const queuePending = computed(() => (
   ['queued', 'paused'].includes(props.download.status) && props.download.started !== true
 ))
@@ -765,7 +750,7 @@ const errorText = computed(() => {
     : downloadErrorMessage(props.download.errorMessage, t)
 })
 const spaceWarningText = computed(() => {
-  if (!['queued', 'preparing', 'downloading', 'processing', 'pausing', 'paused'].includes(props.download.status)) return ''
+  if (!controllable.value) return ''
   if (props.download.spaceWarning === 'unknown-estimate' && Number.isFinite(props.download.availableSpaceBytes)) {
     return t('Downloads.Unknown Download Size', { available: formatBytes(props.download.availableSpaceBytes) })
   }
@@ -791,10 +776,6 @@ const statusText = computed(() => {
       return t('Downloads.Pausing')
     case 'downloading':
       return t('Downloads.Downloading')
-    case 'preparing':
-      return t('Downloads.Preparing')
-    case 'processing':
-      return t('Downloads.Processing')
     case 'completed':
       return ''
     case 'cancelled':

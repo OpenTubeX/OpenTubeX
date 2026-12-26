@@ -82,66 +82,8 @@
   letter-spacing: normal;
 }
 
-.visuallyHidden {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* Runs along the inside of the field's bottom edge, clear of its rounded corners */
-.addChannelProgress {
-  position: absolute;
-  inset-block-end: 1px;
+.fieldProgress {
   inset-inline: var(--shape-corner-extra-large);
-  block-size: 2px;
-  overflow: hidden;
-  background-color: color-mix(in srgb, var(--primary-color) 25%, transparent);
-  pointer-events: none;
-}
-
-/* Moves with translate, measured in its own 40% width, so the endless
-   animation does not lay out the page on every frame. */
-.addChannelProgress::before {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: 40%;
-  background-color: var(--primary-color);
-  content: '';
-  animation: add-channel-progress 1.2s ease-in-out infinite;
-}
-
-.addChannelProgress:dir(rtl)::before {
-  animation-name: add-channel-progress-rtl;
-}
-
-/* Without animations, a full bar still shows that the channel loads */
-:root[data-reduced-motion='reduce'] .addChannelProgress::before {
-  inline-size: 100%;
-  animation: none;
-}
-
-@keyframes add-channel-progress {
-  from {
-    translate: -100%;
-  }
-
-  to {
-    translate: 250%;
-  }
-}
-
-@keyframes add-channel-progress-rtl {
-  from {
-    translate: 100%;
-  }
-
-  to {
-    translate: -250%;
-  }
 }
 
 .groupBar {
@@ -165,14 +107,6 @@
   row-gap: 0.75rem;
   padding: 0.5rem;
   border-radius: var(--shape-corner-medium);
-}
-
-.channel.reorderable {
-  cursor: grab;
-}
-
-.channel.draggedChannel {
-  opacity: 0.5;
 }
 
 .channelMove-move {
@@ -681,7 +615,6 @@
       'grab check avatar status status';
     column-gap: 8px;
   }
-
 
   .listView .channelThumbnail {
     inline-size: 40px;

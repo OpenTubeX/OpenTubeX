@@ -34,7 +34,6 @@
           v-for="tab in TABS"
           :id="`${panelId}-${tab}`"
           :key="tab"
-          :ref="element => setTabRef(tab, element)"
           class="tab"
           role="tab"
           :aria-selected="currentTab === tab"
@@ -43,7 +42,7 @@
           :data-twitch-tab="tab"
           @click="changeTab(tab)"
           @keydown.space.enter.prevent="changeTab(tab)"
-          @keydown.left.right="focusNextTab(tab, $event)"
+          @keydown.left.right="selectAdjacentTab"
         >
           <FtIcon
             :icon="TAB_ICONS[tab]"
@@ -80,13 +79,7 @@
           role="alert"
           :message="t('Platforms.Load Error', { platform: twitch.name })"
         >
-          <FtButton
-            :label="t('User Playlists.SinglePlaylistView.Retry')"
-            :icon="['fas', 'arrows-rotate']"
-            variant="filled"
-            theme="primary"
-            @click="loadBrowse"
-          />
+          <FtRetryButton @click="loadBrowse" />
         </FtStatusMessage>
         <template v-else-if="currentTab === 'following'">
           <!-- The lists have every channel followed when the tab loaded, so
@@ -109,7 +102,6 @@
               />
               <PlatformResultList
                 v-else
-                appear
                 :results="following.live"
               />
             </section>
@@ -119,7 +111,6 @@
             >
               <h3>{{ t('Twitch Page.Offline') }}</h3>
               <PlatformResultList
-                appear
                 :results="following.offline"
               />
             </section>
@@ -136,7 +127,6 @@
                like channel tabs do instead of reflowing the previous grid -->
           <PlatformResultList
             :key="`${currentTab}:${filtersKey}`"
-            appear
             :results="browseResults"
           />
           <!-- A later page that failed loads again with the next page button -->
@@ -152,17 +142,7 @@
             :loading="moreLoading"
             :paused="moreError"
             @load-next-page="loadMore"
-          >
-            <div
-              class="getNextPage"
-              role="button"
-              tabindex="0"
-              @click="loadMore"
-              @keydown.enter.space.prevent="loadMore"
-            >
-              <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
-            </div>
-          </FtAutoLoadNextPageWrapper>
+          />
         </template>
       </template>
     </FtCard>
@@ -176,7 +156,7 @@ import { useRoute } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
 
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
-import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
@@ -190,6 +170,7 @@ import { usePagedResults } from '../../composables/usePagedResults'
 import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch } from '../../helpers/platformFetch'
 import { getFollowedChannels } from '../../helpers/platformFeed'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 import twitch from '../../../platforms/twitch'
 import { fetchTwitchChannels } from '../../../twitchFollows'
 import { getTwitchChannelUrl } from '../../../twitchUrls'
@@ -237,32 +218,6 @@ function search(text) {
  */
 function changeTab(tab) {
   if (tab !== currentTab.value) updateRoute({ tab, ...(tab === 'following' ? { query: undefined } : {}) })
-}
-
-/** @type {Map<string, HTMLElement>} */
-const tabRefs = new Map()
-
-/**
- * @param {string} tab
- * @param {unknown} element
- */
-function setTabRef(tab, element) {
-  if (element instanceof HTMLElement) tabRefs.set(tab, element)
-  else tabRefs.delete(tab)
-}
-
-/**
- * @param {string} tab
- * @param {KeyboardEvent} event
- */
-function focusNextTab(tab, event) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
-  event.preventDefault()
-  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-  const next = TABS[(TABS.indexOf(/** @type {any} */ (tab)) + (back ? TABS.length - 1 : 1)) % TABS.length]
-  changeTab(next)
-  tabRefs.get(next)?.focus()
 }
 
 // Only the live streams have more than one page

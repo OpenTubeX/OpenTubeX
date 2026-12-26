@@ -23,25 +23,11 @@ export const BUFFER_PRESETS = {
   smooth: { bufferAhead: 600, bufferBehind: 300, bufferBeforePlaying: 3 },
 }
 
-export const BUFFER_SETTING_KEYS = /** @type {(keyof BufferSettings)[]} */ (Object.keys(BUFFER_SETTING_RANGES))
-
 /**
  * A rebuffering goal of 0 turns off shaka-player's own buffering detection,
  * so playback that should resume right away still needs a tiny one.
  */
 const MIN_REBUFFERING_GOAL = 0.02
-
-/**
- * @param {BufferSettings} settings
- * @returns {keyof BUFFER_PRESETS | 'custom'}
- */
-export function findBufferPreset(settings) {
-  const preset = Object.entries(BUFFER_PRESETS).find(([, values]) => (
-    BUFFER_SETTING_KEYS.every(key => values[key] === settings[key])
-  ))
-
-  return /** @type {keyof BUFFER_PRESETS | undefined} */ (preset?.[0]) ?? 'custom'
-}
 
 /**
  * @param {keyof BufferSettings} key

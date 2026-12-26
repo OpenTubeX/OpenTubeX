@@ -4,132 +4,76 @@
     hide-title
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="grayscaleMode"
         :description="t('Tooltips.Distraction Free Settings.Grayscale')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Grayscale')"
         :icon="['fas', 'circle-half-stroke']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.Grayscale')"
-          :value="store.getters.getGrayscaleMode"
-          setting-key="grayscaleMode"
-          :select-names="grayscaleModeNames"
-          :select-values="GRAYSCALE_MODES"
-          :option-icons="GRAYSCALE_MODE_ICONS"
-          @change="store.dispatch('updateGrayscaleMode', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="grayscaleModeNames"
+        :select-values="GRAYSCALE_MODES"
+        :option-icons="GRAYSCALE_MODE_ICONS"
+      />
+      <FtSettingSelectRow
         v-if="store.getters.getGrayscaleMode !== 'off'"
+        setting="grayscaleScope"
         :tooltip="t('Tooltips.Distraction Free Settings.Apply Grayscale To')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Apply Grayscale To')"
         :icon="['fas', 'images']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.Apply Grayscale To')"
-          :value="store.getters.getGrayscaleScope"
-          setting-key="grayscaleScope"
-          :select-names="grayscaleScopeNames"
-          :select-values="GRAYSCALE_SCOPES"
-          @change="store.dispatch('updateGrayscaleScope', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="grayscaleScopeNames"
+        :select-values="GRAYSCALE_SCOPES"
+      />
+      <FtSettingSelectRow
+        setting="dailyWatchTimeLimit"
         :description="t('Tooltips.Distraction Free Settings.Daily Watch Time Limit')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Daily Watch Time Limit')"
         :icon="['fas', 'clock']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.Daily Watch Time Limit')"
-          :value="String(store.getters.getDailyWatchTimeLimit)"
-          setting-key="dailyWatchTimeLimit"
-          :select-names="DAILY_LIMIT_MINUTES.map(formatMinutesOption)"
-          :select-values="DAILY_LIMIT_MINUTES.map(String)"
-          @change="store.dispatch('updateDailyWatchTimeLimit', Number($event))"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="DAILY_LIMIT_MINUTES.map(formatMinutesOption)"
+        :select-values="DAILY_LIMIT_MINUTES"
+      />
+      <FtSettingSelectRow
         v-if="store.getters.getDailyWatchTimeLimit !== 0"
+        setting="dailyWatchTimeLimitDevices"
         :description="t('Tooltips.Distraction Free Settings.Count Watch Time From')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Count Watch Time From')"
         :icon="['fas', 'devices']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.Count Watch Time From')"
-          :value="store.getters.getDailyWatchTimeLimitDevices"
-          setting-key="dailyWatchTimeLimitDevices"
-          :select-names="[t('Stats.All devices'), t('Settings.Sync Settings.This Device')]"
-          :select-values="LIMIT_DEVICES"
-          @change="store.dispatch('updateDailyWatchTimeLimitDevices', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="[t('Stats.All devices'), t('Settings.Sync Settings.This Device')]"
+        :select-values="LIMIT_DEVICES"
+      />
+      <FtSettingSelectRow
+        setting="dailyShortsLimit"
         :description="t('Tooltips.Distraction Free Settings.Daily Shorts Limit')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Daily Shorts Limit')"
         :icon="['fas', 'clapperboard']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.Daily Shorts Limit')"
-          :value="String(store.getters.getDailyShortsLimit)"
-          setting-key="dailyShortsLimit"
-          :select-names="SHORTS_LIMIT_MINUTES.map(formatMinutesOption)"
-          :select-values="SHORTS_LIMIT_MINUTES.map(String)"
-          @change="store.dispatch('updateDailyShortsLimit', Number($event))"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="SHORTS_LIMIT_MINUTES.map(formatMinutesOption)"
+        :select-values="SHORTS_LIMIT_MINUTES"
+      />
+      <FtSettingSelectRow
         v-if="store.getters.getDailyWatchTimeLimit !== 0 || store.getters.getDailyShortsLimit !== 0"
+        setting="dailyLimitAction"
         :tooltip="t('Tooltips.Distraction Free Settings.When a Limit Is Reached')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.When a Limit Is Reached')"
         :icon="['fas', 'pause']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.When a Limit Is Reached')"
-          :value="store.getters.getDailyLimitAction"
-          setting-key="dailyLimitAction"
-          :select-names="[...reminderActionNames, t('Settings.Distraction Free Settings.Digital Wellbeing.Only Play Videos That Fit')]"
-          :select-values="DAILY_LIMIT_ACTIONS"
-          :option-icons="DAILY_LIMIT_ACTION_ICONS"
-          @change="store.dispatch('updateDailyLimitAction', $event)"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="[...reminderActionNames, t('Settings.Distraction Free Settings.Digital Wellbeing.Only Play Videos That Fit')]"
+        :select-values="DAILY_LIMIT_ACTIONS"
+        :option-icons="DAILY_LIMIT_ACTION_ICONS"
+      />
+      <FtSettingSelectRow
+        setting="breakReminderInterval"
         :description="t('Tooltips.Distraction Free Settings.Take a Break Reminder')"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Take a Break Reminder')"
         :icon="['fas', 'bell']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.Take a Break Reminder')"
-          :value="String(store.getters.getBreakReminderInterval)"
-          setting-key="breakReminderInterval"
-          :select-names="BREAK_INTERVAL_MINUTES.map(formatIntervalOption)"
-          :select-values="BREAK_INTERVAL_MINUTES.map(String)"
-          @change="store.dispatch('updateBreakReminderInterval', Number($event))"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="BREAK_INTERVAL_MINUTES.map(formatIntervalOption)"
+        :select-values="BREAK_INTERVAL_MINUTES"
+      />
+      <FtSettingSelectRow
         v-if="store.getters.getBreakReminderInterval !== 0"
+        setting="breakReminderAction"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Break Reminder Action')"
         :icon="['fas', 'pause']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.Break Reminder Action')"
-          :value="store.getters.getBreakReminderAction"
-          setting-key="breakReminderAction"
-          :select-names="reminderActionNames"
-          :select-values="BREAK_REMINDER_ACTIONS"
-          :option-icons="BREAK_REMINDER_ACTION_ICONS"
-          @change="store.dispatch('updateBreakReminderAction', $event)"
-        />
-      </FtSettingsRow>
+        :select-names="reminderActionNames"
+        :select-values="BREAK_REMINDER_ACTIONS"
+        :option-icons="BREAK_REMINDER_ACTION_ICONS"
+      />
       <FtSettingSwitchRow
         setting="bedtimeReminder"
         :description="t('Tooltips.Distraction Free Settings.Bedtime Reminder')"
@@ -137,37 +81,23 @@
         :icon="['fas', 'moon']"
       />
       <!-- Grayscale during bedtime uses the bedtime hours too -->
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="bedtimeReminder || store.getters.getGrayscaleMode === 'bedtime'"
+        setting="bedtimeStart"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Bedtime Start')"
         :icon="['fas', 'clock']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.Bedtime Start')"
-          :value="store.getters.getBedtimeStart"
-          setting-key="bedtimeStart"
-          :select-names="bedtimeTimeNames"
-          :select-values="BEDTIME_TIMES"
-          @change="store.dispatch('updateBedtimeStart', $event)"
-        />
-      </FtSettingsRow>
+        :select-names="bedtimeTimeNames"
+        :select-values="BEDTIME_TIMES"
+      />
       <!-- Grayscale during bedtime uses the bedtime hours too -->
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="bedtimeReminder || store.getters.getGrayscaleMode === 'bedtime'"
+        setting="bedtimeEnd"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Bedtime End')"
         :icon="['fas', 'sun']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.Distraction Free Settings.Digital Wellbeing.Bedtime End')"
-          :value="store.getters.getBedtimeEnd"
-          setting-key="bedtimeEnd"
-          :select-names="bedtimeTimeNames"
-          :select-values="BEDTIME_TIMES"
-          @change="store.dispatch('updateBedtimeEnd', $event)"
-        />
-      </FtSettingsRow>
+        :select-names="bedtimeTimeNames"
+        :select-values="BEDTIME_TIMES"
+      />
       <FtSettingSwitchRow
         v-if="bedtimeReminder"
         setting="bedtimeWaitForVideoEnd"
@@ -193,10 +123,9 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
 
 import store from '../../../store/index'
 

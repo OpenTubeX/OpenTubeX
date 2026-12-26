@@ -93,25 +93,6 @@ public class YtDlpPlaybackCacheTest {
         } finally { YtDlpFiles.deleteTree(root); }
     }
 
-    @Test public void existingCacheMovesToPersistentStorage() throws Exception {
-        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File root = new File(app.getCacheDir(), "playback-test-" + UUID.randomUUID());
-        Context context = isolatedContext(app, root);
-        try {
-            File oldDirectory = new File(context.getCacheDir(), "yt-dlp-playback");
-            assertTrue(oldDirectory.mkdirs());
-            JSObject entry = request("set").put("expiryTime", System.currentTimeMillis() + 3600000)
-                .put("source", new JSObject().put("manifestSrc", "<MPD/>"));
-            YtDlpFiles.write(new File(oldDirectory, VIDEO + ".json"), entry.toString().getBytes(StandardCharsets.UTF_8));
-            assertTrue(call(context, request("get")).has("entry"));
-            assertFalse("Old cache directory should be moved", oldDirectory.exists());
-            YtDlpFiles.deleteTree(context.getCacheDir());
-            assertTrue(call(context, request("get")).has("entry"));
-            call(context, request("delete"));
-            assertFalse(call(context, request("get")).has("entry"));
-        } finally { YtDlpFiles.deleteTree(root); }
-    }
-
     @Test public void storageSettingsMeasuresAndClearsPersistentPlaybackCache() throws Exception {
         Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
         File root = new File(app.getCacheDir(), "playback-test-" + UUID.randomUUID());
@@ -123,11 +104,11 @@ public class YtDlpPlaybackCacheTest {
             YtDlpFiles.write(preferences, "{}".getBytes(StandardCharsets.UTF_8));
 
             AndroidStorage.Usage usage = AndroidStoragePlugin.getUsage(context);
-            assertTrue("Storage Settings must count playback entries as clearable cache", usage.cacheBytes > 0);
-            assertEquals(preferences.length(), usage.appDataBytes);
+            assertTrue("Storage Settings must count playback entries as clearable cache", usage.cacheBytes() > 0);
+            assertEquals(preferences.length(), usage.appDataBytes());
             assertTrue(AndroidStoragePlugin.clearCacheFiles(context));
             assertFalse("Clear Cache must remove persistent playback entries", call(context, request("get")).has("entry"));
-            assertEquals(0, AndroidStoragePlugin.getUsage(context).cacheBytes);
+            assertEquals(0, AndroidStoragePlugin.getUsage(context).cacheBytes());
             assertTrue("Clear Cache must preserve other app data", preferences.isFile());
         } finally { YtDlpFiles.deleteTree(root); }
     }

@@ -27,12 +27,8 @@ function previewSource(formats, player, backend) {
     const score = Math.abs(height - 240)
     if (score >= bestScore || !Number.isFinite(score)) continue
 
-    let url
-    try {
-      url = new URL(format.url)
-    } catch {
-      continue
-    }
+    const url = URL.parse(format.url)
+    if (!url) continue
     const googleVideo = url.protocol === 'https:' && url.hostname.endsWith('.googlevideo.com')
     const fromServer = backend !== 'local' && server && url.href.startsWith(server + '/')
     if (!googleVideo && !fromServer) continue
@@ -83,12 +79,12 @@ export function useThumbnailPlayback() {
     active = null
   }
 
-  function start(event, video, { fallback, isShort = video.isShort } = {}) {
+  function start(event, video, { isShort = video.isShort } = {}) {
     if (event.pointerType !== 'mouse' || event.buttons || !enabled() || document.hidden ||
       getConnectionState() === 'offline' || !isVideoId(video.videoId) ||
       video.isLive || video.liveNow || video.isUpcoming || video.premiere || video.isStation) return false
 
-    const animatedUrl = !fallback && video.thumbnailPreviewUrl
+    const animatedUrl = video.thumbnailPreviewUrl
     const mode = getters.getThumbnailPreviewMode
     // Notes and notifications can lack the metadata needed to enforce a limit.
     const needsDuration = getters.getDailyLimitAction === 'fit' &&
@@ -158,7 +154,6 @@ export function useThumbnailPlayback() {
         return
       }
       stop()
-      fallback?.()
     }
 
     const timer = setTimeout(async () => {

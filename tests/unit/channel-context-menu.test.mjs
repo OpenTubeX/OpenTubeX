@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { canonicalChannelAvatarUrl } from '../../src/renderer/helpers/playlist-bookmarks.js'
 import { loadModule } from '../helpers/load-module.mjs'
 
 test('channel context menus tolerate non-string imported subscription thumbnails', async () => {
@@ -18,6 +19,7 @@ test('channel context menus tolerate non-string imported subscription thumbnails
   for (const thumbnail of [{ url: 'invalid' }, true, 123]) {
     const { getChannelLinkDetails } = await loadModule('src/renderer/helpers/channel-context-menu.js', {
       window: { location: { href: `${prefix}/history` } },
+      canonicalChannelAvatarUrl,
       store: {
         getters: {
           getSubscribedChannelsById: new Map([[id, { thumbnail }]]),

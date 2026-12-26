@@ -270,13 +270,7 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
     if (!getDirectOpenUrl(url, rootAppUrl) && !await confirmUrl(url, browserWindow)) return
     if (browserWindow.isDestroyed()) return
 
-    const tabManager = TabManager.getForWindow(browserWindow.id)
-    if (tabManager) {
-      await openUrlInTab(tabManager, url, options)
-      return
-    }
-
-    sendOpenUrlToWebContents(browserWindow.webContents, url)
+    await openUrlInTab(TabManager.getForWindow(browserWindow.id), url, options)
   }
 
   /**
@@ -323,18 +317,15 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
     }
 
     const activeTab = tabManager.tabs.get(tabManager.activeTabId)
-    return activeTab && TabManager.getOpenTubeXRoute(activeTab.url) === '/'
-      ? activeTab
-      : null
+    return activeTab?.route.fullPath === '/' ? activeTab : null
   }
 
   /**
    * @param {import('electron').WebContents} webContents
    * @param {string} url
-   * @param {string | null} [tabId]
-   * @returns {boolean}
+   * @param {string} tabId
    */
-  function sendOpenUrlToWebContents(webContents, url, tabId = null) {
+  function sendOpenUrlToWebContents(webContents, url, tabId) {
     const payload = { url, tabId }
     if (
       !webContents.isDestroyed() &&
@@ -342,7 +333,7 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
       isOpenTubeXUrl(webContents.getURL())
     ) {
       webContents.send(IpcChannels.OPEN_URL, payload)
-      return true
+      return
     }
 
     const pendingOpenUrls = pendingOpenUrlsByWebContentsId.get(webContents.id) ?? []
@@ -353,7 +344,6 @@ export function createUrlOpener({ rootAppUrl, createWindow, confirmUrl }) {
       pendingOpenUrls.shift()
     }
     pendingOpenUrlsByWebContentsId.set(webContents.id, pendingOpenUrls)
-    return false
   }
 
   /**

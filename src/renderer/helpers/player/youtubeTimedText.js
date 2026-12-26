@@ -459,12 +459,8 @@ export function normalizeWebVtt(text) {
  * @returns {string}
  */
 export function toStyledYouTubeCaptionUrl(url) {
-  let parsed
-  try {
-    parsed = new URL(url)
-  } catch {
-    return url
-  }
+  const parsed = URL.parse(url)
+  if (!parsed) return url
   const params = parsed.searchParams
   if (parsed.protocol !== 'https:' || !parsed.hostname.endsWith('.youtube.com') || parsed.pathname !== '/api/timedtext' ||
     params.get('fmt') !== 'vtt' || params.has('tlang')) {

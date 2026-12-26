@@ -21,7 +21,6 @@
             >
               <FtIcon
                 :icon="['fas', 'palette']"
-                aria-hidden="true"
               />
             </div>
             <div
@@ -55,7 +54,7 @@
             :label="$t('Profile.Custom Color')"
             :model-value="customColorPickerValue"
             :allow-alpha="false"
-            @update:model-value="updateProfileBgColorFromPicker"
+            @update:model-value="profileBgColor = $event"
             @apply="rememberSemanticProfileBgColor"
             @cancel="restoreSemanticProfileBgColor"
             @reset="restoreSemanticProfileBgColor"
@@ -94,7 +93,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'user-lock']"
-                  aria-hidden="true"
                 />
                 {{ $t('Profile.Separate Profile Note') }}
               </p>
@@ -147,41 +145,23 @@
                   {{ emoji }}
                 </button>
               </div>
-              <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -- FtInput renders the nested input control. -->
-              <label class="customEmojiLabel">
-                <span>{{ $t('Profile.Custom Emoji') }}</span>
-                <FtInput
-                  class="customEmojiInput"
-                  :placeholder="CUSTOM_EMOJI_PLACEHOLDER"
-                  :label="$t('Profile.Custom Emoji')"
-                  :show-label="false"
-                  :value="profileIcon?.type === 'emoji' ? profileIcon.value : ''"
-                  :show-action-button="false"
-                  :input-filter="filterCustomEmoji"
-                  @input="selectCustomEmoji"
-                >
-                  <template #extraAction>
-                    <span
-                      v-if="profileIcon?.type !== 'emoji' || !profileIcon.value"
-                      class="customEmojiPlaceholder"
-                      aria-hidden="true"
-                    >{{ CUSTOM_EMOJI_PLACEHOLDER }}</span>
-                  </template>
-                </FtInput>
-              </label>
-              <input
-                ref="imageInput"
-                class="imageInput"
-                type="file"
-                accept="image/*,image/svg+xml,.svg"
-                :aria-label="$t('Profile.Choose Image')"
-                @change="selectImage"
-              >
+              <FtCustomEmojiInput
+                class="customEmojiLabel"
+                :model-value="profileIcon?.type === 'emoji' ? profileIcon.value : ''"
+                :label="$t('Profile.Custom Emoji')"
+                @update:model-value="emoji => emoji ? selectEmoji(emoji) : clearProfileIcon()"
+              />
+              <FtImageCropper
+                ref="imageCropper"
+                round
+                :label="$t('Profile.Choose Image')"
+                @crop="selectProfileImage"
+              />
               <FtFlexBox class="iconActions">
                 <FtButton
                   :label="$t('Profile.Choose Image')"
                   :icon="['fas', 'file-image']"
-                  @click="openImagePicker"
+                  @click="imageCropper.open()"
                 />
                 <FtButton
                   v-if="profileIcon && profileIcon.type !== 'initial'"
@@ -198,7 +178,6 @@
               <FtProfileIcon
                 class="profilePreviewIcon"
                 :profile="profilePreview"
-                :fallback="profileInitial"
               />
               <FtFlexBox
                 class="profileActions"
@@ -252,52 +231,6 @@
       </div>
     </FtCard>
     <FtPrompt
-      v-if="cropDialogOpen"
-      autosize
-      :label="$t('Profile.Crop Image')"
-      @click="cancelCrop"
-    >
-      <div class="cropEditor">
-        <div class="cropCanvasWrapper">
-          <canvas
-            ref="cropCanvas"
-            class="cropCanvas"
-            width="320"
-            height="320"
-            @pointerdown="startCropDrag"
-            @pointermove="moveCrop"
-            @pointerup="stopCropDrag"
-            @pointercancel="stopCropDrag"
-          />
-          <div class="cropCircle" />
-        </div>
-        <FtSlider
-          class="cropZoom"
-          :label="$t('Profile.Zoom')"
-          :default-value="cropZoom"
-          :min-value="1"
-          :max-value="4"
-          :step="0.01"
-          @input="cropZoom = $event"
-        />
-        <FtFlexBox class="cropActions">
-          <FtButton
-            theme="primary"
-            :label="$t('Profile.Apply Crop')"
-            :icon="['fas', 'scissors']"
-            @click="applyCrop"
-          />
-          <FtButton
-            :label="$t('Cancel')"
-            :icon="['fas', 'xmark']"
-            :text-color="null"
-            :background-color="null"
-            @click="cancelCrop"
-          />
-        </FtFlexBox>
-      </div>
-    </FtPrompt>
-    <FtPrompt
       v-if="showSharedSettingsPrompt"
       autosize
       :label="$t('Profile.Use Shared Settings')"
@@ -333,8 +266,9 @@ import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtColorPicker from '../FtColorPicker/FtColorPicker.vue'
+import FtCustomEmojiInput from '../FtCustomEmojiInput/FtCustomEmojiInput.vue'
+import FtImageCropper from '../FtImageCropper/FtImageCropper.vue'
 import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
-import FtSlider from '../FtSlider/FtSlider.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
@@ -342,7 +276,6 @@ import store from '../../store/index'
 import { MAIN_PROFILE_ID, THEME_BG_COLOR, THEME_TEXT_COLOR } from '../../../constants'
 import { calculateColorLuminance, colors, resolveThemeColor } from '../../helpers/colors'
 import { deepCopy, showToast } from '../../helpers/utils'
-import { getFirstCharacter, pickEmoji } from '../../helpers/strings'
 import { DEFAULT_PROFILE_ICON, INITIAL_PROFILE_ICON, PROFILE_ICONS } from '../../helpers/profileIcons'
 import { canHaveOwnSettings } from '../../../profileSettings'
 
@@ -360,7 +293,7 @@ import { canHaveOwnSettings } from '../../../profileSettings'
  * @property {string|undefined} subscriptions[].thumbnail
  */
 
-const { locale, t } = useI18n()
+const { t } = useI18n()
 
 const props = defineProps({
   isActive: {
@@ -415,24 +348,15 @@ watch(profileName, (name) => {
   }
 })
 
-const imageInput = useTemplateRef('imageInput')
-const cropCanvas = useTemplateRef('cropCanvas')
+const imageCropper = useTemplateRef('imageCropper')
 const profileColorPickerRef = useTemplateRef('profileColorPickerRef')
-const cropDialogOpen = ref(false)
-const cropZoom = ref(1)
-const cropOffset = { x: 0, y: 0 }
-let cropBitmap = null
-let cropPointer = null
-let imageSelectionRequest = 0
 
 watch(() => props.isActive, (isActive) => {
   if (isActive) return
   profileColorPickerRef.value?.close(false, false)
-  imageSelectionRequest++
-  closeCropEditor()
+  imageCropper.value?.cancel()
 })
 
-const CUSTOM_EMOJI_PLACEHOLDER = '🙂'
 const EMOJI_OPTIONS = ['😀', '😎', '🤓', '🥳', '🤠', '👻', '🐱', '🐶', '🌈', '⭐']
 
 const iconLabels = computed(() => ({
@@ -457,16 +381,6 @@ watch(profileBgColor, (value) => {
 
 watch(profileIcon, (icon) => {
   if (icon?.type !== 'image') restoreOpaqueProfileColor()
-})
-
-watch(cropZoom, () => {
-  constrainCropOffset()
-  drawCropPreview()
-})
-
-onBeforeUnmount(() => {
-  imageSelectionRequest++
-  cropBitmap?.close?.()
 })
 
 // the color input can't handle a CSS variable, so it needs the resolved value,
@@ -513,21 +427,12 @@ async function restoreSemanticProfileBgColor() {
   if (semanticProfileBgColor.value === semanticColor) profileBgColor.value = semanticColor
 }
 
-function updateProfileBgColorFromPicker(color) {
-  profileBgColor.value = color
-}
-
 const translatedProfileName = computed(() => {
   return props.isMainProfile ? t('Profile.All Channels') : profileName.value
 })
 
-const profileInitial = computed(() => {
-  return profileName.value
-    ? getFirstCharacter(translatedProfileName.value, locale.value)
-    : ''
-})
-
 const profilePreview = computed(() => ({
+  name: translatedProfileName.value,
   bgColor: profileBgColor.value,
   textColor: profileTextColor.value,
   icon: profileIcon.value
@@ -631,198 +536,23 @@ async function saveProfileNow(confirmedSharedSettings) {
 function selectBuiltinIcon(icon) {
   automaticProfileIcon = false
   profileIcon.value = { type: 'icon', value: icon }
-  restoreOpaqueProfileColor()
 }
 
 function selectEmoji(emoji) {
   automaticProfileIcon = false
   profileIcon.value = { type: 'emoji', value: emoji }
-  restoreOpaqueProfileColor()
 }
 
-function filterCustomEmoji(value) {
-  const currentEmoji = profileIcon.value?.type === 'emoji' ? profileIcon.value.value : ''
-  return pickEmoji(value, currentEmoji, locale.value)
-}
-
-function selectCustomEmoji(candidate) {
-  if (candidate === (profileIcon.value?.type === 'emoji' ? profileIcon.value.value : '')) return
-  if (!candidate) {
-    clearProfileIcon()
-    return
-  }
-  selectEmoji(candidate)
-}
-
-function openImagePicker() {
-  imageInput.value?.click()
-}
-
-async function selectImage(event) {
-  const request = ++imageSelectionRequest
-  const file = event.target.files?.[0]
-  event.target.value = ''
-  if (!file) return
-
-  try {
-    const bitmap = await loadCropBitmap(file)
-    if (request !== imageSelectionRequest) {
-      bitmap.close?.()
-      return
-    }
-
-    cropBitmap?.close?.()
-    cropBitmap = bitmap
-    cropZoom.value = 1
-    cropOffset.x = 0
-    cropOffset.y = 0
-    cropDialogOpen.value = true
-    await nextTick()
-    drawCropPreview()
-  } catch (error) {
-    if (request !== imageSelectionRequest) return
-
-    console.error('Failed to load profile icon image:', error)
-    showToast({
-      message: t('Profile.The selected image could not be loaded'),
-      icon: ['fas', 'circle-exclamation']
-    })
-  }
-}
-
-async function loadCropBitmap(file) {
-  const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')
-  if (!isSvg) return await createImageBitmap(file)
-
-  const svg = await file.text()
-  const visibleSvg = svg.replaceAll(/\bcurrentColor\b/gi, '#FFFFFF')
-  const objectUrl = URL.createObjectURL(new Blob([visibleSvg], { type: 'image/svg+xml' }))
-
-  try {
-    const image = new Image()
-    image.src = objectUrl
-    await image.decode()
-
-    const width = image.naturalWidth || image.width
-    const height = image.naturalHeight || image.height
-    if (width === 0 || height === 0) throw new Error('SVG has no intrinsic dimensions')
-
-    const renderScale = Math.min(1024 / Math.max(width, height), 1024)
-    const canvas = document.createElement('canvas')
-    canvas.width = Math.max(1, Math.round(width * renderScale))
-    canvas.height = Math.max(1, Math.round(height * renderScale))
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height)
-
-    return canvas
-  } finally {
-    URL.revokeObjectURL(objectUrl)
-  }
-}
-
-function getCropScale() {
-  if (!cropBitmap) return 1
-
-  return Math.max(320 / cropBitmap.width, 320 / cropBitmap.height) * cropZoom.value
-}
-
-function constrainCropOffset() {
-  if (!cropBitmap) return
-
-  const scale = getCropScale()
-  const maxX = Math.max(0, (cropBitmap.width * scale - 320) / 2)
-  const maxY = Math.max(0, (cropBitmap.height * scale - 320) / 2)
-  cropOffset.x = Math.min(maxX, Math.max(-maxX, cropOffset.x))
-  cropOffset.y = Math.min(maxY, Math.max(-maxY, cropOffset.y))
-}
-
-function drawCropPreview() {
-  if (!cropBitmap || !cropCanvas.value) return
-
-  const context = cropCanvas.value.getContext('2d')
-  const scale = getCropScale()
-  const width = cropBitmap.width * scale
-  const height = cropBitmap.height * scale
-  context.clearRect(0, 0, 320, 320)
-  context.drawImage(
-    cropBitmap,
-    (320 - width) / 2 + cropOffset.x,
-    (320 - height) / 2 + cropOffset.y,
-    width,
-    height
-  )
-}
-
-function startCropDrag(event) {
-  cropPointer = {
-    id: event.pointerId,
-    x: event.clientX,
-    y: event.clientY
-  }
-  event.currentTarget.setPointerCapture(event.pointerId)
-}
-
-function moveCrop(event) {
-  if (cropPointer?.id !== event.pointerId) return
-
-  const displayScale = 320 / event.currentTarget.getBoundingClientRect().width
-  cropOffset.x += (event.clientX - cropPointer.x) * displayScale
-  cropOffset.y += (event.clientY - cropPointer.y) * displayScale
-  cropPointer.x = event.clientX
-  cropPointer.y = event.clientY
-  constrainCropOffset()
-  drawCropPreview()
-}
-
-function stopCropDrag(event) {
-  if (cropPointer?.id === event.pointerId) cropPointer = null
-}
-
-function applyCrop() {
-  if (!cropBitmap) return
-
-  const scale = getCropScale()
-  const sourceSize = 320 / scale
-  const sourceX = (cropBitmap.width - sourceSize) / 2 - cropOffset.x / scale
-  const sourceY = (cropBitmap.height - sourceSize) / 2 - cropOffset.y / scale
-  const canvas = document.createElement('canvas')
-  canvas.width = 256
-  canvas.height = 256
-  canvas.getContext('2d').drawImage(
-    cropBitmap,
-    sourceX,
-    sourceY,
-    sourceSize,
-    sourceSize,
-    0,
-    0,
-    canvas.width,
-    canvas.height
-  )
-
+/** @param {string} image as a data URL */
+function selectProfileImage(image) {
   automaticProfileIcon = false
-  profileIcon.value = {
-    type: 'image',
-    value: canvas.toDataURL('image/webp', 0.9)
-  }
+  profileIcon.value = { type: 'image', value: image }
   selectProfileBgColor('transparent')
-  closeCropEditor()
-}
-
-function cancelCrop() {
-  closeCropEditor()
-}
-
-function closeCropEditor() {
-  cropDialogOpen.value = false
-  cropPointer = null
-  cropBitmap?.close?.()
-  cropBitmap = null
 }
 
 function clearProfileIcon() {
   automaticProfileIcon = true
   profileIcon.value = { ...(profileName.value.trim() ? INITIAL_PROFILE_ICON : DEFAULT_PROFILE_ICON) }
-  restoreOpaqueProfileColor()
 }
 
 function restoreOpaqueProfileColor() {

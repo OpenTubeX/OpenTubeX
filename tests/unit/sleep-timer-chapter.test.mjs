@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { nextTick, ref } from 'vue'
 
 import { memoryStorage } from '../helpers/globals.mjs'
 import { loadModule } from '../helpers/load-module.mjs'
@@ -10,7 +9,6 @@ async function createTimer(t, stored = null) {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] })
   const entries = new Map(stored ? [['OpenTubeX/sleepTimer', JSON.stringify(stored)]] : [])
   const storage = memoryStorage(entries)
-  const videoId = ref('video-one')
   const video = { currentTime: 9, playbackRate: 1, paused: false, seeking: false }
   let expired = 0
   const { useSleepTimer } = await loadModule('src/renderer/components/FtShakaVideoPlayer/opentubex/useSleepTimer.js', {
@@ -20,7 +18,7 @@ async function createTimer(t, stored = null) {
     window: { addEventListener() {}, removeEventListener() {} },
   })
   const { bindings: timer, unmount } = mountComposable(() => useSleepTimer({
-    getVideoId: () => videoId.value,
+    getVideoId: () => 'video-one',
     getCurrentTime: () => video.currentTime,
     getPlaybackRate: () => video.playbackRate,
     isPaused: () => video.paused,
@@ -30,7 +28,7 @@ async function createTimer(t, stored = null) {
     seekTo: seconds => { video.currentTime = seconds },
   }))
   t.after(unmount)
-  return { timer, video, videoId, entries, get expired() { return expired } }
+  return { timer, video, entries, get expired() { return expired } }
 }
 
 test('stops just before the selected chapter ends and clears the one-shot timer', async t => {
@@ -69,15 +67,6 @@ test('restores a chapter timer for the same video and suppresses autoplay at vid
   assert.equal(player.timer.mode.value, 'end-of-chapter')
   assert.equal(player.timer.consumeEndOfVideo(), true)
   assert.equal(player.expired, 1)
-  assert.equal(player.entries.size, 0)
-})
-
-test('changing videos clears a selected chapter timer', async t => {
-  const player = await createTimer(t)
-  player.timer.startEndOfChapter(10)
-  player.videoId.value = 'video-two'
-  await nextTick()
-  assert.equal(player.timer.mode.value, null)
   assert.equal(player.entries.size, 0)
 })
 

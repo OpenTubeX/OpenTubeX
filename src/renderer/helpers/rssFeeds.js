@@ -62,31 +62,14 @@ const FEED_CONCURRENCY = 12
 export { normalizeHttpUrl, parseRssFeed }
 
 /**
- * RSSHub routes that belong to a single creator. RSSHub instances run on any
- * host, so the routes only apply to feeds that RSSHub generated.
- * @type {{ pattern: RegExp, creator: (match: RegExpMatchArray) => Record<string, string> }[]}
- */
-const RSSHUB_CREATOR_ROUTES = [
-  {
-    pattern: /^\/twitch\/(?:video|live|schedule)\/([a-zA-Z0-9_]{1,25})(?:\/|$)/,
-    creator: ([, login]) => ({ webpage_url: `https://www.twitch.tv/${login.toLowerCase()}`, channel: login.toLowerCase() })
-  }
-]
-
-/**
  * The creator of an RSSHub feed, in the shape of yt-dlp metadata for the
- * creator avatar lookup.
- * @param {string} feedUrl
+ * creator avatar lookup. RSSHub instances run on any host, so this only
+ * applies to feeds that RSSHub generated.
+ * @param {string} feedUrl the address of a fetched feed
  */
-export function getRssHubCreator(feedUrl) {
-  try {
-    const { pathname } = new URL(feedUrl)
-    for (const route of RSSHUB_CREATOR_ROUTES) {
-      const match = pathname.match(route.pattern)
-      if (match) return route.creator(match)
-    }
-  } catch { }
-  return null
+function getRssHubCreator(feedUrl) {
+  const channel = new URL(feedUrl).pathname.match(/^\/twitch\/(?:video|live|schedule)\/([a-zA-Z0-9_]{1,25})(?:\/|$)/)?.[1].toLowerCase()
+  return channel ? { webpage_url: `https://www.twitch.tv/${channel}`, channel } : null
 }
 
 /**
@@ -182,7 +165,7 @@ function fromLocalStorageCache(items, history) {
 
 /**
  * Resolves once the cached items and seen history loaded. Before, a refresh
- * would take every feed for new. Loaded lazily on first await so importing this
+ * would take every feed for new. Loaded by the first call so importing this
  * module does not open the feed-cache datastore when RSS feeds are disabled.
  */
 let rssFeedCacheLoadPromise = null
@@ -191,7 +174,7 @@ let rssFeedCacheLoadPromise = null
  * can't tell whether they are empty or still have to load.
  */
 export const rssFeedCacheReady = shallowRef(false)
-function loadRssFeedCache() {
+export function loadRssFeedCache() {
   rssFeedCacheLoadPromise ??= loadMigratedFeedCache(feedCache, {
     localStorageKeys: ['rssFeedItems', 'rssFeedSeenHistory'],
     toDocuments: fromLocalStorageCache,
@@ -199,11 +182,6 @@ function loadRssFeedCache() {
     save: saveRssFeedCache
   }).finally(() => { rssFeedCacheReady.value = true })
   return rssFeedCacheLoadPromise
-}
-export const rssFeedCacheLoaded = {
-  then(onFulfilled, onRejected) {
-    return loadRssFeedCache().then(onFulfilled, onRejected)
-  }
 }
 
 /**
@@ -266,9 +244,9 @@ function recordSeenHistory(history, feedUrl, items, previousItems) {
 }
 
 // Other windows refresh the feeds too
-const lastRefresh = storedTimestamp('rssFeedsLastRefresh', 'the last RSS feed refresh')
+const lastRefresh = storedTimestamp('rssFeedsLastRefresh')
 /** The deadline is shared, so that only one window refreshes the feeds. */
-const nextAutoRefresh = storedTimestamp('rssFeedsNextAutoRefresh', 'the next RSS feed refresh')
+const nextAutoRefresh = storedTimestamp('rssFeedsNextAutoRefresh')
 // Every window shows the refreshes of the others and can cancel them
 const crossWindowRefresh = createCrossWindowRefresh('rss-feeds')
 
@@ -401,23 +379,9 @@ function announce(announcements) {
 
 /**
  * @param {RssFeedItem[]} items
- */
-export function markRssFeedItemsAsSeen(items) {
-  setRssFeedItemsSeen(items, true)
-}
-
-/**
- * @param {RssFeedItem[]} items
- */
-export function markRssFeedItemsAsUnseen(items) {
-  setRssFeedItemsSeen(items, false)
-}
-
-/**
- * @param {RssFeedItem[]} items
  * @param {boolean} seen
  */
-function setRssFeedItemsSeen(items, seen) {
+export function setRssFeedItemsSeen(items, seen) {
   const changedKeys = getChangedSeenKeys(items, rssFeedItems.value, seen, getRssFeedItemKey)
   if (changedKeys.length === 0) return
   store.dispatch('mergeRssFeedSeenItems', { keys: changedKeys, seen }).catch((error) => {
@@ -508,7 +472,7 @@ function refreshUncachedRssFeeds(attempted) {
  * failed in them don't load again.
  */
 export async function refreshRssFeedsIfNeeded() {
-  await rssFeedCacheLoaded
+  await loadRssFeedCache()
   return crossWindowRefresh.checkWhenIdle((attempted) => {
     refreshUncachedRssFeeds(attempted)
     // Only now, as the window of the refresh can close before it settles
@@ -526,21 +490,11 @@ export const rssFeedsLoadPending = computed(() => {
   return store.getters.getFollowedRssFeeds.some((/** @type {RssFeed} */ feed) => !cachedUrls.has(feed.url))
 })
 
-/**
- * The cached item whose media file is at `url`, such as a podcast episode, and
- * the followed feed it belongs to.
- * @param {string} url
- * @returns {{ item: RssFeedItem, feed: RssFeed | null } | null}
- */
-export function findRssFeedMediaItem(url) {
-  return findRssFeedItem(url, true)
-}
-
 const rssFeedMediaUrls = computed(() => new Set(rssFeedItems.value.filter(item => item.enclosure === true).map(item => item.url)))
 
 /**
  * Whether `url` is the media file of a cached feed item, such as a podcast
- * episode, like {@link findRssFeedMediaItem} without searching every item.
+ * episode, like {@link findRssFeedItem} without searching every item.
  * @param {string} url
  */
 export function isRssFeedMediaUrl(url) {
@@ -576,12 +530,12 @@ export function findRssFeedItem(url, mediaFile = false) {
 export async function getRssEpisodeDownloadFields(externalUrl) {
   if (!externalUrl || !store.getters.getEnableRssFeeds) return {}
   try {
-    await rssFeedCacheLoaded
+    await loadRssFeedCache()
   } catch (error) {
     console.error('Failed to read the cached feeds', error)
     return {}
   }
-  const match = findRssFeedMediaItem(externalUrl)
+  const match = findRssFeedItem(externalUrl, true)
   return match ? { rssFeedUrl: match.item.feedUrl } : {}
 }
 
@@ -632,7 +586,7 @@ export async function updateMissingRssFeedAvatars(results) {
  * @returns {Promise<void>} once the items are cached
  */
 export async function addLoadedRssFeed(feed, result) {
-  await rssFeedCacheLoaded
+  await loadRssFeedCache()
   const previousItems = rssFeedItems.value.filter(item => item.feedUrl === feed.url)
   // Items can be marked on another device before they load here
   unwatchItemsMarkedUnseen(result.items)
@@ -745,7 +699,7 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     await Promise.all(unlimited)
     // The checks that wait for the refresh load removed feeds that are followed again
     if (removedUrls.size > 0) refresh.attempt(fetchedFeeds.map(feed => feed.url).filter(url => !removedUrls.has(url)))
-    await rssFeedCacheLoaded
+    await loadRssFeedCache()
     // Publishing the items during a tab swipe would make it stutter
     await waitForPageGestures(signal)
     if (signal.aborted) return

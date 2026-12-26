@@ -12,7 +12,6 @@
         v-if="phone"
         class="summaryIcon"
         :icon="['fas', 'robot']"
-        aria-hidden="true"
       />
       <FtInlineMetadata class="summaryHeading">
         <span class="summaryTitle">{{ $t('Video.AI-generated video summary') }}</span>
@@ -23,7 +22,6 @@
       <ft-icon
         class="summaryChevron"
         :icon="['fas', 'angle-down']"
-        aria-hidden="true"
       />
       <!-- Closed details render only their summary. -->
       <FtFixedBackground v-if="!phone" />

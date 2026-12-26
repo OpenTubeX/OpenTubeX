@@ -43,17 +43,13 @@ export function usesInvidiousInstance(backend, fallback) {
 export function normalizeYatteeServerUrl(value) {
   if (typeof value !== 'string' || value.trim() === '') return ''
 
-  try {
-    const url = new URL(value.trim())
-    if (url.protocol !== 'http:' && url.protocol !== 'https:') return ''
-    url.username = ''
-    url.password = ''
-    url.search = ''
-    url.hash = ''
-    return url.toString().replace(/\/+$/, '')
-  } catch {
-    return ''
-  }
+  const url = URL.parse(value.trim())
+  if (!url || (url.protocol !== 'http:' && url.protocol !== 'https:')) return ''
+  url.username = ''
+  url.password = ''
+  url.search = ''
+  url.hash = ''
+  return url.toString().replace(/\/+$/, '')
 }
 
 /**
@@ -79,14 +75,11 @@ function decodeCredential(value) {
  * @returns {string}
  */
 export function normalizeInvidiousInstanceUrl(value) {
-  try {
-    const url = new URL(value)
-    url.username = ''
-    url.password = ''
-    return url.toString().replace(/\/+$/, '')
-  } catch {
-    return value
-  }
+  const url = URL.parse(value)
+  if (!url) return value
+  url.username = ''
+  url.password = ''
+  return url.toString().replace(/\/+$/, '')
 }
 
 /**
@@ -98,12 +91,8 @@ export function normalizeInvidiousInstanceUrl(value) {
  */
 export function splitInvidiousInstanceCredentials(value) {
   if (typeof value !== 'string') return { instance: value, credentials: null }
-  let url
-  try {
-    url = new URL(value.trim())
-  } catch {
-    return { instance: value, credentials: null }
-  }
+  const url = URL.parse(value.trim())
+  if (!url) return { instance: value, credentials: null }
   if (url.username === '' && url.password === '') return { instance: value, credentials: null }
   // URL percent-encodes credentials, but servers compare the raw values
   const username = decodeCredential(url.username)

@@ -47,7 +47,6 @@ const { fetchVideoMetadataThumbnailHop } = await loadModule('src/main/videoMetad
       return request
     }
   },
-  desktopDatastorePaths: () => [],
   readSetting: async () => undefined,
   videoMetadataCache: {},
 })

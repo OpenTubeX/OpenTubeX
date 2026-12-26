@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { retryWaitingRequestsVisibly } from '../../../helpers/networkRecovery'
 import { copyToClipboard } from '../../../helpers/utils'
 
@@ -12,16 +12,16 @@ import { copyToClipboard } from '../../../helpers/utils'
 export function useConnectionStatus({ props, emit, t, video, bufferingSpinner, pauseWhenMuted }) {
   const isOffline = ref(!navigator.onLine)
 
-  function onlineHandler() {
-    isOffline.value = false
+  function updateOffline() {
+    isOffline.value = !navigator.onLine
   }
 
-  function offlineHandler() {
-    isOffline.value = true
-  }
-
-  window.addEventListener('online', onlineHandler)
-  window.addEventListener('offline', offlineHandler)
+  window.addEventListener('online', updateOffline)
+  window.addEventListener('offline', updateOffline)
+  onBeforeUnmount(() => {
+    window.removeEventListener('online', updateOffline)
+    window.removeEventListener('offline', updateOffline)
+  })
 
   const retryingConnection = ref(false)
 
@@ -68,8 +68,6 @@ export function useConnectionStatus({ props, emit, t, video, bufferingSpinner, p
   }
 
   return {
-    onlineHandler,
-    offlineHandler,
     retryingConnection,
     retryConnection,
     showOfflineMessage,

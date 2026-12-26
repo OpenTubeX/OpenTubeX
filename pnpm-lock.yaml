@@ -274,9 +274,6 @@ importers:
       '@hpke/dhkem-x25519':
         specifier: ^1.8.1
         version: 1.8.1
-      '@iconify/vue':
-        specifier: ^5.0.6
-        version: 5.0.6(vue@3.5.47)
       '@jitl/quickjs-wasmfile-release-sync':
         specifier: ^0.32.0
         version: 0.32.0
@@ -982,11 +979,6 @@ packages:
 
   '@iconify/utils@3.1.8':
     resolution: {integrity: sha512-+O6OVI44LJv3GEgH9SLfRiT0lII6WQtIaoUDj3/likUG8+Dc9DR6Q9UXs3d63wi7bYi+ogAlqZ/L2EhDeebHTA==}
-
-  '@iconify/vue@5.0.6':
-    resolution: {integrity: sha512-Ed63Difh5rXCDC1XysRb2vP0f+sg4zG9tcQL5FJEvQZF9dVCBaq8NH13T6CUPrh0vXGxzajiuH5kU9tZfTZI3w==}
-    peerDependencies:
-      vue: '>=3.0.0'
 
   '@intlify/core-base@11.5.2':
     resolution: {integrity: sha512-pUqQ1/7mge9QUinpKfBnucyQxblHyYiX8+5r5wZvqzmOycphD6cZyWS4olAwpq6ZFnHGojTII+ZqVs35hKD1YQ==}
@@ -5182,11 +5174,6 @@ snapshots:
       '@antfu/install-pkg': 2.1.0
       '@iconify/types': 2.0.0
       import-meta-resolve: 4.2.0
-
-  '@iconify/vue@5.0.6(vue@3.5.47)':
-    dependencies:
-      '@iconify/types': 2.0.0
-      vue: 3.5.47(typescript@7.1.2)
 
   '@intlify/core-base@11.5.2':
     dependencies:

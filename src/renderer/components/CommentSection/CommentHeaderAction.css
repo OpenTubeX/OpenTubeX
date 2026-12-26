@@ -71,7 +71,3 @@
 .commentHeaderIconAction:active {
   border-radius: var(--shape-corner-medium);
 }
-
-.phoneCommentHeader .fullscreenCommentAction {
-  color: inherit;
-}

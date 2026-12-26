@@ -13,7 +13,6 @@
       >
         <FtIcon
           :icon="['fas', 'right-to-bracket']"
-          aria-hidden="true"
         />
         {{ t('Storage Startup Error.Use Here') }}
       </button>
@@ -43,16 +42,15 @@
       >
         <FtIcon
           :icon="['fas', 'arrows-rotate']"
-          aria-hidden="true"
         />
         {{ t('Storage Startup Error.Retry') }}
       </button>
       <details
-        v-if="details"
+        v-if="error?.message"
         class="details"
       >
         <summary>{{ t('Storage Startup Error.Details') }}</summary>
-        <code>{{ details }}</code>
+        <code>{{ error.message }}</code>
       </details>
     </section>
   </main>
@@ -78,7 +76,6 @@ const isCapacitor = process.env.IS_CAPACITOR
 const insecureWeb = !isCapacitor && !window.isSecureContext
 // The browser refuses this site's storage, which only clearing its data fixes.
 const storageUnavailable = props.error?.code === 'storage-unavailable'
-const details = props.error ? String(props.error.message ?? props.error) : ''
 
 // A fresh renderer also retries NeDB's failed autoload/executor queues.
 function retry() { window.location.reload() }

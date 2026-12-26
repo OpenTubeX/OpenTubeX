@@ -218,8 +218,7 @@
   display: none;
 }
 
-.ftVideoPlayer.shortsPlayer:fullscreen .shortsFullscreenMetadata,
-.ftVideoPlayer.shortsPlayer.fullWindow .shortsFullscreenMetadata {
+.ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) .shortsFullscreenMetadata {
   position: absolute;
   z-index: 5;
   inset-block: 0;
@@ -257,31 +256,11 @@
   aspect-ratio: var(--shorts-aspect-ratio);
 }
 
-.ftVideoPlayer.shortsPlayer:fullscreen :deep(.playerFullscreenTitleOverlay),
-.ftVideoPlayer.shortsPlayer.fullWindow :deep(.playerFullscreenTitleOverlay) {
+.ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) :deep(.playerFullscreenTitleOverlay) {
   display: none;
 }
 
-.ftVideoPlayer.shortsPlayer:fullscreen:is(
-  .fullscreenDockLayoutOpen,
-  .fullscreenMetadataOpen,
-  .fullscreenTranscriptOpen,
-  .fullscreenSponsorBlockOpen,
-  .fullscreenLiveChatOpen,
-  .fullscreenCommentsOpen,
-  .fullscreenPlaylistOpen, .fullscreenQueueOpen, .fullscreenRecommendationsOpen,
-  .chaptersOverlayOpen
-),
-.ftVideoPlayer.shortsPlayer.fullWindow:is(
-  .fullscreenDockLayoutOpen,
-  .fullscreenMetadataOpen,
-  .fullscreenTranscriptOpen,
-  .fullscreenSponsorBlockOpen,
-  .fullscreenLiveChatOpen,
-  .fullscreenCommentsOpen,
-  .fullscreenPlaylistOpen, .fullscreenQueueOpen, .fullscreenRecommendationsOpen,
-  .chaptersOverlayOpen
-) {
+.ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow).fullscreenDockLayoutOpen {
   --shorts-dock-width: var(--side-panel-width);
   --shorts-metadata-widen-delay: 0s;
 }

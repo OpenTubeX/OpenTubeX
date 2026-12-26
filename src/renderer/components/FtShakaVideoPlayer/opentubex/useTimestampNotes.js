@@ -50,12 +50,11 @@ export function useTimestampNotes({
     timestampNote.value = { seconds, video: timestampNoteVideo() }
   }
 
-  /** @param {string} text */
-  async function saveTimestampNote(text) {
-    const pending = timestampNote.value
-    if (pending === null || savingTimestampNote.value) return
-    const note = createTimestampNote(pending.video, pending.seconds, text)
-    savingTimestampNote.value = true
+  /**
+   * Stores a note, and says so when that failed or its moment is already marked.
+   * @param {import('../../../helpers/timestampNotes').TimestampNote} note
+   */
+  async function storeTimestampNote(note) {
     /** @type {import('../../../helpers/timestampNotes').TimestampNote | null} */
     let nearby = null
     const saved = await store.dispatch('updateTimestampNotes', (notes) => {
@@ -64,26 +63,35 @@ export function useTimestampNotes({
       nearby = note.text === '' ? findNearbyTimestampNote(current, note) : null
       return nearby ? current : [...current, note]
     })
-    savingTimestampNote.value = false
-    // Keep the note open to try again
     if (!saved) {
       showToast({ message: t('Timestamp Notes.Save Failed'), icon: ['fas', 'circle-exclamation'] })
-      return
-    }
-    if (nearby) {
+    } else if (nearby) {
       showToast({ message: t('Timestamp Notes.Marker Exists', { time: formatDurationAsTimestamp(nearby.seconds) }), icon: ['fas', 'flag'] })
-      if (timestampNote.value === pending) closeTimestampNote()
-      return
     }
-    showToast({
-      message: t('Timestamp Notes.Note Saved'),
-      icon: ['fas', 'note-sticky'],
-      buttons: [{
-        label: t('Timestamp Notes.Show Notes'),
+    return { saved, added: saved && !nearby }
+  }
+
+  /** @param {string} text */
+  async function saveTimestampNote(text) {
+    const pending = timestampNote.value
+    if (pending === null || savingTimestampNote.value) return
+    const note = createTimestampNote(pending.video, pending.seconds, text)
+    savingTimestampNote.value = true
+    const { saved, added } = await storeTimestampNote(note)
+    savingTimestampNote.value = false
+    // Keep the note open to try again
+    if (!saved) return
+    if (added) {
+      showToast({
+        message: t('Timestamp Notes.Note Saved'),
         icon: ['fas', 'note-sticky'],
-        action: () => openInternalPath({ path: '/notes', doCreateNewTab: true }),
-      }],
-    })
+        buttons: [{
+          label: t('Timestamp Notes.Show Notes'),
+          icon: ['fas', 'note-sticky'],
+          action: () => openInternalPath({ path: '/notes', doCreateNewTab: true }),
+        }],
+      })
+    }
     // Cancel stays available while saving, so a newer note may be open by now
     if (timestampNote.value === pending) closeTimestampNote()
   }
@@ -112,21 +120,8 @@ export function useTimestampNotes({
 
     const seconds = timestampNoteSeconds()
     const marker = createTimestampNote(timestampNoteVideo(), seconds, '')
-    /** @type {import('../../../helpers/timestampNotes').TimestampNote | null} */
-    let nearby = null
-    const saved = await store.dispatch('updateTimestampNotes', (notes) => {
-      const current = normalizeTimestampNotes(notes)
-      nearby = findNearbyTimestampNote(current, marker)
-      return nearby ? current : [...current, marker]
-    })
-    if (!saved) {
-      showToast({ message: t('Timestamp Notes.Save Failed'), icon: ['fas', 'circle-exclamation'] })
-      return
-    }
-    if (nearby) {
-      showToast({ message: t('Timestamp Notes.Marker Exists', { time: formatDurationAsTimestamp(nearby.seconds) }), icon: ['fas', 'flag'] })
-      return
-    }
+    const { added } = await storeTimestampNote(marker)
+    if (!added) return
     showToast({
       message: t('Timestamp Notes.Marker Added', { time: formatDurationAsTimestamp(seconds) }),
       icon: ['fas', 'flag'],

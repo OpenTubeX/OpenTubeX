@@ -3,14 +3,21 @@ import { getSyncServerDeviceIcon } from './sync-server-sessions'
 import { showToast } from './utils'
 
 export function getTabDeviceMenuItem(tabs, t) {
-  if (!store.getters.getSyncServerEnabled || !store.getters.getSyncServerLiveSupported || tabs.length === 0) return null
   const videos = tabs.map(tab => ({
     tabId: tab.id,
     videoId: tab.route?.fullPath?.match(/^\/watch\/([A-Za-z0-9_-]{11})(?:[?#]|$)/)?.[1],
     title: tab.contentTitle || tab.title || tab.route?.fullPath || '',
   }))
-  if (videos.some(video => !video.videoId)) return null
+  return videos.length === 0 || videos.some(video => !video.videoId) ? null : getDeviceMenuItem(videos, t)
+}
 
+/**
+ * The menu that sends videos to another device, or null without live sync.
+ * @param {{ videoId: string, title: string, tabId?: string }[]} videos those of tabs open at the tab's position
+ * @param {(key: string) => string} t
+ */
+export function getDeviceMenuItem(videos, t) {
+  if (!store.getters.getSyncServerEnabled || !store.getters.getSyncServerLiveSupported) return null
   const devices = store.getters.getSyncServerDevices
   return {
     label: t('Settings.Sync Settings.Open On Device'),

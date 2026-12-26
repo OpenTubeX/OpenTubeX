@@ -63,7 +63,7 @@ export function changedProfileSettingEditTimeIds(id, previous, next) {
   const after = settingsOf(next)
   const valueOf = (settings, settingId) => Object.hasOwn(settings, settingId) ? settings[settingId] : undefined
   return [...new Set([...Object.keys(before), ...Object.keys(after)])]
-    .filter(settingId => !sameSettingValue(valueOf(before, settingId), valueOf(after, settingId)))
+    .filter(settingId => !areJsonValuesEqual(valueOf(before, settingId), valueOf(after, settingId)))
     .map(settingId => profileSettingEditTimeId(id, settingId))
 }
 
@@ -134,16 +134,6 @@ export function collectProfileSettings(records) {
     if (profileId !== null && isPlainObject(value)) profiles[profileId] = { ...value }
   }
   return profiles
-}
-
-/**
- * Whether two setting values are equal, whatever the order of their keys,
- * which can differ between devices.
- * @param {unknown} a
- * @param {unknown} b
- */
-export function sameSettingValue(a, b) {
-  return areJsonValuesEqual(a, b)
 }
 
 /**
@@ -272,7 +262,7 @@ export function planProfileSettingsOf(settings, target, isProfileSpecific, norma
     shared[key] = Object.hasOwn(current.shared, key) ? current.shared[key] : settings[key]
     values[key] = value
   }
-  const changed = Object.keys(values).filter(key => !sameSettingValue(settings[key], values[key]))
+  const changed = Object.keys(values).filter(key => !areJsonValuesEqual(settings[key], values[key]))
   return {
     applied: target,
     shared,

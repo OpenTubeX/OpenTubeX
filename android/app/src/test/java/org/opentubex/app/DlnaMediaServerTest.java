@@ -70,7 +70,7 @@ public class DlnaMediaServerTest {
             @Override public void destroy() { destroyed.countDown(); }
         };
         var reader = Executors.newSingleThreadExecutor();
-        try (DlnaMediaServer relay = new DlnaMediaServer(HttpUrl.get("http://127.0.0.1/video"), "127.0.0.1", InetAddress.getLoopbackAddress())) {
+        try (DlnaMediaServer relay = new DlnaMediaServer(HttpUrl.get("http://127.0.0.1/video"), "127.0.0.1", InetAddress.getLoopbackAddress(), null)) {
             byte[] buffer = new byte[32];
             assertEquals(1, relay.readMerged(process, input, buffer, 100));
             var stalled = reader.submit(() -> relay.readMerged(process, input, buffer, 100));
@@ -82,7 +82,7 @@ public class DlnaMediaServerTest {
     @Test public void forwardsRangesAndHeadWithoutCookiesAndRejectsWrongTokens() throws Exception {
         try (MockWebServer upstream = new MockWebServer()) {
             upstream.start();
-            try (DlnaMediaServer relay = new DlnaMediaServer(upstream.url("/video.mp4"), "127.0.0.1", InetAddress.getLoopbackAddress())) {
+            try (DlnaMediaServer relay = new DlnaMediaServer(upstream.url("/video.mp4"), "127.0.0.1", InetAddress.getLoopbackAddress(), null)) {
                 upstream.enqueue(new MockResponse().setResponseCode(206).setHeader("Content-Range", "bytes 2-5/10")
                     .setHeader("Accept-Ranges", "bytes").setBody("cdef"));
                 try (Response response = client.newCall(new Request.Builder().url(relay.mediaUrl())
@@ -124,7 +124,7 @@ public class DlnaMediaServerTest {
                 "127.0.0.1\tFALSE\t/\tFALSE\t0\tprivate\tsecret\n");
             source.enqueue(new MockResponse().setResponseCode(302).setHeader("Location", destination.url("/redirected.mp4")));
             destination.enqueue(new MockResponse().setBody("video"));
-            try (DlnaMediaServer relay = new DlnaMediaServer(media, "127.0.0.1", InetAddress.getLoopbackAddress());
+            try (DlnaMediaServer relay = new DlnaMediaServer(media, "127.0.0.1", InetAddress.getLoopbackAddress(), null);
                  Response result = client.newCall(new Request.Builder().url(relay.mediaUrl()).build()).execute()) {
                 assertEquals("video", result.body().string());
             }
@@ -142,7 +142,7 @@ public class DlnaMediaServerTest {
     @Test public void rejectsOtherDevicesBeforeFetchingMedia() throws Exception {
         try (MockWebServer upstream = new MockWebServer()) {
             upstream.start();
-            try (DlnaMediaServer relay = new DlnaMediaServer(upstream.url("/video.mp4"), "127.0.0.2", InetAddress.getLoopbackAddress())) {
+            try (DlnaMediaServer relay = new DlnaMediaServer(upstream.url("/video.mp4"), "127.0.0.2", InetAddress.getLoopbackAddress(), null)) {
                 assertThrows(IOException.class, () -> client.newCall(new Request.Builder().url(relay.mediaUrl()).build()).execute());
                 assertEquals(0, upstream.getRequestCount());
             }

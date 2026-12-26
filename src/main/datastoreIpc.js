@@ -35,15 +35,64 @@ export async function resolveScope(scope) {
 }
 
 /**
+ * Changes the other windows receive as they were requested: the event they get
+ * and the write, by action.
+ * @typedef {Record<number | string, [syncEvent: number | string, write: (store: any, data: any) => Promise<unknown>]>} MirroredChanges
+ */
+
+/** @type {MirroredChanges} */
+const HISTORY_CHANGES = {
+  [DBActions.GENERAL.OVERWRITE]: [SyncEvents.GENERAL.OVERWRITE, (store, data) => store.overwrite(data)],
+  [DBActions.HISTORY.UPDATE_WATCH_PROGRESS]: [SyncEvents.HISTORY.UPDATE_WATCH_PROGRESS, (store, data) => store.updateWatchProgress(data.videoId, data.watchProgress)],
+  [DBActions.HISTORY.UPDATE_PLAYLIST]: [SyncEvents.HISTORY.UPDATE_PLAYLIST, (store, data) => store.updateLastViewedPlaylist(data.videoId, data.lastViewedPlaylistId, data.lastViewedPlaylistType, data.lastViewedPlaylistItemId)],
+  [DBActions.HISTORY.UNSET_PLAYLIST_FOR_VIDEOS]: [SyncEvents.HISTORY.UNSET_PLAYLIST_FOR_VIDEOS, (store, data) => store.unsetLastViewedPlaylistForVideos(data.videoIds, data.lastViewedPlaylistId)],
+  [DBActions.HISTORY.UNSET_PLAYLISTS]: [SyncEvents.HISTORY.UNSET_PLAYLISTS, (store, data) => store.unsetLastViewedPlaylists(data)],
+  [DBActions.GENERAL.DELETE]: [SyncEvents.GENERAL.DELETE, (store, data) => store.delete(data)],
+  [DBActions.GENERAL.DELETE_ALL]: [SyncEvents.GENERAL.DELETE_ALL, (store) => store.deleteAll()],
+}
+
+/** @type {MirroredChanges} */
+const PROFILE_CHANGES = {
+  [DBActions.GENERAL.UPSERT]: [SyncEvents.GENERAL.UPSERT, (store, data) => store.upsert(data)],
+  [DBActions.PROFILES.ADD_CHANNEL]: [SyncEvents.PROFILES.ADD_CHANNEL, (store, data) => store.addChannelToProfiles(data.channel, data.profileIds)],
+  [DBActions.PROFILES.REMOVE_CHANNEL]: [SyncEvents.PROFILES.REMOVE_CHANNEL, (store, data) => store.removeChannelFromProfiles(data.channelIds, data.profileIds)],
+  [DBActions.GENERAL.DELETE]: [SyncEvents.GENERAL.DELETE, (store, data) => store.delete(data)],
+}
+
+/** @type {MirroredChanges} */
+const PLAYLIST_CHANGES = {
+  [DBActions.GENERAL.CREATE]: [SyncEvents.GENERAL.CREATE, (store, data) => store.create(data)],
+  [DBActions.GENERAL.UPSERT]: [SyncEvents.GENERAL.UPSERT, (store, data) => store.upsert(data)],
+  [DBActions.GENERAL.DELETE]: [SyncEvents.GENERAL.DELETE, (store, data) => store.delete(data)],
+  [DBActions.PLAYLISTS.DELETE_VIDEO_ID]: [SyncEvents.PLAYLISTS.DELETE_VIDEO, (store, data) => store.deleteVideoIdByPlaylistId(data._id, data.lastUpdatedAt, data.videoId, data.playlistItemId)],
+  [DBActions.PLAYLISTS.DELETE_VIDEO_IDS]: [SyncEvents.PLAYLISTS.DELETE_VIDEOS, (store, data) => store.deleteVideoIdsByPlaylistId(data._id, data.lastUpdatedAt, data.playlistItemIds)],
+  [DBActions.PLAYLISTS.DELETE_ALL_VIDEOS]: [SyncEvents.PLAYLISTS.DELETE_ALL_VIDEOS, (store, data) => store.deleteAllVideosByPlaylistId(data)],
+  [DBActions.GENERAL.DELETE_MULTIPLE]: [SyncEvents.GENERAL.DELETE_MULTIPLE, (store, data) => store.deleteMultiple(data)],
+  [DBActions.GENERAL.DELETE_ALL]: [SyncEvents.GENERAL.DELETE_ALL, (store) => store.deleteAll()],
+}
+
+/** @type {MirroredChanges} */
+const SEARCH_HISTORY_CHANGES = {
+  [DBActions.GENERAL.DELETE]: [SyncEvents.GENERAL.DELETE, (store, data) => store.delete(data)],
+  [DBActions.GENERAL.DELETE_ALL]: [SyncEvents.GENERAL.DELETE_ALL, (store) => store.deleteAll()],
+}
+
+/** @type {MirroredChanges} */
+const SUBSCRIPTION_CACHE_CHANGES = {
+  [DBActions.SUBSCRIPTION_CACHE.UPDATE_SHORTS_WITH_CHANNEL_PAGE_SHORTS_BY_CHANNEL]: [SyncEvents.SUBSCRIPTION_CACHE.UPDATE_SHORTS_WITH_CHANNEL_PAGE_SHORTS_BY_CHANNEL, (store, data) => store.updateShortsWithChannelPageShortsByChannelId(data.channelId, data.entries)],
+  [DBActions.GENERAL.DELETE_MULTIPLE]: [SyncEvents.GENERAL.DELETE_MULTIPLE, (store, data) => store.deleteMultipleChannels(data)],
+  [DBActions.GENERAL.DELETE_ALL]: [SyncEvents.GENERAL.DELETE_ALL, (store) => store.deleteAll()],
+}
+
+/**
  * Registers the handlers through which windows read and write the datastores.
  * Changes are forwarded to the other windows.
  * @param {{
  *   datastoreRequests: ReturnType<typeof import('./datastoreRequests').createDatastoreRequestTracker>,
- *   onSettingUpserted: (setting: { _id: string, value: any }) => Promise<void>,
- *   onSettingDeleted: (id: string) => void
+ *   onSettingUpserted: (setting: { _id: string, value: any }) => Promise<void>
  * }} options
  */
-export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSettingDeleted }) {
+export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted }) {
   /**
    * Replies are objects, `{ error }` when the request failed, so the window
    * can rebuild the error, see `throwDatastoreError`. Requests whose data a
@@ -84,13 +133,19 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
   }
 
   /**
-   * Runs a request for one of the methods OpenTubeX added, see
-   * `src/datastores/opentubex/api.js`.
+   * Runs a request for one of `changes`, or for one of the methods OpenTubeX
+   * added, see `src/datastores/opentubex/api.js`.
    * @param {import('../datastores/opentubex/protocol.js').DatastoreApi} api
    * @param {{ action: number | string, data: unknown }} request
-   * @param {{ event: import('electron').IpcMainInvokeEvent, syncChannel: string, scope: string | null, store: unknown } & Record<string, unknown>} context
+   * @param {{ event: import('electron').IpcMainInvokeEvent, syncChannel: string, scope: string | null, store: unknown, changes?: MirroredChanges } & Record<string, unknown>} context
    */
-  function dispatch(api, { action, data }, { event, syncChannel, scope, ...context }) {
+  async function dispatch(api, { action, data }, { event, syncChannel, scope, changes = {}, ...context }) {
+    if (Object.hasOwn(changes, action)) {
+      const [syncEvent, write] = changes[action]
+      await write(context.store, data)
+      syncOtherWindows(syncChannel, event, scope, { event: syncEvent, data })
+      return null
+    }
     return dispatchDatastoreAction(api, action, data, {
       ...context,
       scope,
@@ -104,17 +159,15 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
    * other windows on `syncChannel`. Replies are `{ result, revision }` for full
    * reads, which a starting window uses to skip the messages they contain, and
    * `{ result }` otherwise. Other requests can change the datastore, so they
-   * hold back full reads until their messages are sent, along with those on
-   * `otherSyncChannels`.
+   * hold back full reads until their messages are sent.
    * @param {string} channel
    * @param {string} syncChannel
    * @param {(event: import('electron').IpcMainInvokeEvent, request: { action: number | string, data: any, scope?: unknown }) => Promise<unknown>} handler
-   * @param {string[]} [otherSyncChannels]
    */
-  function handleSyncedDatastoreRequests(channel, syncChannel, handler, otherSyncChannels = []) {
+  function handleSyncedDatastoreRequests(channel, syncChannel, handler) {
     handleDatastoreReplies(channel, async (event, request) => {
       if (isFullRead(request)) return readSynced(syncChannel, () => handler(event, request))
-      return { result: await writeSynced([syncChannel, ...otherSyncChannels], () => handler(event, request)) }
+      return { result: await writeSynced([syncChannel], () => handler(event, request)) }
     })
   }
 
@@ -192,8 +245,6 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
           scope: (await resolveScope(request.scope)).scope,
           store: baseHandlers.settings,
           syncSeenMarkChanges,
-          canRendererWriteSetting,
-          onSettingDeleted,
           settingRevision,
         })
     }
@@ -201,56 +252,10 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
 
   // History
   handleRequestsSavingSettings(IpcChannels.DB_HISTORY, IpcChannels.SYNC_HISTORY, async (event, request, _syncSetting, syncSeenMarkChanges) => {
-    const { action, data } = request
     const { scope, handlers } = await resolveScope(request.scope)
-    switch (action) {
-      case DBActions.GENERAL.FIND:
-        // Strings cross IPC and the context bridge far faster than records.
-        return await handlers.history._findSerialized()
-
-      case DBActions.GENERAL.UPSERT:
-        await handlers.history.upsert(data)
-        syncOtherWindows(IpcChannels.SYNC_HISTORY, event, scope, { event: SyncEvents.GENERAL.UPSERT, data })
-        return null
-
-      case DBActions.GENERAL.OVERWRITE:
-        await handlers.history.overwrite(data)
-        syncOtherWindows(IpcChannels.SYNC_HISTORY, event, scope, { event: SyncEvents.GENERAL.OVERWRITE, data })
-        return null
-
-      case DBActions.HISTORY.UPDATE_WATCH_PROGRESS:
-        await handlers.history.updateWatchProgress(data.videoId, data.watchProgress)
-        syncOtherWindows(IpcChannels.SYNC_HISTORY, event, scope, { event: SyncEvents.HISTORY.UPDATE_WATCH_PROGRESS, data })
-        return null
-
-      case DBActions.HISTORY.UPDATE_PLAYLIST:
-        await handlers.history.updateLastViewedPlaylist(data.videoId, data.lastViewedPlaylistId, data.lastViewedPlaylistType, data.lastViewedPlaylistItemId)
-        syncOtherWindows(IpcChannels.SYNC_HISTORY, event, scope, { event: SyncEvents.HISTORY.UPDATE_PLAYLIST, data })
-        return null
-
-      case DBActions.HISTORY.UNSET_PLAYLIST_FOR_VIDEOS:
-        await handlers.history.unsetLastViewedPlaylistForVideos(data.videoIds, data.lastViewedPlaylistId)
-        syncOtherWindows(IpcChannels.SYNC_HISTORY, event, scope, { event: SyncEvents.HISTORY.UNSET_PLAYLIST_FOR_VIDEOS, data })
-        return null
-
-      case DBActions.HISTORY.UNSET_PLAYLISTS:
-        await handlers.history.unsetLastViewedPlaylists(data)
-        syncOtherWindows(IpcChannels.SYNC_HISTORY, event, scope, { event: SyncEvents.HISTORY.UNSET_PLAYLISTS, data })
-        return null
-
-      case DBActions.GENERAL.DELETE:
-        await handlers.history.delete(data)
-        syncOtherWindows(IpcChannels.SYNC_HISTORY, event, scope, { event: SyncEvents.GENERAL.DELETE, data })
-        return null
-
-      case DBActions.GENERAL.DELETE_ALL:
-        await handlers.history.deleteAll()
-        syncOtherWindows(IpcChannels.SYNC_HISTORY, event, scope, { event: SyncEvents.GENERAL.DELETE_ALL })
-        return null
-
-      default:
-        return dispatch(datastoreApi.history, request, { event, syncChannel: IpcChannels.SYNC_HISTORY, scope, store: handlers.history, syncSeenMarkChanges })
-    }
+    // Strings cross IPC and the context bridge far faster than records.
+    if (request.action === DBActions.GENERAL.FIND) return await handlers.history._findSerialized()
+    return dispatch(datastoreApi.history, request, { event, syncChannel: IpcChannels.SYNC_HISTORY, scope, store: handlers.history, syncSeenMarkChanges, changes: HISTORY_CHANGES })
   })
 
   // Recommendation learning
@@ -296,28 +301,8 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
       case DBActions.GENERAL.FIND:
         return await baseHandlers.profiles.find()
 
-      case DBActions.GENERAL.UPSERT:
-        await baseHandlers.profiles.upsert(data)
-        syncOtherWindows(IpcChannels.SYNC_PROFILES, event, null, { event: SyncEvents.GENERAL.UPSERT, data })
-        return null
-
-      case DBActions.PROFILES.ADD_CHANNEL:
-        await baseHandlers.profiles.addChannelToProfiles(data.channel, data.profileIds)
-        syncOtherWindows(IpcChannels.SYNC_PROFILES, event, null, { event: SyncEvents.PROFILES.ADD_CHANNEL, data })
-        return null
-
-      case DBActions.PROFILES.REMOVE_CHANNEL:
-        await baseHandlers.profiles.removeChannelFromProfiles(data.channelIds, data.profileIds)
-        syncOtherWindows(IpcChannels.SYNC_PROFILES, event, null, { event: SyncEvents.PROFILES.REMOVE_CHANNEL, data })
-        return null
-
-      case DBActions.GENERAL.DELETE:
-        await baseHandlers.profiles.delete(data)
-        syncOtherWindows(IpcChannels.SYNC_PROFILES, event, null, { event: SyncEvents.GENERAL.DELETE, data })
-        return null
-
       default:
-        return dispatch(datastoreApi.profiles, request, { event, syncChannel: IpcChannels.SYNC_PROFILES, scope: null, store: baseHandlers.profiles })
+        return dispatch(datastoreApi.profiles, request, { event, syncChannel: IpcChannels.SYNC_PROFILES, scope: null, store: baseHandlers.profiles, changes: PROFILE_CHANGES })
     }
   })
 
@@ -326,20 +311,10 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
     const { action, data } = request
     const { scope, handlers } = await resolveScope(request.scope)
     switch (action) {
-      case DBActions.GENERAL.CREATE:
-        await handlers.playlists.create(data)
-        syncOtherWindows(IpcChannels.SYNC_PLAYLISTS, event, scope, { event: SyncEvents.GENERAL.CREATE, data })
-        return null
-
       case DBActions.GENERAL.FIND:
         // Strings cross IPC and the context bridge far faster than large
         // playlists' object graphs, as with history.
         return await handlers.playlists.findSerialized()
-
-      case DBActions.GENERAL.UPSERT:
-        await handlers.playlists.upsert(data)
-        syncOtherWindows(IpcChannels.SYNC_PLAYLISTS, event, scope, { event: SyncEvents.GENERAL.UPSERT, data })
-        return null
 
       case DBActions.PLAYLISTS.UPSERT_VIDEO: {
         const result = await handlers.playlists.upsertVideoByPlaylistId(data._id, data.lastUpdatedAt, data.videoData)
@@ -366,38 +341,8 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
         return result
       }
 
-      case DBActions.GENERAL.DELETE:
-        await handlers.playlists.delete(data)
-        syncOtherWindows(IpcChannels.SYNC_PLAYLISTS, event, scope, { event: SyncEvents.GENERAL.DELETE, data })
-        return null
-
-      case DBActions.PLAYLISTS.DELETE_VIDEO_ID:
-        await handlers.playlists.deleteVideoIdByPlaylistId(data._id, data.lastUpdatedAt, data.videoId, data.playlistItemId)
-        syncOtherWindows(IpcChannels.SYNC_PLAYLISTS, event, scope, { event: SyncEvents.PLAYLISTS.DELETE_VIDEO, data })
-        return null
-
-      case DBActions.PLAYLISTS.DELETE_VIDEO_IDS:
-        await handlers.playlists.deleteVideoIdsByPlaylistId(data._id, data.lastUpdatedAt, data.playlistItemIds)
-        syncOtherWindows(IpcChannels.SYNC_PLAYLISTS, event, scope, { event: SyncEvents.PLAYLISTS.DELETE_VIDEOS, data })
-        return null
-
-      case DBActions.PLAYLISTS.DELETE_ALL_VIDEOS:
-        await handlers.playlists.deleteAllVideosByPlaylistId(data)
-        syncOtherWindows(IpcChannels.SYNC_PLAYLISTS, event, scope, { event: SyncEvents.PLAYLISTS.DELETE_ALL_VIDEOS, data })
-        return null
-
-      case DBActions.GENERAL.DELETE_MULTIPLE:
-        await handlers.playlists.deleteMultiple(data)
-        syncOtherWindows(IpcChannels.SYNC_PLAYLISTS, event, scope, { event: SyncEvents.GENERAL.DELETE_MULTIPLE, data })
-        return null
-
-      case DBActions.GENERAL.DELETE_ALL:
-        await handlers.playlists.deleteAll()
-        syncOtherWindows(IpcChannels.SYNC_PLAYLISTS, event, scope, { event: SyncEvents.GENERAL.DELETE_ALL })
-        return null
-
       default:
-        return dispatch(datastoreApi.playlists, request, { event, syncChannel: IpcChannels.SYNC_PLAYLISTS, scope, store: handlers.playlists })
+        return dispatch(datastoreApi.playlists, request, { event, syncChannel: IpcChannels.SYNC_PLAYLISTS, scope, store: handlers.playlists, changes: PLAYLIST_CHANGES })
     }
   })
 
@@ -419,74 +364,24 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted, onSett
         return updatedEntry
       }
 
-      case DBActions.GENERAL.DELETE:
-        await handlers.searchHistory.delete(data)
-        syncOtherWindows(IpcChannels.SYNC_SEARCH_HISTORY, event, scope, { event: SyncEvents.GENERAL.DELETE, data })
-        return null
-
-      case DBActions.GENERAL.DELETE_ALL:
-        await handlers.searchHistory.deleteAll()
-        syncOtherWindows(IpcChannels.SYNC_SEARCH_HISTORY, event, scope, { event: SyncEvents.GENERAL.DELETE_ALL })
-        return null
-
       default:
-        return dispatch(datastoreApi.searchHistory, request, { event, syncChannel: IpcChannels.SYNC_SEARCH_HISTORY, scope, store: handlers.searchHistory })
+        return dispatch(datastoreApi.searchHistory, request, { event, syncChannel: IpcChannels.SYNC_SEARCH_HISTORY, scope, store: handlers.searchHistory, changes: SEARCH_HISTORY_CHANGES })
     }
   })
 
   // Subscription cache
   handleSyncedDatastoreRequests(IpcChannels.DB_SUBSCRIPTION_CACHE, IpcChannels.SYNC_SUBSCRIPTION_CACHE, async (event, request) => {
-    const { action, data } = request
-    switch (action) {
-      case DBActions.GENERAL.FIND:
-        // Strings cross IPC and the context bridge far faster than records.
-        return await baseHandlers.subscriptionCache._findSerialized()
-
-      case DBActions.SUBSCRIPTION_CACHE.UPDATE_VIDEOS_BY_CHANNEL:
-        if (!await baseHandlers.subscriptionCache.updateVideosByChannelId(data.channelId, data.entries, data.timestamp)) return false
-        syncOtherWindows(IpcChannels.SYNC_SUBSCRIPTION_CACHE, event, null, { event: SyncEvents.SUBSCRIPTION_CACHE.UPDATE_VIDEOS_BY_CHANNEL, data })
-        return null
-
-      case DBActions.SUBSCRIPTION_CACHE.UPDATE_LIVE_STREAMS_BY_CHANNEL:
-        if (!await baseHandlers.subscriptionCache.updateLiveStreamsByChannelId(data.channelId, data.entries, data.timestamp)) return false
-        syncOtherWindows(IpcChannels.SYNC_SUBSCRIPTION_CACHE, event, null, { event: SyncEvents.SUBSCRIPTION_CACHE.UPDATE_LIVE_STREAMS_BY_CHANNEL, data })
-        return null
-
-      case DBActions.SUBSCRIPTION_CACHE.UPDATE_SHORTS_BY_CHANNEL:
-        if (!await baseHandlers.subscriptionCache.updateShortsByChannelId(data.channelId, data.entries, data.timestamp)) return false
-        syncOtherWindows(IpcChannels.SYNC_SUBSCRIPTION_CACHE, event, null, { event: SyncEvents.SUBSCRIPTION_CACHE.UPDATE_SHORTS_BY_CHANNEL, data })
-        return null
-
-      case DBActions.SUBSCRIPTION_CACHE.UPDATE_SHORTS_WITH_CHANNEL_PAGE_SHORTS_BY_CHANNEL:
-        await baseHandlers.subscriptionCache.updateShortsWithChannelPageShortsByChannelId(data.channelId, data.entries)
-        syncOtherWindows(IpcChannels.SYNC_SUBSCRIPTION_CACHE, event, null, { event: SyncEvents.SUBSCRIPTION_CACHE.UPDATE_SHORTS_WITH_CHANNEL_PAGE_SHORTS_BY_CHANNEL, data })
-        return null
-
-      case DBActions.SUBSCRIPTION_CACHE.UPDATE_COMMUNITY_POSTS_BY_CHANNEL:
-        if (!await baseHandlers.subscriptionCache.updateCommunityPostsByChannelId(data.channelId, data.entries, data.timestamp)) return false
-        syncOtherWindows(IpcChannels.SYNC_SUBSCRIPTION_CACHE, event, null, { event: SyncEvents.SUBSCRIPTION_CACHE.UPDATE_COMMUNITY_POSTS_BY_CHANNEL, data })
-        return null
-
-      case DBActions.GENERAL.DELETE_MULTIPLE:
-        await baseHandlers.subscriptionCache.deleteMultipleChannels(data)
-        syncOtherWindows(IpcChannels.SYNC_SUBSCRIPTION_CACHE, event, null, { event: SyncEvents.GENERAL.DELETE_MULTIPLE, data })
-        return null
-
-      case DBActions.GENERAL.DELETE_ALL:
-        await baseHandlers.subscriptionCache.deleteAll()
-        syncOtherWindows(IpcChannels.SYNC_SUBSCRIPTION_CACHE, event, null, { event: SyncEvents.GENERAL.DELETE_ALL, data })
-        return null
-
-      default:
-        return dispatch(datastoreApi.subscriptionCache, request, {
-          event,
-          syncChannel: IpcChannels.SYNC_SUBSCRIPTION_CACHE,
-          scope: null,
-          store: baseHandlers.subscriptionCache,
-          recordSubscriptionFeedTitles,
-          observeSubscriptionFeedReplacements,
-        })
-    }
+    // Strings cross IPC and the context bridge far faster than records.
+    if (request.action === DBActions.GENERAL.FIND) return await baseHandlers.subscriptionCache._findSerialized()
+    return dispatch(datastoreApi.subscriptionCache, request, {
+      event,
+      syncChannel: IpcChannels.SYNC_SUBSCRIPTION_CACHE,
+      scope: null,
+      store: baseHandlers.subscriptionCache,
+      changes: SUBSCRIPTION_CACHE_CHANGES,
+      recordSubscriptionFeedTitles,
+      observeSubscriptionFeedReplacements,
+    })
   })
 
   // RSS and other platforms' feed cache

@@ -1,5 +1,6 @@
 import { BREAK_RESET_GAP_MS, localDateKey } from '../../helpers/digitalWellbeing.js'
 import { generateRandomUniqueId } from '../../helpers/playlists.js'
+import { readStoredJson } from '../../helpers/deviceStorage.js'
 
 const STORAGE_KEY = 'OpenTubeX/digitalWellbeing'
 
@@ -10,14 +11,6 @@ const STORAGE_KEY = 'OpenTubeX/digitalWellbeing'
  * still needs, marks a video that would run past a limit that is not reached yet.
  * @typedef {{ kind: LimitKind, seconds?: number }} PlaybackBlock
  */
-
-function loadSaved() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? {}
-  } catch {
-    return {}
-  }
-}
 
 /**
  * The time one window played today. `seq` grows with each change, so a window
@@ -86,7 +79,7 @@ function createDay(date, saved = {}) {
   return day
 }
 
-const saved = loadSaved()
+const saved = readStoredJson(STORAGE_KEY) ?? {}
 
 const state = {
   // Identifies this window's time to the other windows. Plain http:// addresses lack
@@ -133,7 +126,7 @@ const state = {
 function persist(state) {
   const { date, windows, extraSeconds, ignored } = state.day
   // A window that has not applied a clear yet, such as one that is closing, would bring back its time
-  if (loadSaved().resetAt > state.resetAt) return
+  if (readStoredJson(STORAGE_KEY)?.resetAt > state.resetAt) return
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       date,

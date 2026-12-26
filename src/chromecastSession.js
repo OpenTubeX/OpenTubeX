@@ -13,10 +13,8 @@ export function castSourceAvailable(source) {
   if (!source || !CONTENT_TYPES.has(source.contentType) || typeof source.url !== 'string' || source.url.length > 6_000_000) return false
   const inlineType = getInlineCastManifestType(source.url)
   if (inlineType) return source.contentType === inlineType
-  try {
-    const url = new URL(source.url)
-    return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password
-  } catch { return false }
+  const url = URL.parse(source.url)
+  return !!url && ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password
 }
 
 // Google TV receivers answer LOAD while the media still loads, as IDLE with an extended LOADING state.

@@ -5,8 +5,8 @@
     :enabled="portraitFullscreenDocks"
     :open="fullscreenDockOpen"
     :title="fullscreenDockTitle"
-    :header-selector="fullscreenDockHeaderSelector"
-    :anchor-selector="fullscreenDockAnchorSelector"
+    :header-selector="FULLSCREEN_DOCK_HEADER_SELECTOR"
+    :anchor-selector="FULLSCREEN_DOCK_ANCHOR_SELECTOR"
     fullscreen
     @mousemove="showFullscreenDockCursor"
     @close="closePortraitFullscreenDock"
@@ -55,8 +55,8 @@
           @keydown="handleFullscreenDockResizeKeydown($event, 'chapters')"
           @dblclick.stop.prevent="resetFullscreenDockHeights"
         />
-        <header class="chapterOverlayHeader">
-          <h2 class="chapterOverlayTitle">
+        <header class="fullscreenDockHeader chapterOverlayHeader">
+          <h2>
             <svg
               class="chapterOverlayTitleIcon"
               viewBox="0 -960 960 960"
@@ -68,7 +68,7 @@
           </h2>
           <button
             type="button"
-            class="chapterOverlayClose"
+            class="fullscreenDockClose"
             :aria-label="$t('Chapters.Close Chapters')"
             :title="$t('Chapters.Close Chapters')"
             @click="closeChaptersOverlay"
@@ -82,7 +82,6 @@
         >
           <FtIcon
             :icon="['fas', 'circle-info']"
-            aria-hidden="true"
           />
           {{ $t('Chapters.Auto-generated') }}
         </p>
@@ -102,7 +101,7 @@
       v-for="(panel, name) in dockedPanels"
       :key="name"
       :ref="name === 'comments' ? dockedPanelTargetRefs.comments : undefined"
-      class="fullscreenDockTheme shaka-no-propagation"
+      class="dockedPanelOverlay fullscreenDockTheme shaka-no-propagation"
       :class="[`${DOCKED_PANELS[name].className}Overlay`, {
         open: panel.shown,
         fullscreenDockReorderable: fullscreenDockCanReorder(name)
@@ -132,8 +131,8 @@
         @dblclick.stop.prevent="resetFullscreenDockHeights"
       />
       <template v-if="name === 'metadata'">
-        <header class="fullscreenMetadataHeader">
-          <h2 class="fullscreenDockHeading">
+        <header class="fullscreenDockHeader fullscreenMetadataHeader">
+          <h2>
             <FtIcon
               class="fullscreenDockHeadingIcon"
               :icon="['fas', 'circle-info']"
@@ -142,7 +141,7 @@
           </h2>
           <button
             type="button"
-            class="fullscreenMetadataClose"
+            class="fullscreenDockClose"
             :aria-label="$t('Video.Close Metadata', 'Close video information')"
             :title="$t('Video.Close Metadata', 'Close video information')"
             @click="closeDockedPanel('metadata')"
@@ -245,10 +244,6 @@ const { fullscreenOrFullWindow } = props.presentation
 const { chapterThumbnails } = props.thumbnails
 
 const handleDocumentClick = inject('handleDocumentClick')
-
-const fullscreenDockHeaderSelector = FULLSCREEN_DOCK_HEADER_SELECTOR
-
-const fullscreenDockAnchorSelector = FULLSCREEN_DOCK_ANCHOR_SELECTOR
 </script>
 
 <style scoped src="./FullscreenPanels.css" />

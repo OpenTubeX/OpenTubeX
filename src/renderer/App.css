@@ -35,6 +35,17 @@
   src: url('assets/font/libron/Libron-BoldItalic.woff2') format('woff2');
 }
 
+/* Only for screen readers */
+:global(.visuallyHidden) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 :global(.thumbnailPlayback) {
   position: absolute;
   inset: 0;
@@ -483,7 +494,7 @@
 
 .sideNavBackdrop {
   position: fixed;
-  inset-block: 60px 0;
+  inset-block: var(--top-nav-sticky-offset) 0;
   inset-inline: 0;
   z-index: 2;
   padding: 0;
@@ -800,28 +811,16 @@
   }
 }
 
-/* The bottom strip includes a 2px compositor-safe inset. */
-.app.topTabs :deep(.sideNav) {
-  block-size: calc(100vb - var(--app-safe-area-inset-top) - var(--top-tab-bar-height) - var(--top-nav-height));
-  inset-block-start: calc(var(--app-safe-area-inset-top) + var(--top-tab-bar-height) + var(--top-nav-height));
-}
-
 .app.bottomTabs :deep(.sideNav) {
   block-size: calc(100vb - 60px - var(--bottom-tab-bar-height));
-  inset-block-start: 60px;
-}
-
-.app.topTabs .sideNavBackdrop {
-  inset-block-start: calc(var(--app-safe-area-inset-top) + var(--top-tab-bar-height) + var(--top-nav-height));
 }
 
 .app.bottomTabs {
-  box-sizing: border-box;
   padding-block-end: var(--bottom-tab-bar-height);
 }
 
 .app.bottomTabs .sideNavBackdrop {
-  inset-block: 60px var(--bottom-tab-bar-height);
+  inset-block-end: var(--bottom-tab-bar-height);
 }
 
 .app.bottomTabs :deep(.progressBar) {
@@ -843,12 +842,8 @@
 }
 
 @media only screen and (width <= 680px) {
-  .app:is(.topTabs, .bottomTabs) :deep(.sideNav) {
-    block-size: var(--mobile-nav-height);
-    inset-block-start: auto;
-  }
-
   .app.bottomTabs :deep(.sideNav) {
+    block-size: var(--mobile-nav-height);
     inset-block-end: var(--bottom-tab-bar-height);
   }
 
@@ -878,12 +873,10 @@
 /* These settings name physical window edges, independent of text direction. */
 /* stylelint-disable liberty/use-logical-spec */
 .app.verticalTabsLeft {
-  box-sizing: border-box;
   padding-left: var(--vertical-tab-bar-width, 220px);
 }
 
 .app.verticalTabsRight {
-  box-sizing: border-box;
   padding-right: var(--vertical-tab-bar-width, 220px);
 }
 
@@ -896,10 +889,6 @@
 }
 /* stylelint-enable liberty/use-logical-spec */
 
-.app.verticalTabs .sideNavBackdrop {
-  inset-block-start: 60px;
-}
-
 .app.verticalTabsLeft:not(.isLocaleRightToLeft),
 .app.verticalTabsRight.isLocaleRightToLeft {
   /* Include the adjacent tab padding and its 1px width allowance when
@@ -908,11 +897,6 @@
 }
 
 @media only screen and (width > 680px) {
-  .app.verticalTabs :deep(.sideNav) {
-    block-size: calc(100vb - 60px);
-    inset-block-start: 60px;
-  }
-
   /* The fixed overlay navigation only shifts when it shares the tab bar's
      physical edge. */
   /* stylelint-disable liberty/use-logical-spec */

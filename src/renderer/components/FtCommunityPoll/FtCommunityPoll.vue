@@ -64,7 +64,6 @@
           <FtIcon
             class="quizResultIcon"
             :icon="['fas', answeredChoice.isCorrect ? 'check' : 'xmark']"
-            aria-hidden="true"
           />
           {{ answeredChoice.isCorrect ? $t('Channel.Posts.Correct') : $t('Channel.Posts.Incorrect') }}
         </p>
@@ -137,11 +136,11 @@ const vote = computed(() => canVote.value ? getPollVote(props.postId) : null)
 const isChoosable = computed(() => canVote.value && (!isQuiz.value || vote.value === null))
 
 // The count lacks a vote made here, unless it loaded since.
-const totalVotes = computed(() => canVote.value ? getShownVoteCount(props.postId, props.data.totalVotes ?? 0) : props.data.totalVotes ?? 0)
+const totalVotes = computed(() => canVote.value ? getShownVoteCount(props.postId, props.data.totalVotes) : props.data.totalVotes)
 
 const formattedVotes = computed(() => {
   const votes = totalVotes.value
-  return formatNumber(votes, isRoundedNumber(props.data.totalVotes ?? 0) ? { notation: 'compact' } : undefined)
+  return formatNumber(votes, isRoundedNumber(props.data.totalVotes) ? { notation: 'compact' } : undefined)
 })
 
 const revealAnswer = ref(false)
@@ -176,9 +175,9 @@ const explanation = computed(() => (answeredChoice.value ?? props.data.content.f
 function choose(index) {
   if (!isChoosable.value) return
   if (isQuiz.value) {
-    answerQuiz(props.postId, props.authorId, index, !!props.data.content[index].isCorrect, props.data.totalVotes ?? 0)
+    answerQuiz(props.postId, props.authorId, index, !!props.data.content[index].isCorrect, props.data.totalVotes)
   } else {
-    togglePollVote(props.postId, props.authorId, index, props.data.totalVotes ?? 0)
+    togglePollVote(props.postId, props.authorId, index, props.data.totalVotes)
   }
 }
 

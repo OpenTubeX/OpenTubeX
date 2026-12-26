@@ -74,13 +74,8 @@ export function recordVisionOsStreamsRefusal(videoId, reason) {
  * @param {string | undefined} url a stream request's URL
  */
 export function isVisionOsStreamUrl(url) {
-  if (!url) return false
-  try {
-    const { hostname, searchParams } = new URL(url)
-    return hostname.endsWith('.googlevideo.com') && searchParams.get('c') === 'VISIONOS'
-  } catch {
-    return false
-  }
+  const parsed = url ? URL.parse(url) : null
+  return !!parsed && parsed.hostname.endsWith('.googlevideo.com') && parsed.searchParams.get('c') === 'VISIONOS'
 }
 
 /**
@@ -98,11 +93,7 @@ export const STREAMS_TOKEN_EXPERIMENT_REASON = 'streams that stop after about a 
  * @param {any} format an adaptive format of a /player response
  */
 function isInStreamsTokenExperiment(format) {
-  try {
-    return new URL(format.url).searchParams.get('fexp')?.split(',').includes(STREAMS_TOKEN_EXPERIMENT) ?? false
-  } catch {
-    return false
-  }
+  return URL.parse(format.url)?.searchParams.get('fexp')?.split(',').includes(STREAMS_TOKEN_EXPERIMENT) ?? false
 }
 
 /**

@@ -45,22 +45,20 @@ public class AndroidSharePlugin extends Plugin {
      * @return whether one listens for them
      */
     static boolean notifyQueued() {
-        AndroidSharePlugin plugin;
-        synchronized (AndroidSharePlugin.class) {
-            plugin = active.get();
-        }
-        if (plugin == null || !plugin.hasListeners(QUEUED_EVENT)) return false;
-        plugin.notifyListeners(QUEUED_EVENT, new JSObject());
-        return true;
+        AndroidSharePlugin plugin = listening();
+        if (plugin != null) plugin.notifyListeners(QUEUED_EVENT, new JSObject());
+        return plugin != null;
     }
 
     /** Whether a loaded renderer still listens for queued actions. */
-    static boolean isListening() {
+    static boolean isListening() { return listening() != null; }
+
+    private static AndroidSharePlugin listening() {
         AndroidSharePlugin plugin;
         synchronized (AndroidSharePlugin.class) {
             plugin = active.get();
         }
-        return plugin != null && plugin.hasListeners(QUEUED_EVENT);
+        return plugin != null && plugin.hasListeners(QUEUED_EVENT) ? plugin : null;
     }
 
     @Override
@@ -75,16 +73,12 @@ public class AndroidSharePlugin extends Plugin {
         // Capacitor also delivers the initial launch intent here. Retain it until
         // the renderer subscribes, and prevent Activity recreation from replaying it.
         intent.removeExtra(Intent.EXTRA_TEXT);
-        JSObject data = new JSObject();
-        data.put("text", text.toString());
-        notifyListeners("sharedText", data, true);
+        notifyListeners("sharedText", new JSObject().put("text", text.toString()), true);
     }
 
     @PluginMethod
     public void pendingActions(PluginCall call) {
-        JSObject result = new JSObject();
-        result.put("actions", ShareActions.list(getContext()));
-        call.resolve(result);
+        call.resolve(new JSObject().put("actions", ShareActions.list(getContext())));
     }
 
     /** Removes a finished action from the queue, and shows its message over any app. */

@@ -5,6 +5,7 @@ import { findPlatformChannel } from '../../platforms/index.js'
 import { findPlatformByHost, PLATFORM_ICONS } from '../../platforms/routes'
 import { getExternalMediaHistoryId } from './externalMediaHistory'
 import { isHistoryEntryWatched } from './history'
+import { openElsewhereMenuItems } from './openElsewhereMenuItems'
 import { downloadMenuItem } from './templateDownloads'
 import { copyToClipboard, openExternalLink, openInternalPath, showToast } from './utils'
 import { share } from '../platform/share'
@@ -33,8 +34,53 @@ export function getExternalMediaLinkDetails(link, linkRoute) {
 }
 
 /** @param {(key: string) => string} t */
-function showHistoryUpdateFailed(t) {
+export function showHistoryUpdateFailed(t) {
   showToast({ message: t('Video.History could not be updated'), icon: ['fas', 'circle-exclamation'] })
+}
+
+/**
+ * @param {string} historyId
+ * @param {object} historyEntry the entry when the menu opened
+ * @param {string | null} thumbnail the image the toast shows
+ * @param {(key: string) => string} t
+ */
+export function unwatchMenuItem(historyId, historyEntry, thumbnail, t) {
+  return {
+    label: t('Video.Unmark As Watched'),
+    icon: ['fas', 'eye-slash'],
+    run: async () => {
+      // Like the cards, which keep the progress when it counts as watched by itself.
+      // Progress saved since the menu opened stays.
+      const latestEntry = store.getters.getHistoryCacheById[historyId] ?? historyEntry
+      const saved = await (store.getters.getWatchedPercentageThreshold === 0
+        ? store.dispatch('removeFromHistory', historyId)
+        : store.dispatch('updateHistory', { ...latestEntry, isWatched: false }))
+      if (saved === false) {
+        showHistoryUpdateFailed(t)
+        return
+      }
+      showToast({ message: t('Video.Video has been unmarked as watched'), image: thumbnail, icon: ['fas', 'eye-slash'] })
+    }
+  }
+}
+
+/**
+ * @param {string} historyId
+ * @param {string | null} thumbnail the image the toast shows
+ * @param {(key: string) => string} t
+ */
+export function removeFromHistoryMenuItem(historyId, thumbnail, t) {
+  return {
+    label: t('Video.Remove From History'),
+    icon: ['fas', 'trash'],
+    run: async () => {
+      if (await store.dispatch('removeFromHistory', historyId) === false) {
+        showHistoryUpdateFailed(t)
+        return
+      }
+      showToast({ message: t('Video.Video has been removed from your history'), image: thumbnail, icon: ['fas', 'trash'] })
+    }
+  }
 }
 
 /**
@@ -71,11 +117,11 @@ async function withMedia(url, t, action) {
  */
 async function markFeedItemSeen(url) {
   if (!store.getters.getEnableRssFeeds) return
-  const { markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedItems } = await import('./rssFeeds')
+  const { normalizeHttpUrl, rssFeedItems, setRssFeedItemsSeen } = await import('./rssFeeds')
   // Feeds save their addresses normalized, while links keep their spelling
   const href = normalizeHttpUrl(url)
   const newItems = rssFeedItems.value.filter(item => item.isNew === true && item.url === href)
-  if (newItems.length > 0) markRssFeedItemsAsSeen(newItems)
+  if (newItems.length > 0) setRssFeedItemsSeen(newItems, true)
 }
 
 /**
@@ -95,34 +141,7 @@ export function getExternalMediaLinkMenuItems({ externalUrl, title, query, avata
   // so the history and playlists don't keep them.
   const isLive = findPlatformChannel(externalUrl) !== null
   const route = { path: '/external-media', query }
-  const open = options => openInternalPath({ ...route, title: title || undefined, avatar, ...options })
-
-  const items = []
-  if (store.getters.getTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in a New Tab'),
-      shortLabel: t('New Tab'),
-      quickAction: true,
-      icon: ['fas', 'arrow-up-right-from-square'],
-      run: () => open({ doCreateNewTab: true, makeActive: !store.getters.getOpenNewTabsInBackground, morphFrom })
-    })
-  }
-  if (process.env.IS_ELECTRON) {
-    items.push({
-      label: t('Context Menu.Open in a New Window'),
-      shortLabel: t('New Window'),
-      quickAction: true,
-      icon: ['fas', 'up-right-from-square'],
-      run: () => open({ doCreateNewWindow: true })
-    })
-  }
-  if (store.getters.getIncognitoTabsEnabled) {
-    items.push({
-      label: t('Context Menu.Open in an Incognito Tab'),
-      icon: ['fas', 'user-secret'],
-      run: () => open({ doCreateNewTab: true, incognito: true, morphFrom })
-    })
-  }
+  const items = openElsewhereMenuItems(t, options => openInternalPath({ ...route, title: title || undefined, avatar, morphFrom, ...options }))
 
   // The media page only exists where yt-dlp plays the media.
   if (supportsYtDlp) {
@@ -156,22 +175,7 @@ export function getExternalMediaLinkMenuItems({ externalUrl, title, query, avata
 
   if (!isLive) {
     if (isHistoryEntryWatched(historyEntry)) {
-      items.push({
-        label: t('Video.Unmark As Watched'),
-        icon: ['fas', 'eye-slash'],
-        run: async () => {
-          // Like feed item cards, which keep the progress when it counts as watched by itself
-          const latestEntry = store.getters.getHistoryCacheById[historyId] ?? historyEntry
-          const saved = await (store.getters.getWatchedPercentageThreshold === 0
-            ? store.dispatch('removeFromHistory', historyId)
-            : store.dispatch('updateHistory', { ...latestEntry, isWatched: false }))
-          if (saved === false) {
-            showHistoryUpdateFailed(t)
-            return
-          }
-          showToast({ message: t('Video.Video has been unmarked as watched'), image: thumbnail, icon: ['fas', 'eye-slash'] })
-        }
-      })
+      items.push(unwatchMenuItem(historyId, historyEntry, thumbnail, t))
     } else {
       items.push({
         label: t('Video.Mark As Watched'),
@@ -208,19 +212,7 @@ export function getExternalMediaLinkMenuItems({ externalUrl, title, query, avata
         })
       })
     }
-    if (historyEntry) {
-      items.push({
-        label: t('Video.Remove From History'),
-        icon: ['fas', 'trash'],
-        run: async () => {
-          if (await store.dispatch('removeFromHistory', historyId) === false) {
-            showHistoryUpdateFailed(t)
-            return
-          }
-          showToast({ message: t('Video.Video has been removed from your history'), image: thumbnail, icon: ['fas', 'trash'] })
-        }
-      })
-    }
+    if (historyEntry) items.push(removeFromHistoryMenuItem(historyId, thumbnail, t))
   }
   if (supportsYtDlp && store.getters.getEnableDownloads) {
     items.push(downloadMenuItem({

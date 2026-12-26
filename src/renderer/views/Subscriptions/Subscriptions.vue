@@ -10,7 +10,7 @@
     <FtCard class="card">
       <div
         ref="headerRef"
-        class="subscriptionsHeader"
+        class="pageHeader subscriptionsHeader"
         :class="{
           singleRow: headerFitsOneRow,
           compactTabs,
@@ -208,7 +208,6 @@
                     >
                       <FtIcon
                         :icon="['fas', 'check-double']"
-                        aria-hidden="true"
                       />
                       <span class="markAllSeenLabel">
                         {{ $t('Subscriptions.Mark All as Seen') }}
@@ -217,7 +216,6 @@
                   </Transition>
                 </Teleport>
                 <FtRefreshWidget
-                  embedded
                   class="headerRefreshWidget subscriptionsHeaderRefreshWidget"
                   :disable-refresh="refreshDisabled"
                   :last-refresh-timestamp="currentTabPanel.lastRefreshTimestamp"
@@ -428,19 +426,21 @@ import { useRefreshAllSubscriptionFeeds } from '../../composables/useRefreshAllS
 import { useVisibleSubscriptionTabs } from '../../composables/useVisibleSubscriptionTabs'
 import { SUBSCRIPTION_TAB_DEFINITIONS, SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from '../../helpers/subscriptionTabs'
 import { isSubscriptionRefreshReserved, takeSubscriptionFeedRefreshRequest } from '../../helpers/subscriptionFeedRefreshRequest'
+import { usePanelArrowNavigation } from '../../composables/usePanelArrowNavigation'
 import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptionPremiereUpdates'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
+import { SUBSCRIPTION_FEEDS } from '../../helpers/subscriptionFeeds'
 import { getEnabledSubscriptionFeedSources, getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
   activeRssFeedFilter,
   getRssFeedsAutoRefreshInterval,
-  markRssFeedItemsAsSeen,
   openRssFeedManager,
   refreshRssFeeds,
   rssFeedItems,
   rssFeedsNextAutoRefresh,
   rssFeedsRefreshing,
-  setRssFeedFilter
+  setRssFeedFilter,
+  setRssFeedItemsSeen
 } from '../../helpers/rssFeeds'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import {
@@ -454,13 +454,13 @@ import {
   followedPlatforms,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
-  markPlatformItemsAsSeen,
   platformFeed,
   platformFeedCategories,
   platformFeedNextAutoRefresh,
   platformFeedRefreshing,
   refreshPlatformFeed,
-  setPlatformFeedFilter
+  setPlatformFeedFilter,
+  setPlatformItemsSeen
 } from '../../helpers/platformFeed'
 import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { holdPageGesture } from '../../helpers/pageGestures'
@@ -955,7 +955,6 @@ onMounted(() => {
   tabPreloadId = typeof window.requestIdleCallback === 'function'
     ? window.requestIdleCallback(preloadVisibleTabs, { timeout: 2000 })
     : window.setTimeout(preloadVisibleTabs, 1000)
-  document.addEventListener('keydown', handlePanelTabNavigation)
   resetHeaderScrollVisibility()
   window.addEventListener('scroll', updateHeaderScrollVisibility, { passive: true })
   window.addEventListener('resize', resetHeaderScrollVisibility)
@@ -977,7 +976,6 @@ onBeforeUnmount(() => {
   }
   resetFeedTabHold()
   tabChangeSequence++
-  document.removeEventListener('keydown', handlePanelTabNavigation)
   window.removeEventListener('scroll', updateHeaderScrollVisibility)
   window.removeEventListener('resize', resetHeaderScrollVisibility)
   removeFeedReloadRequestListener?.()
@@ -1381,13 +1379,18 @@ async function resetTabScroll(tab) {
   }
 }
 
-const videosPanel = useTemplateRef('videosPanel')
-const livePanel = useTemplateRef('livePanel')
-const shortsPanel = useTemplateRef('shortsPanel')
-const communityPanel = useTemplateRef('communityPanel')
 const newPanel = useTemplateRef('newPanel')
 const feedsPanel = useTemplateRef('feedsPanel')
 const platformsPanel = useTemplateRef('platformsPanel')
+const tabPanels = {
+  videos: useTemplateRef('videosPanel'),
+  live: useTemplateRef('livePanel'),
+  shorts: useTemplateRef('shortsPanel'),
+  community: useTemplateRef('communityPanel'),
+  new: newPanel,
+  feeds: feedsPanel,
+  platforms: platformsPanel
+}
 
 /** @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} tab */
 function newFeedTabRefreshing(tab) {
@@ -1401,26 +1404,7 @@ function newFeedTabHasNewContent(tab) {
   return newPanel.value?.hasNewContentByCategory?.[tab] === true
 }
 
-const currentTabPanel = computed(() => {
-  switch (currentTab.value) {
-    case 'videos':
-      return videosPanel.value
-    case 'live':
-      return livePanel.value
-    case 'shorts':
-      return shortsPanel.value
-    case 'community':
-      return communityPanel.value
-    case 'new':
-      return newPanel.value
-    case 'feeds':
-      return feedsPanel.value
-    case 'platforms':
-      return platformsPanel.value
-    default:
-      return null
-  }
-})
+const currentTabPanel = computed(() => tabPanels[currentTab.value]?.value ?? null)
 
 const currentTabHasNewContent = computed(() => {
   if (currentTab.value === 'new') {
@@ -1476,19 +1460,13 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
       feedTab,
       getSubscriptionsForFeed(activeSubscriptions.value, feedTab).map(channel => channel.id)
     ]))
-    const cacheGettersByTab = {
-      videos: 'getVideoCache',
-      shorts: 'getShortsCache',
-      live: 'getLiveCache',
-      posts: 'getPostsCache'
-    }
     // Refreshes may finish during the animation. Only dismiss entries that
     // were eligible when the user requested the seen marks.
     const entriesByTab = Object.fromEntries(cacheFeedTabs.map(feedTab => [
       feedTab,
       channelIdsByTab[feedTab].flatMap(channelId => {
-        const cache = store.getters[cacheGettersByTab[feedTab]]
-        const entries = cache[channelId]?.[feedTab === 'posts' ? 'posts' : 'videos'] ?? []
+        const feed = SUBSCRIPTION_FEEDS[feedTab]
+        const entries = store.getters[feed.cache][channelId]?.[feed.entries] ?? []
         return entries.filter(entry => entry.isNewInSubscriptionFeed === true)
           .map(entry => feedTab === 'posts'
             ? { postId: entry.postId }
@@ -1513,8 +1491,8 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
             item.isNew === true && followedKeys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))
           ))
     const markSeen = async () => {
-      markRssFeedItemsAsSeen(rssItems)
-      markPlatformItemsAsSeen(platformItems)
+      setRssFeedItemsSeen(rssItems, true)
+      setPlatformItemsSeen(platformItems, true)
       if (cacheFeedTabs.length > 0) {
         await store.dispatch('markSubscriptionEntriesAsSeen', {
           tabs: cacheFeedTabs,
@@ -1586,21 +1564,14 @@ const currentAutoRefresh = computed(() => {
 
   switch (currentTab.value) {
     case 'videos':
-      timestamp = store.getters.getSubscriptionFeedNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionFeedAutoRefreshInterval
-      break
     case 'shorts':
-      timestamp = store.getters.getSubscriptionShortsNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionShortsAutoRefreshInterval
-      break
     case 'live':
-      timestamp = store.getters.getSubscriptionLiveNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionLiveAutoRefreshInterval
+    case 'community': {
+      const feed = currentTab.value === 'community' ? 'posts' : currentTab.value
+      timestamp = store.getters.getSubscriptionRefreshTimestamps[feed].next
+      interval = store.getters[SUBSCRIPTION_FEEDS[feed].autoRefreshInterval]
       break
-    case 'community':
-      timestamp = store.getters.getSubscriptionPostsNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionPostsAutoRefreshInterval
-      break
+    }
     case 'feeds':
       timestamp = rssFeedsNextAutoRefresh.value
       interval = getRssFeedsAutoRefreshInterval()
@@ -1665,41 +1636,7 @@ function switchTab(event, focusedTab, moveFocus = true) {
   }
 }
 
-/**
- * @param {KeyboardEvent} event
- */
-function handlePanelTabNavigation(event) {
-  // The TV layout's remote moves the focus left and right, such as to its rail.
-  if (store.getters.getTvLayout) return
-  // Tiles in the panel take the arrow keys while another tile lies that way.
-  if (
-    event.defaultPrevented ||
-    (isTabPresented && !isTabPresented.value) ||
-    (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')
-  ) {
-    return
-  }
-
-  const target = event.target
-  const isDocumentTarget = target === document.body || target === document.documentElement
-  const isPanelTarget = target instanceof Element && target.closest('#subscriptionsPanel') !== null
-  const isPointerFocusedAppTab =
-    store.getters.getOutlinesHidden &&
-    target instanceof Element &&
-    target.closest('.tab[data-tab-id]') !== null
-
-  if (!isDocumentTarget && !isPanelTarget && !isPointerFocusedAppTab) {
-    return
-  }
-
-  if (target instanceof HTMLElement && (
-    target.matches('input, textarea, select') || target.isContentEditable
-  )) {
-    return
-  }
-
-  switchTab(event, selectedTab.value, false)
-}
+usePanelArrowNavigation('#subscriptionsPanel', event => switchTab(event, selectedTab.value, false))
 
 function refreshCurrentTab() {
   currentTabPanel.value?.refresh()
@@ -2337,49 +2274,20 @@ function observeHeaderRow() {
   // resizing the row, and the tabs row keeps its full width while it has a line
   // of its own, so its children have to be watched instead of it
   headerResizeObserver.disconnect()
-  headerResizeObserver.observe(row)
-
-  for (const child of row.children) {
-    headerResizeObserver.observe(child)
-  }
-
-  for (const child of feedTabsControlsRowRef.value?.children ?? []) {
-    headerResizeObserver.observe(child)
-  }
-
-  for (const child of tabsRowRef.value?.children ?? []) {
-    headerResizeObserver.observe(child)
-  }
-
-  for (const child of tabsContainerRef.value?.$el?.children ?? []) {
-    headerResizeObserver.observe(child)
-  }
-
-  // Its label, like the title, changes with the locale without resizing the row
-  const markAllSeenButton = row.querySelector('.markAllSeenButton')
-  if (markAllSeenButton instanceof HTMLElement) {
-    headerResizeObserver.observe(markAllSeenButton)
-  }
-
-  // The header for the space beside the New feed's tabs
-  if (headerRef.value instanceof HTMLElement) {
-    headerResizeObserver.observe(headerRef.value)
-  }
-
-  for (const child of newFeedTabsRef.value?.$el?.children ?? []) {
-    headerResizeObserver.observe(child)
-  }
-
-  // Every candidate for groupBarItems, as filtering them would lay out the page
-  const groupBar = subscriptionGroupsRef.value?.$el
-  if (groupBar instanceof HTMLElement) {
-    for (const child of groupBar.children) {
-      headerResizeObserver.observe(child)
-      for (const item of child.children) {
-        headerResizeObserver.observe(item)
-      }
-    }
-  }
+  for (const element of [
+    row,
+    ...row.children,
+    ...feedTabsControlsRowRef.value?.children ?? [],
+    ...tabsRowRef.value?.children ?? [],
+    ...tabsContainerRef.value?.$el?.children ?? [],
+    // Its label, like the title, changes with the locale without resizing the row
+    ...row.querySelectorAll('.markAllSeenButton'),
+    // For the space beside the New feed's tabs
+    headerRef.value,
+    ...newFeedTabsRef.value?.$el?.children ?? [],
+    // Every candidate for groupBarItems, as filtering them would lay out the page
+    ...[...subscriptionGroupsRef.value?.$el?.children ?? []].flatMap(child => [child, ...child.children])
+  ]) headerResizeObserver.observe(element)
 }
 
 // Which elements exist changes with the panel (the refresh widget is only
@@ -2448,4 +2356,5 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped src="../../components/FtSelect/headerSelect.css" />
+<style scoped src="../stickyPageHeader.css" />
 <style scoped src="./Subscriptions.css" />

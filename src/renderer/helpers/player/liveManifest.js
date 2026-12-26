@@ -30,39 +30,19 @@ export function getLiveDvrWindowSeconds(url) {
 }
 
 /**
- * The WEB player response occasionally omits live manifests while the
- * parallel ANDROID response still contains one.
- * @param {unknown} response
- * @returns {string | null}
- */
-export function getAndroidLiveHlsManifestUrl(response) {
-  return getAndroidLiveManifestUrl(response, 'hlsManifestUrl')
-}
-
-/**
- * Android can supply a DASH fallback for recently ended streams.
- * @param {unknown} response
- * @returns {string | null}
- */
-export function getAndroidLiveDashManifestUrl(response) {
-  return getAndroidLiveManifestUrl(response, 'dashManifestUrl')
-}
-
-/**
+ * The WEB player response occasionally omits live manifests while the parallel
+ * ANDROID response still contains one, also as a DASH fallback for recently
+ * ended streams.
  * @param {unknown} response
  * @param {'hlsManifestUrl' | 'dashManifestUrl'} field
  * @returns {string | null}
  */
-function getAndroidLiveManifestUrl(response, field) {
+export function getAndroidLiveManifestUrl(response, field) {
   const manifestUrl = response?.data?.streamingData?.[field]
   if (typeof manifestUrl !== 'string') return null
 
-  try {
-    const url = new URL(manifestUrl)
-    return url.protocol === 'https:' ? url.toString() : null
-  } catch {
-    return null
-  }
+  const url = URL.parse(manifestUrl)
+  return url?.protocol === 'https:' ? url.toString() : null
 }
 
 // Matches the rewind range of YouTube's own live DASH manifests. YouTube serves

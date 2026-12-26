@@ -1,6 +1,6 @@
 <template>
   <div>
-    <FtCard class="notesPage">
+    <FtCard class="videoRecordsPage">
       <h2
         class="pageTitle"
         tabindex="-1"
@@ -11,12 +11,12 @@
         />
         {{ t('Timestamp Notes.Notes') }}
       </h2>
-      <p class="notesDescription">
+      <p class="pageDescription">
         {{ t('Timestamp Notes.Description') }}
       </p>
       <div
         v-if="!notesEnabled"
-        class="notesOff"
+        class="pageNotice"
       >
         <span>{{ t('Timestamp Notes.Turned Off') }}</span>
         <FtButton
@@ -94,7 +94,7 @@
       </template>
       <ul
         v-if="groups.length > 0"
-        class="noteGroups"
+        class="recordList"
       >
         <li
           v-for="group in groups"
@@ -111,7 +111,7 @@
               @update:model-value="selectGroup(group, $event.length > 0)"
             />
             <RouterLink
-              class="noteThumbnail"
+              class="recordThumbnail"
               :to="videoRoute(group)"
               :data-tab-title="group.title || null"
               tabindex="-1"
@@ -134,9 +134,9 @@
                 :icon="['fas', 'note-sticky']"
               />
             </RouterLink>
-            <div class="noteGroupDetails">
+            <div class="recordDetails">
               <RouterLink
-                class="noteGroupTitle"
+                class="recordTitle"
                 :to="videoRoute(group)"
                 :data-tab-title="group.title || null"
                 dir="auto"
@@ -185,7 +185,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'play']"
-                  aria-hidden="true"
                 />
                 {{ formatDurationAsTimestamp(note.seconds) }}
               </RouterLink>
@@ -202,7 +201,6 @@
               >
                 <FtIcon
                   :icon="['fas', 'flag']"
-                  aria-hidden="true"
                 />
                 {{ t('Timestamp Notes.Marker') }}
               </p>
@@ -255,6 +253,7 @@
       v-if="obsidianPromptOpen"
       autosize
       fixed-layout
+      initial-focus=".vaultInput .ft-input"
       :busy="busy"
       :label="t('Timestamp Notes.Add to Obsidian')"
       @click="obsidianPromptOpen = false"
@@ -264,7 +263,6 @@
       </p>
       <FtFlexBox>
         <FtInput
-          ref="vaultInput"
           class="vaultInput"
           :label="t('Timestamp Notes.Obsidian Vault')"
           :placeholder="t('Form Inputs.Vault Name Hint')"
@@ -300,7 +298,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
@@ -595,12 +593,10 @@ async function saveSelected() {
 
 const obsidianPromptOpen = ref(false)
 const vault = ref('')
-const vaultInput = useTemplateRef('vaultInput')
 
 function openObsidianPrompt() {
   vault.value = store.getters.getObsidianVault
   obsidianPromptOpen.value = true
-  nextTick(() => vaultInput.value?.focus())
 }
 
 async function addToObsidian() {
@@ -654,4 +650,5 @@ function openSettings() {
 }
 </script>
 
+<style scoped src="../videoRecordsPage.css" />
 <style scoped src="./TimestampNotes.css" />

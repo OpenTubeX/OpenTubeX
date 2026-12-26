@@ -1,8 +1,5 @@
 <template>
-  <div
-    class="floatingRefreshSection"
-    :class="{ embedded: props.embedded }"
-  >
+  <div class="floatingRefreshSection">
     <p
       v-if="lastRefreshTimestamp"
       class="lastRefreshTimestamp"
@@ -21,7 +18,7 @@
           :class="{ finalMinute: isFinalMinute, spinHourglass }"
           :style="countdownStyle"
           aria-hidden="true"
-          @click="spinHourglassOnce"
+          @click="spinHourglass = true"
         >
           <svg viewBox="0 0 18 18">
             <circle
@@ -38,7 +35,7 @@
             />
             <g
               class="countdownHourglass"
-              @animationend="stopHourglassSpin"
+              @animationend="spinHourglass = false"
             >
               <path
                 class="countdownHourglassOutline"
@@ -109,10 +106,6 @@ const props = defineProps({
     type: Number,
     default: 0
   },
-  embedded: {
-    type: Boolean,
-    default: false
-  },
   refreshInProgress: {
     type: Boolean,
     default: false
@@ -132,7 +125,6 @@ const COUNTDOWN_CIRCUMFERENCE = 2 * Math.PI * 7
 const FINAL_MINUTE_MS = 60 * 1000
 const now = ref(Date.now())
 const spinHourglass = ref(false)
-let countdownTicker = null
 
 const remaining = computed(() => {
   return Math.max(props.nextAutoRefreshAt - now.value, 0)
@@ -201,14 +193,6 @@ function updateCountdown() {
   now.value = Date.now()
 }
 
-function stopHourglassSpin() {
-  spinHourglass.value = false
-}
-
-function spinHourglassOnce() {
-  spinHourglass.value = true
-}
-
 const { isTabPresented } = useTabContext()
 const documentVisible = ref(typeof document === 'undefined' || !isAppHidden())
 
@@ -227,39 +211,18 @@ const countdownVisible = computed(() => (
   (isTabPresented?.value ?? true)
 ))
 
-function startCountdownTicker() {
-  if (countdownTicker !== null) {
-    return
-  }
-
+watch(countdownVisible, (visible, _previous, onCleanup) => {
+  if (!visible) return
   updateCountdown()
-  countdownTicker = setInterval(updateCountdown, 1000)
-}
-
-function stopCountdownTicker() {
-  if (countdownTicker !== null) {
-    clearInterval(countdownTicker)
-    countdownTicker = null
-  }
-}
-
-watch(countdownVisible, (visible) => {
-  if (visible) {
-    startCountdownTicker()
-  } else {
-    stopCountdownTicker()
-  }
-})
+  const ticker = setInterval(updateCountdown, 1000)
+  onCleanup(() => clearInterval(ticker))
+}, { immediate: true })
 
 onMounted(() => {
-  if (countdownVisible.value) {
-    startCountdownTicker()
-  }
   document.addEventListener('visibilitychange', handleVisibilityChange)
 })
 
 onBeforeUnmount(() => {
-  stopCountdownTicker()
   document.removeEventListener('visibilitychange', handleVisibilityChange)
 })
 

@@ -41,7 +41,6 @@
               <FtIcon
                 :icon="deviceIcons[index]"
                 class="deviceSegmentIcon"
-                aria-hidden="true"
               />
               {{ deviceNames[index] }}
             </button>
@@ -72,7 +71,7 @@
 
       <section class="chartGrid">
         <article class="chartCard dailyChartCard">
-          <div class="chartHeading periodChartHeading">
+          <div class="chartHeading wrappingHeading">
             <div>
               <p class="eyebrow">
                 {{ periodEyebrow }}
@@ -81,7 +80,7 @@
             </div>
             <div class="headingActions">
               <FtSelect
-                class="rangeSelect"
+                class="headingSelect"
                 :placeholder="t('Stats.Period')"
                 size-to-content
                 :value="selectedRange"
@@ -300,7 +299,6 @@
             @click="openHistoricalAdjustment"
           >
             <FtIcon
-              aria-hidden="true"
               :icon="['fas', 'clock-rotate-left']"
             />
             {{ t('Stats.Adjust imported watch time') }}
@@ -893,4 +891,5 @@ const weeklyData = computed(() => weeklyTotals.value.map(week => ({
 })))
 </script>
 
+<style scoped src="./statsCard.css" />
 <style scoped src="./Stats.css" />

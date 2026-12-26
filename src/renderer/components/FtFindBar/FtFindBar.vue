@@ -8,7 +8,6 @@
     <FtIcon
       :icon="['fas', 'magnifying-glass']"
       class="findbarIcon"
-      aria-hidden="true"
     />
     <input
       ref="findbarInputRef"
@@ -36,7 +35,6 @@
     >
       <FtIcon
         :icon="['fas', 'angle-up']"
-        aria-hidden="true"
       />
     </button>
     <button
@@ -48,7 +46,6 @@
     >
       <FtIcon
         :icon="['fas', 'angle-down']"
-        aria-hidden="true"
       />
     </button>
     <button
@@ -60,7 +57,6 @@
     >
       <FtIcon
         :icon="['fas', 'xmark']"
-        aria-hidden="true"
       />
     </button>
   </div>
@@ -221,6 +217,8 @@ function findInPage(backwards = null) {
   })
 }
 
+const UNSEARCHABLE = '.findbar, [aria-hidden="true"], datalist, input, option, optgroup, script, select, style, template, textarea'
+
 /**
  * @param {string} query
  */
@@ -230,52 +228,29 @@ function highlightFindbarMatches(query) {
   const walker = document.createTreeWalker(
     tabRuntimeRegistry.getRoot(presentedTabId.value) ?? document.body,
     NodeFilter.SHOW_TEXT,
-    {
-      acceptNode: (node) => {
-        if (
-          isFindbarTextNode(node) ||
-          isNonSearchableTextNode(node) ||
-          isHiddenTextNode(node)
-        ) {
-          return NodeFilter.FILTER_REJECT
-        }
-
-        return NodeFilter.FILTER_ACCEPT
-      }
-    }
+    ({ parentElement }) => parentElement.closest(UNSEARCHABLE) || !isRendered(parentElement, { visibilityProperty: true })
+      ? NodeFilter.FILTER_REJECT
+      : NodeFilter.FILTER_ACCEPT
   )
-  const ranges = []
-
   while (walker.nextNode()) {
     const node = walker.currentNode
-    for (const [start, end] of findTextMatches(node.textContent ?? '', query)) {
-      ranges.push({ node, start, end })
+    for (const [start, end] of findTextMatches(node.textContent, query)) {
+      const range = document.createRange()
+      range.setStart(node, start)
+      range.setEnd(node, end)
+      findbarMatches.push(range)
     }
   }
 
-  const matches = ranges.map((rangeInfo) => {
-    const range = document.createRange()
-    range.setStart(rangeInfo.node, rangeInfo.start)
-    range.setEnd(rangeInfo.node, rangeInfo.end)
-    return range
-  })
-
-  findbarMatches = matches
-  findbarMatchCount.value = matches.length
-  paintFindbarHighlights()
-  selectFindbarMatch(matches.length > 0 ? 0 : -1)
+  findbarMatchCount.value = findbarMatches.length
+  window.CSS.highlights.set('findbarmatch', new window.Highlight(...findbarMatches))
+  selectFindbarMatch(0)
 }
 
 function clearFindbarHighlights() {
   window.CSS.highlights.delete('findbarmatch')
   window.CSS.highlights.delete('findbarmatchcurrent')
   findbarMatches = []
-}
-
-function paintFindbarHighlights() {
-  const highlight = new window.Highlight(...findbarMatches)
-  highlight.priority = 0
-  window.CSS.highlights.set('findbarmatch', highlight)
 }
 
 /**
@@ -285,7 +260,6 @@ function selectFindbarMatch(index) {
   const matches = findbarMatches
   if (matches.length === 0) {
     findbarMatchIndex.value = 0
-    findbarMatchCount.value = 0
     return
   }
 
@@ -298,7 +272,6 @@ function selectFindbarMatch(index) {
   scrollFindbarMatchIntoView(currentMatch)
 
   findbarMatchIndex.value = nextIndex + 1
-  findbarMatchCount.value = matches.length
 }
 
 /**
@@ -316,36 +289,6 @@ function scrollFindbarMatchIntoView(match) {
     top: targetBlockCenter - viewportBlockCenter,
     behavior: 'smooth'
   })
-}
-
-/**
- * @param {Node} node
- * @returns {boolean}
- */
-function isFindbarTextNode(node) {
-  return node.parentElement?.closest('.findbar') != null
-}
-
-/**
- * @param {Node} node
- * @returns {boolean}
- */
-function isNonSearchableTextNode(node) {
-  return node.parentElement?.closest('datalist, input, option, optgroup, script, select, style, template, textarea') != null
-}
-
-/**
- * @param {Node} node
- * @returns {boolean}
- */
-function isHiddenTextNode(node) {
-  const element = node.parentElement
-  if (element == null) {
-    return true
-  }
-
-  return !isRendered(element, { visibilityProperty: true }) ||
-    element.closest('[aria-hidden="true"]') != null
 }
 
 defineExpose({

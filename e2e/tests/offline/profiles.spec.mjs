@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { test, expect, goTo, goToSettingsSection, readSettings, openNewWindowFromTabBar, openThemeGallery, setWindowSize, readDatastore, waitForAppReady, expectOverlayScrollRange } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, openNewWindowFromTabBar, openThemeGallery, setWindowSize, readDatastore, waitForAppReady, expectOverlayScrollRange, chooseSelectOption } from '../../helpers/app.mjs'
 import { DEFAULT_CUSTOM_THEME } from '../../../src/customTheme.js'
 
 const channelAvatar = `data:image/svg+xml;base64,${(await readFile(new URL('../../fixtures/media/avatar.svg', import.meta.url))).toString('base64')}`
@@ -920,14 +920,8 @@ test.describe('profile manager', () => {
       await goToSettingsSection(page, 'theme')
       const gallery = await openThemeGallery(page)
 
-      // the labels are translated, so find the main color select and its 'Blue'
-      // option through the values of the hidden native select instead
-      const mainColorSelect = gallery.locator('.select')
-        .filter({ has: page.locator('select option[value="Blue"]') })
-        .first()
-      const blueIndex = await mainColorSelect.locator('option[value="Blue"]').evaluate(option => option.index)
-      await mainColorSelect.getByRole('combobox').click()
-      await page.locator('.selectDropdown .selectOption').nth(blueIndex).click()
+      // the labels are translated
+      await chooseSelectOption(gallery.locator('[data-setting-key="mainColor"] .select-text'), 'Blue')
       await expect(profileIconInitial(page)).toHaveCSS('background-color', 'rgb(33, 150, 243)')
     })
   })

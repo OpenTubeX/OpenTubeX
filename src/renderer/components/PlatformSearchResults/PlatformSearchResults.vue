@@ -19,7 +19,6 @@
         />
       </FtStatusMessage>
       <PlatformResultList
-        appear
         :results="results"
       />
       <!-- After a failed page, the button tries again -->
@@ -29,17 +28,7 @@
         :loading="loading"
         :paused="error !== null"
         @load-next-page="loadMore"
-      >
-        <div
-          class="getNextPage"
-          role="button"
-          tabindex="0"
-          @click="loadMore"
-          @keydown.enter.space.prevent="loadMore"
-        >
-          <FtIcon :icon="['fas', 'magnifying-glass']" /> {{ t('Search Filters.Fetch more results') }}
-        </div>
-      </FtAutoLoadNextPageWrapper>
+      />
       <p
         v-else-if="error === null"
         class="searchStatus"
@@ -54,7 +43,6 @@
 <script setup>
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { FtIcon } from '@opentubex/icons'
 
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'

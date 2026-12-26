@@ -20,7 +20,6 @@ import {
   requestSubscriptionAutoRefreshCancellation
 } from './subscriptionAutoRefresh'
 import { TabManager } from './tabs/TabManager'
-import { isOpenTubeXUrl } from './utils'
 import { readSetting } from './settings'
 
 // Page titles are short; this only bounds what a renderer can hand to new tabs
@@ -58,72 +57,47 @@ export function contextMenuLabel(key, parameters = {}, fallback = key) {
   }
 }
 
-/**
- * @param {string} url
- * @returns {string | null}
- */
-function getOpenTubeXRouteFromUrl(url) {
-  const parsed = URL.parse(url)
-
-  if (!parsed || !isOpenTubeXUrl(parsed)) {
-    return null
-  }
-
-  if (!parsed.hash) {
-    return '/'
-  }
-
-  const route = parsed.hash.startsWith('#')
-    ? parsed.hash.slice(1)
-    : parsed.hash
-
-  return route || '/'
-}
-
-function createDefaultContextMenuActions(parameters, webContents) {
+function createDefaultContextMenuItems(parameters, webContents) {
   const hasSelection = parameters.selectionText.length > 0
   const can = action => parameters.editFlags[`can${action}`] === true
 
-  return {
-    separator: () => ({ type: 'separator' }),
-    cut: () => ({
+  return [
+    {
       label: contextMenuLabel('Cut'),
       visible: parameters.isEditable,
       enabled: can('Cut') && hasSelection,
       click: () => webContents.cut()
-    }),
-    copy: () => ({
+    },
+    {
       label: contextMenuLabel('Copy'),
       visible: parameters.isEditable || hasSelection,
       enabled: can('Copy') && hasSelection,
       click: () => webContents.copy()
-    }),
-    paste: () => ({
+    },
+    {
       label: contextMenuLabel('Paste'),
       visible: parameters.isEditable,
       enabled: can('Paste'),
       click: () => webContents.paste()
-    }),
-    selectAll: () => ({
-      label: contextMenuLabel('Select All'),
-      click: () => webContents.selectAll()
-    }),
-    saveImageAs: () => ({
+    },
+    { type: 'separator' },
+    {
       label: contextMenuLabel('Save Image As…'),
       visible: parameters.mediaType === 'image',
       click: () => webContents.downloadURL(parameters.srcURL)
-    }),
-    copyImage: () => ({
+    },
+    {
       label: contextMenuLabel('Copy Image'),
       visible: parameters.mediaType === 'image',
       click: () => webContents.copyImageAt(parameters.x, parameters.y)
-    }),
-    copyImageAddress: () => ({
+    },
+    {
       label: contextMenuLabel('Copy Image Address'),
       visible: parameters.mediaType === 'image',
       click: () => clipboard.writeText(parameters.srcURL)
-    })
-  }
+    },
+    { type: 'separator' }
+  ]
 }
 
 function removeUnusedContextMenuItems(items) {
@@ -210,11 +184,10 @@ function serializeContextMenuItems(items, actions, actionPrefix = 'item') {
  * @param {{ prepend: Function, append: Function }} contextMenuOptions
  * @param {object} options
  * @param {(options?: object) => Promise<import('electron').BrowserWindow>} options.createWindow
- * @param {(browserWindow: import('electron').BrowserWindow) => boolean | Promise<boolean>} options.confirmCloseWindow Confirms closing the window, or quitting when it's (or becomes) the last one
+ * @param {(manager: TabManager, tabIds: string[]) => Promise<void>} options.closeTabs Asks where needed, and closes the window with its last tab
  * @param {(manager: TabManager, count: number, action: 'close' | 'load' | 'unload') => Promise<boolean>} options.confirmMultipleTabsAction
- * @param {Set<number>} options.closeConfirmedWindowIds Windows that may close without another prompt
  */
-export function setupContextMenu(contextMenuOptions, { createWindow, confirmCloseWindow, confirmMultipleTabsAction, closeConfirmedWindowIds }) {
+export function setupContextMenu(contextMenuOptions, { createWindow, closeTabs, confirmMultipleTabsAction }) {
   const faviconPromises = new Map()
   let configuredSearchEngines = parseSearchEngines(DEFAULT_SEARCH_ENGINES_SETTING)
   // Menus must not queue a settings read behind unrelated writes on slow storage.
@@ -303,7 +276,7 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
       all: 'Reload All Feeds'
     }
     const contextMenuTabLinks = contextMenuTabs.map(tab => {
-      const link = getTabShareLink(tab.route?.fullPath ?? getOpenTubeXRouteFromUrl(tab.url))
+      const link = getTabShareLink(tab.route.fullPath)
       const platformUrl = manager?.contextMenuPlatformLinks.get(tab.id)
       return link ?? (platformUrl ? { url: platformUrl, isYouTube: false } : null)
     })
@@ -322,16 +295,11 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
     const canMoveContextMenuTabsToNewWindow = contextMenuTab != null &&
       contextMenuTabs.length < contextMenuTabIds.length
     const canMoveContextMenuTabs = canMoveContextMenuTabsToNewWindow || moveTargets.length > 0
-    const contextMenuTabIndex = contextMenuTabIds.indexOf(contextMenuTab?.id)
     const selectedTabIndexes = contextMenuTabs
       .map(tab => contextMenuTabIds.indexOf(tab.id))
       .filter(index => index !== -1)
-    const firstSelectedTabIndex = selectedTabIndexes.length > 0
-      ? Math.min(...selectedTabIndexes)
-      : contextMenuTabIndex
-    const lastSelectedTabIndex = selectedTabIndexes.length > 0
-      ? Math.max(...selectedTabIndexes)
-      : contextMenuTabIndex
+    const firstSelectedTabIndex = Math.min(...selectedTabIndexes)
+    const lastSelectedTabIndex = Math.max(...selectedTabIndexes)
     const allSelectedTabsPinned = contextMenuTabs.every(tab => tab.isPinned === true)
     const selectedTabIdSet = new Set(contextMenuTabs.map(tab => tab.id))
     const canMoveContextMenuTabsTo = (toEnd) => {
@@ -370,7 +338,7 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
           .map(tab => tab.id)
       : []
     const hasSelectedUnloadedTab = contextMenuTabs.some(tab => tab.loadState === 'unloaded')
-    const hasSelectedLoadedTab = contextMenuTabs.some(tab => !['unloaded', 'unloading'].includes(tab.loadState))
+    const hasSelectedLoadedTab = contextMenuTabs.some(tab => tab.loadState !== 'unloaded')
     /**
      * Apply a bulk tab action as one renderer update instead of one per tab.
      * @param {() => void} run
@@ -381,24 +349,8 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
       })
     }
     const closeContextMenuTabs = async (tabIds) => {
-      if (!manager) return
-
       const existingTabIds = tabIds.filter(tabId => manager.tabs.has(tabId))
-      if (existingTabIds.length === 0) return
-
-      if (await manager.closingTabsClosesWindow(existingTabIds.length)) {
-        // The window or quit confirmation already covers these tabs
-        if (!await confirmCloseWindow(manager.browserWindow)) return
-      } else if (!await confirmMultipleTabsAction(manager, existingTabIds.length, 'close')) {
-        return
-      }
-
-      const hasRemainingTabs = await manager.closeTabs(existingTabIds)
-      if (!hasRemainingTabs) {
-        // confirmCloseWindow confirmed the quit if this became the last window
-        if (TabManager.getWindows().length === 1) closeConfirmedWindowIds.add(manager.browserWindow.id)
-        manager.browserWindow.close()
-      }
+      if (existingTabIds.length > 0) await closeTabs(manager, existingTabIds)
     }
 
     return [
@@ -411,8 +363,6 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
           : contextMenuLabel('Cancel Refresh'),
         visible: subscriptionFeedTab != null,
         click: () => {
-          if (!manager || !subscriptionFeedTab) return
-
           if (subscriptionFeedTab !== 'feeds' && subscriptionFeedTab !== 'platforms' && isSubscriptionAutoRefreshInProgress()) {
             requestSubscriptionAutoRefreshCancellation()
             return
@@ -431,9 +381,7 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
         visible: (isSubscriptionNewFeedTab || subscriptionFeedTab === 'feeds' || subscriptionFeedTab === 'platforms') &&
           manager?.contextMenuSubscriptionFeedHasNewContent === true,
         click: () => {
-          if (!manager?.presentedTabId || !subscriptionFeedTab || subscriptionFeedTab === 'all') {
-            return
-          }
+          if (!manager.presentedTabId || subscriptionFeedTab === 'all') return
 
           manager.bridge.send(IpcChannels.SUBSCRIPTION_FEED_REQUEST_MARK_SEEN, {
             tabId: manager.presentedTabId,
@@ -500,8 +448,6 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
           : contextMenuLabel('Close Tab'),
         visible: contextMenuTab != null,
         click: async () => {
-          if (!manager || !contextMenuTab) return
-
           await closeContextMenuTabs(contextMenuTabs.map(tab => tab.id))
         }
       },
@@ -515,8 +461,6 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
           : contextMenuLabel('Duplicate Tab'),
         visible: contextMenuTab != null,
         click: () => {
-          if (!manager || !contextMenuTab) return
-
           runBatchedTabAction(() => {
             for (const tab of contextMenuTabs) manager.duplicateTab(tab.id)
           })
@@ -530,34 +474,18 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
             label: contextMenuLabel('To Beginning'),
             enabled: canMoveContextMenuTabsToBeginning,
             click: () => {
-              if (!manager || !contextMenuTab) return
-
-              if (isBulkTabAction) {
-                runBatchedTabAction(() => {
-                  for (const tab of [...contextMenuTabs].reverse()) {
-                    manager.moveTab(tab.id, 0)
-                  }
-                })
-              } else {
-                manager.moveTab(contextMenuTab.id, 0)
-              }
+              runBatchedTabAction(() => {
+                for (const tab of contextMenuTabs.toReversed()) manager.moveTab(tab.id, 0)
+              })
             }
           },
           {
             label: contextMenuLabel('To End'),
             enabled: canMoveContextMenuTabsToEnd,
             click: () => {
-              if (!manager || !contextMenuTab) return
-
-              if (isBulkTabAction) {
-                runBatchedTabAction(() => {
-                  for (const tab of contextMenuTabs) {
-                    manager.moveTab(tab.id, manager.tabs.size)
-                  }
-                })
-              } else {
-                manager.moveTab(contextMenuTab.id, manager.tabs.size)
-              }
+              runBatchedTabAction(() => {
+                for (const tab of contextMenuTabs) manager.moveTab(tab.id, manager.tabs.size)
+              })
             }
           }
         ]
@@ -613,9 +541,6 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
           ...moveTargets.map(({ windowId, label }) => ({
             label,
             click: async () => {
-              if (!contextMenuTab) {
-                return
-              }
               for (const tab of contextMenuTabs) {
                 await TabManager.moveTabToWindow(tab.id, windowId, manager)
               }
@@ -670,8 +595,6 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
         label: contextMenuLabel(copyContextMenuTabLinksLabel),
         visible: canCopyContextMenuTabLinks,
         click: () => {
-          if (!canCopyContextMenuTabLinks) return
-
           clipboard.writeText(contextMenuTabLinks.map(link => link.url).join('\n'))
         }
       },
@@ -685,8 +608,6 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
           : isBulkTabAction ? 'Pin Tabs' : 'Pin Tab'),
         visible: contextMenuTab != null,
         click: () => {
-          if (!manager || !contextMenuTab) return
-
           runBatchedTabAction(() => {
             for (const tab of contextMenuTabs) {
               manager.setTabPinned(tab.id, !allSelectedTabsPinned)
@@ -711,8 +632,6 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
           type: 'radio',
           checked: selectedTabColor === color,
           click: () => {
-            if (!manager || !contextMenuTab) return
-
             runBatchedTabAction(() => {
               for (const tab of contextMenuTabs) manager.setTabColor(tab.id, color)
             })
@@ -762,8 +681,6 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
         label: contextMenuLabel(isBulkTabAction ? 'Reload Tabs' : 'Reload Tab'),
         visible: contextMenuTab != null,
         click: () => {
-          if (!manager || !contextMenuTab) return
-
           for (const tab of contextMenuTabs) manager.requestReload(tab.id)
         }
       },
@@ -771,8 +688,6 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
         label: contextMenuLabel('Load Tabs'),
         visible: contextMenuTab != null && isBulkTabAction && hasSelectedUnloadedTab,
         click: async () => {
-          if (!manager || !contextMenuTab) return
-
           const tabIds = contextMenuTabs
             .filter(tab => tab.loadState === 'unloaded')
             .map(tab => tab.id)
@@ -796,15 +711,13 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
           )
         ),
         click: async () => {
-          if (!manager || !contextMenuTab) return
-
           if (!isBulkTabAction && isContextMenuTabUnloaded) {
             manager.loadTab(contextMenuTab.id)
             return
           }
 
           const tabIds = contextMenuTabs
-            .filter(tab => !['unloaded', 'unloading'].includes(tab.loadState))
+            .filter(tab => tab.loadState !== 'unloaded')
             .map(tab => tab.id)
           if (!await confirmMultipleTabsAction(manager, tabIds.length, 'unload')) return
 
@@ -882,21 +795,10 @@ export function setupContextMenu(contextMenuOptions, { createWindow, confirmClos
         canSelectAll: rawParameters.editFlags?.canSelectAll === true
       }
     }
-    const defaultActions = createDefaultContextMenuActions(parameters, webContents)
-    const defaultItems = [
-      defaultActions.cut(),
-      defaultActions.copy(),
-      defaultActions.paste(),
-      defaultActions.separator(),
-      defaultActions.saveImageAs(),
-      defaultActions.copyImage(),
-      defaultActions.copyImageAddress(),
-      defaultActions.separator()
-    ]
     const items = [
-      ...contextMenuOptions.prepend(defaultActions, parameters, webContents),
-      ...defaultItems,
-      ...await contextMenuOptions.append(defaultActions, parameters, webContents)
+      ...contextMenuOptions.prepend(parameters, webContents),
+      ...createDefaultContextMenuItems(parameters, webContents),
+      ...await contextMenuOptions.append(parameters, webContents)
     ]
     const actions = new Map()
     const serializedItems = serializeContextMenuItems(items, actions)

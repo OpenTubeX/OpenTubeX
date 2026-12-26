@@ -35,8 +35,8 @@ export class CaptionTiming extends shaka.ui.Element {
     const back = { button: document.createElement('button'), label: document.createElement('span') }
     back.button.type = 'button'
     back.button.classList.add('shaka-back-to-overflow-button')
+    // eslint-disable-next-line no-new
     new shaka.ui.Icon(back.button, shaka.ui.Enums.MaterialDesignSVGIcons.BACK)
-      .getSvgElement().setAttribute('aria-hidden', 'true')
     back.button.appendChild(back.label)
     this.backButton_ = back.button
     this.backLabel_ = back.label
@@ -135,12 +135,11 @@ export class CaptionTiming extends shaka.ui.Element {
       this.updateOffset_()
       if (keyboard) this.input_.focus({ preventScroll: true })
     })
-    this.eventManager.listen(events, 'localeChanged', () => this.updateStrings_())
     this.eventManager.listen(events, 'captionTimingChanged', () => {
       if (document.activeElement === this.input_) this.updateReset_()
       else this.updateOffset_()
     })
-    this.updateStrings_()
+    this.updateLocalizedStrings()
     this.updateOffset_()
   }
 
@@ -173,7 +172,8 @@ export class CaptionTiming extends shaka.ui.Element {
     this.resetButton_.disabled = this.timing_.getOffset() === 0
   }
 
-  updateStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     const title = i18n.global.t('Video.Player.Caption Timing.Caption Timing')
     this.actionLabel_.textContent = i18n.global.t('Video.Player.Caption Timing.Adjust Timing')
     this.backLabel_.textContent = title

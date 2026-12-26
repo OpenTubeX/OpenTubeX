@@ -1,12 +1,12 @@
 <template>
   <section
-    class="accountManagement settingsCard"
+    class="accountManagement syncCard settingsCard"
     :aria-labelledby="headingId"
   >
     <div class="managementHeader">
-      <div class="managementTitle">
+      <div class="syncCardTitle">
         <span
-          class="managementIcon"
+          class="syncCardIcon"
           aria-hidden="true"
         >
           <FtIcon :icon="['fas', 'devices']" />
@@ -40,7 +40,7 @@
     </p>
     <ul
       v-else
-      class="sessionList"
+      class="syncCardList"
     >
       <li
         v-for="session in sessions"
@@ -69,7 +69,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'display']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Operating System') }}
               </dt>
@@ -79,7 +78,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'calendar-days']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Session Created') }}
               </dt>
@@ -89,7 +87,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'clock']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Last Active') }}
               </dt>
@@ -104,7 +101,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'clock-rotate-left']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Session Expires') }}
               </dt>
@@ -236,20 +232,18 @@ import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 
 import { useRelativeTimeClock } from '../../../composables/useRelativeTimeClock'
-import { formatDateTime } from '../../../helpers/dateFormat'
-import {
-  SyncServerClient,
-  isSessionExpiredError,
-} from '../../../helpers/sync-server'
+import { formatMediumDateTime } from '../../../helpers/dateFormat'
+import { SyncServerClient } from '../../../helpers/sync-server'
+import { isSessionExpiredError } from '../../../helpers/sync-server-errors'
 import {
   decryptSyncServerDeviceInfo,
   getSyncServerDeviceIcon,
   encryptSyncServerDeviceInfo,
-  getCurrentSyncServerSystemInfo,
+  getCurrentSyncServerDeviceInfo,
   isValidSyncServerDeviceId,
-  isValidSyncServerDeviceName,
   orderSyncServerAccountSessions,
 } from '../../../helpers/sync-server-sessions'
+import { isValidSyncServerDeviceName } from '../../../helpers/sync-server-protocol'
 import { getRelativeTimeFromDate, showToast } from '../../../helpers/utils'
 import store from '../../../store/index'
 
@@ -299,14 +293,7 @@ function client(token = props.token) {
 }
 
 function dateLabel(timestamp) {
-  return formatDateTime(
-    timestamp,
-    locale.value,
-    dateFormat.value,
-    { dateStyle: 'medium' },
-    { timeStyle: 'medium' },
-    timeFormat.value
-  )
+  return formatMediumDateTime(timestamp, locale.value, dateFormat.value, timeFormat.value, 'medium')
 }
 
 function relativeDateLabel(timestamp) {
@@ -352,7 +339,7 @@ async function loadSessions(token = props.token) {
     const response = await requestClient.getAccountSessions()
     if (!response || !Array.isArray(response.sessions)) throw new Error()
     emit('password-login-changed', response.password_login === true)
-    const currentSystemInfo = await getCurrentSyncServerSystemInfo()
+    const { name, ...currentSystemInfo } = await getCurrentSyncServerDeviceInfo()
     const devices = {}
     sessions.value = orderSyncServerAccountSessions(await Promise.all(response.sessions.map(async session => {
       if (!session || typeof session.id !== 'string' ||
@@ -425,8 +412,7 @@ function openRenamePrompt(session) {
   renamedDeviceName.value = session.deviceInfo.name
 }
 
-function closeRenamePrompt(value) {
-  if (actionBusy.value && value !== null) return
+function closeRenamePrompt() {
   sessionToRename.value = null
   renamedDeviceName.value = ''
   promptError.value = ''
@@ -479,8 +465,7 @@ function openRevokePrompt(session) {
   sessionToRevoke.value = session
 }
 
-function closeRevokePrompt(value) {
-  if (actionBusy.value && value !== null) return
+function closeRevokePrompt() {
   sessionToRevoke.value = null
   promptError.value = ''
 }
@@ -566,4 +551,5 @@ defineExpose({ loadSessions })
 onMounted(loadSessions)
 </script>
 
+<style scoped src="./syncCard.css" />
 <style scoped src="./SyncAccountManagement.css" />

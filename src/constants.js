@@ -69,7 +69,6 @@ const IpcChannels = {
   NOTIFICATION_RECORD: 'notification-record',
   VIDEO_METADATA_CACHE_UPDATE: 'video-metadata-cache-update',
   VIDEO_METADATA_CACHE_RECORD_ORIGINAL_TITLES: 'video-metadata-cache-record-original-titles',
-  VIDEO_METADATA_CACHE_GET_SIZE: 'video-metadata-cache-get-size',
   VIDEO_METADATA_CACHE_CLEAR: 'video-metadata-cache-clear',
   VIDEO_METADATA_CACHE_CLEARED: 'video-metadata-cache-cleared',
   REMOVED_VIDEOS_CLAIM: 'removed-videos-claim',
@@ -102,7 +101,6 @@ const IpcChannels = {
   TABS_CLOSE: 'tabs-close',
   TABS_CLOSE_MULTIPLE: 'tabs-close-multiple',
   TABS_ACTIVATE: 'tabs-activate',
-  TABS_DUPLICATE: 'tabs-duplicate',
   TABS_MOVE: 'tabs-move',
   TABS_REORDER: 'tabs-reorder',
   TABS_SET_PINNED: 'tabs-set-pinned',
@@ -679,14 +677,11 @@ function filterEditableKeyboardShortcutOverrides(defaults, overrides, path = [])
  * @returns {object | string}
  */
 function mergeKeyboardShortcutOverrides(defaults, overrides) {
-  if (typeof defaults === 'string') {
-    return typeof overrides === 'string' ? overrides : defaults
-  }
+  if (typeof defaults === 'string') return overrides ?? defaults
 
-  const overrideDictionary = overrides && typeof overrides === 'object' ? overrides : {}
   return Object.fromEntries(Object.entries(defaults).map(([key, value]) => [
     key,
-    mergeKeyboardShortcutOverrides(value, overrideDictionary[key])
+    mergeKeyboardShortcutOverrides(value, overrides?.[key])
   ]))
 }
 
@@ -817,18 +812,8 @@ const MAIN_PROFILE_ID = 'allChannels'
 const DEFAULT_LANDING_PAGE = 'home'
 const LEGACY_DEFAULT_LANDING_PAGE = 'subscriptions'
 
-function resolveLandingPage(landingPage, availablePages = null) {
-  if (typeof availablePages === 'boolean') {
-    return availablePages && landingPage === DEFAULT_LANDING_PAGE
-      ? LEGACY_DEFAULT_LANDING_PAGE
-      : landingPage
-  }
-
-  if (!Array.isArray(availablePages) || availablePages.includes(landingPage)) {
-    return landingPage
-  }
-
-  return availablePages[0] ?? LEGACY_DEFAULT_LANDING_PAGE
+function resolveLandingPage(landingPage, availablePages) {
+  return availablePages.includes(landingPage) ? landingPage : availablePages[0] ?? LEGACY_DEFAULT_LANDING_PAGE
 }
 
 // Profile colors that follow the selected theme color instead of a fixed value

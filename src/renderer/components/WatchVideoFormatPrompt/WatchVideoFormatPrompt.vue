@@ -53,7 +53,6 @@
               v-if="engine.value === playbackEngineSelection"
               class="engineOptionCheck"
               :icon="['fas', 'check']"
-              aria-hidden="true"
             />
             {{ engine.label }}
           </button>

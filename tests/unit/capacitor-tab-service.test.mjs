@@ -161,7 +161,7 @@ test('rolls back a selection whose tab fails to mount and keeps the failure', as
   const present = navigation.requestPresentation
   navigation.requestPresentation = async (tabId, revision) => {
     if (tabId !== 'tab-b') return present(tabId, revision)
-    service.markTabMountFailed('tab-b', store.getters.getTabById('tab-b').mountRevision)
+    service.settleTabMount('tab-b', store.getters.getTabById('tab-b').mountRevision, false)
     return false
   }
 
@@ -298,7 +298,7 @@ test('applied sessions keep unchanged pages mounted, load the others once select
     assert.ok(tab.syncedNavigationRevision > syncedNavigationRevision)
     assert.ok(tab.mountRevision > mountRevision);
     ({ syncedNavigationRevision, mountRevision } = tab)
-    service.markTabMounted('tab-a', mountRevision)
+    service.settleTabMount('tab-a', mountRevision, true)
   }
 })
 
@@ -384,7 +384,7 @@ test('mobile incognito tabs stay out of saved, synced and closed tabs', async t 
 
   // Another device's session neither closes the incognito tab, leaves it, nor remounts its page
   const { mountRevision } = store.getters.getTabById(incognitoId)
-  service.markTabMounted(incognitoId, mountRevision)
+  service.settleTabMount(incognitoId, mountRevision, true)
   assert.equal(store.getters.getTabById(incognitoId).loadState, 'loaded')
   assert.equal(await service.applySyncSessions([{
     activeTabId: 'tab-b',

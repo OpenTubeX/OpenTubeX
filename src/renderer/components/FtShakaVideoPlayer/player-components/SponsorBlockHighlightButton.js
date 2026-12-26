@@ -1,4 +1,5 @@
 import shaka from 'shaka-player'
+import { watch } from 'vue'
 
 import { PlayerIcons, SPONSORBLOCK_ICON_VIEWBOX } from '../../../../constants'
 import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
@@ -6,18 +7,20 @@ import i18n from '../../../i18n/index'
 
 export class SponsorBlockHighlightButton extends shaka.ui.Element {
   /**
-   * @param {EventTarget} events
+   * @param {import('vue').Ref<{ visible: boolean, labelVisible: boolean, shortcutAvailable: boolean }>} state
+   * @param {() => void} skipToHighlight
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
-   * @param {{ visible: boolean, labelVisible: boolean, shortcutAvailable: boolean } | null} initialState
-   *   state already announced to earlier buttons, which is only dispatched again when it changes
    */
-  constructor(events, parent, controls, initialState) {
+  constructor(state, skipToHighlight, parent, controls) {
     super(parent, controls)
 
     /** @private */
+    this.state_ = state
+
+    /** @private */
     this.button_ = document.createElement('button')
-    this.button_.classList.add('ft-shaka-highlight-button', 'shaka-tooltip', 'shaka-hidden')
+    this.button_.classList.add('ft-shaka-highlight-button', 'shaka-tooltip')
 
     // eslint-disable-next-line no-new
     new shaka.ui.Icon(this.button_, {
@@ -31,56 +34,28 @@ export class SponsorBlockHighlightButton extends shaka.ui.Element {
     this.button_.appendChild(this.nameSpan_)
     this.parent.appendChild(this.button_)
 
+    this.eventManager.listen(this.button_, 'click', () => skipToHighlight())
     /** @private */
-    this.shortcutAvailable_ = true
+    this.stopStateWatch_ = watch(state, () => this.updateLocalizedStrings())
 
-    this.eventManager.listen(this.button_, 'click', () => {
-      events.dispatchEvent(new CustomEvent('skipToSponsorBlockHighlight'))
-    })
-
-    this.eventManager.listen(events, 'sponsorBlockHighlightStateChanged', (/** @type {CustomEvent} */ event) => {
-      this.updateVisibility_(event.detail)
-    })
-
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
-    this.updateLocalisedStrings_()
-
-    if (initialState) {
-      this.updateVisibility_(initialState)
-    }
+    this.updateLocalizedStrings()
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  release() {
+    this.stopStateWatch_()
+    super.release()
+  }
+
+  /** @override */
+  updateLocalizedStrings() {
+    const { visible, labelVisible, shortcutAvailable } = this.state_.value
     const name = i18n.global.t('Video.Player.SponsorBlock.SkipToHighlight')
-    const label = this.shortcutAvailable_
+
+    this.nameSpan_.textContent = shortcutAvailable
       ? addKeyboardShortcutToActionTitle(name, i18n.global.t('Keys.enter'))
       : name
-    const tooltipLabel = name.replace(/\?$/, '')
-
-    this.nameSpan_.textContent = label
-    this.button_.ariaLabel = tooltipLabel
-  }
-
-  /**
-   * @private
-   * @param {{ visible: boolean, labelVisible: boolean, shortcutAvailable: boolean }} state
-   */
-  updateVisibility_(state) {
-    if (state.shortcutAvailable !== this.shortcutAvailable_) {
-      this.shortcutAvailable_ = state.shortcutAvailable
-      this.updateLocalisedStrings_()
-    }
-
-    this.button_.classList.toggle('ft-shaka-highlight-button-collapsed', !state.labelVisible)
-
-    if (state.visible) {
-      this.button_.classList.remove('shaka-hidden')
-    } else {
-      this.button_.classList.add('shaka-hidden')
-    }
+    this.button_.ariaLabel = name.replace(/\?$/, '')
+    this.button_.classList.toggle('ft-shaka-highlight-button-collapsed', !labelVisible)
+    this.button_.classList.toggle('shaka-hidden', !visible)
   }
 }

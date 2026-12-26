@@ -153,14 +153,14 @@ test('reports when a cached source stops being safely reusable', () => {
     subtitlesIncluded: true
   })
 
-  assert.equal(cache.getUsableUntil('video', 'settings', true), now + 180000)
+  assert.equal(cache.getUsableUntil('video', 'settings'), now + 180000)
   now += 180000
-  assert.equal(cache.getUsableUntil('video', 'settings', true), null)
+  assert.equal(cache.getUsableUntil('video', 'settings'), null)
 })
 
 test('reports when a preloaded source is evicted', () => {
   const cache = new YtDlpPlaybackSourceCache({ maxEntries: 1, now: () => 0 })
-  cache.set('playlist-video', 'settings', source(new Date(1000000)))
+  cache.set('playlist-video', 'settings', { ...source(new Date(1000000)), subtitlesIncluded: true })
   assert.equal(cache.getUsableUntil('playlist-video', 'settings'), 880000)
 
   cache.set('other-video', 'settings', source(new Date(1000000)))

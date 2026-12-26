@@ -11,9 +11,6 @@ import { useVoiceOverTranslation } from './useVoiceOverTranslation'
  * }} options
  */
 export function useVoiceOver({ props, t, video, isLive, playerAudioOutput }) {
-  const useVoiceOverTranslationSetting = computed(() => {
-    return store.getters.getUseVoiceOverTranslation
-  })
   const voiceOverTranslationLanguage = computed(() => {
     const language = store.getters.getVoiceOverTranslationLanguage
     return ['ru', 'en', 'kk'].includes(language) ? language : 'en'
@@ -28,7 +25,7 @@ export function useVoiceOver({ props, t, video, isLive, playerAudioOutput }) {
   })
   const voiceOverTranslationAvailable = computed(() => {
     return !props.offline && supportsVoiceOverTranslation &&
-      useVoiceOverTranslationSetting.value &&
+      store.getters.getUseVoiceOverTranslation &&
       props.videoId !== '' &&
       !isLive.value
   })

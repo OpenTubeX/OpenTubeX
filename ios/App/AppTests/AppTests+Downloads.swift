@@ -325,15 +325,6 @@ extension AppTests {
         XCTAssertEqual(getenv("SSL_CERT_FILE").map { String(cString: $0) }, certificates.path)
     }
 
-    func testYtDlpUpdateReportsBundledVersion() async throws {
-        try await openApplication()
-        let versions = try await webView.callPageScript("return [(await Capacitor.Plugins.YtDlp.info()).ytDlp.version, (await Capacitor.Plugins.YtDlp.update({binary:'yt-dlp'})).version]",
-                                                            arguments: [:]) as? [String]
-        XCTAssertEqual(versions?.count, 2)
-        XCTAssertFalse(versions?.first?.isEmpty ?? true)
-        XCTAssertEqual(versions?.first, versions?.last)
-    }
-
     func testIOSDownloadTemplatesAndFFmpegConversion() async throws {
         try await openApplication()
         let enabled = try await evaluate("testStore.getters.getEnableDownloads") as? Bool ?? false
@@ -349,9 +340,10 @@ extension AppTests {
         _ = try await evaluate("document.querySelector('.settingsMenu button[data-section=download]').click(); true")
         try await wait("Array.from(document.querySelectorAll('.section[data-section=download] button')).some(button=>button.textContent.includes('Manage download templates'))")
         _ = try await evaluate("Array.from(document.querySelectorAll('.section[data-section=download] button')).find(button=>button.textContent.includes('Manage download templates')).click(); true")
-        try await wait("!!document.querySelector('.templateManagerHeader select')")
-        let options = try await evaluate("Array.from(document.querySelector('.templateManagerHeader select').options).map(option=>option.textContent).join(' ')") as? String
-        XCTAssertTrue(options?.contains("MP3") == true)
+        try await wait("!!document.querySelector('.templateManagerHeader .select-text')")
+        _ = try await evaluate("document.querySelector('.templateManagerHeader .select-text').click(); true")
+        try await wait("Array.from(document.querySelectorAll('[role=option]')).some(option=>option.textContent.includes('MP3'))")
+        _ = try await evaluate("document.querySelector('.templateManagerHeader .select-text').click(); true")
         _ = try await evaluate("testRouter.push('/'); true")
 
         let media = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "fixture", withExtension: "m4a"))

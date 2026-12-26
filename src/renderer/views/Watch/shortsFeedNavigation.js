@@ -2,10 +2,16 @@
 import { markRaw, nextTick, reactive } from 'vue'
 import { applyAnimationSpeed } from '../../helpers/animationSpeed.js'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion.js'
+import { isContainedBoundaryEvent } from '../../helpers/scrollSpeed.js'
 
 const EXPANDED_PLAYER_SELECTOR = '.ftVideoPlayer:is(.fullWindow, :fullscreen)'
 // The channel's settings scroll on their own. They only sit in the viewport in fullscreen.
 const CHANNEL_SETTINGS_SELECTOR = '.profileDropdown'
+const PANEL_SELECTOR = `.shortsCommentsPanel, .shortsAuxPanel, ${CHANNEL_SETTINGS_SELECTOR}`
+// Unlike menus, the control bar passes on the wheel. Quick playback speeds that
+// overflow keep it themselves.
+const WHEEL_PANEL_SELECTOR = `${PANEL_SELECTOR}, ` +
+  '.shaka-no-propagation:not(.shaka-bottom-controls, .shaka-controls-button-panel *)'
 
 /**
  * Closed menus stay in the document without a layout box.
@@ -195,7 +201,7 @@ export function createShortsFeedNavigation({
   /** @param {Event} event */
   function isPanelEvent(event) {
     return Boolean(/** @type {Element | null} */ (event.target)?.closest?.(
-      `.shortsCommentsPanel, .shortsAuxPanel, .shaka-no-propagation, ${CHANNEL_SETTINGS_SELECTOR}`
+      `${PANEL_SELECTOR}, .shaka-no-propagation`
     ))
   }
 
@@ -214,7 +220,15 @@ export function createShortsFeedNavigation({
 
   /** @param {WheelEvent} event */
   function handleWheel(event) {
-    if (!isActive() || isPanelEvent(event) || isNestedScroll(event) || Math.abs(event.deltaY) < 20) {
+    const target = /** @type {Element | null} */ (event.target)
+    if (
+      !isActive() ||
+      // Something already used it, such as the player to change the playback speed.
+      (event.defaultPrevented && !isContainedBoundaryEvent(event)) ||
+      target?.closest?.(WHEEL_PANEL_SELECTOR) ||
+      isNestedScroll(event) ||
+      Math.abs(event.deltaY) < 20
+    ) {
       return
     }
 

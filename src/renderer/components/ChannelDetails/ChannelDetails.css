@@ -57,8 +57,9 @@
   object-fit: cover;
 }
 
-.ft-icon.thumbnail {
+.thumbnailContainer .ft-icon.thumbnail {
   font-size: 100px;
+  color: inherit;
 }
 
 .thumbnail :deep(.ft-icon__glyph) {
@@ -170,15 +171,8 @@
 }
 
 .tab {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  box-sizing: border-box;
   flex: none;
-  gap: 6px;
-  padding-block: 15px;
-  padding-inline: 15px;
+  padding: 15px;
   font-size: 15px;
   cursor: pointer;
   align-self: flex-end;
@@ -235,7 +229,7 @@
 }
 
 /* Outrank the primary color of tab icons; this one belongs to the label. */
-.tabsContent > .tab.moreTab > .moreTabIcon {
+.tabsContent[role='tablist'] > .tab.moreTab > .moreTabIcon {
   color: inherit;
 }
 
@@ -286,13 +280,6 @@
     --material-tab-font-size: 0.9em;
     --material-tab-padding-inline: 12px;
     --material-tab-min-height: 48px;
-  }
-
-  .tab {
-    min-block-size: 48px;
-    padding-block: 4px;
-    padding-inline: 12px;
-    font-size: 0.9em;
   }
 }
 

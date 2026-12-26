@@ -48,10 +48,9 @@ test('getGoogleVideoStreamKey matches identical encodes across mirrors and expir
   assert.equal(getGoogleVideoStreamKey('https://rr1---sn-a.googlevideo.com/videoplayback?id=abc&itag=248'), null)
 })
 
-test('parseByteRange reads query parameters and Range headers', () => {
+test('parseByteRange reads the range query parameter', () => {
   assert.deepEqual(parseByteRange('https://rr1---sn-a.googlevideo.com/videoplayback?range=0-699'), { start: 0, end: 699 })
   assert.deepEqual(parseByteRange('https://rr1---sn-a.googlevideo.com/videoplayback?range=131602-'), { start: 131602, end: null })
-  assert.deepEqual(parseByteRange('https://rr1---sn-a.googlevideo.com/videoplayback', { Range: 'bytes=700-2207' }), { start: 700, end: 2207 })
   assert.equal(parseByteRange('https://rr1---sn-a.googlevideo.com/videoplayback'), null)
 })
 

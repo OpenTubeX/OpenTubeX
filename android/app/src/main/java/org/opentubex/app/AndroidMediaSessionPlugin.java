@@ -148,9 +148,6 @@ public class AndroidMediaSessionPlugin extends Plugin {
     }
 
     static void emitAction(String action, Double seekTime, Double seekOffset) {
-        if (!AndroidMediaActions.isSupported(action)) {
-            return;
-        }
         AndroidMediaSessionPlugin plugin = activePlugin.get();
         if (plugin == null) {
             return;

@@ -38,12 +38,8 @@ export function getEarliestYtDlpFormatExpiry(formats) {
  * @returns {number} the expiry in seconds since the epoch, or NaN when the URL has none
  */
 function getYtDlpUrlExpiry(value) {
-  let url
-  try {
-    url = new URL(value)
-  } catch {
-    return NaN
-  }
+  const url = URL.parse(value)
+  if (!url) return NaN
   const queryExpiry = parseInt(url.searchParams.get('expire'))
   if (Number.isFinite(queryExpiry)) return queryExpiry
   const pathExpiry = parseInt(url.pathname.match(/\/expire\/(\d+)(?:\/|$)/)?.[1])
@@ -161,16 +157,15 @@ export class YtDlpPlaybackSourceCache {
   }
 
   /**
-   * Returns when a cached source stops being safely reusable without changing
-   * its LRU position.
+   * Returns when a cached source with subtitles stops being safely reusable
+   * without changing its LRU position.
    * @param {string} videoId
    * @param {string} cacheKey
-   * @param {boolean} [requireSubtitles]
    * @returns {number | null}
    */
-  getUsableUntil(videoId, cacheKey, requireSubtitles = false) {
+  getUsableUntil(videoId, cacheKey) {
     const entry = this.getUsableEntry(videoId, cacheKey)
-    if (entry === null || (requireSubtitles && !entry.source.subtitlesIncluded)) return null
+    if (!entry?.source.subtitlesIncluded) return null
 
     return entry.source.expiryDate.getTime() - this.expiryMarginMs
   }
@@ -184,17 +179,8 @@ export class YtDlpPlaybackSourceCache {
    */
   getUsableEntry(videoId, cacheKey) {
     const entry = this.sources.get(videoId)
-    const expiryTime = entry?.source.expiryDate instanceof Date
-      ? entry.source.expiryDate.getTime()
-      : NaN
 
-    if (
-      entry === undefined ||
-      entry.cacheKey !== cacheKey ||
-      entry.source.incomplete ||
-      !Number.isFinite(expiryTime) ||
-      this.now() >= expiryTime - this.expiryMarginMs
-    ) {
+    if (entry?.cacheKey !== cacheKey || !isYtDlpPlaybackSourceCacheable(entry.source, this.now(), this.expiryMarginMs)) {
       this.sources.delete(videoId)
       return null
     }

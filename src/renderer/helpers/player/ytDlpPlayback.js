@@ -18,8 +18,8 @@ import { appFetch } from '../appFetch'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from './hlsManifest'
 
-/** @typedef {import('../../../main/ytDlp').YtDlpPlaybackFormat} YtDlpPlaybackFormat */
-/** @typedef {import('../../../main/ytDlp').YtDlpPlaybackInfo} YtDlpPlaybackInfo */
+/** @typedef {import('../../../main/ytDlpPlayback').YtDlpPlaybackFormat} YtDlpPlaybackFormat */
+/** @typedef {import('../../../main/ytDlpPlayback').YtDlpPlaybackInfo} YtDlpPlaybackInfo */
 
 /**
  * @typedef {object} YtDlpPlaybackSource
@@ -43,8 +43,8 @@ import { probeHlsManifest as probeYtDlpHlsManifest, probeVrHlsManifest } from '.
  * @property {string | null} [separateAudioUrl] audio supplied separately from an external video file
  * @property {number | null} duration
  * @property {string | null} storyboardSrc
- * @property {import('../../../main/ytDlp').YtDlpPlaybackCaption[]} captions
- * @property {import('../../../main/ytDlp').YtDlpPlaybackCaption[]} captionTranslations
+ * @property {import('../../../main/ytDlpPlayback').YtDlpPlaybackCaption[]} captions
+ * @property {import('../../../main/ytDlpPlayback').YtDlpPlaybackCaption[]} captionTranslations
  * @property {boolean} subtitlesIncluded whether yt-dlp checked for automatic subtitles
  * @property {string | null} version the yt-dlp version that extracted the streams
  * @property {boolean} [rateLimitFallback] whether YouTube rate-limited yt-dlp's default clients, so fallback clients with lower quality provided the streams
@@ -85,38 +85,34 @@ export function onYtDlpPlaybackSourceCacheChange(listener) {
 }
 
 /**
+ * @param {string[]} videoIds
+ * @param {string} effectiveCacheKey
+ * @param {string[]} [missing] collects the videos without a cached source, which otherwise end the search
+ * @returns {number | null}
+ */
+function getCachedSourcesUsableUntil(videoIds, effectiveCacheKey, missing) {
+  if (videoIds.length === 0) return null
+
+  let usableUntil = Infinity
+  for (const videoId of new Set(videoIds)) {
+    const sourceUsableUntil = playbackSourceCache.getUsableUntil(videoId, effectiveCacheKey)
+    if (sourceUsableUntil !== null) usableUntil = Math.min(usableUntil, sourceUsableUntil)
+    else if (missing) missing.push(videoId)
+    else return null
+  }
+  return usableUntil
+}
+
+/**
  * Returns the earliest time at which any requested source stops being safely
- * reusable, or null when at least one source is not cached.
+ * reusable, or null when at least one source is not cached with its subtitles.
  * @param {string[]} videoIds
  * @param {string} cacheKey
  * @param {boolean} useAuthentication
- * @param {boolean} [requireSubtitles]
  * @returns {number | null}
  */
-export function getYtDlpPlaybackSourcesUsableUntil(
-  videoIds,
-  cacheKey,
-  useAuthentication,
-  requireSubtitles = true
-) {
-  const uniqueVideoIds = [...new Set(videoIds)]
-  if (uniqueVideoIds.length === 0) return null
-
-  const effectiveCacheKey = effectivePlaybackSourceCacheKey(cacheKey, useAuthentication)
-  let usableUntil = Infinity
-
-  for (const videoId of uniqueVideoIds) {
-    const sourceUsableUntil = playbackSourceCache.getUsableUntil(
-      videoId,
-      effectiveCacheKey,
-      requireSubtitles
-    )
-    if (sourceUsableUntil === null) return null
-
-    usableUntil = Math.min(usableUntil, sourceUsableUntil)
-  }
-
-  return usableUntil
+export function getYtDlpPlaybackSourcesUsableUntil(videoIds, cacheKey, useAuthentication) {
+  return getCachedSourcesUsableUntil(videoIds, effectivePlaybackSourceCacheKey(cacheKey, useAuthentication))
 }
 
 /**
@@ -125,42 +121,17 @@ export function getYtDlpPlaybackSourcesUsableUntil(
  * @param {string[]} videoIds
  * @param {string} cacheKey
  * @param {boolean} useAuthentication
- * @param {boolean} [requireSubtitles]
  * @returns {Promise<number | null>}
  */
-export async function getStoredYtDlpPlaybackSourcesUsableUntil(
-  videoIds,
-  cacheKey,
-  useAuthentication,
-  requireSubtitles = true
-) {
-  const uniqueVideoIds = [...new Set(videoIds)]
-  if (uniqueVideoIds.length === 0) return null
-
+export async function getStoredYtDlpPlaybackSourcesUsableUntil(videoIds, cacheKey, useAuthentication) {
   const effectiveCacheKey = effectivePlaybackSourceCacheKey(cacheKey, useAuthentication)
-  let usableUntil = Infinity
-  const storedVideoIds = []
-
-  for (const videoId of uniqueVideoIds) {
-    const sourceUsableUntil = playbackSourceCache.getUsableUntil(
-      videoId,
-      effectiveCacheKey,
-      requireSubtitles
-    )
-    if (sourceUsableUntil === null) {
-      storedVideoIds.push(videoId)
-    } else {
-      usableUntil = Math.min(usableUntil, sourceUsableUntil)
-    }
-  }
-  if (storedVideoIds.length === 0) return usableUntil
+  /** @type {string[]} */
+  const missing = []
+  const usableUntil = getCachedSourcesUsableUntil(videoIds, effectiveCacheKey, missing)
+  if (missing.length === 0) return usableUntil
 
   try {
-    const storedUsableUntil = await ytDlp.ytDlpPlaybackCacheUsableUntil(
-      storedVideoIds,
-      effectiveCacheKey,
-      requireSubtitles
-    )
+    const storedUsableUntil = await ytDlp.ytDlpPlaybackCacheUsableUntil(missing, effectiveCacheKey, true)
     return Number.isFinite(storedUsableUntil) ? Math.min(usableUntil, storedUsableUntil) : null
   } catch (error) {
     console.warn('Could not read the persistent yt-dlp playback cache', error)
@@ -589,7 +560,7 @@ async function getExternalYtDlpPlaybackSourceFromInfo(info, liveManifestRequest,
   const adaptiveFormats = preferredHttpFormats.filter(format => isVideoFormat(format) !== isAudioFormat(format))
   const localFormats = getCompatibleAdaptiveFormats(await convertAdaptiveFormats(adaptiveFormats, info.duration))
   if (localFormats.some(format => format.has_video) && localFormats.some(format => format.has_audio)) {
-    const manifest = await createDashManifest({ adaptive_formats: localFormats })
+    const manifest = await createDashManifest(localFormats)
     return makeSource({
       manifestSrc: `data:${MANIFEST_TYPE_DASH};charset=UTF-8,${encodeURIComponent(manifest)}`,
       manifestMimeType: MANIFEST_TYPE_DASH,
@@ -998,7 +969,6 @@ function convertYtDlpToLocalFormat(format, byteRanges, fallbackDuration) {
 function isSequencedFormat(format) {
   return format.url !== null &&
     isVideoFormat(format) !== isAudioFormat(format) &&
-    format.targetDuration !== null &&
     Number.isFinite(format.targetDuration) &&
     format.targetDuration > 0
 }
@@ -1017,7 +987,6 @@ function isLiveSegmentedFormat(format) {
 function isPostLiveDvrSegmentedFormat(format) {
   return format.protocol === 'http_dash_segments' &&
     isSequencedFormat(format) &&
-    format.fragmentCount !== null &&
     Number.isInteger(format.fragmentCount) &&
     format.fragmentCount > 0
 }
@@ -1254,15 +1223,7 @@ async function createLiveDashManifestSrc(formats) {
   }
 
   const manifest = toLiveDashManifest(
-    await createDashManifest(
-      { adaptive_formats: localFormats },
-      true,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      createPostLiveDvrActions(duration, head.sequenceNumber + 1)
-    ),
+    await createDashManifest(localFormats, createPostLiveDvrActions(duration, head.sequenceNumber + 1)),
     head,
     segmentDuration
   )
@@ -1437,29 +1398,35 @@ async function loadYtDlpPlaybackSource(
     }
 
     const isLive = info.isLive || info.liveStatus === 'is_live'
+    const common = {
+      legacyFormats: [],
+      incomplete: info.incomplete === true,
+      title: info.title,
+      isLive,
+      vrProjection: null,
+      duration: info.duration,
+      storyboardSrc: info.storyboardVtt === null
+        ? null
+        : `data:text/vtt;charset=utf-8,${encodeURIComponent(info.storyboardVtt)}`,
+      captions: info.captions ?? [],
+      captionTranslations: info.captionTranslations ?? [],
+      subtitlesIncluded: includeSubtitles,
+      version: info.version,
+      rateLimitFallback: info.rateLimitFallback === true,
+      mediaRequests: info.mediaRequests
+    }
 
     if (liveFromStart && isLive) {
       const live = await createLiveDashManifestSrc(info.formats)
       if (live !== null) {
         const source = {
+          ...common,
           manifestSrc: live.manifestSrc,
           manifestMimeType: MANIFEST_TYPE_DASH,
-          legacyFormats: [],
           expiryDate: getSourceExpiry(info, info.formats.filter(isLiveSegmentedFormat)),
-          incomplete: info.incomplete === true,
-          title: info.title,
-          isLive: true,
           // YouTube serves the earlier segments even when the stream's DVR is disabled
           isLiveDvrEnabled: true,
-          vrProjection: null,
-          duration: info.duration,
-          storyboardSrc: null,
-          captions: info.captions ?? [],
-          captionTranslations: info.captionTranslations ?? [],
-          subtitlesIncluded: includeSubtitles,
-          version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true,
-          mediaRequests: info.mediaRequests
+          storyboardSrc: null
         }
 
         if (deferIncompleteSource(source, live.localFormats)) continue
@@ -1486,34 +1453,13 @@ async function loadYtDlpPlaybackSource(
       const localFormats = await convertSequencedFormats(postLiveDvrFormats, duration)
 
       if (localFormats.some(format => format.has_video) && localFormats.some(format => format.has_audio)) {
-        const manifest = await createDashManifest(
-          { adaptive_formats: localFormats },
-          true,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          createPostLiveDvrActions(duration, fragmentCount)
-        )
+        const manifest = await createDashManifest(localFormats, createPostLiveDvrActions(duration, fragmentCount))
         const source = {
+          ...common,
           manifestSrc: `data:${MANIFEST_TYPE_DASH};charset=UTF-8,${encodeURIComponent(manifest)}`,
           manifestMimeType: MANIFEST_TYPE_DASH,
-          legacyFormats: [],
           expiryDate: getSourceExpiry(info, postLiveDvrFormats),
-          incomplete: info.incomplete === true,
-          title: info.title,
-          isLive: false,
-          vrProjection: null,
-          duration,
-          storyboardSrc: info.storyboardVtt === null
-            ? null
-            : `data:text/vtt;charset=utf-8,${encodeURIComponent(info.storyboardVtt)}`,
-          captions: info.captions ?? [],
-          captionTranslations: info.captionTranslations ?? [],
-          subtitlesIncluded: includeSubtitles,
-          version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true,
-          mediaRequests: info.mediaRequests
+          duration
         }
 
         if (deferIncompleteSource(source, localFormats)) continue
@@ -1539,28 +1485,17 @@ async function loadYtDlpPlaybackSource(
       const localFormats = getCompatibleAdaptiveFormats(await convertAdaptiveFormats(adaptiveFormats, info.duration, () => { adaptiveProbeTimedOut = true }))
 
       if (localFormats.some(format => format.has_video) && localFormats.some(format => format.has_audio)) {
-        const manifest = await createDashManifest({ adaptive_formats: localFormats })
+        const manifest = await createDashManifest(localFormats)
         const legacyFormats = await legacyFormatsPromise
 
         const source = {
+          ...common,
           manifestSrc: `data:${MANIFEST_TYPE_DASH};charset=UTF-8,${encodeURIComponent(manifest)}`,
           manifestMimeType: MANIFEST_TYPE_DASH,
           legacyFormats,
           expiryDate: getSourceExpiry(info, adaptiveFormats),
-          incomplete: info.incomplete === true || adaptiveProbeTimedOut || legacyProbeTimedOut,
-          title: info.title,
-          isLive: false,
-          vrProjection: needsPanorama ? 'MESH' : null,
-          duration: info.duration,
-          storyboardSrc: info.storyboardVtt === null
-            ? null
-            : `data:text/vtt;charset=utf-8,${encodeURIComponent(info.storyboardVtt)}`,
-          captions: info.captions ?? [],
-          captionTranslations: info.captionTranslations ?? [],
-          subtitlesIncluded: includeSubtitles,
-          version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true,
-          mediaRequests: info.mediaRequests
+          incomplete: common.incomplete || adaptiveProbeTimedOut || legacyProbeTimedOut,
+          vrProjection: needsPanorama ? 'MESH' : null
         }
 
         if (deferIncompleteSource(source, [...localFormats, ...legacyFormats]) && !usePanoramicHls) continue
@@ -1581,24 +1516,13 @@ async function loadYtDlpPlaybackSource(
         : await probeYtDlpHlsManifest(info.hlsManifestUrl) ? 'flat' : null
     if (hlsKind !== null) {
       const source = {
+        ...common,
         manifestSrc: info.hlsManifestUrl,
         manifestMimeType: MANIFEST_TYPE_HLS,
         legacyFormats: await legacyFormatsPromise,
         expiryDate: getSourceExpiry(info, info.formats.filter(format => format.url !== null)),
-        incomplete: info.incomplete === true || legacyProbeTimedOut,
-        title: info.title,
-        isLive,
-        vrProjection: usePanoramicHls && hlsKind === 'panorama' ? 'EQUIRECTANGULAR' : null,
-        duration: info.duration,
-        storyboardSrc: info.storyboardVtt === null
-          ? null
-          : `data:text/vtt;charset=utf-8,${encodeURIComponent(info.storyboardVtt)}`,
-        captions: info.captions ?? [],
-        captionTranslations: info.captionTranslations ?? [],
-        subtitlesIncluded: includeSubtitles,
-        version: info.version,
-        rateLimitFallback: info.rateLimitFallback === true,
-        mediaRequests: info.mediaRequests
+        incomplete: common.incomplete || legacyProbeTimedOut,
+        vrProjection: usePanoramicHls && hlsKind === 'panorama' ? 'EQUIRECTANGULAR' : null
       }
 
       // Web clients, including yt-dlp's authenticated defaults, can expose only
@@ -1626,24 +1550,13 @@ async function loadYtDlpPlaybackSource(
       const legacyFormats = await legacyFormatsPromise
       if (legacyFormats.length > 0) {
         const source = {
+          ...common,
           manifestSrc: null,
           manifestMimeType: MANIFEST_TYPE_DASH,
           legacyFormats,
           expiryDate: getSourceExpiry(info, legacyHttpFormats),
-          incomplete: info.incomplete === true || adaptiveProbeTimedOut || legacyProbeTimedOut,
-          title: info.title,
-          isLive: false,
-          vrProjection: needsPanorama ? 'MESH' : null,
-          duration: info.duration,
-          storyboardSrc: info.storyboardVtt === null
-            ? null
-            : `data:text/vtt;charset=utf-8,${encodeURIComponent(info.storyboardVtt)}`,
-          captions: info.captions ?? [],
-          captionTranslations: info.captionTranslations ?? [],
-          subtitlesIncluded: includeSubtitles,
-          version: info.version,
-          rateLimitFallback: info.rateLimitFallback === true,
-          mediaRequests: info.mediaRequests
+          incomplete: common.incomplete || adaptiveProbeTimedOut || legacyProbeTimedOut,
+          vrProjection: needsPanorama ? 'MESH' : null
         }
 
         if (deferIncompleteSource(source, legacyFormats)) continue
@@ -1719,15 +1632,13 @@ async function registerCachedSourceMedia(source) {
  * youtubei.js writes NaN for yt-dlp audio formats without a sample rate, which ExoPlayer rejects.
  * It also adds YouTube's cpn parameter to every stream URL and encodes their queries again.
  * The streams of other platforms keep the URLs that yt-dlp returned, which their headers are registered for.
- * @param {{ adaptive_formats: { url?: string }[] }} streamingData
- * @param {boolean} [isPostLiveDvr]
- * @param {((url: URL) => URL) | undefined} [urlTransformer]
- * @param {...any} rest
+ * @param {{ url?: string }[]} localFormats
+ * @param {object} [postLiveDvrActions]
  */
-async function createDashManifest(streamingData, isPostLiveDvr, urlTransformer, ...rest) {
+async function createDashManifest(localFormats, postLiveDvrActions) {
   /** @type {Map<string, string>} */
   const externalUrls = new Map()
-  for (const { url } of streamingData.adaptive_formats) {
+  for (const { url } of localFormats) {
     // The iOS media proxy's URLs are opaque, and its registrations don't depend on their queries
     if (typeof url !== 'string' || !/^https?:\/\//.test(url)) continue
     const withCpn = new URL(url)
@@ -1735,9 +1646,14 @@ async function createDashManifest(streamingData, isPostLiveDvr, urlTransformer, 
     withCpn.searchParams.set('cpn', '')
     externalUrls.set(withCpn.href, url)
   }
-  const transformUrl = (/** @type {URL} */ url) => {
-    const transformed = urlTransformer ? urlTransformer(url) : url
-    return externalUrls.get(String(transformed)) ?? transformed
-  }
-  return (await FormatUtils.toDash(streamingData, isPostLiveDvr, transformUrl, ...rest)).replaceAll(' audioSamplingRate="NaN"', '')
+  const manifest = await FormatUtils.toDash(
+    { adaptive_formats: localFormats },
+    postLiveDvrActions !== undefined,
+    (/** @type {URL} */ url) => externalUrls.get(String(url)) ?? url,
+    undefined,
+    undefined,
+    undefined,
+    postLiveDvrActions
+  )
+  return manifest.replaceAll(' audioSamplingRate="NaN"', '')
 }

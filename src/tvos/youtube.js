@@ -112,7 +112,6 @@ export function toVideo(video) {
       ? getRelativeTimeFromDate(published, false, true)
       : typeof video.publishedText === 'string' ? video.publishedText : undefined,
     liveNow: video.liveNow === true,
-    isUpcoming: video.isUpcoming === true,
     thumbnail: thumbnailOf(id),
     watchProgress: numberOrUndefined(history?.watchProgress),
   }
@@ -125,7 +124,7 @@ export function toListItem(item) {
       return item.isShort || !(item.videoId ?? item.id) ? null : toVideo(item)
     case 'channel':
       return item.id
-        ? { type: 'channel', id: item.id, name: item.name ?? '', thumbnail: httpsUrl(item.thumbnail), subscriberCount: numberOrUndefined(item.subscribers), handle: item.handle ?? undefined }
+        ? { type: 'channel', id: item.id, name: item.name ?? '', thumbnail: httpsUrl(item.thumbnail), handle: item.handle ?? undefined }
         : null
     case 'playlist':
       return item.playlistId
@@ -230,7 +229,6 @@ export async function channel({ id }) {
   return {
     channel: { id, name: result.name ?? '', thumbnail: httpsUrl(result.thumbnailUrl), handle: result.handle ?? undefined },
     videos: { items: videos, continuation },
-    isSubscribed: isSubscribed(id),
   }
 }
 
@@ -261,11 +259,6 @@ export async function channelMore({ continuation }) {
   })
 }
 
-/** @param {string} channelId */
-export function isSubscribed(channelId) {
-  return toRaw(store.getters.getActiveProfile?.subscriptions)?.some(channel => channel.id === channelId) ?? false
-}
-
 /**
  * The best captions for each language, with automatic ones last.
  * @param {any[] | undefined} tracks youtubei.js caption tracks
@@ -278,15 +271,6 @@ function captionsOf(tracks) {
     languageCode: track.language_code,
     isAutomatic: track.kind === 'asr',
   })).sort((a, b) => Number(a.isAutomatic) - Number(b.isAutomatic))
-}
-
-/**
- * @param {any} info youtubei.js video info
- */
-function chaptersOf(info) {
-  const markers = info.player_overlays?.decorated_player_bar?.player_bar?.markers_map ?? []
-  const chapters = markers.find(marker => marker.marker_key === 'DESCRIPTION_CHAPTERS' || marker.marker_key === 'AUTO_CHAPTERS')?.value?.chapters ?? []
-  return chapters.map(chapter => ({ title: chapter.title?.text ?? '', startSeconds: chapter.time_range_start_millis / 1000 }))
 }
 
 /**
@@ -326,18 +310,15 @@ export async function playback({ id }) {
       lengthSeconds,
       viewCount: details.view_count,
       liveNow: details.is_live === true,
-      isUpcoming: details.is_upcoming === true,
     }),
     description: details.short_description ?? '',
     hlsUrl: streaming?.hls_manifest_url ?? undefined,
     muxedUrl: muxed?.url ?? undefined,
     captions: captionsOf(info.captions?.caption_tracks),
-    chapters: chaptersOf(info),
     related: toListItems(related.filter(Boolean).map(video => ({ type: 'video', ...video }))),
     // Like the other apps, a finished video starts over.
     resumeSeconds: history && lengthSeconds && history.watchProgress < lengthSeconds - 10 ? history.watchProgress : undefined,
     // The setting that plays Up Next's first video at the end
     playNext: store.getters.getPlayNextVideo === true,
-    isSubscribed: isSubscribed(details.channel_id ?? details.channel?.id ?? ''),
   }
 }

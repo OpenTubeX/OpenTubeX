@@ -1,6 +1,7 @@
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { moveItemByVisibleOffset } from '../../orderedItems'
+import { edgeScrollSpeed } from '../helpers/edgeAutoScroll'
 import { computeReorderOffsets } from '../helpers/reorderOffsets'
 import { isReducedMotionEnabled } from '../helpers/reducedMotion'
 
@@ -27,7 +28,7 @@ export async function saveMoveStep(save) {
  * @param {import('vue').ComputedRef<string[]>} options.items
  * @param {string} options.rowSelector
  * @param {string} options.itemIdAttribute
- * @param {(items: string[]) => Promise<boolean>} options.updateItems
+ * @param {(items: string[], movedId: string) => Promise<boolean>} options.updateItems
  * @param {(itemId: string, position: number, total: number) => void} options.announceMoved
  */
 export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, updateItems, announceMoved }) {
@@ -164,11 +165,7 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
     if (scroller) {
       const bounds = scroller.getBoundingClientRect()
       const edge = Math.min(40, bounds.height / 3)
-      speed = currentX < bounds.left || currentX > bounds.right
-        ? 0
-        : currentY < bounds.top + edge
-          ? -Math.min(1, (bounds.top + edge - currentY) / edge)
-          : Math.max(0, Math.min(1, (currentY - bounds.bottom + edge) / edge))
+      if (currentX >= bounds.left && currentX <= bounds.right) speed = edgeScrollSpeed(currentY, bounds.top, bounds.bottom, edge)
     }
     if (speed === 0) {
       session.lastScrollTime = null
@@ -207,7 +204,7 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
     if (position !== active.sourceIndex) {
       const reordered = moveItemByVisibleOffset(items.value, active.ids, id, position - active.sourceIndex)
       stopDragging()
-      if (await updateItems(reordered)) announceMoved(id, position, active.ids.length)
+      if (await updateItems(reordered, id)) announceMoved(id, position, active.ids.length)
     } else {
       stopDragging()
     }

@@ -1,12 +1,10 @@
 """In-process yt-dlp entry point for the iOS Capacitor bridge."""
 
-import contextlib
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
-import tempfile
 import threading
 import time
 
@@ -28,9 +26,6 @@ class _QuietLogger:
         return self.errors[-1] if self.errors else ''
 
     def debug(self, _message):
-        pass
-
-    def warning(self, _message):
         pass
 
     def error(self, message):
@@ -196,99 +191,6 @@ def _validate_arguments(args):
             raise ValueError('unsupported-custom-argument')
 
 
-_COOKIE_HEADER = '# Netscape HTTP Cookie File'
-_COOKIE_LOCK = threading.Lock()
-
-
-def _parse_cookies(text):
-    """Reads the cookies of a Netscape cookie file, keyed like yt-dlp's cookie jar."""
-    cookies = {}
-    for line in re.split(r'\r?\n', text):
-        if line.startswith('#') and not line.startswith('#HttpOnly_'):
-            continue
-        fields = line.removeprefix('#HttpOnly_').split('\t')
-        if len(fields) != 7:
-            continue
-        try:
-            expires = int(float(fields[4]))
-        except ValueError:
-            expires = 0
-        # yt-dlp drops the HttpOnly prefix and stores session cookies as expiring at
-        # 0 when it saves, so only compare what it keeps.
-        cookies[(fields[0], fields[2], fields[5])] = (line, (fields[3], expires, fields[6]))
-    return cookies
-
-
-def _merge_cookies(base, result, current):
-    """Applies the cookies one yt-dlp instance added or changed to the current file, keeping
-    those other instances changed in the meantime, or returns None when nothing changed."""
-    # yt-dlp writes the header first and ends every cookie with a newline, so this
-    # rejects a save stopped inside a row. One stopped between rows looks like a
-    # complete save without the remaining cookies, so no merge removes cookies.
-    if not result.startswith(_COOKIE_HEADER) or not result.endswith('\n'):
-        return None
-    before, merged = _parse_cookies(base), _parse_cookies(current)
-    changed = False
-    for key, (line, state) in _parse_cookies(result).items():
-        if state in (before.get(key, (None, None))[1], merged.get(key, (None, None))[1]):
-            continue
-        merged[key] = (line, state)
-        changed = True
-    if not changed:
-        return None
-    return _COOKIE_HEADER + '\n' + ''.join(line + '\n' for line, _ in merged.values())
-
-
-@contextlib.contextmanager
-def _private_cookies(path):
-    """yt-dlp rewrites its cookie file when it closes. Instances that shared one could
-    read another's partial write, and the last to close would discard the cookies
-    YouTube rotated for the others. Each instance gets a private copy instead, which
-    is merged back once it closes, like src/main/ytDlpCookieFile.js."""
-    if not path:
-        yield path
-        return
-    shared = Path(path)
-    copy = None
-    with _COOKIE_LOCK:
-        try:
-            base = shared.read_text(encoding='utf-8')
-            descriptor, copy = tempfile.mkstemp(prefix='yt-dlp-cookies-', suffix='.txt')
-            with os.fdopen(descriptor, 'w', encoding='utf-8') as file:
-                file.write(base)
-        except OSError:
-            # yt-dlp reports a missing file, and without room for a copy,
-            # the instance shares the file as before instead of failing.
-            if copy is not None:
-                Path(copy).unlink(missing_ok=True)
-            copy = None
-    if copy is None:
-        yield path
-        return
-    try:
-        yield copy
-    finally:
-        with _COOKIE_LOCK:
-            try:
-                merged = _merge_cookies(base, Path(copy).read_text(encoding='utf-8'),
-                                        shared.read_text(encoding='utf-8'))
-                if merged is not None:
-                    # A complete replacement keeps the previous cookies if writing fails.
-                    target = shared.resolve()
-                    descriptor, replacement = tempfile.mkstemp(prefix=f'.{target.name}.', dir=target.parent)
-                    try:
-                        with os.fdopen(descriptor, 'w', encoding='utf-8') as file:
-                            file.write(merged)
-                        os.replace(replacement, target)
-                    except OSError:
-                        Path(replacement).unlink(missing_ok=True)
-                        raise
-            except OSError:
-                pass
-            finally:
-                Path(copy).unlink(missing_ok=True)
-
-
 def _option(args, name, default=None):
     try:
         return args[args.index(name) + 1]
@@ -323,18 +225,15 @@ def _extract(request):
         options['extractor_args'] = yt_dlp.parse_options([
             '--extractor-args', _option(args, '--extractor-args')
         ]).ydl_opts['extractor_args']
-    with _private_cookies(request.get('cookies')) as cookies:
-        if cookies:
-            options['cookiefile'] = cookies
-        with yt_dlp.YoutubeDL(options) as ydl:
-            try:
-                info = ydl.sanitize_info(ydl.extract_info(url, download=False))
-            except yt_dlp.utils.DownloadError as error:
-                # The renderer retries with other clients when YouTube rate-limited
-                # these ones, which only the warnings show
-                if any('HTTP Error 429' in warning for warning in logger.warnings):
-                    raise yt_dlp.utils.DownloadError(f'HTTP Error 429: {error}') from error
-                raise
+    with yt_dlp.YoutubeDL(options) as ydl:
+        try:
+            info = ydl.sanitize_info(ydl.extract_info(url, download=False))
+        except yt_dlp.utils.DownloadError as error:
+            # The renderer retries with other clients when YouTube rate-limited
+            # these ones, which only the warnings show
+            if any('HTTP Error 429' in warning for warning in logger.warnings):
+                raise yt_dlp.utils.DownloadError(f'HTTP Error 429: {error}') from error
+            raise
     if info is None:
         raise ValueError('yt-dlp returned no media')
     if not options['extract_flat']:
@@ -526,13 +425,11 @@ def _download(request):
     logger = _QuietLogger()
     options.update({
         'paths': {'home': str(folder), 'temp': str(folder)},
-        'quiet': True, 'no_warnings': True, 'logger': logger,
+        'quiet': True, 'no_warnings': True,
         # The hooks report the progress, so yt-dlp need not format it for the logger
         'noprogress': True,
         'forceprint': {}, 'print_to_file': {},
     })
-    if request.get('cookies'):
-        options['cookiefile'] = request['cookies']
     if request.get('bandwidth'):
         bandwidth = yt_dlp.utils.parse_bytes(str(request['bandwidth']) + 'K') or 0
         if bandwidth > 0:
@@ -630,11 +527,9 @@ def _download(request):
         try:
             if control_file.exists():
                 raise yt_dlp.utils.DownloadError('Download interrupted')
-            # Parts run at the same time, so each needs its own copy of the cookie file.
-            with _private_cookies(part['options'].get('cookiefile')) as cookies, \
-                    yt_dlp.YoutubeDL({**part['options'], 'cookiefile': cookies, 'progress_hooks': [report],
-                                      'postprocessor_hooks': [processed],
-                                      'logger': _PartLogger(logger, lambda message: record_line(part, message))}) as ydl:
+            with yt_dlp.YoutubeDL({**part['options'], 'progress_hooks': [report],
+                                   'postprocessor_hooks': [processed],
+                                   'logger': _PartLogger(logger, lambda message: record_line(part, message))}) as ydl:
                 prepare_filename = ydl.prepare_filename
 
                 def contained_filename(*args, **kwargs):

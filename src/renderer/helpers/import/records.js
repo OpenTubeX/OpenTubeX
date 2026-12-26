@@ -41,18 +41,16 @@ export function parseYouTubeVideoId(url) {
   if (typeof url !== 'string') return null
   const trimmedUrl = url.trim()
   if (isVideoId(trimmedUrl)) return trimmedUrl
-  try {
-    const { hostname, pathname, searchParams } = new URL(trimmedUrl)
-    const host = hostname.replace(/^(?:www|m|music)\./, '')
-    const videoId = host === 'youtu.be'
-      ? pathname.slice(1)
-      : host === 'youtube.com'
-        ? searchParams.get('v') ?? pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]
-        : null
-    return isVideoId(videoId) ? videoId : null
-  } catch {
-    return null
-  }
+  const parsedUrl = URL.parse(trimmedUrl)
+  if (!parsedUrl) return null
+  const { hostname, pathname, searchParams } = parsedUrl
+  const host = hostname.replace(/^(?:www|m|music)\./, '')
+  const videoId = host === 'youtu.be'
+    ? pathname.slice(1)
+    : host === 'youtube.com'
+      ? searchParams.get('v') ?? pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]
+      : null
+  return isVideoId(videoId) ? videoId : null
 }
 
 /**

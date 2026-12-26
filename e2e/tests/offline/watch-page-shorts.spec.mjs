@@ -601,8 +601,8 @@ test.describe('Shorts feed navigation', () => {
     await sponsorBlockButton.click()
     await expect(sponsorBlockButton).toHaveAttribute('aria-pressed', 'true')
     await expect(auxPanel).toHaveClass(/shortsAuxPanelOpen/)
+    await expect(auxPanel).toHaveCSS('overscroll-behavior', 'contain')
     const sponsorBlockContent = auxPanel.locator('.sponsorBlockContent')
-    await expect(sponsorBlockContent).toHaveCSS('overscroll-behavior', 'contain')
     const sponsorBlockBounds = await sponsorBlockContent.boundingBox()
     await page.mouse.move(sponsorBlockBounds.x + 20, sponsorBlockBounds.y + 20)
     await page.mouse.wheel(0, 2000)
@@ -630,7 +630,6 @@ test.describe('Shorts feed navigation', () => {
     const transcriptCard = auxPanel.locator('.watchVideoTranscript')
     const transcriptTarget = auxPanel.locator('.shortsAuxPanelTarget')
     await expect(transcriptCard).toBeVisible()
-    await expect(transcriptTarget).toHaveCSS('overscroll-behavior', 'contain')
     await expect.poll(async () => {
       const [cardHeight, targetHeight] = await Promise.all([
         transcriptCard.evaluate(element => element.offsetHeight),

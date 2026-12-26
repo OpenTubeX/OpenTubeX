@@ -82,13 +82,11 @@
       <summary class="iconPickerSummary">
         <FtIcon
           :icon="getGroupIconProp(icon) ?? ['fas', 'ban']"
-          aria-hidden="true"
         />
         <span>{{ t('Subscription Groups.Group Icon') }}</span>
         <FtIcon
           class="iconPickerChevron"
           :icon="['fas', 'angle-down']"
-          aria-hidden="true"
         />
       </summary>
       <div
@@ -108,32 +106,17 @@
         >
           <FtIcon
             :icon="['fas', option.icon ?? 'ban']"
-            aria-hidden="true"
           />
         </button>
       </div>
-      <!-- eslint-disable-next-line vuejs-accessibility/label-has-for -- FtInput renders the nested input control. -->
-      <label class="customEmojiLabel">
-        <span>{{ t('User Playlists.Custom Emoji') }}</span>
-        <FtInput
-          class="customEmojiInput"
-          :placeholder="CUSTOM_EMOJI_PLACEHOLDER"
-          :label="t('User Playlists.Custom Emoji')"
-          :show-label="false"
-          :value="customEmoji"
-          :show-action-button="false"
-          :input-filter="filterCustomEmoji"
-          @input="selectCustomEmoji"
-        >
-          <template #extraAction>
-            <span
-              v-if="!customEmoji"
-              class="customEmojiPlaceholder"
-              aria-hidden="true"
-            >{{ CUSTOM_EMOJI_PLACEHOLDER }}</span>
-          </template>
-        </FtInput>
-      </label>
+      <!-- Longer emojis don't survive the normalization when the group is read again -->
+      <FtCustomEmojiInput
+        class="customEmojiLabel"
+        :model-value="icon?.type === 'emoji' ? icon.value : ''"
+        :label="t('User Playlists.Custom Emoji')"
+        :max-length="MAX_EMOJI_LENGTH"
+        @update:model-value="emoji => icon = emoji ? { type: 'emoji', value: emoji } : null"
+      />
     </details>
     <FtStatusMessage
       v-if="items.length === 0"
@@ -219,12 +202,12 @@ import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
+import FtCustomEmojiInput from '../FtCustomEmojiInput/FtCustomEmojiInput.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 
 import { useListPagination } from '../../composables/useListPagination'
-import { pickEmoji } from '../../helpers/strings'
 import { GROUP_ICONS, MAX_EMOJI_LENGTH, getGroupIconProp } from '../../helpers/groups'
 import { getTabGroupIconLabels } from '../../helpers/tabGroupIconLabels'
 import { defineSearchFields, filterBySearch } from '../../helpers/localSearch'
@@ -312,26 +295,6 @@ const iconOptions = computed(() => {
   ]
 })
 
-const CUSTOM_EMOJI_PLACEHOLDER = '🙂'
-
-const customEmoji = computed(() => {
-  return typeof icon.value === 'object' && icon.value?.type === 'emoji' ? icon.value.value : ''
-})
-
-/**
- * Ignores emojis too long to survive the normalization when the group is read again
- * @param {string} value
- */
-function filterCustomEmoji(value) {
-  return pickEmoji(value, customEmoji.value, locale.value, MAX_EMOJI_LENGTH)
-}
-
-/** @param {string} candidate */
-function selectCustomEmoji(candidate) {
-  if (candidate === customEmoji.value) return
-  icon.value = candidate ? { type: 'emoji', value: candidate } : null
-}
-
 const query = ref('')
 const saving = ref(false)
 const showDeletePrompt = ref(false)
@@ -354,7 +317,6 @@ const picker = useTemplateRef('picker')
 
 const { page: itemPage, displayedItems: pagedItems, hasMore: hasMoreItems, loadMore: loadMoreItems } = useListPagination(displayedItems, {
   pageSize: 100,
-  append: true,
   resetOn: query,
   focusItem: index => picker.value?.querySelectorAll('[role="checkbox"], input[type="checkbox"]')[index]?.focus()
 })

@@ -23,8 +23,7 @@
       >
       <FtIcon
         class="settingChipIcon"
-        :icon="['fas', item.value ? checkedIcon : uncheckedIcon]"
-        aria-hidden="true"
+        :icon="['fas', item.value ? 'eye-slash' : 'eye']"
       />
       <span class="settingChipText">{{ item.shortLabel }}</span>
       <!-- Inside the label like a switch's. Buttons don't pass their clicks
@@ -65,14 +64,6 @@ defineProps({
   labelledby: {
     type: String,
     default: ''
-  },
-  checkedIcon: {
-    type: String,
-    default: 'eye-slash'
-  },
-  uncheckedIcon: {
-    type: String,
-    default: 'eye'
   }
 })
 

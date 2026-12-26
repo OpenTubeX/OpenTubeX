@@ -3,31 +3,20 @@ import { Capacitor } from '@capacitor/core'
 
 import {
   SYNC_SERVER_DEVICE_ID_BYTES,
-  base64UrlToBytes,
   bytesToBase64,
   canonicalBase64ToBytes as base64ToBytes,
+  isCanonicalBase64Url,
   isValidSyncServerDeviceName,
   randomBase64Url,
+  validateSyncServerDeviceName,
 } from './sync-server-protocol.js'
 
 const SESSION_INFO_VERSION = 1
-const MAX_SYSTEM_FIELD_CHARS = 80
-const MAX_SYSTEM_FIELD_BYTES = 240
 const PADDED_DEVICE_INFO_BYTES = 512
 
-function validateText(value, maxCharacters, maxBytes) {
-  if (typeof value !== 'string' || value.trim() !== value ||
-      [...value].length > maxCharacters || new TextEncoder().encode(value).length > maxBytes ||
-      [...value].some(character => /\p{Cc}/u.test(character))) {
-    throw new Error()
-  }
-  return value
-}
-
-export { isValidSyncServerDeviceName }
-
+/** A device's system may not name every field, which stays empty then. */
 function validateSystemField(value) {
-  return validateText(value, MAX_SYSTEM_FIELD_CHARS, MAX_SYSTEM_FIELD_BYTES)
+  return value === '' ? value : validateSyncServerDeviceName(value)
 }
 
 function validateDeviceInfo(value) {
@@ -65,11 +54,7 @@ export function randomSyncServerDeviceId() {
 }
 
 export function isValidSyncServerDeviceId(value) {
-  try {
-    return base64UrlToBytes(value, SYNC_SERVER_DEVICE_ID_BYTES).length === SYNC_SERVER_DEVICE_ID_BYTES
-  } catch {
-    return false
-  }
+  return isCanonicalBase64Url(value, SYNC_SERVER_DEVICE_ID_BYTES)
 }
 
 export function resolveSyncServerDeviceName(savedName, systemName, fallbackName) {
@@ -94,32 +79,23 @@ async function loadElectronDeviceInfo() {
   return { ...deviceInfo, name }
 }
 
-export async function getCurrentSyncServerDeviceInfo({
-  isCapacitor = Boolean(process.env.IS_CAPACITOR),
-  getCapacitorDeviceInfo = loadCapacitorDeviceInfo,
-  getElectronDeviceInfo = loadElectronDeviceInfo,
-} = {}) {
+export async function getCurrentSyncServerDeviceInfo() {
   let deviceInfo
   try {
-    deviceInfo = await (isCapacitor ? getCapacitorDeviceInfo() : getElectronDeviceInfo())
+    deviceInfo = await (process.env.IS_CAPACITOR ? loadCapacitorDeviceInfo() : loadElectronDeviceInfo())
   } catch {}
 
   const electronPlatform = typeof process !== 'undefined' && process.env?.IS_ELECTRON
     ? process.platform
     : 'web'
   const name = typeof deviceInfo?.name === 'string' ? deviceInfo.name.trim() : ''
-  const platform = deviceInfo?.platform || (isCapacitor ? Capacitor.getPlatform() : electronPlatform) || 'web'
+  const platform = deviceInfo?.platform || (process.env.IS_CAPACITOR ? Capacitor.getPlatform() : electronPlatform) || 'web'
   return {
     name: isValidSyncServerDeviceName(name) ? name : '',
     platform: validateSystemField(platform),
     architecture: validateSystemField(deviceInfo?.architecture || ''),
     release: validateSystemField(deviceInfo?.release || ''),
   }
-}
-
-export async function getCurrentSyncServerSystemInfo() {
-  const { name, ...systemInfo } = await getCurrentSyncServerDeviceInfo()
-  return systemInfo
 }
 
 export async function encryptSyncServerDeviceInfo(value, exportedKey, deviceId) {
