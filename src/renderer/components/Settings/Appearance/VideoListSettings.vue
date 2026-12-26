@@ -1,0 +1,331 @@
+<template>
+  <FtSettingsSection
+    :title="t('Settings.Categories.Content appearance')"
+    :icon="['fas', 'photo-film']"
+  >
+    <div class="settingsRows">
+      <FtSettingSelectRow
+        setting="listType"
+        :title="t('Settings.General Settings.Video View Type.Video View Type')"
+        :icon="VIEW_TYPE_ICONS[listType]"
+        :select-names="viewTypeNames"
+        :select-values="VIEW_TYPE_VALUES"
+        :option-icons="VIEW_TYPE_OPTION_ICONS"
+      />
+      <FtSettingSelectRow
+        v-if="listType === 'grid'"
+        setting="gridColumns"
+        :title="t('Settings.General Settings.Grid Columns.Grid Columns')"
+        :icon="['fas', 'table-columns']"
+        :select-names="gridColumnNames"
+        :select-values="GRID_COLUMN_VALUES"
+      />
+      <FtSettingSliderRow
+        setting="thumbnailSize"
+        :title="t('Settings.Theme Settings.Thumbnail Size')"
+        :tooltip="t('Tooltips.Theme Settings.Thumbnail Size')"
+        :icon="['fas', 'expand']"
+        :value="thumbnailSize"
+        :min-value="MIN_THUMBNAIL_SIZE"
+        :max-value="maxThumbnailSize"
+        :step="THUMBNAIL_SIZE_STEP"
+        value-extension="%"
+        @input="store.dispatch('previewSetting', { settingId: 'thumbnailSize', value: $event })"
+      />
+      <FtSettingSelectRow
+        setting="playlistViewType"
+        :title="t('Settings.General Settings.Playlist View Type.Playlist View Type')"
+        :icon="VIEW_TYPE_ICONS[playlistViewType]"
+        :select-names="viewTypeNames"
+        :select-values="VIEW_TYPE_VALUES"
+        :option-icons="VIEW_TYPE_OPTION_ICONS"
+      />
+      <FtSettingSelectRow
+        v-if="playlistViewType === 'grid'"
+        setting="playlistGridColumns"
+        :title="t('Settings.General Settings.Grid Columns.Playlist Grid Columns')"
+        :icon="['fas', 'table-columns']"
+        :select-names="gridColumnNames"
+        :select-values="GRID_COLUMN_VALUES"
+      />
+      <FtSettingSliderRow
+        setting="playlistThumbnailSize"
+        :title="t('Settings.Theme Settings.Playlist Thumbnail Size')"
+        :tooltip="t('Tooltips.Theme Settings.Playlist Thumbnail Size')"
+        :icon="['fas', 'expand']"
+        :value="playlistThumbnailSize"
+        :min-value="MIN_THUMBNAIL_SIZE"
+        :max-value="maxPlaylistThumbnailSize"
+        :step="THUMBNAIL_SIZE_STEP"
+        value-extension="%"
+        @input="store.dispatch('previewSetting', { settingId: 'playlistThumbnailSize', value: $event })"
+      />
+      <FtSettingSelectRow
+        setting="titleLineLimit"
+        :title="t('Settings.General Settings.Title Lines.Title Lines')"
+        :tooltip="t('Tooltips.General Settings.Title Lines')"
+        :icon="['fas', 'align-left']"
+        :select-names="titleLineLimitNames"
+        :select-values="TITLE_LINE_LIMIT_VALUES"
+      />
+      <FtSettingSwitchRow
+        setting="showDistractionFreeTitles"
+        :title="t('Settings.Distraction Free Settings.Display Titles Without Excessive Capitalisation')"
+        :icon="['fas', 'font']"
+      />
+      <FtSettingSwitchRow
+        setting="shortenViewCounts"
+        :description="t('Tooltips.Distraction Free Settings.Shorten View Counts')"
+        :title="t('Settings.Distraction Free Settings.Shorten View Counts')"
+        :icon="['fas', 'hashtag']"
+      />
+      <FtSettingSwitchRow
+        setting="showWatchDates"
+        :description="t('Tooltips.Distraction Free Settings.Show Watch Dates')"
+        :title="t('Settings.Distraction Free Settings.Show Watch Dates')"
+        :icon="['fas', 'clock-rotate-left']"
+      />
+      <FtSettingSwitchRow
+        setting="showVideoMenuButton"
+        :title="t('Settings.General Settings.Show Video Menu Button')"
+        :icon="['fas', 'ellipsis-vertical']"
+      />
+      <FtSettingSwitchRow
+        setting="showQueueMenuButtons"
+        :title="t('Settings.General Settings.Show Queue Menu Buttons')"
+        :icon="['fas', 'queue']"
+      />
+      <FtSettingSwitchRow
+        setting="showWatchPlaylistMenuButtons"
+        :title="t('Settings.General Settings.Show Watch Playlist Menu Buttons')"
+        :icon="['fas', 'list-ol']"
+      />
+      <FtSettingSelectRow
+        v-if="!IS_CAPACITOR && !phoneLayout"
+        setting="extraThumbnailAction"
+        :title="t('Settings.General Settings.Extra Thumbnail Action Button.Extra Thumbnail Action Button')"
+        :icon="['fas', 'ellipsis-vertical']"
+        :value="effectiveExtraThumbnailAction"
+        :select-names="extraThumbnailActionNames"
+        :select-values="extraThumbnailActionValues"
+        :option-icons="extraThumbnailActionIcons"
+      />
+      <!-- Swipes work wherever there is a touch screen, not only on phones. -->
+      <template v-if="IS_CAPACITOR || phoneLayout || HAS_TOUCH_SCREEN">
+        <FtSettingSelectRow
+          v-for="side in thumbnailSwipeSides"
+          :key="side.settingKey"
+          :setting="side.settingKey"
+          :description="t('Settings.General Settings.Thumbnail Swipe Gestures.Description')"
+          :title="side.label"
+          :icon="thumbnailSwipeActionIcons[thumbnailSwipeActionValues.indexOf(getThumbnailSwipeValue(store.getters[defaultGetterId(side.settingKey)]))]"
+          :value="getThumbnailSwipeValue(store.getters[defaultGetterId(side.settingKey)])"
+          :select-names="thumbnailSwipeActionNames"
+          :select-values="thumbnailSwipeActionValues"
+          :option-icons="thumbnailSwipeActionIcons"
+        />
+      </template>
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Thumbnail Preference.Thumbnail Preference')"
+        :description="t('Tooltips.General Settings.Thumbnail Preference')"
+        :icon="['fas', 'images']"
+      >
+        <FtSelect
+          hide-label
+          :placeholder="t('Settings.General Settings.Thumbnail Preference.Thumbnail Preference')"
+          :value="thumbnailPreference"
+          setting-key="thumbnailPreference"
+          :sync-setting-keys="['thumbnailPreference', 'blurThumbnails']"
+          :is-changed="thumbnailPreferenceChanged"
+          :select-names="thumbnailTypeNames"
+          :select-values="thumbnailTypeValues"
+          @change="handleThumbnailPreferenceChange"
+          @reset="resetThumbnailPreference"
+        />
+      </FtSettingsRow>
+      <FtSettingSelectRow
+        setting="thumbnailPreviewMode"
+        :title="t('Settings.General Settings.Thumbnail Previews')"
+        :description="t('Tooltips.General Settings.Thumbnail Previews')"
+        performance-impact-key="thumbnailPreviewMode"
+        :icon="['fas', 'film']"
+      />
+      <FtSettingsRow
+        :title="t('Settings.General Settings.Data Saver Thumbnails')"
+        :description="t('Tooltips.General Settings.Data Saver Thumbnails')"
+        :icon="['fas', 'signal']"
+      >
+        <FtSelect
+          v-if="SUPPORTS_METERED_NETWORK_DETECTION"
+          hide-label
+          :placeholder="t('Settings.General Settings.Data Saver Thumbnails')"
+          :value="thumbnailDataSaverMode"
+          setting-key="thumbnailDataSaverMode"
+          :select-names="thumbnailDataSaverModeNames"
+          :select-values="thumbnailDataSaverModeValues"
+          @change="store.dispatch('updateThumbnailDataSaverMode', $event)"
+        />
+        <FtToggleSwitch
+          v-else
+          :label="t('Settings.General Settings.Data Saver Thumbnails')"
+          hide-label
+          :default-value="thumbnailDataSaverMode === 'always'"
+          setting-key="thumbnailDataSaverMode"
+          @change="store.dispatch('updateThumbnailDataSaverMode', $event ? 'always' : 'off')"
+        />
+      </FtSettingsRow>
+    </div>
+    <PageViewTypeSettings />
+  </FtSettingsSection>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
+import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
+import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
+import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
+import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
+import PageViewTypeSettings from './PageViewTypeSettings.vue'
+
+import store from '../../../store/index'
+import { useSetting } from '../../../composables/useSetting'
+import { useSettingOptions } from '../../../composables/useSettingOptions'
+import { DEFAULT_SETTINGS, defaultGetterId } from '../../../store/modules/settings'
+import { useThumbnailSizeSlider } from '../../../composables/useThumbnailSizeSlider'
+import { useViewTypeNames, VIEW_TYPE_ICONS, VIEW_TYPE_OPTION_ICONS } from '../../../composables/useListType'
+import { VIEW_TYPE_VALUES } from '../../../../pageListTypes'
+import { MIN_THUMBNAIL_SIZE, THUMBNAIL_SIZE_STEP } from '../../../constants/thumbnailSize'
+import { usePhoneLayout } from '../../../composables/usePhoneLayout'
+import { hasTouchScreen } from '../../../helpers/touchScreen'
+import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
+
+const { t } = useI18n()
+
+const USING_ELECTRON = !!process.env.IS_ELECTRON
+const IS_CAPACITOR = !!process.env.IS_CAPACITOR
+const HAS_TOUCH_SCREEN = hasTouchScreen()
+const phoneLayout = usePhoneLayout()
+
+const { viewTypeNames } = useViewTypeNames()
+
+const listType = useSetting('listType')
+
+const playlistViewType = useSetting('playlistViewType')
+
+// 0 lets the window width and thumbnail size decide; one column is Full Width.
+const GRID_COLUMN_VALUES = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+const gridColumnNames = computed(() => GRID_COLUMN_VALUES.map(columns => (
+  columns === 0 ? t('Settings.General Settings.Grid Columns.Auto') : String(columns)
+)))
+
+const { thumbnailSize, maxThumbnailSize } = useThumbnailSizeSlider()
+const { thumbnailSize: playlistThumbnailSize, maxThumbnailSize: maxPlaylistThumbnailSize } = useThumbnailSizeSlider('playlistThumbnailSize')
+
+// Only Android reports metered networks, elsewhere the switch toggles Always.
+const SUPPORTS_METERED_NETWORK_DETECTION = process.env.IS_ANDROID
+
+const { optionValues: thumbnailDataSaverModeValues, optionNames: thumbnailDataSaverModeNames } = useSettingOptions('thumbnailDataSaverMode')
+
+/** @type {import('vue').ComputedRef<'off' | 'metered' | 'always'>} */
+const thumbnailDataSaverMode = computed(() => store.getters.getThumbnailDataSaverMode)
+
+// 0 shows titles in full.
+const TITLE_LINE_LIMIT_VALUES = [1, 2, 3, 0]
+
+const titleLineLimitNames = computed(() => TITLE_LINE_LIMIT_VALUES.map(lines => (
+  lines === 0 ? t('Settings.General Settings.Title Lines.Unlimited') : String(lines)
+)))
+
+const { optionValues: thumbnailTypeValues, optionNames: thumbnailTypeNames } = useSettingOptions('thumbnailPreference')
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
+
+/** @type {import('vue').ComputedRef<'' | 'start' | 'middle' | 'end' | 'hidden' | 'blur'>} */
+const thumbnailPreference = computed(() => {
+  if (blurThumbnails.value) return 'blur'
+  // Quick settings can turn blurring off independently of the thumbnail style.
+  const preference = store.getters.getThumbnailPreference
+  return preference === 'blur' ? '' : preference
+})
+
+const thumbnailPreferenceChanged = computed(() => (
+  blurThumbnails.value !== DEFAULT_SETTINGS.blurThumbnails ||
+  store.getters.getThumbnailPreference !== DEFAULT_SETTINGS.thumbnailPreference
+))
+
+/**
+ * @param {'' | 'start' | 'middle' | 'end' | 'hidden' | 'blur'} value
+ */
+function handleThumbnailPreferenceChange(value) {
+  store.dispatch('updateBlurThumbnails', value === 'blur')
+  store.dispatch('updateThumbnailPreference', value)
+}
+
+function resetThumbnailPreference() {
+  store.dispatch('updateBlurThumbnails', DEFAULT_SETTINGS.blurThumbnails)
+  store.dispatch('updateThumbnailPreference', DEFAULT_SETTINGS.thumbnailPreference)
+}
+
+const enableDownloads = computed(() => store.getters.getEnableDownloads)
+
+const extraThumbnailAction = useSetting('extraThumbnailAction')
+
+const effectiveExtraThumbnailAction = computed(() => (
+  extraThumbnailActionValues.value.includes(extraThumbnailAction.value)
+    ? extraThumbnailAction.value
+    : ''
+))
+
+const extraThumbnailActions = computed(() => [
+  ['', t('Settings.General Settings.Extra Thumbnail Action Button.None'), ['fas', 'xmark']],
+  ['history', t('Settings.General Settings.Extra Thumbnail Action Button.Mark as Watched'), ['fas', 'eye']],
+  ['markAsFullySeen', t('Video.Mark As Fully Watched'), ['fas', 'flag-checkered']],
+  ['markAsSeen', t('Subscriptions.Mark As Seen'), ['fas', 'check']],
+  ['playNext', t('Video.Play Next'), ['fas', 'play-next']],
+  ['addToQueue', t('Video.Add to Queue'), ['fas', 'add-to-queue']],
+  ...(USING_ELECTRON && store.getters.getTabsEnabled ? [['openBackgroundTab', t('Context Menu.Open in a Background Tab'), ['fas', 'clone']]] : []),
+  ['copyYoutube', t('Settings.General Settings.Extra Thumbnail Action Button.Copy YouTube Link'), ['fas', 'link']],
+  ['openYoutube', t('Settings.General Settings.Extra Thumbnail Action Button.Open in YouTube'), ['fab', 'youtube']],
+  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download'), ['fas', 'download']]] : []),
+])
+
+const extraThumbnailActionValues = computed(() => extraThumbnailActions.value.map(([value]) => value))
+const extraThumbnailActionNames = computed(() => extraThumbnailActions.value.map(([, name]) => name))
+const extraThumbnailActionIcons = computed(() => extraThumbnailActions.value.map(([, , icon]) => icon))
+
+const thumbnailSwipeSides = computed(() => [{
+  label: t('Settings.General Settings.Thumbnail Swipe Gestures.Left'),
+  settingKey: 'thumbnailLeftSwipeAction'
+}, {
+  label: t('Settings.General Settings.Thumbnail Swipe Gestures.Right'),
+  settingKey: 'thumbnailRightSwipeAction'
+}])
+
+const thumbnailSwipeActions = computed(() => [
+  ['disabled', t('Settings.Player Settings.Swipe Gestures.Disabled'), ['fas', 'xmark']],
+  ['addToPlaylist', t('User Playlists.Add to Playlist'), ['fac', 'playlist-add']],
+  ['history', t('Video.Mark As Watched'), ['fas', 'eye']],
+  ['markAsFullySeen', t('Video.Mark As Fully Watched'), ['fas', 'flag-checkered']],
+  ['quickBookmark', t('Tab Organizer.Icon Labels.Bookmark'), ['far', 'bookmark']],
+  ['addToQueue', t('Video.Add to Queue'), ['fas', 'add-to-queue']],
+  ['playNext', t('Video.Play Next'), ['fas', 'play-next']],
+  ['copyYoutube', t('Video.Copy YouTube Link'), ['fas', 'link']],
+  ...(IS_CAPACITOR ? [['share', t('Share.Share Link'), ['fas', 'share-nodes']]] : []),
+  ...(supportsYtDlp && enableDownloads.value ? [['download', t('Downloads.Download'), ['fas', 'download']]] : []),
+])
+
+const thumbnailSwipeActionValues = computed(() => thumbnailSwipeActions.value.map(([value]) => value))
+const thumbnailSwipeActionNames = computed(() => thumbnailSwipeActions.value.map(([, name]) => name))
+const thumbnailSwipeActionIcons = computed(() => thumbnailSwipeActions.value.map(([, , icon]) => icon))
+
+function getThumbnailSwipeValue(action) {
+  return thumbnailSwipeActionValues.value.includes(action) ? action : 'disabled'
+}
+</script>

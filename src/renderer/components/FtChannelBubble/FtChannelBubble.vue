@@ -4,14 +4,16 @@
     class="bubblePadding"
     :aria-labelledby="id"
     :to="`/channel/${channelId}`"
+    :data-tab-title="channelName"
   >
-    <img
+    <FtRetryImage
       v-if="channelThumbnail != null"
+      :fallback-icon="['fas', 'circle-user']"
       class="bubble"
       :src="channelThumbnail"
       alt=""
-    >
-    <FontAwesomeIcon
+    />
+    <FtIcon
       v-else
       :icon="['fas', 'circle-user']"
       class="bubble"
@@ -31,19 +33,27 @@
     role="checkbox"
     tabindex="0"
     :aria-labelledby="id"
+    :title="channelHandle ? `${channelName}\n${channelHandle}` : null"
     @click="handleClick"
     @keydown.space.enter.prevent="handleClick"
   >
-    <img
+    <FtRetryImage
+      v-if="channelThumbnail != null"
+      :fallback-icon="['fas', 'circle-user']"
       class="bubble"
       :src="channelThumbnail"
       alt=""
-    >
+    />
+    <FtIcon
+      v-else
+      :icon="['fas', 'circle-user']"
+      class="bubble"
+    />
     <div
       v-if="selected"
       class="bubble selected"
     >
-      <FontAwesomeIcon
+      <FtIcon
         :icon="['fas', 'check']"
         class="icon"
       />
@@ -59,7 +69,8 @@
 </template>
 
 <script setup>
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import FtRetryImage from '../FtRetryImage.vue'
+import { FtIcon } from '@opentubex/icons'
 import { useId } from 'vue'
 
 const props = defineProps({
@@ -72,6 +83,11 @@ const props = defineProps({
     required: true
   },
   channelThumbnail: {
+    type: String,
+    default: null
+  },
+  // Shown on hover, as the bubble has no room for it
+  channelHandle: {
     type: String,
     default: null
   },

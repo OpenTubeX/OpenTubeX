@@ -1,0 +1,72 @@
+import { readFile } from 'node:fs/promises'
+
+import { test, expect } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
+
+const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
+const banner = await readFile(new URL('../../../src/renderer/assets/img/defaultBanner.png', import.meta.url))
+
+test.use({
+  seed: {
+    settings: {
+      backendPreference: 'invidious',
+      defaultInvidiousInstance: 'https://invidious.test',
+      uiRoundness: 200
+    }
+  }
+})
+
+async function mockChannel(page) {
+  await page.route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
+    json: invidiousChannel({
+      author: 'Banner channel',
+      authorId: new URL(route.request().url()).pathname.split('/')[4],
+      authorBanners: [{ url: 'https://yt3.ggpht.com/banner' }],
+      subCount: 10
+    })
+  }))
+}
+
+async function openChannel(page, id = CHANNEL_ID) {
+  const tab = await page.evaluate(id => window.ftElectron.tabs.create({ route: `/channel/${id}`, makeActive: false }), id)
+  await page.locator(`.tab[data-tab-id="${tab.id}"]`).click()
+  await expect(page.locator('.channelDetails:visible .name')).toHaveText('Banner channel')
+  return tab.id
+}
+
+test('recovers a failed channel banner after switching away and back', async ({ page }) => {
+  await mockChannel(page)
+  await page.setViewportSize({ width: 412, height: 915 })
+  let requests = 0
+  let fail = true
+  await page.route('https://invidious.test/ggpht/banner*', route => {
+    requests++
+    return fail ? route.abort() : route.fulfill({ contentType: 'image/png', body: banner })
+  })
+  const originalTab = await page.evaluate(() => window.ftElectron.tabs.getState()).then(state => state.activeTabId)
+  const channelTab = await openChannel(page)
+  await expect.poll(() => requests).toBeGreaterThan(0)
+  await page.locator(`.tab[data-tab-id="${originalTab}"]`).click()
+  const failedRequests = requests
+  fail = false
+  await expect.poll(() => requests, { timeout: 8000, message: 'A failed banner must retry while its channel tab is hidden' }).toBeGreaterThan(failedRequests)
+  await page.locator(`.tab[data-tab-id="${channelTab}"]`).click()
+  const container = page.locator('.bannerContainer:visible')
+  const image = container.locator('img').first()
+  await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true)
+  await expect(image).toBeVisible()
+})
+
+test('uses the default banner after permanent failure and loads a replacement banner', async ({ page }) => {
+  await mockChannel(page)
+  let fail = true
+  await page.route('https://invidious.test/ggpht/banner*', route => fail ? route.abort() : route.fulfill({ contentType: 'image/png', body: banner }))
+  await openChannel(page)
+  await expect(page.locator('.bannerContainer:visible')).toHaveClass(/default/, { timeout: 8000 })
+  fail = false
+  // Exercise the header's reactive input independently of URL resolution.
+  await page.evaluate(() => { window.$component('ChannelDetails').props.bannerUrl = 'https://invidious.test/ggpht/banner-next' })
+  const image = page.locator('.bannerContainer:visible img').first()
+  await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true)
+  await expect(page.locator('.bannerContainer:visible')).not.toHaveClass(/default/)
+})

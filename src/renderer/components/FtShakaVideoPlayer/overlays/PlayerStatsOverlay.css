@@ -1,0 +1,25 @@
+/*
+    stylelint-disable liberty/use-logical-spec
+  */
+.stats {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  padding: 10px;
+  border-radius: calc(5px * var(--ui-roundness));
+  line-height: 1.4em;
+  background-color: rgb(0 0 0 / 70%);
+  color: #fff;
+  z-index: 2;
+
+  /*
+    shaka-player sets `user-select: none` on the container element,
+    so we need to explicitly set `user-select: text` here to allow
+    the stats to be selected and copied.
+  */
+  user-select: text;
+}
+
+:root[data-reduced-transparency] .stats {
+  background-color: rgb(0 0 0 / 90%);
+}

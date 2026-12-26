@@ -1,0 +1,171 @@
+.tabSwitcherOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  pointer-events: auto;
+}
+
+.tabSwitcher {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 220px));
+  justify-content: center;
+  gap: 10px;
+  inline-size: fit-content;
+  max-inline-size: min(88vi, 980px);
+  max-block-size: min(80vb, 720px);
+  overflow: auto;
+  padding: 12px;
+  background-color: color-mix(in srgb, var(--bg-color) 92%, #000);
+  border: 1px solid var(--border-color);
+  border-radius: var(--shape-corner-small);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 38%);
+}
+
+.tabSwitcherItem {
+  display: grid;
+  grid-template-rows: 112px minmax(34px, auto);
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 8px;
+  color: var(--primary-text-color);
+  background-color: var(--card-bg-color);
+  backdrop-filter: var(--card-bg-blur, none);
+  border: 2px solid transparent;
+  border-radius: var(--shape-corner-large);
+  cursor: pointer;
+  text-align: start;
+  transition:
+    border-color var(--motion-fast-effects),
+    background-color var(--motion-fast-effects),
+    transform var(--motion-fast-spatial);
+
+  /* Keep room for the selected lift when scrolling before its transition ends,
+     plus the scroll offset's rounding to device pixels at fractional UI scales.
+     Stay within the grid gap so the previous row stays out of view. */
+  scroll-margin-block-start: 8px;
+}
+
+.tabSwitcher.noPreviews {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 420px));
+}
+
+.tabSwitcher.noPreviews .tabSwitcherItem {
+  grid-template-rows: minmax(34px, auto);
+}
+
+.tabSwitcher.pointerActive .tabSwitcherItem:hover,
+.tabSwitcherItem.selected {
+  border-color: var(--tab-switcher-accent-color, var(--primary-text-color));
+  background-color: color-mix(in srgb, var(--card-bg-color) 82%, var(--primary-text-color));
+}
+
+.tabSwitcherItem.selected {
+  transform: translateY(-2px);
+}
+
+.tabSwitcherPreview {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 112px;
+  overflow: hidden;
+  background-color: color-mix(in srgb, var(--bg-color) 84%, #000);
+  border-radius: var(--shape-corner-small);
+}
+
+.tabSwitcherPreview img,
+.tabSwitcherPreview .retryImagePlaceholder {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.tabSwitcherPreview .tabSwitcherPreviewAvatar {
+  inline-size: 80px;
+  block-size: 80px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.tabSwitcherPreviewFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  color: var(--tertiary-text-color);
+  opacity: 0.65;
+}
+
+.tabSwitcherFallbackIcon {
+  font-size: 30px;
+}
+
+.tabSwitcherTitle {
+  display: flex;
+  align-items: start;
+  gap: 6px;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.tabSwitcherTitle .tabAvatar {
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: 1px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.tabSwitcherTitle .tabPageIcon {
+  inline-size: 14px;
+  margin-block-start: 2px;
+  font-size: 13px;
+  color: var(--secondary-text-color);
+  flex-shrink: 0;
+}
+
+.tabSwitcher.noPreviews .tabSwitcherTitle {
+  align-items: center;
+}
+
+.tabSwitcher.noPreviews .tabSwitcherTitle :is(.tabAvatar, .tabPageIcon) {
+  margin-block-start: 0;
+}
+
+.tabSwitcherTitleText {
+  min-inline-size: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+@media only screen and (width <= 680px) {
+  .tabSwitcher {
+    grid-template-columns: repeat(auto-fit, minmax(138px, 176px));
+    gap: 8px;
+    max-inline-size: 94vi;
+    padding: 10px;
+  }
+
+  .tabSwitcherItem {
+    grid-template-rows: 86px minmax(34px, auto);
+  }
+
+  .tabSwitcherPreview {
+    block-size: 86px;
+  }
+
+  .tabSwitcherPreview .tabSwitcherPreviewAvatar {
+    inline-size: 62px;
+    block-size: 62px;
+  }
+}

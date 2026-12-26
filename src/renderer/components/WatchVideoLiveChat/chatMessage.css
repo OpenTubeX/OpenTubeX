@@ -1,0 +1,62 @@
+.chatContent {
+  margin-block: 5px 2px;
+  font-size: 12px;
+  overflow-wrap: break-word;
+}
+
+.channelName {
+  /* stylelint-disable-next-line liberty/use-logical-spec */
+  padding-right: 5px;
+}
+
+/* Names take their direction from their content (`dir="auto"`), so physical
+   spacing keeps the gap before the message on the UI's side when the two differ. */
+/* stylelint-disable liberty/use-logical-spec */
+:dir(rtl) > .channelName {
+  padding-right: 0;
+  padding-left: 5px;
+}
+/* stylelint-enable liberty/use-logical-spec */
+
+.liveChatTimestamp {
+  color: var(--tertiary-text-color);
+  font-weight: normal;
+  margin-inline-end: 5px;
+  white-space: nowrap;
+}
+
+.chatTranslationIcon {
+  margin-inline-end: 4px;
+  vertical-align: -2px;
+}
+
+/* Like on YouTube and Twitch, a deleted message says so in place of what it
+   said, which shows when clicked, still marked as deleted. */
+.comment.deleted .chatMessage {
+  color: var(--secondary-text-color);
+  font-style: italic;
+}
+
+.chatDeletedToggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--secondary-text-color);
+  font: inherit;
+  font-style: italic;
+  cursor: pointer;
+  text-align: start;
+}
+
+.chatDeletedToggle:is(:hover, :focus-visible) {
+  color: var(--primary-text-color);
+  text-decoration: underline;
+}
+
+/* A small note that the message shows when clicked */
+.chatDeletedHint {
+  margin-inline-start: 6px;
+  font-size: 0.6875rem;
+  font-style: normal;
+  opacity: 0.8;
+}

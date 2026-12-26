@@ -1,0 +1,5 @@
+.searchStatus {
+  margin-block: 32px 16px;
+  text-align: center;
+  color: var(--tertiary-text-color);
+}

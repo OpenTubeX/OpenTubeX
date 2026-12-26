@@ -1,0 +1,483 @@
+<template>
+  <FtCard
+    class="watchQueue"
+    :class="{ fullscreenQueue: fullscreenOverlay }"
+    :style="{ '--sidebar-panel-max-block-size': listSize ? `${listSize + 220}px` : null }"
+  >
+    <Teleport
+      :to="phonePanelHeader || 'body'"
+      :disabled="!phonePanelHeader"
+    >
+      <header
+        ref="queueHeader"
+        class="queueHeader"
+        :class="{ fullscreenDockHeader: fullscreenOverlay }"
+      >
+        <div class="queueHeading">
+          <h3 class="queueTitle">
+            <FtIcon
+              v-if="fullscreenOverlay || phonePanelHeader"
+              class="queueTitleIcon phonePanelTitleIcon"
+              :icon="['fas', 'queue']"
+            />
+            <span
+              ref="queueLabel"
+              class="queueLabel"
+            >{{ t('Video.Queue') }}</span>
+          </h3>
+          <span class="queueCount">
+            {{ t('Video.Queue Video Count', { count: items.length }, items.length) }}
+          </span>
+        </div>
+        <button
+          v-if="showSaveQueue"
+          type="button"
+          class="queueHeaderAction saveQueue"
+          :aria-label="t('Video.Save Queue to Playlist')"
+          :title="t('Video.Save Queue to Playlist')"
+          @click="saveToPlaylist"
+        >
+          <FtIcon
+            :icon="['fas', 'playlist-add']"
+          />
+        </button>
+        <button
+          type="button"
+          class="queueHeaderAction clearQueue"
+          :aria-label="t('Video.Clear Queue')"
+          :title="t('Video.Clear Queue')"
+          @click="clearQueue"
+        >
+          <FtIcon
+            class="clearQueueIcon"
+            :icon="['fas', 'trash']"
+          />
+          <span class="clearQueueLabel">{{ t('Video.Clear Queue') }}</span>
+        </button>
+        <button
+          v-if="fullscreenOverlay"
+          type="button"
+          class="fullscreenDockClose"
+          :aria-label="t('Close')"
+          :title="t('Close')"
+          @click="emit('close')"
+        >
+          <FtIcon :icon="['fas', 'xmark']" />
+        </button>
+      </header>
+    </Teleport>
+
+    <p
+      :id="reorderInstructionsId"
+      class="visuallyHidden"
+    >
+      {{ t('Video.Reorder Queue Item Instructions') }}
+    </p>
+    <div
+      ref="queueItems"
+      v-overlay-scrollbars
+      class="queueItems"
+      :style="{ '--panel-resize-size': listSize ? `${listSize}px` : null }"
+      data-scrollbar-keep-end
+      @scroll.passive="updateScrollFade(queueItems)"
+      @pointerdown.capture="startQueueDrag"
+    >
+      <TransitionGroup
+        ref="queueContent"
+        name="queueItem"
+        tag="ol"
+        class="queueItemsContent"
+        :data-skip-move="draggedItemId !== null ? '' : null"
+      >
+        <FtWindowedListItem
+          v-for="(item, index) in items"
+          :key="item.queueItemId"
+          tag="li"
+          class="queueItem"
+          :initially-visible="index < INITIALLY_VISIBLE_ROWS"
+          :keep-mounted="draggedItemId === String(item.queueItemId)"
+          :frozen="draggedItemId !== null"
+          :data-queue-item-id="String(item.queueItemId)"
+          :aria-posinset="index + 1"
+          :aria-setsize="items.length"
+        >
+          <button
+            :ref="element => setQueueDragHandle(item.queueItemId, element)"
+            type="button"
+            class="queueDragHandle"
+            :aria-label="t('Video.Reorder Queue Item', { title: item.title })"
+            :aria-describedby="reorderInstructionsId"
+            aria-keyshortcuts="ArrowUp ArrowDown"
+            :title="t('Video.Drag to Reorder Queue', { title: item.title })"
+            @keydown.up.prevent="moveQueueItem(item.queueItemId, -1)"
+            @keydown.down.prevent="moveQueueItem(item.queueItemId, 1)"
+          >
+            <FtIcon :icon="['fas', 'bars']" />
+          </button>
+          <FtListVideo
+            v-if="isYoutubeVideo(item)"
+            class="queueVideo"
+            :data="queueItemListData(item)"
+            appearance="watchPlaylistItem"
+            force-list-type="list"
+            :row-menu-items="queueItemActions(item.queueItemId)"
+            @open-video="({ opensWatchPage }) => playQueuedVideo(item.queueItemId, opensWatchPage)"
+            @pause-player="emit('pause-player')"
+          />
+          <!-- Downloads and media from other sites have no YouTube metadata or actions -->
+          <RouterLink
+            v-else
+            class="queueVideo externalQueueVideo"
+            :to="item.route ?? `/watch/${item.videoId}`"
+            :data-tab-title="item.title"
+            @click.capture="openQueuedMediaInExternalPlayer(item.queueItemId, $event)"
+            @auxclick.middle="openQueuedMediaInExternalPlayer(item.queueItemId, $event)"
+            @click="playExternalQueuedVideo(item.queueItemId, $event)"
+            @contextmenu="openContextMenu"
+            @keydown="handleMenuKeydown"
+            @pointerdown="startMenuHold"
+            @pointermove="moveMenuHold"
+            @pointerup="cancelMenuHold"
+            @pointercancel="cancelMenuHold"
+            @dragstart="handleMenuHoldDragStart"
+          >
+            <span class="queueThumbnail">
+              <FtRetryImage
+                class="queueThumbnailImage"
+                :src="store.getters.getThumbnailPreference === 'hidden' ? '' : item.thumbnail"
+                sizes="134px"
+                alt=""
+              />
+              <span
+                v-if="!item.isLive && item.lengthSeconds > 0"
+                class="queueDuration"
+              >{{ formatDurationAsTimestamp(item.lengthSeconds) }}</span>
+              <!-- Like YouTube videos in the queue, media from other sites shows its length and how far it was watched -->
+              <FtEmbeddedProgress
+                v-if="externalProgress(item) > 0"
+                class="queueProgress"
+                :progress="externalProgress(item) * 100"
+                :corner-radius="8 * store.getters.getUiRoundness / 100"
+                :line-width="3"
+              />
+            </span>
+            <span class="queueDetails">
+              <h3
+                class="queueVideoTitle"
+                dir="auto"
+                :title="store.getters.getTitleLineLimit > 0 ? item.title : null"
+              >{{ item.title }}</h3>
+              <span
+                class="queueAuthor"
+                dir="auto"
+              >{{ item.author }}</span>
+            </span>
+          </RouterLink>
+          <FtIconButton
+            v-if="store.getters.getShowQueueMenuButtons"
+            :ref="element => setQueueItemMenuButton(item.queueItemId, element)"
+            class="queueItemMenu"
+            :title="t('Video.More Options')"
+            theme="base-no-default"
+            :size="18"
+            :padding="queueItemMenuPadding"
+            :aria-expanded="false"
+            @click="openQueueItemMenu(item.queueItemId)"
+          />
+        </FtWindowedListItem>
+      </TransitionGroup>
+    </div>
+    <p
+      class="visuallyHidden"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      {{ queueReorderStatus }}
+    </p>
+    <FtPanelResizeHandle
+      v-model="listSize"
+      :target="queueItems"
+      :disabled="fullscreenOverlay"
+    />
+  </FtCard>
+</template>
+
+<script setup>
+import { FtIcon } from '@opentubex/icons'
+import { inject, computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { useGridReorder } from '../../composables/useGridReorder'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useFittedHeader } from '../../composables/useFittedHeader'
+import { useScrollClamp } from '../../composables/useScrollClamp'
+import { usePanelSize } from '../../composables/usePanelSize'
+import FtCard from '../ft-card/ft-card.vue'
+import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
+import FtIconButton from '../FtIconButton/FtIconButton.vue'
+import FtListVideo from '../FtListVideo/FtListVideo.vue'
+import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
+import FtRetryImage from '../FtRetryImage.vue'
+import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
+import store from '../../store/index'
+import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { updateScrollFade } from '../../helpers/scrollFade'
+import { openButtonMenu } from '../../helpers/buttonMenu'
+import { useCardContextMenu } from '../../composables/useCardContextMenu'
+import {
+  canOpenQueuedMediaInExternalPlayer,
+  isPlainLeftClick,
+  openQueuedItemInExternalPlayer,
+  openQueuedMediaInExternalPlayer as openQueuedMediaInExternalPlayerHelper,
+  queuedMediaOpensInExternalPlayer,
+} from '../../helpers/externalMediaPlayer'
+import { useIncognitoTab } from '../../tabs/TabContext'
+import { getHistoryEntryProgress } from '../../helpers/history'
+import { formatDurationAsTimestamp } from '../../helpers/utils'
+import { queueItemListData } from '../../helpers/videoBadge'
+import { isVideoId } from '../../../sharedUtils.js'
+
+const phonePanelHeader = inject('phonePanelHeader', null)
+const props = defineProps({
+  fullscreenOverlay: { type: Boolean, default: false },
+  // The video the Watch page shows, which a click on its queued copy doesn't reload
+  currentVideoId: { type: String, default: null },
+})
+const emit = defineEmits(['pause-player', 'close'])
+const { t } = useI18n()
+
+const items = computed(() => store.getters.getWatchQueue)
+// Whole playlists can be queued, so only rows near the viewport mount their
+// cards. The first ones mount right away to fill the list as it opens.
+const INITIALLY_VISIBLE_ROWS = 10
+const queueItems = useTemplateRef('queueItems')
+/** The list's height from the sidebar panel's resize handle */
+const listSize = usePanelSize('opentubex-queue-panel-height')
+const queueContent = useTemplateRef('queueContent')
+const contentElement = computed(() => queueContent.value?.$el ?? null)
+const clampScroll = useScrollClamp(queueItems, contentElement, { onResize: () => updateScrollFade(queueItems.value) })
+const reorderInstructionsId = useId()
+const queueReorderStatus = ref('')
+const queueDragHandles = new Map()
+let queueAnnouncementSequence = 0
+
+function getScrollTop() {
+  return queueItems.value?.scrollTop ?? 0
+}
+
+function restoreScrollTop(position) {
+  if (!queueItems.value) return
+  restoreOverlayScrollTop(queueItems.value, position)
+  clampScroll()
+}
+
+defineExpose({ getScrollTop, restoreScrollTop })
+
+// Suppress TransitionGroup moves while the drag owns the row transforms.
+const { draggedId: draggedItemId, onPointerDown: startQueueDrag } = useGridReorder({
+  itemSelector: '.queueItem',
+  handleSelector: '.queueDragHandle',
+  getId: row => row.dataset.queueItemId,
+  commit: (id, _order, offset) => moveQueueItem(items.value.find(item => String(item.queueItemId) === id)?.queueItemId, offset),
+})
+
+function isYoutubeVideo(item) {
+  return isVideoId(item.videoId)
+}
+
+/** @param {{ videoId: string, lengthSeconds?: number }} item */
+function externalProgress(item) {
+  return getHistoryEntryProgress(store.getters.getHistoryCacheById[item.videoId], item.lengthSeconds)
+}
+
+function playQueuedVideo(queueItemId, opensWatchPage = true) {
+  emit('pause-player')
+  const videoId = items.value.find(item => item.queueItemId === queueItemId)?.videoId
+  remove(queueItemId)
+  // External players, native download playback and the current video load no Watch page to take it.
+  if (videoId && opensWatchPage && videoId !== props.currentVideoId) store.commit('setPlayedQueueVideoId', videoId)
+}
+
+const isIncognitoTab = useIncognitoTab()
+
+function playExternalQueuedVideo(queueItemId, event) {
+  // The link prevents the default action itself, so this checks the mode instead.
+  const item = items.value.find(item => item.queueItemId === queueItemId)
+  if (!queuedMediaOpensInExternalPlayer(item) && isPlainLeftClick(event)) {
+    playQueuedVideo(queueItemId)
+  }
+}
+
+/** This runs before the link navigates. */
+async function openQueuedMediaInExternalPlayer(queueItemId, event) {
+  const item = items.value.find(item => item.queueItemId === queueItemId)
+  if (!queuedMediaOpensInExternalPlayer(item)) return
+  emit('pause-player')
+  // Without pausing again, which could pause a video started in the meantime
+  if (await openQueuedMediaInExternalPlayerHelper(item, event, isIncognitoTab.value)) {
+    remove(queueItemId)
+  }
+}
+
+// Touch layouts get a full-size target, matching the drag handle.
+const touchLayout = usePhoneLayout('(width <= 600px), (pointer: coarse)')
+const queueItemMenuPadding = computed(() => touchLayout.value ? 15 : 6)
+
+const queueItemMenuButtons = new Map()
+const openMenuQueueItemId = ref(null)
+// The menu button is optional, so right-click and long-press menus offer these actions too.
+function queueItemActions(queueItemId) {
+  const index = items.value.findIndex(item => item.queueItemId === queueItemId)
+  if (index === -1) return []
+  const item = items.value[index]
+  return [
+    ...(canOpenQueuedMediaInExternalPlayer(item)
+      ? [{
+          label: t('Video.External Player.OpenInTemplate', { externalPlayer: store.getters.getExternalPlayer }),
+          icon: ['fas', 'external-player'],
+          enabled: true,
+          run: () => {
+            emit('pause-player')
+            openQueuedItemInExternalPlayer(item, isIncognitoTab.value)
+          },
+        }]
+      : []),
+    { label: t('User Playlists.Move Video Up'), icon: ['fas', 'arrow-up'], enabled: index > 0, run: () => moveQueueItem(queueItemId, -1) },
+    { label: t('User Playlists.Move Video Down'), icon: ['fas', 'arrow-down'], enabled: index < items.value.length - 1, run: () => moveQueueItem(queueItemId, 1) },
+    { label: t('Video.Remove Video from Queue'), icon: ['fas', 'trash'], enabled: true, run: () => remove(queueItemId) },
+  ]
+}
+const queueItemMenuItems = computed(() => queueItemActions(openMenuQueueItemId.value))
+
+function queueItemTitle(queueItemId) {
+  return items.value.find(item => item.queueItemId === queueItemId)?.title ?? t('Video.More Options')
+}
+
+function setQueueItemMenuButton(queueItemId, component) {
+  if (component) {
+    queueItemMenuButtons.set(queueItemId, component)
+  } else {
+    queueItemMenuButtons.delete(queueItemId)
+  }
+}
+
+function openQueueItemMenu(queueItemId) {
+  openMenuQueueItemId.value = queueItemId
+  openButtonMenu(queueItemMenuButtons.get(queueItemId).$el.querySelector('button'), queueItemMenuItems, queueItemTitle(queueItemId))
+}
+
+// Media from other sites has no video menu, so a right click or long press opens the queue actions.
+const {
+  startMenuHold, moveMenuHold, cancelMenuHold, handleMenuHoldDragStart, openContextMenu, handleMenuKeydown,
+} = useCardContextMenu({
+  items: queueItemMenuItems,
+  title: () => queueItemTitle(openMenuQueueItemId.value),
+  beforeOpen(event) {
+    const id = event.target.closest('[data-queue-item-id]')?.dataset.queueItemId
+    openMenuQueueItemId.value = items.value.find(item => String(item.queueItemId) === id)?.queueItemId ?? null
+  },
+})
+
+function closeQueueItemMenu() {
+  window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: queueItemMenuItems }))
+}
+// Close the menu if another window removed its video.
+watch(() => queueItemMenuItems.value.length === 0, removed => { if (removed) closeQueueItemMenu() })
+onBeforeUnmount(closeQueueItemMenu)
+
+function setQueueDragHandle(queueItemId, element) {
+  if (element) {
+    queueDragHandles.set(queueItemId, element)
+  } else {
+    queueDragHandles.delete(queueItemId)
+  }
+}
+
+async function announceQueueReorder(message) {
+  const sequence = ++queueAnnouncementSequence
+  queueReorderStatus.value = ''
+  await nextTick()
+
+  if (sequence === queueAnnouncementSequence) {
+    queueReorderStatus.value = message
+  }
+}
+
+async function moveQueueItem(queueItemId, offset) {
+  const currentIndex = items.value.findIndex(item => item.queueItemId === queueItemId)
+  if (currentIndex === -1) {
+    return
+  }
+
+  const item = items.value[currentIndex]
+  const total = items.value.length
+  const targetIndex = currentIndex + offset
+  if (targetIndex < 0 || targetIndex >= total) {
+    const message = offset < 0
+      ? t('Video.Queue Item Cannot Move Up', { title: item.title, total })
+      : t('Video.Queue Item Cannot Move Down', { title: item.title, total })
+    await announceQueueReorder(message)
+    return
+  }
+
+  store.commit('moveVideoInWatchQueue', {
+    queueItemId,
+    targetQueueItemId: items.value[targetIndex].queueItemId,
+    after: offset > 0
+  })
+  await nextTick()
+  queueDragHandles.get(queueItemId)?.focus({ preventScroll: true })
+  await announceQueueReorder(t('Video.Queue Item Moved', {
+    title: item.title,
+    position: targetIndex + 1,
+    total
+  }))
+}
+
+function remove(queueItemId) {
+  store.commit('removeVideoFromWatchQueue', queueItemId)
+}
+
+function clearQueue() {
+  store.commit('clearWatchQueue')
+}
+
+const showPlaylists = computed(() => !store.getters.getHidePlaylists)
+// Local playlists only hold YouTube videos, so other downloaded media stays queued only.
+const playlistVideos = computed(() => items.value
+  .filter(isYoutubeVideo)
+  .map(item => ({
+    videoId: item.videoId,
+    title: item.title,
+    author: item.author,
+    authorId: item.authorId,
+    lengthSeconds: item.lengthSeconds ?? '',
+    published: item.published,
+    ...(item.viewCount != null ? { viewCount: item.viewCount } : {}),
+    premiereDate: item.premiereDate,
+    premiereTimestamp: item.premiereTimestamp,
+    isMembersOnly: item.isMembersOnly,
+    ...(item.isMusic === true ? { isMusic: true } : {}),
+  })))
+
+function saveToPlaylist() {
+  store.dispatch('showAddToPlaylistPromptForManyVideos', { videos: playlistVideos.value })
+}
+
+const showSaveQueue = computed(() => showPlaylists.value && playlistVideos.value.length > 0)
+
+const queueHeader = useTemplateRef('queueHeader')
+const queueLabel = useTemplateRef('queueLabel')
+
+// Keep the fullscreen dock header in one row like the other docks: hide the
+// title icon, then the clear label, then the count, before the title has to
+// truncate.
+useFittedHeader(queueHeader, queueLabel, {
+  enabled: () => props.fullscreenOverlay,
+  maxLevel: () => 3,
+  contents: [() => items.value.length, showSaveQueue],
+})
+</script>
+
+<style scoped src="./WatchVideoQueue.scss" lang="scss" />

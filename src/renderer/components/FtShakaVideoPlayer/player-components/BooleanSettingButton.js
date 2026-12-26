@@ -1,0 +1,105 @@
+import shaka from 'shaka-player'
+import { watch } from 'vue'
+import { setPressed } from '../../../helpers/player/toggleState'
+import { drawMappedIcon } from './mappedIcon'
+import { appendMenuSwitch } from './menuSwitch'
+import { appendOverflowLabel } from './overflowMenu'
+
+/**
+ * Shared Shaka overflow-menu control for boolean Vue settings.
+ */
+export class BooleanSettingButton extends shaka.ui.Element {
+  /**
+   * @param {object} options
+   * @param {import('vue').ComputedRef<boolean>} options.value
+   * @param {(value: boolean) => void} options.updateValue
+   * @param {string} options.className
+   * @param {string} [options.icon]
+   * @param {string} [options.mappedIcon]
+   * @param {string} [options.activeMappedIcon] replaces `mappedIcon` while the value is on
+   * @param {() => string} options.getLabel
+   * @param {HTMLElement} parent
+   * @param {shaka.ui.Controls} controls
+   */
+  constructor({ value, updateValue, className, icon, mappedIcon, activeMappedIcon, getLabel }, parent, controls) {
+    super(parent, controls)
+
+    /** @private */
+    this.value_ = value
+
+    /** @private */
+    this.updateValue_ = updateValue
+
+    /** @private */
+    this.getLabel_ = getLabel
+
+    /** @private */
+    this.button_ = document.createElement('button')
+    this.button_.classList.add(className, 'shaka-no-propagation', 'shaka-tooltip')
+
+    /** @private */
+    this.icon_ = new shaka.ui.Icon(this.button_, icon)
+
+    /** @private */
+    this.stopIconWatch_ = mappedIcon && drawMappedIcon(
+      this.icon_.getSvgElement(),
+      () => activeMappedIcon && value.value ? activeMappedIcon : mappedIcon
+    )
+
+    const { name, state } = appendOverflowLabel(this.button_, true)
+    state.classList.add('ft-toggle-state')
+
+    /** @private */
+    this.nameSpan_ = name
+
+    /** @private */
+    this.currentStateValue_ = document.createElement('span')
+
+    /** @private */
+    this.currentStateSizer_ = document.createElement('span')
+    this.currentStateSizer_.classList.add('ft-toggle-state-sizer')
+    this.currentStateSizer_.ariaHidden = 'true'
+    state.append(this.currentStateValue_, this.currentStateSizer_)
+
+    /** @private */
+    this.menuSwitch_ = appendMenuSwitch(this.button_)
+
+    this.parent.appendChild(this.button_)
+
+    this.eventManager.listen(this.button_, 'click', () => {
+      this.updateValue_(!this.value_.value)
+    })
+
+    /** @private */
+    this.stopValueWatch_ = watch(this.value_, () => {
+      this.updateLocalizedStrings()
+    })
+
+    this.updateLocalizedStrings()
+  }
+
+  release() {
+    this.stopValueWatch_()
+    this.stopIconWatch_?.()
+    this.menuSwitch_.release()
+    super.release()
+  }
+
+  /** @override */
+  updateLocalizedStrings() {
+    const label = this.getLabel_()
+    const enabledLabel = this.localization.resolve('ON')
+    const disabledLabel = this.localization.resolve('OFF')
+
+    this.nameSpan_.textContent = label
+    this.currentStateValue_.textContent = this.value_.value ? enabledLabel : disabledLabel
+    this.currentStateSizer_.textContent = this.value_.value ? disabledLabel : enabledLabel
+    this.button_.ariaLabel = label
+    setPressed(this.button_, this.value_.value)
+  }
+
+  /** @override */
+  checkAvailability() {
+    this.button_.classList.toggle('shaka-hidden', this.isSubMenuOpened)
+  }
+}

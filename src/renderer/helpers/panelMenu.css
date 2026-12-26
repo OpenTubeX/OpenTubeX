@@ -1,0 +1,67 @@
+/* Dropdowns that the headers of the comments, transcript, and live chat panels
+   open. Each panel positions its own; this gives them one look. */
+.panelMenu {
+  box-sizing: border-box;
+  padding: 6px;
+  color: var(--primary-text-color);
+  font-size: 1rem;
+  font-weight: normal;
+  letter-spacing: normal;
+  background-color: color-mix(in srgb, var(--card-bg-color) 96%, var(--bg-color));
+  border: 1px solid color-mix(in srgb, var(--border-color) 55%, transparent);
+  border-radius: var(--shape-corner-large);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 28%);
+}
+
+/* Fullscreen docks are translucent glass over the video, and so are their menus. */
+.fullscreenDockTheme .panelMenu {
+  background-color: var(--fullscreen-dock-bg);
+  border-color: rgb(255 255 255 / 12%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+  backdrop-filter: blur(14px) saturate(1.05);
+}
+
+.panelMenuItem {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 14px;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 40px;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  padding-inline: 10px;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  background: transparent;
+  border: 0;
+  border-radius: var(--shape-corner-medium);
+  cursor: pointer;
+  transition: background-color var(--motion-fast-effects);
+}
+
+.panelMenuItem:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.panelMenuItem:not(:disabled):is(:hover, :focus-visible) {
+  color: var(--side-nav-hover-text-color);
+  background-color: var(--side-nav-hover-color);
+}
+
+.panelMenuItem.selected {
+  color: var(--on-selected-container-color);
+  background-color: var(--selected-container-color);
+}
+
+.panelMenuItem.selected:not(:disabled):is(:hover, :focus-visible) {
+  background-color: var(--selected-container-hover-color);
+}
+
+.panelMenuIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+}

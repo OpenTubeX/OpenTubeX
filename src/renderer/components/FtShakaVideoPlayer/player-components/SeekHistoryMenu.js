@@ -1,0 +1,145 @@
+import shaka from 'shaka-player'
+import { watch } from 'vue'
+
+import i18n from '../../../i18n/index'
+import { formatDurationAsTimestamp, getRelativeTimeFromDate } from '../../../helpers/utils'
+import { drawMappedIcon } from './mappedIcon'
+import { createCheckmarkIcon, scheduleOverflowMenuScrollClamp } from './overflowMenu'
+
+export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
+  /**
+   * @param {import('vue').Ref<import('../../../helpers/player/seekHistory').SeekHistory>} history
+   * @param {import('vue').Ref<{ title: string, startSeconds: number }[]>} chapters
+   * @param {(position: number) => void} selectPosition
+   * @param {HTMLElement} parent
+   * @param {shaka.ui.Controls} controls
+   */
+  constructor(history, chapters, selectPosition, parent, controls) {
+    super(parent, controls)
+
+    /** @private Follows the selected icon pack */
+    this.stopIconWatch_ = drawMappedIcon(this.icon.getSvgElement(), () => 'clock-rotate-left')
+
+    this.button.classList.add('seek-history-button', 'shaka-tooltip-status')
+    this.menu.classList.add('seek-history-menu')
+
+    /** @private */
+    this.history_ = history
+    /** @private */
+    this.chapters_ = chapters
+
+    /** @private */
+    this.checkmarkIcon_ = createCheckmarkIcon()
+
+    this.eventManager.listen(this.menu, 'click', (/** @type {MouseEvent} */ event) => {
+      const entry = /** @type {HTMLElement} */ (event.target).closest('.seek-history-entry')
+      if (entry) selectPosition(Number(entry.dataset.position))
+    })
+
+    // Shaka opens the menu first, so only the text changes under the focus it moves.
+    this.eventManager.listen(this.button, 'click', () => {
+      this.updateLeftAtLabels_()
+    })
+
+    /** @private */
+    this.stopHistoryWatch_ = watch([history, chapters], () => this.updateEntries_())
+
+    this.updateLocalizedStrings()
+  }
+
+  release() {
+    this.stopHistoryWatch_()
+    this.stopIconWatch_()
+    super.release()
+  }
+
+  /** @override */
+  updateLocalizedStrings() {
+    const label = i18n.global.t('Video.Player.Seek History.Seek History')
+    this.button.ariaLabel = label
+    this.nameSpan.textContent = label
+    this.backSpan.textContent = label
+    this.backButton.ariaLabel = this.localization.resolve('BACK')
+
+    this.updateEntries_()
+  }
+
+  /** @private */
+  updateEntries_() {
+    const { entries, index } = this.history_.value
+    const previousCount = this.menu.querySelectorAll('.seek-history-entry').length
+
+    for (const entry of this.menu.querySelectorAll('.seek-history-entry')) {
+      entry.remove()
+    }
+
+    // Newest first, as the most recent place is the likeliest to return to.
+    for (let entryIndex = entries.length - 1; entryIndex >= 0; entryIndex--) {
+      const { position, leftAt } = entries[entryIndex]
+      const button = document.createElement('button')
+      button.classList.add('seek-history-entry')
+      button.role = 'menuitemradio'
+      button.ariaChecked = String(entryIndex === index)
+      button.dataset.position = String(position)
+
+      const label = document.createElement('span')
+      label.textContent = this.formatPosition_(position)
+      button.appendChild(label)
+
+      const leftAtLabel = document.createElement('span')
+      leftAtLabel.classList.add('seek-history-left-at')
+      leftAtLabel.dataset.leftAt = String(leftAt)
+      button.appendChild(leftAtLabel)
+
+      if (entryIndex === index) {
+        label.classList.add('shaka-chosen-item')
+        button.appendChild(this.checkmarkIcon_)
+      }
+
+      this.menu.appendChild(button)
+    }
+
+    this.updateLeftAtLabels_()
+
+    const status = i18n.global.t('Video.Player.Seek History.Positions', { count: entries.length }, entries.length)
+    this.currentSelection.textContent = status
+    this.button.setAttribute('shaka-status', status)
+
+    if (this.isSubMenuOpened && entries.length < previousCount) {
+      scheduleOverflowMenuScrollClamp(this.parent, this.menu.lastElementChild)
+    }
+
+    this.checkAvailability()
+  }
+
+  /** @private */
+  updateLeftAtLabels_() {
+    const now = Date.now()
+    for (const label of this.menu.querySelectorAll('.seek-history-left-at')) {
+      label.textContent = getRelativeTimeFromDate(Number(label.dataset.leftAt), true, true, now)
+    }
+  }
+
+  /**
+   * @param {number} position
+   * @returns {string}
+   * @private
+   */
+  formatPosition_(position) {
+    const timestamp = formatDurationAsTimestamp(position)
+    const chapter = this.chapters_.value.findLast(({ startSeconds }) => startSeconds <= position)
+    return chapter?.title ? `${timestamp} · ${chapter.title}` : timestamp
+  }
+
+  /** @override */
+  checkAvailability() {
+    const wasHidden = this.button.classList.contains('shaka-hidden')
+    const hidden = this.history_.value.entries.length === 0 || this.isSubMenuOpened
+    this.button.classList.toggle('shaka-hidden', hidden)
+
+    // Only an empty history hides the entry while the menu shows it.
+    if (hidden && !wasHidden && !this.isSubMenuOpened) {
+      scheduleOverflowMenuScrollClamp(this.parent)
+    }
+  }
+}

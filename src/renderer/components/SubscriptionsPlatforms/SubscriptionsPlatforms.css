@@ -1,0 +1,8 @@
+.mediaSection {
+  margin-block-start: 8px;
+}
+
+.mediaSection h3 {
+  margin-block-start: 0;
+  letter-spacing: -0.01em;
+}

@@ -1,0 +1,160 @@
+import { test, expect, goTo, goToSettingsSection, readSettings, setWindowSize } from '../../helpers/app.mjs'
+import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
+
+const videos = Array.from({ length: 30 }, (_, index) => ({
+  videoId: String(index).padStart(11, '0'),
+  playlistItemId: `sizing-${index}`,
+  title: `Playlist video ${index + 1}: Exploring the mountains`,
+  author: 'Test Channel',
+  authorId: 'UC-test-channel-id',
+  lengthSeconds: 120,
+  timeAdded: 1700000000000 + index,
+  type: 'video'
+}))
+
+async function openPlaylist(page) {
+  await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
+  await goTo(page, 'userplaylists')
+  await page.getByRole('link', { name: 'Playlist thumbnail sizing', exact: true }).click()
+  await expect(page.locator('.playlistItemsCard .ft-list-video').first()).toBeVisible()
+}
+
+async function thumbnailWidth(page) {
+  return page.locator('.playlistItemsCard .videoThumbnail').first().evaluate(element => element.getBoundingClientRect().width)
+}
+
+for (const [thumbnailSize, playlistThumbnailSize] of [[150, undefined], [150, 80]]) {
+  test.describe(`saved playlist sizing with global ${thumbnailSize ?? 'default'} and playlist ${playlistThumbnailSize ?? 'unset'}`, () => {
+    test.use({
+      seed: {
+        settings: {
+          currentLocale: 'en-US',
+          ...(thumbnailSize === undefined ? {} : { thumbnailSize }),
+          ...(playlistThumbnailSize === undefined ? {} : { playlistThumbnailSize })
+        }
+      }
+    })
+
+    test('preserves saved thumbnail sizes across startup and global sizing changes', async ({ app, page }) => {
+      const expectedSize = playlistThumbnailSize ?? thumbnailSize ?? 100
+      let appearance = await goToSettingsSection(page, 'content-appearance')
+      await expect(appearance.getByRole('slider', { name: /^Playlist thumbnail size:/ })).toHaveValue(String(expectedSize))
+      await page.evaluate(() => window.$store.dispatch('updateThumbnailSize', 60))
+      await expect.poll(async () => readSettings(app.userDataDir).playlistThumbnailSize).toBe(expectedSize)
+      const relaunched = await app.relaunch()
+      appearance = await goToSettingsSection(relaunched.page, 'content-appearance')
+      await expect(appearance.getByRole('slider', { name: /^Thumbnail size:/ })).toHaveValue('60')
+      await expect(appearance.getByRole('slider', { name: /^Playlist thumbnail size:/ })).toHaveValue(String(expectedSize))
+    })
+  })
+}
+
+test.describe('playlist thumbnail sizing', { tag: '@scale' }, () => {
+  test.use({
+    seed: {
+      settings: {
+        currentLocale: 'en-US',
+        playlistViewType: 'list',
+        baseTheme: 'system',
+        quickSettings: ['thumbnailSize', 'playlistThumbnailSize'],
+        alwaysShowScrollbars: true
+      },
+      playlists: [{
+        _id: 'thumbnail-sizing',
+        playlistName: 'Playlist thumbnail sizing',
+        description: 'A playlist with independently sized thumbnails.',
+        protected: false,
+        videos,
+        lastUpdatedAt: 1700000000000
+      }]
+    }
+  })
+
+  test('sizes grid thumbnails independently and saves the setting', async ({ app, page }) => {
+    await openPlaylist(page)
+    await page.evaluate(() => window.$store.dispatch('updatePlaylistViewType', 'grid'))
+    await expect(page.locator('.playlistPage')).toHaveClass(/\bgrid\b/)
+    const defaultWidth = await thumbnailWidth(page)
+
+    await page.locator('.profileTrigger').click()
+    const globalSlider = page.locator('.thumbnailSizeSlider input')
+    const playlistSlider = page.locator('.playlistThumbnailSizeSlider input')
+    await expect(playlistSlider).toBeVisible()
+    await globalSlider.press('Home')
+    await expect(globalSlider).toHaveValue('60')
+    expect(await thumbnailWidth(page)).toBeCloseTo(defaultWidth, 1)
+    await playlistSlider.press('End')
+    await expect(playlistSlider).toHaveValue('180')
+    await expect.poll(() => thumbnailWidth(page)).toBeGreaterThan(defaultWidth)
+    await expect(globalSlider).toHaveValue('60')
+    await page.locator('.profileTrigger').click()
+
+    await expect.poll(async () => readSettings(app.userDataDir).playlistThumbnailSize).toBe(180)
+    const appearance = await goToSettingsSection(page, 'content-appearance')
+    const setting = appearance.locator('.pure-material-slider').filter({ has: page.getByRole('slider', { name: /^Playlist thumbnail size:/ }) })
+    await expect(setting.getByRole('slider')).toHaveValue('180')
+    await setting.getByRole('button', { name: 'Reset this setting to its default' }).click()
+    await expect(setting.getByRole('slider')).toHaveValue('100')
+    await page.locator('.settingsCloseButton').click()
+    await expect.poll(() => thumbnailWidth(page)).toBeCloseTo(defaultWidth, 1)
+  })
+
+  test('keeps scroll offsets and scrollbar geometry valid when the content shrinks', async ({ app, page, uiScale }) => {
+    await openPlaylist(page)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const update = changes => page.evaluate(async changes => {
+      for (const [key, value] of Object.entries(changes)) await window.$store.dispatch(key, value)
+    }, changes)
+    const scrollToBottom = async () => {
+      await expect.poll(async () => {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+        return page.locator('.playlistItemsCard .title').filter({ hasText: videos[0].title }).isVisible()
+      }).toBe(true)
+      await expect.poll(() => page.evaluate(() => {
+        window.scrollTo(0, document.documentElement.scrollHeight)
+        return Math.abs(document.documentElement.scrollHeight - window.innerHeight - window.scrollY)
+      })).toBeLessThanOrEqual(1)
+    }
+
+    for (const trigger of ['smaller list thumbnails', 'wider viewport', 'grid layout', 'smaller grid thumbnails']) {
+      await setWindowSize(app, page, { width: trigger === 'wider viewport' ? 812 : 1440, height: 900 }, uiScale)
+      await update({ updatePlaylistViewType: trigger === 'smaller grid thumbnails' ? 'grid' : 'list', updatePlaylistThumbnailSize: trigger === 'grid layout' ? 100 : 180 })
+      await scrollToBottom()
+      const previousHeight = await page.evaluate(() => document.documentElement.scrollHeight)
+      if (trigger === 'wider viewport') await setWindowSize(app, page, { width: 1440 }, uiScale)
+      else if (trigger === 'grid layout') await update({ updatePlaylistViewType: 'grid' })
+      else await update({ updatePlaylistThumbnailSize: 60 })
+
+      await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThan(previousHeight)
+      await expect(async () => {
+        const state = await page.evaluate(() => {
+          const root = document.documentElement
+          const route = document.querySelector('.playlistPage')
+          const shell = document.querySelector('.app > .routerView')
+          const bottomMargin = Number.parseFloat(getComputedStyle(route).marginBottom) + Number.parseFloat(getComputedStyle(shell).marginBottom)
+          const renderedEnd = route.getBoundingClientRect().bottom + bottomMargin
+          const scrollbar = document.querySelector('body > .os-scrollbar-vertical')
+          const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
+          const handleElement = scrollbar.querySelector('.os-scrollbar-handle')
+          const handle = handleElement.getBoundingClientRect()
+          const minHeight = Number.parseFloat(getComputedStyle(handleElement).minHeight)
+          return {
+            offset: window.scrollY,
+            range: root.scrollHeight - window.innerHeight,
+            emptySpace: window.innerHeight - renderedEnd,
+            thumbSizeError: Math.abs(handle.height - Math.max(minHeight, track.height * window.innerHeight / root.scrollHeight)),
+            thumbBottomError: Math.abs(track.bottom - handle.bottom),
+            unusable: scrollbar.classList.contains('os-scrollbar-unusable')
+          }
+        })
+        const context = `${trigger}: ${JSON.stringify(state)}`
+        expect(state.offset, context).toBeGreaterThan(0)
+        expect(state.offset, context).toBeLessThanOrEqual(state.range + 1)
+        expect(state.emptySpace, `empty space: ${context}`).toBeLessThanOrEqual(2)
+        expect(state.thumbSizeError, `thumb size: ${context}`).toBeLessThanOrEqual(2)
+        expect(state.thumbBottomError, `thumb position: ${context}`).toBeLessThanOrEqual(2)
+        expect(state.unusable, context).toBe(false)
+      }).toPass({ timeout: 15_000 })
+    }
+  })
+})

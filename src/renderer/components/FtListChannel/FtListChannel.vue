@@ -3,7 +3,7 @@
     class="ft-list-channel ft-list-item"
     :class="{
       list: listType === 'list',
-      grid: listType === 'grid',
+      grid: listType !== 'list',
       [appearance]: true
     }"
   >
@@ -11,58 +11,94 @@
       <component
         :is="enableChannelLinks ? 'router-link' : 'div'"
         :to="`/channel/${id}`"
+        :data-tab-title="name"
         class="channelThumbnailLink"
         tabindex="-1"
         aria-hidden="true"
       >
-        <img
+        <FtRetryImage
+          :fallback-icon="isGame ? ['fas', 'gamepad'] : ['fas', 'circle-user']"
           :src="thumbnail"
           :class="!isGame ? 'channelImage' : 'gameImage'"
           alt=""
-        >
+        />
       </component>
     </div>
-    <div class="infoAndSubscribe">
+    <div
+      ref="infoAndSubscribe"
+      class="infoAndSubscribe"
+    >
       <div class="info">
         <component
           :is="enableChannelLinks ? 'router-link' : 'span'"
           class="title"
           :to="`/channel/${id}`"
+          :data-tab-title="name"
         >
           <h3
             class="h3Title"
             dir="auto"
           >
-            {{ name }}
+            <FtVerifiedBadge
+              :name="name"
+              :verified="data.authorVerified"
+              :artist="data.authorVerifiedArtist"
+            />
           </h3>
         </component>
-        <div class="infoLine">
+        <div
+          ref="metadataLine"
+          class="infoLine"
+          :class="{ metadataWrapped }"
+        >
+          <span
+            v-if="showPlatformBadge"
+            class="platformName"
+          >
+            <FtIcon
+              :icon="['fab', 'youtube']"
+            />
+            {{ YOUTUBE_NAME }}
+          </span>
           <component
             :is="enableChannelLinks ? 'router-link' : 'span'"
             v-if="handle !== null"
             class="handle"
+            :class="{ hasMetadataSeparator: showPlatformBadge }"
             dir="auto"
             :to="`/channel/${id}`"
+            :data-tab-title="name"
           >
             {{ handle }}
           </component>
           <span
             v-if="subscriberCount !== null && !hideChannelSubscriptions"
             class="subscriberCount"
+            :class="{ hasMetadataSeparator: showPlatformBadge || handle !== null }"
           >
-            <template v-if="handle !== null"> • </template>
             {{ $t('Global.Counts.Subscriber Count', {count: formattedSubscriberCount}, subscriberCount) }}
           </span>
           <span
             v-if="handle == null && videoCount != null"
             class="videoCount"
+            :class="{ hasMetadataSeparator: showPlatformBadge || (subscriberCount !== null && !hideChannelSubscriptions) }"
           >
-            <template v-if="subscriberCount !== null && !hideChannelSubscriptions"> • </template>
             {{ $t('Global.Counts.Video Count', {count: formattedVideoCount}, videoCount) }}
           </span>
         </div>
+        <div
+          v-if="isAiSlopWarned"
+          class="videoTagLine"
+        >
+          <span class="channelTag aiSlopTag">
+            <FtIcon
+              :icon="['fas', 'robot']"
+            />
+            {{ $t('Search Listing.Label.Possibly AI-generated') }}
+          </span>
+        </div>
         <p
-          v-if="listType !== 'grid'"
+          v-if="listType === 'list'"
           v-safer-html="description"
           class="description"
           dir="auto"
@@ -74,21 +110,37 @@
         :channel-id="id"
         :channel-name="name"
         :channel-thumbnail="thumbnail"
+        :channel-handle="handle"
+        :compact="compactSubscribe"
       />
     </div>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import FtRetryImage from '../FtRetryImage.vue'
+import { FtIcon } from '@opentubex/icons'
+import { computed, inject, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { isRendered } from '../../helpers/rendered'
+import { useMetadataWrapped } from '../../composables/useMetadataWrapped'
 
 import FtSubscribeButton from '../FtSubscribeButton/FtSubscribeButton.vue'
+import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
 import { vSaferHtml } from '../../directives/vSaferHtml'
 
 import store from '../../store/index'
+import { useListType } from '../../composables/useListType'
 
+import { isOnAiSlopList } from '../../helpers/aiSlopList'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
+import { getOriginalChannelName } from '../../helpers/api/local'
+import { observeResize, unobserveResize } from '../../helpers/sharedResizeObserver'
+import { platformBadgesKey } from '../../helpers/subscribedBadges'
+import { labeledSubscribeButtonWidth } from '../../helpers/subscribeButton'
 import { formatNumber, formatSubscriberCount } from '../../helpers/utils'
+
+const YOUTUBE_NAME = 'YouTube'
+const showPlatformBadge = inject(platformBadgesKey, false)
 
 const props = defineProps({
   data: {
@@ -101,15 +153,7 @@ const props = defineProps({
   }
 })
 
-/** @type {import('vue').ComputedRef<string>} */
-const currentInvidiousInstanceUrl = computed(() => {
-  return store.getters.getCurrentInvidiousInstanceUrl
-})
-
-/** @type {import('vue').ComputedRef<'grid' | 'list'>} */
-const listType = computed(() => {
-  return store.getters.getListType
-})
+const listType = useListType()
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideChannelSubscriptions = computed(() => {
@@ -121,11 +165,67 @@ const hideUnsubscribeButton = computed(() => {
   return store.getters.getHideUnsubscribeButton
 })
 
+/** Channels on the AiSList warnlist are labelled instead of being hidden */
+const isAiSlopWarned = computed(() => isOnAiSlopList(store.getters.getAiSlopWarnedChannels, {
+  authorId: props.data.id ?? props.data.authorId
+}))
+
 const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
+
+const metadataWrapped = useMetadataWrapped(useTemplateRef('metadataLine'))
+
+const infoAndSubscribe = useTemplateRef('infoAndSubscribe')
+const compactSubscribe = ref(false)
+/** @type {Element[]} */
+let observedSubscribeElements = []
+
+/** Drops the subscribe label when the button group would overflow the card, like in narrow grid columns. */
+function updateSubscribeLayout() {
+  if (!infoAndSubscribe.value || !isRendered(infoAndSubscribe.value)) return
+  const buttonList = infoAndSubscribe.value.querySelector('.buttonList')
+  const button = buttonList?.querySelector('.subscribeButton')
+  if (!button) return
+  const available = infoAndSubscribe.value.getBoundingClientRect().width
+  if (available <= 0) return
+  const style = getComputedStyle(buttonList)
+  const width = buttonList.getBoundingClientRect().width + (Number.parseFloat(style.marginInlineStart) || 0) +
+    (Number.parseFloat(style.marginInlineEnd) || 0) + labeledSubscribeButtonWidth(button) - button.getBoundingClientRect().width
+  const compact = width > available + 0.5
+  if (compact !== compactSubscribe.value) compactSubscribe.value = compact
+}
+
+function unobserveSubscribeElements() {
+  for (const element of observedSubscribeElements) {
+    unobserveResize(element)
+  }
+  observedSubscribeElements = []
+}
+
+function observeSubscribeButton() {
+  unobserveSubscribeElements()
+  const buttonList = infoAndSubscribe.value?.querySelector('.buttonList')
+  if (buttonList) {
+    const targets = [infoAndSubscribe.value, buttonList]
+    // The hidden label of the compact button changes width without resizing the group.
+    const label = buttonList.querySelector('.subscribeLabel')
+    if (label) targets.push(label)
+    for (const target of targets) {
+      observeResize(target, updateSubscribeLayout)
+    }
+    observedSubscribeElements = targets
+  }
+  updateSubscribeLayout()
+}
+
+watch(hideUnsubscribeButton, observeSubscribeButton, { flush: 'post' })
+
+onMounted(observeSubscribeButton)
+
+onBeforeUnmount(unobserveSubscribeElements)
 
 let id = ''
 let thumbnail = ''
-let name = ''
+const name = ref('')
 /** @type {number?} */
 let subscriberCount = null
 /** @type {number?} */
@@ -140,6 +240,22 @@ if (process.env.SUPPORTS_LOCAL_API && props.data.dataSource === 'local') {
 } else {
   parseInvidiousData()
 }
+
+watch([() => props.data, () => store.getters.getAvoidTranslation], ([data, preference], _, onCleanup) => {
+  if (!process.env.SUPPORTS_LOCAL_API || data.dataSource !== 'local') return
+  name.value = data.name
+  if (preference !== 'entire_app' || data.isGame) return
+
+  let active = true
+  onCleanup(() => { active = false })
+  getOriginalChannelName(data.id).then(originalName => {
+    if (!active || !originalName) return
+    name.value = originalName
+    if (store.getters.getSubscribedChannelIdSet.has(data.id)) {
+      store.dispatch('updateSubscriptionDetails', { channelId: data.id, channelName: originalName })
+    }
+  })
+}, { immediate: true })
 
 const formattedSubscriberCount = computed(() => {
   if (subscriberCount != null) {
@@ -159,7 +275,7 @@ const formattedVideoCount = computed(() => {
 
 function parseLocalData() {
   thumbnail = props.data.thumbnail
-  name = props.data.name
+  name.value = props.data.name
   id = props.data.id
 
   if (props.data.subscribers != null) {
@@ -180,12 +296,12 @@ function parseLocalData() {
 
 function parseInvidiousData() {
   // Can be prefixed with `https://` or `//` (protocol relative)
-  /** @type {string} */
-  const thumbnailUrl = props.data.authorThumbnails[2].url
+  /** @type {string | null} */
+  const thumbnailUrl = props.data.authorThumbnails.at(-1)?.url ?? null
 
-  thumbnail = youtubeImageUrlToInvidious(thumbnailUrl, currentInvidiousInstanceUrl.value)
+  thumbnail = youtubeImageUrlToInvidious(thumbnailUrl)
 
-  name = props.data.author
+  name.value = props.data.author
   id = props.data.authorId
   subscriberCount = props.data.subCount
 

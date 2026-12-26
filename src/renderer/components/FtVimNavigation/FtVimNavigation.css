@@ -1,0 +1,39 @@
+.linkHints {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  pointer-events: none;
+
+  /* The hints are placed from the left edge of the window, like the controls' rectangles */
+  direction: ltr;
+}
+
+.linkHint {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  padding-block: 1px;
+  padding-inline: 4px;
+  border: 1px solid var(--text-with-accent-color);
+  border-radius: 4px;
+  background-color: var(--accent-color);
+  color: var(--text-with-accent-color);
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.typed {
+  opacity: 0.5;
+}

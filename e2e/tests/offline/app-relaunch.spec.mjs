@@ -1,0 +1,83 @@
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import path from 'node:path'
+
+import { test, expect, repoRoot, crashDumpsDir } from '../../helpers/app.mjs'
+
+for (const { format, restartRequested = false } of [
+  { format: 'ordinary executables' },
+  { format: 'an already requested app restart', restartRequested: true }
+]) {
+  test(`reopening during shutdown queues one relaunch for ${format}`, async ({ app }) => {
+    const { executablePath, startupArgs } = await app.electronApp.evaluate(() => ({
+      executablePath: process.execPath,
+      startupArgs: process.argv.slice(1)
+    }))
+    await app.electronApp.evaluate(({ app, BrowserWindow, ipcMain }, restartRequested) => {
+      delete process.env.PORTABLE_EXECUTABLE_FILE
+      // Keep the real shutdown sequence alive after its windows close.
+      globalThis.holdQuitForRelaunchTest = event => event.preventDefault()
+      app.on('will-quit', globalThis.holdQuitForRelaunchTest)
+      globalThis.relaunchRequests = []
+      globalThis.relaunchAttempts = 0
+      globalThis.relaunchCommandLines = []
+      globalThis.relaunchAttemptsPerLaunch = []
+      globalThis.recordCommandLineForRelaunchTest = (_event, commandLine) => {
+        globalThis.relaunchCommandLines.push(commandLine)
+        globalThis.relaunchAttemptsPerLaunch.push(globalThis.relaunchAttempts)
+      }
+      app.on('second-instance', globalThis.recordCommandLineForRelaunchTest)
+      app.relaunch = options => {
+        globalThis.relaunchAttempts++
+        globalThis.relaunchRequests.push(options)
+        return true
+      }
+      // Only OpenTubeX pages may request a restart
+      if (restartRequested) ipcMain.emit('relaunch-request', { senderFrame: BrowserWindow.getAllWindows()[0].webContents.mainFrame })
+      else app.quit()
+    }, restartRequested)
+
+    try {
+      await expect.poll(() => app.electronApp.evaluate(({ BrowserWindow }) => (
+        BrowserWindow.getAllWindows().length
+      ))).toBe(0)
+
+      const args = [path.join(repoRoot, 'dist-e2e', 'main.js'), '--new-window', 'opentubex://https://www.youtube.com/watch?v=test', '--ozone-platform=x11']
+      // Match Playwright's Linux launch setup on runners restricting the sandbox.
+      if (process.platform === 'linux') args.push('--no-sandbox')
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const env = { ...process.env, OPENTUBEX_E2E_USER_DATA_DIR: app.userDataDir, OPENTUBEX_E2E_CRASH_DUMPS_DIR: crashDumpsDir() }
+        delete env.ELECTRON_RUN_AS_NODE
+        delete env.WAYLAND_DISPLAY
+        const child = spawn(app.electronApp.process().spawnfile, args, {
+          env,
+          stdio: ['ignore', 'ignore', 'pipe']
+        })
+        let stderr = ''
+        child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk })
+        try {
+          const [exitCode, signal] = await once(child, 'exit')
+          expect(exitCode, `Secondary launch exited with ${signal}: ${stderr}`).toBe(0)
+        } finally {
+          if (child.exitCode === null) child.kill()
+        }
+      }
+
+      await expect.poll(() => app.electronApp.evaluate(() => globalThis.relaunchRequests.length)).toBe(1)
+      const commandLines = await app.electronApp.evaluate(() => globalThis.relaunchCommandLines)
+      expect(commandLines).toHaveLength(2)
+      // Electron may add switches; forward the received arguments exactly.
+      expect(await app.electronApp.evaluate(() => globalThis.relaunchRequests[0])).toEqual({
+        args: restartRequested ? startupArgs : commandLines[0].slice(1),
+        execPath: executablePath
+      })
+      expect(await app.electronApp.evaluate(() => globalThis.relaunchAttemptsPerLaunch)).toEqual([1, 1])
+      expect(await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length)).toBe(0)
+    } finally {
+      await app.electronApp.evaluate(({ app }) => {
+        app.removeListener('will-quit', globalThis.holdQuitForRelaunchTest)
+        app.removeListener('second-instance', globalThis.recordCommandLineForRelaunchTest)
+      })
+    }
+  })
+}

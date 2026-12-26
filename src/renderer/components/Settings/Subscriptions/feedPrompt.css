@@ -1,0 +1,38 @@
+/* The dialogs that search for a feed to follow */
+.feedPromptForm {
+  --input-bottom-spacing: 0;
+
+  display: grid;
+  gap: 16px;
+  inline-size: min(600px, calc(100vi - 100px));
+  max-inline-size: 100%;
+  padding-block-end: 8px;
+}
+
+.feedPromptForm :deep(.ft-input-component),
+.feedPromptForm :deep(.select) {
+  inline-size: 100%;
+  margin-block: 0;
+}
+
+.formHint,
+.formMessage {
+  margin: 0;
+}
+
+.formMessage {
+  align-items: baseline;
+  color: var(--tertiary-text-color);
+  display: flex;
+  gap: 8px;
+}
+
+.formMessage.error {
+  color: var(--error-text-color);
+}
+
+@media only screen and (width <= 680px) {
+  .feedPromptForm {
+    inline-size: 100%;
+  }
+}

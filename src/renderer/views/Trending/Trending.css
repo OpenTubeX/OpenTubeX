@@ -1,43 +1,95 @@
-.card {
-  inline-size: 85%;
-  margin-block: 0 60px;
-  margin-inline: auto;
-}
-
-.trendingInfoTabs {
-  inline-size: 100%;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  margin-block: -3px 10px;
-  color: var(--tertiary-text-color);
-}
-
-.selectedTab {
-  border-block-end: 3px solid var(--primary-color);
-  color: var(--primary-text-color);
-  font-weight: bold;
-  box-sizing: border-box;
-  margin-block-end: -3px;
-}
-
-.tab {
-  text-align: center;
-  padding: 15px;
-  font-size: 1.1em;
-  cursor: pointer;
-  align-self: flex-end;
-}
-
-.tab:hover {
-  font-weight: bold;
-}
-
-.trendingIcon {
+.pageTitle .trendingIcon {
   color: var(--primary-color);
 }
 
+.tabsControlsRow {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  min-inline-size: 0;
+}
+
+.trendingInfoTabs {
+  --material-tab-font-size: 1.1em;
+  --material-tab-padding-inline: 15px;
+
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--tertiary-text-color);
+}
+
+.headerRefreshWidget {
+  margin-inline-start: auto;
+}
+
+@media only screen and (680px < width <= 1280px) {
+  .trendingInfoTabs {
+    --material-tab-padding-inline: 12px;
+
+    column-gap: 8px;
+  }
+}
+
 @media only screen and (width <= 680px) {
-  .card {
-    inline-size: 90%;
+  .titleRow {
+    row-gap: 8px;
+  }
+
+  .pageTitle {
+    inline-size: 100%;
+  }
+
+  .tabsControlsRow {
+    gap: 12px 8px;
+  }
+
+  .trendingInfoTabs {
+    --material-tab-min-height: 48px;
+    --material-tab-font-size: 0.9em;
+    --material-tab-padding-inline: 4px;
+
+    flex: 1 1 auto;
+    gap: 0;
+  }
+
+  /* Share the row by their label widths, like the Subscriptions tabs, and
+     wrap instead of overflowing when large text or narrow screens leave no room */
+  .tab {
+    flex: 1 0 auto;
+  }
+
+  .headerRefreshWidget {
+    inline-size: 100%;
+  }
+
+  /* A bare refresh button takes no row of its own in the sticky header, like
+     on the Subscriptions page: it moves beside the title, above the tabs. */
+  .titleRow:not(:has(.headerRefreshWidget .lastRefreshTimestamp)) > .tabsControlsRow {
+    display: contents;
+  }
+
+  .titleRow:not(:has(.headerRefreshWidget .lastRefreshTimestamp)) > .pageTitle {
+    flex: 1 1 0;
+    order: -2;
+    min-inline-size: 0;
+  }
+
+  .titleRow > .tabsControlsRow > .headerRefreshWidget:not(:has(.lastRefreshTimestamp)) {
+    flex: none;
+    align-self: center;
+    order: -1;
+    inline-size: auto;
+  }
+
+  .titleRow:not(:has(.headerRefreshWidget .lastRefreshTimestamp)) .trendingInfoTabs {
+    flex-basis: 100%;
+  }
+}
+
+@media only screen and (width <= 480px) {
+  .tab .trendingIcon {
+    display: none;
   }
 }

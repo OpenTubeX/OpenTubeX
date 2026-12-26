@@ -8,8 +8,9 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
   /**
    * @param {!HTMLElement} parent
    * @param {!shaka.ui.Controls} controls
+   * @param {(track: shaka.extern.AudioTrack) => void} onPicked
    */
-  constructor(parent, controls) {
+  constructor(parent, controls, onPicked) {
     super(parent, controls, PlayerIcons.RECORD_VOICE_OVER_FILLED)
 
     this.button.classList.add('audio-track-button', 'shaka-tooltip-status')
@@ -22,6 +23,18 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
 
     /** @private */
     this._checkmarkIcon = checkmarkIcon
+
+    /** @private */
+    this.onPicked_ = onPicked
+
+    /** @private */
+    this.audioTrackCount_ = 0
+
+    /**
+     * The tracks the menu shows, so events that leave them unchanged keep it.
+     * @private
+     */
+    this.renderedTracks_ = null
 
     this.eventManager.listen(this.player, 'loading', () => {
       this.updateAudioTracks_()
@@ -46,18 +59,25 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
 
   /** @override */
   checkAvailability() {
-    this.updateAudioTracks_()
+    this.updateVisibility_()
   }
 
   /**
    * @private
    */
   updateAudioTracks_() {
-    const tracks = deduplicateAudioTracks(this.player.getAudioTracks()).values()
+    const tracks = [...deduplicateAudioTracks(this.player.getAudioTracks()).values()]
+
+    // Adaptation and variant changes fire throughout playback. Rebuilding an
+    // unchanged list would cancel a scrollbar drag and reset the menu.
+    const renderedTracks = JSON.stringify(tracks)
+    if (renderedTracks === this.renderedTracks_) return
+    this.renderedTracks_ = renderedTracks
 
     const menu = this.menu
 
     const backButton = menu.querySelector('.shaka-back-to-overflow-button')
+    const hadFocus = menu.contains(document.activeElement)
 
     while (menu.firstChild) {
       menu.removeChild(menu.firstChild)
@@ -66,6 +86,7 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
     menu.appendChild(backButton)
 
     let count = 0
+    let languageDisplayNames
 
     for (const track of tracks) {
       const button = document.createElement('button')
@@ -77,7 +98,12 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
       const span = document.createElement('span')
       button.appendChild(span)
 
-      span.textContent = track.label || new Intl.DisplayNames('en', { type: 'language', languageDisplay: 'standard' }).of(track.language)
+      if (track.label) {
+        span.textContent = track.label
+      } else {
+        languageDisplayNames ??= new Intl.DisplayNames('en', { type: 'language', languageDisplay: 'standard' })
+        span.textContent = languageDisplayNames.of(track.language)
+      }
 
       if (track.active) {
         button.appendChild(this._checkmarkIcon)
@@ -93,15 +119,17 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
       count++
     }
 
-    menu.querySelector('shaka-chosen-item')?.parentElement.focus()
+    // Removing the entries dropped the focus out of the menu
+    if (hadFocus) (menu.querySelector('[aria-checked="true"]') ?? backButton).focus()
 
-    this.button.setAttribute('shaka-status', this.currentSelection.innerText)
+    this.button.setAttribute('shaka-status', this.currentSelection.textContent)
+    this.audioTrackCount_ = count
+    this.updateVisibility_()
+  }
 
-    if (count > 1 && !this.isSubMenuOpened) {
-      this.button.classList.remove('shaka-hidden')
-    } else {
-      this.button.classList.add('shaka-hidden')
-    }
+  /** @private */
+  updateVisibility_() {
+    this.button.classList.toggle('shaka-hidden', this.audioTrackCount_ <= 1 || this.isSubMenuOpened)
   }
 
   /**
@@ -130,6 +158,7 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
     }
 
     this.player.configure(config)
+    this.onPicked_(track)
   }
 
   /** @override */

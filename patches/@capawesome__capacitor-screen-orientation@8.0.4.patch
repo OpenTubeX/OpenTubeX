@@ -1,0 +1,38 @@
+diff --git a/android/src/main/java/io/capawesome/capacitorjs/plugins/screenorientation/ScreenOrientation.java b/android/src/main/java/io/capawesome/capacitorjs/plugins/screenorientation/ScreenOrientation.java
+index 2945f4ea379a98f72331ab42fad443bdec39962a..a115670ed74fa1736b59f800bf2dced4129899b7 100644
+--- a/android/src/main/java/io/capawesome/capacitorjs/plugins/screenorientation/ScreenOrientation.java
++++ b/android/src/main/java/io/capawesome/capacitorjs/plugins/screenorientation/ScreenOrientation.java
+@@ -2,6 +2,7 @@ package io.capawesome.capacitorjs.plugins.screenorientation;
+ 
+ import android.content.pm.ActivityInfo;
+ import android.content.res.Configuration;
++import android.view.Display;
+ import android.view.Surface;
+ import androidx.annotation.Nullable;
+ import com.getcapacitor.Bridge;
+@@ -55,7 +56,24 @@ public class ScreenOrientation {
+     }
+ 
+     public String getCurrentOrientationTypeKey() {
+-        int rotation = bridge.getActivity().getWindowManager().getDefaultDisplay().getRotation();
++        Display display = bridge.getActivity().getWindowManager().getDefaultDisplay();
++        int rotation = display.getRotation();
++        // Most tablets are naturally landscape, so ROTATION_0 is landscape there. Display
++        // modes keep the panel's natural size. The portrait rotations match the default
++        // config_reverseDefaultRotation, so locking a reported type keeps the display as is.
++        Display.Mode mode = display.getMode();
++        if (mode.getPhysicalWidth() > mode.getPhysicalHeight()) {
++            switch (rotation) {
++                case Surface.ROTATION_90:
++                    return ScreenOrientationType.PORTRAIT_SECONDARY.key();
++                case Surface.ROTATION_180:
++                    return ScreenOrientationType.LANDSCAPE_SECONDARY.key();
++                case Surface.ROTATION_270:
++                    return ScreenOrientationType.PORTRAIT_PRIMARY.key();
++                default:
++                    return ScreenOrientationType.LANDSCAPE_PRIMARY.key();
++            }
++        }
+         switch (rotation) {
+             case Surface.ROTATION_90:
+                 return ScreenOrientationType.LANDSCAPE_PRIMARY.key();

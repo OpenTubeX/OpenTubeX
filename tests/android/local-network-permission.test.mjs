@@ -1,0 +1,124 @@
+import assert from 'node:assert/strict'
+import { execFile, execFileSync } from 'node:child_process'
+import { createServer } from 'node:http'
+import { promisify } from 'node:util'
+import test from 'node:test'
+import { expect } from '@playwright/test'
+import { goToSettingsSection } from '../../e2e/helpers/app.mjs'
+import { androidAppId, connectAndroidApp } from '../helpers/android-webview.mjs'
+
+const run = promisify(execFile)
+const serial = process.env.ANDROID_SERIAL
+const sdk = serial?.startsWith('emulator-') ? Number(execFileSync('adb', ['-s', serial, 'shell', 'getprop', 'ro.build.version.sdk'], { encoding: 'utf8' })) : 0
+
+const PERMISSION = 'android.permission.ACCESS_LOCAL_NETWORK'
+const adb = async (...args) => (await run('adb', ['-s', serial, ...args], {
+  timeout: 60000, maxBuffer: 8 * 1024 * 1024,
+})).stdout
+
+// The instrumentation shards run on Android 15, where this class skips its tests.
+test('Android 17 finds local addresses off the main thread and limits the waiting checks', {
+  skip: !process.env.ANDROID_CDP_URL || sdk < 37,
+  timeout: 90000,
+}, async () => {
+  await adb('shell', 'pm', 'revoke', androidAppId(), PERMISSION)
+  const result = await adb('shell', 'am', 'instrument', '-w', '-r', '-e', 'class', 'org.opentubex.app.AndroidLocalNetworkPluginTest',
+    `${androidAppId()}.test/androidx.test.runner.AndroidJUnitRunner`)
+  assert.match(result, /OK \(3 tests\)/, result)
+  assert.doesNotMatch(result, /INSTRUMENTATION_STATUS_CODE: -4/, 'a failed assumption skipped a test')
+})
+
+// Needs an Android 17 emulator, see the `api37` list of _scripts/android/scriptTests.mjs.
+test('Android 17 denies LAN sync until consent and retries successfully after a grant', {
+  skip: !process.env.ANDROID_CDP_URL || sdk < 37,
+  timeout: 180000,
+}, async () => {
+  // Ask from scratch: revoke the permission and forget the earlier answer.
+  // Revoking stops the app, which connectAndroidApp starts again.
+  await adb('shell', 'pm', 'revoke', androidAppId(), PERMISSION)
+  await adb('shell', 'pm', 'clear-permission-flags', androidAppId(), PERMISSION, 'user-set', 'user-fixed')
+  const requests = []
+  const server = createServer((request, response) => {
+    requests.push(request.url)
+    response.writeHead(200, { 'content-type': 'application/json' })
+    response.end(JSON.stringify({ capabilities: { encrypted_sync: 1, live_sync: 1 } }))
+  })
+  let browser
+  let page
+  async function answerPermission (button) {
+    let bounds
+    let dumpError
+    try {
+      await expect.poll(async () => {
+        let xml
+        try {
+          // Dump to stdout, not to a file: uiautomator returns without writing
+          // when the screen isn't idle or has no active window yet, such as
+          // while the dialog opens, and a file would still hold the earlier
+          // dialog's dump, whose button bounds would then be tapped in the
+          // app before this dialog appears. exec-out also ignores the SIGKILL
+          // (exit 137) with which Android 17's uiautomator can stop after
+          // writing its dump, when an accessibility event from the opening
+          // dialog reaches it while it shuts down.
+          xml = (await run('adb', ['-s', serial, 'exec-out', 'uiautomator', 'dump', '/dev/tty'], {
+            timeout: 20000, maxBuffer: 8 * 1024 * 1024,
+          })).stdout
+        } catch (error) {
+          dumpError = error
+          return false
+        }
+        bounds = xml.match(new RegExp(`resource-id="com.android.permissioncontroller:id/permission_${button}_button"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`))
+        return !!bounds
+      }, { timeout: 30000 }).toBe(true)
+    } catch (error) {
+      if (dumpError) error.cause = dumpError
+      throw error
+    }
+    await adb('shell', 'input', 'tap',
+      String((Number(bounds[1]) + Number(bounds[3])) / 2),
+      String((Number(bounds[2]) + Number(bounds[4])) / 2))
+    // Wait for the dialog to close, so that the next answer cannot find this
+    // dialog's buttons while it animates out.
+    await expect.poll(async () => (await adb('shell', 'dumpsys', 'window')).match(/mCurrentFocus=([^\n]*)/)?.[1],
+      { message: 'the permission dialog closes after the tap', timeout: 10000 }).not.toContain('permissioncontroller')
+  }
+  try {
+    await new Promise((resolve, reject) => server.once('error', reject).listen(0, '0.0.0.0', resolve))
+    const url = `http://10.0.2.2:${server.address().port}`
+    ;({ browser, page } = await connectAndroidApp())
+    await page.locator('.profileTrigger').waitFor()
+    const permission = await page.evaluate(() => window.Capacitor.nativePromise('AndroidLocalNetwork', 'checkPermissions', {}))
+    assert.notEqual(permission.localNetwork, 'granted', 'the app starts without local network access')
+    await page.evaluate(url => {
+      const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+      const values = {
+        SyncServerEnabled: true,
+        SyncServerAutoSync: false,
+        SyncServerUrl: url,
+        SyncServerToken: '',
+        CurrentLocale: 'en-US'
+      }
+      for (const [key, value] of Object.entries(values)) store.commit('set' + key, value)
+    }, url)
+    const content = await goToSettingsSection(page, 'sync')
+    await answerPermission('deny')
+    await expect(content.getByRole('alert')).toBeVisible()
+    assert.equal(requests.length, 0, 'A denied LAN request must never reach the server')
+    await expect(content.getByRole('textbox', { name: 'Username', exact: true })).toBeDisabled()
+
+    await content.getByRole('combobox', { name: 'Sync server URL', exact: true }).fill(`${url}/retry`)
+    await answerPermission('allow')
+    await expect(content.getByRole('textbox', { name: 'Username', exact: true })).toBeEnabled()
+    assert.ok(requests.includes('/retry/health'), 'Granted LAN sync must use the real native HTTP transport')
+    await expect(content.getByRole('alert')).toHaveCount(0)
+  } finally {
+    server.closeAllConnections()
+    const cleanup = await Promise.allSettled([
+      browser?.close(),
+      new Promise(resolve => server.close(resolve)),
+    ])
+    for (const result of cleanup) {
+      if (result.status === 'rejected') console.error('Permission test cleanup failed', result.reason)
+    }
+  }
+})

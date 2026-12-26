@@ -1,0 +1,13 @@
+/* Without specificity, for the reason in FtLoader.css. */
+:where(.newContentDot) {
+  block-size: 0.4em;
+  display: inline-block;
+  inline-size: 0.4em;
+  margin-inline-end: 0.35em;
+  vertical-align: 0.12em;
+}
+
+.newContentDot {
+  background-color: var(--primary-color);
+  border-radius: 50%;
+}

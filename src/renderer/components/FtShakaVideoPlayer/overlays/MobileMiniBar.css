@@ -1,0 +1,276 @@
+/* stylelint-disable liberty/use-logical-spec */
+.mobileMiniBarOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mobileMiniBarProgress {
+  position: absolute;
+  z-index: 3;
+  inset: 0 var(--mobile-mini-bar-progress-inset, 0) auto;
+  block-size: 16px;
+}
+
+.mobileMiniBarProgress::before,
+.mobileMiniBarProgress > div {
+  position: absolute;
+  inset: -1px 0 auto;
+  block-size: 2px;
+  pointer-events: none;
+}
+
+.mobileMiniBarProgress::before {
+  background: color-mix(in srgb, var(--primary-text-color) 20%, var(--card-bg-color));
+  content: '';
+}
+
+/* The bar sits on the card, not on video, so it skips the player's seekbar color. */
+.mobileMiniBarProgress > div {
+  background: var(--primary-color);
+  transform-origin: left top;
+}
+
+.mobileMiniBarProgress:has(.mobileMiniBarSeek:enabled:is(.mobileMiniBarSeeking, :focus-visible))::before,
+.mobileMiniBarProgress:has(.mobileMiniBarSeek:enabled:is(.mobileMiniBarSeeking, :focus-visible)) > div {
+  inset-block-start: -3px;
+  block-size: 6px;
+}
+
+.mobileMiniBarSeek {
+  position: absolute;
+  inset: -8px 0 auto;
+  inline-size: 100%;
+  block-size: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  direction: ltr;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.mobileMiniBarSeek:disabled {
+  pointer-events: none;
+}
+
+.mobileMiniBarSeek::-webkit-slider-runnable-track {
+  block-size: 6px;
+  background: transparent;
+}
+
+.mobileMiniBarSeek::-moz-range-track {
+  block-size: 6px;
+  background: transparent;
+}
+
+.mobileMiniBarSeek::-webkit-slider-thumb {
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: -5px;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  background: var(--primary-color);
+  opacity: 0;
+}
+
+.mobileMiniBarSeek::-moz-range-thumb {
+  inline-size: 16px;
+  block-size: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--primary-color);
+  opacity: 0;
+}
+
+.mobileMiniBarSeek:enabled:is(.mobileMiniBarSeeking, :focus-visible)::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+.mobileMiniBarSeek:enabled:is(.mobileMiniBarSeeking, :focus-visible)::-moz-range-thumb {
+  opacity: 1;
+}
+
+.mobileMiniBarReturn {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.mobileMiniBarMorphOverlay {
+  position: fixed;
+  inset: auto;
+
+  /* Keep the full-width backdrop behind the moving video (z-index: 150). */
+  z-index: 149;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.mobileMiniBarRestoring {
+  opacity: 1;
+}
+
+.mobileMiniBarMorphOverlay::before {
+  position: absolute;
+  inset: 0;
+  background: var(--card-bg-color);
+  content: '';
+}
+
+.mobileMiniBarDetails {
+  position: absolute;
+  inset-block: 0 48px;
+  left: 100px;
+  right: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-inline-size: 0;
+  color: var(--primary-text-color);
+  direction: ltr;
+  pointer-events: none;
+  translate: var(--mobile-mini-skip-offset, 0) 0;
+  transition: translate var(--mobile-mini-skip-duration, 0ms) ease-in;
+}
+
+.mobileMiniBarDismissible .mobileMiniBarDetails {
+  right: 56px;
+}
+
+.mobileMiniBarTitle,
+.mobileMiniBarUploader {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobileMiniBarTitle {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mobileMiniBarUploader {
+  display: flex;
+  align-items: center;
+  margin-block-start: 2px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+}
+
+.mobileMiniBarUploader > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobileMiniBarDismiss {
+  position: absolute;
+  z-index: 2;
+  inset-block: 0 48px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary-text-color);
+  font-size: 24px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.mobileMiniBarReturn:active {
+  background: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+}
+
+.mobileMiniBarDismiss:active {
+  background: color-mix(in srgb, var(--primary-text-color) 12%, var(--card-bg-color));
+}
+
+.mobileMiniBarPlayback {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 4px;
+  display: flex;
+  justify-content: center;
+  gap: clamp(0px, calc((100% - 240px) / 4), 8px);
+  block-size: 48px;
+  direction: ltr;
+}
+
+.mobileMiniBarPlayback > button {
+  display: grid;
+  place-items: center;
+  flex: 0 1 48px;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: calc(24px * var(--ui-roundness));
+  background: transparent;
+  color: var(--primary-text-color);
+  font-size: 24px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.mobileMiniBarPlayback > .mobileMiniBarPlayPause {
+  background: color-mix(in srgb, var(--primary-text-color) 8%, var(--card-bg-color));
+}
+
+.mobileMiniBarPlayback > button:active {
+  background: color-mix(in srgb, var(--primary-text-color) 12%, var(--card-bg-color));
+}
+
+.mobileMiniBarPlayback > button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* One row: the thumbnail, the title, the buttons in the order they were
+   picked, and the hide button. --mobile-mini-buttons counts the buttons. */
+.mobileMiniBarSingleRow > .mobileMiniBarDismiss {
+  inset-block: 8px;
+}
+
+.mobileMiniBarSingleRow .mobileMiniBarDetails {
+  inset-block: 0;
+  left: 80px;
+  right: calc(var(--mobile-mini-buttons, 1) * 48px + 8px);
+}
+
+.mobileMiniBarSingleRow.mobileMiniBarDismissible .mobileMiniBarDetails {
+  right: calc(var(--mobile-mini-buttons, 1) * 48px + 56px);
+}
+
+.mobileMiniBarSingleRow .mobileMiniBarPlayback {
+  inset: 8px 4px auto auto;
+  gap: 0;
+}
+
+.mobileMiniBarSingleRow.mobileMiniBarDismissible .mobileMiniBarPlayback {
+  right: 52px;
+}
+
+/* Without the title, the buttons take its space. */
+.mobileMiniBarSingleRow.mobileMiniBarUntitled .mobileMiniBarPlayback {
+  left: 80px;
+  justify-content: center;
+}
+
+.mobileMiniBarMorphOverlay > .mobileMiniBarReturn,
+.mobileMiniBarMorphOverlay > .mobileMiniBarDismiss,
+.mobileMiniBarMorphOverlay > .mobileMiniBarPlayback > button {
+  pointer-events: none;
+}

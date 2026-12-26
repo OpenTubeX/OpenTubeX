@@ -1,59 +1,48 @@
 .card {
+  --playlist-control-gap: 20px;
+
   position: relative;
-  inline-size: 85%;
+  box-sizing: border-box;
+  inline-size: 100%;
+
+  /* getPlaylistGridRows in UserPlaylists.vue relies on this cap. */
+  max-inline-size: 92dvi;
   margin-block: 0 60px;
   margin-inline: auto;
 }
 
-.headingText {
-  display: inline-block;
+.heading {
+  margin-block-end: var(--playlist-control-gap);
 }
 
-.newPlaylistButton {
-  margin-inline-start: 0.5em;
-  display: inline-block;
-  vertical-align: middle;
+.playlistGroupBar {
+  margin-block-start: 16px;
 }
 
-.searchInputsRow {
-  display: grid;
-
-  /* 2 columns */
-  grid-template-columns: 1fr auto;
-  column-gap: 16px;
+/* Playlist tiles need no reserved space for video metadata. getPlaylistGridRows
+   in UserPlaylists.vue sizes the rows the list mounts up front instead. */
+.playlistList :deep(.grid) {
+  min-block-size: 0;
 }
 
-@media only screen and (width <= 800px) {
-  .searchInputsRow {
-    /* Switch to 2 rows from 2 columns */
-    grid-template-columns: auto;
-    grid-template-rows: auto auto;
-  }
+.playlistList :deep(.ft-list-item.grid) {
+  min-block-size: 0;
+  padding-block: 6px;
 }
 
-.optionsRow {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: 1fr;
-  align-items: center;
+/* The first row is as tall as the thumbnail and the info spans both, so the
+   reorder handle stays centered on the thumbnail beside taller titles too. */
+.playlistList :deep(.ft-list-item.list) {
+  grid-template-rows: auto 1fr;
+  min-block-size: 0;
 }
 
-@media only screen and (width <= 800px) {
-  .optionsRow {
-    /* Switch to 2 rows from 2 columns */
-    grid-template-columns: auto;
-    grid-template-rows: auto auto;
-    align-items: stretch;
-  }
+.playlistList :deep(.ft-list-item.list > .info) {
+  grid-row: 1 / span 2;
 }
 
-.sortSelect {
-  /* Put it on the right */
-  margin-inline-start: auto;
-}
-
-.message {
-  color: var(--tertiary-text-color);
+.headingIconButton {
+  flex: 0 0 auto;
 }
 
 .headingIcon {
@@ -62,6 +51,53 @@
 
 @media only screen and (width <= 680px) {
   .card {
-    inline-size: 90%;
+    inline-size: 100%;
   }
+}
+
+.headingActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  margin-inline-start: auto;
+  overflow-x: auto;
+}
+
+.headingActions > .btn {
+  flex: none;
+  min-block-size: var(--library-touch-target, 44px);
+  margin: 0;
+}
+
+.headingIconButton :deep(.iconButton) {
+  min-inline-size: var(--library-touch-target, 40px);
+  min-block-size: var(--library-touch-target, 40px);
+}
+
+@container route (inline-size <= 800px) {
+  .headingActions {
+    gap: 6px;
+  }
+
+  /* Give spare space to the title so the actions only stretch on their own row. */
+  .pageTitle {
+    flex-grow: 1000;
+  }
+
+  .headingActions,
+  .headingIconButton {
+    flex-grow: 1;
+  }
+
+  .headingIconButton :deep(.iconButton) {
+    --icon-button-shape: var(--shape-corner-full);
+
+    inline-size: 100%;
+  }
+}
+
+:global(.promptCard.fixedLayout.playlistRepairPrompt) {
+  inline-size: min(520px, 100%);
+  block-size: auto;
 }

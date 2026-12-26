@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { loadModule } from '../helpers/load-module.mjs'
+
+/** A session bus whose portal answers once `available` is set. */
+async function fixture() {
+  const timers = []
+  const connections = []
+  const portal = { available: false, layout: 'close,minimize,maximize:', handlers: [], busAddress: true, gate: null, readGate: null, readError: null }
+  const dbus = {
+    sessionBus () {
+      if (!portal.busAddress) throw new Error('unknown bus address')
+      const connection = { ended: false, on () {}, end () { this.ended = true } }
+      connections.push(connection)
+      return {
+        connection,
+        getService: () => ({
+          getInterface: async () => {
+            await portal.gate
+            if (!portal.available) throw new Error('org.freedesktop.portal.Desktop was not provided by any .service files')
+            return {
+              on: (name, handler) => portal.handlers.push(handler),
+              Read: async () => { const layout = portal.layout; await portal.readGate; if (portal.readError) throw portal.readError; return layout }
+            }
+          }
+        })
+      }
+    }
+  }
+  const { getWindowButtonLayout, onWindowButtonLayoutChanged } = await loadModule('src/main/windowButtonLayout.js', {
+    dbus,
+    setTimeout: (callback, delay) => { timers.push({ callback, delay }); return {} },
+  })
+  return { getWindowButtonLayout, onWindowButtonLayoutChanged, timers, connections, portal }
+}
+
+const flush = () => new Promise(resolve => setImmediate(resolve))
+
+test('a portal that starts after the app still provides the real button layout', async () => {
+  const layout = await fixture()
+  const published = []
+  layout.onWindowButtonLayoutChanged(value => published.push(value))
+
+  assert.equal(await layout.getWindowButtonLayout(), ':minimize,maximize,close')
+  assert.equal(layout.connections[0].ended, true, 'A failed connection is closed')
+  // Requests meanwhile never wait for D-Bus again
+  assert.equal(await layout.getWindowButtonLayout(), ':minimize,maximize,close')
+  assert.equal(layout.connections.length, 1)
+
+  layout.portal.available = true
+  layout.timers.shift().callback()
+  await flush()
+  assert.deepEqual(published, ['close,minimize,maximize:'])
+  assert.equal(await layout.getWindowButtonLayout(), 'close,minimize,maximize:')
+  assert.equal(layout.connections[1].ended, false)
+
+  // The successful connection follows later changes
+  layout.portal.handlers[0]('org.gnome.desktop.wm.preferences', 'button-layout', 'close:')
+  assert.deepEqual(published, ['close,minimize,maximize:', 'close:'])
+  assert.equal(await layout.getWindowButtonLayout(), 'close:')
+  assert.equal(layout.timers.length, 0)
+})
+
+test('a session without a D-Bus address keeps the default layout', async () => {
+  const layout = await fixture()
+  layout.portal.busAddress = false
+  assert.equal(await layout.getWindowButtonLayout(), ':minimize,maximize,close')
+  assert.equal(layout.timers.length, 1)
+})
+
+test('windows get the default layout while a retry waits for the portal', async () => {
+  const layout = await fixture()
+  await layout.getWindowButtonLayout()
+  let answer
+  layout.portal.gate = new Promise(resolve => { answer = resolve })
+  layout.timers.shift().callback()
+
+  let resolved = null
+  layout.getWindowButtonLayout().then(value => { resolved = value })
+  await flush()
+  assert.equal(resolved, ':minimize,maximize,close')
+
+  layout.portal.available = true
+  answer()
+  await flush()
+  assert.equal(await layout.getWindowButtonLayout(), 'close,minimize,maximize:')
+})
+
+test('a change signalled while the first read is pending wins over the read', async () => {
+  const layout = await fixture()
+  layout.portal.available = true
+  let answer
+  layout.portal.readGate = new Promise(resolve => { answer = resolve })
+  const first = layout.getWindowButtonLayout()
+  await flush()
+  layout.portal.handlers[0]('org.gnome.desktop.wm.preferences', 'button-layout', 'close:')
+  answer()
+  assert.equal(await first, 'close:')
+  assert.equal(await layout.getWindowButtonLayout(), 'close:')
+})
+
+test('a retry does not overwrite a newer layout signalled during its read', async () => {
+  const layout = await fixture()
+  const published = []
+  layout.onWindowButtonLayoutChanged(value => published.push(value))
+  await layout.getWindowButtonLayout()
+
+  layout.portal.available = true
+  let answer
+  layout.portal.readGate = new Promise(resolve => { answer = resolve })
+  layout.timers.shift().callback()
+  await flush()
+  layout.portal.handlers[0]('org.gnome.desktop.wm.preferences', 'button-layout', 'close:')
+  answer()
+  await flush()
+  assert.deepEqual(published, ['close:'])
+  assert.equal(await layout.getWindowButtonLayout(), 'close:')
+})

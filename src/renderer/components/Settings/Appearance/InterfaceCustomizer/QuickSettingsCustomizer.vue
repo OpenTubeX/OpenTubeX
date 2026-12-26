@@ -1,0 +1,402 @@
+<template>
+  <div class="reorderControls">
+    <div
+      ref="settingPickerAnchorRef"
+      class="settingPickerAnchor"
+    >
+      <FtButton
+        :label="t('Settings.Quick Settings.Add Setting')"
+        :icon="['fas', 'plus']"
+        aria-haspopup="dialog"
+        :aria-expanded="settingPickerOpen"
+        :aria-controls="settingPickerId"
+        @click="toggleSettingPicker"
+      />
+      <div
+        v-if="settingPickerOpen"
+        :id="settingPickerId"
+        class="settingPickerPopover reorderPicker"
+        data-settings-escape-scope
+        role="dialog"
+        :aria-label="t('Settings.Quick Settings.Add Setting')"
+        @keydown.esc.stop="closeSettingPicker(true)"
+      >
+        <FtInput
+          ref="settingPickerRef"
+          class="settingPicker"
+          input-type="search"
+          :placeholder="t('Settings.Search Settings')"
+          :label="t('Settings.Search Settings')"
+          :show-label="false"
+          :show-action-button="false"
+          :show-data-when-empty="true"
+          :is-search="true"
+          :value="settingSearchQuery"
+          :data-list="availableSettingLabels"
+          :data-list-properties="availableSettingProperties"
+          @input="settingSearchQuery = $event"
+          @click="addQuickSetting"
+        />
+      </div>
+    </div>
+    <FtButton
+      :label="t('KeyboardShortcutPrompt.Reset to Defaults')"
+      :icon="['fas', 'arrow-rotate-left']"
+      :disabled="isDefaultQuickSettings"
+      theme="secondary"
+      @click="resetQuickSettings"
+    />
+  </div>
+
+  <ul
+    v-if="selectedSettings.length > 0"
+    class="selectedSettings"
+    @pointerdown.capture="startDrag"
+  >
+    <li
+      v-for="(section, sectionIndex) in selectedSections"
+      :key="section.id"
+      class="selectedSection"
+      :data-section-id="section.id"
+    >
+      <div class="sectionHeader reorderRow">
+        <span
+          class="dragHandle"
+          aria-hidden="true"
+        >
+          <FtIcon :icon="['fas', 'grip']" />
+        </span>
+        <FtIcon
+          class="selectedSettingIcon reorderIcon"
+          :icon="section.icon"
+        />
+        <h3>{{ section.label }}</h3>
+        <div class="itemActions">
+          <FtIconButton
+            :title="t('Home Page.Move section up', { section: section.label })"
+            :disabled="sectionIndex === 0"
+            :icon="['fas', 'arrow-up']"
+            theme="base-no-default"
+            @click="moveQuickSection(section.id, -1)"
+          />
+          <FtIconButton
+            :title="t('Home Page.Move section down', { section: section.label })"
+            :disabled="sectionIndex === selectedSections.length - 1"
+            :icon="['fas', 'arrow-down']"
+            theme="base-no-default"
+            @click="moveQuickSection(section.id, 1)"
+          />
+        </div>
+      </div>
+      <ul class="sectionSettings">
+        <li
+          v-for="(setting, index) in section.settings"
+          :key="setting.id"
+          class="selectedSetting reorderRow"
+          :data-setting-id="setting.id"
+        >
+          <span
+            class="dragHandle"
+            aria-hidden="true"
+          >
+            <FtIcon :icon="['fas', 'grip']" />
+          </span>
+          <FtIcon
+            class="selectedSettingIcon reorderIcon"
+            :icon="setting.icon"
+          />
+          <span class="selectedSettingLabel">{{ setting.label }}</span>
+          <div class="itemActions">
+            <FtIconButton
+              :title="t('Home Page.Move section up', { section: setting.label })"
+              :disabled="index === 0"
+              :icon="['fas', 'arrow-up']"
+              theme="base-no-default"
+              @click="moveQuickSetting(setting.id, -1)"
+            />
+            <FtIconButton
+              :title="t('Home Page.Move section down', { section: setting.label })"
+              :disabled="index === section.settings.length - 1"
+              :icon="['fas', 'arrow-down']"
+              theme="base-no-default"
+              @click="moveQuickSetting(setting.id, 1)"
+            />
+            <FtIconButton
+              :title="`${t('Search Bar.Remove')} ${setting.label}`"
+              :icon="['fas', 'xmark']"
+              theme="base-no-default"
+              @click="removeQuickSetting(setting.id)"
+            />
+          </div>
+        </li>
+      </ul>
+    </li>
+  </ul>
+  <FtStatusMessage
+    v-else
+    class="emptyState"
+    compact
+    tone="neutral"
+    :icon="['fas', 'magnifying-glass']"
+    :message="t('Settings.No Settings Found')"
+  />
+  <p
+    class="reorderStatus visuallyHidden"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    {{ reorderStatus }}
+  </p>
+</template>
+
+<script setup>
+import FtIconButton from '../../../FtIconButton/FtIconButton.vue'
+import { FtIcon } from '@opentubex/icons'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import FtButton from '../../../FtButton/FtButton.vue'
+import FtInput from '../../../FtInput/FtInput.vue'
+import FtStatusMessage from '../../../FtStatusMessage/FtStatusMessage.vue'
+
+import store from '../../../../store/index'
+import { moveItemByVisibleOffset } from '../../../../../orderedItems'
+import { saveMoveStep, useGridReorder } from '../../../../composables/useGridReorder'
+import { useSettingsOverlay } from '../../../../composables/useSettingsOverlay'
+import { listenForOutsidePress } from '../../../../helpers/outsidePress'
+import { usesMobilePlayer } from '../../../../helpers/mobilePlayer'
+import {
+  createQuickSettingCatalog,
+  createQuickSettingSections,
+  DEFAULT_QUICK_SETTINGS,
+} from '../../../../helpers/quickSettings'
+
+const { locale, t } = useI18n()
+const settingPickerOpen = ref(false)
+const settingSearchQuery = ref('')
+const reorderStatus = ref('')
+const settingPickerId = `quick-setting-picker-${useId().replaceAll(':', '')}`
+const settingPickerAnchorRef = useTemplateRef('settingPickerAnchorRef')
+const settingPickerRef = useTemplateRef('settingPickerRef')
+const settingsOverlayActive = useSettingsOverlay(closeSettingPicker)
+
+const catalog = computed(() => createQuickSettingCatalog(t, process.env.IS_ELECTRON, process.env.IS_CAPACITOR, process.env.IS_IOS, usesMobilePlayer))
+const catalogById = computed(() => new Map(catalog.value.map(setting => [setting.id, setting])))
+const quickSettings = computed(() => store.getters.getQuickSettings)
+const isDefaultQuickSettings = computed(() => (
+  quickSettings.value.length === DEFAULT_QUICK_SETTINGS.length &&
+  quickSettings.value.every((id, index) => id === DEFAULT_QUICK_SETTINGS[index])
+))
+const selectedSettings = computed(() => quickSettings.value
+  .map(id => catalogById.value.get(id))
+  .filter(setting => setting != null))
+const sectionDefinitions = computed(() => createQuickSettingSections(t))
+const selectedSections = computed(() => sectionIds.value.map(id => ({
+  ...sectionDefinitions.value.get(id),
+  settings: selectedSettings.value.filter(setting => setting.section === id),
+})))
+const sectionIds = computed(() => [...new Set(selectedSettings.value.map(setting => setting.section))])
+
+const availableSettings = computed(() => catalog.value
+  .filter(setting => !quickSettings.value.includes(setting.id))
+  .toSorted((left, right) => left.label.localeCompare(right.label, locale.value)))
+const availableSettingLabels = computed(() => availableSettings.value.map(setting => setting.label))
+const availableSettingProperties = computed(() => availableSettings.value.map(setting => ({
+  ariaLabel: setting.label,
+  displayText: setting.label,
+  iconName: setting.icon[1],
+})))
+
+async function toggleSettingPicker() {
+  if (!settingsOverlayActive.value) return
+  if (settingPickerOpen.value) {
+    closeSettingPicker()
+    return
+  }
+
+  settingPickerOpen.value = true
+  settingSearchQuery.value = ''
+  await nextTick()
+  if (!settingsOverlayActive.value || !settingPickerOpen.value) return
+  settingPickerRef.value?.focus()
+}
+
+function closeSettingPicker(restoreFocus = false) {
+  settingPickerOpen.value = false
+  settingSearchQuery.value = ''
+  if (restoreFocus) {
+    nextTick(() => {
+      if (settingsOverlayActive.value) settingPickerAnchorRef.value?.querySelector('button')?.focus()
+    })
+  }
+}
+
+function closeSettingPickerFromOutside(event) {
+  if (!settingPickerOpen.value || settingPickerAnchorRef.value?.contains(event.target)) return
+  closeSettingPicker()
+}
+
+let stopOutsidePress = null
+onMounted(() => { stopOutsidePress = listenForOutsidePress(closeSettingPickerFromOutside, true) })
+onBeforeUnmount(() => stopOutsidePress?.())
+
+async function addQuickSetting(_, { dataListIndex }) {
+  const setting = availableSettings.value[dataListIndex]
+  if (!setting) return
+
+  const saved = store.dispatch('updateQuickSettings', [...quickSettings.value, setting.id])
+  // Reset this selection before persistence; a slow save must not clear the next search.
+  settingSearchQuery.value = ''
+  settingPickerRef.value?.setText('')
+  await nextTick()
+  settingPickerRef.value?.focus()
+  await saved
+}
+
+function removeQuickSetting(settingId) {
+  return store.dispatch(
+    'updateQuickSettings',
+    quickSettings.value.filter(id => id !== settingId)
+  )
+}
+
+function announceMoved(label, position, total) {
+  reorderStatus.value = t('Home Page.Section moved', { section: label, position: position + 1, total })
+}
+
+async function moveQuickSetting(settingId, offset) {
+  const { label, section } = catalogById.value.get(settingId)
+  const visibleSettings = selectedSettings.value.filter(setting => setting.section === section).map(setting => setting.id)
+  const targetIndex = visibleSettings.indexOf(settingId) + offset
+  const reordered = moveItemByVisibleOffset(quickSettings.value, visibleSettings, settingId, offset)
+  if (reordered === quickSettings.value) return
+
+  if (await saveMoveStep(() => store.dispatch('updateQuickSettings', reordered))) {
+    announceMoved(label, targetIndex, visibleSettings.length)
+  }
+}
+
+function updateSectionOrder(ids) {
+  // Keep unavailable platform-specific settings when moving visible categories.
+  const allSections = new Map(createQuickSettingCatalog(t, true).map(setting => [setting.id, setting.section]))
+  const allSectionIds = [...new Set(quickSettings.value.map(id => allSections.get(id)))]
+  let visibleIndex = 0
+  const reordered = allSectionIds.map(id => ids.includes(id) ? ids[visibleIndex++] : id)
+  return store.dispatch('updateQuickSettings', reordered.flatMap(sectionId => (
+    quickSettings.value.filter(id => allSections.get(id) === sectionId)
+  )))
+}
+
+async function moveQuickSection(sectionId, offset) {
+  const ids = sectionIds.value
+  const reordered = moveItemByVisibleOffset(ids, ids, sectionId, offset)
+  if (reordered === ids) return
+  if (await saveMoveStep(() => updateSectionOrder(reordered))) {
+    announceMoved(sectionDefinitions.value.get(sectionId).label, reordered.indexOf(sectionId), reordered.length)
+  }
+}
+
+// Sections and the settings inside them are separate lists, so a handle moves the row closest to it.
+const { onPointerDown: startDrag } = useGridReorder({
+  itemSelector: '.selectedSection, .selectedSetting',
+  handleSelector: '.dragHandle',
+  getId: row => row.dataset.sectionId ?? row.dataset.settingId,
+  commit: (id, _order, offset) => catalogById.value.has(id) ? moveQuickSetting(id, offset) : moveQuickSection(id, offset),
+})
+
+function resetQuickSettings() {
+  return store.dispatch('updateQuickSettings', [...DEFAULT_QUICK_SETTINGS])
+}
+</script>
+
+<style scoped src="../../../ActionListCustomizer/reorderEditor.css" />
+
+<style scoped>
+.settingPicker {
+  inline-size: 100%;
+}
+
+.settingPicker :deep(.list) {
+  border-block-start: 1px solid var(--divider-color);
+  border-radius: 0 0 var(--shape-corner-extra-small) var(--shape-corner-extra-small);
+  box-shadow: none;
+  margin-block-start: 8px;
+  position: relative;
+}
+
+.settingPicker :deep(.list:has(.os-scrollbar-vertical:not(.os-scrollbar-unusable)) > li) {
+  margin-inline-end: var(--scrollbar-track-width);
+}
+
+.settingPicker :deep(.list > li) {
+  border-radius: var(--shape-corner-extra-small);
+}
+
+.settingPicker :deep(.optionWrapper) {
+  cursor: pointer;
+  user-select: none;
+}
+
+.selectedSettings {
+  display: grid;
+  gap: 16px;
+  inline-size: 100%;
+  list-style: none;
+  margin-block: 0;
+  margin-inline: auto;
+  max-inline-size: 720px;
+  padding: 0;
+}
+
+/* Each section is a segmented group: its header and settings share large
+   outer corners and tight inner ones. A dragged row lifts out of the group
+   with fully rounded corners. */
+.selectedSection {
+  border-radius: var(--shape-corner-large-increased);
+  display: grid;
+  gap: 2px;
+  position: relative;
+  user-select: none;
+}
+
+.sectionHeader {
+  --reorder-row-color: color-mix(in srgb, var(--primary-color) 14%, var(--card-bg-color));
+
+  border-start-start-radius: var(--shape-corner-large-increased);
+  border-start-end-radius: var(--shape-corner-large-increased);
+}
+
+.selectedSection:not(:has(.selectedSetting)) .sectionHeader,
+.selectedSetting:last-child {
+  border-end-start-radius: var(--shape-corner-large-increased);
+  border-end-end-radius: var(--shape-corner-large-increased);
+}
+
+.selectedSetting.reorderDragged {
+  border-radius: var(--shape-corner-large-increased);
+}
+
+.sectionHeader h3 {
+  font-size: 16px;
+  margin: 0;
+  padding-inline: 8px;
+}
+
+.sectionSettings {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.selectedSetting > :is(.selectedSettingIcon, .selectedSettingLabel) {
+  overflow-wrap: anywhere;
+  padding-inline: 8px;
+}
+
+.emptyState {
+  margin-block: 16px;
+}
+</style>

@@ -1,25 +1,13 @@
-.card.hasError {
+.fullscreenChat .liveChatSkeleton {
   block-size: auto !important;
-  padding: 16px;
+  padding-block: 6px 12px;
+  padding-inline: 16px;
 }
 
-.relative {
-  position: relative;
-}
-
-.messageContainer {
-  inline-size: 100%;
-  block-size: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
-.messageContainer.hasError {
-  flex-direction: column;
-  row-gap: 16px;
+.fullscreenChat .liveChatSkeleton :deep(.liveChatSkeletonMessage) {
+  flex: 1 1 25px;
+  min-block-size: 25px;
+  padding-block: 0;
 }
 
 .watchingCount {
@@ -29,164 +17,205 @@
   color: var(--tertiary-text-color);
 }
 
-.message {
-  font-size: 18px;
-  color: var(--tertiary-text-color);
-  padding: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
 :deep(.liveChatEmoji) {
   vertical-align: middle;
   margin-block: 0;
   margin-inline: 2px;
 }
 
-.errorIcon {
-  inline-size: 100%;
-  color: var(--tertiary-text-color);
-  font-size: 100px;
-}
-
-.enableLiveChat {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
 .superChatComments {
+  position: relative;
+
+  /* Keep chips above the opened-donation scrim. */
+  z-index: 3;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  box-sizing: border-box;
   inline-size: 100%;
-  block-size: 50px;
-  overflow-inline: auto;
+  block-size: 38px;
+  margin-block-end: 8px;
+
+  /* Horizontal chips only — overflow-y:auto (implied by overflow-x) was
+     clipping the pills under the dock header and drawing a stray scrollbar. */
+  overflow: auto hidden;
+  overscroll-behavior: contain;
   white-space: nowrap;
 }
 
 .superChat {
-  display: inline-block;
-  padding: 1px;
-  padding-inline-end: 10px;
-  margin-inline: 2px;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
   block-size: 30px;
+  padding-block: 0;
+  padding-inline: 3px 10px;
+  margin-inline: 2px;
+  gap: 6px;
   cursor: pointer;
   background-color: var(--primary-color);
-  border-radius: 200px;
+
+  /* Half the chip's height rather than full, so the press morph is smooth. */
+  border-radius: calc(15px * var(--ui-roundness));
+  vertical-align: middle;
+  transition: border-radius var(--motion-fast-spatial);
+}
+
+.superChat:active {
+  border-radius: var(--shape-corner-small);
 }
 
 .superChatContent {
-  margin-inline-start: 32px;
-  margin-block-start: -25px;
+  margin: 0;
   color: var(--text-with-main-color);
+  line-height: 1;
 }
 
 .channelThumbnail {
   inline-size: 25px;
-  border-radius: 200px;
+  block-size: 25px;
+  border-radius: 50%;
 }
 
 .channelName {
   color: var(--tertiary-text-color);
   font-weight: bold;
-  padding-inline-end: 5px;
+  text-decoration: none;
 }
 
 .superChat .channelThumbnail {
-  margin-block-start: 3px;
-  margin-inline-start: 3px;
-  block-size: 25px;
+  flex: 0 0 24px;
+  inline-size: 24px;
+  block-size: 24px;
+  margin: 0;
 }
 
 .donationAmount {
   color: var(--text-with-main-color);
 }
 
+/* Scrim + popup sit over the message list only, so the chip row stays above. */
 .openedSuperChat {
-  background-color: rgb(0 0 0 / 70%);
-  inline-size: 100%;
-  block-size: 415px;
   position: absolute;
-  margin-inline-start: -16px;
-  padding-inline-end: 32px;
-  inset-block-end: -15px;
-  cursor: auto;
-  z-index: 1;
+  z-index: 2;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+
+  /* Bleed the dimming into the card/dock padding; the popup keeps its own inset. */
+  margin-block-end: -16px;
+  margin-inline: -16px;
+  padding-block: 12px 28px;
+  padding-inline: 0;
+  border-radius: var(--shape-corner-small);
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text-with-main-color);
+  background-color: rgb(0 0 0 / 70%);
+  cursor: pointer;
+}
+
+.fullscreenChat .openedSuperChat {
+  /* Match .fullscreenLiveChatOverlay */
+  border-radius: var(--shape-corner-medium);
 }
 
 .superChatMessage {
+  box-sizing: border-box;
   inline-size: 90%;
-  grid-template-columns: auto;
+  margin-block: 10px;
   margin-inline: 5%;
-  margin-block: 25px 10px;
+  overflow: hidden;
   background-color: var(--primary-color);
-  border-radius: 5px;
+  border-radius: var(--shape-corner-small);
   position: relative;
 }
 
 .upperSuperChatMessage {
-  margin-block-start: -15px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'thumb author'
+    'thumb amount';
+  gap: 2px 10px;
+  align-items: center;
+  box-sizing: border-box;
   inline-size: 100%;
-  block-size: 55px;
+  padding-block: 8px;
+  padding-inline: 10px;
   background-color: var(--primary-color-hover);
-  border-radius: 5px 5px 0 0;
+  border-start-start-radius: var(--shape-corner-small);
+  border-start-end-radius: var(--shape-corner-small);
 }
 
 .openedSuperChat .superChatMessage {
-  position: absolute;
+  position: relative;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  inline-size: auto;
+  max-inline-size: none;
+  margin-block: 0;
+  margin-inline: 16px;
+  cursor: auto;
 }
 
-.comment .superChatMessage {
-  padding: 5px;
-}
-
-.comment .upperSuperChatMessage {
+/* Donations are a single card, not avatar | text columns. */
+.comment.superChatMessage {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  inline-size: 100%;
+  margin-block: 8px;
+  margin-inline: 0;
   padding: 0;
 }
 
-.comment {
-  inline-size: 100%;
-  padding-block: 5px 7px;
-  display: grid;
-  grid-template-columns: min-content auto;
-  gap: 5px;
+.upperSuperChatMessage .channelThumbnail {
+  grid-area: thumb;
+  inline-size: 36px;
+  block-size: 36px;
+  margin: 0;
+  border-radius: 50%;
 }
 
-.upperSuperChatMessage .channelThumbnail {
-  inline-size: 45px;
-  margin-inline-start: 10px;
-  margin-block-start: 5px;
+.upperSuperChatMessage .superChatAuthor {
+  grid-area: author;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  min-inline-size: 0;
 }
 
 .upperSuperChatMessage .channelName {
   color: var(--text-with-main-color);
-  opacity: 0.7;
-  position: absolute;
-  inset-block-start: -20px;
-  margin-inline-start: 65px;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+
+.upperSuperChatMessage .liveChatTimestamp {
+  color: var(--text-with-main-color);
+  opacity: 0.85;
 }
 
 .upperSuperChatMessage .donationAmount {
+  grid-area: amount;
+  margin: 0;
   color: var(--text-with-main-color);
   font-weight: bold;
-  margin-inline-start: 65px;
-  position: absolute;
-  inset-block-start: 0;
 }
 
 .superChatMessage .chatMessage {
+  margin: 0;
+  padding-block: 8px 10px;
+  padding-inline: 10px;
   color: var(--text-with-main-color);
-  margin-inline-start: 20px;
+  overflow-wrap: anywhere;
 }
 
-.liveChatComments {
-  inline-size: 100%;
-  overflow-block: auto;
-}
-
-.chatContent {
-  margin-block: 5px 2px;
-  font-size: 12px;
-  overflow-wrap: break-word;
+.liveChatComments.liveChatFadeTop {
+  --live-chat-top-fade: var(--live-chat-fade-size);
 }
 
 .member {
@@ -197,81 +226,79 @@
   color: #2196f3;
 }
 
+/* stylelint-disable liberty/use-logical-spec */
+.channelName.owner {
+  margin-right: 2px;
+  padding-inline: 5px;
+}
+
+:dir(rtl) > .channelName.owner {
+  margin-right: 0;
+  margin-left: 2px;
+}
+/* stylelint-enable liberty/use-logical-spec */
+
 .owner {
-  margin-inline-end: 2px;
+  padding-block: 1px;
   background-color: var(--primary-color);
+  border-radius: var(--shape-corner-extra-small);
   color: var(--text-with-main-color);
 }
 
 .badgeImage {
+  block-size: 14px;
   inline-size: 14px;
 }
 
-.scrollToBottom {
-  background-color: var(--accent-color);
-  inline-size: 35px;
-  block-size: 35px;
-  position: absolute;
-  inset-inline-start: 45%;
-  inset-block-end: 20px;
-  cursor: pointer;
-  border-radius: 200px;
-  text-align: center;
-  transition: background 0.2s ease-out;
+.liveChatFilter {
+  margin-block-start: 12px;
+  padding-block-start: 10px;
+  border-block-start: 1px solid color-mix(in srgb, var(--border-color) 55%, transparent);
 }
 
-.scrollToBottom:hover,
-.scrollToBottom:focus {
-  background-color: var(--accent-color-light);
-  transition: background 0.2s ease-in;
+.card.hasError :deep(.titleContainer) {
+  margin-block-start: 0;
 }
 
-.icon {
-  color: var(--text-with-accent-color);
-  font-size: 22px;
-  position: relative;
-  inset-block-start: 0.45rem;
+.chatContent :deep(.liveChatVerifiedBadge) {
+  margin-inline: 0 5px;
 }
 
-.title {
-  margin: 0;
+.superChatAuthor :deep(.liveChatVerifiedBadge) {
+  margin-inline: 0;
 }
 
-.title,
-.popoutChatButton {
-  padding: 10px;
-}
-
-.popoutChatButton {
-  border-radius: 50%;
-  border-style: none;
-  background-color: transparent;
-  line-height: 1em;
-  color: var(--primary-text-color);
-  cursor: pointer;
-  font-size: 20px;
-  transition: background 0.2s ease-out;
-}
-
-.popoutChatButton:hover {
-  background-color: var(--side-nav-hover-color);
-  color: var(--side-nav-hover-text-color);
-  transition: background 0.2s ease-in;
-}
-
-.popoutChatButton:active {
-  background-color: var(--tertiary-text-color);
-  color: var(--side-nav-active-text-color);
-  transition: background 0.2s ease-in;
-}
-
-.popoutChatIcon {
-  inline-size: 1em;
-  pointer-events: none;
-}
-
-.titleContainer {
+/* In the sidebar the card takes its height from its resize handle, and the
+   messages fill what the title and Super Chats leave. */
+.card.sidebarLiveChat:not(.hasError) {
   display: flex;
-  justify-content: space-between;
-  margin-block: 1em;
+  flex-direction: column;
+  block-size: var(--panel-resize-size, 500px);
+}
+
+.sidebarLiveChat > .liveChatMessage {
+  flex: 1 1 auto;
+  block-size: auto;
+}
+
+/* The translation shows under the message, in the message's column. */
+.chatTranslation {
+  grid-column: 2;
+  margin-block: 0 2px;
+  color: var(--secondary-text-color);
+  font-size: 12px;
+  overflow-wrap: break-word;
+}
+
+.superChatTranslation {
+  margin: 0;
+  padding-block: 0 8px;
+  padding-inline: 16px;
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* Lines up with the message, which has some space above it. */
+.chatTranslateButton {
+  inset-block-start: 2px;
 }

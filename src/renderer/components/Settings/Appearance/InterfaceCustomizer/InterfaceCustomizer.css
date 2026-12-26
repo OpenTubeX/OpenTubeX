@@ -1,0 +1,23 @@
+.interfaceCustomizer {
+  block-size: 100%;
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.customizerTabList {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  position: relative;
+}
+
+/* Contains the margins of the list's section. */
+.customizerTabListContent {
+  display: flex;
+  flex-direction: column;
+}

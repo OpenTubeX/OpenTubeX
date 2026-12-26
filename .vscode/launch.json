@@ -5,7 +5,7 @@
       "name": "dev-runner (Electron)",
       "type": "node",
       "request": "launch",
-      "program": "${workspaceFolder}/_scripts/dev-runner.js",
+      "program": "${workspaceFolder}/_scripts/build/dev-runner.js",
       "args": ["--remote-debug"]
     },
     {
