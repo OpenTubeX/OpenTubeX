@@ -978,7 +978,6 @@ export class TabManager {
     this._hiddenTabs = { order, tabs: hidden }
     if (this.activeTabId !== shownTabId) this.activateTab(shownTabId)
 
-    // At once, as _forgetTab scans the whole selection for each tab
     this.selectedTabIds = this.selectedTabIds.filter(tabId => !hidden.has(tabId))
     for (const tab of hidden.values()) {
       // The selected tab replaces one still shown while it mounts
@@ -1490,7 +1489,8 @@ export class TabManager {
   }
 
   /**
-   * Drops everything this window keeps for a tab that leaves it.
+   * Drops everything this window keeps for a tab that leaves it, except the
+   * tab's place in the selection, so removing many tabs filters that only once.
    * @param {TabInfo} tab
    */
   _forgetTab(tab) {
@@ -1498,7 +1498,6 @@ export class TabManager {
     this.previews.clearRefresh(tab)
     this.tabs.delete(id)
     this.previews.forget(id)
-    this.selectedTabIds = this.selectedTabIds.filter(tabId => tabId !== id)
     this._deferredCloseTabIds.delete(id)
     this._deferredCloseOrder.delete(id)
     this._deferredUnloadTabIds.delete(id)
@@ -1515,6 +1514,7 @@ export class TabManager {
    * @param {string | null} nextTabId the tab that replaces it when it was active
    */
   _selectAfterRemoval(tabId, nextTabId) {
+    this.selectedTabIds = this.selectedTabIds.filter(selectedTabId => selectedTabId !== tabId)
     if (nextTabId) {
       this.activeTabId = null
       this.activateTab(nextTabId)
@@ -2916,7 +2916,6 @@ export class TabManager {
       }
       this._normalizeTabGroups()
 
-      // At once, as _forgetTab scans the whole selection for each tab
       this.selectedTabIds = this.selectedTabIds.filter(tabId => this.tabs.has(tabId))
       for (const tab of removedTabs) {
         this._forgetTab(tab)
