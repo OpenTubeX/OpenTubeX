@@ -28,7 +28,7 @@
         :placeholder="t('Settings.General Settings.Navigation.Navigation Bar Labels')"
         :value="navigationBarLabels"
         :select-names="navigationBarLabelNames"
-        :select-values="NAVIGATION_BAR_LABEL_VALUES"
+        :select-values="navigationBarLabelValues"
         :icon="['fas', 'font']"
         setting-key="navigationBarLabels"
         @change="store.dispatch('updateNavigationBarLabels', $event)"
@@ -39,7 +39,7 @@
         :placeholder="t('Settings.General Settings.Navigation.Phone History Buttons.Phone History Buttons')"
         :value="phoneHistoryButtons"
         :select-names="phoneHistoryButtonNames"
-        :select-values="PHONE_HISTORY_BUTTON_VALUES"
+        :select-values="phoneHistoryButtonValues"
         :icon="['fas', 'arrow-right']"
         setting-key="phoneHistoryButtons"
         @change="store.dispatch('updatePhoneHistoryButtons', $event)"
@@ -68,6 +68,7 @@ import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import store from '../../store/index'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useSettingOptions } from '../../composables/useSettingOptions'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import {
   DEFAULT_NAVIGATION_ITEMS,
@@ -94,13 +95,8 @@ const definitions = computed(() => NAVIGATION_ITEM_DEFINITIONS
   .filter(item => item.id !== 'notes' || store.getters.getEnableTimestampNotes))
 const hideActiveSubscriptions = computed(() => store.getters.getHideActiveSubscriptions)
 const alwaysShowNavigationBar = computed(() => store.getters.getAlwaysShowNavigationBar)
-const NAVIGATION_BAR_LABEL_VALUES = ['all', 'active', 'none']
+const { optionValues: navigationBarLabelValues, optionNames: navigationBarLabelNames } = useSettingOptions('navigationBarLabels')
 const navigationBarLabels = computed(() => store.getters.getNavigationBarLabels)
-const navigationBarLabelNames = computed(() => [
-  t('Settings.General Settings.Navigation.All Labels'),
-  t('Settings.General Settings.Navigation.Current Page Label'),
-  t('Settings.General Settings.Navigation.No Labels'),
-])
 const floatingNavigationBar = computed(() => store.getters.getFloatingNavigationBar)
 // The phone layout hides the history arrows to save space, since the system
 // Back gesture goes back. Tablets and desktop windows always show them, so
@@ -108,13 +104,8 @@ const floatingNavigationBar = computed(() => store.getters.getFloatingNavigation
 const automaticTabletViewport = usePhoneLayout('(min-width: 768px)')
 const showPhoneHistoryButtons = computed(() => !!process.env.IS_CAPACITOR && !store.getters.getTvLayout &&
   !usesCapacitorTabletLayout(store.getters.getCapacitorLayoutMode, automaticTabletViewport.value))
-const PHONE_HISTORY_BUTTON_VALUES = ['none', 'forward', 'both']
+const { optionValues: phoneHistoryButtonValues, optionNames: phoneHistoryButtonNames } = useSettingOptions('phoneHistoryButtons')
 const phoneHistoryButtons = computed(() => store.getters.getPhoneHistoryButtons)
-const phoneHistoryButtonNames = computed(() => [
-  t('Settings.General Settings.Navigation.Phone History Buttons.Hidden'),
-  t('Settings.General Settings.Navigation.Phone History Buttons.Forward Only'),
-  t('Settings.General Settings.Navigation.Phone History Buttons.Back and Forward'),
-])
 
 async function updateItems(items) {
   const saved = await store.dispatch('updateNavigationItems', items)

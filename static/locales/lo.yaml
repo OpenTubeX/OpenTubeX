@@ -19,7 +19,6 @@ Preferences: ການຕັ້ງຄ່າ
 Quit: ປິດໂປຣແກຣມ
 Edit: ແກ້ໄຂ
 Undo: ຍົກເລີກການເຮັດ
-Redo: ເຮັດຄືນ
 Cut: ຕັດ
 Copy: ຄັດລອກ
 Paste: ວາງ
@@ -68,7 +67,6 @@ Right-click or hold to see history: ຄລິກຂວາ ຫຼື ກົດຄ
 Open New Window: ເປີດປ່ອງຢ້ຽມໃໝ່
 Resize Tab Bar: ປັບຂະໜາດແຖບແທັບ
 Go to page: ໄປທີ່ໜ້າ {page}
-Close Banner: ປິດປ້າຍໂຄສະນາ
 Find in page: ຄົ້ນຫາໃນໜ້ານີ້
 Previous match: ຜົນການຄົ້ນຫາກ່ອນໜ້າ
 Next match: ຜົນການຄົ້ນຫາຖັດໄປ
@@ -214,9 +212,6 @@ Home Page:
   All sections hidden description: ປັບແຕ່ງໜ້າຫຼັກເພື່ອໃຫ້ສະແດງພາກສ່ວນຄືນໃໝ່.
 Subscriptions:
   Subscriptions: ການຕິດຕາມ
-  Error Channels: ຊ່ອງທີ່ມີຂໍ້ຜິດພາດ
-  'This profile has a large number of subscriptions. Forcing RSS to avoid rate limiting': ໂປຣໄຟລ໌ນີ້ມີການຕິດຕາມເປັນຈຳນວນຫຼາຍ. ກຳລັງບັງຄັບໃຊ້ RSS ເພື່ອຫຼີກລ່ຽງການຈຳກັດຄວາມໄວ
-  'Your Subscription list is currently empty. Start adding subscriptions to see them here.': ລາຍການຕິດຕາມຂອງເຈົ້າຫວ່າງເປົ່າ. ເພື່ອນຳເຂົ້າການຕິດຕາມ, ໃຫ້ເປີດ ການຕັ້ງຄ່າ → ຂໍ້ມູນ ແລະ ເລືອກ ນຳເຂົ້າການຕິດຕາມ. ເຈົ້າຍັງສາມາດຄົ້ນຫາຊ່ອງ ແລະ ກົດຕິດຕາມໄດ້.
   Disabled Automatic Fetching: ເຈົ້າໄດ້ປິດການດຶງຂໍ້ມູນການຕິດຕາມອັດຕະໂນມັດ. ກະລຸນາໂຫຼດຂໍ້ມູນການຕິດຕາມໃໝ່ເພື່ອເບິ່ງຢູ່ບ່ອນນີ້.
   Empty Channels: ຊ່ອງທີ່ເຈົ້າຕິດຕາມຍັງບໍ່ມີວິດີໂອໃດໆໃນຕອນນີ້.
   Empty Posts: ຊ່ອງທີ່ເຈົ້າຕິດຕາມຍັງບໍ່ມີໂພສໃດໆໃນຕອນນີ້.
@@ -264,7 +259,6 @@ Feed:
   Refresh Feed: ໂຫຼດ {subscriptionName} ໃໝ່
 Playlists: ເພລລິສ
 User Playlists:
-  Your Playlists: ເພລລິສຂອງເຈົ້າ
   Load More Playlists: ໂຫຼດເພລລິສເພີ່ມເຕີມ
   You have no playlists. Click on the create new playlist button to create a new one.: ເຈົ້າຍັງບໍ່ມີເພລລິສ. ຄລິກປຸ່ມສ້າງເພລລິສໃໝ່ເພື່ອເລີ່ມຕົ້ນ.
   Empty Search Message: ບໍ່ມີວິດີໂອໃນເພລລິສນີ້ທີ່ກົງກັບການຄົ້ນຫາຂອງເຈົ້າ
@@ -326,11 +320,9 @@ User Playlists:
       Video has been removed: ລຶບວິດີໂອອອກແລ້ວ
       Video has been removed. Click here to undo.: ລຶບວິດີໂອອອກແລ້ວ. ຄລິກທີ່ນີ້ເພື່ອຍົກເລີກ.
       There was a problem with removing this video: ເກີດບັນຫາໃນການລຶບວິດີໂອນີ້
-      This playlist is already being used for quick bookmark.: ເພລລິສນີ້ຖືກໃຊ້ສຳລັບບຸກມາກດ່ວນແລ້ວ.
       This playlist is now used for quick bookmark: ເພລລິສນີ້ຖືກໃຊ້ສຳລັບບຸກມາກດ່ວນແລ້ວໃນຕອນນີ້
       This playlist is now used for quick bookmark instead of {oldPlaylistName}. Click here to undo: ເພລລິສນີ້ຖືກໃຊ້ສຳລັບບຸກມາກດ່ວນແທນ {oldPlaylistName}. ຄລິກທີ່ນີ້ເພື່ອຍົກເລີກ
       Reverted to use {oldPlaylistName} for quick bookmark: ກັບມາໃຊ້ {oldPlaylistName} ສຳລັບບຸກມາກດ່ວນແລ້ວ
-      Some videos in the playlist are not loaded yet. Click here to copy anyway.: ບາງວິດີໂອໃນເພລລິສຍັງບໍ່ທັນຖືກໂຫຼດ. ຄລິກທີ່ນີ້ເພື່ອຄັດລອກຕໍ່ໄປ.
       Playlist name cannot be empty. Please input a name.: ຊື່ເພລລິສຫວ່າງບໍ່ໄດ້. ກະລຸນາປ້ອນຊື່.
       Playlist has been updated.: ອັບເດດເພລລິສແລ້ວ.
       There was an issue with updating this playlist.: ເກີດບັນຫາໃນການອັບເດດເພລລິສນີ້.
@@ -361,7 +353,6 @@ User Playlists:
       There was an issue with creating the playlist.: ເກີດບັນຫາໃນການສ້າງເພລລິສ.
 History:
   History: ປະຫວັດ
-  Watch History: ປະຫວັດການເບິ່ງ
   Your history list is currently empty.: ປະຫວັດການເບິ່ງຂອງເຈົ້າຫວ່າງເປົ່າ.
   Empty Search Message: ບໍ່ມີວິດີໂອໃນປະຫວັດທີ່ກົງກັບການຄົ້ນຫາຂອງເຈົ້າ
   Search bar placeholder: ຄົ້ນຫາໃນປະຫວັດ
@@ -422,7 +413,6 @@ Settings:
       Memory: ໜ່ວຍຄວາມຈຳ
       Network: ເຄືອຂ່າຍ
       Disk: ດິສກ໌
-  Return to Settings Menu: ກັບຄືນສູ່ເມນູການຕັ້ງຄ່າ
   The app needs to restart for changes to take effect. Restart and apply change?: ແອັບຕ້ອງເລີ່ມໃໝ່ເພື່ອໃຫ້ການປ່ຽນແປງມີຜົນ. ເລີ່ມໃໝ່ ແລະ ນຳໃຊ້ການປ່ຽນແປງບໍ່?
   General Settings:
     General Settings: ທົ່ວໄປ
@@ -441,11 +431,9 @@ Settings:
     Fallback to Non-Preferred Backend on Failure: ໃຊ້ backend ສຳຮອງຫາກເກີດຂໍ້ຜິດພາດ
     Enable Search Suggestions: ເປີດໃຊ້ຄຳແນະນຳການຄົ້ນຫາ
     Open Deep Links In New Window: ເປີດ URL ທີ່ສົ່ງໃຫ້ OpenTubeX ໃນປ່ອງຢ້ຽມໃໝ່
-    Minimize to system tray: ຫຍໍ້ລົງໄປທີ່ຖາດລະບົບ
     Remember Tab Navigation History: ຈື່ປະຫວັດການນຳທາງຂອງແທັບ
     Auto Load Next Page:
       Label: ໂຫຼດໜ້າຖັດໄປອັດຕະໂນມັດ
-      Tooltip: ໂຫຼດໜ້າເພີ່ມເຕີມ ແລະ ຄວາມຄິດເຫັນອັດຕະໂນມັດ.
     Default Landing Page: ໜ້າເລີ່ມຕົ້ນ
     New Tab Position:
       New Tab Position: ຕຳແໜ່ງແທັບໃໝ່
@@ -530,7 +518,6 @@ Settings:
     Engine Limit: ທ່ານສາມາດເພີ່ມເຄື່ອງມືຄົ້ນຫາໄດ້ສູງສຸດ {count} ອັນ.
   Theme Settings:
     Theme Settings: ຮູບແບບ (Theme)
-    Match Top Bar with Main Color: ປັບແຖບດ້ານເທິງໃຫ້ເຂົ້າກັບສີຫຼັກ
     Move Downloads to App Header: ຍ້າຍລາຍການດາວໂຫຼດໄປໄວ້ທີ່ສ່ວນຫົວຂອງແອັບ
     Move Settings to App Header: ຍ້າຍການຕັ້ງຄ່າໄປໄວ້ທີ່ສ່ວນຫົວຂອງແອັບ
     Hide Side Bar on Watch Pages: ເຊື່ອງແຖບດ້ານຂ້າງໃນໜ້າເບິ່ງວິດີໂອ
@@ -877,7 +864,6 @@ Settings:
       1080p: 1080p
       1440p: 1440p
       4k: 4k
-      8k: 8k
     Screenshot:
       Enable: ເປີດໃຊ້ການຖ່າຍພາບໜ້າຈໍ
       Mode: ໂໝດການຖ່າຍພາບໜ້າຈໍ
@@ -1033,15 +1019,12 @@ Settings:
     Clear Video Metadata Cache: ລຶບແຄຊ໌ຂໍ້ມູນເສີມຂອງວິດີໂອ
     Are you sure you want to clear the video metadata cache?: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບແຄຊ໌ຊື່ວິດີໂອ, ຮູບຕົວຢ່າງ ແລະ ຄຳອະທິບາຍ?
     Failed to clear video metadata cache: ລຶບແຄຊ໌ຂໍ້ມູນເສີມຂອງວິດີໂອບໍ່ສຳເລັດ
-    Are you sure you want to clear out your search history and cache?: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບປະຫວັດການຄົ້ນຫາ ແລະ ແຄຊ໌ຂອງທ່ານ?
-    Search history and cache have been cleared: ລຶບປະຫວັດການຄົ້ນຫາ ແລະ ແຄຊ໌ສຳເລັດແລ້ວ
     Remove Watch History: ລຶບປະຫວັດການເບິ່ງ
     Are you sure you want to remove your entire watch history?: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບປະຫວັດການເບິ່ງທັງໝົດຂອງທ່ານ?
     Watch history has been cleared: ລຶບປະຫວັດການເບິ່ງສຳເລັດແລ້ວ
     Remove All Subscriptions / Profiles: ລຶບການຕິດຕາມ ແລະ ໂປຣໄຟລ໌ທັງໝົດ
     Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບການຕິດຕາມ ແລະ ໂປຣໄຟລ໌ທັງໝົດ? ການກະທຳນີ້ບໍ່ສາມາດກັບຄືນໄດ້.
     Remove All Playlists: ລຶບເພລລິສທັງໝົດ
-    All playlists have been removed: ລຶບເພລລິສທັງໝົດສຳເລັດແລ້ວ
     Are you sure you want to remove all your playlists?: ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບເພລລິສທັງໝົດຂອງທ່ານ?
   Storage Settings:
     Storage: ບ່ອນຈັດເກັບຂໍ້ມູນ
@@ -1137,7 +1120,6 @@ Settings:
   Distraction Free Settings:
     Distraction Free Settings: ເນັ້ນເນື້ອຫາ (ບໍ່ໃຫ້ລົບກວນ)
     Sections:
-      Side Bar: ແຖບຂ້າງ
       Subscriptions Page: ໜ້າການຕິດຕາມ
       Channel Page: ໜ້າຊ່ອງ
       Watch Page: ໜ້າເບິ່ງວິດີໂອ
@@ -1150,13 +1132,9 @@ Settings:
     Hide Channel Subscribers: ເຊື່ອງຍອດຜູ້ຕິດຕາມຊ່ອງ
     Hide Comment Likes: ເຊື່ອງຍອດໄລຄ໌ຄຳຄິດເຫັນ
     Hide Recommended Videos: ເຊື່ອງວິດີໂອແນະນຳ
-    Hide Trending Videos: ເຊື່ອງວິດີໂອມາແຮງ
-    Hide Popular Videos: ເຊື່ອງວິດີໂອຍອດນິຍົມ
-    Hide Playlists: ເຊື່ອງເພລລິສ
     Hide Live Chat: ເຊື່ອງແຊັດສົດ
     Hide Live Chat Replay: ເຊື່ອງການຫຼິ້ນແຊັດສົດຄືນ
     Hide Active Subscriptions: ເຊື່ອງການຕິດຕາມທີ່ເຄື່ອນໄຫວຢູ່
-    Hide Video Description: ເຊື່ອງຄຳອະທິບາຍວິດີໂອ
     Hide Comments: ເຊື່ອງຄຳຄິດເຫັນ
     Hide Profile Pictures in Comments: ເຊື່ອງຮູບໂປຣໄຟລ໌ໃນຄຳຄິດເຫັນ
     Display Titles Without Excessive Capitalisation: ສະແດງຊື່ໂດຍບໍ່ໃຊ້ຕົວພິມໃຫຍ່ ແລະ ເຄື່ອງໝາຍວັກຕອນທີ່ເກີນຄວາມຈຳເປັນ
@@ -1245,7 +1223,6 @@ Settings:
     Import history formats: 'ຮູບແບບທີ່ຮອງຮັບ: OpenTubeX / FreeTube (.db), YouTube Takeout (.json), LibreTube backup (.json)'
     Import playlists formats: 'ຮູບແບບທີ່ຮອງຮັບ: OpenTubeX / FreeTube (.db)'
     Import search history formats: 'ຮູບແບບທີ່ຮອງຮັບ: OpenTubeX / FreeTube (.db), YouTube Takeout (.json)'
-    Manage Subscriptions: ຈັດການການຕິດຕາມ
   Sync Settings:
     Sync Settings: ຊິງຄ໌
     Enable Sync: ເປີດໃຊ້ການຊິງຄ໌
@@ -1428,29 +1405,18 @@ About:
   Beta: ເບຕ້າ
   Commit: ຄອມມິດ
   Source code: ຊອສໂຄດ
-  Licensed under the {licenseLink}: ໄດ້ຮັບອະນຸຍາດພາຍໃຕ້ {licenseLink}
   AGPLv3: AGPLv3
-  Downloads / Changelog: ການດາວໂຫຼດ / ບັນທຶກການປ່ຽນແປງ
   GitHub releases: ລຸ້ນທີ່ປ່ອຍໃນ GitHub
   Help: ຊ່ວຍເຫຼືອ
-  FAQ: ຄຳຖາມທີ່ພົບເລື້ອຍ
   Discussions: ການສົນທະນາ
   Matrix: Matrix
   Report a problem: ລາຍງານບັນຫາ
-  GitHub issues: GitHub issues
   Please check for duplicates before posting: ກະລຸນາກວດສອບບັນຫາທີ່ຊໍ້າກັນກ່ອນຈະສົ່ງ
   Website: ເວັບໄຊ
-  Mastodon: Mastodon
-  Chat on Matrix: ສົນທະນາຜ່ານ Matrix
-  Please read the {roomRulesLink}: ກະລຸນາອ່ານ {roomRulesLink}
-  room rules: ກົດລະບຽບຂອງຫ້ອງ
   Translate: ແປພາສາ
-  Credits: ລາຍຊື່ຜູ້ມີສ່ວນຮ່ວມ
-  these people and projects: ບຸກຄົນ ແລະ ໂຄງການເຫຼົ່ານີ້
   Donate: ບໍລິຈາກ
 Profile:
   Profile Settings: ໂປຣໄຟລ໌
-  Toggle Profile List: ເປີດ/ປິດ ລາຍການໂປຣໄຟລ໌
   Profile Select: ເລືອກໂປຣໄຟລ໌
   Profile Filter: ຕົວກັ່ນຕອງໂປຣໄຟລ໌
   All Channels: ທຸກຊ່ອງ
@@ -1497,8 +1463,6 @@ Profile:
   No channel(s) have been selected: ຍັງບໍ່ໄດ້ເລືອກຊ່ອງໃດເລີຍ
   "This is your primary profile.  Are you sure you want to delete the selected channels?  The same channels will be deleted in any profile they are found in.": ນີ້ແມ່ນໂປຣໄຟລ໌ຫຼັກຂອງທ່ານ. ທ່ານແນ່ໃຈຫຼືບໍ່ວ່າຕ້ອງການລຶບຊ່ອງທີ່ເລືອກ? ຊ່ອງເຫຼົ່ານີ້ຈະຖືກລຶບອອກຈາກທຸກໆໂປຣໄຟລ໌ທີ່ມີຊ່ອງນີ້ຢູ່.
   Are you sure you want to delete the selected channels?  This will not delete the channel from any other profile.: ທ່ານແນ່ໃຈຫຼືບໍ່ວ່າຕ້ອງການລຶບຊ່ອງທີ່ເລືອກ? ການເຮັດແບບນີ້ຈະບໍ່ລຶບຊ່ອງນີ້ອອກຈາກໂປຣໄຟລ໌ອື່ນ.
-  Close Profile Dropdown: ປິດເມນູລົງຂອງໂປຣໄຟລ໌
-  Open Profile Dropdown: ເປີດເມນູລົງຂອງໂປຣໄຟລ໌
 Channel:
   Subscribe: ຕິດຕາມ
   Unsubscribe: ຍົກເລີກການຕິດຕາມ
@@ -1533,7 +1497,6 @@ Channel:
     Sort Types:
       Last Video Added: ວິດີໂອທີ່ເພີ່ມລົງຫຼ້າສຸດ
       Newest: ໃໝ່ສຸດ
-      Oldest: ເກົ່າສຸດ
   Home:
     Home: ໜ້າຫຼັກ
     View Playlist: ເບິ່ງລາຍການຫຼິ້ນ
@@ -1634,23 +1597,17 @@ Video:
   Channel Volume Saved: ບັນທຶກລະດັບສຽງຂອງຊ່ອງແລ້ວ
   Save Channel Setting: ກຳລັງບັນທຶກການຕັ້ງຄ່າຊ່ອງ…
   Channel Setting Already Set: '{setting} ຖືກຕັ້ງເປັນ {value} ຢູ່ແລ້ວ'
-  Save Video: ບັນທຶກວິດີໂອ
   Video has been saved to {playlistName}: ບັນທຶກວິດີໂອລົງໃນ {playlistName} ແລ້ວ
-  Video has been removed from your saved list: ລຶບວິດີໂອອອກຈາກລາຍການທີ່ບັນທຶກໄວ້ແລ້ວ
   Video has been removed from {playlistName}: ລຶບວິດີໂອອອກຈາກ {playlistName} ແລ້ວ
   There was a problem saving the video to {playlistName}: ເກີດບັນຫາໃນການບັນທຶກວິດີໂອລົງໃນ {playlistName}
   There was a problem removing the video from {playlistName}: ເກີດບັນຫາໃນການລຶບວິດີໂອອອກຈາກ {playlistName}
   Failed to load collaborators: ໂຫຼດລາຍຊື່ຜູ້ຮ່ວມງານບໍ່ສຳເລັດ
   Open in YouTube: ເປີດໃນ YouTube
   Copy YouTube Link: ຄັດລອກລິ້ງ YouTube
-  Open YouTube Embedded Player: ເປີດເຄື່ອງຫຼິ້ນຝັງຕົວຂອງ YouTube
-  Copy YouTube Embedded Player Link: ຄັດລອກລິ້ງເຄື່ອງຫຼິ້ນຝັງຕົວຂອງ YouTube
   Open in Invidious: ເປີດໃນ Invidious
   Copy Invidious Link: ຄັດລອກລິ້ງ Invidious
   Open Channel in YouTube: ເປີດຊ່ອງໃນ YouTube
-  Copy YouTube Channel Link: ຄັດລອກລິ້ງຊ່ອງ YouTube
   Open Channel in Invidious: ເປີດຊ່ອງໃນ Invidious
-  Copy Invidious Channel Link: ຄັດລອກລິ້ງຊ່ອງ Invidious
   Hide Channel: ເຊື່ອງຊ່ອງ
   Unhide Channel: ສະແດງຊ່ອງ
   Views: ຍອດເຂົ້າເບິ່ງ
@@ -1800,7 +1757,6 @@ Video:
     Hide: ເຊື່ອງ
     Show: ສະແດງ
     Stats:
-      Stats: ສະຖິຕິ
       Video ID: 'ໄອດີວິດີໂອ: {videoId}'
       Media Formats: 'ຮູບແບບສື່: {formats}'
       Resolution: "ຄວາມລະອຽດ: {width}x{height}{'@'}{frameRate}"
@@ -1902,7 +1858,6 @@ Video:
 Playlist:
   Playlist: ລາຍການຫຼິ້ນ
   Close Playlist: ປິດລາຍການຫຼິ້ນ
-  View Full Playlist: ເບິ່ງລາຍການຫຼິ້ນທັງໝົດ
   Last Updated On: ອັບເດດຫຼ້າສຸດເມື່ອ
   Sort By:
     DateAddedNewest: ວັນທີເພີ່ມ (ໃໝ່ສຸດ)
@@ -1954,10 +1909,8 @@ Share:
   Open Embed: ເປີດການຝັງ
   Invidious URL copied to clipboard: ຄັດລອກ Invidious URL ໄປທີ່ຄລິບບອດແລ້ວ
   Invidious Embed URL copied to clipboard: ຄັດລອກ Invidious Embed URL ໄປທີ່ຄລິບບອດແລ້ວ
-  Invidious Channel URL copied to clipboard: ຄັດລອກ Invidious Channel URL ໄປທີ່ຄລິບບອດແລ້ວ
   YouTube URL copied to clipboard: ຄັດລອກ YouTube URL ໄປທີ່ຄລິບບອດແລ້ວ
   YouTube Embed URL copied to clipboard: ຄັດລອກ YouTube Embed URL ໄປທີ່ຄລິບບອດແລ້ວ
-  YouTube Channel URL copied to clipboard: ຄັດລອກ YouTube Channel URL ໄປທີ່ຄລິບບອດແລ້ວ
   Timestamp Link Copied: ຄັດລອກລິ້ງຕຳແໜ່ງເວລາໄປທີ່ຄລິບບອດແລ້ວ
 Clipboard:
   Copy failed: ການຄັດລອກໄປທີ່ຄລິບບອດລົ້ມເຫຼວ
@@ -2212,7 +2165,6 @@ Tooltips:
 Local API Error (Click to copy): Local API ມີຂໍ້ຜິດພາດ (ຄລິກເພື່ອຄັດລອກ)
 Invidious API Error (Click to copy): Invidious API ມີຂໍ້ຜິດພາດ (ຄລິກເພື່ອຄັດລອກ)
 Falling back to Invidious API: ກຳລັງສະຫຼັບໄປໃຊ້ Invidious API
-Falling back to Local API: ກຳລັງສະຫຼັບໄປໃຊ້ Local API
 This video is unavailable because of missing formats. This can happen due to country unavailability.: ວິດີໂອນີ້ບໍ່ສາມາດເບິ່ງໄດ້ເນື່ອງຈາກຂາດຮູບແບບໄຟລ໌. ອາດເກີດຈາກການຈຳກັດໃນບາງປະເທດ.
 Unknown YouTube url type, cannot be opened in app: ບໍ່ຮູ້ຈັກປະເພດ url ຂອງ YouTube, ບໍ່ສາມາດເປີດໃນແອັບໄດ້
 Loop is now disabled: ປິດການຫຼິ້ນວົນຊ້ຳແລ້ວ
@@ -2241,7 +2193,6 @@ Channel Unhidden: ຍ້າຍ {channel} ອອກຈາກຕົວບັນຈ
 Trimmed input must be at least N characters long: ຂໍ້ຄວາມຕ້ອງມີຢ່າງໜ້ອຍ 1 ຕົວອັກສອນ | ຂໍ້ຄວາມຕ້ອງມີຢ່າງໜ້ອຍ {length} ຕົວອັກສອນ
 Tag already exists: ມີແທັກ "{tagName}" ຢູ່ແລ້ວ
 Hashtag:
-  Hashtag: ແຮຊແທັກ
   This hashtag does not currently have any videos: ແຮຊແທັກນີ້ຍັງບໍ່ມີວິດີໂອໃດໆ ໃນຕອນນີ້
 Moments Ago: ຫວ່າງມໍ່ໆນີ້
 Yes: ແມ່ນ

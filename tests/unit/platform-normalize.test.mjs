@@ -24,7 +24,7 @@ test('reads only pages of the site on its default port', () => {
 })
 
 test('decodes character references and removes tags that removing others joins', () => {
-  assert.equal(decodeEntities('Tom &amp; Jerry &AMP; &#39;&#x1F600;&apos; &copy; & &#xD800;'), "Tom & Jerry & '\u{1F600}' &copy; & &#xD800;")
+  assert.equal(decodeEntities('Tom &amp; Jerry &AMP; &#39;&#x1F600;&#00000085;&#x0000056;&#0;&apos; &copy; & &#xD800;'), "Tom & Jerry & '\u{1F600}UV&#0;' &copy; & &#xD800;")
   assert.equal(removeAll('<scr<script></script>ipt>alert(1)</script>ok', /<(script)\b[\s\S]*?<\/\1\s*>/gi), 'ok')
 })
 

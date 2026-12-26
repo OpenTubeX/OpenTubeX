@@ -51,25 +51,18 @@
   <ul
     v-if="selectedSettings.length > 0"
     class="selectedSettings"
+    @pointerdown.capture="startDrag"
   >
     <li
       v-for="(section, sectionIndex) in selectedSections"
       :key="section.id"
       class="selectedSection"
       :data-section-id="section.id"
-      :class="{ dragging: draggedSectionId === section.id }"
-      :style="rowStyle(section.id)"
     >
       <div class="sectionHeader reorderRow">
         <span
           class="dragHandle"
           aria-hidden="true"
-          @dragstart.prevent
-          @pointerdown="startPointerDrag($event, section.id)"
-          @pointermove="movePointerDrag"
-          @pointerup="endPointerDrag"
-          @pointercancel="cancelPointerDrag"
-          @lostpointercapture="cancelPointerDrag"
         >
           <FtIcon :icon="['fas', 'grip']" />
         </span>
@@ -101,18 +94,10 @@
           :key="setting.id"
           class="selectedSetting reorderRow"
           :data-setting-id="setting.id"
-          :class="{ dragging: draggedSettingId === setting.id }"
-          :style="settingRowStyle(setting.id)"
         >
           <span
             class="dragHandle"
             aria-hidden="true"
-            @dragstart.prevent
-            @pointerdown="startSettingDrag($event, setting.id)"
-            @pointermove="moveSettingDrag"
-            @pointerup="endSettingDrag"
-            @pointercancel="cancelSettingDrag"
-            @lostpointercapture="cancelSettingDrag"
           >
             <FtIcon :icon="['fas', 'grip']" />
           </span>
@@ -127,14 +112,14 @@
               :disabled="index === 0"
               :icon="['fas', 'arrow-up']"
               theme="base-no-default"
-              @click="moveQuickSetting(section, setting.id, -1)"
+              @click="moveQuickSetting(setting.id, -1)"
             />
             <FtIconButton
               :title="t('Home Page.Move section down', { section: setting.label })"
               :disabled="index === section.settings.length - 1"
               :icon="['fas', 'arrow-down']"
               theme="base-no-default"
-              @click="moveQuickSetting(section, setting.id, 1)"
+              @click="moveQuickSetting(setting.id, 1)"
             />
             <FtIconButton
               :title="`${t('Search Bar.Remove')} ${setting.label}`"
@@ -177,7 +162,7 @@ import FtStatusMessage from '../../../FtStatusMessage/FtStatusMessage.vue'
 
 import store from '../../../../store/index'
 import { moveItemByVisibleOffset } from '../../../../../orderedItems'
-import { saveMoveStep, useOrderedItemReorder } from '../../../../composables/useOrderedItemReorder'
+import { saveMoveStep, useGridReorder } from '../../../../composables/useGridReorder'
 import { useSettingsOverlay } from '../../../../composables/useSettingsOverlay'
 import { listenForOutsidePress } from '../../../../helpers/outsidePress'
 import { usesMobilePlayer } from '../../../../helpers/mobilePlayer'
@@ -253,7 +238,7 @@ function closeSettingPickerFromOutside(event) {
 }
 
 let stopOutsidePress = null
-onMounted(() => { stopOutsidePress = listenForOutsidePress(closeSettingPickerFromOutside) })
+onMounted(() => { stopOutsidePress = listenForOutsidePress(closeSettingPickerFromOutside, true) })
 onBeforeUnmount(() => stopOutsidePress?.())
 
 async function addQuickSetting(_, { dataListIndex }) {
@@ -276,29 +261,19 @@ function removeQuickSetting(settingId) {
   )
 }
 
-function announceQuickSettingMoved(settingId, position, total) {
-  const setting = catalogById.value.get(settingId)
-  reorderStatus.value = t('Home Page.Section moved', {
-    section: setting?.label ?? settingId,
-    position: position + 1,
-    total,
-  })
+function announceMoved(label, position, total) {
+  reorderStatus.value = t('Home Page.Section moved', { section: label, position: position + 1, total })
 }
 
-async function moveQuickSetting(section, settingId, offset) {
-  const visibleSettings = section.settings.map(setting => setting.id)
-  const currentIndex = visibleSettings.indexOf(settingId)
-  const targetIndex = currentIndex + offset
-  const reordered = moveItemByVisibleOffset(
-    quickSettings.value,
-    visibleSettings,
-    settingId,
-    offset
-  )
+async function moveQuickSetting(settingId, offset) {
+  const { label, section } = catalogById.value.get(settingId)
+  const visibleSettings = selectedSettings.value.filter(setting => setting.section === section).map(setting => setting.id)
+  const targetIndex = visibleSettings.indexOf(settingId) + offset
+  const reordered = moveItemByVisibleOffset(quickSettings.value, visibleSettings, settingId, offset)
   if (reordered === quickSettings.value) return
 
   if (await saveMoveStep(() => store.dispatch('updateQuickSettings', reordered))) {
-    announceQuickSettingMoved(settingId, targetIndex, visibleSettings.length)
+    announceMoved(label, targetIndex, visibleSettings.length)
   }
 }
 
@@ -313,51 +288,21 @@ function updateSectionOrder(ids) {
   )))
 }
 
-function announceSectionMoved(sectionId, position, total) {
-  reorderStatus.value = t('Home Page.Section moved', {
-    section: sectionDefinitions.value.get(sectionId).label,
-    position: position + 1,
-    total,
-  })
-}
-
 async function moveQuickSection(sectionId, offset) {
   const ids = sectionIds.value
   const reordered = moveItemByVisibleOffset(ids, ids, sectionId, offset)
   if (reordered === ids) return
   if (await saveMoveStep(() => updateSectionOrder(reordered))) {
-    announceSectionMoved(sectionId, reordered.indexOf(sectionId), reordered.length)
+    announceMoved(sectionDefinitions.value.get(sectionId).label, reordered.indexOf(sectionId), reordered.length)
   }
 }
 
-const {
-  draggedItemId: draggedSectionId,
-  rowStyle,
-  startPointerDrag,
-  movePointerDrag,
-  endPointerDrag,
-  cancelPointerDrag,
-} = useOrderedItemReorder({
-  items: sectionIds,
-  rowSelector: '.selectedSection',
-  itemIdAttribute: 'data-section-id',
-  updateItems: updateSectionOrder,
-  announceMoved: announceSectionMoved,
-})
-
-const {
-  draggedItemId: draggedSettingId,
-  rowStyle: settingRowStyle,
-  startPointerDrag: startSettingDrag,
-  movePointerDrag: moveSettingDrag,
-  endPointerDrag: endSettingDrag,
-  cancelPointerDrag: cancelSettingDrag,
-} = useOrderedItemReorder({
-  items: quickSettings,
-  rowSelector: '.selectedSetting',
-  itemIdAttribute: 'data-setting-id',
-  updateItems: items => store.dispatch('updateQuickSettings', items),
-  announceMoved: announceQuickSettingMoved,
+// Sections and the settings inside them are separate lists, so a handle moves the row closest to it.
+const { onPointerDown: startDrag } = useGridReorder({
+  itemSelector: '.selectedSection, .selectedSetting',
+  handleSelector: '.dragHandle',
+  getId: row => row.dataset.sectionId ?? row.dataset.settingId,
+  commit: (id, _order, offset) => catalogById.value.has(id) ? moveQuickSetting(id, offset) : moveQuickSection(id, offset),
 })
 
 function resetQuickSettings() {
@@ -428,7 +373,7 @@ function resetQuickSettings() {
   border-end-end-radius: var(--shape-corner-large-increased);
 }
 
-.selectedSetting.dragging {
+.selectedSetting.reorderDragged {
   border-radius: var(--shape-corner-large-increased);
 }
 

@@ -423,6 +423,25 @@ function isOpenerIncognito(tabId) {
 }
 
 /**
+ * Opening a tab is seeing its news and an unloaded video, though its page, which
+ * marks them otherwise, waits for the tab to be selected.
+ * @param {string} path
+ * @param {object | undefined} query
+ * @param {boolean} lazyLoad
+ */
+function markBackgroundTabSeen(path, query, lazyLoad) {
+  import('./notificationHistory')
+    .then(({ markBackgroundTabNotificationsRead }) => markBackgroundTabNotificationsRead(path, query))
+    .catch(error => console.error('Failed to mark the news of a background tab read', error))
+  const videoId = lazyLoad ? /^\/watch\/([^/]+)/.exec(path)?.[1] : undefined
+  if (videoId) {
+    import('../store/index')
+      .then(({ default: store }) => store.dispatch('markSubscriptionVideoAsSeen', videoId))
+      .catch(error => console.error('Failed to mark an unloaded video tab as seen', error))
+  }
+}
+
+/**
  * Opens an internal path in the same window, a new tab, or a new window.
  * Optionally with query params and setting the contents of the search bar in the new window.
  * @param {object} params
@@ -466,36 +485,17 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
       })
       const creation = morphFrom ? morphIntoNewTab(morphFrom, createTab) : createTab()
       if (!makeActive) {
-        // Opening it is seeing its news, though its page waits for the tab to be
-        // selected. Incognito tabs leave no trace.
-        creation
-          .then(async tab => {
-            if (!tab || tab.isIncognito) return
-            const { markBackgroundTabNotificationsRead } = await import('./notificationHistory')
-            await markBackgroundTabNotificationsRead(path, query)
-          })
-          .catch(error => console.error('Failed to mark the news of a background tab read', error))
-      }
-      const videoId = /^\/watch\/([^/]+)/.exec(path)?.[1]
-      if (lazyLoad && !makeActive && videoId) {
-        // Its Watch page, which marks the video as seen, loads only once the
-        // tab is opened. Incognito tabs leave it new.
-        creation
-          .then(async tab => {
-            if (!tab || tab.isIncognito) return
-            const { default: store } = await import('../store/index')
-            await store.dispatch('markSubscriptionVideoAsSeen', videoId)
-          })
-          .catch(error => console.error('Failed to mark an unloaded video tab as seen', error))
-      }
-      if (lazyLoad && !makeActive && !title) {
         creation
           .then(async tab => {
             if (!tab) return
-            const { resolveUnloadedTabTitle } = await import('./unloadedTabTitles')
-            await resolveUnloadedTabTitle(tab.id, path, query)
+            // Incognito tabs leave no trace.
+            if (!tab.isIncognito) markBackgroundTabSeen(path, query, lazyLoad)
+            if (lazyLoad && !title) {
+              const { resolveUnloadedTabTitle } = await import('./unloadedTabTitles')
+              await resolveUnloadedTabTitle(tab.id, path, query)
+            }
           })
-          .catch(error => console.error('Failed to title an unloaded tab', error))
+          .catch(error => console.error('Failed to open or title a background tab', error))
       }
       return creation
     } else if (doCreateNewWindow) {
@@ -520,17 +520,7 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
             showToast({ message: i18n.global.t('Context Menu.Opened in a Background Tab'), image: thumbnail })
           }
           // As in Electron. Incognito tabs, also those opened from one, leave no trace.
-          if (!service.store.getters.getTabIncognito(tabId)) {
-            import('./notificationHistory')
-              .then(({ markBackgroundTabNotificationsRead }) => markBackgroundTabNotificationsRead(path, query))
-              .catch(error => console.error('Failed to mark the news of a background tab read', error))
-            // The Watch page, which marks the video as seen, waits for an unloaded tab to be selected.
-            const videoId = lazyLoad ? /^\/watch\/([^/]+)/.exec(path)?.[1] : undefined
-            if (videoId) {
-              Promise.resolve(service.store.dispatch('markSubscriptionVideoAsSeen', videoId))
-                .catch(error => console.error('Failed to mark an unloaded video tab as seen', error))
-            }
-          }
+          if (!service.store.getters.getTabIncognito(tabId)) markBackgroundTabSeen(path, query, lazyLoad)
         }
         return tabId
       })

@@ -426,25 +426,18 @@
           <div
             ref="quickPlaybackSpeedListRef"
             class="quickPlaybackSpeedList"
+            @pointerdown.capture="startQuickPlaybackSpeedDrag"
           >
             <div
               v-for="(option, index) in quickPlaybackSpeedBarEntries"
               :key="option.id"
               class="quickPlaybackSpeedEntry"
-              :class="{ dragging: draggedQuickPlaybackSpeedId === option.id }"
-              :style="quickPlaybackSpeedRowStyle(option.id)"
               :data-quick-playback-speed-id="option.id"
             >
               <span
                 class="quickPlaybackSpeedDragHandle"
                 aria-hidden="true"
                 :title="t('Settings.Player Settings.Reorder Playback Speed')"
-                @dragstart.prevent
-                @pointerdown="startQuickPlaybackSpeedDrag($event, option.id)"
-                @pointermove="moveQuickPlaybackSpeedDrag"
-                @pointerup="endQuickPlaybackSpeedDrag"
-                @pointercancel="cancelQuickPlaybackSpeedDrag"
-                @lostpointercapture="cancelQuickPlaybackSpeedDrag"
               >
                 <FtIcon :icon="['fas', 'bars']" />
               </span>
@@ -1012,7 +1005,7 @@ import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 import InterfaceCustomizer from '../Appearance/InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
-import { saveMoveStep, useOrderedItemReorder } from '../../../composables/useOrderedItemReorder'
+import { saveMoveStep, useGridReorder } from '../../../composables/useGridReorder'
 import { RESOLUTION_VALUES, useQualityOptions } from '../../../composables/useQualityOptions'
 import { useSetting } from '../../../composables/useSetting'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
@@ -1359,48 +1352,30 @@ function saveQuickPlaybackSpeedOrder(ids) {
 
 /**
  * @param {string} id
- * @param {number} position
- * @param {number} total
- */
-function announceQuickPlaybackSpeedMoved(id, position, total) {
-  const option = quickPlaybackSpeedBarEntries.value.find(option => option.id === id)
-  // Deleted while its move was saved
-  if (!option) return
-
-  quickPlaybackSpeedReorderStatus.value = t('Home Page.Section moved', {
-    section: getQuickPlaybackSpeedDisplayName(option),
-    position: position + 1,
-    total,
-  })
-}
-
-/**
- * @param {string} id
- * @param {-1 | 1} offset
+ * @param {number} offset
  */
 async function moveQuickPlaybackSpeed(id, offset) {
   const ids = quickPlaybackSpeedIds.value
   const reordered = moveItemByVisibleOffset(ids, ids, id, offset)
   if (reordered === ids) return
 
-  if (await saveMoveStep(() => saveQuickPlaybackSpeedOrder(reordered))) {
-    announceQuickPlaybackSpeedMoved(id, reordered.indexOf(id), reordered.length)
-  }
+  if (!await saveMoveStep(() => saveQuickPlaybackSpeedOrder(reordered))) return
+  const option = quickPlaybackSpeedBarEntries.value.find(option => option.id === id)
+  // Deleted while its move was saved
+  if (!option) return
+
+  quickPlaybackSpeedReorderStatus.value = t('Home Page.Section moved', {
+    section: getQuickPlaybackSpeedDisplayName(option),
+    position: reordered.indexOf(id) + 1,
+    total: reordered.length,
+  })
 }
 
-const {
-  draggedItemId: draggedQuickPlaybackSpeedId,
-  rowStyle: quickPlaybackSpeedRowStyle,
-  startPointerDrag: startQuickPlaybackSpeedDrag,
-  movePointerDrag: moveQuickPlaybackSpeedDrag,
-  endPointerDrag: endQuickPlaybackSpeedDrag,
-  cancelPointerDrag: cancelQuickPlaybackSpeedDrag,
-} = useOrderedItemReorder({
-  items: quickPlaybackSpeedIds,
-  rowSelector: '.quickPlaybackSpeedEntry',
-  itemIdAttribute: 'data-quick-playback-speed-id',
-  updateItems: saveQuickPlaybackSpeedOrder,
-  announceMoved: announceQuickPlaybackSpeedMoved,
+const { onPointerDown: startQuickPlaybackSpeedDrag } = useGridReorder({
+  itemSelector: '.quickPlaybackSpeedEntry',
+  handleSelector: '.quickPlaybackSpeedDragHandle',
+  getId: row => row.dataset.quickPlaybackSpeedId,
+  commit: (id, _order, offset) => moveQuickPlaybackSpeed(id, offset),
 })
 
 /** @type {import('vue').ComputedRef<boolean>} */

@@ -132,7 +132,7 @@
             :placeholder="t('Global.Sort By')"
             :value="sortBy"
             :select-names="sortByNames"
-            :select-values="SORT_BY_VALUES"
+            :select-values="sortByValues"
             :icon="sortByIcon"
             @change="updateSortBy"
           />
@@ -270,6 +270,7 @@ import RssHubFeedPrompt from './RssHubFeedPrompt.vue'
 import store from '../../../store/index'
 import { useGridReorder } from '../../../composables/useGridReorder'
 import { reorderWithKeyboard } from '../../../helpers/keyboardReorder'
+import { useSettingOptions } from '../../../composables/useSettingOptions'
 import { usePhoneLayout } from '../../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useSortMenu } from '../../../composables/useSortMenu'
@@ -342,17 +343,10 @@ const FEED_SEARCH_FIELDS = defineSearchFields(['title'], { identifiers: ['url'] 
 const showListControls = computed(() => feeds.value.length > 1 || query.value !== '')
 
 // The custom order is the order of the followed feeds, which new feeds join at the end
-const SORT_BY_VALUES = ['custom', 'name_ascending', 'name_descending', 'last_upload_descending', 'last_upload_ascending']
-const sortByNames = computed(() => [
-  t('Playlist.Sort By.Custom'),
-  t('User Playlists.Sort By.NameAscending'),
-  t('User Playlists.Sort By.NameDescending'),
-  t('Subscriptions.RSS Feeds.Sort By.Latest Item Newest'),
-  t('Subscriptions.RSS Feeds.Sort By.Latest Item Oldest'),
-])
+const { optionValues: sortByValues, optionNames: sortByNames } = useSettingOptions('rssFeedsSortBy')
 const sortBy = computed(() => {
   const value = store.getters.getRssFeedsSortBy
-  return SORT_BY_VALUES.includes(value) ? value : 'custom'
+  return sortByValues.value.includes(value) ? value : 'custom'
 })
 const sortByIcon = computed(() => getIconForSortPreference(sortBy.value))
 
@@ -363,7 +357,7 @@ function updateSortBy(value) {
 
 // Matches the phone breakpoint of RssFeedSettings.css
 const phoneControls = usePhoneLayout('(max-width: 680px)')
-const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(SORT_BY_VALUES, sortByNames, sortBy, updateSortBy)
+const { options: sortByOptions, mobileActions: sortByMobileActions } = useSortMenu(sortByValues, sortByNames, sortBy, updateSortBy)
 
 const collator = computed(() => new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true }))
 

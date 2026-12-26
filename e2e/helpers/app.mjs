@@ -1823,10 +1823,7 @@ export async function openCustomThemeEditor(page, themeName = null) {
   await expect(page.locator('.customThemeEditor')).toBeVisible()
 }
 
-/**
- * Opens theme discovery from the theme gallery.
- * @param {import('@playwright/test').Page} page
- */
+/** @param {import('@playwright/test').Page} page */
 export async function openThemeDiscovery(page) {
   const gallery = await openThemeGallery(page)
   await gallery.getByRole('button', { name: 'Discover themes', exact: true }).click()

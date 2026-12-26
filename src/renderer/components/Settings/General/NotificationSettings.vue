@@ -152,6 +152,7 @@ import WatchedCommentsPrompt from './WatchedCommentsPrompt.vue'
 
 import store from '../../../store/index'
 import { findPlatformMetadata } from '../../../../platforms/routes'
+import { useSettingOptions } from '../../../composables/useSettingOptions'
 import { normalizeToastPosition, TOAST_POSITION_ICONS, TOAST_POSITION_VALUES } from '../../../constants/toastPosition'
 import { enabledPlatforms } from '../../../helpers/enabledPlatforms'
 import { formatInactivityPeriod, INACTIVITY_PERIODS } from '../../../helpers/lastUploads'
@@ -168,14 +169,7 @@ const { locale, t } = useI18n()
 
 const notificationsOff = computed(() => store.getters.getNotificationMode === 'off')
 
-const toastPositionNames = computed(() => [
-  t('Settings.Theme Settings.Toast Position.Bottom Left'),
-  t('Settings.Theme Settings.Toast Position.Bottom Center'),
-  t('Settings.Theme Settings.Toast Position.Bottom Right'),
-  t('Settings.Theme Settings.Toast Position.Top Left'),
-  t('Settings.Theme Settings.Toast Position.Top Center'),
-  t('Settings.Theme Settings.Toast Position.Top Right')
-])
+const { optionNames: toastPositionNames } = useSettingOptions('toastPosition')
 
 /** @type {import('vue').ComputedRef<'bottom-left' | 'bottom-center' | 'bottom-right' | 'top-left' | 'top-center' | 'top-right'>} */
 const toastPosition = computed(() => normalizeToastPosition(store.getters.getToastPosition))

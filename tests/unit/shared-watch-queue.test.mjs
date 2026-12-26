@@ -148,12 +148,9 @@ for (const upwards of [true, false]) {
     const movedItem = first.getters.getWatchQueue[upwards ? 3 : 0]
     let drag
     await setUpComponent('src/renderer/components/WatchVideoQueue/WatchVideoQueue.vue', {
-      stand: { store: first, useOrderedItemReorder: options => { drag = options; return {} } },
+      stand: { store: first, useGridReorder: options => { drag = options; return {} } },
     })
-    const order = drag.items.value.filter(id => id !== String(movedItem.queueItemId))
-    const id = String(movedItem.queueItemId)
-    order.splice(upwards ? 0 : 3, 0, id)
-    assert.equal(await drag.updateItems(order, id), true)
+    drag.commit(String(movedItem.queueItemId), [], upwards ? -3 : 3)
     await settle()
     assert.deepEqual(await windows.restored(), upwards ? ['four', 'one', 'three'] : ['three', 'four', 'one'])
   })
