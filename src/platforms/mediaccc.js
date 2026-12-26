@@ -1,5 +1,5 @@
 // @ts-check
-import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
+import { channelResults, count, dateTimestamp, emptyPage, httpsUrl, itemResults, siteUrl, text } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
@@ -8,12 +8,7 @@ import { getPlatformMetadata } from './routes.js'
  * Conferences are the channels, identified by their acronym, and their talks
  * are the items.
  *
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPage} PlatformPage
- * @typedef {import('./types.js').PlatformResult} PlatformResult
+ * @import { Platform, PlatformChannel, PlatformFetch, PlatformItem, PlatformPage } from './types.js'
  */
 
 const PLATFORM = 'mediaccc'
@@ -27,7 +22,6 @@ const SEARCH_PAGE_SIZE = 25
 
 /** Acronyms are case-sensitive, and some have spaces. Dot-only ones would climb API paths. */
 const ACRONYM_PATTERN = /^(?!\.+$)[\w. -]{1,100}$/
-const PAGE_PATTERN = /^[1-9]\d{0,5}$/
 
 /**
  * yt-dlp plays this page, so only talk pages on the site qualify.
@@ -121,14 +115,6 @@ function parseEvent(event, conference) {
 }
 
 /**
- * @param {PlatformItem} item
- * @returns {PlatformResult}
- */
-function itemResult(item) {
-  return { kind: 'item', item }
-}
-
-/**
  * @param {PlatformFetch} fetch
  * @param {string} url
  * @param {AbortSignal} [signal]
@@ -193,10 +179,7 @@ async function searchConferences(fetch, query, signal) {
     })
     // The newest conferences first
     .sort((a, b) => (dateTimestamp(b.event_last_released_at) ?? 0) - (dateTimestamp(a.event_last_released_at) ?? 0))
-    .flatMap(data => {
-      const channel = parseConference(data)
-      return channel ? [{ kind: /** @type {const} */ ('channel'), channel }] : []
-    })
+    .flatMap(data => channelResults(parseConference(data)))
   return { results, continuation: null }
 }
 
@@ -213,14 +196,14 @@ const mediaccc = {
   async getChannelPage(fetch, channel, tab, continuation, signal) {
     if (tab !== 'videos' || continuation !== null) return emptyPage()
     const conference = await getConference(fetch, channel.id, signal)
-    return { results: conference?.items.map(itemResult) ?? [], continuation: null }
+    return { results: conference?.items.flatMap(itemResults) ?? [], continuation: null }
   },
 
   async getChannelWithPage(fetch, id, tab, signal) {
     const conference = await getConference(fetch, id, signal)
     return conference && {
       channel: conference.channel,
-      page: Promise.resolve(tab === 'videos' ? { results: conference.items.map(itemResult), continuation: null } : emptyPage())
+      page: Promise.resolve(tab === 'videos' ? { results: conference.items.flatMap(itemResults), continuation: null } : emptyPage())
     }
   },
 
@@ -229,11 +212,11 @@ const mediaccc = {
   },
 
   async search(fetch, query, type, continuation, signal) {
-    const terms = typeof query === 'string' ? query.trim() : ''
+    const terms = query.trim()
     if (!terms || terms.length > 200) return emptyPage()
     if (type === 'channels') return continuation === null ? searchConferences(fetch, terms, signal) : emptyPage()
-    if (type !== 'videos' || (continuation !== null && !PAGE_PATTERN.test(continuation))) return emptyPage()
-    const page = continuation === null ? 1 : Number(continuation)
+    if (type !== 'videos') return emptyPage()
+    const page = Number(continuation ?? 1)
     const url = new URL(`${API_URL}/events/search`)
     url.searchParams.set('q', terms)
     url.searchParams.set('page', String(page))
@@ -243,10 +226,7 @@ const mediaccc = {
     const perPage = Number.parseInt(response?.headers.get('per-page') ?? '', 10) || SEARCH_PAGE_SIZE
     const hasMore = events.length > 0 && (Number.isNaN(total) ? events.length >= perPage : page * perPage < total)
     return {
-      results: events.flatMap(event => {
-        const item = parseEvent(event, null)
-        return item ? [itemResult(item)] : []
-      }),
+      results: events.flatMap(event => itemResults(parseEvent(event, null))),
       continuation: hasMore ? String(page + 1) : null
     }
   },

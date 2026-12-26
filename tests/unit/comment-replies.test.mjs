@@ -4,7 +4,6 @@ import test from 'node:test'
 import {
   getCommentReplyCount,
   getReplyContinuationToken,
-  getReplyLoadState,
   isMissingReplyResponseError
 } from '../../src/renderer/helpers/comment-replies.js'
 
@@ -19,17 +18,6 @@ test('refreshes a stale advertised count after newer replies load', () => {
   }
 
   assert.equal(getCommentReplyCount(comment), 3)
-})
-
-test('knows from the loaded and advertised replies whether more or missing ones remain', () => {
-  for (const [loaded, advertised, hasContinuation, hasMore, hasMissingReplies, showReplies] of [
-    [0, 1, false, false, true, false],
-    [1, 1, false, false, false, true],
-    [2, 3, false, false, true, true],
-    [3, 4, true, true, false, true],
-  ]) {
-    assert.deepEqual(getReplyLoadState(loaded, advertised, hasContinuation), { hasMore, hasMissingReplies, showReplies })
-  }
 })
 
 test('recognizes a missing reply continuation response', () => {

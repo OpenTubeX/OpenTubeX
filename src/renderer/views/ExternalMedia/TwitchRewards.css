@@ -45,33 +45,6 @@
   block-size: 18px;
 }
 
-.twitchRewardsAction {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  inline-size: 40px;
-  block-size: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--primary-text-color);
-  cursor: pointer;
-  font-size: 20px;
-  transition: background-color var(--motion-fast-effects);
-}
-
-.twitchRewardsAction svg {
-  inline-size: 1em;
-}
-
-.twitchRewardsAction:hover,
-.twitchRewardsAction:focus-visible {
-  background-color: var(--side-nav-hover-color);
-  color: var(--side-nav-hover-text-color);
-}
-
 .twitchRewardList {
   position: relative;
   flex: 1 1 auto;

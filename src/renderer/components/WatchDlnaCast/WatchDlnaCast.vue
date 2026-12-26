@@ -125,15 +125,12 @@ async function stopCasting(resumeLocal = true) {
   try {
     await dlnaCast.stop(id)
   } finally {
-    try {
-      if (resumeLocal && resumeLocalPlayback && !disposed) {
-        try { await props.getPlayer()?.play?.() } catch (error) { console.error(error) }
-      }
-    } finally {
-      resumeLocalPlayback = false
-      castPayload = null
-      busy.value = wasBusy
+    if (resumeLocal && resumeLocalPlayback && !disposed) {
+      try { await props.getPlayer()?.play?.() } catch (error) { console.error(error) }
     }
+    resumeLocalPlayback = false
+    castPayload = null
+    busy.value = wasBusy
   }
 }
 
@@ -207,7 +204,6 @@ async function checkCastFailure() {
   const wasPlaying = resumeLocalPlayback
   const payload = castPayload
   try {
-    if (disposed) return
     if (stopped) { await stopCasting(false); return }
     if (!payload?.audioUrl) throw new Error('The native cast relay stopped')
     const combined = selectDlnaSource(props.formats)
@@ -238,22 +234,15 @@ async function checkCastFailure() {
 }
 
 watch(castId, (activeCastId) => {
-  if (activeCastId && failureCheck === null) {
-    failureCheck = setInterval(checkCastFailure, 1000)
-  } else if (!activeCastId && failureCheck !== null) {
-    clearInterval(failureCheck)
-    failureCheck = null
-  }
+  clearInterval(failureCheck)
+  failureCheck = activeCastId ? setInterval(checkCastFailure, 1000) : null
 })
 
 defineExpose({ options, castId, deviceName, loading, busy, menuTitle, refreshDevices, handleChoice })
 
 onBeforeUnmount(() => {
   disposed = true
-  if (failureCheck !== null) {
-    clearInterval(failureCheck)
-    failureCheck = null
-  }
+  clearInterval(failureCheck)
   stopCasting(false).catch(console.error)
   emit('casting-change', false)
 })

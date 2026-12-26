@@ -3,7 +3,7 @@ import { md5 } from '@noble/hashes/legacy.js'
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
 
 import { mapConcurrently } from '../renderer/helpers/concurrent-map.js'
-import { count, decodeEntities, emptyPage, httpsUrl, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
+import { count, decodeEntities, emptyPage, httpsUrl, itemResults, removeAll, siteUrl, text, unixTimestamp } from './normalize.js'
 import { platformFetch, readPlatformResponse } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchTimeStart } from './searchFilters.js'
@@ -15,14 +15,7 @@ import { searchTimeStart } from './searchFilters.js'
  * asks for. Collections, series and live rooms come from public web APIs.
  * Channels are users, identified by their numeric mid, videos by their BV ID.
  *
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformChannelTab} PlatformChannelTab
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPage} PlatformPage
- * @typedef {import('./types.js').PlatformPlaylist} PlatformPlaylist
- * @typedef {import('./types.js').PlatformResult} PlatformResult
+ * @import { Platform, PlatformChannel, PlatformFetch, PlatformItem, PlatformPage, PlatformPlaylist, PlatformResult } from './types.js'
  */
 
 const PLATFORM = 'bilibili'
@@ -61,7 +54,6 @@ const NOT_FOUND_CODES = new Set([-404, 147002])
 const MID_PATTERN = /^[1-9]\d{0,19}$/
 const BVID_PATTERN = /^BV1[1-9A-HJ-NP-Za-km-z]{9}$/
 const AID_PATTERN = /^[1-9]\d{0,19}$/
-const PAGE_PATTERN = /^[1-9]\d{0,4}$/
 /** Collections (seasons) and series, which the API identifies separately */
 const PLAYLIST_ID_PATTERN = /^(season|series):([1-9]\d{0,19})$/
 /** Pages below a user's page that still show the user */
@@ -206,14 +198,6 @@ function videoItem({ bvid, title, cover, published, duration, views, author, cha
 }
 
 /**
- * @param {PlatformItem | null} item
- * @returns {PlatformResult[]}
- */
-function itemResult(item) {
-  return item ? [{ kind: 'item', item }] : []
-}
-
-/**
  * An upload in a channel's list from the app API. Paid courses and videos
  * aren't on the video pages that yt-dlp plays.
  * @param {any} entry
@@ -328,7 +312,7 @@ function uploadsPage(archive, channel) {
   // The channel's page counts the uploads instead
   const hasNext = typeof archive?.has_next === 'boolean' ? archive.has_next : (count(archive?.count) ?? 0) > entries.length
   return {
-    results: entries.flatMap(entry => itemResult(uploadItem(entry, channel))),
+    results: entries.flatMap(entry => itemResults(uploadItem(entry, channel))),
     continuation: hasNext && AID_PATTERN.test(last) ? last : null
   }
 }
@@ -341,7 +325,6 @@ function uploadsPage(archive, channel) {
  * @returns {Promise<PlatformPage>}
  */
 async function loadUploads(fetch, channel, after, signal) {
-  if (after !== null && !AID_PATTERN.test(after)) return emptyPage()
   const params = { vmid: channel.id, order: 'pubdate', ps: String(PAGE_SIZE), mobi_app: APP_PARAMS.mobi_app, ...(after === null ? {} : { aid: after }) }
   return uploadsPage(await request(fetch, appUrl('/x/v2/space/archive/cursor', params), signal), channel)
 }
@@ -391,8 +374,7 @@ function playlistResult(meta, type, channel, cover) {
  * @returns {Promise<PlatformPage>}
  */
 async function loadPlaylists(fetch, channel, continuation, signal) {
-  if (continuation !== null && !PAGE_PATTERN.test(continuation)) return emptyPage()
-  const page = continuation === null ? 1 : Number(continuation)
+  const page = Number(continuation ?? 1)
   const data = await request(fetch, apiUrl(WEB_API_URL, '/x/polymer/web-space/seasons_series_list', {
     mid: channel.id, page_num: String(page), page_size: String(PAGE_SIZE)
   }), signal)
@@ -455,8 +437,7 @@ async function loadSpace(fetch, id, signal) {
  * @returns {Promise<PlatformPage>}
  */
 async function searchPage(fetch, query, type, continuation, signal, options) {
-  if (continuation !== null && !PAGE_PATTERN.test(continuation)) return emptyPage()
-  const page = continuation === null ? 1 : Number(continuation)
+  const page = Number(continuation ?? 1)
   const params = { ...APP_PARAMS, keyword: query, pn: String(page), ps: String(PAGE_SIZE) }
   if (type === 'channels') {
     const data = await request(fetch, appUrl('/x/v2/search/type', { ...params, type: '2' }), signal)
@@ -489,7 +470,7 @@ async function searchPage(fetch, query, type, continuation, signal, options) {
   }), signal)
   const entries = Array.isArray(data?.item) ? data.item : []
   const results = entries.flatMap(entry => entry?.goto === 'av'
-    ? itemResult(videoItem({
+    ? itemResults(videoItem({
         bvid: entry.share?.video?.bvid,
         title: entry.title,
         cover: entry.cover,
@@ -598,7 +579,7 @@ async function loadSeries(fetch, id, page, signal) {
   return {
     playlist,
     page: {
-      results: items.map(item => ({ kind: /** @type {const} */ ('item'), item })),
+      results: items.flatMap(itemResults),
       continuation: entries.length > 0 && page * PAGE_SIZE < total ? String(page + 1) : null
     }
   }
@@ -720,7 +701,7 @@ const bilibili = {
   },
 
   search(fetch, query, type, continuation, signal, options) {
-    const terms = typeof query === 'string' ? query.trim() : ''
+    const terms = query.trim()
     if (!terms || (type !== 'videos' && type !== 'channels')) return Promise.resolve(emptyPage())
     return searchPage(fetch, terms, type, continuation, signal, options)
   },
@@ -728,9 +709,9 @@ const bilibili = {
   // Collections list all their videos at once, which come in pages here, and series by page
   async getPlaylist(fetch, id, continuation, signal) {
     const match = PLAYLIST_ID_PATTERN.exec(typeof id === 'string' ? id : '')
-    if (!match || (continuation !== null && !PAGE_PATTERN.test(continuation))) return { playlist: null, page: emptyPage() }
+    if (!match) return { playlist: null, page: emptyPage() }
     const [, type, playlistId] = match
-    const page = continuation === null ? 1 : Number(continuation)
+    const page = Number(continuation ?? 1)
     if (type === 'series') return await loadSeries(fetch, playlistId, page, signal) ?? { playlist: null, page: emptyPage() }
     const season = await seasonForPage(fetch, playlistId, page, signal)
     if (!season) return { playlist: null, page: emptyPage() }
@@ -738,7 +719,7 @@ const bilibili = {
     return {
       playlist: season.playlist,
       page: {
-        results: items.map(item => ({ kind: 'item', item })),
+        results: items.flatMap(itemResults),
         continuation: page * SEASON_PAGE_SIZE < season.items.length ? String(page + 1) : null
       }
     }

@@ -235,8 +235,6 @@ export const playbackRuntimeMethods = {
 
     this.shortsNavigation.resumeScrollTracking()
 
-    document.removeEventListener('keydown', this.resetAutoplayInterruptionTimeout)
-    document.removeEventListener('click', this.resetAutoplayInterruptionTimeout)
     document.addEventListener('keydown', this.resetAutoplayInterruptionTimeout)
     document.addEventListener('click', this.resetAutoplayInterruptionTimeout)
     this.resetAutoplayInterruptionTimeout()

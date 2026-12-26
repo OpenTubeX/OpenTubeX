@@ -80,25 +80,7 @@
 .channelName {
   color: var(--tertiary-text-color);
   font-weight: bold;
-  /* stylelint-disable-next-line liberty/use-logical-spec */
-  padding-right: 5px;
   text-decoration: none;
-}
-
-/* Names take their direction from their content (`dir="auto"`), so physical
-   spacing keeps the gap before the message on the UI's side when the two differ. */
-/* stylelint-disable liberty/use-logical-spec */
-:dir(rtl) > .channelName {
-  padding-right: 0;
-  padding-left: 5px;
-}
-/* stylelint-enable liberty/use-logical-spec */
-
-.liveChatTimestamp {
-  color: var(--tertiary-text-color);
-  font-weight: normal;
-  margin-inline-end: 5px;
-  white-space: nowrap;
 }
 
 .superChat .channelThumbnail {
@@ -122,9 +104,11 @@
   flex-direction: column;
 
   /* Bleed the dimming into the card/dock padding; the popup keeps its own inset. */
+  margin-block-end: -16px;
   margin-inline: -16px;
-  padding-block: 12px;
+  padding-block: 12px 28px;
   padding-inline: 0;
+  border-radius: var(--shape-corner-small);
   overflow: auto;
   overscroll-behavior: contain;
   color: var(--text-with-main-color);
@@ -133,19 +117,8 @@
 }
 
 .fullscreenChat .openedSuperChat {
-  /* Bleed into .fullscreenChat > .relative bottom padding. */
-  margin-block-end: -16px;
-  padding-block-end: 28px;
-
   /* Match .fullscreenLiveChatOverlay */
   border-radius: var(--shape-corner-medium);
-}
-
-/* Reach the FtCard bottom padding so the scrim is not clipped short. */
-.card:not(.fullscreenChat) .openedSuperChat {
-  margin-block-end: -16px;
-  padding-block-end: 28px;
-  border-radius: var(--shape-corner-small);
 }
 
 .superChatMessage {
@@ -248,12 +221,6 @@
   --live-chat-top-fade: var(--live-chat-fade-size);
 }
 
-.chatContent {
-  margin-block: 5px 2px;
-  font-size: 12px;
-  overflow-wrap: break-word;
-}
-
 .member {
   color: #4caf50;
 }
@@ -292,7 +259,7 @@
   border-block-start: 1px solid color-mix(in srgb, var(--border-color) 55%, transparent);
 }
 
-.card.hasError .titleContainer {
+.card.hasError :deep(.titleContainer) {
   margin-block-start: 0;
 }
 
@@ -304,37 +271,6 @@
   margin-inline: 0;
 }
 
-/* Like on YouTube, a deleted message says so in place of what it said, which
-   shows when clicked, still marked as deleted. */
-.comment.deleted .chatMessage {
-  color: var(--secondary-text-color);
-  font-style: italic;
-}
-
-.chatDeletedToggle {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--secondary-text-color);
-  font: inherit;
-  font-style: italic;
-  cursor: pointer;
-  text-align: start;
-}
-
-.chatDeletedToggle:is(:hover, :focus-visible) {
-  color: var(--primary-text-color);
-  text-decoration: underline;
-}
-
-/* A small note that the message shows when clicked */
-.chatDeletedHint {
-  margin-inline-start: 6px;
-  font-size: 0.6875rem;
-  font-style: normal;
-  opacity: 0.8;
-}
-
 /* In the sidebar the card takes its height from its resize handle, and the
    messages fill what the title and Super Chats leave. */
 .card.sidebarLiveChat:not(.hasError) {
@@ -343,21 +279,9 @@
   block-size: var(--panel-resize-size, 500px);
 }
 
-.sidebarLiveChat > .relative {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-block-size: 0;
-}
-
 .sidebarLiveChat > .liveChatMessage {
   flex: 1 1 auto;
   block-size: auto;
-}
-
-.sidebarLiveChat .liveChatComments {
-  flex: 1 1 auto;
-  min-block-size: 0;
 }
 
 /* The translation shows under the message, in the message's column. */
@@ -377,7 +301,7 @@
   opacity: 0.8;
 }
 
-.chatTranslationIcon {
-  margin-inline-end: 4px;
-  vertical-align: -2px;
+/* Lines up with the message, which has some space above it. */
+.chatTranslateButton {
+  inset-block-start: 2px;
 }

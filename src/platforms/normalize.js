@@ -4,7 +4,7 @@
  * Helpers that read the values of platform responses and the addresses users
  * enter, which every platform module validates the same way.
  *
- * @typedef {import('./types.js').PlatformPage} PlatformPage
+ * @import { PlatformChannel, PlatformItem, PlatformPage, PlatformPlaylist, PlatformResult } from './types.js'
  */
 
 const NAMED_ENTITIES = /** @type {Record<string, string>} */ ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' })
@@ -47,6 +47,30 @@ export function unixTimestamp(value) {
  */
 export function emptyPage() {
   return { results: [], continuation: null }
+}
+
+/**
+ * @param {PlatformItem | null} item
+ * @returns {PlatformResult[]} the item as a result, or none without it
+ */
+export function itemResults(item) {
+  return item ? [{ kind: 'item', item }] : []
+}
+
+/**
+ * @param {PlatformChannel | null} channel
+ * @returns {PlatformResult[]}
+ */
+export function channelResults(channel) {
+  return channel ? [{ kind: 'channel', channel }] : []
+}
+
+/**
+ * @param {PlatformPlaylist | null} playlist
+ * @returns {PlatformResult[]}
+ */
+export function playlistResults(playlist) {
+  return playlist ? [{ kind: 'playlist', playlist }] : []
 }
 
 /**

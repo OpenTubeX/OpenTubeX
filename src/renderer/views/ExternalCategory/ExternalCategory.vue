@@ -209,7 +209,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, shallowRef, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
+import { computed, shallowRef, ref, useId, useTemplateRef, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
@@ -226,14 +226,14 @@ import PlatformFilters from '../../components/PlatformFilters/PlatformFilters.vu
 import PlatformResultList from '../../components/PlatformResultList/PlatformResultList.vue'
 
 import store from '../../store/index'
-import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
+import { usePagedResults } from '../../composables/usePagedResults'
 import { usePlatformFilters } from '../../composables/usePlatformFilters'
 import { getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { formatSubscriberCount, formatViewCount, openExternalLink } from '../../helpers/utils'
 import { useTabTitle } from '../../tabs/TabContext'
 import { getPlatform, PLATFORM_ICONS } from '../../../platforms/index'
-import { appendPlatformResults } from '../../../platforms/results'
+import { itemResults } from '../../../platforms/normalize'
 
 /** @typedef {import('../../../platforms/types').PlatformCategoryTab} PlatformCategoryTab */
 
@@ -321,28 +321,20 @@ watchEffect(onCleanup => {
 
 /** @type {import('vue').ShallowRef<import('../../../platforms/types').PlatformCategory | null>} */
 const category = shallowRef(null)
-/** @type {import('vue').ShallowRef<import('../../../platforms/types').PlatformResult[]>} */
-const results = shallowRef([])
-/** The next page of the tab's items, null after the last */
-const continuation = ref(/** @type {string | null} */ (null))
+const { results, continuation, moreLoading, moreError, autoLoadRevision, startOver, loadMore } = usePagedResults(async (next, signal) => {
+  const result = await platform.value.getCategory(getPlatformFetch(platform.value.id), categoryId.value, currentTab.value, filters.value, next, signal)
+  return { results: result?.items.flatMap(itemResults) ?? [], continuation: result?.continuation ?? null }
+})
 const isLoading = ref(true)
 const itemsLoading = ref(false)
 const itemsError = ref(false)
-const moreLoading = ref(false)
-const moreError = ref(false)
 const notFound = ref(false)
 
-let loadGeneration = 0
-/** @type {AbortController | null} */
-let loadController = null
 /** The platform and ID of the category last loaded */
 let loadedKey = ''
 
 async function loadCategory() {
-  const generation = ++loadGeneration
-  loadController?.abort()
-  const controller = new AbortController()
-  loadController = controller
+  const signal = startOver()
   // Other tabs and filters reload the items below the category, which stays
   const key = `${platform.value?.id}:${categoryId.value}`
   const sameCategory = category.value !== null && key === loadedKey
@@ -355,10 +347,6 @@ async function loadCategory() {
   notFound.value = false
   itemsLoading.value = true
   itemsError.value = false
-  results.value = []
-  continuation.value = null
-  moreLoading.value = false
-  moreError.value = false
   if (!platform.value?.getCategory || !categoryId.value) {
     notFound.value = true
     category.value = null
@@ -371,62 +359,27 @@ async function loadCategory() {
   const pageRoute = route.fullPath
   try {
     const fetch = getPlatformFetch(platform.value.id)
-    const result = await platform.value.getCategory(fetch, categoryId.value, currentTab.value, filters.value, null, controller.signal)
-    if (generation !== loadGeneration) return
+    const result = await platform.value.getCategory(fetch, categoryId.value, currentTab.value, filters.value, null, signal)
+    if (signal.aborted) return
     notFound.value = result === null
     category.value = result?.category ?? null
     if (result) {
-      results.value = itemResults(result.items)
+      results.value = result.items.flatMap(itemResults)
       continuation.value = result.continuation
       setTabTitle(result.category.name)
       rememberPlatformPageLink(pageRoute, result.category.url)
     }
   } catch (error) {
-    if (generation !== loadGeneration) return
+    if (signal.aborted) return
     console.error('Failed to load the category', error)
     itemsError.value = true
   } finally {
-    if (generation === loadGeneration) {
+    if (!signal.aborted) {
       isLoading.value = false
       itemsLoading.value = false
     }
   }
 }
-
-/**
- * @param {import('../../../platforms/types').PlatformItem[]} items
- */
-function itemResults(items) {
-  return items.map(item => ({ kind: /** @type {const} */ ('item'), item }))
-}
-
-const autoLoadRevision = useAutoLoadRevision(() => continuation.value)
-
-/** Loads the next page of the tab's items below the ones it shows */
-async function loadMore() {
-  if (moreLoading.value || continuation.value === null || !platform.value?.getCategory) return
-  const generation = loadGeneration
-  moreLoading.value = true
-  moreError.value = false
-  try {
-    const fetch = getPlatformFetch(platform.value.id)
-    const result = await platform.value.getCategory(fetch, categoryId.value, currentTab.value, filters.value, continuation.value, loadController?.signal)
-    if (generation !== loadGeneration) return
-    if (result) results.value = appendPlatformResults(results.value, itemResults(result.items))
-    continuation.value = result?.continuation ?? null
-  } catch (error) {
-    if (generation !== loadGeneration) return
-    console.error('Failed to load more of the category', error)
-    moreError.value = true
-  } finally {
-    if (generation === loadGeneration) moreLoading.value = false
-  }
-}
-
-onBeforeUnmount(() => {
-  loadGeneration++
-  loadController?.abort()
-})
 
 watch([() => route.query.platform, () => route.query.id, currentTab, filtersKey], loadCategory, { immediate: true })
 </script>

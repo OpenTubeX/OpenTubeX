@@ -343,15 +343,8 @@ test('yt-dlp player reload reuses cache unless the timed-out URL is rejected', a
     const initialLoadGeneration = view.videoLoadGeneration
     const cacheReuseResults = []
     const extractYtDlpPlaybackSource = view.extractYtDlpPlaybackSource.bind(view)
-    view.extractYtDlpPlaybackSource = async (...args) => {
-      const [loadGeneration, videoId, playbackEngineSwitchGeneration] = args
-      const reused = await extractYtDlpPlaybackSource(
-        loadGeneration,
-        videoId,
-        playbackEngineSwitchGeneration,
-        useAuthentication,
-        true
-      )
+    view.extractYtDlpPlaybackSource = async load => {
+      const reused = await extractYtDlpPlaybackSource(load, useAuthentication, true)
       cacheReuseResults.push(reused)
       // Keep the synthetic cached manifest from mounting a player between reloads.
       view.errorMessage = 'Synthetic player hold'

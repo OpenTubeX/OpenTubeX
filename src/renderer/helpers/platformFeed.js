@@ -5,7 +5,7 @@ import store from '../store/index'
 import { showsSystemNotifications } from '../../notificationModes'
 import { getPlatformFetch } from './platformFetch'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
-import { afterPageGestures } from './pageGestures'
+import { waitForPageGestures } from './pageGestures'
 import { markAnnouncedFeedItemNotificationsRead, markFeedItemNotificationsRead, markFeedNotificationsRead } from './notificationHistory'
 import { isPlatformEnabled } from './platformEnabled'
 import {
@@ -35,9 +35,7 @@ import { findAnnouncedPlatformItems } from './platformFeedNewItems.js'
 import { ANNOUNCED_PLATFORM_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 
 /**
- * @typedef {import('../../platforms/types').Platform} Platform
- * @typedef {import('../../platforms/types').PlatformChannel} PlatformChannel
- * @typedef {import('../../platforms/types').PlatformItem} PlatformItem
+ * @import { Platform, PlatformChannel, PlatformItem } from '../../platforms/types'
  * @typedef {'live' | 'videos' | 'clips'} PlatformNotificationType
  * @typedef {{ platform: string, id: string, name: string, url: string, avatar?: string, notifications?: PlatformNotificationType[] }} FollowedChannel
  * `notifications` are what the channel notifies about, its live streams when missing
@@ -851,7 +849,7 @@ export async function refreshPlatformFeed() {
     }))
     await platformFeedCacheLoaded
     // Publishing the items during a tab swipe would make it stutter
-    await new Promise(resolve => afterPageGestures(resolve))
+    await waitForPageGestures(signal)
     if (signal.aborted) return
 
     refreshedHere = true

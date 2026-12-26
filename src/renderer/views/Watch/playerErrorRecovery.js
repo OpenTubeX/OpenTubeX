@@ -105,20 +105,6 @@ async function fallBackToOtherFormat(view, error, { errorLabel }) {
     view.errorMessage = `${errorLabel} Unable to recover the video stream. Please reload this video.`
   }
 
-  if (
-    view.activeFormat === 'dash' &&
-    view.manifestMimeType === MANIFEST_TYPE_SABR &&
-    !view.isLive &&
-    !view.isPostLiveDvr &&
-    view.legacyFormats.length === 0
-  ) {
-    // Audio is an explicit playback mode, not a degraded video fallback.
-    // Keep the bounded refresh behavior above, then stop with the actual
-    // error instead of briefly replacing the video player with audio.
-    await stopPlaybackRecovery()
-    return true
-  }
-
   if (view.isLive || view.isPostLiveDvr) {
     if (view.activeFormat === 'dash') {
       await stopPlaybackRecovery()
@@ -492,10 +478,7 @@ export const playerErrorRecoveryMethods = {
       return false
     }
 
-    const loadGeneration = this.videoLoadGeneration
-    const videoId = this.videoId
-    const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
-    const load = this.captureLoad({ engine: playbackEngineSwitchGeneration })
+    const load = this.captureLoad({ engine: true })
     this.setPlayerHandoffState(this.$refs.player?.getPlayerHandoffState())
     this.initializeVideoQuality()
     this.keepPlaybackPositionForNextPlayer()
@@ -517,18 +500,14 @@ export const playerErrorRecoveryMethods = {
     }
 
     if (playbackUrlStatus === 'rejected') {
-      invalidateYtDlpPlaybackSource(videoId)
+      invalidateYtDlpPlaybackSource(load.videoId)
     }
 
     this.ytDlpStreamsPending = true
     await this.$nextTick()
 
     try {
-      return await this.extractYtDlpPlaybackSource(
-        loadGeneration,
-        videoId,
-        playbackEngineSwitchGeneration
-      )
+      return await this.extractYtDlpPlaybackSource(load)
     } finally {
       if (load.isCurrent()) {
         this.finishYtDlpStreams()
@@ -648,20 +627,14 @@ export const playerErrorRecoveryMethods = {
     if (!this.playbackRecovery.engineFallback.available) {
       // Another recovery path started the switch, whose outcome this error shares
       const pending = this.pendingPlaybackEngineFallback
-      return pending !== null && pending.loadGeneration === this.videoLoadGeneration && pending.videoId === this.videoId &&
-        pending.playbackEngineSwitchGeneration === this.playbackEngineSwitchGeneration
-        ? pending.promise
-        : false
+      return pending?.load.isCurrent() ? pending.promise : false
     }
 
     const status = error.code === shaka.util.Error.Code.BAD_HTTP_STATUS
       ? error.data[1]
       : error.code
     const reason = `[PLAYER_ERROR: ${status}]`
-    const loadGeneration = this.videoLoadGeneration
-    const videoId = this.videoId
-    const playbackEngineSwitchGeneration = this.playbackEngineSwitchGeneration
-    const load = this.captureLoad({ engine: playbackEngineSwitchGeneration })
+    const load = this.captureLoad({ engine: true })
 
     if (this.activePlaybackEngine === 'yt-dlp') {
       const source = this.builtInPlaybackSource
@@ -671,22 +644,9 @@ export const playerErrorRecoveryMethods = {
 
       this.playbackRecovery.engineFallback.tryConsume()
       this.playbackEngineFallbackTarget = 'built-in'
-      console.warn(`Switching stream extraction to built-in for ${videoId} after ${reason}`)
+      console.warn(`Switching stream extraction to built-in for ${load.videoId} after ${reason}`)
       this.keepPlaybackPositionForNextPlayer()
-
-      if (this.$refs.player) {
-        await this.destroyPlayer()
-      }
-
-      if (!load.isCurrent()) {
-        return true
-      }
-
-      this.ytDlpStreamsPending = true
-      await this.$nextTick()
-      if (!load.isCurrent()) {
-        return true
-      }
+      if (!await this.holdPlayerForNewStreams(load)) return true
 
       applySource(this, { ...source, activePlaybackEngine: 'built-in', activePlaybackEngineVersion: null })
       this.alignActiveFormatWithAvailableSources()
@@ -697,13 +657,8 @@ export const playerErrorRecoveryMethods = {
     }
 
     this.playbackRecovery.engineFallback.tryConsume()
-    console.warn(`Switching stream extraction to yt-dlp for ${videoId} after ${reason}`)
-    const pending = {
-      loadGeneration,
-      videoId,
-      playbackEngineSwitchGeneration,
-      promise: this.switchToYtDlpPlaybackSource(loadGeneration, videoId, playbackEngineSwitchGeneration, reason)
-    }
+    console.warn(`Switching stream extraction to yt-dlp for ${load.videoId} after ${reason}`)
+    const pending = { load, promise: this.switchToYtDlpPlaybackSource(load, reason) }
     this.pendingPlaybackEngineFallback = pending
     try {
       return await pending.promise
@@ -716,14 +671,11 @@ export const playerErrorRecoveryMethods = {
    * Gets yt-dlp's streams while the current player plays what it still has,
    * and only replaces the player once they are known. Without them, the
    * current session plays on.
-   * @param {number} loadGeneration
-   * @param {string} videoId
-   * @param {number} playbackEngineSwitchGeneration
+   * @param {import('./Watch').VideoLoad} load
    * @param {string} reason
    * @returns {Promise<boolean>} whether the switch handled the error
    */
-  switchToYtDlpPlaybackSource: async function (loadGeneration, videoId, playbackEngineSwitchGeneration, reason) {
-    const isCurrentSwitch = this.captureLoad({ loadGeneration, videoId, engine: playbackEngineSwitchGeneration }).isCurrent
+  switchToYtDlpPlaybackSource: async function (load, reason) {
     // The replacement continues as this player is now. Pausing or resuming
     // it meanwhile updates that, see handleVideoPause and handleVideoPlay.
     const ownHandoffState = this.playerHandoffState === null && !!this.$refs.player
@@ -731,27 +683,21 @@ export const playerErrorRecoveryMethods = {
       this.setPlayerHandoffState(this.$refs.player.getPlayerHandoffState())
     }
     const forgetOwnHandoffState = () => {
-      if (ownHandoffState && isCurrentSwitch()) this.forgetPlayerHandoffState()
+      if (ownHandoffState && load.isCurrent()) this.forgetPlayerHandoffState()
     }
 
     let fetched
     try {
-      fetched = await this.fetchYtDlpPlaybackSource(
-        loadGeneration,
-        videoId,
-        playbackEngineSwitchGeneration,
-        this.alwaysUseYtDlpPlaybackCookies,
-        false
-      )
+      fetched = await this.fetchYtDlpPlaybackSource(load, this.alwaysUseYtDlpPlaybackCookies, false)
     } catch (fallbackError) {
-      if (!isCurrentSwitch()) return true
+      if (!load.isCurrent()) return true
       console.error('Falling back to yt-dlp playback failed', fallbackError)
       forgetOwnHandoffState()
       return false
     }
 
     // A newer load or engine switch replaced the stream that failed
-    if (!isCurrentSwitch()) return true
+    if (!load.isCurrent()) return true
     if (fetched === null) {
       forgetOwnHandoffState()
       return false
@@ -759,19 +705,12 @@ export const playerErrorRecoveryMethods = {
 
     this.playbackEngineFallbackTarget = 'yt-dlp'
     this.keepPlaybackPositionForNextPlayer()
-    if (this.$refs.player) {
-      // Settings changed meanwhile, such as loop or speed, carry over too.
-      // Whether to play stays as the snapshot and the user's pauses and resumes left it.
-      if (this.playerHandoffState !== null) {
-        this.setPlayerHandoffState({ ...this.$refs.player.getPlayerHandoffState(), wasPlaying: this.resumePlaybackAfterSabrReload })
-      }
-      await this.destroyPlayer()
+    // Settings changed meanwhile, such as loop or speed, carry over too.
+    // Whether to play stays as the snapshot and the user's pauses and resumes left it.
+    if (this.$refs.player && this.playerHandoffState !== null) {
+      this.setPlayerHandoffState({ ...this.$refs.player.getPlayerHandoffState(), wasPlaying: this.resumePlaybackAfterSabrReload })
     }
-    if (!isCurrentSwitch()) return true
-
-    this.ytDlpStreamsPending = true
-    await this.$nextTick()
-    if (!isCurrentSwitch()) return true
+    if (!await this.holdPlayerForNewStreams(load)) return true
 
     this.setYtDlpPlaybackSource(fetched)
     this.showStreamRecoveryNotice(this.t('Change Format.Built-in Fallback Template', { error: reason }))

@@ -1,9 +1,8 @@
 // @ts-check
 
 /**
- * @typedef {import('./twitchChatFileFormat.js').ChatVideo} ChatVideo
- * @typedef {import('./twitchChatFileFormat.js').ChatMessage} ChatMessage
- * @typedef {import('../views/ExternalMedia/twitchEmotes.js').Emote} Emote
+ * @import { ChatMessage, ChatVideo } from './twitchChatFileFormat.js'
+ * @import { Emote } from '../views/ExternalMedia/twitchEmotes.js'
  *
  * @typedef {object} OpenChatFile
  * @property {ChatVideo} video

@@ -8,161 +8,46 @@
       '--sidebar-panel-max-block-size': chatSize ? `${chatSize}px` : null
     }"
   >
-    <header
-      v-if="fullscreenOverlay"
-      class="liveChatDockHeader"
+    <LiveChatHeader
+      :title="title"
+      :close-title="closeTitle"
+      :fullscreen="fullscreenOverlay"
+      @close="emit('close')"
     >
-      <h3>
-        <FtIcon
-          class="liveChatDockTitleIcon"
-          :icon="['fas', 'message']"
-          aria-hidden="true"
+      <FtToggleSwitch
+        :label="t('Video.Show Live Chat Timestamps')"
+        :default-value="showLiveChatTimestamps"
+        :compact="true"
+        @change="store.dispatch('updateShowLiveChatTimestamps', $event)"
+      />
+      <FtToggleSwitch
+        :label="t('Video.Show Chat Badges')"
+        :default-value="showBadges"
+        :compact="true"
+        @change="store.dispatch('updateShowTwitchChatBadges', $event)"
+      />
+      <FtToggleSwitch
+        v-if="translationEnabled"
+        :label="t('Video.Translate Chat Automatically')"
+        :default-value="autoTranslateChat"
+        :compact="true"
+        @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
+      />
+      <div class="chatEmoteSettings">
+        <FtToggleSwitch
+          v-for="option in emoteSettings"
+          :key="option.setting"
+          :label="option.label"
+          :default-value="store.getters[option.getter]"
+          :compact="true"
+          @change="store.dispatch(option.updater, $event)"
         />
-        {{ title }}
-      </h3>
-      <div
-        ref="liveChatActionsRef"
-        class="liveChatDockActions"
-        @keydown.esc="closeSettingsMenu"
-      >
-        <button
-          type="button"
-          class="liveChatDockAction"
-          :class="{ active: settingsMenuOpen }"
-          :aria-label="t('Video.Live Chat Settings')"
-          :title="t('Video.Live Chat Settings')"
-          :aria-expanded="String(settingsMenuOpen)"
-          @click="settingsMenuOpen = !settingsMenuOpen"
-        >
-          <FtIcon :icon="['fas', 'sliders']" />
-        </button>
-        <button
-          type="button"
-          class="liveChatDockAction"
-          :aria-label="closeTitle"
-          :title="closeTitle"
-          @click="emit('close')"
-        >
-          <FtIcon :icon="['fas', 'xmark']" />
-        </button>
-        <div
-          v-if="settingsMenuOpen"
-          class="liveChatSettingsMenu panelMenu"
-        >
-          <FtToggleSwitch
-            :label="t('Video.Show Live Chat Timestamps')"
-            :default-value="showLiveChatTimestamps"
-            :compact="true"
-            @change="store.dispatch('updateShowLiveChatTimestamps', $event)"
-          />
-          <FtToggleSwitch
-            :label="t('Video.Show Chat Badges')"
-            :default-value="showBadges"
-            :compact="true"
-            @change="store.dispatch('updateShowTwitchChatBadges', $event)"
-          />
-          <FtToggleSwitch
-            v-if="translationEnabled"
-            :label="t('Video.Translate Chat Automatically')"
-            :default-value="autoTranslateChat"
-            :compact="true"
-            @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
-          />
-          <div class="chatEmoteSettings">
-            <FtToggleSwitch
-              v-for="option in emoteSettings"
-              :key="option.setting"
-              :label="option.label"
-              :default-value="store.getters[option.getter]"
-              :compact="true"
-              @change="store.dispatch(option.updater, $event)"
-            />
-          </div>
-        </div>
       </div>
-    </header>
+    </LiveChatHeader>
     <div
       ref="chatInner"
       class="twitchChatInner relative"
     >
-      <!-- A phone sheet shows the header in its own title bar, like the watch page's chat. -->
-      <Teleport
-        v-if="!fullscreenOverlay"
-        :to="phonePanelHeader || 'body'"
-        :disabled="!phonePanelHeader"
-      >
-        <header class="titleContainer">
-          <h4 class="title">
-            <FtIcon
-              v-if="phonePanelHeader"
-              class="phonePanelTitleIcon"
-              :icon="['fas', 'message']"
-              aria-hidden="true"
-            />{{ title }}
-          </h4>
-          <div
-            ref="liveChatActionsRef"
-            class="liveChatActions"
-            @keydown.esc="closeSettingsMenu"
-          >
-            <button
-              type="button"
-              class="liveChatActionButton"
-              :class="{ active: settingsMenuOpen }"
-              :aria-label="t('Video.Live Chat Settings')"
-              :title="t('Video.Live Chat Settings')"
-              :aria-expanded="String(settingsMenuOpen)"
-              @click="settingsMenuOpen = !settingsMenuOpen"
-            >
-              <FtIcon :icon="['fas', 'sliders']" />
-            </button>
-            <button
-              v-if="!phonePanelHeader"
-              type="button"
-              class="liveChatActionButton"
-              :aria-label="closeTitle"
-              :title="closeTitle"
-              @click="emit('close')"
-            >
-              <FtIcon :icon="['fas', 'xmark']" />
-            </button>
-            <div
-              v-if="settingsMenuOpen"
-              class="liveChatSettingsMenu panelMenu"
-            >
-              <FtToggleSwitch
-                :label="t('Video.Show Live Chat Timestamps')"
-                :default-value="showLiveChatTimestamps"
-                :compact="true"
-                @change="store.dispatch('updateShowLiveChatTimestamps', $event)"
-              />
-              <FtToggleSwitch
-                :label="t('Video.Show Chat Badges')"
-                :default-value="showBadges"
-                :compact="true"
-                @change="store.dispatch('updateShowTwitchChatBadges', $event)"
-              />
-              <FtToggleSwitch
-                v-if="translationEnabled"
-                :label="t('Video.Translate Chat Automatically')"
-                :default-value="autoTranslateChat"
-                :compact="true"
-                @change="store.dispatch('updateAutoTranslateLiveChat', $event)"
-              />
-              <div class="chatEmoteSettings">
-                <FtToggleSwitch
-                  v-for="option in emoteSettings"
-                  :key="option.setting"
-                  :label="option.label"
-                  :default-value="store.getters[option.getter]"
-                  :compact="true"
-                  @change="store.dispatch(option.updater, $event)"
-                />
-              </div>
-            </div>
-          </div>
-        </header>
-      </Teleport>
       <!-- Like on Twitch, a shared chat names the channels that share it. -->
       <details
         v-if="sharedChatEntries.length > 0"
@@ -549,7 +434,6 @@
         <TwitchChatComposer
           ref="composer"
           :label="t('Twitch Account.Send a Message', { name: account.name })"
-          :placeholder="t('Twitch Account.Send a Message', { name: account.name })"
           :send-label="t('Twitch Account.Send')"
           :maxlength="MAX_MESSAGE_LENGTH"
           :disabled="!joined"
@@ -679,16 +563,16 @@ import FtCard from '../../components/ft-card/ft-card.vue'
 import FtPanelResizeHandle from '../../components/FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import LiveChatHeader from '../../components/WatchVideoLiveChat/LiveChatHeader.vue'
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import { clampOverlayScrollTop, restoreOverlayScrollTop, scrollOverlayToEnd } from '../../helpers/overlayScrollbars'
 import { isComposingKey } from '../../helpers/imeComposition'
-import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { formatTime } from '../../helpers/dateFormat'
 import { formatDurationAsTimestamp, formatNumber } from '../../helpers/utils'
 import store from '../../store/index'
 import { fetchTwitchBlockedUsers, fetchTwitchBroadcasterLanguage, fetchTwitchRecentMessages, fetchTwitchSharedChat, fetchTwitchVerifiedAccountsOnly, getReplyMentionLength, mentionsTwitchAccount, parseTwitchAction, parseTwitchChatColor, parseTwitchChatNotice, parseTwitchChatRemoval, parseTwitchIrcCommand, parseTwitchIrcMessage, parseTwitchMembership, parseTwitchRoomId, parseTwitchRoomState, parseTwitchUserNotice, setTwitchChatColor } from './twitchChat'
 import { getTwitchNameColor, loadTwitchCheermotes, splitTwitchMessageText } from './twitchMessageParts'
-import { getFrequentTwitchEmotes, recordTwitchEmoteUses, STORAGE_KEY as FREQUENT_EMOTES_KEY } from './twitchFrequentEmotes'
+import { getFrequentTwitchEmotes, recordTwitchEmoteUses } from './twitchFrequentEmotes'
 import TwitchUserCard from './TwitchUserCard.vue'
 import { findTwitchEmotesByName, loadEmoteMap, splitTwitchMessage } from './twitchEmotes'
 import { loadTwitchBadges, parseTwitchBadgesTag } from './twitchBadges'
@@ -717,7 +601,6 @@ import { getPlatformChannelRoute } from '../../../platforms/routes'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { getTwitchChannelUrl } from '../../../twitchUrls'
 
-const phonePanelHeader = inject('phonePanelHeader', null)
 const isTabPresented = inject(tabPresentedKey, null)
 const props = defineProps({
   target: { type: Object, required: true },
@@ -759,24 +642,6 @@ const errorMessage = ref('')
 const chatCleared = ref(false)
 // Messages never change, so only the list itself needs to be reactive.
 const messages = shallowRef([])
-const settingsMenuOpen = ref(false)
-
-/**
- * Escape closes an open settings menu without also closing the sheet or
- * leaving fullscreen. Otherwise it keeps its usual meaning.
- * @param {KeyboardEvent} event
- */
-function closeSettingsMenu(event) {
-  if (!settingsMenuOpen.value) return
-  event.stopPropagation()
-  event.preventDefault()
-  settingsMenuOpen.value = false
-}
-const liveChatActionsRef = useTemplateRef('liveChatActionsRef')
-// Fullscreen docks stop pointer events from bubbling, so capture them first.
-const stopOutsidePress = listenForOutsidePress(event => {
-  if (!liveChatActionsRef.value?.contains(event.target)) settingsMenuOpen.value = false
-}, true)
 const scrollport = useTemplateRef('scrollport')
 const chatInner = useTemplateRef('chatInner')
 const commentList = useTemplateRef('commentList')
@@ -1156,7 +1021,6 @@ const accountLogin = computed(() => getTwitchAccount()?.login ?? '')
 const REPLYABLE_ID = /^[\w-]{1,64}$/
 
 const NO_ASSETS = new Map()
-let partsCache = { key: '', savedImages: null, emotes: null, ownEmotes: null, badges: null, otherEmotes: null, otherBadges: null, shared: null, cheermotes: null, rewardTitles: null, rendered: new WeakMap() }
 
 /**
  * The cheermotes of the channels whose chat this is, by channel ID, which load
@@ -1281,9 +1145,9 @@ function describeNotice(notice, target) {
 
 /**
  * Each message's parts, badges, style, and timestamp, computed once per display configuration.
- * @returns {(message: any) => any}
+ * @type {import('vue').ComputedRef<(message: any) => any>}
  */
-function getMessageRenderer() {
+const messageRenderer = computed(() => {
   const thirdParty = emotes.value
   const twitch = showTwitchEmotes.value
   const dark = darkTheme.value
@@ -1295,18 +1159,16 @@ function getMessageRenderer() {
   const ownRoom = channelId.value
   const login = accountLogin.value
   const showTimestamps = showLiveChatTimestamps.value
-  const currentLocale = locale.value
-  const currentTimeFormat = showTimestamps ? timeFormat.value : ''
   const channelCheermotes = cheermotes.value
   const titles = rewardTitles.value
   const saved = savedImages.value
-  const cacheKey = `${twitch}|${dark}|${showTimestamps}|${currentLocale}|${currentTimeFormat}|${login}|${ownRoom}|${props.timeOffset}`
-  if (partsCache.key !== cacheKey || partsCache.savedImages !== saved || partsCache.emotes !== thirdParty || partsCache.ownEmotes !== own || partsCache.badges !== badges ||
-    partsCache.otherEmotes !== otherEmotes || partsCache.otherBadges !== otherBadges || partsCache.shared !== shared ||
-    partsCache.cheermotes !== channelCheermotes || partsCache.rewardTitles !== titles) {
-    partsCache = { key: cacheKey, savedImages: saved, emotes: thirdParty, ownEmotes: own, badges, otherEmotes, otherBadges, shared, cheermotes: channelCheermotes, rewardTitles: titles, rendered: new WeakMap() }
-  }
-  const cache = partsCache.rendered
+  // The rendered messages hold translated texts and times, so a change of these renders them again.
+  /* eslint-disable no-unused-expressions */
+  locale.value
+  timeFormat.value
+  props.timeOffset
+  /* eslint-enable no-unused-expressions */
+  const cache = new WeakMap()
   return message => {
     let rendered = cache.get(message)
     if (rendered !== undefined) return rendered
@@ -1386,9 +1248,9 @@ function getMessageRenderer() {
     cache.set(message, rendered)
     return rendered
   }
-}
+})
 
-const renderedMessages = computed(() => visibleMessages.value.map(getMessageRenderer()))
+const renderedMessages = computed(() => visibleMessages.value.map(messageRenderer.value))
 
 /** @type {{ key: string, promise: Promise<string>, language: string | null, failed: boolean } | null} */
 let broadcasterLanguage = null
@@ -1612,7 +1474,7 @@ function closeEmotePicker(event) {
  * @param {{ name: string }} emote
  */
 function insertEmote(emote) {
-  composer.value?.insertText(emote.name, true)
+  composer.value?.insertWord(emote.name)
 }
 
 /** Only a signed-in live chat can answer messages. */
@@ -1710,7 +1572,7 @@ const threadView = computed(() => {
       badges: []
     }
   }
-  const render = getMessageRenderer()
+  const render = messageRenderer.value
   return {
     id,
     missingStart: !start,
@@ -1779,7 +1641,7 @@ const userCardMessages = computed(() => {
   const time = message => message.timestamp ?? message.offset ?? 0
   return list.sort((a, b) => time(a) - time(b)).slice(-50)
 })
-const userCardItems = computed(() => userCardMessages.value.map(getMessageRenderer()))
+const userCardItems = computed(() => userCardMessages.value.map(messageRenderer.value))
 
 /**
  * @param {{ login: string, name: string, color: string }} user
@@ -1814,7 +1676,7 @@ async function closeUserCard() {
 function mentionUser(user) {
   userCardOpener = null
   userCard.value = null
-  composer.value?.insertText(getMentionHandle(user), true)
+  composer.value?.insertWord(getMentionHandle(user))
   composer.value?.focus()
 }
 
@@ -2074,20 +1936,8 @@ const COMMANDS = computed(() => [
   { name: '/color', description: t('Twitch Chat.Commands.Color') }
 ])
 
-/** Counts the emotes the user sends, which the suggestions and the picker show first */
-const frequentEmotesVersion = ref(0)
-/**
- * Other windows record the emotes they send too.
- * @param {StorageEvent} event
- */
-function handleStorage(event) {
-  if (event.key === FREQUENT_EMOTES_KEY || event.key === null) frequentEmotesVersion.value++
-}
-window.addEventListener('storage', handleStorage)
-const frequentEmotes = computed(() => {
-  frequentEmotesVersion.value // eslint-disable-line no-unused-expressions
-  return getFrequentTwitchEmotes()
-})
+/** The emotes the user sends most, which the suggestions and the picker show first */
+const frequentEmotes = computed(getFrequentTwitchEmotes)
 
 /** @param {string} query */
 function suggestMentions(query) {
@@ -2694,29 +2544,9 @@ function handleChatCommand(command, signedIn) {
 function describeChatNotice(notice, command) {
   const channel = props.channelName || command.channel.replace(/^#/, '')
   const duration = 'seconds' in notice ? formatModeDuration(notice.seconds) : ''
-  switch (notice.type) {
-    case 'followersOnly': return t('Twitch Chat.Chat Notices.Followers Only', { channel })
-    case 'followersOnlyFollowed': return t('Twitch Chat.Chat Notices.Followers Only Followed', { channel, duration })
-    case 'subscribersOnly': return t('Twitch Chat.Chat Notices.Subscribers Only', { channel })
-    case 'emoteOnly': return t('Twitch Chat.Chat Notices.Emote Only')
-    case 'slowMode': return t('Twitch Chat.Chat Notices.Slow Mode', { duration })
-    case 'uniqueOnly': return t('Twitch Chat.Chat Notices.Unique Only')
-    case 'duplicate': return t('Twitch Chat.Chat Notices.Duplicate')
-    case 'rateLimited': return t('Twitch Chat.Chat Notices.Rate Limited')
-    case 'timedOut': return t('Twitch Chat.Chat Notices.Timed Out', { duration })
-    case 'banned': return t('Twitch Chat.Chat Notices.Banned', { channel })
-    case 'channelSuspended': return t('Twitch Chat.Chat Notices.Channel Suspended')
-    case 'verifiedEmail': return t('Twitch Chat.Chat Notices.Verified Email')
-    case 'verifiedPhone': return t('Twitch Chat.Chat Notices.Verified Phone')
-    case 'held': return t('Twitch Chat.Chat Notices.Held')
-    case 'rejected': return t('Twitch Chat.Chat Notices.Rejected')
-    case 'notInGoodStanding': return t('Twitch Chat.Chat Notices.Not In Good Standing')
-    case 'noPermission': return t('Twitch Chat.Chat Notices.No Permission')
-    case 'badCharacters': return t('Twitch Chat.Chat Notices.Bad Characters')
-    case 'unknownCommand': return t('Twitch Chat.Chat Notices.Unknown Command')
-    // Twitch's own words, for the notices the app doesn't name
-    default: return command.text
-  }
+  // Twitch's own words, for the notices the app doesn't name
+  // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+  return notice.type === 'other' ? command.text : t(`Twitch Chat.Chat Notices.${notice.type}`, { channel, duration })
 }
 
 function sendQueuedMessage() {
@@ -2789,7 +2619,6 @@ function sendMessage(text, queued = false, reply = replyTarget.value, source = n
   // which a refused message would lose otherwise.
   rememberSent(edit !== null ? typed : source ?? typed, edit)
   recordTwitchEmoteUses(body.split(' ').filter(word => composerEmotes.value.has(word)))
-  frequentEmotesVersion.value++
   // Shows the message once Twitch confirms it.
   liveChatList.stayAtEnd = true
 }
@@ -2926,9 +2755,7 @@ if (props.target.type === 'live') {
 
 onBeforeUnmount(() => {
   stopped = true
-  stopOutsidePress()
   document.removeEventListener('visibilitychange', handleVisibilityChange)
-  window.removeEventListener('storage', handleStorage)
   themeObserver.disconnect()
   replayGeneration++
   if (retryTimer) clearTimeout(retryTimer)
@@ -2949,4 +2776,6 @@ watch([renderedMessages, autoTranslateChat], ([items, automatic]) => {
 </script>
 
 <style scoped src="../../components/WatchVideoLiveChat/LiveChatBase.css" />
+<style scoped src="../../components/WatchVideoLiveChat/chatActionButton.css" />
+<style scoped src="../../components/WatchVideoLiveChat/chatRowButton.css" />
 <style scoped src="./TwitchChat.css" />

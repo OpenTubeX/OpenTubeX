@@ -13,7 +13,7 @@ for (const mode of ['desktop', 'phone']) {
     let section = page.locator('.commentHeader').locator('..')
     if (mode === 'phone') {
       await setWindowSize(app, page, { width: Math.round(400 * uiScale / 100), height: Math.round(850 * uiScale / 100) })
-      await page.locator('.phoneCommentsButton').getByRole('button', { name: 'Comments', exact: true }).click()
+      await page.locator('.phoneCommentsButton').click()
       section = page.locator('.phoneCommentCard')
     }
 

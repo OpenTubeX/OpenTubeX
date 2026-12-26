@@ -76,7 +76,7 @@ test('keeps personal comment pins separate by profile and video', async (t) => {
 })
 
 test('restores a pinned comment that is missing from the current response', async (t) => {
-  const { createCommentPinSnapshot, getCommentPinStorageKey, loadCommentPins, mergePinnedCommentSnapshots, saveCommentPins } = await createDevice(t)
+  const { getCommentPinStorageKey, loadCommentPins, mergePinnedCommentSnapshots, saveCommentPins } = await createDevice(t)
   const contentKey = getCommentPinStorageKey('profile-a', 'video-a')
   const pinnedComment = {
     id: 'pinned-comment',
@@ -108,7 +108,7 @@ test('restores a pinned comment that is missing from the current response', asyn
 
   await saveCommentPins(contentKey, {
     commentIds: new Set([pinnedComment.id]),
-    commentSnapshots: [createCommentPinSnapshot(pinnedComment)]
+    commentSnapshots: [sharedPins.sanitizeCommentSnapshot(pinnedComment)]
   })
 
   const restored = await loadCommentPins(contentKey)
@@ -121,8 +121,8 @@ test('restores a pinned comment that is missing from the current response', asyn
   assert.deepEqual(
     mergePinnedCommentSnapshots([currentComment], restored.commentSnapshots),
     [
-      { comment: restored.commentSnapshots[0], index: null, persisted: true },
-      { comment: currentComment, index: 0, persisted: false }
+      { comment: restored.commentSnapshots[0], index: null },
+      { comment: currentComment, index: 0 }
     ]
   )
 
@@ -130,8 +130,8 @@ test('restores a pinned comment that is missing from the current response', asyn
   assert.deepEqual(
     mergePinnedCommentSnapshots([currentComment, livePinnedComment], restored.commentSnapshots),
     [
-      { comment: currentComment, index: 0, persisted: false },
-      { comment: livePinnedComment, index: 1, persisted: false }
+      { comment: currentComment, index: 0 },
+      { comment: livePinnedComment, index: 1 }
     ]
   )
 })
@@ -162,7 +162,7 @@ test('restores image-only pinned comments and replies with their attachments', a
     rendererContext: { accessibilityContext: { label: 'Comment image attachment' } }
   }
   for (const pinReply of [false, true]) {
-    const { createCommentPinSnapshot, getCommentReplyPinMarker, loadCommentPins, mergePinnedCommentSnapshots, saveCommentPins } = await createDevice(t)
+    const { getCommentReplyPinMarker, loadCommentPins, mergePinnedCommentSnapshots, saveCommentPins } = await createDevice(t)
     const comment = { id: 'root', author: 'Viewer', text: '', replies: [] }
     const target = pinReply
       ? { id: 'reply', author: 'Reply viewer', text: '', replies: [], imageAttachment }
@@ -174,12 +174,12 @@ test('restores image-only pinned comments and replies with their attachments', a
 
     await saveCommentPins('profile:video', {
       commentIds,
-      commentSnapshots: [createCommentPinSnapshot(root)]
+      commentSnapshots: [sharedPins.sanitizeCommentSnapshot(root)]
     })
     const restored = await loadCommentPins('profile:video')
     const entries = mergePinnedCommentSnapshots([], restored.commentSnapshots)
     const restoredTarget = pinReply ? entries[0].comment.replies[0] : entries[0].comment
-    assert.equal(entries[0].persisted, true)
+    assert.equal(entries[0].index, null)
     assert.equal(restoredTarget.text, '')
     assert.deepEqual(restoredTarget.imageAttachment, imageAttachment)
   }
@@ -202,7 +202,7 @@ test('validates pinned attachment data and excludes unrelated payload fields', a
     rendererContext: { accessibilityContext: { label: 'Comment image attachment' }, loggingContext: 'omit' },
     extra: 'omit'
   }
-  const { createCommentPinSnapshot, handlers, loadCommentPins } = await createDevice(t)
+  const { handlers, loadCommentPins } = await createDevice(t)
   await handlers.mergeImported([{
     _id: 'profile:video',
     commentIds: ['pinned'],
@@ -216,7 +216,7 @@ test('validates pinned attachment data and excludes unrelated payload fields', a
     rendererContext: { accessibilityContext: { label: 'Comment image attachment' } }
   })
   for (const invalid of [null, [], 'invalid', {}, { unavailableText: true }, { image: { sources: [{ url: 'javascript:alert(1)' }] } }]) {
-    assert.equal(createCommentPinSnapshot({
+    assert.equal(sharedPins.sanitizeCommentSnapshot({
       id: 'pinned', author: 'Viewer', text: '', replies: [], imageAttachment: invalid
     }).imageAttachment, undefined)
   }
@@ -226,7 +226,7 @@ test('saves and restores attachments without URL.canParse', async (t) => {
   const descriptor = Object.getOwnPropertyDescriptor(URL, 'canParse')
   delete URL.canParse
   t.after(() => Object.defineProperty(URL, 'canParse', descriptor))
-  const { createCommentPinSnapshot, loadCommentPins, saveCommentPins } = await createDevice(t)
+  const { loadCommentPins, saveCommentPins } = await createDevice(t)
   const imageAttachment = {
     image: {
       sources: [
@@ -238,7 +238,7 @@ test('saves and restores attachments without URL.canParse', async (t) => {
   }
   await saveCommentPins('profile:video', {
     commentIds: new Set(['pinned']),
-    commentSnapshots: [createCommentPinSnapshot({ id: 'pinned', author: 'Viewer', text: '', replies: [], imageAttachment })]
+    commentSnapshots: [sharedPins.sanitizeCommentSnapshot({ id: 'pinned', author: 'Viewer', text: '', replies: [], imageAttachment })]
   })
   assert.deepEqual((await loadCommentPins('profile:video')).commentSnapshots[0].imageAttachment.image.sources, [
     { url: 'https://images.test/animation.webp', width: 120, height: 240 }
@@ -298,10 +298,10 @@ test('syncing pins keeps the last change of each video, including unpinning, and
   await laptop.saveCommentPins(second, { commentIds: new Set(), commentSnapshots: [] })
   await sync(laptop)
   const shown = []
-  const stop = phone.onCommentPinsChanged(() => second, pins => shown.push([...pins.commentIds]))
+  const stop = phone.onCommentPinsChanged(() => second, () => shown.push(second))
   await sync(phone)
   stop()
-  assert.deepEqual(shown, [[]], 'the open comments show the change')
+  assert.deepEqual(shown, [second], 'the open comments learn of the change')
   assert.deepEqual(await pins(phone, second), [])
   await phone.saveCommentPins(second, { commentIds: new Set(['again']), commentSnapshots: [] })
   await sync(phone)

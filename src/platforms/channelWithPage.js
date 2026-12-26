@@ -1,10 +1,7 @@
 // @ts-check
 
 /**
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannelTab} PlatformChannelTab
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformPage} PlatformPage
+ * @import { Platform, PlatformChannelTab, PlatformFetch, PlatformPage } from './types.js'
  */
 
 /**

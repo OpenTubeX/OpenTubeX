@@ -127,14 +127,12 @@ const CHAT_REPLAY_TIMEOUT_MS = 30_000
  * @param {Fetcher} fetcher
  * @param {string} videoId
  * @param {string | number} position the cursor of the page, or the second of the video it starts at
- * @param {AbortSignal} [signal]
  */
-export function fetchTwitchChatReplayPage(fetcher, videoId, position, signal) {
+export function fetchTwitchChatReplayPage(fetcher, videoId, position) {
   return twitchGql({
     fetcher,
     persisted: CHAT_REPLAY_QUERY,
     variables: { videoID: videoId, [typeof position === 'string' ? 'cursor' : 'contentOffsetSeconds']: position },
-    signal,
     timeoutMs: CHAT_REPLAY_TIMEOUT_MS,
     maxBytes: MAX_CHAT_REPLAY_BYTES
   })

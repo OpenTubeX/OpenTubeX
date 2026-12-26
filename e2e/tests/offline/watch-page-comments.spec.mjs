@@ -263,7 +263,7 @@ test('lines up deep replies with the deepest indented level in the phone layout'
   await openMockedVideo(page)
   await expect(page.locator('.commentsTitle')).toBeVisible()
   await setWindowSize(app, page, { width: 400, height: 850 })
-  await page.locator('.phoneCommentsButton').getByRole('button', { name: 'Comments', exact: true }).click()
+  await page.locator('.phoneCommentsButton').click()
 
   const thread = page.locator('.phoneCommentCard .commentThread').first()
   await thread.locator('.commentReplyRootToggle button').click()
@@ -1133,9 +1133,7 @@ test.describe('manual comment loading', () => {
       await expect.poll(() => commentsList.evaluate(element => element.offsetHeight))
         .toBeLessThan(previousContentHeight)
       await expect.poll(() => scroller.evaluate(element => {
-        const contentElement = element.querySelector('.commentThread')?.parentElement
-        if (!contentElement) return false
-
+        const contentElement = element.querySelector('.commentsContent')
         const viewportBounds = element.getBoundingClientRect()
         const contentBounds = contentElement.getBoundingClientRect()
         const contentMarginBlockEnd = Number.parseFloat(getComputedStyle(contentElement).marginBlockEnd) || 0

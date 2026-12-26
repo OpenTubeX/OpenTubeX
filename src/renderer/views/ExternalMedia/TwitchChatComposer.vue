@@ -12,7 +12,7 @@
         v-if="!hasText"
         class="twitchComposerPlaceholder"
         aria-hidden="true"
-      >{{ placeholder }}</span>
+      >{{ label }}</span>
       <!-- Like Twitch's own, the message box shows emotes as images. It holds
            text and emotes only, which keep their names as hidden text. -->
       <!-- It is focusable while enabled, through contenteditable and tabindex. -->
@@ -25,7 +25,7 @@
         :contenteditable="disabled ? 'false' : 'true'"
         :tabindex="disabled ? -1 : 0"
         :aria-label="label"
-        :aria-placeholder="placeholder"
+        :aria-placeholder="label"
         :aria-disabled="disabled ? 'true' : null"
         aria-multiline="false"
         enterkeyhint="send"
@@ -66,7 +66,6 @@ import { useScrollClamp } from '../../composables/useScrollClamp'
 
 const props = defineProps({
   label: { type: String, required: true },
-  placeholder: { type: String, default: '' },
   sendLabel: { type: String, required: true },
   maxlength: { type: Number, required: true },
   disabled: { type: Boolean, default: false },
@@ -329,13 +328,6 @@ function replace(start, end, insertion) {
 }
 
 /**
- * @param {string} text
- */
-function toSingleLine(text) {
-  return text.replaceAll(/[\r\n]+/g, ' ')
-}
-
-/**
  * Inserts text in place of the selection, as much as fits.
  * @param {string} text
  * @param {TextRange} selection
@@ -344,7 +336,7 @@ function insertFitting(text, selection) {
   const room = props.maxlength - (readText().length - (selection.end - selection.start))
   let fitting = ''
   // Whole characters only, as half of a surrogate pair is no character.
-  for (const character of toSingleLine(text)) {
+  for (const character of text.replaceAll(/[\r\n]+/g, ' ')) {
     if (fitting.length + character.length > room) break
     fitting += character
   }
@@ -486,22 +478,17 @@ function clear() {
 }
 
 /**
- * Inserts text at the caret, or in place of the selection, as typing it would.
- * @param {string} text
- * @param {boolean} [asWord] adds the spaces that separate it from the text around it
- * @returns {boolean} false when it would not fit within `maxlength`
+ * Inserts a word at the caret, or in place of the selection, with the spaces
+ * that separate it from the text around it, unless it would not fit.
+ * @param {string} word
  */
-function insertText(text, asWord = false) {
+function insertWord(word) {
   const current = readText()
   const { start, end } = getEditRange()
-  let insertion = text
-  if (asWord) {
-    if (start > 0 && !/\s/.test(current[start - 1])) insertion = ` ${insertion}`
-    if (!/\s/.test(current[end] ?? '')) insertion = `${insertion} `
-  }
-  if (current.length - (end - start) + insertion.length > props.maxlength) return false
-  replace(start, end, insertion)
-  return true
+  let insertion = word
+  if (start > 0 && !/\s/.test(current[start - 1])) insertion = ` ${insertion}`
+  if (!/\s/.test(current[end] ?? '')) insertion = `${insertion} `
+  if (current.length - (end - start) + insertion.length <= props.maxlength) replace(start, end, insertion)
 }
 
 /**
@@ -509,14 +496,12 @@ function insertText(text, asWord = false) {
  * @param {number} start
  * @param {number} end
  * @param {string} insertion
- * @returns {boolean} false when it would not fit within `maxlength`
  */
 function replaceText(start, end, insertion) {
   // Like an emote, a mention that would not fit is left out, as sending would cut it.
-  if (readText().length - (end - start) + insertion.length > props.maxlength) return false
+  if (readText().length - (end - start) + insertion.length > props.maxlength) return
   editor.value?.focus()
   replace(start, end, insertion)
-  return true
 }
 
 /**
@@ -533,7 +518,7 @@ function getCaret() {
   return getEditRange().end
 }
 
-defineExpose({ focus, clear, insertText, replaceText, getCaret, editor })
+defineExpose({ focus, clear, insertWord, replaceText, getCaret, editor })
 </script>
 
 <style scoped src="./TwitchChatComposer.css" />

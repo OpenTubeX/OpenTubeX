@@ -166,8 +166,6 @@
               :aria-label="enableChannelLinks ? channelName : null"
               :data-tab-title="enableChannelLinks ? channelName || null : null"
               :data-tab-avatar="enableChannelLinks ? channelThumbnail || null : null"
-              @click="handleChannelLinkClick"
-              @auxclick="handleChannelLinkClick"
             >
               <FtRetryImage
                 :fallback-icon="['fas', 'circle-user']"
@@ -196,8 +194,6 @@
                 dir="auto"
                 :data-tab-title="enableChannelLinks ? channelName || null : null"
                 :data-tab-avatar="enableChannelLinks ? channelThumbnail || null : null"
-                @click="handleChannelLinkClick"
-                @auxclick="handleChannelLinkClick"
               >
                 <!-- Phones cut a long name off, which must not reach the badge -->
                 <span
@@ -451,7 +447,7 @@ import store from '../../store'
 import { vSaferHtml } from '../../directives/vSaferHtml'
 
 import { linkifyHashtagsAndHandles } from '../../helpers/descriptionLinks'
-import { escapeHTML, getVideoThumbnailUrl, isUnloadedBackgroundTabClick, openInExternalPlayer, openInternalPath, showToast } from '../../helpers/utils'
+import { escapeHTML, getVideoThumbnailUrl, openInExternalPlayer, showToast } from '../../helpers/utils'
 import { translateSponsorBlockCategory } from '../../helpers/player/utils'
 import { refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
@@ -1155,30 +1151,6 @@ async function removeFromQuickBookmarkPlaylist() {
 }
 
 const enableChannelLinks = computed(() => !store.getters.getDisableChannelLinks)
-
-function handleChannelLinkClick(event) {
-  if (!USING_ELECTRON || !enableChannelLinks.value) {
-    return
-  }
-
-  const isMiddleClick = event.type === 'auxclick' && event.button === 1
-  const isModifiedClick = event.type === 'click' && (event.ctrlKey || event.metaKey)
-  if (!isMiddleClick && !isModifiedClick) {
-    return
-  }
-
-  event.preventDefault()
-  openInternalPath({
-    path: `/channel/${props.channelId}`,
-    title: props.channelName,
-    avatar: props.channelThumbnail || null,
-    doCreateNewWindow: event.shiftKey,
-    doCreateNewTab: !event.shiftKey,
-    makeActive: !isMiddleClick && !store.getters.getOpenNewTabsInBackground,
-    lazyLoad: isUnloadedBackgroundTabClick(event),
-    morphFrom: event.currentTarget
-  })
-}
 </script>
 
 <style scoped src="./WatchVideoInfo.css" />
