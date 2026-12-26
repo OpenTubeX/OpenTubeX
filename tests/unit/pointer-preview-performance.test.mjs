@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ref, shallowRef } from 'vue'
 
+import { loadModule } from '../helpers/load-module.mjs'
 import { setUpComponent } from '../helpers/mount-component.mjs'
 
 function frameHarness() {
@@ -34,11 +35,14 @@ async function colorPicker() {
     removeEventListener(type) { listeners.delete(type) },
     dispatchEvent(event) { listeners.get(event.type)?.(event) }
   }
+  const { createFrameWrite } = await loadModule('src/renderer/helpers/frameWrite.js', {
+    cancelAnimationFrame: frames.cancelAnimationFrame,
+    requestAnimationFrame: frames.requestAnimationFrame,
+  })
   const picker = await setUpComponent('src/renderer/components/FtColorPicker/FtColorPicker.vue', {
     props: { modelValue: '#000000', onChange: () => { calls.changes++ }, 'onUpdate:modelValue': () => { calls.colors++ } },
     stand: {
-      cancelAnimationFrame: frames.cancelAnimationFrame,
-      requestAnimationFrame: frames.requestAnimationFrame,
+      createFrameWrite,
       saturationValueRef: shallowRef(surface),
       useSettingsOverlay: () => ref(true),
       window,

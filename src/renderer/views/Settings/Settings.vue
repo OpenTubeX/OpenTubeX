@@ -2076,13 +2076,11 @@ function dragWindow(event) {
   })
   // Updating reactive bounds here also rerenders the settings controls and their
   // scrollbar directives. Only commit the final bounds when the drag stops.
-  dragLiveBoundsWrite.schedule(() => applyLiveBounds(false))
+  liveBoundsWrite.schedule(() => applyLiveBounds(false))
 }
 
-/** @type {number | null} */
-let resizeLiveBoundsFrame = null
-// The window follows the latest drag position once per frame.
-const dragLiveBoundsWrite = createFrameWrite()
+// The window follows the latest drag or resize position once per frame.
+const liveBoundsWrite = createFrameWrite()
 
 function applyLiveBounds(includeSize = true) {
   if (!liveBounds || !settingsWindowRef.value) return
@@ -2094,19 +2092,10 @@ function applyLiveBounds(includeSize = true) {
   }
 }
 
-function flushResizeLiveBounds() {
-  resizeLiveBoundsFrame = null
-  applyLiveBounds(true)
-}
-
 function commitLiveBounds() {
   // The committed bounds render only where they differ from the last ones,
   // so the window must already show the final bounds.
-  dragLiveBoundsWrite.flush()
-  if (resizeLiveBoundsFrame !== null) {
-    cancelAnimationFrame(resizeLiveBoundsFrame)
-    flushResizeLiveBounds()
-  }
+  liveBoundsWrite.flush()
   if (liveBounds === null) return
   windowBounds.value = liveBounds
   liveBounds = null
@@ -2185,7 +2174,7 @@ function resizeWindow(event) {
     height: bottom - top
   }
   // As with dragging, commit the reactive bounds only when the resize stops.
-  resizeLiveBoundsFrame ??= requestAnimationFrame(flushResizeLiveBounds)
+  liveBoundsWrite.schedule(() => applyLiveBounds())
 }
 
 function stopResizing(event) {

@@ -25,6 +25,7 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, ref, watch, watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { createFrameWrite } from '../../helpers/frameWrite'
 import { getViewportHeight } from '../../helpers/viewport'
 
 /**
@@ -64,7 +65,7 @@ watchEffect((onCleanup) => {
 const resizing = ref(false)
 /** @type {{ pointerId: number, startY: number, startSize: number, size: number } | null} */
 let session = null
-let frame = null
+const sizeWrite = createFrameWrite()
 
 /** The target's current height, in the box its height properties apply to. */
 function measure(target) {
@@ -96,12 +97,8 @@ function handlePointerDown(event) {
 function handlePointerMove(event) {
   if (session?.pointerId !== event.pointerId) return
   session.size = clamp(session.startSize + event.clientY - session.startY)
-  frame ??= requestAnimationFrame(writeLiveSize)
-}
-
-function writeLiveSize() {
-  frame = null
-  if (session) writeSize(session.size)
+  const { size: height } = session
+  sizeWrite.schedule(() => writeSize(height))
 }
 
 /** @param {number | null} height */
@@ -117,10 +114,7 @@ function endSession(event, commit) {
   if (!session || (event && session.pointerId !== event.pointerId)) return
   const { size: finalSize, startSize } = session
   session = null
-  if (frame !== null) {
-    cancelAnimationFrame(frame)
-    frame = null
-  }
+  sizeWrite.cancel()
   // A click without movement keeps the panel's default size.
   const changed = commit && Math.abs(finalSize - startSize) >= 1
   const committed = changed ? Math.round(finalSize) : size.value

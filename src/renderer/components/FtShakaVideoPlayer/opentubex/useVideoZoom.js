@@ -10,6 +10,7 @@ import {
   stepVideoZoom,
   VIDEO_ZOOM_LEVELS,
 } from '../../../helpers/player/videoZoom'
+import { createFrameWrite } from '../../../helpers/frameWrite'
 import { TWO_FINGER_TAP_SLOP } from '../../../helpers/player/twoFingerTap'
 import { toVideoCoordinates } from '../../../helpers/player/videoRotation'
 
@@ -61,8 +62,7 @@ export function useVideoZoom({
   const videoZoomPinchText = ref('')
   /** @type {{ zoom: number, offset: { x: number, y: number }, fillProximity: number, fillSnapReady: boolean } | null} */
   let videoZoomGestureFrame = null
-  /** @type {number | null} */
-  let videoZoomGestureFrameRequest = null
+  const videoZoomGestureWrite = createFrameWrite()
 
   const videoZoomPossible = computed(() => {
     // Audio only playback has no video surface to crop and the shorts player
@@ -181,11 +181,10 @@ export function useVideoZoom({
    */
   function scheduleVideoZoomGestureFrame({ zoom, offset, fillProximity = 0, fillSnapReady = false }) {
     videoZoomGestureFrame = { zoom, offset: { ...offset }, fillProximity, fillSnapReady }
-    videoZoomGestureFrameRequest ??= requestAnimationFrame(writeVideoZoomGestureFrame)
+    videoZoomGestureWrite.schedule(writeVideoZoomGestureFrame)
   }
 
   function writeVideoZoomGestureFrame() {
-    videoZoomGestureFrameRequest = null
     const frame = videoZoomGestureFrame
     if (!frame) return
     if (video.value) video.value.style.transform = getVideoTransform(frame.zoom, frame.offset) ?? ''
@@ -201,8 +200,7 @@ export function useVideoZoom({
    * reactive state, and shows that state's transform.
    */
   function finishVideoZoomGestureFrames() {
-    if (videoZoomGestureFrameRequest !== null) cancelAnimationFrame(videoZoomGestureFrameRequest)
-    videoZoomGestureFrameRequest = null
+    videoZoomGestureWrite.cancel()
     if (!videoZoomGestureFrame) return
     videoZoomGestureFrame = null
     // Vue only sets the transform again if the binding changed.
@@ -818,8 +816,7 @@ export function useVideoZoom({
     videoZoomPinchStart = null
     videoZoomPendingPinch = null
     videoZoomGestureZoom.value = null
-    if (videoZoomGestureFrameRequest !== null) cancelAnimationFrame(videoZoomGestureFrameRequest)
-    videoZoomGestureFrameRequest = null
+    videoZoomGestureWrite.cancel()
     videoZoomGestureFrame = null
     clearTimeout(videoZoomSuppressClickTimer)
   })

@@ -233,6 +233,7 @@ import { computed, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch 
 import { useI18n } from 'vue-i18n'
 
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import { createFrameWrite } from '../../helpers/frameWrite'
 import { getAnchoredViewportCorrection } from '../../helpers/anchoredPosition'
 import { placePopup, trackPopupPlacement } from '../../helpers/popupPlacement'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
@@ -295,8 +296,7 @@ const constrained = ref(false)
 const colorWhenOpened = ref(props.modelValue)
 const blurWhenOpened = ref(props.blurValue ?? 0)
 let saturationValuePointerId = null
-let saturationValuePointer = null
-let saturationValueFrame = null
+const saturationValueWrite = createFrameWrite()
 let statusTimeout = null
 let copiedTimeout = null
 let lastEmittedColor = null
@@ -427,8 +427,7 @@ function startSaturationValue(event) {
   // A fresh press can follow a release outside the window that was not delivered.
   cancelSaturationValue()
   saturationValuePointerId = event.pointerId
-  saturationValuePointer = { x: event.clientX, y: event.clientY }
-  renderSaturationValue()
+  renderSaturationValue(event)
   window.addEventListener('pointermove', updateSaturationValue)
   window.addEventListener('pointerup', stopSaturationValue)
   window.addEventListener('pointercancel', stopSaturationValue)
@@ -438,22 +437,15 @@ function startSaturationValue(event) {
 
 function updateSaturationValue(event) {
   if (saturationValuePointerId === null || event.pointerId !== saturationValuePointerId) return
-  saturationValuePointer = { x: event.clientX, y: event.clientY }
-  if (saturationValueFrame !== null) return
-  saturationValueFrame = requestAnimationFrame(() => {
-    saturationValueFrame = null
-    renderSaturationValue()
-  })
+  saturationValueWrite.schedule(() => renderSaturationValue(event))
 }
 
-function renderSaturationValue() {
-  if (saturationValuePointerId === null || saturationValuePointer === null) return
-  const { x, y } = saturationValuePointer
-  saturationValuePointer = null
+/** @param {PointerEvent} event */
+function renderSaturationValue({ clientX, clientY }) {
   const bounds = saturationValueRef.value?.getBoundingClientRect()
   if (bounds === undefined) return
-  const nextSaturation = clamp((x - bounds.left) / bounds.width * 100, 0, 100)
-  const nextValue = 100 - clamp((y - bounds.top) / bounds.height * 100, 0, 100)
+  const nextSaturation = clamp((clientX - bounds.left) / bounds.width * 100, 0, 100)
+  const nextValue = 100 - clamp((clientY - bounds.top) / bounds.height * 100, 0, 100)
   if (saturation.value === nextSaturation && value.value === nextValue) return
   saturation.value = nextSaturation
   value.value = nextValue
@@ -466,18 +458,15 @@ function stopSaturationValue(event) {
     cancelSaturationValue()
     return
   }
-  saturationValuePointer = { x: event.clientX, y: event.clientY }
   // Apply a release that arrives before the scheduled frame before committing.
-  renderSaturationValue()
+  renderSaturationValue(event)
   cancelSaturationValue()
   emit('change')
 }
 
 function cancelSaturationValue() {
   saturationValuePointerId = null
-  if (saturationValueFrame !== null) cancelAnimationFrame(saturationValueFrame)
-  saturationValueFrame = null
-  saturationValuePointer = null
+  saturationValueWrite.cancel()
   window.removeEventListener('pointermove', updateSaturationValue)
   window.removeEventListener('pointerup', stopSaturationValue)
   window.removeEventListener('pointercancel', stopSaturationValue)

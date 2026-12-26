@@ -362,6 +362,7 @@ import { fillMissingPlaylistVideoDurations, getPlaylistSkipAvailability, getPlay
 import { useTabContext } from '../../tabs/TabContext'
 import { useGridReorder } from '../../composables/useGridReorder'
 import { removeWatchedVideos, usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
+import { createFrameWrite } from '../../helpers/frameWrite'
 import { isRendered } from '../../helpers/rendered'
 import { updateScrollFade } from '../../helpers/scrollFade'
 import { usePlaybackFollow } from '../../composables/usePlaybackFollow'
@@ -474,8 +475,7 @@ let getPlaylistInfoRun = false
 let playlistLoadGeneration = 0
 // Unmounting stops the playlist watcher, so abandon pending page loads here.
 onBeforeUnmount(() => { playlistLoadGeneration += 1 })
-let previewAnimationFrame = null
-let previewPointerClientX = 0
+const previewWrite = createFrameWrite()
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious' | 'yattee'>} */
 const backendPreference = computed(() => store.getters.getBackendPreference)
@@ -1679,7 +1679,7 @@ const renderedRows = computed(() => {
 const listSize = usePanelSize('opentubex-playlist-panel-height')
 let playlistItemsObserver = null
 let playlistItemsResizeObserver = null
-let playlistItemsClampFrame = null
+const playlistItemsClampWrite = createFrameWrite()
 let playlistItemsScrollListener = null
 
 // Scrolling the list by hand offers a button back to the current video while
@@ -1758,10 +1758,7 @@ function stopObservingPlaylistItems() {
   playlistItemsScrollListener = null
   playlistItemsResizeObserver?.disconnect()
   playlistItemsResizeObserver = null
-  if (playlistItemsClampFrame !== null) {
-    cancelAnimationFrame(playlistItemsClampFrame)
-    playlistItemsClampFrame = null
-  }
+  playlistItemsClampWrite.cancel()
 }
 
 watch(playlistItemsWrapper, (wrapper) => {
@@ -1779,8 +1776,7 @@ watch(playlistItemsWrapper, (wrapper) => {
 
   let wasScrollContainer = getComputedStyle(container).overflowY !== 'visible'
   const scheduleClamp = () => {
-    playlistItemsClampFrame ??= requestAnimationFrame(() => {
-      playlistItemsClampFrame = null
+    playlistItemsClampWrite.schedule(() => {
       // The browser keeps the raw offset while a stacked fullscreen panel makes the
       // whole dock scroll, but rows above can be remeasured meanwhile.
       const scrollContainer = getComputedStyle(container).overflowY !== 'visible'
@@ -2016,17 +2012,15 @@ const progressBarPreview = useTemplateRef('progressBarPreview')
  */
 function updateProgressBarPreview(event) {
   if (!showProgressBarPreview.value) return
-  previewPointerClientX = event.clientX
-  if (previewAnimationFrame !== null) return
-  previewAnimationFrame = requestAnimationFrame(renderProgressBarPreview)
+  const { clientX } = event
+  previewWrite.schedule(() => renderProgressBarPreview(clientX))
 }
 
-async function renderProgressBarPreview() {
-  previewAnimationFrame = null
+/** @param {number} clientX */
+async function renderProgressBarPreview(clientX) {
   if (!showProgressBarPreview.value || !playlistProgressBar.value) return
 
   const rect = playlistProgressBar.value.getBoundingClientRect()
-  const clientX = previewPointerClientX
   const mouseX = clientX - rect.left
   const progressBarWidth = rect.width
   const percentage = Math.max(0, Math.min(100, (mouseX / progressBarWidth) * 100))
@@ -2057,15 +2051,9 @@ async function renderProgressBarPreview() {
 }
 
 watch(showProgressBarPreview, shown => {
-  if (!shown) cancelProgressBarPreview()
+  if (!shown) previewWrite.cancel()
 })
-
-function cancelProgressBarPreview() {
-  if (previewAnimationFrame !== null) cancelAnimationFrame(previewAnimationFrame)
-  previewAnimationFrame = null
-}
-
-onBeforeUnmount(cancelProgressBarPreview)
+onBeforeUnmount(previewWrite.cancel)
 
 /**
  * @param {PointerEvent} event

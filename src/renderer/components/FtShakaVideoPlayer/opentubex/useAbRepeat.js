@@ -1,4 +1,5 @@
 import { computed, onUnmounted, ref } from 'vue'
+import { createFrameWrite } from '../../../helpers/frameWrite'
 import { AB_REPEAT_ICON } from '../player-components/AbRepeatControl'
 import {
   AbRepeatValidation,
@@ -173,7 +174,7 @@ export function useAbRepeat({
 
     const pointerId = event.pointerId
     let latestClientX = event.clientX
-    let updateFrame = null
+    const positionWrite = createFrameWrite()
     // Measured once, and again only when the seek bar changes size. The drag
     // only moves the markers with transforms.
     let bounds = seekBar.getBoundingClientRect()
@@ -183,14 +184,11 @@ export function useAbRepeat({
     }
 
     const applyPendingPosition = () => {
-      updateFrame = null
       previewAbRepeatBoundary(point, getAbRepeatBoundaryAtPointer(point, latestClientX, bounds, seekRange), bounds, seekRange)
     }
     const queuePosition = (clientX) => {
       latestClientX = clientX
-      if (updateFrame === null) {
-        updateFrame = requestAnimationFrame(applyPendingPosition)
-      }
+      positionWrite.schedule(applyPendingPosition)
     }
     const handlePointerMove = (moveEvent) => {
       if (moveEvent.pointerId !== pointerId) {
@@ -204,7 +202,7 @@ export function useAbRepeat({
       window.removeEventListener('pointerup', handlePointerEnd)
       window.removeEventListener('pointercancel', handlePointerEnd)
       resizeObserver.disconnect()
-      cancelAnimationFrame(updateFrame)
+      positionWrite.cancel()
       container.value?.classList.remove('abRepeatDragging')
       container.value?.querySelectorAll('.abRepeatMarker, .abRepeatRange').forEach(element => {
         if (!(element instanceof HTMLElement)) return

@@ -35,9 +35,10 @@ async function fixture({ reducedMotion = false, close = null, pinned = false } =
     cancelAnimationFrame(id) { frames.delete(id) },
   }
   // The shared gesture helpers run with the fixture's timers, frames and clock.
-  const [{ startPointerHold, DRAG_HOLD_DELAY }, { createEdgeAutoScroll, edgeScrollSpeed, AUTO_SCROLL_EDGE }] = await loadModules([
+  const [{ startPointerHold, DRAG_HOLD_DELAY }, { createEdgeAutoScroll, edgeScrollSpeed, AUTO_SCROLL_EDGE }, { createFrameWrite }] = await loadModules([
     'src/renderer/helpers/pointerHold.js',
     'src/renderer/helpers/edgeAutoScroll.js',
+    'src/renderer/helpers/frameWrite.js',
   ], clock)
   const { bindings: api, unmount } = await mountPhoneTabSwitcher({
     window: { ...clock, removeEventListener() {} },
@@ -46,6 +47,7 @@ async function fixture({ reducedMotion = false, close = null, pinned = false } =
     cancelAnimationFrame: clock.cancelAnimationFrame,
     startPointerHold,
     DRAG_HOLD_DELAY,
+    createFrameWrite,
     createEdgeAutoScroll,
     edgeScrollSpeed,
     AUTO_SCROLL_EDGE,
