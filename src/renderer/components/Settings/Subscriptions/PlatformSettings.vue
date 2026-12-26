@@ -91,12 +91,13 @@ const peerTubeSearchServerText = ref(savedPeerTubeSearchServer.value)
 const peerTubeSearchServerInvalid = computed(() =>
   peerTubeSearchServerText.value.trim() !== '' && peerTubeSearchServer(peerTubeSearchServerText.value) === null)
 
-let runningPeerTubeSearchServerSaves = 0
+/** @type {Promise<boolean> | null} The save that decides what the field shows, while it runs */
+let latestPeerTubeSearchServerSave = null
 
 // Shows a server that another window or a synced device saved. While this
 // field saves, the field already shows its server or newer text.
 watch(savedPeerTubeSearchServer, (server) => {
-  if (runningPeerTubeSearchServerSaves > 0) return
+  if (latestPeerTubeSearchServerSave) return
   if ((peerTubeSearchServer(peerTubeSearchServerText.value) ?? '') !== server) peerTubeSearchServerText.value = server
 })
 
@@ -110,12 +111,13 @@ async function savePeerTubeSearchServer() {
   if (server === null) return
   peerTubeSearchServerText.value = server
   // Changing back to the saved server while another one saves has to save too
-  if (server === savedPeerTubeSearchServer.value && runningPeerTubeSearchServerSaves === 0) return
-  runningPeerTubeSearchServerSaves++
-  const saved = await store.dispatch('updatePeerTubeSearchServer', server)
-  runningPeerTubeSearchServerSaves--
-  // The last save decides what the field shows
-  if (!saved && runningPeerTubeSearchServerSaves === 0 && peerTubeSearchServerText.value === server) peerTubeSearchServerText.value = savedPeerTubeSearchServer.value
+  if (server === savedPeerTubeSearchServer.value && !latestPeerTubeSearchServerSave) return
+  const save = store.dispatch('updatePeerTubeSearchServer', server)
+  latestPeerTubeSearchServerSave = save
+  const saved = await save
+  if (latestPeerTubeSearchServerSave !== save) return
+  latestPeerTubeSearchServerSave = null
+  if (!saved && peerTubeSearchServerText.value === server) peerTubeSearchServerText.value = savedPeerTubeSearchServer.value
 }
 
 // Closing Settings while typing removes the field without a change event
