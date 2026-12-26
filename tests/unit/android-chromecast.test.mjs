@@ -346,7 +346,7 @@ for (const shared of [false, true]) {
   })
 }
 
-test('Google Cast and FCast dispatch use Android or Electron and safely handle iOS and web', async () => {
+test('Google Cast and FCast dispatch use Android or Electron and leave iOS and web without casting', async () => {
   const adapter = (env, stand) => loadModule('src/renderer/helpers/player/chromecast.js', { process: { env }, ...stand }, { shallow: true })
   const native = {}
   const registrations = []
@@ -360,21 +360,12 @@ test('Google Cast and FCast dispatch use Android or Electron and safely handle i
   assert.equal(fcast, mobile.fcast)
   assert.deepEqual(registrations, ['Chromecast'], 'Both protocols share one native plugin registration')
   for (const protocol of ['chromecast', 'fcast']) {
-    const calls = []
-    const electron = Object.fromEntries(['discover', 'start', 'status', 'control', 'stop'].map(method => [method, (...args) => { calls.push([method, ...args]); return method }]))
-    const desktop = (await adapter({ IS_ELECTRON: true }, { window: { ftElectron: { [protocol]: electron } } }))[protocol]
-    for (const method of Object.keys(electron)) assert.equal(await desktop[method]('id', 'seek', 12), method)
-    assert.deepEqual(calls, [['discover'], ['start', 'id', 'seek'], ['status', 'id'], ['control', 'id', 'seek', 12], ['stop', 'id']])
+    const electron = {}
+    const desktop = await adapter({ IS_ELECTRON: true }, { window: { ftElectron: { [protocol]: electron } } })
+    assert.equal(desktop[protocol], electron)
   }
   for (const ios of [true, false]) {
-    const { chromecast, fcast } = await adapter({ IS_CAPACITOR: ios, IS_IOS: ios })
-    for (const unsupported of [chromecast, fcast]) {
-      assert.deepEqual(await unsupported.discover(), [])
-      assert.deepEqual(await unsupported.status('id'), { connected: false })
-      assert.deepEqual(await unsupported.stop('id'), { connected: false })
-      assert.match((await unsupported.start(() => assert.fail('Unsupported platforms must not prepare playback'))).error, /not supported/)
-      assert.match((await unsupported.control('id', 'play')).error, /not supported/)
-    }
+    assert.equal((await adapter({ IS_CAPACITOR: ios, IS_IOS: ios })).supportsCasting, false)
   }
 })
 

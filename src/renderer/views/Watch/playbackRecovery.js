@@ -173,5 +173,3 @@ export function createPlaybackRecovery() {
     },
   }
 }
-
-/** @typedef {ReturnType<typeof createPlaybackRecovery>} PlaybackRecovery */

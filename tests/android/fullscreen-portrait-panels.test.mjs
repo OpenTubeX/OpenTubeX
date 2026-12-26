@@ -61,7 +61,7 @@ test('offline audio fullscreen queue uses a draggable portrait bottom panel', {
     await queue.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => queue.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     await queue.evaluate(element => { element.scrollTop = 0 })
-    const header = await sheet.locator('.fullscreenDockHeader').boundingBox()
+    const header = await sheet.locator('.queueHeader').boundingBox()
     const x = header.x + header.width / 2
     const y = header.y + 20
     await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })

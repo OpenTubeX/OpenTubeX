@@ -224,7 +224,6 @@
       <EndedScreen
         :ended-screen="endedScreen"
         :player-locale="playerLocale"
-        :show-ended-screen="showEndedScreen"
       />
       <MusicAudioSurface
         :ambient-backdrop="ambientBackdrop"
@@ -2780,7 +2779,7 @@ onBeforeUnmount(() => {
   paidPromotionBadge.cancelPaidPromotionTimer()
   disableTwitchTsVideoGap?.()
   playerVolume.cancelPendingVolumeUserSet()
-  fullWindow.getFullWindowAnimation()?.cancel()
+  fullWindow.cancelFullWindowAnimation()
   hasLoaded.value = false
   hasPlaybackPosition.value = false
   playbackState.pendingMetadataSeek = null
@@ -2809,8 +2808,7 @@ onBeforeUnmount(() => {
 
   seekBarPreview.releaseChapterPreview()
   overflowMenuLayout.releaseOverflowMenu()
-  controlsSetup.getCleanupControlStates()?.()
-  controlsSetup.setCleanupControlStates(null)
+  controlsSetup.releaseControlStates()
   shortsControls.releaseShortsContextMenu()
 
   controlPanelLayout.destroyAdaptiveControlPanelLayout()
@@ -2835,8 +2833,6 @@ onBeforeUnmount(() => {
   sponsorBlock.clearSponsorBlockNotFoundRefetchTimeout()
   sponsorBlock.sponsorBlockMuteController.reset()
 
-  window.removeEventListener('online', connectionStatus.onlineHandler)
-  window.removeEventListener('offline', connectionStatus.offlineHandler)
   if (ui || player) {
     destroyPlayer().catch(error => {
       console.warn('Could not release an evicted Short player', error)

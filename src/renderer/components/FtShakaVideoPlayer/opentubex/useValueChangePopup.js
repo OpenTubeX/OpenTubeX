@@ -36,10 +36,7 @@ export function useValueChangePopup({ playbackState, showOverlayControls }) {
     showValueChangePopup.value = true
     invertValueChangeContentOrder.value = invertContentOrder
 
-    if (valueChangeTimeout) {
-      clearTimeout(valueChangeTimeout)
-    }
-
+    clearTimeout(valueChangeTimeout)
     valueChangeTimeout = setTimeout(() => {
       showValueChangePopup.value = false
       playbackState.accumulatedSeekSeconds = 0

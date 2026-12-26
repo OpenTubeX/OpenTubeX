@@ -206,8 +206,7 @@
   fill: currentcolor;
 }
 
-.ftVideoPlayer.shortsPlayer:fullscreen .shortsTopControls,
-.ftVideoPlayer.shortsPlayer.fullWindow .shortsTopControls {
+.ftVideoPlayer.shortsPlayer:is(:fullscreen, .fullWindow) .shortsTopControls {
   inset-block: 0;
   inset-inline: calc((100% - var(--shorts-dock-width, 0px)) / 2) auto;
   box-sizing: border-box;

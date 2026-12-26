@@ -420,8 +420,7 @@ export function useMediaEvents({
         miniPlayerButtons.renderMiniPlayerProgress()
       }
       sponsorBlock.sponsorBlockCurrentTime.value = currentTime
-      videoAnnotations.setAnnotationCurrentTime(currentTime)
-      videoAnnotations.updateActiveAnnotations()
+      videoAnnotations.updateActiveAnnotations(currentTime)
       endedScreen.preloadEndScreenImages(currentTime)
       shortsControls.updateHiddenShortsSeekBar(currentTime)
       secondaryCaptions.updateSecondaryCaptionText()
