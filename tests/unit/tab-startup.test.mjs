@@ -226,6 +226,11 @@ test('a tab that comes back is not unloaded by an unload that was still capturin
       manager.detachTabForTransfer(id)
       manager.createTab({ id, route: '/subscriptions', makeActive: false })
     }, 'after moving to another window and back'],
+    [async (manager, { id }) => {
+      const synced = manager.getSyncSession()
+      await manager.replaceFromSyncData({ ...synced, tabs: synced.tabs.filter(tab => tab.id !== id) })
+      await manager.replaceFromSyncData(synced)
+    }, 'after a sync removed it and another brought it back'],
   ]) {
     const manager = createManager(t)
     const other = manager.createTab({ route: '/history' })
@@ -235,7 +240,7 @@ test('a tab that comes back is not unloaded by an unload that was still capturin
     t.mock.method(manager.previews, 'refresh', () => capture.promise)
     const unload = manager.unloadTab(tab.id)
     manager.activateTab(other.id)
-    comeBack(manager, tab)
+    await comeBack(manager, tab)
     manager.activateTab(tab.id)
     presentActive(manager)
 

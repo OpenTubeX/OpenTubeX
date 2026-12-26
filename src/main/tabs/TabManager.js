@@ -2915,28 +2915,16 @@ export class TabManager {
       this._normalizeTabGroups()
 
       for (const tab of removedTabs) {
-        this.previews.clearRefresh(tab)
-        this._resolveTabMountWaiters(tab.id, Number.MAX_SAFE_INTEGER, false)
-        if (this.presentedTabId === tab.id) {
-          this.presentedTabId = null
-        }
+        this._forgetTab(tab)
         tabPreviewStorage.remove(tab.previewFileName)
         this.previews.releaseAvatarFile(tab.avatarFileName)
       }
 
-      const retainedTabIds = new Set(this.tabs.keys())
-      this.selectedTabIds = this.selectedTabIds.filter(tabId => retainedTabIds.has(tabId))
-      this.contextMenuSelectedTabIds = this.contextMenuSelectedTabIds.filter(tabId => retainedTabIds.has(tabId))
-      if (!retainedTabIds.has(this.contextMenuTabId)) {
-        this.contextMenuTabId = null
-      }
+      this.contextMenuSelectedTabIds = this.contextMenuSelectedTabIds.filter(tabId => this.tabs.has(tabId))
       this._deferredCloseTabIds.clear()
       this._deferredCloseOrder.clear()
       this._deferredUnloadTabIds.clear()
-      this._deferredStartupTabIds = new Set(
-        [...this._deferredStartupTabIds].filter(tabId => retainedTabIds.has(tabId))
-      )
-      if (!retainedTabIds.has(this._startupPriorityTabId)) {
+      if (!this.tabs.has(this._startupPriorityTabId)) {
         this._startupPriorityTabId = null
         this._startupPriorityLoadingObserved = false
       }
