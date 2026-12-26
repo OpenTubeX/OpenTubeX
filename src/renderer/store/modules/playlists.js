@@ -209,19 +209,24 @@ const state = {
 }
 
 /**
- * Per-store lazy incremental index of the active quick-bookmark playlist.
- * Rebuilt when the target playlist changes and otherwise updated in O(1) by
- * playlist mutations so bookmarking 1 video never rescans a 10,000-
- * video playlist or invalidates every mounted video card.
- * @type {WeakMap<object, { playlist: object | null, playlistId: string | null, counts: Map<string, number> }>}
+ * Video counts of the active quick bookmark playlist. Rebuilt when the target
+ * playlist changes and otherwise updated in O(1) by playlist mutations, so
+ * bookmarking 1 video never rescans a 10,000-video playlist or invalidates
+ * every mounted video card.
  */
-const quickBookmarkIndices = new WeakMap()
+const quickBookmarkCounts = shallowReactive(new Map())
+/** @type {object | null} */
+let quickBookmarkPlaylist = null
 
-function updateQuickBookmarkCountsForPlaylist(state, playlistId, deltaFn, videos) {
-  const entry = quickBookmarkIndices.get(toRaw(state))
-  if (entry && entry.playlistId === playlistId) {
-    deltaFn(entry.counts, videos)
-  }
+/**
+ * @param {object} state
+ * @param {{ _id: string }} playlist
+ * @param {typeof incrementPlaylistVideoCounts} change
+ * @param {object[]} videos the added or removed videos of the playlist
+ */
+function changePlaylistVideoCounts(state, playlist, change, videos) {
+  change(state.playlistVideoCounts, videos)
+  if (quickBookmarkPlaylist?._id === playlist._id) change(quickBookmarkCounts, videos)
 }
 
 const getters = {
@@ -262,24 +267,14 @@ const getters = {
   // cards and watch tabs. Populated lazily on first read of the target playlist,
   // then mutated in O(1) by playlist mutations so toggling 1 bookmark only
   // updates the single matching card.
-  getQuickBookmarkVideoIds(state, getters) {
+  getQuickBookmarkVideoIds(_state, getters) {
     const playlist = getters.getQuickBookmarkPlaylist ?? null
-    const rawState = toRaw(state)
-    let entry = quickBookmarkIndices.get(rawState)
-    if (!entry) {
-      entry = { playlist: null, playlistId: null, counts: shallowReactive(new Map()) }
-      quickBookmarkIndices.set(rawState, entry)
+    if (quickBookmarkPlaylist !== playlist) {
+      quickBookmarkPlaylist = playlist
+      quickBookmarkCounts.clear()
+      incrementPlaylistVideoCounts(quickBookmarkCounts, playlist?.videos)
     }
-    if (entry.playlist !== playlist) {
-      entry.playlist = playlist
-      entry.playlistId = playlist?._id ?? null
-      entry.counts.clear()
-      const videos = playlist ? toRaw(playlist.videos) : null
-      if (videos?.length) {
-        incrementPlaylistVideoCounts(entry.counts, videos)
-      }
-    }
-    return entry.counts
+    return quickBookmarkCounts
   },
   getQuickBookmarkIcon(state, getters) {
     return getQuickBookmarkGlyph(getQuickBookmarkIconValue(getters.getQuickBookmarkPlaylist))
@@ -923,8 +918,7 @@ function dropPlaylistVideos(state, playlist, matches) {
     (matches(video) ? removed : kept).push(video)
   }
 
-  decrementPlaylistVideoCounts(state.playlistVideoCounts, removed)
-  updateQuickBookmarkCountsForPlaylist(state, playlist._id, decrementPlaylistVideoCounts, removed)
+  changePlaylistVideoCounts(state, playlist, decrementPlaylistVideoCounts, removed)
   if (removed.length > 0) state.playlistMembershipVersion++
   playlist.videos = kept
 }
@@ -965,13 +959,11 @@ const mutations = {
       // mutate in place so array-level watchers do not rebuild for metadata edits.
       const replacesVideos = Object.hasOwn(updatedPlaylist, 'videos')
       if (replacesVideos) {
-        decrementPlaylistVideoCounts(state.playlistVideoCounts, foundPlaylist.videos)
-        updateQuickBookmarkCountsForPlaylist(state, foundPlaylist._id, decrementPlaylistVideoCounts, foundPlaylist.videos)
+        changePlaylistVideoCounts(state, foundPlaylist, decrementPlaylistVideoCounts, foundPlaylist.videos)
       }
       Object.assign(foundPlaylist, updatedPlaylist)
       if (replacesVideos) {
-        incrementPlaylistVideoCounts(state.playlistVideoCounts, foundPlaylist.videos)
-        updateQuickBookmarkCountsForPlaylist(state, foundPlaylist._id, incrementPlaylistVideoCounts, foundPlaylist.videos)
+        changePlaylistVideoCounts(state, foundPlaylist, incrementPlaylistVideoCounts, foundPlaylist.videos)
         state.playlistMembershipVersion++
       }
     }
@@ -987,8 +979,7 @@ const mutations = {
         ? [payload.videoData, ...videos]
         : [...videos, payload.videoData]
       playlist.lastUpdatedAt = payload.lastUpdatedAt
-      incrementPlaylistVideoCounts(state.playlistVideoCounts, [payload.videoData])
-      updateQuickBookmarkCountsForPlaylist(state, playlist._id, incrementPlaylistVideoCounts, [payload.videoData])
+      changePlaylistVideoCounts(state, playlist, incrementPlaylistVideoCounts, [payload.videoData])
       state.playlistMembershipVersion++
     }
   },
@@ -1001,8 +992,7 @@ const mutations = {
         ? payload.videos.concat(videos)
         : videos.concat(payload.videos)
       playlist.lastUpdatedAt = payload.lastUpdatedAt
-      incrementPlaylistVideoCounts(state.playlistVideoCounts, payload.videos)
-      updateQuickBookmarkCountsForPlaylist(state, playlist._id, incrementPlaylistVideoCounts, payload.videos)
+      changePlaylistVideoCounts(state, playlist, incrementPlaylistVideoCounts, payload.videos)
       if (payload.videos?.length) state.playlistMembershipVersion++
     }
   },
@@ -1016,8 +1006,7 @@ const mutations = {
   removeAllVideos(state, playlistId) {
     const playlist = state.playlists.find(playlist => playlist._id === playlistId)
     if (playlist) {
-      decrementPlaylistVideoCounts(state.playlistVideoCounts, playlist.videos)
-      updateQuickBookmarkCountsForPlaylist(state, playlist._id, decrementPlaylistVideoCounts, playlist.videos)
+      changePlaylistVideoCounts(state, playlist, decrementPlaylistVideoCounts, playlist.videos)
       playlist.videos = []
       state.playlistMembershipVersion++
     }

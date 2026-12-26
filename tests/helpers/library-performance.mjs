@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { compileFunction } from 'node:vm'
 
-import { toRaw } from 'vue'
+import { shallowReactive, toRaw } from 'vue'
 import { createStore } from 'vuex'
 
 import * as seenVideos from '../../src/subscriptionSeenVideos.js'
@@ -31,7 +31,7 @@ export async function playlistStore (root = repositoryRoot) {
   const source = (await readSource(root, 'src/renderer/store/modules/playlists.js'))
     .replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
     .replace('export default ', 'return ')
-  const playlists = compileFunction(source, [...Object.keys(playlistCounts), 'toRaw'])(...Object.values(playlistCounts), toRaw)
+  const playlists = compileFunction(source, [...Object.keys(playlistCounts), 'shallowReactive', 'toRaw'])(...Object.values(playlistCounts), shallowReactive, toRaw)
   return createStore({ modules: { playlists } })
 }
 
