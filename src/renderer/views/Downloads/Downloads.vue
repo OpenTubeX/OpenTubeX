@@ -18,36 +18,13 @@
         />
         <div class="bulkActions">
           <FtButton
-            v-if="pausableDownloads.length > 0"
-            :label="t('Downloads.Pause All')"
-            :icon="['fas', 'pause']"
+            v-for="item in bulkMenuItems"
+            :key="item.label"
+            :label="item.label"
+            :icon="item.icon"
             :text-color="null"
             :background-color="null"
-            @click="queueAction('pause-all')"
-          />
-          <FtButton
-            v-if="resumableDownloads.length > 0"
-            :label="t('Downloads.Resume All')"
-            :icon="['fas', 'play']"
-            :text-color="null"
-            :background-color="null"
-            @click="queueAction('resume-all')"
-          />
-          <FtButton
-            v-if="failedDownloads.length > 0"
-            :label="t('Downloads.Retry All')"
-            :icon="['fas', 'arrows-rotate']"
-            :text-color="null"
-            :background-color="null"
-            @click="queueAction('retry-all')"
-          />
-          <FtButton
-            v-if="clearableDownloads.length > 0"
-            :label="t('Downloads.Clear Failed Canceled Skipped And Missing')"
-            :icon="['fas', 'trash']"
-            :text-color="null"
-            :background-color="null"
-            @click="clearFailedAndMissing"
+            @click="item.run()"
           />
         </div>
         <FtIconButton

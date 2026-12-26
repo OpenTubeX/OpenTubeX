@@ -10,19 +10,16 @@
             v-if="layout === 'desktop'"
             class="previewTopBarIcon"
             :icon="['fas', 'bars']"
-            aria-hidden="true"
           />
           <template v-if="mobileHistoryButtons">
             <FtIcon
               v-if="phoneHistoryButtons === 'both'"
               class="previewTopBarIcon"
               :icon="['fas', 'arrow-left']"
-              aria-hidden="true"
             />
             <FtIcon
               class="previewTopBarIcon"
               :icon="['fas', 'arrow-right']"
-              aria-hidden="true"
             />
             <!-- Like the header on a narrow phone, the arrows leave room only for the icon. -->
             <FtLogoFull
@@ -38,7 +35,6 @@
         <span class="previewSearch">
           <FtIcon
             :icon="['fas', 'magnifying-glass']"
-            aria-hidden="true"
           />
         </span>
         <span
@@ -66,7 +62,6 @@
             <span class="previewNavIcon">
               <FtIcon
                 :icon="item.icon"
-                aria-hidden="true"
               />
             </span>
             <span class="previewNavLabel">{{ item.label }}</span>
@@ -116,7 +111,6 @@
           <span class="previewNavIcon">
             <FtIcon
               :icon="item.icon"
-              aria-hidden="true"
             />
           </span>
           <span class="previewNavLabel">{{ item.shortLabel }}</span>
@@ -129,7 +123,6 @@
           <span class="previewNavIcon">
             <FtIcon
               :icon="['fas', 'ellipsis']"
-              aria-hidden="true"
             />
           </span>
           <span class="previewNavLabel">{{ t('More') }}</span>

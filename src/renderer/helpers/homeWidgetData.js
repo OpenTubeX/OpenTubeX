@@ -57,12 +57,8 @@ export function createContinueWatchingWidgetVideos(entries, getThumbnailUrl) {
  * @param {string | undefined} url
  */
 export function isYouTubeThumbnailUrl(url) {
-  try {
-    const { protocol, hostname, username, password } = new URL(url)
-    return protocol === 'https:' && !username && !password && (hostname === 'ytimg.com' || hostname.endsWith('.ytimg.com'))
-  } catch {
-    return false
-  }
+  const { protocol, hostname, username, password } = URL.parse(url) ?? {}
+  return protocol === 'https:' && !username && !password && (hostname === 'ytimg.com' || hostname.endsWith('.ytimg.com'))
 }
 
 /**

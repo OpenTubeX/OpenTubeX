@@ -362,21 +362,22 @@ export async function getAndroidHardwareKeyboardState() {
 }
 
 /**
- * Reports an iOS accessibility setting, now and whenever it changes.
+ * Reports a system setting, now and whenever it changes.
+ * @param {typeof IOSUi} plugin `null` on other platforms
  * @param {string} eventName
  * @param {string} methodName
- * @param {(enabled: boolean) => void} callback
+ * @param {(state: any) => void} callback
  */
-async function observeIosSetting(eventName, methodName, callback) {
-  if (!IOSUi) return
+async function observeSystemSetting(plugin, eventName, methodName, callback) {
+  if (!plugin) return
   let changed = false
-  await IOSUi.addListener(eventName, ({ enabled }) => {
+  await plugin.addListener(eventName, state => {
     changed = true
-    callback(enabled)
+    callback(state)
   })
-  const { enabled } = await IOSUi[methodName]()
+  const state = await plugin[methodName]()
   // A change that arrived in the meantime may be newer than this reading.
-  if (!changed) callback(enabled)
+  if (!changed) callback(state)
 }
 
 /**
@@ -384,7 +385,7 @@ async function observeIosSetting(eventName, methodName, callback) {
  * @param {(enabled: boolean) => void} callback
  */
 export function observeIosReduceTransparency(callback) {
-  return observeIosSetting('reduceTransparencyChange', 'getReduceTransparency', callback)
+  return observeSystemSetting(IOSUi, 'reduceTransparencyChange', 'getReduceTransparency', ({ enabled }) => callback(enabled))
 }
 
 /**
@@ -392,7 +393,7 @@ export function observeIosReduceTransparency(callback) {
  * @param {(enabled: boolean) => void} callback
  */
 export function observeIosBoldText(callback) {
-  return observeIosSetting('boldTextChange', 'getBoldText', callback)
+  return observeSystemSetting(IOSUi, 'boldTextChange', 'getBoldText', ({ enabled }) => callback(enabled))
 }
 
 export function performAndroidHapticFeedback(ignoreSystemSetting) {
@@ -416,16 +417,8 @@ export function getAndroidDeviceArchitecture() {
  * Reports whether the active network is metered and whether it is roaming, now and whenever that changes.
  * @param {(state: { metered: boolean, roaming: boolean }) => void} onChange
  */
-export async function observeAndroidNetworkState(onChange) {
-  if (!AndroidUi) return
-  let changed = false
-  await AndroidUi.addListener('networkStateChange', ({ metered, roaming }) => {
-    changed = true
-    onChange({ metered, roaming })
-  })
-  const { metered, roaming } = await AndroidUi.getNetworkState()
-  // A change that arrived in the meantime may be newer than this reading.
-  if (!changed) onChange({ metered, roaming })
+export function observeAndroidNetworkState(onChange) {
+  return observeSystemSetting(AndroidUi, 'networkStateChange', 'getNetworkState', onChange)
 }
 
 /**

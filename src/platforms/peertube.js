@@ -50,12 +50,8 @@ const SEARCH_ENDPOINTS = { videos: 'videos', channels: 'video-channels', playlis
 function peerTubeHost(value) {
   if (typeof value !== 'string') return null
   const host = value.toLowerCase()
-  try {
-    // The URL parser turns numbers such as 0x7f.1 into IP addresses, and separates ports, paths and credentials
-    if (new URL(`https://${host}`).hostname !== host) return null
-  } catch {
-    return null
-  }
+  // The URL parser turns numbers such as 0x7f.1 into IP addresses, and separates ports, paths and credentials
+  if (URL.parse(`https://${host}`)?.hostname !== host) return null
   return host.length <= 253 && HOST_PATTERN.test(host) &&
     !LOCAL_SUFFIXES.some(suffix => host === suffix || host.endsWith(`.${suffix}`)) &&
     !OTHER_PLATFORM_HOSTS.has(host.replace(/^(?:www|m)\./, ''))

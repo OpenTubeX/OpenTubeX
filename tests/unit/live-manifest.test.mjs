@@ -3,8 +3,7 @@ import test from 'node:test'
 import { FormatUtils, Misc } from 'youtubei.js'
 
 import {
-  getAndroidLiveDashManifestUrl,
-  getAndroidLiveHlsManifestUrl,
+  getAndroidLiveManifestUrl,
   getLiveDvrEnabled,
   getLiveHeadSegment,
   toLiveDashManifest
@@ -19,35 +18,35 @@ test('preserves explicit DVR metadata and leaves missing metadata unknown', () =
 })
 
 test('uses the Android HLS manifest when its live player response provides one', () => {
-  assert.equal(getAndroidLiveHlsManifestUrl({
+  assert.equal(getAndroidLiveManifestUrl({
     data: {
       streamingData: {
         hlsManifestUrl: 'https://manifest.googlevideo.com/api/manifest/hls_variant/id/test'
       }
     }
-  }), 'https://manifest.googlevideo.com/api/manifest/hls_variant/id/test')
+  }, 'hlsManifestUrl'), 'https://manifest.googlevideo.com/api/manifest/hls_variant/id/test')
 })
 
 test('rejects missing and non-HTTPS Android live manifests', () => {
-  assert.equal(getAndroidLiveHlsManifestUrl({ data: {} }), null)
-  assert.equal(getAndroidLiveHlsManifestUrl({
+  assert.equal(getAndroidLiveManifestUrl({ data: {} }, 'hlsManifestUrl'), null)
+  assert.equal(getAndroidLiveManifestUrl({
     data: { streamingData: { hlsManifestUrl: 'http://example.com/live.m3u8' } }
-  }), null)
-  assert.equal(getAndroidLiveDashManifestUrl({ data: {} }), null)
-  assert.equal(getAndroidLiveDashManifestUrl({
+  }, 'hlsManifestUrl'), null)
+  assert.equal(getAndroidLiveManifestUrl({ data: {} }, 'dashManifestUrl'), null)
+  assert.equal(getAndroidLiveManifestUrl({
     data: { streamingData: { dashManifestUrl: 'http://example.com/live.mpd' } }
-  }), null)
+  }, 'dashManifestUrl'), null)
 })
 
 test('reads the Android DASH fallback for recently ended streams independently of HLS', () => {
-  assert.equal(getAndroidLiveDashManifestUrl({
+  assert.equal(getAndroidLiveManifestUrl({
     data: {
       streamingData: {
         hlsManifestUrl: 'https://example.com/manifest_duration/30/live.m3u8',
         dashManifestUrl: 'https://example.com/post-live.mpd'
       }
     }
-  }), 'https://example.com/post-live.mpd')
+  }, 'dashManifestUrl'), 'https://example.com/post-live.mpd')
 })
 
 test('anchors a live DASH manifest of sq segments at the head segment', async () => {

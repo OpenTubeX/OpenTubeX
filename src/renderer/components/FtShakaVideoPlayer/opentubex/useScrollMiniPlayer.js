@@ -5,11 +5,10 @@ import { applyAnimationSpeed, getAnimationSpeedMultiplier } from '../../../helpe
 import {
   hasVisibleCrossTabMiniPlayer,
   isCrossTabMiniPlayerOwner,
-  markCrossTabMiniPlayerActive,
   markCrossTabMiniPlayerInactive,
   refreshCrossTabMiniPlayer,
   releaseCrossTabMiniPlayerOwnership,
-  unregisterCrossTabMiniPlayer,
+  withdrawCrossTabMiniPlayer,
 } from '../../../helpers/crossTabMiniPlayer'
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
 import { lightHaptic } from '../../../helpers/mobileHaptics.js'
@@ -1829,7 +1828,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
   }
 
   function teardownScrollMiniPlayer() {
-    unregisterCrossTabMiniPlayer(crossTabMiniPlayerCandidate)
+    withdrawCrossTabMiniPlayer(crossTabMiniPlayerCandidate)
     miniPlayerLayoutObserver?.disconnect()
     miniPlayerLayoutObserver = null
 
@@ -1906,7 +1905,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     if (active || suspended) dockOrigin = null
     if (inlineDrag && !inlineDrag.finishing && (!active || suspended)) cancelScrollMiniPlayerDrag()
     if (suspended) {
-      unregisterCrossTabMiniPlayer(crossTabMiniPlayerCandidate)
+      withdrawCrossTabMiniPlayer(crossTabMiniPlayerCandidate)
       deactivateScrollMiniPlayer()
       return
     }
@@ -1923,7 +1922,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
 
     if (active) {
       scrollMiniPlayerDismissed.value = false
-      markCrossTabMiniPlayerActive(crossTabMiniPlayerCandidate)
+      withdrawCrossTabMiniPlayer(crossTabMiniPlayerCandidate)
     } else {
       markCrossTabMiniPlayerInactive(crossTabMiniPlayerCandidate)
     }

@@ -39,7 +39,7 @@
         <!-- Inside the dialog, as screen readers ignore what it covers. A
           plain live region, as pages own the status role. -->
         <p
-          class="pinReorderStatus"
+          class="pinReorderStatus visuallyHidden"
           aria-live="polite"
           aria-atomic="true"
         >
@@ -66,7 +66,6 @@
               <FtIcon
                 :icon="item.icon"
                 class="navIcon"
-                aria-hidden="true"
               />
               <span class="navLabel">{{ item.label }}</span>
             </router-link>
@@ -115,7 +114,6 @@
                       v-else
                       :icon="item.icon"
                       class="navIcon"
-                      aria-hidden="true"
                     />
                     <span
                       :id="`${promptId}-${item.key}`"
@@ -137,7 +135,6 @@
                   >
                     <FtIcon
                       :icon="['fas', 'grip']"
-                      aria-hidden="true"
                     />
                   </button>
                 </div>

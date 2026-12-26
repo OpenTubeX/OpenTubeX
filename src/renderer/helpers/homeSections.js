@@ -63,7 +63,7 @@ export function getRecentDownloads(downloads) {
 }
 
 /**
- * Cache the stable progress/duration checks separately from premiere timing.
+ * The entries that were started and not finished. The history store keeps the result.
  * @param {object[]} history
  * @returns {object[]}
  */

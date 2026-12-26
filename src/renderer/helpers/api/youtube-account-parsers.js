@@ -364,6 +364,11 @@ export function parseTile(tile) {
   }
 }
 
+/** @param {any[] | undefined} continuations */
+const findContinuation = continuations => continuations
+  ?.map(entry => entry?.nextContinuationData?.continuation)
+  .find(token => typeof token === 'string') ?? null
+
 /**
  * Home rows are shelves of tiles. The first page and its continuations use
  * the same rows.
@@ -377,9 +382,7 @@ export function parseHomeFeed(data) {
     .flatMap(section => section?.shelfRenderer?.content?.horizontalListRenderer?.items ?? [])
     .map(item => parseTile(item?.tileRenderer))
     .filter(Boolean)
-  const continuation = sectionList?.continuations
-    ?.map(entry => entry?.nextContinuationData?.continuation)
-    .find(token => typeof token === 'string') ?? null
+  const continuation = findContinuation(sectionList?.continuations)
 
   return { videos, continuation }
 }
@@ -434,9 +437,7 @@ export function parsePlaylistLibrary(data) {
         signature: `${count}\n${thumbnail}`
       }
     })
-  const continuation = grid.continuations
-    ?.map(entry => entry?.nextContinuationData?.continuation)
-    .find(token => typeof token === 'string') ?? null
+  const continuation = findContinuation(grid.continuations)
 
   return { playlists, continuation }
 }
@@ -544,9 +545,7 @@ export function parsePlaylistPage(data) {
   const videos = (list?.contents ?? [])
     .map(item => parsePlaylistTile(item?.tileRenderer))
     .filter(Boolean)
-  const continuation = list?.continuations
-    ?.map(entry => entry?.nextContinuationData?.continuation)
-    .find(token => typeof token === 'string') ?? null
+  const continuation = findContinuation(list?.continuations)
 
   return {
     title: titleText === '' ? null : titleText,
@@ -587,9 +586,7 @@ export function parseWatchHistoryPage(data) {
     const { videoId, title, author, lengthSeconds, liveNow, isMusic } = video
     return [{ videoId, title, author, authorId: tileChannelId(tile), lengthSeconds, liveNow, isMusic }]
   })
-  const continuation = grid?.continuations
-    ?.map(entry => entry?.nextContinuationData?.continuation)
-    .find(token => typeof token === 'string') ?? null
+  const continuation = findContinuation(grid?.continuations)
   const toggle = (surface?.header?.tvSurfaceHeaderRenderer?.buttons ?? [])
     .map(button => button?.toggleButtonRenderer)
     .find(button => button?.defaultServiceEndpoint?.pauseWatchHistoryEndpoint)
@@ -812,9 +809,7 @@ export function parseSearchPage(data, parseLockup) {
     }
     return [result]
   })
-  const continuation = [...(list?.continuations ?? []), ...(sectionList?.continuations ?? [])]
-    .map(entry => entry?.nextContinuationData?.continuation)
-    .find(token => typeof token === 'string') ?? null
+  const continuation = findContinuation([...(list?.continuations ?? []), ...(sectionList?.continuations ?? [])])
 
   return { results, continuation }
 }

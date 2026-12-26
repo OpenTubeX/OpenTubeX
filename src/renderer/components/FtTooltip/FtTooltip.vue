@@ -244,9 +244,7 @@ async function handleFullscreenChange() {
   }
 }
 
-onBeforeUnmount(() => {
-  stopTrackingPosition()
-})
+onBeforeUnmount(stopTrackingPosition)
 
 const id = useId()
 const tooltipAnchor = `--tooltip-${id}`

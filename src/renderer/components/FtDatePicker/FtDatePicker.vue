@@ -31,7 +31,6 @@
     <FtIcon
       :icon="['fas', 'angle-down']"
       class="iconSelect"
-      aria-hidden="true"
     />
     <fieldset
       class="selectOutline"
@@ -49,7 +48,6 @@
             v-if="icon !== null"
             :icon="icon"
             class="select-icon"
-            aria-hidden="true"
           />
           <span class="select-label-text">
             <span class="select-placeholder">{{ label }}</span>
@@ -99,7 +97,6 @@
               <FtIcon
                 :icon="['fas', 'angle-down']"
                 class="calendarTitleArrow"
-                aria-hidden="true"
               />
             </button>
             <button
@@ -113,7 +110,6 @@
               <FtIcon
                 :icon="['fas', 'angle-left']"
                 class="calendarStepIcon"
-                aria-hidden="true"
               />
             </button>
             <button
@@ -127,7 +123,6 @@
               <FtIcon
                 :icon="['fas', 'angle-right']"
                 class="calendarStepIcon"
-                aria-hidden="true"
               />
             </button>
           </div>
@@ -238,7 +233,8 @@ import { getFullscreenLayer } from '../../helpers/fullscreenLayer'
 import { trapTabKey } from '../../helpers/focusTrap'
 import { listenForOutsidePress } from '../../helpers/outsidePress'
 import { addDays, startOfWeek, toDateKey } from '../../helpers/watchStatsPeriods'
-import { firstDayOfWeek, parseDateKey } from './calendar'
+import { firstDayOfWeek } from './calendar'
+import { parseHistoryDate as parseDateKey } from '../../helpers/historyBrowse'
 
 const props = defineProps({
   label: { type: String, required: true },

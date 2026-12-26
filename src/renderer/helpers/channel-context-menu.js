@@ -1,6 +1,7 @@
 import store from '../store/index'
 import { channelGroupPrompt, channelUnsubscribeConfirmation, confirmUnsubscription } from './contextMenuPrompts'
 import { getPlatformFetch } from './platformFetch'
+import { canonicalChannelAvatarUrl } from './playlist-bookmarks.js'
 import { findFollowedChannel, followPlatformChannel, unfollowPlatformChannel } from './platformFeed'
 import { isPlatformChannelHidden, setChannelTagHidden, setPlatformChannelHidden } from './hiddenPlatformChannels'
 import { isPlatformEnabled } from './enabledPlatforms'
@@ -42,9 +43,7 @@ export function getChannelLinkDetails(link, href = link.href) {
   return {
     id,
     name,
-    thumbnail: typeof thumbnail === 'string'
-      ? thumbnail.replace(/^https?:\/\/[^/]+\/ggpht/, 'https://yt3.googleusercontent.com')
-      : null
+    thumbnail: canonicalChannelAvatarUrl(thumbnail)
   }
 }
 

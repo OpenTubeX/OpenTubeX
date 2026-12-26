@@ -11,12 +11,8 @@ export function extractSharedYoutubeLink(text) {
   for (const match of matches) {
     if (match.getType() !== 'url') continue
     const href = match.getUrl()
-    let url
-    try {
-      url = new URL(href)
-    } catch {
-      continue
-    }
+    const url = URL.parse(href)
+    if (!url) continue
     if (url.hostname === 'youtu.be' && !/^\/[\w-]{11}\/?$/.test(url.pathname)) continue
     if (url.pathname === '/watch' && !isVideoId(url.searchParams.get('v'))) continue
     if (['https:', 'http:'].includes(url.protocol) && YOUTUBE_HOSTS.has(url.hostname) && !url.username && !url.password) {

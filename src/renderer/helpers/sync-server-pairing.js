@@ -86,12 +86,8 @@ function hasExactFields(value, fields) {
 }
 
 function normalizePairingOrigin(origin) {
-  let url
-  try {
-    url = new URL(origin)
-  } catch {
-    throw new Error()
-  }
+  const url = URL.parse(origin)
+  if (!url) throw new Error()
   url.username = ''
   url.password = ''
   url.search = ''

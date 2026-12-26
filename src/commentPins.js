@@ -73,11 +73,7 @@ function sanitizeImageAttachment(attachment) {
   const sources = Array.isArray(attachment.image?.sources)
     ? attachment.image.sources.filter(source => {
         if (source === null || typeof source !== 'object' || Array.isArray(source) || typeof source.url !== 'string') return false
-        try {
-          return new URL(source.url).protocol === 'https:'
-        } catch {
-          return false
-        }
+        return URL.parse(source.url)?.protocol === 'https:'
       }).map(source => ({ url: source.url, ...sanitizeImageDimensions(source) }))
     : []
   if (sources.length === 0 && (typeof attachment.unavailableText !== 'string' || attachment.unavailableText === '')) return null

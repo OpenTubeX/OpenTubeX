@@ -27,13 +27,9 @@ const ATOM_NAMESPACE = 'http://www.w3.org/2005/Atom'
  */
 export function normalizeHttpUrl(value, base) {
   if (typeof value !== 'string' || value.trim() === '') return null
-  try {
-    const url = new URL(value.trim(), base)
-    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null
-    return url.href
-  } catch {
-    return null
-  }
+  const url = URL.parse(value.trim(), base)
+  if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null
+  return url.href
 }
 
 /**

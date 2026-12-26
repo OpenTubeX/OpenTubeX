@@ -82,12 +82,8 @@ function redactUrl(match) {
   }
   const value = match.slice(0, end)
   const trailing = match.slice(end)
-  let url
-  try {
-    url = new URL(value)
-  } catch {
-    return `<url>${trailing}`
-  }
+  const url = URL.parse(value)
+  if (!url) return `<url>${trailing}`
   const path = redactPath(url.pathname)
   const query = url.search ? `?${REDACTED}` : ''
   let hash = url.hash ? `#${REDACTED}` : ''

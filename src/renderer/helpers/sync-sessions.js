@@ -15,17 +15,14 @@ function revocationKey(deviceId) {
 export function getSyncTabRoute(value) {
   if (typeof value !== 'string' || value.length === 0) return '/'
 
-  try {
-    const url = new URL(value, 'https://opentubex.invalid')
-    // Electron stores the route in the app shell's hash; Capacitor uses paths.
-    if ((url.pathname === '/' || url.pathname === '/index.html') && url.hash.startsWith('#/')) {
-      return url.hash.slice(1)
-    }
-    if (url.pathname === '/index.html') return '/'
-    return `${url.pathname}${url.search}${url.hash}`
-  } catch {
-    return '/'
+  const url = URL.parse(value, 'https://opentubex.invalid')
+  if (!url) return '/'
+  // Electron stores the route in the app shell's hash; Capacitor uses paths.
+  if ((url.pathname === '/' || url.pathname === '/index.html') && url.hash.startsWith('#/')) {
+    return url.hash.slice(1)
   }
+  if (url.pathname === '/index.html') return '/'
+  return `${url.pathname}${url.search}${url.hash}`
 }
 
 function latestSessionUpdate(sessions) {

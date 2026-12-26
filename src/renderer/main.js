@@ -34,7 +34,7 @@ import './helpers/titleTooltips.css'
 import './helpers/gridReorder.css'
 import './helpers/panelMenu.css'
 
-import { FtIcon, FtIconLayers } from './icons/iconComponents'
+import { FtIcon } from './icons/iconComponents'
 import { preloadStartupIconPack } from './icons/iconPackState'
 import { bufferYtDlpDownloadEvents } from './startup/ytDlpDownloadEvents'
 import { finishBrowserFactoryReset, isBrowserFactoryResetPending } from './helpers/factoryReset'
@@ -61,7 +61,6 @@ app.config.performance = process.env.NODE_ENV === 'development'
 
 app
   .component('FtIcon', FtIcon)
-  .component('FtIconLayers', FtIconLayers)
   .directive('overlay-scrollbars', overlayScrollbarsDirective)
 
   .use(router)

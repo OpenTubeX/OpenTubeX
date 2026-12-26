@@ -54,11 +54,8 @@ export function getThumbnailBaseUrl() {
  */
 function instanceRequestOptions(url) {
   const instanceUrl = store.getters.getCurrentInvidiousInstanceUrl
-  try {
-    if (!instanceUrl || new URL(url).origin !== new URL(instanceUrl).origin) return {}
-  } catch {
-    return {}
-  }
+  const origin = URL.parse(url)?.origin
+  if (!instanceUrl || !origin || origin !== URL.parse(instanceUrl)?.origin) return {}
   const authorization = store.getters.getApiServerAuthorization
   return { allowHttp: true, ...(authorization ? { headers: { Authorization: authorization } } : {}) }
 }

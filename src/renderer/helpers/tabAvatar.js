@@ -8,12 +8,8 @@ const TAB_AVATAR_FETCH_TIMEOUT_MS = 5000
  * @returns {Promise<ArrayBuffer | null>}
  */
 export async function fetchTabAvatarBytes(avatarUrl) {
-  let url
-  try {
-    url = new URL(avatarUrl)
-  } catch {
-    return null
-  }
+  const url = URL.parse(avatarUrl)
+  if (!url) return null
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
 
   const response = await fetch(url.href, {

@@ -195,6 +195,20 @@ export function getPlatformChannelKey({ platform, id }) {
 }
 
 /**
+ * The channel of a key by `getPlatformChannelKey`. YouTube channel IDs never
+ * contain a colon, so only platform keys split.
+ * @param {unknown} key
+ * @returns {{ platform: string, id: string } | null}
+ */
+export function parsePlatformChannelKey(key) {
+  if (typeof key !== 'string') return null
+  const separator = key.indexOf(':')
+  const platform = key.slice(0, separator)
+  const id = key.slice(separator + 1)
+  return separator > 0 && id && isKnownPlatform(platform) ? { platform, id } : null
+}
+
+/**
  * Identifies an item for its seen mark, which syncs with those of RSS feed items.
  * @param {{ platform: string, channelId: string, id: string }} item
  */

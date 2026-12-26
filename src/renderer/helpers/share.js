@@ -205,12 +205,8 @@ const DEFAULT_TIMESTAMP_FORMAT = { name: 't' }
  * @returns {TimestampFormat | null} null for the sites whose format isn't known
  */
 function getKnownTimestampFormat(url) {
-  let parsed
-  try {
-    parsed = new URL(url)
-  } catch {
-    return null
-  }
+  const parsed = URL.parse(url)
+  if (!parsed) return null
   const platform = findPlatformByHost(parsed.hostname.toLowerCase())?.id ?? (peerTubeYtDlpUrl(url) ? 'peertube' : null)
   if (platform !== null) return Object.hasOwn(PLATFORM_TIMESTAMP_FORMATS, platform) ? PLATFORM_TIMESTAMP_FORMATS[platform] : DEFAULT_TIMESTAMP_FORMAT
   // Media files, such as podcast episodes, take a media fragment

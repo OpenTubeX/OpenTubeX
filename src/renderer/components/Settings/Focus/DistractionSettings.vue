@@ -497,14 +497,9 @@ async function findChannelTagInfoWrapper(text) {
  * @param {string} text
  */
 function resolvePlatformChannelAddress(text) {
-  let hostname
-  try {
-    hostname = new URL(text).hostname
-  } catch {
-    return null
-  }
+  const hostname = URL.parse(text)?.hostname
   // PeerTube's channel paths also appear on YouTube
-  if (isYouTubeHostname(hostname)) return null
+  if (hostname === undefined || isYouTubeHostname(hostname)) return null
   const channel = findEnabledPlatformChannel(text)
   if (!channel) return null
   return {

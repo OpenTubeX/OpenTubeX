@@ -44,14 +44,10 @@ const EXTERNAL_MEDIA_PLATFORMS = [
 ]
 
 export function getExternalMediaUrl(tab) {
-  try {
-    const fullPath = tab.route?.fullPath ?? tab.url?.split('#')[1]
-    const mediaUrl = tab.route?.query?.url ?? new URL(fullPath, 'https://opentubex.invalid').searchParams.get('url')
-    const url = new URL(mediaUrl)
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url : null
-  } catch {
-    return null
-  }
+  const fullPath = tab.route?.fullPath ?? tab.url?.split('#')[1]
+  const mediaUrl = tab.route?.query?.url ?? URL.parse(fullPath, 'https://opentubex.invalid')?.searchParams.get('url')
+  const url = URL.parse(mediaUrl)
+  return url?.protocol === 'https:' || url?.protocol === 'http:' ? url : null
 }
 
 export function getExternalMediaPlatformIcon(tab) {

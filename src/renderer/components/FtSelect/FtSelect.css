@@ -459,7 +459,6 @@
   margin-inline-start: 0;
 }
 
-
 /* LABEL ======================================= */
 .select-label {
   align-items: center;
@@ -619,15 +618,6 @@
 /* Without a legend the outline has no notch to center on the field's top edge. */
 .labelHidden {
   --select-outline-block-start: 0;
-}
-
-.selectHiddenLabel {
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
 }
 
 @media only screen and (width <= 800px) {

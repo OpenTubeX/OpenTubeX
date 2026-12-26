@@ -170,12 +170,8 @@ export function parseDlnaDevice(description, location, address) {
 export function parseSsdpLocation(message, address) {
   const header = /^location:\s*(\S+)/im.exec(message)
   if (!header) return null
-  try {
-    const url = new URL(header[1])
-    if (url.protocol !== 'http:' || (isNumericHost(url.hostname) && url.hostname !== address)) return null
-    url.hostname = address
-    return url.href
-  } catch {
-    return null
-  }
+  const url = URL.parse(header[1])
+  if (!url || url.protocol !== 'http:' || (isNumericHost(url.hostname) && url.hostname !== address)) return null
+  url.hostname = address
+  return url.href
 }

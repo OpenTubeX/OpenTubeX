@@ -298,14 +298,9 @@ export function getOriginalAudioLanguage(formats) {
     const url = toNonEmptyString(format?.url)
     if (url === null) continue
 
-    let xtags
-    try {
-      // googlevideo puts the audio track details into the URL
-      xtags = (new URL(url).searchParams.get('xtags') ?? '').split(':')
-    } catch {
-      continue
-    }
-    if (xtags.includes('acont=original')) {
+    // googlevideo puts the audio track details into the URL
+    const xtags = URL.parse(url)?.searchParams.get('xtags')?.split(':')
+    if (xtags?.includes('acont=original')) {
       return xtags.find(tag => tag.startsWith('lang='))?.slice('lang='.length) || toNonEmptyString(format.language)
     }
   }
@@ -343,12 +338,8 @@ export function mapPlaybackCaptions(requestedSubtitles, manualSubtitles = null, 
     const subtitleUrl = toNonEmptyString(subtitle.url)
     if (subtitleUrl === null) continue
 
-    let url
-    try {
-      url = new URL(subtitleUrl)
-    } catch {
-      continue
-    }
+    const url = URL.parse(subtitleUrl)
+    if (!url) continue
     if (url.protocol !== 'https:' && !(allowHttp && url.protocol === 'http:') &&
       !(allowHttp && url.protocol === 'capacitor:' && url.hostname === 'localhost' &&
         url.pathname.startsWith('/_opentubex_media/'))) continue
@@ -458,12 +449,8 @@ export function mapDownloadSubtitleLanguages(requestedSubtitles, manualSubtitles
       continue
     }
 
-    let parameters
-    try {
-      parameters = new URL(toNonEmptyString(subtitle.url) ?? '').searchParams
-    } catch {
-      continue
-    }
+    const parameters = URL.parse(toNonEmptyString(subtitle.url) ?? '')?.searchParams
+    if (!parameters) continue
     const sourceLanguage = toNonEmptyString(parameters.get('lang'))
     const targetLanguage = toNonEmptyString(parameters.get('tlang'))
     // Such as the `live_chat` of a stream replay

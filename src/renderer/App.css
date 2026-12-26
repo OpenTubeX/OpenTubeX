@@ -35,6 +35,17 @@
   src: url('assets/font/libron/Libron-BoldItalic.woff2') format('woff2');
 }
 
+/* Only for screen readers */
+:global(.visuallyHidden) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 :global(.thumbnailPlayback) {
   position: absolute;
   inset: 0;

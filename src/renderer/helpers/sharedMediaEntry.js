@@ -1,16 +1,13 @@
 import store from '../store/index'
 import { findPlatformChannel } from '../../platforms/index.js'
-import { externalMediaPlaylistEntry, getExternalMediaHistoryId, parseExternalMediaAuthorId } from './externalMediaHistory'
+import { parsePlatformChannelKey } from '../../platforms/routes.js'
+import { externalMediaPlaylistEntry, getExternalMediaHistoryId } from './externalMediaHistory'
 import { ytDlp } from './ytDlp'
 
 /** @param {unknown} value */
-function webUrl(value) {
-  try {
-    const url = new URL(/** @type {string} */ (value))
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : ''
-  } catch {
-    return ''
-  }
+export function webUrl(value) {
+  const url = URL.parse(/** @type {string} */ (value))
+  return url?.protocol === 'https:' || url?.protocol === 'http:' ? url.href : ''
 }
 
 /** @param {unknown} value yt-dlp's `YYYYMMDD` date */
@@ -58,7 +55,7 @@ export async function loadSharedMediaEntry(url, signal, { feedPages = false } = 
   const record = store.getters.getHistoryCacheById[videoId]
   // Records of positions saved before the history had them take the address as their title.
   if (record?.title && record.title !== videoId && !record.isLive) {
-    const creator = parseExternalMediaAuthorId(record.authorId)
+    const creator = parsePlatformChannelKey(record.authorId)
     return externalMediaPlaylistEntry({
       url,
       title: record.title,

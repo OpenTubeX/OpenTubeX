@@ -35,12 +35,8 @@ export const MAX_CUSTOM_SEARCH_ENGINES = 20
 export function isValidSearchUrlTemplate(value) {
   if (typeof value !== 'string' || !value.includes('%s')) return false
 
-  try {
-    const url = new URL(value.replace('%s', 'query'))
-    return url.protocol === 'https:' || url.protocol === 'http:'
-  } catch {
-    return false
-  }
+  const protocol = URL.parse(value.replace('%s', 'query'))?.protocol
+  return protocol === 'https:' || protocol === 'http:'
 }
 
 /**
@@ -111,11 +107,7 @@ export function parseSearchEngines(setting) {
  * @returns {string}
  */
 export function getFaviconUrl(searchUrl) {
-  try {
-    return new URL('/favicon.ico', new URL(searchUrl.replaceAll('%s', 'query')).origin).href
-  } catch {
-    return ''
-  }
+  return URL.parse('/favicon.ico', URL.parse(searchUrl.replaceAll('%s', 'query'))?.origin)?.href ?? ''
 }
 
 /**

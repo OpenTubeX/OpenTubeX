@@ -290,13 +290,9 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   const isYouTubeVideo = isVideoId(videoId)
   let mediaUrl = `https://www.youtube.com/watch?v=${videoId}`
   if (!isYouTubeVideo) {
-    try {
-      const parsedUrl = new URL(videoId)
-      if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password || videoId.length > 8192) return null
-      mediaUrl = parsedUrl.toString()
-    } catch {
-      return null
-    }
+    const parsedUrl = URL.parse(videoId)
+    if (!parsedUrl || !['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password || videoId.length > 8192) return null
+    mediaUrl = parsedUrl.toString()
   }
 
   if (

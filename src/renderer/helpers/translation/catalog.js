@@ -100,12 +100,8 @@ function toRemoteFile(record) {
     !Number.isFinite(record.decompressedSize)) return null
 
   // Downloads only come from Mozilla's server, even if a record names another.
-  let url
-  try {
-    url = new URL(attachment.location, ATTACHMENTS_URL)
-  } catch {
-    return null
-  }
+  const url = URL.parse(attachment.location, ATTACHMENTS_URL)
+  if (!url) return null
   if (url.protocol !== 'https:' || url.host !== TRANSLATION_ATTACHMENTS_HOST) return null
   // The name tells the engine how the model is quantized.
   const name = typeof record.name === 'string' && record.name !== '' ? record.name : attachment.filename

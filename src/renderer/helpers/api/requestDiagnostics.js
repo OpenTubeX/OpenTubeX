@@ -23,13 +23,7 @@ function errorText(error) {
 }
 
 function stripUrlDetails(value) {
-  return value.replaceAll(/https?:\/\/[^\s)]+/gi, match => {
-    try {
-      return new URL(match).origin
-    } catch {
-      return '<url>'
-    }
-  })
+  return value.replaceAll(/https?:\/\/[^\s)]+/gi, match => URL.parse(match)?.origin ?? '<url>')
 }
 
 export function sanitizeRequestErrorMessage(error) {

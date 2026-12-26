@@ -84,13 +84,9 @@ export function fetchRssHubInstances() {
 export function normalizeRssHubInstance(value) {
   const text = value.trim()
   if (text === '') return null
-  try {
-    const url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(text) ? text : `https://${text}`)
-    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null
-    return `${url.origin}${url.pathname.replace(/\/+$/, '')}`
-  } catch {
-    return null
-  }
+  const url = URL.parse(/^[a-z][a-z\d+.-]*:\/\//i.test(text) ? text : `https://${text}`)
+  if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null
+  return `${url.origin}${url.pathname.replace(/\/+$/, '')}`
 }
 
 /**

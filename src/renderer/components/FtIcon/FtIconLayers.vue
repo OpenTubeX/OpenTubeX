@@ -1,21 +1,8 @@
 <template>
-  <span
-    v-bind="attrs"
-    class="ft-icon-layers"
-  >
+  <span class="ft-icon-layers">
     <slot />
   </span>
 </template>
-
-<script setup>
-import { useAttrs } from 'vue'
-
-defineOptions({
-  inheritAttrs: false
-})
-
-const attrs = useAttrs()
-</script>
 
 <style>
 .ft-icon-layers {

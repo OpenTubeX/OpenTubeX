@@ -168,47 +168,43 @@
       class="settingsPage"
       :class="{ compactSettings: !isInDesktopView }"
     >
-      <template v-if="isAboutOpen">
-        <div
-          ref="standaloneScrollRef"
-          v-overlay-scrollbars
-          class="settingsSubpageScroll settingsAboutPage"
-        >
-          <About />
-        </div>
-      </template>
-      <template v-else-if="isDownloadsOpen">
-        <div
-          ref="standaloneScrollRef"
-          v-overlay-scrollbars
-          class="settingsSubpageScroll settingsDownloadsPage"
-        >
-          <Downloads />
-        </div>
-      </template>
+      <div
+        v-if="isAboutOpen"
+        ref="standaloneScrollRef"
+        v-overlay-scrollbars
+        class="settingsSubpageScroll settingsAboutPage"
+      >
+        <About />
+      </div>
+      <div
+        v-else-if="isDownloadsOpen"
+        ref="standaloneScrollRef"
+        v-overlay-scrollbars
+        class="settingsSubpageScroll settingsDownloadsPage"
+      >
+        <Downloads />
+      </div>
       <SettingsView
         v-if="hasUnlockedSettings"
         :active="canNavigateSettings && !isStandaloneViewOpen"
       >
-        <template v-if="renderedProfileManagerOpen">
-          <div
-            v-show="protectedSettingsVisible"
-            ref="profileManagerScrollRef"
-            v-overlay-scrollbars
-            class="settingsSubpageScroll"
-            @scroll.passive="clampProfileManagerScroll"
-          >
-            <ProfileSettings />
-          </div>
-        </template>
-        <template v-else-if="renderedKeyboardShortcutPromptOpen">
-          <div
-            v-show="protectedSettingsVisible"
-            class="settingsSubpageScroll settingsKeyboardShortcutPage"
-          >
-            <FtKeyboardShortcutPrompt />
-          </div>
-        </template>
+        <div
+          v-if="renderedProfileManagerOpen"
+          v-show="protectedSettingsVisible"
+          ref="profileManagerScrollRef"
+          v-overlay-scrollbars
+          class="settingsSubpageScroll"
+          @scroll.passive="clampProfileManagerScroll"
+        >
+          <ProfileSettings />
+        </div>
+        <div
+          v-else-if="renderedKeyboardShortcutPromptOpen"
+          v-show="protectedSettingsVisible"
+          class="settingsSubpageScroll settingsKeyboardShortcutPage"
+        >
+          <FtKeyboardShortcutPrompt />
+        </div>
         <template v-else>
           <FtSettingsMenu
             v-show="protectedSettingsVisible && !subpageTitle && (isInDesktopView || (!activeSection && settingsSearchQuery === ''))"

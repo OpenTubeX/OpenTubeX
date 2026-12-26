@@ -185,7 +185,7 @@
                 :select-names="tabBarPositionNames"
                 :select-values="TAB_BAR_POSITIONS"
                 :icon="['fac', 'horizontal-tabs']"
-                @change="updateTabBarPosition"
+                @change="updateSetting('TabBarPosition', $event)"
               />
             </div>
             <div
@@ -549,9 +549,7 @@ onMounted(() => {
   document.addEventListener('keydown', handleDocumentKeydown, true)
   document.addEventListener('startup-splash-hidden', focusPrimaryButton)
   updatePosition()
-  nextTick(() => {
-    focusPrimaryButton()
-  })
+  nextTick(focusPrimaryButton)
 })
 
 onBeforeUnmount(() => {
@@ -616,15 +614,7 @@ async function updatePosition() {
   const request = ++positionRequest
   const target = step.value.target === null ? null : findTarget(step.value.target)
   observeTarget(target)
-  const rect = target?.getBoundingClientRect()
-  targetRect.value = rect
-    ? {
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
-        height: rect.height
-      }
-    : null
+  targetRect.value = target?.getBoundingClientRect() ?? null
 
   cardStyle.value = {}
   await nextTick()
@@ -734,10 +724,6 @@ function moveTabFocus(event) {
   event.preventDefault()
   buttons[nextIndex].focus()
   store.dispatch('showOutlines')
-}
-
-async function updateTabBarPosition(value) {
-  await store.dispatch('updateTabBarPosition', value)
 }
 
 function updateSetting(action, value) {
