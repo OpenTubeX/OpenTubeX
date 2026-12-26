@@ -307,14 +307,7 @@ export function usePlayerVolume({
     video_.volume = Math.min(100, Math.max(0, newValue)) / 100
     video_.muted = video_.volume === 0
 
-    let messageIcon
-    if (newValue <= 0) {
-      messageIcon = 'volume-xmark'
-    } else if (newValue > 0 && newValue < oldValue) {
-      messageIcon = 'volume-low'
-    } else if (newValue > 0 && newValue > oldValue) {
-      messageIcon = 'volume-high'
-    }
+    const messageIcon = newValue <= 0 ? 'volume-xmark' : direction < 0 ? 'volume-low' : 'volume-high'
     valueChangePopup.showValueChange(`${Math.round(video.value.volume * 100)}%`, messageIcon, { level: video.value.volume })
   }
 

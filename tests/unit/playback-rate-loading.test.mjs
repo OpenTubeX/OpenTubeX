@@ -2,11 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nextTick, reactive, ref } from 'vue'
 
-import { loadModule } from '../helpers/load-module.mjs'
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
-
-const { QuickPlaybackRateBar, quickPlaybackRateBarContexts, setQuickPlaybackRateBarContext } =
-  await loadModule('src/renderer/components/FtShakaVideoPlayer/player-components/QuickPlaybackRateBar.js')
 
 /**
  * @param {boolean} music whether the video is detected as music
@@ -32,11 +28,9 @@ async function fixture(music, controllerReady = false, { musicMode = false, play
       calls.push(video.playbackRate)
     },
   }
-  const controls = {}
   const api = await runPlayerComposables(['useControlsContainerClicks', 'usePlayerControls', 'usePlaybackRate'], {
     video: ref(video),
     player,
-    ui: { getControls: () => controls },
     hasLoaded,
     isLive: ref(false),
     musicMode: ref(musicMode),
@@ -51,13 +45,10 @@ async function fixture(music, controllerReady = false, { musicMode = false, play
     onPlaybackRateUpdated: rate => { props.currentPlaybackRate = rate },
     onPlaybackRateUserSet() {},
     showToast: toast => toasts.push(toast),
-    setQuickPlaybackRateBarContext,
   })
   // The player queues the initial rate when it attaches to the video element.
   if (queueInitialRate) api.queuePlaybackRateRestore(api.getInitialPlaybackRate())
 
-  api.setUpQuickPlaybackRateBar()
-  const bar = { controls, player, updateButtonStates_() {} }
   return {
     props,
     hasLoaded,
@@ -66,8 +57,8 @@ async function fixture(music, controllerReady = false, { musicMode = false, play
     video,
     calls,
     toasts,
-    selected: () => quickPlaybackRateBarContexts.get(controls).getDisplayedPlaybackRate(),
-    select: rate => QuickPlaybackRateBar.prototype.setPlaybackRate_.call(bar, rate),
+    selected: () => api.quickPlaybackRates.getCurrent(),
+    select: rate => api.quickPlaybackRates.setCurrent(rate),
   }
 }
 

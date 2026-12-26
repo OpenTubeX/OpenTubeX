@@ -1,4 +1,5 @@
 import { nativeImage } from 'electron'
+import { createSerialQueue } from '../../serialQueue.js'
 import { getTabAvatarPath } from '../../tabAvatarRoute.js'
 import { tabPreviewStorage } from './TabPreviewStorage.js'
 import {
@@ -87,8 +88,7 @@ export class TabPreviewController {
     // Serializes preview captures across every tab in this window. Captures share
     // the window's single renderer, so running two at once would screenshot each
     // other's content and toggle capture mode out from under one another.
-    /** @type {Promise<void>} */
-    this._captureLock = Promise.resolve()
+    this._enqueueCapture = createSerialQueue()
     this._capturePaused = false
     this._captureRevision = 0
     this.previewsEnabled = true
@@ -364,27 +364,18 @@ export class TabPreviewController {
 
   /**
    * Runs a single preview capture, serialized against every other capture in
-   * this window via {@link _captureLock}. Only the lock owner toggles
+   * this window via {@link _enqueueCapture}. Only the running one toggles
    * capture mode, and presentation is revalidated across every async hop so a
    * screenshot of a different tab is never persisted as this tab's preview.
    * @param {TabInfo} tab
    * @returns {Promise<string | null>}
    */
-  async _captureSerialized(tab) {
+  _captureSerialized(tab) {
     const captureRevision = this._captureRevision
-    const previousCapture = this._captureLock
-    /** @type {() => void} */
-    let releaseLock = () => {}
-    this._captureLock = new Promise(resolve => {
-      releaseLock = resolve
-    })
-    await Promise.all([
-      previousCapture.catch(() => {}),
-      tabPreviewStorage.maintenance,
-    ])
+    return this._enqueueCapture(async () => {
+      await tabPreviewStorage.maintenance
 
-    try {
-      // Presentation and window state may have changed while waiting for the lock.
+      // Presentation and window state may have changed while waiting for its turn.
       if (
         !this.previewsEnabled ||
         this._capturePaused ||
@@ -451,10 +442,6 @@ export class TabPreviewController {
           return await this._getCachedDataUrl(tab)
         }
 
-        if (!this.previewsEnabled) {
-          return null
-        }
-
         const dataUrl = tabPreviewBufferToDataUrl(previewBuffer)
         this._captureRevisions.set(tab, (this._captureRevisions.get(tab) ?? 0) + 1)
         tab.previewFilter = previewFilter
@@ -482,9 +469,7 @@ export class TabPreviewController {
       } finally {
         await this._setCaptureMode(false)
       }
-    } finally {
-      releaseLock()
-    }
+    })
   }
 
   /**

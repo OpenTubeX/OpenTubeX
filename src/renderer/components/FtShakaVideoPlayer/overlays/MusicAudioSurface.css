@@ -180,28 +180,7 @@ html[data-reduced-motion='reduce'] .musicVisualizerCanvas {
   object-fit: cover;
 }
 
-/* stylelint-disable no-descending-specificity */
-
-/* The moving video must override every settled player layout. */
-.ftVideoPlayer[data-mobile-mini-morph] > .musicAudioSurface {
-  position: absolute !important;
-  inset: var(--mobile-mini-video-base-top) auto auto var(--mobile-mini-video-base-left) !important;
-  width: var(--mobile-mini-video-base-width) !important;
-  height: var(--mobile-mini-video-base-height) !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  margin: 0 !important;
-  object-fit: contain !important;
-  transform: scale(var(--mobile-mini-media-scale, 1)) !important;
-  transform-origin: center;
-  transition: none !important;
-}
-
 /* stylelint-enable liberty/use-logical-spec */
-
-/* stylelint-enable no-descending-specificity */
 
 /* The fullscreen title already labels the compact audio surface above a sheet. */
 .ftVideoPlayer.portraitFullscreenDocks.fullscreenDockLayoutOpen .musicAudioMetadata {

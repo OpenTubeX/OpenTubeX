@@ -4,15 +4,14 @@
 // tab plays it, such as shuffled, and where it continues after the watch
 // queue interrupted it outlive either page, see the `utils` store module.
 
+import { routeWithoutQuery } from '../tabs/routes.js'
+
 /**
  * The route of a queued item, which a reload at its playback position keeps
  * @param {string} fullPath
  */
 export function queuedRoutePath(fullPath) {
-  const url = new URL(fullPath, 'https://opentubex.invalid')
-  url.searchParams.delete('timestamp')
-  url.searchParams.delete('oneTimeTimestamp')
-  return `${url.pathname}${url.search}${url.hash}`
+  return routeWithoutQuery(fullPath, 'timestamp', 'oneTimeTimestamp')
 }
 
 /**

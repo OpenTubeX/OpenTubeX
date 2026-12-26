@@ -27,7 +27,8 @@ const attrs = useAttrs()
 .ft-icon-layers > .ft-icon {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-start: 50%;
+  /* stylelint-disable-next-line liberty/use-logical-spec -- centered with the physical translate below */
+  left: 50%;
   transform: translate(-50%, -50%);
 }
 

@@ -7,32 +7,8 @@ import {
 } from './subscription-channels'
 import { getSubscriptionVideoSortTimestamp, getUpcomingPremiereTimestamp } from './subscription-entries'
 import { isVideoHiddenByPreferences } from './subscriptionFilters'
+import { SUBSCRIPTION_FEEDS } from './subscriptionFeeds'
 import { getNewSubscriptionEntriesSnapshot } from './subscription-entry-snapshot'
-
-/**
- * Returns the locally cached subscription feeds enabled by the current
- * distraction-free settings.
- *
- * @param {Record<string, unknown>} getters
- */
-export function getEnabledSubscriptionFeedSources(getters) {
-  const feeds = []
-
-  if (!getters.getHideSubscriptionsVideos) {
-    feeds.push({ category: 'videos', cache: getters.getVideoCache, entriesKey: 'videos', includeCollaborations: getters.getIncludeSubscriptionCollaborations === true })
-  }
-  if (!getters.getHideSubscriptionsShorts) {
-    feeds.push({ category: 'shorts', cache: getters.getShortsCache, entriesKey: 'videos' })
-  }
-  if (!getters.getHideLiveStreams && !getters.getHideSubscriptionsLive) {
-    feeds.push({ category: 'live', cache: getters.getLiveCache, entriesKey: 'videos' })
-  }
-  if (!getters.getHideSubscriptionsCommunity && !getters.getUseRssFeeds) {
-    feeds.push({ category: 'posts', cache: getters.getPostsCache, entriesKey: 'posts' })
-  }
-
-  return feeds
-}
 
 /** The YouTube subscription feeds, in the order of their tabs */
 export const SUBSCRIPTION_FEED_CATEGORIES = Object.freeze(['videos', 'shorts', 'live', 'posts'])
@@ -44,11 +20,31 @@ export const SUBSCRIPTION_FEED_CATEGORIES = Object.freeze(['videos', 'shorts', '
  * @param {Record<string, unknown>} getters
  */
 export function getHiddenSubscriptionFeeds(getters) {
-  const shownFeeds = new Set(getEnabledSubscriptionFeedSources(getters).map(feed => feed.category))
-  return SUBSCRIPTION_FEED_CATEGORIES.filter(feed => !shownFeeds.has(feed))
+  const hidden = {
+    videos: getters.getHideSubscriptionsVideos,
+    shorts: getters.getHideSubscriptionsShorts,
+    live: getters.getHideLiveStreams || getters.getHideSubscriptionsLive,
+    posts: getters.getHideSubscriptionsCommunity || getters.getUseRssFeeds
+  }
+  return SUBSCRIPTION_FEED_CATEGORIES.filter(feed => hidden[feed])
 }
 
-/** The content types the New feed can include, in the order of its tabs */
+/**
+ * Returns the locally cached subscription feeds enabled by the current
+ * distraction-free settings.
+ *
+ * @param {Record<string, unknown>} getters
+ */
+export function getEnabledSubscriptionFeedSources(getters) {
+  const hiddenFeeds = getHiddenSubscriptionFeeds(getters)
+  return SUBSCRIPTION_FEED_CATEGORIES.filter(feed => !hiddenFeeds.includes(feed)).map(category => ({
+    category,
+    cache: getters[SUBSCRIPTION_FEEDS[category].cache],
+    entriesKey: SUBSCRIPTION_FEEDS[category].entries,
+    includeCollaborations: category === 'videos' && getters.getIncludeSubscriptionCollaborations === true
+  }))
+}
+
 export const NEW_SUBSCRIPTION_FEED_CONTENT_TYPES = Object.freeze(['videos', 'shorts', 'live', 'posts', 'platforms', 'feeds'])
 
 /**

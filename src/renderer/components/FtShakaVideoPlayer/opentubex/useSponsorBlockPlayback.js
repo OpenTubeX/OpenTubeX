@@ -1,4 +1,4 @@
-import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
 
 import store from '../../../store/index'
 import { resolveColorValue } from '../../../helpers/colors'
@@ -6,11 +6,10 @@ import { clampOverlayScrollTop } from '../../../helpers/overlayScrollbars'
 import { getSponsorBlockCategoryVoteOptions } from '../../../helpers/player/sponsorBlockCategories'
 import { createSponsorBlockMuteController } from '../../../helpers/player/sponsorBlockMute'
 import { findSponsorBlockSeekBarSegment } from '../../../helpers/player/sponsorBlockSeekBar'
-import { resolveSponsorBlockEnterTarget, resolveSponsorBlockEnterTargets } from '../../../helpers/player/sponsorBlockShortcut'
 import { getSponsorBlockSegments, translateSponsorBlockCategory } from '../../../helpers/player/utils'
 import { getSponsorBlockContributionStats, voteOnSponsorBlockSegment } from '../../../helpers/sponsorblock'
 import { addKeyboardShortcutToActionTitle, formatDurationAsTimestamp, showToast } from '../../../helpers/utils'
-import { useSponsorBlockSubmission } from './useSponsorBlockSubmission'
+import { formatSponsorBlockTimestamp, useSponsorBlockSubmission } from './useSponsorBlockSubmission'
 
 /** @typedef {import('../../../helpers/sponsorblock').SponsorBlockCategory} SponsorBlockCategory */
 
@@ -60,7 +59,6 @@ export const SPONSORBLOCK_PLAYBACK_ACTION_TYPES = Object.freeze(['skip', 'mute',
  *   cancelFullscreenSponsorBlockRestore: () => void,
  *   container: import('vue').Ref<HTMLElement | null>,
  *   emit: (event: string, ...args: unknown[]) => void,
- *   events: EventTarget,
  *   getPlayer: () => import('shaka-player').Player | null,
  *   getRequestGeneration: () => number,
  *   getSegments: () => Array<{ uuid: string, category: SponsorBlockCategory, actionType?: 'skip' | 'mute' | 'full' | 'poi', startTime: number, endTime: number }>,
@@ -90,7 +88,6 @@ export function useSponsorBlockPlayback({
   cancelFullscreenSponsorBlockRestore,
   container,
   emit,
-  events,
   getPlayer,
   getRequestGeneration,
   getSegments,
@@ -114,17 +111,8 @@ export function useSponsorBlockPlayback({
   useSponsorBlock,
   video,
 }) {
-  const sponsorBlockEnableSubmission = computed(() => {
-    return !props.offline && store.getters.getSponsorBlockEnableSubmission
-  })
-
-  /** @type {import('vue').ComputedRef<number>} */
-  const sponsorBlockSkippedToastDuration = computed(() => {
-    return store.getters.getSponsorBlockSkippedToastDuration
-  })
-
   const sponsorBlockSkippedToastDurationMs = computed(() => {
-    return Math.max(2, Math.min(15, sponsorBlockSkippedToastDuration.value)) * 1000
+    return Math.max(2, Math.min(15, store.getters.getSponsorBlockSkippedToastDuration)) * 1000
   })
 
   const sponsorBlockInfoSegments = ref([])
@@ -168,7 +156,6 @@ export function useSponsorBlockPlayback({
   const sponsorBlockSubmission = useSponsorBlockSubmission({
     canSeek,
     setCurrentTime,
-    events,
     getPlayer,
     isLive,
     onSubmittedSegments: (submittedSegments) => {
@@ -202,6 +189,7 @@ export function useSponsorBlockPlayback({
     isSponsorBlockFullVideoSegment,
     isSponsorBlockPointSegment,
     sponsorBlockCompleteDraftSegments,
+    sponsorBlockEnableSubmission,
   } = sponsorBlockSubmission
 
   /**
@@ -217,7 +205,6 @@ export function useSponsorBlockPlayback({
   const sponsorBlockDismissedPromptSegments = new Set()
   let sponsorBlockNotFoundRefetchTimeout = null
   let sponsorBlockSkipScheduleTimeout = null
-  let sponsorBlockSkipScheduleInterval = null
   let sponsorBlockSkipScheduleTaskController = null
   // Identifies the boundary the pending schedule waits for, so timeupdates
   // only reschedule after a seek, rate change or a different next segment.
@@ -225,19 +212,13 @@ export function useSponsorBlockPlayback({
 
   function cancelSponsorBlockSkipSchedule() {
     clearTimeout(sponsorBlockSkipScheduleTimeout)
-    clearInterval(sponsorBlockSkipScheduleInterval)
     sponsorBlockSkipScheduleTaskController?.abort()
-    sponsorBlockSkipScheduleTimeout = null
-    sponsorBlockSkipScheduleInterval = null
     sponsorBlockSkipScheduleTaskController = null
     sponsorBlockSkipScheduleKey = null
   }
 
   function clearSponsorBlockNotFoundRefetchTimeout() {
-    if (sponsorBlockNotFoundRefetchTimeout !== null) {
-      clearTimeout(sponsorBlockNotFoundRefetchTimeout)
-      sponsorBlockNotFoundRefetchTimeout = null
-    }
+    clearTimeout(sponsorBlockNotFoundRefetchTimeout)
   }
 
   function isRecentVideoForSponsorBlockRefetch() {
@@ -261,14 +242,11 @@ export function useSponsorBlockPlayback({
       return
     }
 
-    const videoId = props.videoId
     const refetchDelayMs = SPONSORBLOCK_NOT_FOUND_REFETCH_MIN_DELAY_MS +
       Math.random() * (SPONSORBLOCK_NOT_FOUND_REFETCH_MAX_DELAY_MS - SPONSORBLOCK_NOT_FOUND_REFETCH_MIN_DELAY_MS)
 
     sponsorBlockNotFoundRefetchTimeout = setTimeout(() => {
-      sponsorBlockNotFoundRefetchTimeout = null
-
-      if (!getUi() || !getPlayer() || props.videoId !== videoId || sponsorBlockInfoSegments.value.length > 0) {
+      if (!getUi() || !getPlayer() || sponsorBlockInfoSegments.value.length > 0) {
         return
       }
 
@@ -277,13 +255,12 @@ export function useSponsorBlockPlayback({
   }
 
   async function refetchSponsorBlockSegmentsWhenNotFound() {
-    const videoId = props.videoId
     const generation = getRequestGeneration()
     let segments, averageDuration
 
     try {
       ({ segments, averageDuration } = await getSponsorBlockSegments(
-        videoId,
+        props.videoId,
         SPONSORBLOCK_INFO_CATEGORIES,
         SPONSORBLOCK_INFO_ACTION_TYPES
       ))
@@ -292,7 +269,7 @@ export function useSponsorBlockPlayback({
       return
     }
 
-    if (!getUi() || !getPlayer() || generation !== getRequestGeneration() || videoId !== props.videoId) {
+    if (!getUi() || !getPlayer() || generation !== getRequestGeneration()) {
       return
     }
 
@@ -378,7 +355,7 @@ export function useSponsorBlockPlayback({
       pendingUuid: sponsorBlockVotePending.value,
       segments: sponsorBlockInfoSegments.value.map(segment => ({
         ...segment,
-        color: getSponsorBlockInfoSegmentColor(segment.category),
+        color: getSponsorBlockToastColor(segment.category),
         timeLabel: formatSponsorBlockInfoSegmentTime(segment),
         translatedCategory: translateSponsorBlockCategory(segment.category),
         userVote: sponsorBlockUserVotes[segment.uuid] ?? null,
@@ -412,34 +389,15 @@ export function useSponsorBlockPlayback({
     emitSponsorBlockInfoState()
   }
 
-  function getSponsorBlockInfoSegmentColor(category) {
-    return getSponsorBlockToastColor(category)
-  }
-
-  function formatSponsorBlockInfoTimestamp(seconds) {
-    const safeSeconds = Number.isFinite(seconds) ? Math.max(seconds, 0) : 0
-    const totalMilliseconds = Math.round(safeSeconds * 1000)
-    const milliseconds = String(totalMilliseconds % 1000).padStart(3, '0')
-    const totalSeconds = Math.floor(totalMilliseconds / 1000)
-    const secondsPart = String(totalSeconds % 60).padStart(2, '0')
-    const totalMinutes = Math.floor(totalSeconds / 60)
-    const minutesPart = totalMinutes % 60
-    const hours = Math.floor(totalMinutes / 60)
-
-    return hours > 0
-      ? `${hours}:${String(minutesPart).padStart(2, '0')}:${secondsPart}.${milliseconds}`
-      : `${minutesPart}:${secondsPart}.${milliseconds}`
-  }
-
   function formatSponsorBlockInfoSegmentTime(segment) {
     if (segment.actionType === 'full') {
       return t('Video.Player.SponsorBlock.FullVideo')
     }
 
-    const start = formatSponsorBlockInfoTimestamp(segment.startTime)
+    const start = formatSponsorBlockTimestamp(segment.startTime)
     return isSponsorBlockPointSegment(segment)
       ? start
-      : `${start} ${t('Video.Player.SponsorBlock.TimeDivider')} ${formatSponsorBlockInfoTimestamp(segment.endTime)}`
+      : `${start} ${t('Video.Player.SponsorBlock.TimeDivider')} ${formatSponsorBlockTimestamp(segment.endTime)}`
   }
 
   function getSponsorBlockVoteContribution(vote) {
@@ -459,7 +417,6 @@ export function useSponsorBlockPlayback({
     }
 
     const previousVote = sponsorBlockUserVotes[segment.uuid]
-    const videoId = props.videoId
     const nextVote = !copyToDraft && previousVote === vote ? null : vote
     const type = nextVote === null ? 20 : nextVote
     sponsorBlockVotePending.value = segment.uuid
@@ -478,8 +435,7 @@ export function useSponsorBlockPlayback({
         syncSponsorBlockPlaybackState()
         if (previousVote === 0) return
       }
-      await voteOnSponsorBlockSegment(videoId, segment.uuid, type)
-      if (props.videoId !== videoId) return
+      await voteOnSponsorBlockSegment(props.videoId, segment.uuid, type)
       const currentVotes = Number.isFinite(segment.votes) ? segment.votes : 0
       segment.votes = currentVotes - getSponsorBlockVoteContribution(previousVote) +
         getSponsorBlockVoteContribution(nextVote)
@@ -504,12 +460,10 @@ export function useSponsorBlockPlayback({
     if (!segment || segment.category === category ||
       !getSponsorBlockCategoryVoteOptions(segment.actionType).includes(category)) return
 
-    const videoId = props.videoId
     sponsorBlockVotePending.value = uuid
     emitSponsorBlockInfoState()
     try {
-      await voteOnSponsorBlockSegment(videoId, uuid, category)
-      if (props.videoId !== videoId) return
+      await voteOnSponsorBlockSegment(props.videoId, uuid, category)
       segment.category = category
       setSegments(getSegments().filter(item => item.uuid !== uuid))
       if (SPONSORBLOCK_PLAYBACK_ACTION_TYPES.includes(segment.actionType) && sponsorSkips.value.seekBar.includes(category)) {
@@ -534,6 +488,19 @@ export function useSponsorBlockPlayback({
     return voteOnSponsorBlockInfoSegment(uuid, 0, true)
   }
 
+  /**
+   * @param {number} time
+   * @returns {number} where playback continues
+   */
+  function seekWithinRange(time) {
+    const { start, end } = getPlayer().seekRange()
+    const targetTime = Math.min(Math.max(time, start), end)
+    resetAccumulatedSeek()
+    video.value.currentTime = targetTime
+    sponsorBlockCurrentTime.value = targetTime
+    return targetTime
+  }
+
   function skipSponsorBlockInfoSegment(uuid) {
     const segment = sponsorBlockInfoSegments.value.find(item => item.uuid === uuid)
     if (!segment || !canSeek()) {
@@ -544,39 +511,26 @@ export function useSponsorBlockPlayback({
       manuallyMutedSponsorBlockSegments.add(uuid)
       const currentTime = video.value.currentTime
       if (currentTime < segment.startTime || currentTime >= segment.endTime) {
-        resetAccumulatedSeek()
-        video.value.currentTime = segment.startTime
-        sponsorBlockCurrentTime.value = segment.startTime
+        seekWithinRange(segment.startTime)
       }
       syncSponsorBlockMuteSegments(video.value.currentTime)
       showOverlayControls()
       return
     }
 
-    const seekRange = getPlayer().seekRange()
-    resetAccumulatedSeek()
-    video.value.currentTime = Math.min(
-      Math.max(getSponsorBlockSegmentSkipTarget(segment), seekRange.start),
-      seekRange.end
-    )
+    seekWithinRange(getSponsorBlockSegmentSkipTarget(segment))
     showOverlayControls()
   }
 
   function startSponsorBlockToastTimer() {
-    if (sponsorBlockToastTimeInterval !== null) {
-      return
-    }
-
+    clearInterval(sponsorBlockToastTimeInterval)
     sponsorBlockToastTimeInterval = setInterval(() => {
       sponsorBlockToastNow.value = Date.now()
     }, 250)
   }
 
   function stopSponsorBlockToastTimer() {
-    if (sponsorBlockToastTimeInterval !== null) {
-      clearInterval(sponsorBlockToastTimeInterval)
-      sponsorBlockToastTimeInterval = null
-    }
+    clearInterval(sponsorBlockToastTimeInterval)
   }
 
   /**
@@ -624,77 +578,38 @@ export function useSponsorBlockPlayback({
    * @param {{ uuid: string, groupUuids?: string[], translatedCategory: string, colors: string[], isHighlight?: boolean, unskipTime?: number }} toast
    */
   function upsertSkippedSponsorBlockToast({ uuid, groupUuids = [uuid], translatedCategory, colors, isHighlight = false, unskipTime }) {
-    const hideAt = Date.now() + sponsorBlockSkippedToastDurationMs.value
-
     // segments skipped together share one toast, so replace older toasts for any of them
     skippedSponsorBlockSegments.value
       .filter(skipped => skipped.uuid !== uuid && (skipped.groupUuids ?? [skipped.uuid]).some(groupUuid => groupUuids.includes(groupUuid)))
       .forEach(skipped => removeSponsorBlockToast(skipped.uuid))
 
     const existingSkip = skippedSponsorBlockSegments.value.find(skipped => skipped.uuid === uuid)
-
-    if (existingSkip) {
-      clearTimeout(existingSkip.timeoutId)
-      existingSkip.groupUuids = groupUuids
-      existingSkip.translatedCategory = translatedCategory
-      existingSkip.colors = colors
-      existingSkip.unskipped = false
-      existingSkip.hideRemainingMs = sponsorBlockSkippedToastDurationMs.value
-      existingSkip.isHighlight = isHighlight
-      existingSkip.isMute = false
-      existingSkip.unskipTime = unskipTime ?? null
-      // A toast under the pointer or focus stays until it is left, even when its segment is skipped again
-      if (existingSkip.countdownPaused) {
-        existingSkip.hideAt = null
-        existingSkip.timeoutId = 0
-        return
-      }
-      existingSkip.hideAt = hideAt
-      existingSkip.timeoutId = setTimeout(() => {
-        removeSponsorBlockToast(uuid)
-      }, sponsorBlockSkippedToastDurationMs.value)
-      return
-    }
-
-    skippedSponsorBlockSegments.value.push({
+    clearTimeout(existingSkip?.timeoutId)
+    // A toast under the pointer or focus stays until it is left, even when its segment is skipped again
+    const countdownPaused = existingSkip?.countdownPaused ?? false
+    const hideRemainingMs = sponsorBlockSkippedToastDurationMs.value
+    const toast = {
       uuid,
       groupUuids,
       translatedCategory,
       colors,
       unskipped: false,
-      hideAt,
-      hideRemainingMs: sponsorBlockSkippedToastDurationMs.value,
-      countdownPaused: false,
+      hideAt: countdownPaused ? null : Date.now() + hideRemainingMs,
+      hideRemainingMs,
+      countdownPaused,
       isHighlight,
       isMute: false,
       unskipTime: unskipTime ?? null,
-      timeoutId: setTimeout(() => {
-        removeSponsorBlockToast(uuid)
-      }, sponsorBlockSkippedToastDurationMs.value)
-    })
+      timeoutId: countdownPaused ? 0 : setTimeout(() => removeSponsorBlockToast(uuid), hideRemainingMs)
+    }
+    if (existingSkip) Object.assign(existingSkip, toast)
+    else skippedSponsorBlockSegments.value.push(toast)
   }
 
   /**
    * @param {{ uuid: string, translatedCategory: string, color: string }} toast
    */
-  function upsertMutedSponsorBlockToast({ uuid, translatedCategory, color }) {
-    const existingToast = skippedSponsorBlockSegments.value.find(skipped => skipped.uuid === uuid)
-
-    if (existingToast) {
-      clearTimeout(existingToast.timeoutId)
-      existingToast.translatedCategory = translatedCategory
-      existingToast.colors = [color]
-      existingToast.unskipped = !(video.value?.muted ?? true)
-      existingToast.hideAt = null
-      existingToast.hideRemainingMs = 0
-      existingToast.countdownPaused = false
-      existingToast.isHighlight = false
-      existingToast.isMute = true
-      existingToast.unskipTime = null
-      existingToast.timeoutId = 0
-      return
-    }
-
+  function addMutedSponsorBlockToast({ uuid, translatedCategory, color }) {
     skippedSponsorBlockSegments.value.push({
       uuid,
       translatedCategory,
@@ -770,6 +685,12 @@ export function useSponsorBlockPlayback({
     return getSegments().filter(segment => groupUuids.includes(segment.uuid))
   }
 
+  /** @param {number} seconds */
+  function formatRemainingTime(seconds) {
+    const wholeSeconds = Math.ceil(seconds)
+    return seconds < 60 ? `${wholeSeconds}s` : formatDurationAsTimestamp(wholeSeconds)
+  }
+
   /**
    * @param {string} uuid
    * @returns {string}
@@ -789,11 +710,7 @@ export function useSponsorBlockPlayback({
           ? Math.max(toastEntry.hideRemainingMs, 0)
           : Math.max((toastEntry.hideAt ?? 0) - sponsorBlockToastNow.value, 0)) / 1000
 
-    if (remainingSeconds < 60) {
-      return `${Math.ceil(remainingSeconds)}s`
-    }
-
-    return formatDurationAsTimestamp(Math.ceil(remainingSeconds))
+    return formatRemainingTime(remainingSeconds)
   }
 
   /**
@@ -924,33 +841,21 @@ export function useSponsorBlockPlayback({
       0
     )
 
-    if (remainingSeconds < 60) {
-      return `${Math.ceil(remainingSeconds)}s`
-    }
-
-    return formatDurationAsTimestamp(Math.ceil(remainingSeconds))
+    return formatRemainingTime(remainingSeconds)
   }
 
   /**
    * @returns {{uuid: string, translatedCategory: string, timeoutId: ReturnType<typeof setTimeout>|0, hideAt: number|null, unskipped: boolean}|null}
    */
   function getActiveSponsorBlockToast() {
-    if (skippedSponsorBlockSegments.value.length === 0) {
-      return null
-    }
-
-    return skippedSponsorBlockSegments.value[skippedSponsorBlockSegments.value.length - 1]
+    return skippedSponsorBlockSegments.value.at(-1) ?? null
   }
 
   /**
    * @returns {{ uuid: string, translatedCategory: string, color: string }|null}
    */
   function getActivePromptSponsorBlockToast() {
-    if (promptSponsorBlockSegments.value.length === 0) {
-      return null
-    }
-
-    return promptSponsorBlockSegments.value[promptSponsorBlockSegments.value.length - 1]
+    return promptSponsorBlockSegments.value.at(-1) ?? null
   }
 
   /**
@@ -999,14 +904,7 @@ export function useSponsorBlockPlayback({
       return true
     }
 
-    const seekRange = getPlayer().seekRange()
-    const targetTime = Math.min(
-      Math.max(getSponsorBlockSegmentSkipTarget(segment), seekRange.start),
-      seekRange.end
-    )
-    resetAccumulatedSeek()
-    video.value.currentTime = targetTime
-    sponsorBlockCurrentTime.value = targetTime
+    seekWithinRange(getSponsorBlockSegmentSkipTarget(segment))
 
     if (sponsorBlockShowSkippedToast.value) {
       upsertSkippedSponsorBlockToast({
@@ -1026,15 +924,7 @@ export function useSponsorBlockPlayback({
     }
 
     const unskipTime = video.value.currentTime
-    const seekRange = getPlayer().seekRange()
-    const targetTime = Math.min(
-      Math.max(segment.startTime, seekRange.start),
-      seekRange.end
-    )
-    resetAccumulatedSeek()
-    video.value.currentTime = targetTime
-    sponsorBlockCurrentTime.value = targetTime
-    updateSponsorBlockHighlightState(targetTime)
+    updateSponsorBlockHighlightState(seekWithinRange(segment.startTime))
 
     if (sponsorBlockShowSkippedToast.value) {
       upsertSkippedSponsorBlockToast({
@@ -1051,40 +941,15 @@ export function useSponsorBlockPlayback({
   }
 
   function toggleActiveSponsorBlockSkipState() {
-    const promptToastEntry = getActivePromptSponsorBlockToast()
-    const toastEntry = getActiveSponsorBlockToast()
+    const prompt = getActivePromptSponsorBlockToast()
+    const toast = getActiveSponsorBlockToast()
 
-    const targets = resolveSponsorBlockEnterTargets(
-      !!promptToastEntry,
-      !!toastEntry,
-      !!activeSponsorBlockHighlightSegment.value
-    )
-
-    // a target can turn out to be a no-op (e.g. a toast whose segment vanished on a SponsorBlock
-    // refresh), so fall through to the next one instead of swallowing the key press
-    for (const target of targets) {
-      let handled = false
-
-      switch (target) {
-        case 'prompt':
-          handled = skipPromptSponsorBlockSegment(promptToastEntry.uuid)
-          break
-        case 'toast':
-          handled = toastEntry.unskipped
-            ? redoSkipSponsorBlockSegment(toastEntry.uuid)
-            : unskipSponsorBlockSegment(toastEntry.uuid)
-          break
-        case 'highlight':
-          handled = skipToSponsorBlockHighlight()
-          break
-      }
-
-      if (handled) {
-        return true
-      }
-    }
-
-    return false
+    // Toasts go before the highlight button, which stays for the whole video, while a toast is a short-lived
+    // notification the user is reacting to. A target can turn out to be a no-op (e.g. a toast whose segment
+    // vanished on a SponsorBlock refresh), so fall through to the next one instead of swallowing the key press.
+    return (prompt !== null && skipPromptSponsorBlockSegment(prompt.uuid)) ||
+      (toast !== null && (toast.unskipped ? redoSkipSponsorBlockSegment(toast.uuid) : unskipSponsorBlockSegment(toast.uuid))) ||
+      skipToSponsorBlockHighlight()
   }
 
   /**
@@ -1136,12 +1001,8 @@ export function useSponsorBlockPlayback({
       .forEach(segment => removePromptSponsorBlockToast(segment.uuid))
   }
 
-  /**
-   * Last state sent to the highlight button. Timeupdates only dispatch when
-   * it changes; rebuilt buttons start from it.
-   * @type {{ visible: boolean, labelVisible: boolean, shortcutAvailable: boolean } | null}
-   */
-  let sponsorBlockHighlightState = null
+  /** What the highlight button shows. Timeupdates only replace it when it changes. */
+  const sponsorBlockHighlightState = shallowRef({ visible: false, labelVisible: true, shortcutAvailable: true })
 
   /**
    * @param {number} currentTime
@@ -1160,21 +1021,11 @@ export function useSponsorBlockPlayback({
     const state = {
       visible: nextHighlightSegment !== null,
       labelVisible: sponsorBlockHighlightLabelVisible,
-      shortcutAvailable: resolveSponsorBlockEnterTarget(
-        !!getActivePromptSponsorBlockToast(),
-        !!getActiveSponsorBlockToast(),
-        nextHighlightSegment !== null
-      ) === 'highlight'
+      shortcutAvailable: nextHighlightSegment !== null && !getActivePromptSponsorBlockToast() && !getActiveSponsorBlockToast()
     }
-    if (
-      sponsorBlockHighlightState?.visible === state.visible &&
-      sponsorBlockHighlightState.labelVisible === state.labelVisible &&
-      sponsorBlockHighlightState.shortcutAvailable === state.shortcutAvailable
-    ) {
-      return
+    if (Object.keys(state).some(key => state[key] !== sponsorBlockHighlightState.value[key])) {
+      sponsorBlockHighlightState.value = state
     }
-    sponsorBlockHighlightState = state
-    events.dispatchEvent(new CustomEvent('sponsorBlockHighlightStateChanged', { detail: state }))
   }
 
   // the highlight button only advertises the Enter shortcut while no toast is claiming it
@@ -1312,21 +1163,20 @@ export function useSponsorBlockPlayback({
     }
 
     function scheduleTaskCheck() {
-      return scheduleSponsorBlockSkipTask(() => {
+      scheduleSponsorBlockSkipTask(() => {
         if (checkBoundary()) {
           scheduleTaskCheck()
         }
       }, SPONSORBLOCK_SKIP_POLL_INTERVAL_MS)
     }
 
-    if (!scheduleTaskCheck()) {
-      sponsorBlockSkipScheduleInterval = setInterval(checkBoundary, SPONSORBLOCK_SKIP_POLL_INTERVAL_MS)
-    }
+    scheduleTaskCheck()
   }
 
   function scheduleSponsorBlockSkipTask(callback, delayMs) {
     if (typeof window.scheduler?.postTask !== 'function') {
-      return false
+      sponsorBlockSkipScheduleTimeout = setTimeout(callback, delayMs)
+      return
     }
 
     const controller = sponsorBlockSkipScheduleTaskController ?? new AbortController()
@@ -1340,7 +1190,6 @@ export function useSponsorBlockPlayback({
         console.error(error)
       }
     })
-    return true
   }
 
   function scheduleSponsorBlockSkip() {
@@ -1381,47 +1230,30 @@ export function useSponsorBlockPlayback({
       return
     }
 
-    if (!scheduleSponsorBlockSkipTask(
-      () => startSponsorBlockSkipPolling(segment),
-      delayMs - SPONSORBLOCK_SKIP_SCHEDULE_LEAD_MS
-    )) {
-      sponsorBlockSkipScheduleTimeout = setTimeout(() => {
-        sponsorBlockSkipScheduleTimeout = null
-        startSponsorBlockSkipPolling(segment)
-      }, delayMs - SPONSORBLOCK_SKIP_SCHEDULE_LEAD_MS)
-    }
+    scheduleSponsorBlockSkipTask(() => startSponsorBlockSkipPolling(segment), delayMs - SPONSORBLOCK_SKIP_SCHEDULE_LEAD_MS)
   }
 
   function syncSponsorBlockMuteSegments(currentTime, autoMuteEnabled = true) {
     const activeMuteSegments = new Set()
 
-    for (const uuid of manuallyMutedSponsorBlockSegments) {
-      const segment = getSegments().find(candidate => candidate.uuid === uuid)
-      if (!segment || currentTime < segment.startTime || currentTime >= segment.endTime) {
-        manuallyMutedSponsorBlockSegments.delete(uuid)
-      }
-    }
-
-    for (const uuid of sponsorBlockDoNotMuteSegments) {
-      const segment = getSegments().find(candidate => candidate.uuid === uuid)
-      if (!segment || currentTime < segment.startTime || currentTime >= segment.endTime) {
-        sponsorBlockDoNotMuteSegments.delete(uuid)
+    for (const decisions of [manuallyMutedSponsorBlockSegments, sponsorBlockDoNotMuteSegments]) {
+      for (const uuid of decisions) {
+        const segment = getSegments().find(candidate => candidate.uuid === uuid)
+        if (!segment || currentTime < segment.startTime || currentTime >= segment.endTime) {
+          decisions.delete(uuid)
+        }
       }
     }
 
     getSegments().forEach(segment => {
-      const isActive = segment.actionType === 'mute' &&
+      if (segment.actionType === 'mute' &&
         currentTime >= segment.startTime &&
         currentTime < segment.endTime &&
         (manuallyMutedSponsorBlockSegments.has(segment.uuid) ||
           sponsorBlockDoNotMuteSegments.has(segment.uuid) ||
-          (autoMuteEnabled && sponsorSkips.value.autoSkip.has(segment.category)))
-
-      if (!isActive) {
-        return
+          (autoMuteEnabled && sponsorSkips.value.autoSkip.has(segment.category)))) {
+        activeMuteSegments.add(segment.uuid)
       }
-
-      activeMuteSegments.add(segment.uuid)
     })
 
     for (const uuid of notifiedSponsorBlockMuteSegments) {
@@ -1431,10 +1263,7 @@ export function useSponsorBlockPlayback({
       }
     }
 
-    const shouldMute = getSegments().some(segment => {
-      return activeMuteSegments.has(segment.uuid) &&
-        !sponsorBlockDoNotMuteSegments.has(segment.uuid)
-    })
+    const shouldMute = [...activeMuteSegments].some(uuid => !sponsorBlockDoNotMuteSegments.has(uuid))
 
     sponsorBlockMuteController.setSourceActive('segments', activeMuteSegments.size > 0)
     sponsorBlockMuteController.setSourceSuppressed('segments', !shouldMute)
@@ -1447,7 +1276,7 @@ export function useSponsorBlockPlayback({
       }
 
       notifiedSponsorBlockMuteSegments.add(segment.uuid)
-      upsertMutedSponsorBlockToast({
+      addMutedSponsorBlockToast({
         uuid: segment.uuid,
         translatedCategory: translateSponsorBlockCategory(segment.category),
         color: getSponsorBlockToastColor(segment.category)
@@ -1497,14 +1326,7 @@ export function useSponsorBlockPlayback({
         return false
       }
 
-      const seekRange = getPlayer().seekRange()
-      const targetTime = Math.min(
-        Math.max(toastEntry.unskipTime, seekRange.start),
-        seekRange.end
-      )
-      resetAccumulatedSeek()
-      video.value.currentTime = targetTime
-      sponsorBlockCurrentTime.value = targetTime
+      const targetTime = seekWithinRange(toastEntry.unskipTime)
       removeSponsorBlockToast(uuid)
       updateSponsorBlockHighlightState(targetTime)
       return true
@@ -1518,13 +1340,7 @@ export function useSponsorBlockPlayback({
       removePromptSponsorBlockToast(groupSegment.uuid)
     })
 
-    if (canSeek()) {
-      const seekRange = getPlayer().seekRange()
-      const targetTime = Math.max(range.startTime, seekRange.start)
-      resetAccumulatedSeek()
-      video.value.currentTime = targetTime
-      sponsorBlockCurrentTime.value = targetTime
-    }
+    if (canSeek()) seekWithinRange(range.startTime)
 
     // Update the toast entry to show it's been unskipped
     // Keep showing it for the duration of the segment (no timeout)
@@ -1571,13 +1387,7 @@ export function useSponsorBlockPlayback({
       removePromptSponsorBlockToast(groupSegment.uuid)
     })
 
-    if (canSeek()) {
-      const seekRange = getPlayer().seekRange()
-      const targetTime = Math.min(Math.max(...groupSegments.map(groupSegment => groupSegment.endTime)), seekRange.end)
-      resetAccumulatedSeek()
-      video.value.currentTime = targetTime
-      sponsorBlockCurrentTime.value = targetTime
-    }
+    if (canSeek()) seekWithinRange(getSponsorBlockSegmentsRange(groupSegments).endTime)
 
     // Update the toast entry to show it's been re-skipped and reset the timeout
     const toastEntry = skippedSponsorBlockSegments.value.find(skipped => skipped.uuid === uuid)
@@ -1659,7 +1469,7 @@ export function useSponsorBlockPlayback({
     emitSponsorBlockInfoState,
     emitTerminalSponsorBlockOutroStarted,
     formatSponsorBlockToastCategories,
-    getSponsorBlockHighlightState: () => sponsorBlockHighlightState,
+    sponsorBlockHighlightState,
     getSponsorBlockPromptActionLabel,
     getSponsorBlockPromptLabel,
     getSponsorBlockPromptTimeLabel,
@@ -1692,7 +1502,6 @@ export function useSponsorBlockPlayback({
     sponsorBlockCurrentTime,
     sponsorBlockDismissedPromptSegments,
     sponsorBlockDoNotSkipSegments,
-    sponsorBlockEnableSubmission,
     sponsorBlockInfoLoading,
     sponsorBlockInfoOpen,
     sponsorBlockInfoSegments,

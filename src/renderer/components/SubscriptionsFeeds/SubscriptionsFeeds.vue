@@ -1,36 +1,10 @@
 <template>
-  <div
-    ref="panelRef"
-    tabindex="-1"
-  >
-    <!-- Stays mounted so that screen readers announce the banner when it appears -->
-    <div
-      class="errorStatus"
-      role="status"
-    >
-      <div
-        v-if="isBannerShown"
-        ref="bannerRef"
-        class="errorBanner"
-      >
-        <FtIcon
-          class="errorBannerIcon"
-          :icon="['fas', 'triangle-exclamation']"
-          aria-hidden="true"
-        />
-        <p class="errorBannerText">
-          {{ t('Subscriptions.RSS Feeds.Refresh Errors', { count: errorFeedUrls.length }, errorFeedUrls.length) }}
-        </p>
-        <FtIconButton
-          :title="t('Close')"
-          :icon="['fas', 'xmark']"
-          theme="base-no-default"
-          :size="16"
-          :padding="6"
-          @click="dismissErrors"
-        />
-      </div>
-    </div>
+  <div tabindex="-1">
+    <RefreshErrorBanner
+      :message="t('Subscriptions.RSS Feeds.Refresh Errors', { count: errorFeedUrls.length }, errorFeedUrls.length)"
+      :shown="isBannerShown"
+      @dismiss="rssFeedErrorsDismissed = true"
+    />
     <FtStatusMessage
       v-if="feeds.length === 0"
       tone="neutral"
@@ -86,18 +60,17 @@
 </template>
 
 <script setup>
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
 import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
-import FtIcon from '../FtIcon/FtIcon.vue'
-import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
+import RefreshErrorBanner from '../RefreshErrorBanner/RefreshErrorBanner.vue'
 
 import { useListType } from '../../composables/useListType'
 import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
@@ -157,21 +130,7 @@ const shownFeedsFailed = computed(() => activeRssFeedFilter.value === 'all'
 // The feeds that the cache lacks start loading once it loaded, so it doesn't show them empty before
 const isLoading = computed(() => rssFeedsRefreshing.value || cacheLoading.value)
 
-const panelRef = useTemplateRef('panelRef')
-const bannerRef = useTemplateRef('bannerRef')
-
 const isBannerShown = computed(() => !isLoading.value && errorFeedUrls.value.length > 0 && !rssFeedErrorsDismissed.value)
-
-function dismissErrors() {
-  rssFeedErrorsDismissed.value = true
-}
-
-// Runs before the banner unmounts, so a focused close button doesn't take the focus with it
-watch(isBannerShown, shown => {
-  if (!shown && bannerRef.value?.contains(document.activeElement)) {
-    panelRef.value?.focus({ preventScroll: true })
-  }
-})
 
 // Full width is a single-column grid, so its items render as grid cards.
 const listType = useListType()
@@ -204,5 +163,3 @@ defineExpose({
   shownNewItems
 })
 </script>
-
-<style scoped src="./SubscriptionsFeeds.css" />

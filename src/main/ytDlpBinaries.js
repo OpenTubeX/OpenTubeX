@@ -526,22 +526,30 @@ async function isFileUpdateAvailable(url, validators) {
 }
 
 /**
+ * What the last download of a managed binary recorded about it.
+ * @param {string} binaryPath
+ * @returns {Promise<BinaryDownloadValidators | null>} null when nothing is installed or recorded
+ */
+async function readDownloadRecord(binaryPath) {
+  if (!existsSync(binaryPath)) {
+    return null
+  }
+
+  try {
+    return JSON.parse(await readFile(`${binaryPath}.download.json`, 'utf8'))
+  } catch {
+    return null
+  }
+}
+
+/**
  * @param {string} binaryPath
  * @param {string} source
  * @param {'stable' | 'nightly' | 'master'} [channel]
  * @returns {Promise<BinaryDownloadValidators | null>}
  */
 async function readDownloadValidators(binaryPath, source, channel) {
-  if (!existsSync(binaryPath)) {
-    return null
-  }
-
-  try {
-    const validators = JSON.parse(await readFile(`${binaryPath}.download.json`, 'utf8'))
-    return getMatchingDownloadValidators(validators, source, channel)
-  } catch {
-    return null
-  }
+  return getMatchingDownloadValidators(await readDownloadRecord(binaryPath), source, channel)
 }
 
 /**
@@ -968,7 +976,10 @@ async function isManagedBinaryUpdateAvailable(binary) {
     const assetName = getYtDlpAssetName(process.platform, process.arch)
     const source = `https://github.com/${YT_DLP_RELEASE_REPOSITORIES[channel]}/releases/latest/download/${assetName}`
     const managedPath = getManagedBinaryPath('yt-dlp')
-    return isFileUpdateAvailable(source, await readDownloadValidators(managedPath, source, channel))
+    const installed = await readDownloadRecord(managedPath)
+    // Another channel was chosen since, whose release replaces the installed one
+    if (installed?.channel && installed.channel !== channel) return true
+    return isFileUpdateAvailable(source, getMatchingDownloadValidators(installed, source, channel))
   }
 
   // FFmpeg updates with the pins in a new app release, so this needs no network

@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import { getFixedInternalRouteTitle, getRouteDerivedTitle } from '../../internalRoutes.js'
-import { isVideoId } from '../../sharedUtils.js'
+import { buildFullPath, normalizeQuery, parseAppUrl } from '../../tabRouteParts.js'
 import { TWITCH_LIVE_AUTOPLAY_QUERY } from '../../twitchUrls.js'
 
 const MAX_PERSISTED_NAV_HISTORY_ENTRIES = 25
@@ -74,17 +74,7 @@ export function formatDefaultTabTitle(url) {
  */
 export function getRouteFromUrl(url) {
   try {
-    const parsed = new URL(url)
-    const rawHash = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash
-    const hashUrl = new URL(rawHash || '/', 'https://opentubex.invalid')
-    // Vue Router reads a bare key, such as `a` in `?a&b=1`, as null, which
-    // tab routes leave out, rather than as the empty value URLSearchParams reads
-    const search = hashUrl.search.slice(1).split('&').filter(part => part.includes('=')).join('&')
-    return normalizeRoute({
-      path: hashUrl.pathname,
-      query: searchParamsToQuery(new URLSearchParams(search)),
-      hash: hashUrl.hash
-    })
+    return normalizeRoute(parseAppUrl(url))
   } catch {
     return normalizeRoute({ path: '/' })
   }
@@ -129,42 +119,6 @@ export function isLiveAutoplayTab(tab) {
 }
 
 /**
- * @param {string} url
- * @returns {string | null}
- */
-export function getVideoIdFromUrl(url) {
-  const parsed = URL.parse(url)
-  if (parsed == null) {
-    return null
-  }
-
-  const route = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash
-  const appVideoId = route.match(/^\/watch\/(?<videoId>[^/?#]+)/)?.groups?.videoId
-  if (isVideoId(appVideoId)) {
-    return appVideoId
-  }
-
-  const directVideoId = parsed.searchParams.get('v')
-  if (isVideoId(directVideoId)) {
-    return directVideoId
-  }
-
-  const pathVideoId = parsed.pathname.match(/^\/(?:shorts|embed|live)\/(?<videoId>[^/?#]+)/)?.groups?.videoId
-  if (isVideoId(pathVideoId)) {
-    return pathVideoId
-  }
-
-  if (parsed.hostname === 'youtu.be') {
-    const shortUrlVideoId = parsed.pathname.match(/^\/(?<videoId>[^/?#]+)/)?.groups?.videoId
-    if (isVideoId(shortUrlVideoId)) {
-      return shortUrlVideoId
-    }
-  }
-
-  return null
-}
-
-/**
  * @param {string} title
  * @returns {string}
  */
@@ -199,47 +153,6 @@ export function normalizeRoutePath(route) {
 }
 
 /**
- * Convert URLSearchParams into a plain query object, preserving repeated keys as
- * arrays while keeping single occurrences as scalars.
- * @param {URLSearchParams} searchParams
- * @returns {Record<string, string | string[]>}
- */
-function searchParamsToQuery(searchParams) {
-  /** @type {Record<string, string | string[]>} */
-  const query = {}
-  for (const [key, value] of searchParams) {
-    if (key in query) {
-      const existing = query[key]
-      if (Array.isArray(existing)) existing.push(value)
-      else query[key] = [existing, value]
-    } else {
-      query[key] = value
-    }
-  }
-  return query
-}
-
-/**
- * @param {object | undefined | null} query
- * @returns {Record<string, string | string[]>}
- */
-function normalizeQuery(query) {
-  if (!query || typeof query !== 'object') {
-    return {}
-  }
-
-  return Object.fromEntries(
-    Object.entries(query)
-      .filter(([, value]) => value != null)
-      .map(([key, value]) => [
-        key,
-        // Vue Router parses a bare key such as `a` in `?a&a=1` as a null item
-        Array.isArray(value) ? value.filter(item => item != null).map(String) : String(value)
-      ])
-  )
-}
-
-/**
  * @param {object} route
  * @returns {{name: string | null, path: string, params: Record<string, string>, query: Record<string, string>, hash: string, fullPath: string}}
  */
@@ -247,27 +160,12 @@ export function normalizeRoute(route) {
   const path = normalizeRoutePath(route?.path)
   const query = normalizeQuery(route?.query)
   const hash = typeof route?.hash === 'string' ? route.hash : ''
-  const searchParams = new URLSearchParams()
-  for (const [key, value] of Object.entries(query)) {
-    for (const item of Array.isArray(value) ? value : [value]) {
-      searchParams.append(key, item)
-    }
-  }
-  const search = searchParams.toString()
   return {
     name: typeof route?.name === 'string' ? route.name : null,
     path,
     params: normalizeQuery(route?.params),
     query,
     hash,
-    fullPath: `${path}${search.length > 0 ? `?${search}` : ''}${hash}`
+    fullPath: buildFullPath(path, query, hash)
   }
-}
-
-/**
- * @param {ReturnType<typeof normalizeRoute>} route
- * @returns {ReturnType<typeof normalizeRoute>}
- */
-export function cloneRoute(route) {
-  return normalizeRoute(route)
 }

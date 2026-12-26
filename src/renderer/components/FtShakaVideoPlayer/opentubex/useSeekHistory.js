@@ -25,6 +25,7 @@ export function useSeekHistory({
   props,
   emit,
   t,
+  mediaKey,
   video,
   isLive,
   seekingIsPossible,
@@ -35,9 +36,8 @@ export function useSeekHistory({
 }) {
   const seekHistoryEnabled = computed(() => store.getters.getEnableSeekHistory)
   const seekHistoryAvailable = computed(() => seekHistoryEnabled.value && seekingIsPossible.value && !isLive.value && !props.shortsPlayer)
-  const seekHistoryKey = computed(() => props.videoId || props.externalUrl)
   // Players showing the same video share its history.
-  const seekHistory = computed(() => getSeekHistory(seekHistoryKey.value))
+  const seekHistory = computed(() => getSeekHistory(mediaKey.value))
   const seekHistoryChapters = computed(() => props.chapters)
 
   /**
@@ -47,13 +47,13 @@ export function useSeekHistory({
    */
   let seekHistoryJump = null
 
-  watch([seekHistoryKey, seekHistoryEnabled], () => {
+  watch(seekHistoryEnabled, () => {
     seekHistoryJump = null
   })
 
   /** @param {import('../../../helpers/player/seekHistory').SeekHistory} history */
   function updateSeekHistory(history) {
-    if (seekHistoryKey.value) setSeekHistory(seekHistoryKey.value, history)
+    if (mediaKey.value) setSeekHistory(mediaKey.value, history)
   }
 
   /** @param {number} target */
@@ -100,12 +100,12 @@ export function useSeekHistory({
     valueChangePopup.showValueChange(formatDurationAsTimestamp(step.target), icon, { invertContentOrder: !back })
   }
 
-  /** @param {CustomEvent<number>} event */
-  function selectSeekHistoryEntry(event) {
+  /** @param {number} position */
+  function selectSeekHistoryEntry(position) {
     if (!seeking.canSeek()) return
     // Returning to an entry is a jump of its own, so it can be undone.
     seekHistoryJump = null
-    seeking.setCurrentTime(event.detail, true)
+    seeking.setCurrentTime(position, true)
   }
 
   return {

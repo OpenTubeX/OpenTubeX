@@ -197,11 +197,7 @@ export function useSecondaryCaptions({
 
   watch(() => props.captions, () => {
     if (secondaryCaption && !props.captions.includes(secondaryCaption)) {
-      secondaryCaptionAbortController?.abort()
-      secondaryCaptionAbortController = null
-      secondaryCaption = null
-      secondaryCaptionCues = []
-      updateSecondaryCaptionText()
+      selectSecondaryCaption(null, false)
     }
   })
 

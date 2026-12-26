@@ -1,5 +1,7 @@
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
 
+import { createSerialQueue } from '../../serialQueue.js'
+
 // Kept out of the cache directory, which "Clear cache" and the OS can empty
 // behind the in-memory images, and out of iCloud backups.
 const directory = Directory.LibraryNoCloud
@@ -8,12 +10,7 @@ const isValidName = name => /^[\w-]+$/.test(name)
 const filePath = name => `${folder}/${name}.json`
 
 // One queue keeps a removal from racing an earlier write of the same image.
-let queue = Promise.resolve()
-function enqueue(operation) {
-  const result = queue.then(operation)
-  queue = result.catch(() => {})
-  return result
-}
+const enqueue = createSerialQueue()
 
 // The error code both native plugins use for a missing file or folder.
 const isMissing = error => error?.code === 'OS-PLUG-FILE-0008'

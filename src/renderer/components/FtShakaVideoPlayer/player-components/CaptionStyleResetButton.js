@@ -28,14 +28,9 @@ export class CaptionStyleResetButton extends shaka.ui.Element {
     this.parent.appendChild(this.button_)
 
     this.eventManager.listen(this.button_, 'click', reset)
-    this.eventManager.listenMulti(
-      this.localization,
-      [shaka.ui.Localization.LOCALE_UPDATED, shaka.ui.Localization.LOCALE_CHANGED],
-      () => this.updateLocalizedStrings_()
-    )
     this.eventManager.listenMulti(this.player, ['loading', 'unloading', 'trackschanged'], () => this.checkAvailability())
 
-    this.updateLocalizedStrings_()
+    this.updateLocalizedStrings()
     this.checkAvailability()
   }
 
@@ -45,10 +40,8 @@ export class CaptionStyleResetButton extends shaka.ui.Element {
       !this.controls.getConfig().captionsStyles || this.player.getTextTracks().length === 0)
   }
 
-  /** @private */
-  updateLocalizedStrings_() {
-    const label = this.localization.resolve('RESET')
-    this.button_.ariaLabel = label
-    this.nameSpan_.textContent = label
+  /** @override */
+  updateLocalizedStrings() {
+    this.nameSpan_.textContent = this.button_.ariaLabel = this.localization.resolve('RESET')
   }
 }

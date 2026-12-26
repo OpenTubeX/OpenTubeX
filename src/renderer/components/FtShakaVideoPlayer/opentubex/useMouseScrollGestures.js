@@ -41,96 +41,49 @@ export function useMouseScrollGestures({
     }
   }
 
-  const mouseScrollThrottleWaitMs = 200
-
   /**
-   * @param {WheelEvent} event
+   * Handles a wheel event, and limits the many small steps of a touchpad.
+   * @param {(direction: 1 | -1) => void} scroll takes 1 for scrolling up or right
+   * @returns {(event: WheelEvent) => void}
    */
-  function mouseScrollPlaybackRate(event) {
-    if ((event.deltaY < 0 || event.deltaX > 0)) {
-      playbackSpeed.changePlayBackRate(0.05)
-    } else if ((event.deltaY > 0 || event.deltaX < 0)) {
-      playbackSpeed.changePlayBackRate(-0.05)
-    }
-  }
-  const mouseScrollPlaybackRateThrottle = throttle(mouseScrollPlaybackRate, mouseScrollThrottleWaitMs)
-  /**
-   * @param {WheelEvent} event
-   */
-  function mouseScrollPlaybackRateHandler(event) {
-    event.preventDefault()
-
-    // Touchpad scroll = small deltaX/deltaY
-    if (Math.abs(event.deltaX) <= 5 && Math.abs(event.deltaY) <= 5) {
-      mouseScrollPlaybackRateThrottle(event)
-    } else {
-      mouseScrollPlaybackRate(event)
-    }
-  }
-
-  /**
-   * @param {WheelEvent} event
-   */
-  function mouseScrollSkip(event) {
-    const seekMultiplier = store.getters.getSeekIntervalMultiplyByPlaybackRate ? playbackSpeed.getCurrentPlaybackRate() : 1
-    if ((event.deltaY < 0 || event.deltaX > 0)) {
-      seeking.seekBySeconds(store.getters.getDefaultSkipInterval * seekMultiplier, true)
-    } else if ((event.deltaY > 0 || event.deltaX < 0)) {
-      seeking.seekBySeconds(-store.getters.getDefaultSkipInterval * seekMultiplier, true)
-    }
-  }
-  const mouseScrollSkipThrottle = throttle(mouseScrollSkip, mouseScrollThrottleWaitMs)
-  /**
-   * @param {WheelEvent} event
-   */
-  function mouseScrollSkipHandler(event) {
-    if (seeking.canSeek()) {
+  function throttleTouchpad(scroll) {
+    const throttledScroll = throttle(scroll, 200)
+    return event => {
       event.preventDefault()
-
-      // Touchpad scroll = small deltaX/deltaY
-      if (Math.abs(event.deltaX) <= 5 && Math.abs(event.deltaY) <= 5) {
-        mouseScrollSkipThrottle(event)
-      } else {
-        mouseScrollSkip(event)
-      }
+      const { deltaX, deltaY } = event
+      if (deltaX === 0 && deltaY === 0) return
+      const isTouchpad = Math.abs(deltaX) <= 5 && Math.abs(deltaY) <= 5
+      const step = isTouchpad ? throttledScroll : scroll
+      step(deltaY < 0 || deltaX > 0 ? 1 : -1)
     }
   }
 
-  /**
-   * @param {WheelEvent} event
-   */
-  function mouseScrollVolume(event) {
-    const video_ = video.value
+  const mouseScrollPlaybackRateHandler = throttleTouchpad(direction => playbackSpeed.changePlayBackRate(0.05 * direction))
 
-    if (video_.muted && (event.deltaY < 0 || event.deltaX > 0)) {
+  const mouseScrollSkip = throttleTouchpad(direction => {
+    const seekMultiplier = store.getters.getSeekIntervalMultiplyByPlaybackRate ? playbackSpeed.getCurrentPlaybackRate() : 1
+    seeking.seekBySeconds(direction * store.getters.getDefaultSkipInterval * seekMultiplier, true)
+  })
+
+  /** @param {WheelEvent} event */
+  function mouseScrollSkipHandler(event) {
+    if (seeking.canSeek()) mouseScrollSkip(event)
+  }
+
+  const mouseScrollVolume = throttleTouchpad(direction => {
+    const video_ = video.value
+    if (video_.muted) {
+      if (direction < 0) return
       video_.muted = false
       video_.volume = 0
     }
+    playerVolume.changeVolume(direction)
+  })
 
-    if (!video_.muted) {
-      if ((event.deltaY < 0 || event.deltaX > 0)) {
-        playerVolume.changeVolume(1)
-      } else if ((event.deltaY > 0 || event.deltaX < 0)) {
-        playerVolume.changeVolume(-1)
-      }
-    }
-  }
-  const mouseScrollVolumeThrottle = throttle(mouseScrollVolume, mouseScrollThrottleWaitMs)
-  /**
-   * @param {WheelEvent} event
-   */
+  /** @param {WheelEvent} event */
   function mouseScrollVolumeHandler(event) {
-    if (!event.ctrlKey && !event.metaKey) {
-      event.preventDefault()
-      event.stopPropagation()
-
-      // Touchpad scroll = small deltaX/deltaY
-      if (Math.abs(event.deltaX) <= 5 && Math.abs(event.deltaY) <= 5) {
-        mouseScrollVolumeThrottle(event)
-      } else {
-        mouseScrollVolume(event)
-      }
-    }
+    event.stopPropagation()
+    mouseScrollVolume(event)
   }
 
   return { handleControlsContainerWheel }

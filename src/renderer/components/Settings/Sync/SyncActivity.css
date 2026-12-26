@@ -3,11 +3,6 @@
   --sync-activity-padding: 1.25rem;
 
   container-type: inline-size;
-  background-color: var(--secondary-card-bg-color);
-  border-radius: var(--shape-corner-extra-large);
-  box-sizing: border-box;
-  margin-inline: auto;
-  max-inline-size: 64rem;
   padding: var(--sync-activity-padding);
 }
 
@@ -49,7 +44,7 @@
 }
 
 @container (inline-size <= 26rem) {
-  .activityTitle .activityIcon {
+  .activityHeader .syncCardIcon {
     display: none;
   }
 }
@@ -66,34 +61,13 @@
   padding-inline-end: max(var(--sync-activity-padding), calc(var(--scrollbar-track-width) + 0.5rem));
 }
 
-/* Entries form one segmented group: large outer corners, tight inner ones. */
-.activityList {
-  display: grid;
-  gap: 2px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .activityList li {
   align-items: center;
-  background-color: var(--card-bg-color);
-  border-radius: var(--shape-corner-extra-small);
   display: grid;
   gap: 0.125rem 1rem;
   grid-template-columns: auto minmax(0, 1fr);
   padding-block: 0.875rem;
   padding-inline: 1rem 1.25rem;
-}
-
-.activityList li:first-child {
-  border-start-start-radius: var(--shape-corner-large-increased);
-  border-start-end-radius: var(--shape-corner-large-increased);
-}
-
-.activityList li:last-child {
-  border-end-start-radius: var(--shape-corner-large-increased);
-  border-end-end-radius: var(--shape-corner-large-increased);
 }
 
 .activityList li:focus-visible {
@@ -178,9 +152,6 @@
 .activityHeader h3 {
   position: relative;
   overflow: hidden;
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin: 0;
 }
 
 .activitySetting {
@@ -211,45 +182,8 @@
   }
 }
 
-.activityTitle {
-  align-items: center;
-  display: flex;
-  gap: 0.875rem;
-  min-inline-size: 0;
-}
-
-/* Expressive cookie shape. */
-.activityIcon {
-  position: relative;
-  align-items: center;
-  block-size: 2.75rem;
-  color: var(--text-with-main-color);
-  display: inline-flex;
-  flex-shrink: 0;
-  font-size: 1.25rem;
-  inline-size: 2.75rem;
-  isolation: isolate;
-  justify-content: center;
-}
-
-.activityIcon::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-color: var(--primary-color);
-  clip-path: var(--shape-cookie-9);
-  content: '';
-}
-
 .activityAction :deep(.iconButton) {
   box-sizing: border-box;
   min-block-size: 44px;
   min-inline-size: 44px;
-}
-
-
-@media only screen and (width <= 480px) {
-  .activityIcon {
-    display: none;
-  }
 }

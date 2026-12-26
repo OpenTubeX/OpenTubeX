@@ -3267,6 +3267,7 @@ Tooltips:
     Apply Grayscale To: "‘Video's en afbeeldingen’ houdt de interface in kleur en maakt inhoud zoals video's, miniaturen en avatars grijs. ‘Niet-gedownloade video's en afbeeldingen’ houdt ook gedownloade video's in kleur."
     Daily Watch Time Limit: "Telt wat je vandaag hebt bekeken op alle apparaten die kijkstatistieken synchroniseren, inclusief Shorts."
     Daily Shorts Limit: "Telt de Shorts die je vandaag op dit apparaat hebt bekeken."
+    Limits Without Watch Statistics: "Tijd die je kijkt terwijl kijkstatistieken uitstaan, telt niet meer mee nadat je de app opnieuw hebt gestart."
     Take a Break Reminder: "Pauzeert de video na zoveel kijktijd. Een pauze van 10 minuten of langer start de telling opnieuw."
     Bedtime Reminder: "Pauzeert de video en herinnert je eraan om tussen de begin- en eindtijd te stoppen met kijken."
     Shorten View Counts: "Toont aantallen die YouTube al heeft afgerond in verkorte vorm, zoals 14K in plaats van 14.000. Exacte aantallen blijven volledig."

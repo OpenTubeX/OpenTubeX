@@ -24,11 +24,8 @@ function limitHeight(limit) {
  * The preferred quality, which metered and roaming networks can limit, and which a video that nobody sees doesn't need.
  * Follows network changes while a video plays, for adaptive and legacy formats.
  * @param {import('./playerContext').PlayerContext & {
- *   captionTracks: import('./useCaptionTracks').CaptionTracks,
  *   activeLegacyFormat: import('vue').ShallowRef<object | null>,
  *   getActiveVariantQuality: () => string | null,
- *   setRestoreCaptionIndex: (value: number | null) => void,
- *   setRestoreCaptionTranslation: (value: any) => void,
  *   setDashQuality: import('./useQualitySelection').QualitySelection['setDashQuality'],
  *   videoUnseen: import('vue').ComputedRef<boolean>,
  * }} options
@@ -39,11 +36,8 @@ export function useNetworkQualityLimit({
   video,
   hasLoaded,
   getPlayer,
-  captionTracks,
   activeLegacyFormat,
   getActiveVariantQuality,
-  setRestoreCaptionIndex,
-  setRestoreCaptionTranslation,
   setDashQuality,
   videoUnseen,
 }) {
@@ -207,24 +201,6 @@ export function useNetworkQualityLimit({
     }))
   }
 
-  /**
-   * Hides the active caption before a legacy source reload, as the browser keeps showing it,
-   * and remembers it, including a translation that the reload removes, for once the new source loaded.
-   */
-  function holdActiveCaptionForLegacyReload() {
-    const textTracks = getPlayer().getTextTracks()
-    const activeCaptionIndex = textTracks.findIndex(caption => caption.active)
-    if (activeCaptionIndex < 0) return
-
-    const activeCaption = captionTracks.captionSources.get(getPlayer())?.get(textTracks[activeCaptionIndex].id)
-    setRestoreCaptionTranslation(activeCaption && !props.captions.some(caption => caption.id === activeCaption.id) &&
-      props.captionTranslations.some(caption => caption.id === activeCaption.id)
-      ? activeCaption
-      : null)
-    setRestoreCaptionIndex(activeCaptionIndex)
-    getPlayer().selectTextTrack(null, false)
-  }
-
   /** Whether the video became seen or unseen while a source loaded */
   let visibilityChangedWhileLoading = false
   /** Where the buffer continues in the lowest quality */
@@ -352,7 +328,6 @@ export function useNetworkQualityLimit({
     preferredVideoQuality,
     setLegacyNetworkLimitPending: value => { legacyNetworkLimitPending = value },
     applyPendingLegacyNetworkLimit,
-    holdActiveCaptionForLegacyReload,
     lowersDashVideo,
     playsLowestVideo,
     setVisibilityChangedWhileLoading: value => { visibilityChangedWhileLoading = value },

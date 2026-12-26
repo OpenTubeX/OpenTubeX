@@ -93,3 +93,14 @@ export function choosePreset(presetButtons, value) {
     button.classList.toggle('shaka-chosen-item', chosen)
   }
 }
+
+/**
+ * Keeps a value within the range of a slider and snaps it to its step.
+ * @param {number} value
+ * @param {{ min: number, max: number, step: number }} range
+ */
+export function snapToStep(value, { min, max, step }) {
+  // Removes floating-point noise, such as 1.3 becoming 1.3000000000000003
+  const stepped = Number((Math.round(value / step) * step).toFixed(2))
+  return Math.min(max, Math.max(min, stepped))
+}

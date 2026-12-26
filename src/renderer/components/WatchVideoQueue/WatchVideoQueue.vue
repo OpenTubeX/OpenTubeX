@@ -298,18 +298,9 @@ const {
   rowSelector: '.queueItem',
   itemIdAttribute: 'data-queue-item-id',
   // A drag moves one video: the one whose removal leaves both orders equal.
-  async updateItems(order) {
-    const current = queueItemIds.value
-    const index = order.findIndex((id, position) => id !== current[position])
-    if (index === -1) return false
-    const without = (ids, id) => ids.filter(other => other !== id)
-    const unchangedWithout = id => {
-      const remaining = without(current, id)
-      return without(order, id).every((other, position) => other === remaining[position])
-    }
-    const id = unchangedWithout(order[index]) ? order[index] : current[index]
+  async updateItems(order, id) {
     const position = order.indexOf(id)
-    const after = position > current.indexOf(id)
+    const after = position > queueItemIds.value.indexOf(id)
     const queueItemId = id => items.value.find(item => String(item.queueItemId) === id).queueItemId
     store.commit('moveVideoInWatchQueue', {
       queueItemId: queueItemId(id),

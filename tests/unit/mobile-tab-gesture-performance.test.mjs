@@ -55,8 +55,8 @@ async function fixture({ reducedMotion = false, close = null, pinned = false } =
     getComputedStyle: () => ({ paddingBottom: '88px' }),
     isReducedMotionEnabled: () => reducedMotion,
     getCapacitorTabService: () => ({ moveTab(tabId, index) { moved.push({ tabId, index }); return true } }),
-    openTabsContentRef: ref({ querySelectorAll: () => rows, getBoundingClientRect: () => ({ bottom: 12025 }) }),
-    openTabsScrollRef: ref({ scrollTop: 0, clientHeight: 600, getBoundingClientRect: () => ({ top: 0, bottom: 600 }) }),
+    contentRef: ref({ querySelectorAll: () => rows, getBoundingClientRect: () => ({ bottom: 12025 }) }),
+    scrollRef: ref({ scrollTop: 0, clientHeight: 600, getBoundingClientRect: () => ({ top: 0, bottom: 600 }) }),
     useCapacitorTabActions: () => ({
       selecting: ref(false),
       selectedTabIds: new Set(),

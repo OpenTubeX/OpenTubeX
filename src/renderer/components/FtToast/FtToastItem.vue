@@ -111,9 +111,6 @@ const props = defineProps({
   }
 })
 
-// vue-sonner passes its dismiss handler in as `onCloseToast`
-const emit = defineEmits(['closeToast'])
-
 /** @type {number | null} */
 let pointerDownX = null
 let pointerMoved = false
@@ -132,15 +129,6 @@ const showTimeoutIndicator = computed(() => {
 const toastProgressRadius = computed(() => 16 * store.getters.getUiRoundness / 100)
 const toastProgressLineWidth = computed(() => Math.min(4, Math.max(2, 2 * store.getters.getUiRoundness / 100)))
 
-function close() {
-  if (!props.toast.dismissible) {
-    props.toast.dismiss()
-    return
-  }
-
-  emit('closeToast')
-}
-
 /**
  * Dismisses a toast the user has reached with the keyboard. The handler belongs
  * on the row rather than on the toast: the row is what sonner makes focusable,
@@ -153,7 +141,7 @@ function onRowKeydown(event) {
   if (event.key !== 'Escape' || !props.toast.dismissible) { return }
 
   event.preventDefault()
-  close()
+  props.toast.dismiss()
 }
 
 onMounted(() => {
@@ -169,7 +157,7 @@ function performAction() {
   if (!props.toast.action) { return }
 
   props.toast.action()
-  if (props.toast.dismissOnAction !== false) close()
+  if (props.toast.dismissOnAction !== false) props.toast.dismiss()
 }
 
 /**
@@ -177,7 +165,7 @@ function performAction() {
  */
 function performButtonAction(button) {
   button.action?.()
-  close()
+  props.toast.dismiss()
 }
 
 /**

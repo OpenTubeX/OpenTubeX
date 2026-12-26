@@ -17,6 +17,7 @@ for (const metadata of [{ title: 'New title' }, { isLoading: false }]) {
         tabLifecycleService: { register: () => () => {}, run() { disposals++; return disposal } },
         store: { commit() {}, getters: { getActiveTabId: null } },
         document: {},
+        MutationObserver: class { observe() {} disconnect() {} },
       },
       load: { shallow: true },
     })

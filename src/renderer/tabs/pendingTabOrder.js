@@ -9,17 +9,11 @@
  * @returns {{tabs: T[], pendingTabOrder: string[] | null}}
  */
 export function reconcilePendingTabOrder(tabs, pendingTabOrder, acknowledged = false) {
-  const tabIds = tabs.map(tab => tab.id)
-  if (
-    pendingTabOrder != null &&
-    acknowledged
-  ) {
-    return { tabs, pendingTabOrder: null }
-  }
-  if (pendingTabOrder == null) {
+  if (pendingTabOrder == null || acknowledged) {
     return { tabs, pendingTabOrder: null }
   }
 
+  const tabIds = tabs.map(tab => tab.id)
   const tabsById = new Map(tabs.map(tab => [tab.id, tab]))
   const pendingTabIds = new Set(pendingTabOrder)
   const reconciledOrder = [

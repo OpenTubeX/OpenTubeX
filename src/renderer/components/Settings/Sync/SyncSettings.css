@@ -13,7 +13,10 @@
 }
 
 .description,
-.lastSync {
+.lastSync,
+.compatibilityWarning,
+.privacyHint,
+.serverCheckStatus {
   color: var(--secondary-text-color);
 }
 
@@ -31,7 +34,12 @@
 }
 
 .lastSync,
-.compatibilityWarning {
+.compatibilityWarning,
+.privacyStatus,
+.privacyWarning,
+.privacyHint,
+.privacyPolicy,
+.serverCheckStatus {
   margin-block: 0.5rem;
 }
 
@@ -95,28 +103,9 @@
   }
 }
 
-.privacyStatus,
-.privacyWarning {
-  margin-block: 0.5rem;
-}
-
-.privacyHint {
-  color: var(--secondary-text-color);
-  margin-block: 0.5rem;
-}
-
-.privacyPolicy {
-  margin-block: 0.5rem;
-}
-
 .privacyPolicy a:any-link {
   color: var(--primary-text-color);
   text-decoration: underline;
-}
-
-.serverCheckStatus {
-  color: var(--secondary-text-color);
-  margin-block: 0.5rem;
 }
 
 .privacyWarning {
@@ -125,7 +114,6 @@
 }
 
 .compatibilityWarning {
-  color: var(--secondary-text-color);
   font-style: italic;
 }
 

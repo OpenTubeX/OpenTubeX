@@ -252,14 +252,14 @@ export function useMobileGestures({
     isActiveTab.value && !scrollMiniPlayer.scrollMiniPlayerActive.value && mobileAdjustmentsVisible.value &&
     presentation.isFullscreen.value && store.getters.getMobileFullscreenBrightness)
   watch(mobileFullscreenBrightnessActive, enabled => mobileAdjustments.setFullscreenBrightness(Boolean(enabled)))
-  watch([isActiveTab, scrollMiniPlayer.scrollMiniPlayerActive, mobileAdjustmentsVisible, () => props.videoId], ([active, , visible, videoId], [, , previousVisible, previousVideoId]) => {
+  watch([isActiveTab, scrollMiniPlayer.scrollMiniPlayerActive, mobileAdjustmentsVisible], ([active, , visible], [, , previousVisible]) => {
     // Revealing retained Watch during an upward drag presents this player
     // again. That transition must not cancel the gesture that caused it.
-    // A committed close also survives visibility changes for the same video.
-    resetMobileAdjustments(Boolean(videoId === previousVideoId && (
+    // A committed close also survives visibility changes.
+    resetMobileAdjustments(Boolean(
       (scrollMiniPlayer.scrollMiniPlayerDragStyle.value && active && visible) ||
       (mobileMiniPlayerDismissSettling.value && visible !== previousVisible)
-    )))
+    ))
     if (mobileFullscreenBrightnessActive.value) mobileAdjustments.setFullscreenBrightness(true)
   })
   watch(() => [store.getters.getMobileLeftSwipeAction, store.getters.getMobileRightSwipeAction, store.getters.getEnableMobileFullscreenSeek], () => {

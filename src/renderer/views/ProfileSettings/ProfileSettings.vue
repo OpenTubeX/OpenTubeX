@@ -72,7 +72,7 @@
           :aria-selected="activeTab === 'customization'"
           :tabindex="activeTab === 'customization' ? 0 : -1"
           @click="activateTab('customization')"
-          @keydown.left.right.prevent="activateTab('subscriptions', true)"
+          @keydown.left.right.exact.prevent="activateTab('subscriptions', true)"
           @keydown.home.prevent="activateTab('customization', true)"
           @keydown.end.prevent="activateTab('subscriptions', true)"
         >
@@ -93,7 +93,7 @@
           :aria-selected="activeTab === 'subscriptions'"
           :tabindex="activeTab === 'subscriptions' ? 0 : -1"
           @click="activateTab('subscriptions')"
-          @keydown.left.right.prevent="activateTab('customization', true)"
+          @keydown.left.right.exact.prevent="activateTab('customization', true)"
           @keydown.home.prevent="activateTab('customization', true)"
           @keydown.end.prevent="activateTab('subscriptions', true)"
         >

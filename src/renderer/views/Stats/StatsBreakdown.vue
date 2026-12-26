@@ -47,7 +47,7 @@
         :aria-selected="selectedView === view"
         :tabindex="selectedView === view ? 0 : -1"
         @click="selectView(view)"
-        @keydown.left.right.prevent="selectView(VIEWS.find(other => other !== view), true)"
+        @keydown.left.right.exact.prevent="selectView(VIEWS.find(other => other !== view), true)"
         @keydown.home.prevent="selectView(VIEWS[0], true)"
         @keydown.end.prevent="selectView(VIEWS.at(-1), true)"
       >
