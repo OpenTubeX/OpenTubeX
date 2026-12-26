@@ -1,4 +1,4 @@
-import { choosePickerPaths, test, expect, goTo, sel, updateInputWithoutScrolling } from '../../helpers/app.mjs'
+import { choosePickerPaths, test, expect, goTo, updateInputWithoutScrolling, submitSearch } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 test.use({
@@ -112,8 +112,7 @@ test('displays an unknown Mix video count without a negative badge', async ({ pa
     }],
   }))
 
-  await page.locator(sel.searchInput).fill('mix')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'mix')
 
   const mix = page.getByRole('link', { name: 'Mix - Playlist video 1' }).last()
     .locator('xpath=ancestor::div[contains(@class, "ft-list-item")]')
@@ -242,8 +241,7 @@ test('keeps the search result thumbnail when saving a playlist', async ({ page }
     },
   }))
 
-  await page.locator(sel.searchInput).fill('playlist thumbnail')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'playlist thumbnail')
 
   const searchResultLink = page.getByRole('link', { name: 'Playlist with search thumbnail' }).last()
   const searchResultCard = searchResultLink
@@ -276,12 +274,9 @@ test('refreshes saved playlist metadata after opening the playlist again', async
   const getSavedPlaylistCard = () => page.locator('.ft-list-video:visible', {
     has: page.locator(`a.title[href*="/playlist/${playlistId}"]`)
   })
-  let markStaleRequestStarted
-  const staleRequestStarted = new Promise(resolve => { markStaleRequestStarted = resolve })
-  let releaseStaleRequest
-  const staleRequestRelease = new Promise(resolve => { releaseStaleRequest = resolve })
-  let markStaleRequestFinished
-  const staleRequestFinished = new Promise(resolve => { markStaleRequestFinished = resolve })
+  const { promise: staleRequestStarted, resolve: markStaleRequestStarted } = Promise.withResolvers()
+  const { promise: staleRequestRelease, resolve: releaseStaleRequest } = Promise.withResolvers()
+  const { promise: staleRequestFinished, resolve: markStaleRequestFinished } = Promise.withResolvers()
 
   await page.route(new RegExp(`/api/v1/playlists/${playlistId}\\?`), route => route.fulfill({
     json: {
@@ -327,8 +322,7 @@ test('refreshes saved playlist metadata after opening the playlist again', async
   channelAvatar = 'https://yt3.ggpht.com/updated-avatar=s76'
   await openPlaylistTab(page, '/playlist/stale-thumbnail-source')
   await staleRequestStarted
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/playlist?list=${playlistId}`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/playlist?list=${playlistId}`)
   await expect(page.getByText('Playlist video 1', { exact: true })).toBeVisible()
   await expect(page.locator('.playlistInfo')).toContainText('5 videos')
   releaseStaleRequest()
@@ -367,10 +361,7 @@ test('refreshes saved playlist metadata after opening the playlist again', async
   await expect(persistedPlaylistCard.locator('img.thumbnailImage:not(.retryImagePlaceholder)'))
     .toHaveAttribute('src', updatedThumbnailUrl)
   await expect(persistedPlaylistCard.locator('.videoCountContainer')).toHaveText('5')
-  await expect(page.evaluate(id => {
-    const store = window.$store
-    return store.getters.getPlaylistBookmark(id)
-  }, playlistId)).resolves.toMatchObject({
+  await expect(page.evaluate(id => window.$store.getters.getPlaylistBookmark(id), playlistId)).resolves.toMatchObject({
     playlist: {
       title: playlistTitle,
       description: playlistDescription,
@@ -441,12 +432,9 @@ test('uses the first playable video found on a later Invidious page', async ({ p
 })
 
 test('ignores an Invidious continuation that finishes after playlist navigation', async ({ page }) => {
-  let markContinuationStarted
-  const continuationStarted = new Promise((resolve) => { markContinuationStarted = resolve })
-  let releaseContinuation
-  const continuationRelease = new Promise((resolve) => { releaseContinuation = resolve })
-  let markContinuationFinished
-  const continuationFinished = new Promise((resolve) => { markContinuationFinished = resolve })
+  const { promise: continuationStarted, resolve: markContinuationStarted } = Promise.withResolvers()
+  const { promise: continuationRelease, resolve: releaseContinuation } = Promise.withResolvers()
+  const { promise: continuationFinished, resolve: markContinuationFinished } = Promise.withResolvers()
 
   await page.route(/\/api\/v1\/playlists\/(stale-source|fresh-target)\?/, async (route) => {
     const requestUrl = new URL(route.request().url())
@@ -470,8 +458,7 @@ test('ignores an Invidious continuation that finishes after playlist navigation'
   await openPlaylistTab(page, '/playlist/stale-source')
   await continuationStarted
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/playlist?list=fresh-target')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/playlist?list=fresh-target')
   await expect(page).toHaveURL(/#\/playlist\/fresh-target/)
   await expect(page.locator('.playlistPage').getByText('Playlist video 50', { exact: true })).toBeVisible()
 
@@ -704,9 +691,7 @@ test.describe('YouTube playlist search', () => {
 
   test('reports an external player that cannot be started', async ({ app, page }) => {
     await choosePickerPaths(app, page, { externalPlayerExecutable: '/nonexistent/opentubex-external-player' })
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateExternalPlayer', 'mpv')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateExternalPlayer', 'mpv') })
     await page.route(/\/api\/v1\/playlists\/missing-player\?/, route => route.fulfill({
       json: playlistResponse([playlistVideo(0)])
     }))

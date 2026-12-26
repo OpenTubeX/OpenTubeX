@@ -1,4 +1,4 @@
-import { expect, expectScrollAtRenderedEnd, goTo, goToSettingsSection, setWindowSize, test } from '../../helpers/app.mjs'
+import { expect, expectScrollAtRenderedEnd, goTo, goToSettingsSection, setWindowSize, test, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 test.use({ seed: { settings: { currentLocale: 'en-US' } } })
 
@@ -57,21 +57,7 @@ test('keeps both tabs above the scroller when scrolling, switching tabs and resi
           return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))
         })
     })).toBe(true)
-    await expect.poll(() => content.evaluate(element => {
-      const section = element.querySelector('.section')
-      const contentEnd = section.getBoundingClientRect().bottom +
-        Number.parseFloat(getComputedStyle(element).paddingBottom)
-      if (element.scrollTop < 0 || (element.scrollTop > 1 &&
-        contentEnd < element.getBoundingClientRect().bottom - 2 / devicePixelRatio)) return false
-      const scrollbar = element.querySelector('.os-scrollbar-vertical')
-      if (element.scrollHeight <= element.clientHeight + 1) {
-        return element.scrollTop <= 1 && scrollbar.classList.contains('os-scrollbar-unusable')
-      }
-      const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-      const thumb = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-      return !scrollbar.classList.contains('os-scrollbar-unusable') &&
-        Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
-    })).toBe(true)
+    await expectOverlayScrollRange(content)
   }
   const scrollToBottom = async () => {
     await content.evaluate(element => { element.scrollTop = element.scrollHeight })

@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, sel } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, submitSearch } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 import { openPlayerOptions, seekAsViewer } from '../../helpers/player.mjs'
 
@@ -131,8 +131,7 @@ test('music mode stays with its tab and resets after restarting the app', async 
 })
 
 async function openShort(page, id) {
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/shorts/${id}`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/shorts/${id}`)
   await expect(page).toHaveURL(new RegExp(`#/watch/${id}\\?short=true$`))
   await expect(page.locator('.ftVideoPlayer')).toHaveClass(/shortsPlayer/)
   // The URL changes before the watch view starts loading the Short, so the

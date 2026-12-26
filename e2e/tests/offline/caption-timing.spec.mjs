@@ -1,13 +1,6 @@
 import { test, expect, setWindowSize } from '../../helpers/app.mjs'
-import { findWatchComponent, openMockedVideo, openCaptionLanguages, openPlayerOptions, settleMenuZoom } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
-
-/** @param {import('@playwright/test').Locator} locator */
-async function getVisibleBounds(locator) {
-  const bounds = await locator.boundingBox()
-  expect(bounds, `Expected visible bounds for ${locator}`).not.toBeNull()
-  return bounds
-}
+import { findWatchComponent, openMockedVideo, openCaptionLanguages, openPlayerOptions, settleMenuZoom, getVisibleBounds } from '../../helpers/player.mjs'
+import { mockPlayableWatchPage, openVideoAtSize } from '../../helpers/watch.mjs'
 
 /** @param {string} locale */
 function setTestLocale(locale) {
@@ -40,9 +33,7 @@ test.describe('caption timing in grid menus', () => {
   })
 
   test('keeps the Options action off the caption choices in the phone layout', { tag: '@scale' }, async ({ app, page }) => {
-    await mockPlayableWatchPage(app, page, { captionTranslations: true })
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: 420, height: 910 })
+    await openVideoAtSize(app, page, { width: 420, height: 910 }, { captionTranslations: true })
     const player = page.locator('.ftVideoPlayer')
     await player.hover()
     // Keep the controls shown, they can fade out before the clicks on slow machines
@@ -280,12 +271,12 @@ test.describe('caption timing in grid menus', () => {
     await page.evaluate(setTestLocale, 'de-DE')
     await expect(hint).toHaveText(longHint)
     const expandedHeight = await scroller.evaluate(element => element.clientHeight)
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ height: 400 }))
+    await setWindowSize(app, page, { height: 400 })
     await expect.poll(() => scroller.evaluate(element => element.clientHeight)).toBeLessThan(expandedHeight)
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
     const compactHeight = await scroller.evaluate(element => element.clientHeight)
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ height: 900 }))
+    await setWindowSize(app, page, { height: 900 })
     await expect.poll(() => scroller.evaluate(element => element.clientHeight)).toBeGreaterThan(compactHeight)
     await expect.poll(() => scroller.evaluate(validTimingScroll)).toBe(true)
     expect(await originalScroller.evaluate(element => element.isConnected)).toBe(true)
@@ -354,9 +345,8 @@ test.describe('native caption timing', () => {
 
   test('applies the offset when native captions finish loading while paused', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page, { captionVideoIds: ['jNQXAC9IVRw'] })
-    let releaseCaptions
     let captionsRequested = false
-    const captionsReady = new Promise(resolve => { releaseCaptions = resolve })
+    const { promise: captionsReady, resolve: releaseCaptions } = Promise.withResolvers()
     await page.route('https://www.youtube.com/api/timedtext**', async route => {
       captionsRequested = true
       await captionsReady

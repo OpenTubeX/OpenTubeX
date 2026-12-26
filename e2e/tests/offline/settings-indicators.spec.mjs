@@ -70,10 +70,7 @@ test.describe('synced setting indicators', () => {
       .getByRole('button', { name: 'Sync this setting', exact: true })
     await expect(enable).toBeVisible()
     await enable.click()
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.state.settings.syncServerSettingsExcluded
-    })).not.toContain('subscriptionChannelSettings')
+    await expect.poll(() => page.evaluate(() => window.$store.state.settings.syncServerSettingsExcluded)).not.toContain('subscriptionChannelSettings')
     await page.reload()
     const reloaded = await goToSettingsSection(page, 'channel')
     await expect(reloaded.locator('.manageButton').filter({ hasText: 'Subscription settings' })

@@ -1,6 +1,6 @@
-import { clickInFullscreen, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { clickInFullscreen, setPlayerFullscreen, test, expect } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, openVideoAtSize } from '../../helpers/watch.mjs'
 
 test.use({
   seed: {
@@ -107,9 +107,7 @@ test('moves an open prompt into player fullscreen after its focus was lost', asy
 })
 
 test('keeps a prompt open behind a modal sheet when Escape exits player fullscreen', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   await setPlayerFullscreen(page, true)
 
   // Phones show a single video in the playlist sheet, so open the prompt for two

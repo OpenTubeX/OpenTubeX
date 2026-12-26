@@ -1,27 +1,15 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch, YOUTUBE_ACCOUNT } from '../../helpers/app.mjs'
 import { demoPlayerResponse } from '../../helpers/media.mjs'
 import { activeTab, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
-const ACCESS_TOKEN = 'test-access-token'
+const ACCESS_TOKEN = YOUTUBE_ACCOUNT.credentials.access_token
 const VIDEO_ID = 'jNQXAC9IVRw'
 
 test.use({
   seed: {
     settings: {
-      youTubeAccount: {
-        credentials: {
-          access_token: ACCESS_TOKEN,
-          refresh_token: 'test-refresh-token',
-          // Far enough ahead that the sign-in is never refreshed.
-          expiry_date: '2999-01-01T00:00:00.000Z',
-          client: { client_id: 'test-client-id', client_secret: 'test-client-secret' }
-        },
-        profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
-        pageId: null,
-        channelId: 'UCtestchannel000000000000',
-        signInId: 'test-sign-in'
-      },
+      youTubeAccount: YOUTUBE_ACCOUNT,
       // The blocked video must end at its error instead of another backend or engine.
       backendFallback: false,
       playbackEngineFallback: false,
@@ -49,8 +37,7 @@ for (const engine of ['built-in', 'yt-dlp']) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(response) })
     })
 
-    await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${VIDEO_ID}`)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `https://www.youtube.com/watch?v=${VIDEO_ID}`)
     const retry = page.locator(activeTab).getByRole('button', { name: 'Retry with YouTube account' })
     await expect(retry).toBeVisible({ timeout: 30_000 })
     // Without the opt-in setting, YouTube learns nothing about the video from the account until asked.

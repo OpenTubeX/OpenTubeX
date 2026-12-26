@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 
 test.use({
   seed: {
@@ -164,8 +164,7 @@ test('omits the tabs when YouTube offers no Shorts tab', async ({ page }) => {
 })
 
 test('keeps showing the videos while the Shorts are still loading', async ({ page }) => {
-  let releaseShorts
-  const shortsReleased = new Promise(resolve => { releaseShorts = resolve })
+  const { promise: shortsReleased, resolve: releaseShorts } = Promise.withResolvers()
   await page.route('https://www.youtube.com/youtubei/v1/browse**', async route => {
     if (decodeURIComponent(route.request().postDataJSON().params ?? '') === decodeURIComponent(SHORTS_PARAMS)) {
       await shortsReleased
@@ -188,8 +187,7 @@ test('keeps showing the videos while the Shorts are still loading', async ({ pag
 })
 
 test('drops a Shorts page that arrives after opening another hashtag', async ({ page }) => {
-  let releaseContinuation
-  const continuationReleased = new Promise(resolve => { releaseContinuation = resolve })
+  const { promise: continuationReleased, resolve: releaseContinuation } = Promise.withResolvers()
   await page.route('https://www.youtube.com/youtubei/v1/browse**', async route => {
     const request = route.request().postDataJSON()
     if (request.continuation === 'hashtag-shorts-page-2') {
@@ -213,8 +211,7 @@ test('drops a Shorts page that arrives after opening another hashtag', async ({ 
   await page.getByRole('button', { name: 'Fetch more results' }).click()
   await continuationRequest
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/hashtag/jazz')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/hashtag/jazz')
   const jazzTabs = page.getByRole('tablist', { name: 'jazz' })
   await expect(jazzTabs).toBeVisible()
   await jazzTabs.getByRole('tab', { name: 'Shorts' }).click()

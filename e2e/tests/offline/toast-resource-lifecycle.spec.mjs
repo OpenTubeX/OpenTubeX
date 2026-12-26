@@ -19,28 +19,13 @@ for (const dismissal of ['dismissed', 'expired']) {
       window.__dismissedToasts = []
       window.__dismissedToastStates = []
       window.__toastsWithoutState = 0
-      const findState = (vnode, element) => {
-        if (vnode?.component?.subTree?.el === element && vnode.component.props.toast?.componentProps) {
-          return vnode.component.props.toast.componentProps.toast
-        }
-        if (vnode?.component?.subTree) {
-          const state = findState(vnode.component.subTree, element)
-          if (state) return state
-        }
-        if (Array.isArray(vnode?.children)) {
-          for (const child of vnode.children) {
-            const state = findState(child, element)
-            if (state) return state
-          }
-        }
-      }
       new MutationObserver(records => {
         for (const node of records.flatMap(record => [...record.addedNodes])) {
           if (!(node instanceof Element)) continue
           for (const element of [node, ...node.querySelectorAll('[data-sonner-toast]')]) {
             if (!element.matches('[data-sonner-toast]')) continue
             window.__dismissedToasts.push(new WeakRef(element))
-            const state = findState(document.querySelector('#app').__vue_app__._container._vnode, element)
+            const state = window.$component(element)?.props.toast?.componentProps?.toast
             if (state) window.__dismissedToastStates.push(new WeakRef(state))
             else window.__toastsWithoutState++
           }

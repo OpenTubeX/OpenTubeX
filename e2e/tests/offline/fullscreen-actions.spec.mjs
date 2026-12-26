@@ -1,4 +1,4 @@
-import { test, expect, setPlayerFullscreen, setWindowSize, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { test, expect, setPlayerFullscreen, setWindowSize, openInterfaceCustomizer, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -53,16 +53,10 @@ test.describe('fullscreen actions at 125% scale', () => {
     })
     await dock.getByRole('button', { name: 'Comments', exact: true }).click()
     await expect(player.locator('.fullscreenCommentsOverlay.open')).toHaveCount(0)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateFullscreenActions', ['liveChat'])
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateFullscreenActions', ['liveChat']) })
     await expect(dock).toHaveCount(0)
     await expect(player).toHaveAttribute('data-action-dock-visible', 'false')
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateFullscreenActions', [])
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateFullscreenActions', []) })
     await expect(dock).toHaveCount(0)
     await setPlayerFullscreen(page, false)
     await expect(page.locator('.watchVideoInfo .shareButton')).toBeVisible()
@@ -86,26 +80,14 @@ test.describe('fullscreen actions at 125% scale', () => {
       await page.mouse.wheel(0, 10000)
       await expectAtContentEnd()
     }
-    const expectValidScroll = async () => {
-      await expect.poll(() => scroller.evaluate(element => {
-        const content = element.querySelector('.customizerEditor')
-        const contentEnd = content.getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(element).paddingBottom)
-        const viewportEnd = element.getBoundingClientRect().bottom
-        const maximum = Math.max(0, contentEnd - viewportEnd + element.scrollTop)
-        const tolerance = 2 / devicePixelRatio
-        const hasOverflow = maximum > tolerance
-        const thumbVisible = element.querySelector(':scope > .os-scrollbar-vertical').classList.contains('os-scrollbar-visible')
-        return element.scrollTop >= 0 && element.scrollTop <= maximum + tolerance && thumbVisible === hasOverflow
-      })).toBe(true)
-    }
     await scrollToBottom()
     await setWindowSize(app, page, { width: 900, height: 650 })
-    await expectValidScroll()
+    await expectOverlayScrollRange(scroller, '.customizerEditor')
     await setWindowSize(app, page, { width: 375, height: 600 })
     while (await rows.count()) {
       await scrollToBottom()
       await rows.last().getByRole('button', { name: /^Remove / }).click()
-      await expectValidScroll()
+      await expectOverlayScrollRange(scroller, '.customizerEditor')
     }
     await expect(page.getByText('No fullscreen actions selected', { exact: true })).toBeVisible()
   })

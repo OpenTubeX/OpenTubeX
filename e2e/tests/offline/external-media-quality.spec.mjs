@@ -1,9 +1,8 @@
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
-
-import { expect, repoRoot, sel, test } from '../../helpers/app.mjs'
+import { expect, test, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openPlayerOptions } from '../../helpers/player.mjs'
 import { mapExternalPlaybackMetadata } from '../../../src/ytDlpMetadata.js'
+import { mockPlaybackExtraction, playbackInfo } from '../../helpers/fake-yt-dlp.mjs'
+import { routeHlsSegments } from '../../helpers/media.mjs'
 
 /**
  * Plays an HLS stream with Twitch's qualities for Twitch media.
@@ -41,26 +40,14 @@ async function mockTwitchHls(app, page, segments = 1) {
 ${`#EXTINF:2,\n${segmentUrl}\n`.repeat(segments)}#EXT-X-ENDLIST
 `
   }))
-  const media = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-  const segmentStart = media.indexOf('moof') - 4
-  for (const [url, body] of [[initUrl, media.subarray(0, segmentStart)], [segmentUrl, media.subarray(segmentStart)]]) {
-    await page.route(url, route => route.fulfill({ contentType: 'video/mp4', body }))
-  }
-  await app.electronApp.evaluate(({ ipcMain }, info) => {
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => info)
-  }, {
+  await routeHlsSegments(page, 'https://quality.example.test/*.mp4')
+  await mockPlaybackExtraction(app, playbackInfo({
     title: 'Example quality test',
-    isLive: false,
     liveStatus: 'was_live',
     hlsManifestUrl: masterUrl,
-    formats: [],
     duration: 2 * segments,
-    storyboardVtt: null,
-    captions: [],
-    captionTranslations: [],
     externalMetadata: mapExternalPlaybackMetadata({})
-  })
+  }))
 }
 
 /**
@@ -83,8 +70,7 @@ for (const quality of ['1080', '480', 'auto']) {
 
     test('uses the configured default quality for Twitch playback', async ({ app, page }) => {
       await mockTwitchHls(app, page)
-      await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
       const player = page.locator(`${activeTab} .ftVideoPlayer`)
       await expect.poll(() => player.locator('video').evaluate(video => video.readyState)).toBeGreaterThanOrEqual(2)
       await expect.poll(() => playedQuality(player)).toEqual(quality === 'auto'
@@ -99,8 +85,7 @@ test.describe('external HLS that plays on its own with 1080 default quality', ()
 
   test('picking another quality keeps the position', async ({ app, page }) => {
     await mockTwitchHls(app, page, 3)
-    await page.locator(sel.searchInput).fill('https://www.twitch.tv/videos/123456789')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.twitch.tv/videos/123456789')
     const player = page.locator(`${activeTab} .ftVideoPlayer`)
     const video = player.locator('video')
     const buffered = () => video.evaluate(({ buffered }) => Array.from({ length: buffered.length }, (_, index) => [buffered.start(index), buffered.end(index)].map(Math.round)))

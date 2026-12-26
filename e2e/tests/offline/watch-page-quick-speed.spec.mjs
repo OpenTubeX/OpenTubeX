@@ -1,4 +1,4 @@
-import { sel, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { setWindowSize, test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, findWatchComponent, openMockedVideo, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_URL, dashDemoManifest, fulfillDashDemoRange } from '../../helpers/media.mjs'
@@ -116,10 +116,8 @@ test.describe('desktop quick playback speed bar', () => {
       const manifestUrl = 'https://media.test/pending-speed.mpd'
       const mediaUrl = 'https://media.test/pending-speed.webm'
       await page.route(mediaUrl, route => fulfillDashDemoRange(route))
-      let releaseManifest
-      const manifestReady = new Promise(resolve => { releaseManifest = resolve })
-      let manifestRequested
-      const requested = new Promise(resolve => { manifestRequested = resolve })
+      const { promise: manifestReady, resolve: releaseManifest } = Promise.withResolvers()
+      const { promise: requested, resolve: manifestRequested } = Promise.withResolvers()
       await page.route(manifestUrl, async route => {
         manifestRequested()
         await manifestReady
@@ -176,16 +174,14 @@ test.describe('desktop quick playback speed bar', () => {
 
   test('keeps quick speed selections made before the music video loads', async ({ app, page }) => {
     await mockMusicMediaType(app, page, 'MUSIC_VIDEO_TYPE_OMV')
-    let releaseMedia
-    const mediaReady = new Promise(resolve => { releaseMedia = resolve })
+    const { promise: mediaReady, resolve: releaseMedia } = Promise.withResolvers()
     await page.route(`${DEMO_MEDIA_URL}*`, async route => {
       await mediaReady
       await route.fallback()
     })
 
     try {
-      await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-      await page.locator(sel.searchInput).press('Enter')
+      await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
       const video = page.locator(`${activeTab} video`)
       const bar = page.locator(`${activeTab} .ft-quick-playback-rate-bar`)
       // Like openMockedVideo, allow for parsing the uncached player script.

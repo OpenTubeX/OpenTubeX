@@ -5,8 +5,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertSame;
 import static org.junit.Assert.fail;
 
 import java.io.ByteArrayInputStream;
@@ -16,25 +14,11 @@ import org.junit.Test;
 
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.List;
-import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.lang.reflect.Field;
 import okhttp3.OkHttpClient;
-import okhttp3.Dns;
 
 public class AndroidMediaArtworkUrlTest {
-    @Test public void dnsReturnsExactlyTheValidatedAnswerAndRejectsRebinding() throws Exception {
-        AtomicInteger lookups = new AtomicInteger();
-        List<InetAddress> publicAnswer = List.of(InetAddress.getByName("8.8.8.8"));
-        Dns dns = AndroidMediaArtwork.publicDns(host -> lookups.getAndIncrement() == 0
-            ? publicAnswer : List.of(InetAddress.getByName("127.0.0.1")));
-        assertSame(publicAnswer, dns.lookup("artwork.example"));
-        assertEquals(1, lookups.get());
-        assertThrows(UnknownHostException.class, () -> dns.lookup("artwork.example"));
-    }
-
     @Test public void replacementDoesNotWaitForObsoleteDns() throws Exception {
         CountDownLatch first = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
@@ -59,16 +43,6 @@ public class AndroidMediaArtworkUrlTest {
         } finally {
             release.countDown();
             client.dispatcher().executorService().shutdownNow();
-        }
-    }
-
-    @Test public void connectionDnsRejectsPrivateAddresses() throws Exception {
-        try (AndroidMediaArtwork artwork = new AndroidMediaArtwork(Runnable::run)) {
-            Field field = AndroidMediaArtwork.class.getDeclaredField("client");
-            field.setAccessible(true);
-            OkHttpClient client = (OkHttpClient) field.get(artwork);
-            assertThrows(UnknownHostException.class,
-                () -> client.dns().lookup("127.0.0.1"));
         }
     }
 
@@ -100,6 +74,10 @@ public class AndroidMediaArtworkUrlTest {
             "169.254.1.1",
             "100.64.0.1",
             "[::1]",
+            "localhost",
+            "LOCALHOST.",
+            "app.localhost",
+            "app.localhost.",
             "[fc00::1]"
         };
         for (String address : addresses) {

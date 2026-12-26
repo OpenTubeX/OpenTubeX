@@ -1,41 +1,28 @@
-import { chmod, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { test, expect, abortUnmockedRequest, choosePickerPaths, goTo, repoRoot, setWindowSize, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, abortUnmockedRequest, goTo, repoRoot, setWindowSize, waitForAppReady, keepAppClasses, setOnline } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
-import { DEMO_MEDIA_DURATION_SECONDS, DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
+import { DEMO_MEDIA_DURATION_SECONDS, DEMO_MEDIA_URL, routeDemoMedia, DEMO_MEDIA_PATH } from '../../helpers/media.mjs'
 import { IpcChannels } from '../../../src/constants.js'
 import { activeTab, openMockedVideo, openPlayerOptions, playWhenLoaded, revealScrollMiniControls, seekAsViewer } from '../../helpers/player.mjs'
+import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
+import { sendTouch, dragTouch } from '../../helpers/touch.mjs'
+import { finishedDownload, downloadedPlaylistSeed } from '../../helpers/downloads.mjs'
 
 const downloadSource = (id, videoId, filePath) => `downloadmedia://file/${id}/${videoId}?path=${encodeURIComponent(filePath)}`
-const mediaPath = path.join(repoRoot, 'e2e/fixtures/media/demo.webm')
 test.use({
   seed: {
     settings: { landingPage: 'history', enableDownloads: true },
-    downloads: [{
-      id: 1,
-      videoId: 'offline0001',
-      title: 'Offline download',
-      status: 'completed',
-      mode: 'video',
-      percent: 100,
-      destination: mediaPath,
-      destinations: [mediaPath],
-      files: [{ videoId: 'offline0001', path: mediaPath, extension: 'webm' }],
-    }],
+    downloads: [finishedDownload(1, 'offline0001', 'Offline download')],
   },
 })
 
 for (const restart of [false, true]) {
   test(`plays downloads offline ${restart ? 'after restarting the renderer' : 'after losing connectivity'}`, async ({ page }) => {
     await page.context().route(/^https?:/, route => route.abort('internetdisconnected'))
-    const disconnect = () => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
-    }
-    await page.context().addInitScript(disconnect)
-    await page.evaluate(disconnect)
+    await setOnline(page, false)
     if (restart) {
+      await page.context().addInitScript(() => Object.defineProperty(navigator, 'onLine', { get: () => false }))
       await page.reload()
       await waitForAppReady(page)
     }
@@ -64,16 +51,7 @@ test.describe('download with unreachable YouTube', () => {
   test.use({
     seed: {
       settings: { landingPage: 'history', enableDownloads: true, enableSubtitlesByDefault: true },
-      downloads: [{
-        id: 1,
-        videoId: 'jNQXAC9IVRw',
-        title: 'Offline download',
-        status: 'completed',
-        mode: 'video',
-        destination: mediaPath,
-        destinations: [mediaPath],
-        files: [{ videoId: 'jNQXAC9IVRw', path: mediaPath, extension: 'webm' }],
-      }],
+      downloads: [finishedDownload(1, 'jNQXAC9IVRw', 'Offline download')],
     },
   })
 
@@ -83,7 +61,7 @@ test.describe('download with unreachable YouTube', () => {
     await goTo(page, 'downloads')
     await page.getByRole('button', { name: 'Play download', exact: true }).click()
     const video = page.locator('video').first()
-    await expect(video).toHaveJSProperty('currentSrc', downloadSource(1, 'jNQXAC9IVRw', mediaPath))
+    await expect(video).toHaveJSProperty('currentSrc', downloadSource(1, 'jNQXAC9IVRw', DEMO_MEDIA_PATH))
     await expect.poll(() => video.evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)
     await video.evaluate(element => element.play())
     await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(0)
@@ -100,7 +78,7 @@ test.describe('download with unreachable YouTube', () => {
     await page.evaluate(() => window.dispatchEvent(new Event('online')))
     await expect(page.locator('.videoTitle:visible')).toHaveText('Me at the zoo')
     expect(await watchView.evaluate(view => view.playbackSourceKey)).toBe(sourceKey)
-    await expect(video).toHaveJSProperty('currentSrc', downloadSource(1, 'jNQXAC9IVRw', mediaPath))
+    await expect(video).toHaveJSProperty('currentSrc', downloadSource(1, 'jNQXAC9IVRw', DEMO_MEDIA_PATH))
     // The late metadata also brings the captions to the playing file, and
     // turns them on as the default subtitles setting asks.
     await expect.poll(textTrackCount).toBeGreaterThan(0)
@@ -112,16 +90,7 @@ test.describe('download of a video opened without it', () => {
   test.use({
     seed: {
       settings: { enableDownloads: true, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true },
-      downloads: [{
-        id: 1,
-        videoId: 'jNQXAC9IVRw',
-        title: 'Offline download',
-        status: 'completed',
-        mode: 'video',
-        destination: mediaPath,
-        destinations: [mediaPath],
-        files: [{ videoId: 'jNQXAC9IVRw', path: mediaPath, extension: 'webm' }],
-      }],
+      downloads: [finishedDownload(1, 'jNQXAC9IVRw', 'Offline download')],
     },
   })
 
@@ -163,13 +132,7 @@ test.describe('download of a section of a video', () => {
     seed: {
       settings: { enableDownloads: true, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true },
       downloads: [{
-        id: 1,
-        videoId: 'jNQXAC9IVRw',
-        title: 'Offline download',
-        status: 'completed',
-        mode: 'video',
-        destination: sectionPath,
-        destinations: [sectionPath],
+        ...finishedDownload(1, 'jNQXAC9IVRw', 'Offline download', sectionPath),
         files: [{ videoId: 'jNQXAC9IVRw', path: sectionPath, extension: 'webm', duration: 4 }],
         retryPayload: { videoId: 'jNQXAC9IVRw', endTime: '0:04' },
       }],
@@ -233,16 +196,7 @@ test.describe('download of a video removed after watching', () => {
         // Leaving the page closes the video, which a mini player would otherwise keep open
         keepPlayingOnNavigation: false,
       },
-      downloads: [{
-        id: 1,
-        videoId: 'jNQXAC9IVRw',
-        title: 'Offline download',
-        status: 'completed',
-        mode: 'video',
-        destination: mediaPath,
-        destinations: [mediaPath],
-        files: [{ videoId: 'jNQXAC9IVRw', path: mediaPath, extension: 'webm' }],
-      }],
+      downloads: [finishedDownload(1, 'jNQXAC9IVRw', 'Offline download')],
     },
   })
 
@@ -293,19 +247,19 @@ for (const mobile of [false, true]) {
       seed: {
         settings: { landingPage: 'history', enableDownloads: true, autoplayVideos: false, uiScale: mobile ? 95 : 100, iconPack: mobile ? 'remix' : 'material' },
         downloads: [
-          download(1, 'offline0001', 'Offline download', 'video', mediaPath,
-            [{ videoId: 'offline0001', path: mediaPath, extension: 'webm' }]),
+          download(1, 'offline0001', 'Offline download', 'video', DEMO_MEDIA_PATH,
+            [{ videoId: 'offline0001', path: DEMO_MEDIA_PATH, extension: 'webm' }]),
           download(2, 'offline0002', 'Downloaded audio', 'audio', audioPath,
             [{ videoId: 'offline0002', path: audioPath, extension: 'mp3' }]),
-          download(3, null, 'Downloaded playlist', 'video', mediaPath, [
-            { videoId: 'offline0003', title: 'Playlist video one', path: mediaPath, extension: 'webm' },
+          download(3, null, 'Downloaded playlist', 'video', DEMO_MEDIA_PATH, [
+            { videoId: 'offline0003', title: 'Playlist video one', path: DEMO_MEDIA_PATH, extension: 'webm' },
             { videoId: 'missing0001', title: 'Missing video', path: missingPath, extension: 'webm' },
-            { videoId: 'offline0004', title: 'Playlist video two', path: mediaPath, extension: 'webm' },
+            { videoId: 'offline0004', title: 'Playlist video two', path: DEMO_MEDIA_PATH, extension: 'webm' },
           ]),
           download(4, 'missing0002', 'Missing download', 'video', missingPath,
             [{ videoId: 'missing0002', path: missingPath, extension: 'webm' }]),
-          download(5, 'subtitle001', 'Subtitles only', 'subtitles', mediaPath,
-            [{ videoId: 'subtitle001', path: mediaPath, extension: 'vtt' }]),
+          download(5, 'subtitle001', 'Subtitles only', 'subtitles', DEMO_MEDIA_PATH,
+            [{ videoId: 'subtitle001', path: DEMO_MEDIA_PATH, extension: 'vtt' }]),
           download(6, 'offline0002', 'Second audio download', 'audio', audioPath,
             [{ videoId: 'offline0002', path: audioPath, extension: 'mp3' }]),
         ],
@@ -315,10 +269,7 @@ for (const mobile of [false, true]) {
     test('adds saved audio and available playlist videos to the queue and plays them offline', async ({ app, page }) => {
       if (mobile) await setWindowSize(app, page, { width: 480, height: 850 })
       await page.context().route(/^https?:/, route => route.abort('internetdisconnected'))
-      await page.evaluate(() => {
-        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-        window.dispatchEvent(new Event('offline'))
-      })
+      await setOnline(page, false)
       await expect(page.locator('.connectionStatus')).toHaveText('Offline')
       if (mobile) {
         await page.getByRole('button', { name: 'Quick settings', exact: true }).click()
@@ -357,7 +308,7 @@ for (const mobile of [false, true]) {
       await video.evaluate(element => element.dispatchEvent(new Event('ended')))
       await expect(page).toHaveURL(/#\/watch\/offline0003\?downloadId=3/)
       await expect.poll(() => video.evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)
-      await expect(video).toHaveAttribute('src', downloadSource(3, 'offline0003', mediaPath))
+      await expect(video).toHaveAttribute('src', downloadSource(3, 'offline0003', DEMO_MEDIA_PATH))
       await expect.poll(() => video.evaluate(element => !element.paused && element.currentTime > 0.1)).toBe(true)
       await expect(video).not.toHaveAttribute('autoplay')
       await video.evaluate(element => element.pause())
@@ -365,7 +316,7 @@ for (const mobile of [false, true]) {
       await queue.getByRole('link').filter({ hasText: 'Playlist video two' }).click()
       await expect(page).toHaveURL(/#\/watch\/offline0004\?downloadId=3/)
       await expect.poll(() => video.evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)
-      await expect(video).toHaveAttribute('src', downloadSource(3, 'offline0004', mediaPath))
+      await expect(video).toHaveAttribute('src', downloadSource(3, 'offline0004', DEMO_MEDIA_PATH))
       await expect(queue).toBeHidden()
     })
 
@@ -373,10 +324,7 @@ for (const mobile of [false, true]) {
     for (const sameDownload of mobile ? [] : [false, true]) {
       test(`starts a queued ${sameDownload ? 'duplicate' : 'copy'} of the current video from the beginning`, async ({ page }) => {
         await page.context().route(/^https?:/, route => route.abort('internetdisconnected'))
-        await page.evaluate(() => {
-          Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-          window.dispatchEvent(new Event('offline'))
-        })
+        await setOnline(page, false)
         await goTo(page, 'downloads')
         const row = title => page.locator('.downloadRow').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
         await row(sameDownload ? 'Downloaded audio' : 'Second audio download').getByRole('button', { name: 'Add to Queue', exact: true }).click()
@@ -433,37 +381,10 @@ for (const mobile of [false, true]) {
 }
 
 test.describe('playlist in the mini player', () => {
-  const playlistVideo = (videoId, title, index) => ({
-    videoId,
-    title,
-    author: 'Test Channel',
-    authorId: 'UC0000000000000000000000',
-    lengthSeconds: 60,
-    timeAdded: 1700000000000 - index,
-    playlistItemId: `item-${index}`,
-    type: 'video',
-  })
-  const download = (id, videoId, title) => ({
-    id,
-    videoId,
-    title,
-    status: 'completed',
-    mode: 'video',
-    destination: mediaPath,
-    destinations: [mediaPath],
-    files: [{ videoId, path: mediaPath, extension: 'webm' }],
-  })
   test.use({
     seed: {
       settings: { landingPage: 'history', enableDownloads: true, keepPlayingOnNavigation: true, defaultInterval: 0 },
-      playlists: [{
-        _id: 'downloaded-playlist',
-        playlistName: 'Downloaded playlist',
-        protected: false,
-        description: '',
-        videos: [playlistVideo('offline0001', 'Playlist video one', 0), playlistVideo('offline0002', 'Playlist video two', 1)],
-      }],
-      downloads: [download(1, 'offline0001', 'Playlist video one'), download(2, 'offline0002', 'Playlist video two')],
+      ...downloadedPlaylistSeed(),
     },
   })
 
@@ -541,17 +462,11 @@ test.describe('mobile downloaded audio mini player', () => {
       Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
       Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, get: () => 5 })
       window.dispatchEvent(new Event('offline'))
-      const app = document.querySelector('.app')
-      const mobile = () => {
-        if (!app.classList.contains('capacitorTabs')) app.classList.add('capacitorTabs')
-        if (!app.classList.contains('capacitorPhoneLayout')) app.classList.add('capacitorPhoneLayout')
-      }
-      new MutationObserver(mobile).observe(app, { attributeFilter: ['class'] })
-      mobile()
       const spacer = document.createElement('div')
       spacer.style.height = '2000px'
       document.querySelector('.app > .routerView').append(spacer)
     })
+    await keepAppClasses(page, 'capacitorTabs', 'capacitorPhoneLayout')
     await page.getByRole('button', { name: 'Quick settings', exact: true }).click()
     await page.getByRole('button', { name: 'Downloads', exact: true }).click()
     return title => page.locator('.downloadRow').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
@@ -628,11 +543,8 @@ test.describe('mobile downloaded audio mini player', () => {
     const bounds = await player.boundingBox()
     const start = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
     const session = await page.context().newCDPSession(page)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
-    for (const distance of [30, 60, 100, 160]) {
-      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y + distance }] })
-    }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await dragTouch(session, start, [30, 60, 100, 160])
+    await sendTouch(session, 'touchEnd')
     await expect(player).toHaveClass(/mobileMiniBar/)
     await expect(page).toHaveURL(/#\/subscriptions/)
     await settle()
@@ -718,22 +630,14 @@ test.describe('downloaded podcast episode', () => {
 
   /** Lets the episode stream, as yt-dlp finds the demo media at its address */
   async function streamEpisode(app, page) {
-    const executable = path.join(app.userDataDir, 'episode-yt-dlp.sh')
     const response = JSON.stringify({
       title: 'episode-1',
       webpage_url: EPISODE_URL,
       duration: 30,
       formats: [{ format_id: 'webm', url: DEMO_MEDIA_URL, protocol: 'https', ext: 'webm', vcodec: 'vp9', acodec: 'opus', width: 640, height: 360, tbr: 200 }]
     })
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-      `printf '%s\\n' '${response}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
     await routeDemoMedia(page)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-    await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+    await installFakeYtDlp(app, page, response)
   }
 
   async function playFromDownloads(page) {
@@ -869,7 +773,6 @@ test.describe('downloaded podcast episode', () => {
     })
 
     test('keeps the download of an episode that streams until its page is left, also when it completes meanwhile', async ({ app, page }) => {
-      test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
       const removed = await recordRemovals(app)
       await loadFeedOffline(page)
       await streamEpisode(app, page)

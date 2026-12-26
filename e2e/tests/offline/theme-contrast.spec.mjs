@@ -31,11 +31,13 @@ function tintedSelectionCombos() {
 const SWEEP_SETTINGS = { currentLocale: 'en-US', reducedMotion: 'on' }
 
 /**
- * Adds `showTheme()` to the page, which skips persistence and resolves once the
- * theme shows, so a sweep cannot measure the previous one.
+ * Adds two functions to the page. `showTheme()` skips persistence and resolves
+ * once the theme shows, so a sweep cannot measure the previous one. `paint()`
+ * composites colors, or pairs of a color and its opacity, over white like the
+ * renderer, so any color syntax resolves to sRGB bytes.
  * @param {import('@playwright/test').Page} page
  */
-function addShowTheme(page) {
+function addThemeTools(page) {
   return page.evaluate(() => {
     window.showTheme = async ({ theme, mutation, color }) => {
       window.$store.commit('setBaseTheme', theme)
@@ -45,6 +47,15 @@ function addShowTheme(page) {
       const deadline = performance.now() + 5000
       do await new Promise(resolve => setTimeout(resolve)); while (!shows() && performance.now() < deadline)
       if (!shows()) throw new Error(`${theme} does not show`)
+    }
+    const context = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })
+    window.paint = layers => {
+      for (const [color, alpha = 1] of ['#fff', ...layers].map(layer => [layer].flat())) {
+        context.globalAlpha = alpha
+        context.fillStyle = color
+        context.fillRect(0, 0, 1, 1)
+      }
+      return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
     }
   })
 }
@@ -149,7 +160,7 @@ test.describe('selected tab label contrast', () => {
     test.slow()
     const combos = tintedSelectionCombos()
 
-    await addShowTheme(page)
+    await addThemeTools(page)
     await goToSettingsSection(page, 'data')
     const tab = page.locator('.settingsWindow [data-settings-tab="data"]')
     await expect(tab).toHaveAttribute('aria-selected', 'true')
@@ -163,19 +174,6 @@ test.describe('selected tab label contrast', () => {
       if (state === 'hover') await tab.hover()
       else await page.mouse.move(0, 0)
       const results = await tab.evaluate(async (tab, combos) => {
-        const context = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })
-        // Composite the layers like the renderer, so any color syntax resolves to sRGB bytes.
-        const paint = layers => {
-          context.globalAlpha = 1
-          context.fillStyle = '#fff'
-          context.fillRect(0, 0, 1, 1)
-          for (const [color, alpha = 1] of layers) {
-            context.globalAlpha = alpha
-            context.fillStyle = color
-            context.fillRect(0, 0, 1, 1)
-          }
-          return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
-        }
         const ancestors = []
         for (let node = tab.parentElement; node; node = node.parentElement) ancestors.unshift(node)
         const results = []
@@ -184,12 +182,12 @@ test.describe('selected tab label contrast', () => {
           document.getAnimations().forEach(animation => animation.effect?.getComputedTiming().endTime !== Infinity && animation.finish())
           const highlight = getComputedStyle(tab, '::before')
           // The highlight sits below the tab's own hover fill.
-          const background = paint([
-            ...ancestors.map(node => [getComputedStyle(node).backgroundColor]),
+          const background = window.paint([
+            ...ancestors.map(node => getComputedStyle(node).backgroundColor),
             [highlight.backgroundColor, Number(highlight.opacity)],
-            [getComputedStyle(tab).backgroundColor],
+            getComputedStyle(tab).backgroundColor,
           ])
-          results.push({ theme, color, foreground: paint([[getComputedStyle(tab).color]]), background })
+          results.push({ theme, color, foreground: window.paint([getComputedStyle(tab).color]), background })
         }
         return results
       }, stateCombos)
@@ -204,7 +202,7 @@ test.describe('selected tab label contrast', () => {
   test('selected settings categories keep their title readable in every theme and accent', async ({ page }) => {
     test.slow()
     const combos = tintedSelectionCombos()
-    await addShowTheme(page)
+    await addThemeTools(page)
     await goToSettingsSection(page, 'theme')
     const category = page.locator('.settingsMenu .title.active')
     const failures = []
@@ -212,25 +210,14 @@ test.describe('selected tab label contrast', () => {
       if (state === 'hover') await category.hover()
       else await page.mouse.move(0, 0)
       const results = await category.evaluate(async (category, combos) => {
-        const context = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })
-        // Composite the layers like the renderer, so any color syntax resolves to sRGB bytes.
-        const paint = layers => {
-          context.fillStyle = '#fff'
-          context.fillRect(0, 0, 1, 1)
-          for (const color of layers) {
-            context.fillStyle = color
-            context.fillRect(0, 0, 1, 1)
-          }
-          return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
-        }
         const layers = []
         for (let node = category; node; node = node.parentElement) layers.unshift(node)
         const results = []
         for (const { theme, mutation, color } of combos) {
           await window.showTheme({ theme, mutation, color })
           document.getAnimations().forEach(animation => animation.effect?.getComputedTiming().endTime !== Infinity && animation.finish())
-          const background = paint(layers.map(node => getComputedStyle(node).backgroundColor))
-          results.push({ theme, color, part: 'titleText', foreground: paint([getComputedStyle(category.querySelector('.titleText')).color]), background })
+          const background = window.paint(layers.map(node => getComputedStyle(node).backgroundColor))
+          results.push({ theme, color, part: 'titleText', foreground: window.paint([getComputedStyle(category.querySelector('.titleText')).color]), background })
         }
         return results
       }, combos)
@@ -246,18 +233,6 @@ test.describe('selected tab label contrast', () => {
 /** Label, icon and composited background of a context menu item in each theme and accent. */
 function menuItemColors(item, combos) {
   return item.evaluate(async (item, combos) => {
-    const context = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })
-    // Composite the layers like the renderer, so any color syntax resolves to sRGB bytes.
-    const paint = layers => {
-      context.globalAlpha = 1
-      context.fillStyle = '#fff'
-      context.fillRect(0, 0, 1, 1)
-      for (const color of layers) {
-        context.fillStyle = color
-        context.fillRect(0, 0, 1, 1)
-      }
-      return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
-    }
     const results = []
     for (const { theme, mutation, color } of combos) {
       await window.showTheme({ theme, mutation, color })
@@ -270,9 +245,9 @@ function menuItemColors(item, combos) {
       results.push({
         theme,
         color,
-        foreground: paint([getComputedStyle(item).color]),
-        icon: paint([getComputedStyle(item.querySelector('.itemIcon')).color]),
-        background: paint(layers),
+        foreground: window.paint([getComputedStyle(item).color]),
+        icon: window.paint([getComputedStyle(item.querySelector('.itemIcon')).color]),
+        background: window.paint(layers),
       })
     }
     return results
@@ -283,7 +258,7 @@ test.describe('context menu item contrast', () => {
   test.use({ seed: { settings: SWEEP_SETTINGS } })
 
   async function openTabMenu(page) {
-    await addShowTheme(page)
+    await addThemeTools(page)
     const tab = page.locator('.tabBar .tab.active')
     const tabBox = await tab.boundingBox()
     await page.mouse.click(tabBox.x + 24, tabBox.y + tabBox.height / 2, { button: 'right' })
@@ -339,16 +314,8 @@ test.describe('hover surface contrast', () => {
 
   // Side navigation entries and pressed phone cards put the hover text color on the hover color.
   test('hover text stays readable on the hover color in every theme', async ({ page }) => {
-    await addShowTheme(page)
+    await addThemeTools(page)
     const results = await page.evaluate(async themes => {
-      const context = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })
-      const paint = color => {
-        context.fillStyle = '#fff'
-        context.fillRect(0, 0, 1, 1)
-        context.fillStyle = color
-        context.fillRect(0, 0, 1, 1)
-        return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
-      }
       const probe = document.createElement('span')
       probe.style.color = 'var(--side-nav-hover-text-color)'
       probe.style.backgroundColor = 'var(--side-nav-hover-color)'
@@ -357,7 +324,7 @@ test.describe('hover surface contrast', () => {
       for (const theme of themes) {
         await window.showTheme({ theme })
         const style = getComputedStyle(probe)
-        results.push({ theme, foreground: paint(style.color), background: paint(style.backgroundColor) })
+        results.push({ theme, foreground: window.paint([style.color]), background: window.paint([style.backgroundColor]) })
       }
       probe.remove()
       return results

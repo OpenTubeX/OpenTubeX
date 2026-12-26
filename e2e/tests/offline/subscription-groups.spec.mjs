@@ -1,4 +1,5 @@
-import { test, expect, expectProfileDropdownSettled, goTo, readDatastore, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, expectProfileDropdownSettled, goTo, readDatastore, setWindowSize, mainProfile, settleAnimations } from '../../helpers/app.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 const now = Date.now()
 const HOUR = 3_600_000
@@ -39,13 +40,7 @@ function cacheEntry({ id, name }, index) {
 function seed(settings = {}, subscriptions = CHANNELS) {
   return {
     settings: { fetchSubscriptionsAutomatically: false, ...settings },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: subscriptions.map(channel => ({ ...channel, thumbnail: '' }))
-    }],
+    profiles: [mainProfile(subscriptions.map(channel => ({ ...channel, thumbnail: '' })))],
     subscriptionCache: CHANNELS.map(cacheEntry)
   }
 }
@@ -151,9 +146,7 @@ test.describe('saving subscription groups', () => {
   test.use({ seed: seed() })
 
   test('keeps the editor open when the group cannot be saved', async ({ page }) => {
-    await page.evaluate(() => {
-      window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)]
-    })
+    await page.evaluate(() => { window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)] })
     await goTo(page, 'subscribedchannels')
     await page.getByRole('button', { name: 'New Group' }).click()
 
@@ -401,9 +394,7 @@ test.describe('editing subscription groups', () => {
   })
 
   test('keeps the editor open when the group cannot be deleted', async ({ page }) => {
-    await page.evaluate(() => {
-      window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)]
-    })
+    await page.evaluate(() => { window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)] })
     await goTo(page, 'subscribedchannels')
     await groups(page).getByRole('tab', { name: 'Music' }).click()
     await page.getByRole('button', { name: 'Edit Group' }).click()
@@ -420,9 +411,7 @@ test.describe('editing subscription groups', () => {
   })
 
   test('reports a group membership that cannot be saved', async ({ page }) => {
-    await page.evaluate(() => {
-      window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)]
-    })
+    await page.evaluate(() => { window.$store._actions.updateSubscriptionGroups = [() => Promise.resolve(false)] })
     await goTo(page, 'subscribedchannels')
     await page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle').click()
     await expectProfileDropdownSettled(page.locator('.profileDropdown'))
@@ -504,17 +493,17 @@ test.describe('editing subscription groups', () => {
     // Like the app's other bottom sheets, it closes when dragged down by its handle.
     await page.locator('.channel', { hasText: 'Beta Channel' }).locator('.profileDropdownToggle').click()
     // Measure the handle where the entrance animation leaves it.
-    await sheet.locator('.bottomSheet').evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(sheet.locator('.bottomSheet'))
     const handle = await sheet.locator('.bottomSheetHandle').boundingBox()
     const session = await page.context().newCDPSession(page)
     try {
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
       const point = { x: handle.x + handle.width / 2, y: handle.y + handle.height / 2 }
-      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+      await sendTouch(session, 'touchStart', point)
       for (let step = 1; step <= 5; step++) {
-        await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: point.x, y: point.y + step * 20 }] })
+        await sendTouch(session, 'touchMove', { x: point.x, y: point.y + step * 20 })
       }
-      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      await sendTouch(session, 'touchEnd')
     } finally {
       await session.detach()
     }
@@ -568,10 +557,7 @@ test.describe('managing channels in the list view', () => {
     await expect(confirmation).toContainText("1 of them isn't shown with the current search, filter or group.")
     await confirmation.getByRole('button', { name: 'Unsubscribe' }).click()
 
-    await expect.poll(() => {
-      const records = readDatastore(app.userDataDir, 'profiles').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-      return records.filter(record => record._id === 'allChannels').at(-1).subscriptions.map(channel => channel.id)
-    }).toEqual([BETA])
+    await expect.poll(() => readDatastore(app.userDataDir, 'profiles').find(record => record._id === 'allChannels').subscriptions.map(channel => channel.id)).toEqual([BETA])
     await expect(page.getByRole('toolbar')).toHaveCount(0)
   })
 })

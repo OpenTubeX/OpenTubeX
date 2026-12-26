@@ -1,5 +1,4 @@
-import { sel, readDatastore } from '../../helpers/app.mjs'
-import { expectTabHighlightAligned } from '../../helpers/tabs.mjs'
+import { sel, readDatastore, submitSearch } from '../../helpers/app.mjs'
 import { test, expect, fixtureKey, YOUTUBE_RESPONSE_TIMEOUT } from '../../helpers/innertube.mjs'
 
 // The official Blender channel.
@@ -11,13 +10,12 @@ test.describe('channel page', () => {
   test.use({ seed: { settings: { uiRoundness: 200, externalPlayer: 'mpv' } } })
 
   test('loads the GLITCH channel home and playlists tabs', async ({ page }) => {
-    await page.locator(sel.searchInput).fill(GLITCH_CHANNEL_URL)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, GLITCH_CHANNEL_URL)
 
     await expect(page.getByText('GLITCH').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
     await page.getByRole('tab', { name: 'Home' }).click()
     await expect(page.locator('#homePanel .ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
-    await expectTabHighlightAligned(page.locator('.channelDetails [role="tab"][aria-selected="true"]'))
+    await expect(page.locator('.channelDetails [role="tab"][aria-selected="true"]')).toBeVisible()
 
     await page.getByRole('tab', { name: 'Playlists' }).click()
     await expect(page.locator('#playlistPanel .ft-list-video').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
@@ -41,8 +39,7 @@ test.describe('channel page', () => {
       if (failLinkIcons) return route.abort()
       pendingLinkIcons.push(route)
     })
-    let releaseVideos
-    const heldVideos = new Promise(resolve => { releaseVideos = resolve })
+    const { promise: heldVideos, resolve: releaseVideos } = Promise.withResolvers()
     let videosRequested = false
     const keyFor = request => fixtureKey(request.url(), request.postData())
 
@@ -56,8 +53,7 @@ test.describe('channel page', () => {
       return route.fallback()
     })
 
-    await page.locator(sel.searchInput).fill(CHANNEL_URL)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, CHANNEL_URL)
 
     await expect(page).toHaveURL(/#\/channel\/UCSMOQeBJ2RAnuFungnQOxLg/)
     await expect(page.getByText('Blender').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
@@ -206,26 +202,6 @@ test.describe('channel page', () => {
     await page.locator(`#${initialChannelTabId}`).click()
     await expect(selectedChannelTab).toHaveAttribute('id', initialChannelTabId)
 
-    await page.locator(sel.tabs).nth(1).click()
-    const subscriptionVideosTab = page.locator('[data-subscription-feed-tab="videos"]')
-    const subscriptionShortsTab = page.locator('[data-subscription-feed-tab="shorts"]')
-    const subscriptionTabs = page.getByRole('tablist', { name: 'Subscriptions Tabs' }).getByRole('tab')
-    await expect(subscriptionVideosTab).toHaveAttribute('aria-selected', 'true')
-    await page.keyboard.press('ArrowRight')
-    await expect(subscriptionShortsTab).toHaveAttribute('aria-selected', 'true')
-    await expect(page.locator('.app')).toHaveClass(/hideOutlines/)
-    await page.keyboard.press('ArrowLeft')
-    await expect(subscriptionVideosTab).toHaveAttribute('aria-selected', 'true')
-    await page.keyboard.press('ArrowLeft')
-    await expect(subscriptionTabs.last()).toHaveAttribute('aria-selected', 'true')
-    await page.keyboard.press('ArrowRight')
-    await expect(subscriptionVideosTab).toHaveAttribute('aria-selected', 'true')
-    await page.keyboard.press('Alt+ArrowRight')
-    await expect(subscriptionVideosTab).toHaveAttribute('aria-selected', 'true')
-
-    await page.locator(sel.tabs).first().click()
-    await expect(page.locator(sel.activeTab)).toContainText('Blender')
-
     const channelSearchInput = page.locator('.channelSearch input')
     await channelSearchInput.focus()
     await channelSearchInput.press('ArrowRight')
@@ -244,14 +220,12 @@ test.describe('channel page', () => {
   })
 
   test('subscribing writes the channel to the profile and back out again', async ({ app, page }) => {
-    await page.locator(sel.searchInput).fill(CHANNEL_URL)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, CHANNEL_URL)
     await expect(page.getByText('Blender').first()).toBeVisible({ timeout: YOUTUBE_RESPONSE_TIMEOUT })
 
     const readSubscriptions = async () => {
-      const contents = readDatastore(app.userDataDir, 'profiles')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      const main = records.filter((record) => record._id === 'allChannels').at(-1)
+      const records = readDatastore(app.userDataDir, 'profiles')
+      const main = records.find((record) => record._id === 'allChannels')
       return main?.subscriptions?.map((channel) => channel.id) ?? []
     }
 

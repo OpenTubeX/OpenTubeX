@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { test, expect, goTo, goToSettingsSection, openPlaylistMenuItem, readDatastore } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, openPlaylistMenuItem, readDatastore, setWindowSize } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const playlistId = 'custom-thumbnail-playlist'
@@ -107,8 +107,8 @@ test('selects, replaces and restores a thumbnail across restarts', async ({ app,
   await routeThumbnails(page)
   await goTo(page, 'userplaylists')
   await expect(cardImage(page)).toHaveAttribute('src', /\/vi\/ccccccccccc\/maxresdefault.jpg/)
-  const records = (readDatastore(app.userDataDir, 'playlists')).trim().split('\n').filter(Boolean).map(JSON.parse)
-  expect(records.filter(record => record._id === playlistId).at(-1).customThumbnail).toBe('')
+  const records = readDatastore(app.userDataDir, 'playlists')
+  expect(records.find(record => record._id === playlistId).customThumbnail).toBe('')
 })
 
 for (const entry of ['playlist header', 'playlist card']) {
@@ -198,8 +198,7 @@ test('playlist imports restore thumbnails for existing and new playlists', async
   // The export below must contain the saved thumbnail.
   await expect.poll(() => page.evaluate(id => window.$store.getters.getPlaylist(id).customThumbnail, playlistId)).toBe(custom)
   await page.evaluate(() => {
-    const store = window.$store
-    const playlist = store.getters.getPlaylist('custom-thumbnail-playlist')
+    const playlist = window.$store.getters.getPlaylist('custom-thumbnail-playlist')
     window.__thumbnailImport = JSON.stringify(playlist) + '\n' + JSON.stringify({ ...playlist, _id: 'imported-thumbnail', playlistName: 'Imported thumbnail' })
     window.showOpenFilePicker = async () => [{
       getFile: async () => new File([window.__thumbnailImport], 'playlists.db', { type: 'application/x-freetube-db' }),
@@ -209,8 +208,7 @@ test('playlist imports restore thumbnails for existing and new playlists', async
   const dataSection = await goToSettingsSection(page, 'data')
   await dataSection.getByRole('button', { name: /^Import playlists$/i }).click()
   await expect.poll(() => page.evaluate(() => {
-    const store = window.$store
-    return ['custom-thumbnail-playlist', 'imported-thumbnail'].map(id => store.getters.getPlaylist(id)?.customThumbnail)
+    return ['custom-thumbnail-playlist', 'imported-thumbnail'].map(id => window.$store.getters.getPlaylist(id)?.customThumbnail)
   })).toEqual([custom, custom])
   await goTo(page, 'userplaylists')
   await expect(cardImage(page)).toHaveAttribute('src', custom)
@@ -264,12 +262,7 @@ test('thumbnail controls fit list and grid layouts', { tag: '@scale' }, async ({
     await dispatch(page, 'updatePlaylistViewType', view)
     for (const width of [1440, 700, 375]) {
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-      await app.electronApp.evaluate(({ BrowserWindow }, { width, uiScale }) => {
-        const window = BrowserWindow.getAllWindows()[0]
-        window.setMinimumSize(0, 0)
-        window.setContentSize(Math.round(width * uiScale / 100), Math.round(900 * uiScale / 100))
-      }, { width, uiScale })
-      await expect.poll(() => page.evaluate(width => Math.abs(innerWidth - width), width)).toBeLessThanOrEqual(1)
+      await setWindowSize(app, page, { width, height: 900 }, uiScale)
       await expect(preview(page)).toBeVisible()
       await picker(page).getByRole('button', { name: 'Restore default thumbnail' }).scrollIntoViewIfNeeded()
       const overflow = await picker(page).evaluate(element => {

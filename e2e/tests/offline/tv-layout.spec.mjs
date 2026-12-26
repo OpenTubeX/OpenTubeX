@@ -1,4 +1,4 @@
-import { expect, getViewport, goTo, goToSettingsSection, setWindowSize, test } from '../../helpers/app.mjs'
+import { expect, getViewport, goTo, goToSettingsSection, setWindowSize, test, mainProfile } from '../../helpers/app.mjs'
 import { activeTab, expectDockedToBottomRight, findWatchComponent, waitForPlayback } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry } from '../../helpers/watch.mjs'
@@ -472,13 +472,7 @@ test.describe('with a blocked video in the feed', () => {
         forbiddenTitles: JSON.stringify(['Blocked']),
         blockedItemsMode: 'blur',
       },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: channelId, name: 'Channel A', thumbnail: '' }],
-      }],
+      profiles: [mainProfile([{ id: channelId, name: 'Channel A', thumbnail: '' }])],
       subscriptionCache: [{
         _id: channelId,
         videos: [video('tvcover0001', 'First video', 1000), video('tvcover0002', 'Blocked video', 2000), video('tvcover0003', 'Third video', 3000)],

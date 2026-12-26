@@ -464,14 +464,7 @@ async function openPhone(page, camera) {
       for (const property of ['--tab-bar-height', '--tabs-height']) element.style.setProperty(property, '0px')
     }
     // The desktop app leaves out the button for the tabs.
-    const enable = vnode => {
-      if (!vnode || typeof vnode !== 'object') return
-      const { component } = vnode
-      if (component?.type.__name === 'CapacitorPhoneTabSwitcher') component.props.enabled = true
-      if (component) enable(component.subTree)
-      if (Array.isArray(vnode.children)) vnode.children.forEach(enable)
-    }
-    enable(document.querySelector('#app')._vnode)
+    window.$component('CapacitorPhoneTabSwitcher').props.enabled = true
   })
   await goTo(page, 'subscriptions')
 }

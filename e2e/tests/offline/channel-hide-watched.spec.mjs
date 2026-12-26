@@ -1,4 +1,5 @@
 import { test, expect, scrollPageToEnd, expectPageScrollWithinRenderedRange } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const OTHER_CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
@@ -83,18 +84,7 @@ test.beforeEach(async ({ page }) => {
             videos: channelVideos(channelId),
             continuation: null
           }
-        : {
-            author: 'Channel',
-            authorId: channelId,
-            authorThumbnails: [],
-            authorBanners: [],
-            description: '',
-            subCount: 0,
-            totalViews: 0,
-            joined: 0,
-            tabs: ['videos'],
-            relatedChannels: []
-          }
+        : invidiousChannel({ authorId: channelId })
     })
   })
 })

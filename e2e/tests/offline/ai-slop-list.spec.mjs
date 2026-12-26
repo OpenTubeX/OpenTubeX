@@ -1,4 +1,4 @@
-import { test, expect, goToSettingsSection, sel } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, submitSearch } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const LIST_URL = 'https://raw.githubusercontent.com/Override92/AiSList/main/AiSList/'
@@ -148,8 +148,7 @@ test('hides blocklisted channels and labels warnlisted channels in search result
   expect(listRequests).toHaveLength(2)
   await page.keyboard.press('Escape')
 
-  await page.locator(sel.searchInput).fill('ai slop')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'ai slop')
 
   const results = page.locator('.ft-list-video')
   await expect(results.filter({ hasText: 'Handmade pottery tutorial' })).toBeVisible()

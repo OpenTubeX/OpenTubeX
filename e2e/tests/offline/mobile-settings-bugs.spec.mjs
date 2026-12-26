@@ -1,4 +1,5 @@
 import { test, expect, goToSettingsSection } from '../../helpers/app.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 test('help icons open a dialog on touch screens instead of a stuck tooltip', async ({ page }) => {
   const session = await page.context().newCDPSession(page)
@@ -14,8 +15,8 @@ test('help icons open a dialog on touch screens instead of a stuck tooltip', asy
   const tap = async (locator) => {
     const bounds = await locator.boundingBox()
     const touchPoint = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2, id: 0 }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [touchPoint] })
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchStart', touchPoint)
+    await sendTouch(session, 'touchEnd')
   }
   await tap(help)
 

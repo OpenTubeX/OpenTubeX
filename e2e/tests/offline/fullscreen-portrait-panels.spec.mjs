@@ -1,6 +1,6 @@
 import { test, expect, expectScrollAtRenderedEnd, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, openVideoAtSize } from '../../helpers/watch.mjs'
 
 test.use({
   seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } }
@@ -76,9 +76,7 @@ test('portrait fullscreen docks use bottom panels and return to side docks in la
 })
 
 test('short portrait fullscreen keeps panel actions reachable', { tag: '@scale' }, async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 340, height: 380 })
+  await openVideoAtSize(app, page, { width: 340, height: 380 })
   await setPlayerFullscreen(page, true)
   const player = page.locator('.ftVideoPlayer')
   await player.evaluate(element => element.style.setProperty('--safe-area-inset-bottom', '24px'))

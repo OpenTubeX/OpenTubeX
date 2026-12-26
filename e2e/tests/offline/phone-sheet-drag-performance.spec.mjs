@@ -1,4 +1,4 @@
-import { test, expect, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, settleAnimations } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
@@ -28,7 +28,7 @@ async function openCommentsSheet(app, page) {
   await watch.evaluate(vm => vm.openPhonePanel('comments'))
   const sheet = page.locator('.dockedSheet[open]')
   await expect(sheet.locator('.comment').first()).toBeVisible()
-  const settled = () => sheet.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+  const settled = () => settleAnimations(sheet)
   await settled()
   return { video, sheet, settled }
 }

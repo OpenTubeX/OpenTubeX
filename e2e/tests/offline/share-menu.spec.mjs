@@ -1,6 +1,6 @@
-import { test, expect, setWindowSize } from '../../helpers/app.mjs'
-import { activeTab, openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { test, expect } from '../../helpers/app.mjs'
+import { activeTab } from '../../helpers/player.mjs'
+import { openVideoAtSize } from '../../helpers/watch.mjs'
 
 test.use({
   seed: {
@@ -15,9 +15,7 @@ test.use({
 })
 
 test('compact share dialog moves focus through its rows and wraps long labels inside the dialog', { tag: '@scale' }, async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 760 })
+  await openVideoAtSize(app, page, { width: 480, height: 760 })
   await page.locator(`${activeTab} .watchVideoInfo .shareButton .iconButton`).visible().click()
   const dialog = page.locator('.prompt .promptCard')
   const actions = dialog.locator('.linkAction')

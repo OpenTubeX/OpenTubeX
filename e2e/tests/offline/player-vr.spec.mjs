@@ -1,6 +1,8 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_URL, demoPlayerResponse } from '../../helpers/media.mjs'
+import { invidiousVideo } from '../../helpers/invidious.mjs'
+import { playbackInfo, PROGRESSIVE_FORMAT, mockPlaybackExtraction, playbackExtractions } from '../../helpers/fake-yt-dlp.mjs'
 
 test.use({
   seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } },
@@ -8,43 +10,37 @@ test.use({
 })
 
 async function mockVrYtDlpInfo(app, initialHls = true, panoramicHls = true) {
-  await app.electronApp.evaluate(({ ipcMain }, { mediaUrl, initialHls, panoramicHls }) => {
-    globalThis.__vrAttempts = []
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => {
-      const retry = globalThis.__vrAttempts.length > 0
-      globalThis.__vrAttempts.push(globalThis.__vrAttempts.length)
-      return {
-        isLive: false,
-        liveStatus: 'not_live',
-        hlsManifestUrl: panoramicHls && (initialHls || retry) ? 'https://vr.example.test/master.m3u8' : null,
-        formats: [{
-          formatId: '18',
-          url: `${mediaUrl}&expire=4102444800`,
-          protocol: 'https',
-          ext: 'webm',
-          vcodec: 'vp9',
-          acodec: 'opus',
-          width: 640,
-          height: 360,
-          fps: 30,
-          bitrate: 500_000,
-          audioSampleRate: 44_100,
-          audioChannels: 2,
-          language: null,
-          formatNote: '360s, mesh',
-          dynamicRange: 'SDR',
-          availableAt: null
-        }],
-        duration: 30,
-        storyboardVtt: null,
-        captions: [],
-        captionTranslations: [],
-        title: '360 video',
-        version: 'test'
-      }
-    })
-  }, { mediaUrl: DEMO_MEDIA_URL, initialHls, panoramicHls })
+  const info = hls => playbackInfo({
+    title: '360 video',
+    hlsManifestUrl: panoramicHls && hls ? 'https://vr.example.test/master.m3u8' : null,
+    formats: [{ ...PROGRESSIVE_FORMAT, formatNote: '360s, mesh' }],
+    duration: 30
+  })
+  await mockPlaybackExtraction(app, info(initialHls), info(true))
+}
+
+async function openWatchPage(page) {
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
+  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+  await page.locator('.videoLayout').waitFor()
+  return watchViewHandle(page)
+}
+
+/**
+ * Answers the first manifest request, with which yt-dlp probes the manifest,
+ * and holds the player's until the returned deferred resolves. The empty
+ * manifest would fail the player and switch to the built-in engine, which
+ * drops the panorama.
+ * @param {import('@playwright/test').Page} page
+ */
+async function holdPlayerManifest(page) {
+  const held = Promise.withResolvers()
+  let requests = 0
+  await page.route('https://vr.example.test/master.m3u8', async route => {
+    if (++requests > 1) await held.promise
+    return route.fulfill({ contentType: 'application/x-mpegURL', body: '#EXTM3U\n' })
+  })
+  return held
 }
 
 for (const rejectedHls of [false, true]) {
@@ -54,11 +50,7 @@ for (const rejectedHls of [false, true]) {
     await mockVrYtDlpInfo(app, true, rejectedHls)
     await page.evaluate(() => window.$store
       .dispatch('updateVideoPlaybackEngine', 'yt-dlp'))
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
-    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-    await page.locator('.videoLayout').waitFor()
-    const watch = await watchViewHandle(page)
+    const watch = await openWatchPage(page)
     await expect.poll(() => watch.evaluate(view => ({
       engine: view.activePlaybackEngine,
       projection: view.vrProjection,
@@ -67,35 +59,22 @@ for (const rejectedHls of [false, true]) {
       error: view.errorMessage,
     }))).toEqual({ engine: 'yt-dlp', projection: 'MESH', format: 'legacy', manifest: null, error: null })
     await expect.poll(() => page.locator('.ftVideoPlayer video').first().evaluate(video => video.currentTime)).toBeGreaterThan(0)
-    expect(await app.electronApp.evaluate(() => globalThis.__vrAttempts)).toEqual([0, 1])
+    expect(await playbackExtractions(app)).toHaveLength(2)
   })
 }
 
 test('yt-dlp retries panoramic extraction when backend projection metadata is absent', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  let manifestRequests = 0
-  let releaseManifest
-  await page.route('https://vr.example.test/master.m3u8', route => {
-    if (++manifestRequests > 1) {
-      return new Promise(resolve => {
-        releaseManifest = () => resolve(route.fulfill({ contentType: 'application/x-mpegURL', body: '#EXTM3U\n' }))
-      })
-    }
-    return route.fulfill({ contentType: 'application/x-mpegURL', body: '#EXTM3U\n' })
-  })
+  const playerManifest = await holdPlayerManifest(page)
   await page.evaluate(() => window.$store
     .dispatch('updateVideoPlaybackEngine', 'yt-dlp'))
   await mockVrYtDlpInfo(app, false)
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await page.locator('.videoLayout').waitFor()
-  const watch = await watchViewHandle(page)
+  const watch = await openWatchPage(page)
   await expect.poll(() => watch.evaluate(view => view.vrProjection)).toBe('EQUIRECTANGULAR')
   await expect(page.locator('.ftVideoPlayer .vrCanvas')).toBeVisible()
-  expect(await app.electronApp.evaluate(() => globalThis.__vrAttempts)).toEqual([0, 1])
+  expect(await playbackExtractions(app)).toHaveLength(2)
   await expect.poll(() => page.locator('.ftVideoPlayer video').first().evaluate(element => element.ui.getControls().isPlayingVR())).toBe(true)
-  releaseManifest?.()
+  playerManifest.resolve()
 })
 
 for (const suppliedHls of ['valid', 'missing', 'rejected', 'failed-child']) {
@@ -108,10 +87,8 @@ for (const suppliedHls of ['valid', 'missing', 'rejected', 'failed-child']) {
       ? '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=500000,RESOLUTION=640x360,CODECS="avc1.42E01E,mp4a.40.2"\nhttps://vr.example.test/child.m3u8\n'
       : '#EXTM3U\n'
     let releaseManifest
-    let releaseLookup
-    const lookupGate = new Promise(resolve => { releaseLookup = resolve })
-    let releaseProbe
-    const probeGate = new Promise(resolve => { releaseProbe = resolve })
+    const { promise: lookupGate, resolve: releaseLookup } = Promise.withResolvers()
+    const { promise: probeGate, resolve: releaseProbe } = Promise.withResolvers()
     await page.route('https://vr.example.test/**', async route => {
       if (route.request().url().includes('/child.m3u8')) {
         childRequests++
@@ -145,16 +122,8 @@ for (const suppliedHls of ['valid', 'missing', 'rejected', 'failed-child']) {
     })
     await page.evaluate(() => window.$store
       .dispatch('updatePlaybackEngineFallback', false))
-    await app.electronApp.evaluate(({ ipcMain }) => {
-      globalThis.__builtinVrExtractions = 0
-      ipcMain.removeHandler('yt-dlp-get-playback-info')
-      ipcMain.handle('yt-dlp-get-playback-info', () => { globalThis.__builtinVrExtractions++; return { error: 'Unexpected extraction' } })
-    })
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
-    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-    await page.locator('.videoLayout').waitFor()
-    const watch = await watchViewHandle(page)
+    await mockPlaybackExtraction(app, { error: 'Unexpected extraction' })
+    const watch = await openWatchPage(page)
     try {
       await expect.poll(() => watch.evaluate(view => ({ loading: view.isLoading, pending: view.vrStreamsPending })))
         .toEqual({ loading: false, pending: true })
@@ -178,7 +147,7 @@ for (const suppliedHls of ['valid', 'missing', 'rejected', 'failed-child']) {
         .toEqual({ format: 'legacy', error: null })
       await expect.poll(() => page.locator('.ftVideoPlayer video').first().evaluate(video => video.currentTime)).toBeGreaterThan(0)
       expect(childRequests).toBeGreaterThan(0)
-      expect(await app.electronApp.evaluate(() => globalThis.__builtinVrExtractions)).toBe(0)
+      expect(await playbackExtractions(app)).toEqual([])
       return
     }
     await expect.poll(() => watch.evaluate(view => ({
@@ -189,7 +158,7 @@ for (const suppliedHls of ['valid', 'missing', 'rejected', 'failed-child']) {
     }))).toEqual({ loading: false, engine: 'built-in', projection: 'EQUIRECTANGULAR', manifest: 'https://vr.example.test/master.m3u8' })
     await expect(page.locator('.ftVideoPlayer .vrCanvas')).toBeVisible()
     await expect.poll(() => page.locator('.ftVideoPlayer video').first().evaluate(element => element.ui.getControls().isPlayingVR())).toBe(true)
-    expect(await app.electronApp.evaluate(() => globalThis.__builtinVrExtractions)).toBe(0)
+    expect(await playbackExtractions(app)).toEqual([])
     expect(vrRequests).toBe(suppliedHls === 'valid' ? 0 : 1)
     releaseManifest?.()
   })
@@ -205,41 +174,20 @@ test('disabled playback-engine fallback keeps a YouTube mesh video on built-in p
   })
   await page.evaluate(() => window.$store
     .dispatch('updatePlaybackEngineFallback', false))
-  await app.electronApp.evaluate(({ ipcMain }) => {
-    globalThis.__disabledVrExtractions = 0
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => { globalThis.__disabledVrExtractions++; return { error: 'Unexpected extraction' } })
-  })
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await page.locator('.videoLayout').waitFor()
-  const watch = await watchViewHandle(page)
+  await mockPlaybackExtraction(app, { error: 'Unexpected extraction' })
+  const watch = await openWatchPage(page)
   await expect.poll(() => watch.evaluate(view => ({
     loading: view.isLoading,
     projection: view.vrProjection,
     engine: view.activePlaybackEngine,
     fallback: view.playbackEngineFallbackTarget
   }))).toEqual({ loading: false, projection: 'MESH', engine: 'built-in', fallback: null })
-  expect(await app.electronApp.evaluate(() => globalThis.__disabledVrExtractions)).toBe(0)
+  expect(await playbackExtractions(app)).toEqual([])
 })
 
 test('uses panoramic HLS for a YouTube mesh video', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  let manifestRequests = 0
-  let releaseManifest
-  await page.route('https://vr.example.test/master.m3u8', async route => {
-    manifestRequests++
-    if (manifestRequests > 1) {
-      return new Promise(resolve => {
-        releaseManifest = () => resolve(route.fulfill({
-          contentType: 'application/x-mpegURL',
-          body: '#EXTM3U\n'
-        }))
-      })
-    }
-    return route.fulfill({ contentType: 'application/x-mpegURL', body: '#EXTM3U\n' })
-  })
+  const playerManifest = await holdPlayerManifest(page)
   await page.route(/\/youtubei\/v1\/player(?:\?|$)/, route => {
     const videoId = JSON.parse(route.request().postData() ?? '{}').videoId ?? 'jNQXAC9IVRw'
     const response = demoPlayerResponse(videoId)
@@ -272,11 +220,7 @@ test('uses panoramic HLS for a YouTube mesh video', async ({ app, page }) => {
   })
   await mockVrYtDlpInfo(app)
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await page.locator('.videoLayout').waitFor()
-  const watch = await watchViewHandle(page)
+  const watch = await openWatchPage(page)
   await expect.poll(() => watch.evaluate(view => ({
     activePlaybackEngine: view.activePlaybackEngine,
     activeFormat: view.activeFormat,
@@ -357,67 +301,31 @@ test('uses panoramic HLS for a YouTube mesh video', async ({ app, page }) => {
   await page.mouse.up()
   expect(await page.evaluate(() => ({ play: window.__vrPlayCalls, pause: window.__vrPauseCalls })))
     .toEqual({ play: 1, pause: 1 })
-  releaseManifest?.()
+  playerManifest.resolve()
 })
 
 for (const mode of ['yt-dlp', 'built-in', 'proxy', 'failed-child']) {
   test(`uses panoramic HLS for an Invidious mesh video (${mode})`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    let releaseManifest
-    let panoramaRequests = 0
-    await page.route('https://vr.example.test/master.m3u8', route => {
-      // yt-dlp probes the manifest before the player loads it. The empty
-      // manifest would fail the player and switch to the built-in engine, which
-      // drops the panorama, so keep the player's request pending.
-      if (++panoramaRequests > 1) {
-        return new Promise(resolve => {
-          releaseManifest = () => resolve(route.fulfill({ contentType: 'application/x-mpegURL', body: '#EXTM3U\n' }))
-        })
-      }
-      return route.fulfill({ contentType: 'application/x-mpegURL', body: '#EXTM3U\n' })
-    })
+    const playerManifest = await holdPlayerManifest(page)
     const hlsRequests = []
     let childRequests = 0
     const manifestBody = mode === 'failed-child'
       ? '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=500000,RESOLUTION=640x320,CODECS="avc1.42E01E,mp4a.40.2"\nhttps://invidious.test/api/manifest/hls/child.m3u8\n'
       : '#EXTM3U\n'
-    await page.route('https://invidious.test/api/manifest/hls/**', route => {
+    await page.route('https://invidious.test/api/manifest/hls/**', async route => {
       if (route.request().url().endsWith('/child.m3u8')) {
         childRequests++
         return route.fulfill({ status: 404, body: 'Missing child playlist' })
       }
       hlsRequests.push(route.request().url())
-      if (hlsRequests.length > 1 && mode !== 'failed-child') {
-        return new Promise(resolve => {
-          releaseManifest = () => resolve(route.fulfill({ contentType: 'application/x-mpegURL', body: '#EXTM3U\n' }))
-        })
-      }
+      if (hlsRequests.length > 1 && mode !== 'failed-child') await playerManifest.promise
       return route.fulfill({ contentType: 'application/x-mpegURL', body: manifestBody })
     })
     await page.route('https://invidious.test/api/v1/videos/**', route => route.fulfill({
-      json: {
+      json: invidiousVideo({
         title: 'Invidious 360 video',
         hlsUrl: mode === 'yt-dlp' ? undefined : 'https://invidious.test/api/manifest/hls/id/jNQXAC9IVRw',
-        viewCount: 1,
-        paid: false,
-        subCountText: '1',
-        likeCount: 1,
-        dislikeCount: 0,
-        genre: 'Entertainment',
-        keywords: [],
-        author: 'Test Channel',
-        authorId: 'UC-test-channel-id',
-        authorThumbnails: [],
-        description: '',
-        descriptionHtml: '',
-        published: 1_700_000_000,
-        recommendedVideos: [],
-        liveNow: false,
-        premiereTimestamp: 0,
-        isFamilyFriendly: true,
-        isPostLiveDvr: false,
-        isListed: true,
-        captions: [],
         lengthSeconds: 30,
         formatStreams: [{
           itag: 43,
@@ -437,9 +345,8 @@ for (const mode of ['yt-dlp', 'built-in', 'proxy', 'failed-child']) {
           audioQuality: 'AUDIO_QUALITY_MEDIUM',
           audioSampleRate: '48000',
           audioChannels: 2
-        }],
-        videoThumbnails: [{ url: '/vi/jNQXAC9IVRw/hqdefault.jpg', width: 480, height: 360 }]
-      }
+        }]
+      })
     }))
     await mockVrYtDlpInfo(app)
     await page.evaluate(async mode => {
@@ -452,11 +359,7 @@ for (const mode of ['yt-dlp', 'built-in', 'proxy', 'failed-child']) {
       ])
     }, mode)
 
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
-    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-    await page.locator('.videoLayout').waitFor()
-    const watch = await watchViewHandle(page)
+    const watch = await openWatchPage(page)
     if (mode === 'failed-child') {
       await expect.poll(() => watch.evaluate(view => ({ engine: view.activePlaybackEngine, format: view.activeFormat, error: view.errorMessage })))
         .toEqual({ engine: 'built-in', format: 'legacy', error: null })
@@ -478,6 +381,6 @@ for (const mode of ['yt-dlp', 'built-in', 'proxy', 'failed-child']) {
       expect(hlsRequests.length).toBeGreaterThan(0)
       expect(new URL(hlsRequests[0]).searchParams.get('local')).toBe(mode === 'proxy' ? 'true' : null)
     }
-    releaseManifest?.()
+    playerManifest.resolve()
   })
 }

@@ -38,10 +38,7 @@ async function openPlaylist(page, route = '/playlist/fork-source') {
 }
 
 async function getCopy(page) {
-  return page.evaluate(() => {
-    const store = window.$store
-    return store.getters.getAllPlaylists.find(playlist => playlist.playlistName === 'My copy')
-  })
+  return page.evaluate(() => window.$store.getters.getAllPlaylists.find(playlist => playlist.playlistName === 'My copy'))
 }
 
 test('forks a complete saved playlist and refreshes its editable local snapshot after restart', async ({ app, page }) => {
@@ -136,10 +133,8 @@ test('a failed copy leaves no partial prompt and can be retried', async ({ page 
 })
 
 async function holdContinuation(page) {
-  let release
-  const continuation = new Promise(resolve => { release = resolve })
-  let started
-  const continuationStarted = new Promise(resolve => { started = resolve })
+  const { promise: continuation, resolve: release } = Promise.withResolvers()
+  const { promise: continuationStarted, resolve: started } = Promise.withResolvers()
   let continuationRequests = 0
   await page.route(/\/api\/v1\/playlists\/fork-source\?/, async route => {
     if (new URL(route.request().url()).searchParams.has('page')) {

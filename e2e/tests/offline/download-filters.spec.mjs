@@ -75,14 +75,10 @@ test.describe('completed download filters', () => {
     await expect(filters).toBeVisible()
 
     await page.evaluate(() => {
-      const store = window.$store
-      for (const id of [1, 2, 3]) store.commit('removeYtDlpDownload', id)
+      for (const id of [1, 2, 3]) window.$store.commit('removeYtDlpDownload', id)
     })
     await expect(filters).toHaveCount(0)
-    await page.evaluate(download => {
-      const store = window.$store
-      store.commit('upsertYtDlpDownload', download)
-    }, records[0])
+    await page.evaluate(download => { window.$store.commit('upsertYtDlpDownload', download) }, records[0])
     await expect(toggleFilters).toBeVisible()
     await expect(filters).toHaveCount(0)
   })
@@ -91,9 +87,8 @@ test.describe('completed download filters', () => {
     await page.evaluate(() => window.ftElectron.setZoomFactor(1.25))
     await goTo(page, 'downloads')
     await page.evaluate((file) => {
-      const store = window.$store
       for (let id = 4; id < 34; id++) {
-        store.commit('upsertYtDlpDownload', {
+        window.$store.commit('upsertYtDlpDownload', {
           id,
           title: `Archive ${id}`,
           status: 'completed',
@@ -158,8 +153,7 @@ test.describe('completed download filters', () => {
 
     await scrollDown()
     await page.evaluate(() => {
-      const store = window.$store
-      for (let id = 2; id < 34; id++) store.commit('removeYtDlpDownload', id)
+      for (let id = 2; id < 34; id++) window.$store.commit('removeYtDlpDownload', id)
     })
     await expectClamped()
   })

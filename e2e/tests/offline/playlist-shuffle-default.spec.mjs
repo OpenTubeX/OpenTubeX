@@ -54,8 +54,7 @@ async function openPlaylist(page) {
 }
 
 function storedPlaylist(page) {
-  return page.evaluate(id => document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    .getters.getPlaylist(id), playlistId)
+  return page.evaluate(id => window.$store.getters.getPlaylist(id), playlistId)
 }
 
 function thumbnailLink(page) {
@@ -91,8 +90,7 @@ test('a playlist set to shuffle by default starts shuffled from a random video',
   await page.getByTitle('Edit Playlist Info', { exact: true }).click()
   await expect(toggle).toBeChecked()
   // Saving other changes leaves a preference that sync changed while editing alone
-  await page.evaluate(id => document.querySelector('#app').__vue_app__.config.globalProperties.$store
-    .dispatch('updatePlaylist', { _id: id, addVideosToTop: true }), playlistId)
+  await page.evaluate(id => window.$store.dispatch('updatePlaylist', { _id: id, addVideosToTop: true }), playlistId)
   await page.getByRole('textbox', { name: 'Playlist Description' }).fill('Synced while editing')
   await page.getByRole('button', { name: 'Save Changes' }).click()
   await expect.poll(async () => {
@@ -125,7 +123,7 @@ test('a playlist set to shuffle by default starts shuffled from a random video',
 test('playlist import restores the saved preferences and source playlist without unknown key warnings', async ({ page }) => {
   await openPlaylist(page)
   await page.evaluate(async id => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
+    const store = window.$store
     await store.dispatch('updatePlaylist', { _id: id, addVideosToTop: true, sourcePlaylistId: 'source-order', shuffleByDefault: true, removeWatchedVideos: true, removeWatchedVideosThreshold: 100, audioOnly: true, musicMode: true })
     const playlist = store.getters.getPlaylist(id)
     const contents = JSON.stringify(playlist) + '\n' + JSON.stringify({ ...playlist, _id: 'imported-shuffle-default', playlistName: 'Imported mix' })
@@ -135,9 +133,8 @@ test('playlist import restores the saved preferences and source playlist without
   const section = await goToSettingsSection(page, 'data')
   await section.getByRole('button', { name: /^Import playlists$/i }).click()
   await expect.poll(() => page.evaluate(id => {
-    const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
     return [id, 'imported-shuffle-default'].map(id => {
-      const { addVideosToTop, sourcePlaylistId, preferencesUpdatedAt, shuffleByDefault, removeWatchedVideos, removeWatchedVideosThreshold, audioOnly, musicMode } = store.getters.getPlaylist(id) ?? {}
+      const { addVideosToTop, sourcePlaylistId, preferencesUpdatedAt, shuffleByDefault, removeWatchedVideos, removeWatchedVideosThreshold, audioOnly, musicMode } = window.$store.getters.getPlaylist(id) ?? {}
       // Sync keeps imported options over the server's copy only with their edit time.
       const hasEditTime = Number.isSafeInteger(preferencesUpdatedAt)
       return { addVideosToTop, sourcePlaylistId, hasEditTime, shuffleByDefault, removeWatchedVideos, removeWatchedVideosThreshold, audioOnly, musicMode }

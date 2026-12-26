@@ -134,10 +134,9 @@ test.describe('Home subscription processing', () => {
     await page.setViewportSize({ width: 375, height: 812 })
     await goTo(page, 'userplaylists')
     await page.evaluate(() => {
-      const store = window.$store
       window.navigationCopies = 0
       window.navigationTimestampReads = 0
-      for (const channel of Object.values(store.getters.getVideoCache)) {
+      for (const channel of Object.values(window.$store.getters.getVideoCache)) {
         for (const video of channel.videos) {
           Object.defineProperty(video, 'navigationCopyProbe', {
             configurable: true,

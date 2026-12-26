@@ -1,16 +1,12 @@
-import crypto from 'node:crypto'
-import { chmod, readFile, readdir, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { gunzipSync } from 'node:zlib'
 
-import { choosePickerPaths, abortUnmockedRequest, goTo, repoRoot, sel, test, expect } from '../../helpers/app.mjs'
-import { fixtureKey } from '../../helpers/innertube.mjs'
-import { demoPlayerResponse, routeWatchPageHtml } from '../../helpers/media.mjs'
+import { goTo, sel, test, expect, submitSearch } from '../../helpers/app.mjs'
+import { demoPlayerResponse, routeHlsSegments } from '../../helpers/media.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
-import { mockUnplayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockUnplayableWatchPage, mockWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { installFakeYtDlp, mockPlaybackExtraction, playbackExtractions } from '../../helpers/fake-yt-dlp.mjs'
 
-const fixtureDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'watch', 'shows-video-metadata')
-const sharedDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'shared')
 test.use({
   seed: {
     history: [{
@@ -32,11 +28,23 @@ test.use({
   }
 })
 
-async function fixture(dir, name) {
-  try {
-    return gunzipSync(await readFile(path.join(dir, name)))
-  } catch {
-    return null
+function removeVideoTitles(json) {
+  const primaryInfo = json.contents.twoColumnWatchNextResults.results.results.contents
+    .find((entry) => entry.videoPrimaryInfoRenderer)?.videoPrimaryInfoRenderer
+  if (primaryInfo) {
+    delete primaryInfo.title
+    delete primaryInfo.dateText
+    delete primaryInfo.relativeDateText
+  }
+  delete json.playerOverlays?.playerOverlayRenderer?.videoDetails?.playerOverlayVideoDetailsRenderer?.title
+  // The watch page also reads titles from the structured description.
+  for (const panel of json.engagementPanels ?? []) {
+    const items = panel.engagementPanelSectionListRenderer?.content
+      ?.structuredDescriptionContentRenderer?.items ?? []
+    for (const item of items) {
+      delete item.videoDescriptionHeaderRenderer?.title
+      delete item.videoTitleHeaderViewModel?.videoTitle
+    }
   }
 }
 
@@ -47,93 +55,24 @@ async function mockBlockedVideo({
   beforeNextResponse,
   omitVideoMetadata = false
 }) {
-  await app.electronApp.evaluate(({ ipcMain }) => {
-    ipcMain.removeHandler('generate-po-token')
-    ipcMain.handle('generate-po-token', () => 'test-po-token')
+  await mockWatchPage(app, page, { editNext: omitVideoMetadata ? removeVideoTitles : undefined })
+  await page.route('**/youtubei/v1/player**', async (route, request) => {
+    await beforePlayerResponse?.()
+    const json = demoPlayerResponse(JSON.parse(request.postData() ?? '{}').videoId ?? 'jNQXAC9IVRw')
+    if (omitVideoMetadata) {
+      // No title anywhere, so the watch page has to fall back to the route.
+      delete json.videoDetails
+      delete json.microformat
+    }
+    json.playabilityStatus = {
+      status: 'LOGIN_REQUIRED',
+      reason: 'Sign in to confirm you’re not a bot'
+    }
+    delete json.streamingData
+    return route.fulfill({ json })
   })
-
-  await page.route(/^https?:\/\//, abortUnmockedRequest)
-  await routeWatchPageHtml(page)
-  await page.route(/^https?:\/\//, async (route, request) => {
-    const url = request.url()
-
-    if (url === 'https://www.youtube.com/iframe_api') {
-      return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'player\\/test-player\\/' })
-    }
-
-    if (url.includes('/img/desktop/unavailable/')) {
-      return route.fulfill({ status: 200, contentType: 'image/png', body: '' })
-    }
-
-    if (/\/s\/player\//.test(url) || /\/sw\.js_data/.test(url)) {
-      const { pathname } = new URL(url)
-      const name = `shared-${crypto.createHash('sha1').update(pathname).digest('hex').slice(0, 12)}.gz`
-      const body = await fixture(sharedDir, name) ??
-        (url.includes('/s/player/') ? await fixture(sharedDir, 'shared-99c4a5c04897.gz') : null)
-      if (body) {
-        return route.fulfill({
-          status: 200,
-          contentType: url.includes('/s/player/') ? 'text/javascript' : 'application/json',
-          body
-        })
-      }
-      return route.abort()
-    }
-
-    if (url.includes('/youtubei/v1/player')) {
-      await beforePlayerResponse?.()
-      const json = demoPlayerResponse(JSON.parse(request.postData() ?? '{}').videoId ?? 'jNQXAC9IVRw')
-      if (omitVideoMetadata) {
-        // No title anywhere, so the watch page has to fall back to the route.
-        delete json.videoDetails
-        delete json.microformat
-      }
-      json.playabilityStatus = {
-        status: 'LOGIN_REQUIRED',
-        reason: 'Sign in to confirm you’re not a bot'
-      }
-      delete json.streamingData
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(json) })
-    }
-
-    if (url.includes('/youtubei/v1/')) {
-      if (url.includes('/youtubei/v1/next')) {
-        await beforeNextResponse?.()
-      }
-      const key = fixtureKey(url, request.postData())
-      let body = await fixture(fixtureDir, `${key}.0.json.gz`)
-      if (!body) {
-        const endpoint = key.replace(/-[0-9a-f]{12}$/, '')
-        const files = (await readdir(fixtureDir)).filter((file) => file.startsWith(`${endpoint}-`))
-        if (files.length > 0) body = await fixture(fixtureDir, files[0])
-      }
-      if (body) {
-        if (omitVideoMetadata && url.includes('/youtubei/v1/next')) {
-          const json = JSON.parse(body.toString())
-          const primaryInfo = json.contents?.twoColumnWatchNextResults?.results?.results?.contents
-            ?.find((entry) => entry.videoPrimaryInfoRenderer)?.videoPrimaryInfoRenderer
-          if (primaryInfo) {
-            delete primaryInfo.title
-            delete primaryInfo.dateText
-            delete primaryInfo.relativeDateText
-          }
-          delete json.playerOverlays?.playerOverlayRenderer?.videoDetails?.playerOverlayVideoDetailsRenderer?.title
-          // The watch page also reads titles from the structured description.
-          for (const panel of json.engagementPanels ?? []) {
-            const items = panel.engagementPanelSectionListRenderer?.content
-              ?.structuredDescriptionContentRenderer?.items ?? []
-            for (const item of items) {
-              delete item.videoDescriptionHeaderRenderer?.title
-              delete item.videoTitleHeaderViewModel?.videoTitle
-            }
-          }
-          body = Buffer.from(JSON.stringify(json))
-        }
-        return route.fulfill({ status: 200, contentType: 'application/json', body })
-      }
-      return route.abort()
-    }
-
+  await page.route('**/youtubei/v1/next**', async route => {
+    await beforeNextResponse?.()
     return route.fallback()
   })
 }
@@ -169,14 +108,7 @@ test('disabled playback-engine fallback keeps an IP-blocked watch page on built-
     await store.dispatch('updatePlaybackEngineFallback', false)
     await store.dispatch('updateBackendFallback', false)
   })
-  await app.electronApp.evaluate(({ ipcMain }) => {
-    globalThis.__disabledIpBlockExtractions = 0
-    ipcMain.removeHandler('yt-dlp-get-playback-info')
-    ipcMain.handle('yt-dlp-get-playback-info', () => {
-      globalThis.__disabledIpBlockExtractions++
-      return { error: 'Unexpected extraction' }
-    })
-  })
+  await mockPlaybackExtraction(app, { error: 'Unexpected extraction' })
   await goTo(page, 'history')
   await page.getByText('Blocked test video').click()
   await expect(page.locator('.errorMessage')).toContainText('blocked')
@@ -186,13 +118,10 @@ test('disabled playback-engine fallback keeps an IP-blocked watch page on built-
     engine: view.activePlaybackEngine,
     fallback: view.playbackEngineFallbackTarget
   }))).toEqual({ ipBlocked: true, engine: 'built-in', fallback: null })
-  expect(await app.electronApp.evaluate(() => globalThis.__disabledIpBlockExtractions)).toBe(0)
+  expect(await playbackExtractions(app)).toEqual([])
 })
 
 test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers the title', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'timeout-yt-dlp.sh')
   const callsFile = path.join(app.userDataDir, 'timeout-yt-dlp-calls.txt')
   const metadata = {
     is_live: false,
@@ -201,15 +130,6 @@ test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers 
     formats: [],
     duration: 60
   }
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `count=$(cat '${callsFile}' 2>/dev/null || printf 0)`,
-    'count=$((count + 1))',
-    `printf '%s' "$count" > '${callsFile}'`,
-    `if [ "$count" -eq 1 ]; then printf '%s\\n' 'WARNING: [youtube] The read operation timed out' >&2; printf '%s\\n' '${JSON.stringify({ ...metadata, title: 'Partial yt-dlp title' })}'; else printf '%s\\n' '${JSON.stringify({ ...metadata, title: 'Title recovered by yt-dlp' })}'; fi`
-  ].join('\n'))
-  await chmod(executable, 0o755)
 
   await mockBlockedVideo({
     app,
@@ -220,15 +140,15 @@ test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers 
     contentType: 'application/x-mpegURL',
     body: '#EXTM3U\n'
   }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-    await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
-  })
+  await installFakeYtDlp(app, page, [
+    `count=$(cat '${callsFile}' 2>/dev/null || printf 0)`,
+    'count=$((count + 1))',
+    `printf '%s' "$count" > '${callsFile}'`,
+    `if [ "$count" -eq 1 ]; then printf '%s\\n' 'WARNING: [youtube] The read operation timed out' >&2; printf '%s\\n' '${JSON.stringify({ ...metadata, title: 'Partial yt-dlp title' })}'; else printf '%s\\n' '${JSON.stringify({ ...metadata, title: 'Title recovered by yt-dlp' })}'; fi`
+  ])
+  await page.evaluate(async () => { await window.$store.dispatch('updateVideoPlaybackEngine', 'yt-dlp') })
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 
   await expect.poll(async () => Number(await readFile(callsFile, 'utf8').catch(() => '0'))).toBeGreaterThan(1)
@@ -246,9 +166,6 @@ test('an IP-blocked response retries a timed-out yt-dlp extraction and recovers 
 })
 
 test('a rate-limited yt-dlp extraction plays with the fallback clients', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'rate-limited-yt-dlp.sh')
   const callsFile = path.join(app.userDataDir, 'rate-limited-yt-dlp-calls.txt')
   const metadata = {
     title: 'Title from the fallback clients',
@@ -259,44 +176,26 @@ test('a rate-limited yt-dlp extraction plays with the fallback clients', async (
     duration: 60
   }
   // YouTube's default clients return no formats while it answers with HTTP 429
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+
+  await mockBlockedVideo({ app, page, omitVideoMetadata: true })
+  // A playable stream, as the player's recovery extracts an unplayable one again
+  await routeHlsSegments(page, 'https://example.invalid/fallback/*.mp4')
+  await page.route('https://example.invalid/fallback.m3u8', route => route.fulfill({
+    contentType: 'application/x-mpegURL',
+    body: '#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:2\n#EXT-X-PLAYLIST-TYPE:VOD\n' +
+      '#EXT-X-MAP:URI="https://example.invalid/fallback/init.mp4"\n#EXTINF:2,\nhttps://example.invalid/fallback/segment.mp4\n#EXT-X-ENDLIST\n'
+  }))
+  await installFakeYtDlp(app, page, [
     `printf '%s\\n' "$*" >> '${callsFile}'`,
     'printf \'%s\\n\' \'WARNING: [youtube] jNQXAC9IVRw: Unable to download webpage: HTTP Error 429: Too Many Requests\' >&2',
     'case "$*" in',
     `  *player_client=web_embedded,ios_producer*) printf '%s\\n' '${JSON.stringify(metadata)}' ;;`,
     `  *) printf '%s\\n' 'WARNING: No video formats found!' >&2; printf '%s\\n' '${JSON.stringify({ ...metadata, manifest_url: null })}' ;;`,
     'esac'
-  ].join('\n'))
-  await chmod(executable, 0o755)
+  ])
+  await page.evaluate(async () => { await window.$store.dispatch('updateVideoPlaybackEngine', 'yt-dlp') })
 
-  await mockBlockedVideo({ app, page, omitVideoMetadata: true })
-  // A playable stream, as the player's recovery extracts an unplayable one again
-  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
-  const fragmentStart = fixture.indexOf(Buffer.from('moof')) - 4
-  await page.route('https://example.invalid/fallback/init.mp4', route => route.fulfill({
-    contentType: 'video/mp4',
-    body: fixture.subarray(0, fragmentStart)
-  }))
-  await page.route('https://example.invalid/fallback/segment.mp4', route => route.fulfill({
-    contentType: 'video/mp4',
-    body: fixture.subarray(fragmentStart)
-  }))
-  await page.route('https://example.invalid/fallback.m3u8', route => route.fulfill({
-    contentType: 'application/x-mpegURL',
-    body: '#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:2\n#EXT-X-PLAYLIST-TYPE:VOD\n' +
-      '#EXT-X-MAP:URI="https://example.invalid/fallback/init.mp4"\n#EXTINF:2,\nhttps://example.invalid/fallback/segment.mp4\n#EXT-X-ENDLIST\n'
-  }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateYtDlpSource', 'system')
-    await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
-  })
-
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 
   await waitForPlayback(page)
@@ -347,18 +246,10 @@ for (const { name, firstManifest, secondManifest, firstFormats } of [
       contentType: 'application/x-mpegURL',
       body: '#EXTM3U\n'
     }))
-    await app.electronApp.evaluate(({ ipcMain }, values) => {
-      let calls = 0
-      ipcMain.removeHandler('yt-dlp-get-playback-info')
-      ipcMain.handle('yt-dlp-get-playback-info', () => values[Math.min(calls++, values.length - 1)])
-    }, responses)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
-    })
+    await mockPlaybackExtraction(app, ...responses)
+    await page.evaluate(async () => { await window.$store.dispatch('updateVideoPlaybackEngine', 'yt-dlp') })
 
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
     await expect(page.locator('.videoLayout')).toBeAttached()
     const watchView = await watchViewHandle(page)
@@ -369,10 +260,8 @@ for (const { name, firstManifest, secondManifest, firstFormats } of [
 test('watch page IP-block error does not break later navigation', async ({ app, page }) => {
   const errors = captureRenderErrors(page)
   let pausePlayerResponses = false
-  let releasePlayerResponse
-  let notifyPlayerRequested
-  const playerResponseReleased = new Promise((resolve) => { releasePlayerResponse = resolve })
-  const playerRequested = new Promise((resolve) => { notifyPlayerRequested = resolve })
+  const { promise: playerResponseReleased, resolve: releasePlayerResponse } = Promise.withResolvers()
+  const { promise: playerRequested, resolve: notifyPlayerRequested } = Promise.withResolvers()
   await mockBlockedVideo({
     app,
     page,
@@ -417,10 +306,8 @@ test('watch page IP-block error does not break later navigation', async ({ app, 
 })
 
 test('a late video response cannot replace the title after going back', async ({ app, page }) => {
-  let releaseMetadataResponse
-  let notifyMetadataRequested
-  const metadataResponseReleased = new Promise((resolve) => { releaseMetadataResponse = resolve })
-  const metadataRequested = new Promise((resolve) => { notifyMetadataRequested = resolve })
+  const { promise: metadataResponseReleased, resolve: releaseMetadataResponse } = Promise.withResolvers()
+  const { promise: metadataRequested, resolve: notifyMetadataRequested } = Promise.withResolvers()
   await mockBlockedVideo({
     app,
     page,
@@ -453,9 +340,6 @@ test('a late video response cannot replace the title after going back', async ({
 })
 
 test('a late refusal does not show its error over a video that yt-dlp already plays', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-  const executable = path.join(app.userDataDir, 'late-refusal-yt-dlp.sh')
   const metadata = {
     title: 'Title from yt-dlp',
     is_live: false,
@@ -464,17 +348,10 @@ test('a late refusal does not show its error over a video that yt-dlp already pl
     formats: [],
     duration: 60
   }
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${JSON.stringify(metadata)}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
 
   await mockUnplayableWatchPage(app, page)
   let playerRequests = 0
-  let releasePlayerResponse
-  const playerResponseReleased = new Promise(resolve => { releasePlayerResponse = resolve })
+  const { promise: playerResponseReleased, resolve: releasePlayerResponse } = Promise.withResolvers()
   await page.route('**/youtubei/v1/player*', async route => {
     playerRequests++
     await playerResponseReleased
@@ -487,12 +364,10 @@ test('a late refusal does not show its error over a video that yt-dlp already pl
     contentType: 'application/x-mpegURL',
     body: '#EXTM3U\n'
   }))
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(() => window.$store.dispatch('updateYtDlpSource', 'system'))
+  await installFakeYtDlp(app, page, JSON.stringify(metadata))
 
   try {
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect.poll(() => playerRequests).toBeGreaterThan(0)
 
     // The user switches to yt-dlp while the built-in extraction still waits for YouTube

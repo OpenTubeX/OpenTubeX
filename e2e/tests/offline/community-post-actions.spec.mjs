@@ -1,4 +1,4 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, mainProfile } from '../../helpers/app.mjs'
 import { commentTranslationResponse, decodeCommentTranslationAction } from '../../helpers/innertube.mjs'
 
 const CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
@@ -28,13 +28,7 @@ test.use({
       listType: 'list',
       reducedMotion: 'on'
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{ id: CHANNEL_ID, name: 'Example Channel', thumbnail: '' }]
-    }],
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Example Channel', thumbnail: '' }])],
     subscriptionCache: [{
       _id: CHANNEL_ID,
       communityPosts: posts,

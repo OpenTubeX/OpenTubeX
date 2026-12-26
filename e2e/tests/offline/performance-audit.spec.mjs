@@ -113,9 +113,8 @@ test.describe('large bookmark playlist', { tag: '@performance' }, () => {
 
   test('visible history cards share the bookmark index', async ({ page }) => {
     await page.evaluate(() => {
-      const store = window.$store
       window.__bookmarkIdReads = 0
-      for (const video of store.getters.getQuickBookmarkPlaylist.videos) {
+      for (const video of window.$store.getters.getQuickBookmarkPlaylist.videos) {
         const id = video.videoId
         Object.defineProperty(video, 'videoId', {
           enumerable: true,
@@ -140,9 +139,8 @@ test.describe('large bookmark playlist', { tag: '@performance' }, () => {
 
   test('playlist overview does not deep-watch saved video titles', async ({ page }) => {
     await page.evaluate(() => {
-      const store = window.$store
       window.__playlistTitleReads = 0
-      for (const video of store.getters.getQuickBookmarkPlaylist.videos) {
+      for (const video of window.$store.getters.getQuickBookmarkPlaylist.videos) {
         const title = video.title
         Object.defineProperty(video, 'title', {
           enumerable: true,
@@ -154,10 +152,7 @@ test.describe('large bookmark playlist', { tag: '@performance' }, () => {
     await goTo(page, 'userplaylists')
     await expect(page.getByRole('link', { name: 'Favorites', exact: true })).toBeVisible()
     expect(await page.evaluate(() => window.__playlistTitleReads)).toBe(0)
-    await page.evaluate(() => {
-      const store = window.$store
-      store.getters.getQuickBookmarkPlaylist.videos[0].timeAdded = 2
-    })
+    await page.evaluate(() => { window.$store.getters.getQuickBookmarkPlaylist.videos[0].timeAdded = 2 })
     await page.waitForTimeout(100)
     expect(await page.evaluate(() => window.__playlistTitleReads)).toBe(0)
   })

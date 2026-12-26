@@ -1,6 +1,6 @@
 import { test, expect } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, mockSponsorSegments } from '../../helpers/watch.mjs'
 
 const helpUrl = 'https://support.google.com/youtube?p=ppp&nohelpkit=1'
 
@@ -19,20 +19,7 @@ test.use({
 async function openPaidPromotionVideo(app, page, { sponsorBlock = false } = {}) {
   await mockPlayableWatchPage(app, page)
   if (sponsorBlock) {
-    await page.route('**/api/skipSegments/**', route => route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify([{
-        videoID: 'jNQXAC9IVRw',
-        segments: [{
-          UUID: 'paid-promotion-sponsor',
-          actionType: 'skip',
-          category: 'sponsor',
-          segment: [15, 20],
-          videoDuration: 30,
-          votes: 1
-        }]
-      }])
-    }))
+    await mockSponsorSegments(page, [{ UUID: 'paid-promotion-sponsor', category: 'sponsor', segment: [15, 20], videoDuration: 30 }])
     await page.evaluate(() => {
       const store = window.$store
       store.commit('setUseSponsorBlock', true)
@@ -88,19 +75,13 @@ test('paid promotion badge respects every external link opening policy', async (
   expect(await openedUrls()).toEqual([helpUrl])
   await expect(video).toHaveJSProperty('paused', true)
 
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateExternalLinkHandling', 'doNothing')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateExternalLinkHandling', 'doNothing') })
   await badge.click()
   await expect(page.getByText('External link opening has been disabled in Settings → Privacy', { exact: true })).toBeVisible()
   await expect(prompt).toBeHidden()
   expect(await openedUrls()).toEqual([helpUrl])
 
-  await page.evaluate(async () => {
-    const store = window.$store
-    await store.dispatch('updateExternalLinkHandling', '')
-  })
+  await page.evaluate(async () => { await window.$store.dispatch('updateExternalLinkHandling', '') })
   await badge.click()
   await expect.poll(openedUrls).toEqual([helpUrl, helpUrl])
   await expect(prompt).toBeHidden()

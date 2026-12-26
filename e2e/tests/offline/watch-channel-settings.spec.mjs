@@ -19,9 +19,8 @@ test.use({
 
 async function savedValues(page) {
   return page.evaluate(() => {
-    const store = window.$store
     return ['ChannelPlaybackSpeeds', 'ChannelVideoQualities', 'ChannelSubtitlesStates', 'ChannelVolumes']
-      .map(key => JSON.parse(store.getters[`get${key}`]))
+      .map(key => JSON.parse(window.$store.getters[`get${key}`]))
   })
 }
 

@@ -2,13 +2,6 @@ import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
-async function resizeViewport(app, page, width, uiScale) {
-  await app.electronApp.evaluate(({ BrowserWindow }, { width, uiScale }) => {
-    BrowserWindow.getAllWindows()[0].setContentSize(Math.round(width * uiScale / 100), Math.round(900 * uiScale / 100))
-  }, { width, uiScale })
-  await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
-}
-
 test.describe('comment header spacing', { tag: '@scale' }, () => {
   test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
@@ -16,7 +9,7 @@ test.describe('comment header spacing', { tag: '@scale' }, () => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(0, 0))
-    await resizeViewport(app, page, 250, uiScale)
+    await setWindowSize(app, page, { width: 250, height: 900 }, uiScale)
     await (await watchViewHandle(page)).evaluate(view => view.openPhonePanel('comments'))
     const sheet = page.locator('.mobileSheet[open]')
     const header = sheet.locator('.mobileSheetHeader')
@@ -49,13 +42,13 @@ test.describe('comment header spacing', { tag: '@scale' }, () => {
     await expect(page.getByRole('menuitem', { name: 'Reload Comments' })).toHaveCount(0)
 
     // Hiding the icon alone makes room for every action.
-    await resizeViewport(app, page, 300, uiScale)
+    await setWindowSize(app, page, { width: 300, height: 900 }, uiScale)
     await expect(header.getByRole('button', { name: 'Reload Comments' })).toBeVisible()
     await expect(header.getByRole('button', { name: 'More', exact: true })).toBeHidden()
     await expect(icon).toBeHidden()
     await expectOneRow()
 
-    await resizeViewport(app, page, 440, uiScale)
+    await setWindowSize(app, page, { width: 440, height: 900 }, uiScale)
     await expect(icon).toBeVisible()
     await expect(header.getByRole('button', { name: 'Reload Comments' })).toBeVisible()
     await expect(header.getByRole('button', { name: 'More', exact: true })).toBeHidden()
@@ -80,7 +73,7 @@ test.describe('comment header spacing', { tag: '@scale' }, () => {
       { width: 640, cardWidth: '' },
       { width: 640, cardWidth: '320px' }
     ]) {
-      await resizeViewport(app, page, width, uiScale)
+      await setWindowSize(app, page, { width, height: 900 }, uiScale)
       await page.locator('.commentHeader').evaluate((header, cardWidth) => {
         header.parentElement.style.maxInlineSize = cardWidth
       }, cardWidth)

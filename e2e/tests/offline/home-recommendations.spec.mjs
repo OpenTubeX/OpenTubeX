@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { test, expect, goTo, goToSettingsSection, latestSettings, readDatastore, sel, setWindowSize, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, readSettings, setWindowSize, openNewWindowFromTabBar, waitForAppReady, submitSearch, expectPageScrollWithinRenderedRange } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_URL, fulfillDashDemoRange } from '../../helpers/media.mjs'
 import { mockWatchPage } from '../../helpers/watch.mjs'
 import { DBActions } from '../../../src/constants.js'
@@ -239,10 +239,7 @@ async function setEnabled(page, enabled, { openTab = true } = {}) {
 }
 
 async function clearHistory(page) {
-  expect(await page.evaluate(async () => {
-    const store = window.$store
-    return await store.dispatch('removeAllHistory')
-  })).toBe(true)
+  expect(await page.evaluate(() => window.$store.dispatch('removeAllHistory'))).toBe(true)
 }
 
 async function expectNoHistory(page) {
@@ -348,8 +345,7 @@ test('only streams hovered videos after opt-in and drops stale requests across H
   await page.evaluate(() => window.$store.commit('setDailyShortsLimit', 0))
 
   // The same preference applies outside Home, including results without animated previews.
-  await page.locator(sel.searchInput).fill('linux')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'linux')
   await expect(page).toHaveURL(/#\/search\//)
   const result = page.locator(`a.thumbnailLink[href*="/watch/${searchCandidate.videoId}"]:visible`).first()
   await result.hover()
@@ -403,7 +399,7 @@ test('hides a video from its menu until Undo or its removal in Settings', async 
 
   await hideFromMenu()
   await expect(card).toHaveCount(0)
-  await expect.poll(() => JSON.parse(latestSettings(readDatastore(app.userDataDir, 'settings')).videosHidden)
+  await expect.poll(() => JSON.parse(readSettings(app.userDataDir).videosHidden)
     .map(video => [video.videoId, video.title])).toEqual([['recsrch0001', 'Linux desktop themes']])
   const hiddenVideos = (await goToSettingsSection(page, 'distraction')).getByRole('group', { name: 'Hidden videos', exact: true })
   await expect(hiddenVideos.getByText('Linux desktop themes', { exact: true })).toBeVisible()
@@ -625,10 +621,7 @@ test('hiding through Customize invalidates pending results and stops requests un
     await backend.settled()
 
     const requestCount = backend.requests.length
-    await page.evaluate(async entry => {
-      const store = window.$store
-      await store.dispatch('updateHistory', entry)
-    }, historyEntry('rechist0002'))
+    await page.evaluate(async entry => { await window.$store.dispatch('updateHistory', entry) }, historyEntry('rechist0002'))
     await renderTurn(page)
     expect(backend.requests).toHaveLength(requestCount)
     await expect(recommendations(page)).toHaveCount(0)
@@ -801,10 +794,7 @@ for (const change of ['clearing history', 'disabling recommendations']) {
       const releaseFresh = backend.holdResponses()
       try {
         if (change === 'clearing history') {
-          await page.evaluate(async entry => {
-            const store = window.$store
-            await store.dispatch('updateHistory', entry)
-          }, historyEntry('rechist0002'))
+          await page.evaluate(async entry => { await window.$store.dispatch('updateHistory', entry) }, historyEntry('rechist0002'))
         } else {
           await setEnabled(page, true)
         }
@@ -948,28 +938,6 @@ async function changeLayoutSetting(page, action, value) {
   await page.evaluate(([action, value]) => window.$store.dispatch(action, value), [action, value])
 }
 
-async function expectRecommendationScrollRange(page) {
-  await expect.poll(() => page.evaluate(() => {
-    const content = document.querySelector('.app > .routerView')
-    const renderedEnd = content.getBoundingClientRect().bottom + window.scrollY + (Number.parseFloat(getComputedStyle(content).marginBottom) || 0)
-    const maximum = Math.max(0, renderedEnd - window.innerHeight)
-    const documentMaximum = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
-    const scrollbar = document.querySelector('body > .os-scrollbar-vertical')
-    const track = scrollbar?.querySelector('.os-scrollbar-track')?.getBoundingClientRect()
-    const handle = scrollbar?.querySelector('.os-scrollbar-handle')?.getBoundingClientRect()
-    const scrollbarMatches = documentMaximum <= 1
-      ? scrollbar?.classList.contains('os-scrollbar-unusable')
-      : track && handle && scrollbar.classList.contains('os-scrollbar-visible') &&
-        Math.abs(handle.top - track.top - window.scrollY / documentMaximum * (track.height - handle.height)) <= 1
-    return {
-      // scrollHeight and viewport dimensions round separately at fractional zoom.
-      rangeMatches: Math.abs(documentMaximum - maximum) <= 2,
-      withinRange: window.scrollY <= maximum + 1,
-      scrollbarMatches: Boolean(scrollbarMatches),
-    }
-  })).toEqual({ rangeMatches: true, withinRange: true, scrollbarMatches: true })
-}
-
 test.describe('recommendation grid and list', () => {
   test.use({ seed: { settings: { ...settings, listType: 'grid', alwaysShowScrollbars: true }, history } })
 
@@ -1012,7 +980,7 @@ test.describe('recommendation grid and list', () => {
       }
       if (trigger === 'disable') await changeLayoutSetting(page, 'updateEnableHomeRecommendations', false)
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(before - 1)
-      await expectRecommendationScrollRange(page)
+      await expectPageScrollWithinRenderedRange(page)
     })
   }
 })

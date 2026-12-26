@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection, keepAppClasses, sel, setWindowSize, openInterfaceCustomizer } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, keepAppClasses, sel, setWindowSize, openInterfaceCustomizer, submitSearch, mainProfile } from '../../helpers/app.mjs'
 import { DEFAULT_NAVIGATION_ITEMS, NAVIGATION_ITEM_DEFINITIONS } from '../../../src/navigationItems.js'
 
 // Fractional UI scales snap layout sizes to device pixels.
@@ -9,14 +9,7 @@ async function expectHeight(locator, pixels) {
 
 test.describe('navigation options outline', { tag: '@scale' }, () => {
   test('clamps scrolling after wider layouts and shorter translated labels', async ({ app, page, uiScale }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(0, 0))
-    async function resize(width) {
-      await app.electronApp.evaluate(({ BrowserWindow }, bounds) => {
-        const window = BrowserWindow.getAllWindows()[0]
-        window.setBounds({ ...window.getBounds(), ...bounds })
-      }, { width: Math.round(width * uiScale / 100), height: Math.round(650 * uiScale / 100) })
-      await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
-    }
+    const resize = width => setWindowSize(app, page, { width, height: 650 }, uiScale)
     await resize(900)
     await goToSettingsSection(page, 'layout')
     await page.getByRole('button', { name: 'Maximize', exact: true }).click()
@@ -73,9 +66,7 @@ test.describe('navigation options outline', { tag: '@scale' }, () => {
     await resize(900)
     await expectShorter(narrowHeight, narrowThumb)
     await resize(350)
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateCurrentLocale', 'de-DE')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'de-DE') })
     await expect(page.locator('.fixedNavigationOptions')).toContainText('Navigationsleiste')
     // Use a verbose translated label so the language switch actually reduces
     // the scroll range even when the standard captions fit the same rows.
@@ -85,9 +76,7 @@ test.describe('navigation options outline', { tag: '@scale' }, () => {
     await scrollToEnd()
     const germanHeight = await content.evaluate(element => element.getBoundingClientRect().height)
     const germanThumb = await thumb.evaluate(element => element.getBoundingClientRect().height)
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateCurrentLocale', 'en-US')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'en-US') })
     await expectShorter(germanHeight, germanThumb)
     // The desktop preview lists fewer options than the phone one.
     await scrollToEnd()
@@ -481,8 +470,7 @@ test.describe('navigation history titles', () => {
   // previews a watched video's link with its saved title, which the watch
   // page then opens with, so its entry would not be untitled.
   test('removes an untitled watch entry when navigating back before it loads', async ({ page }) => {
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 
     await page.evaluate((backButtonSelector) => {
@@ -500,13 +488,11 @@ test.describe('navigation history titles', () => {
   })
 
   test('removes an untitled watch entry when navigating forward past it', async ({ page }) => {
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 
     await page.evaluate(() => {
-      const store = window.$store
-      const tab = store.getters.getActiveTab
+      const tab = window.$store.getters.getActiveTab
       tab.history[tab.historyIndex].titlePending = false
     })
     await page.locator(sel.sideNavRouteLink('history')).first().evaluate(link => link.click())
@@ -534,8 +520,7 @@ test.describe('navigation history titles', () => {
   })
 
   test('removes an untitled watch entry when navigating to another page', async ({ page }) => {
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
 
     await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
@@ -572,10 +557,7 @@ test('shows the focus after keyboard navigation, not after a shortcut that keeps
 
 test('preserves a pasted YouTube comment link target', async ({ page }) => {
   const commentId = 'UgxZaBRFEKqDUoZULy94AaABAg'
-  await page.locator(sel.searchInput).fill(
-    `https://www.youtube.com/watch?v=jNQXAC9IVRw&lc=${commentId}&pp=0gcJCSIANpG00pGi`
-  )
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/watch?v=jNQXAC9IVRw&lc=${commentId}&pp=0gcJCSIANpG00pGi`)
 
   await expect(page).toHaveURL(new RegExp(`#\\/watch\\/jNQXAC9IVRw\\?.*commentId=${commentId}`))
 })
@@ -643,17 +625,11 @@ test.describe('expressive desktop navigation', () => {
   test.use({
     seed: {
       settings: { alwaysShowScrollbars: true },
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: Array.from({ length: 24 }, (_, index) => ({
-          id: `UC${index.toString().padStart(22, '0')}`,
-          name: `Channel ${index}`,
-          thumbnail: ''
-        }))
-      }]
+      profiles: [mainProfile(Array.from({ length: 24 }, (_, index) => ({
+        id: `UC${index.toString().padStart(22, '0')}`,
+        name: `Channel ${index}`,
+        thumbnail: ''
+      })))]
     }
   })
 
@@ -692,17 +668,11 @@ test.describe('pinned playlists in the sidebar', () => {
         createdAt: Date.now() - index * 1000,
         lastUpdatedAt: Date.now()
       })),
-      profiles: [{
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: Array.from({ length: 12 }, (_, index) => ({
-          id: `UC${index.toString().padStart(22, '0')}`,
-          name: `Channel ${index}`,
-          thumbnail: ''
-        }))
-      }]
+      profiles: [mainProfile(Array.from({ length: 12 }, (_, index) => ({
+        id: `UC${index.toString().padStart(22, '0')}`,
+        name: `Channel ${index}`,
+        thumbnail: ''
+      })))]
     }
   })
 

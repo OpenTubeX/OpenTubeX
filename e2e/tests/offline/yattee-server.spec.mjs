@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { test, expect, sel, abortUnmockedRequest, goToSettingsSection, repoRoot } from '../../helpers/app.mjs'
+import { test, expect, abortUnmockedRequest, goToSettingsSection, repoRoot, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, waitForPlayback, openCaptionLanguages, openPlayerOptions } from '../../helpers/player.mjs'
 
 const SERVER = 'https://yattee.test'
@@ -158,8 +158,7 @@ test('plays relayed DASH streams through the Yattee server without contacting Yo
     return route.fulfill({ contentType: 'text/vtt', body: 'WEBVTT\n\n00:00.000 --> 00:06.000\nYattee caption\n' })
   })
 
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${VIDEO_ID}`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/watch?v=${VIDEO_ID}`)
   await expect(page.locator(`${activeTab} .videoTitle`).first()).toHaveText('Yattee playback test')
   await waitForPlayback(page)
 
@@ -197,8 +196,7 @@ test('plays muxed streams when the server has no adaptive streams', async ({ pag
   await page.route(`${SERVER}/api/v1/comments/**`, route => route.fulfill({ json: { comments: [], continuation: null } }))
   await page.route(`${SERVER}/proxy/relay?**`, async route => fulfillRange(route, await media.video))
 
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${VIDEO_ID}`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/watch?v=${VIDEO_ID}`)
   await waitForPlayback(page)
   await expect(page.locator(`${activeTab} .errorContainer`)).toHaveCount(0)
 })
@@ -226,8 +224,7 @@ test.describe('with the Invidious proxy setting also turned on', () => {
       return fulfillRange(route, await media[upstream.searchParams.get('itag') === '248' ? 'video' : 'audio'])
     })
 
-    await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${VIDEO_ID}`)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, `https://www.youtube.com/watch?v=${VIDEO_ID}`)
     await expect.poll(() => manifestRequests.length).toBeGreaterThan(0)
     // The server signs the relay URL, so it must reach the server unchanged
     expect(manifestRequests[0].searchParams.has('local')).toBe(false)
@@ -245,8 +242,7 @@ test('shows a local image for unavailable videos without contacting YouTube', as
     json: { detail: `Video not found: yt-dlp failed: ERROR: [youtube] ${VIDEO_ID}: This video is unavailable` }
   }))
 
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${VIDEO_ID}`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/watch?v=${VIDEO_ID}`)
   await expect(page.locator(`${activeTab} .errorContainer`)).toContainText('This video is unavailable')
 
   const image = page.locator(`${activeTab} .videoPlayerError .videoThumbnail`)
@@ -312,8 +308,7 @@ test('opens channels by handle with only the tabs the server provides', async ({
     return route.fulfill({ json: channel })
   })
 
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/@TestChannel')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/@TestChannel')
   const tabs = page.locator(`${activeTab} .channelDetails [role="tab"]:not(.moreTab)`)
   await expect(tabs).toHaveText(['Videos', 'Shorts', 'Live', 'Playlists', 'About'])
   await expect(page.locator(`${activeTab} .ft-list-video`).first()).toContainText('Latest upload')

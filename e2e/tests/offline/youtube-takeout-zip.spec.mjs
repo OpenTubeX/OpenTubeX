@@ -2,6 +2,16 @@ import { strToU8, zipSync } from 'fflate'
 
 import { expect, goToSettingsSection, test } from '../../helpers/app.mjs'
 
+/** Answers the file picker with a ZIP archive. */
+async function pickZip(page, archive) {
+  await page.evaluate(bytes => {
+    Object.defineProperty(window, 'showOpenFilePicker', {
+      configurable: true,
+      value: async () => [{ getFile: async () => new File([new Uint8Array(bytes)], 'takeout.zip', { type: 'application/zip' }) }]
+    })
+  }, [...archive])
+}
+
 test('previews and imports selected data from a YouTube Takeout ZIP', async ({ page }) => {
   const root = 'Takeout/YouTube and YouTube Music'
   const archive = zipSync({
@@ -105,12 +115,7 @@ test('imports original titles, descriptions, timestamps and empty playlists from
     [`${root}/playlists.csv`]: strToU8(`${header}\nPLsets,Sets (Techno/Trance)-videos,"Sets, with ""quotes""\nand a second line",2023-03-29T08:20:30Z,2025-10-01T19:20:15Z,Public\nPLempty,Empty,No videos,2023-03-29T08:20:30Z,2025-10-01T19:20:15Z,Private\nFLfavorites,Favorites,Imported favorites,2023-03-29T08:20:30Z,2025-10-01T19:20:15Z,Private\nPLquote,It's music,Original title,2023-03-29T08:20:30Z,2025-10-01T19:20:15Z,Private\nPLcase,Case list,First overlapping title,2023-03-29T08:20:30Z,2025-10-01T19:20:15Z,Private\nPLsuffix,Case list-videos,Second overlapping title,2023-03-29T08:20:30Z,2025-10-01T19:20:15Z,Private\n`),
   })
   const dataSection = await goToSettingsSection(page, 'data')
-  await page.evaluate(bytes => {
-    Object.defineProperty(window, 'showOpenFilePicker', {
-      configurable: true,
-      value: async () => [{ getFile: async () => new File([new Uint8Array(bytes)], 'metadata-takeout.zip', { type: 'application/zip' }) }]
-    })
-  }, [...archive])
+  await pickZip(page, archive)
 
   for (let attempt = 0; attempt < 2; attempt++) {
     await dataSection.getByRole('button', { name: 'Import YouTube Takeout ZIP' }).click()
@@ -119,9 +124,8 @@ test('imports original titles, descriptions, timestamps and empty playlists from
     await selection.getByRole('button', { name: 'Preview changes', exact: true }).click()
     await selection.getByRole('button', { name: 'Import selected data' }).click()
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
       return ['Sets (Techno/Trance)-videos', 'Empty', 'Favorites', "It's music", 'Case list', 'Case list-videos'].map(name => {
-        const playlist = store.getters.getAllPlaylists.find(item => item.playlistName === name)
+        const playlist = window.$store.getters.getAllPlaylists.find(item => item.playlistName === name)
         return playlist && {
           playlistName: playlist.playlistName,
           description: playlist.description,
@@ -158,12 +162,7 @@ test('imports video CSVs and other selected types when playlist metadata is malf
     }])),
   })
   const dataSection = await goToSettingsSection(page, 'data')
-  await page.evaluate(bytes => {
-    Object.defineProperty(window, 'showOpenFilePicker', {
-      configurable: true,
-      value: async () => [{ getFile: async () => new File([new Uint8Array(bytes)], 'bad-metadata.zip', { type: 'application/zip' }) }]
-    })
-  }, [...archive])
+  await pickZip(page, archive)
   await dataSection.getByRole('button', { name: 'Import YouTube Takeout ZIP' }).click()
   await page.locator('.takeoutSelectionCentered').getByRole('button', { name: 'Preview changes', exact: true }).click()
   await page.locator('.takeoutSelectionCentered').getByRole('button', { name: 'Import selected data' }).click()
@@ -207,7 +206,7 @@ for (const [kind, action, failedName] of [
       'Takeout/YouTube/playlists/playlists.csv': strToU8(`Playlist ID,Playlist Title (Original)\nPLfailed,${failedName}\nPLempty,Another empty list\n`),
     })
     const dataSection = await goToSettingsSection(page, 'data')
-    await page.evaluate(({ bytes, action, failedName }) => {
+    await page.evaluate(({ action, failedName }) => {
       const store = window.$store
       const dispatch = store.dispatch.bind(store)
       store.dispatch = (type, payload, options) => {
@@ -216,11 +215,8 @@ for (const [kind, action, failedName] of [
         }
         return dispatch(type, payload, options)
       }
-      Object.defineProperty(window, 'showOpenFilePicker', {
-        configurable: true,
-        value: async () => [{ getFile: async () => new File([new Uint8Array(bytes)], 'empty-playlists.zip', { type: 'application/zip' }) }]
-      })
-    }, { bytes: [...archive], action, failedName })
+    }, { action, failedName })
+    await pickZip(page, archive)
     await dataSection.getByRole('button', { name: 'Import YouTube Takeout ZIP' }).click()
     await page.locator('.takeoutSelectionCentered').getByRole('button', { name: 'Preview changes', exact: true }).click()
     await page.locator('.takeoutSelectionCentered').getByRole('button', { name: 'Import selected data' }).click()

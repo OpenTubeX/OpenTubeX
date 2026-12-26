@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { test, expect, goTo, sel, repoRoot, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, repoRoot, setWindowSize, submitSearch, sel } from '../../helpers/app.mjs'
 import { activeTab, openCaptionLanguages, openMockedVideo, openPlayerOptions, waitForPlayback } from '../../helpers/player.mjs'
 import { DEMO_MEDIA_MIME_TYPE, DEMO_MEDIA_URL, POST_LIVE_AUDIO_URL, POST_LIVE_VIDEO_URL, demoPlayerResponse, routePostLiveMedia, routeWatchPageHtml } from '../../helpers/media.mjs'
+import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 
 const videoId = 'jNQXAC9IVRw'
@@ -108,8 +109,7 @@ for (const backend of ['local', 'invidious']) {
         })
       }
 
-      let finishChapters
-      const chapterResponse = new Promise(resolve => { finishChapters = resolve })
+      const { promise: chapterResponse, resolve: finishChapters } = Promise.withResolvers()
       let chapterRequestPending = false
       await page.route('**/api/skipSegments/**', async route => {
         const actions = JSON.parse(new URL(route.request().url()).searchParams.get('actionTypes') ?? '[]')
@@ -198,8 +198,7 @@ test.describe('local player request concurrency', () => {
 
   test('starts playback before promotion details and displays the late disclosure', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    let finishPromotion
-    const promotionResponse = new Promise(resolve => { finishPromotion = resolve })
+    const { promise: promotionResponse, resolve: finishPromotion } = Promise.withResolvers()
     let promotionPending = false
     await page.route('**/youtubei/v1/player**', async route => {
       const client = route.request().postDataJSON().context.client.clientName
@@ -279,8 +278,7 @@ test.describe('local player request concurrency', () => {
         })
         return response
       })
-      let finishNext
-      const nextResponse = new Promise(resolve => { finishNext = resolve })
+      const { promise: nextResponse, resolve: finishNext } = Promise.withResolvers()
       let nextPending = false
       await page.route('**/youtubei/v1/next**', async route => {
         const body = route.request().postDataJSON()
@@ -351,8 +349,7 @@ test.describe('local player request concurrency', () => {
       return response
     })
 
-    let finishNext
-    const nextResponse = new Promise(resolve => { finishNext = resolve })
+    const { promise: nextResponse, resolve: finishNext } = Promise.withResolvers()
     let nextPending = false
     let commentRequests = 0
     await page.route('**/youtubei/v1/next**', async route => {
@@ -741,8 +738,7 @@ test.describe('local player request concurrency', () => {
   test('plays the visionOS streams before the watch page arrives and fills in its metadata afterwards', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await routePlayableVisionOsStreams(page)
-    let finishWatchPage
-    const watchPage = new Promise(resolve => { finishWatchPage = resolve })
+    const { promise: watchPage, resolve: finishWatchPage } = Promise.withResolvers()
     let watchPagePending = false
     await page.route('https://www.youtube.com/watch?**', async route => {
       watchPagePending = true
@@ -794,8 +790,7 @@ test.describe('local player request concurrency', () => {
         lengthSeconds: '30',
       }
     }))
-    let finishWatchPage
-    const watchPage = new Promise(resolve => { finishWatchPage = resolve })
+    const { promise: watchPage, resolve: finishWatchPage } = Promise.withResolvers()
     await page.route('https://www.youtube.com/watch?**', async route => {
       await watchPage
       return route.fallback()
@@ -1044,8 +1039,7 @@ test.describe('local player request concurrency', () => {
           return 'test-po-token'
         })
       })
-      let finishScript
-      const scriptResponse = new Promise(resolve => { finishScript = resolve })
+      const { promise: scriptResponse, resolve: finishScript } = Promise.withResolvers()
       let scriptPending = false
       let metadataRequested = false
       await page.route('**/s/player/**', async route => {
@@ -1059,8 +1053,7 @@ test.describe('local player request concurrency', () => {
         return route.fallback()
       })
       try {
-        await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${videoId}`)
-        await page.locator(sel.searchInput).press('Enter')
+        await submitSearch(page, `https://www.youtube.com/watch?v=${videoId}`)
         await expect.poll(() => scriptPending).toBe(true)
         await expect.poll(() => metadataRequested).toBe(true)
         expect(await app.electronApp.evaluate(() => globalThis.loadingTestTokenVideoIds)).toEqual([])
@@ -1068,8 +1061,7 @@ test.describe('local player request concurrency', () => {
         if (changeVideo) {
           const currentMetadataRequest = page.waitForRequest(request => request.url().includes('/youtubei/v1/next') &&
             request.postDataJSON().videoId === currentVideoId)
-          await page.locator(sel.searchInput).fill(`https://www.youtube.com/watch?v=${currentVideoId}`)
-          await page.locator(sel.searchInput).press('Enter')
+          await submitSearch(page, `https://www.youtube.com/watch?v=${currentVideoId}`)
           await expect(page).toHaveURL(new RegExp(`#/watch/${currentVideoId}`))
           await currentMetadataRequest
           const promotionRequest = page.waitForRequest(request => request.url().includes('/youtubei/v1/player') &&
@@ -1206,5 +1198,42 @@ ${media}
     await expect.poll(() => watch.evaluate(view => [view.videoId, view.watchingPlaylist, view.playerStreamsPending, view.activeFormat]))
       .toEqual(['jNQXAC9IVRw', true, false, 'legacy'])
     await watch.dispose()
+  })
+})
+
+test.describe('loading indicator of a video tab', () => {
+  test.use({ seed: { settings: WATCH_PAGE_SEED } })
+
+  test('keeps reporting loading after leaving the tab', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await openMockedVideo(page)
+    const videoTab = page.locator(sel.tabs).first()
+    await expect(videoTab).not.toHaveClass(/loading/)
+
+    await page.locator(sel.newTabButton).click()
+    await expect(page.locator(sel.tabs)).toHaveCount(2)
+    await expect(page.locator(`.tabContent[data-tab-id="${await videoTab.getAttribute('data-tab-id')}"]`))
+      .toHaveAttribute('aria-hidden', 'true')
+
+    const watch = await watchViewHandle(page)
+    await watch.evaluate(view => { view.isLoading = true })
+    await expect(videoTab).toHaveClass(/loading/)
+
+    await videoTab.click()
+    await expect(videoTab).toHaveClass(/loading/)
+    await expect(page.locator('.tabContent[aria-hidden="false"] [data-tab-loading-indicator]')).toHaveCount(1)
+  })
+
+  test('keeps loading updates when a tab activation is rejected', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await openMockedVideo(page)
+    const videoTab = page.locator(sel.tabs).first()
+    await expect(videoTab).not.toHaveClass(/loading/)
+    await page.evaluate(() => window.$store.dispatch('activateTab', 'missing-tab'))
+
+    const watch = await watchViewHandle(page)
+    await watch.evaluate(view => { view.isLoading = true })
+    await expect(videoTab).toHaveClass(/loading/)
+    await expect(page.locator('.tabContent[aria-hidden="false"] [data-tab-loading-indicator]')).toHaveCount(1)
   })
 })

@@ -2,26 +2,12 @@ import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import { test, expect } from '../../helpers/app.mjs'
 import { fixtureKey } from '../../helpers/innertube.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const fixtures = new URL('../../fixtures/innertube/channel/loads-the-glitch-channel-home-and-playlists-tabs/', import.meta.url)
 const channelId = 'UCn_FAXem2-e3HQvmK-mOH4g'
 const SHORTS_TAB_KEY = 'browse-185c135d16de'
 const PLAYLISTS_TAB_KEY = 'browse-7fa98cd7310f'
-
-function invidiousChannel(tabs) {
-  return {
-    author: 'Glitch',
-    authorId: channelId,
-    authorThumbnails: [],
-    authorBanners: [],
-    description: '',
-    subCount: 0,
-    totalViews: 0,
-    joined: 0,
-    tabs,
-    relatedChannels: []
-  }
-}
 
 function invidiousPlaylist(title) {
   return {
@@ -125,7 +111,7 @@ test.describe('local channel', () => {
         shortsRequested = true
         return route.fulfill({ json: { videos: [], continuation: null } })
       }
-      return route.fulfill({ json: invidiousChannel(['videos', 'shorts']) })
+      return route.fulfill({ json: invidiousChannel({ author: 'Glitch', authorId: channelId, tabs: ['videos', 'shorts'] }) })
     })
 
     await openChannel(page, 'videos')
@@ -172,7 +158,7 @@ test.describe('Invidious channel', () => {
       if (url.pathname.endsWith('/videos')) {
         return route.fulfill({ json: { videos: [], continuation: null } })
       }
-      return route.fulfill({ json: invidiousChannel(['videos']) })
+      return route.fulfill({ json: invidiousChannel({ author: 'Glitch', authorId: channelId }) })
     })
 
     await openChannel(page)
@@ -227,7 +213,7 @@ test.describe('Invidious channel', () => {
       if (url.pathname.endsWith('/playlists')) {
         return route.fulfill({ status: 500, json: { error: 'Playlists unavailable' } })
       }
-      return route.fulfill({ json: invidiousChannel(['videos', 'playlists']) })
+      return route.fulfill({ json: invidiousChannel({ author: 'Glitch', authorId: channelId, tabs: ['videos', 'playlists'] }) })
     })
     await page.route(`https://invidious.test/api/v1/channels/${channelId}/videos**`, route => route.fulfill({
       json: { videos: [], continuation: null }
@@ -278,7 +264,7 @@ test.describe('Invidious channel with automatic loading', () => {
       if (url.pathname.endsWith('/videos')) {
         return route.fulfill({ json: { videos: [], continuation: null } })
       }
-      return route.fulfill({ json: invidiousChannel(['videos']) })
+      return route.fulfill({ json: invidiousChannel({ author: 'Glitch', authorId: channelId }) })
     })
 
     await openChannel(page)

@@ -1,4 +1,4 @@
-import { test, expect, sel, abortUnmockedRequest } from '../../helpers/app.mjs'
+import { test, expect, sel, abortUnmockedRequest, submitSearch } from '../../helpers/app.mjs'
 
 // A closing filters prompt stays in the page while it fades out.
 const filters = page => page.locator('.prompt:not([inert])')
@@ -109,8 +109,7 @@ test('changing filters on a search page re-runs the search', async ({ page }) =>
   const filterButton = page.locator('.navFilterButton')
   const closeFilters = () => page.getByRole('button', { name: 'Close', exact: true }).click()
 
-  await page.locator(sel.searchInput).fill('filter rerun')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'filter rerun')
   await expect(page.getByText('Search result 1')).toBeVisible()
 
   // Closing the filters without changes keeps the results

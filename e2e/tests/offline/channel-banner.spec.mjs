@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 
 import { test, expect } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const banner = await readFile(new URL('../../../src/renderer/assets/img/defaultBanner.png', import.meta.url))
@@ -17,20 +18,12 @@ test.use({
 
 async function mockChannel(page) {
   await page.route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
-    json: {
+    json: invidiousChannel({
       author: 'Banner channel',
       authorId: new URL(route.request().url()).pathname.split('/')[4],
-      authorThumbnails: [],
       authorBanners: [{ url: 'https://yt3.ggpht.com/banner' }],
-      description: '',
-      subCount: 10,
-      totalViews: 0,
-      joined: 0,
-      tabs: ['videos'],
-      relatedChannels: [],
-      videos: [],
-      latestVideos: []
-    }
+      subCount: 10
+    })
   }))
 }
 
@@ -72,18 +65,7 @@ test('uses the default banner after permanent failure and loads a replacement ba
   await expect(page.locator('.bannerContainer:visible')).toHaveClass(/default/, { timeout: 8000 })
   fail = false
   // Exercise the header's reactive input independently of URL resolution.
-  await page.evaluate(() => {
-    const find = vnode => {
-      if (vnode?.component?.type?.__name === 'ChannelDetails') return vnode.component
-      const nested = vnode?.component?.subTree && find(vnode.component.subTree)
-      if (nested) return nested
-      for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
-        const match = find(child)
-        if (match) return match
-      }
-    }
-    find(document.querySelector('#app').__vue_app__._container._vnode).props.bannerUrl = 'https://invidious.test/ggpht/banner-next'
-  })
+  await page.evaluate(() => { window.$component('ChannelDetails').props.bannerUrl = 'https://invidious.test/ggpht/banner-next' })
   const image = page.locator('.bannerContainer:visible img').first()
   await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true)
   await expect(page.locator('.bannerContainer:visible')).not.toHaveClass(/default/)

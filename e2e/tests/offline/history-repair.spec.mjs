@@ -1,6 +1,7 @@
-import { chmod, readFile, writeFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { choosePickerPaths, test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
+import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 const timeWatched = Date.now() - 1000
 const original = {
@@ -62,8 +63,7 @@ test('repairs imported history metadata without changing watch state', async ({ 
 })
 
 test('keeps Cancel available if history is cleared during a repair', async ({ page }) => {
-  let release
-  const pending = new Promise(resolve => { release = resolve })
+  const { promise: pending, resolve: release } = Promise.withResolvers()
   await page.route('**/youtubei/v1/player*', async route => {
     await pending
     await route.fulfill({ json: {} }).catch(() => {})
@@ -210,9 +210,7 @@ test.describe('German repair explanation', () => {
       const bounds = element.getBoundingClientRect()
       return bounds.top >= 0 && bounds.bottom <= window.innerHeight
     })).toBe(true)
-    await app.electronApp.evaluate(({ BrowserWindow }) => {
-      BrowserWindow.getAllWindows()[0].setContentSize(850, 900)
-    })
+    await setWindowSize(app, page, { width: 850, height: 900 })
     await expect.poll(() => scroller.evaluate(element => ({
       scrollTop: element.scrollTop,
       hasVisibleScrollbar: element.querySelector(':scope > .os-scrollbar-vertical')?.classList.contains('os-scrollbar-visible') ?? false
@@ -222,8 +220,7 @@ test.describe('German repair explanation', () => {
 
 for (const outcome of ['finish', 'cancel']) {
   test(`moves focus to Close after ${outcome}`, async ({ page }) => {
-    let release
-    const pending = new Promise(resolve => { release = resolve })
+    const { promise: pending, resolve: release } = Promise.withResolvers()
     await page.route('**/youtubei/v1/player*', async route => {
       await pending
       await route.fulfill({ json: { videoDetails: { videoId: original.videoId, lengthSeconds: '120' } } }).catch(() => {})
@@ -315,8 +312,7 @@ test.describe('history repair cookies', () => {
           await expect(hint).toBeVisible()
         }
         await page.evaluate(() => {
-          const store = window.$store
-          return store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: '00000000000', author: 'Channel', authorId: 'channel', published: 1, lengthSeconds: 120, isLive: false }] })
+          return window.$store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: '00000000000', author: 'Channel', authorId: 'channel', published: 1, lengthSeconds: 120, isLive: false }] })
         })
         await expect(hint).toHaveCount(0)
       })
@@ -327,17 +323,12 @@ test.describe('history repair cookies', () => {
 test.describe('authenticated history metadata', () => {
   test.use({ seed: { history: [original], settings: { ytDlpPlaybackAuthMode: 'file', ytDlpPlaybackCookiesPath: '/tmp/history-cookies.txt' } } })
   test('uses yt-dlp when checked and preserves watch progress', async ({ page, app }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-    const executable = path.join(app.userDataDir, 'history-yt-dlp.sh')
     const capturedArgs = path.join(app.userDataDir, 'history-args.txt')
     const metadata = { id: original.videoId, title: 'Imported video', channel: 'Cookie channel', channel_id: 'UCabcdefghijklmnopqrstuv', duration: 120, upload_date: '20250920', live_status: 'was_live' }
-    await writeFile(executable, [
-      '#!/bin/sh',
+    await installFakeYtDlp(app, page, [
       `printf '%s\\n' "$@" > '${capturedArgs}'`,
       `printf '%s' '${JSON.stringify(metadata)}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    ])
     await goTo(page, 'history')
     await page.getByRole('button', { name: 'Repair History', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: 'Repair History' })
@@ -385,12 +376,8 @@ test.describe('cookie repair cancellation', () => {
 test.describe('native cookie repair cancellation', () => {
   test.use({ seed: { history: [original], settings: { ytDlpPlaybackAuthMode: 'file', ytDlpPlaybackCookiesPath: '/tmp/history-cookies.txt' } } })
   test('terminates the desktop metadata process on cancel', async ({ page, app }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-    const executable = path.join(app.userDataDir, 'pending-history-yt-dlp.sh')
     const pidFile = path.join(app.userDataDir, 'history-pid.txt')
-    await writeFile(executable, `#!/bin/sh\nprintf '%s' "$$" > '${pidFile}'\nexec sleep 30\n`)
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    await installFakeYtDlp(app, page, [`printf '%s' "$$" > '${pidFile}'`, 'exec sleep 30'])
     await goTo(page, 'history')
     await page.getByRole('button', { name: 'Repair History', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: 'Repair History' })

@@ -1,6 +1,7 @@
 import { test, expect, setPlayerFullscreen, setWindowSize, waitForBottomSheet } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle, openVideoAtSize } from '../../helpers/watch.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 /** Opens SponsorBlock info from the toolbar's More menu, where phones keep it */
 async function openSponsorBlockInfo(page) {
@@ -13,9 +14,7 @@ async function openSponsorBlockInfo(page) {
 test.use({ seed: { settings: { animationSpeed: 0, videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
 
 test('phone sheet header controls preserve taps and allow touch drags', { tag: '@scale' }, async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   const watch = await watchViewHandle(page)
   const sheet = page.locator('.dockedSheet[open]')
   const filter = sheet.locator('.mobileSheetHeader').getByRole('button', { name: 'Filter loaded comments', exact: true })
@@ -26,16 +25,14 @@ test('phone sheet header controls preserve taps and allow touch drags', { tag: '
     await expect(sheet).toHaveCSS('transform', 'none')
     const bounds = await target.boundingBox()
     const point = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
+    await sendTouch(session, 'touchStart', point)
     if (distance) {
       for (let step = 1; step <= 5; step++) {
         await page.waitForTimeout(50)
-        await session.send('Input.dispatchTouchEvent', {
-          type: 'touchMove', touchPoints: [{ ...point, y: point.y + distance * step / 5 }]
-        })
+        await sendTouch(session, 'touchMove', { ...point, y: point.y + distance * step / 5 })
       }
     }
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchEnd')
   }
   await watch.evaluate(vm => vm.openPhonePanel('comments'))
   await expect(sheet.locator('.comment').first()).toBeVisible()
@@ -61,9 +58,7 @@ test('phone sheet header controls preserve taps and allow touch drags', { tag: '
 })
 
 test('portrait Shorts actions open phone sheets instead of side panels', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page, { captionVideoIds: ['jNQXAC9IVRw'] })
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 }, { captionVideoIds: ['jNQXAC9IVRw'] })
   const watch = await watchViewHandle(page)
   await watch.evaluate(async vm => {
     vm.useCustomShortsPlayerForCurrentVideo = true
@@ -146,9 +141,7 @@ test('portrait Shorts actions open phone sheets instead of side panels', async (
 })
 
 test('phone SponsorBlock info opens in a phone sheet instead of below the description', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.$store.dispatch('updateUseSponsorBlock', true))
   const sheet = page.locator('.dockedSheet[open]')
@@ -202,9 +195,7 @@ test('phone fullscreen SponsorBlock action moves the open sheet into the fullscr
 
 for (const mode of ['browser', 'pip']) {
   test(`phone panel survives ${mode} and clamps shorter content`, { tag: '@scale' }, async ({ app, page, uiScale }) => {
-    await mockPlayableWatchPage(app, page)
-    await openMockedVideo(page)
-    await setWindowSize(app, page, { width: 480, height: 800 })
+    await openVideoAtSize(app, page, { width: 480, height: 800 })
     if (mode === 'browser') await page.setViewportSize({ width: Math.round(480 * 100 / uiScale), height: Math.round(800 * 100 / uiScale) })
     const watch = await watchViewHandle(page)
     await watch.evaluate(vm => {
@@ -264,9 +255,7 @@ for (const mode of ['browser', 'pip']) {
 }
 
 test('comments retain their inner scroll position through fullscreen rotation and clamp on PiP return', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   await page.setViewportSize({ width: 480, height: 800 })
   await page.locator('.phoneCommentsButton').click()
   const sheet = page.locator('.dockedSheet[open]')
@@ -294,9 +283,7 @@ test('comments retain their inner scroll position through fullscreen rotation an
 })
 
 test('fullscreen playlist action opens above a suspended phone panel', async ({ app, page }) => {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 480, height: 800 })
+  await openVideoAtSize(app, page, { width: 480, height: 800 })
   await page.setViewportSize({ width: 480, height: 800 })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('description'))

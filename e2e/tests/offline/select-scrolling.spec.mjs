@@ -1,4 +1,4 @@
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -94,10 +94,7 @@ test.describe('select scroll positioning', { tag: '@scale' }, () => {
       await expect.poll(() => dropdown.evaluate(menu => Math.abs(
         menu.querySelector('.selectOption:last-of-type').getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(menu).paddingBottom) - menu.getBoundingClientRect().bottom
       ) * devicePixelRatio)).toBeLessThanOrEqual(2)
-      await app.electronApp.evaluate(({ BrowserWindow }, height) => {
-        const window = BrowserWindow.getAllWindows()[0]
-        window.setBounds({ ...window.getBounds(), height })
-      }, Math.round(height * uiScale / 100))
+      await setWindowSize(app, page, { height }, uiScale)
       await expect.poll(() => dropdown.evaluate(menu => {
         const bounds = menu.getBoundingClientRect()
         const trackElement = menu.querySelector('.os-scrollbar-vertical .os-scrollbar-track')

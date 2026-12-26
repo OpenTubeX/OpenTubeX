@@ -1,13 +1,12 @@
-import crypto from 'node:crypto'
-import { readFile, readdir } from 'node:fs/promises'
+import { readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { gunzipSync } from 'node:zlib'
 
 import { expect } from '@playwright/test'
 
-import { abortUnmockedRequest, attachOnFailure, repoRoot, waitForBottomSheet } from './app.mjs'
-import { commentTranslationResponse, decodeCommentTranslationAction, fixtureKey, SHARED_PLAYER_SCRIPT } from './innertube.mjs'
+import { abortUnmockedRequest, attachOnFailure, repoRoot, setWindowSize, waitForBottomSheet } from './app.mjs'
+import { commentTranslationResponse, decodeCommentTranslationAction, fixtureKey, fulfillSharedResource, isSharedResource, readFixture } from './innertube.mjs'
 import { DEMO_MEDIA_DURATION_SECONDS, demoPlayerResponse, routeDemoMedia, routeIframeApi, routeWatchPageHtml, stubPoToken } from './media.mjs'
+import { openMockedVideo } from './player.mjs'
 
 export const emptyCommentsResponse = JSON.stringify({
   onResponseReceivedEndpoints: [
@@ -24,7 +23,6 @@ export const emptyCommentsResponse = JSON.stringify({
 })
 
 const watchFixtures = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'watch')
-const sharedDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'shared')
 
 // Recordings are keyed per test title, so the responses one mocked watch page
 // needs are spread over several directories: the page itself in one, the
@@ -52,14 +50,6 @@ export const watchHistoryEntry = {
   timeWatched: Date.now(),
   isLive: false,
   type: 'video'
-}
-
-async function fixture(dir, name) {
-  try {
-    return gunzipSync(await readFile(path.join(dir, name)))
-  } catch {
-    return null
-  }
 }
 
 function mutateFirstObject(body, mutate, errorMessage) {
@@ -285,7 +275,8 @@ export async function mockWatchPage(app, page, {
   loudnessDb = {},
   upcomingVideoIds = [],
   paidTrailerVideoIds = [],
-  originalTexts
+  originalTexts,
+  editNext
 } = {}) {
   const counters = new Map()
   const served = recordServedInnertubeResponses()
@@ -328,20 +319,7 @@ export async function mockWatchPage(app, page, {
       return route.fulfill({ status: 200, contentType: 'image/png', body: '' })
     }
 
-    if (/\/s\/player\//.test(url) || /\/sw\.js_data/.test(url)) {
-      const { pathname } = new URL(url)
-      const name = `shared-${crypto.createHash('sha1').update(pathname).digest('hex').slice(0, 12)}.gz`
-      const body = await fixture(sharedDir, name) ??
-        (url.includes('/s/player/') ? await fixture(sharedDir, `${SHARED_PLAYER_SCRIPT}.gz`) : null)
-      if (body) {
-        return route.fulfill({
-          status: 200,
-          contentType: url.includes('/s/player/') ? 'text/javascript' : 'application/json',
-          body
-        })
-      }
-      return route.abort()
-    }
+    if (isSharedResource(url)) return fulfillSharedResource(route)
 
     if (url.includes('/youtubei/v1/player')) {
       const videoId = JSON.parse(request.postData() ?? '{}').videoId ?? 'jNQXAC9IVRw'
@@ -421,7 +399,7 @@ export async function mockWatchPage(app, page, {
 
       let body = null
       for (const dir of fixtureDirs) {
-        body = await fixture(dir, `${key}.${index}.json.gz`) ?? await fixture(dir, `${key}.0.json.gz`)
+        body = await readFixture(dir, `${key}.${index}.json`) ?? await readFixture(dir, `${key}.0.json`)
         if (body) break
       }
 
@@ -437,13 +415,18 @@ export async function mockWatchPage(app, page, {
           const files = (await readdir(dir).catch(() => []))
             .filter((file) => file.startsWith(`${endpoint}-`))
           if (files.length > 0) {
-            body = await fixture(dir, files[0])
+            body = await readFixture(dir, files[0].replace(/\.gz$/, ''))
             if (body) break
           }
         }
       }
 
       if (body) {
+        if (editNext && body.includes('twoColumnWatchNextResults')) {
+          const json = JSON.parse(body)
+          editNext(json)
+          body = Buffer.from(JSON.stringify(json))
+        }
         if (contentDisclosures && url.includes('/next')) {
           const json = JSON.parse(body)
           json.engagementPanels ??= []
@@ -556,6 +539,45 @@ export function mockPlayableWatchPage(app, page, options = {}) {
 }
 
 /**
+ * Opens the playable watch page, then resizes the window, which changes a wide
+ * layout to the one for that size.
+ * @param {{ electronApp: import('@playwright/test').ElectronApplication }} app
+ * @param {import('@playwright/test').Page} page
+ * @param {{ width: number, height: number }} size
+ * @param {object} [options] for `mockPlayableWatchPage`
+ * @returns {Promise<import('@playwright/test').Locator>} the playing video
+ */
+export async function openVideoAtSize(app, page, size, options) {
+  await mockPlayableWatchPage(app, page, options)
+  const video = await openMockedVideo(page)
+  await setWindowSize(app, page, size)
+  return video
+}
+
+/**
+ * Gives the mocked video SponsorBlock segments, which are skipped unless their
+ * `actionType` says otherwise.
+ * @param {import('@playwright/test').Page} page
+ * @param {{ UUID: string, category: string, segment: [number, number], videoDuration: number }[]} segments
+ */
+export async function mockSponsorSegments(page, segments) {
+  await page.route('**/api/skipSegments/**', route => route.fulfill({
+    json: [{
+      videoID: 'jNQXAC9IVRw',
+      segments: segments.map(segment => ({ actionType: 'skip', description: '', locked: 0, votes: 1, ...segment }))
+    }]
+  }))
+}
+
+/** Loads the comments of the open video, which wait for a click until then. */
+export async function loadComments(page) {
+  const loadButton = page.locator('.getCommentsTitle')
+  await loadButton.scrollIntoViewIfNeeded()
+  await loadButton.click()
+  await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+}
+
+/**
  * Reloads a Watch view and waits for the reload to settle.
  *
  * @param {import('@playwright/test').JSHandle} watchView from {@link watchViewHandle}
@@ -643,4 +665,78 @@ export async function expectVideoAction(page, name) {
   await expect(menu.getByRole('button', { name })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
+}
+
+/**
+ * Gives the open video a live chat with the interface of YouTube.js' LiveChat.
+ * In the page, `liveChat.start(messages)` delivers first messages later than
+ * the chat, `liveChat.update(messages)` sends new ones, and `emit` any event.
+ *
+ * @typedef {{ id: string, text: string, author?: string, amount?: string, offset?: number, avatar?: string, memberBadge?: { url: string }[] }} FakeChatMessage
+ *   `amount` makes it a Super Chat, and `offset` in milliseconds places it in a replay
+ * @param {import('@playwright/test').JSHandle} watchView from {@link watchViewHandle}
+ * @param {{ replay?: boolean, messages?: FakeChatMessage[] }} [options] Without `messages`, the chat keeps loading
+ */
+export async function startFakeLiveChat(watchView, { replay = false, messages } = {}) {
+  await watchView.evaluate(async (view, { replay, messages }) => {
+    const is = name => type => type.type === name
+    const toAction = ({ id, text, author = 'Chat author', amount, offset, avatar, memberBadge }) => {
+      const action = {
+        is: is('AddChatItemAction'),
+        item: {
+          is: is(amount ? 'LiveChatPaidMessage' : 'LiveChatTextMessage'),
+          id,
+          timestamp: Date.now(),
+          message: amount ? { text } : { runs: [{ text }] },
+          purchase_amount: amount,
+          author: {
+            id: `${id}-author`,
+            name: author,
+            badges: memberBadge ? [{ is: () => true, custom_thumbnail: memberBadge, tooltip: 'Member' }] : [],
+            thumbnails: [{ url: avatar ?? 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7' }],
+            is_moderator: false
+          }
+        }
+      }
+      return offset === undefined
+        ? action
+        : { is: is('ReplayChatItemAction'), video_offset_time_msec: String(offset), actions: [action] }
+    }
+
+    const listeners = new Map()
+    const chat = Object.assign(new EventTarget(), {
+      is_replay: replay,
+      seeks: [],
+      stopped: false,
+      on(event, listener) {
+        listeners.set(listener, event)
+        chat.addEventListener(event, listener)
+      },
+      once: (event, listener) => chat.on(event, listener),
+      off(event, listener) {
+        listeners.delete(listener)
+        chat.removeEventListener(event, listener)
+      },
+      emit(event, value) {
+        for (const [listener, listenerEvent] of listeners) {
+          if (listenerEvent === event) listener(value)
+        }
+      },
+      start(first = messages) {
+        if (first) chat.emit('start', { actions: first.map(toAction) })
+      },
+      update: added => added.forEach(message => chat.emit('chat-update', toAction(message))),
+      stop() { chat.stopped = true },
+      seekTo: position => chat.seeks.push(position),
+      async pollNext() {}
+    })
+    view.$store.commit(replay ? 'setHideLiveChatReplay' : 'setHideLiveChat', false)
+    if (replay) view.currentTime = 0
+    view.liveChat = chat
+    view.liveChatIsReplay = replay
+    view.liveChatOpen = true
+    view.isLive = !replay
+    view.isUpcoming = false
+    await view.$nextTick()
+  }, { replay, messages })
 }

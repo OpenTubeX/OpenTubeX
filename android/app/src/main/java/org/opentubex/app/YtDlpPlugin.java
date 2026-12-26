@@ -222,7 +222,7 @@ public final class YtDlpPlugin extends Plugin {
                 if (input == null) throw new IOException("Unable to read cookies");
                 byte[] data = YtDlpFiles.read(input, 2 * 1024 * 1024);
                 if (data.length > 2 * 1024 * 1024) throw new IOException("Cookie file is too large");
-                YtDlpFiles.write(cookies, data);
+                YtDlpCookies.save(cookies, data);
             }
             return new JSONObject().put("path", cookies.getAbsolutePath());
         });

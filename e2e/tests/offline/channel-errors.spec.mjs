@@ -1,4 +1,4 @@
-import { test, expect, expectProfileDropdownSettled } from '../../helpers/app.mjs'
+import { test, expect, expectProfileDropdownSettled, mainProfile } from '../../helpers/app.mjs'
 
 const CACHED_CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 
@@ -8,17 +8,7 @@ test.use({
       backendPreference: 'invidious',
       defaultInvidiousInstance: 'https://invidious.test'
     },
-    profiles: [{
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [{
-        id: CACHED_CHANNEL_ID,
-        name: 'Deleted Channel',
-        thumbnail: 'data:image/png;base64,invalid'
-      }]
-    }]
+    profiles: [mainProfile([{ id: CACHED_CHANNEL_ID, name: 'Deleted Channel', thumbnail: 'data:image/png;base64,invalid' }])]
   }
 })
 

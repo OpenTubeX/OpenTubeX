@@ -186,20 +186,10 @@ test.describe('with all built-in external search engines enabled', () => {
       labelKey: 'Context Menu.Search With Multiple',
       labelParameters: {}
     })
-    expect(searchWith.submenu.map(item => item.label)).toEqual([
-      'DuckDuckGo',
-      'Startpage',
-      'Qwant',
-      'Brave Search'
-    ])
+    expect(searchWith.submenu.map(item => item.label)).toEqual(DEFAULT_SEARCH_ENGINES.map(engine => engine.name))
     // The renderer must not request engines itself; the main process resolves their icons
     expect(searchWith.submenu.every(item => item.icon === undefined)).toBe(true)
-    expect(searchWith.submenu.map(item => item.faviconSource)).toEqual([
-      'https://duckduckgo.com/?q=%s',
-      'https://www.startpage.com/sp/search?query=%s',
-      'https://www.qwant.com/?q=%s',
-      'https://search.brave.com/search?q=%s'
-    ])
+    expect(searchWith.submenu.map(item => item.faviconSource)).toEqual(DEFAULT_SEARCH_ENGINES.map(engine => engine.url))
     expect(searchWith.submenu.every(item => item.labelKey == null)).toBe(true)
   })
 
@@ -330,32 +320,9 @@ test.describe('with one external search engine enabled', () => {
   test.use({
     seed: {
       settings: {
-        contextMenuSearchEngines: JSON.stringify([
-          {
-            id: 'duckduckgo',
-            name: 'DuckDuckGo',
-            url: 'https://duckduckgo.com/?q=%s',
-            enabled: true
-          },
-          {
-            id: 'startpage',
-            name: 'Startpage',
-            url: 'https://www.startpage.com/sp/search?query=%s',
-            enabled: false
-          },
-          {
-            id: 'qwant',
-            name: 'Qwant',
-            url: 'https://www.qwant.com/?q=%s',
-            enabled: false
-          },
-          {
-            id: 'brave',
-            name: 'Brave Search',
-            url: 'https://search.brave.com/search?q=%s',
-            enabled: false
-          }
-        ])
+        contextMenuSearchEngines: JSON.stringify(
+          DEFAULT_SEARCH_ENGINES.map(engine => ({ ...engine, enabled: engine.id === 'duckduckgo' }))
+        )
       }
     }
   })

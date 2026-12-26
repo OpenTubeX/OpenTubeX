@@ -1,21 +1,21 @@
 import { DBActions } from '../../../src/constants.js'
-import { chooseSelectOption, test, expect, goToSettingsSection, latestSettings, readDatastore } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, goToSettingsSection, readSettings } from '../../helpers/app.mjs'
+
+/** Reports yt-dlp and FFmpeg as installed from the chosen sources. */
+async function mockExternalTools(app, supportedBrowsers = []) {
+  await app.electronApp.evaluate(({ ipcMain }, supportedBrowsers) => {
+    ipcMain.removeHandler('yt-dlp-get-info')
+    ipcMain.handle('yt-dlp-get-info', (_event, options) => ({
+      ytDlp: { source: options.ytDlpSource, available: true, version: '2026.08.19', supportedBrowsers },
+      ffmpeg: { source: options.ffmpegSource, available: true, version: '8.0' },
+      ffprobe: { source: options.ffmpegSource, available: true, version: '8.0' }
+    }))
+  }, supportedBrowsers)
+}
 
 test.describe('settings', () => {
   test('keeps each external tool grouped when its source changes', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ ipcMain }) => {
-      ipcMain.removeHandler('yt-dlp-get-info')
-      ipcMain.handle('yt-dlp-get-info', (_event, options) => ({
-        ytDlp: {
-          source: options.ytDlpSource,
-          available: true,
-          version: '2026.08.19',
-          supportedBrowsers: []
-        },
-        ffmpeg: { source: options.ffmpegSource, available: true, version: '8.0' },
-        ffprobe: { source: options.ffmpegSource, available: true, version: '8.0' }
-      }))
-    })
+    await mockExternalTools(app)
 
     const advanced = await goToSettingsSection(page, 'external-software')
     const externalSoftware = advanced.locator('.settingsSection').filter({
@@ -53,14 +53,9 @@ test.describe('settings', () => {
   })
 
   test('sets executable paths only through the native picker', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ dialog, ipcMain }) => {
+    await mockExternalTools(app)
+    await app.electronApp.evaluate(({ dialog }) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: ['/opt/tools/yt-dlp'] })
-      ipcMain.removeHandler('yt-dlp-get-info')
-      ipcMain.handle('yt-dlp-get-info', (_event, options) => ({
-        ytDlp: { source: options.ytDlpSource, available: true, version: '2026.08.19', supportedBrowsers: [] },
-        ffmpeg: { source: options.ffmpegSource, available: true, version: '8.0' },
-        ffprobe: { source: options.ffmpegSource, available: true, version: '8.0' }
-      }))
     })
     const savedYtDlpPath = () => page.evaluate(async (findAction) => (
       await window.ftElectron.dbSettings(findAction)).find(({ _id }) => _id === 'ytDlpPath')?.value ?? '',
@@ -84,19 +79,7 @@ test.describe('settings', () => {
   })
 
   test('shows yt-dlp browsers dynamically and centers the optional profile field', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ ipcMain }) => {
-      ipcMain.removeHandler('yt-dlp-get-info')
-      ipcMain.handle('yt-dlp-get-info', (_event, options) => ({
-        ytDlp: {
-          source: options.ytDlpSource,
-          available: true,
-          version: 'test',
-          supportedBrowsers: ['firefox', 'vivaldi']
-        },
-        ffmpeg: { source: options.ffmpegSource, available: true, version: 'test' },
-        ffprobe: { source: options.ffmpegSource, available: true, version: 'test' }
-      }))
-    })
+    await mockExternalTools(app, ['firefox', 'vivaldi'])
 
     const advanced = await goToSettingsSection(page, 'external-software')
     const authentication = advanced.locator('.settingsSection').filter({
@@ -145,9 +128,7 @@ test.describe('settings', () => {
     await expect(cookieUses).toContainText('Playback, Subtitles')
 
     await expect.poll(async () => {
-      const settings = latestSettings(
-        readDatastore(app.userDataDir, 'settings')
-      )
+      const settings = readSettings(app.userDataDir)
       return {
         mode: settings.ytDlpPlaybackAuthMode,
         browser: settings.ytDlpPlaybackCookiesBrowser,

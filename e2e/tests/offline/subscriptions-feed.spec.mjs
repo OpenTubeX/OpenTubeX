@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, mainProfile } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const HOUR = 3_600_000
@@ -37,18 +37,10 @@ const seed = {
     showNewSubscriptionFeed: true,
     newSubscriptionFeedView: 'tabbed'
   },
-  profiles: [
-    {
-      _id: 'allChannels',
-      name: 'All Channels',
-      bgColor: '#000000',
-      textColor: '#FFFFFF',
-      subscriptions: [
-        { id: CHANNEL_A, name: 'Channel A', thumbnail: '', showMembersOnly: true },
-        { id: CHANNEL_B, name: 'Channel B', thumbnail: '' }
-      ]
-    }
-  ],
+  profiles: [mainProfile([
+    { id: CHANNEL_A, name: 'Channel A', thumbnail: '', showMembersOnly: true },
+    { id: CHANNEL_B, name: 'Channel B', thumbnail: '' }
+  ])],
   subscriptionCache: [
     {
       _id: CHANNEL_A,
@@ -185,8 +177,7 @@ test.describe('subscriptions feed from cache', () => {
     await expect(badge).toHaveText('Members only')
 
     await page.evaluate(async (channelId) => {
-      const store = window.$store
-      await store.dispatch('updateChannelSettings', {
+      await window.$store.dispatch('updateChannelSettings', {
         channelId,
         settings: { showMembersOnly: false }
       })
@@ -194,8 +185,7 @@ test.describe('subscriptions feed from cache', () => {
     await expect(video).toHaveCount(0)
 
     await page.evaluate(async (channelId) => {
-      const store = window.$store
-      await store.dispatch('updateChannelSettings', {
+      await window.$store.dispatch('updateChannelSettings', {
         channelId,
         settings: { showMembersOnly: true }
       })
@@ -203,10 +193,7 @@ test.describe('subscriptions feed from cache', () => {
     video = page.locator('.ft-list-video').filter({ hasText: 'Video A newer' })
     await expect(video).toBeVisible()
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpPlaybackAuthMode', 'none')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpPlaybackAuthMode', 'none') })
     await expect(video).toHaveCount(0)
   })
 
@@ -261,10 +248,7 @@ test.describe('subscriptions feed from cache', () => {
     await goTo(page, 'userplaylists')
     await page.clock.setFixedTime(now)
     await goTo(page, 'subscriptions')
-    expect(await page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getSubscriptionVideosFeed.videos.some(entry => entry.videoId === 'aaaaaaaaaa3')
-    })).toBe(false)
+    expect(await page.evaluate(() => window.$store.getters.getSubscriptionVideosFeed.videos.some(entry => entry.videoId === 'aaaaaaaaaa3'))).toBe(false)
     await expect(page.getByText('Upcoming premiere video')).toHaveCount(0)
   })
 
@@ -446,8 +430,7 @@ test.describe('subscriptions feed with upcoming premieres shown', () => {
     await expect(premiere.locator('.newContentDot')).toBeVisible()
     await goTo(page, 'userplaylists')
     await page.evaluate(channelId => {
-      const store = window.$store
-      store.commit('markSubscriptionEntriesAsSeenInCache', [{
+      window.$store.commit('markSubscriptionEntriesAsSeenInCache', [{
         tab: 'videos', channelId, entries: [{ videoId: 'premiere-seen-test', isNewInSubscriptionFeed: false }]
       }])
     }, CHANNEL_A)

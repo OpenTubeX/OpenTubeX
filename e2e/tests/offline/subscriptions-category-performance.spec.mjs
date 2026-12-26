@@ -32,6 +32,8 @@ test('switches New categories without per-card layouts under CPU load', async ({
     '[data-subscription-feed-tab="videos"]',
     '[data-subscription-feed-tab="shorts"]'
   ]) {
+    // A tab counts as selected before its panel, and with it the New tabs, renders.
+    await page.locator(selector).waitFor()
     await expect(page.locator('.feed-enter-active, .feed-leave-active, .feed-move')).toHaveCount(0)
     const before = await session.send('Performance.getMetrics')
     const rendered = await page.evaluate(async selector => {

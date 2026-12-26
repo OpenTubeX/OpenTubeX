@@ -1,4 +1,4 @@
-import { test, expect, expectOverlayScrollRange, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, expectOverlayScrollRange, setWindowSize, settleAnimations } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const video = (index) => ({
@@ -221,7 +221,7 @@ test.describe('with many playlists', () => {
     await expect(sheet.locator('.playlistRow[role="option"]')).toHaveCount(12)
     await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await sheet.evaluate(element => Promise.all(element.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(sheet, { subtree: true })
     const before = await sheet.boundingBox()
 
     // Filtering keeps the sheet's size instead of letting it drop while typing
@@ -252,7 +252,7 @@ test.describe('with many playlists', () => {
     await expect(prompt.locator('.playlist-selector-container')).toHaveCount(12)
     await scroller.evaluate((element) => { element.scrollTop = element.scrollHeight })
     await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
-    await card.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
+    await settleAnimations(card)
     const before = await card.boundingBox()
 
     await prompt.getByRole('searchbox').fill('Playlist 11')

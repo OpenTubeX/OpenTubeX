@@ -1,12 +1,10 @@
-import { chmod, writeFile } from 'node:fs/promises'
-import path from 'node:path'
-
-import { choosePickerPaths, expect, test } from '../../helpers/app.mjs'
+import { expect, test } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
 import { activeTab, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
-import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle, startFakeLiveChat } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
+import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 test.use({
   seed: {
@@ -74,20 +72,8 @@ test('busy YouTube live chat coalesces layouts and limits restyles', async ({ ap
   await page.locator('video.player').evaluate(element => element.pause())
 
   const view = await watchViewHandle(page)
-  await view.evaluate(async (view, tinyPng) => {
-    const listeners = new Map()
-    const chat = new EventTarget()
-    chat.is_replay = false
-    chat.on = (event, listener) => listeners.set(listener, event)
-    chat.once = chat.on
-    chat.off = (_event, listener) => listeners.delete(listener)
-    chat.emit = (event, value) => {
-      for (const [listener, listenerEvent] of listeners) {
-        if (listenerEvent === event) listener(value)
-      }
-    }
-    chat.stop = () => {}
-    chat.start = () => {}
+  await startFakeLiveChat(view)
+  await view.evaluate((view, tinyPng) => {
     window.__makeYtAction = (id) => ({
       is: type => type.type === 'AddChatItemAction',
       item: {
@@ -111,13 +97,6 @@ test('busy YouTube live chat coalesces layouts and limits restyles', async ({ ap
       }
     })
     window.__emitYtMsg = (id) => view.liveChat.emit('chat-update', window.__makeYtAction(id))
-    view.$store.commit('setHideLiveChat', false)
-    view.liveChat = chat
-    view.liveChatIsReplay = false
-    view.liveChatOpen = true
-    view.isLive = true
-    view.isUpcoming = false
-    await view.$nextTick()
   }, TINY_PNG)
 
   await expect(page.locator(`${activeTab} .liveChatSkeleton`)).toBeVisible()
@@ -188,9 +167,7 @@ test('busy YouTube live chat coalesces layouts and limits restyles', async ({ ap
 })
 
 test('busy Twitch live chat bounds live-edge DOM and coalesces layouts', async ({ app, page }) => {
-  test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
   const mediaUrl = 'https://www.twitch.tv/busychannel'
-  const executable = path.join(app.userDataDir, 'twitch-perf-yt-dlp.sh')
   const response = JSON.stringify({
     title: 'Busy Twitch Stream',
     description: '',
@@ -209,17 +186,8 @@ test('busy Twitch live chat bounds live-edge DOM and coalesces layouts', async (
       tbr: 200
     }]
   })
-  await writeFile(executable, [
-    '#!/bin/sh',
-    'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
-    `printf '%s\\n' '${response}'`
-  ].join('\n'))
-  await chmod(executable, 0o755)
   await routeDemoMedia(page)
-  await choosePickerPaths(app, page, { ytDlpPath: executable })
-  await page.evaluate(async () => {
-    await window.$store.dispatch('updateYtDlpSource', 'system')
-  })
+  await installFakeYtDlp(app, page, response)
   await app.electronApp.evaluate(({ ipcMain }) => {
     ipcMain.removeHandler('twitch-live-vod')
     ipcMain.handle('twitch-live-vod', () => null)

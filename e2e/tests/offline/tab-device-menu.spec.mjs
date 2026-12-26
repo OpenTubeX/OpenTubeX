@@ -27,15 +27,7 @@ for (const layout of ['desktop', 'phone']) {
       store.commit('setSyncServerDevices', { [recipient]: { name: 'Laptop', platform: 'linux' } })
       await store.dispatch('createTab', { route: `/watch/${videoId}`, title: 'Send this tab', makeActive: false, lazyLoad: true })
       if (layout === 'phone') {
-        const visit = vnode => {
-          if (!vnode || typeof vnode !== 'object') return
-          if (vnode.component) {
-            if (vnode.component.type?.__name === 'CapacitorPhoneTabSwitcher') vnode.component.props.enabled = true
-            visit(vnode.component.subTree)
-          }
-          if (Array.isArray(vnode.children)) vnode.children.forEach(visit)
-        }
-        visit(document.querySelector('#app')._vnode)
+        window.$component('CapacitorPhoneTabSwitcher').props.enabled = true
       }
     }, { key, salt, recipient, videoId, layout })
     if (layout === 'phone') await page.locator('.capacitorPhoneTabSwitcherButton').click()
@@ -48,10 +40,9 @@ for (const layout of ['desktop', 'phone']) {
     await expect(laptop.locator('[data-icon="display"]')).toBeVisible()
     if (layout === 'phone') {
       await page.evaluate(recipient => {
-        const store = window.$store
         const devices = { [recipient]: { name: 'Laptop', platform: 'linux' } }
         for (let i = 0; i < 20; i++) devices[`extra-${i}`] = { name: `Device ${i}`, platform: 'android' }
-        store.commit('setSyncServerDevices', devices)
+        window.$store.commit('setSyncServerDevices', devices)
       }, recipient)
       const list = menu.locator('.capacitorTabActionList')
       await list.evaluate(element => { element.scrollTop = element.scrollHeight })

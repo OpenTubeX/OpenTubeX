@@ -1,100 +1,18 @@
-import crypto from 'node:crypto'
-import { readFile, readdir } from 'node:fs/promises'
-import path from 'node:path'
-import { gunzipSync } from 'node:zlib'
-
-import { abortUnmockedRequest, goTo, repoRoot, test, expect } from '../../helpers/app.mjs'
-import { fixtureKey } from '../../helpers/innertube.mjs'
-import { demoPlayerResponse, routeWatchPageHtml } from '../../helpers/media.mjs'
-
-const fixtureDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'watch', 'shows-video-metadata')
-const sharedDir = path.join(repoRoot, 'e2e', 'fixtures', 'innertube', 'shared')
+import { goTo, test, expect } from '../../helpers/app.mjs'
+import { mockWatchPage } from '../../helpers/watch.mjs'
 
 const VIDEO_TITLE = 'Numbered video #9 #ShiorinSketch'
 const VIDEO_DESCRIPTION = 'Follow @SomeCreator for more #ShiorinSketch clips'
 
-async function fixture(dir, name) {
-  try {
-    return gunzipSync(await readFile(path.join(dir, name)))
-  } catch {
-    return null
+function useUnlinkedTexts(json) {
+  const { contents } = json.contents.twoColumnWatchNextResults.results.results
+  contents.find(entry => entry.videoPrimaryInfoRenderer).videoPrimaryInfoRenderer.title = { runs: [{ text: VIDEO_TITLE }] }
+  // YouTube links the hashtags and handles it recognised via `commandRuns`,
+  // an empty list is what an unrecognised one looks like
+  contents.find(entry => entry.videoSecondaryInfoRenderer).videoSecondaryInfoRenderer.attributedDescription = {
+    content: VIDEO_DESCRIPTION,
+    commandRuns: []
   }
-}
-
-/**
- * Serves the watch page from the recorded fixtures with an unplayable video,
- * so the Watch view mounts without a real player, and replaces the recorded
- * title and description with ones that contain a hashtag and a handle that
- * YouTube did not link itself.
- */
-async function mockWatchPage(app, page) {
-  await app.electronApp.evaluate(({ ipcMain }) => {
-    ipcMain.removeHandler('generate-po-token')
-    ipcMain.handle('generate-po-token', () => 'test-po-token')
-  })
-
-  await page.route(/^https?:\/\//, abortUnmockedRequest)
-  await routeWatchPageHtml(page)
-  await page.route(/^https?:\/\//, async (route, request) => {
-    const url = request.url()
-
-    if (url === 'https://www.youtube.com/iframe_api') {
-      return route.fulfill({ status: 200, contentType: 'text/javascript', body: 'player\\/test-player\\/' })
-    }
-
-    if (url.includes('/img/desktop/unavailable/')) {
-      return route.fulfill({ status: 200, contentType: 'image/png', body: '' })
-    }
-
-    if (/\/s\/player\//.test(url) || /\/sw\.js_data/.test(url)) {
-      const { pathname } = new URL(url)
-      const name = `shared-${crypto.createHash('sha1').update(pathname).digest('hex').slice(0, 12)}.gz`
-      const body = await fixture(sharedDir, name) ??
-        (url.includes('/s/player/') ? await fixture(sharedDir, 'shared-99c4a5c04897.gz') : null)
-      if (body) {
-        return route.fulfill({
-          status: 200,
-          contentType: url.includes('/s/player/') ? 'text/javascript' : 'application/json',
-          body
-        })
-      }
-      return route.abort()
-    }
-
-    if (url.includes('/youtubei/v1/player')) {
-      const json = demoPlayerResponse(JSON.parse(request.postData() ?? '{}').videoId ?? 'jNQXAC9IVRw')
-      json.playabilityStatus = { status: 'UNPLAYABLE', reason: 'Video unavailable' }
-      delete json.streamingData
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(json) })
-    }
-
-    if (url.includes('/youtubei/v1/')) {
-      const key = fixtureKey(url, request.postData())
-      let body = await fixture(fixtureDir, `${key}.0.json.gz`)
-      if (!body) {
-        const endpoint = key.replace(/-[0-9a-f]{12}$/, '')
-        const files = (await readdir(fixtureDir)).filter((file) => file.startsWith(`${endpoint}-`))
-        if (files.length > 0) body = await fixture(fixtureDir, files[0])
-      }
-      if (body) {
-        if (url.includes('/youtubei/v1/next')) {
-          const json = JSON.parse(body.toString())
-          const contents = json.contents?.twoColumnWatchNextResults?.results?.results?.contents ?? []
-          const primaryInfo = contents.find((entry) => entry.videoPrimaryInfoRenderer)?.videoPrimaryInfoRenderer
-          const secondaryInfo = contents.find((entry) => entry.videoSecondaryInfoRenderer)?.videoSecondaryInfoRenderer
-          primaryInfo.title = { runs: [{ text: VIDEO_TITLE }] }
-          // YouTube links the hashtags and handles it recognised via `commandRuns`,
-          // an empty list is what an unrecognised one looks like
-          secondaryInfo.attributedDescription = { content: VIDEO_DESCRIPTION, commandRuns: [] }
-          body = Buffer.from(JSON.stringify(json))
-        }
-        return route.fulfill({ status: 200, contentType: 'application/json', body })
-      }
-      return route.abort()
-    }
-
-    return route.fallback()
-  })
 }
 
 test.describe('hashtag and handle linkification', () => {
@@ -120,7 +38,7 @@ test.describe('hashtag and handle linkification', () => {
   })
 
   test('links valid tags but leaves short numeric references plain', async ({ app, page }) => {
-    await mockWatchPage(app, page)
+    await mockWatchPage(app, page, { editNext: useUnlinkedTexts })
 
     await goTo(page, 'history')
     await page.getByText('Hashtag test video').click()

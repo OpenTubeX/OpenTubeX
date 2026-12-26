@@ -1,28 +1,5 @@
 import { expect } from './app.mjs'
 
-/** Measures the highlight's CSS box without rounding fractional UI scales. */
-export function tabHighlightAlignment(tab) {
-  const style = getComputedStyle(tab)
-  const highlight = getComputedStyle(tab, '::before')
-  return Math.max(
-    ...['left', 'right', 'top', 'bottom'].map(side => Math.abs(parseFloat(highlight[side]))),
-    Math.abs(parseFloat(highlight.width) + parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth) - parseFloat(style.width)),
-    Math.abs(parseFloat(highlight.height) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth) - parseFloat(style.height))
-  )
-}
-
-export async function expectTabHighlightStyle(tab, property, value) {
-  await expect.poll(() => tab.evaluate((element, property) => getComputedStyle(element, '::before')[property], property)).toBe(value)
-}
-
-export async function expectTabHighlightAligned(tab) {
-  await expect(tab).toBeVisible()
-  await expect(tab).toHaveAttribute('aria-selected', 'true')
-  await expectTabHighlightStyle(tab, 'content', '""')
-  await expectTabHighlightStyle(tab, 'opacity', '1')
-  await expect.poll(() => tab.evaluate(tabHighlightAlignment)).toBeLessThan(0.2)
-}
-
 /**
  * Selects a channel tab, through the More menu when it does not fit in the row.
  * @param {import('@playwright/test').Page} page

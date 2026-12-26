@@ -1,10 +1,7 @@
-import { test, expect, goToSettingsSection, latestSettings, openNewWindowFromTabBar, setWindowSize, waitForAppReady, readDatastore, readSyncSnapshot } from '../../helpers/app.mjs'
+import { test, expect, goToSettingsSection, readSettings, openNewWindowFromTabBar, setWindowSize, waitForAppReady, readSyncSnapshot, setOnline } from '../../helpers/app.mjs'
 
 async function reconnect(page) {
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
-    window.dispatchEvent(new Event('offline'))
-  })
+  await setOnline(page, false)
   await expect(page.locator('.connectionStatus')).toContainText('Offline')
   await page.evaluate(() => {
     delete navigator.onLine
@@ -282,14 +279,10 @@ test.describe('automatic sync recovery', () => {
     const sourceWindow = await app.electronApp.browserWindow(page)
     await sourceWindow.evaluate(window => window.hide())
     await expect.poll(() => sourceWindow.evaluate(window => window.isVisible())).toBe(false)
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('setSyncServerAutoSync', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('setSyncServerAutoSync', true) })
     const failure = await page.evaluate(async () => {
-      const store = window.$store
       try {
-        await store.dispatch('syncWithSyncServer')
+        await window.$store.dispatch('syncWithSyncServer')
         return null
       } catch (error) {
         return error.name
@@ -329,7 +322,7 @@ test.describe('automatic sync recovery', () => {
       const notification = page.locator('.toast', { hasText: 'Sync stopped to prevent data loss.' })
       await expect(notification).toBeVisible()
 
-      await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerResumeAutoSync).toBe(true)
+      await expect.poll(async () => readSettings(app.userDataDir).syncServerResumeAutoSync).toBe(true)
       await app.relaunch()
       const restarted = app.page
       // The paused sync is checked again, so the notification and the review return.
@@ -352,7 +345,7 @@ test.describe('automatic sync recovery', () => {
       await warning.getByRole('button', { name: 'Delete and continue' }).click()
       await expect(autoSync).toBeChecked()
       await expect(paused).toBeHidden()
-      await expect.poll(async () => latestSettings(readDatastore(app.userDataDir, 'settings')).syncServerResumeAutoSync).toBe(false)
+      await expect.poll(async () => readSettings(app.userDataDir).syncServerResumeAutoSync).toBe(false)
     })
   })
 })

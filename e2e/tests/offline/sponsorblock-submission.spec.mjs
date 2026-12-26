@@ -1,4 +1,4 @@
-import { setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { setWindowSize, test, expect, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -101,16 +101,6 @@ test.describe('SponsorBlock submission', () => {
     })).toBeGreaterThan(0)
     await menu.locator('.sponsorBlockDraftSegment').last().getByRole('button', { name: 'Delete' }).click()
     await expect(menu.locator('.sponsorBlockDraftSegment')).toHaveCount(3)
-    await expect.poll(() => list.evaluate(element => {
-      const viewportBottom = element.getBoundingClientRect().bottom
-      const contentBottom = [...element.querySelectorAll('.sponsorBlockDraftSegment')].at(-1).getBoundingClientRect().bottom
-      const maximumScrollTop = Math.max(0, element.scrollTop + contentBottom - viewportBottom)
-      const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-      return {
-        withinRenderedRange: element.scrollTop <= maximumScrollTop + 1,
-        noEmptySpace: element.scrollTop < 1 || viewportBottom - contentBottom < 1,
-        scrollbarMatchesOverflow: !scrollbar.classList.contains('os-scrollbar-unusable') === (maximumScrollTop > 1)
-      }
-    })).toEqual({ withinRenderedRange: true, noEmptySpace: true, scrollbarMatchesOverflow: true })
+    await expectOverlayScrollRange(list)
   })
 })

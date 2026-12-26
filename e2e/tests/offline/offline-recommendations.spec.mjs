@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { test, expect, goTo, repoRoot, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, repoRoot, setWindowSize, setOnline } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
@@ -32,10 +32,7 @@ for (const width of [1500, 480]) {
     test('shows saved thumbnails while playing a download offline', async ({ app, page }) => {
       await setWindowSize(app, page, { width, height: 850 })
       await page.context().route(/^https?:/, route => route.abort('internetdisconnected'))
-      await page.evaluate(() => {
-        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-        window.dispatchEvent(new Event('offline'))
-      })
+      await setOnline(page, false)
       if (width === 480) {
         await page.getByRole('button', { name: 'Quick settings', exact: true }).click()
         await page.getByRole('button', { name: 'Downloads', exact: true }).click()
@@ -71,25 +68,18 @@ for (const width of [1500, 480]) {
       expect(originalTitles).toHaveLength(5)
       const watch = await watchViewHandle(page)
       expect(await watch.evaluate(vm => vm.localFilePlayback)).toBe(false)
-      await page.evaluate(() => {
-        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-        window.dispatchEvent(new Event('offline'))
-      })
+      await setOnline(page, false)
       await expect(recommendations.getByRole('heading', { name: 'Available offline', exact: true })).toBeVisible()
       await expect(recommendations.locator('.offlineDownloadTitle')).toHaveText(['Saved audio 3', 'Saved audio 2', 'Saved audio 1'])
       await expect(recommendations.locator('.h3Title')).toHaveCount(0)
       await expect(recommendations.getByRole('link', { name: 'Saved audio 2 Offline channel', exact: true }).locator('img')).toHaveAttribute('src', thumbnail)
       expect(await watch.evaluate(vm => vm.fullscreenRecommendationsAvailable)).toBe(true)
       await page.evaluate(() => {
-        const store = window.$store
-        for (const id of [1, 2, 3]) store.commit('removeYtDlpDownload', id)
+        for (const id of [1, 2, 3]) window.$store.commit('removeYtDlpDownload', id)
       })
       await expect(recommendations).toHaveCount(0)
       expect(await watch.evaluate(vm => vm.fullscreenRecommendationsAvailable)).toBe(false)
-      await page.evaluate(() => {
-        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => true })
-        window.dispatchEvent(new Event('online'))
-      })
+      await setOnline(page, true)
       await expect(recommendations.getByRole('heading', { name: 'Up Next', exact: true })).toBeVisible()
       await expect(rows).toHaveCount(originalRowCount)
       await expect.poll(firstTitles).toEqual(originalTitles)
@@ -108,10 +98,7 @@ test.describe('offline hidden thumbnails', () => {
   test('preserves thumbnail privacy preferences after disconnecting', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })
-      window.dispatchEvent(new Event('offline'))
-    })
+    await setOnline(page, false)
     const image = page.locator('.offlineDownloadRecommendation').filter({ hasText: 'Saved audio 2' }).locator('img')
     await expectImagesLoaded(image)
     await expect(image).toHaveAttribute('src', /thumbnail_placeholder\.svg/)

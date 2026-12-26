@@ -1,4 +1,4 @@
-import { sel, test, expect } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo, waitForPlayback, openPlayerOptions } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { DEMO_MEDIA_URL, demoPlayerResponse } from '../../helpers/media.mjs'
@@ -93,10 +93,8 @@ test.describe('legacy resolution changes', () => {
     await routeTwoLegacyFormats(page)
     const video = await openMockedVideo(page)
     await video.evaluate(element => element.pause())
-    let releaseMedia
-    const mediaReady = new Promise(resolve => { releaseMedia = resolve })
-    let mediaRequested
-    const requested = new Promise(resolve => { mediaRequested = resolve })
+    const { promise: mediaReady, resolve: releaseMedia } = Promise.withResolvers()
+    const { promise: requested, resolve: mediaRequested } = Promise.withResolvers()
     await page.route(/googlevideo\.com\/videoplayback.*res=240/, async route => {
       mediaRequested()
       await mediaReady
@@ -119,8 +117,7 @@ test.describe('legacy resolution changes without autoplay', () => {
   test('keep a playing video playing', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await routeTwoLegacyFormats(page)
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     const video = page.locator(`${activeTab} video`)
     await expect.poll(() => video.evaluate(element => element.readyState), { timeout: 30_000 }).toBe(4)
     await video.evaluate(element => element.play())

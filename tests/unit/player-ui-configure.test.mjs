@@ -6,7 +6,7 @@ import { getDefaultPlayerMenuControls } from '../../src/renderer/helpers/playerM
 import { DEFAULT_CONTROL_BAR_BUTTONS } from '../../src/renderer/helpers/controlBarButtons.js'
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-async function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = {}) {
+async function setupPlayer({ theatrePossible = true, useSponsorBlock = true, ownControls = true } = {}) {
   const configureCalls = []
   const props = reactive({
     chapters: [],
@@ -38,8 +38,7 @@ async function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = 
     maxVideoPlaybackRate: ref(3),
     video: ref({ muted: false, volume: 1 }),
     hasLoaded: ref(false),
-    // The player has registered its controls, as it has before its first configureUI(true)
-    hasOwnControls: () => true,
+    hasOwnControls: () => ownControls,
     rebuildOwnControls: rebuild => rebuild(),
     showPlaybackRateControls: ref(true),
     ui: {
@@ -50,8 +49,12 @@ async function setupPlayer({ theatrePossible = true, useSponsorBlock = true } = 
     getFocusedControlPath: () => null,
     fadeInControls() {},
   })
-  context.configureUI(true)
-  return { context, props, configureCalls }
+  if (ownControls) context.configureUI(true)
+  const registerControls = () => {
+    ownControls = true
+    context.configureUI(true)
+  }
+  return { context, props, configureCalls, registerControls }
 }
 
 async function load(context, { multipleAudioTracks = false } = {}) {
@@ -99,6 +102,19 @@ test('deferred and load-time reconfigures coalesce into one rebuild', async () =
   assert.equal(configureCalls.length, 2, 'loading should flush the pending change and the audio track label change together')
   assert.equal(configureCalls[1].trackLabelFormat, 3, 'Shaka\'s LABEL format')
   assert.equal(context.pendingUiReconfigure, false)
+})
+
+// DASH and audio start loading before the player registers its controls, and
+// another player's would throw without their context, which took down the tab.
+test('a change before the player registered its controls waits for them', async () => {
+  const { context, configureCalls, registerControls } = await setupPlayer({ ownControls: false })
+  await load(context)
+  context.displayVideoPlayButton.value = false
+  await nextTick()
+  assert.equal(configureCalls.length, 0)
+  registerControls()
+  assert.equal(configureCalls.length, 1)
+  assert.deepEqual(configureCalls[0].bigButtons, [])
 })
 
 test('an unchanged configuration does not rebuild the controls', async () => {

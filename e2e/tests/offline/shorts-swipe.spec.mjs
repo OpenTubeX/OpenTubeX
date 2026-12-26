@@ -1,10 +1,11 @@
 import { readFile } from 'node:fs/promises'
 
-import { test, expect, setWindowSize, setPlayerFullscreen, sel } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize, setPlayerFullscreen, submitSearch } from '../../helpers/app.mjs'
 import { findWatchComponent } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { demoPlayerResponse, routeDemoMedia } from '../../helpers/media.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 
 const current = 'jNQXAC9IVRw'
 const previous = 'previous123'
@@ -29,8 +30,7 @@ async function openShorts({ app, page }, zoom = 1, phone = false) {
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(response) })
   })
   await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
-  await page.locator(sel.searchInput).fill(`https://www.youtube.com/shorts/${current}`)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, `https://www.youtube.com/shorts/${current}`)
   await expect(page.locator('.ftVideoPlayer.shortsPlayer')).toBeVisible()
   await setWindowSize(app, page, { width: 390, height: 800 })
   await page.evaluate(zoom => window.ftElectron.setZoomFactor(zoom), zoom)
@@ -239,8 +239,8 @@ test('Shorts controls keep touch and keyboard actions after a cancelled swipe', 
   await play.press('Enter')
   await expect.poll(() => player.locator('video').evaluate(video => video.paused)).toBe(false)
   const box = await play.boundingBox()
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] })
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(cdp, 'touchStart', { x: box.x + box.width / 2, y: box.y + box.height / 2 })
+  await sendTouch(cdp, 'touchEnd')
   await expect.poll(() => player.locator('video').evaluate(video => video.paused)).toBe(true)
   await expect(page).toHaveURL(new RegExp(`/watch/${current}`))
   await expect.poll(() => watch.evaluate(component => component.proxy.shortsNavigation.state.pointer)).toBeNull()

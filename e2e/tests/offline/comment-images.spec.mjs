@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { test, expect } from '../../helpers/app.mjs'
+import { test, expect, setWindowSize } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
@@ -65,14 +65,10 @@ test('renders animated attachments in empty comments, text comments and replies 
   const replyImage = page.locator('.commentReplyContent .commentImageAttachment img:not(.retryImagePlaceholder)').first()
   await expectImagesLoaded(replyImage)
 
-  for (const uiScale of [1, 1.25]) {
+  for (const uiScale of [100, 125]) {
     for (const width of [1280, 360]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, { width, uiScale }) => {
-        const window = BrowserWindow.getAllWindows()[0]
-        window.webContents.setZoomFactor(uiScale)
-        window.setContentSize(Math.round(width * uiScale), Math.round(900 * uiScale))
-      }, { width, uiScale })
-      await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width)
+      await page.evaluate(zoom => window.ftElectron.setZoomFactor(zoom), uiScale / 100)
+      await setWindowSize(app, page, { width, height: 900 }, uiScale)
       if (width === 360) {
         await page.locator('.phoneCommentsButton').click()
         await expect(page.locator('.mobileSheet[open]')).toBeVisible()

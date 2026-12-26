@@ -1,5 +1,5 @@
-import { test, expect, setWindowSize } from '../../helpers/app.mjs'
-import { activeTab, openCaptionLanguages, openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
+import { test, expect, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
+import { activeTab, openCaptionLanguages, openMockedVideo, setAudioTracks, openOverflowMenu } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
@@ -7,17 +7,6 @@ const audioLanguages = [
   'ar', 'bg', 'bn', 'cs', 'da', 'de', 'el', 'es', 'et', 'fa', 'fi', 'fr', 'gu', 'he', 'hi', 'hr', 'hu', 'id',
   'it', 'ja', 'kn', 'ko', 'lt', 'lv', 'ml', 'mr', 'nl', 'no', 'pa', 'pl', 'pt', 'ro', 'ru', 'sk', 'sl', 'sv',
 ]
-
-/**
- * @param {import('@playwright/test').Page} page
- */
-async function openOverflowMenu(page) {
-  const player = page.locator(`${activeTab} .ftVideoPlayer`)
-  await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('casting', 'true'))
-  await player.hover({ position: { x: 5, y: 5 } })
-  await openPlayerOptions(player)
-  return player
-}
 
 /**
  * Where the submenu's header and options are, relative to the menu around them.
@@ -37,51 +26,6 @@ function submenuLayout(submenu) {
       optionsClippedBelowHeader: scroller.getBoundingClientRect().top + scroller.clientTop >= header.bottom - 1,
     }
   })
-}
-
-/**
- * Checks the scroll offset, the end of the options and the scrollbar against the submenu's current range.
- * @param {import('@playwright/test').Locator} submenu
- */
-async function expectValidScrollRange(submenu) {
-  await expect.poll(() => submenu.evaluate((element) => {
-    const range = element.scrollHeight - element.clientHeight
-    const last = element.querySelector(':scope > button:last-of-type').getBoundingClientRect()
-    const bottom = element.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(element).paddingBottom)
-    const scrollbar = element.querySelector(':scope > .os-scrollbar-vertical')
-    const handle = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-    const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-    const usable = !scrollbar.classList.contains('os-scrollbar-unusable')
-    return {
-      validOffset: element.scrollTop >= 0 && element.scrollTop <= range + 1,
-      noEmptySpace: range <= 0 || last.bottom >= bottom - 1,
-      scrollbarMatches: usable === (range > 1) && (!usable ||
-        Math.abs((handle.top - track.top) / (track.height - handle.height) - element.scrollTop / range) < 0.02),
-    }
-  })).toEqual({ validOffset: true, noEmptySpace: true, scrollbarMatches: true })
-}
-
-/**
- * Replaces the player's audio tracks, which rebuilds the audio track menu.
- * @param {import('@playwright/test').Locator} player
- * @param {string[]} languages
- * @param {string} [activeLanguage]
- */
-function setAudioTracks(player, languages, activeLanguage = languages[0]) {
-  return player.evaluate((element, { languages, activeLanguage }) => {
-    const shakaPlayer = element.ui.getControls().getPlayer()
-    const tracks = languages.map((language, index) => ({
-      id: index,
-      active: language === activeLanguage,
-      language,
-      label: `${language} audio`,
-      channelsCount: 2,
-      spatialAudio: false,
-      roles: [],
-    }))
-    shakaPlayer.getAudioTracks = () => tracks
-    shakaPlayer.dispatchEvent({ type: 'trackschanged' })
-  }, { languages, activeLanguage })
 }
 
 for (const usePlayerMenuGrid of [true, false]) {
@@ -143,14 +87,14 @@ for (const usePlayerMenuGrid of [true, false]) {
       await submenu.evaluate(element => element.scrollTo({ top: element.scrollHeight }))
       await setAudioTracks(player, audioLanguages.slice(0, 14))
       await expect(submenu.getByRole('menuitemradio')).toHaveCount(14)
-      await expectValidScrollRange(submenu)
+      await expectOverlayScrollRange(submenu, ':scope > button:last-of-type')
 
       // So does a window size that gives the submenu more room.
       await setAudioTracks(player, audioLanguages)
       await expect(submenu.getByRole('menuitemradio')).toHaveCount(audioLanguages.length)
       await submenu.evaluate(element => element.scrollTo({ top: element.scrollHeight }))
       await setWindowSize(app, page, { width: 1260, height: 820 })
-      await expectValidScrollRange(submenu)
+      await expectOverlayScrollRange(submenu, ':scope > button:last-of-type')
     })
 
     test('opens the caption style at its top again @scale', async ({ app, page }) => {

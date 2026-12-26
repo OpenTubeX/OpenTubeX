@@ -1,11 +1,9 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, setWindowSize } from '../../helpers/app.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
 
 test.describe('landscape sidebar', { tag: '@scale' }, () => {
   test('stays below the header while the page scrolls with a safe-area inset', async ({ app, page, uiScale }) => {
-    await app.electronApp.evaluate(({ BrowserWindow }, scale) => {
-      BrowserWindow.getAllWindows()[0].setContentSize(Math.round(932 * scale), Math.round(430 * scale))
-    }, uiScale / 100)
+    await setWindowSize(app, page, { width: 932, height: 430 }, uiScale)
     await goTo(page, 'history')
     await mockCapacitorPhoneLayout(page)
     await page.evaluate(() => {
@@ -53,9 +51,7 @@ test.describe('landscape sidebar', { tag: '@scale' }, () => {
       const store = window.$store
       store.commit('setOutlinesHidden', !store.getters.getOutlinesHidden)
     })
-    await app.electronApp.evaluate(({ BrowserWindow }, scale) => {
-      BrowserWindow.getAllWindows()[0].setContentSize(Math.round(932 * scale), Math.round(680 * scale))
-    }, uiScale / 100)
+    await setWindowSize(app, page, { width: 932, height: 680 }, uiScale)
     await expect(page.locator('.app')).toHaveClass(/capacitorPhoneLayout/)
     await expect.poll(() => inner.evaluate(element => element.scrollTop)).toBe(0)
     await expect(inner.locator(':scope > .os-scrollbar-vertical')).toHaveClass(/os-scrollbar-unusable/)

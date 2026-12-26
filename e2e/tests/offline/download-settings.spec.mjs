@@ -1,18 +1,9 @@
-import { chmod, copyFile, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import {
-  choosePickerPaths,
-  test,
-  expect,
-  expectOverlayScrollRange,
-  expectScrollAtRenderedEnd,
-  goTo,
-  goToSettingsSection,
-  setWindowSize
-} from '../../helpers/app.mjs'
+import { test, expect, expectOverlayScrollRange, expectScrollAtRenderedEnd, goTo, goToSettingsSection, setWindowSize, mainProfile } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_PATH } from '../../helpers/media.mjs'
-import { READ_YT_DLP_LINE_PREFIXES } from '../../helpers/fake-yt-dlp.mjs'
+import { READ_YT_DLP_LINE_PREFIXES, installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 const ALPHA_CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const BETA_CHANNEL_ID = 'UCbbbbbbbbbbbbbbbbbbbbbb'
@@ -21,19 +12,11 @@ const EXTRA_CHANNELS = Array.from({ length: 20 }, (_, index) => ({
   name: `Extra Channel ${index + 1}`,
   thumbnail: ''
 }))
-const PROFILES = [
-  {
-    _id: 'allChannels',
-    name: 'All Channels',
-    bgColor: '#000000',
-    textColor: '#FFFFFF',
-    subscriptions: [
-      { id: ALPHA_CHANNEL_ID, name: 'Alpha Channel', thumbnail: '' },
-      { id: BETA_CHANNEL_ID, name: 'Beta Channel', thumbnail: '' },
-      ...EXTRA_CHANNELS
-    ]
-  }
-]
+const PROFILES = [mainProfile([
+  { id: ALPHA_CHANNEL_ID, name: 'Alpha Channel', thumbnail: '' },
+  { id: BETA_CHANNEL_ID, name: 'Beta Channel', thumbnail: '' },
+  ...EXTRA_CHANNELS
+])]
 const AUTOMATIC_RULE = {
   template: 'video:best',
   enabledAt: Date.parse('2026-08-14T01:00:00.500Z'),
@@ -156,18 +139,8 @@ test.describe('download settings', () => {
     }
     await scrollToBottom(options)
     await setWindowSize(app, page, { width: 1600, height: 1000 })
-    // Scroll anchoring can retain a position before the new end. Check that
-    // the offset and thumb fit the rendered range before scrolling again.
-    await expect.poll(() => options.evaluate(element => {
-      const viewport = element.getBoundingClientRect()
-      const first = element.querySelector('.optionSection').getBoundingClientRect()
-      const last = element.querySelector('.optionSection:last-of-type').getBoundingClientRect()
-      const track = element.querySelector('.os-scrollbar-vertical .os-scrollbar-track').getBoundingClientRect()
-      const handle = element.querySelector('.os-scrollbar-vertical .os-scrollbar-handle').getBoundingClientRect()
-      const expectedHandleHeight = track.height * viewport.height / (last.bottom - first.top)
-      return Math.max(-element.scrollTop, viewport.bottom - last.bottom,
-        Math.abs(handle.height - expectedHandleHeight)) * devicePixelRatio
-    })).toBeLessThanOrEqual(2)
+    // Scroll anchoring can retain a position before the new end.
+    await expectOverlayScrollRange(options)
     await expect(options.locator('.os-scrollbar-vertical')).toHaveClass(/os-scrollbar-visible/)
     await scrollToBottom(options)
     await expectScrollAtRenderedEnd(options)
@@ -193,10 +166,7 @@ test.describe('download settings', () => {
     await name.fill('Podcast')
     await page.getByRole('button', { name: 'Save Template' }).click()
 
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return JSON.parse(store.getters.getYtDlpDownloadTemplates)
-    })).toEqual([
+    await expect.poll(() => page.evaluate(() => JSON.parse(window.$store.getters.getYtDlpDownloadTemplates))).toEqual([
       expect.objectContaining({
         name: 'Podcast',
         options: expect.objectContaining({ mode: 'audio', audioFormat: 'mp3' })
@@ -214,8 +184,7 @@ test.describe('download settings', () => {
     await page.getByRole('button', { name: 'Save Template' }).click()
 
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return JSON.parse(store.getters.getYtDlpDownloadTemplates).map(template => template.name)
+      return JSON.parse(window.$store.getters.getYtDlpDownloadTemplates).map(template => template.name)
     })).toEqual(['Podcast', 'Podcast copy'])
 
     await name.fill('Podcast')
@@ -223,8 +192,7 @@ test.describe('download settings', () => {
     await page.getByRole('button', { name: 'Save Template' }).click()
     await expect(page.getByText('A download template named "Podcast" already exists.')).toBeVisible()
     await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return JSON.parse(store.getters.getYtDlpDownloadTemplates).map(template => template.name)
+      return JSON.parse(window.$store.getters.getYtDlpDownloadTemplates).map(template => template.name)
     })).toEqual(['Podcast', 'Podcast copy'])
   })
 
@@ -272,8 +240,7 @@ test.describe('download settings', () => {
 
     await manager.getByText('Beta Channel', { exact: true }).click()
     await expect.poll(() => page.evaluate((channelId) => {
-      const store = window.$store
-      return JSON.parse(store.getters.getYtDlpAutomaticDownloadRules)[channelId]
+      return JSON.parse(window.$store.getters.getYtDlpAutomaticDownloadRules)[channelId]
     }, BETA_CHANNEL_ID)).toEqual(expect.objectContaining({
       template: 'video:best',
       includeVideos: true,
@@ -332,7 +299,6 @@ test.describe('automatic download authorization', () => {
   })
 
   test('starts filtered automatic downloads only for the active subscription refresh', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'fake-automatic-yt-dlp.sh')
     const downloadedFile = path.join(app.userDataDir, 'automatic.webm')
     const argumentsFile = path.join(app.userDataDir, 'automatic-yt-dlp-arguments.txt')
     const metadataLookupsFile = path.join(app.userDataDir, 'automatic-yt-dlp-metadata-lookups.txt')
@@ -347,9 +313,7 @@ test.describe('automatic download authorization', () => {
       }
     })
     await copyFile(DEMO_MEDIA_PATH, downloadedFile)
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf \'%s\\n\' \'2026.08.19\'; exit; fi',
+    await installFakeYtDlp(app, page, [
       ...READ_YT_DLP_LINE_PREFIXES,
       'for argument in "$@"; do',
       '  if [ "$argument" = "--dump-single-json" ]; then',
@@ -365,9 +329,7 @@ test.describe('automatic download authorization', () => {
       `printf '%s\\n' "$@" > ${argumentsFile}`,
       `while [ ! -f "${releaseDownloadFile}" ]; do sleep 0.05; done`,
       `printf '%s"ccccccccccc"\\t120\\t640\\t360\\t"%s"\\n' "$file_prefix" '${downloadedFile}'`
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await choosePickerPaths(app, page, { ytDlpPath: executable, ytDlpDownloadFolderPath: app.userDataDir })
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
 
     const payload = {
       videoId: 'ccccccccccc',
@@ -406,8 +368,7 @@ test.describe('automatic download authorization', () => {
     }
 
     const refreshOwnerTabId = await page.evaluate(async () => {
-      const store = window.$store
-      const tabId = store.getters.getActiveTabId
+      const tabId = window.$store.getters.getActiveTabId
       return await window.ftElectron.subscriptionAutoRefresh.acquire(tabId, 'videos') ? tabId : null
     })
     expect(refreshOwnerTabId).not.toBeNull()
@@ -442,15 +403,9 @@ test.describe('automatic download authorization', () => {
         .find(notification => notification.title === 'Automatic download started')
         .emit('click')
     })
-    await expect.poll(() => page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getSettingsWindowView
-    })).toBe('downloads')
+    await expect.poll(() => page.evaluate(() => window.$store.getters.getSettingsWindowView)).toBe('downloads')
 
-    const tabCount = await page.evaluate(() => {
-      const store = window.$store
-      return store.getters.getTabCount
-    })
+    const tabCount = await page.evaluate(() => window.$store.getters.getTabCount)
     await writeFile(releaseDownloadFile, '')
     await expect.poll(() => page.evaluate(async (id) => {
       return (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)?.status
@@ -508,10 +463,12 @@ test.describe('automatic download authorization', () => {
     await page.evaluate((tabId) => window.ftElectron.subscriptionAutoRefresh.release(tabId), refreshOwnerTabId)
   })
   test('keeps automatic downloads waiting on battery power when charging is required', async ({ app, page }) => {
-    const executable = path.join(app.userDataDir, 'fake-charging-yt-dlp.sh')
     const startedFile = path.join(app.userDataDir, 'started-ccccccccccc')
-    await writeFile(executable, [
-      '#!/bin/sh',
+    await app.electronApp.evaluate(({ powerMonitor }) => {
+      globalThis.onBatteryPower = true
+      powerMonitor.isOnBatteryPower = () => globalThis.onBatteryPower
+    })
+    await installFakeYtDlp(app, page, [
       'for argument in "$@"; do',
       '  if [ "$argument" = "--dump-single-json" ]; then',
       `    printf '%s\\n' '{"id":"ccccccccccc","channel_id":"${BETA_CHANNEL_ID}","timestamp":1786669200}'`,
@@ -519,17 +476,8 @@ test.describe('automatic download authorization', () => {
       '  fi',
       '  case "$argument" in https://www.youtube.com/watch?v=*) touch "' + app.userDataDir + '/started-$' + '{argument##*=}" ;; esac',
       'done'
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await app.electronApp.evaluate(({ powerMonitor }) => {
-      globalThis.onBatteryPower = true
-      powerMonitor.isOnBatteryPower = () => globalThis.onBatteryPower
-    })
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateYtDlpAutomaticDownloadConditions', ['charging'])
-    })
+    ])
+    await page.evaluate(async () => { await window.$store.dispatch('updateYtDlpAutomaticDownloadConditions', ['charging']) })
 
     if ((await page.evaluate(() => window.ftElectron.subscriptionAutoRefresh.isInProgress())).inProgress) {
       await page.evaluate(() => window.ftElectron.subscriptionAutoRefresh.cancel())

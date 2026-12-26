@@ -1,8 +1,9 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const VERIFIED = 'BADGE_STYLE_TYPE_VERIFIED'
 const VERIFIED_ARTIST = 'BADGE_STYLE_TYPE_VERIFIED_ARTIST'
@@ -73,8 +74,7 @@ test.describe('search results', () => {
     await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
     await page.route('https://yt3.ggpht.com/**', route => fulfillVisualFixture(route, 'avatar'))
 
-    await page.locator(sel.searchInput).fill('verified')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'verified')
 
     const videos = page.locator('.ft-list-video')
     const verifiedBadge = videos.filter({ hasText: 'Building a computer' }).locator('.channelName .verifiedBadge')
@@ -122,21 +122,12 @@ test.describe('channel page', () => {
 
   test('marks a verified channel in its header', async ({ page }) => {
     await page.route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
-      json: {
+      json: invidiousChannel({
         author: 'Verified Creator',
         authorId: new URL(route.request().url()).pathname.split('/')[4],
         authorVerified: true,
-        authorThumbnails: [],
-        authorBanners: [],
-        description: '',
-        subCount: 10,
-        totalViews: 0,
-        joined: 0,
-        tabs: ['videos'],
-        relatedChannels: [],
-        videos: [],
-        latestVideos: []
-      }
+        subCount: 10
+      })
     }))
 
     const tab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/channel/UCaaaaaaaaaaaaaaaaaaaaaa', makeActive: false }))

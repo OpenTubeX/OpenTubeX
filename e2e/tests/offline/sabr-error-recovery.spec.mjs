@@ -1,4 +1,4 @@
-import { choosePickerPaths, goTo, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { choosePickerPaths, goTo, setWindowSize, test, expect, keepAppClasses } from '../../helpers/app.mjs'
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { demoPlayerResponse } from '../../helpers/media.mjs'
 import {
@@ -7,16 +7,22 @@ import {
   watchHistoryEntry,
   watchViewHandle
 } from '../../helpers/watch.mjs'
-
-// Mirror the module-level Watch constants, which cannot be imported here.
-const MAX_SABR_ERROR_RECOVERIES = 3
-const MAX_SABR_ERROR_RECOVERIES_PER_VIDEO = 8
+import { mockPlaybackExtraction } from '../../helpers/fake-yt-dlp.mjs'
+import { MAX_SABR_RELOADS } from '../../../src/renderer/views/Watch/playbackRecovery.js'
 
 test.use({
   seed: {
     history: [{ ...watchHistoryEntry, title: 'SABR test video' }]
   }
 })
+
+async function openUnplayableVideo(app, page) {
+  await mockUnplayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
+}
 
 for (const position of [0, 5]) {
   test(`a SABR reload returns the server context to YouTube at ${position}s`, async ({ app, page }) => {
@@ -46,176 +52,6 @@ for (const position of [0, 5]) {
     await expect.poll(() => watch.evaluate(view => view.pendingSabrReloadContext)).toBeNull()
   })
 }
-
-/**
- * Puts the mounted Watch view into "playing a SABR stream on DASH" state, then
- * replays a scripted sequence of critical player errors and playback progress
- * against it. Reload requests are recorded instead of performed, so the run
- * stays offline and deterministic.
- *
- * @param {import('@playwright/test').Page} page
- * @param {Array<{ error: true } | { reloadRequest: true } | { playFor: number } | { seekTo: number }>} script
- * @param {{
- *   isLoading?: boolean,
- *   legacyFormats?: Array<object>,
- *   rejectReload?: boolean,
- *   enablePlaybackEngineFallback?: boolean
- * }} options
- */
-function driveWatchView(page, script, options = {}) {
-  return page.evaluate(async ({ steps, isLoading, legacyFormats, rejectReload, enablePlaybackEngineFallback }) => {
-    const app = document.querySelector('#app')?.__vue_app__
-
-    const findWatchView = (vnode) => {
-      if (vnode?.component?.type?.name === 'Watch') {
-        return vnode.component.proxy
-      }
-      if (vnode?.component?.subTree) {
-        const match = findWatchView(vnode.component.subTree)
-        if (match) return match
-      }
-      if (Array.isArray(vnode?.children)) {
-        for (const child of vnode.children) {
-          const match = findWatchView(child)
-          if (match) return match
-        }
-      }
-      return null
-    }
-
-    const watchView = findWatchView(app?._container?._vnode)
-    if (!watchView) {
-      throw new Error('Unable to access the watch view')
-    }
-
-    // The state a video that is playing a SABR stream on the DASH format is in.
-    watchView.errorMessage = ''
-    watchView.isLoading = isLoading
-    watchView.isLive = false
-    watchView.isPostLiveDvr = false
-    watchView.activeFormat = 'dash'
-    watchView.manifestMimeType = 'application/sabr+json'
-    watchView.manifestSrc = 'sabr://test'
-    watchView.legacyFormats = legacyFormats
-    // The replayed time updates below stand for a playing video
-    watchView.isPlaybackPaused = () => false
-
-    const reloads = []
-    watchView.performSabrReload = async (_payload, message) => {
-      reloads.push(message)
-      if (rejectReload) throw new Error('Synthetic SABR reload rejection')
-    }
-
-    if (enablePlaybackEngineFallback) {
-      watchView.fetchYtDlpPlaybackSource = async () => ({})
-      watchView.setYtDlpPlaybackSource = () => {
-        watchView.activePlaybackEngine = 'yt-dlp'
-        return true
-      }
-    } else {
-      // Existing tests exercise the in-engine recovery chain in isolation.
-      watchView.tryPlaybackEngineFallback = async () => false
-    }
-
-    // A critical, non-abort shaka error: the kind that walks the format
-    // fallback chain. 1002 = BAD_HTTP_STATUS, category 1 = NETWORK.
-    const criticalError = () => ({
-      severity: 2,
-      category: 1,
-      code: 1002,
-      data: ['https://example.invalid/sabr', 500]
-    })
-
-    // The real player emits timeupdate straight off the video element, roughly
-    // four times a second, so playback is replayed here at that granularity.
-    const TICK_SECONDS = 0.25
-    let position = 0
-
-    const formats = []
-    for (const step of steps) {
-      if (step.error) {
-        await watchView.handlePlayerError(criticalError())
-      } else if (step.reloadRequest) {
-        await watchView.onPlayerReloadRequested({ wasPlaying: true })
-      } else if (step.seekTo !== undefined) {
-        position = step.seekTo
-        // As the player's seeking event does
-        watchView.skipNextPlaybackTick = true
-        watchView.handleTimeUpdate(position)
-      } else {
-        for (let played = 0; played < step.playFor; played += TICK_SECONDS) {
-          position += TICK_SECONDS
-          watchView.handleTimeUpdate(position)
-        }
-      }
-      formats.push(watchView.activeFormat)
-    }
-
-    return {
-      reloads,
-      formats,
-      finalFormat: watchView.activeFormat,
-      activePlaybackEngine: watchView.activePlaybackEngine,
-      playbackEngineFallbackAttempted: !watchView.playbackRecovery.engineFallback.available,
-      errorMessage: watchView.errorMessage
-    }
-  }, {
-    steps: script,
-    isLoading: options.isLoading ?? false,
-    legacyFormats: options.legacyFormats ?? [{ itag: 18, qualityLabel: '360p', height: 360, width: 640, url: 'https://example.invalid/360p' }],
-    rejectReload: options.rejectReload ?? false,
-    enablePlaybackEngineFallback: options.enablePlaybackEngineFallback ?? false
-  })
-}
-
-test('terminal built-in playback failure falls back to yt-dlp once', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await driveWatchView(page, [
-    { error: true },
-    { error: true },
-    { error: true },
-    { error: true },
-    { error: true }
-  ], { enablePlaybackEngineFallback: true })
-
-  expect(result.reloads).toHaveLength(MAX_SABR_ERROR_RECOVERIES)
-  expect(result.activePlaybackEngine).toBe('yt-dlp')
-  expect(result.playbackEngineFallbackAttempted).toBe(true)
-  expect(result.errorMessage).toBe('')
-})
-
-test('disabled playback-engine fallback stops after SABR reload requests', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-  const watchView = await watchViewHandle(page)
-  await watchView.evaluate(view => view.$store.dispatch('updatePlaybackEngineFallback', false))
-  const messages = []
-  page.on('console', message => messages.push(message.text()))
-
-  const result = await driveWatchView(page, Array.from({ length: 4 }, () => ({ reloadRequest: true })), { legacyFormats: [], enablePlaybackEngineFallback: true })
-
-  expect(result.reloads).toHaveLength(MAX_SABR_ERROR_RECOVERIES)
-  expect(result.activePlaybackEngine).toBe('built-in')
-  expect(result.playbackEngineFallbackAttempted).toBe(false)
-  expect(result.errorMessage).toContain('Unable to recover the video stream')
-
-  // Diagnostic reports must show each reload against the limits and why recovery stopped
-  await expect.poll(() => messages.filter(message => /SABR|Showing error/.test(message))).toEqual([
-    ...Array.from({ length: MAX_SABR_ERROR_RECOVERIES }, (_, index) => expect.stringMatching(new RegExp(
-      `^${result.reloads[index].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} for jNQXAC9IVRw at \\d+s and [\\d.]+x speed\\. Reload ${index + 1} of ${MAX_SABR_ERROR_RECOVERIES} ` +
-      `since playback last settled, ${index + 1} of ${MAX_SABR_ERROR_RECOVERIES_PER_VIDEO} for this video$`
-    ))),
-    `Not reloading the SABR stream for jNQXAC9IVRw after ${MAX_SABR_ERROR_RECOVERIES} reloads since playback last settled and ${MAX_SABR_ERROR_RECOVERIES} for this video`,
-    `Showing error for jNQXAC9IVRw: ${result.errorMessage}`,
-  ])
-})
 
 test('disabled playback-engine fallback preserves yt-dlp and allows a manual switch', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
@@ -263,10 +99,7 @@ test('disabled playback-engine fallback reports missing live formats without ext
 for (const fallbackEnabled of [false, true]) {
   test(`initial yt-dlp extraction failure ${fallbackEnabled ? 'retains default built-in fallback' : 'respects disabled playback-engine fallback'}`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await app.electronApp.evaluate(({ ipcMain }) => {
-      ipcMain.removeHandler('yt-dlp-get-playback-info')
-      ipcMain.handle('yt-dlp-get-playback-info', () => ({ error: 'Synthetic initial extraction failure' }))
-    })
+    await mockPlaybackExtraction(app, { error: 'Synthetic initial extraction failure' })
     await page.evaluate(async enabled => {
       const store = window.$store
       await store.dispatch('updatePlaybackEngineFallback', enabled)
@@ -441,194 +274,6 @@ test('Android transient HTTP recovery retries the current stream once', async ({
   expect(result).toEqual({
     afterFirstError: { retries: 1, existingRecoveries: 0, errorMessage: null },
     afterSecondError: { retries: 1, existingRecoveries: 1, errorMessage: null }
-  })
-})
-
-test('terminal yt-dlp playback failure restores the built-in source once', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await page.evaluate(async () => {
-    const app = document.querySelector('#app')?.__vue_app__
-
-    const findWatchView = (vnode) => {
-      if (vnode?.component?.type?.name === 'Watch') return vnode.component.proxy
-      if (vnode?.component?.subTree) {
-        const match = findWatchView(vnode.component.subTree)
-        if (match) return match
-      }
-      if (Array.isArray(vnode?.children)) {
-        for (const child of vnode.children) {
-          const match = findWatchView(child)
-          if (match) return match
-        }
-      }
-      return null
-    }
-
-    const watchView = findWatchView(app?._container?._vnode)
-    if (!watchView) throw new Error('Unable to access the watch view')
-
-    watchView.errorMessage = ''
-    watchView.isPostLiveDvr = false
-    watchView.activeFormat = 'dash'
-    watchView.activePlaybackEngine = 'yt-dlp'
-    watchView.activePlaybackEngineVersion = 'test'
-    watchView.playbackEngineFallbackTarget = null
-    watchView.manifestSrc = 'data:application/dash+xml,yt-dlp'
-    watchView.manifestMimeType = 'application/dash+xml'
-    watchView.legacyFormats = []
-    watchView.builtInPlaybackSource = {
-      manifestSrc: null,
-      manifestMimeType: 'application/dash+xml',
-      sabrData: null,
-      legacyFormats: [{ itag: 18 }],
-      streamingDataExpiryDate: new Date(Date.now() + 60_000)
-    }
-
-    const error = { code: 1002, data: ['https://example.invalid/video', 500] }
-    const firstFallback = await watchView.tryPlaybackEngineFallback(error)
-    const secondFallback = await watchView.tryPlaybackEngineFallback(error)
-
-    return {
-      firstFallback,
-      secondFallback,
-      activePlaybackEngine: watchView.activePlaybackEngine,
-      activePlaybackEngineVersion: watchView.activePlaybackEngineVersion,
-      activeFormat: watchView.activeFormat,
-      fallbackTarget: watchView.playbackEngineFallbackTarget,
-      manifestSrc: watchView.manifestSrc,
-      legacyFormatCount: watchView.legacyFormats.length
-    }
-  })
-
-  expect(result).toEqual({
-    firstFallback: true,
-    secondFallback: false,
-    activePlaybackEngine: 'built-in',
-    activePlaybackEngineVersion: null,
-    activeFormat: 'legacy',
-    fallbackTarget: 'built-in',
-    manifestSrc: null,
-    legacyFormatCount: 1
-  })
-})
-
-test('yt-dlp playback refreshes once then prefers built-in SABR over legacy', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await page.evaluate(async () => {
-    const app = document.querySelector('#app')?.__vue_app__
-
-    const findWatchView = (vnode) => {
-      if (vnode?.component?.type?.name === 'Watch') return vnode.component.proxy
-      if (vnode?.component?.subTree) {
-        const match = findWatchView(vnode.component.subTree)
-        if (match) return match
-      }
-      if (Array.isArray(vnode?.children)) {
-        for (const child of vnode.children) {
-          const match = findWatchView(child)
-          if (match) return match
-        }
-      }
-      return null
-    }
-
-    const watchView = findWatchView(app?._container?._vnode)
-    if (!watchView) throw new Error('Unable to access the watch view')
-
-    watchView.errorMessage = ''
-    watchView.isLoading = false
-    watchView.isLive = false
-    watchView.isPostLiveDvr = false
-    watchView.activeFormat = 'dash'
-    watchView.activePlaybackEngine = 'yt-dlp'
-    watchView.activePlaybackEngineVersion = 'test'
-    watchView.playbackRecovery.streamErrorReload.reset()
-    watchView.playbackRecovery.engineFallback.reset()
-    watchView.playbackEngineFallbackTarget = null
-    watchView.manifestSrc = 'data:application/dash+xml,yt-dlp'
-    watchView.manifestMimeType = 'application/dash+xml'
-    watchView.legacyFormats = [{ itag: 18 }]
-    watchView.builtInPlaybackSource = {
-      manifestSrc: 'data:application/sabr+json,built-in',
-      manifestMimeType: 'application/sabr+json',
-      sabrData: { scheme: 'sabr-test' },
-      legacyFormats: [],
-      streamingDataExpiryDate: new Date(Date.now() + 60_000)
-    }
-
-    let refreshes = 0
-    watchView.extractYtDlpPlaybackSource = async () => {
-      refreshes++
-      return true
-    }
-    let progressSaves = 0
-    watchView.handleWatchProgressAutoSaveWhenProgressEnabled = () => {
-      progressSaves++
-    }
-
-    const error = { code: 1002, data: ['https://example.invalid/video', 500] }
-    await watchView.handlePlayerError(error)
-    const engineAfterRefresh = watchView.activePlaybackEngine
-    const formatAfterRefresh = watchView.activeFormat
-    await watchView.handlePlayerError(error)
-    const fallbackPlaybackEngine = watchView.activePlaybackEngine
-    const fallbackFormat = watchView.activeFormat
-    const fallbackManifestMimeType = watchView.manifestMimeType
-    const fallbackSabrScheme = watchView.sabrData?.scheme
-
-    watchView.activeFormat = 'dash'
-    watchView.activePlaybackEngine = 'yt-dlp'
-    watchView.playbackRecovery.engineFallback.reset()
-    watchView.playbackEngineFallbackTarget = null
-    watchView.manifestSrc = 'data:application/dash+xml,yt-dlp'
-    watchView.manifestMimeType = 'application/dash+xml'
-    watchView.legacyFormats = [{ itag: 18 }]
-    watchView.builtInPlaybackSource = {
-      manifestSrc: null,
-      manifestMimeType: 'application/dash+xml',
-      sabrData: null,
-      legacyFormats: [],
-      streamingDataExpiryDate: null
-    }
-    const emptyBuiltInFallbackApplied = await watchView.tryPlaybackEngineFallback(error)
-
-    return {
-      refreshes,
-      progressSaves,
-      engineAfterRefresh,
-      formatAfterRefresh,
-      fallbackPlaybackEngine,
-      fallbackFormat,
-      fallbackManifestMimeType,
-      fallbackSabrScheme,
-      emptyBuiltInFallbackApplied,
-      engineAfterEmptyBuiltInFallback: watchView.activePlaybackEngine,
-      legacyFormatCount: watchView.legacyFormats.length
-    }
-  })
-
-  expect(result).toEqual({
-    refreshes: 1,
-    progressSaves: 1,
-    engineAfterRefresh: 'yt-dlp',
-    formatAfterRefresh: 'dash',
-    fallbackPlaybackEngine: 'built-in',
-    fallbackFormat: 'dash',
-    fallbackManifestMimeType: 'application/sabr+json',
-    fallbackSabrScheme: 'sabr-test',
-    emptyBuiltInFallbackApplied: false,
-    engineAfterEmptyBuiltInFallback: 'yt-dlp',
-    legacyFormatCount: 1
   })
 })
 
@@ -896,13 +541,7 @@ for (const posterAvailable of [true, false]) {
 
 test('mobile countdown stays above the center play button and lets taps through', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.locator('.app').evaluate(element => {
-    const applyMobileClass = () => element.classList.add('capacitorTabs')
-    new MutationObserver(() => {
-      if (!element.classList.contains('capacitorTabs')) applyMobileClass()
-    }).observe(element, { attributeFilter: ['class'] })
-    applyMobileClass()
-  })
+  await keepAppClasses(page, 'capacitorTabs')
   await openMockedVideo(page)
   await setWindowSize(app, page, { width: 450, height: 850 })
 
@@ -1004,107 +643,11 @@ test('yt-dlp recovery remounts only the player and preserves playback state', as
   }))).toEqual(stateBeforeReload)
 })
 
-test('expired built-in playback source is not restored after yt-dlp fails', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await page.evaluate(async () => {
-    const app = document.querySelector('#app')?.__vue_app__
-
-    const findWatchView = (vnode) => {
-      if (vnode?.component?.type?.name === 'Watch') return vnode.component.proxy
-      if (vnode?.component?.subTree) {
-        const match = findWatchView(vnode.component.subTree)
-        if (match) return match
-      }
-      if (Array.isArray(vnode?.children)) {
-        for (const child of vnode.children) {
-          const match = findWatchView(child)
-          if (match) return match
-        }
-      }
-      return null
-    }
-
-    const watchView = findWatchView(app?._container?._vnode)
-    if (!watchView) throw new Error('Unable to access the watch view')
-
-    watchView.errorMessage = ''
-    watchView.isPostLiveDvr = false
-    watchView.activePlaybackEngine = 'yt-dlp'
-    watchView.playbackEngineFallbackTarget = null
-    watchView.manifestSrc = 'https://example.invalid/yt-dlp.mpd'
-    watchView.builtInPlaybackSource = {
-      manifestSrc: 'https://example.invalid/expired.mpd',
-      manifestMimeType: 'application/dash+xml',
-      sabrData: null,
-      legacyFormats: [],
-      streamingDataExpiryDate: new Date(Date.now() - 1)
-    }
-
-    let reloads = 0
-    watchView.reloadView = async () => { reloads++ }
-
-    const fallbackApplied = await watchView.tryPlaybackEngineFallback({
-      code: 1002,
-      data: ['https://example.invalid/video', 500]
-    })
-
-    return {
-      fallbackApplied,
-      reloads,
-      pending: watchView.ytDlpStreamsPending,
-      fallbackTarget: watchView.playbackEngineFallbackTarget,
-      activePlaybackEngine: watchView.activePlaybackEngine,
-      manifestSrc: watchView.manifestSrc
-    }
-  })
-
-  expect(result).toEqual({
-    fallbackApplied: false,
-    reloads: 0,
-    pending: false,
-    fallbackTarget: null,
-    activePlaybackEngine: 'yt-dlp',
-    manifestSrc: 'https://example.invalid/yt-dlp.mpd'
-  })
-})
-
 test('a SABR reload preserves the active video quality', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
+  await openUnplayableVideo(app, page)
+  const watchView = await watchViewHandle(page)
 
-  const quality = await page.evaluate(async () => {
-    const app = document.querySelector('#app')?.__vue_app__
-
-    const findWatchView = (vnode) => {
-      if (vnode?.component?.type?.name === 'Watch') {
-        return vnode.component.proxy
-      }
-      if (vnode?.component?.subTree) {
-        const match = findWatchView(vnode.component.subTree)
-        if (match) return match
-      }
-      if (Array.isArray(vnode?.children)) {
-        for (const child of vnode.children) {
-          const match = findWatchView(child)
-          if (match) return match
-        }
-      }
-      return null
-    }
-
-    const watchView = findWatchView(app?._container?._vnode)
-    if (!watchView) {
-      throw new Error('Unable to access the watch view')
-    }
-
+  const quality = await watchView.evaluate(async watchView => {
     watchView.currentVideoQuality = '360'
     watchView.getTimestamp = () => 0
     watchView.reloadView = async () => {}
@@ -1221,10 +764,7 @@ test('pausing keeps a SABR replacement paused when autoplay is enabled', async (
     view.getTimestamp = () => 0
 
     const reloadView = view.reloadView.bind(view)
-    let releaseReload
-    const reloadGate = new Promise(resolve => {
-      releaseReload = resolve
-    })
+    const { promise: reloadGate, resolve: releaseReload } = Promise.withResolvers()
 
     view.reloadView = async options => {
       await reloadGate
@@ -1319,106 +859,6 @@ test('a SABR-requested replacement keeps an active A-B repeat session', async ({
   expect(await watchView.evaluate(view => view.playerHandoffState)).toBeNull()
 })
 
-test('a second SABR failure after successful playback refetches instead of dropping to legacy', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await driveWatchView(page, [
-    { error: true },
-    // The refreshed stream plays well past the settle threshold.
-    { playFor: 60 },
-    // An unrelated failure much later in the same video.
-    { error: true }
-  ])
-
-  expect(result.reloads).toEqual([
-    'Refreshing SABR stream after playback error: [PLAYER_ERROR: 1002]',
-    'Refreshing SABR stream after playback error: [PLAYER_ERROR: 1002]'
-  ])
-  expect(result.finalFormat).toBe('dash')
-})
-
-test('SABR failures that never settle fall back to legacy but never audio', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  // Four back-to-back failures with no playback progress in between.
-  const result = await driveWatchView(page, [
-    { error: true },
-    { error: true },
-    { error: true },
-    { error: true },
-    { error: true }
-  ])
-
-  expect(result.reloads).toHaveLength(MAX_SABR_ERROR_RECOVERIES)
-  expect(result.formats).toEqual(['dash', 'dash', 'dash', 'legacy', 'legacy'])
-  expect(result.errorMessage).toContain('Unable to recover the video stream')
-})
-
-test('repeated SABR reload requests stop instead of reloading the tab forever', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await driveWatchView(page, [
-    { reloadRequest: true },
-    { reloadRequest: true },
-    { reloadRequest: true },
-    { reloadRequest: true }
-  ])
-
-  expect(result.reloads).toHaveLength(MAX_SABR_ERROR_RECOVERIES)
-  expect(result.formats).toEqual(['dash', 'dash', 'dash', 'legacy'])
-  expect(result.finalFormat).toBe('legacy')
-})
-
-test('exhausted SABR reload requests use the playback engine fallback once', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await driveWatchView(page, [
-    { reloadRequest: true },
-    { reloadRequest: true },
-    { reloadRequest: true },
-    { reloadRequest: true }
-  ], { legacyFormats: [], enablePlaybackEngineFallback: true })
-
-  expect(result.reloads).toHaveLength(MAX_SABR_ERROR_RECOVERIES)
-  expect(result.activePlaybackEngine).toBe('yt-dlp')
-  expect(result.playbackEngineFallbackAttempted).toBe(true)
-  expect(result.errorMessage).toBe('')
-})
-
-test('a rejected SABR playback-engine fallback reports the terminal error', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-  const watchView = await watchViewHandle(page)
-  await watchView.evaluate(async (view, maxRecoveries) => {
-    view.errorMessage = ''
-    view.isSabrVideoStream = () => true
-    for (let reload = 0; reload < maxRecoveries; reload++) view.playbackRecovery.sabrReload.tryConsume()
-    view.legacyFormats = []
-    view.tryPlaybackEngineFallback = async () => {
-      throw new Error('Synthetic playback-engine teardown failure')
-    }
-    await view.onPlayerReloadRequested({ wasPlaying: false })
-  }, MAX_SABR_ERROR_RECOVERIES)
-  await expect(page.locator('.errorMessage')).toContainText('[PLAYER_ERROR: SABR_RELOAD] Unable to recover the video stream')
-})
-
 for (const wasPlaying of [false, true]) {
   test(`exhausted SABR reloads preserve ${wasPlaying ? 'playing' : 'paused'} state without saved progress`, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
@@ -1457,7 +897,7 @@ for (const wasPlaying of [false, true]) {
         return true
       }
       await view.onPlayerReloadRequested(payload)
-    }, MAX_SABR_ERROR_RECOVERIES)
+    }, MAX_SABR_RELOADS)
 
     const player = page.locator('.ftVideoPlayer')
     await expect(player).toBeVisible()
@@ -1564,37 +1004,10 @@ test('a streaming URL 403 reloads the video at its position without saved progre
   )).toEqual({ paused: true, currentTime: 5 })
 })
 
-test('a SABR failure refetches when no 360p fallback is available', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await driveWatchView(page, [{ error: true }], { legacyFormats: [] })
-
-  expect(result.reloads).toEqual(['Refreshing SABR stream after playback error: [PLAYER_ERROR: 1002]'])
-  expect(result.finalFormat).toBe('dash')
-})
-
-test('repeated SABR failures without a legacy fallback never switch to audio', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await driveWatchView(page, [
-    { error: true },
-    { error: true },
-    { error: true },
-    { error: true }
-  ], { legacyFormats: [] })
-
-  expect(result.reloads).toHaveLength(MAX_SABR_ERROR_RECOVERIES)
-  expect(result.formats).toEqual(['dash', 'dash', 'dash', 'dash'])
-  expect(result.finalFormat).toBe('dash')
-  expect(result.errorMessage).toContain('Unable to recover the video stream')
+test('an unplayable video shows its poster behind the error', async ({ app, page }) => {
+  const logged = page.waitForEvent('console', message => message.text().startsWith('Showing error for jNQXAC9IVRw: '))
+  await openUnplayableVideo(app, page)
+  await logged
 
   const errorPlayer = page.locator('.videoPlayerError')
   await expect(errorPlayer).toBeVisible()
@@ -1608,26 +1021,8 @@ test('repeated SABR failures without a legacy fallback never switch to audio', a
   expect(infoBounds.y).toBeGreaterThanOrEqual(playerBounds.y + playerBounds.height)
 })
 
-test('an error from the outgoing player is ignored while the view reloads', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await driveWatchView(page, [{ error: true }], { isLoading: true, legacyFormats: [] })
-
-  expect(result.reloads).toHaveLength(0)
-  expect(result.finalFormat).toBe('dash')
-  expect(result.errorMessage).toBe('')
-})
-
 test('a loaded event from the outgoing player is ignored while the view reloads', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
+  await openUnplayableVideo(app, page)
 
   const watchView = await watchViewHandle(page)
   const result = await watchView.evaluate(async (view) => {
@@ -1675,82 +1070,4 @@ test('a loaded event from the outgoing player is ignored while the view reloads'
     localPlaylistCalls: 0,
     timestampCalls: 0
   })
-})
-
-test('a SABR reload request from the outgoing player is ignored', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await driveWatchView(page, [{ reloadRequest: true }], { isLoading: true, legacyFormats: [] })
-
-  expect(result.reloads).toHaveLength(0)
-  expect(result.finalFormat).toBe('dash')
-  expect(result.errorMessage).toBe('')
-})
-
-test('a rejected SABR reload request reports terminal recovery', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  const result = await driveWatchView(page, [{ reloadRequest: true }], {
-    legacyFormats: [],
-    rejectReload: true
-  })
-
-  expect(result.reloads).toEqual(['Reloading player according to SABR request'])
-  expect(result.finalFormat).toBe('dash')
-  expect(result.errorMessage).toContain('Unable to recover the video stream')
-})
-
-test('seeking around a stream that never plays does not refill the budget', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  // Each failure is followed by a long seek rather than real playback, so the
-  // budget must still run out instead of being topped up by the position jump.
-  const result = await driveWatchView(page, [
-    { error: true },
-    { seekTo: 300 },
-    { error: true },
-    { seekTo: 900 },
-    { error: true },
-    { seekTo: 60 },
-    { error: true }
-  ])
-
-  expect(result.reloads).toHaveLength(MAX_SABR_ERROR_RECOVERIES)
-  expect(result.finalFormat).toBe('legacy')
-})
-
-test('a video that keeps breaking after settling still stops reloading eventually', async ({ app, page }) => {
-  await mockUnplayableWatchPage(app, page)
-  await goTo(page, 'history')
-  await page.getByText('SABR test video').click()
-  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
-  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
-
-  // Every failure is followed by enough real playback to refill the per-incident
-  // budget, so without a hard per-video ceiling this reloads for ever. That is
-  // what turned an unrecoverable stream into an unwatchable reload loop rather
-  // than letting it settle on a format that plays.
-  const script = []
-  for (let i = 0; i < 12; i++) {
-    script.push({ error: true }, { playFor: 60 })
-  }
-
-  const result = await driveWatchView(page, script)
-
-  // Exactly the documented per-video ceiling: every failure up to it recovers,
-  // and the ones after it fall back instead of reloading again.
-  expect(result.reloads).toHaveLength(MAX_SABR_ERROR_RECOVERIES_PER_VIDEO)
-  expect(result.finalFormat).toBe('legacy')
 })

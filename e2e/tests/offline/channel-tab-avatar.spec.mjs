@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { test, expect } from '../../helpers/app.mjs'
 import { expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 test.use({
   seed: {
@@ -16,20 +17,12 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://invidious.test/api/v1/channels/**', route => {
     const channelId = new URL(route.request().url()).pathname.split('/')[4]
     return route.fulfill({
-      json: {
-        author: 'Channel',
+      json: invidiousChannel({
         authorId: channelId,
         authorThumbnails: [{ url: `https://invidious.test/avatar/${channelId}`, width: 48, height: 48 }],
-        authorBanners: [],
         description: 'Channel description',
-        subCount: 0,
-        totalViews: 0,
-        joined: 0,
-        tabs: ['videos', 'shorts', 'streams'],
-        relatedChannels: [],
-        videos: [],
-        latestVideos: []
-      }
+        tabs: ['videos', 'shorts', 'streams']
+      })
     })
   })
   // The saved avatar uses Electron's native decoder, which needs a raster image.
@@ -49,10 +42,8 @@ test('applies a refreshed avatar after switching sections during its download', 
   await expectImagesLoaded(image)
   const oldSource = await image.getAttribute('src')
 
-  let releaseDownload
-  let downloadStarted
-  const pendingDownload = new Promise(resolve => { releaseDownload = resolve })
-  const started = new Promise(resolve => { downloadStarted = resolve })
+  const { promise: pendingDownload, resolve: releaseDownload } = Promise.withResolvers()
+  const { promise: started, resolve: downloadStarted } = Promise.withResolvers()
   const avatar = await readFile(new URL('../../fixtures/media/avatar.png', import.meta.url))
   await page.route('https://invidious.test/avatar/**', async route => {
     if (route.request().resourceType() === 'fetch') {

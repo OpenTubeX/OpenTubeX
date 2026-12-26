@@ -1,4 +1,5 @@
 import { test, expect, expectOverlayScrollRange, goToSettingsSection, setWindowSize } from '../../helpers/app.mjs'
+import { DBActions } from '../../../src/constants.js'
 
 test.describe('standard form controls', () => {
   test.use({ seed: { settings: { useQuickPlaybackSpeedBar: true } } })
@@ -60,18 +61,18 @@ test.describe('standard form controls', () => {
   })
 
   test('keeps a playback speed edit while its save is still pending', async ({ app, page }) => {
-    await app.electronApp.evaluate(({ ipcMain }) => {
+    await app.electronApp.evaluate(({ ipcMain }, upsert) => {
       const original = ipcMain._invokeHandlers.get('db-settings')
       let held = false
       ipcMain.removeHandler('db-settings')
       ipcMain.handle('db-settings', async (event, request) => {
-        if (!held && request.action === 2 && request.data._id === 'quickPlaybackSpeedBarOptions') {
+        if (!held && request.action === upsert && request.data._id === 'quickPlaybackSpeedBarOptions') {
           held = true
           await new Promise(resolve => { globalThis.releaseQuickPlaybackSpeedWrite = resolve })
         }
         return original(event, request)
       })
-    })
+    }, DBActions.GENERAL.UPSERT)
     await goToSettingsSection(page, 'playback')
     await page.getByRole('button', { name: 'Customize quick playback speed bar' }).click()
     const row = page.locator('.quickPlaybackSpeedEntry').first()

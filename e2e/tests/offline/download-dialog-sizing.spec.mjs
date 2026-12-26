@@ -1,4 +1,4 @@
-import { test, expect, expectScrollAtRenderedEnd, goTo, waitForBottomSheet } from '../../helpers/app.mjs'
+import { test, expect, expectScrollAtRenderedEnd, goTo, waitForBottomSheet, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 async function expectCompactOptions(prompt) {
   await expect.poll(() => prompt.evaluate(element => {
@@ -21,17 +21,7 @@ async function scrollToBottom(scroller) {
     return element.scrollTop
   })).toBeGreaterThan(0)
   await expectScrollAtRenderedEnd(scroller)
-  await expectScrollbarMatchesOverflow(scroller)
-}
-
-async function expectScrollbarMatchesOverflow(scroller) {
-  await expect.poll(() => scroller.evaluate(element => {
-    const scrollbar = element.querySelector('.os-scrollbar-vertical')
-    const hasOverflow = element.scrollHeight > element.clientHeight + 1
-    const usableScrollbar = scrollbar !== null && scrollbar.classList.contains('os-scrollbar-visible') &&
-      !scrollbar.classList.contains('os-scrollbar-unusable')
-    return hasOverflow === usableScrollbar
-  })).toBe(true)
+  await expectOverlayScrollRange(scroller)
 }
 
 async function expectFixedSections(prompt) {
@@ -103,7 +93,7 @@ test.describe('download dialog sizing', { tag: '@scale' }, () => {
     await scrollToBottom(scroller)
     await page.setViewportSize({ width: 900, height: 1200 })
     await expectScrollAtRenderedEnd(scroller)
-    await expectScrollbarMatchesOverflow(scroller)
+    await expectOverlayScrollRange(scroller)
     await expectFixedSections(prompt)
 
     for (const viewport of [{ width: 812, height: 375 }, { width: 600, height: 320 }]) {
@@ -114,7 +104,7 @@ test.describe('download dialog sizing', { tag: '@scale' }, () => {
       await expect.poll(() => scroller.evaluate(element => element.clientHeight)).toBeGreaterThanOrEqual(48)
       await advanced.evaluate(element => { element.open = false })
       await expectScrollAtRenderedEnd(scroller)
-      await expectScrollbarMatchesOverflow(scroller)
+      await expectOverlayScrollRange(scroller)
       await expectFixedSections(prompt)
     }
   })
@@ -157,7 +147,7 @@ test.describe('download dialog sizing', { tag: '@scale' }, () => {
       await page.setViewportSize({ width: 1100, height: 812 })
       await expect.poll(() => list.evaluate(element => element.scrollHeight)).toBeLessThan(wrappedHeight)
       await expectScrollAtRenderedEnd(list)
-      await expectScrollbarMatchesOverflow(list)
+      await expectOverlayScrollRange(list)
     })
   })
 })

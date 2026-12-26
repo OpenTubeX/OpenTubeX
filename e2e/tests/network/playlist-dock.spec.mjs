@@ -16,7 +16,7 @@ function firstVisibleRow(list) {
     const top = element.getBoundingClientRect().top
     const rows = [...element.querySelectorAll(':scope > .playlistItem')]
     const index = rows.findIndex(row => row.getBoundingClientRect().bottom > top)
-    return { index, offset: rows[index].getBoundingClientRect().top - top }
+    return { index: Number(element.dataset.firstRow) + index, offset: rows[index].getBoundingClientRect().top - top }
   })
 }
 
@@ -38,11 +38,12 @@ test('large fullscreen playlist dock remains responsive and preserves its state'
 
   const sidebar = page.locator('.playlistItemsWrapper')
   await expect(sidebar).toBeVisible({ timeout: 60000 })
-  // Later pages load once the panel scrolls near its end.
-  await expect.poll(async () => {
-    await sidebar.evaluate((element) => { element.scrollTop = element.scrollHeight })
-    return sidebar.locator('.playlistItem').count()
-  }, { timeout: 60000 }).toBeGreaterThan(1000)
+  // Later pages load once the panel scrolls near its end, and long lists only
+  // keep the rows around the visible ones.
+  await expect.poll(() => sidebar.evaluate(element => {
+    element.scrollTop = element.scrollHeight
+    return Number(element.dataset.firstRow) + element.querySelectorAll(':scope > .playlistItem').length
+  }), { timeout: 60000 }).toBeGreaterThan(1000)
   await expect(sidebar).toHaveAttribute('data-overlayscrollbars-viewport')
   await expect(sidebar.locator(':scope > .os-scrollbar-vertical')).toHaveCount(1)
   await expect.poll(async () => sidebar.evaluate((element) => element.scrollHeight)).toBeGreaterThan(1000)

@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 
 const INSTANCE_URL = 'https://invidious.test'
 
@@ -22,8 +22,7 @@ test('sends the Invidious popularity sort parameter', async ({ page }) => {
   const requestPromise = page.waitForRequest(request => {
     return request.url().startsWith(`${INSTANCE_URL}/api/v1/search/?`)
   })
-  await page.locator(sel.searchInput).fill('linux')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'linux')
 
   const requestUrl = new URL((await requestPromise).url())
   expect(requestUrl.searchParams.get('sort')).toBe('views')
@@ -45,8 +44,7 @@ test('a search of all platforms with Invidious looks nothing up at YouTube', asy
   await page.locator('.searchFilterGroup', { hasText: 'Platform' }).first().getByText('All platforms', { exact: true }).click()
   await page.getByRole('button', { name: 'Close', exact: true }).click()
   youTubeRequests.length = 0
-  await page.locator(sel.searchInput).fill('linux')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'linux')
 
   await expect(page.locator('.allPlatformsSearch .ft-list-video .h3Title')).toHaveText('Invidious video')
   // The lookup would start with the results

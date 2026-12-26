@@ -1,7 +1,7 @@
-import { sel, setPlayerFullscreen, test, expect } from '../../helpers/app.mjs'
-import { findWatchComponent, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
+import { sel, setPlayerFullscreen, setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { clickFullscreenAction, findWatchComponent, openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
-import { WATCH_PAGE_SEED, setWindowWidth } from '../../helpers/watch-page.mjs'
+import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
 
 test.use({ seed: { settings: WATCH_PAGE_SEED } })
 
@@ -364,7 +364,7 @@ test.describe('fullscreen captions', () => {
     const windowedFontSizes = await getFontSizes()
 
     // The player is only a couple of hundred pixels tall here, so the captions shrink down to their legible minimum.
-    await setWindowWidth(app, 400)
+    await setWindowSize(app, page, { width: 400 })
     await expect.poll(getFontSizes).toEqual([10, 10])
 
     // Fullscreen grows the captions with the player.
@@ -461,10 +461,10 @@ test.describe('fullscreen playlist dock', () => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await openFullscreenPlaylistVideo(page)
-    await waitForPlayback(page)
+    await (await waitForPlayback(page)).evaluate(video => video.pause())
 
     await setPlayerFullscreen(page, true)
-    await page.locator('.fullscreenPlaylistToggle').click()
+    await clickFullscreenAction(page.locator('.ftVideoPlayer'), '.fullscreenPlaylistToggle')
     await expect(page.locator('.fullscreenPlaylistTarget .watchVideoPlaylist')).toBeVisible()
 
     const playlist = page.locator('.fullscreenPlaylistTarget .watchVideoPlaylist')
@@ -477,10 +477,7 @@ test.describe('fullscreen playlist dock', () => {
       return element.scrollTop
     })).toBeGreaterThan(0)
 
-    await page.evaluate(async ({ playlistId, playlistItemIds }) => {
-      const store = window.$store
-      await store.dispatch('removeVideos', { _id: playlistId, playlistItemIds })
-    }, {
+    await page.evaluate(({ playlistId, playlistItemIds }) => window.$store.dispatch('removeVideos', { _id: playlistId, playlistItemIds }), {
       playlistId: FULLSCREEN_PLAYLIST_ID,
       playlistItemIds: FULLSCREEN_PLAYLIST.videos.slice(4).map(video => video.playlistItemId)
     })

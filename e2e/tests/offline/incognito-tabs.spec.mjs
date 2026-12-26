@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, sel, submitSearch } from '../../helpers/app.mjs'
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 
@@ -10,8 +10,7 @@ test.use({ seed: { settings: { enableSearchSuggestions: false } } })
  * @param {string} query
  */
 async function search(page, query) {
-  await page.locator(sel.searchInput).fill(query)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, query)
   await expect(page).toHaveURL(new RegExp(`#/search/${encodeURIComponent(query)}`))
 }
 

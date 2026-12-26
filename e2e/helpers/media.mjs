@@ -32,7 +32,7 @@ export const DEMO_MEDIA_URL =
  * blocks are out of timecode order, Media Source Extensions accept it, so
  * Shaka plays it instead of falling back to the legacy formats.
  */
-export const DASH_DEMO_VIDEO = readFileSync(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'dash-demo-video.webm'))
+const DASH_DEMO_VIDEO = readFileSync(path.join(repoRoot, 'e2e', 'fixtures', 'media', 'dash-demo-video.webm'))
 /** Byte offset of the first media cluster, which ends the initialization segment and index */
 export const DASH_DEMO_FIRST_CLUSTER = DASH_DEMO_VIDEO.indexOf(Buffer.from([0x1F, 0x43, 0xB6, 0x75]))
 // The Cues come right before the first cluster, the SeekHead also mentions their ID
@@ -335,4 +335,20 @@ export function stubPoToken(electronApp) {
     ipcMain.removeHandler('generate-po-token')
     ipcMain.handle('generate-po-token', () => 'test-po-token')
   })
+}
+
+/**
+ * Serves two seconds of fragmented MP4 for HLS playlists: its header for URLs
+ * that end in `init.mp4` or `init-0.mp4`, and its media for the others.
+ * @param {import('@playwright/test').Page} page
+ * @param {string | RegExp} url
+ */
+export async function routeHlsSegments(page, url) {
+  const fixture = await readFile(path.join(repoRoot, 'e2e/fixtures/media/hls-1080.mp4'))
+  const mediaStart = fixture.indexOf('moof') - 4
+  await page.route(url, route => route.fulfill({
+    contentType: 'video/mp4',
+    headers: { 'Access-Control-Allow-Origin': '*' },
+    body: /\/init(-0)?\.mp4$/.test(route.request().url()) ? fixture.subarray(0, mediaStart) : fixture.subarray(mediaStart)
+  }))
 }

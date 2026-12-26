@@ -1,32 +1,12 @@
-import { test, expect, expectScrollAtRenderedEnd, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, expectScrollAtRenderedEnd, setWindowSize, settleAnimations } from '../../helpers/app.mjs'
+import { sendTouch, dragElement } from '../../helpers/touch.mjs'
 
 async function enableTabMenus(page, mode) {
   await page.evaluate(mode => {
-    function visit(vnode) {
-      if (!vnode || typeof vnode !== 'object') return
-      const component = vnode.component
-      if (component?.type.__name === 'CapacitorPhoneTabSwitcher') component.props.enabled = true
-      if (component?.type.__name === 'CapacitorTabActionsMenu') component.props.mode = mode
-      if (component) visit(component.subTree)
-      if (Array.isArray(vnode.children)) vnode.children.forEach(visit)
-    }
-    visit(document.querySelector('#app')._vnode)
+    window.$component('CapacitorPhoneTabSwitcher').props.enabled = true
+    const menu = window.$component('CapacitorTabActionsMenu')
+    if (menu) menu.props.mode = mode
   }, mode)
-}
-
-async function settled(menu) {
-  await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
-}
-
-async function drag(session, target, distance) {
-  const bounds = await target.boundingBox()
-  const point = { x: bounds.x + bounds.width / 2, y: bounds.y + Math.min(20, bounds.height / 2) }
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  for (let step = 1; step <= 5; step++) {
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchMove', touchPoints: [{ x: point.x, y: point.y + distance * step / 5 }]
-    })
-  }
 }
 
 const mode = 'phone'
@@ -44,7 +24,7 @@ test(`${mode} tab sheet supports gestures and submenus`, { tag: '@scale' }, asyn
     await target.click({ button: 'right' })
     await enableTabMenus(page, mode)
     await expect(menu).toBeVisible()
-    await settled(menu)
+    await settleAnimations(menu)
   }
   await open()
   const handle = menu.locator('.bottomSheetHandle')
@@ -57,17 +37,17 @@ test(`${mode} tab sheet supports gestures and submenus`, { tag: '@scale' }, asyn
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   // Hold beyond the flick interval so a pull above the flick-distance
   // threshold settles without selecting the touched action.
-  await drag(session, menu.getByRole('menuitem', { name: 'Select Tab', exact: true }), 30)
+  await dragElement(session, menu.getByRole('menuitem', { name: 'Select Tab', exact: true }), 30)
   await page.waitForTimeout(180)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await settled(menu)
+  await sendTouch(session, 'touchEnd')
+  await settleAnimations(menu)
   await expect(menu).toBeVisible()
   await expect(page.locator('.capacitorPhoneTabRow input[type="checkbox"]')).toHaveCount(0)
   await expect(menu).toHaveCSS('transform', 'none')
 
-  await drag(session, menu.getByRole('menuitem', { name: 'Select Tab', exact: true }), 110)
+  await dragElement(session, menu.getByRole('menuitem', { name: 'Select Tab', exact: true }), 110)
   await expect.poll(() => menu.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42)).toBeGreaterThan(80)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(session, 'touchEnd')
   await expect(menu).toHaveCount(0)
   await expect(page.locator('.capacitorPhoneTabDialog')).toBeVisible()
 
@@ -76,11 +56,11 @@ test(`${mode} tab sheet supports gestures and submenus`, { tag: '@scale' }, asyn
   await list.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
   await expect(list).toHaveCSS('touch-action', 'pan-y')
-  await drag(session, menu.getByRole('menuitem', { name: 'Close Tab', exact: true }), 30)
+  await dragElement(session, menu.getByRole('menuitem', { name: 'Close Tab', exact: true }), 30)
   // Hold before release so native scrolling does not fling while the
   // following submenu assertion records its starting offset.
   await page.waitForTimeout(180)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await sendTouch(session, 'touchEnd')
   await expect(menu).toHaveCSS('transform', 'none')
   await expect(menu).toBeVisible()
   await list.evaluate(element => { element.scrollTop = element.scrollHeight })
@@ -105,14 +85,14 @@ test(`${mode} tab sheet supports gestures and submenus`, { tag: '@scale' }, asyn
   await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
   await expect(list.locator('.os-scrollbar-vertical')).not.toHaveClass(/os-scrollbar-unusable/)
   // The fixed handle dismisses even when the list is scrolled.
-  await drag(session, handle, 100)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await dragElement(session, handle, 100)
+  await sendTouch(session, 'touchEnd')
   await expect(menu).toHaveCount(0)
 
   await open()
   await menu.getByRole('menuitem', { name: 'Close Tabs', exact: true }).click()
-  await drag(session, handle, 100)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await dragElement(session, handle, 100)
+  await sendTouch(session, 'touchEnd')
   await expect(menu).toHaveCount(0)
 
   await open()
@@ -133,8 +113,8 @@ test(`${mode} tab sheet supports gestures and submenus`, { tag: '@scale' }, asyn
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open()
-  await drag(session, handle, 100)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await dragElement(session, handle, 100)
+  await sendTouch(session, 'touchEnd')
   await expect(menu).toHaveCount(0)
 })
 
@@ -147,7 +127,7 @@ test(`${mode} tab sheet restores keyboard focus and keeps long-title actions rea
   await target.focus()
   await target.press('Shift+F10')
   await enableTabMenus(page, mode)
-  await settled(menu)
+  await settleAnimations(menu)
   await expect(menu).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
@@ -162,7 +142,7 @@ test(`${mode} tab sheet restores keyboard focus and keeps long-title actions rea
   await target.focus()
   await target.press('ContextMenu')
   await enableTabMenus(page, mode)
-  await settled(menu)
+  await settleAnimations(menu)
   await expect(menu.locator('strong')).toHaveText(title.trim())
   const viewportWidth = await page.evaluate(() => visualViewport.width)
   await expect.poll(() => menu.evaluate(element => element.getBoundingClientRect().width)).toBeCloseTo(viewportWidth, 0)

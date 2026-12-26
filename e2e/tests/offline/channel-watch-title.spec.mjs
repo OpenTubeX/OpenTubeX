@@ -1,6 +1,7 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, sel, submitSearch } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UC4QobU6STFB0P71PMvOGN5A'
 const CHANNEL_PATH = `/channel/${CHANNEL_ID}`
@@ -34,18 +35,7 @@ test('retained channel titles stay with their page when loaded behind Watch', as
     channelRequests++
     await released.promise
     await route.fulfill({
-      json: {
-        author: 'jawed',
-        authorId: CHANNEL_ID,
-        authorThumbnails: [],
-        authorBanners: [],
-        description: 'Retained channel title regression fixture',
-        subCount: 0,
-        totalViews: 0,
-        joined: 0,
-        tabs: ['videos'],
-        relatedChannels: []
-      }
+      json: invidiousChannel({ author: 'jawed', authorId: CHANNEL_ID, description: 'Retained channel title regression fixture' })
     })
   })
   const tab = await page.evaluate(route => window.ftElectron.tabs.create({ route, makeActive: true }), CHANNEL_PATH)
@@ -111,8 +101,7 @@ test('an old post response cannot replace the retained post or its title behind 
     route: '/post/post-A', query: { authorId: 'author-A' }, makeActive: true
   }))
   await expect.poll(() => Boolean(oldRequest), { message: 'waiting for the Post A request' }).toBe(true)
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/post/post-B?ucid=author-B')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/post/post-B?ucid=author-B')
   await expect(page).toHaveURL(/#\/post\/post-B\?authorId=author-B$/)
   await expect(page.getByText('Post B content', { exact: true })).toBeVisible()
   const tabTitle = page.locator(`.tab[data-tab-id="${tab.id}"] .tabTitleText`)

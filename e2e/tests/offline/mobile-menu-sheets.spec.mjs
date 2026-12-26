@@ -1,5 +1,6 @@
-import { test, expect, goTo } from '../../helpers/app.mjs'
+import { test, expect, goTo, settleAnimations } from '../../helpers/app.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
+import { sendTouch, dragElement } from '../../helpers/touch.mjs'
 
 const VIDEO_ID = 'jNQXAC9IVRw'
 test.use({
@@ -36,27 +37,12 @@ async function openContext(page, session) {
   const title = page.locator('.ft-list-video .title').first()
   await title.click({ trial: true })
   const bounds = await visibleBounds(title)
-  await session.send('Input.dispatchTouchEvent', {
-    type: 'touchStart', touchPoints: [{ x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 }]
-  })
+  await sendTouch(session, 'touchStart', { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 })
   try {
     await expect(page.locator('.mobileLinkActions')).toBeVisible()
   } finally {
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchEnd')
   }
-}
-async function touchDrag(session, target, distance) {
-  const bounds = await visibleBounds(target)
-  const point = { x: bounds.x + bounds.width / 2, y: bounds.y + Math.min(20, bounds.height / 2) }
-  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] })
-  for (let step = 1; step <= 5; step++) {
-    await session.send('Input.dispatchTouchEvent', {
-      type: 'touchMove', touchPoints: [{ x: point.x, y: point.y + distance * step / 5 }]
-    })
-  }
-}
-async function waitForAnimation(menu) {
-  await menu.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {}))))
 }
 
 test('mobile menu sheets drag from rows and animate dismissal', { tag: '@scale' }, async ({ page }) => {
@@ -70,7 +56,7 @@ test('mobile menu sheets drag from rows and animate dismissal', { tag: '@scale' 
       if (kind === 'more') await page.locator('.moreOptionNav').click()
       else await openContext(page, session)
       await expect(menu).toBeVisible()
-      await waitForAnimation(menu)
+      await settleAnimations(menu)
     }
     await open()
     await expect(menu.locator('.bottomSheetHandle')).toBeVisible()
@@ -88,16 +74,16 @@ test('mobile menu sheets drag from rows and animate dismissal', { tag: '@scale' 
     }
     const row = menu.locator(kind === 'more' ? '.navOption' : '[role="menuitem"]').first()
     const before = await visibleBounds(menu)
-    await touchDrag(session, row, 100)
+    await dragElement(session, row, 100)
     expect((await visibleBounds(menu)).y).toBeGreaterThan(before.y + 80)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await sendTouch(session, 'touchEnd')
     await expect(menu).toHaveCount(0)
     await expect(page).toHaveURL(/#\/history/)
 
     await open()
     // A short pull settles back and must not activate the row.
-    await touchDrag(session, row, 16)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await dragElement(session, row, 16)
+    await sendTouch(session, 'touchEnd')
     await expect(menu).toBeVisible()
     await expect.poll(() => menu.evaluate(element => getComputedStyle(element).transform)).toBe('none')
     await expect(page).toHaveURL(/#\/history/)
@@ -133,30 +119,30 @@ test('mobile context sheet preserves scrolling and dismisses from its handle in 
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   await openContext(page, session)
   const menu = page.locator('.mobileLinkActions')
-  await waitForAnimation(menu)
+  await settleAnimations(menu)
   const scroller = menu.locator('.mobileLinkActionsScroll')
   // Use a real upward touch to verify that drag dismissal leaves native
   // scrolling available before testing downward movement away from the top.
-  await touchDrag(session, scroller, -80)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await dragElement(session, scroller, -80)
+  await sendTouch(session, 'touchEnd')
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
   await scroller.evaluate(element => { element.scrollTop = 100000 })
   const offset = await scroller.evaluate(element => element.scrollTop)
   expect(offset).toBeGreaterThan(0)
   const before = await visibleBounds(menu)
-  await touchDrag(session, scroller, 60)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await dragElement(session, scroller, 60)
+  await sendTouch(session, 'touchEnd')
   expect((await visibleBounds(menu)).y).toBeCloseTo(before.y, 0)
   await expect(menu).toBeVisible()
-  await touchDrag(session, menu.locator('.bottomSheetHandle'), 100)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await dragElement(session, menu.locator('.bottomSheetHandle'), 100)
+  await sendTouch(session, 'touchEnd')
   await expect(menu).toHaveCount(0)
 
   await openContext(page, session)
   await menu.getByRole('menuitem', { name: 'Copy Link', exact: true }).click()
   await expect(menu.getByRole('button', { name: 'Back', exact: true })).toBeVisible()
-  await touchDrag(session, menu.locator('.bottomSheetHandle'), 100)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await dragElement(session, menu.locator('.bottomSheetHandle'), 100)
+  await sendTouch(session, 'touchEnd')
   await expect(menu).toHaveCount(0)
 })
 
@@ -177,7 +163,7 @@ test('More sheet clamps bottom scrolling after resize and removing navigation en
   await page.locator('.moreOptionNav').click()
   const menu = page.locator('.moreOptionContainer')
   const scroller = menu.locator('.moreOptionScroll')
-  await waitForAnimation(menu)
+  await settleAnimations(menu)
   await page.evaluate(() => { document.documentElement.style.fontSize = '32px' })
   await page.setViewportSize({ width: 375, height: 375 })
   const bottom = async () => {
@@ -216,7 +202,7 @@ test('sheet dismissal uses the release position when the last touchmove is coale
   await page.setViewportSize({ width: 375, height: 812 })
   await page.locator('.moreOptionNav').click()
   const menu = page.locator('.moreOptionContainer')
-  await waitForAnimation(menu)
+  await settleAnimations(menu)
   // CDP cannot force WebView to omit its final touchmove. Synthetic events
   // deterministically provide a release beyond the last delivered move; the
   // preceding tests cover actionability with real touch holds and drags.
@@ -239,7 +225,7 @@ test('More sheet closes and releases modal state when leaving mobile layout', as
   const originalOverflow = await page.evaluate(() => document.documentElement.style.overflow)
   await page.locator('.moreOptionNav').click()
   const menu = page.locator('.moreOptionContainer')
-  await waitForAnimation(menu)
+  await settleAnimations(menu)
   await page.setViewportSize({ width: 680, height: 812 })
   await expect(menu).toBeVisible()
   await page.setViewportSize({ width: 681, height: 812 })
@@ -258,7 +244,7 @@ test('tall mobile context sheet keeps its handle below the top safe area', { tag
   await session.send('Emulation.setTouchEmulationEnabled', { enabled: true })
   await openContext(page, session)
   const menu = page.locator('.mobileLinkActions')
-  await waitForAnimation(menu)
+  await settleAnimations(menu)
   const bounds = await visibleBounds(menu)
   expect(bounds.y).toBeGreaterThanOrEqual(32)
   expect(bounds.y + bounds.height).toBeCloseTo(await page.evaluate(() => innerHeight), 0)
@@ -267,8 +253,8 @@ test('tall mobile context sheet keeps its handle below the top safe area', { tag
   await expect.poll(() => scroller.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
   const handle = menu.locator('.bottomSheetHandle')
   expect((await visibleBounds(handle)).y).toBeGreaterThanOrEqual(32)
-  await touchDrag(session, handle, 100)
-  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await dragElement(session, handle, 100)
+  await sendTouch(session, 'touchEnd')
   await expect(menu).toHaveCount(0)
 })
 
@@ -284,7 +270,7 @@ for (const kind of ['more', 'context']) {
     const open = async () => {
       if (kind === 'more') await page.locator('.moreOptionNav').click()
       else await openContext(page, session)
-      await waitForAnimation(menu)
+      await settleAnimations(menu)
     }
     await open()
     // Capture the first exit frame and dispatch into its retained DOM before
@@ -307,8 +293,8 @@ for (const kind of ['more', 'context']) {
     await expect(menu).toHaveCount(0)
     expect(errors).toEqual([])
     await open()
-    await touchDrag(session, menu.locator('.bottomSheetHandle'), 100)
-    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await dragElement(session, menu.locator('.bottomSheetHandle'), 100)
+    await sendTouch(session, 'touchEnd')
     await expect(menu).toHaveCount(0)
     expect(errors).toEqual([])
   })
@@ -327,7 +313,7 @@ test('More sheet ignores Tab during exit and restores focus trapping after reope
   const trigger = page.locator('.moreOptionNav')
   const menu = page.locator('.moreOptionContainer')
   await trigger.click()
-  await waitForAnimation(menu)
+  await settleAnimations(menu)
   await expect(menu).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(1)
@@ -337,7 +323,7 @@ test('More sheet ignores Tab during exit and restores focus trapping after reope
   expect(errors).toEqual([])
   await expect(trigger).toBeFocused()
   await trigger.click()
-  await waitForAnimation(menu)
+  await settleAnimations(menu)
   await page.keyboard.press('Tab')
   await expect(menu.locator('a[href]').first()).toBeFocused()
   await page.keyboard.press('Shift+Tab')

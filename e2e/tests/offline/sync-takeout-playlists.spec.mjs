@@ -103,10 +103,7 @@ test.describe('playlist sync while another window edits the library', () => {
     }
     for (const replacement of ['', savedCover]) {
       header.custom_thumbnail = 'data:image/png;base64,AAAA'
-      await page.evaluate(async customThumbnail => {
-        const store = window.$store
-        await store.dispatch('updatePlaylist', { _id: 'sync-race', customThumbnail })
-      }, replacement)
+      await page.evaluate(async customThumbnail => { await window.$store.dispatch('updatePlaylist', { _id: 'sync-race', customThumbnail }) }, replacement)
       expect(await sync()).toBe(replacement)
       expect(header.custom_thumbnail || '').toBe(replacement)
     }
@@ -134,8 +131,7 @@ test.describe('playlist sync while another window edits the library', () => {
   })
 
   test('retry preserves a remote rename after another window edits during repair upload', async ({ app, page }) => {
-    let release
-    const pending = new Promise(resolve => { release = resolve })
+    const { promise: pending, resolve: release } = Promise.withResolvers()
     let uploading = false
     let header = { id: 'sync-race', title: 'Renamed elsewhere', description: 'Changed elsewhere', thumbnail_url: null }
     let videos = [{ id: 'abcdefghijk', title: 'abcdefghijk', uploader: { id: 'UCchannel', name: 'Recovered channel' }, duration: 120, upload_date: 100 }]
@@ -175,8 +171,7 @@ test.describe('playlist sync while another window edits the library', () => {
       })
       await expect.poll(() => uploading).toBe(true)
       await otherWindow.evaluate(async () => {
-        const store = window.$store
-        await store.dispatch('addVideo', { _id: 'sync-race', videoData: { videoId: 'bcdefghijkl', title: 'Added locally', authorId: 'UCchannel', author: 'Recovered channel', lengthSeconds: 50 } })
+        await window.$store.dispatch('addVideo', { _id: 'sync-race', videoData: { videoId: 'bcdefghijkl', title: 'Added locally', authorId: 'UCchannel', author: 'Recovered channel', lengthSeconds: 50 } })
       })
       await expect.poll(() => page.evaluate(() => window.$store.getters.getPlaylist('sync-race').videos.length)).toBe(2)
       release()
@@ -197,8 +192,7 @@ test.describe('playlist sync while another window edits the library', () => {
 
   for (const [edit, firstUpload] of [['delete playlist', false], ['remove entry', false], ['delete playlist', true]]) {
     test(`sync cannot undo another window's ${edit} during ${firstUpload ? 'first upload' : 'metadata upload'}`, async ({ app, page }) => {
-      let release
-      const pending = new Promise(resolve => { release = resolve })
+      const { promise: pending, resolve: release } = Promise.withResolvers()
       let uploading = false
       let remoteExists = !firstUpload
       let removedRemoteCopy = false
@@ -246,8 +240,7 @@ test.describe('playlist sync while another window edits the library', () => {
           else await store.dispatch('removeVideo', { _id: 'sync-race', videoId: 'abcdefghijk', playlistItemId: 'one' })
         }, edit)
         await expect.poll(() => page.evaluate(() => {
-          const store = window.$store
-          return store.getters.getPlaylist('sync-race')?.videos.length ?? -1
+          return window.$store.getters.getPlaylist('sync-race')?.videos.length ?? -1
         })).toBe(edit === 'delete playlist' ? -1 : 0)
         release()
         expect(await syncing).toContain('Playlist changed during sync')
@@ -261,8 +254,7 @@ test.describe('playlist sync while another window edits the library', () => {
         else expect(result.playlist.videos).toEqual([])
         if (firstUpload) {
           const nextError = await page.evaluate(async () => {
-            const store = window.$store
-            try { await store.dispatch('syncWithSyncServer', { notifyDataLoss: false }) } catch (error) { return error.message }
+            try { await window.$store.dispatch('syncWithSyncServer', { notifyDataLoss: false }) } catch (error) { return error.message }
             return null
           })
           // The other window deleted it, so the next sync applies the deletion without asking.

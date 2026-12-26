@@ -1,6 +1,6 @@
 import { goToSettingsSection, readDatastore, setPlayerFullscreen, setWindowSize, test, expect, waitForAppReady } from '../../helpers/app.mjs'
 import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
-import { emptyCommentsResponse, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
+import { emptyCommentsResponse, loadComments, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { commentTranslationResponse } from '../../helpers/innertube.mjs'
 import { mockTranslationModelCatalog } from '../../helpers/translation.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
@@ -16,20 +16,7 @@ test.use({ seed: { settings: WATCH_PAGE_SEED } })
  */
 async function setNestedReplies(branch, { count = 1, depth = 1 }) {
   await branch.evaluate((element, { count, depth }) => {
-    const find = vnode => {
-      if (vnode?.component?.subTree?.el === element) return vnode.component
-      if (vnode?.component?.subTree) {
-        const match = find(vnode.component.subTree)
-        if (match) return match
-      }
-      for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
-        const match = find(child)
-        if (match) return match
-      }
-      return null
-    }
-    const component = find(document.querySelector('#app').__vue_app__._container._vnode)
-    const reply = component.props.node.reply
+    const reply = window.$component(element).props.node.reply
     const build = level => {
       if (level > depth) return []
       return Array.from({ length: count }, (_, index) => {
@@ -225,10 +212,7 @@ for (const trigger of ['initial load', 'newest reload']) {
 
 test('loads initial comments with the video when automatic pagination is enabled', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  await page.evaluate(() => {
-    const store = window.$store
-    store.commit('setAutoLoadComments', true)
-  })
+  await page.evaluate(() => { window.$store.commit('setAutoLoadComments', true) })
   // Initial comments must not depend on the later-page sentinel being visible.
   await page.addStyleTag({ content: '.commentAutoLoadSentinel { display: none !important; }' })
 
@@ -255,8 +239,8 @@ test('does not retry a failed automatic comment load until asked', async ({ app,
   })
 
   await openMockedVideo(page)
-  const loadComments = page.locator('.getCommentsTitle')
-  await expect(loadComments).toBeVisible()
+  const loadButton = page.locator('.getCommentsTitle')
+  await expect(loadButton).toBeVisible()
   await page.locator('.commentAutoLoadSentinel').scrollIntoViewIfNeeded()
   // The sentinel remounts with the button and reports itself visible within a
   // few frames, which used to start the next attempt at once.
@@ -266,12 +250,12 @@ test('does not retry a failed automatic comment load until asked', async ({ app,
     requestAnimationFrame(step)
   }))
   await expect(page.locator('.commentLoader')).toHaveCount(0)
-  await expect(loadComments).toBeVisible()
+  await expect(loadButton).toBeVisible()
   expect(commentRequestCount).toBe(1)
 
-  await loadComments.click()
+  await loadButton.click()
   await expect.poll(() => commentRequestCount).toBe(2)
-  await expect(loadComments).toBeVisible()
+  await expect(loadButton).toBeVisible()
 })
 
 test('lines up deep replies with the deepest indented level in the phone layout', async ({ app, page }) => {
@@ -327,10 +311,7 @@ test.describe('manual comment loading', () => {
   test('translates a comment and restores its original text', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateCurrentLocale', 'de-DE')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'de-DE') })
 
     let translationRequestCount = 0
     await page.route(/\/youtubei\/v1\/comment\/perform_comment_action/, route => {
@@ -358,10 +339,7 @@ test.describe('manual comment loading', () => {
 
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     const translatableComment = page.locator('.commentThread').filter({
       has: page.locator(':scope > .commentTranslation .commentTranslationButton')
@@ -382,20 +360,14 @@ test.describe('manual comment loading', () => {
     await expect(commentText).toHaveText('Translated comment text')
     expect(translationRequestCount).toBe(1)
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateCurrentLocale', 'fr-FR')
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCurrentLocale', 'fr-FR') })
 
     await expect(commentText).toHaveText(originalText)
     await translate.click()
     await expect(commentText).toHaveText('Translated comment text')
     expect(translationRequestCount).toBe(2)
 
-    await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateCommentTranslationIgnoredLanguages', ['en'])
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCommentTranslationIgnoredLanguages', ['en']) })
 
     await expect(commentText).toHaveText(originalText)
     await expect(translate).toHaveCount(0)
@@ -422,10 +394,7 @@ test.describe('manual comment loading', () => {
 
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     const translations = page.locator('.commentThread > .commentTranslation .commentTranslationButton')
     const translatedTexts = page.locator('.commentThread > .commentText').filter({ hasText: /^Translated comment text$/ })
@@ -443,9 +412,7 @@ test.describe('manual comment loading', () => {
     await expect(commentText).not.toHaveText('Translated comment text')
 
     // Detecting the language again offers the translation again, which must not undo Show original
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateCommentTranslationIgnoredLanguages', ['ja'])
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateCommentTranslationIgnoredLanguages', ['ja']) })
     await expect(translatedTexts).toHaveCount(offeredCount - 1)
     await expect(comment.locator(':scope > .commentTranslation .commentTranslationButton')).toBeVisible()
     await expect(commentText).not.toHaveText('Translated comment text')
@@ -467,10 +434,7 @@ test.describe('manual comment loading', () => {
 
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     // Automatic translations ask once, in a toast, and wait for the answer without downloading.
     const confirmation = page.locator('[data-sonner-toast]').filter({ hasText: 'firefox-settings-attachments.cdn.mozilla.net' })
@@ -515,28 +479,13 @@ test.describe('manual comment loading', () => {
 
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     // Automatic translations skip languages without a downloaded model, without a toast or even the catalog.
     const translation = page.locator('.commentThread > .commentTranslation').first()
     const translate = translation.locator('.commentTranslationButton')
     await expect.poll(() => translation.evaluate((element) => {
-      const find = (vnode) => {
-        if (vnode?.component?.subTree?.el === element) return vnode.component
-        if (vnode?.component?.subTree) {
-          const match = find(vnode.component.subTree)
-          if (match) return match
-        }
-        for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
-          const match = find(child)
-          if (match) return match
-        }
-        return null
-      }
-      const component = find(document.querySelector('#app').__vue_app__._container._vnode)
+      const component = window.$component(element)
       // Set when the automatic translation starts
       return Boolean(component?.props.comment.automaticTranslationKey) && !component.props.loading
     })).toBe(true)
@@ -556,10 +505,7 @@ test.describe('manual comment loading', () => {
     await page.route('https://yt3.ggpht.com/**', route => fulfillVisualFixture(route, 'avatar'))
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
     await expect(page.locator('.getMoreComments')).toHaveCount(1)
 
     const ownerReplyToggle = page.locator('.commentReplyRootToggle').getByRole('button', {
@@ -709,10 +655,7 @@ test.describe('manual comment loading', () => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     const comments = page.locator('.commentThread')
     const initialCommentCount = await comments.count()
@@ -742,10 +685,7 @@ test.describe('manual comment loading', () => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     const thread = page.locator('.commentThread').first()
     await thread.locator('.commentReplyRootToggle button').click()
@@ -766,10 +706,7 @@ test.describe('manual comment loading', () => {
     await mockPlayableWatchPage(app, page, { flatReplies: true })
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     const thread = page.locator('.commentThread').first()
     await thread.locator('.commentReplyRootToggle button').click()
@@ -789,10 +726,7 @@ test.describe('manual comment loading', () => {
     await mockPlayableWatchPage(app, page, { commentTimestamp: true })
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     await page.getByRole('button', { name: 'Filter loaded comments' }).click()
     await page.getByRole('checkbox', { name: 'Contains timestamps' }).click()
@@ -821,11 +755,8 @@ test.describe('manual comment loading', () => {
       if (!/\/youtubei\/v1\/next/.test(response.url())) return false
       return Boolean(JSON.parse(response.request().postData() ?? '{}').continuation)
     }, { timeout: 30_000 })
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
+    await loadComments(page)
     const initialCommentsResponse = await initialCommentsResponsePromise
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
 
     const pinnedComment = page.locator('.commentThread').filter({ hasText: 'Who is here today?' })
     await pinnedComment.getByRole('button', { name: 'Pin comment by @WahilPro' }).click()
@@ -870,10 +801,7 @@ test.describe('manual comment loading', () => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     let thread = page.locator('.commentThread').first()
     // innerText is empty while content-visibility skips the offscreen thread.
@@ -915,10 +843,7 @@ test.describe('manual comment loading', () => {
     await mockPlayableWatchPage(app, page, { blankCommentLikes: true })
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     const commentLikes = page.locator('.commentThread')
       .filter({ hasText: "We're so honored" })
@@ -934,18 +859,12 @@ test.describe('manual comment loading', () => {
       channelId: null,
       signInId: 'sign-in'
     }), pageId)
-    const loadComments = async () => {
-      const button = page.locator('.getCommentsTitle')
-      await button.scrollIntoViewIfNeeded()
-      await button.click()
-      await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
-    }
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
     await useChannel(null)
     // Exact counts, as rounded ones stay rounded with a like.
     await page.evaluate(() => window.$store.dispatch('updateShortenViewCounts', false))
-    await loadComments()
+    await loadComments(page)
 
     const requests = []
     const { promise: firstRatingHeld, resolve: releaseFirstRating } = Promise.withResolvers()
@@ -978,14 +897,14 @@ test.describe('manual comment loading', () => {
     await expect.poll(likeCount).toBe(loaded + 1)
 
     // The like is saved once YouTube confirms it.
-    const savedRatings = () => readDatastore(app.userDataDir, 'account-ratings').split('\n').filter(Boolean).map(line => JSON.parse(line))
+    const savedRatings = () => readDatastore(app.userDataDir, 'account-ratings')
     await expect.poll(savedRatings).toEqual([expect.objectContaining({ signInId: 'sign-in', pageId: '', kind: 'comment', rating: 'LIKE' })])
 
     // The like stays after the app starts again, with the count it was made with.
     await page.reload()
     await waitForAppReady(page)
     await openMockedVideo(page)
-    await loadComments()
+    await loadComments(page)
     await expect(like).toHaveAttribute('aria-pressed', 'true')
     await expect.poll(likeCount).toBe(loaded + 1)
     // The count keeps the likes of the other channels.
@@ -1156,10 +1075,7 @@ test.describe('manual comment loading', () => {
       await mockPlayableWatchPage(app, page)
       await openMockedVideo(page)
 
-      const loadComments = page.locator('.getCommentsTitle')
-      await loadComments.scrollIntoViewIfNeeded()
-      await loadComments.click()
-      await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+      await loadComments(page)
 
       const liveCommentCount = await page.locator('.commentThread').count()
       const persistedCommentCount = 20
@@ -1196,18 +1112,9 @@ test.describe('manual comment loading', () => {
         }]])
       }, { persistedCommentCount })
 
-      await page.evaluate(() => {
-        const store = window.$store
-        return store.dispatch('updateActiveProfile', 'commentPinsProfile')
-      })
-      await expect.poll(() => page.evaluate(() => {
-        const store = window.$store
-        return store.getters.getActiveProfile._id
-      })).toBe('commentPinsProfile')
-      await page.evaluate(() => {
-        const store = window.$store
-        return store.dispatch('updateActiveProfile', 'allChannels')
-      })
+      await page.evaluate(() => window.$store.dispatch('updateActiveProfile', 'commentPinsProfile'))
+      await expect.poll(() => page.evaluate(() => window.$store.getters.getActiveProfile._id)).toBe('commentPinsProfile')
+      await page.evaluate(() => window.$store.dispatch('updateActiveProfile', 'allChannels'))
       await expect(page.locator('.commentThread')).toHaveCount(liveCommentCount + persistedCommentCount)
 
       await setPlayerFullscreen(page, true)
@@ -1221,10 +1128,7 @@ test.describe('manual comment loading', () => {
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
       const previousContentHeight = await commentsList.evaluate(element => element.offsetHeight)
 
-      await page.evaluate(() => {
-        const store = window.$store
-        return store.dispatch('updateActiveProfile', 'commentPinsProfile')
-      })
+      await page.evaluate(() => window.$store.dispatch('updateActiveProfile', 'commentPinsProfile'))
       await expect(dock.locator('.commentThread')).toHaveCount(liveCommentCount)
       await expect.poll(() => commentsList.evaluate(element => element.offsetHeight))
         .toBeLessThan(previousContentHeight)
@@ -1284,10 +1188,7 @@ test.describe('manual comment loading', () => {
         element.currentTime = 25
       })
 
-      const loadComments = page.locator('.getCommentsTitle')
-      await loadComments.scrollIntoViewIfNeeded()
-      await loadComments.click()
-      await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+      await loadComments(page)
       await page.locator('.commentHeaderActions .select-text').click()
       await page.getByRole('option', { name: 'Timed' }).click()
       await expect(page.locator('.commentThread')).toHaveCount(timedComments.length)
@@ -1325,10 +1226,7 @@ test.describe('manual comment loading', () => {
       await mockPlayableWatchPage(app, page)
       await openMockedVideo(page)
 
-      const loadComments = page.locator('.getCommentsTitle')
-      await loadComments.scrollIntoViewIfNeeded()
-      await loadComments.click()
-      await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+      await loadComments(page)
 
       await setPlayerFullscreen(page, true)
       await page.locator('.fullscreenCommentsToggle').click({ force: true })
@@ -1452,10 +1350,7 @@ test.describe('manual comment loading', () => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     const comments = page.locator('.comment')
     const commentIndex = await comments.evaluateAll(elements => (
@@ -1531,10 +1426,7 @@ test.describe('manual comment loading', () => {
     await openMockedVideo(page)
     await waitForPlayback(page)
 
-    const loadComments = page.locator('.getCommentsTitle')
-    await loadComments.scrollIntoViewIfNeeded()
-    await loadComments.click()
-    await expect(page.locator('.commentsTitle')).toBeVisible({ timeout: 30_000 })
+    await loadComments(page)
 
     await setPlayerFullscreen(page, true)
     await page.locator('.fullscreenCommentsToggle').click({ force: true })
@@ -1592,8 +1484,7 @@ test.describe('Auto Load Comments apart from Auto Load Next Page', () => {
 
   /** @returns {unknown} the saved Auto Load Comments value, if any */
   function storedAutoLoadComments(app) {
-    const entry = readDatastore(app.userDataDir, 'settings').split('\n').filter(Boolean)
-      .map(line => JSON.parse(line))
+    const entry = readDatastore(app.userDataDir, 'settings')
       .find(doc => doc._id === 'autoLoadComments')
     return entry?.value
   }

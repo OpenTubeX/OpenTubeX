@@ -8,7 +8,7 @@ import {
   openNewWindowFromTabBar,
   waitForAppReady,
   setWindowSize,
-  readDatastore,
+  readDatastore, mainProfile,
 } from '../../helpers/app.mjs'
 
 const CHANNEL_ID = `UC${'0'.repeat(22)}`
@@ -27,13 +27,7 @@ const baseSettings = {
   ytDlpPlaybackCookiesBrowser: 'firefox'
 }
 const profiles = [
-  {
-    _id: 'allChannels',
-    name: 'All Channels',
-    bgColor: '#000000',
-    textColor: '#FFFFFF',
-    subscriptions
-  },
+  mainProfile(subscriptions),
   {
     _id: 'profile-1',
     name: 'Profile 1',
@@ -48,13 +42,12 @@ test.use({ seed: { settings: { ...baseSettings, uiScale: 125 }, profiles } })
 test.describe('subscription settings layout', { tag: '@scale' }, () => {
   test.use({ seed: { settings: baseSettings, profiles } })
 
-  test('subscription cards keep their controls within the card', async ({ app, page, uiScale }) => {
+  test('subscription cards keep their controls within the card', async ({ app, page }) => {
     await page.evaluate(() => localStorage.setItem('opentubex-settings-window-bounds', JSON.stringify({ x: 40, y: 40, width: 1400, height: 900 })))
     const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     for (const width of [1600, 480]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setBounds({ width, height: 1000 }), width)
-      await expect.poll(() => page.evaluate(() => innerWidth)).toBeCloseTo(width * 100 / uiScale, 0)
+      await setWindowSize(app, page, { width, height: 1000 })
       const card = page.locator('.channelSettings').first()
       await card.scrollIntoViewIfNeeded()
       expect.soft(await card.evaluate(element => {
@@ -95,15 +88,14 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
     await expect(popover.getByRole('button', { name: 'Use global setting', exact: true })).toBeVisible()
   })
 
-  test('keeps the selection toolbar fixed above its scrolling list', async ({ app, page, uiScale }) => {
+  test('keeps the selection toolbar fixed above its scrolling list', async ({ app, page }) => {
     await page.evaluate(() => window.$store.dispatch('updateBaseTheme', 'openTubeXDark'))
     const settings = await goToSettingsSection(page, 'channel')
     await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
     const toolbar = page.locator('.channelSelectionToolbar')
     const scroller = page.locator('.channelSettingsScroller')
     for (const width of [1600, 480]) {
-      await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setBounds({ width, height: 1000 }), width)
-      await expect.poll(() => page.evaluate(() => innerWidth)).toBeCloseTo(width * 100 / uiScale, 0)
+      await setWindowSize(app, page, { width, height: 1000 })
       await scroller.evaluate(element => { element.scrollTop = 0 })
       const initialBounds = await toolbar.boundingBox()
       await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
@@ -125,8 +117,7 @@ test.describe('subscription settings layout', { tag: '@scale' }, () => {
     const scrollbar = scroller.locator(':scope > .os-scrollbar-vertical')
     await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     const previousRange = await scroller.evaluate(element => element.scrollHeight - element.clientHeight)
-    await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setBounds({ width: 1600, height: 1000 }))
-    await expect.poll(async () => Math.abs(await page.evaluate(() => innerWidth) - 1600 * 100 / uiScale)).toBeLessThanOrEqual(1)
+    await setWindowSize(app, page, { width: 1600, height: 1000 })
     await expect.poll(() => scroller.evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThan(previousRange)
     await expectScrollAtRenderedEnd(scroller)
     await expect(scrollbar).not.toHaveClass(/os-scrollbar-unusable/)
@@ -165,11 +156,9 @@ test('keeps the popover and Subscription Settings manager in sync', async ({ app
   await alphaSettings.getByRole('button', { name: 'More videos per day', exact: true }).click()
 
   await expect.poll(async () => {
-    const contents = readDatastore(app.userDataDir, 'profiles')
-    const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    const latestProfiles = new Map(records.map(record => [record._id, record]))
+    const records = readDatastore(app.userDataDir, 'profiles')
     return ['allChannels', 'profile-1'].map(profileId => {
-      const channel = latestProfiles.get(profileId).subscriptions
+      const channel = records.find(profile => profile._id === profileId).subscriptions
         .find(subscription => subscription.id === CHANNEL_ID)
       return {
         dailyVideoLimit: channel.dailyVideoLimit,
@@ -226,9 +215,8 @@ test('keeps the popover and Subscription Settings manager in sync', async ({ app
 
   await popover.getByRole('button', { name: 'Unlimited', exact: true }).click()
   await expect.poll(async () => {
-    const contents = readDatastore(app.userDataDir, 'profiles')
-    const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    const channel = records.filter(record => record._id === 'allChannels').at(-1).subscriptions
+    const records = readDatastore(app.userDataDir, 'profiles')
+    const channel = records.find(record => record._id === 'allChannels').subscriptions
       .find(subscription => subscription.id === CHANNEL_ID)
     return {
       dailyVideoLimit: channel.dailyVideoLimit,
@@ -309,11 +297,9 @@ test('changes subscription settings for selected channels', async ({ app, page }
   await expect(bulkSettings.locator('.dailyVideoLimitCount')).toHaveAttribute('aria-pressed', 'true')
 
   await expect.poll(async () => {
-    const contents = readDatastore(app.userDataDir, 'profiles')
-    const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    const latestProfiles = new Map(records.map(record => [record._id, record]))
+    const records = readDatastore(app.userDataDir, 'profiles')
     return ['allChannels', 'profile-1'].map(profileId => (
-      latestProfiles.get(profileId).subscriptions
+      records.find(profile => profile._id === profileId).subscriptions
         .filter(channel => [subscriptions[0].id, subscriptions[1].id].includes(channel.id))
         .sort((left, right) => left.id.localeCompare(right.id))
         .map(channel => ({
@@ -389,9 +375,8 @@ test('does not carry a failed popover edit into a later update', async ({ app, p
   await page.evaluate(() => window.resolveFirstChannelSettingsWrite())
 
   await expect.poll(async () => {
-    const contents = readDatastore(app.userDataDir, 'profiles')
-    const records = contents.trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-    const channel = records.filter(record => record._id === 'allChannels').at(-1).subscriptions
+    const records = readDatastore(app.userDataDir, 'profiles')
+    const channel = records.find(record => record._id === 'allChannels').subscriptions
       .find(subscription => subscription.id === CHANNEL_ID)
     return {
       dailyVideoLimit: channel.dailyVideoLimit,
@@ -411,10 +396,7 @@ test('reports subscription setting write failures from the settings manager', as
     .getByRole('checkbox', { name: 'Shorts' })
   await expect(shorts).toHaveAttribute('aria-checked', 'false')
 
-  await page.evaluate(() => {
-    const store = window.$store
-    store._actions.updateChannelSettings = [() => Promise.resolve(false)]
-  })
+  await page.evaluate(() => { window.$store._actions.updateChannelSettings = [() => Promise.resolve(false)] })
   await shorts.click()
 
   await expect(page.locator('.toast', {
@@ -439,9 +421,8 @@ test('saves Select All members-only changes together before leaving the manager'
   await settings.getByRole('button', { name: 'Subscription settings', exact: true }).click()
   await page.locator('.channelSelectionToolbar').getByRole('button', { name: 'Select All' }).click()
   await page.evaluate(() => {
-    const store = window.$store
     window.subscriptionSettingsSaves = 0
-    store.subscribeAction(({ type }) => {
+    window.$store.subscribeAction(({ type }) => {
       if (type === 'updateChannelSettings' || type === 'batchUpdateChannelSettings') {
         window.subscriptionSettingsSaves += 1
       }

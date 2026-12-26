@@ -1,4 +1,4 @@
-import { test, expect, clickInFullscreen, setPlayerFullscreen, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, clickInFullscreen, setPlayerFullscreen, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
@@ -29,16 +29,6 @@ async function expectDockInsidePlayer(dock, closeLabel = 'Close') {
       target: `${target?.tagName}.${target?.getAttribute('class')}`,
     })
   })).toBe('reachable')
-}
-
-async function expectValidScroll(scroller, selector) {
-  await expect.poll(() => scroller.evaluate((element, selector) => {
-    const contentEnd = element.querySelector(selector).getBoundingClientRect().bottom + Number.parseFloat(getComputedStyle(element).paddingBottom)
-    const maximum = Math.max(0, contentEnd - element.getBoundingClientRect().bottom + element.scrollTop)
-    const tolerance = 2 / devicePixelRatio
-    const visible = element.querySelector(':scope > .os-scrollbar-vertical').classList.contains('os-scrollbar-visible')
-    return element.scrollTop >= 0 && element.scrollTop <= maximum + tolerance && visible === (maximum > tolerance)
-  }, selector)).toBe(true)
 }
 
 test.describe('fullscreen dock bounds at 200%', () => {
@@ -104,7 +94,7 @@ test.describe('fullscreen dock bounds at 200%', () => {
     await queue.locator('.queueItem').filter({ has: page.getByRole('heading', { name: 'Queued video 3', exact: true }) }).getByRole('button', { name: 'More options', exact: true }).click()
     await clickInFullscreen(page.getByRole('menuitem', { name: 'Remove from Queue', exact: true }))
     await expect(queue.locator('.queueItem')).toHaveCount(2)
-    await expectValidScroll(queue.locator('.queueItems'), '.queueItemsContent')
+    await expectOverlayScrollRange(queue.locator('.queueItems'), '.queueItemsContent')
     await queue.locator('.queueItem h3').first().scrollIntoViewIfNeeded()
     await expect.poll(() => queue.locator('.queueItem h3').first().evaluate(element => {
       const rect = element.getBoundingClientRect()
@@ -115,9 +105,9 @@ test.describe('fullscreen dock bounds at 200%', () => {
     await queueScroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await setWindowSize(app, page, { width: 880, height: 600 })
     await expectDockInsidePlayer(queue)
-    await expectValidScroll(queueScroller, '.queueItemsContent')
+    await expectOverlayScrollRange(queueScroller, '.queueItemsContent')
     await setWindowSize(app, page, { width: 382, height: 380 })
-    await expectValidScroll(queueScroller, '.queueItemsContent')
+    await expectOverlayScrollRange(queueScroller, '.queueItemsContent')
     await queue.getByRole('button', { name: 'Close', exact: true }).click()
     await actions.getByRole('button', { name: 'Recommended videos', exact: true }).click()
     const recommendations = player.locator('.fullscreenRecommendationsOverlay.open')
@@ -127,9 +117,9 @@ test.describe('fullscreen dock bounds at 200%', () => {
     await recommendationsScroller.evaluate(element => { element.scrollTop = element.scrollHeight })
     await setWindowSize(app, page, { width: 880, height: 600 })
     await expectDockInsidePlayer(recommendations)
-    await expectValidScroll(recommendationsScroller, '.recommendationsContent')
+    await expectOverlayScrollRange(recommendationsScroller, '.recommendationsContent')
     await setWindowSize(app, page, { width: 382, height: 380 })
-    await expectValidScroll(recommendationsScroller, '.recommendationsContent')
+    await expectOverlayScrollRange(recommendationsScroller, '.recommendationsContent')
     await setWindowSize(app, page, { width: 342, height: 880 })
     await watch.evaluate(async component => {
       component.proxy.videoChapters = Array.from({ length: 20 }, (_, index) => ({
@@ -149,7 +139,7 @@ test.describe('fullscreen dock bounds at 200%', () => {
       const target = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
       return dock.bottom <= sheet.bottom && element.contains(target)
     })).toBe(true)
-    await expectValidScroll(chapters.locator('.chaptersWrapper'), '.chaptersContent')
+    await expectOverlayScrollRange(chapters.locator('.chaptersWrapper'), '.chaptersContent')
     await expect(player.locator('.fullscreenDockSheet[open]')).toBeVisible()
     await expect(recommendations).toHaveCount(0)
     await expect(chapters.locator('.fullscreenDockResizeHandle')).toHaveCount(0)
@@ -160,7 +150,7 @@ test.describe('fullscreen dock bounds at 200%', () => {
       return element.contains(target)
     })).toBe(true)
     await lastChapter.scrollIntoViewIfNeeded()
-    await expectValidScroll(chapters.locator('.chaptersWrapper'), '.chaptersContent')
+    await expectOverlayScrollRange(chapters.locator('.chaptersWrapper'), '.chaptersContent')
     await chapters.getByRole('button', { name: 'Close Chapters', exact: true }).click()
     await expect(player.locator('.fullscreenDockSheet[open]')).toHaveCount(0)
     await setWindowSize(app, page, { width: 382, height: 380 })

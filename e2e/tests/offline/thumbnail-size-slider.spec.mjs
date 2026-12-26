@@ -1,4 +1,4 @@
-import { test, expect, goTo, goToSettingsSection } from '../../helpers/app.mjs'
+import { test, expect, goTo, goToSettingsSection, mainProfile, setWindowSize } from '../../helpers/app.mjs'
 
 const now = Date.now()
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -23,15 +23,7 @@ test.use({
       thumbnailSize: 100,
       quickSettings: ['thumbnailSize']
     },
-    profiles: [
-      {
-        _id: 'allChannels',
-        name: 'All Channels',
-        bgColor: '#000000',
-        textColor: '#FFFFFF',
-        subscriptions: [{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }]
-      }
-    ],
+    profiles: [mainProfile([{ id: CHANNEL_ID, name: 'Channel A', thumbnail: '' }])],
     subscriptionCache: [
       {
         _id: CHANNEL_ID,
@@ -81,11 +73,7 @@ async function scrollToSettledBottom(page) {
 test.describe('thumbnail size slider', () => {
   test('fits thumbnails to a 412px window', { tag: '@scale' }, async ({ app, page, uiScale }) => {
     const width = 412
-    await app.electronApp.evaluate(({ BrowserWindow }, { width, uiScale }) => {
-      const window = BrowserWindow.getAllWindows()[0]
-      window.setMinimumSize(0, 0)
-      window.setContentSize(Math.round(width * uiScale / 100), 900)
-    }, { width, uiScale })
+    await setWindowSize(app, page, { width, height: 900 }, uiScale)
     await goTo(page, 'subscriptions')
     await expect(page.getByText('Feed video 00')).toBeVisible()
     const grid = page.locator('.autoGrid')
@@ -123,9 +111,7 @@ test.describe('thumbnail size slider', () => {
 
     if (uiScale === 100) {
       const slider = page.locator('.thumbnailSizeSlider .input')
-      const resize = width => app.electronApp.evaluate(({ BrowserWindow }, width) => {
-        BrowserWindow.getAllWindows()[0].setContentSize(width, 900)
-      }, width)
+      const resize = width => setWindowSize(app, page, { width, height: 900 })
       // A wider window keeps full width cards in one centered column instead
       // of one card the size of the window.
       await resize(1400)
@@ -163,15 +149,8 @@ test.describe('thumbnail size slider', () => {
 
   for (const trigger of ['grid view', 60, 'wider viewport']) {
     test(`clamps the bottom after changing to ${trigger}`, { tag: '@scale' }, async ({ app, page, uiScale }) => {
-      const resize = width => app.electronApp.evaluate(({ BrowserWindow }, { width, uiScale }) => {
-        const window = BrowserWindow.getAllWindows()[0]
-        window.setMinimumSize(0, 0)
-        window.setContentSize(Math.round(width * uiScale / 100), 900)
-      }, { width, uiScale })
-      const setSize = size => page.evaluate(value => {
-        const store = window.$store
-        store.commit('setThumbnailSize', value)
-      }, size)
+      const resize = width => setWindowSize(app, page, { width, height: 900 }, uiScale)
+      const setSize = size => page.evaluate(value => { window.$store.commit('setThumbnailSize', value) }, size)
       const scrollState = () => page.evaluate(() => {
         const root = document.documentElement
         const scrollbar = document.querySelector('body > .os-scrollbar-vertical')
@@ -230,11 +209,7 @@ test.describe('thumbnail size slider', () => {
   for (const [from, to, columns] of [[412, 1000, [2, 3]], [1000, 412, [3, 2]]]) {
     test(`keeps the bottom when resizing across the phone breakpoint from ${from}px to ${to}px`, { tag: '@scale' }, async ({ app, page, uiScale }) => {
       // https://github.com/OpenTubeX/OpenTubeX/issues/2143
-      const resize = width => app.electronApp.evaluate(({ BrowserWindow }, { width, uiScale }) => {
-        const window = BrowserWindow.getAllWindows()[0]
-        window.setMinimumSize(0, 0)
-        window.setContentSize(Math.round(width * uiScale / 100), 900)
-      }, { width, uiScale })
+      const resize = width => setWindowSize(app, page, { width, height: 900 }, uiScale)
       const grid = page.locator('.autoGrid')
       const columnCount = () => grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)
       const bottomDistance = () => page.evaluate(() => {

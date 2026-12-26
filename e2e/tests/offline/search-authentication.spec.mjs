@@ -1,7 +1,7 @@
 import { chmod, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { choosePickerPaths, test, expect, sel, setWindowSize } from '../../helpers/app.mjs'
+import { choosePickerPaths, test, expect, sel, setWindowSize, submitSearch, YOUTUBE_ACCOUNT } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const QUERY = 'age restricted search'
@@ -42,8 +42,7 @@ async function searchForAgeGate(page) {
     requests.push(route.request().postDataJSON())
     return route.fulfill({ json: ageGate })
   })
-  await page.locator(sel.searchInput).fill(QUERY)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, QUERY)
   await expect(page.getByRole('heading', { name: 'Confirm your age' })).toBeVisible()
   await expect(page.getByText('These results may be inappropriate for some users.')).toBeVisible()
   await expect(page.getByText('Your search results have returned 0 results')).toHaveCount(0)
@@ -95,19 +94,16 @@ test('offers a cookie retry for ads-only search responses without an age notice'
     searchRequest = route.request().postDataJSON()
     return route.fulfill({ json: anonymousResponse })
   })
-  await page.locator(sel.searchInput).fill('opentubex')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'opentubex')
   await expect(page.getByText('Your search results have returned 0 results')).toBeVisible()
   const restrictionHint = page.getByText('YouTube may have age-restricted this search query.', { exact: true })
   await expect(restrictionHint).toBeVisible()
   await expect(page.locator('.searchNotice')).toHaveCount(0)
   const retry = page.getByRole('button', { name: 'Try with configured cookies' })
   await expect(retry).toBeVisible()
-  await page.locator(sel.searchInput).fill('another empty search')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'another empty search')
   await expect(page).toHaveURL(/another%20empty%20search/)
-  await page.locator(sel.searchInput).fill('opentubex')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'opentubex')
   await expect(page).toHaveURL(/\/search\/opentubex/)
   await expect(retry).toBeVisible()
   await expect(restrictionHint).toBeVisible()
@@ -141,16 +137,14 @@ for (const invalidSearch of ['failed request', 'overlong query']) {
     const emptyResponse = structuredClone(ageGate)
     emptyResponse.contents.twoColumnSearchResultsRenderer.primaryContents.sectionListRenderer.contents[0].itemSectionRenderer.contents = []
     await page.route('https://www.youtube.com/youtubei/v1/search**', route => route.fulfill({ json: emptyResponse }))
-    await page.locator(sel.searchInput).fill('successful empty search')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'successful empty search')
     await expect(page.getByRole('button', { name: 'Try with configured cookies' })).toBeVisible()
     const query = invalidSearch === 'overlong query' ? 'x'.repeat(101) : 'failed filtered search'
     await page.route('https://www.youtube.com/youtubei/v1/search**', route => route.fulfill({ status: 503, json: { error: { message: 'Search unavailable' } } }))
     await page.locator('.navFilterButton').click()
     await page.locator('.searchFilterGroup', { hasText: 'Type' }).getByText('Videos', { exact: true }).click()
     await page.getByRole('button', { name: 'Close', exact: true }).click()
-    await page.locator(sel.searchInput).fill(query)
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, query)
     await expect(page.getByText(invalidSearch === 'overlong query'
       ? 'Search query is over the 100 character limit'
       : 'Local API Error (Click to copy)')).toBeVisible()
@@ -164,17 +158,13 @@ test('does not offer an empty-search cookie retry without cookies or with family
   const emptyResponse = structuredClone(ageGate)
   emptyResponse.contents.twoColumnSearchResultsRenderer.primaryContents.sectionListRenderer.contents[0].itemSectionRenderer.contents = []
   await page.route('https://www.youtube.com/youtubei/v1/search**', route => route.fulfill({ json: emptyResponse }))
-  await page.locator(sel.searchInput).fill('empty search without cookies')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'empty search without cookies')
   await expect(page.getByText('Your search results have returned 0 results')).toBeVisible()
   await expect(page.getByText('YouTube may have age-restricted this search query.', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Try with configured cookies' })).toHaveCount(0)
   await configureCookieSearch(app)
-  await page.evaluate(async () => {
-    await window.$store.dispatch('updateShowFamilyFriendlyOnly', true)
-  })
-  await page.locator(sel.searchInput).fill('empty family-friendly search')
-  await page.locator(sel.searchInput).press('Enter')
+  await page.evaluate(async () => { await window.$store.dispatch('updateShowFamilyFriendlyOnly', true) })
+  await submitSearch(page, 'empty family-friendly search')
   await expect(page.getByText('Your search results have returned 0 results')).toBeVisible()
   await expect(page.getByText('YouTube may have age-restricted this search query.', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Try with configured cookies' })).toHaveCount(0)
@@ -215,8 +205,7 @@ test('cookie search loads video, playlist, and channel avatars and disposes empt
   await setWindowSize(app, page, { width: 390, height: 844 })
   await expectImagesLoaded(channelAvatar)
   await setWindowSize(app, page, { width: 1600, height: 900 })
-  await page.locator(sel.searchInput).fill('replacement search')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'replacement search')
   await expect(page.getByRole('heading', { name: 'Confirm your age' })).toBeVisible()
   await page.locator(sel.newTabButton).click()
   await expect(page.locator(sel.tabs)).toHaveCount(2)
@@ -298,11 +287,9 @@ test('shows the age gate, cookie setup hint, and cached notice at desktop and ph
   await searchForAgeGate(page)
   await expect(page.getByText('Configure cookies in Settings → Advanced → External software → yt-dlp cookies.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Try with configured cookies' })).toHaveCount(0)
-  await page.locator(sel.searchInput).fill('different search')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'different search')
   await expect(page).toHaveURL(/different%20search/)
-  await page.locator(sel.searchInput).fill(QUERY)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, QUERY)
   await expect(page.getByRole('heading', { name: 'Confirm your age' })).toBeVisible()
   await setWindowSize(app, page, { width: 390, height: 844 })
   await expect(page.getByRole('heading', { name: 'Confirm your age' })).toBeVisible()
@@ -367,9 +354,7 @@ for (const pendingRetry of [true, false]) {
       await expect(page.getByRole('heading', { name: 'Restricted result 0', exact: true })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Fetch more results' })).toHaveCount(1)
     }
-    await page.evaluate(async () => {
-      await window.$store.dispatch('updateShowFamilyFriendlyOnly', true)
-    })
+    await page.evaluate(async () => { await window.$store.dispatch('updateShowFamilyFriendlyOnly', true) })
     // Give the discarded cookie results time to (wrongly) reappear.
     await page.waitForTimeout(500)
     await expect(page.getByRole('heading', { name: 'Confirm your age' })).toBeVisible()
@@ -427,8 +412,7 @@ test('ignores an authenticated retry that finishes after changing the search', a
   await writeFile(response, JSON.stringify({ entries: [{ id: 'dQw4w9WgXcQ', title: 'Stale authenticated result' }] }))
   await page.getByRole('button', { name: 'Try with configured cookies' }).click()
   await expect.poll(() => readFile(log, 'utf8').catch(() => '')).not.toBe('')
-  await page.locator(sel.searchInput).fill('new search')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'new search')
   await expect(page).toHaveURL(/new%20search/)
   await expect(page.getByRole('heading', { name: 'Confirm your age' })).toBeVisible()
   // Give the stale retry time to (wrongly) render.
@@ -443,8 +427,7 @@ test('ignores an authenticated retry after navigating to an oversized search', a
   await page.getByRole('button', { name: 'Try with configured cookies' }).click()
   await expect.poll(() => readFile(log, 'utf8').catch(() => '')).not.toBe('')
   const oversizedQuery = 'x'.repeat(101)
-  await page.locator(sel.searchInput).fill(oversizedQuery)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, oversizedQuery)
   await expect(page).toHaveURL(new RegExp(`/search/${oversizedQuery}(\\?|$)`))
   await expect(page.getByRole('button', { name: oversizedQuery, exact: true })).toBeVisible()
   // Give the stale retry time to (wrongly) render.
@@ -463,21 +446,17 @@ test('clears prior results and loading after replacing a pending search with an 
   await page.getByRole('button', { name: 'Try with configured cookies' }).click()
   await expect(page.getByRole('heading', { name: 'Prior result 0', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Fetch more results' })).toHaveCount(1)
-  let finishRequest
-  let notifyRequestStarted
-  const pendingResponse = new Promise(resolve => { finishRequest = resolve })
-  const requestStarted = new Promise(resolve => { notifyRequestStarted = resolve })
+  const { promise: pendingResponse, resolve: finishRequest } = Promise.withResolvers()
+  const { promise: requestStarted, resolve: notifyRequestStarted } = Promise.withResolvers()
   await page.route('https://www.youtube.com/youtubei/v1/search**', async route => {
     notifyRequestStarted()
     await pendingResponse
     await route.fulfill({ json: ageGate })
   })
-  await page.locator(sel.searchInput).fill('pending local search')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'pending local search')
   await requestStarted
   const oversizedQuery = 'x'.repeat(101)
-  await page.locator(sel.searchInput).fill(oversizedQuery)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, oversizedQuery)
   await expect(page).toHaveURL(new RegExp(`/search/${oversizedQuery}(\\?|$)`))
   finishRequest()
   // Give the replaced request time to (wrongly) apply its response.
@@ -489,25 +468,13 @@ test('clears prior results and loading after replacing a pending search with an 
 })
 
 test.describe('with a YouTube account', () => {
-  const ACCESS_TOKEN = 'test-access-token'
+  const ACCESS_TOKEN = YOUTUBE_ACCOUNT.credentials.access_token
   test.use({
     seed: {
       settings: {
         generalAutoLoadMorePaginatedItemsEnabled: false,
         baseTheme: 'system',
-        youTubeAccount: {
-          credentials: {
-            access_token: ACCESS_TOKEN,
-            refresh_token: 'test-refresh-token',
-            // Far enough ahead that the sign-in is never refreshed.
-            expiry_date: '2999-01-01T00:00:00.000Z',
-            client: { client_id: 'test-client-id', client_secret: 'test-client-secret' }
-          },
-          profiles: [{ name: 'Test Channel', handle: '@testchannel', thumbnail: null, pageId: null }],
-          pageId: null,
-          channelId: 'UCtestchannel000000000000',
-          signInId: 'test-sign-in'
-        }
+        youTubeAccount: YOUTUBE_ACCOUNT
       }
     }
   })

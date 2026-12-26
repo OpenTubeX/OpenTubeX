@@ -1,4 +1,4 @@
-import { test, expect, sel } from '../../helpers/app.mjs'
+import { test, expect, submitSearch } from '../../helpers/app.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
@@ -41,8 +41,7 @@ test.describe('Invidious search video avatars', () => {
     await page.route(`${instanceUrl}/vi/**`, route => fulfillVisualFixture(route, 'video-thumbnail'))
     await page.route('https://i.ytimg.com/**', route => fulfillVisualFixture(route, 'video-thumbnail'))
 
-    await page.locator(sel.searchInput).fill('avatar results')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'avatar results')
 
     const avatars = page.locator('.ft-list-video .channelAvatarImage')
     await expect(avatars).toHaveCount(3)

@@ -1,9 +1,7 @@
 import { test, expect, goToSettingsSection, openNewWindowFromTabBar, waitForAppReady } from '../../helpers/app.mjs'
 
 async function setting(page, name, value) {
-  await page.evaluate(async ({ name, value }) => {
-    await window.$store.dispatch(name, value)
-  }, { name, value })
+  await page.evaluate(async ({ name, value }) => { await window.$store.dispatch(name, value) }, { name, value })
 }
 
 /**
@@ -219,10 +217,7 @@ test('tray media actions update with playback and reach the media coordinator', 
 test('closing the final tab still exits with close-to-tray enabled', async ({ app, page }) => {
   await setting(page, 'updateHideToTrayOnClose', true)
   const closed = app.electronApp.waitForEvent('close')
-  await page.evaluate(() => {
-    const store = window.$store
-    window.ftElectron.tabs.close(store.state.tabs.tabs[0].id)
-  })
+  await page.evaluate(() => { window.ftElectron.tabs.close(window.$store.state.tabs.tabs[0].id) })
   await closed
 })
 
@@ -249,9 +244,7 @@ test('closing the final tab offers Hide Window and Quit exits while background r
     dialog.showMessageBox = async () => ({ response: globalThis.testCloseResponses.shift() })
   })
   const tabs = await page.evaluate(() => window.$store.state.tabs.tabs.map(tab => tab.id))
-  const closeTab = () => page.evaluate(() => {
-    window.ftElectron.tabs.close(window.$store.state.tabs.tabs[0].id)
-  })
+  const closeTab = () => page.evaluate(() => { window.ftElectron.tabs.close(window.$store.state.tabs.tabs[0].id) })
 
   // Hide Window keeps the tab
   await closeTab()

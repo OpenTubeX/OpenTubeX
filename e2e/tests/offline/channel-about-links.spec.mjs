@@ -1,4 +1,5 @@
 import { test, expect } from '../../helpers/app.mjs'
+import { invidiousChannel } from '../../helpers/invidious.mjs'
 
 const CHANNEL_ID = 'UCaaaaaaaaaaaaaaaaaaaaaa'
 const WEBSITE_URL = 'https://example.org/community'
@@ -17,20 +18,13 @@ test.use({
 
 async function openChannelAbout(page, linkUrl) {
   await page.route('https://invidious.test/api/v1/channels/**', route => route.fulfill({
-    json: {
+    json: invidiousChannel({
       author: 'Example channel',
       authorId: CHANNEL_ID,
-      authorThumbnails: [],
-      authorBanners: [],
       description: `Visit ${linkUrl}`,
       subCount: 10,
-      totalViews: 0,
-      joined: 0,
-      tabs: ['videos', 'about'],
-      relatedChannels: [],
-      videos: [],
-      latestVideos: []
-    }
+      tabs: ['videos', 'about']
+    })
   }))
   const tab = await page.evaluate(id => window.ftElectron.tabs.create({
     route: `/channel/${id}/about`, makeActive: false
@@ -41,16 +35,7 @@ async function openChannelAbout(page, linkUrl) {
   // Invidious has no dedicated links response. Supply the local backend's
   // parsed links at the component boundary and exercise its real anchors.
   await page.evaluate(url => {
-    const find = vnode => {
-      if (vnode?.component?.type?.__name === 'ChannelAbout') return vnode.component
-      const nested = vnode?.component?.subTree && find(vnode.component.subTree)
-      if (nested) return nested
-      for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
-        const match = find(child)
-        if (match) return match
-      }
-    }
-    find(document.querySelector('#app').__vue_app__._container._vnode).props.links = [
+    window.$component('ChannelAbout').props.links = [
       { title: 'Community website', url, iconUrl: null }
     ]
   }, linkUrl)

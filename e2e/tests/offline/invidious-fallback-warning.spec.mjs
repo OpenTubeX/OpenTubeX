@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
-import { test, expect, goTo, sel } from '../../helpers/app.mjs'
+import { test, expect, goTo, sel, submitSearch } from '../../helpers/app.mjs'
 import { mockPlayableWatchPage, mockUnplayableWatchPage } from '../../helpers/watch.mjs'
 
 const warning = 'This request bypasses your configured Invidious instance and connects directly to YouTube, exposing your IP address.'
@@ -118,8 +118,7 @@ test('warns when video playback falls back to the direct extractor', async ({ ap
   page.on('request', request => {
     if (request.url().includes('/youtubei/v1/player')) directRequests++
   })
-  await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
   await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
   const warnings = page.getByRole('status').filter({ hasText: warning })
   await expect(warnings).toHaveCount(1)
@@ -149,8 +148,7 @@ test.describe('with the local API preferred', () => {
       invidiousRequests++
       return route.fulfill({ json: { error: 'This video is unavailable' } })
     })
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     // Without a fallback, the network recovery would keep retrying YouTube.
     await expect.poll(() => invidiousRequests).toBeGreaterThan(0)
     // The video's comments fall back too
@@ -176,8 +174,7 @@ test.describe('with the local API preferred', () => {
             videoThumbnails: [],
           }],
     }))
-    await page.locator(sel.searchInput).fill('fallback query')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'fallback query')
     await expect(page.getByText('Result from Invidious')).toBeVisible()
     await expect(page.getByText('Falling back to Invidious API')).toBeVisible()
   })

@@ -31,5 +31,13 @@ public class YtDlpCookiesTest {
         // even when it stopped after a complete row.
         assertNull(YtDlpCookies.merge(merged, HEADER + cookie("SID", "sess", "0").substring(0, 20), merged));
         assertNull(YtDlpCookies.merge(merged, saved(cookie("SID", "session", "0")), merged));
+        // A file imported while a process ran keeps its own cookies, also those the process rotated.
+        String imported = HEADER + cookie("SID", "other", "0") + cookie("SIDTS", "imported", "4102444800");
+        merged = YtDlpCookies.merge(base, saved(cookie("SID", "session", "0"), cookie("SIDTS", "second", "4102444800"),
+            cookie("PREF", "new", "4102444800"), cookie("VISITOR", "added", "4102444800")), imported);
+        assertTrue(merged.contains("\tSID\tother\n"));
+        assertTrue(merged.contains("\tSIDTS\timported\n"));
+        assertFalse(merged.contains("PREF"));
+        assertTrue(merged.contains("\tVISITOR\tadded\n"));
     }
 }

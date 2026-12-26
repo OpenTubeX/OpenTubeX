@@ -1,6 +1,6 @@
-import { test, expect, setWindowSize, sel } from '../../helpers/app.mjs'
-import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { test, expect, setWindowSize, submitSearch } from '../../helpers/app.mjs'
+import { findWatchComponent } from '../../helpers/player.mjs'
+import { mockPlayableWatchPage, openVideoAtSize } from '../../helpers/watch.mjs'
 
 test.use({
   seed: {
@@ -14,9 +14,7 @@ test.use({
 })
 
 async function openShort({ app, page }) {
-  await mockPlayableWatchPage(app, page)
-  await openMockedVideo(page)
-  await setWindowSize(app, page, { width: 390, height: 800 })
+  await openVideoAtSize(app, page, { width: 390, height: 800 })
   const watch = await page.evaluateHandle(findWatchComponent)
   await watch.evaluate(async component => {
     component.proxy.useCustomShortsPlayerForCurrentVideo = true
@@ -121,16 +119,14 @@ test('landscape Shorts options use the space beside the narrow player', async ({
 
 test('landscape Shorts options stay usable when playback finishes loading', async ({ app, page }) => {
   await mockPlayableWatchPage(app, page)
-  let releaseMedia
-  const mediaGate = new Promise(resolve => { releaseMedia = resolve })
+  const { promise: mediaGate, resolve: releaseMedia } = Promise.withResolvers()
   await page.route(/googlevideo\.com\/videoplayback/, async route => {
     await mediaGate
     await route.fallback()
   })
 
   try {
-    await page.locator(sel.searchInput).fill('https://www.youtube.com/watch?v=jNQXAC9IVRw')
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(page.locator('.ftVideoPlayer')).toBeVisible()
     await setWindowSize(app, page, { width: 1026, height: 461 })
     await page.evaluate(() => document.querySelector('.app').classList.add('capacitorTabs', 'capacitorTabletLayout'))

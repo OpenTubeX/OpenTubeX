@@ -1,11 +1,4 @@
-import { test, expect, goToSettingsSection } from '../../helpers/app.mjs'
-
-async function resize(app, page, width, uiScale) {
-  await app.electronApp.evaluate(({ BrowserWindow }, width) => BrowserWindow.getAllWindows()[0].setBounds({ width, height: 1000 }), width)
-  await expect.poll(() => page.evaluate(({ width, uiScale }) => Math.abs(window.innerWidth - width * 100 / uiScale), { width, uiScale })).toBeLessThanOrEqual(1)
-  // Let ResizeObserver switch the settings layout before selecting a category.
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
-}
+import { test, expect, goToSettingsSection, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
 
 async function openCategory(page, category) {
   const menuSection = category === 'channel' ? 'subscriptions' : category
@@ -27,7 +20,7 @@ async function expectReadableRows(app, page, uiScale, category) {
   for (const [width, direction] of [[561, 'ltr'], [450, 'ltr'], [561, 'rtl']]) {
     await content.evaluate(element => { element.scrollTop = element.scrollHeight })
     // Keep a 480 CSS px viewport so the forced 450px content still fits at 125%.
-    await resize(app, page, width === 450 ? Math.round(480 * uiScale / 100) : 1600, uiScale)
+    await setWindowSize(app, page, { width: width === 450 ? 480 : 1600, height: 900 }, uiScale)
     await content.evaluate((element, width) => { element.style.inlineSize = `${width}px` }, width)
     await page.evaluate(value => { document.body.dir = value }, direction)
     const rows = await section.locator('.settingsRow').evaluateAll(elements => elements.map(row => {
@@ -59,15 +52,7 @@ async function expectReadableRows(app, page, uiScale, category) {
     }
     await page.evaluate(() => { document.body.dir = 'ltr' })
     expect(await content.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
-    await expect.poll(() => content.evaluate(element => {
-      const section = element.querySelector(':scope > .section:not([style*="display: none"])')
-      const maximum = Math.max(0, section.offsetTop + section.offsetHeight + Number.parseFloat(getComputedStyle(element).paddingBottom) - element.clientHeight)
-      const scrollbar = element.querySelector('.os-scrollbar-vertical')
-      if (maximum <= 1) return element.scrollTop <= 1 && scrollbar.classList.contains('os-scrollbar-unusable')
-      const track = scrollbar.querySelector('.os-scrollbar-track').getBoundingClientRect()
-      const thumb = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
-      return element.scrollTop <= maximum + 1 && Math.abs(thumb.height / track.height - element.clientHeight / element.scrollHeight) < 0.02
-    })).toBe(true)
+    await expectOverlayScrollRange(content)
   }
   await content.evaluate(element => { element.style.inlineSize = '' })
 }
@@ -94,7 +79,7 @@ test.describe('settings control spacing', { tag: '@scale' }, () => {
     await expectReadableRows(app, page, uiScale, 'general')
   })
 
-  test('channel settings searches span their subpage content at every width', async ({ app, page, uiScale }) => {
+  test('channel settings searches span their subpage content at every width', async ({ app, page }) => {
     await page.evaluate(() => {
       const settings = window.$store.state.settings
       settings.channelPlaybackSpeeds = JSON.stringify(Object.fromEntries(Array.from({ length: 8 }, (_, index) => [`UC${String(index).padStart(22, '0')}`, 1.25])))
@@ -103,13 +88,13 @@ test.describe('settings control spacing', { tag: '@scale' }, () => {
       ['subscriptions', 'Subscription settings', '.channelSettingsHeader .ft-input-component', '.channelSettingsScroller'],
       ['channel', /Manage saved channels/, '.settingsSubpageContent .channelSearch', '.channelListContainer']
     ]) {
-      await resize(app, page, 1600, uiScale)
+      await setWindowSize(app, page, { width: 1600, height: 1000 })
       const section = await openCategory(page, 'channel')
       await section.getByRole('button', { name, exact: typeof name === 'string' }).click()
       const field = page.locator(selector)
       await expect(field).toBeVisible()
       for (const width of [1600, 480, 1600]) {
-        await resize(app, page, width, uiScale)
+        await setWindowSize(app, page, { width, height: 1000 })
         const gap = await field.evaluate(element => {
           const parent = element.parentElement
           const style = getComputedStyle(parent)

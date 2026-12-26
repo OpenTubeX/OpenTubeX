@@ -1,4 +1,4 @@
-import { test, expect, goTo, latestSettings, readDatastore, sel, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, goTo, readSettings, sel, setWindowSize } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
@@ -88,6 +88,6 @@ test('Vim-style shortcuts take key sequences and may share keys with the player'
   await expect(scrollDown).toHaveText('l')
   await expect(page.locator('[data-shortcut-path="VIDEO_PLAYER.PLAYBACK.LARGE_FAST_FORWARD"]')).toHaveText('l')
 
-  await expect.poll(() => JSON.parse(latestSettings(readDatastore(app.userDataDir, 'settings')).keyboardShortcuts ?? '{}'))
+  await expect.poll(() => JSON.parse(readSettings(app.userDataDir).keyboardShortcuts ?? '{}'))
     .toEqual({ APP: { VIM: { SCROLL_TO_TOP: 'g i', SCROLL_DOWN: 'l' } } })
 })

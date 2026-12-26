@@ -157,10 +157,9 @@ test.describe('tab previews', () => {
     const activeTabId = await page.locator(sel.activeTab).getAttribute('data-tab-id')
 
     await page.evaluate(async (tabId) => {
-      const store = window.$store
       const capturePromise = window.ftElectron.tabs.capturePreview(tabId)
       window.ftElectron.tabs.setPreviewCapturePaused(true)
-      await store.dispatch('updateShowTabPreviews', false)
+      await window.$store.dispatch('updateShowTabPreviews', false)
       await capturePromise
     }, activeTabId)
 
@@ -173,8 +172,7 @@ test.describe('tab previews', () => {
     }).toBe(null)
 
     await page.evaluate(async () => {
-      const store = window.$store
-      await store.dispatch('updateShowTabPreviews', true)
+      await window.$store.dispatch('updateShowTabPreviews', true)
       await new Promise(resolve => requestAnimationFrame(resolve))
       window.ftElectron.tabs.setPreviewCapturePaused(false)
     })

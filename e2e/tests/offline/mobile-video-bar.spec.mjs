@@ -1,4 +1,4 @@
-import { setWindowSize, test, expect } from '../../helpers/app.mjs'
+import { setWindowSize, test, expect, setOnline } from '../../helpers/app.mjs'
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { mockCapacitorPhoneLayout } from '../../helpers/mobile.mjs'
@@ -33,9 +33,8 @@ test('mobile video bar follows hidden navigation and stays above the connection 
     })
       .observe(player, { attributes: true, attributeFilter: ['class'] })
     player.classList.add('mobileMiniBar')
-    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
-    window.dispatchEvent(new Event('offline'))
   })
+  await setOnline(page, false)
 
   const banner = page.locator('.connection-status-holder')
   await expect(banner).toBeVisible()
@@ -79,10 +78,7 @@ test('mobile video bar follows hidden navigation and stays above the connection 
   })
   await expect(page.locator('.app > .progressBar')).toHaveCount(0)
   await page.locator('.sideNav').evaluate(element => element.classList.add('scrollHidden'))
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true })
-    window.dispatchEvent(new Event('online'))
-  })
+  await setOnline(page, true)
   // The holder stays mounted so it can track the moving navigation bar.
   await expect(banner.locator('.connectionStatus')).toHaveCount(0)
   await expect.poll(() => barGap('viewport')).toBeLessThan(1)

@@ -4,20 +4,14 @@ import {
   expectProfileDropdownSettled,
   goTo,
   goToSettingsSection,
-  latestSettings,
+  readSettings,
   readDatastore,
-  setWindowSize,
+  setWindowSize, mainProfile,
 } from '../../helpers/app.mjs'
 
 const CHANNEL_ID = `UC${'0'.repeat(22)}`
 const OTHER_CHANNEL_ID = `UC${'1'.repeat(22)}`
-const profile = subscriptions => [{
-  _id: 'allChannels',
-  name: 'All Channels',
-  bgColor: '#000000',
-  textColor: '#FFFFFF',
-  subscriptions
-}]
+const profile = subscriptions => [mainProfile(subscriptions)]
 
 test.use({
   seed: {
@@ -30,8 +24,7 @@ test.use({
 })
 
 function readNotificationTypes(userDataDir) {
-  const records = readDatastore(userDataDir, 'profiles').trim().split('\n').filter(Boolean).map(line => JSON.parse(line))
-  const subscriptions = new Map(records.map(record => [record._id, record])).get('allChannels').subscriptions
+  const { subscriptions } = readDatastore(userDataDir, 'profiles').find(record => record._id === 'allChannels')
   return Object.fromEntries(subscriptions.map(channel => [channel.name, channel.notificationFeedTypes]))
 }
 
@@ -122,7 +115,7 @@ test.describe('with upload notifications turned off in settings', () => {
     await page.locator('.channel', { hasText: 'Alpha Channel' }).getByRole('button', { name: 'Notify about new uploads', exact: true }).click()
     const toast = page.locator('.toast', { hasText: 'Notifications for Alpha Channel are on, but upload notifications are turned off in your settings' })
     await toast.getByRole('button', { name: 'Turn On', exact: true }).click()
-    await expect.poll(() => latestSettings(readDatastore(app.userDataDir, 'settings')).enableUploadNotifications).toBe(true)
+    await expect.poll(() => readSettings(app.userDataDir).enableUploadNotifications).toBe(true)
     await expect(toast).toHaveCount(0)
   })
 })

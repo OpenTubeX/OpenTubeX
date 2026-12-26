@@ -1,4 +1,4 @@
-import { test, expect, sel, setWindowSize } from '../../helpers/app.mjs'
+import { test, expect, sel, setWindowSize, submitSearch } from '../../helpers/app.mjs'
 import { PLATFORM_METADATA } from '../../../src/platforms/routes.js'
 
 const USED = ['twitch', 'dailymotion']
@@ -59,8 +59,7 @@ async function mockSearches(page, failing = new Set()) {
 }
 
 async function search(page, query) {
-  await page.locator(sel.searchInput).fill(query)
-  await page.locator(sel.searchInput).press('Enter')
+  await submitSearch(page, query)
 }
 
 test('the filters dialog searches the chosen platform with the filters it takes, and pages and the history keep them', async ({ app, page }) => {

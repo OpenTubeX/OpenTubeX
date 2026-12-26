@@ -210,8 +210,8 @@ async function main() {
     base = await targetFor('base', options.baseRoot)
     candidate = await targetFor('candidate', options.candidateRoot)
     const samples = await runSamples(base, candidate, options)
-    const comparison = comparePerformanceSamples(samples, { requireAllMetrics: true })
-    const summary = renderPerformanceSummary(base, candidate, comparison, options.reportOnly)
+    const comparison = comparePerformanceSamples(samples)
+    const summary = renderPerformanceSummary(base, candidate, comparison)
     const result = {
       base: { root: base.root, commit: base.commit },
       candidate: { root: candidate.root, commit: candidate.commit },

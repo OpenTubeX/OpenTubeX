@@ -1,17 +1,15 @@
-import { chmod, readdir, readFile, writeFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { IpcChannels } from '../../../src/constants.js'
-import { choosePickerPaths, chooseSelectOption, test, expect, sel, goTo, goToSettingsSection, openPlaylistMenuItem, setWindowSize, readDatastore } from '../../helpers/app.mjs'
+import { chooseSelectOption, test, expect, sel, goTo, goToSettingsSection, openPlaylistMenuItem, setWindowSize, readDatastore, submitSearch } from '../../helpers/app.mjs'
 import { DEMO_MEDIA_URL, routeDemoMedia } from '../../helpers/media.mjs'
+import { installFakeYtDlp } from '../../helpers/fake-yt-dlp.mjs'
 
 const seededPremiereStart = Date.now() + 86_400_000
 
 async function dispatchStoreAction(page, action, payload) {
-  await page.evaluate(async ({ action, payload }) => {
-    const store = window.$store
-    await store.dispatch(action, payload)
-  }, { action, payload })
+  await page.evaluate(async ({ action, payload }) => { await window.$store.dispatch(action, payload) }, { action, payload })
 }
 
 async function allThumbnailsInclude(playlistCard, expectedUrlPart) {
@@ -307,9 +305,6 @@ test.describe('seeded playlists', () => {
   })
 
   test('recovers full playlist metadata after repeated partial yt-dlp timeouts', async ({ app, page }) => {
-    test.skip(process.platform === 'win32', 'The fake yt-dlp executable uses a POSIX shell')
-
-    const executable = path.join(app.userDataDir, 'playlist-timeout-yt-dlp.sh')
     const callsFile = path.join(app.userDataDir, 'playlist-timeout-calls.txt')
     const metadata = height => ({
       title: `Playlist video ${height}p`,
@@ -323,9 +318,11 @@ test.describe('seeded playlists', () => {
         height,
       }],
     })
-    await writeFile(executable, [
-      '#!/bin/sh',
-      'if [ "$1" = "--version" ]; then printf "%s\\n" "2026.09.01"; exit; fi',
+    await page.route('https://example.invalid/**', route => route.fulfill({
+      contentType: 'application/x-mpegURL',
+      body: '#EXTM3U\n',
+    }))
+    await installFakeYtDlp(app, page, [
       'for arg do videoUrl="$arg"; done',
       'case "$videoUrl" in *ccccccccccc)',
       `count=$(cat '${callsFile}' 2>/dev/null || printf 0)`,
@@ -337,14 +334,7 @@ test.describe('seeded playlists', () => {
       `printf '%s\\n' '${JSON.stringify(metadata(360))}'`,
       'exit; fi;; esac',
       `printf '%s\\n' '${JSON.stringify(metadata(1080))}'`,
-    ].join('\n'))
-    await chmod(executable, 0o755)
-    await page.route('https://example.invalid/**', route => route.fulfill({
-      contentType: 'application/x-mpegURL',
-      body: '#EXTM3U\n',
-    }))
-    await dispatchStoreAction(page, 'updateYtDlpSource', 'system')
-    await choosePickerPaths(app, page, { ytDlpPath: executable })
+    ])
 
     await goTo(page, 'userplaylists')
     await page.getByText('My seeded playlist').click()
@@ -453,10 +443,7 @@ test.describe('seeded playlists', () => {
       () => [...new Set(globalThis.__ytDlpPreloadVideoIds)]
     )).toEqual(['ccccccccccc', 'ddddddddddd'])
 
-    await page.locator(sel.searchInput).fill(
-      'https://www.youtube.com/playlist?list=secondary&playlistType=user'
-    )
-    await page.locator(sel.searchInput).press('Enter')
+    await submitSearch(page, 'https://www.youtube.com/playlist?list=secondary&playlistType=user')
     await expect(page.getByRole('heading', { name: 'Secondary preload playlist' })).toBeVisible()
     await expect(page.getByTestId('progress-toast')).toHaveCount(0)
 
@@ -525,11 +512,7 @@ test.describe('seeded playlists', () => {
     await expect(page.locator(sel.activeTab).locator('[data-icon="bookmark"]')).toBeVisible()
     await expect(page.getByText('Renamed seeded playlist')).toHaveCount(0)
 
-    await expect.poll(async () => {
-      const contents = readDatastore(app.userDataDir, 'playlists')
-      const records = contents.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-      return records.some(record => record._id === 'e2eseeded')
-    }).toBe(false)
+    await expect.poll(() => readDatastore(app.userDataDir, 'playlists').some(record => record._id === 'e2eseeded')).toBe(false)
   })
 
   test('a custom quick bookmark emoji persists across restarts', async ({ app, page }) => {
@@ -659,8 +642,7 @@ test.describe('playlist cleanup', () => {
   })
 
   test('keeps checking for unavailable videos after leaving the playlist', async ({ page }) => {
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     await page.route('https://playlist-cleanup.test/api/v1/videos/**', async route => {
       const id = new URL(route.request().url()).pathname.split('/').at(-1)
       if (id === 'dead0000000') {
@@ -707,8 +689,7 @@ test.describe('playlist cleanup', () => {
   })
 
   test('keeps adding missing videos after leaving the playlist', async ({ page }) => {
-    let release
-    const held = new Promise(resolve => { release = resolve })
+    const { promise: held, resolve: release } = Promise.withResolvers()
     await page.route(/https:\/\/playlist-cleanup\.test\/api\/v1\/playlists\/source-playlist\?/, async route => {
       await held
       return route.fulfill({
@@ -773,7 +754,7 @@ test.describe('playlist duplicate cleanup', () => {
     await expect(dialog).toContainText('remove 1 duplicate video')
     await dialog.getByRole('button', { name: 'Yes, Delete' }).click()
     // The removal deletes the entries rather than saving the rest, so only they are gone
-    await expect.poll(() => readDatastore(app.userDataDir, 'playlists').trim().split('\n').map(line => JSON.parse(line))
+    await expect.poll(() => readDatastore(app.userDataDir, 'playlists')
       .find(playlist => playlist._id === 'duplicates').videos.map(video => video.playlistItemId)).toEqual(['copy-1', 'once-1'])
 
     // The option stays available without duplicates, so it can be found before it is needed.
@@ -1306,8 +1287,8 @@ test.describe('long custom playlists overview', () => {
 
   test('scrolls while a dragged playlist card nears the window edge', { tag: '@scale' }, async ({ page }) => {
     await goTo(page, 'userplaylists')
-    const titles = page.locator('.playlistList [data-playlist-drag-item] .h3Title')
-    await expect(titles.first()).toHaveText('Long overview 0')
+    const cards = page.locator('.playlistList [data-playlist-drag-item]')
+    await expect(cards.first()).toContainText('Long overview 0')
     const handle = await page.locator('.playlistList .grabBar').first().boundingBox()
     const viewportHeight = await page.evaluate(() => window.innerHeight)
     await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2)
@@ -1318,11 +1299,12 @@ test.describe('long custom playlists overview', () => {
     const stoppedScroll = await page.evaluate(() => window.scrollY)
     await page.mouse.up()
     await expect(page.locator('.reorderDragged')).toHaveCount(0)
-    // The card lands where it was dropped, below the rows scrolled past.
-    const index = (await titles.allTextContents()).indexOf('Long overview 0')
+    // The card lands where it was dropped, below the rows scrolled past. Those
+    // lose their content once they are far enough away, so look for the ID.
+    const index = await cards.evaluateAll(elements => elements.findIndex(element => element.dataset.videoId === 'long-overview-0'))
     expect(index).toBeGreaterThan(2)
     await expect.poll(() => page.evaluate(() => window.$store.getters.getUserPlaylistsCustomOrder?.indexOf('long-overview-0'))).toBe(index)
-    const dropped = await page.locator('.playlistList [data-playlist-drag-item]').nth(index).boundingBox()
+    const dropped = await cards.nth(index).boundingBox()
     expect(Math.abs(dropped.y + dropped.height / 2 - viewportHeight / 2)).toBeLessThan(dropped.height)
     expect(await page.evaluate(() => window.scrollY)).toBe(stoppedScroll)
   })
@@ -1522,9 +1504,7 @@ test.describe('custom playlist order', () => {
 
     const titles = page.locator('.playlistItemsCard [data-playlist-drag-item] .h3Title')
     const handle = page.getByRole('button', { name: 'Drag or use the arrow keys to reorder' }).first()
-    const storedTitle = index => page.evaluate(index => {
-      return window.$store.getters.getPlaylist('large-custom-playlist').videos.at(index).title
-    }, index)
+    const storedTitle = index => page.evaluate(index => window.$store.getters.getPlaylist('large-custom-playlist').videos.at(index).title, index)
     await handle.focus()
 
     await page.keyboard.press('ArrowDown')
@@ -1582,7 +1562,7 @@ test.describe('custom playlist order', () => {
       return [videos.length, ...videos.slice(0, 3).map(video => video.title), videos.at(-1).title]
     })).toEqual([102, ...expected, 'Added during the drag'])
     await expect.poll(async () => {
-      const { videos } = readDatastore(app.userDataDir, 'playlists').trim().split('\n').map(line => JSON.parse(line))
+      const { videos } = readDatastore(app.userDataDir, 'playlists')
         .find(playlist => playlist._id === 'large-custom-playlist')
       return [videos.length, ...videos.slice(0, 3).map(video => video.title), videos.at(-1).title]
     }).toEqual([102, ...expected, 'Added during the drag'])
