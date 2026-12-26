@@ -13,7 +13,7 @@ import * as baseHandlers from '../../datastores/handlers/base.js'
 import { canHaveOwnSettings, profileSettingsId } from '../../profileSettings.js'
 import { isPlainObject } from '../../sharedUtils.js'
 import { normalizeRoutePath } from './tabRoutes.js'
-import { readSetting, readSettings, settingValue } from '../settings.js'
+import { readSetting, settingValue } from '../settings.js'
 
 export const DEFAULT_NEW_TAB_POSITION = 'afterCurrentInOrder'
 const VALID_NEW_TAB_POSITIONS = new Set(['end', 'afterCurrent', 'afterCurrentInOrder'])
@@ -101,18 +101,18 @@ export function areTabsEnabled() {
   return enableTabs && !tvLayout
 }
 
-/** Loads the preferences above, which closing and creating tabs read synchronously. */
+/**
+ * Loads the preferences above, which closing and creating tabs read
+ * synchronously. One that can't be read keeps its default.
+ */
 export async function loadTabPreferences() {
-  try {
-    const settings = await readSettings(['tabCloseFocus', 'showSkipSilenceButton', 'enableSkipSilenceByDefault', 'enableMobileTabs', 'tvLayout'])
-    setTabCloseFocus(settings.tabCloseFocus)
-    setShowSkipSilenceButton(settings.showSkipSilenceButton)
-    setEnableSkipSilenceByDefault(settings.enableSkipSilenceByDefault)
-    setTabsSetting('enableMobileTabs', settings.enableMobileTabs)
-    setTabsSetting('tvLayout', settings.tvLayout)
-  } catch (error) {
-    console.error('Failed to load the tab preferences:', error)
-  }
+  await Promise.all([
+    readPreference('tabCloseFocus').then(setTabCloseFocus),
+    readPreference('showSkipSilenceButton').then(setShowSkipSilenceButton),
+    readPreference('enableSkipSilenceByDefault').then(setEnableSkipSilenceByDefault),
+    readPreference('enableMobileTabs').then(value => setTabsSetting('enableMobileTabs', value)),
+    readPreference('tvLayout').then(value => setTabsSetting('tvLayout', value))
+  ])
 }
 
 /**

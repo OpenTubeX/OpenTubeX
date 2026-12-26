@@ -978,6 +978,8 @@ export class TabManager {
     this._hiddenTabs = { order, tabs: hidden }
     if (this.activeTabId !== shownTabId) this.activateTab(shownTabId)
 
+    // At once, as _forgetTab scans the whole selection for each tab
+    this.selectedTabIds = this.selectedTabIds.filter(tabId => !hidden.has(tabId))
     for (const tab of hidden.values()) {
       // The selected tab replaces one still shown while it mounts
       this._forgetTab(tab)
@@ -2914,6 +2916,8 @@ export class TabManager {
       }
       this._normalizeTabGroups()
 
+      // At once, as _forgetTab scans the whole selection for each tab
+      this.selectedTabIds = this.selectedTabIds.filter(tabId => this.tabs.has(tabId))
       for (const tab of removedTabs) {
         this._forgetTab(tab)
         tabPreviewStorage.remove(tab.previewFileName)
