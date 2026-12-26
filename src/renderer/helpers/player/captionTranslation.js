@@ -1,4 +1,5 @@
 import { getTranslationLanguage, isYouTubeSubtitleUrl } from '../../../youtubeSubtitle.js'
+import { mapConcurrently } from '../concurrent-map.js'
 
 // Downloads translate captions the same way in yt-dlp, see
 // src/ytDlpPlugins/opentubex_caption_translation.py; keep the two in sync.
@@ -144,11 +145,7 @@ export async function translateCues(texts, translate) {
     sentences.flat().forEach((index, partIndex) => { translated[index] = parts[partIndex] })
   }
 
-  let next = 0
-  const worker = async () => {
-    while (next < batches.length) await translateBatch(batches[next++])
-  }
-  await Promise.all(Array.from({ length: Math.min(MAX_PARALLEL_REQUESTS, batches.length) }, worker))
+  await mapConcurrently(batches, MAX_PARALLEL_REQUESTS, translateBatch)
   return translated
 }
 
