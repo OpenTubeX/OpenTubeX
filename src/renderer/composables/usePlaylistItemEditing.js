@@ -6,7 +6,7 @@ import { getSavedVideoThumbnailUrl, showToast } from '../helpers/utils'
 import { isHistoryEntryWatched } from '../helpers/history'
 import { flushBeforeDataScopeSwitch, holdDataScope } from '../helpers/dataScopeActions'
 import { applyEntryOrder, droppedIndex } from '../../orderedItems'
-import { saveMoveStep } from './useOrderedItemReorder'
+import { saveMoveStep } from './useGridReorder'
 
 const UNDO_TIMEOUT_MS = 5000
 

@@ -26,25 +26,19 @@
           v-for="list in section.lists.filter(list => list.items.length > 0)"
           :key="list.id"
           class="placementList"
+          @pointerdown.capture="startDrag"
         >
           <li
             v-for="(item, index) in list.items"
             :key="item.id"
             class="placementItem reorderRow"
             v-bind="{ [section.idAttribute]: item.id }"
-            :class="{ dragging: list.reorder?.draggedItemId.value === item.id, unordered: !list.reorder }"
-            :style="list.reorder?.rowStyle(item.id)"
+            :class="{ unordered: !list.ordered }"
           >
             <span
-              v-if="list.reorder"
+              v-if="list.ordered"
               class="dragHandle"
               aria-hidden="true"
-              @dragstart.prevent
-              @pointerdown="list.reorder.startPointerDrag($event, item.id)"
-              @pointermove="list.reorder.movePointerDrag"
-              @pointerup="list.reorder.endPointerDrag"
-              @pointercancel="list.reorder.cancelPointerDrag"
-              @lostpointercapture="list.reorder.cancelPointerDrag"
             >
               <FtIcon :icon="['fas', 'grip']" />
             </span>
@@ -54,20 +48,20 @@
             />
             <span>{{ item.label }}</span>
             <div class="itemActions">
-              <template v-if="list.reorder">
+              <template v-if="list.ordered">
                 <FtIconButton
                   :title="t('Home Page.Move section up', { section: item.label })"
                   :disabled="index === 0"
                   :icon="['fas', 'arrow-up']"
                   theme="base-no-default"
-                  @click="moveWithinSection(section, list, item.id, -1)"
+                  @click="moveWithinSection(section, item.id, -1)"
                 />
                 <FtIconButton
                   :title="t('Home Page.Move section down', { section: item.label })"
                   :disabled="index === list.items.length - 1"
                   :icon="['fas', 'arrow-down']"
                   theme="base-no-default"
-                  @click="moveWithinSection(section, list, item.id, 1)"
+                  @click="moveWithinSection(section, item.id, 1)"
                 />
               </template>
               <FtIconButton
@@ -124,7 +118,7 @@ import store from '../../../../store/index'
 import { DEFAULT_SETTINGS } from '../../../../store/modules/settings'
 import { getControlBarButtonDefinitions, replaceShownControlBarButtons } from '../../../../helpers/controlBarButtons'
 import { getPlayerMenuControlDefinitions, normalizeHiddenPlayerMenuControls } from '../../../../helpers/playerMenuControls'
-import { saveMoveStep, useOrderedItemReorder } from '../../../../composables/useOrderedItemReorder'
+import { saveMoveStep, useGridReorder } from '../../../../composables/useGridReorder'
 import { moveItemByVisibleOffset } from '../../../../../orderedItems'
 
 const { t } = useI18n()
@@ -194,39 +188,24 @@ function updateBarButtons(items) {
   return store.dispatch('updateControlBarButtons', replaceShownControlBarButtons(store.state.settings.controlBarButtons, items))
 }
 
-/** @param {'bar' | 'menu'} sectionId */
-function announcer(sectionId) {
-  return (id, position, total) => {
-    const { items } = sections.value.find(({ id: candidate }) => candidate === sectionId).lists.find(list => list.reorder)
-    reorderStatus.value = t('Home Page.Section moved', {
-      section: items.find(item => item.id === id)?.label ?? id,
-      position: position + 1,
-      total,
-    })
-  }
+async function moveWithinSection(section, id, offset) {
+  // The ordered list is a section's last one.
+  const { items } = section.lists.at(-1)
+  const index = items.findIndex(item => item.id === id)
+  const reordered = moveItemByVisibleOffset(section.order, items.map(item => item.id), id, offset)
+  if (reordered === section.order || !await saveMoveStep(() => section.update(reordered))) return
+  reorderStatus.value = t('Home Page.Section moved', {
+    section: items[index].label,
+    position: index + offset + 1,
+    total: items.length,
+  })
 }
 
-async function moveWithinSection(section, list, id, offset) {
-  const visible = list.items.map(item => item.id)
-  const reordered = moveItemByVisibleOffset(section.order, visible, id, offset)
-  if (reordered === section.order) return
-  if (await saveMoveStep(() => section.update(reordered))) announcer(section.id)(id, visible.indexOf(id) + offset, visible.length)
-}
-
-const barReorder = useOrderedItemReorder({
-  items: barButtons,
-  rowSelector: '.placementItem',
-  itemIdAttribute: 'data-control-bar-button-id',
-  updateItems: updateBarButtons,
-  announceMoved: announcer('bar'),
-})
-
-const menuReorder = useOrderedItemReorder({
-  items: menuOrder,
-  rowSelector: '.placementItem',
-  itemIdAttribute: 'data-player-menu-control-id',
-  updateItems: items => store.dispatch('updatePlayerMenuControls', items),
-  announceMoved: announcer('menu'),
+const { onPointerDown: startDrag } = useGridReorder({
+  itemSelector: '.placementItem',
+  handleSelector: '.dragHandle',
+  getId: row => row.dataset.controlBarButtonId ?? row.dataset.playerMenuControlId,
+  commit: (id, _order, offset) => moveWithinSection(sections.value[barButtons.value.includes(id) ? 0 : 1], id, offset),
 })
 
 const sections = computed(() => {
@@ -238,8 +217,8 @@ const sections = computed(() => {
       idAttribute: 'data-control-bar-button-id',
       lists: [
         // The chapters button stays next to the time, so it has no order.
-        { id: 'fixed', items: barItems.filter(item => item.id === 'chapters'), reorder: null },
-        { id: 'ordered', items: barItems.filter(item => item.id !== 'chapters'), reorder: barReorder },
+        { id: 'fixed', items: barItems.filter(item => item.id === 'chapters'), ordered: false },
+        { id: 'ordered', items: barItems.filter(item => item.id !== 'chapters'), ordered: true },
       ],
       order: barButtons.value,
       update: updateBarButtons,
@@ -248,7 +227,7 @@ const sections = computed(() => {
       id: 'menu',
       label: t('Settings.Interface Customizer.Player Menu'),
       idAttribute: 'data-player-menu-control-id',
-      lists: [{ id: 'ordered', items: menuControls.value.map(id => createItem(id, 'menu')), reorder: menuReorder }],
+      lists: [{ id: 'ordered', items: menuControls.value.map(id => createItem(id, 'menu')), ordered: true }],
       order: menuOrder.value,
       update: items => store.dispatch('updatePlayerMenuControls', items),
     },
@@ -262,7 +241,7 @@ const sections = computed(() => {
           ...menuOrder.value.filter(id => isInMenu(id) && !isShownInMenu(id)),
           ...[...barDefinitions.keys()].filter(id => !menuDefinitions.has(id) && !barButtons.value.includes(id)),
         ].map(id => createItem(id, 'hidden')),
-        reorder: null,
+        ordered: false,
       }],
     },
   ]
@@ -360,7 +339,7 @@ async function resetPlacement() {
   border-end-end-radius: var(--shape-corner-large-increased);
 }
 
-.placementItem.dragging {
+.placementItem.reorderDragged {
   border-radius: var(--shape-corner-large-increased);
 }
 
