@@ -126,7 +126,6 @@ export function useCommandPalette({
       createWindow: createWindowFromCommandPalette,
       routeAvailable: path => availableRoutePaths.has(path),
       supportsLocalApi: !!process.env.SUPPORTS_LOCAL_API,
-      isMac: process.platform === 'darwin',
       isLinuxWayland: isLinuxWayland.value,
       supportsAutoPictureInPictureMinimize: supportsAutoPictureInPictureMinimize.value,
     })

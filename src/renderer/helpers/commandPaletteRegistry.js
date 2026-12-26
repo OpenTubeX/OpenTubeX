@@ -46,35 +46,16 @@ const YOUTUBE_PLAYBACK_COMMANDS = new Set(['SKIP_TO_PREV', 'SKIP_TO_NEXT', 'TOGG
 export function createCommandPaletteRegistry(context) {
   const {
     t,
-    tm,
-    locale,
-    routePath,
     store,
-    downloads,
     isElectron,
     isCapacitor,
-    phoneLayout,
-    capacitorTabletLayout,
     hardwareKeyboardAttached,
-    navigate,
     openSettingsSection,
-    openSettingsSearchResult,
     openSettingsView,
-    goHistory,
     openFindbar,
     focusSearch,
     showKeyboardShortcuts,
-    createTab,
-    closeTabs,
-    reloadTabs,
-    runShortcut,
     createWindow,
-    routeAvailable,
-    supportsLocalApi,
-    isMac,
-    isLinuxWayland,
-    supportsAutoPictureInPictureMinimize,
-    systemUsesDarkTheme,
   } = context
 
   const groups = {
@@ -90,7 +71,7 @@ export function createCommandPaletteRegistry(context) {
   const commands = []
   const configuredShortcuts = getConfiguredKeyboardShortcuts(store.getters.getKeyboardShortcuts)
   const appShortcuts = configuredShortcuts.APP.GENERAL
-  const videoShortcuts = configuredShortcuts.VIDEO_PLAYER
+  const shared = { ...context, groups, appShortcuts, videoShortcuts: configuredShortcuts.VIDEO_PLAYER }
 
   if (shouldShowKeyboardShortcutCommand({ isCapacitor, hardwareKeyboardAttached })) {
     commands.push(command('app.shortcuts', t('KeyboardShortcutPrompt.Show Keyboard Shortcuts'), groups.app, {
@@ -125,18 +106,7 @@ export function createCommandPaletteRegistry(context) {
     }))
   }
 
-  addNavigationCommands(commands, {
-    t,
-    groups,
-    navigate,
-    routePath,
-    goHistory,
-    store,
-    isElectron,
-    isCapacitor,
-    routeAvailable,
-    supportsLocalApi,
-  })
+  addNavigationCommands(commands, shared)
 
   commands.push(command('settings.root', t('Settings.Settings'), groups.settings, {
     aliases: ['preferences', 'options'],
@@ -157,22 +127,7 @@ export function createCommandPaletteRegistry(context) {
     }))
   }
 
-  addSettingsSearchCommands(commands, {
-    tm,
-    t,
-    groups,
-    store,
-    isElectron,
-    isCapacitor,
-    phoneLayout,
-    capacitorTabletLayout,
-    openSettingsSearchResult,
-    supportsLocalApi,
-    isMac,
-    isLinuxWayland,
-    supportsAutoPictureInPictureMinimize,
-    systemUsesDarkTheme,
-  })
+  addSettingsSearchCommands(commands, shared)
 
   commands.push(
     command('playlists.create', t('User Playlists.Create New Playlist'), groups.playlists, {
@@ -200,31 +155,11 @@ export function createCommandPaletteRegistry(context) {
         })])
   )
 
-  addTabCommands(commands, {
-    t,
-    groups,
-    store,
-    isElectron,
-    isCapacitor,
-    appShortcuts,
-    createTab,
-    closeTabs,
-    reloadTabs,
-  })
-  addProfileCommands(commands, { t, locale, groups, store, navigate })
-  addPlaylistCommands(commands, { t, groups, store, navigate })
-  addDownloadCommands(commands, { t, groups, downloads, isElectron, isCapacitor })
-  addPlaybackCommands(commands, {
-    isCapacitor,
-    t,
-    groups,
-    routePath,
-    videoShortcuts,
-    runShortcut,
-    playlistsHidden: store.getters.getHidePlaylists === true,
-    quickBookmarkAvailable: store.getters.getQuickBookmarkPlaylist != null,
-    timestampNotesEnabled: store.getters.getEnableTimestampNotes === true,
-  })
+  addTabCommands(commands, shared)
+  addProfileCommands(commands, shared)
+  addPlaylistCommands(commands, shared)
+  addDownloadCommands(commands, shared)
+  addPlaybackCommands(commands, shared)
 
   return commands
 }
@@ -277,7 +212,7 @@ function addNavigationCommands(commands, context) {
   }
 
   const historyState = isElectron
-    ? context.store.getters.getTabHistoryState(context.store.getters.getPresentedTabId)
+    ? store.getters.getTabHistoryState(store.getters.getPresentedTabId)
     : { canGoBack: true, canGoForward: true }
   commands.push(
     command('navigate.back', t('KeyboardShortcutPrompt.History Backward'), groups.navigation, {
@@ -298,22 +233,7 @@ function addNavigationCommands(commands, context) {
 }
 
 function addSettingsSearchCommands(commands, context) {
-  const {
-    tm,
-    t,
-    groups,
-    store,
-    isElectron,
-    isCapacitor,
-    phoneLayout,
-    capacitorTabletLayout,
-    openSettingsSearchResult,
-    supportsLocalApi,
-    isMac,
-    isLinuxWayland,
-    supportsAutoPictureInPictureMinimize,
-    systemUsesDarkTheme,
-  } = context
+  const { t, groups, isElectron, isCapacitor, openSettingsSearchResult } = context
   const sections = getPaletteSettingsCategories(supportsThumbnailSaving, { isElectron, isCapacitor })
     .map(({ type, titleKey, descriptionKey, icon }) => ({
       type,
@@ -324,20 +244,11 @@ function addSettingsSearchCommands(commands, context) {
       description: t(descriptionKey),
     }))
   const searchIndex = createSettingsSearchIndex({
+    ...context,
     sections,
-    tm,
-    store,
     usingElectron: isElectron,
-    isCapacitor,
     isIos: !!process.env.IS_IOS,
     icons: process.env.SETTINGS_SEARCH_ICONS,
-    phoneLayout,
-    capacitorTabletLayout,
-    supportsLocalApi,
-    isMac,
-    isLinuxWayland,
-    supportsAutoPictureInPictureMinimize,
-    systemUsesDarkTheme,
   })
 
   for (const section of sections) {
@@ -480,7 +391,10 @@ function addDownloadCommands(commands, { t, groups, downloads, isElectron, isCap
 }
 
 function addPlaybackCommands(commands, context) {
-  const { t, groups, routePath, videoShortcuts, runShortcut, isCapacitor, playlistsHidden, quickBookmarkAvailable, timestampNotesEnabled } = context
+  const { t, groups, store, routePath, videoShortcuts, runShortcut, isCapacitor } = context
+  const playlistsHidden = store.getters.getHidePlaylists === true
+  const quickBookmarkAvailable = store.getters.getQuickBookmarkPlaylist != null
+  const timestampNotesEnabled = store.getters.getEnableTimestampNotes === true
   const onVideo = isPlayerRoutePath(routePath)
   const onExternalMedia = routePath === '/external-media'
 
@@ -505,22 +419,7 @@ function addPlaybackCommands(commands, context) {
 }
 
 function command(id, label, group, options) {
-  return {
-    id,
-    label,
-    group,
-    aliases: [],
-    icon: null,
-    iconUrl: '',
-    profile: null,
-    profileFallback: '',
-    shortcut: '',
-    disabledReason: '',
-    contextual: false,
-    detail: '',
-    searchOnly: false,
-    ...options,
-  }
+  return { id, label, group, ...options }
 }
 
 /**
