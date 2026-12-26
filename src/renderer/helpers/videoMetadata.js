@@ -1,4 +1,3 @@
-import router from '../router/index'
 import store from '../store'
 import { getLocalClip, getLocalHistoryMetadata } from './api/local'
 import { getClipInvidious, getInvidiousHistoryMetadata } from './api/invidious'
@@ -37,13 +36,13 @@ export async function loadVideoMetadata(videoId, signal) {
 /**
  * Finds the video and start time that a clip link stands for.
  * @param {string} clipId
- * @param {string | null} sourceTabId the tab with the link, `null` without tabs
+ * @param {string} sourceTabId the tab with the link
  * @param {boolean} opensNewPage whether the video opens in a new tab or window
  * @returns {Promise<object | null>} the result `getYoutubeUrlInfo` has for a link to that video,
  *   or `null` if its tab closed or opened another page meanwhile, which the video must not replace
  */
 export async function getClipVideoInfo(clipId, sourceTabId, opensNewPage) {
-  const getPage = () => sourceTabId ? store.getters.getTabById(sourceTabId)?.route.path : router.currentRoute.value.path
+  const getPage = () => store.getters.getTabById(sourceTabId)?.route.path
   const page = getPage()
   const result = await resolveClip(clipId)
   return opensNewPage || getPage() === page ? result : null

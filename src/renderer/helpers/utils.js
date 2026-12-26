@@ -546,11 +546,11 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
       }
     }
 
-    router.push({
+    getTabNavigationService().pushPresented({
       path,
       query,
       state: title ? { tabTitle: title } : undefined
-    })
+    }, tabId)
   }
 }
 

@@ -485,7 +485,6 @@ const ASYNC_TAB_COMPONENTS = {
 }
 
 const isElectron = process.env.IS_ELECTRON
-const usesLogicalTabs = process.env.IS_NATIVE
 const openMobileContextActions = inject('openMobileContextActions')
 const FEED_TAB_SELECTOR = '[data-subscription-feed-tab], [data-new-feed-tab], [data-rss-feeds-tab], [data-new-feed-rss-tab], ' +
   '[data-platforms-tab], [data-new-feed-platforms-tab]'
@@ -938,7 +937,7 @@ watch(currentTab, async (value) => {
     return
   }
 
-  if (usesLogicalTabs && isTabPresented?.value !== true) {
+  if (isTabPresented?.value !== true) {
     // The shared window scroll still belongs to the presented logical tab.
     // Restore this feed only after tab activation restores its page-level scroll.
     scrollPositionOwnerTab = null
@@ -957,7 +956,7 @@ watch(currentTab, async (value) => {
   if (
     value !== currentTab.value ||
     !isMounted ||
-    (usesLogicalTabs && isTabPresented?.value !== true)
+    isTabPresented?.value !== true
   ) {
     return
   }
@@ -1061,10 +1060,10 @@ const showsGroupBar = computed(() => hasSubscriptionGroups.value && currentTab.v
   (currentTab.value !== 'new' || newFeedView.value === 'tabbed' || combinedNewFeedHasSubscriptions.value))
 // The navigation marks the selected group's pin while the tab on screen shows it
 watchEffect(() => {
-  if (!usesLogicalTabs || isTabPresented?.value === true) subscriptionFeedShowsGroup.value = showsGroupBar.value
+  if (isTabPresented?.value === true) subscriptionFeedShowsGroup.value = showsGroupBar.value
 })
 onBeforeUnmount(() => {
-  if (!usesLogicalTabs || isTabPresented?.value === true) subscriptionFeedShowsGroup.value = false
+  if (isTabPresented?.value === true) subscriptionFeedShowsGroup.value = false
 })
 
 watch(visibleNewFeedTabs, tabs => {
@@ -1167,7 +1166,7 @@ function changeTab(tab) {
   if (
     !isMounted ||
     target === null ||
-    (usesLogicalTabs && isTabPresented?.value !== true)
+    isTabPresented?.value !== true
   ) {
     currentTab.value = target
     return
@@ -1235,16 +1234,12 @@ async function resetTabScroll(tab) {
 
   if (
     currentTab.value !== tab ||
-    (usesLogicalTabs && isTabPresented?.value !== true)
+    isTabPresented?.value !== true
   ) {
     return
   }
 
-  if (usesLogicalTabs && tabId) {
-    getTabNavigationService().resetScroll(tabId)
-  } else {
-    window.scrollTo({ left: 0, top: 0, behavior: 'instant' })
-  }
+  getTabNavigationService().resetScroll(tabId)
 
   await nextTick()
   await nextAnimationFrame()
@@ -1252,7 +1247,7 @@ async function resetTabScroll(tab) {
   if (
     isMounted &&
     currentTab.value === tab &&
-    (!usesLogicalTabs || isTabPresented?.value === true)
+    isTabPresented?.value === true
   ) {
     window.scrollTo({ left: 0, top: 0, behavior: 'instant' })
     scrollPositionOwnerTab = tab
@@ -1383,7 +1378,7 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
     }
     const markedNewFeedView = newFeedView.value
     const isVisibleNewFeed = () => isMounted && tab === 'new' && currentTab.value === 'new' &&
-      (!usesLogicalTabs || isTabPresented?.value === true) &&
+      isTabPresented?.value === true &&
       newFeedView.value === markedNewFeedView &&
       (newFeedView.value !== 'tabbed' || currentNewFeedTab.value === newFeedTab)
 

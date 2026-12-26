@@ -4,7 +4,8 @@ import { getSyncTabRoute } from '../helpers/sync-sessions'
 /**
  * The app's own tabs. Electron's main process owns the tabs of every window
  * and sends their state to the store; Capacitor keeps them in
- * CapacitorTabService. The web build has none, so its methods do nothing.
+ * CapacitorTabService. The web build has a single tab that the user does not
+ * see (WebTab), so its methods do nothing.
  *
  * Methods that change several tabs at once, groups, and the tab
  * organizer exist only in Electron and do nothing elsewhere.

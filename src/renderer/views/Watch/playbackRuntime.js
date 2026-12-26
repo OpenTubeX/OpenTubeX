@@ -279,7 +279,7 @@ export const playbackRuntimeMethods = {
   },
 
   leaveTvPlayback: function () {
-    leaveTvPlayback(this.tabId, this.$router).catch(error => console.error('Failed to leave the video', error))
+    leaveTvPlayback(this.tabId).catch(error => console.error('Failed to leave the video', error))
   },
 
   /** Holds back the optional requests of the load that starts until its video plays. */

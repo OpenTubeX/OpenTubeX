@@ -137,7 +137,7 @@ test('settings search finds a setting only where it shows', () => {
     ['general', general['New Tab Position']['New Tab Position'], [{ ...mobile, getters: { getTabsEnabled: true } }], [mobile, web]],
     ['privacy', 'Remember the back and forward history of tabs', [desktop], [web]],
     ['playback', player['Automatically Open Chapters'], [web], [mobile]],
-    ['playback', player['Keep Playing After Leaving Video'], [mobile], [web]],
+    ['playback', player['Keep Playing After Leaving Video'], [mobile, web], []],
     ['playback', player['Loop Shorts'], [{ getters: customShorts }], [{ getters: { ...customShorts, getTvLayout: true } }]],
   ]) {
     for (const options of shown) assert.ok(searchLabels(type, options).includes(label), `${label} with ${JSON.stringify(options)}`)

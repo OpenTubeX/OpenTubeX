@@ -14,7 +14,7 @@ import {
   runPendingViewTransition,
   takePendingViewTransition
 } from '../helpers/viewTransitions'
-import { normalizeHistoryEntry, normalizeRoute } from './routes'
+import { MAX_LOGICAL_HISTORY_ENTRIES, normalizeHistoryEntry, normalizeRoute } from './routes'
 import { rememberOpenedTabAvatar } from './openedTabAvatars'
 import { tabLifecycleService } from './TabLifecycleService'
 import { tabMediaCoordinator } from './TabMediaCoordinator'
@@ -23,7 +23,6 @@ import { tabRuntimeRegistry } from './TabRuntimeRegistry'
 const TAB_ROUTE_LOADING_MIN_MS = 450
 const TAB_ROUTE_LOADING_SOURCE = 'route'
 const TAB_VIEW_TRANSITION_MAX_AGE_MS = 10_000
-const MAX_LOGICAL_HISTORY_ENTRIES = 100
 // Long enough for a frame from a busy renderer to paint the new page first.
 const NAVIGATION_FRAME_TIMEOUT_MS = 1000
 // How long a restored scroll offset waits for a slowly rendering page to grow.
@@ -67,6 +66,8 @@ export class TabNavigationService {
     this.router = router
     this.store = store
     this.preloadRoute = preloadRoute
+    /** @type {import('./WebTab').WebTab | null} the web build's tab, which shares the browser's history */
+    this.browserHistory = null
     this.latestTransitionRequestId = 0
     this.transitionQueue = Promise.resolve()
     this.pendingPresentation = null
@@ -299,6 +300,11 @@ export class TabNavigationService {
     return this.go(tabId, 1)
   }
 
+  /** Navigates the tab to where the browser's history went. */
+  async followBrowser(tabId) {
+    await this.navigate(tabId, null, 'browser')
+  }
+
   async navigate(tabId, location, mode, historyState = null) {
     // Serialise navigations per tab so concurrent callers (e.g. a component
     // mounting and a lifecycle hook both pushing) don't read the same history
@@ -325,6 +331,15 @@ export class TabNavigationService {
     const tab = this.store.getters.getTabById(tabId)
     if (!tab) {
       return
+    }
+
+    const followsBrowser = mode === 'browser'
+    if (followsBrowser) {
+      const move = this.browserHistory.takeBrowserMove()
+      if (!move) return
+      mode = move.mode
+      location = move.location
+      historyState = move
     }
 
     // Look up the target of a history navigation inside the queue, as an
@@ -365,7 +380,8 @@ export class TabNavigationService {
     const resetsTitle = !sameRoute && !updatesPage
     const preserveScroll = location?.state?.preserveScroll === true
     const titlePending = initialTitle === null && route.path.startsWith('/watch/')
-    const discardCurrentEntry = !sameRoute && isUnresolvedWatchEntry(tab, from)
+    // The browser keeps all its entries.
+    const discardCurrentEntry = !this.browserHistory && !sameRoute && isUnresolvedWatchEntry(tab, from)
 
     if (mode === 'push' && sameRoute) {
       // The click's thumbnail morph would otherwise attach to a later tab switch.
@@ -479,7 +495,7 @@ export class TabNavigationService {
         this.publishRoute(tabId, route)
 
         if (isPresented) {
-          await this.projectRoute(route)
+          await this.projectRoute(route, followsBrowser ? undefined : { mode, offset: historyState?.offset })
         }
       }
 
@@ -829,14 +845,16 @@ export class TabNavigationService {
     return this.routeProjection?.tabPresentation === true && this.routeProjection.fullPath === fullPath
   }
 
-  async projectRoute(route, { tabPresentation = false } = {}) {
+  async projectRoute(route, { tabPresentation = false, mode = 'replace', offset = 0 } = {}) {
     // A restored tab can mount before Vue Router finishes reading the initial
     // hash. Projecting during that startup navigation leaves the logical route
     // updated while the browser URL is later reset to the initial `#/`.
     await this.router.isReady()
 
     const resolved = this.resolve(route)
-    if (this.router.currentRoute.value.fullPath !== resolved.fullPath) {
+    if (this.browserHistory) {
+      await this.browserHistory.project(resolved, mode, offset)
+    } else if (this.router.currentRoute.value.fullPath !== resolved.fullPath) {
       const projection = { fullPath: resolved.fullPath, tabPresentation }
       this.routeProjection = projection
       try {

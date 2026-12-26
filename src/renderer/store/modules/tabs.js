@@ -7,11 +7,10 @@ import { reconcilePendingTabOrder } from '../../tabs/pendingTabOrder'
 import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { tabs as platformTabs } from '../../platform/tabs'
 import { parseAppUrl } from '../../../tabRouteParts'
-import { normalizeHistoryEntry, normalizeRoute, normalizeScroll } from '../../tabs/routes'
+import { MAX_LOGICAL_HISTORY_ENTRIES, normalizeHistoryEntry, normalizeRoute, normalizeScroll } from '../../tabs/routes'
 import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
 import { areJsonValuesEqual } from '../../helpers/jsonValues'
 
-const MAX_LOGICAL_HISTORY_ENTRIES = 100
 const NAV_HISTORY_DISPLAY_LIMIT = 15
 const HALF_NAV_HISTORY_DISPLAY_LIMIT = Math.trunc(NAV_HISTORY_DISPLAY_LIMIT / 2)
 
@@ -78,10 +77,10 @@ const getters = {
   getShownTabBarPosition: (_state, getters) => process.env.IS_ELECTRON && getters.getTabsEnabled
     ? normalizeTabBarPosition(getters.getTabBarPosition)
     : null,
-  // The web build opens links in browser tabs, which cannot keep the history out
   // Like in browsers, desktop opens tabs from "Open in a New Tab" behind the
   // current one unless the user chose to switch to them.
   getOpenNewTabsInBackground: (_state, getters) => !!process.env.IS_ELECTRON && !getters.getSwitchToNewTabs,
+  // The web build opens links in browser tabs, which cannot keep the history out
   getIncognitoTabsEnabled: (_state, getters) => process.env.IS_NATIVE && getters.getTabsEnabled,
   getTabLightsOff: (state) => (tabId) => state.lightsOffByTabId[tabId] ?? false,
   getTabHideVideo: (state) => (tabId) => state.hideVideoByTabId[tabId] ?? false,

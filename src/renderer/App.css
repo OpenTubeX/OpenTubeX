@@ -428,17 +428,6 @@
   touch-action: none;
 }
 
-/* The web app cannot dock the player, so dragging it down scrolls the page back
-   up instead. Upward drags scroll too, except where they enter fullscreen. */
-.appMobilePlayer:not(.appCapacitorTabs) .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer, .scrollPinnedPlayer, .videoZoomPannable, :fullscreen, .fullWindow)) {
-  touch-action: pan-x pan-up;
-}
-
-.appMobilePlayer:not(.appCapacitorTabs) .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer, .scrollPinnedPlayer, .videoZoomPannable, .mobileFullscreenSwipeEnabled, :fullscreen, .fullWindow)),
-.appMobilePlayer:not(.appCapacitorTabs) .app :deep(.ftVideoPlayer:not(.scrollMiniPlayer) .ft-quick-playback-rate-bar) {
-  touch-action: pan-x pan-y;
-}
-
 .appMobilePlayer .app :deep(.ftVideoPlayer.mobileFullscreenSwiping > :is(.player, .countdownPoster, .musicAudioSurface)),
 .appMobilePlayer .app :deep(.ftVideoPlayer.mobileFullscreenSwipeSettling > :is(.player, .countdownPoster, .musicAudioSurface)) {
   translate: 0 var(--mobile-fullscreen-swipe-offset, 0);
@@ -486,7 +475,7 @@
     z-index: 4;
   }
 
-  .app.capacitorPhoneLayout :deep(.sideNav) {
+  .app:is(.capacitorPhoneLayout, .mobileWeb) :deep(.sideNav) {
     z-index: 5;
   }
 }
@@ -813,6 +802,12 @@
   .flexBox {
     margin-block: 60px -75px;
   }
+
+  /* Pages end above the navigation bar, as in the phone apps' layout. The
+     margin collapses with that of a card at the page's end. */
+  .app > .routerView :deep(.routerView) {
+    margin-block-end: calc(var(--mobile-nav-height) + var(--mobile-progress-bar-space));
+  }
 }
 
 .app.bottomTabs :deep(.sideNav) {
@@ -933,11 +928,12 @@
   /* stylelint-enable liberty/use-logical-spec */
 }
 
-.app.capacitorTabs :deep(.ftVideoPlayer[data-inline-mini-drag]) {
+.appMobilePlayer .app :deep(.ftVideoPlayer[data-inline-mini-drag]) {
   z-index: 100;
 }
 
-.app.capacitorTabs :deep(.ftVideoPlayer[data-inline-mini-drag] :is(.shaka-controls-container, .shortsTopControls)) {
+/* stylelint-disable-next-line selector-max-compound-selectors */
+.appMobilePlayer .app :deep(.ftVideoPlayer[data-inline-mini-drag] :is(.shaka-controls-container, .shortsTopControls)) {
   opacity: 0;
   pointer-events: none;
   transition: none;

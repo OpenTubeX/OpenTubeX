@@ -3,6 +3,8 @@
 
 import { buildFullPath, normalizeQuery } from '../../tabRouteParts.js'
 
+export const MAX_LOGICAL_HISTORY_ENTRIES = 100
+
 export function normalizeRoute(route) {
   const path = typeof route?.path === 'string' && route.path.length > 0
     ? route.path

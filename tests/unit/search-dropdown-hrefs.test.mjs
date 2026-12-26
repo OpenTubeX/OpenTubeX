@@ -21,7 +21,7 @@ async function topNav() {
       supportsYtDlp: false,
       shouldOpenExternalMediaUrl: () => false,
       store: {
-        getters: { getDisabledPlatforms: [] },
+        getters: { getDisabledPlatforms: [], getTabById: () => undefined },
         dispatch: async (action, url) => {
           dispatched.push(url)
           return { urlType: 'video', videoId: 'dQw4w9WgXcQ' }

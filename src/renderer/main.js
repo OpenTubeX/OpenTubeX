@@ -15,7 +15,6 @@ import { settingWritesSettled } from './store/modules/settings'
 import { DBProfileHandlers, DBSettingHandlers, DBSubscriptionCacheHandlers } from '../datastores/handlers/index'
 import App from './App.vue'
 import { initializeTabNavigationService } from './tabs/TabNavigationService'
-import { installViewTransitions } from './helpers/viewTransitions'
 import { installTitleTooltips } from './helpers/titleTooltips'
 import { initializeAppScrollbars, overlayScrollbarsDirective } from './helpers/overlayScrollbars'
 import { whenStartupSplashHidden } from './helpers/startupSplash'
@@ -67,7 +66,6 @@ app
   .use(store)
   .use(i18n)
 
-installViewTransitions(router, { preloadRoute: preloadResolvedRoute })
 installTitleTooltips()
 
 const tabNavigation = initializeTabNavigationService(router, store, { preloadRoute: preloadResolvedRoute })

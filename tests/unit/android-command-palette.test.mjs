@@ -26,6 +26,7 @@ test('opening the ordinary command registry does not read the video library', ()
     getVideosHiddenParsed: [],
     getForbiddenTitlesParsed: [],
     getTabs: [],
+    getTabHistoryState: () => ({}),
     getProfileList: [],
     getAllPlaylists: [],
     getYtDlpDownloads: {},
@@ -57,7 +58,7 @@ test('download and tab commands respect Android availability', () => {
     routeAvailable: () => true,
     t: key => key,
     tm: path => path.split('.').reduce((value, key) => value?.[key], messages),
-    store: { getters: { getChannelsHiddenParsed: [], getVideosHiddenParsed: [], getForbiddenTitlesParsed: [], getTabs: [], getTabsEnabled: true, getProfileList: [], getAllPlaylists: [], getYtDlpDownloads: {}, getCustomThemes: [] } },
+    store: { getters: { getChannelsHiddenParsed: [], getVideosHiddenParsed: [], getForbiddenTitlesParsed: [], getTabs: [], getTabHistoryState: () => ({}), getTabsEnabled: true, getProfileList: [], getAllPlaylists: [], getYtDlpDownloads: {}, getCustomThemes: [] } },
     openSettingsSection: section => { openedSection = section },
     openSettingsSearchResult: (section, match) => { openedSearch = { section, match } },
   })
@@ -89,7 +90,7 @@ test('lite Android builds omit media download commands and pages that play throu
     routeAvailable: () => true,
     t: key => key,
     tm: path => path.split('.').reduce((value, key) => value?.[key], messages),
-    store: { getters: { getChannelsHiddenParsed: [], getVideosHiddenParsed: [], getForbiddenTitlesParsed: [], getTabs: [], getProfileList: [], getAllPlaylists: [], getYtDlpDownloads: {}, getCustomThemes: [] } },
+    store: { getters: { getChannelsHiddenParsed: [], getVideosHiddenParsed: [], getForbiddenTitlesParsed: [], getTabs: [], getTabHistoryState: () => ({}), getProfileList: [], getAllPlaylists: [], getYtDlpDownloads: {}, getCustomThemes: [] } },
   })
   assert.ok(commands.some(command => command.id === 'settings.root'))
   assert.ok(!commands.some(command => ['downloads.open', 'navigate.twitch'].includes(command.id)))

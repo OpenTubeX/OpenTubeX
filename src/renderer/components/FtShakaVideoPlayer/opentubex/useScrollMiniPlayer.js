@@ -13,6 +13,7 @@ import {
 import { createFrameWrite } from '../../../helpers/frameWrite'
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
 import { lightHaptic } from '../../../helpers/mobileHaptics.js'
+import { isMobilePlayer, usesMobilePlayer } from '../../../helpers/mobilePlayer'
 import { holdPageGesture } from '../../../helpers/pageGestures'
 import { phoneMiniPlayerFitsOneRow } from '../../../helpers/miniPlayerControls'
 // The window's size as of its last resize, which reads no layout.
@@ -184,13 +185,9 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
 
   const scrollMiniPlayerStyle = computed(() => scrollMiniPlayerRectToStyle(scrollMiniPlayerRect.value))
 
-  function usesMobileMiniBar() {
-    return Boolean(process.env.IS_CAPACITOR || document.querySelector('.app.capacitorTabs'))
-  }
-
   function getFloatingNavigationPill() {
     return getWindowInnerWidth() <= 680 && store.getters.getFloatingNavigationBar
-      ? document.querySelector('.app.capacitorPhoneLayout > .sideNav.floating > .inner')
+      ? document.querySelector('.app:is(.capacitorPhoneLayout, .mobileWeb) > .sideNav.floating > .inner')
       : null
   }
 
@@ -291,7 +288,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
   const mobileMiniBarOverlayStyle = ref(null)
   /** Whether the player is docked, or on its way there or back */
   const scrollMiniPlayerEngaged = computed(() => Boolean(scrollMiniPlayerActive.value || scrollMiniPlayerAnimating.value || scrollMiniPlayerDragStyle.value))
-  const mobileMiniBar = computed(() => Boolean(process.env.IS_CAPACITOR || (scrollMiniPlayerEngaged.value && usesMobileMiniBar())))
+  const mobileMiniBar = computed(() => Boolean(usesMobilePlayer || (scrollMiniPlayerEngaged.value && isMobilePlayer())))
   // The Watch layout keeps a pinned player in view, so it never scrolls far
   // enough to dock. Where the layout cannot pin it, the player docks instead.
   const scrollPinnedPlayer = computed(() => keepPlayerVisibleOnScroll.value &&
@@ -339,9 +336,9 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     const from = element.getBoundingClientRect()
     const saved = getSavedScrollMiniPlayerRect('tab')
     const videoRect = video.value.getBoundingClientRect()
-    const mobileBar = usesMobileMiniBar() && !restoring ? measureMobileMiniBar() : null
-    if (usesMobileMiniBar() && !restoring && !mobileBar) return false
-    const to = usesMobileMiniBar()
+    const mobileBar = isMobilePlayer() && !restoring ? measureMobileMiniBar() : null
+    if (isMobilePlayer() && !restoring && !mobileBar) return false
+    const to = isMobilePlayer()
       ? (mobileBar?.rect ?? getMobileMiniBarRect())
       : clampScrollMiniPlayerRect(saved
           ? reanchorScrollMiniPlayerRect(saved, scrollMiniVideoAspectRatio.value)
@@ -358,7 +355,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
       videoTo: mobileBar?.video,
       videoFrom: getRelativeRect(videoRect, from)
     }
-    if (usesMobileMiniBar()) {
+    if (isMobilePlayer()) {
       positionMobileMiniBarOverlay(restoring ? from : to)
     }
     if (!restoring) scrollMiniPlaceholderHeight.value = from.height
@@ -383,7 +380,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
       drag.ready = nextTick(() => {
         if (inlineDrag !== drag) return
         const bounds = scrollMiniPlaceholder.value.getBoundingClientRect()
-        const layout = usesMobileMiniBar() ? measureInlinePlayer() : null
+        const layout = isMobilePlayer() ? measureInlinePlayer() : null
         drag.to = layout?.rect ?? { left: bounds.left, top: bounds.top, width: bounds.width, height: bounds.height }
         if (layout) {
           drag.videoTo = layout.video
@@ -396,7 +393,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     element.style.transformOrigin = 'top left'
     element.style.willChange = 'transform'
     element.setAttribute('data-inline-mini-drag', '')
-    if (usesMobileMiniBar() && !restoring) renderInlineDragProgress(0)
+    if (isMobilePlayer() && !restoring) renderInlineDragProgress(0)
     releaseInlineDragPageGesture ??= holdPageGesture()
     return true
   }
@@ -419,7 +416,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     inlineDrag.progress = progress
     const fade = Math.min(1, progress * getInlineDragDistance(inlineDrag) / 96)
     watchNavigation.updateMinimizePreview(restoring ? 1 - progress : fade)
-    if (usesMobileMiniBar()) {
+    if (isMobilePlayer()) {
       const videoTo = inlineDrag.videoTo ?? { left: 0, top: 0, width: to.width, height: to.height }
       renderMobileMiniMorph(from, to, inlineDrag.videoFrom, videoTo, progress, restoring)
     } else {
@@ -542,7 +539,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
         activateScrollMiniPlayer(false)
         scrollMiniPlayerStashedSide.value = null
         scrollMiniPlayerRestoreRect = null
-        if (usesMobileMiniBar()) {
+        if (isMobilePlayer()) {
           scrollMiniPlayerRect.value = getMobileMiniBarRect()
         } else {
           applyScrollMiniPlayerRect(drag.to, false, true)
@@ -551,7 +548,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
       }
     } finally {
       if (inlineDrag === drag) {
-        if (commit && !drag.restoring && scrollMiniPlayerActive.value && usesMobileMiniBar()) {
+        if (commit && !drag.restoring && scrollMiniPlayerActive.value && isMobilePlayer()) {
           const element = container.value
           element.style.setProperty('transition', 'none', 'important')
           releaseMobileMiniBarTransition(element)
@@ -580,7 +577,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
       return
     }
 
-    if (scrollMiniPlayerActive.value && !process.env.IS_CAPACITOR) {
+    if (scrollMiniPlayerActive.value && !usesMobilePlayer) {
       // Resizing to the video's aspect ratio is not the user moving the player,
       // so it must not turn a temporarily clamped position into its anchor.
       if (scrollMiniPlayerStashed.value) {
@@ -705,13 +702,13 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     if (playerSuspended.value) return false
     // An explicit swipe can minimize through panels and after playback ends.
     if (!explicitGesture && container.value?.hasAttribute('data-phone-panel-video')) return false
-    if (props.format === 'audio' && !usesMobileMiniBar()) return false
+    if (props.format === 'audio' && !isMobilePlayer()) return false
     if (isFullscreenOrFullWindow()) return false
     if (pictureInPictureActive.value || isAndroidPipLayoutActive()) return false
     const videoElement = video.value
     if (!videoElement) return false
     if (videoElement.ended &&
-      !(usesMobileMiniBar() && (explicitGesture || watchNavigation?.minimized?.value)) &&
+      !(isMobilePlayer() && (explicitGesture || watchNavigation?.minimized?.value)) &&
       !(scrollMiniPlayerDetached.value && store.getters.getKeepPlayingOnNavigation && watchNavigation?.detached.value)) return false
     return true
   }
@@ -815,7 +812,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
       scrollMiniPlayerActive.value !== expectedActive
     ) return
 
-    const inlineLayout = usesMobileMiniBar() && !expectedActive ? measureInlinePlayer() : null
+    const inlineLayout = isMobilePlayer() && !expectedActive ? measureInlinePlayer() : null
     let inlineSlotWidth = inlineLayout?.slotWidth
     let nextRect = inlineLayout?.rect ?? playerContainer.getBoundingClientRect()
     if (nextRect.width === 0 || nextRect.height === 0) {
@@ -824,7 +821,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
       return
     }
 
-    if (usesMobileMiniBar() && previousVideoRect && video.value) {
+    if (isMobilePlayer() && previousVideoRect && video.value) {
       positionMobileMiniBarOverlay(expectedActive ? nextRect : previousRect)
       const videoFrom = getRelativeRect(previousVideoRect, previousRect)
       const videoTo = inlineLayout?.video ?? getRelativeRect(video.value.getBoundingClientRect(), nextRect)
@@ -1030,7 +1027,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
 
   function setupScrollMiniIntersectionObserver() {
     const anchor = scrollMiniAnchor.value
-    if (!anchor || (props.format === 'audio' && !usesMobileMiniBar())) return
+    if (!anchor || (props.format === 'audio' && !isMobilePlayer())) return
 
     scrollMiniIntersectionObserver = new IntersectionObserver(() => {
       updateScrollMiniPlayer()
@@ -1073,7 +1070,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     const animationSequence = scrollMiniLayoutAnimationSequence
     scrollMiniPlayerAnimating.value = previousRect !== null
 
-    if (usesMobileMiniBar()) playerContainer.style.setProperty('transition', 'none', 'important')
+    if (isMobilePlayer()) playerContainer.style.setProperty('transition', 'none', 'important')
 
     scrollMiniPlayerActive.value = true
     updateScrollMiniVideoAspectRatio()
@@ -1085,7 +1082,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     nextTick(() => {
       updateScrollMiniVolumeBarFill()
       updateScrollMiniDragHandleContrast(true)
-      if (usesMobileMiniBar() && !previousRect && !inlineDrag) {
+      if (isMobilePlayer() && !previousRect && !inlineDrag) {
         releaseMobileMiniBarTransition(playerContainer)
       }
     })
@@ -1096,7 +1093,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
   }
 
   function restoreScrollMiniPlayerPosition() {
-    if (usesMobileMiniBar()) {
+    if (isMobilePlayer()) {
       scrollMiniPlayerRect.value = getMobileMiniBarRect()
       return
     }
@@ -1129,13 +1126,13 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
 
     cancelScrollMiniPlayerLayoutAnimation()
     const animationSequence = scrollMiniLayoutAnimationSequence
-    if (previousRect && usesMobileMiniBar()) positionMobileMiniBarOverlay(previousRect)
+    if (previousRect && isMobilePlayer()) positionMobileMiniBarOverlay(previousRect)
     scrollMiniPlayerAnimating.value = previousRect !== null
 
     scrollMiniPlayerActive.value = false
     scrollMiniPlayerStashedSide.value = null
     scrollMiniPlayerRestoreRect = null
-    if (!previousRect || !usesMobileMiniBar()) scrollMiniPlaceholderHeight.value = 0
+    if (!previousRect || !isMobilePlayer()) scrollMiniPlaceholderHeight.value = 0
     scrollMiniDragHandleOnLightBg.value = false
     scrollMiniResizeHandleOnLightBg.value = false
     clearScrollMiniPlayPauseHideTimeout()
@@ -1236,7 +1233,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
   function rememberDockOrigin() {
     dockOrigin = null
     const element = container.value
-    if (!element || scrollMiniPlayerActive.value || inlineDrag || usesMobileMiniBar() ||
+    if (!element || scrollMiniPlayerActive.value || inlineDrag || isMobilePlayer() ||
       isFullscreenOrFullWindow() || isReducedMotionEnabled()) return
     const rect = element.getBoundingClientRect()
     if (rect.width > 0 && rect.bottom > 0 && rect.top < getViewportHeight()) dockOrigin = rect
@@ -1262,7 +1259,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
    */
   function resnapScrollMiniPlayerToEdge() {
     if (!scrollMiniPlayerActive.value) return
-    if (usesMobileMiniBar()) {
+    if (isMobilePlayer()) {
       scrollMiniPlayerRect.value = getMobileMiniBarRect()
       return
     }
@@ -1315,7 +1312,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
   // slot, while the page scrolls up underneath it.
   function restoreInlinePlayer() {
     const scrolled = window.scrollY > 0
-    if (scrollMiniPlayerActive.value && (usesMobileMiniBar() || !scrolled)) {
+    if (scrollMiniPlayerActive.value && (isMobilePlayer() || !scrolled)) {
       deactivateScrollMiniPlayer(true)
       if (!scrolled) return
       // Reduced motion skips the morph, which is what releases the hold.
@@ -1394,7 +1391,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     event?.preventDefault()
     event?.stopPropagation()
 
-    if (!scrollMiniPlayerDetached.value && !(usesMobileMiniBar() && watchNavigation?.detached.value)) return
+    if (!scrollMiniPlayerDetached.value && !(isMobilePlayer() && watchNavigation?.detached.value)) return
 
     // Disposal awaits playback cleanup; keep the player hidden while it runs.
     scrollMiniPlayerDismissed.value = true
@@ -1842,7 +1839,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     const tabBar = document.querySelector('.tabBar')
     if (sideNav || tabBar) {
       miniPlayerLayoutObserver = new ResizeObserver(entries => {
-        const target = usesMobileMiniBar() ? sideNav : tabBar
+        const target = isMobilePlayer() ? sideNav : tabBar
         if (scrollMiniPlayerActive.value && entries.some(entry => entry.target === target)) {
           handleScrollMiniWindowResize()
         }

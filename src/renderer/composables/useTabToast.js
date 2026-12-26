@@ -19,7 +19,7 @@ export function useTabToast() {
   const isTabPresented = inject(tabPresentedKey, null)
 
   return (message, time = null, action = null, abortSignal = null) => {
-    // No provider (web build, single view) means there are no background tabs.
+    // Without a provider, the message comes from outside the tabs.
     if (isTabPresented != null && !isTabPresented.value) {
       return false
     }

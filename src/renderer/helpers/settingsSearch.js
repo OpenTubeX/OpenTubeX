@@ -446,7 +446,7 @@ const VISIBILITY_RULES = {
     },
     ...each(['Normalize Loudness', 'Mono Audio', 'Skip Silence', 'Enable Skip Silence by Default'], outsideIos),
     ...each(['Enable Google Cast', 'Enable FCast'], onDesktopOrAndroid),
-    ...each(['Enable DLNA Casting', 'Keep Playing After Leaving Video'], inApp),
+    'Enable DLNA Casting': inApp,
     'Automatically Open Chapters': outsideMobileApps,
     ...each(['Default Volume', 'Remember Volume', 'Scroll Volume Over Video Player', 'Video Volume Interval'], withDesktopPlayer),
     ...each([

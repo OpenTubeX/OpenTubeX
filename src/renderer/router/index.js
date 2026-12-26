@@ -242,33 +242,9 @@ export const routes = [
 const router = createRouter({
   history: createWebHashHistory(),
   routes,
-  scrollBehavior(to, from, savedPosition) {
-    // Logical tabs restore their own viewport after presenting the target.
-    // A delayed router reset would move a restored floating player back inline.
-    if (process.env.IS_NATIVE) {
-      return false
-    }
-
-    const preserveScroll = window.history.state?.preserveScroll === true
-    if (preserveScroll) {
-      const state = { ...window.history.state }
-      delete state.preserveScroll
-      window.history.replaceState(state, '')
-    }
-    if (savedPosition === null && preserveScroll) {
-      return false
-    }
-
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        if (savedPosition !== null) {
-          resolve(savedPosition)
-        } else {
-          resolve({ left: 0, top: 0 })
-        }
-      }, 500)
-    })
-  }
+  // Tabs restore their own scroll position. Setting this also keeps the
+  // browser from restoring one.
+  scrollBehavior: () => false
 })
 
 export function resolveRouteComponent(resolvedRoute) {

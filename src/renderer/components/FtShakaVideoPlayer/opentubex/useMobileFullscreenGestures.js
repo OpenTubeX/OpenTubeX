@@ -1,6 +1,6 @@
 import { computed, nextTick, onUnmounted, ref } from 'vue'
 import { lightHaptic } from '../../../helpers/mobileHaptics.js'
-import { isMobilePlayer, isMobileWeb } from '../../../helpers/mobilePlayer.js'
+import { isMobilePlayer } from '../../../helpers/mobilePlayer.js'
 import { getTwoFingerTapPoint, isTwoFingerDoubleTap, TWO_FINGER_DOUBLE_TAP_GAP } from '../../../helpers/player/twoFingerTap.js'
 
 // A vertical swipe of this distance commits on release, even without a fling.
@@ -242,8 +242,6 @@ export function useMobileFullscreenGestures({
     }
     if (
       !isMobilePlayer() ||
-      // The web app's mini player floats and handles its own drags.
-      (isMobileWeb && isScrollMiniPlayerActive()) ||
       event.pointerType !== 'touch' ||
       event.button !== 0 ||
       !event.isPrimary
