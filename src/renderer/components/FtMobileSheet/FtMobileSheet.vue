@@ -24,6 +24,7 @@
       @keydown.esc.prevent.stop="dismiss"
       @pointerdown.stop
       @click="handleClick"
+      @leave-sheet="handoff(() => emit('close'))"
       @dblclick.stop
       @touchstart.stop
       @touchend.stop
