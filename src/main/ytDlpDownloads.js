@@ -1122,10 +1122,11 @@ async function startYtDlpDownload(
   }
   if (status.automatic && isSingleVideo) {
     // Every feed refresh can try a failed one again, which would add a record
-    // each time. The earlier one stays until the new one is saved.
+    // each time. The earlier one stays until the new one is saved, and for good
+    // if it lists files.
     const replacedIds = [...downloadRecords.values()]
       .filter(record => record.id !== id && record.automatic === true && record.videoId === status.videoId &&
-        ['failed', 'cancelled'].includes(record.status))
+        ['failed', 'cancelled'].includes(record.status) && !(record.destinations?.length > 0))
       .map(record => record.id)
     for (const replacedId of replacedIds) {
       downloadRecords.delete(replacedId)

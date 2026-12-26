@@ -250,7 +250,7 @@ final class YtDlpDownloads {
         YtDlpArguments.validate(args);
         if (payload.optBoolean("automatic")) {
             String videoId = payload.optString("videoId");
-            if (removedAutomatic.contains(videoId)) return new JSONObject().put("skipped", "already-downloaded");
+            if (retryId < 0 && removedAutomatic.contains(videoId)) return new JSONObject().put("skipped", "already-downloaded");
             for (JSONObject record : records.values()) {
                 if (!record.optString("videoId").equals(videoId)) continue;
                 if (!asList("failed", "cancelled").contains(record.optString("status"))) {
