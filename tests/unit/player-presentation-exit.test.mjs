@@ -28,7 +28,7 @@ async function createExit({ native = true, active = true, eventBeforePromise = f
       })
     },
     nextTick: async () => { calls.push('render') },
-    fullWindowAnimation: { cancel: () => calls.push('cancel animation') },
+    cancelFullWindowAnimation: () => calls.push('cancel animation'),
   })
   return { exit, document, calls }
 }

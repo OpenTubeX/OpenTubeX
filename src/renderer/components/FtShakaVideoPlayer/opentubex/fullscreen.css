@@ -80,14 +80,7 @@
 */
 .ftVideoPlayer :deep(:is(
   .chapterOverlay,
-  .fullscreenMetadataOverlay,
-  .fullscreenTranscriptOverlay,
-  .fullscreenSponsorBlockOverlay,
-  .fullscreenLiveChatOverlay,
-  .fullscreenCommentsOverlay,
-  .fullscreenPlaylistOverlay,
-  .fullscreenQueueOverlay,
-  .fullscreenRecommendationsOverlay,
+  .dockedPanelOverlay,
   .shaka-overflow-menu,
   .shaka-context-menu
 ) > *) {
@@ -114,7 +107,7 @@
   padding-block: 0;
 }
 
-.ftVideoPlayer :deep(.fullscreenDockHeader h3) {
+.ftVideoPlayer :deep(.fullscreenDockHeader :is(h2, h3)) {
   margin: 0;
   font-size: 18px;
   display: flex;
@@ -145,11 +138,6 @@
 
 .ftVideoPlayer :deep(.fullscreenDockClose:is(:hover, :focus-visible, .active)) {
   background-color: rgb(255 255 255 / 20%);
-}
-
-/* Hide the pre-component playlist close control if it survives a hot reload. */
-.fullscreenPlaylistClose {
-  display: none;
 }
 
 .ftVideoPlayer :is(.fullscreenQueueTarget, .fullscreenRecommendationsTarget) :deep(.ft-card) {
@@ -189,7 +177,7 @@
 }
 
 .ftVideoPlayer.fullWindow .ambientFullscreenCanvas,
-.ftVideoPlayer:fullscreen:is(.fullscreenAmbientBarsVisible, .fullscreenDockLayoutOpen, .fullscreenMetadataOpen, .fullscreenTranscriptOpen, .fullscreenSponsorBlockOpen, .fullscreenLiveChatOpen, .fullscreenCommentsOpen, .fullscreenPlaylistOpen, .fullscreenQueueOpen, .fullscreenRecommendationsOpen, .chaptersOverlayOpen) .ambientFullscreenCanvas {
+.ftVideoPlayer:fullscreen:is(.fullscreenAmbientBarsVisible, .fullscreenDockLayoutOpen) .ambientFullscreenCanvas {
   opacity: calc(0.42 * var(--ambient-strength, 1));
 }
 

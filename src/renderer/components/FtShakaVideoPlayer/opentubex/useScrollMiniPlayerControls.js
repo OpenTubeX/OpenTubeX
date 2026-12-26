@@ -37,17 +37,13 @@ export function useScrollMiniPlayerControls({ scrollMiniPlayerActive, video, get
   }
 
   function clearScrollMiniPlayPauseHideTimeout() {
-    if (scrollMiniPlayPauseHideTimeout != null) {
-      clearTimeout(scrollMiniPlayPauseHideTimeout)
-      scrollMiniPlayPauseHideTimeout = null
-    }
+    clearTimeout(scrollMiniPlayPauseHideTimeout)
+    scrollMiniPlayPauseHideTimeout = null
   }
 
   function clearScrollMiniVolumeHideTimeout() {
-    if (scrollMiniVolumeHideTimeout != null) {
-      clearTimeout(scrollMiniVolumeHideTimeout)
-      scrollMiniVolumeHideTimeout = null
-    }
+    clearTimeout(scrollMiniVolumeHideTimeout)
+    scrollMiniVolumeHideTimeout = null
   }
 
   function showScrollMiniVolume() {

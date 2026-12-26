@@ -177,5 +177,3 @@ export function useShortsNavigation({
     deferErrorUntilActivated,
   }
 }
-
-/** @typedef {ReturnType<typeof useShortsNavigation>} ShortsNavigation */

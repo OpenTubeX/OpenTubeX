@@ -93,9 +93,6 @@ export function useFullWindow({
 
       if (presentation.fullWindowEnabled.value) {
         fullscreenPanels.restoreDockedPanels()
-      }
-
-      if (presentation.fullWindowEnabled.value) {
         coverPage(mediaTabId)
       } else if (uncoverPage(mediaTabId)) {
         // Nested fullscreen or Picture-in-Picture can leave the page instance
@@ -141,6 +138,11 @@ export function useFullWindow({
     applyPendingPresentationModes()
   }
 
+  function cancelFullWindowAnimation() {
+    fullWindowAnimation?.cancel()
+    fullWindowAnimation = null
+  }
+
   /** Enters full window for a video that starts there, without the animation. */
   function startInFullWindow() {
     skipNextFullWindowAnimation = true
@@ -149,8 +151,7 @@ export function useFullWindow({
 
   return {
     fullWindowPlaceholderHeight,
-    getFullWindowAnimation: () => fullWindowAnimation,
-    setFullWindowAnimation: value => { fullWindowAnimation = value },
+    cancelFullWindowAnimation,
     getFullWindowListenerReady: () => fullWindowListenerReady,
     registerFullWindowListener,
     startInFullWindow,

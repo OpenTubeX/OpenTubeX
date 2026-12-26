@@ -83,10 +83,8 @@ export function useMusicVisualizer({ active, video, sourceKey }) {
   }
 
   function stopDrawing() {
-    if (animationFrame !== null) {
-      cancelAnimationFrame(animationFrame)
-      animationFrame = null
-    }
+    cancelAnimationFrame(animationFrame)
+    animationFrame = null
 
     lastFrameTime = 0
     clearCanvas()
