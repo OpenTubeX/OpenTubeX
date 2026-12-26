@@ -58,6 +58,26 @@ export async function forwardAndroidWebView(timeout = 120000) {
 }
 
 /**
+ * Waits until the app has rendered, which it does only after loading its data.
+ * Settings that a test changes earlier are overwritten by the saved ones. A
+ * timer also polls while the app is in the background, where the WebView draws
+ * no frames.
+ * @param {import('@playwright/test').Page} page
+ */
+function waitForAppStart(page) {
+  return page.waitForFunction(() => document.querySelector('#app .app') !== null, null, { polling: 250, timeout: 120000 })
+}
+
+/**
+ * Reloads the app and waits until it has started again.
+ * @param {import('@playwright/test').Page} page
+ */
+export async function reloadAndroidApp(page) {
+  await page.reload()
+  await waitForAppStart(page)
+}
+
+/**
  * Connects to the app's WebView, forwarding its DevTools socket again first,
  * since an earlier test may have restarted the app or the adb server, and
  * waits until the app has rendered with its tabs restored.
@@ -82,11 +102,8 @@ export async function connectAndroidApp() {
   browser.on('disconnected', () => lost('the DevTools connection closed'))
   page.on('crash', () => lost('its page crashed'))
   page.on('close', () => lost('its page closed'))
-  // A restarted app lists its page before Vue mounts and restores the tabs,
-  // which it does only after loading its data, so wait until the app has
-  // rendered. A timer also polls while the app is in the background, where
-  // the WebView draws no frames.
-  await page.waitForFunction(() => document.querySelector('#app .app') !== null, null, { polling: 250, timeout: 120000 })
+  // A restarted app lists its page before it has started.
+  await waitForAppStart(page)
   // The script runner completes the tour before the first script, but nothing does for a script run by hand.
   const skipTour = page.locator('.tutorialSkip button')
   if (await skipTour.isVisible()) await skipTour.click()
