@@ -102,9 +102,7 @@
             class="watchedProgressBar"
             :progress="progressPercentage"
             :corner-radius="thumbnailProgressRadius"
-            :end-arc-fraction="0.5"
             :line-width="3"
-            :start-arc-fraction="0.5"
           />
         </a>
         <div

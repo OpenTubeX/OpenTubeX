@@ -5,11 +5,11 @@ import android.graphics.BitmapFactory;
 import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
@@ -38,19 +38,7 @@ final class AutomaticThumbnails {
         Image fetch(String url, String authorization) throws IOException;
     }
 
-    static final class Image {
-        final byte[] data;
-        final String mimeType;
-        final int width;
-        final int height;
-
-        Image(byte[] data, String mimeType, int width, int height) {
-            this.data = data;
-            this.mimeType = mimeType;
-            this.width = width;
-            this.height = height;
-        }
-    }
+    record Image(byte[] data, String mimeType, int width, int height) {}
 
     /** Queues the thumbnails that a channel's rule asks for in a fetched feed. */
     static void saveLater(Context context, SubscriptionRefreshConfiguration.Feed feed, String channelId, JSONObject payload) {
@@ -84,13 +72,9 @@ final class AutomaticThumbnails {
         });
     }
 
-    interface SavedCheck {
-        boolean has(String videoId) throws IOException;
-    }
-
-    /** Loads a Short's publication time in seconds, for tests without network access. */
-    interface ShortDates {
-        long published(String videoId) throws IOException;
+    /** Looks up something by its video ID or URL, which tests answer without network access. */
+    interface Lookup<T> {
+        T get(String key) throws IOException;
     }
 
     /**
@@ -100,26 +84,21 @@ final class AutomaticThumbnails {
      * The lists are newest first, so it stops at the first Short published
      * before thumbnails were turned on, and skips the ones saved before.
      */
-    static void fillShortDates(JSONArray videos, long enabledAtMillis, SavedCheck saved, ShortDates dates) {
+    static void fillShortDates(JSONArray videos, long enabledAtMillis, Lookup<Boolean> saved, Lookup<Long> dates) {
         if (enabledAtMillis <= 0) return;
         for (int i = 0; i < videos.length(); i++) {
             JSONObject video = videos.optJSONObject(i);
             if (video == null || video.optLong("published") > 0 || video.optBoolean("isUpcoming")) continue;
             String videoId = video.optString("videoId");
             try {
-                if (saved.has(videoId)) continue;
-                long published = dates.published(videoId);
+                if (saved.get(videoId)) continue;
+                long published = dates.get(videoId);
                 video.put("published", published);
                 if (published * 1000 < enabledAtMillis) return;
             } catch (Exception error) {
                 // The Short stays undated until a later refresh tries again, and the others still get dates.
             }
         }
-    }
-
-    /** Loads a watch page, for tests without network access. */
-    interface WatchPages {
-        String html(String videoId) throws IOException;
     }
 
     /**
@@ -130,16 +109,16 @@ final class AutomaticThumbnails {
      * like uploads. Entries that stay unresolved are skipped until a later
      * refresh.
      */
-    static void classifyLowViews(JSONArray videos, JSONObject rule, SavedCheck saved, WatchPages pages) {
+    static void classifyLowViews(JSONArray videos, JSONObject rule, Lookup<Boolean> saved, Lookup<String> pages) {
         boolean takesBoth = rule.optBoolean("includeVideos") && rule.optBoolean("includeLivestreams");
         for (int i = 0; i < videos.length(); i++) {
             JSONObject video = videos.optJSONObject(i);
             if (video == null || !video.optBoolean("lowViews")) continue;
             String videoId = video.optString("videoId");
             try {
-                if (saved.has(videoId)) continue;
+                if (saved.get(videoId)) continue;
                 if (!takesBoth) {
-                    String html = pages.html(videoId);
+                    String html = pages.get(videoId);
                     if (UPCOMING.matcher(html).find()) video.put("isUpcoming", true);
                     else if (LIVE.matcher(html).find()) video.put("liveNow", true);
                 }
@@ -185,15 +164,9 @@ final class AutomaticThumbnails {
         try {
             int status = connection.getResponseCode();
             if (status < 200 || status >= 300) throw new IOException("HTTP " + status);
-            ByteArrayOutputStream output = new ByteArrayOutputStream();
             try (InputStream input = connection.getInputStream()) {
-                byte[] buffer = new byte[64 * 1024];
-                for (int read; (read = input.read(buffer)) != -1;) {
-                    if (output.size() + read > MAX_THUMBNAIL_BYTES) throw new IOException("Watch page is too large");
-                    output.write(buffer, 0, read);
-                }
+                return new String(YtDlpFiles.read(input, MAX_THUMBNAIL_BYTES), StandardCharsets.UTF_8);
             }
-            return output.toString("UTF-8");
         } finally {
             connection.disconnect();
         }
@@ -251,16 +224,12 @@ final class AutomaticThumbnails {
         return YtDlpAutomaticDownloads.matches(video, source, rule, now, true, true);
     }
 
-    interface UrlFetcher {
-        Image fetch(String url) throws IOException;
-    }
-
     /** YouTube answers a missing size with a 120x90 placeholder, so this tries the next size. */
-    static Image fetchLargest(String[] urls, UrlFetcher fetcher) throws IOException {
+    static Image fetchLargest(String[] urls, Lookup<Image> fetcher) throws IOException {
         IOException lastError = new IOException("No thumbnail");
         for (int index = 0; index < urls.length; index++) {
             try {
-                Image image = fetcher.fetch(urls[index]);
+                Image image = fetcher.get(urls[index]);
                 if (index < urls.length - 1 && image.width == 120 && image.height == 90) {
                     lastError = new IOException("Missing thumbnail size");
                     continue;
@@ -305,15 +274,8 @@ final class AutomaticThumbnails {
             String contentType = connection.getContentType();
             String mimeType = contentType == null ? "" : contentType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
             if (status < 200 || status >= 300 || !mimeType.startsWith("image/")) throw new IOException("HTTP " + status);
-            ByteArrayOutputStream output = new ByteArrayOutputStream();
-            try (InputStream input = connection.getInputStream()) {
-                byte[] buffer = new byte[16 * 1024];
-                for (int read; (read = input.read(buffer)) != -1;) {
-                    if (output.size() + read > MAX_THUMBNAIL_BYTES) throw new IOException("Thumbnail is too large");
-                    output.write(buffer, 0, read);
-                }
-            }
-            byte[] data = output.toByteArray();
+            byte[] data;
+            try (InputStream input = connection.getInputStream()) { data = YtDlpFiles.read(input, MAX_THUMBNAIL_BYTES); }
             // Formats Android cannot decode report no size and are saved as they are.
             BitmapFactory.Options bounds = new BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;

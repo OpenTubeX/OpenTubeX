@@ -20,9 +20,5 @@ export async function appFetch(url, options) {
  * @param {RequestInit} options
  */
 export async function appFetchAllowingHttp(url, options) {
-  if (process.env.IS_CAPACITOR) {
-    const { capacitorHttpFetch } = await import('./api/capacitor-http')
-    return await capacitorHttpFetch(url, { ...options, allowHttp: true })
-  }
-  return await fetch(url, options)
+  return await appFetch(url, { ...options, allowHttp: true })
 }

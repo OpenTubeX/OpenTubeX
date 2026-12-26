@@ -23,6 +23,25 @@ export function decryptSyncDocument(payload, exportedKey, context) {
 }
 
 /**
+ * Checks that a key received by pairing opens the account's data.
+ * @param {import('./sync-server.js').SyncServerClient} client
+ * @param {string} exportedKey
+ * @param {string} unavailableMessage the error for an account without data to check
+ */
+export async function verifyPairedPrivacyKey(client, exportedKey, unavailableMessage) {
+  const manifest = await client.getEncryptedSyncManifest()
+  const firstCollection = manifest.collections[0]?.collection
+  if (firstCollection) {
+    // `since` keeps newer servers from refusing a collection with appended changes.
+    const collection = await client.getEncryptedSyncCollection(firstCollection, 0)
+    if (!collection.payload) throw new Error(unavailableMessage)
+    await decryptSyncDocument(collection.payload, exportedKey, syncCollectionContext(firstCollection))
+    return
+  }
+  throw new Error(unavailableMessage)
+}
+
+/**
  * @param {unknown} data
  * @param {string} exportedKey
  * @param {string} salt

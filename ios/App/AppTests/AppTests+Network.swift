@@ -13,7 +13,7 @@ extension AppTests {
                 guard index < 64 else { connection.cancel(); return }
                 connection.send(content: Data([UInt8(index)]), completion: .contentProcessed { error in
                     if error != nil { connection.cancel(); return }
-                    DispatchQueue.global().asyncAfter(deadline: .now() + 2) { send(index + 1) }
+                    DispatchQueue.global().asyncAfter(deadline: .now() + 0.15) { send(index + 1) }
                 })
             }
             connection.send(content: Data(response.utf8), completion: .contentProcessed { _ in
@@ -23,17 +23,18 @@ extension AppTests {
         }
         defer { listener.cancel() }
         let base = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)"
-        let network = IOSNetwork()
+        // The media takes at least 9 seconds.
+        let network = IOSNetwork(sabrResourceTimeout: 5)
         let mediaID = network.prepareExternal(URLRequest(url: try XCTUnwrap(URL(string: base + "/long"))))
         let sabrID = network.prepare(URLRequest(url: try XCTUnwrap(URL(string: base + "/short"))))
-        let mediaDone = expectation(description: "Media completes beyond two minutes")
+        let mediaDone = expectation(description: "Media completes after the SABR timeout")
         let sabrDone = expectation(description: "Concurrent SABR task completes independently")
         let media = RecordingSchemeTask(url: try XCTUnwrap(URL(string: "capacitor://localhost/_opentubex_media/\(mediaID)")), done: mediaDone)
         let sabr = RecordingSchemeTask(url: try XCTUnwrap(URL(string: "capacitor://localhost/_opentubex_sabr/\(sabrID)")), done: sabrDone)
         defer { network.stop(media); network.stop(sabr) }
         network.start(media)
         network.start(sabr)
-        await fulfillment(of: [sabrDone, mediaDone], timeout: 145)
+        await fulfillment(of: [sabrDone, mediaDone], timeout: 60)
         XCTAssertNil(sabr.error)
         XCTAssertEqual(sabr.data, Data("short".utf8))
         XCTAssertNil(media.error)

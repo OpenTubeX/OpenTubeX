@@ -104,6 +104,11 @@ async function showStorageScreen(props) {
 }
 
 function startApp() {
+  // v0.30.2 and older kept avatars here, by the IDs of the opened videos
+  try {
+    localStorage.removeItem('channelThumbnailCache')
+    localStorage.removeItem('videoAvatarCache')
+  } catch {}
   // On Android, open the native SQLite datastores FIRST so inspectAll and the
   // initial settings/profiles/seenMarks queries lead Capacitor's bridge queue.
   const androidDatastoresReady = process.env.IS_ANDROID
@@ -119,8 +124,6 @@ function startApp() {
         })
       })
     : null
-  // Prevent an unhandled rejection if the earlier Promise.all takes another turn.
-  androidDatastoresReady?.catch(() => {})
   // The subscription cache is the other large read before the app shows. It
   // needs neither the settings nor the profiles, and IndexedDB reads the compact
   // startup snapshot while the native datastores read theirs.

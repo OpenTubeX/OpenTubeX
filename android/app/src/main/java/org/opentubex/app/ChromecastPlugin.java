@@ -1,6 +1,5 @@
 package org.opentubex.app;
 
-import android.content.Context;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -36,16 +35,14 @@ public final class ChromecastPlugin extends Plugin {
     private static boolean fcast(PluginCall call) { return "fcast".equals(call.getString("protocol")); }
 
     @PluginMethod public void discover(PluginCall call) {
-        PluginWork.execute(discoveryWorker, call, () -> {
-            try {
-                if (destroyed) throw new IllegalStateException("Cast plugin closed");
-                JSArray found = CastDiscovery.discover(getContext(), fcast(call));
-                for (int index = 0; index < found.length(); index++) {
-                    JSObject device = JSObject.fromJSONObject(found.getJSONObject(index));
-                    (fcast(call) ? fcastDevices : devices).put(device.getString("id"), device);
-                }
-                call.resolve(new JSObject().put("devices", found));
-            } catch (Exception error) { call.reject("Unable to discover Cast devices", error); }
+        PluginWork.execute(discoveryWorker, call, "Unable to discover Cast devices", () -> {
+            if (destroyed) throw new IllegalStateException("Cast plugin closed");
+            JSArray found = CastDiscovery.discover(getContext(), fcast(call));
+            for (int index = 0; index < found.length(); index++) {
+                JSObject device = JSObject.fromJSONObject(found.getJSONObject(index));
+                (fcast(call) ? fcastDevices : devices).put(device.getString("id"), device);
+            }
+            call.resolve(new JSObject().put("devices", found));
         });
     }
 
@@ -135,13 +132,11 @@ public final class ChromecastPlugin extends Plugin {
     private String peerAddress;
 
     @PluginMethod public void registerResources(PluginCall call) {
-        PluginWork.execute(mediaWorker, call, () -> {
-            try {
-                CastMediaServer server = media;
-                if (!owns(call) || server == null) throw new IllegalStateException("Cast relay closed");
-                server.register(call.getArray("resources", new JSArray()), call.getArray("removeResourceIds", new JSArray()));
-                call.resolve();
-            } catch (Exception error) { call.reject("Invalid Cast resources", error); }
+        PluginWork.execute(mediaWorker, call, "Invalid Cast resources", () -> {
+            CastMediaServer server = media;
+            if (!owns(call) || server == null) throw new IllegalStateException("Cast relay closed");
+            server.register(call.getArray("resources", new JSArray()), call.getArray("removeResourceIds", new JSArray()));
+            call.resolve();
         });
     }
 

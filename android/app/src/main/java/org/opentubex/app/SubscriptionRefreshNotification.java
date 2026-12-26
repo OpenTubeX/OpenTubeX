@@ -1,7 +1,6 @@
 package org.opentubex.app;
 
 import android.app.Notification;
-import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -24,9 +23,7 @@ final class SubscriptionRefreshNotification {
             OpenTubeXNotificationChannels.createAll(context);
             channelsCreated = true;
         }
-        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-            ? new Notification.Builder(context, CHANNEL_ID)
-            : new Notification.Builder(context);
+        Notification.Builder builder = new Notification.Builder(context, CHANNEL_ID);
 
         Intent openApp = new Intent(context, MainActivity.class)
             .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);

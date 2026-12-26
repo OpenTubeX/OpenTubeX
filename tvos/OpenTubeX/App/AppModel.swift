@@ -38,14 +38,12 @@ final class AppModel: ObservableObject {
     private var reloadSequence = 0
     private var appliedReload = 0
 
-    var activeProfile: Profile? { profiles.first(where: \.isActive) }
     var subscribedIds: Set<String> { Set(subscriptions.map(\.id)) }
 
     struct PairingState: Decodable, Equatable {
         var stage: String
         var error: String?
         var verificationCode: String?
-        var expiresAt: Double?
     }
 
     init(core: any CoreInvoking = CoreRuntime.shared) {

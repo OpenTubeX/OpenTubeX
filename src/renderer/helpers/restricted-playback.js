@@ -10,12 +10,10 @@ export function hasConfiguredRestrictedPlaybackAuthentication(
   supported = (supportsYtDlp && !process.env.IS_IOS),
   isCapacitor = Boolean(process.env.IS_CAPACITOR)
 ) {
-  const cookiePath = getters.getYtDlpPlaybackCookiesPath
-  const browser = getters.getYtDlpPlaybackCookiesBrowser
   const cookieFileConfigured = getters.getYtDlpPlaybackAuthMode === 'file' &&
-    typeof cookiePath === 'string' && cookiePath.trim() !== ''
+    getters.getYtDlpPlaybackCookiesPath.trim() !== ''
   const browserConfigured = !isCapacitor && getters.getYtDlpPlaybackAuthMode === 'browser' &&
-    typeof browser === 'string' && browser.trim() !== ''
+    getters.getYtDlpPlaybackCookiesBrowser.trim() !== ''
 
   return Boolean(supported && (cookieFileConfigured || browserConfigured))
 }

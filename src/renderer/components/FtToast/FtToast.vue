@@ -60,9 +60,7 @@
               class="timeout-indicator progress-indicator"
               :toast-key="progressToast.key"
               :corner-radius="toastProgressRadius"
-              :end-arc-fraction="0.5"
               :line-width="toastProgressLineWidth"
-              :start-arc-fraction="0.5"
             />
           </div>
         </div>

@@ -46,7 +46,7 @@ final class PlaybackModel: ObservableObject {
             } else if let muxed = playback.muxedUrl.flatMap(URL.init(string:)) {
                 item = AVPlayerItem(url: muxed)
             } else {
-                throw CoreRuntime.CoreError(message: "This video is unavailable", code: nil)
+                throw CoreRuntime.CoreError(message: "This video is unavailable")
             }
             item.externalMetadata = metadata(playback)
             let player = AVPlayer(playerItem: item)

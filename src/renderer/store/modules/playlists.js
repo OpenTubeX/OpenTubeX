@@ -67,11 +67,7 @@ async function clearLastViewedPlaylist(dispatch, action, payload) {
  */
 async function whenPlaylistVideosRemovable(context) {
   await whenPlaylistsWritable(context)
-  try {
-    await context.dispatch('ensureHistoryLoaded')
-  } catch {
-    // `clearLastViewedPlaylist` loads it again, and stops the removal if that fails too
-  }
+  await context.dispatch('ensureHistoryLoaded')
 }
 
 /**

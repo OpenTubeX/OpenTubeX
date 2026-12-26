@@ -819,7 +819,8 @@ import {
   hasReachedWatchedThreshold,
   isHistoryEntryWatched,
 } from '../../helpers/history'
-import { findPlatformChannel, getPlatformChannelRoute } from '../../../platforms/index'
+import { findPlatformChannel } from '../../../platforms/index'
+import { getPlatformChannelRoute } from '../../../platforms/routes'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
 import { useTwitchLiveInfo } from '../../composables/useTwitchLiveInfo'

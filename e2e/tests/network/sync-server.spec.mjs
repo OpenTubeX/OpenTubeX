@@ -180,7 +180,7 @@ test.describe('OpenTubeX sync server', () => {
   })
 
   test('pushes local data from multiple profiles and pulls remote changes', async ({ app, page }, testInfo) => {
-    const username = `opentubex-${Date.now()}-${Math.random().toString(16).slice(2)}`
+    const username = `opentubex-${Date.now()}-${randomUUID().slice(0, 8)}`
     let accountPassword = 'local-test-password'
     const bulkRequests = []
     const playbackSpeedWrites = []
@@ -544,7 +544,7 @@ test.describe('OpenTubeX sync server', () => {
     const capabilities = await getSyncCapabilities()
     test.skip(capabilities.encrypted_sync !== 1, 'Enhanced privacy server required')
 
-    const username = `opentubex-migration-${Date.now()}-${Math.random().toString(16).slice(2)}`
+    const username = `opentubex-migration-${Date.now()}-${randomUUID().slice(0, 8)}`
     const registerResponse = await requestAccount(testInfo, 'register', { name: username })
     expect(registerResponse.ok).toBe(true)
     const { jwt } = await registerResponse.json()
@@ -652,7 +652,7 @@ test.describe('OpenTubeX sync server', () => {
   })
 
   test('uses advertised history optimizations without rewriting unchanged local data', async ({ app, page }, testInfo) => {
-    const username = `opentubex-fast-${Date.now()}-${Math.random().toString(16).slice(2)}`
+    const username = `opentubex-fast-${Date.now()}-${randomUUID().slice(0, 8)}`
     const bulkRequests = []
     const historyPageSizes = []
 
@@ -1194,7 +1194,7 @@ test.describe('OpenTubeX sync server', () => {
   })
 
   test('supports legacy servers without a capabilities endpoint', async ({ app, page }) => {
-    const username = `opentubex-legacy-${Date.now()}-${Math.random().toString(16).slice(2)}`
+    const username = `opentubex-legacy-${Date.now()}-${randomUUID().slice(0, 8)}`
     let activeSubscriptionWrites = 0
     let maxConcurrentSubscriptionWrites = 0
     const bulkRequests = []

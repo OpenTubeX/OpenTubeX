@@ -20,30 +20,7 @@ const startTime = Date.now()
 const performance = {
   timeOrigin: startTime,
   now: () => Date.now() - startTime,
-  mark() {},
-  measure() {},
-  getEntriesByName: () => [],
-  clearMarks() {},
-  clearMeasures() {},
 }
-
-/** @type {Record<string, any>} */
-const TYPED_ARRAYS = Object.fromEntries([
-  Int8Array, Uint8Array, Uint8ClampedArray, Int16Array, Uint16Array, Int32Array, Uint32Array,
-  Float32Array, Float64Array, BigInt64Array, BigUint64Array,
-].map(TypedArray => [TypedArray.name, TypedArray]))
-/**
- * The built-in getters of a typed array or DataView, which a subclass cannot
- * override, unlike `length` or `byteOffset` on the view itself
- * @param {object} prototype
- * @param {string | symbol} name
- */
-const intrinsicGetter = (prototype, name) => /** @type {(this: any) => any} */ (Object.getOwnPropertyDescriptor(prototype, name)?.get)
-const TYPED_ARRAY_PROTOTYPE = Object.getPrototypeOf(Uint8Array.prototype)
-const TYPED_ARRAY_GETTERS = Object.fromEntries(['buffer', 'byteOffset', 'byteLength'].map(name => [name, intrinsicGetter(TYPED_ARRAY_PROTOTYPE, name)]))
-const DATA_VIEW_GETTERS = Object.fromEntries(['buffer', 'byteOffset', 'byteLength'].map(name => [name, intrinsicGetter(DataView.prototype, name)]))
-// Returns the built-in type's name even for a subclass
-const typedArrayName = intrinsicGetter(TYPED_ARRAY_PROTOTYPE, Symbol.toStringTag)
 
 /** @param {any} value */
 function structuredClone(value, seen = new Map()) {
@@ -61,15 +38,8 @@ function structuredClone(value, seen = new Map()) {
   if (value instanceof RegExp) return remember(new RegExp(value.source, value.flags))
   if (value instanceof ArrayBuffer) return remember(value.slice(0))
   if (ArrayBuffer.isView(value)) {
-    // Views of one buffer stay views of one cloned buffer. The built-in
-    // constructors and getters keep a subclass from choosing other bytes.
-    const getters = value instanceof DataView ? DATA_VIEW_GETTERS : TYPED_ARRAY_GETTERS
-    const buffer = structuredClone(getters.buffer.call(value), seen)
-    const byteOffset = getters.byteOffset.call(value)
-    const byteLength = getters.byteLength.call(value)
-    if (value instanceof DataView) return remember(new DataView(buffer, byteOffset, byteLength))
-    const TypedArray = TYPED_ARRAYS[typedArrayName.call(value)]
-    return remember(new TypedArray(buffer, byteOffset, byteLength / TypedArray.BYTES_PER_ELEMENT))
+    const View = /** @type {any} */ (value.constructor)
+    return remember(new View(value.buffer.slice(value.byteOffset, value.byteOffset + value.byteLength)))
   }
   if (value instanceof Map) {
     const result = new Map()
@@ -109,9 +79,7 @@ const navigator = {
   platform: native.platform,
   onLine: true,
   hardwareConcurrency: 2,
-  maxTouchPoints: 0,
   vendor: 'Apple Computer, Inc.',
-  cookieEnabled: false,
 }
 
 // The origin of the app's own files, such as its locales, which fetch reads
@@ -159,28 +127,20 @@ Object.assign(global, {
   Node,
   Element,
   HTMLElement: Element,
-  HTMLVideoElement: Element,
-  HTMLMediaElement: Element,
-  SVGElement: Element,
   Document,
   matchMedia,
   getComputedStyle: () => ({ getPropertyValue: () => '' }),
   ResizeObserver: InertObserver,
   MutationObserver: InertObserver,
   IntersectionObserver: InertObserver,
-  PerformanceObserver: InertObserver,
   requestAnimationFrame: (/** @type {(time: number) => void} */ callback) => setTimeout(() => callback(performance.now()), 16),
   cancelAnimationFrame: clearTimeout,
   requestIdleCallback: (/** @type {Function} */ callback) => setTimeout(() => callback(idleDeadline), 1),
   cancelIdleCallback: clearTimeout,
   innerWidth: 1920,
   innerHeight: 1080,
-  outerWidth: 1920,
-  outerHeight: 1080,
-  devicePixelRatio: 1,
   screen: { width: 1920, height: 1080, availWidth: 1920, availHeight: 1080, orientation: { type: 'landscape-primary', angle: 0, addEventListener() {}, removeEventListener() {} } },
   history: { state: null, length: 1, pushState() {}, replaceState() {}, back() {}, forward() {}, go() {} },
-  isSecureContext: true,
 })
 
 // Shared code reaches some of these through `window` or `self`, and listens

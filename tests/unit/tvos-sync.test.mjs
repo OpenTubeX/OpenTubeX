@@ -42,8 +42,6 @@ async function createSync() {
     async cancelPairingSession(sessionId) { this.cancelledSessions.push(sessionId) }
     async getPairingSession() { return { account_id: null, approved: true } }
     async consumePairingSession() { return {} }
-    async getEncryptedSyncManifest() { return { collections: [{ collection: 'history' }] } }
-    async getEncryptedSyncCollection() { return { payload: 'payload' } }
   }
   const sync = await loadModule('src/tvos/sync.js', {
     store,
@@ -60,8 +58,8 @@ async function createSync() {
     bindPairingRequestToAccount: request => request,
     createPairingQrPayload: () => 'qr',
     decryptPairingKey: async () => ({ username: 'user', token: 'token', key: 'key', salt: 'salt', verificationCode: '123456' }),
-    decryptSyncDocument: async () => {},
-    syncCollectionContext: collection => collection,
+    verifyPairedPrivacyKey: async () => {},
+    emit: () => {},
     setTimeout: callback => timers.push(callback),
     clearTimeout: () => {},
   }, { shallow: true })

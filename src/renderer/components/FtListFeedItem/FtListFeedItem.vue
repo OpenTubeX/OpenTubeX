@@ -114,9 +114,7 @@
             class="watchedProgressBar"
             :progress="progress * 100"
             :corner-radius="thumbnailProgressRadius"
-            :end-arc-fraction="0.5"
             :line-width="3"
-            :start-arc-fraction="0.5"
           />
         </RouterLink>
         <div

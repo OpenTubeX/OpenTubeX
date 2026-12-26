@@ -104,7 +104,6 @@
                 <FtIcon
                   class="translationModelArrow"
                   :icon="['fas', 'arrow-right']"
-                  aria-hidden="true"
                 />
                 <bdi :lang="model.targetLanguage">{{ getLanguageName(model.targetLanguage) }}</bdi>
               </span>
@@ -242,7 +241,7 @@ import {
 } from '../../../helpers/comment-translations'
 import { useSetting } from '../../../composables/useSetting'
 import { formatBytes } from '../../../helpers/fileSize'
-import { DOWNLOAD_HOST, getDirectionKey } from '../../../helpers/translation/catalog'
+import { getDirectionKey } from '../../../helpers/translation/catalog'
 import {
   deleteTranslationModel,
   downloadLanguage as downloadModelLanguage,
@@ -253,6 +252,7 @@ import { MODEL_LANGUAGES } from '../../../helpers/translation/languages'
 import { showApiErrorToast } from '../../../helpers/utils'
 import store from '../../../store/index'
 import { DEFAULT_SETTINGS, defaultUpdaterId } from '../../../store/modules/settings'
+import { TRANSLATION_ATTACHMENTS_HOST } from '../../../../translationDownloads'
 
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
 
@@ -355,7 +355,7 @@ const modelDownloadNames = computed(() => [
   t('Settings.General Settings.Comment Translation.Download Model Modes.Manual'),
   t('Settings.General Settings.Comment Translation.Download Model Modes.Ask'),
 ])
-const deviceTooltip = computed(() => t('Settings.General Settings.Comment Translation.Device Tooltip', { host: DOWNLOAD_HOST }))
+const deviceTooltip = computed(() => t('Settings.General Settings.Comment Translation.Device Tooltip', { host: TRANSLATION_ATTACHMENTS_HOST }))
 // Without the service select, this row also explains translating on this device.
 // The first text is the visible description, the others are in the tooltip.
 const downloadLanguageTexts = computed(() => [

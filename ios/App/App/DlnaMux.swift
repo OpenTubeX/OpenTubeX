@@ -94,16 +94,7 @@ private final class DlnaTrackReader: NSObject, URLSessionDataDelegate {
     }
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
-        guard let url = request.url, ["http", "https"].contains(url.scheme), url.user == nil, url.password == nil else {
-            completionHandler(nil); return
-        }
-        var next = request
-        if response.url?.scheme != url.scheme || response.url?.host != url.host || response.url?.port != url.port {
-            for name in ["Authorization", "Cookie", "Host", "Proxy-Authorization", "Origin", "Referer"] {
-                next.setValue(nil, forHTTPHeaderField: name)
-            }
-        }
-        completionHandler(authorization?.apply(next) ?? next)
+        completionHandler(dlnaRedirect(from: response, to: request).map { authorization?.apply($0) ?? $0 })
     }
 }
 

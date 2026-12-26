@@ -2,6 +2,7 @@ package org.opentubex.app;
 
 import android.content.Context;
 import android.net.Uri;
+import android.util.AtomicFile;
 import androidx.documentfile.provider.DocumentFile;
 import java.io.*;
 import android.webkit.MimeTypeMap;
@@ -13,6 +14,10 @@ import java.util.List;
 final class YtDlpFiles {
     static byte[] readFile(File file) throws IOException {
         try (InputStream input = new FileInputStream(file)) { return read(input, 32 * 1024 * 1024); }
+    }
+    /** Whether AtomicFile's reader finds the file, which first restores the backup that an interrupted write of an older version left. */
+    static boolean exists(AtomicFile file) {
+        return file.getBaseFile().exists() || new File(file.getBaseFile().getPath() + ".bak").exists();
     }
     /** Replaces the file in one step. Before Android 11, AtomicFile empties it first, and only its own reader restores the backup. */
     static void write(File file, byte[] bytes) throws IOException {

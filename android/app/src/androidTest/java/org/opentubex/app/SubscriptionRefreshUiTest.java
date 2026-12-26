@@ -166,8 +166,8 @@ public class SubscriptionRefreshUiTest {
                 .put("lengthSeconds", 120)
                 .put("viewCount", 100)
                 .put("type", "video");
-            SubscriptionRefreshResultStore.writeChannel(context, "allChannels", "videos", channelId,
-                new JSONObject().put("backgroundFormat", "entries").put("entries", new JSONArray().put(video)),
+            SubscriptionRefreshResultStore.writeChannel(context, "allChannels", "videos", new SubscriptionRefreshResultStore.ChannelPayload(channelId,
+                new JSONObject().put("backgroundFormat", "entries").put("entries", new JSONArray().put(video))),
                 System.currentTimeMillis());
             SubscriptionRefreshCoordinator.setProgress(token, 73);
             await(view, STORE + ".getters.getSubscriptionFeedRefreshProgress === 73 && " +

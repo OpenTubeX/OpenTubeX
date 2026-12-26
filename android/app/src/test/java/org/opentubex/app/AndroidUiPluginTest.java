@@ -28,7 +28,6 @@ public class AndroidUiPluginTest {
 
     @Test
     public void onlyNonVirtualAlphabeticDevicesCountAsHardwareKeyboards() {
-        assertFalse(AndroidUiPlugin.isHardwareKeyboardDevice(null));
         assertFalse(AndroidUiPlugin.isHardwareKeyboardDevice(
             true,
             InputDevice.KEYBOARD_TYPE_ALPHABETIC

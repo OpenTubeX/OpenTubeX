@@ -4,7 +4,7 @@ import { getFonts } from 'font-list'
 import { hostname, release } from 'node:os'
 
 import { IpcChannels } from '../constants'
-import { normalizeSystemAccentColor } from '../materialTheme.js'
+import { normalizeSystemAccentColor } from '../materialThemeConstants.js'
 import { createAudioOutputDeviceWatcher } from './audioOutputDevice'
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { getLinuxDistributionInfo } from './linuxDistribution'

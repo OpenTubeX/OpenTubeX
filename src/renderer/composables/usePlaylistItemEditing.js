@@ -36,10 +36,7 @@ function videoThumbnail(videoId, playlistItemId, playlistId) {
   return getSavedVideoThumbnailUrl(video, getters.getBackendPreference, getters.getCurrentInvidiousInstanceUrl, getters.getThumbnailPreference)
 }
 
-/**
- * Removes the watched videos from a user playlist.
- * @param {{ _id: string, videos: object[] }} playlist
- */
+/** @param {{ _id: string, videos: object[] }} playlist */
 export async function removeWatchedVideos(playlist) {
   const { t } = i18n.global
   const historyCacheById = store.getters.getHistoryCacheById

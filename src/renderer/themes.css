@@ -3699,11 +3699,6 @@ a:any-link {
     --subscribe-on-container: var(--md-sys-color-on-secondary-container);
   }
 
-  .btn.variant-elevated:not(.selected) {
-    --button-container: var(--md-sys-color-surface-container-low);
-    --button-foreground: var(--md-sys-color-primary);
-  }
-
   /* The light palette's container would be too bright on a fullscreen dock's dark glass. */
   .mobileLinkActions:not(.fullscreenDockTheme) .mobileLinkQuickActions {
     --quick-action-container: var(--md-sys-color-secondary-container);
