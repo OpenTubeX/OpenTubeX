@@ -3852,6 +3852,7 @@ Platforms:
   Playlists: Λίστες αναπαραγωγής
   Follower Count: 1 ακόλουθος | {count} ακόλουθοι
   Open Website: Άνοιγμα στο {platform}
+  Open Channel: Άνοιγμα καναλιού στο {platform}
   Channel Not Found: Δεν ήταν δυνατή η εύρεση αυτού του καναλιού.
   Playlist Not Found: Δεν ήταν δυνατή η εύρεση αυτής της λίστας αναπαραγωγής.
   Load Error: Δεν ήταν δυνατή η φόρτωση αυτής της σελίδας από το {platform}.

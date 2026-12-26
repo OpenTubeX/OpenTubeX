@@ -40,6 +40,7 @@
         :layout="layout"
         :avatar="feedAvatars.get(item.feedUrl)"
         :blocked="isFeedItemBlurred(item)"
+        can-hide-video
       />
     </FtAutoGrid>
     <FtAutoLoadNextPageWrapper

@@ -3836,6 +3836,7 @@ Platforms:
   Playlists: 播放列表
   Follower Count: '{count} 位关注者'
   Open Website: 在 {platform} 上打开
+  Open Channel: 在 {platform} 上打开频道
   Channel Not Found: 找不到此频道。
   Playlist Not Found: 找不到此播放列表。
   Load Error: 无法从 {platform} 加载此页面。

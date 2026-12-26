@@ -3853,6 +3853,7 @@ Platforms:
   Playlists: Daftar Putar
   Follower Count: '{count} pengikut'
   Open Website: Buka di {platform}
+  Open Channel: Buka kanal di {platform}
   Channel Not Found: Kanal ini tidak dapat ditemukan.
   Playlist Not Found: Daftar putar ini tidak dapat ditemukan.
   Load Error: Halaman ini tidak dapat dimuat dari {platform}.

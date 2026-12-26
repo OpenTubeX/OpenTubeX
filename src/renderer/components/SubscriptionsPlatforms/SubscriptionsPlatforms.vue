@@ -38,6 +38,7 @@
           :seen-actions="section.id !== 'clips'"
           :set-seen="setPlatformItemsSeen"
           :blocked="isFeedItemBlurred(item)"
+          can-hide-video
         />
       </FtAutoGrid>
     </section>

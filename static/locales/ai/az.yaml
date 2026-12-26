@@ -3845,6 +3845,7 @@ Platforms:
   Playlists: Pleylistlər
   Follower Count: 1 izləyici | {count} izləyici
   Open Website: '{platform} saytında aç'
+  Open Channel: Kanalı {platform} saytında aç
   Channel Not Found: Bu kanal tapılmadı.
   Playlist Not Found: Bu pleylist tapılmadı.
   Load Error: Bu səhifə {platform} saytından yüklənə bilmədi.

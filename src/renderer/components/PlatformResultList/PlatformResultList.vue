@@ -22,6 +22,7 @@
         :avatar="channel && (!result.item.channelId || result.item.channelId === channel.id) ? channel.avatar ?? null : null"
         :seen-actions="false"
         :show-category="showCategories"
+        :can-hide-video="useVideosHidden"
       />
       <FtListPlatformChannel
         v-else-if="result.kind === 'channel'"
@@ -73,6 +74,7 @@ import { getPlatformChannelKey } from '../../../platforms/routes'
 import { getHiddenPlatformChannelName } from '../../helpers/hiddenPlatformChannels'
 import { useFeedItemLayout } from '../FtListFeedItem/feedFirstScreen'
 import { containsForbiddenText } from '../../helpers/blockedItems'
+import { isExternalMediaHidden } from '../../helpers/externalMediaHistory'
 import store from '../../store/index'
 
 const props = defineProps({
@@ -104,6 +106,9 @@ const props = defineProps({
 
 const { layout, getFirstScreenItemCount } = useFeedItemLayout()
 const categories = computed(() => props.results.length > 0 && props.results.every(result => result.kind === 'category'))
+
+/** Like on YouTube, a channel's own page and playlists still list hidden videos */
+const useVideosHidden = computed(() => props.channel === null && props.hideForbiddenTitles)
 
 /**
  * The texts that a result's title or channel contains when the block list hides it
@@ -143,6 +148,7 @@ const shownResults = computed(() => {
   const forbiddenTitles = props.hideForbiddenTitles ? store.getters.getActiveForbiddenTitles : []
   // Like on YouTube, a channel's own page still lists what it uploaded
   const hiddenChannels = store.getters.getActiveChannelsHiddenNames
+  const hiddenVideoIds = store.getters.getActiveVideosHiddenIds
   const ownChannel = props.channel ? getPlatformChannelKey(props.channel) : null
   const blur = store.getters.getBlurBlockedItemsActive
   return props.results.flatMap(result => {
@@ -150,7 +156,8 @@ const shownResults = computed(() => {
     // Also when it streamed with a hidden collaborator. Items there can leave out their channel.
     const ownResult = ownChannel !== null && channels.length > 0 &&
       (!channels[0].id || getPlatformChannelKey(channels[0]) === ownChannel)
-    const blocked = containsForbiddenText(resultTexts(result), forbiddenTitles) || (!ownResult &&
+    const blocked = containsForbiddenText(resultTexts(result), forbiddenTitles) ||
+      (useVideosHidden.value && result.kind === 'item' && isExternalMediaHidden(result.item, hiddenVideoIds)) || (!ownResult &&
       channels.some(channel => !!channel.id && hiddenChannels.has(getHiddenPlatformChannelName(channel))))
     return blocked && !blur ? [] : [{ result, id: platformResultKey(result), blocked }]
   })

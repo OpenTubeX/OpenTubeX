@@ -3806,6 +3806,7 @@ Platforms:
   Playlists: Плейлисты
   Follower Count: '{count} подписчик | {count} подписчика | {count} подписчиков'
   Open Website: Открыть в {platform}
+  Open Channel: Открыть канал в {platform}
   Channel Not Found: Этот канал не найден.
   Playlist Not Found: Этот плейлист не найден.
   Load Error: Не удалось загрузить эту страницу с {platform}.

@@ -3838,6 +3838,7 @@ Platforms:
   Playlists: قوائم التشغيل
   Follower Count: '{count} متابع | متابع واحد | متابعان ({count}) | {count} متابعين | {count} متابعًا | {count} متابع'
   Open Website: فتح في {platform}
+  Open Channel: فتح القناة في {platform}
   Channel Not Found: تعذّر العثور على هذه القناة.
   Playlist Not Found: تعذّر العثور على قائمة التشغيل هذه.
   Load Error: تعذّر تحميل هذه الصفحة من {platform}.

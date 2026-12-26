@@ -15,7 +15,7 @@ import {
   MISSING_THUMBNAIL_SIZE,
   parseThumbnailFileName
 } from '../renderer/helpers/thumbnailFileName'
-import { createSavedThumbnailRecords } from './savedThumbnailRecords'
+import { createSavedThumbnailRecords, isThumbnailVideoId } from './savedThumbnailRecords'
 import { chooseImageFolder } from './screenshotFolderIpc'
 import { writeNewFile } from './writeNewFile'
 import { readAtMost } from './utils'
@@ -53,7 +53,7 @@ export function setupThumbnailSavingIpc({ updateSettingFromMain }) {
   })
 
   handleTrusted(IpcChannels.SAVE_THUMBNAIL, async (event, videoId, fileName, data, automatic) => {
-    if (!isVideoId(videoId) ||
+    if (!isThumbnailVideoId(videoId) ||
       typeof fileName !== 'string' || !(data instanceof ArrayBuffer)) {
       return null
     }

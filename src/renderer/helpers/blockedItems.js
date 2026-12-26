@@ -1,6 +1,7 @@
 import { reactive } from 'vue'
 
 import store from '../store/index'
+import { isExternalMediaHidden } from './externalMediaHistory'
 import { isVideoHiddenByPreferences } from './subscriptionFilters'
 
 /**
@@ -35,11 +36,14 @@ export function containsForbiddenText(texts, forbiddenTitles) {
 
 /**
  * Whether a list of items of other platforms or RSS feeds shows the item
- * blurred, as the block list matches its title or channel
- * @param {{ title?: string, author?: string }} item
+ * blurred, as the block list matches its title or channel, or hides the item
+ * @param {{ url: string, title?: string, author?: string, isLive?: boolean }} item
  */
 export function isFeedItemBlurred(item) {
-  return store.getters.getBlurBlockedItemsActive && containsForbiddenText([item.title, item.author], store.getters.getActiveForbiddenTitles)
+  return store.getters.getBlurBlockedItemsActive && (
+    containsForbiddenText([item.title, item.author], store.getters.getActiveForbiddenTitles) ||
+    isExternalMediaHidden(item, store.getters.getActiveVideosHiddenIds)
+  )
 }
 
 /**

@@ -3836,6 +3836,7 @@ Platforms:
   Playlists: Spellistor
   Follower Count: 1 följare | {count} följare
   Open Website: Öppna på {platform}
+  Open Channel: Öppna kanalen på {platform}
   Channel Not Found: Den här kanalen kunde inte hittas.
   Playlist Not Found: Den här spellistan kunde inte hittas.
   Load Error: Den här sidan kunde inte läsas in från {platform}.

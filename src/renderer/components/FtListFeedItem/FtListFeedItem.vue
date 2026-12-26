@@ -478,6 +478,8 @@ import { isPlatformEnabled } from '../../helpers/platformEnabled'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { getStreamTogetherRows } from '../../helpers/streamTogether'
 import { isPlatformChannelHidden, setPlatformChannelHidden } from '../../helpers/hiddenPlatformChannels'
+import { hideVideo, unhideVideo } from '../../helpers/hiddenVideos'
+import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 
 const props = defineProps({
@@ -532,6 +534,11 @@ const props = defineProps({
   showCategory: {
     type: Boolean,
     default: true
+  },
+  /** Whether the list applies the hidden videos */
+  canHideVideo: {
+    type: Boolean,
+    default: false
   },
   /** Like YouTube videos, `watchPlaylistItem` shows the compact rows of the watch page's playlist */
   appearance: {
@@ -1045,7 +1052,7 @@ function addToWatchQueue(playNext) {
   })
 }
 
-const downloadItem = computed(() => canDownload.value
+const downloadItem = computed(() => canDownload.value && !isUpcoming.value
   ? downloadMenuItem({
       label: t('Downloads.Download'),
       target: () => ({ externalUrl: props.data.url, title: props.data.title, thumbnail: thumbnail.value }),
@@ -1132,10 +1139,16 @@ const removeFromPlaylistItem = computed(() => inUserPlaylist.value && props.canR
       run: () => emitPlaylistEvent('remove-from-playlist')
     }
   : null)
-const canMarkAsFullyWatched = computed(() => position.value?.seconds > 0 &&
-  position.value.seconds < (historyEntry.value.lengthSeconds || Infinity) - 2)
+const canMarkAsWatched = computed(() => !props.data.isLive && !isUpcoming.value)
+const canMarkAsFullyWatched = computed(() => {
+  if (!canMarkAsWatched.value) return false
+  const seconds = position.value?.seconds ?? 0
+  const length = historyEntry.value?.lengthSeconds > 0 ? historyEntry.value.lengthSeconds : props.data.duration
+  // Without a length, it only clears the saved position
+  return length > 0 ? !(position.value?.watched && seconds >= length - 2) : seconds > 0
+})
 const watchedItem = computed(() => {
-  if (props.data.isLive) return null
+  if (!canMarkAsWatched.value) return null
   const watched = position.value?.watched === true
   return {
     label: watched ? t('Video.Unmark As Watched') : t('Video.Mark As Watched'),
@@ -1153,6 +1166,20 @@ const seenItem = computed(() => {
   if (showMarkAsSeen.value) return { label: t('Subscriptions.Mark As Seen'), icon: ['fas', 'check'], run: () => markAsSeen() }
   return showMarkAsUnseen.value ? { label: t('Subscriptions.Mark As Unseen'), icon: ['fas', 'eye-slash'], run: markAsUnseen } : null
 })
+// The mobile apps only download over HTTPS
+const saveThumbnailItem = computed(() => supportsThumbnailSaving && store.getters.getEnableThumbnailSaving &&
+  historyId.value !== null && /^https:\/\//.test(props.data.thumbnail)
+  ? {
+      label: t('Video.Save Thumbnail'),
+      icon: ['fas', 'file-image'],
+      run: () => saveThumbnailManually({
+        videoId: historyId.value,
+        title: props.data.title,
+        channelName: props.data.author,
+        published: props.data.published ?? undefined
+      }, props.data.thumbnail)
+    }
+  : null)
 const openWebsiteItem = computed(() => ({
   // Feeds that aren't from a supported platform link to any website
   label: platform.value ? t('Platforms.Open Website', { platform: platform.value.name }) : t('Share.Open Link'),
@@ -1206,6 +1233,31 @@ const hideChannelItem = computed(() => {
   }
 })
 
+const openChannelWebsiteItem = computed(() => platform.value && props.data.channelId
+  ? {
+      label: t('Platforms.Open Channel', { platform: platform.value.name }),
+      icon: platformIcon.value,
+      run: async () => {
+        // The item can show another one while this waits.
+        const { platform: platformId, channelId } = props.data
+        // Loaded on demand, as the platforms would otherwise load with every list.
+        const { openPlatformChannelWebsite } = await import('../../helpers/channel-context-menu')
+        await openPlatformChannelWebsite(platformId, channelId, t)
+      }
+    }
+  : null)
+// Every broadcast of a channel shares its address, so live streams can't be hidden
+const hideVideoItem = computed(() => {
+  if (!props.canHideVideo || props.data.isLive || historyId.value === null) return null
+  return store.getters.getVideosHiddenIds.has(historyId.value)
+    ? { label: t('Video.Unhide Video'), icon: ['fas', 'eye'], run: () => unhideVideo(historyId.value, t) }
+    : {
+        label: t('Video.Hide Video'),
+        icon: ['fas', 'eye-slash'],
+        run: () => hideVideo({ videoId: historyId.value, title: props.data.title, author: props.data.author ?? '' }, t)
+      }
+})
+
 const menuItems = computed(() => {
   // The bottom sheet leads with the thumbnail actions, so it leaves out list
   // actions that repeat them, such as moving the item in a user playlist.
@@ -1236,7 +1288,6 @@ const menuItems = computed(() => {
     if (addToPlaylistItem.value) items.push({ type: 'separator' })
   }
   if (watchedItem.value) items.push(watchedItem.value)
-  // Without a saved position, marking it as watched already starts it over next time
   if (canMarkAsFullyWatched.value) items.push(fullyWatchedItem.value)
   if (seenItem.value) items.push(seenItem.value)
   if (historyEntry.value) {
@@ -1247,7 +1298,7 @@ const menuItems = computed(() => {
     })
   }
   if (downloadItem.value) items.push(downloadItem.value)
-  if (hideChannelItem.value) items.push(hideChannelItem.value)
+  if (saveThumbnailItem.value) items.push(saveThumbnailItem.value)
   if (inUserPlaylist.value && (props.canMoveVideoUp || props.canMoveVideoDown)) {
     if (items.length > 0 && items.at(-1).type !== 'separator') items.push({ type: 'separator' })
     if (props.canMoveVideoUp) {
@@ -1261,6 +1312,9 @@ const menuItems = computed(() => {
   if (items.length > 0 && items.at(-1).type !== 'separator') items.push({ type: 'separator' })
   items.push(copyLinkItem.value, openWebsiteItem.value)
   if (shareLinkItem.value) items.push(shareLinkItem.value)
+  if (openChannelWebsiteItem.value) items.push({ type: 'separator' }, openChannelWebsiteItem.value)
+  const hideItems = [hideVideoItem.value, hideChannelItem.value].filter(item => item !== null)
+  if (hideItems.length > 0) items.push({ type: 'separator' }, ...hideItems)
   return items.map(item => item.type === 'separator' ? item : { enabled: true, ...item })
 })
 
@@ -1378,7 +1432,7 @@ function handleTileKeydown(event) {
     event.preventDefault()
     if (showMarkAsSeen.value) {
       markAsSeen()
-    } else if (!props.data.isLive) {
+    } else if (canMarkAsWatched.value) {
       setWatched(position.value?.watched !== true)
     }
   }

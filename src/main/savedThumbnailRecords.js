@@ -2,9 +2,18 @@
 
 import { readJsonState } from './readJsonState.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
-import { isRecord, isVideoId } from '../sharedUtils.js'
+import { isRecord, isVideoId, normalizeHttpUrl } from '../sharedUtils.js'
 
 const MAX_RECORDED_THUMBNAILS = 10_000
+
+/**
+ * YouTube videos have their ID, and media from other sites its address.
+ * @param {unknown} value
+ * @returns {value is string}
+ */
+export function isThumbnailVideoId(value) {
+  return isVideoId(value) || (typeof value === 'string' && normalizeHttpUrl(value) === value)
+}
 
 /** @typedef {Map<string, { path: string }>} SavedThumbnailRecords */
 
@@ -70,6 +79,6 @@ export function createSavedThumbnailRecords(getRecordPath) {
 async function readRecords(recordPath) {
   const records = await readJsonState(recordPath, 'thumbnail records', isRecord) ?? {}
   return new Map(Object.entries(records)
-    .filter(([videoId, record]) => isVideoId(videoId) && typeof record?.path === 'string')
+    .filter(([videoId, record]) => isThumbnailVideoId(videoId) && typeof record?.path === 'string')
     .map(([videoId, { path }]) => [videoId, { path }]))
 }

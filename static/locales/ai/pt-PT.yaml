@@ -3829,6 +3829,7 @@ Platforms:
   Playlists: Listas de reprodução
   Follower Count: 1 seguidor | {count} de seguidores | {count} seguidores
   Open Website: Abrir em {platform}
+  Open Channel: Abrir canal em {platform}
   Channel Not Found: Não foi possível encontrar este canal.
   Playlist Not Found: Não foi possível encontrar esta lista de reprodução.
   Load Error: Não foi possível carregar esta página a partir de {platform}.

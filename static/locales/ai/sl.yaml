@@ -4404,6 +4404,7 @@ Platforms:
   Playlists: Seznami predvajanja
   Follower Count: '{count} sledilec | {count} sledilca | {count} sledilci | {count} sledilcev'
   Open Website: Odpri v {platform}
+  Open Channel: Odpri kanal v {platform}
   Channel Not Found: Tega kanala ni bilo mogoče najti.
   Playlist Not Found: Tega seznama predvajanja ni bilo mogoče najti.
   Load Error: Te strani ni bilo mogoče naložiti s platforme {platform}.

@@ -3837,6 +3837,7 @@ Platforms:
   Playlists: Lejátszási listák
   Follower Count: 1 követő | {count} követő
   Open Website: 'Megnyitás itt: {platform}'
+  Open Channel: 'Csatorna megnyitása itt: {platform}'
   Channel Not Found: Ez a csatorna nem található.
   Playlist Not Found: Ez a lejátszási lista nem található.
   Load Error: 'Ezt az oldalt nem sikerült betölteni innen: {platform}.'

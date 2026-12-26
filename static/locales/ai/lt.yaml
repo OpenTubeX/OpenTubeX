@@ -4323,6 +4323,7 @@ Platforms:
   Playlists: Grojaraščiai
   Follower Count: '{count} sekėjas | {count} sekėjai | {count} sekėjų'
   Open Website: Atidaryti platformoje {platform}
+  Open Channel: Atidaryti kanalą platformoje {platform}
   Channel Not Found: Šio kanalo rasti nepavyko.
   Playlist Not Found: Šio grojaraščio rasti nepavyko.
   Load Error: Nepavyko įkelti šio puslapio iš {platform}.

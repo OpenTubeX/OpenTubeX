@@ -42,6 +42,11 @@ final class SavedThumbnails {
         this.file = new AtomicFile(file);
     }
 
+    /** YouTube videos have their ID, and media from other sites its address. */
+    static boolean isVideoId(String videoId) {
+        return videoId.matches("[\\w-]{11}|https?://\\S+");
+    }
+
     synchronized boolean has(String videoId) throws IOException {
         return load().containsKey(videoId);
     }
@@ -130,7 +135,7 @@ final class SavedThumbnails {
                 JSONObject json = new JSONObject(contents);
                 for (Iterator<String> keys = json.keys(); keys.hasNext();) {
                     String videoId = keys.next();
-                    if (videoId.matches("[\\w-]{11}")) loaded.put(videoId, json.optLong(videoId));
+                    if (isVideoId(videoId)) loaded.put(videoId, json.optLong(videoId));
                 }
             } catch (JSONException error) {
                 // A corrupted record cannot be recovered, so start a new one.

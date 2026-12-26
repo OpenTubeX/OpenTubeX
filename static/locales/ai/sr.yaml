@@ -3922,6 +3922,7 @@ Platforms:
   Playlists: Плејлисте
   Follower Count: '{count} пратилац | {count} пратиоца | {count} пратилаца'
   Open Website: Отвори на платформи {platform}
+  Open Channel: Отвори канал на платформи {platform}
   Channel Not Found: Овај канал није пронађен.
   Playlist Not Found: Ова плејлиста није пронађена.
   Load Error: Ова страница није могла да се учита са платформе {platform}.

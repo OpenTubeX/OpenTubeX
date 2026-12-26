@@ -3836,6 +3836,7 @@ Platforms:
   Playlists: Playlisty
   Follower Count: 1 sledující | {count} sledující | {count} sledujících
   Open Website: Otevřít na webu {platform}
+  Open Channel: Otevřít kanál na webu {platform}
   Channel Not Found: Tento kanál nebyl nalezen.
   Playlist Not Found: Tento playlist nebyl nalezen.
   Load Error: Tuto stránku se nepodařilo načíst z platformy {platform}.

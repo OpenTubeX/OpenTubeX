@@ -4466,6 +4466,7 @@ Platforms:
   Playlists: Llistes de reproducció
   Follower Count: 1 seguidor | {count} de seguidors | {count} seguidors
   Open Website: Obre a {platform}
+  Open Channel: Obre el canal a {platform}
   Channel Not Found: No s'ha pogut trobar aquest canal.
   Playlist Not Found: No s'ha pogut trobar aquesta llista de reproducció.
   Load Error: No s'ha pogut carregar aquesta pàgina des de {platform}.

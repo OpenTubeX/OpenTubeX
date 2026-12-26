@@ -5,7 +5,7 @@ import { canonicalChannelAvatarUrl } from './playlist-bookmarks.js'
 import { findFollowedChannel, followPlatformChannel, unfollowPlatformChannel } from './platformFeed'
 import { isPlatformChannelHidden, setChannelTagHidden, setPlatformChannelHidden } from './hiddenPlatformChannels'
 import { isPlatformEnabled } from './enabledPlatforms'
-import { copyToClipboard, showToast } from './utils'
+import { copyToClipboard, openExternalLink, showToast } from './utils'
 import { getPlatform } from '../../platforms/index'
 import { getPlatformChannelKey } from '../../platforms/routes'
 
@@ -171,6 +171,51 @@ async function loadPlatformChannel(platformId, id) {
 }
 
 /**
+ * Opens the page of a channel on its platform's website.
+ * @param {string} platformId
+ * @param {string} id
+ * @param {(key: string) => string} t
+ */
+export async function openPlatformChannelWebsite(platformId, id, t) {
+  let url
+  try {
+    url = await getPlatformChannelUrl(platformId, id)
+  } catch (error) {
+    showChannelLoadError(error, t)
+    return
+  }
+  if (url) {
+    openExternalLink(url)
+  } else {
+    showChannelNotFound(t)
+  }
+}
+
+/**
+ * The address of a channel's page, which only the platform knows for channels
+ * that are neither followed nor pinned.
+ * @param {string} platformId
+ * @param {string} id
+ */
+async function getPlatformChannelUrl(platformId, id) {
+  return findPinnedPlatformChannel(platformId, id)?.url ?? (await loadPlatformChannel(platformId, id))?.url
+}
+
+/** @param {(key: string) => string} t */
+function showChannelNotFound(t) {
+  showToast({ message: t('Subscriptions.Platforms.Channel Not Found'), icon: ['fas', 'circle-exclamation'] })
+}
+
+/**
+ * @param {unknown} error
+ * @param {(key: string) => string} t
+ */
+function showChannelLoadError(error, t) {
+  console.error('Failed to load the channel', error)
+  showToast({ message: t('Subscriptions.Platforms.Channel Could Not Be Loaded'), icon: ['fas', 'circle-exclamation'] })
+}
+
+/**
  * @param {{ platform: string, id: string, name: string, avatar?: string | null, url?: string }} channel
  * @param {(key: string, parameters?: object) => string} t
  * @param {boolean} copyLink
@@ -181,11 +226,6 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
   // A link can name the channel by another of its IDs, like a SoundCloud username.
   const hiddenId = [id, followed?.id, pinned?.channelId].find(candidate => candidate && isPlatformChannelHidden(platform, candidate))
   const hidden = hiddenId !== undefined
-  const showError = (message) => showToast({ message, icon: ['fas', 'circle-exclamation'] })
-  const showLoadError = (error) => {
-    console.error('Failed to load the channel', error)
-    showError(t('Subscriptions.Platforms.Channel Could Not Be Loaded'))
-  }
 
   const items = [{
     label: followed ? t('Subscriptions.Platforms.Unfollow') : t('Subscriptions.Platforms.Follow'),
@@ -198,10 +238,10 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
             await unfollowPlatformChannel(followed)
           }
         } else if (await followPlatformChannel(platform, id) === null) {
-          showError(t('Subscriptions.Platforms.Channel Not Found'))
+          showChannelNotFound(t)
         }
       } catch (error) {
-        showLoadError(error)
+        showChannelLoadError(error, t)
       }
     }
   }, {
@@ -214,7 +254,7 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
         try {
           const channel = await loadPlatformChannel(platform, id)
           if (!channel) {
-            showError(t('Subscriptions.Platforms.Channel Not Found'))
+            showChannelNotFound(t)
             return
           }
           // Keyed by platform, as IDs of different platforms can be the same
@@ -227,7 +267,7 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
             url: channel.url
           }
         } catch (error) {
-          showLoadError(error)
+          showChannelLoadError(error, t)
           return
         }
       }
@@ -236,7 +276,7 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
         ...channels.filter(channel => channel.id !== removedId),
         ...pin ? [pin] : [],
       ])
-      if (!saved) showError(t('Channel.Failed to save subscription settings'))
+      if (!saved) showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
     }
   }, {
     // Like on YouTube channels, the channel filter hides the channel from lists
@@ -253,11 +293,11 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
       try {
         channel = await loadPlatformChannel(platform, id)
       } catch (error) {
-        showLoadError(error)
+        showChannelLoadError(error, t)
         return
       }
       if (!channel) {
-        showError(t('Subscriptions.Platforms.Channel Not Found'))
+        showChannelNotFound(t)
         return
       }
       await setPlatformChannelHidden({ platform, id: channel.id, name: channel.name, avatar: channel.avatar ?? avatar ?? pinned?.thumbnail }, true, t)
@@ -270,19 +310,17 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
     icon: ['fas', 'link'],
     enabled: true,
     run: async () => {
-      let url = linkUrl ?? followed?.url ?? pinned?.url
-      if (!url) {
-        try {
-          url = (await loadPlatformChannel(platform, id))?.url
-        } catch (error) {
-          showLoadError(error)
-          return
-        }
+      let url
+      try {
+        url = linkUrl ?? await getPlatformChannelUrl(platform, id)
+      } catch (error) {
+        showChannelLoadError(error, t)
+        return
       }
       if (url) {
         copyToClipboard(url)
       } else {
-        showError(t('Subscriptions.Platforms.Channel Not Found'))
+        showChannelNotFound(t)
       }
     }
   })

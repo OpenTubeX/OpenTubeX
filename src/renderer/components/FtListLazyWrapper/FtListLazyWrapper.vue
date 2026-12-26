@@ -38,6 +38,7 @@
           :playlist-item-id="playlistItemId ?? displayedData.playlistItemId ?? null"
           :always-show-add-to-playlist-button="alwaysShowAddToPlaylistButton"
           :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
+          :can-hide-video="useVideosHidden"
           :can-move-video-up="canMoveVideoUp"
           :can-move-video-down="canMoveVideoDown"
           :can-remove-from-playlist="canRemoveFromPlaylist"

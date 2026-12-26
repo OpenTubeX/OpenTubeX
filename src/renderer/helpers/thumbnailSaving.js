@@ -4,6 +4,7 @@ import { capacitorHttpFetch } from './api/capacitor-http'
 import { hasSavedAndroidThumbnail, saveAndroidThumbnail } from './androidStorage'
 import { folders } from '../platform/folders'
 import { getAutomaticThumbnailRule, matchesAutomaticThumbnailRule } from './automaticDownloadRules'
+import { getExternalMediaFileNameId, isExternalMediaHistoryId } from './externalMediaHistory'
 import { showToast, showToastOnAllTabs, writeFileWithPicker } from './utils'
 import {
   DEFAULT_THUMBNAIL_FILENAME_PATTERN,
@@ -23,13 +24,14 @@ const pendingAutomaticVideoIds = new Set()
 
 /**
  * The thumbnails to try in order. A custom thumbnail, such as DeArrow's or a
- * chosen video frame, is saved as shown instead of being replaced.
+ * chosen video frame, and one of media from another site is saved as shown
+ * instead of being replaced.
  * @param {string} videoId
  * @param {string | null} [shownThumbnail]
  * @returns {string[]}
  */
 function getThumbnailCandidates(videoId, shownThumbnail = null) {
-  if (shownThumbnail && !/\/vi(?:_webp)?\/[\w-]{11}\/(?:maxres|sd|hq|mq)?default\.(?:jpg|webp)(?:[?#]|$)/.test(shownThumbnail)) {
+  if (shownThumbnail && (isExternalMediaHistoryId(videoId) || !/\/vi(?:_webp)?\/[\w-]{11}\/(?:maxres|sd|hq|mq)?default\.(?:jpg|webp)(?:[?#]|$)/.test(shownThumbnail))) {
     return [shownThumbnail]
   }
 
@@ -126,7 +128,7 @@ async function hasSavedThumbnail(videoId) {
 async function saveThumbnail(video, shownThumbnail, automatic) {
   const fileName = parseThumbnailFileName(store.getters.getThumbnailFilenamePattern || DEFAULT_THUMBNAIL_FILENAME_PATTERN, {
     date: getThumbnailFileDate(video.published),
-    videoId: video.videoId,
+    videoId: isExternalMediaHistoryId(video.videoId) ? getExternalMediaFileNameId(video.videoId) : video.videoId,
     title: video.title,
     channelName: video.channelName
   }, i18n.global.t)
@@ -167,7 +169,7 @@ async function showSavedThumbnail(videoId) {
 
 /**
  * Saves a video's thumbnail after the user asked for it.
- * @param {{ videoId: string, title?: string, channelName?: string, published?: number }} video
+ * @param {{ videoId: string, title?: string, channelName?: string, published?: number }} video media from other sites has its history ID
  * @param {string | null} [shownThumbnail] the thumbnail the user sees, when it is not YouTube's own
  */
 export async function saveThumbnailManually(video, shownThumbnail = null) {

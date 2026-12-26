@@ -575,6 +575,7 @@ import { cardDownloadId, playDownloadedFile, refreshDownloadRecords } from '../.
 import { isSubscriptionEntryNew } from '../../helpers/subscription-seen-videos'
 import { queueSwipeAction, findSwipeDownload, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { hideVideo, unhideVideo } from '../../helpers/hiddenVideos'
 import { saveThumbnailManually, supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
 import { FtIcon } from '@opentubex/icons'
 import { computed, defineAsyncComponent, getCurrentInstance, inject, onBeforeUnmount, ref, toRaw, toRef, useTemplateRef, watch } from 'vue'
@@ -1857,10 +1858,10 @@ function handleOptionsClick(option) {
       openExternalLink(getInvidiousChannelUrl())
       break
     case 'hideVideo':
-      hideVideo()
+      hideVideo({ videoId: id.value, title: title.value, author: channelName.value ?? '' }, t)
       break
     case 'unhideVideo':
-      unhideVideo(id.value)
+      unhideVideo(id.value, t)
       break
     case 'hideChannel':
     case 'unhideChannel': {
@@ -2788,37 +2789,6 @@ const addToPlaylistVideoData = computed(() => ({
   // Lets Home's recommendations leave saved music out
   ...(props.data.isMusic === true ? { isMusic: true } : {}),
 }))
-
-async function hideVideo() {
-  // The time tells this hide apart from a later one, which Undo must keep.
-  const video = { videoId: id.value, title: title.value, author: channelName.value ?? '', hiddenAt: Date.now() }
-  // Edit the saved list, which sync or another window may have changed.
-  // A failed save restores the list, so the video stays and nothing is announced.
-  const saved = await store.dispatch('updateVideosHidden', saved => JSON.stringify([
-    ...JSON.parse(saved).filter(item => item?.videoId !== video.videoId),
-    video
-  ]))
-  if (!saved) return
-
-  showToast({
-    message: t('Video Hidden From Lists'),
-    time: 5000,
-    icon: ['fas', 'eye-slash'],
-    buttons: [{
-      label: t('Undo'),
-      icon: ['fas', 'arrow-rotate-left'],
-      primary: true,
-      action: () => store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved)
-        .filter(item => item?.videoId !== video.videoId || item.hiddenAt !== video.hiddenAt))),
-    }],
-  })
-}
-
-/** @param {string} videoId */
-async function unhideVideo(videoId) {
-  if (!await store.dispatch('updateVideosHidden', saved => JSON.stringify(JSON.parse(saved).filter(item => item?.videoId !== videoId)))) return
-  showToast({ message: t('Video Shown In Lists Again'), icon: ['fas', 'eye'] })
-}
 
 function toggleQuickBookmarked() {
   if (!isQuickBookmarkEnabled.value) {

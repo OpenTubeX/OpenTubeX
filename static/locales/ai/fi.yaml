@@ -3846,6 +3846,7 @@ Platforms:
   Playlists: Soittolistat
   Follower Count: 1 seuraaja | {count} seuraajaa
   Open Website: Avaa palvelussa {platform}
+  Open Channel: Avaa kanava palvelussa {platform}
   Channel Not Found: Tätä kanavaa ei löytynyt.
   Playlist Not Found: Tätä soittolistaa ei löytynyt.
   Load Error: Tätä sivua ei voitu ladata palvelusta {platform}.

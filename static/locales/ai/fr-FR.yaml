@@ -3807,6 +3807,7 @@ Platforms:
   Playlists: Playlists
   Follower Count: '{count} abonné | {count} d’abonnés | {count} abonnés'
   Open Website: Ouvrir sur {platform}
+  Open Channel: Ouvrir la chaîne sur {platform}
   Channel Not Found: Cette chaîne est introuvable.
   Playlist Not Found: Cette playlist est introuvable.
   Load Error: Impossible de charger cette page depuis {platform}.
