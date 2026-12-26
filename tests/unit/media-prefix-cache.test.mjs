@@ -10,6 +10,7 @@ import {
   prefetchVisionOsMedia,
   selectPrefetchFormats,
 } from '../../src/renderer/helpers/player/mediaPrefixCache.js'
+import { stubGlobals } from '../helpers/globals.mjs'
 
 const fakeShaka = {
   util: {
@@ -167,334 +168,162 @@ test('selectPrefetchFormats prefetches the lowest auto quality when none meets t
   assert.equal(picked.video?.itag, 247)
 })
 
-test('createCachedMediaTransport fulfills init/index progressively while Segment 0 is still streaming and sets fromCache', async () => {
+const NETWORK_DATA = new Uint8Array([1, 2, 3])
+
+/**
+ * Prefetches a video format and returns the player's requests for it.
+ * @param {import('node:test').TestContext} t
+ * @param {object} options
+ * @param {string} options.id
+ * @param {(url: string) => Promise<Response>} options.fetch answers the prefetch
+ * @param {object} [options.format] what differs from a 720p WebM format of 400,000 bytes
+ * @param {object} [options.prefetch] more prefetch options
+ */
+async function prefetched(t, { id, fetch, format, prefetch }) {
   clearMediaPrefixCache()
-  const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=stream1&itag=248&lmt=100&clen=400000'
+  t.after(clearMediaPrefixCache)
+  stubGlobals(t, { window: { fetch } })
+  const adaptiveFormat = {
+    itag: 248,
+    mimeType: 'video/webm; codecs="vp9"',
+    bitrate: 500_000,
+    width: 1280,
+    height: 720,
+    fps: 30,
+    initRange: { start: '0', end: '219' },
+    indexRange: { start: '220', end: '874' },
+    contentLength: '400000',
+    ...format,
+  }
+  const url = `https://rr1---sn-a.googlevideo.com/videoplayback?id=${id}&itag=${adaptiveFormat.itag}&lmt=100&clen=${adaptiveFormat.contentLength}`
+  await prefetchVisionOsMedia(id, { streamingData: { adaptiveFormats: [{ ...adaptiveFormat, url }] } }, {
+    defaultQuality: '720',
+    defaultVideoFormat: 'dash',
+    preferredVideoCodec: 'auto',
+    networkQualityLimit: 'none',
+    ...prefetch,
+  })
+  let networkRequests = 0
+  const transport = createCachedMediaTransport(fakeShaka, () => {
+    networkRequests++
+    return new fakeShaka.util.AbortableOperation(Promise.resolve({ data: NETWORK_DATA.buffer, fromCache: false }))
+  })
+  return {
+    request: range => transport(`${url}&range=${range}`, { headers: {} }).promise,
+    networkRequests: () => networkRequests,
+  }
+}
+
+async function assertFallsBack(player, range) {
+  const response = await player.request(range)
+  assert.equal(player.networkRequests(), 1)
+  assert.equal(response.fromCache, false)
+  assert.deepEqual(new Uint8Array(response.data), NETWORK_DATA)
+}
+
+test('createCachedMediaTransport fulfills init/index progressively while Segment 0 is still streaming and sets fromCache', async t => {
   const fullData = new Uint8Array(300_000)
   for (let i = 0; i < fullData.length; i++) fullData[i] = i & 0xff
 
-  let enqueueChunk
-  let closeStream
-  const stream = new ReadableStream({
-    start(controller) {
-      enqueueChunk = chunk => controller.enqueue(chunk)
-      closeStream = () => controller.close()
-    }
+  let stream
+  const body = new ReadableStream({ start(controller) { stream = controller } })
+  const player = await prefetched(t, {
+    id: 'stream1',
+    fetch: async () => new Response(body, { status: 200, headers: { 'content-type': 'video/webm' } }),
   })
 
-  const origWindow = globalThis.window
-  globalThis.window = /** @type {any} */ ({
-    fetch: async () => new Response(stream, { status: 200, headers: { 'content-type': 'video/webm' } })
-  })
+  // Request init (0-219) and index (220-874) BEFORE the stream finishes
+  const initRequest = player.request('0-219')
+  const indexRequest = player.request('220-874')
 
-  try {
-    await prefetchVisionOsMedia('vid00000001', {
-      streamingData: {
-        adaptiveFormats: [{
-          itag: 248,
-          url: baseUrl,
-          mimeType: 'video/webm; codecs="vp9"',
-          bitrate: 500_000,
-          width: 1280,
-          height: 720,
-          fps: 30,
-          initRange: { start: '0', end: '219' },
-          indexRange: { start: '220', end: '874' },
-          contentLength: '400000',
-        }]
-      }
-    }, {
-      defaultQuality: '720',
-      defaultVideoFormat: 'dash',
-      preferredVideoCodec: 'auto',
-      networkQualityLimit: 'none',
-    })
+  // Deliver only the first 1024 bytes — init and index must resolve immediately!
+  stream.enqueue(fullData.subarray(0, 1024))
+  const [initRes, indexRes] = await Promise.all([initRequest, indexRequest])
+  assert.equal(initRes.fromCache, true)
+  assert.equal(indexRes.fromCache, true)
+  assert.deepEqual(new Uint8Array(initRes.data), fullData.subarray(0, 220))
+  assert.deepEqual(new Uint8Array(indexRes.data), fullData.subarray(220, 875))
 
-    let baseCalls = 0
-    const transport = createCachedMediaTransport(fakeShaka, () => {
-      baseCalls++
-      throw new Error('basePlugin should not have been called for cached ranges')
-    })
+  // Now request Segment 0 (875-200000) and duplicate init (0-219)
+  const dupInitRes = await player.request('0-219')
+  assert.equal(dupInitRes.fromCache, true)
+  assert.deepEqual(new Uint8Array(dupInitRes.data), fullData.subarray(0, 220))
 
-    // Request init (0-219) and index (220-874) BEFORE the stream finishes
-    const initOp = transport(`${baseUrl}&range=0-219`, { headers: {} })
-    const indexOp = transport(`${baseUrl}&range=220-874`, { headers: {} })
-
-    // Deliver only the first 1024 bytes — init and index must resolve immediately!
-    enqueueChunk(fullData.subarray(0, 1024))
-    const [initRes, indexRes] = await Promise.all([initOp.promise, indexOp.promise])
-    assert.equal(initRes.fromCache, true)
-    assert.equal(indexRes.fromCache, true)
-    assert.deepEqual(new Uint8Array(initRes.data), fullData.subarray(0, 220))
-    assert.deepEqual(new Uint8Array(indexRes.data), fullData.subarray(220, 875))
-
-    // Now request Segment 0 (875-200000) and duplicate init (0-219)
-    const dupInitRes = await transport(`${baseUrl}&range=0-219`, { headers: {} }).promise
-    assert.equal(dupInitRes.fromCache, true)
-    assert.deepEqual(new Uint8Array(dupInitRes.data), fullData.subarray(0, 220))
-
-    const seg0Op = transport(`${baseUrl}&range=875-200000`, { headers: {} })
-    enqueueChunk(fullData.subarray(1024))
-    closeStream()
-    const seg0Res = await seg0Op.promise
-    assert.equal(seg0Res.fromCache, true)
-    assert.deepEqual(new Uint8Array(seg0Res.data), fullData.subarray(875, 200001))
-    assert.equal(baseCalls, 0)
-  } finally {
-    globalThis.window = origWindow
-    clearMediaPrefixCache()
-  }
+  const segment0Request = player.request('875-200000')
+  stream.enqueue(fullData.subarray(1024))
+  stream.close()
+  const seg0Res = await segment0Request
+  assert.equal(seg0Res.fromCache, true)
+  assert.deepEqual(new Uint8Array(seg0Res.data), fullData.subarray(875, 200001))
+  assert.equal(player.networkRequests(), 0)
 })
 
-test('prefetches through the native plugin on iOS', { timeout: 10_000 }, async () => {
-  clearMediaPrefixCache()
-  const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=ios&itag=248&lmt=1&clen=400000'
-  const { Capacitor, webkit, window: origWindow } = globalThis
+test('prefetches through the native plugin on iOS', { timeout: 10_000 }, async t => {
+  const { Capacitor } = globalThis
   const { PluginHeaders, nativePromise } = Capacitor
   const requests = []
+  t.after(() => {
+    delete process.env.IS_IOS
+    delete process.env.IS_CAPACITOR
+    Object.assign(Capacitor, { PluginHeaders, nativePromise })
+  })
   process.env.IS_IOS = 'true'
   process.env.IS_CAPACITOR = 'true'
-  globalThis.webkit = { messageHandlers: { bridge: {} } }
+  stubGlobals(t, { webkit: { messageHandlers: { bridge: {} } } })
   Capacitor.PluginHeaders = [{ name: 'SabrHttp', methods: ['prepare', 'abort'].map(name => ({ name, rtype: 'promise' })) }]
   Capacitor.nativePromise = async (_plugin, method, options) => {
     requests.push([method, new URL(options.url).searchParams.get('range')])
     return { requestId: 1 }
   }
-  globalThis.window = /** @type {any} */ ({
+
+  const player = await prefetched(t, {
+    id: 'ios',
     fetch: async url => {
       requests.push(url)
       return new Response(new Uint8Array(1000), { headers: { 'content-length': '1000' } })
-    }
+    },
   })
-
-  try {
-    await prefetchVisionOsMedia('vid-ios', {
-      streamingData: {
-        adaptiveFormats: [{
-          itag: 248,
-          url: baseUrl,
-          mimeType: 'video/webm; codecs="vp9"',
-          bitrate: 500_000,
-          width: 1280,
-          height: 720,
-          fps: 30,
-          initRange: { start: '0', end: '219' },
-          indexRange: { start: '220', end: '874' },
-          contentLength: '400000',
-        }]
-      }
-    }, { defaultQuality: '720', defaultVideoFormat: 'dash', preferredVideoCodec: 'auto', networkQualityLimit: 'none' })
-    const transport = createCachedMediaTransport(fakeShaka, () => { throw new Error('The prefetched range was not used') })
-    const { fromCache } = await transport(`${baseUrl}&range=0-219`, { headers: {} }).promise
-    assert.equal(fromCache, true)
-    assert.deepEqual(requests, [['prepare', requests[0][1]], '/_opentubex_sabr/1'])
-  } finally {
-    delete process.env.IS_IOS
-    delete process.env.IS_CAPACITOR
-    Object.assign(Capacitor, { PluginHeaders, nativePromise })
-    globalThis.webkit = webkit
-    globalThis.window = origWindow
-    clearMediaPrefixCache()
-  }
+  const { fromCache } = await player.request('0-219')
+  assert.equal(fromCache, true)
+  assert.deepEqual(requests, [['prepare', requests[0][1]], '/_opentubex_sabr/1'])
 })
 
-test('createCachedMediaTransport falls back cleanly to basePlugin when prefetch gets 403', async () => {
-  clearMediaPrefixCache()
-  const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=refused1&itag=248&lmt=100&clen=400000'
-  const origWindow = globalThis.window
-  globalThis.window = /** @type {any} */ ({
+test('createCachedMediaTransport falls back cleanly to basePlugin when prefetch gets 403', async t => {
+  const player = await prefetched(t, {
+    id: 'refused1',
     // Enough bytes to cover the request, so only the refusal itself makes the player fall back
-    fetch: async () => new Response(new Uint8Array(1000).fill(1), { status: 403 })
+    fetch: async () => new Response(new Uint8Array(1000).fill(9), { status: 403 }),
   })
-
-  try {
-    await prefetchVisionOsMedia('vid00000002', {
-      streamingData: {
-        adaptiveFormats: [{
-          itag: 248,
-          url: baseUrl,
-          mimeType: 'video/webm; codecs="vp9"',
-          bitrate: 500_000,
-          width: 1280,
-          height: 720,
-          fps: 30,
-          initRange: { start: '0', end: '219' },
-          indexRange: { start: '220', end: '874' },
-          contentLength: '400000',
-        }]
-      }
-    }, {
-      defaultQuality: '720',
-      defaultVideoFormat: 'dash',
-      preferredVideoCodec: 'auto',
-      networkQualityLimit: 'none',
-    })
-
-    let baseCalled = 0
-    const transport = createCachedMediaTransport(fakeShaka, (uri, req) => {
-      baseCalled++
-      return new fakeShaka.util.AbortableOperation(Promise.resolve({
-        uri,
-        originalUri: uri,
-        data: new Uint8Array([1, 2, 3]).buffer,
-        status: 200,
-        headers: {},
-        originalRequest: req,
-      }))
-    })
-
-    const res = await transport(`${baseUrl}&range=0-219`, { headers: {} }).promise
-    assert.equal(baseCalled, 1)
-    assert.deepEqual(new Uint8Array(res.data), new Uint8Array([1, 2, 3]))
-  } finally {
-    globalThis.window = origWindow
-    clearMediaPrefixCache()
-  }
+  await assertFallsBack(player, '0-219')
 })
 
-test('createCachedMediaTransport falls back when the prefetch returned fewer bytes than the player asks for', async () => {
-  clearMediaPrefixCache()
-  const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=short001&itag=248&lmt=100&clen=400000'
-  const origWindow = globalThis.window
-  globalThis.window = /** @type {any} */ ({
-    fetch: async () => new Response(new Uint8Array(100), { status: 200 })
-  })
-
-  try {
-    await prefetchVisionOsMedia('vid00000003', {
-      streamingData: {
-        adaptiveFormats: [{
-          itag: 248,
-          url: baseUrl,
-          mimeType: 'video/webm; codecs="vp9"',
-          bitrate: 500_000,
-          width: 1280,
-          height: 720,
-          fps: 30,
-          initRange: { start: '0', end: '219' },
-          indexRange: { start: '220', end: '874' },
-          contentLength: '400000',
-        }]
-      }
-    }, {
-      defaultQuality: '720',
-      defaultVideoFormat: 'dash',
-      preferredVideoCodec: 'auto',
-      networkQualityLimit: 'none',
-    })
-
-    const network = new Uint8Array(220).fill(7)
-    let baseCalls = 0
-    const transport = createCachedMediaTransport(fakeShaka, () => {
-      baseCalls++
-      return new fakeShaka.util.AbortableOperation(Promise.resolve({ data: network.buffer, fromCache: false }))
-    })
-    const response = await transport(`${baseUrl}&range=0-219`, { headers: {} }).promise
-    assert.equal(baseCalls, 1)
-    assert.equal(response.fromCache, false)
-    assert.equal(response.data.byteLength, 220)
-  } finally {
-    globalThis.window = origWindow
-    clearMediaPrefixCache()
-  }
+test('createCachedMediaTransport falls back when the prefetch returned fewer bytes than the player asks for', async t => {
+  const player = await prefetched(t, { id: 'short001', fetch: async () => new Response(new Uint8Array(100), { status: 200 }) })
+  await assertFallsBack(player, '0-219')
 })
 
-test('createCachedMediaTransport falls back when the server ignored the requested range', async () => {
-  clearMediaPrefixCache()
-  const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=whole001&itag=248&lmt=100&clen=4000000'
-  const origWindow = globalThis.window
-  globalThis.window = /** @type {any} */ ({
+test('createCachedMediaTransport falls back when the server ignored the requested range', async t => {
+  const player = await prefetched(t, {
+    id: 'whole001',
+    format: { contentLength: '4000000' },
     // The whole file instead of the requested prefix
-    fetch: async () => new Response(new Uint8Array(4_000_000).fill(9), { status: 200, headers: { 'content-length': '4000000' } })
+    fetch: async () => new Response(new Uint8Array(4_000_000).fill(9), { status: 200, headers: { 'content-length': '4000000' } }),
   })
-
-  try {
-    await prefetchVisionOsMedia('vid00000004', {
-      streamingData: {
-        adaptiveFormats: [{
-          itag: 248,
-          url: baseUrl,
-          mimeType: 'video/webm; codecs="vp9"',
-          bitrate: 500_000,
-          width: 1280,
-          height: 720,
-          fps: 30,
-          initRange: { start: '0', end: '219' },
-          indexRange: { start: '220', end: '874' },
-          contentLength: '4000000',
-        }]
-      }
-    }, {
-      defaultQuality: '720',
-      defaultVideoFormat: 'dash',
-      preferredVideoCodec: 'auto',
-      networkQualityLimit: 'none',
-    })
-
-    let baseCalls = 0
-    const transport = createCachedMediaTransport(fakeShaka, () => {
-      baseCalls++
-      return new fakeShaka.util.AbortableOperation(Promise.resolve({ data: new ArrayBuffer(220), fromCache: false }))
-    })
-    const response = await transport(`${baseUrl}&range=0-219`, { headers: {} }).promise
-    assert.equal(baseCalls, 1)
-    assert.equal(response.fromCache, false)
-  } finally {
-    globalThis.window = origWindow
-    clearMediaPrefixCache()
-  }
+  await assertFallsBack(player, '0-219')
 })
 
-test('createCachedMediaTransport falls back when a small response ignored the requested range', async () => {
-  clearMediaPrefixCache()
-  const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=small001&itag=248&lmt=100&clen=2000'
-  const origWindow = globalThis.window
-  globalThis.window = /** @type {any} */ ({
+test('createCachedMediaTransport falls back when a small response ignored the requested range', async t => {
+  const player = await prefetched(t, {
+    id: 'small001',
+    format: { contentLength: '2000' },
+    prefetch: { indexOnly: true },
     // The whole 2,000-byte file instead of the requested 875-byte index prefix
-    fetch: async () => new Response(new Uint8Array(2000).fill(9), { status: 200, headers: { 'content-length': '2000' } })
+    fetch: async () => new Response(new Uint8Array(2000).fill(9), { status: 200, headers: { 'content-length': '2000' } }),
   })
-
-  try {
-    await prefetchVisionOsMedia('vid00000005', {
-      streamingData: {
-        adaptiveFormats: [{
-          itag: 248,
-          url: baseUrl,
-          mimeType: 'video/webm; codecs="vp9"',
-          bitrate: 500_000,
-          width: 1280,
-          height: 720,
-          fps: 30,
-          initRange: { start: '0', end: '219' },
-          indexRange: { start: '220', end: '874' },
-          contentLength: '2000',
-        }]
-      }
-    }, {
-      indexOnly: true,
-      defaultQuality: '720',
-      defaultVideoFormat: 'dash',
-      preferredVideoCodec: 'auto',
-      networkQualityLimit: 'none',
-    })
-
-    let baseCalls = 0
-    const transport = createCachedMediaTransport(fakeShaka, () => {
-      baseCalls++
-      return new fakeShaka.util.AbortableOperation(Promise.resolve({ data: new ArrayBuffer(220), fromCache: false }))
-    })
-    const response = await transport(`${baseUrl}&range=0-219`, { headers: {} }).promise
-    assert.equal(baseCalls, 1)
-    assert.equal(response.fromCache, false)
-  } finally {
-    globalThis.window = origWindow
-    clearMediaPrefixCache()
-  }
+  await assertFallsBack(player, '0-219')
 })
 
-test('createCachedMediaTransport falls back when a resumed segment arrives without a declared length', async () => {
-  clearMediaPrefixCache()
-  const baseUrl = 'https://rr1---sn-a.googlevideo.com/videoplayback?id=resume01&itag=136&lmt=100&clen=60000'
+test('createCachedMediaTransport falls back when a resumed segment arrives without a declared length', async t => {
   // A 3-segment sidx box at offset 700: [0s, 5s) 10,000 bytes, [5s, 10s) 20,000 bytes, [10s, 15s) 15,000 bytes
   const sidxOffset = 700
   const boxSize = 32 + 3 * 12
@@ -512,58 +341,29 @@ test('createCachedMediaTransport falls back when a resumed segment arrives witho
   const segmentStart = sidxOffset + boxSize + 10000
   const segmentEnd = segmentStart + 20000 - 1
 
-  let segmentRequested
-  const segmentFetched = new Promise(resolve => { segmentRequested = resolve })
-  const origWindow = globalThis.window
-  globalThis.window = /** @type {any} */ ({
+  const segmentFetched = Promise.withResolvers()
+  const player = await prefetched(t, {
+    id: 'resume01',
+    format: {
+      itag: 136,
+      mimeType: 'video/mp4; codecs="avc1.64001f"',
+      initRange: { start: '0', end: '699' },
+      indexRange: { start: String(sidxOffset), end: String(sidxOffset + boxSize - 1) },
+      contentLength: '60000',
+    },
+    prefetch: { startTime: 7.2 },
     fetch: async (url) => {
       if (new URL(url).searchParams.get('range') === `0-${prefix.byteLength - 1}`) {
         return new Response(prefix, { status: 200, headers: { 'content-length': String(prefix.byteLength) } })
       }
-      segmentRequested()
+      segmentFetched.resolve()
       // The file from its start, without a length that would show it ignored the range
       return new Response(new Uint8Array(20000).fill(7), { status: 200 })
-    }
+    },
   })
-
-  try {
-    await prefetchVisionOsMedia('vid00000006', {
-      streamingData: {
-        adaptiveFormats: [{
-          itag: 136,
-          url: baseUrl,
-          mimeType: 'video/mp4; codecs="avc1.64001f"',
-          bitrate: 500_000,
-          width: 1280,
-          height: 720,
-          fps: 30,
-          initRange: { start: '0', end: '699' },
-          indexRange: { start: String(sidxOffset), end: String(sidxOffset + boxSize - 1) },
-          contentLength: '60000',
-        }]
-      }
-    }, {
-      startTime: 7.2,
-      defaultQuality: '720',
-      defaultVideoFormat: 'dash',
-      preferredVideoCodec: 'auto',
-      networkQualityLimit: 'none',
-    })
-    await segmentFetched
-    await new Promise(resolve => setTimeout(resolve, 10))
-
-    let baseCalls = 0
-    const transport = createCachedMediaTransport(fakeShaka, () => {
-      baseCalls++
-      return new fakeShaka.util.AbortableOperation(Promise.resolve({ data: new ArrayBuffer(20000), fromCache: false }))
-    })
-    const response = await transport(`${baseUrl}&range=${segmentStart}-${segmentEnd}`, { headers: {} }).promise
-    assert.equal(baseCalls, 1)
-    assert.equal(response.fromCache, false)
-  } finally {
-    globalThis.window = origWindow
-    clearMediaPrefixCache()
-  }
+  await segmentFetched.promise
+  await new Promise(resolve => setTimeout(resolve, 10))
+  await assertFallsBack(player, `${segmentStart}-${segmentEnd}`)
 })
 
 test('prefetches the codec that the player will choose, unless the video was left meanwhile', async () => {
