@@ -104,7 +104,7 @@ function loadSummary() {
   getLocalVideoSummary(props.videoId).then((summary) => {
     paragraphs.value = summary
   }, (error) => {
-    console.error(`Failed to load the AI summary of ${props.videoId}`, error)
+    console.error('Failed to load the AI summary of %s', props.videoId, error)
     failed.value = true
   })
 }

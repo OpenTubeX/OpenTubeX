@@ -2373,7 +2373,7 @@ async function getCommentDataLocal(more = false) {
     const refusedInPlace = !more && err instanceof CommentsRefusedError &&
       !(backendFallback.value && backendPreference.value === 'local')
     if (emptyPage) {
-      console.warn(`No comments for ${props.id}:`, err.message)
+      console.warn('No comments for %s:', props.id, err.message)
     } else {
       console.error(err)
       if (refusedInPlace) commentsRefused.value = true

@@ -235,7 +235,7 @@ export function createCastMediaServer(source, deviceAddress, token, getHeaders =
     let timeout = setTimeout(() => controller.abort(), 15_000)
     // The host alone, as media addresses hold signed tokens. Not when the receiver hung up.
     const logFailure = error => {
-      if (!response.destroyed) console.error(`Could not relay cast media from ${URL.parse(resource.urls[0])?.host}:`, error.message || error.code)
+      if (!response.destroyed) console.error('Could not relay cast media from %s:', URL.parse(resource.urls[0])?.host, error.message || error.code)
     }
     try {
       let data

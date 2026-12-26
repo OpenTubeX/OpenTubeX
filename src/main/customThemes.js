@@ -51,7 +51,7 @@ export function setupCustomThemes({ updateSettingFromMain, refreshThemeSource })
           JSON.parse(await asyncFs.readFile(path.join(CUSTOM_THEMES_PATH, entry.name), 'utf8'))
         ))
       } catch (error) {
-        console.error(`Failed to load custom theme ${entry.name}:`, error)
+        console.error('Failed to load custom theme %s:', entry.name, error)
       }
     }
     return themes.sort((left, right) =>
