@@ -41,6 +41,7 @@ async function descriptionComponent({ laidOut = false } = {}) {
         : null),
       getComputedStyle: () => ({ lineHeight: '16px' }),
       isRendered: () => true,
+      ResizeObserver: class { disconnect() {} },
       onMounted() {},
       onBeforeUnmount() {},
       store: { getters: { getSearchSettings: () => ({}) } },

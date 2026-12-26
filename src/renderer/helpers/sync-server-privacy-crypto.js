@@ -56,9 +56,6 @@ function compressBytes(bytes) {
 }
 
 function decompressBytes(bytes) {
-  if (typeof globalThis.DecompressionStream !== 'function') {
-    throw new Error('Compressed encrypted sync data is not supported by this app version')
-  }
   return transformBytes(bytes, globalThis.DecompressionStream)
 }
 
@@ -212,20 +209,14 @@ export async function encryptSyncDocument(data, exportedKey, salt, context, { pa
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const json = JSON.stringify({ version: PRIVACY_VERSION, data })
   // A Blob encodes the string itself, without a separate copy of every byte.
-  const compressed = typeof globalThis.CompressionStream === 'function'
-    ? await compressBytes(json)
-    : null
-  const payload = compressed ?? new TextEncoder().encode(json)
-  const payloadOffset = compressed ? COMPRESSED_LENGTH_BYTES : 0
+  const compressed = await compressBytes(json)
   const paddedLength = Math.ceil(
-    (payloadOffset + payload.length) / paddingBytes
+    (COMPRESSED_LENGTH_BYTES + compressed.length) / paddingBytes
   ) * paddingBytes
   const plaintext = new Uint8Array(Math.max(paddingBytes, paddedLength))
   plaintext.fill(0x20)
-  if (compressed) {
-    new DataView(plaintext.buffer).setUint32(0, compressed.length)
-  }
-  plaintext.set(payload, payloadOffset)
+  new DataView(plaintext.buffer).setUint32(0, compressed.length)
+  plaintext.set(compressed, COMPRESSED_LENGTH_BYTES)
   const ciphertext = await crypto.subtle.encrypt(
     { name: 'AES-GCM', iv, additionalData: boundData },
     key,
@@ -240,9 +231,7 @@ export async function encryptSyncDocument(data, exportedKey, salt, context, { pa
       salt,
     },
     cipher: { name: 'AES-GCM', iv: bytesToBase64(iv) },
-    ...(compressed && {
-      compression: { name: GZIP_COMPRESSION },
-    }),
+    compression: { name: GZIP_COMPRESSION },
     ciphertext: bytesToBase64(new Uint8Array(ciphertext)),
   })
 }
