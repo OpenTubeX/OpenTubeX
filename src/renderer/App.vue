@@ -1607,7 +1607,6 @@ const {
 } = useCommandPalette({
   store,
   t,
-  locale,
   route,
   router,
   navigation,

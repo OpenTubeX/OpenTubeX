@@ -13,7 +13,6 @@ import { isMostPopularAvailable, isTrendingAvailable } from '../../navigationAva
 import { getTabAvatarUrl, getTabPageIcon } from '../tabs/tabPreview'
 import { isPlayerRoutePath } from '../tabs/playerDockDestination'
 import { switchActiveProfile, translateProfileName } from './profileSwitching'
-import { getFirstCharacter } from './strings'
 import { shouldShowKeyboardShortcutCommand } from './commandPalette'
 
 const PLAYBACK_COMMANDS = [
@@ -342,14 +341,13 @@ function addTabCommands(commands, context) {
   }
 }
 
-function addProfileCommands(commands, { t, locale, groups, store, navigate }) {
+function addProfileCommands(commands, { t, groups, store, navigate }) {
   const activeProfileId = store.getters.getActiveProfile?._id
   for (const profile of store.getters.getProfileList) {
     const name = translateProfileName(profile, t)
     commands.push(command(`profiles.switch.${profile._id}`, t('CommandPalette.Switch Profile', { name }), groups.profiles, {
       aliases: ['change profile', 'user'],
       profile,
-      profileFallback: getFirstCharacter(name, locale),
       disabledReason: profile._id === activeProfileId ? t('CommandPalette.Unavailable.Active Profile') : '',
       run: () => {
         switchActiveProfile(store, profile, t)

@@ -529,31 +529,6 @@
   border-end-end-radius: var(--settings-tile-outer-radius);
 }
 
-/* Each result shows its category's icon in the category's hue, as in the
-   settings menu. Where light-dark() is missing, the circle tints the text
-   color instead. */
-.settingsSearchResultIcon {
-  inline-size: calc(24px + 12px * var(--ui-density));
-  block-size: calc(24px + 12px * var(--ui-density));
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: inherit;
-  background: color-mix(in srgb, currentcolor 12%, transparent);
-}
-
-@supports (color: light-dark(oklch(50% 0.1 0), red)) {
-  .settingsSearchResultIcon {
-    color: light-dark(oklch(46% 0.15 var(--settings-icon-hue, 0)), oklch(88% 0.09 var(--settings-icon-hue, 0)));
-    background: light-dark(oklch(91% 0.06 var(--settings-icon-hue, 0)), oklch(36% 0.07 var(--settings-icon-hue, 0)));
-  }
-}
-
-.settingsSearchResultIcon > svg {
-  inline-size: 18px;
-  block-size: 18px;
-}
-
 .settingsSearchResultText {
   min-inline-size: 0;
   display: flex;

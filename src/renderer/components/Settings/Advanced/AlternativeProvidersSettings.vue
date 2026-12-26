@@ -4,21 +4,14 @@
     :icon="['fas', 'server']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="backendPreference"
         :title="t('Settings.General Settings.Preferred API Backend.Preferred API Backend')"
         :tooltip="t('Tooltips.General Settings.Preferred API Backend')"
         :icon="['fas', 'server']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Preferred API Backend.Preferred API Backend')"
-          :value="backendPreference"
-          setting-key="backendPreference"
-          :select-names="backendNames"
-          :select-values="BACKEND_VALUES"
-          @change="backendPreference = $event"
-        />
-      </FtSettingsRow>
+        :select-names="backendNames"
+        :select-values="BACKEND_VALUES"
+      />
       <FtSettingSwitchRow
         v-if="SUPPORTS_LOCAL_API"
         setting="backendFallback"
@@ -27,22 +20,15 @@
         :icon="['fas', 'right-left']"
       />
       <template v-if="supportsYtDlp">
-        <FtSettingsRow
+        <FtSettingSelectRow
+          setting="videoPlaybackEngine"
           :title="t('Settings.General Settings.Stream Extraction Method.Stream Extraction Method')"
           :tooltip="t('Tooltips.General Settings.Stream Extraction Method')"
           :icon="['fas', 'circle-play']"
           performance-impact-key="videoPlaybackEngine"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.General Settings.Stream Extraction Method.Stream Extraction Method')"
-            :value="videoPlaybackEngine"
-            setting-key="videoPlaybackEngine"
-            :select-names="playbackEngineNames"
-            :select-values="PLAYBACK_ENGINE_VALUES"
-            @change="videoPlaybackEngine = $event"
-          />
-        </FtSettingsRow>
+          :select-names="playbackEngineNames"
+          :select-values="PLAYBACK_ENGINE_VALUES"
+        />
         <FtSettingSwitchRow
           setting="playbackEngineFallback"
           :title="t('Settings.General Settings.Automatically switch stream extraction methods')"
@@ -51,21 +37,12 @@
         />
       </template>
       <template v-if="SUPPORTS_LOCAL_API">
-        <FtSettingsRow
+        <FtSettingSelectRow
+          setting="builtInStreams"
           :title="t('Settings.General Settings.Built-in Streams.Built-in Streams')"
           :tooltip="t('Tooltips.General Settings.Built-in Streams')"
           :icon="['fas', 'film']"
-        >
-          <FtSelect
-            hide-label
-            :placeholder="t('Settings.General Settings.Built-in Streams.Built-in Streams')"
-            :value="store.getters.getBuiltInStreams"
-            setting-key="builtInStreams"
-            :select-names="builtInStreamsNames"
-            :select-values="BUILT_IN_STREAMS_VALUES"
-            @change="store.dispatch('updateBuiltInStreams', $event)"
-          />
-        </FtSettingsRow>
+        />
         <FtSettingSwitchRow
           setting="alwaysUseBackupMediaServer"
           :title="t('Settings.General Settings.Always Use Backup Media Server')"
@@ -73,53 +50,33 @@
           :icon="['fas', 'network-wired']"
         />
       </template>
-      <FtSettingsRow
+      <FtSettingSelectRow
+        setting="preferredVideoCodec"
         :title="t('Settings.General Settings.Preferred Video Codec')"
         :tooltip="t('Tooltips.General Settings.Preferred Video Codec')"
         :icon="['fas', 'file-video']"
         performance-impact-key="preferredVideoCodec"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Preferred Video Codec')"
-          :value="preferredVideoCodec"
-          setting-key="preferredVideoCodec"
-          :select-names="codecNames"
-          :select-values="CODEC_VALUES"
-          @change="preferredVideoCodec = $event"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
+        :select-names="codecNames"
+        :select-values="CODEC_VALUES"
+      />
+      <FtSettingSelectRow
         v-if="preferredVideoCodec !== 'auto'"
+        setting="fallbackVideoCodec"
         :title="t('Settings.General Settings.Fallback Video Codec')"
         :tooltip="t('Tooltips.General Settings.Fallback Video Codec')"
         :icon="['fas', 'right-left']"
         performance-impact-key="fallbackVideoCodec"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Fallback Video Codec')"
-          :value="fallbackVideoCodec === preferredVideoCodec ? 'auto' : fallbackVideoCodec"
-          setting-key="fallbackVideoCodec"
-          :select-names="codecNames.filter((_, index) => CODEC_VALUES[index] !== preferredVideoCodec)"
-          :select-values="CODEC_VALUES.filter(codec => codec !== preferredVideoCodec)"
-          @change="fallbackVideoCodec = $event"
-        />
-      </FtSettingsRow>
-      <FtSettingsRow
-        v-if="!showProxyVideosAsDisabled"
+        :value="fallbackVideoCodec === preferredVideoCodec ? 'auto' : fallbackVideoCodec"
+        :select-names="codecNames.filter((_, index) => CODEC_VALUES[index] !== preferredVideoCodec)"
+        :select-values="CODEC_VALUES.filter(codec => codec !== preferredVideoCodec)"
+      />
+      <FtSettingSwitchRow
+        v-if="usesInvidiousInstance(backendPreference, backendFallback)"
+        setting="proxyVideos"
         :title="t('Settings.Player Settings.Proxy Videos Through Invidious')"
         :description="t('Tooltips.Player Settings.Proxy Videos Through Invidious')"
         :icon="['fas', 'shield-halved']"
-      >
-        <FtToggleSwitch
-          :label="t('Settings.Player Settings.Proxy Videos Through Invidious')"
-          hide-label
-          :default-value="showProxyVideosAsDisabled ? false : proxyVideos"
-          setting-key="proxyVideos"
-          @change="proxyVideos = $event"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingSwitchRow
         v-if="backendPreference === 'yattee'"
         setting="yatteeProxyVideos"
@@ -277,12 +234,10 @@ import { supportsYtDlp } from '../../../helpers/ytDlpCapabilities'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
-import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtInput from '../../FtInput/FtInput.vue'
-import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../FtButton/FtButton.vue'
 
@@ -301,7 +256,6 @@ const SELF_HOSTED_INVIDIOUS = !!process.env.SELF_HOSTED_INVIDIOUS
 // The web app only gets the local API from its browser extension
 const SHOW_LOCAL_API_EXTENSION_HINT = !process.env.IS_ELECTRON && !IS_CAPACITOR && !SUPPORTS_LOCAL_API
 const PLAYBACK_ENGINE_VALUES = ['built-in', 'yt-dlp']
-const BUILT_IN_STREAMS_VALUES = ['auto', 'sabr']
 const CODEC_VALUES = ['auto', 'av1', 'vp9', 'h264']
 
 const { t } = useI18n()
@@ -310,13 +264,6 @@ const playbackEngineNames = computed(() => [
   t('Settings.General Settings.Stream Extraction Method.Built-in'),
   t('Settings.General Settings.Stream Extraction Method.yt-dlp')
 ])
-
-const builtInStreamsNames = computed(() => [
-  t('Settings.General Settings.Built-in Streams.Automatic'),
-  t('Settings.General Settings.Built-in Streams.SABR Only')
-])
-
-const videoPlaybackEngine = useSetting('videoPlaybackEngine')
 
 const codecNames = computed(() => [t('Settings.Player Settings.Default Quality.Auto'), 'AV1', 'VP9', 'H.264'])
 const preferredVideoCodec = useSetting('preferredVideoCodec')
@@ -329,8 +276,6 @@ watch(preferredVideoCodec, (codec) => {
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const backendFallback = computed(() => store.getters.getBackendFallback)
-
-const proxyVideos = useSetting('proxyVideos')
 
 const BACKEND_VALUES = process.env.SUPPORTS_LOCAL_API
   ? ['invidious', 'yattee', 'local']
@@ -350,10 +295,6 @@ const backendNames = computed(() => {
 })
 
 const backendPreference = useSetting('backendPreference')
-
-const showProxyVideosAsDisabled = computed(() => {
-  return !usesInvidiousInstance(backendPreference.value, backendFallback.value)
-})
 
 // The connection test uses what was typed, even if the settings haven't been saved yet
 const yatteeServerUrl = ref(store.getters.getYatteeServerUrl)

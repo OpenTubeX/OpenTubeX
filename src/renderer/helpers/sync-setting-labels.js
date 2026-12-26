@@ -591,7 +591,8 @@ const reminderActions = { remind: `${focus}Digital Wellbeing.Remind Me`, pause: 
 
 const savedScopes = { off: 'Home Page.Hide saved off', favoritesAndWatchLater: 'Home Page.Hide saved favorites and Watch Later', allPlaylists: 'Home Page.Hide saved all playlists' }
 
-// Match the choices shown in Settings so saved choice codes remain readable in activity.
+// The choices shown in Settings, so saved choice codes remain readable in activity.
+// Settings whose row there is a FtSettingSelectRow without options offer these in this order.
 export const SYNC_SETTING_VALUE_LABELS = {
   aiVideoSummaryMode: { hide: 'Settings.Distraction Free Settings.Hide', collapsed: 'Settings.Distraction Free Settings.Collapsed', expanded: 'Settings.Distraction Free Settings.Expanded' },
   avoidTranslation: { disabled: `${general}Avoid translation.Disabled`, watch_only: `${general}Avoid translation.Watch Only`, entire_app: `${general}Avoid translation.Entire App` },
@@ -749,6 +750,7 @@ export const SYNC_SETTING_VALUE_LABELS = {
     video_duration_descending: 'Playlist.Sort By.VideoDurationDescending',
     custom: 'Playlist.Sort By.Custom',
   },
+  // Separate keys so languages can match the grammatical gender of "descriptions"
   videoDescriptionMode: { hide: 'Settings.Distraction Free Settings.Video Description Modes.Hide', collapsed: 'Settings.Distraction Free Settings.Video Description Modes.Collapsed', expanded: 'Settings.Distraction Free Settings.Video Description Modes.Expanded' },
   voiceOverTranslationLanguage: { en: `${player}Voice-over Translation.English`, ru: `${player}Voice-over Translation.Russian`, kk: `${player}Voice-over Translation.Kazakh` },
   watchedProgressSavingMode: { auto: `${privacy}Watched Progress Saving Mode.Modes.Auto`, 'semi-auto': `${privacy}Watched Progress Saving Mode.Modes.Semi-auto`, never: `${privacy}Watched Progress Saving Mode.Modes.Never` },

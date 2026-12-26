@@ -601,6 +601,7 @@
     :busy="isCreatingGroup"
     autosize
     fixed-layout
+    initial-focus=".newGroupNameInput .ft-input"
     @click="closeCreateGroupPrompt"
   >
     <FtInput
@@ -904,13 +905,10 @@ async function runAction(action, tabIds) {
   await store.dispatch('runTabOrganizerAction', { action, tabIds })
 }
 
-async function openCreateGroupPrompt() {
+function openCreateGroupPrompt() {
   pendingGroup = null
   newGroupName.value = ''
   showCreateGroupPrompt.value = true
-  await nextTick()
-  await nextTick()
-  newGroupNameInput.value?.focus()
 }
 
 function closeCreateGroupPrompt() {

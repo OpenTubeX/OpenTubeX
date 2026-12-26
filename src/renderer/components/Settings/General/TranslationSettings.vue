@@ -4,23 +4,16 @@
     :icon="['fas', 'language']"
   >
     <div class="settingsRows">
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="SUPPORTS_LOCAL_API"
+        setting="translationService"
         :description="translationService === 'device' ? t('Settings.General Settings.Comment Translation.Device Description') : ''"
         :tooltip="translationService === 'device' ? deviceTooltip : ''"
         :title="t('Settings.General Settings.Comment Translation.Translation Service')"
         :icon="['fas', 'language']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Comment Translation.Translation Service')"
-          :value="translationService"
-          setting-key="translationService"
-          :select-names="[t('Settings.General Settings.Comment Translation.YouTube'), t('Settings.General Settings.Comment Translation.On This Device')]"
-          :select-values="['youtube', 'device']"
-          @change="translationService = $event"
-        />
-      </FtSettingsRow>
+        :select-names="[t('Settings.General Settings.Comment Translation.YouTube'), t('Settings.General Settings.Comment Translation.On This Device')]"
+        :select-values="['youtube', 'device']"
+      />
       <FtSettingsRow
         v-if="translationService === 'device'"
         :description="downloadLanguageTexts[0]"
@@ -62,23 +55,14 @@
           </ul>
         </template>
       </FtSettingsRow>
-      <FtSettingsRow
+      <FtSettingSelectRow
         v-if="translationService === 'device'"
+        setting="translationModelDownloads"
         :title="t('Settings.General Settings.Comment Translation.Download Models')"
         :description="t('Settings.General Settings.Comment Translation.Download Models Description')"
         :tooltip="t('Settings.General Settings.Comment Translation.Download Models Tooltip')"
         :icon="['fas', 'download']"
-      >
-        <FtSelect
-          hide-label
-          :placeholder="t('Settings.General Settings.Comment Translation.Download Models')"
-          :value="modelDownloads"
-          setting-key="translationModelDownloads"
-          :select-names="modelDownloadNames"
-          :select-values="MODEL_DOWNLOAD_VALUES"
-          @change="modelDownloads = $event"
-        />
-      </FtSettingsRow>
+      />
       <FtSettingsRow
         v-if="!SUPPORTS_LOCAL_API || translationService === 'device' || storedModels.length > 0"
         :description="storedModels.length > 0 && translationService === 'device' ? t('Settings.General Settings.Comment Translation.Keep Loaded Description') : ''"
@@ -149,7 +133,7 @@
           :is-changed="translationsChanged"
           :select-names="translationLabels"
           :select-values="TRANSLATION_SETTING_KEYS"
-          @change="updateTranslations"
+          @change="enabledTranslations = $event"
           @reset="resetTranslations"
         />
       </FtSettingsRow>
@@ -170,7 +154,7 @@
           :select-names="offeredTranslations.map(({ label }) => label)"
           :select-values="offeredTranslations.map(({ automaticKey }) => automaticKey)"
           :disabled="offeredTranslations.length === 0"
-          @change="updateAutomaticTranslations"
+          @change="automaticTranslations = $event"
           @reset="resetAutomaticTranslations"
         />
       </FtSettingsRow>
@@ -232,6 +216,7 @@ import { useI18n } from 'vue-i18n'
 import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtRelatedSettings from '../../FtRelatedSettings/FtRelatedSettings.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
+import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 
@@ -240,6 +225,7 @@ import {
   normalizeCommentTranslationLanguageCode,
 } from '../../../helpers/comment-translations'
 import { useSetting } from '../../../composables/useSetting'
+import { useSettingToggles } from '../../../composables/useSettingToggles'
 import { formatBytes } from '../../../helpers/fileSize'
 import { getDirectionKey } from '../../../helpers/translation/catalog'
 import {
@@ -251,7 +237,6 @@ import {
 import { MODEL_LANGUAGES } from '../../../helpers/translation/languages'
 import { showApiErrorToast } from '../../../helpers/utils'
 import store from '../../../store/index'
-import { DEFAULT_SETTINGS, defaultUpdaterId } from '../../../store/modules/settings'
 import { TRANSLATION_ATTACHMENTS_HOST } from '../../../../translationDownloads'
 
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
@@ -268,46 +253,17 @@ const TRANSLATION_SETTING_KEYS = TRANSLATED_TEXTS.map(({ key }) => key)
 const AUTOMATIC_TRANSLATION_SETTING_KEYS = TRANSLATED_TEXTS.map(({ automaticKey }) => automaticKey)
 
 const translationLabels = computed(() => TRANSLATED_TEXTS.map(({ label }) => label()))
-const enabledTranslations = computed(() => TRANSLATION_SETTING_KEYS.filter(key => store.state.settings[key]))
-
-/**
- * @param {string[]} keys
- * @param {string[]} values the keys to turn on
- */
-function updateToggles(keys, values) {
-  const enabled = new Set(values)
-  for (const key of keys) {
-    if (store.state.settings[key] !== enabled.has(key)) store.dispatch(defaultUpdaterId(key), enabled.has(key))
-  }
-}
-
-/** @param {string[]} keys */
-function resetToggles(keys) {
-  for (const key of keys) {
-    if (store.state.settings[key] !== DEFAULT_SETTINGS[key]) store.dispatch('resetSettingToDefault', key)
-  }
-}
-
-const updateTranslations = values => updateToggles(TRANSLATION_SETTING_KEYS, values)
+const { enabled: enabledTranslations, changed: translationsChanged, reset: resetTranslations } = useSettingToggles(TRANSLATION_SETTING_KEYS)
 
 const offeredTranslations = computed(() => TRANSLATED_TEXTS
   .filter(({ key }) => store.state.settings[key])
   .map(({ automaticKey, label }) => ({ automaticKey, label: label() })))
-const automaticTranslations = computed(() => offeredTranslations.value
-  .map(({ automaticKey }) => automaticKey)
-  .filter(key => store.state.settings[key]))
-const automaticTranslationsChanged = computed(() => AUTOMATIC_TRANSLATION_SETTING_KEYS.some(key => store.state.settings[key] !== DEFAULT_SETTINGS[key]))
-
 // Text that offers no translations keeps its choice for when it offers them again
-const updateAutomaticTranslations = values => updateToggles(
-  offeredTranslations.value.map(({ automaticKey }) => automaticKey), values)
-const resetAutomaticTranslations = () => resetToggles(AUTOMATIC_TRANSLATION_SETTING_KEYS)
+const { enabled: automaticTranslations } = useSettingToggles(() => offeredTranslations.value.map(({ automaticKey }) => automaticKey))
+const { changed: automaticTranslationsChanged, reset: resetAutomaticTranslations } = useSettingToggles(AUTOMATIC_TRANSLATION_SETTING_KEYS)
 // The list also limits untranslated video text and automatic dubs to other languages
 const readableLanguagesUsed = computed(() => enabledTranslations.value.length > 0 || store.getters.getAutoSelectDubs ||
   (store.getters.getAvoidTranslation !== 'disabled' && store.getters.getAvoidTranslationLanguages === 'readable'))
-const translationsChanged = computed(() => TRANSLATION_SETTING_KEYS.some(key => store.state.settings[key] !== DEFAULT_SETTINGS[key]))
-
-const resetTranslations = () => resetToggles(TRANSLATION_SETTING_KEYS)
 
 const displayNames = computed(() => new Intl.DisplayNames([locale.value, 'en'], {
   type: 'language',
@@ -326,8 +282,7 @@ const ignoredLanguages = computed(() => {
 const ignoredLanguageSet = computed(() => new Set(ignoredLanguages.value))
 
 function getLanguageName(code) {
-  const name = displayNames.value.of(code)
-  return name && name !== code ? name : code
+  return displayNames.value.of(code)
 }
 
 const availableLanguages = computed(() => COMMENT_TRANSLATION_LANGUAGE_CODES
@@ -348,13 +303,6 @@ const selectedLanguages = computed(() => ignoredLanguages.value
 
 const translationService = useSetting('translationService')
 
-const MODEL_DOWNLOAD_VALUES = ['always', 'manual', 'ask']
-const modelDownloads = useSetting('translationModelDownloads')
-const modelDownloadNames = computed(() => [
-  t('Settings.General Settings.Comment Translation.Download Model Modes.Always'),
-  t('Settings.General Settings.Comment Translation.Download Model Modes.Manual'),
-  t('Settings.General Settings.Comment Translation.Download Model Modes.Ask'),
-])
 const deviceTooltip = computed(() => t('Settings.General Settings.Comment Translation.Device Tooltip', { host: TRANSLATION_ATTACHMENTS_HOST }))
 // Without the service select, this row also explains translating on this device.
 // The first text is the visible description, the others are in the tooltip.
