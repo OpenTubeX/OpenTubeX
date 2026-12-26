@@ -148,10 +148,17 @@ export async function startAutomaticDownloadsForChannel(channel, videos, source,
     return
   }
 
-  const knownVideoIds = new Set(Object.values(store.getters.getYtDlpDownloads)
+  const existingDownloads = Object.values(store.getters.getYtDlpDownloads)
+  const knownVideoIds = new Set(existingDownloads
     .filter(download => !['failed', 'cancelled'].includes(download.status))
     .map(download => download.videoId)
     .concat(readRemovedVideoIds()))
+  // Trying a failed one again replaces its record. The desktop app and Android do that themselves.
+  const failedDownloadIds = new Map(process.env.IS_IOS
+    ? existingDownloads
+        .filter(download => isAutomaticDownload(download) && ['failed', 'cancelled'].includes(download.status))
+        .map(download => [download.videoId, download.id])
+    : [])
   const candidates = videos.filter(video => matchesAutomaticDownloadRule(video, source, rule) &&
     !scheduledVideoIds.has(video.videoId) && !knownVideoIds.has(video.videoId))
   // The cleanup removed the downloads of watched videos, which would otherwise download again
@@ -165,13 +172,9 @@ export async function startAutomaticDownloadsForChannel(channel, videos, source,
       (skipWatched && isHistoryEntryWatched(store.getters.getHistoryCacheById[video.videoId]))) {
       continue
     }
-    // iOS starts whatever it gets, so a failed record is replaced by its ID, and
-    // one that was retried while the earlier videos started is left alone. The
-    // desktop app and Android do both themselves.
-    const previousDownloads = process.env.IS_IOS
-      ? Object.values(store.getters.getYtDlpDownloads).filter(download => download.videoId === video.videoId)
-      : []
-    if (previousDownloads.some(download => !['failed', 'cancelled'].includes(download.status))) continue
+    // The user can have retried or removed it while the earlier videos started
+    const failedDownload = store.getters.getYtDlpDownloads[failedDownloadIds.get(video.videoId)]
+    if (failedDownload && !['failed', 'cancelled'].includes(failedDownload.status)) continue
 
     scheduledVideoIds.add(video.videoId)
     const title = video.title || video.videoId
@@ -205,7 +208,7 @@ export async function startAutomaticDownloadsForChannel(channel, videos, source,
           // Follows the thumbnail settings, unlike the download's own artwork.
           ...withThumbnail(video.videoId)
         }
-      }, previousDownloads.find(isAutomaticDownload)?.id)
+      }, failedDownload?.id)
     } catch (error) {
       result = { error }
     }
