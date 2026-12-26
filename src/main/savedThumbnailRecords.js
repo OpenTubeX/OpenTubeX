@@ -1,12 +1,12 @@
 // @ts-check
-import { readFile } from 'node:fs/promises'
 
+import { readJsonState } from './readJsonState.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
-import { isVideoId } from '../sharedUtils.js'
+import { isRecord, isVideoId } from '../sharedUtils.js'
 
 const MAX_RECORDED_THUMBNAILS = 10_000
 
-/** @typedef {Map<string, { path: string, savedAt: number }>} SavedThumbnailRecords */
+/** @typedef {Map<string, { path: string }>} SavedThumbnailRecords */
 
 /**
  * Keeps the record of saved thumbnails, so automatic saves skip videos saved
@@ -47,7 +47,7 @@ export function createSavedThumbnailRecords(getRecordPath) {
     }
     // Keep the newest entries last, so the oldest ones go first.
     loaded.delete(videoId)
-    loaded.set(videoId, { path: filePath, savedAt: Date.now() })
+    loaded.set(videoId, { path: filePath })
     for (const oldVideoId of loaded.keys()) {
       if (loaded.size <= MAX_RECORDED_THUMBNAILS) break
       loaded.delete(oldVideoId)
@@ -68,24 +68,8 @@ export function createSavedThumbnailRecords(getRecordPath) {
  * @returns {Promise<SavedThumbnailRecords>}
  */
 async function readRecords(recordPath) {
-  /** @type {SavedThumbnailRecords} */
-  const records = new Map()
-  let contents
-  try {
-    contents = await readFile(recordPath, 'utf8')
-  } catch (error) {
-    if (error.code === 'ENOENT') return records
-    throw error
-  }
-  try {
-    for (const [videoId, record] of Object.entries(JSON.parse(contents))) {
-      if (isVideoId(videoId) && typeof record?.path === 'string') {
-        records.set(videoId, { path: record.path, savedAt: Number(record.savedAt) || 0 })
-      }
-    }
-  } catch (error) {
-    // A corrupted record cannot be recovered, so start a new one.
-    console.error('Failed to parse the saved thumbnails', error)
-  }
-  return records
+  const records = await readJsonState(recordPath, 'thumbnail records', isRecord) ?? {}
+  return new Map(Object.entries(records)
+    .filter(([videoId, record]) => isVideoId(videoId) && typeof record?.path === 'string')
+    .map(([videoId, { path }]) => [videoId, { path }]))
 }

@@ -101,6 +101,11 @@ export async function startKwinPictureInPictureBounds({ store, environment = pro
   let scriptFile
   let scripting
   const pluginName = getKwinScriptPluginName('opentubex-picture-in-picture', owner)
+  const close = async () => {
+    await scripting?.unloadScript(pluginName).catch(() => {})
+    await scriptFile?.remove()
+    await bus?.close().catch(() => {})
+  }
   try {
     bus = dbus.sessionBus({ timeout: 2_000 })
     bus.connection.on('error', () => {})
@@ -132,19 +137,9 @@ export async function startKwinPictureInPictureBounds({ store, environment = pro
     })
     if (!Number.isInteger(scriptId) || scriptId < 0) throw new Error('KWin rejected the Picture-in-Picture script')
     await scripting.start()
-
-    const connectedBus = bus
-    const loadedScriptFile = scriptFile
-    const loadedScripting = scripting
-    return async () => {
-      await loadedScripting.unloadScript(pluginName).catch(() => {})
-      await loadedScriptFile.remove()
-      await connectedBus.close().catch(() => {})
-    }
+    return close
   } catch {
-    await scripting?.unloadScript(pluginName).catch(() => {})
-    await scriptFile?.remove()
-    await bus?.close().catch(() => {})
+    await close()
     return null
   }
 }

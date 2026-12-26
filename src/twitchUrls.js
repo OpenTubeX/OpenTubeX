@@ -27,6 +27,30 @@ export const TWITCH_STREAM_ID_PATTERN = /^[\w-]{1,40}$/
  */
 export const TWITCH_LIVE_AUTOPLAY_QUERY = 'liveAutoplay'
 
+/**
+ * The master playlist of a stream or VOD, with the parameters yt-dlp requests,
+ * so the qualities stay the same.
+ * @param {string} path
+ * @param {{ value?: unknown, signature?: unknown } | null | undefined} token
+ * @param {Record<string, string>} [extra]
+ * @returns {string | null} null without a valid access token
+ */
+export function twitchUsherUrl(path, token, extra = {}) {
+  if (typeof token?.value !== 'string' || typeof token.signature !== 'string') return null
+  return `https://usher.ttvnw.net/${path}.m3u8?${new URLSearchParams({
+    allow_source: 'true',
+    allow_audio_only: 'true',
+    allow_spectre: 'true',
+    ...extra,
+    platform: 'web',
+    player: 'twitchweb',
+    supported_codecs: 'av1,h265,h264',
+    playlist_include_framerate: 'true',
+    sig: token.signature,
+    token: token.value
+  })}`
+}
+
 /** Twitch's category slugs, which name their pages */
 export const TWITCH_CATEGORY_PATTERN = /^[a-z0-9][a-z0-9-]{0,99}$/
 

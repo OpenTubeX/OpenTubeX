@@ -16,20 +16,14 @@ export const DEFAULT_SEARCH_SETTINGS = Object.freeze({
  */
 export function normalizeSearchSettings(searchSettings) {
   const platform = searchSettings?.platform
+  /** @param {'prioritize' | 'time' | 'type' | 'duration'} key */
+  const readText = key => typeof searchSettings?.[key] === 'string' ? searchSettings[key] : DEFAULT_SEARCH_SETTINGS[key]
   return {
     ...(typeof platform === 'string' && platform !== '' && platform !== 'youtube' ? { platform } : {}),
-    prioritize: typeof searchSettings?.prioritize === 'string'
-      ? searchSettings.prioritize
-      : DEFAULT_SEARCH_SETTINGS.prioritize,
-    time: typeof searchSettings?.time === 'string'
-      ? searchSettings.time
-      : DEFAULT_SEARCH_SETTINGS.time,
-    type: typeof searchSettings?.type === 'string'
-      ? searchSettings.type
-      : DEFAULT_SEARCH_SETTINGS.type,
-    duration: typeof searchSettings?.duration === 'string'
-      ? searchSettings.duration
-      : DEFAULT_SEARCH_SETTINGS.duration,
+    prioritize: readText('prioritize'),
+    time: readText('time'),
+    type: readText('type'),
+    duration: readText('duration'),
     features: Array.isArray(searchSettings?.features)
       ? [...new Set(searchSettings.features.filter(feature => typeof feature === 'string'))].sort()
       : [],

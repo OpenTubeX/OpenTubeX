@@ -1,7 +1,6 @@
 // @ts-check
-import { isIP } from 'node:net'
 
-import { isNonPublicNetworkAddress } from './utils.js'
+import { isNonPublicNetworkAddress, lookupHost } from './utils.js'
 
 /**
  * Whether a link points to this computer or the local network, so opening it
@@ -12,13 +11,5 @@ import { isNonPublicNetworkAddress } from './utils.js'
  */
 export async function pointsToLocalNetwork(url, resolveHost) {
   const parsed = URL.parse(url)
-  if (!parsed) return false
-  const hostname = parsed.hostname.replaceAll(/^\[|\]$/g, '')
-  let addresses
-  try {
-    addresses = isIP(hostname) ? [hostname] : await resolveHost(hostname)
-  } catch {
-    return false
-  }
-  return addresses.some(isNonPublicNetworkAddress)
+  return parsed !== null && (await lookupHost(parsed.hostname, resolveHost)).some(isNonPublicNetworkAddress)
 }
