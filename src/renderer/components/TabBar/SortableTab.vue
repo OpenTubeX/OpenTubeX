@@ -748,8 +748,4 @@ function handleAuxClick(event) {
     clip-path: inset(0 -70% 0 100%);
   }
 }
-
-:root[data-reduced-motion='reduce'] .tabLoadingLine {
-  animation: none;
-}
 </style>

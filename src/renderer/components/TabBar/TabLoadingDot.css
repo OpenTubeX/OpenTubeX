@@ -21,7 +21,3 @@
     opacity: 1;
   }
 }
-
-:root[data-reduced-motion='reduce'] .tabLoadingDot {
-  animation: none;
-}

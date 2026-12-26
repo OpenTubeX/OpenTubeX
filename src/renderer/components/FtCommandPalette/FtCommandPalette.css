@@ -302,11 +302,6 @@ kbd {
   }
 }
 
-:root[data-reduced-motion='reduce'] .commandPaletteBackdrop,
-:root[data-reduced-motion='reduce'] .commandPalette {
-  animation: none;
-}
-
 /* Stays on its own layer on Android so the backdrop's layer does not re-raster
    when the animation ends, which flickers on Android. See FtPrompt's card. */
 :root.appCapacitorTabs .commandPaletteBackdrop::before {
