@@ -72,7 +72,6 @@ import {
   profileSettingEditTimeId,
   profileSettingsId,
   profileSettingsOf,
-  sameSettingValue,
   settingEditedBetween,
   sharedSettingValue,
   syncedProfileSettingsOf,
@@ -80,6 +79,7 @@ import {
 } from '../../../profileSettings.js'
 import { isPlainObject } from '../../../sharedUtils.js'
 import { withLock } from '../../helpers/locks.js'
+import { areJsonValuesEqual } from '../../helpers/jsonValues.js'
 export { sharedSettingValue } from '../../../profileSettings.js'
 export { NON_TRANSFERABLE_SETTINGS } from '../../../settingTraits.js'
 
@@ -822,7 +822,7 @@ function saveProfileSettingValue(commit, profileId, settingId, value) {
     if (!isPlainObject(stored)) throw new Error('The profile no longer has its own settings')
     // Saving drops settings that newer ones replaced, so a reset can't bring them back.
     const saved = withReplacedSettings(stored)
-    if (value === undefined ? !Object.hasOwn(saved, settingId) : sameSettingValue(saved[settingId], value)) {
+    if (value === undefined ? !Object.hasOwn(saved, settingId) : areJsonValuesEqual(saved[settingId], value)) {
       commit('setProfileOwnSettings', { profileId, settings: saved })
       return
     }
@@ -916,7 +916,7 @@ function withPendingProfileEdits(profileId, settings) {
 function updateProfileSetting(commit, profileId, settingId, value, optimistic = false) {
   // A profile saves only the values that differ from the shared ones, so it
   // follows later changes of the others.
-  if (value !== undefined && sameSettingValue(value, sharedSettingValue(state, settingId))) value = undefined
+  if (value !== undefined && areJsonValuesEqual(value, sharedSettingValue(state, settingId))) value = undefined
   const id = profileSettingsId(profileId)
   const key = `${id}/${settingId}`
   const pending = optimistic || pendingProfileEdits.get(key)?.preview
@@ -1862,7 +1862,7 @@ const customActions = {
       const saved = await DBSettingHandlers.findValue(id)
       if (!isPlainObject(saved) && !await profileExists(profileId)) throw new Error('The profile no longer exists')
       const next = { ...profileSettingsOf(saved, key => !isProfileSpecificSetting(key)), ...restored }
-      if (!isPlainObject(saved) || !sameSettingValue(sanitizeProfileSettings(saved), restored)) {
+      if (!isPlainObject(saved) || !areJsonValuesEqual(sanitizeProfileSettings(saved), restored)) {
         await saveSettingEdit(commit, id, () => DBSettingHandlers.upsert(id, next), Date.now(),
           changedProfileSettingEditTimeIds(id, sanitizeProfileSettings(saved), restored))
       }
@@ -1886,7 +1886,7 @@ const customActions = {
     let saved = false
     return settingWrites.track(id, () => runLockedSettingUpdate(id, async () => {
       const current = await DBSettingHandlers.findValue(id)
-      if (!sameSettingValue(syncedProfileSettings(current, isSynced), previous)) return
+      if (!areJsonValuesEqual(syncedProfileSettings(current, isSynced), previous)) return
       // Edits save their edit times before their value, inside the lock this holds.
       if (settingEditedBetween(updatedAt, await readSavedSettingEditTimes(), id)) return
       if (!isPlainObject(current) && !await profileExists(profileId)) return
@@ -2436,7 +2436,7 @@ const saveSetting = ({ commit, state }, settingId, value, show) => settingWrites
     await saveSettingEdit(commit, settingId, () => DBSettingHandlers.upsert(settingId, value))
   } catch (error) {
     settingWrites.failed(settingId, saved => {
-      if (saved !== undefined && !sameSettingValue(saved, sharedSettingValue(state, settingId))) show(saved)
+      if (saved !== undefined && !areJsonValuesEqual(saved, sharedSettingValue(state, settingId))) show(saved)
     })
     throw error
   }

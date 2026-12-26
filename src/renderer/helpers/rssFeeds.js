@@ -526,21 +526,11 @@ export const rssFeedsLoadPending = computed(() => {
   return store.getters.getFollowedRssFeeds.some((/** @type {RssFeed} */ feed) => !cachedUrls.has(feed.url))
 })
 
-/**
- * The cached item whose media file is at `url`, such as a podcast episode, and
- * the followed feed it belongs to.
- * @param {string} url
- * @returns {{ item: RssFeedItem, feed: RssFeed | null } | null}
- */
-export function findRssFeedMediaItem(url) {
-  return findRssFeedItem(url, true)
-}
-
 const rssFeedMediaUrls = computed(() => new Set(rssFeedItems.value.filter(item => item.enclosure === true).map(item => item.url)))
 
 /**
  * Whether `url` is the media file of a cached feed item, such as a podcast
- * episode, like {@link findRssFeedMediaItem} without searching every item.
+ * episode, like {@link findRssFeedItem} without searching every item.
  * @param {string} url
  */
 export function isRssFeedMediaUrl(url) {
@@ -581,7 +571,7 @@ export async function getRssEpisodeDownloadFields(externalUrl) {
     console.error('Failed to read the cached feeds', error)
     return {}
   }
-  const match = findRssFeedMediaItem(externalUrl)
+  const match = findRssFeedItem(externalUrl, true)
   return match ? { rssFeedUrl: match.item.feedUrl } : {}
 }
 

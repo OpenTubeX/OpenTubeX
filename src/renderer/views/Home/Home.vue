@@ -883,7 +883,7 @@ import { queueItemListData } from '../../helpers/videoBadge'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { getPostTabTitle } from '../../helpers/tabTitles'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
-import { formatDateTime } from '../../helpers/dateFormat'
+import { formatMediumDateTime } from '../../helpers/dateFormat'
 import { formatWatchDuration } from '../../helpers/digitalWellbeing'
 import { currentWeekWatchSeconds, toDateKey } from '../../helpers/watchStatsPeriods'
 import { useHomeRecommendations } from '../../composables/useHomeRecommendations'
@@ -1493,14 +1493,7 @@ function openDownloads() {
 }
 
 function formatReminderTime(timestamp) {
-  return formatDateTime(
-    timestamp,
-    locale.value,
-    dateFormat.value,
-    { dateStyle: 'medium' },
-    { timeStyle: 'short' },
-    timeFormat.value
-  )
+  return formatMediumDateTime(timestamp, locale.value, dateFormat.value, timeFormat.value)
 }
 
 async function loadReminders() {

@@ -2804,33 +2804,18 @@ function updateUploadedTime() {
   uploadedTimeIsRelative.value = false
   published.value = undefined
 
-  if (props.data.premiereDate != null) {
-    let premiereDate = props.data.premiereDate
-
+  const premiereDate = props.data.premiereDate ?? (props.data.premiereTimestamp > 0 ? props.data.premiereTimestamp * 1000 : null)
+  if (premiereDate != null) {
     // premiereDate will be a string when the subscriptions are restored from the cache
-    if (typeof premiereDate === 'string') {
-      premiereDate = new Date(premiereDate)
-    }
+    published.value = new Date(premiereDate).getTime()
     uploadedTime.value = formatDateTime(
-      premiereDate,
+      published.value,
       locale.value,
       dateFormat.value,
       { year: 'numeric', month: 'numeric', day: 'numeric' },
       { hour: 'numeric', minute: '2-digit', second: '2-digit' },
       timeFormat.value
     )
-    published.value = premiereDate.getTime()
-  } else if (props.data.premiereTimestamp > 0) {
-    const premiereDate = new Date(props.data.premiereTimestamp * 1000)
-    uploadedTime.value = formatDateTime(
-      premiereDate,
-      locale.value,
-      dateFormat.value,
-      { year: 'numeric', month: 'numeric', day: 'numeric' },
-      { hour: 'numeric', minute: '2-digit', second: '2-digit' },
-      timeFormat.value
-    )
-    published.value = props.data.premiereTimestamp * 1000
   } else if (typeof props.data.published === 'number' && props.data.published > 0 && !isLive.value && !isStation.value) {
     published.value = props.data.published
 

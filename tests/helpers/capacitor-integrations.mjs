@@ -1,7 +1,6 @@
 import { loadModule } from './load-module.mjs'
 
-const addListener = async () => ({ remove() {} })
-const initialize = async () => () => {}
+const addListener = async () => {}
 
 /**
  * The mobile apps' native integrations with plugins that never call back.
@@ -12,16 +11,15 @@ export async function loadCapacitorIntegrations(options, stand = {}) {
   const { useCapacitorIntegrations } = await loadModule('src/renderer/composables/useCapacitorIntegrations.js', {
     Capacitor: { getPlatform: () => 'android' },
     AppShortcuts: { addListener, set: async () => {} },
-    initializeAndroidBack: initialize,
-    initializeCapacitorLiveReminderActions: initialize,
-    addAndroidMediaSessionActionListener: initialize,
-    addAudioOutputLostListener: initialize,
-    syncHomeWidgets: () => () => {},
+    initializeAndroidBack: async () => {},
+    initializeCapacitorLiveReminderActions: async () => {},
+    addAndroidMediaSessionActionListener: async () => {},
+    addAudioOutputLostListener: async () => {},
+    syncHomeWidgets() {},
     whenStartupSplashHidden: callback => callback(),
     supportsYtDlp: true,
     setAndroidAppActive() {},
     setAndroidAppVisible() {},
-    onBeforeUnmount() {},
     ...stand,
     CapacitorApp: { addListener, getState: async () => ({ isActive: true }), getLaunchUrl: async () => null, ...stand.CapacitorApp },
   }, { reuse: true })

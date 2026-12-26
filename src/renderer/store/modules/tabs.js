@@ -8,6 +8,7 @@ import { isPlayerRoutePath } from '../../tabs/playerDockDestination'
 import { tabs as platformTabs } from '../../platform/tabs'
 import { cloneRoute, normalizeRoute } from '../../tabs/routes'
 import { normalizeTabBarPosition } from '../../constants/tabBarPosition'
+import { areJsonValuesEqual } from '../../helpers/jsonValues'
 
 const MAX_LOGICAL_HISTORY_ENTRIES = 100
 const NAV_HISTORY_DISPLAY_LIMIT = 15
@@ -15,8 +16,7 @@ const HALF_NAV_HISTORY_DISPLAY_LIMIT = Math.trunc(NAV_HISTORY_DISPLAY_LIMIT / 2)
 
 // Playback positions by tab, which change on every time update. Keeping them
 // out of the state lets Watch set them without a mutation.
-// Unit tests run this module without Vue
-const watchTimestampsByTabId = typeof shallowReactive === 'function' ? shallowReactive(Object.create(null)) : Object.create(null)
+const watchTimestampsByTabId = shallowReactive(Object.create(null))
 
 /**
  * @param {string} tabId
@@ -199,54 +199,9 @@ const mutations = {
         delete watchTimestampsByTabId[tabId]
       }
     }
-    for (const tabId of Object.keys(state.videoZoomByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.videoZoomByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.volumeBoostByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.volumeBoostByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.monoAudioByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.monoAudioByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.lightsOffByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.lightsOffByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.hideVideoByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.hideVideoByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.mirrorVideoByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.mirrorVideoByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.videoRotationByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.videoRotationByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.skipSilenceByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.skipSilenceByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.musicModeByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.musicModeByTabId[tabId]
-      }
-    }
-    for (const tabId of Object.keys(state.musicModePlaylistByTabId)) {
-      if (tabId !== 'web' && !incomingIds.has(tabId)) {
-        delete state.musicModePlaylistByTabId[tabId]
+    for (const key of Object.keys(state).filter(key => key.endsWith('ByTabId'))) {
+      for (const tabId of Object.keys(state[key])) {
+        if (tabId !== 'web' && !incomingIds.has(tabId)) delete state[key][tabId]
       }
     }
   },
@@ -559,18 +514,8 @@ const actions = {
 
 // Snapshots contain plain serializable data. Keep existing references when IPC
 // supplies equal values so unrelated metadata does not invalidate Vue consumers.
-function equalSnapshot(left, right) {
-  if (left === right) return true
-  if (left == null || right == null || typeof left !== 'object' || typeof right !== 'object') return false
-  if (Array.isArray(left) !== Array.isArray(right)) return false
-  const keys = Object.keys(right)
-  return Object.keys(left).length === keys.length && keys.every(key => (
-    Object.hasOwn(left, key) && equalSnapshot(left[key], right[key])
-  ))
-}
-
 function reuseEqualSnapshot(previous, incoming) {
-  return equalSnapshot(previous, incoming) ? previous : incoming
+  return areJsonValuesEqual(previous, incoming) ? previous : incoming
 }
 
 function reconcileSnapshotList(previous, incoming) {

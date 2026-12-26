@@ -109,7 +109,7 @@ test('restoring several playlists shows each one saved before another window syn
     }
     return read(query, ...args)
   }
-  assert.equal(await mergePlaylistBackup({ commit }, [playlist('a', 'restored-a'), playlist('b', 'restored-b')]), true)
+  assert.equal(await mergePlaylistBackup({ commit, rootGetters: { getActiveDataScope: null } }, [playlist('a', 'restored-a'), playlist('b', 'restored-b')]), true)
 
   const shown = state.playlists.find(item => item._id === 'a')
   assert.deepEqual(Array.from(shown.videos, video => video.videoId), ['saved-a', 'restored-a', 'added-meanwhile'])

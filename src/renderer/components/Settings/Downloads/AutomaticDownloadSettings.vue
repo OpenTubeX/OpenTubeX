@@ -296,7 +296,6 @@ const visibleChannels = computed(() => filterBySearch(channels.value, searchQuer
 
 const { page: channelPage, hasMore: hasMoreChannels, displayedItems: displayedChannels, reset: resetChannelPage, loadMore: loadMoreChannels } = useListPagination(visibleChannels, {
   pageSize: channelsPerPage,
-  append: true,
   resetOn: searchQuery,
   scrollTarget: automaticDownloadsScroller,
   focusItem: index => automaticDownloadsContent.value?.querySelectorAll('.channelToggle .switch-input')[index]?.focus()

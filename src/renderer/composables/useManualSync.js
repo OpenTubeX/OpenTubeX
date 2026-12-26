@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import store from '../store/index'
-import { formatDateTime } from '../helpers/dateFormat'
+import { formatMediumDateTime } from '../helpers/dateFormat'
 import { syncProgressLabel } from '../helpers/syncProgressLabel'
 import { showToast } from '../helpers/utils'
 
@@ -24,14 +24,7 @@ export function useManualSync() {
     if (syncing.value) return syncProgressLabel(t, store.getters.getSyncServerProgress?.stage)
     const lastSyncAt = store.getters.getSyncServerLastSyncAt
     if (!lastSyncAt) return label.value
-    const date = formatDateTime(
-      lastSyncAt,
-      locale.value,
-      store.getters.getDateFormat,
-      { dateStyle: 'medium' },
-      { timeStyle: 'short' },
-      store.getters.getTimeFormat
-    )
+    const date = formatMediumDateTime(lastSyncAt, locale.value, store.getters.getDateFormat, store.getters.getTimeFormat)
     return `${label.value}\n${t('Settings.Sync Settings.Last synced', { date })}`
   })
 

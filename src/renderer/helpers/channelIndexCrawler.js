@@ -35,7 +35,8 @@ import {
 } from './api/local'
 import { selectCreatedChannelPlaylists } from './api/local-channel-playlists'
 import { parseInRequestLanguage } from './youtube-text'
-import { isPageGestureActive } from './pageGestures'
+import { isPageGestureActive, waitForPageGestures } from './pageGestures'
+import { sleep } from '../../sharedUtils.js'
 
 /**
  * Indexes the subscribed channels in the background when the user turns it
@@ -71,8 +72,6 @@ const PLAYLIST_REFRESH_MS = 30 * 24 * 60 * 60 * 1000
 const CHANNEL_ID = /^UC[\w-]{22}$/
 const TABS = ['videos', 'shorts', 'live', 'playlists', 'community']
 
-class Stopped extends Error {}
-
 /**
  * The subscribed channels the indexer saves
  * @param {{ id: string }[]} subscriptions
@@ -90,11 +89,8 @@ export function indexedSubscriptionIds(subscriptions) {
  */
 function channelRequests(stopped) {
   const controller = new AbortController()
-  const abort = () => controller.abort()
-  if (stopped.aborted) abort()
-  else stopped.addEventListener('abort', abort, { once: true })
   return {
-    signal: controller.signal,
+    signal: AbortSignal.any([stopped, controller.signal]),
     /**
      * @template T
      * @param {() => Promise<T>} request
@@ -114,29 +110,7 @@ function channelRequests(stopped) {
         clearTimeout(timer)
       }
     },
-    close() {
-      stopped.removeEventListener('abort', abort)
-    },
   }
-}
-
-/**
- * Resolves once no page gesture runs.
- * @param {AbortSignal} signal
- */
-function untilGesturesEnd(signal) {
-  return new Promise((resolve, reject) => {
-    const stopWatching = watch(isPageGestureActive, check)
-    signal.addEventListener('abort', check, { once: true })
-    check()
-    function check() {
-      if (!signal.aborted && isPageGestureActive.value) return
-      stopWatching()
-      signal.removeEventListener('abort', check)
-      if (signal.aborted) reject(new Stopped())
-      else resolve()
-    }
-  })
 }
 
 /**
@@ -145,31 +119,16 @@ function untilGesturesEnd(signal) {
  * @param {AbortSignal} signal
  */
 async function pause(ms, signal) {
-  await new Promise((resolve, reject) => {
-    if (signal.aborted) {
-      reject(new Stopped())
-      return
-    }
-    const timer = setTimeout(done, ms)
-    signal.addEventListener('abort', done, { once: true })
-    function done() {
-      clearTimeout(timer)
-      signal.removeEventListener('abort', done)
-      if (signal.aborted) reject(new Stopped())
-      else resolve()
-    }
-  })
-  for (;;) {
-    if (isPageGestureActive.value) {
-      await untilGesturesEnd(signal)
-      continue
-    }
-    if (navigator.onLine) return
+  await sleep(ms, signal)
+  while (isPageGestureActive.value || !navigator.onLine) {
+    await waitForPageGestures(signal)
+    signal.throwIfAborted()
+    if (navigator.onLine) continue
     await new Promise((resolve, reject) => {
       const done = () => {
         window.removeEventListener('online', done)
         signal.removeEventListener('abort', done)
-        if (signal.aborted) reject(new Stopped())
+        if (signal.aborted) reject(signal.reason)
         else resolve()
       }
       window.addEventListener('online', done)
@@ -423,53 +382,46 @@ function invidiousApi() {
  * @param {boolean} videosOnly whether to index only its video tabs
  */
 async function indexChannel(channelId, api, wait, signal, videosOnly) {
-  // Responses that arrive after the indexer stopped are dropped
-  const checkStopped = () => {
-    if (signal.aborted) throw new Stopped()
-  }
+  // `throwIfAborted` drops responses that arrive after the indexer stopped
   const requests = channelRequests(signal)
-  try {
-    const indexed = await loadIndexedChannel(channelId)
-    const channel = await requests.run(() => api.channel(channelId, requests.signal))
-    checkStopped()
-    await saveIndexedChannel({ channelId, ...channel.details })
+  const indexed = await loadIndexedChannel(channelId)
+  const channel = await requests.run(() => api.channel(channelId, requests.signal))
+  signal.throwIfAborted()
+  await saveIndexedChannel({ channelId, ...channel.details })
 
-    let playlists = []
-    for (const tab of videosOnly ? CHANNEL_INDEX_VIDEO_TABS : TABS) {
-      if (!channel.details.tabs.includes(tab)) continue
-      await wait()
-      const known = new Set((indexed?.tabs[tab] ?? []).map(doc => doc.itemId))
-      const saveTab = createIndexedTabWriter(channelId, tab)
-      const { items } = await walkChannelIndexTab({
-        first: () => requests.run(channel.tabs[tab]),
-        known,
-        // Every playlist, since adding videos to one doesn't move it up the tab
-        wasComplete: tab !== 'playlists' && !!indexed?.channel?.complete?.[tab],
-        wait,
-        save: async (part, complete) => {
-          checkStopped()
-          // A failed write retries the channel sooner, see `nextChannelToIndex`
-          if (!await saveTab(part, complete)) throw new Error(`Unable to save the ${tab} tab`)
-        },
-        request: requests.run,
-      })
-      if (tab === 'playlists') playlists = items
-    }
+  let playlists = []
+  for (const tab of videosOnly ? CHANNEL_INDEX_VIDEO_TABS : TABS) {
+    if (!channel.details.tabs.includes(tab)) continue
+    await wait()
+    const known = new Set((indexed?.tabs[tab] ?? []).map(doc => doc.itemId))
+    const saveTab = createIndexedTabWriter(channelId, tab)
+    const { items } = await walkChannelIndexTab({
+      first: () => requests.run(channel.tabs[tab]),
+      known,
+      // Every playlist, since adding videos to one doesn't move it up the tab
+      wasComplete: tab !== 'playlists' && !!indexed?.channel?.complete?.[tab],
+      wait,
+      save: async (part, complete) => {
+        signal.throwIfAborted()
+        // A failed write retries the channel sooner, see `nextChannelToIndex`
+        if (!await saveTab(part, complete)) throw new Error(`Unable to save the ${tab} tab`)
+      },
+      request: requests.run,
+    })
+    if (tab === 'playlists') playlists = items
+  }
 
-    // Playlists whose number of videos changed since their videos were saved,
-    // and now and then the others, whose videos may have been replaced
-    for (const playlist of playlists) {
-      const counts = indexed?.playlistCounts.get(playlist.playlistId)
-      const listedCount = Number.isFinite(playlist.videoCount) ? playlist.videoCount : null
-      const current = counts?.complete && Date.now() - counts.savedAt < PLAYLIST_REFRESH_MS
-      if (current && (listedCount === null || counts.listedCount === listedCount)) continue
-      await wait()
-      const videos = await api.playlist(playlist.playlistId, wait, requests)
-      checkStopped()
-      if (!await saveIndexedPlaylist(playlist.playlistId, channelId, videos, true, listedCount)) throw new Error('Unable to save a playlist')
-    }
-  } finally {
-    requests.close()
+  // Playlists whose number of videos changed since their videos were saved,
+  // and now and then the others, whose videos may have been replaced
+  for (const playlist of playlists) {
+    const counts = indexed?.playlistCounts.get(playlist.playlistId)
+    const listedCount = Number.isFinite(playlist.videoCount) ? playlist.videoCount : null
+    const current = counts?.complete && Date.now() - counts.savedAt < PLAYLIST_REFRESH_MS
+    if (current && (listedCount === null || counts.listedCount === listedCount)) continue
+    await wait()
+    const videos = await api.playlist(playlist.playlistId, wait, requests)
+    signal.throwIfAborted()
+    if (!await saveIndexedPlaylist(playlist.playlistId, channelId, videos, true, listedCount)) throw new Error('Unable to save a playlist')
   }
 }
 
@@ -521,11 +473,11 @@ export function startChannelIndexCrawler(store) {
           try {
             await indexChannel(channelId, api, () => pause(REQUEST_PAUSE_MS, signal), signal, videosOnly)
           } catch (error) {
-            if (error instanceof Stopped || signal.aborted) throw new Stopped()
+            signal.throwIfAborted()
             console.warn(`Unable to index channel ${channelId}`, error)
             failed = true
           }
-          if (signal.aborted) throw new Stopped()
+          signal.throwIfAborted()
           await setIndexedChannelCrawled(channelId, failed, videosOnly)
           states.set(channelId, { ...states.get(channelId), crawledAt: Date.now(), crawlFailed: failed, crawledVideosOnly: videosOnly })
           await pause(CHANNEL_PAUSE_MS, signal)
@@ -542,7 +494,7 @@ export function startChannelIndexCrawler(store) {
     if (!enabled) return
     controller = new AbortController()
     run(controller.signal).catch((error) => {
-      if (!(error instanceof Stopped) && error?.name !== 'AbortError') console.error(error)
+      if (error?.name !== 'AbortError') console.error(error)
     })
   }, { immediate: true })
 

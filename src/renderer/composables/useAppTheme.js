@@ -49,10 +49,7 @@ export function useAppTheme({ store }) {
   systemColorScheme.addEventListener('change', handleSystemColorSchemeChange)
 
   if (isCapacitor) {
-    let dynamicColorsListener
-    let disposed = false
     const receiveColors = (colors) => {
-      if (disposed) return
       androidDynamicColors.value = colors
       const theme = getShownTheme()
       if (MATERIAL_THEME_VALUES.includes(theme) ||
@@ -60,22 +57,13 @@ export function useAppTheme({ store }) {
     }
     onMounted(() => {
       whenStartupSplashHidden(async () => {
-        if (disposed) return
         try {
-          dynamicColorsListener = await onAndroidDynamicColorsChanged(receiveColors)
-          if (disposed) {
-            await dynamicColorsListener?.remove()
-            return
-          }
+          await onAndroidDynamicColorsChanged(receiveColors)
           receiveColors(await getAndroidDynamicColors())
         } catch (error) {
           console.error('Failed to load Android dynamic colors:', error)
         }
       })
-    })
-    onBeforeUnmount(() => {
-      disposed = true
-      dynamicColorsListener?.remove()
     })
   }
 
@@ -243,9 +231,7 @@ export function useAppTheme({ store }) {
       return
     }
     const appearance = (dark) => {
-      const theme = baseTheme.value === 'system'
-        ? (dark ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme)
-        : baseTheme.value
+      const theme = dark ? darkTheme : lightTheme
       const seed = store.getters.getMaterialSeedColor
       const background = getThemeBackground(theme, store.getters.getCustomThemes, dark, seed)
       const primary = getThemePrimaryColor(

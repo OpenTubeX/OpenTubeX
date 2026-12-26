@@ -811,7 +811,7 @@ import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { fetchPodcastChapters, findSearchedPodcastEpisode, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedMediaItem, isRssFeedMediaUrl, markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
+import { findRssFeedItem, isRssFeedMediaUrl, markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
 import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
@@ -2484,7 +2484,7 @@ function withMediaFileMetadataFor(url, mediaInfo) {
   // The history keeps the show notes of an episode that left its feed, or
   // that the cached feed no longer has the details of, see MAX_DETAILED_RSS_ITEMS
   const savedDescription = typeof entry?.description === 'string' && entry.description !== '' ? entry.description : undefined
-  const feedItem = findRssFeedMediaItem(url)
+  const feedItem = findRssFeedItem(url, true)
   const item = feedItem?.item ?? findSearchedPodcastEpisode(url)
   if (item) {
     const feed = feedItem?.feed
@@ -2520,7 +2520,7 @@ function withMediaFileMetadataFor(url, mediaInfo) {
  * @param {number} generation
  */
 function loadFeedChapters(url, generation) {
-  const chaptersUrl = findRssFeedMediaItem(url)?.item.chaptersUrl
+  const chaptersUrl = findRssFeedItem(url, true)?.item.chaptersUrl
   if (!chaptersUrl || store.getters.getHideChapters || metadata.value.chapters?.length) return
   const controller = new AbortController()
   feedChaptersController = controller

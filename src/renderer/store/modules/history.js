@@ -155,7 +155,7 @@ const actions = {
     const missing = videoIds.filter(id => typeof id === 'string' && !Object.hasOwn(state.historyCacheById, id))
     if (missing.length === 0) return true
     try {
-      const cutoff = getRetentionCutoff(rootGetters?.getHistoryRetentionDays)
+      const cutoff = getRetentionCutoff(rootGetters.getHistoryRetentionDays)
       // The full read deletes expired records first, so leave them out here too.
       const records = (await DBHistoryHandlers.findByVideoIds(missing))
         .filter(record => cutoff === null || !(record.timeWatched < cutoff))

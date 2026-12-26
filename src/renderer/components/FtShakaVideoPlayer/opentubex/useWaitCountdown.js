@@ -60,7 +60,7 @@ export function useWaitCountdown({ props, t, tabId, video, playbackIntent, getIg
     overlay?.querySelector('.countdownRingProgress')?.setAttribute('stroke-dashoffset', String(offset))
   }, { flush: 'post' })
 
-  function requestTabPreviewRefresh(delayMs = SABR_BACKOFF_PREVIEW_REFRESH_DELAY_MS) {
+  function requestTabPreviewRefresh() {
     if (
       !process.env.IS_ELECTRON ||
       typeof window.ftElectron?.tabs?.requestPreviewRefresh !== 'function'
@@ -68,7 +68,7 @@ export function useWaitCountdown({ props, t, tabId, video, playbackIntent, getIg
       return
     }
 
-    window.ftElectron.tabs.requestPreviewRefresh({ tabId, delayMs })
+    window.ftElectron.tabs.requestPreviewRefresh({ tabId, delayMs: SABR_BACKOFF_PREVIEW_REFRESH_DELAY_MS })
   }
 
   function clearSabrBackoffTimer({ refreshPreview = false } = {}) {

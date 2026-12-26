@@ -1,4 +1,4 @@
-import { isVideoId } from './sharedUtils.js'
+import { isVideoId, sleep } from './sharedUtils.js'
 
 const nonEmpty = (value, placeholder) => typeof value === 'string' && value.trim().length > 0 && value !== placeholder
 const positive = value => Number.isFinite(Number(value)) && Number(value) > 0
@@ -106,21 +106,8 @@ export function parseHistoryRepairYtDlp(info, videoId) {
   }
 }
 
-function waitForRepair(milliseconds, signal) {
-  return new Promise(resolve => {
-    if (signal.aborted) {
-      resolve()
-      return
-    }
-    const finish = () => {
-      clearTimeout(timer)
-      signal.removeEventListener('abort', finish)
-      resolve()
-    }
-    const timer = setTimeout(finish, milliseconds)
-    signal.addEventListener('abort', finish, { once: true })
-  })
-}
+/** Also ends the wait once the repair stops */
+const waitForRepair = (milliseconds, signal) => sleep(milliseconds, signal).catch(() => {})
 
 export async function repairHistory({ records, getRecord, fetchMetadata, saveMetadata, signal, onProgress, onPhase = () => {}, createPatch = historyRepairPatch, needsRepair = needsHistoryRepair, saveBatchSize = 1, wait = waitForRepair }) {
   let pending = records.filter(needsRepair).map(({ videoId }) => ({ videoId, checked: false, failed: false, failures: 0 }))

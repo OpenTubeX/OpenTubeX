@@ -216,7 +216,6 @@
           <FtIcon
             :icon="['fas', 'picture-in-picture']"
             class="pictureInPictureIcon"
-            aria-hidden="true"
           />
           <span class="pictureInPictureText">
             {{ $t('Video.Player.Playing in Picture-in-Picture') }}
@@ -330,7 +329,6 @@
       <FtVideoAnnotations
         v-if="!hideAnnotations"
         v-model:hidden="annotationsHidden"
-        :active="isActiveTab"
         :annotations="shownAnnotations"
         :video-aspect-ratio="annotationVideoAspectRatio"
         :video-fit="annotationVideoFit"
@@ -386,7 +384,6 @@
         <ft-icon
           class="offlineIcon"
           :icon="['fas', 'wifi-slash']"
-          aria-hidden="true"
         />
         <p class="offlineMessage">
           <span class="offlineMessageTitle">
@@ -434,7 +431,6 @@
       >
         <FtIcon
           :icon="['fas', 'lock']"
-          aria-hidden="true"
         />
         {{ $t('Video.Player.Lock Controls.Hold to Unlock') }}
       </button>
@@ -1283,7 +1279,6 @@ const autoPictureInPicture = useAutoPictureInPicture({
   isPictureInPictureRestorePending: () => startInPip,
   initialState: props.autoPictureInPictureState,
 })
-const { isActiveTab } = autoPictureInPicture
 
 // Mirroring and rotation only apply to the media they were chosen for. External media has no video ID.
 const mediaKey = computed(() => props.videoId || props.externalUrl)

@@ -193,7 +193,6 @@ const allVisibleSelected = computed(() => {
 const channelGrid = useTemplateRef('channelGrid')
 const { page: subscriptionPage, displayedItems: displayedSubscriptions, hasMore: hasMoreSubscriptions, loadMore: loadMoreSubscriptions } = useListPagination(visibleSubscriptions, {
   pageSize: 100,
-  append: true,
   resetOn: () => props.query,
   scrollTarget: useTemplateRef('channelScroller'),
   focusItem: index => channelGrid.value?.$el.querySelectorAll('.bubblePadding')[index]?.focus()

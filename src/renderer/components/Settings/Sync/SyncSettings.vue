@@ -44,7 +44,6 @@
         >
           <FtIcon
             :icon="mode.icon"
-            aria-hidden="true"
           />
           {{ mode.label }}
         </button>
@@ -758,7 +757,7 @@ import {
   localizeSyncErrorMessage
 } from '../../../helpers/sync-server-errors'
 import { copyToClipboard, showToast } from '../../../helpers/utils'
-import { formatDateTime } from '../../../helpers/dateFormat'
+import { formatMediumDateTime } from '../../../helpers/dateFormat'
 import {
   getCurrentSyncServerDeviceInfo,
   isValidSyncServerDeviceId,
@@ -986,14 +985,7 @@ const syncCollections = computed(() => [
 const lastSyncLabel = computed(() => {
   const timestamp = store.getters.getSyncServerLastSyncAt
   if (!timestamp) return ''
-  return formatDateTime(
-    timestamp,
-    locale.value,
-    dateFormat.value,
-    { dateStyle: 'medium' },
-    { timeStyle: 'medium' },
-    timeFormat.value
-  )
+  return formatMediumDateTime(timestamp, locale.value, dateFormat.value, timeFormat.value, 'medium')
 })
 
 let serverCheckTimer = null

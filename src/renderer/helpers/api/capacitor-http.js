@@ -7,6 +7,7 @@ import { BROKEN_CONNECTION_ERROR } from './requestDiagnostics.js'
 import { waitForRequest } from './requestWait.js'
 import { base64ToBytes } from '../sync-server-protocol.js'
 import { ensureAndroidLocalNetworkAccess } from '../androidLocalNetwork.js'
+import { sleep } from '../../../sharedUtils.js'
 
 export const DESKTOP_USER_AGENT = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
 const YOUTUBE_AVATAR_HOSTS = new Set([
@@ -33,23 +34,6 @@ const AbortableHttp = process.env.IS_IOS
   : process.env.IS_CAPACITOR ? registerPluginOnce('AndroidHttp') : null
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 
-function waitForRetry(delay, signal) {
-  if (!signal) return new Promise(resolve => setTimeout(resolve, delay))
-  if (signal.aborted) return Promise.reject(createAbortError())
-
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort)
-      resolve()
-    }, delay)
-    const onAbort = () => {
-      clearTimeout(timer)
-      reject(createAbortError())
-    }
-    signal.addEventListener('abort', onAbort, { once: true })
-  })
-}
-
 async function requestWithRetry(options, signal, readOnly) {
   let dnsRetries = 0
   let brokenConnectionRetried = false
@@ -74,7 +58,7 @@ async function requestWithRetry(options, signal, readOnly) {
       if (error?.code !== 'UnknownHostException' || dnsRetries >= DNS_RETRY_DELAYS_MS.length) {
         throw error
       }
-      await waitForRetry(DNS_RETRY_DELAYS_MS[dnsRetries++], signal)
+      await sleep(DNS_RETRY_DELAYS_MS[dnsRetries++], signal).catch(() => { throw createAbortError() })
     }
   }
 }

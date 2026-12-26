@@ -101,7 +101,6 @@ for (const eventFirst of [false, true]) {
     const changes = []
     const activityChanges = []
     const listeners = new Map()
-    const removedListeners = []
     const wakeCalls = []
     const playbackScreenWake = createPlaybackScreenWake({
       async keepAwake() { wakeCalls.push(true) },
@@ -114,7 +113,7 @@ for (const eventFirst of [false, true]) {
     let backPresses = 0
     let nativeAppActive = true
     let requestedInitialState = false
-    const { registerCapacitorIntegrations: enable } = await loadCapacitorIntegrations({
+    const { enableCapacitorIntegrations: enable } = await loadCapacitorIntegrations({
       store: { getters: { getContinuePlaybackWhenScreenIsLocked: false } },
       handleAndroidBack: () => { backPresses++ },
     }, {
@@ -128,7 +127,6 @@ for (const eventFirst of [false, true]) {
               callback({ isActive })
             }
           }
-          return { remove() { removedListeners.push(name) } }
         },
         getState: () => {
           if (requestedInitialState) return Promise.resolve({ isActive: nativeAppActive })
@@ -148,7 +146,7 @@ for (const eventFirst of [false, true]) {
     await requestedState.promise
     if (eventFirst) listener({ isActive: false })
     initialState.resolve({ isActive: true })
-    const cleanup = await enabling
+    await enabling
     assert.deepEqual(changes, eventFirst ? [] : [true])
     assert.deepEqual(activityChanges, eventFirst ? [false] : [true], 'native activity state takes effect before the grace period')
     if (!eventFirst) {
@@ -171,14 +169,6 @@ for (const eventFirst of [false, true]) {
     assert.equal(wakeCalls.at(-1), !eventFirst, 'wake follows the newest native app lifecycle state')
     window.dispatchEvent(new Event('opentubex:android-task-removed'))
     assert.equal(pauses, eventFirst ? 2 : 1, 'task removal pauses playback while refresh continues')
-    cleanup()
-    window.dispatchEvent(new Event('opentubex:android-task-removed'))
-    assert.equal(pauses, eventFirst ? 2 : 1, 'cleanup removes the task removal listener')
-    await setImmediate()
-    assert.equal(wakeCalls.at(-1), false, 'app teardown releases screen wake')
-    assert.equal(changes.at(-1), null)
-    assert.equal(activityChanges.at(-1), null)
-    assert.ok(removedListeners.includes('backButton'), 'unmount removes the native back listener')
   })
 }
 

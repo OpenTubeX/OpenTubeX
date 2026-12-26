@@ -159,17 +159,15 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted }) {
    * other windows on `syncChannel`. Replies are `{ result, revision }` for full
    * reads, which a starting window uses to skip the messages they contain, and
    * `{ result }` otherwise. Other requests can change the datastore, so they
-   * hold back full reads until their messages are sent, along with those on
-   * `otherSyncChannels`.
+   * hold back full reads until their messages are sent.
    * @param {string} channel
    * @param {string} syncChannel
    * @param {(event: import('electron').IpcMainInvokeEvent, request: { action: number | string, data: any, scope?: unknown }) => Promise<unknown>} handler
-   * @param {string[]} [otherSyncChannels]
    */
-  function handleSyncedDatastoreRequests(channel, syncChannel, handler, otherSyncChannels = []) {
+  function handleSyncedDatastoreRequests(channel, syncChannel, handler) {
     handleDatastoreReplies(channel, async (event, request) => {
       if (isFullRead(request)) return readSynced(syncChannel, () => handler(event, request))
-      return { result: await writeSynced([syncChannel, ...otherSyncChannels], () => handler(event, request)) }
+      return { result: await writeSynced([syncChannel], () => handler(event, request)) }
     })
   }
 

@@ -158,15 +158,10 @@ export function useQualitySelection({
   }
 
   /**
-   * @param {number|null} playbackPosition
-   * @param {number|undefined} previousQuality
-   * @param {number|null|undefined} playbackRate
+   * @param {number|null} [playbackPosition]
+   * @param {number} [previousQuality]
    */
-  async function setLegacyQuality(playbackPosition = null, previousQuality = undefined, playbackRate = undefined) {
-    if (typeof previousQuality === 'undefined') {
-      previousQuality = networkQuality.preferredVideoQuality.value
-    }
-
+  function setLegacyQuality(playbackPosition = null, previousQuality = networkQuality.preferredVideoQuality.value) {
     if (props.legacyFormats.length === 0) { return }
 
     const format = findLegacyFormatForQuality(props.legacyFormats, previousQuality)
@@ -176,8 +171,7 @@ export function useQualitySelection({
     events.dispatchEvent(new CustomEvent('setLegacyFormat', {
       detail: {
         format,
-        playbackPosition,
-        playbackRate
+        playbackPosition
       }
     }))
   }
@@ -220,7 +214,6 @@ export function useQualitySelection({
         format,
         // A reload that replaces another one still loading resumes where that one would
         playbackPosition = getCurrentTime(),
-        playbackRate = playbackSpeed.getPlaybackRateToRestore(),
         userSelected = false,
         // A selection during playback keeps it playing or paused, unlike the one a format switch makes
         keepsPlaybackState = userSelected
@@ -240,7 +233,7 @@ export function useQualitySelection({
         playbackState.selectionPlaybackState = state
       }
 
-      playbackSpeed.queuePlaybackRateRestore(playbackRate)
+      playbackSpeed.queuePlaybackRateRestore(playbackSpeed.getPlaybackRateToRestore())
 
       // A format switch already hid the captions
       if (keepsPlaybackState) {

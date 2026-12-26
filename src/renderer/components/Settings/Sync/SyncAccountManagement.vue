@@ -69,7 +69,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'display']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Operating System') }}
               </dt>
@@ -79,7 +78,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'calendar-days']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Session Created') }}
               </dt>
@@ -89,7 +87,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'clock']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Last Active') }}
               </dt>
@@ -104,7 +101,6 @@
               <dt>
                 <FtIcon
                   :icon="['fas', 'clock-rotate-left']"
-                  aria-hidden="true"
                 />
                 {{ t('Settings.Sync Settings.Session Expires') }}
               </dt>
@@ -236,14 +232,14 @@ import FtLoader from '../../FtLoader/FtLoader.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 
 import { useRelativeTimeClock } from '../../../composables/useRelativeTimeClock'
-import { formatDateTime } from '../../../helpers/dateFormat'
+import { formatMediumDateTime } from '../../../helpers/dateFormat'
 import { SyncServerClient } from '../../../helpers/sync-server'
 import { isSessionExpiredError } from '../../../helpers/sync-server-errors'
 import {
   decryptSyncServerDeviceInfo,
   getSyncServerDeviceIcon,
   encryptSyncServerDeviceInfo,
-  getCurrentSyncServerSystemInfo,
+  getCurrentSyncServerDeviceInfo,
   isValidSyncServerDeviceId,
   isValidSyncServerDeviceName,
   orderSyncServerAccountSessions,
@@ -297,14 +293,7 @@ function client(token = props.token) {
 }
 
 function dateLabel(timestamp) {
-  return formatDateTime(
-    timestamp,
-    locale.value,
-    dateFormat.value,
-    { dateStyle: 'medium' },
-    { timeStyle: 'medium' },
-    timeFormat.value
-  )
+  return formatMediumDateTime(timestamp, locale.value, dateFormat.value, timeFormat.value, 'medium')
 }
 
 function relativeDateLabel(timestamp) {
@@ -350,7 +339,7 @@ async function loadSessions(token = props.token) {
     const response = await requestClient.getAccountSessions()
     if (!response || !Array.isArray(response.sessions)) throw new Error()
     emit('password-login-changed', response.password_login === true)
-    const currentSystemInfo = await getCurrentSyncServerSystemInfo()
+    const { name, ...currentSystemInfo } = await getCurrentSyncServerDeviceInfo()
     const devices = {}
     sessions.value = orderSyncServerAccountSessions(await Promise.all(response.sessions.map(async session => {
       if (!session || typeof session.id !== 'string' ||
