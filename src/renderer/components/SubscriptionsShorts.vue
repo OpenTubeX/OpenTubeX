@@ -190,7 +190,7 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
       automatic
     })
     if (refreshedVideos !== null) {
-      lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionShortsLastRefreshTimestamp
+      lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionRefreshTimestamps.shorts.last
     }
   } finally {
     remoteRefreshRunning = false

@@ -430,6 +430,7 @@ import { SUBSCRIPTION_TAB_DEFINITIONS, SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } f
 import { isSubscriptionRefreshReserved, takeSubscriptionFeedRefreshRequest } from '../../helpers/subscriptionFeedRefreshRequest'
 import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptionPremiereUpdates'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
+import { SUBSCRIPTION_FEEDS } from '../../helpers/subscriptionFeeds'
 import { getEnabledSubscriptionFeedSources, getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import {
   activeRssFeedFilter,
@@ -1476,19 +1477,13 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
       feedTab,
       getSubscriptionsForFeed(activeSubscriptions.value, feedTab).map(channel => channel.id)
     ]))
-    const cacheGettersByTab = {
-      videos: 'getVideoCache',
-      shorts: 'getShortsCache',
-      live: 'getLiveCache',
-      posts: 'getPostsCache'
-    }
     // Refreshes may finish during the animation. Only dismiss entries that
     // were eligible when the user requested the seen marks.
     const entriesByTab = Object.fromEntries(cacheFeedTabs.map(feedTab => [
       feedTab,
       channelIdsByTab[feedTab].flatMap(channelId => {
-        const cache = store.getters[cacheGettersByTab[feedTab]]
-        const entries = cache[channelId]?.[feedTab === 'posts' ? 'posts' : 'videos'] ?? []
+        const feed = SUBSCRIPTION_FEEDS[feedTab]
+        const entries = store.getters[feed.cache][channelId]?.[feed.entries] ?? []
         return entries.filter(entry => entry.isNewInSubscriptionFeed === true)
           .map(entry => feedTab === 'posts'
             ? { postId: entry.postId }
@@ -1586,21 +1581,14 @@ const currentAutoRefresh = computed(() => {
 
   switch (currentTab.value) {
     case 'videos':
-      timestamp = store.getters.getSubscriptionFeedNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionFeedAutoRefreshInterval
-      break
     case 'shorts':
-      timestamp = store.getters.getSubscriptionShortsNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionShortsAutoRefreshInterval
-      break
     case 'live':
-      timestamp = store.getters.getSubscriptionLiveNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionLiveAutoRefreshInterval
+    case 'community': {
+      const feed = currentTab.value === 'community' ? 'posts' : currentTab.value
+      timestamp = store.getters.getSubscriptionRefreshTimestamps[feed].next
+      interval = store.getters[SUBSCRIPTION_FEEDS[feed].autoRefreshInterval]
       break
-    case 'community':
-      timestamp = store.getters.getSubscriptionPostsNextAutoRefreshTimestamp
-      interval = store.getters.getSubscriptionPostsAutoRefreshInterval
-      break
+    }
     case 'feeds':
       timestamp = rssFeedsNextAutoRefresh.value
       interval = getRssFeedsAutoRefreshInterval()

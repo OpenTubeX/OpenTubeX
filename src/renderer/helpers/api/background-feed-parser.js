@@ -1,13 +1,8 @@
 import { enrichShortPublicationDates } from './short-publication.js'
-import { createLocalFeedParsers } from './local-feed-parsers.js'
-import { createInvidiousFeedParsers } from './invidious-feed-parsers.js'
-import { parseSubscriptionRss, parseRssUpcomingInfo, isRssUpcomingPremiereCandidate } from './feed-rss.js'
+import { parseRssUpcomingInfo, isRssUpcomingPremiereCandidate } from './feed-rss.js'
 import { mapConcurrently } from '../concurrent-map.js'
 import { applyRssPremiereVerdict } from '../subscription-entries.js'
-import { withYouTubeTextLanguage } from '../youtube-text.js'
-
-// Preserve entries here; the receiving UI applies its current authentication policy.
-const local = createLocalFeedParsers(() => false)
+import { processSubscriptionFeed } from '../../../subscriptionFeedProcessing.js'
 
 /**
  * @param {object} payload
@@ -18,14 +13,16 @@ const local = createLocalFeedParsers(() => false)
  * @param {string} [language] the YouTube `hl` code that local API responses are in
  */
 export function parseBackgroundFeed(payload, feedType, channelId, instanceUrl, timestamp = Date.now(), language = 'en') {
-  let entries
-  if (payload.backgroundFormat === 'rss') {
-    entries = parseSubscriptionRss(payload.text, channelId).videos
-  } else if (payload.backgroundFormat?.startsWith('local')) {
-    entries = withYouTubeTextLanguage(language, () => local.normalizeLocalSubscriptionFeed(feedType, payload, channelId, timestamp))
-  } else {
-    entries = createInvidiousFeedParsers(() => instanceUrl).normalizeInvidiousSubscriptionFeed(feedType, payload, channelId)
-  }
+  const { entries } = processSubscriptionFeed({
+    format: 'backgroundPayload',
+    payload: { ...payload, language },
+    feedType,
+    channelId,
+    instanceUrl,
+    timestamp,
+    // The receiving UI applies its current authentication policy
+    hideMembersOnly: false
+  })
   if (feedType === 'shorts') entries.forEach(entry => { entry.isShort = true })
   return entries
 }

@@ -9,6 +9,7 @@ import { ensureSubscriptionFeedEntryState, ensureUpcomingSubscriptionFeedPublish
 import { applySubscriptionSeenVideosToCache, applySubscriptionSeenPostsToCache } from '../../helpers/subscription-seen-videos'
 import { feedEntryInScope, keepOlderSubscriptionUploads, keepStoredSubscriptionCollaborations, preserveSubscriptionSeenEntries, seenFeedEntryMark, toCachedFeedEntry } from '../../../subscriptionFeedState'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
+import { SUBSCRIPTION_FEEDS } from '../../helpers/subscriptionFeeds'
 import { updateVideoListAfterProcessing } from '../../helpers/subscriptionFilters'
 import { forgetAndroidSubscriptionRefreshFingerprints } from '../../helpers/androidSubscriptionRefresh'
 import { markFeedNotificationsRead } from '../../helpers/notificationHistory'
@@ -179,14 +180,8 @@ const state = {
   subscriptionFeedRefreshProgress: 0,
   // The feed whose closed-app refresh results are being applied to the cache
   subscriptionFeedImportTab: null,
-  subscriptionFeedLastRefreshTimestamp: null,
-  subscriptionFeedNextAutoRefreshTimestamp: null,
-  subscriptionShortsLastRefreshTimestamp: null,
-  subscriptionShortsNextAutoRefreshTimestamp: null,
-  subscriptionLiveLastRefreshTimestamp: null,
-  subscriptionLiveNextAutoRefreshTimestamp: null,
-  subscriptionPostsLastRefreshTimestamp: null,
-  subscriptionPostsNextAutoRefreshTimestamp: null,
+  // When each feed last completed a refresh, and when it refreshes automatically next
+  subscriptionRefreshTimestamps: Object.fromEntries(Object.keys(SUBSCRIPTION_FEEDS).map(feed => [feed, { last: null, next: null }])),
 }
 
 const getters = {
@@ -197,14 +192,7 @@ const getters = {
   getSubscriptionFeedRefreshTab: (state) => state.subscriptionFeedRefreshTab,
   getSubscriptionFeedRefreshProgress: (state) => state.subscriptionFeedRefreshProgress,
   getSubscriptionFeedImportTab: (state) => state.subscriptionFeedImportTab,
-  getSubscriptionFeedLastRefreshTimestamp: (state) => state.subscriptionFeedLastRefreshTimestamp,
-  getSubscriptionFeedNextAutoRefreshTimestamp: (state) => state.subscriptionFeedNextAutoRefreshTimestamp,
-  getSubscriptionShortsLastRefreshTimestamp: (state) => state.subscriptionShortsLastRefreshTimestamp,
-  getSubscriptionShortsNextAutoRefreshTimestamp: (state) => state.subscriptionShortsNextAutoRefreshTimestamp,
-  getSubscriptionLiveLastRefreshTimestamp: (state) => state.subscriptionLiveLastRefreshTimestamp,
-  getSubscriptionLiveNextAutoRefreshTimestamp: (state) => state.subscriptionLiveNextAutoRefreshTimestamp,
-  getSubscriptionPostsLastRefreshTimestamp: (state) => state.subscriptionPostsLastRefreshTimestamp,
-  getSubscriptionPostsNextAutoRefreshTimestamp: (state) => state.subscriptionPostsNextAutoRefreshTimestamp,
+  getSubscriptionRefreshTimestamps: (state) => state.subscriptionRefreshTimestamps,
 
   getVideoCache: (state, getters) => applySubscriptionSeenVideosToCache(state.videoCache, getters.getSubscriptionSeenVideos, getters.getActiveDataScope),
 
@@ -1187,29 +1175,8 @@ const mutations = {
       scheduleStartupSnapshotSave(state)
     }
   },
-  setSubscriptionFeedLastRefreshTimestamp(state, payload) {
-    state.subscriptionFeedLastRefreshTimestamp = payload
-  },
-  setSubscriptionFeedNextAutoRefreshTimestamp(state, payload) {
-    state.subscriptionFeedNextAutoRefreshTimestamp = payload
-  },
-  setSubscriptionShortsLastRefreshTimestamp(state, payload) {
-    state.subscriptionShortsLastRefreshTimestamp = payload
-  },
-  setSubscriptionShortsNextAutoRefreshTimestamp(state, payload) {
-    state.subscriptionShortsNextAutoRefreshTimestamp = payload
-  },
-  setSubscriptionLiveLastRefreshTimestamp(state, payload) {
-    state.subscriptionLiveLastRefreshTimestamp = payload
-  },
-  setSubscriptionLiveNextAutoRefreshTimestamp(state, payload) {
-    state.subscriptionLiveNextAutoRefreshTimestamp = payload
-  },
-  setSubscriptionPostsLastRefreshTimestamp(state, payload) {
-    state.subscriptionPostsLastRefreshTimestamp = payload
-  },
-  setSubscriptionPostsNextAutoRefreshTimestamp(state, payload) {
-    state.subscriptionPostsNextAutoRefreshTimestamp = payload
+  setSubscriptionRefreshTimestamp(state, { feed, kind, timestamp }) {
+    state.subscriptionRefreshTimestamps[feed][kind] = timestamp
   },
 }
 

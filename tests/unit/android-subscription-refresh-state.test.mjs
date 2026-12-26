@@ -198,8 +198,8 @@ async function setupCancellation(t, { deadline = Date.now() - 1000, enabled = tr
       return {
         stored: stored === null ? null : Number(stored),
         scheduled: hooks.store.commits
-          .filter(([type]) => type === 'setSubscriptionFeedNextAutoRefreshTimestamp')
-          .map(([, timestamp]) => timestamp),
+          .filter(([type, value]) => type === 'setSubscriptionRefreshTimestamp' && value.feed === 'videos' && value.kind === 'next')
+          .map(([, { timestamp }]) => timestamp),
       }
     },
   }

@@ -2,7 +2,6 @@ import { computed, watch } from 'vue'
 import store from '../store/index'
 import i18n from '../i18n/index'
 import { resolveContentLanguage } from '../helpers/content-language'
-import { withYouTubeTextLanguage } from '../helpers/youtube-text'
 import { isAppHidden } from '../helpers/appVisibility.js'
 import { supportsYtDlp } from '../helpers/ytDlpCapabilities'
 import { NO_MEDIA_TEMPLATE, parseAutomaticDownloadRules } from '../helpers/automaticDownloadRules'
@@ -31,22 +30,21 @@ import {
   AndroidSubscriptionRefreshIncompleteError,
   AndroidSubscriptionRefreshPayloadError,
   createAndroidSubscriptionRefreshConfiguration,
-  createSubscriptionRefreshStartGuard,
   importAndroidSubscriptionRefreshChannelResults,
-  normalizeAndroidSubscriptionRefreshPayload,
   processAndroidSubscriptionRefreshChannelResult
 } from '../helpers/androidSubscriptionRefreshData'
 import { hasConfiguredRestrictedPlaybackAuthentication, shouldHideMembersOnlyContent } from '../helpers/restricted-playback'
-import { normalizeLocalSubscriptionFeed } from '../helpers/api/local'
 import { readAndroidSubscriptionRefreshPayload } from '../helpers/androidSubscriptionRefreshPayload'
-import { invidiousGetVideoInformation, normalizeInvidiousSubscriptionFeed } from '../helpers/api/invidious'
+import { invidiousGetVideoInformation } from '../helpers/api/invidious'
 import { fillYatteeShortDates } from '../helpers/api/yattee'
 import { formatRequestDiagnostic } from '../helpers/api/requestDiagnostics'
 import { reconcileFetchedSubscriptionEntries } from '../helpers/subscription-entries'
-import { parseSubscriptionRss } from '../helpers/api/feed-rss'
+import { processSubscriptionFeed } from '../../subscriptionFeedProcessing.js'
 import { runBackgroundJob } from '../helpers/background-jobs'
 import { afterPageGestures, isPageGestureActive, waitForPageGestures } from '../helpers/pageGestures'
+import { getHiddenSubscriptionFeeds } from '../helpers/newSubscriptionFeed'
 import { cancelRssFeedsRefresh } from '../helpers/rssFeeds'
+import { getSubscriptionRefreshTitle, SUBSCRIPTION_FEEDS } from '../helpers/subscriptionFeeds'
 import { clearSubscriptionChannelErrors, setSubscriptionChannelError } from '../helpers/subscriptionRefreshErrors'
 import {
   enrichSubscriptionRssEntries,
@@ -56,10 +54,7 @@ import {
   holdsSubscriptionRefreshLock,
   notifyNewSubscriptionChannelErrors,
   notifySubscriptionChannelRefreshed,
-  refreshSubscriptionLiveFromRemote,
-  refreshSubscriptionPostsFromRemote,
-  refreshSubscriptionShortsFromRemote,
-  refreshSubscriptionVideosFromRemote,
+  refreshSubscriptionFeedFromRemote,
   SUBSCRIPTION_REFRESH_CANCEL_STORAGE_KEY,
   SUBSCRIPTION_REFRESH_CANCELLED_EVENT,
   SUBSCRIPTION_REFRESH_COMPLETED_EVENT,
@@ -74,11 +69,10 @@ const isCapacitor = process.env.IS_CAPACITOR
 
 const SUBSCRIPTION_AUTO_REFRESH_FAILURE_RETRY_INTERVAL = 60 * 1000
 const SUBSCRIPTION_AUTO_REFRESH_LOCK_RETRY_INTERVAL = 1000
-const LEGACY_SUBSCRIPTION_AUTO_REFRESH_STORAGE_KEY_PREFIX = 'opentubex.subscriptionAutoRefresh.'
 const SUBSCRIPTION_AUTO_REFRESH_COMPLETION_STORAGE_KEY_PREFIX = 'opentubex.subscriptionAutoRefresh.completed.'
 const SUBSCRIPTION_AUTO_REFRESH_DEADLINE_STORAGE_KEY_PREFIX = 'opentubex.subscriptionAutoRefresh.deadline.'
 const SUBSCRIPTION_AUTO_REFRESH_PROGRESS_STORAGE_KEY = 'opentubex.subscriptionAutoRefresh.inProgress'
-const subscriptionAutoRefreshTabs = ['videos', 'shorts', 'live', 'posts']
+const subscriptionAutoRefreshTabs = Object.keys(SUBSCRIPTION_FEEDS)
 
 /**
  * Refreshes the subscription feeds on their configured intervals while the
@@ -94,17 +88,8 @@ const subscriptionAutoRefreshTabs = ['videos', 'shorts', 'live', 'posts']
  * @param {(key: string, values?: object) => string} options.t
  */
 export function useSubscriptionAutoRefresh({ dataReady, t }) {
-  const subscriptionAutoRefreshTimers = {
-    videos: null,
-    shorts: null,
-    live: null,
-    posts: null
-  }
-  let removeSubscriptionAutoRefreshActiveChangedListener = null
-  let removeSubscriptionAutoRefreshCancelListener = null
-  let removeSubscriptionAutoRefreshStateChangedListener = null
-  let removeBackgroundResultsAvailableListener = null
-  let removeAndroidSubscriptionRefreshCancelledListener = null
+  const subscriptionAutoRefreshTimers = {}
+  const removeListeners = []
   let androidSubscriptionRefreshStateTimer = null
   let androidExternalRefreshProgress = null
   let androidExternalRefreshReloadTime = null
@@ -113,7 +98,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   const pendingSubscriptionAutoRefreshKeys = new Set()
   const cancelledSubscriptionAutoRefreshKeys = new Set()
   let processingSubscriptionAutoRefreshes = false
-  const subscriptionRefreshStartGuard = createSubscriptionRefreshStartGuard()
+  // Keeps a slow start handler from restoring progress after its refresh finished
+  let refreshStartVersion = 0
   let androidSubscriptionRefreshNotificationWarningShown = false
   let reconcilingAndroidSubscriptionRefreshResults = null
   let activeProgressStorageState = null
@@ -121,68 +107,29 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   let pendingGestureProgress = null
   let gestureProgressFlushScheduled = false
 
-  /** @type {import('vue').ComputedRef<string>} */
-  const subscriptionFeedAutoRefreshInterval = computed(() => store.getters.getSubscriptionFeedAutoRefreshInterval)
-
-  /** @type {import('vue').ComputedRef<string>} */
-  const subscriptionShortsAutoRefreshInterval = computed(() => store.getters.getSubscriptionShortsAutoRefreshInterval)
-
-  /** @type {import('vue').ComputedRef<string>} */
-  const subscriptionLiveAutoRefreshInterval = computed(() => store.getters.getSubscriptionLiveAutoRefreshInterval)
-
-  /** @type {import('vue').ComputedRef<string>} */
-  const subscriptionPostsAutoRefreshInterval = computed(() => store.getters.getSubscriptionPostsAutoRefreshInterval)
-
   /** @type {import('vue').ComputedRef<boolean>} */
   const enableClosedAppSubscriptionRefresh = computed(() => store.getters.getEnableClosedAppSubscriptionRefresh)
 
   /** @type {import('vue').ComputedRef<string | null>} */
   const activeSubscriptionProfileId = computed(() => store.getters.getActiveProfile?._id ?? null)
 
-  /** @type {import('vue').ComputedRef<boolean>} */
-  const hideSubscriptionsVideos = computed(() => store.getters.getHideSubscriptionsVideos)
-
-  /** @type {import('vue').ComputedRef<boolean>} */
-  const hideSubscriptionsShorts = computed(() => store.getters.getHideSubscriptionsShorts)
-
-  /** @type {import('vue').ComputedRef<boolean>} */
-  const hideSubscriptionsLive = computed(() => store.getters.getHideLiveStreams || store.getters.getHideSubscriptionsLive)
-
-  /** @type {import('vue').ComputedRef<boolean>} */
-  const hideSubscriptionsPosts = computed(() => store.getters.getHideSubscriptionsCommunity || store.getters.getUseRssFeeds)
-
-  const hiddenSubscriptionFeedTypes = computed(() => [
-    ...(hideSubscriptionsVideos.value ? ['videos'] : []),
-    ...(hideSubscriptionsShorts.value ? ['shorts'] : []),
-    ...(hideSubscriptionsLive.value ? ['live'] : []),
-    ...(hideSubscriptionsPosts.value ? ['posts'] : [])
-  ])
+  const hiddenSubscriptionFeedTypes = computed(() => getHiddenSubscriptionFeeds(store.getters))
 
   const subscriptionCacheReady = computed(() => store.getters.getSubscriptionCacheReady)
 
   watch([dataReady, activeSubscriptionProfileId], ([ready, profileId]) => {
     clearSubscriptionFeedAutoRefreshTimer()
     if (ready && profileId) {
-      migrateLegacySubscriptionAutoRefreshDeadlines()
       synchronizeSubscriptionAutoRefreshProfile(profileId)
     }
   }, { immediate: true })
 
-  watch([subscriptionFeedAutoRefreshInterval, hideSubscriptionsVideos], () => {
-    resetSubscriptionTabAutoRefreshForAllProfiles('videos')
-  })
-
-  watch([subscriptionShortsAutoRefreshInterval, hideSubscriptionsShorts], () => {
-    resetSubscriptionTabAutoRefreshForAllProfiles('shorts')
-  })
-
-  watch([subscriptionLiveAutoRefreshInterval, hideSubscriptionsLive], () => {
-    resetSubscriptionTabAutoRefreshForAllProfiles('live')
-  })
-
-  watch([subscriptionPostsAutoRefreshInterval, hideSubscriptionsPosts], () => {
-    resetSubscriptionTabAutoRefreshForAllProfiles('posts')
-  })
+  for (const tab of subscriptionAutoRefreshTabs) {
+    watch([
+      () => store.getters[SUBSCRIPTION_FEEDS[tab].autoRefreshInterval],
+      () => hiddenSubscriptionFeedTypes.value.includes(tab)
+    ], () => resetSubscriptionTabAutoRefreshForAllProfiles(tab))
+  }
 
   const androidSubscriptionRefreshConfiguration = computed(() => {
     if (process.env.IS_IOS || (!isCapacitor && !isElectron) || !dataReady.value) return null
@@ -206,12 +153,10 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       fallback: store.getters.getBackendFallback,
       region: store.getters.getRegion,
       language: resolveContentLanguage(store.getters.getContentLanguage, i18n.global.locale.value),
-      intervals: {
-        videos: subscriptionFeedAutoRefreshInterval.value,
-        shorts: subscriptionShortsAutoRefreshInterval.value,
-        live: subscriptionLiveAutoRefreshInterval.value,
-        posts: subscriptionPostsAutoRefreshInterval.value
-      },
+      intervals: Object.fromEntries(subscriptionAutoRefreshTabs.map(tab => [
+        tab,
+        store.getters[SUBSCRIPTION_FEEDS[tab].autoRefreshInterval]
+      ])),
       // Yattee servers have no posts, so only the local API fallback can refresh them
       hiddenFeedTypes: store.getters.getBackendPreference === 'yattee' && !store.getters.getBackendFallback
         ? [...new Set([...hiddenSubscriptionFeedTypes.value, 'posts'])]
@@ -220,7 +165,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       authorization: store.getters.getApiServerAuthorization,
       titles: Object.fromEntries(subscriptionAutoRefreshTabs.map(tab => [
         tab,
-        getSubscriptionRefreshNotificationTitle(tab)
+        getSubscriptionRefreshTitle(tab, t)
       ])),
       cancelLabel: t('Feed.Cancel Refresh')
     })
@@ -316,9 +261,9 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       return
     }
 
-    const interval = parseInt(getSubscriptionAutoRefreshInterval(tab).value, 10)
-    const enabled = isSubscriptionTabAutoRefreshEnabled(tab)
-    const timestamp = enabled ? Date.now() + interval : null
+    const timestamp = isSubscriptionTabAutoRefreshEnabled(tab)
+      ? Date.now() + getSubscriptionTabAutoRefreshInterval(tab)
+      : null
 
     for (const profile of store.getters.getProfileList) {
       setStoredSubscriptionTabNextAutoRefreshTimestamp(profile._id, tab, timestamp)
@@ -347,12 +292,11 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       return
     }
 
-    const interval = parseInt(getSubscriptionAutoRefreshInterval(tab).value, 10)
     const now = Date.now()
     const storedTimestamp = scheduledTimestamp === undefined
       ? getStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab)
       : scheduledTimestamp
-    const nextAutoRefreshTimestamp = storedTimestamp ?? now + interval
+    const nextAutoRefreshTimestamp = storedTimestamp ?? now + getSubscriptionTabAutoRefreshInterval(tab)
 
     setSubscriptionTabNextAutoRefreshTimestamp(tab, profileId, nextAutoRefreshTimestamp)
     subscriptionAutoRefreshTimers[tab] = setTimeout(() => {
@@ -415,18 +359,14 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
             }
           }
           cancelledSubscriptionAutoRefreshKeys.delete(key)
-          const result = await getSubscriptionTabRefreshHandler(tab)({
-            t,
-            showStartToast: true,
-            automatic: true
-          })
+          const result = await refreshSubscriptionFeedFromRemote(tab, { t, automatic: true })
           const wasCancelled = cancelledSubscriptionAutoRefreshKeys.delete(key)
 
           if (result === null) {
             if (wasCancelled) {
               scheduleSubscriptionTabAutoRefresh(tab, profileId, Date.now() + getSubscriptionTabAutoRefreshInterval(tab))
             } else {
-              scheduleSubscriptionTabAutoRefreshLockRetry(tab, profileId)
+              scheduleSubscriptionTabAutoRefreshRetry(tab, profileId, SUBSCRIPTION_AUTO_REFRESH_LOCK_RETRY_INTERVAL)
             }
           }
         } catch (error) {
@@ -444,14 +384,6 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     } finally {
       processingSubscriptionAutoRefreshes = false
     }
-  }
-
-  /**
-   * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
-   * @param {string} profileId
-   */
-  function scheduleSubscriptionTabAutoRefreshLockRetry(tab, profileId) {
-    scheduleSubscriptionTabAutoRefreshRetry(tab, profileId, SUBSCRIPTION_AUTO_REFRESH_LOCK_RETRY_INTERVAL)
   }
 
   /**
@@ -573,40 +505,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   /**
    * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
    */
-  function getSubscriptionAutoRefreshInterval(tab) {
-    switch (tab) {
-      case 'shorts':
-        return subscriptionShortsAutoRefreshInterval
-      case 'live':
-        return subscriptionLiveAutoRefreshInterval
-      case 'posts':
-        return subscriptionPostsAutoRefreshInterval
-      default:
-        return subscriptionFeedAutoRefreshInterval
-    }
-  }
-
-  /**
-   * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
-   */
-  function getSubscriptionTabRefreshHandler(tab) {
-    switch (tab) {
-      case 'shorts':
-        return refreshSubscriptionShortsFromRemote
-      case 'live':
-        return refreshSubscriptionLiveFromRemote
-      case 'posts':
-        return refreshSubscriptionPostsFromRemote
-      default:
-        return refreshSubscriptionVideosFromRemote
-    }
-  }
-
-  /**
-   * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
-   */
   function getSubscriptionTabAutoRefreshInterval(tab) {
-    return parseInt(getSubscriptionAutoRefreshInterval(tab).value, 10)
+    return parseInt(store.getters[SUBSCRIPTION_FEEDS[tab].autoRefreshInterval], 10)
   }
 
   /**
@@ -617,26 +517,10 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
 
     return (
       dataReady.value &&
-      !isSubscriptionTabHidden(tab) &&
+      !hiddenSubscriptionFeedTypes.value.includes(tab) &&
       !Number.isNaN(interval) &&
       interval > 0
     )
-  }
-
-  /**
-   * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
-   */
-  function isSubscriptionTabHidden(tab) {
-    switch (tab) {
-      case 'shorts':
-        return hideSubscriptionsShorts.value
-      case 'live':
-        return hideSubscriptionsLive.value
-      case 'posts':
-        return hideSubscriptionsPosts.value
-      default:
-        return hideSubscriptionsVideos.value
-    }
   }
 
   /**
@@ -648,47 +532,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     setStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab, timestamp)
 
     if (profileId === activeSubscriptionProfileId.value) {
-      commitSubscriptionTabNextAutoRefreshTimestamp(tab, timestamp)
-    }
-  }
-
-  /**
-   * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
-   * @param {number | null} timestamp
-   */
-  function commitSubscriptionTabNextAutoRefreshTimestamp(tab, timestamp) {
-    switch (tab) {
-      case 'shorts':
-        store.commit('setSubscriptionShortsNextAutoRefreshTimestamp', timestamp)
-        break
-      case 'live':
-        store.commit('setSubscriptionLiveNextAutoRefreshTimestamp', timestamp)
-        break
-      case 'posts':
-        store.commit('setSubscriptionPostsNextAutoRefreshTimestamp', timestamp)
-        break
-      default:
-        store.commit('setSubscriptionFeedNextAutoRefreshTimestamp', timestamp)
-    }
-  }
-
-  /**
-   * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
-   * @param {number | null} timestamp
-   */
-  function commitSubscriptionTabLastRefreshTimestamp(tab, timestamp) {
-    switch (tab) {
-      case 'shorts':
-        store.commit('setSubscriptionShortsLastRefreshTimestamp', timestamp)
-        break
-      case 'live':
-        store.commit('setSubscriptionLiveLastRefreshTimestamp', timestamp)
-        break
-      case 'posts':
-        store.commit('setSubscriptionPostsLastRefreshTimestamp', timestamp)
-        break
-      default:
-        store.commit('setSubscriptionFeedLastRefreshTimestamp', timestamp)
+      store.commit('setSubscriptionRefreshTimestamp', { feed: tab, kind: 'next', timestamp })
     }
   }
 
@@ -739,31 +583,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       profileId,
       tab
     )
-    const timestamp = getStoredSubscriptionAutoRefreshTimestamp(key)
-    return timestamp
-  }
-
-  function migrateLegacySubscriptionAutoRefreshDeadlines() {
-    for (const tab of subscriptionAutoRefreshTabs) {
-      const legacyKey = `${LEGACY_SUBSCRIPTION_AUTO_REFRESH_STORAGE_KEY_PREFIX}${tab}`
-      const legacyTimestamp = getStoredSubscriptionAutoRefreshTimestamp(legacyKey)
-      if (legacyTimestamp === null) {
-        continue
-      }
-
-      for (const profile of store.getters.getProfileList) {
-        const profileKey = getSubscriptionAutoRefreshStorageKey(
-          SUBSCRIPTION_AUTO_REFRESH_DEADLINE_STORAGE_KEY_PREFIX,
-          profile._id,
-          tab
-        )
-        if (getStoredSubscriptionAutoRefreshTimestamp(profileKey) === null) {
-          setStoredSubscriptionAutoRefreshTimestamp(profileKey, legacyTimestamp)
-        }
-      }
-
-      setStoredSubscriptionAutoRefreshTimestamp(legacyKey, null)
-    }
+    return getStoredSubscriptionAutoRefreshTimestamp(key)
   }
 
   /**
@@ -801,10 +621,11 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    */
   function synchronizeSubscriptionAutoRefreshProfile(profileId) {
     for (const tab of subscriptionAutoRefreshTabs) {
-      commitSubscriptionTabLastRefreshTimestamp(
-        tab,
-        getStoredSubscriptionTabLastRefreshTimestamp(profileId, tab)
-      )
+      store.commit('setSubscriptionRefreshTimestamp', {
+        feed: tab,
+        kind: 'last',
+        timestamp: getStoredSubscriptionTabLastRefreshTimestamp(profileId, tab)
+      })
       scheduleSubscriptionTabAutoRefresh(tab, profileId)
     }
   }
@@ -814,12 +635,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    */
   function handleSubscriptionRefreshCancelled(event) {
     const { tab, profileId } = event.detail
-    if (
-      profileId !== activeSubscriptionProfileId.value ||
-      !subscriptionAutoRefreshTabs.includes(tab)
-    ) {
-      return
-    }
+    // Without a tab when Android runs a refresh it can't name
+    if (profileId !== activeSubscriptionProfileId.value || !tab) return
 
     cancelledSubscriptionAutoRefreshKeys.add(`${profileId}:${tab}`)
     const now = Date.now()
@@ -845,14 +662,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    */
   function handleSubscriptionRefreshCompleted(event) {
     const { tab, profileId, timestamp } = event.detail
-    if (
-      !subscriptionAutoRefreshTabs.includes(tab) ||
-      typeof profileId !== 'string' ||
-      !Number.isFinite(timestamp) ||
-      timestamp < getStoredSubscriptionTabLastRefreshTimestamp(profileId, tab)
-    ) {
-      return
-    }
+    if (timestamp < getStoredSubscriptionTabLastRefreshTimestamp(profileId, tab)) return
 
     if (isElectron) {
       window.ftElectron.subscriptionAutoRefresh.backgroundCompleted({ profileId, feedType: tab, timestamp }).catch(console.error)
@@ -866,12 +676,13 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       timestamp
     )
 
-    const interval = parseInt(getSubscriptionAutoRefreshInterval(tab).value, 10)
-    const nextTimestamp = isSubscriptionTabAutoRefreshEnabled(tab) ? timestamp + interval : null
+    const nextTimestamp = isSubscriptionTabAutoRefreshEnabled(tab)
+      ? timestamp + getSubscriptionTabAutoRefreshInterval(tab)
+      : null
     setStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab, nextTimestamp)
 
     if (profileId === activeSubscriptionProfileId.value) {
-      commitSubscriptionTabLastRefreshTimestamp(tab, timestamp)
+      store.commit('setSubscriptionRefreshTimestamp', { feed: tab, kind: 'last', timestamp })
       scheduleSubscriptionTabAutoRefresh(tab, profileId, nextTimestamp)
     }
   }
@@ -880,7 +691,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    * @param {CustomEvent<{tab: string, profileId: string, refreshId: number}>} event
    */
   async function handleSubscriptionRefreshStarted(event) {
-    const isCurrentStart = subscriptionRefreshStartGuard.begin()
+    const version = ++refreshStartVersion
     activeProgressStorageState = { ...event.detail, percentage: 0 }
     lastProgressStorageWriteAt = performance.now()
     pendingGestureProgress = null
@@ -901,11 +712,11 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     if (isCapacitor) {
       const { acquired, notificationsDenied } = await startAndroidSubscriptionRefresh(
         event.detail.refreshId,
-        getSubscriptionRefreshNotificationTitle(event.detail.tab),
+        getSubscriptionRefreshTitle(event.detail.tab, t),
         t('Feed.Cancel Refresh'),
         event.detail.tab
       )
-      if (!isCurrentStart()) return
+      if (version !== refreshStartVersion) return
       if (notificationsDenied) showAndroidSubscriptionRefreshNotificationWarning()
       if (!acquired) {
         cancelSubscriptionRefresh()
@@ -935,7 +746,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    * }>} event
    */
   function handleSubscriptionRefreshProgress(event) {
-    const percentage = normalizeSubscriptionRefreshProgress(event.detail.percentage)
+    const { percentage } = event.detail
     if (isPageGestureActive.value) {
       pendingGestureProgress = percentage
       if (!gestureProgressFlushScheduled) {
@@ -983,7 +794,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   }
 
   function handleSubscriptionRefreshFinished() {
-    subscriptionRefreshStartGuard.finish()
+    refreshStartVersion++
     activeProgressStorageState = null
     pendingGestureProgress = null
     if (!process.env.IS_ELECTRON) {
@@ -994,19 +805,6 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       }
     }
     applySubscriptionAutoRefreshState({ inProgress: false, percentage: 0 })
-  }
-
-  function getSubscriptionRefreshNotificationTitle(tab) {
-    switch (tab) {
-      case 'shorts':
-        return t('Subscriptions.Refreshing Subscription Shorts')
-      case 'live':
-        return t('Subscriptions.Refreshing Subscription Live Streams')
-      case 'posts':
-        return t('Subscriptions.Refreshing Subscription Posts')
-      default:
-        return t('Subscriptions.Refreshing Subscription Videos')
-    }
   }
 
   function reconcileAndroidSubscriptionRefreshResults() {
@@ -1153,7 +951,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       return false
     }
     // A later refresh of the channel succeeded
-    const cache = getAndroidSubscriptionCacheConfig(result.feedType).getCache()[result.channelId]
+    const cache = store.getters[SUBSCRIPTION_FEEDS[result.feedType].cache][result.channelId]
     if (cache?.timestamp >= new Date(Number(result.timestamp))) return false
 
     const channelLabel = channel.name ? `${channel.name} (${channel.id})` : channel.id
@@ -1174,8 +972,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
 
     const feedType = result.feedType
     const timestamp = new Date(Number(result.timestamp) || Date.now())
-    const config = getAndroidSubscriptionCacheConfig(feedType)
-    const previousCache = config.getCache()[result.channelId]
+    const feed = SUBSCRIPTION_FEEDS[feedType]
+    const previousCache = store.getters[feed.cache][result.channelId]
     // Every profile with this channel gets the same fetch, which only needs one import.
     if (previousCache?.timestamp >= timestamp) return
     let payload = result.payload
@@ -1183,20 +981,23 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     const payloadUrl = payload === undefined ? getAndroidSubscriptionRefreshPayloadUrl(result) : null
     let backgroundFormat = payload?.backgroundFormat
     let entries
+    const processingOptions = {
+      format: 'backgroundPayload',
+      feedType,
+      channelId: result.channelId,
+      instanceUrl: store.getters.getApiServerUrl,
+      proxyImages: store.getters.getBackendPreference !== 'yattee',
+      timestamp: timestamp.getTime(),
+      hideMembersOnly: shouldHideMembersOnlyContent(true, store.getters),
+      preferOriginalChannelNames: store.getters.getAvoidTranslation === 'entire_app',
+    }
     if (backgroundFormat === 'entries') {
       entries = payload.entries
     } else if (isCapacitor) {
       try {
         const processed = await runBackgroundJob('processSubscriptionFeed', {
-          format: 'backgroundPayload',
+          ...processingOptions,
           ...(payloadUrl === null ? { payload } : { file: { url: payloadUrl, id: result.id } }),
-          feedType,
-          channelId: result.channelId,
-          instanceUrl: store.getters.getApiServerUrl,
-          proxyImages: store.getters.getBackendPreference !== 'yattee',
-          timestamp: timestamp.getTime(),
-          hideMembersOnly: shouldHideMembersOnlyContent(true, store.getters),
-          preferOriginalChannelNames: store.getters.getAvoidTranslation === 'entire_app',
         })
         // The newer result that replaced this one comes next
         if (processed.replaced) return
@@ -1218,23 +1019,11 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       if (backgroundFormat === 'entries') entries = payload.entries
     }
     if (entries === undefined && backgroundFormat !== 'entries') {
-      entries = backgroundFormat === 'rss'
-        ? (() => {
-            try { return parseSubscriptionRss(payload.text, result.channelId).videos } catch (error) {
-              throw new AndroidSubscriptionRefreshPayloadError(error)
-            }
-          })()
-        : normalizeAndroidSubscriptionRefreshPayload(
-            backgroundFormat?.startsWith('local')
-              // In the language the refresh requested, which can be an earlier setting's.
-              // Payloads without one come from versions that requested English.
-              ? (type, payload, id) => withYouTubeTextLanguage(payload.language ?? 'en', () =>
-                  normalizeLocalSubscriptionFeed(type, payload, id, timestamp.getTime()))
-              : normalizeInvidiousSubscriptionFeed,
-            feedType,
-            payload,
-            result.channelId
-          )
+      try {
+        entries = processSubscriptionFeed({ ...processingOptions, payload }).entries
+      } catch (error) {
+        throw new AndroidSubscriptionRefreshPayloadError(error)
+      }
     }
     if (!Array.isArray(entries)) throw new AndroidSubscriptionRefreshPayloadError(new Error('Invalid saved entries'))
     entries = entries.filter(entry => !shouldHideMembersOnlyContent(entry.isMembersOnly, store.getters))
@@ -1254,7 +1043,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     if (feedType === 'shorts') {
       // Yattee Shorts are dated through the server like in foreground refreshes, not by YouTube
       entries = store.getters.getBackendPreference === 'yattee' && !backgroundFormat?.startsWith('local')
-        ? await fillYatteeShortDates(entries, previousCache?.[config.entriesKey], invidiousGetVideoInformation)
+        ? await fillYatteeShortDates(entries, previousCache?.[feed.entries], invidiousGetVideoInformation)
         : await enrichSubscriptionShortDates(entries, result.channelId, backgroundFormat === 'localPlaylist').catch(error => {
             throw new AndroidSubscriptionRefreshIncompleteError(error)
           })
@@ -1265,59 +1054,26 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     }
     const reconciledEntries = reconcileFetchedSubscriptionEntries(
       entries,
-      previousCache?.[config.entriesKey],
-      config.idKey,
+      previousCache?.[feed.entries],
+      feed.id,
       previousCache?.timestamp,
       feedType === 'posts' ? undefined : store.getters.getHistoryCacheById
     )
 
     if (isPageGestureActive.value) await waitForPageGestures()
-    const applied = await store.dispatch(config.action, {
+    const applied = await store.dispatch(feed.updateCache, {
       channelId: result.channelId,
-      [config.entriesKey]: reconciledEntries,
+      [feed.entries]: reconciledEntries,
       timestamp
     })
     if (applied === false) return
 
-    const committedTimestamp = config.getCache()[result.channelId]?.timestamp
+    const committedTimestamp = store.getters[feed.cache][result.channelId]?.timestamp
     if (!(committedTimestamp instanceof Date) || committedTimestamp.getTime() < timestamp.getTime()) {
       throw new Error(`The ${feedType} cache write did not complete`)
     }
     clearSubscriptionChannelErrors(result.channelId, [feedType], timestamp.getTime())
     notifySubscriptionChannelRefreshed(feedType)
-  }
-
-  function getAndroidSubscriptionCacheConfig(feedType) {
-    switch (feedType) {
-      case 'shorts':
-        return {
-          action: 'updateSubscriptionShortsCacheByChannel',
-          entriesKey: 'videos',
-          idKey: 'videoId',
-          getCache: () => store.getters.getShortsCache
-        }
-      case 'live':
-        return {
-          action: 'updateSubscriptionLiveCacheByChannel',
-          entriesKey: 'videos',
-          idKey: 'videoId',
-          getCache: () => store.getters.getLiveCache
-        }
-      case 'posts':
-        return {
-          action: 'updateSubscriptionPostsCacheByChannel',
-          entriesKey: 'posts',
-          idKey: 'postId',
-          getCache: () => store.getters.getPostsCache
-        }
-      default:
-        return {
-          action: 'updateSubscriptionVideosCacheByChannel',
-          entriesKey: 'videos',
-          idKey: 'videoId',
-          getCache: () => store.getters.getVideoCache
-        }
-    }
   }
 
   /**
@@ -1353,7 +1109,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       const timestamp = Number(event.newValue)
       if (event.newValue === null || !Number.isFinite(timestamp) || timestamp <= 0) {
         clearSubscriptionTabAutoRefreshTimer(deadline.tab)
-        commitSubscriptionTabNextAutoRefreshTimestamp(deadline.tab, null)
+        store.commit('setSubscriptionRefreshTimestamp', { feed: deadline.tab, kind: 'next', timestamp: null })
       } else {
         scheduleSubscriptionTabAutoRefresh(deadline.tab, deadline.profileId, timestamp)
       }
@@ -1366,10 +1122,11 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     )
     if (completion && completion.profileId === activeSubscriptionProfileId.value) {
       const timestamp = Number(event.newValue)
-      commitSubscriptionTabLastRefreshTimestamp(
-        completion.tab,
-        Number.isFinite(timestamp) && timestamp > 0 ? timestamp : null
-      )
+      store.commit('setSubscriptionRefreshTimestamp', {
+        feed: completion.tab,
+        kind: 'last',
+        timestamp: Number.isFinite(timestamp) && timestamp > 0 ? timestamp : null
+      })
     }
   }
 
@@ -1416,16 +1173,8 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    * @returns {{percentage: number, tab?: string} | null}
    */
   function getSubscriptionRefreshProgressState(value) {
-    if (value === null) {
-      return null
-    }
-
     try {
-      const state = JSON.parse(value)
-      return {
-        ...state,
-        percentage: normalizeSubscriptionRefreshProgress(state.percentage)
-      }
+      return JSON.parse(value)
     } catch {
       return null
     }
@@ -1458,10 +1207,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   }
 
   function clearSubscriptionFeedAutoRefreshTimer() {
-    clearSubscriptionTabAutoRefreshTimer('videos')
-    clearSubscriptionTabAutoRefreshTimer('shorts')
-    clearSubscriptionTabAutoRefreshTimer('live')
-    clearSubscriptionTabAutoRefreshTimer('posts')
+    subscriptionAutoRefreshTabs.forEach(clearSubscriptionTabAutoRefreshTimer)
   }
 
   /**
@@ -1472,63 +1218,57 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     subscriptionAutoRefreshTimers[tab] = null
   }
 
+  /**
+   * @param {EventTarget} target
+   * @param {string} type
+   * @param {(event: any) => void} handler
+   */
+  function listen(target, type, handler) {
+    target.addEventListener(type, handler)
+    removeListeners.push(() => target.removeEventListener(type, handler))
+  }
+
   function start() {
-    window.addEventListener('online', refreshOverdueSubscriptionFeeds)
-    window.addEventListener('storage', handleSubscriptionAutoRefreshStorage)
-    window.addEventListener(SUBSCRIPTION_REFRESH_CANCELLED_EVENT, handleSubscriptionRefreshCancelled)
-    window.addEventListener(SUBSCRIPTION_REFRESH_COMPLETED_EVENT, handleSubscriptionRefreshCompleted)
-    window.addEventListener(SUBSCRIPTION_REFRESH_FINISHED_EVENT, handleSubscriptionRefreshFinished)
-    window.addEventListener(SUBSCRIPTION_REFRESH_PROGRESS_EVENT, handleSubscriptionRefreshProgress)
-    window.addEventListener(SUBSCRIPTION_REFRESH_STARTED_EVENT, handleSubscriptionRefreshStarted)
-    document.addEventListener('visibilitychange', handleSubscriptionAutoRefreshVisibilityChange)
+    listen(window, 'online', refreshOverdueSubscriptionFeeds)
+    listen(window, 'storage', handleSubscriptionAutoRefreshStorage)
+    listen(window, SUBSCRIPTION_REFRESH_CANCELLED_EVENT, handleSubscriptionRefreshCancelled)
+    listen(window, SUBSCRIPTION_REFRESH_COMPLETED_EVENT, handleSubscriptionRefreshCompleted)
+    listen(window, SUBSCRIPTION_REFRESH_FINISHED_EVENT, handleSubscriptionRefreshFinished)
+    listen(window, SUBSCRIPTION_REFRESH_PROGRESS_EVENT, handleSubscriptionRefreshProgress)
+    listen(window, SUBSCRIPTION_REFRESH_STARTED_EVENT, handleSubscriptionRefreshStarted)
+    listen(document, 'visibilitychange', handleSubscriptionAutoRefreshVisibilityChange)
     if (process.env.IS_ELECTRON) {
-      removeBackgroundResultsAvailableListener = window.ftElectron.subscriptionAutoRefresh.onBackgroundResultsAvailable(
-        handleSubscriptionAutoRefreshVisibilityChange
+      const { subscriptionAutoRefresh, tabs } = window.ftElectron
+      removeListeners.push(
+        subscriptionAutoRefresh.onBackgroundResultsAvailable(handleSubscriptionAutoRefreshVisibilityChange),
+        subscriptionAutoRefresh.onStateChanged(state => {
+          if (!holdsSubscriptionRefreshLock()) applySubscriptionAutoRefreshState(state)
+        }),
+        subscriptionAutoRefresh.onCancelRequested(cancelSubscriptionRefresh),
+        tabs.onActiveChanged((isActive) => {
+          if (isActive) {
+            synchronizeSubscriptionRefreshInProgress()
+            refreshOverdueSubscriptionFeeds()
+          }
+        })
       )
-      removeSubscriptionAutoRefreshStateChangedListener = window.ftElectron.subscriptionAutoRefresh.onStateChanged(state => {
-        if (!holdsSubscriptionRefreshLock()) applySubscriptionAutoRefreshState(state)
-      })
-      removeSubscriptionAutoRefreshCancelListener = window.ftElectron.subscriptionAutoRefresh.onCancelRequested(
-        cancelSubscriptionRefresh
-      )
-      synchronizeSubscriptionRefreshInProgress()
-      removeSubscriptionAutoRefreshActiveChangedListener = window.ftElectron.tabs.onActiveChanged((isActive) => {
-        if (isActive) {
-          synchronizeSubscriptionRefreshInProgress()
-          refreshOverdueSubscriptionFeeds()
-        }
-      })
-    } else {
-      synchronizeSubscriptionRefreshInProgress()
     }
+    synchronizeSubscriptionRefreshInProgress()
   }
 
   /** Lets the cancel action of the native refresh notification stop the refresh. */
   async function listenForNativeCancellation() {
-    removeAndroidSubscriptionRefreshCancelledListener =
-      await addAndroidSubscriptionRefreshCancelledListener(() => {
-        cancelSubscriptionRefresh()
-        // Only YouTube refreshes show the notification, but refreshing all
-        // feeds refreshes the RSS feeds alongside them.
-        cancelRssFeedsRefresh()
-      })
+    removeListeners.push(await addAndroidSubscriptionRefreshCancelledListener(() => {
+      cancelSubscriptionRefresh()
+      // Only YouTube refreshes show the notification, but refreshing all
+      // feeds refreshes the RSS feeds alongside them.
+      cancelRssFeedsRefresh()
+    }))
   }
 
   function stop() {
     clearSubscriptionFeedAutoRefreshTimer()
-    window.removeEventListener('online', refreshOverdueSubscriptionFeeds)
-    window.removeEventListener('storage', handleSubscriptionAutoRefreshStorage)
-    window.removeEventListener(SUBSCRIPTION_REFRESH_CANCELLED_EVENT, handleSubscriptionRefreshCancelled)
-    window.removeEventListener(SUBSCRIPTION_REFRESH_COMPLETED_EVENT, handleSubscriptionRefreshCompleted)
-    window.removeEventListener(SUBSCRIPTION_REFRESH_FINISHED_EVENT, handleSubscriptionRefreshFinished)
-    window.removeEventListener(SUBSCRIPTION_REFRESH_PROGRESS_EVENT, handleSubscriptionRefreshProgress)
-    window.removeEventListener(SUBSCRIPTION_REFRESH_STARTED_EVENT, handleSubscriptionRefreshStarted)
-    document.removeEventListener('visibilitychange', handleSubscriptionAutoRefreshVisibilityChange)
-    removeSubscriptionAutoRefreshActiveChangedListener?.()
-    removeSubscriptionAutoRefreshCancelListener?.()
-    removeSubscriptionAutoRefreshStateChangedListener?.()
-    removeBackgroundResultsAvailableListener?.()
-    removeAndroidSubscriptionRefreshCancelledListener?.()
+    for (const removeListener of removeListeners.splice(0)) removeListener()
     clearTimeout(androidSubscriptionRefreshStateTimer)
     androidSubscriptionRefreshStateVersion++
   }

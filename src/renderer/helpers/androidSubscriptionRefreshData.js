@@ -14,14 +14,6 @@ export class AndroidSubscriptionRefreshPayloadError extends Error {
   }
 }
 
-export function normalizeAndroidSubscriptionRefreshPayload(normalize, feedType, payload, channelId) {
-  try {
-    return normalize(feedType, payload, channelId)
-  } catch (error) {
-    throw new AndroidSubscriptionRefreshPayloadError(error)
-  }
-}
-
 /** A stored feed that needs data the app could not load now, such as Shorts dates. */
 export class AndroidSubscriptionRefreshIncompleteError extends Error {
   constructor(cause) {
@@ -70,24 +62,6 @@ export async function importAndroidSubscriptionRefreshChannelResults(results, co
   await mapConcurrently([...byChannel.values()], concurrency, async channelResults => {
     for (const result of channelResults) await importResult(result)
   })
-}
-
-/**
- * Prevents an asynchronous refresh-start handler from restoring progress
- * after the matching refresh already finished.
- */
-export function createSubscriptionRefreshStartGuard() {
-  let generation = 0
-
-  return {
-    begin() {
-      const startGeneration = ++generation
-      return () => generation === startGeneration
-    },
-    finish() {
-      generation++
-    }
-  }
 }
 
 export { createSubscriptionRefreshStartController } from './androidSubscriptionRefreshStart.js'

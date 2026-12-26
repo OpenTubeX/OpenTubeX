@@ -108,7 +108,7 @@ const nextUpcomingPremiereTimestamp = computed(() => {
   if (isTabPresented?.value === false || isVideosRefreshOrImportActive.value) return null
   // Cache refreshes can introduce a new upcoming premiere while this component
   // remains mounted. Read the timestamp so this scan reruns after each refresh.
-  const refreshTimestamp = store.getters.getSubscriptionFeedLastRefreshTimestamp
+  const refreshTimestamp = store.getters.getSubscriptionRefreshTimestamps.videos.last
   const cacheEntries = cacheEntriesForAllActiveProfileChannels.value
   if (!refreshTimestamp && cacheEntries.length === 0) {
     return null
@@ -286,7 +286,7 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
       automatic
     })
     if (refreshedVideos !== null) {
-      lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionFeedLastRefreshTimestamp
+      lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionRefreshTimestamps.videos.last
     }
   } finally {
     remoteRefreshRunning = false

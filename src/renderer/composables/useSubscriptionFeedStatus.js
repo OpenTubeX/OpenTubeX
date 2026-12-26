@@ -5,54 +5,21 @@ import store from '../store/index'
 
 import { useRelativeTimeClock } from './useRelativeTimeClock'
 import { formatShortDateTime } from '../helpers/dateFormat'
+import { SUBSCRIPTION_FEEDS } from '../helpers/subscriptionFeeds'
 import { getRelativeTimeFromDate } from '../helpers/utils'
-
-/** @typedef {'videos' | 'shorts' | 'live' | 'posts'} SubscriptionFeed */
-
-/**
- * The store getters with each feed's refresh state, and the field of a cache
- * entry that holds its items
- * @type {Record<SubscriptionFeed, { lastRefresh: string, nextAutoRefresh: string, autoRefreshInterval: string, entries: string }>}
- */
-export const FEED_STATUS_SOURCES = {
-  videos: {
-    lastRefresh: 'getSubscriptionFeedLastRefreshTimestamp',
-    nextAutoRefresh: 'getSubscriptionFeedNextAutoRefreshTimestamp',
-    autoRefreshInterval: 'getSubscriptionFeedAutoRefreshInterval',
-    entries: 'videos'
-  },
-  shorts: {
-    lastRefresh: 'getSubscriptionShortsLastRefreshTimestamp',
-    nextAutoRefresh: 'getSubscriptionShortsNextAutoRefreshTimestamp',
-    autoRefreshInterval: 'getSubscriptionShortsAutoRefreshInterval',
-    entries: 'videos'
-  },
-  live: {
-    lastRefresh: 'getSubscriptionLiveLastRefreshTimestamp',
-    nextAutoRefresh: 'getSubscriptionLiveNextAutoRefreshTimestamp',
-    autoRefreshInterval: 'getSubscriptionLiveAutoRefreshInterval',
-    entries: 'videos'
-  },
-  posts: {
-    lastRefresh: 'getSubscriptionPostsLastRefreshTimestamp',
-    nextAutoRefresh: 'getSubscriptionPostsNextAutoRefreshTimestamp',
-    autoRefreshInterval: 'getSubscriptionPostsAutoRefreshInterval',
-    entries: 'posts'
-  }
-}
 
 /**
  * The refresh status that a subscription feed tab shows in its header: when it
  * was last updated and when it refreshes automatically next.
  *
  * @param {object} options
- * @param {SubscriptionFeed} options.feed
+ * @param {import('../helpers/subscriptionFeeds').SubscriptionFeed} options.feed
  * @param {import('vue').Ref<{ id: string }[]>} options.activeSubscriptionList The channels the feed shows
  * @param {import('vue').Ref<{ timestamp: Date }[]>} options.cacheEntries The cache entries of those channels
  * @param {import('vue').Ref<number | null>} options.lastRemoteRefreshSuccessTimestamp When this tab last refreshed the feed
  */
 export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheEntries, lastRemoteRefreshSuccessTimestamp }) {
-  const sources = FEED_STATUS_SOURCES[feed]
+  const { entries, autoRefreshInterval } = SUBSCRIPTION_FEEDS[feed]
   const now = useRelativeTimeClock()
 
   const isRefreshOrImportActive = computed(() => (
@@ -71,7 +38,7 @@ export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheE
     }
 
     return cacheEntries.value.every((cacheEntry) => {
-      return cacheEntry[sources.entries] != null
+      return cacheEntry[entries] != null
     })
   })
 
@@ -90,7 +57,7 @@ export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheE
     // Cache is not ready when data is just loaded from remote
     if (lastRemoteRefreshSuccessTimestamp.value) {
       // A later refresh elsewhere, such as an imported closed-app one, completes the feed too
-      const timestamp = Math.max(lastRemoteRefreshSuccessTimestamp.value, store.getters[sources.lastRefresh] ?? 0)
+      const timestamp = Math.max(lastRemoteRefreshSuccessTimestamp.value, store.getters.getSubscriptionRefreshTimestamps[feed].last ?? 0)
       return getRelativeTimeFromDate(timestamp, true, true, now.value)
     }
 
@@ -101,7 +68,7 @@ export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheE
     }
 
     // The profile's last completed refresh, which is saved across restarts
-    const completedRefresh = store.getters[sources.lastRefresh] ?? 0
+    const completedRefresh = store.getters.getSubscriptionRefreshTimestamps[feed].last ?? 0
     // A channel that failed to load has no cache entry, but a completed refresh
     // still updated the others
     if (completedRefresh === 0 && (!cacheForAllActiveProfileChannelsPresent.value || cacheEntries.value.length === 0)) {
@@ -123,8 +90,8 @@ export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheE
 
   /** The next automatic refresh, or null when the feed does not refresh automatically */
   function getNextAutoRefresh() {
-    const timestamp = store.getters[sources.nextAutoRefresh]
-    const interval = parseInt(store.getters[sources.autoRefreshInterval], 10)
+    const timestamp = store.getters.getSubscriptionRefreshTimestamps[feed].next
+    const interval = parseInt(store.getters[autoRefreshInterval], 10)
 
     if (!timestamp || Number.isNaN(interval) || interval <= 0) {
       return null

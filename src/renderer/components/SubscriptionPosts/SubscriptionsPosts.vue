@@ -222,7 +222,7 @@ async function loadPostsForSubscriptionsFromRemote(automatic = false) {
       automatic
     })
     if (refreshedPosts !== null) {
-      lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionPostsLastRefreshTimestamp
+      lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionRefreshTimestamps.posts.last
     }
   } finally {
     remoteRefreshRunning = false
