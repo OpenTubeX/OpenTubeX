@@ -101,7 +101,6 @@ export function useSubscriptionFeedStatus({ feed, activeSubscriptionList, cacheE
   }
 
   return {
-    isRefreshOrImportActive,
     cacheForAllActiveProfileChannelsPresent,
     lastRefreshTimestamp,
     nextAutoRefreshTimestamp: useNextAutoRefreshTimestamp(getNextAutoRefresh)

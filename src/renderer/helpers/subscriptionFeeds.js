@@ -2,12 +2,14 @@
 
 /**
  * The store names of each subscription feed, and the fields of a cache entry
- * that hold its items and of an item that holds its ID
- * @type {Record<SubscriptionFeed, { cache: string, updateCache: string, entries: 'videos' | 'posts', id: 'videoId' | 'postId', autoRefreshInterval: string }>}
+ * that hold its items and of an item that holds its ID. The `cache` getter adds
+ * the seen marks to the cache in the state.
+ * @type {Record<SubscriptionFeed, { cache: string, stateCache: string, updateCache: string, entries: 'videos' | 'posts', id: 'videoId' | 'postId', autoRefreshInterval: string }>}
  */
 export const SUBSCRIPTION_FEEDS = {
   videos: {
     cache: 'getVideoCache',
+    stateCache: 'videoCache',
     updateCache: 'updateSubscriptionVideosCacheByChannel',
     entries: 'videos',
     id: 'videoId',
@@ -15,6 +17,7 @@ export const SUBSCRIPTION_FEEDS = {
   },
   shorts: {
     cache: 'getShortsCache',
+    stateCache: 'shortsCache',
     updateCache: 'updateSubscriptionShortsCacheByChannel',
     entries: 'videos',
     id: 'videoId',
@@ -22,6 +25,7 @@ export const SUBSCRIPTION_FEEDS = {
   },
   live: {
     cache: 'getLiveCache',
+    stateCache: 'liveCache',
     updateCache: 'updateSubscriptionLiveCacheByChannel',
     entries: 'videos',
     id: 'videoId',
@@ -29,6 +33,7 @@ export const SUBSCRIPTION_FEEDS = {
   },
   posts: {
     cache: 'getPostsCache',
+    stateCache: 'postsCache',
     updateCache: 'updateSubscriptionPostsCacheByChannel',
     entries: 'posts',
     id: 'postId',
