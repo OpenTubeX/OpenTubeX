@@ -495,7 +495,7 @@ export class TabNavigationService {
         this.publishRoute(tabId, route)
 
         if (isPresented) {
-          await this.projectRoute(route, followsBrowser ? undefined : { mode, offset: historyState?.offset })
+          await this.projectRoute(route, followsBrowser ? undefined : { mode })
         }
       }
 
@@ -845,7 +845,7 @@ export class TabNavigationService {
     return this.routeProjection?.tabPresentation === true && this.routeProjection.fullPath === fullPath
   }
 
-  async projectRoute(route, { tabPresentation = false, mode = 'replace', offset = 0 } = {}) {
+  async projectRoute(route, { tabPresentation = false, mode = 'replace' } = {}) {
     // A restored tab can mount before Vue Router finishes reading the initial
     // hash. Projecting during that startup navigation leaves the logical route
     // updated while the browser URL is later reset to the initial `#/`.
@@ -853,7 +853,7 @@ export class TabNavigationService {
 
     const resolved = this.resolve(route)
     if (this.browserHistory) {
-      await this.browserHistory.project(resolved, mode, offset)
+      await this.browserHistory.project(resolved, mode)
     } else if (this.router.currentRoute.value.fullPath !== resolved.fullPath) {
       const projection = { fullPath: resolved.fullPath, tabPresentation }
       this.routeProjection = projection

@@ -1,23 +1,47 @@
 import { withTimeoutFallback } from '../../sharedUtils.js'
 import { isAppHidden } from '../helpers/appVisibility.js'
+import { readStored, writeStored } from '../helpers/deviceStorage.js'
 import { createCapacitorTab, toRuntimeTabState } from './capacitorTabState.js'
 import { MAX_LOGICAL_HISTORY_ENTRIES, normalizeHistoryEntry } from './routes.js'
 import { tabMediaCoordinator } from './TabMediaCoordinator.js'
 
 const TAB_ID = 'web'
-// Numbers the browser's history entries in `history.state`, in the order of the tab's history
+// Identifies the browser's history entries in `history.state`
 const ENTRY_KEY = 'tabEntry'
-const STORAGE_KEY = 'opentubex-web-tab'
-const BROWSER_MOVE_TIMEOUT_MS = 1000
+const HISTORY_KEY = 'opentubex-web-tab'
+const INSTALLATION_KEY = 'opentubex-web-tab-installation'
+const BROWSER_MOVE_TIMEOUT_MS = 3000
 
-/** The number of the browser's current history entry, `undefined` when the app did not open it */
+/** The browser's current history entry, `undefined` when the app did not open it */
 function getBrowserEntry() {
   return window.history.state?.[ENTRY_KEY]
 }
 
+let lastEntry = 0
+
+/** An ID that no entry of this browser tab had before, so that a saved history never matches a later page. */
+function createEntry() {
+  lastEntry = Math.max(Date.now(), lastEntry + 1)
+  return lastEntry
+}
+
+/**
+ * A factory reset clears localStorage but only its own browser tab's
+ * sessionStorage, so other tabs' histories from before it do not match this.
+ */
+function getInstallation() {
+  let installation = readStored(INSTALLATION_KEY)
+  if (installation === null) {
+    installation = window.crypto.getRandomValues(new Uint32Array(2)).join('-')
+    writeStored(INSTALLATION_KEY, installation)
+  }
+  return installation
+}
+
 function readSavedHistory() {
   try {
-    return JSON.parse(sessionStorage.getItem(STORAGE_KEY))
+    const saved = JSON.parse(sessionStorage.getItem(HISTORY_KEY))
+    return saved?.installation === getInstallation() ? saved : null
   } catch (error) {
     console.error('Failed to read the tab history', error)
     return null
@@ -40,21 +64,17 @@ export class WebTab {
     this.store = store
     this.navigation = navigation
     navigation.browserHistory = this
+    /** @type {number[]} the browser's entry for each one in the tab's history */
+    this.entries = []
+    /** The entry of the tab's current page */
     this.entry = 0
-    this.save = () => {
-      const tab = this.tab
+    /** Vue Router's number for the browser's current entry, which it also gives to entries without an ID */
+    this.position = 0
+    this.saveOnHide = () => { if (isAppHidden()) this.saveWithScroll() }
+    this.saveWithScroll = () => {
       this.navigation.saveScroll(TAB_ID)
-      try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-          entry: this.entry,
-          historyIndex: tab.historyIndex,
-          history: tab.history.map(normalizeHistoryEntry),
-        }))
-      } catch (error) {
-        console.error('Failed to save the tab history', error)
-      }
+      this.save()
     }
-    this.saveOnHide = () => { if (isAppHidden()) this.save() }
     this.removeRouterHook = () => {}
   }
 
@@ -65,20 +85,16 @@ export class WebTab {
   async initialize() {
     await this.router.isReady()
     const current = this.router.currentRoute.value
-    const tab = this.restoreTab(current.path === '/'
+    const tab = this.restoreTab() ?? this.createTab(current.path === '/'
       ? this.router.resolve(`/${this.store.getters.getLandingPage}`)
       : current)
     this.store.commit('setTabsState', toRuntimeTabState({ tabs: [tab], activeTabId: TAB_ID, selectionRevision: 0 }))
     this.store.commit('setPresentedTab', TAB_ID)
     tabMediaCoordinator.setPresented(TAB_ID)
 
-    this.removeRouterHook = this.router.afterEach(() => {
-      if (!this.isInSync()) {
-        this.navigation.followBrowser(TAB_ID).catch(error => console.error('Failed to follow the browser history:', error))
-      }
-    })
+    this.removeRouterHook = this.router.afterEach(() => { if (!this.isInSync()) this.follow() })
     document.addEventListener('visibilitychange', this.saveOnHide)
-    window.addEventListener('pagehide', this.save)
+    window.addEventListener('pagehide', this.saveWithScroll)
 
     await this.navigation.projectRoute(tab.route)
     this.navigation.restoreScroll(TAB_ID)
@@ -88,24 +104,55 @@ export class WebTab {
   dispose() {
     this.removeRouterHook()
     document.removeEventListener('visibilitychange', this.saveOnHide)
-    window.removeEventListener('pagehide', this.save)
+    window.removeEventListener('pagehide', this.saveWithScroll)
   }
 
   /** A reload keeps the browser's history, so the tab gets back the one it had with it. */
-  restoreTab(route) {
+  restoreTab() {
     const entry = getBrowserEntry()
-    const saved = Number.isInteger(entry) ? readSavedHistory() : null
-    const historyIndex = saved?.historyIndex + entry - saved?.entry
-    const savedEntry = Array.isArray(saved?.history) ? saved.history[historyIndex] : undefined
-    if (Number.isInteger(entry)) this.entry = entry
-    else this.markBrowserEntry()
+    const saved = entry === undefined ? null : readSavedHistory()
+    const historyIndex = saved?.entries.indexOf(entry) ?? -1
+    if (historyIndex === -1) return null
+    this.entry = entry
+    this.entries = saved.entries
+    const { route, title } = saved.history[historyIndex]
+    return { ...this.createLoadedTab(route, title), history: saved.history, historyIndex }
+  }
 
-    const tab = {
-      ...createCapacitorTab(route, savedEntry?.route?.fullPath === route.fullPath ? savedEntry.title : '', TAB_ID),
-      loadState: 'loaded',
-      isLoading: false,
+  createTab(route) {
+    this.restartHistory()
+    return this.createLoadedTab(route)
+  }
+
+  createLoadedTab(route, title) {
+    return { ...createCapacitorTab(route, title, TAB_ID), loadState: 'loaded', isLoading: false }
+  }
+
+  save() {
+    this.position = window.history.state?.position
+    try {
+      sessionStorage.setItem(HISTORY_KEY, JSON.stringify({
+        installation: getInstallation(),
+        entries: this.entries,
+        history: this.tab.history.map(normalizeHistoryEntry),
+      }))
+    } catch (error) {
+      console.error('Failed to save the tab history', error)
     }
-    return savedEntry ? { ...tab, history: saved.history, historyIndex } : tab
+  }
+
+  /** Opens an entry after the current one, like the store does with the tab's history. */
+  addEntry() {
+    const entry = createEntry()
+    this.entries = [...this.entries.slice(0, this.entries.indexOf(this.entry) + 1), entry].slice(-MAX_LOGICAL_HISTORY_ENTRIES)
+    this.entry = entry
+  }
+
+  /** Knows only the browser's current entry from now on. */
+  restartHistory() {
+    this.entry = getBrowserEntry() ?? createEntry()
+    this.entries = [this.entry]
+    this.markBrowserEntry()
   }
 
   markBrowserEntry() {
@@ -117,6 +164,11 @@ export class WebTab {
       this.router.currentRoute.value.fullPath === this.navigation.resolve(this.tab.route).fullPath
   }
 
+  /** Moves the tab to where the browser is. */
+  follow() {
+    this.navigation.followBrowser(TAB_ID).catch(error => console.error('Failed to follow the browser history:', error))
+  }
+
   /**
    * The navigation that brings the tab to where the browser went on its own,
    * such as with its Back button or an edited address, or `null` when it is there.
@@ -126,81 +178,60 @@ export class WebTab {
     if (this.isInSync()) return null
     const location = this.router.currentRoute.value
     const entry = getBrowserEntry()
-    if (!Number.isInteger(entry)) {
+
+    // An edited address follows the current page. Other entries without an ID are from before the app gave them one.
+    if (entry === undefined && window.history.state?.position === this.position + 1) {
       const samePage = location.fullPath === this.navigation.resolve(this.tab.route).fullPath
-      if (!samePage) this.entry++
+      if (!samePage) this.addEntry()
       this.markBrowserEntry()
       return samePage ? null : { mode: 'push', location }
     }
 
-    const offset = entry - this.entry
-    if (offset === 0) return { mode: 'replace', location }
+    const { history, historyIndex } = this.tab
+    const index = this.entries.indexOf(entry)
+    if (index === -1) {
+      this.restartHistory()
+      this.store.commit('setTabNavigation', { tabId: TAB_ID, route: this.tab.route, history: [history[historyIndex]], historyIndex: 0 })
+      return { mode: 'replace', location }
+    }
     this.entry = entry
-    const tab = this.tab
-    if (tab.history[tab.historyIndex + offset]) return { mode: 'history', offset }
-    // The saved history was lost, such as when the browser crashed, so start a new one here.
-    this.store.commit('setTabNavigation', {
-      tabId: TAB_ID,
-      route: tab.route,
-      history: [tab.history[tab.historyIndex]],
-      historyIndex: 0,
-    })
-    return { mode: 'replace', location }
+    return index === historyIndex ? { mode: 'replace', location } : { mode: 'history', offset: index - historyIndex }
   }
 
   /**
    * Brings the browser to the route that the tab opened.
    * @param {import('vue-router').RouteLocationResolved} route
    * @param {'push' | 'replace' | 'history'} mode
-   * @param {number} offset the entries that `history` moves by
    */
-  async project(route, mode, offset) {
+  async project(route, mode) {
     const location = { path: route.path, query: route.query, hash: route.hash }
     if (mode === 'push') {
-      this.entry++
+      this.addEntry()
       await this.router.push({ ...location, state: { [ENTRY_KEY]: this.entry } })
-      return
+    } else {
+      if (mode === 'history') {
+        this.entry = this.entries[this.tab.historyIndex]
+        if (!await this.moveBrowser()) this.follow()
+      }
+      // When the user moved the browser meanwhile, the tab follows next.
+      if (getBrowserEntry() === this.entry && this.router.currentRoute.value.fullPath !== route.fullPath) {
+        await this.router.replace(location)
+      }
     }
-    if (mode === 'history') {
-      this.entry += offset
-      if (!await this.moveBrowser(offset)) this.entry = getBrowserEntry()
-    }
-    // When the user moved the browser meanwhile, the tab follows next.
-    if (getBrowserEntry() === this.entry && this.router.currentRoute.value.fullPath !== route.fullPath) {
-      await this.router.replace(location)
-    }
-    this.addNeighbors()
+    this.save()
   }
 
-  /**
-   * @param {number} offset
-   * @returns {Promise<boolean>} whether the browser moved
-   */
-  async moveBrowser(offset) {
+  /** @returns {Promise<boolean>} whether the browser got to the tab's entry */
+  async moveBrowser() {
     let stop
-    const moved = new Promise(resolve => { stop = this.router.afterEach(() => resolve(true)) })
-    this.router.go(offset)
+    const arrived = new Promise(resolve => {
+      stop = this.router.afterEach(() => { if (getBrowserEntry() === this.entry) resolve(true) })
+    })
+    this.router.go(this.entries.indexOf(this.entry) - this.entries.indexOf(getBrowserEntry()))
     try {
-      return await withTimeoutFallback(moved, BROWSER_MOVE_TIMEOUT_MS, false)
+      return await withTimeoutFallback(arrived, BROWSER_MOVE_TIMEOUT_MS, false)
     } finally {
       stop()
     }
-  }
-
-  /** Vue Router keeps the routes beside each entry, which a tab without its saved history starts from. */
-  addNeighbors() {
-    const tab = this.tab
-    if (!this.isInSync() || tab.history.length === MAX_LOGICAL_HISTORY_ENTRIES) return
-    const { back, forward } = window.history.state
-    const getEntry = route => createCapacitorTab(this.router.resolve(route), '', TAB_ID).history[0]
-    const before = tab.historyIndex === 0 && typeof back === 'string' ? [getEntry(back)] : []
-    const after = tab.historyIndex === tab.history.length - 1 && typeof forward === 'string' ? [getEntry(forward)] : []
-    if (before.length + after.length === 0) return
-    this.store.commit('setTabNavigation', {
-      tabId: TAB_ID,
-      route: tab.route,
-      history: [...before, ...tab.history, ...after],
-      historyIndex: tab.historyIndex + before.length,
-    })
   }
 }

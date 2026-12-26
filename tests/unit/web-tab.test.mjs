@@ -27,6 +27,7 @@ function openBrowser(t, address = '') {
     document: window.document,
     history: window.history,
     location: window.location,
+    localStorage: window.localStorage,
     sessionStorage: window.sessionStorage,
   })
 
@@ -36,7 +37,7 @@ function openBrowser(t, address = '') {
     async load() {
       stopPrevious()
       const { TabNavigationService } = await loadModule('src/renderer/tabs/TabNavigationService.js', { isAppHidden: () => true })
-      const { WebTab } = await loadModule('src/renderer/tabs/WebTab.js')
+      const { WebTab } = await loadModule('src/renderer/tabs/WebTab.js', { BROWSER_MOVE_TIMEOUT_MS: 50 })
       const store = createStore({
         modules: { tabs: (await loadModule('src/renderer/store/modules/tabs.js')).default },
         mutations: { setAppTitle() {} },
@@ -112,17 +113,55 @@ test('a reload gives the web app\'s tab its history back', async t => {
   assert.deepEqual(paths(app.tab), ['/search/deep', '/watch/one', '/history'])
   await app.navigation.go('web', 1)
   await app.shows('/history', 'goes forward after the reload')
+})
 
-  // Such as after a browser crash
+test('a saved history from another branch or before a factory reset is not restored', async t => {
+  const { window, load } = openBrowser(t, '#/history')
+  let app = await load()
+  await app.navigation.push('web', '/watch/one')
+  const older = window.sessionStorage.getItem('opentubex-web-tab')
   window.history.back()
-  await app.shows('/watch/one', 'goes back before the storage is lost')
-  const reload = load()
-  window.sessionStorage.clear()
+  await app.shows('/history', 'goes back before opening another page')
+  await app.navigation.push('web', '/watch/two')
+
+  // The browser stopped before it stored the newer history
+  let reload = load()
+  window.sessionStorage.setItem('opentubex-web-tab', older)
   app = await reload
-  await app.shows('/watch/one', 'keeps the page without its saved history')
-  assert.deepEqual(paths(app.tab), ['/search/deep', '/watch/one', '/history'], 'the browser still knows the pages beside it')
+  await app.shows('/watch/two', 'keeps the newer page')
+  assert.deepEqual(paths(app.tab), ['/watch/two'], 'the older history leads to another video')
   window.history.back()
-  await app.shows('/search/deep', 'goes back without the saved history')
+  await app.shows('/history', 'follows the browser to a page that the tab does not know')
+
+  // Another browser tab reset the app, which leaves this one's session storage
+  await app.navigation.push('web', '/search/private')
+  reload = load()
+  window.localStorage.clear()
+  app = await reload
+  assert.deepEqual(paths(app.tab), ['/search/private'])
+})
+
+test('entries that the app did not number keep their place beside the current page', async t => {
+  const { window, load } = openBrowser(t, '#/history')
+  window.history.replaceState({ back: null, current: '/history', forward: '/watch/one', position: 1 }, '')
+  window.history.pushState({ back: '/history', current: '/watch/one', forward: null, position: 2 }, '', '#/watch/one')
+  const app = await load()
+  window.history.back()
+  await app.shows('/history', 'goes back to an entry from before the update')
+  assert.deepEqual(paths(app.tab), ['/history'], 'the page after it is no page to go back to')
+})
+
+test('a browser move that takes too long applies once', async t => {
+  const { window, load } = openBrowser(t, '#/history')
+  const app = await load()
+  await app.navigation.push('web', '/watch/one')
+  await app.navigation.push('web', '/search/next')
+  const go = window.history.go.bind(window.history)
+  t.mock.method(window.history, 'go', offset => { setTimeout(() => go(offset), 150) })
+  await app.navigation.go('web', -1)
+  await app.shows('/search/next', 'stays with the browser until it moves')
+  await app.shows('/watch/one', 'moves with the browser')
+  assert.deepEqual(paths(app.tab), ['/history', '/watch/one', '/search/next'])
 })
 
 test('the mini player\'s next video replaces the entry that the browser goes back to', async t => {
