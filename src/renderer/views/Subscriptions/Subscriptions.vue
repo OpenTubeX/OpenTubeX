@@ -62,7 +62,6 @@
               <FtTabs
                 ref="tabsContainerRef"
                 class="tabs"
-                role="tablist"
                 :aria-label="$t('Subscriptions.Subscriptions Tabs')"
               >
                 <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->
@@ -235,13 +234,11 @@
           v-if="currentTab === 'new' && newFeedView === 'tabbed'"
           ref="newFeedTabsRef"
           class="newFeedTabs"
-          role="tablist"
           :aria-label="$t('Subscriptions.New Content Tabs')"
         >
           <button
             v-for="tab in visibleNewFeedTabs"
             :key="tab.id"
-            :ref="element => setNewFeedTabRef(tab.id, element)"
             class="newFeedTab"
             :class="{ selectedTab: currentNewFeedTab === tab.id }"
             type="button"
@@ -254,8 +251,7 @@
             :data-has-new-content="newFeedTabHasNewContent(tab.id)"
             :tabindex="currentNewFeedTab === tab.id ? 0 : -1"
             @click="changeNewFeedTab(tab.id)"
-            @keydown.left.right="switchNewFeedTab($event, tab.id)"
-            @keydown.home.end.prevent="switchNewFeedTab($event, tab.id)"
+            @keydown.left.right.home.end="selectAdjacentTab"
           >
             <span
               class="tabIcon"
@@ -285,13 +281,11 @@
         <FtTabs
           v-if="currentTab === 'platforms' && platformFeedView === 'tabbed'"
           class="newFeedTabs"
-          role="tablist"
           :aria-label="$t('Subscriptions.Platforms.Content Tabs')"
         >
           <button
             v-for="tab in platformFeedTabs"
             :key="tab.id"
-            :ref="element => setPlatformFeedTabRef(tab.id, element)"
             class="newFeedTab"
             :class="{ selectedTab: currentPlatformFeedTab === tab.id }"
             type="button"
@@ -301,8 +295,7 @@
             :data-platform-feed-tab="tab.id"
             :tabindex="currentPlatformFeedTab === tab.id ? 0 : -1"
             @click="changePlatformFeedTab(tab.id)"
-            @keydown.left.right="switchPlatformFeedTab($event, tab.id)"
-            @keydown.home.end.prevent="switchPlatformFeedTab($event, tab.id)"
+            @keydown.left.right.home.end="selectAdjacentTab"
           >
             <span class="tabIcon">
               <FtIcon
@@ -465,6 +458,7 @@ import {
 import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { holdPageGesture } from '../../helpers/pageGestures'
 import { isRendered } from '../../helpers/rendered'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 
 /** The code of the feeds that load it when they first show, by tab */
 const TAB_COMPONENT_LOADERS = {
@@ -753,8 +747,6 @@ const storedPlatformFeedTab = ref(/** @type {'videos' | 'live' | 'clips'} */ (lo
 const currentPlatformFeedTab = computed(() => platformFeedCategories.value.includes(storedPlatformFeedTab.value)
   ? storedPlatformFeedTab.value
   : platformFeedCategories.value[0])
-/** @type {Map<string, HTMLElement>} */
-const platformFeedTabRefs = new Map()
 
 /**
  * @param {'videos' | 'live' | 'clips'} tab
@@ -764,43 +756,6 @@ function changePlatformFeedTab(tab) {
   storedPlatformFeedTab.value = tab
   localStorage.setItem(PLATFORM_FEED_TAB_STORAGE_KEY, tab)
   resetTabScroll('platforms')
-}
-
-/**
- * Whether an arrow key leads to the previous tab in reading direction.
- * @param {KeyboardEvent} event
- */
-function isBackArrow(event) {
-  return (event.key === 'ArrowLeft') !== (document.body.dir === 'rtl')
-}
-
-/**
- * @param {KeyboardEvent} event
- * @param {'videos' | 'live' | 'clips'} focusedTab
- */
-function switchPlatformFeedTab(event, focusedTab) {
-  if (event.altKey) return
-  event.preventDefault()
-  const tabs = platformFeedTabs.value
-  let index = tabs.findIndex(tab => tab.id === focusedTab)
-  if (event.key === 'Home') index = 0
-  else if (event.key === 'End') index = tabs.length - 1
-  else if (isBackArrow(event)) index = index <= 0 ? tabs.length - 1 : index - 1
-  else index = index >= tabs.length - 1 ? 0 : index + 1
-  const tab = tabs[index]?.id
-  if (tab == null) return
-  changePlatformFeedTab(tab)
-  nextTick(() => platformFeedTabRefs.get(tab)?.focus())
-  store.commit('setOutlinesHidden', false)
-}
-
-/**
- * @param {string} tab
- * @param {Element | import('vue').ComponentPublicInstance | null} element
- */
-function setPlatformFeedTabRef(tab, element) {
-  if (element instanceof HTMLElement) platformFeedTabRefs.set(tab, element)
-  else platformFeedTabRefs.delete(tab)
 }
 
 const activeSubscriptions = computed(() => store.getters.getActiveFeedSubscriptions)
@@ -1134,8 +1089,6 @@ watchEffect(() => {
 onBeforeUnmount(() => {
   if (!usesLogicalTabs || isTabPresented?.value === true) subscriptionFeedShowsGroup.value = false
 })
-/** @type {Map<string, HTMLElement>} */
-const newFeedTabRefs = new Map()
 
 watch(visibleNewFeedTabs, tabs => {
   if (!tabs.some(tab => tab.id === currentNewFeedTab.value)) {
@@ -1294,52 +1247,6 @@ function changeNewFeedTab(tab) {
 
   currentNewFeedTab.value = tab
   resetNewFeedScroll()
-}
-
-/**
- * @param {KeyboardEvent} event
- * @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} focusedTab
- */
-function switchNewFeedTab(event, focusedTab) {
-  if (event.altKey) {
-    return
-  }
-
-  event.preventDefault()
-
-  const tabs = visibleNewFeedTabs.value
-  let index = tabs.findIndex(tab => tab.id === focusedTab)
-
-  if (event.key === 'Home') {
-    index = 0
-  } else if (event.key === 'End') {
-    index = tabs.length - 1
-  } else if (isBackArrow(event)) {
-    index = index <= 0 ? tabs.length - 1 : index - 1
-  } else {
-    index = index >= tabs.length - 1 ? 0 : index + 1
-  }
-
-  const tab = tabs[index]?.id
-  if (tab == null) {
-    return
-  }
-
-  changeNewFeedTab(tab)
-  nextTick(() => newFeedTabRefs.get(tab)?.focus())
-  store.commit('setOutlinesHidden', false)
-}
-
-/**
- * @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} tab
- * @param {Element | import('vue').ComponentPublicInstance | null} element
- */
-function setNewFeedTabRef(tab, element) {
-  if (element instanceof HTMLElement) {
-    newFeedTabRefs.set(tab, element)
-  } else {
-    newFeedTabRefs.delete(tab)
-  }
 }
 
 function resetNewFeedScroll() {
@@ -1613,7 +1520,8 @@ function switchTab(event, focusedTab, moveFocus = true) {
 
   let index = visibleTabsCached.indexOf(focusedTab)
 
-  if (isBackArrow(event)) {
+  // The tabs follow the reading direction, so left points back in RTL.
+  if ((event.key === 'ArrowLeft') !== (document.body.dir === 'rtl')) {
     index--
   } else {
     index++

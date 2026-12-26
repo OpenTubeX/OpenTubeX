@@ -427,7 +427,6 @@
                     </h3>
                     <FtTabs
                       class="syncedSessionTabs"
-                      role="tablist"
                       :aria-label="t('Settings.Sync Settings.Tabs From Other Devices')"
                     >
                       <button
