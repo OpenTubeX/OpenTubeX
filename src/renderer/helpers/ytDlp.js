@@ -6,8 +6,7 @@ import store from '../store/index'
 import { getDownloadTemplateOptions } from './downloadTemplates'
 import { normalizeAutomaticDownloadRule, parseAutomaticDownloadRules } from './automaticDownloadRules'
 import { buildYtDlpDownloadArguments, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, playbackSubtitleArguments, playlistDownloadPartLimit, withGlobalSectionsFlag, ytDlpMediaInput } from '../../ytDlpArguments'
-import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, toFiniteNumber, toNonEmptyString, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
-import { buildYtDlpStoryboardVtt } from '../../main/ytDlpStoryboard'
+import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapYtDlpPlaybackInfo, getExternalStreamRequests, toReusableStreamRequests } from '../../ytDlpMetadata'
 import { appFetch } from './appFetch'
 import { isYouTubeSubtitleUrl } from '../../youtubeSubtitle'
 import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../../ytDlpSearch'
@@ -322,29 +321,9 @@ const capacitor = {
       return {
         version: binaries.ytDlp.version,
         rateLimitFallback,
-        incomplete: info.incomplete === true,
-        noFormatsReason: toNonEmptyString(info.noFormatsReason),
-        title: toNonEmptyString(info.title),
-        description: toNonEmptyString(info.description),
-        uploader: toNonEmptyString(info.uploader),
-        uploaderUrl: toNonEmptyString(info.uploader_url) ?? getCreatorUrl(info),
-        uploaderThumbnail: info.channel ? null : creatorAvatarUrl,
-        channel: toNonEmptyString(info.channel),
-        channelUrl: toNonEmptyString(info.channel_url) ?? getCreatorUrl(info),
-        channelThumbnail: info.channel ? creatorAvatarUrl : null,
-        thumbnail: toNonEmptyString(info.thumbnail),
-        webpageUrl: toNonEmptyString(info.webpage_url),
-        viewCount: toFiniteNumber(info.view_count),
-        uploadDate: toNonEmptyString(info.upload_date),
-        isLive: !!info.is_live,
-        liveStatus: toNonEmptyString(info.live_status),
-        duration: toFiniteNumber(info.duration),
-        externalMetadata: mapExternalPlaybackMetadata(info),
-        hlsManifestUrl: toNonEmptyString(info.manifest_url) ?? formats.find(format => format.protocol === 'm3u8_native' && format.manifest_url)?.manifest_url ?? null,
-        storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
+        ...mapYtDlpPlaybackInfo(info, formats, { creatorUrl: getCreatorUrl(info), creatorAvatarUrl }),
         ...playbackCaptions,
         subtitleLanguages: includeSubtitles ? mapDownloadSubtitleLanguages(info.requested_subtitles, info.subtitles, isYouTubeVideo) : null,
-        formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
         streamRequests,
         mediaRequests,
       }

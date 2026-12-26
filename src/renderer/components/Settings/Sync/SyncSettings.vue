@@ -758,12 +758,7 @@ import {
 } from '../../../helpers/sync-server-errors'
 import { copyToClipboard, showToast } from '../../../helpers/utils'
 import { formatMediumDateTime } from '../../../helpers/dateFormat'
-import {
-  getCurrentSyncServerDeviceInfo,
-  isValidSyncServerDeviceId,
-  randomSyncServerDeviceId,
-  resolveSyncServerDeviceName,
-} from '../../../helpers/sync-server-sessions'
+import { ensureSyncServerDeviceIdentity } from '../../../helpers/sync-server-sessions'
 import { isSyncServerOidcUsername } from '../../../helpers/sync-server-oidc'
 import { selectAdjacentTab } from '../../../helpers/tabKeys'
 import {
@@ -989,7 +984,7 @@ watch([serverUrl, connected, syncEnabled], ([value, isConnected, isEnabled], [pr
   serverCheckStatus.value = disconnected ? 'valid' : 'idle'
   serverCheckError.value = ''
   if (!isEnabled || !value.trim()) return
-  ensureDeviceIdentity().catch(() => {})
+  ensureSyncServerDeviceIdentity(store, t).catch(() => {})
 
   serverCheckTimer = setTimeout(async () => {
     if (!disconnected && !isConnected) serverCheckStatus.value = 'checking'
@@ -1072,7 +1067,7 @@ async function authenticate(mode, { oidc = false } = {}) {
   localError.value = ''
   authenticating.value = true
   try {
-    const identity = await ensureDeviceIdentity()
+    const identity = await ensureSyncServerDeviceIdentity(store, t)
     await store.dispatch(oidc ? 'loginSyncServerWithOidc' : 'authenticateSyncServer', {
       ...(oidc ? {} : { mode, username: username.value, password: password.value }),
       serverUrl: serverUrl.value,
@@ -1198,26 +1193,6 @@ function showSyncCompleted() {
 function editableUsername() {
   const value = store.getters.getSyncServerUsername
   return isSyncServerOidcUsername(value) ? '' : value
-}
-
-async function ensureDeviceIdentity() {
-  let id = store.getters.getSyncServerDeviceId
-  if (!isValidSyncServerDeviceId(id)) {
-    id = randomSyncServerDeviceId()
-    await store.dispatch('updateSyncServerDeviceId', id)
-  }
-
-  const { name: systemName, ...systemInfo } = await getCurrentSyncServerDeviceInfo()
-  const fallbackName = t('Settings.Sync Settings.This Device')
-  const name = resolveSyncServerDeviceName(
-    store.getters.getSyncServerDeviceName,
-    systemName,
-    fallbackName
-  )
-  if (name !== store.getters.getSyncServerDeviceName) {
-    await store.dispatch('updateSyncServerDeviceName', name)
-  }
-  return { id, name, systemInfo }
 }
 
 /**
