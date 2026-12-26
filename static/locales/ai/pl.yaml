@@ -913,6 +913,8 @@ Settings:
       Seek Bar Filmstrip Description: Pokazuje klatki wokół suwaka podczas przeciągania
       Center Play Button: Przycisk odtwarzania na środku
       Center Play Button Description: Pokazuje duże przyciski odtwarzania na filmie
+      Center Skip Buttons: "Przyciski poprzedni i następny na środku"
+      Center Skip Buttons Description: "Pokazuje je na filmie. Filmy można też przełączać na playliście, w mini odtwarzaczu i sterowaniem multimediami."
       Google Cast: Google Cast
       Google Cast Description: Chromecast i telewizory z wbudowanym Google Cast
       FCast: FCast

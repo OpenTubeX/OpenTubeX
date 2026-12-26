@@ -1326,6 +1326,8 @@ Settings:
       Seek Bar Filmstrip Description: Sýnir ramma í kringum sleðann meðan þú dregur hann
       Center Play Button: Spilunarhnappur í miðju
       Center Play Button Description: Sýnir stóra spilunarhnappa yfir myndskeiðinu
+      Center Skip Buttons: "Hnappar fyrir fyrra og næsta í miðju"
+      Center Skip Buttons Description: "Sýnir þá yfir myndskeiðinu. Einnig má skipta um myndskeið í spilunarlistanum, smáspilaranum og með miðlunarstýringum."
       Google Cast: Google Cast
       Google Cast Description: Chromecast og sjónvörp með innbyggðu Google Cast
       FCast: FCast

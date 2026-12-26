@@ -1193,6 +1193,8 @@ Settings:
       Seek Bar Filmstrip Description: Näitab nupu lohistamisel selle ümber kaadreid
       Center Play Button: Keskmine esitusnupp
       Center Play Button Description: Näitab video peal suuri esitusnuppe
+      Center Skip Buttons: "Keskmised eelmise ja järgmise nupud"
+      Center Skip Buttons Description: "Näitab neid video peal. Videot saab vahetada ka esitusloendis, minipleieris ja meedia juhtnuppudega."
       Google Cast: Google Cast
       Google Cast Description: Chromecast ja sisseehitatud Google Castiga telerid
       FCast: FCast

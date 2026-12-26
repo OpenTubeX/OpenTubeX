@@ -1347,6 +1347,8 @@ Settings:
       Seek Bar Filmstrip Description: Приказује сличице око клизача док га превлачите
       Center Play Button: Дугме за пуштање у средини
       Center Play Button Description: Приказује велика дугмад за репродукцију преко видеа
+      Center Skip Buttons: "Дугмад за претходно и следеће у средини"
+      Center Skip Buttons Description: "Приказује их преко видеа. Видео се може променити и на плејлисти, у мини-плејеру и контролама медија."
       Google Cast: Google Cast
       Google Cast Description: Chromecast и телевизори са уграђеним Google Cast-ом
       FCast: FCast

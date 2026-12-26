@@ -1281,6 +1281,8 @@ Settings:
       Seek Bar Filmstrip Description: Показывает кадры вокруг ползунка при перетаскивании
       Center Play Button: Кнопка воспроизведения по центру
       Center Play Button Description: Показывает крупные кнопки воспроизведения поверх видео
+      Center Skip Buttons: "Кнопки «Предыдущее» и «Следующее» по центру"
+      Center Skip Buttons Description: "Показывает их поверх видео. Переключать видео можно и в плейлисте, мини-плеере или через управление медиа."
       Google Cast: Google Cast
       Google Cast Description: Chromecast и телевизоры со встроенным Google Cast
       FCast: FCast

@@ -1324,6 +1324,8 @@ Settings:
       Seek Bar Filmstrip Description: 拖曳滑桿時顯示其附近的影格
       Center Play Button: 置中播放按鈕
       Center Play Button Description: 在影片上方顯示大型播放按鈕
+      Center Skip Buttons: "置中上一部和下一部按鈕"
+      Center Skip Buttons Description: "在影片上方顯示。也可以透過播放清單、迷你播放器和媒體控制項切換影片。"
       Google Cast: Google Cast
       Google Cast Description: Chromecast 與內建 Google Cast 的電視
       FCast: FCast

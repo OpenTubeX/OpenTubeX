@@ -159,6 +159,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     disableSmoothScrolling: false,
     disableChannelLinks: false,
     displayVideoPlayButton: false,
+    displayCenterSkipButtons: true,
     ambientMode: false,
     // How bright the ambient glow is, in percent; 50 is the standard glow and 100 doubles it
     ambientModeStrength: 50,

@@ -1324,6 +1324,8 @@ Settings:
       Seek Bar Filmstrip Description: Εμφανίζει καρέ γύρω από τη λαβή καθώς τη σύρετε
       Center Play Button: Κεντρικό κουμπί αναπαραγωγής
       Center Play Button Description: Εμφανίζει μεγάλα κουμπιά αναπαραγωγής πάνω στο βίντεο
+      Center Skip Buttons: "Κεντρικά κουμπιά προηγούμενου και επόμενου"
+      Center Skip Buttons Description: "Τα εμφανίζει πάνω στο βίντεο. Αλλαγή βίντεο γίνεται και από τη λίστα αναπαραγωγής, το μίνι πρόγραμμα αναπαραγωγής και τα στοιχεία ελέγχου πολυμέσων."
       Google Cast: Google Cast
       Google Cast Description: Chromecast και τηλεοράσεις με ενσωματωμένο Google Cast
       FCast: FCast

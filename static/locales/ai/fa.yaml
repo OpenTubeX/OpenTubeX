@@ -1365,6 +1365,8 @@ Settings:
       Seek Bar Filmstrip Description: هنگام کشیدن دستگیره، فریم‌های اطراف آن را نشان می‌دهد
       Center Play Button: دکمهٔ پخش وسط
       Center Play Button Description: دکمه‌های بزرگ پخش را روی ویدیو نشان می‌دهد
+      Center Skip Buttons: "دکمه‌های قبلی و بعدی وسط"
+      Center Skip Buttons Description: "آن‌ها را روی ویدیو نشان می‌دهد. از فهرست پخش، پخش‌کنندهٔ کوچک و کنترل‌های رسانه هم می‌توان ویدیو را عوض کرد."
       Google Cast: Google Cast
       Google Cast Description: Chromecast و تلویزیون‌های دارای Google Cast داخلی
       FCast: FCast

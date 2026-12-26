@@ -1323,6 +1323,8 @@ Settings:
       Seek Bar Filmstrip Description: つまみのドラッグ中に周辺のフレームを表示します
       Center Play Button: 中央の再生ボタン
       Center Play Button Description: 動画の上に大きな再生ボタンを表示します
+      Center Skip Buttons: "中央の前へ・次へボタン"
+      Center Skip Buttons Description: "動画の上に表示します。再生リスト、ミニプレーヤー、メディアコントロールでも動画を切り替えられます。"
       Google Cast: Google Cast
       Google Cast Description: ChromecastとGoogle Cast内蔵のテレビ
       FCast: FCast

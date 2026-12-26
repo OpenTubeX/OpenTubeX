@@ -672,6 +672,13 @@
           :description="t('Settings.Player Settings.Player Controls.Center Play Button Description')"
           :icon="['fas', 'circle-play']"
         />
+        <FtSettingSwitchRow
+          setting="displayCenterSkipButtons"
+          :title="t('Settings.Player Settings.Player Controls.Center Skip Buttons')"
+          :description="t('Settings.Player Settings.Player Controls.Center Skip Buttons Description')"
+          :icon="['fas', 'backward-step']"
+          :disabled="!usesMobilePlayer && !store.getters.getDisplayVideoPlayButton"
+        />
       </div>
     </FtSettingsSection>
     <FtSettingsSection

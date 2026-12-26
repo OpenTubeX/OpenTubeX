@@ -1324,6 +1324,8 @@ Settings:
       Seek Bar Filmstrip Description: Düğmeyi sürüklerken çevresindeki kareleri gösterir
       Center Play Button: Ortada Oynatma Düğmesi
       Center Play Button Description: Videonun üzerinde büyük oynatma düğmeleri gösterir
+      Center Skip Buttons: "Ortada Önceki ve Sonraki Düğmeleri"
+      Center Skip Buttons Description: "Bunları videonun üzerinde gösterir. Oynatma listesinden, mini oynatıcıdan ve medya denetimlerinden de video değiştirilebilir."
       Google Cast: Google Cast
       Google Cast Description: Chromecast ve yerleşik Google Cast özellikli TV'ler
       FCast: FCast

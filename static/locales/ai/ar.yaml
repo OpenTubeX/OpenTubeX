@@ -1281,6 +1281,8 @@ Settings:
       Seek Bar Filmstrip Description: يعرض الإطارات حول المقبض أثناء سحبه
       Center Play Button: زر التشغيل في المنتصف
       Center Play Button Description: يعرض أزرار تشغيل كبيرة فوق الفيديو
+      Center Skip Buttons: "زرا السابق والتالي في المنتصف"
+      Center Skip Buttons Description: "يعرضهما فوق الفيديو. يمكنك أيضًا التنقل من قائمة التشغيل والمشغّل المصغّر وعناصر التحكم بالوسائط."
       Google Cast: Google Cast
       Google Cast Description: Chromecast وأجهزة التلفاز المزوّدة بـ Google Cast
       FCast: FCast

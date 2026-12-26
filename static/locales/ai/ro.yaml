@@ -1323,6 +1323,8 @@ Settings:
       Seek Bar Filmstrip Description: Afișează cadre în jurul cursorului în timp ce îl trageți
       Center Play Button: Buton de redare central
       Center Play Button Description: Afișează butoane mari de redare peste videoclip
+      Center Skip Buttons: "Butoane centrale anterior și următor"
+      Center Skip Buttons Description: "Le afișează peste videoclip. Poți schimba videoclipul și din lista de redare, din miniplayer și din comenzile media."
       Google Cast: Google Cast
       Google Cast Description: Chromecast și televizoare cu Google Cast integrat
       FCast: FCast

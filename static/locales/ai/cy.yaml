@@ -1327,6 +1327,8 @@ Settings:
       Seek Bar Filmstrip Description: Yn dangos fframiau o amgylch y bwlyn wrth i chi ei lusgo
       Center Play Button: Botwm chwarae canol
       Center Play Button Description: Yn dangos botymau chwarae mawr dros y fideo
+      Center Skip Buttons: "Botymau blaenorol a nesaf canol"
+      Center Skip Buttons Description: "Yn eu dangos dros y fideo. Gallwch newid fideo hefyd o’r rhestr chwarae, y chwaraewr bach a’r rheolyddion cyfryngau."
       Google Cast: Google Cast
       Google Cast Description: Chromecast a setiau teledu â Google Cast wedi’i ymgorffori
       FCast: FCast
