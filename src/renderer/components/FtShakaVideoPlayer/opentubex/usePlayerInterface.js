@@ -52,10 +52,8 @@ export function usePlayerInterface({
     )
   ))
   function clearPausedInterfaceReveal() {
-    if (pausedInterfaceRevealTimeout !== null) {
-      clearTimeout(pausedInterfaceRevealTimeout)
-      pausedInterfaceRevealTimeout = null
-    }
+    clearTimeout(pausedInterfaceRevealTimeout)
+    pausedInterfaceRevealTimeout = null
 
     pausedInterfaceRevealed.value = false
   }
@@ -67,10 +65,7 @@ export function usePlayerInterface({
 
     pausedInterfaceRevealed.value = true
 
-    if (pausedInterfaceRevealTimeout !== null) {
-      clearTimeout(pausedInterfaceRevealTimeout)
-    }
-
+    clearTimeout(pausedInterfaceRevealTimeout)
     pausedInterfaceRevealTimeout = window.setTimeout(() => {
       pausedInterfaceRevealTimeout = null
       // A control with a visible focus keeps the interface until the focus

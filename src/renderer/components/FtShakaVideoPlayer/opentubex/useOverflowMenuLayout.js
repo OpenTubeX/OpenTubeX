@@ -178,10 +178,8 @@ export function useOverflowMenuLayout({ t, isActiveTab, getUi }) {
     overflowMenuMutationObserver?.disconnect()
     overflowMenuMutationObserver = null
 
-    if (overflowMenuTitleFrame !== null) {
-      cancelAnimationFrame(overflowMenuTitleFrame)
-      overflowMenuTitleFrame = null
-    }
+    cancelAnimationFrame(overflowMenuTitleFrame)
+    overflowMenuTitleFrame = null
 
     cleanupPhoneOptionsMenu?.()
     cleanupPhoneOptionsMenu = null

@@ -2,13 +2,6 @@
   stylelint-disable liberty/use-logical-spec
 */
 
-/*
-  Docked chapters side panel, only shown in fullscreen and full window mode:
-  the video is pushed aside to make room (see the panel push rules in
-  videoLayout.css). Outside of those modes the chapters appear in the watch
-  page sidebar instead. When the comments panel is open too, chapters takes
-  the available height is shared with the other open docks.
-*/
 .fullscreenDockResizeHandle {
   position: absolute;
   z-index: 5;
@@ -78,16 +71,11 @@
   opacity: 1;
 }
 
-.fullscreenDockReorderable :is(.chapterOverlayHeader, .fullscreenMetadataHeader),
-.fullscreenDockReorderable :deep(.transcriptHeader),
-.fullscreenDockReorderable :deep(.sponsorBlockHeader),
-.fullscreenDockReorderable :deep(.liveChatDockHeader),
-.fullscreenDockReorderable :deep(.fullscreenCommentHeader),
-.fullscreenDockReorderable :deep(.playlistDockHeader),
-.fullscreenDockReorderable :deep(.fullscreenDockHeader) {
+.fullscreenDockReorderable :deep(:is(.fullscreenDockHeader, .transcriptHeader, .sponsorBlockHeader, .fullscreenCommentHeader)) {
   cursor: grab !important;
 }
 
+/* Only shown in fullscreen and full window. The watch page's sidebar lists the chapters otherwise. */
 .chapterOverlay {
   position: absolute;
   z-index: 4;
@@ -127,48 +115,12 @@
   transform: translateX(calc(-100% - 24px));
 }
 
-.chapterOverlayHeader {
-  display: flex;
-  flex: 0 0 52px;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: 14px 8px;
-  border-block-end: 1px solid rgb(255 255 255 / 10%);
-  background-color: rgb(20 20 20 / 52%);
-}
-
-.chapterOverlayTitle {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0;
-  font-size: 18px;
-}
-
 .chapterOverlayTitleIcon {
   display: block;
   flex: 0 0 22px;
   inline-size: 22px;
   block-size: 22px;
   fill: currentcolor;
-}
-
-.chapterOverlayClose {
-  display: grid;
-  place-items: center;
-  inline-size: 36px;
-  block-size: 36px;
-  border: 0;
-  border-radius: 50%;
-  background-color: transparent;
-  color: inherit;
-  cursor: pointer;
-  font-size: 18px;
-}
-
-.chapterOverlayClose:hover,
-.chapterOverlayClose:focus-visible {
-  background-color: rgb(255 255 255 / 20%);
 }
 
 .chapterOverlayNote {
@@ -191,14 +143,7 @@
 /*
   stylelint-enable liberty/use-logical-spec
 */
-.fullscreenMetadataOverlay,
-.fullscreenTranscriptOverlay,
-.fullscreenSponsorBlockOverlay,
-.fullscreenLiveChatOverlay,
-.fullscreenCommentsOverlay,
-.fullscreenPlaylistOverlay,
-.fullscreenQueueOverlay,
-.fullscreenRecommendationsOverlay {
+.dockedPanelOverlay {
   position: absolute;
   z-index: 3;
   inset-block: 12px;
@@ -235,14 +180,7 @@
   transition: transform 250ms ease, visibility 0s 250ms;
 }
 
-.fullscreenMetadataOverlay:dir(rtl),
-.fullscreenTranscriptOverlay:dir(rtl),
-.fullscreenSponsorBlockOverlay:dir(rtl),
-.fullscreenLiveChatOverlay:dir(rtl),
-.fullscreenCommentsOverlay:dir(rtl),
-.fullscreenPlaylistOverlay:dir(rtl),
-.fullscreenQueueOverlay:dir(rtl),
-.fullscreenRecommendationsOverlay:dir(rtl) {
+.dockedPanelOverlay:dir(rtl) {
   transform: translateX(calc(-100% - 24px));
 }
 
@@ -257,14 +195,7 @@
   nested backdrop-filters: with the blur on the panel itself, the sort menu's
   own backdrop-filter inside it would stop working.
 */
-.fullscreenMetadataOverlay::before,
-.fullscreenTranscriptOverlay::before,
-.fullscreenSponsorBlockOverlay::before,
-.fullscreenLiveChatOverlay::before,
-.fullscreenCommentsOverlay::before,
-.fullscreenPlaylistOverlay::before,
-.fullscreenQueueOverlay::before,
-.fullscreenRecommendationsOverlay::before {
+.dockedPanelOverlay::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -274,29 +205,12 @@
 }
 
 /* Suppressed during presentation mode switches; see videoLayout.css. */
-.ftVideoPlayer.presentationModeChanging .fullscreenMetadataOverlay,
-.ftVideoPlayer.presentationModeChanging .fullscreenTranscriptOverlay,
-.ftVideoPlayer.presentationModeChanging .fullscreenSponsorBlockOverlay,
-.ftVideoPlayer.presentationModeChanging .fullscreenLiveChatOverlay,
-.ftVideoPlayer.presentationModeChanging .fullscreenCommentsOverlay,
-.ftVideoPlayer.presentationModeChanging .fullscreenPlaylistOverlay,
-.ftVideoPlayer.presentationModeChanging .fullscreenQueueOverlay,
-.ftVideoPlayer.presentationModeChanging .fullscreenRecommendationsOverlay {
+.ftVideoPlayer.presentationModeChanging .chapterOverlay,
+.ftVideoPlayer.presentationModeChanging .dockedPanelOverlay {
   transition: none !important;
 }
 
-.ftVideoPlayer.presentationModeChanging .chapterOverlay {
-  transition: none !important;
-}
-
-.fullscreenMetadataOverlay.open,
-.fullscreenTranscriptOverlay.open,
-.fullscreenSponsorBlockOverlay.open,
-.fullscreenLiveChatOverlay.open,
-.fullscreenCommentsOverlay.open,
-.fullscreenPlaylistOverlay.open,
-.fullscreenQueueOverlay.open,
-.fullscreenRecommendationsOverlay.open {
+.dockedPanelOverlay.open {
   visibility: visible;
   pointer-events: auto;
   transform: translateX(0);
@@ -328,51 +242,11 @@
   box-shadow: none;
 }
 
-.fullscreenMetadataHeader {
-  display: flex;
-  flex: 0 0 52px;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline: 16px 8px;
-  border-block-end: 1px solid rgb(255 255 255 / 10%);
-  background-color: rgb(20 20 20 / 52%);
-}
-
-.fullscreenMetadataHeader h2 {
-  margin: 0;
-  font-size: 18px;
-}
-
-.fullscreenDockHeading {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
 .fullscreenDockHeadingIcon {
   display: block;
   flex: 0 0 18px;
   inline-size: 18px;
   block-size: 18px;
-}
-
-.fullscreenMetadataClose {
-  display: grid;
-  place-items: center;
-  inline-size: 36px;
-  block-size: 36px;
-  padding: 0;
-  color: inherit;
-  background-color: transparent;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 18px;
-}
-
-.fullscreenMetadataClose:hover,
-.fullscreenMetadataClose:focus-visible {
-  background-color: rgb(255 255 255 / 20%);
 }
 
 .fullscreenMetadataTarget {
@@ -505,7 +379,10 @@
 }
 
 .fullscreenTranscriptTarget,
-.fullscreenSponsorBlockTarget {
+.fullscreenSponsorBlockTarget,
+.fullscreenPlaylistTarget,
+.fullscreenQueueTarget,
+.fullscreenRecommendationsTarget {
   position: absolute;
   inset: 0;
   min-block-size: 0;
@@ -598,33 +475,16 @@
   .fullscreenTranscriptTarget,
   .fullscreenSponsorBlockTarget,
   .fullscreenLiveChatTarget,
+  .fullscreenQueueTarget,
+  .fullscreenRecommendationsTarget,
   .fullscreenCommentsOverlay
 ) :deep(.os-scrollbar-vertical) {
   --os-padding-axis: 0;
 }
 
-.fullscreenQueueTarget,
-.fullscreenRecommendationsTarget {
-  position: absolute;
-  inset: 0;
-  min-block-size: 0;
-  overflow: hidden;
-}
-
 :is(.fullscreenQueueTarget, .fullscreenRecommendationsTarget) :deep(.phonePanelHost),
 :is(.fullscreenQueueTarget, .fullscreenRecommendationsTarget) :deep(.panelContent) {
   block-size: 100%;
-}
-
-:is(.fullscreenQueueTarget, .fullscreenRecommendationsTarget) :deep(.os-scrollbar-vertical) {
-  --os-padding-axis: 0;
-}
-
-.fullscreenPlaylistTarget {
-  position: absolute;
-  inset: 0;
-  min-block-size: 0;
-  overflow: hidden;
 }
 
 .fullscreenPlaylistTarget :deep(.watchVideoPlaylist) {

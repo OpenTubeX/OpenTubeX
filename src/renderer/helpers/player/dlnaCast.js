@@ -209,10 +209,4 @@ export function retainIosMediaSources(getSources) {
 
 export const dlnaCast = process.env.IS_CAPACITOR
   ? createMobileDlnaCast(mobileDlna)
-  : {
-      discover: () => window.ftElectron.dlna.discover(),
-      start: payload => window.ftElectron.dlna.start(payload),
-      stop: castId => window.ftElectron.dlna.stop(castId),
-      hasFailed: castId => window.ftElectron.dlna.hasFailed(castId),
-      recover: (castId, payload) => window.ftElectron.dlna.recover(castId, payload)
-    }
+  : process.env.IS_ELECTRON ? window.ftElectron.dlna : null

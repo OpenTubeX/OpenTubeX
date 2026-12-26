@@ -77,9 +77,7 @@ export function useControlsContainerClicks({
     }
 
     const interactiveTarget = event.target.closest(
-      '.playerFullscreenTitleOverlay, .fullscreenActions, .fullscreenMetadataOverlay, ' +
-      '.fullscreenTranscriptOverlay, .fullscreenSponsorBlockOverlay, .fullscreenLiveChatOverlay, ' +
-      '.fullscreenCommentsOverlay, .fullscreenPlaylistOverlay, .fullscreenQueueOverlay, .fullscreenRecommendationsOverlay, .chapterOverlay, .shortsTopControls, ' +
+      '.playerFullscreenTitleOverlay, .fullscreenActions, .dockedPanelOverlay, .chapterOverlay, .shortsTopControls, ' +
       '.shaka-controls-button-panel, .shaka-settings-menu, .shaka-context-menu'
     )
     if (!interactiveTarget && isMobilePlayer()) {

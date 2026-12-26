@@ -244,6 +244,12 @@
   .scrollMiniVolumeSlot {
     order: 1;
   }
+
+  .scrollMiniPlayPause {
+    --scroll-mini-play-size: 42px;
+
+    font-size: 18px;
+  }
 }
 
 /* A video title above the buttons, which fades with them. */
@@ -264,7 +270,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   pointer-events: none;
-  opacity: 1;
   transition: opacity var(--motion-fast-effects);
   z-index: 4;
 }
@@ -303,27 +308,8 @@
   background-color: var(--scroll-mini-surface-pressed);
 }
 
-/* Portrait videos shrink the player to about 135px wide. */
-@container (inline-size < 200px) {
-  .scrollMiniPlayPause,
-  .scrollMiniSkip {
-    --scroll-mini-play-size: 42px;
-    --scroll-mini-skip-size: 28px;
-    --scroll-mini-skip-gap: 4px;
-  }
-
-  .scrollMiniPlayPause {
-    font-size: 18px;
-  }
-
-  .scrollMiniSkip {
-    font-size: 12px;
-  }
-}
-
 .scrollMiniDragHandle,
 .scrollMiniResizeHandle {
-  opacity: 1;
   transition: opacity var(--motion-fast-effects);
 }
 
@@ -447,7 +433,6 @@
   inset: 0 auto auto 0;
   display: flex;
   align-items: center;
-  gap: 0;
   box-sizing: border-box;
   min-block-size: 28px;
   padding-inline: 7px;
@@ -509,6 +494,14 @@
   z-index: 3;
 
   --scroll-mini-resize-handle-color: rgb(255 255 255 / 70%);
+
+  background: linear-gradient(
+    var(--scroll-mini-resize-handle-direction),
+    transparent calc(50% - 1px),
+    var(--scroll-mini-resize-handle-color) calc(50% - 1px),
+    var(--scroll-mini-resize-handle-color) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
 }
 
 .scrollMiniResizeHandle-onLightBg {
@@ -516,58 +509,38 @@
 }
 
 .scrollMiniResizeHandle-bottom-left {
+  --scroll-mini-resize-handle-direction: to top right;
+
   left: 0;
   bottom: 0;
   cursor: nesw-resize;
-  background: linear-gradient(
-    to top right,
-    transparent calc(50% - 1px),
-    var(--scroll-mini-resize-handle-color) calc(50% - 1px),
-    var(--scroll-mini-resize-handle-color) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
   background-position: bottom left;
 }
 
 .scrollMiniResizeHandle-bottom-right {
+  --scroll-mini-resize-handle-direction: to top left;
+
   right: 0;
   bottom: 0;
   cursor: nwse-resize;
-  background: linear-gradient(
-    to top left,
-    transparent calc(50% - 1px),
-    var(--scroll-mini-resize-handle-color) calc(50% - 1px),
-    var(--scroll-mini-resize-handle-color) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
   background-position: bottom right;
 }
 
 .scrollMiniResizeHandle-top-left {
+  --scroll-mini-resize-handle-direction: to bottom right;
+
   left: 0;
   top: 0;
   cursor: nwse-resize;
-  background: linear-gradient(
-    to bottom right,
-    transparent calc(50% - 1px),
-    var(--scroll-mini-resize-handle-color) calc(50% - 1px),
-    var(--scroll-mini-resize-handle-color) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
   background-position: top left;
 }
 
 .scrollMiniResizeHandle-top-right {
+  --scroll-mini-resize-handle-direction: to bottom left;
+
   right: 0;
   top: 0;
   cursor: nesw-resize;
-  background: linear-gradient(
-    to bottom left,
-    transparent calc(50% - 1px),
-    var(--scroll-mini-resize-handle-color) calc(50% - 1px),
-    var(--scroll-mini-resize-handle-color) calc(50% + 1px),
-    transparent calc(50% + 1px)
-  );
   background-position: top right;
 }
 

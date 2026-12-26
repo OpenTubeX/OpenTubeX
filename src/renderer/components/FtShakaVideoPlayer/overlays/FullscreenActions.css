@@ -104,8 +104,7 @@
   transition: none !important;
 }
 
-.ftVideoPlayer:fullscreen .fullscreenActions,
-.ftVideoPlayer.fullWindow .fullscreenActions {
+.ftVideoPlayer:is(:fullscreen, .fullWindow) .fullscreenActions {
   display: flex;
 }
 
@@ -128,10 +127,7 @@
   opacity: 0 !important;
 }
 
-.ftVideoPlayer:fullscreen[data-shaka-controls-shown='true'] .fullscreenActions,
-.ftVideoPlayer.fullWindow[data-shaka-controls-shown='true'] .fullscreenActions,
-.ftVideoPlayer.shortsPlayer:fullscreen .fullscreenActions,
-.ftVideoPlayer.shortsPlayer.fullWindow .fullscreenActions {
+.ftVideoPlayer:is(:fullscreen, .fullWindow):is([data-shaka-controls-shown='true'], .shortsPlayer) .fullscreenActions {
   opacity: 1;
   pointer-events: auto;
 }

@@ -570,5 +570,3 @@ export function usePlayerUiConfiguration({
 
   return { controlsBuilt, configureUI, configurePlayerControls }
 }
-
-/** @typedef {ReturnType<typeof usePlayerUiConfiguration>} PlayerUiConfiguration */

@@ -72,7 +72,7 @@
           viewBox="0 -960 960 960"
           aria-hidden="true"
         >
-          <path :d="shortsCaptionsEnabled ? closedCaptionsFilledIcon : closedCaptionsOutlinedIcon" />
+          <path :d="shortsCaptionsEnabled ? closedCaptionsFilledIcon : CLOSED_CAPTIONS_OUTLINED" />
         </svg>
         <span
           class="shortsCaptionsControlSlash"
@@ -141,8 +141,6 @@ const {
 } = props.shortsControls
 
 const replayIcon = shaka.ui.Enums.MaterialDesignSVGIcons.REPLAY
-
-const closedCaptionsOutlinedIcon = CLOSED_CAPTIONS_OUTLINED
 
 const closedCaptionsFilledIcon = shaka.ui.Enums.MaterialDesignSVGIcons.CLOSED_CAPTIONS
 </script>

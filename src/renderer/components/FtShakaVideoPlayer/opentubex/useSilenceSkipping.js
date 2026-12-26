@@ -314,10 +314,8 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
   }
 
   function pauseAnalysis() {
-    if (analysisFrame !== null) {
-      cancelAnimationFrame(analysisFrame)
-      analysisFrame = null
-    }
+    cancelAnimationFrame(analysisFrame)
+    analysisFrame = null
     flushPendingSilence()
     analysisAudio?.pause()
     if (analysisAudioContext?.state === 'running') {
@@ -476,10 +474,8 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
   function destroyAnalysisPipeline() {
     analysisGeneration++
 
-    if (analysisFrame !== null) {
-      cancelAnimationFrame(analysisFrame)
-      analysisFrame = null
-    }
+    cancelAnimationFrame(analysisFrame)
+    analysisFrame = null
 
     analysisListeners?.abort()
     analysisAudio?.pause()
@@ -803,9 +799,7 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
   onBeforeUnmount(() => {
     destroyed = true
     videoListeners.abort()
-    if (skipFrame !== null) {
-      cancelAnimationFrame(skipFrame)
-    }
+    cancelAnimationFrame(skipFrame)
     reset()
   })
 
