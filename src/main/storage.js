@@ -246,11 +246,6 @@ export async function clearStorage(category) {
   return true
 }
 
-export async function compactStorageDatabases() {
-  const results = await baseHandlers.compactAllDatastores()
-  return results.every(result => result.status === 'fulfilled')
-}
-
 /**
  * @param {object} options
  * @param {() => Promise<boolean>} options.factoryReset
@@ -259,6 +254,6 @@ export function setupStorageIpc({ factoryReset }) {
   handleTrusted(IpcChannels.STORAGE_GET_USAGE, () => getStorageUsage(), {})
   // Only the focused window may clear data, after the user confirmed it there.
   handleTrusted(IpcChannels.STORAGE_CLEAR, (_event, category) => clearStorage(category), false, { requireFocus: true })
-  handleTrusted(IpcChannels.STORAGE_COMPACT_DATABASES, () => compactStorageDatabases(), false)
+  handleTrusted(IpcChannels.STORAGE_COMPACT_DATABASES, () => baseHandlers.compactAllDatastores(), false)
   handleTrusted(IpcChannels.STORAGE_FACTORY_RESET, () => factoryReset(), false, { requireFocus: true })
 }

@@ -71,7 +71,6 @@ import { setupTabsIPC } from './tabs/tabIpc'
 import { getStoredSwitchToNewTabs } from './tabs/tabPreferences.js'
 import { clearAllTabSessions, copyTabSessionWithNewIds, loadAllTabSessions } from './tabs/TabSessionStore'
 import { isShareableOpenTubeXRoute, transformOpenTubeXRouteUrl } from '../renderer/helpers/share'
-import { DEFAULT_SEARCH_ENGINES_SETTING } from '../searchEngines'
 import { LiveReminderManager } from './LiveReminderManager'
 import { requestVoiceOverTranslation } from './voiceOverTranslation'
 import { setupVideoMetadataCacheIpc } from './videoMetadataCache'
@@ -2391,9 +2390,6 @@ function runApp() {
   setupDatastoreIpc({
     datastoreRequests,
     onSettingUpserted: applyUpdatedSetting,
-    onSettingDeleted: id => {
-      if (id === 'contextMenuSearchEngines') contextMenu.setSearchEngines(DEFAULT_SEARCH_ENGINES_SETTING)
-    }
   })
 
   // A window's active profile can show its own settings instead of the saved

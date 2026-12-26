@@ -995,12 +995,7 @@ function requestCleanup(action) {
 
 async function compactAndRefresh() {
   try {
-    if (USING_ELECTRON) {
-      await requireCleanupSuccess(window.ftElectron.storage.compactDatabases())
-    } else if (IS_CAPACITOR) {
-      const results = await compactAllDatastores()
-      await requireCleanupSuccess(results.every(result => result.status === 'fulfilled'))
-    }
+    if (SUPPORTS_STORAGE_USAGE) await requireCleanupSuccess(compactAllDatastores())
   } finally {
     await refreshUsage()
   }

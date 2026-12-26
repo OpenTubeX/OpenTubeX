@@ -1758,19 +1758,6 @@ const customActions = {
     normalizeAppFont(value)
   ),
 
-  updateMoveDownloadsToAppHeader: ({ commit }, value) => {
-    const target = settingTarget('moveDownloadsToAppHeader')
-    if (target !== null) return updateProfileSetting(commit, target, 'moveDownloadsToAppHeader', value)
-    return settingWrites.track('moveDownloadsToAppHeader', async () => {
-      await saveSettingEdit(commit, 'moveDownloadsToAppHeader', () => DBSettingHandlers.upsert('moveDownloadsToAppHeader', value))
-      commit('setMoveDownloadsToAppHeader', value)
-      await DBSettingHandlers.delete('moveDownloadsToQuickSettings')
-    }).then(() => true, error => {
-      console.error(error)
-      return false
-    })
-  },
-
   updateMaterialSeedColor: ({ commit, state }, value) => updateOrderedSetting(
     commit, state, 'materialSeedColor', normalizeMaterialSeedColor(value)
   ),

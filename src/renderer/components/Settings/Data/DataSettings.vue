@@ -650,10 +650,10 @@ async function importUnifiedBackup() {
         return
       }
     }
-    const compaction = await compactAllDatastores().catch(() => false)
+    const compacted = await compactAllDatastores().catch(() => false)
     closeBackupImport()
     showToast({ message: t('Settings.Data Settings.Backup imported'), icon: ['fas', 'check'] })
-    if (compaction !== true && (!Array.isArray(compaction) || compaction.some(result => result.status === 'rejected'))) {
+    if (!compacted) {
       showToast({ message: t('Settings.Storage Settings.Cleanup Failed'), icon: ['fas', 'circle-exclamation'] })
     }
   } catch (error) {
