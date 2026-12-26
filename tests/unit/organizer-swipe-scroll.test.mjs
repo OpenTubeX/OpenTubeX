@@ -26,7 +26,7 @@ for (const ending of ['short', 'reverse', 'pointercancel', 'resize', 'commit', '
           closest: () => ({}),
         }
       },
-      openTabsScrollRef: ref(scroll),
+      scrollRef: ref(scroll),
       restoreOverlayScrollTop: (element, top) => { element.scrollTop = top },
       createOrganizerSwipeAnimation: () => ({
         update() {},

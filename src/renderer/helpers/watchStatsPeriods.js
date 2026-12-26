@@ -94,9 +94,11 @@ export function watchStatsPeriod(range, dates, weekStartsOn, now = new Date()) {
   const days = daysBetween(start, today)
   const unit = days <= MAX_DAILY_DAYS ? 'day' : days <= MAX_WEEKLY_DAYS ? 'week' : 'month'
 
+  const todayKey = toDateKey(today)
   const buckets = []
   let bucket = unit === 'day' ? start : unit === 'week' ? startOfWeek(start, weekStartsOn) : new Date(start.getFullYear(), start.getMonth(), 1)
-  while (bucket <= today) {
+  // Compares days, as stepping over a day whose clocks skip midnight leaves the later points at 01:00
+  while (toDateKey(bucket) <= todayKey) {
     buckets.push({ key: toDateKey(bucket), start: bucket })
     bucket = unit === 'month' ? new Date(bucket.getFullYear(), bucket.getMonth() + 1, 1) : addDays(bucket, unit === 'week' ? 7 : 1)
   }

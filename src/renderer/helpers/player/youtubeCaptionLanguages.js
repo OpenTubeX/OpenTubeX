@@ -177,7 +177,6 @@ const YOUTUBE_CAPTION_LANGUAGE_CODE_SET = new Set(YOUTUBE_CAPTION_LANGUAGE_CODES
  * @returns {string}
  */
 export function normalizeYouTubeCaptionLanguageCode(value) {
-  if (value === '') return ''
   if (typeof value !== 'string') return ''
 
   let canonical

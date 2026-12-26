@@ -3,26 +3,20 @@ import test from 'node:test'
 
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
 
-for (const [active, animating] of [[true, false], [false, true]]) {
-  test(`mini-player resize preserves the inline controls with active=${active}, animating=${animating}`, async () => {
-    const player = await runPlayerComposables(['useControlBarWidth'], {
-      scrollMiniPlayerActive: { value: active },
-      scrollMiniPlayerAnimating: { value: animating },
-      scrollMiniPlayerDragStyle: { value: null },
-      ui: { isMobile: () => false },
-      rememberInlinePlayerLayoutHeight() {},
-      repairScrollMiniPlaceholderHeight() {},
-    })
-    player.resized([{ contentBoxSize: [{ inlineSize: 360 }] }])
-    assert.equal(player.onlyUseOverFlowMenu.value, false)
+test('mini-player resize preserves the inline controls', async () => {
+  const player = await runPlayerComposables(['useControlBarWidth'], {
+    scrollMiniPlayerEngaged: { value: true },
+    ui: { isMobile: () => false },
+    rememberInlinePlayerLayoutHeight() {},
+    repairScrollMiniPlaceholderHeight() {},
   })
-}
+  player.resized([{ contentBoxSize: [{ inlineSize: 360 }] }])
+  assert.equal(player.onlyUseOverFlowMenu.value, false)
+})
 
 test('a settled inline player still adapts its controls to the actual width', async () => {
   const { onlyUseOverFlowMenu, resized } = await runPlayerComposables(['useControlBarWidth'], {
-    scrollMiniPlayerActive: { value: false },
-    scrollMiniPlayerAnimating: { value: false },
-    scrollMiniPlayerDragStyle: { value: null },
+    scrollMiniPlayerEngaged: { value: false },
     ui: { isMobile: () => false },
     rememberInlinePlayerLayoutHeight() {},
     repairScrollMiniPlaceholderHeight() {},
@@ -36,27 +30,25 @@ test('a settled inline player still adapts its controls to the actual width', as
 test('swipe previews defer hidden control layout until the inline player settles', async () => {
   let frames = 0
   let layouts = 0
-  const scrollMiniPlayerDragStyle = { value: {} }
+  const scrollMiniPlayerEngaged = { value: true }
   // A rendered control panel
   const panel = { getClientRects: () => [{}] }
   let queued
   const { scheduleControlPanelLayout: schedule } = await runPlayerComposables(['useAdaptiveControlPanelLayout'], {
     isActiveTab: { value: true },
-    scrollMiniPlayerActive: { value: false },
-    scrollMiniPlayerAnimating: { value: false },
-    scrollMiniPlayerDragStyle,
+    scrollMiniPlayerEngaged,
     requestAnimationFrame(callback) { frames++; queued = callback; return frames },
     cancelAnimationFrame() {},
     updateControlPanelLayout() { layouts++ },
   })
   schedule(panel)
   assert.equal(frames, 0, 'a held swipe does not schedule control measurements')
-  scrollMiniPlayerDragStyle.value = null
+  scrollMiniPlayerEngaged.value = false
   schedule(panel)
-  scrollMiniPlayerDragStyle.value = {}
+  scrollMiniPlayerEngaged.value = true
   queued()
   assert.equal(layouts, 0, 'a new swipe cancels work queued before it began')
-  scrollMiniPlayerDragStyle.value = null
+  scrollMiniPlayerEngaged.value = false
   schedule(panel)
   queued()
   assert.equal(layouts, 1, 'settled inline controls can be measured again')

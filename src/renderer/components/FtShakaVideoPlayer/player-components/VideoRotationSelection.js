@@ -2,9 +2,9 @@ import shaka from 'shaka-player'
 import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
-import { PlayerIcons } from '../../../../constants'
 import { VIDEO_ROTATIONS } from '../../../helpers/player/videoRotation'
 import { drawMappedIcon } from './mappedIcon'
+import { createCheckmarkIcon } from './overflowMenu'
 
 /** @type {Record<number, () => string>} */
 export const ROTATION_LABELS = {
@@ -23,12 +23,11 @@ export class VideoRotationSelection extends shaka.ui.SettingsMenu {
    * @param {{
    *   value: import('vue').ComputedRef<number>,
    *   updateValue: (value: number) => void,
-   *   events: EventTarget,
    * }} options
    * @param {HTMLElement} parent
    * @param {shaka.ui.Controls} controls
    */
-  constructor({ value, updateValue, events }, parent, controls) {
+  constructor({ value, updateValue }, parent, controls) {
     super(parent, controls)
 
     /** @private Follows the selected icon pack */
@@ -40,13 +39,8 @@ export class VideoRotationSelection extends shaka.ui.SettingsMenu {
     /** @private */
     this.rotation_ = value
 
-    /** @type {SVGElement} */
-    const checkmarkIcon = new shaka.ui.Icon(null, PlayerIcons.DONE_FILLED).getSvgElement()
-    checkmarkIcon.classList.add('shaka-chosen-item')
-    checkmarkIcon.ariaHidden = 'true'
-
     /** @private */
-    this.checkmarkIcon_ = checkmarkIcon
+    this.checkmarkIcon_ = createCheckmarkIcon()
 
     /** @private @type {Map<number, HTMLButtonElement>} */
     this.optionButtons_ = new Map()
@@ -61,16 +55,12 @@ export class VideoRotationSelection extends shaka.ui.SettingsMenu {
       this.optionButtons_.set(rotation, button)
     }
 
-    this.eventManager.listen(events, 'localeChanged', () => {
-      this.updateLocalisedStrings_()
-    })
-
     /** @private */
     this.stopValueWatch_ = watch(this.rotation_, () => {
       this.updateSelection_()
     })
 
-    this.updateLocalisedStrings_()
+    this.updateLocalizedStrings()
   }
 
   release() {
@@ -84,8 +74,8 @@ export class VideoRotationSelection extends shaka.ui.SettingsMenu {
     this.button.classList.toggle('shaka-hidden', this.isSubMenuOpened)
   }
 
-  /** @private */
-  updateLocalisedStrings_() {
+  /** @override */
+  updateLocalizedStrings() {
     const label = i18n.global.t('Video.Player.Rotate Video.Rotate Video')
 
     this.button.ariaLabel = label

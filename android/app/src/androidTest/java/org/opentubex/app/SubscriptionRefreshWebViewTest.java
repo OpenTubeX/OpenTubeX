@@ -64,15 +64,15 @@ public class SubscriptionRefreshWebViewTest {
                 onMain(() -> state.finish("stale"));
                 assertVisibility(view.get(), "visible");
                 onMain(() -> state.finish("refresh"));
-                assertVisibility(view.get(), "hidden");
+                awaitVisibility(view.get(), "hidden");
 
                 // A refresh started while already hidden must reactivate it too.
                 onMain(() -> state.begin("next", "Refreshing", "Cancel"));
-                assertVisibility(view.get(), "visible");
+                awaitVisibility(view.get(), "visible");
                 onMain(() -> state.finish("next"));
-                assertVisibility(view.get(), "hidden");
+                awaitVisibility(view.get(), "hidden");
                 onMain(() -> view.get().onWindowVisibilityChanged(View.VISIBLE));
-                assertVisibility(view.get(), "visible");
+                awaitVisibility(view.get(), "visible");
             } finally {
                 onMain(() -> {
                     if (display.get() != null) display.get().close();
@@ -81,6 +81,11 @@ public class SubscriptionRefreshWebViewTest {
                 });
             }
         }
+    }
+
+    /** WebView passes a changed visibility on to the page in a later task. */
+    private static void awaitVisibility(WebView view, String expected) throws Exception {
+        WebViewTestHelper.await(view, "document.visibilityState === '" + expected + "'");
     }
 
     private static void assertVisibility(WebView view, String expected) throws Exception {

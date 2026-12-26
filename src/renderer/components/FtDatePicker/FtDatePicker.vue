@@ -344,7 +344,7 @@ const months = computed(() => {
 
 // Keys compare in calendar order as strings.
 const minKey = computed(() => props.min || '1900-01-01')
-const maxKey = computed(() => props.max || '2100-12-31')
+const maxKey = computed(() => props.max || '2099-12-31')
 
 /** @param {string} key */
 function isOutOfRange(key) {

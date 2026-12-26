@@ -20,28 +20,16 @@
         :key="action"
       >
         <button
-          v-if="action === 'queue'"
+          v-if="action in DOCK_ICONS"
           type="button"
-          class="fullscreenAction fullscreenQueueToggle"
-          :class="{ open: dockedPanels.queue.shown }"
-          :aria-label="$t('Video.Queue')"
-          :title="$t('Video.Queue')"
-          :aria-expanded="String(dockedPanels.queue.shown)"
-          @click="toggleDockedPanel('queue')"
+          class="fullscreenAction"
+          :class="[`${DOCKED_PANELS[action].className}Toggle`, { open: dockedPanels[action].shown }]"
+          :aria-label="getDockLabel(action)"
+          :title="getDockLabel(action)"
+          :aria-expanded="String(dockedPanels[action].shown)"
+          @click="toggleDock(action)"
         >
-          <FtIcon :icon="['fas', 'queue']" />
-        </button>
-        <button
-          v-else-if="action === 'recommendations'"
-          type="button"
-          class="fullscreenAction fullscreenRecommendationsToggle"
-          :class="{ open: dockedPanels.recommendations.shown }"
-          :aria-label="$t('Settings.Fullscreen Actions.Recommended Videos')"
-          :title="$t('Settings.Fullscreen Actions.Recommended Videos')"
-          :aria-expanded="String(dockedPanels.recommendations.shown)"
-          @click="toggleDockedPanel('recommendations')"
-        >
-          <FtIcon :icon="['fas', 'circle-play']" />
+          <FtIcon :icon="DOCK_ICONS[action]" />
         </button>
         <button
           v-else-if="action === 'download'"
@@ -52,74 +40,6 @@
           @click="openDownload"
         >
           <FtIcon :icon="['fas', 'download']" />
-        </button>
-        <button
-          v-else-if="action === 'playlist'"
-          type="button"
-          class="fullscreenAction fullscreenPlaylistToggle"
-          :class="{ open: dockedPanels.playlist.shown }"
-          :aria-label="$t('Playlist.Playlist')"
-          :title="$t('Playlist.Playlist')"
-          :aria-expanded="String(dockedPanels.playlist.shown)"
-          @click="shortsPhonePanels ? requestShortsPhonePanel('playlist') : toggleDockedPanel('playlist')"
-        >
-          <FtIcon :icon="['fas', 'list']" />
-        </button>
-        <button
-          v-else-if="action === 'liveChat'"
-          type="button"
-          class="fullscreenAction fullscreenLiveChatToggle"
-          :class="{ open: dockedPanels.liveChat.shown }"
-          :aria-label="$t('Video.Live Chat')"
-          :title="$t('Video.Live Chat')"
-          :aria-expanded="String(dockedPanels.liveChat.shown)"
-          @click="shortsPhonePanels ? requestShortsPhonePanel('chat') : toggleDockedPanel('liveChat')"
-        >
-          <FtIcon :icon="['fas', 'message']" />
-        </button>
-        <button
-          v-else-if="action === 'comments'"
-          type="button"
-          class="fullscreenAction fullscreenCommentsToggle"
-          :class="{ open: dockedPanels.comments.shown }"
-          :aria-label="$t('Comments.Comments')"
-          :title="$t('Comments.Comments')"
-          :aria-expanded="String(dockedPanels.comments.shown)"
-          @click="shortsPhonePanels ? requestShortsPhonePanel('comments') : toggleDockedPanel('comments')"
-        >
-          <FtIcon :icon="['fas', 'comment']" />
-        </button>
-        <button
-          v-else-if="action === 'sponsorBlock'"
-          type="button"
-          class="fullscreenAction fullscreenSponsorBlockToggle"
-          :class="{ open: dockedPanels.sponsorBlock.shown }"
-          :aria-label="dockedPanels.sponsorBlock.shown
-            ? $t('Video.Player.SponsorBlock.CloseInfoPanel')
-            : $t('Video.Player.SponsorBlock.OpenInfoPanel')"
-          :title="dockedPanels.sponsorBlock.shown
-            ? $t('Video.Player.SponsorBlock.CloseInfoPanel')
-            : $t('Video.Player.SponsorBlock.OpenInfoPanel')"
-          :aria-expanded="String(dockedPanels.sponsorBlock.shown)"
-          @click="toggleFullscreenSponsorBlock"
-        >
-          <FtIcon :icon="['fas', 'shield-halved']" />
-        </button>
-        <button
-          v-else-if="action === 'transcript'"
-          type="button"
-          class="fullscreenAction fullscreenTranscriptToggle"
-          :class="{ open: dockedPanels.transcript.shown }"
-          :aria-label="dockedPanels.transcript.shown
-            ? $t('Video.Transcript.Hide')
-            : $t('Video.Transcript.Show')"
-          :title="dockedPanels.transcript.shown
-            ? $t('Video.Transcript.Hide')
-            : $t('Video.Transcript.Show')"
-          :aria-expanded="String(dockedPanels.transcript.shown)"
-          @click="toggleFullscreenTranscript"
-        >
-          <FtIcon :icon="['fas', 'file-lines']" />
         </button>
         <FtShareButton
           v-else-if="action === 'share'"
@@ -164,6 +84,8 @@
 </template>
 
 <script setup>
+import { useI18n } from 'vue-i18n'
+import { DOCKED_PANELS } from '../opentubex/dockedPanels'
 import FtShareButton from '../../FtShareButton/FtShareButton.vue'
 import FtIconButton from '../../FtIconButton/FtIconButton.vue'
 import FtAddToPlaylistDropdown from '../../FtAddToPlaylistDropdown/FtAddToPlaylistDropdown.vue'
@@ -232,6 +154,36 @@ const { actionDockFocused } = props.playerInterface
 const { requestShortsPhonePanel } = props.shortsControls
 
 const { toggleFullscreenSponsorBlock } = props.sponsorBlock
+
+const { t } = useI18n()
+
+const DOCK_ICONS = {
+  queue: ['fas', 'queue'],
+  recommendations: ['fas', 'circle-play'],
+  playlist: ['fas', 'list'],
+  liveChat: ['fas', 'message'],
+  comments: ['fas', 'comment'],
+  sponsorBlock: ['fas', 'shield-halved'],
+  transcript: ['fas', 'file-lines'],
+}
+// What the phone layout of Shorts opens instead of a dock
+const PHONE_PANELS = { playlist: 'playlist', liveChat: 'chat', comments: 'comments' }
+
+/** @param {string} panel */
+function getDockLabel(panel) {
+  const { shown } = dockedPanels[panel]
+  if (panel === 'sponsorBlock') return shown ? t('Video.Player.SponsorBlock.CloseInfoPanel') : t('Video.Player.SponsorBlock.OpenInfoPanel')
+  if (panel === 'transcript') return shown ? t('Video.Transcript.Hide') : t('Video.Transcript.Show')
+  return DOCKED_PANELS[panel].title(t)
+}
+
+/** @param {string} panel */
+function toggleDock(panel) {
+  if (panel === 'sponsorBlock') toggleFullscreenSponsorBlock()
+  else if (panel === 'transcript') toggleFullscreenTranscript()
+  else if (props.shortsPhonePanels && panel in PHONE_PANELS) requestShortsPhonePanel(PHONE_PANELS[panel])
+  else toggleDockedPanel(panel)
+}
 </script>
 
 <style scoped src="./FullscreenActions.css" />

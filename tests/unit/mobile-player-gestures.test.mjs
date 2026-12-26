@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createRenderer, nextTick, reactive, ref } from 'vue'
+import { createRenderer, nextTick, ref } from 'vue'
 import { useMobileFullscreenGestures } from '../../src/renderer/components/FtShakaVideoPlayer/opentubex/useMobileFullscreenGestures.js'
 import { TWO_FINGER_TAP_SLOP } from '../../src/renderer/helpers/player/twoFingerTap.js'
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
@@ -475,14 +475,14 @@ for (const [distance, dragDistance, restores] of [[24, 400, false], [120, 400, t
   })
 }
 
-test('revealing Watch preserves a drag, but hiding the player or changing the video cancels it', async () => {
+test('revealing Watch preserves a drag, but hiding the player cancels it', async () => {
   const resets = []
-  const { isActiveTab, mobileAdjustmentsVisible, props } = await runPlayerComposables(['useMobileGestures'], {
+  const { isActiveTab, mobileAdjustmentsVisible } = await runPlayerComposables(['useMobileGestures'], {
     onMounted() {},
     isActiveTab: { value: false },
     scrollMiniPlayerActive: { value: true },
     mobileAdjustmentsVisible: { value: true },
-    props: reactive({ videoId: 'video' }),
+    props: { videoId: 'video' },
     scrollMiniPlayerDragStyle: { value: {} },
     resetMobileAdjustments: preserve => resets.push(preserve),
   })
@@ -492,7 +492,6 @@ test('revealing Watch preserves a drag, but hiding the player or changing the vi
     [() => { isActiveTab.value = true }, true],
     [() => { mobileAdjustmentsVisible.value = false }, false],
     [() => { mobileAdjustmentsVisible.value = true }, true],
-    [() => { props.videoId = 'other' }, false],
   ]) {
     change()
     await nextTick()

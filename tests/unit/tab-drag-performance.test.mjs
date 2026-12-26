@@ -65,6 +65,7 @@ async function createDragHarness({ vertical = false, rtl = false, count = 100, p
       dropZoneRef: { value: container },
       buildStripItems: items => items,
       setTabSelection() {},
+      reportTabBarScroll() {},
       // The harness's tabs lay out where they are drawn.
       getLayoutRect: element => element.getBoundingClientRect(),
       getComputedStyle: () => ({ direction: rtl ? 'rtl' : 'ltr' }),

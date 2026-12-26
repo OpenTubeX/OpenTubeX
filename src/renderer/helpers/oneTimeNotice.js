@@ -1,3 +1,5 @@
+import { withLock } from './locks.js'
+
 /**
  * Marks a one-time notice as handled on this device.
  * @param {string} storageKey
@@ -26,13 +28,7 @@ export async function showNoticeOnce(storageKey, showNotice) {
     return new Promise(resolve => showNotice(resolve))
   }
   try {
-    if (navigator.locks) {
-      await navigator.locks.request(storageKey, { ifAvailable: true }, lock => {
-        if (lock) return show()
-      })
-    } else {
-      await show()
-    }
+    await withLock(storageKey, show, { ifAvailable: true })
   } catch (error) {
     console.error(`Failed to show ${storageKey}`, error)
   }

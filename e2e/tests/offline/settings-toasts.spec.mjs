@@ -368,18 +368,19 @@ test.describe('settings', () => {
       .filter({ hasText: 'Pop-up message position' })
       .locator('.select-text'), 'top-left')
     await page.evaluate(() => {
-      window.ftElectron.showToastOnAllTabs('Earlier tablet toast', 10000)
+      window.ftElectron.showToastOnAllTabs('Earlier tablet toast', 60000)
+      window.ftElectron.showToastOnAllTabs('Later tablet toast', 60000)
     })
-    await toastPositionRow.getByRole('button', { name: 'Show a test message' }).click()
 
-    const toast = page.locator('.toast', { hasText: 'Show a test message' })
+    const toast = page.locator('.toast', { hasText: 'Later tablet toast' })
     const earlierToast = page.locator('.toast', { hasText: 'Earlier tablet toast' })
     await expect(toast).toBeVisible()
     await expect(earlierToast).toBeVisible()
     await expect(toast).toHaveCSS('transform', 'none')
-    await waitForToastsToSettle(page)
 
     async function expectHeaderClearance() {
+      // Resizing the window slides the stack to its new place
+      await waitForToastsToSettle(page)
       const [toastBounds, earlierToastBounds, headerBounds] = await Promise.all([
         toast.boundingBox(),
         earlierToast.boundingBox(),

@@ -1,36 +1,10 @@
 <template>
-  <div
-    ref="panelRef"
-    tabindex="-1"
-  >
-    <!-- Stays mounted so that screen readers announce the banner when it appears -->
-    <div
-      class="errorStatus"
-      role="status"
-    >
-      <div
-        v-if="isBannerShown"
-        ref="bannerRef"
-        class="errorBanner"
-      >
-        <FtIcon
-          class="errorBannerIcon"
-          :icon="['fas', 'triangle-exclamation']"
-          aria-hidden="true"
-        />
-        <p class="errorBannerText">
-          {{ t('Subscriptions.Platforms.Refresh Errors', { count: failedChannels.length }, failedChannels.length) }}
-        </p>
-        <FtIconButton
-          :title="t('Close')"
-          :icon="['fas', 'xmark']"
-          theme="base-no-default"
-          :size="16"
-          :padding="6"
-          @click="errorDismissed = true"
-        />
-      </div>
-    </div>
+  <div tabindex="-1">
+    <RefreshErrorBanner
+      :message="t('Subscriptions.Platforms.Refresh Errors', { count: failedChannels.length }, failedChannels.length)"
+      :shown="isBannerShown"
+      @dismiss="errorDismissed = true"
+    />
     <FtSkeletonGrid v-if="isLoading && !hasItems" />
     <!-- Generic, as the tabbed view shows it for each kind of item -->
     <FtStatusMessage
@@ -62,7 +36,7 @@
           :layout="layout"
           :avatar="avatars.get(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))"
           :seen-actions="section.id !== 'clips'"
-          :seen-marks="platformSeenMarks"
+          :set-seen="setPlatformItemsSeen"
           :blocked="isFeedItemBlurred(item)"
         />
       </FtAutoGrid>
@@ -71,15 +45,14 @@
 </template>
 
 <script setup>
-import { computed, onActivated, ref, useTemplateRef, watch } from 'vue'
+import { computed, onActivated, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { FtIcon } from '@opentubex/icons'
 
 import FtAutoGrid from '../FtAutoGrid/FtAutoGrid.vue'
-import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtLazyListFeedItem from '../FtListFeedItem/FtLazyListFeedItem.vue'
 import FtSkeletonGrid from '../FtSkeletonGrid/FtSkeletonGrid.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
+import RefreshErrorBanner from '../RefreshErrorBanner/RefreshErrorBanner.vue'
 
 import { useListType } from '../../composables/useListType'
 import { useFeedFirstScreenItemCount } from '../FtListFeedItem/feedFirstScreen'
@@ -97,9 +70,9 @@ import {
   platformFeedFailedChannels,
   platformFeedLastRefresh,
   platformFeedLoading,
-  platformSeenMarks,
   refreshPlatformFeed,
-  refreshPlatformFeedIfNeeded
+  refreshPlatformFeedIfNeeded,
+  setPlatformItemsSeen
 } from '../../helpers/platformFeed'
 import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
@@ -161,8 +134,6 @@ const failedChannels = computed(() => {
   const keys = new Set(channels.value.map(getPlatformChannelKey))
   return platformFeedFailedChannels.value.filter(key => keys.has(key))
 })
-const panelRef = useTemplateRef('panelRef')
-const bannerRef = useTemplateRef('bannerRef')
 const errorDismissed = ref(false)
 const isBannerShown = computed(() => !isLoading.value && failedChannels.value.length > 0 && !errorDismissed.value)
 
@@ -170,13 +141,6 @@ const isBannerShown = computed(() => !isLoading.value && failedChannels.value.le
 watch(platformFeedFailedChannels, (value, previous) => {
   const before = new Set(previous)
   if (value.length !== before.size || value.some(key => !before.has(key))) errorDismissed.value = false
-})
-
-// Runs before the banner unmounts, so a focused close button doesn't take the focus with it
-watch(isBannerShown, shown => {
-  if (!shown && bannerRef.value?.contains(document.activeElement)) {
-    panelRef.value?.focus({ preventScroll: true })
-  }
 })
 
 // Full width is a single-column grid, so its items render as grid cards.

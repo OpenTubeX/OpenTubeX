@@ -355,10 +355,12 @@ export const generateRandomUniqueId = crypto.randomUUID
 
 /**
  * @param {any} videoData
+ * @param {number} [timeAdded] shared by videos that are added together, as
+ *   sorting by the date added would otherwise reorder them
  */
-export function processToBeAddedPlaylistVideo(videoData) {
+export function processToBeAddedPlaylistVideo(videoData, timeAdded = Date.now()) {
   if (videoData.timeAdded == null) {
-    videoData.timeAdded = Date.now()
+    videoData.timeAdded = timeAdded
   }
 
   if (videoData.playlistItemId == null) {

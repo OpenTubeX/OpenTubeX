@@ -18,13 +18,11 @@ export const SYNC_SETTING_LABELS = {
   autoLoadComments: 'Settings.General Settings.Auto Load Comments.Label',
   autoplayCommentAnimations: 'Settings.General Settings.Autoplay Comment Animations.Label',
   autoOpenChapters: 'Settings.Player Settings.Automatically Open Chapters',
-  autoPictureInPictureTriggers: 'Settings.Player Settings.Auto Picture in Picture.Auto Picture in Picture',
   pictureInPictureButtons: 'Settings.Player Settings.Picture in Picture Buttons.Picture in Picture Buttons',
   autoUpdateChannelAudioTracks: 'Settings.Channel Settings.Auto Save Audio Track',
   autoUpdateChannelPlaybackSpeeds: 'Settings.Channel Settings.Auto Save Playback Speed',
   autoUpdateChannelSubtitlesStates: 'Settings.Channel Settings.Auto Save Subtitles State',
   autoUpdateChannelVideoQualities: 'Settings.Channel Settings.Auto Save Video Quality',
-  autoUpdateChannelVolumes: 'Settings.Channel Settings.Auto Save Volume',
   autoplayNextShort: 'Settings.Player Settings.Autoplay Next Short',
   autoplayPlaylists: 'Settings.Player Settings.Autoplay Playlists',
   skipUnavailablePlaylistVideos: 'Settings.Player Settings.Skip Unavailable Playlist Videos',
@@ -56,10 +54,6 @@ export const SYNC_SETTING_LABELS = {
   channelVideoQualities: [
     'Settings.Channel Settings.Saved Channels',
     'Settings.Channel Settings.Video Quality'
-  ],
-  channelVolumes: [
-    'Settings.Channel Settings.Saved Channels',
-    'Settings.Channel Settings.Volume'
   ],
   channelsHidden: 'Settings.Distraction Free Settings.Hide Channels',
   videosHidden: 'Settings.Distraction Free Settings.Hide Videos',
@@ -97,14 +91,11 @@ export const SYNC_SETTING_LABELS = {
   defaultSkipInterval: 'Settings.Player Settings.Fast-Forward / Rewind Interval',
   defaultVideoFormat: 'Settings.Player Settings.Default Media Format.Default Media Format',
   defaultViewingMode: 'Settings.Player Settings.Default Viewing Mode.Default Viewing Mode',
-  defaultVolume: 'Settings.Player Settings.Default Volume',
   disableAbRepeat: 'Settings.Distraction Free Settings.Disable A-B Repeat',
   disableChannelLinks: 'Settings.Parental Control Settings.Disable Channel Links',
-  displayVideoPlayButton: 'Settings.Player Settings.Display Play Button In Video Player',
   enableCaptionTranslations: 'Settings.Player Settings.Caption Appearance.Auto-select Translated Captions',
   autoTranslatedCaptionLocale: 'Video.Player.Auto-translate',
   secondaryCaptionLocale: 'Video.Player.Secondary Captions',
-  enableClosedAppSubscriptionRefresh: 'Settings.Subscription Settings.Refresh Subscriptions While App Is Closed',
   enableUploadNotifications: 'Settings.Subscription Settings.Notify About New Uploads',
   notificationMode: 'Settings.General Settings.Notifications.Notifications',
   enableCommentTranslations: 'Settings.General Settings.Comment Translation.Enable',
@@ -123,8 +114,6 @@ export const SYNC_SETTING_LABELS = {
   deleteListenedEpisodeDownloads: 'Settings.Download Settings.Remove Listened Episodes',
   deleteWatchedVideoDownloads: 'Settings.Download Settings.Remove Watched Videos',
   enableHomeRecommendations: 'Home Page.Enable recommendations',
-  enableMobileFullscreenSwipe: 'Settings.Player Settings.Swipe Up or Down to Enter or Exit Fullscreen',
-  enablePullToRefresh: 'Settings.General Settings.Swipe to refresh',
   enableRssFeeds: 'Settings.Subscription Settings.Enable RSS Feeds',
   enableScreenshot: 'Settings.Player Settings.Screenshot.Enable',
   enableSearchSuggestions: 'Settings.General Settings.Enable Search Suggestions',
@@ -235,7 +224,6 @@ export const SYNC_SETTING_LABELS = {
   includeSubscriptionCollaborations: 'Settings.Subscription Settings.Show Collaborations From Other Channels',
   internetConnectivityChecks: 'Settings.Privacy Settings.Internet Connectivity Checks',
   keepPlayerVisibleOnScroll: 'Settings.Player Settings.Keep Player Visible When Scrolling',
-  keepPlayingOnNavigation: 'Settings.Player Settings.Keep Playing After Leaving Video',
   keyboardShortcuts: 'KeyboardShortcutPrompt.Keyboard Shortcuts',
   landingPage: 'Settings.General Settings.Default Landing Page',
   listType: 'Settings.General Settings.Video View Type.Video View Type',
@@ -249,9 +237,6 @@ export const SYNC_SETTING_LABELS = {
   meteredNetworkQualityLimit: 'Settings.Player Settings.Quality Limit on Metered Networks.Quality Limit on Metered Networks',
   roamingQualityLimit: 'Settings.Player Settings.Quality Limit While Roaming.Quality Limit While Roaming',
   modalBackdrop: 'Settings.Theme Settings.Modal Backdrop.Modal Backdrop',
-  mobileFullscreenBrightness: 'Settings.Player Settings.Swipe Gestures.Fullscreen Brightness',
-  mobileLeftSwipeAction: 'Settings.Player Settings.Swipe Gestures.Left',
-  mobileRightSwipeAction: 'Settings.Player Settings.Swipe Gestures.Right',
   moveDownloadsToAppHeader: 'Settings.Theme Settings.Move Downloads to App Header',
   moveSettingsToAppHeader: 'Settings.Theme Settings.Move Settings to App Header',
   moveSyncToAppHeader: 'Settings.Sync Settings.Move Sync Now to App Header',
@@ -331,8 +316,6 @@ export const SYNC_SETTING_LABELS = {
   region: 'Settings.General Settings.Region for Trending',
   rememberHistory: 'Settings.Privacy Settings.Remember History',
   rememberSearchHistory: 'Settings.Privacy Settings.Remember Search History',
-  rememberTabNavigationHistory: 'Settings.General Settings.Remember Tab Navigation History',
-  rememberVolume: 'Settings.Player Settings.Remember Volume',
   normalizeLoudness: 'Settings.Player Settings.Normalize Loudness',
   autoSelectDubs: 'Settings.Player Settings.Auto Select Dubs',
   enableTimestampNotes: 'Settings.Player Settings.Timestamp Notes.Enable',
@@ -423,14 +406,12 @@ export const SYNC_SETTING_LABELS = {
   showPerformanceImpactIndicators: 'Settings.Performance Impact.Show Performance Impact',
   showPlaybackRateAdjustedTimestamp: 'Settings.Player Settings.Show Playback Rate Adjusted Timestamp',
   showPlayerControlsWhenPaused: 'Settings.Distraction Free Settings.Show Player Controls',
-  showProgressBarToast: 'Settings.Theme Settings.Show Progress as Notification',
   showScheduledLiveStreamsFirst: 'Settings.Subscription Settings.Show Scheduled Live Streams / Premieres First',
   showSkipSilenceButton: [
     'Settings.Player Settings.Sections.Player Controls',
     'Settings.Player Settings.Skip Silence'
   ],
   showTabIcons: 'Settings.Theme Settings.Show Tab Icons',
-  showTabPreviews: 'Settings.Theme Settings.Show Tab Previews',
   toggleTabPlaybackWithIcon: 'Settings.Theme Settings.Toggle Playback With Tab Icon',
   switchTabsOnMouseRelease: 'Settings.Theme Settings.Switch Tabs on Mouse Release',
   switchTabsWithMouseWheel: 'Settings.Theme Settings.Switch Tabs With Mouse Wheel',
@@ -521,7 +502,6 @@ export const SYNC_SETTING_LABELS = {
   switchToNewTabs: 'Settings.General Settings.Switch to New Tabs',
   systemDarkTheme: 'Settings.Theme Settings.Dark Theme',
   systemLightTheme: 'Settings.Theme Settings.Light Theme',
-  tabBarPosition: 'Settings.Theme Settings.Tab Layout.Tab Layout',
   tabCloseFocus: 'Settings.General Settings.Tab Close Focus.Tab Close Focus',
   thumbnailPreference: 'Settings.General Settings.Thumbnail Preference.Thumbnail Preference',
   thumbnailDataSaverMode: 'Settings.General Settings.Data Saver Thumbnails',
@@ -578,7 +558,6 @@ export const SYNC_SETTING_LABELS = {
   videoPlaybackRateMouseScroll: 'Settings.Player Settings.Scroll Playback Rate Over Video Player',
   videoSkipMouseScroll: 'Settings.Player Settings.Skip by Scrolling Over Video Player',
   videoVolumeInterval: 'Settings.Player Settings.Video Volume Interval',
-  videoVolumeMouseScroll: 'Settings.Player Settings.Scroll Volume Over Video Player',
   visibleSearchSuggestions: 'Settings.Theme Settings.Visible Search Suggestions',
   voiceOverTranslationLanguage: 'Settings.Player Settings.Voice-over Translation.Language',
   voiceOverTranslationOriginalVolume: 'Settings.Player Settings.Voice-over Translation.Original Volume',
@@ -602,10 +581,8 @@ const theme = 'Settings.Theme Settings.'
 const privacy = 'Settings.Privacy Settings.'
 const focus = 'Settings.Distraction Free Settings.'
 
-const baseThemes = {
-  ...Object.fromEntries(BUILTIN_BASE_THEME_VALUES.map((value, index) =>
-    [value, `${theme}Base Theme.${BUILTIN_BASE_THEME_TRANSLATION_KEYS[index]}`])),
-}
+const baseThemes = Object.fromEntries(BUILTIN_BASE_THEME_VALUES.map((value, index) =>
+  [value, `${theme}Base Theme.${BUILTIN_BASE_THEME_TRANSLATION_KEYS[index]}`]))
 
 const qualities = Object.fromEntries(['2160', '1440', '1080', '720', '480', '360', '240', '144'].map(value =>
   [value, `${player}Default Quality.${value === '2160' ? '4k' : `${value}p`}`]))

@@ -4,7 +4,6 @@ import { isPageGestureActive } from '../helpers/pageGestures'
 import { SUBSCRIPTION_REFRESH_CHANNEL_EVENT } from '../helpers/subscriptionRefreshEvents'
 import { useTabContext } from '../tabs/TabContext'
 import store from '../store/index'
-import { FEED_STATUS_SOURCES } from './useSubscriptionFeedStatus'
 import { getSubscriptionsForFeed } from '../helpers/subscription-channels'
 
 // Rebuilding and sorting the whole feed for every channel would be wasteful
@@ -104,7 +103,7 @@ export function useSubscriptionChannelUpdates(tab, onChannelsRefreshed, isLargeF
     timeout = setTimeout(run, Math.max(remaining, 0))
   }
 
-  watch([() => updateVersions[tab], () => store.getters[FEED_STATUS_SOURCES[tab].lastRefresh]], () => {
+  watch([() => updateVersions[tab], () => store.getters.getSubscriptionRefreshTimestamps[tab].last], () => {
     updatePending = true
     schedule()
   })

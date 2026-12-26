@@ -91,6 +91,8 @@ function channelRequests(stopped) {
   const controller = new AbortController()
   return {
     signal: AbortSignal.any([stopped, controller.signal]),
+    /** Lets go of `stopped`, which outlives the channel. */
+    close: () => controller.abort(),
     /**
      * @template T
      * @param {() => Promise<T>} request
@@ -379,11 +381,11 @@ function invidiousApi() {
  * @param {object} api see `localApi`
  * @param {() => Promise<void>} wait
  * @param {AbortSignal} signal
+ * @param {ReturnType<typeof channelRequests>} requests
  * @param {boolean} videosOnly whether to index only its video tabs
  */
-async function indexChannel(channelId, api, wait, signal, videosOnly) {
+async function indexChannel(channelId, api, wait, signal, requests, videosOnly) {
   // `throwIfAborted` drops responses that arrive after the indexer stopped
-  const requests = channelRequests(signal)
   const indexed = await loadIndexedChannel(channelId)
   const channel = await requests.run(() => api.channel(channelId, requests.signal))
   signal.throwIfAborted()
@@ -470,12 +472,15 @@ export function startChannelIndexCrawler(store) {
           await setIndexedChannelCrawled(channelId, true, videosOnly)
           states.set(channelId, { ...states.get(channelId), crawledAt: Date.now(), crawlFailed: true, crawledVideosOnly: videosOnly })
           let failed = false
+          const requests = channelRequests(signal)
           try {
-            await indexChannel(channelId, api, () => pause(REQUEST_PAUSE_MS, signal), signal, videosOnly)
+            await indexChannel(channelId, api, () => pause(REQUEST_PAUSE_MS, signal), signal, requests, videosOnly)
           } catch (error) {
             signal.throwIfAborted()
             console.warn(`Unable to index channel ${channelId}`, error)
             failed = true
+          } finally {
+            requests.close()
           }
           signal.throwIfAborted()
           await setIndexedChannelCrawled(channelId, failed, videosOnly)

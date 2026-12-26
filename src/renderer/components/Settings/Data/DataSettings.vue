@@ -1656,10 +1656,11 @@ async function importExternalPlaylist(playlist, videoKey = video => `${video.vid
   } else {
     const videos = deepCopy(existing.videos)
     const known = new Set(videos.map(videoKey))
+    const now = Date.now()
     for (const video of playlist.videos) {
       const key = videoKey(video)
       if (!known.has(key)) {
-        processToBeAddedPlaylistVideo(video)
+        processToBeAddedPlaylistVideo(video, now)
         videos.push(video)
         known.add(key)
       }
@@ -1994,6 +1995,7 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
     const timeKey = video => JSON.stringify([video.videoId, 'time', video.timeAdded])
     const existingKeys = new Set(shouldAddDuplicateVideos ? playlistVideos.flatMap(video => [itemKey(video), timeKey(video)]) : [])
 
+    const now = Date.now()
     playlistObject.videos.forEach((video) => {
       const videoExists = shouldAddDuplicateVideos
         ? existingKeys.has(video.playlistItemId != null ? itemKey(video) : timeKey(video))
@@ -2001,7 +2003,7 @@ async function importPlaylistDatabase(data, scope = getDataScope()) {
 
       if (!videoExists) {
         // Keep original `timeAdded` value
-        processToBeAddedPlaylistVideo(video)
+        processToBeAddedPlaylistVideo(video, now)
         playlistVideos.push(video)
         if (shouldAddDuplicateVideos) existingKeys.add(itemKey(video)).add(timeKey(video))
         else existingVideoIdSet.add(video.videoId)

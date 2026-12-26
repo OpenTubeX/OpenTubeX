@@ -151,8 +151,9 @@ for (const upwards of [true, false]) {
       stand: { store: first, useOrderedItemReorder: options => { drag = options; return {} } },
     })
     const order = drag.items.value.filter(id => id !== String(movedItem.queueItemId))
-    order.splice(upwards ? 0 : 3, 0, String(movedItem.queueItemId))
-    assert.equal(await drag.updateItems(order), true)
+    const id = String(movedItem.queueItemId)
+    order.splice(upwards ? 0 : 3, 0, id)
+    assert.equal(await drag.updateItems(order, id), true)
     await settle()
     assert.deepEqual(await windows.restored(), upwards ? ['four', 'one', 'three'] : ['three', 'four', 'one'])
   })
