@@ -634,7 +634,7 @@ import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { deArrowThumbnail, getSponsorBlockVideoLabel, loadDeArrowBranding } from '../../helpers/sponsorblock.js'
 import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
-import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock.js'
+import { useRelativeTimeNow } from '../../composables/useRelativeTimeClock.js'
 import { useWatchDate } from '../../composables/useWatchDate.js'
 import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
 import { useListType, useViewType } from '../../composables/useListType'
@@ -796,28 +796,13 @@ const channelId = ref(null)
 const channelCollaborators = ref([])
 const uploadedTime = ref('')
 const uploadedTimeIsRelative = ref(false)
-const relativeTimeNow = useRelativeTimeClock()
-let relativeTimeDataLoadedAt = Date.now()
-let relativeTimeClockAtLoad = relativeTimeNow.value
 const lengthSeconds = ref(0)
 const duration = computed(() => formatDurationAsTimestamp(lengthSeconds.value))
 const published = ref(undefined)
-const displayedUploadedTime = computed(() => {
-  if (uploadedTimeIsRelative.value && published.value) {
-    const clockNow = relativeTimeNow.value
-    if (clockNow === relativeTimeClockAtLoad && uploadedTime.value !== '') {
-      return uploadedTime.value
-    }
-    // Follow later shared clock ticks, including backward clock corrections.
-    const now = clockNow === relativeTimeClockAtLoad
-      ? relativeTimeDataLoadedAt
-      : clockNow
-
-    return getRelativeTimeFromDate(published.value, false, true, now)
-  }
-
-  return uploadedTime.value
-})
+const getRelativeTimeNow = useRelativeTimeNow(() => published.value)
+const displayedUploadedTime = computed(() => uploadedTimeIsRelative.value
+  ? getRelativeTimeFromDate(published.value, false, true, getRelativeTimeNow())
+  : uploadedTime.value)
 const isLive = ref(false)
 const isPremiere = ref(false)
 /** Channels on the AiSList warnlist are labelled instead of being hidden */
@@ -2575,8 +2560,6 @@ function parseVideoData() {
     showCollaboratorsPrompt.value = false
     showSummaryPrompt.value = false
   }
-  relativeTimeDataLoadedAt = Date.now()
-  relativeTimeClockAtLoad = relativeTimeNow.value
   id.value = props.data.videoId
   title.value = props.data.title
 

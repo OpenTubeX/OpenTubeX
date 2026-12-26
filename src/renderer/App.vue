@@ -550,8 +550,7 @@ const hasCustomTitleBar = isElectron && window.ftElectron.customTitleBar
 const hasLinuxWindowControls = hasCustomTitleBar && process.platform === 'linux'
 /** @type {import('vue').Ref<{ left: number, right: number } | null>} */
 const windowControlsInsets = ref(null)
-const tabletTabStripQuery = window.matchMedia('(min-width: 768px)')
-const automaticTabletTabStrip = ref(tabletTabStripQuery.matches)
+const automaticTabletTabStrip = usePhoneLayout('(min-width: 768px)')
 const capacitorLayoutMode = computed(() => store.getters.getCapacitorLayoutMode)
 const capacitorTabletLayout = computed(() => isCapacitor && (
   usesCapacitorTabletLayout(capacitorLayoutMode.value, automaticTabletTabStrip.value)
@@ -559,7 +558,6 @@ const capacitorTabletLayout = computed(() => isCapacitor && (
 const tvLayout = computed(() => store.getters.getTvLayout)
 useRootClass('appTvLayout', tvLayout)
 const showTabletTabStrip = computed(() => capacitorTabletLayout.value && store.getters.getTabsEnabled && !tvLayout.value)
-tabletTabStripQuery.addEventListener('change', handleTabletTabStripChange)
 
 // Always an object, since patching to no style would remove the attribute
 // along with the tab bar width written below.
@@ -574,10 +572,6 @@ const appStyle = computed(() => {
 
   return style
 })
-
-function handleTabletTabStripChange(event) {
-  automaticTabletTabStrip.value = event.matches
-}
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const useWatchSideNavOverlay = computed(() => {
@@ -1370,7 +1364,6 @@ onBeforeUnmount(() => {
   cancelPageSwipe()
   removeShimmerVisibility?.()
   removeInternetConnectivitySettingsListener?.()
-  tabletTabStripQuery.removeEventListener('change', handleTabletTabStripChange)
   releasePageSwipeGesture()
   capacitorTabService?.dispose()
   document.documentElement.classList.remove('hideOutlines', 'touchInput', 'limitTitleLines')
