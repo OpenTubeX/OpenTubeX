@@ -805,7 +805,7 @@ export async function refreshPlatformFeed() {
         try {
           items.push(...await loadChannelItems(platform, channel, signal))
         } catch (error) {
-          if (!signal.aborted) console.error(`Failed to refresh the ${platform.name} channel ${channel.id}`, error)
+          if (!signal.aborted) console.error('Failed to refresh the %s channel %s', platform.name, channel.id, error)
           failed.add(getPlatformChannelKey(channel))
         }
       }, limits)

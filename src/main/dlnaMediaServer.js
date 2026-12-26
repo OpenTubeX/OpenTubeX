@@ -21,7 +21,7 @@ export function createMediaServer(mediaUrl, deviceAddress, token, getHeaders = (
     }
     // The host alone, as media addresses hold signed tokens. Not when the receiver hung up.
     const logFailure = error => {
-      if (!response.destroyed) console.error(`Could not relay DLNA media from ${URL.parse(mediaUrl)?.host}:`, error.message || error.code)
+      if (!response.destroyed) console.error('Could not relay DLNA media from %s:', URL.parse(mediaUrl)?.host, error.message || error.code)
     }
     try {
       const controller = new AbortController()

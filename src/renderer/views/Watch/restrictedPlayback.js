@@ -186,7 +186,7 @@ export const restrictedPlaybackMethods = {
       }
     } catch (error) {
       if (load.isCurrent()) {
-        console.error(`Authenticated yt-dlp playback failed for ${load.videoId}`, error)
+        console.error('Authenticated yt-dlp playback failed for %s', load.videoId, error)
         this.setRestrictedPlaybackError(restrictedPlaybackError)
         this.showTabToast({
           message: appendProxyBlockHint(

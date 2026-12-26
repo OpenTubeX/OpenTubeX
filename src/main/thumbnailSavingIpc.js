@@ -151,7 +151,7 @@ export async function saveClosedAppThumbnails({ channelName, videos }, { thumbna
       await recordThumbnail(videoId, filePath)
     } catch (error) {
       // A later refresh tries again.
-      console.error(`Failed to save the thumbnail of ${videoId} in the background`, error)
+      console.error('Failed to save the thumbnail of %s in the background', videoId, error)
     } finally {
       automaticSaves.delete(videoId)
     }
