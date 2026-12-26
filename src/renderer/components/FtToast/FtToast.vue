@@ -17,6 +17,7 @@
       :offset="toasterOffset"
       :mobile-offset="toasterOffset"
       :style="{ '--width': TOAST_WIDTH, '--stacked-toast-width': stackedToastWidth, '--stack-width': stackWidth }"
+      @mousedown.prevent
       @focusin="expandForFocus"
       @focusout="collapseAfterFocus"
       @mouseleave="keepExpandedForFocus"
@@ -370,13 +371,12 @@ function updateFullscreenTarget() {
 /**
  * Sonner expands the stack only under the pointer, which leaves the toasts
  * behind the second one trimmed and without their message while a keyboard,
- * gamepad or TV remote moves the focus to their buttons. A click or tap focuses
- * a toast too, but must not hold the stack open, and with it every timeout,
- * until something else takes the focus.
+ * gamepad or TV remote moves the focus to their buttons. The toaster prevents
+ * `mousedown`, so that a click or tap does not focus a toast: that would hold the
+ * stack open, and with it every timeout, until something else took the focus.
  * @param {FocusEvent} event
  */
 function expandForFocus(event) {
-  if (!event.target.matches(':focus-visible')) return
   event.currentTarget.dispatchEvent(new MouseEvent('mouseenter'))
 }
 
@@ -394,7 +394,7 @@ function collapseAfterFocus(event) {
  */
 function keepExpandedForFocus(event) {
   const toaster = event.currentTarget
-  if (!toaster.querySelector(':focus-visible')) return
+  if (!toaster.contains(document.activeElement)) return
   queueMicrotask(() => toaster.dispatchEvent(new MouseEvent('mouseenter')))
 }
 
@@ -411,11 +411,12 @@ function trackToasts() {
 }
 
 /**
- * `offsetWidth` rather than a bounding box, so a toast measured mid animation
- * reports its laid out width instead of its scaled one.
+ * Toasts that wait out of sight for a free place don't count. `offsetWidth`
+ * rather than a bounding box, so a toast measured mid animation reports its laid
+ * out width instead of its scaled one.
  */
 function measureStack() {
-  const widths = [...document.querySelectorAll('.toast-holder [data-sonner-toast] .toast')].map(toast => toast.offsetWidth)
+  const widths = [...document.querySelectorAll('.toast-holder [data-sonner-toast][data-visible="true"] .toast')].map(toast => toast.offsetWidth)
 
   stackWidth.value = widths.length > 0 ? `${Math.max(...widths)}px` : null
   stackedToastWidth.value = widths.length > 1 ? `${widths[1]}px` : null

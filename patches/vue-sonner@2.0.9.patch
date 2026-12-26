@@ -1,5 +1,5 @@
 diff --git a/lib/index.js b/lib/index.js
-index cd01bb1f1563571946c1470dfdea9d009655d9cd..9fea666f6e3e3baf84d74cca09bab8dafba11f74 100644
+index cd01bb1f1563571946c1470dfdea9d009655d9cd..c8f0a8467540587344b7b98f504953ee2d795f8a 100644
 --- a/lib/index.js
 +++ b/lib/index.js
 @@ -305,12 +305,12 @@ const TIME_BEFORE_UNMOUNT = 200;
@@ -138,8 +138,8 @@ index cd01bb1f1563571946c1470dfdea9d009655d9cd..9fea666f6e3e3baf84d74cca09bab8da
 +		function removeHeight(toastId) {
 +			heights.value = heights.value.filter((item) => item.toastId !== toastId);
  		}
-+		// OpenTubeX: the height of all toasts once they are fanned out.
-+		const stackHeight = computed(() => heights.value.reduce((total, { height }) => total + height + props.gap, -props.gap));
++		// OpenTubeX: the height of the visible toasts once they are fanned out.
++		const stackHeight = computed(() => heights.value.slice(0, props.visibleToasts).reduce((total, { height }) => total + height + props.gap, -props.gap));
  		return (_ctx, _cache) => {
  			return openBlock(), createElementBlock(Fragment, null, [createCommentVNode(" Remove item from normal navigation flow, only available via hotkey "), createElementVNode("section", {
  				"aria-label": `${_ctx.containerAriaLabel} ${unref(hotkeyLabel)}`,
@@ -269,7 +269,7 @@ index 5e41b595804cc82560fd1cb0b1b56b0a7fe2e883..64dd4d260cd3b419db487c218e91a6fe
 +}
  </script>
 diff --git a/src/packages/Toaster.vue b/src/packages/Toaster.vue
-index 17b20dae0474c466515bd92bde01b26a814bd86f..25eb76cce80f10172308f4527fe44340661e4dad 100644
+index 17b20dae0474c466515bd92bde01b26a814bd86f..36cbdb0ccd645cdc025ce4e9d6a72f0ab6758416 100644
 --- a/src/packages/Toaster.vue
 +++ b/src/packages/Toaster.vue
 @@ -21,6 +21,8 @@
@@ -339,8 +339,8 @@ index 17b20dae0474c466515bd92bde01b26a814bd86f..25eb76cce80f10172308f4527fe44340
 +function removeHeight(toastId: HeightT['toastId']) {
 +  heights.value = heights.value.filter(item => item.toastId !== toastId)
  }
-+// OpenTubeX: the height of all toasts once they are fanned out.
-+const stackHeight = computed(() => heights.value.reduce((total, { height }) => total + height + props.gap, -props.gap))
++// OpenTubeX: the height of the visible toasts once they are fanned out.
++const stackHeight = computed(() => heights.value.slice(0, props.visibleToasts).reduce((total, { height }) => total + height + props.gap, -props.gap))
  </script>
  
  <style>
