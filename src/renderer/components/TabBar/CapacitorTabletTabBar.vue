@@ -348,7 +348,7 @@ let tabsResizeObserver = null
 
 onMounted(() => {
   const content = tabsViewportRef.value?.querySelector('.capacitorTabletTabs')
-  if (!content || typeof ResizeObserver !== 'function') return
+  if (!content) return
 
   tabsResizeObserver = new ResizeObserver(() => {
     cancelDrag()

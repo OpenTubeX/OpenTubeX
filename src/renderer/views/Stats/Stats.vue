@@ -544,7 +544,7 @@ watch([deviceValues, deviceNames, selectedDevice], () => nextTick(updateDeviceSe
 let deviceSegmentsResizeObserver = null
 watch(syncStatsVisible, async visible => {
   deviceSegmentsResizeObserver?.disconnect()
-  if (!visible || typeof ResizeObserver !== 'function') return
+  if (!visible) return
   await nextTick()
   if (!deviceSegments.value || !deviceSegmentTrack.value) return
   deviceSegmentsResizeObserver = new ResizeObserver(entries => {
