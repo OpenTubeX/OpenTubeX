@@ -4,6 +4,9 @@
   dark player overlay, so its colors are mapped to theme variables here.
 */
 .watchVideoChaptersPanel {
+  /* The list is capped at 480px, and this also covers its header. */
+  --sidebar-panel-max-block-size: 540px;
+
   position: relative;
   display: flex;
   flex-direction: column;

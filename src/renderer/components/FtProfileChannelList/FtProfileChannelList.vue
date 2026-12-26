@@ -300,3 +300,4 @@ function handleDeletePromptClick(value) {
 </script>
 
 <style scoped src="./FtProfileChannelList.css" />
+<style scoped src="../profileChannelScroller.css" />

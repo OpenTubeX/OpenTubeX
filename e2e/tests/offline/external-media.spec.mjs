@@ -2583,7 +2583,7 @@ test('plays a non-YouTube URL and shows the available yt-dlp metadata', async ({
     await chaptersButton.click({ trial: true })
     await chaptersButton.click({ force: true })
     await expect(chaptersPanel).toHaveCount(1)
-    await expect(chaptersPanel).not.toHaveClass(/chapters-panel-enter-active/)
+    await expect(chaptersPanel).not.toHaveClass(/sidebar-panel-enter-active/)
   }
   await expect(externalMedia.locator('.watchVideoChaptersPanel')).toHaveCount(0)
   await expect(chaptersButton).toHaveAttribute('aria-label', 'Open Chapters')

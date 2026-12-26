@@ -102,6 +102,10 @@
   letter-spacing: -0.01em;
 }
 
+:global(.pageTitle .headingIcon) {
+  color: var(--primary-color);
+}
+
 /* On the root, which takes the page's scroll-padding below. */
 :global(:root) {
   /* Reserve the scrollbar's room even without one, so the gaps around the tabs

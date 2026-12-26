@@ -11,10 +11,6 @@
   padding-block-start: var(--page-title-offset);
 }
 
-.headingIcon {
-  color: var(--primary-color);
-}
-
 .pageDescription {
   margin-block: 0 16px;
   color: var(--tertiary-text-color);

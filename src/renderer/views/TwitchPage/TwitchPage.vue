@@ -330,10 +330,6 @@ watch(followedIds, (ids) => {
   margin-block: 0 16px;
 }
 
-.headingIcon {
-  color: var(--primary-color);
-}
-
 .twitchSearch {
   inline-size: 100%;
 }
