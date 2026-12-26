@@ -851,7 +851,21 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         let reference = configuration["folder"] as? String ?? ""
         do { _ = try directory(reference) }
         catch { call.resolve(["error": "download-folder-required"]); return }
-        let id = call.getInt("retryDownloadId") ?? { nextId += 1; return nextId }()
+        var retryID = call.getInt("retryDownloadId")
+        if payload["automatic"] as? Bool == true {
+            let earlier = records.filter { $0.value["videoId"] as? String == payload["videoId"] as? String }
+            if earlier.values.contains(where: { !["failed", "cancelled"].contains($0["status"] as? String ?? "") }) {
+                call.resolve(["skipped": "already-downloaded"])
+                return
+            }
+            // Every feed refresh can try a failed one again, which would add a record each time.
+            // One with files keeps its record, as it is what lists and removes them.
+            retryID = retryID ?? earlier.first { id, record in
+                !running.contains(id) && (record["retryPayload"] as? [String: Any])?["automatic"] as? Bool == true &&
+                    (record["destinations"] as? [String] ?? []).isEmpty
+            }?.key
+        }
+        let id = retryID ?? { nextId += 1; return nextId }()
         if running.contains(id) { call.resolve(["error": "download-active"]); return }
         var record: [String: Any] = [
             "id": id, "status": "queued", "percent": 0, "started": false,
@@ -1185,7 +1199,10 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     @objc func clear(_ call: CAPPluginCall) {
         if onMain({ self.clear(call) }) { return }
         let ids = call.getArray("ids") as? [Int] ?? []
-        let removed = ids.filter { !running.contains($0) }
+        // One that was retried after the page listed it stays
+        let removed = ids.filter {
+            !running.contains($0) && ["completed", "failed", "cancelled", "skipped"].contains(records[$0]?["status"] as? String ?? "")
+        }
         for id in removed {
             records.removeValue(forKey: id)
             try? FileManager.default.removeItem(at: folder(for: id))

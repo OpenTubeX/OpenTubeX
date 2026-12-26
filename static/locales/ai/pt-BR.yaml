@@ -3156,6 +3156,7 @@ Tooltips:
     Apply Grayscale To: "«Vídeos e imagens» mantém a interface colorida e deixa em cinza o conteúdo, como vídeos, miniaturas e avatares. «Vídeos e imagens não baixados» também mantém coloridos os vídeos baixados."
     Daily Watch Time Limit: "Conta o que você assistiu hoje em todos os dispositivos que sincronizam estatísticas de visualização, incluindo Shorts."
     Daily Shorts Limit: "Conta os Shorts que você assistiu hoje neste dispositivo."
+    Limits Without Watch Statistics: "O tempo assistido enquanto as estatísticas de visualização estão desativadas deixa de contar depois que você reinicia o aplicativo."
     Take a Break Reminder: "Pausa o vídeo após esse tempo de visualização. Uma pausa de 10 minutos ou mais reinicia a contagem."
     Bedtime Reminder: "Pausa o vídeo e lembra você de parar de assistir entre o horário de início e o de término."
     Shorten View Counts: "Mostra de forma abreviada as contagens que o YouTube já arredondou, como 14 mil em vez de 14.000. As contagens exatas aparecem por extenso."

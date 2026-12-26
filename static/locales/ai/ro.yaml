@@ -3208,6 +3208,7 @@ Tooltips:
     Apply Grayscale To: "„Videoclipuri și imagini” păstrează culorile interfeței și face gri conținutul, cum ar fi videoclipurile, miniaturile și avatarurile. „Videoclipuri și imagini nedescărcate” păstrează în plus culorile videoclipurilor descărcate."
     Daily Watch Time Limit: "Numără ce ați vizionat astăzi pe toate dispozitivele care sincronizează statisticile de vizionare, inclusiv Shorts."
     Daily Shorts Limit: "Numără videoclipurile Shorts vizionate astăzi pe acest dispozitiv."
+    Limits Without Watch Statistics: "Timpul vizionat cât timp statisticile de vizionare sunt dezactivate nu mai este luat în calcul după ce reporniți aplicația."
     Take a Break Reminder: "Întrerupe videoclipul după acest timp de vizionare. O pauză de 10 minute sau mai mult reîncepe numărătoarea."
     Bedtime Reminder: "Întrerupe videoclipul și vă reamintește să nu mai vizionați între ora de început și cea de sfârșit."
     Shorten View Counts: "Afișează în formă abreviată numerele deja rotunjite de YouTube, de exemplu 14 K în loc de 14.000. Valorile exacte rămân afișate integral."

@@ -264,6 +264,9 @@
   block-size: 100%;
   overflow: visible;
 
+  /* The newest day is at the end of the line, which is on the left in right-to-left languages. */
+  transform: scaleX(var(--horizontal-directionality-coefficient));
+
   /* The curve sweeps in from the start when the chart appears. */
   clip-path: inset(-10px -10px -10px -10px);
   transition: clip-path var(--motion-slow-effects);
@@ -303,7 +306,7 @@
   border-radius: 50%;
   background-color: transparent;
   cursor: pointer;
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-50% * var(--horizontal-directionality-coefficient)), -50%);
 }
 
 .chartPoint::before {
