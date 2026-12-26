@@ -47,7 +47,7 @@ import { normalizeFloatingMiniPlayerControls, normalizePhoneMiniPlayerControls }
 import { normalizeSubscriptionTabs } from '../../helpers/subscriptionTabs.js'
 import { getShownControlBarButtons, normalizeControlBarButtons } from '../../helpers/controlBarButtons.js'
 import { normalizeHiddenPlayerMenuControls, normalizePlayerMenuControls, withoutControlBarButtons } from '../../helpers/playerMenuControls.js'
-import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingSaver, createSettingUpdateQueue, createSettingWriteTracker } from '../../helpers/settingUpdateQueue.js'
+import { createOptimisticSettingUpdater, createSavedSettingEditor, createSettingUpdateQueue, createSettingWriteTracker } from '../../helpers/settingUpdateQueue.js'
 import { seenMarksState, withSeenMarkChanges } from '../../helpers/seenMarksState.js'
 import { hasSeenMarkChanges } from '../../../seenMarks.js'
 import { SEEN_VIDEO_MARKS } from '../../../subscriptionSeenVideos.js'
@@ -2520,13 +2520,20 @@ const customActions = {
 const getters = {}
 const mutations = {}
 const actions = {}
-const runSettingSave = createSettingSaver()
-const saveSetting = (commit, settingId, value, show) => settingWrites.track(settingId, () => runSettingSave(
-  settingId,
-  // Once its edit time is saved, the value must be saved too, even if a newer update replaced it.
-  () => saveSettingEdit(commit, settingId, () => DBSettingHandlers.upsert(settingId, value)),
-  show
-))
+const runSettingUpdate = createSettingUpdateQueue()
+/** Saves a shared setting and shows it, unless a newer change of this window waits. */
+const saveSetting = ({ commit, state }, settingId, value, show) => settingWrites.track(settingId, () => runSettingUpdate(settingId, async isLatest => {
+  try {
+    // Once its edit time is saved, the value must be saved too, even if a newer update replaced it.
+    await saveSettingEdit(commit, settingId, () => DBSettingHandlers.upsert(settingId, value))
+  } catch (error) {
+    settingWrites.failed(settingId, saved => {
+      if (saved !== undefined && !sameSettingValue(saved, sharedSettingValue(state, settingId))) show(saved)
+    })
+    throw error
+  }
+  if (isLatest()) show(value)
+}))
 let pendingAutomaticDownloadRuleUpdate = Promise.resolve()
 
 // Build default getters, mutations and actions for every setting id
@@ -2551,21 +2558,23 @@ for (const settingId of Object.keys(state)) {
     // If setting has side effects, generate action to handle them
     actions[triggerId] = sideEffectHandlers[settingId]
 
-    actions[updaterId] = ({ commit, dispatch }, value) => {
+    actions[updaterId] = (context, value) => {
+      const { commit, dispatch } = context
       const target = settingTarget(settingId)
       if (target !== null) return updateProfileSetting(commit, target, settingId, value)
-      return saveSetting(commit, settingId, value, () => {
+      return saveSetting(context, settingId, value, shown => {
         // The active profile's own value keeps showing.
-        if (!isSettingReplaced(settingId)) dispatch(triggerId, value)
+        if (!isSettingReplaced(settingId)) dispatch(triggerId, shown)
 
-        commit(mutationId, value)
+        commit(mutationId, shown)
       }).then(() => true, handleUpdateError)
     }
   } else {
-    actions[updaterId] = ({ commit }, value) => {
+    actions[updaterId] = (context, value) => {
+      const { commit } = context
       const target = settingTarget(settingId)
       if (target !== null) return updateProfileSetting(commit, target, settingId, value)
-      return saveSetting(commit, settingId, value, () => commit(mutationId, value))
+      return saveSetting(context, settingId, value, shown => commit(mutationId, shown))
         .then(() => true, handleUpdateError)
     }
   }
