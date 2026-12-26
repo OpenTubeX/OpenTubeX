@@ -2316,6 +2316,7 @@ About:
   Matrix: Matrix
   Show tutorial: Eğitimi göster
 Profile:
+  Search Profiles: Profilleri ara
   Keep Data Separate: "Verileri ayrı tut"
   Keep Data Separate Tooltip: "Bu profile kendi abonelikleri, izleme geçmişi, oynatma listeleri, arama geçmişi, izleme istatistikleri ve kuyruğu verilir. Diğer profilleriniz bunları görmez, bu profil de onlarınkini görmez. Profil oluşturulduktan sonra bu değiştirilemez."
   Separate Profile: "Ayrı profil"

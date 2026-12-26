@@ -2315,6 +2315,7 @@ About:
   Matrix: Matrix
   Show tutorial: 显示教程
 Profile:
+  Search Profiles: 搜索配置文件
   Keep Data Separate: "单独保存数据"
   Keep Data Separate Tooltip: "为此个人资料提供独立的订阅、观看历史记录、播放列表、搜索历史记录、观看统计和队列。你的其他个人资料看不到这些内容，此个人资料也看不到它们的数据。创建个人资料后无法更改此设置。"
   Separate Profile: "独立个人资料"

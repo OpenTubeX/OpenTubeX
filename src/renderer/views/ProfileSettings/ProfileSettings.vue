@@ -9,11 +9,30 @@
       class="card"
     >
       <h2>{{ $t("Profile.Profile Manager") }}</h2>
+      <FtInput
+        v-if="profilesSearchable"
+        class="profileSearch"
+        input-type="search"
+        :label="$t('Profile.Search Profiles')"
+        :icon="['fas', 'magnifying-glass']"
+        :placeholder="$t('Form Inputs.Search Text Hint')"
+        :show-action-button="false"
+        :value="profileQuery"
+        :maxlength="255"
+        @input="profileQuery = $event"
+      />
+      <p
+        v-if="visibleProfiles.length === 0"
+        class="noProfileMatches"
+        role="status"
+      >
+        {{ $t('No matches') }}
+      </p>
       <FtFlexBox
         class="profileList"
       >
         <FtProfileBubble
-          v-for="profile in profileList"
+          v-for="profile in visibleProfiles"
           :key="profile._id"
           :is-main-profile="profile._id === MAIN_PROFILE_ID"
           :is-separate="profile.separate === true"
@@ -147,6 +166,7 @@ import FtProfileChannelList from '../../components/FtProfileChannelList/FtProfil
 import FtProfileFilterChannelsList from '../../components/FtProfileFilterChannelsList/FtProfileFilterChannelsList.vue'
 
 import store from '../../store/index'
+import { useProfileSearch } from '../../composables/useProfileSearch'
 
 import { MAIN_PROFILE_ID, THEME_BG_COLOR, THEME_TEXT_COLOR } from '../../../constants'
 import { DEFAULT_PROFILE_ICON } from '../../helpers/profileIcons'
@@ -170,6 +190,7 @@ const isNewProfileOpen = ref(false)
 const activeTab = ref('customization')
 const subscriptionsTabOpened = ref(false)
 const subscriptionQuery = ref('')
+const { profileQuery, profilesSearchable, visibleProfiles } = useProfileSearch()
 const rootRef = useTemplateRef('rootRef')
 const tabsId = useId()
 
@@ -196,6 +217,8 @@ const isMainProfile = computed(() => {
 })
 
 function openSettingsForNewProfile() {
+  // The list has to show the new profile once it is created.
+  profileQuery.value = ''
   isNewProfileOpen.value = true
 
   openSettingsProfile.value = {

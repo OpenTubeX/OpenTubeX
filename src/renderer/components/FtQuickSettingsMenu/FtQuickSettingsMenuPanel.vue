@@ -68,21 +68,45 @@
               <FtIcon :icon="['fas', 'sliders']" />
             </button>
           </header>
+          <FtInput
+            v-if="profilesSearchable"
+            ref="profileSearchRef"
+            class="profileSearch"
+            variant="rounded"
+            input-type="search"
+            :icon="['fas', 'magnifying-glass']"
+            :placeholder="t('Profile.Search Profiles')"
+            :show-action-button="false"
+            :value="profileQuery"
+            :maxlength="255"
+            @input="profileQuery = $event"
+            @keydown="handleProfileSearchKeydown"
+          />
           <div
             ref="profileScrollRef"
             v-overlay-scrollbars
             class="quickSettingsScroll"
           >
+            <p
+              v-if="visibleProfiles.length === 0"
+              class="noProfileMatches"
+              role="status"
+            >
+              {{ t('No matches') }}
+            </p>
             <div
+              v-else
+              ref="profileListRef"
               class="profileList"
               role="listbox"
               :aria-label="t('Profile.Profile Select')"
             >
               <button
-                v-for="profile in profileList"
+                v-for="(profile, index) in visibleProfiles"
                 :key="profile._id"
                 type="button"
                 class="profileOption"
+                :class="{ enterTarget: index === 0 && enterPicksProfile }"
                 role="option"
                 :aria-selected="profile._id === activeProfile._id"
                 @click="setActiveProfile(profile)"
@@ -338,6 +362,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import FtCard from '../ft-card/ft-card.vue'
+import FtInput from '../FtInput/FtInput.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
 import IconPackSelect from '../Settings/Appearance/IconPackSelect.vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
@@ -346,6 +371,7 @@ import FtQuickSettingControl from '../FtQuickSettingControl/FtQuickSettingContro
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useManualSync } from '../../composables/useManualSync'
+import { useProfileSearch } from '../../composables/useProfileSearch'
 import FtProfileIcon from '../FtProfileIcon/FtProfileIcon.vue'
 
 import store from '../../store/index'
@@ -374,6 +400,8 @@ import {
 import { defaultUpdaterId } from '../../store/modules/settings'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../helpers/player/playbackRates'
 import { gamepadInputLast } from '../../helpers/gamepadInput'
+import { isComposingKey } from '../../helpers/imeComposition'
+import { hasCoarsePointer } from '../../helpers/touchScreen'
 import { usesMobilePlayer } from '../../helpers/mobilePlayer'
 import { switchActiveProfile, translateProfileName } from '../../helpers/profileSwitching'
 import { getThemeClassification, hasFixedThemeColors } from '../../../appearanceSettings'
@@ -411,9 +439,16 @@ const menuRef = useTemplateRef('menuRef')
 const mainScrollRef = useTemplateRef('mainScrollRef')
 const mainContentRef = useTemplateRef('mainContentRef')
 const profileScrollRef = useTemplateRef('profileScrollRef')
+const profileListRef = useTemplateRef('profileListRef')
+const profileSearchRef = useTemplateRef('profileSearchRef')
 const clampMainContentScroll = useScrollClamp(mainScrollRef, mainContentRef, { enabled: () => props.open || props.preview })
 
-const profileList = computed(() => store.getters.getProfileList)
+useScrollClamp(profileScrollRef, profileListRef, { enabled: () => props.open })
+
+const { profileQuery, profilesSearchable, visibleProfiles } = useProfileSearch()
+// Focusing the field elsewhere would open an on-screen keyboard over the list.
+const typesWithKeyboard = computed(() => !phoneLayout.value && !store.getters.getTelevision && !gamepadInputLast.value && !hasCoarsePointer())
+const enterPicksProfile = computed(() => typesWithKeyboard.value && profilesSearchable.value && profileQuery.value.trim() !== '')
 const activeProfile = computed(() => store.getters.getActiveProfile)
 
 const customThemes = computed(() => store.getters.getCustomThemes)
@@ -567,6 +602,7 @@ function isPairedQuickSetting(settings, settingId) {
 }
 
 function handleOpened() {
+  profileQuery.value = ''
   preloadUtilityRoutes()
   nextTick(() => {
     focusMenuStart()
@@ -596,8 +632,12 @@ async function focusMenu() {
 
 /** A TV remote starts on the first control, as it has no other way to point at one. */
 function focusMenuStart() {
+  if (props.profilePanelOpen && profileSearchRef.value && typesWithKeyboard.value) {
+    profileSearchRef.value.focus()
+    return
+  }
   const menu = menuRef.value?.$el
-  const target = (store.getters.getTelevision && menu?.querySelector('button:enabled, a[href], input:enabled')) || menu
+  const target = (store.getters.getTelevision && menu?.querySelector('button:enabled, a[href], input:enabled:not([type="search"])')) || menu
   target?.focus()
 }
 
@@ -646,6 +686,7 @@ onBeforeUnmount(() => {
 })
 
 watch(() => props.profilePanelOpen, async (profileOpen) => {
+  profileQuery.value = ''
   if (!props.open) return
   await nextTick()
   const scrollViewport = profileOpen ? profileScrollRef.value : mainScrollRef.value
@@ -758,6 +799,19 @@ function openOverlayFromOverflow(open) {
 function setActiveProfile(profile) {
   switchActiveProfile(store, profile, t)
   closeMenuForAction()
+}
+
+// Each search starts at its first match, which Enter picks.
+watch(profileQuery, async () => {
+  await nextTick()
+  if (profileScrollRef.value) restoreOverlayScrollTop(profileScrollRef.value, 0)
+})
+
+/** @param {KeyboardEvent} event */
+function handleProfileSearchKeydown(event) {
+  if (event.key !== 'Enter' || isComposingKey(event) || !enterPicksProfile.value || visibleProfiles.value.length === 0) return
+  event.preventDefault()
+  setActiveProfile(visibleProfiles.value[0])
 }
 
 function openProfileSettings() {

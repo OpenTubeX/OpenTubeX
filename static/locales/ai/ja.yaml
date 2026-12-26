@@ -2315,6 +2315,7 @@ About:
   Matrix: Matrix
   Show tutorial: チュートリアルを表示
 Profile:
+  Search Profiles: プロファイルを検索
   Keep Data Separate: "データを分けて保持"
   Keep Data Separate Tooltip: "このプロフィールに、独自の登録チャンネル、視聴履歴、再生リスト、検索履歴、視聴統計、キューを持たせます。他のプロフィールからは見えず、このプロフィールからも他のプロフィールのデータは見えません。プロフィールの作成後に変更することはできません。"
   Separate Profile: "独立したプロフィール"

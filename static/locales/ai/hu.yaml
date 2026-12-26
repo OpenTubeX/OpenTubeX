@@ -2315,6 +2315,7 @@ About:
   Matrix: Matrix
   Show tutorial: Bemutató megjelenítése
 Profile:
+  Search Profiles: Profilok keresése
   Keep Data Separate: "Az adatok különválasztása"
   Keep Data Separate Tooltip: "Ez a profil saját feliratkozásokat, megtekintési előzményeket, lejátszási listákat, keresési előzményeket, megtekintési statisztikákat és lejátszási sort kap. A többi profilod nem látja ezeket, és ez a profil sem látja az övékét. A profil létrehozása után ez nem módosítható."
   Separate Profile: "Különálló profil"

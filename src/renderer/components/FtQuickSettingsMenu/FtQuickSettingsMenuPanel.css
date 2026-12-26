@@ -115,6 +115,23 @@
   transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
 }
 
+.profileSearch {
+  --input-bottom-spacing: 0;
+
+  /* The field fills the menu, so an inline margin would push it past the edge. */
+  box-sizing: border-box;
+  flex: none;
+  margin-block: 8px 4px;
+  padding-inline: 12px;
+}
+
+.noProfileMatches {
+  color: var(--secondary-text-color);
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+}
+
 .profileList {
   display: grid;
   gap: 2px;
@@ -448,6 +465,7 @@
 .quickSettingsShortcut:focus-visible,
 .profileOption:hover,
 .profileOption:focus-visible,
+.profileOption.enterTarget:not([aria-selected='true']),
 .profilePanelHeader button:hover,
 .profilePanelHeader button:focus-visible,
 .menuLinks button:hover,

@@ -1754,6 +1754,7 @@ About:
   Matrix: Matrix
   Show tutorial: Pokaż samouczek
 Profile:
+  Search Profiles: Szukaj profili
   Keep Data Separate: "Przechowuj dane osobno"
   Keep Data Separate Tooltip: "Daje temu profilowi własne subskrypcje, historię oglądania, playlisty, historię wyszukiwania, statystyki oglądania i kolejkę. Twoje pozostałe profile ich nie widzą, a ten profil nie widzi ich danych. Nie można tego zmienić po utworzeniu profilu."
   Separate Profile: "Oddzielny profil"
