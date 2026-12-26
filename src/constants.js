@@ -101,7 +101,6 @@ const IpcChannels = {
   TABS_CLOSE: 'tabs-close',
   TABS_CLOSE_MULTIPLE: 'tabs-close-multiple',
   TABS_ACTIVATE: 'tabs-activate',
-  TABS_DUPLICATE: 'tabs-duplicate',
   TABS_MOVE: 'tabs-move',
   TABS_REORDER: 'tabs-reorder',
   TABS_SET_PINNED: 'tabs-set-pinned',

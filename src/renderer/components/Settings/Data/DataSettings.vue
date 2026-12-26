@@ -1055,11 +1055,8 @@ async function importSubscriptions() {
       const subscriptionFormat = detectSubscriptionJsonFormat(jsonContent)
 
       switch (subscriptionFormat) {
-        case 'libretube-backup':
+        case 'libretube':
           await importLibreTubeSubscriptions(getLibreTubeSubscriptions(jsonContent))
-          break
-        case 'libretube-freetube':
-          await importLibreTubeSubscriptions(jsonContent.subscriptions)
           break
         case 'newpipe':
           await importNewPipeSubscriptions(jsonContent)

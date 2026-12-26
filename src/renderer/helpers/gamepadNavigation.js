@@ -1,3 +1,4 @@
+import { findPinnedAncestor } from './focusClearance'
 import { gamepadInputLast } from './gamepadInput'
 import { focusWithRemote, isTextField } from './focusWithRemote'
 import { isCovered } from './player/fullWindowPage'
@@ -1161,7 +1162,7 @@ function findSpatialCandidate(currentElement, candidates, direction) {
   const group = currentElement.closest('[data-focus-group]')
   // From bars that stay in place, such as the header, the page that scrolled
   // out of view is no neighbor.
-  const pinned = getPinnedAncestor(currentElement)
+  const pinned = findPinnedAncestor(currentElement)?.element ?? null
   /** @type {Map<Element, Element | null>} */
   const sections = new Map()
   /** @type {Map<Element | null, DOMRect>} */
@@ -1637,19 +1638,6 @@ function getNavigationRect(element) {
     navigationElement.offsetWidth,
     navigationElement.offsetHeight
   )
-}
-
-/**
- * The nearest element from the given one up that stays in place while the
- * page scrolls, such as the header, a page toolbar or a dialog.
- * @param {Element} element
- * @returns {Element | null}
- */
-function getPinnedAncestor(element) {
-  for (let ancestor = element; ancestor !== null && ancestor !== document.body; ancestor = ancestor.parentElement) {
-    if (isPinned(getComputedStyle(ancestor))) return ancestor
-  }
-  return null
 }
 
 /**

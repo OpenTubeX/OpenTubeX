@@ -82,7 +82,7 @@ public class SecretStorageTest {
             SubscriptionRefreshConfiguration.save(context, configuration);
             assertFalse(preferences.contains("configuration"));
             assertFalse(preferences.getString("encryptedConfiguration", "").contains("YWxpY2U6c2VjcmV0"));
-            SubscriptionRefreshConfiguration.Feed feed = SubscriptionRefreshConfiguration.findFeeds(context, "videos").get(0);
+            SubscriptionRefreshConfiguration.Feed feed = SubscriptionRefreshConfiguration.readFeeds(context).get(0);
             assertEquals(authorization, feed.authorization);
             assertEquals(authorization, feed.requests.getJSONObject(0).getString("authorization"));
 
@@ -92,7 +92,7 @@ public class SecretStorageTest {
             assertEquals(configuration.toString(), SubscriptionRefreshConfiguration.read(context));
 
             preferences.edit().putString("encryptedConfiguration", Base64.encodeToString(new byte[40], Base64.NO_WRAP)).commit();
-            assertTrue("An undecryptable configuration is deleted", SubscriptionRefreshConfiguration.findFeeds(context, "videos").isEmpty());
+            assertTrue("An undecryptable configuration is deleted", SubscriptionRefreshConfiguration.readFeeds(context).isEmpty());
             assertFalse(preferences.contains("encryptedConfiguration"));
         } finally {
             if (original == null) preferences.edit().remove("configuration").remove("encryptedConfiguration").commit();

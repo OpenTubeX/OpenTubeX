@@ -195,7 +195,6 @@
   max-block-size: calc(100vb - 76px - var(--quick-settings-viewport-offset, calc(0 * 1px)));
   inline-size: min(440px, calc(100vi - var(--scrollbar-track-width) - 20px));
   line-height: normal;
-  overscroll-behavior: contain;
   overflow: hidden;
   padding: 0;
   position: absolute;

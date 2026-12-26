@@ -1,4 +1,4 @@
-import { setPlayerFullscreen, setWindowSize, submitSearch, test, expect } from '../../helpers/app.mjs'
+import { setPlayerFullscreen, setWindowSize, settleAnimations, submitSearch, test, expect } from '../../helpers/app.mjs'
 import { waitForPlayback } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
@@ -134,6 +134,7 @@ test('fullscreen Shorts controls follow the video hover area', async ({ app, pag
   await page.keyboard.press('s')
   await expect(player).toHaveClass(/fullWindow/)
   await expect(player).toHaveCSS('width', '600px')
+  await settleAnimations(player)
   const [narrowVideoBounds, narrowSeekBarBounds] = await Promise.all([
     videoSpace.boundingBox(),
     seekBar.boundingBox(),

@@ -4,7 +4,10 @@ import { openMockedVideo, openPlayerOptions } from '../../helpers/player.mjs'
 import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
-test.use({ seed: { settings: { currentLocale: 'en-US' } } })
+// A dark theme keeps Electron's color scheme when a test chooses Dracula. A
+// changed scheme makes Chromium restyle the page once more by itself, a moment
+// after the theme.
+test.use({ seed: { settings: { currentLocale: 'en-US', baseTheme: 'openTubeXDark' } } })
 
 /**
  * Records Chromium's timeline while `run` runs, and returns the main thread's

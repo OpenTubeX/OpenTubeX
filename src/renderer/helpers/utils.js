@@ -18,9 +18,6 @@ import { getAndroidSystemLocale } from './androidUi'
 export { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX }
 export { formatDurationAsTimestamp } from './durationFormat'
 
-// allowed characters in channel handle: A-Z, a-z, 0-9, -, _, .
-// https://support.google.com/youtube/answer/11585688#change_handle
-
 /**
  * @param {string} sortPreference
  * @returns {string[]}

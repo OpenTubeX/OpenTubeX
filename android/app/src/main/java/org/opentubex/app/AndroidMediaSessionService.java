@@ -13,7 +13,6 @@ import android.graphics.drawable.Icon;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Handler;
@@ -66,10 +65,6 @@ public class AndroidMediaSessionService extends Service {
         running = this;
         OpenTubeXNotificationChannels.createAll(this);
         mediaSession = new MediaSession(this, "OpenTubeX");
-        mediaSession.setFlags(
-            MediaSession.FLAG_HANDLES_MEDIA_BUTTONS |
-                MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS
-        );
         PowerManager powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
         playbackWakeLock = powerManager.newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK,
@@ -238,8 +233,8 @@ public class AndroidMediaSessionService extends Service {
         for (String action : customActions) {
             playback.addCustomAction(new PlaybackState.CustomAction.Builder(
                 action,
-                text(customActionLabel(action)),
-                customActionIcon(action)
+                text(actionLabel(action)),
+                actionIcon(action)
             ).build());
         }
         mediaSession.setPlaybackState(playback.build());
@@ -305,15 +300,8 @@ public class AndroidMediaSessionService extends Service {
         return AppLocale.localize(this).getString(id);
     }
 
-    private void runOnMainThread(Runnable runnable) {
-        mainHandler.post(runnable);
-    }
-
     private Notification buildNotification(JSONObject state, Set<String> actions, List<String> customActions) {
-        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-            ? new Notification.Builder(this, CHANNEL_ID)
-            : new Notification.Builder(this);
-        builder
+        Notification.Builder builder = new Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_opentubex)
             .setContentTitle(state.optString("title", text(R.string.app_name)))
             .setContentText(state.optString("artist", ""))
@@ -341,74 +329,43 @@ public class AndroidMediaSessionService extends Service {
     }
 
     private Notification.Action buildNotificationAction(String action, int requestCode) {
-        int icon;
-        int label;
-        switch (action) {
-            case AndroidMediaActions.PAUSE:
-                icon = android.R.drawable.ic_media_pause;
-                label = R.string.media_pause;
-                break;
-            case AndroidMediaActions.PREVIOUS:
-                icon = android.R.drawable.ic_media_previous;
-                label = R.string.media_previous;
-                break;
-            case AndroidMediaActions.NEXT:
-                icon = android.R.drawable.ic_media_next;
-                label = R.string.media_next;
-                break;
-            case AndroidMediaActions.STOP:
-                icon = android.R.drawable.ic_menu_close_clear_cancel;
-                label = R.string.media_stop;
-                break;
-            case AndroidMediaActions.PLAY:
-                icon = android.R.drawable.ic_media_play;
-                label = R.string.media_play;
-                break;
-            default:
-                icon = customActionIcon(action);
-                label = customActionLabel(action);
-                break;
-        }
-        return new Notification.Action.Builder(icon, text(label), controlIntent(action, requestCode)).build();
+        return new Notification.Action.Builder(actionIcon(action), text(actionLabel(action)), controlIntent(action, requestCode)).build();
     }
 
-    private static int customActionIcon(String action) {
-        switch (action) {
-            case AndroidMediaActions.SEEK_BACKWARD:
-                return R.drawable.ic_media_rewind;
-            case AndroidMediaActions.SEEK_FORWARD:
-                return R.drawable.ic_media_fast_forward;
-            case AndroidMediaActions.PREVIOUS_CHAPTER:
-                return R.drawable.ic_media_previous_chapter;
-            case AndroidMediaActions.NEXT_CHAPTER:
-                return R.drawable.ic_media_next_chapter;
-            case AndroidMediaActions.ENABLE_LOOP:
-                return R.drawable.ic_media_loop;
+    private static int actionIcon(String action) {
+        return switch (action) {
+            case AndroidMediaActions.PAUSE -> android.R.drawable.ic_media_pause;
+            case AndroidMediaActions.PREVIOUS -> android.R.drawable.ic_media_previous;
+            case AndroidMediaActions.NEXT -> android.R.drawable.ic_media_next;
+            case AndroidMediaActions.STOP -> android.R.drawable.ic_menu_close_clear_cancel;
+            case AndroidMediaActions.PLAY -> android.R.drawable.ic_media_play;
+            // They seek by the user's interval, which an icon showing 10 seconds would misstate.
+            case AndroidMediaActions.SEEK_BACKWARD -> R.drawable.ic_media_rewind;
+            case AndroidMediaActions.SEEK_FORWARD -> R.drawable.ic_media_fast_forward;
+            case AndroidMediaActions.PREVIOUS_CHAPTER -> R.drawable.ic_media_previous_chapter;
+            case AndroidMediaActions.NEXT_CHAPTER -> R.drawable.ic_media_next_chapter;
+            case AndroidMediaActions.ENABLE_LOOP -> R.drawable.ic_media_loop;
             // Shows that the video loops, like a switch that is on.
-            case AndroidMediaActions.DISABLE_LOOP:
-                return R.drawable.ic_media_loop_on;
-            default:
-                return R.drawable.ic_media_mark;
-        }
+            case AndroidMediaActions.DISABLE_LOOP -> R.drawable.ic_media_loop_on;
+            default -> R.drawable.ic_media_mark;
+        };
     }
 
-    private static int customActionLabel(String action) {
-        switch (action) {
-            case AndroidMediaActions.SEEK_BACKWARD:
-                return R.string.media_rewind;
-            case AndroidMediaActions.SEEK_FORWARD:
-                return R.string.media_fast_forward;
-            case AndroidMediaActions.PREVIOUS_CHAPTER:
-                return R.string.media_previous_chapter;
-            case AndroidMediaActions.NEXT_CHAPTER:
-                return R.string.media_next_chapter;
-            case AndroidMediaActions.ENABLE_LOOP:
-                return R.string.media_enable_loop;
-            case AndroidMediaActions.DISABLE_LOOP:
-                return R.string.media_disable_loop;
-            default:
-                return R.string.media_mark;
-        }
+    private static int actionLabel(String action) {
+        return switch (action) {
+            case AndroidMediaActions.PAUSE -> R.string.media_pause;
+            case AndroidMediaActions.PREVIOUS -> R.string.media_previous;
+            case AndroidMediaActions.NEXT -> R.string.media_next;
+            case AndroidMediaActions.STOP -> R.string.media_stop;
+            case AndroidMediaActions.PLAY -> R.string.media_play;
+            case AndroidMediaActions.SEEK_BACKWARD -> R.string.media_rewind;
+            case AndroidMediaActions.SEEK_FORWARD -> R.string.media_fast_forward;
+            case AndroidMediaActions.PREVIOUS_CHAPTER -> R.string.media_previous_chapter;
+            case AndroidMediaActions.NEXT_CHAPTER -> R.string.media_next_chapter;
+            case AndroidMediaActions.ENABLE_LOOP -> R.string.media_enable_loop;
+            case AndroidMediaActions.DISABLE_LOOP -> R.string.media_disable_loop;
+            default -> R.string.media_mark;
+        };
     }
 
     private PendingIntent openAppIntent() {
@@ -435,7 +392,6 @@ public class AndroidMediaSessionService extends Service {
     }
 
     private void dispatchNotificationAction(String action) {
-        if (!AndroidMediaActions.isSupported(action)) return;
         if (AndroidMediaActions.startsPlayback(action)) {
             startPlaybackAction(action);
         } else {
@@ -497,36 +453,14 @@ public class AndroidMediaSessionService extends Service {
     }
 
     private RemoteAction buildPictureInPictureAction(String action, int requestCode) {
-        int icon;
-        int label;
-        switch (action) {
-            case AndroidMediaActions.PAUSE:
-                icon = R.drawable.ic_pip_pause;
-                label = R.string.media_pause;
-                break;
-            case AndroidMediaActions.PREVIOUS:
-                icon = R.drawable.ic_pip_previous;
-                label = R.string.media_previous;
-                break;
-            case AndroidMediaActions.NEXT:
-                icon = R.drawable.ic_pip_next;
-                label = R.string.media_next;
-                break;
-            // They seek by the user's interval, which an icon showing 10 seconds would misstate.
-            case AndroidMediaActions.SEEK_BACKWARD:
-                icon = R.drawable.ic_media_rewind;
-                label = R.string.media_rewind;
-                break;
-            case AndroidMediaActions.SEEK_FORWARD:
-                icon = R.drawable.ic_media_fast_forward;
-                label = R.string.media_fast_forward;
-                break;
-            default:
-                icon = R.drawable.ic_pip_play;
-                label = R.string.media_play;
-                break;
-        }
-        String title = text(label);
+        int icon = switch (action) {
+            case AndroidMediaActions.PAUSE -> R.drawable.ic_pip_pause;
+            case AndroidMediaActions.PREVIOUS -> R.drawable.ic_pip_previous;
+            case AndroidMediaActions.NEXT -> R.drawable.ic_pip_next;
+            case AndroidMediaActions.PLAY -> R.drawable.ic_pip_play;
+            default -> actionIcon(action);
+        };
+        String title = text(actionLabel(action));
         return new RemoteAction(pictureInPictureIcon(icon), title, title, controlIntent(action, requestCode));
     }
 
@@ -570,8 +504,7 @@ public class AndroidMediaSessionService extends Service {
         Set<String> actions = new HashSet<>();
         if (values == null) return actions;
         for (int index = 0; index < values.length(); index++) {
-            String action = values.optString(index);
-            if (AndroidMediaActions.isSupported(action)) actions.add(action);
+            actions.add(values.optString(index));
         }
         return actions;
     }
@@ -607,10 +540,6 @@ public class AndroidMediaSessionService extends Service {
         return (long) Math.min(Long.MAX_VALUE, seconds * 1000);
     }
 
-    private void stopPlaybackService() {
-        stopPlaybackService(0);
-    }
-
     private void stopPlaybackService(int startId) {
         currentState = null;
         SubscriptionRefreshWebView.setPlaybackActive(false);
@@ -635,7 +564,7 @@ public class AndroidMediaSessionService extends Service {
         currentState = null;
         SubscriptionRefreshWebView.setPlaybackActive(false);
         artworkUrl = "";
-        artworkLoader.close();
+        artworkLoader.cancel();
         updatePictureInPictureActions(new ArrayList<>());
         mainHandler.removeCallbacks(releasePlaybackWakeLock);
         releasePlaybackWakeLock.run();

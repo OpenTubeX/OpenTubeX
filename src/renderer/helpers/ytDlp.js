@@ -83,8 +83,6 @@ function listen(event, callback) {
   return () => { handle.then(listener => listener.remove()) }
 }
 
-let removeSettingsProgressListener = null
-
 /** The lookup of creator avatars, which loads the modules of the platforms it asks */
 function loadCreatorAvatarLookup() {
   return import('../../main/ytDlpCreatorAvatar')
@@ -188,8 +186,6 @@ const capacitor = {
   // Only iOS limits the access to them, see downloadFiles.js
   openDownloadFiles: (id, path) => native.openFiles({ id, path }),
   closeDownloadFiles: token => native.closeFiles({ token }),
-  handleYtDlpDownloadStatus: callback => listen('downloadStatus', callback),
-  handleYtDlpDownloadsRemoved: callback => listen('downloadsRemoved', result => callback(result.ids)),
   async ytDlpChooseCookies() {
     const { path } = await native.chooseCookies()
     if (path) await store.dispatch('updateYtDlpPlaybackCookiesPath', path)
@@ -199,11 +195,6 @@ const capacitor = {
   ytDlpGetInfo: () => native.info(),
   ytDlpCheckBinaryUpdate: binary => native.checkUpdate({ binary, channel: configuration().channel }),
   ytDlpDownloadBinary: binary => native.update({ binary, channel: configuration().channel }),
-  setYtDlpBinaryDownloadProgressListener(callback) {
-    removeSettingsProgressListener?.()
-    removeSettingsProgressListener = callback ? listen('binaryProgress', callback) : null
-  },
-  handleYtDlpBinaryDownloadProgress: callback => listen('binaryProgress', callback),
   addYtDlpBinaryDownloadProgressListener: callback => listen('binaryProgress', callback),
   addYtDlpBinaryUpdatedListener: callback => listen('binaryUpdated', callback),
   async ytDlpSearch(query, params = '', page = 1) {

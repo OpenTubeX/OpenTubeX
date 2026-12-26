@@ -5,7 +5,7 @@ import { test, expect, goToSettingsSection, repoRoot } from '../../helpers/app.m
 import { openMockedVideo } from '../../helpers/player.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { BUILTIN_BASE_THEME_VALUES, CATPPUCCIN_MACCHIATO_COLORS, FIXED_COLOR_BASE_THEMES } from '../../../src/constants.js'
-import { MATERIAL_SEED_PRESETS } from '../../../src/materialTheme.js'
+import { MATERIAL_SEED_PRESETS } from '../../../src/materialThemeConstants.js'
 import { SIGNAL_ACCENT_PRESETS } from '../../../src/signalTheme.js'
 
 function contrastRatio(first, second) {

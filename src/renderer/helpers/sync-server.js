@@ -22,26 +22,11 @@ import {
   SyncServerTabRevocationPendingError,
   SyncServerError,
   SyncServerUnsupportedError,
-  SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
-  SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
-  SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
-  SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
-  SYNC_SIGN_IN_SAVE_FAILED_MESSAGE,
-  SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
   SYNC_SERVER_TIMEOUT_MESSAGE,
   SYNC_SUBSCRIPTIONS_CHANGED_MESSAGE,
   SYNC_PROFILES_CHANGED_MESSAGE,
   SYNC_PLAYLIST_CHANGED_MESSAGE,
   SYNC_HISTORY_CHANGED_MESSAGE,
-  isAccountDeletedError,
-  localizeSyncErrorMessage,
-  expiredSyncSession,
-  isExpiredSessionReauthentication,
-  isUnfinishedSyncDisconnect,
-  UNFINISHED_DISCONNECT_SETTINGS,
-  isServerBusyError,
-  isSessionExpiredError,
-  isUnknownWriteOutcome,
   serverBusyRetryAfterMs,
   syncServerResponseErrorMessage,
 } from './sync-server-errors'
@@ -118,29 +103,6 @@ function syncServerFetch(input, init, timeoutMs) {
         headers: applySyncServerUserAgent(Object.fromEntries(new Headers(init.headers))),
       })
     : fetch(input, init)
-}
-
-export {
-  SyncServerDataLossError,
-  SyncServerCancelledError,
-  SyncServerTabRevocationPendingError,
-  SyncServerError,
-  SyncServerUnsupportedError,
-  SYNC_SERVER_UPDATE_REQUIRED_MESSAGE,
-  SYNC_SERVER_SESSION_EXPIRED_MESSAGE,
-  SYNC_SERVER_RESTORED_DEVICE_MESSAGE,
-  SYNC_PRIVACY_PASSPHRASE_INCORRECT_MESSAGE,
-  SYNC_SIGN_IN_SAVE_FAILED_MESSAGE,
-  SYNC_SAVED_PRIVACY_KEY_REJECTED_MESSAGE,
-  isAccountDeletedError,
-  localizeSyncErrorMessage,
-  expiredSyncSession,
-  isExpiredSessionReauthentication,
-  isUnfinishedSyncDisconnect,
-  UNFINISHED_DISCONNECT_SETTINGS,
-  isServerBusyError,
-  isSessionExpiredError,
-  isUnknownWriteOutcome,
 }
 
 /** A new name for an upload, see `putEncryptedSyncCollection` */

@@ -185,7 +185,7 @@ function replaceDeclarations(code, indentation, names, used) {
 function exposeComposables(source, provided, used) {
   return source.replace(COMPOSABLE, original => {
     const { code, functions } = replaceDeclarations(original, '  ', provided, used)
-    const composable = code.replace(/\) \{\n/, start => start.replace('\n', ` ${functions}\n`))
+    const composable = code.replace(') {\n', () => `) { ${functions}\n`)
     const names = Array.from(composable.matchAll(/^ {2}(?:async )?(?:function\*?|class|const|let) ([\w$]+)/gm), match => match[1])
     for (const [, destructured] of composable.matchAll(/^ {2}const \{([^}]*)\} = /gm)) {
       names.push(...parseNames(destructured).map(({ local }) => local.split(/\s*[:=]\s*/).at(-1)))
