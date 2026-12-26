@@ -316,7 +316,7 @@
           :icon="['fas', 'gauge-high']"
           :min-value="2"
           :max-value="10"
-          :step="1"
+          :step="0.5"
           value-extension="x"
         />
         <FtSettingSelectRow

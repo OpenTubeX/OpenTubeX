@@ -479,9 +479,12 @@ watch(isLocalDeviceSelected, localSelected => {
 const playbackSpeedValues = computed(() => {
   const speeds = []
   const interval = Math.max(Number(playbackSpeedInterval.value), 0.05)
-  for (let speed = interval; speed <= maximumPlaybackSpeed.value; speed += interval) {
-    speeds.push(Number(speed.toFixed(2)))
+  const maximum = maximumPlaybackSpeed.value
+  for (let step = 1; Number((step * interval).toFixed(2)) < maximum; step++) {
+    speeds.push(Number((step * interval).toFixed(2)))
   }
+  // The maximum can lie between the interval's steps.
+  speeds.push(maximum)
 
   const selectedSpeed = Number(selectedPlaybackSpeed.value)
   if (Number.isFinite(selectedSpeed) && !speeds.includes(selectedSpeed)) {
