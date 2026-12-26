@@ -1,58 +1,23 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { compileFunction } from 'node:vm'
-import { createStore } from 'vuex'
-import { toRaw } from 'vue'
-import * as historyHelpers from '../../src/history.js'
-import * as seenHelpers from '../../src/subscriptionSeenVideos.js'
-import * as externalMediaHistory from '../../src/renderer/helpers/externalMediaHistory.js'
-import { createRecommendationStore } from '../../src/datastores/recommendations.js'
-import { createSyncSnapshotStore } from '../../src/datastores/syncSnapshotStore.js'
-import { createIdQuery } from '../../src/datastores/idQuery.js'
+
 import { buildRecommendationProfile } from '../../src/renderer/helpers/recommendations.js'
-import { getProfileSyncSignature } from '../../src/renderer/helpers/profile-sync.js'
-import watchQueue, { persistWatchQueue } from '../../src/renderer/store/modules/watch-queue.js'
-import { createHistoryChangeTracker } from '../../src/renderer/helpers/sync-history-changes.js'
-import { trackLocalSyncDeletions } from '../../src/renderer/helpers/sync-deletions.js'
-import { scopedActions } from '../../src/renderer/helpers/dataScopeActions.js'
-import { memoryDatastore } from '../helpers/memory-datastore.mjs'
-import { createSerialQueue } from '../../src/serialQueue.js'
-import * as backupReaders from '../../src/datastores/backupReaders.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
+import { loadModules } from '../helpers/load-module.mjs'
 
-const sources = await Promise.all([
-  'src/datastores/handlers/base.js',
-  'src/renderer/store/modules/history.js',
-  'src/renderer/store/modules/recommendations.js',
-  'src/renderer/store/index.js',
-].map(path => readFile(new URL(`../../${path}`, import.meta.url), 'utf8')))
+const MODULES = [
+  'aiSlopList', 'downloads', 'invidious', 'profiles', 'searchHistory', 'subscriptionCache', 'subscriptionGroups', 'playlistGroups',
+  'utils', 'player', 'tabs', 'watchStats', 'wellbeing', 'syncServer',
+]
 
-// Resolve bundler imports locally, keeping the real datastore handlers, Vuex
-// actions, mutations and plugin registration. No Electron or network is needed.
-function evaluate (source, dependencies, exports = '') {
-  const body = source.replace(/^import[\s\S]*? from ['"][^'"]+['"]\n/gm, '')
-    .replace(/^export \{[\s\S]*?\}\n/gm, '')
-    .replace('export default ', 'return ')
-  return compileFunction(`${body}\n${exports}`, Object.keys(dependencies))(...Object.values(dependencies))
-}
-
-function fixture () {
-  const db = Object.fromEntries(['history', 'settings', 'recommendations'].map(name => [name, memoryDatastore(name)]))
-  const handlers = evaluate(sources[0], { db, createSerialQueue, ...backupReaders, createRecommendationStore, createSyncSnapshotStore, createIdQuery, ...historyHelpers, ...seenHelpers }, 'return { history: History, recommendations }')
-  const history = evaluate(sources[1], { DBHistoryHandlers: handlers.history, toRaw, ...historyHelpers, ...externalMediaHistory, getDataScope: () => null, withDataScope: (_scope, operation) => operation() })
-  const recommendations = evaluate(sources[2], { DBRecommendationHandlers: handlers.recommendations, getDataScope: () => null })
-  const otherModules = Object.fromEntries([...sources[3].matchAll(/^import (\w+)(?:, \{[^}]*\})? from '\.\/modules\//gm)].map(([, name]) => [name, {}]))
-  const store = evaluate(sources[3], {
-    ...otherModules,
+async function fixture (t) {
+  const { History, recommendations } = await loadDatastoreHandlers(t)
+  const handlers = { history: History, recommendations }
+  const [{ default: store }] = await loadModules(['src/renderer/store/index.js'], {
+    ...Object.fromEntries(MODULES.map(name => [name, {}])),
+    DBHistoryHandlers: History,
+    DBRecommendationHandlers: recommendations,
     playlists: { mutations: {} },
-    history,
-    recommendations,
-    watchQueue,
-    persistWatchQueue: store => persistWatchQueue(store, { getItem: () => null, setItem() {} }),
-    scopedActions,
-    shareWellbeingAcrossWindows: () => {},
-    createStore,
-    getProfileSyncSignature,
     settings: {
       state: {},
       actions: {
@@ -68,12 +33,7 @@ function fixture () {
     isSettingSyncEnabled: () => false,
     profileSettingsPlugin: () => {},
     sharedSettingValue: (settings, key) => settings[key],
-    isRemoteSyncDispatch: () => false,
-    historyChanges: createHistoryChangeTracker(),
-    trackLocalSyncDeletions,
-    MAIN_PROFILE_ID: 'allChannels',
-    SYNC_ACTION_REASONS: new Map(),
-    SYNC_MUTATION_REASONS: new Map(),
+    shareWellbeingAcrossWindows: () => {},
   })
   const reloads = []
   const dispatch = store.dispatch
@@ -119,8 +79,8 @@ const removals = {
 
 for (const origin of ['same-session', 'loaded']) {
   for (const [name, remove] of Object.entries(removals)) {
-    test(`${name} removal refreshes ${origin} evidence and epoch without retaining a discovery seed`, async () => {
-      const f = fixture()
+    test(`${name} removal refreshes ${origin} evidence and epoch without retaining a discovery seed`, async t => {
+      const f = await fixture(t)
       const removed = video('removed', Date.now() - 3 * 86400000)
       const retained = video('retained')
       if (origin === 'loaded') {
@@ -153,8 +113,8 @@ for (const origin of ['same-session', 'loaded']) {
   }
 }
 
-test('clearing empty history also clears cold-start feedback and refreshes the epoch', async () => {
-  const f = fixture()
+test('clearing empty history also clears cold-start feedback and refreshes the epoch', async t => {
+  const f = await fixture(t)
   await f.store.dispatch('grabHistory')
   await learn(f.store, video('cold-start'))
   await f.settle()
@@ -173,8 +133,8 @@ test('clearing empty history also clears cold-start feedback and refreshes the e
   assert.deepEqual(seeds(f.store), [])
 })
 
-test('a sync deletion refreshes feedback even when its video is absent from renderer history', async () => {
-  const f = fixture()
+test('a sync deletion refreshes feedback even when its video is absent from renderer history', async t => {
+  const f = await fixture(t)
   await learn(f.store, video('removed'))
   await f.settle()
 
@@ -190,8 +150,8 @@ test('a sync deletion refreshes feedback even when its video is absent from rend
   assert.ok(!seeds(f.store).includes('removed'))
 })
 
-test('playback upserts, progress and sync additions preserve evidence without reloading', async () => {
-  const f = fixture()
+test('playback upserts, progress and sync additions preserve evidence without reloading', async t => {
+  const f = await fixture(t)
   await learn(f.store, video('retained'))
   await f.settle()
   const epoch = f.store.getters.getRecommendationEpoch
@@ -208,8 +168,8 @@ test('playback upserts, progress and sync additions preserve evidence without re
   assert.deepEqual(evidenceIds(f.store.getters.getRecommendationRecords), ['retained'])
 })
 
-test('sync insertions keep newer local history in the cache', async () => {
-  const f = fixture()
+test('sync insertions keep newer local history in the cache', async t => {
+  const f = await fixture(t)
   await f.store.dispatch('updateHistory', video('watched', 3))
 
   await f.store.dispatch('applyHistorySyncChanges', { insertions: [video('watched', 2)], updates: [], deletions: [] })
