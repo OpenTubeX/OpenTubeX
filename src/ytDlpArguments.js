@@ -4,9 +4,7 @@ import { findPlatformByHost } from './platforms/routes.js'
 import { isYtDlpMediaUrl } from './ytDlpMediaUrl.js'
 import { isVideoId } from './sharedUtils.js'
 import { parseTwitchVodId } from './twitchUrls.js'
-import parseArgsStringToArgv from 'string-argv'
-
-export { isYtDlpMediaUrl }
+import splitArguments from 'string-argv'
 
 export const PLAYLIST_ID_REGEX = /^[\w-]{10,128}$/
 export const DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT = 200
@@ -322,7 +320,7 @@ export function splitDownloadArguments(payload, args, count) {
  * that fails would shift the numbers, and so the file names, of the ones after it.
  * The native bridges accept `--parse-metadata` only with this value.
  */
-export const LOCAL_PLAYLIST_INDEX_METADATA = 'original_url:[?&]index=(?P<opentubex_playlist_index>[0-9]+)(?:&|$)'
+const LOCAL_PLAYLIST_INDEX_METADATA = 'original_url:[?&]index=(?P<opentubex_playlist_index>[0-9]+)(?:&|$)'
 /**
  * Deletes subtitle files after embedding them. The native bridges accept
  * `--compat-options` only with this value, as others can turn off yt-dlp's
@@ -394,16 +392,6 @@ export function withGlobalSectionsFlag(payload, globalArgs) {
   const { globalSections, ...rest } = payload
   return /** @type {T} */ (hasDownloadSectionsArgument(globalArgs) ? { ...rest, globalSections: true } : rest)
 }
-/**
- * Splits a custom argument string like a shell does for quotes, so
- * `--format="bv*+ba"` and `"foo"bar` each stay one argument without quotes.
- * @param {string} argsString
- * @returns {string[]}
- */
-export function splitArguments(argsString) {
-  return parseArgsStringToArgv(argsString)
-}
-
 export function automaticNumber(value, maximum) {
   return Number.isFinite(Number(value)) && Number(value) > 0 && Number(value) <= maximum
     ? Number(value)

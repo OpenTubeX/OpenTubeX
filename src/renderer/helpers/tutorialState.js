@@ -1,11 +1,11 @@
 import { DBSettingHandlers } from '../../datastores/handlers/index'
 import { readStored, writeStored } from './deviceStorage.js'
 
-export const TUTORIAL_AUDIENCE_STORAGE_KEY = 'opentubex.tutorial.audience'
+const TUTORIAL_AUDIENCE_STORAGE_KEY = 'opentubex.tutorial.audience'
 export const TUTORIAL_AUDIENCE_SETTING_ID = 'tutorialAudience'
 export const LAST_USED_VERSION_SETTING_ID = 'lastUsedVersion'
 
-export function getTutorialAudience(persistedAudience) {
+function getTutorialAudience(persistedAudience) {
   const localAudience = readStored(TUTORIAL_AUDIENCE_STORAGE_KEY)
   if (localAudience === 'completed' || persistedAudience === 'completed') return 'completed'
   return localAudience ?? persistedAudience ?? null
@@ -16,13 +16,13 @@ export function getTutorialAudience(persistedAudience) {
  * commits localStorage writes lazily, so an app stopped right after the
  * tutorial can keep 'new' there, while the database kept the completion.
  */
-export function cacheCompletedTutorialAudience() {
+function cacheCompletedTutorialAudience() {
   if (readStored(TUTORIAL_AUDIENCE_STORAGE_KEY) !== 'completed') {
     writeStored(TUTORIAL_AUDIENCE_STORAGE_KEY, 'completed')
   }
 }
 
-export async function setTutorialAudience(audience) {
+async function setTutorialAudience(audience) {
   writeStored(TUTORIAL_AUDIENCE_STORAGE_KEY, audience)
   try {
     await DBSettingHandlers.upsert(TUTORIAL_AUDIENCE_SETTING_ID, audience)

@@ -7,31 +7,25 @@ import { IpcChannels } from '../constants'
 import { videoMetadataCache } from '../datastores'
 import { fetchCastMedia, resolveCastMediaAddresses } from './castMediaServer'
 import { fetchOriginalTitle } from './originalTitle'
+import { createSlots } from '../renderer/helpers/concurrent-map'
 import { createSerialQueue } from '../serialQueue.js'
 import { isNonPublicNetworkHost, readAtMost } from './utils'
 import { handleTrusted, sendToAppWindows } from './ipc'
 import { readSetting } from './settings'
 import { isVideoId } from '../sharedUtils'
+
 const MAX_TITLE_LENGTH = 10_000
 const MAX_DESCRIPTION_LENGTH = 1_000_000
 const MAX_THUMBNAIL_DATA_URL_LENGTH = 8_000_000
-const ORIGINAL_TITLE_LOOKUP_CONCURRENCY = 4
 const CARD_TITLE_LIMIT = 2000
-
-const enqueue = createSerialQueue()
-// Feeds fetched before a clear may finish saving after it.
-let clearedAt = 0
 
 /**
  * Runs an operation on the cache after the ones before it, so it cannot
  * write again what a clear removed.
- * @template T
- * @param {() => Promise<T>} operation
- * @returns {Promise<T>}
  */
-export function enqueueVideoMetadataCacheTask(operation) {
-  return enqueue(operation)
-}
+export const enqueueVideoMetadataCacheTask = createSerialQueue()
+// Feeds fetched before a clear may finish saving after it.
+let clearedAt = 0
 
 /** When the cache was last cleared, so observations made before can be dropped. */
 export function getVideoMetadataCacheClearedAt() {
@@ -199,7 +193,7 @@ async function findFeedTitles(videoId) {
  * @param {{ videoId: string, title: string, description: string, descriptionHtml?: string, localizedTitle?: string, localizedDescription?: string, localizedDescriptionHtml?: string, thumbnailUrl: string, thumbnail: string | null, observedAt?: number }} input
  */
 export function updateVideoMetadataCache(input) {
-  return enqueue(async () => {
+  return enqueueVideoMetadataCacheTask(async () => {
     if (!isVideoId(input?.videoId)) {
       throw new TypeError('Invalid video ID')
     }
@@ -306,9 +300,7 @@ export function updateVideoMetadataCache(input) {
  */
 const cardTitles = new Map()
 
-let runningLookups = 0
-/** @type {(() => void)[]} */
-const waitingLookups = []
+const lookupSlots = createSlots(4)
 /** @type {Map<string, Promise<{ title: string | null | undefined, lookedUpAt: number }>>} */
 const pendingLookups = new Map()
 
@@ -321,23 +313,10 @@ const pendingLookups = new Map()
 function lookUpOriginalTitle(videoId) {
   let lookup = pendingLookups.get(videoId)
   if (!lookup) {
-    lookup = (async () => {
-      if (runningLookups < ORIGINAL_TITLE_LOOKUP_CONCURRENCY) {
-        runningLookups += 1
-      } else {
-        // A finished lookup hands its slot to the next one.
-        await new Promise(resolve => waitingLookups.push(resolve))
-      }
-      try {
-        const lookedUpAt = Date.now()
-        return { title: await fetchOriginalTitle((input, init) => net.fetch(input, init), videoId), lookedUpAt }
-      } finally {
-        const next = waitingLookups.shift()
-        if (next) next()
-        else runningLookups -= 1
-        pendingLookups.delete(videoId)
-      }
-    })()
+    lookup = lookupSlots.run(async () => {
+      const lookedUpAt = Date.now()
+      return { title: await fetchOriginalTitle((input, init) => net.fetch(input, init), videoId), lookedUpAt }
+    }).finally(() => pendingLookups.delete(videoId))
     pendingLookups.set(videoId, lookup)
   }
   return lookup
@@ -406,7 +385,7 @@ export async function recordFeedVideoTitles(observations, { lookUpTitles = true 
     originalTitles = new Map(await Promise.all(lookupIds.map(async videoId => [videoId, await lookUpOriginalTitle(videoId)])))
   }
 
-  await enqueue(async () => {
+  await enqueueVideoMetadataCacheTask(async () => {
     const stored = await videoMetadataCache.findAsync({ _id: { $in: ids } })
     const documents = new Map(stored.map(doc => [doc._id, doc]))
     const changed = new Map()
@@ -507,7 +486,7 @@ export function recordOriginalFeedTitles(titles) {
     if (cardTitles.size > CARD_TITLE_LIMIT) cardTitles.delete(cardTitles.keys().next().value)
   }
 
-  return enqueue(async () => {
+  return enqueueVideoMetadataCacheTask(async () => {
     const documents = new Map((await videoMetadataCache.findAsync({ _id: { $in: valid.map(({ videoId }) => feedTitlesId(videoId)) } }))
       .map(doc => [doc._id, doc]))
     const changed = new Map()
@@ -566,10 +545,10 @@ export async function recordSubscriptionFeedTitles(updates) {
   }
 }
 
-export function clearVideoMetadataCache() {
+function clearVideoMetadataCache() {
   clearedAt = Date.now()
   cardTitles.clear()
-  return enqueue(async () => {
+  return enqueueVideoMetadataCacheTask(async () => {
     await videoMetadataCache.dropDatabaseAsync()
   })
 }

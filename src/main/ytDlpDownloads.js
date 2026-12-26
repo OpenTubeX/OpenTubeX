@@ -1,10 +1,11 @@
 import {
   buildYtDlpDownloadArguments, PLAYLIST_ID_REGEX, DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT,
-  SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument, splitArguments, isYtDlpMediaUrl,
+  SUBTITLE_FORMATS, MAX_LOCAL_PLAYLIST_VIDEOS, isDeniedCustomArgument,
   isSafeDownloadFilenameTemplate, DOT_FIELD_PATTERN, playlistDownloadPartLimit, splitDownloadArguments,
   expectedDownloadDuration, YT_DLP_UTF8_OUTPUT_ARGUMENTS, PROCESSING_PREFIX, withGlobalSectionsFlag,
   parseDownloadTimestamp, parseYtDlpPrintedField, savesTwitchChat, ytDlpImpersonationArguments
 } from '../ytDlpArguments'
+import { isYtDlpMediaUrl } from '../ytDlpMediaUrl'
 import { execFile, spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, statSync } from 'node:fs'
@@ -12,6 +13,7 @@ import { lstat, mkdtemp, readdir, readFile, rm, stat, statfs, unlink, writeFile 
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { promisify } from 'node:util'
 import { app, powerMonitor, shell } from 'electron'
+import splitArguments from 'string-argv'
 import { readSetting } from './settings'
 import { isTrustedSender, sendToAppWindows } from './ipc'
 import { IpcChannels } from '../constants'
@@ -615,7 +617,7 @@ async function drainDownloadQueue() {
   }
 }
 
-async function requestDownloadQueueDrain() {
+export async function requestDownloadQueueDrain() {
   downloadQueueDrainRequested = true
   if (downloadQueueDrainRunning) return
   downloadQueueDrainRunning = true
@@ -1927,10 +1929,6 @@ export async function restoreYtDlpDownloadQueue() {
     throw error
   })
   return persistedDownloadQueueRestorePromise
-}
-
-export function refreshYtDlpDownloadQueue() {
-  return requestDownloadQueueDrain()
 }
 
 /**

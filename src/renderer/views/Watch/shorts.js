@@ -53,11 +53,8 @@ export const shortsComputed = {
   shortsPlayerHeight: function () {
     return this.shortsPlayerWidth / (this.videoAspectRatio ?? 9 / 16)
   },
-  subscriptionShortsFeedActive: function () {
-    return this.customShortsPlayerActive
-  },
   subscriptionShortsFeed: function () {
-    if (!this.subscriptionShortsFeedActive) {
+    if (!this.customShortsPlayerActive) {
       return []
     }
 
@@ -308,7 +305,7 @@ export const shortsMethods = {
         try {
           await this.getShortsVideoInformation(videoId)
         } catch (error) {
-          console.warn(`Could not preload Short ${videoId}`, error)
+          console.warn('Could not preload Short %s', videoId, error)
         }
       }
     }

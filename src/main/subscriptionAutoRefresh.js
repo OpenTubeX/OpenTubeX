@@ -33,12 +33,16 @@ export function getSubscriptionAutoRefreshOwner() {
   return subscriptionAutoRefreshOwner
 }
 
-function broadcastSubscriptionAutoRefreshState() {
-  sendToAppWindows(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_STATE_CHANGED, {
+function getSubscriptionAutoRefreshState() {
+  return {
     inProgress: isSubscriptionAutoRefreshInProgress(),
     percentage: subscriptionAutoRefreshProgress,
     tab: subscriptionAutoRefreshOwner?.feedTab ?? null
-  })
+  }
+}
+
+function broadcastSubscriptionAutoRefreshState() {
+  sendToAppWindows(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_STATE_CHANGED, getSubscriptionAutoRefreshState())
 }
 
 /**
@@ -117,12 +121,7 @@ export function setupSubscriptionAutoRefreshIpc({ backgroundSubscriptions, updat
       }
     }
 
-    if (
-      !canAcquire() ||
-      (subscriptionAutoRefreshOwner && !subscriptionAutoRefreshOwner.webContents.isDestroyed())
-    ) {
-      return false
-    }
+    if (!canAcquire() || isSubscriptionAutoRefreshInProgress()) return false
 
     await backgroundSubscriptions.setBackground(false)
     if (!canAcquire() || isSubscriptionAutoRefreshInProgress()) {
@@ -141,11 +140,7 @@ export function setupSubscriptionAutoRefreshIpc({ backgroundSubscriptions, updat
     return true
   }
 
-  handleTrusted(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_GET_STATE, () => ({
-    inProgress: isSubscriptionAutoRefreshInProgress(),
-    percentage: subscriptionAutoRefreshProgress,
-    tab: subscriptionAutoRefreshOwner?.feedTab ?? null
-  }), { inProgress: false, percentage: 0, tab: null })
+  handleTrusted(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_GET_STATE, getSubscriptionAutoRefreshState, { inProgress: false, percentage: 0, tab: null })
 
   onTrusted(IpcChannels.SUBSCRIPTION_AUTO_REFRESH_SET_PROGRESS, (event, tabId, percentage) => {
     if (

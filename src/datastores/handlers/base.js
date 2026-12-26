@@ -869,10 +869,6 @@ class WatchStats {
     })
   }
 
-  static addHistoricalWatchTime(date, secondsByChannel) {
-    return this.runWrite(() => this._addHistoricalWatchTime(date, secondsByChannel))
-  }
-
   static async _addHistoricalWatchTime(date, secondsByChannel) {
     const existingRecord = await this.db.watchStats.findOneAsync({ date })
     if (existingRecord?.historyEstimateApplied) { return true }
@@ -1357,12 +1353,6 @@ class Playlists {
   /** The saved `sourceRead` of a playlist, see `PlaylistSourceRead`, without reading its videos */
   static async findSourceRead(_id) {
     return (await this.db.playlists.findOneAsync({ _id }, { sourceRead: 1 }))?.sourceRead ?? null
-  }
-
-  /** Unlike `upsert`, this never recreates a playlist that was deleted */
-  static async updateSortOrder(_id, sortOrder) {
-    const { numAffected } = await this.db.playlists.updateAsync({ _id }, { $set: { sortOrder } }, { upsert: false })
-    return numAffected > 0
   }
 
   static async upsertIfUnchanged(playlist, previous) {
@@ -1932,10 +1922,6 @@ class SubscriptionCache {
       }
       await db.subscriptionCache.replaceManyAsync([...changed].map(channelId => documents.get(channelId)))
     })
-  }
-
-  static markEntriesAsSeen(channelId, tab, entries) {
-    return this.markEntriesAsSeenMany([{ channelId, tab, entries }])
   }
 
   static updateShortsWithChannelPageShortsByChannelId(channelId, entries) {

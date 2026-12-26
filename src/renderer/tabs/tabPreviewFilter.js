@@ -11,5 +11,5 @@ export const tabPreviewFilter = ref('')
 export function setTabPreviewFilter(filter) {
   tabPreviewFilter.value = filter
   // The main process outlives a renderer reload, so report the first value too.
-  if (process.env.IS_ELECTRON) window.ftElectron?.tabs?.setPreviewFilter?.(filter)
+  if (process.env.IS_ELECTRON) window.ftElectron.tabs.setPreviewFilter(filter)
 }

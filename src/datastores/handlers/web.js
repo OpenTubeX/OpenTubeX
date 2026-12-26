@@ -1,13 +1,8 @@
 import * as baseHandlers from './base'
-import { loadLegacySubscriptionCache, removeLegacySubscriptionCache } from '../index'
 import { createBrowserSubscriptionCache } from '../browserSubscriptionCache'
 import { getDataScope } from './dataScope.js'
 
-export const subscriptionCache = createBrowserSubscriptionCache(
-  loadLegacySubscriptionCache,
-  'opentubex-subscription-cache',
-  removeLegacySubscriptionCache
-)
+export const subscriptionCache = createBrowserSubscriptionCache()
 
 // TODO: Syncing
 // Syncing on the web would involve a different implementation

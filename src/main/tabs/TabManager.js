@@ -23,7 +23,6 @@ import {
   normalizeTabPreviewFileName,
   normalizeTabPreviewFilter
 } from './tabPreviewCache.js'
-import { isTabActivatable } from './tabAvailability.js'
 import {
   DEFAULT_NEW_TAB_POSITION,
   getNewTabSkipSilence,
@@ -1064,11 +1063,10 @@ export class TabManager {
    * @returns {boolean}
    */
   _isTabActivatable(tab) {
-    return isTabActivatable(
-      tab,
-      this._deferredCloseTabIds,
-      this._deferredUnloadTabIds
-    )
+    return tab != null &&
+      tab.isTransferStaged !== true &&
+      !this._deferredCloseTabIds.has(tab.id) &&
+      !this._deferredUnloadTabIds.has(tab.id)
   }
 
   /**

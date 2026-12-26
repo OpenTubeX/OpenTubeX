@@ -63,7 +63,7 @@ async function androidRotationHarness(overrides = {}) {
     props: { format: 'legacy', shortsPlayer: false, startInFullwindow: false },
     ...overrides,
   }
-  context.lockScreenOrientation ??= orientation => orientation === 'landscape'
+  context.requestOrientation ??= orientation => orientation === 'landscape'
     ? context.setLandscapeOrientation(true)
     : Promise.resolve(calls.push('orientation:portrait'))
   // The players of two videos each have their own stand-ins

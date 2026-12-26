@@ -14,17 +14,6 @@ export function getSyncedTabPreview(tab) {
 }
 
 /**
- * Resolve the fallback preview image for a tab when no screenshot has been
- * captured yet. Channel and video tabs use cached creator pictures; other
- * external-media sites use the site's conventional favicon.
- * @param {{ route?: { path?: string, fullPath?: string, query?: { url?: string } }, url?: string }} tab
- * @returns {string | null}
- */
-export function getTabPreviewFallbackUrl(tab) {
-  return getTabAvatarUrl(tab)
-}
-
-/**
  * Electron falls back to the video thumbnail when a tab has no screenshot.
  * Screenshots already show the page's grayscale filter, thumbnails don't.
  * @param {string | null | undefined} url
@@ -33,6 +22,12 @@ export function isPageCapture(url) {
   return typeof url === 'string' && url.startsWith('data:')
 }
 
+/**
+ * Channel and video tabs use cached creator pictures; other external-media
+ * sites use the site's conventional favicon.
+ * @param {{ avatarUrl?: string, route?: { path?: string, fullPath?: string, query?: { url?: string } }, url?: string }} tab
+ * @returns {string | null}
+ */
 export function getTabAvatarUrl(tab) {
   if (tab?.avatarUrl) return tab.avatarUrl
   if (process.env.IS_CAPACITOR) {

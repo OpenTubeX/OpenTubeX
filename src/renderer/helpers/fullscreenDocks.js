@@ -7,7 +7,7 @@
  * it had, so expanding it again can take that weight back.
  */
 
-export const FULLSCREEN_DOCK_COLLAPSED_HEIGHT = 60
+const FULLSCREEN_DOCK_COLLAPSED_HEIGHT = 60
 export const FULLSCREEN_DOCK_OUTER_INSET = 12
 export const FULLSCREEN_DOCK_GAP = 12
 
@@ -91,7 +91,7 @@ function getFullscreenDockLoanChain(preferredDonor, collapsedState) {
  * @param {number} containerHeight
  * @param {string} [preferredDonor]
  */
-export function takeFullscreenDockWeight(openDocks, dock, amount, weights, collapsedState, containerHeight, preferredDonor) {
+function takeFullscreenDockWeight(openDocks, dock, amount, weights, collapsedState, containerHeight, preferredDonor) {
   const donors = openDocks
     .filter(name => name !== dock)
     .map(name => ({

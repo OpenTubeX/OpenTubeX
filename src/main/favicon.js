@@ -1,9 +1,8 @@
-import { isIP } from 'node:net'
 import { Readable } from 'node:stream'
 import { decodeHTMLAttribute } from 'entities'
 
 import { getFaviconUrl } from '../searchEngines.js'
-import { isNonPublicNetworkAddress, isNonPublicNetworkHost, readAtMost } from './utils.js'
+import { isNonPublicNetworkAddress, isNonPublicNetworkHost, readAtMost, lookupHost } from './utils.js'
 
 const MAX_ICON_BYTES = 262_144
 // Icons are declared in <head>, so the start of a page is enough to find them.
@@ -50,7 +49,7 @@ function faviconScore(attributes) {
  * @param {string} pageUrl
  * @returns {string | null}
  */
-export function extractFaviconUrl(html, pageUrl) {
+function extractFaviconUrl(html, pageUrl) {
   const candidates = []
 
   for (const match of html.matchAll(/<link\b[^>]*>/gi)) {
@@ -64,20 +63,6 @@ export function extractFaviconUrl(html, pageUrl) {
   }
 
   return candidates.toSorted((a, b) => b.score - a.score)[0]?.url ?? null
-}
-
-/**
- * @param {string} hostname
- * @param {(hostname: string) => Promise<string[]>} resolveAddresses
- * @returns {Promise<string[]>} no addresses for hosts that cannot be resolved
- */
-async function lookupHost(hostname, resolveAddresses) {
-  const host = hostname.replaceAll(/^\[|\]$/g, '')
-  try {
-    return isIP(host) ? [host] : (await resolveAddresses(host)).filter(address => isIP(address))
-  } catch {
-    return []
-  }
 }
 
 /**

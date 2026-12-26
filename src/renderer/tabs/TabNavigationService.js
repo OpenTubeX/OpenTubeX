@@ -210,7 +210,7 @@ export class TabNavigationService {
         }
 
         if (outgoingTabId && outgoingTabId !== tabId) {
-          await tabLifecycleService.run(outgoingTabId, 'deactivate', { toTabId: tabId })
+          await tabLifecycleService.run(outgoingTabId, 'deactivate')
         }
 
         if (this.isTransitionStale(tabId, revision, requestId)) {
@@ -227,7 +227,7 @@ export class TabNavigationService {
         })
         await nextAnimationFrame()
 
-        await tabLifecycleService.run(tabId, 'activate', { fromTabId: outgoingTabId })
+        await tabLifecycleService.run(tabId, 'activate')
         if (this.isTransitionStale(tabId, revision, requestId)) {
           return false
         }
@@ -278,7 +278,7 @@ export class TabNavigationService {
       return
     }
 
-    const route = serializeResolvedRoute(this.resolve(location, this.resolve(tab.route)))
+    const route = normalizeRoute(this.resolve(location, this.resolve(tab.route)))
     this.saveScroll(tabId)
     this.store.commit('prepareTabReloadRoute', { tabId, route })
     this.publishRoute(tabId, route)
@@ -345,7 +345,7 @@ export class TabNavigationService {
       return
     }
     const to = this.resolve(location, from)
-    const route = serializeResolvedRoute(to)
+    const route = normalizeRoute(to)
     const initialTitle = typeof location?.state?.tabTitle === 'string'
       ? location.state.tabTitle
       : null
@@ -768,9 +768,9 @@ export class TabNavigationService {
     if (!entry || historyIndex === tab.historyIndex || this.resolve(entry.route).fullPath !== fullPath) return
     const history = tab.history.map(normalizeHistoryEntry)
     if (updatesPage) {
-      history[historyIndex].route = serializeResolvedRoute(route)
+      history[historyIndex].route = normalizeRoute(route)
     } else if (route) {
-      history[historyIndex] = { route: serializeResolvedRoute(route), title: route.fullPath, titlePending: true, scroll: { left: 0, top: 0 } }
+      history[historyIndex] = { route: normalizeRoute(route), title: route.fullPath, titlePending: true, scroll: { left: 0, top: 0 } }
     }
     if (typeof title === 'string' && title.length > 0) {
       history[historyIndex].title = title
@@ -929,17 +929,6 @@ function withoutNullQueryValues(query) {
   return Object.fromEntries(Object.entries(query)
     .filter(([, value]) => value != null)
     .map(([key, value]) => [key, Array.isArray(value) ? value.filter(item => item != null) : value]))
-}
-
-function serializeResolvedRoute(route) {
-  return normalizeRoute({
-    name: typeof route.name === 'string' ? route.name : null,
-    path: route.path,
-    params: route.params,
-    query: route.query,
-    hash: route.hash,
-    fullPath: route.fullPath
-  })
 }
 
 /**

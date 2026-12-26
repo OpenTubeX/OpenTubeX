@@ -1,3 +1,4 @@
+import { mapConcurrently } from '../concurrent-map.js'
 import { isYtDlpPlaybackSourceCacheable } from './ytDlpPlaybackCache.js'
 
 export const MAX_YT_DLP_PRELOAD_COUNT = 10
@@ -58,7 +59,7 @@ export function buildYtDlpPlaybackCacheKey(getters) {
 /**
  * @param {unknown} value
  */
-export function normalizeYtDlpPreloadCount(value) {
+function normalizeYtDlpPreloadCount(value) {
   const count = Number(value)
   if (!Number.isInteger(count) || count <= 0) return 0
   return Math.min(count, MAX_YT_DLP_PRELOAD_COUNT)
@@ -67,7 +68,7 @@ export function normalizeYtDlpPreloadCount(value) {
 /**
  * @param {unknown} value
  */
-export function normalizeYtDlpPreloadConcurrency(value) {
+function normalizeYtDlpPreloadConcurrency(value) {
   const concurrency = Number(value)
   if (!Number.isInteger(concurrency) || concurrency <= 0) {
     return DEFAULT_YT_DLP_PRELOAD_CONCURRENCY
@@ -203,16 +204,8 @@ export async function preloadYtDlpPlaybackSources(videoIds, {
     })
   }
 
-  async function preloadBatch(videoIds, concurrency, retryQueue) {
-    let nextIndex = 0
-    async function worker() {
-      while (nextIndex < videoIds.length) {
-        await preloadVideo(videoIds[nextIndex++], concurrency, retryQueue)
-      }
-    }
-    const workerCount = Math.min(videoIds.length, concurrency)
-    await Promise.all(Array.from({ length: workerCount }, worker))
-  }
+  const preloadBatch = (videoIds, concurrency, retryQueue) =>
+    mapConcurrently(videoIds, concurrency, videoId => preloadVideo(videoId, concurrency, retryQueue))
 
   await preloadBatch(uniqueVideoIds, normalizedConcurrency, retryVideoIds)
 

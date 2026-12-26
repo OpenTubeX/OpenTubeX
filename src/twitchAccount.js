@@ -71,12 +71,12 @@ function isNumericId(id) {
 
 /**
  * @param {Fetcher} fetcher
- * @param {string} path
+ * @param {string} url
  * @param {Record<string, string>} form
  * @param {AbortSignal} [signal]
  */
-async function postForm(fetcher, path, form, signal) {
-  return await fetcher(`${ID_URL}/${path}`, {
+async function postForm(fetcher, url, form, signal) {
+  return await fetcher(url, {
     method: 'POST',
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
@@ -92,7 +92,7 @@ async function postForm(fetcher, path, form, signal) {
  * @returns {Promise<TwitchSignInCode>}
  */
 export async function requestTwitchSignInCode(fetcher) {
-  const response = await postForm(fetcher, 'device', { client_id: TWITCH_TV_CLIENT_ID, scopes: SCOPES })
+  const response = await postForm(fetcher, `${ID_URL}/device`, { client_id: TWITCH_TV_CLIENT_ID, scopes: SCOPES })
   const data = await response.json().catch(() => null)
   if (!response.ok || typeof data?.device_code !== 'string' || typeof data.user_code !== 'string') {
     throw new Error(`Twitch returned HTTP ${response.status}`)
@@ -120,7 +120,7 @@ export async function requestTwitchSignInCode(fetcher) {
 export async function pollTwitchSignIn(fetcher, deviceCode, signal) {
   let response
   try {
-    response = await postForm(fetcher, 'token', {
+    response = await postForm(fetcher, `${ID_URL}/token`, {
       client_id: TWITCH_TV_CLIENT_ID,
       device_code: deviceCode,
       grant_type: 'urn:ietf:params:oauth:grant-type:device_code'
@@ -314,14 +314,7 @@ export async function sendTwitchMinuteWatched(fetcher, userId, broadcast) {
   }
   // Base64 of the UTF-8 JSON, as Twitch's website sends it
   const json = new TextEncoder().encode(JSON.stringify([event]))
-  const response = await fetcher(SPADE_URL, {
-    method: 'POST',
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ data: btoa(String.fromCharCode(...json)) }).toString(),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-  })
+  const response = await postForm(fetcher, SPADE_URL, { data: btoa(String.fromCharCode(...json)) })
   if (!response.ok) throw new Error(`Twitch returned HTTP ${response.status}`)
 }
 
@@ -572,6 +565,6 @@ export async function redeemTwitchReward(fetcher, accessToken, channelId, reward
  * @returns {Promise<boolean>} whether Twitch confirmed it
  */
 export async function revokeTwitchToken(fetcher, accessToken) {
-  const response = await postForm(fetcher, 'revoke', { client_id: TWITCH_TV_CLIENT_ID, token: accessToken })
+  const response = await postForm(fetcher, `${ID_URL}/revoke`, { client_id: TWITCH_TV_CLIENT_ID, token: accessToken })
   return response.ok
 }

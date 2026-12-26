@@ -1,6 +1,4 @@
-import { normalizeSearchText as normalizeCommandText, foldLatinLetters, fuzzyTextScore, fuzzyWordScore, findSubsequenceIndexes } from './textSearch.js'
-
-export { normalizeCommandText }
+import { normalizeSearchText, foldLatinLetters, fuzzyTextScore, fuzzyWordScore, findSubsequenceIndexes } from './textSearch.js'
 
 export const OPEN_COMMAND_PALETTE_EVENT = 'opentubex:open-command-palette'
 
@@ -61,7 +59,7 @@ export function createSharedTextScorer(locale) {
     normalize(text) {
       let normalized = normalizedText.get(text)
       if (normalized === undefined) {
-        normalized = normalizeCommandText(text, locale)
+        normalized = normalizeSearchText(text, locale)
         if (normalizedText.size < 10000) normalizedText.set(text, normalized)
       }
       return normalized
@@ -117,7 +115,7 @@ function scoreCommand(query, tokens, command, shared) {
  * @returns {Array<object>}
  */
 export function filterCommandPaletteCommands(commands, query, locale) {
-  const normalizedQuery = normalizeCommandText(query, locale)
+  const normalizedQuery = normalizeSearchText(query, locale)
   if (normalizedQuery === '') return commands
 
   const tokens = queryTokens(normalizedQuery)
@@ -159,7 +157,7 @@ function normalizedCharacterMap(value, locale) {
   let candidate = ''
   const originalIndexes = []
   for (let index = 0; index < characters.length; index++) {
-    // Matches normalizeCommandText for each character
+    // Matches normalizeSearchText for each character
     const normalized = foldLatinLetters(characters[index]
       .toLocaleLowerCase(locale)
       .normalize('NFKD')
@@ -213,7 +211,7 @@ function tokenHighlightIndexes(token, candidate) {
  * @returns {Array<{text: string, highlighted: boolean}>}
  */
 export function highlightCommandText(value, query, locale) {
-  const normalizedQuery = normalizeCommandText(query, locale)
+  const normalizedQuery = normalizeSearchText(query, locale)
   if (normalizedQuery === '') return [{ text: value, highlighted: false }]
   const { characters, candidate, originalIndexes } = normalizedCharacterMap(value, locale)
 

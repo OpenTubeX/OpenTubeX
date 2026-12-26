@@ -79,7 +79,7 @@ export async function getPlaylistMetadata(playlistId, signal) {
     return await primary()
   } catch (error) {
     if (!fallback || signal.aborted) throw error
-    console.warn(`Loading playlist ${playlistId} with the fallback backend`, error)
+    console.warn('Loading playlist %s with the fallback backend', playlistId, error)
     return await secondary()
   }
 }
@@ -108,7 +108,7 @@ export async function refreshPlaylistBookmarks() {
         return [playlist.id, await getPlaylistMetadata(playlist.id, signal)]
       } catch (error) {
         if (!signal.aborted) {
-          console.error(`Could not refresh saved playlist ${playlist.id}`, error)
+          console.error('Could not refresh saved playlist %s', playlist.id, error)
           failed++
         }
         return null

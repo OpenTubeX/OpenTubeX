@@ -250,7 +250,7 @@ export function downloadWatchRoute(download, videoId, filePath) {
  * The media page of another site's download plays its file under the media's
  * address, so that its progress and history match the media's.
  */
-export function externalMediaDownloadRoute(download, filePath) {
+function externalMediaDownloadRoute(download, filePath) {
   return {
     path: '/external-media',
     query: {
@@ -262,7 +262,7 @@ export function externalMediaDownloadRoute(download, filePath) {
 }
 
 /** The page that plays a downloaded file */
-export function downloadFileRoute(download, file) {
+function downloadFileRoute(download, file) {
   return isExternalMediaDownload(download)
     ? externalMediaDownloadRoute(download, file.path)
     : downloadWatchRoute(download, file.videoId, file.path)

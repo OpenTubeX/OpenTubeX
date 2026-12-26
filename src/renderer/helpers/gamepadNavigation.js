@@ -683,7 +683,7 @@ function getPressedActions(gamepads, readAxis) {
  * @param {boolean} [options.remote] For a TV remote, which opens the keyboard of text fields with Enter
  * @returns {boolean}
  */
-export function moveGamepadFocus(direction, { remote = false } = {}) {
+function moveGamepadFocus(direction, { remote = false } = {}) {
   finishTvRowGlides()
   const activeElement = document.activeElement
   // A slider that scrolled out of view leaves for what shows instead of changing.
@@ -904,7 +904,7 @@ function findCandidateFromUnlistedFocus(focused, candidates, direction) {
  * @param {object} [options]
  * @param {boolean} [options.remote] For a TV remote, see moveGamepadFocus()
  */
-export function activateGamepadFocus({ remote = false } = {}) {
+function activateGamepadFocus({ remote = false } = {}) {
   const activeElement = document.activeElement
   if (
     !(activeElement instanceof HTMLElement) ||
@@ -1722,17 +1722,8 @@ function adjustRangeInput(input, direction) {
 function isVisible(element) {
   // Content of a background tab keeps its layout without rendering it, so
   // checking that first also keeps from laying out the hidden tab.
-  if (typeof element.checkVisibility === 'function') {
-    // Chromium before 121 only knows the older name of the visibility option.
-    if (!isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })) return false
-    const rect = element.getBoundingClientRect()
-    return rect.width > 0 && rect.height > 0
-  }
-  if (!isRendered(element)) return false
+  // Chromium before 121 only knows the older name of the visibility option.
+  if (!isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })) return false
   const rect = element.getBoundingClientRect()
-  const style = getComputedStyle(element)
-  return rect.width > 0 &&
-    rect.height > 0 &&
-    style.visibility !== 'hidden' &&
-    style.visibility !== 'collapse'
+  return rect.width > 0 && rect.height > 0
 }

@@ -1,4 +1,5 @@
 /**
+ * Whether yt-dlp may get the address: only web URLs with no embedded credentials.
  * @param {unknown} value
  * @returns {boolean}
  */

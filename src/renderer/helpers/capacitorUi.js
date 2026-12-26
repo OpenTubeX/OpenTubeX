@@ -35,10 +35,11 @@ export function isRequestedTurnPending() {
 }
 
 /**
+ * Turns the screen to the orientation, also while the system locks rotation.
  * @param {'portrait' | 'landscape' | null} orientation `null` frees the screen.
  * @param {string} [type] The exact orientation to lock
  */
-function requestOrientation(orientation, type) {
+export function requestOrientation(orientation, type) {
   const current = globalThis.screen?.orientation?.type ?? ''
   // Large Android screens can ignore the lock too, so freeing it only turns a
   // screen that it holds.
@@ -76,14 +77,6 @@ export function shouldRotateFullscreenToLandscape(fullscreen, video, enabled = t
 
 export function setLandscapeOrientation(landscape) {
   return requestOrientation(landscape ? 'landscape' : null)
-}
-
-/**
- * Turns the screen to the orientation, also while the system locks rotation.
- * @param {'portrait' | 'landscape'} orientation
- */
-export function lockScreenOrientation(orientation) {
-  return requestOrientation(orientation)
 }
 
 /** @param {() => boolean} stillWanted Checked once the orientation is known. */

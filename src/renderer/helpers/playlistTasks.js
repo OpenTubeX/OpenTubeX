@@ -155,7 +155,7 @@ export async function addNewSourceVideosToPlaylist(playlistId, { ifOlderThan = 0
       }
     })
   } catch (error) {
-    console.error(`Could not check the source of playlist ${playlistId} for new videos`, error)
+    console.error('Could not check the source of playlist %s for new videos', playlistId, error)
   } finally {
     checkingSources.delete(playlistId)
   }

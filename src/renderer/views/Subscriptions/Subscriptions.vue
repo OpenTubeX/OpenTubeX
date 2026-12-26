@@ -683,7 +683,7 @@ function updateNewFeedSortBy(value) {
 async function toggleNewFeedView() {
   const value = newFeedView.value === 'tabbed' ? 'combined' : 'tabbed'
   await store.dispatch('updateNewSubscriptionFeedView', value)
-  resetNewFeedScroll()
+  resetTabScroll('new')
 }
 
 const platformFeedView = computed(() => store.getters.getPlatformFeedView === 'tabbed' ? 'tabbed' : 'combined')
@@ -1223,11 +1223,7 @@ function changeNewFeedTab(tab) {
   }
 
   currentNewFeedTab.value = tab
-  resetNewFeedScroll()
-}
-
-function resetNewFeedScroll() {
-  return resetTabScroll('new')
+  resetTabScroll('new')
 }
 
 /**
@@ -1405,7 +1401,7 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
         }
       }
       if (isVisibleNewFeed()) {
-        await resetNewFeedScroll()
+        await resetTabScroll('new')
       }
     }
 
@@ -2168,7 +2164,6 @@ watch([
   nextTick(() => {
     // Observing the elements again measures them once the page is laid out.
     observeHeaderRow()
-    if (headerResizeObserver === null) updateHeaderLayout()
     // Moving the buttons between rows must preserve keyboard focus.
     if (focused instanceof HTMLElement && focused.isConnected && document.activeElement !== focused) {
       focused.focus({ preventScroll: true })
@@ -2181,30 +2176,23 @@ const tabsContainerRef = useTemplateRef('tabsContainerRef')
 // Other tabs need measuring at their full size again
 watch(visibleTabs, () => {
   compactTabs.value = false
-  nextTick(() => {
-    if (headerResizeObserver === null) updateHeaderLayout()
-    else observeHeaderRow()
-  })
+  nextTick(observeHeaderRow)
 })
 
 onMounted(() => {
   // The observer's first report measures the header once the page is laid
   // out. Measuring now would lay out the page while it mounts.
-  if (typeof ResizeObserver === 'function') {
-    headerResizeObserver = new ResizeObserver(entries => {
-      // Hiding the page, such as behind Watch or in a background tab, reports
-      // every element at 0×0. Fitting the header to that would only undo its
-      // layout until it shows again, which reports its real size.
-      if (entries.every(({ contentRect }) => contentRect.width === 0 && contentRect.height === 0) &&
-        !(headerRef.value && isRendered(headerRef.value))) return
-      updateHeaderLayout()
-      // Once the header takes its new layout
-      nextTick(animateHeaderLayout)
-    })
-    observeHeaderRow()
-  } else {
-    nextTick(updateHeaderLayout)
-  }
+  headerResizeObserver = new ResizeObserver(entries => {
+    // Hiding the page, such as behind Watch or in a background tab, reports
+    // every element at 0×0. Fitting the header to that would only undo its
+    // layout until it shows again, which reports its real size.
+    if (entries.every(({ contentRect }) => contentRect.width === 0 && contentRect.height === 0) &&
+      !(headerRef.value && isRendered(headerRef.value))) return
+    updateHeaderLayout()
+    // Once the header takes its new layout
+    nextTick(animateHeaderLayout)
+  })
+  observeHeaderRow()
 })
 
 onBeforeUnmount(() => {

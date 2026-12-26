@@ -5,13 +5,13 @@ import { NEW_CONTENT_PUBLICATION_TOLERANCE_MS, reconcileFetchedSubscriptionEntri
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /** A channel's Home tab is checked for collaborations at most this often. */
-export const COLLABORATION_CHECK_INTERVAL_MS = DAY_MS
+const COLLABORATION_CHECK_INTERVAL_MS = DAY_MS
 
 /** Channels whose last check found no collaborations are checked this often. */
-export const COLLABORATION_CHECK_INTERVAL_WITHOUT_COLLABORATIONS_MS = 7 * DAY_MS
+const COLLABORATION_CHECK_INTERVAL_WITHOUT_COLLABORATIONS_MS = 7 * DAY_MS
 
 /** Each video refresh checks at most this many channels. */
-export const COLLABORATION_CHECKS_PER_REFRESH = 12
+const COLLABORATION_CHECKS_PER_REFRESH = 12
 
 /**
  * @typedef {{

@@ -28,7 +28,7 @@ const pendingAutomaticVideoIds = new Set()
  * @param {string | null} [shownThumbnail]
  * @returns {string[]}
  */
-export function getThumbnailCandidates(videoId, shownThumbnail = null) {
+function getThumbnailCandidates(videoId, shownThumbnail = null) {
   if (shownThumbnail && !/\/vi(?:_webp)?\/[\w-]{11}\/(?:maxres|sd|hq|mq)?default\.(?:jpg|webp)(?:[?#]|$)/.test(shownThumbnail)) {
     return [shownThumbnail]
   }
@@ -227,7 +227,7 @@ export async function saveAutomaticThumbnails(channel, videos, source, rule) {
     } catch (error) {
       // A later refresh tries again.
       pendingAutomaticVideoIds.delete(video.videoId)
-      console.error(`Failed to save the thumbnail of ${video.videoId}`, error)
+      console.error('Failed to save the thumbnail of %s', video.videoId, error)
       showToastOnAllTabs(i18n.global.t('Automatic Thumbnail Save Failed', { title: video.title || video.videoId }), 5000, ['fas', 'circle-exclamation'])
     }
   }

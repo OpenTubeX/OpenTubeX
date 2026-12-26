@@ -6,7 +6,7 @@
  */
 
 /** A YouTube video ID, without anything around it */
-export const VIDEO_ID_REGEX = /^[\w-]{11}$/
+const VIDEO_ID_REGEX = /^[\w-]{11}$/
 
 /**
  * @param {unknown} value
@@ -14,6 +14,20 @@ export const VIDEO_ID_REGEX = /^[\w-]{11}$/
  */
 export function isVideoId(value) {
   return typeof value === 'string' && VIDEO_ID_REGEX.test(value)
+}
+
+/**
+ * Addresses from feeds and other sites can point anywhere. Only plain web URLs
+ * without embedded credentials are accepted.
+ * @param {unknown} value
+ * @param {string} [base]
+ * @returns {string | null}
+ */
+export function normalizeHttpUrl(value, base) {
+  if (typeof value !== 'string' || value.trim() === '') return null
+  const url = URL.parse(value.trim(), base)
+  if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null
+  return url.href
 }
 
 /**

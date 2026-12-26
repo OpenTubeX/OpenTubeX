@@ -2,8 +2,8 @@ import { isDownloadPlaybackSupported, playsDownloadFile } from './downloadPlayba
 import { localDateKey } from './digitalWellbeing.js'
 import { isVideoId } from '../../sharedUtils.js'
 
-export const HOME_WIDGET_VIDEO_LIMIT = 4
-export const WATCH_TIME_WIDGET_DAYS = 7
+const HOME_WIDGET_VIDEO_LIMIT = 4
+const WATCH_TIME_WIDGET_DAYS = 7
 // `settings` pages open in the settings window instead of a route.
 const PAGES = {
   search: null,

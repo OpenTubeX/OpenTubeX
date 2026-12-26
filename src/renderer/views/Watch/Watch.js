@@ -378,9 +378,6 @@ export default defineComponent({
       supportsLiveReminders,
       liveReminderStartTimer: null,
       downloadedPlaybackFallbackTimer: null,
-      removeLiveReminderUpdatedListener: null,
-      removeVideoMetadataCacheClearedListener: null,
-      removeIpBlockRecoveryScriptFinishedListener: null,
       /** @type {'dash' | 'audio' | 'legacy'} */
       activeFormat: 'legacy',
       isOffline: getConnectionState() === 'offline',
@@ -785,11 +782,8 @@ export default defineComponent({
     hideEndScreenAnnotations: function () {
       return this.$store.getters.getHideEndScreenAnnotations
     },
-    hidePaidPromotion: function () {
-      return this.$store.getters.getHidePaidPromotion
-    },
     showPaidPromotion: function () {
-      return this.hasPaidPromotion && !this.hidePaidPromotion
+      return this.hasPaidPromotion && !this.$store.getters.getHidePaidPromotion
     },
     hideLiveChat: function () {
       return this.$store.getters.getHideLiveChat
@@ -1303,7 +1297,7 @@ export default defineComponent({
     ])
     this.layoutAnimator = createWatchLayoutAnimator()
     this.shortsNavigation = createShortsFeedNavigation({
-      isActive: () => this.subscriptionShortsFeedActive,
+      isActive: () => this.customShortsPlayerActive,
       getFeed: () => this.subscriptionShortsFeed,
       getIndex: () => this.subscriptionShortsFeedIndex,
       isPresented: () => this.isCurrentlyPresented(),
@@ -1425,11 +1419,8 @@ export default defineComponent({
     this.layoutAnimator.cancel()
     this.clearLiveReminderStartTimer()
     this.removeLiveReminderUpdatedListener?.()
-    this.removeLiveReminderUpdatedListener = null
     this.removeVideoMetadataCacheClearedListener?.()
-    this.removeVideoMetadataCacheClearedListener = null
     this.removeIpBlockRecoveryScriptFinishedListener?.()
-    this.removeIpBlockRecoveryScriptFinishedListener = null
     if ('mediaSession' in navigator) {
       tabMediaCoordinator.setActionHandlers(this.tabId ?? 'web', 'playlist', {})
     }
@@ -2452,7 +2443,7 @@ export default defineComponent({
                 useRemoteManifest = false
               } catch (error) {
                 if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
-                console.error(`Failed to generate DASH manifest for this Post Live DVR video ${this.videoId}, falling back to using YouTube's provided one...`, error)
+                console.error("Failed to generate DASH manifest for this Post Live DVR video %s, falling back to using YouTube's provided one...", this.videoId, error)
               }
             }
           }
@@ -2731,7 +2722,7 @@ export default defineComponent({
     applyLateWatchNext: async function (loadGeneration, videoInfo) {
       const afterPlaybackStarts = this.getAfterPlaybackStarts()
       const late = await videoInfo.watchNextPromise.catch(error => {
-        console.warn(`Could not load the /next data of ${videoInfo.info.basic_info.id}`, error)
+        console.warn('Could not load the /next data of %s', videoInfo.info.basic_info.id, error)
         // The /player metadata fills in, but must not be cached as if it were complete
         if (this.isCurrentVideoLoad(loadGeneration, videoInfo.info.basic_info.id)) this.videoMetadataIncomplete = true
         return null

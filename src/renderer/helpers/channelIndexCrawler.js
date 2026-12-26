@@ -474,7 +474,7 @@ export function startChannelIndexCrawler(store) {
             await indexChannel(channelId, api, () => pause(REQUEST_PAUSE_MS, signal), signal, videosOnly)
           } catch (error) {
             signal.throwIfAborted()
-            console.warn(`Unable to index channel ${channelId}`, error)
+            console.warn('Unable to index channel %s', channelId, error)
             failed = true
           }
           signal.throwIfAborted()

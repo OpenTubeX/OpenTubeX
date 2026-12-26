@@ -1,7 +1,7 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
-import { platformFetch } from './request.js'
+import { count, dateTimestamp, emptyPage, httpsUrl, siteUrl, sortNewestFirst, text } from './normalize.js'
+import { platformFetch, platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
 /**
@@ -210,26 +210,16 @@ function parseResult(value) {
 }
 
 /**
- * @param {PlatformFetch} fetcher
- * @param {string} url
- * @param {AbortSignal} [signal]
- */
-function get(fetcher, url, signal) {
-  return platformFetch(fetcher, url, {}, signal)
-}
-
-/**
  * Finds the client ID in the scripts of SoundCloud's web app, like yt-dlp.
  * The later scripts hold it, so they are searched first.
  * @param {PlatformFetch} fetcher
  * @returns {Promise<string>}
  */
 async function scrapeClientId(fetcher) {
-  const response = await get(fetcher, `${WEB_URL}/`)
-  if (!response.ok) throw new Error(`SoundCloud returned HTTP ${response.status}`)
-  const scripts = [...(await response.text()).matchAll(SCRIPT_PATTERN)].map(match => match[1]).reverse()
+  const page = await platformRequest(fetcher, `${WEB_URL}/`, { platform: 'SoundCloud', as: 'text', nullOn404: false })
+  const scripts = [...page.matchAll(SCRIPT_PATTERN)].map(match => match[1]).reverse()
   for (const script of new Set(scripts)) {
-    const scriptResponse = await get(fetcher, script).catch(() => null)
+    const scriptResponse = await platformFetch(fetcher, script).catch(() => null)
     if (!scriptResponse?.ok) continue
     const match = CLIENT_ID_PATTERN.exec(await scriptResponse.text())
     if (match) return match[1]
@@ -264,7 +254,7 @@ async function api(fetcher, url, signal) {
   const attempt = id => {
     const request = new URL(url)
     request.searchParams.set('client_id', id)
-    return get(fetcher, request.href, signal)
+    return platformFetch(fetcher, request.href, {}, signal)
   }
   const id = await getClientId(fetcher)
   let response = await attempt(id)
@@ -352,7 +342,6 @@ function soundCloudPath(input) {
  * @type {Platform['getChannel']}
  */
 async function getChannel(fetcher, id, signal) {
-  if (typeof id !== 'string') return null
   const permalink = id.replace(/^@/, '').toLowerCase()
   let url
   if (ID_PATTERN.test(id)) {
@@ -397,15 +386,14 @@ function getChannelWithPage(fetcher, id, tab, signal) {
 /** @type {Platform['getLatestItems']} */
 async function getLatestItems(fetcher, channel, signal) {
   const { results } = await getChannelPage(fetcher, channel, 'tracks', null, signal)
-  return results.flatMap(result => result.kind === 'item' ? [result.item] : [])
-    .sort((a, b) => (b.published ?? -Infinity) - (a.published ?? -Infinity))
+  return sortNewestFirst(results.flatMap(result => result.kind === 'item' ? [result.item] : []))
 }
 
 /** @type {Platform['search']} */
 async function search(fetcher, query, type, continuation, signal, options) {
   const path = Object.hasOwn(SEARCH_PATHS, type) ? SEARCH_PATHS[type] : null
   if (!path) throw new Error(`SoundCloud can't search for ${type}`)
-  const q = typeof query === 'string' ? query.trim() : ''
+  const q = query.trim()
   if (!q) return emptyPage()
   const createdAt = type === 'tracks' ? SEARCH_CREATED_AT[options?.time ?? ''] : undefined
   const duration = type === 'tracks' ? SEARCH_DURATIONS[options?.duration ?? ''] : undefined
@@ -430,7 +418,7 @@ async function getPlaylist(fetcher, id, continuation, signal) {
   let url
   if (ID_PATTERN.test(id)) {
     url = apiUrl(`/playlists/${id}`)
-  } else if (typeof id === 'string' && PLAYLIST_PATH_PATTERN.test(id.toLowerCase())) {
+  } else if (PLAYLIST_PATH_PATTERN.test(id.toLowerCase())) {
     url = apiUrl('/resolve', { url: `${WEB_URL}/${id.toLowerCase().split('/').map(encodeURIComponent).join('/')}` })
   } else {
     return empty

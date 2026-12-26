@@ -1,10 +1,10 @@
 import { isRendered } from './rendered.js'
 
-export const DEFAULT_SIZE = 360
-export const MIN_SIZE = 240
-export const MAX_SIZE = 560
+const DEFAULT_SIZE = 360
+const MIN_SIZE = 240
+const MAX_SIZE = 560
 export const MARGIN = 16
-export const EDGE_SNAP = 72
+const EDGE_SNAP = 72
 export const BOUNCE_MS = 450
 export const DEFAULT_ASPECT_RATIO = 16 / 9
 
@@ -147,26 +147,6 @@ export function getScrollMiniVerticalAnchor(rect, insets = getViewportInsets()) 
 }
 
 /**
- * Anchor for rects saved before the anchor was recorded. Their coordinates were
- * measured against a viewport we no longer know, so they are only worth reading
- * while they still put the player at an edge: after a big enough resize the
- * stale position can be nearest the opposite edge, which would keep the player
- * stranded in the middle. Falling back to the bottom matches a fresh player, and
- * only ever happens once, since activation persists a real anchor.
- *
- * @param {ScrollMiniPlayerRect} rect
- * @param {{ top: number, bottom: number }} insets
- * @returns {{ verticalDock: 'top' | 'bottom', verticalOffset: number }}
- */
-function getLegacyVerticalAnchor(rect, insets) {
-  const anchor = getScrollMiniVerticalAnchor(rect, insets)
-
-  return anchor.verticalOffset <= EDGE_SNAP
-    ? anchor
-    : { verticalDock: 'bottom', verticalOffset: 0 }
-}
-
-/**
  * Re-place a rect against the current viewport, keeping it the same distance
  * from the edges it was docked to. Without this a window that grew while the
  * player was docked (or closed) strands it mid-screen, because its remembered
@@ -182,7 +162,7 @@ export function reanchorScrollMiniPlayerRect(rect, aspectRatio = DEFAULT_ASPECT_
   // becomes the portrait height instead of producing a much larger player.
   const width = Math.max(rect.width, rect.height) * Math.min(1, normalizeAspectRatio(aspectRatio))
   const sized = clampScrollMiniPlayerRect({ ...rect, width }, aspectRatio)
-  const anchor = pickScrollMiniVerticalAnchor(rect) ?? getLegacyVerticalAnchor(sized, insets)
+  const anchor = pickScrollMiniVerticalAnchor(rect) ?? getScrollMiniVerticalAnchor(sized, insets)
 
   const top = anchor.verticalDock === 'top'
     ? insets.top + anchor.verticalOffset
@@ -389,7 +369,7 @@ export function clampScrollMiniPlayerRect(rect, aspectRatio = DEFAULT_ASPECT_RAT
  * @param {{ left: number, right: number, viewportWidth?: number }} insets
  * @returns {'left' | 'right'}
  */
-export function getDockFromRect(rect, insets) {
+function getDockFromRect(rect, insets) {
   const leftDist = rect.left - insets.left
   const rightDist = (insets.viewportWidth ?? getViewportWidth()) - insets.right - (rect.left + rect.width)
   return leftDist <= rightDist ? 'left' : 'right'
@@ -410,8 +390,8 @@ export function scrollMiniPlayerRectToStyle(rect) {
   }
 }
 
-export const SCROLL_MINI_STASH_VISIBLE_SIZE = 36
-export const SCROLL_MINI_STASH_THRESHOLD = 24
+const SCROLL_MINI_STASH_VISIBLE_SIZE = 36
+const SCROLL_MINI_STASH_THRESHOLD = 24
 
 /**
  * Returns the physical side crossed by a drag far enough to stash the player.
@@ -518,7 +498,7 @@ export function easeOutBack(t) {
  * @param {number} aspectRatio
  * @returns {number}
  */
-export function normalizeAspectRatio(aspectRatio) {
+function normalizeAspectRatio(aspectRatio) {
   if (!Number.isFinite(aspectRatio) || aspectRatio <= 0) {
     return DEFAULT_ASPECT_RATIO
   }

@@ -1,7 +1,7 @@
 import { redactDiagnosticText } from '../diagnosticLog'
 import { historyRepairYtDlpArguments, historyRepairYtDlpError } from '../historyRepair'
 import { YT_DLP_UTF8_OUTPUT_ARGUMENTS, extractWithRateLimitFallback, isRateLimitedExtraction, playbackClientArguments, ytDlpImpersonationArguments, playbackSubtitleArguments, jsRuntimeArguments, ytDlpMediaInput } from '../ytDlpArguments'
-import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackFormat, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapExternalPlaybackMetadata, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
+import { EXTERNAL_PLAYBACK_FORMAT_SELECTOR, PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_WITH_COOKIES_OUTPUT_TEMPLATE, parseYtDlpPlaybackInfo, toFiniteNumber, toNonEmptyString, mapPlaybackCaptions, mapDownloadSubtitleLanguages, getOriginalAudioLanguage, mapYtDlpPlaybackInfo, getExternalStreamRequests, toReusableStreamRequests } from '../ytDlpMetadata'
 import { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } from './ytDlpCreatorAvatar'
 import { execFile } from 'node:child_process'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
@@ -9,7 +9,6 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { app, net } from 'electron'
 import { readSetting } from './settings'
-import { buildYtDlpStoryboardVtt } from './ytDlpStoryboard'
 import { downloadYtDlpSubtitle } from './ytDlpSubtitle'
 import { isYouTubeSubtitleUrl } from '../youtubeSubtitle'
 import { buildYtDlpSearchArguments, normalizeYtDlpSearchResults, completeYtDlpSearchPlaylists } from '../ytDlpSearch'
@@ -18,6 +17,7 @@ import { registerExternalStreamCookies, registerExternalStreamHeaders } from './
 import { withYtDlpCookies } from './ytDlpCookieFile'
 import { usesYtDlpCookiesFor } from '../ytDlpCookieUses'
 import { isVideoId } from '../sharedUtils'
+import { isYtDlpMediaUrl } from '../ytDlpMediaUrl'
 
 const execFileAsync = promisify(execFile)
 
@@ -56,7 +56,6 @@ function senderSignal(sender) {
  * @property {string | null} manifestUrl
  * @property {string} protocol
  * @property {string} ext
- * @property {string | null} container
  * @property {string | null} vcodec
  * @property {string | null} acodec
  * @property {number | null} width
@@ -290,9 +289,8 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   const isYouTubeVideo = isVideoId(videoId)
   let mediaUrl = `https://www.youtube.com/watch?v=${videoId}`
   if (!isYouTubeVideo) {
-    const parsedUrl = URL.parse(videoId)
-    if (!parsedUrl || !['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.username || parsedUrl.password || videoId.length > 8192) return null
-    mediaUrl = parsedUrl.toString()
+    if (!isYtDlpMediaUrl(videoId)) return null
+    mediaUrl = new URL(videoId).href
   }
 
   if (
@@ -436,32 +434,10 @@ async function getPlaybackInfo(event, signal, videoId, useAuthentication, includ
   return {
     version,
     rateLimitFallback,
-    incomplete: info.incomplete === true,
-    noFormatsReason: toNonEmptyString(info.noFormatsReason),
-    title: toNonEmptyString(info.title),
-    description: toNonEmptyString(info.description),
-    uploader: toNonEmptyString(info.uploader),
-    uploaderUrl: toNonEmptyString(info.uploader_url) ?? getCreatorUrl(info),
-    uploaderThumbnail: info.channel ? null : creatorAvatarUrl,
-    channel: toNonEmptyString(info.channel),
-    channelUrl: toNonEmptyString(info.channel_url) ?? getCreatorUrl(info),
-    channelThumbnail: info.channel ? creatorAvatarUrl : null,
-    thumbnail: toNonEmptyString(info.thumbnail),
-    webpageUrl: toNonEmptyString(info.webpage_url),
-    viewCount: toFiniteNumber(info.view_count),
-    uploadDate: toNonEmptyString(info.upload_date),
-    isLive: !!info.is_live,
-    liveStatus: toNonEmptyString(info.live_status),
-    duration: toFiniteNumber(info.duration),
-    externalMetadata: mapExternalPlaybackMetadata(info),
-    hlsManifestUrl: toNonEmptyString(info.manifest_url) ??
-      formats.find(format => format.protocol === 'm3u8_native' && format.manifest_url)?.manifest_url ??
-      null,
-    storyboardVtt: buildYtDlpStoryboardVtt([info.storyboard], toFiniteNumber(info.duration)),
+    ...mapYtDlpPlaybackInfo(info, formats, { creatorUrl: getCreatorUrl(info), creatorAvatarUrl }),
     captions,
     captionTranslations,
     subtitleLanguages: includeSubtitles ? mapDownloadSubtitleLanguages(info.requested_subtitles, info.subtitles, isYouTubeVideo) : null,
-    formats: formats.filter(format => format.protocol !== 'mhtml').map(mapPlaybackFormat),
     streamRequests
   }
 }

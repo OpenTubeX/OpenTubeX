@@ -69,14 +69,10 @@ function compactRecords(records, limits) {
 }
 
 /**
- * Browser NeDB rewrites its entire append log for every channel update. Keep
- * channels in separate IndexedDB records instead, with atomic read/write
+ * Keeps channels in separate IndexedDB records, with atomic read/write
  * transactions so refreshes and seen-state updates cannot overwrite each other.
- * @param {() => Promise<object[]>} loadLegacyRecords
- * @param {string} name
- * @param {() => Promise<void>} removeLegacyRecords
  */
-export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentubex-subscription-cache', removeLegacyRecords = async () => {}) {
+export function createBrowserSubscriptionCache() {
   let ready = null
   // Counts started writes, so a prefetched read is only used while none came after it.
   let writes = 0
@@ -144,7 +140,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
 
   async function open(onClose) {
     const database = await new Promise((resolve, reject) => {
-      const request = indexedDB.open(name, 1)
+      const request = indexedDB.open('opentubex-subscription-cache', 1)
       request.onupgradeneeded = () => {
         request.result.createObjectStore('channels', { keyPath: '_id' })
         request.result.createObjectStore('metadata')
@@ -157,45 +153,7 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
       database.close()
     }
     database.onclose = onClose
-
-    try {
-      const imported = await transaction(database, ['metadata'], 'readonly', (tx, done) => {
-        const request = tx.objectStore('metadata').get('imported')
-        request.onsuccess = () => done(request.result)
-      })
-      if (!imported) {
-        const records = await loadLegacyRecords()
-        await transaction(database, ['channels', 'metadata'], 'readwrite', (tx, done, fail) => {
-          const metadata = tx.objectStore('metadata')
-          const request = metadata.get('imported')
-          request.onsuccess = () => {
-            // Another window may have completed the import while we loaded NeDB.
-            if (request.result) return
-            try {
-              const channels = tx.objectStore('channels')
-              for (const record of records) channels.put(record)
-              metadata.put('imported', 'imported')
-            } catch (error) {
-              fail(error)
-            }
-          }
-        })
-      }
-      // Versions that marked it 'complete' left the WebView copies of the old
-      // log on Android, which deleting it again now removes.
-      if (imported !== 'removed') {
-        // Delete the old log only after the import commits. If interrupted,
-        // retry cleanup on startup without importing stale records again.
-        await removeLegacyRecords()
-        await transaction(database, ['metadata'], 'readwrite', tx => {
-          tx.objectStore('metadata').put('removed', 'imported')
-        })
-      }
-      return database
-    } catch (error) {
-      database.close()
-      throw error
-    }
+    return database
   }
 
   function database() {
@@ -306,10 +264,6 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
   }
 
   return {
-    markEntriesAsSeen(channelId, tab, entries) {
-      const snapshot = JSON.parse(JSON.stringify(entries))
-      return updateChannel(channelId, record => markRecordAsSeen(record, tab, snapshot))
-    },
     async markEntriesAsSeenMany(marks) {
       // One transaction for the whole feed. Marks are grouped by channel so
       // that each record is read and written once.
@@ -448,7 +402,6 @@ export function createBrowserSubscriptionCache(loadLegacyRecords, name = 'opentu
     async deleteAll() {
       writes++
       const db = await database()
-      ++txSeq
       // Snapshot saves of records from before this clear compare against it.
       const cleared = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
       const clearing = transaction(db, ['channels', 'metadata'], 'readwrite', tx => {

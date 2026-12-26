@@ -1,27 +1,7 @@
+import { createSlots } from '../concurrent-map.js'
+
 const FALLBACK_PUBLICATION_DATE_MAX_AGE_MS = 5 * 60 * 1000
-const PUBLICATION_DATE_ENRICHMENT_CONCURRENCY = 3
-const publicationDateEnrichmentQueue = []
-let activePublicationDateEnrichments = 0
-
-async function withPublicationDateEnrichmentLimit(task) {
-  if (activePublicationDateEnrichments >= PUBLICATION_DATE_ENRICHMENT_CONCURRENCY) {
-    await new Promise(resolve => publicationDateEnrichmentQueue.push(resolve))
-  } else {
-    activePublicationDateEnrichments++
-  }
-
-  try {
-    return await task()
-  } finally {
-    const next = publicationDateEnrichmentQueue.shift()
-
-    if (next) {
-      next()
-    } else {
-      activePublicationDateEnrichments--
-    }
-  }
-}
+const publicationDateEnrichmentSlots = createSlots(3)
 
 /**
  * YouTube sometimes omits publication and view metadata from channel cards.
@@ -57,7 +37,7 @@ export async function enrichFallbackInvidiousPublicationDates(
     }
 
     try {
-      const details = await withPublicationDateEnrichmentLimit(
+      const details = await publicationDateEnrichmentSlots.run(
         async () => await fetchVideoDetails(video.videoId)
       )
 

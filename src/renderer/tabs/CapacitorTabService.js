@@ -534,7 +534,6 @@ export class CapacitorTabService {
       })),
       activeTabId: this.store.getters.getActiveTabId,
       selectionRevision: this.store.state.tabs.selectionRevision,
-      updatedAt: this.sessionUpdatedAt,
       syncSessionId: this.syncSessionId,
     }
   }
@@ -709,8 +708,8 @@ export class CapacitorTabService {
         syncSessionId: this.syncSessionId
       }
       // Runtime updates (mount acknowledgement, playback, presentation) often
-      // leave the persisted fields unchanged. Ignore them, including timestamps.
-      const content = JSON.stringify({ ...session, selectionRevision: undefined, updatedAt: undefined })
+      // leave the persisted fields unchanged. Ignore them.
+      const content = JSON.stringify(session)
       if (content === this.lastPersistedContent) return
       this.sessionUpdatedAt = Date.now()
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...session, updatedAt: this.sessionUpdatedAt }))
@@ -807,8 +806,6 @@ function toPersistedSession(session, rememberHistory) {
   return {
     tabs: tabs.map(tab => serializeTab(tab, true)),
     closedTabs: session.closedTabs.map(tab => serializeTab(tab, false)),
-    activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null,
-    selectionRevision: session.selectionRevision,
-    updatedAt: session.updatedAt
+    activeTabId: tabs.some(tab => tab.id === session.activeTabId) ? session.activeTabId : tabs[0]?.id ?? null
   }
 }

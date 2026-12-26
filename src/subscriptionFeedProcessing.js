@@ -31,27 +31,23 @@ function parseSubscriptionFeed({
   preferOriginalChannelNames = false
 }) {
   if (format === 'rss') return parseSubscriptionRss(text, channelId)
+  const parsers = createLocalFeedParsers(isMembersOnly => isMembersOnly && hideMembersOnly, () => preferOriginalChannelNames)
   if (format === 'backgroundPayload') {
     if (payload?.backgroundFormat === 'rss') {
       return { entries: parseSubscriptionRss(payload.text, channelId).videos }
     }
     if (payload?.backgroundFormat?.startsWith('local')) {
-      const parsers = createLocalFeedParsers(
-        isMembersOnly => isMembersOnly && hideMembersOnly,
-        () => preferOriginalChannelNames
-      )
       return {
         entries: withYouTubeTextLanguage(payload.language ?? 'en', () =>
           parsers.normalizeLocalSubscriptionFeed(feedType, payload, channelId, timestamp))
       }
     }
-    const parsers = createInvidiousFeedParsers(() => instanceUrl, () => proxyImages)
     return {
-      entries: parsers.normalizeInvidiousSubscriptionFeed(feedType, payload, channelId)
+      entries: createInvidiousFeedParsers(() => instanceUrl, () => proxyImages)
+        .normalizeInvidiousSubscriptionFeed(feedType, payload, channelId)
     }
   }
   const data = typeof serializedData === 'string' ? JSON.parse(serializedData) : serializedData
-  const parsers = createLocalFeedParsers(isMembersOnly => isMembersOnly && hideMembersOnly, () => preferOriginalChannelNames)
   if (format === 'localContinuation') {
     return {
       videos: parsers.parseLocalChannelVideos(new Mixins.Feed(null, { data }).videos, channelId, channelName),

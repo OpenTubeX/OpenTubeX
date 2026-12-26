@@ -59,7 +59,7 @@
                   {{ t('Settings.Proxy Settings.Proxy May Be Blocked') }}
                 </p>
                 <FtButton
-                  v-if="isExternalMediaUrl(mediaUrl)"
+                  v-if="isYtDlpMediaUrl(mediaUrl)"
                   class="externalMediaRetry"
                   :label="t('User Playlists.SinglePlaylistView.Retry')"
                   :icon="['fas', 'arrows-rotate']"
@@ -169,7 +169,7 @@
                 @seeked="handleSeeked"
                 @dock-panel-change="handleDockPanelChange"
                 @toggle-theatre-mode="toggleTheatreMode"
-                @chapters-overlay-change="handleChaptersOverlayChange"
+                @chapters-overlay-change="showChapters = $event"
                 @chapter-thumbnails-change="chapterThumbnails = $event"
                 @looped-chapter-change="loopedChapterIndex = $event"
                 @toggle-transcript="toggleTranscript"
@@ -779,14 +779,15 @@ import { escapeHTML } from '../../helpers/feed-metadata'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
-import { isExternalMediaUrl } from '../../helpers/externalMediaUrl'
+import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { webUrl, ytDlpDate } from '../../helpers/sharedMediaEntry'
+import { normalizeHttpUrl } from '../../../sharedUtils'
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { fetchPodcastChapters, findSearchedPodcastEpisode, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedItem, isRssFeedMediaUrl, loadRssFeedCache, normalizeHttpUrl, rssFeedItems, setRssFeedItemsSeen } from '../../helpers/rssFeeds'
+import { findRssFeedItem, isRssFeedMediaUrl, loadRssFeedCache, rssFeedItems, setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
@@ -1072,7 +1073,7 @@ let mediaPlaying = false
 let mediaStarted = false
 // A replacement for media the viewer paused stays paused
 const pausedForRecovery = ref(false)
-const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isExternalMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
+const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isYtDlpMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
   hasConfiguredRestrictedPlaybackAuthentication(store.getters))
 let seekTimer = null
 // Digital wellbeing limits count playback even when watch statistics are off.
@@ -1206,10 +1207,6 @@ watch(theatreTogglePossible, (possible, wasPossible) => {
   if (possible && !wasPossible && !loading.value && !theatreModeToggledManually &&
     store.getters.getDefaultViewingMode === 'theatre') useTheatreMode.value = true
 })
-
-function handleChaptersOverlayChange(open) {
-  showChapters.value = open
-}
 
 function toggleTheatreMode() {
   theatreModeToggledManually = true
@@ -2524,32 +2521,15 @@ async function getDownloadedPlayback(url, unavailable = false) {
     sectionStart: parseDownloadTimestamp(download.retryPayload.startTime) ?? 0,
     files,
     info: {
-      version: null,
-      rateLimitFallback: false,
       // The feed or the history name the media, see withMediaFileMetadataFor
       title: null,
       description: null,
-      uploader: null,
-      uploaderUrl: null,
-      uploaderThumbnail: null,
       channel: file.author || null,
-      channelUrl: null,
-      channelThumbnail: null,
       thumbnail: download.thumbnail || null,
       webpageUrl: url,
-      viewCount: null,
-      uploadDate: null,
-      isLive: false,
       liveStatus: 'not_live',
       duration,
       externalMetadata: mapExternalPlaybackMetadata({ duration }),
-      hlsManifestUrl: null,
-      storyboardVtt: null,
-      captions: [],
-      captionTranslations: [],
-      formats: [],
-      incomplete: false,
-      noFormatsReason: null,
       downloadTitle: downloadFileTitle(download, file)
     },
     source: {
@@ -2707,7 +2687,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     mediaHold?.release()
     mediaHold = historyId.value === null ? null : holdMedia(historyId.value)
   }
-  if (!isExternalMediaUrl(url)) {
+  if (!isYtDlpMediaUrl(url)) {
     errorMessage.value = t('Video.Invalid Media URL')
     loading.value = false
     tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')

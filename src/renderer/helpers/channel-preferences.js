@@ -1,4 +1,5 @@
 import i18n from '../i18n/index'
+import { createSlots } from './concurrent-map'
 import { getContentLanguageTag } from './content-language'
 import { getPlatformFetch } from './platformFetch'
 import { ORIGINAL_AUDIO } from './player/defaultAudioTrack'
@@ -260,10 +261,7 @@ const pendingChannels = new Map()
 // Result lists ask for every unknown author and collaborator list they show.
 // Keep those requests from competing with the page's own requests. Other callers ask for one channel and
 // skip the queue, so slow result lookups cannot hold them up.
-const MAX_CONCURRENT_CHANNEL_REQUESTS = 4
-let activeChannelRequests = 0
-/** @type {{ start: (started: boolean) => void, isWanted: () => boolean }[]} */
-const queuedChannelRequests = []
+const channelRequestSlots = createSlots(4)
 
 /**
  * Resolves a channel id to a name and avatar without a network request, if possible.
@@ -342,34 +340,11 @@ export async function fetchChannelInfo(channelId, backendOptions, { throttle = f
  * Runs a result list lookup in the shared queue of channel requests.
  * @template T
  * @param {() => Promise<T>} task
- * @param {() => boolean} isWanted checked before a queued task starts
+ * @param {() => boolean} isWanted checked before the task starts
  * @returns {Promise<T | null>} `null` when the task was dropped
  */
-export async function runChannelRequest(task, isWanted) {
-  if (activeChannelRequests < MAX_CONCURRENT_CHANNEL_REQUESTS) {
-    activeChannelRequests++
-  } else if (!await new Promise(resolve => queuedChannelRequests.push({ start: resolve, isWanted }))) {
-    return null
-  }
-  try {
-    return await task()
-  } finally {
-    releaseChannelRequestSlot()
-  }
-}
-
-function releaseChannelRequestSlot() {
-  // Hand the slot to the next wanted request, so no new request can take it
-  // first. Lookups for results that are gone are dropped without a request.
-  let next
-  while ((next = queuedChannelRequests.shift())) {
-    if (next.isWanted()) {
-      next.start(true)
-      return
-    }
-    next.start(false)
-  }
-  activeChannelRequests--
+export function runChannelRequest(task, isWanted) {
+  return channelRequestSlots.run(async () => isWanted() ? await task() : null)
 }
 
 /**
@@ -396,7 +371,7 @@ async function resolveChannelInfo(channelId, backendOptions, lookupKey) {
     cacheResolvedChannel(channelId, info)
     return info
   } catch (error) {
-    console.error(`Failed to fetch the channel info for ${channelId}:`, error)
+    console.error('Failed to fetch the channel info for %s:', channelId, error)
     return null
   }
 }
@@ -421,7 +396,7 @@ async function resolvePlatformChannelInfo(key, { platform, id }) {
     cacheResolvedChannel(key, info)
     return info
   } catch (error) {
-    console.error(`Failed to fetch the channel info for ${key}:`, error)
+    console.error('Failed to fetch the channel info for %s:', key, error)
     return null
   }
 }

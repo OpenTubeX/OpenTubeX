@@ -520,7 +520,7 @@ const actions = {
     // Sorting is a view preference, so it leaves `lastUpdatedAt` alone
     try {
       // Another window may have deleted the playlist, which must stay deleted
-      if (await DBPlaylistHandlers.updateSortOrder(_id, sortOrder)) {
+      if (await DBPlaylistHandlers.update({ _id, sortOrder })) {
         commit('upsertPlaylistToList', { _id, sortOrder })
         const snapshot = youTubeSnapshot(state.playlists.find(playlist => playlist._id === _id))
         if (snapshot) reportYouTubePlaylistChange({ type: 'order', playlist: snapshot, sortOrder })
