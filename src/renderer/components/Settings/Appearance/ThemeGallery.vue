@@ -139,7 +139,7 @@
             :data-settings-subpage-tab="tab.id"
             :tabindex="tab.id === section.id ? 0 : -1"
             @click="editing = tab.id"
-            @keydown.left.right.prevent="switchTab"
+            @keydown.left.right="selectAdjacentTab"
           >
             <FtIcon :icon="tab.icon" />
             <span class="themeTabText">
@@ -258,7 +258,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../FtButton/FtButton.vue'
@@ -281,6 +281,7 @@ import { materialColorScheme, materialSeedPalette } from '../../../../materialTh
 import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES } from '../../../../materialThemeConstants.js'
 import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_ACCENT_PRESETS, SIGNAL_THEME_VALUES } from '../../../../signalTheme.js'
 import { colors } from '../../../helpers/colors'
+import { selectAdjacentTab } from '../../../helpers/tabKeys'
 import { androidDynamicColors, getSystemAccentColor, registerMaterialTheme } from '../../../helpers/dynamicColors.js'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { useSettingToggles } from '../../../composables/useSettingToggles'
@@ -362,13 +363,6 @@ const section = computed(() => {
     groups,
   }
 })
-
-async function switchTab() {
-  if (mode.value !== 'system') return
-  editing.value = editing.value === 'light' ? 'dark' : 'light'
-  await nextTick()
-  document.getElementById(`theme-tab-${editing.value}`)?.focus()
-}
 
 /** Saves the settings at once, so they show as one theme change. */
 function selectTheme(section, value) {

@@ -6,7 +6,6 @@
   >
     <FtTabs
       class="groupTabs"
-      role="tablist"
       :aria-label="t('Subscription Groups.Groups')"
     >
       <button
@@ -22,7 +21,7 @@
         :tabindex="activeId === tab.id ? 0 : -1"
         :data-group-id="tab.id ?? ''"
         @click="selectGroup(tab.id)"
-        @keydown.left.right.home.end="switchGroup($event, tab.id)"
+        @keydown.left.right.home.end="selectAdjacentTab"
       >
         <FtIcon
           v-if="tab.icon"
@@ -104,10 +103,10 @@ import { useI18n } from 'vue-i18n'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtTabs from '../FtTabs/FtTabs.vue'
 
-import store from '../../store/index'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { getGroupIconProp } from '../../helpers/groups'
 import { isRendered } from '../../helpers/rendered'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 
 const props = defineProps({
   /**
@@ -284,36 +283,6 @@ const moreMenuItems = computed(() => {
 
 function openMoreMenu() {
   openButtonMenu(moreButton.value, moreMenuItems, t('Subscription Groups.Groups'))
-}
-
-/**
- * @param {KeyboardEvent} event
- * @param {string | null} focusedGroupId
- */
-function switchGroup(event, focusedGroupId) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
-  event.preventDefault()
-
-  const ids = props.tabs.map(tab => tab.id)
-  let index = ids.indexOf(focusedGroupId)
-  // The tabs follow the reading direction, so left points back in RTL.
-  const forward = (event.key === 'ArrowRight') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-
-  if (event.key === 'Home') {
-    index = 0
-  } else if (event.key === 'End') {
-    index = ids.length - 1
-  } else if (forward) {
-    index = index >= ids.length - 1 ? 0 : index + 1
-  } else {
-    index = index <= 0 ? ids.length - 1 : index - 1
-  }
-
-  const groupId = ids[index]
-  selectGroup(groupId)
-  nextTick(() => focusTab(groupId))
-  store.dispatch('showOutlines')
 }
 </script>
 

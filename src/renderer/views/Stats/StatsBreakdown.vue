@@ -34,7 +34,6 @@
       v-if="groupSummaries.length > 0"
       class="breakdownTabs"
       variant="segmented"
-      role="tablist"
       :aria-label="t('Stats.Breakdown')"
     >
       <button
@@ -46,10 +45,8 @@
         :aria-controls="panelId"
         :aria-selected="selectedView === view"
         :tabindex="selectedView === view ? 0 : -1"
-        @click="selectView(view)"
-        @keydown.left.right.prevent="selectView(VIEWS.find(other => other !== view), true)"
-        @keydown.home.prevent="selectView(VIEWS[0], true)"
-        @keydown.end.prevent="selectView(VIEWS.at(-1), true)"
+        @click="selectedView = view"
+        @keydown.left.right.home.end="selectAdjacentTab"
       >
         <FtIcon
           :icon="view === 'channels' ? ['fas', 'users'] : ['fas', 'layer-group']"
@@ -144,7 +141,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, nextTick, onBeforeUnmount, reactive, ref, toRaw, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, toRaw, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -158,6 +155,7 @@ import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { fetchChannelInfo, getCachedChannelInfo } from '../../helpers/channel-preferences'
 import { findFollowedChannel } from '../../helpers/platformFeed'
 import { getGroupIconProp } from '../../helpers/groups'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 import { summarizeChannelWatchTime, summarizeGroupWatchTime } from '../../helpers/watchStatsChannels'
 
 const props = defineProps({
@@ -336,17 +334,6 @@ watch(() => missingAvatarIds.value.join('\n'), () => {
 }, { immediate: true })
 
 onBeforeUnmount(() => { unmounted = true })
-
-/**
- * @param {string} view
- * @param {boolean} [focus]
- */
-async function selectView(view, focus = false) {
-  selectedView.value = view
-  if (!focus) return
-  await nextTick()
-  document.getElementById(`${panelId}-${view}`)?.focus()
-}
 
 function openGroup(groupId) {
   store.dispatch('selectSubscriptionGroup', groupId)

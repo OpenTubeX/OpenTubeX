@@ -238,7 +238,7 @@
                 @labels-fit="handleSectionTabsFit"
               >
                 <button
-                  v-for="(tab, index) in activeSettingsSection.tabs"
+                  v-for="tab in activeSettingsSection.tabs"
                   :id="`${sectionTabIdPrefix}-${tab.id}`"
                   :key="tab.id"
                   type="button"
@@ -250,9 +250,7 @@
                   :tabindex="activeSectionTab === tab.id ? 0 : -1"
                   :data-settings-tab="tab.id"
                   @click="activateSectionTab(tab.id)"
-                  @keydown.left.right="activateAdjacentSectionTab($event, index)"
-                  @keydown.home.prevent="activateSectionTab(activeSettingsSection.tabs[0].id, true)"
-                  @keydown.end.prevent="activateSectionTab(activeSettingsSection.tabs.at(-1).id, true)"
+                  @keydown.left.right.home.end="selectAdjacentTab"
                 >
                   <FtIcon
                     :icon="tab.icon"
@@ -491,6 +489,7 @@ import {
 import { SETTINGS_SEARCH_SUBPAGE_TITLES } from '../../helpers/settings-search-config'
 import { isComposingKey } from '../../helpers/imeComposition'
 import { isRendered } from '../../helpers/rendered'
+import { selectAdjacentTab } from '../../helpers/tabKeys'
 import { readStoredJson, writeStored } from '../../helpers/deviceStorage'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
@@ -1326,9 +1325,8 @@ function navigateToSection(sectionType) {
 
 /**
  * @param {string} tab
- * @param {boolean} [focus]
  */
-async function activateSectionTab(tab, focus = false) {
+async function activateSectionTab(tab) {
   const section = activeSettingsSection.value
   if (!section?.tabs?.some(({ id }) => id === tab)) return
   const changed = activeSectionTab.value !== tab
@@ -1337,25 +1335,9 @@ async function activateSectionTab(tab, focus = false) {
   sectionTabOpen.value = true
   await nextTick()
 
-  if (focus) {
-    settingsContentHeaderRef.value?.querySelector(`[data-settings-tab="${tab}"]`)?.focus()
-  }
   if (changed && settingsContentRef.value) {
     restoreOverlayScrollTop(settingsContentRef.value, 0)
   }
-}
-
-/**
- * @param {KeyboardEvent} event
- * @param {number} index of the focused tab
- */
-function activateAdjacentSectionTab(event, index) {
-  // Alt+Left and Alt+Right navigate back and forward
-  if (event.altKey) return
-  event.preventDefault()
-  const { tabs } = activeSettingsSection.value
-  const back = (event.key === 'ArrowLeft') !== (getComputedStyle(event.currentTarget).direction === 'rtl')
-  activateSectionTab(tabs[(index + (back ? tabs.length - 1 : 1)) % tabs.length].id, true)
 }
 
 /**

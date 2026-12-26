@@ -18,7 +18,6 @@
           <div class="tabsControlsRow">
             <FtTabs
               class="trendingInfoTabs"
-              role="tablist"
               :aria-label="$t('Trending.Trending Tabs')"
             >
               <!-- eslint-disable-next-line vuejs-accessibility/interactive-supports-focus -->

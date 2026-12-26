@@ -40,7 +40,7 @@
           :tabindex="authMode === mode.id ? 0 : -1"
           :disabled="authenticating || oidcPending === 'login'"
           @click="authMode = mode.id"
-          @keydown.left.right.home.end.prevent="switchAuthMode"
+          @keydown.left.right.home.end="selectAdjacentTab"
         >
           <FtIcon
             :icon="mode.icon"
@@ -765,6 +765,7 @@ import {
   resolveSyncServerDeviceName,
 } from '../../../helpers/sync-server-sessions'
 import { isSyncServerOidcUsername } from '../../../helpers/sync-server-oidc'
+import { selectAdjacentTab } from '../../../helpers/tabKeys'
 import {
   assertValidPrivacyPassphrase,
   generateRecoveryPhrase,
@@ -1041,15 +1042,6 @@ async function saveServerUrl() {
     serverCheckStatus.value = 'error'
     serverCheckError.value = t('Settings.Sync Settings.Server Unavailable')
   }
-}
-
-async function switchAuthMode(event) {
-  authMode.value = {
-    Home: 'login',
-    End: 'register',
-  }[event.key] ?? (authMode.value === 'login' ? 'register' : 'login')
-  await nextTick()
-  document.getElementById(`${authFormId}-${authMode.value}`)?.focus()
 }
 
 /** New accounts get a recovery phrase, or the custom passphrase chosen in its dialog. */
