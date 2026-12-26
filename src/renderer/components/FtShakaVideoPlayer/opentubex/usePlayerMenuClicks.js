@@ -163,5 +163,3 @@ export function usePlayerMenuClicks({
     handleQualityMenuClick,
   }
 }
-
-/** @typedef {ReturnType<typeof usePlayerMenuClicks>} PlayerMenuClicks */

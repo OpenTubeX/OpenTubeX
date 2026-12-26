@@ -115,11 +115,7 @@ export function useAndroidSystemBars({
   }
 
   function releaseAndroidSystemBars() {
-    if (fullscreenControlsVisibilityObserver) {
-      fullscreenControlsVisibilityObserver.disconnect()
-      fullscreenControlsVisibilityObserver = null
-    }
-
+    fullscreenControlsVisibilityObserver?.disconnect()
     if (!androidStatusBarVisible) {
       androidStatusBarVisible = true
       setAndroidStatusBarVisible(true).catch(() => {})

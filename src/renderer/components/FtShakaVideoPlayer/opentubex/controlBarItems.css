@@ -12,7 +12,6 @@
   width: auto;
   min-width: 0;
   padding-inline: 8px;
-  background-color: transparent;
   color: #fff !important;
   opacity: 1;
   text-shadow: 0 1px 2px rgb(0 0 0 / 85%);
@@ -75,8 +74,6 @@
   padding-block: 0;
   padding-inline: 8px;
   border-radius: calc(999px * var(--ui-roundness));
-  background-position: left center, center, right center;
-  background-size: var(--ft-control-pill-radius) var(--ft-control-pill-size), calc(100% - var(--ft-control-pill-size)) var(--ft-control-pill-size), var(--ft-control-pill-radius) var(--ft-control-pill-size);
   cursor: pointer;
   opacity: 1;
 }
