@@ -1,5 +1,6 @@
-import { computed, ref, watch } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import store from '../../../store/index'
+import { autoSaveChannelPreference, getSavedChannelPreference, savesChannelPreferenceAutomatically } from '../../../helpers/channel-preferences'
 import { DEFAULT_VOLUME_BOOST, sanitizeVolumeBoost } from '../../../helpers/player/volumeBoost'
 import { getActiveAudioLoudnessDb, getLoudnessNormalizationGain } from '../../../helpers/player/loudnessNormalization'
 
@@ -10,22 +11,87 @@ import { getActiveAudioLoudnessDb, getLoudnessNormalizationGain } from '../../..
  *   showMonoAudioToggle: import('vue').ComputedRef<any>,
  * }} options
  */
-export function useAudioGains({ props, mediaTabId, getPlayer, playerAudioOutput, showMonoAudioToggle }) {
+export function useAudioGains({ props, emit, mediaTabId, shortsNavigationSuspended, getPlayer, playerAudioOutput, showMonoAudioToggle }) {
   // Like skip silence, this needs Web Audio processing, which the player does
   // not use on iOS.
   const volumeBoostPossible = computed(() => !process.env.IS_IOS && store.getters.getShowVolumeBoostToggle)
-  const volumeBoost = computed(() => {
-    return volumeBoostPossible.value ? sanitizeVolumeBoost(store.getters.getTabVolumeBoost(mediaTabId)) : DEFAULT_VOLUME_BOOST
-  })
+
+  // The page empties the channel before it replaces the player
+  let boostChannelId = props.channelId
+  let boostPicked = false
+  /**
+   * The boost of the video's channel, `null` while the video uses the one of its tab.
+   * @type {import('vue').Ref<number | null>}
+   */
+  const channelBoost = ref(getInitialChannelBoost())
+  const volumeBoost = computed(() => volumeBoostPossible.value
+    ? channelBoost.value ?? sanitizeVolumeBoost(store.getters.getTabVolumeBoost(mediaTabId))
+    : DEFAULT_VOLUME_BOOST)
+
+  function getInitialChannelBoost() {
+    const saved = getSavedChannelPreference(store, boostChannelId, 'volumeBoost')
+    if (saved !== undefined) return sanitizeVolumeBoost(saved)
+    // With a boost for each channel, one without a saved value must not get the previous channel's
+    return savesChannelPreferenceAutomatically(store, 'volumeBoost') ? DEFAULT_VOLUME_BOOST : null
+  }
+
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let saveBoostTimer
+
+  function saveChannelBoost() {
+    clearTimeout(saveBoostTimer)
+    saveBoostTimer = undefined
+    autoSaveChannelPreference(store, boostChannelId, 'volumeBoost', channelBoost.value)
+  }
 
   /**
    * @param {number} value
    */
   function updateVolumeBoost(value) {
-    store.commit('setTabVolumeBoost', { tabId: mediaTabId, value: sanitizeVolumeBoost(value) })
+    const boost = sanitizeVolumeBoost(value)
+    boostPicked = true
+    if (channelBoost.value === null && !savesChannelPreferenceAutomatically(store, 'volumeBoost')) {
+      store.commit('setTabVolumeBoost', { tabId: mediaTabId, value: boost })
+      return
+    }
+    channelBoost.value = boost
+    // Dragging the slider changes it continuously
+    clearTimeout(saveBoostTimer)
+    saveBoostTimer = setTimeout(saveChannelBoost, 500)
   }
 
+  onBeforeUnmount(() => {
+    if (saveBoostTimer !== undefined) saveChannelBoost()
+  })
+
+  // The streams can arrive before the metadata with the channel
+  watch(() => props.channelId, channelId => {
+    if (!channelId || boostChannelId) return
+    boostChannelId = channelId
+    if (!boostPicked) {
+      channelBoost.value = getInitialChannelBoost()
+    } else if (channelBoost.value !== null) {
+      saveChannelBoost()
+    }
+  })
+
+  // Turning the toggle back on must not resume an earlier boost that wasn't saved
+  watch(volumeBoostPossible, possible => {
+    if (!possible) channelBoost.value = getInitialChannelBoost()
+  })
+
   watch(volumeBoost, value => playerAudioOutput.setGain('boost', value))
+
+  function reportVolumeBoost() {
+    emit('volume-boost-updated', volumeBoostPossible.value ? volumeBoost.value : null)
+  }
+
+  onMounted(reportVolumeBoost)
+  // Retained Shorts players share the page's value with the other players
+  onActivated(reportVolumeBoost)
+  watch([volumeBoost, volumeBoostPossible], () => {
+    if (!shortsNavigationSuspended.value) reportVolumeBoost()
+  })
 
   // Downmixing to mono shares volume boost's Web Audio graph, so it is not available on iOS either.
   const monoAudio = computed(() => showMonoAudioToggle.value && store.getters.getTabMonoAudio(mediaTabId))

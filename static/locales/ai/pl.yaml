@@ -945,6 +945,7 @@ Settings:
     Auto Save Audio Track: Automatycznie zapisuj zmiany ścieżki audio
     Auto Save Subtitles State: Automatycznie zapisuj zmiany stanu napisów
     Auto Save Volume: Automatycznie zapisuj zmiany głośności
+    Auto Save Volume Boost: Automatycznie zapisuj zmiany wzmocnienia głośności
     Add Subscribed Channel: Dodaj subskrybowany kanał
     Audio Track: Ścieżka audio
     Original Audio: Oryginalna
@@ -1885,7 +1886,9 @@ Video:
   Save Channel Subtitles State: Zapisz ustawienie napisów dla kanału
   Channel Subtitles State Saved: Zapisano ustawienie napisów dla kanału
   Save Channel Volume: Zapisz głośność dla kanału
+  Save Channel Volume Boost: Zapisz wzmocnienie głośności dla kanału
   Channel Volume Saved: Zapisano głośność dla kanału
+  Channel Volume Boost Saved: Zapisano wzmocnienie głośności dla kanału
   Save Channel Setting: Zapisywanie ustawienia kanału…
   Channel Setting Already Set: 'Ustawienie {setting} ma już wartość {value}'
   Notify me: Powiadom mnie

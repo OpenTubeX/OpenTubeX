@@ -1368,6 +1368,7 @@ Settings:
     Auto Save Audio Track: Gardar automaticamente os cambios de pista de son
     Auto Save Subtitles State: Gardar automaticamente os cambios de estado dos subtítulos
     Auto Save Volume: Gardar automaticamente os cambios de volume
+    Auto Save Volume Boost: Gardar automaticamente os cambios de amplificación do volume
     Manage Saved Channels: Xestionar as canles gardadas ({channelCount})
     Saved Channels: Configuración gardada das canles
     Enable Saved Channel Settings Sync: Sincronizar a configuración gardada das canles
@@ -2526,7 +2527,9 @@ Video:
   Save Channel Subtitles State: Gardar o estado dos subtítulos da canle
   Channel Subtitles State Saved: Gardouse o estado dos subtítulos da canle
   Save Channel Volume: Gardar o volume da canle
+  Save Channel Volume Boost: Gardar a amplificación do volume da canle
   Channel Volume Saved: Gardouse o volume da canle
+  Channel Volume Boost Saved: Gardouse a amplificación do volume da canle
   Save Channel Setting: Gardar un axuste da canle…
   Channel Setting Already Set: '{setting} xa está definido como {value}'
   Video has been saved to {playlistName}: Gardouse o vídeo en {playlistName}

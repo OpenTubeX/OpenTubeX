@@ -1314,6 +1314,7 @@ Settings:
     Auto Save Audio Track: حفظ تغييرات المسار الصوتي تلقائيًا
     Auto Save Subtitles State: حفظ تغييرات حالة الترجمة تلقائيًا
     Auto Save Volume: حفظ تغييرات مستوى الصوت تلقائيًا
+    Auto Save Volume Boost: حفظ تغييرات تعزيز الصوت تلقائيًا
     Manage Saved Channels: إدارة القنوات المحفوظة ({channelCount})
     Saved Channels: إعدادات القناة المحفوظة
     Enable Saved Channel Settings Sync: مزامنة إعدادات القناة المحفوظة
@@ -2472,7 +2473,9 @@ Video:
   Save Channel Subtitles State: حفظ حالة ترجمة القناة
   Channel Subtitles State Saved: تم حفظ حالة ترجمات القناة
   Save Channel Volume: حفظ حجم القناة
+  Save Channel Volume Boost: حفظ تعزيز الصوت للقناة
   Channel Volume Saved: تم حفظ حجم القناة
+  Channel Volume Boost Saved: تم حفظ تعزيز الصوت للقناة
   Save Channel Setting: حفظ إعداد القناة...
   Channel Setting Already Set: تم ضبط {setting} بالفعل على {value}
   Video has been saved to {playlistName}: تم حفظ الفيديو في {playlistName}

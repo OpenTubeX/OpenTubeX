@@ -1357,6 +1357,7 @@ Settings:
     Auto Save Audio Track: 自動儲存音訊軌變更
     Auto Save Subtitles State: 自動儲存字幕狀態變更
     Auto Save Volume: 自動儲存音量變更
+    Auto Save Volume Boost: 自動儲存音量增強變更
     Manage Saved Channels: 管理已儲存的頻道（{channelCount}）
     Saved Channels: 已儲存的頻道設定
     Enable Saved Channel Settings Sync: 同步已儲存的頻道設定
@@ -2483,7 +2484,9 @@ Video:
   Save Channel Subtitles State: 儲存頻道字幕狀態
   Channel Subtitles State Saved: 頻道字幕狀態已儲存
   Save Channel Volume: 儲存頻道音量
+  Save Channel Volume Boost: 儲存頻道音量增強
   Channel Volume Saved: 頻道音量已儲存
+  Channel Volume Boost Saved: 頻道音量增強已儲存
   Save Channel Setting: 正在儲存頻道設定…
   Channel Setting Already Set: '{setting} 已設為 {value}'
   Video has been saved to {playlistName}: 影片已儲存至 {playlistName}

@@ -1357,6 +1357,7 @@ Settings:
     Auto Save Audio Track: Αυτόματη αποθήκευση αλλαγών κομματιού ήχου
     Auto Save Subtitles State: Αυτόματη αποθήκευση αλλαγών κατάστασης υποτίτλων
     Auto Save Volume: Αυτόματη αποθήκευση αλλαγών έντασης ήχου
+    Auto Save Volume Boost: Αυτόματη αποθήκευση αλλαγών ενίσχυσης έντασης
     Manage Saved Channels: Διαχείριση αποθηκευμένων καναλιών ({channelCount})
     Saved Channels: Αποθηκευμένες ρυθμίσεις καναλιών
     Enable Saved Channel Settings Sync: Συγχρονισμός αποθηκευμένων ρυθμίσεων καναλιών
@@ -2497,7 +2498,9 @@ Video:
   Save Channel Subtitles State: Αποθήκευση κατάστασης υποτίτλων καναλιού
   Channel Subtitles State Saved: Η κατάσταση υποτίτλων καναλιού αποθηκεύτηκε
   Save Channel Volume: Αποθήκευση έντασης ήχου καναλιού
+  Save Channel Volume Boost: Αποθήκευση ενίσχυσης έντασης καναλιού
   Channel Volume Saved: Η ένταση ήχου καναλιού αποθηκεύτηκε
+  Channel Volume Boost Saved: Η ενίσχυση έντασης καναλιού αποθηκεύτηκε
   Save Channel Setting: Αποθήκευση ρύθμισης καναλιού…
   Channel Setting Already Set: 'Το {setting} έχει ήδη οριστεί σε {value}'
   Video has been saved to {playlistName}: Το βίντεο αποθηκεύτηκε στη λίστα {playlistName}

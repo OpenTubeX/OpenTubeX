@@ -1356,6 +1356,7 @@ Settings:
     Auto Save Audio Track: Automaticky ukladať zmeny zvukovej stopy
     Auto Save Subtitles State: Automaticky ukladať zmeny stavu titulkov
     Auto Save Volume: Automaticky ukladať zmeny hlasitosti
+    Auto Save Volume Boost: Automaticky ukladať zmeny zosilnenia hlasitosti
     Manage Saved Channels: Spravovať uložené kanály ({channelCount})
     Saved Channels: Uložené nastavenia kanálov
     Enable Saved Channel Settings Sync: Synchronizovať uložené nastavenia kanálov
@@ -2482,7 +2483,9 @@ Video:
   Save Channel Subtitles State: Uložiť stav titulkov kanála
   Channel Subtitles State Saved: Stav titulkov kanála bol uložený
   Save Channel Volume: Uložiť hlasitosť kanála
+  Save Channel Volume Boost: Uložiť zosilnenie hlasitosti kanála
   Channel Volume Saved: Hlasitosť kanála bola uložená
+  Channel Volume Boost Saved: Zosilnenie hlasitosti kanála bolo uložené
   Save Channel Setting: Uložiť nastavenie kanála…
   Channel Setting Already Set: '{setting} už je nastavené na {value}'
   Video has been saved to {playlistName}: Video bolo uložené do zoznamu {playlistName}

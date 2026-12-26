@@ -264,6 +264,7 @@
               @subtitles-state-user-set="handleSubtitlesStateUserSet"
               @volume-updated="updateVolume"
               @volume-user-set="handleVolumeUserSet"
+              @volume-boost-updated="value => currentVolumeBoost = value"
               @skip-to-next="handleSkipToNext"
               @skip-to-prev="handleSkipToPrev"
               @player-reload-requested="onPlayerReloadRequested"

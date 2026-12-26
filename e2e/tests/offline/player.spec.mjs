@@ -1011,6 +1011,41 @@ test('volume boost amplifies the audio within its tab', async ({ app, page }) =>
   expect(await sourceCount()).toBe(2)
 })
 
+test('volume boost follows the tab unless it is saved per channel', async ({ app, page }) => {
+  await page.evaluate(async () => {
+    await window.$store.dispatch('updateShowVolumeBoostToggle', true)
+    await window.$store.dispatch('updateAutoUpdateChannelVolumes', true)
+  })
+  await openDemoVideo({ app, page }, { channelIds: { otherChan01: 'UC0000000000000000000000' } })
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  const boostButton = player.locator('.volume-boost-button')
+  const expectBoost = async (boost) => {
+    await player.hover()
+    await openPlayerOptions(player)
+    await expect(boostButton).toContainText(boost)
+  }
+  const pickBoost = async (boost) => {
+    await boostButton.click()
+    await player.locator('.volume-boost-menu').getByRole('menuitemradio', { name: boost }).click()
+    await expect(boostButton).toContainText(boost)
+  }
+  await expectBoost('Off')
+  await pickBoost('150%')
+  // Remembering the volume per channel leaves the boost alone.
+  await openMockedVideo(page, 'otherChan01')
+  await expectBoost('150%')
+
+  await page.evaluate(() => window.$store.dispatch('updateAutoUpdateChannelVolumeBoosts', true))
+  await openMockedVideo(page)
+  await expectBoost('Off')
+  await pickBoost('175%')
+  // Leaving right after picking a level still saves it.
+  await openMockedVideo(page, 'otherChan01')
+  await expectBoost('Off')
+  await openMockedVideo(page, 'aqz-KE-bpKQ')
+  await expectBoost('175%')
+})
+
 test('mono audio plays every channel in both ears', async ({ app, page }) => {
   // The demo media is silent, so record the audio graph, follow the player's
   // chain to the node that feeds the output, and render a left-only signal

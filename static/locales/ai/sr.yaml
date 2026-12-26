@@ -1380,6 +1380,7 @@ Settings:
     Auto Save Audio Track: Аутоматски сачувај промене аудио нумере
     Auto Save Subtitles State: Аутоматски сачувај промене стања титлова
     Auto Save Volume: Аутоматски сачувај промене јачине звука
+    Auto Save Volume Boost: Аутоматски сачувај промене појачања јачине звука
     Manage Saved Channels: Управљај сачуваним каналима ({channelCount})
     Saved Channels: Сачувана подешавања канала
     Enable Saved Channel Settings Sync: Синхронизуј сачувана подешавања канала
@@ -2546,7 +2547,9 @@ Video:
   Save Channel Subtitles State: Сачувај стање титлова за канал
   Channel Subtitles State Saved: Стање титлова за канал је сачувано
   Save Channel Volume: Сачувај јачину звука за канал
+  Save Channel Volume Boost: Сачувај појачање јачине звука за канал
   Channel Volume Saved: Јачина звука за канал је сачувана
+  Channel Volume Boost Saved: Појачање јачине звука за канал је сачувано
   Save Channel Setting: Чување подешавања канала…
   Channel Setting Already Set: '{setting} је већ подешено на {value}'
   Video has been saved to {playlistName}: Видео-снимак је сачуван у {playlistName}

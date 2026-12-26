@@ -1398,6 +1398,7 @@ Settings:
     Auto Save Audio Track: ذخیرهٔ خودکار تغییرات تراک صوتی
     Auto Save Subtitles State: ذخیرهٔ خودکار تغییرات وضعیت زیرنویس
     Auto Save Volume: ذخیرهٔ خودکار تغییرات بلندی صدا
+    Auto Save Volume Boost: ذخیرهٔ خودکار تغییرات تقویت صدا
     Manage Saved Channels: مدیریت کانال‌های ذخیره‌شده ({channelCount})
     Saved Channels: تنظیمات ذخیره‌شدهٔ کانال‌ها
     Enable Saved Channel Settings Sync: همگام‌سازی تنظیمات ذخیره‌شدهٔ کانال‌ها
@@ -2562,7 +2563,9 @@ Video:
   Save Channel Subtitles State: ذخیرهٔ وضعیت زیرنویس کانال
   Channel Subtitles State Saved: وضعیت زیرنویس کانال ذخیره شد
   Save Channel Volume: ذخیرهٔ صدای کانال
+  Save Channel Volume Boost: ذخیرهٔ تقویت صدای کانال
   Channel Volume Saved: صدای کانال ذخیره شد
+  Channel Volume Boost Saved: تقویت صدای کانال ذخیره شد
   Save Channel Setting: در حال ذخیرهٔ تنظیم کانال…
   Channel Setting Already Set: '{setting} از قبل روی {value} تنظیم شده است'
   Video has been saved to {playlistName}: ویدیو در {playlistName} ذخیره شد

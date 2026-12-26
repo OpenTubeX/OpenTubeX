@@ -67,6 +67,8 @@ const props = defineProps({
   currentAudioTrack: { type: String, default: null },
   currentSubtitlesState: { type: Boolean, default: null },
   currentVolume: { type: Number, default: null },
+  /** `null` while the player offers no volume boost */
+  currentVolumeBoost: { type: Number, default: null },
   /**
    * The settings that apply to the playing media
    * @type {import('vue').PropType<ChannelPreferenceType[]>}
@@ -111,6 +113,12 @@ const actionDetails = computed(() => ({
     settingLabel: t('Settings.Channel Settings.Volume'),
     icon: ['fas', 'volume-high'],
     current: props.currentVolume
+  },
+  volumeBoost: {
+    label: t('Video.Save Channel Volume Boost'),
+    settingLabel: t('Video.Player.Volume Boost.Volume Boost'),
+    icon: ['fas', 'volume-high'],
+    current: props.currentVolumeBoost
   }
 }))
 
@@ -124,7 +132,8 @@ const actions = computed(() => {
     .filter(({ type, autoUpdateKey }) => props.types.includes(type) &&
       !store.getters[`get${autoUpdateKey[0].toUpperCase()}${autoUpdateKey.slice(1)}`] &&
       (type !== 'volume' || !usesMobilePlayer) &&
-      (type !== 'audioTrack' || props.currentAudioTrack !== null))
+      (type !== 'audioTrack' || props.currentAudioTrack !== null) &&
+      (type !== 'volumeBoost' || props.currentVolumeBoost !== null))
     .map(({ type }) => {
       const { label, settingLabel, icon, current } = actionDetails.value[type]
       const savedValue = getSavedChannelPreference(store, props.channelId, type)

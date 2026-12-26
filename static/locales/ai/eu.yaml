@@ -1357,6 +1357,7 @@ Settings:
     Auto Save Audio Track: Gorde automatikoki audio-pistaren aldaketak
     Auto Save Subtitles State: Gorde automatikoki azpitituluen egoeraren aldaketak
     Auto Save Volume: Gorde automatikoki bolumenaren aldaketak
+    Auto Save Volume Boost: Gorde automatikoki bolumen-igoeraren aldaketak
     Manage Saved Channels: Kudeatu gordetako kanalak ({channelCount})
     Saved Channels: Gordetako kanalen ezarpenak
     Enable Saved Channel Settings Sync: Sinkronizatu gordetako kanalen ezarpenak
@@ -2483,7 +2484,9 @@ Video:
   Save Channel Subtitles State: Gorde kanalaren azpitituluen egoera
   Channel Subtitles State Saved: Kanalaren azpitituluen egoera gorde da
   Save Channel Volume: Gorde kanalaren bolumena
+  Save Channel Volume Boost: Gorde kanalaren bolumen-igoera
   Channel Volume Saved: Kanalaren bolumena gorde da
+  Channel Volume Boost Saved: Kanalaren bolumen-igoera gorde da
   Save Channel Setting: Gorde kanalaren ezarpena…
   Channel Setting Already Set: '{setting} ezarpenak {value} balioa du dagoeneko'
   Video has been saved to {playlistName}: Bideoa {playlistName} zerrendan gorde da

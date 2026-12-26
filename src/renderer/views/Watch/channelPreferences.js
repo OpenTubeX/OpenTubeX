@@ -7,7 +7,7 @@ import { getAutoQualityFallback, playbackEngineSupportsAutoQuality } from '../..
 import { getLocalVideoCategory } from '../../helpers/api/local'
 import { isMusicCategory } from '../../helpers/liveMusic'
 
-/** Applies and saves the channel's playback settings: rate, quality, audio track, volume, subtitles and SponsorBlock. */
+/** Applies and saves the channel's playback settings: rate, quality, audio track, volume, volume boost, subtitles and SponsorBlock. */
 export const channelPreferencesComputed = {
   sponsorBlockChannelWhitelist: function () {
     const whitelist = this.$store.getters.getSponsorBlockChannelWhitelist
@@ -32,7 +32,8 @@ export const channelPreferencesMethods = {
       videoQuality: this.normalizeVideoQuality(this.currentVideoQuality),
       audioTrack: this.currentAudioTrack,
       subtitlesState: this.currentSubtitlesState,
-      volume: this.currentVolume
+      volume: this.currentVolume,
+      volumeBoost: this.currentVolumeBoost
     }[type]
     // Without a quality to save
     if (value === '') {

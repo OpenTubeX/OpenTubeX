@@ -1357,6 +1357,7 @@ Settings:
     Auto Save Audio Track: Tallenna ääniraidan muutokset automaattisesti
     Auto Save Subtitles State: Tallenna tekstityksen tilan muutokset automaattisesti
     Auto Save Volume: Tallenna äänenvoimakkuuden muutokset automaattisesti
+    Auto Save Volume Boost: Tallenna äänenvoimakkuuden vahvistuksen muutokset automaattisesti
     Manage Saved Channels: Hallitse tallennettuja kanavia ({channelCount})
     Saved Channels: Tallennetut kanava-asetukset
     Enable Saved Channel Settings Sync: Synkronoi tallennetut kanava-asetukset
@@ -2489,7 +2490,9 @@ Video:
   Save Channel Subtitles State: Tallenna kanavan tekstityksen tila
   Channel Subtitles State Saved: Kanavan tekstityksen tila tallennettiin
   Save Channel Volume: Tallenna kanavan äänenvoimakkuus
+  Save Channel Volume Boost: Tallenna kanavan äänenvoimakkuuden vahvistus
   Channel Volume Saved: Kanavan äänenvoimakkuus tallennettiin
+  Channel Volume Boost Saved: Kanavan äänenvoimakkuuden vahvistus tallennettiin
   Save Channel Setting: Tallenna kanavan asetus…
   Channel Setting Already Set: '{setting} on jo asetettu arvoon {value}'
   Video has been saved to {playlistName}: Video tallennettiin soittolistaan {playlistName}

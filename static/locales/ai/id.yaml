@@ -1357,6 +1357,7 @@ Settings:
     Auto Save Audio Track: Simpan perubahan trek audio secara otomatis
     Auto Save Subtitles State: Simpan perubahan status takarir secara otomatis
     Auto Save Volume: Simpan perubahan volume secara otomatis
+    Auto Save Volume Boost: Simpan perubahan penguat volume secara otomatis
     Manage Saved Channels: Kelola Saluran Tersimpan ({channelCount})
     Saved Channels: Pengaturan Saluran Tersimpan
     Enable Saved Channel Settings Sync: Selaraskan pengaturan saluran tersimpan
@@ -2490,7 +2491,9 @@ Video:
   Save Channel Subtitles State: Simpan Status Takarir Saluran
   Channel Subtitles State Saved: Status Takarir Saluran Disimpan
   Save Channel Volume: Simpan Volume Saluran
+  Save Channel Volume Boost: Simpan Penguat Volume Saluran
   Channel Volume Saved: Volume Saluran Disimpan
+  Channel Volume Boost Saved: Penguat Volume Saluran Disimpan
   Save Channel Setting: Simpan pengaturan saluran…
   Channel Setting Already Set: '{setting} sudah diatur ke {value}'
   Video has been saved to {playlistName}: Video telah disimpan ke {playlistName}

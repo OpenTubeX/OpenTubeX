@@ -1357,6 +1357,7 @@ Settings:
     Auto Save Audio Track: Ses parçası değişikliklerini otomatik kaydet
     Auto Save Subtitles State: Alt yazı durumu değişikliklerini otomatik kaydet
     Auto Save Volume: Ses düzeyi değişikliklerini otomatik kaydet
+    Auto Save Volume Boost: Ses yükseltme değişikliklerini otomatik kaydet
     Manage Saved Channels: 'Kayıtlı Kanalları Yönet ({channelCount})'
     Saved Channels: Kayıtlı Kanal Ayarları
     Enable Saved Channel Settings Sync: Kayıtlı kanal ayarlarını eşitle
@@ -2483,7 +2484,9 @@ Video:
   Save Channel Subtitles State: Kanal Alt Yazı Durumunu Kaydet
   Channel Subtitles State Saved: Kanal Alt Yazı Durumu Kaydedildi
   Save Channel Volume: Kanal Ses Düzeyini Kaydet
+  Save Channel Volume Boost: Kanal Ses Yükseltmesini Kaydet
   Channel Volume Saved: Kanal Ses Düzeyi Kaydedildi
+  Channel Volume Boost Saved: Kanal Ses Yükseltmesi Kaydedildi
   Save Channel Setting: Kanal ayarını kaydet…
   Channel Setting Already Set: '{setting} zaten {value} olarak ayarlı'
   Video has been saved to {playlistName}: 'Video {playlistName} oynatma listesine kaydedildi'

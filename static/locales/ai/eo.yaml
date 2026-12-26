@@ -1450,6 +1450,7 @@ Settings:
     Auto Save Audio Track: Aŭtomate konservi ŝanĝojn de aŭdiofluo
     Auto Save Subtitles State: Aŭtomate konservi ŝanĝojn de subteksta stato
     Auto Save Volume: Aŭtomate konservi ŝanĝojn de laŭteco
+    Auto Save Volume Boost: Aŭtomate konservi ŝanĝojn de laŭteca plifortigo
     Manage Saved Channels: Administri konservitajn kanalojn ({channelCount})
     Saved Channels: Konservitaj kanalaj agordoj
     Enable Saved Channel Settings Sync: Sinkronigi konservitajn kanalajn agordojn
@@ -2606,7 +2607,9 @@ Video:
   Save Channel Subtitles State: Konservi kanalan subtekstan staton
   Channel Subtitles State Saved: Kanala subteksta stato konservita
   Save Channel Volume: Konservi kanalan laŭtecon
+  Save Channel Volume Boost: Konservi kanalan laŭtecan plifortigon
   Channel Volume Saved: Kanala laŭteco konservita
+  Channel Volume Boost Saved: Kanala laŭteca plifortigo konservita
   Save Channel Setting: Konservi kanalan agordon…
   Channel Setting Already Set: '{setting} jam estas agordita al {value}'
   Video has been saved to {playlistName}: La videaĵo estis konservita al {playlistName}

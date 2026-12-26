@@ -1474,6 +1474,7 @@ Settings:
     Auto Save Audio Track: آڈیو ٹریک کی تبدیلیاں خود بخود محفوظ کریں
     Auto Save Subtitles State: سب ٹائٹلز کی حالت کی تبدیلیاں خود بخود محفوظ کریں
     Auto Save Volume: والیوم کی تبدیلیاں خود بخود محفوظ کریں
+    Auto Save Volume Boost: والیوم بوسٹ کی تبدیلیاں خود بخود محفوظ کریں
     Manage Saved Channels: محفوظ شدہ چینلز کا انتظام کریں ({channelCount})
     Saved Channels: محفوظ شدہ چینل سیٹنگز
     Enable Saved Channel Settings Sync: محفوظ شدہ چینل سیٹنگز سنک کریں
@@ -2660,7 +2661,9 @@ Video:
   Save Channel Subtitles State: چینل کے سب ٹائٹلز کی حالت محفوظ کریں
   Channel Subtitles State Saved: چینل کے سب ٹائٹلز کی حالت محفوظ ہو گئی
   Save Channel Volume: چینل کا والیوم محفوظ کریں
+  Save Channel Volume Boost: چینل کا والیوم بوسٹ محفوظ کریں
   Channel Volume Saved: چینل کا والیوم محفوظ ہو گیا
+  Channel Volume Boost Saved: چینل کا والیوم بوسٹ محفوظ ہو گیا
   Save Channel Setting: چینل سیٹنگ محفوظ کریں…
   Channel Setting Already Set: '{setting} پہلے ہی {value} پر سیٹ ہے'
   Video has been saved to {playlistName}: ویڈیو {playlistName} میں محفوظ کر دی گئی ہے

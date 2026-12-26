@@ -1557,6 +1557,7 @@ Settings:
     Auto Save Audio Track: Automatiškai išsaugoti garso takelio pakeitimus
     Auto Save Subtitles State: Automatiškai išsaugoti subtitrų būsenos pakeitimus
     Auto Save Volume: Automatiškai išsaugoti garsumo pakeitimus
+    Auto Save Volume Boost: Automatiškai išsaugoti garsumo stiprinimo pakeitimus
     Manage Saved Channels: Tvarkyti išsaugotus kanalus ({channelCount})
     Saved Channels: Išsaugoti kanalų nustatymai
     Enable Saved Channel Settings Sync: Sinchronizuoti išsaugotus kanalų nustatymus
@@ -2813,7 +2814,9 @@ Video:
   Save Channel Subtitles State: Išsaugoti kanalo subtitrų būseną
   Channel Subtitles State Saved: Kanalo subtitrų būsena išsaugota
   Save Channel Volume: Išsaugoti kanalo garsumą
+  Save Channel Volume Boost: Išsaugoti kanalo garsumo stiprinimą
   Channel Volume Saved: Kanalo garsumas išsaugotas
+  Channel Volume Boost Saved: Kanalo garsumo stiprinimas išsaugotas
   Save Channel Setting: Išsaugomas kanalo nustatymas…
   Channel Setting Already Set: 'Nustatymui {setting} jau priskirta reikšmė {value}'
   Video has been saved to {playlistName}: Vaizdo įrašas išsaugotas grojaraštyje {playlistName}

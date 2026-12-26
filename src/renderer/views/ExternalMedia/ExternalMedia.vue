@@ -153,6 +153,7 @@
                 @ended="handleMediaEnded"
                 @volume-updated="updateVolume"
                 @volume-user-set="value => handleChannelPreferenceUserSet('volume', value)"
+                @volume-boost-updated="value => currentVolumeBoost = value"
                 @playback-rate-updated="updatePlaybackRate"
                 @playback-rate-controls-change="shown => playbackRateControlsShown = shown"
                 @playback-rate-user-set="value => handleChannelPreferenceUserSet('playbackSpeed', value)"
@@ -444,6 +445,7 @@
                     :current-audio-track="currentAudioTrack"
                     :current-subtitles-state="currentSubtitlesState"
                     :current-volume="currentVolume"
+                    :current-volume-boost="currentVolumeBoost"
                     :types="channelPreferenceTypes"
                     @save="saveChannelPreferenceManually"
                   />
@@ -993,6 +995,8 @@ const currentAudioTrack = ref(null)
 const currentSubtitlesState = ref(null)
 /** @type {import('vue').Ref<number | null>} */
 const currentVolume = ref(null)
+/** @type {import('vue').Ref<number | null>} also null while the player offers no volume boost */
+const currentVolumeBoost = ref(null)
 /** Whether the loaded media starts at its channel's speed and quality, which retries keep */
 let channelPreferencesApplied = false
 const ambientModeActive = computed(() => store.getters.getAmbientMode && source.value && !source.value.audioOnly)
@@ -2063,7 +2067,7 @@ function updateVolume(volume) {
   if (companionAudio.value) companionAudio.value.volume = volume
 }
 
-/** The player applies the channel's audio track, subtitles state and volume on its own. */
+/** The player applies the channel's audio track, subtitles state, volume and volume boost on its own. */
 function applyChannelPreferences() {
   if (channelPreferencesApplied) return
   channelPreferencesApplied = true
@@ -2102,7 +2106,8 @@ function saveChannelPreferenceManually(type) {
     videoQuality: currentVideoQuality.value,
     audioTrack: currentAudioTrack.value,
     subtitlesState: currentSubtitlesState.value,
-    volume: currentVolume.value
+    volume: currentVolume.value,
+    volumeBoost: currentVolumeBoost.value
   }[type]
   saveChannelPreferenceWithToast(store, channelPreferenceKey.value, type, value, t)
 }
@@ -2633,6 +2638,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   currentAudioTrack.value = null
   currentSubtitlesState.value = null
   currentVolume.value = null
+  currentVolumeBoost.value = null
   playbackRateControlsShown.value = null
   const generation = ++loadGeneration
   // Android refuses to start its playback service again once the app is hidden,

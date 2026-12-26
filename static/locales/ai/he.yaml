@@ -1372,6 +1372,7 @@ Settings:
     Auto Save Audio Track: שמירה אוטומטית של שינויים במסלול השמע
     Auto Save Subtitles State: שמירה אוטומטית של שינויים במצב הכתוביות
     Auto Save Volume: שמירה אוטומטית של שינויים בעוצמת הקול
+    Auto Save Volume Boost: שמירה אוטומטית של שינויים בהגברת עוצמת הקול
     Manage Saved Channels: ניהול ערוצים שמורים ({channelCount})
     Saved Channels: הגדרות ערוצים שמורות
     Enable Saved Channel Settings Sync: סנכרון הגדרות ערוצים שמורות
@@ -2530,7 +2531,9 @@ Video:
   Save Channel Subtitles State: שמירת מצב הכתוביות לערוץ
   Channel Subtitles State Saved: מצב הכתוביות לערוץ נשמר
   Save Channel Volume: שמירת עוצמת הקול לערוץ
+  Save Channel Volume Boost: שמירת הגברת עוצמת הקול לערוץ
   Channel Volume Saved: עוצמת הקול לערוץ נשמרה
+  Channel Volume Boost Saved: הגברת עוצמת הקול לערוץ נשמרה
   Save Channel Setting: הגדרת הערוץ נשמרת…
   Channel Setting Already Set: 'ההגדרה {setting} כבר נקבעה לערך {value}'
   Video has been saved to {playlistName}: הסרטון נשמר בפלייליסט {playlistName}

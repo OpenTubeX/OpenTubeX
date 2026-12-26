@@ -2107,6 +2107,7 @@ Settings:
     Auto Save Audio Track: Automatically save audio track changes
     Auto Save Subtitles State: Automatically save subtitle state changes
     Auto Save Volume: Automatically save volume changes
+    Auto Save Volume Boost: Automatically save volume boost changes
     Manage Saved Channels: "Manage saved channels ({channelCount})"
     Saved Channels: "Saved channel settings"
     Enable Saved Channel Settings Sync: Sync saved channel settings
@@ -3481,7 +3482,9 @@ Video:
   Save Channel Subtitles State: Save Channel Subtitles State
   Channel Subtitles State Saved: Channel Subtitles State Saved
   Save Channel Volume: Save Channel Volume
+  Save Channel Volume Boost: Save Channel Volume Boost
   Channel Volume Saved: Channel Volume Saved
+  Channel Volume Boost Saved: Channel Volume Boost Saved
   Save Channel Setting: Save channel setting…
   Channel Setting Already Set: '{setting} already set to {value}'
   Video has been saved to {playlistName}: Video has been saved to {playlistName}

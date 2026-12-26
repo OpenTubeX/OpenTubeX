@@ -1356,6 +1356,7 @@ Settings:
     Auto Save Audio Track: 音声トラックの変更を自動的に保存
     Auto Save Subtitles State: 字幕の状態の変更を自動的に保存
     Auto Save Volume: 音量の変更を自動的に保存
+    Auto Save Volume Boost: 音量ブーストの変更を自動的に保存
     Manage Saved Channels: 保存済みチャンネルを管理（{channelCount}件）
     Saved Channels: 保存済みのチャンネル設定
     Enable Saved Channel Settings Sync: 保存済みのチャンネル設定を同期
@@ -2482,7 +2483,9 @@ Video:
   Save Channel Subtitles State: チャンネルの字幕状態を保存
   Channel Subtitles State Saved: チャンネルの字幕状態を保存しました
   Save Channel Volume: チャンネルの音量を保存
+  Save Channel Volume Boost: チャンネルの音量ブーストを保存
   Channel Volume Saved: チャンネルの音量を保存しました
+  Channel Volume Boost Saved: チャンネルの音量ブーストを保存しました
   Save Channel Setting: チャンネル設定を保存…
   Channel Setting Already Set: '{setting}はすでに{value}に設定されています'
   Video has been saved to {playlistName}: 動画を{playlistName}に保存しました

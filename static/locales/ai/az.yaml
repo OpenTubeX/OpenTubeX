@@ -1379,6 +1379,7 @@ Settings:
     Auto Save Audio Track: Səs parçası dəyişikliklərini avtomatik yadda saxla
     Auto Save Subtitles State: Titr vəziyyəti dəyişikliklərini avtomatik yadda saxla
     Auto Save Volume: Səs səviyyəsi dəyişikliklərini avtomatik yadda saxla
+    Auto Save Volume Boost: Səs gücləndirməsi dəyişikliklərini avtomatik yadda saxla
     Manage Saved Channels: Saxlanılmış kanalları idarə et ({channelCount})
     Saved Channels: Saxlanılmış kanal tənzimləmələri
     Enable Saved Channel Settings Sync: Saxlanılmış kanal tənzimləmələrini sinxronlaşdır
@@ -2505,7 +2506,9 @@ Video:
   Save Channel Subtitles State: Kanalın titr vəziyyətini yadda saxla
   Channel Subtitles State Saved: Kanalın titr vəziyyəti yadda saxlandı
   Save Channel Volume: Kanalın səs səviyyəsini yadda saxla
+  Save Channel Volume Boost: Kanalın səs gücləndirməsini yadda saxla
   Channel Volume Saved: Kanalın səs səviyyəsi yadda saxlandı
+  Channel Volume Boost Saved: Kanalın səs gücləndirməsi yadda saxlandı
   Save Channel Setting: Kanal tənzimləməsini yadda saxla…
   Channel Setting Already Set: '{setting} artıq {value} olaraq təyin edilib'
   Video has been saved to {playlistName}: Video {playlistName} pleylistində yadda saxlandı

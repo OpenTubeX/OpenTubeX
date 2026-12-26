@@ -1568,6 +1568,7 @@ Settings:
     Auto Save Audio Track: Samodejno shrani spremembe zvočnega posnetka
     Auto Save Subtitles State: Samodejno shrani spremembe stanja podnapisov
     Auto Save Volume: Samodejno shrani spremembe glasnosti
+    Auto Save Volume Boost: Samodejno shrani spremembe ojačitve glasnosti
     Manage Saved Channels: Upravljaj shranjene kanale ({channelCount})
     Saved Channels: Shranjene nastavitve kanalov
     Enable Saved Channel Settings Sync: Sinhroniziraj shranjene nastavitve kanalov
@@ -2860,7 +2861,9 @@ Video:
   Save Channel Subtitles State: Shrani stanje podnapisov za kanal
   Channel Subtitles State Saved: Stanje podnapisov za kanal je shranjeno
   Save Channel Volume: Shrani glasnost za kanal
+  Save Channel Volume Boost: Shrani ojačitev glasnosti za kanal
   Channel Volume Saved: Glasnost za kanal je shranjena
+  Channel Volume Boost Saved: Ojačitev glasnosti za kanal je shranjena
   Save Channel Setting: Shrani nastavitev kanala…
   Channel Setting Already Set: '{setting} je že nastavljeno na {value}'
   Video has been saved to {playlistName}: Videoposnetek je shranjen na seznam predvajanja {playlistName}
