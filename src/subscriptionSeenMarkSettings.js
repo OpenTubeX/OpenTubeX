@@ -30,10 +30,7 @@ export function shownSeenMarksSetting(settingId, scope) {
   return settingId === seenMarksSettingId(setting, scope) ? setting : null
 }
 
-/**
- * Whether a setting holds a separate profile's seen marks.
- * @param {unknown} settingId
- */
+/** @param {unknown} settingId */
 export function isSeparateProfileSeenMarksSetting(settingId) {
   return shownSeenMarksSetting(settingId, null) === null
 }

@@ -13,7 +13,6 @@ export const YT_DLP_COOKIE_USES = Object.freeze(['playback', 'downloads', 'subti
 export const DEFAULT_YT_DLP_COOKIE_USES = Object.freeze(['downloads'])
 
 /**
- * Whether the saved Use Cookies For setting includes a use.
  * @param {unknown} setting the saved value, undefined while it was never saved
  * @param {YtDlpCookieUse} use
  */

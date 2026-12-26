@@ -149,7 +149,6 @@ const castProgressListeners = new Map()
 const settingRevisions = new Map()
 
 /**
- * Records `revision` of setting `id`.
  * @param {string} id
  * @param {number} revision
  * @returns {boolean} whether it is newer than the one this window has
@@ -1434,7 +1433,6 @@ export default {
     },
 
     /**
-     * Release ownership of the subscription auto refresh.
      * @param {string} tabId
      * @returns {Promise<void>}
      */

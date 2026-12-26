@@ -429,7 +429,6 @@ async function updateHistoryRecords(store, updates) {
   return results
 }
 
-/** Throws the first failed update's error. */
 function throwHistoryUpdateError(results) {
   const failed = results.find(result => result.error)
   if (failed) throw failed.error

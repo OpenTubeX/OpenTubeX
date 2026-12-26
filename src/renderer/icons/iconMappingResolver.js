@@ -24,7 +24,6 @@ const PACK_FIELD = {
 }
 
 /**
- * Resolve an Iconify id from the icon map.
  * @param {string | [string, string]} icon
  * @param {import('./iconPackState').IconPackId} pack
  * @param {Record<string, Record<string, string>>} mappings
