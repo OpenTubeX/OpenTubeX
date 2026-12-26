@@ -2456,9 +2456,9 @@ Tooltips:
 The playlist is at the beginning. Enable loop to continue playing: Playlista jest na początku. Włącz zapętlanie, aby kontynuować odtwarzanie
 External link opening has been disabled in Settings → Privacy: Otwieranie zewnętrznych odnośników wyłączono w sekcji Ustawienia → Prywatność
 KeyboardShortcutPrompt:
-  Focus First Video: "Przełącz na pierwszy widoczny film"
+  Focus First Video: "Ustaw fokus na pierwszym widocznym filmie"
   Mark Seen or Watched: "Oznacz wybrany element jako widziany lub przełącz, czy jest obejrzany"
-  Move Between Videos: "Przechodź między filmami, gdy jeden jest zaznaczony"
+  Move Between Videos: "Przechodź między filmami, gdy jeden z nich ma fokus"
   Switch Page Tabs: "Przełączaj karty kanału lub subskrypcji"
   Toggle Quick Bookmark: Dodaj do playlisty Szybkiej Zakładki lub z niej usuń
   Reopen Closed Window: Otwórz ponownie ostatnio zamknięte okno

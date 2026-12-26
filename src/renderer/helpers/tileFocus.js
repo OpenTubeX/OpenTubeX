@@ -1,5 +1,5 @@
 import store from '../store/index'
-import { focusAdjacentTile, focusFirstVisibleTile } from './tileNavigation'
+import { focusAdjacentTile, focusFirstVisibleVideo } from './tileNavigation'
 
 /**
  * Moves focus between tiles with the arrow keys once a tile has focus.
@@ -14,5 +14,5 @@ export function moveTileFocus(event) {
 
 /** Focuses the first video in view, from where the arrow keys move on. */
 export function focusFirstVideo() {
-  if (focusFirstVisibleTile()) store.dispatch('showOutlines')
+  if (focusFirstVisibleVideo()) store.dispatch('showOutlines')
 }

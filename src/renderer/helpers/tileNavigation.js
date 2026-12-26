@@ -16,6 +16,7 @@ const NESTED_CONTROL_SELECTOR = 'input, textarea, select, [contenteditable="true
 const TILE_LIST_SELECTOR = '.autoGrid, .playlistItems, .shelfPage > ul'
 // The page of the tab that is shown
 const PAGE_SELECTOR = '.tabContent[aria-hidden="false"]'
+const VIDEO_LINK_SELECTOR = 'a[href*="#/watch/"], a[href*="#/external-media?"]'
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 // Fractional UI Scale values can offset tiles of one row by a subpixel.
 const ROW_TOLERANCE = 1
@@ -243,12 +244,15 @@ export function focusAdjacentTile(event) {
 }
 
 /**
- * Focuses the first tile that is fully in view, so a scrolled page stays where
- * it is, or else the closest one.
+ * Focuses the first video that is fully in view, so a scrolled page stays where
+ * it is, or else the closest one, such as below a tall channel header. Pages
+ * without videos, such as a list of playlists, use their other tiles.
  * @returns {boolean} false when the page has no tiles
  */
-export function focusFirstVisibleTile() {
-  const tiles = getPageTiles(document.querySelector(PAGE_SELECTOR) ?? document.body).filter(isTileFocusable)
+export function focusFirstVisibleVideo() {
+  const pageTiles = getPageTiles(document.querySelector(PAGE_SELECTOR) ?? document.body).filter(isTileFocusable)
+  const videos = pageTiles.filter(tile => getTileFocusTarget(tile)?.matches(VIDEO_LINK_SELECTOR))
+  const tiles = videos.length > 0 ? videos : pageTiles
   if (tiles.length === 0) return false
 
   const rects = tiles.map(tile => tile.getBoundingClientRect())

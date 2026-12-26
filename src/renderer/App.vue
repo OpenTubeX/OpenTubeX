@@ -1697,8 +1697,9 @@ function handleGamepadBack() {
 
 async function focusFirstVideoOfPage() {
   const { getNavigationRoot } = await loadGamepadNavigation()
-  // Open menus, dialogs and full window videos cover the page.
-  if (getNavigationRoot() === document) focusFirstVideo()
+  // Focus can reach a text field while the module loads. Open menus, dialogs
+  // and full window videos cover the page.
+  if (!isTypingTarget(document.activeElement) && getNavigationRoot() === document) focusFirstVideo()
 }
 
 /**
@@ -1744,7 +1745,8 @@ function handleKeyboardShortcuts(event) {
     return
   }
 
-  if (matchesKeyboardShortcut(event, shortcuts.FOCUS_FIRST_VIDEO) &&
+  // Tiles handle the arrow keys first, which can also be assigned here.
+  if (!event.defaultPrevented && matchesKeyboardShortcut(event, shortcuts.FOCUS_FIRST_VIDEO) &&
     !isAnyPromptOpen.value && !isTypingTarget(event.target)) {
     event.preventDefault()
     if (!event.repeat) focusFirstVideoOfPage()

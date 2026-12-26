@@ -3726,9 +3726,9 @@ Keys:
   arrowright: Rodyklė dešinėn
   arrowup: Rodyklė aukštyn
 KeyboardShortcutPrompt:
-  Focus First Video: "Perkelti žymeklį į pirmą matomą vaizdo įrašą"
+  Focus First Video: "Perkelti fokusą į pirmą matomą vaizdo įrašą"
   Mark Seen or Watched: "Pažymėti pasirinktą elementą kaip matytą arba perjungti, ar jis peržiūrėtas"
-  Move Between Videos: "Judėti tarp vaizdo įrašų, kai vienas pažymėtas"
+  Move Between Videos: "Judėti tarp vaizdo įrašų, kai vienas iš jų turi fokusą"
   Switch Page Tabs: "Perjungti kanalo arba prenumeratų srauto korteles"
   Toggle Quick Bookmark: Pridėti į sparčiųjų žymių grojaraštį arba pašalinti iš jo
   Reopen Closed Window: Vėl atverti paskutinį užvertą langą
