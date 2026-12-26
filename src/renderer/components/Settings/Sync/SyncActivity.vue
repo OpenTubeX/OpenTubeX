@@ -1,13 +1,13 @@
 <template>
-  <section class="syncActivity settingsCard">
+  <section class="syncActivity syncCard settingsCard">
     <div
       ref="activityHeader"
       class="activityHeader"
       :class="{ activityStacked: actionLayout === 'stacked' }"
     >
-      <div class="activityTitle">
+      <div class="syncCardTitle">
         <span
-          class="activityIcon"
+          class="syncCardIcon"
           aria-hidden="true"
         >
           <FtIcon :icon="['fas', 'clock-rotate-left']" />
@@ -79,7 +79,7 @@
       <ol
         :id="activityListId"
         ref="activityList"
-        class="activityList"
+        class="activityList syncCardList"
         :class="{ activityPreview: hasHiddenEntries }"
       >
         <li
@@ -221,8 +221,8 @@ function updateActionLayout() {
   if (!scale) return
   const width = element => element.getBoundingClientRect().width / scale
   const button = clearButton.value.$el
-  const title = header.querySelector('.activityTitle')
-  const titleIcon = title.querySelector('.activityIcon')
+  const title = header.querySelector('.syncCardTitle')
+  const titleIcon = title.querySelector('.syncCardIcon')
   const buttonIcon = button.firstElementChild
   const buttonStyle = getComputedStyle(button)
   const titleIconWidth = width(titleIcon)
@@ -243,7 +243,7 @@ onMounted(() => {
   headerObserver = new ResizeObserver(updateActionLayout)
   for (const element of [
     activityHeader.value, titleMeasure.value, fullLabelMeasure.value, shortLabelMeasure.value,
-    activityHeader.value.querySelector('.activityIcon'), clearButton.value.$el.firstElementChild,
+    activityHeader.value.querySelector('.syncCardIcon'), clearButton.value.$el.firstElementChild,
     refreshButton.value.$el
   ]) {
     headerObserver.observe(element)
@@ -457,4 +457,5 @@ async function clearActivity(option) {
 onMounted(refresh)
 </script>
 
+<style scoped src="./syncCard.css" />
 <style scoped src="./SyncActivity.css" />
