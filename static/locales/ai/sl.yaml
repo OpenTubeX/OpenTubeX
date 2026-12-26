@@ -1426,6 +1426,8 @@ Settings:
       Auto Picture in Picture: Samodejno vklopi sliko v sliki
       On Tab Change: Ob preklopu med zavihki
       On Window Minimize: Ob pomanjšanju okna
+      On Browser Tab Change: Ob pomanjšanju okna ali preklopu zavihka brskalnika
+      Browser Restrictions: Brskalniki to dovolijo le nekaj sekund po kliku. Chrome to ob preklopu zavihka dovoli tudi pozneje, če mu to dovolite.
       On Window Hide: Ko okno izgubi žarišče ali preklopite drugam
       Wayland Minimize Unsupported: Wayland aplikacijam ne sporoča pomanjšanja okna, zato ta sprožilec ni na voljo. Namesto tega uporabite »Ko okno izgubi žarišče ali preklopite drugam«, kar velja tudi za pomanjšanje.
       On Tab Change Mini Player: Ob preklopu med zavihki se namesto tega prikaže mini predvajalnik. Če želite uporabiti to možnost, izklopite »Po odhodu z videoposnetka nadaljuj predvajanje«.

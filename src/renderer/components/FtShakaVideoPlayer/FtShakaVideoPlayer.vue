@@ -1829,6 +1829,7 @@ const controlIcons = useControlStateIcons({
 
 const mediaSession = useMediaSession({
   ...playerContext,
+  autoPictureInPicture,
   playbackState,
   musicAudio,
   playbackIntent,

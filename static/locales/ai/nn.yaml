@@ -1316,6 +1316,8 @@ Settings:
       Auto Picture in Picture: Gå automatisk til bilete-i-bilete
       On Tab Change: Når du byter fane
       On Window Minimize: Når vindauget blir minimert
+      On Browser Tab Change: Når vindauget blir minimert, eller du byter nettlesarfane
+      Browser Restrictions: Nettlesarar tillèt dette berre i nokre sekund etter eit klikk. Chrome tillèt det òg seinare når du byter fane, om du gir løyve.
       On Window Hide: Når vindauget mistar fokus eller du byter frå det
       Wayland Minimize Unsupported: Wayland melder ikkje frå til appar når vindauge blir minimerte, så denne utløysaren er ikkje tilgjengeleg. Bruk "Når vindauget mistar fokus eller du byter frå det" i staden. Det omfattar òg minimering.
       On Tab Change Mini Player: Når du byter fane, blir minispelaren vist i staden. For å bruke dette, slå av «Hald fram med avspeling etter at du forlèt ein video».

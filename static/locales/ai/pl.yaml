@@ -771,6 +771,8 @@ Settings:
       Off: Wyłączone
     Auto Picture in Picture:
       On Tab Change Mini Player: Przełączanie kart wyświetla zamiast tego mini odtwarzacz. Aby z tego korzystać, wyłącz „Kontynuuj odtwarzanie po opuszczeniu filmu”.
+      On Browser Tab Change: Podczas minimalizowania okna lub przełączania kart przeglądarki
+      Browser Restrictions: Przeglądarki pozwalają na to tylko przez kilka sekund po kliknięciu. Chrome pozwala na to także później, gdy przełączysz kartę, jeśli udzielisz zgody.
     Picture in Picture Buttons:
       Picture in Picture Buttons: "Przyciski trybu „obraz w obrazie”"
       Previous and Next: "Poprzedni i następny film"

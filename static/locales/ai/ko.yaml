@@ -1399,6 +1399,8 @@ Settings:
       Auto Picture in Picture: 자동으로 화면 속 화면 시작
       On Tab Change: 탭을 전환할 때
       On Window Minimize: 창을 최소화할 때
+      On Browser Tab Change: 창을 최소화하거나 브라우저 탭을 전환할 때
+      Browser Restrictions: 브라우저는 클릭 후 몇 초 동안만 이를 허용합니다. Chrome은 권한을 부여하면 그 이후에도 탭을 전환할 때 허용합니다.
       On Window Hide: 창이 포커스를 잃거나 다른 창으로 전환할 때
       Wayland Minimize Unsupported: Wayland는 앱에 창 최소화 상태를 알리지 않으므로 이 조건을 사용할 수 없습니다. 최소화도 감지하는 "창이 포커스를 잃거나 다른 창으로 전환할 때"를 대신 사용하세요.
       On Tab Change Mini Player: 탭을 전환하면 대신 미니 플레이어가 표시됩니다. 이 기능을 사용하려면 "동영상을 벗어난 후에도 계속 재생"을 끄세요.

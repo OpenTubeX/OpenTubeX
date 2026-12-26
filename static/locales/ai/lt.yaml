@@ -1420,6 +1420,8 @@ Settings:
       Auto Picture in Picture: Automatiškai įjungti vaizdo vaizde režimą
       On Tab Change: Perjungiant skirtukus
       On Window Minimize: Sumažinant langą
+      On Browser Tab Change: Sumažinant langą arba perjungiant naršyklės skirtukus
+      Browser Restrictions: Naršyklės tai leidžia tik kelias sekundes po spustelėjimo. „Chrome“ tai leidžia ir vėliau, kai perjungiate skirtuką, jei suteikiate leidimą.
       On Window Hide: Langui praradus aktyvumą arba perėjus į kitą langą
       Wayland Minimize Unsupported: Wayland nepraneša programoms apie lango sumažinimą, todėl šis paleidiklis nepasiekiamas. Vietoj jo naudokite „Langui praradus aktyvumą arba perėjus į kitą langą“, nes tai taip pat apima sumažinimą.
       On Tab Change Mini Player: Perjungiant skirtukus vietoj to rodomas mini leistuvas. Norėdami tai naudoti, išjunkite „Tęsti atkūrimą išėjus iš vaizdo įrašo“.

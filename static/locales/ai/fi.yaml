@@ -1225,6 +1225,8 @@ Settings:
       Auto Picture in Picture: Siirry automaattisesti kuva kuvassa -tilaan
       On Tab Change: Välilehteä vaihdettaessa
       On Window Minimize: Ikkunaa pienennettäessä
+      On Browser Tab Change: Ikkunaa pienennettäessä tai selaimen välilehteä vaihdettaessa
+      Browser Restrictions: Selaimet sallivat tämän vain muutaman sekunnin ajan napsautuksen jälkeen. Chrome sallii sen myöhemminkin välilehteä vaihdettaessa, jos annat luvan.
       On Window Hide: Kun ikkuna menettää kohdistuksen tai siitä siirrytään pois
       Wayland Minimize Unsupported: Wayland ei ilmoita ikkunan pienentämisestä sovelluksille, joten tämä käynnistin ei ole käytettävissä. Käytä sen sijaan asetusta "Kun ikkuna menettää kohdistuksen tai siitä siirrytään pois", joka kattaa myös pienentämisen.
       On Tab Change Mini Player: Välilehteä vaihdettaessa näytetään sen sijaan minisoitin. Käytä tätä poistamalla käytöstä ”Jatka toistoa videosta poistumisen jälkeen”.

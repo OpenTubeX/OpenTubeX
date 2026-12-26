@@ -1225,6 +1225,8 @@ Settings:
       Auto Picture in Picture: Tự động chuyển sang Hình trong hình
       On Tab Change: Khi chuyển thẻ
       On Window Minimize: Khi thu nhỏ cửa sổ
+      On Browser Tab Change: Khi thu nhỏ cửa sổ hoặc chuyển thẻ trình duyệt
+      Browser Restrictions: Trình duyệt chỉ cho phép điều này trong vài giây sau khi nhấp. Chrome cũng cho phép sau đó khi bạn chuyển thẻ, nếu bạn cấp quyền.
       On Window Hide: Khi cửa sổ mất lấy nét hoặc bị chuyển ra sau
       Wayland Minimize Unsupported: Wayland không thông báo cho ứng dụng khi cửa sổ được thu nhỏ, nên không dùng được điều kiện này. Hãy dùng "Khi cửa sổ mất lấy nét hoặc bị chuyển ra sau", điều kiện này cũng bao gồm việc thu nhỏ.
       On Tab Change Mini Player: Khi chuyển thẻ, trình phát thu nhỏ sẽ hiện thay thế. Để dùng tùy chọn này, hãy tắt "Tiếp tục phát sau khi rời khỏi video".

@@ -1224,6 +1224,8 @@ Settings:
       Auto Picture in Picture: Automatikus váltás Kép a képben módra
       On Tab Change: Lapváltáskor
       On Window Minimize: Az ablak kis méretűre állításakor
+      On Browser Tab Change: Az ablak kis méretűre állításakor vagy böngészőlap váltásakor
+      Browser Restrictions: A böngészők ezt csak a kattintás utáni néhány másodpercben engedik. A Chrome lapváltáskor később is engedi, ha engedélyt ad rá.
       On Window Hide: Amikor az ablak elveszti a fókuszt, vagy másik ablakra vált
       Wayland Minimize Unsupported: A Wayland nem jelzi az alkalmazásoknak az ablak kis méretűre állítását, ezért ez az eseményindító nem érhető el. Használja helyette az „Amikor az ablak elveszti a fókuszt, vagy másik ablakra vált” lehetőséget, amely a kis méretűre állítást is lefedi.
       On Tab Change Mini Player: Lapváltáskor helyette a minilejátszó jelenik meg. A használatához kapcsolja ki a(z) „Lejátszás folytatása a videó elhagyása után” beállítást.

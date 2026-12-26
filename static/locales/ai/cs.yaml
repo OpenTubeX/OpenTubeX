@@ -1224,6 +1224,8 @@ Settings:
       Auto Picture in Picture: Automaticky zapnout obraz v obraze
       On Tab Change: Při přepnutí karty
       On Window Minimize: Při minimalizaci okna
+      On Browser Tab Change: Při minimalizaci okna nebo přepnutí karty prohlížeče
+      Browser Restrictions: Prohlížeče to dovolují jen během několika sekund po kliknutí. Chrome to při přepnutí karty dovolí i později, pokud mu to povolíte.
       On Window Hide: Když okno ztratí zaměření nebo přepnete jinam
       Wayland Minimize Unsupported: Wayland aplikacím nehlásí minimalizaci oken, proto tato aktivační událost není dostupná. Místo ní použijte možnost „Když okno ztratí zaměření nebo přepnete jinam“, která zahrnuje i minimalizaci.
       On Tab Change Mini Player: Při přepnutí karty se místo toho zobrazí minipřehrávač. Chcete-li tuto možnost použít, vypněte „Po opuštění videa pokračovat v přehrávání“.

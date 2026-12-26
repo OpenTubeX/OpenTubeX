@@ -18,6 +18,10 @@ import {
   shouldAutoPictureInPicture
 } from './autoPictureInPictureState'
 
+// Chrome closes a window that it offered once its tab shows again. Closing it at
+// the same time leaves the page stuck in Picture-in-Picture, so let Chrome go first.
+const BROWSER_EXIT_DELAY_MS = 300
+
 /**
  * OpenTubeX tab-awareness and automatic Picture-in-Picture behavior.
  *
@@ -48,7 +52,8 @@ export function useAutoPictureInPicture({
   const autoPictureInPictureTriggers = computed(() => store.getters.getAutoPictureInPictureTriggers)
   const mobileAutoPictureInPicture = computed(() => store.getters.getMobileAutoPictureInPicture)
 
-  const triggerOnTabChange = computed(() => !store.getters.getKeepPlayingOnNavigation && autoPictureInPictureTriggers.value.includes('tab'))
+  // The web app has no tabs of its own. Switching browser tabs hides the app, as minimizing does.
+  const triggerOnTabChange = computed(() => process.env.IS_ELECTRON && !store.getters.getKeepPlayingOnNavigation && autoPictureInPictureTriggers.value.includes('tab'))
   const triggerOnMinimize = computed(() => autoPictureInPictureTriggers.value.includes('minimize'))
   const triggerOnBlur = computed(() => autoPictureInPictureTriggers.value.includes('blur'))
   const autoPipEnabled = computed(() => autoPictureInPictureTriggers.value.length > 0)
@@ -64,8 +69,10 @@ export function useAutoPictureInPicture({
   let removeMinimizedListener = null
   let removeFocusedListener = null
   let blurTriggerRecheckTimeout = null
+  let browserExitTimeout = null
   let stalePictureInPictureRecovery = null
   let autoPictureInPictureTornDown = false
+  let lastPictureInPictureRequest = 0
   let wasAndroidPictureInPictureTarget = isAndroidPictureInPictureTarget.value
 
   function canAutoPipNow() {
@@ -102,7 +109,14 @@ export function useAutoPictureInPicture({
     try {
       const controls = ui.getControls()
       if (controls.isPiPEnabled() !== enabled) {
-        controls.togglePiP()
+        // Browsers refuse it some seconds after the last click. Shaka reports
+        // that only through an event, so check what it did.
+        const request = ++lastPictureInPictureRequest
+        controls.togglePiP().then(() => {
+          if (request === lastPictureInPictureRequest && state.pendingPipTarget === enabled && controls.isPiPEnabled() !== enabled) {
+            markPictureInPictureRequestFailed(state)
+          }
+        })
       }
       return true
     } catch (error) {
@@ -154,11 +168,39 @@ export function useAutoPictureInPicture({
         markPictureInPictureRequestFailed(state)
       }
     } else if (action === 'exit') {
-      markPictureInPictureRequested(state, false)
-      if (!requestPictureInPicture(false)) {
-        markPictureInPictureRequestFailed(state)
+      if (process.env.IS_ELECTRON) {
+        exitAutoPip()
+      } else {
+        clearTimeout(browserExitTimeout)
+        browserExitTimeout = setTimeout(() => {
+          const inPip = !!getUi()?.getControls()?.isPiPEnabled()
+          if (resolveAutoPictureInPictureAction(state, { wantPip: shouldAutoPipNow(), inPip }) === 'exit') exitAutoPip()
+        }, BROWSER_EXIT_DELAY_MS)
       }
     }
+  }
+
+  function exitAutoPip() {
+    markPictureInPictureRequested(state, false)
+    if (!requestPictureInPicture(false)) {
+      markPictureInPictureRequestFailed(state)
+    }
+  }
+
+  /**
+   * Enters Picture-in-Picture when the browser offers it because the app got
+   * hidden. Chromium allows it then without a recent click.
+   */
+  function handleContentOccluded() {
+    // The events that report this may only follow
+    state.windowMinimized = true
+    applyFocusState(state, false)
+    const controls = getUi()?.getControls()
+    if (!shouldAutoPipNow() || !controls?.isPiPAllowed() || controls.isPiPEnabled()) return
+
+    // Replaces a request from the same tab switch, which the browser refuses without a click
+    markPictureInPictureRequested(state, true)
+    if (!requestPictureInPicture(true)) markPictureInPictureRequestFailed(state)
   }
 
   function refreshFocusState() {
@@ -307,6 +349,7 @@ export function useAutoPictureInPicture({
       window.removeEventListener('blur', refreshFocusState)
     }
     clearTimeout(blurTriggerRecheckTimeout)
+    clearTimeout(browserExitTimeout)
   }
 
   watch([
@@ -320,6 +363,7 @@ export function useAutoPictureInPicture({
 
   return {
     getAutoPictureInPictureState: () => ({ ...state }),
+    handleContentOccluded,
     initializeActiveTab,
     notifyPictureInPictureState,
     restorePictureInPicture,

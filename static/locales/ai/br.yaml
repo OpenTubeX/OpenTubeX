@@ -1225,6 +1225,8 @@ Settings:
       Auto Picture in Picture: "Tremen er mod Skeudenn e-barzh skeudenn ent emgefreek"
       On Tab Change: "Pa vez cheñchet ivinell"
       On Window Minimize: "Pa vez izekaet ar prenestr"
+      On Browser Tab Change: Pa vez izelaet ar prenestr pe cheñchet ivinell er merdeer
+      Browser Restrictions: Ne aotre ar merdeerioù kement-se nemet e-pad un nebeud eilennoù goude ur c'hlik. Chrome a aotre an dra-se diwezhatoc'h ivez pa cheñchit ivinell, ma roit an aotre dezhañ.
       On Window Hide: "Pa goll ar prenestr ar fokus pe pa vez kuzh"
       Wayland Minimize Unsupported: "Wayland ne gemenn ket izelaat ar prenestr d'an arloadoù, setu n'eo ket hegerz an deraouer-mañ. Implijit «Pa goll ar prenestr ar fokus pe pa vez kuzh» en e lec'h; talvezout a ra ivez evit an izelaat."
       On Tab Change Mini Player: Pa vez cheñchet ivinell e vez diskouezet al lenner bihan en e lec'h. Evit implijout an dra-se, diweredekait “Kenderc'hel da lenn goude kuitaat ur video”.

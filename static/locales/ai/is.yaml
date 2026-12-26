@@ -1227,6 +1227,8 @@ Settings:
       Auto Picture in Picture: Fara sjálfkrafa í mynd-í-mynd
       On Tab Change: Þegar skipt er um flipa
       On Window Minimize: Þegar glugginn er lágmarkaður
+      On Browser Tab Change: Þegar glugginn er lágmarkaður eða skipt er um flipa í vafranum
+      Browser Restrictions: Vafrar leyfa þetta aðeins í nokkrar sekúndur eftir smell. Chrome leyfir það líka síðar þegar þú skiptir um flipa, ef þú gefur leyfi.
       On Window Hide: Þegar glugginn missir fókus eða skipt er frá honum
       Wayland Minimize Unsupported: Wayland tilkynnir forritum ekki þegar gluggi er lágmarkaður, svo þessi kveikja er ekki tiltæk. Notaðu "Þegar glugginn missir fókus eða skipt er frá honum" í staðinn. Sú stilling nær einnig yfir lágmörkun.
       On Tab Change Mini Player: Þegar skipt er um flipa birtist smáspilarinn í staðinn. Til að nota þetta skaltu slökkva á „Halda spilun áfram eftir að farið er úr myndskeiði“.

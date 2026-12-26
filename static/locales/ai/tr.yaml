@@ -1225,6 +1225,8 @@ Settings:
       Auto Picture in Picture: Otomatik olarak Resim İçinde Resim moduna geç
       On Tab Change: Sekme değiştirirken
       On Window Minimize: Pencereyi küçültürken
+      On Browser Tab Change: Pencereyi küçültürken veya tarayıcı sekmesini değiştirirken
+      Browser Restrictions: Tarayıcılar buna yalnızca bir tıklamadan sonraki birkaç saniye içinde izin verir. İzin verirseniz Chrome, sekme değiştirdiğinizde buna daha sonra da izin verir.
       On Window Hide: Pencere odağını kaybettiğinde veya başka pencereye geçildiğinde
       Wayland Minimize Unsupported: Wayland, pencerenin küçültüldüğünü uygulamalara bildirmediği için bu tetikleyici kullanılamaz. Bunun yerine küçültmeyi de kapsayan "Pencere odağını kaybettiğinde veya başka pencereye geçildiğinde" seçeneğini kullanın.
       On Tab Change Mini Player: Sekme değiştirmek bunun yerine mini oynatıcıyı gösterir. Bunu kullanmak için "Bir videodan ayrıldıktan sonra oynatmaya devam et" ayarını kapatın.

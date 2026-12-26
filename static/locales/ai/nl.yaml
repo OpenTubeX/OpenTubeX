@@ -1236,6 +1236,8 @@ Settings:
       Auto Picture in Picture: Beeld-in-beeld automatisch inschakelen
       On Tab Change: Bij wisselen van tabblad
       On Window Minimize: Bij minimaliseren van venster
+      On Browser Tab Change: Bij minimaliseren van venster of wisselen van browsertabblad
+      Browser Restrictions: Browsers staan dit alleen toe binnen enkele seconden na een klik. Chrome staat het ook later toe wanneer je van tabblad wisselt, als je toestemming geeft.
       On Window Hide: Wanneer het venster de focus verliest of je naar een ander venster gaat
       Wayland Minimize Unsupported: Wayland meldt het minimaliseren van vensters niet aan apps, waardoor deze trigger niet beschikbaar is. Gebruik in plaats daarvan "Wanneer het venster de focus verliest of je naar een ander venster gaat". Dit geldt ook voor minimaliseren.
       On Tab Change Mini Player: Bij wisselen van tabblad verschijnt in plaats daarvan de minispeler. Schakel ‘Blijven afspelen na het verlaten van een video’ uit om dit te gebruiken.

@@ -1224,6 +1224,8 @@ Settings:
       Auto Picture in Picture: Intră automat în modul Imagine în imagine
       On Tab Change: La schimbarea filelor
       On Window Minimize: La minimizarea ferestrei
+      On Browser Tab Change: La minimizarea ferestrei sau schimbarea filei din browser
+      Browser Restrictions: Browserele permit acest lucru doar câteva secunde după un clic. Chrome îl permite și mai târziu, când schimbați fila, dacă îi acordați permisiunea.
       On Window Hide: Când fereastra pierde focalizarea sau se trece la alta
       Wayland Minimize Unsupported: Wayland nu raportează aplicațiilor minimizarea ferestrelor, deci acest declanșator nu este disponibil. Folosiți în schimb „Când fereastra pierde focalizarea sau se trece la alta”, opțiune care acoperă și minimizarea.
       On Tab Change Mini Player: La schimbarea filelor se afișează în schimb miniplayerul. Pentru a folosi această opțiune, dezactivează „Continuă redarea după părăsirea unui videoclip”.

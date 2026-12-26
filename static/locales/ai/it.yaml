@@ -1224,6 +1224,8 @@ Settings:
       Auto Picture in Picture: Attiva automaticamente Picture-in-Picture
       On Tab Change: Quando si cambia scheda
       On Window Minimize: Quando si riduce la finestra a icona
+      On Browser Tab Change: Quando si riduce la finestra a icona o si cambia scheda del browser
+      Browser Restrictions: I browser lo consentono solo per pochi secondi dopo un clic. Chrome lo consente anche più tardi quando cambi scheda, se dai l'autorizzazione.
       On Window Hide: Quando la finestra perde lo stato attivo o si passa a un'altra finestra
       Wayland Minimize Unsupported: Wayland non segnala alle app quando una finestra viene ridotta a icona, quindi questa condizione non è disponibile. Usa invece "Quando la finestra perde lo stato attivo o si passa a un'altra finestra", che comprende anche la riduzione a icona.
       On Tab Change Mini Player: Cambiando scheda viene invece mostrato il mini lettore. Per usare questa opzione, disattiva «Continua la riproduzione dopo aver lasciato un video».
