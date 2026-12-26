@@ -41,9 +41,15 @@
             class="switch-label-leading-icon"
             :icon="icon"
           />
-          <span class="switch-label-name">{{ labelParts.start }}</span>
+          <span
+            class="switch-label-name"
+            :class="{ visuallyHidden: hideLabel }"
+          >{{ labelParts.start }}</span>
           <span class="switch-label-end">
-            <span class="switch-label-name">{{ labelParts.end }}</span>
+            <span
+              class="switch-label-name"
+              :class="{ visuallyHidden: hideLabel }"
+            >{{ labelParts.end }}</span>
             <span class="switch-label-icons">
               <FtTooltip
                 v-if="tooltip !== ''"

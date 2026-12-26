@@ -147,7 +147,7 @@
             @pointerleave="stopThumbnailPreviewOnLeave"
           >
             <FtIcon :icon="sponsorBlockFullVideoIcon" />
-            <span>{{ sponsorBlockFullVideoLabel }}</span>
+            <span class="visuallyHidden">{{ sponsorBlockFullVideoLabel }}</span>
           </button>
           <!-- Elsewhere the label can be truncated, so it takes the pointer to -->
           <!-- show the full category in its tooltip and acts as part of the thumbnail. -->
