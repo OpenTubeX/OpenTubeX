@@ -20,6 +20,10 @@ import { forwardAndroidWebView } from '../../tests/helpers/android-webview.mjs'
  * file starts with a restarted app, so that no page, stub or session state
  * of an earlier file leaks into it. Needs ffmpeg for the media fixtures.
  *
+ * To run a script by hand, install a current debug APK on a locked emulator,
+ * forward its WebView socket, and set ANDROID_SERIAL and
+ * ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port>.
+ *
  * Usage: node _scripts/android/scriptTests.mjs [<test file>... | <shard> <shards> | api37 | cast-receiver]
  */
 

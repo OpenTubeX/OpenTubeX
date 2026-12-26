@@ -5,7 +5,6 @@ import { measureFullscreenDockToggle } from '../../e2e/helpers/fullscreen-docks.
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run on a locked emulator with a current debug APK and a forwarded WebView.
 test('Android fullscreen docks animate without reflowing the player every frame', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {

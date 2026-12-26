@@ -6,7 +6,6 @@ import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.m
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { demoVideo, leaveWatchFixture, openCastMenu, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run against a current debug APK on a locked emulator, with its WebView forwarded.
 test('Android enables Google Cast from settings and opens the native device menu', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {

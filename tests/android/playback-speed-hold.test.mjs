@@ -6,8 +6,6 @@ import { expect } from '@playwright/test'
 import { blockAppNetwork, connectAndroidApp, measureNativeTouchOrigin } from '../helpers/android-webview.mjs'
 import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run against a current debug APK on a locked emulator, forwarding its WebView
-// socket and setting ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port>.
 // Set ANDROID_SERIAL too to cover Android native long presses and context menus.
 test('touch holds double playback speed and restore it on release', {
   skip: !process.env.ANDROID_CDP_URL,

@@ -1,7 +1,4 @@
-/* Without specificity, so the layouts that place the dot always override its
-   size and spacing. Lazily loaded chunks carry their own copy of these
-   styles, and an equally specific override would lose to a copy loaded after
-   it. */
+/* Without specificity, for the reason in FtLoader.css. */
 :where(.newContentDot) {
   block-size: 0.4em;
   display: inline-block;

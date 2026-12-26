@@ -6,8 +6,6 @@ import { mockWatchPage } from '../../e2e/helpers/watch.mjs'
 import { recordFullscreenRequests, rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
 
-// Run with a current debug APK on an exclusively locked emulator, forwarding
-// its WebView socket to ANDROID_CDP_URL.
 test('restored Android Watch tabs retain comment previews and both panel entry points', {
   skip: !process.env.ANDROID_CDP_URL,
   timeout: 180_000,

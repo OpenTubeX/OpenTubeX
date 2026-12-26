@@ -4,8 +4,7 @@ import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { connectAndroidApp } from '../helpers/android-webview.mjs'
 
-// Run with a current debug APK on a locked emulator and its WebView forwarded
-// to ANDROID_CDP_URL. Native HTTP responses use a deterministic transport fixture.
+// Native HTTP responses use a deterministic transport fixture.
 test('Android stalled avatars use native recovery before the bounded browser retry', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {

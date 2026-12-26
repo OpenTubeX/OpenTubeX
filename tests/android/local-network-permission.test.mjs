@@ -28,9 +28,7 @@ test('Android 17 finds local addresses off the main thread and limits the waitin
   assert.doesNotMatch(result, /INSTRUMENTATION_STATUS_CODE: -4/, 'a failed assumption skipped a test')
 })
 
-// Run against a current debug APK on an Android 17 emulator with
-// `_scripts/android/scriptTests.mjs api37`, or forward its WebView socket and
-// set ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port> and ANDROID_SERIAL.
+// Needs an Android 17 emulator, see the `api37` list of _scripts/android/scriptTests.mjs.
 test('Android 17 denies LAN sync until consent and retries successfully after a grant', {
   skip: !process.env.ANDROID_CDP_URL || sdk < 37,
   timeout: 180000,

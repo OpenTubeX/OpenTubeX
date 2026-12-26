@@ -6,7 +6,6 @@ import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.m
 import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 
-// Use a current debug APK on a locked emulator with its WebView forwarded.
 test('Android customizes fullscreen actions and removes the empty bubble', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {
