@@ -195,9 +195,12 @@ To open YouTube links in the [web app](https://opentubex.org/demo/) instead, add
 * iOS / iPadOS (experimental): see the [installation and update instructions](https://opentubex.org/docs/installing/#ios--ipados-experimental).
 * Apple TV (experimental): the unsigned `-tvos-unsigned.ipa` on [GitHub Releases](https://github.com/OpenTubeX/OpenTubeX/releases), which you sign with your own Apple account to install.
 
-[![Packaging status](https://repology.org/badge/vertical-allrepos/opentubex.svg)](https://repology.org/project/opentubex/versions)
-<br />
-[![Copr build status](https://copr.fedorainfracloud.org/coprs/d3sox/opentubex/package/opentubex/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/d3sox/opentubex/package/opentubex/)
+<p>
+  <a href="https://repology.org/project/opentubex/versions"><img alt="Packaging status" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/packaging-status.svg" /></a>
+</p>
+<p>
+  <a href="https://copr.fedorainfracloud.org/coprs/d3sox/opentubex/package/opentubex/"><img alt="COPR build status" src="https://opentubex-badges.withered-flower-f0f2.workers.dev/copr.svg" /></a>
+</p>
 
 #### Nightly builds
 > [!WARNING]
