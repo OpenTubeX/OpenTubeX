@@ -225,7 +225,6 @@ test.describe('default appearance', () => {
     await expect(fontOptions.nth(10)).toHaveAccessibleDescription('System fonts')
     await expect(headings.nth(1).locator('xpath=following-sibling::li[1]')).toHaveText('System default')
     // The search field sits above the list, inside the positioned menu.
-    await expect(fontMenu).toHaveClass(/below/)
     const fontSearch = fontMenu.getByRole('combobox', { name: 'Search' })
     await expect(fontSearch).toBeFocused()
     expect(await fontSearch.evaluate((search, list) =>

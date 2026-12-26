@@ -91,7 +91,7 @@ export function useAutoPictureInPicture({
    * @param {boolean} enabled
    */
   function requestPictureInPicture(enabled) {
-    if (process.env.IS_ELECTRON && window.ftElectron?.requestPiP) {
+    if (process.env.IS_ELECTRON) {
       window.ftElectron.requestPiP(tabId, enabled)
       return true
     }

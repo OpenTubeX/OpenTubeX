@@ -176,7 +176,7 @@ export function useSeeking({
     // Shaka temporarily pauses while scrubbing. Retain a requested end only
     // after it has restored the original playback state, including seek retries.
     if (getPlayer() && video.value.paused && !props.shortsPlayer && !isLive.value && !video.value.loop &&
-        !getUi()?.getControls().isSeeking() && !(abRepeat.abRepeatEnabled.value && abRepeat.hasValidAbRepeatRange())) {
+        !getUi()?.getControls().isSeeking() && !abRepeat.abRepeatEnabled.value) {
       const { start, end } = getPlayer().seekRange()
       if (Number.isFinite(end) && end > start && time >= end) playbackState.endSeekTarget = end
     }

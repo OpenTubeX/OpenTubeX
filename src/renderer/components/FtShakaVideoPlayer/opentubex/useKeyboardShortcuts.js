@@ -6,7 +6,7 @@ import { isRendered as isElementRendered } from '../../../helpers/rendered'
 import { turnVideoRotation } from '../../../helpers/player/videoRotation'
 import { matchesKeyboardShortcut } from '../../../helpers/keyboardShortcuts'
 import { isMenuTarget, moveMenuFocus } from '../../../helpers/player/menuFocus'
-import { AB_REPEAT_VALUE_CHANGE_ICON } from './useAbRepeat'
+import { AB_REPEAT_ICON } from '../player-components/AbRepeatControl'
 import { playMedia } from './playMedia'
 
 const TEMPORARY_PLAYBACK_RATE_KEYBOARD_SOURCE = 'keyboard'
@@ -673,7 +673,7 @@ export function useKeyboardShortcuts({
       case !store.getters.getDisableAbRepeat && matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.CLEAR_AB_REPEAT):
         event.preventDefault()
         abRepeat.clearAbRepeat()
-        valueChangePopup.showValueChange(t('Video.Player.A-B Repeat.Cleared'), AB_REPEAT_VALUE_CHANGE_ICON)
+        valueChangePopup.showValueChange(t('Video.Player.A-B Repeat.Cleared'), AB_REPEAT_ICON)
         break
       case matches(KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.LARGE_REWIND):
         // Rewind by 2x the time-skip interval (in seconds)
@@ -790,7 +790,7 @@ export function useKeyboardShortcuts({
           const wasPaused = video_.paused
           seeking.setCurrentTime(seekRange.end, true)
           if (wasPaused && !isLive.value && !video_.loop &&
-              !(abRepeat.abRepeatEnabled.value && abRepeat.hasValidAbRepeatRange())) {
+              !abRepeat.abRepeatEnabled.value) {
             // Paused seeks need not fire ended, and Shaka can back off from
             // the duration. End still means replay, without counting a seek
             // as naturally completed playback.

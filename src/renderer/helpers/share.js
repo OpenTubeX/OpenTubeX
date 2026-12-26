@@ -216,14 +216,6 @@ function getKnownTimestampFormat(url) {
 }
 
 /**
- * @param {string} url
- * @returns {TimestampFormat}
- */
-function getTimestampFormat(url) {
-  return getKnownTimestampFormat(url) ?? DEFAULT_TIMESTAMP_FORMAT
-}
-
-/**
  * Reads a time the way sites write it: as seconds, `1h2m3s`, or `1:02:03`.
  * Media fragments can also name an end, as in `10,20`, and the format, as in `npt:10`.
  * @param {string} value
@@ -295,7 +287,7 @@ export function takeTimestamp(url) {
  * @returns {string}
  */
 export function appendTimestamp(url, timestamp) {
-  const { name, fragment: inFragment, format } = getTimestampFormat(url)
+  const { name, fragment: inFragment, format } = getKnownTimestampFormat(url) ?? DEFAULT_TIMESTAMP_FORMAT
   const value = format ? format(timestamp) : String(timestamp)
   const fragmentStart = url.indexOf('#')
   const baseUrl = fragmentStart === -1 ? url : url.slice(0, fragmentStart)

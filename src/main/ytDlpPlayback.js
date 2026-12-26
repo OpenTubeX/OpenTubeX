@@ -57,7 +57,6 @@ function senderSignal(sender) {
  * @property {string | null} manifestUrl
  * @property {string} protocol
  * @property {string} ext
- * @property {string | null} container
  * @property {string | null} vcodec
  * @property {string | null} acodec
  * @property {number | null} width

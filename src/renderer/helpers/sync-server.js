@@ -2062,24 +2062,14 @@ export function getSavedOtherDeviceSessions(snapshot, settings) {
   )
 }
 
-function getTabSyncAdapter() {
-  if (process.env.IS_ELECTRON) return window.ftElectron?.tabs ?? null
-  if (process.env.IS_CAPACITOR) {
-    try {
-      return getCapacitorTabService()
-    } catch {
-      return null
-    }
-  }
-  return null
-}
-
 export async function syncSessions(client, store, previous = null, { accountClient = client, onRetryBaseline } = {}) {
   if (!store.getters.getTabsEnabled) return null
 
-  const tabs = getTabSyncAdapter()
-  if (typeof tabs?.getSyncSessions !== 'function' ||
-      typeof tabs?.applySyncSessions !== 'function') {
+  let tabs
+  try {
+    tabs = process.env.IS_ELECTRON ? window.ftElectron.tabs : getCapacitorTabService()
+  } catch {
+    // The mobile tabs are not set up yet
     return null
   }
 

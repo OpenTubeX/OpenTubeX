@@ -297,5 +297,5 @@ export function useChatTranslation(isActive = () => true, getLikelyLanguage = nu
     clearQueue()
   })
 
-  return { enabled, automatic, translations, targetLanguage, toggleTranslation, translateAutomatically, checkActiveRowOffer, offersTranslation }
+  return { enabled, automatic, translations, toggleTranslation, translateAutomatically, checkActiveRowOffer, offersTranslation }
 }

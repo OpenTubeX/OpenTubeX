@@ -45,18 +45,13 @@ export function onAndroidDynamicColorsChanged(listener) {
 }
 
 export const androidDynamicColors = ref({ supported: false })
-export let androidDynamicColorsReady = Promise.resolve()
 export const desktopSystemAccentColor = ref(normalizeSystemAccentColor(
   typeof window === 'undefined' ? null : window.ftElectron?.startupAppearance.systemAccentColor
 ))
 
-export function initializeAndroidDynamicColors(request = getAndroidDynamicColors()) {
-  const ready = (async () => {
-    // Theme availability must not prevent the application from mounting.
-    androidDynamicColors.value = await withTimeoutFallback(request, 1500, { supported: false })
-  })()
-  androidDynamicColorsReady = ready.catch(() => {})
-  return ready
+export async function initializeAndroidDynamicColors(request = getAndroidDynamicColors()) {
+  // Theme availability must not prevent the application from mounting.
+  androidDynamicColors.value = await withTimeoutFallback(request, 1500, { supported: false })
 }
 
 /** The wallpaper's primary accent on Android, otherwise the desktop accent color, if any. */

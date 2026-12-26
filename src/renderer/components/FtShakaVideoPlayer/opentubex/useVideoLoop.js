@@ -40,7 +40,7 @@ export function useVideoLoop({ props, video, isLive, abRepeat }) {
   function syncRepeatStatsMode() {
     const mode = isLive.value
       ? null
-      : abRepeat.abRepeatEnabled.value && abRepeat.abRepeatAvailable.value
+      : abRepeat.abRepeatEnabled.value
         ? `ab:${abRepeat.abRepeatStart.value}:${abRepeat.abRepeatEnd.value}`
         : video.value?.loop ? 'video' : null
     repeatStatsTracker?.setMode(mode)

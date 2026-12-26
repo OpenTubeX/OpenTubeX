@@ -161,9 +161,7 @@ export function useMediaSession({
     tabMediaCoordinator.setPlaybackState(mediaTabId, 'none')
 
     // Clear tab playback state indicator when the active player is destroyed.
-    if (process.env.IS_ELECTRON && window.ftElectron?.tabs?.setPlaybackState) {
-      window.ftElectron.tabs.setPlaybackState('none', tabId)
-    }
+    if (process.env.IS_ELECTRON) window.ftElectron.tabs.setPlaybackState('none', tabId)
   }
 
   return { mediaSessionSource, registerMediaSessionHandlers, syncMediaSessionPosition, releaseTabMedia }

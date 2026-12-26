@@ -195,8 +195,7 @@ export async function getStorageUsage() {
 
   return {
     ...categorizedUsage,
-    otherProfileData,
-    profileTotal
+    otherProfileData
   }
 }
 

@@ -11,7 +11,6 @@ import {
 
 const AB_REPEAT_MIN_RANGE_SECONDS = 0.05
 const AB_REPEAT_BOUNDARY_TOLERANCE_SECONDS = 0.012
-export const AB_REPEAT_VALUE_CHANGE_ICON = AB_REPEAT_ICON
 
 /**
  * Repeats the range between the A and B points, which are set from the current time,
@@ -273,13 +272,9 @@ export function useAbRepeat({
       : Number.POSITIVE_INFINITY
   }
 
-  function hasValidAbRepeatRange() {
-    return abRepeatAvailable.value
-  }
-
   function repeatAbRangeFromStart(countRepeat = false) {
     const videoElement = video.value
-    if (!videoElement || !hasValidAbRepeatRange()) {
+    if (!videoElement || !abRepeatAvailable.value) {
       return
     }
 
@@ -293,7 +288,7 @@ export function useAbRepeat({
   function checkAbRepeatBoundary(countRepeat = true) {
     clearAbRepeatBoundarySchedule()
     const videoElement = video.value
-    if (!videoElement || !abRepeatEnabled.value || !hasValidAbRepeatRange()) {
+    if (!videoElement || !abRepeatEnabled.value) {
       return
     }
 
@@ -319,8 +314,7 @@ export function useAbRepeat({
       !videoElement ||
       videoElement.paused ||
       videoElement.seeking ||
-      !abRepeatEnabled.value ||
-      !hasValidAbRepeatRange()
+      !abRepeatEnabled.value
     ) {
       return
     }
@@ -362,14 +356,14 @@ export function useAbRepeat({
       return validation
     }
 
-    const hadValidRange = hasValidAbRepeatRange()
+    const hadValidRange = abRepeatAvailable.value
     if (point === 'start') {
       abRepeatStart.value = value
     } else {
       abRepeatEnd.value = value
     }
 
-    const validRange = hasValidAbRepeatRange()
+    const validRange = abRepeatAvailable.value
     if (!validRange) {
       abRepeatEnabled.value = false
     } else if (!hadValidRange) {
@@ -421,11 +415,11 @@ export function useAbRepeat({
       : t('Video.Player.A-B Repeat.Point B')
     const message = getAbRepeatValidationMessage(validation) ||
       `${label} ${formatAbRepeatTimestamp(currentTime)}`
-    showValueChange(message, AB_REPEAT_VALUE_CHANGE_ICON)
+    showValueChange(message, AB_REPEAT_ICON)
   }
 
   function toggleAbRepeat() {
-    if (disableAbRepeat.value || !hasValidAbRepeatRange()) {
+    if (disableAbRepeat.value || !abRepeatAvailable.value) {
       return
     }
 
@@ -460,12 +454,8 @@ export function useAbRepeat({
     scheduleAbRepeatBoundary()
   }
 
-  function clearAbRepeatMarkers() {
-    container.value?.querySelectorAll('.abRepeatMarker, .abRepeatRange').forEach(marker => marker.remove())
-  }
-
   function refreshAbRepeatMarkers() {
-    clearAbRepeatMarkers()
+    container.value?.querySelectorAll('.abRepeatMarker, .abRepeatRange').forEach(marker => marker.remove())
 
     const player = getPlayer()
     const seekBarContainer = container.value?.querySelector('.shaka-seek-bar-container')
@@ -488,7 +478,7 @@ export function useAbRepeat({
     // Keep the saved boundaries visible at the nearest timeline edge.
     const position = time => Math.min(100, Math.max(0, ((time - start) / duration) * 100))
     const markers = []
-    if (hasValidAbRepeatRange()) {
+    if (abRepeatAvailable.value) {
       const range = document.createElement('div')
       range.className = `abRepeatRange${abRepeatEnabled.value ? '' : ' abRepeatRangeInactive'}`
       range.style.left = `${position(abRepeatStart.value)}%`
@@ -539,7 +529,6 @@ export function useAbRepeat({
     clearAbRepeat,
     clearAbRepeatBoundarySchedule,
     handleAbRepeatSeeking,
-    hasValidAbRepeatRange,
     refreshAbRepeatMarkers,
     resetAbRepeat,
     scheduleAbRepeatBoundary,

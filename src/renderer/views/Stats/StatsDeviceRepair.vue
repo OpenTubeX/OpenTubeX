@@ -104,14 +104,13 @@ const overlap = ref('')
 const emptyPreview = '—'
 // Freeze the histories shown in the preview. The save rejects changed data.
 const source = JSON.parse(JSON.stringify(props.source))
-const preview = computed(() => ({
+const { currentDeviceId, currentDeviceName, localDays, devices, localReset } = JSON.parse(JSON.stringify({
   currentDeviceId: store.getters.getSyncServerDeviceId,
   currentDeviceName: store.getters.getSyncServerDeviceName || t('Settings.Sync Settings.This Device'),
   localDays: store.getters.getWatchSecondsByDate,
   devices: store.getters.getSyncedWatchStats,
   localReset: store.getters.getActiveWatchStatsReset,
 }))
-const { currentDeviceId, currentDeviceName, localDays, devices, localReset } = JSON.parse(JSON.stringify(preview.value))
 // Applying it after a switch to another profile would replace that profile's statistics.
 const previewScope = getDataScope()
 const target = devices.find(device => containsWatchStatsDevice(device, currentDeviceId))

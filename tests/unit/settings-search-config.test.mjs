@@ -14,7 +14,6 @@ import { RELATED_SETTINGS } from '../../src/renderer/helpers/relatedSettings.js'
 import { getSettingsCategories } from '../../src/renderer/helpers/settingsCategories.js'
 import {
   createSettingsSearchIndex,
-  findSettingsSearchTab,
   findSettingsSearchTarget,
   normalizeSettingsSearchText,
   searchSettings,
@@ -159,7 +158,7 @@ test('settings search results open the tab and subpage of their setting', () => 
   ]) {
     const matches = index.get(section).filter(match => match.label === label)
     assert.equal(matches.length, 1, label)
-    if (tab) assert.equal(findSettingsSearchTab(matches[0]), tab, label)
+    if (tab) assert.equal(matches[0].tab, tab, label)
     assert.equal(matches[0].subpage, subpage, label)
     assert.equal(matches[0].subpageTab, subpageTab, label)
   }

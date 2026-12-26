@@ -73,9 +73,7 @@ export function useShortsNavigation({
     tabMediaCoordinator.setPlaybackState(mediaTabId, 'none')
     // The pause above is ignored while suspended, so clear the tab's playing
     // indicator before the next Short reports its own state.
-    if (process.env.IS_ELECTRON && window.ftElectron?.tabs?.setPlaybackState) {
-      window.ftElectron.tabs.setPlaybackState('none', tabId)
-    }
+    if (process.env.IS_ELECTRON) window.ftElectron.tabs.setPlaybackState('none', tabId)
   }
 
   /**

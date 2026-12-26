@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, watch } from 'vue'
 import store from '../../../store/index'
-import { AB_REPEAT_VALUE_CHANGE_ICON } from './useAbRepeat'
+import { AB_REPEAT_ICON } from '../player-components/AbRepeatControl'
 
 /**
  * Repeats a single chapter through A-B repeat.
@@ -39,7 +39,7 @@ export function useChapterLoop({
   /** The chapter that A-B repeat currently loops, -1 for none, or null when chapters can't be looped. */
   const loopedChapterIndex = computed(() => {
     if (store.getters.getDisableAbRepeat || isLive.value || props.chapters.length === 0) return null
-    if (!abRepeat.abRepeatEnabled.value || !abRepeat.abRepeatAvailable.value) return -1
+    if (!abRepeat.abRepeatEnabled.value) return -1
 
     return props.chapters.findIndex((_chapter, index) => {
       const range = getChapterLoopRange(index)
@@ -54,7 +54,7 @@ export function useChapterLoop({
   function toggleChapterLoop(index) {
     if (loopedChapterIndex.value === index) {
       abRepeat.clearAbRepeat()
-      valueChangePopup.showValueChange(t('Chapters.Chapter Loop Stopped'), AB_REPEAT_VALUE_CHANGE_ICON)
+      valueChangePopup.showValueChange(t('Chapters.Chapter Loop Stopped'), AB_REPEAT_ICON)
       return
     }
 
@@ -68,7 +68,7 @@ export function useChapterLoop({
       setCurrentTime(range.start, true)
     }
     if (!abRepeat.setAbRepeatRange(range.start, range.end)) return
-    valueChangePopup.showValueChange(t('Chapters.Looping Chapter', { chapter: props.chapters[index].title }), AB_REPEAT_VALUE_CHANGE_ICON)
+    valueChangePopup.showValueChange(t('Chapters.Looping Chapter', { chapter: props.chapters[index].title }), AB_REPEAT_ICON)
   }
 
   return { loopedChapterIndex, toggleChapterLoop }

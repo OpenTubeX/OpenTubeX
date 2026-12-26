@@ -120,7 +120,7 @@ for (const disableWhileFetching of [false, true]) {
     const store = syncStore({ enableMobileTabs: disableWhileFetching })
     const { syncSessions } = await loadSyncServer({
       process: { env: { IS_CAPACITOR: true } },
-      getTabSyncAdapter: () => {
+      getCapacitorTabService: () => {
         assert.ok(disableWhileFetching, 'Sync must not access the tab service while disabled')
         return {
           getSyncSessions: () => [],
@@ -148,7 +148,7 @@ for (const disableDuringApply of [true, false]) {
     const merged = { sessionsToApply: [{ id: 'remote' }], document: { mode: 'shared' }, mode: 'shared' }
     const { syncSessions } = await loadSyncServer({
       process: { env: { IS_CAPACITOR: false } },
-      getTabSyncAdapter: () => ({
+      getCapacitorTabService: () => ({
         getSyncSessions: () => [],
         applySyncSessions: () => { markApplying(); return applied }
       }),
@@ -175,7 +175,7 @@ test('sessions with only incognito tabs stay unpublished', async () => {
   const merges = []
   const { syncSessions } = await loadSyncServer({
     process: { env: { IS_CAPACITOR: false } },
-    getTabSyncAdapter: () => ({ getSyncSessions: () => localSessions, applySyncSessions: () => true }),
+    getCapacitorTabService: () => ({ getSyncSessions: () => localSessions, applySyncSessions: () => true }),
     getTabSessionDeviceIdentity: () => ({ deviceId: 'local', legacyDeviceIds: [] }),
     mergeSyncSessions: ({ localSessions }) => {
       merges.push(localSessions)
