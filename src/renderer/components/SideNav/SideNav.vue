@@ -41,7 +41,7 @@
       <SideNavMoreOptions
         v-if="showMobileMore"
         :items="mobileOverflowItems"
-        :pinned-items="mobilePinnedItems"
+        :pinned-items="pinnedItems"
         :reorder-status="reorderStatus"
         :class="{ compactLabels: compactNavigationLabels }"
         @move-pinned="movePinned"
@@ -49,130 +49,49 @@
       />
       <hr>
       <div
-        v-if="pinnedPlaylists.length > 0"
-        class="mobileHidden pinnedPlaylists"
-        @pointerdown.capture="startPlaylistDrag"
-        @touchmove="holdPlaylistDrag"
+        v-for="(section, index) in pinnedSections"
+        :key="section.group"
+        class="mobileHidden"
+        :class="section.class"
+        @pointerdown.capture="pinReorders[section.group].onPointerDown"
+        @touchmove="pinReorders[section.group].onTouchMove"
       >
-        <router-link
-          v-for="playlist in pinnedPlaylists"
-          :key="playlist._id"
-          :to="playlist.route"
-          :data-tab-title="playlist.playlistName"
-          :data-pinned-id="playlist._id"
-          class="navChannel channelLink"
-          :title="playlist.playlistName"
-          role="button"
-          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-          @keydown="movePinnedWithKeyboard($event, pinnedPlaylistReorder)"
-        >
-          <div class="thumbnailContainer">
-            <FtRetryImage
-              v-if="pinnedPlaylistThumbnail(playlist) != null"
-              :fallback-icon="['fas', 'list']"
-              class="channelThumbnail playlistThumbnail"
-              :class="{ blur: blurThumbnails }"
-              height="35"
-              width="35"
-              loading="lazy"
-              :src="pinnedPlaylistThumbnail(playlist)"
-              sizes="35px"
-              :alt="isOpen ? '' : playlist.playlistName"
-            />
-            <FtIcon
-              v-else
-              class="channelThumbnail noThumbnail playlistThumbnail"
-              :icon="['fas', 'list']"
-            />
-          </div>
-          <p
-            v-if="isOpen"
-            class="navLabel"
-            dir="auto"
-          >
-            {{ playlist.playlistName }}
-          </p>
-        </router-link>
-        <hr v-if="pinnedSubscriptionGroups.length > 0 || pinnedChannels.length > 0 || !hideActiveSubscriptions">
-      </div>
-      <div
-        v-if="pinnedSubscriptionGroups.length > 0"
-        class="mobileHidden pinnedSubscriptionGroups"
-        @pointerdown.capture="startGroupDrag"
-        @touchmove="holdGroupDrag"
-      >
-        <!-- Every pin leads to the subscriptions, so only the shown group's pin is active -->
-        <router-link
-          v-for="group in pinnedSubscriptionGroups"
-          :key="group.id"
-          :to="group.route"
-          :data-tab-title="group.name"
-          :data-pinned-id="group.id"
-          active-class=""
-          exact-active-class=""
-          class="navChannel channelLink"
-          :class="{ 'router-link-active': shownSubscriptionGroupId === group.id }"
-          :aria-current="shownSubscriptionGroupId === group.id ? 'page' : null"
-          :title="group.name"
-          :aria-label="group.name"
-          role="button"
-          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-          @keydown="movePinnedWithKeyboard($event, pinnedGroupReorder)"
-        >
-          <div class="thumbnailContainer">
-            <FtIcon
-              class="channelThumbnail noThumbnail"
-              :icon="group.icon"
-            />
-          </div>
-          <p
-            v-if="isOpen"
-            class="navLabel"
-            dir="auto"
-          >
-            {{ group.name }}
-          </p>
-        </router-link>
-        <hr v-if="pinnedChannels.length > 0 || !hideActiveSubscriptions">
-      </div>
-      <div
-        v-if="pinnedChannels.length > 0"
-        class="mobileHidden pinnedChannels"
-        @pointerdown.capture="startChannelDrag"
-        @touchmove="holdChannelDrag"
-      >
+        <!-- Every group's pin leads to the subscriptions, so only the shown group's pin is active -->
         <component
-          :is="enableChannelLinks ? 'router-link' : 'span'"
-          v-for="channel in pinnedChannels"
-          :key="channel.id"
-          :to="channel.route"
-          :data-tab-title="channel.name"
-          :data-pinned-id="channel.id"
-          :class="enableChannelLinks ? '' : 'disabledIcon'"
-          class="navChannel channelLink mobileHidden"
-          :title="channel.name"
-          :aria-label="channel.name"
-          :role="enableChannelLinks ? 'button' : undefined"
-          :aria-keyshortcuts="enableChannelLinks ? 'Alt+ArrowUp Alt+ArrowDown' : undefined"
-          @keydown="movePinnedWithKeyboard($event, pinnedChannelReorder)"
+          :is="item.path ? 'router-link' : 'span'"
+          v-for="item in section.items"
+          :key="item.id"
+          :to="item.path ? { path: item.path, query: item.query } : undefined"
+          :active-class="item.sharedPath ? '' : undefined"
+          :exact-active-class="item.sharedPath ? '' : undefined"
+          v-bind="item.sharedPath ? { 'aria-current': item.current ? 'page' : null } : {}"
+          :data-tab-title="item.label"
+          :data-pinned-id="item.id"
+          class="navChannel channelLink"
+          :class="{ disabledIcon: !item.path, 'router-link-active': item.current }"
+          :title="item.label"
+          :aria-label="item.label"
+          :role="item.path ? 'button' : undefined"
+          :aria-keyshortcuts="item.path ? 'Alt+ArrowUp Alt+ArrowDown' : undefined"
+          @keydown="movePinnedWithKeyboard($event, section)"
         >
-          <div
-            class="thumbnailContainer"
-          >
+          <div class="thumbnailContainer">
             <FtRetryImage
-              v-if="channel.thumbnail != null"
-              :fallback-icon="['fas', 'circle-user']"
+              v-if="item.thumbnail != null"
+              :fallback-icon="item.icon"
               class="channelThumbnail"
+              :class="{ playlistThumbnail: item.playlist, blur: item.blur }"
               height="35"
               width="35"
               loading="lazy"
-              :src="channel.thumbnail"
-              :alt="isOpen ? '' : channel.name"
+              :src="item.thumbnail"
+              :alt="isOpen ? '' : item.label"
             />
             <FtIcon
               v-else
               class="channelThumbnail noThumbnail"
-              :icon="['fas', 'circle-user']"
+              :class="{ playlistThumbnail: item.playlist }"
+              :icon="item.icon"
             />
           </div>
           <p
@@ -180,10 +99,10 @@
             class="navLabel"
             dir="auto"
           >
-            {{ channel.name }}
+            {{ item.label }}
           </p>
         </component>
-        <hr v-if="!hideActiveSubscriptions">
+        <hr v-if="index < pinnedSections.length - 1 || !hideActiveSubscriptions">
       </div>
       <div
         v-if="!isMobileLayout && !hideActiveSubscriptions"
@@ -387,12 +306,11 @@ const reorderStatus = ref('')
 
 /**
  * @template T
- * @param {object} options
- * @param {import('vue').ComputedRef<{ id: string, label: string }[]>} options.rendered
- * @param {(item: T) => string} options.getId
- * @param {(update: (items: T[]) => T[]) => Promise<boolean>} options.update
+ * @param {'playlist' | 'subscriptionGroup' | 'channel'} group
+ * @param {(item: T) => string} getId
+ * @param {string} action
  */
-function createPinReorder({ rendered, getId, update }) {
+function createPinReorder(group, getId, action) {
   /**
    * Moves the pin next to its new rendered neighbors in the saved list, which
    * can hold pins that this window does not show, such as deleted playlists.
@@ -402,12 +320,12 @@ function createPinReorder({ rendered, getId, update }) {
   async function move(id, order) {
     // The edit runs again on the saved value, where another window's edit can reject the move.
     let moved = false
-    const saved = await update(items => {
+    const saved = await store.dispatch(action, items => {
       const result = moveItemToRenderedOrder(items, getId, id, order)
       moved = result !== items
       return result
     })
-    const items = rendered.value
+    const items = pinnedItems.value.filter(item => item.group === group)
     const position = items.findIndex(item => item.id === id)
     if (!saved || !moved || position === -1) return
     reorderStatus.value = t('Home Page.Section moved', {
@@ -416,78 +334,50 @@ function createPinReorder({ rendered, getId, update }) {
       total: items.length,
     })
   }
-  return { rendered, move }
+  return {
+    move,
+    ...useGridReorder({
+      itemSelector: '.navChannel',
+      handleSelector: '.navChannel',
+      getId: item => item.dataset.pinnedId,
+      commit: move,
+      clickableHandles: true,
+    })
+  }
 }
 
-const pinnedPlaylistReorder = createPinReorder({
-  rendered: computed(() => pinnedPlaylists.value.map(playlist => ({ id: playlist._id, label: playlist.playlistName }))),
-  getId: id => id,
-  update: update => store.dispatch('updatePinnedPlaylistIds', update),
-})
-
-const pinnedChannelReorder = createPinReorder({
-  rendered: computed(() => pinnedChannels.value.map(channel => ({ id: channel.id, label: channel.name }))),
-  getId: channel => channel.id,
-  update: update => store.dispatch('updatePinnedChannels', update),
-})
-
-const pinnedGroupReorder = createPinReorder({
-  rendered: computed(() => pinnedSubscriptionGroups.value.map(group => ({ id: group.id, label: group.name }))),
-  getId: id => id,
-  update: update => store.dispatch('updatePinnedSubscriptionGroupIds', update),
-})
-
-const { onPointerDown: startGroupDrag, onTouchMove: holdGroupDrag } = useGridReorder({
-  itemSelector: '.navChannel',
-  handleSelector: '.navChannel',
-  getId: item => item.dataset.pinnedId,
-  commit: pinnedGroupReorder.move,
-  clickableHandles: true,
-})
-
-const { onPointerDown: startPlaylistDrag, onTouchMove: holdPlaylistDrag } = useGridReorder({
-  itemSelector: '.navChannel',
-  handleSelector: '.navChannel',
-  getId: item => item.dataset.pinnedId,
-  commit: pinnedPlaylistReorder.move,
-  clickableHandles: true,
-})
-
-const { onPointerDown: startChannelDrag, onTouchMove: holdChannelDrag } = useGridReorder({
-  itemSelector: '.navChannel',
-  handleSelector: '.navChannel',
-  getId: item => item.dataset.pinnedId,
-  commit: pinnedChannelReorder.move,
-  clickableHandles: true,
-})
+const pinReorders = {
+  playlist: createPinReorder('playlist', id => id, 'updatePinnedPlaylistIds'),
+  subscriptionGroup: createPinReorder('subscriptionGroup', id => id, 'updatePinnedSubscriptionGroupIds'),
+  channel: createPinReorder('channel', channel => channel.id, 'updatePinnedChannels'),
+}
 
 /**
- * Moves from the phone's More sheet.
  * @param {'playlist' | 'subscriptionGroup' | 'channel'} group
  * @param {string} id
  * @param {string[]} order
  */
 function movePinned(group, id, order) {
-  ({ playlist: pinnedPlaylistReorder, subscriptionGroup: pinnedGroupReorder, channel: pinnedChannelReorder })[group].move(id, order)
+  pinReorders[group].move(id, order)
 }
 
 /**
  * @param {KeyboardEvent} event
- * @param {ReturnType<typeof createPinReorder>} reorder
+ * @param {typeof pinnedSections.value[number]} section
  */
-async function movePinnedWithKeyboard(event, reorder) {
+async function movePinnedWithKeyboard(event, section) {
   const offset = { ArrowUp: -1, ArrowDown: 1 }[event.key]
   if (!offset || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
   event.preventDefault()
   const link = /** @type {HTMLElement} */ (event.currentTarget)
   const id = link.dataset.pinnedId
-  const order = reorder.rendered.value.map(item => item.id)
+  const order = section.items.map(item => item.id)
   const index = order.indexOf(id)
   const target = index + offset
   if (index === -1 || target < 0 || target >= order.length) return
   order.splice(index, 1)
   order.splice(target, 0, id)
-  reorder.move(id, order)
+  movePinned(section.group, id, order)
   // Moving the row in the document drops its focus.
   await nextTick()
   if (link.isConnected && document.activeElement !== link) link.focus()
@@ -526,8 +416,7 @@ const hideActiveSubscriptions = computed(() => {
 
 const visibleNavigationItems = useNavigationItems()
 
-// The bottom bar has no room for pins, so More lists them below its destinations.
-const mobilePinnedItems = computed(() => [
+const pinnedItems = computed(() => [
   ...pinnedPlaylists.value.map(playlist => ({
     key: `playlist-${playlist._id}`,
     id: playlist._id,
@@ -564,7 +453,15 @@ const mobilePinnedItems = computed(() => [
   })),
 ])
 
-const showMobileMore = computed(() => visibleNavigationItems.value.length > 5 || mobilePinnedItems.value.length > 0)
+const pinnedSections = computed(() => [
+  { group: 'playlist', class: 'pinnedPlaylists' },
+  { group: 'subscriptionGroup', class: 'pinnedSubscriptionGroups' },
+  { group: 'channel', class: 'pinnedChannels' },
+].map(section => ({ ...section, items: pinnedItems.value.filter(item => item.group === section.group) }))
+  .filter(({ items }) => items.length > 0))
+
+// The bottom bar has no room for pins, so More lists them below its destinations.
+const showMobileMore = computed(() => visibleNavigationItems.value.length > 5 || pinnedItems.value.length > 0)
 const mobilePrimaryItems = computed(() => showMobileMore.value
   ? visibleNavigationItems.value.slice(0, 4)
   : visibleNavigationItems.value)

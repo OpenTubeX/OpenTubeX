@@ -11,7 +11,7 @@
   padding-inline: 12px;
   position: fixed;
   z-index: 80;
-  animation: tab-organizer-backdrop-enter var(--motion-default-effects);
+  animation: prompt-backdrop-enter var(--motion-default-effects);
 }
 
 /* Above the full window player (z-index 1000), like prompts */
@@ -29,7 +29,7 @@
   inset: 0;
   z-index: -1;
   background-color: var(--tab-organizer-backdrop-color);
-  animation: tab-organizer-dim-enter var(--motion-default-effects);
+  animation: prompt-dim-enter var(--motion-default-effects);
   pointer-events: none;
 }
 
@@ -944,64 +944,22 @@
 
 /* Matches the open and close animations of FtPrompt. */
 .modal-leave-active {
-  animation: tab-organizer-backdrop-leave var(--motion-default-effects) forwards;
+  animation: prompt-backdrop-leave var(--motion-default-effects) forwards;
   pointer-events: none;
 }
 
 .modal-leave-active::before {
-  animation: tab-organizer-dim-leave var(--motion-default-effects) forwards;
+  animation: prompt-dim-leave var(--motion-default-effects) forwards;
 }
 
 .modal-leave-active > .tabOrganizer {
   animation: tab-organizer-leave var(--motion-default-effects) forwards;
 }
 
-/* Fades the dim layer and animates the blur rather than the backdrop's
-   opacity, like FtPrompt. */
-@keyframes tab-organizer-backdrop-enter {
-  from {
-    backdrop-filter: var(--modal-backdrop-enter-filter, blur(0));
-  }
-
-  to {
-    backdrop-filter: var(--modal-backdrop-blur);
-  }
-}
-
-@keyframes tab-organizer-dim-enter {
-  from {
-    opacity: var(--modal-backdrop-enter-opacity, 0);
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
 @keyframes tab-organizer-enter {
   from {
     opacity: 0;
     transform: scale(0.9) translateY(16px);
-  }
-}
-
-@keyframes tab-organizer-backdrop-leave {
-  from {
-    backdrop-filter: var(--modal-backdrop-blur);
-  }
-
-  to {
-    backdrop-filter: blur(0);
-  }
-}
-
-@keyframes tab-organizer-dim-leave {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
   }
 }
 
