@@ -403,6 +403,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     private var records: [Int: [String: Any]] = [:]
     private var nextId = 0
     private var running: Set<Int> = []
+    /// What the page asked for canceled downloads whose run hasn't stopped yet
+    private var afterStop: [Int: [() -> Void]] = [:]
     // A playlist takes several slots for parallel parts and frees them as its parts finish.
     private var slots: [Int: Int] = [:]
     private var configuration: [String: Any] = [:]
@@ -428,6 +430,14 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     private func onMain(_ operation: @escaping () -> Void) -> Bool {
         if Thread.isMainThread { return false }
         DispatchQueue.main.async(execute: operation)
+        return true
+    }
+
+    /// A canceled download shows as canceled at once, but its run needs a moment to stop and still uses its
+    /// partial files. Returns true if the operation has to wait for one of them, and runs it then.
+    private func onceStopped(_ ids: [Int], _ operation: @escaping () -> Void) -> Bool {
+        guard let id = ids.first(where: { running.contains($0) && records[$0]?["status"] as? String == "cancelled" }) else { return false }
+        afterStop[id, default: []].append(operation)
         return true
     }
 
@@ -853,6 +863,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         do { _ = try directory(reference) }
         catch { call.resolve(["error": "download-folder-required"]); return }
         let id = call.getInt("retryDownloadId") ?? { nextId += 1; return nextId }()
+        if onceStopped([id], { self.download(call) }) { return }
         if running.contains(id) { call.resolve(["error": "download-active"]); return }
         var record: [String: Any] = [
             "id": id, "status": "queued", "percent": 0, "started": false,
@@ -1011,6 +1022,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             }
         }
         publish(id)
+        for operation in afterStop.removeValue(forKey: id) ?? [] { operation() }
         startNext()
         if running.isEmpty {
             timer?.invalidate()
@@ -1204,6 +1216,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     @objc func clear(_ call: CAPPluginCall) {
         if onMain({ self.clear(call) }) { return }
         let ids = call.getArray("ids") as? [Int] ?? []
+        if onceStopped(ids, { self.clear(call) }) { return }
         let removed = ids.filter { !running.contains($0) }
         for id in removed {
             records.removeValue(forKey: id)
@@ -1275,6 +1288,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     @objc func remove(_ call: CAPPluginCall) {
         if onMain({ self.remove(call) }) { return }
         let id = call.getInt("id") ?? -1
+        if onceStopped([id], { self.remove(call) }) { return }
         // The files the user added are theirs, so the list only forgets them
         guard let record = records[id], !running.contains(id), record["imported"] as? Bool != true else { call.resolve(["ok": false]); return }
         do {

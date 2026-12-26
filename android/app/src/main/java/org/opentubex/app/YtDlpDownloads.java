@@ -257,6 +257,7 @@ final class YtDlpDownloads {
                 }
             }
         }
+        awaitStopped(retryId);
         configure(config);
         JSONObject previous = records.get(retryId);
         if (previous != null && (running.contains(retryId) || ACTIVE.contains(previous.optString("status")))) return new JSONObject().put("error", "download-active");
@@ -279,6 +280,20 @@ final class YtDlpDownloads {
         save();
         wake();
         return new JSONObject().put("id", id);
+    }
+
+    /**
+     * An ended download shows its status at once, but its run needs a moment to stop and still uses its
+     * partial files. Waits for that, so that the download can be retried or removed right away. Call it
+     * off the main thread.
+     */
+    private synchronized void awaitStopped(long id) throws InterruptedException {
+        long deadline = SystemClock.elapsedRealtime() + 30000;
+        while (running.contains(id) && records.containsKey(id) && !ACTIVE.contains(records.get(id).optString("status"))) {
+            long left = deadline - SystemClock.elapsedRealtime();
+            if (left <= 0) return;
+            wait(left);
+        }
     }
 
     void wake() {
@@ -1306,6 +1321,7 @@ final class YtDlpDownloads {
                 deleteCancelledStaging(id);
             }
         }
+        notifyAll();
     }
 
     JSONArray list() throws Exception {
@@ -1352,6 +1368,7 @@ final class YtDlpDownloads {
     }
 
     synchronized JSONArray clear(JSONArray ids) throws Exception {
+        for (int i = 0; i < ids.length(); i++) awaitStopped(ids.getLong(i));
         Map<Long, JSONObject> previous = new LinkedHashMap<>(records);
         for (int i = 0; i < ids.length(); i++) {
             long id = ids.getLong(i);
@@ -1407,6 +1424,7 @@ final class YtDlpDownloads {
     }
 
     synchronized boolean remove(long id) throws Exception {
+        awaitStopped(id);
         JSONObject record = records.get(id);
         // The files the user added are theirs, so the list only forgets them
         if (record == null || record.optBoolean("imported") || ACTIVE.contains(record.optString("status")) || running.contains(id)) return false;

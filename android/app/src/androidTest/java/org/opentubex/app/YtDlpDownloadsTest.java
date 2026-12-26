@@ -118,7 +118,7 @@ public class YtDlpDownloadsTest {
         assertEquals("A canceled download's files go", asList("2"), sorted(staging.list()));
     }
 
-    @Test public void cancelingARunningDownloadDeletesItsPartialFiles() throws Exception {
+    @Test public void cancelingARunningDownloadDeletesItsPartialFilesAndAllowsARetryAtOnce() throws Exception {
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
         Thread running = null;
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
@@ -135,9 +135,12 @@ public class YtDlpDownloadsTest {
             assertTrue("Download failed before it was canceled: " + queue.list(), running.isAlive());
             assertTrue(staging.exists());
             assertTrue(queue.control(id, "cancel", 0));
+            assertEquals("cancelled", queue.list().getJSONObject(0).getString("status"));
+            // Its run still stops now
+            assertEquals(id, queue.add(payload, args, config, id).optLong("id"));
+            assertEquals("queued", queue.list().getJSONObject(0).getString("status"));
             running.join(10000);
             assertFalse(running.isAlive());
-            assertEquals("cancelled", queue.list().getJSONObject(0).getString("status"));
             assertArrayEquals(new String[0], new File(state, "yt-dlp-downloads").list());
         } finally {
             queue.cancelAll();

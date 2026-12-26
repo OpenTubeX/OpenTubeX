@@ -964,13 +964,7 @@ extension AppTests {
             "return (await Capacitor.Plugins.YtDlp.control({id, action: 'cancel'})).ok",
             arguments: ["id": id]) as? Bool
         XCTAssertEqual(cancelled, true)
-        let staging = try XCTUnwrap(FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
-            .appendingPathComponent("yt-dlp-downloads/\(id)")
-        for _ in 0..<80 {
-            if !FileManager.default.fileExists(atPath: staging.path) { break }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
-        XCTAssertFalse(FileManager.default.fileExists(atPath: staging.path))
+        // Its run still stops now
         let retry = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({payload, args: ['--no-playlist',payload.externalUrl], retryDownloadId: id})",
             arguments: ["payload": payload, "id": id]) as? [String: Any]
@@ -979,6 +973,17 @@ extension AppTests {
         XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
         let destination = try XCTUnwrap(record["destination"] as? String)
         XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: destination)).count, media.count)
+        // The partial files of the canceled and the completed run are deleted in the background
+        let staging = try XCTUnwrap(FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
+            .appendingPathComponent("yt-dlp-downloads")
+        var partial: [String] = []
+        for _ in 0..<80 {
+            partial = try FileManager.default.contentsOfDirectory(atPath: staging.path)
+                .filter { $0 == "\(id)" || $0.hasPrefix("discarded-\(id)-") }
+            if partial.isEmpty { break }
+            try await Task.sleep(nanoseconds: 250_000_000)
+        }
+        XCTAssertEqual(partial, [])
         _ = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
 
@@ -1144,14 +1149,9 @@ extension AppTests {
         _ = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.control({id, action: 'cancel'})",
             arguments: ["id": id])
-        for _ in 0..<120 {
-            let removed = try await webView.callPageScript(
-                "await Capacitor.Plugins.YtDlp.clear({ids: [id]}); return !(await Capacitor.Plugins.YtDlp.list()).downloads.some(d => d.id === id)",
-                arguments: ["id": id]) as? Bool == true
-            if removed { return true }
-            try await Task.sleep(nanoseconds: 250_000_000)
-        }
-        return false
+        return try await webView.callPageScript(
+            "await Capacitor.Plugins.YtDlp.clear({ids: [id]}); return !(await Capacitor.Plugins.YtDlp.list()).downloads.some(d => d.id === id)",
+            arguments: ["id": id]) as? Bool == true
     }
 
     func testYtDlpLiveYouTubeDownload() async throws {
