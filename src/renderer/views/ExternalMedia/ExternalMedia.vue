@@ -811,7 +811,7 @@ import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
 import { useAutoplayInterruption } from '../../composables/useAutoplayInterruption'
 import { fetchPodcastChapters, findSearchedPodcastEpisode, isMediaFileTitle, toMediaChapters, withMediaFileMetadata } from '../../helpers/podcasts'
-import { findRssFeedMediaItem, isRssFeedMediaUrl, markRssFeedItemsAsSeen, normalizeHttpUrl, rssFeedCacheLoaded, rssFeedItems } from '../../helpers/rssFeeds'
+import { findRssFeedMediaItem, isRssFeedMediaUrl, loadRssFeedCache, normalizeHttpUrl, rssFeedItems, setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { findMediaFileFeedUrl, getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import {
   HISTORY_MIN_PLAYBACK_SECONDS,
@@ -824,6 +824,7 @@ import { getPlatformChannelRoute } from '../../../platforms/routes'
 import { isPlatformEnabled } from '../../helpers/enabledPlatforms'
 import { createWatchTimeTracker } from '../../helpers/watchTimeTracker'
 import { useTwitchLiveInfo } from '../../composables/useTwitchLiveInfo'
+import { routeWithoutQuery } from '../../tabs/routes'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { openDownloadFiles } from '../../helpers/downloadFiles'
@@ -2057,12 +2058,12 @@ watch(() => [source.value, isTabPresented?.value], () => markMediaNotificationsR
 // feed however it was opened, such as from its notification, even before it plays.
 watch(mediaUrl, (url) => {
   if (!url || isIncognitoTab.value) return
-  Promise.resolve(rssFeedCacheLoaded).then(() => {
+  loadRssFeedCache().then(() => {
     if (mediaUrl.value !== url || isIncognitoTab.value) return
     // Feeds save their addresses normalized, while typed and shared links keep their spelling
     const href = normalizeHttpUrl(url)
     const newItems = rssFeedItems.value.filter(item => item.isNew === true && item.url === href)
-    if (newItems.length > 0) markRssFeedItemsAsSeen(newItems)
+    if (newItems.length > 0) setRssFeedItemsSeen(newItems, true)
   }, error => console.error('Failed to read the RSS feed items', error))
 }, { immediate: true })
 
@@ -2374,7 +2375,7 @@ function playNextQueuedItem({ autoplay = true } = {}) {
   }
   const plays = queued || autoplay
   if (restartsCurrentMedia) {
-    if (withoutTimestamp(fullPath) !== withoutTimestamp(route.fullPath)) router.push(location)
+    if (routeWithoutQuery(fullPath, 'timestamp') !== routeWithoutQuery(route.fullPath, 'timestamp')) router.push(location)
     seekTo(0)
     if (plays) player.value?.play()
   } else {
@@ -2384,13 +2385,6 @@ function playNextQueuedItem({ autoplay = true } = {}) {
   }
   showToast({ message: t('Playing Next Video'), icon: ['fas', 'forward-step'] })
   return true
-}
-
-/** @param {string} fullPath */
-function withoutTimestamp(fullPath) {
-  const url = new URL(fullPath, 'https://opentubex.invalid')
-  url.searchParams.delete('timestamp')
-  return `${url.pathname}${url.search}`
 }
 
 // The operating system's media controls offer the same skip as the player.
@@ -2784,7 +2778,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       console.error('Failed to read the playlists', error)
     })
     // Podcast episodes take their title and cover from the cached feed.
-    const rssRead = Promise.resolve(rssFeedCacheLoaded).catch(error => {
+    const rssRead = loadRssFeedCache().catch(error => {
       console.error('Failed to read the cached feeds', error)
     })
     // A tab restored at startup waits for the downloads, so an episode plays

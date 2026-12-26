@@ -62,7 +62,6 @@ for (const [operation, run, timeoutMs] of [
   ['change wait', client => client.waitForSyncChanges(''), 85_000],
   ['manifest', client => client.getEncryptedSyncManifest(), 300_000],
   ['collection download', client => client.getEncryptedSyncCollection('history'), 300_000],
-  ['legacy download', client => client.getLegacyEncryptedSync(), 300_000],
   ['activity download', client => client.getSyncEvents(), 300_000],
   ['small collection upload', client => client.putEncryptedSyncCollection('history', 1, 'encrypted'), 300_000],
   ['large collection upload', client => client.putEncryptedSyncCollection('history', 1, 'a'.repeat(4 * 1024 * 1024)), 300_000],

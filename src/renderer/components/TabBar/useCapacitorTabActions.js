@@ -55,7 +55,7 @@ export function useCapacitorTabActions({
   const actionTabShareLink = computed(() => getTabLink(actionTab.value?.route?.fullPath))
   const canToggleActionTabLoaded = computed(() => {
     const tab = actionTab.value
-    if (!tab || tab.loadState === 'mounting' || tab.loadState === 'unloading') return false
+    if (!tab || tab.loadState === 'mounting') return false
     return tab.loadState === 'unloaded' || tabs.value.length > 1
   })
 
@@ -175,7 +175,7 @@ export function useCapacitorTabActions({
   const canUnpinSelectedTabs = computed(() => selectedTabs.value.some(tab => tab.isPinned))
   const canLoadSelectedTabs = computed(() => selectedTabs.value.some(tab => tab.loadState === 'unloaded'))
   const canUnloadTab = tab => tabs.value.length > 1 &&
-    !['unloaded', 'unloading', 'mounting'].includes(tab.loadState) &&
+    !['unloaded', 'mounting'].includes(tab.loadState) &&
     !(presentedTabId?.value === tab.id && !tab.isActive)
   const canUnloadSelectedTabs = computed(() => selectedTabs.value.some(canUnloadTab))
   const selectedTabLinks = computed(() => selectedTabs.value.map(tab => getTabLink(tab.route?.fullPath)))

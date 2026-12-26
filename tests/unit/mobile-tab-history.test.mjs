@@ -9,7 +9,7 @@ for (const [view, focusableTabId] of [['history', 'active'], ['closed', 'first-r
     const { bindings } = await mountPhoneTabSwitcher({
       activeView: { value: view },
       viewScrollTop: { open: 120, [view]: 0 },
-      openTabsScrollRef: { value: { scrollTop: 0 } },
+      scrollRef: { value: { scrollTop: 0 } },
       nextTick: async () => {},
       restoreOverlayScrollTop(_element, offset) { assert.equal(offset, 120) },
       shouldShowOtherDeviceSessions: () => true,

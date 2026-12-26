@@ -207,7 +207,7 @@
             :label="t('Settings.Sync Settings.Review Deletions')"
             :icon="['fas', 'arrows-rotate']"
             :disabled="busy"
-            @click="syncNow"
+            @click="runSync('syncWithSyncServer', { notifyDataLoss: false })"
           />
         </div>
         <div class="settingsRows">
@@ -302,7 +302,7 @@
             :label="t('Settings.Sync Settings.Sync Now')"
             :icon="['fas', 'arrows-rotate']"
             :disabled="busy"
-            @click="syncNow"
+            @click="runSync('syncWithSyncServer', { notifyDataLoss: false })"
           />
           <FtButton
             :label="t('Settings.Sync Settings.Disconnect')"
@@ -382,7 +382,7 @@
           :label="oidcLabel"
           :icon="['fas', 'arrow-up-right-from-square']"
           :disabled="oidcLoginDisabled"
-          @click="loginWithOidc"
+          @click="authenticate(authMode, { oidc: true })"
         />
         <FtButton
           v-if="oidcPending === 'login'"
@@ -582,13 +582,13 @@
             <FtButton
               :label="t('Settings.Sync Settings.Keep Deleted Items')"
               :icon="['fas', 'arrow-rotate-left']"
-              @click="resolveDataLoss('keep')"
+              @click="runSync('resolveSyncServerDeletion', 'keep')"
             />
             <FtButton
               :label="t('Settings.Sync Settings.Confirm Data Loss')"
               theme="destructive"
               :icon="['fas', 'trash']"
-              @click="resolveDataLoss('delete')"
+              @click="runSync('resolveSyncServerDeletion', 'delete')"
             />
             <FtButton
               :label="t('Cancel')"
@@ -806,7 +806,6 @@ const authenticating = ref(false)
 /** @type {import('vue').Ref<{ url: string, username: string, token: string } | null>} the account the prompt was opened for */
 const accountToDelete = ref(null)
 const showSharedTabsPrompt = ref(false)
-let sharedTabsUpdateGeneration = 0
 const deleteAccountPassword = ref('')
 const deleteAccountError = ref('')
 const accountActionBusy = ref(false)
@@ -904,7 +903,7 @@ const oidcLabel = computed(() => {
     : t('Settings.Sync Settings.Log In with Single Sign-On')
 })
 const recoveryPhrasePromptAction = computed(() => (
-  recoveryPhrasePrompt.value?.mode === 'oidc' ? oidcLabel.value : t('Settings.Sync Settings.Register')
+  recoveryPhrasePrompt.value?.oidc ? oidcLabel.value : t('Settings.Sync Settings.Register')
 ))
 const status = computed(() => store.getters.getSyncServerStatus)
 const busy = computed(() => status.value === 'syncing')
@@ -919,24 +918,7 @@ const errorMessage = computed(() => {
 const autoSync = computed(() => store.getters.getSyncServerAutoSync)
 // A sync that would delete many items paused automatic sync until they are reviewed.
 const autoSyncPaused = computed(() => store.getters.getSyncServerResumeAutoSync)
-const syncSubscriptionsEnabled = computed(() => store.getters.getSyncServerSyncSubscriptions)
-const syncPlaylistsEnabled = computed(() => store.getters.getSyncServerSyncPlaylists)
-const syncHistoryEnabled = computed(() => store.getters.getSyncServerSyncHistory)
-const syncWatchStatsEnabled = computed(() => store.getters.getSyncServerSyncWatchStats)
-const syncLiveRemindersEnabled = computed(() => store.getters.getSyncServerSyncLiveReminders)
-const liveRemindersSupported = computed(() => store.getters.getSyncServerLiveRemindersSupported)
-const syncNotificationsEnabled = computed(() => store.getters.getSyncServerSyncNotifications)
-const notificationDismissalsSupported = computed(() => store.getters.getSyncServerNotificationDismissalsSupported)
-const syncSearchHistoryEnabled = computed(() => store.getters.getSyncServerSyncSearchHistory)
-const searchHistorySupported = computed(() => store.getters.getSyncServerSearchHistorySupported)
-const rememberSearchHistory = computed(() => store.getters.getRememberSearchHistory)
-const syncCommentPinsEnabled = computed(() => store.getters.getSyncServerSyncCommentPins)
-const commentPinsSupported = computed(() => store.getters.getSyncServerCommentPinsSupported)
-const watchStatsSupported = computed(() => store.getters.getSyncServerWatchStatsSupported)
-const syncProfilesEnabled = computed(() => store.getters.getSyncServerSyncProfiles)
-const syncSessionsEnabled = computed(() => store.getters.getSyncServerSyncSessions)
 const sharedTabsEnabled = computed(() => store.getters.getSyncServerSharedTabs)
-const syncSettingsEnabled = computed(() => store.getters.getSyncServerSyncSettings)
 const historySupported = computed(() => store.getters.getSyncServerHistorySupported)
 const privacyMode = computed(() => store.getters.getSyncServerPrivacyMode)
 const privacyKey = computed(() => store.getters.getSyncServerPrivacyKey)
@@ -970,19 +952,19 @@ const sessionsSupported = computed(() => (
 ))
 // `id` names the store action, `reason` the sync it schedules when turned on.
 const syncCollections = computed(() => [
-  { id: 'Subscriptions', reason: 'subscriptions', label: t('Subscriptions.Subscriptions'), icon: ['fas', 'subscriptions'], enabled: syncSubscriptionsEnabled.value },
-  { id: 'Playlists', reason: 'playlists', label: t('Playlists'), icon: ['far', 'bookmark'], enabled: syncPlaylistsEnabled.value },
-  { id: 'History', reason: 'history', label: t('History.History'), icon: ['fas', 'clock-rotate-left'], enabled: syncHistoryEnabled.value, unsupported: historySupported.value === false },
-  { id: 'WatchStats', reason: 'watchStats', label: t('Settings.Sync Settings.Watch stats'), icon: ['fas', 'chart-line'], enabled: syncWatchStatsEnabled.value, unsupported: watchStatsSupported.value !== true },
+  { id: 'Subscriptions', reason: 'subscriptions', label: t('Subscriptions.Subscriptions'), icon: ['fas', 'subscriptions'] },
+  { id: 'Playlists', reason: 'playlists', label: t('Playlists'), icon: ['far', 'bookmark'] },
+  { id: 'History', reason: 'history', label: t('History.History'), icon: ['fas', 'clock-rotate-left'], unsupported: historySupported.value === false },
+  { id: 'WatchStats', reason: 'watchStats', label: t('Settings.Sync Settings.Watch stats'), icon: ['fas', 'chart-line'], unsupported: store.getters.getSyncServerWatchStatsSupported !== true },
   // Searches are sensitive, so they only sync when chosen, and never while they are not remembered.
-  { id: 'SearchHistory', reason: 'searchHistory', label: t('Settings.Storage Settings.Search History'), icon: ['fas', 'magnifying-glass'], enabled: syncSearchHistoryEnabled.value, defaultEnabled: false, unsupported: searchHistorySupported.value !== true || !rememberSearchHistory.value },
-  { id: 'CommentPins', reason: 'commentPins', label: t('Settings.Storage Settings.Comment Pins'), icon: ['fas', 'thumbtack'], enabled: syncCommentPinsEnabled.value, unsupported: commentPinsSupported.value !== true },
-  sessionsSupported.value && { id: 'LiveReminders', reason: 'liveReminders', label: t('Home Page.Upcoming reminders'), icon: ['fas', 'calendar-days'], enabled: syncLiveRemindersEnabled.value, unsupported: !liveRemindersSupported.value },
-  sessionsSupported.value && { id: 'Notifications', reason: 'notificationDismissals', label: t('Notification Center.Notifications'), icon: ['fas', 'bell-outline'], enabled: syncNotificationsEnabled.value, unsupported: !notificationDismissalsSupported.value },
-  { id: 'Profiles', reason: 'profiles', label: t('Settings.Sync Settings.Profiles'), icon: ['fas', 'circle-user'], enabled: syncProfilesEnabled.value },
-  sessionsSupported.value && { id: 'Sessions', reason: 'sessions', label: t('Settings.Sync Settings.Open Tabs'), icon: ['fas', 'horizontal-tabs'], enabled: syncSessionsEnabled.value },
-  { id: 'Settings', reason: 'settings', label: t('Settings.Settings'), icon: ['fas', 'gear'], enabled: syncSettingsEnabled.value, unsupported: settingsSupported.value === false },
-].filter(Boolean))
+  { id: 'SearchHistory', reason: 'searchHistory', label: t('Settings.Storage Settings.Search History'), icon: ['fas', 'magnifying-glass'], defaultEnabled: false, unsupported: store.getters.getSyncServerSearchHistorySupported !== true || !store.getters.getRememberSearchHistory },
+  { id: 'CommentPins', reason: 'commentPins', label: t('Settings.Storage Settings.Comment Pins'), icon: ['fas', 'thumbtack'], unsupported: store.getters.getSyncServerCommentPinsSupported !== true },
+  sessionsSupported.value && { id: 'LiveReminders', reason: 'liveReminders', label: t('Home Page.Upcoming reminders'), icon: ['fas', 'calendar-days'], unsupported: !store.getters.getSyncServerLiveRemindersSupported },
+  sessionsSupported.value && { id: 'Notifications', reason: 'notificationDismissals', label: t('Notification Center.Notifications'), icon: ['fas', 'bell-outline'], unsupported: !store.getters.getSyncServerNotificationDismissalsSupported },
+  { id: 'Profiles', reason: 'profiles', label: t('Settings.Sync Settings.Profiles'), icon: ['fas', 'circle-user'] },
+  sessionsSupported.value && { id: 'Sessions', reason: 'sessions', label: t('Settings.Sync Settings.Open Tabs'), icon: ['fas', 'horizontal-tabs'] },
+  { id: 'Settings', reason: 'settings', label: t('Settings.Settings'), icon: ['fas', 'gear'], unsupported: settingsSupported.value === false },
+].filter(Boolean).map(collection => ({ ...collection, enabled: store.getters[`getSyncServerSync${collection.id}`] })))
 const lastSyncLabel = computed(() => {
   const timestamp = store.getters.getSyncServerLastSyncAt
   if (!timestamp) return ''
@@ -1092,55 +1074,33 @@ function needsRegistrationPassphrase() {
   }
 }
 
-async function authenticate(mode) {
-  if (busy.value || (mode === 'login' ? loginDisabled : authenticationActionsDisabled).value) return
+/**
+ * @param {'login' | 'register'} mode
+ * @param {{ oidc?: boolean }} [options]
+ */
+async function authenticate(mode, { oidc = false } = {}) {
+  const disabled = oidc ? oidcLoginDisabled : mode === 'login' ? loginDisabled : authenticationActionsDisabled
+  if (busy.value || disabled.value) return
   if (mode === 'register' && needsRegistrationPassphrase()) {
-    openRecoveryPhrasePrompt('register')
+    openRecoveryPhrasePrompt(oidc)
     return
   }
   localError.value = ''
   authenticating.value = true
   try {
     const identity = await ensureDeviceIdentity()
-    await store.dispatch('authenticateSyncServer', {
-      mode,
+    await store.dispatch(oidc ? 'loginSyncServerWithOidc' : 'authenticateSyncServer', {
+      ...(oidc ? {} : { mode, username: username.value, password: password.value }),
       serverUrl: serverUrl.value,
-      username: username.value,
-      password: password.value,
       privacyPassphrase: mode === 'register' ? registrationPassphrase : privacyPassphrase.value,
       deviceId: identity.id,
       deviceName: identity.name,
       deviceSystemInfo: identity.systemInfo,
     })
-    authenticated()
+    showSyncCompleted()
   } catch (error) {
-    localError.value = error.message
-  } finally {
-    authenticating.value = false
-  }
-}
-
-async function loginWithOidc() {
-  if (busy.value || oidcLoginDisabled.value) return
-  const registering = authMode.value === 'register'
-  if (registering && needsRegistrationPassphrase()) {
-    openRecoveryPhrasePrompt('oidc')
-    return
-  }
-  localError.value = ''
-  authenticating.value = true
-  try {
-    const identity = await ensureDeviceIdentity()
-    await store.dispatch('loginSyncServerWithOidc', {
-      serverUrl: serverUrl.value,
-      privacyPassphrase: registering ? registrationPassphrase : privacyPassphrase.value,
-      deviceId: identity.id,
-      deviceName: identity.name,
-      deviceSystemInfo: identity.systemInfo,
-    })
-    authenticated()
-  } catch (error) {
-    if (!(error instanceof SyncServerCancelledError)) localError.value = error.message
+    // Closing the provider's page is not an error to show.
+    if (!oidc || !(error instanceof SyncServerCancelledError)) localError.value = error.message
   } finally {
     authenticating.value = false
   }
@@ -1154,10 +1114,10 @@ watch([serverUrl, username], () => {
   registrationPassphrase = ''
 })
 
-/** @param {'register' | 'oidc'} mode */
-function openRecoveryPhrasePrompt(mode) {
+/** @param {boolean} oidc whether it registers with the provider */
+function openRecoveryPhrasePrompt(oidc) {
   recoveryPhrasePrompt.value = {
-    mode,
+    oidc,
     words: generateRecoveryPhrase().split(' '),
     /** @type {'save' | 'confirm' | 'custom'} */
     step: 'save',
@@ -1171,11 +1131,10 @@ function openRecoveryPhrasePrompt(mode) {
 
 /** @param {string} passphrase */
 function registerWithPassphrase(passphrase) {
-  const { mode } = recoveryPhrasePrompt.value
+  const { oidc } = recoveryPhrasePrompt.value
   recoveryPhrasePrompt.value = null
   registrationPassphrase = passphrase
-  if (mode === 'oidc') loginWithOidc()
-  else authenticate('register')
+  authenticate('register', { oidc })
 }
 
 async function showCustomPassphrase() {
@@ -1247,7 +1206,7 @@ watch(connected, (isConnected) => {
   if (isConnected) clearCredentials()
 })
 
-function authenticated() {
+function showSyncCompleted() {
   showToast({ message: t('Settings.Sync Settings.Sync completed'), icon: ['fas', 'arrows-rotate'] })
 }
 
@@ -1277,14 +1236,15 @@ async function ensureDeviceIdentity() {
   return { id, name, systemInfo }
 }
 
-async function syncNow() {
+/**
+ * @param {string} action
+ * @param {unknown} payload
+ */
+async function runSync(action, payload) {
   if (busy.value) return
   localError.value = ''
   try {
-    const result = await store.dispatch('syncWithSyncServer', { notifyDataLoss: false })
-    if (result !== null) {
-      showToast({ message: t('Settings.Sync Settings.Sync completed'), icon: ['fas', 'arrows-rotate'] })
-    }
+    if (await store.dispatch(action, payload) !== null) showSyncCompleted()
   } catch (error) {
     // The review prompt shows deletions the sync stopped at.
     if (!store.getters.getSyncServerPendingDeletion) localError.value = error.message
@@ -1299,20 +1259,6 @@ function pairingCompleted(result) {
     message,
     icon: ['fas', 'key'],
   })
-}
-
-/** @param {'delete' | 'keep'} choice */
-async function resolveDataLoss(choice) {
-  if (busy.value) return
-  localError.value = ''
-  try {
-    const result = await store.dispatch('resolveSyncServerDeletion', choice)
-    if (result !== null) {
-      showToast({ message: t('Settings.Sync Settings.Sync completed'), icon: ['fas', 'arrows-rotate'] })
-    }
-  } catch (error) {
-    if (!store.getters.getSyncServerPendingDeletion) localError.value = error.message
-  }
 }
 
 function dismissDataLossWarning() {
@@ -1350,17 +1296,13 @@ async function setSharedTabs(enabled) {
     showSharedTabsPrompt.value = true
     return
   }
-  const generation = ++sharedTabsUpdateGeneration
   await store.dispatch('updateSyncServerSharedTabs', false)
-  if (generation !== sharedTabsUpdateGeneration) return
   store.dispatch('scheduleSyncServer', 'sessions')
 }
 
 async function confirmSharedTabs() {
   if (busy.value) return
-  const generation = ++sharedTabsUpdateGeneration
   await store.dispatch('updateSyncServerSharedTabs', true)
-  if (generation !== sharedTabsUpdateGeneration) return
   showSharedTabsPrompt.value = false
   store.dispatch('scheduleSyncServer', 'sessions')
 }
@@ -1396,46 +1338,28 @@ function closeDeleteAccountPrompt() {
 async function deleteAccount() {
   if (busy.value || accountActionBusy.value) return
   deleteAccountError.value = ''
-  if (oidcAccount.value) {
-    await deleteOidcAccount()
-    return
-  }
-  if (!deleteAccountPassword.value) {
+  const oidc = oidcAccount.value
+  if (!oidc && !deleteAccountPassword.value) {
     deleteAccountError.value = t('Settings.Sync Settings.Password Required')
     return
   }
 
   accountActionBusy.value = true
   let deleted = false
-  try {
-    deleted = await store.dispatch('deleteSyncServerAccount', {
-      password: deleteAccountPassword.value,
-      account: accountToDelete.value,
-    }) !== null
-    if (!deleted) deleteAccountError.value = t('Settings.Sync Settings.Deletion Interrupted')
-  } catch (error) {
-    deleteAccountError.value = localizeSyncErrorMessage(error.message, t)
-  } finally {
-    accountActionBusy.value = false
-  }
-  if (deleted) {
-    closeDeleteAccountPrompt()
-    showToast({ message: t('Settings.Sync Settings.Account Deleted'), icon: ['fas', 'trash'] })
-  }
-}
-
-async function deleteOidcAccount() {
-  accountActionBusy.value = true
-  let deleted = false
-  // The session the deletion uses
+  // The session a deletion through the provider uses
   const token = syncServerToken.value
   try {
-    deleted = await store.dispatch('deleteSyncServerOidcAccount', accountToDelete.value) !== null
+    deleted = await (oidc
+      ? store.dispatch('deleteSyncServerOidcAccount', accountToDelete.value)
+      : store.dispatch('deleteSyncServerAccount', {
+          password: deleteAccountPassword.value,
+          account: accountToDelete.value,
+        })) !== null
     if (!deleted) deleteAccountError.value = t('Settings.Sync Settings.Deletion Interrupted')
   } catch (error) {
-    if (isSessionExpiredError(error)) {
+    if (oidc && isSessionExpiredError(error)) {
       await store.dispatch('expireSyncServerSession', token)
-    } else if (!(error instanceof SyncServerCancelledError)) {
+    } else if (!oidc || !(error instanceof SyncServerCancelledError)) {
       deleteAccountError.value = localizeSyncErrorMessage(error.message, t)
     }
   } finally {

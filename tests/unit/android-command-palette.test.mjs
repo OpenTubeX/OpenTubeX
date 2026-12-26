@@ -65,11 +65,11 @@ test('download and tab commands respect Android availability', () => {
   assert.deepEqual(commands.filter(command => command.id.startsWith('downloads.cancel.')).map(command => command.id), ['downloads.cancel.running'])
   const tabCommands = commands.filter(command => ['tabs.new', 'tabs.close', 'tabs.reload', 'tabs.restore'].includes(command.id))
   assert.equal(tabCommands.length, 4)
-  assert.ok(tabCommands.every(command => command.disabledReason === ''))
+  assert.ok(tabCommands.every(command => !command.disabledReason))
   // Hardware keyboards run the same tab shortcuts
   assert.equal(tabCommands.find(command => command.id === 'tabs.new').shortcut, 'Ctrl+T')
   const downloads = commands.find(command => command.id === 'settings.download')
-  assert.equal(downloads.disabledReason, '')
+  assert.ok(!downloads.disabledReason)
   const results = commands.filter(command => command.id.startsWith('settings.search.download.'))
   assert.ok(results.length > 0)
   downloads.run()

@@ -19,8 +19,7 @@ import { searchHistorySyncMarks } from '../../helpers/sync-search-history'
  * replace the list instead of editing it, so reading the property tracks it.
  * @param {{ subscriptions: object[] }} profile
  */
-// Unit tests run this module without Vue
-const subscriptionsOf = profile => typeof toRaw === 'function' ? toRaw(profile.subscriptions) : profile.subscriptions
+const subscriptionsOf = profile => toRaw(profile.subscriptions)
 
 const state = {
   profileList: [{

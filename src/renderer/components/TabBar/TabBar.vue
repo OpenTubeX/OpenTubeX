@@ -1,6 +1,5 @@
 <template>
   <div
-    v-if="isElectron"
     v-bind="$attrs"
     ref="tabBarRef"
     class="tabBar"
@@ -155,9 +154,9 @@
       </button>
     </div>
   </div>
-  <TabTooltipOverlay v-if="isElectron" />
+  <TabTooltipOverlay />
   <div
-    v-if="isElectron && vertical"
+    v-if="vertical"
     v-bind="$attrs"
     class="tabBarResizeHandle"
     :class="`position-${tabBarPosition}`"
@@ -217,7 +216,6 @@ const appKeyboardShortcuts = computed(() => getConfiguredKeyboardShortcuts(
   store.getters.getKeyboardShortcuts
 ).APP.GENERAL)
 
-const isElectron = process.env.IS_ELECTRON
 const OPEN_TAB_ORGANIZER_EVENT = 'opentubex:open-tab-organizer'
 
 function openTabOrganizer() {
@@ -327,20 +325,14 @@ const cachingAvatarUrls = new Map()
 const attemptedAutomaticAvatarRoutes = new Map()
 
 watch(showTabPreviews, enabled => {
-  if (isElectron) {
-    window.ftElectron.tabs.setPreviewsEnabled(enabled)
-  }
+  window.ftElectron.tabs.setPreviewsEnabled(enabled)
 }, { immediate: true })
 
 watch(showTabIcons, enabled => {
-  if (isElectron) {
-    window.ftElectron.tabs.setAvatarsEnabled(enabled)
-  }
+  window.ftElectron.tabs.setAvatarsEnabled(enabled)
 }, { immediate: true })
 
 watch([showTabIcons, tabs], ([enabled, currentTabs]) => {
-  if (!isElectron) return
-
   if (!enabled) {
     attemptedAutomaticAvatarRoutes.clear()
     cachingAvatarUrls.clear()
@@ -522,7 +514,6 @@ const groupEndTabIds = computed(() => {
  * @property {string[]} unitIds the units that move
  * @property {Set<string>} draggedTabIdSet the units that move
  * @property {import('./tabReorder').DragUnit[]} tabs
- * @property {Map<string, string[]>} itemIdsByUnitId
  * @property {string | null | undefined} sourceGroupId the group of a dragged
  * unpinned tab, undefined when the drag cannot change groups
  * @property {-1 | 0 | 1 | undefined} dropBand whether the dragged tab is held
@@ -561,7 +552,6 @@ const groupEndTabIds = computed(() => {
  * @property {HTMLElement[]} draggedElements
  * @property {number | null} renderedOffset
  * @property {boolean} started
- * @property {boolean} moved
  * @property {number} draggedOffset
  * @property {number} draggedSize
  * @property {boolean} deferPositionUpdates
@@ -754,7 +744,6 @@ function handleTabContainerPointerDown(event) {
     unitIds,
     draggedTabIdSet,
     tabs: tabsList,
-    itemIdsByUnitId: new Map(tabsList.map(unit => [unit.id, unit.itemIds])),
     // Only unpinned tabs join or leave groups
     sourceGroupId: sourceItem.type === 'tab' && !sourceItem.isPinned ? sourceItem.tab.groupId ?? null : undefined,
     dropBand: undefined,
@@ -788,7 +777,6 @@ function handleTabContainerPointerDown(event) {
     draggedElements: tabEls.filter(el => allTabIds.has(el.dataset.reorderId)),
     renderedOffset: null,
     started: false,
-    moved: false,
     draggedOffset: 0,
     draggedSize: draggedEnd - draggedStart,
     deferPositionUpdates: interruptedSettle
@@ -857,7 +845,6 @@ function handleDragPointerMove(event) {
     document.body.classList.add('tab-bar-grabbing')
   }
 
-  dragSession.moved = true
   // Prevent text selection while dragging
   event.preventDefault()
 
@@ -1034,7 +1021,7 @@ function getItemOffsets(unitOffsets) {
   const offsets = {}
   for (const [unitId, offset] of Object.entries(unitOffsets)) {
     const physicalOffset = toPhysicalOffset(offset)
-    for (const itemId of dragSession?.itemIdsByUnitId.get(unitId) ?? [unitId]) offsets[itemId] = physicalOffset
+    for (const itemId of dragSession.unitById.get(unitId).itemIds) offsets[itemId] = physicalOffset
   }
   return offsets
 }
@@ -1116,7 +1103,7 @@ function handleDragPointerUp() {
 
   const {
     started,
-    moved,
+    sourceIndex,
     tabIds,
     draggedItemIds,
     unitIds,
@@ -1130,10 +1117,6 @@ function handleDragPointerUp() {
   } = dragSession
   clearShownDropGroup(dragSession)
 
-  if (started && moved) {
-    suppressNextClick()
-  }
-
   document.body.classList.remove('tab-bar-grabbing')
 
   if (!started) {
@@ -1141,6 +1124,7 @@ function handleDragPointerUp() {
     dragSession = null
     return
   }
+  suppressNextClick()
 
   // Snap the dragged tab to its final slot with an animation, then commit
   // the reorder once the snap finishes. Other tabs are already shifted to
@@ -1152,7 +1136,6 @@ function handleDragPointerUp() {
   settlingTabIds.value = new Set(tabIds)
   isSettling.value = true
 
-  const sourceTab = tabsSnapshot.find(tab => tab.id === dragSession.tabId)
   const tabsById = new Map(tabs.value.map(tab => [tab.id, tab]))
   const groupChanges = sourceGroupId === undefined
     ? []
@@ -1163,7 +1146,7 @@ function handleDragPointerUp() {
     draggedItemIds,
     unitIds,
     indexShift,
-    isPinned: sourceTab?.isPinned === true,
+    isPinned: tabsSnapshot[sourceIndex].isPinned === true,
     groupChanges: groupChanges.length > 0 ? Object.fromEntries(groupChanges) : null,
     dropGroupPreview: dropGroupPreview.value,
     groupEndPreview: groupEndPreview.value
@@ -1205,11 +1188,14 @@ async function commitReorder(pendingReorder, cleanupVisuals = true) {
     settlingTabIds.value = new Set()
   }
 
+  resumeTransitions()
+}
+
+/** Animates changes again once the current ones rendered, unless a drag still defers them. */
+function resumeTransitions() {
   nextTick(() => {
     requestAnimationFrame(() => {
-      if (!dragSession?.deferPositionUpdates) {
-        suppressTransitions.value = false
-      }
+      if (!dragSession?.deferPositionUpdates) suppressTransitions.value = false
     })
   })
 }
@@ -1254,27 +1240,18 @@ function expandStripOrder(itemIds) {
  * @returns {Promise<void>}
  */
 function waitForTabOrder(tabIds) {
-  if (tabOrderMatches(tabIds)) {
-    return Promise.resolve()
-  }
+  if (tabOrderMatches(tabIds)) return Promise.resolve()
 
   return new Promise((resolve) => {
-    let timeoutId = null
-    const stop = watch(tabs, (newTabs) => {
-      if (newTabs.map(tab => tab.id).every((tabId, index) => tabId === tabIds[index])) {
-        cleanup()
-      }
-    })
-
-    function cleanup() {
-      if (timeoutId !== null) {
-        window.clearTimeout(timeoutId)
-      }
+    const finish = () => {
+      window.clearTimeout(timeoutId)
       stop()
       resolve()
     }
-
-    timeoutId = window.setTimeout(cleanup, REORDER_STATE_UPDATE_TIMEOUT_MS)
+    const stop = watch(tabs, () => {
+      if (tabOrderMatches(tabIds)) finish()
+    })
+    const timeoutId = window.setTimeout(finish, REORDER_STATE_UPDATE_TIMEOUT_MS)
   })
 }
 
@@ -1347,13 +1324,7 @@ function finishSettle(cancel) {
     if (!pendingReorder) {
       dropGroupPreview.value = null
       groupEndPreview.value = null
-      nextTick(() => {
-        requestAnimationFrame(() => {
-          if (!dragSession?.deferPositionUpdates) {
-            suppressTransitions.value = false
-          }
-        })
-      })
+      resumeTransitions()
     }
   }
   if (pendingReorder) {
@@ -1635,7 +1606,7 @@ function updateContextMenuTarget(target) {
  * @param {PointerEvent} event
  */
 function handleContextMenuPointerDown(event) {
-  if (!isElectron || event.button !== 2 || !(event.target instanceof Element)) {
+  if (event.button !== 2 || !(event.target instanceof Element)) {
     return
   }
 
@@ -1646,7 +1617,7 @@ function handleContextMenuPointerDown(event) {
  * @param {MouseEvent} event
  */
 function handleContextMenuEvent(event) {
-  if (!isElectron || !(event.target instanceof Element)) {
+  if (!(event.target instanceof Element)) {
     return
   }
 
@@ -1684,42 +1655,22 @@ function getContextMenuSelectedTabIds(tabId) {
 
 // ===== Lifecycle =====
 onMounted(() => {
-  if (isElectron) {
-    document.addEventListener('pointerdown', handleContextMenuPointerDown, true)
-    document.addEventListener('contextmenu', handleContextMenuEvent, true)
-    removeActiveChangedListener = window.ftElectron.tabs.onActiveChanged((_isActive, activeTabId) => {
-      dismissTabTooltips()
-      clearTabSelection()
-      handleWheelSwitchActiveChanged(activeTabId)
-    })
-    removeTitleBarMiddleClickListener = window.ftElectron.onTitleBarMiddleClick(handleTitleBarMiddleClick)
-  }
-
-  nextTick(() => {
-    let observing = false
-    if (typeof ResizeObserver === 'function') {
-      resizeObserver = new ResizeObserver(() => {
-        initialLayoutObserved = true
-        clampTabsScroll()
-        revealActiveTab()
-      })
-
-      if (tabsRowRef.value) {
-        resizeObserver.observe(tabsRowRef.value)
-        observing = true
-      }
-
-      if (dropZoneRef.value) {
-        resizeObserver.observe(dropZoneRef.value)
-        observing = true
-      }
-    }
-
-    if (!observing) {
-      clampTabsScroll()
-      revealActiveTab()
-    }
+  document.addEventListener('pointerdown', handleContextMenuPointerDown, true)
+  document.addEventListener('contextmenu', handleContextMenuEvent, true)
+  removeActiveChangedListener = window.ftElectron.tabs.onActiveChanged((_isActive, activeTabId) => {
+    dismissTabTooltips()
+    clearTabSelection()
+    handleWheelSwitchActiveChanged(activeTabId)
   })
+  removeTitleBarMiddleClickListener = window.ftElectron.onTitleBarMiddleClick(handleTitleBarMiddleClick)
+
+  resizeObserver = new ResizeObserver(() => {
+    initialLayoutObserved = true
+    clampTabsScroll()
+    revealActiveTab()
+  })
+  resizeObserver.observe(tabsRowRef.value)
+  resizeObserver.observe(dropZoneRef.value)
 })
 
 // A reload ends the animation a dropped tab waits for.
@@ -1727,27 +1678,19 @@ const commitDroppedTabs = () => finishSettle(false)
 window.addEventListener('pagehide', commitDroppedTabs)
 
 onUnmounted(() => {
-  if (isElectron) {
-    document.removeEventListener('pointerdown', handleContextMenuPointerDown, true)
-    document.removeEventListener('contextmenu', handleContextMenuEvent, true)
-    updateContextMenuTab({ tabId: null, surface: 'content' })
-    removeActiveChangedListener?.()
-    removeActiveChangedListener = null
-    removeTitleBarMiddleClickListener?.()
-    removeTitleBarMiddleClickListener = null
-  }
+  document.removeEventListener('pointerdown', handleContextMenuPointerDown, true)
+  document.removeEventListener('contextmenu', handleContextMenuEvent, true)
+  updateContextMenuTab({ tabId: null, surface: 'content' })
+  removeActiveChangedListener()
+  removeTitleBarMiddleClickListener()
 
   cleanupDragListeners()
   window.removeEventListener('pagehide', commitDroppedTabs)
-  if (settleTimeoutId != null) {
-    clearTimeout(settleTimeoutId)
-    settleTimeoutId = null
-  }
-  pendingSettleReorder = null
+  clearTimeout(settleTimeoutId)
 
   stopTabBarResize()
   cancelScrollAnimation()
-  resizeObserver?.disconnect()
+  resizeObserver.disconnect()
   document.body.classList.remove('tab-bar-grabbing')
 })
 
@@ -1767,16 +1710,9 @@ function animateScroll() {
     return
   }
 
-  const diff = scrollTarget - container.scrollLeft
-  if (Math.abs(diff) < 0.5) {
-    container.scrollLeft = scrollTarget
-    scrollTarget = null
-    scrollAnimationId = null
-    return
-  }
-
   const previousScrollLeft = container.scrollLeft
-  container.scrollLeft += diff * 0.25
+  const diff = scrollTarget - previousScrollLeft
+  if (Math.abs(diff) >= 0.5) container.scrollLeft += diff * 0.25
   // Fractional UI scales can round an animation step to the current offset.
   if (container.scrollLeft === previousScrollLeft) {
     container.scrollLeft = scrollTarget
@@ -1922,9 +1858,7 @@ function handleWheel(event) {
   }
   scrollTarget = Math.max(min, Math.min(max, scrollTarget + delta))
 
-  if (isElectron) {
-    reportTabBarScroll(scrollTarget)
-  }
+  reportTabBarScroll(scrollTarget)
 
   if (!scrollAnimationId) {
     scrollAnimationId = requestAnimationFrame(animateScroll)
@@ -1932,7 +1866,7 @@ function handleWheel(event) {
 }
 
 function handleScroll() {
-  if (isElectron && !vertical.value && !scrollAnimationId) {
+  if (!vertical.value && !scrollAnimationId) {
     scrollTarget = dropZoneRef.value.scrollLeft
     reportTabBarScroll(scrollTarget)
   }
@@ -1991,7 +1925,7 @@ function clampTabsScroll() {
       const clampedTarget = Math.max(min, Math.min(max, scrollTarget))
       if (scrollTarget !== clampedTarget) {
         scrollTarget = clampedTarget
-        if (isElectron) reportTabBarScroll(scrollTarget)
+        reportTabBarScroll(scrollTarget)
       }
     }
   }
@@ -2032,9 +1966,7 @@ watch([activeTabId, activeStripItemId], () => {
 // resize observer clamps a reduced scroll range after layout, where clamping
 // here forced a layout of the tab bar for each of those updates.
 watch(stripItems, () => {
-  if (initialLayoutObserved || !resizeObserver) {
-    revealActiveTab()
-  }
+  if (initialLayoutObserved) revealActiveTab()
 }, { flush: 'post' })
 
 // Taller tabs can push the active tab out of view.

@@ -51,7 +51,7 @@ import { createTwitchLiveAutoplay } from './twitchLiveAutoplay'
 import { createPlatformLiveNotifier, normalizeLiveConfiguration } from './platformLiveNotifications'
 import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
 import { parseTwitchChannelLogin } from '../twitchUrls'
-import { isLiveAutoplayTab } from './tabs/tabRoutes'
+import { isLiveAutoplayTab, normalizeRoute } from './tabs/tabRoutes'
 import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, resumeYtDlpDownloads, shutdownYtDlpDownloads } from './ytDlpDownloads'
 import { getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, isYtDlpStoryboardUrl } from './ytDlpExternalStreams'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
@@ -284,6 +284,32 @@ function runApp() {
   }
 
   /**
+   * Closes tabs, and the window with its last one. Asks first, so canceling
+   * or hiding the window keeps the tabs.
+   * @param {TabManager} manager
+   * @param {string[]} tabIds
+   */
+  async function closeTabs(manager, tabIds) {
+    if (await manager.closingTabsClosesWindow(tabIds.length)) {
+      // The window or quit confirmation already covers these tabs
+      if (!await confirmCloseWindow(manager.browserWindow)) return
+    } else if (!await confirmMultipleTabsAction(manager, tabIds.length, 'close')) {
+      return
+    }
+    if (await manager.closeTabs(tabIds)) return
+    markWindowCloseConfirmed(manager.browserWindow)
+    manager.browserWindow.close()
+  }
+
+  /**
+   * Once confirmCloseWindow() confirmed the quit that closing the last window is.
+   * @param {BrowserWindow} browserWindow
+   */
+  function markWindowCloseConfirmed(browserWindow) {
+    if (TabManager.getWindows().length === 1) closeConfirmedWindowIds.add(browserWindow.id)
+  }
+
+  /**
    * Closing the last window's last tabs offers the close button's choices.
    * Without a prompt it still quits instead of hiding, also in background
    * mode and on macOS, once the emptied window has closed.
@@ -512,9 +538,8 @@ function runApp() {
 
   const contextMenu = setupContextMenu(contextMenuOptions, {
     createWindow,
-    confirmCloseWindow,
-    confirmMultipleTabsAction,
-    closeConfirmedWindowIds
+    closeTabs,
+    confirmMultipleTabsAction
   })
 
   const watchQueues = createScopedFileWatchQueues(app.getPath('userData'), profileDatastorePrefix)
@@ -1384,11 +1409,7 @@ function runApp() {
     const tabsIpcReady = setupTabsIPC({
       confirmCloseWindow,
       confirmMultipleTabsAction,
-      markWindowCloseConfirmed: (browserWindow) => {
-        if (TabManager.getWindows().length === 1) {
-          closeConfirmedWindowIds.add(browserWindow.id)
-        }
-      },
+      markWindowCloseConfirmed,
       mediaSessionStateChanged: dockMedia.updateMediaSession
     })
 
@@ -2193,30 +2214,11 @@ function runApp() {
       return
     }
 
-    if (path.charAt(0) !== '/') {
-      path = `/${path}`
-    }
-
-    const searchParams = new URLSearchParams()
-    for (const [key, value] of Object.entries(query ?? {})) {
-      if (Array.isArray(value)) {
-        for (const item of value) {
-          if (item !== null && item !== undefined) {
-            searchParams.append(key, String(item))
-          }
-        }
-      } else if (value !== null && value !== undefined) {
-        searchParams.set(key, String(value))
-      }
-    }
-    const search = searchParams.toString()
-    const windowStartupUrl = `${ROOT_APP_URL}#${path}${search.length > 0 ? `?${search}` : ''}`
-
     // A window opened from an incognito tab starts with an incognito tab. The renderer names the tab a
     // link came from, since another tab may be shown by the time it opens.
     createWindow({
       replaceMainWindow: false,
-      windowStartupUrl,
+      windowStartupUrl: `${ROOT_APP_URL}#${normalizeRoute({ path, query }).fullPath}`,
       windowStartupTitle: typeof title === 'string' && title.trim() !== '' ? title.trim().slice(0, 1000) : null,
       searchQueryText,
       incognito: incognito === true || TabManager.getFromWebContents(event.sender)?.isPresentingIncognito() === true
@@ -3049,21 +3051,9 @@ function runApp() {
               if (browserWindow && !appShortcutBlockedWindows.has(browserWindow)) {
                 const tabManager = TabManager.getForWindow(browserWindow.id)
                 if (tabManager && tabManager.activeTabId) {
-                  const tabIds = tabManager.selectedTabIds.length > 1
+                  await closeTabs(tabManager, tabManager.selectedTabIds.length > 1
                     ? [...tabManager.selectedTabIds]
-                    : [tabManager.activeTabId]
-                  // Confirm before closing the tabs, so canceling or hiding the window keeps them
-                  if (await tabManager.closingTabsClosesWindow(tabIds.length)) {
-                    if (!await confirmCloseWindow(browserWindow)) return
-                  } else if (!await confirmMultipleTabsAction(tabManager, tabIds.length, 'close')) {
-                    return
-                  }
-                  const hasRemainingTabs = await tabManager.closeTabs(tabIds)
-                  if (!hasRemainingTabs) {
-                    // confirmCloseWindow confirmed the quit if this became the last window
-                    if (TabManager.getWindows().length === 1) closeConfirmedWindowIds.add(browserWindow.id)
-                    browserWindow.close()
-                  }
+                    : [tabManager.activeTabId])
                 } else {
                   browserWindow.close()
                 }

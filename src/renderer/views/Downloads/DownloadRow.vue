@@ -438,9 +438,6 @@ import { useThumbnailSwipe } from '../../composables/useThumbnailSwipe'
 import { queueSwipeAction, downloadSwipeAction } from '../../helpers/videoSwipeActions'
 import { isHistoryEntryWatched } from '../../helpers/history'
 import { ERROR_TOAST_ICON, showToast } from '../../helpers/utils'
-import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
-import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
-import { lightHaptic } from '../../helpers/mobileHaptics'
 import { useI18n } from 'vue-i18n'
 import DownloadFailureHint from '../../components/DownloadFailureHint/DownloadFailureHint.vue'
 import DownloadActiveVideos from '../../components/DownloadActiveVideos/DownloadActiveVideos.vue'
@@ -602,11 +599,6 @@ const {
   getAction: getThumbnailSwipeAction,
   cancelHold: () => {},
   suppressClick: () => {},
-  getSettleDuration: () => isReducedMotionEnabled() ? 0 : 200 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed),
-  onCommit: action => {
-    lightHaptic()
-    action.run()
-  },
 })
 watch([() => props.download.id, () => store.getters.getThumbnailLeftSwipeAction, () => store.getters.getThumbnailRightSwipeAction], cancelThumbnailSwipe)
 

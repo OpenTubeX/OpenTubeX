@@ -118,27 +118,13 @@ function scoreCommand(query, tokens, command, shared) {
  */
 export function filterCommandPaletteCommands(commands, query, locale) {
   const normalizedQuery = normalizeCommandText(query, locale)
-  if (normalizedQuery === '') return Array.isArray(commands) ? commands : []
+  if (normalizedQuery === '') return commands
 
   const tokens = queryTokens(normalizedQuery)
   const shared = createSharedTextScorer(locale)
-  const scored = []
-  /** @type {Map<string, { command: object, index: number, score: number }[]>} */
-  const videosByGroup = new Map()
-  let index = 0
-  for (const command of commands) {
-    const score = scoreCommand(normalizedQuery, tokens, command, shared)
-    const match = { command, index: index++, score }
-    if (!Number.isFinite(score)) continue
-    if (command.localVideo) {
-      let videos = videosByGroup.get(command.group)
-      if (!videos) videosByGroup.set(command.group, videos = [])
-      insertMatch(videos, match, MAX_VIDEO_MATCHES)
-    } else {
-      scored.push(match)
-    }
-  }
-  return scored.concat(...videosByGroup.values())
+  return commands
+    .map((command, index) => ({ command, index, score: scoreCommand(normalizedQuery, tokens, command, shared) }))
+    .filter(({ score }) => Number.isFinite(score))
     .sort(compareMatches)
     .map(({ command }) => command)
 }

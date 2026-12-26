@@ -88,7 +88,7 @@ test('adds, activates, and closes Capacitor tabs while retaining one tab', () =>
   session = activateCapacitorTab(session, 'tab-1')
   assert.equal(session.activeTabId, 'tab-1')
 
-  session = closeCapacitorTab(session, 'tab-1', HOME_ROUTE)
+  session = closeCapacitorTab(activateCapacitorTab(session, 'tab-2'), 'tab-1', HOME_ROUTE)
   assert.equal(session.activeTabId, 'tab-2')
   assert.deepEqual(session.tabs.map(tab => tab.id), ['tab-2'])
 

@@ -90,6 +90,7 @@ import { Toaster, toast as sonner } from 'vue-sonner'
 import 'vue-sonner/style.css'
 import { normalizeToastPosition } from '../../constants/toastPosition'
 import { shouldUseProgressToast } from '../../helpers/progressPresentation'
+import { getSubscriptionRefreshTitle } from '../../helpers/subscriptionFeeds'
 import { isImportantToast } from '../../helpers/toastImportance'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
 import { markToastListenerReady, resetToastListenerReady, ToastEventBus } from '../../helpers/utils'
@@ -238,8 +239,6 @@ let frontToastResizeObserver = null
 let toastListObserver = null
 /** @type {DOMRect[]|null} */
 let progressToastBounds = null
-/** @type {HTMLElement|null} */
-let measuredProgressToastStack = null
 /** @type {number|null} */
 let progressToastPointerFrame = null
 let progressToastPointerX = 0
@@ -305,18 +304,6 @@ const subscriptionRefreshIcon = computed(() => {
       return ['fa', 'video']
   }
 })
-const subscriptionRefreshMessage = computed(() => {
-  switch (store.getters.getSubscriptionFeedRefreshTab) {
-    case 'shorts':
-      return t('Subscriptions.Refreshing Subscription Shorts')
-    case 'live':
-      return t('Subscriptions.Refreshing Subscription Live Streams')
-    case 'posts':
-      return t('Subscriptions.Refreshing Subscription Posts')
-    default:
-      return t('Subscriptions.Refreshing Subscription Videos')
-  }
-})
 /**
  * One toast per running operation. The subscription refresh comes first and
  * the others follow in the order they started, so the toasts already on screen
@@ -335,7 +322,7 @@ const progressToasts = computed(previous => {
       key: 'subscription-refresh',
       testId: 'subscription-refresh-toast',
       icon: subscriptionRefreshIcon.value,
-      message: subscriptionRefreshMessage.value
+      message: getSubscriptionRefreshTitle(store.getters.getSubscriptionFeedRefreshTab, t)
     })
   }
 
@@ -480,23 +467,8 @@ function onProgressToastPointerMove(event) {
 
 function updateProgressToastProximity() {
   progressToastPointerFrame = null
-  const element = progressToastStack.value
-
-  if (!element) {
-    measuredProgressToastStack = null
-    progressToastBounds = null
-    progressToastMinimized.value = false
-    return
-  }
-
-  if (element !== measuredProgressToastStack) {
-    measuredProgressToastStack = element
-    progressToastBounds = null
-    progressToastMinimized.value = false
-  }
-
   if (!progressToastMinimized.value || progressToastBounds === null) {
-    progressToastBounds = [...element.children].map(slot => slot.getBoundingClientRect())
+    progressToastBounds = [...progressToastStack.value.children].map(slot => slot.getBoundingClientRect())
   }
 
   const distance = Math.min(...progressToastBounds.map(bounds => {
@@ -553,9 +525,6 @@ function open(event) {
   }
   time ||= 3000
 
-  /** @type {number | string | null} */
-  let toastId = null
-
   /** @type {ToastState} */
   const state = reactive({
     message: typeof message === 'function' ? message({ elapsedMs: 0, remainingMs: time }) : message,
@@ -564,11 +533,7 @@ function open(event) {
     buttons: buttons ?? [],
     verticalButtons: verticalButtons ?? false,
     dismissible: dismissible ?? true,
-    dismiss: () => {
-      if (toastId !== null) {
-        sonner.dismiss(toastId)
-      }
-    },
+    dismiss: () => sonner.dismiss(id),
     image: image ?? null,
     avatar: avatar ?? false,
     icon: icon ?? null,
@@ -587,7 +552,6 @@ function open(event) {
     onDismiss: forgetToast,
     onAutoClose: forgetToast
   })
-  toastId = id
   if (event.detail.onClose) closeListeners.set(id, event.detail.onClose)
 
   if (typeof message === 'function') {

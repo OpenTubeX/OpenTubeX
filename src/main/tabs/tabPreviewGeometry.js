@@ -22,16 +22,7 @@
  * @returns {TabPreviewContentBounds}
  */
 export function measureTabPreviewContentBounds(window, document) {
-  const viewportWidth = Math.max(
-    window.visualViewport?.width || 0,
-    window.innerWidth || 0,
-    document.documentElement?.clientWidth || 0
-  )
-  const viewportHeight = Math.max(
-    window.visualViewport?.height || 0,
-    window.innerHeight || 0,
-    document.documentElement?.clientHeight || 0
-  )
+  const { innerWidth: viewportWidth, innerHeight: viewportHeight } = window
   const clampX = value => Math.min(viewportWidth, Math.max(0, value))
   const clampY = value => Math.min(viewportHeight, Math.max(0, value))
 
@@ -127,9 +118,7 @@ export function getTabPreviewTargetSize({ width, height }, contentBounds) {
  * @returns {import('electron').NativeImage | null}
  */
 export function cropTabPreviewToContent(image, contentBounds) {
-  const { contentTop = 0, contentLeft = 0, viewportWidth, viewportHeight } = contentBounds
-  const contentRight = contentBounds.contentRight ?? viewportWidth
-  const contentBottom = contentBounds.contentBottom ?? viewportHeight
+  const { contentTop, contentLeft, contentRight, contentBottom, viewportWidth, viewportHeight } = contentBounds
 
   if (
     contentTop <= 0 &&

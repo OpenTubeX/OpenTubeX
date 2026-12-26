@@ -29,7 +29,6 @@
   background-color: var(--secondary-card-bg-color);
   border-radius: var(--shape-corner-extra-small);
   color: var(--primary-text-color);
-  margin-inline-end: 0;
   display: flex;
   gap: 4px;
   padding-block: 2px;

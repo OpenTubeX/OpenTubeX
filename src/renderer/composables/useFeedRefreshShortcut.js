@@ -2,7 +2,7 @@ import { onActivated, onBeforeUnmount, onDeactivated, onMounted } from 'vue'
 
 import store from '../store/index'
 import { KeyboardShortcuts } from '../../constants'
-import { matchesKeyboardShortcut } from '../helpers/keyboardShortcuts'
+import { isTypingTarget, matchesKeyboardShortcut } from '../helpers/keyboardShortcuts'
 import { useTabContext } from '../tabs/TabContext'
 
 /**
@@ -25,9 +25,7 @@ export function useFeedRefreshShortcut(canRefresh, refresh) {
       return
     }
     const target = event.target
-    if (target instanceof HTMLElement && (
-      target.matches('input, textarea, select') || target.isContentEditable
-    )) {
+    if (isTypingTarget(target) || target instanceof HTMLSelectElement) {
       return
     }
     // Avoid handling events due to user holding a key (not released)

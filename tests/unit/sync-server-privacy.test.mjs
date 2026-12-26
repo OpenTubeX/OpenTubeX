@@ -3,7 +3,6 @@ import test from 'node:test'
 
 import {
   createEmptySyncDocument,
-  decryptLegacySyncDocument,
   decryptSyncDocument,
   EncryptedSyncAdapter,
   encryptSyncChange,
@@ -13,7 +12,6 @@ import {
   preparePrivacyKey,
   readSyncCollection,
   SYNC_EVENT_CONTEXT,
-  SYNC_LEGACY_DOCUMENT_CONTEXT,
   syncCollectionContext,
 } from '../../src/renderer/helpers/sync-server-privacy.js'
 import { applyRemoteHistoryChanges } from '../../src/renderer/helpers/sync-history-merge.js'
@@ -24,33 +22,7 @@ import {
 } from '../../src/renderer/helpers/sync-server-recovery-phrase.js'
 import { SYNC_RECOVERY_PHRASE_TYPO_MESSAGE } from '../../src/renderer/helpers/sync-server-errors.js'
 
-import { encryptLegacyDocument } from '../helpers/encrypt-legacy-sync-document.mjs'
 import * as released from '../helpers/released-sync-privacy-crypto.mjs'
-
-test('decrypts the original single-document encrypted sync format', async () => {
-  const passphrase = 'legacy-privacy-passphrase'
-  const privacy = await preparePrivacyKey(null, passphrase)
-  const document = {
-    version: 1,
-    subscriptions: [{ id: 'UC-test' }],
-    playlists: [],
-    history: [],
-    playbackSpeeds: [],
-    subscriptionGroups: [],
-    playlistBookmarks: [],
-  }
-  const payload = await encryptLegacyDocument(document, privacy)
-
-  assert.deepEqual(
-    await decryptLegacySyncDocument(payload, privacy.key),
-    document
-  )
-  await assert.doesNotReject(() => preparePrivacyKey(payload, passphrase, SYNC_LEGACY_DOCUMENT_CONTEXT))
-  await assert.rejects(
-    () => decryptSyncDocument(payload, privacy.key, syncCollectionContext('subscriptions')),
-    /corrupted sync data/
-  )
-})
 
 const SUBSCRIPTIONS = syncCollectionContext('subscriptions')
 

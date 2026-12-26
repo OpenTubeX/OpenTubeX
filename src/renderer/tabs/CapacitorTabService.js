@@ -175,6 +175,10 @@ export class CapacitorTabService {
       tab.isLoading = false
     }
     tab.isIncognito = incognito
+    return await this.insertTab(tab, makeActive)
+  }
+
+  async insertTab(tab, makeActive) {
     const previous = this.currentSession()
     const session = addCapacitorTab(previous, tab, makeActive, this.store.getters.getNewTabPosition ?? 'afterCurrentInOrder')
     if (!makeActive) {
@@ -205,13 +209,7 @@ export class CapacitorTabService {
     const tab = createCapacitorTab(source.route)
     tab.title = source.contentTitle || source.title || source.route.fullPath
     tab.isIncognito = source.isIncognito === true
-    const previous = this.currentSession()
-    const session = addCapacitorTab(previous, tab, makeActive, this.store.getters.getNewTabPosition ?? 'afterCurrentInOrder')
-    if (!makeActive) {
-      this.commitSession(session)
-      return tab.id
-    }
-    return await this.commitAndPresent(previous, session) ? tab.id : null
+    return await this.insertTab(tab, makeActive)
   }
 
   async closeTab(tabId) {
@@ -230,14 +228,9 @@ export class CapacitorTabService {
     }
 
     const landingRoute = this.router.resolve(`/${this.store.getters.getLandingPage}`)
-    let session = closeCapacitorTab(previous, tabId, landingRoute)
-    const needsPresentation = session.activeTabId === tabId
-    if (needsPresentation) {
-      session = loadCapacitorTab(session, session.activeTabId)
-    }
-    if (needsPresentation) {
-      return await this.commitAndPresent(previous, session)
-    }
+    const session = closeCapacitorTab(previous, tabId, landingRoute)
+    // The last tab stays, with the landing page
+    if (session.activeTabId === tabId) return await this.commitAndPresent(previous, session)
 
     this.commitSession(session)
     return true
@@ -418,7 +411,7 @@ export class CapacitorTabService {
   async unloadTab(tabId) {
     let session = this.currentSession()
     const tab = session.tabs.find(candidate => candidate.id === tabId)
-    if (!tab || tab.loadState === 'unloaded' || tab.loadState === 'unloading') return false
+    if (!tab || tab.loadState === 'unloaded') return false
 
     if (this.store.getters.getPresentedTabId === tabId && session.activeTabId !== tabId) {
       return false
@@ -454,15 +447,9 @@ export class CapacitorTabService {
       findReplacementTabId(tabs, tabId, focus, this.activationHistory, { excludedTabIds })
   }
 
-  markTabMounted(tabId, mountRevision) {
+  settleTabMount(tabId, mountRevision, succeeded) {
     const previous = this.currentSession()
-    const session = completeCapacitorTabMount(previous, tabId, mountRevision)
-    if (session !== previous) this.commitMountResult(session)
-  }
-
-  markTabMountFailed(tabId, mountRevision) {
-    const previous = this.currentSession()
-    const session = completeCapacitorTabMount(previous, tabId, mountRevision, false)
+    const session = completeCapacitorTabMount(previous, tabId, mountRevision, succeeded)
     if (session !== previous) this.commitMountResult(session)
   }
 
@@ -776,7 +763,7 @@ function findReplacementTabId(tabs, tabId, focus = 'lastActiveTab', activationHi
   const tabIndex = tabs.findIndex(tab => tab.id === tabId)
   if (tabIndex === -1) return null
 
-  const isSelectable = tab => tab != null && tab.id !== tabId && tab.loadState !== 'unloading' &&
+  const isSelectable = tab => tab != null && tab.id !== tabId &&
     excludedTabIds?.has(tab.id) !== true && (!skipUnloaded || tab.loadState !== 'unloaded')
   const previousTabs = tabs.slice(0, tabIndex).reverse()
   const nextTabs = tabs.slice(tabIndex + 1)

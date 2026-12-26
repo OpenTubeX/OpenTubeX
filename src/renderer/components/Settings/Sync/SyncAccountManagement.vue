@@ -1,12 +1,12 @@
 <template>
   <section
-    class="accountManagement settingsCard"
+    class="accountManagement syncCard settingsCard"
     :aria-labelledby="headingId"
   >
     <div class="managementHeader">
-      <div class="managementTitle">
+      <div class="syncCardTitle">
         <span
-          class="managementIcon"
+          class="syncCardIcon"
           aria-hidden="true"
         >
           <FtIcon :icon="['fas', 'devices']" />
@@ -40,7 +40,7 @@
     </p>
     <ul
       v-else
-      class="sessionList"
+      class="syncCardList"
     >
       <li
         v-for="session in sessions"
@@ -245,9 +245,9 @@ import {
   encryptSyncServerDeviceInfo,
   getCurrentSyncServerSystemInfo,
   isValidSyncServerDeviceId,
-  isValidSyncServerDeviceName,
   orderSyncServerAccountSessions,
 } from '../../../helpers/sync-server-sessions'
+import { isValidSyncServerDeviceName } from '../../../helpers/sync-server-protocol'
 import { getRelativeTimeFromDate, showToast } from '../../../helpers/utils'
 import store from '../../../store/index'
 
@@ -562,4 +562,5 @@ defineExpose({ loadSessions })
 onMounted(loadSessions)
 </script>
 
+<style scoped src="./syncCard.css" />
 <style scoped src="./SyncAccountManagement.css" />

@@ -488,7 +488,7 @@
 import FtRetryImage from '../../components/FtRetryImage.vue'
 import { FtIcon } from '@opentubex/icons'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, shallowRef, watch, useTemplateRef, TransitionGroup } from 'vue'
-import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
 import FtCheckboxList from '../../components/FtCheckboxList/FtCheckboxList.vue'
@@ -524,11 +524,12 @@ import {
   getFollowedChannels,
   PlatformChannelInputError,
   platformFeed,
-  platformFeedCacheLoaded,
+  loadPlatformFeedCache,
   platformFeedFailedChannels
 } from '../../helpers/platformFeed'
 import { enabledPlatforms, findEnabledPlatformChannel } from '../../helpers/enabledPlatforms'
-import { rssFeedCacheLoaded, rssFeedErrors, rssFeedItems } from '../../helpers/rssFeeds'
+import { isPlainLeftClick } from '../../helpers/externalMediaPlayer'
+import { loadRssFeedCache, rssFeedErrors, rssFeedItems } from '../../helpers/rssFeeds'
 import { followRssFeed, removeRssFeeds } from '../../helpers/rssFeedActions'
 import { getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
@@ -554,29 +555,14 @@ const { isTabPresented } = useTabContext()
 const router = useRouter()
 
 /**
- * Converts a route location into a hash href without instantiating a Vue
+ * Converts a channel entry's route into a hash href without instantiating a Vue
  * RouterLink component and route-table lookup for every channel card.
- * @param {string | { path?: string, query?: Record<string, unknown> } | null} routeLocation
+ * @param {string | { path: string, query: Record<string, string> }} routeLocation
  */
 function routeToHashHref(routeLocation) {
-  if (!routeLocation) return null
-  if (typeof routeLocation === 'string') return `#${routeLocation}`
-  const path = routeLocation.path ?? ''
-  const query = routeLocation.query
-  if (!query) return `#${path}`
-  const params = new URLSearchParams()
-  for (const [key, value] of Object.entries(query)) {
-    if (value == null) continue
-    if (Array.isArray(value)) {
-      for (const item of value) {
-        if (item != null) params.append(key, String(item))
-      }
-    } else {
-      params.set(key, String(value))
-    }
-  }
-  const qs = params.toString()
-  return qs ? `#${path}?${qs}` : `#${path}`
+  return typeof routeLocation === 'string'
+    ? `#${routeLocation}`
+    : `#${routeLocation.path}?${new URLSearchParams(routeLocation.query)}`
 }
 
 /**
@@ -584,16 +570,7 @@ function routeToHashHref(routeLocation) {
  * @param {import('vue-router').RouteLocationRaw} routeLocation
  */
 function navigateChannelEntry(event, routeLocation) {
-  if (
-    event.defaultPrevented ||
-    event.button !== 0 ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.shiftKey ||
-    event.altKey
-  ) {
-    return
-  }
+  if (event.defaultPrevented || !isPlainLeftClick(event)) return
   event.preventDefault()
   router.push(routeLocation)
 }
@@ -821,25 +798,12 @@ function sortByActivityColumn() {
 
 const VIEW_STORAGE_KEY = 'channelsView'
 
-function readListView() {
-  // Blocked site storage throws, which must not break the page
-  try {
-    return localStorage.getItem(VIEW_STORAGE_KEY) === 'list'
-  } catch {
-    return false
-  }
-}
-
 /** The list shows the channels in rows with their groups and activity, and lets several be changed together */
-const isListView = ref(readListView())
+const isListView = ref(localStorage.getItem(VIEW_STORAGE_KEY) === 'list')
 
 function toggleListView() {
   isListView.value = !isListView.value
-  try {
-    localStorage.setItem(VIEW_STORAGE_KEY, isListView.value ? 'list' : 'grid')
-  } catch (error) {
-    console.error('Failed to save the channel view', error)
-  }
+  localStorage.setItem(VIEW_STORAGE_KEY, isListView.value ? 'list' : 'grid')
 }
 
 /**
@@ -927,8 +891,8 @@ async function reloadLastUploads() {
   const [youtube] = await Promise.all([
     loadYouTubeLastUploads(lastUploadChannelIds.value),
     // Startup reads the cached items of other platforms and of the feeds only when needed
-    platformFeedCacheLoaded.then(() => {}, () => {}),
-    rssFeedsEnabled.value ? rssFeedCacheLoaded.then(() => {}, () => {}) : null,
+    loadPlatformFeedCache().then(() => {}, () => {}),
+    rssFeedsEnabled.value ? loadRssFeedCache().then(() => {}, () => {}) : null,
   ])
   if (request === lastUploadsRequest) {
     statusNow.value = Date.now()
@@ -1784,12 +1748,6 @@ async function saveStateInRouter(query) {
     name: 'subscribedChannels',
     query: query === '' ? otherQuery : { ...otherQuery, searchQueryText: query },
     state: { preserveScroll: true },
-  }).catch(failure => {
-    if (isNavigationFailure(failure, NavigationFailureType.duplicated)) {
-      return
-    }
-
-    throw failure
   })
 }
 
