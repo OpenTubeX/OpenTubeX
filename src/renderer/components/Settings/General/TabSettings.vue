@@ -337,7 +337,7 @@ function tabWidthFromSlider(value) {
  * @param {number} value
  */
 function previewFixedTabWidth(value) {
-  store.commit('setFixedTabWidth', tabWidthFromSlider(value))
+  store.dispatch('previewSetting', { settingId: 'fixedTabWidth', value: tabWidthFromSlider(value) })
 }
 
 /**
@@ -353,7 +353,7 @@ const verticalTabHeight = useSetting('verticalTabHeight')
  * @param {number} value
  */
 function previewVerticalTabHeight(value) {
-  store.commit('setVerticalTabHeight', value)
+  store.dispatch('previewSetting', { settingId: 'verticalTabHeight', value })
 }
 </script>
 

@@ -1051,8 +1051,8 @@ function updateProxy(value) {
   })
 }
 
-function previewThumbnailSize(value, settingKey) {
-  store.commit(settingKey === 'playlistThumbnailSize' ? 'setPlaylistThumbnailSize' : 'setThumbnailSize', value)
+function previewThumbnailSize(value, settingId) {
+  store.dispatch('previewSetting', { settingId, value })
 }
 
 function updateThumbnailSize(value, settingKey) {

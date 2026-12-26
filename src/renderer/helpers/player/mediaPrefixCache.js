@@ -106,21 +106,6 @@ function adoptUpcomingPrefetch(videoId) {
   activeUpcomingPrefetch = null
 }
 
-/** @type {any} */
-let cachedSabrHttpPlugin = null
-
-/**
- * Lazily loads the Capacitor SabrHttp plugin on iOS without pulling Capacitor
- * into Electron or unit-test environments that do not need it.
- */
-async function getIosSabrPlugin() {
-  if (!process.env.IS_IOS) return null
-  if (cachedSabrHttpPlugin) return cachedSabrHttpPlugin
-  const { registerPluginOnce } = await import('../capacitorPlugins.js')
-  cachedSabrHttpPlugin = registerPluginOnce('SabrHttp')
-  return cachedSabrHttpPlugin
-}
-
 /**
  * Extracts a stable byte-identity key for a googlevideo `/videoplayback` URL.
  * Two URLs with the same `(id, itag, lmt, clen)` serve identical bytes even
@@ -563,7 +548,10 @@ function startRangeFetch(entry, baseUrl, start, end, controller) {
 
       try {
         if (process.env.IS_IOS) {
-          iosPlugin = await getIosSabrPlugin()
+          // Loaded here, as only iOS needs Capacitor for this. An async function can't return
+          // the plugin: its proxy answers `then` too, so the promise would never settle.
+          const { registerPluginOnce } = await import('../capacitorPlugins.js')
+          iosPlugin = registerPluginOnce('SabrHttp')
           const prepared = await iosPlugin.prepare({
             url: requestUrl.href,
             method: 'GET',

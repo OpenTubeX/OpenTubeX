@@ -302,11 +302,11 @@ const { thumbnailSize: playlistThumbnailSize, maxThumbnailSize: maxPlaylistThumb
  * @param {number} value
  */
 function previewThumbnailSize(value) {
-  store.commit('setThumbnailSize', value)
+  store.dispatch('previewSetting', { settingId: 'thumbnailSize', value })
 }
 
 function previewPlaylistThumbnailSize(value) {
-  store.commit('setPlaylistThumbnailSize', value)
+  store.dispatch('previewSetting', { settingId: 'playlistThumbnailSize', value })
 }
 
 const THUMBNAIL_PREVIEW_MODE_VALUES = Object.keys(THUMBNAIL_PREVIEW_LABELS)

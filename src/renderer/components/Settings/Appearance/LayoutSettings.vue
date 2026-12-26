@@ -352,14 +352,14 @@ onUnmounted(() => {
  * @param {number} value
  */
 function previewUiRoundness(value) {
-  store.commit('setUiRoundness', value)
+  store.dispatch('previewSetting', { settingId: 'uiRoundness', value })
 }
 
 /**
  * @param {number} value
  */
 function previewScrollbarThumbWidth(value) {
-  store.commit('setScrollbarThumbWidth', value)
+  store.dispatch('previewSetting', { settingId: 'scrollbarThumbWidth', value })
 }
 
 /**

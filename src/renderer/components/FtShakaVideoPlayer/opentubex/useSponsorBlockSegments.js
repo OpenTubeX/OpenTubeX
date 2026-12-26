@@ -225,7 +225,6 @@ export function useSponsorBlockSegments({
     emitSponsorBlockInfoState,
     formatSponsorBlockToastCategories,
     getSponsorBlockToastColors,
-    hasSponsorBlockMusicOfftopicSegment,
     promptSponsorBlockSegments,
     refreshSponsorBlockContributionStats,
     removePromptSponsorBlockToast,
@@ -308,7 +307,6 @@ export function useSponsorBlockSegments({
         return SPONSORBLOCK_PLAYBACK_ACTION_TYPES.includes(segment.actionType) && sponsorSkips.value.seekBar.includes(segment.category)
       })
       sponsorBlockAverageVideoDuration = averageDuration
-      hasSponsorBlockMusicOfftopicSegment.value = segments.some(segment => segment.category === 'music_offtopic')
     } else if (refetchWhenNotFound) {
       scheduleSponsorBlockNotFoundRefetch()
     }
