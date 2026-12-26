@@ -18,7 +18,13 @@ export {
  */
 export const likelyTextLanguageKey = Symbol('likely-text-language')
 
+// The detector's dictionary takes over 20 MiB, and a page of comments is
+// checked once, so it stops between uses.
+const LANGUAGE_DETECTOR_IDLE_MS = 30_000
+
 let languageDetectorWorker
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let languageDetectorIdleTimer
 let nextLanguageDetectionId = 0
 const pendingLanguageDetections = new Map()
 
@@ -41,6 +47,10 @@ function getLanguageDetectorWorker() {
     } else {
       pending.resolve(data.available === true)
     }
+    if (pendingLanguageDetections.size === 0) {
+      clearTimeout(languageDetectorIdleTimer)
+      languageDetectorIdleTimer = setTimeout(terminateCommentTranslationLanguageDetector, LANGUAGE_DETECTOR_IDLE_MS)
+    }
   })
   languageDetectorWorker.addEventListener('error', (event) => {
     const error = new Error(event.message || 'Comment language detection worker failed')
@@ -59,6 +69,7 @@ function getLanguageDetectorWorker() {
  * Stop language detection and release the worker that owns the eld library.
  */
 export function terminateCommentTranslationLanguageDetector() {
+  clearTimeout(languageDetectorIdleTimer)
   languageDetectorWorker?.terminate()
   languageDetectorWorker = undefined
 
@@ -117,6 +128,7 @@ export async function detectTextLanguage(text, likelyLanguage) {
 function detectInWorker(message) {
   const id = ++nextLanguageDetectionId
   const worker = getLanguageDetectorWorker()
+  clearTimeout(languageDetectorIdleTimer)
   return new Promise((resolve, reject) => {
     pendingLanguageDetections.set(id, { resolve, reject })
     try {

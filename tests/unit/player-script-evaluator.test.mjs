@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
-import test from 'node:test'
+import test, { mock } from 'node:test'
 import { setImmediate as nextTurn } from 'node:timers/promises'
 
 import { PlayerScriptEvaluator } from '../../src/renderer/helpers/api/player-script-evaluator.js'
+
+mock.timers.enable({ apis: ['setTimeout'] })
 
 class FakeWorker extends EventTarget {
   requests = []
@@ -28,8 +30,7 @@ test('matches concurrent requests and rejects errors without losing other replie
 })
 
 for (const event of ['error', 'messageerror', 'timeout']) {
-  test(`recovers after worker ${event} and rejects all pending requests`, async t => {
-    t.mock.timers.enable({ apis: ['setTimeout'] })
+  test(`recovers after worker ${event} and rejects all pending requests`, async () => {
     const workers = []
     const evaluator = new PlayerScriptEvaluator(() => {
       const worker = new FakeWorker()
@@ -38,7 +39,7 @@ for (const event of ['error', 'messageerror', 'timeout']) {
     })
     const first = assert.rejects(evaluator.evaluate('one'))
     const second = assert.rejects(evaluator.evaluate('two'))
-    if (event === 'timeout') t.mock.timers.tick(30_000)
+    if (event === 'timeout') mock.timers.tick(30_000)
     else workers[0].dispatchEvent(new Event(event))
     await Promise.all([first, second])
     assert.equal(workers[0].terminated, true)
@@ -49,6 +50,29 @@ for (const event of ['error', 'messageerror', 'timeout']) {
     assert.equal(await next, 'recovered')
   })
 }
+
+test('stops an idle worker, but not one that a video is about to use', async () => {
+  const workers = []
+  const evaluator = new PlayerScriptEvaluator(() => {
+    const worker = new FakeWorker()
+    workers.push(worker)
+    return worker
+  })
+  const answer = worker => worker.reply({ id: worker.requests.at(-1).id, result: 0 })
+  evaluator.prewarm()
+  answer(workers[0])
+  mock.timers.tick(29_000)
+  evaluator.prewarm()
+  mock.timers.tick(2_000)
+  answer(workers[0])
+  assert.equal(workers[0].terminated, false)
+
+  mock.timers.tick(30_000)
+  assert.equal(workers[0].terminated, true)
+  const next = evaluator.evaluate('next')
+  answer(workers[1])
+  assert.equal(await next, 0)
+})
 
 test('rejects oversized player source before copying it to a worker', async () => {
   const worker = new FakeWorker()

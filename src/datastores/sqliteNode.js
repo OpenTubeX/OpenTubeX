@@ -22,6 +22,11 @@ const BACKGROUND_CACHE_DATABASES = new Set([
   'feed-cache',
 ])
 
+// An idle worker keeps about 6 MiB. Nobody waits for the background caches, so
+// their worker stops between uses. The interactive one stays, as starting it
+// again would delay the next click.
+const BACKGROUND_IDLE_MS = 30_000
+
 /**
  * Runs desktop databases off the main process in dedicated worker threads
  * (interactive vs. background caches), so slow disk syncs or heavy refreshes
@@ -35,6 +40,7 @@ export function createWorkerDrivers(workerPath) {
   let nextId = 0
 
   function start(lane) {
+    /** @type {{ worker: Worker, pending: Map<number, any>, idleTimer?: NodeJS.Timeout, stopped?: Promise<void> }} */
     const instance = { worker: new Worker(workerPath), pending: new Map() }
     // A failed worker only fails its own requests, even when its exit event
     // arrives after a replacement started.
@@ -48,6 +54,13 @@ export function createWorkerDrivers(workerPath) {
       instance.pending.delete(id)
       if (error === undefined) request.resolve(result)
       else request.reject(Object.assign(new Error(error.message), { code: error.code }))
+      if (lane === 'background' && instance.pending.size === 0) {
+        clearTimeout(instance.idleTimer)
+        instance.idleTimer = setTimeout(() => {
+          instance.stopped = new Promise(resolve => instance.worker.once('exit', () => resolve()))
+          instance.worker.postMessage({ method: 'stop' })
+        }, BACKGROUND_IDLE_MS).unref()
+      }
     })
     instance.worker.on('error', fail)
     instance.worker.on('exit', code => fail(new Error(`Library worker exited with code ${code}`)))
@@ -59,6 +72,9 @@ export function createWorkerDrivers(workerPath) {
 
   function call(lane, message) {
     let instance = workers.get(lane)
+    // The next worker opens the databases once this one has closed them
+    if (instance?.stopped) return instance.stopped.then(() => call(lane, message))
+    clearTimeout(instance?.idleTimer)
     if (!instance) {
       instance = start(lane)
       workers.set(lane, instance)

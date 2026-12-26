@@ -31,7 +31,12 @@ function getMinimizers({ cssTargets, json = false } = {}) {
   return [
     new rspack.SwcJsMinimizerRspackPlugin({
       extractComments: true,
-      minimizerOptions: { compress: { passes: 2 } }
+      minimizerOptions: {
+        compress: { passes: 2 },
+        // A single character outside Latin-1 makes an engine keep the whole
+        // file's source as UTF-16, which doubles its memory.
+        format: { asciiOnly: true }
+      }
     }),
     ...(cssTargets
       ? [new rspack.LightningCssMinimizerRspackPlugin({ minimizerOptions: { targets: cssTargets } })]

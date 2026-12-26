@@ -21,6 +21,23 @@ const GAMEPAD_BUTTON_INDEX = Object.freeze({
 
 test.use({ seed: { settings: PLAYER_SEED } })
 
+/** Tells the open windows whether the system has a gamepad, as the main process does on Linux. */
+function setGamepadConnected(app, connected) {
+  return app.electronApp.evaluate(({ BrowserWindow }, connected) => {
+    for (const window of BrowserWindow.getAllWindows()) window.webContents.send('gamepad-connected-changed', connected)
+  }, connected)
+}
+
+// On Linux, the app looks for gamepads only while the system has one. Windows
+// that asked before this runs get the message, and the others ask afterwards.
+test.beforeEach(async ({ app }) => {
+  await app.electronApp.evaluate(({ ipcMain }) => {
+    ipcMain.removeHandler('get-gamepad-connected')
+    ipcMain.handle('get-gamepad-connected', () => true)
+  })
+  await setGamepadConnected(app, true)
+})
+
 test('only shows focus feedback during keyboard or gamepad navigation', async ({ page }) => {
   const searchInput = page.locator('.topNav .searchInput input.ft-input')
   await expect(searchInput).not.toBeFocused()
@@ -441,6 +458,30 @@ test('plays, seeks and reaches the controls from the video', async ({ app, page 
   const start = await time()
   await pressGamepadButton(page, 'right')
   await expect.poll(time).toBeGreaterThan(start + 1)
+
+  // The repeats of a held seek wait for the release, which unplugging the
+  // gamepad must send too.
+  const holdStart = await time()
+  const holdRight = held => page.evaluate(({ index, held }) => {
+    window.__e2eGamepad.buttons[index].pressed = held
+  }, { index: GAMEPAD_BUTTON_INDEX.right, held })
+  await container.evaluate(element => {
+    let repeats = 0
+    element.addEventListener('opentubex:gamepad-action', event => {
+      if (event.detail.repeat && ++repeats === 2) element.dataset.e2eGamepadRepeats = '2'
+    })
+  })
+  await holdRight(true)
+  await expect.poll(time).toBeGreaterThan(holdStart + 1)
+  const heldFrom = await time()
+  await expect(container).toHaveAttribute('data-e2e-gamepad-repeats', '2')
+  await setGamepadConnected(app, false)
+  await expect.poll(time).toBeGreaterThan(heldFrom + 1)
+  await holdRight(false)
+  await setGamepadConnected(app, true)
+  // Keeps the short demo from ending before the checks below
+  await video.evaluate((element, position) => { element.currentTime = position }, start)
+
   await pressGamepadButton(page, 'primary')
   await expect.poll(() => video.evaluate(element => element.paused)).toBe(false)
 
