@@ -1435,6 +1435,7 @@ const SHARED_LIST_SETTINGS = [
   'timestampNotes', 'followedRssFeeds', 'followedChannels', 'odyseeAccount', 'twitchAutoplayLiveChannels',
   'channelsHidden', 'videosHidden', 'forbiddenTitles', 'sponsorBlockChannelWhitelist',
   'channelPlaybackSpeeds', 'channelVideoQualities', 'channelAudioTracks', 'channelSubtitlesStates', 'channelVolumes',
+  'channelVolumeBoosts',
 ]
 
 const updateOptimisticSetting = createOptimisticSettingUpdater()

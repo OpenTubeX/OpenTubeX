@@ -7,7 +7,7 @@ const preferenceApi = await loadModule('src/renderer/helpers/channel-preferences
 test('removes each channel override, including false and zero, while preserving other channels', async () => {
   for (const [index, { type, valuesKey }] of preferenceApi.CHANNEL_PREFERENCE_TYPES.entries()) {
     const suffix = valuesKey[0].toUpperCase() + valuesKey.slice(1)
-    const saved = JSON.stringify({ current: [1.5, '720', 'original', false, 0][index], other: 1 })
+    const saved = JSON.stringify({ current: [1.5, '720', 'original', false, 0, 1.5][index], other: 1 })
     const calls = []
     const store = {
       getters: { [`get${suffix}`]: saved },

@@ -594,6 +594,7 @@ export default defineComponent({
         currentAudioTrack: this.currentAudioTrack,
         currentSubtitlesState: this.currentSubtitlesState,
         currentVolume: this.currentVolume,
+        currentVolumeBoost: this.currentVolumeBoost,
         sponsorBlockAvailable: this.useSponsorBlock,
         transcriptOpen: this.phonePanelsEnabled ? this.mobilePanel === 'transcript' : this.showTranscript,
         transcriptAvailable: this.transcriptAvailable,

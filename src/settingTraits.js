@@ -280,6 +280,7 @@ export const SETTING_TRAITS = Object.freeze({
   channelAudioTracks: { sharedOnly: true },
   channelSubtitlesStates: { sharedOnly: true },
   channelVolumes: { sharedOnly: true, deviceLocal: true },
+  channelVolumeBoosts: { sharedOnly: true },
 
   // The settings below describe one physical device, or behave differently by
   // platform, so each device keeps its own value. Each profile can still

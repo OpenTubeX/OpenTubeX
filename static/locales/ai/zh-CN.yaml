@@ -1356,6 +1356,7 @@ Settings:
     Auto Save Audio Track: 自动保存音轨更改
     Auto Save Subtitles State: 自动保存字幕开关状态更改
     Auto Save Volume: 自动保存音量更改
+    Auto Save Volume Boost: 自动保存音量增强更改
     Manage Saved Channels: 管理已保存的频道（{channelCount}）
     Saved Channels: 已保存的频道设置
     Enable Saved Channel Settings Sync: 同步已保存的频道设置
@@ -2483,7 +2484,9 @@ Video:
   Save Channel Subtitles State: 保存频道字幕状态
   Channel Subtitles State Saved: 频道字幕状态已保存
   Save Channel Volume: 保存频道音量
+  Save Channel Volume Boost: 保存频道音量增强
   Channel Volume Saved: 频道音量已保存
+  Channel Volume Boost Saved: 频道音量增强已保存
   Save Channel Setting: 正在保存频道设置…
   Channel Setting Already Set: '{setting} 已设置为 {value}'
   Video has been saved to {playlistName}: 视频已保存到 {playlistName}

@@ -1359,6 +1359,7 @@ Settings:
     Auto Save Audio Track: Vista breytingar á hljóðrás sjálfkrafa
     Auto Save Subtitles State: Vista breytingar á stöðu skjátexta sjálfkrafa
     Auto Save Volume: Vista breytingar á hljóðstyrk sjálfkrafa
+    Auto Save Volume Boost: Vista breytingar á hljóðstyrksaukningu sjálfkrafa
     Manage Saved Channels: Stjórna vistuðum rásum ({channelCount})
     Saved Channels: Vistaðar rásarstillingar
     Enable Saved Channel Settings Sync: Samstilla vistaðar rásarstillingar
@@ -2490,7 +2491,9 @@ Video:
   Save Channel Subtitles State: Vista stöðu skjátexta fyrir rás
   Channel Subtitles State Saved: Staða skjátexta fyrir rás vistuð
   Save Channel Volume: Vista hljóðstyrk rásar
+  Save Channel Volume Boost: Vista hljóðstyrksaukningu rásar
   Channel Volume Saved: Hljóðstyrkur rásar vistaður
+  Channel Volume Boost Saved: Hljóðstyrksaukning rásar vistuð
   Save Channel Setting: Vista stillingu rásar…
   Channel Setting Already Set: '{setting} er þegar stillt á {value}'
   Video has been saved to {playlistName}: Myndbandið hefur verið vistað á spilunarlistann {playlistName}

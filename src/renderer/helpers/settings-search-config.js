@@ -752,7 +752,8 @@ export const SETTINGS_SEARCH_SETTING_KEYS = {
     'Settings.Channel Settings.Auto Save Video Quality': 'autoUpdateChannelVideoQualities',
     'Settings.Channel Settings.Auto Save Audio Track': 'autoUpdateChannelAudioTracks',
     'Settings.Channel Settings.Auto Save Subtitles State': 'autoUpdateChannelSubtitlesStates',
-    'Settings.Channel Settings.Auto Save Volume': 'autoUpdateChannelVolumes'
+    'Settings.Channel Settings.Auto Save Volume': 'autoUpdateChannelVolumes',
+    'Settings.Channel Settings.Auto Save Volume Boost': 'autoUpdateChannelVolumeBoosts'
   }
 }
 
@@ -845,7 +846,8 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       'Auto Save Video Quality',
       'Auto Save Audio Track',
       'Auto Save Subtitles State',
-      'Auto Save Volume'
+      'Auto Save Volume',
+      'Auto Save Volume Boost'
     ]
   },
   download: {

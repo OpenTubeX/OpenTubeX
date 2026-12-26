@@ -1357,6 +1357,7 @@ Settings:
     Auto Save Audio Track: Tự động lưu thay đổi rãnh âm thanh
     Auto Save Subtitles State: Tự động lưu thay đổi trạng thái phụ đề
     Auto Save Volume: Tự động lưu thay đổi âm lượng
+    Auto Save Volume Boost: Tự động lưu thay đổi tăng âm lượng
     Manage Saved Channels: Quản lý kênh đã lưu ({channelCount})
     Saved Channels: Cài đặt kênh đã lưu
     Enable Saved Channel Settings Sync: Đồng bộ cài đặt kênh đã lưu
@@ -2495,7 +2496,9 @@ Video:
   Save Channel Subtitles State: Lưu trạng thái phụ đề cho kênh
   Channel Subtitles State Saved: Đã lưu trạng thái phụ đề cho kênh
   Save Channel Volume: Lưu âm lượng cho kênh
+  Save Channel Volume Boost: Lưu mức tăng âm lượng cho kênh
   Channel Volume Saved: Đã lưu âm lượng cho kênh
+  Channel Volume Boost Saved: Đã lưu mức tăng âm lượng cho kênh
   Save Channel Setting: Lưu cài đặt kênh…
   Channel Setting Already Set: '{setting} đã được đặt thành {value}'
   Video has been saved to {playlistName}: Đã lưu video vào {playlistName}

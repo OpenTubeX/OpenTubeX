@@ -1356,6 +1356,7 @@ Settings:
     Auto Save Audio Track: Hangsáv módosításainak automatikus mentése
     Auto Save Subtitles State: Feliratállapot módosításainak automatikus mentése
     Auto Save Volume: Hangerő módosításainak automatikus mentése
+    Auto Save Volume Boost: Hangerő-erősítés módosításainak automatikus mentése
     Manage Saved Channels: Mentett csatornák kezelése ({channelCount})
     Saved Channels: Mentett csatornabeállítások
     Enable Saved Channel Settings Sync: Mentett csatornabeállítások szinkronizálása
@@ -2483,7 +2484,9 @@ Video:
   Save Channel Subtitles State: Csatorna feliratállapotának mentése
   Channel Subtitles State Saved: A csatorna feliratállapota mentve
   Save Channel Volume: Csatorna hangerejének mentése
+  Save Channel Volume Boost: Csatorna hangerő-erősítésének mentése
   Channel Volume Saved: A csatorna hangereje mentve
+  Channel Volume Boost Saved: A csatorna hangerő-erősítése mentve
   Save Channel Setting: Csatornabeállítás mentése…
   Channel Setting Already Set: 'A(z) {setting} értéke már {value}'
   Video has been saved to {playlistName}: A videó mentve a(z) {playlistName} lejátszási listára

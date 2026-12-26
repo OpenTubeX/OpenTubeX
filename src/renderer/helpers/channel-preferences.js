@@ -11,7 +11,7 @@ const checkYoutubeChannelId = id => /^UC[\w-]{22}$/.test(id)
 const findChannelTagInfo = (id, backendOptions) =>
   import('./channels').then(module => module.findChannelTagInfo(id, backendOptions))
 
-/** @typedef {'playbackSpeed' | 'videoQuality' | 'audioTrack' | 'subtitlesState' | 'volume'} ChannelPreferenceType */
+/** @typedef {'playbackSpeed' | 'videoQuality' | 'audioTrack' | 'subtitlesState' | 'volume' | 'volumeBoost'} ChannelPreferenceType */
 
 /**
  * The settings that can be remembered per channel. They are keyed by YouTube
@@ -50,6 +50,11 @@ export const CHANNEL_PREFERENCE_TYPES = Object.freeze([
     type: 'volume',
     valuesKey: 'channelVolumes',
     autoUpdateKey: 'autoUpdateChannelVolumes'
+  },
+  {
+    type: 'volumeBoost',
+    valuesKey: 'channelVolumeBoosts',
+    autoUpdateKey: 'autoUpdateChannelVolumeBoosts'
   }
 ])
 
@@ -89,6 +94,17 @@ export function getSavedChannelPreference(store, channelKey, type) {
 }
 
 /**
+ * Whether the user's changes of a setting are saved for the channel right away.
+ * @param {import('vuex').Store} store
+ * @param {ChannelPreferenceType} type
+ * @returns {boolean}
+ */
+export function savesChannelPreferenceAutomatically(store, type) {
+  const { autoUpdateKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
+  return store.getters.getEnableChannelSettings && store.getters[getterName(autoUpdateKey)]
+}
+
+/**
  * Saves a setting the user changed for a channel, when that setting saves automatically.
  * @param {import('vuex').Store} store
  * @param {string} channelKey see `CHANNEL_PREFERENCE_TYPES`
@@ -96,8 +112,7 @@ export function getSavedChannelPreference(store, channelKey, type) {
  * @param {unknown} value
  */
 export function autoSaveChannelPreference(store, channelKey, type, value) {
-  const { autoUpdateKey } = CHANNEL_PREFERENCE_TYPES.find(preference => preference.type === type)
-  if (store.getters.getEnableChannelSettings && store.getters[getterName(autoUpdateKey)]) {
+  if (savesChannelPreferenceAutomatically(store, type)) {
     saveChannelPreference(store, channelKey, type, value)
   }
 }
@@ -144,7 +159,8 @@ const SAVED_TOASTS = Object.freeze({
   videoQuality: { message: t => t('Video.Channel Video Quality Saved'), icon: ['fas', 'film'] },
   audioTrack: { message: t => t('Video.Channel Audio Track Saved'), icon: ['fas', 'headphones'] },
   subtitlesState: { message: t => t('Video.Channel Subtitles State Saved'), icon: ['fas', 'closed-captioning'] },
-  volume: { message: t => t('Video.Channel Volume Saved'), icon: ['fas', 'volume-high'] }
+  volume: { message: t => t('Video.Channel Volume Saved'), icon: ['fas', 'volume-high'] },
+  volumeBoost: { message: t => t('Video.Channel Volume Boost Saved'), icon: ['fas', 'volume-high'] }
 })
 
 /**

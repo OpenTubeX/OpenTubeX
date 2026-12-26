@@ -1453,6 +1453,7 @@ Settings:
     Auto Save Audio Track: Lagra endringar i lydsporet automatisk
     Auto Save Subtitles State: Lagra endringar i undertekststatusen automatisk
     Auto Save Volume: Lagra endringar i lydstyrken automatisk
+    Auto Save Volume Boost: Lagra endringar i volumforsterking automatisk
     Manage Saved Channels: Handsam lagra kanalar ({channelCount})
     Saved Channels: Lagra kanalinnstillingar
     Enable Saved Channel Settings Sync: Synkroniser lagra kanalinnstillingar
@@ -2709,7 +2710,9 @@ Video:
   Save Channel Subtitles State: Lagre tekstingsstatus for kanalen
   Channel Subtitles State Saved: Tekstingsstatusen for kanalen er lagra
   Save Channel Volume: Lagre lydstyrke for kanalen
+  Save Channel Volume Boost: Lagre volumforsterking for kanalen
   Channel Volume Saved: Lydstyrken for kanalen er lagra
+  Channel Volume Boost Saved: Volumforsterkinga for kanalen er lagra
   Save Channel Setting: Lagrar kanalinnstillinga…
   Channel Setting Already Set: '{setting} er allereie sett til {value}'
   Video has been saved to {playlistName}: Videoen er lagra i {playlistName}

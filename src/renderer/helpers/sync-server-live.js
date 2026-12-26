@@ -52,6 +52,7 @@ export class SyncCollectionCache {
 
 const NOISY_ACTIVITY_SETTINGS = new Set([
   'channelPlaybackSpeeds', 'channelVolumes', 'channelSubtitlesStates', 'channelVideoQualities', 'channelAudioTracks',
+  'channelVolumeBoosts',
   'playlistReverseStates', 'sponsorBlockDraftSegmentsByVideoId',
 ])
 // A bounded batch stays below the server's encrypted-event size limit on large imports.

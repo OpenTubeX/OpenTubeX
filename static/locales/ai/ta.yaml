@@ -1382,6 +1382,7 @@ Settings:
     Auto Save Audio Track: ஆடியோ தட மாற்றங்களைத் தானாகச் சேமி
     Auto Save Subtitles State: துணைத்தலைப்பு நிலை மாற்றங்களைத் தானாகச் சேமி
     Auto Save Volume: ஒலியளவு மாற்றங்களைத் தானாகச் சேமி
+    Auto Save Volume Boost: ஒலியளவு அதிகரிப்பு மாற்றங்களைத் தானாகச் சேமி
     Manage Saved Channels: சேமித்த சேனல்களை நிர்வகி ({channelCount})
     Saved Channels: சேமித்த சேனல் அமைப்புகள்
     Enable Saved Channel Settings Sync: சேமித்த சேனல் அமைப்புகளை ஒத்திசை
@@ -2541,7 +2542,9 @@ Video:
   Save Channel Subtitles State: சேனல் துணைத்தலைப்பு நிலையைச் சேமி
   Channel Subtitles State Saved: சேனல் துணைத்தலைப்பு நிலை சேமிக்கப்பட்டது
   Save Channel Volume: சேனல் ஒலியளவைச் சேமி
+  Save Channel Volume Boost: சேனல் ஒலியளவு அதிகரிப்பைச் சேமி
   Channel Volume Saved: சேனல் ஒலியளவு சேமிக்கப்பட்டது
+  Channel Volume Boost Saved: சேனல் ஒலியளவு அதிகரிப்பு சேமிக்கப்பட்டது
   Save Channel Setting: சேனல் அமைப்பைச் சேமி…
   Channel Setting Already Set: '{setting} ஏற்கெனவே {value} என அமைக்கப்பட்டுள்ளது'
   Video has been saved to {playlistName}: காணொளி {playlistName}-இல் சேமிக்கப்பட்டது

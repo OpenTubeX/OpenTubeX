@@ -1227,6 +1227,7 @@ Settings:
     Auto Save Audio Track: Salvesta heliriba muudatused automaatselt
     Auto Save Subtitles State: Salvesta subtiitrite oleku muudatused automaatselt
     Auto Save Volume: Salvesta helitugevuse muudatused automaatselt
+    Auto Save Volume Boost: Salvesta helitugevuse võimenduse muudatused automaatselt
     Manage Saved Channels: Halda salvestatud kanaleid ({channelCount})
     Saved Channels: Salvestatud kanaliseaded
     Enable Saved Channel Settings Sync: Sünkrooni salvestatud kanaliseaded
@@ -2354,7 +2355,9 @@ Video:
   Save Channel Subtitles State: Salvesta kanali subtiitrite olek
   Channel Subtitles State Saved: Kanali subtiitrite olek salvestati
   Save Channel Volume: Salvesta kanali helitugevus
+  Save Channel Volume Boost: Salvesta kanali helitugevuse võimendus
   Channel Volume Saved: Kanali helitugevus salvestati
+  Channel Volume Boost Saved: Kanali helitugevuse võimendus salvestati
   Save Channel Setting: Kanali seade salvestatakse…
   Channel Setting Already Set: '{setting} väärtus on juba {value}'
   Video has been saved to {playlistName}: Video salvestati esitusloendisse {playlistName}

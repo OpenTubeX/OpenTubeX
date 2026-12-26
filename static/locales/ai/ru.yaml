@@ -1314,6 +1314,7 @@ Settings:
     Auto Save Audio Track: Автоматически сохранять изменения аудиодорожки
     Auto Save Subtitles State: Автоматически сохранять изменения состояния субтитров
     Auto Save Volume: Автоматически сохранять изменения громкости
+    Auto Save Volume Boost: Автоматически сохранять изменения усиления громкости
     Manage Saved Channels: Управление сохранёнными каналами ({channelCount})
     Saved Channels: Сохранённые настройки каналов
     Enable Saved Channel Settings Sync: Синхронизировать сохранённые настройки каналов
@@ -2449,7 +2450,9 @@ Video:
   Save Channel Subtitles State: Сохранить состояние субтитров для канала
   Channel Subtitles State Saved: Состояние субтитров для канала сохранено
   Save Channel Volume: Сохранить громкость для канала
+  Save Channel Volume Boost: Сохранить усиление громкости для канала
   Channel Volume Saved: Громкость для канала сохранена
+  Channel Volume Boost Saved: Усиление громкости для канала сохранено
   Save Channel Setting: Сохранить настройку канала…
   Channel Setting Already Set: 'Для параметра {setting} уже установлено значение {value}'
   Video has been saved to {playlistName}: Видео сохранено в плейлист {playlistName}

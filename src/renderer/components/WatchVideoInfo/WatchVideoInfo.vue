@@ -290,6 +290,7 @@
             :current-audio-track="currentAudioTrack"
             :current-subtitles-state="currentSubtitlesState"
             :current-volume="currentVolume"
+            :current-volume-boost="currentVolumeBoost"
             :types="channelPreferenceTypes"
             :dropdown-portal="channelSettingDropdownPortal"
             @save="setting => emit('save-channel-preference', setting)"
@@ -485,6 +486,11 @@ const props = defineProps({
     default: null
   },
   currentVolume: {
+    type: Number,
+    default: null
+  },
+  /** Null while the player offers no volume boost */
+  currentVolumeBoost: {
     type: Number,
     default: null
   },

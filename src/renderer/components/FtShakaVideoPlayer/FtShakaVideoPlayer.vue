@@ -1056,6 +1056,7 @@ const emit = defineEmits([
   'subtitles-state-user-set',
   'volume-updated',
   'volume-user-set',
+  'volume-boost-updated',
   'skip-to-next',
   'skip-to-prev',
   'player-reload-requested',

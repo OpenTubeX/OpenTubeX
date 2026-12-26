@@ -1584,6 +1584,7 @@ Settings:
     Auto Save Audio Track: Stoor oudiosnitveranderinge outomaties
     Auto Save Subtitles State: Stoor veranderinge aan onderskrifstatus outomaties
     Auto Save Volume: Stoor volumeveranderinge outomaties
+    Auto Save Volume Boost: Stoor veranderinge aan volumeversterking outomaties
     Manage Saved Channels: Bestuur gestoorde kanale ({channelCount})
     Saved Channels: Gestoorde kanaalinstellings
     Enable Saved Channel Settings Sync: Sinkroniseer gestoorde kanaalinstellings
@@ -2792,7 +2793,9 @@ Video:
   Save Channel Subtitles State: Stoor onderskrifstatus vir kanaal
   Channel Subtitles State Saved: Onderskrifstatus vir kanaal gestoor
   Save Channel Volume: Stoor volume vir kanaal
+  Save Channel Volume Boost: Stoor volumeversterking vir kanaal
   Channel Volume Saved: Volume vir kanaal gestoor
+  Channel Volume Boost Saved: Volumeversterking vir kanaal gestoor
   Save Channel Setting: Stoor kanaalinstelling…
   Channel Setting Already Set: '{setting} is reeds op {value} gestel'
   Video has been saved to {playlistName}: Video is in {playlistName} gestoor

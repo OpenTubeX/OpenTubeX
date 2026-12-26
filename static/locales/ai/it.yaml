@@ -1356,6 +1356,7 @@ Settings:
     Auto Save Audio Track: Salva automaticamente le modifiche alla traccia audio
     Auto Save Subtitles State: Salva automaticamente le modifiche allo stato dei sottotitoli
     Auto Save Volume: Salva automaticamente le modifiche al volume
+    Auto Save Volume Boost: Salva automaticamente le modifiche all'amplificazione del volume
     Manage Saved Channels: Gestisci canali salvati ({channelCount})
     Saved Channels: Impostazioni salvate dei canali
     Enable Saved Channel Settings Sync: Sincronizza impostazioni salvate dei canali
@@ -2483,7 +2484,9 @@ Video:
   Save Channel Subtitles State: Salva stato dei sottotitoli del canale
   Channel Subtitles State Saved: Stato dei sottotitoli del canale salvato
   Save Channel Volume: Salva volume del canale
+  Save Channel Volume Boost: Salva amplificazione del volume del canale
   Channel Volume Saved: Volume del canale salvato
+  Channel Volume Boost Saved: Amplificazione del volume del canale salvata
   Save Channel Setting: Salva impostazione del canale…
   Channel Setting Already Set: '{setting} è già impostata su {value}'
   Video has been saved to {playlistName}: Il video è stato salvato in {playlistName}

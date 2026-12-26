@@ -640,7 +640,8 @@ const VISIBILITY_RULES = {
       'Auto Save Audio Track',
       'Auto Save Subtitles State'
     ], ({ getters }) => getters.getEnableChannelSettings),
-    'Auto Save Volume': ({ mobilePlayer, getters }) => !mobilePlayer && getters.getEnableChannelSettings
+    'Auto Save Volume': ({ mobilePlayer, getters }) => !mobilePlayer && getters.getEnableChannelSettings,
+    'Auto Save Volume Boost': context => outsideIos(context) && context.getters.getEnableChannelSettings && context.getters.getShowVolumeBoostToggle
   },
   'digital-wellbeing': {
     'Silence Upload Notifications at Bedtime': context => onDesktopOrAndroid(context) && withNotifications(context)

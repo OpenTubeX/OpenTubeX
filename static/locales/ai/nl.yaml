@@ -1372,6 +1372,7 @@ Settings:
     Auto Save Audio Track: Wijzigingen in audiospoor automatisch opslaan
     Auto Save Subtitles State: Wijzigingen in ondertitelingsstatus automatisch opslaan
     Auto Save Volume: Wijzigingen in volume automatisch opslaan
+    Auto Save Volume Boost: Wijzigingen in volumeversterking automatisch opslaan
     Manage Saved Channels: Opgeslagen kanalen beheren ({channelCount})
     Saved Channels: Opgeslagen kanaalinstellingen
     Enable Saved Channel Settings Sync: Opgeslagen kanaalinstellingen synchroniseren
@@ -2531,7 +2532,9 @@ Video:
   Save Channel Subtitles State: Ondertitelingsstatus voor kanaal opslaan
   Channel Subtitles State Saved: Ondertitelingsstatus voor kanaal opgeslagen
   Save Channel Volume: Volume voor kanaal opslaan
+  Save Channel Volume Boost: Volumeversterking voor kanaal opslaan
   Channel Volume Saved: Volume voor kanaal opgeslagen
+  Channel Volume Boost Saved: Volumeversterking voor kanaal opgeslagen
   Save Channel Setting: Kanaalinstelling opslaan…
   Channel Setting Already Set: '{setting} is al ingesteld op {value}'
   Video has been saved to {playlistName}: Video is opgeslagen in {playlistName}

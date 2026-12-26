@@ -523,6 +523,7 @@ test('settings saved for different channels on two devices before they sync are 
   for (const [key, first, second, third] of [
     ['channelPlaybackSpeeds', 1.5, 2, 1], ['channelVideoQualities', '720', '1080', '360'],
     ['channelAudioTracks', 'original', 'de-DE', 'es-US'], ['channelSubtitlesStates', true, false, null],
+    ['channelVolumeBoosts', 1.5, 2, 1],
   ]) {
     const merge = (value, old, localUpdatedAt) => mergeSettingListEntry({ key, value: JSON.stringify(value), old, remoteEntry, localUpdatedAt, now: 50 })
     const synced = { 'UC-a': first, 'UC-b': first, 'UC-c': first, 'UC-both': first, 'UC-forgotten': first }

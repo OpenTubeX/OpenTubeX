@@ -135,6 +135,8 @@ export function createVideoState() {
     currentSubtitlesState: null,
     /** @type {number|null} */
     currentVolume: null,
+    /** @type {number|null} also null while the player offers no volume boost */
+    currentVolumeBoost: null,
     ipBlockDetectedInCurrentChain: false,
   }
 }

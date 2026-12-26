@@ -62,6 +62,7 @@ const LIST_SETTINGS = {
 // JSON objects with a value for each channel
 const CHANNEL_VALUE_SETTINGS = new Set([
   'channelPlaybackSpeeds', 'channelVideoQualities', 'channelAudioTracks', 'channelSubtitlesStates',
+  'channelVolumeBoosts',
 ])
 
 // Groups that devices create, edit and fill one at a time, by the field that

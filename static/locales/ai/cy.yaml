@@ -1360,6 +1360,7 @@ Settings:
     Auto Save Audio Track: "Cadw newidiadau i'r trac sain yn awtomatig"
     Auto Save Subtitles State: "Cadw newidiadau i gyflwr yr isdeitlau'n awtomatig"
     Auto Save Volume: Cadw newidiadau i lefel y sain yn awtomatig
+    Auto Save Volume Boost: Cadw newidiadau i'r hwb i'r sain yn awtomatig
     Manage Saved Channels: Rheoli sianeli a gadwyd ({channelCount})
     Saved Channels: Gosodiadau sianeli a gadwyd
     Enable Saved Channel Settings Sync: Cysoni gosodiadau sianeli a gadwyd
@@ -2503,7 +2504,9 @@ Video:
   Save Channel Subtitles State: Cadw cyflwr isdeitlau'r sianel
   Channel Subtitles State Saved: Mae cyflwr isdeitlau'r sianel wedi'i gadw
   Save Channel Volume: Cadw lefel sain y sianel
+  Save Channel Volume Boost: Cadw hwb i sain y sianel
   Channel Volume Saved: Mae lefel sain y sianel wedi'i chadw
+  Channel Volume Boost Saved: Mae hwb i sain y sianel wedi'i gadw
   Save Channel Setting: Cadw gosodiad y sianel…
   Channel Setting Already Set: 'Mae {setting} eisoes wedi''i osod i {value}'
   Video has been saved to {playlistName}: Mae'r fideo wedi'i gadw i {playlistName}

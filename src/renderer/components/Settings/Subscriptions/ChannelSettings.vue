@@ -19,7 +19,7 @@
       </h4>
       <div class="settingsRows">
         <FtSettingSwitchRow
-          v-for="preference in PREFERENCES"
+          v-for="preference in offeredPreferences"
           :key="preference.type"
           :setting="preference.autoUpdateKey"
           :title="preferenceLabels[preference.type]"
@@ -231,6 +231,16 @@
                     @change="value => setPreference(channel.id, preference.type, value)"
                   />
                   <FtSlider
+                    v-else-if="preference.type === 'volumeBoost'"
+                    :label="t('Video.Player.Volume Boost.Volume Boost')"
+                    :default-value="Math.round(preference.value * 100)"
+                    :min-value="DEFAULT_VOLUME_BOOST * 100"
+                    :max-value="VOLUME_BOOST_LEVELS.at(-1) * 100"
+                    :step="VOLUME_BOOST_STEP * 100"
+                    value-extension="%"
+                    @change="value => setPreference(channel.id, preference.type, value / 100)"
+                  />
+                  <FtSlider
                     v-else
                     :label="t('Settings.Channel Settings.Volume')"
                     :default-value="Math.round(preference.value * 100)"
@@ -429,6 +439,7 @@ import { getPlatformChannelRoute, getPlatformName, parsePlatformChannelKey, PLAT
 import { readFileWithPicker, showToast } from '../../../helpers/utils'
 import { startProgressBarOperation } from '../../../helpers/progressBar'
 import { resolveChannelId } from '../../../helpers/channels'
+import { DEFAULT_VOLUME_BOOST, VOLUME_BOOST_LEVELS, VOLUME_BOOST_STEP } from '../../../helpers/player/volumeBoost'
 import { PLAYBACK_RATE_SLIDER_MIN, PLAYBACK_RATE_SLIDER_STEP } from '../../../helpers/player/playbackRates'
 import { parseSpeedByChannelValues, resolveSpeedByChannelValues } from '../../../helpers/speed-by-channel-import'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../../helpers/localSearch'
@@ -439,9 +450,13 @@ import { YOUTUBE_CONTENT_LANGUAGES } from '../../../helpers/content-language'
 
 const { locale, t } = useI18n()
 
-const PREFERENCES = CHANNEL_PREFERENCE_TYPES.filter(preference => (
-  !usesMobilePlayer || preference.type !== 'volume'
+const PREFERENCES = CHANNEL_PREFERENCE_TYPES.filter(({ type }) => (
+  (!usesMobilePlayer || type !== 'volume') && (!process.env.IS_IOS || type !== 'volumeBoost')
 ))
+/** Without the player's volume boost there is nothing to remember, but saved ones can still be removed */
+const offeredPreferences = computed(() => PREFERENCES.filter(({ type }) => (
+  type !== 'volumeBoost' || store.getters.getShowVolumeBoostToggle
+)))
 const channelPreferenceSettingKeys = PREFERENCES.map(preference => preference.valuesKey)
 const disableChannelLinks = computed(() => store.getters.getDisableChannelLinks)
 
@@ -492,7 +507,8 @@ const PREFERENCE_ICONS = Object.freeze({
   videoQuality: ['fas', 'photo-film'],
   audioTrack: ['fas', 'headphones'],
   subtitlesState: ['fas', 'closed-captioning'],
-  volume: ['fas', 'volume-high']
+  volume: ['fas', 'volume-high'],
+  volumeBoost: ['fas', 'volume-high']
 })
 
 const preferenceLabels = computed(() => ({
@@ -500,7 +516,8 @@ const preferenceLabels = computed(() => ({
   videoQuality: t('Settings.Channel Settings.Video Quality'),
   audioTrack: t('Settings.Channel Settings.Audio Track'),
   subtitlesState: t('Settings.Channel Settings.Subtitles Enabled'),
-  volume: t('Settings.Channel Settings.Volume')
+  volume: t('Settings.Channel Settings.Volume'),
+  volumeBoost: t('Video.Player.Volume Boost.Volume Boost')
 }))
 
 const settings = computed(() => store.state.settings)
@@ -653,7 +670,7 @@ const channelEntries = computed(() => {
         label: preferenceLabels.value[type]
       }))
 
-    const addableOptions = PREFERENCES
+    const addableOptions = offeredPreferences.value
       .filter(({ type }) => !values.has(type))
       .map(({ type }) => ({
         label: preferenceLabels.value[type],
@@ -836,13 +853,16 @@ function defaultPreferenceValue(channelId, type) {
       return store.getters.getEnableSubtitlesByDefault
     case 'volume':
       return store.getters.getDefaultVolume
+    case 'volumeBoost':
+      return DEFAULT_VOLUME_BOOST
   }
 }
 
 /**
  * Creates a saved channel entry with the global defaults for every
  * per-channel preference that has one. Which audio track plays by default
- * depends on the video while automatic dubs are on.
+ * depends on the video while automatic dubs are on, and the volume boost can
+ * be the one of the tab.
  * @param {string} channelId
  */
 async function addSubscribedChannel(channelId) {
@@ -850,7 +870,7 @@ async function addSubscribedChannel(channelId) {
     return
   }
 
-  const preferencesToAdd = PREFERENCES.filter(({ type }) => type !== 'audioTrack').map(({ type }) => ({
+  const preferencesToAdd = PREFERENCES.filter(({ type }) => type !== 'audioTrack' && type !== 'volumeBoost').map(({ type }) => ({
     type,
     initialValue: defaultPreferenceValue(channelId, type)
   }))
@@ -933,7 +953,8 @@ function deletePreference(channelId, type) {
  * @param {string} channelId
  */
 function forgetChannel(channelId) {
-  for (const { type } of PREFERENCES) {
+  // Also the synced ones that this device doesn't show
+  for (const { type } of CHANNEL_PREFERENCE_TYPES) {
     removeChannelPreference(store, channelId, type)
   }
 }

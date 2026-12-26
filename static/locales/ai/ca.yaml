@@ -1636,6 +1636,7 @@ Settings:
     Auto Save Audio Track: "Desa automàticament els canvis de pista d'àudio"
     Auto Save Subtitles State: "Desa automàticament els canvis d'estat dels subtítols"
     Auto Save Volume: Desa automàticament els canvis de volum
+    Auto Save Volume Boost: Desa automàticament els canvis d'amplificació del volum
     Manage Saved Channels: Gestiona els canals desats ({channelCount})
     Saved Channels: Configuració desada dels canals
     Enable Saved Channel Settings Sync: Sincronitza la configuració desada dels canals
@@ -2930,7 +2931,9 @@ Video:
   Save Channel Subtitles State: Desa l'estat dels subtítols del canal
   Channel Subtitles State Saved: S'ha desat l'estat dels subtítols del canal
   Save Channel Volume: Desa el volum del canal
+  Save Channel Volume Boost: Desa l'amplificació del volum del canal
   Channel Volume Saved: S'ha desat el volum del canal
+  Channel Volume Boost Saved: S'ha desat l'amplificació del volum del canal
   Save Channel Setting: Desa una opció del canal…
   Channel Setting Already Set: '{setting} ja té el valor {value}'
   Video has been saved to {playlistName}: S'ha desat el vídeo a {playlistName}

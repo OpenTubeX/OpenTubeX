@@ -636,6 +636,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     channelSubtitlesStates: '{}',
     autoUpdateChannelVolumes: false,
     channelVolumes: '{}',
+    autoUpdateChannelVolumeBoosts: false,
+    channelVolumeBoosts: '{}',
     enableScreenshot: false,
     screenshotMode: 'prompt_folder',
     screenshotFormat: 'png',

@@ -1536,6 +1536,7 @@ Settings:
     Auto Save Audio Track: 오디오 트랙 변경 사항 자동 저장
     Auto Save Subtitles State: 자막 상태 변경 사항 자동 저장
     Auto Save Volume: 음량 변경 사항 자동 저장
+    Auto Save Volume Boost: 볼륨 증폭 변경 사항 자동 저장
     Manage Saved Channels: '저장된 채널 관리 ({channelCount})'
     Saved Channels: 저장된 채널 설정
     Enable Saved Channel Settings Sync: 저장된 채널 설정 동기화
@@ -2791,7 +2792,9 @@ Video:
   Save Channel Subtitles State: 채널 자막 상태 저장
   Channel Subtitles State Saved: 채널 자막 상태를 저장했습니다
   Save Channel Volume: 채널 음량 저장
+  Save Channel Volume Boost: 채널 볼륨 증폭 저장
   Channel Volume Saved: 채널 음량을 저장했습니다
+  Channel Volume Boost Saved: 채널 볼륨 증폭을 저장했습니다
   Save Channel Setting: 채널 설정 저장…
   Channel Setting Already Set: '{setting}은(는) 이미 {value}(으)로 설정되어 있습니다'
   Video has been saved to {playlistName}: 동영상을 {playlistName}에 저장했습니다

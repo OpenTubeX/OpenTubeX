@@ -1359,6 +1359,7 @@ Settings:
     Auto Save Audio Track: Automatski spremi promjene audiozapisa
     Auto Save Subtitles State: Automatski spremi promjene stanja titlova
     Auto Save Volume: Automatski spremi promjene glasnoće
+    Auto Save Volume Boost: Automatski spremi promjene pojačanja glasnoće
     Manage Saved Channels: Upravljaj spremljenim kanalima ({channelCount})
     Saved Channels: Spremljene postavke kanala
     Enable Saved Channel Settings Sync: Sinkroniziraj spremljene postavke kanala
@@ -2504,7 +2505,9 @@ Video:
   Save Channel Subtitles State: Spremi stanje titlova za kanal
   Channel Subtitles State Saved: Stanje titlova za kanal spremljeno je
   Save Channel Volume: Spremi glasnoću za kanal
+  Save Channel Volume Boost: Spremi pojačanje glasnoće za kanal
   Channel Volume Saved: Glasnoća za kanal spremljena je
+  Channel Volume Boost Saved: Pojačanje glasnoće za kanal spremljeno je
   Save Channel Setting: Spremi postavku kanala…
   Channel Setting Already Set: 'Postavka {setting} već ima vrijednost {value}'
   Video has been saved to {playlistName}: Videozapis je spremljen na popis za reprodukciju {playlistName}
