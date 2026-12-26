@@ -21,34 +21,31 @@ export function parseTwitchIrcCommand(line) {
 }
 
 /**
- * @typedef {'followersOnly' | 'followersOnlyFollowed' | 'subscribersOnly' | 'emoteOnly' | 'slowMode' | 'uniqueOnly'
- *   | 'duplicate' | 'rateLimited' | 'timedOut' | 'banned' | 'channelSuspended' | 'verifiedEmail' | 'verifiedPhone'
- *   | 'held' | 'rejected' | 'notInGoodStanding' | 'noPermission' | 'badCharacters' | 'unknownCommand'} TwitchChatNoticeType
+ * The strings under `Twitch Chat.Chat Notices` that say what a notice does
+ * @type {Record<string, string>}
  */
-
-/** @type {Record<string, TwitchChatNoticeType>} */
 const CHAT_NOTICE_TYPES = {
-  msg_followersonly: 'followersOnly',
-  msg_followersonly_zero: 'followersOnly',
-  msg_followersonly_followed: 'followersOnlyFollowed',
-  msg_subsonly: 'subscribersOnly',
-  msg_emoteonly: 'emoteOnly',
-  msg_slowmode: 'slowMode',
-  msg_r9k: 'uniqueOnly',
-  msg_duplicate: 'duplicate',
-  msg_ratelimit: 'rateLimited',
-  msg_timedout: 'timedOut',
-  msg_banned: 'banned',
-  msg_channel_suspended: 'channelSuspended',
-  msg_verified_email: 'verifiedEmail',
-  msg_requires_verified_phone_number: 'verifiedPhone',
-  msg_rejected: 'held',
-  msg_rejected_mandatory: 'rejected',
-  msg_channel_blocked: 'notInGoodStanding',
-  msg_suspended: 'noPermission',
-  no_permission: 'noPermission',
-  msg_bad_characters: 'badCharacters',
-  unrecognized_cmd: 'unknownCommand'
+  msg_followersonly: 'Followers Only',
+  msg_followersonly_zero: 'Followers Only',
+  msg_followersonly_followed: 'Followers Only Followed',
+  msg_subsonly: 'Subscribers Only',
+  msg_emoteonly: 'Emote Only',
+  msg_slowmode: 'Slow Mode',
+  msg_r9k: 'Unique Only',
+  msg_duplicate: 'Duplicate',
+  msg_ratelimit: 'Rate Limited',
+  msg_timedout: 'Timed Out',
+  msg_banned: 'Banned',
+  msg_channel_suspended: 'Channel Suspended',
+  msg_verified_email: 'Verified Email',
+  msg_requires_verified_phone_number: 'Verified Phone',
+  msg_rejected: 'Held',
+  msg_rejected_mandatory: 'Rejected',
+  msg_channel_blocked: 'Not In Good Standing',
+  msg_suspended: 'No Permission',
+  no_permission: 'No Permission',
+  msg_bad_characters: 'Bad Characters',
+  unrecognized_cmd: 'Unknown Command'
 }
 /** The notices of a changed chat mode, which the chat's modes show already */
 const MODE_CHANGE_NOTICES = new Set([
@@ -56,7 +53,7 @@ const MODE_CHANGE_NOTICES = new Set([
   'slow_on', 'slow_off', 'subs_on', 'subs_off', 'r9k_on', 'r9k_off'
 ])
 /** The notices that are only clear with the wait Twitch names in their English text */
-const TIMED_NOTICES = new Set(['slowMode', 'timedOut'])
+const TIMED_NOTICES = new Set(['Slow Mode', 'Timed Out'])
 /** The units of how long followers-only chats need viewers to follow, in seconds; Twitch's months have 30 days */
 const FOLLOW_UNITS = { second: 1, minute: 60, hour: 3600, day: 86400, week: 604800, month: 2592000 }
 
@@ -79,14 +76,14 @@ function followersOnlySeconds(text) {
  * language. Twitch words them in English only.
  * @param {string} id the notice's `msg-id`
  * @param {string} text Twitch's English text
- * @returns {{ type: TwitchChatNoticeType, seconds?: number } | { type: 'modeChange' } | { type: 'other' }}
+ * @returns {{ type: string, seconds?: number }}
  *   `seconds` is how long the user has to wait, or to follow. `other` notices show Twitch's text.
  */
 export function parseTwitchChatNotice(id, text) {
   if (MODE_CHANGE_NOTICES.has(id)) return { type: 'modeChange' }
   const type = Object.hasOwn(CHAT_NOTICE_TYPES, id) ? CHAT_NOTICE_TYPES[id] : null
   if (type === null) return { type: 'other' }
-  if (type === 'followersOnlyFollowed') {
+  if (type === 'Followers Only Followed') {
     // The notice's own duration, since the chat's modes can change after it
     const seconds = followersOnlySeconds(text)
     return seconds === undefined ? { type: 'other' } : { type, seconds }
@@ -152,10 +149,9 @@ function parseCount(value, fallback) {
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
  * @param {string} accessToken
  * @param {string} login the channel's
- * @param {AbortSignal} [signal]
  */
-export async function fetchTwitchVerifiedAccountsOnly(fetcher, accessToken, login, signal) {
-  const body = await postGql(fetcher, accessToken, 'query($login: String!) { user(login: $login) { chatSettings { requireVerifiedAccount } } }', { login }, signal)
+export async function fetchTwitchVerifiedAccountsOnly(fetcher, accessToken, login) {
+  const body = await postGql(fetcher, accessToken, 'query($login: String!) { user(login: $login) { chatSettings { requireVerifiedAccount } } }', { login })
   return body?.data?.user?.chatSettings?.requireVerifiedAccount === true
 }
 
@@ -164,12 +160,11 @@ export async function fetchTwitchVerifiedAccountsOnly(fetcher, accessToken, logi
  * as `EN` or `PT_BR`.
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
  * @param {{ login: string } | { id: string }} channel the channel's login, or its ID, which is all a replay knows of it
- * @param {AbortSignal} [signal]
  * @returns {Promise<string>} a language tag, or an empty string for other languages and sign languages
  * @throws {Error} when Twitch returns an error instead
  */
-export async function fetchTwitchBroadcasterLanguage(fetcher, channel, signal) {
-  const body = await postGql(fetcher, null, 'query($id: ID, $login: String) { user(id: $id, login: $login) { broadcastSettings { language } } }', channel, signal)
+export async function fetchTwitchBroadcasterLanguage(fetcher, channel) {
+  const body = await postGql(fetcher, null, 'query($id: ID, $login: String) { user(id: $id, login: $login) { broadcastSettings { language } } }', channel)
   // A failed request must not pass for a channel without a language, so that it can be asked again
   if (body?.errors?.length || !body?.data) throw new Error('Twitch returned no broadcast settings')
   return parseTwitchLanguage(body?.data?.user?.broadcastSettings?.language)
@@ -460,11 +455,10 @@ const SHARED_CHAT_QUERY = 'query($id: ID!) { sharedChatSession(channelID: $id) {
  * or null when it shares its chat with none.
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
  * @param {string} channelId the channel's Twitch user ID
- * @param {AbortSignal} [signal]
  * @returns {Promise<TwitchSharedChatChannel[] | null>}
  */
-export async function fetchTwitchSharedChat(fetcher, channelId, signal) {
-  return parseTwitchSharedChat(await postGql(fetcher, null, SHARED_CHAT_QUERY, { id: channelId }, signal))
+export async function fetchTwitchSharedChat(fetcher, channelId) {
+  return parseTwitchSharedChat(await postGql(fetcher, null, SHARED_CHAT_QUERY, { id: channelId }))
 }
 
 /**
@@ -572,10 +566,9 @@ const RECENT_MESSAGES_QUERY = 'query($login: String!) { channel(name: $login) { 
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
  * @param {string} accessToken
  * @param {string} login the channel's
- * @param {AbortSignal} [signal]
  */
-export async function fetchTwitchRecentMessages(fetcher, accessToken, login, signal) {
-  return parseTwitchRecentMessages(await postGql(fetcher, accessToken, RECENT_MESSAGES_QUERY, { login }, signal))
+export async function fetchTwitchRecentMessages(fetcher, accessToken, login) {
+  return parseTwitchRecentMessages(await postGql(fetcher, accessToken, RECENT_MESSAGES_QUERY, { login }))
 }
 
 /**
@@ -677,11 +670,10 @@ export function parseTwitchChatUser(body) {
  * don't show, like on Twitch.
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
  * @param {string} accessToken
- * @param {AbortSignal} [signal]
  * @returns {Promise<Set<string>>}
  */
-export async function fetchTwitchBlockedUsers(fetcher, accessToken, signal) {
-  const body = await postGql(fetcher, accessToken, 'query { currentUser { blockedUsers { login } } }', {}, signal)
+export async function fetchTwitchBlockedUsers(fetcher, accessToken) {
+  const body = await postGql(fetcher, accessToken, 'query { currentUser { blockedUsers { login } } }', {})
   const users = body?.data?.currentUser?.blockedUsers
   if (body?.errors?.length || !Array.isArray(users)) throw new Error('Twitch returned no blocked users')
   return new Set(users.flatMap(user => typeof user?.login === 'string' && user.login ? [user.login.toLowerCase()] : []))

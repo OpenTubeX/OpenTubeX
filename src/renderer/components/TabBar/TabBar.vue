@@ -104,7 +104,6 @@
                     <FtIcon
                       :icon="['fas', item.group.icon || 'layer-group']"
                       class="tabGroupIcon"
-                      aria-hidden="true"
                     />
                     <span class="tabGroupName">
                       {{ item.group.name }}
@@ -125,7 +124,6 @@
             <FtIcon
               :icon="['fas', 'plus']"
               class="newTabIcon"
-              aria-hidden="true"
             />
           </button>
         </div>
@@ -141,7 +139,6 @@
         <FtIcon
           :icon="['fas', 'layer-group']"
           class="newTabIcon"
-          aria-hidden="true"
         />
       </button>
       <button
@@ -154,7 +151,6 @@
         <FtIcon
           :icon="['fas', 'plus']"
           class="newTabIcon"
-          aria-hidden="true"
         />
       </button>
     </div>
@@ -187,10 +183,10 @@ import { normalizeVerticalTabHeight } from '../../constants/tabHeight'
 import { isVerticalTabBarPosition, normalizeTabBarPosition } from '../../constants/tabBarPosition'
 import { getTabAvatarUrl } from '../../tabs/tabPreview'
 import { getTabAccentColor } from '../../constants/tabColors'
-import { removeLegacyTabAvatar } from '../../helpers/channelThumbnailStorage'
 import { cacheTabAvatar } from '../../helpers/tabAvatar'
 import { getPlatformPageLink } from '../../helpers/platformPageLinks'
 import { computeReorderOffsets } from '../../helpers/reorderOffsets'
+import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { clampOverlayScrollLeft, clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import SortableTab from './SortableTab.vue'
 import { AUTO_SCROLL_EDGE, createEdgeAutoScroll, edgeScrollSpeed } from '../../helpers/edgeAutoScroll'
@@ -394,10 +390,7 @@ watch([showTabIcons, tabs], ([enabled, currentTabs]) => {
 async function cacheRemoteTabAvatar(tab, routeKey, avatarUrl) {
   try {
     // The page may have saved its own avatar in the meantime, which takes precedence.
-    const cached = await cacheTabAvatar(tab.id, routeKey, avatarUrl, () => !store.getters.getTabById(tab.id)?.avatarUrl)
-    if (cached) {
-      removeLegacyTabAvatar(tab.route)
-    }
+    await cacheTabAvatar(tab.id, routeKey, avatarUrl, () => !store.getters.getTabById(tab.id)?.avatarUrl)
   } catch (error) {
     console.error('Failed to cache tab avatar:', error)
   }
@@ -1182,7 +1175,7 @@ function handleDragPointerUp() {
     if (pendingReorder) {
       commitReorder(pendingReorder)
     }
-  }, SETTLE_DURATION_MS)
+  }, SETTLE_DURATION_MS / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed))
 
   dragSession = null
 }
@@ -1315,7 +1308,7 @@ function handleDragPointerCancel() {
       settleTimeoutId = null
       isSettling.value = false
       settlingTabIds.value = new Set()
-    }, SETTLE_DURATION_MS)
+    }, SETTLE_DURATION_MS / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed))
   }
 
   dragSession = null
@@ -1396,17 +1389,17 @@ let isResizingTabBar = false
 let resizeBarRect = null
 /** @type {number | null} */
 let resizeFrameId = null
-/** @type {number | null} */
-let pendingResizeWidth = null
+/**
+ * The width the current drag chose, or null before it moves
+ * @type {number | null}
+ */
+let resizeWidth = null
 
 function flushTabBarResize() {
   resizeFrameId = null
-  if (pendingResizeWidth === null) return
-  const width = pendingResizeWidth
-  pendingResizeWidth = null
-  if (width !== store.getters.getVerticalTabBarWidth) {
-    // Apply live via the mutation; the pointerup handler persists the result.
-    store.commit('setVerticalTabBarWidth', width)
+  if (resizeWidth !== null && resizeWidth !== store.getters.getVerticalTabBarWidth) {
+    // The pointerup handler saves the result.
+    store.dispatch('previewSetting', { settingId: 'verticalTabBarWidth', value: resizeWidth })
   }
 }
 
@@ -1422,7 +1415,7 @@ function handleResizePointerDown(event) {
   }
   isResizingTabBar = true
   resizeBarRect = tabBarRef.value?.getBoundingClientRect() ?? null
-  pendingResizeWidth = null
+  resizeWidth = null
   document.body.classList.add('tab-bar-resizing')
   window.addEventListener('pointermove', handleResizePointerMove)
   window.addEventListener('pointerup', handleResizePointerUp)
@@ -1439,7 +1432,7 @@ function handleResizePointerMove(event) {
   const width = tabBarPosition.value === 'right'
     ? rect.right - event.clientX
     : event.clientX - rect.left
-  pendingResizeWidth = Math.round(
+  resizeWidth = Math.round(
     Math.max(MIN_VERTICAL_TAB_BAR_WIDTH, Math.min(MAX_VERTICAL_TAB_BAR_WIDTH, width))
   )
   resizeFrameId ??= requestAnimationFrame(flushTabBarResize)
@@ -1450,8 +1443,9 @@ function handleResizePointerUp() {
     cancelAnimationFrame(resizeFrameId)
     flushTabBarResize()
   }
+  const width = resizeWidth
   stopTabBarResize()
-  store.dispatch('updateVerticalTabBarWidth', store.getters.getVerticalTabBarWidth)
+  if (width !== null) store.dispatch('updateVerticalTabBarWidth', width)
 }
 
 function stopTabBarResize() {
@@ -1459,7 +1453,7 @@ function stopTabBarResize() {
 
   isResizingTabBar = false
   resizeBarRect = null
-  pendingResizeWidth = null
+  resizeWidth = null
   if (resizeFrameId !== null) {
     cancelAnimationFrame(resizeFrameId)
     resizeFrameId = null
@@ -1728,6 +1722,10 @@ onMounted(() => {
   })
 })
 
+// A reload ends the animation a dropped tab waits for.
+const commitDroppedTabs = () => finishSettle(false)
+window.addEventListener('pagehide', commitDroppedTabs)
+
 onUnmounted(() => {
   if (isElectron) {
     document.removeEventListener('pointerdown', handleContextMenuPointerDown, true)
@@ -1740,6 +1738,7 @@ onUnmounted(() => {
   }
 
   cleanupDragListeners()
+  window.removeEventListener('pagehide', commitDroppedTabs)
   if (settleTimeoutId != null) {
     clearTimeout(settleTimeoutId)
     settleTimeoutId = null
@@ -1910,9 +1909,12 @@ function handleWheel(event) {
   const container = dropZoneRef.value
   if (!container) return
 
+  const { min, max, direction } = getHorizontalScrollRange(container)
+  // While every tab fits, the page scrolls instead.
+  if (max - min <= 1) return
+
   event.preventDefault()
 
-  const { min, max, direction } = getHorizontalScrollRange(container)
   const delta = event.deltaY ? event.deltaY * direction : event.deltaX
 
   if (scrollTarget == null) {

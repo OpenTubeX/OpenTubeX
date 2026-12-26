@@ -23,12 +23,14 @@
         @pointermove="moveSwipe"
         @pointerup="finishSwipe"
         @pointercancel="cancelSwipe"
+        @dragstart="handleDragStart"
       >
         <component
           :is="opensTab(entry) ? RouterLink : 'button'"
           :type="opensTab(entry) ? null : 'button'"
           :to="opensTab(entry) ? { path: entry.path, query: entry.query } : null"
           :data-tab-title="opensTab(entry) ? getNotificationTabTitle(entry) : null"
+          :data-menu-title="opensTab(entry) ? entry.title : null"
           class="notificationEntry"
           @click.capture="handleClick(entry, $event)"
           @auxclick="handleAuxClick(entry, $event)"
@@ -50,7 +52,6 @@
             <FtIcon
               class="thumbnailKind"
               :icon="NOTIFICATION_KIND_ICONS[entry.kind]"
-              aria-hidden="true"
             />
             <!-- Like on video cards, the thumbnail shows how far its video or episode was watched -->
             <FtEmbeddedProgress
@@ -58,16 +59,13 @@
               class="thumbnailProgress"
               :progress="getProgress(entry) * 100"
               :corner-radius="8 * store.getters.getUiRoundness / 100"
-              :end-arc-fraction="0.5"
               :line-width="3"
-              :start-arc-fraction="0.5"
             />
           </span>
           <FtIcon
             v-else
             class="notificationKind"
             :icon="NOTIFICATION_KIND_ICONS[entry.kind]"
-            aria-hidden="true"
           />
           <span class="notificationText">
             <strong dir="auto">{{ entry.title }}</strong>
@@ -93,7 +91,6 @@
         >
           <FtIcon
             :icon="['fas', 'check']"
-            aria-hidden="true"
           />
         </button>
         <button
@@ -106,7 +103,6 @@
         >
           <FtIcon
             :icon="['fas', 'xmark']"
-            aria-hidden="true"
           />
         </button>
       </li>
@@ -125,7 +121,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed } from 'vue'
+import { computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
@@ -201,12 +197,12 @@ function previewUpload(event, entry) {
 }
 
 /**
- * The desktop app opens middle clicks on internal links in background tabs.
- * Entries that lead to a view of the app, like the downloads, have no page to open.
+ * Entries that open a page are links, which have a context menu and open in
+ * tabs. Those that lead to a view of the app, like the downloads, have no page to open.
  * @param {import('../../../notificationHistory').NotificationHistoryEntry} entry
  */
 function opensTab(entry) {
-  return !!process.env.IS_ELECTRON && !VIEW_NOTIFICATION_PATHS.includes(entry.path)
+  return !VIEW_NOTIFICATION_PATHS.includes(entry.path)
 }
 
 /**
@@ -223,7 +219,7 @@ const FLICK_WINDOW = 100
 /**
  * Touch and pen swipes dismiss a notification sideways, like the system's do. Vertical
  * movement keeps scrolling the list.
- * @type {{ entry: import('../../../notificationHistory').NotificationHistoryEntry, id: number, x: number, y: number, samples: { time: number, offset: number }[], locked: boolean, width: number } | null}
+ * @type {{ entry: import('../../../notificationHistory').NotificationHistoryEntry, id: number, x: number, y: number, samples: { time: number, offset: number }[], locked: boolean, held: boolean, width: number } | null}
  */
 let swipe = null
 /**
@@ -258,7 +254,7 @@ function startSwipe(entry, event) {
   // entry was removed elsewhere during it.
   // Some Android input reports no pointer type, so only the mouse is left out.
   if (event.pointerType === 'mouse' || !event.isPrimary) return
-  swipe = { entry, id: event.pointerId, x: event.clientX, y: event.clientY, samples: [{ time: event.timeStamp, offset: 0 }], locked: false, width: 0 }
+  swipe = { entry, id: event.pointerId, x: event.clientX, y: event.clientY, samples: [{ time: event.timeStamp, offset: 0 }], locked: false, held: false, width: 0 }
 }
 
 /** @param {PointerEvent} event */
@@ -267,6 +263,7 @@ function moveSwipe(event) {
   const row = /** @type {HTMLElement} */ (event.currentTarget)
   const offset = event.clientX - swipe.x
   if (!swipe.locked) {
+    if (swipe.held) return
     const vertical = Math.abs(event.clientY - swipe.y)
     if (vertical > 10 && vertical >= Math.abs(offset)) {
       swipe = null
@@ -284,6 +281,14 @@ function moveSwipe(event) {
   const { width } = swipe
   swipeWrite.schedule(() => placeSwipedRow(row, offset, width))
 }
+
+/** A held finger opens the entry's menu, so its later movement is no swipe. */
+function holdSwipe() {
+  if (swipe && !swipe.locked && opensTab(swipe.entry)) swipe.held = true
+}
+// The app stops the event in the document's capture phase, before it reaches the row.
+window.addEventListener('contextmenu', holdSwipe, true)
+onBeforeUnmount(() => window.removeEventListener('contextmenu', holdSwipe, true))
 
 /** @param {PointerEvent} event */
 function finishSwipe(event) {
@@ -319,6 +324,15 @@ function cancelSwipe(event) {
   swipe = null
   swipeWrite.cancel()
   if (locked) settle(/** @type {HTMLElement} */ (event.currentTarget))
+}
+
+/**
+ * A held finger opens the entry's menu. Android would also drag the link,
+ * which ends a swipe too. Only the mouse, which never swipes, drags links.
+ * @param {DragEvent} event
+ */
+function handleDragStart(event) {
+  if (swipe) event.preventDefault()
 }
 
 /** @param {HTMLElement} row */
@@ -362,11 +376,12 @@ function handleClick(entry, event) {
 }
 
 /**
+ * Only the desktop app opens middle clicks on internal links in background tabs.
  * @param {import('../../../notificationHistory').NotificationHistoryEntry} entry
  * @param {MouseEvent} event
  */
 function handleAuxClick(entry, event) {
-  if (opensTab(entry) && event.button === 1) emit('opened-in-tab', entry, true)
+  if (process.env.IS_ELECTRON && opensTab(entry) && event.button === 1) emit('opened-in-tab', entry, true)
 }
 </script>
 

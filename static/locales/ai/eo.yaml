@@ -1968,6 +1968,8 @@ Settings:
     Import backup formats: "Subtenataj formoj: OpenTubeX (.zip), savkopio de NewPipe (.zip)"
     Feeds Skipped: Podkastoj kaj aliaj fluoj estis preterlasitaj. Por sekvi ilin, ŝaltu RSS-fluojn en Abonoj › RSS-fluoj, kaj poste importu la dosieron tie.
   Sync Settings:
+    Deletion Interrupted: "La forigo interrompiĝis antaŭ ol la servilo respondis. Via konto eble jam estas forigita. Kontrolu vian konekton kaj provu denove."
+    Separate profiles not supported: "Ĉi tiu servila versio ne subtenas sinkronigon de apartaj profiloj. Iliaj datumoj restas en ĉi tiu aparato."
     Saved Privacy Key Login Hint: "Ĉi tiu aparato ankoraŭ havas la privatecan ŝlosilon de ĉi tiu konto, do vi povas lasi la privatecan pasfrazon malplena."
     Pairing Unavailable: "Parigo kun alia aparato bezonas sinkronigan servilon kun https://-adreso, kiu subtenas sekuran parigon."
     Saved Privacy Key Rejected: "La konservita privateca ŝlosilo de ĉi tiu aparato ne plu malŝlosas la sinkronigitajn datumojn. Enigu vian privatecan pasfrazon."

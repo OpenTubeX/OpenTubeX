@@ -2155,6 +2155,8 @@ Settings:
     Import backup formats: "Podprte oblike: OpenTubeX (.zip), varnostna kopija NewPipe (.zip)"
     Feeds Skipped: Podcasti in drugi viri so bili preskočeni. Če jih želite spremljati, vklopite vire RSS v razdelku Naročnine › Viri RSS in tam uvozite datoteko.
   Sync Settings:
+    Deletion Interrupted: "Brisanje je bilo prekinjeno, preden je strežnik odgovoril. Vaš račun je morda že izbrisan. Preverite povezavo in poskusite znova."
+    Separate profiles not supported: "Ta različica strežnika ne podpira sinhronizacije ločenih profilov. Njihovi podatki ostanejo v tej napravi."
     Saved Privacy Key Login Hint: "Ta naprava še vedno hrani ključ zasebnosti za ta račun, zato lahko geslo zasebnosti pustite prazno."
     Pairing Unavailable: "Seznanjanje z drugo napravo zahteva strežnik za sinhronizacijo z naslovom https://, ki podpira varno seznanjanje."
     Saved Privacy Key Rejected: "Shranjeni ključ zasebnosti te naprave ne odklene več sinhroniziranih podatkov. Vnesite svoje geslo zasebnosti."

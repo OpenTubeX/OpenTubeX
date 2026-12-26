@@ -7,7 +7,10 @@
   display: flex;
   justify-content: center;
   inline-size: 100%;
-  padding-block: 4px;
+
+  /* Part of the measured height, so toasts and the phone mini bar stay clear of
+     the raised pill. */
+  padding-block: 4px 12px;
   padding-inline: 12px;
   color: var(--primary-text-color);
   font-size: 14px;

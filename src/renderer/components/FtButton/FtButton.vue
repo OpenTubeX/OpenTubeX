@@ -16,7 +16,6 @@
       <FtIcon
         v-if="icon"
         :icon="icon"
-        aria-hidden="true"
       />
       <slot name="label">
         {{ label }}

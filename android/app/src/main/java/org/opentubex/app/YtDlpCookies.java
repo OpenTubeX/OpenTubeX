@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * yt-dlp rewrites its {@code --cookies} file when it exits. Processes that shared one
@@ -21,19 +22,7 @@ final class YtDlpCookies {
 
     private YtDlpCookies() {}
 
-    static final class Checkout {
-        final List<String> args;
-        private final File shared;
-        private final File copy;
-        private final String base;
-
-        private Checkout(List<String> args, File shared, File copy, String base) {
-            this.args = args;
-            this.shared = shared;
-            this.copy = copy;
-            this.base = base;
-        }
-
+    record Checkout(List<String> args, File shared, File copy, String base) {
         void release() {
             if (copy == null) return;
             synchronized (LOCK) {
@@ -47,6 +36,11 @@ final class YtDlpCookies {
                 }
             }
         }
+    }
+
+    /** Replaces the shared file, but never while a process merges its copy into it. */
+    static void save(File shared, byte[] cookies) throws IOException {
+        synchronized (LOCK) { YtDlpFiles.write(shared, cookies); }
     }
 
     static Checkout checkOut(File temporaryDirectory, List<String> args) {
@@ -77,11 +71,7 @@ final class YtDlpCookies {
         return new String(YtDlpFiles.readFile(file), StandardCharsets.UTF_8);
     }
 
-    private static final class Cookie {
-        final String line;
-        final String state;
-        Cookie(String line, String state) { this.line = line; this.state = state; }
-    }
+    private record Cookie(String line, String state) {}
 
     /** Reads the cookies of a Netscape cookie file, keyed like yt-dlp's cookie jar. */
     private static Map<String, Cookie> parse(String text) {
@@ -101,7 +91,8 @@ final class YtDlpCookies {
 
     /**
      * Applies the cookies one yt-dlp process added or changed to the current file, keeping
-     * those other processes changed in the meantime, or returns null when nothing changed.
+     * those that changed there in the meantime, such as in a file the user imported, or
+     * returns null when nothing changed.
      */
     static String merge(String base, String result, String current) {
         // yt-dlp writes the header first and ends every cookie with a newline, so this
@@ -112,8 +103,8 @@ final class YtDlpCookies {
         Map<String, Cookie> merged = parse(current);
         boolean changed = false;
         for (Map.Entry<String, Cookie> entry : parse(result).entrySet()) {
-            String state = entry.getValue().state;
-            if (state.equals(state(before, entry.getKey())) || state.equals(state(merged, entry.getKey()))) continue;
+            String previous = state(before, entry.getKey());
+            if (entry.getValue().state.equals(previous) || !Objects.equals(previous, state(merged, entry.getKey()))) continue;
             merged.put(entry.getKey(), entry.getValue());
             changed = true;
         }

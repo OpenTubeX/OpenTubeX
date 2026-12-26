@@ -3,7 +3,7 @@ import shaka from 'shaka-player'
 import { KeyboardShortcuts, PlayerIcons, ZOOM_IN_ICON_VIEWBOX } from '../../../../constants'
 import i18n from '../../../i18n/index'
 import store from '../../../store/index'
-import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
+import { localizeAndAddKeyboardShortcutToActionTitle } from '../../../helpers/utils'
 import { DEFAULT_VIDEO_ZOOM, formatVideoZoom, VIDEO_ZOOM_LEVELS, VIDEO_ZOOM_STEP } from '../../../helpers/player/videoZoom'
 import { DEFAULT_VOLUME_BOOST, VOLUME_BOOST_LEVELS, VOLUME_BOOST_STEP } from '../../../helpers/player/volumeBoost'
 import { AbRepeatControl } from '../player-components/AbRepeatControl'
@@ -341,11 +341,10 @@ export const OWN_ELEMENTS = [
       events: ctx.events,
       className: 'lights-off-button',
       mappedIcon: 'moon',
-      getLabel: () => {
-        const label = t('Settings.Player Settings.Lights Off')
-        const shortcut = KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_LIGHTS_OFF
-        return shortcut ? addKeyboardShortcutToActionTitle(label, shortcut) : label
-      },
+      getLabel: () => localizeAndAddKeyboardShortcutToActionTitle(
+        t('Settings.Player Settings.Lights Off'),
+        KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_LIGHTS_OFF
+      ),
     }, rootElement, controls),
   },
   {
@@ -359,11 +358,10 @@ export const OWN_ELEMENTS = [
       // Like the caption toggle, the icon shows whether the video is visible.
       mappedIcon: 'video',
       activeMappedIcon: 'video-slash',
-      getLabel: () => {
-        const label = t('Video.Player.Hide Video')
-        const shortcut = KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_HIDE_VIDEO
-        return shortcut ? addKeyboardShortcutToActionTitle(label, shortcut) : label
-      },
+      getLabel: () => localizeAndAddKeyboardShortcutToActionTitle(
+        t('Video.Player.Hide Video'),
+        KeyboardShortcuts.VIDEO_PLAYER.GENERAL.TOGGLE_HIDE_VIDEO
+      ),
     }, rootElement, controls),
   },
   {
@@ -396,13 +394,10 @@ export const OWN_ELEMENTS = [
       events: ctx.events,
       className: 'skip-silence-button',
       icon: PlayerIcons.SKIP_NEXT_FILLED,
-      getLabel: () => {
-        const baseLabel = t('Settings.Player Settings.Skip Silence')
-        const shortcut = KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.TOGGLE_SKIP_SILENCE
-        return shortcut
-          ? addKeyboardShortcutToActionTitle(baseLabel, shortcut)
-          : baseLabel
-      },
+      getLabel: () => localizeAndAddKeyboardShortcutToActionTitle(
+        t('Settings.Player Settings.Skip Silence'),
+        KeyboardShortcuts.VIDEO_PLAYER.PLAYBACK.TOGGLE_SKIP_SILENCE
+      ),
     }, rootElement, controls),
   },
   {

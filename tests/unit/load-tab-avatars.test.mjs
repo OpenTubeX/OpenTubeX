@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import vm from 'node:vm'
 
-import { mapConcurrently } from '../../src/renderer/helpers/concurrent-map.js'
-
-const source = readFileSync(new URL('../../src/renderer/helpers/loadTabAvatars.js', import.meta.url), 'utf8')
-  .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
-  .replace(/^export /gm, '')
+import { loadModules } from '../helpers/load-module.mjs'
 
 for (const [backend, failFirst] of [['local', false], ['invidious', false], ['local', true], ['invidious', true]]) {
   test(`overlapping ${backend} avatar loads share four slots${failFirst ? ' when a download fails' : ' through image downloading'}`, async () => {
@@ -17,19 +11,12 @@ for (const [backend, failFirst] of [['local', false], ['invidious', false], ['lo
     let maximumActive = 0
     let started = 0
     const errors = []
-    const context = vm.createContext({
+    const [{ loadMissingTabAvatars }] = await loadModules(['src/renderer/helpers/loadTabAvatars.js', 'src/renderer/helpers/concurrent-map.js'], {
       console: { error: (...args) => errors.push(args) },
       store: { getters: { getBackendPreference: backend, getBackendFallback: false } },
-      getTabAvatarUrl: tab => tab.avatarUrl ?? null,
-      mapConcurrently,
-      localFallbackSignal: (_options, signal) => signal,
-      preferredApiSignal: (_options, signal) => signal,
-      requestLocalWithFallback: (_options, signal, request) => request(signal),
-      getLocalVideoInfo: async () => ({ info: { avatar: 'https://images.test/avatar.png' } }),
-      getLocalVideoAvatarUrl: info => info.avatar,
+      getLocalVideoChannels: async () => [{ thumbnail: 'https://images.test/avatar.png' }],
       invidiousGetVideoInformation: async () => ({ authorThumbnails: [{ url: 'https://images.test/avatar.png' }] }),
       youtubeImageUrlToInvidious: url => url,
-      invidiousFallbackSignal: () => undefined,
       cacheTabAvatar: async () => {
         const requestNumber = ++started
         active++
@@ -41,12 +28,11 @@ for (const [backend, failFirst] of [['local', false], ['invidious', false], ['lo
         } finally {
           active--
         }
-      }
-    })
-    vm.runInContext(source, context)
+      },
+    }, { shallow: true })
     const tabs = Array.from({ length: 6 }, (_, index) => ({ id: `tab-${index}`, route: { path: `/watch/video-${index}` } }))
-    const first = context.loadMissingTabAvatars(tabs.slice(0, 3))
-    const second = context.loadMissingTabAvatars(tabs.slice(3))
+    const first = loadMissingTabAvatars(tabs.slice(0, 3))
+    const second = loadMissingTabAvatars(tabs.slice(3))
     try {
       await new Promise(setImmediate)
       assert.equal(started, 4, 'the second call must wait for the first call’s occupied slots')

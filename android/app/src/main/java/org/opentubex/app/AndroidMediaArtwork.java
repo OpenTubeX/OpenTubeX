@@ -5,121 +5,99 @@ import android.graphics.BitmapFactory;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.InetAddress;
-import java.net.URL;
-import java.net.UnknownHostException;
-import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import okhttp3.Call;
 import okhttp3.Callback;
-import okhttp3.Dns;
 import okhttp3.HttpUrl;
+import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
-import okhttp3.ResponseBody;
 
 /** Cancellable artwork loading, isolated from playback and notification state. */
-final class AndroidMediaArtwork implements AutoCloseable {
-    static final int MAX_ARTWORK_REDIRECTS = 5;
+final class AndroidMediaArtwork {
     static final int MAX_ARTWORK_BYTES = 5 * 1024 * 1024;
     static final int MAX_ARTWORK_DIMENSION = 2048;
-    static final long MAX_ARTWORK_PIXELS = 2048L * 2048L;
-    static final long MAX_ARTWORK_DECODED_BYTES = MAX_ARTWORK_PIXELS * 4L;
-    private final ArtworkRequestQueue requests = new ArtworkRequestQueue();
+    private static final int MAX_REDIRECTS = 5;
+    private static final OkHttpClient CLIENT = new OkHttpClient.Builder()
+        .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
+        .followRedirects(false).followSslRedirects(false)
+        .addInterceptor(AndroidMediaArtwork::followRedirects)
+        .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS)
+        .callTimeout(10, TimeUnit.SECONDS)
+        .eventListener(OkHttpCancellation.LISTENER).build();
+    private final OkHttpClient client = CLIENT;
     private final Executor delivery;
-    private final OkHttpClient client = newClient();
-    private static OkHttpClient blockingClient;
+    private Call call;
 
-    private static OkHttpClient newClient() {
-        return new OkHttpClient.Builder()
-            .dns(publicDns(Dns.SYSTEM))
-            .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
-            .followRedirects(false).followSslRedirects(false)
-            .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS)
-            .callTimeout(10, TimeUnit.SECONDS)
-            .eventListener(OkHttpCancellation.LISTENER).build();
+    AndroidMediaArtwork(Executor delivery) { this.delivery = delivery; }
+
+    /** Checks the address of every hop, which OkHttp's own redirects would skip. */
+    private static Response followRedirects(Interceptor.Chain chain) throws IOException {
+        HttpUrl url = chain.request().url();
+        var authorization = chain.request().tag(HomeWidgets.Authorization.class);
+        for (int redirects = 0; redirects <= MAX_REDIRECTS && isSafeArtworkUrl(url); redirects++) {
+            Request.Builder request = chain.request().newBuilder().url(url);
+            // Credentials go only to the instance's own origin.
+            if (authorization != null && authorization.appliesTo(url)) request.header("Authorization", authorization.value());
+            Response response = chain.proceed(request.build());
+            if (!response.isRedirect()) return response;
+            String location = response.header("Location");
+            response.close();
+            url = location == null ? null : url.resolve(location);
+        }
+        throw new IOException("Unsafe artwork address or too many redirects");
     }
 
     /** Loads artwork on the calling thread with the same limits, or returns null. */
     static Bitmap loadBlocking(String source) {
-        OkHttpClient client;
-        synchronized (AndroidMediaArtwork.class) {
-            if (blockingClient == null) blockingClient = newClient();
-            client = blockingClient;
+        byte[] encoded = download(source, null);
+        return encoded == null ? null : decodeArtwork(encoded);
+    }
+
+    /** Downloads an encoded image on the calling thread, or returns null. */
+    static byte[] download(String source, HomeWidgets.Authorization authorization) {
+        HttpUrl url = HttpUrl.parse(source);
+        if (url == null) return null;
+        Request request = new Request.Builder().url(url).tag(HomeWidgets.Authorization.class, authorization).build();
+        try (Response response = CLIENT.newCall(request).execute()) {
+            return readArtwork(response);
+        } catch (IOException | RuntimeException ignored) {
+            // A missing image must not stop a notification or widget.
+            return null;
         }
-        try {
-            URL url = new URL(source);
-            for (int redirects = 0; redirects <= MAX_ARTWORK_REDIRECTS; redirects++) {
-                if (!isSafeArtworkUrl(url)) return null;
-                try (Response response = client.newCall(new Request.Builder().url(url).build()).execute()) {
-                    if (isRedirectStatus(response.code())) {
-                        String location = response.header("Location");
-                        if (location == null) return null;
-                        url = new URL(url, location);
-                        continue;
-                    }
-                    ResponseBody body = response.body();
-                    if (!response.isSuccessful() || body == null) return null;
-                    byte[] encoded = readArtworkBytes(body.byteStream(), body.contentLength());
-                    return encoded == null ? null : decodeArtwork(encoded);
+    }
+
+    /** Replaces the artwork that is still loading, if any. */
+    void load(String source, Consumer<Bitmap> listener) {
+        cancel();
+        HttpUrl url = HttpUrl.parse(source);
+        if (url == null) return;
+        call = client.newCall(new Request.Builder().url(url).build());
+        call.enqueue(new Callback() {
+            // Artwork failure must not interrupt playback.
+            @Override public void onFailure(Call call, IOException error) {}
+
+            @Override public void onResponse(Call call, Response response) throws IOException {
+                try (response) {
+                    byte[] encoded = readArtwork(response);
+                    Bitmap bitmap = encoded == null || call.isCanceled() ? null : decodeArtwork(encoded);
+                    if (bitmap == null) return;
+                    delivery.execute(() -> {
+                        if (call.isCanceled()) bitmap.recycle();
+                        else listener.accept(bitmap);
+                    });
                 }
             }
-        } catch (Exception ignored) {
-            // A missing image must not stop the notification.
-        }
-        return null;
+        });
     }
 
-    AndroidMediaArtwork(Executor delivery) { this.delivery = delivery; }
+    void cancel() { if (call != null) call.cancel(); }
 
-    void load(String url, Consumer<Bitmap> listener) {
-        requests.replace(url.isEmpty() ? null : request -> download(request, url, 0, listener));
-    }
-
-    void cancel() { requests.cancel(); }
-    @Override public void close() { requests.close(); }
-
-    private void download(ArtworkRequestQueue.Request request, String source, int redirects, Consumer<Bitmap> listener) {
-        try {
-            URL url = new URL(source);
-            if (request.isCancelled() || !isSafeArtworkUrl(url)) return;
-            Call call = client.newCall(new Request.Builder().url(url).build());
-            request.onCancel(call::cancel);
-            // DNS runs on OkHttp's bounded dispatcher. Obsolete DNS cannot hold
-            // the latest-only request queue, even when the OS resolver blocks.
-            call.enqueue(new Callback() {
-                @Override public void onFailure(Call call, IOException error) {}
-
-                @Override public void onResponse(Call call, Response response) throws IOException {
-                    try (response) {
-                        if (request.isCancelled()) return;
-                        if (isRedirectStatus(response.code())) {
-                            String location = response.header("Location");
-                            if (location != null && redirects < MAX_ARTWORK_REDIRECTS) {
-                                download(request, new URL(url, location).toString(), redirects + 1, listener);
-                            }
-                            return;
-                        }
-                        ResponseBody body = response.body();
-                        if (!response.isSuccessful() || body == null) return;
-                        byte[] encoded = readArtworkBytes(body.byteStream(), body.contentLength());
-                        if (encoded == null || request.isCancelled()) return;
-                        Bitmap bitmap = decodeArtwork(encoded);
-                        if (bitmap == null) return;
-                        delivery.execute(() -> {
-                            if (request.isCancelled()) bitmap.recycle();
-                            else listener.accept(bitmap);
-                        });
-                    }
-                }
-            });
-        } catch (Exception ignored) {
-            // Artwork failure must not interrupt playback.
-        }
+    private static byte[] readArtwork(Response response) throws IOException {
+        return response.isSuccessful() ? readArtworkBytes(response.body().byteStream(), response.body().contentLength()) : null;
     }
 
     static byte[] readArtworkBytes(InputStream input, long contentLength) throws IOException {
@@ -152,7 +130,7 @@ final class AndroidMediaArtwork implements AutoCloseable {
             decoded != null &&
             (
                 !hasSafeArtworkDimensions(decoded.getWidth(), decoded.getHeight()) ||
-                decoded.getByteCount() > MAX_ARTWORK_DECODED_BYTES
+                decoded.getByteCount() > MAX_ARTWORK_DIMENSION * MAX_ARTWORK_DIMENSION * 4
             )
         ) {
             decoded.recycle();
@@ -175,63 +153,17 @@ final class AndroidMediaArtwork implements AutoCloseable {
     }
 
     static boolean hasSafeArtworkDimensions(int width, int height) {
-        return width > 0 &&
-            height > 0 &&
-            width <= MAX_ARTWORK_DIMENSION &&
-            height <= MAX_ARTWORK_DIMENSION &&
-            (long) width * height <= MAX_ARTWORK_PIXELS &&
-            (long) width * height * 4L <= MAX_ARTWORK_DECODED_BYTES;
+        return width > 0 && height > 0 && width <= MAX_ARTWORK_DIMENSION && height <= MAX_ARTWORK_DIMENSION;
     }
 
-    static boolean isSafeArtworkUrl(URL url) {
-        if (!"https".equalsIgnoreCase(url.getProtocol()) || url.getUserInfo() != null) return false;
-        // OkHttp bypasses Dns for IP literals. Check those without resolving a
-        // hostname; actual hostname answers are validated at connection time.
-        HttpUrl parsed = HttpUrl.parse(url.toString());
-        if (parsed == null) return false;
-        String host = parsed.host();
-        if (!host.contains(":") && !host.matches("[0-9.]+")) return true;
-        try { return isPublicAddress(InetAddress.getByName(host)); }
-        catch (UnknownHostException ignored) { return false; }
+    static boolean isSafeArtworkUrl(HttpUrl url) {
+        if (url == null || !url.isHttps() || AndroidProxyRelay.isLoopbackName(url.host())) return false;
+        // Only localhost and IP literals are checked. The app's proxy relay resolves other
+        // hostnames, and one that leads to the local network, such as a self-hosted
+        // instance's, stays allowed.
+        try {
+            CastMediaDestinations.validate(url);
+            return true;
+        } catch (IOException ignored) { return false; }
     }
-
-    static Dns publicDns(Dns resolver) {
-        return hostname -> {
-            List<InetAddress> addresses = resolver.lookup(hostname);
-            if (addresses.isEmpty()) throw new UnknownHostException("No artwork addresses");
-            for (InetAddress address : addresses) {
-                if (!isPublicAddress(address)) throw new UnknownHostException("Non-public artwork address");
-            }
-            return addresses;
-        };
-    }
-
-    private static boolean isPublicAddress(InetAddress address) {
-        if (
-            address.isAnyLocalAddress() ||
-            address.isLoopbackAddress() ||
-            address.isLinkLocalAddress() ||
-            address.isSiteLocalAddress() ||
-            address.isMulticastAddress()
-        ) {
-            return false;
-        }
-
-        byte[] bytes = address.getAddress();
-        if (bytes.length == 4) {
-            int first = Byte.toUnsignedInt(bytes[0]);
-            int second = Byte.toUnsignedInt(bytes[1]);
-            return first != 0 && !(first == 100 && second >= 64 && second <= 127);
-        }
-        return bytes.length != 16 || (Byte.toUnsignedInt(bytes[0]) & 0xfe) != 0xfc;
-    }
-
-    static boolean isRedirectStatus(int status) {
-        return status == HttpURLConnection.HTTP_MOVED_PERM ||
-            status == HttpURLConnection.HTTP_MOVED_TEMP ||
-            status == HttpURLConnection.HTTP_SEE_OTHER ||
-            status == 307 ||
-            status == 308;
-    }
-
 }

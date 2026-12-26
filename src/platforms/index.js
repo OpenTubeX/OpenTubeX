@@ -9,20 +9,10 @@ import rumble from './rumble.js'
 import soundcloud from './soundcloud.js'
 import twitch from './twitch.js'
 
-import {
-  getPlatformCategoryRoute,
-  getPlatformChannelKey,
-  getPlatformChannelRoute,
-  getPlatformItemKey,
-  getPlatformPlaylistRoute,
-  PLATFORM_ICONS,
-  setLoadedPlatformLookup,
-} from './routes.js'
+import { setLoadedPlatformLookup } from './routes.js'
 
 /**
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformItem} PlatformItem
+ * @import { Platform } from './types.js'
  */
 
 /**
@@ -56,13 +46,4 @@ export function findPlatformChannel(url, { anyHost = true } = {}) {
     if (id) return { platform: platform.id, id }
   }
   return null
-}
-
-export {
-  getPlatformCategoryRoute,
-  getPlatformChannelKey,
-  getPlatformChannelRoute,
-  getPlatformItemKey,
-  getPlatformPlaylistRoute,
-  PLATFORM_ICONS,
 }

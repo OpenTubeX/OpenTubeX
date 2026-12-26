@@ -2687,6 +2687,7 @@ Settings:
     Delete Single Sign-On Account Hint: Dein Browser öffnet sich, damit du die Löschung bei deinem Anmeldeanbieter bestätigen kannst.
     Password Required: Passwort erforderlich
     Account Deleted: Synchronisierungskonto gelöscht
+    Deletion Interrupted: Das Löschen wurde unterbrochen, bevor der Server geantwortet hat. Dein Konto ist möglicherweise schon gelöscht. Prüfe deine Verbindung und versuche es erneut.
     Devices: Geräte
     Devices Hint: Prüfe, welche Geräte auf dieses Synchronisierungskonto zugreifen können.
     Change Password: Passwort ändern
@@ -2748,6 +2749,7 @@ Settings:
     Last synced: 'Zuletzt synchronisiert: {date}'
     History not supported: Diese Serverversion unterstützt die Synchronisierung des Wiedergabeverlaufs nicht.
     Settings not supported: Diese Serverversion unterstützt die Synchronisierung der Einstellungen nicht.
+    Separate profiles not supported: Diese Serverversion unterstützt die Synchronisierung getrennter Profile nicht. Ihre Daten bleiben auf diesem Gerät.
     Sync completed: Synchronisierung abgeschlossen
     Sync failed: 'Synchronisierung fehlgeschlagen: {error}'
     Data Loss Confirmation: Destruktive Synchronisierung bestätigen?

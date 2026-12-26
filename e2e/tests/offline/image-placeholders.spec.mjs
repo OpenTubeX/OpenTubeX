@@ -128,10 +128,14 @@ test('slow missing-resolution thumbnails give the smaller source a full loading 
   await expect.poll(() => pending.length).toBe(1)
   expect(pending[0].request().url()).toMatch(/\/maxresdefault\.jpg$/)
   await expect(placeholder).toHaveClass(/ft-shimmer/)
-  await page.clock.fastForward(9000)
+  // A running clock would add the time this test itself takes to the deadlines.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 2000))
+  await page.clock.fastForward(3000)
   await pending[0].fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="90"/>' })
   await expect.poll(() => pending.length).toBe(2)
   await expect(image).toHaveAttribute('src', /\/sddefault\.jpg$/)
+  // The deadline starts once the image is seen, which its earlier observer hears first.
+  await image.evaluate(element => new Promise(resolve => new IntersectionObserver(resolve).observe(element)))
   await page.clock.fastForward(9001)
   await expect(placeholder).toHaveClass(/ft-shimmer/)
   expect(pending).toHaveLength(2)

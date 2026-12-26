@@ -118,7 +118,7 @@ export function usePageSwipe({ store, topNav, isAnyPromptOpen, activeTabId, pres
         pageSwipe.value || organizerSwipeActive.value || isAnyPromptOpen.value ||
         activeTabId.value !== presentedTabId.value ||
         !event.target.closest('.topNavInner') ||
-        event.target.closest('input, textarea, select, [contenteditable], [role="dialog"], [role="menu"], .dropdownLayer, .ft-input-component .options')) return
+        event.target.closest('input, textarea, select, [contenteditable], dialog, [role="dialog"], [role="menu"], .dropdownLayer, .ft-input-component .options')) return
 
     const area = document.querySelector('.app > .routerView')?.getBoundingClientRect()
     if (!area?.width) return

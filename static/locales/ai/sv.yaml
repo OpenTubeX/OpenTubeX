@@ -1874,6 +1874,8 @@ Settings:
     Import backup formats: "Format som stöds: OpenTubeX (.zip), NewPipe-säkerhetskopia (.zip)"
     Feeds Skipped: Poddar och andra flöden hoppades över. Aktivera RSS-flöden under Prenumerationer › RSS-flöden och importera sedan filen där för att följa dem.
   Sync Settings:
+    Deletion Interrupted: "Borttagningen avbröts innan servern svarade. Ditt konto kan redan vara borttaget. Kontrollera anslutningen och försök igen."
+    Separate profiles not supported: "Den här serverversionen stöder inte synkronisering av separata profiler. Deras data stannar på den här enheten."
     Saved Privacy Key Login Hint: "Den här enheten har fortfarande sekretessnyckeln för kontot, så du kan lämna sekretesslösenfrasen tom."
     Pairing Unavailable: "Parkoppling med en annan enhet kräver en synkroniseringsserver med en https://-adress som stöder säker parkoppling."
     Saved Privacy Key Rejected: "Enhetens sparade sekretessnyckel låser inte längre upp synkroniserade data. Ange din sekretesslösenfras."

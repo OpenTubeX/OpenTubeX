@@ -31,12 +31,14 @@ import store from '../store/index'
 import { useKeepAliveEffectScope } from '../composables/useKeepAliveEffectScope'
 import { useSubscriptionChannelUpdates } from '../composables/useSubscriptionChannelUpdates'
 import { useSubscriptionFeedStatus } from '../composables/useSubscriptionFeedStatus'
-import { afterPageGestures } from '../helpers/pageGestures'
 import { getUpcomingPremiereTimestamp } from '../helpers/subscription-entries'
 import { updateVideoListAfterProcessing } from '../helpers/subscriptionFilters'
 import { getSubscriptionsForFeed } from '../helpers/subscription-channels'
+import { afterPageGestures } from '../helpers/pageGestures'
+import { useTabContext } from '../tabs/TabContext'
 
 const { t } = useI18n()
+const { isTabPresented } = useTabContext()
 const tabUi = useTemplateRef('tabUi')
 useKeepAliveEffectScope()
 
@@ -107,18 +109,6 @@ watch(() => activeSubscriptionList.value.map((channel) => channel.id).join(','),
   loadVideosFromCacheSometimes()
 })
 
-watch(
-  () => store.getters.getSubscriptionLiveLastRefreshTimestamp,
-  () => {
-    // A refresh that ends during a tab swipe must not stall it
-    afterPageGestures(() => {
-      if (subscriptionCacheReady.value) {
-        loadVideosFromCacheForAllActiveProfileChannels()
-      }
-    })
-  }
-)
-
 watch(() => store.getters.getShowScheduledLiveStreamsFirst, () => {
   if (subscriptionCacheReady.value) {
     loadVideosFromCacheForAllActiveProfileChannels()
@@ -129,11 +119,14 @@ watch(() => store.getters.getShowScheduledLiveStreamsFirst, () => {
 function scheduleScheduledStartUpdate() {
   clearScheduledStartTimer()
   // A refresh can finish after this tab was hidden or closed.
-  if (!isActive || nextScheduledStartTimestamp === null) return
+  if (!isActive || isTabPresented?.value === false || nextScheduledStartTimestamp === null) return
 
   scheduledStartTimer = setTimeout(() => {
     scheduledStartTimer = null
-    loadVideosFromCacheForAllActiveProfileChannels()
+    afterPageGestures(() => {
+      // A gesture that hid this tab leaves the update for when it shows again
+      if (isActive && isTabPresented?.value !== false) loadVideosFromCacheForAllActiveProfileChannels()
+    })
   }, Math.min(Math.max(nextScheduledStartTimestamp - Date.now(), 0), MAX_TIMEOUT_MS))
 }
 
@@ -148,6 +141,9 @@ function stopScheduledStartUpdates() {
   isActive = false
   clearScheduledStartTimer()
 }
+
+// Clears the timer while the tab is hidden, and catches up once it shows
+watch(() => isTabPresented?.value, scheduleScheduledStartUpdate)
 
 onActivated(() => {
   isActive = true
@@ -236,8 +232,9 @@ function loadVideosFromCacheForAllActiveProfileChannels() {
 
 // Show the channels that have been fetched so far, instead of waiting for the
 // whole refresh to finish
-useSubscriptionChannelUpdates('live', () => {
-  if (subscriptionCacheReady.value) {
+const publishRefresh = useSubscriptionChannelUpdates('live', (refreshSucceeded) => {
+  // A finished refresh fills the feed even when the saved cache failed to load
+  if (refreshSucceeded || subscriptionCacheReady.value) {
     loadVideosFromCacheForAllActiveProfileChannels()
   }
 })
@@ -264,17 +261,14 @@ async function loadVideosForSubscriptionsFromRemote(automatic = false) {
       automatic
     })
     if (refreshedVideos !== null) {
-      afterPageGestures(loadVideosFromCacheForAllActiveProfileChannels)
       lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionLiveLastRefreshTimestamp
     }
   } finally {
-    // A refresh that was cancelled, never ran, or failed loads nothing, but a
-    // retried cache load waited for it
-    if (refreshedVideos === null && subscriptionCacheReady.value) {
-      loadVideosFromCacheForAllActiveProfileChannels()
-    }
     remoteRefreshRunning = false
-    isLoading.value = false
+    // Publishes canceled and failed refreshes too, as a retried cache load waited
+    // for them. A hidden feed keeps loading until it shows the result.
+    const succeeded = refreshedVideos !== null
+    isLoading.value = (succeeded || subscriptionCacheReady.value) && !publishRefresh(succeeded)
   }
 }
 

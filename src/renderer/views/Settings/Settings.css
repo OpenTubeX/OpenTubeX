@@ -11,6 +11,9 @@
   max-block-size: calc(100vb - 24px);
   resize: none;
   overflow: hidden;
+
+  /* The window covers the page, so the wheel never scrolls the page behind it. */
+  overscroll-behavior: contain;
   flex: none;
   margin: 0 !important;
   box-sizing: border-box;

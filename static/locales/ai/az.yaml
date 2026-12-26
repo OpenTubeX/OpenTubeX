@@ -1897,6 +1897,8 @@ Settings:
     Import backup formats: "Dəstəklənən formatlar: OpenTubeX (.zip), NewPipe ehtiyat nüsxəsi (.zip)"
     Feeds Skipped: Podkastlar və digər axınlar ötürüldü. Onları izləmək üçün Abunəliklər › RSS Axınları bölməsində RSS axınlarını aktiv edin, sonra faylı orada idxal edin.
   Sync Settings:
+    Deletion Interrupted: "Silmə server cavab verməzdən əvvəl kəsildi. Hesabınız artıq silinmiş ola bilər. Bağlantınızı yoxlayıb yenidən cəhd edin."
+    Separate profiles not supported: "Bu server versiyası ayrı profillərin sinxronizasiyasını dəstəkləmir. Onların məlumatları bu cihazda qalır."
     Saved Privacy Key Login Hint: "Bu cihazda hələ də bu hesabın məxfilik açarı var, ona görə də məxfilik parol ifadəsini boş saxlaya bilərsiniz."
     Pairing Unavailable: "Başqa cihazla cütləşmək üçün təhlükəsiz cütləşməni dəstəkləyən, https:// ünvanlı sinxronizasiya serveri lazımdır."
     Saved Privacy Key Rejected: "Bu cihazda saxlanmış məxfilik açarı artıq sinxronlaşdırılmış məlumatları açmır. Məxfilik parol ifadənizi daxil edin."

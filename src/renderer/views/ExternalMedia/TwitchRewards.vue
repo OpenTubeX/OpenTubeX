@@ -9,7 +9,7 @@
         v-if="selected"
         ref="backButton"
         type="button"
-        class="twitchRewardsAction"
+        class="liveChatActionButton"
         :aria-label="t('Back')"
         :title="t('Back')"
         @click="goBack"
@@ -280,13 +280,13 @@ function emoteChoices(reward) {
   if (owned === null) return []
   const emotes = props.rewards?.emotes ?? []
   if (reward.type === 'CHOSEN_SUB_EMOTE_UNLOCK') {
-    const choices = emotes.filter(emote => !owned?.has(emote.id)).map(emote => pickerEmote(emote))
+    const choices = emotes.filter(emote => !owned.has(emote.id)).map(emote => pickerEmote(emote))
     return choices.length === 0 ? [] : [{ id: 'emotes', title: t('Emote Picker.Emotes'), emotes: choices }]
   }
   if (reward.type === 'CHOSEN_MODIFIED_SUB_EMOTE_UNLOCK') {
     // Each emote's modifications, under the emote's name
     return emotes.flatMap(emote => {
-      const choices = emote.modifications.filter(modification => !owned?.has(modification.id))
+      const choices = emote.modifications.filter(modification => !owned.has(modification.id))
         .map(modification => pickerEmote(modification, modifierName(modification.modifier)))
       return choices.length === 0 ? [] : [{ id: emote.id, title: emote.name, emotes: choices }]
     })
@@ -414,7 +414,6 @@ async function redeem() {
     console.error('Could not redeem the Twitch reward', error)
     redeemError.value = describeRedeemError(error)
     if (error instanceof TwitchRewardError) emit('reload')
-    redeeming.value = false
     focusDetail()
   } finally {
     redeeming.value = false
@@ -449,4 +448,5 @@ defineExpose({
 })
 </script>
 
+<style scoped src="../../components/WatchVideoLiveChat/chatActionButton.css" />
 <style scoped src="./TwitchRewards.css" />

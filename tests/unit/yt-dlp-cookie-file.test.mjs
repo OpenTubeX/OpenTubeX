@@ -47,6 +47,14 @@ test('concurrent yt-dlp processes keep the cookies each of them rotated', (t) =>
   save(cutAtRow.args[1], cookie('SID', 'session', '0'))
   cutAtRow.release()
   assert.equal(readFileSync(shared, 'utf8'), merged)
+
+  // A file the user replaced while a process ran keeps its own cookies.
+  const outdated = checkOutYtDlpCookies(['--cookies', shared])
+  save(outdated.args[1], cookie('SID', 'session', '0'), cookie('SIDTS', 'third'), cookie('PREF', 'newer'))
+  const replacement = `${HEADER}${cookie('SID', 'other')}${cookie('SIDTS', 'replaced')}`
+  writeFileSync(shared, replacement)
+  outdated.release()
+  assert.equal(readFileSync(shared, 'utf8'), replacement)
 })
 
 test('a cookie merge that cannot be written keeps the previous file', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, (t) => {

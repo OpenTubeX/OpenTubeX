@@ -44,7 +44,7 @@ import FtBlockedItem from './FtBlockedItem/FtBlockedItem.vue'
 import FtListVideo from './FtListVideo/FtListVideo.vue'
 
 import store from '../store/index'
-import { isVideoHiddenByPreferences } from '../helpers/subscriptions'
+import { isVideoHiddenByPreferences } from '../helpers/subscriptionFilters'
 
 const props = defineProps({
   data: {

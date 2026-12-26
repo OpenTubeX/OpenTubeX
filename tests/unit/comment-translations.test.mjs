@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict'
 import test, { mock } from 'node:test'
 
+import { eld } from 'eld/medium'
+
 import {
+  detectCommentTranslationAvailability,
   detectTextLanguage,
+  detectUnreadableText,
+} from '../../src/renderer/helpers/comment-language-detection.js'
+import {
   formatCommentTranslation,
   isTextInUnreadableLanguage,
   queueAutomaticTranslation,
@@ -12,55 +18,59 @@ import {
   translateTextKeepingLayout,
 } from '../../src/renderer/helpers/comment-translations.js'
 
+/** The detection that the language detector worker runs */
+const offersTranslation = (text, targetLanguage, ignoredLanguages = []) =>
+  detectCommentTranslationAvailability(eld, text, targetLanguage, ignoredLanguages)
+
 test('does not offer translation for the target language or ambiguous text', async () => {
-  assert.equal(await shouldOfferCommentTranslation('This comment is already in English.', 'en'), false)
-  assert.equal(await shouldOfferCommentTranslation('Das ist bereits ein deutscher Kommentar.', 'de'), false)
-  assert.equal(await shouldOfferCommentTranslation('Cool', 'en'), false)
-  assert.equal(await shouldOfferCommentTranslation('Shoutout to my Korean friends 안녕하세요 여러분', 'en'), false)
+  assert.equal(offersTranslation('This comment is already in English.', 'en'), false)
+  assert.equal(offersTranslation('Das ist bereits ein deutscher Kommentar.', 'de'), false)
+  assert.equal(offersTranslation('Cool', 'en'), false)
+  assert.equal(offersTranslation('Shoutout to my Korean friends 안녕하세요 여러분', 'en'), false)
   // eld scores this German word almost as high in Norwegian, which the ignored German must outweigh
-  assert.equal(await shouldOfferCommentTranslation('Ehrenmann', 'en', ['de']), false)
-  assert.equal(await shouldOfferCommentTranslation('Tolle Musik', 'en', ['de']), false)
+  assert.equal(offersTranslation('Ehrenmann', 'en', ['de']), false)
+  assert.equal(offersTranslation('Tolle Musik', 'en', ['de']), false)
 })
 
 test('detects short text in the likely language, such as the video\'s, when it scores almost as high', async () => {
   // eld scores this German comment slightly higher in Slovenian
-  assert.equal(await detectTextLanguage('Na ja, geht so', 'de-DE'), 'de')
-  assert.equal(await detectTextLanguage('Este comentario está escrito en español.', 'de-DE'), 'es')
+  assert.equal(detectTextLanguage(eld, 'Na ja, geht so', 'de-DE'), 'de')
+  assert.equal(detectTextLanguage(eld, 'Este comentario está escrito en español.', 'de-DE'), 'es')
 })
 
 test('offers translation for a confidently detected different language', async () => {
-  assert.equal(await shouldOfferCommentTranslation('Das ist ein deutscher Kommentar.', 'en'), true)
-  assert.equal(await shouldOfferCommentTranslation('Este comentario está escrito en español.', 'en'), true)
+  assert.equal(offersTranslation('Das ist ein deutscher Kommentar.', 'en'), true)
+  assert.equal(offersTranslation('Este comentario está escrito en español.', 'en'), true)
   // eld's default reliability threshold rejects most Korean text.
-  assert.equal(await shouldOfferCommentTranslation('오늘의 주인공은 바로 나! 생일 축하해 줘서 고마워요', 'en'), true)
+  assert.equal(offersTranslation('오늘의 주인공은 바로 나! 생일 축하해 줘서 고마워요', 'en'), true)
 })
 
 test('offers translation for short text in a script the target and ignored languages do not use', async () => {
-  assert.equal(await shouldOfferCommentTranslation('Awesome!', 'ru'), true)
-  assert.equal(await shouldOfferCommentTranslation('@SomeChannel same', 'ru'), true)
-  assert.equal(await shouldOfferCommentTranslation('Круто', 'en'), true)
-  assert.equal(await shouldOfferCommentTranslation('好的', 'en'), true)
+  assert.equal(offersTranslation('Awesome!', 'ru'), true)
+  assert.equal(offersTranslation('@SomeChannel same', 'ru'), true)
+  assert.equal(offersTranslation('Круто', 'en'), true)
+  assert.equal(offersTranslation('好的', 'en'), true)
   // Any Latin-script language could have written it
-  assert.equal(await shouldOfferCommentTranslation('Awesome!', 'ru', ['de']), false)
+  assert.equal(offersTranslation('Awesome!', 'ru', ['de']), false)
   // Japanese also uses Han characters
-  assert.equal(await shouldOfferCommentTranslation('好的', 'ja'), false)
-  assert.equal(await shouldOfferCommentTranslation('ok', 'ru'), false)
-  assert.equal(await shouldOfferCommentTranslation('Круто, cool', 'ru'), false)
+  assert.equal(offersTranslation('好的', 'ja'), false)
+  assert.equal(offersTranslation('ok', 'ru'), false)
+  assert.equal(offersTranslation('Круто, cool', 'ru'), false)
 })
 
 test('tells titles in unreadable languages from ones in readable languages', async () => {
   const readable = ['en', 'de']
-  assert.equal(await isTextInUnreadableLanguage('Ho provato il nuovo server di casa', readable), true)
-  assert.equal(await isTextInUnreadableLanguage('Распаковка нового ноутбука', readable), true)
-  assert.equal(await isTextInUnreadableLanguage('Ich habe meinen Server neu aufgesetzt', readable), false)
+  assert.equal(detectUnreadableText(eld, 'Ho provato il nuovo server di casa', readable), true)
+  assert.equal(detectUnreadableText(eld, 'Распаковка нового ноутбука', readable), true)
+  assert.equal(detectUnreadableText(eld, 'Ich habe meinen Server neu aufgesetzt', readable), false)
   // eld scores German and Danish equally here
-  assert.equal(await isTextInUnreadableLanguage('Der beste Linux Desktop?', readable), false)
+  assert.equal(detectUnreadableText(eld, 'Der beste Linux Desktop?', readable), false)
   // Without its hashtags, eld takes this title for Catalan
-  assert.equal(await isTextInUnreadableLanguage('Veganes Brot Rezept 🍞 #brot #veganismus #backen #rezepte', readable), false)
-  assert.equal(await isTextInUnreadableLanguage('Ricetta del pane vegano #pane #ricette', readable), true)
+  assert.equal(detectUnreadableText(eld, 'Veganes Brot Rezept 🍞 #brot #veganismus #backen #rezepte', readable), false)
+  assert.equal(detectUnreadableText(eld, 'Ricetta del pane vegano #pane #ricette', readable), true)
   // Hashtags in another script would outweigh the title
-  assert.equal(await isTextInUnreadableLanguage('Hello everyone #распаковкановогоноутбука', readable), false)
-  assert.equal(await isTextInUnreadableLanguage('https://example.com', readable), false)
+  assert.equal(detectUnreadableText(eld, 'Hello everyone #распаковкановогоноутбука', readable), false)
+  assert.equal(detectUnreadableText(eld, 'https://example.com', readable), false)
 })
 
 test('terminates in-flight language detection with its worker', async (t) => {
@@ -162,7 +172,7 @@ test('ends URLs before Japanese text that follows them', async () => {
 })
 
 test('detects the language of CJK text that follows a URL', async () => {
-  assert.equal(await shouldOfferCommentTranslation('https://example.com/helpをご覧ください。詳しい説明はこちらです。', 'en'), true)
+  assert.equal(offersTranslation('https://example.com/helpをご覧ください。詳しい説明はこちらです。', 'en'), true)
 })
 
 test('keeps merged lines and the links the translation dropped', async () => {
@@ -182,7 +192,7 @@ test('ignores links, hashtags and Latin labels when detecting the language', asy
     'https://shop.example.com/products/best-flour-for-baking',
     'https://example.com/the-ultimate-sourdough-starter-guide',
   ].join('\n')
-  assert.equal(await shouldOfferCommentTranslation(description, 'en'), true)
+  assert.equal(offersTranslation(description, 'en'), true)
 
   const koreanDescription = [
     '새 노래 연습 영상을 지금 공개합니다',
@@ -193,7 +203,7 @@ test('ignores links, hashtags and Latin labels when detecting the language', asy
     '•Facebook : facebook.com/ExampleBand',
     '•Weibo : weibo.com/n/example_band',
   ].join('\n')
-  assert.equal(await shouldOfferCommentTranslation(koreanDescription, 'en'), true)
+  assert.equal(offersTranslation(koreanDescription, 'en'), true)
 })
 
 test('runs automatic translations two at a time and keeps going after failures', async () => {

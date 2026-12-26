@@ -228,4 +228,6 @@ function openUser(user, event) {
 }
 </script>
 
+<style scoped src="../../components/WatchVideoLiveChat/chatRowButton.css" />
 <style scoped src="./TwitchChatMessage.css" />
+<style scoped src="../../components/WatchVideoLiveChat/chatMessage.css" />

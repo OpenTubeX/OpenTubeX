@@ -19,7 +19,6 @@ public class SubscriptionRefreshWorkerConcurrencyTest {
             SubscriptionRefreshWorker.startNextFeed(null, "inactive", "Refresh", "Cancel"));
         assertUsesNotificationMonitor(() -> SubscriptionRefreshWorker.update(null, "inactive", 0));
         assertUsesNotificationMonitor(() -> SubscriptionRefreshWorker.finish(null, "inactive"));
-        assertUsesNotificationMonitor(() -> SubscriptionRefreshWorker.completeWorker(null, "inactive"));
         assertUsesNotificationMonitor(() -> SubscriptionRefreshWorker.cancel(null, "inactive"));
     }
 

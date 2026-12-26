@@ -1,8 +1,6 @@
 package org.opentubex.app;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -20,18 +18,13 @@ public class SerialTaskQueueTest {
         queue.enqueue(() -> started.add(3));
 
         assertEquals(List.of(1), started);
-        assertTrue(queue.isRunning());
-        assertEquals(2, queue.pendingCount());
 
         queue.complete();
         assertEquals(List.of(1, 2), started);
-        assertEquals(1, queue.pendingCount());
 
         queue.complete();
         assertEquals(List.of(1, 2, 3), started);
 
         queue.complete();
-        assertFalse(queue.isRunning());
-        assertEquals(0, queue.pendingCount());
     }
 }

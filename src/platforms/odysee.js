@@ -1,18 +1,12 @@
 // @ts-check
 import { loadChannelWithPage } from './channelWithPage.js'
-import { count, emptyPage, httpsUrl, siteUrl, text } from './normalize.js'
+import { channelResults, count, emptyPage, httpsUrl, itemResults, playlistResults, siteUrl, text } from './normalize.js'
 import { platformRequest } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 import { searchDurationMinutes } from './searchFilters.js'
 
 /**
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPlaylist} PlatformPlaylist
- * @typedef {import('./types.js').PlatformPage} PlatformPage
- * @typedef {import('./types.js').PlatformResult} PlatformResult
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
+ * @import { Platform, PlatformChannel, PlatformFetch, PlatformItem, PlatformPage, PlatformPlaylist, PlatformResult } from './types.js'
  */
 
 const API_URL = 'https://api.na-backend.odysee.com/api/v1/proxy'
@@ -33,7 +27,6 @@ const CLAIM_ID_PATTERN = /^[0-9a-f]{40}$/
 const NAME_PATTERN = /^[^=&#:$@%?;"/\\<>{}|^~`[\]\p{Cc}\u0020\uFFFE\uFFFF]{1,254}$/u
 const CHANNEL_REFERENCE_PATTERN = /^@([^:#]+)(?:[:#]([0-9a-f]{1,40}))?$/i
 const URL_PART_PATTERN = /^(@?)([^#]+)#([0-9a-f]{1,40})$/
-const CONTINUATION_PATTERN = /^\d{1,6}$/
 
 /** yt-dlp plays these, but not documents, images or other files */
 const STREAM_TYPES = ['video', 'audio']
@@ -68,15 +61,6 @@ function seconds(value) {
  */
 function tags(claim) {
   return Array.isArray(claim?.value?.tags) ? claim.value.tags.filter(tag => typeof tag === 'string') : []
-}
-
-/**
- * @param {string | null} continuation
- * @returns {number | null} null for continuations this module didn't make
- */
-function parseContinuation(continuation) {
-  if (continuation === null) return 0
-  return CONTINUATION_PATTERN.test(continuation) ? Number(continuation) : null
 }
 
 /**
@@ -285,12 +269,9 @@ function page(results, continuation) {
  * @param {any[]} claims
  * @returns {PlatformResult[]}
  */
-function itemResults(claims) {
+function claimResults(claims) {
   const now = Date.now() / 1000
-  return claims.flatMap(claim => {
-    const item = parseItem(claim, now)
-    return item ? [{ kind: /** @type {const} */ ('item'), item }] : []
-  })
+  return claims.flatMap(claim => itemResults(parseItem(claim, now)))
 }
 
 /**
@@ -313,11 +294,8 @@ async function getChannelClaims(fetch, channelId, claimType, pageNumber, signal)
     page_size: PAGE_SIZE
   }, signal)
   const results = claimType === 'stream'
-    ? itemResults(items)
-    : items.flatMap(claim => {
-        const playlist = parsePlaylist(claim)
-        return playlist ? [{ kind: /** @type {const} */ ('playlist'), playlist }] : []
-      })
+    ? claimResults(items)
+    : items.flatMap(claim => playlistResults(parsePlaylist(claim)))
   return page(results, pageNumber < totalPages ? String(pageNumber + 1) : null)
 }
 
@@ -330,9 +308,8 @@ async function getChannelClaims(fetch, channelId, claimType, pageNumber, signal)
  * @returns {Promise<PlatformPage>}
  */
 async function getChannelTab(fetch, channelId, tab, continuation, signal) {
-  const offset = parseContinuation(continuation)
-  if (!isClaimId(channelId) || offset === null || (tab !== 'videos' && tab !== 'playlists')) return emptyPage()
-  return getChannelClaims(fetch, channelId, tab === 'videos' ? 'stream' : 'collection', Math.max(offset, 1), signal)
+  if (!isClaimId(channelId) || (tab !== 'videos' && tab !== 'playlists')) return emptyPage()
+  return getChannelClaims(fetch, channelId, tab === 'videos' ? 'stream' : 'collection', Number(continuation ?? 1), signal)
 }
 
 /** @type {Record<string, string | undefined>} */
@@ -416,9 +393,9 @@ const odysee = {
   },
 
   async search(fetch, query, type, continuation, signal, options) {
-    const from = parseContinuation(continuation)
-    const terms = typeof query === 'string' ? query.trim() : ''
-    if (!terms || from === null || (type !== 'videos' && type !== 'channels')) return emptyPage()
+    const from = Number(continuation ?? 0)
+    const terms = query.trim()
+    if (!terms || (type !== 'videos' && type !== 'channels')) return emptyPage()
 
     const params = new URLSearchParams({
       s: terms,
@@ -433,19 +410,13 @@ const odysee = {
     const ids = [...new Set(hits.map(hit => hit?.claimId).filter(isClaimId))]
     const claims = await claimsById(fetch, ids, { claim_type: [type === 'videos' ? 'stream' : 'channel'] }, signal)
 
-    /** @type {PlatformResult[]} */
-    const results = type === 'videos'
-      ? itemResults(claims)
-      : claims.flatMap(claim => {
-          const channel = parseChannel(claim)
-          return channel ? [{ kind: /** @type {const} */ ('channel'), channel }] : []
-        })
+    const results = type === 'videos' ? claimResults(claims) : claims.flatMap(claim => channelResults(parseChannel(claim)))
     return page(results, hits.length >= PAGE_SIZE ? String(from + PAGE_SIZE) : null)
   },
 
   async getPlaylist(fetch, id, continuation, signal) {
-    const offset = parseContinuation(continuation)
-    if (!isClaimId(id) || offset === null) return { playlist: null, page: emptyPage() }
+    const offset = Number(continuation ?? 0)
+    if (!isClaimId(id)) return { playlist: null, page: emptyPage() }
     const [claim] = await claimsById(fetch, [id], { claim_type: ['collection'] }, signal)
     const playlist = parsePlaylist(claim)
     if (!playlist) return { playlist: null, page: emptyPage() }
@@ -455,7 +426,7 @@ const odysee = {
     const claims = await claimsById(fetch, ids.slice(offset, offset + PAGE_SIZE), {}, signal)
     return {
       playlist,
-      page: page(itemResults(claims), offset + PAGE_SIZE < ids.length ? String(offset + PAGE_SIZE) : null)
+      page: page(claimResults(claims), offset + PAGE_SIZE < ids.length ? String(offset + PAGE_SIZE) : null)
     }
   }
 }

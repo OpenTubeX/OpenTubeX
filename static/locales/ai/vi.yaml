@@ -1880,6 +1880,8 @@ Settings:
     Import backup formats: "Định dạng được hỗ trợ: OpenTubeX (.zip), bản sao lưu NewPipe (.zip)"
     Feeds Skipped: Đã bỏ qua podcast và các nguồn cấp khác. Để theo dõi chúng, hãy bật nguồn cấp RSS trong Đăng ký › Nguồn cấp RSS, rồi nhập tệp tại đó.
   Sync Settings:
+    Deletion Interrupted: "Việc xóa bị gián đoạn trước khi máy chủ phản hồi. Tài khoản của bạn có thể đã bị xóa. Hãy kiểm tra kết nối rồi thử lại."
+    Separate profiles not supported: "Phiên bản máy chủ này không hỗ trợ đồng bộ hồ sơ riêng biệt. Dữ liệu của các hồ sơ này vẫn nằm trên thiết bị này."
     Saved Privacy Key Login Hint: "Thiết bị này vẫn còn khóa quyền riêng tư của tài khoản này, nên bạn có thể để trống cụm mật khẩu quyền riêng tư."
     Pairing Unavailable: "Ghép nối với thiết bị khác cần một máy chủ đồng bộ có địa chỉ https:// hỗ trợ ghép nối an toàn."
     Saved Privacy Key Rejected: "Khóa quyền riêng tư đã lưu trên thiết bị này không còn mở khóa được dữ liệu đã đồng bộ. Hãy nhập cụm mật khẩu quyền riêng tư của bạn."

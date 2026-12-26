@@ -9,82 +9,21 @@
       class="metadataLineSkeleton ft-shimmer"
       aria-hidden="true"
     />
-    <!-- The compact line leads with the views and says when, the full one adds the date and category -->
-    <template v-else-if="compact">
-      <span
-        v-if="parsedViewCount"
-        class="videoViews"
-      ><FtIcon
-        :icon="['fas', 'eye']"
-        class="statIcon"
-        aria-hidden="true"
-      />{{ parsedViewCount }}</span>
-      <span
-        v-if="isPremiereInProgress"
-        class="publishedDate"
-      ><FtIcon
-        :icon="['fas', 'tower-broadcast']"
-        class="statIcon"
-        aria-hidden="true"
-      />{{ t('Video.Premiere started', { timeAgo: publishedTimeAgo }) }}</span>
-      <span
-        v-else-if="publishedTimeAgo && !showExactPublishDates"
-        class="publishedTimeAgo"
-        :title="publishedDateText || null"
-      ><FtIcon
-        :icon="['fas', 'clock']"
-        class="statIcon"
-        aria-hidden="true"
-      />{{ publishedTimeAgo }}</span>
-      <!-- Also for upcoming videos, which have no time ago yet -->
-      <span
-        v-else-if="dateString"
-        class="publishedDate"
-        :title="publishedDateText"
-      ><FtIcon
-        :icon="['fas', 'calendar-days']"
-        class="statIcon"
-        role="img"
-        :aria-label="publishedString"
-      />{{ dateString }}</span>
-    </template>
     <template v-else>
       <span
-        v-if="isPremiereInProgress"
-        class="publishedDate"
+        v-for="stat in stats"
+        :key="stat.name"
+        :class="stat.name"
+        :title="stat.title"
       ><FtIcon
-        :icon="['fas', 'tower-broadcast']"
+        :icon="stat.icon"
         class="statIcon"
-        aria-hidden="true"
-      />{{ t('Video.Premiere started', { timeAgo: publishedTimeAgo }) }}</span>
-      <span
-        v-else-if="publishedDateText"
-        class="publishedDate"
-        :title="publishedDateText"
-      ><FtIcon
-        :icon="['fas', 'calendar-days']"
-        class="statIcon"
-        role="img"
-        :aria-label="publishedString"
-      />{{ dateString }}</span>
-      <span
-        v-if="publishedTimeAgo && !isPremiereInProgress"
-        class="publishedTimeAgo"
-      ><FtIcon
-        :icon="['fas', 'clock']"
-        class="statIcon"
-        aria-hidden="true"
-      />{{ publishedTimeAgo }}</span>
-      <span
-        v-if="parsedViewCount"
-        class="videoViews"
-      ><FtIcon
-        :icon="['fas', 'eye']"
-        class="statIcon"
-        aria-hidden="true"
-      />{{ parsedViewCount }}</span>
+        :role="stat.label ? 'img' : null"
+        :aria-label="stat.label"
+        :aria-hidden="stat.label ? null : 'true'"
+      />{{ stat.text }}</span>
       <bdi
-        v-if="category"
+        v-if="category && !compact"
         class="videoCategory"
         :title="`${t('Description.Video Category')} ${category}`"
       ><FtIcon
@@ -198,6 +137,30 @@ const publishedDateText = computed(() => {
   }
 
   return `${publishedString.value} ${dateString.value}`
+})
+
+/** The compact line leads with the views and says when, the full one adds the date. */
+const stats = computed(() => {
+  const views = parsedViewCount.value && { name: 'videoViews', icon: ['fas', 'eye'], text: parsedViewCount.value }
+  const premiere = isPremiereInProgress.value && {
+    name: 'publishedDate',
+    icon: ['fas', 'tower-broadcast'],
+    text: t('Video.Premiere started', { timeAgo: publishedTimeAgo.value })
+  }
+  const timeAgo = publishedTimeAgo.value && { name: 'publishedTimeAgo', icon: ['fas', 'clock'], text: publishedTimeAgo.value }
+  // Also for upcoming videos, which have no time ago yet
+  const date = dateString.value && {
+    name: 'publishedDate',
+    icon: ['fas', 'calendar-days'],
+    label: publishedString.value,
+    text: dateString.value,
+    title: publishedDateText.value
+  }
+
+  return (props.compact
+    ? [views, premiere || (!showExactPublishDates.value && timeAgo && { ...timeAgo, title: publishedDateText.value }) || date]
+    : [premiere || date, !premiere && timeAgo, views]
+  ).filter(Boolean)
 })
 
 const showSkeleton = computed(() => props.pending && !isPremiereInProgress.value && !publishedDateText.value)

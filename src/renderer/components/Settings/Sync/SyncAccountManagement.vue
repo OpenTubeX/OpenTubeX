@@ -237,10 +237,8 @@ import FtPrompt from '../../FtPrompt/FtPrompt.vue'
 
 import { useRelativeTimeClock } from '../../../composables/useRelativeTimeClock'
 import { formatDateTime } from '../../../helpers/dateFormat'
-import {
-  SyncServerClient,
-  isSessionExpiredError,
-} from '../../../helpers/sync-server'
+import { SyncServerClient } from '../../../helpers/sync-server'
+import { isSessionExpiredError } from '../../../helpers/sync-server-errors'
 import {
   decryptSyncServerDeviceInfo,
   getSyncServerDeviceIcon,
@@ -319,13 +317,12 @@ function isoDate(timestamp) {
 
 function systemLabel(deviceInfo) {
   const platformNames = {
-    aix: 'AIX',
     android: 'Android',
     darwin: 'macOS',
     freebsd: 'FreeBSD',
+    ios: 'iOS',
     linux: 'Linux',
     openbsd: 'OpenBSD',
-    sunos: 'SunOS',
     web: 'Web',
     win32: 'Windows',
   }

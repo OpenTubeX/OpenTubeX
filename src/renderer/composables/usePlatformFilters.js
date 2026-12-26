@@ -2,9 +2,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 /**
- * @typedef {import('../../platforms/types').Platform} Platform
- * @typedef {import('../../platforms/types').PlatformFilters} PlatformFilters
- * @typedef {import('../../platforms/types').PlatformFilterOptions} PlatformFilterOptions
+ * @import { Platform, PlatformFilterOptions, PlatformFilters } from '../../platforms/types'
  */
 
 /**

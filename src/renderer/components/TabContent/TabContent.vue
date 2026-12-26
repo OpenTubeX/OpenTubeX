@@ -516,35 +516,17 @@ let lifecycleRevision = 0
 // the unload watcher and onBeforeUnmount can both fire for one instance. Reset
 // when the tab mounts again so a subsequent mount receives one notification.
 let disposalNotified = false
-let pictureInPictureExitRequested = false
 
 async function disposeMountedContent() {
-  const pictureInPictureElement = document.pictureInPictureElement
-  let exitPictureInPicture = Promise.resolve()
-  if (
-    !pictureInPictureExitRequested &&
-    pictureInPictureElement &&
-    tabContentRef.value?.contains(pictureInPictureElement)
-  ) {
-    pictureInPictureExitRequested = true
-    try {
-      exitPictureInPicture = document.exitPictureInPicture().catch(error => {
-        console.error(`Failed to exit Picture-in-Picture for logical tab ${props.tab.id}:`, error)
-      }).finally(() => {
-        pictureInPictureExitRequested = false
-      })
-    } catch (error) {
-      pictureInPictureExitRequested = false
-      console.error(`Failed to exit Picture-in-Picture for logical tab ${props.tab.id}:`, error)
-    }
-  }
-
-  const notifyBeforeDispose = disposalNotified
-    ? Promise.resolve()
-    : tabLifecycleService.run(props.tab.id, 'beforeDispose')
-
+  if (disposalNotified) return
   disposalNotified = true
-  await Promise.all([exitPictureInPicture, notifyBeforeDispose])
+  const pictureInPictureElement = document.pictureInPictureElement
+  await Promise.all([
+    pictureInPictureElement && tabContentRef.value?.contains(pictureInPictureElement) && document.exitPictureInPicture().catch(error => {
+      console.error(`Failed to exit Picture-in-Picture for logical tab ${props.tab.id}:`, error)
+    }),
+    tabLifecycleService.run(props.tab.id, 'beforeDispose')
+  ])
 }
 
 watch(
@@ -577,7 +559,6 @@ watch(
 
     initialized.value = true
     disposalNotified = false
-    pictureInPictureExitRequested = false
     await nextTick()
     updateLoaderState()
     if (mountRevision > acknowledgedMountRevision) {

@@ -31,13 +31,11 @@
             v-if="tab.isIncognito"
             :icon="['fas', 'user-secret']"
             class="incognitoIcon"
-            aria-hidden="true"
           />
           <FtIcon
             v-if="tab.isPinned && !showIconContainer"
             :icon="['fas', 'thumbtack']"
             class="pinIcon"
-            aria-hidden="true"
           />
           <TabIcon
             v-if="showLoadingDot"
@@ -59,19 +57,16 @@
               v-if="playbackIndicatorIcon"
               :icon="playbackIndicatorIcon"
               class="playingIcon playingBadge"
-              aria-hidden="true"
             />
             <FtIcon
               v-else-if="tab.automaticallyUnloaded"
               :icon="['fas', 'memory']"
               class="autoUnloadIcon playingBadge"
-              aria-hidden="true"
             />
             <FtIcon
               v-if="tab.isPinned"
               :icon="['fas', 'thumbtack']"
               class="pinIcon pinBadge"
-              aria-hidden="true"
             />
           </component>
           <button
@@ -82,20 +77,17 @@
             <FtIcon
               :icon="playbackIndicatorIcon"
               class="playingIcon"
-              aria-hidden="true"
             />
           </button>
           <FtIcon
             v-else-if="tab.isPlaying"
             :icon="['fas', 'play']"
             class="playingIcon"
-            aria-hidden="true"
           />
           <FtIcon
             v-else-if="tab.automaticallyUnloaded"
             :icon="['fas', 'memory']"
             class="autoUnloadIcon"
-            aria-hidden="true"
           />
           <span class="tabTitleText">{{ tab.title }}</span>
         </span>
@@ -104,8 +96,6 @@
           class="tabLoadingLine"
           :corner-radius="16 * store.getters.getUiRoundness / 100"
           :progress="70"
-          :start-arc-fraction="0.5"
-          :end-arc-fraction="0.5"
         />
         <button
           class="closeButton"

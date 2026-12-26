@@ -133,10 +133,6 @@
     --comment-inline-padding: 10px;
   }
 
-  .commentReplyContent .commentThumbnailHidden {
-    font-size: 14px;
-  }
-
   .commentReplyBranchCapped > .commentReplyChildren {
     margin-inline-start: 0;
   }

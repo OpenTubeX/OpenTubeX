@@ -1540,6 +1540,7 @@ export class TabManager {
         id: randomUUID(),
         closeOrder,
         url: tab.url,
+        route: getRouteFromUrl(tab.url),
         title: tab.title,
         isPinned: tab.isPinned,
         color: tab.color,
@@ -2422,6 +2423,7 @@ export class TabManager {
 
     this.tabs.delete(tabId)
     this.previews.forget(tabId)
+    this.selectedTabIds = this.selectedTabIds.filter(selectedTabId => selectedTabId !== tabId)
     this._deferredCloseTabIds.delete(tabId)
     this._deferredCloseOrder.delete(tabId)
     this._deferredUnloadTabIds.delete(tabId)
@@ -2724,7 +2726,7 @@ export class TabManager {
           ? tab.navigationHistoryIndex
           : undefined,
         url: tab.url,
-        route: cloneRoute(tab.route),
+        route: tab.route,
         title: tab.title,
         avatarUrl: includeAvatar ? avatarUrl : undefined,
         isActive: tab.id === this.activeTabId,
@@ -2753,7 +2755,7 @@ export class TabManager {
       closedTabs: this.closedTabs.toReversed().map(tab => ({
         id: tab.id,
         url: tab.url,
-        route: cloneRoute(getRouteFromUrl(tab.url)),
+        route: tab.route,
         title: tab.title ?? formatDefaultTabTitle(tab.url),
         isPinned: tab.isPinned === true,
         color: TabManager.normalizeTabColor(tab.color),

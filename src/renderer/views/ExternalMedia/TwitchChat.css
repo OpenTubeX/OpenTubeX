@@ -12,19 +12,6 @@
   overflow-anchor: none;
 }
 
-.twitchChatInner {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-block-size: 0;
-}
-
-.liveChatComments {
-  block-size: auto;
-  flex: 1 1 auto;
-  min-block-size: 0;
-}
-
 .comment {
   display: block;
 }
@@ -465,36 +452,7 @@
   display: none;
 }
 
-/* The one Translate button, which shows in the message that is hovered, tapped or focused, beside its Reply button. */
-.chatTranslateButton {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
-  display: grid;
-  place-items: center;
-  block-size: 26px;
-  inline-size: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--shape-corner-small);
-  background-color: var(--card-bg-color);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
-  color: var(--primary-text-color);
-  cursor: pointer;
-}
-
-.chatTranslateButton:hover {
-  background-color: var(--side-nav-hover-color);
-}
-
-.chatTranslateButton.active {
-  color: var(--accent-color);
-}
-
-.chatTranslateButton:disabled {
-  cursor: progress;
-}
-
+/* Beside the Reply button of its message */
 .comment:has(> .chatReplyButton) > .chatTranslateButton {
   inset-inline-end: 28px;
 }

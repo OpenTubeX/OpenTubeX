@@ -1,7 +1,6 @@
 import { twitchGql } from './twitchGql.js'
 import { isTwitchLogin, isTwitchMediaHost, TWITCH_ID_PATTERN } from './twitchUrls.js'
 import { buildYtDlpStoryboardVtt } from './main/ytDlpStoryboard.js'
-import { withRequestTimeout } from './sharedUtils.js'
 
 const REQUEST_TIMEOUT_MS = 10_000
 
@@ -91,11 +90,11 @@ function codecFromTransportStream(bytes) {
   return null
 }
 
-async function probeQuality(url, fetcher, signal) {
+async function probeQuality(url, fetcher) {
   try {
     const response = await fetcher(url, {
       headers: { Range: 'bytes=0-4095' },
-      signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     })
     if (!response.ok) return null
     const body = await response.text()
@@ -109,7 +108,7 @@ async function probeQuality(url, fetcher, signal) {
       const segment = await fetcher(segmentUrl.href, {
         headers: { Range: 'bytes=0-65535' },
         responseType: 'arraybuffer',
-        signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
       })
       if (!segment.ok) return null
       return codecFromTransportStream(new Uint8Array(await segment.arrayBuffer()))
@@ -122,22 +121,21 @@ async function probeQuality(url, fetcher, signal) {
       const init = await fetcher(initUrl.href, {
         headers: { Range: 'bytes=0-4095' },
         responseType: 'arraybuffer',
-        signal: withRequestTimeout(signal, REQUEST_TIMEOUT_MS)
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
       })
       if (!init.ok) return null
       return codecFromMp4Init(new Uint8Array(await init.arrayBuffer()))
     }
-  } catch (error) {
-    // This quality is unavailable, unless the caller gave up
-    if (signal?.aborted) throw error
+  } catch {
+    // This quality is unavailable
   }
   return null
 }
 
-async function fetchStoryboard(preview, duration, fetcher, signal) {
+async function fetchStoryboard(preview, duration, fetcher) {
   if (!Number.isFinite(duration) || duration <= 0) return null
   try {
-    const response = await fetcher(preview.href, { signal: withRequestTimeout(signal, 1000) })
+    const response = await fetcher(preview.href, { signal: AbortSignal.timeout(1000) })
     if (!response.ok) return null
     const metadata = await response.json()
     if (!Array.isArray(metadata)) return null
@@ -164,10 +162,10 @@ async function fetchStoryboard(preview, duration, fetcher, signal) {
   }
 }
 
-async function buildPlaylist(preview, path, fetcher, signal) {
+async function buildPlaylist(preview, path, fetcher) {
   const variants = await Promise.all(QUALITIES.map(async ([quality, resolution, frameRate]) => {
     const url = new URL(path(quality), preview).href
-    const codec = await probeQuality(url, fetcher, signal)
+    const codec = await probeQuality(url, fetcher)
     if (!codec) return null
     const attributes = [
       `BANDWIDTH=${quality === 'chunked' ? 8534000 : Number.parseInt(quality) * 7000}`,
@@ -186,12 +184,11 @@ async function buildPlaylist(preview, path, fetcher, signal) {
  * @param {string} query
  * @param {(url: string, options?: object) => Promise<Response>} fetcher
  * @param {string | null} [accessToken] the Twitch account's, which unlocks what it may watch, such as 1440p
- * @param {AbortSignal} [signal]
  */
-async function queryTwitch(query, fetcher, accessToken = null, signal) {
+async function queryTwitch(query, fetcher, accessToken = null) {
   // A sign-in that ended still plays what everyone may watch. The app notices
   // the ended sign-in when it checks it.
-  return (await twitchGql({ fetcher, query, token: accessToken, signal, timeoutMs: REQUEST_TIMEOUT_MS, retryAnonymousOn401: true }))?.data
+  return (await twitchGql({ fetcher, query, token: accessToken, timeoutMs: REQUEST_TIMEOUT_MS, retryAnonymousOn401: true }))?.data
 }
 
 /**
@@ -200,16 +197,14 @@ async function queryTwitch(query, fetcher, accessToken = null, signal) {
  * @param {string} videoId
  * @param {(url: string, options?: object) => Promise<Response>} fetcher
  * @param {string} accessToken
- * @param {AbortSignal} [signal]
  * @returns {Promise<string | null>} null when Twitch gives no access to it
  */
-export async function fetchTwitchVodManifestUrl(videoId, fetcher, accessToken, signal) {
+export async function fetchTwitchVodManifestUrl(videoId, fetcher, accessToken) {
   if (!TWITCH_ID_PATTERN.test(videoId)) return null
   const token = (await queryTwitch(
     `query { videoPlaybackAccessToken(id: "${videoId}", params: { platform: "web", playerBackend: "mediaplayer", playerType: "site" }) { value signature } }`,
     fetcher,
-    accessToken,
-    signal
+    accessToken
   ))?.videoPlaybackAccessToken
   if (typeof token?.value !== 'string' || typeof token.signature !== 'string') return null
   const url = new URL(`https://usher.ttvnw.net/vod/${videoId}.m3u8`)
@@ -232,74 +227,48 @@ export async function fetchTwitchVodManifestUrl(videoId, fetcher, accessToken, s
  * live playlist, which only holds the last few seconds.
  * @param {string} login
  * @param {(url: string, options?: object) => Promise<Response>} fetcher
- * @param {AbortSignal} [signal]
  * @returns {Promise<{ playlist: string, startedAt: number } | null>} null when the
  * channel is offline or keeps no VODs. `startedAt` is when the recording begins, in ms since the epoch.
  */
-export async function fetchTwitchLiveVod(login, fetcher, signal) {
+export async function fetchTwitchLiveVod(login, fetcher) {
   if (!isTwitchLogin(login)) return null
-  const data = await queryTwitch(`query { user(login: "${login}") { stream { createdAt archiveVideo { id status broadcastType seekPreviewsURL } } } }`, fetcher, null, signal)
+  const data = await queryTwitch(`query { user(login: "${login}") { stream { createdAt archiveVideo { id status broadcastType seekPreviewsURL } } } }`, fetcher)
   const stream = data?.user?.stream
   const video = stream?.archiveVideo
   const startedAt = Date.parse(stream?.createdAt)
   if (video?.status !== 'RECORDING' || !video.seekPreviewsURL || !TWITCH_ID_PATTERN.test(video.id) || !Number.isFinite(startedAt)) return null
-  const playlist = await buildPlaylist(new URL(video.seekPreviewsURL), getVodPath(video, video.id), fetcher, signal)
+  const playlist = await buildPlaylist(new URL(video.seekPreviewsURL), getVodPath(video, video.id), fetcher)
   return { playlist, startedAt }
 }
 
 /**
  * @param {string} videoId
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
- * @param {AbortSignal} [signal]
  */
-async function queryVideo(videoId, fetcher, signal) {
-  return (await queryTwitch(`query { video(id: "${videoId}") { title description lengthSeconds viewCount createdAt broadcastType seekPreviewsURL previewThumbnailURL(width: 320, height: 180) owner { login displayName profileImageURL(width: 70) } } }`, fetcher, null, signal))?.video ?? null
-}
-
-function toVideoDetails(video) {
-  return {
-    title: video.title ?? null,
-    description: video.description ?? null,
-    duration: video.lengthSeconds ?? null,
-    viewCount: video.viewCount ?? null,
-    createdAt: video.createdAt ?? null,
-    thumbnail: video.previewThumbnailURL ?? null,
-    owner: video.owner ?? null
-  }
+async function queryVideo(videoId, fetcher) {
+  return (await queryTwitch(`query { video(id: "${videoId}") { title description lengthSeconds viewCount createdAt broadcastType seekPreviewsURL previewThumbnailURL(width: 320, height: 180) owner { login displayName profileImageURL(width: 70) } } }`, fetcher))?.video ?? null
 }
 
 /**
  * The details of a VOD, without its playlist.
  * @param {string} videoId
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
- * @param {AbortSignal} [signal]
  */
-export async function fetchTwitchVodDetails(videoId, fetcher, signal) {
-  if (!TWITCH_ID_PATTERN.test(videoId)) return null
-  const video = await queryVideo(videoId, fetcher, signal)
-  return video ? toVideoDetails(video) : null
+export async function fetchTwitchVodDetails(videoId, fetcher) {
+  return TWITCH_ID_PATTERN.test(videoId) ? await queryVideo(videoId, fetcher) : null
 }
 
 /**
  * @param {string} videoId
  * @param {(url: string, options: RequestInit) => Promise<Response>} fetcher
- * @param {AbortSignal} [signal]
  */
-export async function fetchTwitchSubOnlyVod(videoId, fetcher, signal) {
+export async function fetchTwitchSubOnlyVod(videoId, fetcher) {
   if (!TWITCH_ID_PATTERN.test(videoId)) return null
-  const video = await queryVideo(videoId, fetcher, signal)
+  const video = await queryVideo(videoId, fetcher)
   if (!video?.seekPreviewsURL) throw new Error('Twitch VOD preview is unavailable')
   const preview = new URL(video.seekPreviewsURL)
   const path = getVodPath(video, videoId)
-  const storyboard = fetchStoryboard(preview, video.lengthSeconds, fetcher, signal)
-  const playlist = await buildPlaylist(preview, path, fetcher, signal)
-  const storyboardVtt = await storyboard
-  // A failed preview is optional, but one the caller aborted must not complete the lookup
-  signal?.throwIfAborted()
-
-  return {
-    playlist,
-    storyboardVtt,
-    video: toVideoDetails(video)
-  }
+  const storyboard = fetchStoryboard(preview, video.lengthSeconds, fetcher)
+  const playlist = await buildPlaylist(preview, path, fetcher)
+  return { playlist, storyboardVtt: await storyboard, video }
 }

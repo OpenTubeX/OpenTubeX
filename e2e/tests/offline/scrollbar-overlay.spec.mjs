@@ -744,6 +744,47 @@ test.describe('overlay scrollbars', () => {
       ))).toBe(true)
     })
 
+    test('passes the wheel to the page while a contained container has nothing to scroll', { tag: '@scale' }, async ({ page }) => {
+      await addPageOverflow(page)
+      const viewport = await addNestedCustomSpeedScroller(page, 'data-contained-wheel-test', 0)
+      await viewport.evaluate(element => { element.style.overscrollBehavior = 'contain' })
+      const setContentHeight = height => viewport.evaluate((element, height) => {
+        element.firstElementChild.style.height = `${height}px`
+      }, height)
+      const wheel = async () => {
+        await page.evaluate(() => {
+          window.scrollTo(0, 0)
+          window.__containedWheelSeen = false
+          window.addEventListener('wheel', () => { window.__containedWheelSeen = true }, { capture: true, once: true, passive: true })
+        })
+        await page.mouse.wheel(0, 120)
+        await expect.poll(() => page.evaluate(() => window.__containedWheelSeen)).toBe(true)
+      }
+
+      await viewport.hover()
+      // The browser scrolls at 100%, and the app at other speeds. The app's
+      // animation outlasts a reset of the page, so the page scrolls last.
+      for (const speed of [100, 200]) {
+        await page.evaluate(speed => window.$store.commit('setScrollSpeed', speed), speed)
+
+        await setContentHeight(300)
+        await expect(viewport).toHaveCSS('overscroll-behavior-y', 'contain')
+        // At its end, only the containment keeps the wheel from the page.
+        await viewport.evaluate(element => { element.scrollTop = element.scrollHeight })
+        await wheel()
+        // The page would start to scroll within a few frames of the event.
+        expect(await page.evaluate(async () => {
+          for (let frame = 0; frame < 30 && window.scrollY === 0; frame++) await new Promise(requestAnimationFrame)
+          return window.scrollY
+        })).toBe(0)
+
+        await setContentHeight(50)
+        await expect(viewport).toHaveCSS('overscroll-behavior-y', 'auto')
+        await wheel()
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(50)
+      }
+    })
+
     test('hands a wheel burst to the page at a pending nested boundary', async ({ page }) => {
       await addPageOverflow(page)
       const viewport = await addNestedCustomSpeedScroller(

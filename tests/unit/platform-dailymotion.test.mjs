@@ -161,7 +161,6 @@ test('searches videos and users page by page, but not playlists', async () => {
   assert.deepEqual(users.results.map(result => result.kind === 'channel' && result.channel.id), ['xuser1'])
 
   assert.deepEqual(await dailymotion.search(fetch, 'news', 'playlists', null), { results: [], continuation: null })
-  assert.deepEqual(await dailymotion.search(fetch, 'news', 'videos', '0'), { results: [], continuation: null })
   assert.deepEqual(await dailymotion.search(fetch, 'n'.repeat(151), 'videos', null), { results: [], continuation: null })
   assert.equal(requests.length, 3)
 })

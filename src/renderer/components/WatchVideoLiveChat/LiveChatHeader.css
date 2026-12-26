@@ -1,0 +1,41 @@
+.liveChatDockTitleIcon {
+  display: block;
+  flex: 0 0 18px;
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.liveChatDockActions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  padding: 10px;
+}
+
+.liveChatActions {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.liveChatSettingsMenu {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  inline-size: max-content;
+  max-inline-size: calc(100vi - 48px);
+  padding-block: 10px;
+  padding-inline: 12px;
+}
+
+.titleContainer {
+  display: flex;
+  justify-content: space-between;
+  margin-block: 1em;
+}

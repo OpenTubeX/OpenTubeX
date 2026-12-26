@@ -653,7 +653,7 @@ test('external media in an incognito tab saves no position, even when the tab cl
   const video = await waitForPlayback(page)
   await video.evaluate(element => { element.currentTime = 12 })
   await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
-  await page.evaluate(() => window.$store.dispatch('closeActiveTab'))
+  await page.evaluate(() => window.$store.dispatch('closeTab', window.$store.getters.getActiveTabId))
   await expect(page.locator('.tab .incognitoIcon')).toHaveCount(0)
   // A regular tab saves the same media, so the closed tab's save would have landed before it
   await submitSearch(page, TWITCH_VOD_URL)
@@ -1486,7 +1486,7 @@ test('plays a Twitch VOD when yt-dlp reports subscriber-only access', async ({ a
     ipcMain.handle('twitch-sub-only-vod', (_event, id) => ({
       playlist: '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=5040000,CODECS="avc1.64001f",RESOLUTION=1920x1080,FRAME-RATE=30\nhttps://vod.example.test/720p60/index-dvr.m3u8\n',
       storyboardVtt: 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nhttps://vod.example.test/storyboards/0.jpg#xywh=0,0,320,180\n\n',
-      video: { title: 'Subscriber archive', duration: 2, owner: { login: 'example' } },
+      video: { title: 'Subscriber archive', lengthSeconds: 2, owner: { login: 'example' } },
       id
     }))
   })

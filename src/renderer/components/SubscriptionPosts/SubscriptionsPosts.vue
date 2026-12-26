@@ -41,7 +41,6 @@ import store from '../../store/index'
 import { useKeepAliveEffectScope } from '../../composables/useKeepAliveEffectScope'
 import { useSubscriptionChannelUpdates } from '../../composables/useSubscriptionChannelUpdates'
 import { useSubscriptionFeedStatus } from '../../composables/useSubscriptionFeedStatus'
-import { afterPageGestures } from '../../helpers/pageGestures'
 import { refreshSubscriptionFeedTogether } from '../../helpers/feedsRefreshedTogether'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 
@@ -120,18 +119,6 @@ watch(() => activeSubscriptionList.value.map((channel) => channel.id).join(','),
   loadPostsFromCacheSometimes()
 })
 
-watch(
-  () => store.getters.getSubscriptionPostsLastRefreshTimestamp,
-  () => {
-    // A refresh that ends during a tab swipe must not stall it
-    afterPageGestures(() => {
-      if (subscriptionCacheReady.value) {
-        loadPostsFromCacheForAllActiveProfileChannels()
-      }
-    })
-  }
-)
-
 if (!subscriptionCacheReady.value) {
   watch(subscriptionCacheReady, () => {
     if (!alreadyLoadedRemotely) {
@@ -207,8 +194,9 @@ function loadPostsFromCacheForAllActiveProfileChannels() {
 
 // Show the channels that have been fetched so far, instead of waiting for the
 // whole refresh to finish
-useSubscriptionChannelUpdates('posts', () => {
-  if (subscriptionCacheReady.value) {
+const publishRefresh = useSubscriptionChannelUpdates('posts', (refreshSucceeded) => {
+  // A finished refresh fills the feed even when the saved cache failed to load
+  if (refreshSucceeded || subscriptionCacheReady.value) {
     loadPostsFromCacheForAllActiveProfileChannels()
   }
 })
@@ -234,17 +222,14 @@ async function loadPostsForSubscriptionsFromRemote(automatic = false) {
       automatic
     })
     if (refreshedPosts !== null) {
-      afterPageGestures(loadPostsFromCacheForAllActiveProfileChannels)
       lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionPostsLastRefreshTimestamp
     }
   } finally {
-    // A refresh that was cancelled, never ran, or failed loads nothing, but a
-    // retried cache load waited for it
-    if (refreshedPosts === null && subscriptionCacheReady.value) {
-      loadPostsFromCacheForAllActiveProfileChannels()
-    }
     remoteRefreshRunning = false
-    isLoading.value = false
+    // Publishes canceled and failed refreshes too, as a retried cache load waited
+    // for them. A hidden feed keeps loading until it shows the result.
+    const succeeded = refreshedPosts !== null
+    isLoading.value = (succeeded || subscriptionCacheReady.value) && !publishRefresh(succeeded)
   }
 }
 

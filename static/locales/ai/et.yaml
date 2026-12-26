@@ -1745,6 +1745,8 @@ Settings:
     Import backup formats: "Toetatud vormingud: OpenTubeX (.zip), NewPipe’i varukoopia (.zip)"
     Feeds Skipped: Taskuhäälingud ja muud vood jäeti vahele. Nende jälgimiseks lülita RSS-vood sisse jaotises Tellimused › RSS-vood ja impordi fail seal.
   Sync Settings:
+    Deletion Interrupted: "Kustutamine katkes enne, kui server vastas. Teie konto võib olla juba kustutatud. Kontrollige ühendust ja proovige uuesti."
+    Separate profiles not supported: "See serveriversioon ei toeta eraldi profiilide sünkroonimist. Nende andmed jäävad sellesse seadmesse."
     Saved Privacy Key Login Hint: "Selles seadmes on selle konto privaatsusvõti endiselt olemas, seega võid privaatsusparoolifraasi tühjaks jätta."
     Pairing Unavailable: "Teise seadmega sidumiseks on vaja https://-aadressiga sünkroonimisserverit, mis toetab turvalist sidumist."
     Saved Privacy Key Rejected: "Selle seadme salvestatud privaatsusvõti ei ava enam sünkroonitud andmeid. Sisesta oma privaatsusparoolifraas."

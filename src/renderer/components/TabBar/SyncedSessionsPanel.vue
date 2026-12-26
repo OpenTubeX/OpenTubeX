@@ -140,9 +140,10 @@ function deviceTabAttributes(session, index) {
 
 /** @param {KeyboardEvent} event */
 function handleDeviceTabKeydown(event, index) {
+  const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
   const target = {
-    ArrowLeft: index - 1,
-    ArrowRight: index + 1,
+    ArrowLeft: rtl ? index + 1 : index - 1,
+    ArrowRight: rtl ? index - 1 : index + 1,
     Home: 0,
     End: props.sessions.length - 1,
   }[event.key]

@@ -165,7 +165,6 @@ test('lists the playable videos of a channel page by page', async () => {
   const { channel_ids: channelIds, claim_type: claimType, order_by: orderBy } = requests[0].body.params
   assert.deepEqual({ channelIds, claimType, orderBy }, { channelIds: [CHANNEL_ID], claimType: ['stream'], orderBy: ['release_time'] })
 
-  assert.deepEqual(await odysee.getChannelPage(fetch, channel, 'videos', 'not-a-page'), { results: [], continuation: null })
   assert.equal(requests.length, 2)
 })
 

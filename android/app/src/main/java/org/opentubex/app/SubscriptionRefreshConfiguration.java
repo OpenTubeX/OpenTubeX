@@ -60,8 +60,6 @@ final class SubscriptionRefreshConfiguration {
     private SubscriptionRefreshConfiguration() {}
 
     static synchronized void save(Context context, JSONObject configuration) {
-        SubscriptionRefreshDownloadMetadata.configureRelativeTimes(configuration.optJSONArray("relativeTimes"));
-        SubscriptionRefreshDownloadMetadata.configurePremiereBadge(configuration.optString("premiereBadge"));
         write(preferences(context), configuration.toString());
     }
 
@@ -117,12 +115,6 @@ final class SubscriptionRefreshConfiguration {
         }
     }
 
-    /** The feeds of a type, or null when the settings cannot be read now. */
-    static List<Feed> findFeeds(Context context, String type) {
-        List<Feed> feeds = readFeeds(context);
-        return feeds == null ? null : ofType(feeds, type);
-    }
-
     static List<Feed> ofType(List<Feed> feeds, String type) {
         List<Feed> matches = new ArrayList<>();
         for (Feed feed : feeds) {
@@ -135,7 +127,6 @@ final class SubscriptionRefreshConfiguration {
         SubscriptionRefreshDownloadMetadata.configureRelativeTimes(configuration.optJSONArray("relativeTimes"));
         SubscriptionRefreshDownloadMetadata.configurePremiereBadge(configuration.optString("premiereBadge"));
         String instanceUrl = configuration.optString("instanceUrl", "").replaceAll("/+$", "");
-
 
         String authorization = configuration.isNull("authorization")
             ? null

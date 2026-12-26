@@ -1879,6 +1879,8 @@ Settings:
     Import backup formats: "Studd snið: OpenTubeX (.zip), öryggisafrit NewPipe (.zip)"
     Feeds Skipped: Hlaðvörpum og öðrum straumum var sleppt. Til að fylgjast með þeim skaltu kveikja á RSS-straumum undir Áskriftir › RSS-straumar og flytja skrána inn þar.
   Sync Settings:
+    Deletion Interrupted: "Eyðingin rofnaði áður en þjónninn svaraði. Verið getur að reikningnum þínum hafi þegar verið eytt. Athugaðu tenginguna og reyndu aftur."
+    Separate profiles not supported: "Þessi útgáfa þjónsins styður ekki samstillingu aðskilinna notandasniða. Gögn þeirra verða áfram á þessu tæki."
     Saved Privacy Key Login Hint: "Þetta tæki er enn með persónuverndarlykil þessa aðgangs, svo þú getur skilið persónuverndarlykilorðasetninguna eftir tóma."
     Pairing Unavailable: "Pörun við annað tæki krefst samstillingarþjóns með https://-vistfangi sem styður örugga pörun."
     Saved Privacy Key Rejected: "Vistaði persónuverndarlykillinn á þessu tæki opnar ekki lengur samstilltu gögnin. Sláðu inn persónuverndarlykilorðasetninguna þína."

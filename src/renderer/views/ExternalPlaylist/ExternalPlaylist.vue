@@ -64,7 +64,7 @@
       </div>
       <!-- The next page button below tries again -->
       <FtStatusMessage
-        v-if="pageError"
+        v-if="moreError"
         compact
         :message="t('Platforms.Load Error', { platform: platform.name })"
       />
@@ -82,8 +82,8 @@
       <FtAutoLoadNextPageWrapper
         v-if="continuation !== null"
         :key="autoLoadRevision"
-        :loading="loadingMore"
-        :paused="pageError"
+        :loading="moreLoading"
+        :paused="moreError"
         @load-next-page="loadMore"
       >
         <div
@@ -101,7 +101,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
@@ -115,11 +115,12 @@ import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import PlatformResultList from '../../components/PlatformResultList/PlatformResultList.vue'
 
 import { getPlatformFetch, platformErrorAppearance } from '../../helpers/platformFetch'
-import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
+import { usePagedResults } from '../../composables/usePagedResults'
 import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { openExternalLink } from '../../helpers/utils'
 import { useTabTitle } from '../../tabs/TabContext'
-import { getPlatform, getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/index'
+import { getPlatform } from '../../../platforms/index'
+import { getPlatformChannelRoute, PLATFORM_ICONS } from '../../../platforms/routes'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -130,34 +131,22 @@ const playlistId = computed(() => typeof route.query.id === 'string' ? route.que
 
 /** @type {import('vue').ShallowRef<import('../../../platforms/types').PlatformPlaylist | null>} */
 const playlist = shallowRef(null)
-/** @type {import('vue').ShallowRef<import('../../../platforms/types').PlatformResult[]>} */
-const results = shallowRef([])
-const continuation = ref(/** @type {string | null} */ (null))
+// A playlist can hold the same item more than once
+const { results, continuation, moreLoading, moreError, autoLoadRevision, startOver, loadMore } = usePagedResults(
+  async (next, signal) => (await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, next, signal)).page,
+  (shown, page) => [...shown, ...page]
+)
 const isLoading = ref(true)
-const loadingMore = ref(false)
 const notFound = ref(false)
-const pageError = ref(false)
 const channelRoute = computed(() => playlist.value?.channelId
   ? getPlatformChannelRoute(playlist.value.platform, playlist.value.channelId)
   : null)
 
-let loadGeneration = 0
-/** @type {AbortController | null} */
-let loadController = null
-
 async function loadPlaylist() {
-  const generation = ++loadGeneration
-  loadController?.abort()
-  const controller = new AbortController()
-  loadController = controller
+  const signal = startOver()
   isLoading.value = true
-  // A page of the previous playlist may still be loading
-  loadingMore.value = false
   notFound.value = false
-  pageError.value = false
   playlist.value = null
-  results.value = []
-  continuation.value = null
   if (!platform.value || !playlistId.value) {
     notFound.value = true
     setTabTitle(platform.value?.name ?? t('Playlist.Playlist Title Unavailable'))
@@ -167,8 +156,8 @@ async function loadPlaylist() {
   setTabTitle(platform.value.name, { placeholder: true })
   const pageRoute = route.fullPath
   try {
-    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, null, controller.signal)
-    if (generation !== loadGeneration) return
+    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, null, signal)
+    if (signal.aborted) return
     playlist.value = result.playlist
     notFound.value = result.playlist === null
     results.value = result.page.results
@@ -178,38 +167,12 @@ async function loadPlaylist() {
       rememberPlatformPageLink(pageRoute, result.playlist.url)
     }
   } catch (error) {
-    if (generation !== loadGeneration) return
+    if (signal.aborted) return
     console.error('Failed to load the playlist', error)
   } finally {
-    if (generation === loadGeneration) isLoading.value = false
+    if (!signal.aborted) isLoading.value = false
   }
 }
-
-const autoLoadRevision = useAutoLoadRevision(() => continuation.value)
-
-async function loadMore() {
-  if (loadingMore.value || continuation.value === null) return
-  const generation = loadGeneration
-  loadingMore.value = true
-  pageError.value = false
-  try {
-    const result = await platform.value.getPlaylist(getPlatformFetch(platform.value.id), playlistId.value, continuation.value, loadController?.signal)
-    if (generation !== loadGeneration) return
-    results.value = [...results.value, ...result.page.results]
-    continuation.value = result.page.continuation
-  } catch (error) {
-    if (generation !== loadGeneration) return
-    console.error('Failed to load more of the playlist', error)
-    pageError.value = true
-  } finally {
-    if (generation === loadGeneration) loadingMore.value = false
-  }
-}
-
-onBeforeUnmount(() => {
-  loadGeneration++
-  loadController?.abort()
-})
 
 watch([() => route.query.platform, () => route.query.id], loadPlaylist, { immediate: true })
 </script>

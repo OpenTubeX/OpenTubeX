@@ -73,12 +73,14 @@ test('header swipes can start on button without capturing taps', async () => {
   assert.deepEqual(captures, [1], 'capture only after horizontal dragging')
 })
 
-test('header swipes leave input interactions alone', async () => {
-  const { context, event, captures, swipe } = await headerGesture('input')
-  context.startPageSwipe(event)
-  context.movePageSwipe({ ...event, clientX: 150, timeStamp: 200 })
-  assert.equal(swipe(), null)
-  assert.deepEqual(captures, [])
+test('header swipes leave inputs and sheets opened from the header alone', async () => {
+  for (const target of ['input', 'dialog']) {
+    const { context, event, captures, swipe } = await headerGesture(target)
+    context.startPageSwipe(event)
+    context.movePageSwipe({ ...event, clientX: 150, timeStamp: 200 })
+    assert.equal(swipe(), null, target)
+    assert.deepEqual(captures, [], target)
+  }
 })
 
 test('vertical movement abandons a pending header swipe', async () => {

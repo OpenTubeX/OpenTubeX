@@ -26,6 +26,8 @@ import { isRendered } from './rendered'
  */
 
 const VIEWPORT_ATTRIBUTE = 'data-overlayscrollbars-viewport'
+// Lists the axes with something to scroll, see overlayScrollbars.css.
+const SCROLLABLE_AXES_ATTRIBUTE = 'data-scrollbar-axes'
 // Browsers without scroll-linked animations, such as Firefox, position the
 // bars from scroll events instead.
 const SCROLL_LINKED = typeof ScrollTimeline !== 'undefined'
@@ -398,6 +400,11 @@ function create(element) {
           setClass(bar.scrollbar, 'os-scrollbar-unusable', !bar.usable)
           setClass(bar.scrollbar, 'os-scrollbar-cornerless', !horizontal.usable || !vertical.usable)
           setClass(bar.scrollbar, 'os-scrollbar-rtl', rtl)
+        }
+        if (isPage) return
+        const axes = scrollbars.filter(bar => bar.usable).map(bar => bar.axis).join(' ')
+        if (element.getAttribute(SCROLLABLE_AXES_ATTRIBUTE) !== axes) {
+          element.setAttribute(SCROLLABLE_AXES_ATTRIBUTE, axes)
         }
       },
       // Measure every usable bar before writing any animation, so restyling one
@@ -925,6 +932,7 @@ function toggleOverlayScrollbars(element, enabled) {
   } else if (!enabled && instance) {
     instance.destroy()
     element.removeAttribute(VIEWPORT_ATTRIBUTE)
+    element.removeAttribute(SCROLLABLE_AXES_ATTRIBUTE)
   }
 }
 

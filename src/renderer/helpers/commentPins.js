@@ -3,14 +3,10 @@ import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames
 import { commentPinKeyOwner, getReplyPinMarkerPrefix, hasPinnedCommentReply, normalizeCommentPinRecord, normalizePinState, sanitizeCommentSnapshot } from '../../commentPins.js'
 import { emitCommentPinsChanged, emitCommentPinsSaved, onCommentPinsChanged as onChanged } from './sync-comment-pins.js'
 
-export { hasPinnedCommentReply }
+export { hasPinnedCommentReply, sanitizeCommentSnapshot }
 
 /** Where versions before the datastore kept every profile's pins */
 export const LEGACY_STORAGE_KEY = 'opentubex-comment-pins'
-
-export function createCommentPinSnapshot(comment) {
-  return sanitizeCommentSnapshot(comment)
-}
 
 export function getCommentPinStorageKey(profileId, contentId, isPost = false) {
   return `${profileId}:${isPost ? 'post' : 'video'}:${contentId}`
@@ -56,16 +52,14 @@ export async function saveCommentPins(contentKey, { commentIds, commentSnapshots
 }
 
 /**
- * Runs `listener` with the pins of `contentKey` whenever sync or another
- * window changes them.
+ * Runs `listener` whenever sync or another window changes the pins of `contentKey`.
  * @param {() => string} contentKey
- * @param {(pins: { commentIds: Set<string>, commentSnapshots: object[] }) => void} listener
+ * @param {() => void} listener
  * @returns {() => void} removes the listener
  */
 export function onCommentPinsChanged(contentKey, listener) {
   return onChanged(records => {
-    const record = records.find(record => record._id === contentKey())
-    if (record) listener(toPins(record))
+    if (records.some(record => record._id === contentKey())) listener()
   })
 }
 
@@ -73,12 +67,8 @@ export function mergePinnedCommentSnapshots(liveComments, commentSnapshots) {
   const liveCommentIds = new Set(liveComments.map(comment => comment.id))
   const persistedEntries = commentSnapshots
     .filter(comment => !liveCommentIds.has(comment.id))
-    .map(comment => ({ comment, index: null, persisted: true }))
-  const liveEntries = liveComments.map((comment, index) => ({
-    comment,
-    index,
-    persisted: false
-  }))
+    .map(comment => ({ comment, index: null }))
+  const liveEntries = liveComments.map((comment, index) => ({ comment, index }))
 
   return persistedEntries.concat(liveEntries)
 }

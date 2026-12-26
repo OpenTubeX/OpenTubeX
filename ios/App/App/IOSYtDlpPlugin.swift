@@ -406,7 +406,12 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     // A playlist takes several slots for parallel parts and frees them as its parts finish.
     private var slots: [Int: Int] = [:]
     private var configuration: [String: Any] = [:]
+    /// Reads the progress of the running downloads, and runs only while there are some.
     private var timer: Timer?
+    /// When the downloads were last saved, in seconds since the device started
+    private var savedAt: TimeInterval = 0
+    /// Whether the downloads have progress that isn't saved yet
+    private var hasUnsavedProgress = false
     private let storageKey = "iosYtDlpDownloads"
     /// What a running download does, which saved and ended records drop
     private static let activityKeys = ["step", "output", "stepStartedAt"]
@@ -461,12 +466,13 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         try? FileManager.default.removeItem(at: Self.logFolder)
         // Downloads removed while their files were deleted can leave some behind.
         discardPartialFiles(failed: false)
-        timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refreshProgress() }
     }
 
     deinit { timer?.invalidate() }
 
     private func persist() {
+        savedAt = ProcessInfo.processInfo.systemUptime
+        hasUnsavedProgress = false
         let value: [String: Any] = ["nextId": nextId,
                                     "records": Dictionary(uniqueKeysWithValues: records.map { id, record in
                                         (String(id), record.filter { !Self.activityKeys.contains($0.key) })
@@ -476,9 +482,9 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         }
     }
 
-    private func publish(_ id: Int) {
+    private func publish(_ id: Int, saving: Bool = true) {
         guard let record = sharedRecord(id) else { return }
-        persist()
+        if saving { persist() }
         notifyListeners("downloadStatus", data: record)
     }
 
@@ -875,6 +881,9 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         let parts = min(max(1, records[id]?["partLimit"] as? Int ?? 1), limit - usedSlots)
         running.insert(id)
         slots[id] = parts
+        if timer == nil {
+            timer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in self?.refreshProgress() }
+        }
         let staging = folder(for: id)
         try? FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
         try? FileManager.default.removeItem(at: controlFile(for: id))
@@ -955,13 +964,20 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                 && records[id]?["output"] as? String == progress["output"] as? String
                 // A finished part lowers the combined speed of a split playlist.
                 && max(1, progress["activeParts"] as? Int ?? 1) >= (slots[id] ?? 1) { continue }
+            // An interrupted download names the video it stopped at, so the next video of a playlist is saved at once.
+            // Only YouTube videos have an ID here.
+            let isNextVideo = records[id]?["currentVideoId"] as? String != progress["currentVideoId"] as? String ||
+                records[id]?["playlistIndex"] as? Int != progress["playlistIndex"] as? Int
             records[id]?["status"] = progress["status"] ?? "downloading"
             records[id]?["percent"] = percent
             records[id]?["speed"] = progress["speed"] ?? NSNull()
             records[id]?["eta"] = progress["eta"] ?? NSNull()
             for key in Self.currentVideoKeys + Self.activityKeys { records[id]?[key] = progress[key] }
-            publish(id)
+            hasUnsavedProgress = true
+            publish(id, saving: isNextVideo)
         }
+        // Saving rewrites every download, so an interrupted one may lose its last seconds of progress.
+        if hasUnsavedProgress && ProcessInfo.processInfo.systemUptime - savedAt >= 10 { persist() }
         // Finished parts free their slots for other downloads. The last one stays
         // claimed until the export finishes.
         var released = false
@@ -1057,6 +1073,10 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                 self.slots[id] = nil
                 self.publish(id)
                 self.startNext()
+                if self.running.isEmpty {
+                    self.timer?.invalidate()
+                    self.timer = nil
+                }
             }
         }
         guard case .success = result, !interrupted else {

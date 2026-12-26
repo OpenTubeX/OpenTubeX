@@ -59,23 +59,15 @@ public final class ShareActionWorker extends Worker {
                     // A renderer that listens again, such as a reloaded one, runs them.
                     if (isStopped() || !AndroidSharePlugin.isListening() || remaining(deadline) == 0) break;
                 }
-                // The app's renderer went away before it ran them, such as when
-                // the user swiped the app away, so a hidden one takes over.
-                if (!isStopped() && !AndroidSharePlugin.isListening() && !BackgroundSyncPlugin.hasRenderer() &&
-                    ShareActions.needsHiddenAttempt(context) && ShareActions.beginHiddenAttempt(context)) {
-                    BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_SHARE, remaining(deadline), this::isStopped);
-                }
             } else if (BackgroundSyncPlugin.hasRenderer()) {
                 // A renderer that is still loading reads them once it loaded.
                 ShareActions.awaitEmpty(context, false, MAXIMUM_WAIT_MILLIS, () -> isStopped() || !BackgroundSyncPlugin.hasRenderer());
-                // It went away first, so a hidden one takes over.
-                if (!isStopped() && !BackgroundSyncPlugin.hasRenderer() && !AndroidSharePlugin.isListening() &&
-                    ShareActions.needsHiddenAttempt(context) && ShareActions.beginHiddenAttempt(context)) {
-                    BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_SHARE, remaining(deadline), this::isStopped);
-                }
-            } else if (ShareActions.beginHiddenAttempt(context)) {
+            }
+            // Without a renderer, or once it went away before it ran them, such as when
+            // the user swiped the app away, a hidden one takes over.
+            if (!isStopped() && !AndroidSharePlugin.isListening() && !BackgroundSyncPlugin.hasRenderer() && ShareActions.beginHiddenAttempt(context)) {
                 // Reschedules itself for actions queued while it ran.
-                BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_SHARE, MAXIMUM_WAIT_MILLIS, this::isStopped);
+                BackgroundSyncRenderer.run(context, BackgroundSyncRenderer.REASON_SHARE, remaining(deadline), this::isStopped);
             }
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();

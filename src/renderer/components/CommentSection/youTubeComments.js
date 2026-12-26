@@ -15,7 +15,6 @@ import { getSelectedYouTubeProfile } from '../../helpers/youtube-account-state.j
  *   replyingTo: import('vue').Ref<string | null>,
  *   editing: import('vue').Ref<string | null>,
  *   postedBy: Map<string, string | null>,
- *   clampScroll: () => void,
  *   closeReply: (commentId: string) => void,
  *   closeEdit: (commentId: string) => void,
  *   getMentionCandidates: (threadId: string | null) => MentionCandidate[],

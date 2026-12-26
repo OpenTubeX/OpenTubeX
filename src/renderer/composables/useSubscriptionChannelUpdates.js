@@ -4,6 +4,7 @@ import { isPageGestureActive } from '../helpers/pageGestures'
 import { SUBSCRIPTION_REFRESH_CHANNEL_EVENT } from '../helpers/subscriptionRefreshEvents'
 import { useTabContext } from '../tabs/TabContext'
 import store from '../store/index'
+import { FEED_STATUS_SOURCES } from './useSubscriptionFeedStatus'
 import { getSubscriptionsForFeed } from '../helpers/subscription-channels'
 
 // Rebuilding and sorting the whole feed for every channel would be wasteful
@@ -32,10 +33,13 @@ window.addEventListener(SUBSCRIPTION_REFRESH_CHANNEL_EVENT, (event) => {
 })
 
 /**
- * Publishes cached channel updates as they arrive, batched for large refreshes.
+ * Publishes cached channel updates as they arrive, batched for large refreshes,
+ * and refreshes that finished, also in other windows.
  * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
- * @param {() => void} onChannelsRefreshed
+ * @param {(refreshSucceeded: boolean) => void} onChannelsRefreshed
  * @param {() => boolean} [isLargeFeed] whether the cached feed is too large to rebuild often
+ * @returns {(refreshSucceeded: boolean) => boolean} publishes a refresh that ended, and returns
+ *   false if it waits for the feed to show or for a page gesture to end
  */
 export function useSubscriptionChannelUpdates(tab, onChannelsRefreshed, isLargeFeed = () => false) {
   const { isTabPresented } = useTabContext()
@@ -48,6 +52,7 @@ export function useSubscriptionChannelUpdates(tab, onChannelsRefreshed, isLargeF
   let lastPublishDuration = 0
   let publishing = false
   let updatePending = false
+  let refreshSucceeded = false
   let isActive = true
   let pageGestureEndedAt = 0
 
@@ -70,11 +75,12 @@ export function useSubscriptionChannelUpdates(tab, onChannelsRefreshed, isLargeF
       return
     }
 
-    updatePending = false
+    const succeeded = refreshSucceeded
+    updatePending = refreshSucceeded = false
     publishing = true
     const startedAt = Date.now()
     try {
-      onChannelsRefreshed()
+      onChannelsRefreshed(succeeded)
       // Include rendering the rebuilt list
       await nextTick()
     } finally {
@@ -98,7 +104,7 @@ export function useSubscriptionChannelUpdates(tab, onChannelsRefreshed, isLargeF
     timeout = setTimeout(run, Math.max(remaining, 0))
   }
 
-  watch(() => updateVersions[tab], () => {
+  watch([() => updateVersions[tab], () => store.getters[FEED_STATUS_SOURCES[tab].lastRefresh]], () => {
     updatePending = true
     schedule()
   })
@@ -162,4 +168,12 @@ export function useSubscriptionChannelUpdates(tab, onChannelsRefreshed, isLargeF
   onBeforeUnmount(() => {
     clearTimeout(timeout)
   })
+
+  return (succeeded) => {
+    updatePending = true
+    refreshSucceeded ||= succeeded
+    clearTimeout(timeout)
+    run()
+    return !updatePending
+  }
 }

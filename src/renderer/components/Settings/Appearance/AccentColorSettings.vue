@@ -29,7 +29,6 @@
           <FtIcon
             :icon="['fas', androidDynamicColors.supported ? 'wallpaper' : 'display']"
             class="accentSwatchCheck"
-            aria-hidden="true"
           />
         </span>
       </button>
@@ -52,7 +51,6 @@
             v-if="modelValue.toLowerCase() === preset.color"
             :icon="['fas', 'check']"
             class="accentSwatchCheck"
-            aria-hidden="true"
           />
         </span>
       </button>
@@ -76,7 +74,6 @@
             <FtIcon
               :icon="['fas', 'pencil']"
               class="accentSwatchEdit"
-              aria-hidden="true"
             />
           </span>
         </template>
@@ -91,7 +88,8 @@ import { computed, onBeforeUnmount, ref } from 'vue'
 import FtColorPicker from '../../FtColorPicker/FtColorPicker.vue'
 import FtIcon from '../../FtIcon/FtIcon.vue'
 import FtSyncedSettingIndicator from '../../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
-import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEED, materialColorScheme, materialSeedPalette } from '../../../../materialTheme.js'
+import { materialColorScheme, materialSeedPalette } from '../../../../materialTheme.js'
+import { DEFAULT_MATERIAL_SEED_COLOR, MATERIAL_SEED_PRESETS, MATERIAL_SYSTEM_SEED } from '../../../../materialThemeConstants.js'
 import { DEFAULT_SIGNAL_ACCENT_COLOR, SIGNAL_ACCENT_PRESETS } from '../../../../signalTheme.js'
 import { androidDynamicColors, desktopSystemAccentColor, getMaterialPalette, getSystemAccentColor, registerMaterialTheme } from '../../../helpers/dynamicColors.js'
 import { calculateColorLuminance } from '../../../helpers/colors.js'

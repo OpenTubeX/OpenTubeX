@@ -168,9 +168,7 @@
                 class="queueProgress"
                 :progress="externalProgress(item) * 100"
                 :corner-radius="8 * store.getters.getUiRoundness / 100"
-                :end-arc-fraction="0.5"
                 :line-width="3"
-                :start-arc-fraction="0.5"
               />
             </span>
             <span class="queueDetails">
@@ -222,6 +220,7 @@ import { useI18n } from 'vue-i18n'
 
 import { useOrderedItemReorder } from '../../composables/useOrderedItemReorder'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
+import { useFittedHeader } from '../../composables/useFittedHeader'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usePanelSize } from '../../composables/usePanelSize'
 import FtCard from '../ft-card/ft-card.vue'
@@ -256,7 +255,7 @@ const props = defineProps({
   currentVideoId: { type: String, default: null },
 })
 const emit = defineEmits(['pause-player', 'close'])
-const { t, locale } = useI18n()
+const { t } = useI18n()
 
 const items = computed(() => store.getters.getWatchQueue)
 // Whole playlists can be queued, so only rows near the viewport mount their
@@ -433,17 +432,6 @@ function closeQueueItemMenu() {
 watch(() => queueItemMenuItems.value.length === 0, removed => { if (removed) closeQueueItemMenu() })
 onBeforeUnmount(closeQueueItemMenu)
 
-function move(queueItemId, offset) {
-  const index = items.value.findIndex(item => item.queueItemId === queueItemId)
-  const target = items.value[index + offset]
-  if (index === -1 || !target) return
-  store.commit('moveVideoInWatchQueue', {
-    queueItemId,
-    targetQueueItemId: target.queueItemId,
-    after: offset > 0
-  })
-}
-
 function setQueueDragHandle(queueItemId, element) {
   if (element) {
     queueDragHandles.set(queueItemId, element)
@@ -479,7 +467,11 @@ async function moveWithKeyboard(queueItemId, offset) {
     return
   }
 
-  move(queueItemId, offset)
+  store.commit('moveVideoInWatchQueue', {
+    queueItemId,
+    targetQueueItemId: items.value[targetIndex].queueItemId,
+    after: offset > 0
+  })
   await nextTick()
   queueDragHandles.get(queueItemId)?.focus({ preventScroll: true })
   await announceQueueReorder(t('Video.Queue Item Moved', {
@@ -527,44 +519,10 @@ const queueLabel = useTemplateRef('queueLabel')
 // Keep the fullscreen dock header in one row like the other docks: hide the
 // title icon, then the clear label, then the count, before the title has to
 // truncate.
-function fitHeader() {
-  const header = queueHeader.value
-  const label = queueLabel.value
-  if (!header || !label) return
-  if (!props.fullscreenOverlay) {
-    delete header.dataset.compact
-    return
-  }
-  // Compare unrounded widths, as a fractional overflow already shows an
-  // ellipsis. The tolerance only absorbs float noise from zoom and transforms;
-  // a real overflow is at least one layout unit (1/64 device pixel).
-  const text = document.createRange()
-  text.selectNodeContents(label)
-  let titleWidth = -1
-  for (let level = 0; level <= 3; level++) {
-    header.dataset.compact = String(level)
-    const width = label.getBoundingClientRect().width
-    if (text.getBoundingClientRect().width - width < 0.001) return
-    // A count below the title, as in portrait sheets, takes no room from it.
-    if (level === 3 && width - titleWidth < 0.001) header.dataset.compact = '2'
-    titleWidth = width
-  }
-}
-
-// Only the header is observed, as fitting it never changes its own size.
-const headerResizeObserver = new ResizeObserver(fitHeader)
-watch(queueHeader, (header, previous) => {
-  if (previous) headerResizeObserver.unobserve(previous)
-  if (header) headerResizeObserver.observe(header)
-})
-watch([
-  () => props.fullscreenOverlay, () => items.value.length, showSaveQueue, locale, () => store.getters.getAppFont
-], fitHeader, { flush: 'post' })
-// A web font that finishes loading changes the title width, not the header's.
-document.fonts.addEventListener('loadingdone', fitHeader)
-onBeforeUnmount(() => {
-  headerResizeObserver.disconnect()
-  document.fonts.removeEventListener('loadingdone', fitHeader)
+useFittedHeader(queueHeader, queueLabel, {
+  enabled: () => props.fullscreenOverlay,
+  maxLevel: () => 3,
+  contents: [() => items.value.length, showSaveQueue],
 })
 </script>
 

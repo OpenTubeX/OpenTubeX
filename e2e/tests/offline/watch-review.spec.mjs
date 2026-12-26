@@ -204,8 +204,10 @@ test.describe('download opened without a connection', () => {
     await watch.evaluate((vm, download) => vm.$store.commit('upsertYtDlpDownload', download), otherDownload)
     await expect(page.locator('.watchVideoRecommendations')).toContainText('Other saved video')
 
+    // The status only shows for 3 s, so start waiting for it first.
+    const restored = expect(page.locator('.connectionStatus')).toHaveText('Back online')
     await setOnline(page, true)
-    await expect(page.locator('.connectionStatus')).toHaveText('Back online')
+    await restored
     await expect(page.locator('.watchVideoRecommendations')).toBeVisible()
     await expect(page.locator('.watchVideoRecommendations')).not.toContainText('Other saved video')
     await expectVideoAction(page, /transcript/i)

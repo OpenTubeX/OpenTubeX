@@ -20,14 +20,6 @@ final class SerialTaskQueue {
         startNext();
     }
 
-    int pendingCount() {
-        return tasks.size();
-    }
-
-    boolean isRunning() {
-        return running;
-    }
-
     private void startNext() {
         if (running || tasks.isEmpty()) return;
 

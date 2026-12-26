@@ -1880,6 +1880,8 @@ Settings:
     Import backup formats: "Fformatau a gynhelir: OpenTubeX (.zip), copi wrth gefn NewPipe (.zip)"
     Feeds Skipped: "Cafodd podlediadau a ffrydiau eraill eu hepgor. I'w dilyn, trowch ffrydiau RSS ymlaen o dan Tanysgrifiadau › Ffrydiau RSS, yna mewnforiwch y ffeil yno."
   Sync Settings:
+    Deletion Interrupted: "Torrwyd ar draws y dileu cyn i'r gweinydd ateb. Mae'n bosibl bod eich cyfrif eisoes wedi'i ddileu. Gwiriwch eich cysylltiad a rhowch gynnig arall arni."
+    Separate profiles not supported: "Nid yw'r fersiwn hwn o'r gweinydd yn cynnal cysoni proffiliau ar wahân. Mae eu data yn aros ar y ddyfais hon."
     Saved Privacy Key Login Hint: "Mae allwedd preifatrwydd y cyfrif hwn gan y ddyfais hon o hyd, felly gallwch adael yr ymadrodd cyfrin preifatrwydd yn wag."
     Pairing Unavailable: "Mae paru â dyfais arall angen gweinydd cysoni gyda chyfeiriad https:// sy'n cefnogi paru diogel."
     Saved Privacy Key Rejected: "Nid yw allwedd preifatrwydd gadwedig y ddyfais hon yn datgloi'r data wedi'u cysoni mwyach. Rhowch eich ymadrodd cyfrin preifatrwydd."

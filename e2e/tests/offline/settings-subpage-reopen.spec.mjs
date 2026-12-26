@@ -518,7 +518,7 @@ test.describe('protected settings subpage reopening', () => {
       const dispatch = store.dispatch.bind(store)
       store.dispatch = (action, ...args) => {
         if (action === 'deleteSyncServerAccount') {
-          window.accountDeletionPassword = args[0]
+          window.accountDeletionPassword = args[0].password
           return new Promise((resolve, reject) => {
             window.failAccountDeletion = () => reject(new Error('Account deletion failed'))
           })

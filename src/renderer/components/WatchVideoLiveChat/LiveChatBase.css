@@ -16,7 +16,7 @@
 }
 
 .card.fullscreenChat,
-.fullscreenChat > .relative {
+.card > .relative {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -44,71 +44,6 @@
   padding-block: 12px 16px;
   padding-inline: var(--live-chat-padding-inline);
   overflow: hidden;
-}
-
-.liveChatDockHeader {
-  display: flex;
-  flex: 0 0 52px;
-  align-items: center;
-  justify-content: space-between;
-  box-sizing: border-box;
-  padding-inline: 16px 8px;
-  border-block-end: 1px solid rgb(255 255 255 / 10%);
-  background-color: rgb(20 20 20 / 52%);
-}
-
-.liveChatDockHeader h3 {
-  display: flex;
-  align-items: center;
-  min-inline-size: 0;
-  margin: 0;
-  gap: 10px;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.liveChatDockTitleIcon {
-  display: block;
-  flex: 0 0 18px;
-  inline-size: 18px;
-  block-size: 18px;
-}
-
-.liveChatDockActions {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.liveChatDockAction {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 36px;
-  block-size: 36px;
-  padding: 0;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 18px;
-  line-height: 1;
-  text-decoration: none;
-  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
-}
-
-.liveChatDockAction:active {
-  border-radius: var(--shape-corner-medium);
-}
-
-.liveChatDockAction:is(:hover, :focus-visible) {
-  background-color: rgb(255 255 255 / 20%);
-}
-
-.liveChatDockAction.active {
-  background-color: rgb(255 255 255 / 20%);
 }
 
 /* Centered in the chat's height */
@@ -150,7 +85,9 @@
   --live-chat-scrollbar-bleed: var(--live-chat-padding-inline);
 
   contain: layout style;
+  flex: 1 1 auto;
   inline-size: calc(100% + var(--live-chat-scrollbar-bleed));
+  min-block-size: 0;
   min-inline-size: 0;
   margin-inline-end: calc(-1 * var(--live-chat-scrollbar-bleed));
   overflow: hidden auto;
@@ -195,16 +132,7 @@
   padding-inline-end: max(var(--live-chat-scrollbar-reserve), var(--live-chat-scrollbar-bleed));
 }
 
-.fullscreenChat .liveChatBody {
-  flex: 1 1 auto;
-  min-block-size: 0;
-}
-
 .fullscreenChat .liveChatComments {
-  flex: 1 1 auto;
-  block-size: auto !important;
-  min-block-size: 0;
-
   --scrollbar-color: rgb(255 255 255 / 45%);
   --scrollbar-color-hover: rgb(255 255 255 / 65%);
 }
@@ -236,100 +164,4 @@
   font-size: 22px;
   position: relative;
   inset-block-start: 0.45rem;
-}
-
-.title {
-  margin: 0;
-}
-
-.title,
-.liveChatActionButton {
-  padding: 10px;
-}
-
-.liveChatActionButton {
-  --icon-width: 1em;
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border-style: none;
-  background-color: transparent;
-  line-height: 1em;
-  color: var(--primary-text-color);
-  cursor: pointer;
-  font-size: 20px;
-  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
-}
-
-.liveChatActionButton:hover,
-.liveChatActionButton:focus-visible,
-.liveChatActionButton.active {
-  background-color: var(--side-nav-hover-color);
-  color: var(--side-nav-hover-text-color);
-}
-
-.liveChatActionButton:active {
-  border-radius: var(--shape-corner-medium);
-  background-color: var(--side-nav-active-color);
-  color: var(--side-nav-active-text-color);
-}
-
-.liveChatActionButton svg {
-  inline-size: 1em;
-  pointer-events: none;
-}
-
-.liveChatActions {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.liveChatSettingsMenu {
-  position: absolute;
-  z-index: 3;
-  inset-block-start: calc(100% + 8px);
-  inset-inline-end: 0;
-  inline-size: max-content;
-  max-inline-size: calc(100vi - 48px);
-  padding-block: 10px;
-  padding-inline: 12px;
-}
-
-.titleContainer {
-  display: flex;
-  justify-content: space-between;
-  margin-block: 1em;
-}
-
-/* The one Translate button, which shows in the message that is hovered, tapped or focused. */
-.chatTranslateButton {
-  position: absolute;
-  inset-block-start: 2px;
-  inset-inline-end: 0;
-  display: grid;
-  place-items: center;
-  block-size: 26px;
-  inline-size: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--shape-corner-small);
-  background-color: var(--card-bg-color);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
-  color: var(--primary-text-color);
-  cursor: pointer;
-}
-
-.chatTranslateButton:hover {
-  background-color: var(--side-nav-hover-color);
-}
-
-.chatTranslateButton.active {
-  color: var(--accent-color);
-}
-
-.chatTranslateButton:disabled {
-  cursor: progress;
 }

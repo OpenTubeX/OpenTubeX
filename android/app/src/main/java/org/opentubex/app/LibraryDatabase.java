@@ -52,7 +52,7 @@ final class LibraryDatabase implements AutoCloseable {
                 exec("PRAGMA busy_timeout = 5000");
                 // Persistent settings apply only to a database this version is
                 // creating, so a newer version's database stays untouched.
-                if (userVersion() == 0) {
+                if (queryLong("PRAGMA user_version") == 0) {
                     // Takes effect only before the first table exists. Switching to the
                     // write-ahead log rewrites and syncs this header, so skip its own sync.
                     exec("PRAGMA synchronous = OFF");
@@ -71,22 +71,12 @@ final class LibraryDatabase implements AutoCloseable {
         return connection;
     }
 
-    private long userVersion() {
-        try (SQLiteStatement statement = connection.prepare("PRAGMA user_version")) {
-            return statement.step() ? statement.getLong(0) : 0;
-        }
-    }
-
     private void exec(String sql) {
         try (SQLiteStatement statement = connection.prepare(sql)) {
             while (statement.step()) {
                 // Consume rows returned by pragmas.
             }
         }
-    }
-
-    synchronized void warm() {
-        open();
     }
 
     /**
@@ -129,7 +119,7 @@ final class LibraryDatabase implements AutoCloseable {
 
     synchronized JSONObject inspect() throws JSONException {
         open();
-        long version = userVersion();
+        long version = queryLong("PRAGMA user_version");
         JSONArray schemaEntries = run(
             "SELECT type, name FROM sqlite_master WHERE (type = 'table' AND name = 'meta') OR (type = 'index' AND name LIKE 'docs_%')",
             null
@@ -148,18 +138,6 @@ final class LibraryDatabase implements AutoCloseable {
         info.put("schemaEntries", schemaEntries);
         info.put("meta", meta);
         return info;
-    }
-
-    /**
-     * Streams one statement's rows as a JSON array of row arrays. Text in
-     * {@code documentColumn} is a stored document's JSON and is copied as that
-     * JSON rather than as a string, so neither side escapes or parses it twice.
-     * Only objects and arrays are copied: a member that is a string would arrive
-     * as that string instead of its JSON. Documents with NeDB dates stay strings,
-     * because only parsing their text restores the dates.
-     */
-    synchronized void query(String sql, JSONArray params, int documentColumn, OutputStream output) throws JSONException, IOException {
-        query(sql, params, documentColumn, -1, output);
     }
 
     /**

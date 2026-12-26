@@ -1,6 +1,5 @@
 import { withoutWatchedDiscoveryVideos } from '../../helpers/history'
-import { isVideoHiddenByPreferences } from '../../helpers/subscriptions'
-import { getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
+import { isVideoHiddenByPreferences, getSubscribedChannelMatcher, isFromSubscribedChannel } from '../../helpers/subscriptionFilters'
 import { getSavedVideoIds } from '../../helpers/playlist-video-counts'
 import { watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { requestQueuedPlayback } from '../../helpers/queuedPlayback'

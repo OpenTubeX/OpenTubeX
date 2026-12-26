@@ -1877,6 +1877,8 @@ Settings:
     Import backup formats: "Tuetut muodot: OpenTubeX (.zip), NewPipe-varmuuskopio (.zip)"
     Feeds Skipped: Podcastit ja muut syötteet ohitettiin. Seuraa niitä ottamalla RSS-syötteet käyttöön kohdassa Tilaukset › RSS-syötteet ja tuomalla tiedosto siellä.
   Sync Settings:
+    Deletion Interrupted: "Poisto keskeytyi ennen kuin palvelin vastasi. Tilisi on ehkä jo poistettu. Tarkista yhteytesi ja yritä uudelleen."
+    Separate profiles not supported: "Tämä palvelinversio ei tue erillisten profiilien synkronointia. Niiden tiedot pysyvät tällä laitteella."
     Saved Privacy Key Login Hint: "Tällä laitteella on yhä tämän tilin yksityisyysavain, joten voit jättää yksityisyyden tunnuslauseen tyhjäksi."
     Pairing Unavailable: "Laiteparin muodostaminen toisen laitteen kanssa vaatii https://-osoitteisen synkronointipalvelimen, joka tukee suojattua parinmuodostusta."
     Saved Privacy Key Rejected: "Tämän laitteen tallennettu yksityisyysavain ei enää avaa synkronoituja tietoja. Anna yksityisyyden tunnuslauseesi."

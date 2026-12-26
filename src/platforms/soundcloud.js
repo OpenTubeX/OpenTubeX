@@ -5,15 +5,7 @@ import { platformFetch } from './request.js'
 import { getPlatformMetadata } from './routes.js'
 
 /**
- * @typedef {import('./types.js').Platform} Platform
- * @typedef {import('./types.js').PlatformFetch} PlatformFetch
- * @typedef {import('./types.js').PlatformChannel} PlatformChannel
- * @typedef {import('./types.js').PlatformItem} PlatformItem
- * @typedef {import('./types.js').PlatformPlaylist} PlatformPlaylist
- * @typedef {import('./types.js').PlatformPage} PlatformPage
- * @typedef {import('./types.js').PlatformResult} PlatformResult
- * @typedef {import('./types.js').PlatformChannelTab} PlatformChannelTab
- * @typedef {import('./types.js').PlatformSearchType} PlatformSearchType
+ * @import { Platform, PlatformChannel, PlatformChannelTab, PlatformFetch, PlatformItem, PlatformPage, PlatformPlaylist, PlatformResult } from './types.js'
  */
 
 const PLATFORM = 'soundcloud'
@@ -352,8 +344,7 @@ async function listPage(fetcher, pathname, params, continuation, signal) {
  * The user a page belongs to, for the pages of the user itself. All-digit
  * permalinks such as soundcloud.com/123 exist, so they get an `@` to keep them
  * apart from user IDs.
- * @param {string} input
- * @returns {string | null}
+ * @type {Platform['parseChannelUrl']}
  */
 function parseChannelUrl(input) {
   const segments = soundCloudPath(input)
@@ -375,10 +366,7 @@ function soundCloudPath(input) {
 
 /**
  * Takes a user ID, or a permalink from `parseChannelUrl`.
- * @param {PlatformFetch} fetcher
- * @param {string} id
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformChannel | null>}
+ * @type {Platform['getChannel']}
  */
 async function getChannel(fetcher, id, signal) {
   if (typeof id !== 'string') return null
@@ -394,14 +382,7 @@ async function getChannel(fetcher, id, signal) {
   return parseUser(await api(fetcher, url, signal))
 }
 
-/**
- * @param {PlatformFetch} fetcher
- * @param {PlatformChannel} channel
- * @param {PlatformChannelTab} tab
- * @param {string | null} continuation
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformPage>}
- */
+/** @type {Platform['getChannelPage']} */
 async function getChannelPage(fetcher, channel, tab, continuation, signal) {
   return userPage(fetcher, channel.id, tab, continuation, signal)
 }
@@ -423,37 +404,21 @@ async function userPage(fetcher, id, tab, continuation, signal) {
 
 /**
  * User IDs load the page alongside the channel, permalinks resolve first.
- * @param {PlatformFetch} fetcher
- * @param {string} id
- * @param {PlatformChannelTab} tab
- * @param {AbortSignal} [signal]
+ * @type {Platform['getChannelWithPage']}
  */
 function getChannelWithPage(fetcher, id, tab, signal) {
   const early = ID_PATTERN.test(id) ? userPage(fetcher, id, tab, null, signal) : undefined
   return loadChannelWithPage({ getChannel, getChannelPage }, fetcher, id, tab, signal, early)
 }
 
-/**
- * @param {PlatformFetch} fetcher
- * @param {PlatformChannel} channel
- * @param {AbortSignal} [signal]
- * @returns {Promise<PlatformItem[]>}
- */
+/** @type {Platform['getLatestItems']} */
 async function getLatestItems(fetcher, channel, signal) {
   const { results } = await getChannelPage(fetcher, channel, 'tracks', null, signal)
   return results.flatMap(result => result.kind === 'item' ? [result.item] : [])
     .sort((a, b) => (b.published ?? -Infinity) - (a.published ?? -Infinity))
 }
 
-/**
- * @param {PlatformFetch} fetcher
- * @param {string} query
- * @param {PlatformSearchType} type
- * @param {string | null} continuation
- * @param {AbortSignal} [signal]
- * @param {import('./types.js').PlatformSearchOptions} [options]
- * @returns {Promise<PlatformPage>}
- */
+/** @type {Platform['search']} */
 async function search(fetcher, query, type, continuation, signal, options) {
   const path = Object.hasOwn(SEARCH_PATHS, type) ? SEARCH_PATHS[type] : null
   if (!path) throw new Error(`SoundCloud can't search for ${type}`)
@@ -473,11 +438,8 @@ async function search(fetcher, query, type, continuation, signal, options) {
  * Loads a set and a page of its tracks. SoundCloud only sends the first few
  * tracks in full and the others as bare IDs, which are looked up per page.
  * `continuation` is the position of the page.
- * @param {PlatformFetch} fetcher
- * @param {string} id a playlist ID, or a set path such as `user/sets/name`
- * @param {string | null} continuation
- * @param {AbortSignal} [signal]
- * @returns {Promise<{ playlist: PlatformPlaylist | null, page: PlatformPage }>}
+ * `id` is a playlist ID, or a set path such as `user/sets/name`.
+ * @type {Platform['getPlaylist']}
  */
 async function getPlaylist(fetcher, id, continuation, signal) {
   const empty = { playlist: null, page: emptyPage() }

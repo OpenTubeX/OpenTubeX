@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { computed, effectScope, nextTick, ref, watch } from 'vue'
+import { effectScope, nextTick, ref } from 'vue'
 
-const source = (await readFile(new URL('../../src/renderer/components/TabBar/useCapacitorTabActions.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '')
-  .replace('export function', 'function')
+import { loadModule, loadModules } from '../helpers/load-module.mjs'
+import { mountComponent, setUpComponent } from '../helpers/mount-component.mjs'
 
-function setup(t, options = {}) {
+async function setup(t, options = {}) {
   const tabs = ref([
     { id: 'pinned', isPinned: true },
     { id: 'first' },
@@ -48,23 +45,17 @@ function setup(t, options = {}) {
     },
     async reloadTab(id) { calls.push(['reload', id]) },
   }
-  const context = vm.createContext({
-    computed,
+  const { useCapacitorTabActions } = await loadModule('src/renderer/components/TabBar/useCapacitorTabActions.js', {
     inject: () => options.confirmation ?? null,
-    nextTick,
-    ref,
-    watch,
     MULTIPLE_TABS_CONFIRM_THRESHOLD: 5,
-    multipleTabsActionConfirmationKey: Symbol('confirmation'),
     tabMediaCoordinator: { getPlaybackState: () => 'none' },
     useI18n: () => ({ t: key => key }),
     getCapacitorTabService: () => service,
     showToast: toast => calls.push(['toast', toast.message]),
-  })
-  vm.runInContext(source, context)
+  }, { shallow: true, reuse: true })
   const scope = effectScope()
   t.after(() => scope.stop())
-  const actions = scope.run(() => context.useCapacitorTabActions({
+  const actions = scope.run(() => useCapacitorTabActions({
     tabs,
     requestExit: () => calls.push(['exit']),
     afterClose: () => calls.push(['afterClose']),
@@ -74,7 +65,7 @@ function setup(t, options = {}) {
 }
 
 test('selecting the context tab reveals selection and tapping toggles without activating', async t => {
-  const { actions, calls } = setup(t)
+  const { actions, calls } = await setup(t)
   actions.openTabActions('middle')
   actions.selectActionTab()
   assert.equal(actions.selecting.value, true)
@@ -95,7 +86,7 @@ for (const [position, expected] of [
   ['other', ['first', 'last']],
 ]) {
   test(`close ${position} preserves pinned and context tabs`, async t => {
-    const { actions, tabs, calls } = setup(t)
+    const { actions, tabs, calls } = await setup(t)
     actions.openTabActions('middle')
     await actions.closeRelatedTabs(position)
     assert.deepEqual(calls.filter(call => call[0] === 'close').map(call => call[1]), expected)
@@ -106,7 +97,7 @@ for (const [position, expected] of [
 }
 
 test('close selection closes exactly the selected tabs and clears selection', async t => {
-  const { actions, tabs, calls } = setup(t)
+  const { actions, tabs, calls } = await setup(t)
   actions.openTabActions('first')
   actions.selectActionTab()
   actions.toggleTabSelection('last')
@@ -119,7 +110,7 @@ test('close selection closes exactly the selected tabs and clears selection', as
 test('closing several tabs asks first and keeps them all when cancelled', async t => {
   const prompts = []
   let answer = false
-  const { actions, tabs, calls } = setup(t, {
+  const { actions, tabs, calls } = await setup(t, {
     confirmation: { confirm: async (count, action) => { prompts.push([count, action]); return answer } },
   })
   tabs.value = [...tabs.value, { id: 'fifth' }, { id: 'sixth' }]
@@ -137,7 +128,7 @@ test('closing several tabs asks first and keeps them all when cancelled', async 
 })
 
 test('selection actions change only eligible selected tabs', async t => {
-  const { actions, tabs, calls } = setup(t)
+  const { actions, tabs, calls } = await setup(t)
   tabs.value = tabs.value.map(tab => ({
     ...tab,
     loadState: tab.id === 'first' ? 'unloaded' : 'loaded',
@@ -167,7 +158,7 @@ test('selection actions change only eligible selected tabs', async t => {
 })
 
 test('a running selection action rejects a second action and releases the busy state', async t => {
-  const { actions, service, calls } = setup(t)
+  const { actions, service, calls } = await setup(t)
   actions.toggleTabSelection('first')
   let finish
   service.reloadTab = id => new Promise(resolve => {
@@ -185,7 +176,7 @@ test('a running selection action rejects a second action and releases the busy s
 
 test('bulk unload skips a presented tab that is no longer active', async t => {
   const presentedTabId = ref('first')
-  const { actions, tabs, calls } = setup(t, { presentedTabId })
+  const { actions, tabs, calls } = await setup(t, { presentedTabId })
   tabs.value = tabs.value.map(tab => ({
     ...tab,
     loadState: 'loaded',
@@ -200,7 +191,7 @@ test('bulk unload skips a presented tab that is no longer active', async t => {
 })
 
 test('unloading every selected tab creates an unselected landing tab first', async t => {
-  const { actions, tabs, calls } = setup(t)
+  const { actions, tabs, calls } = await setup(t)
   tabs.value = tabs.value.slice(0, 2).map(tab => ({
     ...tab,
     loadState: 'loaded',
@@ -216,7 +207,7 @@ test('unloading every selected tab creates an unselected landing tab first', asy
 })
 
 test('bulk unload reports a failed landing-tab creation', async t => {
-  const { actions, tabs, service, calls } = setup(t)
+  const { actions, tabs, service, calls } = await setup(t)
   tabs.value = tabs.value.slice(0, 2).map(tab => ({ ...tab, loadState: 'loaded' }))
   tabs.value.forEach(tab => actions.toggleTabSelection(tab.id))
   service.createTab = async () => {
@@ -232,7 +223,7 @@ test('bulk unload reports a failed landing-tab creation', async t => {
 })
 
 test('a rejected bulk unload reports the failure and continues', async t => {
-  const { actions, service, calls } = setup(t)
+  const { actions, service, calls } = await setup(t)
   actions.toggleTabSelection('first')
   actions.toggleTabSelection('middle')
   service.unloadTab = async id => {
@@ -250,7 +241,7 @@ test('a rejected bulk unload reports the failure and continues', async t => {
 })
 
 test('closing every selected tab leaves a fresh landing tab instead of exiting', async t => {
-  const { actions, tabs, calls } = setup(t)
+  const { actions, tabs, calls } = await setup(t)
   tabs.value.forEach(tab => actions.toggleTabSelection(tab.id))
   await actions.closeSelectedTabs()
   assert.deepEqual(calls, [
@@ -261,7 +252,7 @@ test('closing every selected tab leaves a fresh landing tab instead of exiting',
 })
 
 test('a refused close keeps the remaining selection available for retry', async t => {
-  const { actions, service, tabs, calls } = setup(t)
+  const { actions, service, tabs, calls } = await setup(t)
   actions.openTabActions('first')
   actions.selectActionTab()
   actions.toggleTabSelection('middle')
@@ -277,7 +268,7 @@ test('a refused close keeps the remaining selection available for retry', async 
 })
 
 test('failed closure stops the batch and always releases the busy state', async t => {
-  const { actions, service } = setup(t)
+  const { actions, service } = await setup(t)
   service.closeTab = async () => { throw new Error('navigation failed') }
   actions.openTabActions('middle')
   await assert.rejects(actions.closeRelatedTabs('other'), /navigation failed/)
@@ -285,27 +276,26 @@ test('failed closure stops the batch and always releases the busy state', async 
 })
 
 test('tablet selection arrows move focus without toggling or activating tabs', async () => {
-  const component = await readFile(new URL('../../src/renderer/components/TabBar/CapacitorTabletTabBar.vue', import.meta.url), 'utf8')
-  const start = component.indexOf('function handleTabListKeydown(')
-  const method = component.slice(start, component.indexOf('async function focusActiveTab', start))
   const focused = []
   const targets = ['first', 'middle', 'last'].map(id => ({
     dataset: { tabId: id },
     focus() { focused.push(id) },
   }))
-  const context = vm.createContext({
-    selecting: { value: true },
-    tabs: { value: targets.map(target => ({ id: target.dataset.tabId })) },
-    activeTabId: { value: 'first' },
-    tabsViewportRef: { value: { querySelectorAll: () => targets } },
-    activateTab() { throw new Error('Arrow keys must not toggle selection') },
+  const { handleTabListKeydown } = await setUpComponent('src/renderer/components/TabBar/CapacitorTabletTabBar.vue', {
+    stand: {
+      selecting: { value: true },
+      tabs: { value: targets.map(target => ({ id: target.dataset.tabId })) },
+      activeTabId: { value: 'first' },
+      tabsViewportRef: { value: { querySelectorAll: () => targets } },
+      activateTab() { throw new Error('Arrow keys must not toggle selection') },
+      getComputedStyle: () => ({ direction: 'ltr' }),
+    },
   })
-  vm.runInContext(method, context)
   for (const [key, current, expected] of [
     ['ArrowRight', 0, 'middle'], ['ArrowRight', 1, 'last'],
     ['Home', 2, 'first'], ['End', 0, 'last'],
   ]) {
-    context.handleTabListKeydown({
+    handleTabListKeydown({
       key,
       target: { closest: () => ({ querySelector: () => targets[current] }) },
       preventDefault() {},
@@ -315,82 +305,68 @@ test('tablet selection arrows move focus without toggling or activating tabs', a
 })
 
 test('an unavailable close submenu keeps keyboard focus on its Back button', async () => {
-  const component = await readFile(new URL('../../src/renderer/components/TabBar/CapacitorTabActionsMenu.vue', import.meta.url), 'utf8')
-  const start = component.indexOf('async function setMenu(')
-  const method = component.slice(start, component.indexOf('watch(() => props.tab', start))
   let focused = false
-  const context = vm.createContext({
-    activeMenu: { value: null },
-    mainScrollTop: 0,
-    actionList: { value: { scrollTop: 24, querySelector: () => null } },
-    actionContent: { value: {} },
-    closeMenuTrigger: { value: null },
-    submenuBack: { value: { focus() { focused = true } } },
-    nextTick: async () => {},
-    restoreOverlayScrollTop() {},
-    clampOverlayScrollTop() {},
+  const { setMenu } = await setUpComponent('src/renderer/components/TabBar/CapacitorTabActionsMenu.vue', {
+    stand: {
+      actionList: { value: { scrollTop: 24, querySelector: () => null } },
+      actionContent: { value: {} },
+      submenuBack: { value: { focus() { focused = true } } },
+    },
   })
-  vm.runInContext(method, context)
-  await context.setMenu('close')
+  await setMenu('close')
   assert.equal(focused, true)
 })
 
 test('closing the bulk action menu restores focus after Escape and while an action runs', async () => {
-  const component = await readFile(new URL('../../src/renderer/components/TabBar/CapacitorTabSelectionControls.vue', import.meta.url), 'utf8')
-  const start = component.indexOf('async function closeActions(')
-  assert.ok(start >= 0)
   const focused = []
-  const props = { busy: false }
-  const context = vm.createContext({
-    showActions: { value: true },
-    moreButton: { value: { get disabled() { return props.busy }, focus() { focused.push('more') } } },
-    controlsRoot: { value: { focus() { focused.push('controls') } } },
-    props,
-    watch() {},
-    nextTick: async () => {},
-    emit(event, action) {
-      assert.equal(event, 'action')
-      assert.equal(action, 'unload')
-      props.busy = true
+  const { props, bindings: controls } = await mountComponent('src/renderer/components/TabBar/CapacitorTabSelectionControls.vue', {
+    props: {
+      busy: false,
+      onAction(action) {
+        assert.equal(action, 'unload')
+        props.busy = true
+      }
     },
+    stand: {
+      moreButton: { value: { get disabled() { return props.busy }, focus() { focused.push('more') } } },
+      controlsRoot: { value: { focus() { focused.push('controls') } } },
+    },
+    load: { shallow: true },
   })
-  vm.runInContext(component.slice(start, component.indexOf('</script>', start)), context)
+  controls.showActions.value = true
   const escapeCalls = []
-  context.onEscape({
+  controls.onEscape({
     stopPropagation: () => escapeCalls.push('stop'),
     preventDefault: () => escapeCalls.push('prevent'),
   })
   await new Promise(resolve => setImmediate(resolve))
-  assert.equal(context.showActions.value, false)
+  assert.equal(controls.showActions.value, false)
   assert.deepEqual(focused, ['more'])
   assert.deepEqual(escapeCalls, ['stop', 'prevent'])
 
-  context.onEscape({
+  controls.onEscape({
     stopPropagation: () => escapeCalls.push('unexpected stop'),
     preventDefault: () => escapeCalls.push('unexpected prevent'),
   })
   assert.deepEqual(escapeCalls, ['stop', 'prevent'])
 
-  context.showActions.value = true
-  await context.run('unload')
-  assert.equal(context.showActions.value, false)
+  controls.showActions.value = true
+  await controls.run('unload')
+  assert.equal(controls.showActions.value, false)
   assert.deepEqual(focused, ['more', 'controls'])
 })
 
 test('the reopen button taps from the keyboard after its list was opened, but not after a touch hold', async () => {
-  const readSource = async path => (await readFile(new URL(path, import.meta.url), 'utf8'))
-    .replace(/^import .*\n/gm, '')
-    .replaceAll(/^export /gm, '')
   const timers = []
-  const context = vm.createContext({
-    lightHaptic() {},
+  const [{ useHoldAction }] = await loadModules([
+    'src/renderer/components/TabBar/useHoldAction.js',
+    'src/renderer/helpers/pointerHold.js',
+  ], {
     setTimeout: callback => timers.push(callback),
     clearTimeout() {},
-  })
-  vm.runInContext(await readSource('../../src/renderer/helpers/pointerHold.js'), context)
-  vm.runInContext(await readSource('../../src/renderer/components/TabBar/useHoldAction.js'), context)
+  }, { shallow: true })
   const calls = []
-  const hold = context.useHoldAction(() => calls.push('hold'))
+  const hold = useHoldAction(() => calls.push('hold'))
   const tap = () => calls.push('tap')
 
   hold.keydown({ key: 'ContextMenu', preventDefault() {} })

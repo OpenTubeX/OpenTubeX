@@ -221,8 +221,7 @@ public final class YtDlpPlugin extends Plugin {
             try (InputStream input = getContext().getContentResolver().openInputStream(uri)) {
                 if (input == null) throw new IOException("Unable to read cookies");
                 byte[] data = YtDlpFiles.read(input, 2 * 1024 * 1024);
-                if (data.length > 2 * 1024 * 1024) throw new IOException("Cookie file is too large");
-                YtDlpFiles.write(cookies, data);
+                YtDlpCookies.save(cookies, data);
             }
             return new JSONObject().put("path", cookies.getAbsolutePath());
         });
@@ -415,7 +414,6 @@ public final class YtDlpPlugin extends Plugin {
             boolean updated = YtDlpRuntime.update(getContext(), repository(call.getString("channel")));
             version = null;
             JSONObject result = infoResult();
-            notifyListeners("binaryProgress", new JSObject().put("binary", binary).put("percent", 100).put("inProgress", false));
             notifyListeners("binaryUpdated", new JSObject().put("binary", binary));
             return new JSONObject().put("updated", updated).put("version", result.getJSONObject("ytDlp").getString("version"));
             } finally { notifyListeners("binaryProgress", new JSObject().put("binary", binary).put("percent", 100).put("inProgress", false)); }
@@ -435,13 +433,6 @@ public final class YtDlpPlugin extends Plugin {
             // Keep signed playback URLs across restarts and APK replacements,
             // outside Android's reclaimable cache and device backups.
             File directory = playbackCacheDirectory(context);
-            if (!directory.exists()) {
-                File previousDirectory = new File(context.getCacheDir(), "yt-dlp-playback");
-                directory.getParentFile().mkdirs();
-                if (previousDirectory.isDirectory() && !previousDirectory.renameTo(directory)) {
-                    throw new IOException("Unable to preserve the existing playback cache");
-                }
-            }
             directory.mkdirs();
             return new YtDlpPlaybackCache(directory).handle(call);
             }

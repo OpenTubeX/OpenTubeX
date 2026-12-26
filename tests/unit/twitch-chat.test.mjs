@@ -89,18 +89,18 @@ test('parses the confirmations and refusals of messages the account sends', () =
 })
 
 test('reads what the notices of refused messages say, for the app to say it in its language', () => {
-  assert.deepEqual(parseTwitchChatNotice('msg_followersonly', 'This room is in followers-only mode. Follow example to join the community!'), { type: 'followersOnly' })
-  assert.deepEqual(parseTwitchChatNotice('msg_followersonly_zero', ''), { type: 'followersOnly' })
-  assert.deepEqual(parseTwitchChatNotice('msg_rejected_mandatory', ''), { type: 'rejected' })
+  assert.deepEqual(parseTwitchChatNotice('msg_followersonly', 'This room is in followers-only mode. Follow example to join the community!'), { type: 'Followers Only' })
+  assert.deepEqual(parseTwitchChatNotice('msg_followersonly_zero', ''), { type: 'Followers Only' })
+  assert.deepEqual(parseTwitchChatNotice('msg_rejected_mandatory', ''), { type: 'Rejected' })
   // How long to wait is only in Twitch's English text.
   assert.deepEqual(
     parseTwitchChatNotice('msg_slowmode', 'This room is in slow mode and you are sending messages too quickly. You will be able to talk again in 27 seconds.'),
-    { type: 'slowMode', seconds: 27 }
+    { type: 'Slow Mode', seconds: 27 }
   )
-  assert.deepEqual(parseTwitchChatNotice('msg_timedout', 'You are timed out for 1 more second.'), { type: 'timedOut', seconds: 1 })
+  assert.deepEqual(parseTwitchChatNotice('msg_timedout', 'You are timed out for 1 more second.'), { type: 'Timed Out', seconds: 1 })
   assert.deepEqual(
     parseTwitchChatNotice('msg_followersonly_followed', 'This room is in 1 week, 2 days followers-only mode. You have been following for 3 minutes. Continue following to chat!'),
-    { type: 'followersOnlyFollowed', seconds: 9 * 86400 }
+    { type: 'Followers Only Followed', seconds: 9 * 86400 }
   )
   // Without it, and for notices the app doesn't know, Twitch's text shows.
   assert.deepEqual(parseTwitchChatNotice('msg_timedout', 'You are timed out.'), { type: 'other' })

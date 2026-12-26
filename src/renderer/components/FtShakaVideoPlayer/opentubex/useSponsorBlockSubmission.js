@@ -278,9 +278,14 @@ export function useSponsorBlockSubmission({
 
   function loadSponsorBlockDrafts() {
     const persistedDrafts = sponsorBlockDraftSegmentsByVideoId.value[props.videoId] ?? []
+    const previousDrafts = new Map(sponsorBlockDraftSegments.value.map(segment => [segment.id, segment]))
     sponsorBlockDraftSegments.value = persistedDrafts.map(normalizeSponsorBlockDraftSegment)
     sponsorBlockDraftSegments.value.forEach((segment) => {
-      setSponsorBlockDraftEditValue(segment)
+      // Saving one draft reloads them all, so keep times typed into the others
+      const previous = previousDrafts.get(segment.id)
+      if (['startTime', 'endTime', 'category', 'actionType'].some(key => segment[key] !== previous?.[key])) {
+        setSponsorBlockDraftEditValue(segment)
+      }
 
       if (!(segment.id in sponsorBlockDraftEditingStates)) {
         sponsorBlockDraftEditingStates[segment.id] = true
@@ -399,17 +404,17 @@ export function useSponsorBlockSubmission({
       return
     }
 
-    sponsorBlockDraftSegments.value.push({
+    const draft = {
       id: createSponsorBlockDraftId(),
       startTime: Math.max(video.value?.currentTime ?? 0, 0),
       endTime: null,
       category: 'sponsor',
       actionType: 'skip',
       previewed: false
-    })
-
-    sponsorBlockDraftSegments.value.forEach(setSponsorBlockDraftEditValue)
-    sponsorBlockDraftEditingStates[sponsorBlockDraftSegments.value.at(-1).id] = true
+    }
+    sponsorBlockDraftSegments.value.push(draft)
+    setSponsorBlockDraftEditValue(draft)
+    setSponsorBlockDraftEditing(draft.id, true)
     sponsorBlockSubmissionError.value = ''
     await persistSponsorBlockDrafts()
   }
@@ -446,22 +451,7 @@ export function useSponsorBlockSubmission({
 
   async function cancelCurrentSponsorBlockDraft() {
     const currentDraft = getCurrentSponsorBlockDraft()
-    if (!currentDraft) {
-      return
-    }
-
-    sponsorBlockDraftSegments.value = sponsorBlockDraftSegments.value.filter(segment => segment.id !== currentDraft.id)
-    pruneSponsorBlockDraftEditValues()
-    if (sponsorBlockDraftSegments.value.length === 0) {
-      closeSponsorBlockSubmissionMenu()
-    }
-
-    if (sponsorBlockPreviewSkipSegment.value?.id === currentDraft.id) {
-      stopSponsorBlockPreviewSkip()
-    }
-
-    sponsorBlockSubmissionError.value = ''
-    await persistSponsorBlockDrafts()
+    if (currentDraft) await deleteSponsorBlockDraft(currentDraft.id)
   }
 
   async function clearSponsorBlockDrafts() {
@@ -678,6 +668,10 @@ export function useSponsorBlockSubmission({
     pruneSponsorBlockDraftEditValues()
     if (sponsorBlockDraftSegments.value.length === 0) {
       closeSponsorBlockSubmissionMenu()
+    }
+
+    if (sponsorBlockPreviewSkipSegment.value?.id === segmentId) {
+      stopSponsorBlockPreviewSkip()
     }
 
     sponsorBlockSubmissionError.value = ''

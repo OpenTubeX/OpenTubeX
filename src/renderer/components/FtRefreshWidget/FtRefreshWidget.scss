@@ -12,12 +12,11 @@
   font-size: 14px;
 }
 
+// Keeps the button at the end while the last update is still unknown
 .refreshActions {
   display: flex;
   align-items: center;
   gap: 8px;
-
-  // Keeps the button at the end while the last update is still unknown
   margin-inline-start: auto;
 }
 

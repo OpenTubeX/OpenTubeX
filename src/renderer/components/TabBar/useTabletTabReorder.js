@@ -1,5 +1,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
+import store from '../../store/index'
+import { getAnimationSpeedMultiplier } from '../../helpers/animationSpeed'
 import { createFrameWrite } from '../../helpers/frameWrite'
 import { computeReorderOffsets } from '../../helpers/reorderOffsets'
 import { lightHaptic } from '../../helpers/mobileHaptics.js'
@@ -182,7 +184,7 @@ export function useTabletTabReorder({ tabs, viewport, openActions, closeActions,
       reset()
       if (targetIndex !== sourceIndex && getCapacitorTabService().moveTab(tabId, targetIndex)) lightHaptic()
       releaseClickSuppression()
-    }, document.documentElement.dataset.reducedMotion === 'reduce' ? 0 : 160)
+    }, document.documentElement.dataset.reducedMotion === 'reduce' ? 0 : 160 / getAnimationSpeedMultiplier(store.getters.getAnimationSpeed))
   }
 
   function preventHoldScroll(event) {

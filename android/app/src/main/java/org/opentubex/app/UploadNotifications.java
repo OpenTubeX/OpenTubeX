@@ -8,7 +8,6 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Icon;
 import android.net.Uri;
-import android.os.Build;
 import android.service.notification.StatusBarNotification;
 
 import java.io.ByteArrayOutputStream;
@@ -77,11 +76,11 @@ final class UploadNotifications {
         preferences(context).edit().putString(CONFIGURATION_KEY, configuration.toString()).apply();
         // Start from a fresh baseline when notifications are enabled again.
         if (!configuration.optBoolean("enabled")) {
-            stateFile(context).delete();
+            file(context, STATE_FILE).delete();
             return;
         }
         try {
-            JSONObject state = readState(context);
+            JSONObject state = readObject(file(context, STATE_FILE));
             if (forgetUnconfiguredFeeds(state, configuration)) writeState(context, state);
         } catch (Exception error) {
             android.util.Log.w("OpenTubeXUploads", "Unable to update upload notification state", error);
@@ -191,7 +190,7 @@ final class UploadNotifications {
         boolean inApp = history && AppVisibility.isVisible();
         if (history) {
             try {
-                recordShown(shownFile(context), new JSONArray().put(new JSONObject()
+                recordShown(file(context, SHOWN_FILE), new JSONArray().put(new JSONObject()
                     .put("feedType", feedType)
                     .put("id", id)
                     .put("live", live)
@@ -231,10 +230,10 @@ final class UploadNotifications {
      */
     static synchronized void suppress(Context context, JSONArray dismissed, long dismissedThrough, JSONArray watched) {
         try {
-            JSONObject suppressed = readSuppressed(context);
+            JSONObject suppressed = readObject(file(context, SUPPRESSED_FILE));
             if (dismissed != null) suppressed.put("dismissed", dismissed).put("dismissedThrough", dismissedThrough);
             if (watched != null) suppressed.put("watched", watched);
-            writeAtomically(suppressedFile(context), suppressed.toString());
+            writeAtomically(file(context, SUPPRESSED_FILE), suppressed.toString());
             Set<Integer> ids = new HashSet<>();
             JSONArray dismissedNotifications = suppressed.optJSONArray("dismissed");
             for (int i = 0; dismissedNotifications != null && i < dismissedNotifications.length(); i++) {
@@ -258,7 +257,7 @@ final class UploadNotifications {
 
     private static boolean isSuppressed(Context context, String feedType, String id) {
         try {
-            return isSuppressed(readSuppressed(context), feedType, id);
+            return isSuppressed(readObject(file(context, SUPPRESSED_FILE)), feedType, id);
         } catch (java.io.IOException error) {
             return false;
         }
@@ -290,20 +289,6 @@ final class UploadNotifications {
         ids.add(notificationId("shorts", id));
     }
 
-    private static JSONObject readSuppressed(Context context) throws java.io.IOException {
-        File file = suppressedFile(context);
-        if (!file.exists()) return new JSONObject();
-        try {
-            return new JSONObject(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
-        } catch (org.json.JSONException invalid) {
-            return new JSONObject();
-        }
-    }
-
-    private static File suppressedFile(Context context) {
-        return new File(context.getFilesDir(), SUPPRESSED_FILE);
-    }
-
     /** Queues notifications until the app adds them to its notification history. */
     static void recordShown(File file, JSONArray notifications) throws Exception {
         JSONArray queued = readArray(file);
@@ -320,8 +305,8 @@ final class UploadNotifications {
      */
     static synchronized JSONObject takeShown(Context context) throws Exception {
         return new JSONObject()
-            .put("notifications", takeShown(shownFile(context)))
-            .put("dismissed", takeShown(dismissedFile(context)));
+            .put("notifications", takeShown(file(context, SHOWN_FILE)))
+            .put("dismissed", takeShown(file(context, DISMISSED_FILE)));
     }
 
     /**
@@ -336,7 +321,7 @@ final class UploadNotifications {
         intent.removeExtra(EXTRA_FEED_TYPE);
         try {
             synchronized (UploadNotifications.class) {
-                recordShown(dismissedFile(context), new JSONArray().put(new JSONObject()
+                recordShown(file(context, DISMISSED_FILE), new JSONArray().put(new JSONObject()
                     .put("feedType", feedType)
                     .put("id", id)
                     .put("live", intent.getBooleanExtra(EXTRA_LIVE, false))));
@@ -372,14 +357,6 @@ final class UploadNotifications {
         }
     }
 
-    private static File shownFile(Context context) {
-        return new File(context.getFilesDir(), SHOWN_FILE);
-    }
-
-    private static File dismissedFile(Context context) {
-        return new File(context.getFilesDir(), DISMISSED_FILE);
-    }
-
     /**
      * Only the state update is synchronized, like configure, so title lookups do not
      * hold up other feeds and a disabled configuration cannot recreate the state.
@@ -388,7 +365,7 @@ final class UploadNotifications {
         List<JSONObject> available) throws Exception {
         JSONObject channel = configuredChannel(configuration(context), channelId, feedType);
         if (channel == null) return new ArrayList<>();
-        JSONObject state = readState(context);
+        JSONObject state = readObject(file(context, STATE_FILE));
         List<JSONObject> uploads = takeVisibleUploads(state, channelId, feedType, available,
             channel.optBoolean("membersOnly"), System.currentTimeMillis());
         writeState(context, state);
@@ -687,11 +664,9 @@ final class UploadNotifications {
         String url = url(feedType, id);
         int notificationId = notificationId(feedType, id);
         OpenTubeXNotificationChannels.createAll(context);
-        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-            ? new Notification.Builder(context, isCommentFeedType(feedType)
-                ? OpenTubeXNotificationChannels.COMMENT_REPLIES_ID
-                : OpenTubeXNotificationChannels.NEW_UPLOADS_ID)
-            : new Notification.Builder(context);
+        Notification.Builder builder = new Notification.Builder(context, isCommentFeedType(feedType)
+            ? OpenTubeXNotificationChannels.COMMENT_REPLIES_ID
+            : OpenTubeXNotificationChannels.NEW_UPLOADS_ID);
         Uri openUri = openUri(feedType, url);
         Intent open = new Intent(Intent.ACTION_VIEW, openUri, context, MainActivity.class);
         if (history) putUpload(open, feedType, id, live);
@@ -796,19 +771,17 @@ final class UploadNotifications {
     }
 
     /** Starts fresh for a missing or corrupt file; other read errors propagate so state is not overwritten. */
-    private static JSONObject readState(Context context) throws java.io.IOException {
-        File file = stateFile(context);
+    private static JSONObject readObject(File file) throws java.io.IOException {
         if (!file.exists()) return new JSONObject();
-        String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
         try {
-            return new JSONObject(text);
+            return new JSONObject(new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
         } catch (org.json.JSONException invalid) {
             return new JSONObject();
         }
     }
 
     private static void writeState(Context context, JSONObject state) throws Exception {
-        writeAtomically(stateFile(context), state.toString());
+        writeAtomically(file(context, STATE_FILE), state.toString());
     }
 
     private static void writeAtomically(File file, String text) throws Exception {
@@ -817,8 +790,8 @@ final class UploadNotifications {
         Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
-    private static File stateFile(Context context) {
-        return new File(context.getFilesDir(), STATE_FILE);
+    private static File file(Context context, String name) {
+        return new File(context.getFilesDir(), name);
     }
 
     private static android.content.SharedPreferences preferences(Context context) {

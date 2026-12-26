@@ -2130,6 +2130,8 @@ Settings:
     Import backup formats: "Ondersteunde formate: OpenTubeX (.zip), NewPipe-rugsteun (.zip)"
     Feeds Skipped: Podsendings en ander voere is oorgeslaan. Om hulle te volg, skakel RSS-voere aan onder Intekeninge › RSS-voere en voer dan die lêer daar in.
   Sync Settings:
+    Deletion Interrupted: "Die skrapping is onderbreek voordat die bediener geantwoord het. U rekening is moontlik reeds geskrap. Gaan u verbinding na en probeer weer."
+    Separate profiles not supported: "Hierdie bedienerweergawe ondersteun nie sinkronisering van afsonderlike profiele nie. Hul data bly op hierdie toestel."
     Saved Privacy Key Login Hint: "Hierdie toestel het nog die privaatheidsleutel vir hierdie rekening, so jy kan die privaatheidswagfrase leeg laat."
     Pairing Unavailable: "Om met ’n ander toestel te koppel, het jy ’n sinkroniseringsbediener met ’n https://-adres nodig wat veilige koppeling ondersteun."
     Saved Privacy Key Rejected: "Hierdie toestel se gestoorde privaatheidsleutel ontsluit nie meer die gesinkroniseerde data nie. Voer jou privaatheidswagfrase in."

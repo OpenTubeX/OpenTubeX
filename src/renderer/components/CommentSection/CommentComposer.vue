@@ -122,7 +122,7 @@
 </template>
 
 <script setup>
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
@@ -455,23 +455,12 @@ async function saveEdit(commentText) {
   }
 }
 
-// A shorter text shrinks the auto-sized box and with it the comment list.
 const root = useTemplateRef('root')
-let lastHeight = 0
-const resizeObserver = new ResizeObserver(([entry]) => {
-  const height = entry.contentRect.height
-  if (height < lastHeight) comments.clampScroll()
-  lastHeight = height
-})
-
 onMounted(async () => {
-  if (root.value) resizeObserver.observe(root.value)
   if (isTopLevel) return
   await nextTick()
   input.value?.focus?.()
 })
-
-onBeforeUnmount(() => resizeObserver.disconnect())
 </script>
 
 <style scoped>

@@ -777,6 +777,47 @@ test.describe('local player request concurrency', () => {
     }
   })
 
+  test.describe('with a faster default speed', () => {
+    test.use({
+      seed: {
+        settings: {
+          videoPlaybackEngine: 'built-in',
+          ytDlpPlaybackEngineDefaultMigration: true,
+          useSponsorBlock: false,
+          defaultPlayback: 2,
+        }
+      }
+    })
+
+    test('starts music at normal speed and says so when the streams arrive before the metadata', async ({ app, page }) => {
+      await mockPlayableWatchPage(app, page)
+      await page.route('**/youtubei/v1/player**', route => {
+        const response = demoPlayerResponse(route.request().postDataJSON().videoId)
+        response.microformat.playerMicroformatRenderer.category = 'Music'
+        return route.fulfill({ json: response })
+      })
+      await routePlayableVisionOsStreams(page)
+      let finishWatchPage
+      const watchPage = new Promise(resolve => { finishWatchPage = resolve })
+      await page.route('https://www.youtube.com/watch?**', async route => {
+        await watchPage
+        return route.fallback()
+      })
+      await page.evaluate(() => {
+        window.startRates = []
+        document.addEventListener('playing', event => window.startRates.push(event.target.playbackRate), true)
+      })
+      try {
+        await openMockedVideo(page)
+        await expect(page.locator('.toast', { hasText: 'Detected music video, playing back at 1x' })).toBeVisible()
+        // The toast can show before the first frame plays
+        await expect.poll(() => page.evaluate(() => window.startRates[0])).toBe(1)
+      } finally {
+        finishWatchPage()
+      }
+    })
+  })
+
   test('keeps the details card steady while late channel metadata loads', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await routePlayableVisionOsStreams(page, () => ({

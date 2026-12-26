@@ -1875,6 +1875,8 @@ Settings:
     Import backup formats: 支援的格式：OpenTubeX (.zip)、NewPipe 備份 (.zip)
     Feeds Skipped: 已略過 Podcast 和其他摘要。如要追蹤它們，請在「訂閱 › RSS 摘要」中開啟 RSS 摘要，然後在該處匯入此檔案。
   Sync Settings:
+    Deletion Interrupted: "伺服器回應前刪除作業已中斷。您的帳號可能已經刪除。請檢查網路連線後再試一次。"
+    Separate profiles not supported: "此伺服器版本不支援同步獨立設定檔。其資料會保留在此裝置上。"
     Saved Privacy Key Login Hint: "此裝置仍保有該帳號的隱私金鑰，因此隱私密語可以留空。"
     Pairing Unavailable: "與其他裝置配對需要使用 https:// 位址且支援安全配對的同步伺服器。"
     Saved Privacy Key Rejected: "此裝置上儲存的隱私金鑰已無法解鎖同步資料。請輸入您的隱私密語。"

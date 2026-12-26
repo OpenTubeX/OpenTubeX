@@ -132,7 +132,7 @@
             class="playlistActionButton"
             :label="t('Cancel')"
             :icon="['fas', 'xmark']"
-            @click="cancelPlaylistRepair"
+            @click="cancelMetadataRepair"
           />
           <FtButton
             v-else
@@ -317,12 +317,12 @@ import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vu
 
 import store from '../../store/index'
 import { needsPlaylistRepair } from '../../../playlistRepair'
-import { metadataRepairBusy, repairCookiesConfigured } from '../../helpers/historyRepair'
-import { playlistRepairState, startPlaylistRepair, cancelPlaylistRepair } from '../../helpers/playlistRepair'
+import { cancelMetadataRepair, metadataRepairBusy, repairCookiesConfigured } from '../../helpers/historyRepair'
+import { playlistRepairState, startPlaylistRepair } from '../../helpers/playlistRepair'
 import { cancelPlaylistBookmarkRefresh, playlistBookmarkRefreshState, refreshPlaylistBookmarks } from '../../helpers/playlistBookmarkRefresh'
 import { getConfiguredKeyboardShortcuts } from '../../../constants'
 
-import { addKeyboardShortcutToActionTitle, debounce, showToast } from '../../helpers/utils'
+import { debounce, localizeAndAddKeyboardShortcutToActionTitle, showToast } from '../../helpers/utils'
 import { isValidPlaylistBookmark, playlistBookmarkToListData } from '../../helpers/playlist-bookmarks'
 import { filterPlaylistsBySearchAsync, readPlaylistSearchFields } from '../../helpers/localSearch'
 import { playlistKey, sortUserPlaylists, USER_PLAYLISTS_SORT_BY_OPTIONS as SORT_BY_OPTIONS } from '../../helpers/playlists'
@@ -491,7 +491,7 @@ provide('openPlaylistGroupEditor', playlistIds => openGroupEditor(null, playlist
 
 const hasPlaylistBookmarks = computed(() => store.getters.getPlaylistBookmarks.some(isValidPlaylistBookmark))
 
-const refreshPlaylistBookmarksTitle = computed(() => addKeyboardShortcutToActionTitle(
+const refreshPlaylistBookmarksTitle = computed(() => localizeAndAddKeyboardShortcutToActionTitle(
   t('User Playlists.Refresh Saved Playlists'),
   getConfiguredKeyboardShortcuts(store.getters.getKeyboardShortcuts).APP.SITUATIONAL.REFRESH
 ))

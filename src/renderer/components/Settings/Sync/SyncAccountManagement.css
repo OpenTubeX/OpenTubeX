@@ -216,7 +216,7 @@
 }
 
 .managementError {
-  color: var(--error-color, #c62828);
+  color: var(--error-text-color);
   text-align: center;
 }
 

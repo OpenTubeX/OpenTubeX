@@ -53,11 +53,6 @@
   color: var(--button-foreground);
 }
 
-.btn.primary {
-  --button-base: var(--primary-color);
-  --button-on-base: var(--text-with-main-color);
-}
-
 .btn.secondary {
   --button-base: var(--accent-color);
   --button-on-base: var(--text-with-accent-color);
@@ -140,10 +135,6 @@ body:not(.custom) .btn.destructive:not(.variant-filled:not([aria-pressed='false'
 .btn.shape-square,
 .btn.shape-round.selected {
   --button-radius: var(--shape-corner-medium);
-}
-
-.btn.shape-square.selected {
-  --button-radius: calc(var(--button-height) / 2 * var(--ui-roundness));
 }
 
 .btn:focus-visible {

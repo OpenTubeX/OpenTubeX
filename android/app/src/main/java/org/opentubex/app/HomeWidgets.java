@@ -28,7 +28,6 @@ import android.widget.RemoteViews;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.net.URL;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -42,13 +41,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 import okhttp3.HttpUrl;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.Response;
-import okhttp3.ResponseBody;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -79,12 +75,22 @@ final class HomeWidgets {
     private static final Map<Class<?>, Long> HIDDEN_SAVES = new ConcurrentHashMap<>();
     /** Counts how often data was stored. Only changes under the lock. */
     private static volatile int stored;
-    private static OkHttpClient client;
 
     private HomeWidgets() {}
 
-    record Video(String id, String title, String author, int progress, int length, String thumbnail) {
-        JSONObject toJson() throws JSONException {
+    /** A row of the Continue watching or Recent downloads widget. */
+    private interface Entry {
+        String title();
+        String author();
+        String thumbnail();
+        JSONObject toJson() throws JSONException;
+        Intent intent(Context context);
+        /** The cached thumbnail, or null without one. */
+        File thumbnailFile(Context context);
+    }
+
+    record Video(String id, String title, String author, int progress, int length, String thumbnail) implements Entry {
+        @Override public JSONObject toJson() throws JSONException {
             return new JSONObject().put("videoId", id).put("title", title).put("author", author)
                 .put("watchProgress", progress).put("lengthSeconds", length).put("thumbnail", thumbnail);
         }
@@ -97,30 +103,17 @@ final class HomeWidgets {
                 Math.max(0, json.optInt("watchProgress")), Math.max(0, json.optInt("lengthSeconds")),
                 isThumbnailUrl(thumbnail) ? thumbnail : "");
         }
-    }
 
-    static List<Video> parse(JSONArray array) {
-        List<Video> videos = new ArrayList<>();
-        for (int index = 0; array != null && index < array.length() && videos.size() < MAX_VIDEOS; index++) {
-            JSONObject json = array.optJSONObject(index);
-            Video video = json == null ? null : Video.fromJson(json);
-            if (video != null) videos.add(video);
-        }
-        return videos;
-    }
+        @Override public Intent intent(Context context) { return videoIntent(context, this); }
 
-    static List<Video> continueWatching(Context context) {
-        String stored = preferences(context).getString(CONTINUE_WATCHING, "[]");
-        try {
-            return parse(new JSONArray(stored));
-        } catch (JSONException ignored) {
-            return List.of();
+        @Override public File thumbnailFile(Context context) {
+            return HomeWidgets.thumbnailFile(thumbnailDirectory(context), id, thumbnail);
         }
     }
 
     /** A download that plays offline. Thumbnails are named after the download, not a video. */
-    record Download(long id, String title, String author, String thumbnail) {
-        JSONObject toJson() throws JSONException {
+    record Download(long id, String title, String author, String thumbnail) implements Entry {
+        @Override public JSONObject toJson() throws JSONException {
             return new JSONObject().put("id", id).put("title", title).put("author", author).put("thumbnail", thumbnail);
         }
 
@@ -130,23 +123,37 @@ final class HomeWidgets {
             if (id < 0) return null;
             return new Download(id, json.optString("title"), json.optString("author"), isThumbnailUrl(thumbnail) ? thumbnail : "");
         }
-    }
 
-    static List<Download> parseDownloads(JSONArray array) {
-        List<Download> downloads = new ArrayList<>();
-        for (int index = 0; array != null && index < array.length() && downloads.size() < MAX_VIDEOS; index++) {
-            JSONObject json = array.optJSONObject(index);
-            Download download = json == null ? null : Download.fromJson(json);
-            if (download != null) downloads.add(download);
+        @Override public Intent intent(Context context) { return pageIntent(context, "download/" + id); }
+
+        @Override public File thumbnailFile(Context context) {
+            return HomeWidgets.thumbnailFile(downloadThumbnailDirectory(context), Long.toString(id), thumbnail);
         }
-        return downloads;
     }
 
-    static List<Download> downloads(Context context) {
+    static List<Video> parse(JSONArray array) { return parse(array, Video::fromJson); }
+
+    static List<Download> parseDownloads(JSONArray array) { return parse(array, Download::fromJson); }
+
+    private static <T> List<T> parse(JSONArray array, Function<JSONObject, T> fromJson) {
+        List<T> entries = new ArrayList<>();
+        for (int index = 0; array != null && index < array.length() && entries.size() < MAX_VIDEOS; index++) {
+            JSONObject json = array.optJSONObject(index);
+            T entry = json == null ? null : fromJson.apply(json);
+            if (entry != null) entries.add(entry);
+        }
+        return entries;
+    }
+
+    static List<Video> continueWatching(Context context) { return parse(stored(context, CONTINUE_WATCHING)); }
+
+    static List<Download> downloads(Context context) { return parseDownloads(stored(context, DOWNLOADS)); }
+
+    private static JSONArray stored(Context context, String key) {
         try {
-            return parseDownloads(new JSONArray(preferences(context).getString(DOWNLOADS, "[]")));
+            return new JSONArray(preferences(context).getString(key, "[]"));
         } catch (JSONException ignored) {
-            return List.of();
+            return null;
         }
     }
 
@@ -269,39 +276,28 @@ final class HomeWidgets {
         }
     }
 
-    /** Stores the list, shows it at once, then adds missing thumbnails. Call off the main thread. */
     static void setContinueWatching(Context context, List<Video> videos, Authorization authorization) throws JSONException {
-        JSONArray array = new JSONArray();
-        for (Video video : videos) array.put(video.toJson());
-        saveForWidget(context, ContinueWatchingWidgetProvider.class, videos.isEmpty(), () -> {
-            store(context, CONTINUE_WATCHING, array.toString());
-            update(context, ContinueWatchingWidgetProvider.class);
-            Map<File, String> thumbnails = new LinkedHashMap<>();
-            for (Video video : videos) {
-                File file = thumbnailFile(context, video);
-                if (file != null) thumbnails.put(file, video.thumbnail());
-            }
-            if (cacheThumbnails(thumbnailDirectory(context), thumbnails, authorization)) {
-                update(context, ContinueWatchingWidgetProvider.class);
-            }
-        });
+        save(context, ContinueWatchingWidgetProvider.class, CONTINUE_WATCHING, videos, thumbnailDirectory(context), authorization);
     }
 
-    /** Stores the downloads, shows them at once, then adds missing thumbnails. Call off the main thread. */
     static void setDownloads(Context context, List<Download> downloads, Authorization authorization) throws JSONException {
+        save(context, RecentDownloadsWidgetProvider.class, DOWNLOADS, downloads, downloadThumbnailDirectory(context), authorization);
+    }
+
+    /** Stores the list, shows it at once, then adds missing thumbnails. Call off the main thread. */
+    private static void save(Context context, Class<?> provider, String key, List<? extends Entry> entries,
+                             File directory, Authorization authorization) throws JSONException {
         JSONArray array = new JSONArray();
-        for (Download download : downloads) array.put(download.toJson());
-        saveForWidget(context, RecentDownloadsWidgetProvider.class, downloads.isEmpty(), () -> {
-            store(context, DOWNLOADS, array.toString());
-            update(context, RecentDownloadsWidgetProvider.class);
+        for (Entry entry : entries) array.put(entry.toJson());
+        saveForWidget(context, provider, entries.isEmpty(), () -> {
+            store(context, key, array.toString());
+            update(context, provider);
             Map<File, String> thumbnails = new LinkedHashMap<>();
-            for (Download download : downloads) {
-                File file = thumbnailFile(context, download);
-                if (file != null) thumbnails.put(file, download.thumbnail());
+            for (Entry entry : entries) {
+                File file = entry.thumbnailFile(context);
+                if (file != null) thumbnails.put(file, entry.thumbnail());
             }
-            if (cacheThumbnails(downloadThumbnailDirectory(context), thumbnails, authorization)) {
-                update(context, RecentDownloadsWidgetProvider.class);
-            }
+            if (cacheThumbnails(directory, thumbnails, authorization)) update(context, provider);
         });
     }
 
@@ -322,6 +318,7 @@ final class HomeWidgets {
 
     static void update(Context context, Class<?> provider) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
+        if (manager == null) return;
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, provider));
         for (int id : ids) manager.updateAppWidget(id, views(context, provider, id, manager.getAppWidgetOptions(id)));
     }
@@ -364,55 +361,38 @@ final class HomeWidgets {
     }
 
     static RemoteViews continueWatching(Context context, Bundle options) {
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_continue_watching);
+        return list(context, options, R.layout.widget_continue_watching, R.string.widget_continue_watching_name,
+            R.string.widget_continue_watching_empty, new Intent(context, MainActivity.class), continueWatching(context));
+    }
+
+    static RemoteViews recentDownloads(Context context, Bundle options) {
+        return list(context, options, R.layout.widget_recent_downloads, R.string.widget_recent_downloads_name,
+            R.string.widget_recent_downloads_empty, pageIntent(context, "downloads"), downloads(context));
+    }
+
+    private static RemoteViews list(Context context, Bundle options, int layout, int name, int empty, Intent header,
+                                    List<? extends Entry> entries) {
+        RemoteViews views = new RemoteViews(context.getPackageName(), layout);
         // Launchers resolve layout strings in the device's language, not the app's.
         Context strings = AppLocale.localize(context);
-        views.setTextViewText(R.id.widget_title, strings.getString(R.string.widget_continue_watching_name));
-        views.setTextViewText(R.id.widget_empty, strings.getString(R.string.widget_continue_watching_empty));
-        views.setOnClickPendingIntent(R.id.widget_header, activity(context, new Intent(context, MainActivity.class)));
+        views.setTextViewText(R.id.widget_title, strings.getString(name));
+        views.setTextViewText(R.id.widget_empty, strings.getString(empty));
+        views.setOnClickPendingIntent(R.id.widget_header, activity(context, header));
         views.removeAllViews(R.id.widget_videos);
-        List<Video> videos = continueWatching(context);
-        int rows = Math.min(videos.size(), rows(options));
-        for (int index = 0; index < rows; index++) {
-            Video video = videos.get(index);
+        int rows = Math.min(entries.size(), rows(options));
+        for (Entry entry : entries.subList(0, rows)) {
             RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_continue_watching_video);
-            row.setTextViewText(R.id.widget_video_title, video.title());
-            row.setTextViewText(R.id.widget_video_author, video.author());
-            row.setViewVisibility(R.id.widget_video_author, video.author().isEmpty() ? View.GONE : View.VISIBLE);
-            if (video.length() > 0) {
+            row.setTextViewText(R.id.widget_video_title, entry.title());
+            row.setTextViewText(R.id.widget_video_author, entry.author());
+            row.setViewVisibility(R.id.widget_video_author, entry.author().isEmpty() ? View.GONE : View.VISIBLE);
+            if (entry instanceof Video video && video.length() > 0) {
                 row.setProgressBar(R.id.widget_video_progress, video.length(), Math.min(video.progress(), video.length()), false);
             } else {
                 row.setViewVisibility(R.id.widget_video_progress, View.GONE);
             }
-            Bitmap thumbnail = loadThumbnail(thumbnailFile(context, video));
+            Bitmap thumbnail = loadThumbnail(entry.thumbnailFile(context));
             if (thumbnail != null) row.setImageViewBitmap(R.id.widget_video_thumbnail, thumbnail);
-            row.setOnClickPendingIntent(R.id.widget_video, activity(context, videoIntent(context, video)));
-            views.addView(R.id.widget_videos, row);
-        }
-        views.setViewVisibility(R.id.widget_empty, rows == 0 ? View.VISIBLE : View.GONE);
-        views.setViewVisibility(R.id.widget_videos, rows == 0 ? View.GONE : View.VISIBLE);
-        return views;
-    }
-
-    static RemoteViews recentDownloads(Context context, Bundle options) {
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_recent_downloads);
-        Context strings = AppLocale.localize(context);
-        views.setTextViewText(R.id.widget_title, strings.getString(R.string.widget_recent_downloads_name));
-        views.setTextViewText(R.id.widget_empty, strings.getString(R.string.widget_recent_downloads_empty));
-        views.setOnClickPendingIntent(R.id.widget_header, activity(context, pageIntent(context, "downloads")));
-        views.removeAllViews(R.id.widget_videos);
-        List<Download> downloads = downloads(context);
-        int rows = Math.min(downloads.size(), rows(options));
-        for (int index = 0; index < rows; index++) {
-            Download download = downloads.get(index);
-            RemoteViews row = new RemoteViews(context.getPackageName(), R.layout.widget_continue_watching_video);
-            row.setTextViewText(R.id.widget_video_title, download.title());
-            row.setTextViewText(R.id.widget_video_author, download.author());
-            row.setViewVisibility(R.id.widget_video_author, download.author().isEmpty() ? View.GONE : View.VISIBLE);
-            row.setViewVisibility(R.id.widget_video_progress, View.GONE);
-            Bitmap thumbnail = loadThumbnail(thumbnailFile(context, download));
-            if (thumbnail != null) row.setImageViewBitmap(R.id.widget_video_thumbnail, thumbnail);
-            row.setOnClickPendingIntent(R.id.widget_video, activity(context, pageIntent(context, "download/" + download.id())));
+            row.setOnClickPendingIntent(R.id.widget_video, activity(context, entry.intent(context)));
             views.addView(R.id.widget_videos, row);
         }
         views.setViewVisibility(R.id.widget_empty, rows == 0 ? View.VISIBLE : View.GONE);
@@ -591,11 +571,7 @@ final class HomeWidgets {
     }
 
     private static boolean isThumbnailUrl(String value) {
-        try {
-            return !value.isEmpty() && AndroidMediaArtwork.isSafeArtworkUrl(new URL(value));
-        } catch (IOException ignored) {
-            return false;
-        }
+        return AndroidMediaArtwork.isSafeArtworkUrl(HttpUrl.parse(value));
     }
 
     private static android.content.SharedPreferences preferences(Context context) {
@@ -608,9 +584,8 @@ final class HomeWidgets {
         return directory;
     }
 
-    private static File thumbnailFile(Context context, Video video) {
-        if (video.thumbnail().isEmpty()) return null;
-        return new File(thumbnailDirectory(context), video.id() + "-" + Integer.toHexString(video.thumbnail().hashCode()) + ".jpg");
+    private static File thumbnailFile(File directory, String id, String thumbnail) {
+        return thumbnail.isEmpty() ? null : new File(directory, id + "-" + Integer.toHexString(thumbnail.hashCode()) + ".jpg");
     }
 
     private static File downloadThumbnailDirectory(Context context) {
@@ -619,55 +594,16 @@ final class HomeWidgets {
         return directory;
     }
 
-    private static File thumbnailFile(Context context, Download download) {
-        if (download.thumbnail().isEmpty()) return null;
-        return new File(downloadThumbnailDirectory(context), download.id() + "-" + Integer.toHexString(download.thumbnail().hashCode()) + ".jpg");
-    }
-
-    private static synchronized OkHttpClient client() {
-        if (client == null) {
-            // Same public-address and size limits as media notification artwork.
-            client = new OkHttpClient.Builder()
-                .dns(AndroidMediaArtwork.publicDns(okhttp3.Dns.SYSTEM))
-                .proxyAuthenticator(AndroidProxy.proxyAuthenticator())
-                .followRedirects(false).followSslRedirects(false)
-                .connectTimeout(5, TimeUnit.SECONDS).readTimeout(5, TimeUnit.SECONDS)
-                .callTimeout(10, TimeUnit.SECONDS)
-                .eventListener(OkHttpCancellation.LISTENER).build();
-        }
-        return client;
-    }
-
     private static boolean download(String source, File file, Authorization authorization) {
-        HttpUrl url = HttpUrl.parse(source);
-        // Follow redirects here so every hop gets the artwork address checks.
-        for (int redirects = 0; url != null && redirects <= AndroidMediaArtwork.MAX_ARTWORK_REDIRECTS; redirects++) {
-            if (!AndroidMediaArtwork.isSafeArtworkUrl(url.url())) return false;
-            Request.Builder request = new Request.Builder().url(url);
-            // Credentials go only to the instance's own origin.
-            if (authorization != null && authorization.appliesTo(url)) request.header("Authorization", authorization.value());
-            try (Response response = client().newCall(request.build()).execute()) {
-                if (!AndroidMediaArtwork.isRedirectStatus(response.code())) return saveThumbnail(response, file);
-                String location = response.header("Location");
-                url = location == null ? null : url.resolve(location);
-            } catch (IOException | RuntimeException ignored) {
-                // The widget keeps its placeholder; the next update retries.
-                return false;
-            }
-        }
-        return false;
-    }
-
-    private static boolean saveThumbnail(Response response, File file) throws IOException {
-        ResponseBody body = response.body();
-        if (!response.isSuccessful() || body == null) return false;
-        byte[] encoded = AndroidMediaArtwork.readArtworkBytes(body.byteStream(), body.contentLength());
-        if (encoded == null) return false;
-        Bitmap thumbnail = decodeThumbnail(encoded);
+        byte[] encoded = AndroidMediaArtwork.download(source, authorization);
+        Bitmap thumbnail = encoded == null ? null : decodeThumbnail(encoded);
+        // The widget keeps its placeholder; the next update retries.
         if (thumbnail == null) return false;
         File temporary = new File(file.getPath() + ".tmp");
         try (FileOutputStream output = new FileOutputStream(temporary)) {
             thumbnail.compress(Bitmap.CompressFormat.JPEG, 85, output);
+        } catch (IOException ignored) {
+            return false;
         } finally {
             thumbnail.recycle();
         }

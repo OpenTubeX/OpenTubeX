@@ -35,7 +35,7 @@
   letter-spacing: -0.01em;
 }
 
-/* Docks and phone sheets keep one row; see fitHeader(). */
+/* Docks and phone sheets keep one row; see useFittedHeader(). */
 .oneRowTranscriptHeader {
   position: relative;
   flex-wrap: nowrap;
@@ -248,7 +248,7 @@
   }
 }
 
-/* Parts that fitHeader() hid or moved into the More menu */
+/* Parts that useFittedHeader() hid or moved into the More menu */
 .transcriptHeader:is([data-overflow='1'], [data-overflow='2'], [data-overflow='3']) .transcriptTitleIcon,
 .transcriptHeader:not([data-overflow='2'], [data-overflow='3']) .transcriptMoreAction,
 .transcriptHeader:is([data-overflow='2'], [data-overflow='3']) .transcriptActions,

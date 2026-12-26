@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
 import store from '../../../store/index'
 import { applyAnimationSpeed } from '../../../helpers/animationSpeed'
 import {
@@ -554,10 +554,30 @@ export function useFullscreenDocks({
     return `min(clamp(${FULLSCREEN_DOCK_MIN_WIDTH}px, ${width}px, ${FULLSCREEN_DOCK_MAX_WIDTH_SHARE * 100}%), 100%)`
   }
 
+  /**
+   * A width chosen by key or drag, until the settings return it, which they
+   * only do once it is saved.
+   * @type {import('vue').ShallowRef<{ width: number, saving?: boolean } | null>}
+   */
+  const unsavedFullscreenDockWidth = shallowRef(null)
+
+  /** A resize by key saves once the key is released, as a held key changes the width on every repeat. */
+  async function saveFullscreenDockWidth() {
+    const unsaved = unsavedFullscreenDockWidth.value
+    // Releasing the key and then leaving the handle both save.
+    if (unsaved === null || unsaved.saving) return
+    unsaved.saving = true
+    await store.dispatch('updateFullscreenDockWidth', unsaved.width)
+    // Another resize may have started meanwhile.
+    if (unsavedFullscreenDockWidth.value === unsaved) unsavedFullscreenDockWidth.value = null
+  }
+
+  onUnmounted(saveFullscreenDockWidth)
+
   // A drag sets the width on the container itself, so that it neither re-renders
   // the player every frame nor is reset by a re-render for something else.
   const fullscreenDockWidthStyle = computed(() => {
-    const width = store.getters.getFullscreenDockWidth
+    const width = unsavedFullscreenDockWidth.value?.width ?? store.getters.getFullscreenDockWidth
     if (fullscreenDockWidthResizing.value || !(width > 0) || isPortraitLayout()) return null
     return { '--side-panel-width': getFullscreenDockWidthValue(width) }
   })
@@ -672,9 +692,8 @@ export function useFullscreenDocks({
     draggedFullscreenDockWidth = null
     // A click without a drag keeps an automatic width automatic.
     if (width !== null) {
-      // Commit first, so the player renders the width before saving finishes.
-      store.commit('setFullscreenDockWidth', width)
-      store.dispatch('updateFullscreenDockWidth', width)
+      unsavedFullscreenDockWidth.value = { width }
+      saveFullscreenDockWidth()
     }
   }
 
@@ -688,17 +707,18 @@ export function useFullscreenDocks({
     // The dock sits at the inline end, so moving its edge towards the start widens it.
     const bounds = getFullscreenDockWidthBounds()
     const towardsStart = (event.key === 'ArrowLeft') !== bounds.rtl
-    const width = clampFullscreenDockWidth(
-      getRenderedFullscreenDockWidth(event.currentTarget, bounds) + (towardsStart ? 20 : -20),
-      bounds.maximumWidth
-    )
-    store.commit('setFullscreenDockWidth', width)
-    store.dispatch('updateFullscreenDockWidth', width)
+    unsavedFullscreenDockWidth.value = {
+      width: clampFullscreenDockWidth(
+        getRenderedFullscreenDockWidth(event.currentTarget, bounds) + (towardsStart ? 20 : -20),
+        bounds.maximumWidth
+      )
+    }
     event.preventDefault()
   }
 
   function resetFullscreenDockWidth() {
-    store.dispatch('updateFullscreenDockWidth', 0)
+    unsavedFullscreenDockWidth.value = { width: 0 }
+    saveFullscreenDockWidth()
   }
 
   function handleFullscreenDockResizeKeydown(event, dock) {
@@ -835,5 +855,6 @@ export function useFullscreenDocks({
     handleFullscreenDockWidthPointerDown,
     resetFullscreenDockHeights,
     resetFullscreenDockWidth,
+    saveFullscreenDockWidth,
   }
 }

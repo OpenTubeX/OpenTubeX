@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import vm from 'node:vm'
-import { computed, effectScope, nextTick, reactive, ref, watch } from 'vue'
-import { getSubscriptionsForFeed } from '../../src/renderer/helpers/subscription-channels.js'
+import { effectScope, nextTick, reactive, ref } from 'vue'
+
 import { holdPageGesture, waitForPageGestures } from '../../src/renderer/helpers/pageGestures.js'
+import { getSubscriptionsForFeed } from '../../src/renderer/helpers/subscription-channels.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
-const source = (await readFile(new URL('../../src/renderer/composables/useSubscriptionChannelUpdates.js', import.meta.url), 'utf8'))
-  .replace(/^import .*\n/gm, '').replace(/^export /gm, '')
-
-function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = undefined, publishDuration = 0) {
+async function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = undefined, publishDuration = 0) {
   const window = new EventTarget()
   const state = reactive({
     getSubscriptionFeedRefreshInProgress: true,
@@ -21,14 +18,11 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
   const pageGesture = ref(false)
   const callbacks = new Map()
   let updates = 0
+  const succeeded = []
   let now = 1_000_000
   const scope = effectScope()
-  const context = vm.createContext({
+  const { useSubscriptionChannelUpdates } = await loadModule('src/renderer/composables/useSubscriptionChannelUpdates.js', {
     window,
-    computed,
-    nextTick,
-    reactive,
-    watch,
     store: { getters: state },
     getSubscriptionsForFeed,
     SUBSCRIPTION_REFRESH_CHANNEL_EVENT: 'channel',
@@ -39,11 +33,16 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
     onBeforeUnmount() {},
     Date: { now: () => now },
     setTimeout: (callback, delay) => { const id = callbacks.size + 1; callbacks.set(id, { callback, delay }); return id },
-    clearTimeout: id => callbacks.delete(id)
-  })
-  vm.runInContext(source, context)
-  scope.run(() => context.useSubscriptionChannelUpdates(feed, () => { updates++; now += publishDuration }, isLargeFeed))
+    clearTimeout: id => callbacks.delete(id),
+  }, { shallow: true })
+  const publishRefresh = scope.run(() => useSubscriptionChannelUpdates(feed, (refreshSucceeded) => {
+    updates++
+    succeeded.push(refreshSucceeded)
+    now += publishDuration
+  }, isLargeFeed))
   return {
+    publishRefresh,
+    succeeded,
     state,
     visibility,
     pageGesture,
@@ -61,7 +60,7 @@ function setup(channelCount, presented = true, feed = 'videos', isLargeFeed = un
 }
 
 test('a large videos refresh publishes its first channel immediately and later ones in batches', async () => {
-  const app = setup(40, true, 'videos')
+  const app = await setup(40, true, 'videos')
   try {
     await app.channel()
     assert.deepEqual(app.delays, [0])
@@ -78,7 +77,7 @@ test('a large videos refresh publishes its first channel immediately and later o
 })
 
 test('a large videos refresh publishes pending results promptly when completed or cancelled', async () => {
-  const app = setup(40, true, 'videos')
+  const app = await setup(40, true, 'videos')
   try {
     await app.channel()
     await app.flush()
@@ -94,7 +93,7 @@ test('a large videos refresh publishes pending results promptly when completed o
 })
 
 test('slow publications lengthen the batch interval of a large refresh', async () => {
-  const app = setup(40, true, 'videos', undefined, 500)
+  const app = await setup(40, true, 'videos', undefined, 500)
   try {
     await app.channel()
     await app.flush()
@@ -104,7 +103,7 @@ test('slow publications lengthen the batch interval of a large refresh', async (
 })
 
 test('a new large refresh publishes its first channel immediately after a recent publication', async () => {
-  const app = setup(40)
+  const app = await setup(40)
   try {
     await app.channel()
     await app.flush()
@@ -118,7 +117,7 @@ test('a new large refresh publishes its first channel immediately after a recent
 })
 
 test('a large cached feed batches a refresh of few channels', async () => {
-  const app = setup(3, true, 'videos', () => true)
+  const app = await setup(3, true, 'videos', () => true)
   try {
     await app.channel()
     await app.flush()
@@ -128,7 +127,7 @@ test('a large cached feed batches a refresh of few channels', async () => {
 })
 
 test('small refreshes still show incremental results and coalesce pending responses', async () => {
-  const app = setup(3)
+  const app = await setup(3)
   try {
     await app.channel()
     await app.channel()
@@ -141,7 +140,7 @@ test('small refreshes still show incremental results and coalesce pending respon
 })
 
 test('channels excluded from this feed do not batch a small refresh', async () => {
-  const app = setup(40)
+  const app = await setup(40)
   try {
     app.state.getActiveProfile.subscriptions.slice(3).forEach(channel => { channel.feedTypes = [] })
     await app.channel()
@@ -152,7 +151,7 @@ test('channels excluded from this feed do not batch a small refresh', async () =
 })
 
 test('a completed large refresh keeps hidden feeds idle and publishes on presentation', async () => {
-  const app = setup(40, false)
+  const app = await setup(40, false)
   try {
     await app.channel()
     app.state.getSubscriptionFeedRefreshInProgress = false
@@ -167,7 +166,7 @@ test('a completed large refresh keeps hidden feeds idle and publishes on present
 })
 
 test('a completed feed publishes pending results while the next feed refreshes', async () => {
-  const app = setup(40)
+  const app = await setup(40)
   try {
     await app.channel()
     await app.flush()
@@ -185,7 +184,7 @@ test('a completed feed publishes pending results while the next feed refreshes',
 })
 
 test('a tab swipe holds back publications until it has settled, then publishes them', async () => {
-  const app = setup(40)
+  const app = await setup(40)
   try {
     await app.channel()
     await app.flush()
@@ -208,8 +207,31 @@ test('a tab swipe holds back publications until it has settled, then publishes t
   } finally { app.scope.stop() }
 })
 
+test('a refresh that ended waits for a swipe and a hidden tab, and is still published as finished then', async () => {
+  const app = await setup(40, false)
+  try {
+    app.pageGesture.value = true
+    await nextTick()
+    assert.equal(app.publishRefresh(true), false)
+    app.visibility.value = true
+    await nextTick()
+    await app.flush()
+    assert.deepEqual(app.succeeded, [])
+
+    app.pageGesture.value = false
+    await nextTick()
+    await app.flush()
+    assert.deepEqual(app.succeeded, [true])
+    // Later channel updates belong to no finished refresh.
+    await app.channel()
+    await app.flush()
+    assert.deepEqual(app.succeeded, [true, false])
+    assert.equal(app.publishRefresh(true), true)
+  } finally { app.scope.stop() }
+})
+
 test('closed-app background result imports batch channel updates like large refreshes', async () => {
-  const app = setup(40)
+  const app = await setup(40)
   try {
     app.state.getSubscriptionFeedRefreshInProgress = false
     app.state.getSubscriptionFeedRefreshTab = null

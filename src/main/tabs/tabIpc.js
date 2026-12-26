@@ -293,14 +293,6 @@ export async function setupTabsIPC(options = {}) {
     return { hasRemainingTabs }
   }, { hasRemainingTabs: false })
 
-  handleTrusted(IpcChannels.TABS_DUPLICATE, (event, tabId) => {
-    const manager = getManager(event)
-    const tab = manager && typeof tabId === 'string' ? manager.duplicateTab(tabId) : null
-    return tab
-      ? { id: tab.id, url: tab.url, route: structuredClone(tab.route), title: tab.title, isPinned: tab.isPinned, color: tab.color }
-      : null
-  }, null)
-
   onTrusted(IpcChannels.TABS_MOVE, (event, tabId, toIndex) => {
     const manager = getManager(event)
     if (manager && typeof tabId === 'string' && typeof toIndex === 'number') {

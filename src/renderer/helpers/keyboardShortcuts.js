@@ -14,34 +14,15 @@ export function matchesKeyboardShortcut(event, shortcut) {
     return false
   }
 
-  const parts = shortcut.toLowerCase().split('+')
-  const key = normalizeKeyboardKey(parts.pop() ?? '')
-  const expectsCtrl = parts.includes('ctrl')
-  const expectsPhysicalControl = parts.includes('control')
-  const expectsCommand = parts.includes('cmd')
-  const expectsAlt = parts.includes('alt') || parts.includes('option')
-  const expectsShift = parts.includes('shift')
-  const implicitShift = IMPLICIT_SHIFT_KEYS.has(key)
-  let controlModifiersMatch = !event.ctrlKey && !event.metaKey
-
-  if (expectsPhysicalControl) {
-    controlModifiersMatch = event.ctrlKey && !event.metaKey
-  } else if (expectsCtrl) {
-    controlModifiersMatch = process.platform === 'darwin'
-      ? event.metaKey && !event.ctrlKey
-      : event.ctrlKey && !event.metaKey
-  } else if (expectsCommand) {
-    controlModifiersMatch = event.metaKey && !event.ctrlKey
-  }
-
-  if (
-    !controlModifiersMatch ||
-    event.altKey !== expectsAlt ||
-    (!implicitShift && event.shiftKey !== expectsShift) ||
-    (expectsShift && !event.shiftKey)
-  ) {
-    return false
-  }
+  const { key, modifiers } = getShortcutDescriptor(shortcut)
+  // Sorted like the descriptor's
+  const eventModifiers = [
+    event.altKey && 'alt',
+    event.ctrlKey && 'control',
+    event.metaKey && 'meta',
+    event.shiftKey && !IMPLICIT_SHIFT_KEYS.has(key) && 'shift'
+  ].filter(Boolean).join('+')
+  if (modifiers !== eventModifiers) return false
 
   const eventKey = normalizeKeyboardKey(event.key)
   const numericRange = /^(\d)(?:\.\.|-)(\d)$/.exec(key)

@@ -83,12 +83,23 @@ struct VideoGrid: View {
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 48, alignment: .top), count: 4)
 
+    /// The videos with an ID per card, as a YouTube playlist can list a video more than once.
+    private var cards: [(id: String, video: Video)] {
+        var copies: [String: Int] = [:]
+        return videos.map { video in
+            let copy = copies[video.id, default: 0]
+            copies[video.id] = copy + 1
+            return ("\(video.id)#\(copy)", video)
+        }
+    }
+
     var body: some View {
+        let cards = self.cards
         LazyVGrid(columns: columns, alignment: .leading, spacing: 60) {
-            ForEach(videos) { video in
-                VideoCard(video: video, extraActions: contextActions?(video))
+            ForEach(cards, id: \.id) { card in
+                VideoCard(video: card.video, extraActions: contextActions?(card.video))
                     .onAppear {
-                        if video.id == videos.last?.id { onReachEnd?() }
+                        if card.id == cards.last?.id { onReachEnd?() }
                     }
             }
         }

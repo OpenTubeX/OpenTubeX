@@ -20,7 +20,8 @@ export function useFullscreenTitle({ props, t, fullscreenPanels }) {
   watch(shownTitle, title => {
     if (fullscreenTitleOverlay) {
       fullscreenTitleOverlay.textContent = title
-      fullscreenTitleOverlay.ariaLabel = `${t('Video.Metadata', 'Video information')}: ${title}`
+      // Other sites' titles are passive headings, see `useControlsSetup`
+      if (!props.externalUrl) fullscreenTitleOverlay.ariaLabel = `${t('Video.Metadata', 'Video information')}: ${title}`
     }
   })
 

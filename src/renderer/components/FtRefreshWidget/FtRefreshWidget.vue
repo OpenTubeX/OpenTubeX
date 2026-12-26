@@ -81,7 +81,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 
 import store from '../../store/index'
 import { getConfiguredKeyboardShortcuts } from '../../../constants'
-import { addKeyboardShortcutToActionTitle, getCachedRelativeTimeFormat } from '../../helpers/utils'
+import { getCachedRelativeTimeFormat, localizeAndAddKeyboardShortcutToActionTitle } from '../../helpers/utils'
 import { isAppHidden } from '../../helpers/appVisibility'
 import { useTabContext, useTabLifecycle } from '../../tabs/TabContext'
 
@@ -257,7 +257,7 @@ onBeforeUnmount(() => {
 })
 
 const refreshFeedButtonTitle = computed(() => {
-  return addKeyboardShortcutToActionTitle(
+  return localizeAndAddKeyboardShortcutToActionTitle(
     t('Feed.Refresh Feed', { subscriptionName: props.title }),
     refreshShortcut.value
   )

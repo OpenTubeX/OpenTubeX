@@ -4,7 +4,7 @@ import { cacheTabAvatar } from './tabAvatar'
 import { mapConcurrently } from './concurrent-map'
 import {
   getLocalChannel,
-  getLocalVideoInfo,
+  getLocalVideoChannels,
   parseLocalChannelHeader
 } from './api/local'
 import {
@@ -12,7 +12,6 @@ import {
   invidiousGetVideoInformation,
   youtubeImageUrlToInvidious
 } from './api/invidious'
-import { getLocalVideoAvatarUrl } from './video-collaborators'
 import { showInvidiousFallbackToast } from './utils'
 import { preferredApiSignal } from './api/fallback'
 
@@ -51,8 +50,8 @@ async function resolveLocalAvatarUrl(path, signal) {
 
   const videoId = path.match(/^\/watch\/([^/]+)/)?.[1]
   if (videoId) {
-    const video = await getLocalVideoInfo(videoId, { signal })
-    return normalizeAvatarUrl(getLocalVideoAvatarUrl(video.info))
+    const channels = await getLocalVideoChannels(videoId, undefined, signal)
+    return normalizeAvatarUrl(channels.find(channel => channel.thumbnail)?.thumbnail)
   }
 
   return null

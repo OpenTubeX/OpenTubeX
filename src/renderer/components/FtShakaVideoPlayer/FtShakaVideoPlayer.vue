@@ -2081,7 +2081,6 @@ const uiConfiguration = usePlayerUiConfiguration({
   rebuildOwnControls: (...args) => playerControls.rebuildOwnControls(...args),
   rotateVideoPossible,
   showMonoAudioToggle,
-  videoVolumeMouseScroll,
 })
 const { controlsBuilt } = uiConfiguration
 
@@ -2695,9 +2694,7 @@ onMounted(async () => {
 
   await playerLocale.setLocale(locale.value)
 
-  if (playbackSpeed.isMusicVideoDetected.value) {
-    playbackSpeed.showMusicPlaybackRateToast(playbackSpeed.getUnforcedPlaybackRate())
-  }
+  playbackSpeed.showMusicPlaybackRateToast()
 
   // check if the component is already getting destroyed
   // which is possible because this function runs asynchronously
