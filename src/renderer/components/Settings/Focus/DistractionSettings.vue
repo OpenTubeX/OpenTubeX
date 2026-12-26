@@ -131,8 +131,6 @@
         :tooltip="t('Tooltips.Distraction Free Settings.Blocked Items')"
         :title="t('Settings.Distraction Free Settings.Blocked Items.Blocked Items')"
         :icon="['fas', 'eye-slash']"
-        :select-names="blockedItemsModeNames"
-        :select-values="BLOCKED_ITEMS_MODES"
         :option-icons="getOptionIcons(BLOCKED_ITEMS_MODES, BLOCKED_ITEMS_MODE_ICONS)"
       />
     </div>
@@ -386,12 +384,6 @@ const videoCardAiSummaryNames = computed(() => [
 ])
 
 const BLOCKED_ITEMS_MODES = ['hide', 'blur', 'show']
-
-const blockedItemsModeNames = computed(() => [
-  t('Settings.Distraction Free Settings.Blocked Items.Hide'),
-  t('Settings.Distraction Free Settings.Blocked Items.Blur'),
-  t('Settings.Distraction Free Settings.Blocked Items.Show'),
-])
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious'>} */
 const backendPreference = computed(() => store.getters.getBackendPreference)

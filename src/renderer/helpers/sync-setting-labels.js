@@ -1,6 +1,6 @@
 import { BUILTIN_BASE_THEME_VALUES, BUILTIN_BASE_THEME_TRANSLATION_KEYS } from '../../constants.js'
 import { LIST_TYPE_PAGES } from '../../pageListTypes.js'
-import { THUMBNAIL_PREVIEW_LABELS } from './thumbnailPreview.js'
+import { BASIC_QUICK_SETTING_DEFINITIONS } from './quickSettings.js'
 
 // Stable setting keys map to the same translation keys used by their controls.
 export const SYNC_SETTING_LABELS = {
@@ -594,11 +594,10 @@ const savedScopes = { off: 'Home Page.Hide saved off', favoritesAndWatchLater: '
 // The choices shown in Settings, so saved choice codes remain readable in activity.
 // Settings whose row there is a FtSettingSelectRow without options offer these in this order.
 export const SYNC_SETTING_VALUE_LABELS = {
-  aiVideoSummaryMode: { hide: 'Settings.Distraction Free Settings.Hide', collapsed: 'Settings.Distraction Free Settings.Collapsed', expanded: 'Settings.Distraction Free Settings.Expanded' },
+  ...Object.fromEntries(BASIC_QUICK_SETTING_DEFINITIONS.filter(({ options }) => options).map(({ id, options }) => [id, options])),
   avoidTranslation: { disabled: `${general}Avoid translation.Disabled`, watch_only: `${general}Avoid translation.Watch Only`, entire_app: `${general}Avoid translation.Entire App` },
   avoidTranslationLanguages: { all: `${general}Avoid translation.All Languages`, readable: `${general}Avoid translation.Readable Languages` },
   baseTheme: baseThemes,
-  blockedItemsMode: { hide: `${focus}Blocked Items.Hide`, blur: `${focus}Blocked Items.Blur`, show: `${focus}Blocked Items.Show` },
   breakReminderAction: reminderActions,
   builtInStreams: { auto: `${general}Built-in Streams.Automatic`, sabr: `${general}Built-in Streams.SABR Only` },
   contentLanguage: { app: `${general}Content Language.App Language` },
@@ -608,7 +607,6 @@ export const SYNC_SETTING_VALUE_LABELS = {
   dateFormat: { locale: `${general}Language Default` },
   defaultCommentOrder: { video: `${general}Default Comment Order.Video Default`, top: 'Comments.Top comments', newest: 'Comments.Newest first' },
   defaultQuality: { ...qualities, auto: `${player}Default Quality.Auto` },
-  defaultVideoFormat: { dash: `${player}Default Media Format.Dash Formats`, legacy: `${player}Default Media Format.Legacy Formats`, audio: `${player}Default Media Format.Audio Formats` },
   defaultViewingMode: {
     default: `${general}Thumbnail Preference.Default`,
     theatre: `${player}Default Viewing Mode.Theater`,
@@ -685,7 +683,6 @@ export const SYNC_SETTING_VALUE_LABELS = {
   navigationBarLabels: { all: `${general}Navigation.All Labels`, active: `${general}Navigation.Current Page Label`, none: `${general}Navigation.No Labels` },
   phoneHistoryButtons: { none: `${general}Navigation.Phone History Buttons.Hidden`, forward: `${general}Navigation.Phone History Buttons.Forward Only`, both: `${general}Navigation.Phone History Buttons.Back and Forward` },
   notificationMode: { both: `${general}Notifications.System and In-App`, inApp: `${general}Notifications.In-App Only`, system: `${general}Notifications.System Only`, off: `${general}Notifications.Off` },
-  reducedMotion: { system: `${general}Reduced Motion.System`, on: `${general}Reduced Motion.Force On`, off: `${general}Reduced Motion.Force Off` },
   rssFeedsSortBy: {
     custom: 'Playlist.Sort By.Custom',
     name_ascending: 'User Playlists.Sort By.NameAscending',
@@ -715,14 +712,10 @@ export const SYNC_SETTING_VALUE_LABELS = {
   tabBarPosition: { top: `${theme}Tab Layout.Horizontal Top`, bottom: `${theme}Tab Layout.Horizontal Bottom`, left: `${theme}Tab Layout.Vertical Left`, right: `${theme}Tab Layout.Vertical Right` },
   tabLoadingIndicator: { bar: `${theme}Tab Loading Indicator.Bar`, dot: `${theme}Tab Loading Indicator.Dot` },
   tabCloseFocus: { lastActiveTab: `${general}Tab Close Focus.Last active tab`, nextTab: `${general}Tab Close Focus.Next tab in tab order`, previousTab: `${general}Tab Close Focus.Previous tab in tab order` },
-  thumbnailPreviewMode: THUMBNAIL_PREVIEW_LABELS,
   translationModelDownloads: { always: `${general}Comment Translation.Download Model Modes.Always`, manual: `${general}Comment Translation.Download Model Modes.Manual`, ask: `${general}Comment Translation.Download Model Modes.Ask` },
-  thumbnailDataSaverMode: { off: `${general}Data Saver Thumbnail Modes.Off`, metered: `${general}Data Saver Thumbnail Modes.On Metered Networks`, always: `${general}Data Saver Thumbnail Modes.Always` },
   thumbnailPreference: { '': `${general}Thumbnail Preference.Default`, start: `${general}Thumbnail Preference.Beginning`, middle: `${general}Thumbnail Preference.Middle`, end: `${general}Thumbnail Preference.End`, hidden: `${general}Thumbnail Preference.Hidden`, blur: `${general}Thumbnail Preference.Blur` },
   timeFormat: { locale: `${general}Language Default` },
   titleLineLimit: { 0: `${general}Title Lines.Unlimited` },
-  toastPosition: Object.fromEntries(['bottom-left', 'bottom-center', 'bottom-right', 'top-left', 'top-center', 'top-right'].map(value =>
-    [value, `${theme}Toast Position.${value.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join(' ')}`])),
   translationService: { youtube: `${general}Comment Translation.YouTube`, device: `${general}Comment Translation.On This Device` },
   uiDensity: { compact: `${theme}UI Density.Compact`, default: `${theme}UI Density.Default`, comfortable: `${theme}UI Density.Comfortable` },
   userHistorySortBy: { latest_played_first: 'History.DateNewestHistory', earliest_played_first: 'History.DateOldestHistory' },
@@ -750,8 +743,6 @@ export const SYNC_SETTING_VALUE_LABELS = {
     video_duration_descending: 'Playlist.Sort By.VideoDurationDescending',
     custom: 'Playlist.Sort By.Custom',
   },
-  // Separate keys so languages can match the grammatical gender of "descriptions"
-  videoDescriptionMode: { hide: 'Settings.Distraction Free Settings.Video Description Modes.Hide', collapsed: 'Settings.Distraction Free Settings.Video Description Modes.Collapsed', expanded: 'Settings.Distraction Free Settings.Video Description Modes.Expanded' },
   voiceOverTranslationLanguage: { en: `${player}Voice-over Translation.English`, ru: `${player}Voice-over Translation.Russian`, kk: `${player}Voice-over Translation.Kazakh` },
   watchedProgressSavingMode: { auto: `${privacy}Watched Progress Saving Mode.Modes.Auto`, 'semi-auto': `${privacy}Watched Progress Saving Mode.Modes.Semi-auto`, never: `${privacy}Watched Progress Saving Mode.Modes.Never` },
 }
