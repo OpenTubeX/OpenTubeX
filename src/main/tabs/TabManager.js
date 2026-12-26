@@ -982,6 +982,8 @@ export class TabManager {
     for (const tab of hidden.values()) {
       // The selected tab replaces one still shown while it mounts
       this._forgetTab(tab)
+      // An unload that still captures the tab's preview must not unload it once it is back
+      this._unloadCancelledRevisions.set(tab.id, this._unloadRevision++)
       // Shown again unloaded, so they load once selected
       tab.loadState = 'unloaded'
       tab.automaticallyUnloaded = false

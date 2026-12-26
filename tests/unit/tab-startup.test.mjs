@@ -215,6 +215,29 @@ test('reopening while a close waits keeps close order, eligibility and deferred 
   assert.notEqual(manager.tabs.get(unloading.id).loadState, 'unloaded')
 })
 
+test('turning tabs off and on again cancels an unload that was still capturing its preview', async t => {
+  t.after(() => TabManager.setTabsSetting('enableMobileTabs', true))
+  const manager = createManager(t)
+  const other = manager.createTab({ route: '/history' })
+  const tab = manager.createTab({ route: '/subscriptions' })
+  presentActive(manager)
+  const capture = Promise.withResolvers()
+  t.mock.method(manager.previews, 'refresh', () => capture.promise)
+  const unload = manager.unloadTab(tab.id)
+  manager.activateTab(other.id)
+  TabManager.setTabsSetting('enableMobileTabs', false)
+  assert.deepEqual([...manager.tabs.keys()], [other.id])
+  TabManager.setTabsSetting('enableMobileTabs', true)
+  manager.activateTab(tab.id)
+  presentActive(manager)
+
+  capture.resolve()
+  assert.equal(await unload, false)
+  assert.equal(manager.activeTabId, tab.id)
+  presentActive(manager)
+  assert.notEqual(manager.tabs.get(tab.id).loadState, 'unloaded')
+})
+
 test('slow foreground tab mounts cannot steal a newer selection', async t => {
   const manager = createManager(t)
   const original = manager.createTab({ route: '/history' })
