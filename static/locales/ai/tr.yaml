@@ -3203,7 +3203,7 @@ Tooltips:
     Apply Grayscale To: "\"Videolar ve Görseller\" arayüzü renkli bırakır ve videolar, küçük resimler ve avatarlar gibi içerikleri gri yapar. \"İndirilmemiş Videolar ve Görseller\" ayrıca indirilen videoları renkli bırakır."
     Daily Watch Time Limit: "İzleme istatistiklerini eşitleyen tüm cihazlarda bugün izlediklerinizi, kısa videolar dahil, sayar."
     Daily Shorts Limit: "Bu cihazda bugün izlediğiniz kısa videoları sayar."
-    Limits Without Watch Statistics: "İzleme istatistikleri kapalıyken, uygulamayı yeniden başlattığınızda sayım sıfırdan başlar."
+    Limits Without Watch Statistics: "İzleme istatistikleri kapalıyken izlediğiniz süre, uygulamayı yeniden başlattıktan sonra artık sayılmaz."
     Take a Break Reminder: "Bu kadar izledikten sonra videoyu duraklatır. 10 dakika veya daha uzun bir ara, sayımı yeniden başlatır."
     Bedtime Reminder: "Başlangıç ve bitiş saatleri arasında videoyu duraklatır ve izlemeyi bırakmanızı hatırlatır."
     Shorten View Counts: "YouTube'un zaten yuvarladığı sayıları kısa biçimde gösterir, örneğin 14.000 yerine 14 B. Kesin sayılar tam kalır."

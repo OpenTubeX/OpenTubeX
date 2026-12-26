@@ -1076,18 +1076,6 @@ async function startYtDlpDownload(
   }
   downloadRecords.set(id, status)
   startingDownloadIds.add(id)
-  if (status.automatic && isSingleVideo) {
-    // Every feed refresh can try a failed one again, which would add a record each time
-    const replacedIds = [...downloadRecords.values()]
-      .filter(record => record.id !== id && record.automatic === true && record.videoId === status.videoId &&
-        ['failed', 'cancelled'].includes(record.status))
-      .map(record => record.id)
-    for (const replacedId of replacedIds) {
-      downloadRecords.delete(replacedId)
-      downloadLogs.delete(replacedId)
-    }
-    if (replacedIds.length > 0) sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, replacedIds)
-  }
 
   let lastSent = 0
   /** @type {NodeJS.Timeout | null} */
@@ -1131,6 +1119,22 @@ async function startYtDlpDownload(
   } finally {
     // The waiter is registered without another await
     startingDownloadIds.delete(id)
+  }
+  if (status.automatic && isSingleVideo) {
+    // Every feed refresh can try a failed one again, which would add a record
+    // each time. The earlier one stays until the new one is saved.
+    const replacedIds = [...downloadRecords.values()]
+      .filter(record => record.id !== id && record.automatic === true && record.videoId === status.videoId &&
+        ['failed', 'cancelled'].includes(record.status))
+      .map(record => record.id)
+    for (const replacedId of replacedIds) {
+      downloadRecords.delete(replacedId)
+      downloadLogs.delete(replacedId)
+    }
+    if (replacedIds.length > 0) {
+      sendToAppWindows(IpcChannels.YT_DLP_DOWNLOADS_REMOVED, replacedIds)
+      saveDownloadRecords().catch(error => console.warn('Could not save download history', error))
+    }
   }
   onQueued({ id })
   // A cancel while saving found no waiter, so one registered now would never resolve

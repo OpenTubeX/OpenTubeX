@@ -3705,7 +3705,7 @@ Tooltips:
     Apply Grayscale To: "Možnost »Videoposnetke in slike« ohrani barve vmesnika in v sivo spremeni vsebino, na primer videoposnetke, sličice in avatarje. Možnost »Videoposnetke in slike, ki niso preneseni« poleg tega ohrani barve prenesenih videoposnetkov."
     Daily Watch Time Limit: "Šteje, kar ste danes gledali v vseh napravah, ki sinhronizirajo statistiko gledanja, vključno s kratkimi videoposnetki."
     Daily Shorts Limit: "Šteje kratke videoposnetke, ki ste jih danes gledali v tej napravi."
-    Limits Without Watch Statistics: "Dokler je statistika gledanja izklopljena, se štetje ob ponovnem zagonu aplikacije znova začne od nič."
+    Limits Without Watch Statistics: "Čas gledanja, ko je statistika gledanja izklopljena, se po ponovnem zagonu aplikacije ne šteje več."
     Take a Break Reminder: "Po tolikšnem času gledanja začasno ustavi videoposnetek. Premor, dolg 10 minut ali več, začne štetje znova."
     Bedtime Reminder: "Med začetnim in končnim časom začasno ustavi videoposnetek in vas opomni, da prenehate gledati."
     Shorten View Counts: "Števila, ki jih je YouTube že zaokrožil, prikaže v skrajšani obliki, npr. 14 tis. namesto 14.000. Natančna števila ostanejo v celoti."

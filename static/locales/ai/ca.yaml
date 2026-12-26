@@ -3779,7 +3779,7 @@ Tooltips:
     Apply Grayscale To: "\"Vídeos i imatges\" manté la interfície en color i posa en gris el contingut, com ara vídeos, miniatures i avatars. \"Vídeos i imatges no baixats\" també manté en color els vídeos baixats."
     Daily Watch Time Limit: "Compta el que heu mirat avui en tots els dispositius que sincronitzen les estadístiques de visualització, inclosos els vídeos curts."
     Daily Shorts Limit: "Compta els vídeos curts que heu mirat avui en aquest dispositiu."
-    Limits Without Watch Statistics: "Mentre les estadístiques de visualització estiguin desactivades, el recompte torna a començar de zero quan reinicieu l'aplicació."
+    Limits Without Watch Statistics: "El temps que mireu mentre les estadístiques de visualització estan desactivades deixa de comptar després de reiniciar l'aplicació."
     Take a Break Reminder: "Posa en pausa el vídeo després d'aquest temps de visualització. Una pausa de 10 minuts o més reinicia el recompte."
     Bedtime Reminder: "Posa en pausa el vídeo i us recorda que deixeu de mirar vídeos entre l'hora d'inici i la de final."
     Shorten View Counts: "Mostra en format abreujat els recomptes que YouTube ja ha arrodonit, com 14 k en lloc de 14.000. Els recomptes exactes es mostren sencers."

@@ -3076,7 +3076,7 @@ Tooltips:
     Apply Grayscale To: "„Videotele ja piltidele“ jätab liidese värviliseks ja muudab halliks sisu, näiteks videod, pisipildid ja avatarid. „Allalaadimata videotele ja piltidele“ jätab ka allalaaditud videod värviliseks."
     Daily Watch Time Limit: "Loeb kokku, mida oled täna vaadanud kõigis seadmetes, mis sünkroonivad vaatamisstatistikat, sealhulgas Shorts-videod."
     Daily Shorts Limit: "Loeb kokku Shorts-videod, mida oled täna selles seadmes vaadanud."
-    Limits Without Watch Statistics: "Kui vaatamisstatistika on välja lülitatud, algab loendus rakenduse taaskäivitamisel uuesti nullist."
+    Limits Without Watch Statistics: "Väljalülitatud vaatamisstatistika ajal vaadatud aega ei arvestata pärast rakenduse taaskäivitamist enam."
     Take a Break Reminder: "Peatab video pärast nii pikka vaatamist. Vähemalt 10-minutiline paus alustab loendust uuesti."
     Bedtime Reminder: "Peatab video ja tuletab sulle algus- ja lõpuaja vahel meelde, et vaatamine lõpetada."
     Shorten View Counts: "Kuvab YouTube'i juba ümardatud arvud lühendatult, näiteks 14 000 asemel 14 tuh. Täpsed arvud kuvatakse täielikult."

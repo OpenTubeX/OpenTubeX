@@ -3236,7 +3236,7 @@ Tooltips:
     Apply Grayscale To: "„Videozapise i slike” zadržava boje sučelja i u sivo pretvara sadržaj poput videozapisa, minijatura i avatara. „Videozapise i slike koji nisu preuzeti” uz to zadržava boje preuzetih videozapisa."
     Daily Watch Time Limit: "Broji što ste danas gledali na svim uređajima koji sinkroniziraju statistiku gledanja, uključujući Shorts videozapise."
     Daily Shorts Limit: "Broji Shorts videozapise koje ste danas gledali na ovom uređaju."
-    Limits Without Watch Statistics: "Dok je statistika gledanja isključena, brojanje ponovno počinje od nule kada ponovno pokrenete aplikaciju."
+    Limits Without Watch Statistics: "Vrijeme gledanja dok je statistika gledanja isključena više se ne računa nakon što ponovno pokrenete aplikaciju."
     Take a Break Reminder: "Pauzira videozapis nakon ovoliko gledanja. Stanka od 10 ili više minuta ponovno pokreće brojanje."
     Bedtime Reminder: "Pauzira videozapis i podsjeća vas da prestanete gledati između vremena početka i završetka."
     Shorten View Counts: "Prikazuje skraćeno brojeve koje je YouTube već zaokružio, primjerice 14 tis. umjesto 14.000. Točni brojevi prikazuju se u cijelosti."
