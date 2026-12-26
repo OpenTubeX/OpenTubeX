@@ -621,7 +621,7 @@ import { getTabAccentColor } from '../../constants/tabColors'
 import { ModalLeaveTransition } from '../../helpers/modalTransition'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { createLocalSearch, defineSearchFields, matchesLocalSearch } from '../../helpers/localSearch'
-import { formatDeviceSessionLabel, getSyncTabRoute, shouldShowOtherDeviceSessions } from '../../helpers/sync-sessions'
+import { formatDeviceSessionLabel, getSyncTabRoute } from '../../helpers/sync-sessions'
 import { getTabGroupIconLabels } from '../../helpers/tabGroupIconLabels'
 import { showToast } from '../../helpers/utils'
 import store from '../../store/index'
@@ -739,14 +739,7 @@ const tabSearch = computed(() => createLocalSearch(query.value, { locale: locale
 const visibleTabs = computed(() => tabs.value.filter(matchesSearch))
 const visibleClosedTabs = computed(() => closedTabs.value.filter(matchesSearch))
 const otherDeviceSessions = computed(() => store.getters.getSyncServerOtherDeviceSessions)
-const showSyncedTabs = computed(() => shouldShowOtherDeviceSessions({
-  syncEnabled: store.getters.getSyncServerEnabled,
-  syncConnected: store.getters.getSyncServerToken !== '',
-  enhancedSyncEnabled: store.getters.getSyncServerPrivacyMode === 'enhanced' &&
-    store.getters.getSyncServerSyncSessions,
-  sharedTabsEnabled: store.getters.getSyncServerSharedTabs,
-  sessions: otherDeviceSessions.value,
-}))
+const showSyncedTabs = computed(() => store.getters.getShowOtherDeviceSessions)
 const visibleOtherDeviceSessions = computed(() => otherDeviceSessions.value
   .map(session => ({ ...session, visibleTabs: session.tabs.filter(matchesSearch) }))
   .filter(session => session.visibleTabs.length > 0))

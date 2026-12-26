@@ -167,20 +167,6 @@ export function getPreviousSyncSessions(snapshot) {
   return snapshot?.sessionsV2 ?? snapshot?.sessions ?? null
 }
 
-export function shouldShowOtherDeviceSessions({
-  syncEnabled,
-  syncConnected,
-  enhancedSyncEnabled,
-  sharedTabsEnabled,
-  sessions,
-}) {
-  return syncEnabled &&
-    syncConnected &&
-    enhancedSyncEnabled &&
-    !sharedTabsEnabled &&
-    sessions.length > 0
-}
-
 export function formatDeviceSessionLabel(session, t) {
   const count = session.tabs.length
   const fallbackName = session.syncPlatform === 'mobile'

@@ -11,39 +11,7 @@
   >
     <RecommendationOptionsSheet :title="t('Up Next')">
       <div class="recommendationSettings">
-        <div
-          class="recommendationSavedVideos"
-          role="radiogroup"
-          :aria-labelledby="`${id}-saved`"
-        >
-          <div
-            :id="`${id}-saved`"
-            class="recommendationSettingHeading"
-          >
-            {{ t('Home Page.Hide saved videos') }}
-          </div>
-          <div class="recommendationChoices">
-            <label
-              v-for="choice in savedChoices"
-              :key="choice.value"
-              class="recommendationChoice"
-            >
-              <input
-                type="radio"
-                :name="`${id}-saved`"
-                :value="choice.value"
-                :checked="hideSaved === choice.value"
-                @change="store.dispatch('updateHideSavedInUpNext', choice.value)"
-              >
-              <span>
-                <FtIcon
-                  :icon="choice.icon"
-                />
-                {{ choice.label }}
-              </span>
-            </label>
-          </div>
-        </div>
+        <RecommendationSavedChoice v-model="hideSaved" />
         <div class="recommendationToggles">
           <FtToggleSwitch
             :label="t('Home Page.Hide subscribed channels')"
@@ -62,23 +30,18 @@
 </template>
 
 <script setup>
-import { FtIcon } from '@opentubex/icons'
-import { computed, useId } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import RecommendationOptionsSheet from '../RecommendationOptionsSheet.vue'
+import RecommendationSavedChoice from '../RecommendationSavedChoice.vue'
+import { useSetting } from '../../composables/useSetting'
 import store from '../../store/index'
 
 const { t } = useI18n()
-const id = useId()
-const hideSaved = computed(() => store.getters.getHideSavedInUpNext)
+const hideSaved = useSetting('hideSavedInUpNext')
 const hideSubscribed = computed(() => store.getters.getHideSubscribedInUpNext)
-const savedChoices = computed(() => [
-  { label: t('Home Page.Hide saved off'), icon: ['fas', 'eye'], value: 'off' },
-  { label: t('Home Page.Hide saved favorites and Watch Later'), icon: ['fas', 'heart'], value: 'favoritesAndWatchLater' },
-  { label: t('Home Page.Hide saved all playlists'), icon: ['fas', 'bookmark'], value: 'allPlaylists' },
-])
 </script>
 
 <style src="../recommendationOptions.css" />
