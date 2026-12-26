@@ -38,7 +38,6 @@
           :aria-selected="currentTab === tab"
           :aria-controls="panelId"
           :tabindex="currentTab === tab ? 0 : -1"
-          :data-twitch-tab="tab"
           @click="changeTab(tab)"
           @keydown.space.enter.prevent="changeTab(tab)"
           @keydown.left.right="selectAdjacentTab"

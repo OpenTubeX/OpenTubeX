@@ -111,7 +111,6 @@
           type="button"
           class="homeTab"
           role="tab"
-          :data-home-tab="tab.id"
           :aria-selected="activeTab === tab.id"
           :aria-controls="`${homeTabsId}-panel`"
           :tabindex="activeTab === tab.id ? 0 : -1"

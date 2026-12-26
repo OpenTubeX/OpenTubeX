@@ -32,7 +32,6 @@
             class="previewButton"
             :class="{ empty: !button.id }"
             :title="button.label"
-            :data-preview-media-notification-button="button.id"
           >
             <FtIcon
               v-if="button.icon"
