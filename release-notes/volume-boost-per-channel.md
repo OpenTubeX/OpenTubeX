@@ -3,7 +3,7 @@ category: feature
 platforms: [android, desktop, web]
 ---
 
-Channel playback settings can now remember the volume boost of each channel, so it no longer carries over to videos from other channels.
+Channel settings can now save the volume boost of each channel. Turn on "Volume Boost" under "Automatically save changes" to keep a boost from carrying over to other channels.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/7d13db7c-cf91-46af-959c-26822be309e4">

@@ -28,11 +28,17 @@ export function useAudioGains({ props, emit, mediaTabId, shortsNavigationSuspend
     ? channelBoost.value ?? sanitizeVolumeBoost(store.getters.getTabVolumeBoost(mediaTabId))
     : DEFAULT_VOLUME_BOOST)
 
+  function getSavedBoost() {
+    return getSavedChannelPreference(store, boostChannelId, 'volumeBoost')
+  }
+
+  function usesChannelBoost() {
+    return !!boostChannelId && (savesChannelPreferenceAutomatically(store, 'volumeBoost') || getSavedBoost() !== undefined)
+  }
+
   function getInitialChannelBoost() {
-    const saved = getSavedChannelPreference(store, boostChannelId, 'volumeBoost')
-    if (saved !== undefined) return sanitizeVolumeBoost(saved)
-    // With a boost for each channel, one without a saved value must not get the previous channel's
-    return savesChannelPreferenceAutomatically(store, 'volumeBoost') ? DEFAULT_VOLUME_BOOST : null
+    // A channel without a saved boost starts without one instead of getting the previous channel's
+    return usesChannelBoost() ? sanitizeVolumeBoost(getSavedBoost()) : null
   }
 
   /** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -50,7 +56,8 @@ export function useAudioGains({ props, emit, mediaTabId, shortsNavigationSuspend
   function updateVolumeBoost(value) {
     const boost = sanitizeVolumeBoost(value)
     boostPicked = true
-    if (channelBoost.value === null && !savesChannelPreferenceAutomatically(store, 'volumeBoost')) {
+    if (!usesChannelBoost()) {
+      channelBoost.value = null
       store.commit('setTabVolumeBoost', { tabId: mediaTabId, value: boost })
       return
     }
@@ -70,8 +77,8 @@ export function useAudioGains({ props, emit, mediaTabId, shortsNavigationSuspend
     boostChannelId = channelId
     if (!boostPicked) {
       channelBoost.value = getInitialChannelBoost()
-    } else if (channelBoost.value !== null) {
-      saveChannelBoost()
+    } else if (usesChannelBoost()) {
+      updateVolumeBoost(volumeBoost.value)
     }
   })
 
