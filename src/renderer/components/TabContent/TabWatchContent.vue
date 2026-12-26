@@ -205,7 +205,7 @@ function beginMinimizePreview() {
   if (previewActive.value) return
   previewRestoring.value = false
   previewInterrupted = false
-  if (document.querySelector('.app.capacitorPhoneLayout')) mobileNavigationMinimizePreview.value = props.tabId
+  if (document.querySelector('.app:is(.capacitorPhoneLayout, .mobileWeb)')) mobileNavigationMinimizePreview.value = props.tabId
   previewViewport = null
   previewScroll = { left: window.scrollX, top: window.scrollY }
   const tab = store.getters.getTabById(props.tabId)

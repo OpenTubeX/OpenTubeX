@@ -129,7 +129,7 @@
 }
 
 .ftVideoPlayer[data-mobile-mini-morph],
-:global(.app.capacitorPhoneLayout .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar[data-mobile-mini-morph]) {
+:global(.app:is(.capacitorPhoneLayout, .mobileWeb) .ftVideoPlayer.scrollMiniPlayer.mobileMiniBar[data-mobile-mini-morph]) {
   position: fixed !important;
   left: var(--mobile-mini-left) !important;
   top: var(--mobile-mini-top) !important;

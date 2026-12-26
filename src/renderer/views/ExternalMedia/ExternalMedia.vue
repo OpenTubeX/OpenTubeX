@@ -142,7 +142,7 @@
                 :queue-available="queueAvailable"
                 :watching-playlist="playlistPanelAvailable"
                 playback-engine="yt-dlp"
-                @tv-back="leaveTvPlayback(tabId, router)"
+                @tv-back="leaveTvPlayback(tabId)"
                 @error="playerErrorHandler"
                 @loaded="handleMediaLoaded"
                 @legacy-format-selected="setCompanionFormat"
@@ -1026,7 +1026,7 @@ watch(loadingInFullWindow, covers => {
 }, { immediate: true })
 
 function handleBackWhileLoading() {
-  if (store.getters.getTvLayout) leaveTvPlayback(tabId, router)
+  if (store.getters.getTvLayout) leaveTvPlayback(tabId)
   else startInline()
 }
 

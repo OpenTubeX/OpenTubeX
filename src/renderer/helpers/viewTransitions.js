@@ -224,51 +224,9 @@ export async function loadMorphDestination(load) {
 }
 
 /**
- * Wrap navigations that were requested via {@linkcode requestWatchPageViewTransition}
- * in a View Transition. All other navigations are left untouched.
- *
- * @param {import('vue-router').Router} router
- * @param {{ preloadRoute?: (route: import('vue-router').RouteLocationNormalized) => Promise<unknown> }} [options]
- */
-export function installViewTransitions(router, { preloadRoute = () => Promise.resolve() } = {}) {
-  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') {
-    return
-  }
-
-  let navigations = 0
-  router.beforeEach(() => { navigations++ })
-  router.beforeResolve(async (to) => {
-    // Ignore stale requests from clicks whose navigation was cancelled
-    if (!hasPendingViewTransition()) {
-      cleanupMorphSource()
-      return
-    }
-
-    const runTransition = takePendingViewTransition()
-    const navigation = navigations
-    await loadMorphDestination(() => preloadRoute(to))
-    // A newer navigation replaces this one, which must not wrap that one in its morph
-    if (navigation !== navigations) {
-      runTransition.cancel()
-      return
-    }
-    return new Promise(resolve => {
-      runTransition(() => new Promise(_resolve => {
-        // Let the navigation proceed, then wait for the new view to render
-        const stop = router.afterEach(() => {
-          stop()
-          _resolve()
-        })
-        resolve()
-      })).catch(() => resolve())
-    })
-  })
-}
-
-/**
  * Run a logical-tab navigation inside the pending thumbnail view transition.
- * Electron renders tab content from store state before synchronising Vue Router,
- * so its transition has to wrap that state update rather than a router guard.
+ * Tabs render their content from store state before synchronizing Vue Router,
+ * so the transition has to wrap that state update rather than a router guard.
  *
  * @param {() => Promise<void> | void} update
  * @returns {Promise<void>}

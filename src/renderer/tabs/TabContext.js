@@ -80,9 +80,7 @@ export function useTabTitle() {
       return
     }
 
-    const targetTabId = process.env.IS_NATIVE
-      ? tabId ?? store.getters.getActiveTabId
-      : null
+    const targetTabId = tabId ?? store.getters.getActiveTabId
 
     if (targetTabId) {
       getTabNavigationService().setTitle(targetTabId, title, options)

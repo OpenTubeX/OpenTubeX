@@ -58,7 +58,6 @@ export function useCommandPalette({
 }) {
   const isElectron = process.env.IS_ELECTRON
   const isCapacitor = process.env.IS_CAPACITOR
-  const usesLogicalTabs = isElectron || isCapacitor
   const availableRoutePaths = new Set(router.getRoutes().map(candidate => candidate.path))
   const commandPaletteOpen = ref(false)
   const createCommandPaletteRegistryRef = shallowRef(null)
@@ -146,10 +145,7 @@ export function useCommandPalette({
   }
 
   function navigateFromCommandPalette(location) {
-    if (isElectron) {
-      return navigation.push(presentedTabId.value, location)
-    }
-    return router.push(location)
+    return navigation.push(presentedTabId.value, location)
   }
 
   async function playLibraryVideoFromCommandPalette(video, location) {
@@ -187,13 +183,12 @@ export function useCommandPalette({
   }
 
   function playQueuedVideoFromCommandPalette(location) {
-    const currentRoute = usesLogicalTabs ? store.getters.getTabById(presentedTabId.value)?.route : route
+    const currentRoute = store.getters.getTabById(presentedTabId.value)?.route
     if (currentRoute && routeWithoutQuery(router.resolve(location).fullPath, 'timestamp') === routeWithoutQuery(currentRoute.fullPath, 'timestamp')) {
       // No Watch page loads to take the marker, and the current video was already checked.
       store.commit('setPlayedQueueVideoId', null)
-      const mediaTabId = usesLogicalTabs ? presentedTabId.value : 'web'
-      tabMediaCoordinator.dispatchAction('seekto', { seekTime: 0 }, mediaTabId)
-      tabMediaCoordinator.dispatchAction('play', {}, mediaTabId)
+      tabMediaCoordinator.dispatchAction('seekto', { seekTime: 0 }, presentedTabId.value)
+      tabMediaCoordinator.dispatchAction('play', {}, presentedTabId.value)
       return
     }
     return navigateFromCommandPalette(location)
@@ -213,10 +208,7 @@ export function useCommandPalette({
   }
 
   function goHistoryFromCommandPalette(offset) {
-    if (usesLogicalTabs) {
-      return navigation.go(presentedTabId.value, offset)
-    }
-    return router.go(offset)
+    return navigation.go(presentedTabId.value, offset)
   }
 
   function focusSearchFromCommandPalette() {

@@ -210,9 +210,7 @@ function addNavigationCommands(commands, context) {
     }))
   }
 
-  const historyState = isElectron
-    ? store.getters.getTabHistoryState(store.getters.getPresentedTabId)
-    : { canGoBack: true, canGoForward: true }
+  const historyState = store.getters.getTabHistoryState(store.getters.getPresentedTabId)
   commands.push(
     command('navigate.back', t('KeyboardShortcutPrompt.History Backward'), groups.navigation, {
       aliases: ['previous page'],

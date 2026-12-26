@@ -78,7 +78,7 @@ async function mountWatch(t, { tab = null, path = '/watch/video', paused = false
         observe() { resizeObservers.add(this) }
         disconnect() { resizeObservers.delete(this) }
       },
-      document: { querySelector: selector => ['.app.capacitorTabs', '.app.capacitorPhoneLayout'].includes(selector) && mobile ? {} : null },
+      document: { querySelector: selector => ['.app:is(.capacitorPhoneLayout, .mobileWeb)'].includes(selector) && mobile ? {} : null },
       useRootClass: (name, active) => rootClasses.set(name, active),
       revealWindowedRows: () => () => {},
       getWindowFieldPlacement: (left, top) => ({ size: '412px 800px', position: `${-left}px ${-top}px` }),

@@ -1304,7 +1304,6 @@ export default defineComponent({
       getIndex: () => this.subscriptionShortsFeedIndex,
       isPresented: () => this.isCurrentlyPresented(),
       isTabSelected: () => !process.env.IS_ELECTRON ||
-        this.tabId == null ||
         this.$store.getters.getActiveTabId === this.tabId,
       isPanelOpen: () => this.shortsNavigationPanelOpen,
       getThumbnailUrl: short => this.shortsPlaybackCache.getFrame(short.videoId) ?? getShortThumbnailUrl(
@@ -1427,16 +1426,8 @@ export default defineComponent({
       tabMediaCoordinator.setActionHandlers(this.tabId ?? 'web', 'playlist', {})
     }
     this.deactivateWatchRuntime()
-    // When a logical-tab lifecycle is registered, its beforeDispose hook drives
-    // cleanupWatchRuntime before this component unmounts. Without one (e.g. the
-    // web build), beforeDispose never fires, so run the same teardown here so the
-    // beforeunload handlers, watch progress, and player are still disposed.
-    const lifecycleHandledDisposal = this.removeTabLifecycle != null
     this.removeTabLifecycle?.()
     this.removeTabLifecycle = null
-    if (!lifecycleHandledDisposal) {
-      this.cleanupWatchRuntime()
-    }
   },
   unmounted: function () {
     // The player hands Android rotation fullscreen over during unmount.

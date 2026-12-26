@@ -5,8 +5,8 @@
  * @property {(event: string, ...args: any[]) => void} emit
  * @property {(key: string, ...args: any[]) => string} t
  * @property {import('vue').Ref<string>} locale
- * @property {string | undefined} tabId `undefined` without tabs, such as in the web build
- * @property {string} mediaTabId identifies this player's tab to the media coordinator, also without tabs
+ * @property {string} tabId
+ * @property {string} mediaTabId identifies this player's tab to the media coordinator
  * @property {import('vue').ComputedRef<string>} mediaKey the video's ID, or its URL on other platforms
  * @property {EventTarget} events connects the player to its Shaka controls
  * @property {Readonly<import('vue').ShallowRef<HTMLDivElement | null>>} container

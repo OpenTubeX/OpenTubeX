@@ -13,6 +13,7 @@
       capacitorTabs: isCapacitor,
       capacitorPhoneLayout: isCapacitor && !capacitorTabletLayout && !tvLayout,
       capacitorTabletLayout: capacitorTabletLayout && !tvLayout,
+      mobileWeb: isMobileWeb && !tvLayout,
       tvLayout,
       verticalTabs: useVerticalTabBar,
       verticalTabsLeft: tabBarPosition === 'left',
@@ -81,27 +82,13 @@
       role="main"
       :inert="isAnyPromptOpen && !rotationFullscreen"
     >
-      <template v-if="usesLogicalTabs">
-        <TabContent
-          v-for="tab in tabContainers"
-          :key="tab.id"
-          :tab="tab"
-          :page-swipe="pageSwipe"
-          :prewarm="pageSwipeNeighborIds.includes(tab.id)"
-        />
-      </template>
-      <RouterView
-        v-else
-        v-slot="{ Component }"
-        class="routerView"
-      >
-        <Transition
-          mode="out-in"
-          name="fade"
-        >
-          <component :is="Component" />
-        </Transition>
-      </RouterView>
+      <TabContent
+        v-for="tab in tabContainers"
+        :key="tab.id"
+        :tab="tab"
+        :page-swipe="pageSwipe"
+        :prewarm="pageSwipeNeighborIds.includes(tab.id)"
+      />
     </FtFlexBox>
     <!-- Keyframes avoid staging classes that restyle the settings subtree. -->
     <Transition
@@ -472,6 +459,8 @@ import { getStartupFeedHistoryVideoIds } from './startup/startupHistory'
 import { getTabNavigationService } from './tabs/TabNavigationService'
 import { isPlayerRoutePath } from './tabs/playerDockDestination'
 import { initializeCapacitorTabService } from './tabs/CapacitorTabService'
+import { WebTab } from './tabs/WebTab'
+import { isMobileWeb } from './helpers/mobilePlayer'
 import { preloadResolvedRoute, preloadUtilityRoutes, SettingsWindow } from './router/index'
 import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
 import { installVideoPrefetchIntent } from './helpers/videoPrefetchIntent'
@@ -513,14 +502,12 @@ if (isElectron) {
 }
 const isCapacitor = process.env.IS_CAPACITOR
 const isAndroid = isCapacitor && !process.env.IS_IOS
-const usesLogicalTabs = isElectron || isCapacitor
-const navigation = usesLogicalTabs ? getTabNavigationService() : null
+const navigation = getTabNavigationService()
 const capacitorTabService = isCapacitor
   ? initializeCapacitorTabService(router, store, navigation)
   : null
-if (usesLogicalTabs) {
-  provide(routerKey, navigation.createPresentedRouterFacade())
-}
+const webTab = process.env.IS_NATIVE ? null : new WebTab(router, store, navigation)
+provide(routerKey, navigation.createPresentedRouterFacade())
 const { locale, t } = useI18n()
 initializePlatformInfo()
 
@@ -984,7 +971,7 @@ onMounted(async () => {
   // video, channel, playlist or hashtag in it.
   document.addEventListener('click', handleClick)
   document.addEventListener('auxclick', handleAuxClick)
-  if (usesLogicalTabs) removeClickedLinkTracking = trackClickedLinks()
+  removeClickedLinkTracking = trackClickedLinks()
   removeFocusClearance = installFocusClearance(document)
   removeRoutePreloadIntent = installRoutePreloadIntent({
     preload: path => {
@@ -1049,6 +1036,8 @@ onMounted(async () => {
     // Register native listeners and read the launch URL right away so their
     // bridge round-trips overlap with settings and tabs initialization.
     capacitorIntegrationsReady = enableCapacitorIntegrations(tabsReady)
+  } else if (webTab) {
+    tabsReady = settingsReady.then(() => webTab.initialize())
   }
   // A failed load is no empty catalog, so it repairs no theme selections.
   const customThemesReady = loadCustomThemes().catch((error) => {
@@ -1098,7 +1087,7 @@ onMounted(async () => {
   })
   // The page the app opens with. A tab at `/` opens the landing page.
   const getInitialPath = () => {
-    const path = (usesLogicalTabs ? store.getters.getActiveTab?.route : route)?.path ?? ''
+    const path = store.getters.getActiveTab?.route.path ?? ''
     return path === '/' ? landingPage.value : path
   }
   const subscriptionsReady = Promise.all([profilesReady, seenMarksReady, tabsReady]).then(() => {
@@ -1153,7 +1142,7 @@ onMounted(async () => {
     }),
   ])
   tabsReady.then(() => {
-    const initialRoute = usesLogicalTabs ? store.getters.getActiveTab?.route : route
+    const initialRoute = store.getters.getActiveTab?.route
     if (initialRoute) {
       return preloadResolvedRoute(router.resolve(initialRoute.fullPath))
     }
@@ -1364,6 +1353,7 @@ onBeforeUnmount(() => {
   removeInternetConnectivitySettingsListener?.()
   releasePageSwipeGesture()
   capacitorTabService?.dispose()
+  webTab?.dispose()
   document.documentElement.classList.remove('hideOutlines', 'touchInput', 'limitTitleLines')
   document.documentElement.style.removeProperty('--title-line-limit')
   delete document.documentElement.dataset.linkUnderline
@@ -1430,7 +1420,7 @@ watch([
   () => store.getters.getActiveTab?.loadState,
   () => store.getters.getTabById(presentedTabId.value)?.route.fullPath,
 ], async ([ready, presented, loadState, fullPath], _, onCleanup) => {
-  if (!usesLogicalTabs || !ready || (!presented && loadState !== 'unloaded') || !isStartupRevealPending()) return
+  if (!ready || (!presented && loadState !== 'unloaded') || !isStartupRevealPending()) return
   let cancelled = false
   onCleanup(() => { cancelled = true })
   if (presented && fullPath) {
@@ -2426,8 +2416,8 @@ function handleAuxClick(event) {
   // navigate anything. Route buttons 3 (back) and 4 (forward) through the tab
   // navigation service instead. auxclick fires once per click, avoiding the
   // double dispatch seen with mousedown/mouseup for these buttons.
-  // The web build has no logical tabs and the browser's own history still
-  // works there, so those buttons are left alone.
+  // The web build's tab shares the browser's history, so those buttons are
+  // left alone there.
   // The settings window handles the buttons itself, see handleSettingsAuxClick.
   if (process.env.IS_ELECTRON && (event.button === 3 || event.button === 4)) {
     event.preventDefault()
@@ -2513,13 +2503,13 @@ async function handleLinkClick(event, link) {
     })
   } else {
     // The link stays with its tab while the platform lookup loads, see handleYoutubeLink
-    const sourceTabId = navigation ? navigation.getPresentedTabId() : null
+    const sourceTabId = navigation.getPresentedTabId()
     // A tab opened from an incognito tab stays incognito, whichever tab shows meanwhile
     const incognito = store.getters.getTabIncognito(sourceTabId)
     const platformChannel = await getLinkedPlatformChannel(href)
     if (platformChannel) {
       const route = getPlatformChannelRoute(platformChannel.platform, platformChannel.id)
-      if (navigation && sourceTabId && sourceTabId !== navigation.getPresentedTabId() && !doCreateNewWindow && !doCreateNewTab) {
+      if (sourceTabId && sourceTabId !== navigation.getPresentedTabId() && !doCreateNewWindow && !doCreateNewTab) {
         const title = getLinkTabTitle(link)
         navigation.push(sourceTabId, { path: route.path, query: route.query, state: title ? { tabTitle: title } : undefined })
       } else {
@@ -2562,7 +2552,7 @@ async function handleYoutubeLink(href, {
   morphFrom = null
 } = {}) {
   // The viewer can switch tabs while the link resolves, so the link stays with the tab it came from
-  const sourceTabId = tabId ?? (navigation ? navigation.getPresentedTabId() : null)
+  const sourceTabId = tabId ?? navigation.getPresentedTabId()
   const incognito = store.getters.getTabIncognito(sourceTabId)
   let result = await store.dispatch('getYoutubeUrlInfo', tabId ? { url: href, tabId } : href)
   if (result.urlType === 'clip') {
@@ -2572,7 +2562,7 @@ async function handleYoutubeLink(href, {
   }
   const makeActive = !background
   const openPath = (options) => {
-    if (navigation && sourceTabId && !doCreateNewWindow && !doCreateNewTab) {
+    if (sourceTabId && !doCreateNewWindow && !doCreateNewTab) {
       // A closed source tab opens nothing
       return navigation.push(sourceTabId, {
         path: options.path,
@@ -2785,7 +2775,7 @@ function setWindowTitle() {
   }
 
   const titleTabId = store.state.tabs.transitionTargetTabId ?? presentedTabId.value
-  if (usesLogicalTabs && titleTabId) {
+  if (titleTabId) {
     // During startup the shared router briefly sits on its initial route while
     // the restored tab's own route hasn't been projected yet. Only attribute
     // the router's title to the tab when it is actually on this route.

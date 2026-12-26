@@ -249,14 +249,12 @@ export const playbackEventsMethods = {
   },
 
   /**
-   * Whether this tab is currently the presented one. Without a logical-tab
-   * context (the web build) there is nothing to hide behind, so treat the view
-   * as presented.
+   * Whether this tab is currently the presented one.
    *
    * @returns {boolean}
    */
   isCurrentlyPresented() {
-    return this.isTabPresented == null || this.isTabPresented === true
+    return this.isTabPresented !== false
   },
 
   /**

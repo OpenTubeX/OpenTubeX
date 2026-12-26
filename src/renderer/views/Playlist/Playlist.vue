@@ -276,7 +276,7 @@ import { FtIcon } from '@opentubex/icons'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isNavigationFailure, NavigationFailureType, onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
@@ -1464,7 +1464,7 @@ watch(playlistId, () => {
     playlistRequestGeneration++
     return
   }
-  // Route parameter changes, such as on the web build, leave the playlist without a leave guard
+  // Another playlist opens in the same page, which runs no navigation hook
   removeToBeDeletedVideosSometimes()
   resetState()
   // The search box and edit mode start fresh for the next playlist, so their state must too.
@@ -1833,16 +1833,6 @@ useTabLifecycle({
   },
   beforeDispose: removeToBeDeletedVideosSometimes
 })
-
-// Fallback for browser navigation (web build) where no logical tab context
-// exists, so useTabLifecycle is a no-op. vue-router only runs leave guards on
-// actual route-record departures, so query-only replaces are already excluded.
-if (!tabId) {
-  onBeforeRouteLeave((to) => {
-    cachePlaylistForWatchTransition(to)
-    removeToBeDeletedVideosSometimes()
-  })
-}
 </script>
 
 <style scoped src="./Playlist.scss" lang="scss" />

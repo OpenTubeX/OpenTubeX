@@ -826,7 +826,6 @@
           :icon="['fas', 'forward-step']"
         />
         <FtSettingSwitchRow
-          v-if="USING_ELECTRON || IS_CAPACITOR"
           setting="keepPlayingOnNavigation"
           :title="t('Settings.Player Settings.Keep Playing After Leaving Video')"
           :icon="['fas', 'play']"
@@ -1195,7 +1194,7 @@ const autoPictureInPictureTriggerLabels = computed(() => [
 
 // Videos that keep playing in the mini player do not enter Picture-in-Picture on tab changes.
 const autoPictureInPictureDisabledTriggers = computed(() => [
-  ...(store.getters.getKeepPlayingOnNavigation && (USING_ELECTRON || IS_CAPACITOR) ? ['tab'] : []),
+  ...(store.getters.getKeepPlayingOnNavigation ? ['tab'] : []),
   ...(supportsAutoPictureInPictureMinimize.value ? [] : ['minimize'])
 ])
 

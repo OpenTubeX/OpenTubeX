@@ -428,8 +428,7 @@ const appKeyboardShortcuts = computed(() => getConfiguredKeyboardShortcuts(
 ).APP.GENERAL)
 const router = useRouter()
 const route = useRoute()
-const usesLogicalTabs = process.env.IS_NATIVE
-const navigation = usesLogicalTabs ? getTabNavigationService() : null
+const navigation = getTabNavigationService()
 
 const automaticTabletViewport = usePhoneLayout('(min-width: 768px)')
 const header = useTemplateRef('header')
@@ -554,9 +553,7 @@ const logicalHistoryState = computed(previous => {
     ? previous
     : state
 })
-const navigationHistoryDropdownOptions = computed(() => {
-  return usesLogicalTabs ? logicalHistoryState.value.options : []
-})
+const navigationHistoryDropdownOptions = computed(() => logicalHistoryState.value.options)
 /** @type {import('vue').ShallowRef<string[]>} */
 const searchSuggestionsDataList = shallowRef([])
 // Shows which video or channel a link or handle opens before it is submitted. It
@@ -716,13 +713,9 @@ function goToOffset(offset) {
     return
   }
 
-  if (usesLogicalTabs) {
-    const tabId = store.getters.getPresentedTabId
-    if (tabId) {
-      navigation.go(tabId, offset)
-    }
-  } else {
-    router.go(offset)
+  const tabId = store.getters.getPresentedTabId
+  if (tabId) {
+    navigation.go(tabId, offset)
   }
 }
 
@@ -927,23 +920,8 @@ const activeDataListProperties = computed(() => {
   return properties
 })
 
-const isArrowBackwardDisabled = computed(() => {
-  if (usesLogicalTabs) {
-    return !logicalHistoryState.value.canGoBack
-  }
-
-  // Reading the route makes this computed refresh after browser navigation.
-  const hasCurrentRoute = typeof route.fullPath === 'string'
-  return hasCurrentRoute && 'navigation' in window ? !window.navigation.canGoBack : false
-})
-const isArrowForwardDisabled = computed(() => {
-  if (usesLogicalTabs) {
-    return !logicalHistoryState.value.canGoForward
-  }
-
-  const hasCurrentRoute = typeof route.fullPath === 'string'
-  return hasCurrentRoute && 'navigation' in window ? !window.navigation.canGoForward : false
-})
+const isArrowBackwardDisabled = computed(() => !logicalHistoryState.value.canGoBack)
+const isArrowForwardDisabled = computed(() => !logicalHistoryState.value.canGoForward)
 
 function toggleSideNav() {
   store.commit('toggleSideNav')
@@ -1028,10 +1006,6 @@ function getSearchTextFromPath(path) {
 }
 
 const presentedRoute = computed(() => {
-  if (!usesLogicalTabs) {
-    return route
-  }
-
   const tabId = store.getters.getPresentedTabId
   return store.getters.getTabById(tabId)?.route ?? null
 })
@@ -1300,7 +1274,7 @@ async function goToSearch(queryText, { event, dataListProperty }) {
 
   // The viewer can switch tabs or profiles or clear the history while the address resolves, so
   // its page stays with the tab it was entered in, and its entry with the time and profile
-  const sourceTabId = navigation?.getPresentedTabId() ?? null
+  const sourceTabId = navigation.getPresentedTabId()
   const incognito = store.getters.getTabIncognito(sourceTabId)
   const enteredAt = Date.now()
   const dataScope = getDataScope()
