@@ -38,10 +38,10 @@ function getInstallation() {
   return installation
 }
 
-function readSavedHistory() {
+function readSavedHistory(installation) {
   try {
     const saved = JSON.parse(sessionStorage.getItem(HISTORY_KEY))
-    return saved?.installation === getInstallation() ? saved : null
+    return saved?.installation === installation ? saved : null
   } catch (error) {
     console.error('Failed to read the tab history', error)
     return null
@@ -64,6 +64,8 @@ export class WebTab {
     this.store = store
     this.navigation = navigation
     navigation.browserHistory = this
+    // Another browser tab can reset the app while this one still has its history from before.
+    this.installation = getInstallation()
     /** @type {number[]} the browser's entry for each one in the tab's history */
     this.entries = []
     /** The entry of the tab's current page */
@@ -85,7 +87,7 @@ export class WebTab {
   async initialize() {
     await this.router.isReady()
     const current = this.router.currentRoute.value
-    const tab = this.restoreTab() ?? this.createTab(current.path === '/'
+    const tab = this.restoreTab(current) ?? this.createTab(current.path === '/'
       ? this.router.resolve(`/${this.store.getters.getLandingPage}`)
       : current)
     this.store.commit('setTabsState', toRuntimeTabState({ tabs: [tab], activeTabId: TAB_ID, selectionRevision: 0 }))
@@ -107,15 +109,20 @@ export class WebTab {
     window.removeEventListener('pagehide', this.saveWithScroll)
   }
 
-  /** A reload keeps the browser's history, so the tab gets back the one it had with it. */
-  restoreTab() {
+  /**
+   * A reload keeps the browser's history, so the tab gets back the one it had with it.
+   * @param {import('vue-router').RouteLocationNormalized} current
+   */
+  restoreTab(current) {
     const entry = getBrowserEntry()
-    const saved = entry === undefined ? null : readSavedHistory()
+    const saved = entry === undefined ? null : readSavedHistory(this.installation)
     const historyIndex = saved?.entries.indexOf(entry) ?? -1
     if (historyIndex === -1) return null
+    const { route, title } = saved.history[historyIndex]
+    // The tab only moves on entries that the browser is not at, so here the browser stopped before the last save.
+    if (saved.entry === entry && route.fullPath !== current.fullPath) return null
     this.entry = entry
     this.entries = saved.entries
-    const { route, title } = saved.history[historyIndex]
     return { ...this.createLoadedTab(route, title), history: saved.history, historyIndex }
   }
 
@@ -132,7 +139,8 @@ export class WebTab {
     this.position = window.history.state?.position
     try {
       sessionStorage.setItem(HISTORY_KEY, JSON.stringify({
-        installation: getInstallation(),
+        installation: this.installation,
+        entry: this.entry,
         entries: this.entries,
         history: this.tab.history.map(normalizeHistoryEntry),
       }))
@@ -223,6 +231,8 @@ export class WebTab {
 
   /** @returns {Promise<boolean>} whether the browser got to the tab's entry */
   async moveBrowser() {
+    // The user can get there first, and moving by 0 would reload the page.
+    if (getBrowserEntry() === this.entry) return true
     let stop
     const arrived = new Promise(resolve => {
       stop = this.router.afterEach(() => { if (getBrowserEntry() === this.entry) resolve(true) })

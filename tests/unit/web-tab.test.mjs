@@ -139,6 +139,24 @@ test('a saved history from another branch or before a factory reset is not resto
   window.localStorage.clear()
   app = await reload
   assert.deepEqual(paths(app.tab), ['/search/private'])
+
+  // This one is still open meanwhile and saves again as it reloads
+  await app.navigation.push('web', '/watch/three')
+  window.localStorage.clear()
+  app = await load()
+  assert.deepEqual(paths(app.tab), ['/watch/three'])
+})
+
+test('an address that changed after the last save is kept', async t => {
+  const { window, load } = openBrowser(t, '#/history')
+  let app = await load()
+  await app.navigation.push('web', '/watch/one')
+  const older = window.sessionStorage.getItem('opentubex-web-tab')
+  await app.navigation.replace('web', '/watch/two')
+  const reload = load()
+  window.sessionStorage.setItem('opentubex-web-tab', older)
+  app = await reload
+  await app.shows('/watch/two', 'keeps the newer address')
 })
 
 test('entries that the app did not number keep their place beside the current page', async t => {
@@ -162,6 +180,20 @@ test('a browser move that takes too long applies once', async t => {
   await app.shows('/search/next', 'stays with the browser until it moves')
   await app.shows('/watch/one', 'moves with the browser')
   assert.deepEqual(paths(app.tab), ['/history', '/watch/one', '/search/next'])
+})
+
+test('the app does not move the browser to where the user already moved it', async t => {
+  const { window, load } = openBrowser(t, '#/history')
+  const app = await load()
+  await app.navigation.push('web', '/watch/one')
+  const moves = t.mock.method(window.history, 'go')
+  app.navigation.createRouterFacade('web').beforeEach(() => new Promise(resolve => {
+    window.addEventListener('popstate', () => setTimeout(resolve), { once: true })
+    window.history.back()
+  }))
+  await app.navigation.go('web', -1)
+  await app.shows('/history', 'goes back once')
+  assert.ok(moves.mock.calls.every(({ arguments: [offset] }) => offset !== 0), 'moving by 0 reloads the page')
 })
 
 test('the mini player\'s next video replaces the entry that the browser goes back to', async t => {
