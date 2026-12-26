@@ -28,7 +28,7 @@ const pendingAutomaticVideoIds = new Set()
  * @param {string | null} [shownThumbnail]
  * @returns {string[]}
  */
-export function getThumbnailCandidates(videoId, shownThumbnail = null) {
+function getThumbnailCandidates(videoId, shownThumbnail = null) {
   if (shownThumbnail && !/\/vi(?:_webp)?\/[\w-]{11}\/(?:maxres|sd|hq|mq)?default\.(?:jpg|webp)(?:[?#]|$)/.test(shownThumbnail)) {
     return [shownThumbnail]
   }

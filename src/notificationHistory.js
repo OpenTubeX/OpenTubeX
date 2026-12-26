@@ -9,7 +9,7 @@ export const NOTIFICATION_HISTORY_LIMIT = 100
  * What the app adds to the history itself, without a system notification,
  * for news it otherwise shows only as a toast.
  */
-export const RECORDED_NOTIFICATION_KINDS = /** @type {const} */ ([
+const RECORDED_NOTIFICATION_KINDS = /** @type {const} */ ([
   'download-completed',
   'download-failed',
   'app-update',
@@ -26,7 +26,7 @@ export const RECORDED_NOTIFICATION_KINDS = /** @type {const} */ ([
   'feeds-inactive'
 ])
 
-export const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
+const NOTIFICATION_HISTORY_KINDS = /** @type {const} */ ([
   'live-reminder',
   'live',
   'video',
@@ -80,7 +80,7 @@ function isQuery(query) {
  * @param {any} entry
  * @returns {entry is NotificationHistoryEntry}
  */
-export function isNotificationHistoryEntry(entry) {
+function isNotificationHistoryEntry(entry) {
   return typeof entry?.id === 'string' &&
     NOTIFICATION_HISTORY_KINDS.includes(entry.kind) &&
     typeof entry.title === 'string' &&
@@ -336,7 +336,7 @@ export function parseRecordedNotification(value) {
  * @param {NotificationHistoryEntry[]} entries
  * @param {NotificationHistoryInput} notification
  */
-export function hasRecordedNotification(entries, { kind, title, body, path, query }) {
+function hasRecordedNotification(entries, { kind, title, body, path, query }) {
   const search = JSON.stringify(query ?? null)
   return entries.some(entry => entry.kind === kind && entry.path === path && JSON.stringify(entry.query ?? null) === search &&
     (kind === 'app-update' || (!entry.read && entry.title === title && entry.body === body)))

@@ -168,7 +168,7 @@ export async function forEachSelectedTakeoutZipEntry(file, types, onEntry, onEnt
   }))
 }
 
-export function getTakeoutPlaylistName(filename) {
+function getTakeoutPlaylistName(filename) {
   return filename.replace(/(?:-videos)?\.csv$/i, '')
 }
 
@@ -495,7 +495,7 @@ export function parseTakeoutPlaylistCsv(content, filename, metadata) {
  * names that other playlists in it already use.
  * @param {Set<string>} reservedNames The trimmed names of every playlist in the import.
  */
-export function createTakeoutPlaylistNamer(reservedNames) {
+function createTakeoutPlaylistNamer(reservedNames) {
   // The next suffix to try for each name. Lower suffixes are taken already.
   const nextSuffixes = new Map()
   const allocatedNames = new Set()

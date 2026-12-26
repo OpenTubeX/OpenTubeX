@@ -71,7 +71,7 @@ export function encryptSyncEvent(event, exportedKey, salt) {
 }
 
 /** Collections whose sync uploads may append a change instead of the full value. */
-export const SYNC_CHANGE_COLLECTIONS = new Set(['history'])
+const SYNC_CHANGE_COLLECTIONS = new Set(['history'])
 
 /**
  * @param {{ upserts: unknown[], deletions: string[] }} change

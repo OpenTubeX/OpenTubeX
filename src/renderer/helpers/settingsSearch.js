@@ -734,7 +734,7 @@ function isThemeColorSettingShown(group, getters, usingElectron) {
   }
 }
 
-export function flattenSettingsSearchMessageValues(
+function flattenSettingsSearchMessageValues(
   value,
   selectGroups = {},
   path = [],

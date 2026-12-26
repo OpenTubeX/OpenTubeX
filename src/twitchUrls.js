@@ -15,7 +15,7 @@ export const TWITCH_EMBED_HOSTS = Object.freeze(['player.twitch.tv', 'clips.twit
  * Twitch asks new accounts for logins of 4 to 25 characters, but older
  * accounts have shorter ones, which Twitch's API returns like the others.
  */
-export const TWITCH_LOGIN_PATTERN = /^[a-zA-Z0-9_]{1,25}$/
+const TWITCH_LOGIN_PATTERN = /^[a-zA-Z0-9_]{1,25}$/
 /** The IDs of users and videos */
 export const TWITCH_ID_PATTERN = /^\d{1,20}$/
 export const TWITCH_STREAM_ID_PATTERN = /^[\w-]{1,40}$/

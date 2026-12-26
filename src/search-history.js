@@ -69,7 +69,7 @@ export function getSearchHistoryEntryKeyFromEntry(entry) {
  * @param {object | null | undefined} searchSettings
  * @returns {string}
  */
-export function getSearchHistoryEntryId(query, searchSettings) {
+function getSearchHistoryEntryId(query, searchSettings) {
   return `search-history:${getSearchHistoryEntryKey(query, searchSettings)}`
 }
 
@@ -110,7 +110,7 @@ export function resolveSearchHistoryEntry(entry, existingEntries) {
 }
 
 /** Link entries open a video or channel instead of searching for their query, the pasted link. */
-export const SEARCH_HISTORY_LINK_TYPES = Object.freeze(['video', 'channel'])
+const SEARCH_HISTORY_LINK_TYPES = Object.freeze(['video', 'channel'])
 
 /**
  * Keeps `linkType` and `title` only when they are valid, as imports can

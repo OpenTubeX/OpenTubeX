@@ -141,7 +141,7 @@ const BTTV_ZERO_WIDTH = new Set(['cvHazmat', 'cvMask', 'IceCold', 'SoSnowy', 'Sa
  * @param {unknown} list BetterTTV's emotes
  * @returns {Emote[]}
  */
-export function parseBttvEmotes(list) {
+function parseBttvEmotes(list) {
   if (!Array.isArray(list)) return []
   return list.flatMap(emote => {
     if (typeof emote?.code !== 'string' || emote.code === '' || !/^[a-f\d]{24}$/i.test(emote.id ?? '')) return []
@@ -231,7 +231,7 @@ const PROVIDERS = {
 }
 
 /** Later providers win when two share an emote name, like in chat clients that show them all. */
-export const EMOTE_PROVIDERS = /** @type {EmoteProvider[]} */ (['ffz', 'bttv', '7tv'])
+const EMOTE_PROVIDERS = /** @type {EmoteProvider[]} */ (['ffz', 'bttv', '7tv'])
 
 const CACHE_MS = 10 * 60 * 1000
 const REQUEST_TIMEOUT_MS = 15_000
@@ -246,7 +246,7 @@ const emoteCache = new Map()
  * @param {string | null} channelId the channel's Twitch user ID, null for the global emotes
  * @returns {Promise<Emote[]>}
  */
-export function loadEmotes(fetcher, provider, channelId) {
+function loadEmotes(fetcher, provider, channelId) {
   if (channelId !== null && !/^\d{1,20}$/.test(channelId)) return Promise.resolve([])
   const key = `${provider}:${channelId ?? 'global'}`
   // Expired lists go, so visiting many channels doesn't keep them all.
