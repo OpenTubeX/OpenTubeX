@@ -139,7 +139,7 @@ test('a prefetched startup snapshot is used once, and never after a write that s
   assert.equal(counts.readonly - before, 2, 'which it uses only once')
 
   cache.prefetchStartupSnapshot()
-  await cache.markEntriesAsSeen('channel', 'videos', [video('a', false)])
+  await cache.markEntriesAsSeenMany([{ channelId: 'channel', tab: 'videos', entries: [video('a', false)] }])
   const [record] = await cache.findStartupSnapshot()
   assert.deepEqual(record.videos.map(entry => entry.isNewInSubscriptionFeed), [false], 'the write discards the prefetch')
   delete globalThis.indexedDB
@@ -161,7 +161,7 @@ test('startupSnapshot stays valid across incremental writes, deletions, and comp
 
     // Mid-refresh update, seen mark, and channel removal overlay the base snapshot via deltas.
     await cache.updateVideosByChannelId('ch1', [video('v3', 300, true), video('v1', 100, true)], new Date(300))
-    await cache.markEntriesAsSeen('ch2', 'videos', [{ videoId: 'v2', isNewInSubscriptionFeed: false }])
+    await cache.markEntriesAsSeenMany([{ channelId: 'ch2', tab: 'videos', entries: [{ videoId: 'v2', isNewInSubscriptionFeed: false }] }])
     await cache.updateVideosByChannelId('ch3', [video('v4', 400, true)], new Date(400))
     await cache.deleteMultipleChannels(['ch3'])
 

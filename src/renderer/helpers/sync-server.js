@@ -9,7 +9,7 @@ import { DEFAULT_SYSTEM_THEMES, MAIN_PROFILE_ID } from '../../constants'
 import { isValidSeparateProfileId } from '../../datastores/profileDatastoreNames.js'
 import i18n from '../i18n/index'
 import packageDetails from '../../../package.json'
-import { applySyncServerUserAgent } from '../../syncServerUserAgent'
+import { SYNC_SERVER_VERSION_HEADER, applySyncServerUserAgent } from '../../syncServerUserAgent'
 import { bytesToBase64Url } from './sync-server-protocol.js'
 import {
   CUSTOM_THEMES_SYNC_KEY,
@@ -44,7 +44,6 @@ import {
   getSyncProfileBackground,
   getSyncProfileTextColor
 } from './profile-sync.js'
-import { createSyncServerRequestHeaders } from './sync-server-request'
 import { isValidPlaylistBookmark, playlistBookmarkForSync } from './playlist-bookmarks'
 import { getOtherDeviceSessions, getRevokedSyncSessionLogins, mergeSyncSessions } from './sync-sessions'
 import { isValidSyncServerDeviceId } from './sync-server-sessions'
@@ -194,12 +193,11 @@ export class SyncServerClient {
     // and delay every other sync request until the poll itself timed out.
     const releaseRequest = delegateRequests(controller.signal, { ownDeadline: true })
     const cancelTimeout = setActiveTimeout(() => controller.abort(), timeoutMs)
-    const headers = createSyncServerRequestHeaders({
-      hasBody: options.body != null,
-      headers: options.headers,
-      token: this.token,
-      version: process.env.IS_NATIVE ? packageDetails.version : '',
-    })
+    const headers = new Headers(options.headers)
+    headers.set('Accept', 'application/json')
+    if (process.env.IS_NATIVE) headers.set(SYNC_SERVER_VERSION_HEADER, packageDetails.version)
+    if (options.body != null) headers.set('Content-Type', 'application/json')
+    if (this.token) headers.set('Authorization', this.token)
 
     try {
       const response = await syncServerFetch(`${this.serverUrl}${path}`, {
@@ -329,16 +327,6 @@ export class SyncServerClient {
   async supportsPlaylistThumbnails() {
     const capabilities = await this.getCapabilities()
     return capabilities.playlist_thumbnails === 1
-  }
-
-  async supportsSeenVideosSync() {
-    const capabilities = await this.getCapabilities()
-    return capabilities.seen_videos === 1
-  }
-
-  async supportsKeyPairing() {
-    const capabilities = await this.getCapabilities()
-    return capabilities.key_pairing === 1
   }
 
   async supportsAccountSessions() {
@@ -896,7 +884,7 @@ function playlistMetadataFromLocal(playlist, features) {
     description: playlist.description || '',
     thumbnail_url: null,
     ...(features.thumbnails ? { custom_thumbnail: playlist.customThumbnail || null } : {}),
-    ...(features.sortOrder ? { sort_order: playlistSortOrder(playlist.sortOrder) } : {}),
+    ...(features.details ? { sort_order: playlistSortOrder(playlist.sortOrder) } : {}),
   }
 }
 
@@ -907,7 +895,7 @@ function playlistMetadataFromRemote(playlist, features) {
     description: playlist.description || '',
     thumbnail_url: null,
     ...(features.thumbnails ? { custom_thumbnail: playlist.custom_thumbnail || null } : {}),
-    ...(features.sortOrder ? { sort_order: playlistSortOrder(playlist.sort_order) } : {}),
+    ...(features.details ? { sort_order: playlistSortOrder(playlist.sort_order) } : {}),
   }
 }
 
@@ -947,7 +935,7 @@ function selectPlaylistMetadata(local, remote, previous, features) {
   const previousMetadata = playlistMetadataFromRemote(previous, features)
   const localBaseline = playlistBaselineMetadata(localMetadata)
   const merged = { ...localMetadata }
-  const fields = ['title', 'description', ...(features.thumbnails ? ['custom_thumbnail'] : []), ...(features.sortOrder ? ['sort_order'] : [])]
+  const fields = ['title', 'description', ...(features.thumbnails ? ['custom_thumbnail'] : []), ...(features.details ? ['sort_order'] : [])]
   for (const field of fields) {
     if (localBaseline[field] === previousMetadata[field]) {
       merged[field] = remoteMetadata[field]
@@ -1197,9 +1185,8 @@ export async function syncPlaylistBookmarks(client, store, previousIds = [], opt
 export async function syncPlaylists(client, store, previous = {}, options = {}) {
   const features = {
     thumbnails: typeof client.supportsPlaylistThumbnails === 'function' && await client.supportsPlaylistThumbnails(),
-    sortOrder: typeof client.supportsPlaylistSortOrder === 'function' && await client.supportsPlaylistSortOrder(),
-    videoOrder: typeof client.supportsPlaylistVideoOrder === 'function' && await client.supportsPlaylistVideoOrder(),
-    timesAdded: typeof client.supportsPlaylistVideoTimesAdded === 'function' && await client.supportsPlaylistVideoTimesAdded(),
+    // The sort order, and the order and added times of the videos
+    details: typeof client.supportsPlaylistDetails === 'function' && await client.supportsPlaylistDetails(),
   }
   // Playlists synced from YouTube come from YouTube on each signed-in device.
   const localPlaylists = deepCopy(toRaw(store.state.playlists.playlists).filter(playlist => !playlist.youTube))
@@ -1235,8 +1222,8 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
         remoteId: remote.remoteId,
         metadata: playlistBaselineMetadata(playlistMetadataFromRemote({ ...remote.playlist, id }, features)),
         videos,
-        ...(features.videoOrder && Array.isArray(remote.ordered) ? { ordered: true } : {}),
-        ...(features.timesAdded
+        ...(features.details && Array.isArray(remote.ordered) ? { ordered: true } : {}),
+        ...(features.details
           ? { timesAdded: videos.map(videoId => remoteTimes.has(videoId) ? remoteTimes.get(videoId) : previousTimes.get(videoId) ?? null) }
           : {}),
       }
@@ -1321,7 +1308,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       }
       const synced = videoToRemote(video, options)
       if (!synced) continue
-      const payload = features.timesAdded ? withEarliestTimeAdded(synced, video.timeAdded) : synced
+      const payload = features.details ? withEarliestTimeAdded(synced, video.timeAdded) : synced
       const existing = localMetadataById.get(video.videoId)
       localMetadataById.set(video.videoId, existing
         ? withEarliestTimeAdded(withExternalMediaThumbnail(enrichSyncVideo(existing, payload), payload), payload.time_added)
@@ -1432,7 +1419,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       ? addedVideos.concat(retainedVideos)
       : retainedVideos.concat(addedVideos)
     let videoIds = Array.from(mergedVideoIds)
-    if (features.videoOrder) {
+    if (features.details) {
       const localIds = Array.from(localVideosById.keys()).filter(videoId => mergedVideoIds.has(videoId))
       videoIds = mergeVideoOrder(
         localIds,
@@ -1477,7 +1464,7 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
           playlistName: metadata.title,
           description: metadata.description,
           ...(features.thumbnails ? { customThumbnail: metadata.custom_thumbnail || '' } : {}),
-          ...(features.sortOrder ? { sortOrder: metadata.sort_order } : {}),
+          ...(features.details ? { sortOrder: metadata.sort_order } : {}),
           videos: mergedVideos,
         },
       })
@@ -1490,8 +1477,8 @@ export async function syncPlaylists(client, store, previous = {}, options = {}) 
       metadata: playlistBaselineMetadata(metadata),
       videos: videoIds,
       // The order in `videos` is the merged one, which the next sync merges against.
-      ...(features.videoOrder ? { ordered: true } : {}),
-      ...(features.timesAdded ? { timesAdded: videoIds.map(videoId => validTimeAdded(remoteVideosById.get(videoId)?.time_added)) } : {}),
+      ...(features.details ? { ordered: true } : {}),
+      ...(features.details ? { timesAdded: videoIds.map(videoId => validTimeAdded(remoteVideosById.get(videoId)?.time_added)) } : {}),
     }
   }
 

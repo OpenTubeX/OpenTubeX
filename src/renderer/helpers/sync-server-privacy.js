@@ -278,7 +278,6 @@ export class EncryptedSyncAdapter {
   async getSubscriptions() { return structuredClone(this.document.subscriptions) }
   async supportsBulkSync() { return true }
   async supportsPlaylistThumbnails() { return true }
-  async supportsPlaylistSortOrder() { return true }
   async subscribe(channel) { await this.subscribeBulk([channel]) }
   async subscribeBulk(channels) {
     this.#set('subscriptions', this.document.subscriptions.concat(structuredClone(channels)))
@@ -353,10 +352,8 @@ export class EncryptedSyncAdapter {
     }))
   }
 
-  async supportsPlaylistVideoOrder() { return true }
-
-  /** Playlist videos keep the time they were added at in `time_added`. */
-  async supportsPlaylistVideoTimesAdded() { return true }
+  /** Playlists keep their sort order and video order, and videos the time they were added at in `time_added`. */
+  async supportsPlaylistDetails() { return true }
 
   /**
    * Puts the playlist's videos in the given order and marks it as one a device

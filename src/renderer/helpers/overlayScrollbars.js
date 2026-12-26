@@ -6,7 +6,7 @@ import {
   DEFAULT_SCROLL_SPEED,
   normalizeScrollSpeed
 } from './scrollSpeed'
-import { initializePageScrollbar, observePageScrollbarStart, observePageScrollbarVisibility } from './pageScrollbar'
+import { observePageScrollbarStart, observePageScrollbarVisibility } from './pageScrollbar'
 import { addScrollbarAutoHide } from './scrollbarAutoHide'
 import { setAndroidAlwaysShowScrollbars, setAndroidPageScrollbarInsetTop, setAndroidPageScrollbarsHidden } from './androidUi'
 import { isRendered } from './rendered'
@@ -853,9 +853,8 @@ function updatePageScrollbarPosition(instance) {
  * natively, so `window.scrollTo`, `window.scrollY` and its scroll events work.
  */
 export function initializeAppScrollbars({ useNativePageScrollbar = false } = {}) {
-  initializePageScrollbar(document, useNativePageScrollbar, create)
-
   if (useNativePageScrollbar) {
+    document.documentElement.removeAttribute('data-overlayscrollbars-initialize')
     observePageScrollbarVisibility(document, hidden => {
       setAndroidPageScrollbarsHidden(hidden).catch(error => {
         console.warn('Could not update Android page scrollbar visibility', error)
@@ -866,6 +865,8 @@ export function initializeAppScrollbars({ useNativePageScrollbar = false } = {})
         console.warn('Could not move the Android page scrollbar', error)
       })
     })
+  } else {
+    create(document.body)
   }
 
   // Switching between LTR and RTL languages flips the direction every bar

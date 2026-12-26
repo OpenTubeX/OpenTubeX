@@ -52,8 +52,5 @@ export default {
     async resetRecommendations({ commit }) {
       commit('applyRecommendationUpdate', await DBRecommendationHandlers.reset())
     },
-    async removeRecommendationHistory({ commit }, ids) {
-      commit('applyRecommendationUpdate', await DBRecommendationHandlers.remove(ids))
-    },
   },
 }
