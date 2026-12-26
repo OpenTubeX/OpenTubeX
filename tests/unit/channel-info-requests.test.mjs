@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { loadModule } from '../helpers/load-module.mjs'
+import { loadModules } from '../helpers/load-module.mjs'
 
 async function loadChannelInfo(findChannelTagInfo) {
-  return loadModule('src/renderer/helpers/channel-preferences.js', {
+  const [api] = await loadModules(['src/renderer/helpers/channel-preferences.js', 'src/renderer/helpers/concurrent-map.js'], {
     checkYoutubeChannelId: id => id.startsWith('UC'),
     findChannelTagInfo,
     console: { error() {} }
   }, { shallow: true })
+  return api
 }
 
 test('result avatars request at most four unknown channels at once', async () => {
@@ -24,10 +25,10 @@ test('result avatars request at most four unknown channels at once', async () =>
   })
 
   const requests = Array.from({ length: 10 }, (_, index) => api.fetchChannelInfo(`UC${index}`, {}, { throttle: true }))
-  while (pending.length > 0 || active > 0) {
+  do {
     await new Promise(resolve => setImmediate(resolve))
     pending.shift()?.()
-  }
+  } while (pending.length > 0 || active > 0)
 
   const results = await Promise.all(requests)
   assert.equal(maxActive, 4)

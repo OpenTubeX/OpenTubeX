@@ -1,7 +1,7 @@
 import store from '../store/index'
 import { getTabAvatarUrl } from '../tabs/tabPreview'
 import { cacheTabAvatar } from './tabAvatar'
-import { mapConcurrently } from './concurrent-map'
+import { createSlots } from './concurrent-map'
 import {
   getLocalChannel,
   getLocalVideoChannels,
@@ -15,27 +15,8 @@ import {
 import { showInvidiousFallbackToast } from './utils'
 import { preferredApiSignal } from './api/fallback'
 
-const TAB_AVATAR_LOAD_CONCURRENCY = 4
-let activeAvatarLoads = 0
-const avatarLoadWaiters = []
-
-async function loadQueuedTabAvatar(tab) {
-  if (activeAvatarLoads >= TAB_AVATAR_LOAD_CONCURRENCY) {
-    await new Promise(resolve => avatarLoadWaiters.push(resolve))
-  } else {
-    activeAvatarLoads++
-  }
-
-  try {
-    return await loadTabAvatar(tab)
-  } finally {
-    // Hand the occupied slot directly to a waiter, keeping overlapping calls
-    // within the same limit through metadata, image download, and caching.
-    const next = avatarLoadWaiters.shift()
-    if (next) next()
-    else activeAvatarLoads--
-  }
-}
+// Overlapping calls share the limit
+const avatarSlots = createSlots(4)
 
 function normalizeAvatarUrl(url) {
   return typeof url === 'string' && url.startsWith('//') ? `https:${url}` : url
@@ -117,17 +98,8 @@ async function loadTabAvatar(tab) {
  * @returns {Promise<{loaded: number, failed: number}>}
  */
 export async function loadMissingTabAvatars(tabs) {
-  const missingTabs = getMissingTabAvatarTabs(tabs)
-  const results = await mapConcurrently(
-    missingTabs,
-    TAB_AVATAR_LOAD_CONCURRENCY,
-    async tab => {
-      try {
-        return { status: 'fulfilled', value: await loadQueuedTabAvatar(tab) }
-      } catch (reason) {
-        return { status: 'rejected', reason }
-      }
-    }
+  const results = await Promise.allSettled(
+    getMissingTabAvatarTabs(tabs).map(tab => avatarSlots.run(() => loadTabAvatar(tab)))
   )
 
   return results.reduce((counts, result) => {
