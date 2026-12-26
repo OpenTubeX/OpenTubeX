@@ -91,7 +91,7 @@ const peerTubeSearchServerText = ref(savedPeerTubeSearchServer.value)
 const peerTubeSearchServerInvalid = computed(() =>
   peerTubeSearchServerText.value.trim() !== '' && peerTubeSearchServer(peerTubeSearchServerText.value) === null)
 
-/** @type {Promise<boolean> | null} The save that decides what the field shows, while it runs */
+/** @type {{ server: string } | null} The save that decides what the field shows, while it runs */
 let latestPeerTubeSearchServerSave = null
 
 // Shows a server that another window or a synced device saved. While this
@@ -111,10 +111,10 @@ async function savePeerTubeSearchServer() {
   if (server === null) return
   peerTubeSearchServerText.value = server
   // Changing back to the saved server while another one saves has to save too
-  if (server === savedPeerTubeSearchServer.value && !latestPeerTubeSearchServerSave) return
-  const save = store.dispatch('updatePeerTubeSearchServer', server)
+  if (server === (latestPeerTubeSearchServerSave?.server ?? savedPeerTubeSearchServer.value)) return
+  const save = { server }
   latestPeerTubeSearchServerSave = save
-  const saved = await save
+  const saved = await store.dispatch('updatePeerTubeSearchServer', server)
   if (latestPeerTubeSearchServerSave !== save) return
   latestPeerTubeSearchServerSave = null
   if (!saved && peerTubeSearchServerText.value === server) peerTubeSearchServerText.value = savedPeerTubeSearchServer.value

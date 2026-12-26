@@ -899,7 +899,7 @@ async function waitForSettingsWindowEnter() {
   while (store.getters.getSettingsWindowOpen && performance.now() < deadline) {
     const settingsWindow = document.querySelector('.settingsWindow')
     await nextFrame()
-    if (settingsWindow) {
+    if (settingsWindow && store.getters.getSettingsWindowOpen) {
       await Promise.allSettled(settingsWindow.getAnimations().map(animation => animation.finished))
       return
     }
