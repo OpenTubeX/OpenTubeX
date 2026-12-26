@@ -15,41 +15,24 @@
         class="likeCounts"
       >
         <button
+          v-for="{ type, name, label, icon, count } in rateButtons"
+          :key="type"
           type="button"
-          class="likeCount rateButton"
-          :aria-pressed="rating === 'LIKE'"
-          :aria-label="shownLikeCount !== null && !hideVideoLikesAndDislikes
-            ? t('Display Label', { label: t('YouTube Account.Like'), value: formatNumber(shownLikeCount) })
-            : t('YouTube Account.Like')"
-          :title="t('YouTube Account.Like')"
-          @click="rate('LIKE')"
+          class="rateButton"
+          :class="name"
+          :aria-pressed="rating === type"
+          :aria-label="count === null ? label : t('Display Label', { label, value: formatNumber(count) })"
+          :title="label"
+          @click="rateVideo(videoId, type, likeCount, dislikeCount)"
         >
           <FtIcon
-            :icon="['fas', rating === 'LIKE' ? 'thumbs-up-filled' : 'thumbs-up']"
+            :icon="['fas', rating === type ? `${icon}-filled` : icon]"
           />
           <!-- The phone toolbar labels every button, by name without a count -->
           <span
-            v-if="(shownLikeCount !== null && !hideVideoLikesAndDislikes) || stacked"
+            v-if="count !== null || stacked"
             class="countValue"
-          >{{ shownLikeCount !== null && !hideVideoLikesAndDislikes ? formatCount(shownLikeCount) : t('YouTube Account.Like') }}</span>
-        </button>
-        <button
-          type="button"
-          class="dislikeCount rateButton"
-          :aria-pressed="rating === 'DISLIKE'"
-          :aria-label="shownDislikeCount !== null && !hideVideoLikesAndDislikes
-            ? t('Display Label', { label: t('YouTube Account.Dislike'), value: formatNumber(shownDislikeCount) })
-            : t('YouTube Account.Dislike')"
-          :title="t('YouTube Account.Dislike')"
-          @click="rate('DISLIKE')"
-        >
-          <FtIcon
-            :icon="['fas', rating === 'DISLIKE' ? 'thumbs-down-filled' : 'thumbs-down']"
-          />
-          <span
-            v-if="(shownDislikeCount !== null && !hideVideoLikesAndDislikes) || stacked"
-            class="countValue"
-          >{{ shownDislikeCount !== null && !hideVideoLikesAndDislikes ? formatCount(shownDislikeCount) : t('YouTube Account.Dislike') }}</span>
+          >{{ count === null ? label : formatCount(count) }}</span>
         </button>
       </div>
       <div
@@ -127,6 +110,11 @@ const rating = computed(() => canRate.value ? getVideoRating(props.videoId) : nu
 const shownLikeCount = computed(() => getShownAccountCount('video', props.videoId, props.likeCount))
 const shownDislikeCount = computed(() => getShownVideoDislikeCount(props.videoId, props.dislikeCount))
 
+const rateButtons = computed(() => [
+  { type: 'LIKE', name: 'likeCount', label: t('YouTube Account.Like'), icon: 'thumbs-up', count: shownLikeCount.value },
+  { type: 'DISLIKE', name: 'dislikeCount', label: t('YouTube Account.Dislike'), icon: 'thumbs-down', count: shownDislikeCount.value }
+].map(button => hideVideoLikesAndDislikes.value ? { ...button, count: null } : button))
+
 const likePercentageRatio = computed(() => {
   const likes = canRate.value ? shownLikeCount.value : props.likeCount
   const dislikes = canRate.value ? shownDislikeCount.value : props.dislikeCount
@@ -155,11 +143,6 @@ watch([
     console.error(error)
   }
 }, { immediate: true })
-
-/** @param {'LIKE' | 'DISLIKE'} type */
-function rate(type) {
-  rateVideo(props.videoId, type, props.likeCount, props.dislikeCount)
-}
 </script>
 
 <style scoped src="./WatchVideoLikes.css" />

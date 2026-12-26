@@ -1,7 +1,9 @@
 <template>
   <WatchChromecast
-    v-if="googleCastEnabled"
-    ref="googleCast"
+    v-for="protocol in protocols.filter(name => name !== 'dlna')"
+    :key="protocol"
+    :ref="control => { controllers[protocol].value = control }"
+    :protocol="protocol"
     :formats="formats"
     :manifest-url="manifestUrl"
     :manifest-type="manifestType"
@@ -11,28 +13,10 @@
     :title="title"
     :get-player="getPlayer"
     :get-source="getSource"
-    :disabled="protocolDisabled('google')"
+    :disabled="protocolDisabled(protocol)"
     @close-menu="button?.hideDropdown()"
-    @busy-change="updateRemote('busy', 'google', $event)"
-    @casting-change="updateRemote('casting', 'google', $event)"
-    @playback-state="emit('playback-state', $event)"
-    @ended="emit('ended')"
-  />
-  <WatchChromecast
-    v-if="fcastEnabled"
-    ref="fcast"
-    protocol="fcast"
-    :formats="formats"
-    :manifest-url="manifestUrl"
-    :manifest-type="manifestType"
-    :is-live="isLive"
-    :title="title"
-    :get-player="getPlayer"
-    :get-source="getSource"
-    :disabled="protocolDisabled('fcast')"
-    @close-menu="button?.hideDropdown()"
-    @busy-change="updateRemote('busy', 'fcast', $event)"
-    @casting-change="updateRemote('casting', 'fcast', $event)"
+    @busy-change="updateRemote('busy', protocol, $event)"
+    @casting-change="updateRemote('casting', protocol, $event)"
     @playback-state="emit('playback-state', $event)"
     @ended="emit('ended')"
   />
@@ -287,7 +271,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, reactive, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, reactive, ref, shallowRef, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import WatchChromecast from '../WatchChromecast/WatchChromecast.vue'
@@ -315,7 +299,7 @@ const PROTOCOL_NAMES = { google: 'Google Cast', fcast: 'FCast', dlna: 'DLNA' }
 const { t } = useI18n()
 const id = useId()
 const button = useTemplateRef('button')
-const controllers = { google: useTemplateRef('googleCast'), fcast: useTemplateRef('fcast'), dlna: useTemplateRef('dlna') }
+const controllers = { google: shallowRef(null), fcast: shallowRef(null), dlna: useTemplateRef('dlna') }
 const protocols = computed(() => [props.googleCastEnabled && 'google', props.fcastEnabled && 'fcast', props.dlnaEnabled && 'dlna'].filter(Boolean))
 const casting = computed(() => Object.values(controllers).some(control => Boolean(control.value?.castId)))
 const activeProtocol = computed(() => protocols.value.find(protocolActive))
