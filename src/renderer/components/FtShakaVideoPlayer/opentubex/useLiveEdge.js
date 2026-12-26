@@ -118,5 +118,3 @@ export function useLiveEdge({ props, container, getUi }) {
 
   return { atLiveEdge, getSecondsBehindLive, updateAtLiveEdge, resetAtLiveEdge, resetLiveEdgeSource }
 }
-
-/** @typedef {ReturnType<typeof useLiveEdge>} LiveEdge */

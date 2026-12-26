@@ -207,9 +207,7 @@ export function useKeyboardShortcuts({
 
   function handleTemporaryPlaybackRateFocusLoss() {
     playbackSpeed.cancelTemporaryPlaybackRateHolds()
-    pointerGestures.setTemporaryPlaybackRatePointerId(null)
-    pointerGestures.setTemporaryPlaybackRatePointerCancelled(false)
-    pointerGestures.setSuppressTemporaryPlaybackRateClick(false)
+    pointerGestures.resetTemporaryPlaybackRatePointer()
   }
 
   function handleTemporaryPlaybackRateVisibilityChange() {

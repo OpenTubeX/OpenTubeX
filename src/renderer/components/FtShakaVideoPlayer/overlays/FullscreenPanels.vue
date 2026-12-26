@@ -5,8 +5,8 @@
     :enabled="portraitFullscreenDocks"
     :open="fullscreenDockOpen"
     :title="fullscreenDockTitle"
-    :header-selector="fullscreenDockHeaderSelector"
-    :anchor-selector="fullscreenDockAnchorSelector"
+    :header-selector="FULLSCREEN_DOCK_HEADER_SELECTOR"
+    :anchor-selector="FULLSCREEN_DOCK_ANCHOR_SELECTOR"
     fullscreen
     @mousemove="showFullscreenDockCursor"
     @close="closePortraitFullscreenDock"
@@ -245,10 +245,6 @@ const { fullscreenOrFullWindow } = props.presentation
 const { chapterThumbnails } = props.thumbnails
 
 const handleDocumentClick = inject('handleDocumentClick')
-
-const fullscreenDockHeaderSelector = FULLSCREEN_DOCK_HEADER_SELECTOR
-
-const fullscreenDockAnchorSelector = FULLSCREEN_DOCK_ANCHOR_SELECTOR
 </script>
 
 <style scoped src="./FullscreenPanels.css" />

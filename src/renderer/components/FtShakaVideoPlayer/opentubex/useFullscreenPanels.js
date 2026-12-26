@@ -57,18 +57,13 @@ export function useFullscreenPanels({
   // panel transitions would run on top of the container resize and produce
   // odd combined motion, so they are suppressed for the switch duration.
   const presentationModeChanging = ref(false)
-  /** @type {number|null} */
-  let presentationModeChangingTimeout = null
+  let presentationModeChangingTimeout
 
   function suppressPanelTransitions(duration) {
     presentationModeChanging.value = true
 
-    if (presentationModeChangingTimeout !== null) {
-      clearTimeout(presentationModeChangingTimeout)
-    }
-
+    clearTimeout(presentationModeChangingTimeout)
     presentationModeChangingTimeout = window.setTimeout(() => {
-      presentationModeChangingTimeout = null
       presentationModeChanging.value = false
     }, duration)
   }

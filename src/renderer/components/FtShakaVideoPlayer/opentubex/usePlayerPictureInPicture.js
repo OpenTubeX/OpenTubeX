@@ -72,5 +72,3 @@ export function usePlayerPictureInPicture({
 
   return { handleEnterPictureInPicture, handleLeavePictureInPicture }
 }
-
-/** @typedef {ReturnType<typeof usePlayerPictureInPicture>} PlayerPictureInPicture */

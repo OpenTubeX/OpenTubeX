@@ -194,9 +194,6 @@ export function useControlsSetup({
 
   return {
     addUICustomizations,
-    getCleanupControlStates: () => cleanupControlStates,
-    setCleanupControlStates: value => { cleanupControlStates = value },
+    releaseControlStates: () => cleanupControlStates?.(),
   }
 }
-
-/** @typedef {ReturnType<typeof useControlsSetup>} ControlsSetup */
