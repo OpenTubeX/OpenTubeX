@@ -856,11 +856,12 @@ public class SubscriptionRefreshLifecycleTest {
     /** @param diagnostics adds what it reports to the failure message */
     private static void await(String message, BooleanSupplier condition, Supplier<String> diagnostics) throws Exception {
         long deadline = SystemClock.elapsedRealtime() + 10000;
-        while (!condition.getAsBoolean() && SystemClock.elapsedRealtime() < deadline) {
+        // Check once per turn: a condition can hold only between two starts of the service.
+        while (!condition.getAsBoolean()) {
+            if (SystemClock.elapsedRealtime() >= deadline) {
+                fail(diagnostics == null ? message : message + "\n" + diagnostics.get());
+            }
             Thread.sleep(50);
-        }
-        if (!condition.getAsBoolean()) {
-            fail(diagnostics == null ? message : message + "\n" + diagnostics.get());
         }
     }
 }
