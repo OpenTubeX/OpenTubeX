@@ -7,7 +7,7 @@
  * @import { PlatformChannel, PlatformItem, PlatformPage, PlatformPlaylist, PlatformResult } from './types.js'
  */
 
-const NAMED_ENTITIES = /** @type {Record<string, string>} */ ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' })
+const NAMED_ENTITIES = new Map(Object.entries({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' }))
 
 /**
  * @param {unknown} value
@@ -118,7 +118,7 @@ export function siteUrl(input, hosts, { bareHost = false } = {}) {
  */
 export function decodeEntities(value) {
   return value.replaceAll(/&(?:#(\d{1,7})|#x([\da-f]{1,6})|([a-z]{2,6}));/gi, (entity, decimal, hex, name) => {
-    if (name) return Object.hasOwn(NAMED_ENTITIES, name) ? NAMED_ENTITIES[name] : entity
+    if (name) return NAMED_ENTITIES.get(name.toLowerCase()) ?? entity
     const code = decimal ? Number(decimal) : Number.parseInt(hex, 16)
     return code > 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff) ? String.fromCodePoint(code) : entity
   })

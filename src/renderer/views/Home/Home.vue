@@ -1160,7 +1160,7 @@ function videoThumbnail(video) {
   const defaultThumbnail = getVideoThumbnailUrl(video.videoId, store.getters.getBackendPreference,
     store.getters.getCurrentInvidiousInstanceUrl, thumbnailPreference.value)
   // A chosen frame replaces the supplied thumbnail, as on video cards.
-  if (thumbnailPreference.value !== '' && isVideoId(video.videoId)) return defaultThumbnail
+  if (['start', 'middle', 'end'].includes(thumbnailPreference.value) && isVideoId(video.videoId)) return defaultThumbnail
 
   const storedVideo = store.getters.getHistoryCacheById[video.videoId]
   return video.thumbnailUrl || video.thumbnail ||
