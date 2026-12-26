@@ -49,7 +49,7 @@ function faviconScore(attributes) {
  * @param {string} pageUrl
  * @returns {string | null}
  */
-export function extractFaviconUrl(html, pageUrl) {
+function extractFaviconUrl(html, pageUrl) {
   const candidates = []
 
   for (const match of html.matchAll(/<link\b[^>]*>/gi)) {

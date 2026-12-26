@@ -79,7 +79,7 @@ export function isShareableOpenTubeXRoute(route) {
  * @param {string | null | undefined} route
  * @returns {string | null}
  */
-export function getExternalMediaRouteUrl(route) {
+function getExternalMediaRouteUrl(route) {
   if (!route?.startsWith('/external-media?')) return null
 
   const url = new URLSearchParams(route.slice(route.indexOf('?') + 1).split('#')[0]).get('url')

@@ -63,7 +63,7 @@ function readYouTubeStreams(database) {
 /**
  * @param {Database} database
  */
-export function convertNewPipeSubscriptions(database) {
+function convertNewPipeSubscriptions(database) {
   const groupNames = new Map(database.rows('feed_group').map(group => [group.uid, text(group.name).trim()]))
   const groupsBySubscription = new Map()
   for (const { group_id: groupId, subscription_id: subscriptionId } of database.rows('feed_group_subscription_join')) {
@@ -88,7 +88,7 @@ export function convertNewPipeSubscriptions(database) {
  * Each video once, with its latest watch time and its resume position
  * @param {Database} database
  */
-export function convertNewPipeWatchHistory(database) {
+function convertNewPipeWatchHistory(database) {
   const streams = readYouTubeStreams(database)
   const positions = new Map(database.rows('stream_state').map(state => [state.stream_id, state.progress_time]))
   const lastWatched = new Map()
@@ -129,7 +129,7 @@ export function convertNewPipeWatchHistory(database) {
  * @param {Database} database
  * @param {number} now
  */
-export function convertNewPipePlaylists(database, now = Date.now()) {
+function convertNewPipePlaylists(database, now = Date.now()) {
   const streams = readYouTubeStreams(database)
   const entriesByPlaylist = new Map()
   for (const { playlist_id: playlistId, stream_id: streamId, join_index: joinIndex } of database.rows('playlist_stream_join')) {
@@ -163,7 +163,7 @@ export function convertNewPipePlaylists(database, now = Date.now()) {
  * Each YouTube search once, with its latest time
  * @param {Database} database
  */
-export function convertNewPipeSearchHistory(database) {
+function convertNewPipeSearchHistory(database) {
   const searches = new Map()
   for (const { service_id: serviceId, search, creation_date: creationDate } of database.rows('search_history')) {
     const query = serviceId === YOUTUBE_SERVICE_ID ? text(search).trim() : ''

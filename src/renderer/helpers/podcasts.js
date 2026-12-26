@@ -10,8 +10,8 @@ const MAX_FOUND_EPISODES = 200
 const FETCH_TIMEOUT_MS = 15_000
 const CHAPTERS_FETCH_TIMEOUT_MS = 10_000
 /** Chapter files list a few kilobytes of text, so anything this large is not one */
-export const MAX_PODCAST_CHAPTERS_BYTES = 1_000_000
-export const MAX_PODCAST_CHAPTERS = 500
+const MAX_PODCAST_CHAPTERS_BYTES = 1_000_000
+const MAX_PODCAST_CHAPTERS = 500
 const MAX_CHAPTER_TITLE_LENGTH = 200
 
 /**

@@ -196,7 +196,7 @@ export const syncDeletions = createSyncDeletionDecisions(typeof localStorage ===
  * User actions that can delete synced items, by the lists they can shrink.
  * @type {Map<string, 'history' | 'playlists' | 'playlistBookmarks' | 'profiles'>}
  */
-export const SYNC_DELETION_ACTIONS = new Map([
+const SYNC_DELETION_ACTIONS = new Map([
   ['removeFromHistory', 'history'],
   ['removeHistoryOlderThan', 'history'],
   ['removeAllHistory', 'history'],
@@ -225,7 +225,7 @@ const SCOPED_FAMILIES = new Set(['history', 'playlists'])
  * @param {string | null} [dataScope] The separate profile whose history and playlists the store holds, or null for the shared ones
  * @returns {Map<string, Set<string>>} IDs by {@link syncDeletionListKey}
  */
-export function syncedIdLists(state, family, mainProfileId, dataScope = null) {
+function syncedIdLists(state, family, mainProfileId, dataScope = null) {
   // Scanning through reactive proxies costs several times more on large libraries.
   state = toRaw(state)
   /** @type {Map<string, Set<string>>} */
@@ -292,7 +292,7 @@ export function syncedIdLists(state, family, mainProfileId, dataScope = null) {
  * @param {Map<string, Set<string>>} after
  * @param {ReturnType<typeof createSyncDeletionDecisions>} [decisions]
  */
-export function confirmRemovedSyncIds(before, after, decisions = syncDeletions) {
+function confirmRemovedSyncIds(before, after, decisions = syncDeletions) {
   for (const [key, ids] of before) {
     const remaining = after.get(key)
     const removed = Array.from(ids).filter(id => !remaining?.has(id))

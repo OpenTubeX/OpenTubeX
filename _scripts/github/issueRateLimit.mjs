@@ -7,7 +7,7 @@ const MAX_ISSUES = 15
 const WINDOW_MS = 24 * 60 * 60 * 1000
 const EXEMPT_ASSOCIATIONS = new Set(['OWNER', 'MEMBER', 'COLLABORATOR'])
 
-export function countEarlierIssues(issues, current, cutoff) {
+function countEarlierIssues(issues, current, cutoff) {
   return issues.filter(issue =>
     !issue.pull_request &&
     issue.user?.id === current.user.id &&
@@ -17,7 +17,7 @@ export function countEarlierIssues(issues, current, cutoff) {
   ).length
 }
 
-export function isExempt(issue) {
+function isExempt(issue) {
   return !issue.user?.id || !eligibleAuthor(issue.user) ||
     EXEMPT_ASSOCIATIONS.has(issue.author_association)
 }
@@ -34,14 +34,14 @@ function recentIssues(owner, repo, cutoff) {
   return result
 }
 
-export function isExcessIssue(issues, issue) {
+function isExcessIssue(issues, issue) {
   return !issue.pull_request && !isExempt(issue) &&
     countEarlierIssues(issues, issue, Date.parse(issue.created_at) - WINDOW_MS) >= MAX_ISSUES
 }
 
 // Only the author or a maintainer can reopen an issue, so a reopen by anyone else
 // is a maintainer overriding the limit.
-export function reopenedByMaintainer(issue, events) {
+function reopenedByMaintainer(issue, events) {
   return events.some(event => event.event === 'reopened' && event.actor?.id !== issue.user.id)
 }
 

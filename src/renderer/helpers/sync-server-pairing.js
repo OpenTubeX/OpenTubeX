@@ -13,9 +13,9 @@ import {
   validateSyncServerDeviceName,
 } from './sync-server-protocol.js'
 
-export const PAIRING_PROTOCOL_VERSION = 1
-export const PAIRING_QR_PREFIX = 'opentubex-pairing:'
-export const PAIRING_INVITE_PREFIX = 'opentubex-pairing-invite:'
+const PAIRING_PROTOCOL_VERSION = 1
+const PAIRING_QR_PREFIX = 'opentubex-pairing:'
+const PAIRING_INVITE_PREFIX = 'opentubex-pairing-invite:'
 
 const SESSION_ID_BYTES = 32
 const DEVICE_ID_BYTES = 16

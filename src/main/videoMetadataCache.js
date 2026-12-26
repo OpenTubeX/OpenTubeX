@@ -545,7 +545,7 @@ export async function recordSubscriptionFeedTitles(updates) {
   }
 }
 
-export function clearVideoMetadataCache() {
+function clearVideoMetadataCache() {
   clearedAt = Date.now()
   cardTitles.clear()
   return enqueueVideoMetadataCacheTask(async () => {

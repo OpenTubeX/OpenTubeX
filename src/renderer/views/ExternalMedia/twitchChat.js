@@ -174,7 +174,7 @@ export async function fetchTwitchBroadcasterLanguage(fetcher, channel) {
  * @param {unknown} language Twitch's name of a language, such as `PT_BR`
  * @returns {string} a language tag, such as `pt-BR`
  */
-export function parseTwitchLanguage(language) {
+function parseTwitchLanguage(language) {
   if (typeof language !== 'string' || !/^[A-Z]{2,3}(?:_[A-Z]{2,4})?$/.test(language) || language === 'ASL') return ''
   const [base, region] = language.split('_')
   return region ? `${base.toLowerCase()}-${region}` : base.toLowerCase()
@@ -198,7 +198,7 @@ const TAG_ESCAPES = { ':': ';', s: ' ', '\\': '\\', r: '\r', n: '\n' }
  * Tag values escape spaces, semicolons, backslashes and line breaks.
  * @param {string | undefined} value
  */
-export function unescapeTwitchTag(value) {
+function unescapeTwitchTag(value) {
   return (value ?? '').replaceAll(/\\(.?)/g, (_, character) => TAG_ESCAPES[character] ?? character)
 }
 
@@ -669,7 +669,7 @@ export async function fetchTwitchBlockedUsers(fetcher, accessToken) {
 }
 
 /** The colors Twitch names, which viewers can also choose by name */
-export const TWITCH_NAMED_COLORS = new Map([
+const TWITCH_NAMED_COLORS = new Map([
   ['blue', '#0000FF'], ['blueviolet', '#8A2BE2'], ['cadetblue', '#5F9EA0'], ['chocolate', '#D2691E'], ['coral', '#FF7F50'],
   ['dodgerblue', '#1E90FF'], ['firebrick', '#B22222'], ['goldenrod', '#DAA520'], ['green', '#008000'], ['hotpink', '#FF69B4'],
   ['orangered', '#FF4500'], ['red', '#FF0000'], ['seagreen', '#2E8B57'], ['springgreen', '#00FF7F'], ['yellowgreen', '#9ACD32']

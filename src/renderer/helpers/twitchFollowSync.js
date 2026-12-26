@@ -205,7 +205,7 @@ export async function syncWithTwitch({ ifOlderThan = 0, manual = false, waitForO
  * hold up the feed.
  * @returns {Promise<boolean> | null} null without follow sync, so the refresh need not wait
  */
-export function syncTwitchFollowsBeforeRefresh() {
+function syncTwitchFollowsBeforeRefresh() {
   if (!store.getters.getTwitchAccountSyncFollows || isTwitchUnused() || !getTwitchAccount()) return null
   return syncWithTwitch({ ifOlderThan: MIN_SYNC_INTERVAL_MS, waitForOtherWork: false, refreshFeed: false })
 }
@@ -219,7 +219,7 @@ let followPushes = Promise.resolve()
  * @param {boolean} follow
  * @param {string} name for messages
  */
-export function mirrorTwitchFollow(channelId, follow, name) {
+function mirrorTwitchFollow(channelId, follow, name) {
   const account = getTwitchAccount()
   if (!account || !store.getters.getTwitchAccountSyncFollows) return Promise.resolve()
   // Changes go out in the order they were made, so a quick unfollow cannot

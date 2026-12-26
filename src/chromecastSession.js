@@ -3,8 +3,8 @@ import { CastSession } from './castSession.js'
 import { MAX_CAST_SUBTITLE_BYTES } from './castManifestRewrite.js'
 import { toTimedAutomaticCaptionUrl } from './youtubeSubtitle.js'
 
-export const CAST_CONNECTION = 'urn:x-cast:com.google.cast.tp.connection'
-export const CAST_RECEIVER = 'urn:x-cast:com.google.cast.receiver'
+const CAST_CONNECTION = 'urn:x-cast:com.google.cast.tp.connection'
+const CAST_RECEIVER = 'urn:x-cast:com.google.cast.receiver'
 export const CAST_MEDIA = 'urn:x-cast:com.google.cast.media'
 
 const RECEIVER_APP = 'CC1AD845' // Default Media Receiver, independent of YouTube.

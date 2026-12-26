@@ -4,10 +4,10 @@
  * Feeds cached longer than this are fetched in full even without new uploads,
  * so view counts and other metadata still update.
  */
-export const UPLOAD_CHECK_MAX_CACHE_AGE_MS = 6 * 60 * 60 * 1000
+const UPLOAD_CHECK_MAX_CACHE_AGE_MS = 6 * 60 * 60 * 1000
 
 /** Automatic refreshes leave out channels whose feed was fetched this recently. */
-export const RECENT_SUBSCRIPTION_FETCH_MS = 10 * 60 * 1000
+const RECENT_SUBSCRIPTION_FETCH_MS = 10 * 60 * 1000
 
 // YouTube's channel feed lists only this many of the newest uploads.
 const CHANNEL_RSS_ENTRY_LIMIT = 15

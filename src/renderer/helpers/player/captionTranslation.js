@@ -30,7 +30,7 @@ export function getCaptionTranslationLanguage(url) {
  * @param {string} text
  * @returns {{ start: string, end: string, text: string }[]}
  */
-export function parseSrt(text) {
+function parseSrt(text) {
   const cues = []
   for (const block of text.replace(/^\uFEFF/, '').split(/\r?\n(?:[ \t]*\r?\n)+/)) {
     const lines = block.trim().split(/\r?\n/)
@@ -47,7 +47,7 @@ export function parseSrt(text) {
  * @param {'srt' | 'vtt'} format
  * @returns {string}
  */
-export function serializeSubtitle(cues, format) {
+function serializeSubtitle(cues, format) {
   if (format === 'srt') {
     return cues.map((cue, index) => `${index + 1}\n${cue.start} --> ${cue.end}\n${cue.text}\n`).join('\n')
   }
@@ -66,7 +66,7 @@ const MAX_SENTENCE_CHARACTERS = 250
  * @param {string[]} texts
  * @returns {number[][]} the indices of each sentence's cues
  */
-export function groupSentences(texts) {
+function groupSentences(texts) {
   const sentences = []
   let sentence = []
   let length = 0
@@ -93,7 +93,7 @@ const WITHOUT_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{
  * @param {number[]} weights
  * @returns {string[]}
  */
-export function distributeText(text, weights) {
+function distributeText(text, weights) {
   const trimmed = text.trim()
   const separator = /\s/.test(trimmed) || !WITHOUT_SPACES.test(trimmed) ? ' ' : ''
   const units = separator ? trimmed.split(/\s+/) : Array.from(trimmed)
@@ -120,7 +120,7 @@ export function distributeText(text, weights) {
  * @param {(text: string) => Promise<string>} translate
  * @returns {Promise<string[]>} the translated text of each cue, empty for cues the translation got too short for
  */
-export async function translateCues(texts, translate) {
+async function translateCues(texts, translate) {
   const batches = [[]]
   let length = 0
   for (const sentence of groupSentences(texts)) {

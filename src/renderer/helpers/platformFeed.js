@@ -92,7 +92,7 @@ export const platformFeedFailedChannels = shallowRef(/** @type {string[]} */ ([]
 /** When a window refreshes the feed next on its own */
 export const platformFeedNextAutoRefresh = nextAutoRefresh.ref
 /** The platform whose items the feed shows, or `all` */
-export const platformFeedFilter = shallowRef(localStorage.getItem(FILTER_STORAGE_KEY) ?? 'all')
+const platformFeedFilter = shallowRef(localStorage.getItem(FILTER_STORAGE_KEY) ?? 'all')
 
 /** @param {string} platform */
 export function setPlatformFeedFilter(platform) {
@@ -542,7 +542,7 @@ let refreshedHere = false
  * window, unless the feed is fetched on startup. Channels followed on another
  * device need a refresh.
  */
-export function platformFeedNeedsRefresh() {
+function platformFeedNeedsRefresh() {
   const followed = getFollowedChannels()
   if (followed.length === 0) return false
   if (!refreshedHere && (store.getters.getFetchSubscriptionsAutomatically || platformFeedLastRefresh.value === null)) return true

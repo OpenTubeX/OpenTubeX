@@ -4,7 +4,7 @@
 export const INFO_FILE = 'info.json'
 // The description of the stored version while an update replaces it, which
 // readers fall back to when the new one couldn't be written.
-export const PREVIOUS_INFO_FILE = 'info.previous.json'
+const PREVIOUS_INFO_FILE = 'info.previous.json'
 
 /**
  * @typedef {(directory: FileSystemDirectoryHandle, name: string, contents: Uint8Array | string) => Promise<void>} FileWriter

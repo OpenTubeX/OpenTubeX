@@ -44,7 +44,7 @@ let segmenter
 const HAS_LETTER_REGEX = /\p{L}/u
 const CJK_SCRIPT_REGEX = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 
-export function recommendationTokens(text) {
+function recommendationTokens(text) {
   if (typeof text !== 'string' || text.length === 0) return []
   segmenter ??= new Intl.Segmenter(undefined, { granularity: 'word' })
   const input = text.slice(0, 2000).normalize('NFKC').toLowerCase()

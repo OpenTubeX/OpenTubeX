@@ -683,7 +683,7 @@ function getPressedActions(gamepads, readAxis) {
  * @param {boolean} [options.remote] For a TV remote, which opens the keyboard of text fields with Enter
  * @returns {boolean}
  */
-export function moveGamepadFocus(direction, { remote = false } = {}) {
+function moveGamepadFocus(direction, { remote = false } = {}) {
   finishTvRowGlides()
   const activeElement = document.activeElement
   // A slider that scrolled out of view leaves for what shows instead of changing.
@@ -904,7 +904,7 @@ function findCandidateFromUnlistedFocus(focused, candidates, direction) {
  * @param {object} [options]
  * @param {boolean} [options.remote] For a TV remote, see moveGamepadFocus()
  */
-export function activateGamepadFocus({ remote = false } = {}) {
+function activateGamepadFocus({ remote = false } = {}) {
   const activeElement = document.activeElement
   if (
     !(activeElement instanceof HTMLElement) ||

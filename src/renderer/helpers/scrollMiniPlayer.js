@@ -1,10 +1,10 @@
 import { isRendered } from './rendered.js'
 
-export const DEFAULT_SIZE = 360
-export const MIN_SIZE = 240
-export const MAX_SIZE = 560
+const DEFAULT_SIZE = 360
+const MIN_SIZE = 240
+const MAX_SIZE = 560
 export const MARGIN = 16
-export const EDGE_SNAP = 72
+const EDGE_SNAP = 72
 export const BOUNCE_MS = 450
 export const DEFAULT_ASPECT_RATIO = 16 / 9
 
@@ -369,7 +369,7 @@ export function clampScrollMiniPlayerRect(rect, aspectRatio = DEFAULT_ASPECT_RAT
  * @param {{ left: number, right: number, viewportWidth?: number }} insets
  * @returns {'left' | 'right'}
  */
-export function getDockFromRect(rect, insets) {
+function getDockFromRect(rect, insets) {
   const leftDist = rect.left - insets.left
   const rightDist = (insets.viewportWidth ?? getViewportWidth()) - insets.right - (rect.left + rect.width)
   return leftDist <= rightDist ? 'left' : 'right'
@@ -390,8 +390,8 @@ export function scrollMiniPlayerRectToStyle(rect) {
   }
 }
 
-export const SCROLL_MINI_STASH_VISIBLE_SIZE = 36
-export const SCROLL_MINI_STASH_THRESHOLD = 24
+const SCROLL_MINI_STASH_VISIBLE_SIZE = 36
+const SCROLL_MINI_STASH_THRESHOLD = 24
 
 /**
  * Returns the physical side crossed by a drag far enough to stash the player.
@@ -498,7 +498,7 @@ export function easeOutBack(t) {
  * @param {number} aspectRatio
  * @returns {number}
  */
-export function normalizeAspectRatio(aspectRatio) {
+function normalizeAspectRatio(aspectRatio) {
   if (!Number.isFinite(aspectRatio) || aspectRatio <= 0) {
     return DEFAULT_ASPECT_RATIO
   }
