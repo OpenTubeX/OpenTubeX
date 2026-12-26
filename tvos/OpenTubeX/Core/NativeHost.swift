@@ -93,8 +93,7 @@ final class NativeHost: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         }
         set("request", request)
         let cancelRequest: @convention(block) (String) -> Void = { [weak self] id in
-            self?.redirectModes.removeValue(forKey: id)
-            self?.requests.removeValue(forKey: id)?.cancel()
+            self?.requests[id]?.cancel()
         }
         set("cancelRequest", cancelRequest)
 

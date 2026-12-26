@@ -142,14 +142,13 @@ export function createNativeHost({ files, plugins = {}, log = () => {}, fetch = 
           })), toContextBytes(bytes))
         } catch (error) {
           requests.delete(request.id)
-          if (!controller.signal.aborted) callback(String(error?.cause ?? error), null, null)
+          if (!disposed) callback(String(error?.cause ?? error), null, null)
         }
       }
       send()
     },
     cancelRequest(id) {
       requests.get(id)?.abort()
-      requests.delete(id)
     },
     setTimer(milliseconds, callback) {
       const id = nextTimer++
