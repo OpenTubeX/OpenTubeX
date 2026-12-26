@@ -4417,6 +4417,7 @@ Tooltips:
     Apply Grayscale To: "Videos and images keeps the interface in color and turns content such as videos, thumbnails, and avatars gray. Videos and images not downloaded also keeps downloaded videos in color."
     Daily Watch Time Limit: "Counts what you watched today on all devices that sync watch statistics, including Shorts."
     Daily Shorts Limit: "Counts the Shorts you watched on this device today."
+    Limits Without Watch Statistics: "Time watched while watch statistics are off no longer counts after you restart the app."
     Take a Break Reminder: "Pauses the video after this much watching. A pause of 10 minutes or more starts the count again."
     Bedtime Reminder: "Pauses the video and reminds you to stop watching between the start and end time."
     Shorten View Counts: "Shows counts that YouTube already rounded in short form, like 14K instead of 14,000. Exact counts stay in full."

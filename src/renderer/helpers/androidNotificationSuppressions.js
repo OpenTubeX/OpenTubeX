@@ -4,8 +4,9 @@ import { setAndroidNotificationSync, suppressAndroidNotifications } from './andr
 import { capacitorNotificationHistory } from './capacitorNotificationHistory.js'
 import { closeDeferredReminders, suppressDismissedAndroidNotifications } from './capacitorSystemNotifications.js'
 
-// Android announces uploads up to a week old, so older watches cannot match one.
-const WATCHED_WINDOW_MS = 8 * 24 * 60 * 60 * 1000
+// Android announces uploads up to a week old, but its automatic downloads check
+// everything a channel lists, which can be months old.
+const WATCHED_WINDOW_MS = 365 * 24 * 60 * 60 * 1000
 const WATCHED_LIMIT = 1000
 
 /**
@@ -40,7 +41,10 @@ async function getRecentlyWatchedIds() {
   return [...new Set(entries.map(entry => entry.videoId))].slice(0, WATCHED_LIMIT)
 }
 
-/** Keeps Android from announcing videos in the watch history, also ones watched on another device. */
+/**
+ * Keeps Android from announcing videos in the watch history and from downloading
+ * them automatically, also ones watched on another device.
+ */
 export async function suppressWatchedAndroidNotifications() {
   return suppressAndroidNotifications({ watched: await getRecentlyWatchedIds() })
 }

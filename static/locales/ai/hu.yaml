@@ -3203,6 +3203,7 @@ Tooltips:
     Apply Grayscale To: "A „Videókra és képekre” lehetőség megtartja a felület színeit, és szürkévé teszi a tartalmat, például a videókat, a bélyegképeket és az avatarokat. A „Nem letöltött videókra és képekre” lehetőség a letöltött videókat is színesen hagyja."
     Daily Watch Time Limit: "Azt számolja, amit ma az összes, nézési statisztikákat szinkronizáló eszközön megnézett, a Shorts-videókat is beleértve."
     Daily Shorts Limit: "Azokat a Shorts-videókat számolja, amelyeket ma ezen az eszközön nézett meg."
+    Limits Without Watch Statistics: "A kikapcsolt nézési statisztikák mellett nézett idő az alkalmazás újraindítása után már nem számít bele."
     Take a Break Reminder: "Ennyi nézés után szünetelteti a videót. Egy legalább 10 perces szünet újraindítja a számlálást."
     Bedtime Reminder: "Szünetelteti a videót, és a kezdési és befejezési idő között emlékezteti, hogy hagyja abba a nézést."
     Shorten View Counts: "A YouTube által már kerekített számokat rövidítve jeleníti meg, például 14 E a 14 000 helyett. A pontos számok teljesen jelennek meg."

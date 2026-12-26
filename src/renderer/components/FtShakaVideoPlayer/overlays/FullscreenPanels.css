@@ -26,13 +26,14 @@
   content: '';
   position: absolute;
   inset-block-start: 5px;
-  inset-inline-start: 50%;
+  inset-inline: 0;
   inline-size: 42px;
   block-size: 3px;
   background-color: rgb(255 255 255 / 42%);
   border-radius: calc(999px * var(--ui-roundness));
+  margin-inline: auto;
   opacity: 0;
-  transform: translate(-50%, -50%);
+  transform: translateY(-50%);
   transition: opacity 150ms ease;
 }
 

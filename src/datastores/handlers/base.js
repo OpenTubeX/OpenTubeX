@@ -492,7 +492,8 @@ class History {
 
   /**
    * The videos watched since `since` in every profile's history, for leaving
-   * out their upload notifications. Each history gives its newest `limit`.
+   * out their upload notifications and automatic downloads. Each history gives
+   * its newest `limit`.
    * @param {number} since
    * @param {number} limit
    * @param {string | null} [skippedScope] a data scope whose history the caller

@@ -749,6 +749,25 @@ function topChannelsByBucket(channelsByDate, bucketKey) {
     .map(channel => ({ ...channel, name: channel.name || t('Stats.Unknown channel') }))]))
 }
 
+/**
+ * Two weeks of weekdays only fit with two or three letters each. In some
+ * languages these are the same for most days, such as the article in Arabic,
+ * so this takes the shortest form that tells the most days apart.
+ * @returns {(date: Date) => string}
+ */
+function weekdayLabelFormatter() {
+  const locales = getLocalesWithFallback(locale.value)
+  const { format } = new Intl.DateTimeFormat(locales, { weekday: 'short' })
+  const forms = [
+    date => format(date).slice(0, 2),
+    date => format(date).slice(0, 3),
+    new Intl.DateTimeFormat(locales, { weekday: 'narrow' }).format,
+  ]
+  const week = Array.from({ length: 7 }, (_, day) => new Date(2026, 0, 4 + day))
+  const distinctDays = form => new Set(week.map(date => form(date))).size
+  return forms.reduce((best, form) => distinctDays(form) > distinctDays(best) ? form : best)
+}
+
 const periodData = computed(() => {
   const { buckets, unit } = period.value
   const weekStartsOn = statsWeekStartsOn.value
@@ -759,17 +778,16 @@ const periodData = computed(() => {
     seconds.set(bucketKey(date), (seconds.get(bucketKey(date)) ?? 0) + value)
   }
   const channels = topChannelsByBucket(inPeriod(watchChannelsByDate.value, chartStartKey), bucketKey)
-  const short = unit === 'day' && buckets.length <= 14
-  const labelFormatter = new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), short
-    ? { weekday: 'short' }
-    : unit === 'month' ? { month: 'short' } : { month: 'short', day: 'numeric' })
+  const formatLabel = unit === 'day' && buckets.length <= 14
+    ? weekdayLabelFormatter()
+    : new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), unit === 'month' ? { month: 'short' } : { month: 'short', day: 'numeric' }).format
   const monthFormatter = new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { month: 'long', year: 'numeric' })
 
   return buckets.map(({ key, start }) => {
     const date = formatDate(start, locale.value, dateFormat.value, { dateStyle: 'medium' })
     return {
       date: key,
-      label: short ? labelFormatter.format(start).slice(0, 2) : labelFormatter.format(start),
+      label: formatLabel(start),
       fullLabel: unit === 'day' ? date : unit === 'week' ? t('Stats.Week of', { date }) : monthFormatter.format(start),
       seconds: seconds.get(key) ?? 0,
       channels: channels.get(key) ?? [],
@@ -803,6 +821,8 @@ watch(() => periodChart.value.data.length, length => { focusedPointIndex.value =
  * @param {number} index
  */
 function handlePointKeydown(event, index) {
+  // Alt+Left and Alt+Right navigate back and forward
+  if (event.altKey) return
   const last = periodChart.value.data.length - 1
   const forward = getComputedStyle(event.currentTarget).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
   const target = {

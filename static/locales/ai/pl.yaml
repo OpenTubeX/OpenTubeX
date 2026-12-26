@@ -2395,6 +2395,7 @@ Tooltips:
     Apply Grayscale To: "„Filmów i obrazów” zachowuje kolory interfejsu i zmienia na szaro treści, takie jak filmy, miniatury i awatary. „Niepobranych filmów i obrazów” dodatkowo zachowuje kolory pobranych filmów."
     Daily Watch Time Limit: "Liczy dzisiejszy czas oglądania na wszystkich urządzeniach, które synchronizują statystyki oglądania, łącznie z filmami Short."
     Daily Shorts Limit: "Liczy filmy Short obejrzane dzisiaj na tym urządzeniu."
+    Limits Without Watch Statistics: "Czas oglądania przy wyłączonych statystykach oglądania nie jest już liczony po ponownym uruchomieniu aplikacji."
     Take a Break Reminder: "Wstrzymuje film po takim czasie oglądania. Przerwa trwająca 10 minut lub dłużej rozpoczyna liczenie od nowa."
     Bedtime Reminder: "Wstrzymuje film i przypomina o zakończeniu oglądania między godziną rozpoczęcia a godziną zakończenia."
     Shorten View Counts: "Pokazuje w skróconej postaci wartości już zaokrąglone przez YouTube, na przykład 14 tys. zamiast 14 000. Dokładne wartości są wyświetlane w całości."

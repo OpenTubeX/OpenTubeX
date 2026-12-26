@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { loadModule } from '../helpers/load-module.mjs'
 import { extendSourceRead, getNewSourceVideos, getPlaylistSourceRead, isSourceUnchanged, mergeSourceRead } from '../../src/renderer/helpers/playlist-source.js'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -51,4 +52,33 @@ test('merging two versions of a playlist keeps the videos removed from either', 
   assert.deepEqual(mergeSourceRead({}, older), { sourceRead: older.sourceRead })
   assert.deepEqual(mergeSourceRead(saved, { sourcePlaylistId: 'other', sourceRead: read(['c'], 'other') }), { sourceRead: read(['c'], 'other') })
   assert.deepEqual(mergeSourceRead({}, { sourcePlaylistId: 'source', sourceRead: 'invalid' }), {})
+})
+
+test('a video removed while the first check loads the source stays removed', async () => {
+  const playlist = { _id: 'copy', sourcePlaylistId: 'source', addNewSourceVideos: true, videos: videos('a', 'b') }
+  const added = []
+  const { addNewSourceVideosToPlaylist } = await loadModule('src/renderer/helpers/playlistTasks.js', {
+    DBPlaylistHandlers: { findSourceRead: async () => playlist.sourceRead ?? null },
+    getDataScope: () => null,
+    getPlaylistSnapshot: async () => {
+      playlist.videos = videos('a')
+      return { videos: videos('a', 'b'), videoCount: 2, pageCount: 1 }
+    },
+    isVideoHiddenByPreferences: () => false,
+    waitForPageGestures: async () => {},
+    withLock: (_name, callback) => callback(),
+    store: {
+      getters: { getPlaylist: () => playlist, getShowAddToPlaylistPrompt: false },
+      dispatch: async (action, { sourceRead, videos: newVideos }) => {
+        if (action === 'updatePlaylistSourceRead') playlist.sourceRead = sourceRead
+        else added.push(...newVideos.map(video => video.videoId))
+        return true
+      },
+    },
+  })
+  await addNewSourceVideosToPlaylist('copy')
+  await addNewSourceVideosToPlaylist('copy')
+  // The save skips what the playlist still has
+  assert.ok(!added.includes('b'))
+  assert.deepEqual(playlist.sourceRead.videoIds, ['a', 'b'])
 })

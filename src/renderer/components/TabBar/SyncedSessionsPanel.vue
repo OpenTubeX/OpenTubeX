@@ -140,6 +140,8 @@ function deviceTabAttributes(session, index) {
 
 /** @param {KeyboardEvent} event */
 function handleDeviceTabKeydown(event, index) {
+  // Alt+Left and Alt+Right navigate back and forward
+  if (event.altKey) return
   const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
   const target = {
     ArrowLeft: rtl ? index + 1 : index - 1,

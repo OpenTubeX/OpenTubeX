@@ -40,7 +40,7 @@
           :tabindex="authMode === mode.id ? 0 : -1"
           :disabled="authenticating || oidcPending === 'login'"
           @click="authMode = mode.id"
-          @keydown.left.right.home.end.prevent="switchAuthMode"
+          @keydown.left.right.home.end.exact.prevent="switchAuthMode"
         >
           <FtIcon
             :icon="mode.icon"

@@ -309,7 +309,7 @@ struct PlaylistView: View {
                     VideoGrid(videos: videos, onReachEnd: loadMore, contextActions: { video in
                         playlist.isUserPlaylist == true
                             ? AnyView(Button(role: .destructive) {
-                                app.removeFromPlaylist(playlist.id, video.id)
+                                app.removeFromPlaylist(playlist.id, video)
                             } label: {
                                 Label(t(.removeFromPlaylist), systemImage: "trash")
                             })

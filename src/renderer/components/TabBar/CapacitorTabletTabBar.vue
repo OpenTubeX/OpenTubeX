@@ -303,7 +303,8 @@ const {
 })
 
 function handleTabListKeydown(event) {
-  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+  // Alt+Left and Alt+Right navigate back and forward
+  if (event.altKey || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
 
   const tabIds = tabs.value.map(tab => tab.id)
   const focusedTabId = event.target.closest('.capacitorTabletTab')

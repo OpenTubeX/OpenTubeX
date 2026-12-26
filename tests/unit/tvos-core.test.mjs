@@ -69,6 +69,12 @@ test('starts the library and translates in a bare context, without the network',
     assert.deepEqual([playlist.videoCount, videos.items.length, more.items.length, more.continuation], [150, 100, 50, null])
     assert.equal(new Set([...videos.items, ...more.items].map(video => video.id)).size, 150)
     assert.equal((await call('userPlaylist', { id: 'watchLater', count: 150 })).videos.items.length, 150)
+    // A playlist can hold a video twice, so the entry decides what goes, not the video.
+    const [kept] = videos.items
+    const removed = more.items.at(-1)
+    await call('removeFromPlaylist', { playlistId: 'watchLater', videoId: kept.id, playlistItemId: removed.playlistItemId })
+    const left = (await call('userPlaylist', { id: 'watchLater', count: 150 })).videos.items.map(video => video.id)
+    assert.deepEqual([left.length, left.includes(kept.id), left.includes(removed.id)], [149, true, false])
     const sharedPage = (await call('userPlaylist', { id: 'watchLater' })).videos
     assert.equal((await call('syncStatus')).configured, false)
 
