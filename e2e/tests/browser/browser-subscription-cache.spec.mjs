@@ -12,6 +12,24 @@ test.beforeEach(async ({ page }) => {
   }))
   await page.goto('http://subscription-cache.test/')
   await page.evaluate(`${seenSource.replace(/^export /gm, '')}\n${source.replace(/^import .*\n/m, '').replace('export function', 'function')}; window.createTestCache = createBrowserSubscriptionCache`)
+  // Puts records into the cache's own store, also ones its API would not write
+  await page.evaluate(() => {
+    window.seedTestCache = async records => {
+      await window.createTestCache().find()
+      const database = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('opentubex-subscription-cache', 1)
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction('channels', 'readwrite')
+        for (const record of records) transaction.objectStore('channels').put(record)
+        transaction.oncomplete = resolve
+        transaction.onabort = () => reject(transaction.error)
+      })
+      database.close()
+    }
+  })
 })
 
 for (const [tab, field, update] of [
@@ -21,13 +39,18 @@ for (const [tab, field, update] of [
   test(`marking ${tab} seen tolerates malformed IndexedDB feed data`, async ({ page }) => {
     const records = await page.evaluate(async ({ tab, field }) => {
       const malformed = [{}, 'invalid', 1, true]
-      const cache = window.createTestCache(async () => malformed.map((value, index) => ({
+      await window.seedTestCache(malformed.map((value, index) => ({
         _id: `channel-${index}`, [field]: value, [`${field}Timestamp`]: new Date(1000),
-      })), `malformed-seen-${tab}`)
+      })))
+      const cache = window.createTestCache()
       for (let index = 0; index < malformed.length; index++) {
-        await cache.markEntriesAsSeenMany([{ channelId: `channel-${index}`, tab, entries: [{
-          [tab === 'posts' ? 'postId' : 'videoId']: 'displayed', isNewInSubscriptionFeed: false,
-        }] }])
+        await cache.markEntriesAsSeenMany([{
+          channelId: `channel-${index}`,
+          tab,
+          entries: [{
+            [tab === 'posts' ? 'postId' : 'videoId']: 'displayed', isNewInSubscriptionFeed: false,
+          }]
+        }])
       }
       return cache.find()
     }, { tab, field })
@@ -38,9 +61,8 @@ for (const [tab, field, update] of [
   })
   test(`marking ${tab} seen survives competing refreshes and reopening IndexedDB`, async ({ page }) => {
     const result = await page.evaluate(async ({ tab, update }) => {
-      const name = `seen-race-${tab}`
-      const cache = window.createTestCache(async () => [], name)
-      const other = window.createTestCache(async () => [], name)
+      const cache = window.createTestCache()
+      const other = window.createTestCache()
       const idKey = tab === 'posts' ? 'postId' : 'videoId'
       const entry = { [idKey]: 'displayed', isNewInSubscriptionFeed: true }
       const fresh = [{ ...entry, title: 'Refreshed' }, { [idKey]: 'new', isNewInSubscriptionFeed: true }]
@@ -56,7 +78,7 @@ for (const [tab, field, update] of [
         cache.markEntriesAsSeenMany([{ channelId: 'channel', tab, entries: marks }]),
         other[update]('channel', fresh, new Date(3000)),
       ])
-      const reopened = (await window.createTestCache(async () => [], name).find())[0]
+      const reopened = (await window.createTestCache().find())[0]
       const originalPut = IDBObjectStore.prototype.put
       let redundantWrites = 0
       IDBObjectStore.prototype.put = function (...args) {
@@ -92,7 +114,8 @@ test('refresh writes scale with one channel instead of the entire subscription c
         videoId: `${index}-${video}`, title: 'Video title '.repeat(30), isNewInSubscriptionFeed: true
       }))
     }))
-    const cache = window.createTestCache(async () => records, 'cache-size-test')
+    await window.seedTestCache(records)
+    const cache = window.createTestCache()
     await cache.find()
     const original = IDBObjectStore.prototype.put
     const sizes = []
@@ -118,41 +141,22 @@ test('refresh writes scale with one channel instead of the entire subscription c
   expect(Math.max(...result.sizes.map(({ size }) => size))).toBeLessThan(20_000)
 })
 
-test('imports cached feeds once and keeps clear operations cleared after reopening', async ({ page }) => {
+test('keeps clear operations cleared after reopening', async ({ page }) => {
   const result = await page.evaluate(async () => {
-    const record = {
-      _id: 'channel',
-      videosTimestamp: new Date(1000),
-      videos: [{ videoId: 'video', isNewInSubscriptionFeed: false }],
-      shorts: [{ videoId: 'short', isNewInSubscriptionFeed: true }],
-      liveStreams: [],
-      communityPosts: [{ postId: 'post' }]
-    }
-    let imports = 0
-    const load = async () => { imports++; return [record] }
-    const cache = window.createTestCache(load, 'cache-import-test')
-    const other = window.createTestCache(load, 'cache-import-test')
-    const [first] = await Promise.all([cache.find(), other.find()])
-    await cache.updateVideosByChannelId('channel', [{ videoId: 'new' }], new Date(2000))
-    const reopened = window.createTestCache(load, 'cache-import-test')
-    const persisted = await reopened.find()
+    const cache = window.createTestCache()
+    await cache.updateVideosByChannelId('channel', [{ videoId: 'video' }], new Date(1000))
+    const persisted = await window.createTestCache().find()
     await cache.deleteAll()
-    const cleared = await window.createTestCache(load, 'cache-import-test').find()
-    return { first, persisted, cleared, imports }
+    return { persisted, cleared: await window.createTestCache().find() }
   })
-  expect(result.first[0].videos[0].isNewInSubscriptionFeed).toBe(false)
-  expect(result.first[0].shorts[0].isNewInSubscriptionFeed).toBe(true)
-  expect(result.first[0].communityPosts[0].postId).toBe('post')
-  expect(result.persisted[0].videos[0].videoId).toBe('new')
-  expect(result.persisted[0].shorts[0].videoId).toBe('short')
+  expect(result.persisted[0].videos[0].videoId).toBe('video')
   expect(result.cleared).toEqual([])
-  expect(result.imports).toBeLessThanOrEqual(2)
 })
 
 test('serializes competing feeds, stale writes and Shorts enrichment across connections', async ({ page }) => {
   const result = await page.evaluate(async () => {
-    const cache = window.createTestCache(async () => [], 'cache-race-test')
-    const other = window.createTestCache(async () => [], 'cache-race-test')
+    const cache = window.createTestCache()
+    const other = window.createTestCache()
     await Promise.all([cache.find(), other.find()])
     await Promise.all([
       cache.updateVideosByChannelId('channel', [{ videoId: 'video' }], new Date(3000)),
@@ -175,16 +179,10 @@ test('serializes competing feeds, stale writes and Shorts enrichment across conn
   expect(result.removed).toEqual([])
 })
 
-test('failed imports retry atomically and failed writes reject without losing cached data', async ({ page }) => {
+test('failed writes reject without losing cached data', async ({ page }) => {
   const result = await page.evaluate(async () => {
-    let invalid = true
-    const cache = window.createTestCache(async () => [
-      { _id: 'channel', videos: [{ videoId: 'old' }], videosTimestamp: new Date(1000) },
-      invalid ? { _id: 'invalid', uncloneable: () => {} } : { _id: 'second' }
-    ], 'cache-failure-test')
-    const importError = await cache.find().then(() => null, error => error.name)
-    invalid = false
-    const imported = await cache.find()
+    const cache = window.createTestCache()
+    await cache.updateVideosByChannelId('channel', [{ videoId: 'old' }], new Date(1000))
     const original = IDBObjectStore.prototype.put
     IDBObjectStore.prototype.put = function () {
       throw new DOMException('Simulated storage failure', 'QuotaExceededError')
@@ -196,44 +194,15 @@ test('failed imports retry atomically and failed writes reject without losing ca
     } finally {
       IDBObjectStore.prototype.put = original
     }
-    return { importError, writeError, imported, persisted: await cache.find() }
+    return { writeError, persisted: await cache.find() }
   })
-  expect(result.importError).toBe('DataCloneError')
-  expect(result.imported).toHaveLength(2)
   expect(result.writeError).toBe('QuotaExceededError')
-  expect(result.persisted.find(record => record._id === 'channel').videos[0].videoId).toBe('old')
-})
-
-test('cleans up the old log after import and retries interrupted cleanup without reimporting', async ({ page }) => {
-  const result = await page.evaluate(async () => {
-    let imports = 0
-    let cleanups = 0
-    const load = async () => {
-      imports++
-      return [{ _id: 'channel', videos: [{ videoId: 'old' }] }]
-    }
-    const cleanup = async () => {
-      cleanups++
-      if (cleanups === 1) throw new Error('Interrupted cleanup')
-    }
-    const cache = window.createTestCache(load, 'cache-cleanup-test', cleanup)
-    const error = await cache.find().then(() => null, error => error.message)
-    const reopened = window.createTestCache(load, 'cache-cleanup-test', cleanup)
-    const records = await reopened.find()
-    await reopened.deleteAll()
-    const cleared = await window.createTestCache(load, 'cache-cleanup-test', cleanup).find()
-    return { error, records, cleared, imports, cleanups }
-  })
-  expect(result.error).toBe('Interrupted cleanup')
-  expect(result.records[0].videos[0].videoId).toBe('old')
-  expect(result.imports).toBe(1)
-  expect(result.cleanups).toBe(2)
-  expect(result.cleared).toEqual([])
+  expect(result.persisted[0].videos[0].videoId).toBe('old')
 })
 
 test('snapshots reactive entries before awaiting storage and preserves other feed data', async ({ page }) => {
   const result = await page.evaluate(async () => {
-    const cache = window.createTestCache(async () => [], 'cache-proxy-test')
+    const cache = window.createTestCache()
     const entry = { videoId: 'video', isNewInSubscriptionFeed: true }
     const entries = new Proxy([new Proxy(entry, {})], {})
     const update = cache.updateVideosByChannelId('channel', entries, new Date(1000))
@@ -255,7 +224,7 @@ test('snapshots reactive entries before awaiting storage and preserves other fee
 for (const closure of ['versionchange', 'close']) {
   test(`reopens the cache after ${closure} without letting old close events discard a new connection`, async ({ page }) => {
     const result = await page.evaluate(async reason => {
-      const name = `cache-${reason}-test`
+      const name = 'opentubex-subscription-cache'
       const original = IDBFactory.prototype.open
       const connections = []
       IDBFactory.prototype.open = function (...args) {
@@ -264,7 +233,7 @@ for (const closure of ['versionchange', 'close']) {
         return request
       }
       try {
-        const cache = window.createTestCache(async () => [], name)
+        const cache = window.createTestCache()
         await cache.updateVideosByChannelId('channel', [{ videoId: 'old' }], new Date(1000))
         const first = connections[0]
         if (reason === 'versionchange') {
