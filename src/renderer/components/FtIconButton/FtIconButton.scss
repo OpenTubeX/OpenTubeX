@@ -235,13 +235,6 @@
   }
 }
 
-:root[data-reduced-motion='reduce'] {
-  .icon-dropdown-enter-active .iconDropdown,
-  .icon-dropdown-leave-active .iconDropdown {
-    transition: none;
-  }
-}
-
 // The label sits below the icon, at a size of its own instead of the icon's.
 .iconButton.labeled {
   flex-direction: column;

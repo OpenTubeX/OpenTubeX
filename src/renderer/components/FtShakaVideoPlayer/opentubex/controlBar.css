@@ -62,10 +62,6 @@
   transition-delay: 0s;
 }
 
-:global([data-reduced-motion='reduce'] .ft-popularity-graph) {
-  transition: none;
-}
-
 :deep(.ft-has-popularity :is(.shaka-player-ui-thumbnail-container, .ft-seek-filmstrip)) {
   margin-block-end: 40px;
 }

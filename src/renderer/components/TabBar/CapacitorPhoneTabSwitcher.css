@@ -533,15 +533,6 @@
   opacity: 0;
 }
 
-:root[data-reduced-motion='reduce'] .capacitor-tabs-dialog-enter-active,
-:root[data-reduced-motion='reduce'] .capacitor-tabs-dialog-leave-active {
-  transition: none;
-}
-
-:root[data-reduced-motion='reduce'] .capacitorPhoneTabRow {
-  transition: none;
-}
-
 .capacitorPhoneTabSelection {
   position: absolute;
   inset-block-end: 4px;

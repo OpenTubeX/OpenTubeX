@@ -148,11 +148,6 @@
   outline-offset: 0;
 }
 
-:root[data-reduced-motion='reduce'] .tvNavRail,
-:root[data-reduced-motion='reduce'] .tvNavLabel {
-  transition: none;
-}
-
 /* The list scrolls along with the remote's focus, and its scrollbar would
    cover the icons of the closed rail. */
 .tvNavRailDestinations > :deep(.os-scrollbar) {

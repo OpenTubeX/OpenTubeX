@@ -2832,11 +2832,6 @@ a:any-link {
   }
 }
 
-:root[data-reduced-motion='reduce'] .ft-shimmer::before,
-:root[data-reduced-motion='reduce'] .shortsSkeleton::before {
-  animation: none !important;
-}
-
 
 /* Signal palette from opentubex.github.io/src/styles/signal.css.
    Keep these after the selectable color palettes: the brand themes supply
