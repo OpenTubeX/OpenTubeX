@@ -4,7 +4,6 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
-import { fileURLToPath } from 'node:url'
 
 import {
   isReleaseNoteFile,
@@ -141,7 +140,7 @@ async function main() {
 }
 
 const isMainModule = process.argv[1] &&
-  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  path.resolve(process.argv[1]) === import.meta.filename
 
 if (isMainModule) {
   main().catch((error) => {

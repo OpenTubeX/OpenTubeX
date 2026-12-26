@@ -8,8 +8,6 @@ import { expect } from '@playwright/test'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run against a current debug APK on a locked emulator, forwarding its WebView
-// socket and setting ANDROID_SERIAL and ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port>.
 const adb = (...args) => execFileSync('adb', ['-s', process.env.ANDROID_SERIAL, 'shell', ...args], { encoding: 'utf8' }).trim()
 
 test('fullscreen horizontal swipes preview, seek, and cancel without triggering other gestures', {

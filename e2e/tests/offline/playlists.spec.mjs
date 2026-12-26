@@ -28,10 +28,6 @@ async function readPlaybackCacheEntries(userDataDir) {
 }
 
 /**
- * @param {import('@playwright/test').Page} page
- * @param {'Yes' | 'No' | 'Never ask again'} answer
- */
-/**
  * The videos slide in when they mount. Their transition starts a frame after
  * Vue adds the enter classes and can outlast them, so wait for both.
  * @param {import('@playwright/test').Page} page
@@ -45,6 +41,10 @@ async function waitForPlaylistItemsToSettle(page) {
   )).toBe(true)
 }
 
+/**
+ * @param {import('@playwright/test').Page} page
+ * @param {'Yes' | 'No' | 'Never ask again'} answer
+ */
 async function answerPlaylistPreloadPrompt(page, answer) {
   const prompt = page.getByRole('dialog', { name: 'Preload all videos?' })
   await expect(prompt).toContainText('temporarily blocked by YouTube')

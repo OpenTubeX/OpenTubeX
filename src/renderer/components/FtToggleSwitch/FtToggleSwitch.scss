@@ -1,7 +1,4 @@
-/* Without specificity, so the layouts that place the switch, such as settings
-   rows, always override its margins. Lazily loaded chunks carry their own copy
-   of these styles, and an equally specific override would lose to a copy
-   loaded after it. */
+/* Without specificity, for the reason in FtLoader.css. */
 :where(.switch-ctn) {
   margin-block: var(--settings-control-margin, 20px);
   margin-inline: 16px;
@@ -65,15 +62,6 @@
     inline-size: 100%;
     max-inline-size: 100%;
   }
-}
-
-.labelHidden .switch-label-name {
-  block-size: 1px;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  overflow: hidden;
-  position: absolute;
-  white-space: nowrap;
 }
 
 .switch-label-main {

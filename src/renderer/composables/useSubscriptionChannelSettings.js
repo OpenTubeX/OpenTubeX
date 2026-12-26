@@ -46,7 +46,7 @@ function settingsKey(profileId, channelId) {
  * Edits the subscription settings of channels, one at a time or all selected
  * ones together. Edits show right away and are saved in order.
  * @param {import('vue').MaybeRefOrGetter<SubscriptionChannel[]>} selected
- *   the channels that the `selected` and `updateSelected` members change
+ *   the channels that the `selected` and `updateSelected…` members change
  */
 export function useSubscriptionChannelSettings(selected) {
   const { t } = useI18n()

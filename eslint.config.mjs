@@ -35,6 +35,23 @@ const browserOnlyGlobals = Object.fromEntries(
 // The methods of ipcMain and webContents.ipc that register handlers
 const IPC_REGISTRATION_METHODS = ['handle', 'handleOnce', 'on', 'once', 'addListener', 'prependListener', 'prependOnceListener']
 
+// Each block below that sets no-restricted-syntax replaces the earlier one, so it repeats these.
+const RESTRICTED_SYNTAX = [
+  {
+    selector: ['ReturnStatement', 'ExpressionStatement > AssignmentExpression']
+      .map(statement => `TryStatement > BlockStatement.block[body.length=1] > ${statement} > NewExpression[callee.name='URL']`)
+      .join(', '),
+    message: 'Use URL.parse(), which returns null for an invalid URL.',
+  },
+  {
+    selector: [
+      'ForOfStatement > ArrayExpression.right[elements.length=1]:not(:has(> SpreadElement))',
+      "CallExpression > MemberExpression.callee[property.name='forEach'] > ArrayExpression[elements.length=1]:not(:has(> SpreadElement))",
+    ].join(', '),
+    message: 'Do not loop over an array with one element.',
+  },
+]
+
 export default defineConfig([
   {
     ignores: [
@@ -115,6 +132,7 @@ export default defineConfig([
       'no-undef-init': 'error',
       'no-unmodified-loop-condition': 'error',
       'no-unneeded-ternary': ['error', { defaultAssignment: false }],
+      'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX],
       'no-unreachable-loop': 'error',
       'no-unused-expressions': ['error', {
         allowShortCircuit: true,
@@ -355,6 +373,9 @@ export default defineConfig([
 
       'vue/no-unused-emit-declarations': 'error',
       'vue/prefer-use-template-ref': 'error',
+      // FtIcon hides itself unless it has a label, and FtTabs sets its role.
+      'vue/no-restricted-static-attribute': ['error', { key: 'aria-hidden', element: 'FtIcon' }, { key: 'role', element: 'FtTabs' }],
+      'vue/no-restricted-v-bind': ['error', { argument: 'aria-hidden', element: 'FtIcon' }, { argument: 'role', element: 'FtTabs' }],
       // v-overlay-scrollbars is registered globally in main.js
       'vue/no-undef-directives': ['error', { ignore: ['overlay-scrollbars'] }],
       // Native slots of the Swiper custom element, not Vue slots.
@@ -371,6 +392,21 @@ export default defineConfig([
     },
   },
 
+  {
+    // Not Watch.js, whose properties come from several files.
+    files: ['src/renderer/**/*.vue'],
+    rules: {
+      'vue/no-undef-properties': ['error', { ignores: ['/^\\$/'] }],
+      'vue/no-unused-properties': 'error',
+    },
+  },
+  {
+    // These hand their props over as a whole.
+    files: ['src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', 'src/renderer/components/TabBar/TabTooltip.vue'],
+    rules: {
+      'vue/no-unused-properties': 'off',
+    },
+  },
   {
     files: ['src/main/index.js'],
     languageOptions: {
@@ -457,6 +493,7 @@ export default defineConfig([
       'unicorn/prefer-optional-catch-binding': 'error',
       'unicorn/prefer-date-now': 'error',
       'unicorn/prefer-array-index-of': 'error',
+      'unicorn/prefer-import-meta-properties': 'error',
     }
   },
   {
@@ -532,7 +569,7 @@ export default defineConfig([
       'es-x/no-import-attributes': 'off',
       'es-x/no-json-modules': 'off',
       'es-x/no-trailing-dynamic-import-commas': 'off',
-      'no-restricted-syntax': ['error', ...[
+      'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, ...[
         String.raw`CallExpression[callee.property.name=/^(matches|closest|querySelector|querySelectorAll)$/] > Literal[value=/:dir\(/]`,
         String.raw`CallExpression[callee.property.name=/^(matches|closest|querySelector|querySelectorAll)$/] > TemplateLiteral > TemplateElement[value.raw=/:dir\(/]`,
       ].map(selector => ({
@@ -584,7 +621,7 @@ export default defineConfig([
           message: 'Register IPC handlers with handleTrusted or onTrusted from src/main/ipc.js.',
         }],
       }],
-      'no-restricted-syntax': ['error', {
+      'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, {
         selector: `MemberExpression[object.property.name='ipc'][property.name=/^(${IPC_REGISTRATION_METHODS.join('|')})$/]`,
         message: 'Register IPC handlers with handleTrusted or onTrusted and their `ipc` option.',
       }, {

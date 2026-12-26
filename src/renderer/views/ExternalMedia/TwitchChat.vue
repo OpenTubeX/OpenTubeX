@@ -2213,12 +2213,6 @@ function settlePendingMessage() {
 }
 
 /**
- * Like on Twitch, the messages moderators delete, and those of the users they
- * ban or time out, say so in place of what they said. Clearing the chat
- * removes all of its messages.
- * @param {import('./twitchChat').TwitchChatRemoval} removal
- */
-/**
  * @param {import('./twitchChat').TwitchChatRemoval & { type: 'message' | 'user' }} removal
  * @returns {(message: any) => any} the message, or a copy that says what was removed
  */
@@ -2234,6 +2228,12 @@ function getRemovalMark(removal) {
   }
 }
 
+/**
+ * Like on Twitch, the messages moderators delete, and those of the users they
+ * ban or time out, say so in place of what they said. Clearing the chat
+ * removes all of its messages.
+ * @param {import('./twitchChat').TwitchChatRemoval} removal
+ */
 function removeMessages(removal) {
   if (removal.type === 'all') {
     messages.value = []

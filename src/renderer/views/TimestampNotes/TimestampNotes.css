@@ -67,15 +67,6 @@
   padding-inline-start: 18px;
 }
 
-.noteCheckbox :deep(.checkboxLabelText) {
-  position: absolute;
-  overflow: hidden;
-  clip-path: inset(50%);
-  inline-size: 1px;
-  block-size: 1px;
-  white-space: nowrap;
-}
-
 .noteGroup:has(.noteList) .recordThumbnail {
   background-color: var(--card-bg-color);
 }

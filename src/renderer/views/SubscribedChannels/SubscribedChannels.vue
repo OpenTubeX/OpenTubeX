@@ -83,12 +83,12 @@
             >
               <FtSelect
                 class="headerSortSelect platformSelect"
+                hide-label
                 :value="selectedPlatform"
                 :select-names="platformNames"
                 :select-values="platformValues"
                 :option-icons="platformOptionIcons"
                 :placeholder="$t('Subscriptions.Platforms.Platform')"
-                :icon="['fas', 'globe']"
                 @change="changePlatform"
               />
               <!-- Narrow headers show the platform by its icon -->
@@ -143,6 +143,7 @@
           <FtCheckboxList
             v-if="selectableEntries.length > 0 || selectedIds.size > 0"
             class="selectionCheckbox"
+            hide-labels
             :model-value="allShownSelectedState === true ? ['all'] : []"
             :labels="[t('Profile.Select All')]"
             :values="['all']"
@@ -268,6 +269,7 @@
               <FtCheckboxList
                 v-if="isListView && entry.platform === 'youtube'"
                 class="selectionCheckbox"
+                hide-labels
                 :model-value="selectedIds.has(entry.key) ? [entry.key] : []"
                 :labels="[entry.name]"
                 :values="[entry.key]"

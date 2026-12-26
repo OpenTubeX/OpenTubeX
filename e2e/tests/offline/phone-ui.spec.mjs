@@ -11,7 +11,6 @@ async function expectNoScrollbarOverflow(scroller) {
   })).toBe(true)
 }
 
-/** @param {import('@playwright/test').Locator} toolbar */
 /**
  * Shrinks the visible viewport that a sheet fits itself into, as the keyboard or
  * split screen does, checks that `last` can be reached, and restores the height.

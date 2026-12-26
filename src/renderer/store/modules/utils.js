@@ -632,10 +632,8 @@ const actions = {
       }
     }
 
-    let url
-    try {
-      url = new URL(urlStr)
-    } catch {
+    const url = URL.parse(urlStr)
+    if (url === null) {
       return {
         urlType: 'invalid_url'
       }

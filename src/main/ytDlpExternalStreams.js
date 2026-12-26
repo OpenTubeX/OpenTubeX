@@ -24,8 +24,8 @@ export function registerExternalStreamHeaders(webContents, formats) {
       : []
     for (const candidate of [format.url, format.manifest_url, ...fragmentUrls]) {
       if (typeof candidate !== 'string' || !/^https?:\/\//.test(candidate)) continue
-      let streamUrl
-      try { streamUrl = new URL(candidate) } catch { continue }
+      const streamUrl = URL.parse(candidate)
+      if (streamUrl === null) continue
       const exact = format.protocol === 'mhtml' ? storyboards : existing
       exact.delete(candidate)
       exact.set(candidate, headers)
@@ -111,9 +111,8 @@ export function registerExternalStreamCookies(webContents, formats, cookieFileCo
   const formatEntries = cookieFileContents === ''
     ? formats.flatMap(format => {
         if (typeof format.cookies !== 'string' || typeof format.url !== 'string') return []
-        let url
-        try { url = new URL(format.url) } catch { return [] }
-        if (!['http:', 'https:'].includes(url.protocol)) return []
+        const url = URL.parse(format.url)
+        if (!['http:', 'https:'].includes(url?.protocol)) return []
         const entries = []
         let cookie = null
         for (const part of format.cookies.split('; ')) {

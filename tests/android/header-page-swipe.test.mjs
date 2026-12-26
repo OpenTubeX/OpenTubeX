@@ -4,8 +4,6 @@ import { expect } from '@playwright/test'
 import { goTo } from '../../e2e/helpers/app.mjs'
 import { closeTabOrganizer, connectAndroidApp, expectTabOrganizerClosed, tapOnInputClock } from '../helpers/android-webview.mjs'
 
-// Install the current debug APK on a locked emulator, forward its WebView
-// socket, and set ANDROID_CDP_URL to run these real touch regressions.
 test('Android header swipes include controls and preserve taps and long presses', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {

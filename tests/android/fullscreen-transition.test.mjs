@@ -4,9 +4,6 @@ import { expect as baseExpect } from '@playwright/test'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run against a current debug APK on a locked emulator, forwarding its WebView
-// socket and setting ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port>.
-
 // A software-rendered emulator on a busy host can block the renderer for seconds.
 const expect = baseExpect.configure({ timeout: 30000 })
 

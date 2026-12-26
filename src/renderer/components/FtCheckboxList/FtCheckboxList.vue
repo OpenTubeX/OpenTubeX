@@ -39,7 +39,10 @@
           class="checkboxStateLayer"
           aria-hidden="true"
         />
-        <span class="checkboxLabelText">{{ label }}</span>
+        <span
+          class="checkboxLabelText"
+          :class="{ visuallyHidden: hideLabels }"
+        >{{ label }}</span>
       </label>
     </template>
   </div>
@@ -65,6 +68,11 @@ const props = defineProps({
   values: {
     type: Array,
     required: true
+  },
+  /** Leaves the labels to screen readers, where the text beside a box already names it */
+  hideLabels: {
+    type: Boolean,
+    default: false
   },
   disabled: {
     type: Boolean,

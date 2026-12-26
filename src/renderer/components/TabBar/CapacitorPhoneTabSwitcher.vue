@@ -557,6 +557,7 @@ import { useI18n } from 'vue-i18n'
 
 import store from '../../store/index'
 import { createOrganizerSwipeAnimation, organizerSwipeProgress, shouldOpenSwipedOrganizer } from '../../helpers/organizerSwipe'
+import { createFrameWrite } from '../../helpers/frameWrite'
 import { holdPageGesture } from '../../helpers/pageGestures'
 import { shouldCloseSwipedTab } from '../../helpers/capacitorTabSwipe'
 import { lightHaptic } from '../../helpers/mobileHaptics'
@@ -668,7 +669,7 @@ const triggerLabel = computed(() => `${t('Tab Organizer.Title')}: ${t(
 )}`)
 const TAB_MOVE_THRESHOLD = 8
 let swipeResetTimer = null
-let swipeFrame = null
+const swipeWrite = createFrameWrite()
 let swipeElement = null
 const pendingSwipeCloses = new Map()
 let swipeCloseQueue = Promise.resolve()
@@ -1417,11 +1418,10 @@ function moveTabSwipe(event) {
 
   event.preventDefault()
   swipe.deltaX = deltaX
-  if (swipeFrame === null) swipeFrame = requestAnimationFrame(renderTabSwipe)
+  swipeWrite.schedule(renderTabSwipe)
 }
 
 function renderTabSwipe() {
-  swipeFrame = null
   if (!swipeElement) return
   swipeElement.style.setProperty('--tab-swipe-transform', `translate3d(${swipe.deltaX}px, 0, 0)`)
   swipeElement.style.setProperty('--tab-swipe-opacity',
@@ -1442,8 +1442,7 @@ function finishTabSwipe(event) {
     return
   }
 
-  cancelAnimationFrame(swipeFrame)
-  swipeFrame = null
+  swipeWrite.cancel()
   // Release may arrive before the queued frame, with a newer pointer sample.
   swipe.deltaX = event.clientX - swipe.startX
   swipe.pointerId = null
@@ -1495,8 +1494,7 @@ function finishTabSwipe(event) {
 function cancelTabSwipe() {
   if (swipe.tabId === null) return
   if (swipe.closing) return
-  cancelAnimationFrame(swipeFrame)
-  swipeFrame = null
+  swipeWrite.cancel()
   swipe.pointerId = null
   swipe.dragging = false
   swipe.deltaX = 0
@@ -1511,8 +1509,7 @@ function scheduleSwipeReset() {
 }
 
 function resetTabSwipe() {
-  cancelAnimationFrame(swipeFrame)
-  swipeFrame = null
+  swipeWrite.cancel()
   if (swipeElement && !pendingSwipeCloses.has(swipeElement)) clearTabSwipeElement(swipeElement)
   swipeElement = null
   window.clearTimeout(swipeResetTimer)

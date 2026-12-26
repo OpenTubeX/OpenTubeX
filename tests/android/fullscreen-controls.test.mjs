@@ -4,8 +4,6 @@ import { expect } from '@playwright/test'
 import { blockAppNetwork, connectAndroidApp, tapOnInputClock } from '../helpers/android-webview.mjs'
 import { demoVideo, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run against a current debug APK on a locked emulator, forwarding its WebView
-// socket and setting ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port>.
 test('fullscreen swipe controls respect the idle delay and subsequent surface taps', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {

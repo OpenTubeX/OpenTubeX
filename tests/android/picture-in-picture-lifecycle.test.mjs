@@ -8,9 +8,6 @@ import { expect as baseExpect } from '@playwright/test'
 import { androidAppId, blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run against a current debug APK on an emulator with
-// _scripts/android/scriptTests.mjs, or forward its WebView socket and set
-// ANDROID_CDP_URL=http://127.0.0.1:<forwarded-port> and ANDROID_SERIAL.
 // Needs ffmpeg and ffprobe. Exercises the mounted Watch page and mini-player,
 // rather than a standalone copy of the player's CSS.
 const enabled = Boolean(process.env.ANDROID_CDP_URL && process.env.ANDROID_SERIAL?.startsWith('emulator-'))

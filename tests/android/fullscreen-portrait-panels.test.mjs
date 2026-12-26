@@ -5,8 +5,6 @@ import { expect } from '@playwright/test'
 import { blockAppNetwork, connectAndroidApp } from '../helpers/android-webview.mjs'
 import { demoAudio, leaveWatchFixture, openWatchFixture, replaceWatchVideo } from '../helpers/android-watch.mjs'
 
-// Run against a current debug APK on a locked emulator with its WebView
-// socket forwarded to ANDROID_CDP_URL.
 test('offline audio fullscreen queue uses a draggable portrait bottom panel', {
   skip: !process.env.ANDROID_CDP_URL,
 }, async () => {

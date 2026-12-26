@@ -10,6 +10,7 @@ import {
   releaseCrossTabMiniPlayerOwnership,
   withdrawCrossTabMiniPlayer,
 } from '../../../helpers/crossTabMiniPlayer'
+import { createFrameWrite } from '../../../helpers/frameWrite'
 import { isReducedMotionEnabled } from '../../../helpers/reducedMotion'
 import { lightHaptic } from '../../../helpers/mobileHaptics.js'
 import { holdPageGesture } from '../../../helpers/pageGestures'
@@ -275,8 +276,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
   // Drags and resizes of the mini player hold off page work.
   /** @type {(() => void) | null} */
   let releaseScrollMiniPageGesture = null
-  /** @type {number | null} */
-  let scrollMiniDragFrame = null
+  const scrollMiniDragWrite = createFrameWrite()
   let scrollMiniDragAspectRatioChanged = false
   let scrollMiniPlayerRestoreRect = null
   // The first click of a double-click on the video can reveal controls under
@@ -661,7 +661,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     androidPipLayoutRestored = false
     if (!event.active) return
     cancelScrollMiniPlayerLayoutAnimation()
-    cancelScheduledScrollMiniPlayerUpdate()
+    scheduledUpdate.cancel()
     cancelScrollMiniPlayerBounce()
     cancelScrollMiniPlayerDrag()
   }
@@ -1150,7 +1150,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     }
   }
 
-  let scheduledUpdateFrame = null
+  const scheduledUpdate = createFrameWrite()
 
   /**
    * Updates the mini player in the next frame. Media events arrive while the
@@ -1159,20 +1159,12 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
    * in the same frame.
    */
   function scheduleScrollMiniPlayerUpdate() {
-    scheduledUpdateFrame ??= requestAnimationFrame(() => {
-      scheduledUpdateFrame = null
-      updateScrollMiniPlayer()
-    })
-  }
-
-  function cancelScheduledScrollMiniPlayerUpdate() {
-    if (scheduledUpdateFrame !== null) cancelAnimationFrame(scheduledUpdateFrame)
-    scheduledUpdateFrame = null
+    scheduledUpdate.schedule(() => updateScrollMiniPlayer())
   }
 
   /** @param {{ animateActivation?: boolean, animateDeactivation?: boolean }} [options] */
   function updateScrollMiniPlayer({ animateActivation = true, animateDeactivation = true } = {}) {
-    cancelScheduledScrollMiniPlayerUpdate()
+    scheduledUpdate.cancel()
     // The native PiP viewport makes the inline anchor appear offscreen. Keep
     // its existing layout so returning cannot start a dock/restore animation.
     if (isAndroidPipLayoutActive()) return
@@ -1532,7 +1524,6 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
    * insets forced another layout, on every pointer move.
    */
   function renderScrollMiniPlayerMove() {
-    scrollMiniDragFrame = null
     const session = scrollMiniPointerSession
     if (session?.type !== 'drag' || !session.rect || !container.value) return
 
@@ -1565,8 +1556,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
   }
 
   function clearScrollMiniPlayerDragOffset() {
-    if (scrollMiniDragFrame !== null) cancelAnimationFrame(scrollMiniDragFrame)
-    scrollMiniDragFrame = null
+    scrollMiniDragWrite.cancel()
     container.value?.style.removeProperty('translate')
   }
 
@@ -1586,8 +1576,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
     }
   }
 
-  /** @type {number | null} */
-  let scrollMiniResizeFrame = null
+  const scrollMiniResizeWrite = createFrameWrite()
 
   /**
    * Previews the resized player with a transform once per frame, from where
@@ -1595,7 +1584,6 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
    * it re-rendered the whole player and laid it out on every frame.
    */
   function renderScrollMiniPlayerResize() {
-    scrollMiniResizeFrame = null
     const session = scrollMiniPointerSession
     if (session?.type !== 'resize' || !session.rect || !container.value) return
     const { rect, startRect } = session
@@ -1609,8 +1597,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
   }
 
   function clearScrollMiniPlayerResizePreview() {
-    if (scrollMiniResizeFrame !== null) cancelAnimationFrame(scrollMiniResizeFrame)
-    scrollMiniResizeFrame = null
+    scrollMiniResizeWrite.cancel()
     container.value?.removeAttribute('data-scroll-mini-resizing')
     const style = container.value?.style
     if (!style) return
@@ -1637,7 +1624,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
         left: startRect.left + dx,
         top: startRect.top + dy,
       }, aspectRatio, insets)
-      scrollMiniDragFrame ??= requestAnimationFrame(renderScrollMiniPlayerMove)
+      scrollMiniDragWrite.schedule(renderScrollMiniPlayerMove)
       // The handles move with the player, so the video below them stays the same.
       return
     }
@@ -1653,7 +1640,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
         insets,
         scrollMiniVideoAspectRatio.value
       )
-      scrollMiniResizeFrame ??= requestAnimationFrame(renderScrollMiniPlayerResize)
+      scrollMiniResizeWrite.schedule(renderScrollMiniPlayerResize)
     }
   }
 
@@ -1838,7 +1825,7 @@ export function useScrollMiniPlayer({ container, fullWindowEnabled, isFullscreen
 
     cancelScrollMiniPlayerBounce()
     cancelScrollMiniPlayerLayoutAnimation()
-    cancelScheduledScrollMiniPlayerUpdate()
+    scheduledUpdate.cancel()
     cancelScrollMiniPlayerDrag()
 
     endScrollMiniPointerSession()

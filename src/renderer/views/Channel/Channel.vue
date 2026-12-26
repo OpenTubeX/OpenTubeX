@@ -1068,13 +1068,13 @@ onBeforeUnmount(() => {
   abortChannelRequests()
 })
 
+/** The pasted link that opened this channel, whose search history entry waits for the channel name. */
+let resolvedChannelUrl = null
+
 /**
  * @param {string} url
  * @param {string|undefined} tab
  */
-/** The pasted link that opened this channel, whose search history entry waits for the channel name. */
-let resolvedChannelUrl = null
-
 async function resolveChannelUrl(url, tab = undefined) {
   const expectedRouteGeneration = channelRouteGeneration
   let id = await resolveChannelId(url, { preference: backendPreference.value, fallback: backendFallback.value })

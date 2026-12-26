@@ -14,6 +14,7 @@
     @vue:mounted="checkCachedImage"
     @vue:updated="checkCachedImage"
   >
+  <!-- eslint-disable vue/no-restricted-static-attribute -- the forwarded attributes can hold the image's label -->
   <FtIcon
     v-if="!isShown && fallbackIcon"
     v-bind="forwardedAttrs"
@@ -22,6 +23,7 @@
     :icon="fallbackIcon"
     aria-hidden="true"
   />
+  <!-- eslint-enable vue/no-restricted-static-attribute -->
   <span
     v-else-if="!isShown && isLoading"
     v-bind="forwardedAttrs"

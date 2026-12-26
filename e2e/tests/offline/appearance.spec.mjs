@@ -1054,8 +1054,7 @@ test.describe('tab layout shortcut rebound to a printable key', () => {
 test.describe('narrow layout top padding', () => {
   test('page content clears the fixed top nav and tab bar', async ({ app, page }) => {
     // On mobile widths the top nav is fixed and taller when a tab bar is
-    // present; the page content must keep a gap below it instead of tucking
-    // underneath (previously the content sat flush against the nav).
+    // present; the page content must keep a gap below it.
     await setWindowSize(app, page, { width: 560 })
     const routerView = page.locator('.app > .routerView').first()
     await expect.poll(async () => {
