@@ -7,7 +7,7 @@
     :src="imageUrl || undefined"
     :alt="$attrs.alt ?? ''"
     decoding="async"
-    :style="hasLoaded ? undefined : HIDDEN_IMAGE_STYLE"
+    :style="isShown ? undefined : HIDDEN_IMAGE_STYLE"
     :class="{ downloadedContent: showsDownload }"
     @error="retryImageLoad"
     @load="handleImageLoad"
@@ -15,7 +15,7 @@
     @vue:updated="checkCachedImage"
   >
   <FtIcon
-    v-if="!hasLoaded && fallbackIcon"
+    v-if="!isShown && fallbackIcon"
     v-bind="forwardedAttrs"
     class="retryImagePlaceholder"
     :class="{ 'ft-shimmer retryImageSkeleton': isLoading && useSkeleton, retryImageAvatar: isLoading && isAvatar }"
@@ -23,7 +23,7 @@
     aria-hidden="true"
   />
   <span
-    v-else-if="!hasLoaded && isLoading"
+    v-else-if="!isShown && isLoading"
     v-bind="forwardedAttrs"
     class="retryImagePlaceholder retryImageShimmer ft-shimmer"
     aria-hidden="true"
@@ -37,7 +37,7 @@
     />
   </span>
   <img
-    v-else-if="!hasLoaded"
+    v-else-if="!isShown"
     v-bind="forwardedAttrs"
     class="retryImagePlaceholder"
     :src="thumbnailPlaceholder"
@@ -95,6 +95,15 @@ const props = defineProps({
   shimmer: {
     type: Boolean,
     default: true
+  },
+  /**
+   * What the image belongs to. A loaded image stays until the next one of the
+   * same subject has loaded or failed. Without a subject, a new source hides it
+   * at once, as a reused list row must not show the image of another item.
+   */
+  subject: {
+    type: String,
+    default: null
   }
 })
 
@@ -111,6 +120,9 @@ const imageSizes = computed(() => props.sizes ?? providedSizes?.value ?? null)
 const srcset = computed(() => imageSizes.value ? getVideoThumbnailSrcset(imageUrl.value) : null)
 const hasLoaded = ref(false)
 const hasFailed = ref(false)
+// Browsers paint an element's previous image until its next one has loaded.
+const keepsPreviousImage = ref(false)
+const isShown = computed(() => hasLoaded.value || (keepsPreviousImage.value && !hasFailed.value))
 const isLoading = computed(() => !hasLoaded.value && !hasFailed.value && !!preferredSource.value && preferredSource.value !== thumbnailPlaceholder)
 const fallbackIconName = computed(() => Array.isArray(props.fallbackIcon) ? props.fallbackIcon[1] : props.fallbackIcon)
 const isAvatar = computed(() => fallbackIconName.value === 'circle-user')
@@ -127,10 +139,13 @@ let skeletonTimeoutId
 let stopObservingVisibility
 let imageIsVisible = false
 let sourceVersion = 0
+/** The subject the current source was set for. The next source can follow a change of subject later. */
+let currentSubject = null
 
 watch(preferredSource, async (src, _previousSource, onCleanup) => {
   let cancelled = false
   onCleanup(() => { cancelled = true })
+  const subject = props.subject
   // Keep a loaded remote image visible while decoding its embedded cached
   // copy. Once decoded, the element hook can reveal it before the next paint.
   if (hasLoaded.value && src.startsWith('data:') && /^https?:/.test(currentSource)) {
@@ -143,7 +158,10 @@ watch(preferredSource, async (src, _previousSource, onCleanup) => {
     }
     if (cancelled) return
   }
+  const keepsImage = isShown.value && Boolean(src) && subject !== null && subject === currentSubject
+  currentSubject = subject
   resetSource(src)
+  keepsPreviousImage.value = keepsImage
 }, { immediate: true })
 // Element hooks run after patching, before paint, without a separate watcher.
 function checkCachedImage({ el: image }) {

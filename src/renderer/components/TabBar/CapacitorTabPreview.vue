@@ -24,6 +24,7 @@
       v-if="!pagePreview && avatarUrl && failedAvatarUrl !== avatarUrl && (!thumbnailUrl || failedThumbnailUrl === thumbnailUrl)"
       :fallback-icon="getTabPageIcon(tab) || ['fas', 'display']"
       :src="avatarUrl"
+      :subject="getTabAvatarSubject(tab)"
       class="capacitorPhoneTabAvatar capacitorTabPreviewAvatar"
       loading="lazy"
       draggable="false"
@@ -46,7 +47,7 @@
 import { FtIcon } from '@opentubex/icons'
 import { computed, ref } from 'vue'
 import store from '../../store/index'
-import { getTabAvatarUrl, getTabPageIcon, getTabVideoThumbnailUrl } from '../../tabs/tabPreview'
+import { getTabAvatarSubject, getTabAvatarUrl, getTabPageIcon, getTabVideoThumbnailUrl } from '../../tabs/tabPreview'
 import { getCapacitorTabPreview } from '../../tabs/capacitorTabPreviews'
 import FtRetryImage from '../FtRetryImage.vue'
 

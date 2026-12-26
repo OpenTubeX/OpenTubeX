@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
+import { expectImagesLoaded, fulfillVisualFixture } from '../../helpers/visual-fixtures.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 import { expectTabStripSettled } from '../../helpers/tabs.mjs'
 
@@ -614,59 +614,60 @@ test.describe('tab bar', () => {
 
   test('keeps a cached watch avatar visible while loading', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
-    await page.route(/^https:\/\/yt3\.(?:ggpht|googleusercontent)\.com\//, route => fulfillVisualFixture(route, 'avatar'))
-    const videoId = 'jNQXAC9IVRw'
-    await page.evaluate(({ videoId }) => {
+    const { promise: pageAvatarReleased, resolve: releasePageAvatar } = Promise.withResolvers()
+    const { promise: pageAvatarRequested, resolve: pageAvatarStarted } = Promise.withResolvers()
+    await page.route(/^https:\/\/yt3\.(?:ggpht|googleusercontent)\.com\//, async route => {
+      pageAvatarStarted()
+      await pageAvatarReleased
+      await fulfillVisualFixture(route, 'avatar')
+    })
+    await page.evaluate(() => {
       const store = window.$store
       // Keep autoplay from replacing the avatar with the playback icon.
       store.commit('setAutoplayVideos', false)
       store.commit('setVideoAvatar', {
-        videoId,
+        videoId: 'jNQXAC9IVRw',
         avatar: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
       })
+    })
 
-      window.__watchTabIconStates = []
-      const recordIconStates = () => {
-        for (const tab of document.querySelectorAll('.tab')) {
-          window.__watchTabIconStates.push({
-            id: tab.dataset.tabId,
-            loading: tab.querySelector('.tabLoadingLine') != null,
-            avatar: tab.querySelector('.tabAvatar')?.checkVisibility({ visibilityProperty: true }) === true
-          })
-        }
+    const watchTab = await page.evaluate(() => {
+      window.__tabIconFrames = []
+      const knownTabs = Array.from(document.querySelectorAll('.tabsContainer .tab'), tab => tab.dataset.tabId)
+      // The task after a frame's callbacks sees what that frame painted.
+      const { port1, port2 } = new MessageChannel()
+      port1.onmessage = () => {
+        const tab = Array.from(document.querySelectorAll('.tabsContainer .tab')).find(tab => !knownTabs.includes(tab.dataset.tabId))
+        if (!tab) return
+        window.__tabIconFrames.push({
+          loading: tab.querySelector('.tabLoadingLine') != null,
+          // Hidden while a placeholder stands in for it
+          avatar: tab.querySelector('img.tabAvatar')?.checkVisibility({ visibilityProperty: true }) === true
+        })
       }
-      new MutationObserver(recordIconStates).observe(
-        document.querySelector('.tabsContainer'),
-        { childList: true, attributes: true, attributeFilter: ['style'], subtree: true }
-      )
-    }, { videoId })
-
-    const watchTab = await page.evaluate(({ videoId }) => {
-      return window.ftElectron.tabs.create({
-        route: `/watch/${videoId}`,
-        title: 'Cached video',
-        makeActive: true
+      requestAnimationFrame(function recordFrame() {
+        port2.postMessage(null)
+        requestAnimationFrame(recordFrame)
       })
-    }, { videoId })
+      return window.ftElectron.tabs.create({ route: '/watch/jNQXAC9IVRw', title: 'Cached video', makeActive: true })
+    })
 
     const tab = page.locator(`.tab[data-tab-id="${watchTab.id}"]`)
-    await expect(tab.locator('.tabLoadingLine')).toBeVisible()
     // A cold watch page parses the player script before it finishes loading,
     // which takes longer than the default timeout on a busy machine.
+    await pageAvatarRequested
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    releasePageAvatar()
+    // The tab also stops loading for a moment before the page starts to load.
+    await expect(tab).toContainText('Me at the zoo', { timeout: 30_000 })
     await expect(tab.locator('.tabLoadingLine')).toHaveCount(0, { timeout: 30_000 })
-    await expect.poll(() => page.evaluate(tabId => (
-      window.__watchTabIconStates.some(state => state.id === tabId && !state.loading && state.avatar)
-    ), watchTab.id)).toBe(true)
+    await expect(tab.locator('img.tabAvatar')).toHaveAttribute('src', /^https:\/\/yt3\./)
+    await expectImagesLoaded(tab.locator('img.tabAvatar'))
 
-    const states = await page.evaluate(
-      tabId => window.__watchTabIconStates.filter(state => state.id === tabId),
-      watchTab.id
-    )
-    const lastLoadingIndex = states.findLastIndex(state => state.loading)
-
-    expect(lastLoadingIndex).toBeGreaterThanOrEqual(0)
-    expect(states.some(state => state.loading && state.avatar)).toBe(true)
-    expect(states.slice(lastLoadingIndex + 1).some(state => state.avatar)).toBe(true)
+    const frames = await page.evaluate(() => window.__tabIconFrames)
+    const shownFrames = frames.slice(frames.findIndex(frame => frame.avatar))
+    expect(shownFrames.some(frame => frame.loading && frame.avatar)).toBe(true)
+    expect(shownFrames.filter(frame => !frame.avatar)).toEqual([])
   })
 
   test('Ctrl+T opens and Ctrl+W closes a tab', async ({ page }) => {

@@ -4,6 +4,7 @@ import { getExternalMediaPlatformIcon, getExternalMediaUrl } from './tabPageIcon
 import { getCapacitorTabAvatar } from './capacitorTabAvatars.js'
 import { getKnownTabAvatarUrl } from './openedTabAvatars.js'
 import { getVideoThumbnailUrl } from '../helpers/utils'
+import { getTabAvatarPath } from '../../tabAvatarRoute.js'
 
 export { getTabPageIcon } from './tabPageIcon'
 
@@ -50,6 +51,15 @@ export function getTabAvatarUrl(tab) {
   }
 
   return null
+}
+
+/**
+ * The tab and page an avatar belongs to, the `subject` of its FtRetryImage.
+ * @param {{ id?: string, route?: { path?: string, fullPath?: string } }} tab
+ * @returns {string}
+ */
+export function getTabAvatarSubject({ id, route }) {
+  return `${id}:${route?.path === '/external-media' ? route.fullPath : getTabAvatarPath(route?.path)}`
 }
 
 /**
