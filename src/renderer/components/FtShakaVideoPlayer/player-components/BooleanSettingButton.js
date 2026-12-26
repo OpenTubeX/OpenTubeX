@@ -1,9 +1,7 @@
 import shaka from 'shaka-player'
-import { h, render, watch } from 'vue'
-import { Icon } from '@iconify/vue/offline'
-import { currentIconPack } from '../../../icons/iconPackState'
-import { resolveIconifyId } from '../../../icons/resolveIconifyId'
+import { watch } from 'vue'
 import { setPressed } from '../../../helpers/player/toggleState'
+import { drawMappedIcon } from './mappedIcon'
 import { appendMenuSwitch } from './menuSwitch'
 
 /**
@@ -44,12 +42,10 @@ export class BooleanSettingButton extends shaka.ui.Element {
     this.icon_.getSvgElement().setAttribute('aria-hidden', 'true')
 
     /** @private */
-    this.stopIconWatch_ = mappedIcon && watch(() => [currentIconPack.value, value.value], () => {
-      const svg = this.icon_.getSvgElement()
-      svg.setAttribute('viewBox', '0 0 24 24')
-      const iconName = activeMappedIcon && value.value ? activeMappedIcon : mappedIcon
-      render(h(Icon, { icon: resolveIconifyId(iconName), width: 24, height: 24 }), svg)
-    }, { immediate: true })
+    this.stopIconWatch_ = mappedIcon && drawMappedIcon(
+      this.icon_.getSvgElement(),
+      () => activeMappedIcon && value.value ? activeMappedIcon : mappedIcon
+    )
 
     const label = document.createElement('label')
     label.classList.add(
@@ -102,10 +98,7 @@ export class BooleanSettingButton extends shaka.ui.Element {
 
   release() {
     this.stopValueWatch_()
-    if (this.stopIconWatch_) {
-      this.stopIconWatch_()
-      render(null, this.icon_.getSvgElement())
-    }
+    this.stopIconWatch_?.()
     this.menuSwitch_.release()
     super.release()
   }

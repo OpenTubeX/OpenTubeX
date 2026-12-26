@@ -1,9 +1,7 @@
 import shaka from 'shaka-player'
-import { h, render, watch } from 'vue'
-import { Icon } from '@iconify/vue/offline'
+import { watch } from 'vue'
 
-import { currentIconPack } from '../../../icons/iconPackState'
-import { resolveIconifyId } from '../../../icons/resolveIconifyId'
+import { drawMappedIcon } from './mappedIcon'
 import { addSliderMenu, choosePreset, fillSlider } from './sliderMenu'
 
 /**
@@ -33,11 +31,7 @@ export class LevelSelection extends shaka.ui.SettingsMenu {
     super(parent, controls, icon)
 
     /** @private Follows the selected icon pack */
-    this.stopIconWatch_ = mappedIcon && watch(currentIconPack, () => {
-      const svg = this.icon.getSvgElement()
-      svg.setAttribute('viewBox', '0 0 24 24')
-      render(h(Icon, { icon: resolveIconifyId(mappedIcon), width: 24, height: 24 }), svg)
-    }, { immediate: true })
+    this.stopIconWatch_ = mappedIcon && drawMappedIcon(this.icon.getSvgElement(), () => mappedIcon)
 
     this.button.classList.add(`${className}-button`, 'shaka-tooltip-status')
     this.menu.classList.add(`${className}-menu`)
@@ -107,10 +101,7 @@ export class LevelSelection extends shaka.ui.SettingsMenu {
 
   release() {
     this.stopValueWatch_()
-    if (this.stopIconWatch_) {
-      this.stopIconWatch_()
-      render(null, this.icon.getSvgElement())
-    }
+    this.stopIconWatch_?.()
     this.slider_.release()
     super.release()
   }
