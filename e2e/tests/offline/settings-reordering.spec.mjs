@@ -192,9 +192,10 @@ for (const cancellation of ['pointercancel', 'blur']) {
     const ids = () => rows.evaluateAll(elements => elements.map(element => element.dataset.navigationItemId))
     const original = await ids()
     const handle = rows.first().locator('.dragHandle')
-    await handle.evaluate(element => element.addEventListener('pointerdown', event => {
+    // The list stops the event on its way to the handle.
+    await handle.evaluate(element => window.addEventListener('pointerdown', event => {
       element.dataset.testPointerId = event.pointerId
-    }, { once: true }))
+    }, { once: true, capture: true }))
     const source = await visibleBox(handle)
     const target = await visibleBox(rows.nth(1))
     await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2)
@@ -209,12 +210,31 @@ for (const cancellation of ['pointercancel', 'blur']) {
         element.dispatchEvent(new PointerEvent('pointercancel', { pointerId, bubbles: true }))
       })
     }
-    await page.mouse.up()
-    await expect.poll(ids).toEqual(original)
     await expect(page.locator('.selectedAction.reorderDragged')).toHaveCount(0)
+    await page.mouse.up()
+    expect(await ids()).toEqual(original)
     await expect.poll(() => rows.evaluateAll(elements => elements.every(element => getComputedStyle(element).translate === 'none'))).toBe(true)
   })
 }
+
+test('cancels a navigation drop when another row disappears while it settles', async ({ page }) => {
+  await openInterfaceCustomizer(page, 'navigation')
+  const rows = page.locator('.selectedAction')
+  const ids = () => rows.evaluateAll(elements => elements.map(element => element.dataset.navigationItemId))
+  const original = await ids()
+  const removed = rows.nth(1)
+  await page.addStyleTag({ content: '.selectedAction { transition-duration: 2s !important }' })
+  const source = await visibleBox(rows.first().locator('.dragHandle'))
+  const target = await visibleBox(rows.nth(2))
+  await page.mouse.move(source.x + source.width / 2, source.y + source.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(source.x + source.width / 2, target.y + target.height / 2 + 8, { steps: 8 })
+  await page.mouse.up()
+  await expect(rows.first()).toHaveClass(/reorderDropping/)
+  await removed.getByRole('button', { name: /^Remove/ }).evaluate(button => button.click())
+  await expect(page.locator('.selectedAction.reorderDragged')).toHaveCount(0)
+  expect(await ids()).toEqual([original[0], ...original.slice(2)])
+})
 
 test.describe('unequal category heights', () => {
   test.use({ seed: { settings: { quickSettings: ['baseTheme', 'mainColor', 'uiScale', 'defaultQuality'] } } })
