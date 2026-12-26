@@ -127,7 +127,7 @@
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed } from 'vue'
+import { computed, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 
@@ -225,7 +225,7 @@ const FLICK_WINDOW = 100
 /**
  * Touch and pen swipes dismiss a notification sideways, like the system's do. Vertical
  * movement keeps scrolling the list.
- * @type {{ entry: import('../../../notificationHistory').NotificationHistoryEntry, id: number, x: number, y: number, samples: { time: number, offset: number }[], locked: boolean, width: number } | null}
+ * @type {{ entry: import('../../../notificationHistory').NotificationHistoryEntry, id: number, x: number, y: number, samples: { time: number, offset: number }[], locked: boolean, held: boolean, width: number } | null}
  */
 let swipe = null
 /**
@@ -260,7 +260,7 @@ function startSwipe(entry, event) {
   // entry was removed elsewhere during it.
   // Some Android input reports no pointer type, so only the mouse is left out.
   if (event.pointerType === 'mouse' || !event.isPrimary) return
-  swipe = { entry, id: event.pointerId, x: event.clientX, y: event.clientY, samples: [{ time: event.timeStamp, offset: 0 }], locked: false, width: 0 }
+  swipe = { entry, id: event.pointerId, x: event.clientX, y: event.clientY, samples: [{ time: event.timeStamp, offset: 0 }], locked: false, held: false, width: 0 }
 }
 
 /** @param {PointerEvent} event */
@@ -269,8 +269,7 @@ function moveSwipe(event) {
   const row = /** @type {HTMLElement} */ (event.currentTarget)
   const offset = event.clientX - swipe.x
   if (!swipe.locked) {
-    // The finger still rests on an entry whose menu its hold opened.
-    if (store.getters.isAnyPromptOpen) return
+    if (swipe.held) return
     const vertical = Math.abs(event.clientY - swipe.y)
     if (vertical > 10 && vertical >= Math.abs(offset)) {
       swipe = null
@@ -288,6 +287,14 @@ function moveSwipe(event) {
   const { width } = swipe
   swipeWrite.schedule(() => placeSwipedRow(row, offset, width))
 }
+
+/** A held finger opens the entry's menu, so its later movement is no swipe. */
+function holdSwipe() {
+  if (swipe && !swipe.locked && opensTab(swipe.entry)) swipe.held = true
+}
+// The app stops the event in the document's capture phase, before it reaches the row.
+window.addEventListener('contextmenu', holdSwipe, true)
+onBeforeUnmount(() => window.removeEventListener('contextmenu', holdSwipe, true))
 
 /** @param {PointerEvent} event */
 function finishSwipe(event) {

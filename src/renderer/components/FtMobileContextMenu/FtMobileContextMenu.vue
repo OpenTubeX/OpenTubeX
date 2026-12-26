@@ -290,6 +290,7 @@ const mobileContextMenuTitle = computed(() => mobileContextMenuStack.value.at(-1
 let mobileContextTrigger = null
 // Sheets opened from a fullscreen dock take its dark glass, see themes.css.
 const mobileContextDockTheme = ref(false)
+/** @type {HTMLElement | null} */
 let mobileContextReturnFocus = null
 /** @type {HTMLElement | null} */
 let mobileContextReturnFocusContainer = null
@@ -414,15 +415,25 @@ function releaseMobileContextSheet() {
   unlockBodyScroll()
   document.removeEventListener('selectstart', preventMobileContextSelection, true)
   mobileLinkActionsLocked = false
-  const trigger = mobileContextReturnFocus?.isConnected ? mobileContextReturnFocus : mobileContextReturnFocusContainer
+  const trigger = mobileContextReturnFocus
+  const container = mobileContextReturnFocusContainer
   mobileContextReturnFocus = null
   mobileContextReturnFocusContainer = null
   // The app stays inert until the prompt is removed. Skip it when an action already moved focus, like into a dialog.
   nextTick(() => {
-    if (trigger instanceof HTMLElement && trigger.isConnected && (!document.activeElement || document.activeElement === document.body)) {
-      trigger.focus({ preventScroll: true })
-    }
+    if (document.activeElement && document.activeElement !== document.body) return
+    const target = trigger && isWithinReach(trigger) ? trigger : container
+    target?.focus({ preventScroll: true })
   })
+}
+
+/**
+ * Entries that are going away stay connected but inert while they animate. A
+ * modal sheet is usable even when the page around it is inert.
+ * @param {HTMLElement} element
+ */
+function isWithinReach(element) {
+  return element.isConnected && !element.closest('[inert], dialog:modal')?.inert
 }
 
 onBeforeUnmount(() => {
@@ -449,8 +460,8 @@ async function openMobileLinkContextMenu(link) {
     import('../../helpers/channel-context-menu'),
     import('../../helpers/enabledPlatforms')
   ])
-  // Navigating, closing, or another menu request while they loaded ends this one.
-  if (request !== mobileLinkContextRequest) return
+  // Navigating, closing, or another menu request while they loaded ends this one, and so does the link going away.
+  if (request !== mobileLinkContextRequest || !isWithinReach(link)) return
   modalSheet.value = getModalSheet(link)
   const video = getVideoLinkDetails(link)
   if (video) {
