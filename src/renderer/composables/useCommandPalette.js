@@ -8,6 +8,7 @@ import { canMarkHistoryEntryAsWatched } from '../helpers/history'
 import { createShownTitleLookup } from '../helpers/original-text'
 import { isLinuxWayland, supportsAutoPictureInPictureMinimize } from '../helpers/platform'
 import { openInExternalPlayer, openInternalPath, showToast } from '../helpers/utils'
+import { routeWithoutQuery } from '../tabs/routes'
 import { tabMediaCoordinator } from '../tabs/TabMediaCoordinator'
 
 /**
@@ -190,12 +191,7 @@ export function useCommandPalette({
 
   function playQueuedVideoFromCommandPalette(location) {
     const currentRoute = usesLogicalTabs ? store.getters.getTabById(presentedTabId.value)?.route : route
-    const withoutTimestamp = fullPath => {
-      const url = new URL(fullPath, 'https://opentubex.invalid')
-      url.searchParams.delete('timestamp')
-      return `${url.pathname}${url.search}${url.hash}`
-    }
-    if (currentRoute && withoutTimestamp(router.resolve(location).fullPath) === withoutTimestamp(currentRoute.fullPath)) {
+    if (currentRoute && routeWithoutQuery(router.resolve(location).fullPath, 'timestamp') === routeWithoutQuery(currentRoute.fullPath, 'timestamp')) {
       // No Watch page loads to take the marker, and the current video was already checked.
       store.commit('setPlayedQueueVideoId', null)
       const mediaTabId = usesLogicalTabs ? presentedTabId.value : 'web'

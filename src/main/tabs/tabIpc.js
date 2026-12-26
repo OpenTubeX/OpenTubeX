@@ -364,10 +364,7 @@ export async function setupTabsIPC(options = {}) {
     const actionableTabIds = action === 'load'
       ? uniqueTabIds.filter(tabId => manager.tabs.get(tabId)?.loadState === 'unloaded')
       : action === 'unload'
-        ? uniqueTabIds.filter(tabId => {
-            const loadState = manager.tabs.get(tabId)?.loadState
-            return loadState !== 'unloaded' && loadState !== 'unloading'
-          })
+        ? uniqueTabIds.filter(tabId => manager.tabs.get(tabId)?.loadState !== 'unloaded')
         : uniqueTabIds
     if (actionableTabIds.length === 0) {
       return { success: true, hasRemainingTabs: manager.tabs.size > 0 }

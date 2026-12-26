@@ -1,6 +1,6 @@
 import { getFixedInternalRouteTitle, getRouteDerivedTitle } from '../../internalRoutes.js'
 import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
-import { cloneRoute, normalizeRoute } from './routes.js'
+import { normalizeHistoryEntry, normalizeRoute } from './routes.js'
 
 const MAX_CLOSED_CAPACITOR_TABS = 10
 
@@ -28,7 +28,7 @@ export function createCapacitorTab(route, title = '', id = window.crypto.randomU
     isLoading: true,
     route: normalizedRoute,
     history: [{
-      route: cloneRoute(normalizedRoute),
+      route: normalizeRoute(normalizedRoute),
       title: resolvedTitle,
       scroll: { left: 0, top: 0 }
     }],
@@ -134,7 +134,7 @@ export function loadCapacitorTab(session, tabId) {
  */
 export function unloadCapacitorTab(session, tabId, automatically = false) {
   return updateCapacitorTabRuntime(session, tabId, tab => {
-    if (tab.loadState === 'unloaded' || tab.loadState === 'unloading') return tab
+    if (tab.loadState === 'unloaded') return tab
 
     return {
       ...tab,
@@ -171,6 +171,9 @@ export function completeCapacitorTabMount(session, tabId, mountRevision, succeed
   })
 }
 
+/**
+ * Closes a tab. The caller selects another one first when it closes the active tab.
+ */
 export function closeCapacitorTab(session, tabId, fallbackRoute) {
   const closedIndex = session.tabs.findIndex(tab => tab.id === tabId)
   if (closedIndex === -1) return session
@@ -196,17 +199,8 @@ export function closeCapacitorTab(session, tabId, fallbackRoute) {
         ...(session.closedTabs ?? []),
         normalizePersistedTab(session.tabs[closedIndex])
       ].slice(-MAX_CLOSED_CAPACITOR_TABS)
-  const activeTabId = session.activeTabId === tabId
-    ? tabs[Math.min(closedIndex, tabs.length - 1)].id
-    : session.activeTabId
 
-  return {
-    ...session,
-    tabs,
-    closedTabs,
-    activeTabId,
-    selectionRevision: session.selectionRevision + Number(activeTabId !== session.activeTabId)
-  }
+  return { ...session, tabs, closedTabs }
 }
 
 /**
@@ -293,23 +287,14 @@ export function toRuntimeTabState(session, presentedTabId = session.activeTabId)
       // Raised where the app opens another page in the tab, such as a synced one
       syncedNavigationRevision: tab.syncedNavigationRevision ?? 0,
       isActive: tab.id === session.activeTabId,
-      isActivatable: tab.loadState !== 'unloading',
+      isActivatable: true,
       isUnloaded: tab.loadState === 'unloaded',
       isLoading: tab.isLoading === true || tab.loadState === 'mounting',
       isPlaying: tab.isPlaying === true,
-      isPinned: tab.isPinned,
       preloadInBackground: tab.loadState === 'mounting' && tab.id !== session.activeTabId
     })),
     groups: [],
-    closedTabs: (session.closedTabs ?? []).slice().reverse().map(tab => ({
-      ...tab,
-      route: cloneRoute(tab.route),
-      history: tab.history.map(entry => ({
-        ...entry,
-        route: cloneRoute(entry.route),
-        scroll: { ...entry.scroll }
-      }))
-    })),
+    closedTabs: (session.closedTabs ?? []).slice().reverse(),
     activeTabId: session.activeTabId,
     presentedTabId,
     selectionRevision: session.selectionRevision,
@@ -332,21 +317,13 @@ function normalizePersistedTab(tab, rememberHistory = true) {
     ? tab.title
     : getDefaultTabTitle(route)
   const history = rememberHistory && Array.isArray(tab.history) && tab.history.length > 0
-    ? tab.history.map(entry => ({
-        route: cloneRoute(entry?.route),
-        title: typeof entry?.title === 'string' ? entry.title : entry?.route?.fullPath || '/',
-        titlePending: entry?.titlePending === true,
-        scroll: {
-          left: Number.isFinite(entry?.scroll?.left) ? entry.scroll.left : 0,
-          top: Number.isFinite(entry?.scroll?.top) ? entry.scroll.top : 0
-        }
-      }))
+    ? tab.history.map(normalizeHistoryEntry)
     : createCapacitorTab(route, title, tab.id).history
   const historyIndex = Number.isInteger(tab.historyIndex)
     ? Math.max(0, Math.min(tab.historyIndex, history.length - 1))
     : history.length - 1
 
-  history[historyIndex].route = cloneRoute(route)
+  history[historyIndex].route = normalizeRoute(route)
   history[historyIndex].title = title
 
   return {
@@ -385,7 +362,7 @@ function normalizeRestoredTab(tab, rememberHistory) {
 }
 
 function normalizeLoadState(tab) {
-  if (['loaded', 'mounting', 'unloading', 'unloaded'].includes(tab.loadState)) {
+  if (['loaded', 'mounting', 'unloaded'].includes(tab.loadState)) {
     return tab.loadState
   }
   return tab.isUnloaded === true ? 'unloaded' : 'loaded'

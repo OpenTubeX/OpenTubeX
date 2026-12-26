@@ -1,21 +1,13 @@
 const hooksByTabId = new Map()
 
-function getHooks(tabId) {
-  let hooks = hooksByTabId.get(tabId)
-  if (!hooks) {
-    hooks = new Set()
-    hooksByTabId.set(tabId, hooks)
-  }
-  return hooks
-}
-
 /**
  * Explicit lifecycle hooks for logical tab content. These replace RouterView-only
  * leave hooks for content that remains mounted while its tab is hidden.
  */
 export const tabLifecycleService = {
   register(tabId, hooks) {
-    const tabHooks = getHooks(tabId)
+    const tabHooks = hooksByTabId.get(tabId) ?? new Set()
+    hooksByTabId.set(tabId, tabHooks)
     tabHooks.add(hooks)
 
     return () => {

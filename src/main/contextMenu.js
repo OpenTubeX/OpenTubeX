@@ -338,7 +338,7 @@ export function setupContextMenu(contextMenuOptions, { createWindow, closeTabs, 
           .map(tab => tab.id)
       : []
     const hasSelectedUnloadedTab = contextMenuTabs.some(tab => tab.loadState === 'unloaded')
-    const hasSelectedLoadedTab = contextMenuTabs.some(tab => !['unloaded', 'unloading'].includes(tab.loadState))
+    const hasSelectedLoadedTab = contextMenuTabs.some(tab => tab.loadState !== 'unloaded')
     /**
      * Apply a bulk tab action as one renderer update instead of one per tab.
      * @param {() => void} run
@@ -717,7 +717,7 @@ export function setupContextMenu(contextMenuOptions, { createWindow, closeTabs, 
           }
 
           const tabIds = contextMenuTabs
-            .filter(tab => !['unloaded', 'unloading'].includes(tab.loadState))
+            .filter(tab => tab.loadState !== 'unloaded')
             .map(tab => tab.id)
           if (!await confirmMultipleTabsAction(manager, tabIds.length, 'unload')) return
 

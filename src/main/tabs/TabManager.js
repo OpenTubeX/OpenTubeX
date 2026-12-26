@@ -80,7 +80,7 @@ const TAB_LOADING_SOURCE_MOUNT = 'mount'
 const TAB_LOADING_SOURCE_RENDERER = 'renderer'
 
 /**
- * @typedef {'unloaded' | 'mounting' | 'loaded' | 'unloading'} TabLoadState
+ * @typedef {'unloaded' | 'mounting' | 'loaded'} TabLoadState
  */
 
 /**
@@ -1322,7 +1322,7 @@ export class TabManager {
     const isSelectable = candidateId =>
       !isClosing(candidateId) &&
       this.tabs.get(candidateId)?.isTransferStaged !== true &&
-      (!loadedOnly || !['unloaded', 'unloading'].includes(this.tabs.get(candidateId)?.loadState)) &&
+      (!loadedOnly || this.tabs.get(candidateId)?.loadState !== 'unloaded') &&
       !this._deferredUnloadTabIds.has(candidateId)
 
     const tabCloseFocus = getTabCloseFocus()
@@ -2100,7 +2100,7 @@ export class TabManager {
       this._scheduleSessionSave()
       return true
     }
-    if (!tab || tab.loadState === 'unloaded' || tab.loadState === 'unloading') {
+    if (!tab || tab.loadState === 'unloaded') {
       return false
     }
 

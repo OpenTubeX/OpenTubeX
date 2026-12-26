@@ -51,7 +51,7 @@ import { createTwitchLiveAutoplay } from './twitchLiveAutoplay'
 import { createPlatformLiveNotifier, normalizeLiveConfiguration } from './platformLiveNotifications'
 import { getTwitchLiveAutoplayRoute } from '../twitchFollows'
 import { parseTwitchChannelLogin } from '../twitchUrls'
-import { isLiveAutoplayTab } from './tabs/tabRoutes'
+import { isLiveAutoplayTab, normalizeRoute } from './tabs/tabRoutes'
 import { discardUnfinishedYtDlpDownloads, getRunningYtDlpDownloadCount, getYtDlpDownloadPaths, refreshYtDlpDownloadQueue, restoreYtDlpDownloadQueue, resumeYtDlpDownloads, shutdownYtDlpDownloads } from './ytDlpDownloads'
 import { getYtDlpExternalStreamCookieHeader, getYtDlpExternalStreamHeaders, isYtDlpStoryboardUrl } from './ytDlpExternalStreams'
 import { applyYtDlpPlaybackCacheSettings } from './ytDlpPlaybackCache'
@@ -2214,30 +2214,11 @@ function runApp() {
       return
     }
 
-    if (path.charAt(0) !== '/') {
-      path = `/${path}`
-    }
-
-    const searchParams = new URLSearchParams()
-    for (const [key, value] of Object.entries(query ?? {})) {
-      if (Array.isArray(value)) {
-        for (const item of value) {
-          if (item !== null && item !== undefined) {
-            searchParams.append(key, String(item))
-          }
-        }
-      } else if (value !== null && value !== undefined) {
-        searchParams.set(key, String(value))
-      }
-    }
-    const search = searchParams.toString()
-    const windowStartupUrl = `${ROOT_APP_URL}#${path}${search.length > 0 ? `?${search}` : ''}`
-
     // A window opened from an incognito tab starts with an incognito tab. The renderer names the tab a
     // link came from, since another tab may be shown by the time it opens.
     createWindow({
       replaceMainWindow: false,
-      windowStartupUrl,
+      windowStartupUrl: `${ROOT_APP_URL}#${normalizeRoute({ path, query }).fullPath}`,
       windowStartupTitle: typeof title === 'string' && title.trim() !== '' ? title.trim().slice(0, 1000) : null,
       searchQueryText,
       incognito: incognito === true || TabManager.getFromWebContents(event.sender)?.isPresentingIncognito() === true
