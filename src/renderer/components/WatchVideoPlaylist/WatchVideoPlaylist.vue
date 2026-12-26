@@ -893,13 +893,8 @@ watch(() => props.playlistId, () => {
 
   if (cachedPlaylist?.id === props.playlistId) {
     loadCachedPlaylistInformation(cachedPlaylist)
-  } else if (selectedUserPlaylist.value != null) {
-    parseUserPlaylist(selectedUserPlaylist.value)
-    if (shuffleEnabled.value) shuffleUserPlaylistItems()
-  } else if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
-    getPlaylistInformationInvidious()
   } else {
-    getPlaylistInformationLocal()
+    loadPlaylistInformation()
   }
 })
 
@@ -967,8 +962,12 @@ function getPlaylistInfoWithDelay() {
 
   getPlaylistInfoRun = true
 
+  if (selectedUserPlaylist.value != null) applyPlaylistSession()
+  loadPlaylistInformation()
+}
+
+function loadPlaylistInformation() {
   if (selectedUserPlaylist.value != null) {
-    applyPlaylistSession()
     parseUserPlaylist(selectedUserPlaylist.value)
     if (shuffleEnabled.value) shuffleUserPlaylistItems()
   } else if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
@@ -1508,6 +1507,19 @@ function loadCachedPlaylistInformation(cachedPlaylist) {
   return continueLoadingPlaylistPages()
 }
 
+/**
+ * Shows the first page right away; later pages load as playback approaches them.
+ * @param {object[]} videos
+ */
+function showFirstPlaylistPage(videos) {
+  if (isPlaylistSortOrder(props.playlistSortOrder)) {
+    remotePlaylistSortOrder.value = props.playlistSortOrder
+  }
+  playlistItems.value = showFirstRemotePlaylistVideos(videos)
+  if (shuffleEnabled.value) shufflePlaylistItems()
+  isLoading.value = false
+}
+
 async function getPlaylistInformationLocal() {
   const playlistId = props.playlistId
   const generation = playlistLoadGeneration
@@ -1524,14 +1536,7 @@ async function getPlaylistInformationLocal() {
 
     setPlaylistPageLoader(playlist.has_continuation ? localPlaylistPageLoader(playlist, undefined, playlist.items.length) : null, t('Local API Error (Click to copy)'))
 
-    // Show the first page right away; later pages load as playback approaches them.
-    if (isPlaylistSortOrder(props.playlistSortOrder)) {
-      remotePlaylistSortOrder.value = props.playlistSortOrder
-    }
-    const firstPageVideos = parseInRequestLanguage(playlist, () => parseVisibleLocalPlaylistVideos(playlist.items, 0))
-    playlistItems.value = showFirstRemotePlaylistVideos(firstPageVideos)
-    if (shuffleEnabled.value) shufflePlaylistItems()
-    isLoading.value = false
+    showFirstPlaylistPage(parseInRequestLanguage(playlist, () => parseVisibleLocalPlaylistVideos(playlist.items, 0)))
   } catch (err) {
     if (generation !== playlistLoadGeneration) return
     console.error(err)
@@ -1571,14 +1576,7 @@ async function getPlaylistInformationInvidious() {
       getInvidiousApiErrorMessage(backendPreference.value)
     )
 
-    // Show the first page right away; later pages load as playback approaches them.
-    if (isPlaylistSortOrder(props.playlistSortOrder)) {
-      remotePlaylistSortOrder.value = props.playlistSortOrder
-    }
-    const firstPageVideos = filterVisiblePlaylistVideos(result.videos)
-    playlistItems.value = showFirstRemotePlaylistVideos(firstPageVideos)
-    if (shuffleEnabled.value) shufflePlaylistItems()
-    isLoading.value = false
+    showFirstPlaylistPage(filterVisiblePlaylistVideos(result.videos))
   } catch (err) {
     if (generation !== playlistLoadGeneration) return
     console.error(err)
