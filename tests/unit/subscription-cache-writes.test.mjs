@@ -46,7 +46,7 @@ for (const [tab, field, cacheKey, update, mark] of [
       await db.subscriptionCache.updateAsync({ _id: 'channel' }, {
         _id: 'channel', [field]: malformed, [`${field}Timestamp`]: new Date(1000),
       }, { upsert: true })
-      await Cache.markEntriesAsSeen('channel', tab, [{ [idKey]: 'displayed', isNewInSubscriptionFeed: false }])
+      await Cache.markEntriesAsSeenMany([{ channelId: 'channel', tab, entries: [{ [idKey]: 'displayed', isNewInSubscriptionFeed: false }] }])
       const saved = (await Cache.find())[0]
       assert.deepEqual(saved[field], [])
       assert.equal(new Date(saved[`${field}Timestamp`]).getTime(), 1000)
@@ -146,8 +146,8 @@ test('duplicate and absent seen marks do not rewrite the persisted feed', async 
   // Seen marks write the changed documents through replaceManyAsync
   const replaceMany = db.subscriptionCache.replaceManyAsync.bind(db.subscriptionCache)
   db.subscriptionCache.replaceManyAsync = (docs, ...args) => { writes += docs.length; return replaceMany(docs, ...args) }
-  await Cache.markEntriesAsSeen('channel', 'videos', [entry])
-  await Cache.markEntriesAsSeen('channel', 'videos', [{ ...entry, videoId: 'absent' }])
+  await Cache.markEntriesAsSeenMany([{ channelId: 'channel', tab: 'videos', entries: [entry] }])
+  await Cache.markEntriesAsSeenMany([{ channelId: 'channel', tab: 'videos', entries: [{ ...entry, videoId: 'absent' }] }])
   assert.equal(writes, 0)
 })
 
@@ -157,9 +157,9 @@ test('a stale members-only seen action leaves a newly public upload new', async 
   await Cache.updateVideosByChannelId('channel', [privateVideo], new Date(1000))
   const publicVideo = { ...privateVideo, isMembersOnly: false, isNewInSubscriptionFeed: true }
   await Cache.updateVideosByChannelId('channel', [publicVideo], new Date(2000))
-  await Cache.markEntriesAsSeen('channel', 'videos', [privateVideo])
+  await Cache.markEntriesAsSeenMany([{ channelId: 'channel', tab: 'videos', entries: [privateVideo] }])
   assert.equal((await Cache.find())[0].videos[0].isNewInSubscriptionFeed, true)
-  await Cache.markEntriesAsSeen('channel', 'videos', [{ ...publicVideo, isNewInSubscriptionFeed: false }])
+  await Cache.markEntriesAsSeenMany([{ channelId: 'channel', tab: 'videos', entries: [{ ...publicVideo, isNewInSubscriptionFeed: false }] }])
   assert.equal((await Cache.find())[0].videos[0].isNewInSubscriptionFeed, false)
 })
 

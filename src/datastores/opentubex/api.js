@@ -234,9 +234,6 @@ export const playlists = defineDatastoreApi('playlist', {
    * with a save whose broadcast hasn't reached it yet.
    */
   findSourceRead: {},
-  updateSortOrder: {
-    broadcast: ([_id, sortOrder], saved) => saved ? upsert({ _id, sortOrder }) : null,
-  },
   repairMetadata: {
     run: (store, [payload], { broadcast }) => store.repairMetadata(payload, update => {
       broadcast({ event: 'repairMetadata', data: update })
@@ -317,10 +314,6 @@ const SUBSCRIPTION_FEED_CACHE_MUTATIONS = /** @type {Record<string, string>} */ 
 })
 
 export const subscriptionCache = defineDatastoreApi('subscriptionCache', {
-  markEntriesAsSeen: {
-    broadcast: ([channelId, tab, entries]) => ({ event: 'markEntriesAsSeen', data: { channelId, tab, entries } }),
-    reply: nothing,
-  },
   markEntriesAsSeenMany: {
     broadcast: ([marks]) => ({ event: 'markEntriesAsSeenMany', data: marks }),
     reply: nothing,
@@ -345,7 +338,6 @@ export const subscriptionCache = defineDatastoreApi('subscriptionCache', {
     reply: ({ applied }) => applied,
   },
 }, {
-  markEntriesAsSeen: (commit, data) => commit('markSubscriptionEntriesAsSeenInCache', [data]),
   markEntriesAsSeenMany: 'markSubscriptionEntriesAsSeenInCache',
   updateFeeds: (commit, updates) => {
     for (const update of updates) commit(SUBSCRIPTION_FEED_CACHE_MUTATIONS[update.field], update)

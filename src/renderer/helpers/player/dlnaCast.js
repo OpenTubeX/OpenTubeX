@@ -142,10 +142,6 @@ export function createMobileDlnaCast(native, screenWake = castScreenWake, seekOp
       })
     },
 
-    async hasFailed(castId) {
-      return (await cast.relayState(castId)).failed
-    },
-
     /** Whether the relay failed, or was stopped from its notification, in one native call. */
     async relayState(castId) {
       const result = await native.hasFailed({ castId })

@@ -268,7 +268,6 @@ export function setupDatastoreIpc({ datastoreRequests, onSettingUpserted }) {
     if (action === DBActions.GENERAL.FIND) {
       result = await handlers.recommendations.find({ onExpired: () => unsentRecommendationExpiries.add(scopeKey) })
     } else if (action === DBActions.GENERAL.UPSERT) result = await handlers.recommendations.record(data)
-    else if (action === DBActions.GENERAL.DELETE_MULTIPLE) result = await handlers.recommendations.remove(data)
     else if (action === DBActions.GENERAL.DELETE_ALL) result = await handlers.recommendations.reset()
     else throw new Error('Invalid recommendation action')
     // The result carries its own revision. Reads only change what other

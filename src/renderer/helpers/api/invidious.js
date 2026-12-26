@@ -4,7 +4,6 @@ import { checkHistoryRepairResponse } from '../../../historyRepair'
 import { getRelativeTimeFromDate } from '../utils'
 import { isNullOrEmpty } from '../strings'
 import { enrichFallbackInvidiousPublicationDates } from './invidious-channel-videos'
-import { getInvidiousCommentAuthorThumbnail } from './invidious-comments'
 import { filterUnavailableInvidiousPlaylistVideos } from './invidious-playlists'
 import { classifyInvidiousMusicMediaType } from '../player/musicMediaType'
 import { getCompatibleAdaptiveFormats } from '../player/compatibleAdaptiveFormats'
@@ -1011,7 +1010,7 @@ function parseInvidiousCommentData(response) {
       id: comment.commentId,
       authorLink: comment.authorId,
       authorId: comment.authorId,
-      authorThumb: youtubeImageUrlToInvidious(getInvidiousCommentAuthorThumbnail(comment)),
+      authorThumb: youtubeImageUrlToInvidious(comment.authorThumbnail || comment.authorThumbnails?.at(-1)?.url),
       author: comment.author,
       authorVerified: comment.verified === true,
       likes: comment.likeCount,

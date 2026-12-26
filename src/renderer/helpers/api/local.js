@@ -25,8 +25,7 @@ import { disableSearchSpellCorrection, parseSearchCorrection } from '../search-c
 import {
   getCommentTranslationSource,
   requestCommentTranslation,
-  sanitizeCommentTranslationSource,
-  translateTextKeepingLayout
+  sanitizeCommentTranslationSource
 } from '../comment-translations'
 import { parseLocalShortLinkedVideo } from '../player/shorts'
 import { getPaidPromotionDurationMs } from '../player/paidPromotion'
@@ -270,16 +269,6 @@ export async function translateLines(text, targetLanguage) {
   const { translated_content: translatedContent } = response
   if (typeof translatedContent !== 'string') throw new Error('YouTube did not return a translation')
   return translatedContent
-}
-
-/**
- * Translates a description or post, keeping its blank lines and links.
- * @param {string} text
- * @param {string} targetLanguage
- * @returns {Promise<string>} plain text
- */
-export async function translateDescriptionText(text, targetLanguage) {
-  return await translateTextKeepingLayout(text, lines => translateLines(lines, targetLanguage))
 }
 
 export async function getLocalPlaylist(id, signal) {

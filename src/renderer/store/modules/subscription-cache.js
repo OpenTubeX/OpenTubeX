@@ -175,6 +175,8 @@ const state = {
   // (e.g. Shorts titles), so filtered feeds recompute without wrapping every
   // cached entry in a reactive proxy before pagination.
   channelMetadataVersion: 0,
+  // Incremented when seen marks change cached entries in place
+  subscriptionSeenRevision: 0,
   subscriptionFeedRefreshInProgress: false,
   subscriptionFeedRefreshTab: null,
   subscriptionFeedRefreshProgress: 0,
@@ -192,6 +194,7 @@ const getters = {
   getSubscriptionFeedRefreshTab: (state) => state.subscriptionFeedRefreshTab,
   getSubscriptionFeedRefreshProgress: (state) => state.subscriptionFeedRefreshProgress,
   getSubscriptionFeedImportTab: (state) => state.subscriptionFeedImportTab,
+  getSubscriptionSeenRevision: (state) => state.subscriptionSeenRevision,
   getSubscriptionRefreshTimestamps: (state) => state.subscriptionRefreshTimestamps,
 
   getVideoCache: (state, getters) => applySubscriptionSeenVideosToCache(state.videoCache, getters.getSubscriptionSeenVideos, getters.getActiveDataScope),
@@ -1002,6 +1005,7 @@ const mutations = {
         })
       if (changed) cacheEntry[key] = entries.slice()
     }
+    state.subscriptionSeenRevision++
   },
 
   updateVideoCacheByChannel: (state, payload) => updateUploadsCache(state.videoCache, payload),

@@ -25,9 +25,9 @@ for (const [tab, field, update] of [
         _id: `channel-${index}`, [field]: value, [`${field}Timestamp`]: new Date(1000),
       })), `malformed-seen-${tab}`)
       for (let index = 0; index < malformed.length; index++) {
-        await cache.markEntriesAsSeen(`channel-${index}`, tab, [{
+        await cache.markEntriesAsSeenMany([{ channelId: `channel-${index}`, tab, entries: [{
           [tab === 'posts' ? 'postId' : 'videoId']: 'displayed', isNewInSubscriptionFeed: false,
-        }])
+        }] }])
       }
       return cache.find()
     }, { tab, field })
@@ -49,11 +49,11 @@ for (const [tab, field, update] of [
       await other.find()
       await Promise.all([
         other[update]('channel', fresh, new Date(2000)),
-        cache.markEntriesAsSeen('channel', tab, marks),
+        cache.markEntriesAsSeenMany([{ channelId: 'channel', tab, entries: marks }]),
       ])
       const first = (await cache.find())[0]
       await Promise.all([
-        cache.markEntriesAsSeen('channel', tab, marks),
+        cache.markEntriesAsSeenMany([{ channelId: 'channel', tab, entries: marks }]),
         other[update]('channel', fresh, new Date(3000)),
       ])
       const reopened = (await window.createTestCache(async () => [], name).find())[0]
@@ -64,13 +64,13 @@ for (const [tab, field, update] of [
         return originalPut.apply(this, args)
       }
       try {
-        await cache.markEntriesAsSeen('channel', tab, marks)
-        await cache.markEntriesAsSeen('channel', tab, [{ ...marks[0], [idKey]: 'absent' }])
+        await cache.markEntriesAsSeenMany([{ channelId: 'channel', tab, entries: marks }])
+        await cache.markEntriesAsSeenMany([{ channelId: 'channel', tab, entries: [{ ...marks[0], [idKey]: 'absent' }] }])
       } finally {
         IDBObjectStore.prototype.put = originalPut
       }
       await cache.deleteAll()
-      await cache.markEntriesAsSeen('channel', tab, marks)
+      await cache.markEntriesAsSeenMany([{ channelId: 'channel', tab, entries: marks }])
       return { first, reopened, redundantWrites, cleared: await cache.find() }
     }, { tab, update })
     for (const record of [result.first, result.reopened]) {
