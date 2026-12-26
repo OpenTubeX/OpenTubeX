@@ -996,7 +996,6 @@ async function performCleanup(action) {
     case 'download-records': {
       const ids = finishedDownloads.value.map(download => download.id)
       await requireCleanupSuccess(ytDlp.ytDlpClearDownloads(ids))
-      ids.forEach(id => store.commit('removeYtDlpDownload', id))
       break
     }
     case 'subscription-cache':

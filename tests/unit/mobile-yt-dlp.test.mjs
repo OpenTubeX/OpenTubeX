@@ -4,13 +4,14 @@ import test from 'node:test'
 import { loadModule } from '../helpers/load-module.mjs'
 
 /** The app's yt-dlp bridge on a phone, whose native plugin a test provides */
-async function loadBridge(native, { platform = 'IS_IOS', getters = {}, log = console } = {}) {
+async function loadBridge(native, { platform = 'IS_IOS', getters = {}, log = console, globals = {} } = {}) {
   const { ytDlp } = await loadModule('src/renderer/helpers/ytDlp.js', {
     process: { env: { IS_CAPACITOR: true, [platform]: true } },
     appFetch: async () => { throw new Error('Unexpected request') },
     console: log,
     registerPluginOnce: () => ({ info: async () => ({ ytDlp: { version: 'fixture' } }), ...native }),
     store: { getters },
+    ...globals,
   })
   return ytDlp
 }
@@ -73,6 +74,60 @@ test('iOS reports argument restoration failures and returns the updated native s
     assert.equal(result[3].status, 'cancelled')
     assert.deepEqual(Object.keys(calls[0].resumeArguments), customArgs ? [] : ['2'])
   }
+})
+
+test('retrying or clearing a canceled download waits until its run has stopped', async () => {
+  const downloads = { 1: { status: 'cancelled' }, 2: { status: 'failed' }, 3: { status: 'cancelled' } }
+  const getters = { getEnableDownloads: true, getYtDlpDownloads: downloads, getYtDlpMaxConcurrentDownloads: 3 }
+  const running = new Set([1, 3])
+  const calls = []
+  const ytDlp = await loadBridge({
+    download: async ({ retryDownloadId: id, configuration }) => {
+      calls.push(configuration.concurrency)
+      if (running.has(id)) {
+        // The run stops, and the settings change, before the next attempt
+        running.delete(id)
+        getters.getYtDlpMaxConcurrentDownloads = 1
+        return { error: 'download-active' }
+      }
+      downloads[id] = { status: 'queued' }
+      return { id }
+    },
+    clear: async ({ ids }) => {
+      calls.push([...ids])
+      for (const id of ids) if (!running.has(id)) delete downloads[id]
+      // One is retried while the other one still stops
+      if (running.has(3)) downloads[3] = { status: 'queued' }
+      running.clear()
+      return { ok: true }
+    },
+  }, { getters })
+  const payload = { mode: 'video', videoId: 'abcdefghijk' }
+
+  assert.deepEqual(await ytDlp.ytDlpDownload(payload, 1), { id: 1 })
+  assert.deepEqual(calls.splice(0), [3, 1], 'the retry must use the current settings')
+
+  // A download that runs again is refused at once
+  running.add(1)
+  assert.deepEqual(await ytDlp.ytDlpDownload(payload, 1), { error: 'download-active' })
+  assert.equal(calls.splice(0).length, 1)
+
+  downloads[1] = { status: 'cancelled' }
+  running.add(1)
+  assert.equal(await ytDlp.ytDlpClearDownloads([1, 2, 3]), true)
+  assert.deepEqual(calls, [[1, 2, 3], [1]], 'only the stopping download is cleared again')
+  assert.deepEqual(Object.keys(downloads), ['3'])
+})
+
+test('clearing a download whose run does not stop reports a failure after a while', async () => {
+  const downloads = { 1: { status: 'cancelled' } }
+  let now = 0
+  const ytDlp = await loadBridge({ clear: async () => ({ ok: true }) }, {
+    getters: { getYtDlpDownloads: downloads },
+    globals: { Date: { now: () => { now += 20_000; return now } } },
+  })
+  assert.equal(await ytDlp.ytDlpClearDownloads([1]), false)
+  assert.deepEqual(Object.keys(downloads), ['1'])
 })
 
 test('byte-range probes send a Range header through the iOS proxy and to other CDNs than googlevideo', async () => {
