@@ -10,7 +10,8 @@ import { tabs } from './tabs.js'
  * all systems running the electron app.
  */
 ipcRenderer.on(IpcChannels.NATIVE_THEME_UPDATE, (_, shouldUseDarkColors) => {
-  document.body.dataset.systemTheme = shouldUseDarkColors ? 'dark' : 'light'
+  // While the page has no body yet, its own startup sets the theme later.
+  if (document.body) document.body.dataset.systemTheme = shouldUseDarkColors ? 'dark' : 'light'
 })
 
 // Picture-in-Picture events bubble, so this covers every video. The main
