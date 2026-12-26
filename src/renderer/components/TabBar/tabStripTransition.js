@@ -283,18 +283,16 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
    * Slide the strip items from where they were drawn to their new layout.
    * @param {Map<Element, DOMRect>} before
    * @param {HTMLElement[]} items
-   * @param {(distance: string) => Keyframe[]} keyframes from the distance to
-   * cover to the item's place
    * @param {KeyframeAnimationOptions} timing
    */
-  function slide(before, items, keyframes, timing) {
+  function slide(before, items, timing) {
     for (const [item, after] of measure(items)) {
       const position = before.get(item)
       if (!position) continue
       const x = position.left - after.left
       const y = position.top - after.top
       if (Math.abs(x) < 0.5 && Math.abs(y) < 0.5) continue
-      const animation = applyAnimationSpeed(item.animate(keyframes([x, y]), timing))
+      const animation = applyAnimationSpeed(item.animate([{ translate: `${x}px ${y}px` }, { translate: '0px 0px' }], timing))
       slides.set(item, animation)
       animation.finished.then(() => {
         if (slides.get(item) !== animation) return
@@ -307,12 +305,11 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
 
   /**
    * @param {Element} wrapper
-   * @param {HTMLElement} tab
    * @param {Animation[]} animations
    * @param {() => void} done
    */
-  function track(wrapper, tab, animations, done) {
-    const entry = { tab, animations: animations.map(applyAnimationSpeed), done }
+  function track(wrapper, animations, done) {
+    const entry = { animations: animations.map(applyAnimationSpeed), done }
     running.set(wrapper, entry)
     Promise.all(animations.map(animation => animation.finished)).then(() => {
       if (running.get(wrapper) !== entry) return
@@ -434,7 +431,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
         top: rect.top + previousBefore.top - previousAfter.top
       })
     }
-    slide(before, items, ([x, y]) => [{ translate: `${x}px ${y}px` }, { translate: '0px 0px' }], OPEN_TIMING)
+    slide(before, items, OPEN_TIMING)
 
     const animations = [
       ...lineAnimations,
@@ -445,7 +442,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
       // that are hidden until hover.
       ...Array.from(tab.children, child => child.animate(wipe.fade, { ...OPEN_TIMING, fill: 'backwards' }))
     ]
-    track(wrapper, tab, animations, () => {
+    track(wrapper, animations, () => {
       done()
       onEntered(tab)
     })
@@ -528,7 +525,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     const next = remaining[index]
     const nextBefore = next && before.get(next)
     const nextAfter = next?.getBoundingClientRect()
-    slide(before, remaining, ([x, y]) => [{ translate: `${x}px ${y}px` }, { translate: '0px 0px' }], CLOSE_TIMING)
+    slide(before, remaining, CLOSE_TIMING)
     const [startX = 0, startY = 0] = ghostStyle.translate === 'none' ? [] : ghostStyle.translate.split(' ').map(parseFloat)
     const followX = previousBefore ? previousAfter.left - previousBefore.left : 0
     const followY = previousBefore ? previousAfter.top - previousBefore.top : 0
@@ -691,8 +688,7 @@ export function useTabStripTransition({ isVertical, shouldAnimateEnter, getStrip
     // The strip takes its layout before completing openings, which may scroll
     // to the opened tab.
     const slid = slides.size > 0
-    slides.forEach(animation => animation.cancel())
-    slides.clear()
+    stopSlides()
     for (const [wrapper, entry] of [...running]) {
       running.delete(wrapper)
       entry.animations.forEach(animation => animation.cancel())

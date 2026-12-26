@@ -27,7 +27,7 @@ export async function saveMoveStep(save) {
  * @param {import('vue').ComputedRef<string[]>} options.items
  * @param {string} options.rowSelector
  * @param {string} options.itemIdAttribute
- * @param {(items: string[]) => Promise<boolean>} options.updateItems
+ * @param {(items: string[], movedId: string) => Promise<boolean>} options.updateItems
  * @param {(itemId: string, position: number, total: number) => void} options.announceMoved
  */
 export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, updateItems, announceMoved }) {
@@ -207,7 +207,7 @@ export function useOrderedItemReorder({ items, rowSelector, itemIdAttribute, upd
     if (position !== active.sourceIndex) {
       const reordered = moveItemByVisibleOffset(items.value, active.ids, id, position - active.sourceIndex)
       stopDragging()
-      if (await updateItems(reordered)) announceMoved(id, position, active.ids.length)
+      if (await updateItems(reordered, id)) announceMoved(id, position, active.ids.length)
     } else {
       stopDragging()
     }

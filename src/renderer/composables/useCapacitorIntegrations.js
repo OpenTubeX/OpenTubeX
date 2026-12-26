@@ -402,9 +402,9 @@ export function useCapacitorIntegrations({
     Promise.all([
       import('../tabs/capacitorTabPreviews'),
       import('../tabs/capacitorTabAvatars')
-    ]).then(([{ initializeAppTabPreviews }, { initializeCapacitorTabAvatars }]) => {
+    ]).then(([{ initializeCapacitorTabPreviews }, { initializeCapacitorTabAvatars }]) => {
       if (disposed) return
-      removeCapacitorTabPreviews = initializeAppTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation, getHiddenTabs)
+      removeCapacitorTabPreviews = initializeCapacitorTabPreviews(store, { pageSwipe, organizerSwipeActive, organizerPrewarming }, tabsReady, navigation, getHiddenTabs)
       removeCapacitorTabAvatars = initializeCapacitorTabAvatars(store, tabsReady, getHiddenTabs)
     }).catch(error => console.error('Failed to initialize mobile tab previews', error))
     initializeHapticFeedback(store)
