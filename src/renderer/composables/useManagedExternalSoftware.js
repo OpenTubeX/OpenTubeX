@@ -244,6 +244,14 @@ export function useManagedExternalSoftware({ store, t, showProgressStartToast })
     }
   }
 
+  /**
+   * Android only updates yt-dlp, which app stores do not review.
+   * @param {string} message
+   */
+  const withUpdateSource = message => isCapacitor
+    ? `${message} ${t('Settings.Download Settings.Managed Tools Update Source Notice')}`
+    : message
+
   // The outdated yt-dlp version the user was last told about, with the minimum it
   // missed and its source, so each one is reported once.
   const OUTDATED_YT_DLP_NOTICE_KEY = 'outdatedYtDlpNotice'
@@ -274,7 +282,7 @@ export function useManagedExternalSoftware({ store, t, showProgressStartToast })
     outdatedYtDlpToast = new AbortController()
 
     const message = managed
-      ? t('Settings.External Software Settings.Outdated Managed yt-dlp Template', { version, minimum })
+      ? withUpdateSource(t('Settings.External Software Settings.Outdated Managed yt-dlp Template', { version, minimum }))
       : t('Settings.External Software Settings.Outdated System yt-dlp Template', { version, minimum })
     const target = getSettingsNotificationTarget('external-software')
     showToast({
@@ -363,8 +371,7 @@ export function useManagedExternalSoftware({ store, t, showProgressStartToast })
       tools: availableUpdates.join(' and ')
     })
     showToast({
-      // Android only updates yt-dlp, which app stores do not review.
-      message: isCapacitor ? `${message} ${t('Settings.Download Settings.Managed Tools Update Source Notice')}` : message,
+      message: withUpdateSource(message),
       time: Infinity,
       icon: ['fas', 'download'],
       buttons: [

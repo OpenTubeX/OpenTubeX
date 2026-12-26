@@ -1408,7 +1408,7 @@ Settings:
     Managed Tools Update Started Template: '{tools}-க்கான புதுப்பிப்பு கிடைத்தது. பதிவிறக்கப்படுகிறது…'
     Managed Tools Update Finished Template: '{tools} புதுப்பிப்பு முடிந்தது'
     Managed Tools Update Available Template: '{tools}-க்கான புதுப்பிப்பு கிடைக்கிறது.'
-    Managed Tools Update Source Notice: "OpenTubeX இதை GitHub-இலிருந்து நேரடியாகப் பதிவிறக்குகிறது, எனவே F-Droid மற்றும் பிற செயலி அங்காடிகள் இதைச் சரிபார்ப்பதில்லை."
+    Managed Tools Update Source Notice: "புதுப்பிப்புகள் GitHub-இலிருந்து நேரடியாக வருகின்றன, எனவே F-Droid மற்றும் பிற செயலி அங்காடிகள் அவற்றைச் சரிபார்ப்பதில்லை."
     Update Managed Tools: புதுப்பி
     Managed Tools Download Error Template: 'நிர்வகிக்கப்பட்ட கருவிகளைப் பதிவிறக்க முடியவில்லை: {errors}'
     Download Folder: பதிவிறக்கக் கோப்புறை
@@ -3984,6 +3984,7 @@ Text Translation:
   Unknown Language: "இந்த உரையின் மொழி தெரியவில்லை"
   Already In Language: "இந்தச் செய்தி ஏற்கெனவே {language} மொழியில் உள்ளது"
   Confirm Download: "இந்தச் சாதனத்தில் {source} → {target} மொழிபெயர்க்க {host} இலிருந்து மொழி மாதிரிகள் ({size}) தேவை."
+  Confirm Engine Download: "இந்தச் சாதனத்தில் மொழிபெயர்க்க, ஒரு நிரலான Mozilla-வின் மொழிபெயர்ப்பு இயந்திரமும் மொழி மாதிரிகளும் ({size}) தேவை. அவை {host} இலிருந்து நேரடியாகப் பதிவிறக்கப்படுகின்றன, எனவே F-Droid மற்றும் பிற செயலி அங்காடிகள் அவற்றைச் சரிபார்ப்பதில்லை."
   Browser Not Allowed To Download: "Mozilla தனது மொழி மாதிரிகளைப் பதிவிறக்க Firefox, Safari ஆகியவற்றை மட்டுமே அனுமதிக்கிறது. சாதனத்தில் மொழிபெயர்க்க இவற்றில் ஒன்றில் வலைப் பயன்பாட்டைத் திறக்கவும்."
 Invidious:
   Errors:

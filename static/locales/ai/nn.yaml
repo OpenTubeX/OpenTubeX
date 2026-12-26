@@ -1481,7 +1481,7 @@ Settings:
     Managed Tools Update Started Template: Fann ei oppdatering for {tools}. Lastar ned…
     Managed Tools Update Finished Template: Oppdaterte {tools}
     Managed Tools Update Available Template: Ei oppdatering er tilgjengeleg for {tools}.
-    Managed Tools Update Source Notice: "OpenTubeX lastar ho ned direkte frå GitHub, så F-Droid og andre appbutikkar kontrollerer ho ikkje."
+    Managed Tools Update Source Notice: "Oppdateringar kjem direkte frå GitHub, så F-Droid og andre appbutikkar kontrollerer dei ikkje."
     Update Managed Tools: Oppdater
     Managed Tools Download Error Template: 'Klarte ikkje å laste ned dei forvalta verktøya: {errors}'
     Download Folder: Nedlastingsmappe
@@ -4303,6 +4303,7 @@ Text Translation:
   Unknown Language: "Språket i denne teksten er ukjent"
   Already In Language: "Denne meldinga er allereie på {language}"
   Confirm Download: "Omsetjing frå {source} til {target} på denne eininga treng språkmodellar ({size}) frå {host}."
+  Confirm Engine Download: "Omsetjing på denne eininga treng omsetjingsmotoren til Mozilla, som er eit program, og språkmodellar ({size}). Dei blir lasta ned direkte frå {host}, så F-Droid og andre appbutikkar kontrollerer dei ikkje."
   Browser Not Allowed To Download: "Mozilla lèt berre Firefox og Safari lasta ned språkmodellane sine. Opna nettappen i ein av dei for å omsetja på eininga."
 Invidious:
   Errors:

@@ -1383,7 +1383,7 @@ Settings:
     Managed Tools Update Started Template: Kohteelle {tools} löytyi päivitys. Ladataan…
     Managed Tools Update Finished Template: Kohteen {tools} päivitys valmis
     Managed Tools Update Available Template: Kohteelle {tools} on saatavilla päivitys.
-    Managed Tools Update Source Notice: "OpenTubeX lataa sen suoraan GitHubista, joten F-Droid ja muut sovelluskaupat eivät tarkista sitä."
+    Managed Tools Update Source Notice: "Päivitykset tulevat suoraan GitHubista, joten F-Droid ja muut sovelluskaupat eivät tarkista niitä."
     Update Managed Tools: Päivitä
     Managed Tools Download Error Template: 'Hallittuja työkaluja ei voitu ladata: {errors}'
     Download Folder: Latauskansio
@@ -3930,6 +3930,7 @@ Text Translation:
   Unknown Language: "Tämän tekstin kieli on tuntematon"
   Already In Language: "Tämä viesti on jo kielellä {language}"
   Confirm Download: "Kääntäminen {source} → {target} tällä laitteella vaatii kielimalleja ({size}) osoitteesta {host}."
+  Confirm Engine Download: "Kääntäminen tällä laitteella vaatii Mozillan käännösmoottorin, joka on ohjelma, ja kielimalleja ({size}). Ne ladataan suoraan osoitteesta {host}, joten F-Droid ja muut sovelluskaupat eivät tarkista niitä."
   Browser Not Allowed To Download: "Mozilla sallii kielimalliensa lataamisen vain Firefoxissa ja Safarissa. Avaa verkkosovellus jommassakummassa kääntääksesi laitteella."
 Invidious:
   Errors:

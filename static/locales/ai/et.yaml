@@ -1253,7 +1253,7 @@ Settings:
     Managed Tools Update Started Template: Üksusele {tools} leiti uuendus. Allalaadimine…
     Managed Tools Update Finished Template: '{tools} on uuendatud'
     Managed Tools Update Available Template: Üksusele {tools} on saadaval uuendus.
-    Managed Tools Update Source Notice: "OpenTubeX laadib selle otse GitHubist, seega F-Droid ega teised rakenduspoed seda ei kontrolli."
+    Managed Tools Update Source Notice: "Uuendused tulevad otse GitHubist, seega F-Droid ega teised rakenduspoed neid ei kontrolli."
     Update Managed Tools: Uuenda
     Managed Tools Download Error Template: 'Hallatavaid tööriistu ei õnnestunud alla laadida: {errors}'
     Download Folder: Allalaadimiskaust
@@ -3762,6 +3762,7 @@ Text Translation:
   Unknown Language: "Selle teksti keel on teadmata"
   Already In Language: "See sõnum on juba {language} keeles"
   Confirm Download: "Tõlkimiseks {source} → {target} selles seadmes on vaja keelemudeleid ({size}) aadressilt {host}."
+  Confirm Engine Download: "Selles seadmes tõlkimiseks on vaja Mozilla tõlkemootorit, mis on programm, ja keelemudeleid ({size}). Need laaditakse alla otse aadressilt {host}, seega F-Droid ega teised rakenduspoed neid ei kontrolli."
   Browser Not Allowed To Download: "Mozilla lubab oma keelemudeleid alla laadida ainult Firefoxis ja Safaris. Seadmes tõlkimiseks ava veebirakendus ühes neist."
 Invidious:
   Errors:

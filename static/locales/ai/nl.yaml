@@ -1398,7 +1398,7 @@ Settings:
     Managed Tools Update Started Template: Er is een update voor {tools} gevonden. Downloaden…
     Managed Tools Update Finished Template: Bijwerken van {tools} voltooid
     Managed Tools Update Available Template: Er is een update voor {tools} beschikbaar.
-    Managed Tools Update Source Notice: "OpenTubeX downloadt deze rechtstreeks van GitHub, dus F-Droid en andere appwinkels controleren deze niet."
+    Managed Tools Update Source Notice: "Updates komen rechtstreeks van GitHub, dus F-Droid en andere appwinkels controleren ze niet."
     Update Managed Tools: Bijwerken
     Managed Tools Download Error Template: 'De beheerde hulpprogramma''s kunnen niet worden gedownload: {errors}'
     Download Folder: Downloadmap
@@ -3990,6 +3990,7 @@ Text Translation:
   Unknown Language: "De taal van deze tekst is onbekend"
   Already In Language: "Dit bericht is al in het {language}"
   Confirm Download: "Vertalen van {source} naar {target} op dit apparaat vereist taalmodellen ({size}) van {host}."
+  Confirm Engine Download: "Vertalen op dit apparaat vereist de vertaalengine van Mozilla, die een programma is, en taalmodellen ({size}). Ze worden rechtstreeks van {host} gedownload, dus F-Droid en andere appwinkels controleren ze niet."
   Browser Not Allowed To Download: "Mozilla laat alleen Firefox en Safari zijn taalmodellen downloaden. Open de webapp in een van beide om op het apparaat te vertalen."
 Invidious:
   Errors:

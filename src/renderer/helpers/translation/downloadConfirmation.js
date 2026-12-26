@@ -32,7 +32,7 @@ export function confirmTranslationDownload(message) {
       message,
       time: CONFIRMATION_TIME_MS,
       icon: ['fas', 'download'],
-      buttons: [{
+      buttons: [{ label: i18n.global.t('Cancel') }, {
         label: i18n.global.t('Downloads.Download'),
         icon: ['fas', 'download'],
         primary: true,

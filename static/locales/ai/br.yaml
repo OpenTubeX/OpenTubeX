@@ -1383,7 +1383,7 @@ Settings:
     Managed Tools Update Started Template: "Kavet ez eus bet un hizivadenn evit {tools}. O pellgargañ…"
     Managed Tools Update Finished Template: "Echu eo hizivaat {tools}"
     Managed Tools Update Available Template: "Un hizivadenn zo hegerz evit {tools}."
-    Managed Tools Update Source Notice: "OpenTubeX a bellgarg anezhañ war-eeun diwar GitHub, setu ne vez ket gwiriet gant F-Droid hag ar stalioù arloadoù all."
+    Managed Tools Update Source Notice: "Dont a ra an hizivadurioù war-eeun eus GitHub, setu ne vezont ket gwiriet gant F-Droid hag ar stalioù arloadoù all."
     Update Managed Tools: "Hizivaat"
     Managed Tools Download Error Template: "N'eus ket bet gallet pellgargañ an ostilhoù meret: {errors}"
     Download Folder: "Teuliad pellgargañ"
@@ -3932,6 +3932,7 @@ Text Translation:
   Unknown Language: "Dianav eo yezh an destenn-mañ"
   Already In Language: "E {language} emañ ar gemennadenn-mañ dija"
   Confirm Download: "Evit treiñ eus {source} da {target} war an trevnad-mañ ez eus ezhomm patromoù yezh ({size}) eus {host}."
+  Confirm Engine Download: "Evit treiñ war an trevnad-mañ ez eus ezhomm eus keflusker treiñ Mozilla, hag a zo ur program, hag eus patromoù yezh ({size}). Pellgarget e vezont war-eeun diwar {host}, setu ne vezont ket gwiriet gant F-Droid hag ar stalioù arloadoù all."
   Browser Not Allowed To Download: "Mozilla a aotre Firefox ha Safari hepken da bellgargañ e vodeloù yezh. Digorit an arload web en unan anezho evit treiñ war ar benveg."
 Invidious:
   Errors:

@@ -1585,7 +1585,7 @@ Settings:
     Managed Tools Update Started Template: Rastas {tools} naujinys. Atsisiunčiama…
     Managed Tools Update Finished Template: Baigta atnaujinti {tools}
     Managed Tools Update Available Template: Galimas {tools} naujinys.
-    Managed Tools Update Source Notice: "OpenTubeX jį atsisiunčia tiesiai iš „GitHub“, todėl „F-Droid“ ir kitos programėlių parduotuvės jo netikrina."
+    Managed Tools Update Source Notice: "Naujinimai gaunami tiesiai iš „GitHub“, todėl „F-Droid“ ir kitos programėlių parduotuvės jų netikrina."
     Update Managed Tools: Atnaujinti
     Managed Tools Download Error Template: 'Nepavyko atsisiųsti valdomų įrankių: {errors}'
     Download Folder: Atsisiuntimų aplankas
@@ -4407,6 +4407,7 @@ Text Translation:
   Unknown Language: "Šio teksto kalba nežinoma"
   Already In Language: "Ši žinutė jau parašyta {language} kalba"
   Confirm Download: "Vertimui {source} → {target} šiame įrenginyje reikia kalbos modelių ({size}) iš {host}."
+  Confirm Engine Download: "Vertimui šiame įrenginyje reikia „Mozilla“ vertimo variklio, kuris yra programa, ir kalbos modelių ({size}). Jie atsisiunčiami tiesiai iš {host}, todėl „F-Droid“ ir kitos programėlių parduotuvės jų netikrina."
   Browser Not Allowed To Download: "Mozilla leidžia atsisiųsti savo kalbos modelius tik naudojant Firefox ir Safari. Norėdami versti įrenginyje, atidarykite žiniatinklio programą vienoje iš jų."
 Invidious:
   Errors:

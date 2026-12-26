@@ -25,4 +25,6 @@ OpenTubeX is a YouTube client for watching videos without ads or a Google accoun
 
 OpenTubeX loads data directly from YouTube with its built-in extractor, or through an Invidious instance you choose. YouTube or the Invidious operator can still see your requests. Use a VPN or Tor to hide your IP address.
 
+When it starts, the app also checks for an internet connection at connectivitycheck.grapheneos.network, and for updates to itself and yt-dlp on GitHub. You can turn off both update checks in the settings.
+
 OpenTubeX is in beta. Report bugs and suggest features at https://github.com/OpenTubeX/OpenTubeX/issues
