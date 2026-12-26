@@ -91,12 +91,12 @@ const peerTubeSearchServerText = ref(savedPeerTubeSearchServer.value)
 const peerTubeSearchServerInvalid = computed(() =>
   peerTubeSearchServerText.value.trim() !== '' && peerTubeSearchServer(peerTubeSearchServerText.value) === null)
 
-let savingPeerTubeSearchServer = false
+let runningPeerTubeSearchServerSaves = 0
 
 // Shows a server that another window or a synced device saved. While this
 // field saves, the field already shows its server or newer text.
 watch(savedPeerTubeSearchServer, (server) => {
-  if (savingPeerTubeSearchServer) return
+  if (runningPeerTubeSearchServerSaves > 0) return
   if ((peerTubeSearchServer(peerTubeSearchServerText.value) ?? '') !== server) peerTubeSearchServerText.value = server
 })
 
@@ -110,11 +110,12 @@ async function savePeerTubeSearchServer() {
   if (server === null) return
   peerTubeSearchServerText.value = server
   // Changing back to the saved server while another one saves has to save too
-  if (server === savedPeerTubeSearchServer.value && !savingPeerTubeSearchServer) return
-  savingPeerTubeSearchServer = true
+  if (server === savedPeerTubeSearchServer.value && runningPeerTubeSearchServerSaves === 0) return
+  runningPeerTubeSearchServerSaves++
   const saved = await store.dispatch('updatePeerTubeSearchServer', server)
-  savingPeerTubeSearchServer = false
-  if (!saved && peerTubeSearchServerText.value === server) peerTubeSearchServerText.value = savedPeerTubeSearchServer.value
+  runningPeerTubeSearchServerSaves--
+  // The last save decides what the field shows
+  if (!saved && runningPeerTubeSearchServerSaves === 0 && peerTubeSearchServerText.value === server) peerTubeSearchServerText.value = savedPeerTubeSearchServer.value
 }
 
 // Closing Settings while typing removes the field without a change event

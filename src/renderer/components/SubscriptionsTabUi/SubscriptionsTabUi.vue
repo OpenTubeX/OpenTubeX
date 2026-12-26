@@ -304,7 +304,7 @@ const showsEmptyState = computed(() => {
   return !subscriptionCacheLoadFailed.value && (props.hideEntries || (
     activeVideoList.value.length === 0 &&
     !props.hasAdditionalContent &&
-    (props.showLoadingPlaceholder ? !displayIsLoading.value || hasNoChannels.value : store.getters.getSubscriptionCacheReady)
+    (props.onlyShowNew ? store.getters.getSubscriptionCacheReady : !displayIsLoading.value || hasNoChannels.value)
   ))
 })
 
