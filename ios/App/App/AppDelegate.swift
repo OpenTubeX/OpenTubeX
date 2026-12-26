@@ -56,6 +56,8 @@ enum BackupExclusion {
             directories.append(group.appendingPathComponent("ShareActions", isDirectory: true))
         }
         for directory in directories { exclude(directory) }
+        // 0.39.0 and earlier saved it without the mark, and it stays until the app has moved its settings.
+        try? (ShareActionStore.earlierConfigurationFile as NSURL?)?.setResourceValue(true, forKey: .isExcludedFromBackupKey)
     }
 
     static func exclude(_ directory: URL) {

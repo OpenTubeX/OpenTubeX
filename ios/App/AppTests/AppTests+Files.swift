@@ -142,6 +142,8 @@ extension AppTests {
             let configuration = ShareMenuConfiguration(playlistName: "Earlier", downloads: false, scope: "separate-profile")
             try? manager.removeItem(at: file)
             try JSONEncoder().encode(configuration).write(to: earlier)
+            BackupExclusion.apply()
+            XCTAssertEqual(try earlier.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
             XCTAssertEqual(ShareActionStore.configuration(), configuration)
             try ShareActionStore.save(configuration)
             XCTAssertFalse(manager.fileExists(atPath: earlier.path))

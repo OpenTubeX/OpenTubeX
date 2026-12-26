@@ -84,8 +84,12 @@ enum ShareActionStore {
     }
 
     static func configuration() -> ShareMenuConfiguration? {
-        if let configuration = HomeWidgetStore.read(ShareMenuConfiguration.self, from: configurationName) { return configuration }
-        guard let file = earlierConfigurationFile, let data = try? Data(contentsOf: file) else { return nil }
+        let current = { HomeWidgetStore.read(ShareMenuConfiguration.self, from: configurationName) }
+        if let configuration = current() { return configuration }
+        guard let file = earlierConfigurationFile, let data = try? Data(contentsOf: file) else {
+            // The app can have moved the settings since the first look.
+            return current()
+        }
         return try? JSONDecoder().decode(ShareMenuConfiguration.self, from: data)
     }
 
