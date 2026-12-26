@@ -232,11 +232,6 @@
   transform: translateY(-8px) scale(0.92);
 }
 
-:root[data-reduced-motion='reduce'] .quick-settings-menu-enter-active,
-:root[data-reduced-motion='reduce'] .quick-settings-menu-leave-active {
-  transition: none;
-}
-
 .menuSection {
   --quick-settings-label-overhang: 7px;
   --quick-settings-row-gap: 16px;

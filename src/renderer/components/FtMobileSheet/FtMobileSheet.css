@@ -199,10 +199,6 @@
   }
 }
 
-:root[data-reduced-motion='reduce'] .mobileSheet[open].handoffSheet > * {
-  animation: none;
-}
-
 .dockedSheet > .mobileSheetHeader::before {
   content: '';
   position: absolute;

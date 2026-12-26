@@ -159,9 +159,3 @@
   opacity: 0;
   transform: translateY(-4px);
 }
-
-[data-reduced-motion='reduce'] .phoneCommentDot,
-[data-reduced-motion='reduce'] .commentPreview-enter-active,
-[data-reduced-motion='reduce'] .commentPreview-leave-active {
-  transition: none;
-}

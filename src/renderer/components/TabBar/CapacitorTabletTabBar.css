@@ -204,12 +204,6 @@
   outline-offset: -3px;
 }
 
-:root[data-reduced-motion='reduce'] .capacitorTabletTab,
-:root[data-reduced-motion='reduce'] .capacitorTabletTabClose,
-:root[data-reduced-motion='reduce'] .capacitorTabletNewTab {
-  transition: none;
-}
-
 .capacitorTabletTab:has(.capacitorTabletTabSelection input:checked) {
   background-color: color-mix(in srgb, var(--accent-color) 22%, var(--card-bg-color));
   outline: 2px solid var(--accent-color, var(--primary-text-color));

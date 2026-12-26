@@ -30,10 +30,6 @@
   block-size: auto;
 }
 
-:root[data-reduced-motion='reduce'] .tvUpNext {
-  transition: none;
-}
-
 /* The TV layout only plays in full window, which its Back leaves. */
 :root.appTvLayout .ftVideoPlayer.fullWindow :deep(.full-window-button) {
   display: none;

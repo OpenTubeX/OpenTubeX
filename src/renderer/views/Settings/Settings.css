@@ -93,12 +93,6 @@
   }
 }
 
-:root[data-reduced-motion='reduce'] .settingsWindow.settings-window-enter-active,
-:root[data-reduced-motion='reduce'] .settingsWindow.settings-window-leave-active {
-  animation: none;
-  transition: none;
-}
-
 .settingsWindowHeader {
   --settings-header-button-size: 38px;
   --settings-header-gap: 8px;
@@ -794,13 +788,6 @@
     opacity: 0;
     transform: translateX(calc(-28px * var(--horizontal-directionality-coefficient)));
   }
-}
-
-:root[data-reduced-motion='reduce'] .settingsSectionSlideForward,
-:root[data-reduced-motion='reduce'] .settingsSectionSlideBackward,
-:root[data-reduced-motion='reduce'] .settingsCompactSlideForward,
-:root[data-reduced-motion='reduce'] .settingsCompactSlideBackward {
-  animation: none;
 }
 
 /* On its own layer, a moving window is only recomposited instead of
