@@ -434,6 +434,41 @@ public class YtDlpDownloadsTest {
         } finally { queue.cancelAll(); }
     }
 
+    @Test public void feedRefreshesKeepRemovedAndWatchedVideosOutOfTheQueue() throws Exception {
+        String[] ids = {"aaaaaaaaaaa", "bbbbbbbbbbb", "ccccccccccc", "ddddddddddd"};
+        JSONArray records = new JSONArray();
+        for (int i = 0; i < 2; i++) {
+            records.put(new JSONObject().put("id", i + 1).put("status", i == 0 ? "completed" : "failed").put("videoId", ids[i])
+                .put("automatic", true).put("destinations", new JSONArray()).put("files", new JSONArray()));
+        }
+        JSONArray args = new JSONArray(asList("--output", "%(id)s.%(ext)s", "https://www.youtube.com/watch?v=___________"));
+        JSONObject rule = new JSONObject().put("rule", new JSONObject().put("includeVideos", true).put("enabledAt", 1))
+            .put("payload", new JSONObject().put("mode", "video").put("automatic", true)).put("args", args);
+        YtDlpFiles.write(new File(state, "yt-dlp-downloads.json"), new JSONObject().put("counter", 2).put("records", records)
+            .put("configuration", new JSONObject().put("enabled", true).put("folder", folderUri).put("rules", new JSONObject().put("channel", rule)))
+            .toString().getBytes(StandardCharsets.UTF_8));
+        JSONArray videos = new JSONArray();
+        for (String id : ids) videos.put(new JSONObject().put("videoId", id).put("published", System.currentTimeMillis() / 1000));
+        File suppressed = new File(context.getFilesDir(), "suppressed-notifications.json");
+        byte[] previous = suppressed.exists() ? YtDlpFiles.readFile(suppressed) : null;
+        try {
+            UploadNotifications.suppress(context, null, 0, new JSONArray().put(ids[2]));
+            assertTrue(new YtDlpDownloads(context, state, () -> {}).remove(1));
+            // The background refresh usually runs in a new process
+            YtDlpDownloads restarted = new YtDlpDownloads(context, state, () -> {});
+            restarted.discover("channel", "videos", new JSONObject().put("videos", videos));
+            List<String> queued = new java.util.ArrayList<>();
+            for (int i = 0; i < restarted.list().length(); i++) {
+                JSONObject record = restarted.list().getJSONObject(i);
+                queued.add(record.getLong("id") + " " + record.getString("videoId") + " " + record.getString("status"));
+            }
+            assertEquals("The failed download is tried again in its own record", asList("2 bbbbbbbbbbb queued", "4 ddddddddddd queued"), queued);
+        } finally {
+            if (previous == null) suppressed.delete();
+            else YtDlpFiles.write(suppressed, previous);
+        }
+    }
+
     @Test public void savedCookiesAreUsedOnlyWhenDownloadsOptInAndSurviveQueueRestart() throws Exception {
         File cookies = new File(context.getNoBackupFilesDir(), "yt-dlp-cookies.txt");
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {

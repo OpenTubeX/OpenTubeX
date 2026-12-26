@@ -3206,6 +3206,7 @@ Tooltips:
     Apply Grayscale To: "「影片和圖片」會保留介面色彩，並將影片、縮圖和頭像等內容顯示為灰色。「未下載的影片和圖片」還會保留已下載影片的色彩。"
     Daily Watch Time Limit: "計算你今天在所有同步觀看統計資料的裝置上觀看的內容，包括 Shorts。"
     Daily Shorts Limit: "計算你今天在此裝置上觀看的 Shorts。"
+    Limits Without Watch Statistics: "觀看統計資料關閉時，重新啟動應用程式後會從零開始重新計算。"
     Take a Break Reminder: "觀看達到這段時間後暫停影片。暫停 10 分鐘或更久會重新開始計算。"
     Bedtime Reminder: "在開始時間與結束時間之間暫停影片，並提醒你停止觀看。"
     Shorten View Counts: "將 YouTube 已四捨五入的數字以縮寫顯示，例如以 1.4萬 取代 14,000。精確數字仍完整顯示。"

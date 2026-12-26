@@ -8,6 +8,8 @@ import { nextTick } from 'vue'
  * @param {(id: string) => void} select
  */
 export async function handleTabKeydown(event, items, selectedId, select) {
+  // Alt+Left and Alt+Right navigate back and forward
+  if (event.altKey) return
   const index = items.findIndex(item => item.id === selectedId)
   const rtl = getComputedStyle(event.currentTarget).direction === 'rtl'
   const offsets = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }

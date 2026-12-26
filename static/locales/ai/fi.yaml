@@ -3212,6 +3212,7 @@ Tooltips:
     Apply Grayscale To: "”Videot ja kuvat” pitää käyttöliittymän värillisenä ja muuttaa harmaaksi sisällön, kuten videot, pikkukuvat ja avatarit. ”Lataamattomat videot ja kuvat” pitää myös ladatut videot värillisinä."
     Daily Watch Time Limit: "Laskee, mitä olet katsonut tänään kaikilla laitteilla, jotka synkronoivat katselutilastot, Shorts-videot mukaan lukien."
     Daily Shorts Limit: "Laskee Shorts-videot, jotka olet katsonut tänään tällä laitteella."
+    Limits Without Watch Statistics: "Kun katselutilastot ovat poissa käytöstä, laskenta alkaa uudelleen nollasta, kun käynnistät sovelluksen uudelleen."
     Take a Break Reminder: "Keskeyttää videon, kun olet katsonut näin kauan. Vähintään 10 minuutin tauko aloittaa laskennan alusta."
     Bedtime Reminder: "Keskeyttää videon ja muistuttaa sinua lopettamaan katselun alku- ja loppuajan välillä."
     Shorten View Counts: "Näyttää YouTuben valmiiksi pyöristämät määrät lyhyessä muodossa, esimerkiksi 14 t. 14 000:n sijaan. Tarkat määrät näytetään kokonaisina."

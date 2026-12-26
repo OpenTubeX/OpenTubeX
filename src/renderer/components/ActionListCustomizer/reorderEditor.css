@@ -22,10 +22,10 @@
   box-sizing: border-box;
   inline-size: min(520px, 100%);
   inset-block-start: calc(100% + 8px);
-  inset-inline-start: 50%;
+  inset-inline: 0;
+  margin-inline: auto;
   padding: var(--reorder-picker-padding);
   position: absolute;
-  translate: -50% 0;
   z-index: 20;
 }
 

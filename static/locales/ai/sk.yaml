@@ -3202,6 +3202,7 @@ Tooltips:
     Apply Grayscale To: "Možnosť „Videá a obrázky“ ponechá rozhranie farebné a do sivej prevedie obsah, napríklad videá, miniatúry a avatary. Možnosť „Nestiahnuté videá a obrázky“ navyše ponechá stiahnuté videá farebné."
     Daily Watch Time Limit: "Započítava, čo ste dnes sledovali na všetkých zariadeniach, ktoré synchronizujú štatistiky sledovania, vrátane krátkych videí."
     Daily Shorts Limit: "Započítava krátke videá, ktoré ste dnes sledovali na tomto zariadení."
+    Limits Without Watch Statistics: "Kým sú štatistiky sledovania vypnuté, počítanie sa po reštartovaní aplikácie začne znova od nuly."
     Take a Break Reminder: "Po takomto čase sledovania pozastaví video. Prestávka 10 minút alebo dlhšia spustí počítanie odznova."
     Bedtime Reminder: "Medzi časom začiatku a konca pozastaví video a pripomenie vám, aby ste prestali sledovať."
     Shorten View Counts: "Počty, ktoré už YouTube zaokrúhlil, zobrazí v skrátenej podobe, napríklad 14 tis. namiesto 14 000. Presné počty zostanú celé."

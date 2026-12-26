@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { loadModule } from '../helpers/load-module.mjs'
 import {
   DEFAULT_AUTOMATIC_DOWNLOAD_RULE,
   getAutomaticThumbnailRule,
@@ -106,4 +107,42 @@ test('closed-app refreshes save the thumbnails of uploads published since saving
   assert.equal(matchesClosedAppThumbnailRule(video(), 'videos', getAutomaticThumbnailRule({ saveThumbnail: true }), now), false)
   // Rules saved before the thumbnail time existed start with the rule.
   assert.equal(getAutomaticThumbnailRule({ enabledAt: now - 10 * DAY, saveThumbnail: true }).enabledAt, now - 10 * DAY)
+})
+
+test('a removed automatic download stays removed after a restart, while its video is still new', async () => {
+  const saved = new Map()
+  const localStorage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) }
+  const started = []
+  /** Each load is a start of the app, whose list of downloads has this record. */
+  const start = async record => {
+    const module = await loadModule('src/renderer/helpers/automaticDownloads.js', {
+      localStorage,
+      supportsYtDlp: true,
+      store: {
+        getters: {
+          getEnableDownloads: true,
+          getYtDlpAutomaticDownloadRules: JSON.stringify({ channel: { enabledAt: 1 } }),
+          getYtDlpDownloads: record ? { [record.id]: record } : {},
+        },
+      },
+      getDownloadTemplateOptions: () => ({ mode: 'video' }),
+      parseCustomDownloadTemplates: () => [],
+      saveAutomaticThumbnails: async () => {},
+      getCleanupKinds: () => ({ videos: false }),
+      withThumbnail: () => ({}),
+      ytDlp: { ytDlpDownload: async ({ videoId }) => { started.push(videoId); return { id: 1 } } },
+    })
+    return { ...module, refresh: () => module.startAutomaticDownloadsForChannel({ id: 'channel' }, [video({ published: Date.now() })], 'videos', key => key, null) }
+  }
+
+  const record = { id: 1, videoId: 'abcdefghijk', automatic: true, status: 'failed' }
+  const failed = await start(record)
+  failed.keepAutomaticDownloadRemoved(record)
+  await failed.refresh()
+  assert.deepEqual(started, ['abcdefghijk'], 'a failed one may be tried again')
+
+  const completed = await start({ ...record, status: 'completed' })
+  completed.keepAutomaticDownloadRemoved({ ...record, status: 'completed' })
+  await (await start(null)).refresh()
+  assert.deepEqual(started, ['abcdefghijk'])
 })

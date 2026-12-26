@@ -3202,6 +3202,7 @@ Tooltips:
     Apply Grayscale To: "“视频和图片”会保留界面颜色，并将视频、缩略图和头像等内容显示为灰色。“未下载的视频和图片”还会保留已下载视频的颜色。"
     Daily Watch Time Limit: "统计你今天在所有同步观看统计的设备上观看的内容，包括 Shorts。"
     Daily Shorts Limit: "统计你今天在此设备上观看的 Shorts。"
+    Limits Without Watch Statistics: "观看统计关闭时，重启应用后会从零开始重新计算。"
     Take a Break Reminder: "观看达到此时长后暂停视频。暂停 10 分钟或更久会重新开始计时。"
     Bedtime Reminder: "在开始时间与结束时间之间暂停视频，并提醒你停止观看。"
     Shorten View Counts: "以缩写形式显示 YouTube 已取整的数字，例如显示 1.4万 而不是 14,000。精确数字保持完整显示。"

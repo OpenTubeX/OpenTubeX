@@ -477,17 +477,18 @@
   position: absolute;
   z-index: 3;
   inset-block-start: 16px;
-  inset-inline-start: 50%;
+  inset-inline: 0;
   display: flex;
   align-items: center;
   gap: 8px;
+  inline-size: fit-content;
   max-inline-size: calc(100% - 32px);
+  margin-inline: auto;
   padding: 8px 12px;
   border-radius: calc(8px * var(--ui-roundness));
   color: #fff;
   background: rgb(0 0 0 / 75%);
   box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
-  transform: translateX(-50%);
   pointer-events: none;
 }
 

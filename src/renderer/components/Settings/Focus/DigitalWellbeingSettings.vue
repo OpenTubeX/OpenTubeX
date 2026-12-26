@@ -24,7 +24,7 @@
       />
       <FtSettingSelectRow
         setting="dailyWatchTimeLimit"
-        :description="t('Tooltips.Distraction Free Settings.Daily Watch Time Limit')"
+        :description="describeLimit(t('Tooltips.Distraction Free Settings.Daily Watch Time Limit'))"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Daily Watch Time Limit')"
         :icon="['fas', 'clock']"
         :select-names="DAILY_LIMIT_MINUTES.map(formatMinutesOption)"
@@ -41,7 +41,7 @@
       />
       <FtSettingSelectRow
         setting="dailyShortsLimit"
-        :description="t('Tooltips.Distraction Free Settings.Daily Shorts Limit')"
+        :description="describeLimit(t('Tooltips.Distraction Free Settings.Daily Shorts Limit'))"
         :title="t('Settings.Distraction Free Settings.Digital Wellbeing.Daily Shorts Limit')"
         :icon="['fas', 'clapperboard']"
         :select-names="SHORTS_LIMIT_MINUTES.map(formatMinutesOption)"
@@ -173,6 +173,16 @@ const bedtimeTimeNames = computed(() => BEDTIME_TIMES.map(time => {
   return formatTime(new Date(2000, 0, 1, hours, minutes), locale.value, store.getters.getTimeFormat, { timeStyle: 'short' })
 }))
 const bedtimeReminder = computed(() => store.getters.getBedtimeReminder)
+
+/**
+ * Time that watch statistics don't record is never saved.
+ * @param {string} description
+ */
+function describeLimit(description) {
+  return store.getters.getRememberHistory && store.getters.getEnableWatchStats
+    ? description
+    : `${description} ${t('Tooltips.Distraction Free Settings.Limits Without Watch Statistics')}`
+}
 
 /** @param {number} minutes */
 function formatMinutesOption(minutes) {

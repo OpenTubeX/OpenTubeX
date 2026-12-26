@@ -3288,6 +3288,7 @@ Tooltips:
     Apply Grayscale To: "\"Videoer og billeder\" bevarer farverne i brugerfladen og gør indhold som videoer, miniaturebilleder og avatarer gråt. \"Videoer og billeder, der ikke er downloadet\" bevarer også farverne i downloadede videoer."
     Daily Watch Time Limit: "Tæller det, du har set i dag på alle enheder, der synkroniserer visningsstatistik, inklusive Shorts."
     Daily Shorts Limit: "Tæller de Shorts, du har set på denne enhed i dag."
+    Limits Without Watch Statistics: "Mens visningsstatistik er slået fra, starter optællingen forfra, når du genstarter appen."
     Take a Break Reminder: "Sætter videoen på pause efter så lang tids visning. En pause på 10 minutter eller mere starter optællingen forfra."
     Bedtime Reminder: "Sætter videoen på pause og minder dig om at stoppe med at se mellem start- og sluttidspunktet."
     Shorten View Counts: "Viser tal, som YouTube allerede har afrundet, i kort form, f.eks. 14 t i stedet for 14.000. Nøjagtige tal vises fuldt ud."

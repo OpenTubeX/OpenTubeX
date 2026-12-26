@@ -3219,6 +3219,7 @@ Tooltips:
     Apply Grayscale To: "“Video dan Gambar” mempertahankan warna antarmuka dan membuat konten seperti video, gambar mini, dan avatar menjadi abu-abu. “Video dan Gambar yang Tidak Diunduh” juga mempertahankan warna video yang telah diunduh."
     Daily Watch Time Limit: "Menghitung apa yang Anda tonton hari ini di semua perangkat yang menyinkronkan statistik tontonan, termasuk Shorts."
     Daily Shorts Limit: "Menghitung Shorts yang Anda tonton hari ini di perangkat ini."
+    Limits Without Watch Statistics: "Selama statistik tontonan nonaktif, hitungan dimulai lagi dari nol saat Anda memulai ulang aplikasi."
     Take a Break Reminder: "Menjeda video setelah ditonton selama ini. Jeda selama 10 menit atau lebih akan memulai hitungan dari awal."
     Bedtime Reminder: "Menjeda video dan mengingatkan Anda untuk berhenti menonton antara waktu mulai dan waktu akhir."
     Shorten View Counts: "Menampilkan jumlah yang telah dibulatkan YouTube dalam bentuk singkat, misalnya 14 rb, bukan 14.000. Jumlah persis ditampilkan penuh."

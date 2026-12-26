@@ -93,9 +93,9 @@
   border-radius: calc(999px * var(--ui-roundness));
   inline-size: calc(32 * var(--u));
   inset-block-start: calc(6 * var(--u));
-  inset-inline-start: 50%;
+  inset-inline: 0;
+  margin-inline: auto;
   position: absolute;
-  translate: -50% 0;
 }
 
 .previewReturn {

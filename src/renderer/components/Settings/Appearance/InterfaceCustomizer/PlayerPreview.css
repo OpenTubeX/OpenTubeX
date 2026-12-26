@@ -98,6 +98,7 @@
   background-color: rgb(255 255 255 / 40%);
   block-size: calc(4 * var(--u));
   border-radius: calc(2px * var(--ui-roundness));
+  direction: ltr;
   position: relative;
 }
 

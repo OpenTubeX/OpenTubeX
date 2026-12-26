@@ -3220,6 +3220,7 @@ Tooltips:
     Apply Grayscale To: "\"Video và hình ảnh\" giữ nguyên màu giao diện và chuyển nội dung như video, hình thu nhỏ và ảnh đại diện sang màu xám. \"Video và hình ảnh chưa tải xuống\" cũng giữ nguyên màu của video đã tải xuống."
     Daily Watch Time Limit: "Tính những gì bạn đã xem hôm nay trên mọi thiết bị đồng bộ thống kê xem, kể cả Shorts."
     Daily Shorts Limit: "Tính các Shorts bạn đã xem hôm nay trên thiết bị này."
+    Limits Without Watch Statistics: "Khi thống kê xem đang tắt, số đếm sẽ bắt đầu lại từ 0 mỗi khi bạn khởi động lại ứng dụng."
     Take a Break Reminder: "Tạm dừng video sau khi xem trong khoảng thời gian này. Khoảng nghỉ từ 10 phút trở lên sẽ bắt đầu đếm lại."
     Bedtime Reminder: "Tạm dừng video và nhắc bạn ngừng xem trong khoảng giữa giờ bắt đầu và giờ kết thúc."
     Shorten View Counts: "Hiện các số mà YouTube đã làm tròn ở dạng rút gọn, ví dụ 14 N thay vì 14.000. Số chính xác vẫn hiện đầy đủ."
