@@ -217,9 +217,10 @@ final class SubscriptionRefreshDownloadMetadata {
             }
             if (video.optLong("published") > 0) break;
         }
-        // The avatars of a video by several channels open a list of them
+        // The avatars of a video by several channels open a list of them, and the byline can link to its channel
         JSONArray channelIds = new JSONArray();
         collectChannelIds(metadata.opt("image"), channelIds);
+        collectChannelIds(rows, channelIds);
         if (channelIds.length() > 0) video.put("channelIds", channelIds);
         collectBadges(lockup.opt("contentImage"), video);
         // The translated "Upcoming" badge replaces the duration, and nothing was published yet
