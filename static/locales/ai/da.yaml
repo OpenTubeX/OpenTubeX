@@ -3305,7 +3305,7 @@ Tooltips:
     Take a Break Reminder: "Sætter videoen på pause efter så lang tids visning. En pause på 10 minutter eller mere starter optællingen forfra."
     Bedtime Reminder: "Sætter videoen på pause og minder dig om at stoppe med at se mellem start- og sluttidspunktet."
     Shorten View Counts: "Viser tal, som YouTube allerede har afrundet, i kort form, f.eks. 14 t i stedet for 14.000. Nøjagtige tal vises fuldt ud."
-    Blocked Items: Skjul fjerner videoer, afspilningslister og kanaler, der matcher listerne nedenfor. Slør viser dem sløret, indtil du viser dem. Vis ignorerer listerne.
+    Blocked Items: Skjul fjerner videoer, afspilningslister og kanaler, der matcher listerne nedenfor. Slør viser dem sløret, indtil du viser dem. I begge tilfælde sender de ingen notifikationer. Vis ignorerer listerne.
     Hide Videos on Watch: Skjuler sete videoer fra fanerne Videoer, Shorts og Live på abonnements- og kanalsiderne. Dette påvirker ikke fanen Start på kanalsider
     Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.
     Minimum Views in Search Results: "Skjuler videoer med færre visninger fra søgeresultaterne. Livestreams, kommende premierer og videoer uden antal visninger forbliver synlige."

@@ -3,6 +3,7 @@ import { rm } from 'node:fs/promises'
 
 import { readJsonState } from './readJsonState.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
+import { containsForbiddenText } from '../forbiddenText.js'
 import { isKickSlug } from '../kickUrls.js'
 import { getLiveNotificationTarget } from '../liveNotificationTargets.js'
 import { fetchPlatformLiveStreams, takeNewLiveStreams } from '../platformLiveStreams.js'
@@ -24,11 +25,13 @@ const CHANNEL_CHECKS = {
  *   enabled: boolean,
  *   channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[],
  *   title: string,
- *   quietHours?: { start: number, end: number }
+ *   quietHours?: { start: number, end: number },
+ *   forbiddenTitles?: string[]
  * }} PlatformLiveConfiguration what to check on one platform. `enabled` turns
  *   the notifications on, `notify` announces the channel's streams, `autoplay`
- *   plays them, which only Twitch has, see twitchLiveAutoplay.js, and
- *   `quietHours` silences the notifications, in minutes of the day
+ *   plays them, which only Twitch has, see twitchLiveAutoplay.js,
+ *   `quietHours` silences the notifications, in minutes of the day, and streams
+ *   whose titles contain one of the `forbiddenTitles` aren't announced
  * @typedef {import('../platforms/types.js').PlatformItem} PlatformItem
  */
 
@@ -56,7 +59,16 @@ export function normalizeLiveConfiguration(platform, value) {
   const quietHours = isMinute(value?.quietHours?.start) && isMinute(value?.quietHours?.end)
     ? { start: value.quietHours.start, end: value.quietHours.end }
     : null
-  return { enabled: value?.enabled === true && channels.some(channel => channel.notify), channels, title, ...(quietHours ? { quietHours } : {}) }
+  const forbiddenTitles = Array.isArray(value?.forbiddenTitles)
+    ? value.forbiddenTitles.filter((/** @type {unknown} */ text) => typeof text === 'string')
+    : []
+  return {
+    enabled: value?.enabled === true && channels.some(channel => channel.notify),
+    channels,
+    title,
+    ...(quietHours ? { quietHours } : {}),
+    ...(forbiddenTitles.length > 0 ? { forbiddenTitles } : {})
+  }
 }
 
 /**
@@ -175,7 +187,7 @@ export function createPlatformLiveNotifier({
         if (!current.enabled) return
         const channel = current.channels.find(({ id, notify }) => id === stream.channelId && notify)
         const target = channel && getLiveNotificationTarget(platform, channel.login, stream.id)
-        if (!target) continue
+        if (!target || containsForbiddenText([stream.title], current.forbiddenTitles ?? [])) continue
         try {
           await show({
             title: current.title.replaceAll('{channel}', channel.name),

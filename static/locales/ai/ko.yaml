@@ -3598,7 +3598,7 @@ Tooltips:
     Take a Break Reminder: "이 시간만큼 시청하면 동영상을 일시 정지합니다. 10분 이상 쉬면 처음부터 다시 계산합니다."
     Bedtime Reminder: "시작 시간과 종료 시간 사이에 동영상을 일시 정지하고 시청을 그만하도록 알려 줍니다."
     Shorten View Counts: "YouTube에서 이미 반올림한 수치를 14,000 대신 1.4만처럼 줄여서 표시합니다. 정확한 수치는 그대로 표시합니다."
-    Blocked Items: 숨기기는 아래 목록과 일치하는 동영상, 재생목록 및 채널을 제거합니다. 흐리게는 직접 표시할 때까지 흐리게 보여 줍니다. 표시는 목록을 무시합니다.
+    Blocked Items: 숨기기는 아래 목록과 일치하는 동영상, 재생목록 및 채널을 제거합니다. 흐리게는 직접 표시할 때까지 흐리게 보여 줍니다. 두 경우 모두 알림을 보내지 않습니다. 표시는 목록을 무시합니다.
     Hide Subscriptions Live: 이 설정은 "{settingsSection}"의 "{subsection}" 섹션에 있는 앱 전체 "{appWideSetting}" 설정으로 재정의됩니다
     Hide Videos, Playlists and Channels Containing Text: 단어, 단어 일부 또는 구문을 입력하면 원본 제목에 해당 텍스트가 포함된 모든 동영상, 재생목록 및 채널을 OpenTubeX 전체에서 숨깁니다. 대소문자를 구분하지 않습니다. 시청 기록, 내 재생목록 및 재생목록 안의 동영상은 제외됩니다.
     Hide Videos on Watch: 구독 및 채널 페이지의 동영상, Shorts 및 실시간 탭에서 시청한 동영상을 숨깁니다. 채널 페이지의 홈 탭에는 영향을 주지 않습니다

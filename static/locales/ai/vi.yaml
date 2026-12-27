@@ -3237,7 +3237,7 @@ Tooltips:
     Take a Break Reminder: "Tạm dừng video sau khi xem trong khoảng thời gian này. Khoảng nghỉ từ 10 phút trở lên sẽ bắt đầu đếm lại."
     Bedtime Reminder: "Tạm dừng video và nhắc bạn ngừng xem trong khoảng giữa giờ bắt đầu và giờ kết thúc."
     Shorten View Counts: "Hiện các số mà YouTube đã làm tròn ở dạng rút gọn, ví dụ 14 N thay vì 14.000. Số chính xác vẫn hiện đầy đủ."
-    Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Hiện bỏ qua các danh sách.
+    Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Trong cả hai trường hợp, chúng không gửi thông báo. Hiện bỏ qua các danh sách.
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
     Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."
     Hide Subscribed in Up Next: Ẩn video từ các kênh bạn đã đăng ký trong mục Tiếp theo trên trang xem, kể cả đề xuất trên màn hình kết thúc và ở chế độ toàn màn hình. Tự động phát cũng bỏ qua chúng.

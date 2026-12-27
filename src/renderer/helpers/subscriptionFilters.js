@@ -126,6 +126,20 @@ export function isVideoHiddenByPreferences(video, {
 }
 
 /**
+ * Whether notifications leave out a video or channel because a block list
+ * matches it. They can't blur it, so they leave it out in that mode too, and
+ * unlike subscription feeds they also leave out hidden channels.
+ * @param {{ videoId?: string | null, title?: string, author?: string, authorId?: string, collaborators?: { id: string }[] }} video
+ */
+export function isBlockedFromNotifications(video) {
+  return isVideoHiddenByPreferences(video, {
+    hiddenChannelNames: store.getters.getActiveChannelsHiddenNames,
+    hiddenVideoIds: store.getters.getActiveVideosHiddenIds,
+    forbiddenTitles: store.getters.getActiveForbiddenTitles,
+  })
+}
+
+/**
  * Applies the filters of YouTube's subscription feeds to the items of followed
  * channels of other platforms and of RSS feeds: hiding live and upcoming
  * streams, forbidden text, hidden videos, watched items, and all but the newest items of each

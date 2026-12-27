@@ -3281,7 +3281,7 @@ Tooltips:
     Take a Break Reminder: "Pausa o vídeo despois deste tempo de visualización. Unha pausa de 10 minutos ou máis reinicia a conta."
     Bedtime Reminder: "Pausa o vídeo e lémbrache que deixes de velo entre a hora de inicio e a de fin."
     Shorten View Counts: "Amosa de forma abreviada as cifras que YouTube xa redondeou, por exemplo 1,4 M en lugar de 1.400.000. As cifras exactas amósanse completas."
-    Blocked Items: Agochar quita os vídeos, as listas de reprodución e as canles que coinciden coas listas de abaixo. Desenfocar móstraos desenfocados ata que os reveles. Amosar ignora as listas.
+    Blocked Items: Agochar quita os vídeos, as listas de reprodución e as canles que coinciden coas listas de abaixo. Desenfocar móstraos desenfocados ata que os reveles. En ambos os casos, non envían notificacións. Amosar ignora as listas.
     Show Watch Dates: Amosa debaixo dos vídeos vistos nas listas de vídeos cando os viches por última vez.
     Minimum Views in Search Results: "Agocha dos resultados de busca os vídeos con menos visualizacións. As emisións en directo, as próximas estreas e os vídeos sen reconto de visualizacións seguen visibles."
     Hide Subscribed in Up Next: Agocha os vídeos das canles ás que estás subscrito en Seguintes na páxina de reprodución, incluídas as recomendacións da pantalla final e de pantalla completa. A reprodución automática tamén os omite.

@@ -21,6 +21,7 @@ import {
   startAndroidSubscriptionRefresh,
   updateAndroidSubscriptionRefresh
 } from '../helpers/androidSubscriptionRefresh'
+import { isBlockedFromNotifications } from '../helpers/subscriptionFilters'
 import { configureUploadNotifications } from '../helpers/uploadNotifications'
 import { getNotificationThumbnailUrl } from '../helpers/notificationHistory'
 import { createUploadNotificationConfiguration } from '../../newUploadNotifications'
@@ -216,6 +217,9 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       mode: store.getters.getNotificationMode,
       thumbnailUrl: getNotificationThumbnailUrl('{id}'),
       subscriptions: store.getters.getAllRootSubscriptions,
+      isChannelBlocked: channel => isBlockedFromNotifications({ author: channel.name, authorId: channel.id }),
+      forbiddenTitles: store.getters.getActiveForbiddenTitles,
+      hiddenVideoIds: store.getters.getActiveVideosHiddenIds,
       hiddenFeedTypes: hiddenSubscriptionFeedTypes.value,
       showMembersOnly: hasConfiguredRestrictedPlaybackAuthentication(store.getters),
       quietHours: store.getters.getBedtimeSilenceNotifications

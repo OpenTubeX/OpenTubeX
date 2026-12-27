@@ -1,10 +1,13 @@
 import { computed } from 'vue'
 import store from '../store/index'
 import { getPlatformChannelKey } from '../../platforms/routes'
+import { getExternalMediaHistoryId } from './externalMediaHistory'
+import { getHiddenPlatformChannelName } from './hiddenPlatformChannels'
 import { getPlatformChannelNotifications } from './platformFeed'
 import { ANNOUNCED_PLATFORM_ITEMS_KEY } from './rssFeedNewItems.js'
 import { announceFeedItems } from './rssFeedNotifications'
 import { toRssFeedSeenMarks } from './rssFeedSeenItems'
+import { isBlockedFromNotifications } from './subscriptionFilters'
 
 /**
  * @typedef {import('../../platforms/types').PlatformItem} PlatformItem
@@ -18,13 +21,15 @@ const followedChannelsByKey = computed(() => new Map(
 
 /**
  * Whether the item is still to be announced, as the user can turn off the
- * channel's notifications, or see the item, while the refresh saves it.
+ * channel's notifications, or see the item, while the refresh saves it, and
+ * the block lists can match it.
  * @param {PlatformAnnouncement} announcement
  */
-function isStillAnnounced({ channel, type, key }) {
+function isStillAnnounced({ channel, item, type, key }) {
   const current = followedChannelsByKey.value.get(getPlatformChannelKey(channel))
   return !!current && getPlatformChannelNotifications(current).includes(type) &&
-    toRssFeedSeenMarks(store.getters.getRssFeedSeenItems).get(key) !== true
+    toRssFeedSeenMarks(store.getters.getRssFeedSeenItems).get(key) !== true &&
+    !isBlockedFromNotifications({ videoId: getExternalMediaHistoryId(item.url), title: item.title, author: channel.name, authorId: getHiddenPlatformChannelName(channel) })
 }
 
 /**

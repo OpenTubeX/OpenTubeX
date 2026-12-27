@@ -1,6 +1,6 @@
 import { rm } from 'node:fs/promises'
 import { getUploadTarget } from '../notificationHistory.js'
-import { getUploadThumbnailUrl, createUploadNotificationState, forgetUnconfiguredFeeds, getUploadUrl, isWithinQuietHours, takeVisibleUploads } from '../newUploadNotifications.js'
+import { getUploadThumbnailUrl, createUploadNotificationState, forgetUnconfiguredFeeds, getUploadUrl, isUploadBlocked, isWithinQuietHours, takeVisibleUploads } from '../newUploadNotifications.js'
 import { fetchOriginalTitle } from './originalTitle.js'
 import { readJsonState } from './readJsonState.js'
 import { createSerialQueue } from '../serialQueue.js'
@@ -99,7 +99,8 @@ export function createUploadNotifier({ file, show, fetch: fetchUrl = fetch, isWa
           await save()
         }
         return uploads
-      }).then(async found => {
+      }).then(async taken => {
+        const found = taken.filter(upload => !isUploadBlocked(configuration, feedType, upload))
         if (found.length === 0) return
         // Looked up outside the queue, so slow requests do not hold up other feeds.
         const titles = configuration?.originalTitles === true && feedType !== 'posts'
@@ -113,8 +114,10 @@ export function createUploadNotifier({ file, show, fetch: fetchUrl = fetch, isWa
               console.error('Failed to check the watch history for an upload', error)
               return false
             })))
-        const uploads = found.filter((_, index) => !watched[index])
-        const bodies = titles.filter((_, index) => !watched[index])
+        // The block lists may have changed during the lookup, or match only the original title.
+        const isWanted = (_, index) => !watched[index] && !isUploadBlocked(configuration, feedType, found[index], titles[index])
+        const uploads = found.filter(isWanted)
+        const bodies = titles.filter(isWanted)
         if (uploads.length === 0) return
         // Notifications may have been turned off during the lookup.
         const channel = configuredChannel()

@@ -4,10 +4,13 @@ import { getPlatformFetch } from './platformFetch'
 import { onPeriodicBackgroundTask, setPeriodicBackgroundTask } from './androidBackgroundSync.js'
 import { isAppHidden } from './appVisibility'
 import { getLiveStreamLocalNotificationId } from './capacitorSystemNotifications'
+import { getHiddenPlatformChannelName } from './hiddenPlatformChannels'
 import { deliverMobileFeedNotification } from './mobileFeedNotifications'
 import { notificationThumbnailsAllowed } from './notificationHistory'
 import { getNotificationQuietHours } from './notificationQuietHours'
 import { applyPlatformLiveStreams, getFollowedChannels, getPlatformChannelNotifications, supportsPlatformFollows } from './platformFeed'
+import { isBlockedFromNotifications } from './subscriptionFilters'
+import { containsForbiddenText } from '../../forbiddenText'
 import { getAndroidLiveNotification, getLiveNotificationTarget, parseLiveChannel } from '../../liveNotificationTargets'
 import { fetchPlatformLiveStreams, takeNewLiveStreams } from '../../platformLiveStreams'
 import { PLATFORM_METADATA } from '../../platforms/routes'
@@ -19,8 +22,8 @@ import { PLATFORM_METADATA } from '../../platforms/routes'
 
 /**
  * @typedef {import('../../platforms/types').PlatformItem} PlatformItem
- * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[], title: string, quietHours?: { start: number, end: number } }} PlatformLiveConfiguration
- * `notify` announces the channel's streams
+ * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[], title: string, quietHours?: { start: number, end: number }, forbiddenTitles?: string[] }} PlatformLiveConfiguration
+ * `notify` announces the channel's streams, except those whose titles contain one of the `forbiddenTitles`
  */
 
 const LIVE_PLATFORMS = PLATFORM_METADATA.filter(platform => platform.liveNotifications).map(platform => platform.id)
@@ -51,18 +54,22 @@ function getLiveConfiguration(platform) {
           id,
           login: parsed.login,
           name,
-          ...(getPlatformChannelNotifications(channel).includes('live') ? { notify: /** @type {const} */ (true) } : {}),
+          ...(getPlatformChannelNotifications(channel).includes('live') && !isBlockedFromNotifications({ author: name, authorId: getHiddenPlatformChannelName(channel) })
+            ? { notify: /** @type {const} */ (true) }
+            : {}),
           ...(autoplayed.has(id) ? { autoplay: /** @type {const} */ (true) } : {})
         }]
       : []
   })
   const quietHours = getNotificationQuietHours()
+  const forbiddenTitles = store.getters.getActiveForbiddenTitles
   return {
     enabled: store.getters.getTwitchLiveNotifications && store.getters.getNotificationMode !== 'off' && channels.some(channel => channel.notify),
     channels,
     title: i18n.global.t('Subscriptions.{channel} is live', { channel: '{channel}' }),
     // For the desktop app, which announces streams in its main process
-    ...(quietHours ? { quietHours } : {})
+    ...(quietHours ? { quietHours } : {}),
+    ...(forbiddenTitles.length > 0 ? { forbiddenTitles } : {})
   }
 }
 
@@ -86,10 +93,11 @@ async function announceStream(platform, configuration, stream) {
     target,
     android: { ...getAndroidLiveNotification(platform, channel.login, stream.id), live: true },
     ios: { id: getLiveStreamLocalNotificationId(platform, stream.id), extra: { liveStreamTarget: target } },
-    // The user can mute the channel while the mobile apps sync or check the permission
+    // The user can mute the channel or block the title while the mobile apps sync or check the permission
     isWanted: () => {
       const current = getLiveConfiguration(platform)
-      return current.enabled && current.channels.some(({ id, notify }) => id === stream.channelId && notify)
+      return current.enabled && current.channels.some(({ id, notify }) => id === stream.channelId && notify) &&
+        !containsForbiddenText([stream.title], current.forbiddenTitles ?? [])
     }
   })
 }

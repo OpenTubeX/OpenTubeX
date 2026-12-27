@@ -24,6 +24,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -144,6 +145,8 @@ final class UploadNotifications {
 
         List<JSONObject> uploads = takeAndSave(context, channelId, feedType, available);
         if (uploads.isEmpty()) return;
+        JSONObject blockLists = configuration(context);
+        uploads.removeIf(upload -> isUploadBlocked(blockLists, feedType, upload, null));
         // Another device may have read, removed or watched them since the last sync.
         for (JSONObject upload : uploads) {
             if (!isSuppressed(context, feedType, upload.getString("id"))) {
@@ -164,7 +167,8 @@ final class UploadNotifications {
         JSONObject upload, String body) throws Exception {
         JSONObject configuration = configuration(context);
         JSONObject channel = configuredChannel(configuration, channelId, feedType);
-        if (channel == null) return;
+        // The block lists may have changed during the lookup, or match only the original title.
+        if (channel == null || isUploadBlocked(configuration, feedType, upload, body)) return;
         JSONObject titles = configuration.optJSONObject("titles");
         String name = channel.optString("name");
         // Ended streams in the live feed are announced like videos.
@@ -660,6 +664,22 @@ final class UploadNotifications {
         }
         matcher.appendTail(result);
         return result.toString();
+    }
+
+    /** Mirrors isUploadBlocked in src/newUploadNotifications.js. */
+    static boolean isUploadBlocked(JSONObject configuration, String feedType, JSONObject upload, String shownTitle) {
+        if (upload.optBoolean("blocked")) return true;
+        if (feedType.equals("posts")) return false;
+        if (contains(configuration.optJSONArray("hiddenVideoIds"), upload.optString("id"))) return true;
+        JSONArray forbiddenTitles = configuration.optJSONArray("forbiddenTitles");
+        if (forbiddenTitles == null) return false;
+        String title = upload.optString("title").toLowerCase(Locale.ROOT);
+        String shown = shownTitle == null ? title : shownTitle.toLowerCase(Locale.ROOT);
+        for (int i = 0; i < forbiddenTitles.length(); i++) {
+            String forbidden = forbiddenTitles.optString(i);
+            if (title.contains(forbidden) || shown.contains(forbidden)) return true;
+        }
+        return false;
     }
 
     /** Mirrors isWithinQuietHours in src/newUploadNotifications.js. */
