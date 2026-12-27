@@ -120,8 +120,7 @@ test('Android header swipes reveal the next tab at its own scroll position', {
   } finally {
     try {
       await touch('touchCancel').catch(() => {})
-      const close = page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true })
-      if (await close.isVisible().catch(() => false)) await close.click()
+      await closeTabOrganizer(page)
       if (saved) {
         await page.evaluate(async saved => {
           delete window.headerSwipeScrollSamples

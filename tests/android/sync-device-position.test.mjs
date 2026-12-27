@@ -127,7 +127,7 @@ test('Android sends live tab progress and receives it ahead of stale history', {
     assert.equal(nextVideo.position, 0)
     // The device menu's sheet has a Close handle of its own until it has slid away.
     await expect(page.getByRole('menu', { name: 'Open on another device', exact: true })).toHaveCount(0)
-    await page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true }).click()
+    await closeTabOrganizer(page)
     await page.evaluate(() => {
       const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
       store.state.settings.rememberHistory = true

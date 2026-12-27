@@ -177,7 +177,7 @@ export async function tapOnInputClock(session, point) {
  */
 export async function closeTabOrganizer(page) {
   const organizer = page.locator('.capacitorPhoneTabOverlay:not(.organizerGesture) #capacitor-phone-tab-dialog')
-  if (await organizer.count()) await organizer.getByRole('button', { name: 'Close', exact: true }).click()
+  if (await organizer.count()) await organizer.press('Escape')
   await expectTabOrganizerClosed(page)
 }
 

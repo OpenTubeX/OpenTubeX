@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { expect } from '@playwright/test'
 import { rethrowWithAndroidState } from '../helpers/android-failure.mjs'
-import { connectAndroidApp, expectTabOrganizerClosed, tapOnInputClock } from '../helpers/android-webview.mjs'
+import { closeTabOrganizer, connectAndroidApp, expectTabOrganizerClosed, tapOnInputClock } from '../helpers/android-webview.mjs'
 
 test('Android organizer button morphs into the active card and remains interactive during settlement', {
   skip: !process.env.ANDROID_CDP_URL,
@@ -91,8 +91,7 @@ test('Android organizer button morphs into the active card and remains interacti
       // Frames seconds apart mean a starved emulator rather than a morph that jumps.
       `last frame times: ${JSON.stringify(frameTimes)}`)
     await expect(dialog).toBeVisible()
-    await dialog.getByRole('button', { name: 'Close', exact: true }).click()
-    await expectTabOrganizerClosed(page)
+    await closeTabOrganizer(page)
 
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(moving).toHaveCount(1)
@@ -137,8 +136,7 @@ test('Android organizer button morphs into the active card and remains interacti
     })
   } finally {
     await touch('touchCancel').catch(() => {})
-    const close = page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true })
-    if (await close.isVisible()) await close.click()
+    await closeTabOrganizer(page)
     await page.evaluate(async saved => {
       clearInterval(window.__organizerAnimationSlowdown)
       delete window.__organizerAnimationSlowdown

@@ -207,8 +207,7 @@ test('Android header swipes include controls and preserve taps and long presses'
     await expect.poll(presented).toBe(first)
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(page.locator('#capacitor-phone-tab-dialog')).toBeVisible()
-    await page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true }).click()
-    await expectTabOrganizerClosed(page)
+    await closeTabOrganizer(page)
 
     // Browser cancellation produces no click; it must not affect the next tap.
     await touch('touchStart', point)
@@ -219,8 +218,7 @@ test('Android header swipes include controls and preserve taps and long presses'
     await expect.poll(presented).toBe(first)
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(page.locator('#capacitor-phone-tab-dialog')).toBeVisible()
-    await page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true }).click()
-    await expectTabOrganizerClosed(page)
+    await closeTabOrganizer(page)
 
     // Change tabs without starting another pointer, keeping this drag alive.
     const selectTabDuringDrag = async id => {
@@ -265,8 +263,7 @@ test('Android header swipes include controls and preserve taps and long presses'
       await expect.poll(presented, { message: 'a prompt cancels the swipe even without further movement' }).toBe(first)
       await expect(page.locator('#capacitor-phone-tab-dialog')).toBeVisible()
       await expect(page.locator('.quickSettingsMenu')).toHaveCount(0)
-      await page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true }).click()
-      await expectTabOrganizerClosed(page)
+      await closeTabOrganizer(page)
       await tap('.profileTrigger')
       await expect(page.locator('.quickSettingsMenu')).toBeVisible()
       await page.getByRole('button', { name: 'Close', exact: true }).filter({ visible: true }).click()
@@ -304,8 +301,7 @@ test('Android header swipes include controls and preserve taps and long presses'
       delete window.releaseHeaderSwipeCapture
       delete window.delayNextHeaderSwipeCapture
     }).catch(() => {})
-    const close = page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true })
-    if (await close.isVisible()) await close.click()
+    await closeTabOrganizer(page).catch(() => {})
     if (saved) {
       await page.evaluate(async saved => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store

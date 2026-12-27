@@ -118,8 +118,7 @@ test('Android organizer pull follows the finger, settles into its card and prese
         await tap('.capacitorPhoneTabSwitcherButton')
         const thumbnail = page.locator(`.capacitorPhoneTabTarget[data-tab-id="${second}"] img.capacitorTabThumbnail`)
         await expect(thumbnail).toBeVisible()
-        await dialog.getByRole('button', { name: 'Close', exact: true }).click()
-        await expect(dialog).toHaveCount(0)
+        await closeTabOrganizer(page)
         const initial = await page.evaluate(() => {
           window.scrollTo(0, 900.5)
           const page = document.querySelector('.app > .routerView').getBoundingClientRect()
@@ -181,11 +180,11 @@ test('Android organizer pull follows the finger, settles into its card and prese
         assert.ok(Math.abs(corners.radius * corners.scale - targetRadius) < 1, 'the live page must meet the rounded preview corners')
         await touch('touchEnd')
         await expect(movingPage).toHaveCount(0)
-        await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+        await closeTabOrganizer(page)
         assert.equal(await page.evaluate(() => window.scrollY), initial.scroll, 'returning to the page preserves its viewport')
       } finally {
         await touch('touchCancel').catch(() => {})
-        if (await dialog.isVisible()) await dialog.getByRole('button', { name: 'Close', exact: true }).click({ timeout: 1000 }).catch(() => {})
+        await closeTabOrganizer(page).catch(() => {})
         await page.evaluate(() => {
           const state = window.__organizerPreviewCaptures
           if (state) {
@@ -282,8 +281,7 @@ test('Android organizer pull follows the finger, settles into its card and prese
         await expect.poll(presented).toBe(second)
         await expect(page.locator('.settingsWindow, .quickSettingsMenu')).toHaveCount(0)
         await expect(page.locator('.topNav .ft-input')).toBeHidden()
-        await dialog.getByRole('button', { name: 'Close', exact: true }).click()
-        await expect(dialog).toHaveCount(0)
+        await closeTabOrganizer(page)
       }
     }
     await page.evaluate(async () => {
@@ -346,7 +344,7 @@ test('Android organizer pull follows the finger, settles into its card and prese
     await expect(page.locator('.topNav .ft-input')).toBeHidden()
     await tap('.capacitorPhoneTabSwitcherButton')
     await expect(dialog).toBeVisible()
-    await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+    await closeTabOrganizer(page)
     await page.evaluate(() => document.querySelector('#app').__vue_app__.config.globalProperties.$store.dispatch('updateCapacitorLayoutMode', 'tablet'))
     const tabletPoint = await pointFor('.logo')
     await touch('touchStart', tabletPoint)
@@ -361,9 +359,8 @@ test('Android organizer pull follows the finger, settles into its card and prese
     try {
       try {
         await touch('touchCancel').catch(() => {})
-        // A closing organizer detaches its button, which must not hide the failure.
-        const close = page.locator('#capacitor-phone-tab-dialog').getByRole('button', { name: 'Close', exact: true })
-        if (await close.isVisible()) await close.click({ timeout: 5000 }).catch(() => {})
+        // A closing organizer detaches, which must not hide the failure.
+        await closeTabOrganizer(page).catch(() => {})
         // The phone search covers the header's tab switcher, which the later
         // tests in this file pull, so close it when a failure left it open.
         const closeSearch = page.locator('.closeMobileSearch')

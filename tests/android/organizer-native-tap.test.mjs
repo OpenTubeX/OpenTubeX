@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import test from 'node:test'
 import { expect } from '@playwright/test'
-import { connectAndroidApp, measureNativeTouchOrigin } from '../helpers/android-webview.mjs'
+import { closeTabOrganizer, connectAndroidApp, measureNativeTouchOrigin } from '../helpers/android-webview.mjs'
 
 // Run against an already installed debug APK on a locked device. Unlike CDP
 // touch injection, Android's native input reproduces the Pixel's missing click.
@@ -15,7 +15,6 @@ test('the first native Android tap after pulling the organizer selects its card'
   assert.match(serial, /^[\w.:-]+$/)
   const { browser, page } = await connectAndroidApp()
   const dialog = page.locator('#capacitor-phone-tab-dialog')
-  const close = dialog.getByRole('button', { name: 'Close', exact: true })
   // The app opens the organizer a little once while idle after startup,
   // which is not an open organizer to restore.
   const wasOpen = await page.locator('.capacitorPhoneTabOverlay:not(.organizerGesture) #capacitor-phone-tab-dialog').count() > 0
@@ -23,7 +22,7 @@ test('the first native Android tap after pulling the organizer selects its card'
   let savedTabs
   const shell = async command => (await exec('adb', ['-s', serial, 'shell', command])).stdout
   try {
-    if (wasOpen) await close.click()
+    if (wasOpen) await closeTabOrganizer(page)
     // Tabs left by earlier tests can push the active card under the
     // organizer's bottom actions, where a tap cannot reach it.
     savedTabs = await page.evaluate(() => {
@@ -65,8 +64,7 @@ test('the first native Android tap after pulling the organizer selects its card'
     for (const target of ['.capacitorTabPreview', '.capacitorPhoneTabTitle', '.capacitorTabPreview']) {
       await page.locator('.capacitorPhoneTabSwitcherButton').click()
       const card = await center(`.capacitorPhoneTabTarget[aria-selected="true"] ${target}`)
-      await close.click()
-      await expect(dialog).toHaveCount(0)
+      await closeTabOrganizer(page)
       const start = await center('.capacitorPhoneTabSwitcherButton')
       await page.evaluate(name => { window[name].events = [] }, traceName)
       const command = `input swipe ${start.x} ${start.y} ${start.x - Math.round(45 * ratio)} ${start.y + Math.round(225 * ratio)} 180; input tap ${card.x} ${card.y}`
@@ -87,7 +85,7 @@ test('the first native Android tap after pulling the organizer selects its card'
       delete window[name]
     }, traceName)
     // Cleanup must not hide the failure that left the organizer open.
-    if (await close.isVisible()) await close.click().catch(() => {})
+    await closeTabOrganizer(page).catch(() => {})
     if (savedTabs) {
       await page.evaluate(tabs => {
         const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store
