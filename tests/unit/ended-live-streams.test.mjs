@@ -38,8 +38,8 @@ const video = (id, publishedAt, hours, { createdAt = publishedAt, broadcastType 
 /**
  * The history after the check, with the videos and the live stream that Twitch
  * lists for the channel, and the videos of its second page, which more follow
- * when the list is `endless`. `replaced` is an
- * entry whose place the channel's next stream took.
+ * when the list is `endless`, and which is null when Twitch doesn't find the
+ * channel then. `replaced` is an entry whose place the channel's next stream took.
  */
 async function check(entries, videos, { streamStart = null, failure, laterVideos, endless = false, replaced } = {}) {
   const history = new Map(entries.map(entry => [entry.videoId, entry]))
@@ -50,7 +50,7 @@ async function check(entries, videos, { streamStart = null, failure, laterVideos
     displayName: 'ExampleStreamer',
     stream: streamStart === null ? null : { id: '9', title: 'Live', createdAt: iso(streamStart) },
     videos: {
-      pageInfo: { hasNextPage: endless || (Boolean(laterVideos) && !cursor) },
+      pageInfo: { hasNextPage: endless || (laterVideos !== undefined && !cursor) },
       edges: (cursor ? laterVideos : videos).map(node => ({ cursor: 'next', node })),
     },
   })
@@ -62,7 +62,7 @@ async function check(entries, videos, { streamStart = null, failure, laterVideos
       if (query.includes('guestStar')) return Response.json({ data: { guestStarChannelCollaboration: [] } })
       if (!variables.cursor) requested.push(variables.login)
       if (failure) throw failure
-      return Response.json({ data: { user: user(variables.cursor) } })
+      return Response.json({ data: { user: variables.cursor && laterVideos === null ? null : user(variables.cursor) } })
     },
     getDataScope: () => null,
     withLock: (_name, callback) => callback(),
@@ -151,6 +151,8 @@ test('later pages are searched before an entry counts as having no recording', a
   const found = await check([old], newer, { laterVideos: [video('2', NOW - 100 * HOUR, 4)] })
   assert.deepEqual(found.history.map(entry => entry.videoId), ['https://www.twitch.tv/videos/2'])
   assert.deepEqual((await check([old], newer, { laterVideos: [video('1', NOW - 200 * HOUR, 4)] })).history, [])
+  // Without the later page, it isn't certain
+  assert.deepEqual((await check([old], newer, { laterVideos: null })).history, [old])
 })
 
 test('the recording on a later page wins over the next stream on the first one', async () => {

@@ -324,7 +324,9 @@ async function tabPage(fetch, user, field, signal) {
   const parsed = parseTwitchUser(user)
   // The live stream comes first, without the video recording it
   const items = !parsed ? [] : field === 'clips' ? parsed.feed.clips : [...await addTwitchCollaborations(fetch, parsed.feed.live, signal), ...parsed.feed.videos]
-  return { results: items.flatMap(itemResults), continuation: parsed ? nextCursor(user[field]) : null }
+  const continuation = parsed ? nextCursor(user[field]) : null
+  const isPartial = continuation === null && user?.[field]?.pageInfo?.hasNextPage === true
+  return { results: items.flatMap(itemResults), continuation, ...(isPartial ? { isPartial } : {}) }
 }
 
 /** @type {Platform} */
@@ -356,7 +358,10 @@ const twitch = {
 
   async getChannelPage(fetch, channel, tab, continuation, signal) {
     if (!TWITCH_ID_PATTERN.test(channel.id)) return emptyPage()
-    return (await requestUserWithTab(fetch, { id: channel.id }, tab, continuation, signal)).page
+    const { user, page } = await requestUserWithTab(fetch, { id: channel.id }, tab, continuation, signal)
+    // An empty page would look like the end of the list
+    if (!user) throw new Error('Twitch returned no channel')
+    return page
   },
 
   async getLatestItems(fetch, channel, signal) {

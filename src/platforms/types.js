@@ -126,7 +126,7 @@
  * it. The others are the filters, and empty or missing for none.
  * @typedef {{ results: PlatformResult[], continuation: string | null, isPartial?: true }} PlatformPage
  * `continuation` loads the next page, null at the end. `isPartial` tells that
- * the platform can have more items, but only lists the latest.
+ * the platform can have more items than it lists.
  *
  * @typedef {{
  *   id: string,

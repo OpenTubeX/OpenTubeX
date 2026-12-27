@@ -25,6 +25,9 @@ export function isExternalMediaHistoryId(videoId) {
   return typeof videoId === 'string' && /^https?:\/\//i.test(videoId)
 }
 
+/** How far apart sources can state the start of one live stream */
+export const SAME_LIVE_STREAM_TOLERANCE_MS = 60_000
+
 /**
  * Names media from another site in a file name. The query of its address is
  * left out, as it can hold access tokens.

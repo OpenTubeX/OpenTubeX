@@ -1,7 +1,7 @@
 import { toRaw } from 'vue'
 import {
   DEFAULT_CHANNEL_AVATAR, UNKNOWN_SYNC_UPLOADER_ID, uploaderToLocal, normalizeChannelAvatar, enrichSyncVideo,
-  mapBy, mergeIds, videoToRemote as syncVideoToRemote, selectChangedHistory, mergeChangedHistoryBaseline,
+  mapBy, mergeIds, videoToRemote as syncVideoToRemote, selectChangedHistory, mergeChangedHistoryBaseline, toHistoryBaseline,
 } from './sync-history-merge.js'
 import { runBackgroundJob } from './background-jobs.js'
 import { historyChanges } from './sync-history-changes.js'
@@ -1506,7 +1506,7 @@ export async function syncHistory(client, store, previous = {}, options = {}, { 
       // server is not undone. Later attempts also read this sync's own writes.
       onRetryBaseline?.(() => ({
         ...(Array.isArray(previous) ? Object.fromEntries(previous.map(id => [id, null])) : previous),
-        ...Object.fromEntries(remoteHistory.map(entry => [entry.video.id, entry.metadata])),
+        ...Object.fromEntries(remoteHistory.map(entry => [entry.video.id, toHistoryBaseline(entry)])),
       }))
     }
     // Playback saves progress every few seconds. An edit this merge does not

@@ -1,6 +1,6 @@
 import { SyncServerDataLossError } from './sync-server-errors.js'
 import { syncDeletionKey } from './sync-deletions.js'
-import { isExternalMediaHistoryId } from './externalMediaHistory.js'
+import { SAME_LIVE_STREAM_TOLERANCE_MS, isExternalMediaHistoryId } from './externalMediaHistory.js'
 import { knowsPublishDate } from '../../historyRepair.js'
 
 export const DEFAULT_CHANNEL_AVATAR = 'https://yt3.googleusercontent.com/ytc/default'
@@ -265,16 +265,23 @@ function withoutCopiedDate(entry, local) {
 }
 
 /**
- * Whether the only side that still has an entry watched it again since the last
- * sync. Channels reuse the address of their live streams, so a deletion was for
- * an earlier stream than the one watched meanwhile.
+ * What the baseline saves of a synced entry. Channels reuse the address of
+ * their live streams, so those also save when they started. They are the
+ * entries without a length, as sync does not carry the live status.
  */
-function isLaterLiveStream(id, local, remote, baseline) {
-  if (!baseline || Boolean(local) === Boolean(remote) || !isExternalMediaHistoryId(id)) return false
-  // Live streams have no length, and sync does not carry the live status
-  return local
-    ? !(local.lengthSeconds > 0) && local.timeWatched > baseline.added_date
-    : !(remote.video.duration > 0) && remote.metadata.added_date > baseline.added_date
+export function toHistoryBaseline({ video, metadata }) {
+  return isExternalMediaHistoryId(video.id) && !(video.duration > 0) && video.upload_date > 0
+    ? { ...metadata, published: video.upload_date }
+    : { ...metadata }
+}
+
+/**
+ * Whether an entry that one side deleted is a later live stream on the other,
+ * which the deletion wasn't for. Baselines of earlier versions don't tell when
+ * the stream started, and a deletion applies then.
+ */
+function isLaterLiveStream(baseline, entry) {
+  return baseline?.published > 0 && toHistoryBaseline(entry).published > baseline.published + SAME_LIVE_STREAM_TOLERANCE_MS
 }
 
 export function mergeHistory({ localHistory, remoteHistory, previous = {}, acknowledged = {}, options = {} }) {
@@ -283,8 +290,12 @@ export function mergeHistory({ localHistory, remoteHistory, previous = {}, ackno
   const syncableLocalHistory = localHistory.filter(record => historyToRemote(record, options) !== null)
   const localById = mapBy(syncableLocalHistory, record => record.videoId)
   const remoteById = mapBy(remoteHistory, entry => entry.video.id)
-  const previousIds = Array.from(previousStates.keys())
-    .filter(id => !isLaterLiveStream(id, localById.get(id), remoteById.get(id), previousStates.get(id)))
+  const previousIds = Array.from(previousStates.keys()).filter(id => {
+    const local = localById.get(id)
+    const remote = remoteById.get(id)
+    if (Boolean(local) === Boolean(remote)) return true
+    return !isLaterLiveStream(previousStates.get(id), remote ?? historyToRemote(local, options))
+  })
   const mergedIds = mergeIds(localById.keys(), remoteById.keys(), previousIds, {
     ...options,
     collection: 'history',
@@ -371,7 +382,7 @@ export function mergeHistory({ localHistory, remoteHistory, previous = {}, ackno
     let enrichedVideo = remote && local ? enrichHistoryVideo(remote.video, localPayload.video) : remote?.video
     if (repairedDuration) enrichedVideo = { ...enrichedVideo, duration: localDuration }
     const payload = watchStateChanged ? localPayload : { ...remote, video: enrichedVideo }
-    next[id] = { ...payload.metadata }
+    next[id] = toHistoryBaseline(payload)
     if (watchStateChanged || clearsDate || (remote && enrichedVideo !== remote.video)) historyToUpload.push(payload)
     if (!useLocal) {
       if (local) localUpdates.push(merged)

@@ -783,7 +783,7 @@ import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAv
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import { saveLiveStreamRecording } from '../../helpers/endedLiveStreams'
-import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { SAME_LIVE_STREAM_TOLERANCE_MS, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { webUrl, ytDlpDate } from '../../helpers/sharedMediaEntry'
 import { normalizeHttpUrl } from '../../../sharedUtils'
 import { useMediaPagePlaylist } from '../../composables/useMediaPagePlaylist'
@@ -894,8 +894,6 @@ let streamedUrl = null
 let mediaHold = null
 /** How long media waits for the download records before it streams */
 const DOWNLOAD_RECORDS_WAIT_MS = 5000
-/** How far apart sources can state the start of one live stream */
-const SAME_LIVE_STREAM_TOLERANCE_MS = 60_000
 /** @type {AbortController | null} */
 let feedChaptersController = null
 const currentTime = ref(0)
