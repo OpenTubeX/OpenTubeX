@@ -3188,7 +3188,7 @@ Tooltips:
     Use YouTube-style Shorts: 在订阅和频道页面上以纵向网格显示 Shorts，并使用 YouTube 风格的 Shorts 播放器。
     Loop Shorts: 启用后，Shorts 会自动重新播放。禁用后，Shorts 会在播放结束时停止，并显示重播按钮。
     Autoplay Next Short: 启用后，一个短视频结束时会播放信息流中的下一个短视频。最后一个短视频，以及打开了评论或其他面板的短视频，则改为遵循“循环播放短视频”设置。
-    Enable Video Zoom: 在播放器的设置菜单中显示缩放控件，并允许你通过双指捏合或键盘快捷键进行缩放，然后平移已缩放的视频。
+    Enable Video Zoom: 可通过播放器菜单、双指捏合或快捷键进行缩放。用鼠标或双指拖动即可平移画面。
     Enable Seek History: 在应用关闭前记住你在每个视频中从哪里跳转。在播放器设置菜单中显示跳转历史列表，并启用其键盘快捷键。
     Voice-over Translation: "请求翻译时，将视频 ID、时长和所选语言发送到非官方 Yandex 配音翻译服务。"
     Hold to Speed Up: 长按播放器或按住空格键，可暂时将当前播放速度乘以所选倍数。

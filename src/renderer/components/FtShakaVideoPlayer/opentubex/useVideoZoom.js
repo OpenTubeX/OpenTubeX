@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onUpdated, reactive, ref, watch } from 'vue'
 import store from '../../../store/index'
 import {
   DEFAULT_VIDEO_ZOOM,
@@ -14,9 +14,12 @@ import { createFrameWrite } from '../../../helpers/frameWrite'
 import { TWO_FINGER_TAP_SLOP } from '../../../helpers/player/twoFingerTap'
 import { toVideoCoordinates } from '../../../helpers/player/videoRotation'
 
+/** How far a pressed mouse moves, in pixels, before it pans instead of clicking */
+const MOUSE_PAN_SLOP = 5
+
 /**
  * Zooms into the video, from the zoom menu and shortcuts or with a pinch, and pans the
- * zoomed video with a shift-drag or with the pinch's fingers. The video's `transform`
+ * zoomed video with a mouse drag or with the pinch's fingers. The video's `transform`
  * also turns it by the selected rotation, so the zoom and its panning follow the screen.
  * @param {{
  *   container: import('vue').Ref<HTMLElement | null>,
@@ -25,6 +28,7 @@ import { toVideoCoordinates } from '../../../helpers/player/videoRotation'
  *   mediaTabId: string,
  *   mirrored: import('vue').Ref<boolean>,
  *   onPinchStart: () => void,
+ *   pictureHidden: import('vue').Ref<boolean>,
  *   props: { format: string, shortsPlayer: boolean },
  *   rotation: import('vue').Ref<number>,
  *   rotationFit: import('vue').Ref<number>,
@@ -42,6 +46,7 @@ export function useVideoZoom({
   mediaTabId,
   mirrored,
   onPinchStart,
+  pictureHidden,
   props,
   rotation,
   rotationFit,
@@ -88,14 +93,14 @@ export function useVideoZoom({
    */
   const videoZoomOffset = reactive({ x: 0, y: 0 })
 
-  /** Whether a shift-drag is currently moving the zoomed video. */
+  /** Whether a drag is currently moving the zoomed video. */
   const videoZoomPanning = ref(false)
   const videoZoomPinching = ref(false)
 
-  /** Whether releasing the pointer would start a pan, which the cursor shows. */
-  const videoZoomPanReady = ref(false)
+  const videoZoomed = computed(() => videoZoom.value !== DEFAULT_VIDEO_ZOOM)
 
-  const videoZoomPannable = computed(() => videoZoom.value !== DEFAULT_VIDEO_ZOOM)
+  /** Whether a drag can pan the video, which the cursor shows. */
+  const videoZoomPannable = computed(() => videoZoomed.value && !pictureHidden.value)
 
   const quarterTurned = computed(() => rotation.value % 180 !== 0)
 
@@ -195,6 +200,10 @@ export function useVideoZoom({
     }
   }
 
+  // Every render of the player writes the bound style, which still has the
+  // framing from before the gesture.
+  onUpdated(writeVideoZoomGestureFrame)
+
   /**
    * Ends the direct writes of a pinch or pan, once its result is in the
    * reactive state, and shows that state's transform.
@@ -232,11 +241,8 @@ export function useVideoZoom({
     renderedRotation.value = rotation.value
   }
 
-  watch(videoZoomPannable, (pannable) => {
-    if (!pannable) {
-      recenterVideoZoom()
-      videoZoomPanReady.value = false
-    }
+  watch(videoZoomed, (zoomed) => {
+    if (!zoomed) recenterVideoZoom()
   })
 
   // The tab keeps its zoom level for the next video, which gets a player of its own.
@@ -343,7 +349,6 @@ export function useVideoZoom({
 
   /** @type {{ pointerId: number, x: number, y: number, lastX: number, lastY: number, offsetX: number, offsetY: number, maxX: number, maxY: number, offset: { x: number, y: number } } | null} */
   let videoZoomPanStart = null
-  let videoZoomPointerInside = false
   /** @type {{ x: number, y: number } | null} where the mouse hovers over the player */
   let videoZoomHoverPoint = null
   let videoZoomSuppressClick = false
@@ -353,12 +358,6 @@ export function useVideoZoom({
   let videoZoomPinchStart = null
   /** @type {{ points: { x: number, y: number }[], fullscreen: boolean, invalidated: boolean } | null} a pinch deferred while its fingers may still tap */
   let videoZoomPendingPinch = null
-
-  function handleVideoZoomPointerEnter(event) {
-    videoZoomPointerInside = true
-    videoZoomPanReady.value = videoZoomPannable.value && event.shiftKey
-    trackVideoZoomHover(event)
-  }
 
   /** @param {PointerEvent} event */
   function trackVideoZoomHover(event) {
@@ -373,12 +372,7 @@ export function useVideoZoom({
   }
 
   function handleVideoZoomPointerLeave() {
-    videoZoomPointerInside = false
     videoZoomHoverPoint = null
-
-    if (!videoZoomPanStart) {
-      videoZoomPanReady.value = false
-    }
   }
 
   function getVideoZoomGestureGeometry() {
@@ -428,13 +422,8 @@ export function useVideoZoom({
     }
   }
 
-  /** @param {KeyboardEvent} event */
-  function handleVideoZoomModifierKey(event) {
-    videoZoomPanReady.value = videoZoomPointerInside && videoZoomPannable.value && event.shiftKey
-  }
-
   /**
-   * Pinch gestures may begin on non-interactive descendants of Shaka's
+   * Pinch gestures and drags may begin on non-interactive descendants of Shaka's
    * surface, including the SVG inside its central play button. Menus and the
    * bottom control panel retain their own two-finger interactions.
    * @param {EventTarget | null} target
@@ -448,6 +437,7 @@ export function useVideoZoom({
       target.closest([
         '.shaka-controls-button-panel',
         '.shaka-seek-bar-container',
+        '.shaka-overflow-menu',
         '.shaka-settings-menu',
         '.shaka-context-menu',
       ].join(',')) === null
@@ -514,7 +504,8 @@ export function useVideoZoom({
   }
 
   /**
-   * Starts a pinch once a second finger touches the video, or a pan for a shift-drag.
+   * Starts a pinch once a second finger touches the video, or a pan. A plain mouse press
+   * only pans once it moves, because it can still become a click or a hold to play faster.
    * @param {PointerEvent} event
    */
   function startVideoZoomGesture(event) {
@@ -546,14 +537,15 @@ export function useVideoZoom({
       }
     }
 
-    if (!videoZoomPannable.value || !event.shiftKey || event.button !== 0) {
+    if (
+      !videoZoomPannable.value ||
+      event.button !== 0 ||
+      (!event.shiftKey &&
+        // Ctrl+click opens the context menu on macOS.
+        (event.pointerType !== 'mouse' || event.ctrlKey || !isVideoZoomGestureTarget(event.target)))
+    ) {
       return
     }
-
-    // shaka-player's controls cover the video, so the drag is claimed in the
-    // capture phase before they can turn it into a play/pause click.
-    event.preventDefault()
-    event.stopPropagation()
 
     const limits = getVideoZoomPanLimits(videoZoom.value)
     if (!limits) return
@@ -568,10 +560,21 @@ export function useVideoZoom({
       ...limits,
       offset: { x: videoZoomOffset.x, y: videoZoomOffset.y },
     }
+
+    if (event.shiftKey) {
+      // shaka-player's controls cover the video, so the drag is claimed in the
+      // capture phase before they can turn it into a play/pause click.
+      event.preventDefault()
+      event.stopPropagation()
+      claimVideoZoomPan()
+    }
+  }
+
+  function claimVideoZoomPan() {
     videoZoomPanning.value = true
     // Chromium still fires the click that follows a prevented pointerdown.
     videoZoomSuppressClick = true
-    container.value?.setPointerCapture(event.pointerId)
+    container.value?.setPointerCapture(videoZoomPanStart.pointerId)
   }
 
   /**
@@ -644,15 +647,21 @@ export function useVideoZoom({
     return false
   }
 
-  /** @param {PointerEvent} event */
+  /**
+   * @param {PointerEvent} event
+   * @returns {boolean} whether the event pans the video
+   */
   function moveVideoZoomPan(event) {
-    if (!videoZoomPanStart) {
-      videoZoomPanReady.value = videoZoomPointerInside && videoZoomPannable.value && event.shiftKey
-      return
-    }
+    if (!videoZoomPanStart || event.pointerId !== videoZoomPanStart.pointerId) return false
 
-    if (event.pointerId !== videoZoomPanStart.pointerId) {
-      return
+    if (!videoZoomPanning.value) {
+      if (
+        !videoZoomPannable.value ||
+        Math.hypot(event.clientX - videoZoomPanStart.x, event.clientY - videoZoomPanStart.y) <= MOUSE_PAN_SLOP
+      ) {
+        return false
+      }
+      claimVideoZoomPan()
     }
 
     videoZoomPanStart.lastX = event.clientX
@@ -675,17 +684,7 @@ export function useVideoZoom({
       )
     }
     scheduleVideoZoomGestureFrame({ zoom: videoZoom.value, offset })
-  }
-
-  /** @param {PointerEvent} event */
-  function cancelVideoZoomPan(event) {
-    if (!endVideoZoomPan(event)) {
-      return
-    }
-
-    // A cancelled gesture never produces the click that clears this itself,
-    // so it would otherwise swallow the next unrelated click on the player.
-    videoZoomSuppressClick = false
+    return true
   }
 
   function invalidateVideoZoomPinch() {
@@ -761,10 +760,15 @@ export function useVideoZoom({
 
   /**
    * @param {PointerEvent} event
-   * @returns {boolean} whether the event ended this player's pan
+   * @returns {boolean} whether the event ended a pan, not just a press that never became one
    */
   function endVideoZoomPan(event) {
     if (!videoZoomPanStart || event.pointerId !== videoZoomPanStart.pointerId) {
+      return false
+    }
+
+    if (!videoZoomPanning.value) {
+      videoZoomPanStart = null
       return false
     }
 
@@ -778,7 +782,8 @@ export function useVideoZoom({
     videoZoomPanStart = null
     videoZoomPanning.value = false
     finishVideoZoomGestureFrames()
-    videoZoomPanReady.value = videoZoomPointerInside && videoZoomPannable.value && event.shiftKey
+    // A canceled pan has no click to swallow.
+    releaseVideoZoomClickSuppression()
 
     return true
   }
@@ -820,13 +825,10 @@ export function useVideoZoom({
   })
 
   return {
-    cancelVideoZoomPan,
     changeVideoZoom,
     endVideoZoomPan,
     endVideoZoomPinchPointer,
     handleVideoZoomFullscreenChange,
-    handleVideoZoomModifierKey,
-    handleVideoZoomPointerEnter,
     handleVideoZoomPointerLeave,
     moveVideoZoomPan,
     moveVideoZoomPinch,
@@ -836,7 +838,7 @@ export function useVideoZoom({
     trackVideoZoomHover,
     updateVideoZoom,
     videoZoom,
-    videoZoomPanReady,
+    videoZoomPannable,
     videoZoomPanning,
     videoZoomPinchText,
     videoZoomPinching,

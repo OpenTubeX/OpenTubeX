@@ -3222,7 +3222,7 @@ Tooltips:
     Use YouTube-style Shorts: Prikazuje Shorts videozapise u okomitoj mreži na stranicama pretplata i kanala te upotrebljava reproduktor za Shorts videozapise u stilu YouTubea.
     Loop Shorts: Kada je omogućeno, Shorts videozapisi automatski se ponovno pokreću. Kada je isključeno, zaustavljaju se na kraju i prikazuju gumb za ponovnu reprodukciju.
     Autoplay Next Short: Kad je uključeno, nakon završetka jednog Shorta reproducira se sljedeći Short u feedu. Posljednji Short i Short s otvorenim komentarima ili drugom pločom umjesto toga prate postavku Ponavljaj Shorts.
-    Enable Video Zoom: Prikazuje kontrolu Zumiranje u izborniku postavki reproduktora i omogućuje zumiranje štipanjem ili tipkovnim prečacima te pomicanje zumiranog videozapisa.
+    Enable Video Zoom: Zumirajte iz izbornika reproduktora, štipanjem ili prečacima. Povucite mišem ili s dva prsta za pomicanje slike.
     Enable Seek History: Pamti odakle ste premotali u svakom videozapisu dok se aplikacija ne zatvori. Prikazuje popis povijesti premotavanja u izborniku postavki reproduktora i omogućuje njegove tipkovničke prečace.
     Voice-over Translation: "Pri zahtjevu za prijevod šalje ID videozapisa, trajanje i odabrani jezik neslužbenoj Yandexovoj usluzi glasovnog prijevoda."
     Hold to Speed Up: Pritisnite i zadržite reproduktor ili držite razmaknicu kako biste privremeno pomnožili trenutačnu brzinu reprodukcije odabranom vrijednošću.

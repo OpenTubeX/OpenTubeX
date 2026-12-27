@@ -3565,7 +3565,7 @@ Tooltips:
     Use YouTube-style Shorts: 구독 및 채널 페이지에서 Shorts를 세로형 격자로 표시하고 YouTube 스타일 Shorts 플레이어를 사용합니다.
     Loop Shorts: 활성화하면 Shorts를 자동으로 다시 시작합니다. 비활성화하면 끝에서 멈추고 다시 재생 버튼을 표시합니다.
     Autoplay Next Short: 사용하면 Shorts가 끝날 때 피드의 다음 Shorts를 재생합니다. 마지막 Shorts와 댓글 또는 다른 패널이 열려 있는 Shorts는 대신 Shorts 반복 재생 설정을 따릅니다.
-    Enable Video Zoom: 플레이어 설정 메뉴에 확대/축소 컨트롤을 표시하고, 핀치 동작이나 키보드 단축키로 확대/축소한 뒤 확대된 동영상을 이동할 수 있게 합니다.
+    Enable Video Zoom: 플레이어 메뉴, 핀치 동작 또는 단축키로 확대/축소합니다. 마우스나 두 손가락으로 드래그하면 화면을 이동할 수 있습니다.
     Enable Seek History: 앱을 닫을 때까지 각 동영상에서 이동하기 전의 위치를 기억합니다. 플레이어 설정 메뉴에 탐색 기록 목록을 표시하고 관련 키보드 단축키를 활성화합니다.
     Voice-over Translation: "번역을 요청하면 동영상 ID, 재생 시간 및 선택한 언어를 비공식 Yandex 음성 번역 서비스로 전송합니다."
     Hold to Speed Up: 플레이어를 길게 누르거나 스페이스바를 누르고 있으면 현재 재생 속도에 선택한 배수가 일시적으로 곱해집니다.

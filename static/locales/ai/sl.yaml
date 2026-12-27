@@ -3684,7 +3684,7 @@ Tooltips:
     Use YouTube-style Shorts: Videoposnetke Shorts prikaže v pokončni mreži na straneh naročnin in kanalov ter uporabi predvajalnik Shorts v slogu YouTuba.
     Loop Shorts: Ko je možnost omogočena, se videoposnetki Shorts samodejno začnejo znova. Ko je onemogočena, se na koncu ustavijo in prikažejo gumb za ponovno predvajanje.
     Autoplay Next Short: Ko je omogočeno, se ob koncu videoposnetka Shorts predvaja naslednji v viru. Zadnji videoposnetek Shorts ter videoposnetek Shorts z odprtimi komentarji ali drugo ploščo namesto tega upoštevata nastavitev Ponavljaj videoposnetke Shorts.
-    Enable Video Zoom: V meniju nastavitev predvajalnika prikaže kontrolnik za povečavo in omogoči povečavo z razmikanjem prstov ali z bližnjicami na tipkovnici ter nato pomikanje po povečanem videoposnetku.
+    Enable Video Zoom: Povečajte v meniju predvajalnika, z razmikanjem prstov ali z bližnjicami. Povlecite z miško ali dvema prstoma, da premaknete sliko.
     Enable Seek History: Do zaprtja aplikacije si zapomni, od kod ste skočili v vsakem videoposnetku. Prikaže seznam zgodovine skokov v meniju nastavitev predvajalnika in omogoči njene bližnjice na tipkovnici.
     Voice-over Translation: "Ob zahtevi za prevod pošlje ID videoposnetka, trajanje in izbrani jezik neuradni Yandexovi storitvi za glasovni prevod."
     Hold to Speed Up: Pritisnite in pridržite predvajalnik ali pridržite preslednico, da začasno pomnožite trenutno hitrost predvajanja z izbrano vrednostjo.

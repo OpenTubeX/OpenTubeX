@@ -3159,7 +3159,7 @@ Tooltips:
     Use YouTube-style Shorts: Affiche les Shorts dans une grille verticale sur les pages d’abonnements et de chaînes, et utilise le lecteur de Shorts de style YouTube.
     Loop Shorts: Lorsque cette option est activée, les Shorts redémarrent automatiquement. Lorsqu’elle est désactivée, ils s’arrêtent à la fin et affichent un bouton de relecture.
     Autoplay Next Short: Lorsque cette option est activée, le Short suivant du fil est lu à la fin d’un Short. Le dernier Short, ainsi qu’un Short dont les commentaires ou un autre panneau sont ouverts, suivent plutôt l’option Lire les Shorts en boucle.
-    Enable Video Zoom: Affiche la commande Zoom dans le menu des paramètres du lecteur et permet de zoomer en pinçant l’écran ou avec des raccourcis clavier, puis de déplacer la vidéo agrandie.
+    Enable Video Zoom: Zoomez depuis le menu du lecteur, en pinçant l’écran ou avec des raccourcis. Faites glisser avec la souris ou deux doigts pour déplacer l’image.
     Enable Seek History: Mémorise les endroits d'où vous avez sauté dans chaque vidéo jusqu'à la fermeture de l'application. Affiche la liste de l'historique des sauts dans le menu des paramètres du lecteur et active ses raccourcis clavier.
     Voice-over Translation: "Envoie l’identifiant de la vidéo, sa durée et la langue choisie au service non officiel de traduction vocale Yandex lorsque vous demandez une traduction."
     Hold to Speed Up: Appuyez longuement sur le lecteur, ou maintenez la barre d’espace, pour multiplier temporairement la vitesse de lecture actuelle par la valeur choisie.

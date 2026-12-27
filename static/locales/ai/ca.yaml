@@ -3758,7 +3758,7 @@ Tooltips:
     Use YouTube-style Shorts: Mostra els vídeos curts en una quadrícula vertical a les pàgines de subscripcions i canals i utilitza el reproductor de vídeos curts a l'estil de YouTube.
     Loop Shorts: Si s'activa, els vídeos curts es reinicien automàticament. Si es desactiva, s'aturen al final i mostren un botó per tornar-los a reproduir.
     Autoplay Next Short: Quan està activat, el següent vídeo curt del feed es reprodueix quan n'acaba un. L'últim vídeo curt, i un vídeo curt amb els comentaris o un altre panell obert, segueixen l'opció Reprodueix els vídeos curts en bucle.
-    Enable Video Zoom: Mostra el control de zoom al menú de configuració del reproductor i us permet fer zoom pessigant o amb dreceres de teclat i després desplaçar el vídeo ampliat.
+    Enable Video Zoom: Feu zoom des del menú del reproductor, pessigant o amb dreceres. Arrossegueu amb el ratolí o amb dos dits per desplaçar la imatge.
     Enable Seek History: Recorda des d'on has saltat en cada vídeo fins que es tanca l'aplicació. Mostra la llista de l'historial de salts al menú de configuració del reproductor i activa les seves dreceres de teclat.
     Voice-over Translation: "Envia l'ID, la durada i la llengua seleccionada del vídeo al servei no oficial de veu en off de Yandex quan sol·liciteu una traducció."
     Hold to Speed Up: Manteniu premut el reproductor, o manteniu premuda la barra espaiadora, per multiplicar temporalment la velocitat de reproducció actual pel valor seleccionat.

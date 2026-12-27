@@ -108,7 +108,7 @@
         touchControlsLocked,
         videoHidden,
         presentationModeChanging,
-        videoZoomPannable: videoZoomPanReady,
+        videoZoomPannable,
         videoZoomPanning,
         videoZoomPinching,
         videoZoomTouchEnabled: videoZoomPossible,
@@ -141,7 +141,7 @@
       @mouseenter="handleScrollMiniPlayerEnter"
       @mousemove.capture="handlePlayerMouseMove"
       @mouseleave="handlePlayerMouseLeave"
-      @pointerenter="handleVideoZoomPointerEnter"
+      @pointerenter="trackVideoZoomHover"
       @pointerleave="handleVideoZoomPointerLeave"
       @pointermove.passive="trackVideoZoomHover"
       @pointerdown.capture="handleVideoZoomPointerDown"
@@ -1670,6 +1670,7 @@ const videoZoomGestures = useVideoZoom({
     gestures.invalidateMobileTwoFingerTap()
   },
   mirrored: mirrorVideo,
+  pictureHidden: computed(() => videoHidden.value || audioPlayerMode.value),
   props,
   rotation: videoRotation,
   rotationFit: videoRotationFit,
@@ -1678,11 +1679,10 @@ const videoZoomGestures = useVideoZoom({
   video,
 })
 const {
-  handleVideoZoomPointerEnter,
   handleVideoZoomPointerLeave,
   settleVideoRotation,
   trackVideoZoomHover,
-  videoZoomPanReady,
+  videoZoomPannable,
   videoZoomPanning,
   videoZoomPinching,
   videoZoomPossible,
@@ -2665,8 +2665,6 @@ onMounted(async () => {
   document.removeEventListener('keydown', keyboard.keyboardShortcutHandler)
   document.addEventListener('keydown', keyboard.keyboardShortcutHandler)
   document.addEventListener('keyup', keyboard.keyboardShortcutKeyupHandler, { signal })
-  document.addEventListener('keydown', videoZoomGestures.handleVideoZoomModifierKey, { signal })
-  document.addEventListener('keyup', videoZoomGestures.handleVideoZoomModifierKey, { signal })
   // Not a template listener: it only swallows the click that shaka-player
   // would otherwise read as play/pause at the end of a pan.
   container.value?.addEventListener('click', pointerGestures.handleVideoZoomClickCapture, { capture: true, signal })

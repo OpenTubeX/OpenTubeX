@@ -3215,7 +3215,7 @@ Tooltips:
     Use YouTube-style Shorts: Abunəlik və kanal səhifələrində Shorts videolarını şaquli torda göstərir və YouTube üslublu Shorts oynadıcısından istifadə edir.
     Loop Shorts: Aktivləşdirildikdə, Shorts videoları avtomatik yenidən başlayır. Bağlandıqda, Shorts videoları sonda dayanır və yenidən oynatma düyməsini göstərir.
     Autoplay Next Short: Aktiv olduqda, biri bitəndə lentdəki növbəti qısa video oynadılır. Sonuncu qısa video və şərhləri və ya başqa paneli açıq olan qısa video isə Qısa videoları təkrarla ayarına uyğun davranır.
-    Enable Video Zoom: Oynadıcının tənzimləmələr menyusunda miqyas idarəsini göstərir və barmaqlarla sıxaraq və ya klaviatura qısayolları ilə miqyası dəyişməyə, sonra böyüdülmüş videonu sürüşdürməyə imkan verir.
+    Enable Video Zoom: Oynadıcı menyusundan, barmaqlarla sıxaraq və ya qısayollarla miqyası dəyişin. Görüntünü sürüşdürmək üçün siçanla və ya iki barmaqla dartın.
     Enable Seek History: Tətbiq bağlanana qədər hər videoda haradan keçid etdiyinizi yadda saxlayır. Pleyerin parametrlər menyusunda keçid tarixçəsi siyahısını göstərir və onun klaviatura qısayollarını aktivləşdirir.
     Continue Playback When Screen Is Locked: Səsi arxa planda oynatmağa davam edir və Android media idarələrini təmin edir. Tətbiq artıq görünmədikdə oynatmanı dayandırmaq üçün bunu bağlayın.
     Picture in Picture Buttons: "Oynat və Fasilə yanındakı düymələr. Video üçün əlçatan deyillərsə, onların yerinə digərləri görünür."
