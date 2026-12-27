@@ -2035,6 +2035,8 @@ Settings:
     Pairing Failed: Pemasangan perangkat gagal. Coba lagi dengan kode baru.
     Pairing Request Changed: Permintaan pemasangan berubah, kedaluwarsa, atau sudah digunakan. Buat kode baru.
     Pairing Server Mismatch: Kode ini berasal dari server sinkronisasi lain.
+    Pairing Switch Server Hint: Untuk memasangkan, perangkat ini akan beralih ke server tersebut. Lanjutkan hanya jika Anda mengenalinya.
+    Pairing Switch Server: Beralih dan lanjutkan
     Pairing Verification Unavailable: Tidak ada koleksi sinkronisasi terenkripsi untuk memverifikasi kunci yang ditransfer. Selaraskan perangkat yang sudah ada, lalu coba lagi.
     Pairing Completed: Pemasangan perangkat selesai
     Pairing Approved: Pemasangan perangkat disetujui

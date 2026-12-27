@@ -2386,6 +2386,8 @@ Settings:
     Pairing Failed: Ha fallat la vinculació del dispositiu. Torneu-ho a provar amb un codi nou.
     Pairing Request Changed: La sol·licitud de vinculació ha canviat, ha caducat o ja s'ha utilitzat. Creeu un codi nou.
     Pairing Server Mismatch: Aquest codi pertany a un altre servidor de sincronització.
+    Pairing Switch Server Hint: Per vincular-se, aquest dispositiu canviarà a aquest servidor. Continueu només si el reconeixeu.
+    Pairing Switch Server: Canvia i continua
     Pairing Verification Unavailable: No hi ha cap col·lecció de sincronització xifrada disponible per verificar la clau transferida. Sincronitzeu el dispositiu existent i torneu-ho a provar.
     Pairing Completed: S'ha completat la vinculació del dispositiu
     Pairing Approved: S'ha aprovat la vinculació del dispositiu

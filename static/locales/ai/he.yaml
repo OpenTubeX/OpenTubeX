@@ -2062,6 +2062,8 @@ Settings:
     Pairing Failed: צימוד המכשיר נכשל. נסו שוב עם קוד חדש.
     Pairing Request Changed: בקשת הצימוד השתנתה, פג תוקפה או שכבר נעשה בה שימוש. צרו קוד חדש.
     Pairing Server Mismatch: הקוד הזה שייך לשרת סנכרון אחר.
+    Pairing Switch Server Hint: לצורך הצימוד, המכשיר הזה יעבור לשרת הזה. יש להמשיך רק אם השרת מוכר לך.
+    Pairing Switch Server: מעבר והמשך
     Pairing Verification Unavailable: אין אוסף סנכרון מוצפן שאפשר לאמת באמצעותו את המפתח שהועבר. סנכרנו את המכשיר הקיים ונסו שוב.
     Pairing Completed: צימוד המכשיר הושלם
     Pairing Approved: צימוד המכשיר אושר

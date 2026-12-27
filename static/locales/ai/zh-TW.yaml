@@ -2035,6 +2035,8 @@ Settings:
     Pairing Failed: 裝置配對失敗。請使用新代碼再試一次。
     Pairing Request Changed: 配對要求已變更、過期或已使用。請建立新代碼。
     Pairing Server Mismatch: 此代碼屬於其他同步伺服器。
+    Pairing Switch Server Hint: 為完成配對，此裝置將切換至該伺服器。僅在您認得該伺服器時繼續。
+    Pairing Switch Server: 切換並繼續
     Pairing Verification Unavailable: 沒有可用來驗證所傳送金鑰的加密同步資料集合。請先同步現有裝置，再試一次。
     Pairing Completed: 裝置配對完成
     Pairing Approved: 已核准裝置配對

@@ -2025,6 +2025,8 @@ Settings:
     Pairing Failed: Cihazları qoşalaşdırmaq alınmadı. Yeni kodla yenidən cəhd edin.
     Pairing Request Changed: Qoşalaşdırma sorğusu dəyişib, vaxtı bitib və ya artıq istifadə olunub. Yeni kod yaradın.
     Pairing Server Mismatch: Bu kod başqa sinxronizasiya serverinə aiddir.
+    Pairing Switch Server Hint: Qoşalaşdırmaq üçün bu cihaz həmin serverə keçir. Yalnız onu tanıyırsınızsa davam edin.
+    Pairing Switch Server: Keç və davam et
     Pairing Verification Unavailable: Ötürülmüş açarı yoxlamaq üçün şifrələnmiş sinxronizasiya toplusu mövcud deyil. Mövcud cihazı sinxronlaşdırın, sonra yenidən cəhd edin.
     Pairing Completed: Cihazların qoşalaşdırılması tamamlandı
     Pairing Approved: Cihazların qoşalaşdırılması təsdiqləndi

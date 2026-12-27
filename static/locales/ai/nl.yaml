@@ -2062,6 +2062,8 @@ Settings:
     Pairing Failed: Koppelen van apparaat mislukt. Probeer het opnieuw met een nieuwe code.
     Pairing Request Changed: Het koppelverzoek is gewijzigd, verlopen of al gebruikt. Maak een nieuwe code.
     Pairing Server Mismatch: Deze code hoort bij een andere synchronisatieserver.
+    Pairing Switch Server Hint: Om te koppelen schakelt dit apparaat over naar die server. Ga alleen verder als je die herkent.
+    Pairing Switch Server: Overschakelen en doorgaan
     Pairing Verification Unavailable: Er is geen versleutelde synchronisatieverzameling beschikbaar om de overgedragen sleutel te verifiëren. Synchroniseer het bestaande apparaat en probeer het opnieuw.
     Pairing Completed: Apparaat gekoppeld
     Pairing Approved: Apparaatkoppeling goedgekeurd

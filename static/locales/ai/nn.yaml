@@ -2189,6 +2189,8 @@ Settings:
     Pairing Failed: Paringa av eininga mislykkast. Prøv på nytt med ein ny kode.
     Pairing Request Changed: Paringsførespurnaden er endra, har gått ut eller er alt brukt. Lag ein ny kode.
     Pairing Server Mismatch: Denne koden høyrer til ein annan synkroniseringstenar.
+    Pairing Switch Server Hint: For å para byter denne eininga til den tenaren. Hald berre fram om du kjenner han att.
+    Pairing Switch Server: Byt og hald fram
     Pairing Verification Unavailable: Det finst inga kryptert synkroniseringssamling som kan kontrollera den overførte nøkkelen. Synkroniser den eksisterande eininga, og prøv på nytt.
     Pairing Completed: Paringa av eininga er fullført
     Pairing Approved: Paringa av eininga er godkjend

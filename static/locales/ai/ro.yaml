@@ -2034,6 +2034,8 @@ Settings:
     Pairing Failed: Asocierea dispozitivului a eșuat. Încercați din nou cu un cod nou.
     Pairing Request Changed: Solicitarea de asociere s-a schimbat, a expirat sau a fost deja folosită. Creați un cod nou.
     Pairing Server Mismatch: Acest cod aparține altui server de sincronizare.
+    Pairing Switch Server Hint: Pentru asociere, acest dispozitiv va trece la acel server. Continuați doar dacă îl recunoașteți.
+    Pairing Switch Server: Schimbă și continuă
     Pairing Verification Unavailable: Nu este disponibilă nicio colecție de sincronizare criptată pentru verificarea cheii transferate. Sincronizați dispozitivul existent, apoi încercați din nou.
     Pairing Completed: Asocierea dispozitivului s-a încheiat
     Pairing Approved: Asocierea dispozitivului a fost aprobată

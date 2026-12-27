@@ -2034,6 +2034,8 @@ Settings:
     Pairing Failed: 设备配对失败。请使用新配对码重试。
     Pairing Request Changed: 配对请求已更改、已过期或已被使用。请创建新配对码。
     Pairing Server Mismatch: 此配对码属于其他同步服务器。
+    Pairing Switch Server Hint: 为完成配对，此设备将切换到该服务器。仅在您认识该服务器时继续。
+    Pairing Switch Server: 切换并继续
     Pairing Verification Unavailable: 没有可用于验证所传输密钥的加密同步集合。请先同步现有设备，然后重试。
     Pairing Completed: 设备配对完成
     Pairing Approved: 设备配对已批准

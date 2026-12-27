@@ -102,6 +102,25 @@
           />
         </FtFlexBox>
       </template>
+      <template v-else-if="receiveStage === 'switchServer'">
+        <p
+          class="pairingWarning"
+          role="alert"
+        >
+          {{ t('Settings.Sync Settings.Pairing Server Mismatch') }}
+        </p>
+        <p class="pairingServerUrl">
+          {{ otherServerInvite.origin }}
+        </p>
+        <p>{{ t('Settings.Sync Settings.Pairing Switch Server Hint') }}</p>
+        <FtFlexBox class="pairingActions">
+          <FtButton
+            :label="t('Settings.Sync Settings.Pairing Switch Server')"
+            :icon="['fas', 'check']"
+            @click="startReceiving(otherServerInvite)"
+          />
+        </FtFlexBox>
+      </template>
       <template v-else-if="receiveStage === 'creating'">
         <FtLoader />
         <p aria-live="polite">
@@ -414,6 +433,12 @@
         >
           {{ approveError }}
         </p>
+        <p
+          v-if="mismatchedServerUrl"
+          class="pairingServerUrl"
+        >
+          {{ mismatchedServerUrl }}
+        </p>
         <FtFlexBox class="pairingActions">
           <FtButton
             v-if="pairingApproval"
@@ -549,6 +574,8 @@ const receiveVerificationCode = ref('')
 const receiveComparisonCode = ref(null)
 const receiveScanAttempt = ref(0)
 const manualInviteCode = ref('')
+/** An invite for another server than the configured one, until the user confirms the switch */
+const otherServerInvite = ref(null)
 const approvePromptOpen = ref(false)
 const approveMode = ref('scan')
 const approveStage = ref('scanning')
@@ -556,6 +583,8 @@ const approveError = ref('')
 const approveScanAttempt = ref(0)
 const manualPairingCode = ref('')
 const pairingRequest = ref(null)
+/** The server of a scanned code that this signed-in device cannot approve */
+const mismatchedServerUrl = ref('')
 const approveComparisonCode = ref('')
 const inviteQrImage = ref('')
 const inviteCode = ref('')
@@ -601,6 +630,7 @@ function resetReceiver() {
   receiveVerificationCode.value = ''
   receiveComparisonCode.value = null
   manualInviteCode.value = ''
+  otherServerInvite.value = null
 }
 
 function scanInvite() {
@@ -621,14 +651,16 @@ function submitInvite(code) {
   let invite
   try {
     invite = parsePairingInvitePayload(code.trim())
-    if (invite.origin !== normalizeSyncServerUrl(props.serverUrl)) {
-      throw new Error(t('Settings.Sync Settings.Pairing Server Mismatch'))
-    }
   } catch (error) {
     openInviteEntry(error.message)
     return
   }
   manualInviteCode.value = ''
+  if (invite.origin !== normalizeSyncServerUrl(props.serverUrl)) {
+    otherServerInvite.value = invite
+    receiveStage.value = 'switchServer'
+    return
+  }
   startReceiving(invite)
 }
 
@@ -636,6 +668,7 @@ function submitInvite(code) {
  * Registers this device's key with the sync server. Without an invite, this
  * device shows a code for a connected device to scan. With an invite from a
  * connected device, it joins that device's session and shows a comparison code.
+ * The invite's server replaces the configured one only once pairing completes.
  */
 async function startReceiving(invite = null) {
   const sequence = ++receiveSequence
@@ -653,7 +686,8 @@ async function startReceiving(invite = null) {
   }
   deviceName.value = requestedName
 
-  const client = new SyncServerClient(props.serverUrl)
+  const origin = invite?.origin ?? normalizeSyncServerUrl(props.serverUrl)
+  const client = new SyncServerClient(origin)
   try {
     const capabilities = await client.getCapabilities()
     if (capabilities.key_pairing !== 1 || capabilities.encrypted_sync !== 1) {
@@ -677,7 +711,6 @@ async function startReceiving(invite = null) {
       client.cancel()
       return
     }
-    const origin = normalizeSyncServerUrl(props.serverUrl)
     const request = createPairingRequest(recipient, origin)
     if (!pairingSessionMatchesRequest(session, request)) throw new Error()
 
@@ -865,6 +898,7 @@ function resetApproval() {
   approveMode.value = 'scan'
   approveError.value = ''
   pairingRequest.value = null
+  mismatchedServerUrl.value = ''
   pairingApproval.value = null
 }
 
@@ -902,6 +936,7 @@ function handleScan(code) {
     const request = parsePairingQrPayload(code)
     manualPairingCode.value = ''
     if (request.origin !== normalizeSyncServerUrl(props.serverUrl)) {
+      mismatchedServerUrl.value = request.origin
       throw new Error(t('Settings.Sync Settings.Pairing Server Mismatch'))
     }
     pairingRequest.value = request

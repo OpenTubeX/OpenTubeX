@@ -1500,6 +1500,8 @@ Settings:
     Pairing Failed: Nie udało się sparować urządzeń. Spróbuj ponownie z nowym kodem.
     Pairing Request Changed: Prośba o sparowanie zmieniła się, wygasła lub została już wykorzystana. Utwórz nowy kod.
     Pairing Server Mismatch: Ten kod należy do innego serwera synchronizacji.
+    Pairing Switch Server Hint: Aby się sparować, to urządzenie przełączy się na ten serwer. Kontynuuj tylko, jeśli go rozpoznajesz.
+    Pairing Switch Server: Przełącz i kontynuuj
     Pairing Verification Unavailable: Brak zaszyfrowanej kolekcji synchronizacji potrzebnej do sprawdzenia przesłanego klucza. Zsynchronizuj połączone urządzenie i spróbuj ponownie.
     Pairing Completed: Urządzenia zostały sparowane
     Pairing Approved: Sparowanie urządzeń zostało zatwierdzone

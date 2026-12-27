@@ -2009,6 +2009,8 @@ Settings:
     Pairing Failed: Falha ao emparelhar o dispositivo. Tente novamente com um novo código.
     Pairing Request Changed: O pedido de emparelhamento foi alterado, expirou ou já foi utilizado. Crie um novo código.
     Pairing Server Mismatch: Este código pertence a outro servidor de sincronização.
+    Pairing Switch Server Hint: Para emparelhar, este dispositivo mudará para esse servidor. Continue apenas se o reconhecer.
+    Pairing Switch Server: Mudar e continuar
     Pairing Verification Unavailable: Não está disponível nenhuma coleção de sincronização encriptada para verificar a chave transferida. Sincronize o dispositivo existente e tente novamente.
     Pairing Completed: Emparelhamento do dispositivo concluído
     Pairing Approved: Emparelhamento do dispositivo aprovado

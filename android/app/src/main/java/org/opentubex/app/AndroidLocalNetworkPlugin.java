@@ -4,6 +4,7 @@ import android.Manifest;
 import android.os.Build;
 import android.net.IpPrefix;
 import android.net.ConnectivityManager;
+import android.net.LinkProperties;
 import android.net.NetworkCapabilities;
 import android.net.RouteInfo;
 import com.getcapacitor.JSObject;
@@ -16,6 +17,7 @@ import com.getcapacitor.annotation.Permission;
 import java.net.InetAddress;
 import java.net.Inet6Address;
 import java.net.UnknownHostException;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -64,8 +66,12 @@ public final class AndroidLocalNetworkPlugin extends Plugin {
             String normalizedHost = host.endsWith(".") ? host.substring(0, host.length() - 1) : host;
             if (normalizedHost.toLowerCase(Locale.ROOT).endsWith(".local")) required = true;
             else try {
+                LinkProperties vpn = activeVpn();
                 for (InetAddress address : InetAddress.getAllByName(host)) {
-                    if (isLocalNetwork(address) || isOnLinkIpv6(address)) { required = true; break; }
+                    if (vpn != null && isRoutedThrough(address, vpn)
+                        ? needsAccessOverVpn(address, vpn.getLinkAddresses().stream()
+                            .map(link -> new IpPrefix(link.getAddress(), link.getPrefixLength())).toList())
+                        : isLocalNetwork(address) || isOnLinkIpv6(address)) { required = true; break; }
                 }
             } catch (UnknownHostException ignored) {
                 // Preserve the HTTP client's existing DNS errors and retry policy.
@@ -82,6 +88,36 @@ public final class AndroidLocalNetworkPlugin extends Plugin {
             (bytes.length == 4 && bytes[0] == 100 && (bytes[1] & 0xc0) == 0x40) ||
             (bytes.length == 4 && bytes[0] == -1 && bytes[1] == -1 && bytes[2] == -1 && bytes[3] == -1) ||
             (bytes.length == 16 && (bytes[0] & 0xfe) == 0xfc);
+    }
+
+    /**
+     * Android restricts a VPN interface only within its own subnets, although its documentation excludes VPNs.
+     * Tailscale's single-address subnets leave its whole network open, while a WireGuard 10.8.0.2/24 restricts 10.8.0.0/24.
+     */
+    static boolean needsAccessOverVpn(InetAddress address, List<IpPrefix> vpnSubnets) {
+        return (address instanceof Inet6Address || isLocalNetwork(address)) &&
+            vpnSubnets.stream().anyMatch(subnet -> subnet.contains(address));
+    }
+
+    /** The VPN that carries this app's traffic, or null. */
+    private LinkProperties activeVpn() {
+        ConnectivityManager manager = getContext().getSystemService(ConnectivityManager.class);
+        if (manager == null) return null;
+        var network = manager.getActiveNetwork();
+        var capabilities = manager.getNetworkCapabilities(network);
+        return capabilities != null && capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+            ? manager.getLinkProperties(network) : null;
+    }
+
+    /** A VPN can leave out addresses, such as the Wi-Fi network's, with a more specific route that is not unicast. */
+    private static boolean isRoutedThrough(InetAddress address, LinkProperties vpn) {
+        if (address.isLinkLocalAddress()) return false;
+        RouteInfo best = null;
+        for (RouteInfo route : vpn.getRoutes()) {
+            if (route.matches(address) && (best == null ||
+                route.getDestination().getPrefixLength() > best.getDestination().getPrefixLength())) best = route;
+        }
+        return best != null && best.getType() == RouteInfo.RTN_UNICAST;
     }
 
     static boolean isOnLinkIpv6(InetAddress address, IpPrefix destination, boolean hasGateway) {

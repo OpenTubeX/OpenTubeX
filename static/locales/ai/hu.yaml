@@ -2033,6 +2033,8 @@ Settings:
     Pairing Failed: Az eszközpárosítás sikertelen. Próbálja újra egy új kóddal.
     Pairing Request Changed: A párosítási kérés megváltozott, lejárt vagy már felhasználták. Hozzon létre új kódot.
     Pairing Server Mismatch: Ez a kód egy másik szinkronizálási kiszolgálóhoz tartozik.
+    Pairing Switch Server Hint: A párosításhoz ez az eszköz átvált arra a kiszolgálóra. Csak akkor folytasd, ha felismered.
+    Pairing Switch Server: Váltás és folytatás
     Pairing Verification Unavailable: Nem érhető el titkosított szinkronizálási gyűjtemény az átvitt kulcs ellenőrzéséhez. Szinkronizálja a meglévő eszközt, majd próbálja újra.
     Pairing Completed: Eszközpárosítás befejezve
     Pairing Approved: Eszközpárosítás jóváhagyva

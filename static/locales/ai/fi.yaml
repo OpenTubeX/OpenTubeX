@@ -2036,6 +2036,8 @@ Settings:
     Pairing Failed: Laitteen paritus epäonnistui. Yritä uudelleen uudella koodilla.
     Pairing Request Changed: Parituspyyntö muuttui, vanheni tai oli jo käytetty. Luo uusi koodi.
     Pairing Server Mismatch: Tämä koodi kuuluu toiselle synkronointipalvelimelle.
+    Pairing Switch Server Hint: Laiteparin muodostamiseksi tämä laite vaihtaa kyseiseen palvelimeen. Jatka vain, jos tunnistat sen.
+    Pairing Switch Server: Vaihda ja jatka
     Pairing Verification Unavailable: Siirrettyä avainta ei voi vahvistaa, koska salattua synkronointikokoelmaa ei ole saatavilla. Synkronoi olemassa oleva laite ja yritä sitten uudelleen.
     Pairing Completed: Laitteen paritus on valmis
     Pairing Approved: Laitteen paritus hyväksyttiin

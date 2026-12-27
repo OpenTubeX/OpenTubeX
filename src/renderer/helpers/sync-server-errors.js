@@ -12,9 +12,10 @@ export class SyncServerError extends Error {
    * @param {string} message
    * @param {number | null} [status]
    * @param {number | null} [retryAfterMs] How long a busy server asked to wait
+   * @param {ErrorOptions} [options]
    */
-  constructor(message, status = null, retryAfterMs = null) {
-    super(message)
+  constructor(message, status = null, retryAfterMs = null, options) {
+    super(message, options)
     this.name = 'SyncServerError'
     this.status = status
     this.retryAfterMs = retryAfterMs

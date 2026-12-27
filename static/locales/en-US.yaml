@@ -2880,6 +2880,8 @@ Settings:
     Pairing Failed: Device pairing failed. Try again with a new code.
     Pairing Request Changed: The pairing request changed, expired, or was already used. Create a new code.
     Pairing Server Mismatch: This code belongs to a different sync server.
+    Pairing Switch Server Hint: To pair, this device switches to that server. Continue only if you recognize it.
+    Pairing Switch Server: Switch and continue
     Pairing Verification Unavailable: No encrypted sync collection is available to verify the transferred key. Sync the existing device, then try again.
     Pairing Completed: Device pairing completed
     Pairing Approved: Device pairing approved

@@ -176,6 +176,16 @@
       >
         {{ errorMessage }}
       </p>
+      <FtButtonGroup
+        v-if="!connected && serverCheckStatus === 'error'"
+        class="actions"
+      >
+        <FtButton
+          :label="t('Settings.Sync Settings.Try Again')"
+          :icon="['fas', 'arrows-rotate']"
+          @click="serverCheckAttempt++"
+        />
+      </FtButtonGroup>
 
       <template v-if="connected">
         <p class="connectionStatus">
@@ -796,6 +806,8 @@ const serverAccountSessionsSupported = ref(false)
 const oidcLogin = ref(null)
 const serverCheckStatus = ref('idle')
 const serverCheckError = ref('')
+/** Raised to check an unchanged server URL again */
+const serverCheckAttempt = ref(0)
 const localError = ref('')
 const authenticating = ref(false)
 /** @type {import('vue').Ref<{ url: string, username: string, token: string } | null>} the account the prompt was opened for */
@@ -970,7 +982,7 @@ let serverCheckTimer = null
 let serverCheckSequence = 0
 let serverCheckClient = null
 
-watch([serverUrl, connected, syncEnabled], ([value, isConnected, isEnabled], [previousValue, wasConnected] = []) => {
+watch([serverUrl, connected, syncEnabled, serverCheckAttempt], ([value, isConnected, isEnabled], [previousValue, wasConnected] = []) => {
   clearTimeout(serverCheckTimer)
   serverCheckClient?.cancel()
   serverCheckClient = null
@@ -1014,7 +1026,9 @@ watch([serverUrl, connected, syncEnabled], ([value, isConnected, isEnabled], [pr
       serverCheckStatus.value = 'error'
       serverCheckError.value = error instanceof SyncServerUnsupportedError
         ? SYNC_SERVER_UPDATE_REQUIRED_MESSAGE
-        : t('Settings.Sync Settings.Server Unavailable')
+        : error.cause?.code === 'LOCAL_ACCESS_DENIED'
+          ? error.message
+          : t('Settings.Sync Settings.Server Unavailable')
     } finally {
       if (serverCheckClient === client) serverCheckClient = null
     }

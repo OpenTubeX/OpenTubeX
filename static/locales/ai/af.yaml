@@ -2259,6 +2259,8 @@ Settings:
     Pairing Failed: Toestelkoppeling het misluk. Probeer weer met ’n nuwe kode.
     Pairing Request Changed: Die koppelversoek het verander, verval of is reeds gebruik. Skep ’n nuwe kode.
     Pairing Server Mismatch: Hierdie kode behoort aan ’n ander sinkroniseringsbediener.
+    Pairing Switch Server Hint: Om saam te bind, skakel hierdie toestel oor na daardie bediener. Gaan slegs voort as jy dit herken.
+    Pairing Switch Server: Skakel oor en gaan voort
     Pairing Verification Unavailable: Geen geënkripteerde sinkroniseringsversameling is beskikbaar om die oorgedraagde sleutel te verifieer nie. Sinkroniseer die bestaande toestel en probeer dan weer.
     Pairing Completed: Toestelkoppeling voltooi
     Pairing Approved: Toestelkoppeling goedgekeur

@@ -2315,6 +2315,8 @@ Settings:
     Pairing Failed: Seznanjanje naprave ni uspelo. Poskusite znova z novo kodo.
     Pairing Request Changed: Zahteva za seznanjanje se je spremenila, je potekla ali pa je bila že uporabljena. Ustvarite novo kodo.
     Pairing Server Mismatch: Ta koda pripada drugemu sinhronizacijskemu strežniku.
+    Pairing Switch Server Hint: Za seznanitev bo ta naprava preklopila na ta strežnik. Nadaljujte le, če ga prepoznate.
+    Pairing Switch Server: Preklopi in nadaljuj
     Pairing Verification Unavailable: Za preverjanje prenesenega ključa ni na voljo nobene šifrirane sinhronizirane zbirke. Sinhronizirajte obstoječo napravo in poskusite znova.
     Pairing Completed: Seznanjanje naprave je končano
     Pairing Approved: Seznanjanje naprave je odobreno

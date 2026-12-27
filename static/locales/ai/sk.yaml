@@ -2034,6 +2034,8 @@ Settings:
     Pairing Failed: Párovanie zariadenia zlyhalo. Skúste to znova s novým kódom.
     Pairing Request Changed: Žiadosť o spárovanie sa zmenila, jej platnosť uplynula alebo už bola použitá. Vytvorte nový kód.
     Pairing Server Mismatch: Tento kód patrí inému synchronizačnému serveru.
+    Pairing Switch Server Hint: Na spárovanie sa toto zariadenie prepne na tento server. Pokračujte, len ak ho poznáte.
+    Pairing Switch Server: Prepnúť a pokračovať
     Pairing Verification Unavailable: Na overenie preneseného kľúča nie je dostupná žiadna zašifrovaná synchronizovaná kolekcia. Synchronizujte existujúce zariadenie a skúste to znova.
     Pairing Completed: Párovanie zariadenia bolo dokončené
     Pairing Approved: Párovanie zariadenia bolo schválené

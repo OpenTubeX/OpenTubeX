@@ -2210,6 +2210,8 @@ Settings:
     Pairing Failed: No se pudo vincular el dispositivo. Vuelve a intentarlo con un código nuevo.
     Pairing Request Changed: La solicitud de vinculación cambió, caducó o ya se utilizó. Crea un código nuevo.
     Pairing Server Mismatch: Este código pertenece a otro servidor de sincronización.
+    Pairing Switch Server Hint: Para vincularse, este dispositivo cambiará a ese servidor. Continúa solo si lo reconoces.
+    Pairing Switch Server: Cambiar y continuar
     Pairing Verification Unavailable: No hay ninguna colección de sincronización cifrada disponible para verificar la clave transferida. Sincroniza el dispositivo existente y vuelve a intentarlo.
     Pairing Completed: Vinculación del dispositivo completada
     Pairing Approved: Vinculación del dispositivo aprobada

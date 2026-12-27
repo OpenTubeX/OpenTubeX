@@ -2040,6 +2040,8 @@ Settings:
     Pairing Failed: Ghép nối thiết bị không thành công. Hãy thử lại bằng mã mới.
     Pairing Request Changed: Yêu cầu ghép nối đã thay đổi, hết hạn hoặc đã được dùng. Hãy tạo mã mới.
     Pairing Server Mismatch: Mã này thuộc về một máy chủ đồng bộ khác.
+    Pairing Switch Server Hint: Để ghép nối, thiết bị này sẽ chuyển sang máy chủ đó. Chỉ tiếp tục nếu bạn nhận ra máy chủ này.
+    Pairing Switch Server: Chuyển và tiếp tục
     Pairing Verification Unavailable: Không có bộ dữ liệu đồng bộ đã mã hóa để xác minh khóa được chuyển. Hãy đồng bộ thiết bị hiện có rồi thử lại.
     Pairing Completed: Đã ghép nối thiết bị
     Pairing Approved: Đã phê duyệt ghép nối thiết bị
