@@ -72,8 +72,8 @@
       :data-shaka-controls-shown="shakaControlsShown"
       :data-seek-only-controls="seekOnlyControls || undefined"
       :data-submenu-opened="isSubMenuOpened"
-      :inert="scrollMiniPlayerDismissed"
-      :aria-hidden="scrollMiniPlayerDismissed ? 'true' : undefined"
+      :inert="scrollMiniPlayerDismissed || heldInMiniPlayerLayer"
+      :aria-hidden="scrollMiniPlayerDismissed || heldInMiniPlayerLayer ? 'true' : undefined"
       :class="[dockedPanelClasses, {
         downloadedPlayer: downloaded,
         autoQualityUnavailable: !autoQualitySupported,
