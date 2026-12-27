@@ -2184,6 +2184,15 @@ Settings:
     Customize: "自訂訂閱分頁"
     Hint: "變更「訂閱」頁面上分頁的順序。隱藏的分頁會保留其位置，以便再次顯示。"
     Hidden: "（已隱藏）"
+  Watch Page Layout:
+    Title: "觀看頁面版面配置"
+    Customize: "自訂觀看頁面"
+    Hint: "將面板拖曳到影片的任一側。較窄的視窗會將兩側合併為一欄，小視窗則使用預設版面配置。"
+    Left of the Video: "影片左側"
+    Below the Video: "影片下方"
+    Right of the Video: "影片右側"
+    Empty: "沒有面板"
+    Comments Last: "捲動時會載入更多留言，因此在這裡一律排在最後"
   Profile Setting: "僅 {profile} 使用。選取以改用共用值。"
   Twitch Account Settings:
     Twitch Account Settings: Twitch 帳戶

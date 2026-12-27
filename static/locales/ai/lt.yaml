@@ -2459,6 +2459,15 @@ Settings:
     Customize: "Tinkinti prenumeratų korteles"
     Hint: "Pakeiskite kortelių tvarką Prenumeratų puslapyje. Paslėptos kortelės išlaiko savo vietą, kai vėl jas parodysite."
     Hidden: "(paslėpta)"
+  Watch Page Layout:
+    Title: "Žiūrėjimo puslapio išdėstymas"
+    Customize: "Tinkinti žiūrėjimo puslapį"
+    Hint: "Nuvilkite skydelius į bet kurią vaizdo įrašo pusę. Siauresniuose languose abi pusės sujungiamos į vieną stulpelį, o mažuose naudojamas numatytasis išdėstymas."
+    Left of the Video: "Kairėje nuo vaizdo įrašo"
+    Below the Video: "Po vaizdo įrašu"
+    Right of the Video: "Dešinėje nuo vaizdo įrašo"
+    Empty: "Nėra skydelių"
+    Comments Last: "Čia visada paskutinis, nes slenkant įkeliama daugiau komentarų"
   Profile Setting: "Naudoja tik {profile}. Pasirinkite, kad būtų naudojama bendra reikšmė."
   Twitch Account Settings:
     Twitch Account Settings: Twitch paskyra

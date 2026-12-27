@@ -16,7 +16,7 @@
   @include watch-layout-areas;
 
   &.ambientModeActive :is(.externalMediaDetails, .externalMediaExtra),
-  &.ambientModeActive .sidebarArea :deep(:is(.twitchChat, .transcriptCard, .watchVideoQueue, .watchVideoPlaylist)) {
+  &.ambientModeActive :is(.sidebarArea, .infoArea) :deep(:is(.twitchChat, .transcriptCard, .watchVideoQueue, .watchVideoPlaylist)) {
     background-color: color-mix(in srgb, var(--card-bg-color) var(--ambient-card-opacity, 78%), transparent);
 
     // Fields such as the Tally themes' gradient are opaque and would cover

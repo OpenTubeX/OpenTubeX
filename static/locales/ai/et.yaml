@@ -2054,6 +2054,15 @@ Settings:
     Customize: "Kohanda tellimuste vahekaarte"
     Hint: "Muuda vahekaartide järjekorda lehel Tellimused. Peidetud vahekaardid säilitavad oma koha, kui need uuesti kuvad."
     Hidden: "(peidetud)"
+  Watch Page Layout:
+    Title: "Videovaate paigutus"
+    Customize: "Kohanda videovaadet"
+    Hint: "Lohista paneelid video mis tahes küljele. Kitsamad aknad koondavad mõlemad küljed ühte veergu ja väikesed aknad kasutavad vaikepaigutust."
+    Left of the Video: "Videost vasakul"
+    Below the Video: "Video all"
+    Right of the Video: "Videost paremal"
+    Empty: "Paneele pole"
+    Comments Last: "Siin alati viimane, sest kerimisel laaditakse kommentaare juurde"
   Profile Setting: "Kasutab ainult {profile}. Vali, et kasutada selle asemel ühist väärtust."
   Twitch Account Settings:
     Twitch Account Settings: Twitchi konto

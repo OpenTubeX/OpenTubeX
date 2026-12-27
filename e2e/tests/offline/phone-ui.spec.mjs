@@ -252,7 +252,6 @@ test.describe('phone UI', () => {
     await setWindowSize(app, page, { width: Math.round(700 * uiScale / 100), height: 800 })
     await expect(toolbar).not.toHaveClass(/\blabeled\b/)
     await expect(formats).toBeVisible()
-    await expect(more).toHaveCount(0)
     await expect(toolbar.locator('.likeCount')).toHaveCount(0)
     await expect(page.locator('.videoHeader .likeCount')).toBeVisible()
     await expect.poll(() => getToolbarLayout(toolbar)).toMatchObject({ rows: 1, inside: true })

@@ -3,6 +3,7 @@
     :title="title"
     :icon="icon"
     :subpage="subpage"
+    :setting-key="settingKey"
     @open="openCustomizer"
   />
 
@@ -141,8 +142,13 @@ const props = defineProps({
     required: true,
     validator: value => value.length > 0 && value.every(id => [
       'navigation', 'quickSettings', 'subscriptionTabs', 'controlBar', 'fullscreenActions', 'miniPlayer',
-      'mediaNotification'
+      'mediaNotification', 'watchPage'
     ].includes(id))
+  },
+  // The setting whose badges the launcher shows
+  settingKey: {
+    type: String,
+    default: ''
   }
 })
 
@@ -228,6 +234,13 @@ const tabs = computed(() => {
         { id: 'playlist', icon: ['fas', 'list'], label: t('Settings.Media Notification.Playlist') },
         { id: 'single', icon: ['fas', 'play'], label: t('Settings.Media Notification.Single Video') },
       ],
+    },
+    {
+      id: 'watchPage',
+      icon: ['fas', 'table-columns'],
+      label: t('Settings.Watch Page Layout.Title'),
+      syncKey: 'watchPageLayout',
+      previewModes: [],
     },
   ].filter(tab => props.tabIds.includes(tab.id))
 })

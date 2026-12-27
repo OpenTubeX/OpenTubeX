@@ -43,7 +43,8 @@ export function useControlBarWidth({ container, getUi, scrollMiniPlayer, schedul
     if (!getUi() || scrollMiniPlayer.scrollMiniPlayerEngaged.value) {
       return
     }
-    const width = container.value?.getBoundingClientRect().width ?? 0
+    // Unlike its bounds, not scaled while the page animates a layout change
+    const width = container.value?.offsetWidth ?? 0
     if (width > 0) {
       if (!getUi().isMobile()) onlyUseOverFlowMenu.value = width <= USE_OVERFLOW_MENU_WIDTH_THRESHOLD
 
@@ -59,7 +60,7 @@ export function useControlBarWidth({ container, getUi, scrollMiniPlayer, schedul
     if (getUi().isMobile()) {
       onlyUseOverFlowMenu.value = true
     } else {
-      const initialWidth = container.value.getBoundingClientRect().width
+      const initialWidth = container.value.offsetWidth
       // A zero width means the player mounted in a non-presented tab (an
       // ancestor is display:none), not that the player is actually narrow.
       // Default to the full control bar; the resize/presentation remeasure

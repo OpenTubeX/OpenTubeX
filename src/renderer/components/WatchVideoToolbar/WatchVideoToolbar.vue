@@ -2,7 +2,7 @@
   <div
     ref="toolbar"
     class="videoOptions"
-    :class="[layout, { iconsOnly }]"
+    :class="[layout, { iconsOnly, permanentMenu }]"
   >
     <span class="videoOptionsMobileRow">
       <slot name="leading" />
@@ -53,6 +53,7 @@ import { isRendered } from '../../helpers/rendered'
  * @property {string} label
  * @property {string[]} icon
  * @property {boolean} [active]
+ * @property {boolean} [menuOnly] always in the More menu
  * @property {(trigger: HTMLElement | null) => void} run Gets the More button, which a sheet it opens returns focus to
  */
 
@@ -101,6 +102,8 @@ watch(() => isTabPresented?.value, presented => {
 let dividerWidth = 0
 
 const visibleOverflowOrder = computed(() => props.overflowOrder.filter(key => props.actions[key]?.visible))
+// Whether the More menu holds an action that never fits into the toolbar, so its button always shows
+const permanentMenu = computed(() => Object.values(props.actions).some(action => action.menuOnly && action.visible))
 const overflowedActions = computed(() => new Set(props.labeled
   ? visibleOverflowOrder.value
   : visibleOverflowOrder.value.slice(0, overflowCount.value)))
@@ -116,7 +119,7 @@ function runOverflowedAction(key) {
 }
 
 const overflowMenuOptions = computed(() => Object.entries(props.actions)
-  .filter(([key]) => overflowedActions.value.has(key))
+  .filter(([key, action]) => overflowedActions.value.has(key) || (action.menuOnly && action.visible))
   .map(([key, action]) => ({ value: key, label: action.label, icon: action.icon, active: action.active, opensOverlay: action.opensOverlay })))
 
 /**
@@ -208,8 +211,8 @@ function updateLayout() {
   layout.value = 'even'
   const buttonCount = items.length + overflowedActions.value.size
   const capacity = Math.floor((availableWidth - toolbarPadding - dividersWidth + gap) / (MIN_EVEN_BUTTON_SIZE + gap))
-  // The More button takes one of the slots
-  overflowCount.value = buttonCount > capacity ? buttonCount - capacity + 1 : 0
+  // The More button takes one of the slots, unless it is there already
+  overflowCount.value = buttonCount > capacity ? buttonCount - capacity + (permanentMenu.value ? 0 : 1) : 0
 }
 
 /**
@@ -259,7 +262,7 @@ onMounted(() => {
   // Text changes, such as a new language or count, can make the labels fit or not
   mutationObserver.observe(toolbar.value, { childList: true, subtree: true, characterData: true })
   // Hiding an action from the closed More menu changes no rendered toolbar rows
-  watch(() => visibleOverflowOrder.value.join(), scheduleLayout)
+  watch(() => `${visibleOverflowOrder.value.join()} ${permanentMenu.value}`, scheduleLayout)
   watch(() => props.labeled, labeled => {
     if (labeled) {
       // Shows the labeled buttons right away, and checks their labels once they render

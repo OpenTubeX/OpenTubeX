@@ -428,6 +428,7 @@ import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/play
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
+import { getWatchPageLayoutAction } from '../../composables/useWatchPageLayout'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
 import { CHANNEL_PREFERENCE_TYPES } from '../../helpers/channel-preferences'
 
@@ -839,7 +840,8 @@ const toolbarActions = computed(() => ({
     label: t('Video.Save Thumbnail'),
     icon: ['fas', 'file-image'],
     run: saveThumbnail
-  }
+  },
+  ...(!props.hideFullscreenDockActions && !props.phone && { customizeLayout: getWatchPageLayoutAction(t) })
 }))
 
 // The order in which actions move to the More menu

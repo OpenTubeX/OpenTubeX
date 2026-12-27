@@ -2183,6 +2183,15 @@ Settings:
     Customize: "Feliratkozások lapjainak testreszabása"
     Hint: "Módosítsd a lapok sorrendjét a Feliratkozások oldalon. A rejtett lapok megtartják a helyüket arra az esetre, ha újra megjeleníted őket."
     Hidden: "(rejtett)"
+  Watch Page Layout:
+    Title: "A megtekintési lap elrendezése"
+    Customize: "Megtekintési lap testreszabása"
+    Hint: "Húzza a paneleket a videó bármelyik oldalára. A keskenyebb ablakok egy oszlopba vonják össze a két oldalt, a kis ablakok pedig az alapértelmezett elrendezést használják."
+    Left of the Video: "A videótól balra"
+    Below the Video: "A videó alatt"
+    Right of the Video: "A videótól jobbra"
+    Empty: "Nincsenek panelek"
+    Comments Last: "Itt mindig az utolsó, mert görgetés közben további hozzászólások töltődnek be"
   Profile Setting: "Csak {profile} használja. Válaszd ki a közös érték használatához."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-fiók

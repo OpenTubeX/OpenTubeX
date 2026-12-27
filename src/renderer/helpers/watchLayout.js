@@ -17,9 +17,11 @@ const RESPONSIVE_THEATRE_MODE_MAX_WIDTH = 1350
 // layout's sidebar breakpoint, inside its 10px side margins (App.css).
 const TABLET_SIDEBAR_LAYOUT_MIN_WIDTH = 1071
 
-const ANIMATED_AREAS = ['.videoPlayer', '.infoArea', '.sidebarArea', '.commentsArea']
+// The sidebar columns come after the info area, whose edges they move with.
+const ANIMATED_AREAS = ['.videoPlayer', '.infoArea', '.sidebarArea:not(.startSidebarArea)', '.startSidebarArea', '.commentsArea']
 // Areas whose cards change their size with the layout.
 const CARD_AREAS = ['infoArea', 'commentsArea']
+const CARD_SELECTOR = '.watchVideo, .watchVideoSideBar'
 const PINNED_PROPERTIES = ['position', 'box-sizing', 'width', 'left', 'top']
 // Set by getFixedBackgroundPlacement.
 const FIXED_BACKGROUND_PROPERTIES = ['--fixed-background-inset', '--fixed-background-inline-size', '--fixed-background-block-size']
@@ -60,9 +62,31 @@ function coversLayout(layout) {
 }
 
 /**
+ * Which columns the layout has beside the player. Only a customized layout
+ * (composables/useWatchPageLayout.js) can have one at the start.
+ * @param {HTMLElement | null | undefined} layout
+ * @returns {Record<'start' | 'end', boolean>}
+ */
+function getColumns(layout) {
+  const classes = layout?.classList
+  return {
+    start: classes?.contains('startColumn') === true,
+    end: classes?.contains('customLayout') ? classes.contains('endColumn') : !classes?.contains('noSidebar'),
+  }
+}
+
+/**
+ * @param {HTMLElement} sidebar
+ * @returns {'start' | 'end'}
+ */
+function getColumn(sidebar) {
+  return sidebar.classList.contains('startSidebarArea') ? 'start' : 'end'
+}
+
+/**
  * Animates the layout areas from their previous positions and widths after a
- * theater mode change or after the sidebar appears or disappears. Starting a
- * new change cancels the previous animation.
+ * theater mode change or after a sidebar column appears or disappears.
+ * Starting a new change cancels the previous animation.
  */
 export function createWatchLayoutAnimator() {
   /** @type {Animation[]} */
@@ -71,8 +95,8 @@ export function createWatchLayoutAnimator() {
   const insetElements = new Set()
   /** @type {HTMLElement | null} */
   let clippedLayout = null
-  /** @type {HTMLElement | null} */
-  let pinnedSidebar = null
+  /** @type {HTMLElement[]} */
+  let pinnedSidebars = []
   /** @type {HTMLElement | null} */
   let positionedLayout = null
   /** @type {Map<HTMLElement, string>} The clipped cards and their own overflow. */
@@ -93,8 +117,8 @@ export function createWatchLayoutAnimator() {
     insetElements.clear()
     clippedLayout?.style.removeProperty('overflow-x')
     clippedLayout = null
-    PINNED_PROPERTIES.forEach(property => pinnedSidebar?.style.removeProperty(property))
-    pinnedSidebar = null
+    pinnedSidebars.forEach(sidebar => PINNED_PROPERTIES.forEach(property => sidebar.style.removeProperty(property)))
+    pinnedSidebars = []
     positionedLayout?.style.removeProperty('position')
     positionedLayout = null
     clippedCards.forEach((overflow, card) => { card.style.overflow = overflow })
@@ -178,7 +202,7 @@ export function createWatchLayoutAnimator() {
     // where the areas are drawn instead of jumping to their final positions.
     const previousRects = reducedMotion ? [] : elements.map(element => element.getBoundingClientRect())
     const previousCardRects = reducedMotion ? new Map() : measureCards(elements)
-    const hadSidebar = !layout?.classList.contains('noSidebar')
+    const previousColumns = getColumns(layout)
     cancel()
     applyChange?.()
     if (reducedMotion) { return }
@@ -200,33 +224,36 @@ export function createWatchLayoutAnimator() {
       layout.style.overflowX = 'clip'
     }
 
-    const hasSidebar = !layout.classList.contains('noSidebar')
+    const columns = getColumns(layout)
     const rtl = getComputedStyle(layout).direction === 'rtl'
-    let infoEndOffset = 0
+    // How far each edge of the info area moves
+    const infoOffsets = { start: 0, end: 0 }
 
-    // The last panel of a closing sidebar column fades out while the column
-    // collapses. Keep it where it was drawn, instead of in the single column
-    // that the layout now has, where it would push the areas below it down.
-    const sidebarIndex = elements.findIndex(element => element.classList.contains('sidebarArea'))
     const infoIndex = elements.findIndex(element => element.classList.contains('infoArea'))
-    const sidebar = elements[sidebarIndex]
-    const sidebarRect = previousRects[sidebarIndex]
     const infoRect = previousRects[infoIndex]
-    const sidebarWasBesideInfo = sidebarRect && infoRect &&
-      (sidebarRect.left >= infoRect.right || sidebarRect.right <= infoRect.left)
-    if (hadSidebar && !hasSidebar && sidebarWasBesideInfo && sidebar.offsetHeight > 0) {
-      pin(layout, sidebar, sidebarRect)
-    }
-    // The panels that open an appearing sidebar column come in with the
-    // column at their full height and only fade in
-    // (scss-partials/_watch-layout.scss). Their own transition would start a
-    // frame later on the main thread, which can stall while the new layout is
-    // drawn, so a panel showed a sliver and then jumped open. Panels opened
-    // later still grow. Marked before measuring, as it changes their height.
-    if (!hadSidebar && hasSidebar && sidebar) {
-      panelsEnteringWithColumn = [...sidebar.querySelectorAll('.sidebar-panel-enter-from')]
-      panelsEnteringWithColumn.forEach(panel => { panel.dataset.enteringWithColumn = '' })
-    }
+    elements.forEach((element, index) => {
+      if (!element.classList.contains('sidebarArea')) { return }
+      const column = getColumn(element)
+      const rect = previousRects[index]
+      // The last panel of a closing sidebar column fades out while the column
+      // collapses. Keep it where it was drawn, instead of in the single column
+      // that the layout now has, where it would push the areas below it down.
+      const wasBesideInfo = infoRect && (rect.left >= infoRect.right || rect.right <= infoRect.left)
+      if (previousColumns[column] && !columns[column] && wasBesideInfo && element.offsetHeight > 0) {
+        pin(layout, element, rect)
+      }
+      // The panels that open an appearing sidebar column come in with the
+      // column at their full height and only fade in
+      // (scss-partials/_watch-layout.scss). Their own transition would start a
+      // frame later on the main thread, which can stall while the new layout is
+      // drawn, so a panel showed a sliver and then jumped open. Panels opened
+      // later still grow. Marked before measuring, as it changes their height.
+      if (!previousColumns[column] && columns[column]) {
+        const panels = [...element.querySelectorAll('.sidebar-panel-enter-from')]
+        panels.forEach(panel => { panel.dataset.enteringWithColumn = '' })
+        panelsEnteringWithColumn.push(...panels)
+      }
+    })
 
     // Measure every area and card before the first write. Clipping a card or
     // starting an animation between reads forced a page layout per card.
@@ -237,29 +264,32 @@ export function createWatchLayoutAnimator() {
       const nextRect = element.getBoundingClientRect()
       const isVideoPlayer = element.classList.contains('videoPlayer')
       if (element.classList.contains('sidebarArea')) {
+        const column = getColumn(element)
         // An appearing sidebar has no previous place. It slides in beside the
         // narrowing info area instead.
-        const endOffset = infoEndOffset
-        if (!hadSidebar && hasSidebar) {
-          writes.push(() => translate(element, endOffset, 0))
+        const edgeOffset = infoOffsets[column]
+        if (!previousColumns[column] && columns[column]) {
+          writes.push(() => translate(element, edgeOffset, 0))
         }
         // A closing sidebar slides out with the widening info area.
-        if (element === pinnedSidebar && Math.abs(endOffset) >= 0.5) {
+        if (pinnedSidebars.includes(element) && Math.abs(edgeOffset) >= 0.5) {
           writes.push(() => {
             track(applyAnimationSpeed(element.animate([
               { transform: 'none' },
-              { transform: `translateX(${-endOffset}px)` }
+              { transform: `translateX(${-edgeOffset}px)` }
             ], ANIMATION_OPTIONS)))
-            keepFixedBackgroundsInPlace(element, 0, 0, -endOffset)
+            keepFixedBackgroundsInPlace(element, 0, 0, -edgeOffset)
           })
         }
-        if (!hadSidebar || !hasSidebar) { return }
+        if (!previousColumns[column] || !columns[column]) { return }
       }
 
       const offsetX = previousRect.left - nextRect.left
       const offsetY = previousRect.top - nextRect.top
       if (element.classList.contains('infoArea')) {
-        infoEndOffset = rtl ? offsetX : previousRect.right - nextRect.right
+        const rightOffset = previousRect.right - nextRect.right
+        infoOffsets.start = rtl ? rightOffset : offsetX
+        infoOffsets.end = rtl ? offsetX : rightOffset
       }
       // Resized cards move and resize on their own, see planMorph.
       const cards = [...previousCardRects].filter(([card]) => element.contains(card))
@@ -315,7 +345,7 @@ export function createWatchLayoutAnimator() {
   function pin(layout, sidebar, rect) {
     positionedLayout = layout
     layout.style.position = 'relative'
-    pinnedSidebar = sidebar
+    pinnedSidebars.push(sidebar)
     Object.assign(sidebar.style, { position: 'absolute', boxSizing: 'border-box', width: `${rect.width}px`, left: '0px', top: '0px' })
     const origin = sidebar.getBoundingClientRect()
     sidebar.style.left = `${rect.left - origin.left}px`
@@ -329,8 +359,8 @@ export function createWatchLayoutAnimator() {
   function measureCards(areas) {
     /** @type {HTMLElement[]} */
     const cards = areas.filter(area => CARD_AREAS.some(name => area.classList.contains(name)))
-      .flatMap(area => [...area.querySelectorAll('.watchVideo')])
-      .filter(card => !card.parentElement?.closest('.watchVideo'))
+      .flatMap(area => [...area.querySelectorAll(CARD_SELECTOR)])
+      .filter(card => !card.parentElement?.closest(CARD_SELECTOR))
     return new Map(cards.map(card => [card, card.getBoundingClientRect()]))
   }
 

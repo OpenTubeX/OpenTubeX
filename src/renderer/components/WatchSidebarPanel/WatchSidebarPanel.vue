@@ -1,7 +1,7 @@
 <template>
   <Teleport
-    :to="dockTarget || 'body'"
-    :disabled="!dockTarget"
+    :to="dockTarget || slotTarget || 'body'"
+    :disabled="!dockTarget && !slotTarget"
   >
     <FtPhonePanel
       :enabled="phoneEnabled"
@@ -33,6 +33,8 @@ defineProps({
   icon: { type: Array, default: null },
   /** Docks the panel into the fullscreen player while set. */
   dockTarget: { type: Object, default: null },
+  /** The panel's place in a customized layout, see composables/useWatchPageLayout.js. */
+  slotTarget: { type: Object, default: null },
   phoneEnabled: { type: Boolean, default: false },
   phoneOpen: { type: Boolean, default: false },
   customHeader: { type: Boolean, default: false },

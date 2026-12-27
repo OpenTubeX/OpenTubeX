@@ -2183,6 +2183,15 @@ Settings:
     Customize: "Pertsonalizatu harpidetzen fitxak"
     Hint: "Aldatu Harpidetzak orriko fitxen ordena. Ezkutatutako fitxek beren lekua gordetzen dute berriro erakusten dituzunerako."
     Hidden: "(ezkutatuta)"
+  Watch Page Layout:
+    Title: "Ikusteko orriaren diseinua"
+    Customize: "Pertsonalizatu ikusteko orria"
+    Hint: "Arrastatu panelak bideoaren edozein aldetara. Leiho estuagoek bi aldeak zutabe bakarrean biltzen dituzte, eta leiho txikiek diseinu lehenetsia erabiltzen dute."
+    Left of the Video: "Bideoaren ezkerrean"
+    Below the Video: "Bideoaren azpian"
+    Right of the Video: "Bideoaren eskuinean"
+    Empty: "Panelik ez"
+    Comments Last: "Hemen beti azkena, korritu ahala iruzkin gehiago kargatzen direlako"
   Profile Setting: "{profile} profilak bakarrik erabiltzen du. Hautatu balio partekatua erabiltzeko."
   Twitch Account Settings:
     Twitch Account Settings: Twitch kontua

@@ -629,25 +629,44 @@ export function watchViewHandle(page, tabId = null) {
 }
 
 /**
- * Narrow toolbars move some video actions to their More menu.
+ * Finds a video action, which narrow toolbars move to their More menu, and
+ * opens the menu if the action is there.
+ * @param {import('@playwright/test').Page} page
+ * @param {string | RegExp} name
+ * @returns {Promise<import('@playwright/test').Locator>} the action's button
+ */
+async function revealVideoAction(page, name) {
+  const toolbar = page.locator('.watchVideoInfo .videoOptions')
+  const button = toolbar.getByRole('button', { name }).and(page.locator(':not(.moreActionsList *)'))
+  const more = toolbar.getByRole('button', { name: 'More options', exact: true })
+  const menu = page.locator('.moreActionsList')
+  const item = menu.getByRole('button', { name })
+  await expect(button.or(more).first()).toBeVisible()
+  // The menu always has an action, so it can open before the video has the requested one.
+  await expect.poll(async () => {
+    if (await button.count() > 0) return true
+    if (await menu.count() === 0) await more.click()
+    return await item.count() > 0
+  }).toBe(true)
+  if (await item.count() === 0) {
+    if (await menu.count() > 0) {
+      await page.keyboard.press('Escape')
+      await expect(menu).toHaveCount(0)
+    }
+    return button
+  }
+  // Phones open a bottom sheet, whose actions move while it slides in
+  if (await page.locator('[data-bottom-sheet]').count() > 0) await waitForBottomSheet(page)
+  return item
+}
+
+/**
+ * Clicks a video action in the toolbar or its More menu.
  * @param {import('@playwright/test').Page} page
  * @param {string | RegExp} name
  */
 export async function clickVideoAction(page, name) {
-  const toolbar = page.locator('.watchVideoInfo .videoOptions')
-  const button = toolbar.getByRole('button', { name })
-  const more = toolbar.getByRole('button', { name: 'More options', exact: true })
-  await expect(button.or(more).first()).toBeVisible()
-  if (await button.count() > 0) {
-    await button.click()
-  } else {
-    await more.click()
-    const list = page.locator('.moreActionsList')
-    await expect(list).toBeVisible()
-    // Phones open a bottom sheet, whose actions move while it slides in
-    if (await page.locator('[data-bottom-sheet]').count() > 0) await waitForBottomSheet(page)
-    await list.getByRole('button', { name }).click()
-  }
+  await (await revealVideoAction(page, name)).click()
 }
 
 /**
@@ -656,16 +675,9 @@ export async function clickVideoAction(page, name) {
  * @param {string | RegExp} name
  */
 export async function expectVideoAction(page, name) {
-  const toolbar = page.locator('.watchVideoInfo .videoOptions')
-  const button = toolbar.getByRole('button', { name })
-  const more = toolbar.getByRole('button', { name: 'More options', exact: true })
-  await expect(button.or(more).first()).toBeVisible()
-  if (await button.count() > 0) {
-    return
-  }
-  await more.click()
+  await expect(await revealVideoAction(page, name)).toBeVisible()
   const menu = page.locator('.moreActionsList')
-  await expect(menu.getByRole('button', { name })).toBeVisible()
+  if (await menu.count() === 0) return
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
 }

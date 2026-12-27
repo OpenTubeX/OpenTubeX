@@ -2136,6 +2136,15 @@ Settings:
     Customize: "Personalizar guias de inscrições"
     Hint: "Altere a ordem das guias na página Inscrições. As guias ocultas mantêm seu lugar para quando você mostrá-las novamente."
     Hidden: "(oculta)"
+  Watch Page Layout:
+    Title: "Layout da página de reprodução"
+    Customize: "Personalizar página de reprodução"
+    Hint: "Arraste os painéis para qualquer lado do vídeo. Janelas mais estreitas juntam os dois lados em uma coluna, e as pequenas usam o layout padrão."
+    Left of the Video: "À esquerda do vídeo"
+    Below the Video: "Abaixo do vídeo"
+    Right of the Video: "À direita do vídeo"
+    Empty: "Nenhum painel"
+    Comments Last: "Aqui fica sempre por último, porque mais comentários são carregados ao rolar"
   Profile Setting: "Usado apenas por {profile}. Selecione para usar o valor compartilhado."
   Twitch Account Settings:
     Twitch Account Settings: Conta da Twitch

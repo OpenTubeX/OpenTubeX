@@ -26,6 +26,15 @@
         :description="t('Tooltips.Theme Settings.TV Screen Margin')"
         :icon="['fas', 'fullscreen']"
       />
+      <!-- The mobile apps show the panels of the watch page as sheets, or beside the player on tablets. -->
+      <InterfaceCustomizer
+        v-if="!IS_CAPACITOR"
+        subpage="customize-watch-page"
+        :title="t('Settings.Watch Page Layout.Customize')"
+        :icon="['fas', 'table-columns']"
+        :tab-ids="['watchPage']"
+        setting-key="watchPageLayout"
+      />
       <FtSettingsRow
         v-if="usingElectron"
         :title="$t('Settings.Theme Settings.Use Custom Title Bar')"
@@ -183,6 +192,7 @@ import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtPrompt from '../../FtPrompt/FtPrompt.vue'
+import InterfaceCustomizer from './InterfaceCustomizer/InterfaceCustomizer.vue'
 
 import store from '../../../store/index'
 import { defaultUpdaterId } from '../../../store/modules/settings'

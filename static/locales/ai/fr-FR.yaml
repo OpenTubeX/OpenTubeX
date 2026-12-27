@@ -2155,6 +2155,15 @@ Settings:
     Customize: "Personnaliser les onglets des abonnements"
     Hint: "Modifiez l’ordre des onglets de la page Abonnements. Les onglets masqués conservent leur place pour quand vous les afficherez à nouveau."
     Hidden: "(masqué)"
+  Watch Page Layout:
+    Title: "Disposition de la page de lecture"
+    Customize: "Personnaliser la page de lecture"
+    Hint: "Faites glisser les panneaux de n’importe quel côté de la vidéo. Les fenêtres plus étroites réunissent les deux côtés dans une colonne et les petites fenêtres utilisent la disposition par défaut."
+    Left of the Video: "À gauche de la vidéo"
+    Below the Video: "Sous la vidéo"
+    Right of the Video: "À droite de la vidéo"
+    Empty: "Aucun panneau"
+    Comments Last: "Toujours en dernier ici, car d’autres commentaires se chargent pendant le défilement"
   Profile Setting: "Utilisé uniquement par {profile}. Sélectionnez pour utiliser plutôt la valeur partagée."
   Twitch Account Settings:
     Twitch Account Settings: Compte Twitch

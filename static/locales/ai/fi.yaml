@@ -2187,6 +2187,15 @@ Settings:
     Customize: "Mukauta tilausten välilehtiä"
     Hint: "Muuta Tilaukset-sivun välilehtien järjestystä. Piilotetut välilehdet säilyttävät paikkansa, kun näytät ne uudelleen."
     Hidden: "(piilotettu)"
+  Watch Page Layout:
+    Title: "Katselusivun asettelu"
+    Customize: "Mukauta katselusivua"
+    Hint: "Vedä paneelit mille tahansa videon puolelle. Kapeammat ikkunat yhdistävät molemmat puolet yhdeksi sarakkeeksi, ja pienet ikkunat käyttävät oletusasettelua."
+    Left of the Video: "Videosta vasemmalla"
+    Below the Video: "Videon alla"
+    Right of the Video: "Videosta oikealla"
+    Empty: "Ei paneeleja"
+    Comments Last: "Tässä aina viimeisenä, koska lisää kommentteja latautuu vierittäessä"
   Profile Setting: "Vain {profile} käyttää tätä. Valitse käyttääksesi jaettua arvoa."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-tili

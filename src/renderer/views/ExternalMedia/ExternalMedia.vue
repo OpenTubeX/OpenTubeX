@@ -11,7 +11,7 @@
       v-else-if="showsMediaState || info"
       ref="videoLayout"
       class="videoLayout"
-      :class="{ ambientModeActive: ambientModeActive && !showsMediaState, useTheatreMode, noSidebar }"
+      :class="[pageLayout.classes, { ambientModeActive: ambientModeActive && !showsMediaState, useTheatreMode }]"
       @toggle="handleFullscreenHostToggle"
     >
       <template v-if="showsMediaState">
@@ -77,10 +77,17 @@
           </div>
         </div>
         <div
-          v-if="loading"
+          v-if="loading || pageLayout.active"
           class="infoArea"
         >
-          <WatchVideoInfoSkeleton class="watchVideo" />
+          <WatchVideoInfoSkeleton
+            v-if="loading"
+            class="watchVideo"
+          />
+          <div
+            v-if="pageLayout.active"
+            v-panel-slots="pageLayout.regions.below"
+          />
         </div>
       </template>
       <template v-else>
@@ -545,42 +552,57 @@
             :expanded="mobilePanel === 'playlist'"
             @open="mobilePanel = 'playlist'"
           />
-          <FtPhonePanel
-            :enabled="phonePanelsEnabled"
-            :open="mobilePanel === 'description'"
-            class="phoneDescriptionPanel"
-            :title="t('Description.Title')"
-            :icon="['fas', 'align-left']"
-            @close="mobilePanel = null"
+          <Teleport
+            :to="pageLayout.slotOf('description') || 'body'"
+            :disabled="!pageLayout.slotOf('description')"
           >
-            <WatchVideoDescription
-              v-if="hasDescription"
-              class="watchVideo externalMediaDescription"
-              :description="descriptionHtml"
-              :tags="metadata.tags"
-              :tag-platform="followableCreatorChannel?.platform ?? null"
-              :license="metadata.license"
-              :always-expanded="phonePanelsEnabled"
-              :expanded="descriptionMode === 'expanded'"
-              @timestamp-event="seekTo"
-            />
-          </FtPhonePanel>
+            <FtPhonePanel
+              :enabled="phonePanelsEnabled"
+              :open="mobilePanel === 'description'"
+              class="phoneDescriptionPanel"
+              :title="t('Description.Title')"
+              :icon="['fas', 'align-left']"
+              @close="mobilePanel = null"
+            >
+              <WatchVideoDescription
+                v-if="hasDescription"
+                class="watchVideo externalMediaDescription"
+                :description="descriptionHtml"
+                :tags="metadata.tags"
+                :tag-platform="followableCreatorChannel?.platform ?? null"
+                :license="metadata.license"
+                :always-expanded="phonePanelsEnabled"
+                :expanded="descriptionMode === 'expanded'"
+                @timestamp-event="seekTo"
+              />
+            </FtPhonePanel>
+          </Teleport>
+          <div
+            v-if="pageLayout.active"
+            v-panel-slots="pageLayout.regions.below"
+          />
         </div>
       </template>
       <aside class="sidebarArea">
         <template v-if="showsMediaState">
-          <FtCard
-            v-if="hasSidebar && loading && chatAvailable && chatOpen"
-            class="watchVideoSideBar externalMediaChatSkeleton"
-            :style="twitchChatSize ? { blockSize: `${twitchChatSize}px` } : null"
-            aria-hidden="true"
+          <Teleport
+            :to="pageLayout.slotOf('liveChat') || 'body'"
+            :disabled="!pageLayout.slotOf('liveChat')"
           >
-            <div class="externalMediaChatSkeletonTitle ft-shimmer" />
-            <LiveChatSkeleton />
-          </FtCard>
+            <FtCard
+              v-if="!phonePanelsEnabled && loading && chatAvailable && chatOpen"
+              class="watchVideoSideBar externalMediaChatSkeleton"
+              :style="twitchChatSize ? { blockSize: `${twitchChatSize}px` } : null"
+              aria-hidden="true"
+            >
+              <div class="externalMediaChatSkeletonTitle ft-shimmer" />
+              <LiveChatSkeleton />
+            </FtCard>
+          </Teleport>
         </template>
         <template v-else>
           <WatchSidebarPanel
+            :slot-target="pageLayout.slotOf('chapters')"
             :phone-enabled="phonePanelsEnabled"
             :phone-open="chaptersSheetOpen"
             :title="t('Chapters.Chapters')"
@@ -604,6 +626,7 @@
           </WatchSidebarPanel>
           <WatchSidebarPanel
             :dock-target="fullscreenDocks.transcript.target"
+            :slot-target="pageLayout.slotOf('transcript')"
             :phone-enabled="phonePanelsEnabled"
             :phone-open="mobilePanel === 'transcript'"
             :title="t('Video.Transcript.Title')"
@@ -624,6 +647,7 @@
           </WatchSidebarPanel>
           <WatchSidebarPanel
             :dock-target="fullscreenDocks.liveChat.target"
+            :slot-target="pageLayout.slotOf('liveChat')"
             :phone-enabled="phonePanelsEnabled"
             :phone-open="mobilePanel === 'chat'"
             :title="twitchChatTarget?.type === 'replay' ? t('Video.Live Chat Replay') : t('Video.Live Chat')"
@@ -652,6 +676,7 @@
              skip media that fails to load. -->
         <WatchSidebarPanel
           :dock-target="fullscreenDocks.queue.target"
+          :slot-target="pageLayout.slotOf('queue')"
           :phone-enabled="phonePanelsEnabled"
           :phone-open="mobilePanel === 'queue'"
           :title="t('Video.Queue')"
@@ -669,6 +694,7 @@
         </WatchSidebarPanel>
         <WatchSidebarPanel
           :dock-target="fullscreenDocks.playlist.target"
+          :slot-target="pageLayout.slotOf('playlist')"
           :phone-enabled="phonePanelsEnabled"
           :phone-open="mobilePanel === 'playlist'"
           :title="t('Playlist.Playlist')"
@@ -694,7 +720,16 @@
             @skip-availability-change="availability => playlistSkipAvailability = availability"
           />
         </WatchSidebarPanel>
+        <div
+          v-if="pageLayout.active"
+          v-panel-slots="pageLayout.regions.end"
+        />
       </aside>
+      <div
+        v-if="pageLayout.active"
+        v-panel-slots="pageLayout.regions.start"
+        class="sidebarArea startSidebarArea"
+      />
     </div>
     <FtStreamTogetherPopover
       v-if="streamCollaborators.length > 0"
@@ -766,6 +801,8 @@ import { useRootClass } from '../../helpers/rootClasses'
 import { getPreferredCaption } from '../../../captionLanguages'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { usePanelSize } from '../../composables/usePanelSize'
+import { getWatchPageLayoutAction, useWatchPageLayout } from '../../composables/useWatchPageLayout'
+import { vPanelSlots } from '../../directives/vPanelSlots'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { mayBeBlockedProxy } from '../../helpers/proxyBlockHint'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
@@ -1196,12 +1233,33 @@ watch(upcomingRssPreloadUrls, (urls, previousUrls) => {
 }, { immediate: true })
 // Like on the watch page, the playlist the media plays from lists its entries.
 const playlistPanelAvailable = computed(() => mediaPlaylist.playlist.value !== null && historyId.value !== null)
-const sidebarPanelsOpen = computed(() => Boolean(chatAvailable.value && chatOpen.value) || chaptersPanelOpen.value ||
-  transcriptPanelOpen.value || queueAvailable.value || playlistPanelAvailable.value)
-// Phones show the panels as sheets instead.
-const hasSidebar = computed(() => !phonePanelsEnabled.value && sidebarPanelsOpen.value)
-const theatreTogglePossible = computed(() => theatreLayoutAvailable.value && hasSidebar.value)
-const noSidebar = computed(() => !hasSidebar.value)
+const pageLayout = useWatchPageLayout({
+  layoutElement: videoLayout,
+  isPanelShown,
+  isAllowed: () => !phoneLayout.value,
+  // Media that loads or fails replaces the info area, which can hold the queue and the playlist.
+  movesPanels: [showsMediaState],
+})
+const theatreTogglePossible = computed(() => (theatreLayoutAvailable.value || pageLayout.active) &&
+  (pageLayout.startColumnShown || pageLayout.endColumnShown))
+
+/**
+ * Like on the watch page, whether the page shows a panel, or its skeleton.
+ * @param {string} panel
+ */
+function isPanelShown(panel) {
+  // Phones show the panels as sheets instead.
+  if (phonePanelsEnabled.value) return false
+  switch (panel) {
+    case 'description': return !showsMediaState.value && hasDescription.value
+    case 'chapters': return chaptersPanelOpen.value
+    case 'transcript': return transcriptPanelOpen.value
+    case 'liveChat': return Boolean(chatAvailable.value && chatOpen.value)
+    case 'queue': return queueAvailable.value
+    case 'playlist': return playlistPanelAvailable.value
+    default: return false
+  }
+}
 // Whether the layout shows loaded media, unlike the state that replaces it
 // while media loads or after it failed to load
 let layoutShowsMedia = false
@@ -1209,7 +1267,7 @@ watch(showsMediaState, shows => { layoutShowsMedia = !shows }, { flush: 'post', 
 // This runs before the render that changes the layout, so the animator
 // measures the areas where they were drawn. Media that has just loaded
 // replaces the areas instead of moving them.
-watch(noSidebar, () => {
+watch(() => pageLayout.shownColumns, () => {
   if (layoutShowsMedia && !showsMediaState.value) layoutAnimator.animate(videoLayout.value)
 })
 // Like on the watch page, with theatre as the default, the first panel opened
@@ -1328,7 +1386,8 @@ const toolbarActions = computed(() => ({
     icon: ['fas', 'file-lines'],
     active: transcriptShown.value,
     run: toggleTranscript
-  }
+  },
+  ...(!phoneLayout.value && { customizeLayout: getWatchPageLayoutAction(t) }),
 }))
 
 // Like on the Watch page, the external player continues where this player is

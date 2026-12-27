@@ -2164,6 +2164,15 @@ Settings:
     Customize: "Personalizar separadores de subscrições"
     Hint: "Altere a ordem dos separadores na página Subscrições. Os separadores ocultos mantêm o seu lugar para quando os voltar a mostrar."
     Hidden: "(oculto)"
+  Watch Page Layout:
+    Title: "Disposição da página de reprodução"
+    Customize: "Personalizar página de reprodução"
+    Hint: "Arraste os painéis para qualquer lado do vídeo. As janelas mais estreitas juntam os dois lados numa coluna e as pequenas usam a disposição predefinida."
+    Left of the Video: "À esquerda do vídeo"
+    Below the Video: "Abaixo do vídeo"
+    Right of the Video: "À direita do vídeo"
+    Empty: "Sem painéis"
+    Comments Last: "Aqui fica sempre em último, pois são carregados mais comentários ao deslizar"
   Profile Setting: "Usado apenas por {profile}. Selecione para usar o valor partilhado."
   Twitch Account Settings:
     Twitch Account Settings: Conta da Twitch

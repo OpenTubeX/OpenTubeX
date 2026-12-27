@@ -2455,6 +2455,15 @@ Settings:
     Customize: "Pas intekeningoortjies aan"
     Hint: "Verander die volgorde van die oortjies op die Intekeninge-bladsy. Versteekte oortjies behou hul plek vir wanneer jy hulle weer wys."
     Hidden: "(versteek)"
+  Watch Page Layout:
+    Title: "Kykbladuitleg"
+    Customize: "Pas kykblad aan"
+    Hint: "Sleep die panele na enige kant van die video. Smaller vensters plaas albei kante in een kolom, en klein vensters gebruik die verstekuitleg."
+    Left of the Video: "Links van die video"
+    Below the Video: "Onder die video"
+    Right of the Video: "Regs van die video"
+    Empty: "Geen panele nie"
+    Comments Last: "Altyd laaste hier, want meer opmerkings laai terwyl jy rol"
   Profile Setting: "Word net deur {profile} gebruik. Kies om eerder die gedeelde waarde te gebruik."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-rekening

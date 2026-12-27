@@ -1,17 +1,19 @@
 <template>
   <FtCard
+    ref="card"
     class="card"
-    :class="{ fullscreenCommentCard: fullscreenOverlay, phoneCommentCard: phonePanelHeader }"
+    :class="{ fullscreenCommentCard: fullscreenOverlay, phoneCommentCard: phonePanelHeader, sideCommentCard: inSidePanel }"
+    :style="{ '--panel-resize-size': inSidePanel && panelSize ? `${panelSize}px` : null }"
   >
     <Teleport
       :to="phonePanelHeader || 'body'"
       :disabled="!phonePanelHeader"
     >
       <header
-        v-if="fullscreenOverlay || phonePanelHeader"
+        v-if="commentsScrollInPanel"
         ref="commentHeader"
         class="fullscreenCommentHeader"
-        :class="{ phoneCommentHeader: phonePanelHeader }"
+        :class="{ phoneCommentHeader: phonePanelHeader, sideCommentHeader: inSidePanel }"
       >
         <!-- Phones show only the count, so the actions fit beside it. -->
         <h3 :aria-label="phonePanelHeader ? commentsTitle : null">
@@ -75,7 +77,7 @@
             />
           </button>
           <button
-            v-if="!phonePanelHeader"
+            v-if="fullscreenOverlay"
             type="button"
             class="fullscreenCommentAction"
             :aria-label="$t('Comments.Hide Comments')"
@@ -113,7 +115,7 @@
       </header>
     </Teleport>
     <div
-      v-if="!fullscreenOverlay && !phonePanelHeader && canUseCommentTools"
+      v-if="!commentsScrollInPanel && canUseCommentTools"
       class="commentHeader"
     >
       <h3 class="commentsTitle">
@@ -194,7 +196,7 @@
       ref="commentsContentWrapper"
       v-overlay-scrollbars="commentsScrollInPanel"
       class="commentsContentWrapper"
-      @scroll.passive="rememberFullscreenScroll"
+      @scroll.passive="rememberScroll"
     >
       <div
         ref="commentsContent"
@@ -249,7 +251,7 @@
         <div
           v-else-if="commentsDisabled || (showComments && !isLoading)"
           class="noComments"
-          :class="{ noCommentsMessageOnly: commentsDisabled || fullscreenOverlay || phonePanelHeader }"
+          :class="{ noCommentsMessageOnly: commentsDisabled || commentsScrollInPanel }"
         >
           <h3
             v-if="commentsDisabled"
@@ -270,7 +272,7 @@
             {{ $t("Comments.There are no comments available for this video") }}
           </h3>
           <div
-            v-if="!fullscreenOverlay && !phonePanelHeader && !commentsDisabled"
+            v-if="!commentsScrollInPanel && !commentsDisabled"
             class="noCommentActions"
           >
             <FtIconButton
@@ -331,6 +333,13 @@
         </div>
       </div>
     </div>
+    <FtPanelResizeHandle
+      v-model="panelSize"
+      :target="card?.$el"
+      :scroller="commentsContentWrapper"
+      :min="240"
+      :disabled="!inSidePanel"
+    />
   </FtCard>
 </template>
 
@@ -348,6 +357,7 @@ import CommentThread from './CommentThread.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtLoader from '../FtLoader/FtLoader.vue'
+import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import FtSelect from '../FtSelect/FtSelect.vue'
 
 import store from '../../store/index'
@@ -362,6 +372,7 @@ import { getWatchedComments } from '../../helpers/commentReplyNotifications'
 
 import { debounce, formatDurationAsTimestamp, getInvidiousApiErrorMessage, showInvidiousFallbackToast, copyToClipboard, formatViewCount, showApiErrorToast } from '../../helpers/utils'
 import { useFittedHeader } from '../../composables/useFittedHeader'
+import { usePanelSize } from '../../composables/usePanelSize'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { useTabToast } from '../../composables/useTabToast'
 import { useTextTranslationSettings } from '../../composables/useTextTranslation'
@@ -403,11 +414,16 @@ import {
 const showTabToast = useTabToast()
 const phonePanelHeader = inject('phonePanelHeader', null)
 const getLikelyCommentLanguage = inject(likelyTextLanguageKey, null)
-// Only the fullscreen dock and the phone sheet scroll the comments themselves.
-// Elsewhere the page scrolls them, and a scroll container around them would
-// clip the margin in which Chromium renders the `content-visibility: auto`
-// threads ahead of time, so they would show up blank while scrolling in.
-const commentsScrollInPanel = computed(() => !!(props.fullscreenOverlay || phonePanelHeader?.value))
+const inSidePanel = computed(() => props.sidePanel && !props.fullscreenOverlay && !phonePanelHeader?.value)
+// Only the fullscreen dock, the phone sheet and the panel beside the video
+// scroll the comments themselves. Elsewhere the page scrolls them, and a scroll
+// container around them would clip the margin in which Chromium renders the
+// `content-visibility: auto` threads ahead of time, so they would show up blank
+// while scrolling in.
+const commentsScrollInPanel = computed(() => !!(props.fullscreenOverlay || phonePanelHeader?.value || inSidePanel.value))
+const card = useTemplateRef('card')
+/** The height that the panel beside the video was resized to */
+const panelSize = usePanelSize('opentubex-comments-panel-height')
 const { t } = useI18n()
 const shortenViewCounts = computed(() => store.getters.getShortenViewCounts)
 
@@ -449,6 +465,11 @@ const props = defineProps({
     default: null,
   },
   fullscreenOverlay: {
+    type: Boolean,
+    default: false,
+  },
+  /** Shows the comments as a panel beside the video, which scrolls them itself. */
+  sidePanel: {
     type: Boolean,
     default: false,
   },
@@ -897,33 +918,38 @@ onBeforeUnmount(onCommentPinsChanged(() => commentPinStorageKey.value, async () 
   } while (save !== lastCommentPinSave)
   if (commentPinStorageKey.value === contentKey) readCommentPins(contentKey)
 }))
-let fullscreenScrollTop = 0
+// The dock and the panel beside the video each keep their scroll position.
+const scrollTops = { dock: 0, side: 0 }
+const scrollPlace = computed(() => {
+  if (props.fullscreenOverlay) return 'dock'
+  return inSidePanel.value ? 'side' : null
+})
 // Bumped whenever the loaded list is replaced, so responses for the previous
 // list (another sort order, a reload, another highlighted comment) are dropped.
 let commentListGeneration = 0
 const MAX_HIGHLIGHTED_REPLY_PAGES = 20
 
-function rememberFullscreenScroll(event) {
-  if (props.fullscreenOverlay) fullscreenScrollTop = event.target.scrollTop
+function rememberScroll(event) {
+  if (scrollPlace.value) scrollTops[scrollPlace.value] = event.target.scrollTop
 }
 
-watch(() => props.fullscreenOverlay, (fullscreenOverlay) => {
-  if (fullscreenOverlay) {
-    nextTick(() => {
-      if (commentsContentWrapper.value != null) {
-        restoreOverlayScrollTop(commentsContentWrapper.value, fullscreenScrollTop)
-      }
-    })
-  }
+watch(scrollPlace, (place) => {
+  if (!place) return
+  nextTick(() => {
+    if (commentsContentWrapper.value != null) {
+      restoreOverlayScrollTop(commentsContentWrapper.value, scrollTops[place])
+    }
+  })
 })
 
 /**
- * Sends the fullscreen dock back to the first comment, for the reloads and sort
- * changes that replace the whole list. The old offset points at comments that
- * are gone and would leave the dock parked past the end of the shorter list.
+ * Sends the panels back to the first comment, for the reloads and sort changes
+ * that replace the whole list. The old offset points at comments that are gone
+ * and would leave the panel parked past the end of the shorter list.
  */
 function resetCommentsScroll() {
-  fullscreenScrollTop = 0
+  scrollTops.dock = 0
+  scrollTops.side = 0
 
   if (commentsContentWrapper.value != null) {
     restoreOverlayScrollTop(commentsContentWrapper.value, 0)
@@ -945,7 +971,7 @@ function scrollToHighlightedComment() {
   // Leaves a small gap above the highlighted comment's badge.
   const top = wrapper.scrollTop + target.getBoundingClientRect().top - wrapper.getBoundingClientRect().top - 8
   restoreOverlayScrollTop(wrapper, top)
-  if (props.fullscreenOverlay) fullscreenScrollTop = wrapper.scrollTop
+  if (scrollPlace.value) scrollTops[scrollPlace.value] = wrapper.scrollTop
 }
 
 /**
@@ -1936,14 +1962,13 @@ const commentsTitle = computed(() => {
   return t('Comments.Comment Count', { count: formattedCommentCount.value }, commentCount.value)
 })
 
-// Docks and phone sheets keep the header in one row. When the title and every
+// Panels keep the header in one row. When the title and every
 // action do not fit, the title icon hides (level 1), then Sort and Reload move
 // into a More menu (level 2).
 const commentHeader = useTemplateRef('commentHeader')
-const oneRowHeader = computed(() => props.fullscreenOverlay || !!phonePanelHeader?.value)
 const commentHeaderLabel = useTemplateRef('commentHeaderLabel')
 useFittedHeader(commentHeader, commentHeaderLabel, {
-  enabled: () => oneRowHeader.value,
+  enabled: () => commentsScrollInPanel.value,
   // Without Sort, a More menu would only take the place of Reload.
   maxLevel: () => canSortComments.value && !props.commentsDisabled ? 2 : 1,
   contents: [formattedCommentCount, canUseCommentTools, canSortComments, () => props.commentsDisabled],

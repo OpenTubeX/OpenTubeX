@@ -2206,6 +2206,15 @@ Settings:
     Customize: "Abunəlik vərəqlərini fərdiləşdir"
     Hint: "Abunəliklər səhifəsindəki vərəqlərin sırasını dəyişin. Gizlədilmiş vərəqlər yenidən göstərildikdə öz yerlərini saxlayır."
     Hidden: "(gizli)"
+  Watch Page Layout:
+    Title: "Baxış səhifəsinin düzülüşü"
+    Customize: "Baxış səhifəsini fərdiləşdir"
+    Hint: "Panelləri videonun istənilən tərəfinə sürükləyin. Daha dar pəncərələr hər iki tərəfi bir sütunda birləşdirir, kiçik pəncərələr isə standart düzülüşdən istifadə edir."
+    Left of the Video: "Videonun solunda"
+    Below the Video: "Videonun altında"
+    Right of the Video: "Videonun sağında"
+    Empty: "Panel yoxdur"
+    Comments Last: "Burada həmişə sonuncudur, çünki sürüşdürdükcə daha çox şərh yüklənir"
   Profile Setting: "Yalnız {profile} istifadə edir. Əvəzində ortaq dəyərdən istifadə etmək üçün seçin."
   Twitch Account Settings:
     Twitch Account Settings: Twitch hesabı

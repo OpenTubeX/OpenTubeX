@@ -2186,6 +2186,15 @@ Settings:
     Customize: "Personelaat ivinelloù ar c'houmanantoù"
     Hint: "Kemmañ urzh an ivinelloù war ar bajenn Koumanantoù. An ivinelloù kuzhet a vir o lec'h evit pa vint diskouezet en-dro."
     Hidden: "(kuzhet)"
+  Watch Page Layout:
+    Title: "Kempenn ar bajenn lenn"
+    Customize: "Personelaat ar bajenn lenn"
+    Hint: "Riklit ar panelloù da n’eus forzh pe du eus ar video. Ar prenestroù strishoc’h a laka an daou du en ur bann hepken, hag ar re vihan a implij ar c’hempenn dre ziouer."
+    Left of the Video: "A-gleiz d’ar video"
+    Below the Video: "Dindan ar video"
+    Right of the Video: "A-zehou d’ar video"
+    Empty: "Panell ebet"
+    Comments Last: "Bepred diwezhañ amañ, rak muioc’h a evezhiadennoù a vez karget pa zibunit"
   Profile Setting: "Implijet gant {profile} hepken. Dibabit evit implijout an talvoud rannet kentoc'h."
   Twitch Account Settings:
     Twitch Account Settings: Kont Twitch

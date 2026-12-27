@@ -1043,6 +1043,15 @@ Settings:
     Customize: Customize subscription tabs
     Hint: "Change the order of the tabs on the Subscriptions page. Hidden tabs keep their place for when you show them again."
     Hidden: "(hidden)"
+  Watch Page Layout:
+    Title: "Watch page layout"
+    Customize: "Customize watch page"
+    Hint: "Drag the panels to any side of the video. Narrower windows put both sides into one column, and small windows use the default layout."
+    Left of the Video: "Left of the video"
+    Below the Video: "Below the video"
+    Right of the Video: "Right of the video"
+    Empty: "No panels"
+    Comments Last: "Always last here, as more comments load while you scroll"
   # On Settings Page
   Settings: Settings
   Quick Settings:

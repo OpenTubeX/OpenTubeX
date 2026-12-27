@@ -225,6 +225,7 @@ export const SYNC_SETTING_LABELS = {
   historyRetentionDays: ['Settings.Privacy Settings.Automatic History Deletion', 'Settings.Privacy Settings.Watch History Retention'],
   holdPlaybackRateMultiplier: 'Settings.Player Settings.Hold to Speed Up.Hold to Speed Up',
   homeSectionLayout: 'Home Page.Customize',
+  watchPageLayout: 'Settings.Watch Page Layout.Title',
   iconPack: 'Settings.Theme Settings.Icon Pack.Icon Pack',
   includeSubscriptionCollaborations: 'Settings.Subscription Settings.Show Collaborations From Other Channels',
   internetConnectivityChecks: 'Settings.Privacy Settings.Internet Connectivity Checks',
