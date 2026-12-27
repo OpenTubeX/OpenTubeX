@@ -17,7 +17,7 @@
       }"
       :style="{
         // Labeled toolbars pad their buttons to fit the label
-        padding: showLabel ? null : padding + 'px',
+        padding: showLabel || $slots.label ? null : padding + 'px',
         fontSize: size + 'px',
         // Only while it has a dropdown, as menus opened from the button name it too
         ...(dropdownShown || dropdownRendered ? { anchorName: getDropdownAnchor() } : {})
@@ -49,11 +49,14 @@
         :icon="icon"
         :spin="spin"
       />
-      <span
-        v-if="showLabel"
-        class="iconButtonLabel"
-        aria-hidden="true"
-      >{{ label || title }}</span>
+      <!-- Holds the label of a toolbar that lays out its buttons itself. -->
+      <slot name="label">
+        <span
+          v-if="showLabel"
+          class="iconButtonLabel"
+          aria-hidden="true"
+        >{{ label || title }}</span>
+      </slot>
     </button>
     <template v-if="(dropdownShown || dropdownRendered) && settingsOverlayActive">
       <slot v-if="dropdownShown && ownsPhoneSheet()" />

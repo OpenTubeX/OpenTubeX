@@ -637,6 +637,10 @@ Settings:
       Network: sarea
       Disk: diskoa
     Label: Errendimendua
+  Indicators: Adierazleak
+  New Settings:
+    Show New Settings: Markatu azken bertsioan gehitutako ezarpenak
+    Description: Azken bertsioan gehitua
   General Settings:
     Vim Navigation:
       Label: 'Vim estiloko nabigazioa'

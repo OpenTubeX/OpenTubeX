@@ -637,6 +637,10 @@ Settings:
       Network: jaringan
       Disk: disk
     Label: Performa
+  Indicators: Indikator
+  New Settings:
+    Show New Settings: Tandai pengaturan yang ditambahkan di versi terbaru
+    Description: Ditambahkan di versi terbaru
   General Settings:
     Vim Navigation:
       Label: 'Navigasi gaya Vim'

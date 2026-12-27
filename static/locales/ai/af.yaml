@@ -848,6 +848,10 @@ Settings:
       Network: netwerk
       Disk: skyf
     Label: Werkverrigting
+  Indicators: Aanwysers
+  New Settings:
+    Show New Settings: Merk instellings wat in die nuutste weergawe bygevoeg is
+    Description: Bygevoeg in die nuutste weergawe
   Restart Required: 'Herbegin vereis'
   The app needs to restart for changes to take effect. Restart and apply change?: Die toep moet herbegin vir die veranderinge om in werking te tree. Herbegin en pas die verandering toe?
   General Settings:

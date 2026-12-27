@@ -10,7 +10,7 @@
     theme="base-no-default"
   >
     <RecommendationOptionsSheet :title="t('YouTube Account.Recommendations')">
-      <div class="youtubeRecommendationSettings">
+      <div class="optionSwitches">
         <FtToggleSwitch
           :label="t('Home Page.Show in full on the overview')"
           :description="fullLocked ? t('Home Page.Show in full on the overview only section description') : t('Home Page.Show in full on the overview description')"

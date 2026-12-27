@@ -96,6 +96,7 @@
               class="selectLabelText"
               :title="label || placeholder"
             >{{ label || placeholder }}</span>
+            <FtNewSettingBadge :setting-key="settingKey" />
           </label>
         </legend>
       </fieldset>
@@ -308,6 +309,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, useId, useSlots, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import FtNewSettingBadge from '../FtNewSettingBadge/FtNewSettingBadge.vue'
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 

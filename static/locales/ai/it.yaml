@@ -637,6 +637,10 @@ Settings:
       Network: rete
       Disk: disco
     Label: Prestazioni
+  Indicators: Indicatori
+  New Settings:
+    Show New Settings: "Contrassegna le impostazioni aggiunte nell'ultima versione"
+    Description: "Aggiunta nell'ultima versione"
   General Settings:
     Vim Navigation:
       Label: 'Navigazione in stile Vim'

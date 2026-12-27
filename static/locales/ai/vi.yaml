@@ -637,6 +637,10 @@ Settings:
       Network: mạng
       Disk: ổ đĩa
     Label: Hiệu năng
+  Indicators: Chỉ báo
+  New Settings:
+    Show New Settings: Đánh dấu các cài đặt được thêm trong phiên bản mới nhất
+    Description: Được thêm trong phiên bản mới nhất
   General Settings:
     Vim Navigation:
       Label: 'Điều hướng kiểu Vim'

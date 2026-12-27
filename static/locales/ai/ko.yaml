@@ -731,6 +731,10 @@ Settings:
       Network: 네트워크
       Disk: 디스크
     Label: 성능
+  Indicators: 표시기
+  New Settings:
+    Show New Settings: 최신 버전에서 추가된 설정 표시
+    Description: 최신 버전에서 추가됨
   Restart Required: '다시 시작 필요'
   General Settings:
     Vim Navigation:

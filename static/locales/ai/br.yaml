@@ -637,6 +637,10 @@ Settings:
       Network: "ar rouedad"
       Disk: "ar bladenn"
     Label: Digonusted
+  Indicators: Merkerioù
+  New Settings:
+    Show New Settings: Merkañ an arventennoù ouzhpennet er stumm diwezhañ
+    Description: Ouzhpennet er stumm diwezhañ
   General Settings:
     Vim Navigation:
       Label: 'Merdeiñ e doare Vim'

@@ -345,7 +345,7 @@
    is as tall as the track, so a wrapped badge clears it. Switches without
    badges keep the label around the track, as their focus ring follows the
    label. */
-.labelHidden:not(.trailing):has(> .switch-label > .performanceImpact) {
+.labelHidden:not(.trailing):has(> .switch-label > :is(.performanceImpact, .newSettingBadge)) {
   .switch-label {
     padding-inline-start: 6px;
   }

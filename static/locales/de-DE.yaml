@@ -2510,6 +2510,10 @@ Settings:
       Memory: Arbeitsspeicher
       Network: Netzwerk
       Disk: Festplatte
+  Indicators: Hinweise
+  New Settings:
+    Show New Settings: In der neuesten Version hinzugekommene Einstellungen markieren
+    Description: In der neuesten Version hinzugekommen
   Context Menu Search Settings:
     Context Menu Search Settings: "Markierten Text suchen"
     Description: >-

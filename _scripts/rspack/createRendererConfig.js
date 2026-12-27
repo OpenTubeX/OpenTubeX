@@ -11,7 +11,7 @@ const postcssFontScale = require('./postcssFontScale')
 const postcssFontWeight = require('./postcssFontWeight')
 const postcssInputModality = require('./postcssInputModality')
 const getBuildCommit = require('./buildCommit')
-const getSettingsSearchIcons = require('./settingsSearchIcons')
+const getSettingsMetadata = require('./settingsMetadata')
 const {
   SHAKA_LOCALE_MAPPINGS,
   SHAKA_LOCALES_PREBUNDLED
@@ -57,6 +57,7 @@ module.exports = function createRendererConfig({
   templateParameters,
   copyPatterns = []
 }) {
+  const settingsMetadata = getSettingsMetadata()
   const processLocalesPlugin = new ProcessLocalesPlugin({
     compress: compressLocales,
     hotReload: isDevMode,
@@ -215,7 +216,9 @@ module.exports = function createRendererConfig({
         'process.env.SWIPER_VERSION': `'${swiperVersion}'`,
         'process.env.SHAKA_LOCALE_MAPPINGS': JSON.stringify(SHAKA_LOCALE_MAPPINGS),
         'process.env.SHAKA_LOCALES_PREBUNDLED': JSON.stringify(SHAKA_LOCALES_PREBUNDLED),
-        'process.env.SETTINGS_SEARCH_ICONS': JSON.stringify(getSettingsSearchIcons())
+        'process.env.NEW_SETTINGS': JSON.stringify(settingsMetadata.newSettings),
+        'process.env.SETTINGS_SEARCH_ICONS': JSON.stringify(settingsMetadata.icons),
+        'process.env.SETTINGS_SEARCH_TAGS': JSON.stringify(settingsMetadata.tags)
       }),
       new HtmlWebpackPlugin({
         filename: 'index.html',

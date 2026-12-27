@@ -752,6 +752,10 @@ Settings:
       Network: tinklo
       Disk: disko
     Label: Našumas
+  Indicators: Indikatoriai
+  New Settings:
+    Show New Settings: Žymėti naujausioje versijoje pridėtus nustatymus
+    Description: Pridėta naujausioje versijoje
   Restart Required: 'Reikia paleisti iš naujo'
   General Settings:
     Vim Navigation:

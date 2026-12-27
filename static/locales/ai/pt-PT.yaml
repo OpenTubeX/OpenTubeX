@@ -592,6 +592,10 @@ Settings:
       Network: rede
       Disk: disco
     Label: Desempenho
+  Indicators: Indicadores
+  New Settings:
+    Show New Settings: Assinalar definições adicionadas na versão mais recente
+    Description: Adicionada na versão mais recente
   General Settings:
     Vim Navigation:
       Label: 'Navegação ao estilo Vim'

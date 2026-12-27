@@ -745,6 +745,10 @@ Settings:
       Network: نیٹ ورک
       Disk: ڈسک
     Label: کارکردگی
+  Indicators: اشارے
+  New Settings:
+    Show New Settings: تازہ ترین ورژن میں شامل کی گئی ترتیبات کو نشان زد کریں
+    Description: تازہ ترین ورژن میں شامل کیا گیا
   General Settings:
     Vim Navigation:
       Label: 'Vim طرز کی نیویگیشن'

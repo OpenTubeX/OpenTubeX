@@ -509,6 +509,10 @@ Settings:
       Network: võrgu
       Disk: ketta
     Label: Jõudlus
+  Indicators: Näidikud
+  New Settings:
+    Show New Settings: Märgi uusimas versioonis lisatud seaded
+    Description: Lisatud uusimas versioonis
   General Settings:
     Vim Navigation:
       Label: 'Vim-stiilis navigeerimine'

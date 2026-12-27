@@ -84,22 +84,23 @@
           </span>
         </span>
       </span>
-      <FtPerformanceImpact
-        v-if="!registerRowSwitch"
-        :setting-key="performanceImpactKey || settingKey"
-      />
+      <template v-if="!hasRowBadges">
+        <FtPerformanceImpact :setting-key="performanceImpactKey || settingKey" />
+        <FtNewSettingBadge :setting-key="settingKey" />
+      </template>
     </label>
   </div>
 </template>
 
 <script setup>
-import { computed, inject, onBeforeUnmount, ref, useId, watch, watchEffect } from 'vue'
+import { computed, inject, ref, useId, watch } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
+import FtNewSettingBadge from '../FtNewSettingBadge/FtNewSettingBadge.vue'
 import FtPerformanceImpact from '../FtPerformanceImpact/FtPerformanceImpact.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
-import { SETTINGS_ROW_DESCRIPTION_ID, SETTINGS_ROW_SWITCH } from '../FtSettingsRow/settingsRowContext'
+import { SETTINGS_ROW_DESCRIPTION_ID, useSettingsRowControl } from '../FtSettingsRow/settingsRowContext'
 
 const props = defineProps({
   label: {
@@ -182,12 +183,8 @@ const id = useId()
 const descriptionId = `${id}-description`
 const rowDescriptionId = inject(SETTINGS_ROW_DESCRIPTION_ID, null)
 const inSettingsRow = rowDescriptionId !== null
-// In a settings row, the badge sits beside the row's title instead.
-const registerRowSwitch = inject(SETTINGS_ROW_SWITCH, null)
-if (registerRowSwitch) {
-  watchEffect(() => registerRowSwitch(props.performanceImpactKey || props.settingKey))
-  onBeforeUnmount(() => registerRowSwitch(null))
-}
+// In a settings row, the badges sit beside the row's title instead.
+const hasRowBadges = useSettingsRowControl(() => ({ settingKey: props.performanceImpactKey || props.settingKey, isSwitch: true }))
 const describedBy = computed(() => [props.description ? descriptionId : null, rowDescriptionId?.value].filter(Boolean).join(' ') || undefined)
 
 const currentValue = ref(props.defaultValue)

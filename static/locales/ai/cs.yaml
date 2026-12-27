@@ -637,6 +637,10 @@ Settings:
       Network: sítě
       Disk: disku
     Label: Výkon
+  Indicators: Indikátory
+  New Settings:
+    Show New Settings: Označit nastavení přidaná v nejnovější verzi
+    Description: Přidáno v nejnovější verzi
   General Settings:
     Vim Navigation:
       Label: 'Navigace ve stylu Vim'

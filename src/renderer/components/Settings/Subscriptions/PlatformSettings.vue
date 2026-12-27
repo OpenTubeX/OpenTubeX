@@ -18,7 +18,6 @@
         :description="t('Tooltips.Subscription Settings.Platforms Auto Refresh Interval')"
         :title="t('Settings.Subscription Settings.Auto Refresh Interval')"
         :icon="['fas', 'clock']"
-        performance-impact-key="platformFeedAutoRefreshInterval"
         :describe-by-id="titleId"
         :select-names="autoRefreshIntervalNames"
         :select-values="AUTO_REFRESH_INTERVAL_VALUES"

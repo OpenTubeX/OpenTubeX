@@ -637,6 +637,10 @@ Settings:
       Network: δικτύου
       Disk: δίσκου
     Label: Επιδόσεις
+  Indicators: Ενδείξεις
+  New Settings:
+    Show New Settings: Επισήμανση ρυθμίσεων που προστέθηκαν στην τελευταία έκδοση
+    Description: Προστέθηκε στην τελευταία έκδοση
   General Settings:
     Vim Navigation:
       Label: 'Πλοήγηση τύπου Vim'

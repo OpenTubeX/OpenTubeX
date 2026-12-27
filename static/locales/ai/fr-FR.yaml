@@ -609,6 +609,10 @@ Settings:
       Network: le réseau
       Disk: le disque
     Label: Performances
+  Indicators: Indicateurs
+  New Settings:
+    Show New Settings: Signaler les paramètres ajoutés dans la dernière version
+    Description: Ajouté dans la dernière version
   General Settings:
     Vim Navigation:
       Label: 'Navigation de style Vim'

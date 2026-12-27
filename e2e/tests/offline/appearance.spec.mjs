@@ -15,6 +15,7 @@ import {
   setWindowSize,
   showThemeList,
   themeGalleryButton,
+  toggleSettingsIndicator,
   sel,
   readSettings
 } from '../../helpers/app.mjs'
@@ -91,7 +92,7 @@ test.describe('default appearance', () => {
     const mainColorTheme = gallery.getByRole('combobox', { name: /Main colou?r theme/i })
     const secondaryColorTheme = gallery.getByRole('combobox', { name: /Secondary colou?r theme/i })
     await expectHorizontalGap(mainColorTheme, secondaryColorTheme, 12)
-    await page.getByRole('button', { name: 'Highlight settings changed from defaults' }).click()
+    await toggleSettingsIndicator(page, 'Changed')
     await expectHorizontalGap(mainColorTheme, secondaryColorTheme, 12)
 
     const darkThemes = await showThemeList(gallery, 'Dark theme')
@@ -108,7 +109,7 @@ test.describe('default appearance', () => {
     await expect(gallery.getByRole('tab', { name: /^Dark theme/ })).toHaveCount(0)
     await expect(lightThemes.getByRole('radio', { name: 'Catppuccin Latte', exact: true })).toBeChecked()
     // Resetting the list resets the active theme, which stays reset when following the system again.
-    await page.getByRole('button', { name: 'Highlight settings changed from defaults' }).click()
+    await toggleSettingsIndicator(page, 'Changed')
     await gallery.locator('.themeTabBar .changedSettingIndicator').click()
     await expect(page.locator('body')).toHaveClass(/\bopenTubeXLight\b/)
     await expect(lightThemes.getByRole('radio', { name: 'Tally Light', exact: true })).toBeChecked()
@@ -568,7 +569,7 @@ test.describe('custom theme editor', () => {
     // Edits dozens of colors across several editor sessions, which takes longer than the default on slower machines.
     test.slow()
     await goToSettingsSection(page, 'theme')
-    await page.getByRole('button', { name: 'Highlight settings changed from defaults' }).click()
+    await toggleSettingsIndicator(page, 'Changed')
     await openCustomThemeEditor(page)
 
     const creatorBreadcrumb = page.locator('.settingsBreadcrumbLabel')

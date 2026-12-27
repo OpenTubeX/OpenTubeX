@@ -637,6 +637,10 @@ Settings:
       Network: verkko
       Disk: levytila
     Label: Suorituskyky
+  Indicators: Merkinnät
+  New Settings:
+    Show New Settings: Merkitse uusimmassa versiossa lisätyt asetukset
+    Description: Lisätty uusimmassa versiossa
   General Settings:
     Vim Navigation:
       Label: 'Vim-tyylinen navigointi'

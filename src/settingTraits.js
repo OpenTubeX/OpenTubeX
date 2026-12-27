@@ -362,8 +362,9 @@ export const SETTING_TRAITS = Object.freeze({
   ytDlpPreloadConcurrency: { deviceLocal: true },
   rssPreloadCount: { deviceLocal: true },
   translationModelDownloads: { deviceLocal: true },
-  // Help with the settings and performance of this device
+  // Help with the settings, performance and app version of this device
   showPerformanceImpactIndicators: { deviceLocal: true },
+  showNewSettingIndicators: { deviceLocal: true },
   highlightChangedSettings: { deviceLocal: true },
   // Names a vault on this device
   obsidianVault: { deviceLocal: true },

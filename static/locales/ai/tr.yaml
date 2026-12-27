@@ -637,6 +637,10 @@ Settings:
       Network: ağ
       Disk: disk
     Label: Performans
+  Indicators: Göstergeler
+  New Settings:
+    Show New Settings: En son sürümde eklenen ayarları işaretle
+    Description: En son sürümde eklendi
   General Settings:
     Vim Navigation:
       Label: 'Vim tarzı gezinme'

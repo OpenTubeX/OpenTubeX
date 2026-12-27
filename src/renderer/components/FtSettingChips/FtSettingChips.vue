@@ -26,6 +26,7 @@
         :icon="['fas', item.value ? 'eye-slash' : 'eye']"
       />
       <span class="settingChipText">{{ item.shortLabel }}</span>
+      <FtNewSettingBadge :setting-key="item.settingKey" />
       <!-- Inside the label like a switch's. Buttons don't pass their clicks
            to the checkbox, and stay usable while the chip is disabled, so the
            tooltip explains why and a locked value can still be reset. -->
@@ -42,6 +43,7 @@
 <script setup>
 import { FtIcon } from '@opentubex/icons'
 
+import FtNewSettingBadge from '../FtNewSettingBadge/FtNewSettingBadge.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
 
