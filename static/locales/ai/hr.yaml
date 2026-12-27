@@ -879,6 +879,10 @@ Settings:
     Days in Durations:
       Label: Prikaži dane u dugim trajanjima
       Description: Prikaži vremena od 24 sata ili više kao „1:10:04:50”, s danima na početku, umjesto „34:04:50”.
+    Durations at Playback Speed:
+      Label: Prikaži trajanja pri standardnoj brzini reprodukcije
+      Description: Prikaži koliko videozapisi traju pri ovoj brzini, primjerice 5:00 umjesto 10:00 pri 2x.
+      Tooltip: Prijeđi pokazivačem preko minijature za prikaz uobičajenog trajanja. Ako kanal ima vlastitu spremljenu brzinu, koristi se ona, a glazba se računa pri normalnoj brzini.
     Haptic Feedback: Haptička povratna informacija
     Ignore System Haptics Setting: Zanemari postavku haptike sustava
     Share Menu Playlist: Zbirka za dijeljene videozapise

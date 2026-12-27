@@ -73,6 +73,7 @@ export function parseHistoryRepairPlayer(response, videoId) {
     // isLiveContent also marks ended streams and cannot identify a live video.
     isLive: details.isUpcoming !== true && (microformat?.liveBroadcastDetails?.isLiveNow ?? details.isLive) === true,
     isUpcoming: details.isUpcoming === true,
+    isMusic: microformat?.category === 'Music',
   }
 }
 

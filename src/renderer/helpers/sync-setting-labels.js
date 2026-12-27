@@ -351,6 +351,7 @@ export const SYNC_SETTING_LABELS = {
   segmentPrefetchLimit: 'Settings.Player Settings.Parallel Segment Loading',
   shortenViewCounts: 'Settings.Distraction Free Settings.Shorten View Counts',
   showDaysInDurations: 'Settings.General Settings.Days in Durations.Label',
+  showDurationsAtPlaybackSpeed: 'Settings.General Settings.Durations at Playback Speed.Label',
   showExactPublishDates: 'Settings.General Settings.Exact Publish Dates.Label',
   showWatchDates: 'Settings.Distraction Free Settings.Show Watch Dates',
   showAddedChannelsHidden: [

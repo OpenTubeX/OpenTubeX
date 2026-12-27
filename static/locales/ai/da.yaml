@@ -888,6 +888,10 @@ Settings:
     Days in Durations:
       Label: Vis dage i lange varigheder
       Description: Vis tider på 24 timer eller mere som “1:10:04:50”, med dage først, i stedet for “34:04:50”.
+    Durations at Playback Speed:
+      Label: Vis varigheder ved standardafspilningshastigheden
+      Description: Vis, hvor længe videoer varer ved denne hastighed, f.eks. 5:00 i stedet for 10:00 ved 2x.
+      Tooltip: Hold musen over en miniature for at se den normale varighed. Hvis en kanal har sin egen gemte hastighed, bruges den, og musik tæller ved normal hastighed.
     Haptic Feedback: Haptisk feedback
     Ignore System Haptics Setting: Ignorer systemets indstilling for haptisk feedback
     Share Menu Playlist: Playliste til delte videoer

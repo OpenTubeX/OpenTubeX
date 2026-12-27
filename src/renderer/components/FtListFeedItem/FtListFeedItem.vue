@@ -66,7 +66,7 @@
         />
       </div>
       <div
-        class="videoThumbnail"
+        class="videoThumbnail durationHoverArea"
         :class="{ downloadedContent: downloaded }"
       >
         <RouterLink
@@ -123,7 +123,7 @@
           {{ thumbnailIndex + 1 }}
         </div>
         <div
-          v-if="data.isLive || isUpcoming || durationText || downloaded"
+          v-if="data.isLive || isUpcoming || data.duration > 0 || downloaded"
           class="videoDuration"
           :class="{ live: data.isLive, upcoming: isUpcoming }"
         >
@@ -134,7 +134,14 @@
             role="img"
             :aria-label="t('Downloads.Downloaded')"
           />
-          {{ data.isLive ? t('Video.Live') : isUpcoming ? t('Video.Upcoming') : durationText }}
+          <template v-if="data.isLive || isUpcoming">
+            {{ data.isLive ? t('Video.Live') : t('Video.Upcoming') }}
+          </template>
+          <FtVideoDuration
+            v-else-if="data.duration > 0"
+            :seconds="data.duration"
+            :seconds-at-speed="getSecondsAtStartingSpeed({ lengthSeconds: data.duration, authorId: getExternalMediaAuthorId(data.platform, data.channelId) })"
+          />
         </div>
         <div
           v-if="showWatchedStyle && position?.watched"
@@ -429,6 +436,7 @@ import { FtIcon } from '@opentubex/icons'
 import FtChannelAvatar from '../FtChannelAvatar/FtChannelAvatar.vue'
 import FtChannelAvatarStack from '../FtChannelAvatar/FtChannelAvatarStack.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
+import FtVideoDuration from '../FtVideoDuration/FtVideoDuration.vue'
 import FtStreamTogetherPopover from '../FtStreamTogetherPopover/FtStreamTogetherPopover.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtActionIconButton from '../FtIconButton/FtActionIconButton.vue'
@@ -457,6 +465,7 @@ import { downloadSwipeAction, findSwipeDownload, queueSwipeAction } from '../../
 import { ytDlp } from '../../helpers/ytDlp'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import {
   copyToClipboard,
   formatDurationAsTimestamp,
@@ -636,6 +645,7 @@ const position = computed(() => {
 const progress = computed(() => props.data.isLive ? 0 : getHistoryEntryProgress(historyEntry.value, props.data.duration))
 const watchDateText = useWatchDate(() => position.value?.watched ? historyEntry.value : null)
 const inUserPlaylist = computed(() => props.playlistType === 'user' && Boolean(props.playlistId))
+const { getSecondsAtStartingSpeed } = useStartingSpeed(() => inUserPlaylist.value ? store.getters.getPlaylist(props.playlistId) : null)
 // Entries of a user playlist continue with the playlist, like YouTube videos in it
 const to = computed(() => ({
   path: '/external-media',
@@ -691,7 +701,6 @@ const publishedText = computed(() => {
     ? formatDate(props.data.published, locale.value, store.getters.getDateFormat, { year: 'numeric', month: 'numeric', day: 'numeric' })
     : getRelativeTimeFromDate(props.data.published, false, true, now.value)
 })
-const durationText = computed(() => props.data.duration > 0 ? formatDurationAsTimestamp(props.data.duration) : '')
 // Like YouTube's, scheduled streams say so until they start
 const isUpcoming = computed(() => props.data.isUpcoming === true && !props.data.isLive &&
   (props.data.published === null || props.data.published > now.value))

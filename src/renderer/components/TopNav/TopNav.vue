@@ -220,9 +220,18 @@
                 >
                   <bdi class="linkPreviewTitle">{{ linkPreview.title ?? t('Share.Loading Video Information') }}</bdi>
                   <bdi
-                    v-if="linkPreview.details"
+                    v-if="linkPreview.details || linkPreview.video"
                     class="linkPreviewDetails"
-                  >{{ linkPreview.details }}</bdi>
+                  >
+                    {{ linkPreview.details }}
+                    <template v-if="linkPreview.video">
+                      {{ linkPreview.details ? '•' : '' }}
+                      <FtVideoDuration
+                        :seconds="linkPreview.video.lengthSeconds"
+                        :seconds-at-speed="getSecondsAtStartingSpeed(linkPreview.video)"
+                      />
+                    </template>
+                  </bdi>
                 </span>
               </a>
             </template>
@@ -377,6 +386,7 @@ import FtInput from '../FtInput/FtInput.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtQuickSettingsMenu from '../FtQuickSettingsMenu/FtQuickSettingsMenu.vue'
 import FtNotificationCenter from '../FtNotificationCenter/FtNotificationCenter.vue'
+import FtVideoDuration from '../FtVideoDuration/FtVideoDuration.vue'
 import CapacitorPhoneTabSwitcher from './CapacitorPhoneTabSwitcher.vue'
 
 import store from '../../store/index'
@@ -388,7 +398,7 @@ import { isTypingTarget, matchesKeyboardShortcut } from '../../helpers/keyboardS
 import { getDataScope } from '../../../datastores/handlers/index'
 import { getSearchFilterTabId, getSearchHistoryEntryQuery } from '../../../search-history'
 import { ALL_PLATFORMS, defaultSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, hasSearchFilters, YOUTUBE } from '../../../searchSettings.js'
-import { CHANNEL_HANDLE_REGEX, formatDurationAsTimestamp, formatSubscriberCount, isUnloadedBackgroundTabClick, localizeAndAddKeyboardShortcutToActionTitle, openInternalPath, searchFiltersMatch, showInvidiousFallbackToast } from '../../helpers/utils'
+import { CHANNEL_HANDLE_REGEX, formatSubscriberCount, isUnloadedBackgroundTabClick, localizeAndAddKeyboardShortcutToActionTitle, openInternalPath, searchFiltersMatch, showInvidiousFallbackToast } from '../../helpers/utils'
 import { getActiveSearchFilters, getSearchFilterLabels } from '../../helpers/searchFilterLabels'
 import { getAvailableSearchSettings, getSearchPlatformName, getSearchPlatforms } from '../../helpers/searchPlatforms'
 import { translateWindowTitle } from '../../helpers/strings'
@@ -400,6 +410,7 @@ import { shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrlChecks
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useManualSync } from '../../composables/useManualSync'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { getNotificationThumbnailUrl, supportsNotificationHistory } from '../../helpers/notificationHistory'
 import { showsInAppNotifications } from '../../../notificationModes'
@@ -409,6 +420,7 @@ import { leaveFullWindow } from '../../helpers/player/fullWindowPage'
 import { isMobilePlayer } from '../../helpers/mobilePlayer'
 
 const { t, locale } = useI18n()
+const { getSecondsAtStartingSpeed } = useStartingSpeed()
 const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
 const syncLabel = computed(() => syncProgressLabel(t, store.getters.getSyncServerProgress?.stage))
 const syncIndicatorLabel = computed(() => `${t('Settings.Sync Settings.Sync Settings')}: ${syncLabel.value}`)
@@ -1440,12 +1452,10 @@ function resetLinkPreview() {
 }
 
 /**
- * @param {{ author?: string, lengthSeconds?: number }} video
+ * @param {{ title: string, author?: string, lengthSeconds?: number, isLive?: boolean }} video
  */
-function getLinkPreviewDetails({ author, lengthSeconds }) {
-  return [author, lengthSeconds > 0 ? formatDurationAsTimestamp(lengthSeconds) : null]
-    .filter(Boolean)
-    .join(' • ')
+function getVideoPreviewText(video) {
+  return { title: video.title, details: video.author, video: !video.isLive && video.lengthSeconds > 0 ? video : null }
 }
 
 /**
@@ -1495,7 +1505,7 @@ async function loadVideoLinkPreview(queryText, videoId, signal) {
   const preview = { queryText, videoId }
   const watchedVideo = store.getters.getHistoryCacheById[videoId]
   if (watchedVideo) {
-    linkPreview.value = { ...preview, title: watchedVideo.title, details: getLinkPreviewDetails(watchedVideo) }
+    linkPreview.value = { ...preview, ...getVideoPreviewText(watchedVideo) }
     return
   }
 
@@ -1503,7 +1513,7 @@ async function loadVideoLinkPreview(queryText, videoId, signal) {
   try {
     const { loadVideoMetadata } = await import('../../helpers/videoMetadata')
     const video = await loadVideoMetadata(videoId, signal)
-    linkPreview.value = { ...preview, title: video.title, details: getLinkPreviewDetails(video.isLive ? { author: video.author } : video) }
+    linkPreview.value = { ...preview, ...getVideoPreviewText(video) }
   } catch (error) {
     if (signal.aborted) return
     // Submitting the link still opens the watch page, which explains the

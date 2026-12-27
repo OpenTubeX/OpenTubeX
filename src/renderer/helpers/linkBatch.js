@@ -131,8 +131,8 @@ export async function addLinkedVideosToPlaylist(links) {
   if (videos.length > 0) {
     // Like video cards, playlists don't keep descriptions or watch progress
     await store.dispatch('showAddToPlaylistPromptForManyVideos', {
-      videos: videos.map(({ videoId, title, author, authorId, lengthSeconds, published }) => ({
-        videoId, title, author, authorId, lengthSeconds, published
+      videos: videos.map(({ videoId, title, author, authorId, lengthSeconds, published, isMusic }) => ({
+        videoId, title, author, authorId, lengthSeconds, published, ...(isMusic === true ? { isMusic } : {})
       }))
     })
   }

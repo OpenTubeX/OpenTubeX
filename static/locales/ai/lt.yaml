@@ -998,6 +998,10 @@ Settings:
     Days in Durations:
       Label: Rodyti dienas ilgose trukmėse
       Description: Rodyti 24 valandų ar ilgesnį laiką kaip „1:10:04:50“, su dienomis pradžioje, o ne „34:04:50“.
+    Durations at Playback Speed:
+      Label: Rodyti trukmes numatytuoju atkūrimo greičiu
+      Description: Rodyti, kiek laiko vaizdo įrašai trunka šiuo greičiu, pvz., 5:00 vietoj 10:00 esant 2x.
+      Tooltip: Užveskite žymeklį ant miniatiūros, kad pamatytumėte įprastą trukmę. Jei kanalas turi savo išsaugotą greitį, naudojamas jis, o muzika skaičiuojama įprastu greičiu.
     Haptic Feedback: Haptinis atsakas
     Ignore System Haptics Setting: Nepaisyti sistemos haptikos nustatymo
     Share Menu Playlist: Grojaraštis bendrinamiems vaizdo įrašams

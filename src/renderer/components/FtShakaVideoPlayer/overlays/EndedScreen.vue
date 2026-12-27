@@ -60,10 +60,13 @@
               alt=""
             />
             <span
-              v-if="recommendation.duration"
+              v-if="recommendation.lengthSeconds > 0"
               class="endedRecommendationDuration"
             >
-              {{ recommendation.duration }}
+              <FtVideoDuration
+                :seconds="recommendation.lengthSeconds"
+                :seconds-at-speed="getSecondsAtStartingSpeed(recommendation)"
+              />
             </span>
           </span>
           <span
@@ -88,6 +91,8 @@
 <script setup>
 import { inject } from 'vue'
 import FtRetryImage from '../../FtRetryImage.vue'
+import FtVideoDuration from '../../FtVideoDuration/FtVideoDuration.vue'
+import { useStartingSpeed } from '../../../composables/useStartingSpeed'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../opentubex/useEndedScreen').EndedScreen>} */
@@ -107,6 +112,7 @@ const {
 } = props.endedScreen
 
 const { replayLabel } = props.playerLocale
+const { getSecondsAtStartingSpeed } = useStartingSpeed()
 
 const handleDocumentClick = inject('handleDocumentClick')
 </script>

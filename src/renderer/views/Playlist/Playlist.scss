@@ -308,7 +308,7 @@
       .playlistIndexBadge,
       .videoWatched,
       .sponsorBlockVideoLabel,
-      .videoDuration {
+      .videoDuration:not(:has(.regularDuration)) {
         visibility: hidden;
       }
     }
@@ -323,10 +323,18 @@
         .playlistIndexBadge,
         .videoWatched,
         .sponsorBlockVideoLabel,
-        .videoDuration {
+        .videoDuration:not(:has(.regularDuration)) {
           visibility: hidden;
         }
       }
+    }
+  }
+
+  // A duration that turns into the regular one on hover (FtVideoDuration) stays,
+  // unless the controls need its corner.
+  @container playlist-thumbnail (inline-size < 180px) {
+    :deep(.ft-list-item.list:has(.playlistIcons .iconButton, .externalPlayerIcon):is(:hover, :focus-within) .videoDuration) {
+      visibility: hidden;
     }
   }
 

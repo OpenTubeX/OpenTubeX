@@ -601,6 +601,10 @@ Settings:
     Days in Durations:
       Label: Pokazuj dni w długich czasach trwania
       Description: Pokazuj czasy od 24 godzin jako „1:10:04:50”, z dniami na początku, zamiast „34:04:50”.
+    Durations at Playback Speed:
+      Label: Pokazuj czas trwania przy domyślnej prędkości odtwarzania
+      Description: Pokazuje, ile trwają filmy przy tej prędkości, na przykład 5:00 zamiast 10:00 przy 2x.
+      Tooltip: Najedź kursorem na miniaturę, aby zobaczyć zwykły czas trwania. Jeśli kanał ma własną zapisaną prędkość, używana jest ona, a muzyka liczy się z normalną prędkością.
     Haptic Feedback: Reakcja haptyczna
     Ignore System Haptics Setting: Ignoruj systemowe ustawienie haptyki
     Share Menu Playlist: Playlista dla udostępnionych filmów

@@ -882,6 +882,10 @@ Settings:
     Days in Durations:
       Label: Amosar os días nas duracións longas
       Description: Amosar os tempos de 24 horas ou máis como «1:10:04:50», cos días diante, en lugar de «34:04:50».
+    Durations at Playback Speed:
+      Label: Amosar as duracións á velocidade de reprodución predeterminada
+      Description: Amosa canto duran os vídeos a esta velocidade, como 5:00 no canto de 10:00 a 2x.
+      Tooltip: Pasa o cursor por riba dunha miniatura para ver a duración normal. Se unha canle ten a súa propia velocidade gardada, úsase esa, e a música conta a velocidade normal.
     Haptic Feedback: Resposta háptica
     Ignore System Haptics Setting: Ignorar a configuración háptica do sistema
     Share Menu Playlist: Lista de reprodución para vídeos compartidos

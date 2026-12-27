@@ -849,6 +849,10 @@ Settings:
     Days in Durations:
       Label: Afficher les jours dans les longues durées
       Description: Afficher les durées de 24 heures ou plus sous la forme « 1:10:04:50 », avec les jours en premier, au lieu de « 34:04:50 ».
+    Durations at Playback Speed:
+      Label: Afficher les durées à la vitesse de lecture par défaut
+      Description: Affiche le temps que prennent les vidéos à cette vitesse, par exemple 5:00 au lieu de 10:00 à 2x.
+      Tooltip: Survolez une miniature pour voir la durée normale. Si une chaîne a sa propre vitesse enregistrée, c’est elle qui est utilisée, et la musique compte à vitesse normale.
     Haptic Feedback: Retour haptique
     Ignore System Haptics Setting: Ignorer le réglage haptique du système
     Share Menu Playlist: Playlist pour les vidéos partagées

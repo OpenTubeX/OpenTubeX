@@ -1332,6 +1332,10 @@ Settings:
     Days in Durations:
       Label: Show days in long durations
       Description: Show times of 24 hours or more as “1:10:04:50”, with days first, instead of “34:04:50”.
+    Durations at Playback Speed:
+      Label: Show durations at the default playback speed
+      Description: Show how long videos take at this speed, like 5:00 instead of 10:00 at 2x.
+      Tooltip: Hover over a thumbnail to see the regular duration. If a channel has its own saved speed, that one is used, and music counts at normal speed.
     Language Default: Language default
     Use AI Translation Completions: Fill missing translations with AI-generated ones
     Reduced Motion:

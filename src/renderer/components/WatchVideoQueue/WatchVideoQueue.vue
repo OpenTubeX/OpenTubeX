@@ -151,7 +151,12 @@
               <span
                 v-if="!item.isLive && item.lengthSeconds > 0"
                 class="queueDuration"
-              >{{ formatDurationAsTimestamp(item.lengthSeconds) }}</span>
+              >
+                <FtVideoDuration
+                  :seconds="item.lengthSeconds"
+                  :seconds-at-speed="getSecondsAtStartingSpeed(item)"
+                />
+              </span>
               <!-- Like YouTube videos in the queue, media from other sites shows its length and how far it was watched -->
               <FtEmbeddedProgress
                 v-if="externalProgress(item) > 0"
@@ -213,12 +218,14 @@ import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useFittedHeader } from '../../composables/useFittedHeader'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usePanelSize } from '../../composables/usePanelSize'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import FtCard from '../ft-card/ft-card.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtListVideo from '../FtListVideo/FtListVideo.vue'
 import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import FtRetryImage from '../FtRetryImage.vue'
+import FtVideoDuration from '../FtVideoDuration/FtVideoDuration.vue'
 import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
 import store from '../../store/index'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -234,7 +241,6 @@ import {
 } from '../../helpers/externalMediaPlayer'
 import { useIncognitoTab } from '../../tabs/TabContext'
 import { getHistoryEntryProgress } from '../../helpers/history'
-import { formatDurationAsTimestamp } from '../../helpers/utils'
 import { queueItemListData } from '../../helpers/videoBadge'
 import { isVideoId } from '../../../sharedUtils.js'
 
@@ -246,6 +252,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['pause-player', 'close'])
 const { t } = useI18n()
+const { getSecondsAtStartingSpeed } = useStartingSpeed()
 
 const items = computed(() => store.getters.getWatchQueue)
 // Whole playlists can be queued, so only rows near the viewport mount their

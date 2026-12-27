@@ -6,7 +6,7 @@ import { anyRequestSignal } from './networkRecovery'
 import { parseHistoryRepairPlayer } from '../../historyRepair'
 
 /**
- * Loads the title, author and duration of a video with the preferred backend
+ * Loads the title, author and duration of a video, and whether it is music, with the preferred backend
  * and its fallback, as a video object for playlists and the watch queue.
  * @param {string} videoId
  * @param {AbortSignal} signal
@@ -21,7 +21,7 @@ export async function loadVideoMetadata(videoId, signal) {
   const loadInvidious = async attemptSignal => {
     const info = await loadMetadata(getInvidiousHistoryMetadata, attemptSignal)
     if (info?.error || info?.videoId !== videoId) throw new Error('Video metadata unavailable')
-    return { ...info, published: info.published * 1000, isLive: info.liveNow }
+    return { ...info, published: info.published * 1000, isLive: info.liveNow, isMusic: info.genre === 'Music' }
   }
   const loadLocal = async attemptSignal => parseHistoryRepairPlayer(await loadMetadata(getLocalHistoryMetadata, attemptSignal), videoId)
   const { result: info } = await requestWithFallback({ local: loadLocal, invidious: loadInvidious }, {

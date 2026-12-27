@@ -1004,6 +1004,10 @@ Settings:
     Days in Durations:
       Label: Prikaži dneve pri dolgih trajanjih
       Description: Prikaži čase, dolge 24 ur ali več, kot »1:10:04:50«, z dnevi na začetku, namesto »34:04:50«.
+    Durations at Playback Speed:
+      Label: Prikaži trajanja pri privzeti hitrosti predvajanja
+      Description: Prikaže, koliko časa trajajo videoposnetki pri tej hitrosti, na primer 5:00 namesto 10:00 pri 2x.
+      Tooltip: Premaknite kazalec na sličico, da vidite običajno trajanje. Če ima kanal svojo shranjeno hitrost, se uporabi ta, glasba pa se šteje pri običajni hitrosti.
     Haptic Feedback: Haptični odziv
     Ignore System Haptics Setting: Prezri sistemsko nastavitev haptike
     Share Menu Playlist: Seznam predvajanja za deljene videoposnetke

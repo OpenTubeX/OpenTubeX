@@ -886,6 +886,10 @@ Settings:
     Days in Durations:
       Label: Tage in langen Zeitangaben anzeigen
       Description: Zeiten ab 24 Stunden als „1:10:04:50“ mit vorangestellten Tagen statt als „34:04:50“ anzeigen.
+    Durations at Playback Speed:
+      Label: Dauer bei Standard-Wiedergabegeschwindigkeit anzeigen
+      Description: Zeigt, wie lange Videos bei dieser Geschwindigkeit dauern, etwa 5:00 statt 10:00 bei 2x.
+      Tooltip: Fahre mit der Maus über ein Vorschaubild, um die normale Dauer zu sehen. Hat ein Kanal eine eigene gespeicherte Geschwindigkeit, wird diese verwendet. Musik zählt mit normaler Geschwindigkeit.
     Language Default: Sprachvorgabe
     Use AI Translation Completions: Fehlende Übersetzungen durch KI-generierte ergänzen
     Preferred API Backend:

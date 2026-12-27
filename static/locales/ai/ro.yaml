@@ -877,6 +877,10 @@ Settings:
     Days in Durations:
       Label: Afișează zilele la duratele lungi
       Description: Afișează timpii de 24 de ore sau mai mult ca „1:10:04:50”, cu zilele la început, în loc de „34:04:50”.
+    Durations at Playback Speed:
+      Label: Afișează duratele la viteza de redare implicită
+      Description: Arată cât durează videoclipurile la această viteză, de exemplu 5:00 în loc de 10:00 la 2x.
+      Tooltip: Treceți cursorul peste o miniatură pentru a vedea durata obișnuită. Dacă un canal are propria viteză salvată, se folosește aceea, iar muzica se calculează la viteză normală.
     Haptic Feedback: Feedback haptic
     Ignore System Haptics Setting: Ignoră setarea haptică a sistemului
     Share Menu Playlist: Listă de redare pentru videoclipurile distribuite

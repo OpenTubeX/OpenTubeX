@@ -877,6 +877,10 @@ Settings:
     Days in Durations:
       Label: Hiển thị số ngày trong thời lượng dài
       Description: Hiển thị thời gian từ 24 giờ trở lên dưới dạng “1:10:04:50”, với số ngày ở đầu, thay vì “34:04:50”.
+    Durations at Playback Speed:
+      Label: Hiện thời lượng theo tốc độ phát mặc định
+      Description: Hiện thời gian cần để xem video ở tốc độ này, ví dụ 5:00 thay vì 10:00 ở 2x.
+      Tooltip: Di chuột lên hình thu nhỏ để xem thời lượng thông thường. Nếu kênh có tốc độ riêng đã lưu thì tốc độ đó được dùng, còn nhạc được tính ở tốc độ bình thường.
     Haptic Feedback: Phản hồi xúc giác
     Ignore System Haptics Setting: Bỏ qua cài đặt xúc giác của hệ thống
     Share Menu Playlist: Danh sách phát cho video được chia sẻ

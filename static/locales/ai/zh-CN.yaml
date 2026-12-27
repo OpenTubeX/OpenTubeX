@@ -877,6 +877,10 @@ Settings:
     Days in Durations:
       Label: 在较长时长中显示天数
       Description: 将 24 小时及以上的时间显示为“1:10:04:50”（天数在前），而不是“34:04:50”。
+    Durations at Playback Speed:
+      Label: 按默认播放速度显示时长
+      Description: 显示以此速度看完视频所需的时间，例如 2x 时显示 5:00 而不是 10:00。
+      Tooltip: 将鼠标悬停在缩略图上可查看正常时长。如果频道有自己保存的速度，则使用该速度；音乐按正常速度计算。
     Haptic Feedback: 触感反馈
     Ignore System Haptics Setting: 忽略系统触感设置
     Share Menu Playlist: 用于分享视频的播放列表

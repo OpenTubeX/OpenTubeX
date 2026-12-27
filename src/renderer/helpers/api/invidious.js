@@ -1284,7 +1284,7 @@ export function mapInvidiousLegacyFormat(format) {
 }
 
 export async function getInvidiousHistoryMetadata(videoId, signal) {
-  const params = new URLSearchParams({ fields: 'videoId,title,author,authorId,description,lengthSeconds,published,liveNow,isUpcoming' })
+  const params = new URLSearchParams({ fields: 'videoId,title,author,authorId,description,lengthSeconds,published,liveNow,isUpcoming,genre' })
   const response = checkHistoryRepairResponse(await invidiousFetch(`${getCurrentInstanceUrl()}/api/v1/videos/${videoId}?${params}`, signal))
   return response.json()
 }

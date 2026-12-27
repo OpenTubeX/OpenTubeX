@@ -877,6 +877,10 @@ Settings:
     Days in Durations:
       Label: Napok megjelenítése a hosszú időtartamoknál
       Description: A legalább 24 órás idők megjelenítése „1:10:04:50” formában, elöl a napokkal, a „34:04:50” helyett.
+    Durations at Playback Speed:
+      Label: Időtartamok megjelenítése az alapértelmezett lejátszási sebességgel
+      Description: Megmutatja, meddig tartanak a videók ezen a sebességen, például 10:00 helyett 5:00 2x sebességnél.
+      Tooltip: A normál időtartam megtekintéséhez vidd az egérmutatót egy bélyegkép fölé. Ha egy csatornának saját mentett sebessége van, az érvényes, a zene pedig normál sebességgel számít.
     Haptic Feedback: Haptikus visszajelzés
     Ignore System Haptics Setting: Rendszer haptikus beállításának figyelmen kívül hagyása
     Share Menu Playlist: Lejátszási lista a megosztott videókhoz

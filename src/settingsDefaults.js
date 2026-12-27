@@ -356,6 +356,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     hideVideoViews: false,
     shortenViewCounts: true,
     showWatchDates: false,
+    // Video lengths as they take at the speed the video starts at
+    showDurationsAtPlaybackSpeed: false,
     hideWatchedSubs: false,
     hideWatchedInSearchAndRecommendations: false,
     hideSubscribedInUpNext: false,

@@ -977,6 +977,10 @@ Settings:
     Days in Durations:
       Label: 긴 시간에 일수 표시
       Description: 24시간 이상의 시간을 ‘34:04:50’ 대신 일수를 앞에 붙여 ‘1:10:04:50’으로 표시합니다.
+    Durations at Playback Speed:
+      Label: 기본 재생 속도 기준으로 길이 표시
+      Description: 이 속도로 동영상을 볼 때 걸리는 시간을 표시합니다. 예를 들어 2x에서는 10:00 대신 5:00으로 표시합니다.
+      Tooltip: 섬네일 위에 마우스를 올리면 원래 길이가 표시됩니다. 채널에 따로 저장된 속도가 있으면 그 속도를 사용하고, 음악은 일반 속도로 계산합니다.
     Haptic Feedback: 햅틱 피드백
     Ignore System Haptics Setting: 시스템 햅틱 설정 무시
     Share Menu Playlist: 공유한 동영상을 저장할 재생목록

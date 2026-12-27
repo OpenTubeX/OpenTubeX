@@ -877,6 +877,10 @@ Settings:
     Days in Durations:
       Label: Näytä päivät pitkissä kestoissa
       Description: Näytä vähintään 24 tunnin ajat muodossa ”1:10:04:50”, päivät ensin, eikä muodossa ”34:04:50”.
+    Durations at Playback Speed:
+      Label: Näytä kestot toiston oletusnopeudella
+      Description: Näytä, kuinka kauan videot kestävät tällä nopeudella, esimerkiksi 5:00 eikä 10:00 nopeudella 2x.
+      Tooltip: Vie osoitin pikkukuvan päälle nähdäksesi tavallisen keston. Jos kanavalla on oma tallennettu nopeus, käytetään sitä, ja musiikki lasketaan normaalinopeudella.
     Haptic Feedback: Haptinen palaute
     Ignore System Haptics Setting: Ohita järjestelmän haptiikka-asetus
     Share Menu Playlist: Soittolista jaetuille videoille
