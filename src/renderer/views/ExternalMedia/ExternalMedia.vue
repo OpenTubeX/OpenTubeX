@@ -135,6 +135,7 @@
                 :start-in-pip="!autoplaysInBackground && defaultViewingMode === 'pip'"
                 :autoplay-requested="queuedAutoplay || autoplaysInBackground"
                 :plays-silently-in-background="autoplaysInBackground"
+                :opened-in-background="openedInBackground"
                 :can-skip-next="nextQueuedItem !== null"
                 :can-skip-previous="canSkipToPrevious"
                 :up-next-video="companionLoopsEndlessly ? null : nextQueuedItem"
@@ -920,6 +921,9 @@ let lastSavedPosition = 0
 let lastSaveWhilePlaying = false
 let lastPlaybackPosition = 0
 let hasBeenPresented = isTabPresented?.value ?? true
+// Like on the watch page, whether the media started loading in a tab the user had
+// not opened yet, which starts it once they do, see `autoplayVideosOpenedInBackground`
+const openedInBackground = ref(false)
 watch(() => isTabPresented?.value, presented => {
   if (presented) {
     hasBeenPresented = true
@@ -2734,6 +2738,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   lastSavedPosition = 0
   lastPlaybackPosition = 0
   hasBeenPresented = isTabPresented?.value ?? true
+  openedInBackground.value = !hasBeenPresented
   historyAdded = false
   historyPlaybackSeconds = 0
   historyEngaged = false
