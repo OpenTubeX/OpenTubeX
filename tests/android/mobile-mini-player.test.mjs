@@ -7,7 +7,7 @@ import { checkMiniPlayerSeeking } from '../../e2e/helpers/mini-player-seeking.mj
 import { failOnStall, rethrowWithAndroidState } from '../helpers/android-failure.mjs'
 import { chromium, expect as baseExpect } from '@playwright/test'
 import { findWatchComponent, mobileMiniPlayerReturnPoint } from '../../e2e/helpers/player.mjs'
-import { mobileMiniPlayerBackdrop, resetMiniPlayerWork, sampleBrowsingPreviewTops, stopTrackingMiniPlayerWork, trackMiniPlayerWork } from '../../e2e/helpers/mini-player-performance.mjs'
+import { mobileMiniPlayerBackdrop, resetMiniPlayerWork, sampleBrowsingPreviewEdge, stopTrackingMiniPlayerWork, trackMiniPlayerWork } from '../../e2e/helpers/mini-player-performance.mjs'
 import { watchHistoryEntry } from '../../e2e/helpers/watch.mjs'
 import { appPage } from '../helpers/android-app-page.mjs'
 import { androidAppId, blockAppNetwork, forwardAndroidWebView } from '../helpers/android-webview.mjs'
@@ -450,7 +450,7 @@ async function runMobileMiniPlayer(t, disconnectOnStall, navigationOnly, { histo
           await expect(player).toHaveAttribute('data-inline-mini-drag', '')
           assert.ok(Math.abs(await history.evaluate(element => element.getBoundingClientRect().top) - saved.top) <= 2,
             'held gesture must reveal history at its saved scroll position')
-          const frames = cancelled ? null : sampleBrowsingPreviewTops(history)
+          const frames = cancelled ? null : sampleBrowsingPreviewEdge(history, 'top')
           await touch(cancelled ? 'touchCancel' : 'touchEnd')
           await expect(player).not.toHaveAttribute('data-inline-mini-drag')
           if (cancelled) {
