@@ -5,6 +5,7 @@ import { computed } from 'vue'
 import {
   EMPTY_SEEK_HISTORY,
   clearSeekHistories,
+  getListedSeekHistoryEntries,
   getSeekHistory,
   recordSeekHistoryJump,
   setSeekHistory,
@@ -19,43 +20,43 @@ const positionsOf = history => history.entries.map(({ position }) => position)
 const summarize = history => ({ positions: positionsOf(history), index: history.index })
 
 test('returns to the position before an accidental jump and forward again', () => {
-  const history = recordSeekHistoryJump(EMPTY_SEEK_HISTORY, 120)
+  const history = recordSeekHistoryJump(EMPTY_SEEK_HISTORY, 120, true)
 
-  const back = stepSeekHistoryBack(history, 600)
+  const back = stepSeekHistoryBack(history, 600, true)
   assert.equal(back.target, 120)
   assert.deepEqual(summarize(back.history), { positions: [120, 600], index: 0 })
-  assert.equal(stepSeekHistoryBack(back.history, 125), null)
+  assert.equal(stepSeekHistoryBack(back.history, 125, true), null)
 
-  const forward = stepSeekHistoryForward(back.history, 130)
+  const forward = stepSeekHistoryForward(back.history, 130, true)
   assert.equal(forward.target, 600)
   assert.deepEqual(summarize(forward.history), { positions: [130, 600], index: 1 })
-  assert.equal(stepSeekHistoryForward(forward.history, 610), null)
+  assert.equal(stepSeekHistoryForward(forward.history, 610, true), null)
 })
 
 test('keeps newer entries when jumping elsewhere after stepping back', () => {
-  let history = recordSeekHistoryJump(EMPTY_SEEK_HISTORY, 60)
-  history = recordSeekHistoryJump(history, 300)
-  history = stepSeekHistoryBack(history, 900).history
-  history = stepSeekHistoryBack(history, 310).history
+  let history = recordSeekHistoryJump(EMPTY_SEEK_HISTORY, 60, true)
+  history = recordSeekHistoryJump(history, 300, true)
+  history = stepSeekHistoryBack(history, 900, true).history
+  history = stepSeekHistoryBack(history, 310, true).history
   assert.deepEqual(summarize(history), { positions: [60, 310, 900], index: 0 })
 
   // The revisited entry moves to the end with the position it was left at.
-  history = recordSeekHistoryJump(history, 90)
+  history = recordSeekHistoryJump(history, 90, true)
   assert.deepEqual(summarize(history), { positions: [310, 900, 90], index: 3 })
 
-  const back = stepSeekHistoryBack(history, 1200)
+  const back = stepSeekHistoryBack(history, 1200, true)
   assert.equal(back.target, 90)
   assert.deepEqual(positionsOf(back.history), [310, 900, 90, 1200])
 })
 
 test('treats nearby positions as the same place', () => {
-  let history = recordSeekHistoryJump(EMPTY_SEEK_HISTORY, 100)
-  history = recordSeekHistoryJump(history, 400)
-  history = recordSeekHistoryJump(history, 103)
+  let history = recordSeekHistoryJump(EMPTY_SEEK_HISTORY, 100, true)
+  history = recordSeekHistoryJump(history, 400, true)
+  history = recordSeekHistoryJump(history, 103, true)
   assert.deepEqual(summarize(history), { positions: [400, 103], index: 2 })
 
   // Stepping back from a recorded place skips over it.
-  const back = stepSeekHistoryBack(history, 105)
+  const back = stepSeekHistoryBack(history, 105, true)
   assert.equal(back.target, 400)
   assert.deepEqual(summarize(back.history), { positions: [400, 105], index: 0 })
 })
@@ -65,8 +66,8 @@ test('shares a video\'s history between the players showing it', () => {
   const second = computed(() => getSeekHistory('shared-video'))
   assert.equal(second.value, EMPTY_SEEK_HISTORY)
 
-  setSeekHistory('shared-video', recordSeekHistoryJump(first.value, 30))
-  setSeekHistory('shared-video', recordSeekHistoryJump(second.value, 300))
+  setSeekHistory('shared-video', recordSeekHistoryJump(first.value, 30, true))
+  setSeekHistory('shared-video', recordSeekHistoryJump(second.value, 300, true))
   assert.deepEqual(positionsOf(first.value), [30, 300])
   clearSeekHistories()
   assert.equal(second.value, EMPTY_SEEK_HISTORY)
@@ -75,6 +76,7 @@ test('shares a video\'s history between the players showing it', () => {
 let videos = 0
 async function recorder() {
   const state = { now: 0, dragging: false }
+  const video = { value: { currentTime: 100 } }
   const player = await runPlayerComposables(['useSeekHistory'], {
     props: { chapters: [] },
     mediaKey: { value: `video-${videos++}` },
@@ -84,7 +86,8 @@ async function recorder() {
     mobileMiniBarSeeking: { value: false },
     performance: { now: () => state.now },
     ui: { getControls: () => ({ isSeeking: () => state.dragging }) },
-    video: { value: { currentTime: 100 } },
+    video,
+    setCurrentTime: time => { video.value.currentTime = time },
   })
   const seek = (target, after = 0) => {
     state.now += after
@@ -108,6 +111,34 @@ test('records where a jump started once it leaves that place', async () => {
 
   seek(200, 1500)
   assert.deepEqual(positions(), [100, 130])
+})
+
+test('lists only the places the viewer stayed at and the one they left last', async () => {
+  const { player, seek, positions } = await recorder()
+  const listed = () => getListedSeekHistoryEntries(player.seekHistory.value).map(({ position }) => position)
+
+  // The video opened at the first place, however soon the viewer leaves it.
+  seek(300, 1000)
+  seek(500, 2000)
+  assert.deepEqual(listed(), [300, 100])
+  seek(700, 2000)
+  assert.deepEqual(listed(), [500, 100])
+
+  // Short seeks adjust the position without restarting the stay, even right after the jump.
+  seek(702, 500)
+  seek(705, 3500)
+  seek(900, 1100)
+  assert.deepEqual(listed(), [705, 100])
+  seek(1200, 2000)
+  assert.deepEqual(listed(), [900, 705, 100])
+  assert.deepEqual(positions(), [100, 300, 500, 705, 900])
+
+  // Undo also returns to the places in between, and passing a listed one keeps it.
+  for (const target of [900, 705, 500]) {
+    player.stepSeekHistory('back')
+    assert.equal(player.video.value.currentTime, target)
+  }
+  assert.deepEqual(listed(), [1200, 705, 500, 100])
 })
 
 test('holding the seek bar still continues the same jump', async () => {

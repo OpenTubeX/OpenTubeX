@@ -1010,7 +1010,7 @@ test.describe('with seek history enabled', () => {
     const popup = player.locator('.valueChangePopup')
     const seekHistoryButton = player.locator('.shaka-overflow-menu .seek-history-button')
     const entries = player.locator('.seek-history-menu .seek-history-entry')
-    const entryLabels = entries.locator(':scope > span:first-child')
+    const entryLabels = entries.locator('.seek-history-place')
     const openOverflowMenu = async () => {
       await player.hover()
       await player.getByRole('button', { name: 'More settings' }).click({ force: true })
@@ -1039,6 +1039,11 @@ test.describe('with seek history enabled', () => {
     await page.keyboard.press('9')
     await expect.poll(currentTime).toBeCloseTo(27, 1)
 
+    // Places left within five seconds are only listed while they are the last one.
+    await page.evaluate(() => {
+      const now = performance.now.bind(performance)
+      performance.now = () => now() + 5000
+    })
     await player.hover()
     const seekBarBounds = await player.locator('.shaka-seek-bar').boundingBox()
     await page.mouse.click(seekBarBounds.x + seekBarBounds.width * 0.1, seekBarBounds.y + seekBarBounds.height / 2)
@@ -1051,7 +1056,7 @@ test.describe('with seek history enabled', () => {
     await expect(seekHistoryButton).toHaveAccessibleName('Seek history')
     await expect(seekHistoryButton.locator('.shaka-current-selection-span')).toHaveText('2 positions')
     await seekHistoryButton.click()
-    await expect(entryLabels).toHaveText(['0:27 · Ending', '0:01 · Opening'])
+    await expect(entryLabels).toHaveText(['0:27Ending', '0:01Opening'])
     await expect(entries.locator('.seek-history-left-at')).toHaveText(['moments ago', 'moments ago'])
     await entries.first().click()
     await expect.poll(currentTime).toBeCloseTo(27, 1)
@@ -1060,7 +1065,7 @@ test.describe('with seek history enabled', () => {
     // Leaving the clicked position replaces the nearby 0:01 entry.
     await openOverflowMenu()
     await seekHistoryButton.click()
-    await expect(entryLabels).toHaveText([`${clickedTimestamp} · Opening`, '0:27 · Ending'])
+    await expect(entryLabels).toHaveText([`${clickedTimestamp}Opening`, '0:27Ending'])
     await page.keyboard.press('Escape')
 
     // Returning to an entry is undone like any other jump.
@@ -1081,7 +1086,7 @@ test.describe('with seek history enabled', () => {
 
     await openOverflowMenu()
     await seekHistoryButton.click()
-    await expect(entryLabels).toHaveText(['0:27 · Ending', `${clickedTimestamp} · Opening`])
+    await expect(entryLabels).toHaveText(['0:27Ending', `${clickedTimestamp}Opening`])
     await expect(entries.first()).toHaveAttribute('aria-checked', 'true')
     await page.keyboard.press('Escape')
 

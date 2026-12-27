@@ -715,24 +715,127 @@
   border-end-end-radius: calc(999px * var(--ui-roundness));
 }
 
-/* Long chapter titles would otherwise widen the menu beyond the player. */
-:deep(.seek-history-menu:not(.ft-menu-grid) > .seek-history-entry > span) {
-  overflow: hidden;
-  max-inline-size: 30em;
-  text-overflow: ellipsis;
+/*
+  The seek history is a list in the grid menu too, as tiles have no clear order
+  and no room for a frame and a chapter title.
+*/
+:deep(.seek-history-menu:not(.ft-menu-grid)) {
+  inline-size: 360px;
+  max-inline-size: 100%;
 }
 
-:deep(.seek-history-entry > .seek-history-left-at) {
-  flex-shrink: 0;
-  margin-inline-start: auto;
-  padding-inline-start: 16px;
-  font-size: 0.85em;
+:deep(.shaka-sub-menu.seek-history-menu.ft-menu-grid) {
+  place-content: start;
+  gap: 0;
+}
+
+:deep(.shaka-sub-menu.seek-history-menu > .seek-history-entry.seek-history-entry) {
+  display: flex;
+  flex-flow: row nowrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding-block: 5px;
+
+  /* Keeps the time clear of the scrollbar. */
+  padding-inline: 8px 14px;
+  border-radius: calc(10px * var(--ui-roundness));
+  text-align: start;
+}
+
+:deep(.shaka-sub-menu.seek-history-menu > .seek-history-entry.seek-history-entry:not(:hover, :focus-visible, [aria-checked='true'])) {
+  background: none;
+}
+
+:deep(.shaka-sub-menu.seek-history-menu > .seek-history-entry.seek-history-entry[aria-checked='true']) {
+  background: color-mix(in srgb, var(--primary-color) 32%, transparent);
+}
+
+:deep(.seek-history-menu > .seek-history-entry span) {
+  margin: 0;
+  text-align: start;
+}
+
+:deep(.seek-history-menu > .seek-history-entry > .seek-history-frame) {
+  position: relative;
+  display: none;
+  flex: none;
+  inline-size: 76px;
+  block-size: 43px;
+  overflow: hidden;
+  border-radius: calc(6px * var(--ui-roundness));
+  background: rgb(255 255 255 / 8%);
+}
+
+:deep(.seek-history-with-frames > .seek-history-entry > .seek-history-frame) {
+  display: block;
+}
+
+/* Sized and scaled from its top left corner in every language (`setFrameImage`). */
+:deep(.seek-history-frame-image) {
+  position: absolute;
+  inset: 0 auto auto 0;
+  background-repeat: no-repeat;
+  transform-origin: 0 0;
+}
+
+/* How far into the video the position is, from left to right like the seek bar. */
+:deep(.seek-history-frame::after),
+:deep(.seek-history-progress) {
+  position: absolute;
+  inset: auto auto 0 0;
+  block-size: 3px;
+}
+
+:deep(.seek-history-frame::after) {
+  content: '';
+  inline-size: 100%;
+  background: rgb(255 255 255 / 35%);
+}
+
+:deep(.seek-history-progress) {
+  z-index: 1;
+  background: var(--seekbar-played-color, var(--primary-color));
+}
+
+:deep(.seek-history-menu > .seek-history-entry > .seek-history-place) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+:deep(.seek-history-menu .seek-history-timestamp) {
+  font-size: calc(14px * var(--font-scale, 1));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+:deep(.seek-history-menu .seek-history-chapter),
+:deep(.seek-history-menu > .seek-history-entry > .seek-history-left-at) {
+  font-size: calc(12px * var(--font-scale, 1));
+  line-height: 1.25;
   opacity: 0.75;
 }
 
-:deep(.seek-history-menu.ft-menu-grid > .seek-history-entry > .seek-history-left-at) {
-  flex-basis: 100%;
-  padding-inline-start: 0;
+/* A title in the other text direction still lines up with its timestamp. */
+:deep(.seek-history-chapter) {
+  align-self: flex-start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:deep(.seek-history-menu > .seek-history-entry > .seek-history-left-at) {
+  display: block;
+  flex: none;
+  white-space: nowrap;
 }
 
 :deep(.ab-repeat-button[aria-checked='true'] .shaka-ui-icon) {

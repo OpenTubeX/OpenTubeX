@@ -13,7 +13,7 @@ const CHAPTER_PREVIEW_GAP = 8
  *   playbackState: import('./playbackState').PlaybackState,
  *   seeking: import('./useSeeking').Seeking,
  *   getSponsorBlockSeekBarTooltipLabel: (hoverTime: number, secondsPerPixel: number) => string,
- *   setSeekHistoryJump: (value: { from: number; recorded: boolean; lastAt: number; } | null) => void,
+ *   setSeekHistoryJump: (value: null) => void,
  * }} options
  */
 export function useSeekBarPreview({

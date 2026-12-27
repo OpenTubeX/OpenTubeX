@@ -18,6 +18,7 @@ const SEEK_HISTORY_MAX_VIDEOS = 50
  * @typedef {object} SeekHistoryEntry
  * @property {number} position
  * @property {number} leftAt When the viewer last left the position, in milliseconds since the epoch.
+ * @property {boolean} stayed Whether the viewer stayed there, instead of only passing it while searching.
  */
 
 /**
@@ -72,10 +73,46 @@ export function clearSeekHistories() {
  * @returns {SeekHistoryEntry[]}
  */
 function appendEntry(entries, entry) {
+  const isSamePlace = ({ position }) => Math.abs(position - entry.position) < SEEK_HISTORY_SAME_PLACE_SECONDS
   return [
-    ...entries.filter(({ position }) => Math.abs(position - entry.position) >= SEEK_HISTORY_SAME_PLACE_SECONDS),
-    entry,
+    ...entries.filter(other => !isSamePlace(other)),
+    { ...entry, stayed: entry.stayed || entries.some(other => isSamePlace(other) && other.stayed) },
   ].slice(-SEEK_HISTORY_MAX_ENTRIES)
+}
+
+/**
+ * Another player may have returned to the entry, so its stay only counts for a
+ * viewer who is still there.
+ * @param {SeekHistoryEntry | undefined} revisited
+ * @param {SeekHistoryEntry} left
+ * @returns {SeekHistoryEntry}
+ */
+function keepStay(revisited, left) {
+  const stillThere = !!revisited && Math.abs(left.position - revisited.position) < SEEK_HISTORY_MIN_JUMP_SECONDS
+  return { ...left, stayed: left.stayed || (stillThere && revisited.stayed) }
+}
+
+/**
+ * Replaces the revisited entry with the place it is left at.
+ * @param {SeekHistory} history
+ * @param {SeekHistoryEntry} left
+ * @returns {SeekHistoryEntry[]}
+ */
+function leaveRevisitedEntry({ entries, index }, left) {
+  return entries.with(index, keepStay(entries[index], left))
+}
+
+/**
+ * The entries worth offering in a list, newest first. Stepping back and forward
+ * walks the others too. The newest entry is always listed, as it may be the
+ * place that a misclick just left.
+ * @param {SeekHistory} history
+ * @returns {SeekHistoryEntry[]}
+ */
+export function getListedSeekHistoryEntries({ entries, index }) {
+  return entries
+    .filter((entry, entryIndex) => entry.stayed || entryIndex === index || entryIndex === entries.length - 1)
+    .reverse()
 }
 
 /**
@@ -83,13 +120,14 @@ function appendEntry(entries, entry) {
  * as it is the place being left.
  * @param {SeekHistory} history
  * @param {number} from
+ * @param {boolean} stayed
  * @param {number} [now]
  * @returns {SeekHistory}
  */
-export function recordSeekHistoryJump(history, from, now = Date.now()) {
+export function recordSeekHistoryJump(history, from, stayed, now = Date.now()) {
   const entries = appendEntry(
     history.entries.filter((_, index) => index !== history.index),
-    { position: from, leftAt: now }
+    keepStay(history.entries[history.index], { position: from, leftAt: now, stayed })
   )
   return { entries, index: entries.length }
 }
@@ -97,14 +135,15 @@ export function recordSeekHistoryJump(history, from, now = Date.now()) {
 /**
  * @param {SeekHistory} history
  * @param {number} current
+ * @param {boolean} stayed
  * @param {number} [now]
  * @returns {SeekHistoryStep | null}
  */
-export function stepSeekHistoryBack(history, current, now = Date.now()) {
+export function stepSeekHistoryBack(history, current, stayed, now = Date.now()) {
   // Remember the place being left so that stepping forward returns to it.
-  const left = { position: current, leftAt: now }
+  const left = { position: current, leftAt: now, stayed }
   const entries = history.index < history.entries.length
-    ? history.entries.with(history.index, left)
+    ? leaveRevisitedEntry(history, left)
     : appendEntry(history.entries, left)
   const index = Math.min(history.index, entries.length - 1)
 
@@ -116,13 +155,14 @@ export function stepSeekHistoryBack(history, current, now = Date.now()) {
 /**
  * @param {SeekHistory} history
  * @param {number} current
+ * @param {boolean} stayed
  * @param {number} [now]
  * @returns {SeekHistoryStep | null}
  */
-export function stepSeekHistoryForward(history, current, now = Date.now()) {
+export function stepSeekHistoryForward(history, current, stayed, now = Date.now()) {
   const { index } = history
   if (index >= history.entries.length - 1) return null
 
-  const entries = history.entries.with(index, { position: current, leftAt: now })
+  const entries = leaveRevisitedEntry(history, { position: current, leftAt: now, stayed })
   return { history: { entries, index: index + 1 }, target: entries[index + 1].position }
 }
