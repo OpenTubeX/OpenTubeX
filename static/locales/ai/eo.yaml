@@ -99,6 +99,7 @@ x64 Build on Windows on Arm: 'Vi uzas la x64-version en Windows-komputilo kun Ar
 Download for Arm64: 'Elŝuti por Arm64'
 Outdated WebView: 'Android System WebView {version} estas tro malnova por OpenTubeX, do partoj de la aplikaĵo povas aspekti difektitaj aŭ ne funkcii. Ĝisdatigu Android System WebView al versio {minimum} aŭ pli nova, aŭ elektu pli novan WebView-realigon en la Programistaj agordoj.'
 Update WebView: Ĝisdatigi
+Donation Notice: 'Ĉu OpenTubeX plaĉas al vi? Ĝi estas senpaga kaj sen reklamoj. Donaco helpas financi ĝian evoluigon. Ĉi tiu mesaĝo estas unufoja kaj ne revenos post kiam vi fermos ĝin.'
 Global:
   Counts:
     Playlist Count: '1 ludlisto | {count} ludlistoj'

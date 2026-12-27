@@ -2,6 +2,7 @@ import { AUTO_SYNC_NOTICE_KEY } from '../helpers/sync-auto-sync-notice'
 import { reportOutdatedWebViewStarted } from '../helpers/androidUi'
 import { dismissNotice, showNoticeOnce } from '../helpers/oneTimeNotice'
 import { showToast } from '../helpers/utils'
+import { toDateKey } from '../helpers/watchStatsPeriods'
 
 const isAndroid = process.env.IS_ANDROID
 
@@ -44,6 +45,68 @@ export function showPreviousAutoSyncNotice(store, t) {
       }],
     })
   })
+}
+
+const DONATION_NOTICE_KEY = 'opentubex.donation-notice'
+const USED_DAYS_KEY = 'opentubex.used-days'
+const DONATION_NOTICE_USED_DAYS = 10
+
+/** Counts today as a day the app was used. @returns {number} the days so far */
+function countUsedDay() {
+  const today = toDateKey(new Date())
+  // Stored as the number of days and the last one, such as `3 2026-01-31`
+  const [days, lastDay] = (localStorage.getItem(USED_DAYS_KEY) ?? '').split(' ')
+  const previousDays = Number.parseInt(days) || 0
+  if (lastDay === today) return previousDays
+  localStorage.setItem(USED_DAYS_KEY, `${previousDays + 1} ${today}`)
+  return previousDays + 1
+}
+
+/**
+ * Asks for a donation once on this device, after the app was used on enough days.
+ * @param {import('vuex').Store} store
+ * @param {(key: string) => string} t
+ * @param {() => void} openDonatePage
+ */
+export function scheduleDonationNotice(store, t, openDonatePage) {
+  const check = () => {
+    if (document.hidden || localStorage.getItem(DONATION_NOTICE_KEY) === 'done') return
+    let usedDays
+    try {
+      usedDays = countUsedDay()
+    } catch (error) {
+      // Full storage must not stop the rest of the startup.
+      console.error('Failed to count the used day', error)
+      return
+    }
+    if (
+      usedDays < DONATION_NOTICE_USED_DAYS ||
+      store.getters.getTutorialStep !== null ||
+      // The buttons would make the toast count as important.
+      store.getters.getOnlyShowImportantToasts ||
+      store.getters.getExternalLinkHandling === 'doNothing'
+    ) return
+
+    showNoticeOnce(DONATION_NOTICE_KEY, release => {
+      showToast({
+        message: t('Donation Notice'),
+        time: Infinity,
+        icon: ['fas', 'heart'],
+        buttons: [
+          { label: t('Dismiss'), icon: ['fas', 'xmark'] },
+          { label: t('About.Donate'), icon: ['fas', 'heart'], primary: true, action: openDonatePage },
+        ],
+        onClose: () => {
+          dismissNotice(DONATION_NOTICE_KEY)
+          release()
+        },
+      })
+    })
+  }
+  check()
+  // The app can stay open for days, and its window visible all that time.
+  document.addEventListener('visibilitychange', check)
+  window.addEventListener('focus', check)
 }
 
 // MainActivity warns about a WebView older than the build targets

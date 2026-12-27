@@ -3063,6 +3063,7 @@ x64 Build on Windows on Arm: 'Używasz wersji x64 na komputerze z systemem Windo
 Download for Arm64: 'Pobierz dla Arm64'
 Outdated WebView: 'Android System WebView {version} jest za stary dla OpenTubeX, więc części aplikacji mogą wyglądać nieprawidłowo lub nie działać. Zaktualizuj Android System WebView do wersji {minimum} lub nowszej albo wybierz nowszą implementację WebView w Opcjach programisty.'
 Update WebView: Aktualizuj
+Donation Notice: 'Podoba Ci się OpenTubeX? Jest darmowy i bez reklam. Darowizna pomaga sfinansować jego rozwój. To jednorazowa wiadomość, która nie pojawi się ponownie po zamknięciu.'
 Chapters:
   Auto-generated: Te rozdziały zostały wygenerowane automatycznie
   Loop Chapter: 'Zapętl rozdział: {chapter}'
