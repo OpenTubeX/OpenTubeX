@@ -93,6 +93,7 @@ export const THUMBNAIL_IMAGE_EXTENSIONS = Object.freeze({
   'image/jpeg': 'jpg',
   'image/webp': 'webp',
   'image/png': 'png',
+  'image/apng': 'apng',
   'image/avif': 'avif',
   'image/gif': 'gif'
 })

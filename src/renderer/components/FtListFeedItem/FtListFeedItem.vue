@@ -1167,7 +1167,7 @@ const seenItem = computed(() => {
   return showMarkAsUnseen.value ? { label: t('Subscriptions.Mark As Unseen'), icon: ['fas', 'eye-slash'], run: markAsUnseen } : null
 })
 // The mobile apps only download over HTTPS
-const savableThumbnail = process.env.IS_CAPACITOR ? /^https:\/\// : /^https?:\/\//
+const savableThumbnail = process.env.IS_CAPACITOR ? /^https:\/\//i : /^https?:\/\//i
 const saveThumbnailItem = computed(() => supportsThumbnailSaving && store.getters.getEnableThumbnailSaving &&
   historyId.value !== null && savableThumbnail.test(props.data.thumbnail)
   ? {

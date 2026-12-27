@@ -52,6 +52,7 @@ const props = defineProps({
 
 const { t } = useI18n()
 const content = useTemplateRef('content')
+/** Whether an item without a reveal key is revealed */
 const revealedHere = ref(false)
 
 // An item blocked again, such as a video hidden again after showing it, is covered again.
@@ -62,12 +63,12 @@ watch(() => props.blocked, (blocked, wasBlocked) => {
 })
 
 const covered = computed(() => {
-  return !revealedHere.value && (props.revealKey == null || !revealedBlockedItems.has(props.revealKey))
+  return props.revealKey == null ? !revealedHere.value : !revealedBlockedItems.has(props.revealKey)
 })
 
 async function reveal() {
-  revealedHere.value = true
-  if (props.revealKey != null) revealedBlockedItems.add(props.revealKey)
+  if (props.revealKey == null) revealedHere.value = true
+  else revealedBlockedItems.add(props.revealKey)
 
   await nextTick()
   // The reveal button disappears, so keep keyboard focus inside the item.

@@ -73,8 +73,8 @@ import { platformResultKey } from '../../../platforms/results'
 import { getPlatformChannelKey } from '../../../platforms/routes'
 import { getHiddenPlatformChannelName } from '../../helpers/hiddenPlatformChannels'
 import { useFeedItemLayout } from '../FtListFeedItem/feedFirstScreen'
-import { containsForbiddenText } from '../../helpers/blockedItems'
-import { getExternalMediaHistoryId, isExternalMediaHidden } from '../../helpers/externalMediaHistory'
+import { containsForbiddenText, feedItemRevealKey } from '../../helpers/blockedItems'
+import { isExternalMediaHidden } from '../../helpers/externalMediaHistory'
 import store from '../../store/index'
 
 const props = defineProps({
@@ -161,8 +161,7 @@ const shownResults = computed(() => {
       channels.some(channel => !!channel.id && hiddenChannels.has(getHiddenPlatformChannelName(channel))))
     if (blocked && !blur) return []
     const id = platformResultKey(result)
-    // Showing a hidden video forgets its reveal by the ID it was hidden with
-    const revealKey = (blocked && result.kind === 'item' ? getExternalMediaHistoryId(result.item.url) : null) ?? id
+    const revealKey = blocked && result.kind === 'item' ? feedItemRevealKey(result.item) : id
     return [{ result, id, revealKey, blocked }]
   })
 })

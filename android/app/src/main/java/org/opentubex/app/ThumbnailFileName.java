@@ -86,6 +86,7 @@ final class ThumbnailFileName {
             case "image/jpeg": return "jpg";
             case "image/webp": return "webp";
             case "image/png": return "png";
+            case "image/apng": return "apng";
             case "image/avif": return "avif";
             case "image/gif": return "gif";
             default:
