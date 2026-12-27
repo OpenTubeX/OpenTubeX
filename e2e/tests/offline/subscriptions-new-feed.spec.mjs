@@ -997,12 +997,12 @@ test.describe('tile keyboard navigation in a long feed', () => {
     await expect(titleLink(1)).toBeFocused()
 
     // A scrolled feed stays where it is, unless the focus ring needs the room.
+    // The key follows in the same task, before the tiles in view have mounted.
     await page.evaluate(() => {
       document.activeElement.blur()
       window.scrollTo({ top: 900, behavior: 'instant' })
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', code: 'KeyV', bubbles: true, cancelable: true }))
     })
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900)
-    await page.keyboard.press('v')
     await expect.poll(() => page.evaluate(() => document.activeElement.matches('a.title'))).toBe(true)
     const { index, tileTop, previousTop, headerBottom, scrollTop } = await page.evaluate(() => {
       const tile = document.activeElement.closest('[data-feed-item-key]')
