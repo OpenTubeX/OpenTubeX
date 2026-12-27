@@ -191,6 +191,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
 
   // Notify after Shaka updates the preview text for mouse, touch and keyboard.
   onChange() {
+    this.markPreviewing()
     this.applyPreciseSeek()
     super.onChange()
     // A tap only seeks; dragging the thumb shows the filmstrip.
@@ -213,6 +214,16 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
       preview.style.transform = `translateX(clamp(0px, calc(${this.precise.markerX}px - 50%), calc(${this.getBarRect().width}px - 100%)))`
     }
     this.lastDragValue = this.getValue()
+  }
+
+  /**
+   * Touch never hovers the bar, so mark the player for the styles that show the
+   * popularity graph and move overlays out of the preview's way.
+   * @private
+   */
+  markPreviewing() {
+    const player = this.controls.getVideoContainer()
+    if (!player.hasAttribute('data-seek-previewing')) player.setAttribute('data-seek-previewing', '')
   }
 
   /** @private */
@@ -315,7 +326,8 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
     if (this.dragStartValue !== null && !this.controls.getControlsContainer()?.contains(this.bar)) this.onChangeEnd()
     // The new config copies the old one.
     this.stopKeepingControlsShown()
-    // The strip leaves with this bar, along with its mark on the player.
+    // The preview leaves with this bar, along with its marks on the player.
+    this.controls.getVideoContainer().removeAttribute('data-seek-previewing')
     this.filmstrip.hide()
     super.release()
   }
@@ -333,6 +345,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
 
   /** @private */
   showSeekPreview() {
+    this.markPreviewing()
     const time = this.getValue()
     // Shaka only exposes its time preview through hovering, so hover the thumb.
     // Events can truncate clientX to whole pixels, which can be seconds apart.
@@ -376,6 +389,7 @@ export class SeekPreviewBar extends shaka.ui.SeekBar {
   hideSeekPreview() {
     this.precise = null
     this.pointer = null
+    this.controls.getVideoContainer().removeAttribute('data-seek-previewing')
     this.clearLayoutCache()
     if (!this.filmstripShown) return
     this.filmstripShown = false

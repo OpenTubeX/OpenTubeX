@@ -16,13 +16,14 @@
 /*
   Let Shaka's seek preview and the control bar's tooltips pass in front of
   annotations and the fullscreen action pill. The player mirrors the states of
-  its controls into attributes for these rules (`controlStateAttributes.js`).
+  its controls into attributes for these rules (`controlStateAttributes.js`,
+  and `SeekPreviewBar.js` for seeks, which touch makes without hovering).
 */
-.ftVideoPlayer[data-seek-bar-hovered] :deep(.shaka-controls-container) {
+.ftVideoPlayer:is([data-seek-bar-hovered], [data-seek-previewing]) :deep(.shaka-controls-container) {
   z-index: 3;
 }
 
-.ftVideoPlayer[data-seek-bar-hovered] :is(.fullscreenActions, .skippedSegmentsWrapper) {
+.ftVideoPlayer:is([data-seek-bar-hovered], [data-seek-previewing]) :is(.fullscreenActions, .skippedSegmentsWrapper) {
   z-index: 0;
 }
 
