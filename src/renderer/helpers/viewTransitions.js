@@ -5,7 +5,7 @@ import { isReducedMotionEnabled } from './reducedMotion'
 import { isRendered } from './rendered'
 import { withTimeoutFallback } from '../../sharedUtils'
 
-export const VIDEO_MORPH_NAME = 'video-morph'
+const VIDEO_MORPH_NAME = 'video-morph'
 // Long enough to load a route's code from disk while the app is busy, and
 // short enough that a stalled request does not hold the navigation back.
 const MORPH_DESTINATION_LOAD_TIMEOUT_MS = 500

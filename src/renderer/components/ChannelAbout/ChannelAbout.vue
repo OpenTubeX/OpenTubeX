@@ -190,8 +190,7 @@ import { fitSearchSettings, getSearchRouteQuery, YOUTUBE } from '../../../search
 const { locale } = useI18n()
 const handleExternalLink = inject('handleExternalLink')
 const dateFormat = computed(() => store.getters.getDateFormat)
-const { tabId: injectedTabId } = useTabContext()
-const tabId = injectedTabId ?? 'web'
+const { tabId } = useTabContext()
 const props = defineProps({
   /** Plain text */
   description: {

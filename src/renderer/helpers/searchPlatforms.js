@@ -28,7 +28,7 @@ export function saveLastSearchPlatform(platform) {
  * modules. Their media plays through yt-dlp, so builds without it have none.
  * @param {string[]} disabledPlatforms
  */
-export function getUsedPlatforms(disabledPlatforms) {
+function getUsedPlatforms(disabledPlatforms) {
   return supportsYtDlp ? PLATFORM_METADATA.filter(({ id }) => !disabledPlatforms.includes(id)) : []
 }
 

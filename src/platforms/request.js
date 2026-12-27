@@ -5,7 +5,7 @@ import { withRequestTimeout } from '../sharedUtils.js'
  * @typedef {import('./types.js').PlatformFetch} PlatformFetch
  */
 
-export const PLATFORM_REQUEST_TIMEOUT_MS = 15_000
+const PLATFORM_REQUEST_TIMEOUT_MS = 15_000
 
 /**
  * Requests a platform without cookies or a referrer, unless `init` asks for

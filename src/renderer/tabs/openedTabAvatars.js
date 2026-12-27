@@ -55,7 +55,7 @@ export function rememberOpenedTabAvatar(path, query, avatar) {
  * @param {{ route?: { path?: string, fullPath?: string, query?: { url?: string } }, url?: string }} tab
  * @returns {string | null}
  */
-export function getOpenedTabAvatar(tab) {
+function getOpenedTabAvatar(tab) {
   const path = tab?.route?.path
   const key = getKey(path, path === '/external-media' ? getExternalMediaUrl(tab)?.href : null)
   return key ? avatars.get(key) ?? null : null

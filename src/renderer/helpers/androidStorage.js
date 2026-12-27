@@ -183,7 +183,7 @@ const LIBRARY_CATEGORIES = {
  * Sums the library database files by storage usage key.
  * @param {Record<string, unknown>} files sizes by file name
  */
-export function libraryStorageUsage(files) {
+function libraryStorageUsage(files) {
   const usage = Object.fromEntries(Object.values(LIBRARY_CATEGORIES).map(key => [key, 0]))
   for (const [name, bytes] of Object.entries(files)) {
     const key = LIBRARY_CATEGORIES[LIBRARY_FILE.exec(name)?.[1]]

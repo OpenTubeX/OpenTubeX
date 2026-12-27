@@ -458,8 +458,7 @@ function collapseDescription() {
   showFullDescription.value = false
 }
 
-const { tabId: injectedTabId, isTabPresented } = useTabContext()
-const tabId = injectedTabId ?? 'web'
+const { tabId, isTabPresented } = useTabContext()
 
 const hideSearchBar = computed(() => store.getters.getHideSearchBar)
 // Tags search the platform of the video, whichever the tab searches

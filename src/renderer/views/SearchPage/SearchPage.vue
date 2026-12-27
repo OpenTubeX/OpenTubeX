@@ -374,8 +374,7 @@ async function removeFilter({ name, value }, index) {
   target?.focus({ preventScroll: true })
 }
 
-const { tabId: injectedTabId } = useTabContext()
-const tabId = injectedTabId ?? 'web'
+const { tabId } = useTabContext()
 const setTabTitle = useTabTitle()
 
 const isLoading = ref(false)

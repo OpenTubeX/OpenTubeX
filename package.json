@@ -35,6 +35,7 @@
     "get-instances": "node _scripts/generate/instances.js",
     "get-regions": "node _scripts/generate/regions.mjs",
     "generate-iconify-bundle": "node _scripts/generate/iconifyBundle.mjs",
+    "generate-tray-menu-icons": "node _scripts/generate/trayMenuIcons.mjs",
     "screenshots": "pnpm run test:e2e:pack && node _scripts/generate/screenshots.mjs",
     "screenshots:android": "node _scripts/android/screenshots.mjs",
     "screenshots:homepage": "pnpm run test:e2e:pack && node _scripts/generate/homepageScreenshots.mjs",

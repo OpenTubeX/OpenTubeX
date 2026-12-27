@@ -220,9 +220,9 @@ const getters = {
     return state.cachedPlaylists[tabId] ?? null
   },
 
-  getPlaylistSession: (state) => (tabId = 'web') => state.playlistSessionsByTabId[tabId] ?? null,
+  getPlaylistSession: (state) => (tabId) => state.playlistSessionsByTabId[tabId] ?? null,
 
-  getPlaylistAfterQueue: (state) => (tabId = 'web') => state.playlistAfterQueueByTabId[tabId] ?? null,
+  getPlaylistAfterQueue: (state) => (tabId) => state.playlistAfterQueueByTabId[tabId] ?? null,
 
   /** @returns {(tabId: string | undefined, key: string | null) => boolean | undefined} */
   getPlaylistAutoplay: (state) => (tabId = 'web', key) => {

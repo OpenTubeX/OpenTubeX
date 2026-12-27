@@ -428,7 +428,6 @@ const { locale, t } = useI18n()
 const phonePanelHeader = inject('phonePanelHeader', null)
 const router = useRouter()
 const { tabId, isTabPresented } = useTabContext()
-const playlistCacheTabId = tabId ?? 'web'
 
 // Retry centering once a hidden tab or phone panel has a measurable list.
 const needsInitialCenter = ref(false)
@@ -889,7 +888,7 @@ watch(() => props.playlistId, () => {
   applyPlaylistSession()
 
   // A reused watch view must also use the playlist cached by the page that opened it.
-  const cachedPlaylist = store.getters.getCachedPlaylist(playlistCacheTabId)
+  const cachedPlaylist = store.getters.getCachedPlaylist(tabId)
 
   if (cachedPlaylist?.id === props.playlistId) {
     loadCachedPlaylistInformation(cachedPlaylist)
@@ -912,7 +911,7 @@ watch(storedReversePlaylist, (newVal) => {
 onMounted(() => {
   reversePlaylist.value = storedReversePlaylist.value
 
-  const cachedPlaylist = store.getters.getCachedPlaylist(playlistCacheTabId)
+  const cachedPlaylist = store.getters.getCachedPlaylist(tabId)
 
   if (cachedPlaylist?.id === props.playlistId) {
     applyPlaylistSession()
@@ -995,7 +994,7 @@ let sessionOrder = null
  * the same order, and looping. Other playlists start with their defaults.
  */
 function applyPlaylistSession() {
-  const session = store.getters.getPlaylistSession(playlistCacheTabId)
+  const session = store.getters.getPlaylistSession(tabId)
   sessionOrder = null
   if (session === null || session.key !== sessionKey.value) {
     applyShuffleByDefault()
@@ -1021,7 +1020,7 @@ function shuffleUserPlaylistItems() {
 watch([sessionKey, shuffleEnabled, loopEnabled, randomizedPlaylistItems], ([key, shuffle, loop, order]) => {
   if (key == null) return
   store.commit('setPlaylistSession', {
-    tabId: playlistCacheTabId,
+    tabId,
     value: {
       key,
       shuffle,
@@ -1464,7 +1463,7 @@ function showFirstRemotePlaylistVideos(videos) {
  */
 function loadCachedPlaylistInformation(cachedPlaylist) {
   getPlaylistInfoRun = true
-  store.commit('setCachedPlaylist', { tabId: playlistCacheTabId, value: null })
+  store.commit('setCachedPlaylist', { tabId, value: null })
 
   playlistTitle.value = cachedPlaylist.title
   playlistTotalVideoCount.value = cachedPlaylist.totalVideoCount

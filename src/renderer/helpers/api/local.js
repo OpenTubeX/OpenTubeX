@@ -1496,7 +1496,7 @@ async function requestDirectPlayer(videoId, fetchFunc, reloadPlaybackContext) {
  * @param {{ data: any }} nextResponse
  * @param {import('youtubei.js').Actions} actions
  */
-export function mergeLateWatchNext(info, playerResponse, nextResponse, actions) {
+function mergeLateWatchNext(info, playerResponse, nextResponse, actions) {
   normalizeVideoPopularityResponse(nextResponse.data)
   const merged = new YT.VideoInfo([playerResponse, nextResponse], actions, info.cpn)
   // The playback data was deciphered and adjusted after the player response arrived
@@ -1524,7 +1524,7 @@ export function getPlayabilitySubreason(playabilityStatus) {
  * @param {any} playability the raw `playabilityStatus` of an English /player response
  * @returns {boolean}
  */
-export function isRegionRestrictedPlayability(playability) {
+function isRegionRestrictedPlayability(playability) {
   return playability?.status === 'UNPLAYABLE' && isRegionRestrictedReason(getPlayabilityReasonText(playability))
 }
 
@@ -1537,7 +1537,7 @@ export function isRegionRestrictedPlayability(playability) {
  * @returns {'offered' | 'not-offered' | 'unknown' | null} `not-offered` when YouTube doesn't offer it in the viewer's
  *   country, `unknown` without the English reason that tells
  */
-export function getPaidContentAvailability(playerResponse, englishPlayability) {
+function getPaidContentAvailability(playerResponse, englishPlayability) {
   if (playerResponse?.playabilityStatus?.status !== 'UNPLAYABLE' ||
     playerResponse.microformat?.playerMicroformatRenderer?.hasYpcMetadata !== true) {
     return null

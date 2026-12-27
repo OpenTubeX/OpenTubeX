@@ -55,6 +55,9 @@ test('starts the library and translates in a bare context, without the network',
     assert.deepEqual(await call('subscriptions'), [])
     assert.deepEqual((await call('playlists')).map(playlist => playlist.id).sort(), ['favorites', 'watchLater'])
 
+    // A video closed right after it opened stays out of the history.
+    await call('saveProgress', { video: { id: 'jNQXAC9IVRw', title: 'Video', lengthSeconds: 100 }, seconds: 2 })
+    assert.deepEqual(await call('history'), [])
     // The library keeps its changes, which the app shows at once.
     await call('saveProgress', { video: { id: 'jNQXAC9IVRw', title: 'Video', lengthSeconds: 100 }, seconds: 30 })
     assert.deepEqual((await call('history')).map(video => [video.id, video.watchProgress]), [['jNQXAC9IVRw', 30]])

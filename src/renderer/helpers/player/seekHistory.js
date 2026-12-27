@@ -11,7 +11,7 @@ import { shallowReactive } from 'vue'
 export const SEEK_HISTORY_MIN_JUMP_SECONDS = 15
 /** Positions closer than this are the same place. */
 const SEEK_HISTORY_SAME_PLACE_SECONDS = 5
-export const SEEK_HISTORY_MAX_ENTRIES = 50
+const SEEK_HISTORY_MAX_ENTRIES = 50
 const SEEK_HISTORY_MAX_VIDEOS = 50
 
 /**

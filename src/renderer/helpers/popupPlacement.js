@@ -260,7 +260,7 @@ export function trackPopupPlacement(reference, popup, update, {
  * is hovered. Popups are placed on the device pixel grid instead.
  * @param {number} value
  */
-export function snapToDevicePixels(value) {
+function snapToDevicePixels(value) {
   const ratio = window.devicePixelRatio || 1
   return Math.round(value * ratio) / ratio
 }

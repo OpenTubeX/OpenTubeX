@@ -65,7 +65,7 @@ export function isKwinWindowOwnedBy(window, owner) {
  *
  * @param {NodeJS.ProcessEnv} [environment]
  */
-export function getKwinScriptBaseDirectory(environment = process.env) {
+function getKwinScriptBaseDirectory(environment = process.env) {
   const { FLATPAK_ID: flatpakId, XDG_RUNTIME_DIR: runtimeDirectory } = environment
   return flatpakId && runtimeDirectory ? join(runtimeDirectory, 'app', flatpakId) : tmpdir()
 }

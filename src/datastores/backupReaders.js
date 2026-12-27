@@ -58,7 +58,7 @@ export function findSearchHistory(datastore) {
  * `youTube: null` and is a regular playlist again.
  * @param {{ youTube?: unknown }} playlist
  */
-export function isBackedUpPlaylist(playlist) {
+function isBackedUpPlaylist(playlist) {
   return !playlist.youTube
 }
 

@@ -23,7 +23,7 @@ const TRADITIONAL_SET = new Set(TRADITIONAL_CHARACTERS)
  * @param {string} text
  * @returns {boolean}
  */
-export function isTraditionalChinese(text) {
+function isTraditionalChinese(text) {
   let simplified = 0
   let traditional = 0
   for (const character of text) {

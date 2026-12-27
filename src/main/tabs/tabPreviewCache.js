@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'crypto'
 // Previews are lossy tolerant screenshots, and JPEG stores them at roughly a
 // third of the PNG size, which pays for capturing them at a sharp resolution.
 export const TAB_PREVIEW_JPEG_QUALITY = 82
-export const TAB_PREVIEW_FILE_EXTENSION = '.jpg'
+const TAB_PREVIEW_FILE_EXTENSION = '.jpg'
 // `.png` is still accepted so caches written by older versions keep working.
 const TAB_PREVIEW_FILE_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|png)$/i
 // Avatars are named after their contents so that every tab of the same channel

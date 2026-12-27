@@ -20,6 +20,7 @@ import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { waitForPageGestures } from './pageGestures'
 import { compareFeedItems, decodeRssFeed, parseRssFeed } from './rssFeedParser.js'
 import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
+import { readStored, writeStored } from './deviceStorage.js'
 import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
 import { forEachConcurrently } from './forEachConcurrently.js'
 import { RSS_FEED_CACHE_PREFIX } from '../../feedCache.js'
@@ -282,12 +283,12 @@ let startupRefreshStarted = false
 export const rssFeedsRefreshing = crossWindowRefresh.refreshing
 export const rssFeedsNextAutoRefresh = nextAutoRefresh.ref
 /** The URL of the feed whose items the RSS tab shows, or `all` */
-const rssFeedFilter = shallowRef(localStorage.getItem(FILTER_STORAGE_KEY) ?? 'all')
+const rssFeedFilter = shallowRef(readStored(FILTER_STORAGE_KEY) ?? 'all')
 
 /** @param {string} feedUrl */
 export function setRssFeedFilter(feedUrl) {
   rssFeedFilter.value = feedUrl
-  localStorage.setItem(FILTER_STORAGE_KEY, feedUrl)
+  writeStored(FILTER_STORAGE_KEY, feedUrl)
 }
 
 /** The filter, or `all` once the user no longer follows its feed */

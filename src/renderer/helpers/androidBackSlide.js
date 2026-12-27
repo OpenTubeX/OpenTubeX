@@ -18,7 +18,7 @@ const SETTLE_EASING = 'cubic-bezier(0.2, 0, 0, 1)'
  * @param {'left' | 'right' | 'none'} edge
  * @param {number} width
  */
-export function getAndroidBackSlide(edge, width) {
+function getAndroidBackSlide(edge, width) {
   // The view follows the finger away from the edge the swipe started at.
   const direction = edge === 'right' ? -1 : 1
   return {

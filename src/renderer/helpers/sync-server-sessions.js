@@ -57,7 +57,7 @@ export function isValidSyncServerDeviceId(value) {
   return isCanonicalBase64Url(value, SYNC_SERVER_DEVICE_ID_BYTES)
 }
 
-export function resolveSyncServerDeviceName(savedName, systemName, fallbackName) {
+function resolveSyncServerDeviceName(savedName, systemName, fallbackName) {
   const name = typeof savedName === 'string' ? savedName.trim() : ''
   if ((!isValidSyncServerDeviceName(name) || name === fallbackName) &&
       isValidSyncServerDeviceName(systemName)) {

@@ -73,7 +73,7 @@ function latestMark(entry) {
 /**
  * @param {RssFeedSeenItem} entry
  */
-export function isRssFeedItemSeen(entry) {
+function isRssFeedItemSeen(entry) {
   return (entry.seenAt ?? 0) > (entry.unseenAt ?? 0)
 }
 

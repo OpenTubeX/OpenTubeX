@@ -744,7 +744,7 @@ export async function openInExternalPlayer(payload) {
  * @param {string} externalPlayer
  * @param {import('../../constants').UnsupportedPlayerAction} action
  */
-export function showExternalPlayerUnsupportedActionToast(externalPlayer, action) {
+function showExternalPlayerUnsupportedActionToast(externalPlayer, action) {
   let actionString = ''
 
   switch (action) {

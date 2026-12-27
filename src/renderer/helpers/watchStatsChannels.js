@@ -105,7 +105,7 @@ function union(a, b) {
  * @param {ChannelWatchTime[]} other
  * @returns {ChannelWatchTime[]}
  */
-export function combineChannelWatchTimes(current, other) {
+function combineChannelWatchTimes(current, other) {
   const byId = new Map(current.map(entry => [entry.id, entry]))
   for (const entry of other) {
     const existing = byId.get(entry.id)

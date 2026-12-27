@@ -28,7 +28,7 @@ function phraseWords(passphrase) {
  * @param {string} passphrase
  * @returns {string | null} The canonical phrase, or null for other passphrases
  */
-export function normalizeRecoveryPhrase(passphrase) {
+function normalizeRecoveryPhrase(passphrase) {
   const words = phraseWords(passphrase)
   return PHRASE_LENGTHS.has(words.length) && words.every(word => WORDS.has(word))
     ? words.join(' ')

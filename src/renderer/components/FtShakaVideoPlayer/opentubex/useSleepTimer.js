@@ -15,7 +15,7 @@ export const SLEEP_TIMER_PRESET_MINUTES = [5, 10, 15, 20, 30, 45, 60, 90]
  * @param {unknown} minutes
  * @returns {boolean} Whether the slider can set the duration.
  */
-export function isSleepTimerDuration(minutes) {
+function isSleepTimerDuration(minutes) {
   return Number.isInteger(minutes) &&
     minutes >= MIN_SLEEP_TIMER_MINUTES &&
     minutes <= MAX_SLEEP_TIMER_MINUTES &&

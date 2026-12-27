@@ -82,7 +82,7 @@ function sameStringList(a, b) {
   return true
 }
 
-export function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
+function shouldSendAndroidMediaSessionState(previous, next, elapsedMs) {
   if (!previous) return true
   if (
     previous.playbackState !== next.playbackState ||

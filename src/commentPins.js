@@ -4,7 +4,7 @@
 // comments of a video or post, with copies of them that stay shown when
 // YouTube no longer returns them. Main and renderer processes share this.
 
-export const REPLY_PIN_MARKER_PREFIX = 'opentubex-reply-pin:'
+const REPLY_PIN_MARKER_PREFIX = 'opentubex-reply-pin:'
 
 const COMMENT_STRING_FIELDS = [
   'author',
@@ -258,7 +258,7 @@ export function mergeCommentPins(...values) {
  * @param {string} key
  * @param {string} profileId
  */
-export function isProfileCommentPinKey(key, profileId) {
+function isProfileCommentPinKey(key, profileId) {
   return key.startsWith(`${profileId}:video:`) || key.startsWith(`${profileId}:post:`)
 }
 

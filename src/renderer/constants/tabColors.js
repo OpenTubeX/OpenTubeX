@@ -1,4 +1,4 @@
-export const TAB_COLOR_ACCENTS = Object.freeze({
+const TAB_COLOR_ACCENTS = Object.freeze({
   red: '#d84f4f',
   orange: '#d9822b',
   yellow: '#c7a72e',

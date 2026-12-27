@@ -43,7 +43,7 @@ export function matchesKeyboardShortcut(event, shortcut) {
  * @param {string} shortcut
  * @returns {string[]} the steps of a key sequence, or the shortcut alone
  */
-export function getKeyboardShortcutSteps(shortcut) {
+function getKeyboardShortcutSteps(shortcut) {
   return shortcut ? shortcut.split(SEQUENCE_SEPARATOR) : []
 }
 

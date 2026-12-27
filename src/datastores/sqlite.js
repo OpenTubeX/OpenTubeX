@@ -91,7 +91,7 @@ const SET_MATCH_MIN_VALUES = 16
  * @param {Record<string, any>} query
  * @returns {Record<string, any>}
  */
-export function withSetMatching(query) {
+function withSetMatching(query) {
   if (query === null || typeof query !== 'object' || Object.hasOwn(query, '$where')) return query
   /** @type {Map<string, Set<string | number>> | null} */
   let sets = null

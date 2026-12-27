@@ -125,7 +125,7 @@ export function markAndroidNotificationsSynced() {
  * Resolves once the sync ended, failed, was skipped or took too long.
  * @returns {Promise<boolean>} whether it synced, now or within the last minute
  */
-export function syncBeforeAndroidNotifications() {
+function syncBeforeAndroidNotifications() {
   if (!notificationSync) return Promise.resolve(false)
   if (notificationSyncRun) return notificationSyncRun
   if (Date.now() - notificationSyncedAt < NOTIFICATION_SYNC_REUSE_MS) return Promise.resolve(true)

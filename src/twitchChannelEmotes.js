@@ -56,7 +56,7 @@ function parseEmote(emote) {
  * @param {any} data the response of the channel emotes query
  * @returns {TwitchChannelEmotes}
  */
-export function parseTwitchChannelEmotes(data) {
+function parseTwitchChannelEmotes(data) {
   const user = data?.user
   const sets = user?.channel?.self?.availableEmoteSets
   /** @type {Map<string, TwitchEmoteGroup>} */

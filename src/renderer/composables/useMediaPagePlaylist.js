@@ -15,11 +15,10 @@ import { removeVideoFromPlaylist } from '../helpers/playlistVideos'
  * playlist shows, or the tab's shuffled one, looping when the tab loops it,
  * and removing watched entries when the playlist does. The tab also keeps
  * where the playlist continues after the watch queue interrupted it.
- * @param {{ route: import('vue-router').RouteLocationNormalizedLoaded, tabId: string | null | undefined, getHistoryId: () => string | null, isIncognito: () => boolean, getThumbnail: () => string | null }} options
+ * @param {{ route: import('vue-router').RouteLocationNormalizedLoaded, tabId: string, getHistoryId: () => string | null, isIncognito: () => boolean, getThumbnail: () => string | null }} options
  */
 export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, getThumbnail }) {
   const { locale } = useI18n()
-  const sessionTabId = tabId ?? 'web'
 
   const playlist = computed(() => route.query.playlistType === 'user' && typeof route.query.playlistId === 'string'
     ? store.getters.getPlaylist(route.query.playlistId) ?? null
@@ -52,7 +51,7 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
   // How the tab plays the playlist, shared with the watch page's playlist.
   const sessionKey = computed(() => playlist.value ? playlistSessionKey('user', playlist.value._id) : null)
   const session = computed(() => {
-    const current = store.getters.getPlaylistSession(sessionTabId)
+    const current = store.getters.getPlaylistSession(tabId)
     return current !== null && current.key === sessionKey.value ? current : null
   })
 
@@ -63,7 +62,7 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     // Opened outside the watch page, the playlist starts with its defaults.
     const shuffleByDefault = playlist.value.shuffleByDefault === true
     const current = session.value ?? { key, shuffle: shuffleByDefault, shuffleFromDefault: shuffleByDefault, loop: false, order: null }
-    store.commit('setPlaylistSession', { tabId: sessionTabId, value: { ...current, ...changes } })
+    store.commit('setPlaylistSession', { tabId, value: { ...current, ...changes } })
   }
 
   // A shuffled playlist keeps its order, with the entries added or removed
@@ -136,7 +135,7 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
    * Where the playlist that the watch queue interrupted continues once the
    * queue has played, also when the queue left the page the playlist played on.
    */
-  const afterQueue = computed(() => store.getters.getPlaylistAfterQueue(sessionTabId))
+  const afterQueue = computed(() => store.getters.getPlaylistAfterQueue(tabId))
   /** The playlist's entry after the queue, in the shape of a queued item */
   const returnItem = computed(() => {
     const value = afterQueue.value
@@ -146,7 +145,7 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
   // Opening anything but the route the queue opened leaves the interrupted playlist behind.
   watch(() => route.fullPath, fullPath => {
     if (afterQueue.value && afterQueue.value.queuedPath !== queuedRoutePath(fullPath)) {
-      store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: null })
+      store.commit('setPlaylistAfterQueue', { tabId, value: null })
     }
   }, { immediate: true })
 
@@ -159,7 +158,7 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     const queuedPath = queuedRoutePath(queuedFullPath)
     const autoplay = autoplayChoice.value
     const value = afterQueue.value ?? (nextItem.value && { route: nextItem.value.route, queuedPath, video: nextItem.value, autoplay, autoplayChosen: autoplay !== undefined })
-    if (value) store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: { ...value, queuedPath } })
+    if (value) store.commit('setPlaylistAfterQueue', { tabId, value: { ...value, queuedPath } })
   }
 
   /**
@@ -169,15 +168,15 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
   const autoplayChoice = computed(() => {
     if (afterQueue.value?.autoplay !== undefined) return afterQueue.value.autoplay
     const key = afterQueue.value ? routePlaylistSessionKey(afterQueue.value.route) : sessionKey.value
-    return store.getters.getPlaylistAutoplay(sessionTabId, key)
+    return store.getters.getPlaylistAutoplay(tabId, key)
   })
 
   /** Leaves the queue for the playlist it interrupted */
   function takeReturnItem() {
     const value = afterQueue.value
     // The playlist keeps a choice the viewer made for the entries after the return.
-    if (value?.autoplayChosen) store.commit('setPlaylistAutoplay', { tabId: sessionTabId, key: routePlaylistSessionKey(value.route), autoplay: value.autoplay })
-    store.commit('setPlaylistAfterQueue', { tabId: sessionTabId, value: null })
+    if (value?.autoplayChosen) store.commit('setPlaylistAutoplay', { tabId, key: routePlaylistSessionKey(value.route), autoplay: value.autoplay })
+    store.commit('setPlaylistAfterQueue', { tabId, value: null })
   }
 
   // Like on the watch page, the entries of a playlist set to Music Mode play in
@@ -192,9 +191,9 @@ export function useMediaPagePlaylist({ route, tabId, getHistoryId, isIncognito, 
     // The page's own ID still names the previous media here.
     const videoId = getExternalMediaHistoryId(route.query.url)
     const listed = playlist.value?.videos.some(item => item.videoId === videoId)
-    store.commit('setTabMusicModePlaylist', { tabId: sessionTabId, playlist: listed ? playlist.value : null })
+    store.commit('setTabMusicModePlaylist', { tabId, playlist: listed ? playlist.value : null })
   }, { immediate: true })
-  onBeforeUnmount(() => store.commit('endTabMusicModePlaylist', sessionTabId))
+  onBeforeUnmount(() => store.commit('endTabMusicModePlaylist', tabId))
 
   let removedEntry = null
 

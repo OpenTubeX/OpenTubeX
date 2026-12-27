@@ -1,6 +1,6 @@
 import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses.js'
 
-export const HOME_SECTION_IDS = Object.freeze([
+const HOME_SECTION_IDS = Object.freeze([
   'continueWatching',
   'recommendations',
   'youtubeRecommendations',

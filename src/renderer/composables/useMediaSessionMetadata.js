@@ -30,10 +30,10 @@ export function useMediaSessionMetadata(getMetadata) {
   const source = Symbol('media session metadata')
 
   watch(getMetadata, (current) => {
-    tabMediaCoordinator.setMetadata(tabId ?? 'web', current && createMediaMetadata(current), source)
+    tabMediaCoordinator.setMetadata(tabId, current && createMediaMetadata(current), source)
   }, { immediate: true })
 
   onBeforeUnmount(() => {
-    tabMediaCoordinator.setMetadata(tabId ?? 'web', null, source)
+    tabMediaCoordinator.setMetadata(tabId, null, source)
   })
 }

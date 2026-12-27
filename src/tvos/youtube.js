@@ -118,7 +118,7 @@ export function toVideo(video) {
 }
 
 /** @param {any} item a parsed search result or other list entry */
-export function toListItem(item) {
+function toListItem(item) {
   switch (item?.type) {
     case 'video':
       return item.isShort || !(item.videoId ?? item.id) ? null : toVideo(item)

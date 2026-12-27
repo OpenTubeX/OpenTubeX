@@ -14,7 +14,7 @@ const UP_NEXT_PROMPT_FALLBACK_SECONDS = 10
  * @param {Array<{ category: string, startTime: number, endTime: number }>} segments SponsorBlock segments
  * @returns {number | null}
  */
-export function getUpNextPromptStartTime(duration, annotations, segments) {
+function getUpNextPromptStartTime(duration, annotations, segments) {
   if (!Number.isFinite(duration) || duration <= 0) return null
 
   let startTime = Infinity

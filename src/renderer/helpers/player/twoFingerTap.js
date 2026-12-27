@@ -2,7 +2,7 @@
 // zoom waits for the same distance before a pinch starts zooming.
 export const TWO_FINGER_TAP_SLOP = 12
 // From the first finger down to the last finger up.
-export const TWO_FINGER_TAP_MAX_DURATION = 450
+const TWO_FINGER_TAP_MAX_DURATION = 450
 // From the last finger up of one tap to the first finger down of the next.
 export const TWO_FINGER_DOUBLE_TAP_GAP = 350
 

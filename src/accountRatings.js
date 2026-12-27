@@ -8,7 +8,7 @@
  */
 
 /** @type {readonly AccountRatingKind[]} */
-export const ACCOUNT_RATING_KINDS = Object.freeze(['comment', 'video', 'post', 'poll'])
+const ACCOUNT_RATING_KINDS = Object.freeze(['comment', 'video', 'post', 'poll'])
 
 /** The most choices a poll has, with room to spare. */
 const MAX_POLL_CHOICE = 99

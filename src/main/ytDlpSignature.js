@@ -167,7 +167,7 @@ export function verifyYtDlpReleaseAsset(data, assetName, checksums, signature, m
  * @param {string} fileName
  * @param {Buffer} checksums
  */
-export function verifySha256Checksum(data, fileName, checksums) {
+function verifySha256Checksum(data, fileName, checksums) {
   const expected = checksums.toString('utf8').split('\n')
     .map(line => /^([\da-f]{64}) [ *](.+?)\r?$/i.exec(line))
     .find(match => match?.[2] === fileName)?.[1]

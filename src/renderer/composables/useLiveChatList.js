@@ -7,7 +7,7 @@ import { tabPresentedKey } from '../tabs/TabContext'
 
 /** Keep the live edge light while retaining a larger, bounded read-back window. */
 export const MAX_LIVE_CHAT_ROWS = 150
-export const MAX_LIVE_CHAT_READBACK_ROWS = 500
+const MAX_LIVE_CHAT_READBACK_ROWS = 500
 /** Coalesce busy chat bursts into ~8 DOM updates/sec while keeping quiet chats next-frame instant. */
 const LIVE_CHAT_BATCH_INTERVAL_MS = 120
 /** Pace offscreen read-back updates more gently while the user reads older messages. */

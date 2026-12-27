@@ -32,7 +32,7 @@ function parseCookies(text) {
  * @param {string} current the shared file now
  * @returns {string | null} the merged file, or null when nothing changed
  */
-export function mergeYtDlpCookies(base, result, current) {
+function mergeYtDlpCookies(base, result, current) {
   // yt-dlp writes the header first and ends every cookie with a newline, so this
   // rejects a save stopped inside a row. One stopped between rows looks like a
   // complete save without the remaining cookies, so no merge removes cookies.

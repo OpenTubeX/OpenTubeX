@@ -8,7 +8,7 @@ export const DEFAULT_VIDEO_ZOOM = VIDEO_ZOOM_LEVELS[0]
 
 /** The step of the zoom slider, between the levels */
 export const VIDEO_ZOOM_STEP = 0.05
-export const MAX_VIDEO_GESTURE_ZOOM = 8
+const MAX_VIDEO_GESTURE_ZOOM = 8
 
 /**
  * Keeps continuous gesture values within the supported visual crop range.

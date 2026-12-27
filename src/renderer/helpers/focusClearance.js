@@ -29,7 +29,7 @@ export function findPinnedAncestor(element) {
  * the page doesn't move them.
  * @param {Element} target
  */
-export function revealFocusedElement(target) {
+function revealFocusedElement(target) {
   const pageDocument = target.ownerDocument
   const view = pageDocument.defaultView
   if (!view || pageDocument.activeElement !== target || !target.matches(':focus-visible') ||

@@ -51,7 +51,7 @@ async function loadLocaleMessages(locale, source = 'human') {
  * locale, outside of any renderer.
  * @returns {Promise<(key: string, parameters?: Record<string, string | number>, pluralChoice?: number) => string>}
  */
-export async function createMainTranslator() {
+async function createMainTranslator() {
   const fallbackLocale = 'en-US'
   const { currentLocale: storedLocale, useAITranslationCompletions: storedAITranslationPreference } =
     await readSettings(['currentLocale', 'useAITranslationCompletions'])

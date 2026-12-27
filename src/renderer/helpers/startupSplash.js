@@ -2,7 +2,7 @@ import { COOKIE_INNER_RADIUS, parseShape, readMotion } from './expressiveMotion.
 import { writeStored } from './deviceStorage.js'
 
 // Matches --motion-fast-spatial, which the reveal uses when it is available.
-export const STARTUP_REVEAL_DURATION_MS = 350
+const STARTUP_REVEAL_DURATION_MS = 350
 
 // After first reaching its target, the spring swings back to just below it
 // before it settles. The margin in COOKIE_INNER_RADIUS keeps the window

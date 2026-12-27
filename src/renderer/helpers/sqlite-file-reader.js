@@ -14,7 +14,7 @@ const FIXED_SIZES = [0, 1, 2, 3, 4, 6, 8, 8, 0, 0]
 /**
  * @param {Uint8Array} bytes
  */
-export function isSqliteDatabase(bytes) {
+function isSqliteDatabase(bytes) {
   return bytes.length >= 100 && new TextDecoder().decode(bytes.subarray(0, 16)) === MAGIC
 }
 

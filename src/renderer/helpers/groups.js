@@ -17,7 +17,7 @@ export const MAX_EMOJI_LENGTH = 32
  * @param {unknown} icon
  * @returns {{ icon?: GroupIcon }}
  */
-export function normalizeGroupIcon(icon) {
+function normalizeGroupIcon(icon) {
   if (GROUP_ICONS.includes(icon)) return { icon }
   if (icon?.type === 'emoji' && typeof icon.value === 'string' && icon.value !== '' &&
     icon.value.length <= MAX_EMOJI_LENGTH) {

@@ -75,7 +75,7 @@ function track(feed, refresh) {
  * @param {FeedRefreshedTogether[]} feeds
  * @returns {Set<FeedRefreshedTogether>}
  */
-export function getFeedsCanceledTogether(feeds) {
+function getFeedsCanceledTogether(feeds) {
   const together = feedRefreshesTogether.value
   return new Set(feeds.some(feed => together.has(feed)) ? [...feeds, ...together.keys()] : feeds)
 }

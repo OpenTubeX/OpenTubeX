@@ -93,7 +93,7 @@ export async function completeTwitchSignIn(code, signal) {
  * Signs out on this device and ends the sign-in at Twitch.
  * @returns {Promise<boolean>} whether Twitch confirmed that the sign-in ended
  */
-export async function signOutOfTwitchAccount() {
+async function signOutOfTwitchAccount() {
   const account = getTwitchAccount()
   // Also a sign-out whose removal was not saved, so trying again works.
   if (!account) {

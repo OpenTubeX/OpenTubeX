@@ -34,7 +34,7 @@ function loadNotified() {
  * @param {Record<string, number>} notified
  * @param {number} now
  */
-export function findNewlyInactive(lastUploads, days, notified, now) {
+function findNewlyInactive(lastUploads, days, notified, now) {
   const newly = []
   const keep = {}
   for (const [key, lastUpload] of lastUploads) {

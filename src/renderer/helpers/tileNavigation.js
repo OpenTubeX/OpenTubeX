@@ -122,7 +122,7 @@ export function findAdjacentTileIndex(rects, index, direction) {
  * @param {Element} tile
  * @returns {boolean}
  */
-export function isTileLeaving(tile) {
+function isTileLeaving(tile) {
   return !tile.isConnected ||
     tile.classList.contains('feed-leave-active') ||
     tile.classList.contains('playlistItem-leave-active')

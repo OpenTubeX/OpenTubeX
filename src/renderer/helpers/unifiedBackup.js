@@ -245,7 +245,7 @@ export function validateBackupWatchStats(backup) {
   }
 }
 
-export function validateUnifiedBackup(data) {
+function validateUnifiedBackup(data) {
   if (Object.hasOwn(data, 'settings') && (!isRecord(data.settings) || Object.keys(data.settings).some(key => key === '__proto__'))) throw new Error('Invalid backup settings')
   // The own settings of profiles, by profile ID
   const profileSettings = data.settings?.profileSettings

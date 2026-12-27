@@ -21,6 +21,7 @@ import { unwatchExternalMediaMarkedUnseen } from './externalMediaHistory'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { forEachConcurrently } from './forEachConcurrently'
 import { createFeedCacheMirror, loadMigratedFeedCache } from './feedCacheStore.js'
+import { readStored, writeStored } from './deviceStorage.js'
 import { createCrossWindowRefresh, storedTimestamp } from './feedRefreshState.js'
 import { PLATFORM_FEED_CACHE_PREFIX } from '../../feedCache.js'
 import {
@@ -92,12 +93,12 @@ export const platformFeedFailedChannels = shallowRef(/** @type {string[]} */ ([]
 /** When a window refreshes the feed next on its own */
 export const platformFeedNextAutoRefresh = nextAutoRefresh.ref
 /** The platform whose items the feed shows, or `all` */
-const platformFeedFilter = shallowRef(localStorage.getItem(FILTER_STORAGE_KEY) ?? 'all')
+const platformFeedFilter = shallowRef(readStored(FILTER_STORAGE_KEY) ?? 'all')
 
 /** @param {string} platform */
 export function setPlatformFeedFilter(platform) {
   platformFeedFilter.value = platform
-  localStorage.setItem(FILTER_STORAGE_KEY, platform)
+  writeStored(FILTER_STORAGE_KEY, platform)
 }
 
 /** The platforms of the followed channels, in the usual order */

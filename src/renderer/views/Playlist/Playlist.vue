@@ -367,7 +367,6 @@ const isOwnRoute = useOwnRoute(route)
 const router = useRouter()
 const { tabId } = useTabContext()
 const isIncognitoTab = useIncognitoTab()
-const playlistCacheTabId = tabId ?? 'web'
 const setTabTitle = useTabTitle()
 const showTabToast = useTabToast()
 
@@ -1792,12 +1791,12 @@ function cachePlaylistForWatchTransition(to) {
     // Watch pages play the whole show, also in new tabs and when they keep playing
     // while another season is chosen, so they load it themselves.
     if (listedSeason.value !== '') {
-      store.commit('setCachedPlaylist', { tabId: playlistCacheTabId, value: null })
+      store.commit('setCachedPlaylist', { tabId, value: null })
       return
     }
 
     store.commit('setCachedPlaylist', {
-      tabId: playlistCacheTabId,
+      tabId,
       value: {
         id: playlistId.value,
         title: playlistTitle.value,

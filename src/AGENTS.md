@@ -36,6 +36,7 @@ Build features fast from the start: most past performance fixes were in new feat
 ### Icons
 
 - Register new icons in the icon registry (`src/renderer/icons/iconMap.json`) and map them for every supported pack: Material and Remix. If neither pack has a suitable glyph, use a raw custom icon without a registry entry.
+- After changing the mapping of an icon in the tray or dock menu (`names` in `_scripts/generate/trayMenuIcons.mjs`), run `pnpm run generate-tray-menu-icons`.
 - Visually inspect Material and Remix glyphs when adding or changing mappings. Ask for human confirmation only when their meaning or fit is ambiguous.
 
 ## WebView support

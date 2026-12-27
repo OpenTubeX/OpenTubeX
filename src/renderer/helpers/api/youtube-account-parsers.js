@@ -295,7 +295,7 @@ function durationToSeconds(text) {
  * @param {any} tile a TV `tileRenderer`
  * @returns {object | null} a video in the shape of the local API's feed parsers
  */
-export function parseTile(tile) {
+function parseTile(tile) {
   const isShort = tile?.contentType === 'TILE_CONTENT_TYPE_SHORTS'
   if (tile?.contentType !== 'TILE_CONTENT_TYPE_VIDEO' && !isShort) return null
 

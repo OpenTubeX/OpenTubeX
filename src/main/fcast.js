@@ -36,7 +36,7 @@ export function createFcastPacketReader(onPacket) {
   }
 }
 
-export class FcastConnection {
+class FcastConnection {
   constructor(device, { onPacket, onClosed, connectTimeoutMs = 5000 }, connectSocket = connect) {
     this.closed = false
     this.onClosed = onClosed

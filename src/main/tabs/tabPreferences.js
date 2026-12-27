@@ -41,7 +41,7 @@ export function normalizeNewTabPosition(value) {
  * @param {unknown} value
  * @returns {'lastActiveTab' | 'previousTab' | 'nextTab'}
  */
-export function normalizeTabCloseFocus(value) {
+function normalizeTabCloseFocus(value) {
   return VALID_TAB_CLOSE_FOCUS.has(value)
     ? value
     : DEFAULT_TAB_CLOSE_FOCUS

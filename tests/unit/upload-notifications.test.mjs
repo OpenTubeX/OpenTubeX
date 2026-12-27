@@ -71,6 +71,18 @@ test('responses without overlap, old entries, and upcoming entries do not notify
   assert.deepEqual(takeNewUploads(state, 'UC1', 'live', [live, entry('a')], NOW).map(upload => upload.id), ['stream'])
 })
 
+test('a scheduled video notifies once it airs, even below a newer upload', () => {
+  const state = createUploadNotificationState()
+  const scheduled = entry('premiere', NOW + HOUR, { upcoming: true })
+  takeNewUploads(state, 'UC1', 'videos', [entry('a')], NOW)
+  assert.deepEqual(takeNewUploads(state, 'UC1', 'videos', [entry('b'), scheduled, entry('a')], NOW).map(upload => upload.id), ['b'])
+
+  const feed = [entry('b'), entry('premiere', NOW, { live: true }), entry('a')]
+  assert.deepEqual(takeNewUploads(state, 'UC1', 'videos', feed, NOW).map(upload => upload.id), ['premiere'])
+  assert.deepEqual(takeNewUploads(state, 'UC1', 'videos', feed, NOW), [])
+  assert.deepEqual(state.upcoming, {})
+})
+
 test('a feed that was empty notifies its first entries, and other feeds do not repeat them', () => {
   const state = createUploadNotificationState()
   takeNewUploads(state, 'UC1', 'shorts', [], NOW)

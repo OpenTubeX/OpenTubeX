@@ -55,7 +55,7 @@ export const SEARCH_HISTORY_IMPORT_FORMATS = [
  * matches videos by ID.
  * @type {ImportFormat[]}
  */
-export const PLAYLIST_IMPORT_FORMATS = [
+const PLAYLIST_IMPORT_FORMATS = [
   { name: 'Invidious', detect: isInvidiousPlaylistsExport, convert: convertInvidiousPlaylists },
   { name: 'LibreTube', detect: isLibreTubePlaylistsExport, convert: convertLibreTubePlaylists },
 ]

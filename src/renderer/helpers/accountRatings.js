@@ -461,7 +461,7 @@ export function startAccountRatingsRead() {
 }
 
 /** @param {string} error */
-export const ratingFailed = error => i18n.global.t('YouTube Account.Rating Failed', { error })
+const ratingFailed = error => i18n.global.t('YouTube Account.Rating Failed', { error })
 
 /**
  * Liking replaces a dislike and the reverse, like on YouTube, and rating the

@@ -13,7 +13,7 @@ import { refreshSubscriptionFeed } from '../renderer/helpers/subscriptionFeedRef
 import { getSubscriptionsForFeed } from '../renderer/helpers/subscription-channels'
 import { subscribeToChannel, unsubscribeFromChannel } from '../renderer/helpers/channel-subscriptions.js'
 import { ToastEventBus } from '../renderer/helpers/utils'
-import { hasReachedWatchedThreshold, isHistoryEntryWatched } from '../history.js'
+import { hasReachedWatchedThreshold, HISTORY_MIN_PLAYBACK_SECONDS, isHistoryEntryWatched } from '../history.js'
 import { continueList, rememberContinuation, thumbnailOf, toVideo } from './youtube.js'
 import { emit } from './emit.js'
 import { status as syncStatus } from './sync.js'
@@ -254,7 +254,7 @@ export function continueWatching() {
 
 /**
  * Saves the position in a video, adding it to the history when it is new,
- * like the watch page. `periodic` saves, made while the video plays, sync
+ * like the watch page, which waits for a few seconds of playback. `periodic` saves, made while the video plays, sync
  * less often, like those of the watch page.
  * @param {{ video: { id: string, title: string, author?: string, authorId?: string, lengthSeconds?: number, viewCount?: number, published?: number }, seconds: number, watched?: boolean, periodic?: boolean }} input
  */
@@ -262,6 +262,7 @@ export async function saveProgress({ video, seconds, watched = false, periodic =
   if (!store.getters.getRememberHistory) return
   const entry = store.getters.getHistoryCacheById[video.id]
   const position = Math.max(0, Math.floor(seconds))
+  if (!entry && !watched && position < HISTORY_MIN_PLAYBACK_SECONDS) return
   // Marks the video watched once it reaches the threshold in the settings, like the watch page.
   watched ||= !entry?.isWatched && hasReachedWatchedThreshold(position, video.lengthSeconds ?? entry?.lengthSeconds ?? 0, store.getters.getWatchedPercentageThreshold)
   if (entry && !watched) {

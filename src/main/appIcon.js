@@ -18,7 +18,7 @@ const ICON_FILE_NAME = /^app-icon-[\da-f]{16}\.(?:ico|png)$/
  * @param {Electron.NativeImage} image
  * @returns {Buffer}
  */
-export function encodeIco(image) {
+function encodeIco(image) {
   const images = ICO_SIZES.map(size => image.resize({ width: size, height: size, quality: 'best' }).toPNG())
   const header = Buffer.alloc(6 + 16 * images.length)
   header.writeUInt16LE(1, 2)

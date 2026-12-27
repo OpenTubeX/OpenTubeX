@@ -36,7 +36,7 @@ function parseDlnaTime(time) {
 }
 
 /** @returns {{ position: number | null, duration: number | null } | null} null when the response is invalid */
-export function parseDlnaPositionInfo(description) {
+function parseDlnaPositionInfo(description) {
   const parser = sax.parser(true, { trim: true })
   let reading = null
   const values = { RelTime: '', TrackDuration: '' }
