@@ -140,7 +140,11 @@ export function useCapacitorTabActions({
         }
   })
 
-  async function closeTabIds(ids) {
+  /**
+   * @param {string[]} ids
+   * @param {boolean} [keepPinned] also keeps tabs that get pinned while the others close
+   */
+  async function closeTabIds(ids, keepPinned = false) {
     if (closingTabs.value || ids.length === 0) return
     closingTabs.value = true
     closeTabActions()
@@ -151,7 +155,7 @@ export function useCapacitorTabActions({
         if (!await getCapacitorTabService().createTab()) return
       }
       for (const id of ids) {
-        if (tabs.value.some(tab => tab.id === id)) {
+        if (tabs.value.some(tab => tab.id === id && !(keepPinned && tab.isPinned))) {
           if (!await getCapacitorTabService().closeTab(id)) return
         }
       }
@@ -163,14 +167,14 @@ export function useCapacitorTabActions({
   }
 
   async function closeRelatedTabs(position) {
-    await closeTabIds(relatedTabIds.value[position])
+    await closeTabIds(relatedTabIds.value[position], true)
   }
 
   // Pinned tabs stay, as with the other actions that close several tabs.
   const unpinnedTabIds = computed(() => tabs.value.filter(tab => !tab.isPinned).map(tab => tab.id))
 
   async function closeAllTabs() {
-    await closeTabIds(unpinnedTabIds.value)
+    await closeTabIds(unpinnedTabIds.value, true)
   }
 
   async function closeSelectedTabs() {

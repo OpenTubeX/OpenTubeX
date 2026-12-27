@@ -709,7 +709,8 @@ const tabActionRefs = useCapacitorTabActions({
   afterActivate: closeSwitcherToPage,
   afterClose: async () => {
     await nextTick()
-    focusActiveTab()
+    // A swiped card can finish closing after the menu opened.
+    if (!menuOpen.value) focusActiveTab()
   },
   afterDuplicate: closeSwitcher,
   beforeOpenActions: () => {
