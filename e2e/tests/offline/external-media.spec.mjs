@@ -835,6 +835,18 @@ test('external media does not overwrite saved positions from a never-presented t
   expect(await savedExternalPosition(page, TWITCH_VOD_URL)).toBe(12)
 })
 
+test('external media loaded in a background tab starts the first time its tab is shown', async ({ app, page }) => {
+  await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
+  const tab = await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url }, makeActive: false }), TWITCH_VOD_URL)
+  const video = page.locator('.videoPlayer video')
+  // Media that has enough data no longer reads its autoplay attribute.
+  await expect.poll(() => video.evaluate(element => element.readyState)).toBe(4)
+  expect(await video.evaluate(element => element.played.length)).toBe(0)
+
+  await page.evaluate(id => window.ftElectron.tabs.activate(id), tab.id)
+  await waitForPlayback(page)
+})
+
 for (const newerPosition of [18, 0]) {
   test(`external media keeps newer same-URL progress at ${newerPosition} when a stale paused tab closes`, async ({ app, page }) => {
     await prepareTwitchYtDlp(app, page, TWITCH_VOD_URL, false)
