@@ -290,9 +290,8 @@ test.describe('settings', () => {
     let pendingSession
     let pollToken
 
-    await page.route('https://sync.opentubex.org/health', route => route.fulfill({
-      json: { status: 'ok', capabilities: { encrypted_sync: 1, live_sync: 1, key_pairing: 1 } }
-    }))
+    // The code names its own server, so the preset one can be unreachable.
+    await page.route('https://sync.opentubex.org/health', route => route.abort('connectionfailed'))
     await routePairingServer(page, (request, pathname) => {
       if (pathname === '/v1/pairing' && request.method() === 'POST') {
         createdSession = request.postDataJSON()
@@ -308,6 +307,7 @@ test.describe('settings', () => {
     const syncSection = await goToSettingsSection(page, 'sync')
     await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
     await disableCamera(page)
+    await expect(syncSection.getByRole('alert')).toContainText('Unable to connect to this sync server')
 
     await syncSection.getByRole('button', { name: 'Pair with an existing device' }).click()
     const dialog = page.getByRole('dialog', { name: 'Pair with an existing device' })
@@ -351,7 +351,7 @@ test.describe('settings', () => {
     await expect(syncSection.getByRole('alert')).toContainText('Unable to connect to this sync server')
     reachable = true
     await syncSection.getByRole('button', { name: 'Try again' }).click()
-    await expect(syncSection.getByRole('button', { name: 'Pair with an existing device' })).toBeEnabled()
+    await expect(syncSection.getByRole('textbox', { name: 'Username' })).toBeEnabled()
     await expect(syncSection.getByRole('alert')).toHaveCount(0)
   })
 

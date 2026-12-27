@@ -3038,13 +3038,13 @@ test('a sign-in whose account fields could not be saved does not save its token'
   assert.equal(f.settings.syncServerToken, '')
 })
 
-test('a pairing whose sign-in could not be saved fails and ends the session it was given', async () => {
+test('a pairing whose sign-in could not be saved ends the session it was given and keeps the configured server', async () => {
   const f = await fixture({ syncServerToken: '' }, {
     respond: respondWithSessions({ id: 'paired-login', current: true }),
   })
   onDispatch(f, 'replaceSyncServerToken', () => false)
   await assert.rejects(f.actions.completeSyncServerPairing(f.context, {
-    serverUrl: 'https://sync.example',
+    serverUrl: 'https://other.example',
     username: 'bob',
     token: 'paired-token',
     privacyKey: Buffer.alloc(32, 3).toString('base64'),
@@ -3052,7 +3052,8 @@ test('a pairing whose sign-in could not be saved fails and ends the session it w
     deviceId: 'device',
     deviceName: 'Laptop',
   }), /Could not save the sign-in on this device/)
-  assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => new URL(request.url).pathname), ['/v1/account/sessions/paired-login'])
+  assert.deepEqual(f.requests.filter(request => request.method === 'DELETE').map(request => request.url), ['https://other.example/v1/account/sessions/paired-login'])
+  assert.equal(f.settings.syncServerUrl, 'https://sync.example')
 })
 
 for (const savedToken of ['', 'other-window-token']) {

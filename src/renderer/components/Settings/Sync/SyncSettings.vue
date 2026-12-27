@@ -362,7 +362,7 @@
           <SyncPairing
             :connected="connected"
             :supported="pairingSupported"
-            :disabled="pairingActionDisabled"
+            :disabled="authenticating"
             :server-url="serverUrl"
             :username="username"
             :device-id="currentDeviceId"
@@ -857,9 +857,6 @@ const serverCredentialsDisabled = computed(() => (
 const accountCredentialsReady = computed(() => (
   username.value.trim() !== '' && password.value !== ''
 ))
-const pairingActionDisabled = computed(() => (
-  serverCredentialsDisabled.value
-))
 // Keeps the privacy hints while the server is checked, so they don't flicker.
 const privacyMayBeSupported = computed(() => (
   serverPrivacySupported.value !== false && serverCheckStatus.value !== 'error'
@@ -937,7 +934,7 @@ const pairingSupported = computed(() => {
     return false
   }
 })
-// Without it, the pairing buttons are missing, so say why once the server answered.
+// Without it, pairing buttons are missing, so say why once the server answered.
 const showPairingUnavailable = computed(() => (
   !pairingSupported.value &&
   serverCheckStatus.value === 'valid' &&
@@ -995,6 +992,8 @@ watch([serverUrl, connected, syncEnabled, serverCheckAttempt], ([value, isConnec
   privacyPolicyUrl.value = null
   serverCheckStatus.value = disconnected ? 'valid' : 'idle'
   serverCheckError.value = ''
+  // An error from the previous server would hide this one's.
+  if (value !== previousValue) localError.value = ''
   if (!isEnabled || !value.trim()) return
   ensureSyncServerDeviceIdentity(store, t).catch(() => {})
 

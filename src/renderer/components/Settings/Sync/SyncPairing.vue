@@ -7,7 +7,7 @@
     @click="openScanner"
   />
   <FtButton
-    v-else-if="!connected && supported"
+    v-else-if="!connected"
     :label="t('Settings.Sync Settings.Pair With Existing Device')"
     :icon="['fas', 'key']"
     :disabled="disabled"
@@ -36,10 +36,11 @@
           :value="deviceName"
           show-label
           @input="deviceName = $event"
-          @keydown.enter="startReceiving()"
+          @keydown.enter="submitDeviceName"
         />
         <FtFlexBox class="pairingActions">
           <FtButton
+            v-if="supported"
             :label="t('Settings.Sync Settings.Create Pairing Code')"
             :icon="['fas', 'key']"
             :disabled="deviceName.trim() === ''"
@@ -526,6 +527,7 @@ import store from '../../../store/index'
 
 const props = defineProps({
   connected: Boolean,
+  /** Whether the configured server can pair devices. Invites name their own server. */
   supported: Boolean,
   disabled: Boolean,
   serverUrl: {
@@ -633,6 +635,12 @@ function resetReceiver() {
   otherServerInvite.value = null
 }
 
+function submitDeviceName() {
+  // Without a name, this shows that one is required.
+  if (props.supported || deviceName.value.trim() === '') startReceiving()
+  else scanInvite()
+}
+
 function scanInvite() {
   receiveError.value = ''
   receiveScanAttempt.value++
@@ -656,7 +664,13 @@ function submitInvite(code) {
     return
   }
   manualInviteCode.value = ''
-  if (invite.origin !== normalizeSyncServerUrl(props.serverUrl)) {
+  let configuredOrigin = ''
+  try {
+    configuredOrigin = normalizeSyncServerUrl(props.serverUrl)
+  } catch {
+    // The server field can be empty or incomplete, which matches no invite.
+  }
+  if (invite.origin !== configuredOrigin) {
     otherServerInvite.value = invite
     receiveStage.value = 'switchServer'
     return
