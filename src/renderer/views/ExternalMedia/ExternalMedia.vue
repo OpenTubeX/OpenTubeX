@@ -912,8 +912,8 @@ let appliedQueryTimestamp = null
 let historyChosenSeconds = null
 /** @type {number | null} how far into its broadcast a live stream last played, for its recording to continue there */
 let livePosition = null
-/** @type {number | null} when the stream that plays started, in ms since the epoch */
-let playingStreamStartedAt = null
+/** @type {number | null} the start of the stream that Twitch had when the media loaded, in ms since the epoch */
+let loadedStreamStartedAt = null
 let lastPositionSave = 0
 let lastSavedPosition = 0
 // Whether the last save ran during playback, which syncs less often
@@ -1616,8 +1616,16 @@ const liveStartedAt = computed(() => {
   if (info.value?.liveStatus !== 'is_live') return null
   return liveStreamInfo.value?.startedAt ?? (publishedTimestamp.value === null ? null : publishedTimestamp.value * 1000)
 })
-// The refreshed info can already be about the channel's next stream, which this player doesn't play
-watch(liveStartedAt, startedAt => { playingStreamStartedAt ??= startedAt }, { flush: 'sync' })
+watch(() => liveStreamInfo.value?.startedAt, startedAt => { loadedStreamStartedAt ??= startedAt ?? null }, { flush: 'sync' })
+
+/**
+ * When the stream that plays started. The refreshed info can already be about
+ * the channel's next stream, and cached metadata about the one before.
+ * @returns {number | null} in ms since the epoch
+ */
+function getPlayingStreamStart() {
+  return loadedStreamStartedAt ?? liveStartedAt.value
+}
 const publishedTimeAgo = computed(() => {
   if (!locale.value || publishedAt.value === null || publishedAt.value <= 0 || publishedAt.value > relativeTimeNow.value) return ''
   return getRelativeTimeFromDate(publishedAt.value, false, true, relativeTimeNow.value)
@@ -1834,8 +1842,9 @@ function addToHistory(watchProgress, isWatched) {
  */
 function compareLiveEntry() {
   const entry = historyEntry.value
-  if (!entry?.isLive || playingStreamStartedAt === null) return 0
-  const difference = (entry.published ?? 0) - playingStreamStartedAt
+  const startedAt = getPlayingStreamStart()
+  if (!entry?.isLive || startedAt === null) return 0
+  const difference = (entry.published ?? 0) - startedAt
   return Math.abs(difference) <= SAME_LIVE_STREAM_TOLERANCE_MS ? 0 : difference
 }
 
@@ -1846,6 +1855,7 @@ function compareLiveEntry() {
 function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
   if (typeof watchProgress === 'function') watchProgress = watchProgress()
   const isLive = source.value.isLive === true
+  const startedAt = isLive ? getPlayingStreamStart() : null
   // The channel's next stream has the entry now
   if (isLive && compareLiveEntry() > 0) return Promise.resolve(false)
   const previousStream = isLive && compareLiveEntry() < 0 ? { ...toRaw(historyEntry.value) } : null
@@ -1859,7 +1869,7 @@ function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
     isWatched,
     timeWatched,
     // Tells the channel's streams apart
-    ...(isLive && playingStreamStartedAt !== null ? { published: playingStreamStartedAt } : {}),
+    ...(startedAt !== null ? { published: startedAt } : {}),
     isLive,
     isUpcoming: false,
   }))
@@ -2194,9 +2204,10 @@ function updateCurrentTime(seconds) {
 /** @returns {number | null} how far into its broadcast the live stream plays, in seconds */
 function getLivePosition() {
   const delay = player.value?.getLiveDelay() ?? null
-  return playingStreamStartedAt === null || delay === null
+  const startedAt = getPlayingStreamStart()
+  return startedAt === null || delay === null
     ? null
-    : Math.max(0, (Date.now() - playingStreamStartedAt) / 1000 - delay)
+    : Math.max(0, (Date.now() - startedAt) / 1000 - delay)
 }
 
 /** @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often */
@@ -2718,7 +2729,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   appliedQueryTimestamp = null
   historyChosenSeconds = null
   livePosition = null
-  playingStreamStartedAt = null
+  loadedStreamStartedAt = null
   lastPositionSave = 0
   lastSavedPosition = 0
   lastPlaybackPosition = 0
