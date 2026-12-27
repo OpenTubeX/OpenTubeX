@@ -395,7 +395,7 @@ export function mergeHistory({ localHistory, remoteHistory, previous = {}, ackno
   const baselineChanged = Array.isArray(previous) || previousStates.size !== mergedIds.size ||
     Object.entries(next).some(([id, metadata]) => {
       const saved = previousStates.get(id)
-      return !saved || !historyStateEquals({ metadata }, { metadata: saved })
+      return !saved || saved.published !== metadata.published || !historyStateEquals({ metadata }, { metadata: saved })
     })
 
   return { next, baselineChanged, historyToUpload, remoteDeletions, insertions: localInsertions, updates: localUpdates, deletions: localDeletions }

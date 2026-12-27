@@ -1494,7 +1494,7 @@ export async function syncHistory(client, store, previous = {}, options = {}, { 
     }
     for (const entry of upserts) {
       acknowledgedDeletions.delete(entry.video.id)
-      acknowledgedUpserts.set(entry.video.id, entry.metadata)
+      acknowledgedUpserts.set(entry.video.id, toHistoryBaseline(entry))
     }
   }
   for (let attempt = 0; attempt < 3; attempt++) {
