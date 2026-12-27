@@ -111,12 +111,16 @@ test('fires and removes a reminder at its scheduled time', async () => {
   assert.deepEqual(harness.changes.at(-1), { videoId: VIDEO_ID, scheduled: false })
 })
 
-test('chunks delays beyond the platform timer limit', async () => {
+test('compares a distant start with the clock again, as timers stop while the computer sleeps', async () => {
   const harness = createHarness()
 
   await harness.manager.schedule(reminder(5_000_000_000))
+  assert.equal(harness.scheduledTimers[0].delay, 60_000)
 
-  assert.equal(harness.scheduledTimers[0].delay, 2_147_483_647)
+  harness.setNow(5_000_000_000)
+  harness.scheduledTimers[0].callback()
+  await harness.manager.list()
+  assert.equal(harness.notifications.length, 1)
 })
 
 test('cancels a persisted reminder and its timer', async () => {

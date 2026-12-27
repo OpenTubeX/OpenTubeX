@@ -32,6 +32,7 @@
  *   published: number | null,
  *   duration?: number,
  *   viewCount?: number,
+ *   startedAt?: number,
  *   isLive?: true,
  *   isUpcoming?: true,
  *   isAudio?: true,
@@ -49,6 +50,8 @@
  * yt-dlp plays. `channelId` is the `id` of its PlatformChannel, or empty when
  * unknown. `authorAvatar` is the channel's avatar, where the response that
  * lists the item includes it. `published` is in milliseconds, `duration` in seconds.
+ * `startedAt` is when the live stream that a video records started, in
+ * milliseconds, where the video was published later.
  * `chapters` are in order, and only listed when there are several.
  * `mutedSeconds` is how much of it is muted, `expires` when the platform
  * deletes it, in milliseconds. `previewStrip` is an image of 16:9 frames

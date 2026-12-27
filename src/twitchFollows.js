@@ -361,6 +361,9 @@ function mutedSeconds(video) {
 export function parseTwitchVideo(video, channel) {
   if (typeof video?.id !== 'string' || !TWITCH_ID_PATTERN.test(video.id)) return []
   const expires = dateTimestamp(video.deletedAt)
+  const published = dateTimestamp(video.publishedAt ?? video.createdAt)
+  // Recordings of live streams can be published by hand later
+  const startedAt = dateTimestamp(video.createdAt)
   const previewStrip = httpsUrl(video.animatedPreviewURL)
   return [{
     platform: 'twitch',
@@ -370,7 +373,8 @@ export function parseTwitchVideo(video, channel) {
     url: `https://www.twitch.tv/videos/${video.id}`,
     title: typeof video.title === 'string' && video.title.trim() ? video.title.trim() : channel.name,
     thumbnail: httpsUrl(video.previewThumbnailURL),
-    published: dateTimestamp(video.publishedAt ?? video.createdAt),
+    published,
+    ...(startedAt !== null && published !== null && startedAt < published ? { startedAt } : {}),
     ...(count(video.lengthSeconds) === undefined ? {} : { duration: count(video.lengthSeconds) }),
     ...(count(video.viewCount) === undefined ? {} : { viewCount: count(video.viewCount) }),
     ...category(video.game),

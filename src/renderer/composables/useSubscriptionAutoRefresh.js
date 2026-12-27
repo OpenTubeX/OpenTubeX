@@ -64,6 +64,7 @@ import {
   SUBSCRIPTION_REFRESH_STARTED_EVENT
 } from '../helpers/subscriptions'
 import { readStored, writeStored } from '../helpers/deviceStorage'
+import { runAt } from '../../sharedUtils.js'
 
 const isElectron = process.env.IS_ELECTRON
 const isCapacitor = process.env.IS_CAPACITOR
@@ -89,6 +90,7 @@ const subscriptionAutoRefreshTabs = Object.keys(SUBSCRIPTION_FEEDS)
  * @param {(key: string, values?: object) => string} options.t
  */
 export function useSubscriptionAutoRefresh({ dataReady, t }) {
+  /** Cancel the wait for the next refresh of each tab */
   const subscriptionAutoRefreshTimers = {}
   const removeListeners = []
   let androidSubscriptionRefreshStateTimer = null
@@ -293,17 +295,16 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       return
     }
 
-    const now = Date.now()
     const storedTimestamp = scheduledTimestamp === undefined
       ? getStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab)
       : scheduledTimestamp
-    const nextAutoRefreshTimestamp = storedTimestamp ?? now + getSubscriptionTabAutoRefreshInterval(tab)
+    const nextAutoRefreshTimestamp = storedTimestamp ?? Date.now() + getSubscriptionTabAutoRefreshInterval(tab)
 
     setSubscriptionTabNextAutoRefreshTimestamp(tab, profileId, nextAutoRefreshTimestamp)
-    subscriptionAutoRefreshTimers[tab] = setTimeout(() => {
+    subscriptionAutoRefreshTimers[tab] = runAt(() => {
       subscriptionAutoRefreshTimers[tab] = null
       enqueueSubscriptionAutoRefresh(tab, profileId)
-    }, Math.max(0, nextAutoRefreshTimestamp - now))
+    }, nextAutoRefreshTimestamp)
   }
 
   /**
@@ -398,10 +399,10 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
     }
 
     clearSubscriptionTabAutoRefreshTimer(tab)
-    subscriptionAutoRefreshTimers[tab] = setTimeout(() => {
+    subscriptionAutoRefreshTimers[tab] = runAt(() => {
       subscriptionAutoRefreshTimers[tab] = null
       enqueueSubscriptionAutoRefresh(tab, profileId)
-    }, delay)
+    }, Date.now() + delay)
   }
 
   function refreshOverdueSubscriptionFeeds() {
@@ -1192,7 +1193,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
    * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
    */
   function clearSubscriptionTabAutoRefreshTimer(tab) {
-    clearTimeout(subscriptionAutoRefreshTimers[tab])
+    subscriptionAutoRefreshTimers[tab]?.()
     subscriptionAutoRefreshTimers[tab] = null
   }
 

@@ -3,11 +3,16 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { nextTick, reactive } from 'vue'
 
-import { takeDueReplayComments } from '../../src/renderer/components/WatchVideoLiveChat/liveChatReplay.js'
+import {
+  createCoalescingPoller,
+  parseReplayOffsetMs,
+  shouldPrefetchReplay,
+  takeDueReplayComments,
+} from '../../src/renderer/components/WatchVideoLiveChat/liveChatReplay.js'
 import { mountComponent } from '../helpers/mount-component.mjs'
 import { loadWatch } from '../helpers/watch.mjs'
 
-async function setup(t, { isReplay = true, ready = true, liveChat, stand } = {}) {
+async function setup(t, { isReplay = true, ready = true, liveChat, stand, realPolls = false } = {}) {
   const seeks = []
   let polls = 0
   const instance = { seekTo: position => seeks.push(position), is_replay: true, on() {}, once() {}, start() {}, off() {}, stop() {} }
@@ -16,8 +21,11 @@ async function setup(t, { isReplay = true, ready = true, liveChat, stand } = {})
     stand: {
       onMounted() {},
       process: { env: { SUPPORTS_LOCAL_API: true } },
-      requestMoreReplayComments: () => { polls++ },
+      ...(realPolls ? {} : { requestMoreReplayComments: () => { polls++ } }),
       store: { getters: { getBackendPreference: 'local' } },
+      createCoalescingPoller,
+      parseReplayOffsetMs,
+      shouldPrefetchReplay,
       takeDueReplayComments,
       ...stand,
     },
@@ -138,4 +146,51 @@ test('starts the passed chat instance without Vue proxying its private fields', 
 
   chat.initializeLiveChat()
   assert.equal(liveChat.starts, 1)
+})
+
+test('the first messages of a replay show once, also while paused', async t => {
+  class LiveChatTextMessage {}
+  const action = (id, offsetMs) => ({
+    type: 'ReplayChatItemAction',
+    video_offset_time_msec: String(offsetMs),
+    actions: [{ type: 'AddChatItemAction', item: Object.assign(new LiveChatTextMessage(), { id, is: type => type === 'LiveChatTextMessage' }) }],
+  })
+  const actions = [action('first', 1000), action('second', 2000)]
+  for (const entry of actions) {
+    entry.is = type => type === entry.type
+    for (const inner of entry.actions) inner.is = type => type === inner.type
+  }
+  const listeners = new Map()
+  const liveChat = {
+    is_replay: true,
+    on: (event, listener) => listeners.set(event, listener),
+    once() {},
+    off() {},
+    stop() {},
+    seekTo() {},
+    async pollNext() {},
+    // Like youtubei.js, which passes the first batch to `start`, and then emits each of its messages
+    start() {
+      listeners.get('start')({ actions })
+      for (const entry of actions) listeners.get('chat-update')(entry)
+    },
+  }
+  const { chat, props } = await setup(t, {
+    ready: false,
+    realPolls: true,
+    liveChat,
+    stand: {
+      YTNodes: Object.fromEntries(['ReplayChatItemAction', 'AddChatItemAction', 'LiveChatTextMessage', 'LiveChatPaidMessage'].map(name => [name, name])),
+      parseLiveChatComment: item => item.id,
+    },
+  })
+  chat.comments.length = 0
+  chat.pendingReplayComments = []
+  chat.replayFetchedUntilMs = 0
+  chat.initializeLiveChat()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual([...chat.comments], ['first', 'second'])
+  props.currentTime = 11
+  await nextTick()
+  assert.deepEqual([...chat.comments], ['first', 'second'])
 })

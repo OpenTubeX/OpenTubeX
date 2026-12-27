@@ -782,6 +782,7 @@ import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetada
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
+import { replaceEndedLiveStreams } from '../../helpers/endedLiveStreams'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { webUrl, ytDlpDate } from '../../helpers/sharedMediaEntry'
 import { normalizeHttpUrl } from '../../../sharedUtils'
@@ -909,6 +910,8 @@ let failedPlayback = null
 let appliedQueryTimestamp = null
 /** @type {number | null} where the viewer seeked to, until the media joins the history */
 let historyChosenSeconds = null
+/** @type {number | null} how far into its broadcast a live stream last played, for its recording to continue there */
+let livePosition = null
 let lastPositionSave = 0
 let lastSavedPosition = 0
 // Whether the last save ran during playback, which syncs less often
@@ -1795,13 +1798,12 @@ function getMediaDuration() {
  * @param {boolean} [isWatched]
  */
 function addToHistory(watchProgress, isWatched) {
-  // A record built while the startup history read is unfinished or failed
-  // would replace the stored one's details, so it is read first.
-  if (historyEntry.value === undefined && store.state.history.historyDeferred) {
+  const prepared = prepareHistoryEntry()
+  if (prepared) {
     const id = historyId.value
     // A retry of the same media meanwhile clears what this record is built from.
     const generation = loadGeneration
-    return trackAppExitWrite(store.dispatch('ensureHistoryEntries', [id]).then(
+    return trackAppExitWrite(prepared.then(
       // Saving history may have been turned off meanwhile.
       () => id === historyId.value && generation === loadGeneration && savesHistory.value
         ? writeHistory(watchProgress, isWatched)
@@ -1813,6 +1815,19 @@ function addToHistory(watchProgress, isWatched) {
     ))
   }
   return writeHistory(watchProgress, isWatched)
+}
+
+/**
+ * What a write to the history has to wait for, if anything.
+ * @returns {Promise<unknown> | null}
+ */
+function prepareHistoryEntry() {
+  const entry = historyEntry.value
+  // A record built while the startup history read is unfinished or failed
+  // would replace the stored one's details, so it is read first.
+  if (entry === undefined) return store.state.history.historyDeferred ? store.dispatch('ensureHistoryEntries', [historyId.value]) : null
+  // The channel's previous stream has the same address, so its entry first makes way for its recording
+  return source.value.isLive && entry.isLive && entry.timeWatched < liveStartedAt.value ? replaceEndedLiveStreams() : null
 }
 
 /**
@@ -1860,13 +1875,16 @@ function addToHistoryOnce(chosenSeconds) {
     (source.value.separateAudioUrl && !hasCompanionMetadata())) return false
   historyAdded = true
   // With progress saving off, a seek or timestamp link only sets where playback continues.
-  const chosen = store.getters.getWatchedProgressSavingMode === 'never' ? null : historyChosenSeconds ?? startTimestamp
+  const savesProgress = store.getters.getWatchedProgressSavingMode !== 'never'
+  const chosen = savesProgress ? historyChosenSeconds ?? startTimestamp : null
   // At a 0% threshold, joining the history already counts as watched, even
   // when the viewer pauses or leaves before the next time update could mark it.
   const marksWatched = store.getters.getWatchedPercentageThreshold === 0 && source.value.isLive !== true &&
     !isHistoryEntryWatched(historyEntry.value)
   // The saved progress is read once the entry is, as startup may not have read it yet.
-  const write = addToHistory(() => chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
+  const write = addToHistory(() => source.value.isLive
+    ? (savesProgress ? livePosition ?? 0 : 0)
+    : chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
   if (marksWatched) {
     watchedMarkPending = write
     write.finally(() => { if (watchedMarkPending === write) watchedMarkPending = null })
@@ -2135,6 +2153,8 @@ function updateCurrentTime(seconds) {
   twitchWatchTime.track()
   const media = getPositionMedia()
   const position = getPlaybackPosition() ?? seconds
+  // Only while it plays, as the clock runs on when the stream pauses or ends
+  if (source.value?.isLive && media && !media.paused) livePosition = getLivePosition()
   // A looping soundtrack, as on Coub, starts over without ending.
   const duration = getMediaDuration()
   const looped = media?.loop === true && !media.paused && position < lastPlaybackPosition && lastPlaybackPosition >= duration - 2
@@ -2153,13 +2173,22 @@ function updateCurrentTime(seconds) {
     Date.now() - lastPositionSave >= WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS) savePosition(true)
 }
 
+/** @returns {number | null} how far into its broadcast the live stream plays, in seconds */
+function getLivePosition() {
+  const delay = player.value?.getLiveDelay() ?? null
+  return liveStartedAt.value === null || delay === null
+    ? null
+    : Math.max(0, (Date.now() - liveStartedAt.value) / 1000 - delay)
+}
+
 /** @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often */
 function savePosition(whilePlaying = false) {
   // Until the first history write, which can wait for companion metadata, it would store an older position.
   if (!historyAdded || !savesHistory.value || store.getters.getWatchedProgressSavingMode === 'never' ||
-    loading.value || !source.value || source.value.isLive || !player.value?.hasPlaybackPosition ||
+    loading.value || !source.value || !player.value?.hasPlaybackPosition ||
     !hasBeenPresented || (source.value.separateAudioUrl && startTime.value !== null)) return
-  const seconds = getPlaybackPosition() ?? player.value.getCurrentTime()
+  const seconds = source.value.isLive ? livePosition : getPlaybackPosition() ?? player.value.getCurrentTime()
+  if (seconds === null) return
   // Pausing or disposing an unchanged tab must not overwrite another tab's progress.
   if (seconds === lastSavedPosition) {
     // Pausing right after a save during playback still syncs it as soon as other saves.
@@ -2169,7 +2198,9 @@ function savePosition(whilePlaying = false) {
     }
     return
   }
-  const duration = getMediaDuration()
+  // Once the stream ended, its recording can have replaced the entry
+  if (source.value.isLive && !historyEntry.value) return
+  const duration = source.value.isLive ? 0 : getMediaDuration()
   // Choosing another format can change which track sets the length.
   if (historyEntry.value && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
     trackAppExitWrite(store.dispatch(whilePlaying ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', {
@@ -2668,6 +2699,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   failedPlayback = retriedPlayback
   appliedQueryTimestamp = null
   historyChosenSeconds = null
+  livePosition = null
   lastPositionSave = 0
   lastSavedPosition = 0
   lastPlaybackPosition = 0

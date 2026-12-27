@@ -2877,6 +2877,15 @@ function getLoadStartTime() {
   return playbackState.sourceStartTime ?? null
 }
 
+/**
+ * How far playback is behind the latest moment of a live stream.
+ * @returns {number | null} in seconds
+ */
+function getLiveDelay() {
+  if (!hasLoaded.value || !player) return null
+  return Math.max(0, player.seekRange().end - video.value.currentTime)
+}
+
 /** Includes an end position that Shaka's duration backoff keeps short of `ended`. */
 function hasEnded() {
   return playbackEnded.value
@@ -3082,6 +3091,7 @@ defineExpose({
   captureShortsFrame: shortsNavigation.captureShortsFrame,
   getCurrentTime,
   getLoadStartTime,
+  getLiveDelay,
   hasEnded,
   isRepeating,
   getCurrentPlaybackRate: playbackSpeed.getCurrentPlaybackRate,

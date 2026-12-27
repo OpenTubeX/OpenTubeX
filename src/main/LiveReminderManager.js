@@ -1,7 +1,9 @@
 // @ts-check
 import { createSerialQueue } from '../serialQueue.js'
 
-const MAX_TIMER_DELAY = 2_147_483_647
+// Timers don't count the time that the computer sleeps, so long waits compare
+// the start with the clock again
+const MAX_TIMER_DELAY = 60_000
 // A stream that started while the app was closed is likely still live.
 const MISSED_REMINDER_GRACE_MS = 60 * 60 * 1000
 

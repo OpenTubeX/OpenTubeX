@@ -1782,6 +1782,64 @@ ${Array.from({ length: 35 }, (_, index) => `#EXTINF:2.000,\n${index}.mp4`).join(
   await expect(speedBar).toHaveCSS('display', 'none')
 })
 
+test('the recording of a Twitch livestream takes over its history entry once the stream ended', async ({ app, page }) => {
+  const masterUrl = 'https://live.example.test/master.m3u8'
+  const liveUrl = 'https://live.example.test/1080.m3u8'
+  const channelUrl = 'https://www.twitch.tv/testchannel'
+  const startedAt = Date.now() - 1_800_000
+  let live = true
+  await mockTwitchLivestream(app, page, masterUrl, liveUrl)
+  await mockTwitchLiveVod(app, null)
+  await mockTwitchAdFreeLivePlaylists(app, [{ playlist: null }])
+  await page.route(masterUrl, fulfillPlaylist(() => twitchMasterPlaylist(liveUrl)))
+  await page.route(liveUrl, fulfillPlaylist(() => twitchLivePlaylist('https://live.example.test', startedAt)))
+  await routeHlsSegments(page, /^https:\/\/live\.example\.test\/(?:init|\d+)\.mp4$/)
+  await page.route('https://thumbnails.example.test/recording.jpg', route => fulfillVisualFixture(route, 'video-thumbnail'))
+  await page.route('https://gql.twitch.tv/gql', route => {
+    if (!route.request().postDataJSON().query?.includes('user(')) return route.fallback()
+    const createdAt = new Date(startedAt).toISOString()
+    return route.fulfill({
+      json: {
+        data: {
+          user: {
+            id: '1234',
+            login: 'testchannel',
+            displayName: 'TestChannel',
+            stream: live ? { id: '9', title: 'A Twitch livestream', createdAt, viewersCount: 1 } : null,
+            videos: {
+              edges: live
+                ? []
+                : [{ node: { id: '987654321', title: 'A Twitch recording', publishedAt: createdAt, createdAt, lengthSeconds: 7200, previewThumbnailURL: 'https://thumbnails.example.test/recording.jpg' } }]
+            }
+          }
+        }
+      }
+    })
+  })
+
+  await openLiveStream(page, channelUrl)
+  await waitForPlayback(page)
+  // How far into the broadcast it played, not the player's own timeline
+  await expect.poll(async () => (await savedExternalEntry(page, channelUrl))?.watchProgress ?? 0, { timeout: 30_000 }).toBeGreaterThan(1700)
+  expect(await savedExternalEntry(page, channelUrl)).toMatchObject({ isLive: true })
+
+  // The stream's tab stays open, and must not bring its entry back later
+  const openHistory = () => page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', makeActive: true }))
+  await openHistory()
+  const card = page.locator(`${activeTab} .ft-list-item`).filter({ hasText: 'A Twitch' })
+  await expect(card).toContainText('A Twitch livestream')
+
+  live = false
+  await openHistory()
+  await expect(card.filter({ hasText: 'A Twitch livestream' })).toHaveCount(0)
+  await expect(card).toHaveText(/A Twitch recording/)
+  expect(await savedExternalEntry(page, channelUrl)).toBeNull()
+  const recording = await savedExternalEntry(page, 'https://www.twitch.tv/videos/987654321')
+  expect(recording).toMatchObject({ isLive: false, isWatched: false, lengthSeconds: 7200 })
+  expect(recording.watchProgress).toBeGreaterThan(1700)
+  expect(recording.watchProgress).toBeLessThan(2000)
+})
+
 /**
  * Plays a Twitch livestream from an ad-free session, which gets an ad break,
  * until the player requests the playlist of a second session without ads.
