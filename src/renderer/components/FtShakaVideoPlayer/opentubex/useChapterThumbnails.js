@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue'
-import { getStoryboardFrame } from '../../../helpers/player/storyboardFrame'
+import { findNearestFrame, getStoryboardFrame } from '../../../helpers/player/storyboardFrame'
 
 /**
  * @param {string} url
@@ -64,7 +64,7 @@ export function useChapterThumbnails({ props, emit, hasLoaded, getPlayer, chapte
       }
 
       try {
-        const thumbnail = await getStoryboardFrame(activePlayer, chapter.startSeconds)
+        const thumbnail = await findNearestFrame(time => getStoryboardFrame(activePlayer, time), chapter.startSeconds)
         if (!thumbnail) return null
 
         const result = {

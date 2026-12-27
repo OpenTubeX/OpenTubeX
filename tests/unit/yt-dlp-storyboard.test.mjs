@@ -104,6 +104,26 @@ test('builds seekbar thumbnails from the highest-resolution yt-dlp storyboard', 
   assert.doesNotMatch(vtt, /low\.jpg/)
 })
 
+test('times YouTube storyboards by their real interval instead of yt-dlp\'s average', () => {
+  // YouTube takes 447 frames of a 4458 second video, one every 10 seconds and one at the end.
+  const cells = 9
+  const count = 447
+  const format = {
+    protocol: 'mhtml',
+    width: 320,
+    height: 180,
+    fps: count / 4458,
+    rows: 3,
+    columns: 3,
+    fragments: Array.from({ length: Math.ceil(count / cells) }, (_, index) => ({
+      url: `https://i.ytimg.com/sb/M${index}.jpg`,
+      duration: Math.min(cells * 4458 / count, 4458 - index * cells * 4458 / count)
+    }))
+  }
+
+  assert.match(buildYtDlpStoryboardVtt([format], 4458), /01:08:10\.000 --> 01:08:20\.000\nhttps:\/\/i\.ytimg\.com\/sb\/M45\.jpg#xywh=320,180,/)
+})
+
 test('limits seekbar thumbnails from oversized yt-dlp storyboard metadata', () => {
   const vtt = buildYtDlpStoryboardVtt([{
     protocol: 'mhtml',

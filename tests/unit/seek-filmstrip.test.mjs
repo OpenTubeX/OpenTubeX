@@ -65,27 +65,28 @@ function fixture(getThumbnails = async (_, time) => tile(Math.floor(time))) {
   return { seekBar, filmstrip, frames }
 }
 
-test('frames scroll so the storyboard tile for the time sits under the marker', async () => {
+test('frames scroll so the storyboard tile closest to the time sits under the marker', async () => {
   const { seekBar, filmstrip, frames } = fixture()
-  await filmstrip.show(10.5)
+  await filmstrip.show(10.75)
   assert.equal(seekBar.container.classList.contains('ft-seek-filmstrip-active'), true)
   // Seven frames span the bar: each second is 100px wide and 56.25px high.
   assert.equal(seekBar.container.style.getPropertyValue('--ft-seek-filmstrip-height'), '56.25px')
-  const markerX = 6 + 10.5 / 30 * 688
+  const markerX = 6 + 10.75 / 30 * 688
   assert.equal(x(filmstrip.marker), markerX)
 
   const lefts = frames().map(x)
-  assert.deepEqual(lefts.toSorted((a, b) => a - b), [8, 9, 10, 11, 12, 13, 14, 15].map(second => markerX + (second - 10.5) * 100))
+  assert.deepEqual(lefts.toSorted((a, b) => a - b), [8, 9, 10, 11, 12, 13, 14, 15].map(second => markerX + (second - 0.5 - 10.75) * 100))
   const current = frames().find(frame => x(frame) <= markerX && markerX < x(frame) + 100)
   const image = current.firstElementChild
   assert.equal(image.style.backgroundImage, 'url("https://example.test/sprite.jpg")')
-  assert.equal(image.style.backgroundPosition, '0px -90px')
+  // A tile shows its first moment, so the one for 11 seconds is closer than the one for 10.
+  assert.equal(image.style.backgroundPosition, '-160px -90px')
   assert.equal(image.style.width, '160px')
   assert.equal(image.style.transform, `scale(${100 / 160}, ${56.25 / 90})`)
 
   await filmstrip.show(1)
   const startMarkerX = 6 + 1 / 30 * 688
-  assert.deepEqual(frames().map(x).toSorted((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7].map(second => startMarkerX + (second - 1) * 100), 'Frames before the start are dropped')
+  assert.deepEqual(frames().map(x).toSorted((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8].map(second => startMarkerX + (second - 0.5 - 1) * 100), 'Frames before the start are dropped')
   filmstrip.hide()
   assert.equal(seekBar.container.classList.contains('ft-seek-filmstrip-active'), false)
 })

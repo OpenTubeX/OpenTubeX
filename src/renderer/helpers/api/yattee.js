@@ -1,6 +1,7 @@
 import { mapConcurrently } from '../concurrent-map.js'
 import { calculatePublishedDate, escapeHTML } from '../feed-metadata.js'
 import { linkifyDescription } from '../descriptionLinks.js'
+import { getYouTubeStoryboardInterval } from '../../../main/ytDlpStoryboard.js'
 
 export { createYatteeAuthorization } from './yatteeAuthorization.js'
 
@@ -161,9 +162,10 @@ export function normalizeYatteeVideo(video, serverUrl, proxyVideos) {
 
 /**
  * @param {{templateUrl: string, width: number, height: number, count: number, interval: number, storyboardWidth: number, storyboardHeight: number}[]} storyboards
+ * @param {number} lengthSeconds
  * @returns the largest storyboard that is at most 90 pixels high, in the shape of YouTube.js' storyboards
  */
-export function getYatteeStoryboard(storyboards) {
+export function getYatteeStoryboard(storyboards, lengthSeconds) {
   // The server's counts decide how many cues buildVTTFileLocally generates synchronously
   const hasUsableSize = ({ templateUrl, width, height, count, storyboardWidth, storyboardHeight }) => {
     if (![width, height, count, storyboardWidth, storyboardHeight].every(value => Number.isSafeInteger(value) && value > 0)) {
@@ -180,12 +182,14 @@ export function getYatteeStoryboard(storyboards) {
 
   if (!storyboard) return null
 
+  const youTubeInterval = getYouTubeStoryboardInterval(storyboard.templateUrl, storyboard.count, lengthSeconds)
+
   return {
     template_url: storyboard.templateUrl,
     thumbnail_width: storyboard.width,
     thumbnail_height: storyboard.height,
     thumbnail_count: storyboard.count,
-    interval: storyboard.interval,
+    interval: youTubeInterval ? youTubeInterval * 1000 : storyboard.interval,
     columns: storyboard.storyboardWidth,
     rows: storyboard.storyboardHeight,
   }

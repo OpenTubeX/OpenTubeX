@@ -21,6 +21,24 @@ function formatVttTimestamp(seconds) {
   return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(3, '0')}`
 }
 
+// Seconds between the frames of YouTube's storyboards, by the length of the video
+const YOUTUBE_INTERVALS = [1, 2, 5, 10]
+
+/**
+ * yt-dlp and yattee-server divide the duration by the number of frames. YouTube
+ * takes a frame at every whole interval and one more at the end, so the frames
+ * would drift from the video by up to a whole interval.
+ * @param {string} url
+ * @param {number} frameCount
+ * @param {number | null} duration
+ * @returns {number | undefined} the interval in seconds, if this is a YouTube storyboard
+ */
+export function getYouTubeStoryboardInterval(url, frameCount, duration) {
+  if (duration === null || !url.startsWith('https://i.ytimg.com/')) return undefined
+  // The duration is rounded to seconds, which can change the count by one.
+  return YOUTUBE_INTERVALS.find(interval => Math.abs(Math.ceil(duration / interval) + 1 - frameCount) <= 1)
+}
+
 /**
  * Converts yt-dlp's image-grid fragments into the WebVTT thumbnail track Shaka expects.
  * @param {unknown[]} formats
@@ -66,9 +84,12 @@ export function buildYtDlpStoryboardVtt(formats, videoDuration) {
   )[0]
   if (storyboard === undefined) return null
 
-  const interval = 1 / storyboard.fps
+  const nominalInterval = 1 / storyboard.fps
   const cellsPerFragment = storyboard.rows * storyboard.columns
-  const durationLimit = finitePositiveNumber(videoDuration) ?? Number.POSITIVE_INFINITY
+  const duration = finitePositiveNumber(videoDuration)
+  const durationLimit = duration ?? Number.POSITIVE_INFINITY
+  const url = storyboard.fragments.find(fragment => fragment.url !== null).url
+  const interval = getYouTubeStoryboardInterval(url, Math.round(storyboard.fps * duration), duration) ?? nominalInterval
   let currentTime = 0
   let generatedCueCount = 0
   let vtt = 'WEBVTT\n\n'
@@ -76,8 +97,8 @@ export function buildYtDlpStoryboardVtt(formats, videoDuration) {
   for (const fragment of storyboard.fragments) {
     if (generatedCueCount >= MAX_STORYBOARD_CUES) break
 
-    const fragmentDuration = fragment.duration ?? cellsPerFragment * interval
-    const cueCount = Math.min(cellsPerFragment, Math.ceil((fragmentDuration / interval) - 1e-6))
+    const fragmentDuration = fragment.duration ?? cellsPerFragment * nominalInterval
+    const cueCount = Math.min(cellsPerFragment, Math.ceil((fragmentDuration / nominalInterval) - 1e-6))
     if (fragment.url === null) {
       // skip the time span in one step, as its cells add no cues
       currentTime = Math.min(currentTime + cueCount * interval, durationLimit)

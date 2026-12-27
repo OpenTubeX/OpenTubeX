@@ -143,8 +143,8 @@ test('dragging the seek bar shows a storyboard filmstrip at the thumb', { tag: '
       return Math.abs(box.x + box.width / 2 - pointAt(fraction).x)
     }).toBeLessThan(1.5)
 
-    // The frame under the marker shows the storyboard tile for the dragged time.
-    const tile = Math.floor(time)
+    // The frame under the marker shows the storyboard tile that starts closest to the dragged time.
+    const tile = Math.round(time)
     await expect.poll(() => filmstrip.evaluate((element, markerX) => {
       const frame = [...element.querySelectorAll('.ft-seek-filmstrip-frame')].find(frame => {
         const box = frame.getBoundingClientRect()
