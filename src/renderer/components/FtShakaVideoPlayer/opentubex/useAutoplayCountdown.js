@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { formatRecommendationDuration, getRecommendationThumbnail } from './useEndedScreen'
+import { getRecommendationThumbnail } from './useEndedScreen'
 
 /**
  * The countdown before the next video starts, with its thumbnail, and the choices to cancel it, stop autoplay or play right away.
@@ -8,7 +8,10 @@ import { formatRecommendationDuration, getRecommendationThumbnail } from './useE
  * }} options
  */
 export function useAutoplayCountdown({ props, emit, autoplayCanceled }) {
-  const autoplayNextVideo = computed(() => props.autoplayCountdown?.video ?? null)
+  const autoplayNextVideo = computed(() => {
+    const video = props.autoplayCountdown?.video
+    return video ? { ...video, lengthSeconds: Number(video.lengthSeconds) } : null
+  })
 
   // The whole seconds until the countdown's video plays. Only the countdown's
   // heading reads it, which renders on its own (LiveText).
@@ -28,8 +31,6 @@ export function useAutoplayCountdown({ props, emit, autoplayCanceled }) {
   onBeforeUnmount(() => clearInterval(autoplayCountdownTimer))
   const autoplayThumbnail = computed(() => getRecommendationThumbnail(autoplayNextVideo.value?.videoId, autoplayNextVideo.value))
 
-  const autoplayDuration = computed(() => formatRecommendationDuration(autoplayNextVideo.value?.lengthSeconds))
-
   function cancelAutoplayCountdown() {
     autoplayCanceled.value = true
     emit('autoplay-cancel')
@@ -48,7 +49,6 @@ export function useAutoplayCountdown({ props, emit, autoplayCanceled }) {
     autoplayNextVideo,
     autoplayCountdownSeconds,
     autoplayThumbnail,
-    autoplayDuration,
     cancelAutoplayCountdown,
     stopAutoplay,
     playAutoplayVideoNow,

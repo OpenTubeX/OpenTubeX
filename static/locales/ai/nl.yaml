@@ -878,6 +878,10 @@ Settings:
     Days in Durations:
       Label: Dagen weergeven bij lange tijdsduren
       Description: Tijden van 24 uur of meer weergeven als ‘1:10:04:50’, met de dagen voorop, in plaats van ‘34:04:50’.
+    Durations at Playback Speed:
+      Label: Tijdsduur bij de standaardafspeelsnelheid tonen
+      Description: Toon hoelang video’s duren bij deze snelheid, zoals 5:00 in plaats van 10:00 bij 2x.
+      Tooltip: Beweeg de muis over een miniatuur om de gewone tijdsduur te zien. Als een kanaal een eigen opgeslagen snelheid heeft, wordt die gebruikt, en muziek telt op normale snelheid.
     Haptic Feedback: Haptische feedback
     Ignore System Haptics Setting: Haptische systeeminstelling negeren
     Share Menu Playlist: Afspeellijst voor gedeelde video’s

@@ -873,6 +873,10 @@ Settings:
     Days in Durations:
       Label: Zobrazovat dny u dlouhých délek
       Description: Zobrazovat časy od 24 hodin jako „1:10:04:50“, se dny na začátku, místo „34:04:50“.
+    Durations at Playback Speed:
+      Label: Zobrazovat délky při výchozí rychlosti přehrávání
+      Description: Zobrazí, jak dlouho videa trvají při této rychlosti, například 5:00 místo 10:00 při 2x.
+      Tooltip: Najetím na miniaturu zobrazíte běžnou délku. Pokud má kanál vlastní uloženou rychlost, použije se ta, a hudba se počítá normální rychlostí.
     Haptic Feedback: Haptická odezva
     Ignore System Haptics Setting: Ignorovat systémové nastavení haptiky
     Share Menu Playlist: Playlist pro sdílená videa

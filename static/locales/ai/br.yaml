@@ -873,6 +873,10 @@ Settings:
     Days in Durations:
       Label: Diskouez an deizioù er padoù hir
       Description: Diskouez an amzerioù a 24 eur pe muioc’h evel “1:10:04:50”, an deizioù da gentañ, e-lec’h “34:04:50”.
+    Durations at Playback Speed:
+      Label: Diskouez ar padoù gant an tizh lenn dre ziouer
+      Description: Diskouez pegeit e pad ar videoioù gant an tizh-mañ, da skouer 5:00 e-lec’h 10:00 gant 2x.
+      Tooltip: Lakait al logodenn war ur skeudennig evit gwelet ar pad boutin. Ma’z eus un tizh enrollet evit ur chadenn e vez implijet hennezh, ha kontet e vez ar sonerezh gant an tizh boutin.
     Haptic Feedback: Adstumm haptek
     Ignore System Haptics Setting: Na deurvout arventenn haptek ar reizhiad
     Share Menu Playlist: Roll-videoioù evit ar videoioù rannet

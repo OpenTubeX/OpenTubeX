@@ -28,17 +28,20 @@
         >
           <LiveText :text="() => $t('Video.Player.Up next in {seconds}', { seconds: autoplayCountdownSeconds })" />
         </p>
-        <div class="autoplayThumbnailWrapper">
+        <div class="autoplayThumbnailWrapper durationHoverArea">
           <FtRetryImage
             class="autoplayThumbnail"
             :src="autoplayThumbnail"
             alt=""
           />
           <span
-            v-if="autoplayDuration"
+            v-if="autoplayNextVideo?.lengthSeconds > 0"
             class="autoplayDuration"
           >
-            {{ autoplayDuration }}
+            <FtVideoDuration
+              :seconds="autoplayNextVideo.lengthSeconds"
+              :seconds-at-speed="getSecondsAtStartingSpeed(autoplayNextVideo)"
+            />
           </span>
         </div>
         <div
@@ -79,8 +82,10 @@
 
 <script setup>
 import FtRetryImage from '../../FtRetryImage.vue'
+import FtVideoDuration from '../../FtVideoDuration/FtVideoDuration.vue'
 import LiveText from '../opentubex/LiveText'
 import { finishTransition } from '../../../helpers/animationSpeed'
+import { getSecondsAtStartingSpeed } from '../../../helpers/startingSpeed'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../opentubex/useAutoplayCountdown').AutoplayCountdown>} */
@@ -96,7 +101,6 @@ const props = defineProps({
 const {
   autoplayCountdownSeconds,
   autoplayThumbnail,
-  autoplayDuration,
   autoplayNextVideo,
   cancelAutoplayCountdown,
   playAutoplayVideoNow,

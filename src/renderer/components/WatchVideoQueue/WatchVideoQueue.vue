@@ -151,7 +151,12 @@
               <span
                 v-if="!item.isLive && item.lengthSeconds > 0"
                 class="queueDuration"
-              >{{ formatDurationAsTimestamp(item.lengthSeconds) }}</span>
+              >
+                <FtVideoDuration
+                  :seconds="item.lengthSeconds"
+                  :seconds-at-speed="getSecondsAtStartingSpeed(item)"
+                />
+              </span>
               <!-- Like YouTube videos in the queue, media from other sites shows its length and how far it was watched -->
               <FtEmbeddedProgress
                 v-if="externalProgress(item) > 0"
@@ -219,6 +224,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtListVideo from '../FtListVideo/FtListVideo.vue'
 import FtPanelResizeHandle from '../FtPanelResizeHandle/FtPanelResizeHandle.vue'
 import FtRetryImage from '../FtRetryImage.vue'
+import FtVideoDuration from '../FtVideoDuration/FtVideoDuration.vue'
 import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
 import store from '../../store/index'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -234,7 +240,7 @@ import {
 } from '../../helpers/externalMediaPlayer'
 import { useIncognitoTab } from '../../tabs/TabContext'
 import { getHistoryEntryProgress } from '../../helpers/history'
-import { formatDurationAsTimestamp } from '../../helpers/utils'
+import { getSecondsAtStartingSpeed } from '../../helpers/startingSpeed'
 import { queueItemListData } from '../../helpers/videoBadge'
 import { isVideoId } from '../../../sharedUtils.js'
 

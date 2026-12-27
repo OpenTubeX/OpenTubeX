@@ -968,6 +968,10 @@ Settings:
     Days in Durations:
       Label: Montri tagojn en longaj daŭroj
       Description: Montri tempojn de 24 horoj aŭ pli kiel “1:10:04:50”, kun la tagoj unue, anstataŭ “34:04:50”.
+    Durations at Playback Speed:
+      Label: Montri daŭrojn laŭ la defaŭlta ludrapido
+      Description: Montri, kiom longe daŭras videoj je ĉi tiu rapido, ekzemple 5:00 anstataŭ 10:00 je 2x.
+      Tooltip: Ŝvebigu la musmontrilon super bildeto por vidi la ordinaran daŭron. Se kanalo havas propran konservitan rapidon, tiu estas uzata, kaj muziko kalkuliĝas je normala rapido.
     Haptic Feedback: Haptika reago
     Ignore System Haptics Setting: Ignori la sisteman agordon pri haptiko
     Share Menu Playlist: Ludlisto por kunhavigitaj videaĵoj

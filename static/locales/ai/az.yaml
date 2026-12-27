@@ -896,6 +896,10 @@ Settings:
     Days in Durations:
       Label: Uzun müddətlərdə günləri göstər
       Description: 24 saat və daha uzun müddətləri “34:04:50” əvəzinə günlər öndə olmaqla “1:10:04:50” kimi göstər.
+    Durations at Playback Speed:
+      Label: Müddətləri ilkin oynatma sürəti ilə göstər
+      Description: Videoların bu sürətlə nə qədər çəkdiyini göstər, məsələn 2x sürətdə 10:00 əvəzinə 5:00.
+      Tooltip: Adi müddəti görmək üçün kursoru miniatürün üzərinə gətirin. Kanalın öz yadda saxlanmış sürəti varsa, o istifadə olunur, musiqi isə normal sürətlə hesablanır.
     Haptic Feedback: Haptik rəy
     Ignore System Haptics Setting: Sistemin haptik ayarına məhəl qoyma
     Share Menu Playlist: Paylaşılan videolar üçün pleylist

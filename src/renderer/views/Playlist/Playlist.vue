@@ -50,6 +50,7 @@
         :sort-order="sortOrder"
         :view-count="viewCount"
         :total-playlist-duration="totalPlaylistDuration"
+        :total-playlist-duration-at-speed="totalPlaylistDurationAtSpeed"
         :is-duration-approximate="isDurationApproximate"
         :info-source="infoSource"
         :more-video-data-available="moreVideoDataAvailable"
@@ -334,6 +335,7 @@ import {
 } from '../../helpers/playlist-bookmarks'
 import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
+import { getSecondsAtStartingSpeed } from '../../helpers/startingSpeed'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import {
   getYtDlpPlaybackSource,
@@ -1019,11 +1021,18 @@ function updatePlaylistSortOrder(value) {
 }
 
 /** @type {import('vue').ComputedRef<number>} */
-const totalPlaylistDuration = computed(() => {
-  return shownPlaylistItems.value.reduce((acc, video) => {
-    return typeof video.lengthSeconds === 'number' ? acc + video.lengthSeconds : acc
+const totalPlaylistDuration = computed(() => sumDurations(video => video.lengthSeconds))
+
+/** @type {import('vue').ComputedRef<number>} */
+const totalPlaylistDurationAtSpeed = computed(() => sumDurations(getSecondsAtStartingSpeed))
+
+/** @param {(video: object) => unknown} getSeconds */
+function sumDurations(getSeconds) {
+  return shownPlaylistItems.value.reduce((sum, video) => {
+    const seconds = getSeconds(video)
+    return typeof seconds === 'number' ? sum + seconds : sum
   }, 0)
-})
+}
 
 const isDurationApproximate = computed(() => {
   return shownPlaylistItems.value.some((video) => typeof video.lengthSeconds !== 'number')

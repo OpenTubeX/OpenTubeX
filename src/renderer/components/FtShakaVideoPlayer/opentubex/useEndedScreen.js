@@ -2,7 +2,7 @@ import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useThumbnailPlayback } from '../../../composables/useThumbnailPlayback'
 import store from '../../../store/index'
 import { createImagePreloader } from '../../../helpers/videoThumbnail.js'
-import { formatDurationAsTimestamp, getSavedVideoThumbnailUrl } from '../../../helpers/utils'
+import { getSavedVideoThumbnailUrl } from '../../../helpers/utils'
 import { getCachedPreferredVideoTitle, getPreferredVideoTitle } from '../../../helpers/original-text'
 import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 import thumbnailPlaceholder from '../../../assets/img/thumbnail_placeholder.svg'
@@ -23,13 +23,6 @@ export function getRecommendationThumbnail(videoId, video = null) {
     store.getters.getCurrentInvidiousInstanceUrl,
     store.getters.getThumbnailPreference
   ) ?? thumbnailPlaceholder
-}
-
-export function formatRecommendationDuration(value) {
-  const lengthSeconds = Number(value)
-  return Number.isFinite(lengthSeconds) && lengthSeconds > 0
-    ? formatDurationAsTimestamp(lengthSeconds)
-    : ''
 }
 
 // End cards and the ended screen mount their images when they appear, so load
@@ -85,7 +78,7 @@ export function useEndedScreen({
       ? originalEndedTitles.value[video.videoId] ?? video.title
       : video.title,
     thumbnail: getRecommendationThumbnail(video.videoId),
-    duration: formatRecommendationDuration(video.lengthSeconds)
+    lengthSeconds: Number(video.lengthSeconds)
   })))
   const endedScreenVisible = computed(() => showEndedScreen.value && endedRecommendations.value.length > 0)
 

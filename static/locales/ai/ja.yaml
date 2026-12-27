@@ -873,6 +873,10 @@ Settings:
     Days in Durations:
       Label: 長い再生時間に日数を表示
       Description: 24時間以上の時間を「34:04:50」ではなく、日数を先頭に付けて「1:10:04:50」と表示します。
+    Durations at Playback Speed:
+      Label: デフォルトの再生速度での長さを表示
+      Description: この速度で動画を見終えるまでの時間を表示します。たとえば2倍速では10:00ではなく5:00になります。
+      Tooltip: サムネイルにカーソルを合わせると、通常の長さが表示されます。チャンネルに保存された速度がある場合はその速度を使い、音楽は通常の速度で計算します。
     Haptic Feedback: 触覚フィードバック
     Ignore System Haptics Setting: システムの触覚フィードバック設定を無視
     Share Menu Playlist: 共有された動画の保存先再生リスト

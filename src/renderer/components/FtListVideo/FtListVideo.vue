@@ -60,7 +60,7 @@
         />
       </div>
       <div
-        class="videoThumbnail"
+        class="videoThumbnail durationHoverArea"
         :class="{
           downloadedContent: localDownloadId !== undefined,
           hasSponsorBlockLabel: useSponsorBlock && Boolean(sponsorBlockFullVideoCategory)
@@ -103,7 +103,7 @@
           {{ thumbnailIndex + 1 }}
         </div>
         <div
-          v-if="isLive || isUpcoming || isStation || localDownloadId !== undefined || (displayDuration !== '' && displayDuration !== '0:00')"
+          v-if="statusLabel !== null || localDownloadId !== undefined || hasDuration"
           class="videoDuration"
           :class="{
             live: isLive || isStation,
@@ -128,7 +128,14 @@
             role="img"
             :aria-label="cardLabels.musicVideoBadge"
           />
-          {{ displayDurationLabel === '0:00' ? '' : displayDurationLabel }}
+          <template v-if="statusLabel !== null">
+            {{ statusLabel }}
+          </template>
+          <FtVideoDuration
+            v-else-if="hasDuration"
+            :seconds="displayedSeconds"
+            :seconds-at-speed="getSecondsAtStartingSpeed({ lengthSeconds: displayedSeconds, authorId: channelId, isMusic: data.isMusic })"
+          />
         </div>
         <template v-if="useSponsorBlock && sponsorBlockFullVideoCategory">
           <!-- Watch playlist and queue thumbnails only fit the icon, so it opens the -->
@@ -591,6 +598,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtDeArrowLogo from '../FtDeArrowLogo/FtDeArrowLogo.vue'
 import FtNewContentDot from '../FtNewContentDot/FtNewContentDot.vue'
 import FtVerifiedBadge from '../FtVerifiedBadge/FtVerifiedBadge.vue'
+import FtVideoDuration from '../FtVideoDuration/FtVideoDuration.vue'
 import { platformBadgesKey, subscribedBadgesKey } from '../../helpers/subscribedBadges'
 import { vSaferHtml } from '../../directives/vSaferHtml.js'
 import { isCollaborativeVideoAuthor } from '../../helpers/video-collaborators'
@@ -630,6 +638,7 @@ import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } 
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
+import { getSecondsAtStartingSpeed } from '../../helpers/startingSpeed.js'
 import { getVideoBadgeState } from '../../helpers/videoBadge.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { deArrowThumbnail, getSponsorBlockVideoLabel, loadDeArrowBranding } from '../../helpers/sponsorblock.js'
@@ -798,7 +807,6 @@ const channelCollaborators = ref([])
 const uploadedTime = ref('')
 const uploadedTimeIsRelative = ref(false)
 const lengthSeconds = ref(0)
-const duration = computed(() => formatDurationAsTimestamp(lengthSeconds.value))
 const published = ref(undefined)
 const getRelativeTimeNow = useRelativeTimeNow(() => published.value)
 const displayedUploadedTime = computed(() => uploadedTimeIsRelative.value
@@ -2049,21 +2057,24 @@ const displayTitle = computed(() => {
 // Clamped titles show their full text on hover.
 const fullTitleTooltip = computed(() => store.getters.getTitleLineLimit > 0 ? displayTitle.value : null)
 
-const displayDuration = computed(() => {
-  if (useDeArrowTitles.value && (duration.value === '' || duration.value === '0:00') && deArrowCache.value?.videoDuration) {
-    return formatDurationAsTimestamp(deArrowCache.value.videoDuration)
+const isEmptyDuration = seconds => ['', '0:00'].includes(formatDurationAsTimestamp(seconds))
+const displayedSeconds = computed(() => {
+  if (useDeArrowTitles.value && isEmptyDuration(lengthSeconds.value) && deArrowCache.value?.videoDuration) {
+    return deArrowCache.value.videoDuration
   }
 
-  return duration.value
+  return lengthSeconds.value
 })
+const hasDuration = computed(() => !isEmptyDuration(displayedSeconds.value))
 
-const displayDurationLabel = computed(() => {
+/** What the badge shows instead of the length */
+const statusLabel = computed(() => {
   if (isPremiere.value) return t('Video.Premiere')
   if (isLive.value) return t('Video.Live')
   if (isUpcoming.value) return t('Video.Upcoming')
   if (isStation.value) return t('Video.Station')
 
-  return displayDuration.value
+  return null
 })
 
 /** @type {import('vue').ComputedRef<{ playlistId: string | undefined, playlistType: string | undefined, playlistItemId: string | undefined } | undefined>} */

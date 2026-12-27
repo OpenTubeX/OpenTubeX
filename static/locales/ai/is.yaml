@@ -873,6 +873,10 @@ Settings:
     Days in Durations:
       Label: Sýna daga í löngum tímalengdum
       Description: Sýna tíma sem er 24 klukkustundir eða lengri sem „1:10:04:50“, með dögum fremst, í stað „34:04:50“.
+    Durations at Playback Speed:
+      Label: Sýna tímalengd á sjálfgefnum afspilunarhraða
+      Description: Sýna hversu lengi myndskeið vara á þessum hraða, til dæmis 5:00 í stað 10:00 á 2x.
+      Tooltip: Haltu bendlinum yfir smámynd til að sjá venjulega tímalengd. Ef rás er með eigin vistaðan hraða er hann notaður, og tónlist reiknast á venjulegum hraða.
     Haptic Feedback: Snertisvörun
     Ignore System Haptics Setting: Hunsa kerfisstillingu snertisvörunar
     Share Menu Playlist: Spilunarlisti fyrir samnýtt myndskeið

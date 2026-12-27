@@ -874,6 +874,10 @@ Settings:
     Days in Durations:
       Label: Dangos dyddiau mewn hydoedd hir
       Description: Dangos amseroedd o 24 awr neu fwy fel “1:10:04:50”, gyda’r dyddiau yn gyntaf, yn lle “34:04:50”.
+    Durations at Playback Speed:
+      Label: Dangos hydoedd ar y cyflymder chwarae rhagosodedig
+      Description: Dangos faint o amser mae fideos yn ei gymryd ar y cyflymder hwn, fel 5:00 yn lle 10:00 ar 2x.
+      Tooltip: Hofrwch dros fân-lun i weld yr hyd arferol. Os oes gan sianel ei chyflymder ei hun wedi’i gadw, defnyddir hwnnw, ac mae cerddoriaeth yn cyfrif ar gyflymder arferol.
     Haptic Feedback: Adborth haptig
     Ignore System Haptics Setting: Anwybyddu gosodiad haptig y system
     Share Menu Playlist: Rhestr chwarae ar gyfer fideos a rannwyd

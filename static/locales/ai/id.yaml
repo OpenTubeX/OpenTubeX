@@ -873,6 +873,10 @@ Settings:
     Days in Durations:
       Label: Tampilkan hari pada durasi panjang
       Description: Tampilkan waktu 24 jam atau lebih sebagai “1:10:04:50”, dengan hari di depan, bukan “34:04:50”.
+    Durations at Playback Speed:
+      Label: Tampilkan durasi pada kecepatan pemutaran bawaan
+      Description: Tampilkan lamanya video pada kecepatan ini, misalnya 5:00, bukan 10:00, pada 2x.
+      Tooltip: Arahkan kursor ke gambar mini untuk melihat durasi biasa. Jika sebuah kanal memiliki kecepatan tersimpan sendiri, kecepatan itulah yang dipakai, dan musik dihitung pada kecepatan normal.
     Haptic Feedback: Umpan balik haptik
     Ignore System Haptics Setting: Abaikan setelan haptik sistem
     Share Menu Playlist: Daftar putar untuk video yang dibagikan

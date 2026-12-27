@@ -49,6 +49,7 @@ const GENERAL_SECTION_TABS = {
 
 const GENERAL_APPEARANCE_KEYS = new Set([
   'Data Saver Thumbnails',
+  'Durations at Playback Speed',
   'Extra Thumbnail Action Button',
   'Grid Columns',
   'Link Underlines',

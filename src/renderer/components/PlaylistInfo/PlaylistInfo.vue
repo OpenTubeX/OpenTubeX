@@ -178,9 +178,21 @@
             </template>
             {{ lastUpdated }}
           </template>
-          <template v-if="durationFormatted !== ''">
+          <template v-if="!listsSeason">
             <br>
-            {{ $t('User Playlists.TotalTimePlaylist', { duration: durationFormatted }) }}
+            <I18nT
+              keypath="User Playlists.TotalTimePlaylist"
+              tag="span"
+              class="durationHoverArea"
+              scope="global"
+            >
+              <template #duration>
+                {{ durationPrefix }}<FtVideoDuration
+                  :seconds="totalPlaylistDuration"
+                  :seconds-at-speed="totalPlaylistDurationAtSpeed"
+                />{{ durationSuffix }}
+              </template>
+            </I18nT>
           </template>
         </p>
         <p v-if="isUserPlaylist && selectedUserPlaylist?.sourcePlaylistId">
@@ -442,7 +454,7 @@
 import FtRetryImage from '../FtRetryImage.vue'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { computed, nextTick, onBeforeUnmount, ref, toRaw, useTemplateRef, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { Translation as I18nT, useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { FtIcon } from '@opentubex/icons'
 
@@ -456,6 +468,7 @@ import FtSlider from '../FtSlider/FtSlider.vue'
 import FtPlaylistThumbnailPicker from '../FtPlaylistThumbnailPicker.vue'
 import FtQuickBookmarkIconPicker from '../FtQuickBookmarkIconPicker/FtQuickBookmarkIconPicker.vue'
 import FtShareButton from '../FtShareButton/FtShareButton.vue'
+import FtVideoDuration from '../FtVideoDuration/FtVideoDuration.vue'
 import WatchVideoDownloadPrompt from '../WatchVideoDownloadPrompt/lazyWatchVideoDownloadPrompt'
 
 import store from '../../store/index'
@@ -464,7 +477,6 @@ import { getDataScope } from '../../../datastores/handlers/index'
 import {
   copyToClipboard,
   debounce,
-  formatDurationAsTimestamp,
   formatNumber,
   formatViewCount,
   showToast,
@@ -552,6 +564,11 @@ const props = defineProps({
     required: true,
   },
   totalPlaylistDuration: {
+    type: Number,
+    required: true
+  },
+  /** See `getSecondsAtStartingSpeed` */
+  totalPlaylistDurationAtSpeed: {
     type: Number,
     required: true
   },
@@ -663,21 +680,8 @@ if (props.videoCount > 0) {
   query.value = props.searchQueryText
 }
 
-const durationFormatted = computed(() => {
-  if (props.listsSeason) return ''
-
-  let formatted = formatDurationAsTimestamp(props.totalPlaylistDuration)
-
-  if (props.moreVideoDataAvailable && !isUserPlaylist.value) {
-    formatted += '+'
-  }
-
-  if (props.isDurationApproximate && formatted) {
-    formatted = `~${formatted}`
-  }
-
-  return formatted
-})
+const durationPrefix = computed(() => props.isDurationApproximate ? '~' : '')
+const durationSuffix = computed(() => props.moreVideoDataAvailable && !isUserPlaylist.value ? '+' : '')
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const hideSharingActions = computed(() => store.getters.getHideSharingActions)

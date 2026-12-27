@@ -873,6 +873,10 @@ Settings:
     Days in Durations:
       Label: Mostra i giorni nelle durate lunghe
       Description: Mostra i tempi di 24 ore o più come “1:10:04:50”, con i giorni all’inizio, invece di “34:04:50”.
+    Durations at Playback Speed:
+      Label: Mostra le durate alla velocità di riproduzione predefinita
+      Description: Mostra quanto durano i video a questa velocità, ad esempio 5:00 invece di 10:00 a 2x.
+      Tooltip: Passa il mouse su una miniatura per vedere la durata normale. Se un canale ha una propria velocità salvata, viene usata quella, e la musica conta a velocità normale.
     Haptic Feedback: Feedback aptico
     Ignore System Haptics Setting: Ignora l’impostazione aptica di sistema
     Share Menu Playlist: Playlist per i video condivisi

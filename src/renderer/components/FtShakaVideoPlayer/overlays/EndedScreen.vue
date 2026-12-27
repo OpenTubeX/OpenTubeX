@@ -60,10 +60,13 @@
               alt=""
             />
             <span
-              v-if="recommendation.duration"
+              v-if="recommendation.lengthSeconds > 0"
               class="endedRecommendationDuration"
             >
-              {{ recommendation.duration }}
+              <FtVideoDuration
+                :seconds="recommendation.lengthSeconds"
+                :seconds-at-speed="getSecondsAtStartingSpeed(recommendation)"
+              />
             </span>
           </span>
           <span
@@ -88,6 +91,8 @@
 <script setup>
 import { inject } from 'vue'
 import FtRetryImage from '../../FtRetryImage.vue'
+import FtVideoDuration from '../../FtVideoDuration/FtVideoDuration.vue'
+import { getSecondsAtStartingSpeed } from '../../../helpers/startingSpeed'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../opentubex/useEndedScreen').EndedScreen>} */
