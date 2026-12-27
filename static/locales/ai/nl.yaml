@@ -1181,6 +1181,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Doorgaan met afspelen wanneer het scherm is vergrendeld'
     Switch to Audio in Background: 'Op de achtergrond overschakelen naar audioformaten'
     Ignore Headphone Controls: 'Hoofdtelefoonbediening negeren'
+    Seek With Headphone Controls: "Terug- en vooruitspoelen met koptelefoonknoppen"
     Pause When Headphones Disconnect: 'Pauzeren wanneer de koptelefoon wordt losgekoppeld'
     Music Visualizer: Muziekvisualisatie
     Automatically Open Chapters: Hoofdstukken automatisch openen
@@ -3219,6 +3220,7 @@ Tooltips:
     Picture in Picture Buttons: "De knoppen naast Afspelen en Pauzeren. Als ze voor een video niet beschikbaar zijn, verschijnen de andere."
     Switch to Audio in Background: 'Speelt audioformaten af terwijl de app op de achtergrond draait of het scherm uit is, wat data en batterij bespaart. Beeld-in-beeld behoudt de video. De video komt terug als je de app weer opent. Vereist dat het afspelen doorgaat als het scherm vergrendeld is.'
     Ignore Headphone Controls: 'Negeert afspeel-, pauzeer- en overslaanopdrachten van Bluetooth-apparaten, bedrade koptelefoons en mediatoetsen op toetsenborden, zodat per ongeluk tikken op oordopjes het afspelen niet onderbreekt. Bediening in de app en in de mediamelding blijft werken.'
+    Seek With Headphone Controls: "Volgende en vorige op Bluetooth-apparaten, bedrade koptelefoons en toetsenborden springen vooruit en terug in de video in plaats van van video te wisselen. Als je in een video niet kunt spoelen, zoals bij sommige livestreams, wisselen ze nog steeds van video. De bediening in de mediamelding blijft hetzelfde."
     Pause When Headphones Disconnect: 'Pauzeert het afspelen wanneer het Bluetooth-apparaat of de bekabelde koptelefoon waarop het geluid speelt, wordt losgekoppeld, in plaats van verder te spelen via de luidspreker.'
     Auto-select Translated Captions: Als dit is ingeschakeld en de video geen overeenkomend oorspronkelijk ondertitelingsspoor heeft, krijgt bij het inschakelen van ondertiteling een automatisch vertaald spoor in de voorkeurstaal voor ondertiteling de voorkeur. Vertaalde sporen blijven in beide gevallen beschikbaar in het ondertitelingsmenu.
     Use Quick Playback Speed Bar: Toont rechts in de spelerbediening een balk om snel de afspeelsnelheid te kiezen. Als het handmatig opslaan van afspeelsnelheid per kanaal is ingeschakeld, bevat de balk ook een knop om de snelheid voor het huidige kanaal op te slaan.

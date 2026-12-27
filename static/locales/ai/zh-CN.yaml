@@ -1173,6 +1173,7 @@ Settings:
     Continue Playback When Screen Is Locked: '屏幕锁定时继续播放'
     Switch to Audio in Background: '在后台时切换到音频格式'
     Ignore Headphone Controls: '忽略耳机控制'
+    Seek With Headphone Controls: "使用耳机按钮快退和快进"
     Pause When Headphones Disconnect: '耳机断开时暂停'
     Music Visualizer: 音乐可视化
     Automatically Open Chapters: 自动展开章节
@@ -3154,6 +3155,7 @@ Tooltips:
     Picture in Picture Buttons: "播放和暂停旁边的按钮。如果视频不支持这些按钮，则会显示另一组按钮。"
     Switch to Audio in Background: '在应用于后台运行或屏幕关闭时播放音频格式，以节省流量和电量。画中画会保留视频。重新打开应用后会恢复视频。需要开启“屏幕锁定时继续播放”。'
     Ignore Headphone Controls: '忽略来自蓝牙设备、有线耳机和键盘媒体键的播放、暂停和跳过命令，避免误触耳机打断播放。应用内和媒体通知中的控件仍可正常使用。'
+    Seek With Headphone Controls: "蓝牙设备、有线耳机和键盘上的下一个和上一个按钮会在视频内快进和快退，而不是切换视频。如果视频无法快进或快退（例如某些直播），这些按钮仍会切换视频。媒体通知中的控件保持不变。"
     Pause When Headphones Disconnect: '当正在播放音频的蓝牙设备或有线耳机断开连接时暂停播放，而不是改用扬声器继续播放。'
     Auto-select Translated Captions: 启用后，如果视频没有与首选字幕语言匹配的原始字幕轨道，开启字幕时将优先使用自动翻译的字幕轨道。无论是否启用，翻译字幕轨道都会保留在字幕菜单中。
     Use Quick Playback Speed Bar: 在播放器控件右侧显示快速播放速度栏。如果启用了手动保存每个频道的播放速度，该栏还会显示用于保存当前频道播放速度的按钮。

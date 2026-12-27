@@ -1173,6 +1173,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Continua la riproduzione quando lo schermo è bloccato'
     Switch to Audio in Background: 'Passa ai formati audio in background'
     Ignore Headphone Controls: 'Ignora i controlli delle cuffie'
+    Seek With Headphone Controls: "Riavvolgi e avanza con i pulsanti delle cuffie"
     Pause When Headphones Disconnect: 'Metti in pausa quando le cuffie si scollegano'
     Music Visualizer: Visualizzatore musicale
     Automatically Open Chapters: Apri automaticamente i capitoli
@@ -3154,6 +3155,7 @@ Tooltips:
     Picture in Picture Buttons: "I pulsanti accanto a Riproduci e Pausa. Se non sono disponibili per un video, compaiono gli altri."
     Switch to Audio in Background: 'Riproduce i formati audio mentre l’app è in background o lo schermo è spento, risparmiando dati e batteria. Il Picture-in-Picture mantiene il video. Il video torna quando riapri l’app. Richiede di continuare la riproduzione con lo schermo bloccato.'
     Ignore Headphone Controls: 'Ignora i comandi di riproduzione, pausa e salto provenienti da dispositivi Bluetooth, cuffie con filo e tasti multimediali delle tastiere, così i tocchi accidentali sugli auricolari non interrompono la riproduzione. I controlli nell''app e nella notifica multimediale continuano a funzionare.'
+    Seek With Headphone Controls: "I pulsanti successivo e precedente di dispositivi Bluetooth, cuffie con filo e tastiere vanno avanti e indietro nel video invece di cambiare video. Se in un video non è possibile spostarsi, come in alcune dirette, continuano a cambiare video. I controlli nella notifica multimediale restano invariati."
     Pause When Headphones Disconnect: 'Mette in pausa la riproduzione quando il dispositivo Bluetooth o le cuffie con cavo che riproducono l''audio si scollegano, invece di continuare sull''altoparlante.'
     Auto-select Translated Captions: Se abilitato, quando attivi i sottotitoli viene preferita una traccia tradotta automaticamente nella lingua scelta se il video non offre una traccia originale corrispondente. Le tracce tradotte restano comunque disponibili nel menu dei sottotitoli.
     Use Quick Playback Speed Bar: Mostra una barra rapida della velocità di riproduzione tra i controlli a destra del lettore. Se è abilitato il salvataggio manuale della velocità per canale, la barra include anche il pulsante per salvare la velocità del canale corrente.

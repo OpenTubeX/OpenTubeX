@@ -20,6 +20,8 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
+import android.view.KeyEvent;
+import android.view.ViewConfiguration;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -49,6 +51,8 @@ public class AndroidMediaSessionService extends Service {
     private final Runnable releasePlaybackWakeLock = () -> {
         if (playbackWakeLock != null && playbackWakeLock.isHeld()) playbackWakeLock.release();
     };
+    private boolean headsetPressPending;
+    private final Runnable toggleAfterSinglePress = this::toggleAfterSinglePress;
     private MediaSession mediaSession;
     private JSONObject currentState;
     // When the renderer sent currentState, to advance its position on later re-applies.
@@ -79,6 +83,7 @@ public class AndroidMediaSessionService extends Service {
                 // notification buttons use this service's PendingIntents, so
                 // neither passes through here.
                 if (AndroidMediaSessionPlugin.ignoresMediaButtons()) return true;
+                if (seekWithMediaButton(mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT))) return true;
                 return super.onMediaButtonEvent(mediaButtonIntent);
             }
 
@@ -166,6 +171,55 @@ public class AndroidMediaSessionService extends Service {
             stopPlaybackService(startId);
         }
         return START_NOT_STICKY;
+    }
+
+    /**
+     * Seeks by the user's interval for the keys that would skip to another video.
+     * @return whether the key was handled. A video that can't seek, such as a
+     *     live stream, keeps previous and next.
+     */
+    private boolean seekWithMediaButton(KeyEvent event) {
+        if (event == null || event.getAction() != KeyEvent.ACTION_DOWN) return false;
+        // A press that waits for a second one must not undo a key that follows it, such as pause.
+        boolean secondPress = headsetPressPending;
+        if (event.getRepeatCount() == 0) {
+            mainHandler.removeCallbacks(toggleAfterSinglePress);
+            headsetPressPending = false;
+        }
+        if (!AndroidMediaSessionPlugin.seeksWithMediaButtons() || currentState == null) return false;
+        Set<String> actions = readActions(currentState.optJSONArray("actions"));
+        if (!actions.contains(AndroidMediaActions.SEEK_FORWARD) ||
+            !actions.contains(AndroidMediaActions.SEEK_BACKWARD)) return false;
+
+        switch (event.getKeyCode()) {
+            case KeyEvent.KEYCODE_MEDIA_NEXT -> AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.SEEK_FORWARD);
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS -> AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.SEEK_BACKWARD);
+            // Headsets with a single button skip to the next video with a double
+            // press. Android detects it, but drops it when there is no next video.
+            case KeyEvent.KEYCODE_HEADSETHOOK, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                if (event.getRepeatCount() > 0) return true;
+                if (secondPress) {
+                    AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.SEEK_FORWARD);
+                } else {
+                    headsetPressPending = true;
+                    mainHandler.postDelayed(toggleAfterSinglePress, ViewConfiguration.getDoubleTapTimeout());
+                }
+            }
+            default -> {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void toggleAfterSinglePress() {
+        headsetPressPending = false;
+        if (currentState == null || AndroidMediaSessionPlugin.ignoresMediaButtons()) return;
+        if ("playing".equals(currentState.optString("playbackState"))) {
+            AndroidMediaSessionPlugin.emitAction(AndroidMediaActions.PAUSE);
+        } else {
+            startPlaybackAction(AndroidMediaActions.PLAY);
+        }
     }
 
     private void applyState(JSONObject state) {

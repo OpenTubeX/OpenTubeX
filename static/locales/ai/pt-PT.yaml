@@ -1131,6 +1131,7 @@ Settings:
     Continue Playback When Screen Is Locked: 'Continuar a reprodução com o ecrã bloqueado'
     Switch to Audio in Background: 'Mudar para formatos de áudio em segundo plano'
     Ignore Headphone Controls: 'Ignorar controlos dos auscultadores'
+    Seek With Headphone Controls: "Recuar e avançar com os botões dos auscultadores"
     Pause When Headphones Disconnect: 'Pausar quando os auscultadores forem desligados'
     Music Visualizer: Visualizador de música
     Automatically Open Chapters: Abrir capítulos automaticamente
@@ -3154,6 +3155,7 @@ Tooltips:
     Picture in Picture Buttons: "Os botões ao lado de Reproduzir e Pausar. Se não estiverem disponíveis para um vídeo, aparecem os outros."
     Switch to Audio in Background: 'Reproduz formatos de áudio enquanto a aplicação está em segundo plano ou o ecrã está desligado, o que poupa dados e bateria. A imagem na imagem mantém o vídeo. O vídeo volta quando abre novamente a aplicação. Requer que a reprodução continue com o ecrã bloqueado.'
     Ignore Headphone Controls: 'Ignora os comandos de reproduzir, pausar e saltar de dispositivos Bluetooth, auscultadores com fios e teclas multimédia de teclados, para que toques acidentais nos auriculares não interrompam a reprodução. Os controlos na aplicação e na notificação multimédia continuam a funcionar.'
+    Seek With Headphone Controls: "Os botões seguinte e anterior de dispositivos Bluetooth, auscultadores com fios e teclados avançam e recuam no vídeo em vez de mudar de vídeo. Se não for possível avançar ou recuar num vídeo, como em algumas transmissões em direto, continuam a mudar de vídeo. Os controlos na notificação multimédia mantêm-se iguais."
     Pause When Headphones Disconnect: 'Pausa a reprodução quando o dispositivo Bluetooth ou os auscultadores com fios que reproduzem o áudio são desligados, em vez de continuar no altifalante.'
     Auto-select Translated Captions: Quando esta opção está ativada e o vídeo não fornece uma faixa original no idioma de legendas preferido, ao ativar as legendas é dada preferência a uma faixa traduzida automaticamente para esse idioma. As faixas traduzidas continuam disponíveis no menu de legendas em qualquer caso.
     Use Quick Playback Speed Bar: Mostra uma barra de acesso rápido à velocidade de reprodução nos controlos do lado direito do reprodutor. Se a gravação manual da velocidade por canal estiver ativada, a barra também inclui o botão para guardar a velocidade do canal atual.

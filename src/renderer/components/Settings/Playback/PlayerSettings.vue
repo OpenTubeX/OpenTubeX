@@ -122,6 +122,13 @@
           :icon="['fas', 'ban']"
         />
         <FtSettingSwitchRow
+          v-if="IS_CAPACITOR && !IS_IOS && !ignoreHeadphoneControls"
+          setting="seekWithHeadphoneControls"
+          :title="t('Settings.Player Settings.Seek With Headphone Controls')"
+          :tooltip="t('Tooltips.Player Settings.Seek With Headphone Controls')"
+          :icon="['fas', 'forward-fast']"
+        />
+        <FtSettingSwitchRow
           v-if="IS_CAPACITOR"
           setting="pauseWhenHeadphonesDisconnect"
           :title="t('Settings.Player Settings.Pause When Headphones Disconnect')"
@@ -1146,6 +1153,8 @@ const enterFullscreenOnDisplayRotate = computed(() => store.getters.getEnterFull
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const continuePlaybackWhenScreenIsLocked = computed(() => store.getters.getContinuePlaybackWhenScreenIsLocked)
+
+const ignoreHeadphoneControls = computed(() => store.getters.getIgnoreHeadphoneControls)
 
 /** @type {import('vue').ComputedRef<string>} */
 const externalPlayer = computed(() => store.getters.getExternalPlayer)
