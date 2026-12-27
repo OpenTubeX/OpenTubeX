@@ -2964,6 +2964,7 @@ Context Menu:
   Opened in a Background Tab: "Отворено у позадинској картици"
   Open in a Background Tab: "Отвори у картици у позадини"
   Select Tab: Изабери картицу
+  Select Tabs: Изабери картице
   Close Tabs Before: Затвори претходне картице
   Close Tabs After: Затвори следеће картице
   Close Other Tabs: Затвори остале картице
@@ -3091,8 +3092,6 @@ Tab Organizer:
   Load: Учитај
   Unload: Уклони из меморије
   Reload: Поново учитај
-  Reopen: Поново отвори
-  Incognito: Приватно
   Unload All: Уклони све из меморије
   Close All: Затвори све
   Ungroup: Разгрупиши

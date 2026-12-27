@@ -3194,6 +3194,7 @@ Context Menu:
   Opened in a Background Tab: In ’n agtergrondoortjie oopgemaak
   Open in a Background Tab: Maak oop in ’n agtergrondoortjie
   Select Tab: Kies oortjie
+  Select Tabs: Kies oortjies
   Close Tabs Before: Sluit oortjies voor
   Close Tabs After: Sluit oortjies na
   Close Other Tabs: Sluit ander oortjies
@@ -3321,8 +3322,6 @@ Tab Organizer:
   Load: Laai
   Unload: Ontlaai
   Reload: Herlaai
-  Reopen: Heropen
-  Incognito: Incognito
   Unload All: Ontlaai alles
   Close All: Sluit alles
   Ungroup: Ontgroepeer

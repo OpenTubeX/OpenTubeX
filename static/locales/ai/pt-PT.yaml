@@ -2887,6 +2887,7 @@ Context Menu:
   Opened in a Background Tab: "Aberto num separador em segundo plano"
   Open in a Background Tab: "Abrir num separador em segundo plano"
   Select Tab: Selecionar separador
+  Select Tabs: Selecionar separadores
   Close Tabs Before: Fechar separadores anteriores
   Close Tabs After: Fechar separadores seguintes
   Close Other Tabs: Fechar outros separadores
@@ -3014,8 +3015,6 @@ Tab Organizer:
   Load: Carregar
   Unload: Libertar
   Reload: Recarregar
-  Reopen: Reabrir
-  Incognito: Anónimo
   Unload All: Descarregar todos
   Close All: Fechar todos
   Ungroup: Desagrupar

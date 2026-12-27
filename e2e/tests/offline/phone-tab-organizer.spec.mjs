@@ -83,11 +83,11 @@ test('phone organizer clamps its grid after column and viewport changes', async 
   await enablePhoneTabSwitcher(page)
   await page.locator('.capacitorPhoneTabSwitcherButton').click()
   const panel = page.locator('#capacitor-phone-open-tabs-panel')
-  // Opening reveals the active card above the floating bottom actions, which overlap the list.
+  // Opening reveals the whole active card.
   await expect.poll(() => page.locator('.capacitorPhoneTabDialog').evaluate(dialog => {
     const card = dialog.querySelector('.capacitorPhoneTabRow.active').getBoundingClientRect()
-    const actions = dialog.querySelector('.capacitorPhoneTabBottomActions').getBoundingClientRect()
-    return card.bottom <= actions.top
+    const viewport = dialog.querySelector('.capacitorPhoneTabList').getBoundingClientRect()
+    return card.top >= viewport.top && card.bottom <= viewport.bottom
   })).toBe(true)
   await panel.evaluate(element => { element.scrollTop = element.scrollHeight })
   await expect.poll(async () => (await phoneTabScrollState(page, '.capacitorPhoneOpenTabs')).scrollTop)
@@ -709,7 +709,7 @@ test('mobile tab selection uses checkboxes and cancels without activating', { ta
   await expect(cards.first().getByRole('checkbox')).toBeChecked()
   await expect(target).toBeFocused()
   await expect(cards.getByRole('checkbox')).toHaveCount(6)
-  await expect(page.locator('.capacitorPhoneTabFab')).toBeHidden()
+  await expect(page.locator('.capacitorPhoneNewTab')).toBeHidden()
   await cards.nth(1).getByRole('checkbox').check()
   await expect(page.getByRole('button', { name: 'Close 2 Tabs', exact: true })).toBeVisible()
   await cards.nth(2).locator('.capacitorPhoneTabTarget').click()
@@ -720,7 +720,7 @@ test('mobile tab selection uses checkboxes and cancels without activating', { ta
   await panel.evaluate(element => { element.scrollTop = element.scrollHeight })
   await page.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(cards.getByRole('checkbox')).toHaveCount(0)
-  await expect(page.locator('.capacitorPhoneTabFab')).toBeVisible()
+  await expect(page.locator('.capacitorPhoneNewTab')).toBeVisible()
   // The cancel button disappears, so focus must stay in the dialog for keyboard use.
   await expect(page.locator('.capacitorPhoneTabTarget[aria-selected="true"]')).toBeFocused()
   await expect.poll(async () => {
@@ -759,4 +759,53 @@ test('mobile close submenu keeps Back focused when every action is disabled', as
   await page.keyboard.press('Escape')
   await expect(page.locator('.capacitorTabActions')).toBeHidden()
   await expect(page.locator('.capacitorPhoneTabDialog')).toBeVisible()
+})
+
+test('phone organizer menu opens selection and closed tabs, and Escape closes one layer at a time', async ({ app, page }) => {
+  await setWindowSize(app, page, { width: 375, height: 760 })
+  await page.evaluate(async () => {
+    for (const route of ['/history', '/userplaylists']) {
+      await window.$store.dispatch('createTab', { route, makeActive: false, lazyLoad: true })
+    }
+  })
+  await enablePhoneTabSwitcher(page)
+  await page.locator('.capacitorPhoneTabSwitcherButton').click()
+  const organizer = page.locator('.capacitorPhoneTabDialog')
+  const cards = organizer.locator('.capacitorPhoneTabRow')
+  const more = organizer.getByRole('button', { name: 'More', exact: true })
+  const menu = organizer.getByRole('menu', { name: 'More', exact: true })
+  const choose = async name => {
+    await more.click()
+    await menu.getByRole('menuitem', { name, exact: true }).click()
+    await expect(menu).toHaveCount(0)
+  }
+
+  // Escape leaves only the menu, then only the search.
+  await more.click()
+  await expect(menu).toBeFocused()
+  await expect(menu.getByRole('menuitem', { name: 'Recently Closed', exact: true })).toBeDisabled()
+  await page.keyboard.press('ArrowDown')
+  await expect(menu.getByRole('menuitem', { name: 'New Incognito Tab', exact: true })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await expect(more).toBeFocused()
+  await organizer.getByRole('searchbox').fill('no tab matches this')
+  await expect(cards).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(cards).toHaveCount(3)
+
+  await choose('Select Tabs')
+  await expect(cards.getByRole('checkbox')).toHaveCount(3)
+  await expect(cards.getByRole('checkbox', { checked: true })).toHaveCount(0)
+  await organizer.getByRole('button', { name: 'Cancel', exact: true }).click()
+
+  await page.evaluate(() => {
+    const store = window.$store
+    return store.dispatch('closeTab', store.getters.getTabs.at(-1).id)
+  })
+  await expect(cards).toHaveCount(2)
+  await choose('Recently Closed')
+  await expect(organizer.locator('.capacitorPhoneTabHistoryEntry')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(cards).toHaveCount(2)
 })

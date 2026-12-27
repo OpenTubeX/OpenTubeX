@@ -2908,6 +2908,7 @@ Context Menu:
   Opened in a Background Tab: "Отворено във фонов раздел"
   Open in a Background Tab: "Отваряне в раздел на заден план"
   Select Tab: Избиране на раздел
+  Select Tabs: Избиране на раздели
   Close Tabs Before: Затваряне на предишните раздели
   Close Tabs After: Затваряне на следващите раздели
   Close Other Tabs: Затваряне на другите раздели
@@ -3035,8 +3036,6 @@ Tab Organizer:
   Load: Зареждане
   Unload: Освобождаване
   Reload: Обнови
-  Reopen: Повторно отваряне
-  Incognito: Инкогнито
   Unload All: Освобождаване на всички
   Close All: Затваряне на всички
   Ungroup: Премахване от групата

@@ -2891,6 +2891,7 @@ Context Menu:
   Opened in a Background Tab: "Відкрито у фоновій вкладці"
   Open in a Background Tab: "Відкрити у фоновій вкладці"
   Select Tab: Вибрати вкладку
+  Select Tabs: Вибрати вкладки
   Close Tabs Before: Закрити попередні вкладки
   Close Tabs After: Закрити наступні вкладки
   Close Other Tabs: Закрити інші вкладки
@@ -3018,8 +3019,6 @@ Tab Organizer:
   Load: Завантажити
   Unload: Вивантажити
   Reload: Оновити
-  Reopen: Відкрити знову
-  Incognito: Інкогніто
   Unload All: Вивантажити все
   Close All: Закрити все
   Ungroup: Розгрупувати

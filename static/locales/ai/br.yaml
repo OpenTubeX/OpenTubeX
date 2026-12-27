@@ -2899,6 +2899,7 @@ Context Menu:
   Opened in a Background Tab: "Digoret en un ivinell en drekleur"
   Open in a Background Tab: "Digeriñ en un ivinell en drekleur"
   Select Tab: Diuzañ an ivinell
+  Select Tabs: Diuzañ ivinelloù
   Close Tabs Before: Serriñ an ivinelloù a-raok
   Close Tabs After: Serriñ an ivinelloù war-lerc’h
   Close Other Tabs: Serriñ an ivinelloù all
@@ -3026,8 +3027,6 @@ Tab Organizer:
   Load: "Kargañ"
   Unload: "Diskargañ"
   Reload: Adkargañ
-  Reopen: Addigeriñ
-  Incognito: Kuzh
   Unload All: "Diskargañ pep tra"
   Close All: "Serriñ pep tra"
   Ungroup: "Tennañ diouzh ar strollad"

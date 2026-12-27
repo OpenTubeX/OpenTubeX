@@ -3361,6 +3361,7 @@ Context Menu:
   Opened in a Background Tab: "Odprto v zavihku v ozadju"
   Open in a Background Tab: "Odpri v zavihku v ozadju"
   Select Tab: Izberi zavihek
+  Select Tabs: Izberi zavihke
   Close Tabs Before: Zapri prejšnje zavihke
   Close Tabs After: Zapri naslednje zavihke
   Close Other Tabs: Zapri druge zavihke
@@ -3488,8 +3489,6 @@ Tab Organizer:
   Load: Naloži
   Unload: Razbremeni
   Reload: Znova naloži
-  Reopen: Znova odpri
-  Incognito: Zasebno
   Unload All: Razbremeni vse
   Close All: Zapri vse
   Ungroup: Odstrani iz skupine

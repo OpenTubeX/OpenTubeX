@@ -2885,6 +2885,7 @@ Context Menu:
   Opened in a Background Tab: "تم الفتح في علامة تبويب في الخلفية"
   Open in a Background Tab: "فتح في علامة تبويب في الخلفية"
   Select Tab: تحديد علامة التبويب
+  Select Tabs: تحديد علامات التبويب
   Close Tabs Before: إغلاق علامات التبويب السابقة
   Close Tabs After: إغلاق علامات التبويب التالية
   Close Other Tabs: إغلاق علامات التبويب الأخرى
@@ -3012,8 +3013,6 @@ Tab Organizer:
   Load: تحميل
   Unload: تفريغ
   Reload: إعادة تحميل
-  Reopen: إعادة فتح
-  Incognito: تخفٍ
   Unload All: تفريغ الكل
   Close All: إغلاق الكل
   Ungroup: فك التجميع

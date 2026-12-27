@@ -1,5 +1,5 @@
-/* The organizer's floating bottom bar, shared by its default and selection
-   actions: a pill with the secondary actions beside the primary one. */
+/* The organizer's floating bottom bar for the selected tabs: a pill with the
+   secondary actions beside the primary one. */
 .phoneTabActionBar {
   position: absolute;
   inset-block-end: max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));

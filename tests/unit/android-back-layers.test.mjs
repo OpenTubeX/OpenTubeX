@@ -108,7 +108,8 @@ test('Back targets a focused popup inside a prompt before the prompt itself', as
 for (const focusedInsideOverview of [false, true]) {
   test(`Android Back prioritizes the tab overview and preserves ${focusedInsideOverview ? 'nested action focus' : 'background search'}`, async () => {
     const focused = {}
-    const overview = { contains: element => focusedInsideOverview && element === focused }
+    let menu = null
+    const overview = { contains: element => focusedInsideOverview && element === focused, querySelector: () => menu }
     const search = { contains: element => !focusedInsideOverview && element === focused }
     const { getAndroidBackTarget } = await useAndroidBack({
       HTMLElement: Object,
@@ -119,6 +120,8 @@ for (const focusedInsideOverview of [false, true]) {
       },
     }, { settingsWindowOpen: ref(false) })
     assert.equal(getAndroidBackTarget(), focusedInsideOverview ? focused : overview)
+    menu = {}
+    assert.equal(getAndroidBackTarget(), focusedInsideOverview ? focused : menu, 'the open menu closes even without the focus')
   })
 }
 

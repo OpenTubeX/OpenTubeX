@@ -517,8 +517,6 @@ public class MobileTabSelectionTest {
                     " = document.querySelector('" + viewport + "').scroll" + dimension);
                 await(view, "document.querySelector('" + viewport + "').scroll" + axis + " > 20");
                 if (closeMode.equals("search")) {
-                    evaluate(view, "[...document.querySelectorAll('.capacitorPhoneTabHeader button')].find(button => button.title === document.querySelector('#app').__vue_app__.config.globalProperties.$t('Tab Organizer.Search Label')).click()");
-                    await(view, "!!document.querySelector('.capacitorPhoneTabSearch input')");
                     evaluate(view, """
                         (() => {
                             const input = document.querySelector('.capacitorPhoneTabSearch input');
@@ -569,7 +567,11 @@ public class MobileTabSelectionTest {
                     """, viewport, content, scrollbar, axis,
                         dimension.toLowerCase(), dimension));
                 if (layout.equals("phone")) {
-                    evaluate(view, "[...document.querySelectorAll('.capacitorPhoneTabHeader button')].find(button => button.title === document.querySelector('#app').__vue_app__.config.globalProperties.$t('Close')).click()");
+                    if (closeMode.equals("search")) {
+                        scenario.onActivity(activity -> activity.getOnBackPressedDispatcher().onBackPressed());
+                        await(view, "document.querySelector('.capacitorPhoneTabSearch input').value === '' && document.querySelectorAll('" + row + "').length > 0");
+                    }
+                    scenario.onActivity(activity -> activity.getOnBackPressedDispatcher().onBackPressed());
                     await(view, "!document.querySelector('.capacitorPhoneTabDialog')");
                 }
                 if (closeMode.equals("search")) {
@@ -677,7 +679,7 @@ public class MobileTabSelectionTest {
             } catch (AssertionError error) {
                 throw new AssertionError(error.getMessage() + " Tab switcher events: " + evaluate(view, "tabSwitcherEvents"), error);
             }
-            evaluate(view, "document.querySelector('.capacitorPhoneTabFab').click()");
+            evaluate(view, "document.querySelector('.capacitorPhoneNewTab').click()");
             await(view, STORE + ".getters.getTabs.length === JSON.parse(" + previousTabs + ").length + 1");
         }
     }

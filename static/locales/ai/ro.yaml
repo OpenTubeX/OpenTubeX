@@ -2892,6 +2892,7 @@ Context Menu:
   Opened in a Background Tab: "Deschis într-o filă în fundal"
   Open in a Background Tab: "Deschide într-o filă în fundal"
   Select Tab: Selectează fila
+  Select Tabs: Selectează file
   Close Tabs Before: Închide filele anterioare
   Close Tabs After: Închide filele următoare
   Close Other Tabs: Închide celelalte file
@@ -3019,8 +3020,6 @@ Tab Organizer:
   Load: Încarcă
   Unload: Eliberează
   Reload: Reîncarcă
-  Reopen: Redeschide
-  Incognito: Incognito
   Unload All: Descarcă totul din memorie
   Close All: Închide tot
   Ungroup: Degrupează

@@ -63,6 +63,7 @@ async function fixture({ reducedMotion = false, close = null, pinned = false } =
       selecting: ref(false),
       selectedTabIds: new Set(),
       actionTab: ref(null),
+      unpinnedTabIds: ref([]),
       closeTab: async id => { closed.push(id); if (close) await close(id) },
       openTabActions(tabId) { actions.push(tabId) },
       closeTabActions() {},

@@ -3289,6 +3289,7 @@ Context Menu:
   Opened in a Background Tab: "Atverta foninėje kortelėje"
   Open in a Background Tab: "Atverti kortelėje fone"
   Select Tab: Pasirinkti kortelę
+  Select Tabs: Pasirinkti korteles
   Close Tabs Before: Uždaryti ankstesnes korteles
   Close Tabs After: Uždaryti paskesnes korteles
   Close Other Tabs: Uždaryti kitas korteles
@@ -3416,8 +3417,6 @@ Tab Organizer:
   Load: Įkelti
   Unload: Iškelti
   Reload: Įkelti iš naujo
-  Reopen: Vėl atverti
-  Incognito: Inkognito
   Unload All: Iškelti visas
   Close All: Uždaryti visas
   Ungroup: Išgrupuoti

@@ -2887,6 +2887,7 @@ Context Menu:
   Opened in a Background Tab: "Aperto in una scheda in secondo piano"
   Open in a Background Tab: "Apri in una scheda in secondo piano"
   Select Tab: Seleziona scheda
+  Select Tabs: Seleziona schede
   Close Tabs Before: Chiudi schede precedenti
   Close Tabs After: Chiudi schede successive
   Close Other Tabs: Chiudi altre schede
@@ -3014,8 +3015,6 @@ Tab Organizer:
   Load: Carica
   Unload: Libera
   Reload: Ricarica
-  Reopen: Riapri
-  Incognito: Incognito
   Unload All: Scarica tutto dalla memoria
   Close All: Chiudi tutto
   Ungroup: Rimuovi dal gruppo

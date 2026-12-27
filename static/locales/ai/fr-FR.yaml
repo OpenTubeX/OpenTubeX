@@ -2859,6 +2859,7 @@ Context Menu:
   Opened in a Background Tab: "Ouvert dans un onglet en arrière-plan"
   Open in a Background Tab: "Ouvrir dans un onglet en arrière-plan"
   Select Tab: Sélectionner l’onglet
+  Select Tabs: Sélectionner des onglets
   Close Tabs Before: Fermer les onglets précédents
   Close Tabs After: Fermer les onglets suivants
   Close Other Tabs: Fermer les autres onglets
@@ -2986,8 +2987,6 @@ Tab Organizer:
   Load: Charger
   Unload: Décharger
   Reload: Recharger
-  Reopen: Rouvrir
-  Incognito: Furtif
   Unload All: Tout décharger
   Close All: Tout fermer
   Ungroup: Retirer du groupe

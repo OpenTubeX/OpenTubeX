@@ -2887,6 +2887,7 @@ Context Menu:
   Opened in a Background Tab: "Megnyitva egy háttérben lévő lapon"
   Open in a Background Tab: "Megnyitás háttérlapon"
   Select Tab: Lap kijelölése
+  Select Tabs: Lapok kijelölése
   Close Tabs Before: Előző lapok bezárása
   Close Tabs After: Következő lapok bezárása
   Close Other Tabs: Többi lap bezárása
@@ -3014,8 +3015,6 @@ Tab Organizer:
   Load: Betöltés
   Unload: Kiürítés
   Reload: Újratöltés
-  Reopen: Újranyitás
-  Incognito: Inkognitó
   Unload All: Összes kiürítése
   Close All: Összes bezárása
   Ungroup: Eltávolítás a csoportból

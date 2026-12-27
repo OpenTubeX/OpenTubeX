@@ -2888,6 +2888,7 @@ Context Menu:
   Opened in a Background Tab: "Arka plan sekmesinde açıldı"
   Open in a Background Tab: "Arka plan sekmesinde aç"
   Select Tab: Sekmeyi Seç
+  Select Tabs: Sekmeleri Seç
   Close Tabs Before: Önceki Sekmeleri Kapat
   Close Tabs After: Sonraki Sekmeleri Kapat
   Close Other Tabs: Diğer Sekmeleri Kapat
@@ -3015,8 +3016,6 @@ Tab Organizer:
   Load: Yükle
   Unload: Bellekten Kaldır
   Reload: Yeniden Yükle
-  Reopen: Yeniden Aç
-  Incognito: Gizli
   Unload All: Tümünü Bellekten Kaldır
   Close All: Tümünü Kapat
   Ungroup: Gruptan Çıkar

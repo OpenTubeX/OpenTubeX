@@ -3059,6 +3059,7 @@ Context Menu:
   Opened in a Background Tab: پس منظر کے ٹیب میں کھولا گیا
   Open in a Background Tab: پس منظر کے ٹیب میں کھولیں
   Select Tab: ٹیب منتخب کریں
+  Select Tabs: ٹیبز منتخب کریں
   Close Tabs Before: پہلے والے ٹیبز بند کریں
   Close Tabs After: بعد والے ٹیبز بند کریں
   Close Other Tabs: دوسرے ٹیبز بند کریں
@@ -3186,8 +3187,6 @@ Tab Organizer:
   Load: لوڈ کریں
   Unload: ان لوڈ کریں
   Reload: دوبارہ لوڈ کریں
-  Reopen: دوبارہ کھولیں
-  Incognito: پوشیدگی
   Unload All: سب ان لوڈ کریں
   Close All: سب بند کریں
   Ungroup: گروپ ختم کریں

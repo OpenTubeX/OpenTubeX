@@ -2951,6 +2951,7 @@ Context Menu:
   Opened in a Background Tab: "Geopend in een tabblad op de achtergrond"
   Open in a Background Tab: "Openen in een tabblad op de achtergrond"
   Select Tab: Tabblad selecteren
+  Select Tabs: Tabbladen selecteren
   Close Tabs Before: Voorgaande tabbladen sluiten
   Close Tabs After: Volgende tabbladen sluiten
   Close Other Tabs: Andere tabbladen sluiten
@@ -3078,8 +3079,6 @@ Tab Organizer:
   Load: Laden
   Unload: Vrijgeven
   Reload: Herladen
-  Reopen: Heropenen
-  Incognito: Incognito
   Unload All: Alles uit geheugen verwijderen
   Close All: Alles sluiten
   Ungroup: Uit groep halen

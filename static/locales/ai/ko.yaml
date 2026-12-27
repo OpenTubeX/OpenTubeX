@@ -3254,6 +3254,7 @@ Context Menu:
   Opened in a Background Tab: "백그라운드 탭에서 열었습니다"
   Open in a Background Tab: "백그라운드 탭에서 열기"
   Select Tab: 탭 선택
+  Select Tabs: 여러 탭 선택
   Close Tabs Before: 이전 탭 닫기
   Close Tabs After: 이후 탭 닫기
   Close Other Tabs: 다른 탭 닫기
@@ -3381,8 +3382,6 @@ Tab Organizer:
   Load: 불러오기
   Unload: 언로드
   Reload: 새로고침
-  Reopen: 다시 열기
-  Incognito: 시크릿
   Unload All: 모두 언로드
   Close All: 모두 닫기
   Ungroup: 그룹 해제

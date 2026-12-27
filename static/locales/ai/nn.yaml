@@ -3176,6 +3176,7 @@ Context Menu:
   Opened in a Background Tab: "Opna i ei bakgrunnsfane"
   Open in a Background Tab: "Opne i ei fane i bakgrunnen"
   Select Tab: Vel fane
+  Select Tabs: Vel faner
   Close Tabs Before: Lukk føregåande faner
   Close Tabs After: Lukk etterfølgjande faner
   Close Other Tabs: Lukk andre faner
@@ -3303,8 +3304,6 @@ Tab Organizer:
   Load: Last inn
   Unload: Last ut
   Reload: Last på nytt
-  Reopen: Opna att
-  Incognito: Inkognito
   Unload All: Last ut alle
   Close All: Lukk alle
   Ungroup: Løys opp gruppa
