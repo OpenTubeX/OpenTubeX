@@ -1013,6 +1013,17 @@ const props = defineProps({
     type: Object,
     default: null
   },
+  /** Audio tracks that the source lacks, for which the page changes the source when the user picks one */
+  webAudioTracks: {
+    /** @type {import('vue').PropType<{ label: string, language: string | null }[]>} */
+    type: Array,
+    default: () => []
+  },
+  /** The label of the picked one of these while its source loads */
+  pendingWebAudioLabel: {
+    type: String,
+    default: null
+  },
   streamRecoveryNotice: {
     type: String,
     default: null

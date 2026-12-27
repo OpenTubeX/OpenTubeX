@@ -1,7 +1,10 @@
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { applySource, isSourceUsable } from '../../helpers/player/playbackSource'
 import { mapLocalLegacyFormat } from '../../helpers/api/local'
-import { MANIFEST_TYPE_HLS } from '../../helpers/player/utils'
+import { getAudioFormatLoudness } from '../../helpers/player/loudnessNormalization'
+import { getWebOnlyAudioTracks } from '../../helpers/player/sabrAudioTracks'
+import { MANIFEST_TYPE_DASH, MANIFEST_TYPE_HLS } from '../../helpers/player/utils'
+import { showToast } from '../../helpers/utils'
 import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
 
 /** Which playback engine and stream formats a video can use, and switching between them. */
@@ -77,6 +80,13 @@ export const playbackEngineComputed = {
   /** visionOS's streams have no legacy formats, so the WEB ones load when they are needed */
   webLegacyFormatsLoadable: function () {
     return this.loadWebLegacyFormats !== null && this.activePlaybackEngine === 'built-in' && !this.localFilePlayback
+  },
+  /** The audio tracks to offer besides those of the playing visionOS streams */
+  webAudioTracks: function () {
+    return this.webAudio !== null && this.activePlaybackEngine === 'built-in' && !this.localFilePlayback &&
+      this.manifestMimeType === MANIFEST_TYPE_DASH && this.activeFormat !== 'legacy'
+      ? this.webAudio.tracks
+      : []
   },
   audioFormatAvailable: function () {
     if (this.manifestSrc === null) {
@@ -183,6 +193,52 @@ export const playbackEngineMethods = {
   retryWithOtherPlaybackEngine: function () {
     this.customErrorIcon = null
     return this.handlePlaybackEngineChange(this.otherPlaybackEngine)
+  },
+
+  /**
+   * Replaces the visionOS streams with the WEB client's, which have the picked
+   * audio track. The current streams keep playing until those have loaded.
+   * @param {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack} track
+   */
+  playWebAudioTrack: async function (track) {
+    this.pendingWebAudioTrack = track
+    // Vue wraps the track, so compare with what the page keeps
+    const pending = this.pendingWebAudioTrack
+    const { webAudio, videoId } = this
+    const load = this.captureLoad({ engine: true, format: true })
+    const isPending = () => load.isCurrent() && this.pendingWebAudioTrack === pending && this.webAudioTracks.length > 0
+    try {
+      const { info, poToken, mintPoToken, clientInfo } = await webAudio.load()
+      if (!isPending()) return
+
+      const { storyboards, streaming_data: { expires, adaptive_formats: formats }, player_config: playerConfig } = info
+      // They can come from a newer response than the one that offered the track
+      if (!getWebOnlyAudioTracks(formats, []).some(({ label }) => label === track.label)) {
+        throw new Error(`YouTube no longer offers ${track.label}`)
+      }
+
+      const manifestSrc = this.createLocalSabrManifest(info, { poToken, mintPoToken }, clientInfo,
+        storyboards?.type === 'PlayerStoryboardSpec' ? this.chooseLocalStoryboard(storyboards) : undefined)
+
+      this.pickedAudioTracks.set(videoId, track)
+      // Reloads, and returning to this Short, start with these streams
+      this.webStreamsVideoIds.add(videoId)
+      this.shortsPlaybackCache.delete(this.getShortsExtractionKey(videoId, 'local'))
+      this.audioFormatLoudnessDb = getAudioFormatLoudness(formats, playerConfig.audio_config.enable_per_format_loudness)
+      applySource(this, { manifestSrc, manifestMimeType: MANIFEST_TYPE_SABR, streamingDataExpiryDate: expires })
+      this.$refs.player?.prepareRecoverySourceSwitch()
+      this.playbackSourceKey++
+    } catch (error) {
+      console.error('Could not load the WEB streams of %s for another audio track', videoId, error)
+      if (isPending()) {
+        showToast({
+          message: this.t('Change Format.Audio formats are not available for this video'),
+          icon: ['fas', 'circle-exclamation'],
+        })
+      }
+    } finally {
+      if (this.pendingWebAudioTrack === pending) this.pendingWebAudioTrack = null
+    }
   },
 
   /**

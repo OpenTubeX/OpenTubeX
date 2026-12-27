@@ -1,4 +1,4 @@
-import { onActivated } from 'vue'
+import { onActivated, watch } from 'vue'
 import store from '../../../store/index'
 import { getSavedChannelPreference } from '../../../helpers/channel-preferences'
 import { getReadableLanguagesFromSettings } from '../../../helpers/original-text'
@@ -11,7 +11,7 @@ import { deduplicateAudioTracks } from '../../../helpers/player/utils'
  *   hasMultipleAudioTracks: import('vue').Ref<boolean>,
  * }} options
  */
-export function useAudioTracks({ props, emit, getPlayer, hasLoaded, shortsNavigationSuspended, hasMultipleAudioTracks }) {
+export function useAudioTracks({ props, emit, events, getPlayer, hasLoaded, shortsNavigationSuspended, hasMultipleAudioTracks }) {
   /** @returns {string | null} the language saved for this video's channel, or `ORIGINAL_AUDIO` */
   function getChannelAudioLanguage() {
     const value = getSavedChannelPreference(store, props.channelId, 'audioTrack')
@@ -50,6 +50,16 @@ export function useAudioTracks({ props, emit, getPlayer, hasLoaded, shortsNaviga
     return [...preferences, { role: 'main' }]
   }
 
+  /**
+   * The label of the track to play after a source switch: the picked track's, which the
+   * previous source can have lacked, or else the one of the track that played.
+   * @param {string | undefined} previousLabel
+   */
+  function getLabelAfterSourceSwitch(previousLabel) {
+    const pickedLabel = props.pickedAudioTrack?.label
+    return pickedLabel && getPlayer().getVariantTracks().some(({ label }) => label === pickedLabel) ? pickedLabel : previousLabel
+  }
+
   /** Automatic quality keeps the audio it started with, so switch it when another track should play. */
   function selectAudioTrack() {
     if (!hasMultipleAudioTracks.value) return
@@ -78,7 +88,11 @@ export function useAudioTracks({ props, emit, getPlayer, hasLoaded, shortsNaviga
     if (hasLoaded.value) emitAudioTrack()
   })
 
-  /** @param {shaka.extern.AudioTrack} track */
+  watch(() => [props.webAudioTracks, props.pendingWebAudioLabel], () => {
+    events.dispatchEvent(new CustomEvent('webAudioTracksChanged'))
+  })
+
+  /** @param {{ label: string | null, language: string }} track */
   function handleAudioTrackPicked({ label, language }) {
     emit('audio-track-user-set', {
       label: label || null,
@@ -89,6 +103,7 @@ export function useAudioTracks({ props, emit, getPlayer, hasLoaded, shortsNaviga
   return {
     chooseAudioVariants,
     getPreferredAudio,
+    getLabelAfterSourceSwitch,
     selectAudioTrack,
     handleAudioTrackChanged,
     handleAudioTrackPicked,

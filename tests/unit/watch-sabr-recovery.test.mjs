@@ -33,6 +33,9 @@ function createView({ format = 'dash', legacyFormats = [], engineFallback = fals
     legacyFormats,
     errorMessage: '',
     playbackRecovery: createPlaybackRecovery(),
+    webStreamsVideoIds: new Set(),
+    shortsPlaybackCache: new Map(),
+    getShortsExtractionKey: id => id,
     reloads: [],
     t: key => key,
     getTimestamp: () => 0,
@@ -86,6 +89,22 @@ test('an unattested SABR session without other streams keeps playing what YouTub
   assert.equal(view.activeFormat, 'dash')
   assert.equal(view.errorMessage, '')
 })
+
+for (const format of ['dash', 'audio']) {
+  test(`SABR streams that only play for an audio track in the ${format} format give way to the visionOS ones once`, async () => {
+    const view = createView({ format, legacyFormats: [{ itag: 18 }], engineFallback: true })
+    view.webStreamsVideoIds.add(view.videoId)
+    await view.onSabrAttestationFailed({})
+    assert.equal(view.reloads.length, 1)
+    assert.equal(view.webStreamsVideoIds.size, 0, 'The reload must request the visionOS streams')
+    assert.equal(view.activeFormat, format)
+    assert.equal(view.activePlaybackEngine, 'built-in')
+
+    // YouTube may refuse visionOS by then, so the reload can end up with SABR again
+    await view.onSabrAttestationFailed({})
+    assert.equal(view.reloads.length, 1)
+  })
+}
 
 test('withheld SABR audio without another engine reports the terminal error', async () => {
   const view = createView({ format: 'audio' })

@@ -603,6 +603,12 @@
   -webkit-line-clamp: 2;
 }
 
+/* "English original (Stable Volume)" and "(Voice Boost)" only differ at their end. */
+:deep(.audio-tracks.ft-menu-grid > button > span) {
+  line-clamp: 3;
+  -webkit-line-clamp: 3;
+}
+
 /* Bitrate labels can need more room than the other menu options, so each tile grows to fit its label. */
 :deep(.shaka-sub-menu.ft-menu-grid > button.explicit-resolution) {
   flex-wrap: nowrap;

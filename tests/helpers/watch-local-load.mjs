@@ -77,10 +77,12 @@ export async function loadLocalVideo(info, options = {}) {
     console: { error: error => errors.push(String(error)) },
   })
   const {
-    extractChaptersFromDescription, finishVideoInfoLoad, getMissingFormatsMessage, handleVideoInfoError,
+    chooseLocalStoryboard, extractChaptersFromDescription, finishVideoInfoLoad, getMissingFormatsMessage, handleVideoInfoError,
     isYtDlpPlaying, resolveVrProjection, showMissingFormatsErrorWithoutStreams,
   } = methods
   const watch = Object.assign(options.watch ?? {}, {
+    chooseLocalStoryboard,
+    webStreamsVideoIds: new Set(),
     finishVideoInfoLoad,
     getMissingFormatsMessage,
     handleVideoInfoError,

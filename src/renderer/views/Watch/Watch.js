@@ -491,6 +491,8 @@ export default defineComponent({
       currentVideoQuality: null,
       /** @type {Map<string, import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} the user's choices, by video ID */
       pickedAudioTracks: new Map(),
+      /** The videos that play the WEB client's streams for an audio track that visionOS lacks */
+      webStreamsVideoIds: markRaw(new Set()),
 
       // Local, non-persistent toggle for temporarily disabling SponsorBlock auto-skipping
       sponsorBlockAutoSkipTemporarilyDisabled: false,
@@ -1818,6 +1820,7 @@ export default defineComponent({
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
+              useWebStreams: this.webStreamsVideoIds.has(videoId),
               // As in getVideoInformationLocal, but the previous video's engine
               // fallback is only reset once its player is gone. Until then, a
               // different video uses the engine setting without that fallback.
@@ -1883,6 +1886,7 @@ export default defineComponent({
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
+              useWebStreams: this.webStreamsVideoIds.has(videoId),
               // Metadata extraction can outlive a playback engine switch. Decide
               // when the token is needed, after the preceding network requests.
               shouldGeneratePoToken: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
@@ -2418,7 +2422,7 @@ export default defineComponent({
 
           if (liveTargetDurationSec !== null) {
             // Only SABR offers ongoing streams above 1080p and their full DVR window
-            this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, [], liveTargetDurationSec)
+            this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, undefined, liveTargetDurationSec)
             this.manifestMimeType = MANIFEST_TYPE_SABR
             useRemoteManifest = false
           } else if (this.isPostLiveDvr) {
@@ -2547,13 +2551,7 @@ export default defineComponent({
           let storyboard
 
           if (result.storyboards?.type === 'PlayerStoryboardSpec' && !lateWatchNext) {
-            /** @type {import('youtubei.js/dist/src/parser/classes/PlayerStoryboardSpec').StoryboardData[]} */
-            let source = result.storyboards.boards
-            if (getViewportWidth() < 500) {
-              source = source.filter((board) => board.thumbnail_height <= 90)
-            }
-
-            storyboard = source.at(-1)
+            storyboard = this.chooseLocalStoryboard(result.storyboards)
             if (storyboard) {
               this.videoStoryboardSrc = this.createLocalStoryboardUrls(storyboard)
             }
@@ -2608,21 +2606,7 @@ export default defineComponent({
               videoInfo.info.streaming_data?.server_abr_streaming_url &&
               videoInfo.info.player_config.media_common_config.media_ustreamer_request_config
             ) {
-              const storyboards = storyboard
-                ? [{
-                    templateUrl: storyboard.template_url,
-                    mimeType: 'image/webp',
-                    columns: storyboard.columns,
-                    rows: storyboard.rows,
-                    thumbnailCount: storyboard.thumbnail_count,
-                    thumbnailWidth: storyboard.thumbnail_width,
-                    thumbnailHeight: storyboard.thumbnail_height,
-                    storyboardCount: storyboard.storyboard_count,
-                    interval: storyboard.interval > 0 ? storyboard.interval / 1000 : 0
-                  }]
-                : []
-
-              this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, storyboards)
+              this.manifestSrc = this.createLocalSabrManifest(result, { poToken, mintPoToken }, clientInfo, storyboard)
               this.manifestMimeType = MANIFEST_TYPE_SABR
             } else if (
               result.streaming_data.adaptive_formats[0]?.url ||
@@ -2635,6 +2619,7 @@ export default defineComponent({
               this.manifestMimeType = MANIFEST_TYPE_DASH
               this.refreshVisionOsStreams = videoInfo.refreshVisionOsStreams ?? null
               this.loadWebLegacyFormats = videoInfo.loadLegacyFormats ?? null
+              this.webAudio = videoInfo.webAudio ?? null
             } else {
               this.manifestSrc = null
               // yt-dlp provides the streams. Android loads for it skip the token
@@ -2656,10 +2641,10 @@ export default defineComponent({
           }
         }
 
-        // Playback that started from the visionOS streams gets the WEB legacy formats with the late metadata
-        if (metadataOnly && lateWatchNext && videoInfo.loadLegacyFormats && this.loadWebLegacyFormats === null &&
-          this.refreshVisionOsStreams !== null) {
-          this.loadWebLegacyFormats = videoInfo.loadLegacyFormats
+        // Playback that started from the visionOS streams gets what the WEB ones add with the late metadata
+        if (metadataOnly && lateWatchNext && this.refreshVisionOsStreams !== null) {
+          this.loadWebLegacyFormats ??= videoInfo.loadLegacyFormats ?? null
+          this.webAudio ??= videoInfo.webAudio ?? null
         }
 
         this.finishVideoInfoLoad({
@@ -3549,13 +3534,21 @@ export default defineComponent({
     },
 
     /**
+     * @param {import('youtubei.js').YTNodes.PlayerStoryboardSpec} storyboards
+     * @returns {import('youtubei.js/dist/src/parser/classes/PlayerStoryboardSpec').StoryboardData | undefined}
+     */
+    chooseLocalStoryboard: function ({ boards }) {
+      return (getViewportWidth() < 500 ? boards.filter(board => board.thumbnail_height <= 90) : boards).at(-1)
+    },
+
+    /**
      * @param {import('youtubei.js').IParsedResponse} videoInfo
      * @param {Pick<SabrData, 'poToken' | 'mintPoToken'>} poTokens the session's token, and how to mint another
      * @param {SabrData['clientInfo']} clientInfo
-     * @param {import('../../helpers/player/SabrManifestParser').SabrManifest['storyboards']} storyboards
+     * @param {import('youtubei.js/dist/src/parser/classes/PlayerStoryboardSpec').StoryboardData} [storyboard]
      * @param {number | null} liveTargetDurationSec segment duration of an ongoing stream
      */
-    createLocalSabrManifest: function (videoInfo, { poToken, mintPoToken }, clientInfo, storyboards, liveTargetDurationSec = null) {
+    createLocalSabrManifest: function (videoInfo, { poToken, mintPoToken }, clientInfo, storyboard, liveTargetDurationSec = null) {
       const url = new URL(videoInfo.streaming_data.server_abr_streaming_url)
       url.searchParams.set('cpn', videoInfo.cpn)
       // Shaka's scheme registry is renderer-global. Each retained tab therefore
@@ -3629,7 +3622,19 @@ export default defineComponent({
                 language: format.language
               })),
         chapters: this.videoChapters,
-        storyboards
+        storyboards: storyboard
+          ? [{
+              templateUrl: storyboard.template_url,
+              mimeType: 'image/webp',
+              columns: storyboard.columns,
+              rows: storyboard.rows,
+              thumbnailCount: storyboard.thumbnail_count,
+              thumbnailWidth: storyboard.thumbnail_width,
+              thumbnailHeight: storyboard.thumbnail_height,
+              storyboardCount: storyboard.storyboard_count,
+              interval: storyboard.interval > 0 ? storyboard.interval / 1000 : 0
+            }]
+          : []
       }
 
       return `data:${MANIFEST_TYPE_SABR},${encodeURIComponent(JSON.stringify(sabrManifest))}`

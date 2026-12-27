@@ -240,6 +240,7 @@ export const shortsMethods = {
         playbackMetadata: this.playbackMetadata,
         lateWatchNext: true,
         useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
+        useWebStreams: this.webStreamsVideoIds.has(videoId),
         shouldGeneratePoToken: () => !process.env.IS_CAPACITOR || !useYtDlp,
         // Preloaded Shorts don't compete with the one that starts
         afterPlaybackStarts: videoId === this.videoId ? this.getAfterPlaybackStarts() : undefined,
