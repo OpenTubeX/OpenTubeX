@@ -1,3 +1,7 @@
+.durationAtSpeed {
+  white-space: nowrap;
+}
+
 .regularDuration {
   display: none;
 }
