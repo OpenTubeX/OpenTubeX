@@ -2512,7 +2512,7 @@ const actions = {
       throw new Error('Incomplete pairing result')
     }
 
-    const { syncServerToken: previousToken, syncServerUrl: previousUrl } = rootState.settings
+    const previousToken = rootState.settings.syncServerToken
     await replaceSyncAccount(async () => {
       assertAccountUnchanged(await savedSyncServerToken(), previousToken)
       await signOutBeforeReplacing(dispatch, previousToken)
@@ -2527,8 +2527,9 @@ const actions = {
       await save('updateSyncServerExpiredSession', '')
       await save('updateSyncServerLastSyncAt', 0)
       await save('updateSyncServerResumeAutoSync', false)
+      const previousUrl = rootState.settings.syncServerUrl
+      await save('updateSyncServerUrl', normalizedUrl)
       try {
-        await save('updateSyncServerUrl', normalizedUrl)
         await save('updateSyncServerUsername', trimmedUsername)
         await save('updateSyncServerDeviceId', deviceId)
         await save('updateSyncServerDeviceName', deviceName)
