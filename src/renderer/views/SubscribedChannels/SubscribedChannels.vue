@@ -243,6 +243,7 @@
             :role="selectedPlatform === 'youtube' && hasSubscriptionGroups ? 'tabpanel' : null"
             :data-skip-move="draggedChannelId !== null ? '' : null"
             @pointerdown.capture="startChannelDrag"
+            @keydown="moveTileFocus"
           >
             <div
               v-for="(entry, index) in displayedChannels"
@@ -506,6 +507,7 @@ import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 import { getIconForSortPreference, getRelativeTimeFromDate, showToast } from '../../helpers/utils'
 import { formatDate } from '../../helpers/dateFormat'
 import { getGroupIconProp } from '../../helpers/groups'
+import { moveTileFocus } from '../../helpers/tileFocus'
 import { formatInactivityPeriod, getActivityLevel, getPlatformLastUploads, getRssFeedLastItems, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
 import { isProfileSubscribed, subscribeToChannel, unsubscribeFromChannels } from '../../helpers/channel-subscriptions'
 import { subscriptionChannelErrors } from '../../helpers/subscriptionRefreshErrors'

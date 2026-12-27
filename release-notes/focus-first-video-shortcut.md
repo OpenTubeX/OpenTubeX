@@ -2,7 +2,7 @@
 category: feature
 ---
 
-You can assign a keyboard shortcut that focuses the first video in view. The arrow keys move on from there, now also on the Home page and in playlists shown as a list.
+You can assign a keyboard shortcut that focuses the first video in view. The arrow keys move on from there, now also on the Home and Channels pages and in playlists shown as a list.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/1b784239-1be6-41f8-8bf5-5950e588de53">
