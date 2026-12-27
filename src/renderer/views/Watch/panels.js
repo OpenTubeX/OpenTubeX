@@ -179,15 +179,48 @@ export const panelsComputed = {
   videoDescriptionMode: function () {
     return this.$store.getters.getVideoDescriptionMode
   },
-  noSidebar: function () {
-    return !this.theatrePossible
+  /** Whether anything is beside the player outside theater mode */
+  theatrePossible: function () {
+    return this.pageLayout.startColumnShown || this.pageLayout.endColumnShown
   },
   theatreTogglePossible: function () {
-    return this.theatreLayoutAvailable && this.theatrePossible
+    return (this.theatreLayoutAvailable || this.pageLayout.active) && this.theatrePossible
   },
 }
 
 export const panelsMethods = {
+  /**
+   * Whether the page shows a panel, or its skeleton, see `useWatchPageLayout`.
+   * @param {string} panel
+   */
+  isPanelShown(panel) {
+    switch (panel) {
+      case 'description':
+        return this.videoDescriptionMode !== 'hide' && !this.isPrivateVideo &&
+          (this.isLoading || Object.values(this.videoDescriptionProps).some(content => content?.length > 0))
+      case 'summary': return this.aiVideoSummaryMode !== 'hide' && !this.isLoading && this.videoSummary.length > 0
+      case 'comments': return this.commentsAvailable
+      case 'chapters': return this.showSidebarChapters
+      case 'sponsorBlock': return this.showSidebarSponsorBlock
+      case 'transcript': return this.showTranscript
+      case 'liveChat': return this.showLiveChat
+      case 'queue': return !!this.nextQueuedVideo
+      case 'playlist': return this.watchingPlaylist
+      case 'recommendations':
+        return !this.hideRecommendedVideos && (!this.isOffline || this.displayedRecommendations.length > 0)
+      default: return false
+    }
+  },
+
+  /**
+   * Where a customized layout has the description or the AI summary, which the
+   * metadata dock takes along with the video info while it is open.
+   * @param {string} panel
+   */
+  infoPanelSlot(panel) {
+    return this.fullscreenDocks.metadata.open ? null : this.pageLayout.slotOf(panel)
+  },
+
   openPhonePanel(panel) {
     this.mobilePanel = panel
     if (panel === 'chapters') this.showSidebarChapters = true

@@ -343,6 +343,13 @@ export const SETTINGS_SEARCH_SOURCES = {
     subpage: 'theme',
     tab: 'theme'
   }, {
+    type: 'watch-page-layout',
+    key: 'Settings.Watch Page Layout',
+    include: new Set(['Title', 'Customize']),
+    subpage: 'customize-watch-page',
+    subpageKeys: new Set(['Title']),
+    tab: 'layout'
+  }, {
     type: 'general',
     key: 'Settings.General Settings',
     include: LAYOUT_TAB_GENERAL_KEYS,
@@ -774,6 +781,7 @@ export const SETTINGS_SEARCH_SUBPAGE_TITLES = {
   'page-view-types': 'Settings.General Settings.Video View Type.Per-Page View Types',
   'customize-navigation': 'Settings.General Settings.Navigation.Customize Navigation',
   'customize-quick-settings': 'Settings.Quick Settings.Customize Quick Settings',
+  'customize-watch-page': 'Settings.Watch Page Layout.Customize',
   'customize-player': 'Settings.Interface Customizer.Customize Player',
   'customize-subscription-tabs': 'Settings.Subscription Tabs.Customize',
   'automatic-downloads': 'Settings.Download Settings.Automatic Downloads',

@@ -2184,6 +2184,15 @@ Settings:
     Customize: "Abonelik sekmelerini özelleştir"
     Hint: "Abonelikler sayfasındaki sekmelerin sırasını değiştirin. Gizlenen sekmeler, yeniden gösterdiğinizde yerlerini korur."
     Hidden: "(gizli)"
+  Watch Page Layout:
+    Title: "İzleme sayfası düzeni"
+    Customize: "İzleme sayfasını özelleştir"
+    Hint: "Panelleri videonun istediğiniz tarafına sürükleyin. Daha dar pencereler iki tarafı tek sütunda toplar, küçük pencereler ise varsayılan düzeni kullanır."
+    Left of the Video: "Videonun solunda"
+    Below the Video: "Videonun altında"
+    Right of the Video: "Videonun sağında"
+    Empty: "Panel yok"
+    Comments Last: "Kaydırdıkça daha fazla yorum yüklendiği için burada her zaman sondadır"
   Profile Setting: "Yalnızca {profile} kullanır. Bunun yerine ortak değeri kullanmak için seçin."
   Twitch Account Settings:
     Twitch Account Settings: Twitch Hesabı

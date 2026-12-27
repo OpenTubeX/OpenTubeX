@@ -2507,6 +2507,15 @@ Settings:
     Customize: "Prilagodi zavihke naročnin"
     Hint: "Spremenite vrstni red zavihkov na strani Naročnine. Skriti zavihki ohranijo svoje mesto za takrat, ko jih znova prikažete."
     Hidden: "(skrito)"
+  Watch Page Layout:
+    Title: "Postavitev strani za ogled"
+    Customize: "Prilagodi stran za ogled"
+    Hint: "Povlecite plošče na katero koli stran videoposnetka. Ožja okna združijo obe strani v en stolpec, majhna okna pa uporabljajo privzeto postavitev."
+    Left of the Video: "Levo od videoposnetka"
+    Below the Video: "Pod videoposnetkom"
+    Right of the Video: "Desno od videoposnetka"
+    Empty: "Ni plošč"
+    Comments Last: "Tukaj vedno zadnje, ker se med drsenjem naloži več komentarjev"
   Profile Setting: "Uporablja samo {profile}. Izberite za uporabo skupne vrednosti."
   Twitch Account Settings:
     Twitch Account Settings: Račun Twitch

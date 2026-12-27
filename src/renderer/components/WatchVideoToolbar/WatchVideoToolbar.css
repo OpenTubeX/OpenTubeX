@@ -120,7 +120,7 @@
   min-inline-size: 0;
 }
 
-.videoOptions.measuring .moreActions {
+.videoOptions.measuring:not(.permanentMenu) .moreActions {
   display: none;
 }
 

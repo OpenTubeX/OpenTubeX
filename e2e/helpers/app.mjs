@@ -1884,6 +1884,7 @@ const INTERFACE_CUSTOMIZERS = {
   navigation: { section: 'appearance-navigation', launcher: 'Customize navigation' },
   'quick settings': { section: 'appearance-navigation', launcher: 'Customize quick settings' },
   'subscription tabs': { section: 'subscriptions', launcher: 'Customize subscription tabs' },
+  'watch page': { section: 'layout', launcher: 'Customize watch page' },
   'control bar': { section: 'player', launcher: 'Customize player', tab: 'controlBar' },
   'fullscreen actions': { section: 'player', launcher: 'Customize player', tab: 'fullscreenActions' },
   'mini player': { section: 'player', launcher: 'Customize player', tab: 'miniPlayer' }

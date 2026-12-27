@@ -2183,6 +2183,15 @@ Settings:
     Customize: "Personalizza le schede iscrizioni"
     Hint: "Cambia l'ordine delle schede nella pagina Iscrizioni. Le schede nascoste mantengono la loro posizione per quando le mostrerai di nuovo."
     Hidden: "(nascosta)"
+  Watch Page Layout:
+    Title: "Layout della pagina di visualizzazione"
+    Customize: "Personalizza la pagina di visualizzazione"
+    Hint: "Trascina i pannelli su qualsiasi lato del video. Le finestre più strette riuniscono i due lati in una colonna e quelle piccole usano il layout predefinito."
+    Left of the Video: "A sinistra del video"
+    Below the Video: "Sotto il video"
+    Right of the Video: "A destra del video"
+    Empty: "Nessun pannello"
+    Comments Last: "Qui è sempre per ultimo, perché altri commenti si caricano mentre scorri"
   Profile Setting: "Usato solo da {profile}. Seleziona per usare invece il valore condiviso."
   Twitch Account Settings:
     Twitch Account Settings: Account Twitch

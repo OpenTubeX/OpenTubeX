@@ -1618,6 +1618,15 @@ Settings:
     Customize: "Dostosuj karty subskrypcji"
     Hint: "Zmień kolejność kart na stronie Subskrypcje. Ukryte karty zachowują swoje miejsce na wypadek ponownego ich wyświetlenia."
     Hidden: "(ukryta)"
+  Watch Page Layout:
+    Title: "Układ strony odtwarzacza"
+    Customize: "Dostosuj stronę odtwarzacza"
+    Hint: "Przeciągnij panele na dowolną stronę filmu. Węższe okna łączą obie strony w jedną kolumnę, a małe okna używają układu domyślnego."
+    Left of the Video: "Na lewo od filmu"
+    Below the Video: "Pod filmem"
+    Right of the Video: "Na prawo od filmu"
+    Empty: "Brak paneli"
+    Comments Last: "Tutaj zawsze na końcu, bo podczas przewijania wczytują się kolejne komentarze"
   Profile Setting: "Używane tylko przez {profile}. Wybierz, aby użyć wspólnej wartości."
   Twitch Account Settings:
     Twitch Account Settings: Konto Twitch

@@ -2194,6 +2194,15 @@ Settings:
     Customize: "Addasu'r tabiau tanysgrifio"
     Hint: "Newidiwch drefn y tabiau ar y dudalen Tanysgrifiadau. Mae tabiau cudd yn cadw eu lle ar gyfer pan fyddwch yn eu dangos eto."
     Hidden: "(cudd)"
+  Watch Page Layout:
+    Title: "Cynllun y dudalen wylio"
+    Customize: "Addasu’r dudalen wylio"
+    Hint: "Llusgwch y paneli i unrhyw ochr o’r fideo. Mae ffenestri culach yn rhoi’r ddwy ochr mewn un golofn, ac mae ffenestri bach yn defnyddio’r cynllun rhagosodedig."
+    Left of the Video: "I’r chwith o’r fideo"
+    Below the Video: "O dan y fideo"
+    Right of the Video: "I’r dde o’r fideo"
+    Empty: "Dim paneli"
+    Comments Last: "Bob amser yn olaf yma, gan fod rhagor o sylwadau’n llwytho wrth i chi sgrolio"
   Profile Setting: "Dim ond {profile} sy'n ei ddefnyddio. Dewiswch i ddefnyddio'r gwerth a rennir yn lle."
   Twitch Account Settings:
     Twitch Account Settings: Cyfrif Twitch

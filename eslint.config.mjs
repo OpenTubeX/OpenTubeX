@@ -376,8 +376,9 @@ export default defineConfig([
       // FtIcon hides itself unless it has a label, and FtTabs sets its role.
       'vue/no-restricted-static-attribute': ['error', { key: 'aria-hidden', element: 'FtIcon' }, { key: 'role', element: 'FtTabs' }],
       'vue/no-restricted-v-bind': ['error', { argument: 'aria-hidden', element: 'FtIcon' }, { argument: 'role', element: 'FtTabs' }],
-      // v-overlay-scrollbars is registered globally in main.js
-      'vue/no-undef-directives': ['error', { ignore: ['overlay-scrollbars'] }],
+      // v-overlay-scrollbars is registered globally in main.js, and Watch.js,
+      // which the rule doesn't read, registers v-panel-slots for Watch.vue
+      'vue/no-undef-directives': ['error', { ignore: ['overlay-scrollbars', 'panel-slots'] }],
       // Native slots of the Swiper custom element, not Vue slots.
       'vue/no-deprecated-slot-attribute': ['error', { ignoreParents: ['swiper-container'] }],
 

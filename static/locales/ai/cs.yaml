@@ -2183,6 +2183,15 @@ Settings:
     Customize: "Přizpůsobit karty odběrů"
     Hint: "Změňte pořadí karet na stránce Odběry. Skryté karty si ponechají své místo pro případ, že je znovu zobrazíte."
     Hidden: "(skryto)"
+  Watch Page Layout:
+    Title: "Rozložení stránky sledování"
+    Customize: "Přizpůsobit stránku sledování"
+    Hint: "Přetáhněte panely na libovolnou stranu videa. Užší okna spojí obě strany do jednoho sloupce a malá okna používají výchozí rozložení."
+    Left of the Video: "Vlevo od videa"
+    Below the Video: "Pod videem"
+    Right of the Video: "Vpravo od videa"
+    Empty: "Žádné panely"
+    Comments Last: "Zde vždy poslední, protože se při posouvání načítají další komentáře"
   Profile Setting: "Používá jen {profile}. Vyberte pro použití sdílené hodnoty."
   Twitch Account Settings:
     Twitch Account Settings: Účet Twitch

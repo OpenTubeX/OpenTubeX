@@ -2,15 +2,14 @@
   <div
     ref="videoLayout"
     class="videoLayout"
-    :class="{
+    :class="[pageLayout.classes, {
       ambientModeActive,
       isLoading,
       shortsPlayerActive: customShortsPlayerActive,
       useTheatreMode: isLoading
         ? (loadingTheatreMode ?? (defaultViewingMode === 'theatre'))
-        : useTheatreMode,
-      noSidebar
-    }"
+        : useTheatreMode
+    }]"
     @toggle="handleFullscreenHostToggle"
   >
     <!-- Suppress the compatibility click after dragging; keyboard navigation is handled on the document. -->
@@ -1036,103 +1035,128 @@
           class="watchVideo"
           @open="openPhonePanel('comments')"
         />
-        <FtPhonePanel
-          :enabled="phonePanelsEnabled"
-          :open="mobilePanel === 'description'"
-          class="phoneDescriptionPanel"
-          :title="$t('Description.Title')"
-          :icon="['fas', 'align-left']"
-          @close="mobilePanel = null"
+        <Teleport
+          :to="infoPanelSlot('description') || 'body'"
+          :disabled="!infoPanelSlot('description')"
         >
-          <watch-video-description
-            v-if="!isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide' && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
-            v-bind="videoDescriptionProps"
-            :always-expanded="fullscreenDocks.metadata.open || phonePanelsEnabled"
-            :expanded="videoDescriptionMode === 'expanded'"
-            class="watchVideo"
-            :class="{ theatreWatchVideo: useTheatreMode }"
-            @timestamp-event="changeTimestamp"
+          <FtPhonePanel
+            :enabled="phonePanelsEnabled"
+            :open="mobilePanel === 'description'"
+            class="phoneDescriptionPanel"
+            :title="$t('Description.Title')"
+            :icon="['fas', 'align-left']"
+            @close="mobilePanel = null"
           >
-            <!-- The phone layout moves these here from the video info -->
-            <template
-              v-if="phonePanelsEnabled && (videoStatsAvailable || videoCategory)"
-              #stats
+            <watch-video-description
+              v-if="!isLoading && !isPrivateVideo && videoDescriptionMode !== 'hide' && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
+              v-bind="videoDescriptionProps"
+              :always-expanded="fullscreenDocks.metadata.open || phonePanelsEnabled"
+              :expanded="videoDescriptionMode === 'expanded'"
+              class="watchVideo"
+              :class="{ theatreWatchVideo: useTheatreMode }"
+              @timestamp-event="changeTimestamp"
             >
-              <WatchVideoStats
-                :published="videoPublished"
-                :view-count="videoViewCount"
-                :category="videoCategory"
-                :is-live="isLive"
-                :is-live-content="isLiveContent"
-                :pending="watchNextPending"
-              />
-            </template>
-          </watch-video-description>
-        </FtPhonePanel>
-        <WatchVideoSummary
-          v-if="!isLoading && aiVideoSummaryMode !== 'hide' && videoSummary.length && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
-          :key="videoId"
-          :paragraphs="videoSummary"
-          :expanded="aiVideoSummaryMode === 'expanded'"
-          :phone="phonePanelsEnabled"
-          class="watchVideo"
-        />
+              <!-- The phone layout moves these here from the video info -->
+              <template
+                v-if="phonePanelsEnabled && (videoStatsAvailable || videoCategory)"
+                #stats
+              >
+                <WatchVideoStats
+                  :published="videoPublished"
+                  :view-count="videoViewCount"
+                  :category="videoCategory"
+                  :is-live="isLive"
+                  :is-live-content="isLiveContent"
+                  :pending="watchNextPending"
+                />
+              </template>
+            </watch-video-description>
+          </FtPhonePanel>
+        </Teleport>
+        <Teleport
+          :to="infoPanelSlot('summary') || 'body'"
+          :disabled="!infoPanelSlot('summary')"
+        >
+          <WatchVideoSummary
+            v-if="!isLoading && aiVideoSummaryMode !== 'hide' && videoSummary.length && (!customShortsPlayerActive || fullscreenDocks.metadata.open)"
+            :key="videoId"
+            :paragraphs="videoSummary"
+            :expanded="aiVideoSummaryMode === 'expanded'"
+            :phone="phonePanelsEnabled"
+            class="watchVideo"
+          />
+        </Teleport>
       </Teleport>
+      <div
+        v-if="pageLayout.active"
+        v-panel-slots="pageLayout.regions.below"
+      />
     </div>
     <div
       v-if="(isFamilyFriendly !== false || !showFamilyFriendlyOnly)"
       class="sidebarArea"
     >
-      <div
-        v-if="isLoading && watchingPlaylist"
-        class="playlistSkeleton watchVideoSideBar watchVideoPlaylist"
-        :style="playlistPanelSize ? { blockSize: `${playlistPanelSize + 140}px` } : null"
-        aria-hidden="true"
+      <Teleport
+        :to="pageLayout.slotOf('playlist') || 'body'"
+        :disabled="!pageLayout.slotOf('playlist')"
       >
-        <div class="skeletonLine skeletonPlaylistTitle ft-shimmer" />
-        <div class="skeletonLine skeletonPlaylistMeta ft-shimmer" />
-        <div class="skeletonPlaylistProgress ft-shimmer" />
-        <div class="skeletonPlaylistButtons">
-          <div
-            v-for="n in 3"
-            :key="n"
-            class="skeletonPlaylistButton ft-shimmer"
-          />
-        </div>
-        <div class="skeletonPlaylistItems">
-          <div
-            v-for="n in 4"
-            :key="n"
-            class="skeletonPlaylistItem"
-          >
-            <div class="skeletonPlaylistIndex ft-shimmer" />
-            <div class="skeletonPlaylistThumbnail ft-shimmer" />
-            <div class="skeletonPlaylistDetails">
-              <div class="skeletonPlaylistDetailLine ft-shimmer" />
-              <div class="skeletonPlaylistDetailLine short ft-shimmer" />
-              <div class="skeletonPlaylistDetailLine shorter ft-shimmer" />
+        <div
+          v-if="isLoading && watchingPlaylist"
+          class="playlistSkeleton watchVideoSideBar watchVideoPlaylist"
+          :style="playlistPanelSize ? { blockSize: `${playlistPanelSize + 140}px` } : null"
+          aria-hidden="true"
+        >
+          <div class="skeletonLine skeletonPlaylistTitle ft-shimmer" />
+          <div class="skeletonLine skeletonPlaylistMeta ft-shimmer" />
+          <div class="skeletonPlaylistProgress ft-shimmer" />
+          <div class="skeletonPlaylistButtons">
+            <div
+              v-for="n in 3"
+              :key="n"
+              class="skeletonPlaylistButton ft-shimmer"
+            />
+          </div>
+          <div class="skeletonPlaylistItems">
+            <div
+              v-for="n in 4"
+              :key="n"
+              class="skeletonPlaylistItem"
+            >
+              <div class="skeletonPlaylistIndex ft-shimmer" />
+              <div class="skeletonPlaylistThumbnail ft-shimmer" />
+              <div class="skeletonPlaylistDetails">
+                <div class="skeletonPlaylistDetailLine ft-shimmer" />
+                <div class="skeletonPlaylistDetailLine short ft-shimmer" />
+                <div class="skeletonPlaylistDetailLine shorter ft-shimmer" />
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div
-        v-if="(isLoading || !secondaryContentReady || (watchNextPending && displayedRecommendations.length === 0)) && !hideRecommendedVideos"
-        class="recommendationsSkeleton"
-        aria-hidden="true"
+      </Teleport>
+      <Teleport
+        :to="pageLayout.slotOf('recommendations') || 'body'"
+        :disabled="!pageLayout.slotOf('recommendations')"
       >
         <div
-          v-for="n in 5"
-          :key="n"
-          class="skeletonRecommendation"
+          v-if="(isLoading || !secondaryContentReady || (watchNextPending && displayedRecommendations.length === 0)) && !hideRecommendedVideos"
+          class="recommendationsSkeleton"
+          aria-hidden="true"
         >
-          <div class="skeletonRecommendationThumbnail ft-shimmer" />
-          <div class="skeletonRecommendationDetails">
-            <div class="skeletonLine ft-shimmer" />
-            <div class="skeletonLine short ft-shimmer" />
+          <div
+            v-for="n in 5"
+            :key="n"
+            class="skeletonRecommendation"
+          >
+            <div class="skeletonRecommendationThumbnail ft-shimmer" />
+            <div class="skeletonRecommendationDetails">
+              <div class="skeletonLine ft-shimmer" />
+              <div class="skeletonLine short ft-shimmer" />
+            </div>
           </div>
         </div>
-      </div>
+      </Teleport>
       <WatchSidebarPanel
+        :slot-target="pageLayout.slotOf('chapters')"
         :phone-enabled="phonePanelsEnabled || shortsPhonePanelsEnabled"
         :phone-open="mobilePanel === 'chapters'"
         :title="videoChaptersKind === 'keyMoments' ? $t('Chapters.Key Moments') : $t('Chapters.Chapters')"
@@ -1158,6 +1182,7 @@
       </WatchSidebarPanel>
       <WatchSidebarPanel
         :dock-target="shortsPhonePanelsEnabled ? null : fullscreenDocks.sponsorBlock.target"
+        :slot-target="pageLayout.slotOf('sponsorBlock')"
         :phone-enabled="(phonePanelsEnabled && !fullscreenDocks.sponsorBlock.open) || shortsPhonePanelsEnabled"
         :phone-open="mobilePanel === 'sponsorBlock'"
         :title="$t('Settings.SponsorBlock Settings.SponsorBlock Settings')"
@@ -1173,6 +1198,7 @@
       </WatchSidebarPanel>
       <WatchSidebarPanel
         :dock-target="shortsPhonePanelsEnabled ? null : fullscreenDocks.transcript.target"
+        :slot-target="pageLayout.slotOf('transcript')"
         :phone-enabled="phonePanelsEnabled || shortsPhonePanelsEnabled"
         :phone-open="mobilePanel === 'transcript'"
         :title="$t('Video.Transcript.Title')"
@@ -1197,6 +1223,7 @@
       </WatchSidebarPanel>
       <WatchSidebarPanel
         :dock-target="shortsPhonePanelsEnabled ? null : fullscreenDocks.liveChat.target"
+        :slot-target="pageLayout.slotOf('liveChat')"
         :phone-enabled="phonePanelsEnabled || shortsPhonePanelsEnabled"
         :phone-open="mobilePanel === 'chat'"
         :title="liveChatIsReplay ? $t('Video.Live Chat Replay') : $t('Video.Live Chat')"
@@ -1222,6 +1249,7 @@
       </WatchSidebarPanel>
       <WatchSidebarPanel
         :dock-target="fullscreenDocks.queue.target"
+        :slot-target="pageLayout.slotOf('queue')"
         :phone-enabled="phonePanelsEnabled && !fullscreenDocks.queue.open"
         :phone-open="mobilePanel === 'queue'"
         :title="$t('Video.Queue')"
@@ -1241,6 +1269,7 @@
       </WatchSidebarPanel>
       <WatchSidebarPanel
         :dock-target="shortsPhonePanelsEnabled ? null : fullscreenDocks.playlist.target"
+        :slot-target="pageLayout.slotOf('playlist')"
         :phone-enabled="(phonePanelsEnabled && !fullscreenDocks.playlist.open) || shortsPhonePanelsEnabled"
         :phone-open="mobilePanel === 'playlist'"
         :title="$t('Playlist.Playlist')"
@@ -1275,8 +1304,8 @@
         />
       </WatchSidebarPanel>
       <Teleport
-        :to="fullscreenDocks.recommendations.target || 'body'"
-        :disabled="!fullscreenDocks.recommendations.open"
+        :to="fullscreenDocks.recommendations.target || pageLayout.slotOf('recommendations') || 'body'"
+        :disabled="!fullscreenDocks.recommendations.open && !pageLayout.slotOf('recommendations')"
       >
         <watch-video-recommendations
           v-if="!isLoading && secondaryContentReady && !hideRecommendedVideos && (displayedRecommendations.length > 0 || upNextFiltersHideAll)"
@@ -1295,14 +1324,23 @@
           @pause-player="pausePlayer"
         />
       </Teleport>
+      <div
+        v-if="pageLayout.active"
+        v-panel-slots="pageLayout.regions.end"
+      />
     </div>
+    <div
+      v-if="pageLayout.active && (isFamilyFriendly !== false || !showFamilyFriendlyOnly)"
+      v-panel-slots="pageLayout.regions.start"
+      class="sidebarArea startSidebarArea"
+    />
     <div
       v-if="(isFamilyFriendly !== false || !showFamilyFriendlyOnly)"
       class="commentsArea"
     >
       <Teleport
-        :to="fullscreenDocks.comments.target || (shortsCommentsOpen ? $refs.shortsCommentsTarget : null) || 'body'"
-        :disabled="shortsPhonePanelsEnabled || (!fullscreenDocks.comments.open && !shortsCommentsOpen)"
+        :to="fullscreenDocks.comments.target || (shortsCommentsOpen ? $refs.shortsCommentsTarget : null) || pageLayout.slotOf('comments') || 'body'"
+        :disabled="shortsPhonePanelsEnabled || (!fullscreenDocks.comments.open && !shortsCommentsOpen && !pageLayout.slotOf('comments'))"
       >
         <FtPhonePanel
           :enabled="phonePanelsEnabled || shortsPhonePanelsEnabled"
@@ -1343,6 +1381,7 @@
             :offline="isOffline"
             :comments-disabled="commentsDisabled"
             :fullscreen-overlay="fullscreenDocks.comments.open || (shortsCommentsOpen && !shortsPhonePanelsEnabled)"
+            :side-panel="pageLayout.slotOf('comments') !== null"
             :highlighted-comment-id="tabRoute.query.commentId"
             :current-time="isLive || isUpcoming ? null : getLiveChatCurrentTime"
             @loaded="commentsLoaded = $event"

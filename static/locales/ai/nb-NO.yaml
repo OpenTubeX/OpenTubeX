@@ -2184,6 +2184,15 @@ Settings:
     Customize: "Tilpass abonnementsfaner"
     Hint: "Endre rekkefølgen på fanene på Abonnementer-siden. Skjulte faner beholder plassen sin til du viser dem igjen."
     Hidden: "(skjult)"
+  Watch Page Layout:
+    Title: "Oppsett for avspillingssiden"
+    Customize: "Tilpass avspillingssiden"
+    Hint: "Dra panelene til hvilken som helst side av videoen. Smalere vinduer samler begge sidene i én kolonne, og små vinduer bruker standardoppsettet."
+    Left of the Video: "Til venstre for videoen"
+    Below the Video: "Under videoen"
+    Right of the Video: "Til høyre for videoen"
+    Empty: "Ingen paneler"
+    Comments Last: "Alltid sist her, siden flere kommentarer lastes inn mens du ruller"
   Profile Setting: "Brukes bare av {profile}. Velg for å bruke den delte verdien i stedet."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-konto

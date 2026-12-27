@@ -5,6 +5,11 @@
 // same area classes (.videoLayout, .videoArea, .infoArea, .sidebarArea,
 // .commentsArea), card classes (.watchVideo, .watchVideoSideBar) and
 // helpers/watchLayout.js for the theater mode animation.
+//
+// A layout that the user customized (composables/useWatchPageLayout.js) puts
+// the panels into slots in the same areas, and can add a second .sidebarArea
+// at the start of the player. .startColumn and .endColumn tell which of the
+// two columns have panels to show.
 
 @mixin dual-column-template {
   grid-template: 'video video sidebar' 0fr 'info info sidebar' auto 'comments comments sidebar' 1fr / 1fr 1fr 1fr;
@@ -12,6 +17,22 @@
 
 @mixin theatre-mode-template {
   grid-template: 'video video video' auto 'info info sidebar' auto 'comments comments sidebar' 1fr / 1fr 1fr 1fr;
+}
+
+@mixin start-column-template {
+  grid-template: 'start-sidebar video video' 0fr 'start-sidebar info info' auto 'start-sidebar comments comments' 1fr / 1fr 1fr 1fr;
+}
+
+@mixin start-column-theatre-template {
+  grid-template: 'video video video' auto 'start-sidebar info info' auto 'start-sidebar comments comments' 1fr / 1fr 1fr 1fr;
+}
+
+@mixin both-columns-template {
+  grid-template: 'start-sidebar video sidebar' 0fr 'start-sidebar info sidebar' auto 'start-sidebar comments sidebar' 1fr / minmax(300px, 1fr) minmax(0, 2fr) minmax(300px, 1fr);
+}
+
+@mixin both-columns-theatre-template {
+  grid-template: 'video video video' auto 'start-sidebar info sidebar' auto 'start-sidebar comments sidebar' 1fr / minmax(300px, 1fr) minmax(0, 2fr) minmax(300px, 1fr);
 }
 
 @mixin single-column-template {
@@ -139,6 +160,11 @@
     }
   }
 
+  // The panels in the slots keep the margins between them.
+  .watchPanelSlot {
+    position: relative;
+  }
+
   .watchVideoSideBar,
   .theatrePlaylist {
     margin-block: 0 16px;
@@ -177,7 +203,9 @@
   // animation starts with the column, while a transition would wait for the
   // leave-to class a frame later.
   @container route (inline-size >= 1051px) {
-    &.noSidebar {
+    &.noSidebar:not(.customLayout),
+    &.customLayout:not(.startColumn) .startSidebarArea,
+    &.customLayout:not(.endColumn) .sidebarArea:not(.startSidebarArea) {
       .sidebar-panel-leave-active {
         transition: none;
         animation: sidebar-panel-fade-out var(--motion-default-effects) forwards;
@@ -231,11 +259,13 @@
 // Desktop windows up to RESPONSIVE_THEATRE_MODE_MAX_WIDTH (helpers/watchLayout.js)
 // force theater mode. Tablets keep the sidebar beside the player whenever the
 // route fits both: a full-width player fills a landscape tablet's screen, and
-// covers most of the area a touch scroll would start in. The root class only
-// selects, so these rules keep the specificity of the page's own.
+// covers most of the area a touch scroll would start in. So do customized
+// layouts, as their users chose what goes beside the player. The root and
+// layout classes only select, so these rules keep the specificity of the
+// page's own.
 @mixin forced-theatre-viewport {
   @media (width <= 1350px) {
-    :where(:root:not(.appTabletLayout)) & {
+    :where(:root:not(.appTabletLayout)) &:where(:not(.customLayout)) {
       @content;
     }
   }
@@ -246,7 +276,8 @@
     @content;
   }
 
-  :where(:root.appTabletLayout) & {
+  :where(:root.appTabletLayout) &,
+  &:where(.customLayout) {
     @content;
   }
 }
@@ -267,8 +298,7 @@
     }
   }
 
-  // Match the player control's viewport breakpoint so theater mode never has
-  // a visible button while the responsive layout already forces the same grid.
+  // The player hides its theater mode button here, see isTheatreLayoutAvailable.
   // The theater grid's player and info cards reach the page edge, so sidebar
   // cards drop their outer margin to keep both side gaps equal.
   @include forced-theatre-viewport {
@@ -285,6 +315,56 @@
     &.useTheatreMode {
       @include theatre-mode-template;
     }
+  }
+
+  // The end column alone has the templates above.
+  &.startColumn {
+    @include start-column-template;
+
+    &.useTheatreMode {
+      @include start-column-theatre-template;
+    }
+
+    &.endColumn {
+      @include both-columns-template;
+
+      &.useTheatreMode {
+        @include both-columns-theatre-template;
+      }
+
+      .sidebarArea {
+        min-inline-size: 0;
+      }
+    }
+
+    // Ambient light also reaches behind the panels at the start of the player.
+    :deep(.ambientWideLayout .ambientLayoutCanvas) {
+      inset-inline: -54% -4%;
+      inline-size: 158%;
+    }
+
+    &.endColumn :deep(.ambientWideLayout .ambientLayoutCanvas) {
+      inset-inline: -54%;
+      inline-size: 208%;
+    }
+  }
+
+  .startSidebarArea {
+    grid-area: start-sidebar;
+  }
+
+  // Without panels, a column would still add its area to the grid.
+  &:not(.startColumn) .startSidebarArea,
+  &.customLayout:not(.endColumn) .sidebarArea:not(.startSidebarArea) {
+    grid-area: auto;
+    min-inline-size: 0;
+  }
+
+  // Up Next is narrower beside the player, so below it, its videos share the width.
+  .infoArea :deep(.recommendationsContent),
+  .infoArea .recommendationsSkeleton {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
   }
 
   @container route (inline-size <= 1050px) {

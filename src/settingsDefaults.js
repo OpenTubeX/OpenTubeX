@@ -13,6 +13,7 @@ import { DEFAULT_APP_FONT } from './renderer/helpers/appFont.js'
 import { DEFAULT_YT_DLP_PLAYBACK_CACHE_MAX_ENTRY_SIZE_MB } from './ytDlpPlaybackCacheSettings.js'
 import { DEFAULT_YT_DLP_PRELOAD_CONCURRENCY } from './renderer/helpers/player/ytDlpPlaybackPreload.js'
 import { DEFAULT_HOME_SECTION_LAYOUT } from './renderer/helpers/homeSections.js'
+import { normalizeWatchPageLayout } from './renderer/helpers/watchPageLayout.js'
 import { DEFAULT_QUICK_SETTINGS } from './renderer/helpers/quickSettings.js'
 import { DEFAULT_FULLSCREEN_ACTIONS } from './renderer/helpers/fullscreenActions.js'
 import { DEFAULT_MEDIA_NOTIFICATION_BUTTONS } from './renderer/helpers/mediaNotificationButtons.js'
@@ -374,6 +375,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     hideChapters: false,
     hidePopularityGraph: false,
     homeSectionLayout: DEFAULT_HOME_SECTION_LAYOUT.map(section => ({ ...section })),
+    watchPageLayout: normalizeWatchPageLayout(null),
     enableHomeRecommendations: false,
     recommendationExploration: 0.2,
     hideSavedRecommendations: 'off',

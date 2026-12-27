@@ -2183,6 +2183,15 @@ Settings:
     Customize: "自定义订阅标签页"
     Hint: "更改“订阅”页面上标签页的顺序。隐藏的标签页会保留其位置，以便再次显示。"
     Hidden: "（已隐藏）"
+  Watch Page Layout:
+    Title: "观看页布局"
+    Customize: "自定义观看页"
+    Hint: "将面板拖到视频的任意一侧。较窄的窗口会将两侧合并为一列，小窗口则使用默认布局。"
+    Left of the Video: "视频左侧"
+    Below the Video: "视频下方"
+    Right of the Video: "视频右侧"
+    Empty: "没有面板"
+    Comments Last: "滚动时会加载更多评论，因此在这里始终排在最后"
   Profile Setting: "仅 {profile} 使用。选择以改用共享值。"
   Twitch Account Settings:
     Twitch Account Settings: Twitch 账号

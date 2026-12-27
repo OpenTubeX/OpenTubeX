@@ -51,6 +51,7 @@
           <FtQuickSettingsMenu preview />
         </div>
         <SubscriptionTabsPreview v-else-if="tab.id === 'subscriptionTabs'" />
+        <WatchPagePreview v-else-if="tab.id === 'watchPage'" />
         <MiniPlayerPreview
           v-else-if="tab.id === 'miniPlayer'"
           :layout="previewMode"
@@ -97,6 +98,7 @@
             :disabled-label="t('Settings.Subscription Tabs.Hidden')"
           />
         </template>
+        <WatchPageCustomizer v-else-if="tab.id === 'watchPage'" />
         <ControlPlacementCustomizer v-else-if="tab.id === 'controlBar'" />
         <template v-else-if="tab.id === 'miniPlayer'">
           <p class="customizerHint">
@@ -160,6 +162,8 @@ import PlayerPreview from './PlayerPreview.vue'
 import MiniPlayerCustomizer from './MiniPlayerCustomizer.vue'
 import MiniPlayerPreview from './MiniPlayerPreview.vue'
 import MediaNotificationPreview from './MediaNotificationPreview.vue'
+import WatchPageCustomizer from './WatchPageCustomizer.vue'
+import WatchPagePreview from './WatchPagePreview.vue'
 
 import store from '../../../../store/index'
 import { DEFAULT_FULLSCREEN_ACTIONS, FULLSCREEN_ACTION_DEFINITIONS, getDisabledFullscreenActions } from '../../../../helpers/fullscreenActions'

@@ -2190,6 +2190,15 @@ Settings:
     Customize: "Tùy chỉnh thẻ đăng ký"
     Hint: "Thay đổi thứ tự các thẻ trên trang Đăng ký. Các thẻ bị ẩn vẫn giữ vị trí cho đến khi bạn hiển thị lại."
     Hidden: "(đã ẩn)"
+  Watch Page Layout:
+    Title: "Bố cục trang xem"
+    Customize: "Tùy chỉnh trang xem"
+    Hint: "Kéo các bảng đến bất kỳ phía nào của video. Cửa sổ hẹp hơn gộp cả hai phía vào một cột, còn cửa sổ nhỏ dùng bố cục mặc định."
+    Left of the Video: "Bên trái video"
+    Below the Video: "Bên dưới video"
+    Right of the Video: "Bên phải video"
+    Empty: "Không có bảng nào"
+    Comments Last: "Luôn nằm cuối ở đây vì nhiều bình luận hơn sẽ tải khi bạn cuộn"
   Profile Setting: "Chỉ {profile} sử dụng. Chọn để dùng giá trị dùng chung thay thế."
   Twitch Account Settings:
     Twitch Account Settings: Tài khoản Twitch

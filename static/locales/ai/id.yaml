@@ -2185,6 +2185,15 @@ Settings:
     Customize: "Sesuaikan tab langganan"
     Hint: "Ubah urutan tab di halaman Langganan. Tab yang disembunyikan tetap di tempatnya untuk saat Anda menampilkannya lagi."
     Hidden: "(disembunyikan)"
+  Watch Page Layout:
+    Title: "Tata letak halaman tontonan"
+    Customize: "Sesuaikan halaman tontonan"
+    Hint: "Seret panel ke sisi mana pun dari video. Jendela yang lebih sempit menggabungkan kedua sisi dalam satu kolom, dan jendela kecil memakai tata letak bawaan."
+    Left of the Video: "Di kiri video"
+    Below the Video: "Di bawah video"
+    Right of the Video: "Di kanan video"
+    Empty: "Tidak ada panel"
+    Comments Last: "Selalu terakhir di sini, karena lebih banyak komentar dimuat saat Anda menggulir"
   Profile Setting: "Hanya digunakan oleh {profile}. Pilih untuk menggunakan nilai bersama."
   Twitch Account Settings:
     Twitch Account Settings: Akun Twitch

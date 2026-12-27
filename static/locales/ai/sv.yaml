@@ -2183,6 +2183,15 @@ Settings:
     Customize: "Anpassa prenumerationsflikar"
     Hint: "Ändra ordningen på flikarna på sidan Prenumerationer. Dolda flikar behåller sin plats tills du visar dem igen."
     Hidden: "(dold)"
+  Watch Page Layout:
+    Title: "Visningssidans layout"
+    Customize: "Anpassa visningssidan"
+    Hint: "Dra panelerna till valfri sida av videon. Smalare fönster samlar båda sidorna i en kolumn och små fönster använder standardlayouten."
+    Left of the Video: "Till vänster om videon"
+    Below the Video: "Under videon"
+    Right of the Video: "Till höger om videon"
+    Empty: "Inga paneler"
+    Comments Last: "Alltid sist här eftersom fler kommentarer läses in medan du rullar"
   Profile Setting: "Används bara av {profile}. Välj för att använda det delade värdet i stället."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-konto

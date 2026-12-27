@@ -457,10 +457,10 @@
 
   &.ambientModeActive {
     .infoArea :deep(.watchVideoInfo.ft-card),
-    .sidebarArea :deep(.transcriptCard.ft-card),
-    .sidebarArea :deep(.watchVideoPlaylist.ft-card),
-    .sidebarArea :deep(.watchVideoQueue.ft-card),
-    .sidebarArea :deep(.watchVideoRecommendations.ft-card) {
+    :is(.sidebarArea, .infoArea) :deep(.transcriptCard.ft-card),
+    :is(.sidebarArea, .infoArea) :deep(.watchVideoPlaylist.ft-card),
+    :is(.sidebarArea, .infoArea) :deep(.watchVideoQueue.ft-card),
+    :is(.sidebarArea, .infoArea) :deep(.watchVideoRecommendations.ft-card) {
       background-color: color-mix(in srgb, var(--card-bg-color) var(--ambient-card-opacity, 78%), transparent);
 
       // Fields such as the Tally themes' gradient are opaque and would cover

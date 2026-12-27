@@ -2216,6 +2216,15 @@ Settings:
     Customize: "Personalizar as lapelas de subscricións"
     Hint: "Cambia a orde das lapelas da páxina Subscricións. As lapelas ocultas conservan o seu lugar para cando as volvas mostrar."
     Hidden: "(oculta)"
+  Watch Page Layout:
+    Title: "Deseño da páxina de reprodución"
+    Customize: "Personalizar a páxina de reprodución"
+    Hint: "Arrastra os paneis a calquera lado do vídeo. As ventás máis estreitas xuntan os dous lados nunha columna e as pequenas usan o deseño predeterminado."
+    Left of the Video: "Á esquerda do vídeo"
+    Below the Video: "Debaixo do vídeo"
+    Right of the Video: "Á dereita do vídeo"
+    Empty: "Ningún panel"
+    Comments Last: "Aquí sempre vai ao final, porque se cargan máis comentarios ao desprazarte"
   Profile Setting: "Só o usa {profile}. Selecciona para usar o valor compartido."
   Twitch Account Settings:
     Twitch Account Settings: Conta de Twitch

@@ -29,8 +29,8 @@
           :setting-key="control.settingKey"
         />
         <FtNewSettingBadge
-          v-if="control"
-          :setting-key="control.settingKey"
+          v-if="control || settingKey !== ''"
+          :setting-key="control?.settingKey ?? settingKey"
         />
         <FtTooltip
           v-if="tooltip"
@@ -116,6 +116,11 @@ const props = defineProps({
   },
   // Makes the row open the subpage with this `data-settings-subpage` name instead of holding a control
   subpage: {
+    type: String,
+    default: ''
+  },
+  // The setting that a row without a control stands for, such as one that opens a subpage for it
+  settingKey: {
     type: String,
     default: ''
   }

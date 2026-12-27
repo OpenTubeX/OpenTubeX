@@ -2190,6 +2190,15 @@ Settings:
     Customize: "Sérsníða áskriftaflipa"
     Hint: "Breyttu röð flipanna á síðunni Áskriftir. Faldir flipar halda sæti sínu þar til þú birtir þá aftur."
     Hidden: "(falið)"
+  Watch Page Layout:
+    Title: "Uppsetning áhorfssíðu"
+    Customize: "Sérsníða áhorfssíðu"
+    Hint: "Dragðu spjöldin að hvaða hlið myndbandsins sem er. Mjórri gluggar sameina báðar hliðar í einn dálk og litlir gluggar nota sjálfgefna uppsetningu."
+    Left of the Video: "Vinstra megin við myndbandið"
+    Below the Video: "Fyrir neðan myndbandið"
+    Right of the Video: "Hægra megin við myndbandið"
+    Empty: "Engin spjöld"
+    Comments Last: "Alltaf síðast hér því fleiri athugasemdir hlaðast þegar þú skrunar"
   Profile Setting: "Aðeins notað af {profile}. Veldu til að nota sameiginlega gildið í staðinn."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-reikningur

@@ -2354,6 +2354,15 @@ Settings:
     Customize: "Tilpass abonnementsfaner"
     Hint: "Endra rekkjefølgja på fanene på Abonnement-sida. Gøymde faner held på plassen sin til du viser dei att."
     Hidden: "(gøymd)"
+  Watch Page Layout:
+    Title: "Oppsett for avspelingssida"
+    Customize: "Tilpass avspelingssida"
+    Hint: "Dra panela til kva side av videoen du vil. Smalare vindauge samlar begge sidene i éin kolonne, og små vindauge bruker standardoppsettet."
+    Left of the Video: "Til venstre for videoen"
+    Below the Video: "Under videoen"
+    Right of the Video: "Til høgre for videoen"
+    Empty: "Ingen panel"
+    Comments Last: "Alltid sist her, sidan fleire kommentarar blir lasta inn medan du rullar"
   Profile Setting: "Berre brukt av {profile}. Vel for å bruke den delte verdien i staden."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-konto

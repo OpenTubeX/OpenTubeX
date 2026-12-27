@@ -8,6 +8,8 @@ import WatchVideoStats from '../../components/WatchVideoStats/WatchVideoStats.vu
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useOwnRoute } from '../../composables/useOwnRoute'
 import { usePanelSize } from '../../composables/usePanelSize'
+import { useWatchPageLayout } from '../../composables/useWatchPageLayout'
+import { vPanelSlots } from '../../directives/vPanelSlots'
 import { useRootClass } from '../../helpers/rootClasses'
 import {
   connectionEvents,
@@ -20,7 +22,7 @@ import { probeHlsManifest, probeVrHlsManifest } from '../../helpers/player/hlsMa
 import { getAudioFormatLoudness } from '../../helpers/player/loudnessNormalization'
 import { releaseAndroidRotationFullscreenHandoff } from '../../helpers/player/androidFullscreen'
 import { createFullWindowCover } from '../../helpers/player/fullWindowPage'
-import { defineComponent, inject, markRaw, shallowRef, watch } from 'vue'
+import { defineComponent, getCurrentInstance, inject, markRaw, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import store from '../../store/index'
 import { mapActions } from 'vuex'
@@ -247,6 +249,9 @@ export default defineComponent({
     FtStatusMessage,
     'ft-loader': FtLoader,
   },
+  directives: {
+    panelSlots: vPanelSlots,
+  },
   provide() {
     return {
       // Comments, the description and live chat are usually in the video's spoken language
@@ -272,6 +277,13 @@ export default defineComponent({
     const liveChat = shallowRef(null)
     // The playlist skeleton takes the height the playlist was resized to.
     const playlistPanelSize = usePanelSize('opentubex-playlist-panel-height')
+    // The page's options decide which panels show
+    const page = getCurrentInstance().proxy
+    const pageLayout = useWatchPageLayout({
+      layoutElement: useTemplateRef('videoLayout'),
+      isPanelShown: panel => page.isPanelShown(panel),
+      isAllowed: () => !page.phoneLayout && !page.customShortsPlayerActive,
+    })
     // Opening a video marks it as seen in the New feed however it was opened
     watch([() => tabRoute.params.id, () => store.getters.getSubscriptionCacheReady], ([videoId, cacheReady]) => {
       if (cacheReady && !isIncognitoTab.value && isOwnRoute()) {
@@ -282,6 +294,7 @@ export default defineComponent({
     return {
       t,
       playlistPanelSize,
+      pageLayout,
       isElectron: process.env.IS_ELECTRON,
       isCapacitor: process.env.IS_CAPACITOR,
       supportsChromecast: supportsCasting,
@@ -808,11 +821,6 @@ export default defineComponent({
     hideVideoLikesAndDislikes: function () {
       return this.$store.getters.getHideVideoLikesAndDislikes
     },
-    theatrePossible: function () {
-      return this.showTranscript || (!this.hideRecommendedVideos && (!this.isOffline || this.displayedRecommendations.length > 0)) ||
-        this.showLiveChat || this.watchingPlaylist || !!this.nextQueuedVideo ||
-        this.showSidebarChapters || this.showSidebarSponsorBlock
-    },
     autoplayPossible: function () {
       return !this.isStandaloneShort && (
         // Queued videos play without the toggle, so they alone do not show it
@@ -1086,7 +1094,7 @@ export default defineComponent({
         this.useTheatreMode = true
       }
     },
-    noSidebar() {
+    'pageLayout.shownColumns'() {
       // This runs before the render that changes the layout, so the animator
       // measures the areas where they were drawn.
       if (!this.isLoading) this.layoutAnimator.animate(this.$refs.videoLayout)

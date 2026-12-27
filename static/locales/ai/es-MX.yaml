@@ -2399,6 +2399,15 @@ Settings:
     Customize: "Personalizar pestañas de suscripciones"
     Hint: "Cambia el orden de las pestañas de la página Suscripciones. Las pestañas ocultas conservan su lugar para cuando vuelvas a mostrarlas."
     Hidden: "(oculta)"
+  Watch Page Layout:
+    Title: "Diseño de la página de reproducción"
+    Customize: "Personalizar página de reproducción"
+    Hint: "Arrastra los paneles a cualquier lado del video. Las ventanas más angostas reúnen ambos lados en una columna y las pequeñas usan el diseño predeterminado."
+    Left of the Video: "A la izquierda del video"
+    Below the Video: "Debajo del video"
+    Right of the Video: "A la derecha del video"
+    Empty: "Ningún panel"
+    Comments Last: "Aquí siempre va al final, porque se cargan más comentarios al desplazarte"
   Profile Setting: "Solo la usa {profile}. Selecciona para usar el valor compartido."
   Twitch Account Settings:
     Twitch Account Settings: Cuenta de Twitch

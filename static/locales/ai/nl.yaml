@@ -2220,6 +2220,15 @@ Settings:
     Customize: "Abonnementstabbladen aanpassen"
     Hint: "Wijzig de volgorde van de tabbladen op de pagina Abonnementen. Verborgen tabbladen behouden hun plek voor wanneer je ze weer toont."
     Hidden: "(verborgen)"
+  Watch Page Layout:
+    Title: "Indeling van de kijkpagina"
+    Customize: "Kijkpagina aanpassen"
+    Hint: "Sleep de panelen naar een willekeurige kant van de video. Smallere vensters zetten beide kanten in één kolom en kleine vensters gebruiken de standaardindeling."
+    Left of the Video: "Links van de video"
+    Below the Video: "Onder de video"
+    Right of the Video: "Rechts van de video"
+    Empty: "Geen panelen"
+    Comments Last: "Hier altijd als laatste, omdat er meer reacties laden terwijl je scrolt"
   Profile Setting: "Alleen gebruikt door {profile}. Selecteer om in plaats daarvan de gedeelde waarde te gebruiken."
   Twitch Account Settings:
     Twitch Account Settings: Twitch-account

@@ -753,6 +753,15 @@ Settings:
     Customize: Abo-Registerkarten anpassen
     Hint: Ändere die Reihenfolge der Registerkarten auf der Abos-Seite. Ausgeblendete Registerkarten behalten ihren Platz, falls du sie wieder einblendest.
     Hidden: (ausgeblendet)
+  Watch Page Layout:
+    Title: "Layout der Wiedergabeseite"
+    Customize: "Wiedergabeseite anpassen"
+    Hint: "Ziehe die Bereiche an eine beliebige Seite des Videos. Schmalere Fenster fassen beide Seiten in einer Spalte zusammen, und kleine Fenster verwenden das Standardlayout."
+    Left of the Video: "Links vom Video"
+    Below the Video: "Unter dem Video"
+    Right of the Video: "Rechts vom Video"
+    Empty: "Keine Bereiche"
+    Comments Last: "Hier immer an letzter Stelle, da beim Scrollen weitere Kommentare geladen werden"
   # On Settings Page
   Settings: Einstellungen
   Categories:

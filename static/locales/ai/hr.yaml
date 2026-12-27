@@ -2195,6 +2195,15 @@ Settings:
     Customize: "Prilagodi kartice pretplata"
     Hint: "Promijenite redoslijed kartica na stranici Pretplate. Skrivene kartice zadržavaju svoje mjesto za kada ih ponovno prikažete."
     Hidden: "(skriveno)"
+  Watch Page Layout:
+    Title: "Raspored stranice gledanja"
+    Customize: "Prilagodi stranicu gledanja"
+    Hint: "Povuci ploče na bilo koju stranu videa. Uži prozori spajaju obje strane u jedan stupac, a mali prozori koriste zadani raspored."
+    Left of the Video: "Lijevo od videa"
+    Below the Video: "Ispod videa"
+    Right of the Video: "Desno od videa"
+    Empty: "Nema ploča"
+    Comments Last: "Ovdje uvijek zadnje jer se tijekom pomicanja učitava još komentara"
   Profile Setting: "Koristi ga samo {profile}. Odaberi za korištenje zajedničke vrijednosti."
   Twitch Account Settings:
     Twitch Account Settings: Twitch račun
