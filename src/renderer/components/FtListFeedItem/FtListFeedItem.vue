@@ -1282,12 +1282,6 @@ const menuItems = computed(() => {
       run: () => addToWatchQueue(false)
     }, { type: 'separator' })
   }
-  // Phones lead the menu with these, like the thumbnail buttons elsewhere
-  if (!useMobileThumbnailActions.value) {
-    if (addToPlaylistItem.value) items.push(addToPlaylistItem.value)
-    if (quickBookmarkItem.value) items.push(quickBookmarkItem.value)
-    if (addToPlaylistItem.value) items.push({ type: 'separator' })
-  }
   if (watchedItem.value) items.push(watchedItem.value)
   if (canMarkAsFullyWatched.value) items.push(fullyWatchedItem.value)
   if (seenItem.value) items.push(seenItem.value)
