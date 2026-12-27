@@ -30,7 +30,7 @@ export function canPullToRefreshTarget(target, root, pageScrollY) {
   return true
 }
 
-export function isPullToRefreshContextCurrent(context, tab) {
+function isPullToRefreshContextCurrent(context, tab) {
   return Boolean(tab && context.tabId === tab.id &&
     context.fullPath === tab.route.fullPath && context.refreshKey === tab.refreshKey)
 }

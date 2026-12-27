@@ -120,6 +120,14 @@ test('repair selects imports whose only missing metadata is the publication date
   }
 })
 
+test('repair replaces a publication date that an import copied from the watch time', () => {
+  const imported = { ...record, ...metadata, published: record.timeWatched }
+  assert.equal(needsHistoryRepair(imported), true)
+  const patch = historyRepairPatch(imported, { ...metadata, published: 123 })
+  assert.equal(patch.published, 123)
+  assert.equal(needsHistoryRepair({ ...imported, ...patch }), false)
+})
+
 test('explicit broadcast status overrides legacy isLive on ended and upcoming premieres', () => {
   for (const isUpcoming of [false, true]) {
     const metadata = parseHistoryRepairPlayer({

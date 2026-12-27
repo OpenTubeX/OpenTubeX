@@ -843,7 +843,7 @@ export default defineComponent({
       )
     },
     musicMode() {
-      return this.$store.getters.getTabMusicMode(this.tabId ?? 'web')
+      return this.$store.getters.getTabMusicMode(this.tabId)
     },
     startTimeSeconds: function () {
       if (this.isLoading || this.isLive) {
@@ -1396,7 +1396,7 @@ export default defineComponent({
   },
   beforeUnmount: function () {
     this.fullWindowCover.hide()
-    this.$store.commit('endTabMusicModePlaylist', this.tabId ?? 'web')
+    this.$store.commit('endTabMusicModePlaylist', this.tabId)
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
@@ -1424,7 +1424,7 @@ export default defineComponent({
     this.removeVideoMetadataCacheClearedListener?.()
     this.removeIpBlockRecoveryScriptFinishedListener?.()
     if ('mediaSession' in navigator) {
-      tabMediaCoordinator.setActionHandlers(this.tabId ?? 'web', 'playlist', {})
+      tabMediaCoordinator.setActionHandlers(this.tabId, 'playlist', {})
     }
     this.deactivateWatchRuntime()
     this.removeTabLifecycle?.()
@@ -3866,7 +3866,7 @@ export default defineComponent({
           this.playlistAfterQueue = { ...this.playlistAfterQueue, autoplay, autoplayChosen: true }
         } else {
           // The page's own value stays the default for other playlists it opens.
-          this.$store.commit('setPlaylistAutoplay', { tabId: this.tabId ?? 'web', key: this.autoplayPlaylistSessionKey, autoplay })
+          this.$store.commit('setPlaylistAutoplay', { tabId: this.tabId, key: this.autoplayPlaylistSessionKey, autoplay })
         }
       } else {
         this.autoplayNextRecommendedVideo = !this.autoplayToggleEnabled
@@ -3894,7 +3894,7 @@ export default defineComponent({
       this.cancelPlaybackNetworkWait()
       this.playerTeardownInProgress = true
       // The next video or the reloaded one plays on, also while the app is hidden
-      if (!closing && tabMediaCoordinator.isPlaying(this.tabId ?? 'web')) this.holdPlaybackService()
+      if (!closing && tabMediaCoordinator.isPlaying(this.tabId)) this.holdPlaybackService()
       try {
         const miniPlayerStartHeight = player.getMiniPlayerHandoffHeight?.() ?? 0
         const uiState = await player.destroyPlayer(options)

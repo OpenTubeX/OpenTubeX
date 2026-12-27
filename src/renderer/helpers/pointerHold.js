@@ -3,7 +3,7 @@ export const DRAG_HOLD_DELAY = 400
 /** How long a press opens a context menu or another secondary action */
 export const MENU_HOLD_DELAY = 500
 /** How far a held pointer may wander, in CSS pixels, before the hold counts as a scroll or drag instead */
-export const HOLD_TOLERANCE = 10
+const HOLD_TOLERANCE = 10
 
 /**
  * Runs `onHold` once the press that `event` started has stayed down and

@@ -3,7 +3,7 @@ import { isMobileWeb, usesMobilePlayer } from './mobilePlayer.js'
 // Controls of the player menu. Controls with a setting key only exist while
 // that setting turns their feature on. Control bar buttons that are not on the
 // control bar join the menu.
-export const PLAYER_MENU_CONTROL_DEFINITIONS = Object.freeze([
+const PLAYER_MENU_CONTROL_DEFINITIONS = Object.freeze([
   { id: 'audioTracks', labelKey: 'Video.Player.Audio Tracks', icon: ['fas', 'podcast'] },
   { id: 'captions', labelKey: 'Settings.Player Settings.Caption Appearance.Captions', icon: ['fas', 'closed-captioning'] },
   { id: 'playbackRate', labelKey: 'Settings.Player Settings.Playback Speed', icon: ['fas', 'gauge'] },

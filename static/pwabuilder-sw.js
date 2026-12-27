@@ -106,7 +106,7 @@ function cacheFirstFetch(event) {
         event.waitUntil(
           fetch(event.request).then(function (response) {
             return updateCache(event.request, response)
-          })
+          }).catch(function () {}) // Offline, the cached file stays as it is
         )
 
         return response

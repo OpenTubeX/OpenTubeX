@@ -59,7 +59,7 @@ export function getRemotePlaylistSortOrderValues(hasPublishedDates, playlistId =
  * its videos or `UUPS…` for its popular Shorts, which hold only its own videos.
  * @param {string} playlistId
  */
-export function isChannelUploadsPlaylist(playlistId) {
+function isChannelUploadsPlaylist(playlistId) {
   return /^UU(?:[A-Z]{2})?[\w-]{22}$/.test(playlistId)
 }
 
@@ -272,13 +272,13 @@ export function getPlaylistSkipAvailability({ itemCount, currentIndex, loopEnabl
   }
 }
 
-export function videoDurationPresent(video) {
+function videoDurationPresent(video) {
   if (typeof video.lengthSeconds !== 'number') { return false }
 
   return !(isNaN(video.lengthSeconds) || video.lengthSeconds === 0)
 }
 
-export function videoDurationWithFallback(video) {
+function videoDurationWithFallback(video) {
   if (videoDurationPresent(video)) { return video.lengthSeconds }
 
   // Fallback

@@ -3,10 +3,13 @@ import { isVideoId, sleep } from './sharedUtils.js'
 const nonEmpty = (value, placeholder) => typeof value === 'string' && value.trim().length > 0 && value !== placeholder
 const positive = value => Number.isFinite(Number(value)) && Number(value) > 0
 
+/** Imports from Takeout, LibreTube, and the YouTube account used to save the watch time as the date. */
+export const knowsPublishDate = record => positive(record.published) && record.published !== record.timeWatched
+
 export function needsHistoryRepair(record) {
   return !record.isStation && isVideoId(record.videoId) && (
     !nonEmpty(record.title, record.videoId) || !nonEmpty(record.author) || !nonEmpty(record.authorId) ||
-    !positive(record.published) || !positive(record.lengthSeconds) || record.isLive === true || record.liveNow === true || record.isUpcoming === true
+    !knowsPublishDate(record) || !positive(record.lengthSeconds) || record.isLive === true || record.liveNow === true || record.isUpcoming === true
   )
 }
 
@@ -17,7 +20,7 @@ export function historyRepairPatch(record, metadata) {
   for (const key of ['title', 'author', 'authorId', 'description']) {
     if (!nonEmpty(record[key], key === 'title' ? record.videoId : undefined) && nonEmpty(metadata[key])) patch[key] = metadata[key]
   }
-  if (!positive(record.published) && positive(metadata.published)) patch.published = metadata.published
+  if (!knowsPublishDate(record) && positive(metadata.published)) patch.published = metadata.published
   if (metadata.isLive === true || metadata.isUpcoming === true) {
     patch.isLive = metadata.isLive === true
     patch.liveNow = metadata.isLive === true

@@ -9,7 +9,7 @@ import { calculateColorLuminance } from '../helpers/colors'
  * @param {CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D} context
  * @param {string[]} colors bottom-most color first
  */
-export function flattenColors(context, colors) {
+function flattenColors(context, colors) {
   context.fillStyle = '#000000'
   context.fillRect(0, 0, 1, 1)
   for (const color of colors) {

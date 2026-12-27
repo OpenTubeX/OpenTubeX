@@ -980,7 +980,7 @@ const downloadMenuItems = computed(() => downloadTemplateMenuItems({
 function openDownloadMenu() {
   openButtonMenu(downloadButton.value.$el, downloadMenuItems, t('Downloads.Download'))
 }
-const musicMode = computed(() => store.getters.getTabMusicMode(tabId ?? 'web'))
+const musicMode = computed(() => store.getters.getTabMusicMode(tabId))
 const defaultPlaybackRate = computed(() => store.getters.getDefaultPlayback)
 const currentPlaybackRate = ref(defaultPlaybackRate.value)
 /** @type {import('vue').Ref<boolean | null>} null until the player reports it */
@@ -2213,7 +2213,7 @@ function handleMediaEnded(sleepTimerEnded = false) {
   if (sleepTimerEnded) showWellbeingPromptAtEnd()
   // Android keeps its playback service for the next item until this reports
   // that nothing follows.
-  if (sleepTimerEnded || !continueWithQueue()) tabMediaCoordinator.releaseEndedPlayback(tabId ?? 'web')
+  if (sleepTimerEnded || !continueWithQueue()) tabMediaCoordinator.releaseEndedPlayback(tabId)
 }
 
 /**
@@ -2338,7 +2338,7 @@ function playNextQueuedItem({ autoplay = true } = {}) {
 
 // The operating system's media controls offer the same skip as the player.
 watch([() => nextQueuedItem.value !== null, canSkipToPrevious], ([canSkipNext, canSkipPrevious]) => {
-  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {
+  tabMediaCoordinator.setActionHandlers(tabId, 'playlist', {
     ...canSkipPrevious ? { previoustrack: skipToPrevious } : {},
     ...canSkipNext ? { nexttrack: skipToNext } : {}
   })
@@ -2399,7 +2399,7 @@ function handlePlayerError(error) {
     loadMedia(mediaUrl.value, attemptUsedCookies.value, failedPlayback, true)
     return
   }
-  tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
+  tabMediaCoordinator.releasePlaybackStart(tabId)
   drmError.value = error?.code === 6001
   errorMessage.value = drmError.value
     ? t('Video.External DRM Protected')
@@ -2643,8 +2643,8 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   const generation = ++loadGeneration
   // Android refuses to start its playback service again once the app is hidden,
   // so media that plays on keeps it while it loads.
-  if ((queuedAutoplay.value || tabMediaCoordinator.isPlaying(tabId ?? 'web')) && !autoplaysInBackground.value &&
-    store.getters.getContinuePlaybackWhenScreenIsLocked) tabMediaCoordinator.holdPlaybackStart(tabId ?? 'web')
+  if ((queuedAutoplay.value || tabMediaCoordinator.isPlaying(tabId)) && !autoplaysInBackground.value &&
+    store.getters.getContinuePlaybackWhenScreenIsLocked) tabMediaCoordinator.holdPlaybackStart(tabId)
   companionAudioNeeded.value = false
   playerErrorHandler.value = error => {
     if (generation === loadGeneration) handlePlayerError(error)
@@ -2696,7 +2696,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   if (!isYtDlpMediaUrl(url)) {
     errorMessage.value = t('Video.Invalid Media URL')
     loading.value = false
-    tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
+    tabMediaCoordinator.releasePlaybackStart(tabId)
     return
   }
 
@@ -2782,7 +2782,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   } finally {
     if (generation === loadGeneration) {
       loading.value = false
-      if (source.value === null) tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
+      if (source.value === null) tabMediaCoordinator.releasePlaybackStart(tabId)
       // Like on the watch page, the theatre default only applies to media that
       // loads with a sidebar until a panel opens.
       useTheatreMode.value &&= theatreTogglePossible.value
@@ -2832,8 +2832,8 @@ useTabLifecycle({
 onBeforeUnmount(() => {
   fullWindowCover.hide()
   window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: downloadMenuItems }))
-  tabMediaCoordinator.setActionHandlers(tabId ?? 'web', 'playlist', {})
-  tabMediaCoordinator.releasePlaybackStart(tabId ?? 'web')
+  tabMediaCoordinator.setActionHandlers(tabId, 'playlist', {})
+  tabMediaCoordinator.releasePlaybackStart(tabId)
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
   releaseDownloadedFiles()

@@ -6,7 +6,7 @@ import { emitCommentPinsChanged, emitCommentPinsSaved, onCommentPinsChanged as o
 export { hasPinnedCommentReply, sanitizeCommentSnapshot }
 
 /** Where versions before the datastore kept every profile's pins */
-export const LEGACY_STORAGE_KEY = 'opentubex-comment-pins'
+const LEGACY_STORAGE_KEY = 'opentubex-comment-pins'
 
 export function getCommentPinStorageKey(profileId, contentId, isPost = false) {
   return `${profileId}:${isPost ? 'post' : 'video'}:${contentId}`

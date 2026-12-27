@@ -8,7 +8,7 @@ export { createYatteeAuthorization } from './yatteeAuthorization.js'
 // Invidious API. These helpers adapt the parts where its responses differ.
 
 /** The channel tabs yattee-server implements, using OpenTubeX's tab names. */
-export const YATTEE_CHANNEL_TABS = ['videos', 'shorts', 'live', 'playlists', 'about']
+const YATTEE_CHANNEL_TABS = ['videos', 'shorts', 'live', 'playlists', 'about']
 
 // The server builds absolute URLs for these routes from the request's Host
 // header, which is wrong when a reverse proxy doesn't forward it.
@@ -349,11 +349,12 @@ export function createYatteeResponseError(response, body) {
  * @param {object} [options]
  * @param {typeof fetch} [options.fetch] for the API requests
  * @param {typeof fetch | null} [options.mediaFetch] checks that the player may load the server's streams
+ * @param {typeof fetch | null} [options.probeFetch] tells a server that blocks this origin from one that does not answer
  * @param {boolean} [options.requireHttps] whether the player needs HTTPS, see {@link isYatteeServerPlayableOnAndroid}
  * @param {number} [options.timeout] milliseconds to wait for each response
  * @returns {Promise<{ ok: true, version: string | null } | { ok: false, error: YatteeConnectionError, status?: number }>}
  */
-export async function checkYatteeServer(serverUrl, authorization, { fetch: fetchFunction = fetch, mediaFetch = null, requireHttps = false, timeout = 15_000 } = {}) {
+export async function checkYatteeServer(serverUrl, authorization, { fetch: fetchFunction = fetch, mediaFetch = null, probeFetch = null, requireHttps = false, timeout = 15_000 } = {}) {
   if (serverUrl === '') return { ok: false, error: 'invalid-url' }
 
   let response
@@ -364,8 +365,15 @@ export async function checkYatteeServer(serverUrl, authorization, { fetch: fetch
       signal: AbortSignal.timeout(timeout),
       ...(authorization ? { headers: { Authorization: authorization } } : {}),
     })
-  } catch {
-    return { ok: false, error: 'unreachable' }
+  } catch (error) {
+    if (!probeFetch || error?.name === 'TimeoutError') return { ok: false, error: 'unreachable' }
+    try {
+      // The browser hides why a request failed. Without CORS, it only fails when the server does not answer.
+      await probeFetch(`${serverUrl}/health`, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(timeout) })
+      return { ok: false, error: 'cors' }
+    } catch {
+      return { ok: false, error: 'unreachable' }
+    }
   }
 
   if (response.status === 401) return { ok: false, error: 'invalid-credentials', status: 401 }

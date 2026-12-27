@@ -59,7 +59,7 @@ export function getThemePrimaryColor(baseTheme, mainColor, secColor, customTheme
 }
 
 /** Resolve the Tally accent setting, following the system accent when requested and available. */
-export function resolveSignalAccentColor(value) {
+function resolveSignalAccentColor(value) {
   return value === MATERIAL_SYSTEM_SEED ? getSystemAccentColor() ?? DEFAULT_SIGNAL_ACCENT_COLOR : value
 }
 

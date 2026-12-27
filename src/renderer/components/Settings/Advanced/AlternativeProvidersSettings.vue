@@ -346,7 +346,7 @@ async function testYatteeConnection() {
       // Like the API requests, the check uses native HTTP on mobile, but the player uses the WebView
       IS_CAPACITOR
         ? { fetch: (url, init) => capacitorHttpFetch(url, { ...init, allowHttp: true }), mediaFetch: fetch, requireHttps: !IS_IOS }
-        : undefined
+        : process.env.IS_ELECTRON ? undefined : { probeFetch: fetch }
     )
 
     yatteeConnectionStatus.value = result.ok
@@ -367,7 +367,7 @@ function getYatteeConnectionErrorMessage({ error, status }) {
     case 'unreachable':
       return t('Settings.General Settings.Yattee Server.Errors.Unreachable')
     case 'cors':
-      return t('Settings.General Settings.Yattee Server.Errors.Media not allowed', { origins: 'https://localhost,capacitor://localhost' })
+      return t('Settings.General Settings.Yattee Server.Errors.Media not allowed', { origins: IS_CAPACITOR ? 'https://localhost,capacitor://localhost' : window.location.origin })
     case 'https-required':
       return t('Yattee Server.Errors.HTTPS required')
     case 'not-yattee':

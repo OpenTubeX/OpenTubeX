@@ -1,4 +1,4 @@
-export const MIN_FIXED_TAB_WIDTH = 80
+const MIN_FIXED_TAB_WIDTH = 80
 export const MAX_FIXED_TAB_WIDTH = 320
 export const FIXED_TAB_WIDTH_STEP = 10
 // The Tab Width slider's Auto position, one step below the narrowest width

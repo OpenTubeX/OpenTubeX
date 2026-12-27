@@ -2,7 +2,7 @@
 // redacted when they are recorded, so private data never sits in the buffer.
 
 export const DIAGNOSTIC_LOG_LEVELS = ['debug', 'log', 'info', 'warn', 'error']
-export const DIAGNOSTIC_LOG_LIMIT = 500
+const DIAGNOSTIC_LOG_LIMIT = 500
 export const DIAGNOSTIC_ENTRY_MAX_LENGTH = 4000
 // Redaction runs on the thread that logged, so it only sees what can be kept
 // plus room for redactions that shorten the text

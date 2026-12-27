@@ -5,15 +5,15 @@
 const requests = new Set()
 
 /**
- * @param {string | null | undefined} tabId
+ * @param {string} tabId
  * @param {string} fullPath
  */
 function requestKey(tabId, fullPath) {
-  return `${tabId ?? 'web'}\n${fullPath}`
+  return `${tabId}\n${fullPath}`
 }
 
 /**
- * @param {string | null | undefined} tabId
+ * @param {string} tabId
  * @param {string} fullPath the route that plays the queued item
  */
 export function requestQueuedPlayback(tabId, fullPath) {
@@ -21,7 +21,7 @@ export function requestQueuedPlayback(tabId, fullPath) {
 }
 
 /**
- * @param {string | null | undefined} tabId
+ * @param {string} tabId
  * @param {string} fullPath
  * @returns {boolean} whether the queue opened this route, once per request
  */

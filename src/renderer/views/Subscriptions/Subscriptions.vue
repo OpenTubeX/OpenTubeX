@@ -432,6 +432,7 @@ import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptio
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
 import { SUBSCRIPTION_FEEDS } from '../../helpers/subscriptionFeeds'
 import { getEnabledSubscriptionFeedSources, getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
+import { readStored, writeStored } from '../../helpers/deviceStorage'
 import {
   activeRssFeedFilter,
   getRssFeedsAutoRefreshInterval,
@@ -732,7 +733,7 @@ const platformFeedTabs = computed(() => platformFeedCategories.value.map(id => (
   label: { videos: t('Global.Videos'), live: t('Global.Live'), clips: t('Subscriptions.Platforms.Clips') }[id]
 })))
 /** @type {import('vue').Ref<'videos' | 'live' | 'clips'>} */
-const storedPlatformFeedTab = ref(/** @type {'videos' | 'live' | 'clips'} */ (localStorage.getItem(PLATFORM_FEED_TAB_STORAGE_KEY) ?? 'videos'))
+const storedPlatformFeedTab = ref(/** @type {'videos' | 'live' | 'clips'} */ (readStored(PLATFORM_FEED_TAB_STORAGE_KEY) ?? 'videos'))
 /** The stored tab, or the first one while the shown platforms have no such items */
 const currentPlatformFeedTab = computed(() => platformFeedCategories.value.includes(storedPlatformFeedTab.value)
   ? storedPlatformFeedTab.value
@@ -744,7 +745,7 @@ const currentPlatformFeedTab = computed(() => platformFeedCategories.value.inclu
 function changePlatformFeedTab(tab) {
   if (tab === currentPlatformFeedTab.value) return
   storedPlatformFeedTab.value = tab
-  localStorage.setItem(PLATFORM_FEED_TAB_STORAGE_KEY, tab)
+  writeStored(PLATFORM_FEED_TAB_STORAGE_KEY, tab)
   resetTabScroll('platforms')
 }
 
@@ -939,12 +940,8 @@ onBeforeUnmount(() => {
 
 watch(currentTab, async (value) => {
   resetHeaderScrollVisibility()
-  if (value !== null) {
-    // Use the last selected feed when opening another subscription view
-    localStorage.setItem(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY, value)
-  } else {
-    localStorage.removeItem(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)
-  }
+  // Use the last selected feed when opening another subscription view
+  writeStored(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY, value)
 
   if (!isMounted) {
     scrollPositionOwnerTab = value
@@ -1023,7 +1020,7 @@ const visibleNewFeedTabs = computed(() => visibleTabs.value
   .filter(tab => tab != null && isNewSubscriptionFeedContentType(store.getters, tab.id) &&
     (tab.id !== 'posts' || !store.getters.getUseRssFeeds)))
 
-const storedNewFeedTab = localStorage.getItem(currentNewFeedTabStorageKey)
+const storedNewFeedTab = readStored(currentNewFeedTabStorageKey)
 /** @type {import('vue').Ref<'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'>} */
 const currentNewFeedTab = ref(storedNewFeedTab ?? 'videos')
 // Like the tabs, the dots leave out the items that the feed filters hide
@@ -1087,7 +1084,7 @@ watch(visibleNewFeedTabs, tabs => {
 }, { immediate: true })
 
 watch(currentNewFeedTab, value => {
-  localStorage.setItem(currentNewFeedTabStorageKey, value)
+  writeStored(currentNewFeedTabStorageKey, value)
 })
 
 watch(visibleTabs, (value) => {
@@ -1105,7 +1102,7 @@ if (visibleTabs.value.length === 0) {
   currentTab.value = null
 } else {
   const requestedTabId = typeof route.query.tab === 'string' ? route.query.tab : null
-  const lastCurrentTabId = localStorage.getItem(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)
+  const lastCurrentTabId = readStored(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)
   if (requestedTabId !== null && visibleTabs.value.includes(requestedTabId)) {
     changeTab(requestedTabId)
   } else if (lastCurrentTabId !== null) {

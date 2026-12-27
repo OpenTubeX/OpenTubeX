@@ -77,7 +77,7 @@ export const upNextComputed = {
    */
   playlistAutoplayChoice: function () {
     if (this.returnsToPlaylist && this.playlistAfterQueue.autoplay !== undefined) return this.playlistAfterQueue.autoplay
-    return this.$store.getters.getPlaylistAutoplay(this.tabId ?? 'web', this.autoplayPlaylistSessionKey)
+    return this.$store.getters.getPlaylistAutoplay(this.tabId, this.autoplayPlaylistSessionKey)
   },
   /**
    * The playlist video to continue with once the watch queue, which interrupted
@@ -87,10 +87,10 @@ export const upNextComputed = {
    */
   playlistAfterQueue: {
     get: function () {
-      return this.$store.getters.getPlaylistAfterQueue(this.tabId ?? 'web')
+      return this.$store.getters.getPlaylistAfterQueue(this.tabId)
     },
     set: function (value) {
-      this.$store.commit('setPlaylistAfterQueue', { tabId: this.tabId ?? 'web', value })
+      this.$store.commit('setPlaylistAfterQueue', { tabId: this.tabId, value })
     }
   },
   /**
@@ -241,7 +241,7 @@ export const upNextMethods = {
 
   /** Nothing plays after the ended video, so the player shows its end screen. */
   stopAfterVideoEnded: function () {
-    tabMediaCoordinator.releaseEndedPlayback(this.tabId ?? 'web')
+    tabMediaCoordinator.releaseEndedPlayback(this.tabId)
     this.$refs.player?.stopAutoplay()
   },
 
@@ -505,7 +505,7 @@ export const upNextMethods = {
     const { route, autoplay: playlistAutoplays, autoplayChosen } = this.playlistAfterQueue
     this.playlistAfterQueue = null
     // The playlist keeps a choice the viewer made for the entries after the return.
-    if (autoplayChosen) this.$store.commit('setPlaylistAutoplay', { tabId: this.tabId ?? 'web', key: routePlaylistSessionKey(route), autoplay: playlistAutoplays })
+    if (autoplayChosen) this.$store.commit('setPlaylistAutoplay', { tabId: this.tabId, key: routePlaylistSessionKey(route), autoplay: playlistAutoplays })
     if (autoplay) {
       // Media from other sites plays on its own page, which starts it.
       if (route.path.startsWith('/watch/')) this.queuedPlaybackVideoId = route.path.slice('/watch/'.length)
@@ -543,7 +543,7 @@ export const upNextMethods = {
   // Keeps the operating system's media controls in sync with the player's skip
   // buttons, so that both offer the same skips and take the same route to them
   syncMediaSessionSkipHandlers: function () {
-    tabMediaCoordinator.setActionHandlers(this.tabId ?? 'web', 'playlist', {
+    tabMediaCoordinator.setActionHandlers(this.tabId, 'playlist', {
       previoustrack: this.canSkipToPreviousVideo ? this.handleSkipToPrev : null,
       nexttrack: this.canSkipToNextVideo ? this.handleSkipToNext : null
     })

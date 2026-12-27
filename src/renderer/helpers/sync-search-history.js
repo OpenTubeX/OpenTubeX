@@ -78,7 +78,7 @@ function liveRemovals(removals, clearedAt, cutoff) {
  * @param {string} key
  * @param {{ removals: ReadonlyMap<string, number>, clearedAt: number, cutoff: number | null }} marks
  */
-export function isSearchRemoved(entry, key, { removals, clearedAt, cutoff }) {
+function isSearchRemoved(entry, key, { removals, clearedAt, cutoff }) {
   return entry.lastUpdatedAt <= clearedAt ||
     entry.lastUpdatedAt <= (removals.get(key) ?? 0) ||
     (cutoff !== null && entry.lastUpdatedAt < cutoff)

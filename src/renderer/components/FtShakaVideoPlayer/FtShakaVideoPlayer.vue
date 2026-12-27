@@ -1087,7 +1087,7 @@ const shortsNavigationSuspended = ref(false)
 
 const playerIsPresented = computed(() => !shortsNavigationSuspended.value && (isTabPresented?.value ?? true))
 
-const mediaTabId = tabId ?? 'web'
+const mediaTabId = tabId
 
 const lightsOff = computed(() => store.getters.getTabLightsOff(mediaTabId))
 const showHideVideoToggle = computed(() => store.getters.getShowHideVideoToggle)

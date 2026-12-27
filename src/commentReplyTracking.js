@@ -13,7 +13,7 @@ const SEEN_REPLY_LIMIT = 500
 export const COMMENT_TEXT_LIMIT = 500
 
 /** An author's comments per thread whose hearts are checked, as each may need a request of its own. */
-export const HEART_COMMENT_LIMIT = 10
+const HEART_COMMENT_LIMIT = 10
 
 const ID_PATTERN = /^[\w-]+$/
 // Post IDs, like comment IDs, start with Ug and are longer than the 11
@@ -104,7 +104,7 @@ function isTrackedCommentThread(value) {
  * When a watched comment was last active, which its watching follows.
  * @param {TrackedCommentThread} thread
  */
-export function getLastActivity(thread) {
+function getLastActivity(thread) {
   return thread.activeAt ?? thread.postedAt
 }
 

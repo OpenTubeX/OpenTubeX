@@ -137,11 +137,11 @@ export function keepFocusOffCoveredPage(getCover, leave) {
 /**
  * Lets the placeholder of a video that starts in full window (`.fullWindowCover`)
  * cover the page until its player does.
- * @param {string | null | undefined} tabId
+ * @param {string} tabId
  */
 export function createFullWindowCover(tabId) {
   // Not the player's owner: the previous video's player can end after this starts.
-  const owner = `loading:${tabId ?? 'web'}`
+  const owner = `loading:${tabId}`
   let handleBack = () => {}
   let stopKeepingFocus = () => {}
 

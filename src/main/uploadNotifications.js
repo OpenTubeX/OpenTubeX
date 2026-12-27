@@ -89,11 +89,13 @@ export function createUploadNotifier({ file, show, fetch: fetchUrl = fetch, isWa
         const key = `${channelId}:${feedType}`
         const knownBefore = current.known[key]
         const withheldBefore = current.withheld?.[channelId]
+        const upcomingBefore = current.upcoming?.[channelId]
         const uploads = takeVisibleUploads(current, channelId, feedType, entries, channel.membersOnly === true)
         // Most refreshes find every feed unchanged. Rewriting the whole state
         // for each of them made a refresh write it once per channel feed.
         if (uploads.length > 0 || !sameIds(knownBefore, current.known[key]) ||
-          !sameIds(withheldBefore, current.withheld?.[channelId])) {
+          !sameIds(withheldBefore, current.withheld?.[channelId]) ||
+          !sameIds(upcomingBefore, current.upcoming?.[channelId])) {
           await save()
         }
         return uploads

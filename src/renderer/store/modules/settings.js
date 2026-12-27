@@ -239,9 +239,9 @@ const TUTORIAL_STATE_SETTING_IDS = new Set([
 // HELPERS
 const capitalize = str => str.charAt(0).toUpperCase() + str.slice(1)
 export const defaultGetterId = settingId => 'get' + capitalize(settingId)
-export const defaultMutationId = settingId => 'set' + capitalize(settingId)
+const defaultMutationId = settingId => 'set' + capitalize(settingId)
 export const defaultUpdaterId = settingId => 'update' + capitalize(settingId)
-export const defaultSideEffectsTriggerId = settingId =>
+const defaultSideEffectsTriggerId = settingId =>
   'trigger' + capitalize(settingId) + 'SideEffects'
 /*****/
 
@@ -700,7 +700,7 @@ const PROFILE_SPECIFIC_SETTINGS = new Set()
  * Whether a profile with its own settings can give the setting its own value.
  * @param {unknown} settingId
  */
-export function isProfileSpecificSetting(settingId) {
+function isProfileSpecificSetting(settingId) {
   return typeof settingId === 'string' && PROFILE_SPECIFIC_SETTINGS.has(settingId)
 }
 
@@ -709,7 +709,7 @@ export function isProfileSpecificSetting(settingId) {
  * @param {unknown} settings
  * @returns {Record<string, unknown>}
  */
-export function sanitizeProfileSettings(settings) {
+function sanitizeProfileSettings(settings) {
   return profileSettingsOf(settings, isProfileSpecificSetting)
 }
 
@@ -727,7 +727,7 @@ export function syncedProfileSettings(settings, isSynced) {
  * @param {Record<string, any>} settings the settings state
  * @param {string | null} target
  */
-export function planProfileSettings(settings, target) {
+function planProfileSettings(settings, target) {
   return planProfileSettingsOf(settings, target, isProfileSpecificSetting, normalizeProfileSetting)
 }
 

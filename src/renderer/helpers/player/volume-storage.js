@@ -1,4 +1,4 @@
-import { readStoredJson, writeStored } from '../deviceStorage.js'
+import { readStored, readStoredJson, writeStored } from '../deviceStorage.js'
 
 const VOLUME_KEY = 'playerVolume'
 const MUTED_KEY = 'playerMuted'
@@ -21,14 +21,14 @@ export function getRememberedPlayerVolume(device) {
   const deviceVolume = device === null ? undefined : getDeviceVolumes()[device]
   const volume = typeof deviceVolume === 'number'
     ? deviceVolume
-    : parseFloat(localStorage.getItem(VOLUME_KEY))
+    : parseFloat(readStored(VOLUME_KEY))
   if (Number.isNaN(volume)) {
     return null
   }
 
   return {
     volume: Math.min(1, Math.max(0, volume)),
-    muted: localStorage.getItem(MUTED_KEY) === 'true'
+    muted: readStored(MUTED_KEY) === 'true'
   }
 }
 

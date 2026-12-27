@@ -89,7 +89,7 @@ export function parsePlatformLabel(item) {
  * @param {string[]} platforms
  * @returns {boolean}
  */
-export function releaseNoteAppliesTo(item, platforms) {
+function releaseNoteAppliesTo(item, platforms) {
   const labeled = parsePlatformLabel(item).platforms ?? DEFAULT_RELEASE_NOTE_PLATFORMS
 
   return labeled.some((platform) => platforms.includes(platform))

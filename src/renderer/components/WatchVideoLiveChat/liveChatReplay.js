@@ -1,7 +1,7 @@
 /**
  * How far ahead of the player replay messages are fetched, in milliseconds.
  */
-export const REPLAY_PREFETCH_MS = 20_000
+const REPLAY_PREFETCH_MS = 20_000
 
 /**
  * @param {string|undefined} videoOffsetTimeMsec the raw offset of a replay action

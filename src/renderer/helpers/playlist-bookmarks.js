@@ -13,7 +13,7 @@ function canonicalYouTubeImageUrl(url, proxiedPath, youtubeOrigin) {
     : url
 }
 
-export function canonicalPlaylistThumbnailUrl(url) {
+function canonicalPlaylistThumbnailUrl(url) {
   return canonicalYouTubeImageUrl(url, '/vi/', `${YOUTUBE_THUMBNAIL_ORIGIN}/vi/`)
 }
 

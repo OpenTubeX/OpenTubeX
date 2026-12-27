@@ -19,7 +19,7 @@ function getChannelIdsByName(videos) {
  * @param {Map<string, string | null> | null} channelIdsByName
  * @returns {string}
  */
-export function getHistoryChannelKey(video, channelIdsByName) {
+function getHistoryChannelKey(video, channelIdsByName) {
   const id = video.authorId || channelIdsByName?.get(video.author)
   if (id) return `id:${id}`
   if (video.author) return `name:${video.author}`

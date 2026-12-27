@@ -281,7 +281,6 @@ export function youTubeHistoryRecords(videos, now) {
       timeWatched,
       author: video.author,
       authorId: video.authorId,
-      published: timeWatched,
       lengthSeconds: video.lengthSeconds === '' ? null : video.lengthSeconds,
       watchProgress: 1,
       isLive: video.liveNow,

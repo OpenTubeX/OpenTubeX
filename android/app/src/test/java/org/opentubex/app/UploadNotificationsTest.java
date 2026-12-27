@@ -80,6 +80,24 @@ public class UploadNotificationsTest {
     }
 
     @Test
+    public void notifiesAScheduledVideoBelowANewerUploadOnce() throws Exception {
+        JSONObject state = new JSONObject();
+        JSONObject scheduled = entry("premiere", NOW + HOUR).put("upcoming", true);
+        JSONObject premiere = entry("premiere", NOW).put("live", true);
+        UploadNotifications.takeNewUploads(state, "UC1", "videos", Arrays.asList(entry("a", NOW - HOUR)), NOW);
+        UploadNotifications.takeNewUploads(state, "UC1", "videos", Arrays.asList(entry("b", NOW), scheduled, entry("a", NOW - HOUR)), NOW);
+
+        List<JSONObject> feed = Arrays.asList(entry("b", NOW), premiere, entry("a", NOW - HOUR));
+        assertEquals(Arrays.asList("premiere"), ids(UploadNotifications.takeNewUploads(state, "UC1", "videos", feed, NOW)));
+        assertTrue(UploadNotifications.takeNewUploads(state, "UC1", "videos", feed, NOW).isEmpty());
+
+        // A newly watched feed can be the first to list it once it airs.
+        state = new JSONObject();
+        UploadNotifications.takeNewUploads(state, "UC1", "live", Arrays.asList(scheduled, entry("a", NOW - HOUR)), NOW);
+        assertEquals(Arrays.asList("premiere"), ids(UploadNotifications.takeNewUploads(state, "UC1", "videos", feed, NOW)));
+    }
+
+    @Test
     public void readsVideosAndPostsFromSavedResponses() throws Exception {
         JSONObject invidiousVideos = new JSONObject().put("videos", new JSONArray()
             .put(new JSONObject().put("videoId", "jNQXAC9IVRw").put("title", "Video").put("published", 1000).put("liveNow", true)));

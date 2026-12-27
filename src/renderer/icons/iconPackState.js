@@ -33,7 +33,7 @@ const STARTUP_ICON_PACK_KEY = 'opentubex-startup-icon-pack'
  * bundle before the settings datastore finishes reading.
  * @param {IconPackId} pack
  */
-export function rememberStartupIconPack(pack) {
+function rememberStartupIconPack(pack) {
   writeStored(STARTUP_ICON_PACK_KEY, pack)
 }
 

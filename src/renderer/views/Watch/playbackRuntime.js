@@ -119,7 +119,7 @@ export const playbackRuntimeMethods = {
   holdPlaybackService(metadata = null) {
     // Playback pauses in the background without the setting.
     if (!this.$store.getters.getContinuePlaybackWhenScreenIsLocked) return
-    tabMediaCoordinator.holdPlaybackStart(this.tabId ?? 'web', metadata)
+    tabMediaCoordinator.holdPlaybackStart(this.tabId, metadata)
   },
 
   /**
@@ -130,13 +130,13 @@ export const playbackRuntimeMethods = {
   releasePlaybackService() {
     if (this.watchingPlaylist && this.skipUnavailablePlaylistVideo &&
       this.$store.getters.getSkipUnavailablePlaylistVideos) return false
-    tabMediaCoordinator.releasePlaybackStart(this.tabId ?? 'web')
+    tabMediaCoordinator.releasePlaybackStart(this.tabId)
     return true
   },
 
   /** The playlist has no other video to skip to from this unavailable one. */
   handleUnavailableVideoKept() {
-    tabMediaCoordinator.releasePlaybackStart(this.tabId ?? 'web')
+    tabMediaCoordinator.releasePlaybackStart(this.tabId)
     if (this.errorMessage) this.showPlaybackFailure(this.errorMessage)
   },
 
@@ -215,7 +215,7 @@ export const playbackRuntimeMethods = {
    * tab leaves the playlist. Runs after `checkIfPlaylist`, like audio only.
    */
   applyPlaylistMusicMode() {
-    this.$store.commit('setTabMusicModePlaylist', { tabId: this.tabId ?? 'web', playlist: this.selectedUserPlaylist })
+    this.$store.commit('setTabMusicModePlaylist', { tabId: this.tabId, playlist: this.selectedUserPlaylist })
   },
 
   /** Plays the current video with audio only, as Play in Background does. */
@@ -262,7 +262,7 @@ export const playbackRuntimeMethods = {
       await this.destroyPlayer(player, { closing: true })
     }
     // A video that was still loading doesn't play anymore.
-    tabMediaCoordinator.releasePlaybackStart(this.tabId ?? 'web')
+    tabMediaCoordinator.releasePlaybackStart(this.tabId)
   },
 
   /**

@@ -128,7 +128,7 @@ function parseWebmByteRanges(view) {
  * @returns {StreamByteRanges | { requiredBytes: number } | null} null when the stream
  * doesn't contain the sections needed for a DASH manifest
  */
-export function parseStreamByteRanges(buffer, isWebm) {
+function parseStreamByteRanges(buffer, isWebm) {
   const view = new DataView(buffer)
 
   return isWebm ? parseWebmByteRanges(view) : parseMp4ByteRanges(view)

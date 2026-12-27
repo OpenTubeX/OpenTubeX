@@ -3,6 +3,7 @@ import store from '../store/index'
 import { refreshRssFeeds, rssFeedsRefreshing } from '../helpers/rssFeeds'
 import { getFollowedChannels, platformFeedRefreshing, refreshPlatformFeed } from '../helpers/platformFeed'
 import { SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from '../helpers/subscriptionTabs'
+import { readStored } from '../helpers/deviceStorage'
 import { refreshFeedTogether, refreshSubscriptionFeedTogether } from '../helpers/feedsRefreshedTogether'
 import { useRefreshAllSubscriptionFeeds } from './useRefreshAllSubscriptionFeeds'
 import { useVisibleSubscriptionTabs } from './useVisibleSubscriptionTabs'
@@ -24,7 +25,7 @@ export function useSubscriptionsHoldRefresh() {
   const refreshAllFeeds = useRefreshAllSubscriptionFeeds()
 
   function refresh() {
-    const savedTab = localStorage.getItem(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)
+    const savedTab = readStored(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)
     const tab = visibleTabs.value.includes(savedTab) ? savedTab : visibleTabs.value[0]
 
     if (tab === 'new') {

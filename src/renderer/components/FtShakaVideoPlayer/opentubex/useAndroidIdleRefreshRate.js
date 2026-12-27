@@ -9,7 +9,7 @@ const IDLE_REFRESH_RATE = 60
  * @param {number | null | undefined} frameRate unknown for some sources, such as downloads
  * @returns {boolean}
  */
-export function fitsIdleRefreshRate(frameRate) {
+function fitsIdleRefreshRate(frameRate) {
   if (!frameRate) return false
   const refreshesPerFrame = IDLE_REFRESH_RATE / frameRate
   // Tolerates 29.97 and 59.94 fps, but not a playback speed of 1.05x.

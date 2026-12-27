@@ -90,7 +90,7 @@ export function rememberMissingThumbnail(src, fallback) {
  * @param {string} src
  * @returns {string} the largest version not known to be missing
  */
-export function skipMissingThumbnails(src) {
+function skipMissingThumbnails(src) {
   let source = src
   while (missingThumbnails.has(source)) source = missingThumbnails.get(source)
   return source

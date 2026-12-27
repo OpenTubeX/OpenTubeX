@@ -15,7 +15,7 @@ const MAIN_PROCESS_SETTINGS = new Set([
 // cookie file that yt-dlp writes back. Native pickers set them, so a
 // compromised renderer cannot point them anywhere. The renderer may still
 // reset them to their default.
-export const PICKER_PATH_SETTINGS = Object.freeze([
+const PICKER_PATH_SETTINGS = Object.freeze([
   'externalPlayerExecutable',
   'thumbnailFolderPath',
   'videoIpBlockScriptPath',

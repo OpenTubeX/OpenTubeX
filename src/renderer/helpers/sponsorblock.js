@@ -339,7 +339,7 @@ export async function getSponsorBlockContributionStats() {
 /**
  * @returns {Promise<string>}
  */
-export async function getOrCreateSponsorBlockUserId() {
+async function getOrCreateSponsorBlockUserId() {
   const existingUserId = getExistingSponsorBlockUserId()
   if (existingUserId !== '') return existingUserId
 

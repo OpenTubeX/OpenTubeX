@@ -26,7 +26,7 @@ function getOverrideOwner(entry) {
  * @param {string} entry
  * @returns {string | null} the program the entry's Exec key starts
  */
-export function getDesktopEntryProgram(entry) {
+function getDesktopEntryProgram(entry) {
   let group = ''
   for (const line of entry.split('\n')) {
     const trimmed = line.trim()
@@ -48,7 +48,7 @@ export function getDesktopEntryProgram(entry) {
  * @param {string} program
  * @param {string} owner the app or executable making the copy
  */
-export function createDesktopEntryOverride(entry, iconPath, program, owner) {
+function createDesktopEntryOverride(entry, iconPath, program, owner) {
   const lines = []
   let group = ''
   for (const line of entry.replaceAll('\r\n', '\n').split('\n')) {

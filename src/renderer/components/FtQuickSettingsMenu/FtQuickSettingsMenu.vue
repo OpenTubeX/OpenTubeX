@@ -104,7 +104,7 @@ const focusRequest = ref(0)
 let mouseDownOnTrigger = false
 
 const activeProfile = computed(() => store.getters.getActiveProfile)
-const musicModeTabId = computed(() => store.getters.getActiveTabId ?? 'web')
+const musicModeTabId = computed(() => store.getters.getActiveTabId)
 const musicMode = computed(() => store.getters.getTabMusicMode(musicModeTabId.value))
 const openProfileListFirst = computed(() => store.getters.getOpenProfileListFirst)
 const triggerLabel = computed(() => {

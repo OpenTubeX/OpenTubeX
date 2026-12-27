@@ -160,7 +160,7 @@ function parseSnapshot(value) {
  * @param {Map<string, Part>} saved the snapshot's entries as saved
  * @param {Record<string, unknown>} snapshot
  */
-export function diffSnapshot(saved, snapshot) {
+function diffSnapshot(saved, snapshot) {
   /** @type {[string, string][]} */
   const changed = []
   /** @type {string[]} */

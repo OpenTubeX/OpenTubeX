@@ -282,6 +282,9 @@ test('connection checks report actionable failures', async () => {
   assert.deepEqual(mediaRequests, [`${server}/health`])
   const blocked = async () => { throw new TypeError('Failed to fetch') }
   assert.deepEqual(await checkYatteeServer(server, null, { fetch: info, mediaFetch: blocked }), { ok: false, error: 'cors' })
+  // In the web app, the API requests need them too
+  assert.deepEqual(await checkYatteeServer(server, null, { fetch: blocked, probeFetch: async () => Response.error() }), { ok: false, error: 'cors' })
+  assert.deepEqual(await checkYatteeServer(server, null, { fetch: blocked, probeFetch: blocked }), { ok: false, error: 'unreachable' })
   assert.deepEqual(
     await checkYatteeServer('http://192.168.1.5:8085', null, { fetch: info, mediaFetch: allowed, requireHttps: true }),
     { ok: false, error: 'https-required' }
