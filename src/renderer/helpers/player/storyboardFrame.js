@@ -16,6 +16,19 @@ export async function getStoryboardFrame(player, time) {
 }
 
 /**
+ * A storyboard frame shows the video at its start time, but Shaka returns it
+ * until the next one starts. Past the middle, the next one is closer.
+ * @param {(time: number) => Promise<import('shaka-player').default.extern.Thumbnail | null>} getFrame
+ * @param {number} time
+ */
+export async function findNearestFrame(getFrame, time) {
+  const frame = await getFrame(time)
+  if (!frame || !(time > frame.startTime + frame.duration / 2)) return frame
+  const next = await getFrame(frame.startTime + frame.duration + 0.001)
+  return next?.startTime > frame.startTime ? next : frame
+}
+
+/**
  * What each frame element shows, so that moving the strip skips frames that
  * still show the same image at the same size.
  * @type {WeakMap<Element, { thumbnail: object | null, width: number, height: number }>}

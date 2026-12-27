@@ -3,7 +3,7 @@ import { watch } from 'vue'
 
 import i18n from '../../../i18n/index'
 import { getListedSeekHistoryEntries } from '../../../helpers/player/seekHistory'
-import { getStoryboardFrame, setFrameImage } from '../../../helpers/player/storyboardFrame'
+import { findNearestFrame, getStoryboardFrame, setFrameImage } from '../../../helpers/player/storyboardFrame'
 import { formatDurationAsTimestamp, getRelativeTimeFromDate } from '../../../helpers/utils'
 import { drawMappedIcon } from './mappedIcon'
 import { scheduleOverflowMenuScrollClamp } from './overflowMenu'
@@ -163,7 +163,7 @@ export class SeekHistoryMenu extends shaka.ui.SettingsMenu {
       const position = Number(entry.dataset.position)
       entry.querySelector('.seek-history-progress').style.inlineSize = `${position / duration * 100}%`
 
-      const thumbnail = await getStoryboardFrame(this.player, position)
+      const thumbnail = await findNearestFrame(time => getStoryboardFrame(this.player, time), position)
       if (thumbnail) drawFrame(entry.querySelector('.seek-history-frame-image'), thumbnail)
       return thumbnail
     }))

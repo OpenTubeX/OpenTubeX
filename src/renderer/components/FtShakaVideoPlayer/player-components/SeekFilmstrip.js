@@ -1,4 +1,4 @@
-import { getStoryboardFrame, setFrameImage } from '../../../helpers/player/storyboardFrame.js'
+import { findNearestFrame, getStoryboardFrame, setFrameImage } from '../../../helpers/player/storyboardFrame.js'
 
 // Keep in sync with Shaka's @thumb-size, which positions its own preview.
 export const THUMB_SIZE = 12
@@ -8,7 +8,7 @@ const MAX_PLAYER_HEIGHT_FRACTION = 0.25
 
 /**
  * A strip of consecutive storyboard frames above the seek bar, scrolled so the
- * frame under the marker is the one at the previewed time.
+ * frame under the marker is the one closest to the previewed time.
  */
 export class SeekFilmstrip {
   /**
@@ -55,7 +55,7 @@ export class SeekFilmstrip {
     const max = Number(bar.max)
     // Like Shaka's own preview, stay inside the last storyboard frame at the end,
     // which usually ends on a whole second.
-    const current = await this.getFrame(Math.max(min, Math.min(Math.floor(max) - 0.001, time)))
+    const current = await findNearestFrame(time => this.getFrame(time), Math.max(min, Math.min(Math.floor(max) - 0.001, time)))
     if (request !== this.generation) return
     if (!isUsableFrame(current)) {
       this.hide()
@@ -70,19 +70,24 @@ export class SeekFilmstrip {
     const frameWidth = height * aspectRatio
     markerX ??= THUMB_SIZE / 2 + (max > min ? (time - min) / (max - min) : 0) * (width - THUMB_SIZE)
 
-    // Follow the actual frame boundaries: the last frame is often shorter.
     const count = Math.ceil(width / frameWidth) + 1
     const [before, after] = await Promise.all([this.walk(current, -1, count), this.walk(current, 1, count)])
     if (request !== this.generation) return
     const thumbnails = [...before.reverse(), current, ...after]
-    const pixelsPerSecond = frameWidth / Math.max(...thumbnails.map(thumbnail => thumbnail.duration))
-    const frames = thumbnails
-      .map(thumbnail => ({
-        thumbnail,
-        left: markerX + (thumbnail.startTime - time) * pixelsPerSecond,
-        width: thumbnail.duration * pixelsPerSecond,
+    // The last frame's time is often cut short by the end of the video.
+    const interval = Math.max(...thumbnails.map(thumbnail => thumbnail.duration))
+    const pixelsPerSecond = frameWidth / interval
+    const samples = thumbnails.map(thumbnail => ({ thumbnail, time: thumbnail.startTime }))
+    // Repeat the last frame when the video goes on past it.
+    const last = thumbnails.at(-1)
+    if (last.startTime + interval / 2 < max) samples.push({ thumbnail: last, time: last.startTime + interval })
+    const frames = samples
+      .map(sample => ({
+        thumbnail: sample.thumbnail,
+        // A frame shows the video at its start time, so center it there.
+        left: markerX + (sample.time - interval / 2 - time) * pixelsPerSecond,
       }))
-      .filter(frame => frame.left + frame.width > 0 && frame.left < width)
+      .filter(frame => frame.left + frameWidth > 0 && frame.left < width)
     this.pixelsPerSecond = pixelsPerSecond
 
     // The strip's height is inherited by the seek bar's subtree, so set it only when it changes.
@@ -108,9 +113,9 @@ export class SeekFilmstrip {
         this.marker.before(element)
       }
       element.style.transform = `translateX(${frame.left}px)`
-      const frameWidth = `${frame.width}px`
-      if (element.style.width !== frameWidth) element.style.width = frameWidth
-      setFrameImage(element.firstElementChild, frame.thumbnail, frame.width, height)
+      const elementWidth = `${frameWidth}px`
+      if (element.style.width !== elementWidth) element.style.width = elementWidth
+      setFrameImage(element.firstElementChild, frame.thumbnail, frameWidth, height)
     })
     for (const element of elements.slice(frames.length)) element.remove()
   }

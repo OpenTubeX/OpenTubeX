@@ -2863,7 +2863,7 @@ export default defineComponent({
 
           if (isYattee) {
             // Yattee servers don't proxy images, so they come from YouTube like with the local API
-            const storyboard = this.isLive || this.isPostLiveDvr ? null : getYatteeStoryboard(result.storyboards)
+            const storyboard = this.isLive || this.isPostLiveDvr ? null : getYatteeStoryboard(result.storyboards, result.lengthSeconds)
             this.videoStoryboardSrc = storyboard
               ? `data:text/vtt;charset=utf-8,${encodeURIComponent(buildVTTFileLocally(storyboard, result.lengthSeconds))}`
               : null

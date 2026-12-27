@@ -154,18 +154,19 @@ test('storyboards use the largest sheet up to 90 pixels high', () => {
     { templateUrl: 'https://i.ytimg.com/sb/id/storyboard3_L1/M$M.jpg?sigh=rs$abc', width: 80, height: 45, count: 200, interval: 4938, storyboardWidth: 10, storyboardHeight: 10 },
     { templateUrl: 'https://i.ytimg.com/sb/id/storyboard3_L2/M$M.jpg?sigh=rs$abc', width: 160, height: 90, count: 200, interval: 4938, storyboardWidth: 5, storyboardHeight: 5 },
     { templateUrl: 'https://i.ytimg.com/sb/id/storyboard3_L3/M$M.jpg?sigh=rs$abc', width: 320, height: 180, count: 200, interval: 4938, storyboardWidth: 3, storyboardHeight: 3 }
-  ])
+  ], 988)
 
   assert.deepEqual(storyboard, {
     template_url: 'https://i.ytimg.com/sb/id/storyboard3_L2/M$M.jpg?sigh=rs$abc',
     thumbnail_width: 160,
     thumbnail_height: 90,
     thumbnail_count: 200,
-    interval: 4938,
+    // The server's interval is the length divided by the count, not YouTube's
+    interval: 5000,
     columns: 5,
     rows: 5
   })
-  assert.equal(getYatteeStoryboard([]), null)
+  assert.equal(getYatteeStoryboard([], 988), null)
 })
 
 test('storyboards skip sheets with degenerate or excessive dimensions', () => {
@@ -182,7 +183,7 @@ test('storyboards skip sheets with degenerate or excessive dimensions', () => {
     // Every cue repeats the sheet URL
     { templateUrl: `https://i.ytimg.com/sb/${'a'.repeat(20_000)}/M$M.jpg`, count: 50_000 },
   ]) {
-    assert.equal(getYatteeStoryboard([{ ...sheet, ...invalid }]), null, JSON.stringify(invalid))
+    assert.equal(getYatteeStoryboard([{ ...sheet, ...invalid }], 988), null, JSON.stringify(invalid))
   }
 })
 
