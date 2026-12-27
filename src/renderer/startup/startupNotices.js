@@ -71,8 +71,16 @@ function countUsedDay() {
 export function scheduleDonationNotice(store, t, openDonatePage) {
   const check = () => {
     if (document.hidden || localStorage.getItem(DONATION_NOTICE_KEY) === 'done') return
+    let usedDays
+    try {
+      usedDays = countUsedDay()
+    } catch (error) {
+      // Full storage must not stop the rest of the startup.
+      console.error('Failed to count the used day', error)
+      return
+    }
     if (
-      countUsedDay() < DONATION_NOTICE_USED_DAYS ||
+      usedDays < DONATION_NOTICE_USED_DAYS ||
       store.getters.getTutorialStep !== null ||
       // The buttons would make the toast count as important.
       store.getters.getOnlyShowImportantToasts ||
@@ -96,8 +104,9 @@ export function scheduleDonationNotice(store, t, openDonatePage) {
     })
   }
   check()
-  // The app can stay open for days.
+  // The app can stay open for days, and its window visible all that time.
   document.addEventListener('visibilitychange', check)
+  window.addEventListener('focus', check)
 }
 
 // MainActivity warns about a WebView older than the build targets
