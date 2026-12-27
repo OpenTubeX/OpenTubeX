@@ -298,6 +298,6 @@ export function appendTimestamp(url, timestamp) {
   const path = queryStart === -1 ? baseUrl : baseUrl.slice(0, queryStart)
   const query = queryStart === -1 ? '' : baseUrl.slice(queryStart + 1)
   // On a site whose format isn't known, a parameter that names no time can be what finds the video
-  if (knownFormat === null && query.split('&').some(part => part.startsWith(`${name}=`) && parseTimestamp(part.slice(name.length + 1)) === null)) return url
+  if (knownFormat === null && query.split('&').some(part => part === name || (part.startsWith(`${name}=`) && parseTimestamp(part.slice(name.length + 1)) === null))) return url
   return `${path}?${withParameter(query, name, value)}${fragmentStart === -1 ? '' : `#${fragment}`}`
 }
