@@ -4,16 +4,18 @@ import { allowAndroidIdleRefreshRate } from '../../../helpers/androidUi'
 const IDLE_REFRESH_RATE = 60
 
 /**
- * Whether a 60 Hz display shows every frame of a video equally long. 24, 25,
- * and 50 fps videos stutter there and look smoother at 120 Hz.
+ * Whether 60 Hz is enough for a video: the display shows every frame equally
+ * long, or about every second or third frame of a sped-up one, which already
+ * moves at 60 fps. 24, 25, and 50 fps videos stutter there and look smoother
+ * at 120 Hz.
  * @param {number | null | undefined} frameRate unknown for some sources, such as downloads
  * @returns {boolean}
  */
 export function fitsIdleRefreshRate(frameRate) {
   if (!frameRate) return false
-  const refreshesPerFrame = IDLE_REFRESH_RATE / frameRate
+  const ratio = Math.max(IDLE_REFRESH_RATE / frameRate, frameRate / IDLE_REFRESH_RATE)
   // Tolerates 29.97 and 59.94 fps, but not a playback speed of 1.05x.
-  return Math.abs(refreshesPerFrame - Math.round(refreshesPerFrame)) < 0.02
+  return Math.abs(ratio - Math.round(ratio)) < 0.02
 }
 
 /**
