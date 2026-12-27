@@ -125,6 +125,11 @@
       v-if="tabOrganizerOpen"
       @close="closeTabOrganizer"
     />
+    <CreateTabGroupPrompt
+      v-if="newGroupTabIds !== null"
+      :tab-ids="newGroupTabIds"
+      @close="newGroupTabIds = null"
+    />
     <DigitalWellbeing />
     <FtPrompt
       v-if="showReleaseNotes"
@@ -488,6 +493,7 @@ const FtSearchFilters = defineAsyncComponent(() => import('./components/FtSearch
 const FtTutorialOverlay = defineAsyncComponent(() => import('./components/FtTutorialOverlay/FtTutorialOverlay.vue'))
 const FtCommandPalette = defineAsyncComponent(() => import('./components/FtCommandPalette/FtCommandPalette.vue'))
 const TabOrganizer = defineAsyncComponent(() => import('./components/TabOrganizer/TabOrganizer.vue'))
+const CreateTabGroupPrompt = defineAsyncComponent(() => import('./components/TabOrganizer/CreateTabGroupPrompt.vue'))
 const SaferHtmlContent = defineAsyncComponent(() => import('./components/SaferHtmlContent.vue'))
 const DigitalWellbeing = defineAsyncComponent(() => import('./components/DigitalWellbeing/DigitalWellbeing.vue'))
 const FtPrompt = defineAsyncComponent(() => import('./components/FtPrompt/FtPrompt.vue'))
@@ -783,6 +789,8 @@ function handleOpenMobileContextMenu(event) {
   openMobileContextActions(event.detail)
 }
 const tabOrganizerOpen = ref(false)
+/** The tabs to create a group from, while its prompt is open */
+const newGroupTabIds = ref(null)
 const settingsSearchTarget = ref(null)
 watch(() => store.getters.getSettingsWindowSectionRequest, request => {
   if (request) settingsSearchTarget.value = null
@@ -833,6 +841,7 @@ let stopPlayerScriptRefresh = null
 let removeFocusClearance = null
 let removeIpBlockRecoveryScriptFinishedListener = null
 let removeOpenTabOrganizerListener = null
+let removeOpenCreateGroupPromptListener = null
 let removeGamepadNavigation = () => {}
 /** @type {number|null} */
 let idleStartupWorkId = null
@@ -1336,6 +1345,7 @@ onMounted(async () => {
   window.addEventListener('blur', cancelTabSwitcher)
   if (process.env.IS_ELECTRON) {
     removeOpenTabOrganizerListener = window.ftElectron.tabs.onOpenOrganizer(openTabOrganizer)
+    removeOpenCreateGroupPromptListener = window.ftElectron.tabs.onOpenCreateGroupPrompt(openCreateTabGroupPrompt)
     contextMenuMounted.value = true
   }
   whenStartupSplashHidden(() => {
@@ -1406,6 +1416,7 @@ onBeforeUnmount(() => {
   removeFocusClearance?.()
   removeIpBlockRecoveryScriptFinishedListener?.()
   removeOpenTabOrganizerListener?.()
+  removeOpenCreateGroupPromptListener?.()
 })
 
 watch([activeTabId, selectionRevision], ([tabId, revision]) => {
@@ -1621,6 +1632,12 @@ function openTabOrganizer() {
 
 function closeTabOrganizer() {
   tabOrganizerOpen.value = false
+}
+
+/** @param {string[]} tabIds */
+function openCreateTabGroupPrompt(tabIds) {
+  if (showTutorial.value || isAnyPromptOpen.value) return
+  newGroupTabIds.value = tabIds
 }
 
 function handleAndroidPictureInPictureChange(event) {

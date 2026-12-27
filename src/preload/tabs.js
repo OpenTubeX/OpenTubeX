@@ -386,6 +386,13 @@ export const tabs = {
   onOpenOrganizer: handler => subscribe(IpcChannels.TABS_OPEN_ORGANIZER, handler),
 
   /**
+   * Listen for requests to create a group from tabs of the tab context menu.
+   * @param {(tabIds: string[]) => void} handler
+   * @returns {() => void}
+   */
+  onOpenCreateGroupPrompt: handler => subscribe(IpcChannels.TABS_OPEN_CREATE_GROUP_PROMPT, handler),
+
+  /**
    * Listen for exit fullscreen notification for a logical tab.
    * @param {(tabId: string) => void} handler
    * @param {string} [tabId]

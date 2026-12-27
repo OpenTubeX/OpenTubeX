@@ -1591,7 +1591,26 @@ test.describe('tab bar', () => {
     await manageGroups.locator('xpath=following-sibling::*[@role="menu"]')
       .getByRole('menuitem', { name: 'Manage Tab Groups…', exact: true })
       .click()
-    await expect(page.getByRole('dialog', { name: 'Tab Organizer' })).toBeVisible()
+    const organizer = page.getByRole('dialog', { name: 'Tab Organizer' })
+    await expect(organizer).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(organizer).toHaveCount(0)
+
+    await page.evaluate((tabIds) => window.$store.dispatch('setTabSelection', tabIds), [firstTabId, secondTabId])
+    await page.locator(`.tab[data-tab-id="${secondTabId}"]`).click({ button: 'right' })
+    await moveTabsToGroup.hover()
+    await bulkSubmenu.getByRole('menuitem', { name: 'New Group', exact: true }).click()
+    const createGroupPrompt = page.getByRole('dialog', { name: 'Create Group', exact: true })
+    const groupName = createGroupPrompt.getByRole('textbox', { name: 'Group name', exact: true })
+    await expect(groupName).toBeFocused()
+    await groupName.fill('Music')
+    await groupName.press('Enter')
+    await expect(createGroupPrompt).toHaveCount(0)
+    expect(await page.evaluate(async () => {
+      const state = await window.ftElectron.tabs.getState()
+      const newGroup = state.groups.find(group => group.name === 'Music')
+      return state.tabs.filter(tab => tab.groupId === newGroup.id).map(tab => tab.id)
+    })).toEqual([firstTabId, secondTabId])
   })
 
   test('collapses a group into one tab bar button and preserves reorder positions', async ({ page }) => {

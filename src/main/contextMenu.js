@@ -31,6 +31,7 @@ const sharedContextMenuLabelKeys = {
   Cut: 'Cut',
   Green: 'Settings.Theme Settings.Main Color Theme.Green',
   'Mark All as Seen': 'Subscriptions.Mark All as Seen',
+  'New Group': 'Subscription Groups.New Group',
   'New Incognito Tab': 'New Incognito Tab',
   'New Tab': 'New Tab',
   'New Window': 'New Window',
@@ -512,6 +513,12 @@ export function setupContextMenu(contextMenuOptions, { createWindow, closeTabs, 
             }
           })),
           { type: 'separator' },
+          {
+            label: contextMenuLabel('New Group'),
+            click: () => {
+              manager?.bridge.send(IpcChannels.TABS_OPEN_CREATE_GROUP_PROMPT, contextMenuTabs.map(tab => tab.id))
+            }
+          },
           {
             label: contextMenuLabel('Manage Tab Groups…'),
             click: () => {
