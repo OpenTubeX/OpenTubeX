@@ -787,8 +787,8 @@ class History {
 
   /**
    * Saves the recording of a live stream that ended and removes the stream's
-   * record, unless its progress changed since it was read. Nothing happens once
-   * the record was removed or watched again, such as after clearing the history.
+   * record. Nothing happens once the record was removed, watched again, or
+   * played on since it was read, as the recording would get an older position.
    * @param {{ videoId: string, timeWatched: number, watchProgress?: number }} stream the record as it was read
    * @param {object | null} recording the record to save, merged with a saved one
    * @param {number} [nextTimeWatched] the watch time of the channel's next stream, when that took over the
@@ -798,9 +798,12 @@ class History {
   static moveLiveStream({ videoId, timeWatched, watchProgress }, recording, nextTimeWatched) {
     return Settings.runSeenStateUpdate(async () => {
       const [stored] = await this.db.history.findAsync({ videoId })
-      if (!stored || stored.timeWatched !== (nextTimeWatched ?? timeWatched)) return { insertions: [], updates: [], deletions: [] }
+      const isCurrent = nextTimeWatched === undefined
+        ? stored?.timeWatched === timeWatched && stored.watchProgress === watchProgress
+        : stored?.timeWatched === nextTimeWatched
+      if (!isCurrent) return { insertions: [], updates: [], deletions: [] }
       const updates = recording ? await this._mergeRecordsNow([recording], mergeBackupHistoryRecord) : []
-      const deletions = nextTimeWatched === undefined && stored.watchProgress === watchProgress ? [videoId] : []
+      const deletions = nextTimeWatched === undefined ? [videoId] : []
       if (deletions.length > 0) {
         try {
           await this.recommendations.remove(deletions)

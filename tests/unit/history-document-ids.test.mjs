@@ -96,7 +96,7 @@ test('a live stream moves to its recording only while its record is there, and u
   // Played on meanwhile
   await History.upsert(record('live', read))
   await Promise.all([History.updateWatchProgress('live', 20), History.moveLiveStream(read, recording)])
-  assert.deepEqual(await ids(), ['live', 'recording'])
+  assert.deepEqual(await ids(), ['live'])
 
   const changes = await History.moveLiveStream({ ...read, watchProgress: 20 }, { ...recording, watchProgress: 20 })
   assert.deepEqual([...changes.deletions], ['live'])

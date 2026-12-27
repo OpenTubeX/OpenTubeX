@@ -60,6 +60,32 @@ test('only encrypted sync uploads media from other sites', () => {
   }
 })
 
+test('removing an ended live stream on one device keeps the later one another device watched at the same address', () => {
+  const videoId = 'https://www.twitch.tv/example'
+  const options = {
+    allowMissingUploader: true,
+    allowExternalMedia: true,
+    deletions: { history: { confirmed: [videoId], remote: [videoId] } },
+  }
+  const at = timeWatched => ({ videoId, title: 'Example', lengthSeconds: 0, watchProgress: 5, isWatched: false, isLive: true, timeWatched })
+  const upload = record => mergeHistory({ localHistory: [record], remoteHistory: [], options: { ...options, deletions: {} } }).historyToUpload
+  const [earlier] = upload(at(1000))
+  const [later] = upload(at(2000))
+  const previous = { [videoId]: earlier.metadata }
+
+  // The device that removed it
+  assert.deepEqual(mergeHistory({ localHistory: [], remoteHistory: [earlier], previous, options }).remoteDeletions, [videoId])
+  const removed = mergeHistory({ localHistory: [], remoteHistory: [later], previous, options })
+  assert.deepEqual(removed.remoteDeletions, [])
+  assert.deepEqual(removed.insertions.map(record => record.timeWatched), [2000])
+
+  // The other device, after the removal reached the server
+  assert.deepEqual(mergeHistory({ localHistory: [at(1000)], remoteHistory: [], previous, options }).deletions, [videoId])
+  const watched = mergeHistory({ localHistory: [at(2000)], remoteHistory: [], previous, options })
+  assert.deepEqual(watched.deletions, [])
+  assert.deepEqual(watched.historyToUpload.map(entry => entry.metadata.added_date), [2000])
+})
+
 test('imported playlists keep media from other sites only by a plain web address', () => {
   const youTubeVideo = { videoId: 'abcdefghijk', title: 'Video' }
   const imported = [

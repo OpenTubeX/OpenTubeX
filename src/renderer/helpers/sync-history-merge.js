@@ -264,13 +264,27 @@ function withoutCopiedDate(entry, local) {
     : entry
 }
 
+/**
+ * Whether the only side that still has an entry watched it again since the last
+ * sync. Channels reuse the address of their live streams, so a deletion was for
+ * an earlier stream than the one watched meanwhile.
+ */
+function isLaterLiveStream(id, local, remote, baseline) {
+  if (!baseline || Boolean(local) === Boolean(remote) || !isExternalMediaHistoryId(id)) return false
+  // Live streams have no length, and sync does not carry the live status
+  return local
+    ? !(local.lengthSeconds > 0) && local.timeWatched > baseline.added_date
+    : !(remote.video.duration > 0) && remote.metadata.added_date > baseline.added_date
+}
+
 export function mergeHistory({ localHistory, remoteHistory, previous = {}, acknowledged = {}, options = {} }) {
   const previousStates = historyBaseline(previous, acknowledged)
-  const previousIds = previousStates.keys()
   const next = {}
   const syncableLocalHistory = localHistory.filter(record => historyToRemote(record, options) !== null)
   const localById = mapBy(syncableLocalHistory, record => record.videoId)
   const remoteById = mapBy(remoteHistory, entry => entry.video.id)
+  const previousIds = Array.from(previousStates.keys())
+    .filter(id => !isLaterLiveStream(id, localById.get(id), remoteById.get(id), previousStates.get(id)))
   const mergedIds = mergeIds(localById.keys(), remoteById.keys(), previousIds, {
     ...options,
     collection: 'history',
