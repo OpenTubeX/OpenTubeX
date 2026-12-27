@@ -193,12 +193,12 @@ const streamTypeLabel = computed(() => {
 
 const engines = computed(() => [
   {
-    value: 'yt-dlp',
-    label: t('Settings.General Settings.Stream Extraction Method.yt-dlp')
-  },
-  {
     value: 'built-in',
     label: t('Settings.General Settings.Stream Extraction Method.Built-in')
+  },
+  {
+    value: 'yt-dlp',
+    label: t('Settings.General Settings.Stream Extraction Method.yt-dlp')
   }
 ])
 
