@@ -110,7 +110,7 @@ export function useSeekHistory({
 
     updateSeekHistory(step.history)
     seekHistoryJump = null
-    arrivedAt = now
+    if (Math.abs(step.target - video.value.currentTime) >= SEEK_HISTORY_MIN_JUMP_SECONDS) arrivedAt = now
     seeking.setCurrentTime(step.target)
     // Unlike its other seeks, undoing or redoing is not recorded again, but the viewer chose it
     emit('viewer-seek', step.target)
