@@ -444,7 +444,23 @@ public class WebViewScreenshotTest {
     /** Restores the saved profile and removes the seeded feed for the tests that follow. */
     private static void assertFeedLayoutChange(WebView webView, String change) throws Exception {
         evaluate(webView, "window.scrollTo(0, document.documentElement.scrollHeight)");
-        evaluate(webView, change + "; window.__layoutReady = false; requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => { window.__layoutReady = true; })))");
+        // Rows outside the viewport are measured again a few per frame, so the
+        // grid has its new height once it stops changing.
+        evaluate(webView, change + """
+            ; window.__layoutReady = false;
+            (() => {
+                let height = 0;
+                let unchangedFrames = 0;
+                const check = () => {
+                    const current = document.querySelector('.autoGrid').getBoundingClientRect().height;
+                    unchangedFrames = current === height ? unchangedFrames + 1 : 0;
+                    height = current;
+                    if (unchangedFrames < 30) requestAnimationFrame(check);
+                    else window.__layoutReady = true;
+                };
+                requestAnimationFrame(check);
+            })();
+            """);
         await(webView, "window.__layoutReady");
         evaluate(webView, """
             window.__cachedShellHeight = document.querySelector('.autoGrid').firstElementChild.getBoundingClientRect().height;
