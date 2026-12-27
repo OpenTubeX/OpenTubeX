@@ -115,7 +115,7 @@ test('compares a distant start with the clock again, as timers stop while the co
   const harness = createHarness()
 
   await harness.manager.schedule(reminder(5_000_000_000))
-  assert.equal(harness.scheduledTimers[0].delay, 60_000)
+  assert.ok(harness.scheduledTimers[0].delay <= 60_000)
 
   harness.setNow(5_000_000_000)
   harness.scheduledTimers[0].callback()

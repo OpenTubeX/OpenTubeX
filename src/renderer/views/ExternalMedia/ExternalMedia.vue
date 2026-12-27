@@ -1430,6 +1430,7 @@ function handleSeeking(time) {
 function handleSeeked(time) {
   currentTime.value = time
   syncCompanionAudio(time, 0)
+  if (source.value?.isLive) livePosition = getLivePosition()
   // Joining the history saves the chosen position as well
   if (!addToHistoryOnce(getPlaybackPosition() ?? time) &&
     (store.getters.getWatchedProgressSavingMode === 'auto' || player.value?.isPaused())) savePosition()
@@ -1883,13 +1884,19 @@ function addToHistoryOnce(chosenSeconds) {
     !isHistoryEntryWatched(historyEntry.value)
   // The saved progress is read once the entry is, as startup may not have read it yet.
   const write = addToHistory(() => source.value.isLive
-    ? (savesProgress ? livePosition ?? 0 : 0)
+    ? (savesProgress ? livePosition : null) ?? getSavedLiveProgress()
     : chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
   if (marksWatched) {
     watchedMarkPending = write
     write.finally(() => { if (watchedMarkPending === write) watchedMarkPending = null })
   }
   return true
+}
+
+/** The saved progress of the live stream, unless the entry is about an earlier one of the channel */
+function getSavedLiveProgress() {
+  const entry = historyEntry.value
+  return entry && !(entry.timeWatched < liveStartedAt.value) ? entry.watchProgress ?? 0 : 0
 }
 
 /**

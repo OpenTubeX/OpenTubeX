@@ -153,6 +153,15 @@ const recorded = {
       broadcasts: [{ event: 'applySyncChanges', data: { insertions: [{ videoId: 'new' }], updates: [], deletions: [] } }],
       reply: [],
     }],
+    deleteIfUnchanged: [
+      {
+        name: 'sends the deleted record',
+        args: [{ videoId: 'old', timeWatched: 1, watchProgress: 2 }],
+        result: true,
+        broadcasts: [{ event: GENERAL.DELETE, data: 'old' }],
+      },
+      { name: 'sends nothing when the record changed', args: [{ videoId: 'old', timeWatched: 1, watchProgress: 2 }], result: false },
+    ],
     deleteOlderThan: [
       ...[-1, Number.NaN, now + 60_000, '1000'].map(cutoff => ({
         name: `refuses the cutoff ${String(cutoff)}`,

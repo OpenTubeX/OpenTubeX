@@ -190,7 +190,7 @@ test('older backups cannot reduce watch progress or daily watch time', () => {
   assert.deepEqual(mergeBackupHistoryRecord(currentHistory, olderHistory), currentHistory)
   assert.deepEqual(mergeBackupHistoryRecord(olderHistory, currentHistory), currentHistory)
 
-  // `updateWatchProgress` can save progress for a video before its history record exists
+  // Earlier versions could save progress for a video without its history record
   const progressOnly = { videoId: 'abcdefghijk', watchProgress: 95 }
   assert.deepEqual(mergeBackupHistoryRecord(progressOnly, olderHistory), { ...olderHistory, watchProgress: 95 })
 

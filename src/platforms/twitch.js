@@ -31,7 +31,7 @@ const BROWSE_STREAMS = 30
 /** The fields of a list's page, with the cursor of the next one on its last item */
 const PAGE_FIELDS = 'pageInfo { hasNextPage } edges { cursor node'
 const CHANNEL_FIELDS = 'id login displayName profileImageURL(width: 300) bannerImageURL description followers { totalCount }'
-const VIDEO_FIELDS = `id title publishedAt createdAt lengthSeconds viewCount previewThumbnailURL(width: 640, height: 360) game { displayName } ${VIDEO_DETAIL_FIELDS}`
+const VIDEO_FIELDS = `id title publishedAt createdAt lengthSeconds viewCount broadcastType previewThumbnailURL(width: 640, height: 360) game { displayName } ${VIDEO_DETAIL_FIELDS}`
 const CLIP_FIELDS = 'slug title createdAt durationSeconds viewCount thumbnailURL(width: 480, height: 272) game { displayName }'
 const CATEGORY_FIELDS = 'slug displayName viewersCount boxArtURL(width: 285, height: 380)'
 const CATEGORY_PAGE_FIELDS = `${CATEGORY_FIELDS} description followersCount tags(tagType: CONTENT) { localizedName }`

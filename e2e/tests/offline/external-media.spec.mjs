@@ -1825,7 +1825,10 @@ test('the recording of a Twitch livestream takes over its history entry once the
 
   // The stream's tab stays open, and must not bring its entry back later
   const openHistory = () => page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', makeActive: true }))
+  // A visit during a check joins it, so the stream only ends after the first one
+  const checked = page.waitForResponse(response => response.request().postData()?.includes('videos(first') === true)
   await openHistory()
+  await checked
   const card = page.locator(`${activeTab} .ft-list-item`).filter({ hasText: 'A Twitch' })
   await expect(card).toContainText('A Twitch livestream')
 

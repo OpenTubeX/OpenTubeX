@@ -375,6 +375,7 @@ export function parseTwitchVideo(video, channel) {
     thumbnail: httpsUrl(video.previewThumbnailURL),
     published,
     ...(startedAt !== null && published !== null && startedAt < published ? { startedAt } : {}),
+    ...((video.broadcastType ?? 'ARCHIVE') === 'ARCHIVE' ? {} : { isUpload: true }),
     ...(count(video.lengthSeconds) === undefined ? {} : { duration: count(video.lengthSeconds) }),
     ...(count(video.viewCount) === undefined ? {} : { viewCount: count(video.viewCount) }),
     ...category(video.game),

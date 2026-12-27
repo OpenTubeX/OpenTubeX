@@ -53,7 +53,7 @@ test('sync insertions keep a record watched more recently in another window', as
 
 test('sync insertions replace a progress-only record', async t => {
   const { db, History } = await fixture(t)
-  await History.updateWatchProgress('video', 20)
+  await db.history.insertAsync({ videoId: 'video', watchProgress: 20 })
 
   const skipped = await History.applySyncChanges({ insertions: [record('video', { timeWatched: 2 })], updates: [], deletions: [] })
 
@@ -62,6 +62,26 @@ test('sync insertions replace a progress-only record', async t => {
   assert.equal(stored.length, 1)
   assert.equal(stored[0].timeWatched, 2)
   assert.equal(stored[0].title, 'video')
+})
+
+test('progress saved after a removal does not bring the record back', async t => {
+  const { db, History } = await fixture(t)
+  await History.upsert(record('video'))
+  await Promise.all([History.delete('video'), History.updateWatchProgress('video', 20)])
+  assert.deepEqual(await db.history.findAsync({}), [])
+})
+
+test('a record that changed since it was read is not removed', async t => {
+  const { db, History } = await fixture(t)
+  await History.upsert(record('video', { timeWatched: 3, watchProgress: 10 }))
+  const read = { videoId: 'video', timeWatched: 3, watchProgress: 10 }
+
+  const progress = History.updateWatchProgress('video', 20)
+  assert.equal(await History.deleteIfUnchanged(read), false)
+  await progress
+  assert.equal((await db.history.findAsync({ videoId: 'video' })).length, 1)
+  assert.equal(await History.deleteIfUnchanged({ ...read, watchProgress: 20 }), true)
+  assert.deepEqual(await db.history.findAsync({}), [])
 })
 
 test('playback writes wait for a running sync instead of creating a duplicate', async t => {

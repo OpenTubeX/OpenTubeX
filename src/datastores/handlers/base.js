@@ -707,7 +707,7 @@ class History {
     // that history loading blocks on. Once every record has been migrated the
     // answer can never change, so record that and skip the scan on later runs.
     //
-    // Skipping it later is safe even though `updateWatchProgress` can upsert a
+    // Skipping it later is safe even though `updateLastViewedPlaylist` can upsert a
     // record without the field: such a record has no `lengthSeconds`, so the
     // migration would only ever have derived `isWatched: false` for it, and
     // `isHistoryEntryWatched` falls back to the same threshold when the field
@@ -747,7 +747,7 @@ class History {
   }
 
   static updateWatchProgress(videoId, watchProgress) {
-    return Settings.runSeenStateUpdate(() => this.db.history.updateAsync({ videoId }, { $set: { watchProgress } }, { upsert: true }))
+    return Settings.runSeenStateUpdate(() => this.db.history.updateAsync({ videoId }, { $set: { watchProgress } }))
   }
 
   static updateLastViewedPlaylist(videoId, lastViewedPlaylistId, lastViewedPlaylistType, lastViewedPlaylistItemId) {
@@ -780,6 +780,20 @@ class History {
     return Settings.runSeenStateUpdate(async () => {
       await this.recommendations.remove([videoId])
       return this.db.history.removeAsync({ videoId })
+    })
+  }
+
+  /**
+   * Removes a record unless playback or sync changed it since it was read.
+   * @param {{ videoId: string, timeWatched: number, watchProgress?: number }} expected
+   * @returns {Promise<boolean>} whether it was removed
+   */
+  static deleteIfUnchanged({ videoId, timeWatched, watchProgress }) {
+    return Settings.runSeenStateUpdate(async () => {
+      const [stored] = await this.db.history.findAsync({ videoId })
+      if (stored?.timeWatched !== timeWatched || stored.watchProgress !== watchProgress) return false
+      await this.recommendations.remove([videoId])
+      return await this.db.history.removeAsync({ videoId }) > 0
     })
   }
 

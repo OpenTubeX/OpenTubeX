@@ -367,6 +367,19 @@ const actions = {
     }
   },
 
+  /**
+   * @param {any} context
+   * @param {{ videoId: string, timeWatched: number, watchProgress?: number }} entry as it was read
+   */
+  async removeFromHistoryIfUnchanged({ commit, dispatch, state }, entry) {
+    try {
+      await whenHistoryWritable({ dispatch, state })
+      if (await DBHistoryHandlers.deleteIfUnchanged(entry)) commit('removeFromHistoryCacheById', entry.videoId)
+    } catch (errMessage) {
+      console.error(errMessage)
+    }
+  },
+
   async removeHistoryOlderThan({ commit, dispatch, state }, days) {
     const cutoff = getRetentionCutoff(days)
     if (cutoff === null) {

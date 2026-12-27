@@ -110,7 +110,7 @@ export function mergeBackupPlaylist(current, backup) {
 
 export function mergeBackupHistoryRecord(current, imported) {
   if (!current) return imported
-  // `updateWatchProgress` can create a record with progress but no `timeWatched` or metadata
+  // Earlier versions could create a record with progress but no `timeWatched` or metadata
   const currentTimeWatched = Number.isFinite(current.timeWatched) ? current.timeWatched : -Infinity
   const newer = imported.timeWatched > currentTimeWatched ? imported : current
   return {
