@@ -23,7 +23,11 @@ public class MobileStorageTest {
                     const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
                     const videoId = 'storage-test-video';
                     try {
-                        await store.dispatch('updateWatchProgress', {videoId,watchProgress:12});
+                        // Saving progress only updates an existing record.
+                        await store.dispatch('updateHistory', {
+                            videoId, title: 'Storage test', author: 'Storage test', authorId: 'storage-test-channel',
+                            lengthSeconds: 100, watchProgress: 12, timeWatched: Date.now(), type: 'video'
+                        });
                         await store.dispatch('updateWatchProgress', {videoId,watchProgress:42});
                         // Libraries live in native SQLite, so losing WebView storage must not lose them.
                         await Promise.all((await indexedDB.databases()).map(({name}) => new Promise((resolve, reject) => {

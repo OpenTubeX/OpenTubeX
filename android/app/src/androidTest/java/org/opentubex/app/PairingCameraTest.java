@@ -64,8 +64,8 @@ public class PairingCameraTest {
     /**
      * Android WebView lists qr_code in BarcodeDetector.getSupportedFormats() but
      * never detects one, so the scanner must decode with qr-scanner's worker.
-     * This shows the real scanner an invite for another server, which the app
-     * can only reject after decoding and parsing it. Accepting an invite would
+     * This shows the real scanner an invite for another server, whose address the
+     * app can only show after decoding and parsing it. Accepting an invite would
      * need X25519 in WebCrypto, which older WebViews lack.
      */
     @Test
@@ -127,16 +127,14 @@ public class PairingCameraTest {
                     showQrCodeToTheCamera(view, qrModules(invite));
                     evaluate(view, "__pairingTest.store.commit('setSettingsWindowSection', 'sync');" +
                         "__pairingTest.store.dispatch('showSettingsWindow')");
-                    // The button is enabled once the server reports key pairing.
                     awaitValue(view, "__pairingTest.button('Settings.Sync Settings.Pair With Existing Device')?.disabled",
                         "false", 60);
                     evaluate(view, "__pairingTest.button('Settings.Sync Settings.Pair With Existing Device').click()");
                     awaitValue(view, "!!__pairingTest.button('Settings.Sync Settings.Use Pairing Invite')", "true", 15);
                     evaluate(view, "__pairingTest.button('Settings.Sync Settings.Use Pairing Invite').click()");
                     awaitValue(view, "!__pairingTest.cameraShown ? 'camera not shown' : " +
-                        "(error => !error ? 'still scanning' : " +
-                        "error === __pairingTest.t('Settings.Sync Settings.Pairing Server Mismatch') ? 'rejected' : error)" +
-                        "(document.querySelector('.pairingError')?.textContent.trim())", "\"rejected\"", 60);
+                        "(document.querySelector('.pairingServerUrl, .pairingError')?.textContent.trim() ?? 'still scanning')",
+                        "\"https://other-server.invalid\"", 60);
                 } finally {
                     // Do not wait, so a failure above stays the reported one.
                     InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> view.evaluateJavascript(
