@@ -5,6 +5,7 @@ import { tabMediaCoordinator } from '../../../tabs/TabMediaCoordinator'
 /**
  * The system's media controls: which actions they offer, what these do, and the position they show.
  * @param {import('./playerContext').PlayerContext & {
+ *   autoPictureInPicture: ReturnType<typeof import('./useAutoPictureInPicture').useAutoPictureInPicture>,
  *   playbackState: import('./playbackState').PlaybackState,
  *   musicAudio: import('./useMusicAudio').MusicAudio,
  *   playbackIntent: import('./usePlaybackIntent').PlaybackIntent,
@@ -24,6 +25,7 @@ export function useMediaSession({
   seekingIsPossible,
   shortsNavigationSuspended,
   getUi,
+  autoPictureInPicture,
   playbackState,
   musicAudio,
   playbackIntent,
@@ -121,8 +123,11 @@ export function useMediaSession({
         : null,
       enableloop: !isLive.value && !videoLoop.loopActive.value ? videoLoop.toggleLoop : null,
       disableloop: !isLive.value && videoLoop.loopActive.value ? videoLoop.toggleLoop : null,
-      enterpictureinpicture: () => {
-        if (!musicAudio.audioOnlyMedia.value && getUi()?.getControls?.().isPiPAllowed()) {
+      enterpictureinpicture: (details = {}) => {
+        // Browsers also call this when the app gets hidden, for the user's triggers to decide
+        if (details.enterPictureInPictureReason === 'contentoccluded') {
+          autoPictureInPicture.handleContentOccluded()
+        } else if (!musicAudio.audioOnlyMedia.value && getUi()?.getControls?.().isPiPAllowed()) {
           getUi().getControls().togglePiP()
         }
       },

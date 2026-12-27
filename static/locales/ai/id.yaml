@@ -1227,6 +1227,8 @@ Settings:
       Auto Picture in Picture: Masuk ke Gambar-dalam-Gambar secara otomatis
       On Tab Change: Saat berganti tab
       On Window Minimize: Saat meminimalkan jendela
+      On Browser Tab Change: Saat meminimalkan jendela atau berganti tab browser
+      Browser Restrictions: Browser hanya mengizinkannya dalam beberapa detik setelah klik. Chrome juga mengizinkannya setelah itu saat Anda berganti tab, jika Anda memberi izin.
       On Window Hide: Saat jendela kehilangan fokus atau ditinggalkan
       Wayland Minimize Unsupported: Wayland tidak melaporkan jendela yang diminimalkan kepada aplikasi, jadi pemicu ini tidak tersedia. Gunakan "Saat jendela kehilangan fokus atau ditinggalkan", yang juga mencakup tindakan meminimalkan.
       On Tab Change Mini Player: Berganti tab akan menampilkan pemutar mini sebagai gantinya. Untuk menggunakan ini, nonaktifkan “Terus putar setelah meninggalkan video”.

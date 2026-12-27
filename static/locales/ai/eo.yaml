@@ -1298,6 +1298,8 @@ Settings:
       Auto Picture in Picture: Aŭtomate eniri bildenbildan reĝimon
       On Tab Change: Kiam oni ŝanĝas langeton
       On Window Minimize: Kiam oni minimumigas la fenestron
+      On Browser Tab Change: Kiam oni minimumigas la fenestron aŭ ŝanĝas langeton de la retumilo
+      Browser Restrictions: Retumiloj permesas tion nur dum kelkaj sekundoj post klako. Chrome permesas ĝin ankaŭ poste, kiam vi ŝanĝas langeton, se vi donas permeson.
       On Window Hide: Kiam la fenestro perdas fokuson aŭ oni ŝanĝas al alia
       Wayland Minimize Unsupported: Wayland ne raportas minimumigon de fenestroj al aplikaĵoj, do ĉi tiu ekigilo ne disponeblas. Uzu anstataŭe "Kiam la fenestro perdas fokuson aŭ oni ŝanĝas al alia", kiu ankaŭ kovras minimumigon.
       On Tab Change Mini Player: Ŝanĝo de langeto anstataŭe montras la ludileton. Por uzi tion, malŝaltu “Daŭrigi ludadon post forlaso de videaĵo”.

@@ -1229,6 +1229,8 @@ Settings:
       Auto Picture in Picture: Automatski uključi prikaz slike u slici
       On Tab Change: Pri promjeni kartice
       On Window Minimize: Pri minimiziranju prozora
+      On Browser Tab Change: Pri minimiziranju prozora ili promjeni kartice preglednika
+      Browser Restrictions: Preglednici to dopuštaju samo nekoliko sekundi nakon klika. Chrome to dopušta i kasnije pri promjeni kartice, ako mu date dopuštenje.
       On Window Hide: Kada prozor izgubi fokus ili se prijeđe na drugi prozor
       Wayland Minimize Unsupported: Wayland aplikacijama ne dojavljuje minimiziranje prozora, pa ovaj okidač nije dostupan. Umjesto toga upotrijebite "Kada prozor izgubi fokus ili se prijeđe na drugi prozor", što obuhvaća i minimiziranje.
       On Tab Change Mini Player: Pri promjeni kartice umjesto toga prikazuje se minireproduktor. Za korištenje ove opcije isključite „Nastavi reprodukciju nakon napuštanja videozapisa”.

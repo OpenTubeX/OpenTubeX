@@ -54,7 +54,7 @@
     <!-- eslint-disable vue/html-indent -->
     <Teleport
       to="#cross-tab-mini-player-layer"
-      :disabled="!scrollMiniPlayerDragStyle && !scrollMiniPlayerDetached && !(mobileMiniBar && (scrollMiniPlayerActive || scrollMiniPlayerAnimating))"
+      :disabled="!scrollMiniPlayerDragStyle && !scrollMiniPlayerDetached && !heldInMiniPlayerLayer && !(mobileMiniBar && (scrollMiniPlayerActive || scrollMiniPlayerAnimating))"
     >
     <!-- Keep controls visibility out of :class: Vue would erase Shaka's
          no-cursor class when the controls time out.
@@ -72,8 +72,8 @@
       :data-shaka-controls-shown="shakaControlsShown"
       :data-seek-only-controls="seekOnlyControls || undefined"
       :data-submenu-opened="isSubMenuOpened"
-      :inert="scrollMiniPlayerDismissed"
-      :aria-hidden="scrollMiniPlayerDismissed ? 'true' : undefined"
+      :inert="scrollMiniPlayerDismissed || heldInMiniPlayerLayer"
+      :aria-hidden="scrollMiniPlayerDismissed || heldInMiniPlayerLayer ? 'true' : undefined"
       :class="[dockedPanelClasses, {
         downloadedPlayer: downloaded,
         autoQualityUnavailable: !autoQualitySupported,
@@ -93,6 +93,7 @@
         scrollMiniPlayerStashed,
         scrollMiniPlayerAnimating,
         scrollMiniPlayerDismissed,
+        heldInMiniPlayerLayer,
         chaptersOverlayOpen: showChaptersOverlay && chapters.length > 0,
         endedScreenVisible,
         fullscreenDockLayoutOpen,
@@ -1830,6 +1831,7 @@ const controlIcons = useControlStateIcons({
 
 const mediaSession = useMediaSession({
   ...playerContext,
+  autoPictureInPicture,
   playbackState,
   musicAudio,
   playbackIntent,
@@ -2098,7 +2100,7 @@ const pictureInPicture = usePlayerPictureInPicture({
   pictureInPictureActive,
   pictureInPictureStartPending,
 })
-const { handleEnterPictureInPicture, handleLeavePictureInPicture } = pictureInPicture
+const { heldInMiniPlayerLayer, handleEnterPictureInPicture, handleLeavePictureInPicture } = pictureInPicture
 
 const waitCountdown = useWaitCountdown({
   ...playerContext,

@@ -1184,23 +1184,27 @@ const viewingModes = computed(() => [
 const defaultViewingMode = computed(() => viewingModes.value
   .find(({ value }) => value === store.getters.getDefaultViewingMode)?.value ?? 'default')
 
-const AUTO_PIP_TRIGGER_VALUES = ['tab', 'minimize', 'blur']
+// The web app has no tabs of its own, and switching browser tabs hides it as minimizing does.
+const AUTO_PIP_TRIGGER_VALUES = USING_ELECTRON ? ['tab', 'minimize', 'blur'] : ['minimize', 'blur']
 
 const autoPictureInPictureTriggerLabels = computed(() => [
-  t('Settings.Player Settings.Auto Picture in Picture.On Tab Change'),
-  t('Settings.Player Settings.Auto Picture in Picture.On Window Minimize'),
+  ...(USING_ELECTRON ? [t('Settings.Player Settings.Auto Picture in Picture.On Tab Change')] : []),
+  USING_ELECTRON
+    ? t('Settings.Player Settings.Auto Picture in Picture.On Window Minimize')
+    : t('Settings.Player Settings.Auto Picture in Picture.On Browser Tab Change'),
   t('Settings.Player Settings.Auto Picture in Picture.On Window Hide')
 ])
 
 // Videos that keep playing in the mini player do not enter Picture-in-Picture on tab changes.
 const autoPictureInPictureDisabledTriggers = computed(() => [
-  ...(store.getters.getKeepPlayingOnNavigation ? ['tab'] : []),
+  ...(!USING_ELECTRON || store.getters.getKeepPlayingOnNavigation ? ['tab'] : []),
   ...(supportsAutoPictureInPictureMinimize.value ? [] : ['minimize'])
 ])
 
-// Why some triggers can't be chosen
+// Why some triggers can't be chosen or may not work
 const autoPictureInPictureTooltip = computed(() => [
-  ...(autoPictureInPictureDisabledTriggers.value.includes('tab')
+  ...(USING_ELECTRON ? [] : [t('Settings.Player Settings.Auto Picture in Picture.Browser Restrictions')]),
+  ...(USING_ELECTRON && autoPictureInPictureDisabledTriggers.value.includes('tab')
     ? [t('Settings.Player Settings.Auto Picture in Picture.On Tab Change Mini Player')]
     : []),
   ...(supportsAutoPictureInPictureMinimize.value

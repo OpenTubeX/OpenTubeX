@@ -1198,6 +1198,8 @@ Settings:
       Auto Picture in Picture: Activer automatiquement le mode image dans l’image
       On Tab Change: Lors du changement d’onglet
       On Window Minimize: Lors de la réduction de la fenêtre
+      On Browser Tab Change: Lors de la réduction de la fenêtre ou du changement d’onglet du navigateur
+      Browser Restrictions: Les navigateurs ne l’autorisent que pendant quelques secondes après un clic. Chrome l’autorise aussi plus tard lorsque vous changez d’onglet, si vous lui en donnez la permission.
       On Window Hide: Lorsque la fenêtre perd le focus ou que vous passez à une autre fenêtre
       Wayland Minimize Unsupported: Wayland ne signale pas aux applications qu’une fenêtre est réduite. Ce déclencheur est donc indisponible. Utilisez plutôt « Lorsque la fenêtre perd le focus ou que vous passez à une autre fenêtre », qui couvre aussi la réduction.
       On Tab Change Mini Player: Le changement d’onglet affiche le mini-lecteur à la place. Pour utiliser cette option, désactivez « Continuer la lecture après avoir quitté une vidéo ».

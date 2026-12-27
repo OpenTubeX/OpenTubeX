@@ -1935,6 +1935,8 @@ Settings:
       On Tab Change: When switching tabs
       On Tab Change Mini Player: Switching tabs shows the mini player instead. To use this, turn off "Keep playing after leaving a video".
       On Window Minimize: When minimizing the window
+      On Browser Tab Change: When minimizing the window or switching browser tabs
+      Browser Restrictions: Browsers only allow this within a few seconds of a click. Chrome also allows it later when you switch browser tabs, if you permit it.
       On Window Hide: When the window loses focus or is switched away
       Wayland Minimize Unsupported: Wayland does not report window minimize to apps, so this trigger is unavailable. Use "When the window loses focus or is switched away" instead, which also covers minimizing.
     Picture in Picture Buttons:

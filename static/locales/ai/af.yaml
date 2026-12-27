@@ -1426,6 +1426,8 @@ Settings:
       Auto Picture in Picture: Betree outomaties beeld-in-beeld
       On Tab Change: Wanneer oortjies gewissel word
       On Window Minimize: Wanneer die venster geminimaliseer word
+      On Browser Tab Change: Wanneer die venster geminimaliseer word of tussen blaaieroortjies gewissel word
+      Browser Restrictions: Blaaiers laat dit net binne ’n paar sekondes ná ’n klik toe. Chrome laat dit ook later toe wanneer jy van blaaieroortjie wissel, as jy dit toestemming gee.
       On Window Hide: Wanneer die venster fokus verloor of weggeskakel word
       Wayland Minimize Unsupported: Wayland rapporteer nie vensterminimalisering aan toepe nie, dus is hierdie sneller nie beskikbaar nie. Gebruik eerder "Wanneer die venster fokus verloor of weggeskakel word", wat ook minimalisering dek.
       On Tab Change Mini Player: Om oortjies te wissel wys eerder die minispeler. Skakel “Speel aan nadat u ’n video verlaat” af om dit te gebruik.

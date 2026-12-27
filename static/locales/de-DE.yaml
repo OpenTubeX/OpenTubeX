@@ -1633,6 +1633,8 @@ Settings:
       On Tab Change: Beim Wechseln des Tabs
       On Tab Change Mini Player: Beim Tabwechsel erscheint stattdessen der Mini-Player. Um dies zu nutzen, schalte „Nach dem Verlassen eines Videos weiter abspielen“ aus.
       On Window Minimize: Beim Minimieren des Fensters
+      On Browser Tab Change: Beim Minimieren des Fensters oder Wechseln des Browser-Tabs
+      Browser Restrictions: Browser erlauben das nur innerhalb weniger Sekunden nach einem Klick. Chrome erlaubt es beim Wechseln des Browser-Tabs auch später, wenn du zustimmst.
       On Window Hide: Wenn das Fenster den Fokus verliert oder gewechselt wird
       Wayland Minimize Unsupported: Wayland meldet das Minimieren von Fenstern nicht an Anwendungen, daher ist dieser Auslöser nicht verfügbar. Verwende stattdessen „Wenn das Fenster den Fokus verliert oder gewechselt wird“, was das Minimieren ebenfalls abdeckt.
     Picture in Picture Buttons:

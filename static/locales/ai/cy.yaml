@@ -1230,6 +1230,8 @@ Settings:
       Auto Picture in Picture: Mynd i'r modd Llun-mewn-Llun yn awtomatig
       On Tab Change: Wrth newid tab
       On Window Minimize: Wrth leihau'r ffenestr
+      On Browser Tab Change: Wrth leihau'r ffenestr neu newid tab y porwr
+      Browser Restrictions: Dim ond o fewn ychydig eiliadau i glic y mae porwyr yn caniatáu hyn. Mae Chrome hefyd yn ei ganiatáu yn ddiweddarach wrth newid tab, os rhowch ganiatâd.
       On Window Hide: Pan fydd y ffenestr yn colli ffocws neu pan newidir i ffwrdd ohoni
       Wayland Minimize Unsupported: Nid yw Wayland yn rhoi gwybod i apiau pan gaiff ffenestr ei lleihau, felly nid yw'r sbardun hwn ar gael. Defnyddiwch "Pan fydd y ffenestr yn colli ffocws neu pan newidir i ffwrdd ohoni" yn ei le; mae hynny hefyd yn cynnwys lleihau.
       On Tab Change Mini Player: Mae newid tab yn dangos y chwaraewr bach yn lle hynny. I ddefnyddio hyn, diffoddwch “Parhau i chwarae ar ôl gadael fideo”.

@@ -1488,6 +1488,8 @@ Settings:
       Auto Picture in Picture: Entra automàticament en el mode d'imatge sobre imatge
       On Tab Change: En canviar de pestanya
       On Window Minimize: En minimitzar la finestra
+      On Browser Tab Change: En minimitzar la finestra o canviar de pestanya del navegador
+      Browser Restrictions: Els navegadors només ho permeten durant uns segons després d'un clic. Chrome també ho permet més tard en canviar de pestanya, si li doneu permís.
       On Window Hide: Quan la finestra perd el focus o se'n canvia a una altra
       Wayland Minimize Unsupported: Wayland no informa les aplicacions quan es minimitza una finestra, per tant aquest activador no està disponible. Utilitzeu "Quan la finestra perd el focus o se'n canvia a una altra", que també inclou la minimització.
       On Tab Change Mini Player: En canviar de pestanya es mostra el minireproductor. Per fer-ho servir, desactiveu «Continua la reproducció en sortir d'un vídeo».

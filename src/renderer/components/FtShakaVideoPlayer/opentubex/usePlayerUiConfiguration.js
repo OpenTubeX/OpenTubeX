@@ -463,6 +463,7 @@ export function usePlayerUiConfiguration({
           // The WatchVideoInfo component handles that
           handleMetadata: false,
           // Need to override the default list so it doesn't override the next and previous video handlers in the WatchVideoPlaylist component.
+          // Picture-in-Picture has its own handler in useMediaSession, which follows the user's triggers.
           supportedActions: [
             'pause',
             'play',
@@ -493,10 +494,6 @@ export function usePlayerUiConfiguration({
         documentPictureInPicture: {
           enabled: false
         }
-      }
-
-      if (document.pictureInPictureEnabled) {
-        firstTimeConfig.mediaSession.supportedActions.push('enterpictureinpicture')
       }
 
       // Combine the config objects so we only need to do one configure call

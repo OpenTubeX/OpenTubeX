@@ -1098,6 +1098,8 @@ Settings:
       Auto Picture in Picture: Lülitu automaatselt pilt-pildis-režiimi
       On Tab Change: Vahekaardi vahetamisel
       On Window Minimize: Akna minimeerimisel
+      On Browser Tab Change: Akna minimeerimisel või brauseri vahekaardi vahetamisel
+      Browser Restrictions: Brauserid lubavad seda ainult mõne sekundi jooksul pärast klõpsu. Chrome lubab seda vahekaardi vahetamisel ka hiljem, kui annad loa.
       On Window Hide: Kui aken kaotab fookuse või vahetatakse teise akna vastu
       Wayland Minimize Unsupported: Wayland ei teata rakendustele akna minimeerimisest, seega pole see käiviti saadaval. Kasuta selle asemel valikut "Kui aken kaotab fookuse või vahetatakse teise akna vastu", mis hõlmab ka minimeerimist.
       On Tab Change Mini Player: Vahekaardi vahetamisel kuvatakse selle asemel minipleier. Selle kasutamiseks lülita „Jätka esitamist pärast videost lahkumist“ välja.

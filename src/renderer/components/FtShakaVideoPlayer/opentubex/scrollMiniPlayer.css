@@ -62,9 +62,13 @@
   isolation: isolate;
 }
 
-.ftVideoPlayer.scrollMiniPlayerDismissed {
+.ftVideoPlayer:is(.scrollMiniPlayerDismissed, .heldInMiniPlayerLayer) {
   opacity: 0;
   pointer-events: none;
+}
+
+.ftVideoPlayer.heldInMiniPlayerLayer {
+  position: fixed;
 }
 
 .ftVideoPlayer.scrollMiniPlayerAnimating {
