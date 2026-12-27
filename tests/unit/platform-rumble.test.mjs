@@ -288,7 +288,11 @@ test('searches videos, with the avatars of their channels', async () => {
   assert.deepEqual(await rumble.search(fetcher, 'example', 'playlists', null), { results: [], continuation: null })
   assert.equal(requests.length, 2)
 
-  await assert.rejects(rumble.search(async () => Response.json({ data: { success: false, error: 'Failed' } }), 'example', 'videos', null), /no search results/)
+  // Searches without results differ from errors and formats it can't read
+  const respond = data => rumble.search(async () => Response.json({ data }), 'example', 'videos', null)
+  assert.deepEqual(await respond({ items: [], has_more: false }), { results: [], continuation: null })
+  await assert.rejects(respond({ success: false, error: 'Failed' }), /no search results/)
+  await assert.rejects(respond({ items: [{ link: 'https://rumble.com/v1abc11-example.html' }], has_more: true }), /no search results it can read/)
 })
 
 test('searches channels', async () => {

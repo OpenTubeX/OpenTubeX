@@ -446,6 +446,8 @@ async function searchVideos(fetcher, terms, page, signal, options) {
     const item = parseListedVideo(video, null, now)
     if (item && !items.has(item.id)) items.set(item.id, item)
   }
+  // A changed format doesn't count as a search without results
+  if (videos.length > 0 && items.size === 0) throw new Error('Rumble returned no search results it can read')
   return {
     results: [...items.values()].map(item => ({ kind: 'item', item })),
     continuation: response.data.has_more === true ? String(page + 1) : null
