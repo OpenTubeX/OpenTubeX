@@ -296,7 +296,10 @@ export function mergeHistory({ localHistory, remoteHistory, previous = {}, ackno
 
   for (const id of mergedIds) {
     const local = localById.get(id)
-    const remote = withoutCopiedDate(remoteById.get(id), local)
+    const stored = remoteById.get(id)
+    const remote = withoutCopiedDate(stored, local)
+    // After a newer watch, only this device can still tell the copied date apart.
+    const clearsDate = remote !== stored && stored.video.upload_date !== stored.metadata.added_date
     const baseline = previousStates.get(id)
     const localState = local && historyToRemote(local, options)
     const localDuration = localState?.video.duration
@@ -355,7 +358,7 @@ export function mergeHistory({ localHistory, remoteHistory, previous = {}, ackno
     if (repairedDuration) enrichedVideo = { ...enrichedVideo, duration: localDuration }
     const payload = watchStateChanged ? localPayload : { ...remote, video: enrichedVideo }
     next[id] = { ...payload.metadata }
-    if (watchStateChanged || (remote && enrichedVideo !== remote.video)) historyToUpload.push(payload)
+    if (watchStateChanged || clearsDate || (remote && enrichedVideo !== remote.video)) historyToUpload.push(payload)
     if (!useLocal) {
       if (local) localUpdates.push(merged)
       else localInsertions.push(merged)

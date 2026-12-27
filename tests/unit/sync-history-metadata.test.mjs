@@ -289,7 +289,7 @@ test('a repaired date replaces a synced copy of the watch time, also after a new
   const copied = { ...imported, lengthSeconds: 120, published: imported.timeWatched }
   const entry = { ...structuredClone(remote), video: { ...remote.video, duration: 120, upload_date: copied.timeWatched } }
   entry.metadata.added_date = copied.timeWatched
-  for (const addedDate of [copied.timeWatched, copied.timeWatched + 50]) {
+  for (const [addedDate, syncsBeforeRepair] of [[copied.timeWatched, false], [copied.timeWatched + 50, false], [copied.timeWatched + 50, true]]) {
     const server = { entries: [structuredClone(entry)], writes: 0 }
     const laptop = historyDevice(copied)
     const phone = historyDevice(copied)
@@ -297,6 +297,13 @@ test('a repaired date replaces a synced copy of the watch time, also after a new
     await phone.sync(server)
     assert.equal(server.writes, 0, 'unknown dates do not upload')
     server.entries[0].metadata.added_date = addedDate
+    if (syncsBeforeRepair) {
+      await laptop.sync(server)
+      await laptop.sync(server)
+      assert.equal(laptop.records[0].published, 0)
+      assert.equal(server.writes, 1, 'the copied date clears once, while it can be told apart')
+      server.writes = 0
+    }
     Object.assign(laptop.records[0], historyRepairPatch(laptop.records[0], { published: 100 }))
     for (let turn = 0; turn < 3; turn++) {
       await laptop.sync(server)
