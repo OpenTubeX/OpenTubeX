@@ -279,11 +279,10 @@ test('external media opens a description timestamp link in a new tab at its time
   await page.locator(`${activeTab} .externalMediaDescription a[data-time="15"]`).click({ button: 'middle' })
   await expect(page.locator(sel.tabs)).toHaveCount(2)
   await page.locator(sel.tabs).nth(1).click()
-  // The link wins over the saved position. Background tabs do not autoplay.
-  const linkedVideo = page.locator(`${activeTab} video`)
-  await expect.poll(() => linkedVideo.evaluate(element => element.readyState).catch(() => 0)).toBeGreaterThanOrEqual(1)
+  // The link wins over the saved position. It plays once its tab is shown, so check where playback started.
+  const linkedVideo = await waitForPlayback(page)
   await linkedVideo.evaluate(element => element.pause())
-  await expect.poll(() => linkedVideo.evaluate(element => element.currentTime)).toBeCloseTo(15, 0)
+  expect(await linkedVideo.evaluate(element => element.played.start(0))).toBeCloseTo(15, 0)
   const tabTimestamp = () => page.evaluate(async () => {
     const state = await window.ftElectron.tabs.getState()
     return state.tabs.find(tab => tab.id === state.activeTabId)?.route.query.timestamp ?? null
