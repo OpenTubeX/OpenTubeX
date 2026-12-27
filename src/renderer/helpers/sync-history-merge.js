@@ -267,11 +267,10 @@ function withoutCopiedDate(entry, local) {
 
 /**
  * What the baseline saves of a synced entry. Channels reuse the address of
- * their live streams, so those also save when they started. They are the
- * entries without a length, as sync does not carry the live status.
+ * their live streams, so those also save when they started.
  */
 export function toHistoryBaseline({ video, metadata }) {
-  return isExternalMediaHistoryId(video.id) && !(video.duration > 0) && video.upload_date > 0
+  return isLiveChannelHistoryId(video.id) && !(video.duration > 0) && video.upload_date > 0
     ? { ...metadata, published: video.upload_date }
     : { ...metadata }
 }

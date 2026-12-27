@@ -1841,6 +1841,8 @@ function compareLiveEntry() {
 function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
   if (typeof watchProgress === 'function') watchProgress = watchProgress()
   const isLive = source.value.isLive === true
+  // The channel's next stream has the entry now
+  if (isLive && compareLiveEntry() > 0) return Promise.resolve(false)
   const previousStream = isLive && compareLiveEntry() < 0 ? { ...toRaw(historyEntry.value) } : null
   const timeWatched = Date.now()
   const write = trackAppExitWrite(store.dispatch('updateHistory', {

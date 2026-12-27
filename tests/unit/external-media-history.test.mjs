@@ -93,6 +93,13 @@ test('removing a live stream on one device keeps a later one another device watc
   for (const baseline of [[videoId], { [videoId]: earlierEntry.metadata }]) {
     assert.deepEqual(mergeHistory({ localHistory: [later], remoteHistory: [], previous: baseline, options }).deletions, [videoId])
   }
+
+  // Other addresses always play the same media, whose date can still change
+  const mediaId = 'https://videos.example.test/unknown-length'
+  const { next: mediaBaseline } = mergeHistory({ localHistory: [{ ...earlier, videoId: mediaId, isLive: false }], remoteHistory: [], options })
+  assert.deepEqual(mergeHistory({
+    localHistory: [{ ...later, videoId: mediaId, isLive: false }], remoteHistory: [], previous: mediaBaseline, options,
+  }).deletions, [mediaId])
 })
 
 test('a synced live stream stays live on other devices, so it is not offered to continue', () => {
