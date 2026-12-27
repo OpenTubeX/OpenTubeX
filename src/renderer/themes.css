@@ -489,7 +489,7 @@ body::selection,
   --content-filter: grayscale(1);
 }
 
-:where(:root.grayscaleContent) :where(img, video, canvas, .chapterThumbnail, .ft-seek-filmstrip-frame > *) {
+:where(:root.grayscaleContent) :where(img, video, canvas, .chapterThumbnail, .ft-seek-filmstrip-frame > *, .seek-history-frame-image) {
   filter: var(--content-filter);
 }
 
@@ -502,7 +502,7 @@ body::selection,
    only the current video's frames, artwork, chapter thumbnails, and seek previews are spared there.
    The player container carries its own class because the mini player teleports it out of its host. */
 :where(:root.grayscaleExceptDownloads) :where(.downloadedContent),
-:where(:root.grayscaleExceptDownloads) :where(.downloadedPlayer) :where(video, canvas, .countdownPoster, .musicAudioBackdrop, .musicAudioArtwork, .chapterThumbnail, .shaka-player-ui-thumbnail-container, .ft-seek-filmstrip-frame) {
+:where(:root.grayscaleExceptDownloads) :where(.downloadedPlayer) :where(video, canvas, .countdownPoster, .musicAudioBackdrop, .musicAudioArtwork, .chapterThumbnail, .shaka-player-ui-thumbnail-container, .ft-seek-filmstrip-frame, .seek-history-frame) {
   --content-filter: initial;
 }
 

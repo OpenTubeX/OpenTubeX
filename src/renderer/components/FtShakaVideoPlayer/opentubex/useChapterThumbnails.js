@@ -1,4 +1,5 @@
 import { ref, watch } from 'vue'
+import { getStoryboardFrame } from '../../../helpers/player/storyboardFrame'
 
 /**
  * @param {string} url
@@ -63,15 +64,11 @@ export function useChapterThumbnails({ props, emit, hasLoaded, getPlayer, chapte
       }
 
       try {
-        const thumbnail = await activePlayer.getThumbnails(null, chapter.startSeconds)
-        const uri = thumbnail?.uris[0]
-
-        if (!thumbnail || !uri || thumbnail.codecs === 'mjpg' || uri.startsWith('offline:')) {
-          return null
-        }
+        const thumbnail = await getStoryboardFrame(activePlayer, chapter.startSeconds)
+        if (!thumbnail) return null
 
         const result = {
-          url: uri.split('#xywh=')[0],
+          url: thumbnail.uris[0].split('#xywh=')[0],
           width: thumbnail.width,
           height: thumbnail.height,
           imageWidth: thumbnail.imageWidth,

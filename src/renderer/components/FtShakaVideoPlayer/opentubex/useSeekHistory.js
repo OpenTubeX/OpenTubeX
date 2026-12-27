@@ -12,6 +12,8 @@ import {
 
 /** Seeks closer together than this, such as repeated arrow key presses, form one jump. */
 const SEEK_HISTORY_JUMP_WINDOW_MS = 1000
+/** Places left sooner than this were only passed while searching. */
+const SEEK_HISTORY_MIN_STAY_MS = 5000
 
 /**
  * Remembers where the viewer jumped from, so that accidental seeks can be undone and redone.
@@ -46,6 +48,8 @@ export function useSeekHistory({
    * @type {{ from: number, recorded: boolean, lastAt: number } | null}
    */
   let seekHistoryJump = null
+  /** When the last jump landed, or `null` while the viewer is where the video opened. */
+  let arrivedAt = null
 
   watch(seekHistoryEnabled, () => {
     seekHistoryJump = null
@@ -54,6 +58,11 @@ export function useSeekHistory({
   /** @param {import('../../../helpers/player/seekHistory').SeekHistory} history */
   function updateSeekHistory(history) {
     if (mediaKey.value) setSeekHistory(mediaKey.value, history)
+  }
+
+  /** @param {number} now */
+  function hasStayed(now) {
+    return arrivedAt === null || now - arrivedAt >= SEEK_HISTORY_MIN_STAY_MS
   }
 
   /** @param {number} target */
@@ -71,17 +80,20 @@ export function useSeekHistory({
 
     if (!seekHistoryJump.recorded && Math.abs(target - seekHistoryJump.from) >= SEEK_HISTORY_MIN_JUMP_SECONDS) {
       seekHistoryJump.recorded = true
-      updateSeekHistory(recordSeekHistoryJump(seekHistory.value, seekHistoryJump.from))
+      updateSeekHistory(recordSeekHistoryJump(seekHistory.value, seekHistoryJump.from, hasStayed(now)))
     }
+    // Shorter seeks only adjust the position, so the viewer is still at the same place.
+    if (seekHistoryJump.recorded) arrivedAt = now
   }
 
   /** @param {'back' | 'forward'} direction */
   function stepSeekHistory(direction) {
     const back = direction === 'back'
     const icon = back ? 'arrow-rotate-left' : 'redo'
+    const now = performance.now()
     const step = back
-      ? stepSeekHistoryBack(seekHistory.value, video.value.currentTime)
-      : stepSeekHistoryForward(seekHistory.value, video.value.currentTime)
+      ? stepSeekHistoryBack(seekHistory.value, video.value.currentTime, hasStayed(now))
+      : stepSeekHistoryForward(seekHistory.value, video.value.currentTime, hasStayed(now))
 
     if (!step) {
       valueChangePopup.showValueChange(
@@ -94,6 +106,7 @@ export function useSeekHistory({
 
     updateSeekHistory(step.history)
     seekHistoryJump = null
+    arrivedAt = now
     seeking.setCurrentTime(step.target)
     // Unlike its other seeks, undoing or redoing is not recorded again, but the viewer chose it
     emit('viewer-seek', step.target)
