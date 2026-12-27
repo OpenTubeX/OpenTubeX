@@ -4,6 +4,7 @@ import { capacitorHttpFetch } from './api/capacitor-http'
 import { hasSavedAndroidThumbnail, saveAndroidThumbnail } from './androidStorage'
 import { folders } from '../platform/folders'
 import { getAutomaticThumbnailRule, matchesAutomaticThumbnailRule } from './automaticDownloadRules'
+import { getExternalMediaFileNameId, getExternalMediaHistoryId, isExternalMediaHistoryId } from './externalMediaHistory'
 import { showToast, showToastOnAllTabs, writeFileWithPicker } from './utils'
 import {
   DEFAULT_THUMBNAIL_FILENAME_PATTERN,
@@ -23,13 +24,14 @@ const pendingAutomaticVideoIds = new Set()
 
 /**
  * The thumbnails to try in order. A custom thumbnail, such as DeArrow's or a
- * chosen video frame, is saved as shown instead of being replaced.
+ * chosen video frame, and one of media from another site is saved as shown
+ * instead of being replaced.
  * @param {string} videoId
  * @param {string | null} [shownThumbnail]
  * @returns {string[]}
  */
 function getThumbnailCandidates(videoId, shownThumbnail = null) {
-  if (shownThumbnail && !/\/vi(?:_webp)?\/[\w-]{11}\/(?:maxres|sd|hq|mq)?default\.(?:jpg|webp)(?:[?#]|$)/.test(shownThumbnail)) {
+  if (shownThumbnail && (isExternalMediaHistoryId(videoId) || !/\/vi(?:_webp)?\/[\w-]{11}\/(?:maxres|sd|hq|mq)?default\.(?:jpg|webp)(?:[?#]|$)/.test(shownThumbnail))) {
     return [shownThumbnail]
   }
 
@@ -78,15 +80,16 @@ async function isMissingSizePlaceholder(blob) {
 
 /**
  * @param {string[]} urls
+ * @param {boolean} external Whether another site chose the address, which must not receive the instance's credentials.
  * @returns {Promise<{ blob: Blob, mimeType: string, extension: string }>}
  */
-async function fetchThumbnail(urls) {
+async function fetchThumbnail(urls, external) {
   let lastError = new Error('No thumbnail')
   for (const [index, url] of urls.entries()) {
     try {
       // The native client avoids the WebView's CORS checks; images need its binary response type.
       const response = process.env.IS_CAPACITOR
-        ? await capacitorHttpFetch(url, { responseType: 'arraybuffer', ...instanceRequestOptions(url) })
+        ? await capacitorHttpFetch(url, { responseType: 'arraybuffer', ...external ? {} : instanceRequestOptions(url) })
         : await fetch(url)
       const mimeType = response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() ?? ''
       if (!response.ok || !mimeType.startsWith('image/')) {
@@ -124,10 +127,13 @@ async function hasSavedThumbnail(videoId) {
  * @returns {Promise<{ saved: boolean, path?: string }>}
  */
 async function saveThumbnail(video, shownThumbnail, automatic) {
+  const external = isExternalMediaHistoryId(video.videoId)
+  const fileNameId = external ? getExternalMediaFileNameId(video.videoId) : video.videoId
   const fileName = parseThumbnailFileName(store.getters.getThumbnailFilenamePattern || DEFAULT_THUMBNAIL_FILENAME_PATTERN, {
     date: getThumbnailFileDate(video.published),
-    videoId: video.videoId,
-    title: video.title,
+    videoId: fileNameId,
+    // Untitled feed items have their address as the title, whose query can hold access tokens.
+    title: external && getExternalMediaHistoryId(video.title) === video.videoId ? fileNameId : video.title,
     channelName: video.channelName
   }, i18n.global.t)
 
@@ -138,7 +144,7 @@ async function saveThumbnail(video, shownThumbnail, automatic) {
     if (!folder) return { saved: false }
   }
 
-  const { blob, mimeType, extension } = await fetchThumbnail(getThumbnailCandidates(video.videoId, shownThumbnail))
+  const { blob, mimeType, extension } = await fetchThumbnail(getThumbnailCandidates(video.videoId, shownThumbnail), external)
   const fileNameWithExtension = `${fileName}.${extension}`
 
   if (process.env.IS_ELECTRON) {
@@ -167,7 +173,7 @@ async function showSavedThumbnail(videoId) {
 
 /**
  * Saves a video's thumbnail after the user asked for it.
- * @param {{ videoId: string, title?: string, channelName?: string, published?: number }} video
+ * @param {{ videoId: string, title?: string, channelName?: string, published?: number }} video media from other sites has its history ID
  * @param {string | null} [shownThumbnail] the thumbnail the user sees, when it is not YouTube's own
  */
 export async function saveThumbnailManually(video, shownThumbnail = null) {

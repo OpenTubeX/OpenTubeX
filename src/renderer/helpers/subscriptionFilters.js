@@ -2,7 +2,7 @@ import store from '../store/index'
 import { toRaw } from 'vue'
 
 import { isOnAiSlopList } from './aiSlopList'
-import { isExternalMediaWatched } from './externalMediaHistory'
+import { isExternalMediaHidden, isExternalMediaWatched } from './externalMediaHistory'
 import { isRssUpcomingPremiereCandidate } from './premiere'
 import {
   getSubscriptionVideoSortTimestamp,
@@ -128,7 +128,7 @@ export function isVideoHiddenByPreferences(video, {
 /**
  * Applies the filters of YouTube's subscription feeds to the items of followed
  * channels of other platforms and of RSS feeds: hiding live and upcoming
- * streams, forbidden text, watched items, and all but the newest items of each
+ * streams, forbidden text, hidden videos, watched items, and all but the newest items of each
  * channel. Like YouTube's, these feeds ignore the hidden channels.
  * @template {{ title?: string, author?: string, url: string, isLive?: boolean, isUpcoming?: boolean }} T
  * @param {T[]} items newest first, so the newest items of each channel stay
@@ -139,9 +139,10 @@ export function isVideoHiddenByPreferences(video, {
 export function filterFollowedFeedItems(items, getters, channelKey) {
   const hideLiveStreams = getters.getHideLiveStreams === true
   const forbiddenTitles = getters.getForbiddenTitlesToRemove
+  const hiddenVideoIds = getters.getVideosHiddenIdsToRemove
   const hideWatched = getters.getHideWatchedSubs === true
   const limit = getters.getOnlyShowLatestFromChannel ? getters.getOnlyShowLatestFromChannelNumber : null
-  if (!hideLiveStreams && forbiddenTitles.length === 0 && !hideWatched && limit === null) return items
+  if (!hideLiveStreams && forbiddenTitles.length === 0 && hiddenVideoIds.size === 0 && !hideWatched && limit === null) return items
 
   if (hideWatched) getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const historyCache = hideWatched ? toRaw(getters.getHistoryCacheById) : null
@@ -151,6 +152,7 @@ export function filterFollowedFeedItems(items, getters, channelKey) {
   return items.filter(item => {
     if (hideLiveStreams && (item.isLive || item.isUpcoming)) return false
     if (forbiddenTitles.length > 0 && isVideoHiddenByPreferences(item, preferences)) return false
+    if (isExternalMediaHidden(item, hiddenVideoIds)) return false
     // Every broadcast of a channel shares its address, so live streams are never watched
     if (hideWatched && !item.isLive && isExternalMediaWatched(item.url, historyCache)) return false
     if (limit !== null) {

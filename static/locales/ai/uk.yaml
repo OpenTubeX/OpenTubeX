@@ -3853,6 +3853,7 @@ Platforms:
   Playlists: Добірки
   Follower Count: '{count} підписник | {count} підписники | {count} підписників'
   Open Website: Відкрити в {platform}
+  Open Channel: Відкрити канал у {platform}
   Channel Not Found: Цей канал не знайдено.
   Playlist Not Found: Цю добірку не знайдено.
   Load Error: Не вдалося завантажити цю сторінку з {platform}.

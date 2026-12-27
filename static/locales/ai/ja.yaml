@@ -3850,6 +3850,7 @@ Platforms:
   Playlists: 再生リスト
   Follower Count: フォロワー {count} 人
   Open Website: '{platform} で開く'
+  Open Channel: '{platform} でチャンネルを開く'
   Channel Not Found: このチャンネルは見つかりませんでした。
   Playlist Not Found: この再生リストは見つかりませんでした。
   Load Error: '{platform} からこのページを読み込めませんでした。'

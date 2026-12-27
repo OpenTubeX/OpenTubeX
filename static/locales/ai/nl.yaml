@@ -3920,6 +3920,7 @@ Platforms:
   Playlists: Afspeellijsten
   Follower Count: 1 volger | {count} volgers
   Open Website: Openen op {platform}
+  Open Channel: Kanaal openen op {platform}
   Channel Not Found: Dit kanaal kon niet worden gevonden.
   Playlist Not Found: Deze afspeellijst kon niet worden gevonden.
   Load Error: Deze pagina kon niet worden geladen van {platform}.

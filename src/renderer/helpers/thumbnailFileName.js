@@ -93,6 +93,7 @@ export const THUMBNAIL_IMAGE_EXTENSIONS = Object.freeze({
   'image/jpeg': 'jpg',
   'image/webp': 'webp',
   'image/png': 'png',
+  'image/apng': 'apng',
   'image/avif': 'avif',
   'image/gif': 'gif'
 })
@@ -111,12 +112,14 @@ export function getThumbnailUrls(baseUrl, videoId) {
 }
 
 /**
+ * Feeds choose the address, so only extensions of images are taken from it, not
+ * ones the system would run.
  * @param {string} mimeType
  * @param {string} url
  * @returns {string}
  */
 export function getThumbnailExtension(mimeType, url) {
-  return THUMBNAIL_IMAGE_EXTENSIONS[mimeType] ?? new URL(url).pathname.match(/\.(\w{3,4})$/)?.[1] ?? 'jpg'
+  return THUMBNAIL_IMAGE_EXTENSIONS[mimeType] ?? new URL(url).pathname.match(/\.(avif|bmp|gif|ico|jpe?g|png|webp)$/i)?.[1].toLowerCase() ?? 'jpg'
 }
 
 /**

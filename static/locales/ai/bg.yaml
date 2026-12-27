@@ -3875,6 +3875,7 @@ Platforms:
   Playlists: Плейлисти
   Follower Count: 1 последовател | {count} последователи
   Open Website: Отваряне в {platform}
+  Open Channel: Отваряне на канала в {platform}
   Channel Not Found: Този канал не можа да бъде намерен.
   Playlist Not Found: Този плейлист не можа да бъде намерен.
   Load Error: Тази страница не можа да бъде заредена от {platform}.

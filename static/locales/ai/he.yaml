@@ -3914,6 +3914,7 @@ Platforms:
   Playlists: רשימות נגינה
   Follower Count: עוקב אחד | {count} עוקבים | {count} עוקבים
   Open Website: פתיחה ב־{platform}
+  Open Channel: פתיחת הערוץ ב־{platform}
   Channel Not Found: הערוץ הזה לא נמצא.
   Playlist Not Found: רשימת הנגינה הזאת לא נמצאה.
   Load Error: לא ניתן היה לטעון את הדף הזה מ־{platform}.

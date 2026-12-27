@@ -3855,6 +3855,7 @@ Platforms:
   Playlists: Liste de redare
   Follower Count: 1 urmăritor | {count} urmăritori | {count} de urmăritori
   Open Website: Deschide pe {platform}
+  Open Channel: Deschide canalul pe {platform}
   Channel Not Found: Acest canal nu a putut fi găsit.
   Playlist Not Found: Această listă de redare nu a putut fi găsită.
   Load Error: Această pagină nu a putut fi încărcată de pe {platform}.

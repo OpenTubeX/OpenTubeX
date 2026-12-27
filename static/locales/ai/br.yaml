@@ -3862,6 +3862,7 @@ Platforms:
   Playlists: Rolloù lenn
   Follower Count: '{count} heulier | {count} heulier | {count} heulier | {count} a heulierien | {count} heulier'
   Open Website: Digeriñ war {platform}
+  Open Channel: Digeriñ ar chadenn war {platform}
   Channel Not Found: N'eus ket bet kavet ar chadenn-mañ.
   Playlist Not Found: N'eus ket bet kavet ar roll lenn-mañ.
   Load Error: N'eus ket bet gallet kargañ ar bajenn-mañ diwar {platform}.

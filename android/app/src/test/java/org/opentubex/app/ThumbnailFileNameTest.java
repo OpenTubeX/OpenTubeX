@@ -33,6 +33,8 @@ public class ThumbnailFileNameTest {
     @Test public void choosesTheExtensionAndDateLikeTheApp() {
         assertEquals("webp", ThumbnailFileName.extension("image/webp", "https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg"));
         assertEquals("jpg", ThumbnailFileName.extension("image/x-unknown", "https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg"));
+        // A feed chooses the address, so it cannot name the file like a program.
+        assertEquals("jpg", ThumbnailFileName.extension("image/x-icon", "https://feed.example.test/cover.exe"));
         assertEquals(1000, ThumbnailFileName.fileDate(1000, 2000));
         // A future or unknown date is the time of saving.
         assertEquals(2000, ThumbnailFileName.fileDate(3000, 2000));

@@ -3107,6 +3107,7 @@ Platforms:
   Playlists: Playlisty
   Follower Count: 1 obserwujący | {count} obserwujących | {count} obserwujących
   Open Website: Otwórz na platformie {platform}
+  Open Channel: Otwórz kanał na platformie {platform}
   Channel Not Found: Nie znaleziono tego kanału.
   Playlist Not Found: Nie znaleziono tej playlisty.
   Load Error: Nie udało się wczytać tej strony z platformy {platform}.

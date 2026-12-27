@@ -3948,6 +3948,7 @@ Platforms:
   Playlists: Плэй-лісты
   Follower Count: '{count} падпісчык | {count} падпісчыкі | {count} падпісчыкаў'
   Open Website: Адкрыць у {platform}
+  Open Channel: Адкрыць канал у {platform}
   Channel Not Found: Гэты канал не знойдзены.
   Playlist Not Found: Гэты плэй-ліст не знойдзены.
   Load Error: Не ўдалося загрузіць гэтую старонку з {platform}.

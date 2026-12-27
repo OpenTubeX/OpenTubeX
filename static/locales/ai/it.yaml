@@ -3850,6 +3850,7 @@ Platforms:
   Playlists: Playlist
   Follower Count: 1 follower | {count} di follower | {count} follower
   Open Website: Apri su {platform}
+  Open Channel: Apri il canale su {platform}
   Channel Not Found: Impossibile trovare questo canale.
   Playlist Not Found: Impossibile trovare questa playlist.
   Load Error: Impossibile caricare questa pagina da {platform}.

@@ -5100,6 +5100,7 @@ Platforms:
   Playlists: Playlists
   Follower Count: 1 follower | {count} followers
   Open Website: Open on {platform}
+  Open Channel: Open Channel on {platform}
   Channel Not Found: This channel could not be found.
   Playlist Not Found: This playlist could not be found.
   Load Error: This page could not be loaded from {platform}.

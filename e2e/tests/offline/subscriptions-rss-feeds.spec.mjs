@@ -844,7 +844,7 @@ test.describe('with followed feeds', () => {
     }
     const openMenu = item => item.locator('.title').click({ button: 'right' })
 
-    // Without a saved position, marking it as watched already starts it over next time
+    // Without a length or saved position, marking it as watched already starts it over next time
     await openMenu(newest)
     await expect(menu.getByRole('menuitem', { name: 'Mark As Fully Watched' })).toHaveCount(0)
     await menu.getByRole('menuitem', { name: 'Mark As Watched' }).click()

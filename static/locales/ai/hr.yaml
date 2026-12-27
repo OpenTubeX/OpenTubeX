@@ -3885,6 +3885,7 @@ Platforms:
   Playlists: Zbirke
   Follower Count: '{count} pratitelj | {count} pratitelja | {count} pratitelja'
   Open Website: Otvori na platformi {platform}
+  Open Channel: Otvori kanal na platformi {platform}
   Channel Not Found: Ovaj kanal nije pronađen.
   Playlist Not Found: Ova zbirka nije pronađena.
   Load Error: Ova se stranica nije mogla učitati s platforme {platform}.

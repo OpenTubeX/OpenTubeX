@@ -3869,6 +3869,7 @@ Platforms:
   Playlists: Danh sách phát
   Follower Count: '{count} người theo dõi'
   Open Website: Mở trên {platform}
+  Open Channel: Mở kênh trên {platform}
   Channel Not Found: Không tìm thấy kênh này.
   Playlist Not Found: Không tìm thấy danh sách phát này.
   Load Error: Không thể tải trang này từ {platform}.

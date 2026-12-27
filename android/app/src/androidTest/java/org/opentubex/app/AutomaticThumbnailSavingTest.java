@@ -72,6 +72,15 @@ public class AutomaticThumbnailSavingTest {
             assertNull(restarted.save("freshvideo0", folderUri.toString(), "Again.jpg", "image/jpeg", image, true));
             assertEquals(1, folder.listFiles().length);
 
+            // Media from other sites is recorded by its address.
+            String externalId = "https://media.example/videos/1?part=2";
+            assertTrue(SavedThumbnails.isVideoId(externalId));
+            assertFalse(SavedThumbnails.isVideoId("../freshvideo0"));
+            Uri external = restarted.save(externalId, folderUri.toString(), "External.jpg", "image/jpeg", image, false);
+            assertNotNull(external);
+            assertTrue(new SavedThumbnails(context, record).has(externalId));
+            assertTrue(DocumentFile.fromSingleUri(context, external).delete());
+
             // Videos that earlier builds recorded in localStorage are skipped too, after a restart.
             restarted.importRecords(new JSONObject().put("oldsaved000", now - 1).put("freshvideo0", 1).put("invalid", 1));
             SavedThumbnails imported = new SavedThumbnails(context, record);

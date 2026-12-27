@@ -3889,6 +3889,7 @@ Platforms:
   Playlists: Rhestrau Chwarae
   Follower Count: '{count} o ddilynwyr | 1 dilynwr | {count} dilynwr | {count} dilynwr | {count} dilynwr | {count} o ddilynwyr'
   Open Website: Agor ar {platform}
+  Open Channel: Agor y sianel ar {platform}
   Channel Not Found: Doedd dim modd dod o hyd i'r sianel hon.
   Playlist Not Found: Doedd dim modd dod o hyd i'r rhestr chwarae hon.
   Load Error: Doedd dim modd llwytho'r dudalen hon o {platform}.

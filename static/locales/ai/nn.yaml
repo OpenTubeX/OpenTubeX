@@ -4232,6 +4232,7 @@ Platforms:
   Playlists: Spelelistar
   Follower Count: 1 følgjar | {count} følgjarar
   Open Website: Opne på {platform}
+  Open Channel: Opne kanal på {platform}
   Channel Not Found: Fann ikkje denne kanalen.
   Playlist Not Found: Fann ikkje denne spelelista.
   Load Error: Kunne ikkje lasta inn denne sida frå {platform}.

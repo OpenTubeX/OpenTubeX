@@ -1,4 +1,4 @@
-import { chmod, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -1061,6 +1061,59 @@ test.describe('Channels on other platforms', () => {
     await menu.getByRole('menuitem', { name: 'Hide channel', exact: true }).click()
     await expect(videos).toHaveCount(0)
     expect(await page.evaluate(key => window.$store.getters.getChannelsHiddenNames.has(key), `twitch:${CHANNEL.id}`)).toBe(true)
+  })
+
+  test('offers the menu actions of YouTube videos for a Twitch video that was never opened', async ({ app, page }) => {
+    const folder = path.join(app.userDataDir, 'thumbnails')
+    await mkdir(folder)
+    await app.electronApp.evaluate(({ dialog, shell }, folder) => {
+      // The first save asks for the folder.
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] })
+      globalThis.openedUrls = []
+      shell.openExternal = async url => { globalThis.openedUrls.push(url) }
+    }, folder)
+    await mockTwitch(page, { [CHANNEL.id]: twitchUser(CHANNEL) })
+    await page.evaluate(() => window.$store.dispatch('updateEnableThumbnailSaving', true))
+    await page.locator(sel.searchInput).fill('stream')
+    await page.locator(sel.searchInput).press('Enter')
+    await page.getByRole('combobox', { name: 'Platform' }).click()
+    await page.getByRole('option', { name: 'Twitch' }).click()
+    const videos = page.locator('.platformSearch .ft-list-item')
+    await expect(videos).toHaveCount(2)
+    const newest = videos.filter({ hasText: 'Streamer newest VOD' })
+    const url = `https://www.twitch.tv/videos/${CHANNEL.id}2`
+    const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
+    const choose = async name => {
+      await newest.locator('.h3Title').click({ button: 'right' })
+      await menu.getByRole('menuitem', { name, exact: true }).click()
+    }
+
+    await choose('Mark As Fully Watched')
+    await expect.poll(() => externalHistoryEntry(page, url)).toMatchObject({ watchProgress: 3725, lengthSeconds: 3725, isWatched: true })
+    await newest.locator('.h3Title').click({ button: 'right' })
+    await expect(menu.getByRole('menuitem', { name: 'Unmark As Watched' })).toBeVisible()
+    await expect(menu.getByRole('menuitem', { name: 'Mark As Fully Watched' })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+
+    await choose('Save Thumbnail')
+    await expect(page.locator('.toast', { hasText: 'Saved thumbnail' })).toBeVisible()
+    expect(await readdir(folder)).toEqual(['Streamer - Streamer newest VOD [twitch.tv-videos-10012].jpg'])
+
+    await choose('Open Channel on Twitch')
+    await expect.poll(() => app.electronApp.evaluate(() => globalThis.openedUrls)).toEqual([`https://www.twitch.tv/${CHANNEL.login}`])
+
+    await choose('Hide Video')
+    await expect(newest).toHaveCount(0)
+    await expect(videos).toHaveCount(1)
+
+    // Followed channels' feeds leave it out too, until it is shown again
+    await page.evaluate(channels => window.$store.dispatch('updateFollowedChannels', channels), [followed(CHANNEL)])
+    await goTo(page, 'subscriptions')
+    await page.locator('[data-platforms-tab]').click()
+    const titles = page.locator('#subscriptionsPanel [data-platform-section="videos"] .h3Title')
+    await expect(titles).toHaveText(['Streamer older VOD'])
+    await page.evaluate(() => window.$store.dispatch('updateVideosHidden', '[]'))
+    await expect(titles).toHaveText(['Streamer newest VOD', 'Streamer older VOD'])
   })
 
   test('browses Twitch, searches it for categories and opens a category with its live streams', async ({ page }) => {

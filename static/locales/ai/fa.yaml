@@ -3944,6 +3944,7 @@ Platforms:
   Playlists: فهرست‌های پخش
   Follower Count: '{count} دنبال‌کننده | {count} دنبال‌کننده'
   Open Website: باز کردن در {platform}
+  Open Channel: باز کردن کانال در {platform}
   Channel Not Found: این کانال پیدا نشد.
   Playlist Not Found: این فهرست پخش پیدا نشد.
   Load Error: بارگیری این صفحه از {platform} ممکن نشد.

@@ -3867,6 +3867,7 @@ Platforms:
   Playlists: Spilunarlistar
   Follower Count: '{count} fylgjandi | {count} fylgjendur'
   Open Website: Opna á {platform}
+  Open Channel: Opna rás á {platform}
   Channel Not Found: Þessi rás fannst ekki.
   Playlist Not Found: Þessi spilunarlisti fannst ekki.
   Load Error: Ekki tókst að hlaða þessari síðu frá {platform}.

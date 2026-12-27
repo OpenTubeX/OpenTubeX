@@ -184,7 +184,7 @@ public class AndroidStoragePlugin extends Plugin {
         String videoId = call.getString("videoId", "");
         String name = call.getString("fileName", "");
         String data = call.getString("data");
-        if (!videoId.matches("[\\w-]{11}") || name.isEmpty() || name.equals(".") || name.equals("..") ||
+        if (!SavedThumbnails.isVideoId(videoId) || name.isEmpty() || name.equals(".") || name.equals("..") ||
             name.contains("/") || name.contains("\\") || name.indexOf('\0') >= 0 || data == null) {
             call.reject("Invalid thumbnail");
             return;

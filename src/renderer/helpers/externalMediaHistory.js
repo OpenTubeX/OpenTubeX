@@ -119,6 +119,16 @@ export function isExternalMediaWatched(url, historyById) {
 }
 
 /**
+ * Whether the block list hides the media. Every broadcast of a channel shares
+ * its address, so live streams can't be hidden.
+ * @param {{ url: string, isLive?: boolean }} item
+ * @param {Set<string>} hiddenVideoIds
+ */
+export function isExternalMediaHidden(item, hiddenVideoIds) {
+  return hiddenVideoIds.size > 0 && !item.isLive && hiddenVideoIds.has(getExternalMediaHistoryId(item.url))
+}
+
+/**
  * As with YouTube subscription videos, an unseen mark from after the media was
  * last watched unmarks it as watched, while watching it again later still counts.
  * @param {{ getters: { getHistoryCacheById: Record<string, object> }, dispatch: (type: string, payload: object) => Promise<unknown> }} store

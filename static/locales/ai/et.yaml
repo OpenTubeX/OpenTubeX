@@ -3694,6 +3694,7 @@ Platforms:
   Playlists: Esitusloendid
   Follower Count: 1 jälgija | {count} jälgijat
   Open Website: Ava platvormil {platform}
+  Open Channel: Ava kanal platvormil {platform}
   Channel Not Found: Seda kanalit ei leitud.
   Playlist Not Found: Seda esitusloendit ei leitud.
   Load Error: Seda lehte ei õnnestunud platvormilt {platform} laadida.

@@ -3854,6 +3854,7 @@ Platforms:
   Playlists: 播放清單
   Follower Count: '{count} 位追隨者'
   Open Website: 在 {platform} 上開啟
+  Open Channel: 在 {platform} 上開啟頻道
   Channel Not Found: 找不到這個頻道。
   Playlist Not Found: 找不到這個播放清單。
   Load Error: 無法從 {platform} 載入這個頁面。

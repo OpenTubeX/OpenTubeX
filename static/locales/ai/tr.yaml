@@ -3851,6 +3851,7 @@ Platforms:
   Playlists: Oynatma Listeleri
   Follower Count: 1 takipçi | {count} takipçi
   Open Website: '{platform} üzerinde aç'
+  Open Channel: Kanalı {platform} üzerinde aç
   Channel Not Found: Bu kanal bulunamadı.
   Playlist Not Found: Bu oynatma listesi bulunamadı.
   Load Error: Bu sayfa {platform} üzerinden yüklenemedi.

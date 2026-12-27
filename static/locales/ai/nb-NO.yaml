@@ -3855,6 +3855,7 @@ Platforms:
   Playlists: Spillelister
   Follower Count: 1 følger | {count} følgere
   Open Website: Åpne på {platform}
+  Open Channel: Åpne kanal på {platform}
   Channel Not Found: Fant ikke denne kanalen.
   Playlist Not Found: Fant ikke denne spillelisten.
   Load Error: Kunne ikke laste inn denne siden fra {platform}.

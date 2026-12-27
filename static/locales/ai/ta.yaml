@@ -3914,6 +3914,7 @@ Platforms:
   Playlists: பிளேலிஸ்ட்கள்
   Follower Count: 1 பின்தொடர்பவர் | {count} பின்தொடர்பவர்கள்
   Open Website: '{platform} இல் திறக்கவும்'
+  Open Channel: '{platform} இல் சேனலைத் திறக்கவும்'
   Channel Not Found: இந்தச் சேனலைக் கண்டறிய முடியவில்லை.
   Playlist Not Found: இந்தப் பிளேலிஸ்ட்டைக் கண்டறிய முடியவில்லை.
   Load Error: '{platform} இலிருந்து இந்தப் பக்கத்தை ஏற்ற முடியவில்லை.'

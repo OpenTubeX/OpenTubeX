@@ -44,6 +44,7 @@
             :avatar="section.avatar(item)"
             :set-seen="section.setSeen"
             :blocked="isFeedItemBlurred(item)"
+            can-hide-video
             in-new-feed
           />
         </FtAutoGrid>
@@ -130,6 +131,7 @@
               :avatar="section.avatar(item)"
               :set-seen="section.setSeen"
               :blocked="isFeedItemBlurred(item)"
+              can-hide-video
               in-new-feed
             />
           </FtAutoGrid>
