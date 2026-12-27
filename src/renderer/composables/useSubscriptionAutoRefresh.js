@@ -667,8 +667,14 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       )
     }
 
+    const interval = getSubscriptionTabAutoRefreshInterval(tab)
+    // A background refresh can be imported after a newer one failed or was
+    // canceled, which already scheduled the next one later
     const nextTimestamp = isSubscriptionTabAutoRefreshEnabled(tab)
-      ? timestamp + getSubscriptionTabAutoRefreshInterval(tab)
+      ? Math.min(
+          Math.max(timestamp + interval, getStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab) ?? 0),
+          Date.now() + interval
+        )
       : null
     setStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab, nextTimestamp)
 

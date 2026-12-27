@@ -728,7 +728,7 @@ export async function refreshRssFeeds(feeds, { automatic = false, cachedUrls = n
     if (cachedFeedUrls.size === 0) {
       refreshedAllHere = true
       // Not when every feed failed
-      if (results.size > 0 || unloadedUrls.size === removedUrls.size) lastRefresh.set(Date.now())
+      if (unloadedUrls.size < fetchedFeeds.length || unloadedUrls.size === removedUrls.size) lastRefresh.set(Date.now())
       const interval = getRssFeedsAutoRefreshInterval()
       setRssFeedsNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
     }
