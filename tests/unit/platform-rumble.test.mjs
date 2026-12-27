@@ -62,18 +62,6 @@ ${grid([
 <a href="/c/ExampleChannel?page=2&amp;e9s=src_v1_ucp">2</a><a href="/c/ExampleChannel?page=17">17</a>
 </section></body></html>`
 
-// Trimmed from a video search page, with unquoted attributes as Rumble sends them
-const VIDEO_SEARCH_PAGE = `<html><head><link rel=canonical href="https://rumble.com/search/video?q=example">
-<link rel=next href="https://rumble.com/search/video?page=2&q=example"></head><body><ol>
-<li class="video-listing-entry"><article class="video-item "><a class="video-item--a" href="/v1srch1-example-video.html?e9s=src_v1_s%2Csrc_v1_s_o&amp;sci=00000000-0000-0000-0000-000000000000" data-event-data=abc><div class="video-item--img-wrapper"><img
-  class="video-item--img"
-  src="${CDN}/search.jpg"
-  alt="Example &amp; video"
-></div><span class="video-item--duration" data-value="1:09:51"></span></a><div class="video-item--info"><time class="video-item--meta video-item--time" datetime=2026-11-10T22:34:42-04:00 title="November 10, 2026">1 day ago</time><h3 class=video-item--title>Example &amp; video &#39;one&#39; &#x2014; part &#8470;2 & more</h3><address class=video-item--by><a rel=author class="video-item--by-a video-item--by-a--u2pj5g" href="/user/ExampleUser?e9s=src_v1_cmd"><div class=ellipsis-1>Example User<svg class="video-item--by-verified verification-badge-icon" role=img><title>Verified</title><path d="M0 0"/></svg></div></a></address><footer class="video-item--footer"><div class="video-counters"><div class="video-counters--item video-item--views"><svg class=video-counters--icon><path d="M0 0"/></svg>1.32K</div><div class="video-counters--item video-item--comments"><svg class=video-counters--icon><path d="M0 0"/></svg>1</div></div></footer></div></article></li>
-<li class="video-listing-entry"><article class="video-item "><a class="video-item--a" href="/v1srch2-example-live.html?e9s=src_v1_s"><div class="video-item--img-wrapper video-item--img-wrapper--live"><img class="video-item--img" src="${CDN}/live.jpg" alt="Example live"><span class="video-item--watching">21 watching</span></div><span class="video-item--live" data-value="LIVE"></span></a><div class="video-item--info"><time class="video-item--meta video-item--time" datetime=2026-11-11T22:40:50-04:00>9 hours ago</time><h3 class=video-item--title>Example live</h3><address class=video-item--by><a rel=author class="video-item--by-a video-item--by-a--c735965" href="/c/ExampleChannel?e9s=src_v1_cmd"><div class=ellipsis-1>Example Channel</div></a></address><footer class="video-item--footer"><div class="video-counters--item video-item--views"><svg></svg>267</div></footer></div></article></li>
-<li class="video-listing-entry"><article class="video-item "><div class="video-item--info"><h3 class=video-item--title>Removed video</h3></div></article></li>
-</ol></body></html>`
-
 // Trimmed from a channel search page, which shows avatars as background images,
 // some of them on other sites
 const CHANNEL_SEARCH_PAGE = `<html><head><style>.user-image--img--id-0 {
@@ -246,50 +234,65 @@ test('lists the videos of a channel page, with live streams first in the feed', 
   }
 })
 
-test('searches videos', async () => {
-  const { fetcher, requests } = htmlFetch({ 'https://rumble.com/search/video?q=example+query': VIDEO_SEARCH_PAGE })
+test('searches videos, with the avatars of their channels', async () => {
+  const requests = []
+  const fetcher = async (url, init) => {
+    requests.push({ url, init })
+    return Response.json({
+      user: { logged_in: false },
+      data: {
+        has_more: !url.includes('offset='),
+        items: [
+          listedVideo({ by: { url: 'https://rumble.com/user/ExampleUser', name: 'Example User', thumb: `${CDN}/avatar.jpeg` } }),
+          listedVideo({ url: 'https://rumble.com/v1live1-example-live.html', title: 'Example live', duration: 0, livestream_status: 2, watching_now: 21, by: { url: 'https://rumble.com/c/ExampleChannel', name: 'Example Channel', thumb: null } }),
+          listedVideo({ url: 'https://rumble.com/v1ext11-example.html', by: { url: 'https://rumble.com/c/Other', name: 'Other', thumb: 'https://social.example.test/picture' } }),
+          listedVideo({ url: 'https://rumble.com/v1nobody-example.html', by: null }),
+          listedVideo({}),
+          { object_type: 'ad', url: 'https://ads.example.test/' }
+        ]
+      }
+    })
+  }
 
   const page = await rumble.search(fetcher, ' example query ', 'videos', null)
+  assert.equal(requests[0].url, 'https://rumble.com/service.php?name=media.search&api=7&query=example+query')
   assert.equal(requests[0].init.credentials, 'include')
   assert.equal(page.continuation, '2')
-  assert.deepEqual(page.results, [
-    {
-      kind: 'item',
-      item: {
-        platform: 'rumble',
-        id: 'v1srch1',
-        url: 'https://rumble.com/v1srch1-example-video.html',
-        title: 'Example & video \'one\' — part №2 & more',
-        author: 'Example User',
-        channelId: 'user/ExampleUser',
-        thumbnail: `${CDN}/search.jpg`,
-        published: Date.parse('2026-11-10T22:34:42-04:00'),
-        duration: 4191,
-        viewCount: 1320
-      }
-    },
-    {
-      kind: 'item',
-      item: {
-        platform: 'rumble',
-        id: 'v1srch2',
-        url: 'https://rumble.com/v1srch2-example-live.html',
-        title: 'Example live',
-        author: 'Example Channel',
-        channelId: 'c/ExampleChannel',
-        thumbnail: `${CDN}/live.jpg`,
-        published: Date.parse('2026-11-11T22:40:50-04:00'),
-        viewCount: 21,
-        isLive: true
-      }
+  assert.deepEqual(page.results[0], {
+    kind: 'item',
+    item: {
+      platform: 'rumble',
+      id: 'v1abc11',
+      url: 'https://rumble.com/v1abc11-example-video.html',
+      title: 'Example video',
+      author: 'Example User',
+      channelId: 'user/ExampleUser',
+      authorAvatar: `${CDN}/avatar.jpeg`,
+      thumbnail: `${CDN}/video.jpg`,
+      published: Date.parse('2026-11-12T00:30:00+00:00'),
+      duration: 486,
+      viewCount: 2997
     }
+  })
+  // Avatars on other sites aren't loaded
+  assert.deepEqual(page.results.slice(1).map(({ item }) => [item.id, item.author, item.channelId, item.authorAvatar, item.isLive, item.viewCount]), [
+    ['v1live1', 'Example Channel', 'c/ExampleChannel', undefined, true, 21],
+    ['v1ext11', 'Other', 'c/Other', undefined, undefined, 2997],
+    ['v1nobody', '', '', undefined, undefined, 2997]
   ])
 
-  await rumble.search(fetcher, 'example', 'videos', '2')
-  assert.equal(requests[1].url, 'https://rumble.com/search/video?q=example&page=2')
+  const next = await rumble.search(fetcher, 'example', 'videos', '3', undefined, { sort: 'date', time: 'week', duration: '20-' })
+  assert.equal(requests[1].url, 'https://rumble.com/service.php?name=media.search&api=7&query=example&sort=date&date=this-week&duration=long&offset=100')
+  assert.equal(next.continuation, null)
   assert.deepEqual(await rumble.search(fetcher, '  ', 'videos', null), { results: [], continuation: null })
   assert.deepEqual(await rumble.search(fetcher, 'example', 'playlists', null), { results: [], continuation: null })
   assert.equal(requests.length, 2)
+
+  // Searches without results differ from errors and formats it can't read
+  const respond = data => rumble.search(async () => Response.json({ data }), 'example', 'videos', null)
+  assert.deepEqual(await respond({ items: [], has_more: false }), { results: [], continuation: null })
+  await assert.rejects(respond({ success: false, error: 'Failed' }), /no search results/)
+  await assert.rejects(respond({ items: [{ link: 'https://rumble.com/v1abc11-example.html' }], has_more: true }), /no search results it can read/)
 })
 
 test('searches channels', async () => {
@@ -324,7 +327,7 @@ test('searches channels', async () => {
 })
 
 test('reports when Cloudflare wants a browser to pass its check', async () => {
-  const url = 'https://rumble.com/search/video?q=example'
+  const url = 'https://rumble.com/service.php?name=media.search&api=7&query=example'
   const fetcher = async () => new Response('Just a moment...', { status: 403, headers: { 'Content-Type': 'text/html', 'cf-mitigated': 'challenge' } })
   await assert.rejects(rumble.search(fetcher, 'example', 'videos', null), (error) => {
     assert.ok(error instanceof PlatformBrowserCheckError)
