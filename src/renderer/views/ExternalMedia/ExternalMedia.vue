@@ -912,6 +912,8 @@ let appliedQueryTimestamp = null
 let historyChosenSeconds = null
 /** @type {number | null} how far into its broadcast a live stream last played, for its recording to continue there */
 let livePosition = null
+/** @type {number | null} when the stream that plays started, in ms since the epoch */
+let playingStreamStartedAt = null
 let lastPositionSave = 0
 let lastSavedPosition = 0
 // Whether the last save ran during playback, which syncs less often
@@ -1539,7 +1541,8 @@ watch(() => liveStreamInfo.value?.title, title => {
 // also one that arrives while the first history write is pending. Only the title, since a whole
 // record from the cache could undo a newer save that hasn't reached it.
 watch(() => [historyEntry.value?.title, info.value?.title], ([savedTitle, title]) => {
-  if (!historyAdded || !savesHistory.value || !title || savedTitle === undefined || savedTitle === title) return
+  if (!historyAdded || !savesHistory.value || !title || savedTitle === undefined || savedTitle === title ||
+    compareLiveEntry() !== 0) return
   trackAppExitWrite(store.dispatch('updateSubscriptionHistory', { metadata: [{ videoId: historyEntry.value.videoId, title }] }))
 })
 /** The other channels the Twitch stream streams together with */
@@ -1613,6 +1616,8 @@ const liveStartedAt = computed(() => {
   if (info.value?.liveStatus !== 'is_live') return null
   return liveStreamInfo.value?.startedAt ?? (publishedTimestamp.value === null ? null : publishedTimestamp.value * 1000)
 })
+// The refreshed info can already be about the channel's next stream, which this player doesn't play
+watch(liveStartedAt, startedAt => { playingStreamStartedAt ??= startedAt }, { flush: 'sync' })
 const publishedTimeAgo = computed(() => {
   if (!locale.value || publishedAt.value === null || publishedAt.value <= 0 || publishedAt.value > relativeTimeNow.value) return ''
   return getRelativeTimeFromDate(publishedAt.value, false, true, relativeTimeNow.value)
@@ -1829,8 +1834,8 @@ function addToHistory(watchProgress, isWatched) {
  */
 function compareLiveEntry() {
   const entry = historyEntry.value
-  if (!entry?.isLive || liveStartedAt.value === null) return 0
-  const difference = (entry.published ?? 0) - liveStartedAt.value
+  if (!entry?.isLive || playingStreamStartedAt === null) return 0
+  const difference = (entry.published ?? 0) - playingStreamStartedAt
   return Math.abs(difference) <= SAME_LIVE_STREAM_TOLERANCE_MS ? 0 : difference
 }
 
@@ -1854,7 +1859,7 @@ function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
     isWatched,
     timeWatched,
     // Tells the channel's streams apart
-    ...(isLive && liveStartedAt.value !== null ? { published: liveStartedAt.value } : {}),
+    ...(isLive && playingStreamStartedAt !== null ? { published: playingStreamStartedAt } : {}),
     isLive,
     isUpcoming: false,
   }))
@@ -2189,9 +2194,9 @@ function updateCurrentTime(seconds) {
 /** @returns {number | null} how far into its broadcast the live stream plays, in seconds */
 function getLivePosition() {
   const delay = player.value?.getLiveDelay() ?? null
-  return liveStartedAt.value === null || delay === null
+  return playingStreamStartedAt === null || delay === null
     ? null
-    : Math.max(0, (Date.now() - liveStartedAt.value) / 1000 - delay)
+    : Math.max(0, (Date.now() - playingStreamStartedAt) / 1000 - delay)
 }
 
 /** @param {boolean} [whilePlaying] a periodic save during playback, which syncs less often */
@@ -2713,6 +2718,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   appliedQueryTimestamp = null
   historyChosenSeconds = null
   livePosition = null
+  playingStreamStartedAt = null
   lastPositionSave = 0
   lastSavedPosition = 0
   lastPlaybackPosition = 0
