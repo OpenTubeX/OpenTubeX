@@ -190,6 +190,8 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
       ? restore.previousScrollTop
       : restore.previousScrollTop + restore.anchorElement.offsetTop - restore.anchorOffset
     restoreOverlayScrollTop(restore.viewport, Math.max(0, nextScrollTop), restore.contentElement)
+    // The trim moved the end that the user holds along with the rows.
+    if (!hasLeftHeldEnd(restore.previousScrollTop)) heldEndTop = restore.viewport.scrollTop
   }
 
   /**
@@ -225,7 +227,10 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
     // A hidden chat has nothing to measure.
     if (!viewport || viewport.clientHeight === 0) return
     const atEnd = isAtEnd(viewport)
-    if (scrollHeld) heldEndTop = atEnd ? viewport.scrollTop : Infinity
+    if (scrollHeld) {
+      if (atEnd) heldEndTop = viewport.scrollTop
+      else if (hasLeftHeldEnd(viewport.scrollTop)) heldEndTop = Infinity
+    }
     // A held thumb or finger can still move back up without new input that
     // would leave the live edge again, so its release decides.
     if (atEnd && !scrollHeld) {
@@ -242,11 +247,20 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
     return viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 1
   }
 
+  /**
+   * Whether the held viewport isn't at the end it reached, or hasn't reached one
+   * @param {number} scrollTop
+   */
+  function hasLeftHeldEnd(scrollTop) {
+    return scrollTop < heldEndTop - 1
+  }
+
   /** Leaves the live edge until `releaseScroll`, however far the viewport moves. */
   function holdScroll() {
     if (releaseFrame !== null) cancelAnimationFrame(releaseFrame)
     releaseFrame = null
     leaveLiveEdge()
+    heldEndTop = Infinity
     scrollHeld = true
     handleScroll()
   }
@@ -261,7 +275,7 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
       releaseFrame = null
       scrollHeld = false
       const viewport = toValue(scroller)
-      if (viewport && viewport.scrollTop >= heldEndTop - 1) {
+      if (viewport && !hasLeftHeldEnd(viewport.scrollTop)) {
         returnToLiveEdge()
         scheduleScrollSync()
       } else {
