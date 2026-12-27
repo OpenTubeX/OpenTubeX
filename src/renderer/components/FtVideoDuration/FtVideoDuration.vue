@@ -18,7 +18,7 @@ defineProps({
     type: [Number, String],
     required: true
   },
-  /** See `getSecondsAtStartingSpeed` */
+  /** See `useStartingSpeed` */
   secondsAtSpeed: {
     type: [Number, String],
     required: true

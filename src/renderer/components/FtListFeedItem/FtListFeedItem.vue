@@ -459,13 +459,13 @@ import { externalMediaPlaylistEntry, getExternalMediaAuthorId, getExternalMediaH
 import { getHistoryEntryProgress, isHistoryEntryWatched } from '../../helpers/history'
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { setRssFeedItemsSeen } from '../../helpers/rssFeeds'
-import { getSecondsAtStartingSpeed } from '../../helpers/startingSpeed'
 import { openButtonMenu } from '../../helpers/buttonMenu'
 import { openElsewhereMenuItems } from '../../helpers/openElsewhereMenuItems'
 import { downloadSwipeAction, findSwipeDownload, queueSwipeAction } from '../../helpers/videoSwipeActions'
 import { ytDlp } from '../../helpers/ytDlp'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useMediaPlaylistSaving } from '../../composables/useMediaPlaylistSaving'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import {
   copyToClipboard,
   formatDurationAsTimestamp,
@@ -645,6 +645,7 @@ const position = computed(() => {
 const progress = computed(() => props.data.isLive ? 0 : getHistoryEntryProgress(historyEntry.value, props.data.duration))
 const watchDateText = useWatchDate(() => position.value?.watched ? historyEntry.value : null)
 const inUserPlaylist = computed(() => props.playlistType === 'user' && Boolean(props.playlistId))
+const { getSecondsAtStartingSpeed } = useStartingSpeed(() => inUserPlaylist.value ? store.getters.getPlaylist(props.playlistId) : null)
 // Entries of a user playlist continue with the playlist, like YouTube videos in it
 const to = computed(() => ({
   path: '/external-media',

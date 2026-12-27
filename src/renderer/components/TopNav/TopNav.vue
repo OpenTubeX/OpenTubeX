@@ -401,7 +401,6 @@ import { ALL_PLATFORMS, defaultSearchSettings, getSearchRouteQuery, getSearchSet
 import { CHANNEL_HANDLE_REGEX, formatSubscriberCount, isUnloadedBackgroundTabClick, localizeAndAddKeyboardShortcutToActionTitle, openInternalPath, searchFiltersMatch, showInvidiousFallbackToast } from '../../helpers/utils'
 import { getActiveSearchFilters, getSearchFilterLabels } from '../../helpers/searchFilterLabels'
 import { getAvailableSearchSettings, getSearchPlatformName, getSearchPlatforms } from '../../helpers/searchPlatforms'
-import { getSecondsAtStartingSpeed } from '../../helpers/startingSpeed'
 import { translateWindowTitle } from '../../helpers/strings'
 import { getChannelHandleFromUrl } from '../../helpers/feed-metadata'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious-image-url'
@@ -411,6 +410,7 @@ import { shouldOpenExternalMediaUrl } from '../../helpers/externalMediaUrlChecks
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useManualSync } from '../../composables/useManualSync'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { getNotificationThumbnailUrl, supportsNotificationHistory } from '../../helpers/notificationHistory'
 import { showsInAppNotifications } from '../../../notificationModes'
@@ -420,6 +420,7 @@ import { leaveFullWindow } from '../../helpers/player/fullWindowPage'
 import { isMobilePlayer } from '../../helpers/mobilePlayer'
 
 const { t, locale } = useI18n()
+const { getSecondsAtStartingSpeed } = useStartingSpeed()
 const syncing = computed(() => store.getters.getSyncServerStatus === 'syncing')
 const syncLabel = computed(() => syncProgressLabel(t, store.getters.getSyncServerProgress?.stage))
 const syncIndicatorLabel = computed(() => `${t('Settings.Sync Settings.Sync Settings')}: ${syncLabel.value}`)

@@ -747,7 +747,7 @@ Settings:
       Description: Näita vähemalt 24-tunniseid aegu kujul „1:10:04:50“, päevad ees, mitte kujul „34:04:50“.
     Durations at Playback Speed:
       Label: Näita kestusi vaikimisi esituskiirusel
-      Description: Näita, kui kaua videod sellel kiirusel kestavad, näiteks 5:00 asemel 10:00 kiirusel 2x.
+      Description: Näita, kui kaua videod sellel kiirusel kestavad, näiteks 10:00 asemel 5:00 kiirusel 2x.
       Tooltip: Tavalise kestuse nägemiseks vii kursor pisipildi kohale. Kui kanalil on oma salvestatud kiirus, kasutatakse seda, ja muusika arvestatakse tavakiirusel.
     Haptic Feedback: Haptiline tagasiside
     Ignore System Haptics Setting: Eira süsteemi haptika seadet

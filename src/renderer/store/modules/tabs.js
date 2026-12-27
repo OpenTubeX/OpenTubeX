@@ -93,6 +93,12 @@ const getters = {
     return rotation?.videoId === videoId ? rotation.value : 0
   },
   getTabMusicMode: (state) => (tabId) => state.musicModePlaylistByTabId[tabId]?.enabled ?? state.musicModeByTabId[tabId] ?? false,
+  // Whether a video the tab opens with this user playlist, or without one, starts in Music Mode, see `setTabMusicModePlaylist`
+  getTabStartsMusicMode: (state) => (tabId, playlist) => {
+    if (playlist?.musicMode !== true) return state.musicModeByTabId[tabId] ?? false
+    const current = state.musicModePlaylistByTabId[tabId]
+    return current?.playlistId !== playlist._id || current.enabled
+  },
   getTabs: (state) => state.tabs,
   getTabGroups: (state) => state.groups,
   getClosedTabs: (state) => state.closedTabs,

@@ -8,7 +8,7 @@
     <FtVideoDuration
       v-else
       :seconds="seconds"
-      :seconds-at-speed="getSecondsAtStartingSpeed({ lengthSeconds: seconds, authorId: video.authorId, isMusic: video.isMusic })"
+      :seconds-at-speed="getSecondsAtStartingSpeed({ lengthSeconds: seconds, author: video.author, authorId: video.authorId, isMusic: video.isMusic })"
     />
   </span>
 </template>
@@ -19,8 +19,8 @@ import { useI18n } from 'vue-i18n'
 
 import store from '../../store/index'
 import FtVideoDuration from '../../components/FtVideoDuration/FtVideoDuration.vue'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import { formatDurationAsTimestamp } from '../../helpers/durationFormat'
-import { getSecondsAtStartingSpeed } from '../../helpers/startingSpeed'
 import { getVideoBadgeState } from '../../helpers/videoBadge'
 
 const props = defineProps({
@@ -32,6 +32,7 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
+const { getSecondsAtStartingSpeed } = useStartingSpeed()
 
 const state = computed(() => getVideoBadgeState(props.video))
 

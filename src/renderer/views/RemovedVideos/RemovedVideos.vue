@@ -98,7 +98,7 @@
             >
               <FtVideoDuration
                 :seconds="video.lengthSeconds"
-                :seconds-at-speed="getSecondsAtStartingSpeed({ lengthSeconds: video.lengthSeconds, authorId: video.channelId })"
+                :seconds-at-speed="getSecondsAtStartingSpeed({ lengthSeconds: video.lengthSeconds, author: video.channelName, authorId: video.channelId })"
               />
             </span>
           </RouterLink>
@@ -226,12 +226,13 @@ import WatchVideoMetadataHistory from '../../components/WatchVideoMetadataHistor
 import store from '../../store/index'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { getKnownResultChannelThumbnail } from '../../composables/useResultChannelAvatar'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import { formatDate } from '../../helpers/dateFormat'
 import { isRemovedVideoTrackingEnabled } from '../../helpers/removedVideos'
-import { getSecondsAtStartingSpeed } from '../../helpers/startingSpeed'
 import { getMediumVideoThumbnailUrl } from '../../helpers/utils'
 
 const { locale, t } = useI18n()
+const { getSecondsAtStartingSpeed } = useStartingSpeed()
 const route = useRoute()
 
 const STATUS_VALUES = ['', 'deleted', 'private', 'unlisted', 'unavailable', 'unverified']

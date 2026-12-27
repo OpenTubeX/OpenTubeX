@@ -134,7 +134,7 @@
           <FtVideoDuration
             v-else-if="hasDuration"
             :seconds="displayedSeconds"
-            :seconds-at-speed="getSecondsAtStartingSpeed({ lengthSeconds: displayedSeconds, authorId: channelId, isMusic: data.isMusic })"
+            :seconds-at-speed="getSecondsAtStartingSpeed({ lengthSeconds: displayedSeconds, author: channelName, authorId: channelId, isMusic: data.isMusic })"
           />
         </div>
         <template v-if="useSponsorBlock && sponsorBlockFullVideoCategory">
@@ -638,13 +638,13 @@ import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } 
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
-import { getSecondsAtStartingSpeed } from '../../helpers/startingSpeed.js'
 import { getVideoBadgeState } from '../../helpers/videoBadge.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
 import { deArrowThumbnail, getSponsorBlockVideoLabel, loadDeArrowBranding } from '../../helpers/sponsorblock.js'
 import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
 import { useRelativeTimeNow } from '../../composables/useRelativeTimeClock.js'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import { useWatchDate } from '../../composables/useWatchDate.js'
 import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
 import { useListType, useViewType } from '../../composables/useListType'
@@ -1117,6 +1117,8 @@ const selectedUserPlaylist = computed(() => {
 
   return store.getters.getPlaylist(playlistIdFinal.value)
 })
+
+const { getSecondsAtStartingSpeed } = useStartingSpeed(() => selectedUserPlaylist.value)
 
 const progressPercentage = computed(() => {
   if (typeof lengthSeconds.value !== 'number' || lengthSeconds.value === 0) {

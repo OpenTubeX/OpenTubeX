@@ -85,7 +85,7 @@ import FtRetryImage from '../../FtRetryImage.vue'
 import FtVideoDuration from '../../FtVideoDuration/FtVideoDuration.vue'
 import LiveText from '../opentubex/LiveText'
 import { finishTransition } from '../../../helpers/animationSpeed'
-import { getSecondsAtStartingSpeed } from '../../../helpers/startingSpeed'
+import { useStartingSpeed } from '../../../composables/useStartingSpeed'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../opentubex/useAutoplayCountdown').AutoplayCountdown>} */
@@ -107,6 +107,7 @@ const {
 } = props.nextVideoCountdown
 
 const { compactAutoplayLayout, tinyAutoplayLayout } = props.videoGeometry
+const { getSecondsAtStartingSpeed } = useStartingSpeed(() => props.autoplayCountdown?.playlist)
 </script>
 
 <style scoped src="./AutoplayCountdownOverlay.css" />

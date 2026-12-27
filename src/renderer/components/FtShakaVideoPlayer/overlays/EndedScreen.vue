@@ -92,7 +92,7 @@
 import { inject } from 'vue'
 import FtRetryImage from '../../FtRetryImage.vue'
 import FtVideoDuration from '../../FtVideoDuration/FtVideoDuration.vue'
-import { getSecondsAtStartingSpeed } from '../../../helpers/startingSpeed'
+import { useStartingSpeed } from '../../../composables/useStartingSpeed'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../opentubex/useEndedScreen').EndedScreen>} */
@@ -112,6 +112,7 @@ const {
 } = props.endedScreen
 
 const { replayLabel } = props.playerLocale
+const { getSecondsAtStartingSpeed } = useStartingSpeed()
 
 const handleDocumentClick = inject('handleDocumentClick')
 </script>

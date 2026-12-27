@@ -368,7 +368,8 @@ export const upNextMethods = {
       // player's template don't render again every second.
       this.autoplayCountdown = {
         endsAt: Date.now() + (nextVideoInterval * 1000),
-        video: autoplayVideo
+        video: autoplayVideo,
+        playlist: this.selectedUserPlaylist
       }
     }
     return true

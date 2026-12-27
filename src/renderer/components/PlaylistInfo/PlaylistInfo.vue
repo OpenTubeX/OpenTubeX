@@ -567,7 +567,7 @@ const props = defineProps({
     type: Number,
     required: true
   },
-  /** See `getSecondsAtStartingSpeed` */
+  /** See `useStartingSpeed` */
   totalPlaylistDurationAtSpeed: {
     type: Number,
     required: true

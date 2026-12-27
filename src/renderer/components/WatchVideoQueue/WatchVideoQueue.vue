@@ -218,6 +218,7 @@ import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useFittedHeader } from '../../composables/useFittedHeader'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usePanelSize } from '../../composables/usePanelSize'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
 import FtCard from '../ft-card/ft-card.vue'
 import FtEmbeddedProgress from '../FtEmbeddedProgress/FtEmbeddedProgress.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
@@ -240,7 +241,6 @@ import {
 } from '../../helpers/externalMediaPlayer'
 import { useIncognitoTab } from '../../tabs/TabContext'
 import { getHistoryEntryProgress } from '../../helpers/history'
-import { getSecondsAtStartingSpeed } from '../../helpers/startingSpeed'
 import { queueItemListData } from '../../helpers/videoBadge'
 import { isVideoId } from '../../../sharedUtils.js'
 
@@ -252,6 +252,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['pause-player', 'close'])
 const { t } = useI18n()
+const { getSecondsAtStartingSpeed } = useStartingSpeed()
 
 const items = computed(() => store.getters.getWatchQueue)
 // Whole playlists can be queued, so only rows near the viewport mount their

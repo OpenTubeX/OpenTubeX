@@ -13,11 +13,11 @@
 }
 
 a:focus-visible .regularDuration,
-.ft-list-item:has(:focus-visible) .regularDuration {
+:is(.ft-list-item, .removedVideo):has(:focus-visible) .regularDuration {
   display: inline;
 }
 
 a:focus-visible .durationAtSpeed,
-.ft-list-item:has(:focus-visible) .durationAtSpeed {
+:is(.ft-list-item, .removedVideo):has(:focus-visible) .durationAtSpeed {
   display: none;
 }
