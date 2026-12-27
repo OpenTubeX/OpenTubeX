@@ -601,7 +601,8 @@ final class UploadNotifications {
                 .put("published", video.optLong("published") * 1000)
                 .put("live", video.optBoolean("liveNow"))
                 .put("upcoming", video.optBoolean("isUpcoming"))
-                .put("membersOnly", video.optBoolean("isMembersOnly")));
+                .put("membersOnly", video.optBoolean("isMembersOnly"))
+                .putOpt("channelIds", video.optJSONArray("channelIds")));
         }
         return result;
     }
@@ -670,16 +671,23 @@ final class UploadNotifications {
 
     /** Mirrors isUploadBlocked in src/newUploadNotifications.js. */
     static boolean isUploadBlocked(JSONObject configuration, String feedType, JSONObject upload, String shownTitle) {
-        if (upload.optBoolean("blocked")) return true;
+        JSONArray hiddenChannels = configuration.optJSONArray("hiddenChannels");
+        JSONArray channelIds = upload.optJSONArray("channelIds");
+        // Hidden channels are listed by ID or name
+        for (int i = 0; hiddenChannels != null && i < hiddenChannels.length(); i++) {
+            String hidden = hiddenChannels.optString(i);
+            if (hidden.equals(upload.optString("author", null)) || contains(channelIds, hidden)) return true;
+        }
         if (feedType.equals("posts")) return false;
         if (contains(configuration.optJSONArray("hiddenVideoIds"), upload.optString("id"))) return true;
         JSONArray forbiddenTitles = configuration.optJSONArray("forbiddenTitles");
         if (forbiddenTitles == null) return false;
         String title = upload.optString("title").toLowerCase(Locale.ROOT);
         String shown = shownTitle == null ? title : shownTitle.toLowerCase(Locale.ROOT);
+        String author = upload.optString("author").toLowerCase(Locale.ROOT);
         for (int i = 0; i < forbiddenTitles.length(); i++) {
             String forbidden = forbiddenTitles.optString(i);
-            if (title.contains(forbidden) || shown.contains(forbidden)) return true;
+            if (title.contains(forbidden) || shown.contains(forbidden) || author.contains(forbidden)) return true;
         }
         return false;
     }

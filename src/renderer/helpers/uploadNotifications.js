@@ -2,7 +2,6 @@ import store from '../store/index'
 import { normalizeUploadEntries } from '../../newUploadNotifications'
 import { configureAndroidUploadNotifications, observeAndroidUploads } from './androidSubscriptionRefresh'
 import { collectNotificationHistory } from './notificationHistory'
-import { isBlockedFromNotifications } from './subscriptionFilters'
 
 /** The desktop main process or the Android background worker shows the notifications. */
 export const supportsUploadNotifications = !!(process.env.IS_ELECTRON || process.env.IS_ANDROID)
@@ -57,8 +56,7 @@ export function reportSubscriptionUploads(channelId, feedType, entries) {
     lists.push(entries.filter(entry => entry?.isCollaboration === true))
   }
   for (const list of lists) {
-    // The configuration marks blocked channels, but not the ones that made a video with this one
-    const value = { channelId, feedType, entries: normalizeUploadEntries(list, isBlockedFromNotifications) }
+    const value = { channelId, feedType, entries: normalizeUploadEntries(list) }
     const request = process.env.IS_ELECTRON
       ? window.ftElectron.subscriptionAutoRefresh.observeUploads(value)
       : observeAndroidUploads(value).then(collectNotificationHistory)

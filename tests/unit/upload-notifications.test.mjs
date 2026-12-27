@@ -103,12 +103,12 @@ test('a feed that was empty notifies its first entries, and other feeds do not r
 
 test('feed entries are normalized for videos and posts', () => {
   assert.deepEqual(normalizeUploadEntries([
-    { videoId: 'v', title: 'Video', published: 5, liveNow: true, isMembersOnly: true },
+    { videoId: 'v', title: 'Video', published: 5, liveNow: true, isMembersOnly: true, author: 'One and Two', authorId: 'UC1', collaborators: [{ id: 'UC1' }, { id: 'UC2' }] },
     { postId: 'p', postText: 'Hello <a href="x">world</a> &amp; more', publishedTime: 6 },
     { title: 'missing id' }
   ]), [
-    { id: 'v', title: 'Video', published: 5, live: true, upcoming: false, membersOnly: true },
-    { id: 'p', title: 'Hello world & more', published: 6, live: false, upcoming: false, membersOnly: false }
+    { id: 'v', title: 'Video', published: 5, live: true, upcoming: false, membersOnly: true, author: 'One and Two', channelIds: ['UC1', 'UC1', 'UC2'] },
+    { id: 'p', title: 'Hello world & more', published: 6, live: false, upcoming: false, membersOnly: false, author: undefined, channelIds: [] }
   ])
   assert.equal(getUploadUrl('posts', 'p1'), 'https://www.youtube.com/post/p1')
   assert.equal(getUploadUrl('shorts', 's1'), 'https://www.youtube.com/shorts/s1')

@@ -18,12 +18,13 @@ import { isWithinDailyWindow, minuteOfDay } from './renderer/helpers/digitalWell
  *   originalTitles?: boolean,
  *   isChannelBlocked?: (channel: { id: string, name?: string }) => boolean,
  *   forbiddenTitles?: string[],
+ *   hiddenChannels?: Set<string>,
  *   hiddenVideoIds?: Set<string>
  * }} input quiet hours are minutes since midnight during which notifications are silent;
  * original titles replace YouTube's auto-translated video titles; `titles` holds the notification
  * title for each feed type, with a {channel} placeholder, and types without one use the channel name
  */
-export function createUploadNotificationConfiguration({ enabled, mode = 'both', thumbnailUrl = null, subscriptions, hiddenFeedTypes = [], showMembersOnly, titles, quietHours = null, originalTitles = false, isChannelBlocked = () => false, forbiddenTitles = [], hiddenVideoIds = new Set() }) {
+export function createUploadNotificationConfiguration({ enabled, mode = 'both', thumbnailUrl = null, subscriptions, hiddenFeedTypes = [], showMembersOnly, titles, quietHours = null, originalTitles = false, isChannelBlocked = () => false, forbiddenTitles = [], hiddenChannels = new Set(), hiddenVideoIds = new Set() }) {
   const channels = enabled
     ? Object.fromEntries(subscriptions.flatMap(channel => {
         if (typeof channel?.id !== 'string' || channel.id.length === 0) return []
@@ -54,6 +55,7 @@ export function createUploadNotificationConfiguration({ enabled, mode = 'both', 
     ...(quietHours ? { quietHours } : {}),
     ...(originalTitles ? { originalTitles } : {}),
     ...(forbiddenTitles.length > 0 ? { forbiddenTitles } : {}),
+    ...(hiddenChannels.size > 0 ? { hiddenChannels: [...hiddenChannels] } : {}),
     ...(hiddenVideoIds.size > 0 ? { hiddenVideoIds: [...hiddenVideoIds] } : {})
   }
 }
@@ -61,16 +63,17 @@ export function createUploadNotificationConfiguration({ enabled, mode = 'both', 
 /**
  * Whether a block list matches an upload. As in the feeds, the text of posts
  * doesn't count. Mirrored by UploadNotifications.java.
- * @param {{ forbiddenTitles?: string[], hiddenVideoIds?: string[] } | null | undefined} configuration
+ * @param {{ forbiddenTitles?: string[], hiddenChannels?: string[], hiddenVideoIds?: string[] } | null | undefined} configuration
  * @param {string} feedType
- * @param {{ id: string, title: string, blocked?: true }} upload
+ * @param {{ id: string, title: string, author?: string, channelIds?: string[] }} upload
  * @param {string} [shownTitle] the title that the notification shows, if it isn't the feed's
  */
 export function isUploadBlocked(configuration, feedType, upload, shownTitle) {
-  if (upload.blocked === true) return true
+  // Hidden channels are listed by ID or name
+  if (configuration?.hiddenChannels?.some(channel => channel === upload.author || upload.channelIds?.includes(channel))) return true
   if (feedType === 'posts') return false
   return configuration?.hiddenVideoIds?.includes(upload.id) === true ||
-    containsForbiddenText([upload.title, shownTitle], configuration?.forbiddenTitles ?? [])
+    containsForbiddenText([upload.title, shownTitle, upload.author], configuration?.forbiddenTitles ?? [])
 }
 
 /**
@@ -90,10 +93,10 @@ const MAXIMUM_AGE_MS = 7 * 86_400_000
 /**
  * Reduces parsed feed entries to the fields notifications need, newest first.
  * @param {unknown} entries
- * @param {(entry: object) => boolean} [isBlocked] whether a block list matches an entry by more than its title and ID
- * @returns {{ id: string, title: string, published: number, live: boolean, upcoming: boolean, membersOnly: boolean, blocked?: true }[]}
+ * @returns {{ id: string, title: string, published: number, live: boolean, upcoming: boolean, membersOnly: boolean, author?: string, channelIds: string[] }[]}
+ *   `channelIds` are the uploader and its collaborators, as far as the feed names them
  */
-export function normalizeUploadEntries(entries, isBlocked = () => false) {
+export function normalizeUploadEntries(entries) {
   if (!Array.isArray(entries)) return []
   return entries.flatMap(entry => {
     const id = entry?.videoId ?? entry?.postId
@@ -108,7 +111,8 @@ export function normalizeUploadEntries(entries, isBlocked = () => false) {
       live: entry.liveNow === true,
       upcoming: entry.isUpcoming === true,
       membersOnly: entry.isMembersOnly === true,
-      ...(isBlocked(entry) ? { blocked: /** @type {const} */ (true) } : {})
+      author: typeof entry.author === 'string' ? entry.author : undefined,
+      channelIds: [entry.authorId, ...(entry.collaborators ?? []).map(({ id }) => id)].filter(channelId => typeof channelId === 'string')
     }]
   })
 }

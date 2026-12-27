@@ -215,6 +215,10 @@ final class SubscriptionRefreshDownloadMetadata {
             }
             if (video.optLong("published") > 0) break;
         }
+        // The avatars of a video by several channels open a list of them
+        JSONArray channelIds = new JSONArray();
+        collectChannelIds(metadata.opt("image"), channelIds);
+        if (channelIds.length() > 0) video.put("channelIds", channelIds);
         collectBadges(lockup.opt("contentImage"), video);
         // The translated "Upcoming" badge replaces the duration, and nothing was published yet
         if (video.has("textBadge") && type.equals("LOCKUP_CONTENT_TYPE_VIDEO") && !relativeTimes.isEmpty() &&
@@ -229,6 +233,16 @@ final class SubscriptionRefreshDownloadMetadata {
         JSONObject parent = object.optJSONObject(first);
         JSONObject result = parent == null ? null : parent.optJSONObject(second);
         return result == null ? new JSONObject() : result;
+    }
+
+    private static void collectChannelIds(Object node, JSONArray channelIds) throws Exception {
+        if (node instanceof JSONArray array) {
+            for (int i = 0; i < array.length(); i++) collectChannelIds(array.get(i), channelIds);
+        } else if (node instanceof JSONObject object) {
+            JSONObject endpoint = object.optJSONObject("browseEndpoint");
+            if (endpoint != null) channelIds.put(endpoint.optString("browseId"));
+            else for (Iterator<String> keys = object.keys(); keys.hasNext();) collectChannelIds(object.get(keys.next()), channelIds);
+        }
     }
 
     private static void collectBadges(Object node, JSONObject video) throws Exception {

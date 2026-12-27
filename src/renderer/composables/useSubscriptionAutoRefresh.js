@@ -219,6 +219,7 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
       subscriptions: store.getters.getAllRootSubscriptions,
       isChannelBlocked: channel => isBlockedFromNotifications({ author: channel.name, authorId: channel.id }),
       forbiddenTitles: store.getters.getActiveForbiddenTitles,
+      hiddenChannels: store.getters.getActiveChannelsHiddenNames,
       hiddenVideoIds: store.getters.getActiveVideosHiddenIds,
       hiddenFeedTypes: hiddenSubscriptionFeedTypes.value,
       showMembersOnly: hasConfiguredRestrictedPlaybackAuthentication(store.getters),
