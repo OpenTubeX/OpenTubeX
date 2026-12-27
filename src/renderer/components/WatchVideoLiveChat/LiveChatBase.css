@@ -84,6 +84,9 @@
   /* Reach through the card padding, so the scrollbar sits at the card's edge. */
   --live-chat-scrollbar-bleed: var(--live-chat-padding-inline);
 
+  /* The card's bottom padding, see overlayScrollbars.css. */
+  --panel-list-end-space: calc(16px * var(--ui-density));
+
   contain: layout style;
   flex: 1 1 auto;
   inline-size: calc(100% + var(--live-chat-scrollbar-bleed));

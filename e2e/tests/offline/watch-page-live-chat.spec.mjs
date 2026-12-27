@@ -146,6 +146,53 @@ test.describe('watch page', () => {
     await view.dispose()
   })
 
+  test('stops following new messages when the scrollbar is dragged to the end and back up', { tag: '@scale' }, async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await openMockedVideo(page)
+    const view = await watchViewHandle(page)
+    const messages = Array.from({ length: 80 }, (_, index) => ({ id: `message-${index}`, text: `Message ${index + 1}` }))
+    await startFakeLiveChat(view, { messages: messages.slice(0, 60) })
+
+    const chat = page.locator(`${activeTab} .watchVideoPlaylist`).filter({ hasText: 'Live Chat' })
+    const scroller = chat.locator('.liveChatComments')
+    const toBottom = chat.getByRole('button', { name: 'Scroll to Bottom' })
+    await expect(scroller.locator('.comment')).toHaveCount(60)
+    await expectScrollAtRenderedEnd(scroller)
+    await chat.scrollIntoViewIfNeeded()
+
+    const thumb = await scroller.locator(':scope > .os-scrollbar-vertical .os-scrollbar-handle').boundingBox()
+    const x = thumb.x + thumb.width / 2
+    const y = thumb.y + thumb.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x, y - 80, { steps: 4 })
+    await expect(toBottom).toBeVisible()
+    await page.mouse.move(x, y + 20, { steps: 4 })
+    await expectScrollAtRenderedEnd(scroller)
+    await expect(toBottom).toBeHidden()
+    await page.mouse.move(x, y - 80, { steps: 4 })
+    await expect(toBottom).toBeVisible()
+    await page.mouse.up()
+
+    const readback = await scroller.evaluate(element => element.scrollTop)
+    await view.evaluate((view, added) => view.liveChat.update(added), messages.slice(60, 70))
+    await expect(scroller.locator('.comment')).toHaveCount(70)
+    await expect(toBottom).toBeVisible()
+    expect(Math.abs(await scroller.evaluate(element => element.scrollTop) - readback)).toBeLessThanOrEqual(1)
+
+    // Releasing the thumb at the end follows new messages again.
+    const moved = await scroller.locator(':scope > .os-scrollbar-vertical .os-scrollbar-handle').boundingBox()
+    await page.mouse.move(x, moved.y + moved.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(x, y + 60, { steps: 4 })
+    await page.mouse.up()
+    await expect(toBottom).toBeHidden()
+    await view.evaluate((view, added) => view.liveChat.update(added), messages.slice(70))
+    await expect(scroller.locator('.comment')).toHaveCount(80)
+    await expectScrollAtRenderedEnd(scroller)
+    await view.dispose()
+  })
+
   test('scrolls a long expanded Super Chat with overlay scrollbars', { tag: '@scale' }, async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await openMockedVideo(page)

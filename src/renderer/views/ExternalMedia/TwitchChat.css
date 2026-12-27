@@ -16,6 +16,11 @@
   display: block;
 }
 
+/* The composer already keeps the messages' scrollbar clear of the resize handle. */
+.twitchChatInner:has(+ .twitchChatComposer) .liveChatComments {
+  --panel-list-end-space: 22px;
+}
+
 .twitchChatComposer {
   --input-bottom-spacing: 0;
 

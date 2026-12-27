@@ -49,6 +49,8 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
 
   let stopped = false
   let stayAtEnd = true
+  /** Whether the user is dragging the scrollbar thumb or panning by touch */
+  let scrollHeld = false
   /** @type {any[]} */
   let pending = []
   /** @type {number | null} */
@@ -218,13 +220,36 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
     const viewport = toValue(scroller)
     // A hidden chat has nothing to measure.
     if (!viewport || viewport.clientHeight === 0) return
-    if (viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 1) {
+    const atEnd = isAtEnd(viewport)
+    // A held thumb or finger can still move back up without new input that
+    // would leave the live edge again, so its release decides.
+    if (atEnd && !scrollHeld) {
       returnToLiveEdge()
     } else {
       // Scroll events also arrive while the list is replaced and while docks
       // reflow it. Only user input leaves the live edge, before its scroll event.
-      showScrollToBottom.value = !stayAtEnd
+      showScrollToBottom.value = !stayAtEnd && !atEnd
     }
+  }
+
+  /** @param {HTMLElement} viewport */
+  function isAtEnd(viewport) {
+    return viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight <= 1
+  }
+
+  /** Leaves the live edge until `releaseScroll`, however far the viewport moves. */
+  function holdScroll() {
+    leaveLiveEdge()
+    scrollHeld = true
+    handleScroll()
+  }
+
+  /** Ends the hold in the next frame, once the last move has scrolled the viewport. */
+  function releaseScroll() {
+    requestAnimationFrame(() => {
+      scrollHeld = false
+      handleScroll()
+    })
   }
 
   /**
@@ -239,20 +264,35 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
   /**
    * Clicking links or selecting text in chat must not disable auto-follow. Pointer
    * input only expresses scroll intent when it pans the viewport or uses its
-   * scrollbar. A pan's direction can't be told, as the browser cancels the
-   * pointer once it starts scrolling.
+   * scrollbar.
    * @param {PointerEvent} event
    */
   function handlePointerDown(event) {
     const clickedScrollbar = event.target instanceof Element && event.target.closest('.os-scrollbar-vertical') !== null
-    if (event.button === 1 || clickedScrollbar) {
+    const pointerId = event.pointerId
+    if (clickedScrollbar) {
+      holdScroll()
+      const released = new AbortController()
+      const release = releaseEvent => {
+        if (releaseEvent.pointerId !== pointerId) return
+        released.abort()
+        releaseScroll()
+      }
+      // The thumb keeps its pointer events from bubbling, and loses its capture
+      // without a pointerup when the bars are replaced.
+      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        window.addEventListener(type, release, { capture: true, signal: released.signal })
+      }
+      return
+    }
+    if (event.button === 1) {
       leaveLiveEdge()
       return
     }
     if (event.pointerType !== 'touch') return
 
     const element = /** @type {HTMLElement} */ (event.currentTarget)
-    const pointerId = event.pointerId
+    const target = /** @type {Element} */ (event.target)
     const startX = event.clientX
     const startY = event.clientY
     const finish = finishEvent => {
@@ -263,7 +303,7 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
     }
     const handlePointerMove = moveEvent => {
       if (moveEvent.pointerId !== pointerId || Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 6) return
-      leaveLiveEdge()
+      holdPan(target, startY)
       finish(moveEvent)
     }
     element.addEventListener('pointermove', handlePointerMove, { passive: true })
@@ -272,11 +312,43 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
   }
 
   /**
+   * Holds the scroll until the finger lifts. Touch events continue after the
+   * browser takes over the pan and cancels the pointer, and reach the touched
+   * element even once its row is trimmed.
+   * @param {Element} target
+   * @param {number} startY
+   */
+  function holdPan(target, startY) {
+    holdScroll()
+    const released = new AbortController()
+    const release = releaseEvent => {
+      released.abort()
+      // A flick toward older messages can lift before its first scroll event,
+      // while the viewport is still at the end.
+      if (releaseEvent.changedTouches[0].clientY > startY) {
+        scrollHeld = false
+        showScrollToBottom.value = !stayAtEnd
+      } else {
+        releaseScroll()
+      }
+    }
+    for (const type of ['touchend', 'touchcancel']) {
+      target.addEventListener(type, release, { passive: true, signal: released.signal })
+    }
+  }
+
+  /**
    * Keyboard scrolling does not emit pointer or wheel events.
    * @param {KeyboardEvent} event
    */
   function handleScrollKeydown(event) {
-    if (SCROLL_UP_KEYS.has(event.key) || (event.key === ' ' && event.shiftKey)) leaveLiveEdge()
+    if (!SCROLL_UP_KEYS.has(event.key) && !(event.key === ' ' && event.shiftKey)) return
+    leaveLiveEdge()
+    // Player shortcuts, such as ArrowUp for the volume, take keys further up
+    // the page, which then don't scroll the chat.
+    requestAnimationFrame(() => {
+      if (event.defaultPrevented) handleScroll()
+    })
   }
 
   /** Keeps the live edge in view, or the read-back offset within the content. */

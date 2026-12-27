@@ -290,7 +290,15 @@ body > .os-scrollbar .os-scrollbar-track {
 }
 
 /* Sidebar panels keep a resize handle in their bottom end corner
-   (FtPanelResizeHandle), so their list's bar ends above it. */
+   (FtPanelResizeHandle), so their list's bar ends above it. Lists that end
+   above the card's edge set that distance as --panel-list-end-space. */
 [data-panel-resize] > .os-scrollbar-vertical {
-  inset-block-end: 22px;
+  inset-block-end: max(0px, 22px - var(--panel-list-end-space, 0px));
+}
+
+/* The handle has a larger touch target there. */
+@media (any-pointer: coarse) {
+  [data-panel-resize] > .os-scrollbar-vertical {
+    inset-block-end: 22px;
+  }
 }
