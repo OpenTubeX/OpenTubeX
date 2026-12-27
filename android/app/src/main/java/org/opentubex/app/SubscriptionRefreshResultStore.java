@@ -43,23 +43,32 @@ final class SubscriptionRefreshResultStore {
     private static final Pattern LEADING_ID = Pattern.compile("\\{\"id\":\"([0-9]{13}-[0-9a-f-]{36})\"[,}]");
     // Comes before the payload, and escaped quotes keep it from matching inside the profile ID
     private static final Pattern FEED_TYPE = Pattern.compile("\"feedType\":\"([a-z]+)\"");
+    // A response has tens of thousands of values, and each digest update crosses into native code
+    private static final int FINGERPRINT_CHUNK_LENGTH = 16 * 1024;
     private static final String PAYLOAD_KEY = ",\"payload\":";
     private static File indexedDirectory;
     private static SubscriptionRefreshResultIndex index;
 
     private SubscriptionRefreshResultStore() {}
 
-    /** A fetched feed, serialized and fingerprinted once for every profile that subscribes to it. */
+    /** A fetched feed, fingerprinted and serialized at most once for every profile that subscribes to it. */
     static final class ChannelPayload {
         final String channelId;
-        final String json;
         final String fingerprint;
+        private final JSONObject payload;
+        private String json;
 
         ChannelPayload(String channelId, JSONObject payload) {
             this.channelId = channelId;
-            json = payload.toString();
+            this.payload = payload;
             // The channel ID lets a cache clear forget only that channel's fingerprints.
             fingerprint = channelId + "\n" + fingerprint(payload);
+        }
+
+        /** Most refreshed feeds are unchanged and never need this, which takes as long as parsing the response. */
+        String json() {
+            if (json == null) json = payload.toString();
+            return json;
         }
     }
 
@@ -82,7 +91,7 @@ final class SubscriptionRefreshResultStore {
             context,
             result.getString("id"),
             feedType,
-            head.substring(0, head.length() - 1) + ",\"payload\":" + payload.json + '}',
+            head.substring(0, head.length() - 1) + ",\"payload\":" + payload.json() + '}',
             slot
         );
         try (FileOutputStream output = new FileOutputStream(fingerprintFile)) {
@@ -292,7 +301,9 @@ final class SubscriptionRefreshResultStore {
     static String fingerprint(JSONObject payload) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            updateFingerprint(digest, payload);
+            StringBuilder pending = new StringBuilder();
+            updateFingerprint(digest, pending, payload);
+            digest.update(pending.toString().getBytes(StandardCharsets.UTF_8));
             StringBuilder hex = new StringBuilder();
             for (byte value : digest.digest()) hex.append(String.format("%02x", value));
             return hex.toString();
@@ -301,7 +312,7 @@ final class SubscriptionRefreshResultStore {
         }
     }
 
-    private static void updateFingerprint(MessageDigest digest, Object value) {
+    private static void updateFingerprint(MessageDigest digest, StringBuilder pending, Object value) {
         if (value instanceof JSONObject) {
             JSONObject object = (JSONObject) value;
             List<String> keys = new ArrayList<>();
@@ -310,25 +321,28 @@ final class SubscriptionRefreshResultStore {
                 if (!VOLATILE_KEYS.contains(key)) keys.add(key);
             }
             Collections.sort(keys);
-            digest.update((byte) '{');
+            pending.append('{');
             for (String key : keys) {
                 Object child = object.opt(key);
                 if ("url".equals(key) && child instanceof String) {
                     child = fingerprintUrl((String) child);
                     if (child == null) continue;
                 }
-                updateFingerprint(digest, key);
-                updateFingerprint(digest, child);
+                updateFingerprint(digest, pending, key);
+                updateFingerprint(digest, pending, child);
             }
-            digest.update((byte) '}');
+            pending.append('}');
         } else if (value instanceof JSONArray) {
             JSONArray array = (JSONArray) value;
-            digest.update((byte) '[');
-            for (int i = 0; i < array.length(); i++) updateFingerprint(digest, array.opt(i));
-            digest.update((byte) ']');
+            pending.append('[');
+            for (int i = 0; i < array.length(); i++) updateFingerprint(digest, pending, array.opt(i));
+            pending.append(']');
         } else {
-            digest.update(JSONObject.wrap(value).toString().getBytes(StandardCharsets.UTF_8));
-            digest.update((byte) 0);
+            pending.append(JSONObject.wrap(value)).append('\0');
+            if (pending.length() >= FINGERPRINT_CHUNK_LENGTH) {
+                digest.update(pending.toString().getBytes(StandardCharsets.UTF_8));
+                pending.setLength(0);
+            }
         }
     }
 

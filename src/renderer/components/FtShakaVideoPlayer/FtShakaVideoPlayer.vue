@@ -21,13 +21,13 @@
     </Teleport>
     <!-- Expanded Ambient Mode's backdrop already spreads the glow across the page. -->
     <canvas
-      v-show="ambientModeVisible && !ambientBackdropShown"
+      v-show="ambientModeVisible && !ambientFullscreen && !ambientBackdropShown"
       ref="ambientLayoutCanvas"
       class="ambientLayoutCanvas"
       aria-hidden="true"
     />
     <canvas
-      v-show="ambientModeVisible"
+      v-show="ambientModeVisible && !ambientFullscreen"
       ref="ambientCanvas"
       class="ambientCanvas"
       aria-hidden="true"
@@ -154,7 +154,7 @@
     >
       <!-- Ambient glow surface for fullscreen, where the host-level canvases are not rendered. -->
       <canvas
-        v-show="ambientModeVisible"
+        v-show="ambientModeVisible && ambientFullscreen"
         ref="ambientFullscreenCanvas"
         class="ambientFullscreenCanvas"
         aria-hidden="true"
@@ -2084,6 +2084,7 @@ const ambientBackdrop = useAmbientBackdrop({
 })
 const {
   ambientModeVisible,
+  ambientFullscreen,
   fullscreenAmbientBarsVisible,
   ambientBackdropShown,
   ambientCanvas,

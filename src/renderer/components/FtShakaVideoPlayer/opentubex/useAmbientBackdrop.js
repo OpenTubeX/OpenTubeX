@@ -80,6 +80,10 @@ export function useAmbientBackdrop({
       elementHeight - fittedHeight > minimumBarSize
   })
 
+  // The player covers the page then, whose blurred canvases would still be
+  // composited behind it with every video frame.
+  const ambientFullscreen = computed(() => presentation.isFullscreen.value || presentation.fullWindowLayout.value)
+
   // Expanded Ambient Mode's backdrop fills the window, so unlike the glow around
   // the player it stays while the player docks into the scroll mini player.
   const ambientBackdropShown = computed(() => ambientModeAvailable.value && store.getters.getExpandedAmbientMode)
@@ -96,6 +100,7 @@ export function useAmbientBackdrop({
       !presentation.fullscreenOrFullWindow.value &&
       !scrollMiniPlayer.scrollMiniPlayerAnimating.value &&
       !scrollMiniPlayer.scrollMiniPlayerDragStyle.value),
+    fullscreen: ambientFullscreen,
     mirrored: mirrorVideo,
     rotation: videoRotation,
     video,
@@ -103,6 +108,7 @@ export function useAmbientBackdrop({
 
   return {
     ambientModeVisible,
+    ambientFullscreen,
     musicVisualizerCanvas,
     fullscreenAmbientBarsVisible,
     ambientBackdropShown,

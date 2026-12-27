@@ -5,8 +5,11 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 const AMBIENT_FRAME_INTERVAL_MS = 100
 const AMBIENT_FRAME_BLEND_ALPHA = 0.14
 const AMBIENT_FRAME_SETTLE_TICKS = 16
-const AMBIENT_FRAME_WIDTH = 80
-const AMBIENT_FRAME_HEIGHT = 45
+// Chromium draws canvases with fewer than 128 * 129 pixels without the GPU, and copies
+// each video frame out of GPU memory for them, which takes more power on phones
+// than the rest of the glow.
+const AMBIENT_FRAME_WIDTH = 192
+const AMBIENT_FRAME_HEIGHT = 108
 // The blurred glow reaches past its canvas.
 const AMBIENT_VISIBILITY_MARGIN = '64px'
 // The window's backdrop is blurred on its small canvas and scaled up, because a
@@ -26,11 +29,12 @@ let backdropOwner = null
  * @param {object} options
  * @param {import('vue').ComputedRef<boolean>} options.enabled whether the glow around the player shows
  * @param {import('vue').ComputedRef<boolean>} options.backdropEnabled whether to draw the window's backdrop
+ * @param {import('vue').ComputedRef<boolean>} options.fullscreen whether the glow shows on the fullscreen canvas instead of the page's
  * @param {import('vue').Ref<boolean>} options.mirrored
  * @param {import('vue').Ref<number>} options.rotation clockwise, in degrees
  * @param {import('vue').Ref<HTMLVideoElement | null>} options.video
  */
-export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored, rotation, video }) {
+export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, fullscreen, mirrored, rotation, video }) {
   const enabled = computed(() => glowEnabled.value || backdropEnabled.value)
   const backdropToken = {}
 
@@ -108,15 +112,7 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
       lastVideoTime = videoElement.currentTime
       blendTicksRemaining = wasInitialized ? Math.max(0, blendTicksRemaining - 1) : 0
 
-      if (glowEnabled.value) {
-        for (const mirrorCanvas of [ambientLayoutCanvas.value, ambientFullscreenCanvas.value]) {
-          const mirrorContext = mirrorCanvas?.getContext('2d')
-          if (mirrorCanvas && mirrorContext) {
-            mirrorContext.clearRect(0, 0, mirrorCanvas.width, mirrorCanvas.height)
-            mirrorContext.drawImage(canvas, 0, 0, mirrorCanvas.width, mirrorCanvas.height)
-          }
-        }
-      }
+      if (glowEnabled.value) copyToShownCanvas(canvas)
       if (backdropEnabled.value) drawBackdrop(canvas)
     } catch (error) {
       if (!hasLoggedRenderError) {
@@ -127,6 +123,15 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
       context.globalAlpha = 1
       context.resetTransform()
     }
+  }
+
+  /** @param {HTMLCanvasElement} canvas */
+  function copyToShownCanvas(canvas) {
+    const shownCanvas = fullscreen.value ? ambientFullscreenCanvas.value : ambientLayoutCanvas.value
+    const context = shownCanvas?.getContext('2d')
+    if (!shownCanvas || !context) return
+    context.clearRect(0, 0, shownCanvas.width, shownCanvas.height)
+    context.drawImage(canvas, 0, 0, shownCanvas.width, shownCanvas.height)
   }
 
   function startAmbientFrames() {
@@ -212,6 +217,11 @@ export function useAmbientMode({ enabled: glowEnabled, backdropEnabled, mirrored
     if (!isEnabled || !backdropEnabled.value) return
     lastVideoTime = -1
     drawAmbientFrame()
+  })
+
+  // The canvas that shows now missed the frames since it was last shown.
+  watch(fullscreen, () => {
+    if (glowEnabled.value && ambientCanvas.value) copyToShownCanvas(ambientCanvas.value)
   })
 
   /** @param {HTMLCanvasElement} canvas */
