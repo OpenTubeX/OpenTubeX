@@ -647,31 +647,39 @@ export function useSubscriptionAutoRefresh({ dataReady, t }) {
   }
 
   /**
-   * @param {CustomEvent<{tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, timestamp: number}>} event
+   * @param {CustomEvent<{tab: 'videos' | 'shorts' | 'live' | 'posts', profileId: string, timestamp: number, updated?: boolean}>} event
    */
   function handleSubscriptionRefreshCompleted(event) {
-    const { tab, profileId, timestamp } = event.detail
+    const { tab, profileId, timestamp, updated = true } = event.detail
     if (timestamp < getStoredSubscriptionTabLastRefreshTimestamp(profileId, tab)) return
 
     if (isElectron) {
       window.ftElectron.subscriptionAutoRefresh.backgroundCompleted({ profileId, feedType: tab, timestamp }).catch(console.error)
     }
-    setStoredSubscriptionAutoRefreshTimestamp(
-      getSubscriptionAutoRefreshStorageKey(
-        SUBSCRIPTION_AUTO_REFRESH_COMPLETION_STORAGE_KEY_PREFIX,
-        profileId,
-        tab
-      ),
-      timestamp
-    )
+    if (updated) {
+      setStoredSubscriptionAutoRefreshTimestamp(
+        getSubscriptionAutoRefreshStorageKey(
+          SUBSCRIPTION_AUTO_REFRESH_COMPLETION_STORAGE_KEY_PREFIX,
+          profileId,
+          tab
+        ),
+        timestamp
+      )
+    }
 
+    const interval = getSubscriptionTabAutoRefreshInterval(tab)
+    // A background refresh can be imported after a newer one failed or was
+    // canceled, which already scheduled the next one later
     const nextTimestamp = isSubscriptionTabAutoRefreshEnabled(tab)
-      ? timestamp + getSubscriptionTabAutoRefreshInterval(tab)
+      ? Math.min(
+          Math.max(timestamp + interval, getStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab) ?? 0),
+          Date.now() + interval
+        )
       : null
     setStoredSubscriptionTabNextAutoRefreshTimestamp(profileId, tab, nextTimestamp)
 
     if (profileId === activeSubscriptionProfileId.value) {
-      store.commit('setSubscriptionRefreshTimestamp', { feed: tab, kind: 'last', timestamp })
+      if (updated) store.commit('setSubscriptionRefreshTimestamp', { feed: tab, kind: 'last', timestamp })
       scheduleSubscriptionTabAutoRefresh(tab, profileId, nextTimestamp)
     }
   }

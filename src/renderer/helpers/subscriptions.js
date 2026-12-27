@@ -452,20 +452,23 @@ async function runWithSubscriptionRefreshLock(tab, profileId, refresh, { t, chan
 /**
  * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
  * @param {string} profileId
+ * @param {boolean} updated
  */
-function completeSubscriptionRefresh(tab, profileId) {
+function completeSubscriptionRefresh(tab, profileId, updated) {
   if (activeRefresh?.partial) return
-  dispatchSubscriptionRefreshCompleted(tab, profileId)
+  dispatchSubscriptionRefreshCompleted(tab, profileId, updated)
 }
 
 /**
  * @param {'videos' | 'shorts' | 'live' | 'posts'} tab
  * @param {string} profileId
+ * @param {boolean} updated false when nothing could be loaded, which only
+ * schedules the next automatic refresh
  */
-function dispatchSubscriptionRefreshCompleted(tab, profileId) {
+function dispatchSubscriptionRefreshCompleted(tab, profileId, updated) {
   const timestamp = Date.now()
   window.dispatchEvent(new CustomEvent(SUBSCRIPTION_REFRESH_COMPLETED_EVENT, {
-    detail: { tab, profileId, timestamp }
+    detail: { tab, profileId, timestamp, updated }
   }))
 }
 
@@ -511,7 +514,7 @@ export function refreshSubscriptionFeedFromRemote(feed, options) {
   return withYouTubeSubscriptionChanges(options, async activeProfile => {
     const channels = getRefreshedSubscriptionChannels(activeProfile, feed, options.channelIds ?? null)
     if (channels.length === 0) {
-      if (options.channelIds == null) dispatchSubscriptionRefreshCompleted(feed, activeProfile._id)
+      if (options.channelIds == null) dispatchSubscriptionRefreshCompleted(feed, activeProfile._id, true)
       return []
     }
     return withSubscriptionRefreshLock(feed, activeProfile._id, () =>
@@ -1386,8 +1389,8 @@ async function refreshChannelPosts(channel, backend, subscriptionUpdates) {
  * @param {{ id: string }[]} requestedChannels
  */
 async function refreshSubscriptionFeedUnlocked(feed, { t, showStartToast = false, automatic = false }, activeProfile, requestedChannels) {
-  const complete = () => {
-    completeSubscriptionRefresh(feed, activeProfile._id)
+  const complete = (updated = true) => {
+    completeSubscriptionRefresh(feed, activeProfile._id, updated)
     // Channels whose uploads were fetched recently can still be due. The
     // refresh finishes without waiting for them.
     if (feed === 'videos') checkSubscriptionCollaborations(requestedChannels).catch(error => console.error(error))
@@ -1400,7 +1403,7 @@ async function refreshSubscriptionFeedUnlocked(feed, { t, showStartToast = false
 
   // Yattee servers have no posts, so only the local API fallback can load them
   if (feed === 'posts' && store.getters.getBackendPreference === 'yattee') {
-    if (!process.env.SUPPORTS_LOCAL_API || !store.getters.getBackendFallback) return complete()
+    if (!process.env.SUPPORTS_LOCAL_API || !store.getters.getBackendFallback) return complete(false)
     showInvidiousFallbackToast('yattee')
   }
 
@@ -1421,7 +1424,7 @@ async function refreshSubscriptionFeedUnlocked(feed, { t, showStartToast = false
 
     store.dispatch('batchUpdateSubscriptionDetails', subscriptionUpdates)
 
-    return isRefreshCancelled() ? null : complete()
+    return isRefreshCancelled() ? null : complete(subscriptionList.some(({ id }) => !activeRefresh.errors.has(id)))
   } finally {
     store.commit('setSubscriptionFeedRefreshInProgress', false)
   }

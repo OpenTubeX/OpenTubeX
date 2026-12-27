@@ -117,7 +117,7 @@ test.describe('channels that fail once', () => {
 
 test.describe('channels that could not be refreshed in several New feed categories', () => {
   const channels = [channel(0), channel(1)]
-  test.use({ seed: seed(channels, { hideSubscriptionsVideos: false }) })
+  test.use({ seed: seed(channels, { hideSubscriptionsVideos: false, subscriptionFeedAutoRefreshInterval: '3600000' }) })
 
   test('are listed once and can be retried on their own', async ({ page }) => {
     const failing = new Set(channels.map(({ id }) => id.slice(2)))
@@ -141,6 +141,10 @@ test.describe('channels that could not be refreshed in several New feed categori
     await expect(box.getByRole('button', { name: 'Unsubscribe' })).toHaveCount(0)
     await expect(box.getByRole('listitem').first()).toContainText('HTTP 500')
     await expect(box).not.toContainText('lifecycle=')
+    // Nothing was updated, but the next automatic refresh keeps its interval
+    const { videos: { last, next } } = await page.evaluate(() => window.$store.getters.getSubscriptionRefreshTimestamps)
+    expect(last).toBeNull()
+    expect(next).toBeGreaterThan(Date.now())
 
     failing.delete(channels[1].id.slice(2))
     requests.length = 0
