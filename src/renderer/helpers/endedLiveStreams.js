@@ -119,8 +119,10 @@ async function findRecording(stream, platform, channelId) {
     if (isComplete || !page.continuation || pages === MAX_PAGES) break
     page = await platform.getChannelPage(fetch, loaded.channel, 'videos', page.continuation)
   }
+  // A video that wasn't listed could match better
+  if (!isComplete) return { ended: false }
   const recording = pickRecording(videos, stream)
-  return { ended: Boolean(recording) || (isComplete && isOverdue), recording }
+  return { ended: Boolean(recording) || isOverdue, recording }
 }
 
 /**

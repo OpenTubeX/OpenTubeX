@@ -37,10 +37,11 @@ const video = (id, publishedAt, hours, { createdAt = publishedAt, broadcastType 
 
 /**
  * The history after the check, with the videos and the live stream that Twitch
- * lists for the channel, and the videos of its second page. `replaced` is an
+ * lists for the channel, and the videos of its second page, which more follow
+ * when the list is `endless`. `replaced` is an
  * entry whose place the channel's next stream took.
  */
-async function check(entries, videos, { streamStart = null, failure, laterVideos, replaced } = {}) {
+async function check(entries, videos, { streamStart = null, failure, laterVideos, endless = false, replaced } = {}) {
   const history = new Map(entries.map(entry => [entry.videoId, entry]))
   const requested = []
   const user = cursor => ({
@@ -49,7 +50,7 @@ async function check(entries, videos, { streamStart = null, failure, laterVideos
     displayName: 'ExampleStreamer',
     stream: streamStart === null ? null : { id: '9', title: 'Live', createdAt: iso(streamStart) },
     videos: {
-      pageInfo: { hasNextPage: Boolean(laterVideos) && !cursor },
+      pageInfo: { hasNextPage: endless || (Boolean(laterVideos) && !cursor) },
       edges: (cursor ? laterVideos : videos).map(node => ({ cursor: 'next', node })),
     },
   })
@@ -155,6 +156,12 @@ test('the recording on a later page wins over the next stream on the first one',
   const entry = liveEntry({ timeWatched: START + HOUR - MINUTE })
   const { history } = await check([entry], [video('2', START + HOUR + MINUTE, 2)], { laterVideos: [video('1', START, 1)] })
   assert.deepEqual(history.map(({ videoId }) => videoId), ['https://www.twitch.tv/videos/1'])
+})
+
+test('an entry stays when the list ends before it is certain that no video matches better', async () => {
+  const entry = liveEntry({ published: 0 })
+  const videos = [video('2', START, 4)]
+  assert.deepEqual((await check([entry], videos, { laterVideos: videos, endless: true })).history, [entry])
 })
 
 test('a stream whose entry the next one took over still gets its recording', async () => {
