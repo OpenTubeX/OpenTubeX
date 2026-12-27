@@ -9,9 +9,10 @@
         {{ t('Downloads.Saved Twitch VOD.Description') }}
       </p>
       <div class="localVodFiles">
-        <template
+        <div
           v-for="row in rows"
           :key="row.kind"
+          class="localVodFile"
         >
           <FtButton
             class="localVodButton"
@@ -22,10 +23,11 @@
             @click="chooseFile(row.kind)"
           />
           <span
+            v-if="row.state.file"
             class="localVodFileName"
-            :title="row.state.file?.name"
+            :title="row.state.file.name"
             dir="auto"
-          >{{ row.state.file?.name }}</span>
+          >{{ row.state.file.name }}</span>
           <p
             v-if="row.state.error"
             class="localVodError"
@@ -33,7 +35,7 @@
           >
             {{ row.error }}
           </p>
-        </template>
+        </div>
       </div>
       <p
         v-if="summary"
@@ -165,6 +167,8 @@ async function add() {
   display: grid;
   gap: 16px;
   inline-size: min(460px, 75vi);
+  margin-inline: auto;
+  text-align: center;
 }
 
 .localVodDescription,
@@ -179,9 +183,15 @@ async function add() {
 
 .localVodFiles {
   display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
   gap: 12px;
+}
+
+.localVodFile {
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
 }
 
 .localVodButton {
@@ -189,13 +199,13 @@ async function add() {
 }
 
 .localVodFileName {
+  max-inline-size: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .localVodError {
-  grid-column: 1 / -1;
   color: var(--error-text-color);
 }
 
