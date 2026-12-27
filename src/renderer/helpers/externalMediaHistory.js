@@ -1,6 +1,8 @@
 import { getPlatformChannelKey, isKnownPlatform, parsePlatformChannelKey } from '../../platforms/routes.js'
 import { isHistoryEntryWatched } from '../../history.js'
+import { parseKickChannelSlug } from '../../kickUrls.js'
 import { normalizeHttpUrl } from '../../sharedUtils.js'
+import { parseTwitchChannelLogin } from '../../twitchUrls.js'
 import { writeStored } from './deviceStorage.js'
 
 // Before media from other sites had history records, it saved only where it was left.
@@ -23,6 +25,16 @@ export function getExternalMediaHistoryId(url) {
 export function isExternalMediaHistoryId(videoId) {
   // Schemes are case-insensitive, and imports can have any case.
   return typeof videoId === 'string' && /^https?:\/\//i.test(videoId)
+}
+
+/**
+ * Whether a history ID is the page of a Twitch or Kick channel, which only
+ * plays its live stream.
+ * @param {string} videoId
+ */
+export function isLiveChannelHistoryId(videoId) {
+  return isExternalMediaHistoryId(videoId) && /^\/[^/]+\/?$/.test(URL.parse(videoId)?.pathname ?? '') &&
+    Boolean(parseTwitchChannelLogin(videoId) ?? parseKickChannelSlug(videoId))
 }
 
 /** How far apart sources can state the start of one live stream */

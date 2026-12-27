@@ -1,6 +1,6 @@
 import { SyncServerDataLossError } from './sync-server-errors.js'
 import { syncDeletionKey } from './sync-deletions.js'
-import { SAME_LIVE_STREAM_TOLERANCE_MS, isExternalMediaHistoryId } from './externalMediaHistory.js'
+import { SAME_LIVE_STREAM_TOLERANCE_MS, isExternalMediaHistoryId, isLiveChannelHistoryId } from './externalMediaHistory.js'
 import { knowsPublishDate } from '../../historyRepair.js'
 
 export const DEFAULT_CHANNEL_AVATAR = 'https://yt3.googleusercontent.com/ytc/default'
@@ -163,8 +163,9 @@ function historyToLocal(entry, local) {
     watchProgress: (entry.metadata.position_millis ?? 0) / 1000,
     isWatched: entry.metadata.watched_state === 'completed',
     timeWatched: entry.metadata.added_date,
-    // Sync stores unknown durations as zero and does not carry live status.
-    isLive: entry.video.duration > 0 ? false : local?.isLive === true,
+    // Sync stores unknown durations as zero and does not carry live status,
+    // which only the address of a channel tells.
+    isLive: entry.video.duration > 0 ? false : local?.isLive === true || isLiveChannelHistoryId(entry.video.id),
     ...(entry.video.duration > 0 && local?.liveNow === true ? { liveNow: false } : {}),
     isUpcoming: entry.video.duration > 0 ? false : local?.isUpcoming === true,
     type: 'video',
