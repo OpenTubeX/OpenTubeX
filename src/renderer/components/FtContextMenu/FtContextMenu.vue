@@ -385,6 +385,7 @@ const itemIcons = {
   'Move Tabs': ['fas', 'right-left'],
   'Move Tabs to Group': ['fas', 'layer-group'],
   'Move Tabs to Window': ['fas', 'display'],
+  'New Group': ['fas', 'plus'],
   'New Incognito Tab': ['fas', 'user-secret'],
   'New Tab': ['fas', 'plus'],
   'New Window': ['fas', 'clone'],
@@ -448,11 +449,7 @@ function getItemIcon(item, parentLabel = '') {
   if (/is too long for search/.test(item.label)) return ['fas', 'circle-exclamation']
   // The other windows are labeled with their titles
   if ((parentLabel === 'Move Tab to Window' || parentLabel === 'Move Tabs to Window') && item.labelKey == null) return ['fas', 'display']
-  if (parentLabel === 'Move Tab to Group' || parentLabel === 'Move Tabs to Group') {
-    if (item.label === 'Manage Tab Groups…') return ['fas', 'pen-to-square']
-    if (item.label === 'Ungrouped') return ['fas', 'link-slash']
-    return ['fas', 'layer-group']
-  }
+  if ((parentLabel === 'Move Tab to Group' || parentLabel === 'Move Tabs to Group') && item.label === 'Ungrouped') return ['fas', 'link-slash']
   return itemIcons[item.label] ?? ['fas', 'circle']
 }
 

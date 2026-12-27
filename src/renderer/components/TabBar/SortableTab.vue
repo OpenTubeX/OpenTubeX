@@ -466,6 +466,17 @@ function handleAuxClick(event) {
   inset-block: -1px auto;
 }
 
+/* The line takes the tab's edge, so the outline of a selected or focused tab
+   moves inside it, with a 1px gap between the two. */
+.tab:not(.vertical, [data-drop-group='out']):is(.grouped, [data-drop-group='in']):is(.selected, :focus-visible) {
+  outline-offset: -5px;
+}
+
+/* Without the contrast ring of focus outlines, which would stay on the edge. */
+.tab:not(.vertical, .dragging).grouped:focus-visible {
+  box-shadow: none;
+}
+
 /* One border draws the last tab's line and its curve, so they meet without a
    seam. Its corner matches the tab's own, and the curve stops 50 degrees up
    it, about as high as the line drops from the chip. The clip cuts it along

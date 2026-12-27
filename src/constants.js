@@ -156,6 +156,7 @@ const IpcChannels = {
   TABS_SET_TAB_BAR_SCROLL: 'tabs-set-tab-bar-scroll',
   TABS_SET_CONTEXT_MENU_TAB: 'tabs-set-context-menu-tab',
   TABS_OPEN_ORGANIZER: 'tabs-open-organizer',
+  TABS_OPEN_CREATE_GROUP_PROMPT: 'tabs-open-create-group-prompt',
   TABS_CONFIRM_MULTIPLE_ACTION: 'tabs-confirm-multiple-action',
   TABS_CONFIRM_MULTIPLE_ACTION_RESPONSE: 'tabs-confirm-multiple-action-response',
   LIBRARY_NOTICES_CHANGED: 'library-notices-changed',

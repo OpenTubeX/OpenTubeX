@@ -125,7 +125,7 @@
             </button>
             <button
               type="button"
-              @click="openCreateGroupPrompt"
+              @click="showCreateGroupPrompt = true"
             >
               <FtIcon
                 :icon="['fas', 'plus']"
@@ -569,43 +569,11 @@
       </div>
     </ModalLeaveTransition>
   </Teleport>
-  <FtPrompt
+  <CreateTabGroupPrompt
     v-if="showCreateGroupPrompt"
-    :label="t('Tab Organizer.Create Group')"
-    :busy="isCreatingGroup"
-    autosize
-    fixed-layout
-    initial-focus=".newGroupNameInput .ft-input"
-    @click="closeCreateGroupPrompt"
-  >
-    <FtInput
-      ref="newGroupNameInput"
-      class="newGroupNameInput"
-      :label="t('Tab Organizer.Group Name')"
-      :placeholder="t('Form Inputs.Example', { example: t('Tab Organizer.Icon Labels.Music') })"
-      :value="newGroupName"
-      :maxlength="80"
-      :show-action-button="false"
-      @input="newGroupName = $event"
-      @click="createGroup"
-      @keydown.tab="handleCreateGroupKeydown"
-    />
-    <template #footer>
-      <FtFlexBox @keydown.tab="handleCreateGroupKeydown">
-        <FtButton
-          :label="t('Tab Organizer.Create Group')"
-          :icon="['fas', 'plus']"
-          :disabled="newGroupName.trim().length === 0 || isCreatingGroup"
-          @click="createGroup"
-        />
-        <FtButton
-          :label="t('Cancel')"
-          :icon="['fas', 'xmark']"
-          @click="closeCreateGroupPrompt"
-        />
-      </FtFlexBox>
-    </template>
-  </FtPrompt>
+    :tab-ids="selectedTabIdsArray"
+    @close="showCreateGroupPrompt = false"
+  />
 </template>
 
 <script setup>
@@ -623,19 +591,15 @@ import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { createLocalSearch, defineSearchFields, matchesLocalSearch } from '../../helpers/localSearch'
 import { formatDeviceSessionLabel, getSyncTabRoute } from '../../helpers/sync-sessions'
 import { getTabGroupIconLabels } from '../../helpers/tabGroupIconLabels'
-import { showToast } from '../../helpers/utils'
 import store from '../../store/index'
-import FtButton from '../FtButton/FtButton.vue'
-import FtInput from '../FtInput/FtInput.vue'
-import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
-import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
 import { trapTabKey } from '../../helpers/focusTrap'
 import FtSelect from '../FtSelect/FtSelect.vue'
 import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
 import SyncedSessionsPanel from '../TabBar/SyncedSessionsPanel.vue'
 import TabIcon from '../TabBar/TabIcon.vue'
+import CreateTabGroupPrompt from './CreateTabGroupPrompt.vue'
 
 const emit = defineEmits(['close'])
 const { locale, t } = useI18n()
@@ -644,11 +608,7 @@ const titleId = `tab-organizer-title-${useId().replaceAll(':', '')}`
 const promptId = `tab-organizer-${useId().replaceAll(':', '')}`
 const teleportTarget = useFullscreenTeleportTarget(close, () => showCreateGroupPrompt.value || syncedSessionPromptOpen.value)
 const query = ref('')
-const newGroupName = ref('')
 const showCreateGroupPrompt = ref(false)
-const isCreatingGroup = ref(false)
-const newGroupNameInput = useTemplateRef('newGroupNameInput')
-let pendingGroup = null
 const selectedGroupTarget = ref('')
 const selectedWindowTarget = ref('')
 const moveTargets = ref([])
@@ -872,52 +832,6 @@ async function runAction(action, tabIds) {
   await store.dispatch('runTabOrganizerAction', { action, tabIds })
 }
 
-function openCreateGroupPrompt() {
-  pendingGroup = null
-  newGroupName.value = ''
-  showCreateGroupPrompt.value = true
-}
-
-function closeCreateGroupPrompt() {
-  if (isCreatingGroup.value) return
-  pendingGroup = null
-  showCreateGroupPrompt.value = false
-}
-
-async function createGroup() {
-  if (newGroupName.value.trim().length === 0 || isCreatingGroup.value) return
-  isCreatingGroup.value = true
-  try {
-    const groupName = newGroupName.value.trim()
-    let group = pendingGroup?.name === groupName ? pendingGroup.group : null
-    if (!group) {
-      group = await store.dispatch('createTabGroup', {
-        name: groupName,
-        color: null
-      })
-      if (!group) return
-      pendingGroup = { name: groupName, group }
-    }
-
-    if (selectedTabIdsArray.value.length > 0) {
-      await store.dispatch('setTabsGroup', {
-        tabIds: selectedTabIdsArray.value,
-        groupId: group.id
-      })
-    }
-    pendingGroup = null
-    newGroupName.value = ''
-    showCreateGroupPrompt.value = false
-  } catch (error) {
-    showToast({
-      message: error.message ?? String(error),
-      icon: ['fas', 'circle-exclamation']
-    })
-  } finally {
-    isCreatingGroup.value = false
-  }
-}
-
 async function moveSelectedTabsToGroup(groupId) {
   selectedGroupTarget.value = groupId
   if (groupId.length === 0) return
@@ -1067,10 +981,6 @@ function handleKeydown(event) {
     return
   }
   trapTabKey(event, dialogRef.value)
-}
-
-function handleCreateGroupKeydown(event) {
-  trapTabKey(event, newGroupNameInput.value?.$el.closest('[role="dialog"]'))
 }
 </script>
 
