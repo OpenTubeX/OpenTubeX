@@ -37,7 +37,7 @@ function createView (load) {
     manifestSrc: 'visionos',
     manifestMimeType: 'dash',
     pickedAudioTracks: new Map(),
-    webStreamsVideoIds: new Set(),
+    webStreamsAudioLabels: new Map(),
     shortsPlaybackCache: new Map(),
     getShortsExtractionKey: id => id,
     webAudio: { tracks: [VOICE_BOOST], load: () => load },
@@ -61,7 +61,7 @@ const getState = view => ({
   source: view.manifestSrc,
   sourceKey: view.playbackSourceKey,
   picked: view.pickedAudioTracks.get('video')?.label,
-  reloadsWeb: view.webStreamsVideoIds.has('video'),
+  reloadsWeb: view.needsWebStreams('video'),
   pending: view.pendingWebAudioTrack,
 })
 
@@ -77,6 +77,11 @@ test('picking an audio track that visionOS lacks changes to the WEB streams once
   assert.deepEqual(getState(view), { source: 'web', sourceKey: 1, picked: 'Voice Boost', reloadsWeb: true, pending: null })
   assert.equal(view.manifestMimeType, 'sabr')
   assert.deepEqual(view.webAudioTracks, [], 'The WEB streams have the track themselves')
+
+  view.handleAudioTrackUserSet(ORIGINAL)
+  assert.equal(view.needsWebStreams('video'), false, 'Reloads return to visionOS, which has this track')
+  view.handleAudioTrackUserSet(VOICE_BOOST)
+  assert.equal(view.needsWebStreams('video'), true)
 })
 
 test('the visionOS streams stay when the pick is superseded or its streams fail', async t => {

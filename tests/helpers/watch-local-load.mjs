@@ -82,7 +82,7 @@ export async function loadLocalVideo(info, options = {}) {
   } = methods
   const watch = Object.assign(options.watch ?? {}, {
     chooseLocalStoryboard,
-    webStreamsVideoIds: new Set(),
+    needsWebStreams: () => false,
     finishVideoInfoLoad,
     getMissingFormatsMessage,
     handleVideoInfoError,

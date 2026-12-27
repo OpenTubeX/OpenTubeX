@@ -760,13 +760,7 @@ export const playerErrorRecoveryMethods = {
       `${MAX_SABR_RELOADS} since playback last settled, ${this.playbackRecovery.sabrReloadPerVideo.attempts} of ` +
       `${MAX_RELOADS_PER_VIDEO} for this video`
     )
-    try {
-      await this.performSabrReload(payload, message, failure)
-    } catch (error) {
-      console.error('SABR reload failed', error)
-      return false
-    }
-    return true
+    return this.performSabrReload(payload, message, failure)
   },
 
   async onPlayerReloadRequested(payload) {
@@ -803,19 +797,18 @@ export const playerErrorRecoveryMethods = {
    * the picked audio track, fail. The video then plays on with its usual audio.
    * @param {object} payload the player's state
    * @param {string} errorLabel why, for the notice
-   * @returns {Promise<boolean>} whether the visionOS streams were given up for the audio track
+   * @returns {Promise<boolean>} whether the video reloads, as its visionOS streams were given up for the audio track
    */
   async returnToVisionOsStreams(payload, errorLabel) {
-    if (!this.webStreamsVideoIds.delete(this.videoId)) return false
+    if (this.manifestMimeType !== MANIFEST_TYPE_SABR || !this.webStreamsAudioLabels.delete(this.videoId)) return false
 
     console.warn(`Returning ${this.videoId} to the visionOS streams, without the picked audio track: ${errorLabel}`)
     this.shortsPlaybackCache.delete(this.getShortsExtractionKey(this.videoId, 'local'))
-    await this.performSabrReload(
+    return this.performSabrReload(
       { ...payload, reloadPlaybackContext: undefined },
       `${this.t('Video.Reloading video after streaming URL error')}: ${errorLabel}`,
       true
     )
-    return true
   },
 
   /**
@@ -865,6 +858,7 @@ export const playerErrorRecoveryMethods = {
     }
   },
 
+  /** @returns {Promise<boolean>} whether the reload started, otherwise other recoveries can still help */
   async performSabrReload(payload, message, failure = false) {
     this.pendingSabrReloadContext = payload?.reloadPlaybackContext
       ? { videoId: this.videoId, context: payload.reloadPlaybackContext }
@@ -876,6 +870,12 @@ export const playerErrorRecoveryMethods = {
       this.showTabToast({ message, icon: ['fas', 'arrows-rotate'] })
     }
 
-    await this.reloadViewAtPlaybackPosition()
+    try {
+      await this.reloadViewAtPlaybackPosition()
+    } catch (error) {
+      console.error('SABR reload failed', error)
+      return false
+    }
+    return true
   },
 }

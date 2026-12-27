@@ -491,8 +491,11 @@ export default defineComponent({
       currentVideoQuality: null,
       /** @type {Map<string, import('../../helpers/player/defaultAudioTrack').PickedAudioTrack>} the user's choices, by video ID */
       pickedAudioTracks: new Map(),
-      /** The videos that play the WEB client's streams for an audio track that visionOS lacks */
-      webStreamsVideoIds: markRaw(new Set()),
+      /**
+       * The labels of the audio tracks that need the WEB client's streams, by the ID of the videos that changed to those
+       * @type {Map<string, Set<string>>}
+       */
+      webStreamsAudioLabels: markRaw(new Map()),
 
       // Local, non-persistent toggle for temporarily disabling SponsorBlock auto-skipping
       sponsorBlockAutoSkipTemporarilyDisabled: false,
@@ -1820,7 +1823,7 @@ export default defineComponent({
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
-              useWebStreams: this.webStreamsVideoIds.has(videoId),
+              useWebStreams: this.needsWebStreams(videoId),
               // As in getVideoInformationLocal, but the previous video's engine
               // fallback is only reset once its player is gone. Until then, a
               // different video uses the engine setting without that fallback.
@@ -1886,7 +1889,7 @@ export default defineComponent({
               lateWatchNext: true,
               afterPlaybackStarts,
               useYouTubeAccount: videoId === this.youTubeAccountPlaybackVideoId,
-              useWebStreams: this.webStreamsVideoIds.has(videoId),
+              useWebStreams: this.needsWebStreams(videoId),
               // Metadata extraction can outlive a playback engine switch. Decide
               // when the token is needed, after the preceding network requests.
               shouldGeneratePoToken: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&

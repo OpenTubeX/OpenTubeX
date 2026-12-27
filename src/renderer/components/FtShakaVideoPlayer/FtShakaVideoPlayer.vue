@@ -2918,7 +2918,8 @@ function getPlayerHandoffState() {
   const captionIndex = player?.getTextTracks().findIndex(caption => caption.active) ?? -1
 
   return {
-    wasPlaying: !video.value?.paused || pendingAutoplay,
+    // A source switch pauses the element while it loads, also one that then fails
+    wasPlaying: !video.value?.paused || pendingAutoplay || playbackIntent.isPlaybackIntended(),
     captionIndex: captionIndex >= 0 ? captionIndex : null,
     captionTimingOffset: captionDisplay.getCaptionTimingOffset(),
     localCaptions: captionTracks.localCaptions.value,

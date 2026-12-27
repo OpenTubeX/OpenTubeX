@@ -196,6 +196,15 @@ export const playbackEngineMethods = {
   },
 
   /**
+   * Whether the video loads the WEB client's streams, for a picked audio track that visionOS lacks.
+   * Picking another track lets the next load return to visionOS.
+   * @param {string} videoId
+   */
+  needsWebStreams: function (videoId) {
+    return this.webStreamsAudioLabels.get(videoId)?.has(this.pickedAudioTracks.get(videoId)?.label) === true
+  },
+
+  /**
    * Replaces the visionOS streams with the WEB client's, which have the picked
    * audio track. The current streams keep playing until those have loaded.
    * @param {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack} track
@@ -222,7 +231,7 @@ export const playbackEngineMethods = {
 
       this.pickedAudioTracks.set(videoId, track)
       // Reloads, and returning to this Short, start with these streams
-      this.webStreamsVideoIds.add(videoId)
+      this.webStreamsAudioLabels.set(videoId, new Set(webAudio.tracks.map(({ label }) => label)))
       this.shortsPlaybackCache.delete(this.getShortsExtractionKey(videoId, 'local'))
       this.audioFormatLoudnessDb = getAudioFormatLoudness(formats, playerConfig.audio_config.enable_per_format_loudness)
       applySource(this, { manifestSrc, manifestMimeType: MANIFEST_TYPE_SABR, streamingDataExpiryDate: expires })

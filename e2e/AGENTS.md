@@ -10,12 +10,14 @@ These rules extend the root [`AGENTS.md`](../AGENTS.md). Paths and commands are 
 - Playwright can't verify SABR playback against the real YouTube. It starts the app with `--remote-debugging-port`, which sets `navigator.webdriver`, so YouTube never trusts its PO tokens: the console says "SABR session still pending attestation", and media stops after about a minute. That says nothing about the app. Don't hide the automation; start the built app without Playwright instead, with a scratch profile, where the first token is normally trusted:
 
   ```bash
-  OPENTUBEX_E2E_USER_DATA_DIR="$(mktemp -d)" ELECTRON_OZONE_PLATFORM_HINT=x11 timeout -k 5 120 \
+  profile="$(mktemp -d)"
+  echo '{"_id":"builtInStreams","value":"sabr"}' > "$profile/settings.db"
+  OPENTUBEX_E2E_USER_DATA_DIR="$profile" ELECTRON_OZONE_PLATFORM_HINT=x11 timeout -k 5 120 \
     xvfb-run -a pnpm exec electron --inspect=0 dist-e2e/main.js --ozone-platform=x11 --mute-audio \
     --enable-logging=stderr 'https://www.youtube.com/watch?v=<id>'
   ```
 
-  `settings.db` in the profile seeds settings, one `{"_id":"builtInStreams","value":"sabr"}` per line. stderr shows the renderer's console and the inspector's WebSocket URL. To drive the page, send `Runtime.evaluate` with `includeCommandLineAPI: true` there and call `require('electron').BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(…)`. Play past 90 seconds, run at most three at once, and stop leftover Electron processes of your profiles by PID.
+  `settings.db` seeds settings, one per line. Without this one, most videos don't use SABR. stderr shows the renderer's console and the inspector's WebSocket URL. To drive the page, send `Runtime.evaluate` with `includeCommandLineAPI: true` there and call `require('electron').BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(…)`. Play past 90 seconds, run at most three at once, and stop leftover Electron processes of your profiles by PID.
 - Tag an offline test with `@scale` only when fractional UI Scale can break what it measures (scroll-range clamping, virtualized lists, drag and position math, measured overflow), instead of looping over scales. The `offline-95` and `offline-125` projects rerun these tests, tripling each one's cost; the `uiScale` fixture holds the current value.
 - Put performance checks in `*-performance.spec.mjs` files or tag them `@performance`. Prefer deterministic work counts over wall-clock budgets. The performance project runs nightly, not on PRs; compare timings between builds with `pnpm run test:performance` when a change targets performance.
 - Flaky E2E tests: CI retries each E2E test once. Tests that pass only on retry don't fail the PR but get an inline warning and an entry in the open "Flaky E2E tests" issue, which the Flaky Tests workflow maintains; leave those entries alone unless asked to fix flaky tests. To investigate one, read the failed attempt in the run's `playwright-report-*` artifact (failure screenshot, app trace with DOM snapshots, console, and network, and main process output), then reproduce it with its listed project, `--repeat-each=20 --retries=0`, and enough `--workers` to load the machine like CI. If it only fails on CI, add `E2E_CPU_THROTTLE` (see `e2e/README.md`).

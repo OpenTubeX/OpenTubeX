@@ -33,7 +33,7 @@ function createView({ format = 'dash', legacyFormats = [], engineFallback = fals
     legacyFormats,
     errorMessage: '',
     playbackRecovery: createPlaybackRecovery(),
-    webStreamsVideoIds: new Set(),
+    webStreamsAudioLabels: new Map(),
     shortsPlaybackCache: new Map(),
     getShortsExtractionKey: id => id,
     reloads: [],
@@ -44,7 +44,7 @@ function createView({ format = 'dash', legacyFormats = [], engineFallback = fals
     setPlayerHandoffState () {},
     forgetPlayerHandoffState () {},
     enableLegacyFormat () { this.activeFormat = 'legacy' },
-    async performSabrReload (_payload, message) { this.reloads.push(message) },
+    async performSabrReload (_payload, message) { return this.reloads.push(message) > 0 },
     async tryPlaybackEngineFallback () {
       if (!engineFallback) return false
       this.activePlaybackEngine = 'yt-dlp'
@@ -93,10 +93,10 @@ test('an unattested SABR session without other streams keeps playing what YouTub
 for (const format of ['dash', 'audio']) {
   test(`SABR streams that only play for an audio track in the ${format} format give way to the visionOS ones once`, async () => {
     const view = createView({ format, legacyFormats: [{ itag: 18 }], engineFallback: true })
-    view.webStreamsVideoIds.add(view.videoId)
+    view.webStreamsAudioLabels.set(view.videoId, new Set(['Voice Boost']))
     await view.onSabrAttestationFailed({})
     assert.equal(view.reloads.length, 1)
-    assert.equal(view.webStreamsVideoIds.size, 0, 'The reload must request the visionOS streams')
+    assert.equal(view.webStreamsAudioLabels.size, 0, 'The reload must request the visionOS streams')
     assert.equal(view.activeFormat, format)
     assert.equal(view.activePlaybackEngine, 'built-in')
 
@@ -105,6 +105,13 @@ for (const format of ['dash', 'audio']) {
     assert.equal(view.reloads.length, 1)
   })
 }
+
+test('a failed return to the visionOS streams leaves the other recoveries', async () => {
+  const view = createPlayingView({ rejectReload: true })
+  view.webStreamsAudioLabels.set(view.videoId, new Set(['Voice Boost']))
+  await view.onSabrAttestationFailed({})
+  assert.equal(view.activeFormat, 'legacy')
+})
 
 test('withheld SABR audio without another engine reports the terminal error', async () => {
   const view = createView({ format: 'audio' })
@@ -144,7 +151,9 @@ function createPlayingView({ engineFallback = false, rejectReload = false, ...op
     ...options.view,
   })
   if (rejectReload) {
-    view.performSabrReload = async () => { throw new Error('Synthetic reload failure') }
+    view.showTabToast = () => {}
+    view.performSabrReload = methods.performSabrReload
+    view.reloadViewAtPlaybackPosition = async () => { throw new Error('Synthetic reload failure') }
   }
   return view
 }
