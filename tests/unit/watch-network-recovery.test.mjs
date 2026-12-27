@@ -33,6 +33,7 @@ for (const backend of ['local', 'invidious']) {
         firstLoad: true,
         isLoading: true,
         videoLoadGeneration: 1,
+        needsWebStreams: () => false,
         tabRoute: { params: { id: 'offline-video' } },
         backendPreference: backend,
         backendFallback: false,

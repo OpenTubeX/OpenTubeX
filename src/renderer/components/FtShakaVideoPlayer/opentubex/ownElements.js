@@ -556,7 +556,7 @@ const OWN_ELEMENTS = [
   {
     name: 'ft_audio_tracks',
     registries: ['controls', 'overflow'],
-    create: (ctx, rootElement, controls) => new AudioTrackSelection(rootElement, controls, ctx.audioTracks.handleAudioTrackPicked),
+    create: (ctx, rootElement, controls) => new AudioTrackSelection(ctx.props, ctx.events, rootElement, controls, ctx.audioTracks.handleAudioTrackPicked),
   },
   {
     name: 'ft_autoplay_toggle',

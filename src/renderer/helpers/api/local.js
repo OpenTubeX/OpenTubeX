@@ -29,6 +29,7 @@ import {
 } from '../comment-translations'
 import { parseLocalShortLinkedVideo } from '../player/shorts'
 import { getPaidPromotionDurationMs } from '../player/paidPromotion'
+import { getWebOnlyAudioTracks } from '../player/sabrAudioTracks.js'
 import { classifyMusicMediaType, MUSIC_MEDIA_TYPE } from '../player/musicMediaType'
 import { isMusicCategory } from '../liveMusic.js'
 import { getLocalPremiereState } from '../premiere'
@@ -1800,6 +1801,24 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
 }
 
 /**
+ * What the SABR manifest needs of the WEB client's response.
+ * @typedef {Pick<import('youtubei.js').YT.VideoInfo, 'cpn' | 'basic_info' | 'player_config' | 'storyboards' | 'streaming_data'>} WebStreamsInfo
+ */
+
+/**
+ * The audio tracks that the playing visionOS streams lack, and the WEB client's SABR streams, which have them.
+ * @typedef {{
+ *   tracks: ReturnType<typeof getWebOnlyAudioTracks>,
+ *   load: () => Promise<{
+ *     info: WebStreamsInfo,
+ *     poToken: string,
+ *     mintPoToken: (() => Promise<string | undefined>) | null,
+ *     clientInfo: { clientName: number, clientVersion: string, osName: string, osVersion: string }
+ *   }>
+ * }} WebAudio
+ */
+
+/**
  * @typedef {object} LocalVideoInfoOptions
  * @property {() => boolean} [shouldGeneratePoToken]
  * @property {import('googlevideo/protos').ReloadPlaybackContext} [reloadPlaybackContext]
@@ -1808,6 +1827,7 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   longer slow down the start of playback
  * @property {boolean} [useYouTubeAccount] plays the video with the YouTube account if YouTube
  *   asks to sign in, even when the setting that does so for every video is off
+ * @property {boolean} [useWebStreams] plays the WEB client's streams, for an audio track that visionOS lacks
  * @property {number} [startTime] where playback starts, for prefetching its media, when it
  *   doesn't start at the video's history position
  * @property {AbortSignal} [signal] the signal of the watch page, player and `/next` requests,
@@ -1850,6 +1870,7 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   isVr180?: boolean,
  *   refreshVisionOsStreams?: (() => Promise<import('youtubei.js').YT.VideoInfo | null>) | null,
  *   loadLegacyFormats?: (() => Promise<import('youtubei.js').Misc.Format[]>) | null,
+ *   webAudio?: WebAudio | null,
  *   contentDisclosures: { label: string, description: string, attribution: string }[] | null,
  *   infoPanels: LocalInfoPanel[] | null,
  *   musicMediaType: import('../player/musicMediaType').MusicMediaType,
@@ -1861,11 +1882,11 @@ function createVisionOsVideoInfo(id, streams, fullInfo) {
  *   response of the playback it reloads filled in, so YouTube did not just confirm it.
  */
 export async function getLocalVideoInfo(id, options = {}) {
-  const { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {} } = options
+  const { shouldGeneratePoToken = () => true, reloadPlaybackContext, lateWatchNext = false, afterPlaybackStarts = async () => {}, useWebStreams = false } = options
   // Playback loads take their streams from visionOS while the metadata loads,
-  // unless the user chose SABR or the legacy formats, which visionOS lacks.
+  // unless the user chose SABR, the legacy formats or an audio track that visionOS lacks.
   // SABR reloads stay with the WEB streams that requested them.
-  const canTryVisionOs = lateWatchNext && !reloadPlaybackContext && wantsVisionOsStreams(id) && shouldGeneratePoToken()
+  const canTryVisionOs = lateWatchNext && !reloadPlaybackContext && !useWebStreams && wantsVisionOsStreams(id) && shouldGeneratePoToken()
   const visionOsStreamsRequest = canTryVisionOs
     ? getVisionOsStreams(id)
     : Promise.resolve(null)
@@ -2325,22 +2346,45 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
   }
 
   const usesVisionOsStreams = visionOsStreams !== null && info.playability_status.status === 'OK'
-  // visionOS has no muxed formats, so the legacy formats stay the WEB ones
-  const webLegacyFormats = usesVisionOsStreams ? info.streaming_data?.formats ?? [] : []
+  // visionOS has no muxed formats and fewer audio tracks, so those stay the WEB ones
+  /** @type {WebStreamsInfo | null} */
+  const webInfo = usesVisionOsStreams && info.streaming_data
+    ? {
+        cpn,
+        basic_info: info.basic_info,
+        player_config: info.player_config,
+        storyboards: info.storyboards,
+        streaming_data: info.streaming_data,
+      }
+    : null
   // They are held back by the WEB streams' preroll
   const webAdEndTimeUnixMs = adEndTimeUnixMs
   /** @type {Promise<import('youtubei.js').Misc.Format[]> | null} */
   let legacyFormatsRequest = null
+  /** @type {ReturnType<typeof getWebOnlyAudioTracks>} */
+  let webOnlyAudioTracks = []
   /**
-   * Requests the WEB legacy formats for the player script loaded here. The
+   * Requests the WEB streams for the player script loaded here. The
    * response's own preroll holds them back from when it arrives.
    * @param {string | undefined} poToken
    */
-  const requestWebLegacyFormats = async (poToken) => {
+  const requestWebStreams = async (poToken) => {
     const response = await htmlExtracts.session.actions.execute('/player', createPlayerRequestBody(id, player.signature_timestamp, poToken))
     return {
-      formats: new YT.VideoInfo([response], htmlExtracts.session.actions, cpn).streaming_data?.formats ?? [],
+      info: new YT.VideoInfo([response], htmlExtracts.session.actions, cpn),
       adEndTimeUnixMs: Date.now() + extractTotalAdTimeMilliseconds(response.data),
+    }
+  }
+  /** Loads the WEB streams with the token that visionOS's streams skip. They still need deciphering. */
+  const loadWebStreams = async () => {
+    const poToken = contentPoToken ?? await requestWebStreamsToken?.()
+    await ensurePlayerReady()
+    // The page's own streams need its variant of the player script
+    const usable = !(webInfo.streaming_data.expires < new Date()) &&
+      (playerResponse.data !== htmlExtracts.playerResponse || pageStreamsFitPlayer(htmlExtracts.ytConfig, player))
+    return {
+      poToken,
+      ...(usable ? { info: webInfo, adEndTimeUnixMs: webAdEndTimeUnixMs } : await requestWebStreams(poToken))
     }
   }
   if (usesVisionOsStreams) {
@@ -2348,6 +2392,10 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     info.streaming_data = visionOsInfo.streaming_data
     // A SABR stream would need the WEB client's token
     info.streaming_data.server_abr_streaming_url = undefined
+    if ((contentPoToken || requestWebStreamsToken) && webInfo?.streaming_data.server_abr_streaming_url &&
+      webInfo.player_config?.media_common_config.media_ustreamer_request_config) {
+      webOnlyAudioTracks = getWebOnlyAudioTracks(webInfo.streaming_data.adaptive_formats, info.streaming_data.adaptive_formats)
+    }
     // Unlike the WEB captions, these need no token either
     info.captions = visionOsInfo.captions
     // A WEB token would be added to the stream URLs
@@ -2469,18 +2517,34 @@ async function loadLocalVideoInfo(id, { shouldGeneratePoToken = () => true, relo
     isVr180,
     // Expired visionOS streams only need a new /player response, not the watch page
     refreshVisionOsStreams: usesVisionOsStreams ? () => refreshVisionOsVideoInfo(id, cpn) : null,
-    // The WEB legacy formats need the token and deciphering that visionOS's streams skip
-    loadLegacyFormats: webLegacyFormats.length > 0
+    webAudio: webOnlyAudioTracks.length > 0
+      ? {
+          tracks: webOnlyAudioTracks,
+          load: async () => {
+            const { info, poToken } = await loadWebStreams()
+            if (!poToken) throw new Error('SABR needs a token')
+            return {
+              info: {
+                ...info,
+                cpn,
+                streaming_data: {
+                  ...info.streaming_data,
+                  server_abr_streaming_url: await player.decipher(info.streaming_data?.server_abr_streaming_url),
+                },
+              },
+              poToken,
+              mintPoToken,
+              clientInfo,
+            }
+          }
+        }
+      : null,
+    loadLegacyFormats: webInfo?.streaming_data.formats?.length > 0
       ? () => {
           if (legacyFormatsRequest) return legacyFormatsRequest
           legacyFormatsRequest = (async () => {
-            const poToken = contentPoToken ?? await requestWebStreamsToken?.()
-            await ensurePlayerReady()
-            // The page's own formats need its variant of the player script
-            const { formats, adEndTimeUnixMs: formatsAdEndTimeUnixMs } =
-              playerResponse.data !== htmlExtracts.playerResponse || pageStreamsFitPlayer(htmlExtracts.ytConfig, player)
-                ? { formats: webLegacyFormats, adEndTimeUnixMs: webAdEndTimeUnixMs }
-                : await requestWebLegacyFormats(poToken)
+            const { info: streamsInfo, poToken, adEndTimeUnixMs: formatsAdEndTimeUnixMs } = await loadWebStreams()
+            const formats = streamsInfo.streaming_data?.formats ?? []
             const prerollEnd = new Promise(resolve => setTimeout(resolve, formatsAdEndTimeUnixMs - Date.now()))
             await decipherFormats(formats, player)
             await prerollEnd

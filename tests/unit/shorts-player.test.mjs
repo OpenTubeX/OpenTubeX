@@ -76,6 +76,7 @@ async function shortsWatch (stand, state) {
     backendPreference: 'local',
     isYtDlpPlaybackRequested: () => false,
     shortsPlaybackCache: new ShortsPlaybackCache(),
+    needsWebStreams: () => false,
     $store: { getters: { getBuiltInStreams: 'auto' } },
     ...state,
   }

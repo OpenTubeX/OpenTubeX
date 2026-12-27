@@ -69,6 +69,7 @@ test('the audio track menu constructs Intl.DisplayNames once per rebuild', async
     deduplicateAudioTracks: tracks => new Map(tracks.map((track, index) => [index, track])),
   }, { shallow: true })
   const self = {
+    props_: { webAudioTracks: [], pendingWebAudioLabel: null },
     player: { getAudioTracks: () => Array.from({ length: 50 }, (_, index) => ({ language: 'de', active: index === 0 })) },
     menu,
     currentSelection: {},

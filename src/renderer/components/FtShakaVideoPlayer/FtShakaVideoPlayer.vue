@@ -1013,6 +1013,17 @@ const props = defineProps({
     type: Object,
     default: null
   },
+  /** Audio tracks that the source lacks, for which the page changes the source when the user picks one */
+  webAudioTracks: {
+    /** @type {import('vue').PropType<{ label: string, language: string | null }[]>} */
+    type: Array,
+    default: () => []
+  },
+  /** The label of the picked one of these while its source loads */
+  pendingWebAudioLabel: {
+    type: String,
+    default: null
+  },
   streamRecoveryNotice: {
     type: String,
     default: null
@@ -2908,7 +2919,8 @@ function getPlayerHandoffState() {
   const captionIndex = player?.getTextTracks().findIndex(caption => caption.active) ?? -1
 
   return {
-    wasPlaying: !video.value?.paused || pendingAutoplay,
+    // A source switch pauses the element while it loads, also one that then fails
+    wasPlaying: !video.value?.paused || pendingAutoplay || playbackIntent.isPlaybackIntended(),
     captionIndex: captionIndex >= 0 ? captionIndex : null,
     captionTimingOffset: captionDisplay.getCaptionTimingOffset(),
     localCaptions: captionTracks.localCaptions.value,

@@ -125,6 +125,13 @@ export function createVideoState() {
     visionOsStreamsRefreshPending: false,
     /** @type {(() => Promise<import('youtubei.js').Misc.Format[]>) | null} */
     loadWebLegacyFormats: null,
+    /** @type {import('../../helpers/api/local').WebAudio | null} */
+    webAudio: null,
+    /**
+     * The track picked from `webAudio` while its streams load
+     * @type {import('../../helpers/player/defaultAudioTrack').PickedAudioTrack | null}
+     */
+    pendingWebAudioTrack: null,
     // Null until the new player reports its ready state, so the manual save actions
     // can't persist the previous video's values.
     /** @type {boolean | null} */

@@ -6,11 +6,14 @@ import { PlayerIcons } from '../../../../constants'
 
 export class AudioTrackSelection extends shaka.ui.SettingsMenu {
   /**
+   * @param {{ webAudioTracks: { label: string, language: string | null }[], pendingWebAudioLabel: string | null }} props
+   *   the player's props, for the tracks that the source lacks
+   * @param {EventTarget} events
    * @param {!HTMLElement} parent
    * @param {!shaka.ui.Controls} controls
-   * @param {(track: shaka.extern.AudioTrack) => void} onPicked
+   * @param {(track: { label: string | null, language: string }) => void} onPicked
    */
-  constructor(parent, controls, onPicked) {
+  constructor(props, events, parent, controls, onPicked) {
     super(parent, controls, PlayerIcons.RECORD_VOICE_OVER_FILLED)
 
     this.button.classList.add('audio-track-button', 'shaka-tooltip-status')
@@ -23,6 +26,9 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
 
     /** @private */
     this._checkmarkIcon = checkmarkIcon
+
+    /** @private */
+    this.props_ = props
 
     /** @private */
     this.onPicked_ = onPicked
@@ -52,6 +58,10 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
       this.updateAudioTracks_()
     })
 
+    this.eventManager.listen(events, 'webAudioTracksChanged', () => {
+      this.updateAudioTracks_()
+    })
+
     this.updateLocalizedStrings()
 
     this.updateAudioTracks_()
@@ -66,7 +76,14 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
    * @private
    */
   updateAudioTracks_() {
-    const tracks = [...deduplicateAudioTracks(this.player.getAudioTracks()).values()]
+    const sourceTracks = [...deduplicateAudioTracks(this.player.getAudioTracks()).values()]
+    const webTracks = sourceTracks.length > 0 ? this.props_.webAudioTracks : []
+    const pendingLabel = webTracks.length > 0 ? this.props_.pendingWebAudioLabel : null
+    // A track that loads its source is shown as the chosen one
+    const tracks = [
+      ...sourceTracks.map(track => ({ ...track, active: track.active && pendingLabel === null })),
+      ...webTracks.map(track => ({ ...track, active: track.label === pendingLabel, isWebTrack: true })),
+    ]
 
     // Adaptation and variant changes fire throughout playback. Rebuilding an
     // unchanged list would cancel a scrollbar drag and reset the menu.
@@ -100,6 +117,9 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
 
       if (track.label) {
         span.textContent = track.label
+      } else if (webTracks.length > 0) {
+        // YouTube names the only track of a video once there is another version of it
+        span.textContent = 'Original'
       } else {
         languageDisplayNames ??= new Intl.DisplayNames('en', { type: 'language', languageDisplay: 'standard' })
         span.textContent = languageDisplayNames.of(track.language)
@@ -133,10 +153,15 @@ export class AudioTrackSelection extends shaka.ui.SettingsMenu {
   }
 
   /**
-   * @param {shaka.extern.AudioTrack} track
+   * @param {shaka.extern.AudioTrack & { isWebTrack?: boolean }} track
    * @private
    */
   onAudioTrackSelected_(track) {
+    if (track.isWebTrack) {
+      this.onPicked_(track)
+      return
+    }
+
     track.codecs = null
 
     this.player.selectAudioTrack(track)

@@ -241,11 +241,8 @@ export function usePlaybackSource({
     }
   }
 
-  async function performFirstLoad(isCurrentLoad = () => true, startTime = props.startTime) {
-    const generation = formatSwitchGeneration
-    const isCurrentInitialLoad = () => generation === formatSwitchGeneration && isCurrentLoad()
-    waitCountdown.clearSabrBackoffTimer()
-    waitCountdown.clearPreRollTimer()
+  /** YouTube can hold SABR responses back for a while */
+  function configureRetryTimeout() {
     const expectedRetryTimeout = process.env.SUPPORTS_LOCAL_API && requests.getSabrStream() ? 30 * 1000 * 2 : 30 * 1000
     if (getPlayer().getConfiguration?.()?.streaming?.retryParameters?.timeout !== expectedRetryTimeout) {
       getPlayer().configure({
@@ -256,6 +253,14 @@ export function usePlaybackSource({
         }
       })
     }
+  }
+
+  async function performFirstLoad(isCurrentLoad = () => true, startTime = props.startTime) {
+    const generation = formatSwitchGeneration
+    const isCurrentInitialLoad = () => generation === formatSwitchGeneration && isCurrentLoad()
+    waitCountdown.clearSabrBackoffTimer()
+    waitCountdown.clearPreRollTimer()
+    configureRetryTimeout()
 
     // Online metadata may include a preroll deadline even when playing a download.
     const initialLoadDelayMs = props.delayLoadUntilUnix - Date.now()
@@ -690,6 +695,9 @@ export function usePlaybackSource({
         // The quality that plays while nobody sees the video isn't one to return to. The
         // format has changed by now, so this asks about the source that is being replaced.
         const playedLowestVideo = oldFormat === 'dash' && networkQuality.lowersDashVideo.value
+        const usedAutoQuality = oldFormat === 'dash' && !playedLowestVideo && getPlayer().getConfiguration().abr.enabled
+        // The WEB client's streams, which replace visionOS's for some audio tracks, only play a fixed quality
+        const losesAutoQuality = usedAutoQuality && !networkQuality.autoQualitySupported.value
 
         // Queue the current speed before unloading so later user choices
         // replace it instead of being overwritten by a pre-switch snapshot.
@@ -707,7 +715,7 @@ export function usePlaybackSource({
           // Only a DASH source has an ABR configuration to carry over, and not while nobody sees
           // the video, which turns it off. Otherwise fall back to the user's preference.
           useAutoQuality: oldFormat === 'dash' && !playedLowestVideo
-            ? getPlayer().getConfiguration().abr.enabled
+            ? usedAutoQuality && !losesAutoQuality
             : networkQuality.viewerPrefersAutoQuality(playedLowestVideo ? 'dash' : newFormat),
           audioBandwidth: activeVariant?.audioBandwidth,
           label: activeVariant?.label,
@@ -715,7 +723,7 @@ export function usePlaybackSource({
           previousQuality: oldFormat === 'dash' && activeVariant && !playedLowestVideo
             ? (activeVariant.height > activeVariant.width ? activeVariant.width : activeVariant.height)
             : undefined,
-          dashQuality: playedLowestVideo
+          dashQuality: playedLowestVideo || losesAutoQuality
             ? null
             : oldFormat === 'dash' && activeVariant
               ? getDashQualityFromDimensions(activeVariant.width, activeVariant.height) ?? undefined
@@ -750,7 +758,7 @@ export function usePlaybackSource({
         oldFormat: sourceFormat,
         playbackPosition,
         audioBandwidth,
-        label,
+        label: previousLabel,
         language,
         previousQuality,
         dashQuality,
@@ -781,12 +789,18 @@ export function usePlaybackSource({
 
         errors.setIgnoreErrors(false)
 
+        configureRetryTimeout()
         getPlayer().configure(playerConfig.getPlayerConfig(newFormat, useAutoQuality))
 
         try {
           await loadPlaybackSource(twitchLiveRewind.manifestSrc.value, playbackPosition, props.manifestMimeType)
           if (!isCurrentFormatSwitch()) return
 
+          const label = audioTracks.getLabelAfterSourceSwitch(previousLabel)
+          // The source starts with a newly picked track. Its variant closest to the previous track's
+          // bandwidth can have another codec, and WebKit fails when the codec changes this early.
+          const keepActiveAudio = label !== previousLabel &&
+            getPlayer().getVariantTracks().some(variant => variant.active && variant.label === label)
           if (useAutoQuality) {
             if (label) {
               for (const track of deduplicateAudioTracks(getPlayer().getAudioTracks()).values()) {
@@ -802,8 +816,8 @@ export function usePlaybackSource({
             // 0 for the lowest quality
             if (dimension !== undefined) {
               // A network change while the source loaded skipped applying its quality limit
-              qualitySelection.setDashQuality(dashQualityLimit === networkQuality.preferredVideoQuality.value ? dimension : networkQuality.preferredVideoQuality.value, audioBandwidth, label, { language })
-            } else {
+              qualitySelection.setDashQuality(dashQualityLimit === networkQuality.preferredVideoQuality.value ? dimension : networkQuality.preferredVideoQuality.value, audioBandwidth, label, { language, keepActiveAudio })
+            } else if (!keepActiveAudio) {
               let variants = getPlayer().getVariantTracks()
 
               if (label) {

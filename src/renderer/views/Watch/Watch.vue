@@ -227,6 +227,8 @@
               :suppress-autoplay-after-sabr-reload="suppressAutoplayAfterSabrReload"
               :player-handoff-state="playerHandoffState"
               :picked-audio-track="pickedAudioTracks.get(videoId) ?? null"
+              :web-audio-tracks="webAudioTracks"
+              :pending-web-audio-label="pendingWebAudioTrack?.label ?? null"
               :stream-recovery-notice="streamRecoveryNotice"
               :waiting-for-connection="waitingForPlaybackConnection"
               :pause-for-stream-recovery="streamRecoveryNotice !== null && streamRecoveryPausesPlayback"

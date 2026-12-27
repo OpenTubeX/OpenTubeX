@@ -1,0 +1,45 @@
+// @ts-check
+
+/**
+ * The label of an audio track in the SABR manifest, which youtubei.js also uses in its DASH manifests.
+ * @param {{ label?: string, isDrc?: boolean, isVoiceBoost?: boolean }} format
+ * @param {boolean} hasEnhancedAudio whether the video has a Stable Volume or Voice Boost track
+ * @returns {string | null}
+ */
+export function getSabrAudioTrackLabel({ label, isDrc, isVoiceBoost }, hasEnhancedAudio) {
+  const enhancement = isDrc ? 'Stable Volume' : isVoiceBoost ? 'Voice Boost' : null
+  if (label) return enhancement ? `${label} (${enhancement})` : label
+  return hasEnhancedAudio ? enhancement ?? 'Original' : null
+}
+
+/**
+ * The Stable Volume and Voice Boost tracks that the WEB client offers and the
+ * visionOS client doesn't, which leaves out Voice Boost, and Stable Volume for
+ * videos with dubs.
+ * @param {import('youtubei.js').Misc.Format[]} webFormats
+ * @param {import('youtubei.js').Misc.Format[]} visionOsFormats
+ * @returns {{ label: string, language: string | null }[]}
+ */
+export function getWebOnlyAudioTracks(webFormats, visionOsFormats) {
+  /** @param {import('youtubei.js').Misc.Format} format */
+  const getKey = format => `${format.audio_track?.id ?? ''}-${format.is_drc ? 'drc' : 'vb'}`
+  /** @param {import('youtubei.js').Misc.Format} format */
+  const isEnhanced = format => format.has_audio && !!(format.is_drc || format.is_vb)
+
+  const known = new Set(visionOsFormats.filter(isEnhanced).map(getKey))
+  const tracks = []
+  for (const format of webFormats.filter(isEnhanced)) {
+    const key = getKey(format)
+    if (known.has(key)) continue
+    known.add(key)
+    tracks.push({
+      label: /** @type {string} */ (getSabrAudioTrackLabel({
+        label: format.audio_track?.display_name,
+        isDrc: format.is_drc,
+        isVoiceBoost: format.is_vb,
+      }, true)),
+      language: format.language ?? null,
+    })
+  }
+  return tracks
+}

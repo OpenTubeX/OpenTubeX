@@ -29,6 +29,7 @@ function watchFor(methods, { backendPreference = 'local', short = false } = {}) 
     tabId: 'tab',
     videoId: 'previous001',
     videoLoadGeneration: 0,
+    needsWebStreams: () => false,
     backendPreference,
     tabRoute: { params: { id: 'nextVideo01' }, query: short ? { short: 'true' } : {} },
     saveShortsPlaybackPosition() {},

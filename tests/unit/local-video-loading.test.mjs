@@ -7,7 +7,7 @@ import { loadLocalApi } from '../helpers/local-api.mjs'
 
 const { extractTotalAdTimeMilliseconds, getPlayabilitySubreason } = await loadLocalApi()
 
-async function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, microformat = undefined, direct = null, visionOs = null, builtInStreams = 'auto', visionOsHeadStartMs = 1500, adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false, decipherManifestUrl = async url => url, formats = [], pageSignatureTimestamp, embeddedInfo = null } = {}) {
+async function loader({ android = Promise.resolve({ data: {} }), token = Promise.resolve('token'), next = Promise.resolve({ data: {} }), createPlayer = async () => ({ signature_timestamp: 1, decipher: async url => url }), details = {}, embeddedNext = false, embeddedPlayer = true, playability = { status: 'OK' }, microformat = undefined, direct = null, visionOs = null, builtInStreams = 'auto', visionOsHeadStartMs = 1500, adTimeMs = () => 0, watchPage = null, musicMediaType = async () => 'unknown', familyFriendlyOnly = false, account = null, ipBlockedWatchPage = false, decipherManifestUrl = async url => url, formats = [], webStreams = {}, playerConfig = undefined, pageSignatureTimestamp, embeddedInfo = null } = {}) {
   const requests = []
   const playerRequests = []
   const directPlayerFallbacks = []
@@ -15,7 +15,8 @@ async function loader({ android = Promise.resolve({ data: {} }), token = Promise
   const playerResponse = {
     playabilityStatus: playability,
     videoDetails: { videoId: 'testVideo01', title: 'Ready video', lengthSeconds: '30', ...details },
-    streamingData: { formats, adaptiveFormats: [] },
+    streamingData: { formats, adaptiveFormats: [], ...webStreams },
+    playerConfig,
     microformat,
   }
   const session = {
@@ -674,6 +675,89 @@ test('retries player script setup after a failed background load, and skips the 
   assert.equal(legacyFormats.length, 1)
 })
 
+test('offers the audio tracks that only the WEB streams have, and loads those streams with a token', async () => {
+  const audio = (itag, client, options) => ({
+    itag,
+    mimeType: 'audio/webm; codecs="opus"',
+    bitrate: 128_000,
+    audioQuality: 'AUDIO_QUALITY_MEDIUM',
+    audioSampleRate: '48000',
+    approxDurationMs: '30000',
+    ...(client === 'VISIONOS' && { url: 'https://rr1---sn-test.googlevideo.com/videoplayback?c=VISIONOS' }),
+    ...options,
+  })
+  const english = { audioTrack: { id: 'en.4', displayName: 'English original', audioIsDefault: true } }
+  const load = async (webFormats, visionOsFormats, options = {}) => {
+    const { load, requests, playerRequests } = await loader({
+      visionOs: {
+        ...visionOsResponse,
+        streamingData: {
+          ...visionOsResponse.streamingData,
+          adaptiveFormats: [...visionOsResponse.streamingData.adaptiveFormats, ...visionOsFormats],
+        },
+      },
+      embeddedNext: true,
+      webStreams: {
+        adaptiveFormats: webFormats,
+        expiresInSeconds: '21540',
+        serverAbrStreamingUrl: 'https://rr1---sn-test.googlevideo.com/videoplayback?sabr=1',
+      },
+      playerConfig: {
+        audioConfig: {},
+        mediaCommonConfig: { mediaUstreamerRequestConfig: { videoPlaybackUstreamerConfig: 'config' } },
+      },
+      createPlayer: async () => ({ signature_timestamp: 1, decipher: async url => `${url}&deciphered=1` }),
+      ...options,
+    })
+    const result = await load('testVideo01', { lateWatchNext: true })
+    const { webAudio } = await result.watchNextPromise
+    return { webAudio, requests, playerRequests }
+  }
+
+  // visionOS leaves out Voice Boost, and Stable Volume too when there are dubs
+  const { webAudio, playerRequests } = await load(
+    [audio(251, 'WEB'), audio(251, 'WEB', { isDrc: true }), audio(251, 'WEB', { isVb: true }), audio(250, 'WEB', { isVb: true })],
+    [audio(251, 'VISIONOS'), audio(251, 'VISIONOS', { isDrc: true })]
+  )
+  assert.deepEqual(webAudio.tracks.map(({ label }) => label), ['Voice Boost'])
+  const { info, poToken, clientInfo } = await webAudio.load()
+  assert.equal(poToken, 'token')
+  assert.equal(clientInfo.clientVersion, 'test')
+  assert.equal(info.streaming_data.server_abr_streaming_url, 'https://rr1---sn-test.googlevideo.com/videoplayback?sabr=1&deciphered=1')
+  assert.equal(info.streaming_data.adaptive_formats.filter(format => format.is_vb).length, 2)
+  assert.deepEqual(playerRequests, [], 'The watch page already has the streams')
+
+  const dubbed = await load(
+    [audio(251, 'WEB', english), audio(251, 'WEB', { ...english, isDrc: true }), audio(251, 'WEB', { ...english, isVb: true })],
+    [audio(251, 'VISIONOS', english)]
+  )
+  assert.deepEqual(dubbed.webAudio.tracks.map(({ label }) => label), ['English original (Stable Volume)', 'English original (Voice Boost)'])
+
+  // A page made for another variant of the player script, or whose streams expired, needs new ones
+  for (const options of [
+    { pageSignatureTimestamp: 2 },
+    {
+      webStreams: {
+        adaptiveFormats: [audio(251, 'WEB', { isVb: true })],
+        expiresInSeconds: '-1',
+        serverAbrStreamingUrl: 'https://rr1---sn-test.googlevideo.com/videoplayback?sabr=1',
+      }
+    },
+  ]) {
+    const { webAudio, playerRequests } = await load([audio(251, 'WEB', { isVb: true })], [audio(251, 'VISIONOS')], options)
+    await webAudio.load()
+    assert.equal(playerRequests.length, 1)
+    assert.equal(playerRequests[0].serviceIntegrityDimensions.poToken, 'token')
+  }
+
+  // Nothing to offer when visionOS has the same tracks
+  const same = await load(
+    [audio(251, 'WEB'), audio(251, 'WEB', { isDrc: true })],
+    [audio(251, 'VISIONOS'), audio(251, 'VISIONOS', { isDrc: true })]
+  )
+  assert.equal(same.webAudio, null)
+})
+
 test('defers the watch page until playback starts', async () => {
   const started = Promise.withResolvers()
   const { load, watchPageLoads } = await loader({ visionOs: visionOsResponse, embeddedNext: true })
@@ -761,11 +845,13 @@ test('the YouTube Music lookup does not hold up playback', async () => {
   assert.equal(await result.musicMediaTypePromise, 'audioTrack')
 })
 
-test('only playback loads without a SABR reload or the SABR only setting request the visionOS streams', async () => {
+test('only playback loads without a SABR reload, a WEB audio track or the SABR only setting request the visionOS streams', async () => {
   for (const [options, builtInStreams] of [
     [{}, 'auto'],
     [{ lateWatchNext: true, reloadPlaybackContext: { reloadPlaybackParams: { token: 'reload-token' } } }, 'auto'],
     [{ lateWatchNext: true }, 'sabr'],
+    // For an audio track that visionOS lacks
+    [{ lateWatchNext: true, useWebStreams: true }, 'auto'],
   ]) {
     const { load, requests } = await loader({ visionOs: visionOsResponse, builtInStreams })
     const result = await load('testVideo01', options)
