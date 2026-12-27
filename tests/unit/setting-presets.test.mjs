@@ -79,6 +79,23 @@ test('data saver levels round-trip', () => {
   assert.equal(settings.read('bufferAhead'), BUFFER_PRESETS.default.bufferAhead)
 })
 
+test('data saver lowers a metered limit that saves less than its own, and keeps a stricter one', () => {
+  const { presets, matches } = dataSaver({ supportsMeteredNetworks: true })
+  const settings = settingsWith({ meteredNetworkQualityLimit: '1080', thumbnailDataSaverMode: 'metered' }, matches)
+  assert.equal(settings.level(presets), 'custom')
+  settings.apply(presets.metered)
+  assert.equal(settings.level(presets), 'metered')
+  assert.equal(settings.read('meteredNetworkQualityLimit'), DATA_SAVER_QUALITY)
+
+  const strict = settingsWith({ meteredNetworkQualityLimit: '240' }, matches)
+  strict.apply(presets.metered)
+  assert.equal(strict.read('meteredNetworkQualityLimit'), '240')
+
+  const limited = settingsWith({ meteredNetworkQualityLimit: '1080' }, matches)
+  limited.apply(presets.off)
+  assert.equal(limited.read('meteredNetworkQualityLimit'), 'none')
+})
+
 test('data saver offers no metered level where metered networks are unknown', () => {
   const { presets, matches } = dataSaver({ supportsMeteredNetworks: false })
   assert.deepEqual(Object.keys(presets), ['off', 'always'])

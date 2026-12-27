@@ -14,7 +14,7 @@
       <FtSettingsDisclosure
         class="dataSaverDetails"
         data-settings-links
-        :title="preset === 'custom'
+        :title="preset === 'custom' && settings.some(setting => !setting.savesData)
           ? t('Settings.Player Settings.Data Saver.Only Some Save Data')
           : t('Settings.Player Settings.Data Saver.Settings It Changes')"
         :open="startsOpen(preset)"
@@ -80,8 +80,17 @@ const presetNames = computed(() => ({
   custom: t('Settings.Player Settings.Data Saver.Custom')
 }))
 
+/**
+ * @param {string} key
+ * @param {unknown} value
+ */
+function dataSaving(key, value) {
+  // Where auto quality is unavailable, a stored `auto` plays a fixed quality.
+  return getDataSaving(key, key === 'defaultQuality' && value === 'auto' ? defaultQuality.value : value, options)
+}
+
 function savesAlike(key, value, otherValue) {
-  return getDataSaving(key, value, options) === getDataSaving(key, otherValue, options)
+  return dataSaving(key, value) === dataSaving(key, otherValue)
 }
 
 /** @param {string} key */
@@ -89,7 +98,7 @@ function displayedValue(key) {
   if (key === 'defaultQuality') return defaultQuality.value
   const value = store.getters[defaultGetterId(key)]
   // Its switch is off where metered networks are unknown.
-  return key === 'thumbnailDataSaverMode' && getDataSaving(key, value, options) === 'off' ? 'off' : value
+  return key === 'thumbnailDataSaverMode' && dataSaving(key, value) === 'off' ? 'off' : value
 }
 
 const settings = computed(() => {
@@ -105,7 +114,7 @@ const settings = computed(() => {
       label,
       // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
       value: key === 'bufferAhead' ? `${value}s` : t(SYNC_SETTING_VALUE_LABELS[key][value]),
-      savesData: getDataSaving(key, value, options) !== 'off',
+      savesData: dataSaving(key, value) !== 'off',
       target
     }]
   })

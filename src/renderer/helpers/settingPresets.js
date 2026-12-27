@@ -48,18 +48,19 @@ export function getDataSaverPresets(defaults, { supportsMeteredNetworks }) {
 /**
  * When a value of one of the data saver's settings saves data. Values that
  * save as much as a level's own, such as 4K and 1080p, belong to the same
- * level, so choosing one keeps them.
+ * level, so choosing one keeps them. `some` saves less than any level does.
  * @param {string} key
  * @param {unknown} value
  * @param {{ supportsMeteredNetworks: boolean }} options
- * @returns {'off' | 'metered' | 'always'}
+ * @returns {'off' | 'some' | 'metered' | 'always'}
  */
 export function getDataSaving(key, value, { supportsMeteredNetworks }) {
   switch (key) {
     case 'defaultQuality':
       return Number(value) <= Number(DATA_SAVER_QUALITY) ? 'always' : 'off'
     case 'meteredNetworkQualityLimit':
-      return value === 'none' ? 'off' : 'metered'
+      if (value === 'none') return 'off'
+      return Number(value) <= Number(DATA_SAVER_QUALITY) ? 'metered' : 'some'
     case 'thumbnailDataSaverMode':
       // Synced from a device that knows metered networks, it does nothing on one that doesn't.
       return value === 'metered' && !supportsMeteredNetworks ? 'off' : value
