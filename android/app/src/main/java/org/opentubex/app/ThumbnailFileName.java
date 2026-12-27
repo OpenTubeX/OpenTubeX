@@ -95,8 +95,8 @@ final class ThumbnailFileName {
                 } catch (IllegalArgumentException invalid) {
                     path = null;
                 }
-                Matcher matcher = Pattern.compile("\\.(\\w{3,4})$").matcher(path == null ? "" : path);
-                return matcher.find() ? matcher.group(1) : "jpg";
+                Matcher matcher = Pattern.compile("\\.(avif|bmp|gif|ico|jpe?g|png|webp)$", Pattern.CASE_INSENSITIVE).matcher(path == null ? "" : path);
+                return matcher.find() ? matcher.group(1).toLowerCase(Locale.ROOT) : "jpg";
         }
     }
 

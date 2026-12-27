@@ -14,7 +14,7 @@
     <FtBlockedItem
       v-if="visible"
       :blocked="blocked"
-      :reveal-key="data.url ?? null"
+      :reveal-key="getExternalMediaHistoryId(data.url)"
     >
       <FtListFeedItem
         v-bind="$attrs"
@@ -36,6 +36,7 @@ import FtBlockedItem from '../FtBlockedItem/FtBlockedItem.vue'
 
 import store from '../../store/index'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
+import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { revealFirstVisible, vFirstVisible } from '../../helpers/firstVisible'
 import {
   getRememberedListItemHeight,

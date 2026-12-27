@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
-import { parseThumbnailFileName } from '../../src/renderer/helpers/thumbnailFileName.js'
+import { getThumbnailExtension, parseThumbnailFileName } from '../../src/renderer/helpers/thumbnailFileName.js'
 import { createSavedThumbnailRecords } from '../../src/main/savedThumbnailRecords.js'
 import { writeNewFile } from '../../src/main/writeNewFile.js'
 
@@ -23,6 +23,11 @@ test('thumbnail file names keep video titles and channel names inside the folder
       assert.ok(new TextEncoder().encode(expected).length <= 200)
     }
   }
+})
+
+test('a feed cannot name a saved thumbnail like a program', () => {
+  assert.equal(getThumbnailExtension('image/x-icon', 'https://feed.example.test/cover.exe'), 'jpg')
+  assert.equal(getThumbnailExtension('image/x-icon', 'https://feed.example.test/cover.ICO'), 'ico')
 })
 
 test('saving a thumbnail never replaces an existing file', async () => {

@@ -198,7 +198,7 @@ export async function openPlatformChannelWebsite(platformId, id, t) {
  * @param {string} id
  */
 async function getPlatformChannelUrl(platformId, id) {
-  return findPinnedPlatformChannel(platformId, id)?.url ?? (await loadPlatformChannel(platformId, id))?.url
+  return (findFollowedChannel(platformId, id) ?? findPinnedPlatformChannel(platformId, id))?.url ?? (await loadPlatformChannel(platformId, id))?.url
 }
 
 /** @param {(key: string) => string} t */

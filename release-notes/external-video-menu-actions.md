@@ -3,7 +3,7 @@ category: improvement
 platforms: [android, ios, desktop]
 ---
 
-Hide videos from other platforms and RSS feeds, save their thumbnails, or open their channel's website from their menu. "Mark As Fully Watched" now also works for ones you never opened.
+Hide videos from other platforms and RSS feeds, or save their thumbnails, from their menu. Videos from other platforms can also open their channel's website. "Mark As Fully Watched" now also works for ones you never opened.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/389aa492-60c8-4b21-bb3e-54710a9f4316">

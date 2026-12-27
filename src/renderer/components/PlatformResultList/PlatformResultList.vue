@@ -8,10 +8,10 @@
     :item-keys="keys"
   >
     <FtBlockedItem
-      v-for="({ result, id, blocked }, index) in shownResults"
+      v-for="({ result, revealKey, blocked }, index) in shownResults"
       :key="keys[index]"
       :blocked="blocked"
-      :reveal-key="id"
+      :reveal-key="revealKey"
     >
       <FtLazyListFeedItem
         v-if="result.kind === 'item'"
@@ -74,7 +74,7 @@ import { getPlatformChannelKey } from '../../../platforms/routes'
 import { getHiddenPlatformChannelName } from '../../helpers/hiddenPlatformChannels'
 import { useFeedItemLayout } from '../FtListFeedItem/feedFirstScreen'
 import { containsForbiddenText } from '../../helpers/blockedItems'
-import { isExternalMediaHidden } from '../../helpers/externalMediaHistory'
+import { getExternalMediaHistoryId, isExternalMediaHidden } from '../../helpers/externalMediaHistory'
 import store from '../../store/index'
 
 const props = defineProps({
@@ -159,7 +159,11 @@ const shownResults = computed(() => {
     const blocked = containsForbiddenText(resultTexts(result), forbiddenTitles) ||
       (useVideosHidden.value && result.kind === 'item' && isExternalMediaHidden(result.item, hiddenVideoIds)) || (!ownResult &&
       channels.some(channel => !!channel.id && hiddenChannels.has(getHiddenPlatformChannelName(channel))))
-    return blocked && !blur ? [] : [{ result, id: platformResultKey(result), blocked }]
+    if (blocked && !blur) return []
+    const id = platformResultKey(result)
+    // Showing a hidden video forgets its reveal by the ID it was hidden with
+    const revealKey = (blocked && result.kind === 'item' ? getExternalMediaHistoryId(result.item.url) : null) ?? id
+    return [{ result, id, revealKey, blocked }]
   })
 })
 // Lists that don't leave out the repeats of later pages can have items twice
