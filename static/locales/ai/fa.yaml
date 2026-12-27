@@ -665,6 +665,10 @@ Settings:
       Network: شبکه
       Disk: دیسک
     Label: کارایی
+  Indicators: نشانگرها
+  New Settings:
+    Show New Settings: علامت‌گذاری تنظیمات افزوده‌شده در آخرین نسخه
+    Description: افزوده‌شده در آخرین نسخه
   General Settings:
     Vim Navigation:
       Label: 'ناوبری به سبک Vim'

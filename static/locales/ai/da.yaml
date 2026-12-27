@@ -648,6 +648,10 @@ Settings:
       Network: netværk
       Disk: diskplads
     Label: Ydeevne
+  Indicators: Indikatorer
+  New Settings:
+    Show New Settings: Markér indstillinger tilføjet i den nyeste version
+    Description: Tilføjet i den nyeste version
   General Settings:
     Vim Navigation:
       Label: 'Navigation i Vim-stil'

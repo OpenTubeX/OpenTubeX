@@ -637,6 +637,10 @@ Settings:
       Network: nets
       Disk: disks
     Label: Afköst
+  Indicators: Vísar
+  New Settings:
+    Show New Settings: Merkja stillingar sem bættust við í nýjustu útgáfunni
+    Description: Bætt við í nýjustu útgáfunni
   General Settings:
     Vim Navigation:
       Label: 'Leiðsögn í Vim-stíl'

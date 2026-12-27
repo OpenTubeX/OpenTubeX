@@ -637,6 +637,10 @@ Settings:
       Network: nätverk
       Disk: diskutrymme
     Label: Prestanda
+  Indicators: Indikatorer
+  New Settings:
+    Show New Settings: Markera inställningar som lades till i den senaste versionen
+    Description: Tillagd i den senaste versionen
   General Settings:
     Vim Navigation:
       Label: 'Navigering i Vim-stil'

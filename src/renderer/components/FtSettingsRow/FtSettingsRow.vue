@@ -4,7 +4,7 @@
   <div
     ref="row"
     class="settingsRow"
-    :class="{ stacked, switchRow: switchPerformanceImpactKey !== null, subpageRow: subpage !== '' }"
+    :class="{ stacked, switchRow: control?.isSwitch, subpageRow: subpage !== '' }"
     @click="toggleSwitch"
   >
     <span
@@ -23,10 +23,14 @@
       >
         {{ title }}
         <FtPerformanceImpact
-          v-if="performanceImpactKey || switchPerformanceImpactKey"
+          v-if="control"
           class="settingsRowPerformanceImpact"
           compact
-          :setting-key="performanceImpactKey || switchPerformanceImpactKey"
+          :setting-key="control.settingKey"
+        />
+        <FtNewSettingBadge
+          v-if="control"
+          :setting-key="control.settingKey"
         />
         <FtTooltip
           v-if="tooltip"
@@ -79,12 +83,13 @@
 </template>
 
 <script setup>
-import { computed, defineComponent, provide, ref, useId, useTemplateRef } from 'vue'
+import { computed, defineComponent, provide, shallowRef, useId, useTemplateRef } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 
+import FtNewSettingBadge from '../FtNewSettingBadge/FtNewSettingBadge.vue'
 import FtPerformanceImpact from '../FtPerformanceImpact/FtPerformanceImpact.vue'
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
-import { SETTINGS_ROW_DESCRIPTION_ID, SETTINGS_ROW_SWITCH } from './settingsRowContext'
+import { SETTINGS_ROW_CONTROL, SETTINGS_ROW_DESCRIPTION_ID } from './settingsRowContext'
 
 const props = defineProps({
   title: {
@@ -103,12 +108,6 @@ const props = defineProps({
   icon: {
     type: Array,
     default: null
-  },
-  // Shows the badge for controls that hide the label it normally sits in, such as selects.
-  // Switches show theirs here by themselves.
-  performanceImpactKey: {
-    type: String,
-    default: ''
   },
   // Puts the control below the text, for wide controls such as chip groups
   stacked: {
@@ -131,17 +130,17 @@ const descriptionId = `${id}-description`
 // The row's control is described by the description beside its title.
 provide(SETTINGS_ROW_DESCRIPTION_ID, computed(() => props.description ? descriptionId : null))
 
-// A switch hands its badge to the title, so the switch alone ends the row.
-/** @type {import('vue').Ref<string | null>} */
-const switchPerformanceImpactKey = ref(null)
-provide(SETTINGS_ROW_SWITCH, (key) => { switchPerformanceImpactKey.value = key })
+// The control hands its badges to the title, so it alone ends the row.
+/** @type {import('vue').ShallowRef<import('./settingsRowContext').SettingsRowControl | null>} */
+const control = shallowRef(null)
+provide(SETTINGS_ROW_CONTROL, (value) => { control.value = value })
 
 // Controls in the details, such as a switch for a setting that depends on the
-// row's, keep their own label, description and badge instead of the row's.
+// row's, keep their own label, description and badges instead of the row's.
 const SettingsRowDetails = defineComponent({
   setup(_props, { slots }) {
     provide(SETTINGS_ROW_DESCRIPTION_ID, null)
-    provide(SETTINGS_ROW_SWITCH, null)
+    provide(SETTINGS_ROW_CONTROL, null)
     return () => slots.default?.()
   }
 })
@@ -155,7 +154,7 @@ const row = useTemplateRef('row')
  * @param {MouseEvent} event
  */
 function toggleSwitch(event) {
-  if (switchPerformanceImpactKey.value === null) return
+  if (!control.value?.isSwitch) return
   if (event.target.closest('a, button, input, label, select, textarea, [role="button"], .settingsRowDetails')) return
   if (!document.getSelection()?.isCollapsed) return
   row.value.querySelector(':scope > .settingsRowControl .switch-input:not(:disabled)')?.click()

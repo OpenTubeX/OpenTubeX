@@ -5,6 +5,7 @@
       class="checkboxTitle"
     >
       {{ title }}
+      <FtNewSettingBadge :setting-key="settingKey" />
       <FtTooltip
         v-if="tooltip !== ''"
         class="checkboxTooltip"
@@ -51,6 +52,7 @@
 <script setup>
 import { useId } from 'vue'
 
+import FtNewSettingBadge from '../FtNewSettingBadge/FtNewSettingBadge.vue'
 import FtTooltip from '../FtTooltip/FtTooltip.vue'
 import FtSyncedSettingIndicator from '../FtSyncedSettingIndicator/FtSyncedSettingIndicator.vue'
 

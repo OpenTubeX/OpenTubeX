@@ -642,6 +642,10 @@ Settings:
       Network: rede
       Disk: disco
     Label: Rendemento
+  Indicators: Indicadores
+  New Settings:
+    Show New Settings: Marcar os axustes engadidos na última versión
+    Description: Engadido na última versión
   General Settings:
     Vim Navigation:
       Label: 'Navegación ao estilo Vim'

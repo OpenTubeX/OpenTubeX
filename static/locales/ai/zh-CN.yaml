@@ -637,6 +637,10 @@ Settings:
       Network: 网络
       Disk: 磁盘
     Label: 性能
+  Indicators: 指示标记
+  New Settings:
+    Show New Settings: 标记最新版本中新增的设置
+    Description: 最新版本中新增
   General Settings:
     Vim Navigation:
       Label: 'Vim 风格导航'

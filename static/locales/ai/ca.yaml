@@ -802,6 +802,10 @@ Settings:
       Network: xarxa
       Disk: disc
     Label: Rendiment
+  Indicators: Indicadors
+  New Settings:
+    Show New Settings: Marca la configuració afegida a la darrera versió
+    Description: Afegit a la darrera versió
   Restart Required: 'Cal reiniciar'
   General Settings:
     Vim Navigation:

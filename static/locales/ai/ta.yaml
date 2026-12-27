@@ -654,6 +654,10 @@ Settings:
       Network: பிணையம்
       Disk: வட்டு
     Label: செயல்திறன்
+  Indicators: குறிகாட்டிகள்
+  New Settings:
+    Show New Settings: சமீபத்திய பதிப்பில் சேர்க்கப்பட்ட அமைப்புகளைக் குறியிடு
+    Description: சமீபத்திய பதிப்பில் சேர்க்கப்பட்டது
   General Settings:
     Vim Navigation:
       Label: 'Vim பாணி வழிசெலுத்தல்'

@@ -4,7 +4,6 @@
     :description="description"
     :tooltip="tooltip"
     :icon="icon"
-    :performance-impact-key="performanceImpactKey"
   >
     <FtSlider
       v-bind="$attrs"
@@ -50,10 +49,6 @@ const props = defineProps({
   icon: {
     type: Array,
     default: null
-  },
-  performanceImpactKey: {
-    type: String,
-    default: ''
   },
   // Shown instead of a saved value that is out of range, for example
   value: {

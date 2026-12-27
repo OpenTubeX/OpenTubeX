@@ -134,19 +134,23 @@ function isDependentSettingShown(key, getters) {
   return true
 }
 
+/** @typedef {'performance' | 'new'} SettingsSearchTag what `#` followed by the tag's name filters by */
+
 /**
  * Builds the localized setting labels used by both Settings search and the
  * command palette. Visibility follows the controls currently rendered by the
  * active settings state.
  * @param {object} options
  * @param {Record<string, string[]>} [options.icons] the icon of each setting by the message key of its label
- * @returns {Map<string, Array<{label: string, icon?: string[], tab?: string, subpage?: string, subpageTab?: string, subpagePreviewMode?: string, targetsSubpageTab?: boolean, targetsSubpage?: boolean}>>}
+ * @param {Record<string, SettingsSearchTag[]>} [options.tags] the tags of settings by the message key of their label
+ * @returns {Map<string, Array<{label: string, icon?: string[], tags?: SettingsSearchTag[], tab?: string, subpage?: string, subpageTab?: string, subpagePreviewMode?: string, targetsSubpageTab?: boolean, targetsSubpage?: boolean}>>}
  */
 export function createSettingsSearchIndex(options) {
   const {
     sections,
     tm,
     icons = {},
+    tags = {},
   } = options
   // The options of a select, which sit in a group with a label of the group's name, show the select's icon.
   const iconOf = (key) => {
@@ -195,6 +199,7 @@ export function createSettingsSearchIndex(options) {
           label,
           ...getSettingsSearchDetails(`${source.key}.${path.join('.')}`, tm),
           ...iconOf(`${source.key}.${path.join('.')}`),
+          ...(Object.hasOwn(tags, `${source.key}.${path.join('.')}`) ? { tags: tags[`${source.key}.${path.join('.')}`] } : {}),
           ...(source.tab === undefined ? {} : { tab: source.tab }),
           ...(source.subpage === undefined ? {} : { subpage: source.subpage }),
           ...(source.subpageTab === undefined ? {} : { subpageTab: source.subpageTab }),
@@ -792,23 +797,43 @@ function rankSettingsSearchMatch(match, query, locale) {
 }
 
 /**
+ * Splits a query like "#new comments" into the names of its tags, without
+ * the `#`, and the text beside them.
+ * @param {string} query
+ * @param {string} locale
+ */
+function parseSettingsSearchQuery(query, locale) {
+  const words = normalizeSettingsSearchText(query, locale).split(' ')
+  return {
+    tags: words.filter(word => word.startsWith('#')).map(word => word.slice(1)),
+    text: words.filter(word => !word.startsWith('#')).join(' ')
+  }
+}
+
+/**
  * The settings that match a query, best matches first. Equally good matches
- * keep the order of their categories and of the settings in them.
+ * keep the order of their categories and of the settings in them. A tag in the
+ * query, or the start of its name, leaves out the settings without the tag, and
+ * `#` alone the settings without any.
  * @param {Map<string, object[]>} index from `createSettingsSearchIndex`
  * @param {{ type: string }[]} sections in the order of the settings menu
  * @param {string} query
  * @param {string} locale
- * @param {number} [limit] the most results to return
+ * @param {Partial<Record<SettingsSearchTag, string>>} [tagNames] the localized names of the tags, which also have their English ones
  */
-export function searchSettings(index, sections, query, locale, limit = Infinity) {
-  const normalizedQuery = normalizeSettingsSearchText(query, locale)
-  if (normalizedQuery === '') return []
+export function searchSettings(index, sections, query, locale, tagNames = {}) {
+  const { tags, text } = parseSettingsSearchQuery(query, locale)
+  if (text === '' && tags.length === 0) return []
+  const hasTag = (match, name) => match.tags?.some(tag => (
+    tag.startsWith(name) || normalizeSettingsSearchText(tagNames[tag] ?? '', locale).replaceAll(' ', '').startsWith(name)
+  ))
   const results = sections.flatMap(section => (index.get(section.type) ?? []).flatMap((match) => {
-    const rank = rankSettingsSearchMatch(match, normalizedQuery, locale)
+    if (!tags.every(name => hasTag(match, name))) return []
+    const rank = text === '' ? 0 : rankSettingsSearchMatch(match, text, locale)
     return rank === null ? [] : [{ section, match, rank }]
   }))
   // Array.prototype.sort is stable, so equal ranks keep their order.
-  return results.sort((a, b) => a.rank - b.rank).slice(0, limit)
+  return results.sort((a, b) => a.rank - b.rank)
 }
 
 /**
@@ -848,9 +873,9 @@ export function splitSettingsSearchLabel(label, query, locale) {
     }
     return first
   }
-  const normalizedQuery = normalizeSettingsSearchText(query, locale)
-  if (normalizedQuery === '') return [{ text: label, match: false }]
-  const ranges = (find(normalizedQuery) === -1 ? normalizedQuery.split(' ') : [normalizedQuery])
+  const { text: searchedText } = parseSettingsSearchQuery(query, locale)
+  if (searchedText === '') return [{ text: label, match: false }]
+  const ranges = (find(searchedText) === -1 ? searchedText.split(' ') : [searchedText])
     .flatMap((text) => {
       const index = find(text)
       return index === -1 ? [] : [[starts[index], ends[index + text.length - 1]]]

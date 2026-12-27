@@ -628,6 +628,10 @@ Settings:
       Network: мрежата
       Disk: диска
     Label: Производителност
+  Indicators: Индикатори
+  New Settings:
+    Show New Settings: Отбелязване на настройките, добавени в последната версия
+    Description: Добавено в последната версия
   General Settings:
     Vim Navigation:
       Label: 'Навигация в стил Vim'

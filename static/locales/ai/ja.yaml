@@ -637,6 +637,10 @@ Settings:
       Network: ネットワーク
       Disk: ディスク
     Label: パフォーマンス
+  Indicators: インジケーター
+  New Settings:
+    Show New Settings: 最新バージョンで追加された設定に印を付ける
+    Description: 最新バージョンで追加
   General Settings:
     Vim Navigation:
       Label: 'Vim 風のナビゲーション'

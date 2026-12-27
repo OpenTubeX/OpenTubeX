@@ -4,7 +4,6 @@
     :description="description"
     :tooltip="tooltip"
     :icon="icon"
-    :performance-impact-key="performanceImpactKey"
   >
     <FtSelect
       v-bind="$attrs"
@@ -62,10 +61,6 @@ const props = defineProps({
   icon: {
     type: Array,
     default: null
-  },
-  performanceImpactKey: {
-    type: String,
-    default: ''
   },
   // The options of settings that SYNC_SETTING_VALUE_LABELS doesn't list in full
   selectNames: {

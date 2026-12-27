@@ -651,6 +651,8 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     obsidianVault: '',
     highlightChangedSettings: true,
     showPerformanceImpactIndicators: false,
+    // Marks the settings that the previous release doesn't have
+    showNewSettingIndicators: false,
     fetchSubscriptionsAutomatically: true,
     showScheduledLiveStreamsFirst: true,
     showNewSubscriptionFeed: true,

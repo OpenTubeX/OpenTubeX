@@ -25,7 +25,6 @@
           :title="t('Settings.General Settings.Stream Extraction Method.Stream Extraction Method')"
           :tooltip="t('Tooltips.General Settings.Stream Extraction Method')"
           :icon="['fas', 'circle-play']"
-          performance-impact-key="videoPlaybackEngine"
           :select-names="playbackEngineNames"
           :select-values="PLAYBACK_ENGINE_VALUES"
         />
@@ -55,7 +54,6 @@
         :title="t('Settings.General Settings.Preferred Video Codec')"
         :tooltip="t('Tooltips.General Settings.Preferred Video Codec')"
         :icon="['fas', 'file-video']"
-        performance-impact-key="preferredVideoCodec"
         :select-names="codecNames"
         :select-values="CODEC_VALUES"
       />
@@ -65,7 +63,6 @@
         :title="t('Settings.General Settings.Fallback Video Codec')"
         :tooltip="t('Tooltips.General Settings.Fallback Video Codec')"
         :icon="['fas', 'right-left']"
-        performance-impact-key="fallbackVideoCodec"
         :value="fallbackVideoCodec === preferredVideoCodec ? 'auto' : fallbackVideoCodec"
         :select-names="codecNames.filter((_, index) => CODEC_VALUES[index] !== preferredVideoCodec)"
         :select-values="CODEC_VALUES.filter(codec => codec !== preferredVideoCodec)"

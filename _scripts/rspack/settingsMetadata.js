@@ -1,6 +1,11 @@
 const path = require('path')
 const { globSync, readFileSync } = require('fs')
 const { babelParse, parse } = require('vue/compiler-sfc')
+const { createDefaultSettings } = require('../../src/settingsDefaults.js')
+const { getSettingPerformanceImpact } = require('../../src/renderer/helpers/settingsPerformanceImpact.js')
+const { SETTINGS_SEARCH_SETTING_KEYS } = require('../../src/renderer/helpers/settings-search-config.js')
+const { version } = require('../../package.json')
+const releasedSettings = require('./releasedSettings.json')
 
 const root = path.join(__dirname, '../..')
 
@@ -10,25 +15,50 @@ const ICON_PATTERN = /^\s*\[\s*'([a-z]+)'\s*,\s*'([^']+)'\s*\]\s*$/
 // Settings components whose icon also stands for the settings inside them
 const ICON_CONTAINERS = new Set(['FtSettingSelectRow', 'FtSettingSliderRow', 'FtSettingsRow', 'FtSettingsSection', 'FtSettingsSubpage'])
 
+// Props and properties that name the setting of the label beside them
+const SETTING_KEY_NAMES = ['setting', 'setting-key', 'performance-impact-key', 'settingKey', 'key']
+
 /**
+ * The settings that the previous release doesn't have. A nightly follows the
+ * release that the Create Draft Release workflow recorded last, so it leaves
+ * out the settings which that release added.
+ * @returns {string[]}
+ */
+function getNewSettings() {
+  const released = new Set(releasedSettings.previousRelease)
+  if (version.includes('-nightly-')) releasedSettings.added.forEach(key => released.add(key))
+  return Object.keys(createDefaultSettings({ supportsLocalApi: true, isElectron: true })).filter(key => !released.has(key))
+}
+
+/**
+ * What the app shows about settings without rendering them.
+ *
  * The icon of each setting by the message key of its label, so settings
  * search can show it without rendering the setting. Reads the labels and
  * icons written next to each other in the settings components. A setting
  * without an icon of its own, like a switch in a section, gets the icon of
  * the row or section around it. Settings search shows the category's icon
  * for the rest, such as settings whose label or icon is computed.
- * @returns {Record<string, [string, string]>}
+ *
+ * The tags of each setting that has some, also by the message key of its label.
+ * @returns {{
+ *   icons: Record<string, [string, string]>,
+ *   newSettings: string[],
+ *   tags: Record<string, ('performance' | 'new')[]>
+ * }}
  */
-module.exports = function getSettingsSearchIcons() {
+module.exports = function getSettingsMetadata() {
   /** @type {Record<string, [string, string]>} */
   const icons = {}
   /** @type {Record<string, [string, string]>} */
   const containerIcons = {}
+  /** @type {Record<string, string>} */
+  const settingKeys = Object.assign({}, ...Object.values(SETTINGS_SEARCH_SETTING_KEYS))
   const iconOf = expression => expression?.match(ICON_PATTERN)?.slice(1, 3)
   const keyOf = expression => expression?.match(/^\s*\$?t\(\s*'([^']+)'\s*\)\s*$/)?.[1]
-  const add = (target, key, icon) => {
+  const add = (target, key, value) => {
     // The first one wins, like a setting's row before a button that reuses its label
-    if (key && icon && !Object.hasOwn(target, key)) target[key] = icon
+    if (key && value && !Object.hasOwn(target, key)) target[key] = value
   }
 
   const files = globSync('src/renderer/components/{Settings/**/*,Ft*Settings*/**/*}.vue', { cwd: root }).sort()
@@ -45,6 +75,8 @@ module.exports = function getSettingsSearchIcons() {
         add(icons, keyOf(bound('label')), icon)
         // FtSelect labels itself with its placeholder
         if (node.tag === 'FtSelect') add(icons, keyOf(bound('placeholder')), icon)
+        const settingKey = node.props.find(prop => prop.type === 6 && SETTING_KEY_NAMES.includes(prop.name))?.value?.content
+        for (const name of ['title', 'label', 'placeholder']) add(settingKeys, keyOf(bound(name)), settingKey)
         if (icon && ICON_CONTAINERS.has(node.tag)) containerIcon = icon
         for (const prop of node.props) {
           const expression = prop.exp?.content ?? ''
@@ -76,9 +108,20 @@ module.exports = function getSettingsSearchIcons() {
           const icon = iconValue?.type === 'StringLiteral'
             ? ['fas', iconValue.value]
             : iconOf(iconValue && source.slice(iconValue.start, iconValue.end))
-          for (const { value } of properties) add(icons, keyOf(source.slice(value.start, value.end)), icon)
+          const settingKey = properties.find(({ key, value }) => (
+            value.type === 'StringLiteral' && SETTING_KEY_NAMES.includes(key.name ?? key.value)
+          ))?.value.value
+          for (const { value } of properties) {
+            const key = keyOf(source.slice(value.start, value.end))
+            add(icons, key, icon)
+            add(settingKeys, key, settingKey)
+          }
           // The settings in a row, like its chips
           addAll(source.slice(node.start, node.end), icon)
+        } else if (node.type === 'CallExpression' && node.arguments[0]?.type === 'StringLiteral' && node.arguments[1]) {
+          // Lists built by a function that takes the setting and its label, like chip('hideVideoViews', t('…'))
+          const [{ value }, label] = node.arguments
+          add(settingKeys, keyOf(source.slice(label.start, label.end)), value)
         } else if (node.type === 'VariableDeclarator' && Object.hasOwn(boundIcons, node.id.name)) {
           addAll(source.slice(node.start, node.end), boundIcons[node.id.name])
         }
@@ -91,5 +134,15 @@ module.exports = function getSettingsSearchIcons() {
       walk(babelParse(source, { sourceType: 'module', plugins: ['typescript'] }).program)
     }
   }
-  return { ...containerIcons, ...icons }
+  const newSettings = getNewSettings()
+  /** @type {Record<string, ('performance' | 'new')[]>} */
+  const tags = {}
+  for (const [key, settingKey] of Object.entries(settingKeys)) {
+    const settingTags = [
+      ...(getSettingPerformanceImpact(settingKey) ? ['performance'] : []),
+      ...(newSettings.includes(settingKey) ? ['new'] : [])
+    ]
+    if (settingTags.length > 0) tags[key] = settingTags
+  }
+  return { icons: { ...containerIcons, ...icons }, newSettings, tags }
 }

@@ -758,6 +758,10 @@ Settings:
       Network: omrežje
       Disk: disk
     Label: Zmogljivost
+  Indicators: Kazalniki
+  New Settings:
+    Show New Settings: Označi nastavitve, dodane v najnovejši različici
+    Description: Dodano v najnovejši različici
   Restart Required: 'Potreben je ponovni zagon'
   General Settings:
     Vim Navigation:

@@ -406,6 +406,7 @@ export const SYNC_SETTING_LABELS = {
     'Settings.Player Settings.Sections.Player Controls',
     'Video.Player.Music Mode'
   ],
+  showNewSettingIndicators: 'Settings.New Settings.Show New Settings',
   showNewSubscriptionFeed: 'Settings.Subscription Settings.Show New Content Feed',
   showNewSubscriptionFeedIndicators: 'Settings.Subscription Settings.Show New Content Indicators',
   showPerformanceImpactIndicators: 'Settings.Performance Impact.Show Performance Impact',

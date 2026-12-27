@@ -594,6 +594,10 @@ Settings:
       Network: сеть
       Disk: диск
     Label: Производительность
+  Indicators: Индикаторы
+  New Settings:
+    Show New Settings: Отмечать настройки, добавленные в последней версии
+    Description: Добавлено в последней версии
   General Settings:
     Vim Navigation:
       Label: 'Навигация в стиле Vim'

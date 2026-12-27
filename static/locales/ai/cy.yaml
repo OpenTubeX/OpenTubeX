@@ -638,6 +638,10 @@ Settings:
       Network: rhwydwaith
       Disk: disg
     Label: Perfformiad
+  Indicators: Dangosyddion
+  New Settings:
+    Show New Settings: Marcio gosodiadau a ychwanegwyd yn y fersiwn ddiweddaraf
+    Description: Ychwanegwyd yn y fersiwn ddiweddaraf
   General Settings:
     Vim Navigation:
       Label: 'Llywio yn null Vim'

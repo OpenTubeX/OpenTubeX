@@ -1600,6 +1600,10 @@ Settings:
   Highlight Changed Settings Label: Zmienione
   Performance Impact:
     Label: Wydajność
+  Indicators: Wskaźniki
+  New Settings:
+    Show New Settings: Oznaczaj ustawienia dodane w najnowszej wersji
+    Description: Dodano w najnowszej wersji
   Subscription Tabs:
     Title: "Karty subskrypcji"
     Customize: "Dostosuj karty subskrypcji"

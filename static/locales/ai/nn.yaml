@@ -648,6 +648,10 @@ Settings:
       Network: nettverk
       Disk: disk
     Label: Yting
+  Indicators: Indikatorar
+  New Settings:
+    Show New Settings: Merk innstillingar som vart lagde til i den nyaste versjonen
+    Description: Lagt til i den nyaste versjonen
   Restart Required: 'Omstart krevst'
   General Settings:
     Vim Navigation:

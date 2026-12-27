@@ -16,7 +16,6 @@
           setting="defaultQuality"
           :title="t('Settings.Player Settings.Default Quality.Default Quality')"
           :icon="['fas', 'video']"
-          performance-impact-key="defaultQuality"
           :value="defaultQuality"
           :select-names="qualityNames"
           :select-values="qualityValues"

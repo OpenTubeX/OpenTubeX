@@ -96,36 +96,41 @@
               aria-hidden="true"
             >{{ t('KeyboardShortcutPrompt.Shortcuts Label') }}</span>
           </button>
-          <button
-            type="button"
-            class="settingsHeaderButton"
-            :class="{ active: highlightChangedSettings }"
-            :aria-label="t('Settings.Highlight Changed Settings')"
-            :title="t('Settings.Highlight Changed Settings')"
-            :aria-pressed="highlightChangedSettings"
-            @click="updateHighlightChangedSettings(!highlightChangedSettings)"
+          <FtIconButton
+            class="settingsIndicators"
+            :title="t('Settings.Indicators')"
+            :icon="['fas', 'eye']"
+            :size="16"
+            theme="base-no-default"
+            force-dropdown
+            mobile-sheet
+            dropdown-portal
+            dropdown-position-x="left"
+            dropdown-class="recommendationOptionsPopover"
           >
-            <FtIcon :icon="['fas', 'pen']" />
-            <span
-              class="settingsHeaderToolLabel"
-              aria-hidden="true"
-            >{{ t('Settings.Highlight Changed Settings Label') }}</span>
-          </button>
-          <button
-            type="button"
-            class="settingsHeaderButton"
-            :class="{ active: showPerformanceImpactIndicators }"
-            :aria-label="t('Settings.Performance Impact.Show Performance Impact')"
-            :title="t('Settings.Performance Impact.Show Performance Impact')"
-            :aria-pressed="showPerformanceImpactIndicators"
-            @click="updateShowPerformanceImpactIndicators(!showPerformanceImpactIndicators)"
-          >
-            <FtIcon :icon="['fas', 'gauge-high']" />
-            <span
-              class="settingsHeaderToolLabel"
-              aria-hidden="true"
-            >{{ t('Settings.Performance Impact.Label') }}</span>
-          </button>
+            <template #label>
+              <span
+                class="settingsHeaderToolLabel"
+                aria-hidden="true"
+              >{{ t('Settings.Indicators') }}</span>
+            </template>
+            <RecommendationOptionsSheet :title="t('Settings.Indicators')">
+              <div class="optionSwitches">
+                <FtToggleSwitch
+                  v-for="{ setting, label, description, icon, value } in indicators"
+                  :key="setting"
+                  :label="label"
+                  :description="description"
+                  :icon="icon"
+                  :default-value="value"
+                  compact
+                  trailing
+                  controlled
+                  @change="store.dispatch(defaultUpdaterId(setting), $event)"
+                />
+              </div>
+            </RecommendationOptionsSheet>
+          </FtIconButton>
         </div>
         <div class="settingsWindowControls">
           <button
@@ -324,7 +329,7 @@
                       type="button"
                       class="settingsSearchResultButton"
                       :aria-labelledby="`${settingsSearchResultIdPrefix}-${index}`"
-                      :aria-describedby="result.location ? `${settingsSearchResultIdPrefix}-${index}-location` : undefined"
+                      :aria-describedby="result.location || result.tags ? `${settingsSearchResultIdPrefix}-${index}-location ${settingsSearchResultIdPrefix}-${index}-tags` : undefined"
                       @click="openSearchResult(result.section.type, result.match)"
                     >
                       <span
@@ -350,6 +355,11 @@
                           class="settingsSearchResultLocation"
                         >{{ result.location }}</span>
                       </span>
+                      <span
+                        v-if="result.tags"
+                        :id="`${settingsSearchResultIdPrefix}-${index}-tags`"
+                        class="settingsSearchResultTags"
+                      >{{ result.tags }}</span>
                     </button>
                   </li>
                 </ul>
@@ -408,8 +418,11 @@
 </template>
 
 <script setup>
+import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtTabs from '../../components/FtTabs/FtTabs.vue'
+import FtToggleSwitch from '../../components/FtToggleSwitch/FtToggleSwitch.vue'
+import RecommendationOptionsSheet from '../../components/RecommendationOptionsSheet.vue'
 import FtDataScopeNotice from '../../components/FtDataScopeNotice/FtDataScopeNotice.vue'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { supportsThumbnailSaving } from '../../helpers/thumbnailSaving'
@@ -463,6 +476,7 @@ import About from '../About/About.vue'
 import Downloads from '../Downloads/Downloads.vue'
 
 import store from '../../store/index'
+import { defaultUpdaterId } from '../../store/modules/settings'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
@@ -657,6 +671,30 @@ const maximizeButtonLabel = computed(() => isMaximized.value ? t('Restore') : t(
 const settingsWindowMorphing = computed(() => store.getters.getSettingsWindowMorphing)
 const highlightChangedSettings = computed(() => store.getters.getHighlightChangedSettings)
 const showPerformanceImpactIndicators = computed(() => store.getters.getShowPerformanceImpactIndicators)
+const showNewSettingIndicators = computed(() => store.getters.getShowNewSettingIndicators)
+const indicators = computed(() => [
+  {
+    setting: 'highlightChangedSettings',
+    label: t('Settings.Highlight Changed Settings Label'),
+    description: t('Settings.Highlight Changed Settings'),
+    icon: ['fas', 'pen'],
+    value: highlightChangedSettings.value
+  },
+  {
+    setting: 'showPerformanceImpactIndicators',
+    label: t('Settings.Performance Impact.Label'),
+    description: t('Settings.Performance Impact.Show Performance Impact'),
+    icon: ['fas', 'gauge-high'],
+    value: showPerformanceImpactIndicators.value
+  },
+  {
+    setting: 'showNewSettingIndicators',
+    label: t('Global.New'),
+    description: t('Settings.New Settings.Show New Settings'),
+    icon: ['fas', 'bullhorn'],
+    value: showNewSettingIndicators.value
+  }
+])
 const isProfileManagerOpen = computed(() => store.getters.getSettingsWindowView === 'profile')
 const isAboutOpen = computed(() => store.getters.getSettingsWindowView === 'about')
 const isDownloadsOpen = computed(() => store.getters.getSettingsWindowView === 'downloads')
@@ -722,6 +760,7 @@ const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   sections: settingsSectionComponents.value,
   tm: tmWithFallback,
   icons: process.env.SETTINGS_SEARCH_ICONS,
+  tags: process.env.SETTINGS_SEARCH_TAGS,
   store,
   usingElectron: USING_ELECTRON,
   isCapacitor: IS_CAPACITOR,
@@ -755,11 +794,16 @@ provide(settingsSearchNavigationKey, {
     control?.focus({ preventScroll: true })
   }
 })
+const settingsSearchTagNames = computed(() => ({
+  performance: t('Settings.Performance Impact.Label'),
+  new: t('Global.New')
+}))
 const settingsSearchMatches = computed(() => searchSettings(
   settingsSearchableValues.value,
   settingsSectionComponents.value,
   settingsSearchQuery.value,
-  locale.value
+  locale.value,
+  settingsSearchTagNames.value
 ))
 const settingsSearchResultCount = ref(SETTINGS_SEARCH_RESULT_PAGE_SIZE)
 watch(settingsSearchQuery, () => {
@@ -777,8 +821,18 @@ const settingsSearchResults = computed(() => {
     key: `${section.type}\n${match.label}\n${match.tab ?? ''}\n${match.subpage ?? ''}`,
     labelParts: splitSettingsSearchLabel(match.label, query, locale.value),
     // A category's own result describes it instead.
-    location: getSettingsSearchLocation(section, match).join(' › ') || section.description
+    location: getSettingsSearchLocation(section, match).join(' › ') || section.description,
+    tags: match.tags?.filter(tag => shownSettingsSearchTags.value[tag])
+      .map(tag => `#${settingsSearchTagNames.value[tag].replaceAll(/\s+/g, '')}`).join(' ')
   }))
+})
+// The tags show what to type while a query uses them, and beside the settings that have their indicator.
+const shownSettingsSearchTags = computed(() => {
+  const queryHasTag = /(?:^|\s)[#＃]/.test(settingsSearchQuery.value)
+  return {
+    performance: queryHasTag || showPerformanceImpactIndicators.value,
+    new: queryHasTag || showNewSettingIndicators.value
+  }
 })
 const settingsSearchResultIdPrefix = `settings-search-result-${useId().replaceAll(':', '')}`
 const settingsSearchMoreRef = useTemplateRef('settingsSearchMoreRef')
@@ -1621,7 +1675,7 @@ function getSearchHighlightTarget(control) {
 
 function getSearchTargetText(element) {
   const clone = element.cloneNode(true)
-  clone.querySelectorAll('.tooltip, .changedSettingIndicator, .changedSettingIndicatorPlaceholder')
+  clone.querySelectorAll('.tooltip, .newSettingBadge, .changedSettingIndicator, .changedSettingIndicatorPlaceholder')
     .forEach(child => child.remove())
   return normalizeSearchText(clone.textContent.trim())
 }
@@ -1842,14 +1896,6 @@ function showKeyboardShortcutPrompt() {
   store.dispatch('showKeyboardShortcutPrompt')
 }
 
-function updateShowPerformanceImpactIndicators(value) {
-  store.dispatch('updateShowPerformanceImpactIndicators', value)
-}
-
-function updateHighlightChangedSettings(value) {
-  store.dispatch('updateHighlightChangedSettings', value)
-}
-
 function handleResize(width) {
   if (width <= 0) return
   const desktop = width >= SETTINGS_DESKTOP_WIDTH_THRESHOLD
@@ -1980,8 +2026,8 @@ function restoreSettingsWindow() {
 }
 
 function handleSettingsEscape(event) {
-  // Popups in the window, such as icon button dropdowns, close themselves.
-  if (event.target.closest('[aria-expanded="true"], [data-settings-escape-scope], .dropdownLayer')) return
+  // Popups in the window, such as icon button dropdowns and sheets, close themselves.
+  if (event.target.closest('[aria-expanded="true"], [data-settings-escape-scope], .dropdownLayer, dialog[open]')) return
   event.preventDefault()
   event.stopPropagation()
   if (!isInDesktopView.value && showBackButton.value) goBack()
@@ -2295,4 +2341,5 @@ function scheduleBoundsSave() {
 </script>
 
 <style scoped src="../../components/FtSettingsMenu/categoryIcon.css" />
+<style src="../../components/recommendationOptions.css" />
 <style scoped src="./Settings.css" />

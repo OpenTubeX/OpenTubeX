@@ -7,7 +7,7 @@
   padding-inline: 16px;
 }
 
-.youtubeRecommendationSettings {
+.optionSwitches {
   display: grid;
   gap: 8px;
   padding-block: 8px;
@@ -189,7 +189,7 @@
 }
 
 /* Lined up with the sheet's title */
-.recommendationOptionsSheetScroller :is(.recommendationSettings, .youtubeRecommendationSettings) {
+.recommendationOptionsSheetScroller :is(.recommendationSettings, .optionSwitches) {
   padding-inline: 24px;
 }
 

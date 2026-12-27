@@ -248,13 +248,23 @@
   transition: border-radius var(--motion-fast-spatial);
 }
 
-.settingsHeaderButton:active {
-  border-radius: var(--shape-corner-medium);
-}
-
 .settingsHeaderButton > svg {
   display: block;
   flex: 0 0 auto;
+}
+
+/* The Indicators menu's button, which matches the buttons beside it */
+.settingsIndicators :deep(.iconButton) {
+  inline-size: var(--settings-header-button-size);
+  block-size: var(--settings-header-button-size);
+  border-radius: var(--settings-header-button-radius, 50%);
+  color: var(--tertiary-text-color);
+  font-family: inherit;
+}
+
+.settingsHeaderButton:active,
+.settingsIndicators :deep(.iconButton:active) {
+  border-radius: var(--shape-corner-medium);
 }
 
 .settingsHeaderToolLabel {
@@ -264,7 +274,8 @@
 /* Wide windows have room to name the tools beside the search, as narrow ones
    do on a row of their own. */
 @container settings-window (inline-size >= 1100px) {
-  .settingsHeaderTools .settingsHeaderButton {
+  .settingsHeaderTools .settingsHeaderButton,
+  .settingsIndicators :deep(.iconButton) {
     --settings-header-button-radius: calc(24px * var(--ui-roundness));
 
     inline-size: auto;
@@ -278,6 +289,7 @@
     display: block;
     font-size: 14px;
     font-weight: 500;
+    line-height: 1.2;
     white-space: nowrap;
   }
 }
@@ -295,18 +307,10 @@
   background: var(--side-nav-hover-color);
 }
 
-.settingsHeaderButton.active {
+.settingsIndicators :deep(.iconButton[data-dropdown-open]) {
   border-radius: var(--shape-corner-medium);
   color: var(--on-selected-container-color);
   background: var(--selected-container-color);
-}
-
-.settingsHeaderButton.active:active {
-  border-radius: var(--shape-corner-small);
-}
-
-.settingsHeaderButton.active:is(:hover, :focus-visible) {
-  background: var(--selected-container-hover-color);
 }
 
 .settingsPage {
@@ -486,7 +490,7 @@
   min-block-size: calc(40px + 24px * var(--ui-density));
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: 16px;
   align-items: center;
   padding-block: calc(8px * var(--ui-density));
@@ -540,6 +544,13 @@
   color: inherit;
   background: none;
   font-weight: 700;
+}
+
+.settingsSearchResultTags {
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: end;
 }
 
 .settingsSearchResultLocation {
@@ -933,7 +944,7 @@
   .settingsWindowHeader {
     --settings-header-gap: 3px;
     --settings-window-control-count: 1;
-    --settings-header-tool-count: 2;
+    --settings-header-tool-count: 1;
     --settings-window-controls-size: calc(
       var(--settings-window-control-count) * var(--settings-header-button-size) +
       (var(--settings-window-control-count) - 1) * var(--settings-header-actions-gap)
@@ -953,8 +964,8 @@
     --settings-window-control-count: 3;
   }
 
-  .settingsWindowHeader:has(.settingsHeaderTools > :nth-child(3)) {
-    --settings-header-tool-count: 3;
+  .settingsWindowHeader:has(.settingsHeaderTools > :nth-child(2)) {
+    --settings-header-tool-count: 2;
   }
 
   .settingsHeaderActions {
@@ -995,15 +1006,19 @@
   }
 }
 
-/* Three unlabeled buttons are at most 160px wide beside the title. */
-@container settings-header-tools (inline-size >= 170px) {
+/* Two unlabeled buttons are at most 104px wide beside the title. */
+@container settings-header-tools (inline-size >= 114px) {
   /* The buttons start at their labeled width. When the row is too narrow,
      they all shrink below it, and each label wraps below its icon. */
-  .settingsHeaderTools .settingsHeaderButton {
-    --settings-header-button-radius: calc(24px * var(--ui-roundness));
-
+  .settingsHeaderTools > * {
     flex: 1 1 auto;
     min-inline-size: 0;
+  }
+
+  .settingsHeaderTools .settingsHeaderButton,
+  .settingsIndicators :deep(.iconButton) {
+    --settings-header-button-radius: calc(24px * var(--ui-roundness));
+
     inline-size: auto;
     min-block-size: var(--settings-header-button-size);
     block-size: auto;
@@ -1017,7 +1032,7 @@
   }
 
   /* The space kept free for the window controls is empty on this row. */
-  .settingsHeaderTools .settingsHeaderButton:last-child {
+  .settingsHeaderTools > :last-child {
     margin-inline-end: calc(-1 * (var(--settings-window-controls-size) + var(--settings-header-actions-gap)));
   }
 
@@ -1066,6 +1081,11 @@
   .settingsSearchResultLocation {
     overflow-wrap: anywhere;
     white-space: normal;
+  }
+
+  .settingsSearchResultTags {
+    grid-column: 2;
+    text-align: start;
   }
 
   .settingsSearchResultButton:active {

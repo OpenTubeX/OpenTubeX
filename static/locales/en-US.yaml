@@ -1173,6 +1173,10 @@ Settings:
       Memory: memory
       Network: network
       Disk: disk
+  Indicators: Indicators
+  New Settings:
+    Show New Settings: Mark settings added in the latest version
+    Description: Added in the latest version
   Restart Required: "Restart required"
   The app needs to restart for changes to take effect. Restart and apply change?: The
     app needs to restart for changes to take effect. Restart and apply change?

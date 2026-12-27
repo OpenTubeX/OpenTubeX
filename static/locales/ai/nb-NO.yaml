@@ -637,6 +637,10 @@ Settings:
       Network: nettverk
       Disk: disk
     Label: Ytelse
+  Indicators: Indikatorer
+  New Settings:
+    Show New Settings: Merk innstillinger som ble lagt til i den nyeste versjonen
+    Description: Lagt til i den nyeste versjonen
   General Settings:
     Vim Navigation:
       Label: 'Navigasjon i Vim-stil'

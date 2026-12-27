@@ -1764,6 +1764,24 @@ export async function goToSettingsSection(page, section) {
 }
 
 /**
+ * Turns an indicator on or off in the menu of the Settings header.
+ * @param {import('@playwright/test').Page} page
+ * @param {string} name
+ */
+export async function toggleSettingsIndicator(page, name) {
+  const button = page.locator('.settingsHeaderActions').getByRole('button', { name: 'Indicators', exact: true })
+  await button.click()
+  const toggle = page.locator('.optionSwitches').getByRole('checkbox', { name, exact: true })
+  const checked = await toggle.isChecked()
+  // The switch's label covers its checkbox.
+  await page.locator('.optionSwitches .switch-label').filter({ hasText: name }).first().click()
+  await expect(toggle).toBeChecked({ checked: !checked })
+  await toggle.press('Escape')
+  await expect(toggle).toHaveCount(0)
+  await expect(button).toBeFocused()
+}
+
+/**
  * Opens the closed Advanced options disclosures in a part of Settings.
  * @param {import('@playwright/test').Locator} scope
  */

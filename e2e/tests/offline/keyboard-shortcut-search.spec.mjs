@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test('searches shortcut actions, sections and bindings while preserving editing', async ({ page }) => {
   const search = page.locator('.shortcutToolbar').getByRole('searchbox', { name: 'Search', exact: true })
   await expect(search).toBeVisible()
-  for (const name of ['Show keyboard shortcuts', 'Highlight settings changed from defaults', 'Show performance impact indicators']) {
+  for (const name of ['Show keyboard shortcuts', 'Indicators']) {
     await expect(page.locator('.settingsHeaderActions').getByRole('button', { name, exact: true })).toHaveCount(0)
   }
 
@@ -42,8 +42,7 @@ test('searches shortcut actions, sections and bindings while preserving editing'
 
   await page.locator('.settingsBackButton').click()
   await expect(page.getByRole('button', { name: 'Show Keyboard Shortcuts' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Highlight settings changed from defaults' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Show performance impact indicators', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Indicators', exact: true })).toBeVisible()
 })
 
 test('keeps shortcut search above results and clamps filtering and resizing @scale', async ({ page, app }) => {

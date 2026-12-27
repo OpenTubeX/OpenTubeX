@@ -639,6 +639,10 @@ Settings:
       Network: mreže
       Disk: diska
     Label: Performanse
+  Indicators: Pokazatelji
+  New Settings:
+    Show New Settings: Označi postavke dodane u najnovijoj verziji
+    Description: Dodano u najnovijoj verziji
   General Settings:
     Vim Navigation:
       Label: 'Navigacija u stilu Vim'

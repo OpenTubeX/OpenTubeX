@@ -732,6 +732,10 @@ Settings:
       Network: reto
       Disk: disko
     Label: Rendimento
+  Indicators: Indikiloj
+  New Settings:
+    Show New Settings: Marki agordojn aldonitajn en la plej nova versio
+    Description: Aldonita en la plej nova versio
   General Settings:
     Vim Navigation:
       Label: 'Vim-stila navigado'

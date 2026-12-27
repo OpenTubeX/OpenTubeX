@@ -102,21 +102,20 @@ test.describe('main color text contrast', () => {
     const { root } = await cdp.send('DOM.getDocument', { depth: 0 })
     const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-contrast-target]' })
     await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['active'] })
-    // Enabled header toggles use the selected-container color pair.
-    const toggle = page.getByRole('button', { name: 'Highlight settings changed from defaults', exact: true })
-    if (await toggle.getAttribute('aria-pressed') !== 'true') await toggle.click()
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    // The button of an open menu uses the selected-container color pair.
+    const menuButton = page.getByRole('button', { name: 'Indicators', exact: true })
+    await menuButton.click()
+    await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
     await page.mouse.move(0, 0)
-    await page.evaluate(() => document.activeElement?.blur())
 
     expect(THEME_COLORS.length).toBeGreaterThan(90)
-    const targets = { button: await button.elementHandle(), toggle: await toggle.elementHandle() }
+    const targets = { button: await button.elementHandle(), menuButton: await menuButton.elementHandle() }
     for (const baseTheme of ['light', 'dark']) {
       await page.evaluate(theme => window.$store.dispatch('updateBaseTheme', theme), baseTheme)
       await expect(page.locator('body')).toHaveClass(new RegExp(`\\b${baseTheme}\\b`))
       // Swap the class the app applies for the main color setting directly;
       // saving the setting for every color exceeds the test timeout.
-      const results = await page.evaluate(({ names, button, toggle }) => {
+      const results = await page.evaluate(({ names, button, menuButton }) => {
         const rgb = color => color.match(/-?[\d.]+(?:e[-+]?\d+)?/gi).slice(0, 3).map(Number).map(value => color.startsWith('color(srgb ') ? value * 255 : value)
         const probe = document.createElement('span')
         probe.style.color = 'var(--text-with-main-color)'
@@ -131,12 +130,12 @@ test.describe('main color text contrast', () => {
           classList.remove(...[...classList].filter(className => /^main[A-Z]/.test(className)))
           classList.add(`main${name}`)
           // Start the color transitions, then read their settled colors.
-          for (const element of [button, toggle]) measure(element)
+          for (const element of [button, menuButton]) measure(element)
           // Looping animations, such as spinners, can't finish and would throw
           for (const animation of document.getAnimations()) {
             if (animation.effect?.getComputedTiming().endTime !== Infinity) animation.finish()
           }
-          return { name, palette: measure(probe), 'pressed button': measure(button), 'selected toggle': measure(toggle) }
+          return { name, palette: measure(probe), 'pressed button': measure(button), 'open menu button': measure(menuButton) }
         })
         probe.remove()
         return results

@@ -147,7 +147,6 @@
         setting="thumbnailPreviewMode"
         :title="t('Settings.General Settings.Thumbnail Previews')"
         :description="t('Tooltips.General Settings.Thumbnail Previews')"
-        performance-impact-key="thumbnailPreviewMode"
         :icon="['fas', 'film']"
       />
       <FtSettingsRow

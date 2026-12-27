@@ -23,7 +23,6 @@
         :description="slider.hint"
         :tooltip="slider.tooltip"
         :icon="slider.icon"
-        :performance-impact-key="slider.key"
         :min-value="BUFFER_SETTING_RANGES[slider.key].min"
         :max-value="BUFFER_SETTING_RANGES[slider.key].max"
         :step="BUFFER_SETTING_RANGES[slider.key].step"
