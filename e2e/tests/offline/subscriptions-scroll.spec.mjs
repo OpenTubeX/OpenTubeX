@@ -167,7 +167,8 @@ test('finishing a refresh keeps the position reached while scrolling the mobile 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600)
 })
 
-for (const remainingCount of [3, 0]) {
+// Two rows of cards nearly fit the window at 95%, so keep three to leave something to scroll
+for (const remainingCount of [6, 0]) {
   test(`a refresh with ${remainingCount} videos clamps the feed and updates its scrollbar`, { tag: '@scale' }, async ({ app, page }) => {
     // Tall enough for the empty feed to fit at every scale
     await setWindowSize(app, page, { width: 375, height: 760 })
