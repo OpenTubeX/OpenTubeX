@@ -26,7 +26,7 @@ import { isWithinDailyWindow, minuteOfDay } from './renderer/helpers/digitalWell
 export function createUploadNotificationConfiguration({ enabled, mode = 'both', thumbnailUrl = null, subscriptions, hiddenFeedTypes = [], showMembersOnly, titles, quietHours = null, originalTitles = false, isChannelBlocked = () => false, forbiddenTitles = [], hiddenVideoIds = new Set() }) {
   const channels = enabled
     ? Object.fromEntries(subscriptions.flatMap(channel => {
-        if (typeof channel?.id !== 'string' || channel.id.length === 0 || isChannelBlocked(channel)) return []
+        if (typeof channel?.id !== 'string' || channel.id.length === 0) return []
         const settings = normalizeSubscriptionChannelSettings(channel)
         const feedTypes = settings.notificationFeedTypes
           .filter(feedType => settings.feedTypes.includes(feedType) && !hiddenFeedTypes.includes(feedType))
@@ -34,7 +34,10 @@ export function createUploadNotificationConfiguration({ enabled, mode = 'both', 
         return [[channel.id, {
           name: channel.name ?? '',
           feedTypes,
-          membersOnly: showMembersOnly && settings.showMembersOnly
+          membersOnly: showMembersOnly && settings.showMembersOnly,
+          // Kept instead of left out, so blocking a channel for a while doesn't
+          // drop its baseline and the uploads that wait to become public
+          ...(isChannelBlocked(channel) ? { blocked: /** @type {const} */ (true) } : {})
         }]]
       }))
     : {}

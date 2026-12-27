@@ -146,6 +146,8 @@ final class UploadNotifications {
         List<JSONObject> uploads = takeAndSave(context, channelId, feedType, available);
         if (uploads.isEmpty()) return;
         JSONObject blockLists = configuration(context);
+        JSONObject channel = configuredChannel(blockLists, channelId, feedType);
+        if (channel == null || channel.optBoolean("blocked")) return;
         uploads.removeIf(upload -> isUploadBlocked(blockLists, feedType, upload, null));
         // Another device may have read, removed or watched them since the last sync.
         for (JSONObject upload : uploads) {
@@ -168,7 +170,7 @@ final class UploadNotifications {
         JSONObject configuration = configuration(context);
         JSONObject channel = configuredChannel(configuration, channelId, feedType);
         // The block lists may have changed during the lookup, or match only the original title.
-        if (channel == null || isUploadBlocked(configuration, feedType, upload, body)) return;
+        if (channel == null || channel.optBoolean("blocked") || isUploadBlocked(configuration, feedType, upload, body)) return;
         JSONObject titles = configuration.optJSONObject("titles");
         String name = channel.optString("name");
         // Ended streams in the live feed are announced like videos.

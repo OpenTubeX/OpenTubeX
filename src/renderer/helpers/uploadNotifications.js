@@ -57,8 +57,8 @@ export function reportSubscriptionUploads(channelId, feedType, entries) {
     lists.push(entries.filter(entry => entry?.isCollaboration === true))
   }
   for (const list of lists) {
-    // The configuration leaves out blocked channels, but collaborations come from others
-    const value = { channelId, feedType, entries: normalizeUploadEntries(list, entry => entry.isCollaboration === true && isBlockedFromNotifications(entry)) }
+    // The configuration marks blocked channels, but not the ones that made a video with this one
+    const value = { channelId, feedType, entries: normalizeUploadEntries(list, isBlockedFromNotifications) }
     const request = process.env.IS_ELECTRON
       ? window.ftElectron.subscriptionAutoRefresh.observeUploads(value)
       : observeAndroidUploads(value).then(collectNotificationHistory)

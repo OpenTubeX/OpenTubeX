@@ -100,6 +100,7 @@ export function createUploadNotifier({ file, show, fetch: fetchUrl = fetch, isWa
         }
         return uploads
       }).then(async taken => {
+        if (configuredChannel()?.blocked) return
         const found = taken.filter(upload => !isUploadBlocked(configuration, feedType, upload))
         if (found.length === 0) return
         // Looked up outside the queue, so slow requests do not hold up other feeds.
@@ -119,9 +120,9 @@ export function createUploadNotifier({ file, show, fetch: fetchUrl = fetch, isWa
         const uploads = found.filter(isWanted)
         const bodies = titles.filter(isWanted)
         if (uploads.length === 0) return
-        // Notifications may have been turned off during the lookup.
+        // Notifications may have been turned off, or the channel blocked, during the lookup.
         const channel = configuredChannel()
-        if (!channel) return
+        if (!channel || channel.blocked) return
 
         const silent = isWithinQuietHours(configuration.quietHours)
         // Delivery waits for the history and thumbnails, and settling waits for delivery.
