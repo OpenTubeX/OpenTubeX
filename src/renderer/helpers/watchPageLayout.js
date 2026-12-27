@@ -51,7 +51,7 @@ export function normalizeWatchPageLayout(layout) {
       const panels = source?.[place]
       if (!Array.isArray(panels)) continue
       for (const id of panels) {
-        if (!Object.hasOwn(WATCH_PAGE_PANELS, id) || placed.has(id)) continue
+        if (typeof id !== 'string' || !Object.hasOwn(WATCH_PAGE_PANELS, id) || placed.has(id)) continue
         placed.add(id)
         normalized[place].push(id)
       }

@@ -1,4 +1,4 @@
-import { expect, expectScrollAtRenderedEnd, readSettings, setWindowSize, test } from '../../helpers/app.mjs'
+import { expect, expectScrollAtRenderedEnd, readSettings, sel, setWindowSize, test } from '../../helpers/app.mjs'
 import { activeTab, openMockedVideo } from '../../helpers/player.mjs'
 import { clickVideoAction, mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { WATCH_PAGE_SEED } from '../../helpers/watch-page.mjs'
@@ -30,6 +30,7 @@ test.describe('customized watch page layout', () => {
   test.use({ seed: { settings: { ...WATCH_PAGE_SEED, watchPageLayout: COMMENTS_LEFT } } })
 
   test('puts panels on both sides of the video and keeps them when they move', { tag: '@scale' }, async ({ app, page, uiScale }) => {
+    test.setTimeout(120_000)
     const resize = (width, height) => setWindowSize(app, page, { width, height }, uiScale)
     await mockPlayableWatchPage(app, page)
     let commentPages = 0
@@ -68,6 +69,15 @@ test.describe('customized watch page layout', () => {
     await expect.poll(() => columnsOf(page)).toEqual({ comments: 'right', chapters: 'right', recommendations: 'left', description: 'below' })
     await expect(kept).toHaveCount(3)
     await expect.poll(() => comments.evaluate(element => Math.round(element.scrollTop))).toBe(300)
+
+    // A hidden page keeps them too, as it only takes a changed layout once it shows.
+    await page.locator(sel.newTabButton).click()
+    await expect(comments).toHaveCount(0)
+    await setLayout(COMMENTS_LEFT)
+    await page.locator(sel.tabs).first().click()
+    await expect.poll(() => columnsOf(page)).toMatchObject({ comments: 'left', recommendations: 'right' })
+    await expect.poll(() => comments.evaluate(element => Math.round(element.scrollTop))).toBe(300)
+    await setLayout(COMMENTS_RIGHT)
 
     // Windows with room for one column put both sides into it instead of using theater mode.
     await resize(1250, 900)

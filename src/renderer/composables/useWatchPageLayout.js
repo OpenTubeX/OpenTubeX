@@ -1,5 +1,5 @@
 // @ts-check
-import { computed, markRaw, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, markRaw, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 
 import { restoreOverlayScrollTop } from '../helpers/overlayScrollbars'
 import { isRendered } from '../helpers/rendered'
@@ -10,6 +10,7 @@ import {
   WATCH_PAGE_PANELS,
 } from '../helpers/watchPageLayout'
 import store from '../store/index'
+import { useTabContext } from '../tabs/TabContext'
 
 // The width of the page from which panels fit beside the player, as in _watch-layout.scss
 const COLUMN_MIN_WIDTH = 1051
@@ -57,12 +58,19 @@ export function useWatchPageLayout({ layoutElement, isPanelShown, isAllowed, mov
   }, { flush: 'post' })
   onBeforeUnmount(() => resizeObserver.disconnect())
 
-  const customized = computed(() => !process.env.IS_CAPACITOR && !isDefaultWatchPageLayout(store.getters.getWatchPageLayout))
+  // A hidden page takes a changed layout once it shows. Its lists would lose
+  // their scroll position otherwise, which can't be read while it is hidden.
+  const isTabPresented = /** @type {import('vue').Ref<boolean> | null} */ (useTabContext().isTabPresented)
+  const savedLayout = shallowRef(store.getters.getWatchPageLayout)
+  watch([() => store.getters.getWatchPageLayout, () => isTabPresented?.value], ([saved, presented]) => {
+    if (presented !== false) savedLayout.value = saved
+  })
+
+  const customized = computed(() => !process.env.IS_CAPACITOR && !isDefaultWatchPageLayout(savedLayout.value))
   const active = computed(() => customized.value && fittingColumns.value > 0 && !store.getters.getTvLayout && isAllowed())
   const layout = computed(() => {
     if (!active.value) return DEFAULT_WATCH_PAGE_LAYOUT
-    const saved = store.getters.getWatchPageLayout
-    return fittingColumns.value > 1 ? saved : mergeWatchPageColumns(saved)
+    return fittingColumns.value > 1 ? savedLayout.value : mergeWatchPageColumns(savedLayout.value)
   })
   const startColumnShown = computed(() => layout.value.start.some(isPanelShown))
   const endColumnShown = computed(() => layout.value.end.some(isPanelShown))

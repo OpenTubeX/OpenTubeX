@@ -16,7 +16,7 @@ test('gives every panel exactly one place, whatever a saved or synced layout hol
   assert.deepEqual(normalizeWatchPageLayout({ start: 'comments', end: null }), DEFAULT_WATCH_PAGE_LAYOUT)
   assert.deepEqual(
     normalizeWatchPageLayout({
-      start: ['comments', 'unknown', 'toString', null],
+      start: ['comments', 'unknown', 'toString', null, ['queue'], { toString: null }],
       below: ['chapters', 'comments', 'chapters'],
       other: ['queue'],
     }),
