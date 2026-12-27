@@ -84,7 +84,7 @@
   }
 
   .headingIconButton :deep(.iconButton) {
-    --icon-button-shape: var(--shape-corner-full);
+    --icon-button-shape: calc(24px * var(--ui-roundness));
 
     inline-size: 100%;
   }

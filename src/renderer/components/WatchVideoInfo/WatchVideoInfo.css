@@ -322,7 +322,7 @@
   block-size: 40px;
   inline-size: 40px;
   border: 0;
-  border-radius: var(--shape-corner-full);
+  border-radius: calc(24px * var(--ui-roundness));
   padding: 0;
   font-size: 20px;
   line-height: 0;

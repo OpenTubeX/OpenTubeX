@@ -243,7 +243,7 @@
   display: grid;
   place-items: center;
   padding: 0;
-  border-radius: 50%;
+  border-radius: var(--settings-header-button-radius, 50%);
   color: var(--tertiary-text-color);
   transition: border-radius var(--motion-fast-spatial);
 }
@@ -265,12 +265,13 @@
    do on a row of their own. */
 @container settings-window (inline-size >= 1100px) {
   .settingsHeaderTools .settingsHeaderButton {
+    --settings-header-button-radius: calc(24px * var(--ui-roundness));
+
     inline-size: auto;
     display: flex;
     align-items: center;
     gap: 8px;
     padding-inline: 12px;
-    border-radius: var(--shape-corner-full);
   }
 
   .settingsHeaderToolLabel {
@@ -999,6 +1000,8 @@
   /* The buttons start at their labeled width. When the row is too narrow,
      they all shrink below it, and each label wraps below its icon. */
   .settingsHeaderTools .settingsHeaderButton {
+    --settings-header-button-radius: calc(24px * var(--ui-roundness));
+
     flex: 1 1 auto;
     min-inline-size: 0;
     inline-size: auto;
@@ -1011,7 +1014,6 @@
     gap: 2px 8px;
     padding-inline: 12px;
     overflow: hidden;
-    border-radius: var(--shape-corner-full);
   }
 
   /* The space kept free for the window controls is empty on this row. */
