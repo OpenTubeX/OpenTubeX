@@ -602,6 +602,7 @@ final class UploadNotifications {
                 .put("live", video.optBoolean("liveNow"))
                 .put("upcoming", video.optBoolean("isUpcoming"))
                 .put("membersOnly", video.optBoolean("isMembersOnly"))
+                .put("author", video.optString("author"))
                 .putOpt("channelIds", video.optJSONArray("channelIds")));
         }
         return result;

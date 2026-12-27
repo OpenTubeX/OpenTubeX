@@ -22,8 +22,9 @@ import { PLATFORM_METADATA } from '../../platforms/routes'
 
 /**
  * @typedef {import('../../platforms/types').PlatformItem} PlatformItem
- * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[], title: string, quietHours?: { start: number, end: number }, forbiddenTitles?: string[] }} PlatformLiveConfiguration
- * `notify` announces the channel's streams, except those whose titles contain one of the `forbiddenTitles`
+ * @typedef {{ enabled: boolean, channels: { id: string, login: string, name: string, notify?: true, blocked?: true, autoplay?: true }[], title: string, quietHours?: { start: number, end: number }, forbiddenTitles?: string[] }} PlatformLiveConfiguration
+ * `notify` announces the channel's streams, except those whose titles contain one of the `forbiddenTitles`.
+ * While the block lists match a channel, `blocked` holds them back, but its streams stay known
  */
 
 const LIVE_PLATFORMS = PLATFORM_METADATA.filter(platform => platform.liveNotifications).map(platform => platform.id)
@@ -54,9 +55,8 @@ function getLiveConfiguration(platform) {
           id,
           login: parsed.login,
           name,
-          ...(getPlatformChannelNotifications(channel).includes('live') && !isBlockedFromNotifications({ author: name, authorId: getHiddenPlatformChannelName(channel) })
-            ? { notify: /** @type {const} */ (true) }
-            : {}),
+          ...(getPlatformChannelNotifications(channel).includes('live') ? { notify: /** @type {const} */ (true) } : {}),
+          ...(isBlockedFromNotifications({ author: name, authorId: getHiddenPlatformChannelName(channel) }) ? { blocked: /** @type {const} */ (true) } : {}),
           ...(autoplayed.has(id) ? { autoplay: /** @type {const} */ (true) } : {})
         }]
       : []
@@ -80,7 +80,7 @@ function getLiveConfiguration(platform) {
  * @param {PlatformItem} stream
  */
 async function announceStream(platform, configuration, stream) {
-  const channel = configuration.channels.find(({ id, notify }) => id === stream.channelId && notify)
+  const channel = configuration.channels.find(({ id, notify, blocked }) => id === stream.channelId && notify && !blocked)
   const target = channel ? getLiveNotificationTarget(platform, channel.login, stream.id) : null
   if (!target) return
   const notification = {
@@ -96,7 +96,7 @@ async function announceStream(platform, configuration, stream) {
     // The user can mute the channel or block the title while the mobile apps sync or check the permission
     isWanted: () => {
       const current = getLiveConfiguration(platform)
-      return current.enabled && current.channels.some(({ id, notify }) => id === stream.channelId && notify) &&
+      return current.enabled && current.channels.some(({ id, notify, blocked }) => id === stream.channelId && notify && !blocked) &&
         !containsForbiddenText([stream.title], current.forbiddenTitles ?? [])
     }
   })

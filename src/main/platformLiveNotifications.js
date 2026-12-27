@@ -23,12 +23,13 @@ const CHANNEL_CHECKS = {
 /**
  * @typedef {{
  *   enabled: boolean,
- *   channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[],
+ *   channels: { id: string, login: string, name: string, notify?: true, blocked?: true, autoplay?: true }[],
  *   title: string,
  *   quietHours?: { start: number, end: number },
  *   forbiddenTitles?: string[]
  * }} PlatformLiveConfiguration what to check on one platform. `enabled` turns
- *   the notifications on, `notify` announces the channel's streams, `autoplay`
+ *   the notifications on, `notify` announces the channel's streams, `blocked`
+ *   holds them back but keeps them known, `autoplay`
  *   plays them, which only Twitch has, see twitchLiveAutoplay.js,
  *   `quietHours` silences the notifications, in minutes of the day, and streams
  *   whose titles contain one of the `forbiddenTitles` aren't announced
@@ -49,6 +50,7 @@ export function normalizeLiveConfiguration(platform, value) {
               login: channel.login.toLowerCase(),
               name: typeof channel.name === 'string' && channel.name ? channel.name.slice(0, 100) : channel.login,
               ...(channel.notify === true ? { notify: /** @type {const} */ (true) } : {}),
+              ...(channel.blocked === true ? { blocked: /** @type {const} */ (true) } : {}),
               ...(channel.autoplay === true ? { autoplay: /** @type {const} */ (true) } : {})
             }]
           : []
@@ -185,7 +187,7 @@ export function createPlatformLiveNotifier({
         // Nothing is announced once notifications are off, nor for channels unfollowed meanwhile
         const current = configuration
         if (!current.enabled) return
-        const channel = current.channels.find(({ id, notify }) => id === stream.channelId && notify)
+        const channel = current.channels.find(({ id, notify, blocked }) => id === stream.channelId && notify && !blocked)
         const target = channel && getLiveNotificationTarget(platform, channel.login, stream.id)
         if (!target || containsForbiddenText([stream.title], current.forbiddenTitles ?? [])) continue
         try {

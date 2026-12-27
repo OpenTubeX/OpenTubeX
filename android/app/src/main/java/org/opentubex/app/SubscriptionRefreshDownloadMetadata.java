@@ -106,6 +106,7 @@ final class SubscriptionRefreshDownloadMetadata {
                     videos.put(new JSONObject()
                         .put("videoId", videoId)
                         .put("title", title)
+                        .put("author", text(entry, "name"))
                         .put("published", Instant.parse(text(entry, "published")).getEpochSecond())
                         .put("lowViews", lowViews));
                 } catch (java.time.format.DateTimeParseException invalidDate) {
@@ -207,6 +208,7 @@ final class SubscriptionRefreshDownloadMetadata {
             }
         }
         if (textRows < 2) statsTexts = partTexts;
+        else video.put("author", String.join(" ", partTexts.subList(0, partTexts.size() - statsTexts.size())));
         // Without a full match, accept the time unit alone, as YouTube's wording can differ from Intl's
         for (boolean loose : new boolean[] { false, true }) {
             for (String text : loose ? statsTexts : partTexts) {
@@ -314,6 +316,7 @@ final class SubscriptionRefreshDownloadMetadata {
                 JSONObject parsed = new JSONObject()
                     .put("videoId", video.optString("videoId"))
                     .put("title", label(video.optJSONObject("title")))
+                    .put("author", label(video.optJSONObject("shortBylineText")))
                     .put("published", published(label(video.optJSONObject("publishedTimeText")), now))
                     .put("lengthSeconds", duration(label(video.optJSONObject("lengthText"))))
                     .put("isUpcoming", video.optJSONObject("upcomingEventData") != null)
