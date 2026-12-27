@@ -565,7 +565,7 @@
           setting="showVolumeBoostToggle"
           :title="t('Video.Player.Volume Boost.Volume Boost')"
           :description="t('Settings.Player Settings.Player Controls.Volume Boost Description')"
-          :icon="['fas', 'volume-high']"
+          :icon="['fas', 'volume-boost']"
         />
         <FtSettingSwitchRow
           v-if="!IS_IOS"

@@ -318,7 +318,7 @@ const OWN_ELEMENTS = [
         ? t('Video.Player.Volume Boost.Off')
         : `${Math.round(boost * 100)}%`,
       getLabel: () => t('Video.Player.Volume Boost.Volume Boost'),
-      mappedIcon: 'volume-high',
+      mappedIcon: 'volume-boost',
       className: 'volume-boost',
     }, rootElement, controls),
   },

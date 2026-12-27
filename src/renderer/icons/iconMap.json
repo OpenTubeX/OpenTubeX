@@ -851,6 +851,10 @@
     "ri": "video-off-line",
     "material": "videocam-off-outline"
   },
+  "volume-boost": {
+    "ri": "volume-boost-line",
+    "material": "volume-boost-rounded"
+  },
   "volume-high": {
     "ri": "volume-up-line",
     "material": "volume-up-rounded"
