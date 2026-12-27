@@ -149,6 +149,11 @@
   overscroll-behavior: contain;
 }
 
+.transcriptSegments > :deep(.os-scrollbar-vertical) {
+  /* The card's bottom padding, see overlayScrollbars.css. */
+  --panel-list-end-space: calc(16px * var(--ui-density));
+}
+
 .transcriptCard:not(.transcriptCardFullscreen) .transcriptSegments {
   margin-inline-end: calc(-1 * var(--card-padding-inline));
   padding-inline-end: max(var(--card-padding-inline), var(--scrollbar-track-width));

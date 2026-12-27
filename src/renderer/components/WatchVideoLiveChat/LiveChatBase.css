@@ -111,6 +111,11 @@
   mask-composite: add;
 }
 
+.liveChatComments > :deep(.os-scrollbar-vertical) {
+  /* The card's bottom padding, see overlayScrollbars.css. */
+  --panel-list-end-space: calc(16px * var(--ui-density));
+}
+
 .liveChatComments:dir(rtl) {
   mask-position: 100% 0, 0 0;
 }
