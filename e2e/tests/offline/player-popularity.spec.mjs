@@ -1,5 +1,6 @@
 import { test, expect, goToSettingsSection, setPlayerFullscreen } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
+import { sendTouch } from '../../helpers/touch.mjs'
 import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
 
 test.use({
@@ -89,6 +90,19 @@ test('popularity aligns with the seek bar and follows seeking', async ({ app, pa
   expect(preview).not.toBeNull()
   expect(graphBounds).not.toBeNull()
   expect(preview.y + preview.height).toBeLessThanOrEqual(graphBounds.y)
+
+  // A touch drag seeks without hovering the bar.
+  await player.locator('.shaka-play-button').hover()
+  await expect(graph).toBeHidden()
+  const session = await page.context().newCDPSession(page)
+  const touchY = seekBounds.y + seekBounds.height / 2
+  await sendTouch(session, 'touchStart', { x: seekBounds.x + seekBounds.width * 0.3, y: touchY })
+  await sendTouch(session, 'touchMove', { x: seekBounds.x + seekBounds.width * 0.4, y: touchY })
+  await expect(graph).toBeVisible()
+  expect(await bar.evaluate(element => element.matches(':hover'))).toBe(false)
+  await sendTouch(session, 'touchEnd')
+  await expect(graph).toBeHidden()
+  await session.detach()
 
   // Replacing metadata must remove the old graph, including after a UI rebuild.
   await watch.evaluate(component => { component.proxy.videoPopularity = [] })

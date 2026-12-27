@@ -112,8 +112,10 @@
   z-index: 0;
 }
 
-/* Touch drags never hover, and the filmstrip spans the pill's corner. */
-.ftVideoPlayer[data-seek-filmstrip-active] .fullscreenActions {
+/* The filmstrip spans the pill's corner. The mobile apps keep the pill above
+   the controls, where it would cover the popularity graph too. */
+.ftVideoPlayer[data-seek-filmstrip-active] .fullscreenActions,
+:global(.appMobilePlayer .ftVideoPlayer[data-seek-previewing] .fullscreenActions) {
   visibility: hidden;
 }
 

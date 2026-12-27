@@ -87,6 +87,13 @@ async function fixture() {
       util: { FakeEvent: class { constructor(type, init) { Object.assign(this, { type }, init) } } },
     },
   })
+  const playerAttributes = new Set()
+  const player = {
+    matches: selector => selector === ':hover' && controls.hovered,
+    hasAttribute: name => playerAttributes.has(name),
+    setAttribute: name => playerAttributes.add(name),
+    removeAttribute: name => playerAttributes.delete(name),
+  }
   const controls = {
     video: { currentTime: 15, paused: false },
     listeners: new Map(),
@@ -102,7 +109,7 @@ async function fixture() {
     showUI() { this.shown++; this.seekingWhenShown = this.seeking },
     hideUI() { this.hidden++ },
     getConfig() { return this.config },
-    getVideoContainer() { return { matches: selector => selector === ':hover' && controls.hovered } },
+    getVideoContainer: () => player,
     barAttached: true,
     getControlsContainer() { return { contains: element => element === bar.bar && controls.barAttached } },
     dispatchEvent(event) { this.events.push(event) },
@@ -191,7 +198,9 @@ test('with the filmstrip turned off, drags and swipes keep the single thumbnail'
   preview(20, true)
   assert.equal(bar.bar.events.at(-1).type, 'pointermove', 'Swipes still show the seek bar time and thumbnail')
   assert.equal(bar.filmstrip.time, null)
+  assert.equal(controls.getVideoContainer().hasAttribute('data-seek-previewing'), true, 'Swipes show the popularity graph')
   preview(null, true)
+  assert.equal(controls.getVideoContainer().hasAttribute('data-seek-previewing'), false)
   assert.equal(controls.timePreview.style.visibility, 'hidden', 'The thumbnail hides when the swipe ends')
 })
 
@@ -235,6 +244,7 @@ test('a mouse drag from anywhere on the track shows the filmstrip and keeps the 
   press()
   drag(29)
   bar.release()
+  assert.equal(controls.getVideoContainer().hasAttribute('data-seek-previewing'), false, 'The mark does not outlive the bar')
   assert.equal(bar.changeEnds, ended + 1, 'Ending the drag would use the stopped timers')
   assert.equal(controls.config.showUIAlways, false)
   assert.deepEqual([controls.shown, controls.hidden], [1, 2])
