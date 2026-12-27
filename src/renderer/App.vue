@@ -943,11 +943,11 @@ function cancelIdleStartupWork() {
 const { startManagedExternalSoftware } = useManagedExternalSoftware({ store, t, showProgressStartToast })
 
 if (isElectron) {
-  watch(showTutorial, async (blocked) => {
+  watch(() => showTutorial.value || newGroupTabIds.value !== null, async (blocked) => {
     try {
       await window.ftElectron.tabs.setShortcutsBlocked(blocked)
     } catch (error) {
-      console.error('Failed to update tab shortcuts for the tutorial', error)
+      console.error('Failed to update tab shortcuts for the tutorial or the new group prompt', error)
     }
   })
 }
@@ -1744,7 +1744,7 @@ function handleKeyboardShortcuts(event) {
     return
   }
 
-  if (commandPaletteOpen.value || tabOrganizerOpen.value) return
+  if (commandPaletteOpen.value || tabOrganizerOpen.value || newGroupTabIds.value !== null) return
 
   if (matchesKeyboardShortcut(event, shortcuts.REFRESH_SUBSCRIPTIONS) &&
     !isAnyPromptOpen.value && !isTypingTarget(event.target)) {

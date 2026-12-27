@@ -134,7 +134,7 @@
 /* The outline runs above the group line, as the icon's chip leaves no room to
    move it inside. */
 .tabGroupHeader:focus-visible {
-  z-index: 1;
+  isolation: isolate;
   outline: 2px solid var(--accent-color, var(--primary-text-color));
   outline-offset: -2px;
 }
