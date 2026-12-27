@@ -4,7 +4,7 @@ import { capacitorHttpFetch } from './api/capacitor-http'
 import { hasSavedAndroidThumbnail, saveAndroidThumbnail } from './androidStorage'
 import { folders } from '../platform/folders'
 import { getAutomaticThumbnailRule, matchesAutomaticThumbnailRule } from './automaticDownloadRules'
-import { getExternalMediaFileNameId, isExternalMediaHistoryId } from './externalMediaHistory'
+import { getExternalMediaFileNameId, getExternalMediaHistoryId, isExternalMediaHistoryId } from './externalMediaHistory'
 import { showToast, showToastOnAllTabs, writeFileWithPicker } from './utils'
 import {
   DEFAULT_THUMBNAIL_FILENAME_PATTERN,
@@ -128,10 +128,12 @@ async function hasSavedThumbnail(videoId) {
  */
 async function saveThumbnail(video, shownThumbnail, automatic) {
   const external = isExternalMediaHistoryId(video.videoId)
+  const fileNameId = external ? getExternalMediaFileNameId(video.videoId) : video.videoId
   const fileName = parseThumbnailFileName(store.getters.getThumbnailFilenamePattern || DEFAULT_THUMBNAIL_FILENAME_PATTERN, {
     date: getThumbnailFileDate(video.published),
-    videoId: external ? getExternalMediaFileNameId(video.videoId) : video.videoId,
-    title: video.title,
+    videoId: fileNameId,
+    // Untitled feed items have their address as the title, whose query can hold access tokens.
+    title: external && getExternalMediaHistoryId(video.title) === video.videoId ? fileNameId : video.title,
     channelName: video.channelName
   }, i18n.global.t)
 
