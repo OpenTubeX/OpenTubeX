@@ -86,7 +86,7 @@ export function useVideoPointerGestures({
     if (videoZoomGestures.moveVideoZoomPinch(event)) return
     if (gestures.moveMobileFullscreenGesture(event)) return
     endVideoZoomPanDuringHold(event)
-    if (videoZoomGestures.moveVideoZoomPan(event)) {
+    if (videoZoomGestures.moveVideoZoomPan(event) && event.pointerId === temporaryPlaybackRatePointerId) {
       playbackSpeed.finishTemporaryPlaybackRateHold(TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE)
     }
   }
@@ -96,7 +96,10 @@ export function useVideoPointerGestures({
    * @param {PointerEvent} event
    */
   function endVideoZoomPanDuringHold(event) {
-    if (playbackSpeed.isTemporaryPlaybackRateSourceActive(TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE)) {
+    if (
+      event.pointerId === temporaryPlaybackRatePointerId &&
+      playbackSpeed.isTemporaryPlaybackRateSourceActive(TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE)
+    ) {
       videoZoomGestures.endVideoZoomPan(event)
     }
   }
