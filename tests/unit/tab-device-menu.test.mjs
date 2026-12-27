@@ -4,12 +4,12 @@ import test from 'node:test'
 import { loadModule } from '../helpers/load-module.mjs'
 import { loadWatch } from '../helpers/watch.mjs'
 
-async function setup({ enabled = true, live = true, devices = [{ id: 'laptop', name: 'Laptop', platform: 'linux' }], error = null, errorVideoId = null, timestamps = {}, history = {}, progressSaving = 'auto' } = {}) {
+async function setup({ enabled = true, live = true, devices = [{ id: 'laptop', name: 'Laptop', platform: 'linux' }], error = null, errorVideoId = null, timestamps = {}, history = {}, progressSaving = 'auto', routeQueries = {}, downloads = {} } = {}) {
   const calls = []
   const toasts = []
   const { getTabDeviceMenuItem } = await loadModule('src/renderer/helpers/tab-device-menu.js', {
     store: {
-      getters: { getSyncServerEnabled: enabled, getSyncServerLiveSupported: live, getSyncServerDevices: devices, getWatchTimestamp: id => timestamps[id] ?? null, getRememberHistory: true, getWatchedProgressSavingMode: progressSaving, getHistoryCacheById: history },
+      getters: { getSyncServerEnabled: enabled, getSyncServerLiveSupported: live, getSyncServerDevices: devices, getWatchTimestamp: id => timestamps[id] ?? null, getRememberHistory: true, getWatchedProgressSavingMode: progressSaving, getHistoryCacheById: history, getTabById: id => routeQueries[id] ? { route: { query: routeQueries[id] } } : null, getYtDlpDownloads: downloads },
       async dispatch(action, request) {
         if (action === 'ensureHistoryEntries') return true
         calls.push({ action, ...request })
@@ -67,6 +67,16 @@ test('device handoff reads each tab playback position when sending, independentl
   timestamps.first = 125.75
   await item.submenu[0].run()
   assert.deepEqual(calls.map(call => call.position), [125.75, 0])
+})
+
+test('a downloaded section is sent at its position in the whole video', async () => {
+  const { menu, calls } = await setup({
+    timestamps: { section: 1.5, whole: 1.5 },
+    routeQueries: { section: { downloadId: '7' }, whole: {} },
+    downloads: { 7: { retryPayload: { startTime: '10:00' } } },
+  })
+  await menu([{ ...video, id: 'section' }, { ...video, id: 'whole' }]).submenu[0].run()
+  assert.deepEqual(calls.map(call => call.position), [601.5, 1.5])
 })
 
 test('videos without a playing tab continue where the history left them', async () => {

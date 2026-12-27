@@ -287,7 +287,8 @@ export function takeTimestamp(url) {
  * @returns {string}
  */
 export function appendTimestamp(url, timestamp) {
-  const { name, fragment: inFragment, format } = getKnownTimestampFormat(url) ?? DEFAULT_TIMESTAMP_FORMAT
+  const knownFormat = getKnownTimestampFormat(url)
+  const { name, fragment: inFragment, format } = knownFormat ?? DEFAULT_TIMESTAMP_FORMAT
   const value = format ? format(timestamp) : String(timestamp)
   const fragmentStart = url.indexOf('#')
   const baseUrl = fragmentStart === -1 ? url : url.slice(0, fragmentStart)
@@ -296,5 +297,7 @@ export function appendTimestamp(url, timestamp) {
   const queryStart = baseUrl.indexOf('?')
   const path = queryStart === -1 ? baseUrl : baseUrl.slice(0, queryStart)
   const query = queryStart === -1 ? '' : baseUrl.slice(queryStart + 1)
+  // On a site whose format isn't known, a parameter that names no time can be what finds the video
+  if (knownFormat === null && query.split('&').some(part => part.startsWith(`${name}=`) && parseTimestamp(part.slice(name.length + 1)) === null)) return url
   return `${path}?${withParameter(query, name, value)}${fragmentStart === -1 ? '' : `#${fragment}`}`
 }

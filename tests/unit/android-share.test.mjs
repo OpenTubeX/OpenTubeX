@@ -36,6 +36,7 @@ test('links of other sites open at the moment they name, which leaves the link',
   assert.equal(takeTimestamp('https://www.twitch.tv/videos/123'), null)
   // Elsewhere the parameter can mean something else
   assert.equal(takeTimestamp('https://media.example/watch?id=123&t=42'), null)
+  assert.equal(appendTimestamp('https://media.example/watch?t=access-token', 42), 'https://media.example/watch?t=access-token')
   assert.equal(takeTimestamp('https://rumble.com/v1-title.html?start=soon'), null)
 })
 
