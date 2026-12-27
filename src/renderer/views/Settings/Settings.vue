@@ -744,11 +744,13 @@ provide(settingsSearchNavigationKey, {
   async open({ section, match }) {
     const target = await openSearchResult(section, match)
     const focusable = 'button, input, select, textarea, [tabindex]'
-    // Prefer the form field over label-row buttons, such as tooltip triggers
-    // that open their tooltip on focus.
-    const control = target?.matches(focusable)
-      ? target
-      : target?.querySelector('input, [role="combobox"], textarea') ?? target?.querySelector(focusable)
+    // A checkbox's label is beside its input. Prefer the form field over
+    // label-row buttons, such as tooltip triggers that open their tooltip on
+    // focus.
+    const findControl = element => element.matches(focusable)
+      ? element
+      : element.control ?? element.querySelector('input, [role="combobox"], textarea') ?? element.querySelector(focusable)
+    const control = target && (findControl(target) ?? findControl(getSearchHighlightTarget(target)))
     settingsWindowRef.value?.focus({ preventScroll: true })
     control?.focus({ preventScroll: true })
   }
@@ -1560,27 +1562,27 @@ async function openSearchResult(sectionType, match) {
   }
   if (!target) return
 
-  target = getSearchHighlightTarget(target)
-  if (target.offsetHeight > content.clientHeight) {
+  const highlighted = getSearchHighlightTarget(target)
+  if (highlighted.offsetHeight > content.clientHeight) {
     // Too long to center, so it starts at its title.
-    const title = target.previousElementSibling?.matches('.groupTitle') ? target.previousElementSibling : target
+    const title = highlighted.previousElementSibling?.matches('.groupTitle') ? highlighted.previousElementSibling : highlighted
     title.scrollIntoView({ block: 'start', behavior: 'smooth' })
   } else {
-    target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    highlighted.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }
   // Clear the previous result's highlight, and restart the animation if the
   // same result is selected repeatedly.
   if (searchHighlightTimer !== null) clearTimeout(searchHighlightTimer)
   searchHighlightTarget?.classList.remove('settingsSearchTarget')
-  target.classList.remove('settingsSearchTarget')
-  searchHighlightTarget = target
+  highlighted.classList.remove('settingsSearchTarget')
+  searchHighlightTarget = highlighted
   await new Promise(resolve => requestAnimationFrame(resolve))
   // A newer search took over during the frame.
-  if (searchHighlightTarget !== target) return target
-  target.classList.add('settingsSearchTarget')
+  if (searchHighlightTarget !== highlighted) return target
+  highlighted.classList.add('settingsSearchTarget')
   if (searchHighlightTimer !== null) clearTimeout(searchHighlightTimer)
   searchHighlightTimer = setTimeout(() => {
-    target.classList.remove('settingsSearchTarget')
+    highlighted.classList.remove('settingsSearchTarget')
     searchHighlightTimer = null
     searchHighlightTarget = null
   }, 2200)
