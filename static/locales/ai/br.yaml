@@ -362,6 +362,8 @@ Most Popular Load Error: "N'eus ket bet gallet kargañ ar gwazh «Ar muiañ a ve
 Feed:
   Cancel Refresh: "Nullañ an adkargañ"
   Next Auto Refresh: "Adkargañ emgefreek da-heul: {date}"
+  Not Updated Yet: 'N''eo ket bet hizivaet c''hoazh'
+  Refreshing: O freskaat…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Hep strollad"

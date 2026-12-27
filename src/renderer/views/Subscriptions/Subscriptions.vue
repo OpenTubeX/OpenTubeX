@@ -117,10 +117,14 @@
               :to="titleActionsRef"
               :disabled="!actionsBesideTitle"
             >
-              <div class="headerActions">
+              <!-- Hidden instead of removed, as the refresh widget also handles pull to refresh -->
+              <div
+                v-show="showHeaderActions"
+                class="headerActions"
+              >
                 <!-- The refresh status takes the row of the actions on phones -->
                 <Teleport
-                  v-if="currentTab === 'new' || currentTab === 'feeds' || currentTab === 'platforms'"
+                  v-if="followsAnything && (currentTab === 'new' || currentTab === 'feeds' || currentTab === 'platforms')"
                   :to="titleControlsRef"
                   :disabled="!viewControlsBesideTitle"
                 >
@@ -214,12 +218,15 @@
                     </FtButton>
                   </Transition>
                 </Teleport>
+                <!-- Phones keep its row, so that switching feeds doesn't move the tabs -->
                 <FtRefreshWidget
+                  v-show="showRefreshWidget"
                   class="headerRefreshWidget subscriptionsHeaderRefreshWidget"
                   :disable-refresh="refreshDisabled"
                   :last-refresh-timestamp="currentTabPanel.lastRefreshTimestamp"
+                  :empty-status="emptyRefreshStatus"
                   :next-auto-refresh-timestamp="currentTabPanel.nextAutoRefreshTimestamp"
-                  :next-auto-refresh-at="currentAutoRefresh.timestamp"
+                  :next-auto-refresh-at="showRefreshWidget ? currentAutoRefresh.timestamp : 0"
                   :auto-refresh-interval="currentAutoRefresh.interval"
                   :title="currentTabPanel.refreshTitle"
                   :refresh-in-progress="currentTabRefreshInProgress"
@@ -659,6 +666,13 @@ const showNewSubscriptionFeed = computed(() => {
 const enableRssFeeds = computed(() => supportsYtDlp && store.getters.getEnableRssFeeds)
 const followedRssFeeds = computed(() => store.getters.getFollowedRssFeeds)
 const followedChannels = computed(() => getFollowedChannels())
+/**
+ * Whether any feed has something to refresh, sort or filter. Until then, the
+ * header leaves out the actions of every feed. After that, feeds that are
+ * still empty keep them, so that switching feeds doesn't move the tabs.
+ */
+const followsAnything = computed(() => store.getters.getActiveProfile.subscriptions.length > 0 ||
+  (enableRssFeeds.value && followedRssFeeds.value.length > 0) || followedChannels.value.length > 0)
 
 const newFeedSortBy = computed(() => {
   const value = store.getters.getNewSubscriptionFeedSortBy
@@ -1518,13 +1532,30 @@ function refreshCurrentTab() {
   currentTabPanel.value?.refresh()
 }
 
+/** Whether the current tab shows any channels or feeds that can refresh */
+const currentTabHasSources = computed(() => {
+  if (currentPlatformsView.value) return followedChannels.value.length > 0
+  if (currentTab.value === 'feeds' || currentNewFeedRssTab.value) return followedRssFeeds.value.length > 0
+  return activeSubscriptionList.value.length > 0 || newFeedRefreshesRssFeeds.value || newFeedRefreshesPlatforms.value
+})
+
+// A running refresh stays cancelable after switching to an empty group or unfollowing everything
+const showRefreshWidget = computed(() => currentTabHasSources.value || currentTabRefreshInProgress.value)
+const showHeaderActions = computed(() => followsAnything.value || currentTabRefreshInProgress.value)
+
 const refreshDisabled = computed(() => {
   const panel = currentTabPanel.value
-  if (panel === null) return true
-  if (currentPlatformsView.value) return panel.isLoading || followedChannels.value.length === 0
-  if (currentTab.value === 'feeds' || currentNewFeedRssTab.value) return panel.isLoading || followedRssFeeds.value.length === 0
-  return subscriptionFeedRefreshInProgress.value || panel.isLoading ||
-    (activeSubscriptionList.value.length === 0 && !newFeedRefreshesRssFeeds.value && !newFeedRefreshesPlatforms.value)
+  if (panel === null || panel.isLoading || !currentTabHasSources.value) return true
+  if (currentPlatformsView.value || currentTab.value === 'feeds' || currentNewFeedRssTab.value) return false
+  return subscriptionFeedRefreshInProgress.value
+})
+
+/** What the header shows until the current tab was updated once. The New feed has its controls there. */
+const emptyRefreshStatus = computed(() => {
+  if (currentTab.value === 'new') return ''
+  if (currentTabRefreshing.value) return t('Feed.Refreshing')
+  // Whether it was updated before is only known once its cache loaded
+  return currentTabPanel.value?.isLoading === false ? t('Feed.Not Updated Yet') : ''
 })
 
 // Refresh requests from outside the page, such as the launcher shortcut, wait
@@ -1622,7 +1653,7 @@ watch([headerFitsOneRow, markAllSeenBesideTitle], ([fitsOneRow, besideTitle]) =>
  * tabs, so the feed tabs sit right above the groups and stay the first row that
  * comes back mid-feed: beside the title in landscape, and on a line of their own
  * below it otherwise. That line is there for every feed, at the same height, so
- * switching feeds doesn't move the tabs.
+ * switching feeds doesn't move the tabs, unless nothing is followed yet.
  * @type {import('vue').Ref<boolean>}
  */
 const actionsBesideTitle = ref(false)
@@ -1763,7 +1794,7 @@ function updateActionsBesideTitle(row) {
   const title = row.querySelector('.pageTitle')
   const actions = row.querySelector('.headerActions')
 
-  if (headerFitsOneRow.value || title === null || actions === null) {
+  if (headerFitsOneRow.value || title === null || actions === null || !showHeaderActions.value) {
     actionsBesideTitle.value = false
     return
   }
@@ -2106,7 +2137,11 @@ watch(() => [...pageTabs.value, ...visibleNewFeedTabs.value, ...platformFeedTabs
 
 // A shortened status keeps the row's size when its text changes, which would
 // leave it shortened once the whole text fits again
-watch(() => [currentTabPanel.value?.lastRefreshTimestamp, currentTabPanel.value?.nextAutoRefreshTimestamp], () => {
+watch(() => [
+  currentTabPanel.value?.lastRefreshTimestamp,
+  currentTabPanel.value?.nextAutoRefreshTimestamp,
+  emptyRefreshStatus.value
+], () => {
   nextTick(fitHeaderActions)
 })
 
@@ -2148,6 +2183,8 @@ watch([
   markAllSeenBesideTitle,
   actionsBesideTitle,
   viewControlsBesideTitle,
+  followsAnything,
+  showHeaderActions,
   newFeedView,
   visibleNewFeedTabs,
   currentNewFeedRssTab,

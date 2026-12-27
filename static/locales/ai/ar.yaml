@@ -310,6 +310,8 @@ Most Popular Load Error: "تعذّر تحميل الموجز الأكثر شهر
 Feed:
   Cancel Refresh: إلغاء التحديث
   Next Auto Refresh: 'التحديث التلقائي التالي: {date}'
+  Not Updated Yet: لم يُحدَّث بعد
+  Refreshing: جارٍ التحديث…
 User Playlists:
   Playlist Groups:
     Ungrouped: "بلا مجموعة"

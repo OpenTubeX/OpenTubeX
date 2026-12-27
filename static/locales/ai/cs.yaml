@@ -362,6 +362,8 @@ Most Popular Load Error: "Kanál Nejoblíbenější se nepodařilo načíst."
 Feed:
   Cancel Refresh: Zrušit obnovení
   Next Auto Refresh: 'Další automatické obnovení: {date}'
+  Not Updated Yet: Zatím neaktualizováno
+  Refreshing: Obnovování…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Bez skupiny"

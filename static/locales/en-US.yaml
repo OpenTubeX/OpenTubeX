@@ -612,6 +612,8 @@ Feed:
   Feed Last Updated: '{feedName} feed last updated: {date}'
   Next Auto Refresh: 'Next auto refresh: {date}'
   Refresh Feed: Refresh {subscriptionName}
+  Not Updated Yet: Not updated yet
+  Refreshing: Refreshing…
 Playlists: Playlists
 User Playlists:
   Refresh Saved Playlists: Refresh saved playlists

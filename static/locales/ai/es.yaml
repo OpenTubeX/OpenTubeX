@@ -303,6 +303,8 @@ Most Popular Load Error: "No se pudo cargar la fuente «Más populares»."
 Feed:
   Cancel Refresh: Cancelar actualización
   Next Auto Refresh: 'Próxima actualización automática: {date}'
+  Not Updated Yet: Aún sin actualizar
+  Refreshing: Actualizando…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Sin grupo"

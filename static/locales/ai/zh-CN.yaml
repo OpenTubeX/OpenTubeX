@@ -362,6 +362,8 @@ Most Popular Load Error: "无法加载“最受欢迎”订阅源。"
 Feed:
   Cancel Refresh: 取消刷新
   Next Auto Refresh: '下次自动刷新：{date}'
+  Not Updated Yet: 尚未更新
+  Refreshing: 正在刷新…
 User Playlists:
   Playlist Groups:
     Ungrouped: "未分组"

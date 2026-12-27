@@ -362,6 +362,8 @@ Most Popular Load Error: "Не вдалося завантажити стріч�
 Feed:
   Cancel Refresh: Скасувати оновлення
   Next Auto Refresh: 'Наступне автоматичне оновлення: {date}'
+  Not Updated Yet: Ще не оновлювалося
+  Refreshing: Оновлення…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Без групи"

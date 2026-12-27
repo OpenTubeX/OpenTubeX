@@ -470,6 +470,8 @@ Most Popular Load Error: "مقبول ترین فیڈ لوڈ نہیں ہو سکی
 Feed:
   Cancel Refresh: ریفریش منسوخ کریں
   Next Auto Refresh: 'اگلی خودکار ریفریش: {date}'
+  Not Updated Yet: ابھی تک اپ ڈیٹ نہیں ہوا
+  Refreshing: ریفریش ہو رہا ہے…
 User Playlists:
   Playlist Groups:
     Ungrouped: "بغیر گروپ"

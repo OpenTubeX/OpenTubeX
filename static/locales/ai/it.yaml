@@ -362,6 +362,8 @@ Most Popular Load Error: "Impossibile caricare il feed Più popolari."
 Feed:
   Cancel Refresh: Annulla aggiornamento
   Next Auto Refresh: 'Prossimo aggiornamento automatico: {date}'
+  Not Updated Yet: Non ancora aggiornato
+  Refreshing: Aggiornamento…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Senza gruppo"

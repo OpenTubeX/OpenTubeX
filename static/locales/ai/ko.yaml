@@ -382,6 +382,8 @@ Most Popular Load Error: "인기 콘텐츠 피드를 불러올 수 없습니다.
 Feed:
   Cancel Refresh: 새로 고침 취소
   Next Auto Refresh: '다음 자동 새로 고침: {date}'
+  Not Updated Yet: 아직 업데이트되지 않음
+  Refreshing: 새로 고치는 중…
 User Playlists:
   Playlist Groups:
     Ungrouped: "그룹 없음"

@@ -319,6 +319,8 @@ Most Popular Load Error: "Не удалось загрузить ленту «С
 Feed:
   Cancel Refresh: Отменить обновление
   Next Auto Refresh: 'Следующее автоматическое обновление: {date}'
+  Not Updated Yet: Ещё не обновлялось
+  Refreshing: Обновление…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Без группы"

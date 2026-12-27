@@ -362,6 +362,8 @@ Most Popular Load Error: "Δεν ήταν δυνατή η φόρτωση της 
 Feed:
   Cancel Refresh: Ακύρωση ανανέωσης
   Next Auto Refresh: 'Επόμενη αυτόματη ανανέωση: {date}'
+  Not Updated Yet: Δεν έχει ενημερωθεί ακόμα
+  Refreshing: Ανανέωση…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Χωρίς ομάδα"

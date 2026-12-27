@@ -19,14 +19,7 @@
   margin-block-start: 16px;
 }
 
-/* Playlist tiles need no reserved space for video metadata. getPlaylistGridRows
-   in UserPlaylists.vue sizes the rows the list mounts up front instead. */
-.playlistList :deep(.grid) {
-  min-block-size: 0;
-}
-
 .playlistList :deep(.ft-list-item.grid) {
-  min-block-size: 0;
   padding-block: 6px;
 }
 

@@ -362,6 +362,8 @@ Most Popular Load Error: "Không thể tải bảng tin Phổ biến nhất."
 Feed:
   Cancel Refresh: Hủy làm mới
   Next Auto Refresh: 'Lần tự động làm mới tiếp theo: {date}'
+  Not Updated Yet: Chưa cập nhật
+  Refreshing: Đang làm mới…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Chưa phân nhóm"

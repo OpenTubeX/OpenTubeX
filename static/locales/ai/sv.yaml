@@ -362,6 +362,8 @@ Most Popular Load Error: "Flödet Populärast kunde inte läsas in."
 Feed:
   Cancel Refresh: Avbryt uppdatering
   Next Auto Refresh: 'Nästa automatiska uppdatering: {date}'
+  Not Updated Yet: Inte uppdaterat än
+  Refreshing: Uppdaterar…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Utan grupp"

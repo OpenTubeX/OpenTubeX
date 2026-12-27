@@ -366,6 +366,8 @@ Most Popular Load Error: "Извор „Најпопуларније“ није
 Feed:
   Cancel Refresh: Откажи освежавање
   Next Auto Refresh: 'Следеће аутоматско освежавање: {date}'
+  Not Updated Yet: Још није ажурирано
+  Refreshing: Освежавање…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Без групе"

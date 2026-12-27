@@ -385,6 +385,8 @@ Most Popular Load Error: "خوراک Most Popular بارگیری نشد."
 Feed:
   Cancel Refresh: لغو تازه‌سازی
   Next Auto Refresh: 'تازه‌سازی خودکار بعدی: {date}'
+  Not Updated Yet: هنوز به‌روزرسانی نشده
+  Refreshing: در حال تازه‌سازی…
 User Playlists:
   Playlist Groups:
     Ungrouped: "بدون گروه"

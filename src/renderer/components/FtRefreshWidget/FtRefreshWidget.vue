@@ -1,10 +1,12 @@
 <template>
   <div class="floatingRefreshSection">
     <p
-      v-if="lastRefreshTimestamp"
+      v-if="lastRefreshTimestamp || emptyStatus"
       class="lastRefreshTimestamp"
     >
-      {{ t('Feed.Feed Last Updated', { feedName: title, date: lastRefreshTimestamp }) }}
+      {{ lastRefreshTimestamp
+        ? t('Feed.Feed Last Updated', { feedName: title, date: lastRefreshTimestamp })
+        : emptyStatus }}
     </p>
     <div class="refreshActions">
       <div
@@ -91,6 +93,11 @@ const props = defineProps({
     default: false
   },
   lastRefreshTimestamp: {
+    type: String,
+    default: ''
+  },
+  /** Shows in place of the last update while there is none */
+  emptyStatus: {
     type: String,
     default: ''
   },

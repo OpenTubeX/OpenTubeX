@@ -8,7 +8,7 @@ export const PHONE_THUMBNAIL_VIEWPORT_WIDTH = 680
 const DEFAULT_GRID_ITEM_SIZE = 262
 // The TV layout's screen is about 960 pixels wide, which fits three of these per row.
 export const TV_GRID_ITEM_SIZE = 200
-const DEFAULT_SHORTS_GRID_ITEM_MIN_SIZE = 190
+export const SHORTS_GRID_ITEM_MIN_SIZE = 190
 // Full width cards fill the row on phones only. In wider windows one card the
 // width of the window would not fit on screen, so cap it and let the thumbnail
 // size scale the cap.
@@ -81,7 +81,7 @@ export function getThumbnailGridStyles(thumbnailSize, gridWidth = 0, viewportWid
   return {
     '--thumbnail-grid-size': `${size}px`,
     '--thumbnail-grid-stretch': stretch,
-    '--shorts-thumbnail-grid-min-size': `${DEFAULT_SHORTS_GRID_ITEM_MIN_SIZE * scale}px`
+    '--shorts-thumbnail-grid-min-size': `${SHORTS_GRID_ITEM_MIN_SIZE * scale}px`
   }
 }
 
@@ -98,7 +98,7 @@ export function getThumbnailGridStyles(thumbnailSize, gridWidth = 0, viewportWid
 export function getThumbnailGridColumnCount(thumbnailSize, gridWidth, viewportWidth, columns, densityScale, youtubeStyleShorts, itemSize = DEFAULT_GRID_ITEM_SIZE) {
   const gap = GRID_GAP * densityScale
   const track = youtubeStyleShorts && viewportWidth > PHONE_THUMBNAIL_VIEWPORT_WIDTH
-    ? DEFAULT_SHORTS_GRID_ITEM_MIN_SIZE * thumbnailSize / DEFAULT_THUMBNAIL_SIZE
+    ? SHORTS_GRID_ITEM_MIN_SIZE * thumbnailSize / DEFAULT_THUMBNAIL_SIZE
     : Number.parseFloat(getThumbnailGridStyles(thumbnailSize, gridWidth, viewportWidth, gridWidth, columns, densityScale, itemSize)['--thumbnail-grid-size'])
   // A fixed column count divides the width exactly, so absorb rounding errors.
   return Math.max(1, Math.floor((gridWidth + gap) / (Math.min(track, gridWidth) + gap) + 1e-6))

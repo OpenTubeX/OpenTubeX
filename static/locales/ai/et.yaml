@@ -234,6 +234,8 @@ Most Popular Load Error: "Most Populari voogu ei õnnestunud laadida."
 Feed:
   Cancel Refresh: Tühista värskendamine
   Next Auto Refresh: 'Järgmine automaatne värskendamine: {date}'
+  Not Updated Yet: Pole veel uuendatud
+  Refreshing: Värskendamine…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Rühmata"

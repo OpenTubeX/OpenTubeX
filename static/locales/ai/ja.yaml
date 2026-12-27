@@ -362,6 +362,8 @@ Most Popular Load Error: "「人気」フィードを読み込めませんでし
 Feed:
   Cancel Refresh: 更新をキャンセル
   Next Auto Refresh: '次回の自動更新: {date}'
+  Not Updated Yet: まだ更新されていません
+  Refreshing: 更新中…
 User Playlists:
   Playlist Groups:
     Ungrouped: "グループなし"

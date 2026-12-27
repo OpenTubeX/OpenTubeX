@@ -362,6 +362,8 @@ Most Popular Load Error: "Umpan Paling Populer tidak dapat dimuat."
 Feed:
   Cancel Refresh: Batalkan pembaruan
   Next Auto Refresh: 'Pembaruan otomatis berikutnya: {date}'
+  Not Updated Yet: Belum diperbarui
+  Refreshing: Memperbarui…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Tanpa grup"

@@ -362,6 +362,8 @@ Most Popular Load Error: "Nem sikerült betölteni a Legnépszerűbb hírfolyamo
 Feed:
   Cancel Refresh: Frissítés megszakítása
   Next Auto Refresh: 'Következő automatikus frissítés: {date}'
+  Not Updated Yet: Még nem frissült
+  Refreshing: Frissítés…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Csoport nélkül"

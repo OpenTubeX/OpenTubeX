@@ -362,6 +362,8 @@ Most Popular Load Error: "Kunne ikke laste inn Most Popular-strømmen."
 Feed:
   Cancel Refresh: Avbryt oppdatering
   Next Auto Refresh: 'Neste automatiske oppdatering: {date}'
+  Not Updated Yet: Ikke oppdatert ennå
+  Refreshing: Oppdaterer…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Uten gruppe"

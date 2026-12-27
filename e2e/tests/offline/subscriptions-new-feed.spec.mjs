@@ -1052,7 +1052,7 @@ test.describe('per-channel subscription feed filters', () => {
 
     await page.locator('[data-subscription-feed-tab="posts"]').click()
     await expect(page.getByText('New community post', { exact: true })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: /Refresh Posts/ })).toBeDisabled()
+    await expect(page.getByRole('button', { name: /Refresh Posts/ })).toBeHidden()
   })
 })
 

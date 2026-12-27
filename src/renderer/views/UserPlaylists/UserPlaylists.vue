@@ -301,9 +301,9 @@ const doSearchPlaylistsWithMatchingVideos = ref(false)
 const activeData = shallowRef([])
 
 /**
- * Playlist cards have no row shell minimum (UserPlaylists.css), so the list
- * sizes the rows it mounts up front by their thumbnails. The grid fills the
- * page's card, which is at most 92dvw wide, inside FtCard's inline padding.
+ * The list sizes the rows it mounts up front by their thumbnails. The grid
+ * fills the page's card, which is at most 92dvw wide, inside FtCard's inline
+ * padding.
  * The cards pad their thumbnails with _ft-list-item.scss's inline padding,
  * and add at least their bottom padding from UserPlaylists.css, the
  * thumbnail's own padding and one line of the title.

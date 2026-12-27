@@ -1,6 +1,11 @@
 /* helpers/listFirstScreen.js sizes the rows a list mounts up front with these. */
 .grid {
   contain: style;
+}
+
+/* Video and playlist cards are as tall as their content once rendered. A
+   minimum would leave empty space below them in the two columns of phones. */
+.grid.reservesHeight {
   min-block-size: 264px;
 }
 

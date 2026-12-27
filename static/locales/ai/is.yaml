@@ -362,6 +362,8 @@ Most Popular Load Error: "Ekki tókst að hlaða straumnum Vinsælast."
 Feed:
   Cancel Refresh: Hætta við endurnýjun
   Next Auto Refresh: 'Næsta sjálfvirka endurnýjun: {date}'
+  Not Updated Yet: Ekki uppfært enn
+  Refreshing: Endurnýjar…
 User Playlists:
   Playlist Groups:
     Ungrouped: "Án hóps"
