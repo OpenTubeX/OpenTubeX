@@ -14,7 +14,7 @@ export const MINI_PLAYER_SEEK_BUTTONS = new Set(['rewind', 'forward'])
  *   gestures: import('./useMobileGestures').MobileGestures,
  *   scrollMiniPlayer: ReturnType<typeof import('./useScrollMiniPlayer').useScrollMiniPlayer>,
  *   seeking: import('./useSeeking').Seeking,
- *   setSeekHistoryJump: (value: { from: number; recorded: boolean; lastAt: number; } | null) => void,
+ *   setSeekHistoryJump: (value: null) => void,
  * }} options
  */
 export function useMiniPlayerButtons({

@@ -81,13 +81,25 @@ function appendEntry(entries, entry) {
 }
 
 /**
+ * Another player may have returned to the entry, so its stay only counts for a
+ * viewer who is still there.
+ * @param {SeekHistoryEntry | undefined} revisited
+ * @param {SeekHistoryEntry} left
+ * @returns {SeekHistoryEntry}
+ */
+function keepStay(revisited, left) {
+  const stillThere = !!revisited && Math.abs(left.position - revisited.position) < SEEK_HISTORY_MIN_JUMP_SECONDS
+  return { ...left, stayed: left.stayed || (stillThere && revisited.stayed) }
+}
+
+/**
  * Replaces the revisited entry with the place it is left at.
  * @param {SeekHistory} history
  * @param {SeekHistoryEntry} left
  * @returns {SeekHistoryEntry[]}
  */
 function leaveRevisitedEntry({ entries, index }, left) {
-  return entries.with(index, { ...left, stayed: left.stayed || entries[index].stayed })
+  return entries.with(index, keepStay(entries[index], left))
 }
 
 /**
@@ -115,7 +127,7 @@ export function getListedSeekHistoryEntries({ entries, index }) {
 export function recordSeekHistoryJump(history, from, stayed, now = Date.now()) {
   const entries = appendEntry(
     history.entries.filter((_, index) => index !== history.index),
-    { position: from, leftAt: now, stayed: stayed || !!history.entries[history.index]?.stayed }
+    keepStay(history.entries[history.index], { position: from, leftAt: now, stayed })
   )
   return { entries, index: entries.length }
 }

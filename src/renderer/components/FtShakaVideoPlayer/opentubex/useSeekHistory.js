@@ -45,7 +45,7 @@ export function useSeekHistory({
   /**
    * The jump in progress, so that dragging the seek bar or pressing an arrow
    * key repeatedly leaves the starting position only once.
-   * @type {{ from: number, recorded: boolean, lastAt: number } | null}
+   * @type {{ from: number, landed: number, recorded: boolean, lastAt: number } | null}
    */
   let seekHistoryJump = null
   /** When the last jump landed, or `null` while the viewer is where the video opened. */
@@ -74,7 +74,8 @@ export function useSeekHistory({
     // Holding a seek bar still while dragging continues the same jump.
     if (seekHistoryJump === null ||
       (now - seekHistoryJump.lastAt > SEEK_HISTORY_JUMP_WINDOW_MS && !getUi()?.getControls().isSeeking() && !miniPlayerButtons.mobileMiniBarSeeking.value)) {
-      seekHistoryJump = { from: videoElement.currentTime, recorded: false, lastAt: now }
+      const from = videoElement.currentTime
+      seekHistoryJump = { from, landed: from, recorded: false, lastAt: now }
     }
     seekHistoryJump.lastAt = now
 
@@ -83,7 +84,10 @@ export function useSeekHistory({
       updateSeekHistory(recordSeekHistoryJump(seekHistory.value, seekHistoryJump.from, hasStayed(now)))
     }
     // Shorter seeks only adjust the position, so the viewer is still at the same place.
-    if (seekHistoryJump.recorded) arrivedAt = now
+    if (Math.abs(target - seekHistoryJump.landed) >= SEEK_HISTORY_MIN_JUMP_SECONDS) {
+      seekHistoryJump.landed = target
+      arrivedAt = now
+    }
   }
 
   /** @param {'back' | 'forward'} direction */

@@ -124,9 +124,10 @@ test('lists only the places the viewer stayed at and the one they left last', as
   seek(700, 2000)
   assert.deepEqual(listed(), [500, 100])
 
-  // A short seek adjusts the position without restarting the stay.
-  seek(705, 4000)
-  seek(900, 1500)
+  // Short seeks adjust the position without restarting the stay, even right after the jump.
+  seek(702, 500)
+  seek(705, 3500)
+  seek(900, 1100)
   assert.deepEqual(listed(), [705, 100])
   seek(1200, 2000)
   assert.deepEqual(listed(), [900, 705, 100])
