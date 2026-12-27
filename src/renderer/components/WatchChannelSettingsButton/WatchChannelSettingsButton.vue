@@ -117,7 +117,7 @@ const actionDetails = computed(() => ({
   volumeBoost: {
     label: t('Video.Save Channel Volume Boost'),
     settingLabel: t('Video.Player.Volume Boost.Volume Boost'),
-    icon: ['fas', 'volume-high'],
+    icon: ['fas', 'volume-boost'],
     current: props.currentVolumeBoost
   }
 }))

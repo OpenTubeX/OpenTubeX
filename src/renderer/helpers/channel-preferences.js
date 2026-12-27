@@ -160,7 +160,7 @@ const SAVED_TOASTS = Object.freeze({
   audioTrack: { message: t => t('Video.Channel Audio Track Saved'), icon: ['fas', 'headphones'] },
   subtitlesState: { message: t => t('Video.Channel Subtitles State Saved'), icon: ['fas', 'closed-captioning'] },
   volume: { message: t => t('Video.Channel Volume Saved'), icon: ['fas', 'volume-high'] },
-  volumeBoost: { message: t => t('Video.Channel Volume Boost Saved'), icon: ['fas', 'volume-high'] }
+  volumeBoost: { message: t => t('Video.Channel Volume Boost Saved'), icon: ['fas', 'volume-boost'] }
 })
 
 /**
