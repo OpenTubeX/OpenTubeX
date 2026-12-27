@@ -797,6 +797,10 @@ export function usePlaybackSource({
           if (!isCurrentFormatSwitch()) return
 
           const label = audioTracks.getLabelAfterSourceSwitch(previousLabel)
+          // The source starts with a newly picked track. Its variant closest to the previous track's
+          // bandwidth can have another codec, and WebKit fails when the codec changes this early.
+          const keepActiveAudio = label !== previousLabel &&
+            getPlayer().getVariantTracks().some(variant => variant.active && variant.label === label)
           if (useAutoQuality) {
             if (label) {
               for (const track of deduplicateAudioTracks(getPlayer().getAudioTracks()).values()) {
@@ -812,8 +816,8 @@ export function usePlaybackSource({
             // 0 for the lowest quality
             if (dimension !== undefined) {
               // A network change while the source loaded skipped applying its quality limit
-              qualitySelection.setDashQuality(dashQualityLimit === networkQuality.preferredVideoQuality.value ? dimension : networkQuality.preferredVideoQuality.value, audioBandwidth, label, { language })
-            } else {
+              qualitySelection.setDashQuality(dashQualityLimit === networkQuality.preferredVideoQuality.value ? dimension : networkQuality.preferredVideoQuality.value, audioBandwidth, label, { language, keepActiveAudio })
+            } else if (!keepActiveAudio) {
               let variants = getPlayer().getVariantTracks()
 
               if (label) {
