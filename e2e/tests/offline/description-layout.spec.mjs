@@ -148,8 +148,9 @@ test.describe('description layout', () => {
     await setWindowSize(app, page, { width: Math.round(14 * uiScale), height: Math.round(13 * uiScale) })
     await mockUnplayableWatchPage(app, page)
     await goTo(page, 'history')
-    // Invidious options widen the share menu and hiding Download moves it to the card edge,
-    // so the menu reaches the description's copy and "Show more" controls.
+    // Invidious options widen the share menu, and hiding the buttons after it moves it to the
+    // card edge, so the menu reaches the description's copy and "Show more" controls.
+    await page.addStyleTag({ content: '.watchVideoInfo .moreActions { display: none !important; }' })
     await page.evaluate(async () => {
       await window.$store.dispatch('updateBackendFallback', true)
       await window.$store.dispatch('updateEnableDownloads', false)
