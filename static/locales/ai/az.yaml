@@ -1378,6 +1378,9 @@ Settings:
       Metered: "Limitli şəbəkələrdə"
       Always: "Həmişə"
       Custom: "Fərdi"
+      Settings It Changes: "Bunun dəyişdiyi ayarlar"
+      Only Some Save Data: "Bu ayarların yalnız bəziləri verilənlərə qənaət edir"
+      Saves Data: "Verilənlərə qənaət edir"
     Landscape Rotation Modes:
       Always: 'Həmişə'
       Fullscreen Button: 'Yalnız tam ekran düyməsi ilə'

@@ -1349,6 +1349,9 @@ Settings:
       Metered: "В мрежи с ограничен трафик"
       Always: "Винаги"
       Custom: "Персонализирано"
+      Settings It Changes: "Настройки, които това променя"
+      Only Some Save Data: "Само някои от тези настройки пестят данни"
+      Saves Data: "Пести данни"
     Landscape Rotation Modes:
       Always: 'Винаги'
       Fullscreen Button: 'Само с бутона за цял екран'

@@ -1,9 +1,9 @@
-/* Options for technical users, folded away below the everyday ones */
-.advancedSettings {
+/* Settings or details folded away below the everyday ones */
+.settingsDisclosure {
   margin-block-start: 8px;
 }
 
-.advancedSettingsSummary {
+.settingsDisclosureSummary {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -19,31 +19,31 @@
   transition: background-color var(--motion-fast-effects);
 }
 
-.advancedSettingsSummary::-webkit-details-marker {
+.settingsDisclosureSummary::-webkit-details-marker {
   display: none;
 }
 
-.advancedSettingsSummary:hover {
+.settingsDisclosureSummary:hover {
   background-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
   color: var(--primary-text-color);
 }
 
-.advancedSettingsSummary:focus-visible {
+.settingsDisclosureSummary:focus-visible {
   outline: var(--focus-border-width) solid var(--primary-color);
   outline-offset: 2px;
 }
 
 /* FtIcon draws its glyph at 1em, so the font size sets the icon size. */
-.advancedSettingsIcon {
+.settingsDisclosureIcon {
   flex: none;
   font-size: 18px;
   transition: rotate var(--motion-fast-effects);
 }
 
-.advancedSettings[open] > .advancedSettingsSummary .advancedSettingsIcon {
+.settingsDisclosure[open] > .settingsDisclosureSummary .settingsDisclosureIcon {
   rotate: 180deg;
 }
 
-.advancedSettingsContent {
+.settingsDisclosureContent {
   padding-block-start: 8px;
 }

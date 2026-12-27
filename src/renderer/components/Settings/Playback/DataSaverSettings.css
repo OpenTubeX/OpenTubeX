@@ -1,0 +1,89 @@
+/* The summary's text starts where the row's does. */
+.dataSaverDetails {
+  margin-inline-start: -8px;
+}
+
+.dataSaverList {
+  container: data-saver-list / inline-size;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.dataSaverLink {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--shape-corner-small);
+  box-sizing: border-box;
+  color: var(--primary-text-color);
+  column-gap: 16px;
+  cursor: pointer;
+  display: grid;
+  font: inherit;
+  font-size: 0.875rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr) minmax(0, 0.6fr) auto;
+  inline-size: 100%;
+  line-height: 1.25rem;
+  min-block-size: var(--phone-touch-target, 40px);
+  padding-block: 6px;
+  padding-inline: 8px;
+  text-align: start;
+  transition: background-color var(--motion-fast-effects);
+}
+
+.dataSaverLink:hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+}
+
+.dataSaverLink:focus-visible {
+  outline: var(--focus-border-width) solid var(--primary-color);
+  outline-offset: -2px;
+}
+
+.dataSaverLabel,
+.dataSaverValue {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.dataSaverValue {
+  color: var(--secondary-text-color);
+}
+
+.dataSaverBadge {
+  align-items: center;
+  color: var(--primary-color);
+  display: flex;
+  font-weight: 600;
+  gap: 6px;
+  grid-column: 3;
+}
+
+.dataSaverChevron {
+  color: var(--secondary-text-color);
+  font-size: 18px;
+  grid-column: 4;
+}
+
+/* Narrow lists put the value below its setting's name. */
+@container data-saver-list (inline-size <= 480px) {
+  .dataSaverLink {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .dataSaverLabel,
+  .dataSaverValue {
+    grid-column: 1;
+  }
+
+  .dataSaverBadge {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .dataSaverChevron {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+}

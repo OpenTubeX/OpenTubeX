@@ -1380,6 +1380,9 @@ Settings:
       Metered: "På forbrugsafregnede netværk"
       Always: "Altid"
       Custom: "Brugerdefineret"
+      Settings It Changes: "Indstillinger, som dette ændrer"
+      Only Some Save Data: "Kun nogle af disse indstillinger sparer data"
+      Saves Data: "Sparer data"
     Landscape Rotation Modes:
       Always: 'Altid'
       Fullscreen Button: 'Kun med fuldskærmsknappen'

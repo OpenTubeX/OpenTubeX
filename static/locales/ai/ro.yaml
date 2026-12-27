@@ -1355,6 +1355,9 @@ Settings:
       Metered: "În rețelele contorizate"
       Always: "Întotdeauna"
       Custom: "Personalizat"
+      Settings It Changes: "Setări modificate de această opțiune"
+      Only Some Save Data: "Doar unele dintre aceste setări economisesc date"
+      Saves Data: "Economisește date"
     Landscape Rotation Modes:
       Always: 'Întotdeauna'
       Fullscreen Button: 'Doar cu butonul de ecran complet'

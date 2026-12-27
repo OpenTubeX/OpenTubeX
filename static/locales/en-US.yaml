@@ -2053,6 +2053,9 @@ Settings:
       Metered: On metered networks
       Always: Always
       Custom: Custom
+      Settings It Changes: "Settings this changes"
+      Only Some Save Data: "Only some of these settings save data"
+      Saves Data: "Saves data"
     Quality Limit on Metered Networks:
       Quality Limit on Metered Networks: "Quality limit on metered networks"
       Description: On mobile data and other metered networks, videos start at this quality or lower.

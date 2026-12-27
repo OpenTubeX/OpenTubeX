@@ -2,6 +2,7 @@
   <nav
     v-if="targets.length > 0"
     class="relatedSettings"
+    data-settings-links
     :aria-label="t('Settings.Related Settings')"
   >
     <span

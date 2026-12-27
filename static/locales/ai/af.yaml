@@ -1584,6 +1584,9 @@ Settings:
       Metered: "Op gemeterde netwerke"
       Always: "Altyd"
       Custom: "Pasgemaak"
+      Settings It Changes: "Instellings wat dit verander"
+      Only Some Save Data: "Slegs sommige van hierdie instellings spaar data"
+      Saves Data: "Spaar data"
     Landscape Rotation Modes:
       Always: 'Altyd'
       Fullscreen Button: 'Slegs met die volskermknoppie'

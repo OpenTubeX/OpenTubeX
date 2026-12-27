@@ -1567,6 +1567,9 @@ Settings:
       Metered: "V omrežjih z omejenim prenosom"
       Always: "Vedno"
       Custom: "Po meri"
+      Settings It Changes: "Nastavitve, ki jih to spremeni"
+      Only Some Save Data: "Le nekatere od teh nastavitev varčujejo s podatki"
+      Saves Data: "Varčuje s podatki"
     Landscape Rotation Modes:
       Always: 'Vedno'
       Fullscreen Button: 'Samo z gumbom za celozaslonski način'

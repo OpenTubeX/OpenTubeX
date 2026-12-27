@@ -1356,6 +1356,9 @@ Settings:
       Metered: "Trên mạng đo lưu lượng"
       Always: "Luôn luôn"
       Custom: "Tùy chỉnh"
+      Settings It Changes: "Các cài đặt mà tùy chọn này thay đổi"
+      Only Some Save Data: "Chỉ một số cài đặt này giúp tiết kiệm dữ liệu"
+      Saves Data: "Tiết kiệm dữ liệu"
     Landscape Rotation Modes:
       Always: 'Luôn luôn'
       Fullscreen Button: 'Chỉ khi dùng nút toàn màn hình'

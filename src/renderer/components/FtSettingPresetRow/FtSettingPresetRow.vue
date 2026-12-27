@@ -15,6 +15,15 @@
       @change="applyPreset"
       @reset="applyPreset(defaultPreset)"
     />
+    <template
+      v-if="$slots.details"
+      #details
+    >
+      <slot
+        name="details"
+        :preset="preset"
+      />
+    </template>
   </FtSettingsRow>
 </template>
 
@@ -57,6 +66,19 @@ const props = defineProps({
     type: String,
     default: 'off'
   },
+  /**
+   * Whether a value counts as the one a preset sets, for presets that several values fit
+   * @type {import('vue').PropType<import('../../helpers/settingPresets').MatchesPresetValue>}
+   */
+  matches: {
+    type: Function,
+    default: (_key, current, presetValue) => current === presetValue
+  },
+  /** Settings that a choice also sets, but that don't make it custom when changed */
+  ignoredKeys: {
+    type: Array,
+    default: () => []
+  },
   /** Not for settings that have rows of their own beside this one */
   showSync: {
     type: Boolean,
@@ -71,7 +93,9 @@ function read(key) {
 
 const settingKeys = computed(() => [...new Set(Object.values(props.presets).flatMap(Object.keys))])
 
-const preset = computed(() => findSettingPreset(props.presets, read))
+const preset = computed(() => findSettingPreset(props.presets, read, (key, ...values) => (
+  props.ignoredKeys.includes(key) || props.matches(key, ...values)
+)))
 
 // Custom is only an option while the values match no preset, as picking it changes nothing.
 const presetValues = computed(() => {
@@ -93,7 +117,7 @@ function applyPreset(name) {
   requestedPreset.value = name
   const request = ++latestRequest
   const apply = queueSettingPresetApply(async () => {
-    await Promise.all(getSettingPresetChanges(values, read).map(([key, value]) => (
+    await Promise.all(getSettingPresetChanges(values, read, props.matches).map(([key, value]) => (
       store.dispatch(`update${key[0].toUpperCase()}${key.slice(1)}`, value)
     )))
   }, () => store.getters.getActiveProfile?._id)

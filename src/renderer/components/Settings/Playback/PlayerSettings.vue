@@ -5,13 +5,7 @@
       :icon="['fas', 'play']"
     >
       <div class="settingsRows">
-        <FtSettingPresetRow
-          :title="t('Settings.Player Settings.Data Saver.Data Saver')"
-          :description="t('Settings.Player Settings.Data Saver.Description')"
-          :icon="['fas', 'gauge']"
-          :presets="dataSaverPresets"
-          :names="dataSaverNames"
-        />
+        <DataSaverSettings />
         <FtSettingSelectRow
           setting="defaultQuality"
           :title="t('Settings.Player Settings.Default Quality.Default Quality')"
@@ -1005,10 +999,10 @@ import FtSettingSelectRow from '../../FtSettingSelectRow/FtSettingSelectRow.vue'
 import FtSettingSliderRow from '../../FtSettingSliderRow/FtSettingSliderRow.vue'
 import FtSettingsRow from '../../FtSettingsRow/FtSettingsRow.vue'
 import FtSettingSwitchRow from '../../FtSettingSwitchRow/FtSettingSwitchRow.vue'
-import FtSettingPresetRow from '../../FtSettingPresetRow/FtSettingPresetRow.vue'
 import FtSettingsSection from '../../FtSettingsSection/FtSettingsSection.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../../FtToggleSwitch/FtToggleSwitch.vue'
+import DataSaverSettings from './DataSaverSettings.vue'
 import PlayerInterfaceSettings from './PlayerInterfaceSettings.vue'
 import FtSlider from '../../FtSlider/FtSlider.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
@@ -1024,7 +1018,6 @@ import { RESOLUTION_VALUES, useQualityOptions } from '../../../composables/useQu
 import { useSetting } from '../../../composables/useSetting'
 import { useScrollClamp } from '../../../composables/useScrollClamp'
 import { DEFAULT_SETTINGS } from '../../../store/modules/settings'
-import { getDataSaverPresets } from '../../../helpers/settingPresets'
 import { getLocalizedShortcut, showToast } from '../../../helpers/utils'
 import { getOptionIcons, MEDIA_FORMAT_ICONS } from '../../../helpers/settingOptionIcons'
 import { DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS } from '../../../../constants'
@@ -1062,16 +1055,6 @@ const IS_IOS = process.env.IS_IOS
 const customizePlayerTabs = IS_CAPACITOR && !IS_IOS
   ? ['controlBar', 'fullscreenActions', 'miniPlayer', 'mediaNotification']
   : ['controlBar', 'fullscreenActions', 'miniPlayer']
-
-const dataSaverPresets = getDataSaverPresets(DEFAULT_SETTINGS, {
-  supportsMeteredNetworks: !!IS_CAPACITOR && !IS_IOS
-})
-const dataSaverNames = computed(() => ({
-  off: t('Settings.Player Settings.Data Saver.Off'),
-  metered: t('Settings.Player Settings.Data Saver.Metered'),
-  always: t('Settings.Player Settings.Data Saver.Always'),
-  custom: t('Settings.Player Settings.Data Saver.Custom')
-}))
 
 const MOBILE_SWIPE_ACTION_VALUES = ['disabled', 'brightness', 'volume', 'speed']
 const MOBILE_SWIPE_ACTION_ICONS = {

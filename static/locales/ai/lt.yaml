@@ -1556,6 +1556,9 @@ Settings:
       Metered: "Ribotuose tinkluose"
       Always: "Visada"
       Custom: "Pasirinktinai"
+      Settings It Changes: "Nustatymai, kuriuos tai keičia"
+      Only Some Save Data: "Tik kai kurie iš šių nustatymų taupo duomenis"
+      Saves Data: "Taupo duomenis"
     Landscape Rotation Modes:
       Always: 'Visada'
       Fullscreen Button: 'Tik viso ekrano mygtuku'

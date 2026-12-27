@@ -1704,6 +1704,9 @@ Settings:
       Metered: "In getakteten Netzwerken"
       Always: "Immer"
       Custom: "Benutzerdefiniert"
+      Settings It Changes: "Einstellungen, die hiermit geändert werden"
+      Only Some Save Data: "Nur einige dieser Einstellungen sparen Daten"
+      Saves Data: "Spart Daten"
   Subscription Settings:
     Open Profile Manager: Profilverwaltung öffnen
     Subscription Settings: Abo

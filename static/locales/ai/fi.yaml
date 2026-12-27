@@ -1356,6 +1356,9 @@ Settings:
       Metered: "Käytön mukaan laskutettavissa verkoissa"
       Always: "Aina"
       Custom: "Mukautettu"
+      Settings It Changes: "Asetukset, joita tämä muuttaa"
+      Only Some Save Data: "Vain osa näistä asetuksista säästää dataa"
+      Saves Data: "Säästää dataa"
     Landscape Rotation Modes:
       Always: 'Aina'
       Fullscreen Button: 'Vain koko näytön painikkeella'

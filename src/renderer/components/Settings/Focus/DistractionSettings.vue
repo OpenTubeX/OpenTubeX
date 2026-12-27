@@ -10,6 +10,7 @@
         :icon="['fas', 'eye-slash']"
         :presets="focusPresets"
         :names="focusLevelNames"
+        :ignored-keys="uncountedFocusKeys"
       />
     </div>
     <h4 class="groupTitle">
@@ -353,6 +354,12 @@ const watchPageRows = computed(() => [{
 }])
 
 const focusPresets = getFocusPresets(DEFAULT_SETTINGS)
+// Nothing here shows these, so they would make the level Custom for no visible
+// reason: Play next video is a player setting, and hiding all recommendations
+// replaces the switch for those on the end screen.
+const uncountedFocusKeys = computed(() => store.getters.getHideRecommendedVideos
+  ? ['playNextVideo', 'hideEndScreenRecommendations']
+  : ['playNextVideo'])
 const focusLevelNames = computed(() => ({
   off: t('Settings.Distraction Free Settings.Level.Off'),
   light: t('Settings.Distraction Free Settings.Level.Light'),

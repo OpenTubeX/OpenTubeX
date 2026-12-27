@@ -1635,6 +1635,9 @@ Settings:
       Metered: "En xarxes amb dades limitades"
       Always: "Sempre"
       Custom: "Personalitzat"
+      Settings It Changes: "Configuració que canvia"
+      Only Some Save Data: "Només algunes d'aquestes opcions estalvien dades"
+      Saves Data: "Estalvia dades"
     Landscape Rotation Modes:
       Always: 'Sempre'
       Fullscreen Button: 'Només amb el botó de pantalla completa'

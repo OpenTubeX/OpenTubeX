@@ -1355,6 +1355,9 @@ Settings:
       Metered: "在按流量计费的网络上"
       Always: "始终"
       Custom: "自定义"
+      Settings It Changes: "此选项会更改的设置"
+      Only Some Save Data: "这些设置中只有一部分会节省流量"
+      Saves Data: "节省流量"
     Landscape Rotation Modes:
       Always: '始终'
       Fullscreen Button: '仅限全屏按钮'

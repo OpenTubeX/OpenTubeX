@@ -1355,6 +1355,9 @@ Settings:
       Metered: "Neurtutako sareetan"
       Always: "Beti"
       Custom: "Pertsonalizatua"
+      Settings It Changes: "Honek aldatzen dituen ezarpenak"
+      Only Some Save Data: "Ezarpen hauetako batzuek bakarrik aurrezten dituzte datuak"
+      Saves Data: "Datuak aurrezten ditu"
     Landscape Rotation Modes:
       Always: 'Beti'
       Fullscreen Button: 'Pantaila osoko botoiarekin soilik'

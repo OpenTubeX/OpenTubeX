@@ -1313,6 +1313,9 @@ Settings:
       Metered: "В лимитных сетях"
       Always: "Всегда"
       Custom: "Особый"
+      Settings It Changes: "Настройки, которые это меняет"
+      Only Some Save Data: "Только некоторые из этих настроек экономят трафик"
+      Saves Data: "Экономит трафик"
     Landscape Rotation Modes:
       Always: 'Всегда'
       Fullscreen Button: 'Только кнопкой полноэкранного режима'

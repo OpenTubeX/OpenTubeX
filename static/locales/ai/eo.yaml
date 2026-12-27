@@ -1450,6 +1450,9 @@ Settings:
       Metered: "Ĉe pagataj laŭdatumaj retoj"
       Always: "Ĉiam"
       Custom: "Laŭmenda"
+      Settings It Changes: "Agordoj, kiujn ĉi tio ŝanĝas"
+      Only Some Save Data: "Nur kelkaj el ĉi tiuj agordoj ŝparas datumojn"
+      Saves Data: "Ŝparas datumojn"
     Landscape Rotation Modes:
       Always: 'Ĉiam'
       Fullscreen Button: 'Nur per la tutekrana butono'

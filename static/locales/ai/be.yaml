@@ -1394,6 +1394,9 @@ Settings:
       Metered: "У лімітаваных сетках"
       Always: "Заўсёды"
       Custom: "Карыстальніцкі"
+      Settings It Changes: "Налады, якія гэта змяняе"
+      Only Some Save Data: "Толькі некаторыя з гэтых налад эканомяць трафік"
+      Saves Data: "Эканоміць трафік"
     Landscape Rotation Modes:
       Always: 'Заўсёды'
       Fullscreen Button: 'Толькі кнопкай поўнаэкраннага рэжыму'
