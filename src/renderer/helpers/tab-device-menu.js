@@ -1,7 +1,6 @@
 import { computed } from 'vue'
 import store from '../store/index'
 import { isVideoId } from '../../sharedUtils'
-import { parseDownloadTimestamp } from '../../ytDlpArguments'
 import { openButtonMenu } from './buttonMenu'
 import { getExternalMediaHistoryId, isLiveChannelHistoryId } from './externalMediaHistory'
 import { getSyncServerDeviceIcon } from './sync-server-sessions'
@@ -41,19 +40,6 @@ export function getTabDeviceMenuItem(tabs, t) {
 }
 
 /**
- * Where the downloaded section that a watch page plays starts in the video. Its
- * route names the download while it plays, and its positions count from the
- * section's start. The media page's already count from the start of the media.
- * @param {string} videoId
- * @param {string | undefined} tabId
- */
-function getSectionStart(videoId, tabId) {
-  if (!isVideoId(videoId)) return 0
-  const downloadId = store.getters.getTabById(tabId)?.route.query?.downloadId
-  return parseDownloadTimestamp(store.getters.getYtDlpDownloads[downloadId]?.retryPayload?.startTime) ?? 0
-}
-
-/**
  * Where the other device starts the video: where its tab plays, at the moment
  * its link names, or where the history says it was left.
  * @param {DeviceVideo} video
@@ -61,8 +47,8 @@ function getSectionStart(videoId, tabId) {
 async function getPosition({ videoId, tabId, timestamp }) {
   // A live stream's channel address plays whatever it streams then
   if (isLiveChannelHistoryId(videoId)) return 0
-  const position = store.getters.getWatchTimestamp(tabId) ?? parseFloat(timestamp)
-  if (position >= 0) return position + getSectionStart(videoId, tabId)
+  const position = store.getters.getWholeVideoTimestamp(tabId) ?? parseFloat(timestamp)
+  if (position >= 0) return position
   if (!store.getters.getRememberHistory || store.getters.getWatchedProgressSavingMode === 'never') return 0
   // Startup may not have read the history yet
   await store.dispatch('ensureHistoryEntries', [videoId]).catch(console.error)

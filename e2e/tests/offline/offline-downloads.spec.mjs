@@ -134,7 +134,7 @@ test.describe('download of a section of a video', () => {
       downloads: [{
         ...finishedDownload(1, 'jNQXAC9IVRw', 'Offline download', sectionPath),
         files: [{ videoId: 'jNQXAC9IVRw', path: sectionPath, extension: 'webm', duration: 4 }],
-        retryPayload: { videoId: 'jNQXAC9IVRw', endTime: '0:04' },
+        retryPayload: { videoId: 'jNQXAC9IVRw', startTime: '10:00', endTime: '10:04' },
       }],
     },
   })
@@ -154,6 +154,8 @@ test.describe('download of a section of a video', () => {
     await playWhenLoaded(video)
     await video.evaluate(element => { element.currentTime = element.duration - 0.2 })
     await expect.poll(() => video.evaluate(element => element.ended)).toBe(true)
+    // Another device gets the position in the whole video
+    expect(await page.evaluate(() => window.$store.getters.getWholeVideoTimestamp(window.$store.getters.getActiveTabId))).toBeGreaterThan(600)
     // Leaving the page saves its progress
     await page.getByRole('link', { name: 'Go to Subscriptions' }).click()
     await expect(page).toHaveURL(/#\/subscriptions/)

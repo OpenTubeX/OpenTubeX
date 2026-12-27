@@ -138,7 +138,7 @@ export const playbackEventsMethods = {
 
     this.updateCurrentChapter(currentSeconds)
     // Not a mutation: every store subscriber would run on each time update
-    setWatchTimestamp(this.tabId, currentSeconds)
+    setWatchTimestamp(this.tabId, currentSeconds, this.localPlaybackSectionStart)
   },
 
   handleVideoPause() {

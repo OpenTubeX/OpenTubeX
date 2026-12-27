@@ -10,6 +10,7 @@ import {
   isSectionDownload,
 } from '../../helpers/downloadPlayback'
 import { usesInvidiousApi } from '../../../apiBackends'
+import { parseDownloadTimestamp } from '../../../ytDlpArguments'
 import { routeWithoutQuery } from '../../tabs/routes'
 import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
 
@@ -207,6 +208,7 @@ export const downloadedPlaybackMethods = {
     this.localPlaybackDownloadId = downloadId
     this.localPlaybackFilePath = filePath
     this.localPlaybackIsSection = isSectionDownload(download)
+    this.localPlaybackSectionStart = parseDownloadTimestamp(download.retryPayload?.startTime) ?? 0
     this.localPlaybackSectionSeconds = this.localPlaybackIsSection && Number.isFinite(file.duration) && file.duration > 0
       ? file.duration
       : null
@@ -256,6 +258,7 @@ export const downloadedPlaybackMethods = {
     this.localPlaybackDownloadId = null
     this.localPlaybackFilePath = null
     this.localPlaybackIsSection = false
+    this.localPlaybackSectionStart = 0
     this.localPlaybackSectionSeconds = null
     this.playbackSourceKey++
     return true

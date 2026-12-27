@@ -2236,7 +2236,7 @@ function getCurrentTime() {
 }
 // The saved chat of a section can name its start while playback is paused
 watch(chatTimeOffset, offset => {
-  if (playsSection.value) setWatchTimestamp(tabId, (getPlaybackPosition() ?? startTimestamp ?? currentTime.value) + offset)
+  if (playsSection.value) setWatchTimestamp(tabId, getPlaybackPosition() ?? startTimestamp ?? currentTime.value, offset)
 })
 function updateCurrentTime(seconds) {
   // Looping or A-B repeat turned on while a reached limit lets the media finish would never end
@@ -2254,8 +2254,8 @@ function updateCurrentTime(seconds) {
   twitchWatchTime.track()
   const media = getPositionMedia()
   const position = getPlaybackPosition() ?? seconds
-  // Like the chat, a downloaded section starts later in the video
-  setWatchTimestamp(tabId, source.value?.isLive ? null : position + chatTimeOffset.value)
+  // The player that a reload removes can still report the time of the previous media
+  if (source.value) setWatchTimestamp(tabId, source.value.isLive ? null : position, chatTimeOffset.value)
   // Only while it plays, as the clock runs on when the stream pauses or ends
   if (source.value?.isLive && media && !media.paused) livePosition = getLivePosition()
   // A looping soundtrack, as on Coub, starts over without ending.
@@ -2979,7 +2979,6 @@ onBeforeUnmount(() => {
   mediaHold?.release()
   feedChaptersController?.abort()
   layoutAnimator.cancel()
-  setWatchTimestamp(tabId, null)
   loadGeneration++
   if (seekTimer !== null) clearTimeout(seekTimer)
   window.removeEventListener('resize', updateTheatreLayoutAvailability)
@@ -2989,6 +2988,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('opentubex:enter-background', savePositionWhenAppHides)
   removeAppExitTask(savePositionBeforeAppExit)
 })
+// Once the player, which can report a last time while it closes, is gone
+onUnmounted(() => setWatchTimestamp(tabId, null))
 </script>
 
 <style scoped src="./ExternalMedia.scss" lang="scss" />

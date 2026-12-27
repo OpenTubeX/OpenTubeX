@@ -81,6 +81,7 @@ export function createVideoState() {
     localPlaybackFilePath: null,
     // Kept with the source, since clearing the download from the list keeps its file playing
     localPlaybackIsSection: false,
+    localPlaybackSectionStart: 0,
     // The section's own length, which digital wellbeing limits count
     localPlaybackSectionSeconds: null,
     sabrPlaybackLoaded: false,

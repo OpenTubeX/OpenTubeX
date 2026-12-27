@@ -218,10 +218,16 @@ function getKnownTimestampFormat(url) {
 /**
  * Reads a time the way sites write it: as seconds, `1h2m3s`, or `1:02:03`.
  * Media fragments can also name an end, as in `10,20`, and the format, as in `npt:10`.
- * @param {string} value
+ * @param {string} encodedValue as the link has it
  * @returns {number | null} in seconds
  */
-function parseTimestamp(value) {
+function parseTimestamp(encodedValue) {
+  let value
+  try {
+    value = decodeURIComponent(encodedValue)
+  } catch {
+    return null
+  }
   const start = value.replace(/^npt:/, '').split(',')[0]
   if (/^\d+(\.\d+)?$/.test(start)) return Number(start)
   const units = start.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?$/)
@@ -263,13 +269,7 @@ export function takeTimestamp(url) {
   const parts = (inFragment ? fragment : query)?.split('&') ?? []
   const part = parts.find(part => part.startsWith(`${name}=`))
   if (part === undefined) return null
-  let value
-  try {
-    value = decodeURIComponent(part.slice(name.length + 1))
-  } catch {
-    return null
-  }
-  const seconds = parseTimestamp(value)
+  const seconds = parseTimestamp(part.slice(name.length + 1))
   if (seconds === null) return null
 
   // A link can repeat the parameter, which then names no other moment.
