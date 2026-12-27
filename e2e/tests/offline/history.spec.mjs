@@ -1059,12 +1059,17 @@ test.describe('history date and channel browsing', () => {
     await expect(page.locator('.tabContent[aria-hidden="false"] .autoGrid > *').first()).toContainText('City walk')
     await trackHistoryNavigations(page)
     await scrollPageToEnd(page)
-    const scrollTop = await page.evaluate(() => window.scrollY)
-    expect(scrollTop).toBeGreaterThan(100)
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
+    // Rows above the screen can still take their rendered height, which changes the
+    // scroll offset but nothing on screen. Follow a row on screen instead.
+    const row = page.locator('.tabContent[aria-hidden="false"] .autoGrid > *').nth(99)
+    await expect(row.locator('.ft-list-video')).toBeVisible()
+    const rowTop = () => row.evaluate(element => element.getBoundingClientRect().top)
+    const savedRowTop = await rowTop()
     await page.getByRole('button', { name: 'Load More Videos' }).click()
     await expect.poll(() => page.evaluate(() => window.__historyNavigations.completed.some(path => path.includes('searchDataLimit=200')))).toBe(true)
     await expect(page.locator('.tabContent[aria-hidden="false"] .autoGrid > *')).toHaveCount(200)
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(scrollTop - 1)
+    await expect.poll(async () => Math.abs(await rowTop() - savedRowTop)).toBeLessThanOrEqual(1)
     await expectPageScrollWithinRenderedRange(page)
   })
 
