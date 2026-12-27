@@ -251,17 +251,26 @@ export function focusAdjacentTile(event) {
  */
 export function focusFirstVisibleVideo() {
   const pageTiles = getPageTiles(document.querySelector(PAGE_SELECTOR) ?? document.body).filter(isTileFocusable)
-  const videos = pageTiles.filter(tile => getTileFocusTarget(tile)?.matches(VIDEO_LINK_SELECTOR))
-  const tiles = videos.length > 0 ? videos : pageTiles
-  if (tiles.length === 0) return false
+  if (pageTiles.length === 0) return false
 
-  const rects = tiles.map(tile => tile.getBoundingClientRect())
-  const top = getStickyHeaderBottom(tiles[0], (rects[0].left + rects[0].right) / 2) - ROW_TOLERANCE
+  const pageRects = pageTiles.map(tile => tile.getBoundingClientRect())
+  const top = getStickyHeaderBottom(pageTiles[0], (pageRects[0].left + pageRects[0].right) / 2) - ROW_TOLERANCE
   const bottom = window.innerHeight + ROW_TOLERANCE
-  let index = rects.findIndex(rect => rect.top >= top && rect.bottom <= bottom)
+  /** @param {DOMRect} rect */
+  const isInView = rect => rect.top >= top && rect.bottom <= bottom
+
+  const entries = pageTiles.map((tile, index) => ({ tile, rect: pageRects[index] }))
+  const videos = entries.filter(({ tile, rect }) => {
+    const target = getTileFocusTarget(tile)
+    // Right after a jump, the lazy tiles in view have not mounted yet. Without
+    // them, the closest video would be one far above, which scrolls back to it.
+    return target === null ? isInView(rect) : target.matches(VIDEO_LINK_SELECTOR)
+  })
+  const tiles = videos.length > 0 ? videos : entries
+  let index = tiles.findIndex(({ rect }) => isInView(rect))
   // A tile taller than the space, or the first one below the window
-  if (index === -1) index = rects.findIndex(rect => rect.bottom > top)
-  return focusTile(tiles[index === -1 ? tiles.length - 1 : index])
+  if (index === -1) index = tiles.findIndex(({ rect }) => rect.bottom > top)
+  return focusTile(tiles[index === -1 ? tiles.length - 1 : index].tile)
 }
 
 /**
