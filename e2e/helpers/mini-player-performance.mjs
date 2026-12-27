@@ -17,17 +17,17 @@ export async function mobileMiniPlayerBackdrop(page) {
   })
 }
 
-/** Sample the browsing page throughout the minimize animation and scroll handoff. */
-export function sampleBrowsingPreviewTops(browsingPage) {
-  return browsingPage.evaluate(async element => {
-    const tops = []
+/** Sample an edge of the browsing page or an element in it throughout the minimize animation and scroll handoff. */
+export function sampleBrowsingPreviewEdge(element, edge) {
+  return element.evaluate(async (element, edge) => {
+    const positions = []
     const started = performance.now()
     while (performance.now() - started < 700) {
       await new Promise(requestAnimationFrame)
-      tops.push(element.getBoundingClientRect().top)
+      positions.push(element.getBoundingClientRect()[edge])
     }
-    return tops
-  })
+    return positions
+  }, edge)
 }
 
 /** Count background video readbacks and hidden control-layout work during a swipe. */

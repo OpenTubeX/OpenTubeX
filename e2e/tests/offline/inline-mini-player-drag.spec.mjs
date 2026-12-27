@@ -3,7 +3,7 @@ import { findWatchComponent, mobileMiniPlayerRegions, mobileMiniPlayerReturnPoin
 import { mockPlayableWatchPage, watchHistoryEntry, watchViewHandle } from '../../helpers/watch.mjs'
 import { checkCustomizedMiniPlayer, swipeMiniPlayerBar } from '../../helpers/customized-mini-player.mjs'
 import { checkMiniPlayerSeeking } from '../../helpers/mini-player-seeking.mjs'
-import { resetMiniPlayerWork, sampleBrowsingPreviewTops, stopTrackingMiniPlayerWork, trackMiniPlayerWork } from '../../helpers/mini-player-performance.mjs'
+import { resetMiniPlayerWork, sampleBrowsingPreviewEdge, stopTrackingMiniPlayerWork, trackMiniPlayerWork } from '../../helpers/mini-player-performance.mjs'
 import { sendTouch, dragTouch } from '../../helpers/touch.mjs'
 
 test.use({
@@ -348,7 +348,7 @@ test.describe('browsing scroll during mobile minimize', () => {
     for (const distance of [30, 80, 140, 200]) await sendTouch(cdp, 'touchMove', { ...start, y: start.y + distance })
     await expect(player).toHaveAttribute('data-inline-mini-drag', '')
     expect(await history.evaluate(element => element.getBoundingClientRect().top), 'history must already be scrolled while the drag is held').toBeCloseTo(saved.top, 0)
-    const frames = sampleBrowsingPreviewTops(history)
+    const frames = sampleBrowsingPreviewEdge(history, 'top')
     await sendTouch(cdp, 'touchEnd')
     await expect(page).toHaveURL(/#\/history/)
     await expect(player).not.toHaveAttribute('data-inline-mini-drag')
@@ -394,6 +394,8 @@ test.describe('browsing scroll during mobile minimize', () => {
     test(`minimize clamps history after ${trigger} reduces its scroll range`, { tag: '@scale' }, async ({ app, page }) => {
       await mockPlayableWatchPage(app, page)
       await setWindowSize(app, page, { width: 480, height: 850 })
+      // Cards have other heights in the phone layout, which would change the saved scroll range.
+      await keepAppClasses(page, 'capacitorTabs', 'capacitorPhoneLayout')
       const history = page.locator('.tabContent > .routerView').first()
       await expect(history.locator('.ft-list-video').first()).toBeVisible()
       if (trigger === 'search locale change') {
@@ -447,7 +449,7 @@ test.describe('browsing scroll during mobile minimize', () => {
       }
       // Removed rows stay in the page for two more frames, and the offset is clamped once they are gone.
       if (trigger === 'remove during the drag') await expect(history.locator('[data-feed-item-key]')).toHaveCount(8)
-      const measureHeld = () => history.evaluate(element => ({ top: element.getBoundingClientRect().top, end: element.querySelector('.card').getBoundingClientRect().bottom, viewport: innerHeight }))
+      const measureHeld = () => history.evaluate(element => ({ end: element.querySelector('.card').getBoundingClientRect().bottom, viewport: innerHeight }))
       if (trigger === 'replace') {
         await expect(history.locator('.statusMessage')).toBeVisible()
         await expect(history.locator('.ft-list-video')).toHaveCount(0)
@@ -462,13 +464,15 @@ test.describe('browsing scroll during mobile minimize', () => {
         return bottom > 0 && top < innerHeight && !row.querySelector('.ft-list-video')
       }).length), 'the rows on screen must not stay empty while the drag is held').toBe(0)
       const held = await measureHeld()
-      const frames = sampleBrowsingPreviewTops(history)
+      // The page sits at its end. Rows above the screen can still take their new height,
+      // which moves the page's top but nothing on screen.
+      const frames = sampleBrowsingPreviewEdge(history.locator('.card').first(), 'bottom')
       await sendTouch(cdp, 'touchEnd')
       await expect(player).not.toHaveAttribute('data-inline-mini-drag')
       await expect(page).toHaveURL(/#\/history/)
       expect(await page.evaluate(() => window.scrollY)).toBeLessThan(savedScroll)
-      const tops = await frames
-      expect(tops.every(top => Math.abs(top - held.top) <= 2), `clamping must finish before the preview is visible: ${JSON.stringify({ held, min: Math.min(...tops), max: Math.max(...tops) })}`).toBe(true)
+      const ends = await frames
+      expect(ends.every(end => Math.abs(end - held.end) <= 2), `clamping must finish before the preview is visible: ${JSON.stringify({ held, min: Math.min(...ends), max: Math.max(...ends) })}`).toBe(true)
       await expect.poll(() => page.evaluate(() => {
         const content = document.querySelector('.app > .routerView')
         const margin = Number.parseFloat(getComputedStyle(content).marginBottom) || 0
@@ -479,7 +483,8 @@ test.describe('browsing scroll during mobile minimize', () => {
         const handle = scrollbar.querySelector('.os-scrollbar-handle').getBoundingClientRect()
         const overflowing = range > 1
         return {
-          validRange: Math.abs(range - renderedRange) <= 1 && scrollY <= renderedRange + 1,
+          // scrollHeight and innerHeight are each rounded to whole pixels, which adds up at a fractional UI Scale.
+          validRange: Math.abs(range - renderedRange) <= 2 && scrollY <= renderedRange + 1,
           usable: !scrollbar.classList.contains('os-scrollbar-unusable'),
           overflowing,
           thumbMatches: !overflowing || (
