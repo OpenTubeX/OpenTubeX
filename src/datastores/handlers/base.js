@@ -623,19 +623,21 @@ class History {
   }
 
   static _mergeRecords(records, merge) {
-    return Settings.runSeenStateUpdate(async () => {
-      const saved = new Map((await this.db.history.findAsync({ videoId: { $in: records.map(record => record.videoId) } }))
-        .map(record => [record.videoId, record]))
-      const merged = new Map()
-      for (const record of records) {
-        merged.set(record.videoId, merge(merged.get(record.videoId) ?? saved.get(record.videoId), record))
-      }
-      const replacements = [...merged.values()].map(historyReplacement)
-      throwHistoryUpdateError(await updateHistoryRecords(this.db.history, replacements.map(record => ({
-        query: { videoId: record.videoId }, update: record, options: { upsert: true },
-      }))))
-      return replacements
-    })
+    return Settings.runSeenStateUpdate(() => this._mergeRecordsNow(records, merge))
+  }
+
+  static async _mergeRecordsNow(records, merge) {
+    const saved = new Map((await this.db.history.findAsync({ videoId: { $in: records.map(record => record.videoId) } }))
+      .map(record => [record.videoId, record]))
+    const merged = new Map()
+    for (const record of records) {
+      merged.set(record.videoId, merge(merged.get(record.videoId) ?? saved.get(record.videoId), record))
+    }
+    const replacements = [...merged.values()].map(historyReplacement)
+    throwHistoryUpdateError(await updateHistoryRecords(this.db.history, replacements.map(record => ({
+      query: { videoId: record.videoId }, update: record, options: { upsert: true },
+    }))))
+    return replacements
   }
 
   static overwrite(records) {
@@ -784,16 +786,24 @@ class History {
   }
 
   /**
-   * Removes a record unless playback or sync changed it since it was read.
-   * @param {{ videoId: string, timeWatched: number, watchProgress?: number }} expected
-   * @returns {Promise<boolean>} whether it was removed
+   * Saves the recording of a live stream that ended and removes the stream's
+   * record, unless playback or sync changed that since it was read. Without the
+   * record, such as after the history was cleared, nothing is saved.
+   * @param {{ videoId: string, timeWatched: number, watchProgress?: number }} stream the record as it was read
+   * @param {object | null} recording the record to save, merged with a saved one
+   * @returns {Promise<{ insertions: [], updates: object[], deletions: string[] }>} what changed
    */
-  static deleteIfUnchanged({ videoId, timeWatched, watchProgress }) {
+  static moveLiveStream({ videoId, timeWatched, watchProgress }, recording) {
     return Settings.runSeenStateUpdate(async () => {
       const [stored] = await this.db.history.findAsync({ videoId })
-      if (stored?.timeWatched !== timeWatched || stored.watchProgress !== watchProgress) return false
-      await this.recommendations.remove([videoId])
-      return await this.db.history.removeAsync({ videoId }) > 0
+      if (!stored) return { insertions: [], updates: [], deletions: [] }
+      const updates = recording ? await this._mergeRecordsNow([recording], mergeBackupHistoryRecord) : []
+      const deletions = stored.timeWatched === timeWatched && stored.watchProgress === watchProgress ? [videoId] : []
+      if (deletions.length > 0) {
+        await this.recommendations.remove(deletions)
+        await this.db.history.removeAsync({ videoId })
+      }
+      return { insertions: [], updates, deletions }
     })
   }
 

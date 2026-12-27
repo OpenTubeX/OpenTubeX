@@ -153,14 +153,18 @@ const recorded = {
       broadcasts: [{ event: 'applySyncChanges', data: { insertions: [{ videoId: 'new' }], updates: [], deletions: [] } }],
       reply: [],
     }],
-    deleteIfUnchanged: [
+    moveLiveStream: [
       {
-        name: 'sends the deleted record',
-        args: [{ videoId: 'old', timeWatched: 1, watchProgress: 2 }],
-        result: true,
-        broadcasts: [{ event: GENERAL.DELETE, data: 'old' }],
+        name: 'sends the recording and the deleted stream',
+        args: [{ videoId: 'live', timeWatched: 1, watchProgress: 2 }, { videoId: 'recording' }],
+        result: { insertions: [], updates: [{ videoId: 'recording' }], deletions: ['live'] },
+        broadcasts: [{ event: 'applySyncChanges', data: { insertions: [], updates: [{ videoId: 'recording' }], deletions: ['live'] } }],
       },
-      { name: 'sends nothing when the record changed', args: [{ videoId: 'old', timeWatched: 1, watchProgress: 2 }], result: false },
+      {
+        name: 'sends nothing when nothing changed',
+        args: [{ videoId: 'live', timeWatched: 1, watchProgress: 2 }, null],
+        result: { insertions: [], updates: [], deletions: [] },
+      },
     ],
     deleteOlderThan: [
       ...[-1, Number.NaN, now + 60_000, '1000'].map(cutoff => ({

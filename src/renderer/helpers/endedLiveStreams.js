@@ -1,5 +1,6 @@
 import { toRaw } from 'vue'
 
+import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import store from '../store/index'
 import { mapConcurrently } from './concurrent-map.js'
 import { getExternalMediaHistoryId, isExternalMediaHistoryId } from './externalMediaHistory.js'
@@ -28,8 +29,6 @@ const RECORDING_WAIT_MS = 24 * 60 * 60_000
 const REWIND_SECONDS = 15
 /** The longest stream Twitch allows, for entries that don't tell when theirs started */
 const MAX_STREAM_MS = 48 * 60 * 60_000
-/** Kick only lists the latest recordings of a channel, this many */
-const KICK_LIST_SIZE = 30
 const MAX_PAGES = 10
 
 /** @typedef {import('../../platforms/types').PlatformItem} PlatformItem */
@@ -51,22 +50,21 @@ export function replaceEndedLiveStreams() {
   return running
 }
 
+/**
+ * Saves the recording of a live stream whose history entry the channel's next
+ * stream took over. Never rejects.
+ * @param {object} stream the entry as it was before
+ * @returns {Promise<void>}
+ */
+export async function saveLiveStreamRecording(stream) {
+  if (supportsYtDlp) await replaceStream(stream)
+}
+
 async function replaceAll() {
   await store.dispatch('ensureHistoryLoaded')
   if (findLiveEntries().length === 0) return
-  const { findPlatformChannel, getPlatform } = await import('../../platforms/index')
   // Another window may have replaced them meanwhile
-  await withLock(LOCK_NAME, () => mapConcurrently(findLiveEntries(), CONCURRENCY, async (entry) => {
-    const channel = findPlatformChannel(entry.videoId, { anyHost: false })
-    if (!channel || !PLATFORM_IDS.has(channel.platform) || !isPlatformEnabled(channel.platform)) return
-    try {
-      const { ended, recording } = await findRecording(entry, getPlatform(channel.platform), channel.id)
-      if (ended) await replaceEntry(entry, recording)
-    } catch (error) {
-      // The next check tries again
-      console.warn('Could not look up the recording of a watched live stream', error)
-    }
-  }))
+  await withLock(LOCK_NAME, () => mapConcurrently(findLiveEntries(), CONCURRENCY, replaceStream))
 }
 
 function findLiveEntries() {
@@ -74,56 +72,64 @@ function findLiveEntries() {
     .filter(entry => entry.isLive === true && isExternalMediaHistoryId(entry.videoId) && Number.isFinite(entry.timeWatched))
 }
 
+/** @param {object} entry */
+async function replaceStream(entry) {
+  const scope = getDataScope()
+  // What the entry says now, as playback changes it
+  const stream = { ...toRaw(entry) }
+  try {
+    const { findPlatformChannel, getPlatform } = await import('../../platforms/index')
+    const channel = findPlatformChannel(stream.videoId, { anyHost: false })
+    if (!channel || !PLATFORM_IDS.has(channel.platform) || !isPlatformEnabled(channel.platform)) return
+    const { ended, recording } = await findRecording(stream, getPlatform(channel.platform), channel.id)
+    // Another profile's history has nothing to do with it
+    if (!ended || scope !== getDataScope()) return
+    await store.dispatch('moveLiveStreamToRecording', { stream, recording: recording ? toRecordingEntry(stream, recording) : null })
+  } catch (error) {
+    // The next check tries again
+    console.warn('Could not look up the recording of a watched live stream', error)
+  }
+}
+
 /**
- * @param {object} entry
+ * @param {object} stream the history entry
  * @param {import('../../platforms/types').Platform} platform
  * @param {string} channelId
  * @returns {Promise<{ ended: boolean, recording?: PlatformItem }>} `ended` tells that the entry
  *   can go: its recording was found, or it is certain that the channel lists none
  */
-async function findRecording(entry, platform, channelId) {
+async function findRecording(stream, platform, channelId) {
+  const isOverdue = Date.now() - stream.timeWatched >= RECORDING_WAIT_MS
   const fetch = getPlatformFetch(platform.id)
   const loaded = await platform.getChannelWithPage(fetch, channelId, 'videos')
   // Without a channel, such as a deleted one, there are no recordings either
-  if (!loaded) return { ended: isOverdue(entry) }
+  if (!loaded) return { ended: isOverdue }
 
-  const watchedAt = entry.timeWatched
-  const earliestStart = (entry.published > 0 ? entry.published : watchedAt - MAX_STREAM_MS) - TOLERANCE_MS
+  const earliestStart = (stream.published > 0 ? stream.published : stream.timeWatched - MAX_STREAM_MS) - TOLERANCE_MS
+  /** @type {PlatformItem[]} */
+  const videos = []
   let page = await loaded.page
-  for (let pages = 1; ; pages++) {
+  let isComplete = false
+  for (let pages = 1; !isComplete; pages++) {
     const items = page.results.flatMap(result => result.kind === 'item' ? [result.item] : [])
-    // Still the watched stream
-    if (items.some(item => item.isLive && (item.published === null || item.published - TOLERANCE_MS <= watchedAt))) return { ended: false }
-
-    const recording = pickRecording(items, watchedAt, entry.published)
-    if (recording) return { ended: true, recording }
-
+    if (items.some(item => item.isLive && isSameStream(item, stream))) return { ended: false }
+    videos.push(...items.filter(item => !item.isLive && item.published !== null))
     // The newest videos come first, so the recording can't follow one from before the stream
-    if (items.some(item => !item.isLive && item.published !== null && item.published < earliestStart)) return { ended: isOverdue(entry) }
-    if (!page.continuation) return { ended: isOverdue(entry) && (platform.id !== 'kick' || items.length < KICK_LIST_SIZE) }
-    if (pages === MAX_PAGES) return { ended: false }
+    isComplete = videos.some(video => video.published < earliestStart) || (!page.continuation && !page.isPartial)
+    if (isComplete || !page.continuation || pages === MAX_PAGES) break
     page = await platform.getChannelPage(fetch, loaded.channel, 'videos', page.continuation)
   }
-}
-
-/** Whether the recording of an entry's stream would have appeared by now */
-function isOverdue(entry) {
-  return Date.now() - entry.timeWatched >= RECORDING_WAIT_MS
+  const recording = pickRecording(videos, stream)
+  return { ended: Boolean(recording) || (isComplete && isOverdue), recording }
 }
 
 /**
- * @param {object} entry
- * @param {PlatformItem} [recording]
+ * Whether the channel's live stream is the watched one, and not a later one.
+ * @param {PlatformItem} item
+ * @param {object} stream
  */
-async function replaceEntry(entry, recording) {
-  // Watched again, removed, or of another profile since
-  const current = store.getters.getHistoryCacheById[entry.videoId]
-  if (current?.isLive !== true || current.timeWatched !== entry.timeWatched) return
-
-  // The entry can change while the recording is saved, so only what was copied is removed
-  const { videoId, timeWatched, watchProgress } = current
-  if (recording && !await store.dispatch('mergeHistoryBackup', [toRecordingEntry(current, recording)])) return
-  await store.dispatch('removeFromHistoryIfUnchanged', { videoId, timeWatched, watchProgress })
+function isSameStream(item, stream) {
+  return item.published === null || item.published - TOLERANCE_MS <= (stream.published > 0 ? stream.published : stream.timeWatched)
 }
 
 /** @param {PlatformItem} item */
@@ -132,19 +138,19 @@ function startOf(item) {
 }
 
 /**
- * The video that recorded the channel at a time. The next stream can start
- * within the tolerance, so the closest one wins.
- * @param {PlatformItem[]} items
- * @param {number} watchedAt
- * @param {number} streamStart 0 when unknown
+ * The video that recorded a stream, which starts with it. For streams whose
+ * start is unknown, it is the one that was recording when they were watched.
+ * @param {PlatformItem[]} videos
+ * @param {object} stream
  * @returns {PlatformItem | undefined}
  */
-function pickRecording(items, watchedAt, streamStart) {
-  /** How long before or after the video the stream was watched, 0 for during it */
-  const gap = (/** @type {PlatformItem} */ item) => Math.max(startOf(item) - watchedAt, watchedAt - startOf(item) - item.duration * 1000, 0)
-  const distance = (/** @type {PlatformItem} */ item) => streamStart > 0 ? Math.abs(startOf(item) - streamStart) : gap(item)
-  return items
-    .filter(item => !item.isLive && !item.isUpload && item.duration > 0 && startOf(item) !== null && gap(item) <= TOLERANCE_MS)
+function pickRecording(videos, stream) {
+  const distance = (/** @type {PlatformItem} */ video) => stream.published > 0
+    ? Math.abs(startOf(video) - stream.published)
+    : Math.max(startOf(video) - stream.timeWatched, stream.timeWatched - startOf(video) - video.duration * 1000, 0)
+  // The next stream can start within the tolerance, so the closest one wins
+  return videos
+    .filter(video => !video.isUpload && video.duration > 0 && distance(video) <= TOLERANCE_MS)
     .sort((a, b) => distance(a) - distance(b))[0]
 }
 
@@ -158,7 +164,7 @@ function toRecordingEntry(entry, recording) {
   if (!(reached > 0)) reached = store.getters.getWatchedProgressSavingMode === 'never' ? 0 : (entry.timeWatched - startOf(recording)) / 1000
   const watchProgress = Math.min(Math.max(reached - REWIND_SECONDS, 0), recording.duration)
   return {
-    ...toRaw(entry),
+    ...entry,
     videoId: getExternalMediaHistoryId(recording.url),
     title: recording.title,
     thumbnail: recording.thumbnail,

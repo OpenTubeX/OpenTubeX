@@ -369,12 +369,15 @@ const actions = {
 
   /**
    * @param {any} context
-   * @param {{ videoId: string, timeWatched: number, watchProgress?: number }} entry as it was read
+   * @param {{ stream: object, recording: object | null }} payload the entry of an ended live stream as it was
+   *   read, and the one of its recording, if there is any
    */
-  async removeFromHistoryIfUnchanged({ commit, dispatch, state }, entry) {
+  async moveLiveStreamToRecording({ commit, dispatch, state }, { stream, recording }) {
     try {
       await whenHistoryWritable({ dispatch, state })
-      if (await DBHistoryHandlers.deleteIfUnchanged(entry)) commit('removeFromHistoryCacheById', entry.videoId)
+      const { videoId, timeWatched, watchProgress } = stream
+      const changes = await DBHistoryHandlers.moveLiveStream({ videoId, timeWatched, watchProgress }, recording)
+      if (changes.updates.length + changes.deletions.length > 0) commit('applyHistorySyncChanges', changes)
     } catch (errMessage) {
       console.error(errMessage)
     }

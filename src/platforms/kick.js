@@ -223,10 +223,11 @@ function parseClip(clip, channel) {
 /**
  * @param {PlatformItem[]} items
  * @param {string | null} [continuation]
+ * @param {boolean} [isPartial]
  * @returns {PlatformPage}
  */
-function itemPage(items, continuation = null) {
-  return { results: items.map(item => ({ kind: 'item', item })), continuation }
+function itemPage(items, continuation = null, isPartial = false) {
+  return { results: items.map(item => ({ kind: 'item', item })), continuation, ...(isPartial ? { isPartial } : {}) }
 }
 
 /**
@@ -239,14 +240,17 @@ function requestChannel(fetch, slug, options) {
   return isKickSlug(slug) ? request(fetch, `${CHANNELS_URL}/${slug}`, options) : Promise.resolve(null)
 }
 
+/** How many past broadcasts Kick lists at most */
+const VIDEO_LIST_SIZE = 30
+
 /**
- * The live stream of a channel and its past broadcasts, of which Kick lists
- * the latest 30 at once.
+ * The live stream of a channel and its past broadcasts, of which Kick only
+ * lists the latest.
  * @param {PlatformFetch} fetch
  * @param {any} data the channel from Kick
  * @param {PlatformChannel} channel
  * @param {RequestOptions} [options]
- * @returns {Promise<PlatformItem[]>}
+ * @returns {Promise<PlatformPage>}
  */
 async function loadVideos(fetch, data, channel, options) {
   const number = numericId(data.id)
@@ -262,7 +266,7 @@ async function loadVideos(fetch, data, channel, options) {
         thumbnail: `${WEB_CHANNELS_URL}/${number}/thumbnail.jpeg?height=720`,
         archiveId: VIDEO_ID_PATTERN.test(recording?.id) ? recording.id : undefined
       })
-  return [...(live ? [live] : []), ...videos.flatMap(video => parseVideo(video, channel))]
+  return itemPage([...(live ? [live] : []), ...videos.flatMap(video => parseVideo(video, channel))], null, videos.length >= VIDEO_LIST_SIZE)
 }
 
 /**
@@ -298,7 +302,7 @@ async function loadClips(fetch, number, channel, cursor, options) {
  */
 async function loadTab(fetch, data, channel, tab, signal) {
   if (tab === 'clips') return loadClips(fetch, numericId(data.id), channel, null, { signal })
-  return tab === 'videos' ? itemPage(await loadVideos(fetch, data, channel, { signal })) : emptyPage()
+  return tab === 'videos' ? loadVideos(fetch, data, channel, { signal }) : emptyPage()
 }
 
 /** The videos that record the latest live streams, by the stream's ID */
@@ -405,7 +409,7 @@ const kick = {
     const data = await requestChannel(fetch, channel.id, options)
     // Such as a renamed channel, which keeps the items it had
     if (!data) throw new Error('Kick returned no channel')
-    return loadVideos(fetch, data, channel, options)
+    return (await loadVideos(fetch, data, channel, options)).results.flatMap(result => result.kind === 'item' ? [result.item] : [])
   },
 
   async search(fetch, query, type, continuation, signal) {

@@ -124,8 +124,9 @@
  * @typedef {{ server?: string, sort?: string, time?: string, duration?: string }} PlatformSearchOptions
  * `server` is the server that searches, for platforms whose users can choose
  * it. The others are the filters, and empty or missing for none.
- * @typedef {{ results: PlatformResult[], continuation: string | null }} PlatformPage
- * `continuation` loads the next page, null at the end.
+ * @typedef {{ results: PlatformResult[], continuation: string | null, isPartial?: true }} PlatformPage
+ * `continuation` loads the next page, null at the end. `isPartial` tells that
+ * the platform can have more items, but only lists the latest.
  *
  * @typedef {{
  *   id: string,

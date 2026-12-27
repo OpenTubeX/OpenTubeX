@@ -715,7 +715,7 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, provide, reactive, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, onUnmounted, provide, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { FtIcon } from '@opentubex/icons'
@@ -782,7 +782,7 @@ import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetada
 import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAvatar'
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
-import { replaceEndedLiveStreams } from '../../helpers/endedLiveStreams'
+import { saveLiveStreamRecording } from '../../helpers/endedLiveStreams'
 import { getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { webUrl, ytDlpDate } from '../../helpers/sharedMediaEntry'
 import { normalizeHttpUrl } from '../../../sharedUtils'
@@ -894,6 +894,8 @@ let streamedUrl = null
 let mediaHold = null
 /** How long media waits for the download records before it streams */
 const DOWNLOAD_RECORDS_WAIT_MS = 5000
+/** How far apart sources can state the start of one live stream */
+const SAME_LIVE_STREAM_TOLERANCE_MS = 60_000
 /** @type {AbortController | null} */
 let feedChaptersController = null
 const currentTime = ref(0)
@@ -1799,7 +1801,11 @@ function getMediaDuration() {
  * @param {boolean} [isWatched]
  */
 function addToHistory(watchProgress, isWatched) {
-  const prepared = prepareHistoryEntry()
+  // A record built while the startup history read is unfinished or failed
+  // would replace the stored one's details, so it is read first.
+  const prepared = historyEntry.value === undefined && store.state.history.historyDeferred
+    ? store.dispatch('ensureHistoryEntries', [historyId.value])
+    : null
   if (prepared) {
     const id = historyId.value
     // A retry of the same media meanwhile clears what this record is built from.
@@ -1819,16 +1825,15 @@ function addToHistory(watchProgress, isWatched) {
 }
 
 /**
- * What a write to the history has to wait for, if anything.
- * @returns {Promise<unknown> | null}
+ * A channel's live streams share their address, so the entry can be about
+ * another stream than the one that plays.
+ * @returns {number} below 0 for an earlier stream, above 0 for a later one
  */
-function prepareHistoryEntry() {
+function compareLiveEntry() {
   const entry = historyEntry.value
-  // A record built while the startup history read is unfinished or failed
-  // would replace the stored one's details, so it is read first.
-  if (entry === undefined) return store.state.history.historyDeferred ? store.dispatch('ensureHistoryEntries', [historyId.value]) : null
-  // The channel's previous stream has the same address, so its entry first makes way for its recording
-  return source.value.isLive && entry.isLive && entry.timeWatched < liveStartedAt.value ? replaceEndedLiveStreams() : null
+  if (!entry?.isLive || liveStartedAt.value === null) return 0
+  const difference = (entry.published ?? 0) - liveStartedAt.value
+  return Math.abs(difference) <= SAME_LIVE_STREAM_TOLERANCE_MS ? 0 : difference
 }
 
 /**
@@ -1837,7 +1842,9 @@ function prepareHistoryEntry() {
  */
 function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEntry.value)) {
   if (typeof watchProgress === 'function') watchProgress = watchProgress()
-  return trackAppExitWrite(store.dispatch('updateHistory', {
+  const isLive = source.value.isLive === true
+  const previousStream = isLive && compareLiveEntry() < 0 ? { ...toRaw(historyEntry.value) } : null
+  const write = trackAppExitWrite(store.dispatch('updateHistory', {
     ...historyEntry.value,
     thumbnail: '',
     ...mediaRecord(getMediaDuration()),
@@ -1845,9 +1852,13 @@ function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
     watchProgress,
     isWatched,
     timeWatched: Date.now(),
-    isLive: source.value.isLive === true,
+    // Tells the channel's streams apart
+    ...(isLive && liveStartedAt.value !== null ? { published: liveStartedAt.value } : {}),
+    isLive,
     isUpcoming: false,
   }))
+  if (previousStream) write.then(saved => saved && saveLiveStreamRecording(previousStream))
+  return write
 }
 
 function engageHistory() {
@@ -1884,19 +1895,13 @@ function addToHistoryOnce(chosenSeconds) {
     !isHistoryEntryWatched(historyEntry.value)
   // The saved progress is read once the entry is, as startup may not have read it yet.
   const write = addToHistory(() => source.value.isLive
-    ? (savesProgress ? livePosition : null) ?? getSavedLiveProgress()
+    ? (savesProgress ? livePosition : null) ?? (compareLiveEntry() === 0 ? historyEntry.value?.watchProgress : null) ?? 0
     : chosen ?? historyEntry.value?.watchProgress ?? 0, marksWatched || undefined)
   if (marksWatched) {
     watchedMarkPending = write
     write.finally(() => { if (watchedMarkPending === write) watchedMarkPending = null })
   }
   return true
-}
-
-/** The saved progress of the live stream, unless the entry is about an earlier one of the channel */
-function getSavedLiveProgress() {
-  const entry = historyEntry.value
-  return entry && !(entry.timeWatched < liveStartedAt.value) ? entry.watchProgress ?? 0 : 0
 }
 
 /**
@@ -2205,11 +2210,11 @@ function savePosition(whilePlaying = false) {
     }
     return
   }
-  // Once the stream ended, its recording can have replaced the entry
-  if (source.value.isLive && !historyEntry.value) return
+  // Once the stream ended, its recording or the channel's next stream can have replaced the entry
+  if (source.value.isLive && (!historyEntry.value || compareLiveEntry() > 0)) return
   const duration = source.value.isLive ? 0 : getMediaDuration()
   // Choosing another format can change which track sets the length.
-  if (historyEntry.value && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
+  if (historyEntry.value && compareLiveEntry() === 0 && !(duration > 0 && Math.abs(duration - historyEntry.value.lengthSeconds) > 1)) {
     trackAppExitWrite(store.dispatch(whilePlaying ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', {
       videoId: historyId.value,
       watchProgress: seconds,

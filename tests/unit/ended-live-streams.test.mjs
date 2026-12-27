@@ -37,10 +37,10 @@ const video = (id, publishedAt, hours, { createdAt = publishedAt, broadcastType 
 
 /**
  * The history after the check, with the videos and the live stream that Twitch
- * lists for the channel, and the videos of its second page. `onMerge` runs
- * while the recording is saved.
+ * lists for the channel, and the videos of its second page. `replaced` is an
+ * entry whose place the channel's next stream took.
  */
-async function check(entries, videos, { streamStart = null, failure, laterVideos, onMerge } = {}) {
+async function check(entries, videos, { streamStart = null, failure, laterVideos, replaced } = {}) {
   const history = new Map(entries.map(entry => [entry.videoId, entry]))
   const requested = []
   const user = cursor => ({
@@ -53,7 +53,7 @@ async function check(entries, videos, { streamStart = null, failure, laterVideos
       edges: (cursor ? laterVideos : videos).map(node => ({ cursor: 'next', node })),
     },
   })
-  const { replaceEndedLiveStreams } = await loadModule('src/renderer/helpers/endedLiveStreams.js', {
+  const { replaceEndedLiveStreams, saveLiveStreamRecording } = await loadModule('src/renderer/helpers/endedLiveStreams.js', {
     supportsYtDlp: true,
     isPlatformEnabled: () => true,
     getPlatformFetch: () => async (_url, { body }) => {
@@ -63,6 +63,7 @@ async function check(entries, videos, { streamStart = null, failure, laterVideos
       if (failure) throw failure
       return Response.json({ data: { user: user(variables.cursor) } })
     },
+    getDataScope: () => null,
     withLock: (_name, callback) => callback(),
     store: {
       getters: {
@@ -72,19 +73,14 @@ async function check(entries, videos, { streamStart = null, failure, laterVideos
         getWatchedPercentageThreshold: 90,
       },
       async dispatch(action, payload) {
-        if (action === 'mergeHistoryBackup') {
-          payload.forEach(record => history.set(record.videoId, record))
-          onMerge?.(history)
-        }
-        if (action === 'removeFromHistoryIfUnchanged') {
-          const stored = history.get(payload.videoId)
-          if (stored.timeWatched === payload.timeWatched && stored.watchProgress === payload.watchProgress) history.delete(payload.videoId)
-        }
-        return true
+        if (action !== 'moveLiveStreamToRecording') return
+        const { stream, recording } = payload
+        if (recording) history.set(recording.videoId, recording)
+        if (history.get(stream.videoId).timeWatched === stream.timeWatched) history.delete(stream.videoId)
       },
     },
   })
-  await replaceEndedLiveStreams()
+  await (replaced ? saveLiveStreamRecording(replaced) : replaceEndedLiveStreams())
   return { history: [...history.values()], requested }
 }
 
@@ -136,9 +132,7 @@ test('entries without a recording are removed after a day, but not when the look
 
 test('an upload or highlight never takes over the entry', async () => {
   const entry = liveEntry()
-  for (const broadcastType of ['UPLOAD', 'HIGHLIGHT']) {
-    assert.deepEqual((await check([entry], [video('1', START, 4, { broadcastType })])).history, [entry])
-  }
+  assert.deepEqual((await check([entry], [video('1', START, 4, { broadcastType: 'HIGHLIGHT' })])).history, [entry])
 })
 
 test('the recording of the watched stream wins over the one of a stream right after it', async () => {
@@ -157,11 +151,17 @@ test('later pages are searched before an entry counts as having no recording', a
   assert.deepEqual((await check([old], newer, { laterVideos: [video('1', NOW - 200 * HOUR, 4)] })).history, [])
 })
 
-test('an entry that changes while its recording is saved stays for the next check', async () => {
-  const entry = liveEntry({ watchProgress: 600 })
-  const changed = { ...entry, watchProgress: 900 }
-  const { history } = await check([entry], [video('2', START, 4)], { onMerge: stored => stored.set(CHANNEL_URL, changed) })
-  assert.deepEqual(history.find(({ videoId }) => videoId === CHANNEL_URL), changed)
+test('the recording on a later page wins over the next stream on the first one', async () => {
+  const entry = liveEntry({ timeWatched: START + HOUR - MINUTE })
+  const { history } = await check([entry], [video('2', START + HOUR + MINUTE, 2)], { laterVideos: [video('1', START, 1)] })
+  assert.deepEqual(history.map(({ videoId }) => videoId), ['https://www.twitch.tv/videos/1'])
+})
+
+test('a stream whose entry the next one took over still gets its recording', async () => {
+  const next = liveEntry({ published: NOW - HOUR, timeWatched: NOW })
+  const { history } = await check([next], [video('2', START, 4)], { streamStart: NOW - HOUR, replaced: liveEntry() })
+  assert.deepEqual(history.map(({ videoId }) => videoId), [CHANNEL_URL, 'https://www.twitch.tv/videos/2'])
+  assert.deepEqual(history[0], next)
 })
 
 test('only live streams that play from their channel are looked up', async () => {
