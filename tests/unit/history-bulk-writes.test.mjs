@@ -89,9 +89,9 @@ test('restoring history merges into the saved records without dropping ones save
   const { db, History } = await fixture(t)
   await db.history.insertAsync([record(1), record(2)])
 
-  // Playback saves progress for a new video while the restore is queued
+  // Playback saves a new video while the restore is queued
   const [, merged] = await Promise.all([
-    History.updateWatchProgress('video-9', 42),
+    History.upsert({ ...record(9), watchProgress: 42 }),
     History.mergeBackup([{ ...record(1), timeWatched: 0, title: 'Older title', watchProgress: 50 }, record(3)]),
   ])
 

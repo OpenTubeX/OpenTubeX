@@ -7,6 +7,7 @@ import {
   removeLegacyExternalMediaPositions,
 } from '../../src/renderer/helpers/externalMediaHistory.js'
 import { mergeBackupPlaylist } from '../../src/renderer/helpers/unifiedBackup.js'
+import { getContinueWatchingCandidates } from '../../src/renderer/helpers/homeSections.js'
 import { mergeHistory } from '../../src/renderer/helpers/sync-history-merge.js'
 import { memoryStorage } from '../helpers/globals.mjs'
 
@@ -58,6 +59,62 @@ test('only encrypted sync uploads media from other sites', () => {
     })
     assert.deepEqual(historyToUpload.map(entry => entry.video.id), encrypted ? [record.videoId] : [])
   }
+})
+
+test('removing a live stream on one device keeps a later one another device watched at the same address', () => {
+  const videoId = 'https://www.twitch.tv/example'
+  const options = {
+    allowMissingUploader: true,
+    allowExternalMedia: true,
+    deletions: { history: { confirmed: [videoId], remote: [videoId] } },
+  }
+  const HOUR = 3_600_000
+  const at = (published, timeWatched) => ({ videoId, title: 'Example', published, lengthSeconds: 0, watchProgress: 5, isWatched: false, isLive: true, timeWatched })
+  const earlier = at(HOUR, 2 * HOUR)
+  const later = at(30 * HOUR, 31 * HOUR)
+  const { next: previous, historyToUpload: [earlierEntry] } = mergeHistory({ localHistory: [earlier], remoteHistory: [], options })
+  const [laterEntry] = mergeHistory({ localHistory: [later], remoteHistory: [], options }).historyToUpload
+
+  // The device that removed it
+  const removed = mergeHistory({ localHistory: [], remoteHistory: [laterEntry], previous, options })
+  assert.deepEqual(removed.remoteDeletions, [])
+  assert.deepEqual(removed.insertions.map(record => record.timeWatched), [later.timeWatched])
+  assert.deepEqual(mergeHistory({ localHistory: [], remoteHistory: [earlierEntry], previous, options }).remoteDeletions, [videoId])
+
+  // The other device, after the removal reached the server
+  const watched = mergeHistory({ localHistory: [later], remoteHistory: [], previous, options })
+  assert.deepEqual(watched.deletions, [])
+  assert.deepEqual(watched.historyToUpload.map(entry => entry.metadata.added_date), [later.timeWatched])
+
+  // Watching the same stream again doesn't undo its removal
+  const again = at(HOUR, 3 * HOUR)
+  assert.deepEqual(mergeHistory({ localHistory: [again], remoteHistory: [], previous, options }).deletions, [videoId])
+  // Baselines of earlier versions don't tell the streams apart
+  for (const baseline of [[videoId], { [videoId]: earlierEntry.metadata }]) {
+    assert.deepEqual(mergeHistory({ localHistory: [later], remoteHistory: [], previous: baseline, options }).deletions, [videoId])
+  }
+
+  // Other addresses always play the same media, whose date can still change
+  const mediaId = 'https://videos.example.test/unknown-length'
+  const { next: mediaBaseline } = mergeHistory({ localHistory: [{ ...earlier, videoId: mediaId, isLive: false }], remoteHistory: [], options })
+  assert.deepEqual(mergeHistory({
+    localHistory: [{ ...later, videoId: mediaId, isLive: false }], remoteHistory: [], previous: mediaBaseline, options,
+  }).deletions, [mediaId])
+})
+
+test('a synced live stream stays live on other devices, so it is not offered to continue', () => {
+  const entry = overrides => ({ title: 'Example', published: 1000, lengthSeconds: 0, watchProgress: 5, isWatched: false, timeWatched: 2000, ...overrides })
+  const localHistory = [
+    entry({ videoId: 'https://www.twitch.tv/example', isLive: true }),
+    entry({ videoId: 'https://kick.com/example', isLive: true }),
+    entry({ videoId: 'https://www.twitch.tv/videos/1', lengthSeconds: 60 }),
+    entry({ videoId: 'https://videos.example.test/unknown-length' }),
+  ]
+  const options = { allowMissingUploader: true, allowExternalMedia: true }
+  const { historyToUpload } = mergeHistory({ localHistory, remoteHistory: [], options })
+  const { insertions } = mergeHistory({ localHistory: [], remoteHistory: historyToUpload, options })
+  assert.deepEqual(insertions.map(record => record.isLive), [true, true, false, false])
+  assert.deepEqual(getContinueWatchingCandidates(insertions).map(record => record.videoId), localHistory.slice(2).map(record => record.videoId))
 })
 
 test('imported playlists keep media from other sites only by a plain web address', () => {

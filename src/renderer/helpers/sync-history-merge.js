@@ -1,6 +1,6 @@
 import { SyncServerDataLossError } from './sync-server-errors.js'
 import { syncDeletionKey } from './sync-deletions.js'
-import { isExternalMediaHistoryId } from './externalMediaHistory.js'
+import { SAME_LIVE_STREAM_TOLERANCE_MS, isExternalMediaHistoryId, isLiveChannelHistoryId } from './externalMediaHistory.js'
 import { knowsPublishDate } from '../../historyRepair.js'
 
 export const DEFAULT_CHANNEL_AVATAR = 'https://yt3.googleusercontent.com/ytc/default'
@@ -163,8 +163,9 @@ function historyToLocal(entry, local) {
     watchProgress: (entry.metadata.position_millis ?? 0) / 1000,
     isWatched: entry.metadata.watched_state === 'completed',
     timeWatched: entry.metadata.added_date,
-    // Sync stores unknown durations as zero and does not carry live status.
-    isLive: entry.video.duration > 0 ? false : local?.isLive === true,
+    // Sync stores unknown durations as zero and does not carry live status,
+    // which only the address of a channel tells.
+    isLive: entry.video.duration > 0 ? false : local?.isLive === true || isLiveChannelHistoryId(entry.video.id),
     ...(entry.video.duration > 0 && local?.liveNow === true ? { liveNow: false } : {}),
     isUpcoming: entry.video.duration > 0 ? false : local?.isUpcoming === true,
     type: 'video',
@@ -264,13 +265,37 @@ function withoutCopiedDate(entry, local) {
     : entry
 }
 
+/**
+ * What the baseline saves of a synced entry. Channels reuse the address of
+ * their live streams, so those also save when they started.
+ */
+export function toHistoryBaseline({ video, metadata }) {
+  return isLiveChannelHistoryId(video.id) && !(video.duration > 0) && video.upload_date > 0
+    ? { ...metadata, published: video.upload_date }
+    : { ...metadata }
+}
+
+/**
+ * Whether an entry that one side deleted is a later live stream on the other,
+ * which the deletion wasn't for. Baselines of earlier versions don't tell when
+ * the stream started, and a deletion applies then.
+ */
+function isLaterLiveStream(baseline, entry) {
+  return baseline?.published > 0 && toHistoryBaseline(entry).published > baseline.published + SAME_LIVE_STREAM_TOLERANCE_MS
+}
+
 export function mergeHistory({ localHistory, remoteHistory, previous = {}, acknowledged = {}, options = {} }) {
   const previousStates = historyBaseline(previous, acknowledged)
-  const previousIds = previousStates.keys()
   const next = {}
   const syncableLocalHistory = localHistory.filter(record => historyToRemote(record, options) !== null)
   const localById = mapBy(syncableLocalHistory, record => record.videoId)
   const remoteById = mapBy(remoteHistory, entry => entry.video.id)
+  const previousIds = Array.from(previousStates.keys()).filter(id => {
+    const local = localById.get(id)
+    const remote = remoteById.get(id)
+    if (Boolean(local) === Boolean(remote)) return true
+    return !isLaterLiveStream(previousStates.get(id), remote ?? historyToRemote(local, options))
+  })
   const mergedIds = mergeIds(localById.keys(), remoteById.keys(), previousIds, {
     ...options,
     collection: 'history',
@@ -357,7 +382,7 @@ export function mergeHistory({ localHistory, remoteHistory, previous = {}, ackno
     let enrichedVideo = remote && local ? enrichHistoryVideo(remote.video, localPayload.video) : remote?.video
     if (repairedDuration) enrichedVideo = { ...enrichedVideo, duration: localDuration }
     const payload = watchStateChanged ? localPayload : { ...remote, video: enrichedVideo }
-    next[id] = { ...payload.metadata }
+    next[id] = toHistoryBaseline(payload)
     if (watchStateChanged || clearsDate || (remote && enrichedVideo !== remote.video)) historyToUpload.push(payload)
     if (!useLocal) {
       if (local) localUpdates.push(merged)
@@ -370,7 +395,7 @@ export function mergeHistory({ localHistory, remoteHistory, previous = {}, ackno
   const baselineChanged = Array.isArray(previous) || previousStates.size !== mergedIds.size ||
     Object.entries(next).some(([id, metadata]) => {
       const saved = previousStates.get(id)
-      return !saved || !historyStateEquals({ metadata }, { metadata: saved })
+      return !saved || saved.published !== metadata.published || !historyStateEquals({ metadata }, { metadata: saved })
     })
 
   return { next, baselineChanged, historyToUpload, remoteDeletions, insertions: localInsertions, updates: localUpdates, deletions: localDeletions }

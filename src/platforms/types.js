@@ -32,8 +32,10 @@
  *   published: number | null,
  *   duration?: number,
  *   viewCount?: number,
+ *   startedAt?: number,
  *   isLive?: true,
  *   isUpcoming?: true,
+ *   isUpload?: true,
  *   isAudio?: true,
  *   archiveId?: string,
  *   chapters?: PlatformChapter[],
@@ -49,6 +51,9 @@
  * yt-dlp plays. `channelId` is the `id` of its PlatformChannel, or empty when
  * unknown. `authorAvatar` is the channel's avatar, where the response that
  * lists the item includes it. `published` is in milliseconds, `duration` in seconds.
+ * `startedAt` is when the live stream that a video records started, in
+ * milliseconds, where the video was published later. `isUpload` marks videos
+ * of a live streaming platform that don't record a whole stream, where known.
  * `chapters` are in order, and only listed when there are several.
  * `mutedSeconds` is how much of it is muted, `expires` when the platform
  * deletes it, in milliseconds. `previewStrip` is an image of 16:9 frames
@@ -119,8 +124,9 @@
  * @typedef {{ server?: string, sort?: string, time?: string, duration?: string }} PlatformSearchOptions
  * `server` is the server that searches, for platforms whose users can choose
  * it. The others are the filters, and empty or missing for none.
- * @typedef {{ results: PlatformResult[], continuation: string | null }} PlatformPage
- * `continuation` loads the next page, null at the end.
+ * @typedef {{ results: PlatformResult[], continuation: string | null, isPartial?: true }} PlatformPage
+ * `continuation` loads the next page, null at the end. `isPartial` tells that
+ * the platform can have more items than it lists.
  *
  * @typedef {{
  *   id: string,

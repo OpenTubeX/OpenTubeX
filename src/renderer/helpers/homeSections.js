@@ -1,4 +1,5 @@
 import { UNFINISHED_DOWNLOAD_STATUSES } from './downloadStatuses.js'
+import { isExternalMediaHistoryId } from './externalMediaHistory.js'
 
 const HOME_SECTION_IDS = Object.freeze([
   'continueWatching',
@@ -71,6 +72,8 @@ export function getContinueWatchingCandidates(history) {
   return history.filter(entry => {
     const progress = Number(entry.watchProgress)
     if (!Number.isFinite(progress) || progress <= 0 || entry.isWatched === true) return false
+    // Live streams on other sites open at their live edge, so they can't continue
+    if (entry.isLive === true && isExternalMediaHistoryId(entry.videoId)) return false
     const duration = Number(entry.lengthSeconds)
 
     return !Number.isFinite(duration) || duration <= 0 || progress < duration

@@ -73,10 +73,10 @@ test('clearing history waits for history writes queued before it', async t => {
   })
   await db.history.insertAsync({ videoId: 'old', title: 'Old', isWatched: true, watchProgress: 0, timeWatched: 1 })
 
-  // Hold the history queue, then queue a progress write before clearing.
+  // Hold the history queue, then queue a history write before clearing.
   const deletion = History.deleteOlderThan(10)
   await removingRecommendations.promise
-  const progress = History.updateWatchProgress('video', 30)
+  const progress = History.upsert({ videoId: 'video', title: 'Video', isWatched: false, watchProgress: 30, timeWatched: 20 })
   const clear = History.deleteAll()
   await new Promise(resolve => setImmediate(resolve))
   releaseRecommendations.resolve()

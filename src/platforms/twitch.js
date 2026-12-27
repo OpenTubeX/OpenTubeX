@@ -31,7 +31,7 @@ const BROWSE_STREAMS = 30
 /** The fields of a list's page, with the cursor of the next one on its last item */
 const PAGE_FIELDS = 'pageInfo { hasNextPage } edges { cursor node'
 const CHANNEL_FIELDS = 'id login displayName profileImageURL(width: 300) bannerImageURL description followers { totalCount }'
-const VIDEO_FIELDS = `id title publishedAt createdAt lengthSeconds viewCount previewThumbnailURL(width: 640, height: 360) game { displayName } ${VIDEO_DETAIL_FIELDS}`
+const VIDEO_FIELDS = `id title publishedAt createdAt lengthSeconds viewCount broadcastType previewThumbnailURL(width: 640, height: 360) game { displayName } ${VIDEO_DETAIL_FIELDS}`
 const CLIP_FIELDS = 'slug title createdAt durationSeconds viewCount thumbnailURL(width: 480, height: 272) game { displayName }'
 const CATEGORY_FIELDS = 'slug displayName viewersCount boxArtURL(width: 285, height: 380)'
 const CATEGORY_PAGE_FIELDS = `${CATEGORY_FIELDS} description followersCount tags(tagType: CONTENT) { localizedName }`
@@ -324,7 +324,9 @@ async function tabPage(fetch, user, field, signal) {
   const parsed = parseTwitchUser(user)
   // The live stream comes first, without the video recording it
   const items = !parsed ? [] : field === 'clips' ? parsed.feed.clips : [...await addTwitchCollaborations(fetch, parsed.feed.live, signal), ...parsed.feed.videos]
-  return { results: items.flatMap(itemResults), continuation: parsed ? nextCursor(user[field]) : null }
+  const continuation = parsed ? nextCursor(user[field]) : null
+  const isPartial = continuation === null && user?.[field]?.pageInfo?.hasNextPage === true
+  return { results: items.flatMap(itemResults), continuation, ...(isPartial ? { isPartial } : {}) }
 }
 
 /** @type {Platform} */
@@ -356,7 +358,10 @@ const twitch = {
 
   async getChannelPage(fetch, channel, tab, continuation, signal) {
     if (!TWITCH_ID_PATTERN.test(channel.id)) return emptyPage()
-    return (await requestUserWithTab(fetch, { id: channel.id }, tab, continuation, signal)).page
+    const { user, page } = await requestUserWithTab(fetch, { id: channel.id }, tab, continuation, signal)
+    // An empty page would look like the end of the list
+    if (!user) throw new Error('Twitch returned no channel')
+    return page
   },
 
   async getLatestItems(fetch, channel, signal) {

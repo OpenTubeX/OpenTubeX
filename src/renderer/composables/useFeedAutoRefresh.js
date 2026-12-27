@@ -1,9 +1,7 @@
 import { computed, watch } from 'vue'
 
 import { isAppHidden } from '../helpers/appVisibility.js'
-
-/** The longest delay that `setTimeout` takes */
-const MAX_TIMER_DELAY_MS = 2 ** 31 - 1
+import { runAt } from '../../sharedUtils.js'
 
 /**
  * @typedef {object} AutoRefreshedFeed
@@ -23,7 +21,8 @@ const MAX_TIMER_DELAY_MS = 2 ** 31 - 1
  * @param {AutoRefreshedFeed} feed
  */
 export function useFeedAutoRefresh(dataReady, feed) {
-  let timer = null
+  /** Cancels the wait for the deadline */
+  let cancelWait = () => {}
   let active = false
   // Changes with each start and stop, so work from before a stop is dropped
   let run = 0
@@ -36,9 +35,9 @@ export function useFeedAutoRefresh(dataReady, feed) {
   watch([dataReady, interval, feed.nextAutoRefresh], schedule)
 
   function schedule() {
-    clearTimeout(timer)
-    timer = null
-    if (!active || !dataReady.value || interval.value <= 0) return
+    cancelWait()
+    // Showing the app schedules again
+    if (!active || !dataReady.value || interval.value <= 0 || isAppHidden()) return
 
     const deadline = feed.nextAutoRefresh.value
     if (deadline === null) {
@@ -46,12 +45,10 @@ export function useFeedAutoRefresh(dataReady, feed) {
       feed.setNextAutoRefresh(Date.now() + interval.value)
       return
     }
-    // Later deadlines would overflow the timer, which then fires right away
-    timer = setTimeout(refreshIfDue, Math.min(Math.max(0, deadline - Date.now()), MAX_TIMER_DELAY_MS))
+    cancelWait = runAt(refreshIfDue, deadline)
   }
 
   async function refreshIfDue() {
-    timer = null
     const current = run
     // Continues once the app is visible and online again
     const canRefresh = () => current === run && dataReady.value && !isAppHidden() && navigator.onLine !== false
@@ -85,25 +82,20 @@ export function useFeedAutoRefresh(dataReady, feed) {
     })
   }
 
-  function refreshIfOverdue() {
-    if (!isAppHidden() && timer === null) schedule()
-  }
-
   function start() {
     active = true
     run++
-    document.addEventListener('visibilitychange', refreshIfOverdue)
-    window.addEventListener('online', refreshIfOverdue)
+    document.addEventListener('visibilitychange', schedule)
+    window.addEventListener('online', schedule)
     schedule()
   }
 
   function stop() {
     active = false
     run++
-    clearTimeout(timer)
-    timer = null
-    document.removeEventListener('visibilitychange', refreshIfOverdue)
-    window.removeEventListener('online', refreshIfOverdue)
+    cancelWait()
+    document.removeEventListener('visibilitychange', schedule)
+    window.removeEventListener('online', schedule)
   }
 
   return { start, stop }

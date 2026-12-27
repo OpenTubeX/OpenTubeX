@@ -399,6 +399,7 @@ import store from '../../store'
 import { needsHistoryRepair } from '../../../historyRepair'
 import { filterBySearchAsync, VIDEO_SEARCH_FIELDS } from '../../helpers/localSearch'
 import { filterHistoryByDateAndChannel, getHistoryChannels, parseHistoryDate } from '../../helpers/historyBrowse'
+import { replaceEndedLiveStreams } from '../../helpers/endedLiveStreams'
 import { canMarkHistoryEntryAsWatched } from '../../helpers/history'
 import { historyRepairState, metadataRepairBusy, repairCookiesConfigured, startHistoryRepair } from '../../helpers/historyRepair'
 import { clampOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -773,6 +774,10 @@ watch(fullData, filterHistory)
 onMounted(() => {
   historyMounted = true
 })
+
+watch(() => tabForeground?.value !== false, shown => {
+  if (shown) replaceEndedLiveStreams()
+}, { immediate: true })
 
 onBeforeUnmount(() => {
   searchGeneration++

@@ -267,10 +267,10 @@ async function scheduleChecks() {
     sendToAppWindows(IpcChannels.REMOVED_VIDEOS_PENDING)
     return
   }
-  // Timers overflow after about 24.8 days; the next one reschedules.
+  // Timers don't count the time that the computer sleeps, so long waits check again meanwhile.
   checkTimer = setTimeout(() => {
     scheduleChecks().catch(error => console.error('Failed to schedule removed video checks', error))
-  }, Math.min(delay, 2 ** 31 - 1))
+  }, Math.min(delay, SCAN_TICK_MS))
   checkTimer.unref?.()
 }
 

@@ -53,7 +53,7 @@ test('sync insertions keep a record watched more recently in another window', as
 
 test('sync insertions replace a progress-only record', async t => {
   const { db, History } = await fixture(t)
-  await History.updateWatchProgress('video', 20)
+  await db.history.insertAsync({ videoId: 'video', watchProgress: 20 })
 
   const skipped = await History.applySyncChanges({ insertions: [record('video', { timeWatched: 2 })], updates: [], deletions: [] })
 
@@ -62,6 +62,46 @@ test('sync insertions replace a progress-only record', async t => {
   assert.equal(stored.length, 1)
   assert.equal(stored[0].timeWatched, 2)
   assert.equal(stored[0].title, 'video')
+})
+
+test('progress saved after a removal does not bring the record back', async t => {
+  const { db, History } = await fixture(t)
+  await History.upsert(record('video'))
+  await Promise.all([History.delete('video'), History.updateWatchProgress('video', 20)])
+  assert.deepEqual(await db.history.findAsync({}), [])
+})
+
+test('a live stream moves to its recording only while its record is there, and unchanged', async t => {
+  const { db, History } = await fixture(t)
+  const read = { videoId: 'live', timeWatched: 3, watchProgress: 10 }
+  const recording = record('recording', { timeWatched: 3, watchProgress: 10 })
+  const ids = async () => (await db.history.findAsync({})).map(({ videoId }) => videoId).sort()
+
+  // Cleared meanwhile
+  await History.upsert(record('live', read))
+  await Promise.all([History.deleteAll(), History.moveLiveStream(read, recording)])
+  assert.deepEqual(await ids(), [])
+
+  // Cleared, and the next stream watched meanwhile
+  await History.upsert(record('live', { timeWatched: 9 }))
+  await History.moveLiveStream(read, recording)
+  await History.moveLiveStream(read, recording, 8)
+  assert.deepEqual(await ids(), ['live'])
+
+  // The next stream took over the record
+  await History.moveLiveStream(read, recording, 9)
+  assert.deepEqual(await ids(), ['live', 'recording'])
+  await History.deleteAll()
+
+  // Played on meanwhile
+  await History.upsert(record('live', read))
+  await Promise.all([History.updateWatchProgress('live', 20), History.moveLiveStream(read, recording)])
+  assert.deepEqual(await ids(), ['live'])
+
+  const changes = await History.moveLiveStream({ ...read, watchProgress: 20 }, { ...recording, watchProgress: 20 })
+  assert.deepEqual([...changes.deletions], ['live'])
+  assert.deepEqual(await ids(), ['recording'])
+  assert.equal((await db.history.findAsync({}))[0].watchProgress, 20)
 })
 
 test('playback writes wait for a running sync instead of creating a duplicate', async t => {

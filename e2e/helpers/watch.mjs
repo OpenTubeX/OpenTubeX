@@ -726,7 +726,11 @@ export async function startFakeLiveChat(watchView, { replay = false, messages } 
         }
       },
       start(first = messages) {
-        if (first) chat.emit('start', { actions: first.map(toAction) })
+        if (!first) return
+        const actions = first.map(toAction)
+        chat.emit('start', { actions })
+        // Like youtubei.js, replays also emit each message of the first batch
+        if (replay) actions.forEach(action => chat.emit('chat-update', action))
       },
       update: added => added.forEach(message => chat.emit('chat-update', toAction(message))),
       stop() { chat.stopped = true },

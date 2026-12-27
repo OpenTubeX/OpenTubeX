@@ -623,19 +623,21 @@ class History {
   }
 
   static _mergeRecords(records, merge) {
-    return Settings.runSeenStateUpdate(async () => {
-      const saved = new Map((await this.db.history.findAsync({ videoId: { $in: records.map(record => record.videoId) } }))
-        .map(record => [record.videoId, record]))
-      const merged = new Map()
-      for (const record of records) {
-        merged.set(record.videoId, merge(merged.get(record.videoId) ?? saved.get(record.videoId), record))
-      }
-      const replacements = [...merged.values()].map(historyReplacement)
-      throwHistoryUpdateError(await updateHistoryRecords(this.db.history, replacements.map(record => ({
-        query: { videoId: record.videoId }, update: record, options: { upsert: true },
-      }))))
-      return replacements
-    })
+    return Settings.runSeenStateUpdate(() => this._mergeRecordsNow(records, merge))
+  }
+
+  static async _mergeRecordsNow(records, merge) {
+    const saved = new Map((await this.db.history.findAsync({ videoId: { $in: records.map(record => record.videoId) } }))
+      .map(record => [record.videoId, record]))
+    const merged = new Map()
+    for (const record of records) {
+      merged.set(record.videoId, merge(merged.get(record.videoId) ?? saved.get(record.videoId), record))
+    }
+    const replacements = [...merged.values()].map(historyReplacement)
+    throwHistoryUpdateError(await updateHistoryRecords(this.db.history, replacements.map(record => ({
+      query: { videoId: record.videoId }, update: record, options: { upsert: true },
+    }))))
+    return replacements
   }
 
   static overwrite(records) {
@@ -707,7 +709,7 @@ class History {
     // that history loading blocks on. Once every record has been migrated the
     // answer can never change, so record that and skip the scan on later runs.
     //
-    // Skipping it later is safe even though `updateWatchProgress` can upsert a
+    // Skipping it later is safe even though `updateLastViewedPlaylist` can upsert a
     // record without the field: such a record has no `lengthSeconds`, so the
     // migration would only ever have derived `isWatched: false` for it, and
     // `isHistoryEntryWatched` falls back to the same threshold when the field
@@ -747,7 +749,7 @@ class History {
   }
 
   static updateWatchProgress(videoId, watchProgress) {
-    return Settings.runSeenStateUpdate(() => this.db.history.updateAsync({ videoId }, { $set: { watchProgress } }, { upsert: true }))
+    return Settings.runSeenStateUpdate(() => this.db.history.updateAsync({ videoId }, { $set: { watchProgress } }))
   }
 
   static updateLastViewedPlaylist(videoId, lastViewedPlaylistId, lastViewedPlaylistType, lastViewedPlaylistItemId) {
@@ -780,6 +782,39 @@ class History {
     return Settings.runSeenStateUpdate(async () => {
       await this.recommendations.remove([videoId])
       return this.db.history.removeAsync({ videoId })
+    })
+  }
+
+  /**
+   * Saves the recording of a live stream that ended and removes the stream's
+   * record. Nothing happens once the record was removed, watched again, or
+   * played on since it was read, as the recording would get an older position.
+   * @param {{ videoId: string, timeWatched: number, watchProgress?: number }} stream the record as it was read
+   * @param {object | null} recording the record to save, merged with a saved one
+   * @param {number} [nextTimeWatched] the watch time of the channel's next stream, when that took over the
+   *   record, which then stays
+   * @returns {Promise<{ insertions: [], updates: object[], deletions: string[] }>} what changed
+   */
+  static moveLiveStream({ videoId, timeWatched, watchProgress }, recording, nextTimeWatched) {
+    return Settings.runSeenStateUpdate(async () => {
+      const [stored] = await this.db.history.findAsync({ videoId })
+      const isCurrent = nextTimeWatched === undefined
+        ? stored?.timeWatched === timeWatched && stored.watchProgress === watchProgress
+        : stored?.timeWatched === nextTimeWatched
+      if (!isCurrent) return { insertions: [], updates: [], deletions: [] }
+      const updates = recording ? await this._mergeRecordsNow([recording], mergeBackupHistoryRecord) : []
+      const deletions = nextTimeWatched === undefined ? [videoId] : []
+      if (deletions.length > 0) {
+        try {
+          await this.recommendations.remove(deletions)
+          await this.db.history.removeAsync({ videoId })
+        } catch (error) {
+          // The recording is saved, which the windows have to know. The next check removes the record.
+          console.error(error)
+          return { insertions: [], updates, deletions: [] }
+        }
+      }
+      return { insertions: [], updates, deletions }
     })
   }
 

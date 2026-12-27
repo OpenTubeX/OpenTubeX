@@ -136,3 +136,26 @@ export function withRequestTimeout(signal, ms) {
   const timeout = AbortSignal.timeout(ms)
   return signal ? AbortSignal.any([signal, timeout]) : timeout
 }
+
+/** How often a long wait compares its deadline with the clock */
+const DEADLINE_CHECK_MS = 60_000
+
+/**
+ * Runs `callback` once the clock reaches a time. Timers don't count the time
+ * that the device sleeps, so a single long one would run late by that much.
+ * @param {() => void} callback
+ * @param {number} timestamp in ms since the epoch
+ * @returns {() => void} cancels it
+ */
+export function runAt(callback, timestamp) {
+  /** @type {ReturnType<typeof setTimeout>} */
+  let timer
+  const wait = () => {
+    const remaining = timestamp - Date.now()
+    timer = remaining > DEADLINE_CHECK_MS
+      ? setTimeout(wait, DEADLINE_CHECK_MS)
+      : setTimeout(callback, Math.max(0, remaining))
+  }
+  wait()
+  return () => clearTimeout(timer)
+}

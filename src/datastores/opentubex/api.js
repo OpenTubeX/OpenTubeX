@@ -124,6 +124,9 @@ export const history = defineDatastoreApi('history', {
     },
     reply: skipped => [...new Set(skipped)],
   },
+  moveLiveStream: {
+    broadcast: (_args, changes) => changes.updates.length + changes.deletions.length > 0 ? { event: 'applySyncChanges', data: changes } : null,
+  },
   deleteOlderThan: {
     validate: ([cutoff]) => checkCutoff(cutoff, 'history'),
     run: (store, [cutoff], { getPlayingVideoIds }) => store.deleteOlderThan(cutoff, getPlayingVideoIds()),
