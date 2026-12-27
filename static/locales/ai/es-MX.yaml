@@ -3538,7 +3538,7 @@ Tooltips:
     Use YouTube-style Shorts: Muestra los Shorts en una cuadrícula vertical en las páginas de suscripciones y canales y usa el reproductor de Shorts al estilo de YouTube.
     Loop Shorts: Al activarlo, los Shorts se reinician automáticamente. Si se desactiva, se detienen al final y muestran un botón para volver a reproducirlos.
     Autoplay Next Short: Si se activa, el siguiente Short del feed se reproduce cuando termina uno. El último Short, y un Short con los comentarios u otro panel abierto, siguen en su lugar la opción Repetir Shorts.
-    Enable Video Zoom: Muestra el control Zoom en el menú de ajustes del reproductor y te permite hacer zoom pellizcando o con atajos de teclado, y luego desplazar el video ampliado.
+    Enable Video Zoom: Haz zoom desde el menú del reproductor, pellizcando o con atajos. Arrastra con el mouse o con dos dedos para desplazar la imagen.
     Enable Seek History: Recuerda desde dónde saltaste en cada video hasta que se cierre la aplicación. Muestra la lista del historial de saltos en el menú de configuración del reproductor y activa sus atajos de teclado.
     Voice-over Translation: "Envía el ID, la duración y el idioma elegido del video al servicio no oficial de traducción por voz superpuesta de Yandex cuando solicitas una traducción."
     Hold to Speed Up: Mantén presionado el reproductor, o mantén pulsada la barra espaciadora, para multiplicar temporalmente la velocidad de reproducción actual por el valor seleccionado.

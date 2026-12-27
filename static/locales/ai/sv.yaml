@@ -3188,7 +3188,7 @@ Tooltips:
     Use YouTube-style Shorts: Visar Shorts i ett stående rutnät på prenumerations- och kanalsidor och använder Shorts-spelaren i YouTube-stil.
     Loop Shorts: När funktionen är aktiverad startar Shorts om automatiskt. När den är inaktiverad stannar Shorts vid slutet och visar en knapp för att spela upp igen.
     Autoplay Next Short: När detta är aktiverat spelas nästa Short i flödet upp när en slutar. Den sista Shorten, och en Short med kommentarer eller en annan panel öppen, följer i stället Repetera Shorts.
-    Enable Video Zoom: Visar zoomkontrollen i spelarens inställningsmeny och låter dig zooma genom att nypa eller med kortkommandon och sedan panorera i den zoomade videon.
+    Enable Video Zoom: Zooma från spelarens meny, genom att nypa eller med kortkommandon. Dra med musen eller två fingrar för att panorera.
     Enable Seek History: Kommer ihåg var du hoppade ifrån i varje video tills appen stängs. Visar hopphistoriklistan i spelarens inställningsmeny och aktiverar dess kortkommandon.
     Voice-over Translation: "Skickar videons ID, längd och valt språk till Yandex inofficiella tjänst för dubbningsöversättning när du begär en översättning."
     Hold to Speed Up: Tryck och håll på spelaren, eller håll ned mellanslagstangenten, för att tillfälligt multiplicera den aktuella uppspelningshastigheten med det valda värdet.

@@ -3187,7 +3187,7 @@ Tooltips:
     Use YouTube-style Shorts: Na stránkach odberov a kanálov zobrazí krátke videá v mriežke na výšku a použije prehrávač v štýle YouTube Shorts.
     Loop Shorts: Po zapnutí sa krátke videá automaticky spustia odznova. Po vypnutí sa na konci zastavia a zobrazia tlačidlo opätovného prehrania.
     Autoplay Next Short: Keď je zapnuté, po skončení krátkeho videa sa prehrá ďalšie krátke video v kanáli. Posledné krátke video a krátke video s otvorenými komentármi alebo iným panelom sa namiesto toho riadia nastavením Opakovať krátke videá.
-    Enable Video Zoom: V ponuke nastavení prehrávača zobrazí ovládací prvok Priblíženie a umožní približovať roztiahnutím prstov alebo klávesovými skratkami a potom posúvať priblížené video.
+    Enable Video Zoom: Približujte z ponuky prehrávača, roztiahnutím prstov alebo skratkami. Ťahaním myšou alebo dvoma prstami obraz posuniete.
     Enable Seek History: Pamätá si, odkiaľ ste v každom videu preskočili, kým sa aplikácia nezavrie. Zobrazí zoznam histórie posunov v ponuke nastavení prehrávača a zapne jej klávesové skratky.
     Voice-over Translation: "Po vyžiadaní prekladu odošle ID videa, jeho trvanie a vybraný jazyk neoficiálnej službe Yandex na preklad hlasového komentára."
     Hold to Speed Up: Stlačením a podržaním prehrávača alebo podržaním medzerníka dočasne vynásobíte aktuálnu rýchlosť prehrávania zvolenou hodnotou.

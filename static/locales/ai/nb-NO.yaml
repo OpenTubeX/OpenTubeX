@@ -3193,7 +3193,7 @@ Tooltips:
     Use YouTube-style Shorts: Viser Shorts i et stående rutenett på abonnements- og kanalsider og bruker Shorts-spilleren i YouTube-stil.
     Loop Shorts: Når dette er slått på, starter Shorts automatisk på nytt. Når det er slått av, stopper Shorts på slutten og viser en knapp for å spille av på nytt.
     Autoplay Next Short: Når dette er på, spilles neste Short i feeden av når en slutter. Den siste Shorten, og en Short med kommentarer eller et annet panel åpent, følger i stedet Gjenta Shorts.
-    Enable Video Zoom: Viser zoomkontrollen i innstillingsmenyen til spilleren og lar deg zoome ved å knipe eller med hurtigtaster, og deretter panorere den zoomede videoen.
+    Enable Video Zoom: Zoom fra spillermenyen, ved å knipe eller med hurtigtaster. Dra med musen eller to fingre for å panorere.
     Enable Seek History: Husker hvor du hoppet fra i hver video til appen lukkes. Viser hopphistorikklisten i avspillerens innstillingsmeny og slår på hurtigtastene for den.
     Voice-over Translation: "Sender video-ID-en, varigheten og valgt språk til Yandex' uoffisielle tjeneste for taleoversettelse når du ber om en oversettelse."
     Hold to Speed Up: Trykk og hold på spilleren, eller hold inne mellomromstasten, for å gange avspillingshastigheten midlertidig med den valgte verdien.

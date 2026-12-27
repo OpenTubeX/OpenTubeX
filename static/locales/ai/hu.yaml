@@ -3188,7 +3188,7 @@ Tooltips:
     Use YouTube-style Shorts: A Shorts-videók álló tájolású rácsban jelennek meg a feliratkozások és a csatornák oldalain, és a YouTube-stílusú Shorts-lejátszót használják.
     Loop Shorts: Bekapcsolva a Shorts-videók automatikusan újraindulnak. Kikapcsolva a végükön megállnak, és megjelenik az újrajátszás gomb.
     Autoplay Next Short: Ha be van kapcsolva, egy Shorts végén a hírfolyam következő Shortsa indul el. Az utolsó Shorts, valamint az a Shorts, amelynél a hozzászólások vagy egy másik panel nyitva van, ehelyett a Shorts ismétlése beállítást követi.
-    Enable Video Zoom: A nagyítási vezérlő megjelenítése a lejátszó beállítási menüjében, valamint nagyítás csippentéssel vagy billentyűparancsokkal, majd a nagyított videó pásztázása.
+    Enable Video Zoom: Nagyítás a lejátszó menüjéből, csippentéssel vagy billentyűparancsokkal. A kép mozgatásához húzza az egérrel vagy két ujjal.
     Enable Seek History: Az alkalmazás bezárásáig megjegyzi, honnan ugrott el az egyes videókban. Megjeleníti az ugrási előzmények listáját a lejátszó beállítások menüjében, és engedélyezi a hozzá tartozó billentyűparancsokat.
     Voice-over Translation: "Fordítás kérésekor elküldi a videó azonosítóját, hosszát és a kiválasztott nyelvet a Yandex nem hivatalos szinkronfordítási szolgáltatásának."
     Hold to Speed Up: Nyomja meg hosszan a lejátszót, vagy tartsa lenyomva a szóközbillentyűt az aktuális lejátszási sebesség ideiglenes megszorzásához a kiválasztott értékkel.

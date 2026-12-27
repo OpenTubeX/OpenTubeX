@@ -3205,7 +3205,7 @@ Tooltips:
     Use YouTube-style Shorts: Hiện video ngắn trong lưới dọc trên trang đăng ký và trang kênh, đồng thời dùng trình phát video ngắn kiểu YouTube.
     Loop Shorts: Khi bật, video ngắn sẽ tự động phát lại. Khi tắt, video ngắn sẽ dừng ở cuối và hiện nút phát lại.
     Autoplay Next Short: Khi bật, video ngắn tiếp theo trong nguồn cấp sẽ phát khi một video kết thúc. Video ngắn cuối cùng, và video ngắn đang mở bình luận hoặc bảng khác, sẽ tuân theo tùy chọn Lặp lại video ngắn thay vào đó.
-    Enable Video Zoom: Hiện điều khiển Thu phóng trong menu cài đặt của trình phát và cho phép thu phóng bằng thao tác chụm ngón tay hoặc phím tắt, rồi di chuyển khung hình video đã phóng to.
+    Enable Video Zoom: Thu phóng từ menu trình phát, bằng thao tác chụm ngón tay hoặc phím tắt. Kéo bằng chuột hoặc hai ngón tay để di chuyển khung hình.
     Enable Seek History: Ghi nhớ vị trí bạn đã tua đi trong mỗi video cho đến khi đóng ứng dụng. Hiển thị danh sách lịch sử tua trong menu cài đặt của trình phát và bật các phím tắt của tính năng này.
     Voice-over Translation: "Gửi ID video, thời lượng và ngôn ngữ đã chọn đến dịch vụ dịch lồng tiếng Yandex không chính thức khi bạn yêu cầu dịch."
     Hold to Speed Up: Nhấn giữ trình phát hoặc giữ phím cách để tạm thời nhân tốc độ phát hiện tại với giá trị đã chọn.

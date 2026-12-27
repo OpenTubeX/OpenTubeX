@@ -3193,7 +3193,7 @@ Tooltips:
     Use YouTube-style Shorts: Afișează videoclipurile Shorts într-o grilă portret pe paginile de abonamente și canale și folosește playerul Shorts în stil YouTube.
     Loop Shorts: Când opțiunea este activată, videoclipurile Shorts repornesc automat. Când este dezactivată, acestea se opresc la sfârșit și afișează un buton de reluare.
     Autoplay Next Short: Când este activat, următorul videoclip Shorts din flux este redat când se termină unul. Ultimul videoclip Shorts, precum și un videoclip Shorts cu comentariile sau alt panou deschis, urmează în schimb opțiunea Redă videoclipurile Shorts în buclă.
-    Enable Video Zoom: Afișează comanda Zoom în meniul de setări al playerului și permite mărirea prin ciupire sau cu comenzile rapide de la tastatură, apoi deplasarea videoclipului mărit.
+    Enable Video Zoom: Măriți din meniul playerului, prin ciupire sau cu comenzi rapide. Trageți cu mouse-ul sau cu două degete pentru a deplasa imaginea.
     Enable Seek History: Reține de unde ai sărit în fiecare videoclip până la închiderea aplicației. Afișează lista istoricului salturilor în meniul de setări al playerului și activează comenzile rapide de la tastatură ale acestuia.
     Voice-over Translation: "Trimite ID-ul videoclipului, durata și limba aleasă serviciului neoficial Yandex de traducere vocală atunci când solicitați o traducere."
     Hold to Speed Up: Țineți apăsat playerul sau țineți apăsată bara de spațiu pentru a înmulți temporar viteza de redare curentă cu valoarea selectată.

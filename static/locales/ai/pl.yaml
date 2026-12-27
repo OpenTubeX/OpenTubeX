@@ -2386,7 +2386,7 @@ Tooltips:
     Use YouTube-style Shorts: Wyświetla Shorts w pionowej siatce na stronach subskrypcji i kanałów oraz używa odtwarzacza Shorts w stylu YouTube.
     Loop Shorts: Po włączeniu Shorts są automatycznie odtwarzane od początku. Po wyłączeniu zatrzymują się na końcu i wyświetlają przycisk ponownego odtwarzania.
     Autoplay Next Short: Po włączeniu, gdy film short się skończy, odtwarzany jest następny film short z listy. Ostatni film short oraz film short z otwartymi komentarzami lub innym panelem zamiast tego stosują ustawienie Zapętlaj filmy short.
-    Enable Video Zoom: Wyświetla opcję powiększenia w menu ustawień odtwarzacza i pozwala powiększać obraz gestem uszczypnięcia lub skrótami klawiszowymi, a następnie przesuwać powiększony film.
+    Enable Video Zoom: Powiększaj z menu odtwarzacza, gestem uszczypnięcia lub skrótami. Przeciągnij myszą lub dwoma palcami, aby przesunąć obraz.
     Enable Seek History: Zapamiętuje, skąd przeskoczono w każdym filmie, do czasu zamknięcia aplikacji. Wyświetla listę historii przewijania w menu ustawień odtwarzacza i włącza jej skróty klawiszowe.
     Voice-over Translation: "Wysyła identyfikator i czas trwania filmu oraz wybrany język do nieoficjalnej usługi tłumaczenia lektorskiego Yandex, gdy poprosisz o tłumaczenie."
     Parallel Segment Loading: |

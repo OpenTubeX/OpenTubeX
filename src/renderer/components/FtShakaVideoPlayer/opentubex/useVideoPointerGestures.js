@@ -85,7 +85,23 @@ export function useVideoPointerGestures({
     }
     if (videoZoomGestures.moveVideoZoomPinch(event)) return
     if (gestures.moveMobileFullscreenGesture(event)) return
-    videoZoomGestures.moveVideoZoomPan(event)
+    endVideoZoomPanDuringHold(event)
+    if (videoZoomGestures.moveVideoZoomPan(event) && event.pointerId === temporaryPlaybackRatePointerId) {
+      playbackSpeed.finishTemporaryPlaybackRateHold(TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE)
+    }
+  }
+
+  /**
+   * A press that has sped up playback no longer pans, also after it leaves the player.
+   * @param {PointerEvent} event
+   */
+  function endVideoZoomPanDuringHold(event) {
+    if (
+      event.pointerId === temporaryPlaybackRatePointerId &&
+      playbackSpeed.isTemporaryPlaybackRateSourceActive(TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE)
+    ) {
+      videoZoomGestures.endVideoZoomPan(event)
+    }
   }
 
   /** @param {PointerEvent} event */
@@ -105,7 +121,7 @@ export function useVideoPointerGestures({
   function handleVideoZoomPointerCancel(event) {
     if (videoZoomGestures.endVideoZoomPinchPointer(event, true)) return
     gestures.cancelMobileFullscreenGesture(event)
-    videoZoomGestures.cancelVideoZoomPan(event)
+    videoZoomGestures.endVideoZoomPan(event)
   }
 
   /** @param {MouseEvent} event */
@@ -252,6 +268,7 @@ export function useVideoPointerGestures({
       return
     }
 
+    endVideoZoomPanDuringHold(event)
     temporaryPlaybackRatePointerCancelled = true
     playbackSpeed.finishTemporaryPlaybackRateHold(TEMPORARY_PLAYBACK_RATE_POINTER_SOURCE)
   }

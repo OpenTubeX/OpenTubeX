@@ -185,13 +185,16 @@
 }
 
 /*
-  Holding shift over a zoomed video turns the pointer into a handle for moving
-  the visible part of the frame. shaka-player's controls cover the video, so
-  they have to show the same cursor.
+  Dragging a zoomed video moves the visible part of the frame. shaka-player's
+  controls cover the video, so they have to show the cursor for it. A press on
+  the control bar and in menus doesn't pan.
 */
-.ftVideoPlayer.videoZoomPannable,
 .ftVideoPlayer.videoZoomPannable :deep(.shaka-controls-container) {
   cursor: grab;
+}
+
+.ftVideoPlayer.videoZoomPannable :deep(:is(.shaka-controls-button-panel, .shaka-seek-bar-container, .shaka-overflow-menu, .shaka-settings-menu, .shaka-context-menu)) {
+  cursor: default;
 }
 
 .ftVideoPlayer.videoZoomPanning,
