@@ -7,6 +7,7 @@ import { isScopedSubscriptionSettingsSyncKey } from './subscription-settings-syn
 import { PLAYLIST_PREFERENCES_SYNC_KEYS, normalizePlaylistPreferences } from './playlist-preferences-sync.js'
 import { parseCaptionSettings } from './player/caption-settings.js'
 import { isVideoId } from '../../sharedUtils.js'
+import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 import { syncCollection } from './sync-collections.js'
 
 // Decrypted collections are cached only for this renderer session. A new account,
@@ -310,7 +311,8 @@ export function createSyncActivity(collection, before, after, deviceId, deviceNa
 
 export function validateDeviceRequest(value, recipient, now = Date.now()) {
   return value?.version === 1 && value.type === 'openVideo' && value.recipient === recipient &&
-    isVideoId(value.videoId) &&
+    // Media from other sites is keyed by its address, like in the history
+    (isVideoId(value.videoId) || isYtDlpMediaUrl(value.videoId)) &&
     typeof value.title === 'string' && value.title.length <= 500 &&
     Number.isSafeInteger(value.expiresAt) && value.expiresAt > now &&
     // Allow ordinary device clock skew; the server also enforces its own 24-hour TTL.

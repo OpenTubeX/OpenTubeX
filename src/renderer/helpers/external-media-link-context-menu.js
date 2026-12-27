@@ -6,6 +6,7 @@ import { findPlatformByHost, PLATFORM_ICONS } from '../../platforms/routes'
 import { getExternalMediaHistoryId } from './externalMediaHistory'
 import { isHistoryEntryWatched } from './history'
 import { openElsewhereMenuItems } from './openElsewhereMenuItems'
+import { getDeviceMenuItem } from './tab-device-menu'
 import { downloadMenuItem } from './templateDownloads'
 import { copyToClipboard, openExternalLink, openInternalPath, showToast } from './utils'
 import { share } from '../platform/share'
@@ -236,6 +237,8 @@ export function getExternalMediaLinkMenuItems({ externalUrl, title, query, avata
       run: () => openExternalLink(externalUrl)
     }
   )
+  const deviceItem = getDeviceMenuItem([{ videoId: historyId, title: displayTitle, timestamp: query.timestamp }], t)
+  if (deviceItem) items.push(deviceItem)
   if (process.env.IS_CAPACITOR) {
     items.push({ label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(externalUrl) })
   }

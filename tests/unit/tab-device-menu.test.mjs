@@ -4,13 +4,14 @@ import test from 'node:test'
 import { loadModule } from '../helpers/load-module.mjs'
 import { loadWatch } from '../helpers/watch.mjs'
 
-async function setup({ enabled = true, live = true, devices = [{ id: 'laptop', name: 'Laptop', platform: 'linux' }], error = null, errorVideoId = null, timestamps = {} } = {}) {
+async function setup({ enabled = true, live = true, devices = [{ id: 'laptop', name: 'Laptop', platform: 'linux' }], error = null, errorVideoId = null, timestamps = {}, history = {}, progressSaving = 'auto' } = {}) {
   const calls = []
   const toasts = []
   const { getTabDeviceMenuItem } = await loadModule('src/renderer/helpers/tab-device-menu.js', {
     store: {
-      getters: { getSyncServerEnabled: enabled, getSyncServerLiveSupported: live, getSyncServerDevices: devices, getWatchTimestamp: id => timestamps[id] ?? null },
+      getters: { getSyncServerEnabled: enabled, getSyncServerLiveSupported: live, getSyncServerDevices: devices, getWatchTimestamp: id => timestamps[id] ?? null, getRememberHistory: true, getWatchedProgressSavingMode: progressSaving, getHistoryCacheById: history },
       async dispatch(action, request) {
+        if (action === 'ensureHistoryEntries') return true
         calls.push({ action, ...request })
         if (error && (!errorVideoId || request.videoId === errorVideoId)) throw new Error(error)
       },
@@ -35,7 +36,7 @@ test('device menu sends every selected video with its title to the chosen device
   assert.deepEqual(item.submenu[0].icon, ['fas', 'display'])
   await item.submenu[0].run()
   assert.deepEqual(calls, [
-    { action: 'sendSyncServerVideo', recipient: 'laptop', videoId: 'jNQXAC9IVRw', title: 'Video title', position: 0 },
+    { action: 'sendSyncServerVideo', recipient: 'laptop', videoId: 'jNQXAC9IVRw', title: 'Video title', position: 12 },
     { action: 'sendSyncServerVideo', recipient: 'laptop', videoId: 'aqz-KE-bpKQ', title: 'Second video', position: 0 },
   ])
   assert.equal(toasts.length, 1)
@@ -66,6 +67,35 @@ test('device handoff reads each tab playback position when sending, independentl
   timestamps.first = 125.75
   await item.submenu[0].run()
   assert.deepEqual(calls.map(call => call.position), [125.75, 0])
+})
+
+test('videos without a playing tab continue where the history left them', async () => {
+  const history = {
+    jNQXAC9IVRw: { watchProgress: 125.75, lengthSeconds: 300 },
+    'aqz-KE-bpKQ': { watchProgress: 299, lengthSeconds: 300 },
+  }
+  const tabs = ['jNQXAC9IVRw', 'aqz-KE-bpKQ', 'dQw4w9WgXcQ'].map(id => ({ id, route: { fullPath: `/watch/${id}` } }))
+  const saved = await setup({ history })
+  await saved.menu(tabs).submenu[0].run()
+  assert.deepEqual(saved.calls.map(call => call.position), [125.75, 0, 0])
+  const unsaved = await setup({ history, progressSaving: 'never' })
+  await unsaved.menu(tabs).submenu[0].run()
+  assert.deepEqual(unsaved.calls.map(call => call.position), [0, 0, 0])
+})
+
+test('media from other sites is sent by its address, and other pages are not', async () => {
+  const url = 'https://media.example/videos/1?quality=high'
+  const { menu, calls } = await setup({ timestamps: { media: 40 } })
+  const media = { id: 'media', title: 'Media', route: { fullPath: `/external-media?${new URLSearchParams({ url })}` } }
+  await menu([media]).submenu[0].run()
+  assert.deepEqual(calls, [{ action: 'sendSyncServerVideo', recipient: 'laptop', videoId: url, title: 'Media', position: 40 }])
+  assert.equal(menu([media, { route: { fullPath: '/history' } }]), null)
+  assert.equal(menu([{ route: { fullPath: '/external-media?url=file%3A%2F%2F%2Fetc%2Fpasswd' } }]), null)
+})
+
+test('devices that cannot open tabs are not offered', async () => {
+  const devices = ['web', 'tvos', 'android'].map(platform => ({ id: platform, name: platform, platform }))
+  assert.deepEqual((await setup({ devices })).menu([video]).submenu.map(item => item.label), ['android'])
 })
 
 for (const sameVideo of [false, true]) {

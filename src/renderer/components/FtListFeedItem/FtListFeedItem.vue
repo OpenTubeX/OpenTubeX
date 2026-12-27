@@ -460,6 +460,7 @@ import { getHistoryEntryProgress, isHistoryEntryWatched } from '../../helpers/hi
 import { isReducedMotionEnabled } from '../../helpers/reducedMotion'
 import { setRssFeedItemsSeen } from '../../helpers/rssFeeds'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { getDeviceMenuItem } from '../../helpers/tab-device-menu'
 import { openElsewhereMenuItems } from '../../helpers/openElsewhereMenuItems'
 import { downloadSwipeAction, findSwipeDownload, queueSwipeAction } from '../../helpers/videoSwipeActions'
 import { ytDlp } from '../../helpers/ytDlp'
@@ -1315,6 +1316,8 @@ const menuItems = computed(() => {
   // The queue group ends with a separator, which live items may not follow with any actions.
   if (items.length > 0 && items.at(-1).type !== 'separator') items.push({ type: 'separator' })
   items.push(copyLinkItem.value, openWebsiteItem.value)
+  const deviceItem = historyId.value === null ? null : getDeviceMenuItem([{ videoId: historyId.value, title: props.data.title }], t)
+  if (deviceItem) items.push(deviceItem)
   if (shareLinkItem.value) items.push(shareLinkItem.value)
   if (openChannelWebsiteItem.value) items.push({ type: 'separator' }, openChannelWebsiteItem.value)
   const hideItems = [hideVideoItem.value, hideChannelItem.value].filter(item => item !== null)

@@ -96,6 +96,8 @@ import { isValidSeparateProfileId } from '../../../datastores/profileDatastoreNa
 import { historyChanges } from '../../helpers/sync-history-changes.js'
 import { playlistChanges } from '../../helpers/sync-playlist-changes.js'
 import { whenSyncServerUnheld } from '../../helpers/syncServerStartupHold'
+import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory.js'
+import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { activityAccountKey, unclearedActivity } from './sync-server-shell'
 import {
   SYNC_DELETION_MARKS_COLLECTION,
@@ -2201,13 +2203,16 @@ const actions = {
           receipts = Array.isArray(receipts) ? receipts.filter(receipt => Array.isArray(receipt) && receipt[1] > Date.now()) : []
           const requestId = `${value?.expiresAt}:${value?.videoId}`
           if (validateDeviceRequest(value, settings.syncServerDeviceId) && !receipts.some(([id]) => id === requestId)) {
-            const route = `/watch/${value.videoId}?timestamp=${Math.floor(value.position)}`
+            const { path, query } = savedVideoRoute(value.videoId, { timestamp: String(Math.floor(value.position)) })
+            const route = `${path}?${new URLSearchParams(query)}`
+            // Lite Android builds have no page for media from other sites
+            const onlyLink = !supportsYtDlp && isExternalMediaHistoryId(value.videoId)
             // Save the receipt first, so a receipt that cannot be saved never lets the
             // next refresh open the video again. A failed open forgets it for a retry.
             localStorage.setItem(receiptKey, JSON.stringify([...receipts, [requestId, value.expiresAt]]))
             let opened
             try {
-              opened = await platformTabs.create({ route, title: value.title, makeActive: false })
+              opened = onlyLink || await platformTabs.create({ route, title: value.title, makeActive: false })
             } finally {
               if (!opened) localStorage.setItem(receiptKey, JSON.stringify(receipts))
             }
@@ -2216,7 +2221,17 @@ const actions = {
               if (!rootGetters.getTabsEnabled) continue
               throw new Error('Unable to open the received video')
             }
-            showToastOnAllTabs(i18n.global.t('Settings.Sync Settings.Video Received', { title: value.title }), 6000, ['fas', 'devices'])
+            const message = i18n.global.t('Settings.Sync Settings.Video Received', { title: value.title })
+            if (onlyLink) {
+              showToast({
+                message,
+                time: 15000,
+                icon: ['fas', 'devices'],
+                buttons: [{ label: i18n.global.t('Share.Open Link'), action: () => openExternalLink(value.videoId), primary: true }],
+              })
+            } else {
+              showToastOnAllTabs(message, 6000, ['fas', 'devices'])
+            }
           }
           await client.acknowledgeDeviceRequest(event.id)
         }

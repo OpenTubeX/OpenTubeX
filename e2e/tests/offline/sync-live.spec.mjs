@@ -379,7 +379,8 @@ test.describe('live sync', () => {
     await menu.getByRole('menuitem', { name: 'Phone', exact: true }).click()
     await expect.poll(() => sent.length).toBe(1)
     expect(sent[0].recipient).toBe(phone)
-    expect((await decryptSyncDocument(sent[0].payload, key, SYNC_EVENT_CONTEXT)).videoId).toBe(videoId)
+    // The other device continues at the position in the history
+    expect(await decryptSyncDocument(sent[0].payload, key, SYNC_EVENT_CONTEXT)).toMatchObject({ videoId, position: 10 })
     const otherWindow = await openNewWindowFromTabBar(app, page)
     await waitForAppReady(otherWindow)
     const otherSync = await goToSettingsSection(otherWindow, 'sync')

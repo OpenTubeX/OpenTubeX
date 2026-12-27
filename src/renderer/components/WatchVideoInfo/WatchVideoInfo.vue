@@ -427,6 +427,8 @@ import { refreshDownloadRecords } from '../../helpers/downloadPlayback'
 import { removeVideoFromPlaylist, saveVideoInPlaylist } from '../../helpers/playlistVideos'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { useDeviceToolbarAction } from '../../helpers/tab-device-menu'
+import { useTabContext } from '../../tabs/TabContext'
 import { useMediaSessionMetadata } from '../../composables/useMediaSessionMetadata'
 import { getWatchPageLayoutAction } from '../../composables/useWatchPageLayout'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
@@ -758,6 +760,9 @@ const channelPreferenceTypes = computed(() => CHANNEL_PREFERENCE_TYPES
   .map(({ type }) => type)
   .filter(type => type !== 'playbackSpeed' || props.playbackRateAdjustable === true))
 
+const { tabId } = useTabContext()
+const openOnDevice = useDeviceToolbarAction(() => props.offline ? null : { videoId: props.id, title: props.title, tabId }, t)
+
 /**
  * Actions without menus of their own, in toolbar order. They move to the More
  * menu when the even layout cannot fit every button.
@@ -841,6 +846,7 @@ const toolbarActions = computed(() => ({
     icon: ['fas', 'file-image'],
     run: saveThumbnail
   },
+  openOnDevice: openOnDevice.value,
   ...(!props.hideFullscreenDockActions && !props.phone && { customizeLayout: getWatchPageLayoutAction(t) })
 }))
 

@@ -335,7 +335,7 @@ function getYouTubeVideoLinkMenuItems({ videoId, title, query, avatar = null }, 
     openItems.length === 1 ? openItems[0] : { label: t('Share.Open Link'), icon: ['fas', 'up-right-from-square'], submenu: openItems }
   )
 
-  const deviceItem = getDeviceMenuItem([{ videoId, title }], t)
+  const deviceItem = getDeviceMenuItem([{ videoId, title, timestamp: query.timestamp }], t)
   if (deviceItem) items.push(deviceItem)
   if (process.env.IS_CAPACITOR) {
     items.push({

@@ -852,6 +852,8 @@ import { parseDownloadTimestamp } from '../../../ytDlpArguments'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { useDeviceToolbarAction } from '../../helpers/tab-device-menu'
+import { setWatchTimestamp } from '../../store/modules/tabs'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import store from '../../store/index'
@@ -1355,6 +1357,9 @@ function mediaRecord(duration) {
   }
 }
 const mediaPlaylistSaving = useMediaPlaylistSaving(() => mediaPlaylistEntry.value, () => thumbnail.value || null)
+const openOnDevice = useDeviceToolbarAction(() => historyId.value === null
+  ? null
+  : { videoId: historyId.value, title: info.value?.title || mediaUrl.value, tabId }, t)
 const toolbarActions = computed(() => ({
   quickBookmark: {
     // A bookmark playlist synced with YouTube explains why it doesn't take the media.
@@ -1387,6 +1392,7 @@ const toolbarActions = computed(() => ({
     active: transcriptShown.value,
     run: toggleTranscript
   },
+  openOnDevice: openOnDevice.value,
   ...(!phoneLayout.value && { customizeLayout: getWatchPageLayoutAction(t) }),
 }))
 
@@ -2244,6 +2250,8 @@ function updateCurrentTime(seconds) {
   twitchWatchTime.track()
   const media = getPositionMedia()
   const position = getPlaybackPosition() ?? seconds
+  // A downloaded section counts from its own start, not the video's
+  setWatchTimestamp(tabId, source.value?.isLive || playsSection.value ? null : position)
   // Only while it plays, as the clock runs on when the stream pauses or ends
   if (source.value?.isLive && media && !media.paused) livePosition = getLivePosition()
   // A looping soundtrack, as on Coub, starts over without ending.
@@ -2785,6 +2793,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   mediaPlaying = false
   mediaStarted = false
   currentTime.value = 0
+  setWatchTimestamp(tabId, null)
   startTime.value = null
   startTimestamp = null
   // A retry whose extraction fails keeps the position for the next one
@@ -2966,6 +2975,7 @@ onBeforeUnmount(() => {
   mediaHold?.release()
   feedChaptersController?.abort()
   layoutAnimator.cancel()
+  setWatchTimestamp(tabId, null)
   loadGeneration++
   if (seekTimer !== null) clearTimeout(seekTimer)
   window.removeEventListener('resize', updateTheatreLayoutAvailability)
