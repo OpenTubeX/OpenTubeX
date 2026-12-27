@@ -108,6 +108,7 @@ test('Back targets a focused popup inside a prompt before the prompt itself', as
 for (const focusedInsideOverview of [false, true]) {
   test(`Android Back prioritizes the tab overview and preserves ${focusedInsideOverview ? 'nested action focus' : 'background search'}`, async () => {
     const focused = {}
+    let menu = null
     const overview = { contains: element => focusedInsideOverview && element === focused }
     const search = { contains: element => !focusedInsideOverview && element === focused }
     const { getAndroidBackTarget } = await useAndroidBack({
@@ -115,10 +116,14 @@ for (const focusedInsideOverview of [false, true]) {
       document: {
         activeElement: focused,
         querySelectorAll: () => [],
-        querySelector: selector => ({ '.capacitorPhoneTabDialog': overview, '.topNav.phoneSearchOpen': search })[selector] ?? null,
+        querySelector: selector => selector.endsWith('.phoneTabMenu')
+          ? menu
+          : { '.capacitorPhoneTabDialog': overview, '.topNav.phoneSearchOpen': search }[selector] ?? null,
       },
     }, { settingsWindowOpen: ref(false) })
     assert.equal(getAndroidBackTarget(), focusedInsideOverview ? focused : overview)
+    menu = { contains: () => false }
+    assert.equal(getAndroidBackTarget(), menu, 'the open menu closes even without the focus')
   })
 }
 

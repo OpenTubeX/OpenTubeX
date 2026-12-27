@@ -4034,6 +4034,7 @@ Context Menu:
   Open in a Background Tab: "Open in a Background Tab"
   Background Tab: Background Tab
   Select Tab: Select Tab
+  Select Tabs: Select Tabs
   Close Tabs Before: Close Tabs Before
   Close Tabs After: Close Tabs After
   Close Other Tabs: Close Other Tabs
@@ -4161,8 +4162,6 @@ Tab Organizer:
   Load: Load
   Unload: Unload
   Reload: Reload
-  Reopen: Reopen
-  Incognito: Incognito
   Unload All: Unload All
   Close All: Close All
   Ungroup: Ungroup

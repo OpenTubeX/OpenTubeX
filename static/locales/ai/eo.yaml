@@ -3005,6 +3005,7 @@ Context Menu:
   Opened in a Background Tab: Malfermita en fona langeto
   Open in a Background Tab: Malfermi en fona langeto
   Select Tab: Elekti langeton
+  Select Tabs: Elekti langetojn
   Close Tabs Before: Fermi antaŭajn langetojn
   Close Tabs After: Fermi postajn langetojn
   Close Other Tabs: Fermi aliajn langetojn
@@ -3132,8 +3133,6 @@ Tab Organizer:
   Load: Ŝargi
   Unload: Malŝargi
   Reload: Reŝargi
-  Reopen: Remalfermi
-  Incognito: Inkognita
   Unload All: Malŝargi ĉiujn
   Close All: Fermi ĉiujn
   Ungroup: Malgrupigi

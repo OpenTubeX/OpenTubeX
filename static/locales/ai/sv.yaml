@@ -2897,6 +2897,7 @@ Context Menu:
   Opened in a Background Tab: "Öppnat i en bakgrundsflik"
   Open in a Background Tab: "Öppna i en flik i bakgrunden"
   Select Tab: Välj flik
+  Select Tabs: Välj flikar
   Close Tabs Before: Stäng föregående flikar
   Close Tabs After: Stäng efterföljande flikar
   Close Other Tabs: Stäng andra flikar
@@ -3024,8 +3025,6 @@ Tab Organizer:
   Load: Läs in
   Unload: Frigör
   Reload: Läs in igen
-  Reopen: Öppna igen
-  Incognito: Inkognito
   Unload All: Frigör alla
   Close All: Stäng alla
   Ungroup: Ta bort gruppering

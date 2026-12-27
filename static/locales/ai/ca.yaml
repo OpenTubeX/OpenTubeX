@@ -3430,6 +3430,7 @@ Context Menu:
   Opened in a Background Tab: "Obert en una pestanya en segon pla"
   Open in a Background Tab: "Obre en una pestanya en segon pla"
   Select Tab: Selecciona la pestanya
+  Select Tabs: Selecciona pestanyes
   Close Tabs Before: Tanca les pestanyes anteriors
   Close Tabs After: Tanca les pestanyes posteriors
   Close Other Tabs: Tanca les altres pestanyes
@@ -3557,8 +3558,6 @@ Tab Organizer:
   Load: Carrega
   Unload: Allibera
   Reload: Recarrega
-  Reopen: Torna a obrir
-  Incognito: Incògnit
   Unload All: Descarrega-ho tot
   Close All: Tanca-ho tot
   Ungroup: Desagrupa

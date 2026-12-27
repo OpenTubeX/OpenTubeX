@@ -2900,6 +2900,7 @@ Context Menu:
   Opened in a Background Tab: "已在背景分頁中開啟"
   Open in a Background Tab: "在背景分頁中開啟"
   Select Tab: 選取分頁
+  Select Tabs: 選取多個分頁
   Close Tabs Before: 關閉之前的分頁
   Close Tabs After: 關閉之後的分頁
   Close Other Tabs: 關閉其他分頁
@@ -3027,8 +3028,6 @@ Tab Organizer:
   Load: 載入
   Unload: 卸載
   Reload: 重新載入
-  Reopen: 重新開啟
-  Incognito: 無痕
   Unload All: 全部卸載
   Close All: 全部關閉
   Ungroup: 取消分組

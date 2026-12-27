@@ -51,7 +51,26 @@
   padding-block: 8px;
   padding-inline: 16px 8px;
   background-color: var(--card-bg-color);
+}
+
+.capacitorPhoneTabHeader:not(:has(+ .capacitorPhoneTabSearch)),
+.capacitorPhoneTabSearch {
   box-shadow: 0 2px 1px var(--primary-shadow-color);
+}
+
+/* The view switcher is centered between equally wide sides. */
+.capacitorPhoneTabHeader:has(.capacitorPhoneTabViewTabs) {
+  padding-inline: 8px;
+}
+
+.capacitorPhoneTabHeaderActions {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.capacitorPhoneTabHeader:has(.capacitorPhoneTabViewTabs) > :is(.capacitorPhoneTabHeading, .capacitorPhoneTabHeaderActions) {
+  flex: 1 1 0;
 }
 
 .capacitorPhoneTabHeading {
@@ -95,6 +114,13 @@
   font-size: 22px;
 }
 
+.capacitorPhoneNewTab {
+  border-radius: var(--shape-corner-large);
+  color: var(--text-with-main-color);
+  background-color: var(--primary-color);
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+}
+
 .capacitorPhoneTabHeaderButton:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -107,9 +133,7 @@
 }
 
 .capacitorPhoneTabList {
-  /* Clears the floating bottom actions (64px, their inset and a 16px gap).
-     Revealing the active card and focus scrolling keep cards inside it too. */
-  --capacitor-phone-tab-list-end: calc(max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))) + 80px);
+  --capacitor-phone-tab-list-end: 12px;
 
   min-block-size: 0;
   padding-block: 12px var(--capacitor-phone-tab-list-end);
@@ -117,6 +141,12 @@
   padding-inline: 12px;
   overflow: hidden auto;
   overscroll-behavior: contain;
+}
+
+/* Clears the selection's floating toolbar (64px, its inset and a 16px gap).
+   Focus scrolling keeps cards inside it too. */
+.capacitorPhoneTabList.selecting {
+  --capacitor-phone-tab-list-end: calc(max(16px, var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))) + 80px);
 }
 
 .capacitorPhoneTabHistory {
@@ -315,35 +345,29 @@
 }
 
 .capacitorPhoneTabSearch {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   flex: 0 0 auto;
-  margin-block: 8px 0;
-  margin-inline: 12px;
-  padding-inline: 16px;
-  min-block-size: 48px;
-  border-radius: var(--shape-corner-full);
-  color: var(--secondary-text-color);
-  background-color: var(--search-bar-color, var(--card-bg-color));
+  padding-block: 0 12px;
+  padding-inline: 12px;
+  background-color: var(--card-bg-color);
 }
 
-.capacitorPhoneTabSearch:focus-within {
-  outline: 2px solid var(--primary-color);
-  outline-offset: -2px;
-}
-
-.capacitorPhoneTabSearch input {
-  flex: 1;
-  min-inline-size: 0;
+.capacitorPhoneTabSearchInput {
+  box-sizing: border-box;
+  inline-size: 100%;
   block-size: 48px;
-  padding: 0;
+  padding-inline: 16px;
   color: var(--primary-text-color);
-  background-color: transparent;
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, var(--card-bg-color));
   border: 0;
+  border-radius: var(--shape-corner-full);
   outline: 0;
   font: inherit;
   font-size: 16px;
+}
+
+.capacitorPhoneTabSearchInput:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
 }
 
 .capacitorPhoneTabEmpty {
@@ -383,21 +407,45 @@
   background-color: var(--side-nav-hover-color);
 }
 
+.capacitorPhoneTabHeaderButton.capacitorPhoneNewTab:is(:hover, :active) {
+  color: var(--text-with-main-color);
+  background-color: var(--primary-color-hover);
+}
+
+.capacitorPhoneNewTab:active {
+  border-radius: var(--shape-corner-medium);
+}
+
 .capacitorPhoneTabRow.unloaded .capacitorPhoneTabTarget {
   opacity: 0.6;
 }
 
 .capacitorPhoneTabViewTabs {
-  --material-tab-font-size: 14px;
-  --material-tab-min-height: var(--phone-touch-target, 48px);
+  --material-tab-min-height: 40px;
+  --material-tab-padding-inline: 0;
 
-
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   flex: 0 0 auto;
-  padding-block: 4px;
-  background-color: var(--card-bg-color);
-  border-block-end: 1px solid var(--border-color);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--shape-corner-full);
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, var(--card-bg-color));
+}
+
+.capacitorPhoneTabViewTab {
+  inline-size: 56px;
+  font-size: 22px;
+}
+
+.capacitorPhoneTabViewTabs[role='tablist'] .capacitorPhoneTabViewTab[role='tab'] :deep(.ft-icon) {
+  color: inherit;
+}
+
+/* Extends the touch target over the switcher's padding. */
+.capacitorPhoneTabViewTab::after {
+  content: '';
+  position: absolute;
+  inset-block: -4px;
+  inset-inline: 0;
 }
 
 .capacitorPhoneTabList,

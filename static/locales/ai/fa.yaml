@@ -2995,6 +2995,7 @@ Context Menu:
   Opened in a Background Tab: "در یک زبانه در پس‌زمینه باز شد"
   Open in a Background Tab: "باز کردن در زبانه‌ای در پس‌زمینه"
   Select Tab: انتخاب زبانه
+  Select Tabs: انتخاب زبانه‌ها
   Close Tabs Before: بستن زبانه‌های قبلی
   Close Tabs After: بستن زبانه‌های بعدی
   Close Other Tabs: بستن سایر زبانه‌ها
@@ -3122,8 +3123,6 @@ Tab Organizer:
   Load: بارگیری
   Unload: خارج کردن از حافظه
   Reload: بارگیری دوباره
-  Reopen: بازکردن دوباره
-  Incognito: ناشناس
   Unload All: خارج کردن همه از حافظه
   Close All: بستن همه
   Ungroup: خارج کردن از گروه

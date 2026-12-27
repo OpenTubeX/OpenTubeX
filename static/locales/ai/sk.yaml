@@ -2896,6 +2896,7 @@ Context Menu:
   Opened in a Background Tab: "Otvorené na karte na pozadí"
   Open in a Background Tab: "Otvoriť na karte na pozadí"
   Select Tab: Vybrať kartu
+  Select Tabs: Vybrať karty
   Close Tabs Before: Zavrieť predchádzajúce karty
   Close Tabs After: Zavrieť nasledujúce karty
   Close Other Tabs: Zavrieť ostatné karty
@@ -3023,8 +3024,6 @@ Tab Organizer:
   Load: Načítať
   Unload: Uvoľniť
   Reload: Znova načítať
-  Reopen: Znova otvoriť
-  Incognito: Inkognito
   Unload All: Uvoľniť všetko
   Close All: Zavrieť všetko
   Ungroup: Zrušiť zoskupenie

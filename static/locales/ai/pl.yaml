@@ -2177,6 +2177,7 @@ Context Menu:
   Opened in a Background Tab: "Otwarto w karcie w tle"
   Open in a Background Tab: "Otwórz w karcie w tle"
   Select Tab: Zaznacz kartę
+  Select Tabs: Zaznacz karty
   Close Tabs Before: Zamknij poprzednie karty
   Close Tabs After: Zamknij następne karty
   Close Other Tabs: Zamknij inne karty
@@ -2253,8 +2254,6 @@ Tab Organizer:
   Load: Wczytaj
   Unload: Usuń z pamięci
   Reload: Odśwież
-  Reopen: Otwórz ponownie
-  Incognito: Incognito
   Unload All: Usuń wszystkie z pamięci
   Close All: Zamknij wszystkie
   Ungroup: Usuń z grupy

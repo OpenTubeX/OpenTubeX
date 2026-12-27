@@ -2978,6 +2978,7 @@ Context Menu:
   Opened in a Background Tab: "Åbnet i en baggrundsfane"
   Open in a Background Tab: "Åbn i en fane i baggrunden"
   Select Tab: Vælg fane
+  Select Tabs: Vælg faner
   Close Tabs Before: Luk foregående faner
   Close Tabs After: Luk efterfølgende faner
   Close Other Tabs: Luk andre faner
@@ -3105,8 +3106,6 @@ Tab Organizer:
   Load: Indlæs
   Unload: Frigør RAM
   Reload: Genindlæs
-  Reopen: Genåbn
-  Incognito: Inkognito
   Unload All: Frigør alle fra hukommelsen
   Close All: Luk alle
   Ungroup: Fjern fra gruppe

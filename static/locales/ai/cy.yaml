@@ -2933,6 +2933,7 @@ Context Menu:
   Opened in a Background Tab: "Agorwyd mewn tab cefndir"
   Open in a Background Tab: "Agor mewn tab yn y cefndir"
   Select Tab: Dewis tab
+  Select Tabs: Dewis tabiau
   Close Tabs Before: Cau tabiau blaenorol
   Close Tabs After: Cau tabiau dilynol
   Close Other Tabs: Cau tabiau eraill
@@ -3060,8 +3061,6 @@ Tab Organizer:
   Load: Llwytho
   Unload: Dadlwytho
   Reload: Ail-lwytho
-  Reopen: Ailagor
-  Incognito: Incognito
   Unload All: Dadlwytho'r cyfan
   Close All: Cau'r cyfan
   Ungroup: Tynnu o'r grŵp

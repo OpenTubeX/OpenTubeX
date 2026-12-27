@@ -85,7 +85,9 @@ export function useAndroidBack({
     const prompt = [...document.querySelectorAll('.prompt:not([inert])')].at(-1)
     const phoneSearch = document.querySelector('.topNav.phoneSearchOpen')
     const phoneTabDialog = document.querySelector('.capacitorPhoneTabDialog')
-    const tabTarget = phoneTabDialog?.contains(focused) ? focused : phoneTabDialog
+    // A finger held at the screen's edge can take the focus from the organizer's menu.
+    const tabLayer = document.querySelector('.phoneTabMenuLayer:not(.phone-tab-menu-leave-active) > .phoneTabMenu') ?? phoneTabDialog
+    const tabTarget = tabLayer?.contains(focused) ? focused : tabLayer
     const searchTarget = phoneSearch?.contains(focused) ? focused : phoneSearch
     // Color pickers in settings are teleported out of the window they belong to.
     const colorPicker = document.querySelector('.colorPickerPopover')

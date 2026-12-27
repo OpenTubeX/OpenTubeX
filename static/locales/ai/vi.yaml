@@ -2913,6 +2913,7 @@ Context Menu:
   Opened in a Background Tab: "Đã mở trong thẻ nền"
   Open in a Background Tab: "Mở trong thẻ nền"
   Select Tab: Chọn thẻ
+  Select Tabs: Chọn nhiều thẻ
   Close Tabs Before: Đóng các thẻ trước
   Close Tabs After: Đóng các thẻ sau
   Close Other Tabs: Đóng các thẻ khác
@@ -3040,8 +3041,6 @@ Tab Organizer:
   Load: Tải
   Unload: Dỡ
   Reload: Tải lại
-  Reopen: Mở lại
-  Incognito: Ẩn danh
   Unload All: Dỡ tất cả
   Close All: Đóng tất cả
   Ungroup: Bỏ nhóm

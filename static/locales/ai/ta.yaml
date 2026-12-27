@@ -2968,6 +2968,7 @@ Context Menu:
   Opened in a Background Tab: "பின்னணித் தாவலில் திறக்கப்பட்டது"
   Open in a Background Tab: "பின்னணித் தாவலில் திற"
   Select Tab: தாவலைத் தேர்ந்தெடு
+  Select Tabs: தாவல்களைத் தேர்ந்தெடு
   Close Tabs Before: முந்தைய தாவல்களை மூடு
   Close Tabs After: பின்வரும் தாவல்களை மூடு
   Close Other Tabs: மற்ற தாவல்களை மூடு
@@ -3095,8 +3096,6 @@ Tab Organizer:
   Load: ஏற்று
   Unload: இறக்கு
   Reload: மீண்டும் ஏற்று
-  Reopen: மீண்டும் திற
-  Incognito: மறைநிலை
   Unload All: அனைத்தையும் இறக்கு
   Close All: அனைத்தையும் மூடு
   Ungroup: குழுவிலிருந்து பிரி

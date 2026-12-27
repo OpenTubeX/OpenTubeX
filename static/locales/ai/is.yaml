@@ -2913,6 +2913,7 @@ Context Menu:
   Opened in a Background Tab: "Opnað í bakgrunnsflipa"
   Open in a Background Tab: "Opna í flipa í bakgrunni"
   Select Tab: Velja flipa
+  Select Tabs: Velja flipa
   Close Tabs Before: Loka fyrri flipum
   Close Tabs After: Loka síðari flipum
   Close Other Tabs: Loka öðrum flipum
@@ -3040,8 +3041,6 @@ Tab Organizer:
   Load: Hlaða inn
   Unload: Fjarlægja úr minni
   Reload: Endurhlaða
-  Reopen: Opna aftur
-  Incognito: Huliðsflipi
   Unload All: Fjarlægja alla úr minni
   Close All: Loka öllum
   Ungroup: Taka úr hópi

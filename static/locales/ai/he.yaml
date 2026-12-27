@@ -2954,6 +2954,7 @@ Context Menu:
   Opened in a Background Tab: "נפתח בלשונית ברקע"
   Open in a Background Tab: "פתיחה בלשונית ברקע"
   Select Tab: בחירת כרטיסייה
+  Select Tabs: בחירת כרטיסיות
   Close Tabs Before: סגירת הכרטיסיות הקודמות
   Close Tabs After: סגירת הכרטיסיות הבאות
   Close Other Tabs: סגירת הכרטיסיות האחרות
@@ -3081,8 +3082,6 @@ Tab Organizer:
   Load: טעינה
   Unload: פריקה
   Reload: טעינה מחדש
-  Reopen: פתיחה מחדש
-  Incognito: גלישה בסתר
   Unload All: פריקת הכול
   Close All: סגירת הכול
   Ungroup: הוצאה מהקבוצה

@@ -2769,6 +2769,7 @@ Context Menu:
   Opened in a Background Tab: "Avatud taustal oleval vahelehel"
   Open in a Background Tab: "Ava taustal uuel vahelehel"
   Select Tab: Vali vahekaart
+  Select Tabs: Vali vahekaardid
   Close Tabs Before: Sulge eelnevad vahekaardid
   Close Tabs After: Sulge järgnevad vahekaardid
   Close Other Tabs: Sulge teised vahekaardid
@@ -2896,8 +2897,6 @@ Tab Organizer:
   Load: Laadi
   Unload: Vabasta
   Reload: Laadi uuesti
-  Reopen: Ava uuesti
-  Incognito: Privaatne
   Unload All: Laadi kõik mälust välja
   Close All: Sulge kõik
   Ungroup: Eemalda rühmast

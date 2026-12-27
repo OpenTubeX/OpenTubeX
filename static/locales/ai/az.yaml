@@ -2928,6 +2928,7 @@ Context Menu:
   Opened in a Background Tab: "Arxa planda tabda açıldı"
   Open in a Background Tab: "Arxa planda tabda aç"
   Select Tab: Vərəqi seç
+  Select Tabs: Vərəqləri seç
   Close Tabs Before: Əvvəlki vərəqləri bağla
   Close Tabs After: Sonrakı vərəqləri bağla
   Close Other Tabs: Digər vərəqləri bağla
@@ -3055,8 +3056,6 @@ Tab Organizer:
   Load: Yüklə
   Unload: Yaddaşdan boşalt
   Reload: Yenilə
-  Reopen: Yenidən aç
-  Incognito: Gizli
   Unload All: Hamısını yaddaşdan boşalt
   Close All: Hamısını bağla
   Ungroup: Qrupdan çıxar

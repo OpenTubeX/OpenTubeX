@@ -2996,6 +2996,7 @@ Context Menu:
   Opened in a Background Tab: "Адкрыта ў фонавай укладцы"
   Open in a Background Tab: "Адкрыць у фонавай укладцы"
   Select Tab: Вылучыць укладку
+  Select Tabs: Вылучыць укладкі
   Close Tabs Before: Закрыць папярэднія ўкладкі
   Close Tabs After: Закрыць наступныя ўкладкі
   Close Other Tabs: Закрыць іншыя ўкладкі
@@ -3123,8 +3124,6 @@ Tab Organizer:
   Load: Загрузіць
   Unload: Выгрузіць
   Reload: Абнавіць
-  Reopen: Адкрыць зноў
-  Incognito: Інкогніта
   Unload All: Выгрузіць усе
   Close All: Закрыць усе
   Ungroup: Выдаліць з групы

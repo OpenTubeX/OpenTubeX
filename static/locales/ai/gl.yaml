@@ -2957,6 +2957,7 @@ Context Menu:
   Opened in a Background Tab: "Aberto nunha lapela en segundo plano"
   Open in a Background Tab: "Abrir nunha lapela en segundo plano"
   Select Tab: Seleccionar lapela
+  Select Tabs: Seleccionar lapelas
   Close Tabs Before: Pechar as lapelas anteriores
   Close Tabs After: Pechar as lapelas posteriores
   Close Other Tabs: Pechar as outras lapelas
@@ -3084,8 +3085,6 @@ Tab Organizer:
   Load: Cargar
   Unload: Liberar
   Reload: Recargar
-  Reopen: Reabrir
-  Incognito: Incógnito
   Unload All: Descargar todo
   Close All: Pechar todo
   Ungroup: Desagrupar

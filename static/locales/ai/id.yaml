@@ -2913,6 +2913,7 @@ Context Menu:
   Opened in a Background Tab: "Dibuka di tab latar belakang"
   Open in a Background Tab: "Buka di tab latar belakang"
   Select Tab: Pilih Tab
+  Select Tabs: Pilih Beberapa Tab
   Close Tabs Before: Tutup Tab Sebelumnya
   Close Tabs After: Tutup Tab Sesudahnya
   Close Other Tabs: Tutup Tab Lainnya
@@ -3040,8 +3041,6 @@ Tab Organizer:
   Load: Muat
   Unload: Bongkar dari memori
   Reload: Muat ulang
-  Reopen: Buka kembali
-  Incognito: Penyamaran
   Unload All: Bongkar Semua dari Memori
   Close All: Tutup Semua
   Ungroup: Keluarkan dari grup

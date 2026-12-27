@@ -2906,6 +2906,7 @@ Context Menu:
   Opened in a Background Tab: "Atzeko planoko fitxa batean irekita"
   Open in a Background Tab: "Ireki atzeko planoko fitxa batean"
   Select Tab: Hautatu fitxa
+  Select Tabs: Hautatu fitxak
   Close Tabs Before: Itxi aurreko fitxak
   Close Tabs After: Itxi ondorengo fitxak
   Close Other Tabs: Itxi beste fitxak
@@ -3033,8 +3034,6 @@ Tab Organizer:
   Load: Kargatu
   Unload: Kendu memoriatik
   Reload: Kargatu berriro
-  Reopen: Ireki berriro
-  Incognito: Ezkutukoa
   Unload All: Kendu denak memoriatik
   Close All: Itxi denak
   Ungroup: Kendu taldetik

@@ -2896,6 +2896,7 @@ Context Menu:
   Opened in a Background Tab: "バックグラウンドのタブで開きました"
   Open in a Background Tab: "バックグラウンドのタブで開く"
   Select Tab: タブを選択
+  Select Tabs: 複数のタブを選択
   Close Tabs Before: 前のタブを閉じる
   Close Tabs After: 後のタブを閉じる
   Close Other Tabs: 他のタブを閉じる
@@ -3023,8 +3024,6 @@ Tab Organizer:
   Load: 読み込む
   Unload: 解放
   Reload: 再読み込み
-  Reopen: 開き直す
-  Incognito: シークレット
   Unload All: すべて解放
   Close All: すべて閉じる
   Ungroup: グループから外す

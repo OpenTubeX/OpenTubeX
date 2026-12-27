@@ -96,6 +96,17 @@ for (const [position, expected] of [
   })
 }
 
+test('closing all tabs keeps the pinned ones, even those pinned meanwhile', async t => {
+  const { actions, tabs, service } = await setup(t)
+  const { closeTab } = service
+  service.closeTab = id => {
+    if (id === 'first') service.setPinned('last', true)
+    return closeTab(id)
+  }
+  await actions.closeAllTabs()
+  assert.deepEqual(tabs.value.map(tab => tab.id), ['pinned', 'last'])
+})
+
 test('close selection closes exactly the selected tabs and clears selection', async t => {
   const { actions, tabs, calls } = await setup(t)
   actions.openTabActions('first')

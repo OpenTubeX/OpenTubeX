@@ -4435,6 +4435,7 @@ Context Menu:
   Open in a Background Tab: "In einem Hintergrund-Tab öffnen"
   Background Tab: Hintergrund-Tab
   Select Tab: Tab auswählen
+  Select Tabs: Tabs auswählen
   Close Tabs Before: Tabs davor schließen
   Close Tabs After: Tabs danach schließen
   Close Other Tabs: Andere Tabs schließen
@@ -4561,8 +4562,6 @@ Tab Organizer:
   Load: Laden
   Unload: Entladen
   Reload: Neu laden
-  Reopen: Wieder öffnen
-  Incognito: Inkognito
   Unload All: Alle entladen
   Close All: Alle schließen
   Ungroup: Gruppierung aufheben
