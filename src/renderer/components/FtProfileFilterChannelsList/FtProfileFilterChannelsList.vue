@@ -7,9 +7,9 @@
       <FtFlexBox>
         <FtSelect
           :placeholder="$t('Profile.Profile Filter')"
-          :value="profileIdList[filteredProfileIndex]"
-          :select-names="profileNameList"
-          :select-values="profileIdList"
+          :value="activeFilter"
+          :select-names="filterNames"
+          :select-values="filterValues"
           :icon="['fas', 'filter']"
           @change="handleProfileFilterChange"
         />
@@ -25,6 +25,12 @@
         class="noResults"
       >
         {{ $t('Settings.Channel Settings.No Matching Channels') }}
+      </p>
+      <p
+        v-else-if="channels.length === 0 && activeFilter === NOT_IN_ANY_PROFILE"
+        class="noResults"
+      >
+        {{ $t('Profile.Every Channel Is In A Profile') }}
       </p>
       <div
         ref="channelScroller"
@@ -84,7 +90,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
+import { computed, reactive, ref, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtCard from '../ft-card/ft-card.vue'
@@ -101,6 +107,7 @@ import { deepCopy, showToast } from '../../helpers/utils'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../helpers/localSearch'
 import { translateProfileName } from '../../helpers/profileSwitching'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
+import { MAIN_PROFILE_ID } from '../../../constants'
 
 /**
  * @typedef {object} Profile
@@ -113,6 +120,9 @@ import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
  * @property {string|undefined} subscriptions[].name
  * @property {string|undefined} subscriptions[].thumbnail
  */
+
+/** Filter value for the channels that only All Channels has */
+const NOT_IN_ANY_PROFILE = 'notInAnyProfile'
 
 const { locale, t } = useI18n()
 
@@ -127,16 +137,33 @@ const props = defineProps({
   }
 })
 
-/** @type {import('vue').ComputedRef<Profile[]>} */
-const profileList = computed(() => {
-  return store.getters.getProfileList
+/**
+ * The profiles that share their channels. A separate profile's channels stay
+ * its own, so they can't be added to the others.
+ * @type {import('vue').ComputedRef<Profile[]>}
+ */
+const sharedProfiles = computed(() => store.getters.getProfileList.filter(profile => profile.separate !== true))
+
+const filterOptions = computed(() => {
+  const options = sharedProfiles.value
+    .filter(profile => profile._id !== props.profile._id)
+    .map(profile => ({ value: profile._id, name: translateProfileName(profile, t) }))
+  // After All Channels, which is always the first profile
+  options.splice(1, 0, { value: NOT_IN_ANY_PROFILE, name: t('Profile.Not In Any Profile') })
+  return options
 })
+const filterValues = computed(() => filterOptions.value.map(option => option.value))
+const filterNames = computed(() => filterOptions.value.map(option => option.name))
 
-/** @type {import('vue').ShallowRef<string[]>} */
-const profileIdList = shallowRef([])
+const selectedFilter = ref(MAIN_PROFILE_ID)
+/** The selected profile can be deleted in another window or by sync */
+const activeFilter = computed(() => filterValues.value.includes(selectedFilter.value) ? selectedFilter.value : MAIN_PROFILE_ID)
 
-/** @type {import('vue').ShallowRef<string[]>} */
-const profileNameList = shallowRef([])
+/** The profile whose channels the list shows, and from which they are added */
+const sourceProfile = computed(() => {
+  const id = activeFilter.value === NOT_IN_ANY_PROFILE ? MAIN_PROFILE_ID : activeFilter.value
+  return sharedProfiles.value.find(profile => profile._id === id)
+})
 
 /** @type {import('vue').ComputedRef<'local' | 'invidious'>} */
 const backendPreference = computed(() => {
@@ -157,20 +184,15 @@ const showUnsubscribeButton = computed(() => {
   return !store.getters.getHideUnsubscribeButton
 })
 
-const filteredProfileIndex = ref(0)
+/** @type {import('vue').ComputedRef<Profile['subscriptions']>} */
+const channels = computed(() => {
+  const excludingProfiles = activeFilter.value === NOT_IN_ANY_PROFILE
+    ? sharedProfiles.value.filter(profile => profile._id !== MAIN_PROFILE_ID)
+    : [props.profile]
+  const excludedIds = new Set(excludingProfiles.flatMap(profile => toRaw(profile.subscriptions).map(channel => channel.id)))
 
-/** @type {import('vue').ShallowRef<Profile['subscriptions']>} */
-const channels = shallowRef([])
-
-function loadChannels() {
-  const profileId = profileIdList.value[filteredProfileIndex.value]
-  const profile = profileList.value.find((profile) => profile._id === profileId)
-
-  const subscribedIds = new Set(props.profile.subscriptions.map(channel => channel.id))
-
-  /** @type {Profile['subscriptions']} */
   // Only the thumbnails are rewritten, so copying each channel is enough.
-  const channels_ = toRaw(profile.subscriptions).filter(channel => !subscribedIds.has(channel.id)).map(channel => ({ ...channel }))
+  const channels_ = toRaw(sourceProfile.value.subscriptions).filter(channel => !excludedIds.has(channel.id)).map(channel => ({ ...channel }))
 
   const collator = intlCollator.value
 
@@ -184,38 +206,29 @@ function loadChannels() {
     })
   }
 
-  channels.value = channels_
-}
-
-fillProfileList()
-
-if (typeof props.profile.subscriptions !== 'undefined') {
-  loadChannels()
-}
-
-watch(() => props.profile, () => {
-  loadChannels()
-  // Feed refreshes update channel names and thumbnails, so only drop channels that are gone
-  const channelIds = new Set(channels.value.map(channel => channel.id))
-  selected.forEach(channelId => {
-    if (!channelIds.has(channelId)) selected.delete(channelId)
-  })
-}, { deep: 2 })
-
-watch(filteredProfileIndex, loadChannels)
+  return channels_
+})
 
 const visibleChannels = computed(() => filterBySearch(channels.value, props.query, CHANNEL_SEARCH_FIELDS, { locale: locale.value }))
 
 const channelGrid = useTemplateRef('channelGrid')
 const { page: channelPage, displayedItems: displayedChannels, hasMore: hasMoreChannels, loadMore: loadMoreChannels } = useListPagination(visibleChannels, {
   pageSize: 100,
-  resetOn: [filteredProfileIndex, () => props.query],
+  resetOn: [activeFilter, () => props.query],
   scrollTarget: useTemplateRef('channelScroller'),
   focusItem: index => channelGrid.value?.$el.querySelectorAll('.bubblePadding')[index]?.focus()
 })
 
 /** @type {import('vue').Reactive<Set<string>>} */
 const selected = reactive(new Set())
+
+watch(channels, () => {
+  // Feed refreshes update channel names and thumbnails, so only drop channels that are gone
+  const channelIds = new Set(channels.value.map(channel => channel.id))
+  selected.forEach(channelId => {
+    if (!channelIds.has(channelId)) selected.delete(channelId)
+  })
+})
 
 const selectedText = computed(() => {
   return t('Profile.{number} selected', { number: selected.size })
@@ -243,34 +256,19 @@ function handleChannelToggle(channelId) {
   }
 }
 
-watch(profileList, fillProfileList, { deep: 2 })
-watch(() => props.profile, fillProfileList)
-
-function fillProfileList() {
-  // A separate profile's channels stay its own, so they can't be added to the others.
-  const profiles = profileList.value.filter((profile) => profile._id !== props.profile._id && profile.separate !== true)
-
-  profileIdList.value = profiles.map((profile) => profile._id)
-  profileNameList.value = profiles.map(profile => translateProfileName(profile, t))
-}
-
 /**
- * @param {string} profileId
+ * @param {string} filter
  */
-function handleProfileFilterChange(profileId) {
+function handleProfileFilterChange(filter) {
   selectNone()
-  filteredProfileIndex.value = profileIdList.value.indexOf(profileId)
+  selectedFilter.value = filter
 }
 
 function addChannelsToProfile() {
   if (selected.size === 0) {
     showToast({ message: t('Profile.No channel(s) have been selected'), icon: ['fas', 'circle-exclamation'] })
   } else {
-    const profileId = profileIdList.value[filteredProfileIndex.value]
-    const subscriptions = profileList.value
-      .find((profile) => profile._id === profileId)
-      .subscriptions
-      .filter((channel) => selected.has(channel.id))
+    const subscriptions = sourceProfile.value.subscriptions.filter((channel) => selected.has(channel.id))
 
     // Push only the selected channels, like subscribing, so channels changed elsewhere stay
     for (const channel of deepCopy(subscriptions)) {

@@ -2206,6 +2206,8 @@ About:
   Show tutorial: Näita juhendit
 Profile:
   Search Profiles: Otsi profiile
+  Not In Any Profile: "Mitte üheski profiilis"
+  Every Channel Is In A Profile: "Iga kanal on mõnes profiilis."
   Keep Data Separate: "Hoia andmed eraldi"
   Keep Data Separate Tooltip: "Annab sellele profiilile oma tellimused, vaatamisajaloo, esitusloendid, otsinguajaloo, vaatamisstatistika ja järjekorra. Sinu teised profiilid neid ei näe ning see profiil ei näe nende andmeid. Seda ei saa pärast profiili loomist muuta."
   Separate Profile: "Eraldi profiil"

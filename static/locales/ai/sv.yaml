@@ -2335,6 +2335,8 @@ About:
   Show tutorial: Visa guide
 Profile:
   Search Profiles: Sök efter profiler
+  Not In Any Profile: "Inte i någon profil"
+  Every Channel Is In A Profile: "Alla kanaler finns i en profil."
   Keep Data Separate: "Håll data separat"
   Keep Data Separate Tooltip: "Ger den här profilen egna prenumerationer, visningshistorik, spellistor, sökhistorik, visningsstatistik och kö. Dina andra profiler ser dem inte, och den här profilen ser inte deras. Du kan inte ändra det efter att profilen har skapats."
   Separate Profile: "Separat profil"

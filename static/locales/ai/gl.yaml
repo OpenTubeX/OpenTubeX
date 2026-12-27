@@ -2368,6 +2368,8 @@ About:
   Show tutorial: Amosar o titorial
 Profile:
   Search Profiles: Buscar perfís
+  Not In Any Profile: "En ningún perfil"
+  Every Channel Is In A Profile: "Todas as canles están nalgún perfil."
   Keep Data Separate: "Manter os datos separados"
   Keep Data Separate Tooltip: "Dálle a este perfil as súas propias subscricións, historial de reprodución, listaxes de reprodución, historial de buscas, estatísticas de reprodución e cola. Os teus outros perfís non as ven, e este perfil non ve as deles. Non se pode cambiar despois de crear o perfil."
   Separate Profile: "Perfil separado"

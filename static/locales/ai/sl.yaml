@@ -2661,6 +2661,8 @@ About:
   Show tutorial: Prikaži vodnik
 Profile:
   Search Profiles: Išči profile
+  Not In Any Profile: "V nobenem profilu"
+  Every Channel Is In A Profile: "Vsak kanal je v katerem od profilov."
   Keep Data Separate: "Ohrani podatke ločeno"
   Keep Data Separate Tooltip: "Temu profilu da lastne naročnine, zgodovino ogledov, sezname predvajanja, zgodovino iskanja, statistiko ogledov in čakalno vrsto. Vaši drugi profili jih ne vidijo, ta profil pa ne vidi njihovih. Tega po ustvarjanju profila ni mogoče spremeniti."
   Separate Profile: "Ločen profil"

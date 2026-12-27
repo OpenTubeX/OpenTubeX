@@ -2337,6 +2337,8 @@ About:
   Show tutorial: Tampilkan tutorial
 Profile:
   Search Profiles: Cari profil
+  Not In Any Profile: "Tidak ada di profil mana pun"
+  Every Channel Is In A Profile: "Semua kanal sudah ada di suatu profil."
   Keep Data Separate: "Pisahkan data"
   Keep Data Separate Tooltip: "Memberi profil ini langganan, riwayat tontonan, daftar putar, riwayat pencarian, statistik tontonan, dan antrean sendiri. Profil Anda yang lain tidak melihatnya, dan profil ini tidak melihat milik mereka. Anda tidak dapat mengubahnya setelah profil dibuat."
   Separate Profile: "Profil terpisah"

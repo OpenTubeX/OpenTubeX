@@ -2508,6 +2508,8 @@ About:
   Show tutorial: Vis rettleiing
 Profile:
   Search Profiles: Søk etter profilar
+  Not In Any Profile: "Ikkje i nokon profil"
+  Every Channel Is In A Profile: "Alle kanalar er i ein profil."
   Keep Data Separate: "Hald data åtskilde"
   Keep Data Separate Tooltip: "Gjev denne profilen eigne abonnement, sjåhistorikk, spelelistar, søkjehistorikk, sjåstatistikk og kø. Dei andre profilane dine ser dei ikkje, og denne profilen ser ikkje deira. Du kan ikkje endre dette etter at profilen er oppretta."
   Separate Profile: "Separat profil"
