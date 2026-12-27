@@ -3183,7 +3183,7 @@ Tooltips:
     Take a Break Reminder: "Pausa el vídeo tras este tiempo de visualización. Una pausa de 10 minutos o más reinicia el recuento."
     Bedtime Reminder: "Pausa el vídeo y te recuerda que dejes de verlo entre la hora de inicio y la de fin."
     Shorten View Counts: "Muestra de forma abreviada los recuentos que YouTube ya ha redondeado, p. ej., 14 mil en lugar de 14.000. Los recuentos exactos se muestran completos."
-    Blocked Items: Ocultar quita los vídeos, las listas de reproducción y los canales que coinciden con las listas de abajo. Desenfocar los muestra desenfocados hasta que los reveles. Mostrar ignora las listas.
+    Blocked Items: Ocultar quita los vídeos, las listas de reproducción y los canales que coinciden con las listas de abajo. Desenfocar los muestra desenfocados hasta que los reveles. En ambos casos, no envían notificaciones. Mostrar ignora las listas.
     Show Watch Dates: Muestra debajo de los vídeos vistos en las listas de vídeos cuándo los viste por última vez.
     Minimum Views in Search Results: "Oculta de los resultados de búsqueda los vídeos con menos visualizaciones. Las emisiones en directo, los próximos estrenos y los vídeos sin recuento de visualizaciones siguen visibles."
     Hide Subscribed in Up Next: Oculta los vídeos de los canales a los que estás suscrito en A continuación de la página de reproducción, incluidas las recomendaciones de la pantalla final y de pantalla completa. La reproducción automática también los omite.

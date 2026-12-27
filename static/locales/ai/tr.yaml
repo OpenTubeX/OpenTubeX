@@ -3224,7 +3224,7 @@ Tooltips:
     Take a Break Reminder: "Bu kadar izledikten sonra videoyu duraklatır. 10 dakika veya daha uzun bir ara, sayımı yeniden başlatır."
     Bedtime Reminder: "Başlangıç ve bitiş saatleri arasında videoyu duraklatır ve izlemeyi bırakmanızı hatırlatır."
     Shorten View Counts: "YouTube'un zaten yuvarladığı sayıları kısa biçimde gösterir, örneğin 14.000 yerine 14 B. Kesin sayılar tam kalır."
-    Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Göster, listeleri yok sayar.
+    Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Her iki durumda da bildirim göndermezler. Göster, listeleri yok sayar.
     Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
     Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."
     Hide Subscribed in Up Next: Abone olduğunuz kanalların videolarını, bitiş ekranı ve tam ekran önerileri dahil, izleme sayfasındaki Sonraki bölümünden gizler. Otomatik oynatma da bunları atlar.

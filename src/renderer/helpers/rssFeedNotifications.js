@@ -1,11 +1,13 @@
 import store from '../store/index'
 import { getFeedItemNotificationTarget } from '../../notificationHistory'
+import { getExternalMediaHistoryId } from './externalMediaHistory'
 import { getFeedItemLocalNotificationId } from './capacitorSystemNotifications'
 import { deliverMobileFeedNotification } from './mobileFeedNotifications'
 import { notificationThumbnailsAllowed, supportsNotificationHistory } from './notificationHistory'
 import { isNotificationQuietTime } from './notificationQuietHours'
 import { ANNOUNCED_RSS_FEED_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 import { toRssFeedSeenMarks } from './rssFeedSeenItems'
+import { isBlockedFromNotifications } from './subscriptionFilters'
 
 const ANNOUNCED_LIMIT = 500
 const ANNOUNCE_LOCK_NAME = 'opentubex-rss-feed-notifications'
@@ -47,12 +49,14 @@ async function takeUnannouncedFeedItems(announcements, storageKey) {
 
 /**
  * Whether the item is still to be announced, as the user can turn off the
- * feed's bell, or see the item, while the refresh saves it.
- * @param {{ feed: RssFeed, key: string }} announcement
+ * feed's bell, or see the item, while the refresh saves it, and the block
+ * lists can match it.
+ * @param {{ feed: RssFeed, item: RssFeedItem, key: string }} announcement
  */
-function isStillAnnounced({ feed, key }) {
+function isStillAnnounced({ feed, item, key }) {
   return store.getters.getFollowedRssFeeds.some((/** @type {RssFeed} */ followed) => followed.url === feed.url && followed.notifications === true) &&
-    toRssFeedSeenMarks(store.getters.getRssFeedSeenItems).get(key) !== true
+    toRssFeedSeenMarks(store.getters.getRssFeedSeenItems).get(key) !== true &&
+    !isBlockedFromNotifications({ videoId: getExternalMediaHistoryId(item.url), title: item.title, author: item.author })
 }
 
 /**

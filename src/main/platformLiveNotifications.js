@@ -3,6 +3,7 @@ import { rm } from 'node:fs/promises'
 
 import { readJsonState } from './readJsonState.js'
 import { writeFileAtomic } from './writeFileAtomic.js'
+import { containsForbiddenText } from '../forbiddenText.js'
 import { isKickSlug } from '../kickUrls.js'
 import { getLiveNotificationTarget } from '../liveNotificationTargets.js'
 import { fetchPlatformLiveStreams, takeNewLiveStreams } from '../platformLiveStreams.js'
@@ -22,13 +23,16 @@ const CHANNEL_CHECKS = {
 /**
  * @typedef {{
  *   enabled: boolean,
- *   channels: { id: string, login: string, name: string, notify?: true, autoplay?: true }[],
+ *   channels: { id: string, login: string, name: string, notify?: true, blocked?: true, autoplay?: true }[],
  *   title: string,
- *   quietHours?: { start: number, end: number }
+ *   quietHours?: { start: number, end: number },
+ *   forbiddenTitles?: string[]
  * }} PlatformLiveConfiguration what to check on one platform. `enabled` turns
- *   the notifications on, `notify` announces the channel's streams, `autoplay`
- *   plays them, which only Twitch has, see twitchLiveAutoplay.js, and
- *   `quietHours` silences the notifications, in minutes of the day
+ *   the notifications on, `notify` announces the channel's streams, `blocked`
+ *   holds them back but keeps them known, `autoplay`
+ *   plays them, which only Twitch has, see twitchLiveAutoplay.js,
+ *   `quietHours` silences the notifications, in minutes of the day, and streams
+ *   whose titles contain one of the `forbiddenTitles` aren't announced
  * @typedef {import('../platforms/types.js').PlatformItem} PlatformItem
  */
 
@@ -46,6 +50,7 @@ export function normalizeLiveConfiguration(platform, value) {
               login: channel.login.toLowerCase(),
               name: typeof channel.name === 'string' && channel.name ? channel.name.slice(0, 100) : channel.login,
               ...(channel.notify === true ? { notify: /** @type {const} */ (true) } : {}),
+              ...(channel.blocked === true ? { blocked: /** @type {const} */ (true) } : {}),
               ...(channel.autoplay === true ? { autoplay: /** @type {const} */ (true) } : {})
             }]
           : []
@@ -56,7 +61,16 @@ export function normalizeLiveConfiguration(platform, value) {
   const quietHours = isMinute(value?.quietHours?.start) && isMinute(value?.quietHours?.end)
     ? { start: value.quietHours.start, end: value.quietHours.end }
     : null
-  return { enabled: value?.enabled === true && channels.some(channel => channel.notify), channels, title, ...(quietHours ? { quietHours } : {}) }
+  const forbiddenTitles = Array.isArray(value?.forbiddenTitles)
+    ? value.forbiddenTitles.filter((/** @type {unknown} */ text) => typeof text === 'string')
+    : []
+  return {
+    enabled: value?.enabled === true && channels.some(channel => channel.notify),
+    channels,
+    title,
+    ...(quietHours ? { quietHours } : {}),
+    ...(forbiddenTitles.length > 0 ? { forbiddenTitles } : {})
+  }
 }
 
 /**
@@ -86,7 +100,7 @@ function hasKnownStreams(value) {
  *   platform: string,
  *   file: string,
  *   fetch: (url: string, options: RequestInit) => Promise<Response>,
- *   show: (notification: { title: string, body: string, url: string, thumbnail?: string, silent: boolean, target: import('../notificationHistory.js').NotificationHistoryTarget }) => Promise<unknown> | unknown,
+ *   show: (notification: { title: string, body: string, url: string, thumbnail?: string, silent: boolean, target: import('../notificationHistory.js').NotificationHistoryTarget, isWanted: () => boolean }) => Promise<unknown> | unknown,
  *   onLive?: (live: PlatformItem[], configuration: PlatformLiveConfiguration, channelIds: string[]) => void,
  *   intervalMs?: number,
  *   configureDelayMs?: number,
@@ -149,6 +163,15 @@ export function createPlatformLiveNotifier({
     }, delay)
   }
 
+  /**
+   * The channel of a stream that is announced with the current configuration
+   * @param {PlatformItem} stream
+   */
+  function getAnnouncedChannel(stream) {
+    if (!configuration.enabled || containsForbiddenText([stream.title], configuration.forbiddenTitles ?? [])) return
+    return configuration.channels.find(({ id, notify, blocked }) => id === stream.channelId && notify && !blocked)
+  }
+
   async function check() {
     const checked = configuration
     requests = new AbortController()
@@ -171,19 +194,18 @@ export function createPlatformLiveNotifier({
       await saveKnown()
       for (const stream of fresh) {
         // Nothing is announced once notifications are off, nor for channels unfollowed meanwhile
-        const current = configuration
-        if (!current.enabled) return
-        const channel = current.channels.find(({ id, notify }) => id === stream.channelId && notify)
+        const channel = getAnnouncedChannel(stream)
         const target = channel && getLiveNotificationTarget(platform, channel.login, stream.id)
         if (!target) continue
         try {
           await show({
-            title: current.title.replaceAll('{channel}', channel.name),
+            title: configuration.title.replaceAll('{channel}', channel.name),
             body: stream.title,
             url: target.query.url,
             ...(stream.thumbnail ? { thumbnail: stream.thumbnail } : {}),
-            silent: isWithinQuietHours(current.quietHours),
-            target
+            silent: isWithinQuietHours(configuration.quietHours),
+            target,
+            isWanted: () => getAnnouncedChannel(stream) !== undefined
           })
         } catch (error) {
           // One failed notification must not skip the others

@@ -231,16 +231,17 @@ export function createSystemNotificationLinks(markRead, platform = process.platf
  */
 export function createNotifier({ history, getMode, getForegroundWindow, getVisibleWindow, showInApp, link }) {
   /**
-   * @param {{ title: string, body: string, thumbnail?: string, createdAt?: number, target: import('../notificationHistory.js').NotificationHistoryTarget | null, showSystemNotification: (isWanted: () => boolean) => void | SystemNotification | Promise<void | SystemNotification> }} notification
+   * @param {{ title: string, body: string, thumbnail?: string, createdAt?: number, target: import('../notificationHistory.js').NotificationHistoryTarget | null, isWanted?: () => boolean, showSystemNotification: (isWanted: () => boolean) => void | SystemNotification | Promise<void | SystemNotification> }} notification
+   * `isWanted` tells whether it is still to be shown, which can change while the entry is saved or the thumbnail loads
    */
-  return async function notify({ title, body, thumbnail, createdAt, target, showSystemNotification }) {
+  return async function notify({ title, body, thumbnail, createdAt, target, isWanted = () => true, showSystemNotification }) {
     const mode = getMode()
     if (mode === 'off') return
     /** @type {NotificationHistoryEntry | null | undefined} */
     let entry
     if (showsInAppNotifications(mode) && target) {
       entry = await history.add({ title, body, thumbnail, createdAt, ...target })
-      if (entry === null || entry?.read) return
+      if (entry === null || entry?.read || !isWanted()) return
       // The mode may have changed while the entry was saved.
       const currentMode = getMode()
       const window = showsInAppNotifications(currentMode) && entry &&
@@ -253,7 +254,7 @@ export function createNotifier({ history, getMode, getForegroundWindow, getVisib
     // Without a window in use, in-app only leaves the notification to the bell.
     if (!showsSystemNotifications(getMode())) return
     // Called again once a thumbnail loaded, as the mode may have changed meanwhile
-    const notification = await showSystemNotification(() => showsSystemNotifications(getMode()))
+    const notification = await showSystemNotification(() => showsSystemNotifications(getMode()) && isWanted())
     if (!entry || !notification || !link) return
     // The entry may have been read or removed while its thumbnail loaded.
     const current = (await history.list()).find(item => item.id === entry.id)

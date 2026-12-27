@@ -3288,7 +3288,7 @@ Tooltips:
     Take a Break Reminder: "Pauzeert de video na zoveel kijktijd. Een pauze van 10 minuten of langer start de telling opnieuw."
     Bedtime Reminder: "Pauzeert de video en herinnert je eraan om tussen de begin- en eindtijd te stoppen met kijken."
     Shorten View Counts: "Toont aantallen die YouTube al heeft afgerond in verkorte vorm, zoals 14K in plaats van 14.000. Exacte aantallen blijven volledig."
-    Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. Tonen negeert de lijsten.
+    Blocked Items: Verbergen verwijdert video’s, afspeellijsten en kanalen die overeenkomen met de lijsten hieronder. Vervagen toont ze vervaagd totdat je ze onthult. In beide gevallen sturen ze geen meldingen. Tonen negeert de lijsten.
     Show Watch Dates: Toont onder bekeken video's in videolijsten wanneer je ze voor het laatst hebt bekeken.
     Minimum Views in Search Results: "Verbergt video's met minder weergaven in de zoekresultaten. Livestreams, aankomende premières en video's zonder aantal weergaven blijven zichtbaar."
     Hide Subscribed in Up Next: Verbergt video’s van kanalen waarop je bent geabonneerd bij Volgende op de afspeelpagina, inclusief aanbevelingen op het eindscherm en in volledig scherm. Automatisch afspelen slaat ze ook over.

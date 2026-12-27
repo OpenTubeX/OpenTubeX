@@ -48,7 +48,7 @@ async function setup(t, platform = 'twitch', respond = null) {
       const guests = [user(CHANNEL, null), user(OTHER, null)].map(guest => ({ user: guest }))
       return Response.json({ data: { users, guestStarChannelCollaboration: [{ id: CHANNEL.id, session: { guests } }] } })
     },
-    show: async notification => { state.shown.push(notification) },
+    show: async ({ isWanted, ...notification }) => { state.shown.push(notification) },
     onLive: (live, configuration, channelIds) => {
       state.live = live
       state.configuration = configuration
