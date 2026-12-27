@@ -119,7 +119,7 @@
             >
               <!-- Hidden instead of removed, as the refresh widget also handles pull to refresh -->
               <div
-                v-show="followsAnything"
+                v-show="showHeaderActions"
                 class="headerActions"
               >
                 <!-- The refresh status takes the row of the actions on phones -->
@@ -220,13 +220,13 @@
                 </Teleport>
                 <!-- Phones keep its row, so that switching feeds doesn't move the tabs -->
                 <FtRefreshWidget
-                  v-show="currentTabHasSources"
+                  v-show="showRefreshWidget"
                   class="headerRefreshWidget subscriptionsHeaderRefreshWidget"
                   :disable-refresh="refreshDisabled"
                   :last-refresh-timestamp="currentTabPanel.lastRefreshTimestamp"
                   :empty-status="emptyRefreshStatus"
                   :next-auto-refresh-timestamp="currentTabPanel.nextAutoRefreshTimestamp"
-                  :next-auto-refresh-at="currentAutoRefresh.timestamp"
+                  :next-auto-refresh-at="showRefreshWidget ? currentAutoRefresh.timestamp : 0"
                   :auto-refresh-interval="currentAutoRefresh.interval"
                   :title="currentTabPanel.refreshTitle"
                   :refresh-in-progress="currentTabRefreshInProgress"
@@ -1539,6 +1539,10 @@ const currentTabHasSources = computed(() => {
   return activeSubscriptionList.value.length > 0 || newFeedRefreshesRssFeeds.value || newFeedRefreshesPlatforms.value
 })
 
+// A running refresh stays cancelable after switching to an empty group or unfollowing everything
+const showRefreshWidget = computed(() => currentTabHasSources.value || currentTabRefreshInProgress.value)
+const showHeaderActions = computed(() => followsAnything.value || currentTabRefreshInProgress.value)
+
 const refreshDisabled = computed(() => {
   const panel = currentTabPanel.value
   if (panel === null || panel.isLoading || !currentTabHasSources.value) return true
@@ -1790,7 +1794,7 @@ function updateActionsBesideTitle(row) {
   const title = row.querySelector('.pageTitle')
   const actions = row.querySelector('.headerActions')
 
-  if (headerFitsOneRow.value || title === null || actions === null || !followsAnything.value) {
+  if (headerFitsOneRow.value || title === null || actions === null || !showHeaderActions.value) {
     actionsBesideTitle.value = false
     return
   }
@@ -2180,6 +2184,7 @@ watch([
   actionsBesideTitle,
   viewControlsBesideTitle,
   followsAnything,
+  showHeaderActions,
   newFeedView,
   visibleNewFeedTabs,
   currentNewFeedRssTab,
