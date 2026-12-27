@@ -1371,6 +1371,9 @@ Settings:
       Metered: "На мрежама са ограничењем података"
       Always: "Увек"
       Custom: "Прилагођено"
+      Settings It Changes: "Подешавања која ово мења"
+      Only Some Save Data: "Само нека од ових подешавања штеде податке"
+      Saves Data: "Штеди податке"
     Landscape Rotation Modes:
       Always: 'Увек'
       Fullscreen Button: 'Само дугметом за цео екран'

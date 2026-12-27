@@ -1347,6 +1347,9 @@ Settings:
       Metered: "Forgalomkorlátos hálózatokon"
       Always: "Mindig"
       Custom: "Egyéni"
+      Settings It Changes: "Az ezzel módosított beállítások"
+      Only Some Save Data: "Csak néhány beállítás takarít meg adatot ezek közül"
+      Saves Data: "Adatot takarít meg"
     Landscape Rotation Modes:
       Always: 'Mindig'
       Fullscreen Button: 'Csak a teljes képernyő gombbal'

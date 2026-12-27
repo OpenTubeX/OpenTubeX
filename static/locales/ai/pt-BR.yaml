@@ -1300,6 +1300,9 @@ Settings:
       Metered: "Em redes limitadas"
       Always: "Sempre"
       Custom: "Personalizado"
+      Settings It Changes: "Configurações que esta opção altera"
+      Only Some Save Data: "Só algumas destas configurações economizam dados"
+      Saves Data: "Economiza dados"
     Landscape Rotation Modes:
       Always: 'Sempre'
       Fullscreen Button: 'Apenas com o botão de tela cheia'

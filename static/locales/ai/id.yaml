@@ -1348,6 +1348,9 @@ Settings:
       Metered: "Di jaringan berkuota"
       Always: "Selalu"
       Custom: "Kustom"
+      Settings It Changes: "Setelan yang diubah oleh opsi ini"
+      Only Some Save Data: "Hanya sebagian setelan ini yang menghemat data"
+      Saves Data: "Menghemat data"
     Landscape Rotation Modes:
       Always: 'Selalu'
       Fullscreen Button: 'Hanya dengan tombol layar penuh'

@@ -1347,6 +1347,9 @@ Settings:
       Metered: "従量制ネットワーク使用時"
       Always: "常にオン"
       Custom: "カスタム"
+      Settings It Changes: "この設定で変わる項目"
+      Only Some Save Data: "データを節約しているのは一部の設定のみです"
+      Saves Data: "データを節約"
     Landscape Rotation Modes:
       Always: '常に'
       Fullscreen Button: '全画面ボタンを使ったときのみ'

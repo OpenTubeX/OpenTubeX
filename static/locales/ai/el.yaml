@@ -1348,6 +1348,9 @@ Settings:
       Metered: "Σε δίκτυα με χρέωση δεδομένων"
       Always: "Πάντα"
       Custom: "Προσαρμοσμένη"
+      Settings It Changes: "Ρυθμίσεις που αλλάζει"
+      Only Some Save Data: "Μόνο ορισμένες από αυτές τις ρυθμίσεις εξοικονομούν δεδομένα"
+      Saves Data: "Εξοικονομεί δεδομένα"
     Landscape Rotation Modes:
       Always: 'Πάντα'
       Fullscreen Button: 'Μόνο με το κουμπί πλήρους οθόνης'

@@ -1350,6 +1350,9 @@ Settings:
       Metered: "Á netum með takmarkað gagnamagn"
       Always: "Alltaf"
       Custom: "Sérsniðið"
+      Settings It Changes: "Stillingar sem þetta breytir"
+      Only Some Save Data: "Aðeins sumar þessara stillinga spara gögn"
+      Saves Data: "Sparar gögn"
     Landscape Rotation Modes:
       Always: 'Alltaf'
       Fullscreen Button: 'Aðeins með skjáfyllihnappnum'

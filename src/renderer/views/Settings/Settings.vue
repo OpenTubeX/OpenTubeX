@@ -1493,7 +1493,8 @@ async function openSearchResult(sectionType, match) {
       const visibleTextElements = [...content.querySelectorAll(
         'label, button, input[aria-label], p, h1, h2, h3, h4, span, legend, div'
       )]
-        .filter(isShown)
+        // Links to other settings show their labels too.
+        .filter(element => isShown(element) && !element.closest('[data-settings-links]'))
       const ariaLabel = element => normalizeSearchText(element.getAttribute('aria-label') ?? '')
       const labelElement = visibleTextElements
         .find(element => ariaLabel(element) === normalizedLabel) ?? visibleTextElements

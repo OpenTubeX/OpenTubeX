@@ -936,6 +936,9 @@ Settings:
       Metered: "W sieciach z pomiarem użycia danych"
       Always: "Zawsze"
       Custom: "Własne"
+      Settings It Changes: "Ustawienia, które zmienia ta opcja"
+      Only Some Save Data: "Tylko niektóre z tych ustawień oszczędzają dane"
+      Saves Data: "Oszczędza dane"
     Landscape Rotation Modes:
       Always: 'Zawsze'
       Fullscreen Button: 'Tylko przyciskiem pełnego ekranu'

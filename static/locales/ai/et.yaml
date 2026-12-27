@@ -1217,6 +1217,9 @@ Settings:
       Metered: "Mahupiiranguga võrkudes"
       Always: "Alati"
       Custom: "Kohandatud"
+      Settings It Changes: "Seaded, mida see muudab"
+      Only Some Save Data: "Ainult mõned neist seadetest säästavad andmeid"
+      Saves Data: "Säästab andmeid"
     Landscape Rotation Modes:
       Always: 'Alati'
       Fullscreen Button: 'Ainult täisekraaninupuga'

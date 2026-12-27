@@ -1389,6 +1389,9 @@ Settings:
       Metered: "در شبکه‌های با حجم محدود"
       Always: "همیشه"
       Custom: "سفارشی"
+      Settings It Changes: "تنظیماتی که این گزینه تغییر می‌دهد"
+      Only Some Save Data: "فقط برخی از این تنظیمات در مصرف داده صرفه‌جویی می‌کنند"
+      Saves Data: "صرفه‌جویی در داده"
     Landscape Rotation Modes:
       Always: 'همیشه'
       Fullscreen Button: 'فقط با دکمهٔ تمام‌صفحه'

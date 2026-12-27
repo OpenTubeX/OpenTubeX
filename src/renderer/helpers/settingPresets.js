@@ -9,21 +9,20 @@ export const DATA_SAVER_QUALITY = '480'
  */
 
 /**
- * Data saver levels: Off uses the defaults, On metered networks only limits
- * what can follow the network type, and Always also plays lower qualities,
- * buffers less and loads no thumbnail previews.
+ * Data saver levels: Off undoes what saves data, On metered networks only
+ * limits what can follow the network type, and Always also plays lower
+ * qualities, buffers less and loads no thumbnail previews.
  * @param {Record<string, unknown>} defaults
  * @param {{ supportsMeteredNetworks: boolean }} options
  * @returns {SettingPresets}
  */
 export function getDataSaverPresets(defaults, { supportsMeteredNetworks }) {
-  const metered = supportsMeteredNetworks ? { meteredNetworkQualityLimit: defaults.meteredNetworkQualityLimit } : {}
   const off = {
     defaultQuality: defaults.defaultQuality,
-    ...metered,
+    ...(supportsMeteredNetworks ? { meteredNetworkQualityLimit: 'none' } : {}),
     thumbnailDataSaverMode: 'off',
     thumbnailPreviewMode: defaults.thumbnailPreviewMode,
-    ...BUFFER_PRESETS.default
+    bufferAhead: BUFFER_PRESETS.default.bufferAhead
   }
   return {
     off,
@@ -36,13 +35,38 @@ export function getDataSaverPresets(defaults, { supportsMeteredNetworks }) {
           }
         }
       : {}),
+    // Leaves the limit on metered networks alone, as every network is limited
     always: {
       defaultQuality: DATA_SAVER_QUALITY,
-      ...metered,
       thumbnailDataSaverMode: 'always',
       thumbnailPreviewMode: 'off',
-      ...BUFFER_PRESETS.dataSaver
+      bufferAhead: BUFFER_PRESETS.dataSaver.bufferAhead
     }
+  }
+}
+
+/**
+ * When a value of one of the data saver's settings saves data. Values that
+ * save as much as a level's own, such as 4K and 1080p, belong to the same
+ * level, so choosing one keeps them.
+ * @param {string} key
+ * @param {unknown} value
+ * @param {{ supportsMeteredNetworks: boolean }} options
+ * @returns {'off' | 'metered' | 'always'}
+ */
+export function getDataSaving(key, value, { supportsMeteredNetworks }) {
+  switch (key) {
+    case 'defaultQuality':
+      return Number(value) <= Number(DATA_SAVER_QUALITY) ? 'always' : 'off'
+    case 'meteredNetworkQualityLimit':
+      return value === 'none' ? 'off' : 'metered'
+    case 'thumbnailDataSaverMode':
+      // Synced from a device that knows metered networks, it does nothing on one that doesn't.
+      return value === 'metered' && !supportsMeteredNetworks ? 'off' : value
+    case 'thumbnailPreviewMode':
+      return value === 'off' ? 'always' : 'off'
+    case 'bufferAhead':
+      return value <= BUFFER_PRESETS.dataSaver.bufferAhead ? 'always' : 'off'
   }
 }
 
@@ -87,14 +111,24 @@ export function getFocusPresets(defaults) {
 }
 
 /**
- * The preset whose settings all have their current values, or `custom`.
+ * Whether a setting's current value counts as the one a preset sets.
+ * @callback MatchesPresetValue
+ * @param {string} key
+ * @param {unknown} current
+ * @param {unknown} presetValue
+ * @returns {boolean}
+ */
+
+/**
+ * The preset whose settings all match their current values, or `custom`.
  * @param {SettingPresets} presets
  * @param {(key: string) => unknown} read
+ * @param {MatchesPresetValue} matches
  * @returns {string}
  */
-export function findSettingPreset(presets, read) {
+export function findSettingPreset(presets, read, matches) {
   const match = Object.entries(presets).find(([, values]) => (
-    Object.entries(values).every(([key, value]) => read(key) === value)
+    Object.entries(values).every(([key, value]) => matches(key, read(key), value))
   ))
   return match?.[0] ?? 'custom'
 }
@@ -119,11 +153,12 @@ export function queueSettingPresetApply(apply, readScope) {
 }
 
 /**
- * The settings a preset changes from their current values.
+ * The settings a preset changes, which leaves out those whose current values match it.
  * @param {Record<string, unknown>} preset
  * @param {(key: string) => unknown} read
+ * @param {MatchesPresetValue} matches
  * @returns {[string, unknown][]}
  */
-export function getSettingPresetChanges(preset, read) {
-  return Object.entries(preset).filter(([key, value]) => read(key) !== value)
+export function getSettingPresetChanges(preset, read, matches) {
+  return Object.entries(preset).filter(([key, value]) => !matches(key, read(key), value))
 }

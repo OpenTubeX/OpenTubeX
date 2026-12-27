@@ -1348,6 +1348,9 @@ Settings:
       Metered: "在計量付費網路上"
       Always: "一律"
       Custom: "自訂"
+      Settings It Changes: "此選項會變更的設定"
+      Only Some Save Data: "這些設定中只有一部分會節省數據用量"
+      Saves Data: "節省數據用量"
     Landscape Rotation Modes:
       Always: '一律'
       Fullscreen Button: '僅限全螢幕按鈕'

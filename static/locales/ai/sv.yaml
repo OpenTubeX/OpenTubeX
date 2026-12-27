@@ -1347,6 +1347,9 @@ Settings:
       Metered: "På nätverk med begränsad data"
       Always: "Alltid"
       Custom: "Anpassat"
+      Settings It Changes: "Inställningar som detta ändrar"
+      Only Some Save Data: "Bara några av de här inställningarna sparar data"
+      Saves Data: "Sparar data"
     Landscape Rotation Modes:
       Always: 'Alltid'
       Fullscreen Button: 'Endast med helskärmsknappen'

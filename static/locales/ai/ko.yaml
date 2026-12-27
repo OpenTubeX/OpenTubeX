@@ -1527,6 +1527,9 @@ Settings:
       Metered: "종량제 네트워크에서"
       Always: "항상"
       Custom: "사용자 지정"
+      Settings It Changes: "이 옵션이 변경하는 설정"
+      Only Some Save Data: "이 설정 중 일부만 데이터를 절약합니다"
+      Saves Data: "데이터 절약"
     Landscape Rotation Modes:
       Always: '항상'
       Fullscreen Button: '전체 화면 버튼을 사용할 때만'

@@ -1347,6 +1347,9 @@ Settings:
       Metered: "V měřených sítích"
       Always: "Vždy"
       Custom: "Vlastní"
+      Settings It Changes: "Nastavení, která tato volba mění"
+      Only Some Save Data: "Data šetří jen některá z těchto nastavení"
+      Saves Data: "Šetří data"
     Landscape Rotation Modes:
       Always: 'Vždy'
       Fullscreen Button: 'Pouze tlačítkem celé obrazovky'

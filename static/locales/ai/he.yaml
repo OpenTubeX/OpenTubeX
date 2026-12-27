@@ -1363,6 +1363,9 @@ Settings:
       Metered: "ברשתות עם חבילת נתונים מוגבלת"
       Always: "תמיד"
       Custom: "מותאם אישית"
+      Settings It Changes: "ההגדרות שהאפשרות הזו משנה"
+      Only Some Save Data: "רק חלק מההגדרות האלה חוסכות בנתונים"
+      Saves Data: "חוסך בנתונים"
     Landscape Rotation Modes:
       Always: 'תמיד'
       Fullscreen Button: 'רק עם כפתור המסך המלא'

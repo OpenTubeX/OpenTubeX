@@ -1348,6 +1348,9 @@ Settings:
       Metered: "På nettverk med datamåling"
       Always: "Alltid"
       Custom: "Tilpasset"
+      Settings It Changes: "Innstillinger dette endrer"
+      Only Some Save Data: "Bare noen av disse innstillingene sparer data"
+      Saves Data: "Sparer data"
     Landscape Rotation Modes:
       Always: 'Alltid'
       Fullscreen Button: 'Bare med fullskjermknappen'

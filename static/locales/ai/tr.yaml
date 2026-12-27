@@ -1348,6 +1348,9 @@ Settings:
       Metered: "Tarifeli bağlantılarda"
       Always: "Her zaman"
       Custom: "Özel"
+      Settings It Changes: "Bunun değiştirdiği ayarlar"
+      Only Some Save Data: "Bu ayarların yalnızca bazıları veri tasarrufu sağlıyor"
+      Saves Data: "Veri tasarrufu sağlar"
     Landscape Rotation Modes:
       Always: 'Her zaman'
       Fullscreen Button: 'Yalnızca tam ekran düğmesiyle'

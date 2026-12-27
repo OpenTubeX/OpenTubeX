@@ -1363,6 +1363,9 @@ Settings:
       Metered: "Op netwerken met datalimiet"
       Always: "Altijd"
       Custom: "Aangepast"
+      Settings It Changes: "Instellingen die dit wijzigt"
+      Only Some Save Data: "Alleen sommige van deze instellingen besparen data"
+      Saves Data: "Bespaart data"
     Landscape Rotation Modes:
       Always: 'Altijd'
       Fullscreen Button: 'Alleen met de knop voor volledig scherm'

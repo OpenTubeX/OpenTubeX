@@ -1466,6 +1466,9 @@ Settings:
       Metered: "محدود ڈیٹا والے نیٹ ورکس پر"
       Always: "ہمیشہ"
       Custom: "حسب ضرورت"
+      Settings It Changes: "وہ ترتیبات جو یہ بدلتا ہے"
+      Only Some Save Data: "ان میں سے صرف کچھ ترتیبات ڈیٹا بچاتی ہیں"
+      Saves Data: "ڈیٹا بچاتا ہے"
     Landscape Rotation Modes:
       Always: 'ہمیشہ'
       Fullscreen Button: 'صرف فل اسکرین بٹن سے'

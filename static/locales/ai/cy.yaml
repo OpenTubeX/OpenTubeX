@@ -1351,6 +1351,9 @@ Settings:
       Metered: "Ar rwydweithiau mesuredig"
       Always: "Bob amser"
       Custom: "Personol"
+      Settings It Changes: "Gosodiadau y mae hwn yn eu newid"
+      Only Some Save Data: "Dim ond rhai o'r gosodiadau hyn sy'n arbed data"
+      Saves Data: "Yn arbed data"
     Landscape Rotation Modes:
       Always: 'Bob amser'
       Fullscreen Button: 'Dim ond gyda’r botwm sgrin lawn'
