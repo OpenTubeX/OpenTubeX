@@ -483,6 +483,26 @@
   -webkit-line-clamp: 2;
 }
 
+/* Keyboard focus on the name outlines the whole channel, like the items of other lists */
+:root:not(.hideOutlines) .channel:has(.channelName:focus-visible) {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px var(--focus-ring-contrast-color);
+}
+
+/* The channel's outline replaces the name's */
+/* stylelint-disable-next-line a11y/no-outline-none */
+:root:not(.hideOutlines) .channel .channelName:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Inside the row, as the rows touch each other */
+:root:not(.hideOutlines) .channels.listView > .channel:has(.channelName:focus-visible) {
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 1px var(--focus-ring-contrast-color);
+}
+
 .listView :is(.channelHandle, .channelPlatform) {
   padding-inline: 0;
 }

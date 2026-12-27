@@ -12,12 +12,12 @@ export const tileKeyboardShortcutsKey = Symbol('tileKeyboardShortcuts')
 // Controls inside a tile that use arrow keys or letters themselves.
 const NESTED_CONTROL_SELECTOR = 'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"], .iconDropdown'
 // The lists whose children are tiles: feeds and results, playlists in list
-// view, and the shelves of the Home page.
-const TILE_LIST_SELECTOR = '.autoGrid, .playlistItems, .shelfPage > ul'
+// view, the shelves of the Home page, and the Channels page.
+const TILE_LIST_SELECTOR = '.autoGrid, .playlistItems, .shelfPage > ul, #subscribedChannelsList'
 // The page of the tab that is shown
 const PAGE_SELECTOR = '.tabContent[aria-hidden="false"]'
 const VIDEO_LINK_SELECTOR = 'a[href*="#/watch/"], a[href*="#/external-media?"]'
-const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const FOCUSABLE_SELECTOR = 'a[href]:not([tabindex="-1"]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 // Fractional UI Scale values can offset tiles of one row by a subpixel.
 const ROW_TOLERANCE = 1
 // Room for the focus ring that items draw outside their edges.
@@ -232,15 +232,22 @@ export function focusAdjacentTile(event) {
   const direction = getTileDirection(event, getComputedStyle(list).direction === 'rtl')
   if (direction === null) return false
 
-  const tiles = getPageTiles(target).filter(isTileFocusable)
-  const index = tiles.findIndex(tile => tile.contains(target))
-  if (index === -1) return false
+  const tiles = getPageTiles(target)
+  let index = tiles.findIndex(tile => tile.contains(target))
+  if (index === -1 || !isTileFocusable(tiles[index])) return false
 
   // Left and right follow the tile order, so only up and down need geometry.
   const horizontal = direction === 'previous' || direction === 'next'
   const rects = horizontal ? Array(tiles.length) : tiles.map(tile => tile.getBoundingClientRect())
-  const adjacentIndex = findAdjacentTileIndex(rects, index, direction)
-  return adjacentIndex !== -1 && focusTile(tiles[adjacentIndex])
+  // Looking for the focus target of every tile up front is slow in long lists.
+  for (;;) {
+    const adjacentIndex = findAdjacentTileIndex(rects, index, direction)
+    if (adjacentIndex === -1) return false
+    if (isTileFocusable(tiles[adjacentIndex])) return focusTile(tiles[adjacentIndex])
+    tiles.splice(adjacentIndex, 1)
+    rects.splice(adjacentIndex, 1)
+    if (adjacentIndex < index) index--
+  }
 }
 
 /**
