@@ -2347,6 +2347,8 @@ About:
   Show tutorial: Prikaži vodič
 Profile:
   Search Profiles: Pretraži profile
+  Not In Any Profile: "Ni u jednom profilu"
+  Every Channel Is In A Profile: "Svaki je kanal u nekom profilu."
   Keep Data Separate: "Čuvaj podatke odvojeno"
   Keep Data Separate Tooltip: "Ovom profilu daje vlastite pretplate, povijest gledanja, zbirke, povijest pretraživanja, statistiku gledanja i red čekanja. Tvoji ostali profili ih ne vide, a ovaj profil ne vidi njihove. To se ne može promijeniti nakon stvaranja profila."
   Separate Profile: "Odvojeni profil"

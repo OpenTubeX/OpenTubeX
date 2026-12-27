@@ -2434,6 +2434,8 @@ About:
   Show tutorial: Montri gvidilon
 Profile:
   Search Profiles: Serĉi profilojn
+  Not In Any Profile: "En neniu profilo"
+  Every Channel Is In A Profile: "Ĉiu kanalo estas en profilo."
   Keep Data Separate: "Konservi datumojn aparte"
   Keep Data Separate Tooltip: "Donas al ĉi tiu profilo siajn proprajn abonojn, spekthistorion, ludlistojn, serĉan historion, spektajn statistikojn kaj vicon. Viaj aliaj profiloj ne vidas ilin, kaj ĉi tiu profilo ne vidas la datumojn de la aliaj. Vi ne povas ŝanĝi tion post kreo de la profilo."
   Separate Profile: "Aparta profilo"

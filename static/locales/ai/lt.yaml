@@ -2613,6 +2613,8 @@ About:
   Show tutorial: Rodyti mokomąjį vadovą
 Profile:
   Search Profiles: Ieškoti profilių
+  Not In Any Profile: "Nėra jokiame profilyje"
+  Every Channel Is In A Profile: "Visi kanalai yra kuriame nors profilyje."
   Keep Data Separate: "Laikyti duomenis atskirai"
   Keep Data Separate Tooltip: "Šiam profiliui suteikia savo prenumeratas, žiūrėjimo istoriją, grojaraščius, paieškos istoriją, žiūrėjimo statistiką ir eilę. Kiti jūsų profiliai jų nemato, o šis profilis nemato jų duomenų. Sukūrus profilį to pakeisti negalima."
   Separate Profile: "Atskiras profilis"

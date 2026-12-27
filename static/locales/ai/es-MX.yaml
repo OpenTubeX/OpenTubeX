@@ -2553,6 +2553,8 @@ About:
   Show tutorial: Mostrar tutorial
 Profile:
   Search Profiles: Buscar perfiles
+  Not In Any Profile: "En ningún perfil"
+  Every Channel Is In A Profile: "Todos los canales están en algún perfil."
   Keep Data Separate: "Mantener los datos separados"
   Keep Data Separate Tooltip: "Le da a este perfil sus propias suscripciones, historial de reproducción, listas de reproducción, historial de búsquedas, estadísticas de reproducción y cola. Tus otros perfiles no los ven, y este perfil no ve los suyos. No puedes cambiarlo después de crear el perfil."
   Separate Profile: "Perfil separado"

@@ -2335,6 +2335,8 @@ About:
   Show tutorial: Zobrazit průvodce
 Profile:
   Search Profiles: Hledat profily
+  Not In Any Profile: "V žádném profilu"
+  Every Channel Is In A Profile: "Každý kanál je v nějakém profilu."
   Keep Data Separate: "Uchovávat data odděleně"
   Keep Data Separate Tooltip: "Dá tomuto profilu vlastní odběry, historii sledování, playlisty, historii vyhledávání, statistiky sledování a frontu. Vaše ostatní profily je nevidí a tento profil nevidí jejich data. Po vytvoření profilu to nelze změnit."
   Separate Profile: "Samostatný profil"
