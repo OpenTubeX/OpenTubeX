@@ -1604,6 +1604,8 @@ test.describe('tab bar', () => {
     const groupName = createGroupPrompt.getByRole('textbox', { name: 'Group name', exact: true })
     await expect(groupName).toBeFocused()
     await groupName.fill('Music')
+    // Leaves the selected tabs behind the prompt open
+    await groupName.press('Control+w')
     await groupName.press('Enter')
     await expect(createGroupPrompt).toHaveCount(0)
     expect(await page.evaluate(async () => {
