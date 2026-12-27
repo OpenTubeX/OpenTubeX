@@ -150,11 +150,14 @@ export function useSubscriptionFeedTab({ feed, refreshTitle, buildList, isLargeF
     }
 
     let succeeded = false
+    const getLastRefresh = () => store.getters.getSubscriptionRefreshTimestamps[feed].last
+    const previousRefresh = getLastRefresh()
     try {
       const { refreshSubscriptionFeedTogether } = await import('../helpers/feedsRefreshedTogether')
       succeeded = await refreshSubscriptionFeedTogether(feed, { t, automatic }) !== null
-      if (succeeded) {
-        lastRemoteRefreshSuccessTimestamp.value = store.getters.getSubscriptionRefreshTimestamps[feed].last
+      // Unchanged when every channel failed
+      if (succeeded && getLastRefresh() !== previousRefresh) {
+        lastRemoteRefreshSuccessTimestamp.value = getLastRefresh()
       }
     } finally {
       remoteRefreshRunning = false

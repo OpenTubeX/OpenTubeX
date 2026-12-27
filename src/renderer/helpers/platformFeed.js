@@ -842,7 +842,8 @@ export async function refreshPlatformFeed() {
     const saved = replaceChannelItems(loaded, { live, videos, clips: [...loadedClips, ...ofLoadedChannels(keptClips)] })
     announce(announcements)
     platformFeedFailedChannels.value = [...failed].filter(key => stillFollowed.has(key))
-    lastRefresh.set(Date.now())
+    // Not when every channel failed
+    if (followed.length === 0 || followed.some(channel => !failed.has(getPlatformChannelKey(channel)))) lastRefresh.set(Date.now())
     const interval = getPlatformFeedAutoRefreshInterval()
     setPlatformFeedNextAutoRefresh(interval > 0 ? Date.now() + interval : null)
     await updateChannelDetails(details, forgottenBefore)
