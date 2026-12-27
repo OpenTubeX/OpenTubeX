@@ -313,6 +313,12 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
     const target = /** @type {Element} */ (event.target)
     const startX = event.clientX
     const startY = event.clientY
+    /** @type {number | undefined} */
+    let touchId
+    // The finger's touchstart directly follows its pointerdown.
+    target.addEventListener('touchstart', touchEvent => {
+      touchId = touchEvent.changedTouches[0].identifier
+    }, { once: true, passive: true })
     const finish = finishEvent => {
       if (finishEvent.pointerId !== pointerId) return
       element.removeEventListener('pointermove', handlePointerMove)
@@ -321,7 +327,7 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
     }
     const handlePointerMove = moveEvent => {
       if (moveEvent.pointerId !== pointerId || Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 6) return
-      holdPan(target, startY)
+      holdPan(target, touchId, startY)
       finish(moveEvent)
     }
     element.addEventListener('pointermove', handlePointerMove, { passive: true })
@@ -334,18 +340,20 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
    * browser takes over the pan and cancels the pointer, and reach the touched
    * element even once its row is trimmed.
    * @param {Element} target
+   * @param {number | undefined} touchId
    * @param {number} startY
    */
-  function holdPan(target, startY) {
+  function holdPan(target, touchId, startY) {
     holdScroll()
     const released = new AbortController()
     const release = releaseEvent => {
-      // Another finger that taps the same element doesn't end the pan.
-      if (Array.from(releaseEvent.touches).some(touch => touch.target === target)) return
+      // Other fingers on the same element don't end the pan.
+      const touch = Array.from(releaseEvent.changedTouches).find(({ identifier }) => identifier === touchId)
+      if (!touch) return
       released.abort()
       // A flick toward older messages can lift before its first scroll event,
       // while the viewport is still at the end.
-      if (releaseEvent.changedTouches[0].clientY > startY) {
+      if (touch.clientY > startY) {
         scrollHeld = false
         showScrollToBottom.value = !stayAtEnd
       } else {
