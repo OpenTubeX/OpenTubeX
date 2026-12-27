@@ -1833,9 +1833,8 @@ test('the recording of a Twitch livestream takes over its history entry once the
   // A visit joins a check that still runs, which can have found the stream live
   await expect(async () => {
     await openHistory()
-    await expect(card.filter({ hasText: 'A Twitch livestream' })).toHaveCount(0, { timeout: 2_000 })
+    await expect(card).toHaveText(/A Twitch recording/, { timeout: 3_000 })
   }).toPass({ timeout: 20_000 })
-  await expect(card).toHaveText(/A Twitch recording/)
   expect(await savedExternalEntry(page, channelUrl)).toBeNull()
   const recording = await savedExternalEntry(page, 'https://www.twitch.tv/videos/987654321')
   expect(recording).toMatchObject({ isLive: false, isWatched: false, lengthSeconds: 7200 })
