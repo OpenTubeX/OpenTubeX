@@ -51,6 +51,10 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
   let stayAtEnd = true
   /** Whether the user is dragging the scrollbar thumb or panning by touch */
   let scrollHeld = false
+  /** The scroll offset if the held viewport last stopped at the end, before newer messages extended the list */
+  let heldEndTop = Infinity
+  /** @type {number | null} */
+  let releaseFrame = null
   /** @type {any[]} */
   let pending = []
   /** @type {number | null} */
@@ -221,6 +225,7 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
     // A hidden chat has nothing to measure.
     if (!viewport || viewport.clientHeight === 0) return
     const atEnd = isAtEnd(viewport)
+    if (scrollHeld) heldEndTop = atEnd ? viewport.scrollTop : Infinity
     // A held thumb or finger can still move back up without new input that
     // would leave the live edge again, so its release decides.
     if (atEnd && !scrollHeld) {
@@ -239,16 +244,29 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
 
   /** Leaves the live edge until `releaseScroll`, however far the viewport moves. */
   function holdScroll() {
+    if (releaseFrame !== null) cancelAnimationFrame(releaseFrame)
+    releaseFrame = null
     leaveLiveEdge()
     scrollHeld = true
     handleScroll()
   }
 
-  /** Ends the hold in the next frame, once the last move has scrolled the viewport. */
+  /**
+   * Ends the hold in the next frame, once the last move has scrolled the viewport.
+   * Messages that arrived since the viewport reached the end don't count as
+   * leaving it.
+   */
   function releaseScroll() {
-    requestAnimationFrame(() => {
+    releaseFrame = requestAnimationFrame(() => {
+      releaseFrame = null
       scrollHeld = false
-      handleScroll()
+      const viewport = toValue(scroller)
+      if (viewport && viewport.scrollTop >= heldEndTop - 1) {
+        returnToLiveEdge()
+        scheduleScrollSync()
+      } else {
+        handleScroll()
+      }
     })
   }
 
@@ -268,6 +286,10 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
    * @param {PointerEvent} event
    */
   function handlePointerDown(event) {
+    if (event.button === 1) {
+      leaveLiveEdge()
+      return
+    }
     const clickedScrollbar = event.target instanceof Element && event.target.closest('.os-scrollbar-vertical') !== null
     const pointerId = event.pointerId
     if (clickedScrollbar) {
@@ -283,10 +305,6 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
       for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
         window.addEventListener(type, release, { capture: true, signal: released.signal })
       }
-      return
-    }
-    if (event.button === 1) {
-      leaveLiveEdge()
       return
     }
     if (event.pointerType !== 'touch') return
@@ -322,6 +340,8 @@ export function useLiveChatList({ scroller, content, visibilityElement = scrolle
     holdScroll()
     const released = new AbortController()
     const release = releaseEvent => {
+      // Another finger that taps the same element doesn't end the pan.
+      if (Array.from(releaseEvent.touches).some(touch => touch.target === target)) return
       released.abort()
       // A flick toward older messages can lift before its first scroll event,
       // while the viewport is still at the end.

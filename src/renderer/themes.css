@@ -43,6 +43,13 @@
   inherits: false;
 }
 
+/* How far a sidebar panel's list ends above its card's edge. Only the list's
+   scrollbar reads it (overlayScrollbars.css). */
+@property --panel-list-end-space {
+  syntax: '*';
+  inherits: false;
+}
+
 /* The edges of a list that updateScrollFade() fades. Only the list's mask reads
    them; inherited, reaching either end would restyle every row in it. */
 @property --scroll-fade-top {

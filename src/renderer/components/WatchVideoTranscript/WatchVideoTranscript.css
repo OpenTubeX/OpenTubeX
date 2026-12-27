@@ -143,13 +143,15 @@
 }
 
 .transcriptSegments {
-  /* The card's bottom padding, see overlayScrollbars.css. */
-  --panel-list-end-space: calc(16px * var(--ui-density));
-
   position: relative;
   max-block-size: var(--panel-resize-size, 420px);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.transcriptSegments > :deep(.os-scrollbar-vertical) {
+  /* The card's bottom padding, see overlayScrollbars.css. */
+  --panel-list-end-space: calc(16px * var(--ui-density));
 }
 
 .transcriptCard:not(.transcriptCardFullscreen) .transcriptSegments {
