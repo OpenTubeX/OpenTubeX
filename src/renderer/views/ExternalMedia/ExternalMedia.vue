@@ -2250,8 +2250,8 @@ function updateCurrentTime(seconds) {
   twitchWatchTime.track()
   const media = getPositionMedia()
   const position = getPlaybackPosition() ?? seconds
-  // A downloaded section counts from its own start, not the video's
-  setWatchTimestamp(tabId, source.value?.isLive || playsSection.value ? null : position)
+  // Like the chat, a downloaded section starts later in the video
+  setWatchTimestamp(tabId, source.value?.isLive ? null : position + chatTimeOffset.value)
   // Only while it plays, as the clock runs on when the stream pauses or ends
   if (source.value?.isLive && media && !media.paused) livePosition = getLivePosition()
   // A looping soundtrack, as on Coub, starts over without ending.

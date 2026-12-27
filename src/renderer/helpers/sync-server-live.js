@@ -8,6 +8,7 @@ import { PLAYLIST_PREFERENCES_SYNC_KEYS, normalizePlaylistPreferences } from './
 import { parseCaptionSettings } from './player/caption-settings.js'
 import { isVideoId } from '../../sharedUtils.js'
 import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
+import { isValidExternalMediaId } from './externalMediaHistory.js'
 import { syncCollection } from './sync-collections.js'
 
 // Decrypted collections are cached only for this renderer session. A new account,
@@ -312,7 +313,7 @@ export function createSyncActivity(collection, before, after, deviceId, deviceNa
 export function validateDeviceRequest(value, recipient, now = Date.now()) {
   return value?.version === 1 && value.type === 'openVideo' && value.recipient === recipient &&
     // Media from other sites is keyed by its address, like in the history
-    (isVideoId(value.videoId) || isYtDlpMediaUrl(value.videoId)) &&
+    (isVideoId(value.videoId) || (isValidExternalMediaId(value.videoId) && isYtDlpMediaUrl(value.videoId))) &&
     typeof value.title === 'string' && value.title.length <= 500 &&
     Number.isSafeInteger(value.expiresAt) && value.expiresAt > now &&
     // Allow ordinary device clock skew; the server also enforces its own 24-hour TTL.

@@ -2225,9 +2225,10 @@ const actions = {
             if (onlyLink) {
               showToast({
                 message,
-                time: 15000,
+                // Nothing else keeps the link
+                time: Infinity,
                 icon: ['fas', 'devices'],
-                buttons: [{ label: i18n.global.t('Share.Open Link'), action: () => openExternalLink(value.videoId), primary: true }],
+                buttons: [{ label: i18n.global.t('Share.Open Link'), icon: ['fas', 'up-right-from-square'], action: () => openExternalLink(value.videoId), primary: true }],
               })
             } else {
               showToastOnAllTabs(message, 6000, ['fas', 'devices'])

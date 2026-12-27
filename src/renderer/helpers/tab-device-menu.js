@@ -109,7 +109,9 @@ export function getDeviceMenuItem(videos, t) {
 export function useDeviceToolbarAction(getVideo, t) {
   const menuItem = computed(() => {
     const video = getVideo()
-    return video && getDeviceMenuItem([video], t)
+    // The route keeps the time of a link until the video was watched
+    const timestamp = store.getters.getTabById(video?.tabId)?.route.query?.timestamp
+    return video && getDeviceMenuItem([{ ...video, timestamp }], t)
   })
   const devices = computed(() => menuItem.value?.submenu ?? [])
   return computed(() => ({

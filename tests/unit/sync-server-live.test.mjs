@@ -51,7 +51,7 @@ test('device requests reject another recipient, arbitrary routes, expired messag
   assert.equal(validateDeviceRequest(request, 'phone', now), true)
   assert.equal(validateDeviceRequest({ ...request, expiresAt: now + 86400000 + 60000 }, 'phone', now), true)
   assert.equal(validateDeviceRequest({ ...request, videoId: 'https://media.example/videos/1' }, 'phone', now), true)
-  for (const invalid of [{ recipient: 'other' }, { videoId: '../settings' }, { videoId: 'javascript:alert(1)' }, { videoId: 'https://user:password@media.example/' }, { expiresAt: now }, { expiresAt: now + 90000000 }, { position: -1 }, { position: NaN }, { type: 'execute' }]) {
+  for (const invalid of [{ recipient: 'other' }, { videoId: '../settings' }, { videoId: 'javascript:alert(1)' }, { videoId: 'https:media.example/1' }, { videoId: 'https://user:password@media.example/' }, { expiresAt: now }, { expiresAt: now + 90000000 }, { position: -1 }, { position: NaN }, { type: 'execute' }]) {
     assert.equal(validateDeviceRequest({ ...request, ...invalid }, 'phone', now), false)
   }
 })

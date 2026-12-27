@@ -24,7 +24,7 @@ const watchTimestampsByTabId = shallowReactive(Object.create(null))
  */
 export function setWatchTimestamp(tabId, value) {
   if (!tabId) return
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+  if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
     watchTimestampsByTabId[tabId] = value
   } else {
     delete watchTimestampsByTabId[tabId]
