@@ -61,6 +61,9 @@ jobs:
         version="${TAG#v}"
         if [[ "$version" == *-nightly-* ]]; then
           tags="$image:$version,$image:nightly"
+          # Like the other nightly builds, which set it before packing
+          package_json="$(jq --arg version "$version" '.version = $version' package.json)"
+          printf '%s\n' "$package_json" > package.json
         else
           tags="$image:$version,$image:latest"
           # Nightlies skip commits a release already contains, so move nightly to

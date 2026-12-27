@@ -4,6 +4,7 @@ const { babelParse, parse } = require('vue/compiler-sfc')
 const { createDefaultSettings } = require('../../src/settingsDefaults.js')
 const { getSettingPerformanceImpact } = require('../../src/renderer/helpers/settingsPerformanceImpact.js')
 const { SETTINGS_SEARCH_SETTING_KEYS } = require('../../src/renderer/helpers/settings-search-config.js')
+const { version } = require('../../package.json')
 const releasedSettings = require('./releasedSettings.json')
 
 const root = path.join(__dirname, '../..')
@@ -18,12 +19,14 @@ const ICON_CONTAINERS = new Set(['FtSettingSelectRow', 'FtSettingSliderRow', 'Ft
 const SETTING_KEY_NAMES = ['setting', 'setting-key', 'performance-impact-key', 'settingKey', 'key']
 
 /**
- * The settings that the previous release doesn't have. The Create Draft
- * Release workflow records the settings of that release.
+ * The settings that the previous release doesn't have. A nightly follows the
+ * release that the Create Draft Release workflow recorded last, so it leaves
+ * out the settings which that release added.
  * @returns {string[]}
  */
 function getNewSettings() {
-  const released = new Set(releasedSettings)
+  const released = new Set(releasedSettings.previousRelease)
+  if (version.includes('-nightly-')) releasedSettings.added.forEach(key => released.add(key))
   return Object.keys(createDefaultSettings({ supportsLocalApi: true, isElectron: true })).filter(key => !released.has(key))
 }
 
