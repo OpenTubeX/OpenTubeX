@@ -610,6 +610,8 @@ let settingsResizeObserver = null
 let settingsSectionResizeObserver = null
 let boundsSaveTimer = null
 let boundsAnimation = null
+// Rows that name a setting or item and hold its controls
+const SEARCH_HIGHLIGHT_ROWS = '.settingsRow, .storageItem, .dataItem, .dataHighlight, .reorderRow'
 let searchHighlightTimer = null
 /** @type {Element | null} */
 let searchHighlightTarget = null
@@ -742,11 +744,13 @@ provide(settingsSearchNavigationKey, {
   async open({ section, match }) {
     const target = await openSearchResult(section, match)
     const focusable = 'button, input, select, textarea, [tabindex]'
-    // Prefer the form field over label-row buttons, such as tooltip triggers
-    // that open their tooltip on focus.
-    const control = target?.matches(focusable)
-      ? target
-      : target?.querySelector('input, [role="combobox"], textarea') ?? target?.querySelector(focusable)
+    // A checkbox's label is beside its input. Prefer the form field over
+    // label-row buttons, such as tooltip triggers that open their tooltip on
+    // focus.
+    const findControl = element => element.matches(focusable)
+      ? element
+      : element.control ?? element.querySelector('input, [role="combobox"], textarea') ?? element.querySelector(focusable)
+    const control = target && (findControl(target) ?? findControl(getSearchHighlightTarget(target)))
     settingsWindowRef.value?.focus({ preventScroll: true })
     control?.focus({ preventScroll: true })
   }
@@ -1482,7 +1486,7 @@ async function openSearchResult(sectionType, match) {
         const targetHeading = normalizeSearchText(subsectionTarget.target)
         const headingElement = [...content.querySelectorAll('h1, h2, h3, h4')]
           .find(element => getSearchTargetText(element) === targetHeading)
-        target = headingElement?.closest('.settingsSection') ?? null
+        target = headingElement ? getHeadedSearchTarget(headingElement) : null
       }
     }
     if (target === null) {
@@ -1502,16 +1506,13 @@ async function openSearchResult(sectionType, match) {
         // color of each SponsorBlock category.
         visibleTextElements.find(element => ariaLabel(element).startsWith(`${normalizedLabel}:`)) ??
         visibleTextElements.find(element => ariaLabel(element).endsWith(`: ${normalizedLabel}`))
-      // A heading highlights what it titles: its checkbox list or labeled
-      // group, or else its whole section.
-      const headedTarget = labelElement?.matches('h1, h2, h3, h4')
-        ? labelElement.closest('.pure-checkbox, [role="group"], .settingsSection')
-        : null
-      const control = headedTarget ?? labelElement?.closest(
-        '.switch-ctn, .select, .ft-input-component, .pure-material-slider, ' +
-        '.pure-checkbox, .themePickerEntry, ' +
-        '.settingChip, .settingsRow'
-      ) ?? labelElement
+      const control = labelElement?.matches('h1, h2, h3, h4')
+        ? getHeadedSearchTarget(labelElement)
+        : labelElement?.closest(
+          '.switch-ctn, .select, .ft-input-component, .pure-material-slider, ' +
+          '.pure-checkbox > label, .pure-checkbox, .themePickerEntry, ' +
+          '.settingChip, .settingsRow, button'
+        ) ?? labelElement
       target = control?.classList.contains('ft-input-component')
         ? control.querySelector('.ft-input')
         : control
@@ -1561,20 +1562,27 @@ async function openSearchResult(sectionType, match) {
   }
   if (!target) return
 
-  target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  const highlighted = getSearchHighlightTarget(target)
+  if (highlighted.offsetHeight > content.clientHeight) {
+    // Too long to center, so it starts at its title.
+    const title = highlighted.previousElementSibling?.matches('.groupTitle') ? highlighted.previousElementSibling : highlighted
+    title.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  } else {
+    highlighted.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }
   // Clear the previous result's highlight, and restart the animation if the
   // same result is selected repeatedly.
   if (searchHighlightTimer !== null) clearTimeout(searchHighlightTimer)
   searchHighlightTarget?.classList.remove('settingsSearchTarget')
-  target.classList.remove('settingsSearchTarget')
-  searchHighlightTarget = target
+  highlighted.classList.remove('settingsSearchTarget')
+  searchHighlightTarget = highlighted
   await new Promise(resolve => requestAnimationFrame(resolve))
   // A newer search took over during the frame.
-  if (searchHighlightTarget !== target) return target
-  target.classList.add('settingsSearchTarget')
+  if (searchHighlightTarget !== highlighted) return target
+  highlighted.classList.add('settingsSearchTarget')
   if (searchHighlightTimer !== null) clearTimeout(searchHighlightTimer)
   searchHighlightTimer = setTimeout(() => {
-    target.classList.remove('settingsSearchTarget')
+    highlighted.classList.remove('settingsSearchTarget')
     searchHighlightTimer = null
     searchHighlightTarget = null
   }, 2200)
@@ -1584,6 +1592,31 @@ async function openSearchResult(sectionType, match) {
 /** Rendered and not hidden with visibility, which keeps layout space for controls that may return. */
 function isShown(element) {
   return element.getClientRects().length > 0 && isRendered(element, { visibilityProperty: true, checkVisibilityCSS: true })
+}
+
+/**
+ * A heading highlights what it titles: its row, checkbox list or labeled
+ * group, the settings below a group title, or else its whole section.
+ * @param {HTMLElement} heading
+ * @returns {Element}
+ */
+function getHeadedSearchTarget(heading) {
+  return heading.closest(`${SEARCH_HIGHLIGHT_ROWS}, .pure-checkbox, [role="group"]`) ??
+    (heading.matches('.groupTitle') ? heading.nextElementSibling : heading.closest('.settingsSection')) ??
+    heading
+}
+
+/**
+ * A control highlights the whole row that names it. A chip, or a control with
+ * its own label below a row's text, is a setting of its own and highlights alone.
+ * @param {HTMLElement} control
+ * @returns {HTMLElement}
+ */
+function getSearchHighlightTarget(control) {
+  const isOwnSetting = control.matches(
+    '.settingChip, :is(.settingsRowDetails, .storageSettingControl) :is(.switch-ctn, .select, .pure-material-slider, .ft-input)'
+  )
+  return isOwnSetting ? control : control.closest(SEARCH_HIGHLIGHT_ROWS) ?? control
 }
 
 function getSearchTargetText(element) {

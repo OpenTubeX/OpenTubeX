@@ -363,7 +363,7 @@ test.describe('live sync', () => {
     await page.locator('.settingsBackButton').click()
     await goToSettingsSection(page, 'sync')
     await Promise.all([
-      expect(page.locator('.switch-ctn.settingsSearchTarget')).toHaveAttribute('data-setting-key', 'autoUpdateChannelPlaybackSpeeds'),
+      expect(page.locator('.settingsRow.settingsSearchTarget [data-setting-key="autoUpdateChannelPlaybackSpeeds"]')).toBeVisible(),
       sync.locator('.activityList').getByRole('button', {
         name: 'Automatically save playback speed changes', exact: true
       }).click()
