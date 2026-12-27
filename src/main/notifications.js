@@ -147,10 +147,10 @@ export function setupNotifications({ userDataPath, rootAppUrl, openUrl, showWind
   }
 
   /**
-   * @param {{ title: string, body: string, url: string, silent?: boolean, thumbnail?: string, createdAt?: number, target: import('../notificationHistory').NotificationHistoryTarget | null }} options
+   * @param {{ title: string, body: string, url: string, silent?: boolean, thumbnail?: string, createdAt?: number, target: import('../notificationHistory').NotificationHistoryTarget | null, isWanted?: () => boolean }} options
    */
-  function showUrlNotification({ title, body, url, silent = false, thumbnail, createdAt, target }) {
-    return notify({ title, body, thumbnail, createdAt, target, showSystemNotification: isWanted => showSystemUrlNotification({ title, body, url, silent, thumbnail }, isWanted) })
+  function showUrlNotification({ title, body, url, silent = false, thumbnail, createdAt, target, isWanted }) {
+    return notify({ title, body, thumbnail, createdAt, target, isWanted, showSystemNotification: isStillWanted => showSystemUrlNotification({ title, body, url, silent, thumbnail }, isStillWanted) })
       .catch(error => console.error('Failed to show a notification', error))
   }
 

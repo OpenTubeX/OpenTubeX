@@ -30,7 +30,7 @@ async function notifierFixture(t, options) {
   t.after(() => rm(directory, { recursive: true, force: true }))
   const file = path.join(directory, 'state.json')
   const shown = []
-  const notifier = createUploadNotifier({ file, show: notification => shown.push(notification), ...options })
+  const notifier = createUploadNotifier({ file, show: ({ isWanted, ...notification }) => shown.push(notification), ...options })
   return {
     directory,
     file,
@@ -157,7 +157,7 @@ test('the desktop notifier persists state and shows localized notifications', as
   await notifier.observe({ channelId: 'UC1', feedType: 'posts', entries: [entry('p')] })
 
   // Uploads already in the watch history, for example from another device, need no notification.
-  const restarted = createUploadNotifier({ file, show: notification => shown.push(notification), isWatched: async id => id === 'w' })
+  const restarted = createUploadNotifier({ file, show: ({ isWanted, ...notification }) => shown.push(notification), isWatched: async id => id === 'w' })
   await restarted.configure({
     enabled: true,
     thumbnailUrl: 'https://i.ytimg.com/vi/{id}/mqdefault.jpg',

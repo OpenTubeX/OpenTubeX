@@ -30,7 +30,7 @@ function sameIds(a, b) {
  * foreground refreshes and the background refresh process.
  * @param {{
  *   file: string,
- *   show: (notification: { title: string, body: string, url: string, silent: boolean, target: import('../notificationHistory.js').NotificationHistoryTarget | null, thumbnail: string | undefined }) => void | Promise<void>,
+ *   show: (notification: { title: string, body: string, url: string, silent: boolean, target: import('../notificationHistory.js').NotificationHistoryTarget | null, thumbnail: string | undefined, isWanted: () => boolean }) => void | Promise<void>,
  *   fetch?: typeof fetch,
  *   isWatched?: (videoId: string) => Promise<boolean>
  * }} options
@@ -136,7 +136,11 @@ export function createUploadNotifier({ file, show, fetch: fetchUrl = fetch, isWa
               url: getUploadUrl(feedType, upload.id),
               silent,
               target: getUploadTarget(feedType, upload.id, upload.live),
-              thumbnail: getUploadThumbnailUrl(configuration, feedType, upload.id)
+              thumbnail: getUploadThumbnailUrl(configuration, feedType, upload.id),
+              isWanted: () => {
+                const current = configuredChannel()
+                return current != null && !current.blocked && !isUploadBlocked(configuration, feedType, upload, bodies[index])
+              }
             })
           } catch (error) {
             // One failed notification must not skip the others.

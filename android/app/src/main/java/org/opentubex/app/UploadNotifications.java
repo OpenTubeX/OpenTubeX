@@ -595,6 +595,9 @@ final class UploadNotifications {
         if (videos == null) return result;
         for (int i = 0; i < videos.length(); i++) {
             JSONObject video = videos.getJSONObject(i);
+            // Invidious names the uploader instead of listing the channels
+            JSONArray channelIds = video.optJSONArray("channelIds");
+            if (channelIds == null && video.has("authorId")) channelIds = new JSONArray().put(video.optString("authorId"));
             result.put(new JSONObject()
                 .put("id", video.optString("videoId"))
                 .put("title", video.optString("title"))
@@ -603,7 +606,7 @@ final class UploadNotifications {
                 .put("upcoming", video.optBoolean("isUpcoming"))
                 .put("membersOnly", video.optBoolean("isMembersOnly"))
                 .put("author", video.optString("author"))
-                .putOpt("channelIds", video.optJSONArray("channelIds")));
+                .putOpt("channelIds", channelIds));
         }
         return result;
     }

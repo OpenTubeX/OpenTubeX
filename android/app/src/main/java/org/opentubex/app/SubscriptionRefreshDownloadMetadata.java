@@ -321,6 +321,9 @@ final class SubscriptionRefreshDownloadMetadata {
                     .put("lengthSeconds", duration(label(video.optJSONObject("lengthText"))))
                     .put("isUpcoming", video.optJSONObject("upcomingEventData") != null)
                     .put("liveNow", false);
+                JSONArray channelIds = new JSONArray();
+                collectChannelIds(video.opt("shortBylineText"), channelIds);
+                if (channelIds.length() > 0) parsed.put("channelIds", channelIds);
                 collectBadges(video.opt("badges"), parsed);
                 collectBadges(video.opt("thumbnailOverlays"), parsed);
                 parsed.remove("textBadge");

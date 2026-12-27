@@ -100,7 +100,7 @@ function hasKnownStreams(value) {
  *   platform: string,
  *   file: string,
  *   fetch: (url: string, options: RequestInit) => Promise<Response>,
- *   show: (notification: { title: string, body: string, url: string, thumbnail?: string, silent: boolean, target: import('../notificationHistory.js').NotificationHistoryTarget }) => Promise<unknown> | unknown,
+ *   show: (notification: { title: string, body: string, url: string, thumbnail?: string, silent: boolean, target: import('../notificationHistory.js').NotificationHistoryTarget, isWanted: () => boolean }) => Promise<unknown> | unknown,
  *   onLive?: (live: PlatformItem[], configuration: PlatformLiveConfiguration, channelIds: string[]) => void,
  *   intervalMs?: number,
  *   configureDelayMs?: number,
@@ -163,6 +163,15 @@ export function createPlatformLiveNotifier({
     }, delay)
   }
 
+  /**
+   * The channel of a stream that is announced with the current configuration
+   * @param {PlatformItem} stream
+   */
+  function getAnnouncedChannel(stream) {
+    if (!configuration.enabled || containsForbiddenText([stream.title], configuration.forbiddenTitles ?? [])) return
+    return configuration.channels.find(({ id, notify, blocked }) => id === stream.channelId && notify && !blocked)
+  }
+
   async function check() {
     const checked = configuration
     requests = new AbortController()
@@ -185,19 +194,18 @@ export function createPlatformLiveNotifier({
       await saveKnown()
       for (const stream of fresh) {
         // Nothing is announced once notifications are off, nor for channels unfollowed meanwhile
-        const current = configuration
-        if (!current.enabled) return
-        const channel = current.channels.find(({ id, notify, blocked }) => id === stream.channelId && notify && !blocked)
+        const channel = getAnnouncedChannel(stream)
         const target = channel && getLiveNotificationTarget(platform, channel.login, stream.id)
-        if (!target || containsForbiddenText([stream.title], current.forbiddenTitles ?? [])) continue
+        if (!target) continue
         try {
           await show({
-            title: current.title.replaceAll('{channel}', channel.name),
+            title: configuration.title.replaceAll('{channel}', channel.name),
             body: stream.title,
             url: target.query.url,
             ...(stream.thumbnail ? { thumbnail: stream.thumbnail } : {}),
-            silent: isWithinQuietHours(current.quietHours),
-            target
+            silent: isWithinQuietHours(configuration.quietHours),
+            target,
+            isWanted: () => getAnnouncedChannel(stream) !== undefined
           })
         } catch (error) {
           // One failed notification must not skip the others
