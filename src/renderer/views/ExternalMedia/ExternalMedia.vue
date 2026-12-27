@@ -2234,6 +2234,10 @@ function updatePlaybackRate(rate) {
 function getCurrentTime() {
   return currentTime.value
 }
+// The saved chat of a section can name its start while playback is paused
+watch(chatTimeOffset, offset => {
+  if (playsSection.value) setWatchTimestamp(tabId, (getPlaybackPosition() ?? currentTime.value) + offset)
+})
 function updateCurrentTime(seconds) {
   // Looping or A-B repeat turned on while a reached limit lets the media finish would never end
   if (wellbeingFinishing && playbackRepeats()) {

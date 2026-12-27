@@ -243,6 +243,6 @@ for (const supportsYtDlp of [true, false]) {
     await actions.refreshSyncServerEvents({ commit() {}, dispatch() {}, rootGetters: { getTabsEnabled: true }, rootState: { settings }, state: { syncServerActivity: [] } })
     assert.deepEqual(opened.map(route => Object.fromEntries(new URL(route, 'https://app.invalid').searchParams)), supportsYtDlp ? [{ url, timestamp: '42' }] : [])
     toasts[0]?.buttons[0].action()
-    assert.deepEqual(links, supportsYtDlp ? [] : [url])
+    assert.deepEqual(links, supportsYtDlp ? [] : [`${url}&t=42`])
   })
 }

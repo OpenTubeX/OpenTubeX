@@ -97,6 +97,7 @@ import { historyChanges } from '../../helpers/sync-history-changes.js'
 import { playlistChanges } from '../../helpers/sync-playlist-changes.js'
 import { whenSyncServerUnheld } from '../../helpers/syncServerStartupHold'
 import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory.js'
+import { appendTimestamp } from '../../helpers/share.js'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { activityAccountKey, unclearedActivity } from './sync-server-shell'
 import {
@@ -2223,12 +2224,14 @@ const actions = {
             }
             const message = i18n.global.t('Settings.Sync Settings.Video Received', { title: value.title })
             if (onlyLink) {
+              const position = Math.floor(value.position)
+              const link = position > 0 ? appendTimestamp(value.videoId, position) : value.videoId
               showToast({
                 message,
                 // Nothing else keeps the link
                 time: Infinity,
                 icon: ['fas', 'devices'],
-                buttons: [{ label: i18n.global.t('Share.Open Link'), icon: ['fas', 'up-right-from-square'], action: () => openExternalLink(value.videoId), primary: true }],
+                buttons: [{ label: i18n.global.t('Share.Open Link'), icon: ['fas', 'up-right-from-square'], action: () => openExternalLink(link), primary: true }],
               })
             } else {
               showToastOnAllTabs(message, 6000, ['fas', 'devices'])
