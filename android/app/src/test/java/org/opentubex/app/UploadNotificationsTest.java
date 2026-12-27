@@ -90,6 +90,11 @@ public class UploadNotificationsTest {
         List<JSONObject> feed = Arrays.asList(entry("b", NOW), premiere, entry("a", NOW - HOUR));
         assertEquals(Arrays.asList("premiere"), ids(UploadNotifications.takeNewUploads(state, "UC1", "videos", feed, NOW)));
         assertTrue(UploadNotifications.takeNewUploads(state, "UC1", "videos", feed, NOW).isEmpty());
+
+        // A newly watched feed can be the first to list it once it airs.
+        state = new JSONObject();
+        UploadNotifications.takeNewUploads(state, "UC1", "live", Arrays.asList(scheduled, entry("a", NOW - HOUR)), NOW);
+        assertEquals(Arrays.asList("premiere"), ids(UploadNotifications.takeNewUploads(state, "UC1", "videos", feed, NOW)));
     }
 
     @Test

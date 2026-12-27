@@ -1,6 +1,7 @@
 import { SyncServerDataLossError } from './sync-server-errors.js'
 import { syncDeletionKey } from './sync-deletions.js'
 import { isExternalMediaHistoryId } from './externalMediaHistory.js'
+import { knowsPublishDate } from '../../historyRepair.js'
 
 export const DEFAULT_CHANNEL_AVATAR = 'https://yt3.googleusercontent.com/ytc/default'
 // Released clients require a truthy uploader ID to preserve video membership.
@@ -131,6 +132,7 @@ function historyToRemote(record, options) {
   if (!options.allowExternalMedia && isExternalMediaHistoryId(record.videoId)) return null
   const video = videoToRemote(record, options)
   if (!video) return null
+  if (!knowsPublishDate(record)) video.upload_date = 0
 
   const watchProgress = Number.isFinite(record.watchProgress) ? record.watchProgress : 0
   return {
@@ -176,7 +178,7 @@ function fillMissingVideoMetadata(record, fallback) {
   if (!knownText(record.title, record.videoId) && knownText(fallback.title, fallback.videoId)) {
     metadata.title = fallback.title
   }
-  if ((!Number.isFinite(record.published) || record.published <= 0) && Number.isFinite(fallback.published) && fallback.published > 0) {
+  if (!knowsPublishDate(record) && knowsPublishDate(fallback)) {
     metadata.published = fallback.published
   }
   const placeholderThumbnail = `https://i.ytimg.com/vi/${record.videoId}/hqdefault.jpg`
@@ -254,6 +256,14 @@ export function updateHistorySnapshot({ snapshot, previous, acknowledged, next }
   return JSON.stringify({ ...saved, history: next ?? Object.fromEntries(historyBaseline(previous, acknowledged)) })
 }
 
+/** Imports used to upload the watch time as the date, which a repaired date replaces. */
+function withoutCopiedDate(entry, local) {
+  const date = entry?.video.upload_date
+  return date > 0 && (date === entry.metadata.added_date || date === local?.timeWatched)
+    ? { ...entry, video: { ...entry.video, upload_date: 0 } }
+    : entry
+}
+
 export function mergeHistory({ localHistory, remoteHistory, previous = {}, acknowledged = {}, options = {} }) {
   const previousStates = historyBaseline(previous, acknowledged)
   const previousIds = previousStates.keys()
@@ -286,7 +296,7 @@ export function mergeHistory({ localHistory, remoteHistory, previous = {}, ackno
 
   for (const id of mergedIds) {
     const local = localById.get(id)
-    const remote = remoteById.get(id)
+    const remote = withoutCopiedDate(remoteById.get(id), local)
     const baseline = previousStates.get(id)
     const localState = local && historyToRemote(local, options)
     const localDuration = localState?.video.duration

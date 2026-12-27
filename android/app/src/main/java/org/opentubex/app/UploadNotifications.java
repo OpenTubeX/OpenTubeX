@@ -457,6 +457,7 @@ final class UploadNotifications {
      * Records a channel feed and returns its entries that appeared since the last
      * observation. The first observation of a feed only establishes a baseline,
      * and a response without overlap is treated as a replaced list, not as uploads.
+     * Both still return videos that a feed of the channel listed as upcoming.
      * Upcoming entries are skipped until they go live or are published. Their IDs
      * are kept per channel, as newer uploads can be listed above them by then.
      */
@@ -506,9 +507,7 @@ final class UploadNotifications {
         else upcomingByChannel.put(channelId, limit(nextUpcoming, KNOWN_ID_LIMIT));
 
         List<JSONObject> uploads = new ArrayList<>();
-        if (known == null) return uploads;
-
-        int firstKnownIndex = known.length() == 0 ? available.size() : -1;
+        int firstKnownIndex = known != null && known.length() == 0 ? available.size() : -1;
         for (int i = 0; firstKnownIndex < 0 && i < available.size(); i++) {
             if (knownIds.contains(available.get(i).getString("id"))) firstKnownIndex = i;
         }

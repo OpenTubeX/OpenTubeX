@@ -134,6 +134,7 @@ export function forgetUnconfiguredFeeds(state, configuration) {
  * Records a channel feed and returns its entries that appeared since the last
  * observation. The first observation of a feed only establishes a baseline,
  * and a response without overlap is treated as a replaced list, not as uploads.
+ * Both still return videos that a feed of the channel listed as upcoming.
  * Upcoming entries are skipped until they go live or are published. Their IDs
  * are kept per channel, as newer uploads can be listed above them by then.
  * @param {ReturnType<typeof createUploadNotificationState>} state
@@ -160,12 +161,12 @@ export function takeNewUploads(state, channelId, feedType, entries, now = Date.n
   const scheduled = new Set(state.upcoming?.[channelId])
   const nextUpcoming = [...new Set([...entries.filter(entry => entry.upcoming).map(entry => entry.id), ...scheduled])]
     .filter(id => !availableIds.has(id)).slice(0, KNOWN_ID_LIMIT)
-  state.upcoming = { ...state.upcoming, [channelId]: nextUpcoming }
-  if (nextUpcoming.length === 0) delete state.upcoming[channelId]
-  if (!Array.isArray(known)) return []
+  state.upcoming ??= {}
+  if (nextUpcoming.length > 0) state.upcoming[channelId] = nextUpcoming
+  else delete state.upcoming[channelId]
 
   const knownIds = new Set(known)
-  const firstKnownIndex = known.length === 0
+  const firstKnownIndex = known?.length === 0
     ? available.length
     : available.findIndex(entry => knownIds.has(entry.id))
   // Shorts and streams can also appear in another feed of the same channel.

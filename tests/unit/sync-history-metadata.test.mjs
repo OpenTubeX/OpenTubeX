@@ -15,7 +15,7 @@ const remote = {
     id: 'video-id',
     title: 'Bricks',
     duration: 0,
-    upload_date: 100,
+    upload_date: 10,
     uploader: { id: 'channel-id', name: 'Test channel' },
   },
   metadata: { added_date: 200, watched_state: 'completed', position_millis: 1000 },
@@ -89,7 +89,7 @@ const imported = {
   title: remote.video.title,
   author: remote.video.uploader.name,
   authorId: remote.video.uploader.id,
-  published: 200,
+  published: 10,
   timeWatched: 200,
   description: '',
   lengthSeconds: 0,
@@ -283,6 +283,30 @@ test('history repairs upload without watch-state changes and settle across two d
     await phone.sync(server)
   }
   assert.equal(server.writes, 1, 'receiving metadata must not upload it back')
+})
+
+test('a repaired date replaces a synced copy of the watch time, also after a newer watch elsewhere', async () => {
+  const copied = { ...imported, lengthSeconds: 120, published: imported.timeWatched }
+  const entry = { ...structuredClone(remote), video: { ...remote.video, duration: 120, upload_date: copied.timeWatched } }
+  entry.metadata.added_date = copied.timeWatched
+  for (const addedDate of [copied.timeWatched, copied.timeWatched + 50]) {
+    const server = { entries: [structuredClone(entry)], writes: 0 }
+    const laptop = historyDevice(copied)
+    const phone = historyDevice(copied)
+    await laptop.sync(server)
+    await phone.sync(server)
+    assert.equal(server.writes, 0, 'unknown dates do not upload')
+    server.entries[0].metadata.added_date = addedDate
+    Object.assign(laptop.records[0], historyRepairPatch(laptop.records[0], { published: 100 }))
+    for (let turn = 0; turn < 3; turn++) {
+      await laptop.sync(server)
+      await phone.sync(server)
+    }
+    assert.equal(server.writes, 1)
+    assert.equal(server.entries[0].video.upload_date, 100)
+    assert.equal(server.entries[0].metadata.added_date, addedDate)
+    assert.deepEqual([laptop.records[0].published, phone.records[0].published], [100, 100])
+  }
 })
 
 test('history repairs enrich newer remote watch state without rolling progress back', async () => {

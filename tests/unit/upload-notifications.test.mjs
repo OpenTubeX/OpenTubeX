@@ -83,6 +83,15 @@ test('a scheduled video notifies once it airs, even below a newer upload', () =>
   assert.deepEqual(state.upcoming, {})
 })
 
+test('a scheduled video notifies when a newly watched feed lists it first', () => {
+  const state = createUploadNotificationState()
+  const premiere = entry('premiere', NOW, { live: true })
+  takeNewUploads(state, 'UC1', 'live', [entry('premiere', NOW + HOUR, { upcoming: true }), entry('a')], NOW)
+
+  assert.deepEqual(takeNewUploads(state, 'UC1', 'videos', [entry('b'), premiere], NOW).map(upload => upload.id), ['premiere'])
+  assert.deepEqual(takeNewUploads(state, 'UC1', 'live', [premiere, entry('a')], NOW), [])
+})
+
 test('a feed that was empty notifies its first entries, and other feeds do not repeat them', () => {
   const state = createUploadNotificationState()
   takeNewUploads(state, 'UC1', 'shorts', [], NOW)
