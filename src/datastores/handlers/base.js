@@ -787,21 +787,29 @@ class History {
 
   /**
    * Saves the recording of a live stream that ended and removes the stream's
-   * record, unless playback or sync changed that since it was read. Without the
-   * record, such as after the history was cleared, nothing is saved.
+   * record, unless its progress changed since it was read. Nothing happens once
+   * the record was removed or watched again, such as after clearing the history.
    * @param {{ videoId: string, timeWatched: number, watchProgress?: number }} stream the record as it was read
    * @param {object | null} recording the record to save, merged with a saved one
+   * @param {number} [nextTimeWatched] the watch time of the channel's next stream, when that took over the
+   *   record, which then stays
    * @returns {Promise<{ insertions: [], updates: object[], deletions: string[] }>} what changed
    */
-  static moveLiveStream({ videoId, timeWatched, watchProgress }, recording) {
+  static moveLiveStream({ videoId, timeWatched, watchProgress }, recording, nextTimeWatched) {
     return Settings.runSeenStateUpdate(async () => {
       const [stored] = await this.db.history.findAsync({ videoId })
-      if (!stored) return { insertions: [], updates: [], deletions: [] }
+      if (!stored || stored.timeWatched !== (nextTimeWatched ?? timeWatched)) return { insertions: [], updates: [], deletions: [] }
       const updates = recording ? await this._mergeRecordsNow([recording], mergeBackupHistoryRecord) : []
-      const deletions = stored.timeWatched === timeWatched && stored.watchProgress === watchProgress ? [videoId] : []
+      const deletions = nextTimeWatched === undefined && stored.watchProgress === watchProgress ? [videoId] : []
       if (deletions.length > 0) {
-        await this.recommendations.remove(deletions)
-        await this.db.history.removeAsync({ videoId })
+        try {
+          await this.recommendations.remove(deletions)
+          await this.db.history.removeAsync({ videoId })
+        } catch (error) {
+          // The recording is saved, which the windows have to know. The next check removes the record.
+          console.error(error)
+          return { insertions: [], updates, deletions: [] }
+        }
       }
       return { insertions: [], updates, deletions }
     })

@@ -369,14 +369,15 @@ const actions = {
 
   /**
    * @param {any} context
-   * @param {{ stream: object, recording: object | null }} payload the entry of an ended live stream as it was
-   *   read, and the one of its recording, if there is any
+   * @param {{ stream: object, recording: object | null, nextTimeWatched?: number }} payload the entry of an ended
+   *   live stream as it was read, the one of its recording, if there is any, and the watch time of the channel's
+   *   next stream, when that took over the entry
    */
-  async moveLiveStreamToRecording({ commit, dispatch, state }, { stream, recording }) {
+  async moveLiveStreamToRecording({ commit, dispatch, state }, { stream, recording, nextTimeWatched }) {
     try {
       await whenHistoryWritable({ dispatch, state })
       const { videoId, timeWatched, watchProgress } = stream
-      const changes = await DBHistoryHandlers.moveLiveStream({ videoId, timeWatched, watchProgress }, recording)
+      const changes = await DBHistoryHandlers.moveLiveStream({ videoId, timeWatched, watchProgress }, recording, nextTimeWatched)
       if (changes.updates.length + changes.deletions.length > 0) commit('applyHistorySyncChanges', changes)
     } catch (errMessage) {
       console.error(errMessage)

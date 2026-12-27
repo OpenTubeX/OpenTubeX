@@ -1844,6 +1844,7 @@ function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
   if (typeof watchProgress === 'function') watchProgress = watchProgress()
   const isLive = source.value.isLive === true
   const previousStream = isLive && compareLiveEntry() < 0 ? { ...toRaw(historyEntry.value) } : null
+  const timeWatched = Date.now()
   const write = trackAppExitWrite(store.dispatch('updateHistory', {
     ...historyEntry.value,
     thumbnail: '',
@@ -1851,13 +1852,13 @@ function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
     description: info.value.description ?? '',
     watchProgress,
     isWatched,
-    timeWatched: Date.now(),
+    timeWatched,
     // Tells the channel's streams apart
     ...(isLive && liveStartedAt.value !== null ? { published: liveStartedAt.value } : {}),
     isLive,
     isUpcoming: false,
   }))
-  if (previousStream) write.then(saved => saved && saveLiveStreamRecording(previousStream))
+  if (previousStream) write.then(saved => saved && saveLiveStreamRecording(previousStream, timeWatched))
   return write
 }
 

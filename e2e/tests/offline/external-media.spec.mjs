@@ -1782,12 +1782,18 @@ ${Array.from({ length: 35 }, (_, index) => `#EXTINF:2.000,\n${index}.mp4`).join(
   await expect(speedBar).toHaveCSS('display', 'none')
 })
 
-test('the recording of a Twitch livestream takes over its history entry once the stream ended', async ({ app, page }) => {
+const TWITCH_RECORDING_URL = 'https://www.twitch.tv/videos/987654321'
+
+/**
+ * Mocks a Twitch channel that streams since `startedAt`, or since the
+ * `nextStart` of the result, or not at all when it `ended`. The recording of
+ * the first stream is listed once that stopped.
+ * @returns {Promise<{ ended: boolean, nextStart: number | null }>} what the channel does now
+ */
+async function mockTwitchChannelStreams(app, page, startedAt) {
   const masterUrl = 'https://live.example.test/master.m3u8'
   const liveUrl = 'https://live.example.test/1080.m3u8'
-  const channelUrl = 'https://www.twitch.tv/testchannel'
-  const startedAt = Date.now() - 1_800_000
-  let live = true
+  const channel = { ended: false, nextStart: null }
   await mockTwitchLivestream(app, page, masterUrl, liveUrl)
   await mockTwitchLiveVod(app, null)
   await mockTwitchAdFreeLivePlaylists(app, [{ playlist: null }])
@@ -1798,6 +1804,7 @@ test('the recording of a Twitch livestream takes over its history entry once the
   await page.route('https://gql.twitch.tv/gql', route => {
     if (!route.request().postDataJSON().query?.includes('user(')) return route.fallback()
     const createdAt = new Date(startedAt).toISOString()
+    const streamStart = channel.nextStart ?? (channel.ended ? null : startedAt)
     return route.fulfill({
       json: {
         data: {
@@ -1805,17 +1812,23 @@ test('the recording of a Twitch livestream takes over its history entry once the
             id: '1234',
             login: 'testchannel',
             displayName: 'TestChannel',
-            stream: live ? { id: '9', title: 'A Twitch livestream', createdAt, viewersCount: 1 } : null,
+            stream: streamStart === null ? null : { id: String(streamStart), title: 'A Twitch livestream', createdAt: new Date(streamStart).toISOString(), viewersCount: 1 },
             videos: {
-              edges: live
+              edges: streamStart === startedAt
                 ? []
-                : [{ node: { id: '987654321', title: 'A Twitch recording', publishedAt: createdAt, createdAt, lengthSeconds: 7200, previewThumbnailURL: 'https://thumbnails.example.test/recording.jpg' } }]
+                : [{ node: { id: '987654321', title: 'A Twitch recording', broadcastType: 'ARCHIVE', publishedAt: createdAt, createdAt, lengthSeconds: 7200, previewThumbnailURL: 'https://thumbnails.example.test/recording.jpg' } }]
             }
           }
         }
       }
     })
   })
+  return channel
+}
+
+test('the recording of a Twitch livestream takes over its history entry once the stream ended', async ({ app, page }) => {
+  const channelUrl = 'https://www.twitch.tv/testchannel'
+  const channel = await mockTwitchChannelStreams(app, page, Date.now() - 1_800_000)
 
   await openLiveStream(page, channelUrl)
   await waitForPlayback(page)
@@ -1829,17 +1842,40 @@ test('the recording of a Twitch livestream takes over its history entry once the
   const card = page.locator(`${activeTab} .ft-list-item`).filter({ hasText: 'A Twitch' })
   await expect(card).toContainText('A Twitch livestream')
 
-  live = false
+  channel.ended = true
   // A visit joins a check that still runs, which can have found the stream live
   await expect(async () => {
     await openHistory()
     await expect(card).toHaveText(/A Twitch recording/, { timeout: 3_000 })
   }).toPass({ timeout: 20_000 })
   expect(await savedExternalEntry(page, channelUrl)).toBeNull()
-  const recording = await savedExternalEntry(page, 'https://www.twitch.tv/videos/987654321')
+  const recording = await savedExternalEntry(page, TWITCH_RECORDING_URL)
   expect(recording).toMatchObject({ isLive: false, isWatched: false, lengthSeconds: 7200 })
   expect(recording.watchProgress).toBeGreaterThan(1700)
   expect(recording.watchProgress).toBeLessThan(2000)
+})
+
+test('the next stream of a Twitch channel gets the history entry, and the earlier one keeps its position', async ({ app, page }) => {
+  const channelUrl = 'https://www.twitch.tv/testchannel'
+  const startedAt = Date.now() - 1_800_000
+  const channel = await mockTwitchChannelStreams(app, page, startedAt)
+  const entry = () => savedExternalEntry(page, channelUrl)
+
+  await openLiveStream(page, channelUrl)
+  await waitForPlayback(page)
+  await expect.poll(async () => (await entry())?.watchProgress ?? 0, { timeout: 30_000 }).toBeGreaterThan(1700)
+
+  // The first player stays open
+  channel.nextStart = Date.now() - 60_000
+  await openLiveStream(page, channelUrl)
+  await waitForPlayback(page)
+  await expect.poll(async () => (await entry()).published, { timeout: 30_000 }).toBe(channel.nextStart)
+  await expect.poll(async () => (await savedExternalEntry(page, TWITCH_RECORDING_URL))?.watchProgress ?? 0).toBeGreaterThan(1700)
+  const { watchProgress } = await entry()
+  // Both players save their position every two seconds
+  await expect.poll(async () => (await entry()).watchProgress).toBeGreaterThan(watchProgress + 3)
+  expect(await entry()).toMatchObject({ isLive: true, published: channel.nextStart })
+  expect((await entry()).watchProgress).toBeLessThan(300)
 })
 
 /**

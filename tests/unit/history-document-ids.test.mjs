@@ -82,6 +82,17 @@ test('a live stream moves to its recording only while its record is there, and u
   await Promise.all([History.deleteAll(), History.moveLiveStream(read, recording)])
   assert.deepEqual(await ids(), [])
 
+  // Cleared, and the next stream watched meanwhile
+  await History.upsert(record('live', { timeWatched: 9 }))
+  await History.moveLiveStream(read, recording)
+  await History.moveLiveStream(read, recording, 8)
+  assert.deepEqual(await ids(), ['live'])
+
+  // The next stream took over the record
+  await History.moveLiveStream(read, recording, 9)
+  assert.deepEqual(await ids(), ['live', 'recording'])
+  await History.deleteAll()
+
   // Played on meanwhile
   await History.upsert(record('live', read))
   await Promise.all([History.updateWatchProgress('live', 20), History.moveLiveStream(read, recording)])

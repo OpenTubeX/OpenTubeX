@@ -75,13 +75,14 @@ async function check(entries, videos, { streamStart = null, failure, laterVideos
       },
       async dispatch(action, payload) {
         if (action !== 'moveLiveStreamToRecording') return
-        const { stream, recording } = payload
+        const { stream, recording, nextTimeWatched } = payload
+        assert.equal(history.get(stream.videoId).timeWatched, nextTimeWatched ?? stream.timeWatched)
         if (recording) history.set(recording.videoId, recording)
-        if (history.get(stream.videoId).timeWatched === stream.timeWatched) history.delete(stream.videoId)
+        if (nextTimeWatched === undefined) history.delete(stream.videoId)
       },
     },
   })
-  await (replaced ? saveLiveStreamRecording(replaced) : replaceEndedLiveStreams())
+  await (replaced ? saveLiveStreamRecording(replaced, entries[0].timeWatched) : replaceEndedLiveStreams())
   return { history: [...history.values()], requested }
 }
 

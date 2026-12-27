@@ -54,17 +54,21 @@ export function replaceEndedLiveStreams() {
  * Saves the recording of a live stream whose history entry the channel's next
  * stream took over. Never rejects.
  * @param {object} stream the entry as it was before
+ * @param {number} nextTimeWatched the watch time that the next stream's entry got
  * @returns {Promise<void>}
  */
-export async function saveLiveStreamRecording(stream) {
-  if (supportsYtDlp) await replaceStream(stream)
+export async function saveLiveStreamRecording(stream, nextTimeWatched) {
+  if (supportsYtDlp) await replaceStream(stream, getDataScope(), nextTimeWatched)
 }
 
 async function replaceAll() {
   await store.dispatch('ensureHistoryLoaded')
   if (findLiveEntries().length === 0) return
   // Another window may have replaced them meanwhile
-  await withLock(LOCK_NAME, () => mapConcurrently(findLiveEntries(), CONCURRENCY, replaceStream))
+  await withLock(LOCK_NAME, () => {
+    const scope = getDataScope()
+    return mapConcurrently(findLiveEntries(), CONCURRENCY, entry => replaceStream(entry, scope))
+  })
 }
 
 function findLiveEntries() {
@@ -72,9 +76,14 @@ function findLiveEntries() {
     .filter(entry => entry.isLive === true && isExternalMediaHistoryId(entry.videoId) && Number.isFinite(entry.timeWatched))
 }
 
-/** @param {object} entry */
-async function replaceStream(entry) {
-  const scope = getDataScope()
+/**
+ * @param {object} entry
+ * @param {string | null} scope the data scope the entry is from
+ * @param {number} [nextTimeWatched]
+ */
+async function replaceStream(entry, scope, nextTimeWatched) {
+  // Another profile's history has nothing to do with it
+  if (scope !== getDataScope()) return
   // What the entry says now, as playback changes it
   const stream = { ...toRaw(entry) }
   try {
@@ -82,9 +91,12 @@ async function replaceStream(entry) {
     const channel = findPlatformChannel(stream.videoId, { anyHost: false })
     if (!channel || !PLATFORM_IDS.has(channel.platform) || !isPlatformEnabled(channel.platform)) return
     const { ended, recording } = await findRecording(stream, getPlatform(channel.platform), channel.id)
-    // Another profile's history has nothing to do with it
     if (!ended || scope !== getDataScope()) return
-    await store.dispatch('moveLiveStreamToRecording', { stream, recording: recording ? toRecordingEntry(stream, recording) : null })
+    await store.dispatch('moveLiveStreamToRecording', {
+      stream,
+      recording: recording ? toRecordingEntry(stream, recording) : null,
+      nextTimeWatched,
+    })
   } catch (error) {
     // The next check tries again
     console.warn('Could not look up the recording of a watched live stream', error)
@@ -99,11 +111,10 @@ async function replaceStream(entry) {
  *   can go: its recording was found, or it is certain that the channel lists none
  */
 async function findRecording(stream, platform, channelId) {
-  const isOverdue = Date.now() - stream.timeWatched >= RECORDING_WAIT_MS
   const fetch = getPlatformFetch(platform.id)
   const loaded = await platform.getChannelWithPage(fetch, channelId, 'videos')
-  // Without a channel, such as a deleted one, there are no recordings either
-  if (!loaded) return { ended: isOverdue }
+  // A renamed channel still has its recordings, and a suspended one can return
+  if (!loaded) return { ended: false }
 
   const earliestStart = (stream.published > 0 ? stream.published : stream.timeWatched - MAX_STREAM_MS) - TOLERANCE_MS
   /** @type {PlatformItem[]} */
@@ -122,7 +133,7 @@ async function findRecording(stream, platform, channelId) {
   // A video that wasn't listed could match better
   if (!isComplete) return { ended: false }
   const recording = pickRecording(videos, stream)
-  return { ended: Boolean(recording) || isOverdue, recording }
+  return { ended: Boolean(recording) || Date.now() - stream.timeWatched >= RECORDING_WAIT_MS, recording }
 }
 
 /**
