@@ -4,25 +4,30 @@
   margin-inline: 16px;
 }
 
+:where(.switch-ctn.compact) {
+  margin: 0;
+}
+
+@media (width <= 680px) {
+  :where(.switch-ctn) {
+    inline-size: calc(100% - 32px);
+  }
+
+  /* Compact switches have no side margins to leave room for. */
+  :where(.switch-ctn.compact) {
+    inline-size: 100%;
+  }
+}
+
 .switch-ctn {
   display: flex;
   align-items: center;
   position: relative;
 
-  &.compact {
-    margin: 0;
-  }
-
   @media (width <= 680px) {
     box-sizing: border-box;
     min-inline-size: 0;
     max-inline-size: 100%;
-    inline-size: calc(100% - 32px);
-
-    // Compact switches have no side margins to leave room for.
-    &.compact {
-      inline-size: 100%;
-    }
   }
 }
 
