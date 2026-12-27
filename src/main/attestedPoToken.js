@@ -1,7 +1,8 @@
 /**
  * BotGuard returns a longer token when it doesn't trust the attestation. YouTube
  * serves such a session about a minute of media, then withholds the rest
- * pending attestation. Another BotGuard run usually returns an attested token.
+ * pending attestation. Another BotGuard run can return an attested token, but
+ * never while `navigator.webdriver` is set, as under Playwright (see e2e/AGENTS.md).
  */
 const MAX_ATTESTED_PO_TOKEN_LENGTH = 120
 const MAX_ATTEMPTS = 3

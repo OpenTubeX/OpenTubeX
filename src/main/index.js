@@ -1184,6 +1184,7 @@ function runApp() {
       })
     }
 
+    // Keep the Electron part: without it, BotGuard rarely trusts the app, and SABR videos stop after a minute
     const fixedUserAgent = session.defaultSession.getUserAgent()
       .split(' ')
       .filter(part => !part.includes(packageDetails.productName))
