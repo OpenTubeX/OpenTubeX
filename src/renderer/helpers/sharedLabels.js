@@ -9,6 +9,7 @@ export const sharedVideoCardLabels = computed(() => {
   return {
     reorderHint: translate('User Playlists.Reorder Hint'),
     downloaded: translate('Downloads.Downloaded'),
+    playbackSpeed: translate('Settings.Player Settings.Playback Speed'),
     musicVideoBadge: translate('Video.Music Video Badge'),
     addToPlaylist: translate('User Playlists.Add to Playlist'),
     moveVideoUp: translate('User Playlists.Move Video Up'),
