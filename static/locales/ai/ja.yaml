@@ -2036,6 +2036,8 @@ Settings:
     Pairing Failed: デバイスのペアリングに失敗しました。新しいコードで再試行してください。
     Pairing Request Changed: ペアリング要求が変更されたか、期限切れになったか、すでに使用されています。新しいコードを作成してください。
     Pairing Server Mismatch: このコードは別の同期サーバー用です。
+    Pairing Switch Server Hint: ペアリングするために、このデバイスはそのサーバーに切り替わります。見覚えのあるサーバーの場合のみ続行してください。
+    Pairing Switch Server: 切り替えて続行
     Pairing Verification Unavailable: 転送されたキーを確認できる暗号化済みの同期コレクションがありません。既存のデバイスを同期してから再試行してください。
     Pairing Completed: デバイスのペアリングが完了しました
     Pairing Approved: デバイスのペアリングを承認しました

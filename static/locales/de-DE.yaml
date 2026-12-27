@@ -2680,6 +2680,8 @@ Settings:
     Pairing Failed: Die Gerätekopplung ist fehlgeschlagen. Versuche es mit einem neuen Code erneut.
     Pairing Request Changed: Die Kopplungsanfrage wurde geändert, ist abgelaufen oder wurde bereits verwendet. Erstelle einen neuen Code.
     Pairing Server Mismatch: Dieser Code gehört zu einem anderen Sync-Server.
+    Pairing Switch Server Hint: Zum Koppeln wechselt dieses Gerät zu diesem Server. Fahre nur fort, wenn du ihn kennst.
+    Pairing Switch Server: Wechseln und fortfahren
     Pairing Verification Unavailable: Es sind keine verschlüsselten Synchronisierungsdaten verfügbar, mit denen der übertragene Schlüssel überprüft werden kann. Synchronisiere das vorhandene Gerät und versuche es erneut.
     Pairing Completed: Gerätekopplung abgeschlossen
     Pairing Approved: Gerätekopplung genehmigt

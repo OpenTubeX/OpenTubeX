@@ -2041,6 +2041,8 @@ Settings:
     Pairing Failed: Pörun tækis mistókst. Reyndu aftur með nýjum kóða.
     Pairing Request Changed: Pörunarbeiðnin breyttist, rann út eða hafði þegar verið notuð. Búðu til nýjan kóða.
     Pairing Server Mismatch: Þessi kóði tilheyrir öðrum samstillingarþjóni.
+    Pairing Switch Server Hint: Til að parast skiptir þetta tæki yfir á þann þjón. Haltu aðeins áfram ef þú kannast við hann.
+    Pairing Switch Server: Skipta og halda áfram
     Pairing Verification Unavailable: Ekkert dulkóðað samstillingarsafn er tiltækt til að staðfesta flutta lykilinn. Samstilltu tengda tækið og reyndu síðan aftur.
     Pairing Completed: Pörun tækis lokið
     Pairing Approved: Pörun tækis samþykkt

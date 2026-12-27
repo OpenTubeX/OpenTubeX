@@ -2036,6 +2036,8 @@ Settings:
     Pairing Failed: Ezin izan da gailua parekatu. Saiatu berriro kode berri batekin.
     Pairing Request Changed: Parekatze-eskaera aldatu edo iraungi da, edo erabili da dagoeneko. Sortu kode berri bat.
     Pairing Server Mismatch: Kode hau beste sinkronizazio-zerbitzari batekoa da.
+    Pairing Switch Server Hint: Parekatzeko, gailu hau zerbitzari horretara aldatuko da. Jarraitu ezagutzen baduzu soilik.
+    Pairing Switch Server: Aldatu eta jarraitu
     Pairing Verification Unavailable: Ez dago sinkronizazio-bilduma zifraturik transferitutako gakoa egiaztatzeko. Sinkronizatu lehendik dagoen gailua eta saiatu berriro.
     Pairing Completed: Gailua parekatu da
     Pairing Approved: Gailuaren parekatzea onartu da

@@ -2081,6 +2081,8 @@ Settings:
     Pairing Failed: Parringen af enheden mislykkedes. Prøv igen med en ny kode.
     Pairing Request Changed: Parringsanmodningen blev ændret, udløb eller var allerede brugt. Opret en ny kode.
     Pairing Server Mismatch: Denne kode tilhører en anden synkroniseringsserver.
+    Pairing Switch Server Hint: For at parre skifter denne enhed til den server. Fortsæt kun, hvis du genkender den.
+    Pairing Switch Server: Skift og fortsæt
     Pairing Verification Unavailable: Der er ingen krypteret synkroniseringssamling til at bekræfte den overførte nøgle. Synkroniser den eksisterende enhed, og prøv igen.
     Pairing Completed: Parringen af enheden er fuldført
     Pairing Approved: Parringen af enheden er godkendt

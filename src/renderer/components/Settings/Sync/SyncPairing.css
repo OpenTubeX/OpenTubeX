@@ -57,6 +57,10 @@
   overflow-wrap: anywhere;
 }
 
+.pairingServerUrl {
+  overflow-wrap: anywhere;
+}
+
 .pairingPollStatus {
   align-items: center;
   display: flex;

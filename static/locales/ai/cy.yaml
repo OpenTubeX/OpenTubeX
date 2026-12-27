@@ -2042,6 +2042,8 @@ Settings:
     Pairing Failed: Methodd paru'r ddyfais. Rhowch gynnig arall arni gyda chod newydd.
     Pairing Request Changed: Mae'r cais paru wedi newid, wedi dod i ben, neu eisoes wedi'i ddefnyddio. Crëwch god newydd.
     Pairing Server Mismatch: Mae'r cod hwn yn perthyn i weinydd cysoni gwahanol.
+    Pairing Switch Server Hint: I baru, bydd y ddyfais hon yn newid i'r gweinydd hwnnw. Parhewch dim ond os ydych yn ei adnabod.
+    Pairing Switch Server: Newid a pharhau
     Pairing Verification Unavailable: Nid oes casgliad cysoni wedi'i amgryptio ar gael i ddilysu'r allwedd a drosglwyddwyd. Cysonwch y ddyfais bresennol, yna rhowch gynnig arall arni.
     Pairing Completed: Wedi cwblhau paru'r ddyfais
     Pairing Approved: Wedi cymeradwyo paru'r ddyfais

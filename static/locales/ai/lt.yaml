@@ -2289,6 +2289,8 @@ Settings:
     Pairing Failed: Įrenginio susieti nepavyko. Bandykite dar kartą su nauju kodu.
     Pairing Request Changed: Susiejimo prašymas pasikeitė, nebegalioja arba jau buvo panaudotas. Sukurkite naują kodą.
     Pairing Server Mismatch: Šis kodas priklauso kitam sinchronizavimo serveriui.
+    Pairing Switch Server Hint: Kad būtų susietas, šis įrenginys persijungs į tą serverį. Tęskite tik jei jį atpažįstate.
+    Pairing Switch Server: Perjungti ir tęsti
     Pairing Verification Unavailable: Nėra užšifruotų sinchronizuojamų duomenų rinkinio perduotam raktui patikrinti. Sinchronizuokite esamą įrenginį ir bandykite dar kartą.
     Pairing Completed: Įrenginys susietas
     Pairing Approved: Įrenginio susiejimas patvirtintas

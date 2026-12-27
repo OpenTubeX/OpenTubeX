@@ -2527,14 +2527,21 @@ const actions = {
       await save('updateSyncServerExpiredSession', '')
       await save('updateSyncServerLastSyncAt', 0)
       await save('updateSyncServerResumeAutoSync', false)
+      const previousUrl = rootState.settings.syncServerUrl
       await save('updateSyncServerUrl', normalizedUrl)
-      await save('updateSyncServerUsername', trimmedUsername)
-      await save('updateSyncServerDeviceId', deviceId)
-      await save('updateSyncServerDeviceName', deviceName)
-      await save('updateSyncServerPrivacyMode', 'enhanced')
-      await save('updateSyncServerPrivacyKey', privacyKey)
-      await save('updateSyncServerPrivacySalt', privacySalt)
-      await save('replaceSyncServerToken', token)
+      try {
+        await save('updateSyncServerUsername', trimmedUsername)
+        await save('updateSyncServerDeviceId', deviceId)
+        await save('updateSyncServerDeviceName', deviceName)
+        await save('updateSyncServerPrivacyMode', 'enhanced')
+        await save('updateSyncServerPrivacyKey', privacyKey)
+        await save('updateSyncServerPrivacySalt', privacySalt)
+        await save('replaceSyncServerToken', token)
+      } catch (error) {
+        // The invite's server only replaces the configured one with its account.
+        await dispatch('updateSyncServerUrl', previousUrl, { root: true })
+        throw error
+      }
     }).catch(async error => {
       // The pairing transfer is used up, so the session it opened would linger.
       if (await savedSyncServerToken().catch(() => '') !== token) await revokeRefusedSession(normalizedUrl, token)

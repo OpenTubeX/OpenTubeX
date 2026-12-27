@@ -2043,6 +2043,8 @@ Settings:
     Pairing Failed: Uparivanje uređaja nije uspjelo. Pokušajte ponovno s novim kodom.
     Pairing Request Changed: Zahtjev za uparivanje promijenjen je, istekao ili je već iskorišten. Izradite novi kôd.
     Pairing Server Mismatch: Ovaj kôd pripada drugom poslužitelju za sinkronizaciju.
+    Pairing Switch Server Hint: Za uparivanje će se ovaj uređaj prebaciti na taj poslužitelj. Nastavi samo ako ga prepoznaješ.
+    Pairing Switch Server: Prebaci i nastavi
     Pairing Verification Unavailable: Nije dostupna nijedna šifrirana zbirka sinkronizacije za provjeru prenesenog ključa. Sinkronizirajte postojeći uređaj, a zatim pokušajte ponovno.
     Pairing Completed: Uparivanje uređaja dovršeno
     Pairing Approved: Uparivanje uređaja odobreno

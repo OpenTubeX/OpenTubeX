@@ -2037,6 +2037,8 @@ Settings:
     Pairing Failed: Sammenkoblingen av enhetene mislyktes. Prøv på nytt med en ny kode.
     Pairing Request Changed: Sammenkoblingsforespørselen er endret, utløpt eller allerede brukt. Opprett en ny kode.
     Pairing Server Mismatch: Denne koden tilhører en annen synkroniseringsserver.
+    Pairing Switch Server Hint: For å pare bytter denne enheten til den serveren. Fortsett bare hvis du kjenner den igjen.
+    Pairing Switch Server: Bytt og fortsett
     Pairing Verification Unavailable: Ingen kryptert synkroniseringssamling er tilgjengelig for å kontrollere den overførte nøkkelen. Synkroniser den eksisterende enheten, og prøv på nytt.
     Pairing Completed: Sammenkoblingen av enhetene er fullført
     Pairing Approved: Sammenkoblingen av enhetene er godkjent

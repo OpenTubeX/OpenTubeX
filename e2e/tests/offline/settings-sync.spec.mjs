@@ -290,6 +290,8 @@ test.describe('settings', () => {
     let pendingSession
     let pollToken
 
+    // The code names its own server, so the preset one can be unreachable.
+    await page.route('https://sync.opentubex.org/health', route => route.abort('connectionfailed'))
     await routePairingServer(page, (request, pathname) => {
       if (pathname === '/v1/pairing' && request.method() === 'POST') {
         createdSession = request.postDataJSON()
@@ -304,9 +306,8 @@ test.describe('settings', () => {
 
     const syncSection = await goToSettingsSection(page, 'sync')
     await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
-    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).fill(PAIRING_SERVER_URL)
-    await syncSection.getByRole('combobox', { name: 'Sync server URL' }).press('Tab')
     await disableCamera(page)
+    await expect(syncSection.getByRole('alert')).toContainText('Unable to connect to this sync server')
 
     await syncSection.getByRole('button', { name: 'Pair with an existing device' }).click()
     const dialog = page.getByRole('dialog', { name: 'Pair with an existing device' })
@@ -314,6 +315,11 @@ test.describe('settings', () => {
     await expect(dialog.getByRole('alert')).toContainText('could not access a camera')
     await dialog.getByRole('textbox', { name: 'Pairing code' }).fill(inviteCode)
     await dialog.getByRole('button', { name: 'Check code' }).click()
+
+    // The code belongs to another server than the preset one, which only the user may switch to.
+    await expect(dialog.getByText(PAIRING_SERVER_URL, { exact: true })).toBeVisible()
+    expect(createdSession).toBeUndefined()
+    await dialog.getByRole('button', { name: 'Switch and continue' }).click()
 
     const comparisonCode = dialog.locator('.pairingVerificationCode')
     await expect(comparisonCode).toHaveText(/^\d{6}$/)
@@ -332,6 +338,21 @@ test.describe('settings', () => {
     // Anyone who saw the invite could claim the session with another account.
     pendingSession = { ...pendingSession, account_id: '0198e2d4-8ad2-7f73-8d6e-4f076707ce26' }
     await expect(dialog.getByRole('alert')).toContainText('The pairing request changed')
+    await expect(syncSection.getByRole('combobox', { name: 'Sync server URL' })).toHaveValue('https://sync.opentubex.org')
+  })
+
+  test('checks an unreachable sync server again without changing its URL', async ({ page }) => {
+    let reachable = false
+    await page.route('https://sync.opentubex.org/health', route => reachable
+      ? route.fulfill({ json: { status: 'ok', capabilities: { encrypted_sync: 1, live_sync: 1, key_pairing: 1 } } })
+      : route.abort('connectionfailed'))
+    const syncSection = await goToSettingsSection(page, 'sync')
+    await syncSection.locator('label.switch-label').filter({ hasText: 'Enable sync' }).click()
+    await expect(syncSection.getByRole('alert')).toContainText('Unable to connect to this sync server')
+    reachable = true
+    await syncSection.getByRole('button', { name: 'Try again' }).click()
+    await expect(syncSection.getByRole('textbox', { name: 'Username' })).toBeEnabled()
+    await expect(syncSection.getByRole('alert')).toHaveCount(0)
   })
 
   test('keeps the sync server idle until sync is enabled', async ({ page }) => {

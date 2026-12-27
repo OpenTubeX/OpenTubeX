@@ -1907,6 +1907,8 @@ Settings:
     Pairing Failed: Seadme sidumine nurjus. Proovige uue koodiga uuesti.
     Pairing Request Changed: Sidumistaotlus muutus, aegus või seda on juba kasutatud. Looge uus kood.
     Pairing Server Mismatch: See kood kuulub teisele sünkroonimisserverile.
+    Pairing Switch Server Hint: Sidumiseks lülitub see seade sellele serverile. Jätka ainult siis, kui tunned selle ära.
+    Pairing Switch Server: Vaheta ja jätka
     Pairing Verification Unavailable: Edastatud võtme kontrollimiseks pole saadaval ühtegi krüptitud sünkroonimiskogu. Sünkroonige olemasolev seade ja proovige uuesti.
     Pairing Completed: Seadme sidumine on lõpetatud
     Pairing Approved: Seadme sidumine on kinnitatud

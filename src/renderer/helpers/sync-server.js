@@ -235,7 +235,7 @@ export class SyncServerClient {
       // as when the connection drops at the same time.
       if (this.cancelled) throw new SyncServerCancelledError()
       if (error?.name === 'AbortError') throw new SyncServerError(SYNC_SERVER_TIMEOUT_MESSAGE)
-      throw new SyncServerError(error?.message || 'Unable to reach sync server')
+      throw new SyncServerError(error?.message || 'Unable to reach sync server', null, null, { cause: error })
     } finally {
       cancelTimeout()
       this.requestControllers.delete(controller)

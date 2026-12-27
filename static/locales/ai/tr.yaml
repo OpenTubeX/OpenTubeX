@@ -2038,6 +2038,8 @@ Settings:
     Pairing Failed: Cihaz eşleştirilemedi. Yeni bir kodla yeniden deneyin.
     Pairing Request Changed: Eşleştirme isteği değişti, süresi doldu veya zaten kullanıldı. Yeni bir kod oluşturun.
     Pairing Server Mismatch: Bu kod farklı bir eşitleme sunucusuna ait.
+    Pairing Switch Server Hint: Eşleştirmek için bu cihaz o sunucuya geçer. Yalnızca sunucuyu tanıyorsanız devam edin.
+    Pairing Switch Server: Geç ve devam et
     Pairing Verification Unavailable: Aktarılan anahtarı doğrulayacak şifrelenmiş eşitleme koleksiyonu yok. Mevcut cihazı eşitleyip yeniden deneyin.
     Pairing Completed: Cihaz eşleştirme tamamlandı
     Pairing Approved: Cihaz eşleştirme onaylandı

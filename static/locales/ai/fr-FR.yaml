@@ -2008,6 +2008,8 @@ Settings:
     Pairing Failed: Échec de l’association de l’appareil. Réessayez avec un nouveau code.
     Pairing Request Changed: La demande d’association a changé, a expiré ou a déjà été utilisée. Créez un nouveau code.
     Pairing Server Mismatch: Ce code appartient à un autre serveur de synchronisation.
+    Pairing Switch Server Hint: Pour s’associer, cet appareil passera à ce serveur. Continuez uniquement si vous le reconnaissez.
+    Pairing Switch Server: Changer et continuer
     Pairing Verification Unavailable: Aucune collection de synchronisation chiffrée ne permet de vérifier la clé transférée. Synchronisez l’appareil existant, puis réessayez.
     Pairing Completed: Association de l’appareil terminée
     Pairing Approved: Association de l’appareil approuvée

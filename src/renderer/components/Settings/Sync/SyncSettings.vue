@@ -176,6 +176,16 @@
       >
         {{ errorMessage }}
       </p>
+      <FtButtonGroup
+        v-if="!connected && serverCheckStatus === 'error'"
+        class="actions"
+      >
+        <FtButton
+          :label="t('Settings.Sync Settings.Try Again')"
+          :icon="['fas', 'arrows-rotate']"
+          @click="serverCheckAttempt++"
+        />
+      </FtButtonGroup>
 
       <template v-if="connected">
         <p class="connectionStatus">
@@ -352,7 +362,7 @@
           <SyncPairing
             :connected="connected"
             :supported="pairingSupported"
-            :disabled="pairingActionDisabled"
+            :disabled="authenticating"
             :server-url="serverUrl"
             :username="username"
             :device-id="currentDeviceId"
@@ -796,6 +806,8 @@ const serverAccountSessionsSupported = ref(false)
 const oidcLogin = ref(null)
 const serverCheckStatus = ref('idle')
 const serverCheckError = ref('')
+/** Raised to check an unchanged server URL again */
+const serverCheckAttempt = ref(0)
 const localError = ref('')
 const authenticating = ref(false)
 /** @type {import('vue').Ref<{ url: string, username: string, token: string } | null>} the account the prompt was opened for */
@@ -844,9 +856,6 @@ const serverCredentialsDisabled = computed(() => (
 ))
 const accountCredentialsReady = computed(() => (
   username.value.trim() !== '' && password.value !== ''
-))
-const pairingActionDisabled = computed(() => (
-  serverCredentialsDisabled.value
 ))
 // Keeps the privacy hints while the server is checked, so they don't flicker.
 const privacyMayBeSupported = computed(() => (
@@ -925,7 +934,7 @@ const pairingSupported = computed(() => {
     return false
   }
 })
-// Without it, the pairing buttons are missing, so say why once the server answered.
+// Without it, pairing buttons are missing, so say why once the server answered.
 const showPairingUnavailable = computed(() => (
   !pairingSupported.value &&
   serverCheckStatus.value === 'valid' &&
@@ -970,7 +979,7 @@ let serverCheckTimer = null
 let serverCheckSequence = 0
 let serverCheckClient = null
 
-watch([serverUrl, connected, syncEnabled], ([value, isConnected, isEnabled], [previousValue, wasConnected] = []) => {
+watch([serverUrl, connected, syncEnabled, serverCheckAttempt], ([value, isConnected, isEnabled], [previousValue, wasConnected] = []) => {
   clearTimeout(serverCheckTimer)
   serverCheckClient?.cancel()
   serverCheckClient = null
@@ -983,6 +992,8 @@ watch([serverUrl, connected, syncEnabled], ([value, isConnected, isEnabled], [pr
   privacyPolicyUrl.value = null
   serverCheckStatus.value = disconnected ? 'valid' : 'idle'
   serverCheckError.value = ''
+  // An error from the previous server would hide this one's.
+  if (value !== previousValue) localError.value = ''
   if (!isEnabled || !value.trim()) return
   ensureSyncServerDeviceIdentity(store, t).catch(() => {})
 
@@ -1014,7 +1025,9 @@ watch([serverUrl, connected, syncEnabled], ([value, isConnected, isEnabled], [pr
       serverCheckStatus.value = 'error'
       serverCheckError.value = error instanceof SyncServerUnsupportedError
         ? SYNC_SERVER_UPDATE_REQUIRED_MESSAGE
-        : t('Settings.Sync Settings.Server Unavailable')
+        : error.cause?.code === 'LOCAL_ACCESS_DENIED'
+          ? error.message
+          : t('Settings.Sync Settings.Server Unavailable')
     } finally {
       if (serverCheckClient === client) serverCheckClient = null
     }

@@ -2038,6 +2038,8 @@ Settings:
     Pairing Failed: "C'hwitet eo parañ an trevnad. Klaskit en-dro gant ur c'hod nevez."
     Pairing Request Changed: "Kemmet pe diamzeret eo an azgoulenn parañ, pe implijet eo bet dija. Krouit ur c'hod nevez."
     Pairing Server Mismatch: "D'ur servijer goubredañ all eo ar c'hod-mañ."
+    Pairing Switch Server Hint: Evit koublañ e tremeno an trevnad-mañ d'ar servijer-se. Kendalc'hit hepken ma anavezit anezhañ.
+    Pairing Switch Server: Cheñch ha kenderc'hel
     Pairing Verification Unavailable: "N'eus dastumad goubredañ sifret ebet evit gwiriañ an alc'hwez treuzkaset. Goubredañ an trevnad a zo ganeoc'h dija, ha klaskit en-dro."
     Pairing Completed: "Echu eo parañ an trevnad"
     Pairing Approved: "Asantet eo bet parañ an trevnad"

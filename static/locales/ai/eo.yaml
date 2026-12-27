@@ -2100,6 +2100,8 @@ Settings:
     Pairing Failed: Aparata parigo malsukcesis. Provu denove kun nova kodo.
     Pairing Request Changed: La pariga peto ŝanĝiĝis, eksvalidiĝis aŭ jam estis uzita. Kreu novan kodon.
     Pairing Server Mismatch: Ĉi tiu kodo apartenas al alia sinkroniga servilo.
+    Pairing Switch Server Hint: Por parigi, ĉi tiu aparato ŝanĝos al tiu servilo. Daŭrigu nur se vi rekonas ĝin.
+    Pairing Switch Server: Ŝanĝi kaj daŭrigi
     Pairing Verification Unavailable: Neniu ĉifrita sinkroniga kolekto disponeblas por kontroli la transdonitan ŝlosilon. Sinkronigu la ekzistantan aparaton, poste provu denove.
     Pairing Completed: Aparata parigo finiĝis
     Pairing Approved: Aparata parigo aprobita
