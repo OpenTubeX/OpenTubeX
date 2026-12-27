@@ -544,7 +544,7 @@ async function open(event) {
   const deviceMenuItem = getTabDeviceMenuItem(contextTabs, t)
   const result = await window.ftElectron.contextMenu.open(getContextParameters(event))
   if (deviceMenuItem) {
-    const copyIndex = result.items.findIndex(item => ['Context Menu.Copy YouTube Link', 'Context Menu.Copy YouTube Links'].includes(item.labelKey))
+    const copyIndex = result.items.findIndex(item => /^Context Menu\.Copy (?:YouTube )?Links?$/.test(item.labelKey))
     result.items.splice(copyIndex + 1, 0, deviceMenuItem)
   }
   if (request !== openRequest || (result.items.length === 0 && !channel)) return

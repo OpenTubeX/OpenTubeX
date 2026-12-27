@@ -218,10 +218,16 @@ function getKnownTimestampFormat(url) {
 /**
  * Reads a time the way sites write it: as seconds, `1h2m3s`, or `1:02:03`.
  * Media fragments can also name an end, as in `10,20`, and the format, as in `npt:10`.
- * @param {string} value
+ * @param {string} encodedValue as the link has it
  * @returns {number | null} in seconds
  */
-function parseTimestamp(value) {
+function parseTimestamp(encodedValue) {
+  let value
+  try {
+    value = decodeURIComponent(encodedValue)
+  } catch {
+    return null
+  }
   const start = value.replace(/^npt:/, '').split(',')[0]
   if (/^\d+(\.\d+)?$/.test(start)) return Number(start)
   const units = start.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?$/)
@@ -263,13 +269,7 @@ export function takeTimestamp(url) {
   const parts = (inFragment ? fragment : query)?.split('&') ?? []
   const part = parts.find(part => part.startsWith(`${name}=`))
   if (part === undefined) return null
-  let value
-  try {
-    value = decodeURIComponent(part.slice(name.length + 1))
-  } catch {
-    return null
-  }
-  const seconds = parseTimestamp(value)
+  const seconds = parseTimestamp(part.slice(name.length + 1))
   if (seconds === null) return null
 
   // A link can repeat the parameter, which then names no other moment.
@@ -287,7 +287,8 @@ export function takeTimestamp(url) {
  * @returns {string}
  */
 export function appendTimestamp(url, timestamp) {
-  const { name, fragment: inFragment, format } = getKnownTimestampFormat(url) ?? DEFAULT_TIMESTAMP_FORMAT
+  const knownFormat = getKnownTimestampFormat(url)
+  const { name, fragment: inFragment, format } = knownFormat ?? DEFAULT_TIMESTAMP_FORMAT
   const value = format ? format(timestamp) : String(timestamp)
   const fragmentStart = url.indexOf('#')
   const baseUrl = fragmentStart === -1 ? url : url.slice(0, fragmentStart)
@@ -296,5 +297,7 @@ export function appendTimestamp(url, timestamp) {
   const queryStart = baseUrl.indexOf('?')
   const path = queryStart === -1 ? baseUrl : baseUrl.slice(0, queryStart)
   const query = queryStart === -1 ? '' : baseUrl.slice(queryStart + 1)
+  // On a site whose format isn't known, a parameter that names no time can be what finds the video
+  if (knownFormat === null && query.split('&').some(part => part === name || (part.startsWith(`${name}=`) && parseTimestamp(part.slice(name.length + 1)) === null))) return url
   return `${path}?${withParameter(query, name, value)}${fragmentStart === -1 ? '' : `#${fragment}`}`
 }

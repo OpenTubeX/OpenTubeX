@@ -852,6 +852,8 @@ import { parseDownloadTimestamp } from '../../../ytDlpArguments'
 import { mapExternalPlaybackMetadata } from '../../../ytDlpMetadata'
 import { withTabTitle } from '../../helpers/tabTitles'
 import { openButtonMenu } from '../../helpers/buttonMenu'
+import { useDeviceToolbarAction } from '../../helpers/tab-device-menu'
+import { setWatchTimestamp } from '../../store/modules/tabs'
 import { downloadTemplateMenuItems } from '../../helpers/templateDownloads'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import store from '../../store/index'
@@ -1355,6 +1357,9 @@ function mediaRecord(duration) {
   }
 }
 const mediaPlaylistSaving = useMediaPlaylistSaving(() => mediaPlaylistEntry.value, () => thumbnail.value || null)
+const openOnDevice = useDeviceToolbarAction(() => historyId.value === null
+  ? null
+  : { videoId: historyId.value, title: info.value?.title || mediaUrl.value, tabId }, t)
 const toolbarActions = computed(() => ({
   quickBookmark: {
     // A bookmark playlist synced with YouTube explains why it doesn't take the media.
@@ -1387,6 +1392,7 @@ const toolbarActions = computed(() => ({
     active: transcriptShown.value,
     run: toggleTranscript
   },
+  openOnDevice: openOnDevice.value,
   ...(!phoneLayout.value && { customizeLayout: getWatchPageLayoutAction(t) }),
 }))
 
@@ -2228,6 +2234,10 @@ function updatePlaybackRate(rate) {
 function getCurrentTime() {
   return currentTime.value
 }
+// The saved chat of a section can name its start while playback is paused
+watch(chatTimeOffset, offset => {
+  if (playsSection.value) setWatchTimestamp(tabId, getPlaybackPosition() ?? startTimestamp ?? currentTime.value, offset)
+})
 function updateCurrentTime(seconds) {
   // Looping or A-B repeat turned on while a reached limit lets the media finish would never end
   if (wellbeingFinishing && playbackRepeats()) {
@@ -2244,6 +2254,8 @@ function updateCurrentTime(seconds) {
   twitchWatchTime.track()
   const media = getPositionMedia()
   const position = getPlaybackPosition() ?? seconds
+  // The player that a reload removes can still report the time of the previous media
+  if (source.value) setWatchTimestamp(tabId, source.value.isLive ? null : position, chatTimeOffset.value)
   // Only while it plays, as the clock runs on when the stream pauses or ends
   if (source.value?.isLive && media && !media.paused) livePosition = getLivePosition()
   // A looping soundtrack, as on Coub, starts over without ending.
@@ -2785,6 +2797,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   mediaPlaying = false
   mediaStarted = false
   currentTime.value = 0
+  setWatchTimestamp(tabId, null)
   startTime.value = null
   startTimestamp = null
   // A retry whose extraction fails keeps the position for the next one
@@ -2975,6 +2988,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('opentubex:enter-background', savePositionWhenAppHides)
   removeAppExitTask(savePositionBeforeAppExit)
 })
+// Once the player, which can report a last time while it closes, is gone
+onUnmounted(() => setWatchTimestamp(tabId, null))
 </script>
 
 <style scoped src="./ExternalMedia.scss" lang="scss" />

@@ -21,11 +21,12 @@ const watchTimestampsByTabId = shallowReactive(Object.create(null))
 /**
  * @param {string} tabId
  * @param {number | null} value
+ * @param {number} [sectionStart] the second of the video that the downloaded section it plays starts at
  */
-export function setWatchTimestamp(tabId, value) {
+export function setWatchTimestamp(tabId, value, sectionStart = 0) {
   if (!tabId) return
-  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
-    watchTimestampsByTabId[tabId] = value
+  if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
+    watchTimestampsByTabId[tabId] = { value, sectionStart }
   } else {
     delete watchTimestampsByTabId[tabId]
   }
@@ -113,7 +114,12 @@ const getters = {
   getTabIncognito: (_state, getters) => (tabId) => tabId != null && getters.getTabsById.get(tabId)?.isIncognito === true,
   getTabContainerIds: (state) => state.containerIds,
   getTabBarScrollPosition: (state) => state.tabBarScrollPosition,
-  getWatchTimestamp: () => (tabId) => watchTimestampsByTabId[tabId] ?? null,
+  getWatchTimestamp: () => (tabId) => watchTimestampsByTabId[tabId]?.value ?? null,
+  /** The position in the whole video, also while the tab plays a downloaded section of it */
+  getWholeVideoTimestamp: () => (tabId) => {
+    const timestamp = watchTimestampsByTabId[tabId]
+    return timestamp ? timestamp.value + timestamp.sectionStart : null
+  },
   getTabVideoZoom: (state) => (tabId) => state.videoZoomByTabId[tabId] ?? DEFAULT_VIDEO_ZOOM,
   getTabVolumeBoost: (state) => (tabId) => state.volumeBoostByTabId[tabId] ?? DEFAULT_VOLUME_BOOST,
   getTabMonoAudio: (state) => (tabId) => state.monoAudioByTabId[tabId] ?? false,

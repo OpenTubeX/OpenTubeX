@@ -216,3 +216,33 @@ test('incoming video requests wait while tabs are disabled', async () => {
     }
   }
 })
+
+for (const supportsYtDlp of [true, false]) {
+  test(`received media from other sites ${supportsYtDlp ? 'opens in a tab' : 'offers its link in builds that cannot play it'}`, async () => {
+    const url = 'https://media.example/videos/1?quality=high&part=2'
+    const opened = []
+    const links = []
+    const toasts = []
+    const { default: { actions } } = await loadSyncStore({
+      SyncServerClient: class {
+        async getSyncEvents() { return [{ id: 'event', recipient: 'device', payload: 'encrypted', expires_at: Infinity }] }
+        async acknowledgeDeviceRequest() {}
+      },
+      decryptSyncDocument: async () => ({
+        version: 1, type: 'openVideo', recipient: 'device', videoId: url, title: 'Media', position: 42.5, expiresAt: Date.now() + 1000,
+      }),
+      platformTabs: { create: async ({ route }) => opened.push(route) },
+      process: { env: { IS_CAPACITOR: true, IS_ELECTRON: false, IS_NATIVE: true } },
+      isAppHidden: () => false,
+      supportsYtDlp,
+      showToast: toast => toasts.push(toast),
+      showToastOnAllTabs() {},
+      openExternalLink: link => links.push(link),
+    })
+    const settings = { syncServerEnabled: true, syncServerToken: 'token', syncServerPrivacyKey: 'key', syncServerDeviceId: 'device' }
+    await actions.refreshSyncServerEvents({ commit() {}, dispatch() {}, rootGetters: { getTabsEnabled: true }, rootState: { settings }, state: { syncServerActivity: [] } })
+    assert.deepEqual(opened.map(route => Object.fromEntries(new URL(route, 'https://app.invalid').searchParams)), supportsYtDlp ? [{ url, timestamp: '42' }] : [])
+    toasts[0]?.buttons[0].action()
+    assert.deepEqual(links, supportsYtDlp ? [] : [`${url}&t=42`])
+  })
+}
