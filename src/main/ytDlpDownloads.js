@@ -193,18 +193,16 @@ const TEMPORARY_FOLDER_LEGACY_MAX_AGE_MS = 24 * 60 * 60 * 1000
  * @param {string} folder
  */
 async function isTemporaryDownloadFolderInUse(folder) {
-  let pid
-  try {
-    pid = Number.parseInt(await readFile(join(folder, TEMPORARY_FOLDER_OWNER_FILE), 'utf8'), 10)
-  } catch {
-    // Older versions wrote no owner file, so only folders unchanged for a day are left over
+  const pid = Number.parseInt(await readFile(join(folder, TEMPORARY_FOLDER_OWNER_FILE), 'utf8').catch(() => ''), 10)
+  if (!Number.isSafeInteger(pid) || pid <= 0) {
+    // Older versions wrote no owner file, and a new one is empty for a moment, so only folders
+    // unchanged for a day are left over
     try {
       return Date.now() - (await stat(folder)).mtimeMs < TEMPORARY_FOLDER_LEGACY_MAX_AGE_MS
     } catch {
       return false
     }
   }
-  if (!Number.isSafeInteger(pid) || pid <= 0) return false
   if (pid === process.pid) return true
   try {
     process.kill(pid, 0)
@@ -218,28 +216,26 @@ async function isTemporaryDownloadFolderInUse(folder) {
  * Removes the temporary folders of downloads that a crash or forced quit left
  * behind, which can hold gigabytes of partial media. Queued and paused
  * downloads keep theirs to continue from their partial files.
- * @param {string[]} folders
+ * @param {string} folder
+ * @param {string} prefix
  * @param {Set<string>} keptFolders
  * @param {boolean} [needsOwner] whether to leave folders without the owner file that older versions didn't write
  */
-async function removeStaleTemporaryDownloadFolders(folders, keptFolders, needsOwner = false) {
-  for (const folder of folders) {
-    const prefix = folder === app.getPath('temp') ? TEMPORARY_FOLDER_PREFIX : `.${TEMPORARY_FOLDER_PREFIX}`
-    let entries
-    try {
-      entries = await readdir(folder, { withFileTypes: true })
-    } catch {
-      continue
-    }
-    for (const entry of entries) {
-      // Symbolic links are not directories here, so their targets stay untouched
-      if (!entry.isDirectory() || !entry.name.startsWith(prefix)) continue
-      const temporaryFolder = join(folder, entry.name)
-      if (keptFolders.has(resolve(temporaryFolder)) || await isTemporaryDownloadFolderInUse(temporaryFolder)) continue
-      if (needsOwner && !await isOwnedTemporaryDownloadFolder(temporaryFolder)) continue
-      await rm(temporaryFolder, { recursive: true, force: true })
-        .catch(error => console.warn('Could not remove a left over temporary download folder', error))
-    }
+async function removeStaleTemporaryDownloadFolders(folder, prefix, keptFolders, needsOwner = false) {
+  let entries
+  try {
+    entries = await readdir(folder, { withFileTypes: true })
+  } catch {
+    return
+  }
+  for (const entry of entries) {
+    // Symbolic links are not directories here, so their targets stay untouched
+    if (!entry.isDirectory() || !entry.name.startsWith(prefix)) continue
+    const temporaryFolder = join(folder, entry.name)
+    if (keptFolders.has(resolve(temporaryFolder)) || await isTemporaryDownloadFolderInUse(temporaryFolder)) continue
+    if (needsOwner && !await isOwnedTemporaryDownloadFolder(temporaryFolder)) continue
+    await rm(temporaryFolder, { recursive: true, force: true })
+      .catch(error => console.warn('Could not remove a left over temporary download folder', error))
   }
 }
 
@@ -1957,9 +1953,11 @@ export async function restoreYtDlpDownloadQueue() {
       const keptFolders = new Set([...downloadRecords.values()]
         .filter(record => ['queued', 'paused'].includes(record.status) && typeof record.temporaryFolder === 'string')
         .map(record => resolve(record.temporaryFolder)))
-      await removeStaleTemporaryDownloadFolders([await getDownloadFolder(), app.getPath('temp')], keptFolders)
+      const hiddenPrefix = `.${TEMPORARY_FOLDER_PREFIX}`
+      await removeStaleTemporaryDownloadFolders(await getDownloadFolder(), hiddenPrefix, keptFolders)
+      await removeStaleTemporaryDownloadFolders(app.getPath('temp'), TEMPORARY_FOLDER_PREFIX, keptFolders)
       // Not awaited, as one can be on a network drive that doesn't answer. No older version used these folders.
-      for (const folder of await getTemplateDownloadFolders()) removeStaleTemporaryDownloadFolders([folder], keptFolders, true)
+      for (const folder of await getTemplateDownloadFolders()) removeStaleTemporaryDownloadFolders(folder, hiddenPrefix, keptFolders, true)
     } catch (error) {
       console.warn('Could not remove left over temporary download folders', error)
     }

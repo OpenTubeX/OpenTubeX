@@ -39,19 +39,21 @@ test('left over temporary download folders are removed, but not ones a running o
   await folder(downloads, '.opentubex-download-recent-old-version')
   await folder(downloads, 'Channel')
   await folder(template, '.opentubex-download-crashed', deadPid)
+  await folder(template, '.opentubex-download-just-created', '')
   await utimes(await folder(template, '.opentubex-download-not-ours'), dayAgo, dayAgo)
   await writeFile(join(outside, 'keep'), 'keep')
   await symlink(outside, join(downloads, '.opentubex-download-link'))
 
   const { downloads: { removeStaleTemporaryDownloadFolders } } = await loadDownloads(appTemp)
   // A queued download continues in its folder after the quit that stopped it
-  await removeStaleTemporaryDownloadFolders([downloads, appTemp], new Set([kept]))
-  await removeStaleTemporaryDownloadFolders([template], new Set([kept]), true)
+  await removeStaleTemporaryDownloadFolders(downloads, '.opentubex-download-', new Set([kept]))
+  await removeStaleTemporaryDownloadFolders(appTemp, 'opentubex-download-', new Set([kept]))
+  await removeStaleTemporaryDownloadFolders(template, '.opentubex-download-', new Set([kept]), true)
 
   assert.deepEqual((await readdir(downloads)).sort(), [
     '.opentubex-download-kept', '.opentubex-download-link', '.opentubex-download-recent-old-version', '.opentubex-download-running', 'Channel',
   ])
-  assert.deepEqual(await readdir(template), ['.opentubex-download-not-ours'])
+  assert.deepEqual((await readdir(template)).sort(), ['.opentubex-download-just-created', '.opentubex-download-not-ours'])
   assert.deepEqual(await readdir(appTemp), [])
   assert.equal(await readFile(join(outside, 'keep'), 'utf8'), 'keep')
 })
