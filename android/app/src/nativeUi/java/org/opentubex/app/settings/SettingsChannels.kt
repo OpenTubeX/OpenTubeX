@@ -276,7 +276,7 @@ private class SubscriptionChannels(
 @Serializable
 private data class SubscriptionChannel(
     val id: String,
-    val name: String,
+    val name: String = "",
     val thumbnail: String? = null,
     val feedTypes: List<String> = emptyList(),
     val notificationFeedTypes: List<String> = emptyList(),
@@ -311,8 +311,8 @@ internal fun SubscriptionChannelsPage() {
     val state = rememberSlice<ListQuery, SubscriptionChannels>("settings.subscriptionChannels", ListQuery(rememberSettled(query).value, limit)).value ?: return
     val list = rememberLazyListState()
     LoadMoreAtEnd(list, { state.shownIds.size > limit }) { limit += PAGE }
-    // The first change of a selection can be about channels that are not loaded, so their state shows as it is known.
-    val chosen = state.channels.filter { it.id in selected }
+    // The selection can also have channels that a search leaves out or that are not loaded yet.
+    val chosen = if (selected.isEmpty()) emptyList() else selected.toSet().let { ids -> rememberSlice<List<SubscriptionChannel>>("settings.subscriptionPreferences").value.orEmpty().filter { it.id in ids } }
     fun update(change: ChannelsUpdate) = actions.run { tell("settings.updateSubscriptionChannels", change) }
     LazyColumn(Modifier.fillMaxSize().imePadding().ftScrollbar(list), list, pagePadding(40.dp, 26.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         item("tools") {
@@ -324,10 +324,10 @@ internal fun SubscriptionChannelsPage() {
                 if (state.count > 0) Column(Modifier.fillMaxWidth().border(lineWidth(1.dp), Otx.colors.border, Otx.shapes.medium).padding(13.dp), Arrangement.spacedBy(12.dp)) {
                     Text(t("Profile.{number} selected", "number" to selected.size), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = Otx.type.plain)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SelectionButton(t("Profile.Select All"), "check", !selected.containsAll(state.shownIds), Modifier.weight(1f)) { selected.clear(); selected += state.shownIds }
+                        SelectionButton(t("Profile.Select All"), "check", !selected.containsAll(state.shownIds), Modifier.weight(1f)) { selected += state.shownIds - selected.toSet() }
                         SelectionButton(t("Profile.Select None"), "xmark", selected.isNotEmpty(), Modifier.weight(1f)) { selected.clear() }
                     }
-                    if (selected.isNotEmpty()) {
+                    if (chosen.isNotEmpty()) {
                         HorizontalDivider(thickness = lineWidth(), color = Otx.colors.divider)
                         ChannelPreferences(chosen, state, Modifier.widthIn(max = 600.dp).align(Alignment.CenterHorizontally), isCentered = true) { update(it.forChannels(selected.toList())) }
                     }

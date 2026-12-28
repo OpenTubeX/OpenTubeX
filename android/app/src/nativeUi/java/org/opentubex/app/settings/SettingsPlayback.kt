@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -217,6 +218,8 @@ internal fun QuickSpeedsPage() {
             announce(moved.name.ifEmpty { moved.automaticName }, order.indexOf(id), order.size)
         }
     }
+    // The handles keep the callbacks that they began with, from before the last move.
+    val drop by rememberUpdatedState { id: String -> save(id) }
     val keys = "Settings.Player Settings"
     val highlight = LocalHighlight.current?.takeIf { it.key == "quickPlaybackSpeedBarOptions" }
     if (highlight != null) RevealHighlight()
@@ -259,7 +262,7 @@ internal fun QuickSpeedsPage() {
                                 FtIconButton("trash", t("Delete"), { actions.run { tell("settings.removeQuickSpeed", SpeedId(speed.id)) } }, enabled = speeds.size > 1, tint = Otx.colors.destructive)
                             } }
                             Row(Modifier.heightIn(min = 45.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                                Box(Modifier.size(40.dp).draggableHandle(onDragStopped = { save(speed.id) }), Alignment.Center) { FtIcon("bars", t("$keys.Reorder Playback Speed"), Modifier.size(19.2.dp), Otx.colors.textTertiary) }
+                                Box(Modifier.size(40.dp).draggableHandle(onDragStopped = { drop(speed.id) }), Alignment.Center) { FtIcon("bars", t("$keys.Reorder Playback Speed"), Modifier.size(19.2.dp), Otx.colors.textTertiary) }
                                 SpeedName(speed, Modifier.weight(1f))
                                 if (!isNarrow) {
                                     value(Modifier.width(160.dp))

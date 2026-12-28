@@ -28,8 +28,10 @@ class ThumbnailUrlsTest {
         assertEquals("$base/sddefault.webp?a=b", ThumbnailUrls.smaller("$base/maxresdefault.webp?a=b"))
         assertEquals("$base/oar2.jpg", ThumbnailUrls.smaller("$base/oardefault.jpg"))
         assertNull(ThumbnailUrls.smaller("$base/mqdefault.jpg"))
-        ThumbnailUrls.rememberMissing("$base/maxresdefault.jpg", "$base/sddefault.jpg")
-        assertEquals("$base/sddefault.jpg", ThumbnailUrls.preferred("$base/maxresdefault.jpg", dataSaver = false, width = 1080))
+        // It is remembered for all tests, so none of the others may ask for this video.
+        val other = "https://i.ytimg.com/vi/lmnopqrstuv"
+        ThumbnailUrls.rememberMissing("$other/maxresdefault.jpg", "$other/sddefault.jpg")
+        assertEquals("$other/sddefault.jpg", ThumbnailUrls.preferred("$other/maxresdefault.jpg", dataSaver = false, width = 1080))
     }
 
     @Test

@@ -151,9 +151,14 @@ internal fun showDownloadLog(id: Long, onClosed: () -> Unit) = showSheet(t("Down
 /** Downloads from an address, or takes in a recording that another tool saved. */
 internal fun showAddDownload() = showSheet(t("Downloads.Add Download"), prompt = PromptPlace(480.dp, shrinksTitle = false)) { close ->
     var url by rememberSaveable { mutableStateOf("") }
-    val isValid by produceState(false, url) { value = url.isNotBlank() && ask<UrlToCheck, Boolean>("downloads.checkUrl", UrlToCheck(url)) == true }
+    // Stays that of the text before while the next one is checked.
+    val validUrl by produceState<String?>(null, url) {
+        val typed = url
+        value = typed.takeIf { it.isNotBlank() && ask<UrlToCheck, Boolean>("downloads.checkUrl", UrlToCheck(it)) == true }
+    }
+    val isValid = validUrl == url
     fun next() {
-        if (!isValid) return
+        if (validUrl != url) return
         close()
         EffectSheets.show("download", buildJsonObject { put("externalUrl", url.trim()); put("title", url.trim()) })
     }

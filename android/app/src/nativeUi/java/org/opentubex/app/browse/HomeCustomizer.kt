@@ -27,13 +27,14 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.Serializable
+import org.opentubex.app.core.Core
 import org.opentubex.app.core.t
 import org.opentubex.app.design.FtIcon
 import org.opentubex.app.design.FtIconButton
 import org.opentubex.app.design.FtSwitch
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.lineWidth
-import org.opentubex.app.items.act
+import org.opentubex.app.items.Effects
 import org.opentubex.app.model.HomeSectionOption
 import org.opentubex.app.settings.rememberMoveAnnouncer
 import sh.calvin.reorderable.ReorderableColumn
@@ -53,7 +54,10 @@ internal fun HomeCustomizer(sections: List<HomeSectionOption>, page: String, act
         val moved = order[from]
         order = order.toMutableList().apply { add(to, removeAt(from)) }
         announce(moved.label, to, order.size)
-        act("home.moveSection", SectionMove(page, moved.id, order.map(HomeSectionOption::id)))
+        Core.launch("home.moveSection", SectionMove(page, moved.id, order.map(HomeSectionOption::id))) { error ->
+            order = sections
+            Effects.report(error)
+        }
     }
     ReorderableColumn(order, ::move, Modifier.widthIn(max = 720.dp), Arrangement.spacedBy(2.dp)) { index, section, isDragging ->
         key(section.id) {

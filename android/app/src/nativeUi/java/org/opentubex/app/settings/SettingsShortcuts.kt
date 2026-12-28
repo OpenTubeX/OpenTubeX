@@ -29,6 +29,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -249,7 +250,25 @@ private fun Recorder(binding: ShortcutBinding, onKeepsFocus: () -> Unit, onCance
         if (hadFocus) onKeepsFocus()
         answer()
     }
-    fun finish() = end { onDone(steps.map { it.shortcut }) }
+    // The core tells the names of the keys, which a recording that ends still waits for.
+    var unnamed by remember { mutableIntStateOf(0) }
+    var isEnding by remember { mutableStateOf(false) }
+    fun finish() {
+        isEnding = true
+        if (unnamed == 0) if (steps.isEmpty()) end(onCancel) else end { onDone(steps.map { it.shortcut }) }
+    }
+    fun add(pressed: PressedKey) {
+        if (isEnding || steps.size + unnamed >= if (isSequence) SEQUENCE_STEPS else 1) return
+        fun settle() {
+            unnamed--
+            if (isEnding) finish()
+        }
+        unnamed++
+        actions.run(::settle) {
+            Core.call<PressedKey, NamedKey?>("settings.shortcutOfKey", pressed)?.let(steps::add)
+            settle()
+        }
+    }
     DisposableEffect(Unit) {
         Shortcuts.isRecording = true
         onDispose { Shortcuts.isRecording = false }
@@ -266,17 +285,15 @@ private fun Recorder(binding: ShortcutBinding, onKeepsFocus: () -> Unit, onCance
                 // Leaving after the first key of a sequence keeps that key alone.
                 val leaves = hadFocus && !state.isFocused
                 hadFocus = state.isFocused
-                if (leaves) if (steps.isEmpty()) end(onCancel) else finish()
+                if (leaves) finish()
             }
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent true
                 when {
                     event.key == Key.Escape || event.key == Key.Back -> end(onCancel)
                     event.key == Key.Backspace || event.key == Key.Delete -> end { onDone(emptyList()) }
-                    event.key == Key.Enter && steps.isNotEmpty() -> finish()
-                    event.nativeKeyEvent.repeatCount == 0 -> event.toPressedKey()?.let { pressed ->
-                        actions.run { Core.call<PressedKey, NamedKey?>("settings.shortcutOfKey", pressed)?.let(steps::add) }
-                    }
+                    event.key == Key.Enter && steps.size + unnamed > 0 -> finish()
+                    event.nativeKeyEvent.repeatCount == 0 -> event.toPressedKey()?.let(::add)
                 }
                 true
             }

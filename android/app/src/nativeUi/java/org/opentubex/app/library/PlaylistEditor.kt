@@ -60,6 +60,7 @@ import org.opentubex.app.design.FtTextField
 import org.opentubex.app.design.LoaderSize
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.Tone
+import org.opentubex.app.design.inert
 import org.opentubex.app.items.cards.ItemImage
 import org.opentubex.app.model.PageInput
 import org.opentubex.app.model.PlaylistEdit
@@ -101,7 +102,8 @@ internal class PlaylistEditor(val page: String, private val saved: PlaylistEdit)
     val defaultThumbnail get() = saved.defaultThumbnail
     var edit by mutableStateOf(saved)
     var icon by mutableStateOf(BookmarkIcon.of(saved.quickBookmarkIcon))
-    var isLoadingPicture by mutableStateOf(false)
+    var isLoadingThumbnail by mutableStateOf(false)
+    var isLoadingIcon by mutableStateOf(false)
     var isSaving by mutableStateOf(false)
 
     // Another device can change the playlist meanwhile, so only what was changed here is saved.
@@ -132,7 +134,7 @@ internal fun openPlaylistEditor(corePage: String) = Core.scope.launch { ask<Page
 internal fun PlaylistForm(editor: PlaylistEditor) {
     var edit by editor::edit
     val errors by produceState(PlaylistEditErrors(), edit.name, edit.description) { value = ask("playlist.checkEdit", CheckInput(editor.page, edit.name, edit.description)) ?: value }
-    val isValid = edit.name.isNotBlank() && errors.name == null && errors.description == null && !editor.isLoadingPicture
+    val isValid = edit.name.isNotBlank() && errors.name == null && errors.description == null && !editor.isLoadingThumbnail && !editor.isLoadingIcon
     val close = { PlaylistEditor.open = null }
     fun save() {
         if (!isValid || editor.isSaving) return
@@ -178,9 +180,10 @@ internal fun PlaylistForm(editor: PlaylistEditor) {
             }
         }
     } }
-    val thumbnail = @Composable { ThumbnailPicker(edit.customThumbnail, editor.defaultThumbnail, editor.isLoadingPicture, { editor.isLoadingPicture = it }) { edit = edit.copy(customThumbnail = it) } }
-    val bookmark = @Composable { BookmarkIconPicker(editor.icon) { editor.icon = it } }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val thumbnail = @Composable { ThumbnailPicker(edit.customThumbnail, editor.defaultThumbnail, editor.isLoadingThumbnail, { editor.isLoadingThumbnail = it }) { edit = edit.copy(customThumbnail = it) } }
+    val bookmark = @Composable { BookmarkIconPicker(editor.icon, editor.isLoadingIcon, { editor.isLoadingIcon = it }) { editor.icon = it } }
+    // Later changes would be lost once it is saved, as the form closes then.
+    BoxWithConstraints(Modifier.fillMaxWidth().then(if (editor.isSaving) Modifier.inert() else Modifier)) {
         // The pickers stay side by side below the fields, or beside them.
         when {
             maxWidth >= 1000.dp -> Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
@@ -230,13 +233,8 @@ private fun ThumbnailPicker(custom: String?, default: String?, isLoading: Boolea
     }
     FtButtonGroup {
         FtButton(t("User Playlists.Choose Image"), {
-            pickPicture(scope, context) { picture ->
-                onLoading(true)
-                val thumbnail = try {
-                    picture?.asPlaylistThumbnail()
-                } finally {
-                    onLoading(false)
-                }
+            pickPicture(scope, context, onLoading) { picture ->
+                val thumbnail = picture?.asPlaylistThumbnail()
                 if (thumbnail == null) reportUnreadablePicture() else onChange(thumbnail)
             }
         }, icon = "file-image", enabled = !isLoading)
@@ -246,7 +244,7 @@ private fun ThumbnailPicker(custom: String?, default: String?, isLoading: Boolea
 
 /** What the quick bookmark button shows while it saves to this playlist. The options bring the gaps between them. */
 @Composable
-private fun BookmarkIconPicker(icon: BookmarkIcon, onChange: (BookmarkIcon) -> Unit) = Picker(t("User Playlists.Quick Bookmark Icon"), gap = 0.dp) {
+private fun BookmarkIconPicker(icon: BookmarkIcon, isLoading: Boolean, onLoading: (Boolean) -> Unit, onChange: (BookmarkIcon) -> Unit) = Picker(t("User Playlists.Quick Bookmark Icon"), gap = 0.dp) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var cropped by remember { mutableStateOf<Bitmap?>(null) }
@@ -262,7 +260,7 @@ private fun BookmarkIconPicker(icon: BookmarkIcon, onChange: (BookmarkIcon) -> U
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             EmojiParts(icon.value.takeIf { icon.type == "emoji" }, t("User Playlists.Custom Emoji"), { onChange(if (it == null) BookmarkIcon.Default else BookmarkIcon("emoji", it)) })
         }
-        FtButton(t("User Playlists.Choose Image"), { pickPicture(scope, context) { if (it == null) reportUnreadablePicture() else cropped = it } }, Modifier.padding(5.dp), icon = "file-image")
+        FtButton(t("User Playlists.Choose Image"), { pickPicture(scope, context, onLoading) { if (it == null) reportUnreadablePicture() else cropped = it } }, Modifier.padding(5.dp), icon = "file-image", enabled = !isLoading)
         if (icon.type != BookmarkIcon.GLYPH) FtButton(t("User Playlists.Use Bookmark Icon"), { onChange(BookmarkIcon.Default) }, Modifier.padding(5.dp), icon = "arrow-rotate-left")
     }
     cropped?.let { picture -> CropDialog(picture, isRound = false, { cropped = null }) { onChange(BookmarkIcon("image", it)) } }

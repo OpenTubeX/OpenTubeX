@@ -164,7 +164,7 @@ private fun ColumnScope.Editor(kind: String, group: GroupEditor, close: () -> Un
     val nameField = @Composable { modifier: Modifier ->
         FtTextField(
             name, { name = it }, t("Subscription Groups.Group Name"), modifier.outlineBounds(),
-            placeholder = t("Form Inputs.Example", "example" to t("Tab Organizer.Icon Labels.Music")), maxLength = 255, onSubmit = ::save, focusRequester = focus,
+            placeholder = t("Form Inputs.Example", "example" to t("Tab Organizer.Icon Labels.Music")), maxLength = 255, readOnly = isSaving, onSubmit = ::save, focusRequester = focus,
         )
     }
     val searchField = @Composable { modifier: Modifier ->
@@ -298,13 +298,13 @@ private fun IconPicker(group: GroupEditor, icon: String?, onPick: (String?) -> U
     }
 }
 
-/** The last character that was typed, as an emoji can take several code points. Letters and digits are none. */
+/** The last character that was typed, as an emoji can take several code points. Letters and digits are none, except on a keycap. */
 internal fun lastEmoji(text: String): String? {
     if (text.isBlank()) return null
     val characters = BreakIterator.getCharacterInstance().apply { setText(text) }
     val end = characters.last()
     val last = text.substring(characters.previous(), end)
-    return last.takeIf { it.codePoints().noneMatch { point -> Character.isLetterOrDigit(point) && point < 0x2000 } }
+    return last.takeIf { '\u20E3' in it || it.codePoints().noneMatch { point -> Character.isLetterOrDigit(point) && point < 0x2000 } }
 }
 
 @Composable

@@ -102,13 +102,25 @@ private const val MAX_THUMBNAIL_LENGTH = 2_000_000
 /** Larger pictures only take memory, as nothing here shows more than this. */
 private const val MAX_DECODED_SIZE = 2048
 
-/** Lets the user pick a picture with the system's picker. [onPicked] gets it once it is read, or null when that failed. */
-internal fun pickPicture(scope: CoroutineScope, context: Context, onPicked: suspend (Bitmap?) -> Unit) {
+/**
+ * Lets the user pick a picture with the system's picker.
+ *
+ * @param onLoading tells whether a picked one is still being read or handled
+ * @param onPicked gets it once it is read, or null when that failed
+ */
+internal fun pickPicture(scope: CoroutineScope, context: Context, onLoading: (Boolean) -> Unit, onPicked: suspend (Bitmap?) -> Unit) {
     val activity = CoreHostActivity.shown ?: return
     val contract = ActivityResultContracts.OpenDocument()
     activity.startForResult(contract.createIntent(context, arrayOf("image/*"))) { code, data ->
         val uri = (if (code == Activity.RESULT_OK) contract.parseResult(code, data) else null) ?: return@startForResult
-        scope.launch { onPicked(readPicture(context, uri)) }
+        scope.launch {
+            onLoading(true)
+            try {
+                onPicked(readPicture(context, uri))
+            } finally {
+                onLoading(false)
+            }
+        }
     }
 }
 
@@ -134,7 +146,10 @@ private suspend fun readPicture(context: Context, uri: Uri): Bitmap? = withConte
         } else {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            val options = BitmapFactory.Options().apply { inSampleSize = maxOf(1, maxOf(bounds.outWidth, bounds.outHeight) / MAX_DECODED_SIZE) }
+            // Only powers of two count, and others are rounded down to one.
+            var sample = 1
+            while (maxOf(bounds.outWidth, bounds.outHeight) > MAX_DECODED_SIZE * sample) sample *= 2
+            val options = BitmapFactory.Options().apply { inSampleSize = sample }
             context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
         }
     } catch (error: IOException) {

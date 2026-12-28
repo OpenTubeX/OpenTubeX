@@ -113,10 +113,13 @@ internal fun StoredPasswordRow(row: SettingsRow) {
 private fun StoredPasswordField(row: SettingsRow, id: String, owner: String, onSave: suspend (String) -> Unit) {
     val actions = LocalSettingsScope.current.actions
     var saved by remember(owner) { mutableStateOf<String?>(null) }
+    // What the core has. While it saves another one, [saved] is that one already.
+    val confirmed = remember(owner) { object { var password: String? = null } }
     var typed by remember(owner) { mutableStateOf<String?>(null) }
     LaunchedEffect(owner) {
         try {
-            saved = Core.call<PasswordId, String>("settings.readPassword", PasswordId(id))
+            confirmed.password = untilAnswered { Core.call<PasswordId, String>("settings.readPassword", PasswordId(id)) }
+            saved = confirmed.password
         } catch (error: CoreException) {
             // An empty field can still take a new one.
         }
@@ -128,11 +131,15 @@ private fun StoredPasswordField(row: SettingsRow, id: String, owner: String, onS
         val password = pending.password ?: return
         pending.password = null
         saved = password
-        actions.run { onSave(password) }
+        // One that was not saved is pending again.
+        actions.run({ if (saved == password) saved = confirmed.password }) {
+            onSave(password)
+            confirmed.password = password
+        }
     }
     DisposableEffect(owner) { onDispose { save() } }
     val interactions = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    LaunchedEffect(interactions) { interactions.interactions.collect { if (it is androidx.compose.foundation.interaction.FocusInteraction.Unfocus) save() } }
+    LaunchedEffect(interactions, owner) { interactions.interactions.collect { if (it is androidx.compose.foundation.interaction.FocusInteraction.Unfocus) save() } }
     // The link that follows the password of an instance brings its own room.
     val room = if (row.id == "invidiousInstancePassword") Modifier.padding(top = (10.dp - 8.dp * Otx.density).coerceAtLeast(0.dp)) else Modifier.fieldRoom(row.id in FOLLOWING_FIELDS)
     CenteredField(room, inset = row.fieldInset()) {

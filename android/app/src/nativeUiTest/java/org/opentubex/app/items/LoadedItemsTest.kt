@@ -65,5 +65,8 @@ class LoadedItemsTest {
         val loaded = LoadedItems.EMPTY.with(0, items(0..99), 100, keep = 0..0).with(0, items(0..4), 5, keep = 0..0)
         assertEquals(5, loaded.count)
         assertNull(loaded[5])
+        // Also when the parts before them are not here.
+        val end = LoadedItems.EMPTY.with(1, items(100..199), 150, keep = 1..1)
+        assertEquals((100..149).map { "v$it" }, end.items.map(ListItem::key))
     }
 }

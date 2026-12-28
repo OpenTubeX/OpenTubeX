@@ -102,11 +102,13 @@ private class Discovery(private val scope: CoroutineScope) {
     var hasMore by mutableStateOf(false)
         private set
     private var page = 0
+    private var restarts = true
     private var work: Job? = null
 
     fun load(restart: Boolean) {
         if (isLoading && !restart) return
         work?.cancel()
+        restarts = restart
         isLoading = true
         failed = false
         work = scope.launch {
@@ -123,6 +125,9 @@ private class Discovery(private val scope: CoroutineScope) {
             isLoading = false
         }
     }
+
+    /** Repeats the load that failed. */
+    fun retry() = load(restarts)
 }
 
 /** Themes that others shared in the project's discussions. They load when this page opens. */
@@ -153,7 +158,7 @@ internal fun ThemeDiscoveryPage() {
             if (discovery.failed) {
                 full("error") {
                     FtStatusMessage(t("Theme Discovery.Load Error"), isError = true, compact = themes.isNotEmpty()) {
-                        RetryButton { discovery.load(restart = themes.isEmpty()) }
+                        RetryButton { discovery.retry() }
                     }
                 }
             }

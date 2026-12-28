@@ -198,7 +198,7 @@ internal fun SwipeBox(find: suspend (direction: String) -> SwipeAction?, run: (S
                 var moved = down.position - down.position
                 var found: CompletableDeferred<SwipeAction?>? = null
                 val threshold = (size.width * 0.25f).coerceIn(48.dp.toPx(), 96.dp.toPx())
-                val limit = size.width * 0.55f
+                val limit = maxOf(size.width * 0.55f, threshold)
                 while (true) {
                     val event = awaitEventOf(down.id)
                     val change = event?.changes?.firstOrNull { it.id == down.id }

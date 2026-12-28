@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -44,6 +45,7 @@ import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.t
 import org.opentubex.app.design.*
+import org.opentubex.app.items.RetryButton
 import org.opentubex.app.library.OptionSection
 
 private const val PAGE = 24
@@ -62,7 +64,7 @@ private class TemplateChoice(val value: String, val label: String)
 private class SourceInput(val source: String)
 
 @Serializable
-private data class NameTemplate(val template: String)
+private class NameTemplate(val template: String)
 
 @Serializable
 private class SaveTemplateInput(val name: String, val previousName: String, val options: JsonObject)
@@ -92,15 +94,27 @@ internal fun DownloadTemplatesPage() {
         editedName = if (from.startsWith("custom:")) from.removePrefix("custom:") else ""
         name = editedName
     }
-    LaunchedEffect(Unit) {
+    var error by remember { mutableStateOf<String?>(null) }
+    var attempt by remember { mutableIntStateOf(0) }
+    LaunchedEffect(attempt) {
+        error = null
         try {
-            load(source)
-        } catch (error: CoreException) {
-            // The page stays empty until the core is back.
+            untilAnswered { load(source) }
+        } catch (failure: CoreException) {
+            error = failure.message.orEmpty()
         }
     }
+    error?.let { message -> return FtStatusMessage(message, isError = true) { RetryButton { attempt++ } } }
     val current = options ?: return
-    val isSafe = rememberCall<NameTemplate, Boolean>("settings.isSafeFileNameTemplate", NameTemplate(current["filenameTemplate"]?.text.orEmpty())).value != false
+    val fileName = current["filenameTemplate"]?.text.orEmpty()
+    // The last answer stays until the next one, so that the error does not flicker while the user types.
+    val isSafe by produceState(true, fileName) {
+        value = try {
+            Core.call<NameTemplate, Boolean>("settings.isSafeFileNameTemplate", NameTemplate(fileName))
+        } catch (failure: CoreException) {
+            true
+        }
+    }
     fun set(key: String, value: JsonElement) { options = JsonObject(current + (key to value)) }
     val keys = "Settings.Download Settings"
     Column(Modifier.fillMaxSize().imePadding()) {

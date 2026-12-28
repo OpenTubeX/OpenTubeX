@@ -33,7 +33,7 @@ private const val RETURN_INTERVAL_MS = 100L
  * @param last the card that has the focus, for the next time the page shows
  */
 internal class FocusHandover(private val last: MutableState<String?>) {
-    private class Place(val list: ItemList, val index: Int, val key: String)
+    private class Place(val list: ItemList, var index: Int, val key: String)
 
     private var focused: Place? by mutableStateOf(null)
     /** The card that had the focus before something opened above the page, such as its menu, which can remove it. */
@@ -50,7 +50,11 @@ internal class FocusHandover(private val last: MutableState<String?>) {
 
     /** Runs as long as the list shows. */
     suspend fun watch(list: ItemList) {
-        snapshotFlow { (focused ?: covered)?.takeIf { it.list === list && list.indexOf(it.key) < 0 } }.filterNotNull().collect { left ->
+        snapshotFlow { (focused ?: covered)?.takeIf { it.list === list }?.let { it to list.indexOf(it.key) } }.filterNotNull().collect { (left, index) ->
+            if (index >= 0) {
+                left.index = index
+                return@collect
+            }
             val isCovered = focused == null
             focused = null
             covered = null

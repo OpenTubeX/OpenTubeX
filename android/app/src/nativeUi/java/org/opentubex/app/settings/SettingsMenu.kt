@@ -136,7 +136,7 @@ internal fun SettingsMenu(tree: SettingsTree, active: String?, modifier: Modifie
 internal fun TabList(category: SettingsTree.Category, tabs: List<SettingsTree.Tab>) {
     val place = LocalSettingsScope.current.place
     val padding = 12.dp * Otx.density
-    LazyColumn(Modifier, rememberScroll(SettingsPath(category.id)), PaddingValues(padding), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    LazyColumn(Modifier, rememberScroll(SettingsPath(category.id)), PaddingValues(padding, padding, padding, padding + LocalPageInsets.current.calculateBottomPadding()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         tabs.forEachIndexed { index, tab ->
             item(tab.id, "tile") {
                 SettingsTile(tab.icon ?: category.icon, category.hue, index == 0, index == tabs.lastIndex, { place.openTab(tab.id) }) {

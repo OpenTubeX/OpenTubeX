@@ -3,6 +3,7 @@ package org.opentubex.app.settings
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import androidx.core.util.AtomicFile
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineStart
@@ -33,7 +34,7 @@ internal class BackupImport(private val context: Context) {
 
     // Capacitor's local server, through which the core reads it, serves no other private folder.
     private val copy = File(context.filesDir, "backup-import.zip")
-    private val plan = File(context.noBackupFilesDir, "backup-import.json")
+    private val plan = AtomicFile(File(context.noBackupFilesDir, "backup-import.json"))
 
     /** Imports the [sections] of the backup that the core has open from [file]. Returns whether that worked, else the core told why. */
     suspend fun start(file: PickedFile, sections: Set<String>): Boolean {
@@ -101,14 +102,23 @@ internal class BackupImport(private val context: Context) {
     }
 
     private fun read(): Plan? = try {
-        if (plan.exists()) Core.json.decodeFromString<Plan>(plan.readText()) else null
+        if (plan.baseFile.exists()) Core.json.decodeFromString<Plan>(plan.readFully().decodeToString()) else null
     } catch (error: SerializationException) {
         Log.w("OpenTubeXSettings", "The interrupted import is unreadable", error)
         delete()
         null
     }
 
-    private fun save(value: Plan) = plan.writeText(Core.json.encodeToString(Plan.serializer(), value))
+    private fun save(value: Plan) {
+        val stream = plan.startWrite()
+        try {
+            stream.write(Core.json.encodeToString(Plan.serializer(), value).encodeToByteArray())
+            plan.finishWrite(stream)
+        } catch (error: IOException) {
+            plan.failWrite(stream)
+            throw error
+        }
+    }
 
     private suspend fun clear() = withContext(Dispatchers.IO) { delete() }
 

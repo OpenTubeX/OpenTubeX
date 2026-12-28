@@ -102,7 +102,11 @@ fun HomePage(page: PageState) {
     var isCustomizing by rememberSaveable { mutableStateOf(false) }
     val actions = remember(page) { HomeActions(id, page.navigator) }
     val tab = state?.tab ?: OVERVIEW
-    val sections = state?.sections.orEmpty().map { it to rememberItemList(it.recommendations?.list ?: it.youTube?.list ?: it.list) }
+    val sections = state?.sections.orEmpty().map { section ->
+        val list = rememberItemList(section.recommendations?.list ?: section.youTube?.list ?: section.list)
+        list?.loadsAtEnd = section.loadsMore && section.recommendations?.paused != true && section.youTube?.message == null
+        section to list
+    }
     val scroll = rememberItemScroll(tab)
     val hasCards = showsSectionCards()
     HeaderCards(scroll) { top ->

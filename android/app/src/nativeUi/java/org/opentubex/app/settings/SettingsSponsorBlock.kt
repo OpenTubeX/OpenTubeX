@@ -16,7 +16,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -56,8 +58,9 @@ private class ColorPalette(val name: String, val label: String, val colors: List
 @Serializable
 private class PaletteColor(val name: String, val label: String, val color: String, val onColor: String)
 
-/** The page's items share the palette whose colors they offer. */
+/** The page's items share the palette whose colors they offer, until the page closes. */
 private var shownPalette by mutableStateOf<String?>(null)
+private var paletteReaders = 0
 
 @Composable
 private fun rememberPalettes() = rememberCall<NoInput, List<ColorPalette>>("settings.colorPalettes", NoInput)
@@ -69,10 +72,23 @@ private fun commonPalette(palettes: List<ColorPalette>): String {
     return palettes.maxByOrNull { palette -> used.count { color -> palette.colors.any { it.name == color } } }?.name.orEmpty()
 }
 
+/** Chosen once, as the offered colors would change below the user's finger with the settings. */
+@Composable
+private fun rememberShownPalette(palettes: List<ColorPalette>): String {
+    val common = remember(palettes) { commonPalette(palettes) }
+    LaunchedEffect(common) { if (shownPalette == null && palettes.isNotEmpty()) shownPalette = common }
+    // The colors can be others by the time the page opens again.
+    DisposableEffect(Unit) {
+        paletteReaders++
+        onDispose { if (--paletteReaders == 0) shownPalette = null }
+    }
+    return shownPalette ?: common
+}
+
 @Composable
 internal fun ColorPaletteRow(row: SettingsRow) {
     val palettes = rememberPalettes().value ?: return
-    val selected = shownPalette ?: remember(palettes) { commonPalette(palettes) }
+    val selected = rememberShownPalette(palettes)
     RowFrame(row, marks = null, control = {
         FtSelect(row.label(), palettes.map { SelectOption(it.name, it.label) }, selected, { shownPalette = it }, it, showsLabel = false)
     })
@@ -85,7 +101,8 @@ internal fun SegmentCategoryRow(row: SettingsRow) {
     val palettes = rememberPalettes().value.orEmpty()
     val value = rememberValue(row.settingId).value as? JsonObject ?: return
     val defaults = SettingsPages.defaults[row.settingId] as? JsonObject
-    val palette = palettes.find { it.name == (shownPalette ?: commonPalette(palettes)) }
+    val shownName = rememberShownPalette(palettes)
+    val palette = palettes.find { it.name == shownName }
     val color = value["color"]?.text.orEmpty()
     // Highlights are single moments, which can't be skipped by themselves.
     val offered = row.options.mapTo(HashSet()) { it.value.text }

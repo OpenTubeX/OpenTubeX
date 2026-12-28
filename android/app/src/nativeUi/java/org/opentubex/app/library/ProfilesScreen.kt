@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -70,6 +71,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import org.opentubex.app.browse.fullBleed
+import org.opentubex.app.core.Core
+import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.t
 import org.opentubex.app.design.FtButton
 import org.opentubex.app.design.FtButtonGroup
@@ -91,6 +94,7 @@ import org.opentubex.app.design.tabKeys
 import org.opentubex.app.design.userText
 import org.opentubex.app.items.ActiveTabNavigator
 import org.opentubex.app.items.Effects
+import org.opentubex.app.items.ErrorMessage
 import org.opentubex.app.items.ItemGrid
 import org.opentubex.app.items.ItemGridScope
 import org.opentubex.app.items.ItemList
@@ -141,11 +145,18 @@ internal fun ProfilesScreen() {
     // Another device or the button below can delete the opened one.
     if (profiles != null && opened != null && opened != NEW && profiles.profiles.none { it.id == opened }) opened = null
     BackHandler(enabled = opened != null) { opened = null }
+    var attempt by remember { mutableIntStateOf(0) }
+    var loadError by remember { mutableStateOf<String?>(null) }
     // The draft stays when the editor is not in view, such as while the channels are.
-    val draft by produceState<ProfileDraft?>(null, opened) {
+    val draft by produceState<ProfileDraft?>(null, opened, attempt) {
         value = null
+        loadError = null
         val id = opened ?: return@produceState
-        value = ask<EditProfile, ProfileEditor>("profiles.edit", EditProfile(id.takeIf { it != NEW }))?.let(::ProfileDraft)
+        try {
+            value = ProfileDraft(Core.call<EditProfile, ProfileEditor>("profiles.edit", EditProfile(id.takeIf { it != NEW })))
+        } catch (error: CoreException) {
+            if (error.isRestart) attempt++ else loadError = error.message.orEmpty()
+        }
     }
     val insets = LocalPageInsets.current
     val listsChannels = tab == "subscriptions" && opened != null && opened != NEW
@@ -171,6 +182,7 @@ internal fun ProfilesScreen() {
         Column(Modifier.widthIn(max = 1000.dp)) {
             manager()
             if (opened != null) draft?.let { ProfileEditorCard(it, Modifier.padding(top = 15.dp), onDone = { if (opened == NEW) opened = null }) { opened = null } }
+                ?: loadError?.let { ErrorMessage(it, { attempt++ }, Modifier.padding(top = 15.dp)) }
                 ?: Box(Modifier.fillMaxWidth().padding(40.dp), Alignment.Center) { FtLoader() }
         }
     }

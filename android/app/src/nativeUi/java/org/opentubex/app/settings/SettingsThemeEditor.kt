@@ -136,11 +136,13 @@ internal fun ThemeEditorPage(id: String?) {
     LaunchedEffect(options) {
         if (options == null || theme != null) return@LaunchedEffect
         try {
-            val draft = Core.call<DraftInput, ThemeDraft>("settings.themeDraft", DraftInput(id, systemDark))
-            val edited = EditedTheme(draft.theme)
-            if (draft.needsColors) copyBase(edited, options)
-            if (draft.saved) saved = edited.toJson()
-            theme = edited
+            theme = untilAnswered {
+                val draft = Core.call<DraftInput, ThemeDraft>("settings.themeDraft", DraftInput(id, systemDark))
+                val edited = EditedTheme(draft.theme)
+                if (draft.needsColors) copyBase(edited, options)
+                if (draft.saved) saved = edited.toJson()
+                edited
+            }
         } catch (error: CoreException) {
             failed = true
         }
@@ -159,7 +161,13 @@ internal fun ThemeEditorPage(id: String?) {
             delay(32)
         }
     }
-    DisposableEffect(Unit) { onDispose { Themes.preview(null) } }
+    val session = remember { object { var isOpen = true } }
+    DisposableEffect(Unit) {
+        onDispose {
+            session.isOpen = false
+            Themes.preview(null)
+        }
+    }
 
     var source by remember { mutableStateOf<Map<String, String>?>(null) }
     LaunchedEffect(edited.basedOn, edited.mainColor, edited.secondaryColor) {
@@ -173,8 +181,8 @@ internal fun ThemeEditorPage(id: String?) {
     val usesSourceColors = source?.let { colors -> options.colors.all { !it.editable || edited.colors[it.key] == colors[it.key] } && edited.blurs.values.all { it == 0 } } == true
     val hasChanges = saved == null || edited.toJson() != saved
     fun leave() {
-        // Only this page may close, and not one that was opened meanwhile.
-        if (scope.place.path.subpages.lastOrNull()?.id == "custom-theme") scope.place.back()
+        // Only this page may close, and not one that was opened meanwhile, also not for the same theme.
+        if (session.isOpen && scope.place.path.subpages.lastOrNull() == OpenSubpage("custom-theme", id)) scope.place.back()
     }
 
     BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {

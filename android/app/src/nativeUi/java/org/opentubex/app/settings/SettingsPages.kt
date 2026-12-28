@@ -159,7 +159,11 @@ internal object SliceCache {
     }
 }
 
-/** A slice of the core while its reader is on screen. It is null until the first value. */
+/**
+ * A slice of the core while its reader is on screen. It is null until the first value. The value of the last
+ * [input] stays until that of the next arrives, so that a list keeps its place during a search or while it
+ * loads more. A reader that shows something else with another input needs a `key` for it.
+ */
 @Composable
 internal inline fun <reified Input, reified Value : Any> rememberSlice(name: String, input: Input): State<Value?> {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -207,12 +211,11 @@ internal class SettingsActions(private val showError: (String) -> Unit) {
 
     /** Saves the value of a row, which shows at once. */
     fun change(row: SettingsRow, value: JsonElement) {
-        val setting = row.settingId
-        val shows = setting != null && !row.coreOptions && row.jsonKey == null && row.settingIds.isEmpty()
-        val previous = setting?.let { Settings.values[it] }
-        if (shows) Settings.values[setting!!] = value
-        run({ if (shows && previous != null && Settings.values[setting!!] == value) Settings.values[setting] = previous }) {
-            Core.call<ChangeInput, JsonElement>("settings.change", ChangeInput(row.id, setting, value))
+        val shown = row.settingId?.takeIf { !row.coreOptions && row.jsonKey == null && row.settingIds.isEmpty() }
+        if (shown != null) Settings.show(shown, value)
+        run({ if (shown != null) Settings.finish(shown, value, isSaved = false) }) {
+            Core.call<ChangeInput, JsonElement>("settings.change", ChangeInput(row.id, row.settingId, value))
+            if (shown != null) Settings.finish(shown, value, isSaved = true)
         }
     }
 

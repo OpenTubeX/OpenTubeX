@@ -1,6 +1,5 @@
 package org.opentubex.app.settings
 
-import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,9 +25,8 @@ import org.opentubex.app.shell.LocalOverlays
 internal fun EmbeddedSettings(place: SettingsPlace, host: SettingsHost, content: @Composable () -> Unit) {
     val overlays = LocalOverlays.current
     val context = LocalContext.current
-    val results = LocalActivityResultRegistryOwner.current!!.activityResultRegistry
-    val scope = remember(place, host, overlays, results) {
-        SettingsScope(place, host, overlays, SettingsActions { overlays.toast(it, "circle-exclamation") }, SettingsFiles(context, results))
+    val scope = remember(place, host, overlays) {
+        SettingsScope(place, host, overlays, SettingsActions { overlays.toast(it, "circle-exclamation") }, SettingsFiles(context))
     }
     LaunchedEffect(Unit) { SettingsTree.load(context) }
     CompositionLocalProvider(LocalSettingsScope provides scope) {

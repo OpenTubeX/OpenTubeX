@@ -1,5 +1,6 @@
 package org.opentubex.app.settings
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -7,19 +8,21 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import java.io.IOException
 import java.io.OutputStream
 import java.util.Base64
-import java.util.concurrent.atomic.AtomicInteger
-import kotlin.coroutines.resume
+import java.util.UUID
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
+import org.opentubex.app.CoreHostActivity
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.t
@@ -62,22 +65,41 @@ internal suspend fun copyOffer(offer: FileOffer, open: () -> OutputStream?, dele
     }
 }
 
+/** What waits for the result of another activity. Android can replace the app's activity meanwhile, and gives the result to the new one. */
+private class Request<Input, Output>(private val contract: ActivityResultContract<Input, Output>) {
+    // A counter would start over with the process, and get the result that a request of the last one left behind.
+    private val key = "settings-${UUID.randomUUID()}"
+    private var launcher: ActivityResultLauncher<Input>? = null
+    val result = CompletableDeferred<Output>()
+
+    fun register(registry: ActivityResultRegistry): ActivityResultLauncher<Input> {
+        val next = registry.register(key, contract) { result.complete(it) }
+        launcher = next
+        return next
+    }
+
+    fun unregister() {
+        launcher?.unregister()
+    }
+
+    fun cancel() {
+        result.complete(contract.parseResult(Activity.RESULT_CANCELED, null))
+    }
+}
+
 /** The pickers of the system. Main thread only. */
-internal class SettingsFiles(private val context: Context, private val registry: ActivityResultRegistry) {
-    /** Starts another activity and waits for what the user does there. */
-    suspend fun <Input, Output> ask(contract: ActivityResultContract<Input, Output>, input: Input): Output = suspendCancellableCoroutine { waiting ->
-        lateinit var unregister: () -> Unit
-        val launcher = registry.register("settings-${next.getAndIncrement()}", contract) { result ->
-            unregister()
-            if (waiting.isActive) waiting.resume(result)
-        }
-        unregister = launcher::unregister
-        waiting.invokeOnCancellation { launcher.unregister() }
+internal class SettingsFiles(private val context: Context) {
+    /** Starts another activity and waits for what the user does there. Without the app's own activity, that is as if the user left it. */
+    suspend fun <Input, Output> ask(contract: ActivityResultContract<Input, Output>, input: Input): Output {
+        val activity = CoreHostActivity.shown as? ComponentActivity ?: return contract.parseResult(Activity.RESULT_CANCELED, null)
+        val request = Request(contract)
+        requests += request
         try {
-            launcher.launch(input)
-        } catch (error: ActivityNotFoundException) {
-            launcher.unregister()
-            waiting.resumeWith(Result.failure(error))
+            request.register(activity.activityResultRegistry).launch(input)
+            return request.result.await()
+        } finally {
+            requests -= request
+            request.unregister()
         }
     }
 
@@ -130,8 +152,14 @@ internal class SettingsFiles(private val context: Context, private val registry:
         }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/') ?: "file"
     }
 
-    private companion object {
-        val next = AtomicInteger()
+    companion object {
+        private val requests = ArrayList<Request<*, *>>()
+
+        /** Passes the open requests on to an activity that Android created in place of the one that made them. */
+        fun moveRequests(registry: ActivityResultRegistry) = requests.toList().forEach { it.register(registry) }
+
+        /** The activity that made the open requests is gone for good, and their results with it. */
+        fun cancelRequests() = requests.toList().forEach { it.cancel() }
     }
 }
 

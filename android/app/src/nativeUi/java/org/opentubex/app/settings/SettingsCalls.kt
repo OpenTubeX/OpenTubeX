@@ -2,10 +2,8 @@ package org.opentubex.app.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
-import androidx.compose.ui.platform.LocalContext
-import android.provider.Settings.Global
-import androidx.compose.runtime.remember
 import kotlinx.serialization.json.JsonElement
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
@@ -19,19 +17,25 @@ internal suspend fun tell(method: String) {
     Core.callRaw(method)
 }
 
-/** What a method of the core returns for an input, or null while it runs and when it fails. */
-@Composable
-internal inline fun <reified Input, reified Result : Any> rememberCall(method: String, input: Input): State<Result?> = produceState<Result?>(null, method, input) {
-    value = try {
-        Core.call<Input, Result?>(method, input)
-    } catch (error: CoreException) {
-        null
+/** For what only reads: asks the next page of the core when this one ends before it answers. */
+internal suspend fun <Result> untilAnswered(read: suspend () -> Result): Result {
+    while (true) {
+        try {
+            return read()
+        } catch (error: CoreException) {
+            if (!error.isRestart) throw error
+        }
     }
 }
 
-/** Whether the user asked the system for fewer animations. */
+/** What a method of the core returns for an input, or null while it runs and when it fails. It must only read. */
 @Composable
-internal fun rememberSystemReducedMotion(): Boolean {
-    val resolver = LocalContext.current.contentResolver
-    return remember(resolver) { Global.getFloat(resolver, Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+internal inline fun <reified Input, reified Result : Any> rememberCall(method: String, input: Input): State<Result?> = key(method, input) {
+    produceState<Result?>(null) {
+        value = try {
+            untilAnswered { Core.call<Input, Result?>(method, input) }
+        } catch (error: CoreException) {
+            null
+        }
+    }
 }

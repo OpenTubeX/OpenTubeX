@@ -1,7 +1,6 @@
 package org.opentubex.app.settings
 
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.rememberTransition
@@ -97,9 +96,8 @@ fun SettingsScreen(request: SettingsRequest, host: SettingsHost, modifier: Modif
     val place = SettingsPlace.current
     val overlays = LocalOverlays.current
     val context = LocalContext.current
-    val results = LocalActivityResultRegistryOwner.current!!.activityResultRegistry
-    val scope = remember(host, overlays, results) {
-        SettingsScope(place, host, overlays, SettingsActions { overlays.toast(it, "circle-exclamation") }, SettingsFiles(context, results))
+    val scope = remember(host, overlays) {
+        SettingsScope(place, host, overlays, SettingsActions { overlays.toast(it, "circle-exclamation") }, SettingsFiles(context))
     }
     LaunchedEffect(Unit) { SettingsTree.load(context) }
     LaunchedEffect(request) { place.follow(request) }
@@ -173,7 +171,7 @@ private suspend fun SettingsPlace.follow(request: SettingsRequest) {
 @Composable
 internal fun FollowCore() {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val input = StatesInput(Otx.window.isTablet, rememberSystemReducedMotion())
+    val input = StatesInput(Otx.window.isTablet, SystemMotion.isReduced)
     LaunchedEffect(lifecycle, input) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { SettingsPages.follow(input) } }
 }
 

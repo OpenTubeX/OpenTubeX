@@ -4,14 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,7 +43,6 @@ import org.opentubex.app.design.pressSurface
 import org.opentubex.app.design.scrollsWithBar
 import org.opentubex.app.design.userText
 import org.opentubex.app.items.SubscribeButton
-import org.opentubex.app.items.cards.WrapRow
 import org.opentubex.app.items.cards.clickableLink
 import org.opentubex.app.items.pageLink
 import org.opentubex.app.items.rememberItemActions
@@ -86,7 +86,7 @@ internal fun showCollaborators(videoId: String, navigator: Navigator) {
 /** Lists channels that made a video together, which the caller knows already. */
 internal fun showCollaborators(channels: List<Collaborator>, navigator: Navigator) {
     showSheet(null, prompt = PromptPlace(520.dp)) { close ->
-        Text(t("Video.Collaborators"), Modifier.padding(start = promptInset, top = 12.dp, end = promptInset, bottom = 12.dp).semantics { heading() }, style = Otx.type.dialogTitle.copy(fontSize = 22.sp, lineHeight = 28.sp))
+        Text(t("Video.Collaborators"), Modifier.padding(start = promptInset, top = promptInset - 12.dp, end = promptInset, bottom = 12.dp).semantics { heading() }, style = Otx.type.dialogTitle.copy(fontSize = 22.sp, lineHeight = 28.sp))
         val actions = rememberItemActions(navigator, onPick = close)
         CollaboratorList(channels, { channel -> channel.route?.let { actions.openLinkMenu(pageLink(it, channel.name, channel.avatar)) } }) { close(); navigator.open(it) }
     }
@@ -107,24 +107,26 @@ private fun CollaboratorList(channels: List<Collaborator>, onMenu: (Collaborator
     channels.forEachIndexed { index, channel ->
         val top = if (index == 0) outer else inner
         val bottom = if (index == channels.lastIndex) outer else inner
-        WrapRow(
-            16.dp,
+        FlowRow(
             Modifier.fillMaxWidth().background(Otx.colors.cardInset, RoundedCornerShape(top, top, bottom, bottom)).padding(horizontal = 12.dp, vertical = 10.dp),
-            rowGap = 8.dp,
+            Arrangement.spacedBy(16.dp),
+            Arrangement.spacedBy(8.dp),
+            Alignment.CenterVertically,
         ) {
             val interactions = remember { MutableInteractionSource() }
             Row(
-                Modifier.widthIn(min = 180.dp).then(if (channel.route == null) Modifier else Modifier.focusRing(interactions, outset = 4.dp).clickableLink(interactions, { onMenu(channel) }) { onOpen(channel) }),
+                if (channel.route == null) Modifier else Modifier.focusRing(interactions, outset = 4.dp).clickableLink(interactions, { onMenu(channel) }) { onOpen(channel) },
                 Arrangement.spacedBy(12.dp),
                 Alignment.CenterVertically,
             ) {
                 FtAvatar(channel.avatar, 40.dp)
                 Column {
-                    Text(channel.name, style = Otx.type.body.copy(fontWeight = FontWeight.SemiBold).userText())
-                    channel.detail?.let { Text(it, color = Otx.colors.textTertiary, style = Otx.type.supporting.userText()) }
+                    Text(channel.name, style = Otx.type.body.copy(fontWeight = FontWeight.SemiBold, lineHeight = 20.5.sp).userText())
+                    channel.detail?.let { Text(it, color = Otx.colors.textTertiary, style = Otx.type.supporting.copy(lineHeight = 18.sp).userText()) }
                 }
             }
-            SubscribeButton(channel.id, channel.name, thumbnail = channel.avatar)
+            // At the end, also in a row of its own.
+            Box(Modifier.weight(1f).padding(5.dp), Alignment.CenterEnd) { SubscribeButton(channel.id, channel.name, thumbnail = channel.avatar) }
         }
     }
 }

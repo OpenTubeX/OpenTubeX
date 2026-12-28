@@ -137,11 +137,15 @@ private fun TextLayoutResult.linkOn(position: Offset): AnnotatedString.Range<Lin
     return layoutInput.text.getLinkAnnotations(offset, offset).firstOrNull()
 }
 
-/** Compose gives small links the touches around them too, so one of those would open the link when the finger lifts. */
+/**
+ * Compose gives small links the touches around them too, and to those of a few lines also the ones beside their first and
+ * last words, so one of those would open the link when the finger lifts.
+ */
 private fun TextLayoutResult.linkNear(position: Offset, touchTarget: Size): AnnotatedString.Range<LinkAnnotation>? =
     layoutInput.text.getLinkAnnotations(0, layoutInput.text.length)
         .map { range -> range to getPathForRange(range.start, range.end).getBounds() }
         .filter { (_, bounds) ->
+            if (bounds.width >= touchTarget.width && bounds.height >= touchTarget.height) return@filter false
             val aside = ((touchTarget.width - bounds.width) / 2).coerceAtLeast(0f)
             val above = ((touchTarget.height - bounds.height) / 2).coerceAtLeast(0f)
             position in Rect(bounds.left - aside, bounds.top - above, bounds.right + aside, bounds.bottom + above)

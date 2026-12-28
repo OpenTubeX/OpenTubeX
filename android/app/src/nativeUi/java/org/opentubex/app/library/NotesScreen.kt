@@ -295,7 +295,7 @@ internal fun showNoteEditor(time: String, text: String = "", onClosed: () -> Uni
     Column(Modifier.padding(start = promptInset, top = 12.dp, end = promptInset), Arrangement.spacedBy(20.dp + promptButtonGap), Alignment.CenterHorizontally) {
         FtTextField(
             draft, { draft = it }, t("Video.Player.Timestamp Notes.Note"), Modifier.widthIn(max = 600.dp).fillMaxWidth().outlineBounds(), icon = "note-sticky", placeholder = t("Form Inputs.Enter Text"), minLines = 4, maxLength = MAX_NOTE_LENGTH,
-            focusRequester = focus,
+            readOnly = isSaving, focusRequester = focus,
         )
         FtButtonGroup(Modifier.fillMaxWidth(), spreads = true) {
             FtButton(t("Timestamp Notes.Save Note"), {

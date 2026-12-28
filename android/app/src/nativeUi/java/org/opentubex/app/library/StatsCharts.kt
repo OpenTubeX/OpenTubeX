@@ -139,10 +139,8 @@ internal fun WatchTimeLine(points: List<StatsPoint>, label: String, modifier: Mo
         BoxWithConstraints(Modifier.fillMaxWidth().height(height)) {
             val size = with(density) { Size(maxWidth.toPx(), height.toPx()) }
             val places = remember(points, size, isRtl) {
-                val step = (PLOT_END - PLOT_START) / maxOf(points.size - 1, 1)
                 points.mapIndexed { index, point ->
-                    val x = (PLOT_START + index * step) / GRID_WIDTH * size.width
-                    Offset(if (isRtl) size.width - x else x, (BASELINE - (point.seconds / highest).toFloat() * PLOT_HEIGHT) / GRID_HEIGHT * size.height)
+                    Offset(plotX(index, points.size, size.width, isRtl), (BASELINE - (point.seconds / highest).toFloat() * PLOT_HEIGHT) / GRID_HEIGHT * size.height)
                 }
             }
             val line = remember(places) { smoothPath(places) }
@@ -163,9 +161,9 @@ internal fun WatchTimeLine(points: List<StatsPoint>, label: String, modifier: Mo
                 Modifier
                     .fillMaxSize()
                     .focusRing(interactions, 8.dp)
-                    .pointerInput(places) { detectTapGestures { select(closest(it.x).takeIf { index -> index != selected }) } }
-                    .pointerInput(places) { detectHorizontalDragGestures(onDragStart = { select(closest(it.x)) }) { change, _ -> select(closest(change.position.x)) } }
-                    .pointerInput(places) {
+                    .pointerInput(points, places) { detectTapGestures { select(closest(it.x).takeIf { index -> index != selected }) } }
+                    .pointerInput(points, places) { detectHorizontalDragGestures(onDragStart = { select(closest(it.x)) }) { change, _ -> select(closest(change.position.x)) } }
+                    .pointerInput(points, places) {
                         awaitPointerEventScope {
                             while (true) {
                                 val event = awaitPointerEvent()
@@ -239,7 +237,13 @@ internal fun WatchTimeLine(points: List<StatsPoint>, label: String, modifier: Mo
     }
 }
 
-/** Every label in columns of their own, or as many as there is room for, counted from the last one, which stands out. */
+/** Where a point stands on a plot of this width. */
+private fun plotX(index: Int, count: Int, width: Float, isRtl: Boolean): Float {
+    val x = (PLOT_START + index * (PLOT_END - PLOT_START) / maxOf(count - 1, 1)) / GRID_WIDTH * width
+    return if (isRtl) width - x else x
+}
+
+/** Every label below its point, or as many as there is room for, counted from the last one, which stands out. */
 @Composable
 private fun Labels(points: List<StatsPoint>, isRtl: Boolean) {
     val measurer = rememberTextMeasurer()
@@ -250,13 +254,15 @@ private fun Labels(points: List<StatsPoint>, isRtl: Boolean) {
     val colors = Otx.colors
     val height = with(LocalDensity.current) { (texts.maxOf { it.size.height }).toDp() }
     Canvas(Modifier.fillMaxWidth().height(height)) {
-        val column = size.width / points.size
         val every = ceil(points.size / 14f).toInt() * if (isNarrow) 2 else 1
+        var next: Float? = null
         for (index in points.lastIndex downTo 0 step every) {
             val isLast = index == points.lastIndex
             val text = if (isLast) last else texts[index]
-            val x = (index + 0.5f) * column
-            val left = ((if (isRtl) size.width - x else x) - text.size.width / 2f).coerceIn(0f, (size.width - text.size.width).coerceAtLeast(0f))
+            val left = (plotX(index, points.size, size.width, isRtl) - text.size.width / 2f).coerceIn(0f, (size.width - text.size.width).coerceAtLeast(0f))
+            // The last one moves inwards to stay within the plot, and can reach the one before.
+            if (next != null && (if (isRtl) left < next else left + text.size.width > next)) continue
+            next = if (isRtl) left + text.size.width else left
             drawText(text, if (isLast) colors.primary else colors.textTertiary, Offset(left, 0f))
         }
     }

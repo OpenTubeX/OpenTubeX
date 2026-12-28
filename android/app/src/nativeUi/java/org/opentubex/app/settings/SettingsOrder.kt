@@ -24,6 +24,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -102,6 +103,8 @@ internal fun OrderEditor(list: String, texts: OrderTexts, modifier: Modifier = M
             announce(label, ids.indexOf(id), ids.size)
         }
     }
+    // The handles keep the callbacks that they began with, from before the last move.
+    val drop by rememberUpdatedState { id: String -> save(id) }
     fun move(id: String, by: Int) {
         val index = order.indexOfFirst { it.id == id }
         order = order.toMutableList().apply { add(index + by, removeAt(index)) }
@@ -126,7 +129,7 @@ internal fun OrderEditor(list: String, texts: OrderTexts, modifier: Modifier = M
             ReorderableItem(dragging, item.id, Modifier.widthIn(max = EDITOR_WIDTH).highlight(target == item.id, gap = (-2).dp, radius = 16.dp)) { isDragging ->
                 OrderRow(
                     item, index == 0, index == order.lastIndex, isDragging, note = texts.turnedOff.takeIf { item.turnedOff },
-                    handle = { modifier -> modifier.draggableHandle(onDragStopped = { save(item.id) }) },
+                    handle = { modifier -> modifier.draggableHandle(onDragStopped = { drop(item.id) }) },
                     onMove = { move(item.id, it) },
                     onRemove = if (texts.add == null || item.required) null else ({ actions.run { tell("settings.removeItem", ListItemInput(list, item.id)) } }),
                     canRemove = texts.add != null,

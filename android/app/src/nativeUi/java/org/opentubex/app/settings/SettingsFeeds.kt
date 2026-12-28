@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -130,9 +131,12 @@ private class FeedMove(val url: String, val order: List<String>)
 /** Raises the limit of a list that the core sends in parts, when its end comes into view. */
 @Composable
 internal fun LoadMoreAtEnd(list: LazyListState, hasMore: () -> Boolean, onMore: () -> Unit) {
+    // What they compare can be another list by then, such as after a search.
+    val more by rememberUpdatedState(hasMore)
+    val load by rememberUpdatedState(onMore)
     LaunchedEffect(list) {
-        snapshotFlow { hasMore() && (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 4 }
-            .distinctUntilChanged().filter { it }.collect { onMore() }
+        snapshotFlow { more() && (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 4 }
+            .distinctUntilChanged().filter { it }.collect { load() }
     }
 }
 
@@ -175,6 +179,8 @@ internal fun FeedsPage() {
             announce(feed.name, next.indexOf(feed.url), next.size)
         }
     }
+    // The handles keep the callbacks that they began with, from before the last move.
+    val drop by rememberUpdatedState { feed: Feed -> save(feed) }
     // A list drops a row that moves out of view, and the focus of the keys that moved it with it.
     var moved by remember { mutableStateOf<String?>(null) }
     val movedHandle = remember { FocusRequester() }
@@ -260,7 +266,7 @@ internal fun FeedsPage() {
                 Box(Modifier.padding(bottom = 8.dp).then(surface).border(lineWidth(1.dp), if (feed.url in selected) Otx.colors.primary else Otx.colors.textTertiary, shape)) {
                     FeedRow(
                         feed, feed.url in selected, { if (it) selected += feed.url else selected -= feed.url }, state.showsBells, { remove(listOf(feed.url)) },
-                        if (state.canReorder) Modifier.draggableHandle(onDragStopped = { save(feed) }).then(if (moved == feed.url) Modifier.focusRequester(movedHandle) else Modifier).moveKeys("${feed.name}: ${t("User Playlists.Reorder Hint")}", index, order.size, 4.dp * Otx.shapes.roundness, toEnds = true) { move(feed, it) } else null,
+                        if (state.canReorder) Modifier.draggableHandle(onDragStopped = { drop(feed) }).then(if (moved == feed.url) Modifier.focusRequester(movedHandle) else Modifier).moveKeys("${feed.name}: ${t("User Playlists.Reorder Hint")}", index, order.size, 4.dp * Otx.shapes.roundness, toEnds = true) { move(feed, it) } else null,
                     )
                 }
             }
@@ -552,6 +558,9 @@ internal fun RssHubDialog(onClosed: () -> Unit) {
     }
     LaunchedEffect(route) { values = route?.parameters.orEmpty().filter { it.options.isNotEmpty() }.associate { it.name to it.default.orEmpty() } }
     val address = route?.let { rememberCall<HubAddressInput, HubAddress>("settings.rssHubAddress", HubAddressInput(services?.instance.orEmpty(), service?.id.orEmpty(), it.path, values)).value }
+    // The last one shows until the next is known, so that the dialog keeps its height while the user types.
+    var shownAddress by remember(route) { mutableStateOf<String?>(null) }
+    LaunchedEffect(address) { if (address != null) shownAddress = address.url }
 
     FormDialog(t("$keys.Title"), onClosed, 632.dp, spreadsButtons = true, bottom = 10.dp, buttons = { close ->
         FtButton(t("Subscriptions.RSS Feeds.Add Feed"), {
@@ -602,7 +611,7 @@ internal fun RssHubDialog(onClosed: () -> Unit) {
                     )
                 }
             }
-            address?.url?.let { Text(it, color = Otx.colors.textTertiary, style = Otx.type.plain.copy(fontFamily = FontFamily.Monospace)) }
+            shownAddress?.let { Text(it, color = Otx.colors.textTertiary, style = Otx.type.plain.copy(fontFamily = FontFamily.Monospace)) }
         }
     }
 }

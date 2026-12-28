@@ -25,8 +25,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -252,19 +254,21 @@ private fun MiniPlayerCustomizer() {
     var isFloating by rememberSaveable { mutableStateOf(startsFloating) }
     val kind = if (isFloating) "floating" else "phone"
     val list = "${kind}MiniPlayerControls"
-    val parts = rememberSlice<KindInput, List<PlayerPart>>("settings.miniPlayerParts", KindInput(kind)).value.orEmpty()
-    val buttons = rememberOrder(list)
+    // Those of the other layout must not show for this one until its own arrive, as a change would save them for it.
+    val (parts, buttons) = key(kind) { rememberSlice<KindInput, List<PlayerPart>>("settings.miniPlayerParts", KindInput(kind)).value.orEmpty() to rememberOrder(list) }
     val scenes = listOf(Tab(true, t("Settings.Interface Customizer.Desktop"), "display"), Tab(false, t("Settings.Interface Customizer.Mobile"), "smartphone"))
     Customizer({ modifier ->
         WithScenes(scenes, isFloating, { isFloating = it }, modifier) { MiniPlayerPreview(buttons, parts.filter { it.shown }.mapTo(HashSet()) { it.id }, isFloating, it) }
     }) { modifier ->
-        OrderEditor(list, OrderTexts(t("Settings.Mini Player Controls.Add Button")), modifier, t("Settings.Mini Player Controls.${if (isFloating) "Desktop" else "Mobile"} Hint"), above = {
-            for (part in parts) {
-                item("part ${part.id}") {
-                    FtSwitch(part.label, part.shown, { actions.run { tell("settings.showMiniPlayerPart", PartInput(kind, part.id, it)) } }, Modifier.widthIn(max = 720.dp).padding(start = 8.dp, end = 8.dp, bottom = 16.dp))
+        key(list) {
+            OrderEditor(list, OrderTexts(t("Settings.Mini Player Controls.Add Button")), modifier, t("Settings.Mini Player Controls.${if (isFloating) "Desktop" else "Mobile"} Hint"), above = {
+                for (part in parts) {
+                    item("part ${part.id}") {
+                        FtSwitch(part.label, part.shown, { actions.run { tell("settings.showMiniPlayerPart", PartInput(kind, part.id, it)) } }, Modifier.widthIn(max = 720.dp).padding(start = 8.dp, end = 8.dp, bottom = 16.dp))
+                    }
                 }
-            }
-        })
+            })
+        }
     }
 }
 
@@ -320,6 +324,8 @@ private fun PlacementEditor(modifier: Modifier) {
             announce(order[index].label, index, order.size)
         }
     }
+    // The handles keep the callbacks that they began with, from before the last move.
+    val drop by rememberUpdatedState { list: String, id: String -> save(list, id) }
     fun LazyListScope.group(list: String?, title: String, controls: List<PlacedControl>, onChange: (List<PlacedControl>) -> Unit) {
         item("heading $title") {
             Text(
@@ -333,7 +339,7 @@ private fun PlacementEditor(modifier: Modifier) {
             ReorderableItem(dragging, control.id, Modifier.widthIn(max = 720.dp), enabled = movable) { isDragging ->
                 OrderRow(
                     control.item, index == 0, index == controls.lastIndex, isDragging,
-                    handle = { handle -> if (movable) handle.draggableHandle(onDragStopped = { save(list!!, control.id) }) else handle },
+                    handle = { handle -> if (movable) handle.draggableHandle(onDragStopped = { drop(list!!, control.id) }) else handle },
                     canMoveUp = index > 0 && controls[index - 1].id != FIXED_CONTROL,
                     onMove = if (!movable) null else ({ by ->
                         val next = controls.toMutableList().apply { add((index + by).coerceIn(0, lastIndex), removeAt(index)) }
@@ -426,6 +432,9 @@ internal fun QuickSettingsCustomizer() {
             announce(order[index].label, index, order.size)
         }
     }
+    // The handles keep the callbacks that they began with, from before the last move.
+    val dropSection by rememberUpdatedState { id: String -> saveSections(id) }
+    val dropSetting by rememberUpdatedState { list: String, id: String -> saveSettings(list, id) }
     val highlight = LocalHighlight.current?.takeIf { it.key == "quickSettings" }
     if (highlight != null) RevealHighlight(scroll, EDITOR_ACTIONS)
     Customizer({ QuickSettingsPreview(it) }) { modifier -> LazyColumn(modifier.ftScrollbar(scroll), scroll, pagePadding(12.dp, 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -440,7 +449,7 @@ internal fun QuickSettingsCustomizer() {
                 ReorderableItem(dragging, "section ${section.id}", Modifier.widthIn(max = 720.dp).padding(top = if (sectionIndex == 0) 0.dp else 14.dp)) { isDragging ->
                     OrderRow(
                         OrderedItem(section.id, section.label, section.icon), isFirst = true, isLast = movesSection, isDragging,
-                        handle = { handle -> handle.draggableHandle(onDragStarted = { movesSection = true }, onDragStopped = { movesSection = false; saveSections(section.id) }) },
+                        handle = { handle -> handle.draggableHandle(onDragStarted = { movesSection = true }, onDragStopped = { movesSection = false; dropSection(section.id) }) },
                         onMove = { by ->
                             val target = sectionIndex + by
                             if (target in sections.indices) {
@@ -457,7 +466,7 @@ internal fun QuickSettingsCustomizer() {
                 ReorderableItem(dragging, setting.id, Modifier.widthIn(max = 720.dp)) { isDragging ->
                     OrderRow(
                         setting, false, index == section.settings.lastIndex, isDragging, canMoveUp = index > 0, inset = 8.dp,
-                        handle = { handle -> handle.draggableHandle(onDragStopped = { saveSettings(section.id, setting.id) }) },
+                        handle = { handle -> handle.draggableHandle(onDragStopped = { dropSetting(section.id, setting.id) }) },
                         onMove = { by ->
                             val target = index + by
                             if (target in section.settings.indices) {

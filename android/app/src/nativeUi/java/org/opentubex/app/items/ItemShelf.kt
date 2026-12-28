@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -51,26 +52,30 @@ fun ItemShelf(
     val count = minOf(list.count, limit)
     if (count == 0) return
     if (LocalShellLayout.current.isTv) {
-        LazyRow(modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            items(count, { "${list.id}:${list.key(it)}" }) { index -> list[index]?.let { Box(Modifier.width(TV_TILE)) { item(it) } } }
+        val row = rememberLazyListState()
+        LaunchedEffect(row, list) {
+            snapshotFlow { row.layoutInfo.visibleItemsInfo }.collect { if (it.isNotEmpty()) list.shows(it.first().index, it.last().index) }
+        }
+        LazyRow(modifier.fillMaxWidth(), row, contentPadding = PaddingValues(vertical = 16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            items(count, { "${list.id}:${list.key(it)}" }) { index -> Box(Modifier.width(TV_TILE)) { list[index]?.let { item(it) } } }
         }
         return
     }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         fun capacity(width: Dp) = maxOf(1, floor((width + gap) / (itemWidth + gap)).toInt())
         val all = capacity(maxWidth)
-        if (count <= all) return@BoxWithConstraints ShelfPage(list, 0 until count, count, gap, item)
+        if (count <= all) {
+            LaunchedEffect(list, count) { list.shows(0, count - 1) }
+            return@BoxWithConstraints ShelfPage(list, 0 until count, count, gap, item)
+        }
         val perPage = capacity(maxWidth - (ARROW + 8.dp) * 2)
         val pages = (count + perPage - 1) / perPage
         val pager = rememberPagerState { pages }
         val scope = rememberCoroutineScope()
         val reducedMotion = Otx.reducedMotion
         // Its entries load like those of a page that scrolls.
-        LaunchedEffect(pager, list, perPage) {
-            snapshotFlow { pager.currentPage }.collect {
-                list.firstVisible = it * perPage
-                list.lastVisible = minOf((it + 1) * perPage, count) - 1
-            }
+        LaunchedEffect(pager, list, perPage, count) {
+            snapshotFlow { pager.currentPage }.collect { list.shows(it * perPage, minOf((it + 1) * perPage, count) - 1) }
         }
         fun turn(by: Int) = scope.launch {
             val page = (pager.targetPage + by).coerceIn(0, pages - 1)
@@ -84,6 +89,11 @@ fun ItemShelf(
             FtIconButton("angle-right", t("Home Page.Next shelf page", "section" to label), { turn(1) }, Modifier.size(ARROW), size = ARROW, enabled = pager.currentPage < pages - 1)
         }
     }
+}
+
+private fun ItemList.shows(first: Int, last: Int) {
+    firstVisible = first
+    lastVisible = last
 }
 
 @Composable

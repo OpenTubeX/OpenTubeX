@@ -440,7 +440,7 @@ internal fun showCreatePlaylist(
             FtTextField(
                 name, { name = it }, t("User Playlists.Playlist Name"), Modifier.widthIn(max = 600.dp).fillMaxWidth().outlineBounds(), icon = "list",
                 placeholder = t("Form Inputs.Example", "example" to t("Tab Organizer.Icon Labels.Music")),
-                supportingText = error, isError = error != null, maxLength = 255, onSubmit = ::create, focusRequester = focus,
+                supportingText = error, isError = error != null, maxLength = 255, readOnly = isCreating, onSubmit = ::create, focusRequester = focus,
             )
             if (options.copiesSource) FtSwitch(
                 t("User Playlists.Add New Source Videos"), addsNewSourceVideos, { addsNewSourceVideos = it }, Modifier.fillMaxWidth(),

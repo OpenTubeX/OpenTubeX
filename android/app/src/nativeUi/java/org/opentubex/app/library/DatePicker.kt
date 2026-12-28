@@ -140,10 +140,10 @@ private fun parseDay(value: String): LocalDate? = try {
 @Composable
 private fun ColumnScope.Calendar(selected: LocalDate?, min: LocalDate?, max: LocalDate?, locale: Locale, onPick: (LocalDate?) -> Unit) {
     val today = remember { LocalDate.now() }
-    var month by remember { mutableStateOf(YearMonth.from(selected ?: max?.takeIf { it < today } ?: today)) }
+    fun closest(day: LocalDate) = if (min != null && day < min) min else if (max != null && day > max) max else day
+    var month by remember { mutableStateOf(YearMonth.from(closest(selected ?: today))) }
     var picksMonth by remember { mutableStateOf(false) }
     fun offers(day: LocalDate) = (min == null || day >= min) && (max == null || day <= max)
-    fun closest(day: LocalDate) = if (min != null && day < min) min else if (max != null && day > max) max else day
     fun offers(month: YearMonth) = (min == null || month >= YearMonth.from(min)) && (max == null || month <= YearMonth.from(max))
     val step: (Long) -> YearMonth = { if (picksMonth) month.plusYears(it) else month.plusMonths(it) }
     // A step of a year can end in it, before or after the first or last month.

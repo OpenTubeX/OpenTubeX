@@ -74,6 +74,8 @@ class ItemList internal constructor(val id: String) : ViewModel() {
     internal var firstVisible by mutableIntStateOf(0)
     internal var lastVisible by mutableIntStateOf(0)
     internal var endIsNear by mutableStateOf(false)
+    /** Whether its page wants more as the end comes into view, instead of only when asked. */
+    internal var loadsAtEnd by mutableStateOf(true)
     /** Loading more waits for the button, as the last pages brought nothing to show. */
     internal var isPaused by mutableStateOf(false)
     /** The core has this list, and not only what it was at the last start. */
@@ -95,7 +97,7 @@ class ItemList internal constructor(val id: String) : ViewModel() {
         get() = maxOf(0, firstVisible - MARGIN) / LIST_PAGE_SIZE..maxOf(0, lastVisible + MARGIN).coerceAtMost(maxOf(0, count - 1)) / LIST_PAGE_SIZE
 
     internal val loadsMoreItself: Boolean
-        get() = Settings.get("generalAutoLoadMorePaginatedItemsEnabled", true) && !isPaused && info.error == null
+        get() = Settings.get("generalAutoLoadMorePaginatedItemsEnabled", true) && loadsAtEnd && !isPaused && info.error == null
 
     // One after the other, as each part is put into what the ones before it made.
     internal suspend fun accept(page: Int, items: List<ListItem>, count: Int) = accepting.withLock {
@@ -188,7 +190,7 @@ internal class LoadedItems private constructor(val count: Int, private val pages
 
     fun key(index: Int): String? = pages[index / LIST_PAGE_SIZE]?.keys?.getOrNull(index % LIST_PAGE_SIZE)
 
-    val items: List<ListItem> get() = pages.keys.sorted().flatMap { pages.getValue(it).items }.take(count)
+    val items: List<ListItem> get() = pages.keys.sorted().flatMap { page -> pages.getValue(page).items.take(maxOf(0, count - page * LIST_PAGE_SIZE)) }
 
     /** With another state of a part, and without the parts far from those to [keep]. */
     fun with(page: Int, items: List<ListItem>, count: Int, keep: IntRange): LoadedItems {

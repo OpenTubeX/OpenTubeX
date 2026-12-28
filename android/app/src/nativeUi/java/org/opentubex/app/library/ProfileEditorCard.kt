@@ -56,6 +56,7 @@ import org.opentubex.app.design.FtTextField
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.Tone
 import org.opentubex.app.design.focusRing
+import org.opentubex.app.design.inert
 import org.opentubex.app.design.outlineBounds
 import org.opentubex.app.design.parseHexColor
 import org.opentubex.app.design.toHex
@@ -94,6 +95,7 @@ internal class ProfileDraft(val saved: ProfileEditor) {
         private set
     var isSeparate by mutableStateOf(saved.separate)
     var hasOwnSettings by mutableStateOf(saved.ownSettings)
+    var isLoadingPicture by mutableStateOf(false)
     /** A new profile shows a person, or the first letter of its name, until the user picks something. */
     private var isAutomatic by mutableStateOf(saved.id == null)
 
@@ -143,8 +145,9 @@ internal fun ProfileEditorCard(draft: ProfileDraft, modifier: Modifier = Modifie
     val scope = rememberCoroutineScope()
     var isSaving by remember { mutableStateOf(false) }
     val saved = draft.saved
+    val canSave = !isSaving && !draft.isLoadingPicture
     fun save() {
-        if (isSaving) return
+        if (!canSave) return
         isSaving = true
         scope.launch {
             val input = SaveProfile(saved.id, if (saved.isMain) saved.name else draft.name.trim(), draft.background, draft.icon, draft.hasOwnSettings, draft.isSeparate)
@@ -155,23 +158,26 @@ internal fun ProfileEditorCard(draft: ProfileDraft, modifier: Modifier = Modifie
         }
     }
     Column(modifier.fillMaxWidth().plainCard().padding(start = 16.dp, top = 3.dp, end = 16.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Colors(draft)
-        Heading(t(if (saved.id == null) "Profile.Create Profile Name" else "Profile.Edit Profile Name"), Modifier.padding(top = 20.dp))
-        FtTextField(
-            if (saved.isMain) t("Profile.All Channels") else draft.name, draft::rename, t("Profile.Profile Name"), Modifier.widthIn(max = 350.dp).fillMaxWidth().outlineBounds(), icon = "circle-user",
-            placeholder = t("Form Inputs.Example", "example" to t("Tab Organizer.Icon Labels.Music")), enabled = !saved.isMain, maxLength = 100, onSubmit = ::save,
-        )
-        if (!saved.isMain) Sharing(draft)
-        Heading(t("Profile.Profile Icon"), Modifier.padding(top = 24.dp))
-        IconChoice(draft)
-        Heading(t("Profile.Profile Preview"), Modifier.padding(top = 24.dp))
-        Preview(draft)
+        // Later changes would be lost once a new one is saved, as the card closes then.
+        Column(Modifier.fillMaxWidth().then(if (isSaving && saved.id == null) Modifier.inert() else Modifier), horizontalAlignment = Alignment.CenterHorizontally) {
+            Colors(draft)
+            Heading(t(if (saved.id == null) "Profile.Create Profile Name" else "Profile.Edit Profile Name"), Modifier.padding(top = 20.dp))
+            FtTextField(
+                if (saved.isMain) t("Profile.All Channels") else draft.name, draft::rename, t("Profile.Profile Name"), Modifier.widthIn(max = 350.dp).fillMaxWidth().outlineBounds(), icon = "circle-user",
+                placeholder = t("Form Inputs.Example", "example" to t("Tab Organizer.Icon Labels.Music")), enabled = !saved.isMain, maxLength = 100, onSubmit = ::save,
+            )
+            if (!saved.isMain) Sharing(draft)
+            Heading(t("Profile.Profile Icon"), Modifier.padding(top = 24.dp))
+            IconChoice(draft)
+            Heading(t("Profile.Profile Preview"), Modifier.padding(top = 24.dp))
+            Preview(draft)
+        }
         FtButtonGroup(Modifier.padding(top = 21.dp), gap = 12.dp, margin = 0.dp) {
             if (saved.id == null) {
-                FtButton(t("Profile.Create Profile"), ::save, icon = "user-plus", tone = Tone.Primary, enabled = !isSaving)
+                FtButton(t("Profile.Create Profile"), ::save, icon = "user-plus", tone = Tone.Primary, enabled = canSave)
                 FtButton(t("Cancel"), onCancel, icon = "xmark", variant = ButtonVariant.Outlined)
             } else {
-                FtButton(t("Profile.Update Profile"), ::save, icon = "user-check", tone = Tone.Primary, enabled = !isSaving)
+                FtButton(t("Profile.Update Profile"), ::save, icon = "user-check", tone = Tone.Primary, enabled = canSave)
                 val default = rememberSlice("profiles.list", Profiles()).default
                 FtButton(t("Profile.Make Default Profile"), { act("profiles.makeDefault", SavedId(saved.id)) }, icon = "far:bookmark", enabled = default != saved.id)
                 if (!saved.isMain) FtButton(t("Profile.Delete Profile"), { Effects.call("profiles.delete", SavedId(saved.id)) }, icon = "trash", tone = Tone.Destructive)
@@ -249,7 +255,7 @@ private fun IconChoice(draft: ProfileDraft) = Column(Modifier.fillMaxWidth(), Ar
     }
     EmojiField(icon?.value?.takeIf { icon.type == "emoji" }, t("Profile.Custom Emoji"), { if (it == null) draft.clearIcon() else draft.pick(ProfileIcon("emoji", it)) })
     FtButtonGroup(gap = 10.dp) {
-        FtButton(t("Profile.Choose Image"), { pickPicture(scope, context) { if (it == null) reportUnreadablePicture() else cropped = it } }, icon = "file-image")
+        FtButton(t("Profile.Choose Image"), { pickPicture(scope, context, { draft.isLoadingPicture = it }) { if (it == null) reportUnreadablePicture() else cropped = it } }, icon = "file-image", enabled = !draft.isLoadingPicture)
         if (icon != null && icon.type != "initial") FtButton(t("Profile.Use Initial"), draft::clearIcon, icon = "arrow-rotate-left")
     }
     cropped?.let { picture ->
