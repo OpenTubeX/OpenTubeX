@@ -765,6 +765,9 @@ export function withSharedSettings(operation) {
   }
 }
 
+/** The settings that the side effects of others change too, see `sideEffectHandlers` */
+const SETTINGS_CHANGED_ALONG = { maxVideoPlaybackRate: ['defaultPlayback'] }
+
 /**
  * Runs `update`, which dispatches the updaters of the shared settings
  * `settingIds`, and saves what they save in one transaction. If that fails,
@@ -780,9 +783,10 @@ export async function saveSettingsTogether(store, settingIds, update) {
     await update()
     return true
   }
-  const previous = settingIds.map(settingId => [settingId, sharedSettingValue(store.state.settings, settingId)])
+  const ids = new Set(settingIds.flatMap(settingId => [settingId, ...SETTINGS_CHANGED_ALONG[settingId] ?? []]))
+  const previous = [...ids].map(settingId => [settingId, sharedSettingValue(store.state.settings, settingId)])
   try {
-    await DBSettingHandlers.saveTogether(update)
+    await DBSettingHandlers.saveTogether([...ids, 'syncServerSettingUpdatedAt'], update)
     return true
   } catch (error) {
     console.error(error)
@@ -790,8 +794,11 @@ export async function saveSettingsTogether(store, settingIds, update) {
       store.commit(defaultMutationId(settingId), value)
       applySettingSideEffects(store, settingId, store.state.settings[settingId])
     }
-    // Else sync takes the previous values for new edits.
-    store.commit('setSyncServerSettingUpdatedAt', await readSavedSettingEditTimes())
+    // Else sync takes the previous values for new edits. Settings that the user changed meanwhile were saved.
+    const otherEdits = Object.entries(store.state.settings.syncServerSettingUpdatedAt).filter(([settingId]) => !ids.has(settingId))
+    await updateSettingSyncTimestamp(store.commit, otherEdits.map(([settingId]) => settingId), (_, settingId) => Object.fromEntries(otherEdits)[settingId])
+      .catch(error => console.error(error))
+    store.commit('setSyncServerSettingUpdatedAt', { ...await readSavedSettingEditTimes(), ...Object.fromEntries(otherEdits) })
     return false
   }
 }

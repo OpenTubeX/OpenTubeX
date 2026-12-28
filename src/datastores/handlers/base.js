@@ -3,7 +3,7 @@ import { playlistRepairPatch } from '../../playlistRepair'
 import { applyEntryOrder } from '../../orderedItems'
 import * as db from '../index'
 import { isValidSeparateProfileId } from '../profileDatastoreNames.js'
-import { SCOPED_SEEN_MARK_SETTINGS, seenMarksSettingId, shownSeenMarksSetting } from '../../subscriptionSeenMarkSettings.js'
+import { SCOPED_SEEN_MARK_SETTINGS, seenMarksSettingId } from '../../subscriptionSeenMarkSettings.js'
 import { canHaveOwnSettings, profileSettingsId } from '../../profileSettings.js'
 import { updateSettingIfUnchanged } from '../settingRepair'
 import { migrateStoredSettings } from '../settingsMigrations'
@@ -337,36 +337,44 @@ class Settings {
     }
   }
 
-  /** What {@link saveTogether} saves at its end, by setting ID. @type {Map<string, unknown> | null} */
-  static heldValues = null
+  /**
+   * What {@link saveTogether} saves at its end, by setting ID, and the settings that it holds.
+   * @type {{ ids: Set<string>, values: Map<string, unknown> } | null}
+   */
+  static held = null
+  static lastSaveTogether = Promise.resolve()
 
   /**
-   * Saves the settings that `run` writes in one transaction once it ends, so
-   * that a stop of the app leaves all or none of them saved, and hundreds of
-   * them take one disk sync. Until then, `_findOne` answers with them. Seen
-   * marks and the sync server snapshot are saved right away as usual.
+   * Saves the settings `ids` that `run` writes in one transaction once it ends,
+   * so that a stop of the app leaves all or none of them saved, and hundreds of
+   * them take one disk sync. Until then, `_findOne` answers with them. Other
+   * settings that the user changes meanwhile are saved right away as usual.
    * @template T
+   * @param {string[]} ids
    * @param {() => Promise<T>} run
    * @returns {Promise<T>}
    */
-  static async saveTogether(run) {
-    await this.migrate()
-    if (this.heldValues) return run()
-    const held = this.heldValues = new Map()
-    try {
-      return await run()
-    } finally {
-      this.heldValues = null
-      if (held.size > 0) {
-        await db.settings.replaceManyAsync(await Promise.all([...held].map(([_id, value]) => encodeSetting(_id, value, this.cipher()))))
+  static saveTogether(ids, run) {
+    const saving = this.lastSaveTogether.then(async () => {
+      await this.migrate()
+      const { values } = this.held = { ids: new Set(ids), values: new Map() }
+      try {
+        return await run()
+      } finally {
+        this.held = null
+        if (values.size > 0) {
+          await db.settings.replaceManyAsync(await Promise.all([...values].map(([_id, value]) => encodeSetting(_id, value, this.cipher()))))
+        }
       }
-    }
+    })
+    this.lastSaveTogether = saving.catch(() => {})
+    return saving
   }
 
   static async upsert(_id, value) {
     if (_id === 'syncServerSnapshot') return syncSnapshot.write(value)
-    if (this.heldValues && shownSeenMarksSetting(_id, null) === undefined && _id !== 'rssFeedSeenItems') {
-      this.heldValues.set(_id, value)
+    if (this.held?.ids.has(_id)) {
+      this.held.values.set(_id, value)
       return
     }
     this._invalidateSeenMarksPrefetch(_id)
@@ -418,7 +426,7 @@ class Settings {
 
   static async _findOne(_id) {
     if (_id === 'syncServerSnapshot') return { _id, value: await syncSnapshot.read() }
-    if (this.heldValues?.has(_id)) return { _id, value: this.heldValues.get(_id) }
+    if (this.held?.values.has(_id)) return { _id, value: this.held.values.get(_id) }
     const doc = await db.settings.findOneAsync({ _id })
     if (!doc) return null
     return (await decodeSettings([doc], db.settings, this.cipher()))[0] ?? null

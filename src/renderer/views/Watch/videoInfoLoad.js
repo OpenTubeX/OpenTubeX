@@ -122,7 +122,7 @@ export const videoInfoLoadMethods = {
    */
   handleVideoInfoError: async function (err, { loadGeneration, videoId, metadataOnly, backend }) {
     if (!metadataOnly) {
-      await downloadRecordsLoaded(this.$store, this.tabRoute)
+      await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
     }
     metadataOnly ||= this.settleDownloadedPlaybackFallback()

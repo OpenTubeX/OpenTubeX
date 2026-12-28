@@ -2857,7 +2857,7 @@ async function loadMedia(url, useCookies = usesCookiesForPlayback(), retriedPlay
     })
     // A tab restored at startup waits for the downloads, so an episode plays
     // offline from its file instead of failing to stream
-    if (enableDownloads.value) await downloadRecordsLoaded(store, route)
+    if (enableDownloads.value) await downloadRecordsLoaded(store, route, () => generation === loadGeneration)
     if (generation !== loadGeneration) return
     // The cleanup may be removing the file, so it streams instead
     await mediaHold?.ready

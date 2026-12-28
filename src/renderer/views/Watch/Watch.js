@@ -1876,7 +1876,7 @@ export default defineComponent({
       // The late /next data has already arrived
       if (getConnectionState() === 'offline' && !lateWatchNext) {
         if (metadataOnly) return
-        await downloadRecordsLoaded(this.$store, this.tabRoute)
+        await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
         if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
         // The connection can be back by now, and then the page needs its metadata
         if (getConnectionState() === 'offline' && this.finishDownloadedPlaybackWithoutMetadata()) return
@@ -1917,7 +1917,7 @@ export default defineComponent({
                 (!process.env.IS_CAPACITOR || !this.isYtDlpPlaybackRequested())
             })
         // The page can know its video before its downloads, such as of a tab restored at startup
-        if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute)
+        if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
         if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
         metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
@@ -2757,7 +2757,7 @@ export default defineComponent({
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       if (getConnectionState() === 'offline') {
         if (metadataOnly) return
-        await downloadRecordsLoaded(this.$store, this.tabRoute)
+        await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
         if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
         // The connection can be back by now, and then the page needs its metadata
         if (getConnectionState() === 'offline' && this.finishDownloadedPlaybackWithoutMetadata()) return
@@ -2778,7 +2778,7 @@ export default defineComponent({
         : invidiousGetVideoInformation(videoId, invidiousFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback })))
         .then(async result => {
           // The page can know its video before its downloads, such as of a tab restored at startup
-          if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute)
+          if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
           if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
           metadataOnly ||= this.settleDownloadedPlaybackFallback()
 

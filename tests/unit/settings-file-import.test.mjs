@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
 import { isRecord } from '../../src/sharedUtils.js'
+import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
 import { setUpComposable } from '../helpers/mount-component.mjs'
 
 async function importFile(content, failingKeys = [], authorizedRulesWrite = null) {
@@ -91,4 +92,22 @@ test('imported automatic download rules use the write authorized by the import c
   const result = await importFile('{"ytDlpAutomaticDownloadRules":"{\\"UC1\\":{}}"}', [], authorizedWrite)
   assert.equal(result.applied[0].ytDlpAutomaticDownloadRules.value, '{"UC1":{}}')
   assert.equal(result.applied[0].ytDlpAutomaticDownloadRules.authorizedWrite, authorizedWrite)
+})
+
+test('an import saves its settings in one piece, and other changes at once', async t => {
+  const { db, Settings } = await loadDatastoreHandlers(t)
+  const saved = async id => (await db.settings.findOneAsync({ _id: id }))?.value
+  await Settings.upsert('defaultQuality', '720')
+
+  await Settings.saveTogether(['defaultQuality'], async () => {
+    await Settings.upsert('defaultQuality', '1080')
+    await Settings.upsert('defaultVolume', 0.5)
+    assert.equal((await Settings._findOne('defaultQuality')).value, '1080')
+    assert.deepEqual([await saved('defaultQuality'), await saved('defaultVolume')], ['720', 0.5])
+  })
+  assert.equal(await saved('defaultQuality'), '1080')
+
+  t.mock.method(db.settings, 'replaceManyAsync', async () => { throw new Error('The disk is full') }, { times: 1 })
+  await assert.rejects(Settings.saveTogether(['defaultQuality'], () => Settings.upsert('defaultQuality', '480')))
+  assert.equal((await Settings._findOne('defaultQuality')).value, '1080')
 })

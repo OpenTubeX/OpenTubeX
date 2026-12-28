@@ -402,7 +402,15 @@ export function parseYouTubeTimedText(text, offset = 0) {
       }
     }
 
-    const layer = [start, end, paragraph.getAttribute('wp'), paragraph.getAttribute('ws'), visibleSpans.map(span => span.text).join('')]
+    // Copies can split the line into other spans, but show each part of it at the same time
+    /** @type {{ start: number, text: string }[]} */
+    const timedText = []
+    for (const span of spansWithText) {
+      const previous = timedText.at(-1)
+      if (previous?.start === span.start) previous.text += span.text
+      else timedText.push({ start: span.start, text: span.text })
+    }
+    const layer = [start, end, paragraph.getAttribute('wp'), paragraph.getAttribute('ws'), timedText]
     cues.set(JSON.stringify(layer), cue)
   }
 
