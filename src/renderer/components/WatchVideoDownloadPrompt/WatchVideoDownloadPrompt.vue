@@ -327,7 +327,7 @@
             v-if="activeDownload === null"
             :label="t('Downloads.Download')"
             :icon="['fas', 'download']"
-            :disabled="starting || downloadFolderRequired || optionsInvalid || !videoSelectionValid || chapterDownloads?.length === 0"
+            :disabled="starting || downloadFolderRequired || optionsInvalid || !videoSelectionValid || chaptersPending || chapterDownloads?.length === 0"
             @click="startDownload"
           />
           <FtButton
@@ -727,9 +727,15 @@ const deselectedChapterNumbers = ref(new Set())
 const selectedChapterNumbers = computed({
   get: () => chapters.value.map(chapter => chapter.number).filter(number => !deselectedChapterNumbers.value.has(number)),
   set: (numbers) => {
-    deselectedChapterNumbers.value = new Set(chapters.value.map(chapter => chapter.number).filter(number => !numbers.includes(number)))
+    const listed = chapters.value.map(chapter => chapter.number)
+    // Keeps the choice for chapters that the time range hides
+    deselectedChapterNumbers.value = new Set([...deselectedChapterNumbers.value].filter(number => !listed.includes(number))
+      .concat(listed.filter(number => !numbers.includes(number))))
   }
 })
+// A time range is only split once its chapters are known
+const chaptersPending = computed(() => options.splitChapters && !subtitlesOnly.value && !props.isPlaylist && lookupPending.value &&
+  (timeRange.value.start !== null || timeRange.value.end !== null))
 const chapterDownloads = computed(() => {
   if (!options.splitChapters || subtitlesOnly.value || chapters.value.length === 0) return null
   const selected = chapters.value.filter(chapter => selectedChapterNumbers.value.includes(chapter.number))

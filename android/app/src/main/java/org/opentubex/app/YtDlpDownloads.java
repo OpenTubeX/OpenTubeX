@@ -545,6 +545,8 @@ final class YtDlpDownloads {
                     }
                     record.put("sizeBytes", record.optLong("sizeBytes") + completed.length());
                     JSONObject item = metadata.get(completed.getAbsolutePath());
+                    // yt-dlp only knows the title of the whole video
+                    if (item != null && record.getJSONObject("retryPayload").has("chapter")) item.put("title", record.getString("title"));
                     if (item != null) record.getJSONArray("files").put(item.put("path", destination.toString()).put("extension", completed.getName().substring(completed.getName().lastIndexOf('.') + 1)).put("available", true));
                     saveExport(isChat);
                 }

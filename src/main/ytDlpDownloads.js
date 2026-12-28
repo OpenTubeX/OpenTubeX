@@ -1575,7 +1575,8 @@ async function startYtDlpDownload(
         const author = JSON.parse(rawAuthor)
         const authorId = JSON.parse(rawAuthorId)
         const metadata = {
-          title: typeof title === 'string' ? title.slice(0, 255) : '',
+          // yt-dlp only knows the title of the whole video
+          title: payload.chapter !== undefined && status.title ? status.title : typeof title === 'string' ? title.slice(0, 255) : '',
           author: typeof author === 'string' ? author.slice(0, 255) : '',
           authorId: typeof authorId === 'string' ? authorId.slice(0, 128) : ''
         }

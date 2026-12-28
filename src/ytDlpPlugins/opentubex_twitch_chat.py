@@ -240,9 +240,9 @@ class OpenTubeXTwitchChatPP(PostProcessor):
         os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
 
         # The pages go to a file, as the messages of a long stream don't fit a phone's memory
-        # Shorter than the finished file's name with the suffix, which could exceed the 255 bytes
-        # that file systems allow
-        pages_path = f"{path.removesuffix('.gz')}.pages"
+        # Leaves out a part of the name, as file systems only allow 255 bytes
+        temporary_path = path.removesuffix('.gz')
+        pages_path = f'{temporary_path}.pages'
         self.to_screen('Downloading the chat replay')
         self._fetch_pages(info, video_id, start, end, length, pages_path)
 
@@ -255,7 +255,7 @@ class OpenTubeXTwitchChatPP(PostProcessor):
         emotes = self._load_emotes(services, channel_id)
 
         used_emotes, used_words, used_badges = (collections.Counter() for _ in range(3))
-        unfinished = f'{path}.part'
+        unfinished = f'{temporary_path}.part'
         # Without a file name in the gzip header, which would be the unfinished one
         with open(unfinished, 'wb') as compressed, gzip.GzipFile('', 'wb', 6, compressed) as file:
             header = {

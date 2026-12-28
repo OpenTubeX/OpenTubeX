@@ -52,7 +52,8 @@ public class YtDlpDownloadsTest {
         Thread running = null;
         try (FixtureServer server = new FixtureServer(test)) {
             JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri).put("concurrency", 1);
-            JSONObject payload = new JSONObject().put("mode", "video").put("videoId", "___________").put("title", "Queue test");
+            JSONObject payload = new JSONObject().put("mode", "video").put("videoId", "___________").put("title", "Queue test")
+                .put("chapter", new JSONObject().put("number", 1).put("title", "test"));
             JSONArray args = new JSONArray(asList("--output", "demo.%(ext)s", "--write-info-json", "--limit-rate", "20K", server.url()));
             long id = queue.add(payload, args, config, -1).getLong("id");
             long second = queue.add(payload, args, config, -1).getLong("id");
@@ -76,6 +77,7 @@ public class YtDlpDownloadsTest {
             assertEquals(completed.toString(), "completed", completed.getString("status"));
             assertTrue("Resume did not use the partial file", server.rangeRequests.get() > 0);
             assertEquals(1, completed.getJSONArray("files").length());
+            assertEquals("The file must be named after its chapter", "Queue test", completed.getJSONArray("files").getJSONObject(0).getString("title"));
             Uri uri = Uri.parse(completed.getJSONArray("files").getJSONObject(0).getString("path"));
             assertEquals("Open the media rather than its JSON sidecar", uri, resumed.firstFile(id));
             MediaMetadataRetriever media = new MediaMetadataRetriever();
