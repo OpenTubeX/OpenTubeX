@@ -359,6 +359,7 @@ function playlistHistoryView(view) {
     startPlaybackHistory,
     addToHistory,
     writeHistory,
+    saveLastViewedPlaylist: methods.saveLastViewedPlaylist,
     lastViewedPlaylistUpdate,
     saveVideoHistoryWithLastViewedPlaylist: true,
     playlistId: 'playlist',
@@ -458,4 +459,30 @@ test('playing a video on its own keeps its saved playlist, and a link to a playl
   const update = view => lastViewedPlaylistUpdate.call(playlistHistoryView({ playlistItemId: null, ...view }))
   assert.equal(update({ playlistId: undefined, playlistType: '', tabRoute: { query: {} } }), null)
   assert.equal(update({ playlistId: '', playlistType: '', tabRoute: { query: { playlistId: 'playlist' } } }).lastViewedPlaylistId, '')
+})
+
+test('refreshing the metadata of a video that just joined the history keeps the playlist still being saved', async () => {
+  let stored
+  let queue = Promise.resolve()
+  // The datastore applies writes in order, and the cache follows once each completes
+  const write = change => (queue = queue.then(() => new Promise(resolve => setImmediate(() => {
+    stored = change(stored)
+    resolve(true)
+  }))))
+  const view = playlistHistoryView({
+    $store: { state: { history: { historyDeferred: false } } },
+    get historyEntry() { return stored },
+    get historyEntryExists() { return stored !== undefined },
+    latestHistoryWrite: null,
+    isCurrentVideoLoad: () => true,
+    refreshHistoryMetadata,
+    handlePlaylistPersisting: methods.handlePlaylistPersisting,
+    updateHistory: record => write(() => ({ ...record })),
+    updateLastViewedPlaylist: playlist => write(record => ({ ...record, ...playlist })),
+  })
+  view.startPlaybackHistory()
+  await view.refreshHistoryMetadata(1, view.videoId)
+  await view.latestHistoryWrite
+  await queue
+  assert.equal(stored.lastViewedPlaylistId, 'playlist')
 })

@@ -170,10 +170,16 @@ export const watchHistoryMethods = {
     write.then(saved => {
       if (saved === false || !playlist) return
       if (this.pendingLastViewedPlaylist === playlist) this.pendingLastViewedPlaylist = null
-      this.updateLastViewedPlaylist(playlist)
+      this.saveLastViewedPlaylist(playlist)
     }, () => {})
     this.latestHistoryWrite = trackAppExitWrite(write)
     return this.latestHistoryWrite
+  },
+
+  // A record built before the playlist reaches the cache would replace it, so
+  // `refreshHistoryMetadata` waits for this write too.
+  saveLastViewedPlaylist(playlist) {
+    this.latestHistoryWrite = trackAppExitWrite(this.updateLastViewedPlaylist(playlist))
   },
 
   /**

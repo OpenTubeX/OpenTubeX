@@ -3212,7 +3212,7 @@ export default defineComponent({
 
     handlePlaylistPersisting: function () {
       const playlist = this.lastViewedPlaylistUpdate()
-      if (playlist) this.updateLastViewedPlaylist(playlist)
+      if (playlist) this.saveLastViewedPlaylist(playlist)
     },
 
     /**
