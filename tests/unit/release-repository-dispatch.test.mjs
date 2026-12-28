@@ -26,7 +26,8 @@ async function notify (t, tag, env = {}) {
       ? `org.opentubex.app-${version}${lite}${arch === 'universal' ? '' : `-${arch}`}.apk`
       : `opentubex-${version}-android${lite}-${arch}.apk`)),
     `opentubex-${version.replace(/-beta$/, '')}-ios-unsigned.ipa`,
-    ...(stable ? [] : ['opentubex-local-api-extension.zip']),
+    // No package repository uses the alpha.
+    ...(stable ? [] : ['opentubex-local-api-extension.zip', `opentubex-alpha-${version}-arm64-v8a.apk`, `opentubex-alpha-${version}-armeabi-v7a.apk`]),
   ]
   // Fakes that record their arguments. RELEASE_FAIL_ONCE fails the first
   // request for each download, and leaves the IPA out of the first release metadata.

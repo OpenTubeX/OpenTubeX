@@ -13,6 +13,8 @@ import zipfile
 ABIS = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}
 # F-Droid derives each architecture's version code from the universal APK's.
 ABI_VERSION_CODES = {"universal": 0, "armeabi-v7a": 1, "x86": 2, "arm64-v8a": 3, "x86_64": 4}
+# The alpha, nightlies of the Compose interface, has no other APKs.
+ALPHA_ABIS = {"arm64-v8a", "armeabi-v7a"}
 MIB = 1024 * 1024
 # Lite APKs omit the yt-dlp runtime, FFmpeg and the Rumble helper.
 LITE_ABI_MIB, LITE_UNIVERSAL_MIB = 20, 35
@@ -168,19 +170,20 @@ def inspect_apk(path, abi, lite=False, wasm=None):
             category = (
                 "native" if name.startswith("lib/") else
                 "dex" if name.endswith(".dex") else
-                "web" if name.startswith("assets/public/") else "other"
+                "web" if name.startswith(("assets/public/", "assets/native-core/")) else "other"
             )
             sizes[category] += entry.compress_size
     sizes["other"] += path.stat().st_size - sum(sizes.values())
     return sizes
 
 
-def prepare(source, destination, *, release=False, lite=False, max_abi_mib=None, max_universal_mib=None,
-            wasm_dir=None):
+def prepare(source, destination, *, release=False, lite=False, alpha=False, max_abi_mib=None,
+            max_universal_mib=None, wasm_dir=None):
     max_abi_mib = max_abi_mib or (LITE_ABI_MIB if lite else 75)
     max_universal_mib = max_universal_mib or (LITE_UNIVERSAL_MIB if lite else 225)
     metadata = json.loads((source / "output-metadata.json").read_text())
-    package = "org.opentubex.app" + ("" if release else ".nightly") + (".lite" if lite else "")
+    channel = "" if release else ".alpha" if alpha else ".nightly"
+    package = "org.opentubex.app" + channel + (".lite" if lite else "")
     if metadata["applicationId"] != package:
         raise ValueError(f"Expected package {package}, found {metadata['applicationId']}")
     apks = {}
@@ -202,12 +205,14 @@ def prepare(source, destination, *, release=False, lite=False, max_abi_mib=None,
         versions.add(element["versionName"])
         codes[abi] = element["versionCode"]
         apks[abi] = source / name
-    if set(apks) != ABIS | {"universal"}:
+    if alpha and set(apks) != ALPHA_ABIS:
+        raise ValueError("Expected two architecture APKs")
+    if not alpha and set(apks) != ABIS | {"universal"}:
         raise ValueError("Expected four architecture APKs and one universal APK")
     if len(versions) != 1:
         raise ValueError("APK versions do not match")
-    base = codes["universal"]
-    if base % 10 or any(codes[abi] != base + digit for abi, digit in ABI_VERSION_CODES.items()):
+    bases = {code - ABI_VERSION_CODES[abi] for abi, code in codes.items()}
+    if len(bases) != 1 or bases.pop() % 10:
         raise ValueError(f"Unexpected APK version codes: {codes}")
     version = versions.pop()
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?", version):
@@ -228,6 +233,8 @@ def prepare(source, destination, *, release=False, lite=False, max_abi_mib=None,
             # Keep the universal APK without an architecture suffix.
             suffix = "" if abi == "universal" else f"-{abi}"
             name = f"org.opentubex.app-{version}-beta{'-lite' if lite else ''}{suffix}.apk"
+        elif alpha:
+            name = f"opentubex-alpha-{version}-{abi}.apk"
         else:
             name = f"opentubex-{version}-android-{'lite-' if lite else ''}{abi}.apk"
         rows.append((path, name, sizes, total))
@@ -250,7 +257,9 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--release", action="store_true")
-    parser.add_argument("--lite", action="store_true", help="validate APKs built without the yt-dlp runtime")
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument("--lite", action="store_true", help="validate APKs built without the yt-dlp runtime")
+    variant.add_argument("--alpha", action="store_true", help="validate nightly APKs built with -PnativeUi")
     parser.add_argument("--wasm-dir", type=Path, help="require WebAssembly built from source in this directory")
     args = parser.parse_args()
     print(prepare(**vars(args)), end="")

@@ -188,6 +188,9 @@ jobs:
     # _scripts/rspack/capacitor.config.js
     - run: pnpm run pack:capacitor
       shell: bash
+    # The core of the native Android app replaces modules of the renderer
+    - run: pnpm run pack:native-core
+      shell: bash
 
   lint:
     needs: [code, unit-tests, native-tests, workflows-and-scripts, pack]
