@@ -7,3 +7,12 @@ const { youtubeImageUrlToInvidious } = createInvidiousFeedParsers(
 )
 
 export { youtubeImageUrlToInvidious }
+
+/**
+ * @param {string} url
+ * @param {string?} currentInstance
+ * @returns {string}
+ */
+export function invidiousImageUrlToInvidious(url, currentInstance = null) {
+  return url.replaceAll('/ggpht/', `${currentInstance}/ggpht/`)
+}

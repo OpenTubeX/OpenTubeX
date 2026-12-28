@@ -5,13 +5,13 @@ import { normalizeRemoveWatchedVideosThreshold, stampPlaylistPreferenceEdits } f
 import { mergeSourceRead } from '../../src/renderer/helpers/playlist-source.js'
 import { isRecord } from '../../src/sharedUtils.js'
 import { normalizeImportedPlaylistVideos } from '../../src/renderer/helpers/externalMediaHistory.js'
-import { setUpComponent } from '../helpers/mount-component.mjs'
+import { setUpComposable } from '../helpers/mount-component.mjs'
 
 /**
  * The data settings, which import playlist databases that `pickFiles` picks.
  * Imports stop after a profile switch, which most of these tests do not make.
  */
-const setUpImports = ({ dispatch, ...stand }) => setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
+const setUpImports = ({ dispatch, ...stand }) => setUpComposable('src/renderer/composables/useDataTransfer.js', {
   stand: {
     detectImportFormat: () => null,
     isRecord,

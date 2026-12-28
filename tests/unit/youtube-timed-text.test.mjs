@@ -76,6 +76,13 @@ line</p>
   assert.deepEqual([other.region.viewportAnchorX, other.region.viewportAnchorY], [2, 2])
 })
 
+test('lines that are stacked for several edges show once', () => {
+  const cues = parse(`<?xml version="1.0" encoding="utf-8" ?><timedtext format="3">
+<head><pen id="1" fc="#00BCE7" et="4"/><pen id="2" fc="#E64783" et="3"/><wp id="1" ap="7" ah="50" av="90"/><wp id="2" ap="1" ah="50" av="10"/></head>
+<body><p t="0" d="1000" wp="1"><s p="1">Hello</s></p><p t="0" d="1000" wp="1"><s p="2">Hello</s></p><p t="0" d="1000" wp="2"><s p="1">Hello</s></p></body></timedtext>`)
+  assert.deepEqual(cues.map(cue => cue.nestedCues[0].color), ['rgb(230 71 131)', 'rgb(0 188 231)'])
+})
+
 test('YouTube\'s WebVTT keeps the spaces and colors of uploaded captions', () => {
   const [cue] = parse(`WEBVTT
 Kind: captions

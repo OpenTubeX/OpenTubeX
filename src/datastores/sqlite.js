@@ -824,8 +824,11 @@ export class SqliteDatastore {
   _indexQuery(field, multiple, filters = []) {
     // NeDB also matches members of array values, so include those documents.
     const narrowed = filters.map(filter => ` AND (json_extract(data, '$.${filter}') = ? OR json_type(data, '$.${filter}') = 'array')`).join('')
-    return `${SELECT_DOCS} WHERE json_extract(data, '$.${field}') ${multiple ? 'IN (SELECT value FROM json_each(?))' : '= ?'}${narrowed}
-      UNION ALL ${SELECT_DOCS} WHERE json_type(data, '$.${field}') = 'array'${narrowed}`
+    // One outer SELECT, as drivers that read a date column add it to its start only.
+    return `${SELECT_DOCS} WHERE id IN (
+      SELECT id FROM docs WHERE json_extract(data, '$.${field}') ${multiple ? 'IN (SELECT value FROM json_each(?))' : '= ?'}${narrowed}
+      UNION ALL SELECT id FROM docs WHERE json_type(data, '$.${field}') = 'array'${narrowed}
+    )`
   }
 
   /**
@@ -846,8 +849,7 @@ export class SqliteDatastore {
       // Numeric range queries ($gt/$gte/$lt/$lte) on secondary indexes
       const range = field === '_id' ? null : numericRange(`json_extract(data, '$.${field}')`, value)
       if (range) {
-        // One outer SELECT, as drivers that read a date column add it to its
-        // start only. NeDB also matches members of array values.
+        // One outer SELECT, see `_indexQuery`. NeDB also matches members of array values.
         const sql = `${SELECT_DOCS} WHERE id IN (
           SELECT id FROM docs WHERE ${range.where}
           UNION ALL SELECT id FROM docs WHERE json_type(data, '$.${field}') = 'array'
@@ -870,6 +872,7 @@ export class SqliteDatastore {
       const passesFilters = doc => filters.every(filter => Array.isArray(doc[filter]) || doc[filter] === query[filter])
       return {
         statement: [this._indexQuery(field, multiple, filters), [param, ...filterValues, ...filterValues]],
+        large: multiple,
         mayMatch: doc => (Array.isArray(doc[field]) || matching.has(doc[field])) && passesFilters(doc),
       }
     }
@@ -1453,6 +1456,7 @@ export class SqliteDatastore {
           : this._indexedLookup(query)
       ))
       const batchedFields = [...batchedValuesByField.keys()]
+      /** @type {[string, unknown[]][]} */
       const reads = [
         ...batchedFields.map(field => {
           const json = JSON.stringify([...batchedValuesByField.get(field)])
@@ -1460,7 +1464,10 @@ export class SqliteDatastore {
         }),
         ...lookups.filter(Boolean).map(lookup => lookup.statement),
       ]
-      const rowSets = reads.length ? await this.driver.execute(reads) : []
+      // Usually one read finds the documents of all updates, which can be large.
+      const rowSets = reads.length === 1
+        ? [await this._query(...reads[0], true, 1)]
+        : reads.length ? await this.driver.execute(reads) : []
       // Partition batched field rows by lookup value for O(1) per-update access.
       /** @type {Map<string, { byValue: Map<unknown, { id: unknown, doc: object }[]>, arrays: { id: unknown, doc: object }[] }>} */
       const batchedRowsByField = new Map()
@@ -1469,12 +1476,8 @@ export class SqliteDatastore {
         const rows = rowSets[read++]
         const byValue = new Map()
         const arrays = []
-        // A string can also match an array's JSON text, which reads the row twice
-        const seenRows = new Set()
         for (let i = 0; i < rows.length; i++) {
           const [id, data] = rows[i]
-          if (seenRows.has(id)) continue
-          seenRows.add(id)
           const doc = deserialize(data)
           const entry = { id, doc }
           const fieldVal = doc[field]

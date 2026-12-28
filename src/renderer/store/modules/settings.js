@@ -766,6 +766,37 @@ export function withSharedSettings(operation) {
 }
 
 /**
+ * Runs `update`, which dispatches the updaters of the shared settings
+ * `settingIds`, and saves what they save in one transaction. If that fails,
+ * none is saved, and the previous values show again. Desktop windows, whose
+ * main process tells the others about each save, save them one by one.
+ * @param {import('vuex').Store<any>} store
+ * @param {string[]} settingIds
+ * @param {() => Promise<void>} update
+ * @returns {Promise<boolean>} whether they were saved together
+ */
+export async function saveSettingsTogether(store, settingIds, update) {
+  if (typeof DBSettingHandlers.saveTogether !== 'function') {
+    await update()
+    return true
+  }
+  const previous = settingIds.map(settingId => [settingId, sharedSettingValue(store.state.settings, settingId)])
+  try {
+    await DBSettingHandlers.saveTogether(update)
+    return true
+  } catch (error) {
+    console.error(error)
+    for (const [settingId, value] of previous) {
+      store.commit(defaultMutationId(settingId), value)
+      applySettingSideEffects(store, settingId, store.state.settings[settingId])
+    }
+    // Else sync takes the previous values for new edits.
+    store.commit('setSyncServerSettingUpdatedAt', await readSavedSettingEditTimes())
+    return false
+  }
+}
+
+/**
  * The profile an update of `settingId` saves to, or null for the shared settings.
  * @param {string} settingId
  */

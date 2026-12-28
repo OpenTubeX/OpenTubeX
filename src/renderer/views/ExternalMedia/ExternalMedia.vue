@@ -794,7 +794,6 @@ import { markFeedItemNotificationsRead, markLiveStreamNotificationsRead } from '
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
 import { buildYtDlpPlaybackCacheKey } from '../../helpers/player/ytDlpPlaybackPreload'
 import { preloadRssEpisodes, selectUpcomingRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
-import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { useRootClass } from '../../helpers/rootClasses'
@@ -845,6 +844,7 @@ import { routeWithoutQuery } from '../../tabs/routes'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { openDownloadFiles } from '../../helpers/downloadFiles'
+import { downloadRecordsLoaded } from '../../helpers/downloadRecords'
 import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { holdMedia } from '../../helpers/watchedDownloads'
 import { useSavedTwitchChat } from '../../composables/useSavedTwitchChat'
@@ -932,8 +932,6 @@ let streamedUrl = null
  * @type {(import('../../helpers/watchedDownloads').MediaHold & { historyId: string }) | null}
  */
 let mediaHold = null
-/** How long media waits for the download records before it streams */
-const DOWNLOAD_RECORDS_WAIT_MS = 5000
 /** @type {AbortController | null} */
 let feedChaptersController = null
 const currentTime = ref(0)
@@ -1127,6 +1125,11 @@ let mediaStarted = false
 const pausedForRecovery = ref(false)
 const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isYtDlpMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
   hasConfiguredRestrictedPlaybackAuthentication(store.getters))
+/** The setting stays while no cookies are configured anymore. */
+function usesCookiesForPlayback() {
+  return usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback') && hasConfiguredRestrictedPlaybackAuthentication(store.getters)
+}
+
 let seekTimer = null
 // Digital wellbeing limits count playback even when watch statistics are off.
 const watchTimeTracker = createWatchTimeTracker(
@@ -2629,26 +2632,6 @@ function loadFeedChapters(url, generation) {
 }
 
 /**
- * Resolves once this window has read the download records or failed to, or
- * after a while when reading them takes long, so the media streams instead.
- * @returns {Promise<void>}
- */
-function downloadRecordsLoaded() {
-  const settled = state => state.downloads?.ytDlpDownloadsLoaded || state.downloads?.ytDlpDownloadsLoadFailed
-  // Builds without yt-dlp never read any, and iOS plays only the downloads that Downloads opens here
-  if ((process.env.IS_IOS && route.query.downloadId === undefined) || !supportsYtDlp || !enableDownloads.value || settled(store.state)) return Promise.resolve()
-  return new Promise((resolve) => {
-    const done = () => {
-      clearTimeout(timer)
-      stopWatching()
-      resolve()
-    }
-    const timer = setTimeout(done, DOWNLOAD_RECORDS_WAIT_MS)
-    const stopWatching = store.watch(settled, isSettled => { if (isSettled) done() })
-  })
-}
-
-/**
  * Plays the downloaded file of the media, such as a podcast episode for
  * listening offline, with what its feed, the history and the download know
  * about it.
@@ -2770,7 +2753,7 @@ function retryMedia(url, useCookies) {
  * @param {typeof failedPlayback} [retriedPlayback] where a retry continues, instead of the link or saved position
  * @param {boolean} [refreshCache] runs yt-dlp again instead of reusing its metadata of an earlier load
  */
-async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null, refreshCache = false) {
+async function loadMedia(url, useCookies = usesCookiesForPlayback(), retriedPlayback = null, refreshCache = false) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
   releaseDownloadedFiles()
@@ -2874,7 +2857,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     })
     // A tab restored at startup waits for the downloads, so an episode plays
     // offline from its file instead of failing to stream
-    await downloadRecordsLoaded()
+    if (enableDownloads.value) await downloadRecordsLoaded(store, route)
     if (generation !== loadGeneration) return
     // The cleanup may be removing the file, so it streams instead
     await mediaHold?.ready
@@ -2927,8 +2910,11 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
         startTimestamp = reloadPosition ?? getQueryTimestamp()
         startsAfterReload = reloadPosition !== null
       }
-      // Separate tracks wait for their metadata before choosing the position.
-      startTime.value = getStartPosition(result.source?.separateAudioUrl ? null : result.info.duration)
+      // Separate tracks wait for their metadata before choosing the position. A plain
+      // file has no length before it loads, but the history keeps the one it had.
+      startTime.value = getStartPosition(result.source?.separateAudioUrl
+        ? null
+        : result.info.duration ?? (historyEntry.value?.lengthSeconds || null))
       lastSavedPosition = startTime.value ?? 0
     }
     source.value = result.source

@@ -3,7 +3,7 @@ import { playlistRepairPatch } from '../../playlistRepair'
 import { applyEntryOrder } from '../../orderedItems'
 import * as db from '../index'
 import { isValidSeparateProfileId } from '../profileDatastoreNames.js'
-import { SCOPED_SEEN_MARK_SETTINGS, seenMarksSettingId } from '../../subscriptionSeenMarkSettings.js'
+import { SCOPED_SEEN_MARK_SETTINGS, seenMarksSettingId, shownSeenMarksSetting } from '../../subscriptionSeenMarkSettings.js'
 import { canHaveOwnSettings, profileSettingsId } from '../../profileSettings.js'
 import { updateSettingIfUnchanged } from '../settingRepair'
 import { migrateStoredSettings } from '../settingsMigrations'
@@ -337,8 +337,38 @@ class Settings {
     }
   }
 
+  /** What {@link saveTogether} saves at its end, by setting ID. @type {Map<string, unknown> | null} */
+  static heldValues = null
+
+  /**
+   * Saves the settings that `run` writes in one transaction once it ends, so
+   * that a stop of the app leaves all or none of them saved, and hundreds of
+   * them take one disk sync. Until then, `_findOne` answers with them. Seen
+   * marks and the sync server snapshot are saved right away as usual.
+   * @template T
+   * @param {() => Promise<T>} run
+   * @returns {Promise<T>}
+   */
+  static async saveTogether(run) {
+    await this.migrate()
+    if (this.heldValues) return run()
+    const held = this.heldValues = new Map()
+    try {
+      return await run()
+    } finally {
+      this.heldValues = null
+      if (held.size > 0) {
+        await db.settings.replaceManyAsync(await Promise.all([...held].map(([_id, value]) => encodeSetting(_id, value, this.cipher()))))
+      }
+    }
+  }
+
   static async upsert(_id, value) {
     if (_id === 'syncServerSnapshot') return syncSnapshot.write(value)
+    if (this.heldValues && shownSeenMarksSetting(_id, null) === undefined && _id !== 'rssFeedSeenItems') {
+      this.heldValues.set(_id, value)
+      return
+    }
     this._invalidateSeenMarksPrefetch(_id)
     await this.migrate()
     const encoded = await encodeSetting(_id, value, this.cipher())
@@ -388,6 +418,7 @@ class Settings {
 
   static async _findOne(_id) {
     if (_id === 'syncServerSnapshot') return { _id, value: await syncSnapshot.read() }
+    if (this.heldValues?.has(_id)) return { _id, value: this.heldValues.get(_id) }
     const doc = await db.settings.findOneAsync({ _id })
     if (!doc) return null
     return (await decodeSettings([doc], db.settings, this.cipher()))[0] ?? null
@@ -408,6 +439,16 @@ function historyReplacement(record) {
 
 // Bounds each transaction and, on mobile, each bridge message.
 const HISTORY_UPDATE_BATCH_SIZE = 100
+// Imports write whole records without reading them back, so more fit in one.
+const HISTORY_IMPORT_BATCH_SIZE = 1000
+
+/** Whether two records hold the same fields, in any order. */
+function isSameRecord(record, other) {
+  if (other === undefined) return false
+  const keys = Object.keys(record)
+  return keys.length === Object.keys(other).length &&
+    keys.every(key => Object.hasOwn(other, key) && JSON.stringify(record[key]) === JSON.stringify(other[key]))
+}
 
 /**
  * Applies history updates in batches, each committed in one transaction.
@@ -627,16 +668,33 @@ class History {
   }
 
   static async _mergeRecordsNow(records, merge) {
-    const saved = new Map((await this.db.history.findAsync({ videoId: { $in: records.map(record => record.videoId) } }))
-      .map(record => [record.videoId, record]))
+    // Of a video stored twice, only the record that `find` keeps may be written.
+    const stored = await this.db.history.findAsync({ videoId: { $in: records.map(record => record.videoId) } })
+    const saved = new Map(newestUniqueHistoryRecords(stored).records.map(record => [record.videoId, record]))
     const merged = new Map()
     for (const record of records) {
       merged.set(record.videoId, merge(merged.get(record.videoId) ?? saved.get(record.videoId), record))
     }
     const replacements = [...merged.values()].map(historyReplacement)
-    throwHistoryUpdateError(await updateHistoryRecords(this.db.history, replacements.map(record => ({
-      query: { videoId: record.videoId }, update: record, options: { upsert: true },
-    }))))
+    // Importing a backup again, or finishing an interrupted import, changes few records.
+    const changed = replacements
+      .map(record => ({ ...record, _id: saved.get(record.videoId)?._id ?? uid(16) }))
+      .filter(record => !isSameRecord(record, saved.get(record.videoId)))
+      // Rows are stored by ID, so writing them in that order fills one page after the other.
+      .sort((a, b) => a._id < b._id ? -1 : 1)
+    const results = []
+    for (let index = 0; index < changed.length; index += HISTORY_IMPORT_BATCH_SIZE) {
+      const batch = changed.slice(index, index + HISTORY_IMPORT_BATCH_SIZE)
+      try {
+        await this.db.history.replaceManyAsync(batch)
+      } catch {
+        // A record that cannot be stored must not keep the others out.
+        results.push(...await updateHistoryRecords(this.db.history, batch.map(record => ({
+          query: { _id: record._id }, update: record, options: { upsert: true },
+        }))))
+      }
+    }
+    throwHistoryUpdateError(results)
     return replacements
   }
 

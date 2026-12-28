@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
 import { isRecord } from '../../src/sharedUtils.js'
-import { setUpComponent } from '../helpers/mount-component.mjs'
+import { setUpComposable } from '../helpers/mount-component.mjs'
 
 async function importFile(content, failingKeys = [], authorizedRulesWrite = null) {
   const changes = {}
   const toasts = []
   const settings = { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}', syncServerToken: 'private' }
-  const { importSettings } = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
+  const { importSettings } = await setUpComposable('src/renderer/composables/useDataTransfer.js', {
     stand: {
       parseLineDelimitedJson,
       isRecord,
@@ -21,6 +21,7 @@ async function importFile(content, failingKeys = [], authorizedRulesWrite = null
       migrateLegacySettings: value => value,
       defaultUpdaterId: key => key,
       withSharedSettings: operation => operation(),
+      saveSettingsTogether: async (_store, _ids, update) => { await update(); return true },
       NON_TRANSFERABLE_SETTINGS: new Set(['syncServerToken']),
       transferableSettings: { value: { uiScale: 100, rememberHistory: true, ytDlpAutomaticDownloadRules: '{}' } },
       store: {

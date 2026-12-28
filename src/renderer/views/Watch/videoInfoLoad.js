@@ -1,5 +1,6 @@
 import { usesInvidiousApi } from '../../../apiBackends'
 import { getPlayabilitySubreason } from '../../helpers/api/local'
+import { downloadRecordsLoaded } from '../../helpers/downloadRecords'
 import { showApiErrorToast, showInvidiousFallbackToast } from '../../helpers/utils'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 
@@ -120,6 +121,10 @@ export const videoInfoLoadMethods = {
    * }} options
    */
   handleVideoInfoError: async function (err, { loadGeneration, videoId, metadataOnly, backend }) {
+    if (!metadataOnly) {
+      await downloadRecordsLoaded(this.$store, this.tabRoute)
+      if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+    }
     metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
     let error = err

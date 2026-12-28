@@ -74,6 +74,7 @@ import { isHistoryEntryWatched } from '../../helpers/history'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { markVideoNotificationsRead } from '../../helpers/notificationHistory'
 import { markWatchedThreadOpened } from '../../helpers/commentReplyNotifications'
+import { downloadRecordsLoaded } from '../../helpers/downloadRecords'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { parseLocalVideoGames } from '../../helpers/video-games'
@@ -1874,7 +1875,11 @@ export default defineComponent({
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       // The late /next data has already arrived
       if (getConnectionState() === 'offline' && !lateWatchNext) {
-        if (metadataOnly || this.finishDownloadedPlaybackWithoutMetadata()) return
+        if (metadataOnly) return
+        await downloadRecordsLoaded(this.$store, this.tabRoute)
+        if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+        // The connection can be back by now, and then the page needs its metadata
+        if (getConnectionState() === 'offline' && this.finishDownloadedPlaybackWithoutMetadata()) return
         // Keep the metadata request queued for reconnect instead of abandoning
         // the watch page with its loading skeleton still visible.
       }
@@ -1911,6 +1916,8 @@ export default defineComponent({
               shouldGeneratePoToken: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
                 (!process.env.IS_CAPACITOR || !this.isYtDlpPlaybackRequested())
             })
+        // The page can know its video before its downloads, such as of a tab restored at startup
+        if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute)
         if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
         metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
@@ -2749,7 +2756,11 @@ export default defineComponent({
       await Promise.all([initializeNetworkRecovery().ready, this.holdCurrentMedia()?.ready])
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       if (getConnectionState() === 'offline') {
-        if (metadataOnly || this.finishDownloadedPlaybackWithoutMetadata()) return
+        if (metadataOnly) return
+        await downloadRecordsLoaded(this.$store, this.tabRoute)
+        if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+        // The connection can be back by now, and then the page needs its metadata
+        if (getConnectionState() === 'offline' && this.finishDownloadedPlaybackWithoutMetadata()) return
         // The shared network queue resumes this request when connectivity returns.
       }
       if (!metadataOnly) this.scheduleDownloadedPlaybackFallback(loadGeneration, videoId)
@@ -2766,6 +2777,8 @@ export default defineComponent({
         // As the preferred API, it fails at once when the server is unreachable, for the fallback
         : invidiousGetVideoInformation(videoId, invidiousFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback })))
         .then(async result => {
+          // The page can know its video before its downloads, such as of a tab restored at startup
+          if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute)
           if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
           metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
