@@ -1397,6 +1397,8 @@ Settings:
     Update Managed Tools: Обновяване
     Managed Tools Download Error Template: 'Управляваните инструменти не можаха да бъдат изтеглени: {errors}'
     Download Folder: Папка за изтегляния
+    Download Only on Unmetered Networks: Изтегляне само в нетаксувани мрежи
+    Download Only on Unmetered Networks Description: Изтеглянията изчакват Wi-Fi или друга нетаксувана мрежа.
     Global Additional yt-dlp Arguments: Допълнителни аргументи на yt-dlp
     Concurrent Downloads: Едновременни изтегляния
     Bandwidth Limit: Ограничение на пропускателната способност (KiB/s)
@@ -2276,6 +2278,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, прокси, цензура"
     Download Settings:
       Enable Downloads: "офлайн, изтегляне, запазване на видеа"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, безжична мрежа, мобилни данни
     Password Settings:
       Set Password: "заключване, PIN, парола, защита на настройките"
     Distraction Free Settings:
@@ -3231,6 +3234,7 @@ Tooltips:
   Download Settings:
     Download Folder: Видеоклиповете се запазват в тази папка. Оставете празно, за да използвате системната папка за изтегляния.
     Download Folder iOS: Видеата се запазват в тази папка. Оставете празно, за да се използва папката на приложението във „Файлове“, която се изтрива заедно с приложението.
+    Download Only on Unmetered Networks: Когато мрежата стане таксувана, например при мобилни данни, текущите изтегляния спират и продължават по-късно. На Android записите на живо приключват и се запазват.
     Global Additional yt-dlp Arguments: Допълнителни аргументи от командния ред, подавани на yt-dlp при всяко изтегляне, например --cookies-from-browser firefox.
     Concurrent Downloads: Максималният брой задачи на yt-dlp, които могат да се изпълняват едновременно.
     Bandwidth Limit: Ограничава общата скорост на прехвърляне на опашката, като разпределя ограничението между едновременните задачи. Въведете 0 за неограничена скорост.
@@ -3427,6 +3431,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Тази опция на yt-dlp не е разрешена: {option}'
   Customize Download: 'Персонализиране…'
   Download Started: 'Започна изтеглянето на „{title}“'
+  Download Waiting for Unmetered Network: '„{title}“ ще се изтегли в нетаксувана мрежа'
   Already Downloading: '„{title}“ вече се изтегля'
   Stop Recording: "Спиране на записа"
   Recording: "Записване"

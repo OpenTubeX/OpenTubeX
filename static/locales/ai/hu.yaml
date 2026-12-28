@@ -1403,6 +1403,8 @@ Settings:
     Update Managed Tools: Frissítés
     Managed Tools Download Error Template: 'Nem sikerült letölteni a felügyelt eszközöket: {errors}'
     Download Folder: Letöltési mappa
+    Download Only on Unmetered Networks: Letöltés csak nem forgalomkorlátos hálózaton
+    Download Only on Unmetered Networks Description: A letöltések Wi-Fire vagy más nem forgalomkorlátos hálózatra várnak.
     Global Additional yt-dlp Arguments: További yt-dlp argumentumok
     Concurrent Downloads: Egyidejű letöltések
     Bandwidth Limit: Sávszélességkorlát (KiB/s)
@@ -2272,6 +2274,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzúra, proxy"
     Download Settings:
       Enable Downloads: "offline, videók mentése, letöltés"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobiladat, mobilnet
     Password Settings:
       Set Password: "zárolás, PIN, beállítások védelme, jelszó"
     Distraction Free Settings:
@@ -3210,6 +3213,7 @@ Tooltips:
   Download Settings:
     Download Folder: A videók ebbe a mappába kerülnek. Hagyja üresen a rendszer Letöltések mappájának használatához.
     Download Folder iOS: A videók ebbe a mappába kerülnek. Hagyja üresen az app Fájlokban lévő mappájának használatához, amely az appal együtt törlődik.
+    Download Only on Unmetered Networks: Ha a hálózat forgalomkorlátossá válik, például mobiladat használatakor, a futó letöltések leállnak, majd később folytatódnak. Androidon az élő felvételek befejeződnek és mentésre kerülnek.
     Global Additional yt-dlp Arguments: Minden letöltésnél a yt-dlp számára átadott további parancssori argumentumok, például --cookies-from-browser firefox.
     Concurrent Downloads: Az egyszerre futtatható yt-dlp-feladatok legnagyobb száma.
     Bandwidth Limit: A várólista összesített átviteli sebességének korlátozása az érték egyidejű feladatok közötti elosztásával. A 0 korlátlan sebességet jelent.
@@ -3404,6 +3408,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ez a yt-dlp-beállítás nem engedélyezett: {option}'
   Customize Download: 'Testreszabás…'
   Download Started: 'A(z) „{title}” letöltése elkezdődött'
+  Download Waiting for Unmetered Network: 'A(z) „{title}” nem forgalomkorlátos hálózaton fog letöltődni'
   Already Downloading: 'A(z) „{title}” letöltése már folyamatban van'
   Stop Recording: "Felvétel leállítása"
   Recording: "Felvétel folyamatban"

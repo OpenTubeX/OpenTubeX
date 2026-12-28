@@ -864,6 +864,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       'Download Settings',
       'Enable Downloads',
       'Download Folder',
+      'Download Only on Unmetered Networks',
       'Concurrent Downloads',
       'Bandwidth Limit',
       'Global Additional yt-dlp Arguments',

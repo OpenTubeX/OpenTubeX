@@ -1404,6 +1404,8 @@ Settings:
     Update Managed Tools: Güncelle
     Managed Tools Download Error Template: 'Yönetilen araçlar indirilemedi: {errors}'
     Download Folder: İndirme Klasörü
+    Download Only on Unmetered Networks: Yalnızca sınırsız ağlarda indir
+    Download Only on Unmetered Networks Description: İndirmeler Wi-Fi veya başka bir sınırsız ağı bekler.
     Global Additional yt-dlp Arguments: Ek yt-dlp argümanları
     Concurrent Downloads: Eş Zamanlı İndirmeler
     Bandwidth Limit: Bant genişliği sınırı (KiB/s)
@@ -2273,6 +2275,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, sansür, proxy, vekil sunucu"
     Download Settings:
       Enable Downloads: "çevrimdışı, videoları kaydet, indir"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, kablosuz ağ, mobil veri, hücresel veri
     Password Settings:
       Set Password: "kilit, PIN, ayarları koru, parola, şifre"
     Distraction Free Settings:
@@ -3210,6 +3213,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videolar bu klasöre kaydedilir. Sisteminizin İndirilenler klasörünü kullanmak için boş bırakın.
     Download Folder iOS: Videolar bu klasöre kaydedilir. Dosyalar’daki uygulama klasörünü kullanmak için boş bırakın; bu klasör uygulamayla birlikte silinir.
+    Download Only on Unmetered Networks: Ağ sınırlı hale geldiğinde, örneğin mobil veride, süren indirmeler durur ve daha sonra devam eder. Android'de canlı yayın kayıtları sona erer ve kaydedilir.
     Global Additional yt-dlp Arguments: Her indirmede yt-dlp'ye iletilen ek komut satırı argümanları, örneğin --cookies-from-browser firefox.
     Concurrent Downloads: Aynı anda çalışabilecek en fazla yt-dlp işi sayısı.
     Bandwidth Limit: Bu sınırı eş zamanlı işler arasında bölerek kuyruğun toplam aktarım hızını sınırlar. Sınır koymamak için 0 girin.
@@ -3404,6 +3408,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Bu yt-dlp seçeneğine izin verilmiyor: {option}'
   Customize Download: 'Özelleştir…'
   Download Started: '"{title}" indirilmeye başlandı'
+  Download Waiting for Unmetered Network: '"{title}" sınırsız bir ağda indirilecek'
   Already Downloading: '"{title}" zaten indiriliyor'
   Stop Recording: "Kaydı durdur"
   Recording: "Kaydediliyor"

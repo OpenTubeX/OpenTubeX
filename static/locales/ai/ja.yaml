@@ -1403,6 +1403,8 @@ Settings:
     Update Managed Tools: 更新
     Managed Tools Download Error Template: '管理対象ツールをダウンロードできませんでした: {errors}'
     Download Folder: ダウンロードフォルダー
+    Download Only on Unmetered Networks: 従量制ではないネットワークでのみダウンロード
+    Download Only on Unmetered Networks Description: ダウンロードは Wi-Fi などの従量制ではないネットワークを待ちます。
     Global Additional yt-dlp Arguments: 追加のyt-dlp引数
     Concurrent Downloads: 同時ダウンロード数
     Bandwidth Limit: 帯域幅の上限 (KiB/s)
@@ -2272,6 +2274,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, 検閲, プロキシ"
     Download Settings:
       Enable Downloads: "オフライン, 動画を保存, ダウンロード"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, 無線LAN, モバイルデータ, モバイル通信
     Password Settings:
       Set Password: "ロック, PIN, 設定を保護, パスワード"
     Distraction Free Settings:
@@ -3209,6 +3212,7 @@ Tooltips:
   Download Settings:
     Download Folder: 動画をこのフォルダーに保存します。空欄にすると、システムのダウンロードフォルダーを使用します。
     Download Folder iOS: 動画はこのフォルダーに保存されます。空欄の場合は「ファイル」のアプリフォルダーを使用します。このフォルダーはアプリと一緒に削除されます。
+    Download Only on Unmetered Networks: モバイルデータなどの従量制ネットワークに切り替わると、実行中のダウンロードは停止し、後で再開します。Android では、ライブの録画は終了して保存されます。
     Global Additional yt-dlp Arguments: 'すべてのダウンロードでyt-dlpに渡す追加のコマンドライン引数です。例: --cookies-from-browser firefox'
     Concurrent Downloads: 同時に実行できるyt-dlpジョブの最大数です。
     Bandwidth Limit: この上限を同時実行中のジョブで分け、キュー全体の転送速度を制限します。無制限にするには0を入力してください。
@@ -3403,6 +3407,7 @@ Downloads:
   Unsupported yt-dlp Option: 'この yt-dlp オプションは使用できません: {option}'
   Customize Download: 'カスタマイズ…'
   Download Started: '「{title}」のダウンロードを開始しました'
+  Download Waiting for Unmetered Network: '「{title}」は従量制ではないネットワークでダウンロードされます'
   Already Downloading: '「{title}」はすでにダウンロード中です'
   Stop Recording: "録画を停止"
   Recording: "録画中"

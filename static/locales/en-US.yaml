@@ -1149,6 +1149,7 @@ Settings:
       Enable Tor / Proxy: VPN, Tor, censorship
     Download Settings:
       Enable Downloads: offline, save videos
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobile data, cellular
     Password Settings:
       Set Password: lock, PIN, protect settings
     Distraction Free Settings:
@@ -2177,6 +2178,8 @@ Settings:
     Update Managed Tools: Update
     Managed Tools Download Error Template: 'Could not download the managed tools: {errors}'
     Download Folder: "Download folder"
+    Download Only on Unmetered Networks: Download only on unmetered networks
+    Download Only on Unmetered Networks Description: Downloads wait for Wi-Fi or another unmetered network.
     Global Additional yt-dlp Arguments: Additional yt-dlp arguments
     Concurrent Downloads: Concurrent downloads
     Bandwidth Limit: Bandwidth limit (KiB/s)
@@ -4423,6 +4426,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videos are saved to this folder. Leave blank to use your system's Downloads folder.
     Download Folder iOS: Videos are saved to this folder. Leave blank to use the app folder in Files, which is deleted together with the app.
+    Download Only on Unmetered Networks: When the network becomes metered, such as on mobile data, running downloads stop and continue later. On Android, live recordings end and are saved.
     Global Additional yt-dlp Arguments: Additional command line arguments passed to yt-dlp for every download, for example --cookies-from-browser firefox.
     Concurrent Downloads: The maximum number of yt-dlp jobs that may run at once.
     Bandwidth Limit: Caps the queue's combined transfer rate by dividing this limit between concurrent jobs. Enter 0 for no limit.
@@ -4781,6 +4785,7 @@ Downloads:
   Download Playlist: Download Playlist
   Customize Download: Customize…
   Download Started: 'Started downloading "{title}"'
+  Download Waiting for Unmetered Network: '"{title}" will download on an unmetered network'
   Already Downloading: '"{title}" is already downloading'
   Downloading: Downloading
   Queue: Queue

@@ -1404,6 +1404,8 @@ Settings:
     Update Managed Tools: "Hizivaat"
     Managed Tools Download Error Template: "N'eus ket bet gallet pellgargañ an ostilhoù meret: {errors}"
     Download Folder: "Teuliad pellgargañ"
+    Download Only on Unmetered Networks: Pellgargañ war ar rouedadoù hep muzuliañ hepken
+    Download Only on Unmetered Networks Description: Gortoz a ra ar pellgargadurioù ur rouedad Wi-Fi pe ur rouedad all hep muzuliañ.
     Global Additional yt-dlp Arguments: Arventennoù ouzhpenn yt-dlp
     Concurrent Downloads: "Pellgargadennoù war un dro"
     Bandwidth Limit: Bevenn ledander-bann (KiB/s)
@@ -2275,6 +2277,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, proksi, sensuriñ"
     Download Settings:
       Enable Downloads: "ezlinenn, pellgargañ, enrollañ videoioù"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, roadennoù hezoug
     Password Settings:
       Set Password: "prennañ, PIN, ger-tremen, gwareziñ an arventennoù"
     Distraction Free Settings:
@@ -3221,6 +3224,7 @@ Tooltips:
   Download Settings:
     Download Folder: "Enrollet e vez ar videoioù en teuliad-mañ. Laoskit goullo evit implijout teuliad Pellgargadennoù ho reizhiad."
     Download Folder iOS: Enrollet e vez ar videoioù en teuliad-mañ. Lezit goullo evit ober gant teuliad an arload e Restroù, a vez dilamet gant an arload.
+    Download Only on Unmetered Networks: Pa vez muzuliet ar rouedad, da skouer gant ar roadennoù hezoug, e paouez ar pellgargadurioù war ober hag e kendalc'hont diwezhatoc'h. War Android ec'h echu an enrolladennoù war-eeun hag e vezont enrollet.
     Global Additional yt-dlp Arguments: "Arventennoù arc'had ouzhpenn tremenet da yt-dlp evit pep pellgargadenn, da skouer --cookies-from-browser firefox."
     Concurrent Downloads: "Niver brasañ a labourioù yt-dlp a c'hall bezañ erounit war un dro."
     Bandwidth Limit: "Bevenniñ a ra fonnder treuzkas bodaet al lost en ur rannañ ar vevenn-mañ etre al labourioù war un dro. Lakait 0 evit chom hep bevenn."
@@ -3415,6 +3419,7 @@ Downloads:
   Unsupported yt-dlp Option: 'N''eo ket aotreet an dibarzh yt-dlp-mañ: {option}'
   Customize Download: 'Personelaat…'
   Download Started: 'Kroget eo bet pellgargañ "{title}"'
+  Download Waiting for Unmetered Network: 'Pellgarget e vo "{title}" war ur rouedad hep muzuliañ'
   Already Downloading: 'O pellgargañ "{title}" emeur dija'
   Stop Recording: "Paouez gant an enrolladenn"
   Recording: "O enrollañ"

@@ -1361,6 +1361,8 @@ Settings:
     Update Managed Tools: تحديث
     Managed Tools Download Error Template: 'تعذر تنزيل الأدوات المُدارة: {errors}'
     Download Folder: مجلد التنزيل
+    Download Only on Unmetered Networks: التنزيل على الشبكات غير المحدودة فقط
+    Download Only on Unmetered Networks Description: تنتظر التنزيلات شبكة Wi-Fi أو شبكة أخرى غير محدودة.
     Global Additional yt-dlp Arguments: وسيطات yt-dlp الإضافية
     Concurrent Downloads: التنزيلات المتزامنة
     Bandwidth Limit: حد النطاق الترددي (KiB/s)
@@ -2251,6 +2253,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, بروكسي, وكيل, حجب, رقابة"
     Download Settings:
       Enable Downloads: "بدون إنترنت, أوفلاين, تنزيل, حفظ الفيديوهات"
+      Download Only on Unmetered Networks: واي فاي, Wi-Fi, wifi, بيانات الجوال, بيانات الهاتف
     Password Settings:
       Set Password: "قفل, PIN, كلمة مرور, حماية الإعدادات"
     Distraction Free Settings:
@@ -3216,6 +3219,7 @@ Tooltips:
   Download Settings:
     Download Folder: يتم حفظ مقاطع الفيديو في هذا المجلد. اتركه فارغًا لاستخدام مجلد التنزيلات الخاص بنظامك.
     Download Folder iOS: تُحفظ الفيديوهات في هذا المجلد. اتركه فارغًا لاستخدام مجلد التطبيق في «الملفات»، الذي يُحذف مع التطبيق.
+    Download Only on Unmetered Networks: عندما تصبح الشبكة محدودة، كما في بيانات الجوال، تتوقف التنزيلات الجارية وتُستأنف لاحقًا. على Android، تنتهي تسجيلات البث المباشر ويتم حفظها.
     Global Additional yt-dlp Arguments: يتم تمرير وسيطات سطر الأوامر الإضافية إلى yt-dlp لكل عملية تنزيل، على سبيل المثال --cookies-from-browser Firefox.
     Concurrent Downloads: الحد الأقصى لعدد مهام yt-dlp التي يمكن تشغيلها مرة واحدة.
     Bandwidth Limit: يحدد معدل النقل المدمج لقائمة الانتظار عن طريق تقسيم هذا الحد بين المهام المتزامنة. أدخل 0 بلا حدود.
@@ -3412,6 +3416,7 @@ Downloads:
   Unsupported yt-dlp Option: 'خيار yt-dlp هذا غير مسموح به: {option}'
   Customize Download: 'تخصيص…'
   Download Started: 'بدأ تنزيل "{title}"'
+  Download Waiting for Unmetered Network: 'سيتم تنزيل "{title}" على شبكة غير محدودة'
   Already Downloading: 'يجري تنزيل "{title}" بالفعل'
   Stop Recording: "إيقاف التسجيل"
   Recording: "جارٍ التسجيل"

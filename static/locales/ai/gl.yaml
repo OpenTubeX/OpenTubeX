@@ -1415,6 +1415,8 @@ Settings:
     Update Managed Tools: Actualizar
     Managed Tools Download Error Template: 'Non se puideron descargar as ferramentas xestionadas: {errors}'
     Download Folder: Cartafol de descargas
+    Download Only on Unmetered Networks: Descargar só en redes sen límite de datos
+    Download Only on Unmetered Networks Description: As descargas agardan por unha rede wifi ou outra sen límite de datos.
     Global Additional yt-dlp Arguments: Argumentos adicionais de yt-dlp
     Concurrent Downloads: Descargas simultáneas
     Bandwidth Limit: Límite de largura de banda (KiB/s)
@@ -2305,6 +2307,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, censura"
     Download Settings:
       Enable Downloads: "sen conexión, offline, gardar vídeos, descargar"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, datos móbiles
     Password Settings:
       Set Password: "bloquear, PIN, protexer axustes, contrasinal"
     Distraction Free Settings:
@@ -3271,6 +3274,7 @@ Tooltips:
   Download Settings:
     Download Folder: Os vídeos gárdanse neste cartafol. Déixao en branco para usar o cartafol Descargas do sistema.
     Download Folder iOS: Os vídeos gárdanse neste cartafol. Déixao baleiro para usar o cartafol da aplicación en Ficheiros, que se elimina xunto coa aplicación.
+    Download Only on Unmetered Networks: Cando a rede pasa a ter límite de datos, como cos datos móbiles, as descargas en curso detéñense e continúan máis tarde. En Android, as gravacións en directo rematan e gárdanse.
     Global Additional yt-dlp Arguments: Argumentos adicionais da liña de ordes que se pasan a yt-dlp en todas as descargas, por exemplo --cookies-from-browser firefox.
     Concurrent Downloads: Número máximo de tarefas de yt-dlp que se poden executar á vez.
     Bandwidth Limit: Limita a velocidade de transferencia combinada da cola repartindo o límite entre as tarefas simultáneas. Introduce 0 para non establecer ningún límite.
@@ -3467,6 +3471,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Esta opción de yt-dlp non está permitida: {option}'
   Customize Download: 'Personalizar…'
   Download Started: 'Comezou a descarga de «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» descargarase nunha rede sen límite de datos'
   Already Downloading: '«{title}» xa se está a descargar'
   Stop Recording: "Deter a gravación"
   Recording: "Gravando"

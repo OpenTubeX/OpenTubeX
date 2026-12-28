@@ -1406,6 +1406,8 @@ Settings:
     Update Managed Tools: Uppfæra
     Managed Tools Download Error Template: 'Ekki tókst að hlaða niður verkfærunum í umsjón OpenTubeX: {errors}'
     Download Folder: Niðurhalsmappa
+    Download Only on Unmetered Networks: Sækja aðeins á ómældum netum
+    Download Only on Unmetered Networks Description: Niðurhal bíður eftir Wi-Fi eða öðru ómældu neti.
     Global Additional yt-dlp Arguments: Viðbótarviðföng yt-dlp
     Concurrent Downloads: Samtímis niðurhöl
     Bandwidth Limit: Bandbreiddarmörk (KiB/s)
@@ -2279,6 +2281,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, ritskoðun, milliþjónn"
     Download Settings:
       Enable Downloads: "ónettengt, vista myndskeið, sækja"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, þráðlaust net, farsímagögn
     Password Settings:
       Set Password: "læsa, PIN, verja stillingar, lykilorð"
     Distraction Free Settings:
@@ -3226,6 +3229,7 @@ Tooltips:
   Download Settings:
     Download Folder: Myndbönd vistast í þessa möppu. Skildu reitinn eftir auðan til að nota niðurhalsmöppu kerfisins.
     Download Folder iOS: Myndbönd eru vistuð í þessa möppu. Skildu eftir autt til að nota möppu forritsins í Files, sem er eytt ásamt forritinu.
+    Download Only on Unmetered Networks: Þegar netið verður mælt, til dæmis á farsímagögnum, stöðvast niðurhal í gangi og heldur áfram síðar. Á Android lýkur upptökum í beinni og þær eru vistaðar.
     Global Additional yt-dlp Arguments: Viðbótarviðföng skipanalínu sem eru send til yt-dlp við hvert niðurhal, til dæmis --cookies-from-browser firefox.
     Concurrent Downloads: Hámarksfjöldi yt-dlp-verka sem mega keyra samtímis.
     Bandwidth Limit: Takmarkar samanlagðan flutningshraða biðraðarinnar með því að skipta þessum mörkum milli verka sem keyra samtímis. Sláðu inn 0 fyrir engin mörk.
@@ -3420,6 +3424,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Þessi yt-dlp valkostur er ekki leyfður: {option}'
   Customize Download: 'Sérsníða…'
   Download Started: 'Byrjað að sækja „{title}“'
+  Download Waiting for Unmetered Network: '„{title}“ verður sótt á ómældu neti'
   Already Downloading: 'Nú þegar er verið að sækja „{title}“'
   Stop Recording: "Stöðva upptöku"
   Recording: "Tekur upp"

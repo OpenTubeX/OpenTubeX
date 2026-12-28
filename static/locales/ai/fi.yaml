@@ -1404,6 +1404,8 @@ Settings:
     Update Managed Tools: Päivitä
     Managed Tools Download Error Template: 'Hallittuja työkaluja ei voitu ladata: {errors}'
     Download Folder: Latauskansio
+    Download Only on Unmetered Networks: Lataa vain rajoittamattomissa verkoissa
+    Download Only on Unmetered Networks Description: Lataukset odottavat Wi-Fiä tai muuta rajoittamatonta verkkoa.
     Global Additional yt-dlp Arguments: Ylimääräiset yt-dlp-argumentit
     Concurrent Downloads: Samanaikaiset lataukset
     Bandwidth Limit: Kaistanleveysrajoitus (KiB/s)
@@ -2276,6 +2278,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, sensuuri, välityspalvelin"
     Download Settings:
       Enable Downloads: "offline, ilman yhteyttä, tallenna videot, lataa"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, WLAN, mobiilidata, langaton verkko
     Password Settings:
       Set Password: "lukitus, PIN, salasana, suojaa asetukset"
     Distraction Free Settings:
@@ -3219,6 +3222,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videot tallennetaan tähän kansioon. Jos kenttä jätetään tyhjäksi, käytetään järjestelmän Lataukset-kansiota.
     Download Folder iOS: Videot tallennetaan tähän kansioon. Jätä tyhjäksi, jos haluat käyttää sovelluksen kansiota Tiedostot-apissa. Se poistetaan sovelluksen mukana.
+    Download Only on Unmetered Networks: Kun verkko muuttuu rajoitetuksi, esimerkiksi mobiilidataa käytettäessä, käynnissä olevat lataukset pysähtyvät ja jatkuvat myöhemmin. Androidissa livetallennukset päättyvät ja tallennetaan.
     Global Additional yt-dlp Arguments: Kaikissa latauksissa yt-dlp:lle välitettävät komentorivin lisäargumentit, esimerkiksi --cookies-from-browser firefox.
     Concurrent Downloads: Samanaikaisesti suoritettavien yt-dlp-töiden enimmäismäärä.
     Bandwidth Limit: Rajoittaa jonon yhteenlaskettua siirtonopeutta jakamalla tämän rajan samanaikaisten töiden kesken. Arvo 0 poistaa rajoituksen.
@@ -3413,6 +3417,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Tämä yt-dlp-valinta ei ole sallittu: {option}'
   Customize Download: 'Mukauta…'
   Download Started: 'Kohteen ”{title}” lataus aloitettiin'
+  Download Waiting for Unmetered Network: '”{title}” odottaa rajoittamatonta verkkoa'
   Already Downloading: 'Kohdetta ”{title}” ladataan jo'
   Stop Recording: "Lopeta tallennus"
   Recording: "Tallennetaan"

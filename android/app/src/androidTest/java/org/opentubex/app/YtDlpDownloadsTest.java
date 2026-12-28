@@ -410,6 +410,7 @@ public class YtDlpDownloadsTest {
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
         queue.conditions = new YtDlpDownloads.Conditions() {
             @Override public boolean unmetered() { return met[0]; }
+            @Override public boolean metered() { return !met[0]; }
             @Override public boolean charging() { return met[1]; }
             @Override public void wakeWhen(boolean unmetered, boolean charging) { wakes.add(unmetered + "/" + charging); }
         };
@@ -435,6 +436,51 @@ public class YtDlpDownloadsTest {
             assertFalse("Waiting state changes are saved", new YtDlpDownloads(context, state, () -> {}).list().getJSONObject(0).has("waitingFor"));
             assertEquals(asList(automatic), queue.claim());
         } finally { queue.cancelAll(); }
+    }
+
+    @Test public void downloadsStopOnMeteredNetworksAndContinueOnUnmeteredOnes() throws Exception {
+        String[] network = {"metered"};
+        YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
+        queue.conditions = new YtDlpDownloads.Conditions() {
+            @Override public boolean unmetered() { return network[0].equals("unmetered"); }
+            @Override public boolean metered() { return network[0].equals("metered"); }
+            @Override public boolean charging() { return false; }
+            @Override public void wakeWhen(boolean unmetered, boolean charging) { }
+        };
+        Thread running = null;
+        try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
+            JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri).put("concurrency", 1).put("requireUnmetered", true);
+            JSONArray args = new JSONArray(asList("--output", "demo.%(ext)s", "--limit-rate", "20K", server.url()));
+            JSONObject added = queue.add(new JSONObject().put("mode", "video").put("videoId", "___________"), args, config, -1);
+            long id = added.getLong("id");
+            assertEquals("unmetered", added.getString("waitingFor"));
+            assertTrue(queue.claim().isEmpty());
+            network[0] = "unmetered";
+            assertEquals(asList(id), queue.claim());
+            running = new Thread(() -> queue.run(id));
+            running.start();
+            long deadline = System.currentTimeMillis() + 60000;
+            while (queue.list().getJSONObject(0).optDouble("percent") < 1 && running.isAlive() && System.currentTimeMillis() < deadline) Thread.sleep(50);
+            assertTrue("Download failed: " + queue.list(), running.isAlive());
+            network[0] = "none";
+            queue.claim();
+            assertEquals("A lost connection alone does not stop it", "downloading", queue.list().getJSONObject(0).getString("status"));
+            network[0] = "metered";
+            assertTrue(queue.claim().isEmpty());
+            running.join(5000);
+            assertFalse(running.isAlive());
+            JSONObject waiting = queue.list().getJSONObject(0);
+            assertEquals("queued", waiting.getString("status"));
+            assertEquals("unmetered", waiting.getString("waitingFor"));
+            network[0] = "unmetered";
+            assertEquals(asList(id), queue.claim());
+            queue.run(id);
+            assertEquals("completed", queue.list().getJSONObject(0).getString("status"));
+            assertTrue("It did not continue from the partial file", server.rangeRequests.get() > 0);
+        } finally {
+            queue.cancelAll();
+            if (running != null) { running.interrupt(); running.join(5000); }
+        }
     }
 
     @Test public void feedRefreshesKeepRemovedAndWatchedVideosOutOfTheQueue() throws Exception {

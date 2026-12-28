@@ -1404,6 +1404,8 @@ Settings:
     Update Managed Tools: Cập nhật
     Managed Tools Download Error Template: 'Không thể tải các công cụ được quản lý: {errors}'
     Download Folder: Thư mục tải xuống
+    Download Only on Unmetered Networks: Chỉ tải xuống trên mạng không đo lưu lượng
+    Download Only on Unmetered Networks Description: Các lượt tải xuống sẽ chờ Wi-Fi hoặc mạng không đo lưu lượng khác.
     Global Additional yt-dlp Arguments: Đối số yt-dlp bổ sung
     Concurrent Downloads: Số lượt tải đồng thời
     Bandwidth Limit: Giới hạn băng thông (KiB/s)
@@ -2279,6 +2281,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, kiểm duyệt, proxy"
     Download Settings:
       Enable Downloads: "ngoại tuyến, offline, lưu video, tải xuống"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, dữ liệu di động, mạng di động
     Password Settings:
       Set Password: "khóa, mã PIN, bảo vệ cài đặt, mật khẩu"
     Distraction Free Settings:
@@ -3227,6 +3230,7 @@ Tooltips:
   Download Settings:
     Download Folder: Video được lưu vào thư mục này. Để trống để dùng thư mục Tải xuống của hệ thống.
     Download Folder iOS: Video được lưu vào thư mục này. Để trống để dùng thư mục ứng dụng trong Tệp, thư mục này sẽ bị xóa cùng với ứng dụng.
+    Download Only on Unmetered Networks: Khi mạng chuyển sang loại đo lưu lượng, chẳng hạn như dữ liệu di động, các lượt tải xuống đang chạy sẽ dừng và tiếp tục sau. Trên Android, bản ghi phát trực tiếp sẽ kết thúc và được lưu.
     Global Additional yt-dlp Arguments: Đối số dòng lệnh bổ sung được chuyển cho yt-dlp trong mọi lượt tải, ví dụ --cookies-from-browser firefox.
     Concurrent Downloads: Số tác vụ yt-dlp tối đa có thể chạy cùng lúc.
     Bandwidth Limit: Giới hạn tổng tốc độ truyền của hàng đợi bằng cách chia giới hạn này cho các tác vụ đồng thời. Nhập 0 để không giới hạn.
@@ -3423,6 +3427,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Tùy chọn yt-dlp này không được phép: {option}'
   Customize Download: 'Tùy chỉnh…'
   Download Started: 'Đã bắt đầu tải xuống "{title}"'
+  Download Waiting for Unmetered Network: '"{title}" sẽ được tải xuống trên mạng không đo lưu lượng'
   Already Downloading: '"{title}" đang được tải xuống'
   Stop Recording: "Dừng ghi"
   Recording: "Đang ghi"

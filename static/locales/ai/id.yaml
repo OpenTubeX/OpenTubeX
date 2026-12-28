@@ -1404,6 +1404,8 @@ Settings:
     Update Managed Tools: Perbarui
     Managed Tools Download Error Template: 'Tidak dapat mengunduh alat terkelola: {errors}'
     Download Folder: Folder Unduhan
+    Download Only on Unmetered Networks: Unduh hanya di jaringan tidak terukur
+    Download Only on Unmetered Networks Description: Unduhan menunggu Wi-Fi atau jaringan tidak terukur lainnya.
     Global Additional yt-dlp Arguments: Argumen tambahan yt-dlp
     Concurrent Downloads: Unduhan serentak
     Bandwidth Limit: Batas lebar pita (KiB/s)
@@ -2274,6 +2276,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, sensor, proksi"
     Download Settings:
       Enable Downloads: "offline, simpan video, unduh"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, data seluler, paket data, kuota
     Password Settings:
       Set Password: "kunci, PIN, lindungi pengaturan, kata sandi"
     Distraction Free Settings:
@@ -3226,6 +3229,7 @@ Tooltips:
   Download Settings:
     Download Folder: Video disimpan ke folder ini. Biarkan kosong untuk menggunakan folder Unduhan sistem.
     Download Folder iOS: Video disimpan ke folder ini. Kosongkan untuk menggunakan folder aplikasi di File, yang ikut dihapus bersama aplikasi.
+    Download Only on Unmetered Networks: Saat jaringan menjadi terukur, misalnya dengan data seluler, unduhan yang berjalan berhenti dan dilanjutkan nanti. Di Android, rekaman siaran langsung diakhiri dan disimpan.
     Global Additional yt-dlp Arguments: Argumen baris perintah tambahan yang diteruskan ke yt-dlp untuk setiap unduhan, misalnya --cookies-from-browser firefox.
     Concurrent Downloads: Jumlah maksimum tugas yt-dlp yang dapat berjalan sekaligus.
     Bandwidth Limit: Membatasi total laju transfer antrean dengan membagi batas ini di antara tugas yang berjalan serentak. Masukkan 0 untuk tanpa batas.
@@ -3420,6 +3424,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Opsi yt-dlp ini tidak diizinkan: {option}'
   Customize Download: 'Sesuaikan…'
   Download Started: 'Mulai mengunduh "{title}"'
+  Download Waiting for Unmetered Network: '"{title}" akan diunduh di jaringan tidak terukur'
   Already Downloading: '"{title}" sudah sedang diunduh'
   Stop Recording: "Hentikan perekaman"
   Recording: "Merekam"

@@ -510,6 +510,7 @@ const VISIBILITY_RULES = {
   'download-templates': { '*': withMediaDownloads },
   download: {
     ...each(['Download Settings', 'Enable Downloads'], always),
+    'Download Only on Unmetered Networks': context => context.isCapacitor && context.getters.getEnableDownloads,
     '*': ({ getters }) => getters.getEnableDownloads
   },
   'general-sections': {

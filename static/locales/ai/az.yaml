@@ -1426,6 +1426,8 @@ Settings:
     Update Managed Tools: Yenilə
     Managed Tools Download Error Template: 'İdarə olunan vasitələri endirmək mümkün olmadı: {errors}'
     Download Folder: Endirmə qovluğu
+    Download Only on Unmetered Networks: Yalnız limitsiz şəbəkələrdə endir
+    Download Only on Unmetered Networks Description: Endirmələr Wi-Fi və ya başqa limitsiz şəbəkəni gözləyir.
     Global Additional yt-dlp Arguments: Əlavə yt-dlp arqumentləri
     Concurrent Downloads: Eyni vaxtda endirmələr
     Bandwidth Limit: Ötürmə sürəti limiti (KiB/s)
@@ -2295,6 +2297,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, proksi, senzura, bloklama"
     Download Settings:
       Enable Downloads: "oflayn, yüklə, videoları saxla"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobil internet, mobil data
     Password Settings:
       Set Password: "kilid, PIN, parol, ayarları qoru"
     Distraction Free Settings:
@@ -3242,6 +3245,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videolar bu qovluqda saxlanır. Sistemin Yükləmələr qovluğunu istifadə etmək üçün boş buraxın.
     Download Folder iOS: Videolar bu qovluqda saxlanılır. Fayllar tətbiqindəki tətbiq qovluğundan istifadə etmək üçün boş buraxın; həmin qovluq tətbiqlə birlikdə silinir.
+    Download Only on Unmetered Networks: Şəbəkə limitli olduqda, məsələn, mobil internetdə, davam edən endirmələr dayanır və sonra davam edir. Android-də canlı yayım yazıları bitir və saxlanılır.
     Global Additional yt-dlp Arguments: Hər endirmədə yt-dlp-yə ötürülən əlavə əmr sətri arqumentləri, məsələn --cookies-from-browser firefox.
     Concurrent Downloads: Eyni anda icra edilə bilən yt-dlp tapşırıqlarının maksimum sayı.
     Bandwidth Limit: Bu həddi eyni vaxtda işləyən tapşırıqlar arasında bölərək növbənin ümumi ötürmə sürətini məhdudlaşdırır. Məhdudiyyət qoymamaq üçün 0 daxil edin.
@@ -3436,6 +3440,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Bu yt-dlp seçiminə icazə verilmir: {option}'
   Customize Download: 'Fərdiləşdir…'
   Download Started: '"{title}" endirilməyə başladı'
+  Download Waiting for Unmetered Network: '"{title}" limitsiz şəbəkədə endiriləcək'
   Already Downloading: '"{title}" artıq endirilir'
   Stop Recording: "Yazmanı dayandır"
   Recording: "Qeydə alınır"

@@ -1527,6 +1527,8 @@ Settings:
     Update Managed Tools: Actualizar
     Managed Tools Download Error Template: 'No se pudieron descargar las herramientas gestionadas: {errors}'
     Download Folder: Carpeta de descargas
+    Download Only on Unmetered Networks: Descargar solo en redes sin medición
+    Download Only on Unmetered Networks Description: Las descargas esperan una red Wi-Fi u otra red sin medición.
     Global Additional yt-dlp Arguments: Argumentos adicionales de yt-dlp
     Concurrent Downloads: Descargas simultáneas
     Bandwidth Limit: Límite de ancho de banda (KiB/s)
@@ -2488,6 +2490,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, censura, proxy"
     Download Settings:
       Enable Downloads: "sin conexión, offline, guardar videos, descargar"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, datos móviles, datos celulares
     Password Settings:
       Set Password: "bloqueo, PIN, contraseña, proteger ajustes"
     Distraction Free Settings:
@@ -3562,6 +3565,7 @@ Tooltips:
   Download Settings:
     Download Folder: Los videos se guardan en esta carpeta. Déjala en blanco para usar la carpeta Descargas del sistema.
     Download Folder iOS: Los videos se guardan en esta carpeta. Déjalo en blanco para usar la carpeta de la aplicación en Archivos, que se elimina junto con la aplicación.
+    Download Only on Unmetered Networks: Cuando la red pasa a ser con medición, como con los datos móviles, las descargas en curso se detienen y continúan más tarde. En Android, las grabaciones en vivo terminan y se guardan.
     Global Additional yt-dlp Arguments: Argumentos de línea de comandos adicionales que se pasan a yt-dlp en todas las descargas, por ejemplo, --cookies-from-browser firefox.
     Concurrent Downloads: Número máximo de tareas de yt-dlp que pueden ejecutarse a la vez.
     Bandwidth Limit: Limita la velocidad de transferencia combinada de la cola al dividir el límite entre las tareas simultáneas. Introduce 0 para no establecer ningún límite.
@@ -3845,6 +3849,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Esta opción de yt-dlp no está permitida: {option}'
   Customize Download: 'Personalizar…'
   Download Started: 'Se comenzó a descargar "{title}"'
+  Download Waiting for Unmetered Network: '"{title}" se descargará en una red sin medición'
   Already Downloading: '"{title}" ya se está descargando'
   Stop Recording: "Detener grabación"
   Recording: "Grabando"

@@ -1419,6 +1419,8 @@ Settings:
     Update Managed Tools: Bijwerken
     Managed Tools Download Error Template: 'De beheerde hulpprogramma''s kunnen niet worden gedownload: {errors}'
     Download Folder: Downloadmap
+    Download Only on Unmetered Networks: Alleen downloaden op netwerken zonder datalimiet
+    Download Only on Unmetered Networks Description: Downloads wachten op wifi of een ander netwerk zonder datalimiet.
     Global Additional yt-dlp Arguments: Extra yt-dlp-argumenten
     Concurrent Downloads: Gelijktijdige downloads
     Bandwidth Limit: Bandbreedtelimiet (KiB/s)
@@ -2309,6 +2311,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, censuur, proxy"
     Download Settings:
       Enable Downloads: "offline, video's opslaan, downloaden"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobiele data, 4G, 5G
     Password Settings:
       Set Password: "vergrendelen, slot, pincode, instellingen beveiligen"
     Distraction Free Settings:
@@ -3274,6 +3277,7 @@ Tooltips:
   Download Settings:
     Download Folder: Video's worden in deze map opgeslagen. Laat dit leeg om de downloadmap van je systeem te gebruiken.
     Download Folder iOS: Video’s worden in deze map opgeslagen. Laat leeg om de appmap in Bestanden te gebruiken, die samen met de app wordt verwijderd.
+    Download Only on Unmetered Networks: Als het netwerk een datalimiet krijgt, zoals bij mobiele data, stoppen lopende downloads en gaan ze later verder. Op Android worden live-opnames beëindigd en opgeslagen.
     Global Additional yt-dlp Arguments: Aanvullende opdrachtregelargumenten die bij elke download aan yt-dlp worden doorgegeven, bijvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Het maximale aantal yt-dlp-taken dat tegelijk mag worden uitgevoerd.
     Bandwidth Limit: Beperkt de totale overdrachtssnelheid van de wachtrij door deze limiet over gelijktijdige taken te verdelen. Voer 0 in voor geen limiet.
@@ -3472,6 +3476,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Deze yt-dlp-optie is niet toegestaan: {option}'
   Customize Download: 'Aanpassen…'
   Download Started: 'Downloaden van ‘{title}’ gestart'
+  Download Waiting for Unmetered Network: '‘{title}’ wacht op een netwerk zonder datalimiet'
   Already Downloading: '‘{title}’ wordt al gedownload'
   Stop Recording: "Opname stoppen"
   Recording: "Opnemen"

@@ -1403,6 +1403,8 @@ Settings:
     Update Managed Tools: Eguneratu
     Managed Tools Download Error Template: 'Ezin izan dira kudeatutako tresnak deskargatu: {errors}'
     Download Folder: Deskargen karpeta
+    Download Only on Unmetered Networks: Deskargatu neurtu gabeko sareetan soilik
+    Download Only on Unmetered Networks Description: Deskargek Wi-Fi bat edo neurtu gabeko beste sare bat itxaroten dute.
     Global Additional yt-dlp Arguments: yt-dlp argumentu gehigarriak
     Concurrent Downloads: Aldibereko deskargak
     Bandwidth Limit: Banda-zabaleraren muga (KiB/s)
@@ -2272,6 +2274,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, zentsura, proxya"
     Download Settings:
       Enable Downloads: "konexiorik gabe, offline, gorde bideoak, deskargatu"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, datu mugikorrak
     Password Settings:
       Set Password: "blokeoa, PIN, pasahitza, babestu ezarpenak"
     Distraction Free Settings:
@@ -3219,6 +3222,7 @@ Tooltips:
   Download Settings:
     Download Folder: Bideoak karpeta honetan gordetzen dira. Utzi hutsik sistemako Deskargak karpeta erabiltzeko.
     Download Folder iOS: Bideoak karpeta honetan gordetzen dira. Utzi hutsik Fitxategiak aplikazioko aplikazioaren karpeta erabiltzeko; karpeta hori aplikazioarekin batera ezabatzen da.
+    Download Only on Unmetered Networks: Sarea neurtua bihurtzen denean, datu mugikorrekin adibidez, abian diren deskargak gelditu eta geroago jarraitzen dute. Android-en, zuzeneko grabazioak amaitu eta gorde egiten dira.
     Global Additional yt-dlp Arguments: Deskarga bakoitzean yt-dlp-ri emandako komando-lerroko argumentu gehigarriak; adibidez, --cookies-from-browser firefox.
     Concurrent Downloads: Aldi berean exekuta daitezkeen yt-dlp lanen gehieneko kopurua.
     Bandwidth Limit: Ilararen transferentzia-tasa bateratua mugatzen du balio hau aldibereko lanen artean zatituta. Idatzi 0 mugarik ez ezartzeko.
@@ -3413,6 +3417,7 @@ Downloads:
   Unsupported yt-dlp Option: 'yt-dlp aukera hau ez dago baimenduta: {option}'
   Customize Download: 'Pertsonalizatu…'
   Download Started: '"{title}" deskargatzen hasi da'
+  Download Waiting for Unmetered Network: '"{title}" neurtu gabeko sare batean deskargatuko da'
   Already Downloading: '"{title}" deskargatzen ari da dagoeneko'
   Stop Recording: "Gelditu grabazioa"
   Recording: "Grabatzen"

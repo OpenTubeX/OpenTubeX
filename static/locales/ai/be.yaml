@@ -1442,6 +1442,8 @@ Settings:
     Update Managed Tools: Абнавіць
     Managed Tools Download Error Template: 'Не ўдалося спампаваць кіраваныя інструменты: {errors}'
     Download Folder: Папка спампоўванняў
+    Download Only on Unmetered Networks: Спампоўваць толькі ў безлімітных сетках
+    Download Only on Unmetered Networks Description: Спампоўкі чакаюць Wi-Fi або іншай безлімітнай сеткі.
     Global Additional yt-dlp Arguments: Дадатковыя аргументы yt-dlp
     Concurrent Downloads: Адначасовыя спампоўванні
     Bandwidth Limit: Абмежаванне прапускной здольнасці (KiB/s)
@@ -2341,6 +2343,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, проксі, цэнзура, блакіроўка"
     Download Settings:
       Enable Downloads: "афлайн, спампаваць, захаваць відэа"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, вай-фай, мабільны інтэрнэт, мабільныя даныя
     Password Settings:
       Set Password: "замок, PIN, пароль, абарона налад"
     Distraction Free Settings:
@@ -3313,6 +3316,7 @@ Tooltips:
   Download Settings:
     Download Folder: Відэа захоўваюцца ў гэтай папцы. Пакіньце поле пустым, каб выкарыстоўваць сістэмную папку «Спампоўванні».
     Download Folder iOS: Відэа захоўваюцца ў гэтай папцы. Пакіньце пустым, каб выкарыстоўваць папку праграмы ў «Файлах», якая выдаляецца разам з праграмай.
+    Download Only on Unmetered Networks: Калі сетка становіцца лімітнай, напрыклад пры мабільнай перадачы даных, бягучыя спампоўкі спыняюцца і працягваюцца пазней. На Android запісы прамых эфіраў завяршаюцца і захоўваюцца.
     Global Additional yt-dlp Arguments: Дадатковыя аргументы каманднага радка, якія перадаюцца yt-dlp пры кожным спампоўванні, напрыклад --cookies-from-browser firefox.
     Concurrent Downloads: Найбольшая колькасць заданняў yt-dlp, якія могуць выконвацца адначасова.
     Bandwidth Limit: Абмяжоўвае агульную хуткасць перадачы чаргі, размяркоўваючы гэтае значэнне паміж адначасовымі заданнямі. Увядзіце 0, каб зняць абмежаванне.
@@ -3514,6 +3518,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Гэты параметр yt-dlp не дазволены: {option}'
   Customize Download: 'Наладзіць…'
   Download Started: 'Пачата спампоўка «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» спампуецца ў безлімітнай сетцы'
   Already Downloading: '«{title}» ужо спампоўваецца'
   Stop Recording: "Спыніць запіс"
   Recording: "Ідзе запіс"

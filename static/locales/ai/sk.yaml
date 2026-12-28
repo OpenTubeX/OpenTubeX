@@ -1403,6 +1403,8 @@ Settings:
     Update Managed Tools: Aktualizovať
     Managed Tools Download Error Template: 'Spravované nástroje sa nepodarilo stiahnuť: {errors}'
     Download Folder: Priečinok sťahovania
+    Download Only on Unmetered Networks: Sťahovať iba v nemeraných sieťach
+    Download Only on Unmetered Networks Description: Sťahovania čakajú na Wi-Fi alebo inú nemeranú sieť.
     Global Additional yt-dlp Arguments: Ďalšie argumenty yt-dlp
     Concurrent Downloads: Súbežné sťahovania
     Bandwidth Limit: Limit šírky pásma (KiB/s)
@@ -2272,6 +2274,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzúra, proxy"
     Download Settings:
       Enable Downloads: "offline, uložiť videá, sťahovanie"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobilné dáta
     Password Settings:
       Set Password: "zámok, PIN, ochrana nastavení, heslo"
     Distraction Free Settings:
@@ -3209,6 +3212,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videá sa ukladajú do tohto priečinka. Ak chcete použiť systémový priečinok Stiahnuté súbory, ponechajte pole prázdne.
     Download Folder iOS: Videá sa ukladajú do tohto priečinka. Nechajte prázdne, ak chcete použiť priečinok aplikácie v Súboroch, ktorý sa vymaže spolu s aplikáciou.
+    Download Only on Unmetered Networks: Keď sa sieť zmení na meranú, napríklad pri mobilných dátach, prebiehajúce sťahovania sa zastavia a budú pokračovať neskôr. V Androide sa živé nahrávky ukončia a uložia.
     Global Additional yt-dlp Arguments: Dodatočné argumenty príkazového riadka odovzdané nástroju yt-dlp pri každom sťahovaní, napríklad --cookies-from-browser firefox.
     Concurrent Downloads: Maximálny počet úloh yt-dlp, ktoré môžu bežať naraz.
     Bandwidth Limit: Obmedzí spoločnú prenosovú rýchlosť poradia rozdelením limitu medzi súbežné úlohy. Hodnota 0 znamená bez obmedzenia.
@@ -3403,6 +3407,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Táto možnosť yt-dlp nie je povolená: {option}'
   Customize Download: 'Prispôsobiť…'
   Download Started: 'Začalo sa sťahovanie „{title}“'
+  Download Waiting for Unmetered Network: '„{title}“ sa stiahne v nemeranej sieti'
   Already Downloading: '„{title}“ sa už sťahuje'
   Stop Recording: "Zastaviť nahrávanie"
   Recording: "Nahráva sa"
