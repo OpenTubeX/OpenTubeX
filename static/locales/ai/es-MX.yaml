@@ -1413,7 +1413,7 @@ Settings:
       Modern Formats: "Formatos modernos"
     Rotate Wide Videos to Landscape in Fullscreen: 'Girar videos anchos a horizontal en pantalla completa'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Desliza hacia arriba o abajo para entrar o salir de pantalla completa'
-    Upcoming Videos to Preload: "Vídeos próximos para precargar"
+    Upcoming Videos to Preload: "Videos próximos para precargar"
     Upcoming RSS Episodes to Preload: "Episodios RSS próximos para precargar"
     Concurrent Preloads: "Precargas simultáneas"
     Concurrent Preloads Description: La cantidad máxima de procesos de yt-dlp usados para precargar videos y episodios RSS al mismo tiempo.
@@ -3178,12 +3178,12 @@ Playlist:
     VideoDurationDescending: Duración (más larga)
     Custom: Personalizado
     Default: Predeterminado
-  Preload Playlist: "Precargar todos los vídeos"
-  Preload Playlist Warning Title: "¿Precargar todos los vídeos?"
-  Preload Playlist Warning: "La precarga solicita a YouTube cada vídeo de esta lista de reproducción. Enviar muchas solicitudes en poco tiempo puede hacer que YouTube bloquee temporalmente tu dirección IP. ¿Quieres continuar?"
-  Preloading Playlist: "Precargando todos los vídeos..."
-  Playlist Preload Complete: "Vídeos precargados: {count}."
-  Playlist Preload Partial: "Se precargaron {preloaded} de {requested} vídeos. No se pudieron precargar {failed}."
+  Preload Playlist: "Precargar todos los videos"
+  Preload Playlist Warning Title: "¿Precargar todos los videos?"
+  Preload Playlist Warning: "La precarga solicita a YouTube cada video de esta lista de reproducción. Enviar muchas solicitudes en poco tiempo puede hacer que YouTube bloquee temporalmente tu dirección IP. ¿Quieres continuar?"
+  Preloading Playlist: "Precargando todos los videos..."
+  Playlist Preload Complete: "Videos precargados: {count}."
+  Playlist Preload Partial: "Se precargaron {preloaded} de {requested} videos. No se pudieron precargar {failed}."
   Playlist Preload Pagination Failed: "No se pudo cargar la lista completa, así que se canceló la precarga."
   Unavailable videos are hidden: Los videos no disponibles están ocultos
   Add Playlist to Queue: "Agregar lista de reproducción a la cola"
@@ -3634,7 +3634,7 @@ Tooltips:
     Index Subscribed Channels: Guarda los videos, las listas de reproducción y las publicaciones de cada canal suscrito y busca nuevos como máximo una vez al día.
     Notify About Inactive Channels: "Te avisa cuando los canales suscritos y las fuentes no publican nada durante este tiempo. La página Canales puede ordenarlos por última subida."
   Theme Settings:
-    TV Layout: Muestra filas grandes de vídeos que recorres con el control remoto, abre páginas desde una barra lateral y reproduce los vídeos en toda la pantalla. Android TV y Google TV empiezan con esta opción activada.
+    TV Layout: Muestra filas grandes de videos que recorres con el control remoto, abre páginas desde una barra lateral y reproduce los videos en toda la pantalla. Android TV y Google TV empiezan con esta opción activada.
     TV Screen Margin: "Mantiene la interfaz lejos de los bordes de la pantalla, que muchos televisores recortan. Desactívalo si tu televisor muestra la imagen completa."
     Toggle Playback With Tab Icon: Al hacer clic en el ícono de una pestaña con un video en reproducción o en pausa, se pausa o se reanuda sin cambiar a esa pestaña.
     Switch Tabs on Mouse Release: Te permite arrastrar una pestaña para moverla sin cambiar a ella.
@@ -4126,8 +4126,8 @@ Form Inputs:
   Filename Preview: "Vista previa del nombre de archivo"
   Enter Channels: "Ingresa canales"
   Enter Text: "Ingresa texto"
-  Video URL: URL del vídeo o de la lista
-  Paste Link: Pega un enlace de vídeo o de lista
+  Video URL: URL del video o de la lista
+  Paste Link: Pega un enlace de video o de lista
   Example: p. ej. {example}
   No Minimum: Sin mínimo
   No Maximum: Sin máximo

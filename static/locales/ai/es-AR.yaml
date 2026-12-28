@@ -219,7 +219,7 @@ Home Page:
   Related to: "Relacionado con {title}"
   More from: "Más de {channel}"
   Matches interest: "Coincide con tu interés en {topic}"
-  Related discovery privacy: "También se envían identificadores de vídeos para encontrar vídeos relacionados."
+  Related discovery privacy: "También se envían identificadores de videos para encontrar videos relacionados."
   Home: Inicio
   Customize: Personalizar Inicio
   Done: Listo
@@ -414,7 +414,7 @@ User Playlists:
   Play audio only: "Reproducir solo audio"
   Play audio only Tooltip: "Reproduce los videos de esta lista con formatos de audio, lo que ahorra datos. Podés cambiar a formatos de video mientras mirás."
   Repair Playlists: Reparar listas de reproducción
-  Repair Description: Restaura los datos de vídeo que faltan tras importar listas de reproducción. El orden de las listas se mantiene.
+  Repair Description: Restaura los datos de video que faltan tras importar listas de reproducción. El orden de las listas se mantiene.
   Remove Unavailable Videos: "Eliminar videos no disponibles"
   Remove Unavailable Videos Confirmation: "¿Eliminar videos no disponibles? Encontrados: {count}. No se pudo verificar: {uncertain}. Los videos no verificados se conservarán."
   No Unavailable Videos Found With Unchecked Videos: "No se encontraron videos no disponibles. No se pudo verificar: {uncertain}."
@@ -1381,7 +1381,7 @@ Settings:
       Modern Formats: "Formatos modernos"
     Rotate Wide Videos to Landscape in Fullscreen: 'Girar videos anchos a horizontal en pantalla completa'
     Swipe Up or Down to Enter or Exit Fullscreen: 'Deslizá hacia arriba o abajo para entrar o salir de pantalla completa'
-    Upcoming Videos to Preload: "Vídeos próximos para precargar"
+    Upcoming Videos to Preload: "Videos próximos para precargar"
     Upcoming RSS Episodes to Preload: "Episodios RSS próximos para precargar"
     Concurrent Preloads: "Precargas simultáneas"
     Concurrent Preloads Description: La cantidad máxima de procesos de yt-dlp usados para precargar videos y episodios RSS al mismo tiempo.
@@ -1836,7 +1836,7 @@ Settings:
       Silence Upload Notifications at Bedtime: "Silenciar las notificaciones de nuevas subidas a la hora de dormir"
       Stop Autoplay at Bedtime and After the Daily Limit: "Detener la reproducción automática a la hora de dormir y después del límite diario"
     Hide Popularity Graph: "Ocultar gráfico de popularidad"
-    AI Video Summaries: Resúmenes de vídeos con IA
+    AI Video Summaries: Resúmenes de videos con IA
     Video Card AI Summaries:
       Video Card AI Summaries: "Resúmenes con IA en las tarjetas de los videos"
       Context Menu: "Menú contextual"
@@ -3224,12 +3224,12 @@ Playlist:
     VideoDurationDescending: Duración (más larga)
     Custom: Personalizado
     Default: Predeterminado
-  Preload Playlist: "Precargar todos los vídeos"
-  Preload Playlist Warning Title: "¿Precargar todos los vídeos?"
-  Preload Playlist Warning: "La precarga solicita a YouTube cada vídeo de esta lista de reproducción. Enviar muchas solicitudes en poco tiempo puede hacer que YouTube bloquee temporalmente tu dirección IP. ¿Quieres continuar?"
-  Preloading Playlist: "Precargando todos los vídeos..."
-  Playlist Preload Complete: "Vídeos precargados: {count}."
-  Playlist Preload Partial: "Se precargaron {preloaded} de {requested} vídeos. No se pudieron precargar {failed}."
+  Preload Playlist: "Precargar todos los videos"
+  Preload Playlist Warning Title: "¿Precargar todos los videos?"
+  Preload Playlist Warning: "La precarga solicita a YouTube cada video de esta lista de reproducción. Enviar muchas solicitudes en poco tiempo puede hacer que YouTube bloquee temporalmente tu dirección IP. ¿Quieres continuar?"
+  Preloading Playlist: "Precargando todos los videos..."
+  Playlist Preload Complete: "Videos precargados: {count}."
+  Playlist Preload Partial: "Se precargaron {preloaded} de {requested} videos. No se pudieron precargar {failed}."
   Playlist Preload Pagination Failed: "No se pudo cargar la lista completa, así que se canceló la precarga."
   Unavailable videos are hidden: Los videos no disponibles están ocultos
   Add Playlist to Queue: "Agregar lista de reproducción a la cola"
@@ -3687,7 +3687,7 @@ Tooltips:
     Take a Break Reminder: "Pausa el video después de este tiempo de reproducción. Una pausa de 10 minutos o más reinicia el conteo."
     Bedtime Reminder: "Pausa el video y te recuerda que dejes de mirar entre la hora de inicio y la de fin."
     Shorten View Counts: "Muestra de forma abreviada los recuentos que YouTube ya redondeó, p. ej., 14 k en lugar de 14.000. Los recuentos exactos se muestran completos."
-    AI Video Summaries: "YouTube ofrece estos resúmenes, pero no para todos los vídeos."
+    AI Video Summaries: "YouTube ofrece estos resúmenes, pero no para todos los videos."
     Blocked Items: Ocultar quita los videos, las listas de reproducción y los canales que coinciden con las listas de abajo. Desenfocar los muestra desenfocados hasta que los revelés. En ambos casos, no envían notificaciones. Mostrar ignora las listas.
     Hide Channels: "Ingresá un ID de canal de YouTube o la dirección de un canal de otro sitio para ocultar todos sus videos, listas de reproducción y el propio canal de las búsquedas, tendencias, más populares, recomendados y las listas de otros sitios. Los ID de canal deben coincidir completamente y distinguen entre mayúsculas y minúsculas."
     Hide Videos, Playlists and Channels Containing Text: Ingresá una palabra, fragmento de palabra o frase (sin distinguir mayúsculas de minúsculas) para ocultar todos los videos y listas de reproducción cuyos títulos originales la contengan en todo OpenTubeX, excluyendo únicamente Historial, Tus listas de reproducción y los videos dentro de las listas de reproducción.
@@ -4234,8 +4234,8 @@ Form Inputs:
   Filename Preview: "Vista previa del nombre de archivo"
   Enter Channels: "Ingresá canales"
   Enter Text: "Ingresá texto"
-  Video URL: URL del vídeo o de la lista
-  Paste Link: Pega un enlace de vídeo o de lista
+  Video URL: URL del video o de la lista
+  Paste Link: Pega un enlace de video o de lista
   Example: p. ej. {example}
   No Minimum: Sin mínimo
   No Maximum: Sin máximo
