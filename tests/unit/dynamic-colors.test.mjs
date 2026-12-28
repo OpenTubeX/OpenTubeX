@@ -141,7 +141,9 @@ function neutralTonalPalette() {
     const srgb = linear <= 0.0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - 0.055
     return [shade, '#' + Math.round(srgb * 255).toString(16).padStart(2, '0').repeat(3)]
   }))
-  return Object.fromEntries(Object.keys(palette()).map(family => [family, shades]))
+  // Unlike a seed's palette, Android's names no seed.
+  const { seed: _seed, ...families } = palette()
+  return Object.fromEntries(Object.keys(families).map(family => [family, shades]))
 }
 
 for (const dark of [false, true]) {
