@@ -12,7 +12,6 @@ for (const dismissal of ['dismissed', 'expired']) {
       })
       return result.value
     }
-    const baselineListeners = await visibilityListeners()
     // Records each notification as it renders: one that expires can leave
     // again before the test gets to look it up on a loaded machine.
     await page.evaluate(() => {
@@ -32,7 +31,12 @@ for (const dismissal of ['dismissed', 'expired']) {
         }
       }).observe(document.body, { childList: true, subtree: true })
     })
+    let baselineListeners
     for (let index = 0; index < 20; index++) {
+      // The app is ready before its background services have started, and those
+      // listen for visibility changes too. They are up once ten notifications
+      // have come and gone, and each of the other ten still shows a leak.
+      if (index === 10) baselineListeners = await visibilityListeners()
       await page.evaluate(({ index, dismissal }) => window.ftElectron.showToastOnAllTabs(`Resource audit ${index}`, dismissal === 'expired' ? 1500 : 30000), { index, dismissal })
       await expect.poll(() => page.evaluate(() => window.__dismissedToasts.length), 'Rendered notifications').toBe(index + 1)
       const toast = page.locator('[data-sonner-toast]')
