@@ -170,6 +170,16 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  /** The selected group has other sources that this feed lists */
+  showsOtherSources: {
+    type: Boolean,
+    default: false
+  },
+  /** The user follows other sources that this feed lists, but the selected group has none of them */
+  groupHidesOtherSources: {
+    type: Boolean,
+    default: false
+  },
   youtubeStyleShorts: {
     type: Boolean,
     default: false
@@ -214,7 +224,7 @@ const activeProfileHasSubscriptions = computed(() => {
 
 const channelErrorFeeds = computed(() => props.errorFeeds ?? [props.refreshTab])
 
-/** Without subscriptions, unless the feed has other sources that the selected group shows */
+/** Without subscriptions, unless the user follows other sources */
 const missesSubscriptions = computed(() => !activeProfileHasSubscriptions.value && !props.hasOtherRefreshSources)
 
 /** @type {import('vue').ComputedRef<boolean>} */
@@ -262,7 +272,8 @@ const showsLoadingPlaceholder = computed(() => {
 const emptyState = computed(() => {
   if (missesSubscriptions.value) {
     return { icon: ['fas', 'users'], message: t('Subscriptions.No Subscriptions'), description: t('Subscriptions.No Subscriptions Description') }
-  } else if (!props.hasOtherRefreshSources && store.getters.getActiveFeedSubscriptions.length === 0) {
+  } else if (!props.showsOtherSources && store.getters.getActiveFeedSubscriptions.length === 0 &&
+    (activeProfileHasSubscriptions.value || props.groupHidesOtherSources)) {
     return getEmptyGroupState(t)
   } else if (props.onlyShowNew) {
     return { icon: ['fas', 'check'], message: t('Subscriptions.No New Content') }

@@ -70,7 +70,9 @@
     :attempted-fetch="attemptedFetch"
     :only-show-new="true"
     :has-additional-content="showCombinedView && (hasAdditionalContent || newRssItems.length > 0 || newPlatformItems.length > 0)"
-    :has-other-refresh-sources="shownRssFeeds.length > 0 || shownFollowedChannels.length > 0"
+    :has-other-refresh-sources="rssFeeds.length > 0 || platformChannels.length > 0"
+    :shows-other-sources="showsOtherSources"
+    :group-hides-other-sources="groupHidesOtherSources"
     :is-community="activeCategory === 'posts'"
     :youtube-style-shorts="activeCategory === 'shorts' && useCustomShortsPlayer"
     @refresh="refreshNewContent"
@@ -443,16 +445,14 @@ const shownOtherSections = computed(() => otherSections.value.filter(section => 
   section.items.length > 0 && (showCombinedView.value || section.id === props.activeCategory)
 )))
 
+const listsRssFeeds = computed(() => showCombinedView.value ? includesRssFeeds.value : props.activeCategory === 'feeds')
+const listsPlatforms = computed(() => showCombinedView.value ? includesPlatforms.value : props.activeCategory === 'platforms')
+/** Whether the selected group has feeds or channels on other platforms that this view lists */
+const showsOtherSources = computed(() => (listsRssFeeds.value && shownRssFeeds.value.length > 0) ||
+  (listsPlatforms.value && shownFollowedChannels.value.length > 0))
 /** Whether the user follows feeds or channels that this view lists, but the selected group shows none of them */
-const groupHidesOtherSources = computed(() => {
-  const listsRssFeeds = showCombinedView.value ? includesRssFeeds.value : props.activeCategory === 'feeds'
-  const listsPlatforms = showCombinedView.value ? includesPlatforms.value : props.activeCategory === 'platforms'
-  const sources = [
-    ...(listsRssFeeds ? [[rssFeeds.value, shownRssFeeds.value]] : []),
-    ...(listsPlatforms ? [[platformChannels.value, shownFollowedChannels.value]] : [])
-  ]
-  return sources.some(([followed]) => followed.length > 0) && sources.every(([, shown]) => shown.length === 0)
-})
+const groupHidesOtherSources = computed(() => !showsOtherSources.value &&
+  ((listsRssFeeds.value && rssFeeds.value.length > 0) || (listsPlatforms.value && platformChannels.value.length > 0)))
 
 const hasAdditionalContent = computed(() => {
   return newShorts.value.length > 0 || newLive.value.length > 0 || newPosts.value.length > 0
