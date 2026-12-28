@@ -7,6 +7,7 @@ import CryptoKit
 import Foundation
 import UIKit
 import UniformTypeIdentifiers
+import Network
 
 @_silgen_name("Py_Initialize") private func pyInitialize()
 @_silgen_name("PyEval_SaveThread") private func pySaveThread() -> UnsafeMutableRawPointer?
@@ -406,6 +407,9 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     // A playlist takes several slots for parallel parts and frees them as its parts finish.
     private var slots: [Int: Int] = [:]
     private var configuration: [String: Any] = [:]
+    private let networkMonitor = NWPathMonitor()
+    /// The network that the device uses, nil without one or until the monitor reports it
+    private var network: NetworkKind?
     /// Reads the progress of the running downloads, and runs only while there are some.
     private var timer: Timer?
     /// When the downloads were last saved, in seconds since the device started
@@ -466,9 +470,68 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         try? FileManager.default.removeItem(at: Self.logFolder)
         // Downloads removed while their files were deleted can leave some behind.
         discardPartialFiles(failed: false)
+        networkMonitor.pathUpdateHandler = { [weak self] path in
+            // Low Data Mode is how a Wi-Fi network is marked as metered
+            self?.networkChanged(path.status != .satisfied ? nil : path.isExpensive || path.isConstrained ? .metered : .unmetered)
+        }
+        networkMonitor.start(queue: .main)
     }
 
-    deinit { timer?.invalidate() }
+    deinit {
+        timer?.invalidate()
+        networkMonitor.cancel()
+    }
+
+    enum NetworkKind { case metered, unmetered }
+
+    func networkChanged(_ network: NetworkKind?) {
+        guard network != self.network else { return }
+        self.network = network
+        // Restored downloads must not start before the page has sent the setting
+        guard !configuration.isEmpty else { return }
+        requeueOnMeteredNetwork()
+        startNext()
+    }
+
+    private var waitsForUnmeteredNetwork: Bool { configuration["requireUnmetered"] as? Bool == true && network != .unmetered }
+
+    /// Puts running downloads back in the queue once the network is metered. They keep their partial files.
+    private func requeueOnMeteredNetwork() {
+        guard waitsForUnmeteredNetwork, network == .metered else { return }
+        for id in running where !isInterrupted(id) && usesNetwork(id) {
+            // Without the control file it would go on, so the next refresh tries again
+            guard (try? Data().write(to: controlFile(for: id))) != nil else { continue }
+            records[id]?["status"] = "queued"
+            for key in Self.currentVideoKeys + Self.activityKeys { records[id]?[key] = nil }
+            publish(id)
+        }
+        refreshWaiting()
+    }
+
+    /// Most processing works on files that are downloaded already. The status is that of only one part of a playlist.
+    private func usesNetwork(_ id: Int) -> Bool {
+        if let data = try? Data(contentsOf: progressFile(for: id)),
+           let progress = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let usesNetwork = progress["usesNetwork"] as? Bool { return usesNetwork }
+        // Until the first progress
+        return ["preparing", "downloading"].contains(records[id]?["status"] as? String ?? "")
+    }
+
+    /// Marks the queued downloads that wait for an unmetered network
+    private func refreshWaiting() {
+        let waitingFor = waitsForUnmeteredNetwork ? "unmetered" : nil
+        let changed = queueIDs(with: ["queued"]).filter { records[$0]?["waitingFor"] as? String != waitingFor }
+        for id in changed {
+            records[id]?["waitingFor"] = waitingFor
+            publish(id, saving: false)
+        }
+        if !changed.isEmpty { persist() }
+    }
+
+    /// Whether a running download was paused, cancelled or requeued, which its run ends for
+    private func isInterrupted(_ id: Int) -> Bool {
+        ["pausing", "cancelled", "queued"].contains(records[id]?["status"] as? String ?? "")
+    }
 
     private func persist() {
         savedAt = ProcessInfo.processInfo.systemUptime
@@ -882,11 +945,13 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         record["errorMessage"] = NSNull()
         records[id] = record
         publish(id)
-        call.resolve(["id": id])
         startNext()
+        call.resolve(["id": id, "waitingFor": records[id]?["waitingFor"] ?? NSNull()])
     }
 
     private func startNext() {
+        refreshWaiting()
+        if waitsForUnmeteredNetwork { return }
         let limit = min(10, max(1, configuration["concurrency"] as? Int ?? 1))
         let usedSlots = slots.values.reduce(0, +)
         guard usedSlots < limit,
@@ -922,7 +987,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             case .success(let value):
                 DispatchQueue.main.async { [weak self] in
                     guard let self else { return }
-                    if ["pausing", "cancelled"].contains(self.records[id]?["status"] as? String ?? "") {
+                    if self.isInterrupted(id) {
                         self.finish(id, result: .success(value))
                         return
                     }
@@ -958,6 +1023,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     private static let currentVideoKeys = ["currentVideoId", "currentTitle", "playlistIndex", "playlistCount", "activeVideos"]
 
     private func refreshProgress() {
+        requeueOnMeteredNetwork()
         for id in running {
             // A download that just failed keeps its progress file and is still listed as
             // running until finish() cleans up, but must not go back to preparing.
@@ -1043,7 +1109,15 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         let staging = folder(for: id)
         let reference = records[id]?["folder"] as? String ?? ""
         let videoId = records[id]?["videoId"] as? String ?? ""
-        let interrupted = ["pausing", "cancelled"].contains(records[id]?["status"] as? String ?? "")
+        // Losing the network that it needs doesn't fail a download, which waits for the next one. A playlist
+        // lists the videos that it couldn't download as skipped, whatever the reason, so it waits as well
+        // instead of completing without those that only lost the network.
+        let failed = (try? result.get()).map { $0["skippedError"] is String && $0["filesListed"] as? Bool == true } ?? true
+        if failed && waitsForUnmeteredNetwork && !isInterrupted(id) {
+            records[id]?["status"] = "queued"
+            for key in Self.currentVideoKeys { records[id]?[key] = nil }
+        }
+        let interrupted = isInterrupted(id)
         // Keep the job running until a rollback has finished.
         let work: () -> Void = {
             var failure: Error?
@@ -1094,7 +1168,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                     let status = self.records[id]?["status"] as? String
                     if status == "pausing" {
                         self.records[id]?["status"] = "paused"
-                    } else if status != "cancelled", let error = failure {
+                    } else if status != "cancelled", status != "queued", let error = failure {
                         self.records[id]?["status"] = "failed"
                         let native = error as NSError
                         if native.domain == "IOSYtDlp" && native.code == 7 {

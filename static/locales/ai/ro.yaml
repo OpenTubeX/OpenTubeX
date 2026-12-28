@@ -1403,6 +1403,8 @@ Settings:
     Update Managed Tools: Actualizează
     Managed Tools Download Error Template: 'Instrumentele gestionate nu au putut fi descărcate: {errors}'
     Download Folder: Folder pentru descărcări
+    Download Only on Unmetered Networks: Descarcă doar în rețele necontorizate
+    Download Only on Unmetered Networks Description: Descărcările așteaptă Wi-Fi sau altă rețea necontorizată.
     Global Additional yt-dlp Arguments: Argumente suplimentare yt-dlp
     Concurrent Downloads: Descărcări simultane
     Bandwidth Limit: Limită de lățime de bandă (KiB/s)
@@ -2274,6 +2276,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzură, proxy"
     Download Settings:
       Enable Downloads: "offline, salvare videoclipuri, descărcare"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, date mobile
     Password Settings:
       Set Password: "blocare, PIN, protejare setări, parolă"
     Distraction Free Settings:
@@ -3215,6 +3218,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul Descărcări al sistemului.
     Download Folder iOS: Videoclipurile sunt salvate în acest folder. Lăsați necompletat pentru a folosi folderul aplicației din Fișiere, care este șters odată cu aplicația.
+    Download Only on Unmetered Networks: Când rețeaua devine contorizată, de exemplu pe date mobile, descărcările în curs se opresc și continuă mai târziu. Pe Android, înregistrările în direct se încheie și sunt salvate.
     Global Additional yt-dlp Arguments: Argumente suplimentare de linie de comandă transmise către yt-dlp pentru fiecare descărcare, de exemplu --cookies-from-browser firefox.
     Concurrent Downloads: Numărul maxim de activități yt-dlp care pot rula simultan.
     Bandwidth Limit: Limitează rata de transfer combinată a cozii împărțind această limită între activitățile simultane. Introduceți 0 pentru eliminarea limitei.
@@ -3409,6 +3413,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Această opțiune yt-dlp nu este permisă: {option}'
   Customize Download: 'Personalizează…'
   Download Started: 'A început descărcarea „{title}”'
+  Download Waiting for Unmetered Network: '„{title}” se va descărca într-o rețea necontorizată'
   Already Downloading: '„{title}” se descarcă deja'
   Stop Recording: "Oprește înregistrarea"
   Recording: "Se înregistrează"

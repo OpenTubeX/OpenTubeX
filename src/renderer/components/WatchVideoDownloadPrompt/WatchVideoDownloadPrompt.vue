@@ -438,7 +438,7 @@ import {
 import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../helpers/downloadSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
-import { findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields, openDownloadsButton } from '../../helpers/templateDownloads'
+import { downloadStartedMessage, findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields, openDownloadsButton } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
 import { formatDurationAsTimestamp } from '../../helpers/durationFormat'
 import { recordingStatusText } from '../../helpers/downloadRecording'
@@ -914,7 +914,7 @@ async function requestDownload() {
     }
     // The prompt shows the progress of a single download
     showToast({
-      message: t('Downloads.Download Started', { title: props.title }),
+      message: downloadStartedMessage(results.find(result => result.waitingFor !== 'unmetered') ?? results[0], props.title, t),
       icon: ['fas', 'download'],
       buttons: [openDownloadsButton(t)]
     })

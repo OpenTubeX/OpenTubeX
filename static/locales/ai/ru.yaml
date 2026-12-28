@@ -1361,6 +1361,8 @@ Settings:
     Update Managed Tools: Обновить
     Managed Tools Download Error Template: 'Не удалось загрузить управляемые инструменты: {errors}'
     Download Folder: Папка загрузки
+    Download Only on Unmetered Networks: Скачивать только в безлимитных сетях
+    Download Only on Unmetered Networks Description: Загрузки ждут Wi-Fi или другую безлимитную сеть.
     Global Additional yt-dlp Arguments: Дополнительные аргументы yt-dlp
     Concurrent Downloads: Одновременные загрузки
     Bandwidth Limit: Ограничение скорости (KiB/s)
@@ -2233,6 +2235,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, цензура, блокировки, прокси"
     Download Settings:
       Enable Downloads: "офлайн, сохранить видео, скачать"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, вай-фай, мобильный интернет, мобильные данные
     Password Settings:
       Set Password: "блокировка, PIN-код, защита настроек"
     Distraction Free Settings:
@@ -3176,6 +3179,7 @@ Tooltips:
   Download Settings:
     Download Folder: Видео сохраняются в эту папку. Оставьте поле пустым, чтобы использовать системную папку «Загрузки».
     Download Folder iOS: Видео сохраняются в эту папку. Оставьте пустым, чтобы использовать папку приложения в «Файлах», которая удаляется вместе с приложением.
+    Download Only on Unmetered Networks: Когда сеть становится лимитной, например при использовании мобильного интернета, текущие загрузки останавливаются и продолжаются позже. На Android записи прямых эфиров завершаются и сохраняются.
     Global Additional yt-dlp Arguments: Дополнительные аргументы командной строки, передаваемые yt-dlp при каждой загрузке, например --cookies-from-browser firefox.
     Concurrent Downloads: Максимальное количество одновременно выполняемых заданий yt-dlp.
     Bandwidth Limit: Ограничивает общую скорость передачи очереди, распределяя указанное значение между одновременными заданиями. Введите 0, чтобы снять ограничение.
@@ -3370,6 +3374,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Этот параметр yt-dlp не разрешён: {option}'
   Customize Download: 'Настроить…'
   Download Started: 'Начато скачивание «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» скачается в безлимитной сети'
   Already Downloading: '«{title}» уже скачивается'
   Stop Recording: "Остановить запись"
   Recording: "Идёт запись"

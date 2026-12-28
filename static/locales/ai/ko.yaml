@@ -1585,6 +1585,8 @@ Settings:
     Update Managed Tools: 업데이트
     Managed Tools Download Error Template: '관리되는 도구를 다운로드할 수 없습니다: {errors}'
     Download Folder: 다운로드 폴더
+    Download Only on Unmetered Networks: 종량제가 아닌 네트워크에서만 다운로드
+    Download Only on Unmetered Networks Description: 다운로드가 Wi-Fi 또는 종량제가 아닌 다른 네트워크를 기다립니다.
     Global Additional yt-dlp Arguments: 추가 yt-dlp 인수
     Concurrent Downloads: 동시 다운로드 수
     Bandwidth Limit: 대역폭 제한 (KiB/s)
@@ -2526,6 +2528,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, 검열, 프록시"
     Download Settings:
       Enable Downloads: "오프라인, 동영상 저장, 다운로드"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, 와이파이, 모바일 데이터, 셀룰러
     Password Settings:
       Set Password: "잠금, PIN, 설정 보호, 비밀번호"
     Distraction Free Settings:
@@ -3588,6 +3591,7 @@ Tooltips:
   Download Settings:
     Download Folder: 동영상을 이 폴더에 저장합니다. 시스템의 다운로드 폴더를 사용하려면 비워 두세요.
     Download Folder iOS: 동영상이 이 폴더에 저장됩니다. 비워 두면 파일 앱의 앱 폴더를 사용하며, 이 폴더는 앱과 함께 삭제됩니다.
+    Download Only on Unmetered Networks: 모바일 데이터처럼 종량제 네트워크로 바뀌면 진행 중인 다운로드가 중지되고 나중에 이어집니다. Android에서는 실시간 녹화가 종료되고 저장됩니다.
     Global Additional yt-dlp Arguments: 모든 다운로드에서 yt-dlp에 전달할 추가 명령줄 인수입니다. 예를 들면 --cookies-from-browser firefox입니다.
     Concurrent Downloads: 동시에 실행할 수 있는 yt-dlp 작업의 최대 개수입니다.
     Bandwidth Limit: 이 제한을 동시 작업 간에 나누어 대기열의 총 전송 속도를 제한합니다. 제한하지 않으려면 0을 입력하세요.
@@ -3856,6 +3860,7 @@ Downloads:
   Unsupported yt-dlp Option: '이 yt-dlp 옵션은 허용되지 않습니다: {option}'
   Customize Download: '사용자 지정…'
   Download Started: '"{title}" 다운로드를 시작했습니다'
+  Download Waiting for Unmetered Network: '"{title}"은(는) 종량제가 아닌 네트워크에서 다운로드됩니다'
   Already Downloading: '"{title}"을(를) 이미 다운로드하는 중입니다'
   Stop Recording: "녹화 중지"
   Recording: "녹화 중"

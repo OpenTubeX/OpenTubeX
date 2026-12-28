@@ -1365,6 +1365,8 @@ Settings:
     Update Managed Tools: Atualizar
     Managed Tools Download Error Template: 'Não foi possível transferir as ferramentas geridas: {errors}'
     Download Folder: Pasta de transferências
+    Download Only on Unmetered Networks: Transferir apenas em redes não limitadas
+    Download Only on Unmetered Networks Description: As transferências aguardam por Wi-Fi ou outra rede não limitada.
     Global Additional yt-dlp Arguments: Argumentos adicionais do yt-dlp
     Concurrent Downloads: Transferências simultâneas
     Bandwidth Limit: Limite de largura de banda (KiB/s)
@@ -2253,6 +2255,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, censura, proxy"
     Download Settings:
       Enable Downloads: "offline, transferir vídeos, descarregar, guardar vídeos"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, dados móveis
     Password Settings:
       Set Password: "bloquear, PIN, proteger definições, palavra-passe"
     Distraction Free Settings:
@@ -3209,6 +3212,7 @@ Tooltips:
   Download Settings:
     Download Folder: Os vídeos são guardados nesta pasta. Deixe em branco para utilizar a pasta Transferências do sistema.
     Download Folder iOS: Os vídeos são guardados nesta pasta. Deixe em branco para usar a pasta da aplicação em Ficheiros, que é apagada juntamente com a aplicação.
+    Download Only on Unmetered Networks: Quando a rede passa a ser limitada, como nos dados móveis, as transferências em curso param e continuam mais tarde. No Android, as gravações em direto terminam e são guardadas.
     Global Additional yt-dlp Arguments: Argumentos adicionais da linha de comandos passados ao yt-dlp em cada descarga, por exemplo --cookies-from-browser firefox.
     Concurrent Downloads: O número máximo de tarefas do yt-dlp que podem ser executadas em simultâneo.
     Bandwidth Limit: Limita a velocidade de transferência combinada da fila ao dividir este limite pelas tarefas simultâneas. Introduza 0 para não aplicar qualquer limite.
@@ -3405,6 +3409,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Esta opção do yt-dlp não é permitida: {option}'
   Customize Download: 'Personalizar…'
   Download Started: 'Transferência de "{title}" iniciada'
+  Download Waiting for Unmetered Network: '"{title}" será transferido numa rede não limitada'
   Already Downloading: '"{title}" já está a ser transferido'
   Stop Recording: "Parar gravação"
   Recording: "A gravar"

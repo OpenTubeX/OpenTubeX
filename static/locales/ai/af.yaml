@@ -1634,6 +1634,8 @@ Settings:
     Update Managed Tools: Werk by
     Managed Tools Download Error Template: 'Kon nie die bestuurde gereedskap aflaai nie: {errors}'
     Download Folder: Aflaaivouer
+    Download Only on Unmetered Networks: Laai slegs op ongemeterde netwerke af
+    Download Only on Unmetered Networks Description: Aflaaie wag vir Wi-Fi of ’n ander ongemeterde netwerk.
     Global Additional yt-dlp Arguments: Bykomende yt-dlp-argumente
     Concurrent Downloads: Gelyktydige aflaaie
     Bandwidth Limit: Bandwydtelimiet (KiB/s)
@@ -2546,6 +2548,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, instaanbediener, proxy, sensuur"
     Download Settings:
       Enable Downloads: "aflyn, aflaai, stoor video’s"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobiele data, sellulêr
     Password Settings:
       Set Password: "slot, PIN, wagwoord, beskerm instellings"
     Distraction Free Settings:
@@ -3518,6 +3521,7 @@ Tooltips:
   Download Settings:
     Download Folder: Video’s word in hierdie vouer gestoor. Laat leeg om u stelsel se Aflaaie-vouer te gebruik.
     Download Folder iOS: Video’s word in hierdie vouer gestoor. Laat leeg om die toepassing se vouer in Files te gebruik, wat saam met die toepassing uitgevee word.
+    Download Only on Unmetered Networks: Wanneer die netwerk gemeter word, soos op mobiele data, stop lopende aflaaie en gaan later voort. Op Android eindig regstreekse opnames en word dit gestoor.
     Global Additional yt-dlp Arguments: Bykomende opdragreëlargumente wat vir elke aflaai aan yt-dlp deurgegee word, byvoorbeeld --cookies-from-browser firefox.
     Concurrent Downloads: Die maksimum aantal yt-dlp-take wat gelyktydig mag loop.
     Bandwidth Limit: Beperk die tou se gekombineerde oordragtempo deur hierdie limiet tussen gelyktydige take te verdeel. Voer 0 in vir geen limiet.
@@ -3729,6 +3733,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Hierdie yt-dlp-opsie word nie toegelaat nie: {option}'
   Customize Download: 'Pas aan…'
   Download Started: 'Begin om "{title}" af te laai'
+  Download Waiting for Unmetered Network: '"{title}" sal op ’n ongemeterde netwerk afgelaai word'
   Already Downloading: '"{title}" word reeds afgelaai'
   Stop Recording: "Stop opname"
   Recording: "Besig om op te neem"

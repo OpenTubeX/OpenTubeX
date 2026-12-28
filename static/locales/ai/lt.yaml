@@ -1606,6 +1606,8 @@ Settings:
     Update Managed Tools: Atnaujinti
     Managed Tools Download Error Template: 'Nepavyko atsisiųsti valdomų įrankių: {errors}'
     Download Folder: Atsisiuntimų aplankas
+    Download Only on Unmetered Networks: Atsisiųsti tik nematuojamuose tinkluose
+    Download Only on Unmetered Networks Description: Atsisiuntimai laukia „Wi-Fi“ arba kito nematuojamo tinklo.
     Global Additional yt-dlp Arguments: Papildomi yt-dlp argumentai
     Concurrent Downloads: Vienalaikiai atsisiuntimai
     Bandwidth Limit: Pralaidumo riba (KiB/s)
@@ -2548,6 +2550,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzūra, tarpinis serveris"
     Download Settings:
       Enable Downloads: "neprisijungus, išsaugoti vaizdo įrašus, atsisiųsti"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, belaidis tinklas, mobilieji duomenys
     Password Settings:
       Set Password: "užrakinti, PIN, apsaugoti nustatymus, slaptažodis"
     Distraction Free Settings:
@@ -3625,6 +3628,7 @@ Tooltips:
   Download Settings:
     Download Folder: Vaizdo įrašai išsaugomi šiame aplanke. Palikite tuščią, jei norite naudoti sistemos atsisiuntimų aplanką.
     Download Folder iOS: Vaizdo įrašai išsaugomi šiame aplanke. Palikite tuščią, jei norite naudoti programėlės aplanką programoje „Failai“, kuris ištrinamas kartu su programėle.
+    Download Only on Unmetered Networks: Tinklui tapus matuojamu, pavyzdžiui, naudojant mobiliuosius duomenis, vykdomi atsisiuntimai sustabdomi ir tęsiami vėliau. „Android“ įrenginiuose tiesioginių transliacijų įrašai užbaigiami ir išsaugomi.
     Global Additional yt-dlp Arguments: Papildomi komandų eilutės argumentai, perduodami yt-dlp kiekvienam atsisiuntimui, pavyzdžiui, --cookies-from-browser firefox.
     Concurrent Downloads: Didžiausias vienu metu vykdomų yt-dlp užduočių skaičius.
     Bandwidth Limit: Apriboja bendrą eilės perdavimo spartą, paskirstant šį limitą vienu metu vykdomoms užduotims. Jei apribojimo nereikia, įveskite 0.
@@ -3902,6 +3906,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ši yt-dlp parinktis neleidžiama: {option}'
   Customize Download: 'Tinkinti…'
   Download Started: 'Pradėtas „{title}“ atsisiuntimas'
+  Download Waiting for Unmetered Network: '„{title}“ bus atsisiųsta nematuojamame tinkle'
   Already Downloading: '„{title}“ jau atsisiunčiamas'
   Stop Recording: "Stabdyti įrašymą"
   Recording: "Įrašoma"

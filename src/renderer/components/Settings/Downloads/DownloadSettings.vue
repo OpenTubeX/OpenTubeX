@@ -43,6 +43,14 @@
       class="settingsRows"
     >
       <FtSettingSwitchRow
+        v-if="isCapacitor"
+        setting="ytDlpDownloadOnlyOnUnmeteredNetworks"
+        :title="t('Settings.Download Settings.Download Only on Unmetered Networks')"
+        :description="t('Settings.Download Settings.Download Only on Unmetered Networks Description')"
+        :tooltip="t('Tooltips.Download Settings.Download Only on Unmetered Networks')"
+        :icon="['fas', 'wifi']"
+      />
+      <FtSettingSwitchRow
         setting="deleteWatchedVideoDownloads"
         :title="t('Settings.Download Settings.Remove Watched Videos')"
         :description="isCapacitor

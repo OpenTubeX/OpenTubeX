@@ -1375,6 +1375,8 @@ Settings:
     Update Managed Tools: Mettre à jour
     Managed Tools Download Error Template: 'Impossible de télécharger les outils gérés : {errors}'
     Download Folder: Dossier de téléchargement
+    Download Only on Unmetered Networks: Télécharger uniquement sur les réseaux non limités
+    Download Only on Unmetered Networks Description: Les téléchargements attendent le Wi-Fi ou un autre réseau non limité.
     Global Additional yt-dlp Arguments: Arguments yt-dlp supplémentaires
     Concurrent Downloads: Téléchargements simultanés
     Bandwidth Limit: Limite de bande passante (KiB/s)
@@ -2244,6 +2246,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, censure, proxy"
     Download Settings:
       Enable Downloads: "hors ligne, enregistrer des vidéos, télécharger"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, données mobiles, réseau cellulaire
     Password Settings:
       Set Password: "verrouillage, PIN, code, mot de passe, protéger les paramètres"
     Distraction Free Settings:
@@ -3180,6 +3183,7 @@ Tooltips:
   Download Settings:
     Download Folder: Les vidéos sont enregistrées dans ce dossier. Laissez ce champ vide pour utiliser le dossier Téléchargements de votre système.
     Download Folder iOS: Les vidéos sont enregistrées dans ce dossier. Laissez ce champ vide pour utiliser le dossier de l’application dans Fichiers, qui est supprimé en même temps que l’application.
+    Download Only on Unmetered Networks: Lorsque le réseau devient limité, par exemple avec les données mobiles, les téléchargements en cours s'arrêtent et reprennent plus tard. Sur Android, les enregistrements en direct se terminent et sont sauvegardés.
     Global Additional yt-dlp Arguments: Arguments de ligne de commande supplémentaires transmis à yt-dlp pour chaque téléchargement, par exemple --cookies-from-browser firefox.
     Concurrent Downloads: Nombre maximal de tâches yt-dlp pouvant s’exécuter simultanément.
     Bandwidth Limit: Limite le débit de transfert total de la file d’attente en répartissant cette valeur entre les tâches simultanées. Saisissez 0 pour ne définir aucune limite.
@@ -3374,6 +3378,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Cette option de yt-dlp n''est pas autorisée : {option}'
   Customize Download: 'Personnaliser…'
   Download Started: 'Téléchargement de « {title} » lancé'
+  Download Waiting for Unmetered Network: '« {title} » sera téléchargé sur un réseau non limité'
   Already Downloading: '« {title} » est déjà en cours de téléchargement'
   Stop Recording: "Arrêter l’enregistrement"
   Recording: "Enregistrement en cours"

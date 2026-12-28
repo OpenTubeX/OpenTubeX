@@ -37,13 +37,17 @@ const POSTPROCESSOR_TEXT = {
 }
 
 /**
- * Describes what a running download does, more precisely than its status.
- * @param {{ status: string, step?: string, output?: string, live?: boolean }} download
+ * Describes what a running download does or a queued one waits for, more precisely than its status.
+ * @param {{ status: string, step?: string, output?: string, live?: boolean, waitingFor?: 'unmetered' | 'charging' | null }} download
  * @param {(key: string, values?: object, plural?: number) => string} t
  * @returns {string} empty when the status says enough, such as for a transfer of a format with video and audio
  */
 export function downloadActivityText(download, t) {
-  if (download.status === 'queued') return download.step === 'setup' ? t('Downloads.Activity.Setting Up Tools') : ''
+  if (download.status === 'queued') {
+    if (download.waitingFor === 'unmetered') return t('Downloads.Waiting for Unmetered Network')
+    if (download.waitingFor === 'charging') return t('Downloads.Waiting for Charging')
+    return download.step === 'setup' ? t('Downloads.Activity.Setting Up Tools') : ''
+  }
   // A recording shows its own length and size, but not once it was stopped and is processed
   if (!hasDownloadDetailLine(download)) return ''
 

@@ -46,6 +46,8 @@ public class YtDlpDownloadProgressTest {
         updateProgress(record, "__OPENTUBEX_PROCESSING__:OpenTubeXTwitchChat\tprocessing\t42.5");
         assertEquals("processing", record.getString("status"));
         assertEquals("OpenTubeXTwitchChat", record.getString("step"));
+        assertTrue("Fetching the chat stops on metered networks", YtDlpDownloads.usesNetwork(record));
+        assertFalse(YtDlpDownloads.usesNetwork(new JSONObject().put("status", "processing").put("step", "Merger")));
         assertEquals(42.5, record.getDouble("percent"), 0);
         updateProgress(record, "__OPENTUBEX_PROCESSING__:Merger\tstarted\t");
         assertEquals(0, record.getDouble("percent"), 0);

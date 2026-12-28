@@ -1404,6 +1404,8 @@ Settings:
     Update Managed Tools: 更新
     Managed Tools Download Error Template: '無法下載由應用程式管理的工具：{errors}'
     Download Folder: 下載資料夾
+    Download Only on Unmetered Networks: 僅在非計量付費網路上下載
+    Download Only on Unmetered Networks Description: 下載會等待 Wi-Fi 或其他非計量付費網路。
     Global Additional yt-dlp Arguments: 附加 yt-dlp 參數
     Concurrent Downloads: 同時下載數量
     Bandwidth Limit: 頻寬限制 (KiB/s)
@@ -2273,6 +2275,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, 審查, 代理伺服器"
     Download Settings:
       Enable Downloads: "離線, 儲存影片, 下載"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, 無線網路, 行動數據, 行動網路
     Password Settings:
       Set Password: "鎖定, PIN 碼, 保護設定, 密碼"
     Distraction Free Settings:
@@ -3213,6 +3216,7 @@ Tooltips:
   Download Settings:
     Download Folder: 影片會儲存至此資料夾。留白可使用系統的「下載」資料夾。
     Download Folder iOS: 影片會儲存到此資料夾。留空則使用「檔案」中的應用程式資料夾，該資料夾會隨應用程式一併刪除。
+    Download Only on Unmetered Networks: 當網路變為計量付費時（例如使用行動數據），進行中的下載會停止，稍後再繼續。在 Android 上，直播錄製會結束並儲存。
     Global Additional yt-dlp Arguments: 每次下載時傳遞給 yt-dlp 的額外命令列引數，例如 --cookies-from-browser firefox。
     Concurrent Downloads: 可同時執行的 yt-dlp 工作數量上限。
     Bandwidth Limit: 將此上限分配給同時執行的工作，以限制佇列的總傳輸速率。輸入 0 表示不設限。
@@ -3407,6 +3411,7 @@ Downloads:
   Unsupported yt-dlp Option: '不允許使用此 yt-dlp 選項：{option}'
   Customize Download: '自訂…'
   Download Started: '已開始下載「{title}」'
+  Download Waiting for Unmetered Network: '「{title}」將在非計量付費網路上下載'
   Already Downloading: '「{title}」已在下載中'
   Stop Recording: "停止錄製"
   Recording: "正在錄製"

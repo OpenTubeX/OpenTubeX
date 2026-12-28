@@ -1524,6 +1524,8 @@ Settings:
     Update Managed Tools: اپ ڈیٹ کریں
     Managed Tools Download Error Template: 'منظم ٹولز ڈاؤن لوڈ نہیں ہو سکے: {errors}'
     Download Folder: ڈاؤن لوڈ فولڈر
+    Download Only on Unmetered Networks: صرف ان میٹرڈ نیٹ ورکس پر ڈاؤن لوڈ کریں
+    Download Only on Unmetered Networks Description: ڈاؤن لوڈز وائی فائی یا کسی اور ان میٹرڈ نیٹ ورک کا انتظار کرتی ہیں۔
     Global Additional yt-dlp Arguments: اضافی yt-dlp آرگیومینٹس
     Concurrent Downloads: بیک وقت ڈاؤن لوڈز
     Bandwidth Limit: بینڈوڈتھ کی حد (KiB/s)
@@ -2418,6 +2420,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, سنسرشپ, پراکسی"
     Download Settings:
       Enable Downloads: "آف لائن, ویڈیوز محفوظ کریں, ڈاؤن لوڈ"
+      Download Only on Unmetered Networks: وائی فائی, wifi, Wi-Fi, موبائل ڈیٹا
     Password Settings:
       Set Password: "لاک, PIN, سیٹنگز محفوظ کریں, پاس ورڈ"
     Distraction Free Settings:
@@ -3384,6 +3387,7 @@ Tooltips:
   Download Settings:
     Download Folder: ویڈیوز اس فولڈر میں محفوظ ہوتی ہیں۔ اپنے سسٹم کا ڈاؤن لوڈز فولڈر استعمال کرنے کے لیے خالی چھوڑیں۔
     Download Folder iOS: ویڈیوز اس فولڈر میں محفوظ ہوتی ہیں۔ Files میں ایپ کا فولڈر استعمال کرنے کے لیے خالی چھوڑیں، جو ایپ کے ساتھ ہی حذف ہو جاتا ہے۔
+    Download Only on Unmetered Networks: جب نیٹ ورک میٹرڈ ہو جائے، جیسے موبائل ڈیٹا پر، تو جاری ڈاؤن لوڈز رک جاتی ہیں اور بعد میں جاری رہتی ہیں۔ Android پر لائیو ریکارڈنگز ختم ہو کر محفوظ ہو جاتی ہیں۔
     Global Additional yt-dlp Arguments: ہر ڈاؤن لوڈ کے لیے yt-dlp کو دیے جانے والے اضافی کمانڈ لائن آرگیومینٹس، مثلاً --cookies-from-browser firefox۔
     Concurrent Downloads: yt-dlp جابز کی زیادہ سے زیادہ تعداد جو ایک ساتھ چل سکتی ہیں۔
     Bandwidth Limit: اس حد کو بیک وقت جابز میں تقسیم کر کے قطار کی مجموعی منتقلی کی شرح محدود کرتا ہے۔ کوئی حد نہ رکھنے کے لیے 0 درج کریں۔
@@ -3595,6 +3599,7 @@ Downloads:
   Unsupported yt-dlp Option: 'yt-dlp کا یہ آپشن قابل اجازت نہیں ہے: {option}'
   Customize Download: 'حسب ضرورت بنائیں…'
   Download Started: '"{title}" کی ڈاؤن لوڈ شروع ہو گئی'
+  Download Waiting for Unmetered Network: '"{title}" ان میٹرڈ نیٹ ورک پر ڈاؤن لوڈ ہوگی'
   Already Downloading: '"{title}" پہلے ہی ڈاؤن لوڈ ہو رہا ہے'
   Stop Recording: "ریکارڈنگ روکیں"
   Recording: "ریکارڈ ہو رہا ہے"

@@ -1403,6 +1403,8 @@ Settings:
     Update Managed Tools: Aktualizovat
     Managed Tools Download Error Template: 'Spravované nástroje se nepodařilo stáhnout: {errors}'
     Download Folder: Složka pro stahování
+    Download Only on Unmetered Networks: Stahovat jen v neměřených sítích
+    Download Only on Unmetered Networks Description: Stahování čeká na Wi-Fi nebo jinou neměřenou síť.
     Global Additional yt-dlp Arguments: Další argumenty yt-dlp
     Concurrent Downloads: Souběžná stahování
     Bandwidth Limit: Omezení přenosové rychlosti (KiB/s)
@@ -2272,6 +2274,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, proxy, cenzura"
     Download Settings:
       Enable Downloads: "offline, stáhnout, uložit videa"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobilní data
     Password Settings:
       Set Password: "zámek, PIN, heslo, ochrana nastavení"
     Distraction Free Settings:
@@ -3209,6 +3212,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videa se ukládají do této složky. Chcete-li použít systémovou složku Stažené, ponechte pole prázdné.
     Download Folder iOS: Videa se ukládají do této složky. Ponechte prázdné, chcete-li použít složku aplikace v Souborech, která se smaže spolu s aplikací.
+    Download Only on Unmetered Networks: Když se síť změní na měřenou, například při použití mobilních dat, probíhající stahování se zastaví a bude pokračovat později. V Androidu se živé nahrávky ukončí a uloží.
     Global Additional yt-dlp Arguments: Další argumenty příkazového řádku předávané nástroji yt-dlp při každém stahování, například --cookies-from-browser firefox.
     Concurrent Downloads: Maximální počet úloh yt-dlp, které mohou běžet současně.
     Bandwidth Limit: Omezí celkovou přenosovou rychlost fronty rozdělením limitu mezi souběžné úlohy. Hodnota 0 znamená bez omezení.
@@ -3403,6 +3407,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Tato možnost yt-dlp není povolena: {option}'
   Customize Download: 'Přizpůsobit…'
   Download Started: 'Zahájeno stahování „{title}“'
+  Download Waiting for Unmetered Network: '„{title}“ se stáhne v neměřené síti'
   Already Downloading: '„{title}“ se již stahuje'
   Stop Recording: "Zastavit nahrávání"
   Recording: "Nahrává se"

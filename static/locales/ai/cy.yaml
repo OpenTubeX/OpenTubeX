@@ -1407,6 +1407,8 @@ Settings:
     Update Managed Tools: Diweddaru
     Managed Tools Download Error Template: 'Nid oedd modd lawrlwytho''r offer a reolir: {errors}'
     Download Folder: Ffolder lawrlwytho
+    Download Only on Unmetered Networks: Lawrlwytho ar rwydweithiau heb fesurydd yn unig
+    Download Only on Unmetered Networks Description: Mae lawrlwythiadau'n aros am Wi-Fi neu rwydwaith arall heb fesurydd.
     Global Additional yt-dlp Arguments: Ymresymiadau yt-dlp ychwanegol
     Concurrent Downloads: Lawrlwythiadau cydamserol
     Bandwidth Limit: Terfyn lled band (KiB/s)
@@ -2283,6 +2285,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, dirprwy, proxy, sensoriaeth"
     Download Settings:
       Enable Downloads: "all-lein, llwytho i lawr, cadw fideos"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, data symudol
     Password Settings:
       Set Password: "cloi, PIN, cyfrinair, diogelu gosodiadau"
     Distraction Free Settings:
@@ -3247,6 +3250,7 @@ Tooltips:
   Download Settings:
     Download Folder: Caiff fideos eu cadw yn y ffolder hon. Gadewch yn wag i ddefnyddio ffolder Lawrlwythiadau eich system.
     Download Folder iOS: Caiff fideos eu cadw yn y ffolder hon. Gadewch yn wag i ddefnyddio ffolder yr ap yn Files, sy’n cael ei dileu ynghyd â’r ap.
+    Download Only on Unmetered Networks: Pan ddaw'r rhwydwaith yn un â mesurydd, fel data symudol, mae'r lawrlwythiadau sy'n rhedeg yn stopio ac yn parhau'n nes ymlaen. Ar Android, mae recordiadau byw yn dod i ben ac yn cael eu cadw.
     Global Additional yt-dlp Arguments: Ymresymiadau llinell orchymyn ychwanegol a drosglwyddir i yt-dlp ar gyfer pob lawrlwythiad, er enghraifft --cookies-from-browser firefox.
     Concurrent Downloads: Uchafswm nifer y tasgau yt-dlp a all redeg ar unwaith.
     Bandwidth Limit: Mae'n cyfyngu cyfradd drosglwyddo gyfun y ciw drwy rannu'r terfyn hwn rhwng tasgau cydamserol. Rhowch 0 am ddim terfyn.
@@ -3443,6 +3447,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Nid yw''r opsiwn yt-dlp hwn yn cael ei ganiatáu: {option}'
   Customize Download: 'Addasu…'
   Download Started: 'Wedi dechrau llwytho "{title}" i lawr'
+  Download Waiting for Unmetered Network: 'Bydd "{title}" yn llwytho i lawr ar rwydwaith heb fesurydd'
   Already Downloading: 'Mae "{title}" eisoes yn llwytho i lawr'
   Stop Recording: "Stopio recordio"
   Recording: "Yn recordio"

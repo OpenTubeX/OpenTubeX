@@ -574,6 +574,7 @@ export const SYNC_SETTING_LABELS = {
   ytDlpAutomaticDownloadRules: 'Settings.Download Settings.Automatic Downloads',
   ytDlpAutomaticDownloadConditions: 'Settings.Download Settings.Automatic Download Conditions.Download Automatically Only',
   ytDlpDownloadBandwidthLimit: 'Settings.Download Settings.Bandwidth Limit',
+  ytDlpDownloadOnlyOnUnmeteredNetworks: 'Settings.Download Settings.Download Only on Unmetered Networks',
   ytDlpMaxConcurrentDownloads: 'Settings.Download Settings.Concurrent Downloads',
   ytDlpPreloadConcurrency: 'Settings.Player Settings.Concurrent Preloads',
   ytDlpPreloadCount: 'Settings.Player Settings.Upcoming Videos to Preload',
