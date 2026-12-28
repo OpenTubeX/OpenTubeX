@@ -596,12 +596,12 @@ test('extracts plain-text chapters', async () => {
   // Avoiding translations reads the original description, which keeps the formatting markers
   const formatted = await loadMetadata({
     playability_status: { status: 'OK' },
-    basic_info: { short_description: '**0:00** Intro\n*0:10:* 2 * 3 * 4\n__0:20__ - **Bold title**\n_0:30 snake_case and *stars*_\n0:40 Plain *\n**_0:50_** https://example.com/_user_/video\n**1:00**–**1:10** Range' },
+    basic_info: { short_description: '**0:00** Intro\n*0:10:* 2 * 3 * 4\n__0:20__ - **Bold title**\n_0:30 snake_case and *stars*_\n0:40 Plain *\n**_0:50_** https://example.com/_user_/video\n**1:00**-**1:10** - Range\n1:10:__Title__' },
     page: [{}],
   }, 'watch_only')
   assert.deepEqual(formatted.videoChapters.map(({ startSeconds, title }) => [startSeconds, title]), [
     [0, 'Intro'], [10, '2 * 3 * 4'], [20, 'Bold title'], [30, 'snake_case and *stars*'], [40, 'Plain *'],
-    [50, 'https://example.com/_user_/video'], [60, 'Range']
+    [50, 'https://example.com/_user_/video'], [60, 'Range'], [70, 'Title']
   ])
 })
 
