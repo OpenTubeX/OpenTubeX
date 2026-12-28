@@ -1622,6 +1622,7 @@ Settings:
     Title: "Układ strony odtwarzacza"
     Customize: "Dostosuj stronę odtwarzacza"
     Hint: "Przeciągnij panele na dowolną stronę filmu. Węższe okna łączą obie strony w jedną kolumnę, a małe okna używają układu domyślnego."
+    Tablet Hint: "Przeciągnij panele na dowolną stronę filmu. Układ działa w orientacji poziomej, a mniejsze tablety łączą obie strony w jedną kolumnę."
     Left of the Video: "Na lewo od filmu"
     Below the Video: "Pod filmem"
     Right of the Video: "Na prawo od filmu"

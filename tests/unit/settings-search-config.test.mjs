@@ -129,7 +129,7 @@ test('settings search finds a setting only where it shows', () => {
     ['appearance', 'Mobile layout', [mobile], [desktop, web]],
     ['appearance', theme['UI Scale'], [desktop, mobile], [web]],
     ['appearance', theme['Use Custom Title Bar'], [desktop], [web]],
-    ['appearance', locale.Settings['Watch Page Layout'].Customize, [desktop, web], [mobile]],
+    ['appearance', locale.Settings['Watch Page Layout'].Customize, [desktop, web, { ...mobile, watchPageLayoutEditor: true }], [mobile]],
     ['appearance', theme['Click Scrollbar Track to Scroll'], [web], [mobile]],
     ['appearance', general.Navigation['Phone History Buttons']['Phone History Buttons'], [mobile], [desktop, { ...mobile, capacitorTabletLayout: true }]],
     ['data', data['Export backup'], [desktop, mobile, web], []],

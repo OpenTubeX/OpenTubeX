@@ -2191,6 +2191,7 @@ Settings:
     Title: "Katselusivun asettelu"
     Customize: "Mukauta katselusivua"
     Hint: "Vedä paneelit mille tahansa videon puolelle. Kapeammat ikkunat yhdistävät molemmat puolet yhdeksi sarakkeeksi, ja pienet ikkunat käyttävät oletusasettelua."
+    Tablet Hint: "Vedä paneelit mille tahansa videon puolelle. Asettelu on käytössä vaakasuunnassa, ja pienemmät tabletit yhdistävät molemmat puolet yhdeksi sarakkeeksi."
     Left of the Video: "Videosta vasemmalla"
     Below the Video: "Videon alla"
     Right of the Video: "Videosta oikealla"

@@ -1,7 +1,11 @@
-import { onBeforeUnmount, ref } from 'vue'
+import { effectScope, onBeforeUnmount, ref, watch } from 'vue'
 
+import { softwareKeyboardOpen } from '../helpers/phoneViewport'
+
+/** The width or height up to which windows use the phone layout */
+export const PHONE_LAYOUT_MAX_SIZE = 600
 // Use compact controls when either dimension leaves little room for popups.
-export const PHONE_LAYOUT_QUERY = '(max-width: 600px), (max-height: 600px)'
+export const PHONE_LAYOUT_QUERY = `(max-width: ${PHONE_LAYOUT_MAX_SIZE}px), (max-height: ${PHONE_LAYOUT_MAX_SIZE}px)`
 
 /**
  * Every list card and icon button asks for the same few queries, so each query
@@ -20,8 +24,17 @@ export function usePhoneLayout(mediaQuery = PHONE_LAYOUT_QUERY) {
   if (!shared) {
     const query = window.matchMedia(mediaQuery)
     const matches = ref(query.matches)
-    shared = { query, matches, update: () => { matches.value = query.matches }, consumers: 0 }
+    // Android shortens the page for its keyboard, which can leave a tablet as
+    // little height as a phone has. Switching the layout then would move or hide
+    // the focused field, which closes the keyboard again.
+    const ignoresKeyboard = mediaQuery === PHONE_LAYOUT_QUERY
+    const update = () => {
+      if (!ignoresKeyboard || !softwareKeyboardOpen.value) matches.value = query.matches
+    }
+    shared = { query, matches, update, consumers: 0 }
     sharedQueries.set(mediaQuery, shared)
+    // Detached, as the query outlives the component that asks for it first
+    if (ignoresKeyboard) effectScope(true).run(() => watch(softwareKeyboardOpen, update, { flush: 'sync' }))
   }
 
   if (shared.consumers++ === 0) {

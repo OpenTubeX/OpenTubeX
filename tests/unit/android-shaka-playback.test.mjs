@@ -11,6 +11,7 @@ function createPopoverHost() {
     open: false,
     setAttribute() {},
     removeAttribute() {},
+    getBoundingClientRect() {},
     showPopover() { this.open = true },
     hidePopover() { this.open = false },
     matches() { return this.open },

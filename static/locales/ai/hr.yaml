@@ -2199,6 +2199,7 @@ Settings:
     Title: "Raspored stranice gledanja"
     Customize: "Prilagodi stranicu gledanja"
     Hint: "Povuci ploče na bilo koju stranu videa. Uži prozori spajaju obje strane u jedan stupac, a mali prozori koriste zadani raspored."
+    Tablet Hint: "Povuci ploče na bilo koju stranu videa. Raspored vrijedi u vodoravnom položaju, a manji tableti spajaju obje strane u jedan stupac."
     Left of the Video: "Lijevo od videa"
     Below the Video: "Ispod videa"
     Right of the Video: "Desno od videa"

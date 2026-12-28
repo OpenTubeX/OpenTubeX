@@ -267,6 +267,19 @@ export const panelsMethods = {
     hooks?.afterChange?.call(this, { wasOpen, open: dock.open, target, presentationActive })
   },
 
+  /**
+   * Handles a sidebar panel's close. A phone sheet that the page disabled
+   * reports a presentation close: its panel moves into a fullscreen dock, or
+   * beside the player once the window has room for that, and stays open.
+   * @param {string | undefined} reason
+   * @param {boolean} docked
+   * @param {() => void} close
+   */
+  closeSidebarPanel(reason, docked, close) {
+    if (reason === 'presentation' && (docked || (!this.phoneLayout && !this.customShortsPlayerActive))) this.mobilePanel = null
+    else close()
+  },
+
   closeFullscreenLiveChat() {
     this.$refs.player?.setDockedPanel('liveChat', false)
   },

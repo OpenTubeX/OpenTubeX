@@ -8,6 +8,16 @@ import {
   setAndroidNavigationBarVisible,
 } from '../../../helpers/androidUi'
 
+/** @param {HTMLElement} host */
+function closePopover(host) {
+  // Leaving full window and the top layer in the same style pass makes Android's
+  // WebView 119 drop the contents of size containers that a rotated layout
+  // rebuilt, such as the comments beside the video.
+  host.getBoundingClientRect()
+  if (host.matches(':popover-open')) host.hidePopover()
+  host.removeAttribute('popover')
+}
+
 /**
  * Full screen that follows rotating the device. Browsers only allow native full screen after a tap, so this shows the player in a popover with full window instead, and hands it over to the next video.
  * @param {import('./playerContext').PlayerContext & {
@@ -62,8 +72,8 @@ export function useAndroidRotationFullscreen({
       setLandscapeOrientation(false).catch(() => {})
     }
     if (presentation.fullWindowEnabled.value) events.dispatchEvent(new CustomEvent('setFullWindow', { detail: false }))
-    if (getAndroidFullscreenHost()?.matches(':popover-open')) getAndroidFullscreenHost().hidePopover()
-    getAndroidFullscreenHost()?.removeAttribute('popover')
+    const host = getAndroidFullscreenHost()
+    if (host) closePopover(host)
     setAndroidNavigationBarVisible(true).catch(() => {})
     systemBars.syncAndroidStatusBarVisibility()
   }
@@ -152,8 +162,7 @@ export function useAndroidRotationFullscreen({
         handoff.released = true
         handoff.stopRotation()
         if (handoff.orientationLocked) setLandscapeOrientation(false).catch(() => {})
-        if (host.matches(':popover-open')) host.hidePopover()
-        host.removeAttribute('popover')
+        closePopover(host)
         setAndroidNavigationBarVisible(true).catch(() => {})
       },
     }

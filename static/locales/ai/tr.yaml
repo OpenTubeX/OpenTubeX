@@ -2188,6 +2188,7 @@ Settings:
     Title: "İzleme sayfası düzeni"
     Customize: "İzleme sayfasını özelleştir"
     Hint: "Panelleri videonun istediğiniz tarafına sürükleyin. Daha dar pencereler iki tarafı tek sütunda toplar, küçük pencereler ise varsayılan düzeni kullanır."
+    Tablet Hint: "Panelleri videonun istediğiniz tarafına sürükleyin. Düzen yatay yönde uygulanır, daha küçük tabletler ise iki tarafı tek sütunda toplar."
     Left of the Video: "Videonun solunda"
     Below the Video: "Videonun altında"
     Right of the Video: "Videonun sağında"

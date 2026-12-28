@@ -1,9 +1,12 @@
 <template>
   <div
     class="commentFilterMenuAnchor"
+    @mousedown.prevent
     @focusout="handleFocusout"
     @keydown.esc.stop.prevent="closeAndFocusTrigger"
   >
+    <!-- WebKit takes the focus away on a press instead of moving it to the
+         button, which would close the menu before the click. -->
     <button
       ref="trigger"
       type="button"
@@ -16,6 +19,7 @@
       :title="$t('Comments.Filter loaded comments')"
       aria-haspopup="dialog"
       :aria-expanded="String(open)"
+      @mousedown="focusTrigger"
       @click="emit('update:open', !open)"
     >
       <FtIcon

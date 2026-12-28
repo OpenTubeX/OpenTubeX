@@ -607,7 +607,7 @@
             :phone-open="chaptersSheetOpen"
             :title="t('Chapters.Chapters')"
             :icon="['fas', 'list-ol']"
-            @close="showChapters = false"
+            @close="reason => closeSidebarPanel(reason, false, () => { showChapters = false })"
           >
             <WatchVideoChaptersPanel
               v-if="chaptersPanelOpen"
@@ -1393,7 +1393,7 @@ const toolbarActions = computed(() => ({
     run: toggleTranscript
   },
   openOnDevice: openOnDevice.value,
-  ...(!phoneLayout.value && { customizeLayout: getWatchPageLayoutAction(t) }),
+  ...(!phoneLayout.value && { customizeLayout: getWatchPageLayoutAction(t, pageLayout.editorOffered) }),
 }))
 
 // Like on the Watch page, the external player continues where this player is
@@ -1408,15 +1408,16 @@ function openInExternalPlayer() {
 }
 
 /**
- * Docking a panel disables its phone sheet, which reports that as a
- * presentation close. That only moves the panel into the dock, unlike
- * closing the sheet or pressing Escape in the dock.
+ * Like on the watch page, a phone sheet that the page disabled reports a
+ * presentation close. That only moves the panel into the dock, or beside the
+ * player once the window has room for that, unlike closing the sheet or
+ * pressing Escape in the dock.
  * @param {string | undefined} reason
  * @param {boolean} docked
  * @param {() => void} close
  */
 function closeSidebarPanel(reason, docked, close) {
-  if (reason === 'presentation' && docked) mobilePanel.value = null
+  if (reason === 'presentation' && (docked || !phoneLayout.value)) mobilePanel.value = null
   else close()
 }
 

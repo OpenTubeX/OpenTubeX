@@ -2224,6 +2224,7 @@ Settings:
     Title: "Indeling van de kijkpagina"
     Customize: "Kijkpagina aanpassen"
     Hint: "Sleep de panelen naar een willekeurige kant van de video. Smallere vensters zetten beide kanten in één kolom en kleine vensters gebruiken de standaardindeling."
+    Tablet Hint: "Sleep de panelen naar een willekeurige kant van de video. De indeling geldt in liggende stand en kleinere tablets zetten beide kanten in één kolom."
     Left of the Video: "Links van de video"
     Below the Video: "Onder de video"
     Right of the Video: "Rechts van de video"

@@ -106,6 +106,16 @@ test.describe('customized watch page layout', () => {
     await page.locator(`${activeTab} .watchVideoChaptersPanel`).getByRole('button', { name: 'Close Chapters', exact: true }).click()
     await expect.poll(() => player.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(width + 100)
     await expect(page.locator(`${activeTab} .watchVideoChaptersPanel`)).toHaveCount(0)
+
+    // An open phone sheet becomes the panel beside the video once there is room for it.
+    await resize(590, 900)
+    await expect.poll(() => view.evaluate(view => view.phonePanelsEnabled)).toBe(true)
+    await view.evaluate(view => view.openPhonePanel('chapters'))
+    const sheet = page.locator('.dockedSheet[open]')
+    await expect(sheet.locator('.watchVideoChaptersPanel')).toBeVisible()
+    await resize(1700, 900)
+    await expect.poll(() => columnsOf(page)).toMatchObject({ chapters: 'left' })
+    await expect(sheet).toHaveCount(0)
   })
 })
 

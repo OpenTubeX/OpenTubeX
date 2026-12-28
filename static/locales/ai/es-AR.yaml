@@ -2327,6 +2327,7 @@ Settings:
     Title: "Diseño de la página de reproducción"
     Customize: "Personalizar página de reproducción"
     Hint: "Arrastrá los paneles a cualquier lado del video. Las ventanas más angostas juntan ambos lados en una columna y las chicas usan el diseño predeterminado."
+    Tablet Hint: "Arrastrá los paneles a cualquier lado del video. El diseño se aplica en horizontal y las tablets más chicas juntan ambos lados en una columna."
     Left of the Video: "A la izquierda del video"
     Below the Video: "Debajo del video"
     Right of the Video: "A la derecha del video"

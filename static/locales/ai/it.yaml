@@ -2187,6 +2187,7 @@ Settings:
     Title: "Layout della pagina di visualizzazione"
     Customize: "Personalizza la pagina di visualizzazione"
     Hint: "Trascina i pannelli su qualsiasi lato del video. Le finestre più strette riuniscono i due lati in una colonna e quelle piccole usano il layout predefinito."
+    Tablet Hint: "Trascina i pannelli su qualsiasi lato del video. Il layout si applica in orizzontale e i tablet più piccoli riuniscono i due lati in una colonna."
     Left of the Video: "A sinistra del video"
     Below the Video: "Sotto il video"
     Right of the Video: "A destra del video"

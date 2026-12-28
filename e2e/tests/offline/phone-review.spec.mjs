@@ -178,17 +178,22 @@ test('closing the phone chapters panel clears its desktop state', async ({ app, 
   }))).toEqual({ flag: false, mobilePanel: null })
 })
 
-test('leaving the phone layout clears an open watch panel', async ({ app, page }) => {
+test('leaving the phone layout moves an open watch panel out of its sheet', async ({ app, page }) => {
   await openVideoAtSize(app, page, { width: 480, height: 800 }, { captionTranslations: true })
   const watch = await watchViewHandle(page)
   await watch.evaluate(vm => vm.openPhonePanel('transcript'))
-  await expect(page.locator('.dockedSheet[open]')).toBeVisible()
+  const sheet = page.locator('.dockedSheet[open]')
+  await expect(sheet).toBeVisible()
 
   await setWindowSize(app, page, { width: 1000, height: 700 })
-  await expect.poll(() => watch.evaluate(vm => ({
-    mobilePanel: vm.mobilePanel,
-    showTranscript: vm.showTranscript
-  }))).toEqual({ mobilePanel: null, showTranscript: false })
+  await expect(sheet).toHaveCount(0)
+  await expect(page.locator('.watchVideoTranscript')).toBeVisible()
+  expect(await watch.evaluate(vm => vm.mobilePanel)).toBeNull()
+
+  // Going back doesn't cover the video with a sheet nobody asked for.
+  await setWindowSize(app, page, { width: 480, height: 800 })
+  await expect(page.locator('.watchVideoTranscript')).toBeHidden()
+  await expect(sheet).toHaveCount(0)
 })
 
 for (const panel of ['description', 'transcript']) {

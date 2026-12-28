@@ -2511,6 +2511,7 @@ Settings:
     Title: "Postavitev strani za ogled"
     Customize: "Prilagodi stran za ogled"
     Hint: "Povlecite plošče na katero koli stran videoposnetka. Ožja okna združijo obe strani v en stolpec, majhna okna pa uporabljajo privzeto postavitev."
+    Tablet Hint: "Povlecite plošče na katero koli stran videoposnetka. Postavitev velja v ležeči usmerjenosti, manjše tablice pa združijo obe strani v en stolpec."
     Left of the Video: "Levo od videoposnetka"
     Below the Video: "Pod videoposnetkom"
     Right of the Video: "Desno od videoposnetka"

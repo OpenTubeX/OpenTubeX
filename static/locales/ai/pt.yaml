@@ -2188,6 +2188,7 @@ Settings:
     Title: "Disposição da página de reprodução"
     Customize: "Personalizar página de reprodução"
     Hint: "Arraste os painéis para qualquer lado do vídeo. As janelas mais estreitas juntam os dois lados numa coluna e as pequenas usam a disposição predefinida."
+    Tablet Hint: "Arraste os painéis para qualquer lado do vídeo. A disposição aplica-se na horizontal e os tablets mais pequenos juntam os dois lados numa coluna."
     Left of the Video: "À esquerda do vídeo"
     Below the Video: "Abaixo do vídeo"
     Right of the Video: "À direita do vídeo"

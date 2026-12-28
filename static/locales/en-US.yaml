@@ -1047,6 +1047,7 @@ Settings:
     Title: "Watch page layout"
     Customize: "Customize watch page"
     Hint: "Drag the panels to any side of the video. Narrower windows put both sides into one column, and small windows use the default layout."
+    Tablet Hint: "Drag the panels to any side of the video. The layout applies in landscape, and smaller tablets put both sides into one column."
     Left of the Video: "Left of the video"
     Below the Video: "Below the video"
     Right of the Video: "Right of the video"

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { ref } from 'vue'
+
 import { loadModule } from '../helpers/load-module.mjs'
 
 async function loadComposable() {
@@ -24,11 +26,13 @@ async function loadComposable() {
     },
   }
   const unmounts = []
+  const softwareKeyboardOpen = ref(false)
   const { usePhoneLayout, PHONE_LAYOUT_QUERY } = await loadModule('src/renderer/composables/usePhoneLayout.js', {
-    window, onBeforeUnmount: callback => unmounts.push(callback),
+    window, onBeforeUnmount: callback => unmounts.push(callback), softwareKeyboardOpen,
   })
   return {
     PHONE_LAYOUT_QUERY,
+    softwareKeyboardOpen,
     lists,
     mount(query) {
       const matches = usePhoneLayout(query)
@@ -62,4 +66,23 @@ test('200 cards with two buttons each share one MediaQueryList and listener per 
   assert.equal(lists[0].listeners.size, 1)
   late.unmount()
   assert.equal(lists[0].listeners.size, 0)
+})
+
+test('a tablet keeps its layout while the software keyboard shortens the page', async () => {
+  const { PHONE_LAYOUT_QUERY, softwareKeyboardOpen, lists, mount } = await loadComposable()
+  const { matches } = mount(PHONE_LAYOUT_QUERY)
+
+  // The page resizes before its media queries report the change.
+  softwareKeyboardOpen.value = true
+  lists[0].change(true)
+  assert.equal(matches.value, false)
+  lists[0].matches = false
+  softwareKeyboardOpen.value = false
+  assert.equal(matches.value, false)
+
+  // A window that is still short without the keyboard takes the phone layout.
+  softwareKeyboardOpen.value = true
+  lists[0].change(true)
+  softwareKeyboardOpen.value = false
+  assert.equal(matches.value, true)
 })

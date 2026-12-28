@@ -757,6 +757,7 @@ Settings:
     Title: "Layout der Wiedergabeseite"
     Customize: "Wiedergabeseite anpassen"
     Hint: "Ziehe die Bereiche an eine beliebige Seite des Videos. Schmalere Fenster fassen beide Seiten in einer Spalte zusammen, und kleine Fenster verwenden das Standardlayout."
+    Tablet Hint: "Ziehe die Bereiche an eine beliebige Seite des Videos. Das Layout gilt im Querformat, und kleinere Tablets fassen beide Seiten in einer Spalte zusammen."
     Left of the Video: "Links vom Video"
     Below the Video: "Unter dem Video"
     Right of the Video: "Rechts vom Video"

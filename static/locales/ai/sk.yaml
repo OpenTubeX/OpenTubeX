@@ -2187,6 +2187,7 @@ Settings:
     Title: "Rozloženie stránky pozerania"
     Customize: "Prispôsobiť stránku pozerania"
     Hint: "Presuňte panely na ľubovoľnú stranu videa. Užšie okná spoja obe strany do jedného stĺpca a malé okná používajú predvolené rozloženie."
+    Tablet Hint: "Presuňte panely na ľubovoľnú stranu videa. Rozloženie platí v orientácii na šírku a menšie tablety spoja obe strany do jedného stĺpca."
     Left of the Video: "Vľavo od videa"
     Below the Video: "Pod videom"
     Right of the Video: "Vpravo od videa"
