@@ -140,7 +140,10 @@ export const ytDlpPlaybackSourceMethods = {
       return
     }
 
-    if (!liveSourceMissing && !this.isYtDlpPlaybackRequested()) return
+    if (!liveSourceMissing && !this.isYtDlpPlaybackRequested()) {
+      this.showMissingFormatsErrorWithoutStreams()
+      return
+    }
 
     this.ytDlpStreamsPending = true
     let sourceApplied = false

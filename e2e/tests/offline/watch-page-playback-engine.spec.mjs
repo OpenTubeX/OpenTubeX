@@ -1070,6 +1070,21 @@ test.describe('watch page', () => {
     expect(await playbackExtractions(app)).toEqual([])
   })
 
+  test('reports missing formats for a video whose WEB streams cannot play', async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    // Without a PO token, as in the web build, SABR-only formats leave nothing to play
+    await page.route(/\/youtubei\/v1\/player/, route => {
+      const response = demoPlayerResponse('jNQXAC9IVRw')
+      response.streamingData.formats = []
+      response.streamingData.adaptiveFormats = [{ itag: 247, mimeType: 'video/webm; codecs="vp9"', bitrate: 500_000, width: 1280, height: 720 }]
+      return route.fulfill({ json: response })
+    })
+
+    await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
+    await expect(page.locator(`${activeTab} .videoTitle`)).toBeVisible()
+    await expect(page.locator(activeTab).getByText('This video is unavailable because of missing formats')).toBeVisible()
+  })
+
   test('resumes a recently ended live stream from its watch history progress', async ({ app, page }) => {
     await mockPlayableWatchPage(app, page)
     await routePostLivePlayer(page, { dashManifestUrl: 'https://example.invalid/post-live.mpd' })
