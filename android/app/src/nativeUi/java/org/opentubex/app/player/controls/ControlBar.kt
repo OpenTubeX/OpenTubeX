@@ -1,0 +1,337 @@
+package org.opentubex.app.player.controls
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.abs
+import kotlinx.serialization.Serializable
+import org.opentubex.app.core.Core
+import org.opentubex.app.core.Settings
+import org.opentubex.app.core.rememberSetting
+import org.opentubex.app.core.t
+import org.opentubex.app.design.FtIcon
+import org.opentubex.app.design.Otx
+import org.opentubex.app.design.lineWidth
+import org.opentubex.app.design.tabular
+import org.opentubex.app.player.engine.PlayerState
+import org.opentubex.app.player.menu.PlayerActions
+import org.opentubex.app.player.menu.qualityMark
+import org.opentubex.app.player.model.PlayerModel
+import org.opentubex.app.player.stage.Fullscreen
+import org.opentubex.app.player.stage.PipWindow
+import org.opentubex.app.player.stage.PlayerStage
+
+/** What gives way when the row is too narrow, one after the other. */
+@Immutable
+private data class Fit(
+    val hidesHighlightLabel: Boolean = false,
+    val compactsChapter: Boolean = false,
+    val stacksTimes: Boolean = false,
+    val tightensTimes: Boolean = false,
+    val hidden: Set<String> = emptySet(),
+) {
+    companion object {
+        /** The order of useAdaptiveControlPanelLayout.js. */
+        val STEPS: List<Fit> = buildList {
+            add(Fit())
+            add(last().copy(hidesHighlightLabel = true))
+            add(last().copy(compactsChapter = true))
+            add(last().copy(stacksTimes = true))
+            add(last().copy(tightensTimes = true))
+            for (id in listOf("pictureInPicture", "captions", "rotateScreen", "timestampMarker")) add(last().copy(hidden = last().hidden + id))
+        }
+    }
+}
+
+/** The IDs of the setting `controlBarButtons` that phones and tablets show. */
+private val BAR_BUTTONS = setOf("timestampMarker", "captions", "menu", "rotateScreen", "fullscreen", "pictureInPicture")
+val DEFAULT_BAR_BUTTONS = listOf("chapters", "captions", "pictureInPicture", "menu", "rotateScreen", "fullscreen")
+
+@Composable
+internal fun rememberBarButtons(): List<String> {
+    val saved by rememberSetting("controlBarButtons", DEFAULT_BAR_BUTTONS)
+    return if ("menu" in saved) saved else saved + "menu"
+}
+
+/** What a finger reaches without looking. */
+internal val BAR_HEIGHT = 56.dp
+
+/** The row of buttons below the seek bar. */
+@Composable
+internal fun ControlBar(model: PlayerModel, state: PlayerState, isFullscreen: Boolean, isLandscape: Boolean, isTv: Boolean, modifier: Modifier = Modifier) {
+    val isGlass by rememberSetting("useFrostedGlassPlayerUi", !isTv)
+    val buttons = rememberBarButtons()
+    val showsQuickSpeeds by rememberSetting("useQuickPlaybackSpeedBar", false)
+    val showsRotate by rememberSetting("showRotateScreenButton", false)
+    val takesNotes by rememberSetting("enableTimestampNotes", false)
+    val actions = PlayerActions(model)
+    val shown = buttons.filter { id ->
+        id in BAR_BUTTONS && when (id) {
+            "timestampMarker" -> takesNotes && !state.isLive
+            "rotateScreen" -> showsRotate && isFullscreen
+            "pictureInPicture" -> PipWindow.isSupported && !model.isAudioOnly(state)
+            "captions" -> model.captions.choices.isNotEmpty()
+            "fullscreen" -> !isTv
+            else -> true
+        }
+    }
+    val highlight = model.sponsorBlock.highlight
+    val speedIsAdjustable = !state.isLive || state.isSeekable && model.seeking.secondsBehindLive > 0
+
+    // The first arrangement that fits is measured with the real texts.
+    SubcomposeLayout(modifier.fillMaxWidth().height(BAR_HEIGHT)) { constraints ->
+        val row = @Composable { fit: Fit ->
+            Row(Modifier.height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+                TimeDisplay(model, state, isGlass, fit.stacksTimes, fit.tightensTimes)
+                if ("chapters" in buttons && model.chapters.isNotEmpty()) ChapterButton(model, isGlass, fit.compactsChapter)
+                if (highlight != null) HighlightButton(isGlass, showsLabel = model.sponsorBlock.showsHighlightLabel && !fit.hidesHighlightLabel) { model.sponsorBlock.skipToHighlight() }
+            }
+        }
+        val end = @Composable { fit: Fit ->
+            Row(Modifier.height(BAR_HEIGHT).barGlass(isGlass, Glass.Buttons), verticalAlignment = Alignment.CenterVertically) {
+                for (id in shown) if (id !in fit.hidden) BarButton(id, model, state, actions, isFullscreen, isLandscape)
+            }
+        }
+        val loose = Constraints(maxHeight = constraints.maxHeight)
+        val quick = if (showsQuickSpeeds && speedIsAdjustable) subcompose("speeds") { QuickSpeedBar(model, state, isGlass) } else emptyList()
+        val minimumQuick = if (quick.isEmpty()) 0 else 180.dp.roundToPx()
+        var chosen = Fit.STEPS.last()
+        for ((index, fit) in Fit.STEPS.withIndex()) {
+            val width = subcompose("start$index") { row(fit) }.sumOf { it.measure(loose).width } + subcompose("end$index") { end(fit) }.sumOf { it.measure(loose).width }
+            chosen = fit
+            if (width + minimumQuick + 8.dp.roundToPx() <= constraints.maxWidth) break
+        }
+        // What moved into the menu can leave the time its room again.
+        if ("pictureInPicture" in chosen.hidden && chosen.tightensTimes) {
+            val loosened = chosen.copy(tightensTimes = false)
+            val width = subcompose("start-loose") { row(loosened) }.sumOf { it.measure(loose).width } + subcompose("end-loose") { end(loosened) }.sumOf { it.measure(loose).width }
+            if (width + minimumQuick + 8.dp.roundToPx() <= constraints.maxWidth) chosen = loosened
+        }
+        val startPart = subcompose("start") { row(chosen) }.map { it.measure(loose.copy(maxWidth = constraints.maxWidth)) }
+        val endPart = subcompose("end") { end(chosen) }.map { it.measure(loose.copy(maxWidth = constraints.maxWidth)) }
+        val startWidth = startPart.sumOf { it.width }
+        val endWidth = endPart.sumOf { it.width }
+        val quickPart = quick.map { it.measure(loose.copy(maxWidth = (constraints.maxWidth - startWidth - endWidth - 7.dp.roundToPx()).coerceAtLeast(0))) }
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            startPart.forEach { it.place(0, 0) }
+            endPart.forEach { it.place(constraints.maxWidth - endWidth, 0) }
+            quickPart.forEach { it.place(constraints.maxWidth - endWidth - it.width - 7.dp.roundToPx(), 0) }
+        }
+    }
+}
+
+@Composable
+private fun BarButton(id: String, model: PlayerModel, state: PlayerState, actions: PlayerActions, isFullscreen: Boolean, isLandscape: Boolean) {
+    when (id) {
+        "timestampMarker" -> PlayerButton("player:timestampMarker", t("Video.Player.Timestamp Notes.Add Marker"), actions::addMarker, size = BAR_HEIGHT)
+        "captions" -> {
+            val isOn = model.captions.selected != null
+            PlayerButton(
+                if (isOn) "player:captions" else "player:captionsOutlined", t("Settings.Player Settings.Caption Appearance.Captions"), { model.captions.toggle(); model.controls.touch() },
+                size = BAR_HEIGHT, isOn = isOn, isCrossedOut = !isOn, onLongClick = { model.controls.openMenu(ControlsState.ROOT, "captions") },
+            )
+        }
+        "menu" -> Box(Modifier.onGloballyPositioned { button -> model.controls.menuEnd = button.boundsInWindow().right }) {
+            PlayerButton("player:menu", t("Video.More Options"), { model.controls.openMenu() }, size = BAR_HEIGHT)
+            qualityMark(state)?.let { mark ->
+                Text(
+                    mark, Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 4.dp).background(Color.Red, RoundedCornerShape(2.dp)).padding(1.dp), OnVideo,
+                    style = Otx.type.caption.copy(fontSize = 10.sp, lineHeight = 10.sp, fontWeight = FontWeight.Bold), maxLines = 1,
+                )
+            }
+        }
+        "rotateScreen" -> PlayerButton("screen-rotation", t(if (isLandscape) "Video.Player.Rotate Screen" else "Video.Player.Rotate to Landscape"), { PlayerStage.fullscreen.rotate(isLandscape) }, size = BAR_HEIGHT)
+        "fullscreen" -> {
+            val rule by rememberSetting("fullscreenLandscapeRotation", "always")
+            val fullscreen = PlayerStage.fullscreen
+            val isWide = !model.showsArtwork(state) && (state.video?.aspectRatio ?: 0f) > 1
+            if (fullscreen.buttonTurns(isWide, isLandscape, rule)) PlayerButton("player:fullscreen", t("Video.Player.Rotate to Landscape"), fullscreen::turn, size = BAR_HEIGHT)
+            else PlayerButton(if (isFullscreen) "player:compress" else "player:fullscreen", t("Settings.Interface Customizer.Fullscreen"), { fullscreen.toggle(Fullscreen.Origin.Button) }, size = BAR_HEIGHT, isOn = isFullscreen)
+        }
+        "pictureInPicture" -> PlayerButton("player:pictureInPicture", t("KeyboardShortcutPrompt.Picture in Picture"), actions::enterPictureInPicture, size = BAR_HEIGHT)
+    }
+}
+
+/** The elapsed time and the length, or what is left of it. A live stream says how far behind it is, and goes live. */
+@Composable
+private fun TimeDisplay(model: PlayerModel, state: PlayerState, isGlass: Boolean, isStacked: Boolean, isTight: Boolean) {
+    var showsRemaining by rememberSaveable { mutableStateOf(false) }
+    val seeking = model.seeking
+    val duration = state.durationSeconds
+    val style = Otx.type.supporting.copy(fontSize = 13.sp).tabular()
+    val behind = seeking.secondsBehindLive
+    val isAtEdge = state.isLive && behind <= 0 && seeking.target == null
+    val adjusts by rememberSetting("showPlaybackRateAdjustedTimestamp", false)
+    PlayerSurface(
+        label = if (state.isLive) t("Video.Live") else "${formatTime(seeking.shownSecond)} / ${formatTime(duration ?: 0.0)}",
+        onClick = { if (state.isLive) model.controller.goToLive() else showsRemaining = !showsRemaining; model.controls.touch() },
+        modifier = Modifier.height(BAR_HEIGHT).padding(end = 7.dp).barGlass(isGlass),
+        enabled = !isAtEdge,
+    ) {
+        val padding = if (isTight) 6.dp else if (isGlass) 13.dp else 8.dp
+        when {
+            state.isLive -> Row(Modifier.padding(horizontal = padding), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(if (isAtEdge) Color(0xFFFF2222) else Color.White.copy(alpha = 0.6f)))
+                Text(if (isAtEdge) t("Video.Live") else "-${formatTime(seeking.target?.let { (duration ?: it) - it } ?: behind)}", style = style, color = OnVideo, maxLines = 1)
+            }
+            else -> {
+                // As many places as the length has, so that the time does not get wider.
+                val showsHours = (duration ?: model.page.duration) >= 3600
+                val elapsed = formatTime(seeking.target ?: seeking.shownSecond, showsHours = showsHours)
+                val rate = state.speed
+                val second = (if (showsRemaining) "-${formatTime((duration ?: 0.0) - (seeking.target ?: seeking.shownSecond), showsHours = showsHours)}" else formatTime(duration ?: model.page.duration))
+                val adjusted = if (adjusts && abs(rate - 1f) > 0.005f && duration != null) " (${formatTime((seeking.target ?: seeking.shownSecond) / rate)} / ${formatTime(duration / rate)})" else ""
+                if (isStacked && adjusted.isNotEmpty()) Column(Modifier.padding(horizontal = padding)) {
+                    // Both have to fit into the row, however large the system's text is.
+                    val height = with(LocalDensity.current) { minOf(15.sp.toDp(), 18.dp).toSp() }
+                    val line = style.copy(fontSize = height * (13f / 15), lineHeight = height)
+                    Text("$elapsed / $second", style = line, color = OnVideo, maxLines = 1)
+                    Text(adjusted.trim(), style = line, color = OnVideo.copy(alpha = 0.8f), maxLines = 1)
+                }
+                else Text("$elapsed / $second$adjusted", Modifier.padding(horizontal = padding), style = style, color = OnVideo, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChapterButton(model: PlayerModel, isGlass: Boolean, isCompact: Boolean) {
+    val isOpen = if (PlayerStage.fullscreen.isActive) PlayerStage.docks.isOpen("chapters") else PlayerStage.isPhone && model.offers.panels.open == "chapters"
+    val active = Otx.colors.primary
+    val corner = 20.dp * Otx.shapes.roundness
+    val turn by animateFloatAsState(if (isOpen) 90f else 0f, Otx.motion.fastEffects(), label = "chevron")
+    val title = model.chapters.getOrNull(model.currentChapter)?.title ?: model.video.chapters.title
+    PlayerSurface(
+        t("Chapters.Chapters"), { model.openChapters() },
+        Modifier.height(BAR_HEIGHT).padding(end = 7.dp).barGlass(isGlass).then(if (!isOpen) Modifier else Modifier.drawBehind {
+            val line = 1.dp.toPx()
+            val area = Size(size.width - line, 40.dp.toPx() - line)
+            val start = Offset(line / 2, (size.height - area.height) / 2)
+            val radius = CornerRadius(minOf(corner.toPx(), area.height / 2))
+            drawRoundRect(active.copy(alpha = 0.18f), start, area, radius)
+            drawRoundRect(active.copy(alpha = 0.6f), start, area, radius, Stroke(line))
+        }),
+    ) {
+        if (isCompact) Box(Modifier.width(BAR_HEIGHT), Alignment.Center) { FtIcon("player:chapters", null, Modifier.size(24.dp), if (isOpen) active else OnVideo) }
+        else Row(Modifier.widthIn(max = minOf(260.dp, Otx.window.width * 0.28f)).padding(start = 12.dp, end = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f, fill = false), OnVideo, style = Otx.type.caption.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            FtIcon("angle-right", null, Modifier.size(18.dp).graphicsLayer { rotationZ = turn }, OnVideo)
+        }
+    }
+}
+
+@Composable
+private fun HighlightButton(isGlass: Boolean, showsLabel: Boolean, onClick: () -> Unit) {
+    val label = t("Video.Player.SponsorBlock.SkipToHighlight")
+    PlayerSurface(label, onClick, Modifier.height(BAR_HEIGHT).padding(end = 7.dp).barGlass(isGlass)) {
+        Row(Modifier.padding(horizontal = 10.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+            FtIcon("shield-halved", null, Modifier.size(22.dp), OnVideo)
+            if (showsLabel) Text(label, color = OnVideo, style = Otx.type.supporting.copy(fontSize = 13.sp), maxLines = 1)
+        }
+    }
+}
+
+@Serializable
+internal data class QuickSpeed(val speed: Float, val name: String = "")
+
+internal val DEFAULT_QUICK_SPEEDS = listOf(0.5f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.25f, 2.5f, 3f).map { QuickSpeed(it) }
+
+/** The speeds of the setting, which holds them as JSON text. */
+@Composable
+internal fun rememberQuickSpeeds(): List<QuickSpeed> {
+    val saved by rememberSetting("quickPlaybackSpeedBarOptions", "")
+    return remember(saved) {
+        runCatching { Core.json.decodeFromString<List<QuickSpeed>>(saved) }.getOrNull()?.filter { it.speed > 0 }?.ifEmpty { null } ?: DEFAULT_QUICK_SPEEDS
+    }
+}
+
+/** Speeds to pick with one tap, after a button that keeps the current one for the channel. */
+@Composable
+internal fun QuickSpeedBar(model: PlayerModel, state: PlayerState, isGlass: Boolean, modifier: Modifier = Modifier) {
+    val speeds = rememberQuickSpeeds()
+    val actions = PlayerActions(model)
+    val saved = model.channelSpeed?.toFloat()
+    Row(
+        modifier.height(BAR_HEIGHT).barGlass(isGlass, Glass.Speeds).padding(horizontal = if (isGlass) 6.dp else 2.dp).clip(Otx.shapes.full).horizontalScroll(rememberScrollState()),
+        Arrangement.spacedBy(3.dp), Alignment.CenterVertically,
+    ) {
+        if (actions.canSaveSpeed) {
+            val isSaved = saved != null && isSameSpeed(saved, state.speed)
+            QuickButton(
+                t(if (isSaved) "Delete" else "Video.Player.Set Default"), t(if (isSaved) "Settings.Channel Settings.Forget Value" else "Video.Save Channel Playback Speed"),
+                icon = if (isSaved) "trash" else "floppy-disk",
+            ) { actions.saveSpeedForChannel(saves = !isSaved); model.controls.touch() }
+        }
+        for (option in speeds) {
+            val label = quickSpeedLabel(option)
+            QuickButton(label, label, isPicked = isSameSpeed(option.speed, state.speed), isSaved = saved != null && isSameSpeed(option.speed, saved)) {
+                model.pickSpeed(option.speed)
+                model.controls.touch()
+            }
+        }
+    }
+}
+
+private fun isSameSpeed(one: Float, other: Float) = abs(one - other) < 0.01f
+
+/** @param isPicked for a speed, null for the other button */
+@Composable
+private fun QuickButton(text: String, label: String, icon: String? = null, isPicked: Boolean? = null, isSaved: Boolean = false, onClick: () -> Unit) =
+    PlayerSurface(label, onClick, Modifier.height(BAR_HEIGHT), isOn = isPicked) { QuickChip(text, icon, isPicked == true, isSaved) }
+
+/** @param isSaved whether the videos of the channel start with it */
+@Composable
+internal fun QuickChip(text: String, icon: String? = null, isPicked: Boolean = false, isSaved: Boolean = false) {
+    val primary = Otx.colors.primary
+    val color = OnVideo.copy(alpha = if (isPicked) 1f else 0.92f)
+    Row(
+        Modifier.height(26.dp).background(if (isPicked) primary.copy(alpha = 0.32f) else Color.Black.copy(alpha = 0.22f), Otx.shapes.full)
+            .border(lineWidth(1.dp), if (isPicked) primary else Color.White.copy(alpha = 0.18f), Otx.shapes.full).padding(horizontal = 7.dp),
+        Arrangement.spacedBy(4.dp), Alignment.CenterVertically,
+    ) {
+        if (icon != null) FtIcon(icon, null, Modifier.size(12.dp), color)
+        Text(text, color = color, style = Otx.type.caption.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold, textDecoration = if (isSaved) TextDecoration.Underline else null), maxLines = 1)
+    }
+}
