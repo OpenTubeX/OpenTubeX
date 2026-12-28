@@ -114,7 +114,8 @@ struct SearchView: View {
     }
 
     private func search(_ text: String, _ owner: Int) async {
-        guard owner == generation else { return }
+        // Retry stays enabled while its search runs, as a disabled button would lose the focus.
+        guard owner == generation, !loading else { return }
         loading = true
         defer { if owner == generation { loading = false } }
         do {
@@ -380,6 +381,8 @@ struct PlaylistView: View {
             title = page.playlist.title
             videos = page.videos.items
             continuation = page.videos.continuation
+            pageError = nil
+            // The button stays after a failed page, as the last card can already be in view and won't ask again.
             if videos.isEmpty { stalled = true }
             loaded = true
         } catch {
