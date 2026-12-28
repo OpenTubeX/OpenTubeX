@@ -35,7 +35,7 @@ export function resolveDefaultLandingPage(isFreshInstallation) {
  * TV boxes have slow graphics, so effects that redraw what moves beneath them
  * start off there.
  */
-export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevision = false }) {
+export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevision = false, isWebos = false }) {
   return {
     scheduledBackupEnabled: false,
     scheduledBackupFolderPath: '',
@@ -134,7 +134,9 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     preferredVideoCodec: 'auto',
     // Used for videos, and higher resolutions, that the preferred codec isn't available in
     fallbackVideoCodec: 'auto',
-    defaultQuality: '1080',
+    // LG's TVs with webOS mostly have 4K screens, unlike the other devices that
+    // settings sync with.
+    defaultQuality: isWebos ? '2160' : '1080',
     meteredNetworkQualityLimit: 'none',
     roamingQualityLimit: 'none',
     defaultSkipInterval: 5,
@@ -571,7 +573,7 @@ export function createDefaultSettings({ supportsLocalApi, isElectron, isTelevisi
     syncServerSyncSessions: true,
     syncServerSharedTabs: false,
     syncServerSyncSettings: true,
-    syncServerSettingsExcluded: [],
+    syncServerSettingsExcluded: isWebos ? ['defaultQuality'] : [],
     syncServerSettingUpdatedAt: {},
     syncServerLastSyncAt: 0,
     // The account whose session the server ended, as JSON [url, username]

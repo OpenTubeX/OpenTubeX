@@ -684,7 +684,8 @@ function handleDocumentKeydown(event) {
 }
 
 function handleKeydown(event) {
-  event.stopPropagation()
+  // On TVs, the remote's navigation moves the focus from the window (gamepadNavigation.js).
+  if (!store.getters.getTelevision) event.stopPropagation()
 
   if (event.key === 'Escape' && currentSubpage.value !== null && !event.defaultPrevented &&
     !event.target.closest?.('.select.open')) {

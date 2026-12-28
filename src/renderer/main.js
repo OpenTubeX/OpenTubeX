@@ -1,4 +1,5 @@
 import './helpers/polyfills'
+import './helpers/webosRequests'
 import './helpers/relativeColorPolyfill'
 import './helpers/oklchLightnessScale'
 import './helpers/highlightInheritance'

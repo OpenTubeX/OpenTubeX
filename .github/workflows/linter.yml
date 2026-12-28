@@ -184,6 +184,9 @@ jobs:
     # verify that Rspack is able to package the project using the web config
     - run: pnpm run pack:web
       shell: bash
+    # verify that Rspack is able to package the LG webOS TV app
+    - run: pnpm run pack:webos
+      shell: bash
     # The Android app's startup bundle must stay within its size budget, see
     # _scripts/rspack/capacitor.config.js
     - run: pnpm run pack:capacitor

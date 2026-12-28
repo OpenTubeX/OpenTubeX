@@ -9,8 +9,10 @@ const getStaticDataVersion = require('./staticDataVersion')
 const isDevMode = process.env.NODE_ENV === 'development'
 const isCapacitor = process.env.IS_CAPACITOR === 'true'
 const isIos = isCapacitor && process.env.CAPACITOR_PLATFORM === 'ios'
+// Set by webos.config.js
+const isWebos = process.env.IS_WEBOS === 'true'
 const isSelfHosted = !isCapacitor && process.env.OPENTUBEX_SELF_HOSTED === 'true'
-const outputPath = path.join(__dirname, isCapacitor ? '../../dist/capacitor' : '../../dist/web')
+const outputPath = path.join(__dirname, '../../dist', isCapacitor ? 'capacitor' : isWebos ? 'webos/service/web' : 'web')
 
 const config = createRendererConfig({
   name: 'web',
@@ -30,6 +32,7 @@ const config = createRendererConfig({
     'process.env.IS_CAPACITOR': isCapacitor,
     'process.env.IS_IOS': isIos,
     'process.env.IS_ANDROID': isCapacitor && !isIos,
+    'process.env.IS_WEBOS': isWebos,
     // Electron or Capacitor, as opposed to the browser build
     'process.env.IS_NATIVE': isCapacitor,
     // Matches the scheme _scripts/ios/prepare.mjs registers.
@@ -39,21 +42,22 @@ const config = createRendererConfig({
         : 'opentubex'
     ),
     // The web app can only reach YouTube while the OpenTubeX Local API browser
-    // extension (browser-extension/) rewrites the CORS headers for it.
-    'process.env.SUPPORTS_LOCAL_API': isCapacitor || '(globalThis.opentubexExtension?.protocol === 1)',
+    // extension (browser-extension/) rewrites the CORS headers for it. On webOS,
+    // the app's service forwards its requests (src/webos/service/youtube.js).
+    'process.env.SUPPORTS_LOCAL_API': isCapacitor || isWebos || '(globalThis.opentubexExtension?.protocol === 1)',
     // The Docker image serves the web build, by default in front of its own
     // Invidious server. Its Caddyfile serves self-hosted.js, which says whether
     // the server runs one.
     'process.env.IS_SELF_HOSTED': isSelfHosted,
     'process.env.SELF_HOSTED_INVIDIOUS': isSelfHosted && '(globalThis.opentubexSelfHosted?.invidious !== false)',
-    // The Capacitor apps bundle their files, so only browsers keep older copies
-    'process.env.STATIC_DATA_VERSION': isCapacitor ? false : JSON.stringify(getStaticDataVersion())
+    // The Capacitor and webOS apps bundle their files, so only browsers keep older copies
+    'process.env.STATIC_DATA_VERSION': isCapacitor || isWebos ? false : JSON.stringify(getStaticDataVersion())
   },
   templateParameters: isCapacitor
     ? { startupSplash: getStartupSplash({ stillSplash: process.env.CAPACITOR_PLATFORM !== 'ios' }) }
     : { selfHosted: isSelfHosted },
   copyPatterns: [
-    ...(isCapacitor
+    ...(isCapacitor || isWebos
       ? []
       : [
           {
@@ -63,7 +67,11 @@ const config = createRendererConfig({
           {
             from: path.join(__dirname, '../../src/renderer/startup/register-service-worker.js'),
             to: path.join(outputPath, 'register-service-worker.js'),
-          },
+          }
+        ]),
+    ...(isCapacitor
+      ? []
+      : [
           {
             from: path.join(__dirname, '../../_icons/icon.svg'),
             to: path.join(outputPath, 'icon.svg'),

@@ -119,7 +119,7 @@
     </FtFlexBox>
   </FtSettingsSection>
   <FtSettingsSection
-    v-if="tab === 'behavior' && (USING_ELECTRON || IS_CAPACITOR || !IS_SELF_HOSTED)"
+    v-if="tab === 'behavior' && (USING_ELECTRON || IS_CAPACITOR || CHECKS_FOR_UPDATES)"
     :title="t('Settings.General Settings.Sections.System')"
     :icon="['fas', 'display']"
   >
@@ -152,9 +152,8 @@
         :title="t('Settings.General Settings.Taskbar Media Buttons')"
         :icon="['fas', 'circle-play']"
       />
-      <!-- Self-hosted servers are updated by their admin -->
       <FtSettingSwitchRow
-        v-if="!IS_SELF_HOSTED"
+        v-if="CHECKS_FOR_UPDATES"
         setting="checkForUpdates"
         :title="t('Settings.General Settings.Check for Updates')"
         :icon="['fas', 'arrows-rotate']"
@@ -320,7 +319,8 @@ import {
 } from '../../../helpers/dateFormat'
 
 const USING_ELECTRON = !!process.env.IS_ELECTRON
-const IS_SELF_HOSTED = !!process.env.IS_SELF_HOSTED
+// See checkForNewUpdates() in useAppUpdates.js
+const CHECKS_FOR_UPDATES = !process.env.IS_SELF_HOSTED && !process.env.IS_WEBOS
 const IS_IOS = !!process.env.IS_IOS
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const IS_WINDOWS = process.platform === 'win32'

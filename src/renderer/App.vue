@@ -469,6 +469,7 @@ import { isMobileWeb } from './helpers/mobilePlayer'
 import { preloadResolvedRoute, preloadUtilityRoutes, SettingsWindow } from './router/index'
 import { installRoutePreloadIntent } from './helpers/routePreloadIntent'
 import { installVideoPrefetchIntent } from './helpers/videoPrefetchIntent'
+import { listenToWebosRemote } from './helpers/webosRemote'
 import { startPlayerScriptRefresh } from './helpers/api/playerScriptRefresh'
 import { installFocusClearance } from './helpers/focusClearance'
 import { isPageCovered, leaveFullWindow } from './helpers/player/fullWindowPage'
@@ -2874,6 +2875,10 @@ const { enableCapacitorIntegrations, startDeferredCapacitorIntegrations } = isCa
       shouldInterceptAndroidBack,
     })
   : {}
+
+if (process.env.IS_WEBOS) {
+  onBeforeUnmount(listenToWebosRemote({ onBack: handleAndroidBack, onPlayPause: handleGamepadPlayPause }))
+}
 
 /** @type {import('vue').ComputedRef<string>} */
 const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvidiousInstanceUrl)
