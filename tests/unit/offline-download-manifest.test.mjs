@@ -70,7 +70,8 @@ test('a stale failed DVR manifest does not fall back to an online source', async
 test('late recovery completion after a failed load does not restart downloaded playback', async () => {
   // Both backends' loaders end in this when they fail
   const { handleVideoInfoError } = methods
-  let resolveRecovery
+  const started = Promise.withResolvers()
+  const recovery = Promise.withResolvers()
   let localLoads = 0
   const watch = {
     handleVideoInfoError,
@@ -82,7 +83,10 @@ test('late recovery completion after a failed load does not restart downloaded p
     videoLoadGeneration: 1,
     isLoading: true,
     localFilePlayback: false,
-    runIpBlockRecoveryScriptAndReload: () => new Promise(resolve => { resolveRecovery = resolve }),
+    runIpBlockRecoveryScriptAndReload() {
+      started.resolve()
+      return recovery.promise
+    },
     isCurrentVideoLoad(generation) { return generation === this.videoLoadGeneration },
     finishDownloadedPlaybackWithoutMetadata() {
       localLoads++
@@ -94,8 +98,9 @@ test('late recovery completion after a failed load does not restart downloaded p
   const pendingRecovery = watch.handleVideoInfoError(new Error('Video unavailable'), {
     loadGeneration: 1, videoId: 'downloaded1', metadataOnly: false, backend: 'local'
   })
+  await started.promise
   watch.handleDownloadConnectionChange({ detail: 'offline' })
-  resolveRecovery(false)
+  recovery.resolve(false)
   await pendingRecovery
   assert.equal(localLoads, 1)
 })

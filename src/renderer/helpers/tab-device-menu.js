@@ -16,11 +16,16 @@ import { showToast } from './utils'
 /** The browser and Apple TV versions have no tabs to open a received video in. */
 const PLATFORMS_WITHOUT_TABS = new Set(['web', 'tvos'])
 
+/** The devices that can open a video that they receive. */
+export function getReceivingDevices() {
+  return store.getters.getSyncServerDevices.filter(device => !PLATFORMS_WITHOUT_TABS.has(device.platform))
+}
+
 /**
  * The video a tab's route plays, or null on other pages.
  * @param {string | undefined} fullPath
  */
-function getRouteVideo(fullPath) {
+export function getRouteVideo(fullPath) {
   const url = URL.parse(fullPath ?? '', 'https://app.invalid')
   if (!url) return null
   const watchId = url.pathname.match(/^\/watch\/([^/]+)$/)?.[1]
@@ -63,7 +68,7 @@ async function getPosition({ videoId, tabId, timestamp }) {
  */
 export function getDeviceMenuItem(videos, t) {
   if (!store.getters.getSyncServerEnabled || !store.getters.getSyncServerLiveSupported) return null
-  const devices = store.getters.getSyncServerDevices.filter(device => !PLATFORMS_WITHOUT_TABS.has(device.platform))
+  const devices = getReceivingDevices()
   return {
     label: t('Settings.Sync Settings.Open On Device'),
     icon: ['fas', 'devices'],
