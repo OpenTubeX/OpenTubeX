@@ -861,8 +861,7 @@ const DIRECT_PLAYER_CLIENT_FIELDS = ['gl', 'clientVersion', 'osName', 'osVersion
 
 // visionOS usually answers within half a second. A slower answer delays the WEB streams' token.
 const VISIONOS_STREAMS_TIMEOUT_MS = 5000
-// How many visitors a video asks as while YouTube's experiment refuses its streams.
-// The web build cannot play the WEB streams, so there it would stay without a player.
+// The web build cannot play the WEB streams, so a video that runs out of visitors has no player there
 const VISIONOS_STREAMS_MAX_VISITORS = 4
 // How long a load waits for visionOS before it requests the WEB metadata anyway
 const VISIONOS_STREAMS_HEAD_START_MS = 1500
