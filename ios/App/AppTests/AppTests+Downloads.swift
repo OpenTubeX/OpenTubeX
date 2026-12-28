@@ -74,9 +74,8 @@ extension AppTests {
         let release = DispatchSemaphore(value: 0)
         // Two more downloads run while the copy is held
         let observer = BlockingCopyObserver(target: folder.appendingPathComponent("Held"), reached: copied, release: release, timeout: 180)
-        let oldDelegate = FileManager.default.delegate
-        FileManager.default.delegate = observer
-        defer { release.signal(); FileManager.default.delegate = oldDelegate }
+        CopyDelegate.observer = observer
+        defer { release.signal(); CopyDelegate.observer = nil }
         try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 3])
         let origin = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)"
         func start(_ file: String, in subfolder: String) async throws -> Int {
@@ -130,9 +129,8 @@ extension AppTests {
         let copied = expectation(description: "Export copy reached")
         let release = DispatchSemaphore(value: 0)
         let observer = BlockingCopyObserver(target: folder.appendingPathComponent("Playlist/Subfolder"), reached: copied, release: release)
-        let oldDelegate = FileManager.default.delegate
-        FileManager.default.delegate = observer
-        defer { release.signal(); FileManager.default.delegate = oldDelegate }
+        CopyDelegate.observer = observer
+        defer { release.signal(); CopyDelegate.observer = nil }
         try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1])
         let response = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.download({args:['--no-playlist','--output','Playlist/Subfolder/fixture.%(ext)s',url],payload:{mode:'video',externalUrl:url,title:'Export cancellation regression'}})", arguments: ["url": "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/fixture.mp4"]) as? [String: Any]
         let id = try XCTUnwrap(response?["id"] as? Int)
@@ -159,7 +157,7 @@ extension AppTests {
         let status = try await waitForDownload(id) { $0["status"] as? String == interrupted }["status"] as? String
         let report = status == interrupted ? "" : await downloads()
         XCTAssertEqual(status, interrupted, report)
-        FileManager.default.delegate = oldDelegate
+        CopyDelegate.observer = nil
         if action == "pause" {
             XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["keep.mp4"])
             let resumed = try await webView.callPageScript("return (await Capacitor.Plugins.YtDlp.control({id,action:'resume'})).ok", arguments: ["id": id]) as? Bool
@@ -1286,7 +1284,27 @@ extension AppTests {
     }
 }
 
-private final class BlockingCopyObserver: NSObject, FileManagerDelegate {
+/// Stays the delegate once a test needs it. The app can still delete files in the background when a test ends,
+/// and FileManager crashes when its delegate is replaced meanwhile.
+private final class CopyDelegate: NSObject, FileManagerDelegate {
+    private static let shared: CopyDelegate = {
+        let delegate = CopyDelegate()
+        FileManager.default.delegate = delegate
+        return delegate
+    }()
+    private let lock = NSLock()
+    private var observer: BlockingCopyObserver?
+    static var observer: BlockingCopyObserver? {
+        get { shared.lock.withLock { shared.observer } }
+        set { shared.lock.withLock { shared.observer = newValue } }
+    }
+    func fileManager(_ fileManager: FileManager, shouldCopyItemAt srcURL: URL, to dstURL: URL) -> Bool {
+        Self.observer?.willCopy(to: dstURL)
+        return true
+    }
+}
+
+private final class BlockingCopyObserver {
     let target: URL
     let reached: XCTestExpectation
     let release: DispatchSemaphore
@@ -1300,7 +1318,7 @@ private final class BlockingCopyObserver: NSObject, FileManagerDelegate {
     init(target: URL, reached: XCTestExpectation, release: DispatchSemaphore, timeout: TimeInterval = 60) {
         self.target = target; self.reached = reached; self.release = release; self.timeout = timeout
     }
-    func fileManager(_ fileManager: FileManager, shouldCopyItemAt srcURL: URL, to dstURL: URL) -> Bool {
+    func willCopy(to dstURL: URL) {
         if dstURL.deletingLastPathComponent().standardizedFileURL == target.standardizedFileURL {
             lock.lock(); copiedOnMain = Thread.isMainThread; holding = !copiedOnMain; lock.unlock()
             reached.fulfill()
@@ -1309,6 +1327,5 @@ private final class BlockingCopyObserver: NSObject, FileManagerDelegate {
             if !Thread.isMainThread { _ = release.wait(timeout: .now() + timeout) }
             lock.lock(); holding = false; lock.unlock()
         }
-        return true
     }
 }
