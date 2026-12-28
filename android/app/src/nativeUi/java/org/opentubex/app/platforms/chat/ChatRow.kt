@@ -1,7 +1,7 @@
 package org.opentubex.app.platforms.chat
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,7 +22,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -44,6 +43,7 @@ import org.opentubex.app.core.t
 import org.opentubex.app.design.FtIcon
 import org.opentubex.app.design.FtInlineButton
 import org.opentubex.app.design.Otx
+import org.opentubex.app.design.RingedRipple
 import org.opentubex.app.design.iconSizeFor
 import org.opentubex.app.design.linkStyles
 import org.opentubex.app.design.press
@@ -104,6 +104,8 @@ internal fun ChatRow(
             .fillMaxWidth()
             .padding(vertical = if (message.accent != null) 4.dp else 0.dp)
             .clip(Otx.shapes.extraSmall)
+            // Selecting shows the Translate button. Links and names take their own taps.
+            .then(if (message.canTranslate) Modifier.clickable(null, RingedRipple(Otx.shapes.extraSmall)) { actions.select(message.id) } else Modifier)
             .then(
                 if (mark == null) Modifier else Modifier.background(mark.copy(alpha = 0.12f)).drawBehind {
                     val width = 3.dp.toPx()
@@ -116,9 +118,7 @@ internal fun ChatRow(
                     accent != null -> PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                     else -> (if (message.isMention) 6.dp else 0.dp).let { PaddingValues(it, 5.dp, it, 7.dp) }
                 },
-            )
-            // Selecting shows the Translate button. Links and names take their own taps.
-            .pointerInput(message.id, message.canTranslate) { if (message.canTranslate) detectTapGestures { actions.select(message.id) } },
+            ),
         verticalAlignment = Alignment.Top,
     ) {
         Column(Modifier.weight(1f)) {
@@ -149,7 +149,7 @@ internal fun ChatRow(
             }
         }
         if (offers) FtInlineButton("language", active.label, { actions.translate(message.id) }, size = 26.dp, iconSize = 16.dp, tint = if (translation == null) colors.text else colors.accent)
-        if (canReply) FtInlineButton("reply", t("Twitch Chat.Reply To", "name" to message.name), { actions.reply?.invoke(message) }, Modifier.alpha(0.7f), size = 26.dp, iconSize = 15.dp)
+        if (canReply) FtInlineButton("reply", t("Twitch Chat.Reply To", "name" to message.name), { actions.reply(message) }, Modifier.alpha(0.7f), size = 26.dp, iconSize = 15.dp)
     }
 }
 

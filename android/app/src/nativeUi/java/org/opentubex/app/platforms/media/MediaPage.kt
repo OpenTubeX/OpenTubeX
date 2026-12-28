@@ -125,7 +125,8 @@ fun MediaPage(page: PageState) {
         }
         DownloadRequests(ui, state)
     }
-    LaunchedEffect(page, state?.loading) { page.setLoading(state == null || state.loading != null) }
+    val isLoading = state == null || state.loading != null
+    LaunchedEffect(page, isLoading) { page.setLoading(isLoading) }
 
     AmbientCards(state?.ambient == true) { if (window.isPhone) PhoneLayout(page, state, ui, watch) else WideLayout(page, state, ui, watch) }
 }

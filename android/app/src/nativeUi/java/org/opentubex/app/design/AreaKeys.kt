@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
+import java.lang.ref.WeakReference
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.shell.keys.comesFromRemote
 import org.opentubex.app.shell.keys.isFromGamepad
@@ -42,12 +43,16 @@ private const val PATIENCE = 2000L
 private data class StartTab(val value: Any?)
 
 /** The tab that the focus goes to once it is the chosen one. Its page can come with a new row, such as the one with all new videos. */
-private class ChosenTab(val row: List<*>, val tab: Any?) {
+private class ChosenTab(area: AreaKeys, val row: List<*>, val tab: Any?) {
+    private val area = WeakReference(area)
     private val until = SystemClock.uptimeMillis() + PATIENCE
     private val key = PageFocus.keys
 
     /** The next key ends the wait, as it can lead somewhere else. */
     val isAwaited get() = PageFocus.keys == key && SystemClock.uptimeMillis() < until
+
+    /** Whether the focus belongs into this [area]. Another row with the same tabs only gets it once the one with the key is gone. */
+    fun leadsTo(area: AreaKeys) = this.area.get().let { it == null || it === area || it.chosen()?.config?.getOrNull(TabStart) != StartTab(tab) }
 
     /** Whether a key in this [row] comes right after the one that chose the tab, and maybe before that shows. */
     fun precedesKey(row: List<*>) = PageFocus.keys == key + 1 && SystemClock.uptimeMillis() < until && this.row == row
@@ -63,6 +68,9 @@ private class AreaKeys(private val view: View) {
         node.layoutInfo.isPlaced && SemanticsActions.RequestFocus in node.config && SemanticsProperties.Disabled !in node.config &&
             node.around().any { it.config.getOrNull(Area) === this }
     }
+
+    /** The control of the chosen tab in a row of them. */
+    fun chosen(): SemanticsNode? = controls().find { TabStart in it.config && it.config.getOrNull(SemanticsProperties.Selected) == true }
 }
 
 private fun SemanticsNode.requestFocus() = config.getOrNull(SemanticsActions.RequestFocus)?.action?.invoke() == true
@@ -143,7 +151,7 @@ internal fun <T> Modifier.tabKeys(values: List<T>, selected: T, keys: TabKeys = 
         if (chosen.tab != selected || chosen.row != values) return@LaunchedEffect
         while (chosen.isAwaited) {
             withFrameNanos {}
-            if (area.controls().find { TabStart in it.config && it.config.getOrNull(SemanticsProperties.Selected) == true }?.requestFocus() == true) {
+            if (chosen.leadsTo(area) && area.chosen()?.requestFocus() == true) {
                 PageFocus.staysOutside()
                 break
             }
@@ -168,7 +176,7 @@ internal fun <T> Modifier.tabKeys(values: List<T>, selected: T, keys: TabKeys = 
             else -> values[(values.indexOfFirst { it == start } + step).mod(values.size)]
         }
         if (keys == TabKeys.Focus) return@onKeyEvent controls.find { it.config.getOrNull(TabStart)?.value == value }?.requestFocus() == true
-        chosenTab = ChosenTab(values, value)
+        chosenTab = ChosenTab(area, values, value)
         if (value != if (last == null) selected else last.tab) onSelect(value)
         true
     }

@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
 import com.getcapacitor.CapacitorWebView
@@ -28,11 +29,11 @@ internal interface ShownActivity {
 internal class CoreHostActivity(private val application: Context) : AppCompatActivity() {
     private val webView: CapacitorWebView
 
-    /** The lifecycle that plugins register their results with. Null while the superclass constructs. */
+    /** The lifecycle that plugins register their results with, before it starts. Null while the superclass constructs. */
     private val results: LifecycleRegistry?
 
-    /** Requests that a shown activity has not answered yet. */
-    private val open = HashSet<Int>()
+    /** The codes of requests that a shown activity has not answered yet. Several requests of one plugin share theirs. */
+    private val open = ArrayList<Int>()
 
     init {
         attachBaseContext(application)
@@ -45,6 +46,11 @@ internal class CoreHostActivity(private val application: Context) : AppCompatAct
     }
 
     override val lifecycle: Lifecycle get() = results ?: super.lifecycle
+
+    /** Called once all plugins have registered. Results wait until then, also those of permissions that Android grants without asking. */
+    fun acceptResults() {
+        results?.currentState = Lifecycle.State.STARTED
+    }
 
     /** Capacitor's bridge builder looks up the WebView in the activity's layout. */
     @Suppress("UNCHECKED_CAST")
@@ -60,10 +66,17 @@ internal class CoreHostActivity(private val application: Context) : AppCompatAct
 
     @Deprecated("Deprecated in Java")
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
-        open += requestCode
-        val activity = shown
-        if (activity == null) deliver(requestCode, Activity.RESULT_CANCELED, null)
-        else activity.startForResult(intent) { resultCode, data -> deliver(requestCode, resultCode, data) }
+        onMain {
+            open += requestCode
+            val activity = shown
+            if (activity == null) deliver(requestCode, Activity.RESULT_CANCELED, null)
+            else activity.startForResult(intent) { resultCode, data -> deliver(requestCode, resultCode, data) }
+        }
+    }
+
+    /** Plugins run on a thread of their own, but the activity on screen takes requests only on the main thread. */
+    private fun onMain(block: () -> Unit) {
+        ContextCompat.getMainExecutor(application).execute(block)
     }
 
     override fun shouldShowRequestPermissionRationale(permission: String): Boolean =
@@ -74,24 +87,19 @@ internal class CoreHostActivity(private val application: Context) : AppCompatAct
         for (code in open.toList()) deliver(code, Activity.RESULT_CANCELED, null)
     }
 
-    /**
-     * The registry keeps results until their owner starts, and plugins register
-     * new callbacks only while it has not started. So it starts for the moment.
-     */
     private fun deliver(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (!open.remove(requestCode)) return
-        activityResultRegistry.dispatchResult(requestCode, resultCode, data)
-        results?.currentState = Lifecycle.State.STARTED
-        results?.currentState = Lifecycle.State.CREATED
+        if (open.remove(requestCode)) activityResultRegistry.dispatchResult(requestCode, resultCode, data)
     }
 
     private object PermissionForwarding : ActivityCompat.PermissionCompatDelegate {
         override fun requestPermissions(activity: Activity, permissions: Array<out String>, requestCode: Int): Boolean {
             val host = activity as? CoreHostActivity ?: return false
-            host.open += requestCode
-            fun answer(granted: Map<String, Boolean>) = host.deliver(requestCode, Activity.RESULT_OK, permissionResult(permissions, granted))
-            val target = shown
-            if (target == null) answer(emptyMap()) else target.requestPermissions(arrayOf(*permissions), ::answer)
+            host.onMain {
+                host.open += requestCode
+                fun answer(granted: Map<String, Boolean>) = host.deliver(requestCode, Activity.RESULT_OK, permissionResult(permissions, granted))
+                val target = shown
+                if (target == null) answer(emptyMap()) else target.requestPermissions(arrayOf(*permissions), ::answer)
+            }
             return true
         }
 

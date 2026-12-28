@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
@@ -25,6 +26,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -34,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
 import org.opentubex.app.core.Core
@@ -77,20 +80,21 @@ internal fun EmotePicker(ui: MediaUi, revision: Int, modifier: Modifier = Modifi
         count = result.count
         pages[page] = result.items
     }
+    val grid = rememberLazyGridState()
     LaunchedEffect(ui, query, revision) {
         load(0)
         // What was loaded before is of another search or of fewer emotes.
         pages.keys.retainAll(setOf(0))
+        // Not from the entries themselves, as each one on screen would load the page that they share.
+        snapshotFlow { grid.layoutInfo.visibleItemsInfo.find { it.index / PAGE !in pages }?.let { it.index / PAGE } }.filterNotNull().collect { load(it) }
     }
     Column(modifier) {
         FtTextField(query, { query = it }, t("Emote Picker.Search Emotes"), Modifier.fillMaxWidth(), FieldVariant.Rounded, icon = "magnifying-glass", clearable = true)
         if (count == 0 && query.isNotBlank()) return@Column Text(t("Emote Picker.No Emotes Found"), Modifier.padding(16.dp), Otx.colors.textSecondary, style = Otx.type.supporting)
         // Pages of an old and a new search can be there together, and both can have the same emote.
-        LazyVerticalGrid(GridCells.Adaptive(44.dp), Modifier.padding(top = 6.dp)) {
+        LazyVerticalGrid(GridCells.Adaptive(44.dp), Modifier.padding(top = 6.dp), grid) {
             items(count, { pages[it / PAGE]?.getOrNull(it % PAGE)?.let { entry -> "${it / PAGE}:${entry.key}" } ?: it }, { index -> GridItemSpan(if (pages[index / PAGE]?.getOrNull(index % PAGE)?.title != null) maxLineSpan else 1) }) { index ->
-                val page = pages[index / PAGE]
-                if (page == null) LaunchedEffect(index / PAGE, query) { load(index / PAGE) }
-                val entry = page?.getOrNull(index % PAGE)
+                val entry = pages[index / PAGE]?.getOrNull(index % PAGE)
                 val emote = entry?.emote
                 when {
                     entry?.title != null -> Text(entry.title, Modifier.padding(top = 6.dp, bottom = 2.dp), Otx.colors.textSecondary, style = Otx.type.captionStrong.userText())

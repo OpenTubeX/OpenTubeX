@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -100,6 +101,7 @@ internal fun TwitchChatPanel(ui: MediaUi, name: ChatName?, place: PanelPlace, on
     val density = LocalDensity.current
     val base = state?.panelHeight?.dp ?: DEFAULT_HEIGHT
     val height = (base + with(density) { dragged.toDp() }).coerceAtLeast(MIN_HEIGHT)
+    val shown by rememberUpdatedState(height)
     Column(if (canResize) Modifier.height(height) else Modifier.weight(1f)) {
         val title = state?.title ?: name?.title.orEmpty()
         if (place != PanelPlace.Dock) PanelHeader(
@@ -112,7 +114,7 @@ internal fun TwitchChatPanel(ui: MediaUi, name: ChatName?, place: PanelPlace, on
         Modifier.fillMaxWidth().height(16.dp).pointerInput(ui) {
             detectVerticalDragGestures(
                 onDragEnd = {
-                    ui.call("twitchChat.resize") { put("height", height.value.toInt()) }
+                    ui.call("twitchChat.resize") { put("height", shown.value.toInt()) }
                     dragged = 0f
                 },
             ) { _, amount -> dragged += amount }

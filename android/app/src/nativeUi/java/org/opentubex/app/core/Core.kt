@@ -55,6 +55,8 @@ object Core {
     /** The profile that the core shows, for the page that replaces this one. Null for the default one. */
     @Volatile private var activeProfile: String? = null
     private val nextSlice = AtomicLong(1)
+    /** The last page that ended. What still loads for it says nothing about the next one. */
+    private var ended = 0
 
     /** Starts serving the interface. Called once per process. */
     internal fun initialize() {
@@ -79,10 +81,20 @@ object Core {
 
     /** The page ended. Calls wait until the next one has loaded the library. */
     internal fun disconnect() {
-        mutableState.value = State.Starting
-        generation.value = 0
-        library.value = false
+        synchronized(this) {
+            ended = CoreTransport.connections.value
+            mutableState.value = State.Starting
+            generation.value = 0
+            library.value = false
+        }
         CoreTransport.disconnect()
+    }
+
+    /** Runs [change] unless the page of this [connection] has ended, and returns whether it did. */
+    private inline fun ifConnected(connection: Int, change: () -> Unit): Boolean = synchronized(this) {
+        if (connection <= ended) return false
+        change()
+        true
     }
 
     /** The user closed the app, which starts with the default profile the next time. */
@@ -94,24 +106,30 @@ object Core {
     private suspend fun run() {
         CoreTransport.connections.collectLatest { connection ->
             if (connection == 0) return@collectLatest
-            mutableState.value = State.Starting
+            // Not after a page that ended at once, which can have been the last try.
+            if (!ifConnected(connection) { mutableState.value = State.Starting }) return@collectLatest
             val since = System.nanoTime()
             fun report(what: String) = Log.i(TAG, "$what after ${(System.nanoTime() - since) / 1_000_000} ms")
             try {
                 val start = json.decodeFromJsonElement<StartResult>(CoreTransport.call("start", json.encodeToJsonElement(StartInput(activeProfile))))
                 Settings.replace(start.settings)
                 Translations.load(start.locale, start.settings)
-                generation.value = connection
-                mutableState.value = State.Ready
+                val isReady = ifConnected(connection) {
+                    generation.value = connection
+                    mutableState.value = State.Ready
+                }
+                if (!isReady) return@collectLatest
                 report("Ready")
                 CoreTransport.call("loadLibrary")
-                library.value = true
-                // It can take longer than [CoreHost] waits for it.
-                mutableState.value = State.Ready
-                report("The library loaded")
+                val isLoaded = ifConnected(connection) {
+                    library.value = true
+                    // It can take longer than [CoreHost] waits for it.
+                    mutableState.value = State.Ready
+                }
+                if (isLoaded) report("The library loaded")
             } catch (error: CoreException) {
                 // The next page loads it instead.
-                if (!error.isRestart) fail(error.message.orEmpty())
+                if (!error.isRestart) ifConnected(connection) { fail(error.message.orEmpty()) }
             }
         }
     }

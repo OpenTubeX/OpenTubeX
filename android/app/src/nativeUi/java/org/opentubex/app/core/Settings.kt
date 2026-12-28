@@ -44,8 +44,11 @@ object Settings {
     }
 
     internal fun replace(settings: Map<String, JsonElement>, save: Boolean = true) {
-        // One step already, which repeats itself when another thread writes too. In a snapshot of its own that would throw.
-        values.putAll(settings)
+        synchronized(unconfirmed) {
+            for ((id, setting) in unconfirmed) settings[id]?.let { setting.saved = it }
+            // One step already, which repeats itself when another thread writes too. In a snapshot of its own that would throw.
+            values.putAll(settings)
+        }
         Snapshot.sendApplyNotifications()
         if (save) save()
     }
@@ -69,27 +72,47 @@ object Settings {
         snapshotFlow { get(id, default) }.distinctUntilChanged()
 
     /** Shows the new value at once. The core confirms it, or sends back the value that stays. */
-    inline fun <reified Value> update(id: String, value: Value) {
-        val previous = values[id]
-        val encoded = CoreTransport.json.encodeToJsonElement(value)
-        values[id] = encoded
-        send(id, encoded) { if (previous != null && values[id] == encoded) values[id] = previous }
+    inline fun <reified Value> update(id: String, value: Value) = send(id, CoreTransport.json.encodeToJsonElement(value))
+
+    /** What the core has of a setting that shows a newer value already. Null while it has none. */
+    private class Unconfirmed(var saved: JsonElement?) {
+        var updates = 0
     }
 
+    private val unconfirmed = HashMap<String, Unconfirmed>()
     private val sending = Mutex()
 
     /** One after the other, as the last value of a quick series is the one that has to stay. */
     @PublishedApi
-    internal fun send(id: String, value: JsonElement, onError: () -> Unit) {
+    internal fun send(id: String, value: JsonElement) {
+        synchronized(unconfirmed) {
+            unconfirmed.getOrPut(id) { Unconfirmed(values[id]) }.updates++
+            values[id] = value
+        }
         // Undispatched, so that they wait in the order in which they were made.
         Core.scope.launch(start = CoroutineStart.UNDISPATCHED) {
             sending.withLock {
-                try {
+                val isSaved = try {
                     withContext(Dispatchers.Default) { Core.callRaw("settings.update", CoreTransport.json.encodeToJsonElement(SettingUpdate(id, value))) }
+                    true
                 } catch (error: CoreException) {
-                    onError()
+                    false
                 }
+                finish(id, value, isSaved)
             }
+        }
+    }
+
+    private fun finish(id: String, value: JsonElement, isSaved: Boolean) {
+        synchronized(unconfirmed) {
+            val setting = unconfirmed.getValue(id)
+            if (isSaved) setting.saved = value
+            // A newer value shows until the core has answered that one.
+            if (--setting.updates > 0) return
+            unconfirmed.remove(id)
+            if (isSaved) return
+            val saved = setting.saved
+            if (saved == null) values.remove(id) else values.put(id, saved)
         }
     }
 }

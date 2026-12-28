@@ -126,10 +126,12 @@ internal object CoreHost {
         // Only one page may use the app's data, and this one replaces the hidden
         // renderer that syncs while the app is closed.
         BackgroundSyncRenderer.stop()
-        val created = Bridge.Builder(CoreHostActivity(context.applicationContext))
+        val host = CoreHostActivity(context.applicationContext)
+        val created = Bridge.Builder(host)
             .setPlugins(plugins + packagedPlugins(context))
             .setServerPath(ServerPath(ServerPath.PathType.ASSET_PATH, BuildConfig.WEB_ASSETS))
             .create()
+        host.acceptResults()
         bridge = created
         // As in the WebView interface: keep native requests stateless, and keep
         // plugins away from frames when the top-frame-only bridge is unavailable.

@@ -21,6 +21,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import java.text.BreakIterator
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -57,14 +58,28 @@ fun FtClampedText(text: AnnotatedString, modifier: Modifier = Modifier, color: C
             val dots = measurer.measure("…", style)
             val width = dots.size.width.toFloat()
             val start = layout.getLineStart(line)
-            var end = layout.getLineEnd(line, visibleEnd = true)
-            while (end > start && text[end - 1].let { it.isWhitespace() || it == BREAK[0] }) end--
+            fun trimmed(offset: Int): Int {
+                var last = offset
+                while (last > start && text[last - 1].let { it.isWhitespace() || it == BREAK[0] }) last--
+                return last
+            }
+            val visibleEnd = trimmed(layout.getLineEnd(line, visibleEnd = true))
+            var end = visibleEnd
             val isRtl = end > start && layout.getParagraphDirection(start) == ResolvedTextDirection.Rtl
             // Where a line breaks without a space, such as after an emoji, its end is where the next one starts.
             val next = layout.getLineEnd(line)
             fun edge(offset: Int) = if (offset < next) layout.getHorizontalPosition(offset, usePrimaryDirection = true) else if (isRtl) layout.getLineLeft(line) else layout.getLineRight(line)
             fun fits(offset: Int) = if (isRtl) edge(offset) - width >= 0f else edge(offset) + width <= size.width
-            while (end > start && !fits(end)) end--
+            if (end > start && !fits(end)) {
+                val words = BreakIterator.getWordInstance()
+                words.setText(text.text.substring(start, visibleEnd))
+                while (end > start && !fits(end)) end = trimmed(start + words.preceding(end - start))
+                // A word that fills the line alone loses only its end.
+                if (end == start) {
+                    end = visibleEnd
+                    while (end > start && !fits(end)) end--
+                }
+            }
             val x = if (end <= start) 0f else edge(end)
             val top = layout.getLineTop(line)
             clipRect(if (isRtl) 0f else ceil(x), top, if (isRtl) floor(x) else size.width, size.height, ClipOp.Difference) { this@drawWithContent.drawContent() }

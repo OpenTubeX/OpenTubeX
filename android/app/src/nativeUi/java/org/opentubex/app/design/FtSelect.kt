@@ -227,7 +227,7 @@ private fun <T> ColumnScope.OptionsList(
     val (list, keys) = key(options.isEmpty()) {
         val chosen = options.indexOfFirst { isSelected(it.value) }
         // Opens at the chosen option, with one above it to show that there are more.
-        val list = rememberLazyListState((chosen - 1).coerceAtLeast(0))
+        val list = rememberLazyListState((options.placeOf(chosen.coerceAtLeast(0)) - 1).coerceAtLeast(0))
         val focus = rememberListFocus(list, if (usesKeys() && !searches && query.isBlank()) chosen.coerceAtLeast(0) else -1)
         list to remember(focus) { OptionKeys(focus) }
     }
@@ -276,7 +276,7 @@ private class OptionKeys(val focus: ListFocus) {
     /** Goes to the first option, unless there is none. */
     fun enter(): Boolean {
         val first = enabledFrom(0, 1) ?: return false
-        focus.moveTo(first, placeOf(first))
+        focus.moveTo(first, options.placeOf(first))
         return true
     }
 
@@ -290,15 +290,15 @@ private class OptionKeys(val focus: ListFocus) {
             else -> return false
         }
         val next = enabledFrom(index, step) ?: enabledFrom(index, -step) ?: return true
-        focus.moveTo(next, placeOf(next))
+        focus.moveTo(next, options.placeOf(next))
         return true
     }
 
     private fun enabledFrom(index: Int, step: Int) = generateSequence(index) { it + step }.takeWhile { it in options.indices }.find { options[it].enabled }
-
-    /** Where an option is in the list, whose groups have headings. */
-    private fun placeOf(index: Int) = index + options.subList(0, index + 1).mapNotNull { it.group }.distinct().size
 }
+
+/** Where an option is in the list, whose groups have headings. */
+private fun List<SelectOption<*>>.placeOf(index: Int) = index + take(index + 1).mapNotNull { it.group }.distinct().size
 
 @Composable
 private fun GroupHeading(label: String) {

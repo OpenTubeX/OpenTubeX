@@ -22,7 +22,8 @@ import kotlinx.serialization.json.contentOrNull
 
 /** The messages of static/locales, chosen and combined like src/renderer/i18n. */
 object Translations {
-    class Catalog(val locale: String, hasCompletions: Boolean, private val messages: Map<String, String>) {
+    /** @param fallback has the messages that nobody translated, with the plural forms of its own language */
+    class Catalog(val locale: String, hasCompletions: Boolean, private val messages: Map<String, String>, private val fallback: Catalog? = null) {
         val id = idOf(locale, hasCompletions)
 
         private val rules: PluralRules = PluralRules.forLocale(Locale.forLanguageTag(locale))
@@ -40,9 +41,10 @@ object Translations {
             return listOf("zero", "one", "two", "few", "many", "other").filter(used::contains)
         }
 
-        fun raw(key: String): String? = messages[key]
+        fun raw(key: String): String? = messages[key] ?: fallback?.raw(key)
 
         fun plural(key: String, message: String, count: Long): String {
+            if (fallback != null && key !in messages) return fallback.plural(key, message, count)
             val forms = message.split(" | ")
             if (forms.size == 1) return message
             val written = if (key in MULTIPLE_ONLY && forms.size == multipleCategories.size) multipleCategories else categories
@@ -68,12 +70,13 @@ object Translations {
 
     private const val ROOT = "native-core/static/locales"
     private const val PREFERENCES = "native-ui"
+    private const val ENGLISH = "en-US"
     private val PLACEHOLDER = Regex("""\{(?:'([^']*)'|\s*([^{}']+?)\s*)\}""")
     private lateinit var application: Context
 
     private fun idOf(locale: String, hasCompletions: Boolean) = "$locale $hasCompletions"
 
-    private var current by mutableStateOf(FutureTask { Catalog("en-US", hasCompletions = true, emptyMap()) })
+    private var current by mutableStateOf(FutureTask { Catalog(ENGLISH, hasCompletions = true, emptyMap()) })
 
     /** Compose reads it, so changing the language redraws every text. */
     val catalog: Catalog
@@ -89,7 +92,7 @@ object Translations {
         application = context.applicationContext
         val task = FutureTask {
             val saved = application.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-            read(saved.getString("locale", null) ?: "en-US", saved.getBoolean("aiTranslations", true))
+            read(saved.getString("locale", null) ?: ENGLISH, saved.getBoolean("aiTranslations", true))
         }
         current = task
         Thread(task, "opentubex-translations").start()
@@ -108,11 +111,12 @@ object Translations {
         val choices = listOf(locale.substringBefore('-'), locale)
         // From the last to the first choice, so better ones replace the others. What people translated
         // comes first, also in the base language.
-        val files = listOf("en-US") + (if (completions) choices.map { "ai/$it" } else emptyList()) + choices
-        val messages = HashMap<String, String>(8192)
-        for (file in files.distinct()) merge(messages, "$file.json")
-        return Catalog(locale, completions, messages)
+        val files = (if (completions) choices.map { "ai/$it" } else emptyList()) + choices
+        val messages = messagesOf(files.distinct() - ENGLISH)
+        return Catalog(locale, completions, messages, Catalog(ENGLISH, completions, messagesOf(listOf(ENGLISH)) - messages.keys))
     }
+
+    private fun messagesOf(files: List<String>): Map<String, String> = HashMap<String, String>(8192).also { for (file in files) merge(it, "$file.json") }
 
     private fun merge(target: MutableMap<String, String>, file: String) {
         val text = try {

@@ -32,6 +32,8 @@ import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
@@ -58,10 +60,12 @@ internal fun InteractionSource.hasKeyFocus(): Boolean {
 /**
  * A remote only passes through the fields of the TV layout, and opens the
  * keyboard with its center key. Compose starts it with the focus otherwise.
+ *
+ * @param isAtEnd see [leavesWithArrowKeys]
  */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-internal fun KeyboardOnCenterKey(focused: Boolean, content: @Composable (Modifier) -> Unit) {
+internal fun KeyboardOnCenterKey(focused: Boolean, isAtEnd: (FocusDirection) -> Boolean, content: @Composable (Modifier) -> Unit) {
     val isTv by rememberSetting("tvLayout", false)
     val waits by rememberUpdatedState(isTv && usesKeys())
     var requested by remember { mutableStateOf(false) }
@@ -77,7 +81,7 @@ internal fun KeyboardOnCenterKey(focused: Boolean, content: @Composable (Modifie
         snapshotFlow { !waits || requested }.first { it }
         next.startInputMethod(request)
     }) {
-        content(Modifier.leavesWithArrowKeys(isTv).onPreviewKeyEvent { event ->
+        content(Modifier.leavesWithArrowKeys(isTv, isAtEnd).onPreviewKeyEvent { event ->
             (waits && !requested && event.key == Key.DirectionCenter && event.type == KeyEventType.KeyDown).also { if (it) requested = true }
         })
     }
@@ -88,10 +92,10 @@ internal fun KeyboardOnCenterKey(focused: Boolean, content: @Composable (Modifie
  * those that a TV or an app on a phone passes on, which come from a virtual device,
  * and not with the stick of a gamepad.
  *
- * @param isTv false for a field with several lines, in which a remote moves the cursor
+ * @param isAtEnd whether the cursor has nowhere left to go in that direction, for a field with several lines, in which a remote moves the cursor
  */
 @Composable
-internal fun Modifier.leavesWithArrowKeys(isTv: Boolean = LocalShellLayout.current.isTv): Modifier {
+internal fun Modifier.leavesWithArrowKeys(isTv: Boolean = LocalShellLayout.current.isTv, isAtEnd: (FocusDirection) -> Boolean = { true }): Modifier {
     val focus = LocalFocusManager.current
     return onPreviewKeyEvent { event ->
         val direction = when (event.key) {
@@ -102,8 +106,18 @@ internal fun Modifier.leavesWithArrowKeys(isTv: Boolean = LocalShellLayout.curre
             else -> null
         }
         val key = event.nativeKeyEvent
-        direction != null && event.type == KeyEventType.KeyDown && (isTv && key.device?.isVirtual != false || key.isFromGamepad) && focus.moveFocus(direction)
+        direction != null && event.type == KeyEventType.KeyDown && (isTv && key.device?.isVirtual != false && isAtEnd(direction) || key.isFromGamepad) && focus.moveFocus(direction)
     }
+}
+
+/**
+ * Whether the cursor of a field with several lines has nowhere left to go up or down.
+ * The first and last line lead to the start and end of the text before that.
+ */
+internal fun TextFieldValue.isAtEnd(direction: FocusDirection) = when (direction) {
+    FocusDirection.Up -> selection == TextRange(0)
+    FocusDirection.Down -> selection == TextRange(text.length)
+    else -> false
 }
 
 /** Whether the last key wrote something, unlike those that move through the interface. */

@@ -59,6 +59,7 @@ import org.opentubex.app.shell.keys.comesFromRemote
  *
  * @param suggestions without duplicates
  * @param onSubmit for the action key and for a suggestion that is tapped
+ * @param action submits the text as well, or the suggestion that the arrow keys chose
  */
 @Composable
 fun FtSuggestField(
@@ -90,14 +91,16 @@ fun FtSuggestField(
         focus.clearFocus()
         onSubmit(text)
     }
+    val chosen = suggestions.getOrNull(choice.index)
     Box(
         modifier.onGloballyPositioned { bounds = it.boundsInWindow().roundToIntRect() }.onPreviewKeyEvent { event ->
             isListed && !isTv && !event.nativeKeyEvent.comesFromRemote(context) && choice.onKey(event, suggestions.size, canRemove = { false }, onPick = { submit(suggestions[it]) }, onRemove = {})
         },
     ) {
         FtTextField(
-            suggestions.getOrNull(choice.index) ?: value, { closed = false; choice.clear(); onValueChange(it) }, label, Modifier.fillMaxWidth(), variant, placeholder, icon, clearable = true, action = action,
-            onSubmit = { submit(value) }, interactions = interactions,
+            chosen ?: value, { closed = false; choice.clear(); onValueChange(it) }, label, Modifier.fillMaxWidth(), variant, placeholder, icon, clearable = true,
+            action = if (action == null || chosen == null) action else FieldAction(action.icon, action.label, action.enabled) { submit(chosen) },
+            onSubmit = { submit(chosen ?: value) }, interactions = interactions,
         )
         if (isListed) {
             // A list that does not fit would be moved over the field.

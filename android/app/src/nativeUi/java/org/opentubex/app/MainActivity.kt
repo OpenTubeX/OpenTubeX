@@ -93,13 +93,17 @@ class MainActivity : AppCompatActivity(), ShownActivity {
     private var locales: LocaleList? = null
     private var isTelevision by mutableStateOf(false)
 
-    private var onActivityResult: ((Int, Intent?) -> Unit)? = null
+    /** The one whose activity is open, then those that wait, as a result does not say which request it is for. */
+    private val activityRequests = ArrayDeque<ActivityRequest>()
     private val results = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        onActivityResult.also { onActivityResult = null }?.invoke(result.resultCode, result.data)
+        endActivityRequest(result.resultCode, result.data)
     }
-    private var onPermissions: ((Map<String, Boolean>) -> Unit)? = null
-    private val permissionRequests = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        onPermissions.also { onPermissions = null }?.invoke(granted)
+    /** The one that Android shows, then those that wait, as it cancels a request that comes while another is open. */
+    private val permissionRequests = ArrayDeque<PermissionRequest>()
+    private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+        val answered = permissionRequests.removeFirstOrNull()
+        permissionRequests.firstOrNull()?.let(::show)
+        answered?.onResult?.invoke(granted)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -338,22 +342,37 @@ class MainActivity : AppCompatActivity(), ShownActivity {
     }
 
     override fun startForResult(intent: Intent, onResult: (resultCode: Int, data: Intent?) -> Unit) {
-        onActivityResult?.invoke(Activity.RESULT_CANCELED, null)
-        onActivityResult = onResult
+        activityRequests += ActivityRequest(intent, onResult)
+        if (activityRequests.size == 1) startActivity(activityRequests.first())
+    }
+
+    private fun startActivity(request: ActivityRequest) {
         try {
-            results.launch(intent)
+            results.launch(request.intent)
         } catch (error: RuntimeException) {
-            Log.e("Shell", "No app handles $intent", error)
-            onActivityResult = null
-            onResult(Activity.RESULT_CANCELED, null)
+            Log.e("Shell", "No app handles ${request.intent}", error)
+            endActivityRequest(Activity.RESULT_CANCELED, null)
         }
     }
 
-    override fun requestPermissions(permissions: Array<String>, onResult: (granted: Map<String, Boolean>) -> Unit) {
-        onPermissions?.invoke(emptyMap())
-        onPermissions = onResult
-        permissionRequests.launch(permissions)
+    private fun endActivityRequest(resultCode: Int, data: Intent?) {
+        val answered = activityRequests.removeFirstOrNull()
+        activityRequests.firstOrNull()?.let { startActivity(it) }
+        answered?.onResult?.invoke(resultCode, data)
     }
+
+    private class ActivityRequest(val intent: Intent, val onResult: (resultCode: Int, data: Intent?) -> Unit)
+
+    override fun requestPermissions(permissions: Array<String>, onResult: (granted: Map<String, Boolean>) -> Unit) {
+        permissionRequests += PermissionRequest(permissions, onResult)
+        if (permissionRequests.size == 1) show(permissionRequests.first())
+    }
+
+    private fun show(request: PermissionRequest) {
+        permissions.launch(request.permissions)
+    }
+
+    private class PermissionRequest(val permissions: Array<String>, val onResult: (granted: Map<String, Boolean>) -> Unit)
 
     // Input and window
 

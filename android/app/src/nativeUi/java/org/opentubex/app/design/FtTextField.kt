@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
@@ -127,7 +128,8 @@ fun FtTextField(
     val multiline = minLines > 1
     val name = if (variant == FieldVariant.Rounded && placeholder != null) placeholder else label
     val hint = if (variant == FieldVariant.Rounded) placeholder ?: label else placeholder
-    val input: @Composable (Modifier) -> Unit = { inputModifier -> KeyboardOnCenterKey(focused) { keys ->
+    val isAtEnd = { direction: FocusDirection -> !multiline || field.isAtEnd(direction) }
+    val input: @Composable (Modifier) -> Unit = { inputModifier -> KeyboardOnCenterKey(focused, isAtEnd) { keys ->
         BasicTextField(
             field,
             { next ->

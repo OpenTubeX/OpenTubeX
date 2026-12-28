@@ -73,6 +73,7 @@ import org.opentubex.app.design.FtSelect
 import org.opentubex.app.design.LoaderSize
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.SelectOption
+import org.opentubex.app.design.isAtEnd
 import org.opentubex.app.design.leavesWithArrowKeys
 import org.opentubex.app.design.lineWidth
 import org.opentubex.app.design.tabular
@@ -235,7 +236,7 @@ private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: Media
                         isFocused = it.isFocused
                         onFocus(it.isFocused)
                     }
-                    .leavesWithArrowKeys(isTv = false)
+                    .leavesWithArrowKeys { field.isAtEnd(it) }
                     .onPreviewKeyEvent { event ->
                         if (event.isShiftPressed || event.isCtrlPressed || event.isAltPressed) return@onPreviewKeyEvent false
                         // Messages have no line breaks, so Enter sends them. The keyboard on the screen has its own button.

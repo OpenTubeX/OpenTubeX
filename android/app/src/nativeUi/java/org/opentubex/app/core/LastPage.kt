@@ -54,13 +54,15 @@ object LastPage {
     private val incognitoPages = HashSet<String>()
     @Volatile private var last = CompletableDeferred<Map<String, JsonElement>>()
     private var file: AtomicFile? = null
+    /** One after the other, as the last page that was saved is the one that has to stay. */
+    private val fileAccess = Dispatchers.IO.limitedParallelism(1)
     private lateinit var language: () -> String
 
     /** Reads in the background what [save] wrote, unless the app is locked and must not show anything. */
     fun restore(context: Context, isLocked: Boolean, language: () -> String = { Translations.catalog.id }) {
         this.language = language
         val saved = AtomicFile(File(context.noBackupFilesDir, "native-ui-page.json")).also { file = it }
-        Core.scope.launch(Dispatchers.IO) {
+        Core.scope.launch(fileAccess) {
             if (isLocked) saved.delete()
             val values = try {
                 val page = Core.json.decodeFromString<SavedPage>(saved.readFully().decodeToString())
@@ -83,27 +85,25 @@ object LastPage {
         if (!Core.isLibraryLoaded) return
         val target = file ?: return
         if (isLocked) {
-            last = CompletableDeferred(emptyMap())
+            Core.scope.launch(fileAccess) { last = CompletableDeferred(emptyMap()) }
             return
         }
         val now = SystemClock.elapsedRealtime()
         val kept = synchronized(this) { shown.values.filter { it.closedAt == null || now - it.closedAt < LEAVING_MS } }
-        Core.scope.launch(Dispatchers.IO) {
+        Core.scope.launch(fileAccess) {
             val saved = kept.mapNotNull(::shortened)
             // The process can outlive the closed app, and its next start shows this page as well.
             last = CompletableDeferred(saved.associate { keyOf(it.name, it.input) to it.value })
             val text = Core.json.encodeToString(SavedPage(language(), saved))
-            synchronized(target) {
-                if (text.length > MAX_LENGTH) return@launch target.delete()
-                var stream: FileOutputStream? = null
-                try {
-                    stream = target.startWrite()
-                    stream.write(text.encodeToByteArray())
-                    target.finishWrite(stream)
-                } catch (error: IOException) {
-                    Log.w(TAG, "The page is not saved", error)
-                    target.failWrite(stream)
-                }
+            if (text.length > MAX_LENGTH) return@launch target.delete()
+            var stream: FileOutputStream? = null
+            try {
+                stream = target.startWrite()
+                stream.write(text.encodeToByteArray())
+                target.finishWrite(stream)
+            } catch (error: IOException) {
+                Log.w(TAG, "The page is not saved", error)
+                target.failWrite(stream)
             }
         }
     }

@@ -39,6 +39,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -87,6 +88,7 @@ fun <T> FtTabs(
     } else {
         val scroll = rememberScrollState()
         val inset = with(LocalDensity.current) { bleed.roundToPx() }
+        val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
         // Where each tab is in the row
         val places = remember { HashMap<Any?, IntRange>() }
         var placed by remember { mutableStateOf(false) }
@@ -96,7 +98,9 @@ fun <T> FtTabs(
             placed = true
             // Moves only this row. Asking to be brought into view would scroll the page around it too.
             val place = places[selected] ?: return@LaunchedEffect
-            val target = inset + (place.first + place.last - scroll.viewportSize) / 2
+            val left = inset + (place.first + place.last - scroll.viewportSize) / 2
+            // Scrolling starts at the right end then.
+            val target = if (isRtl) scroll.maxValue - left else left
             if (animates) scroll.animateScrollTo(target, OtxMotion.defaultSpatial()) else scroll.scrollTo(target)
         }
         TabRow(
