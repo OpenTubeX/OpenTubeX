@@ -45,7 +45,8 @@ test('left over temporary download folders are removed, but not ones a running o
 
   const { downloads: { removeStaleTemporaryDownloadFolders } } = await loadDownloads(appTemp)
   // A queued download continues in its folder after the quit that stopped it
-  await removeStaleTemporaryDownloadFolders(downloads, [template], new Set([kept]))
+  await removeStaleTemporaryDownloadFolders([downloads, appTemp], new Set([kept]))
+  await removeStaleTemporaryDownloadFolders([template], new Set([kept]), true)
 
   assert.deepEqual((await readdir(downloads)).sort(), [
     '.opentubex-download-kept', '.opentubex-download-link', '.opentubex-download-recent-old-version', '.opentubex-download-running', 'Channel',

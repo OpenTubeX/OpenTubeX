@@ -896,23 +896,23 @@ async function requestDownload() {
     title: `${props.title} - ${title}`
   })) ?? [request]
   const episodeFields = request.externalUrl ? await getRssEpisodeDownloadFields(request.externalUrl) : {}
-  let result = null
-  for (const [index, chapterRequest] of requests.entries()) {
-    result = await ytDlp.ytDlpDownload({ ...chapterRequest, ...episodeFields })
-    if (result == null || !('id' in result)) {
-      // Another try leaves out the chapters that started
-      if (index > 0) {
-        deselectedChapterNumbers.value = new Set([
-          ...deselectedChapterNumbers.value,
-          ...requests.slice(0, index).map(({ chapter }) => chapter.number)
-        ])
-      }
-      break
+  const start = fields => ytDlp.ytDlpDownload({ ...fields, ...episodeFields })
+  const started = result => result != null && 'id' in result
+  const results = [await start(requests[0])]
+  if (started(results[0])) {
+    const others = []
+    for (const chapterRequest of requests.slice(1)) {
+      const result = start(chapterRequest)
+      others.push(result)
+      // Desktop only accepts downloads for a few seconds after a click, so they go out at once.
+      // Android would queue them out of order.
+      if (!process.env.IS_ELECTRON) await result
     }
+    results.push(...await Promise.all(others))
   }
-  if (result != null && 'id' in result) {
+  if (results.every(started)) {
     if (requests.length === 1) {
-      downloadId.value = result.id
+      downloadId.value = results[0].id
       return
     }
     // The prompt shows the progress of a single download
@@ -922,8 +922,18 @@ async function requestDownload() {
       buttons: [openDownloadsButton(t)]
     })
     close()
-  } else if (result != null && 'error' in result) {
-    showToast({ message: downloadStartFailedMessage(result, options.customArgs, store.getters.getYtDlpDownloadCustomArgs, t), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  if (requests.length > 1) {
+    // Another try leaves out the chapters that started
+    deselectedChapterNumbers.value = new Set([
+      ...deselectedChapterNumbers.value,
+      ...requests.filter((_, index) => started(results[index])).map(({ chapter }) => chapter.number)
+    ])
+  }
+  const failed = results.find(result => result != null && 'error' in result)
+  if (failed) {
+    showToast({ message: downloadStartFailedMessage(failed, options.customArgs, store.getters.getYtDlpDownloadCustomArgs, t), icon: ['fas', 'circle-exclamation'] })
   }
 }
 const activeDownload = computed(() => downloadId.value === null

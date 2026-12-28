@@ -189,7 +189,7 @@ class OpenTubeXTwitchChatPP(PostProcessor):
         return [], info
 
     def _save_chat(self, info, images):
-        path = os.path.splitext(self._downloader.prepare_filename(info, 'temp'))[0] + CHAT_SUFFIX
+        path = self._chat_path(os.path.splitext(self._downloader.prepare_filename(info, 'temp'))[0])
         try:
             # A download that was stopped after its chat has it already
             if not os.path.isfile(path):
@@ -205,7 +205,7 @@ class OpenTubeXTwitchChatPP(PostProcessor):
             return
         try:
             base = os.path.splitext(info['filepath'])[0]
-            target = base + CHAT_SUFFIX
+            target = self._chat_path(base)
             if os.path.abspath(target) != os.path.abspath(path):
                 target = self._reserve(base)
                 try:
@@ -220,12 +220,20 @@ class OpenTubeXTwitchChatPP(PostProcessor):
             self.report_warning(f'Unable to save the chat replay: {error}')
 
     @staticmethod
-    def _reserve(base):
+    def _chat_path(base, number=''):
+        """Shortens a long name, as file systems only allow 255 bytes, also for the unfinished files"""
+        folder, name = os.path.split(base)
+        length = 255 - len(f'{number}{CHAT_SUFFIX}.pages')
+        name = name.encode(errors='surrogateescape')[:length].decode(errors='ignore')
+        return os.path.join(folder, f'{name}{number}{CHAT_SUFFIX}')
+
+    @classmethod
+    def _reserve(cls, base):
         """Creates the first free file. Another download of the VOD, such as of its audio or of a
         part of it, keeps its chat, also when both finish at the same time."""
         number = 1
         while True:
-            target = f'{base} ({number}){CHAT_SUFFIX}' if number > 1 else base + CHAT_SUFFIX
+            target = cls._chat_path(base, f' ({number})' if number > 1 else '')
             try:
                 open(target, 'xb').close()
                 return target
@@ -240,9 +248,7 @@ class OpenTubeXTwitchChatPP(PostProcessor):
         os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
 
         # The pages go to a file, as the messages of a long stream don't fit a phone's memory
-        # Leaves out a part of the name, as file systems only allow 255 bytes
-        temporary_path = path.removesuffix('.gz')
-        pages_path = f'{temporary_path}.pages'
+        pages_path = f'{path}.pages'
         self.to_screen('Downloading the chat replay')
         self._fetch_pages(info, video_id, start, end, length, pages_path)
 
@@ -255,7 +261,7 @@ class OpenTubeXTwitchChatPP(PostProcessor):
         emotes = self._load_emotes(services, channel_id)
 
         used_emotes, used_words, used_badges = (collections.Counter() for _ in range(3))
-        unfinished = f'{temporary_path}.part'
+        unfinished = f'{path}.part'
         # Without a file name in the gzip header, which would be the unfinished one
         with open(unfinished, 'wb') as compressed, gzip.GzipFile('', 'wb', 6, compressed) as file:
             header = {

@@ -218,17 +218,13 @@ async function isTemporaryDownloadFolderInUse(folder) {
  * Removes the temporary folders of downloads that a crash or forced quit left
  * behind, which can hold gigabytes of partial media. Queued and paused
  * downloads keep theirs to continue from their partial files.
- * @param {string} downloadFolder
- * @param {string[]} templateFolders
+ * @param {string[]} folders
  * @param {Set<string>} keptFolders
+ * @param {boolean} [needsOwner] whether to leave folders without the owner file that older versions didn't write
  */
-async function removeStaleTemporaryDownloadFolders(downloadFolder, templateFolders, keptFolders) {
-  for (const [folder, prefix, needsOwner] of [
-    [downloadFolder, `.${TEMPORARY_FOLDER_PREFIX}`, false],
-    // Versions that wrote no owner file had no template folders
-    ...templateFolders.map(folder => [folder, `.${TEMPORARY_FOLDER_PREFIX}`, true]),
-    [app.getPath('temp'), TEMPORARY_FOLDER_PREFIX, false]
-  ]) {
+async function removeStaleTemporaryDownloadFolders(folders, keptFolders, needsOwner = false) {
+  for (const folder of folders) {
+    const prefix = folder === app.getPath('temp') ? TEMPORARY_FOLDER_PREFIX : `.${TEMPORARY_FOLDER_PREFIX}`
     let entries
     try {
       entries = await readdir(folder, { withFileTypes: true })
@@ -1961,7 +1957,9 @@ export async function restoreYtDlpDownloadQueue() {
       const keptFolders = new Set([...downloadRecords.values()]
         .filter(record => ['queued', 'paused'].includes(record.status) && typeof record.temporaryFolder === 'string')
         .map(record => resolve(record.temporaryFolder)))
-      await removeStaleTemporaryDownloadFolders(await getDownloadFolder(), await getTemplateDownloadFolders(), keptFolders)
+      await removeStaleTemporaryDownloadFolders([await getDownloadFolder(), app.getPath('temp')], keptFolders)
+      // Not awaited, as one can be on a network drive that doesn't answer. No older version used these folders.
+      for (const folder of await getTemplateDownloadFolders()) removeStaleTemporaryDownloadFolders([folder], keptFolders, true)
     } catch (error) {
       console.warn('Could not remove left over temporary download folders', error)
     }

@@ -48,8 +48,8 @@ test('download metadata preserves each playlist file channel regardless of outpu
 
 test('the file of a chapter is named after the chapter, not the whole video', async t => {
   const { child, status } = await startDownload(t, { title: 'Title - Intro', startTime: '0:00:00', endTime: '0:01:00', chapter: { number: 1, title: 'Intro' } })
-  child.print('__OPENTUBEX_METADATA__:"abcdefghijk"\t"Title"\t"thumbnail"\t"Channel"\t"UC-channel"')
-  child.print(fileLine('abcdefghijk', inFolder('video.mp4')))
+  child.print('__OPENTUBEX_METADATA__:"aaaaaaaaaaa"\t"Title"\t"thumbnail"\t"Channel"\t"UC-channel"')
+  child.print(fileLine('aaaaaaaaaaa', inFolder('video.mp4')))
   assert.equal(status.title, 'Title - Intro')
   assert.equal(status.files[0].title, 'Title - Intro')
 })
