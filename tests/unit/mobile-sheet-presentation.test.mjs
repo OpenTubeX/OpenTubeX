@@ -79,6 +79,7 @@ async function mountSheet(t, { reducedMotion = false } = {}) {
     document,
     window,
     HTMLElement,
+    getReturnFocus: () => document.activeElement,
     getViewportHeight: () => 800,
     holdPageGesture: () => () => {},
     isAppHidden: () => !!document.hidden,

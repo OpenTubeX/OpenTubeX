@@ -17,23 +17,15 @@
         :in-toolbar="inToolbar"
       />
       <FtIconButton
-        v-if="overflowMenuOptions.length > 0"
+        v-if="overflowMenuItems.length > 0"
         class="moreActions"
         :title="t('Video.More Options')"
         :label="t('More')"
         :icon="['fas', 'ellipsis']"
         theme="base-no-default"
-        dropdown-position-x="left"
-        :dropdown-portal="dropdownPortal"
-        force-dropdown
-        mobile-sheet
-      >
-        <WatchVideoMoreActions
-          :title="t('Video.More Options')"
-          :actions="overflowMenuOptions"
-          @select="runOverflowedAction"
-        />
-      </FtIconButton>
+        :aria-expanded="false"
+        @click="openOverflowMenu"
+      />
       <slot name="trailing" />
     </span>
   </div>
@@ -43,8 +35,8 @@
 import { computed, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
-import WatchVideoMoreActions from '../WatchVideoMoreActions/WatchVideoMoreActions.vue'
 import { useTabContext } from '../../tabs/TabContext'
+import { openButtonMenu } from '../../helpers/buttonMenu'
 import { isRendered } from '../../helpers/rendered'
 
 /**
@@ -54,7 +46,8 @@ import { isRendered } from '../../helpers/rendered'
  * @property {string[]} icon
  * @property {boolean} [active]
  * @property {boolean} [menuOnly] always in the More menu
- * @property {(trigger: HTMLElement | null) => void} run Gets the More button, which a sheet it opens returns focus to
+ * @property {(trigger: HTMLElement | null) => void} [run] Gets the More button, which a sheet it opens returns focus to
+ * @property {object[]} [submenu] The items the More menu lists for a `menuOnly` action, which then needs no `run`
  */
 
 const props = defineProps({
@@ -66,7 +59,6 @@ const props = defineProps({
   actions: { type: Object, required: true },
   /** The order in which actions move to the More menu. */
   overflowOrder: { type: Array, required: true },
-  dropdownPortal: { type: Boolean, default: false },
   /**
    * Labels the buttons and shares the width evenly between them, as on
    * phones. The More menu takes every action without a menu of its own.
@@ -113,14 +105,32 @@ function inToolbar(key) {
   return Boolean(props.actions[key]?.visible) && !overflowedActions.value.has(key)
 }
 
-/** @param {string} key */
-function runOverflowedAction(key) {
-  props.actions[key].run(toolbar.value?.querySelector('.moreActions > button') ?? null)
+const overflowMenuItems = computed(() => Object.entries(props.actions)
+  .filter(([key, action]) => overflowedActions.value.has(key) || (action.menuOnly && action.visible))
+  .map(([, { label, icon, active, submenu, run }]) => ({
+    label,
+    icon,
+    enabled: true,
+    ...(active !== undefined && { type: 'checkbox', checked: active }),
+    ...(submenu ? { submenu } : { run: () => run(getMoreButton()) })
+  })))
+
+function getMoreButton() {
+  return toolbar.value.querySelector('.moreActions > button')
 }
 
-const overflowMenuOptions = computed(() => Object.entries(props.actions)
-  .filter(([key, action]) => overflowedActions.value.has(key) || (action.menuOnly && action.visible))
-  .map(([key, action]) => ({ value: key, label: action.label, icon: action.icon, active: action.active, opensOverlay: action.opensOverlay })))
+function openOverflowMenu() {
+  openButtonMenu(getMoreButton(), overflowMenuItems, t('Video.More Options'))
+}
+
+function closeOverflowMenu() {
+  window.dispatchEvent(new CustomEvent('opentubex:close-context-menu', { detail: overflowMenuItems }))
+}
+
+// The actions can go away or fit into the toolbar again while the menu is open
+watch(() => overflowMenuItems.value.length === 0, empty => {
+  if (empty) closeOverflowMenu()
+})
 
 /**
  * Width of an action group on one line, including its divider.
@@ -282,6 +292,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  closeOverflowMenu()
   window.removeEventListener('opentubex:android-pip-restored', layoutAfterPictureInPicture)
   resizeObserver.disconnect()
   mutationObserver.disconnect()

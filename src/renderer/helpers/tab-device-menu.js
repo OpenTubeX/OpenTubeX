@@ -1,7 +1,6 @@
 import { computed } from 'vue'
 import store from '../store/index'
 import { isVideoId } from '../../sharedUtils'
-import { openButtonMenu } from './buttonMenu'
 import { getExternalMediaHistoryId, isLiveChannelHistoryId } from './externalMediaHistory'
 import { getSyncServerDeviceIcon } from './sync-server-sessions'
 import { showToast } from './utils'
@@ -101,7 +100,7 @@ export function getDeviceMenuItem(videos, t) {
 }
 
 /**
- * The toolbar action of a video's page that lists the devices to send it to.
+ * The entry of a video page's More menu whose submenu lists the devices to send it to.
  * @param {() => DeviceVideo | null} getVideo
  * @param {(key: string) => string} t
  * @returns {import('vue').ComputedRef<import('../components/WatchVideoToolbar/WatchVideoToolbar.vue').ToolbarAction>}
@@ -113,13 +112,11 @@ export function useDeviceToolbarAction(getVideo, t) {
     const timestamp = store.getters.getTabById(video?.tabId)?.route.query?.timestamp
     return video && getDeviceMenuItem([{ ...video, timestamp }], t)
   })
-  const devices = computed(() => menuItem.value?.submenu ?? [])
   return computed(() => ({
-    visible: devices.value.length > 0,
+    visible: menuItem.value?.enabled ?? false,
     label: t('Settings.Sync Settings.Open On Device'),
     icon: ['fas', 'devices'],
     menuOnly: true,
-    opensOverlay: true,
-    run: trigger => openButtonMenu(trigger, devices, t('Settings.Sync Settings.Open On Device')),
+    submenu: menuItem.value?.submenu ?? [],
   }))
 }

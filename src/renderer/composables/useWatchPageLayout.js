@@ -180,7 +180,6 @@ export function getWatchPageLayoutAction(t, visible) {
     menuOnly: true,
     label: t('Settings.Watch Page Layout.Customize'),
     icon: ['fas', 'table-columns'],
-    opensOverlay: true,
     run() {
       store.commit('setSettingsWindowSection', { section: 'layout', subpage: 'customize-watch-page' })
       store.dispatch('showSettingsWindow')

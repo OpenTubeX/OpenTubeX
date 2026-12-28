@@ -162,6 +162,7 @@ import { isInFullscreenDock } from '../../helpers/fullscreenLayer'
 import { getLinkTabTitle } from '../../helpers/linkTabDetails'
 import { collapseSeparators } from '../../helpers/menuSeparators'
 import { lightHaptic } from '../../helpers/mobileHaptics'
+import { setMenuReturnFocus } from '../../helpers/menuReturnFocus'
 import { getModalSheet, leaveModalSheet } from '../../helpers/modalSheet'
 import { resolveMobileContextLinkCopyUrl } from '../../helpers/mobileLinkActions'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -285,11 +286,14 @@ function rememberMobileContextFocus() {
 }
 
 /**
+ * Moves the focus into the sheet, and notes where it came from.
  * A TV remote starts on the action marked `televisionFocus`, else on the
  * first one, as it has no other way to point at one.
  */
 function focusMobileLinkActions() {
   const sheet = mobileLinkActionsRef.value
+  const returnTarget = mobileContextTrigger ?? mobileContextReturnFocus
+  if (sheet && returnTarget) setMenuReturnFocus(sheet, returnTarget)
   const target = (television.value && (sheet?.querySelector('button[data-television-focus]:enabled') ??
     sheet?.querySelector('button:enabled:not(.bottomSheetHandle)'))) || sheet
   target?.focus({ preventScroll: true })
