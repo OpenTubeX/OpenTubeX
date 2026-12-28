@@ -1156,10 +1156,12 @@
           </div>
         </div>
       </Teleport>
+      <!-- A video that loads in a background tab can open its chapters on its own.
+           The sheet must wait until the user opens the tab. -->
       <WatchSidebarPanel
         :slot-target="pageLayout.slotOf('chapters')"
         :phone-enabled="phonePanelsEnabled || shortsPhonePanelsEnabled"
-        :phone-open="mobilePanel === 'chapters'"
+        :phone-open="mobilePanel === 'chapters' && isTabPresented !== false"
         :title="videoChaptersKind === 'keyMoments' ? $t('Chapters.Key Moments') : $t('Chapters.Chapters')"
         :icon="['fas', 'list-ol']"
         @close="reason => closeSidebarPanel(reason, false, closeSidebarChapters)"

@@ -1,7 +1,7 @@
 <template>
   <div
     class="commentFilterMenuAnchor"
-    @mousedown.prevent
+    @mousedown.prevent="focusPressedButton"
     @focusout="handleFocusout"
     @keydown.esc.stop.prevent="closeAndFocusTrigger"
   >
@@ -19,7 +19,6 @@
       :title="$t('Comments.Filter loaded comments')"
       aria-haspopup="dialog"
       :aria-expanded="String(open)"
-      @mousedown="focusTrigger"
       @click="emit('update:open', !open)"
     >
       <FtIcon
@@ -136,6 +135,11 @@ function closeAndFocusTrigger() {
 
 function focusTrigger() {
   trigger.value?.focus()
+}
+
+/** @param {MouseEvent} event */
+function focusPressedButton(event) {
+  event.target.closest('button')?.focus()
 }
 
 defineExpose({ focusTrigger })

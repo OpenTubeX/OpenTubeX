@@ -1143,7 +1143,13 @@ test('external chapters use a phone sheet and keep valid scrolling after resizin
   await expect.poll(scrollMaximum).not.toBe(phoneMaximum)
   await expectOverlayScrollRange(scroller, '.chaptersContent')
   await scroller.evaluate(element => { element.scrollTop = element.scrollHeight })
+  // Going back doesn't cover the video with a sheet nobody asked for.
   await setWindowSize(app, page, { width: 375, height: 850 })
+  await expect(panel).toBeHidden()
+  await expect(sheet).toHaveCount(0)
+  await player.hover()
+  await openPlayerOptions(player)
+  await player.locator('.phonePlayerOptions[open] .ft-chapters-button').click()
   await expect(sheet).toBeVisible()
   await expectOverlayScrollRange(scroller, '.chaptersContent')
   await sheet.locator('.mobileSheetHeader').getByRole('button', { name: 'Close', exact: true }).click()
