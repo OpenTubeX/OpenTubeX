@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { reactive } from 'vue'
 import { isHistoryEntryWatched } from '../../src/history.js'
 import { addAppExitTask, removeAppExitTask, runAppExitTasks, trackAppExitWrite } from '../../src/renderer/helpers/appExit.js'
 import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTracker.js'
@@ -488,6 +489,42 @@ test('a replay from the queue saves its playlist after the one the first play is
   finishRead()
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(saved.at(-1), 'second')
+})
+
+test('a record saved while the playlist of a replay is still saving keeps that playlist', async () => {
+  let stored = { videoId: 'aaaaaaaaaaa', watchProgress: 30, isWatched: false, lastViewedPlaylistId: 'first' }
+  let queue = Promise.resolve()
+  // The datastore applies writes in order, and the cache follows once each completes
+  const write = change => (queue = queue.then(() => new Promise(resolve => setImmediate(() => {
+    stored = change(stored)
+    resolve(true)
+  }))))
+  const sent = []
+  // Reactive like the component, whose state reads back as proxies
+  const view = reactive(playlistHistoryView({
+    $store: { state: { history: { historyDeferred: false } } },
+    get historyEntry() { return stored },
+    pendingLastViewedPlaylist: null,
+    latestHistoryWrite: null,
+    playbackHistoryStarted: true,
+    updateHistory: record => write(() => ({ ...record })),
+    updateLastViewedPlaylist: playlist => {
+      sent.push(playlist.lastViewedPlaylistId)
+      return write(record => ({ ...record, ...playlist }))
+    },
+    persistReplayedPlaylist: methods.persistReplayedPlaylist,
+    tabRoute: { query: {} },
+    playlistId: '',
+    queuedFromPlaylist: null,
+  }))
+  methods.handleQueuedReplay.call(view, { fromPlaylist: { playlistId: 'second', playlistType: 'user', playlistItemId: 'item' } })
+  await Promise.resolve()
+  assert.deepEqual(sent, ['second'])
+  await view.addToHistory(40)
+  while (view.pendingLastViewedPlaylist) await view.latestHistoryWrite
+  await queue
+  assert.equal(stored.watchProgress, 40)
+  assert.equal(stored.lastViewedPlaylistId, 'second')
 })
 
 test('refreshing the metadata of a video that just joined the history keeps the playlist still being saved', async () => {

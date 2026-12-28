@@ -3949,8 +3949,9 @@ test.describe('with a playlist that mixes episodes and videos', () => {
       return entry && [entry.lastViewedPlaylistId, entry.lastViewedPlaylistType, entry.lastViewedPlaylistItemId]
     }, videoId)
     await page.evaluate(fromPlaylist => window.$store.commit('addVideoToWatchQueue', { video: { videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', author: 'jawed', lengthSeconds: 19, fromPlaylist } }), fromPlaylist('other-video'))
-    await playToTheEnd(page)
+    // Only media that has played for a few seconds joins the history.
     await expect.poll(() => savedPlaylist(EPISODES[0])).toEqual(['mixed', 'user', 'item-1'])
+    await playToTheEnd(page)
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/watch/jNQXAC9IVRw' })
     // The playlist continues with the same video, so check before that.
     await expect.poll(() => savedPlaylist('jNQXAC9IVRw')).toEqual(['other', 'user', 'other-video'])
@@ -3961,7 +3962,6 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await page.evaluate(({ url, fromPlaylist }) => window.$store.commit('addVideoToWatchQueue', { video: { videoId: url, title: 'Episode 3', author: 'Example podcast', route: { path: '/external-media', query: { url } }, fromPlaylist } }), { url: EPISODES[2], fromPlaylist: fromPlaylist('other-3') })
     await playToTheEnd(page)
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[2] })
-    // Only media that has played for a few seconds joins the history.
     await expect.poll(() => savedPlaylist(EPISODES[2])).toEqual(['other', 'user', 'other-3'])
     await playToTheEnd(page)
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[1], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-2' })

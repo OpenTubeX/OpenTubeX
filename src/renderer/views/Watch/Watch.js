@@ -1160,6 +1160,8 @@ export default defineComponent({
         this.videoLoadGeneration++
         return
       }
+      // Playing on its own afterwards keeps this playlist
+      if (this.tabRoute.query.playlistId) this.queuedFromPlaylist = null
       if (
         !('timestamp' in this.tabRoute.query) &&
         this.watchRouteWithoutTimestamp(fullPath) ===
@@ -3227,7 +3229,9 @@ export default defineComponent({
 
     handlePlaylistPersisting: function () {
       const playlist = this.lastViewedPlaylistUpdate()
-      if (playlist) this.saveLastViewedPlaylist(playlist)
+      if (!playlist) return
+      this.pendingLastViewedPlaylist = playlist
+      this.saveLastViewedPlaylist(playlist)
     },
 
     /**

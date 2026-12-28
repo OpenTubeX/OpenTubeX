@@ -1,3 +1,5 @@
+import { markRaw } from 'vue'
+
 import { sampleRecommendationPlayback } from '../../../recommendation-learning'
 import {
   WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
@@ -168,30 +170,35 @@ export const watchHistoryMethods = {
       : null
     const write = Promise.resolve(this.updateHistory(videoData))
     write.then(saved => {
-      if (saved === false || !playlist) return
-      if (this.pendingLastViewedPlaylist === playlist) this.pendingLastViewedPlaylist = null
-      this.saveLastViewedPlaylist(playlist)
+      if (saved !== false && playlist) this.saveLastViewedPlaylist(playlist)
     }, () => {})
     this.latestHistoryWrite = trackAppExitWrite(write)
     return this.latestHistoryWrite
   },
 
-  // A record built before the playlist reaches the cache would replace it, so
-  // `refreshHistoryMetadata` waits for this write too.
+  // A record built before the playlist reaches the cache would replace it. So
+  // `refreshHistoryMetadata` waits for this write too, and the playlist stays
+  // pending until then, for `writeHistory` to save it again after its record.
   saveLastViewedPlaylist(playlist) {
-    this.latestHistoryWrite = trackAppExitWrite(this.updateLastViewedPlaylist(playlist))
+    const pending = this.pendingLastViewedPlaylist
+    // A replay chose another playlist meanwhile, which it saves itself
+    if (pending && pending !== playlist && pending.videoId === playlist.videoId) return
+    const write = Promise.resolve(this.updateLastViewedPlaylist(playlist))
+    write.then(saved => {
+      if (saved !== false && this.pendingLastViewedPlaylist === playlist) this.pendingLastViewedPlaylist = null
+    }, () => {})
+    this.latestHistoryWrite = trackAppExitWrite(write)
   },
 
   /** Saves the playlist of a replay after the first play's record and playlist, which can still be saving. */
   persistReplayedPlaylist() {
     const playlist = this.lastViewedPlaylistUpdate()
     if (!playlist) return
-    const save = () => {
-      // A failed write kept the first play's playlist for the next one.
-      if (this.pendingLastViewedPlaylist?.videoId === playlist.videoId) this.pendingLastViewedPlaylist = playlist
-      else this.saveLastViewedPlaylist(playlist)
-    }
-    Promise.resolve(this.latestHistoryWrite).then(save, save)
+    this.pendingLastViewedPlaylist = playlist
+    Promise.resolve(this.latestHistoryWrite).then(saved => {
+      // After a failed write, the next record saves it.
+      if (saved !== false) this.saveLastViewedPlaylist(playlist)
+    }, () => {})
   },
 
   /**
@@ -502,11 +509,12 @@ export const watchHistoryMethods = {
     const playlist = this.playlistId || this.tabRoute.query?.playlistId ? this : this.queuedFromPlaylist
     if (!playlist) { return null }
 
-    return {
+    // Raw, so that the pending one still compares as the same object
+    return markRaw({
       videoId: this.videoId,
       lastViewedPlaylistId: playlist.playlistId,
       lastViewedPlaylistType: playlist.playlistType,
       lastViewedPlaylistItemId: playlist.playlistItemId,
-    }
+    })
   },
 }

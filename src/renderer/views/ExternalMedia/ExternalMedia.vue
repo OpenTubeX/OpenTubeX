@@ -1999,7 +1999,8 @@ function lastViewedPlaylistFields(query = route.query) {
 function saveReplayedPlaylist(query) {
   if (!historyAdded || !savesHistory.value || !source.value || source.value.isLive) return
   const playlist = lastViewedPlaylistFields(query)
-  if (!playlist.lastViewedPlaylistId) return
+  // An empty ID clears the saved one
+  if (playlist.lastViewedPlaylistId === undefined) return
   trackAppExitWrite(store.dispatch('updateLastViewedPlaylist', { videoId: historyId.value, ...playlist }))
 }
 
@@ -3023,7 +3024,11 @@ watch([() => route.query.url, () => route.query.downloadId, () => route.query.do
 watch(() => store.state.watchQueue.playedVideo, () => {
   if ((isTabPresented?.value ?? true) && takePlayedQueueItem()) saveReplayedPlaylist()
 })
-watch([() => route.query.playlistId, () => route.query.playlistItemId], () => saveReplayedPlaylist())
+watch([() => route.query.playlistId, () => route.query.playlistItemId], ([playlistId]) => {
+  // Playing on its own afterwards keeps this playlist
+  if (playlistId) queuedFromPlaylist = null
+  saveReplayedPlaylist()
+})
 // Media that parental control kept from loading loads once it allows it
 watch(ageRestricted, (restricted, wasRestricted) => {
   if (wasRestricted && !restricted && !loading.value && source.value === null) loadMedia(route.query.url)
