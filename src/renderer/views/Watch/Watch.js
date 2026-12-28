@@ -3095,7 +3095,13 @@ export default defineComponent({
       // MM:SS - Text
       // HH:MM:SS - HH:MM:SS - Text // end timestamp is ignored, separator is one of '-', '–', '—'
       // HH:MM - HH:MM - Text // end timestamp is ignored
-      const chapterMatches = description.matchAll(/^((?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+)(?!:\d)(\s*[–—-]\s*(?:\d+:){1,2}\d+)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
+      // Any of these can use formatting around the time, the title or the whole line, such as **MM:SS** Text
+      const unformatted = description.replaceAll(
+        // URLs match on their own, so that they keep their underscores
+        /https?:\/\/\S+|(?<![\p{L}\p{N}*_])([*_])([*_]?)([*_]?)(?=[^\s*_])(.*?\S)\3\2\1(?![\p{L}\p{N}*_])/gu,
+        (match, _first, _second, _third, text) => text ?? match
+      )
+      const chapterMatches = unformatted.matchAll(/^((?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+)(?!:\d)(\s*[–—-]\s*(?:\d+:){1,2}\d+)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
 
       for (const { groups } of chapterMatches) {
         let start = 60 * Number(groups.minutes) + Number(groups.seconds)
