@@ -60,8 +60,8 @@ final class YtDlpDownloads {
     private static final int MAX_REMOVED_AUTOMATIC = 1000;
     /** What the current phase does, see the step of YtDlpDownloadStatus in src/main/ytDlpDownloads.js */
     private static final List<String> ACTIVITY_KEYS = asList("step", "output", "stepStartedAt");
-    /** The post-processors in src/ytDlpPlugins, which ask servers for chats and captions */
-    private static final List<String> NETWORK_STEPS = asList("OpenTubeXTwitchChat", "OpenTubeXCaptionTranslation");
+    /** The post-processors that ask servers for chats, captions and segments */
+    private static final List<String> NETWORK_STEPS = asList("OpenTubeXTwitchChat", "OpenTubeXCaptionTranslation", "SponsorBlock");
     static final long STOP_UNANSWERED_MS = 10_000;
     private static final long PROGRESS_SAVE_INTERVAL_MS = 30_000;
     private static final String STAGING_NAME = "yt-dlp-downloads";
@@ -612,6 +612,8 @@ final class YtDlpDownloads {
             synchronized (this) {
                 if (!isExecuting(id)) return;
                 if (requeue) {
+                    clearCurrentVideo(record);
+                    record.put("live", false);
                     updateStatus(id, "queued", null);
                     refreshWaiting();
                     return;

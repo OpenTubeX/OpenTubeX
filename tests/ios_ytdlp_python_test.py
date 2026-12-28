@@ -226,11 +226,16 @@ class IOSYtDlpPythonTest(unittest.TestCase):
                 return bridge._download({
                     'payload': {'mode': 'video', 'isPlaylist': True, 'playlistId': 'PL1234567890'}, 'args': [*args, url],
                     'staging': str(stage), 'progressFile': str(stage / 'progress.json'), 'controlFile': str(stage / 'control'),
-                })['files']
+                })
 
-            self.assertEqual(download(['A.mp4'], []), ['A.mp4'])
-            self.assertEqual(download(['B.mp4'], []), ['A.mp4', 'B.mp4'])
-            self.assertEqual(download(['C.m4a'], ['--extract-audio']), ['C.m4a'])
+            def files(available, args):
+                result = download(available, args)
+                self.assertTrue(result['filesListed'])
+                return result['files']
+
+            self.assertEqual(files(['A.mp4'], []), ['A.mp4'])
+            self.assertEqual(files(['B.mp4'], []), ['A.mp4', 'B.mp4'])
+            self.assertEqual(files(['C.m4a'], ['--extract-audio']), ['C.m4a'])
             # Told to stop while it finished a video
             RetriedYoutubeDL.control = stage / 'control'
             self.addCleanup(setattr, RetriedYoutubeDL, 'control', None)
@@ -238,7 +243,10 @@ class IOSYtDlpPythonTest(unittest.TestCase):
                 download(['D.m4a'], ['--extract-audio'])
             RetriedYoutubeDL.control.unlink()
             RetriedYoutubeDL.control = None
-            self.assertEqual(download([], ['--extract-audio']), ['C.m4a', 'D.m4a'])
+            self.assertEqual(files([], ['--extract-audio']), ['C.m4a', 'D.m4a'])
+            # Files that another run would not know about are not worth waiting for
+            (stage / 'saved-files.tmp').mkdir()
+            self.assertFalse(download(['E.m4a'], ['--extract-audio'])['filesListed'])
 
     @patch.object(bridge.yt_dlp, 'YoutubeDL', SelectingYoutubeDL)
     def test_default_downloads_select_ios_playable_tracks(self):

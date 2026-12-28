@@ -258,8 +258,8 @@ def _extract(request):
             'stderr': '\n'.join(logger.warnings), 'incomplete': False}
 
 
-# The post-processors in src/ytDlpPlugins, which ask servers for chats and captions
-_NETWORK_STEPS = ('OpenTubeXTwitchChat', 'OpenTubeXCaptionTranslation')
+# The post-processors that ask servers for chats, captions and segments
+_NETWORK_STEPS = ('OpenTubeXTwitchChat', 'OpenTubeXCaptionTranslation', 'SponsorBlock')
 
 
 def _download(request):
@@ -272,11 +272,13 @@ def _download(request):
     # Other arguments, such as for another format, start over.
     saved_files = set()
     saved_files_list = folder / 'saved-files.json' if payload.get('isPlaylist') is True else None
+    files_listed = [False]
     if saved_files_list is not None:
         try:
             saved = json.loads(saved_files_list.read_text(encoding='utf-8'))
             if saved['args'] == request['args']:
                 saved_files.update(folder / name for name in saved['files'])
+                files_listed[0] = True
         except (OSError, ValueError):
             pass
     video_ids = payload.get('videoIds') if isinstance(payload.get('videoIds'), list) else []
@@ -305,13 +307,14 @@ def _download(request):
             saved_files.update(Path(path) for path in paths if path)
             if saved_files_list is not None:
                 unfinished = saved_files_list.with_suffix('.tmp')
-                # Without the list, only another run would miss the files
+                files_listed[0] = False
                 with contextlib.suppress(OSError):
                     unfinished.write_text(json.dumps({
                         'args': request['args'],
                         'files': [os.path.relpath(path, folder) for path in sorted(saved_files)],
                     }), encoding='utf-8')
                     unfinished.replace(saved_files_list)
+                    files_listed[0] = True
 
     def position(part):
         current = part['current']
@@ -581,7 +584,9 @@ def _download(request):
             set_control_file('')
             with progress_lock:
                 part['done'] = True
-                write_progress()
+                # The result counts, not whether its progress could be written
+                with contextlib.suppress(OSError):
+                    write_progress()
 
     try:
         result = _run_parts(parts, run_part, control_file, logger)
@@ -606,7 +611,9 @@ def _download(request):
         # yt-dlp skips playlist entries it cannot download, such as members-only
         # videos, but still reports an error after downloading the others.
         if payload.get('isPlaylist') is True and files:
-            return {'files': files, 'skippedError': _redact('\n'.join(logger.errors), 2000)}
+            return {'files': files, 'skippedError': _redact('\n'.join(logger.errors), 2000),
+                    # Without the list, another run could miss files that this one finished
+                    'filesListed': files_listed[0]}
         raise ValueError(logger.last_error or 'yt-dlp could not download this media')
     return {'files': files, **({} if chat_file is None else {'chatFile': str(chat_file.relative_to(folder))})}
 

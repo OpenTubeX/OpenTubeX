@@ -502,7 +502,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             // Without the control file it would go on, so the next refresh tries again
             guard (try? Data().write(to: controlFile(for: id))) != nil else { continue }
             records[id]?["status"] = "queued"
-            for key in Self.activityKeys { records[id]?[key] = nil }
+            for key in Self.currentVideoKeys + Self.activityKeys { records[id]?[key] = nil }
             publish(id)
         }
         refreshWaiting()
@@ -1112,8 +1112,11 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         // Losing the network that it needs doesn't fail a download, which waits for the next one. A playlist
         // lists the videos that it couldn't download as skipped, whatever the reason, so it waits as well
         // instead of completing without those that only lost the network.
-        let failed = (try? result.get()).map { $0["skippedError"] is String } ?? true
-        if failed && waitsForUnmeteredNetwork && !isInterrupted(id) { records[id]?["status"] = "queued" }
+        let failed = (try? result.get()).map { $0["skippedError"] is String && $0["filesListed"] as? Bool == true } ?? true
+        if failed && waitsForUnmeteredNetwork && !isInterrupted(id) {
+            records[id]?["status"] = "queued"
+            for key in Self.currentVideoKeys { records[id]?[key] = nil }
+        }
         let interrupted = isInterrupted(id)
         // Keep the job running until a rollback has finished.
         let work: () -> Void = {
