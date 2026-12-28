@@ -1548,10 +1548,7 @@ async function addChannel(text) {
     const address = text.trim()
     // The feed view follows feeds by their address
     if (selectedPlatform.value === 'rss') {
-      const feed = await followRssFeed(address, t)
-      if (feed === null) return
-      offerGroupsForFollowed(getRssFeedKey(feed.url), feed.title || feed.url, t)
-      if (!isUnmounted) handleQueryChange('')
+      if (await followRssFeed(address, t) && !isUnmounted) handleQueryChange('')
       return
     }
     const { _id, separate } = activeProfile.value

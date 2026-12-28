@@ -3808,6 +3808,7 @@ Subscription Groups:
   Show Channels in All: 「すべて」にチャンネルを表示
   Show Channels in All Description: 無効にすると、このグループのみに属するチャンネルは「すべて」の登録チャンネルフィードから非表示になります。
   All Hidden From All: 現在のプロファイルのすべてのチャンネルが「すべて」フィードから非表示になっています。
+  Hidden From All Here: ここにあるすべてのチャンネルが「すべて」フィードから非表示になっています。
   Ungrouped: グループなし
   No Ungrouped Channels: 現在のプロファイルのすべてのチャンネルがグループに入っています。
 Yattee Server:

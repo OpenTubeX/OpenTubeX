@@ -3801,6 +3801,7 @@ Subscription Groups:
   Show Channels in All: Mostrar canais em Todos
   Show Channels in All Description: Quando desativado, os canais que pertencem apenas a este grupo ficam ocultos no feed de subscrições Todos.
   All Hidden From All: Todos os canais do perfil atual estão ocultos no feed Todos.
+  Hidden From All Here: Todos os canais daqui estão ocultos no feed Todos.
   Ungrouped: Sem grupo
   No Ungrouped Channels: Todos os canais do perfil atual estão num grupo.
 Yattee Server:

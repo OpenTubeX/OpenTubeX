@@ -445,9 +445,11 @@ const shownOtherSections = computed(() => otherSections.value.filter(section => 
 
 /** Whether the user follows feeds or channels that this view lists, but the selected group shows none of them */
 const groupHidesOtherSources = computed(() => {
+  const listsRssFeeds = showCombinedView.value ? includesRssFeeds.value : props.activeCategory === 'feeds'
+  const listsPlatforms = showCombinedView.value ? includesPlatforms.value : props.activeCategory === 'platforms'
   const sources = [
-    ...(props.activeCategory === 'platforms' ? [] : [[rssFeeds.value, shownRssFeeds.value]]),
-    ...(props.activeCategory === 'feeds' ? [] : [[platformChannels.value, shownFollowedChannels.value]])
+    ...(listsRssFeeds ? [[rssFeeds.value, shownRssFeeds.value]] : []),
+    ...(listsPlatforms ? [[platformChannels.value, shownFollowedChannels.value]] : [])
   ]
   return sources.some(([followed]) => followed.length > 0) && sources.every(([, shown]) => shown.length === 0)
 })

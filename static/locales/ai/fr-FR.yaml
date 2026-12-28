@@ -3779,6 +3779,7 @@ Subscription Groups:
   Show Channels in All: Afficher les chaînes dans Tous
   Show Channels in All Description: Lorsque cette option est désactivée, les chaînes présentes uniquement dans ce groupe sont masquées du flux d’abonnements Tous.
   All Hidden From All: Toutes les chaînes du profil actuel sont masquées du flux Tous.
+  Hidden From All Here: Toutes les chaînes ici sont masquées du flux Tous.
   Ungrouped: Sans groupe
   No Ungrouped Channels: Chaque chaîne du profil actuel fait partie d’un groupe.
 Yattee Server:

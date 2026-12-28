@@ -154,7 +154,7 @@ import { findPlatformMetadata, getPlatformChannelKey, getPlatformChannelRoute, p
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
 import { fetchChannelInfo, getCachedChannelInfo } from '../../helpers/channel-preferences'
 import { getPlatformChannelPreferenceKey } from '../../helpers/platformChannelPreferenceKey'
-import { findFollowedChannel, getFollowedChannels } from '../../helpers/platformFeed'
+import { findFollowedChannel } from '../../helpers/platformFeed'
 import { getGroupIconProp } from '../../helpers/groups'
 import { selectAdjacentTab } from '../../helpers/tabKeys'
 import { summarizeChannelWatchTime, summarizeGroupWatchTime } from '../../helpers/watchStatsChannels'
@@ -198,8 +198,9 @@ const showAvatars = computed(() => !store.getters.getHideChannelAvatars)
 const channelLinks = computed(() => !store.getters.getDisableChannelLinks)
 
 const channelSummaries = computed(() => summarizeChannelWatchTime(props.channelsByDate))
-// Watch time counts toward the ID in a channel's address, which can differ from the one it is followed by
-const followedKeys = computed(() => new Map(getFollowedChannels().map(channel => [getPlatformChannelPreferenceKey(channel), getPlatformChannelKey(channel)])))
+// Watch time counts toward the ID in a channel's address, which can differ from the one it is followed by.
+// It stays when a platform is turned off, so this includes the channels of those too.
+const followedKeys = computed(() => new Map(store.getters.getFollowedChannels.map(channel => [getPlatformChannelPreferenceKey(channel), getPlatformChannelKey(channel)])))
 const groupSummaries = computed(() => summarizeGroupWatchTime(channelSummaries.value, store.getters.getSubscriptionGroupList, followedKeys.value))
 // Without groups that have watch time, the channels are all there is to show.
 const shownView = computed(() => groupSummaries.value.length > 0 ? selectedView.value : 'channels')

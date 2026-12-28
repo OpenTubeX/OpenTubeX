@@ -1,7 +1,8 @@
 import store from '../store/index'
+import { offerGroupsForFollowed } from './addToGroupToast'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { confirmUnsubscription } from './contextMenuPrompts'
-import { addLoadedRssFeed, fetchRssFeed, updateMissingRssFeedAvatars } from './rssFeeds'
+import { addLoadedRssFeed, fetchRssFeed, getRssFeedKey, updateMissingRssFeedAvatars } from './rssFeeds'
 import { normalizeHttpUrl } from '../../sharedUtils'
 import { showToast } from './utils'
 import { mergeRememberedOrder } from '../../orderedItems'
@@ -30,20 +31,20 @@ export function showRssFeedError(error, t) {
 }
 
 /**
- * Follows the feed at an address, or tells why it can't.
+ * Follows the feed at an address and offers to add it to a group, or tells why it can't.
  * @param {string} text
  * @param {Translate} t
- * @returns {Promise<import('./rssFeeds').RssFeed | null>} the feed once it is followed
+ * @returns {Promise<boolean>} whether the feed is followed now
  */
 export async function followRssFeed(text, t) {
   const url = normalizeHttpUrl(text)
   if (url === null) {
     showToast({ message: t('Subscriptions.RSS Feeds.Invalid Feed URL'), icon: ['fas', 'circle-exclamation'] })
-    return null
+    return false
   }
   if (store.getters.getFollowedRssFeeds.some(feed => feed.url === url)) {
     showToast({ message: t('Subscriptions.RSS Feeds.Feed Already Followed'), icon: ['fas', 'circle-exclamation'] })
-    return null
+    return false
   }
 
   // Lets the feed load and save in a hidden Android app
@@ -59,10 +60,11 @@ export async function followRssFeed(text, t) {
       throw new Error('The feed could not be saved')
     }
     updateMissingRssFeedAvatars([[feed, result]])
-    return feed
+    offerGroupsForFollowed(getRssFeedKey(url), feed.title || url, t)
+    return true
   } catch (error) {
     showRssFeedError(error, t)
-    return null
+    return false
   } finally {
     releaseBackgroundHold()
   }

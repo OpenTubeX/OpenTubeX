@@ -4202,6 +4202,7 @@ Subscription Groups:
   Show Channels in All: Kanäle unter „Alle“ anzeigen
   Show Channels in All Description: Wenn deaktiviert, werden Kanäle, die nur in dieser Gruppe sind, im Abo-Feed „Alle“ ausgeblendet.
   All Hidden From All: Alle Kanäle aus dem aktuellen Profil sind im Feed „Alle“ ausgeblendet.
+  Hidden From All Here: Alle Kanäle hier sind im Feed „Alle“ ausgeblendet.
   Ungrouped: Ohne Gruppe
   No Ungrouped Channels: Jeder Kanal im aktuellen Profil ist in einer Gruppe.
 Clipboard:

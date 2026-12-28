@@ -3833,6 +3833,7 @@ Subscription Groups:
   Show Channels in All: Показване на каналите във „Всички“
   Show Channels in All Description: Когато е изключено, каналите, които са само в тази група, се скриват от емисията с абонаменти „Всички“.
   All Hidden From All: Всички канали от текущия профил са скрити от емисията „Всички“.
+  Hidden From All Here: Всички канали тук са скрити от емисията „Всички“.
   Ungrouped: Без група
   No Ungrouped Channels: Всеки канал в текущия профил е в група.
 Yattee Server:

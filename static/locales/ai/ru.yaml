@@ -3778,6 +3778,7 @@ Subscription Groups:
   Show Channels in All: Показывать каналы во «Все»
   Show Channels in All Description: Если отключено, каналы, входящие только в эту группу, скрываются из ленты подписок «Все».
   All Hidden From All: Все каналы текущего профиля скрыты из ленты «Все».
+  Hidden From All Here: Все каналы здесь скрыты из ленты «Все».
   Ungrouped: Без группы
   No Ungrouped Channels: Все каналы текущего профиля распределены по группам.
 Yattee Server:
