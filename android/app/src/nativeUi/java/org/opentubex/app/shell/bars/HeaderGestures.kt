@@ -61,24 +61,29 @@ internal fun Modifier.headerGestures(session: TabSession, swipe: TabSwipe, enabl
                     else -> {}
                 }
             }
-            while (true) {
-                val event = awaitPointerEvent(PointerEventPass.Initial)
-                val change = event.changes.find { it.id == down.id } ?: break
-                // Such as by a prompt that comes up over the page.
-                if (change.wasTaken) return@awaitEachGesture end(null)
-                velocity.addPosition(change.uptimeMillis, change.position)
-                moved = change.position - down.position
-                if (drag == Drag.Undecided) drag = decide(moved, 10.dp.toPx(), opensOrganizer, canSwipe = current.tabs.size > 1)
-                if (drag == Drag.Ignored) break
-                if (drag != Drag.Undecided) {
-                    // The buttons below see a canceled touch.
-                    change.consume()
-                    if (drag == Drag.Sideways) follow(scope, swipe, current, moved.x, isRtl)
-                    else scope.launch { Organizer.pull(moved.y / minOf(320.dp.toPx(), PULL_SHARE * pullHeight())) }
+            var speed: Velocity? = null
+            try {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.find { it.id == down.id } ?: break
+                    if (change.wasTaken) return@awaitEachGesture
+                    velocity.addPosition(change.uptimeMillis, change.position)
+                    moved = change.position - down.position
+                    if (drag == Drag.Undecided) drag = decide(moved, 10.dp.toPx(), opensOrganizer, canSwipe = current.tabs.size > 1)
+                    if (drag == Drag.Ignored) break
+                    if (drag != Drag.Undecided) {
+                        // The buttons below see a canceled touch.
+                        change.consume()
+                        if (drag == Drag.Sideways) follow(scope, swipe, current, moved.x, isRtl)
+                        else scope.launch { Organizer.pull(moved.y / minOf(320.dp.toPx(), PULL_SHARE * pullHeight())) }
+                    }
+                    if (!change.pressed) break
                 }
-                if (!change.pressed) break
+                speed = velocity.calculateVelocity()
+            } finally {
+                // Also when the touch was taken or this handler removed, such as by a prompt that comes up over the page.
+                end(speed)
             }
-            end(velocity.calculateVelocity())
         }
     }
 }

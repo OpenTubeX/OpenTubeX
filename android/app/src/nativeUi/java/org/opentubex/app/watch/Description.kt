@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -137,8 +138,8 @@ private fun DescriptionBody(ui: WatchUi, video: Video, isShort: Boolean, isCut: 
                     maxLines = if (isShort) SHORT_LINES else Int.MAX_VALUE, onTextLayout = { if (isShort) onCut(it.hasVisualOverflow) },
                 )
             }
-            // A tap on the short text opens it, so nothing in it can be selected or followed yet.
-            if (isShort) Box(Modifier.fadesOut(if (isCut) 16.dp else 0.dp).heightIn(max = if (isCut) SHORT_HEIGHT else Dp.Unspecified).clipToBounds()) { text(Modifier.wrapContentHeight(Alignment.Top, unbounded = true)) } else SelectionContainer { text(Modifier) }
+            // A tap on the short text opens it, so it cannot be selected yet. Its links already work, but keys only reach them once it is open, as in WatchVideoDescription.vue.
+            if (isShort) Box(Modifier.focusProperties { if (isCut) canFocus = false }.fadesOut(if (isCut) 16.dp else 0.dp).heightIn(max = if (isCut) SHORT_HEIGHT else Dp.Unspecified).clipToBounds()) { text(Modifier.wrapContentHeight(Alignment.Top, unbounded = true)) } else SelectionContainer { text(Modifier) }
         }
         // Closer to the corner of the card than the text
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) {

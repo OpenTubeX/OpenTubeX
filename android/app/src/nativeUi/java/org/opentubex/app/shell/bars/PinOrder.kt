@@ -2,8 +2,11 @@ package org.opentubex.app.shell.bars
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.t
 import org.opentubex.app.shell.MovePinInput
@@ -14,10 +17,21 @@ import org.opentubex.app.shell.ui.Announcements
 
 /** The order of the pins while one is moved, until the core confirms it. */
 @Stable
-internal class PinOrder(private val navigation: NavigationState) {
-    private val dragged = mutableStateMapOf<PinKind, List<NavigationPin>>()
+internal class PinOrder(navigation: NavigationState) {
+    private var navigation by mutableStateOf(navigation)
+    private val dragged = mutableStateMapOf<PinKind, List<String>>()
 
-    fun pins(kind: PinKind): List<NavigationPin> = dragged[kind] ?: navigation.pins(kind)
+    /** Only other pins or another order of them end a move, not a name or picture that loads. */
+    fun follow(next: NavigationState) {
+        for (kind in PinKind.entries) if (next.pins(kind).map(NavigationPin::id) != navigation.pins(kind).map(NavigationPin::id)) dragged -= kind
+        navigation = next
+    }
+
+    fun pins(kind: PinKind): List<NavigationPin> {
+        val pins = navigation.pins(kind)
+        val order = dragged[kind] ?: return pins
+        return pins.sortedBy { order.indexOf(it.id) }
+    }
 
     fun keyOf(kind: PinKind, pin: NavigationPin) = "${kind.id}:${pin.id}"
 
@@ -29,7 +43,7 @@ internal class PinOrder(private val navigation: NavigationState) {
         val target = order.indexOfFirst { keyOf(kind, it) == to }
         if (source == -1 || target == -1) return
         order.add(target, order.removeAt(source))
-        dragged[kind] = order
+        dragged[kind] = order.map(NavigationPin::id)
     }
 
     /** Saves where the pin was let go. */
@@ -53,5 +67,6 @@ internal class PinOrder(private val navigation: NavigationState) {
     }
 }
 
+/** The same one for as long as the pins show, as their handles keep the callbacks that they began with. */
 @Composable
-internal fun rememberPinOrder(navigation: NavigationState) = remember(navigation) { PinOrder(navigation) }
+internal fun rememberPinOrder(navigation: NavigationState): PinOrder = remember { PinOrder(navigation) }.also { it.follow(navigation) }

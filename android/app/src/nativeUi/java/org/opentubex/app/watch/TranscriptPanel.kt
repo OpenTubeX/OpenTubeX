@@ -22,8 +22,10 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -31,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -74,6 +78,9 @@ private data class TranscriptPart(val offset: Int = 0, val count: Int = 0, val i
 @Stable
 private class TranscriptLines(private val sessionId: String, val query: String) {
     var count by mutableIntStateOf(-1)
+    /** A line of the part that could not be read. */
+    var failedAt by mutableStateOf<Int?>(null)
+        private set
     private val parts = mutableStateMapOf<Int, List<TranscriptLine>>()
 
     operator fun get(index: Int): TranscriptLine? = parts[index / PAGE]?.getOrNull(index % PAGE)
@@ -83,6 +90,7 @@ private class TranscriptLines(private val sessionId: String, val query: String) 
     suspend fun load(index: Int) {
         val page = index / PAGE
         if (page in parts) return
+        failedAt = null
         val part = try {
             Core.call<JsonObject, TranscriptPart>("transcript.segments", buildJsonObject {
                 put("sessionId", sessionId)
@@ -90,7 +98,9 @@ private class TranscriptLines(private val sessionId: String, val query: String) 
                 put("limit", PAGE)
                 put("query", query)
             })
-        } catch (closed: CoreException) {
+        } catch (error: CoreException) {
+            // A page that closed or opens again with the core has other lines.
+            if (!error.isRestart && !error.isPageClosed) failedAt = index
             return
         }
         parts[page] = part.items
@@ -154,16 +164,23 @@ private fun BoxScope.Lines(ui: WatchUi, state: TranscriptState, query: String, p
     // Another language or video has other lines.
     val lines = remember(session, searched, state.language, state.segmentCount, ui.video?.videoId) { TranscriptLines(session, searched) }
     LaunchedEffect(lines) { lines.load(maxOf(0, if (searched.isEmpty()) state.activeIndex else 0)) }
+    val scope = rememberCoroutineScope()
+    val failedAt = lines.failedAt
+    val retry = @Composable { FtButton(t("User Playlists.SinglePlaylistView.Retry"), { if (failedAt != null) scope.launch { lines.load(failedAt) } }, icon = "arrows-rotate") }
+    if (failedAt != null && lines.count < 0) return FtStatusMessage(t("Video.Transcript.Load Error"), Modifier.padding(16.dp), icon = "file-lines", compact = true, actions = retry)
     if (lines.count == 0) return FtStatusMessage(t("Video.Transcript.No Results"), Modifier.padding(16.dp), icon = "magnifying-glass", compact = true)
     if (lines.count < 0) return FtLoader()
     val list = rememberLazyListState()
+    // Not from the lines themselves, as each one on screen would load the part that they share.
+    LaunchedEffect(lines, list) { snapshotFlow { list.layoutInfo.visibleItemsInfo.find { !lines.has(it.index) }?.index }.filterNotNull().collect { lines.load(it) } }
     val follow = rememberPlaybackFollow(list, state.activeIndex, isEnabled = searched.isEmpty())
     val isNarrow = Otx.window.width <= 600.dp
     val fill = if (place == PanelPlace.Card) Modifier.fillMaxWidth() else Modifier.fillMaxSize()
     val isDock = place == PanelPlace.Dock
     LazyColumn((if (isDock) fill else fill.padding(top = 16.dp)).ftScrollbar(list) { if (it) follow.leave() }, list, contentPadding = if (isDock) PaddingValues(8.dp) else PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         items(lines.count, key = { it }) { index ->
-            if (!lines.has(index)) LaunchedEffect(lines, index) { lines.load(index) }
+            // The lines that are here stay, and the list keeps its place.
+            if (index == failedAt) return@items Box(Modifier.segment(index == 0, index == lines.count - 1), Alignment.Center) { retry() }
             val line = lines[index]
             val isCurrent = line != null && line.index == state.activeIndex
             Row(

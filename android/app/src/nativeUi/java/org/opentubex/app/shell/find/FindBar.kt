@@ -9,9 +9,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
@@ -143,7 +145,7 @@ private fun BoxScope.FindBar(top: Dp) {
     val showsFocus = isFocused && usesKeys()
     val label = t("Find in page")
     val place = if (isNarrow) Modifier.align(Alignment.TopCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 8.dp, top = 12.dp, end = 8.dp).fillMaxWidth()
-    else Modifier.align(Alignment.TopEnd).padding(top = top + 10.dp, end = 18.dp).width(minOf(440.dp, layout.width - 36.dp))
+    else Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(top = top + 10.dp, end = 18.dp).width(minOf(440.dp, layout.width - 36.dp))
     val matches = FindInPage.matches
     val status = when {
         FindInPage.query.isBlank() -> ""

@@ -137,7 +137,7 @@ internal fun SponsorBlockPanel(ui: WatchUi, place: PanelPlace, onClose: () -> Un
     Column(modifier) {
         PanelHeader(
             t("Settings.SponsorBlock Settings.SponsorBlock Settings"), "shield-halved", place, onClose, iconTint = Color(0xFFFF3636),
-            actions = listOf(PanelAction("arrows-rotate", t("$PATH.RefreshInfo"), isBusy = isLoading, isEnabled = !isOffline && !isLoading && info?.pending == null) { ui.run("sponsorblock.refresh") }),
+            actions = listOf(PanelAction("arrows-rotate", t("$PATH.RefreshInfo"), isBusy = isLoading, isEnabled = !isOffline && !isLoading && info.pending == null) { ui.run("sponsorblock.refresh") }),
         )
         if (info == null) return@Column Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { FtLoader() }
         // The core only loads them for the panels that it opens itself, and not for one beside a fullscreen video.

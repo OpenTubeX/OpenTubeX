@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -120,14 +119,13 @@ internal fun Splash(isReady: Boolean, isBlank: Boolean, onGone: () -> Unit, modi
 /** A wave that travels along a line for as long as the app loads, see src/renderer/startup/splash.css. */
 @Composable
 private fun WavyProgress(color: Color, track: Color, modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "progress")
-    val position by transition.animateFloat(-0.27f, 0.855f, infiniteRepeatable(tween(1800, easing = CubicBezierEasing(0.4f, 0f, 0.6f, 1f)), RepeatMode.Restart), label = "position")
-    val phase by transition.animateFloat(0f, 1f, infiniteRepeatable(tween(500, easing = LinearEasing), RepeatMode.Restart), label = "phase")
-    val rests = Otx.reducedMotion
+    val transition = if (Otx.reducedMotion) null else rememberInfiniteTransition(label = "progress")
+    val position = transition?.animateFloat(-0.27f, 0.855f, infiniteRepeatable(tween(1800, easing = CubicBezierEasing(0.4f, 0f, 0.6f, 1f)), RepeatMode.Restart), label = "position")
+    val phase = transition?.animateFloat(0f, 1f, infiniteRepeatable(tween(500, easing = LinearEasing), RepeatMode.Restart), label = "phase")
     Canvas(modifier.size(160.dp, 12.dp)) {
         val stroke = 4.dp.toPx()
         val middle = size.height / 2
-        val start = (if (rests) 0.27f else position) * size.width
+        val start = (position?.value ?: 0.27f) * size.width
         val end = start + 0.45f * size.width
         clipRect(start, 0f, end, size.height, ClipOp.Difference) {
             drawLine(track, Offset(stroke / 2, middle), Offset(size.width - stroke / 2, middle), stroke, StrokeCap.Round)
@@ -136,10 +134,11 @@ private fun WavyProgress(color: Color, track: Color, modifier: Modifier = Modifi
         val (left, right) = maxOf(start + stroke, 0f) to minOf(end - stroke, size.width)
         if (right <= left) return@Canvas
         val length = 24.dp.toPx()
+        val travel = phase?.value ?: 0f
         val wave = Path()
         var x = left
         while (true) {
-            val y = middle + sin(((x - start) / length - phase) * 2 * PI).toFloat() * 3.dp.toPx()
+            val y = middle + sin(((x - start) / length - travel) * 2 * PI).toFloat() * 3.dp.toPx()
             if (x == left) wave.moveTo(x, y) else wave.lineTo(x, y)
             if (x == right) break
             x = minOf(x + 2f, right)

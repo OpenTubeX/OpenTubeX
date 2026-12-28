@@ -94,6 +94,9 @@ object TabStore {
 
     private val loadedTabs get() = (session?.tabs.orEmpty() + hidden?.session?.tabs.orEmpty()).filterNot(Tab::isUnloaded)
 
+    /** The tabs that come back once tabs are turned on again. */
+    val hiddenTabIds: List<String> get() = hidden?.session?.tabs.orEmpty().map(Tab::id)
+
     /** The keys of all pages that can show again. */
     val liveKeys: Set<String> get() = loadedTabs.flatMapTo(HashSet()) { tab -> tab.history.map(HistoryEntry::key) }
 
@@ -166,7 +169,9 @@ object TabStore {
     /** Keeps the pages that opened while the core started, such as from a link, next to the tabs that replace the ones on screen. */
     private fun keepUsed(shown: TabSession, started: TabSession) {
         for (tab in shown.tabs) {
-            if (started.tab(tab.id)?.entry?.key == tab.entry.key) continue
+            val before = started.tab(tab.id)?.entry
+            // A page that replaces its own route, such as for a filter, keeps its key.
+            if (before != null && before.key == tab.entry.key && before.route == tab.entry.route) continue
             val isActive = tab.id == shown.activeTabId
             change { current ->
                 when {
@@ -192,7 +197,9 @@ object TabStore {
         syncSessionId = saved?.syncSessionId ?: syncSessionId
         val rememberHistory = Settings.get("rememberTabNavigationHistory", false)
         var next = restoreSession(kept?.session, landingPage, rememberHistory)
-        next = next.copy(tabs = next.tabs.map { tab -> tab.copy(history = tab.history.map { it.copy(route = resolve(it.route)) }) })
+        next = next.copy(tabs = next.tabs.map { tab ->
+            tab.copy(history = tab.history.mapIndexed { index, entry -> if (index == tab.historyIndex) entry else entry.copy(route = resolve(entry.route)) })
+        })
         if (behavior == "loadLandingPage") next = next.showingLandingPage()
         if (!tabsEnabled) next = hide(next)
         for (tab in next.tabs) {
@@ -236,6 +243,12 @@ object TabStore {
         return route
     }
 
+    /** Until its tab loads, a page that this device does not have stays, as sync would take it from the devices that do. */
+    private fun TabSession.withAvailablePages() = copy(tabs = tabs.map { tab ->
+        val route = if (tab.isUnloaded) tab.entry.route else resolve(tab.entry.route)
+        if (route == tab.entry.route) tab else tab.replacing(route)
+    })
+
     /**
      * Only the shown tab builds its page. The others do so once they show, so
      * they count as loaded, instead of waiting for a page that does not come.
@@ -248,7 +261,7 @@ object TabStore {
     }
 
     private fun commit(changed: TabSession, notify: Boolean = true) {
-        val next = changed.withoutWaitingTabs()
+        val next = changed.withAvailablePages().withoutWaitingTabs()
         // An unloaded tab loads like any other once it shows.
         val before = session.loadedPages()
         val pages = next.loadedPages()
@@ -564,7 +577,8 @@ object TabStore {
             // What changes while the file is written waits for the next round.
             while (hasUnsaved) {
                 delay(SAVE_DELAY_MS)
-                save()
+                // The next change, or hiding the app, tries again.
+                if (!save()) break
             }
         }
     }
@@ -576,16 +590,20 @@ object TabStore {
         scope.launch { save() }
     }
 
-    private suspend fun save() {
-        hasUnsaved = false
-        val target = file ?: return
-        val saved = savedTabs() ?: return
-        if (saved == writtenTabs) return
-        writtenTabs = saved
-        withContext(NonCancellable + Dispatchers.IO) {
-            writing.withLock {
-                runCatching { target.write(saved) }.onFailure { Log.e(TAG, "Failed to save the tabs", it) }
-            }
+    /** @return false when the tabs could not be written */
+    private suspend fun save(): Boolean = withContext(NonCancellable) {
+        writing.withLock {
+            // Read only once an earlier write has ended, so that older tabs never replace newer ones.
+            hasUnsaved = false
+            val target = file ?: return@withLock true
+            val saved = savedTabs()?.takeIf { it != writtenTabs } ?: return@withLock true
+            withContext(Dispatchers.IO) { runCatching { target.write(saved) } }
+                .onSuccess { writtenTabs = saved }
+                .onFailure {
+                    hasUnsaved = true
+                    Log.e(TAG, "Failed to save the tabs", it)
+                }
+                .isSuccess
         }
     }
 }

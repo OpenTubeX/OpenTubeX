@@ -11,6 +11,7 @@ internal object PageStates {
 
     fun get(tabId: String, entry: HistoryEntry): PageState {
         val page = pages.getOrPut(entry.key) { PageState(tabId, entry.key, org.opentubex.app.shell.Route(entry.route)) }
+        page.tabId = tabId
         if (page.route.fullPath != entry.route) page.route = org.opentubex.app.shell.Route(entry.route)
         return page
     }

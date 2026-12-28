@@ -20,16 +20,19 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.opentubex.app.core.Settings
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.shell.Route
 import org.opentubex.app.shell.pages.LocalPageScroll
 import org.opentubex.app.shell.tabs.HistoryEntry
 import org.opentubex.app.shell.tabs.Tab
+import org.opentubex.app.shell.tabs.TabStore
 
 private const val MAX_PREVIEWS = 24
 private const val PREVIEW_WIDTH = 640
@@ -43,20 +46,27 @@ internal object TabPreviews {
     private val scope: CoroutineScope = MainScope()
     private val images = mutableStateMapOf<String, Preview>()
     private var folder: File? = null
+    private var loading: Job? = null
 
     fun start(context: Context) {
         folder = File(context.noBackupFilesDir, "native-ui-previews")
+        scope.launch { Settings.flow("showTabPreviews", true).collect { enabled -> if (!enabled) clear() } }
     }
 
     /** The picture of a tab, unless it has moved on to another page. */
     fun get(tab: Tab): ImageBitmap? = images[tab.id]?.takeIf { it.route == tab.entry.route }?.image
 
-    /** Reads the saved pictures of the open tabs, when the organizer first opens. */
+    /** Reads the latest saved pictures of the open tabs, when the organizer first opens. */
     fun load(tabs: List<Tab>) {
         val target = folder ?: return
-        scope.launch {
-            for (tab in tabs) {
-                if (tab.id in images || tab.isIncognito) continue
+        loading?.cancel()
+        loading = scope.launch {
+            val latest = withContext(Dispatchers.IO) {
+                tabs.filterNot(Tab::isIncognito).map { it to File(target, "${fileName(it.id)}.webp").lastModified() }.sortedByDescending { it.second }
+            }
+            for ((tab) in latest) {
+                if (images.size >= MAX_PREVIEWS) break
+                if (tab.id in images) continue
                 val image = withContext(Dispatchers.IO) {
                     runCatching {
                         val route = File(target, "${fileName(tab.id)}.txt").takeIf(File::exists)?.readText()
@@ -85,18 +95,20 @@ internal object TabPreviews {
         }
     }
 
-    /** Forgets the pictures of closed tabs. */
+    /** Forgets the pictures of closed tabs. Those that turning tabs off hid keep theirs. */
     fun retain(tabIds: Set<String>) {
-        images.keys.retainAll(tabIds)
+        val kept = tabIds + TabStore.hiddenTabIds
+        images.keys.retainAll(kept)
         val target = folder ?: return
-        val names = tabIds.mapTo(HashSet(), ::fileName)
+        val names = kept.mapTo(HashSet(), ::fileName)
         scope.launch(Dispatchers.IO) {
             target.listFiles()?.filter { it.nameWithoutExtension !in names }?.forEach(File::delete)
         }
     }
 
-    /** For the button that clears cached images, in the storage settings. */
+    /** For the button that clears cached images, in the storage settings, and once the user turns the pictures off. */
     fun clear() {
+        loading?.cancel()
         images.clear()
         scope.launch(Dispatchers.IO) { folder?.deleteRecursively() }
     }

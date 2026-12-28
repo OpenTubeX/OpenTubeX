@@ -23,10 +23,14 @@ import org.opentubex.app.shell.tabs.TabStore
  * kept to return to, so that hidden pages do no work.
  */
 @Stable
-class PageState internal constructor(val tabId: String, val key: String, route: Route) : ViewModelStoreOwner, LifecycleOwner {
+class PageState internal constructor(tabId: String, val key: String, route: Route) : ViewModelStoreOwner, LifecycleOwner {
     override val viewModelStore = ViewModelStore()
     private val registry = LifecycleRegistry(this)
     override val lifecycle: Lifecycle get() = registry
+
+    /** Changes when its tab does, such as one that closes and reopens before the page has gone. */
+    var tabId: String by mutableStateOf(tabId)
+        internal set
 
     /** Changes when the page replaces its own route, such as for another tab or filter of it. */
     var route: Route by mutableStateOf(route)

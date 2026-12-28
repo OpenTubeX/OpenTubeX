@@ -104,8 +104,8 @@ internal object SearchState {
     fun text(tabId: String): TextFieldValue = texts[tabId] ?: TextFieldValue()
 
     fun setText(tabId: String, value: TextFieldValue) {
-        // Moving the cursor in it changes nothing.
-        if (value.text == chosen?.text) return
+        // The field shows a chosen row with the cursor at its end. Moving it goes on from that text.
+        if (value.text == chosen?.text && value.selection == TextRange(value.text.length)) return
         choice.clear()
         if (value.text != text(tabId).text) isEdited = true
         texts[tabId] = value

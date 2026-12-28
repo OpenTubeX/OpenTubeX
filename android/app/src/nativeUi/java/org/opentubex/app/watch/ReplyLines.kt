@@ -134,8 +134,7 @@ internal fun BoxScope.ParentLine(comments: CommentsUi, layout: ThreadLayout, row
 
 /** Shows or hides the replies to a comment. Hiding a long thread from below brings back what it answers. */
 internal fun CommentsUi.fold(commentId: String) {
-    val isOpen = indexOf(commentId)?.let { this[it] }?.line?.expanded == true
-    if (isOpen) folded = commentId
+    if (find(commentId)?.line?.expanded == true) folded = commentId
     run("toggleReplies", commentId)
 }
 

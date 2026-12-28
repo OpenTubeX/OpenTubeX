@@ -172,7 +172,7 @@ private fun OrganizerHeader(session: TabSession, found: List<Tab>, hasDevices: B
     val isNested = view == OrganizerView.History || view == OrganizerView.Closed
     val showsViews = hasDevices && !Organizer.isSelecting && !isNested
     val (title, subtitle) = when {
-        Organizer.isSelecting -> t("Profile.{number} selected", "number" to Organizer.selection.size) to tCount("Tab Organizer.Open Tab Count", session.tabs.size.toLong())
+        Organizer.isSelecting -> t("Profile.{number} selected", "number" to session.tabs.count { it.id in Organizer.selection }) to tCount("Tab Organizer.Open Tab Count", session.tabs.size.toLong())
         view == OrganizerView.History -> t("Tab Organizer.Tab History") to session.active.shownTitle()
         view == OrganizerView.Closed -> t("Tab Organizer.Recently Closed") to null
         else -> t("Tab Organizer.Title") to tCount("Tab Organizer.Open Tab Count", session.tabs.size.toLong())
@@ -202,7 +202,7 @@ private fun OrganizerHeader(session: TabSession, found: List<Tab>, hasDevices: B
             if (subtitle != null) Text(subtitle, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = ShellType.supporting, color = Otx.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (Organizer.isSelecting) {
-            ShellIconButton("check-double", t("Tab Organizer.Select All"), { found.forEach { Organizer.select(it.id) } }, enabled = Organizer.selection.size < found.size, iconSize = HEADER_ICON)
+            ShellIconButton("check-double", t("Tab Organizer.Select All"), { found.forEach { Organizer.select(it.id) } }, enabled = found.any { it.id !in Organizer.selection }, iconSize = HEADER_ICON)
         } else if (!isNested) {
             Row(if (showsViews) Modifier.weight(1f) else Modifier, Arrangement.spacedBy(4.dp, Alignment.End)) {
                 NewTabButton()

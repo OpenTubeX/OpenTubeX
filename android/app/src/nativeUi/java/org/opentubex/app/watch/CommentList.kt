@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -250,9 +251,12 @@ internal fun ShowHighlighted(comments: CommentsUi, scroll: LazyListState, after:
 private fun ShowFolded(comments: CommentsUi, scroll: LazyListState, after: Int) {
     val folded = comments.folded ?: return
     LaunchedEffect(folded) {
-        val index = comments.indexOf(folded)
-        val isHidden = index != null && withTimeoutOrNull(2000) { snapshotFlow { comments[index]?.line?.expanded }.first { it == false } } != null
-        if (index != null && isHidden) comments.placeOf(index, scroll, after).let { place ->
+        val index = comments.indexOf(folded.substringBefore('.'))
+        val isHidden = index != null && withTimeoutOrNull(2000) { snapshotFlow { comments.find(folded)?.line?.expanded }.first { it == false } } != null
+        if (index != null && isHidden) {
+            // The list still counts the replies until it is laid out without them.
+            withFrameNanos {}
+            val place = comments.placeOf(index, scroll, after) + comments[index]?.replyRows.orEmpty().indexOfFirst { it.id == folded } + 1
             val first = scroll.layoutInfo.visibleItemsInfo.firstOrNull()
             if (first == null || place < first.index || place == first.index && first.offset < 0 || scroll.layoutInfo.visibleItemsInfo.none { it.index == place }) scroll.scrollToItem(place)
         }

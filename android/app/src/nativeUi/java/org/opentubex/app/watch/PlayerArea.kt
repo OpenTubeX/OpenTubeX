@@ -300,16 +300,16 @@ internal fun PaidTrailerNotice(message: String, modifier: Modifier = Modifier) =
 private fun NoticeBar(icon: String, title: String, detail: String?, modifier: Modifier, action: @Composable () -> Unit = {}) {
     val isNarrow = Otx.window.width <= 600.dp
     val frame = modifier.clip(Otx.shapes.small).background(Color.Black.copy(alpha = 0.8f)).heightIn(min = 60.dp)
-    val text = @Composable {
-        Column {
+    val text = @Composable { place: Modifier ->
+        Column(place) {
             Text(title, color = Color.White, style = Otx.type.body)
             if (detail != null) Text(detail, color = Color.White, overflow = TextOverflow.Ellipsis, style = Otx.type.supporting.copy(fontWeight = FontWeight.Bold))
         }
     }
-    if (isNarrow) Column(frame.fillMaxWidth().padding(12.dp), Arrangement.spacedBy(10.dp)) { text(); action() }
+    if (isNarrow) Column(frame.fillMaxWidth().padding(12.dp), Arrangement.spacedBy(10.dp)) { text(Modifier); action() }
     else Row(frame.padding(horizontal = 16.dp, vertical = 8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
         FtIcon(icon, null, Modifier.size(25.dp), Color.White)
-        text()
+        text(Modifier.weight(1f, fill = false))
         action()
     }
 }

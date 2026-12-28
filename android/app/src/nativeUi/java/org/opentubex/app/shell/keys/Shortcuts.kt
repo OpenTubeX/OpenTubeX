@@ -66,7 +66,8 @@ internal object Shortcuts {
         if (LinkHints.isShown) return LinkHints.handle(event)
         if (event.action != KeyEvent.ACTION_DOWN) return VimKeys.release(event)
         val press = KeyPress.of(event) ?: return false
-        if (Tutorial.isOpen) return false
+        // The error covers the tabs, which must not change unseen.
+        if (Tutorial.isOpen || Core.state.value is Core.State.Failed) return false
         return runShortcut(press, event.repeatCount > 0) || VimKeys.handle(press, event)
     }
 

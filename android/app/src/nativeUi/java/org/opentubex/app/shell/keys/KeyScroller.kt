@@ -66,6 +66,17 @@ internal object KeyScroller {
         }
     }
 
+    /** Returns once the page rests at one of its ends. Canceling this ends the jump too. */
+    suspend fun reachEdge(isEnd: Boolean) {
+        toEdge(isEnd)
+        val jump = job
+        try {
+            finish()
+        } finally {
+            jump?.cancel()
+        }
+    }
+
     fun stop() {
         job?.cancel()
         job = null

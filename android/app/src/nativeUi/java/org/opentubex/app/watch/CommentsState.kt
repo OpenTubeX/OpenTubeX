@@ -189,7 +189,7 @@ class CommentsUi(val sessionId: String) : ViewModel() {
     internal val drafts = mutableStateMapOf<String, Draft>()
     /** The comment whose line a mouse or key is on. Only drawing reads it. */
     internal var activeLine by mutableStateOf<String?>(null)
-    /** The thread whose replies the user just hid from below them. */
+    /** The comment or reply whose replies the user just hid from below them. */
     internal var folded by mutableStateOf<String?>(null)
     /** The user just opened the search, which only then takes the focus with its keyboard. */
     internal var opensSearch = false
@@ -197,6 +197,12 @@ class CommentsUi(val sessionId: String) : ViewModel() {
     internal operator fun get(index: Int): Comment? = pages[index / PAGE]?.getOrNull(index % PAGE)
 
     internal fun indexOf(threadId: String): Int? = (0 until (state?.count ?: 0)).firstOrNull { this[it]?.id == threadId }
+
+    /** A comment or reply that is here. The ID of a reply starts with that of its thread. */
+    internal fun find(commentId: String): Comment? {
+        val thread = indexOf(commentId.substringBefore('.'))?.let { this[it] }
+        return if (thread?.id == commentId) thread else thread?.replyRows?.find { it.id == commentId }?.comment
+    }
 
     internal fun accept(page: Int, items: List<Comment>) {
         // Threads that did not change stay the same objects, so that they need no new composition.

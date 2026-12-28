@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -73,16 +74,24 @@ internal fun TabGrid(session: TabSession, found: List<Tab>, details: Map<String,
     val grid = rememberLazyGridState()
     val query = Organizer.query
     // Cards change places while one is dragged, and the tabs follow at its end.
-    var order by remember(session.tabs) { mutableStateOf<List<Tab>?>(null) }
-    val shown = order ?: found
+    // Not anew for a title that loads, which would put the card back.
+    var order by remember(session.tabs.map { it.id to it.isPinned }) { mutableStateOf<List<String>?>(null) }
+    val shown = order?.mapNotNull(session::tab) ?: found
     val reorder = rememberReorderableLazyGridState(grid) { from, to ->
-        val current = (order ?: session.tabs).toMutableList()
+        val current = (order?.mapNotNull(session::tab) ?: session.tabs).toMutableList()
         val source = current.indexOfFirst { it.id == from.key }
         val target = current.indexOfFirst { it.id == to.key }
         // Pinned tabs stay before the others.
         if (source == -1 || target == -1 || current[source].isPinned != current[target].isPinned) return@rememberReorderableLazyGridState
         current.add(target, current.removeAt(source))
-        order = current
+        order = current.map(Tab::id)
+    }
+    // The handles keep the callbacks that they began with, from before the tabs changed.
+    val release by rememberUpdatedState { id: String ->
+        val index = order?.indexOf(id)
+        val moves = index != null && TabStore.move(id, index)
+        if (!moves) order = null
+        moves
     }
     LaunchedEffect(Unit) {
         // The shown tab's card is in view when the organizer opens, as the page shrinks into it.
@@ -121,11 +130,7 @@ internal fun TabGrid(session: TabSession, found: List<Tab>, details: Map<String,
                                 view.lightHaptic()
                                 onStart()
                             },
-                            onDragStopped = {
-                                val moved = order ?: return@longPressDraggableHandle
-                                val index = moved.indexOfFirst { it.id == tab.id }
-                                if (TabStore.move(tab.id, index)) view.lightHaptic() else order = null
-                            },
+                            onDragStopped = { if (release(tab.id)) view.lightHaptic() },
                         )
                     },
                 )

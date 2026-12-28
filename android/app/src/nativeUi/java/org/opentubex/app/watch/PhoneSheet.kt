@@ -88,6 +88,8 @@ internal class PhoneSheetState(private val scope: CoroutineScope) {
     var expandedTop by mutableFloatStateOf(0f)
     private var start = RESTING
     private var motion: Job? = null
+    /** Whether it goes away, so that the next panel has to open it again. */
+    val isClosing get() = start == HIDDEN
 
     /** Whether the sheet has two places to rest. In low windows it always covers the player. */
     val canExpand get() = restingTop - expandedTop > 1f
@@ -176,7 +178,7 @@ internal fun BoxScope.PhoneSheet(
             val isOpen = shown != null && state.position > 0f
             if (!isOpen) opener = FocusReturn.now()
             shown = panel
-            if (!isOpen || state.position < RESTING) state.open()
+            if (!isOpen || state.isClosing || state.position < RESTING) state.open()
         } else if (shown != null) {
             state.hide()
             shown = null

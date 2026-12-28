@@ -83,7 +83,7 @@ enum class WatchPanel(val id: String, val dock: String? = id) {
  * keeps the last values, so that going back shows them at once.
  */
 @Stable
-class WatchUi(val tabId: String) : ViewModel() {
+class WatchUi(internal var tabId: String) : ViewModel() {
     var sessionId: String? by mutableStateOf(null)
         internal set
     var video: Video? by mutableStateOf(null)

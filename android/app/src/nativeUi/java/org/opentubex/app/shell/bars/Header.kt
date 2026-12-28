@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,6 +48,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.opentubex.app.BuildConfig
 import org.opentubex.app.core.Core
@@ -120,21 +122,23 @@ internal class HeaderShortcuts(status: ShellStatus) {
 @Composable
 internal fun Header(tab: Tab, status: ShellStatus, modifier: Modifier = Modifier, drag: Modifier = Modifier) {
     val layout = LocalShellLayout.current
+    val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+    val insets = sides.asPaddingValues()
+    val width = layout.width - insets.calculateLeftPadding(LayoutDirection.Ltr) - insets.calculateRightPadding(LayoutDirection.Ltr)
     val side = tabletSide(status)
     // Tablets fall back to the phone's header when its sides leave no room for the field.
-    val isCompact = !layout.isTablet || layout.width <= 680.dp || layout.width < 240.dp + side * 2
+    val isCompact = !layout.isTablet || width <= 680.dp || width < 240.dp + side * 2
     val press = PressColors(Otx.colors.token("header-button-pressed-color", Otx.colors.active), Otx.colors.token("header-button-pressed-text-color", Otx.colors.onActive))
-    Box(modifier.fillMaxWidth().height(HEADER_HEIGHT).barBackground(Otx.colors.card).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).then(drag), contentAlignment = Alignment.CenterStart) {
+    Box(modifier.fillMaxWidth().height(HEADER_HEIGHT).barBackground(Otx.colors.card).windowInsetsPadding(sides).then(drag), contentAlignment = Alignment.CenterStart) {
         if (isCompact && SearchState.isOpen) SearchBar(tab, Modifier.padding(horizontal = 16.dp), onClose = SearchState::close)
         else CompositionLocalProvider(LocalPressColors provides press) {
-            if (isCompact) PhoneHeader(tab, status) else TabletHeader(tab, status, side)
+            if (isCompact) PhoneHeader(tab, status, width) else TabletHeader(tab, status, width, side)
         }
     }
 }
 
 @Composable
-private fun PhoneHeader(tab: Tab, status: ShellStatus) {
-    val width = LocalShellLayout.current.width
+private fun PhoneHeader(tab: Tab, status: ShellStatus, width: Dp) {
     val padding = if (width < 350.dp) 8.dp else 12.dp
     val gap = if (width < 350.dp) 0.dp else 4.dp
     val historyButtons by rememberSetting("phoneHistoryButtons", "none")
@@ -181,15 +185,14 @@ private fun tabletSide(status: ShellStatus): Dp {
 }
 
 @Composable
-private fun TabletHeader(tab: Tab, status: ShellStatus, side: Dp) {
-    val layout = LocalShellLayout.current
+private fun TabletHeader(tab: Tab, status: ShellStatus, width: Dp, side: Dp) {
     val hidesSearch by rememberSetting("hideSearchBar", false)
     val hidesLogo by rememberSetting("hideHeaderLogo", false)
     val shortcuts = HeaderShortcuts(status)
     val showsBell = showsBell()
     val showsIndicator = showsSyncIndicator(status, shortcuts)
-    val showsName = layout.width >= SEARCH_WIDTH + (side + 105.dp) * 2
-    val field = minOf(SEARCH_WIDTH, layout.width - (side + if (showsName) 105.dp else 0.dp) * 2)
+    val showsName = width >= SEARCH_WIDTH + (side + 105.dp) * 2
+    val field = minOf(SEARCH_WIDTH, width - (side + if (showsName) 105.dp else 0.dp) * 2)
     CompositionLocalProvider(LocalButtonSize provides 40.dp) { Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
             val isExpanded = NavigationRailState.isExpanded

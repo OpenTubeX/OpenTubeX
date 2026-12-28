@@ -15,6 +15,7 @@ class TextMatchesTest {
     fun marksTheLettersOfTheOriginalText() {
         assertEquals(listOf(4..4), findMatches("The æon", "ae"))
         assertEquals(listOf(0..1, 2..3), findMatches("aaaa", "aa"))
+        assertEquals(listOf(0..0, 4..4), findMatches("ß X s", "s"))
         assertEquals(emptyList<IntRange>(), findMatches("text", "  "))
     }
 }

@@ -79,6 +79,7 @@ import org.opentubex.app.design.FtButton
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.OutlinedFrame
 import org.opentubex.app.design.SuggestionChoice
+import org.opentubex.app.design.isAtEnd
 import org.opentubex.app.design.leavesWithArrowKeys
 import org.opentubex.app.design.lineWidth
 import org.opentubex.app.design.userText
@@ -195,7 +196,8 @@ internal fun Composer(comments: CommentsUi, account: CommentAccount, target: Com
     LaunchedEffect(target.key) {
         if (target is ComposerTarget.Edit) comments.ask<Draft>("setEditing") { put("commentId", target.commentId) }?.let {
             saved = it.text
-            if (draft.text.isNotEmpty()) return@let
+            // Also when the user has emptied it
+            if (target.key in comments.drafts) return@let
             keep(it)
             field = TextFieldValue(it.text, TextRange(it.text.length))
         }
@@ -211,6 +213,7 @@ internal fun Composer(comments: CommentsUi, account: CommentAccount, target: Com
     fun mention(person: MentionCandidate) {
         val (at) = typed ?: return
         val text = field.text.replaceRange(at, field.selection.start, "${person.handle} ")
+        if (text.length > MAX_LENGTH) return
         field = TextFieldValue(text, TextRange(at + person.handle.length + 1))
         keep(Draft(text, (draft.mentions + Mention(person.handle, person.channelId)).distinct()))
     }
@@ -279,7 +282,7 @@ internal fun Composer(comments: CommentsUi, account: CommentAccount, target: Com
                             if (changed.text.getOrNull(closedAt) != '@') closedAt = -1
                             if (changed.text != draft.text) keep(Draft(changed.text, mentionRanges(changed.text, draft.mentions).let { ranges -> draft.mentions.filter { mention -> ranges.any { it.mention == mention } } }))
                         },
-                        Modifier.fillMaxWidth().heightIn(max = 180.dp).focusRequester(focus).onFocusChanged { isFocused = it.isFocused }.leavesWithArrowKeys(isTv = false).onPreviewKeyEvent(::onKey).semantics { contentDescription = label },
+                        Modifier.fillMaxWidth().heightIn(max = 180.dp).focusRequester(focus).onFocusChanged { isFocused = it.isFocused }.leavesWithArrowKeys { field.isAtEnd(it) }.onPreviewKeyEvent(::onKey).semantics { contentDescription = label },
                         enabled = !account.posting,
                         textStyle = Otx.type.field.copy(color = Otx.colors.text).userText(),
                         keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),

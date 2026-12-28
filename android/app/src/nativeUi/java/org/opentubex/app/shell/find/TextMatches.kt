@@ -32,7 +32,10 @@ internal fun findMatches(text: String, query: String): List<IntRange> {
     while (true) {
         val start = folded.letters.indexOf(wanted, from)
         if (start == -1) return matches
-        matches += folded.origins[start]..folded.origins[start + wanted.length - 1]
+        val end = folded.origins[start + wanted.length - 1]
+        matches += folded.origins[start]..end
         from = start + wanted.length
+        // Another letter of the same ß would be found at the same place again.
+        while (folded.origins.getOrNull(from) == end) from++
     }
 }

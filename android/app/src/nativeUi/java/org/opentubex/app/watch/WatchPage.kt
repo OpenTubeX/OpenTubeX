@@ -102,6 +102,7 @@ private val THEATER_FROM = 1071.dp
 fun WatchPage(page: PageState) {
     val videoId = page.route.segments.getOrNull(1).orEmpty()
     val ui = viewModel(key = "watch") { WatchUi(page.tabId).also { ui -> WatchSessions.handle(page.tabId)?.let { ui.resume(it, videoId) } } }
+    ui.tabId = page.tabId
     ui.items = rememberItemActions(page.navigator)
     var handle by remember { mutableStateOf(WatchSessions.handle(page.tabId)) }
 

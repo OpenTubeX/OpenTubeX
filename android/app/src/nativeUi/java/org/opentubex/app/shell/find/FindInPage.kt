@@ -145,9 +145,10 @@ internal object FindInPage {
             val next = current + direction
             if (next in matches.indices) current = next
             else if (!findBeyond(direction)) {
+                // It looked far enough for one press. The next one goes on from here.
+                if (ShownControls.mainScroller()?.let { KeyScroller.canScroll(it, direction) } == true) return@launch
                 // Around the end of the page.
-                KeyScroller.toEdge(isEnd = direction < 0)
-                ShownControls.mainScroller()?.let { KeyScroller.by(it, if (direction < 0) 1f else -1f) }
+                KeyScroller.reachEdge(isEnd = direction < 0)
                 search()
                 current = if (direction > 0) 0 else (matches.size - 1).coerceAtLeast(0)
             }
@@ -155,7 +156,7 @@ internal object FindInPage {
         }
     }
 
-    /** Scrolls on until another match loads. Returns false at the end of the page. */
+    /** Scrolls on until another match loads. Returns false at the end of the page, or after [MAX_STEPS]. */
     private suspend fun findBeyond(direction: Int): Boolean {
         val scroller = ShownControls.mainScroller() ?: return false
         val last = matches.getOrNull(current)

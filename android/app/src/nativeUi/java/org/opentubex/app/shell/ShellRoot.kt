@@ -157,7 +157,9 @@ internal fun ShellRoot(onRetry: () -> Unit) {
     val isSystemDark = isSystemInDarkTheme()
     LaunchedEffect(isDark, isSystemDark) { Core.launch("shell.appearance", AppearanceInput(isDark, isSystemDark)) }
 
-    CompositionLocalProvider(LocalShellLayout provides layout, LocalOverlays provides ShellOverlays, LocalContentColor provides Otx.colors.text) {
+    // The storage error covers everything, and Back leaves the app then.
+    val backOwner = rememberNavigationEventDispatcherOwner(enabled = state !is Core.State.Failed)
+    CompositionLocalProvider(LocalShellLayout provides layout, LocalOverlays provides ShellOverlays, LocalContentColor provides Otx.colors.text, LocalNavigationEventDispatcherOwner provides backOwner) {
         PageBackground {
             ShownView()
             // What a sheet over a fullscreen video blurs.

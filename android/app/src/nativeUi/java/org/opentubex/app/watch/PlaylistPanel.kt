@@ -77,6 +77,8 @@ private data class PlaylistState(
     val failed: Boolean = false,
     val total: Int = 0,
     val currentIndex: Int = -1,
+    /** Of the video that plays, which moves with it while the core does not have the new order yet. */
+    val currentKey: String? = null,
     /** The place of the video in the whole playlist, from 1. */
     val position: Int = 0,
     val unavailableCount: Int = 0,
@@ -184,7 +186,7 @@ private fun Videos(ui: WatchUi, state: PlaylistState, list: ItemList, scroll: La
         items(list.count, key = { order.keyAt(it) }) { index ->
             val key = order.keyAt(index)
             val item = order.itemAt(index)
-            val isCurrent = index == state.currentIndex && order.dragged == null
+            val isCurrent = key == state.currentKey
             ReorderableItem(dragging, key, enabled = state.canReorder) { isDragged ->
                 PanelVideoRow(
                     ui, list, item?.copy(position = index + 1), isFirst = index == 0 || isDragged, isLast = index == list.count - 1 || isDragged,

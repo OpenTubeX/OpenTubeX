@@ -1,5 +1,6 @@
 package org.opentubex.app.shell.tabs
 
+import java.io.File
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -177,5 +178,45 @@ class TabStoreTest {
         until { next.syncedIds()?.size == 2 }
         assertEquals("/playlists", TabStore.session!!.active.entry.route)
         assertEquals("web", TabStore.session!!.activeTabId)
+        tabs.stop()
+
+        // A filter replaces the route of the page that stays open.
+        SavedTabsFile(file).write(SavedTabs(TabSession(listOf(createTab("/search/cats", id = "web")), "web"), updatedAt = 10))
+        start()
+        withContext(main) { TabStore.replace("web", "/search/cats?type=channel") }
+        val last = coreWith(webViewTabs(11, "web", "more"))
+        last.connect()
+        until { last.syncedIds()?.size == 2 }
+        assertEquals("/search/cats?type=channel", TabStore.session!!.tab("web")!!.entry.route)
+    }
+
+    /** Sync would take the page from the devices that have it. */
+    @Test
+    fun aSyncedPageThatThisDeviceDoesNotHaveStaysUntilItShows() = runBlocking {
+        save(10, "own")
+        start()
+        withContext(main) {
+            val synced = listOf(SyncedTab("own", syncUrl("/history")), SyncedTab("other", syncUrl("/removed-videos"), "Removed Videos"))
+            assertTrue(TabStore.applySynced(SyncedSession("mobile", 11, "own", synced), readTabs = null))
+            assertEquals("/removed-videos", TabStore.session!!.tab("other")!!.entry.route)
+            TabStore.activate("other")
+            assertEquals("/home", TabStore.active!!.entry.route)
+        }
+    }
+
+    /** The storage can be full for a while. */
+    @Test
+    fun tabsThatCouldNotBeSavedAreSavedLater() = runBlocking {
+        save(10, "own")
+        start()
+        // The tabs are first written to a file of this name.
+        val blocker = File("${file.path}.new").apply { resolve("folder").mkdirs() }
+        withContext(main) { TabStore.open("/playlists") }
+        delay(600)
+        assertFalse("/playlists" in file.readText())
+        blocker.deleteRecursively()
+        withContext(main) { TabStore.flush() }
+        until { "/playlists" in file.readText() }
+        Unit
     }
 }

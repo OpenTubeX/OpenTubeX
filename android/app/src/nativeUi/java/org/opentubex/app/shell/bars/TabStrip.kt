@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -112,15 +113,23 @@ internal fun TabStrip(session: TabSession, canSendTabs: Boolean, modifier: Modif
     val details = rememberSlice("shell.tabDetails", emptyList<TabDetails>())
     val byId = remember(details) { details.associateBy(TabDetails::id) }
     val devices = rememberSlice("shell.devices", emptyList<SyncDevice>())
-    var order by remember(session.tabs) { mutableStateOf<List<Tab>?>(null) }
-    val tabs = order ?: session.tabs
+    // Not anew for a title that loads, which would put a dragged tab back.
+    var order by remember(session.tabs.map { it.id to it.isPinned }) { mutableStateOf<List<String>?>(null) }
+    val tabs = order?.mapNotNull(session::tab) ?: session.tabs
     val reorder = rememberReorderableLazyListState(list) { from, to ->
-        val current = (order ?: session.tabs).toMutableList()
+        val current = (order?.mapNotNull(session::tab) ?: session.tabs).toMutableList()
         val source = current.indexOfFirst { it.id == from.key }
         val target = current.indexOfFirst { it.id == to.key }
         if (source == -1 || target == -1 || current[source].isPinned != current[target].isPinned) return@rememberReorderableLazyListState
         current.add(target, current.removeAt(source))
-        order = current
+        order = current.map(Tab::id)
+    }
+    // The handles keep the callbacks that they began with, from before the tabs changed.
+    val release by rememberUpdatedState { id: String ->
+        val index = order?.indexOf(id)
+        val moves = index != null && TabStore.move(id, index)
+        if (!moves) order = null
+        moves
     }
     LaunchedEffect(session.activeTabId) {
         val index = session.tabs.indexOfFirst { it.id == session.activeTabId }
@@ -165,10 +174,7 @@ internal fun TabStrip(session: TabSession, canSendTabs: Boolean, modifier: Modif
                                 view.lightHaptic()
                                 heldMenu = openMenu()
                             },
-                            onDragStopped = {
-                                val moved = order ?: return@longPressDraggableHandle
-                                if (!TabStore.move(tab.id, moved.indexOfFirst { it.id == tab.id })) order = null
-                            },
+                            onDragStopped = { release(tab.id) },
                         ),
                     )
                 }
