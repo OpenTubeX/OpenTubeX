@@ -898,18 +898,15 @@ async function requestDownload() {
   const episodeFields = request.externalUrl ? await getRssEpisodeDownloadFields(request.externalUrl) : {}
   const start = fields => ytDlp.ytDlpDownload({ ...fields, ...episodeFields })
   const started = result => result != null && 'id' in result
-  const results = [await start(requests[0])]
-  if (started(results[0])) {
-    const others = []
-    for (const chapterRequest of requests.slice(1)) {
-      const result = start(chapterRequest)
-      others.push(result)
-      // Desktop only accepts downloads for a few seconds after a click, so they go out at once.
-      // Android would queue them out of order.
-      if (!process.env.IS_ELECTRON) await result
-    }
-    results.push(...await Promise.all(others))
+  const pending = []
+  for (const chapterRequest of requests) {
+    const result = start(chapterRequest)
+    pending.push(result)
+    // Desktop only accepts downloads for a few seconds after a click, so they go out at once.
+    // The first one can ask for a permission on Android, which would also queue them out of order.
+    if (!process.env.IS_ELECTRON && !started(await result)) break
   }
+  const results = await Promise.all(pending)
   if (results.every(started)) {
     if (requests.length === 1) {
       downloadId.value = results[0].id
