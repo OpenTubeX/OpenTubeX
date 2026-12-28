@@ -3825,6 +3825,7 @@ Subscription Groups:
   Delete Group: Изтриване на групата
   Delete Prompt: Да се изтрие ли групата "{groupName}"? Абонаментите за каналите в нея ще бъдат запазени.
   Empty Group: Тази група няма канали от текущия профил.
+  No Channels Here: Тук няма канали от тази група.
   Save Failed: Групата не можа да бъде запазена.
   Delete Failed: Групата не можа да бъде изтрита.
   Group Icon: Икона на групата

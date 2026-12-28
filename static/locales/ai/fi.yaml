@@ -3810,6 +3810,7 @@ Subscription Groups:
   Delete Group: Poista ryhmä
   Delete Prompt: Poistetaanko ryhmä ”{groupName}”? Sen kanavien tilaukset säilyvät.
   Empty Group: Tässä ryhmässä ei ole nykyisen profiilin kanavia.
+  No Channels Here: Täällä ei ole tämän ryhmän kanavia.
   Save Failed: Ryhmää ei voitu tallentaa.
   Delete Failed: Ryhmää ei voitu poistaa.
   Group Icon: Ryhmän kuvake

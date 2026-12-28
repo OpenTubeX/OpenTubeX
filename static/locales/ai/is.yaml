@@ -3817,6 +3817,7 @@ Subscription Groups:
   Delete Group: Eyða hópi
   Delete Prompt: Eyða hópnum "{groupName}"? Þú verður áfram áskrifandi að rásum hans.
   Empty Group: Þessi hópur inniheldur engar rásir úr núverandi notkunarsniði.
+  No Channels Here: Hér eru engar rásir úr þessum hópi.
   Save Failed: Ekki tókst að vista hópinn.
   Delete Failed: Ekki tókst að eyða hópnum.
   Group Icon: Hóptákn

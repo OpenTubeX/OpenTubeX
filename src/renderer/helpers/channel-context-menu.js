@@ -1,4 +1,5 @@
 import store from '../store/index'
+import { offerGroupsForFollowed } from './addToGroupToast'
 import { channelGroupPrompt, channelUnsubscribeConfirmation, confirmUnsubscription } from './contextMenuPrompts'
 import { getPlatformFetch } from './platformFetch'
 import { canonicalChannelAvatarUrl } from './playlist-bookmarks.js'
@@ -237,8 +238,10 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
           if (await confirmUnsubscription(t('Channels.Unsubscribe Prompt', { channelName: followed.name }))) {
             await unfollowPlatformChannel(followed)
           }
-        } else if (await followPlatformChannel(platform, id) === null) {
-          showChannelNotFound(t)
+        } else {
+          const result = await followPlatformChannel(platform, id)
+          if (result === null) showChannelNotFound(t)
+          else if (result.followed) offerGroupsForFollowed(getPlatformChannelKey(result.channel), result.channel.name, t)
         }
       } catch (error) {
         showChannelLoadError(error, t)

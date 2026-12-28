@@ -3894,6 +3894,7 @@ Subscription Groups:
   Delete Group: Slet gruppe
   Delete Prompt: Slet gruppen "{groupName}"? Du forbliver abonneret på dens kanaler.
   Empty Group: Denne gruppe har ingen kanaler fra den aktuelle profil.
+  No Channels Here: Der er ingen kanaler fra denne gruppe her.
   Save Failed: Gruppen kunne ikke gemmes.
   Delete Failed: Gruppen kunne ikke slettes.
   Group Icon: Gruppeikon

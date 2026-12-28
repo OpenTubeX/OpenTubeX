@@ -47,7 +47,7 @@ import {
   showToastOnAllTabs,
 } from './utils'
 import { getSubscriptionsForFeed, listsSubscriptionChannelError } from './subscription-channels'
-import { filterSubscriptionsForFeed } from './subscription-groups'
+import { findGroupShowing } from './subscription-groups'
 import {
   applyRssPremiereVerdict,
   collectResolvedNonPremiereVideoIds,
@@ -609,18 +609,8 @@ export function notifyNewSubscriptionChannelErrors(errors, t) {
         // The box only lists the channels shown by the active feed view
         const shownChannelIds = new Set(store.getters.getActiveFeedSubscriptions.map(channel => channel.id))
         if (!relevantErrors.every(({ channelId }) => shownChannelIds.has(channelId))) {
-          const groups = store.getters.getSubscriptionGroupList ?? []
-          const allChannelIds = new Set(
-            filterSubscriptionsForFeed(activeSubscriptions, null, groups).map(channel => channel.id)
-          )
-          if (relevantErrors.every(({ channelId }) => allChannelIds.has(channelId))) {
-            store.dispatch('selectSubscriptionGroup', null)
-          } else {
-            const groupsWithSets = groups.map(group => ({ group, ids: new Set(group.channelIds) }))
-            const matchingGroup = groupsWithSets.find(({ ids }) => relevantErrors.every(({ channelId }) => ids.has(channelId)))?.group ??
-              groupsWithSets.find(({ ids }) => ids.has(relevantErrors[0].channelId))?.group
-            store.dispatch('selectSubscriptionGroup', matchingGroup?.id ?? null)
-          }
+          const channelIds = relevantErrors.map(({ channelId }) => channelId)
+          store.dispatch('selectSubscriptionGroup', findGroupShowing(channelIds, store.getters.getSubscriptionGroupList ?? []))
         }
       }
       const { feed } = relevantErrors[0] ?? hiddenErrors[0]

@@ -3657,6 +3657,7 @@ Subscription Groups:
   Delete Group: Kustuta rühm
   Delete Prompt: Kas kustutada rühm „{groupName}“? Selle kanalite tellimused jäävad alles.
   Empty Group: Selles rühmas pole praeguse profiili kanaleid.
+  No Channels Here: Siin pole selle rühma kanaleid.
   Save Failed: Rühma ei õnnestunud salvestada.
   Delete Failed: Rühma ei õnnestunud kustutada.
   Group Icon: Rühma ikoon

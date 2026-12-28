@@ -4286,6 +4286,7 @@ Subscription Groups:
   Delete Group: Ištrinti grupę
   Delete Prompt: Ištrinti grupę „{groupName}“? Jos kanalų prenumeratos išliks.
   Empty Group: Šioje grupėje nėra dabartinio profilio kanalų.
+  No Channels Here: Čia nėra šios grupės kanalų.
   Save Failed: Nepavyko išsaugoti grupės.
   Delete Failed: Nepavyko ištrinti grupės.
   Group Icon: Grupės piktograma

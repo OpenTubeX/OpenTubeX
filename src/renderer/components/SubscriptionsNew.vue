@@ -5,7 +5,12 @@
     ref="otherFeed"
     class="newFeed"
   >
-    <FtSkeletonGrid v-if="!clearingVisibleContent && isLoading && shownOtherSections.length === 0" />
+    <FtStatusMessage
+      v-if="groupHidesOtherSources"
+      tone="neutral"
+      v-bind="getEmptyGroupState(t)"
+    />
+    <FtSkeletonGrid v-else-if="!clearingVisibleContent && isLoading && shownOtherSections.length === 0" />
     <FtStatusMessage
       v-else-if="clearingVisibleContent || shownOtherSections.length === 0"
       tone="neutral"
@@ -65,7 +70,7 @@
     :attempted-fetch="attemptedFetch"
     :only-show-new="true"
     :has-additional-content="showCombinedView && (hasAdditionalContent || newRssItems.length > 0 || newPlatformItems.length > 0)"
-    :has-other-refresh-sources="rssFeeds.length > 0 || platformChannels.length > 0"
+    :has-other-refresh-sources="shownRssFeeds.length > 0 || shownFollowedChannels.length > 0"
     :is-community="activeCategory === 'posts'"
     :youtube-style-shorts="activeCategory === 'shorts' && useCustomShortsPlayer"
     @refresh="refreshNewContent"
@@ -155,6 +160,7 @@ import SubscriptionsTabUi from './SubscriptionsTabUi/SubscriptionsTabUi.vue'
 import store from '../store/index'
 import { filterFollowedFeedItems } from '../helpers/subscriptionFilters'
 import { isFeedItemBlurred } from '../helpers/blockedItems'
+import { getEmptyGroupState } from '../helpers/emptyGroup'
 import { useFeedItemLayout } from './FtListFeedItem/feedFirstScreen'
 
 import { useFeedRefreshShortcut } from '../composables/useFeedRefreshShortcut'
@@ -178,7 +184,8 @@ import {
   platformFeedLoading,
   refreshPlatformFeed,
   refreshPlatformFeedIfNeeded,
-  setPlatformItemsSeen
+  setPlatformItemsSeen,
+  shownFollowedChannels
 } from '../helpers/platformFeed'
 import { sortNewestFirst } from '../../platforms/normalize'
 import { getPlatformChannelKey, getPlatformItemKey } from '../../platforms/routes'
@@ -355,7 +362,7 @@ const displayedEntries = computed(() => {
 
 // Items from other platforms open through yt-dlp
 const enableRssFeeds = computed(() => supportsYtDlp && store.getters.getEnableRssFeeds)
-const { feeds: rssFeeds, feedAvatars: rssFeedAvatars, items: rssItems, cacheLoading: rssCacheLoading } = useFollowedRssFeedItems(() => enableRssFeeds.value)
+const { feeds: rssFeeds, shownFeeds: shownRssFeeds, feedAvatars: rssFeedAvatars, items: rssItems, cacheLoading: rssCacheLoading } = useFollowedRssFeedItems(() => enableRssFeeds.value)
 const newRssItems = computed(() => {
   if (!includesRssFeeds.value) return []
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
@@ -376,7 +383,7 @@ const newPlatformItems = computed(() => {
   if (!includesPlatforms.value) return []
   store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
   const historyCache = toRaw(store.getters.getHistoryCacheById)
-  const keys = new Set(platformChannels.value.map(getPlatformChannelKey))
+  const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
   const { live, videos } = platformFeed.value
   const items = filterFollowedFeedItems(sortNewestFirst([...live, ...videos].filter(item => (
     item.isNew === true && keys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId })) &&
@@ -435,6 +442,15 @@ const showsOnlyOtherItems = computed(() => {
 const shownOtherSections = computed(() => otherSections.value.filter(section => (
   section.items.length > 0 && (showCombinedView.value || section.id === props.activeCategory)
 )))
+
+/** Whether the user follows feeds or channels that this view lists, but the selected group shows none of them */
+const groupHidesOtherSources = computed(() => {
+  const sources = [
+    ...(props.activeCategory === 'platforms' ? [] : [[rssFeeds.value, shownRssFeeds.value]]),
+    ...(props.activeCategory === 'feeds' ? [] : [[platformChannels.value, shownFollowedChannels.value]])
+  ]
+  return sources.some(([followed]) => followed.length > 0) && sources.every(([, shown]) => shown.length === 0)
+})
 
 const hasAdditionalContent = computed(() => {
   return newShorts.value.length > 0 || newLive.value.length > 0 || newPosts.value.length > 0

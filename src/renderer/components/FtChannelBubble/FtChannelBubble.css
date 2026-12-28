@@ -68,6 +68,21 @@
   inset-inline-start: 12px;
 }
 
+/* On the lower corner of the 50px thumbnail, which starts 10px from the top */
+.platformBadge {
+  position: absolute;
+  inset-block-start: 44px;
+  inset-inline-start: calc(50% + 9px);
+  box-sizing: border-box;
+  inline-size: 22px;
+  block-size: 22px;
+  padding: 4px;
+  border-radius: 50%;
+  background-color: var(--card-bg-color);
+  color: var(--primary-text-color);
+  font-size: 14px;
+}
+
 .channelName {
   display: block;
   font-size: 13px;

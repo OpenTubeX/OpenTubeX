@@ -3835,6 +3835,7 @@ Subscription Groups:
   Delete Group: Izbriši grupu
   Delete Prompt: Izbrisati grupu „{groupName}”? Pretplate na njezine kanale ostaju.
   Empty Group: Ova grupa nema kanala iz trenutačnog profila.
+  No Channels Here: Ovdje nema kanala iz ove grupe.
   Save Failed: Nije moguće spremiti grupu.
   Delete Failed: Nije moguće izbrisati grupu.
   Group Icon: Ikona grupe

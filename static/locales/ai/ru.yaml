@@ -3770,6 +3770,7 @@ Subscription Groups:
   Delete Group: Удалить группу
   Delete Prompt: Удалить группу «{groupName}»? Подписки на её каналы сохранятся.
   Empty Group: В этой группе нет каналов из текущего профиля.
+  No Channels Here: Здесь нет каналов из этой группы.
   Save Failed: Не удалось сохранить группу.
   Delete Failed: Не удалось удалить группу.
   Group Icon: Значок группы

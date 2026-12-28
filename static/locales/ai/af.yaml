@@ -469,6 +469,7 @@ Subscription Groups:
   Delete Group: Skrap groep
   Delete Prompt: Skrap die groep "{groupName}"? Die kanale daarin bly ingeteken.
   Empty Group: Hierdie groep het geen kanale in die huidige profiel nie.
+  No Channels Here: Hier is geen kanale uit hierdie groep nie.
   Save Failed: Die groep kon nie gestoor word nie.
   Delete Failed: Die groep kon nie geskrap word nie.
   Group Icon: Groepikoon

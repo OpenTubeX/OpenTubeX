@@ -443,6 +443,7 @@ Subscription Groups:
   Delete Group: Forigi grupon
   Delete Prompt: Ĉu forigi la grupon "{groupName}"? Ĝiaj kanaloj restas abonitaj.
   Empty Group: Ĉi tiu grupo havas neniun kanalon en la aktuala profilo.
+  No Channels Here: Ĉi tie estas neniu kanalo el ĉi tiu grupo.
   Save Failed: Ne eblis konservi la grupon.
   Delete Failed: Ne eblis forigi la grupon.
   Group Icon: Grupa piktogramo

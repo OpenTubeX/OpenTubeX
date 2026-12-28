@@ -25,7 +25,7 @@
       :message="emptyState.message"
       :description="emptyState.description"
     >
-      <template v-if="!activeProfileHasSubscriptions">
+      <template v-if="missesSubscriptions">
         <FtButton
           :label="$t('Settings.Data Settings.Import Subscriptions')"
           :icon="['fas', 'import']"
@@ -102,7 +102,7 @@ import { isHistoryEntryWatched } from '../../helpers/history'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { isSubscriptionEntryNew } from '../../helpers/subscription-seen-videos'
-import { UNGROUPED_SUBSCRIPTION_GROUP_ID } from '../../helpers/subscription-groups'
+import { getEmptyGroupState } from '../../helpers/emptyGroup'
 import {
   applySubscriptionVideoLimit,
   filterMembersOnlySubscriptionVideos,
@@ -214,13 +214,8 @@ const activeProfileHasSubscriptions = computed(() => {
 
 const channelErrorFeeds = computed(() => props.errorFeeds ?? [props.refreshTab])
 
-const activeGroupIsEmpty = computed(() => {
-  return store.getters.getActiveSubscriptionGroupId !== null && store.getters.getActiveFeedSubscriptions.length === 0
-})
-
-const allFeedHiddenByGroups = computed(() => {
-  return store.getters.getActiveSubscriptionGroupId === null && store.getters.getActiveFeedSubscriptions.length === 0
-})
+/** Without subscriptions, unless the feed has other sources that the selected group shows */
+const missesSubscriptions = computed(() => !activeProfileHasSubscriptions.value && !props.hasOtherRefreshSources)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const subscriptionCacheLoadFailed = computed(() => store.getters.getSubscriptionCacheLoadFailed)
@@ -256,7 +251,7 @@ const hasNoChannels = computed(() => {
   if (props.refreshTab !== null) {
     return getSubscriptionsForFeed(store.getters.getActiveFeedSubscriptions, props.refreshTab).length === 0
   }
-  return !activeProfileHasSubscriptions.value || activeGroupIsEmpty.value || allFeedHiddenByGroups.value
+  return store.getters.getActiveFeedSubscriptions.length === 0
 })
 
 const showsLoadingPlaceholder = computed(() => {
@@ -265,14 +260,10 @@ const showsLoadingPlaceholder = computed(() => {
 
 /** Why the feed is empty */
 const emptyState = computed(() => {
-  if (!activeProfileHasSubscriptions.value) {
+  if (missesSubscriptions.value) {
     return { icon: ['fas', 'users'], message: t('Subscriptions.No Subscriptions'), description: t('Subscriptions.No Subscriptions Description') }
-  } else if (activeGroupIsEmpty.value) {
-    return store.getters.getActiveSubscriptionGroupId === UNGROUPED_SUBSCRIPTION_GROUP_ID
-      ? { icon: ['fas', 'check'], message: t('Subscription Groups.No Ungrouped Channels') }
-      : { icon: ['fas', 'layer-group'], message: t('Subscription Groups.Empty Group') }
-  } else if (allFeedHiddenByGroups.value) {
-    return { icon: ['fas', 'eye-slash'], message: t('Subscription Groups.All Hidden From All') }
+  } else if (!props.hasOtherRefreshSources && store.getters.getActiveFeedSubscriptions.length === 0) {
+    return getEmptyGroupState(t)
   } else if (props.onlyShowNew) {
     return { icon: ['fas', 'check'], message: t('Subscriptions.No New Content') }
   } else if (!fetchSubscriptionsAutomatically.value && !props.attemptedFetch) {

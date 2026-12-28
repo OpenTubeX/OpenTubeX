@@ -33,17 +33,17 @@ export function showRssFeedError(error, t) {
  * Follows the feed at an address, or tells why it can't.
  * @param {string} text
  * @param {Translate} t
- * @returns {Promise<boolean>} whether the feed is followed now
+ * @returns {Promise<import('./rssFeeds').RssFeed | null>} the feed once it is followed
  */
 export async function followRssFeed(text, t) {
   const url = normalizeHttpUrl(text)
   if (url === null) {
     showToast({ message: t('Subscriptions.RSS Feeds.Invalid Feed URL'), icon: ['fas', 'circle-exclamation'] })
-    return false
+    return null
   }
   if (store.getters.getFollowedRssFeeds.some(feed => feed.url === url)) {
     showToast({ message: t('Subscriptions.RSS Feeds.Feed Already Followed'), icon: ['fas', 'circle-exclamation'] })
-    return false
+    return null
   }
 
   // Lets the feed load and save in a hidden Android app
@@ -59,10 +59,10 @@ export async function followRssFeed(text, t) {
       throw new Error('The feed could not be saved')
     }
     updateMissingRssFeedAvatars([[feed, result]])
-    return true
+    return feed
   } catch (error) {
     showRssFeedError(error, t)
-    return false
+    return null
   } finally {
     releaseBackgroundHold()
   }

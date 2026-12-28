@@ -33,7 +33,7 @@ export const videoLinkDownloadPrompt = shallowRef(null)
 
 /**
  * The subscription group picker that App shows for channel menus and the
- * toast that confirms a subscription.
+ * toast that confirms a subscription. `channelIds` are keys as in the groups.
  * @type {import('vue').ShallowRef<{ channelIds: string[], description: string } | null>}
  */
 export const channelGroupPrompt = shallowRef(null)

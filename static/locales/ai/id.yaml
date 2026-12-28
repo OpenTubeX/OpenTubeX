@@ -3817,6 +3817,7 @@ Subscription Groups:
   Delete Group: Hapus Grup
   Delete Prompt: Hapus grup "{groupName}"? Anda akan tetap berlangganan kanal di dalamnya.
   Empty Group: Grup ini tidak memiliki kanal dari profil saat ini.
+  No Channels Here: Tidak ada kanal dari grup ini di sini.
   Save Failed: Tidak dapat menyimpan grup.
   Delete Failed: Tidak dapat menghapus grup.
   Group Icon: Ikon grup

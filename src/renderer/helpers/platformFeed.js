@@ -34,6 +34,7 @@ import {
 import { sortNewestFirst } from '../../platforms/normalize.js'
 import { findAnnouncedPlatformItems } from './platformFeedNewItems.js'
 import { ANNOUNCED_PLATFORM_ITEMS_KEY, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
+import { filterByGroup } from './subscription-groups.js'
 
 /**
  * @import { Platform, PlatformChannel, PlatformItem } from '../../platforms/types'
@@ -101,15 +102,18 @@ export function setPlatformFeedFilter(platform) {
   writeStored(FILTER_STORAGE_KEY, platform)
 }
 
-/** The platforms of the followed channels, in the usual order */
-export const followedPlatforms = computed(() => {
-  const ids = new Set(getFollowedChannels().map(channel => channel.platform))
+/** The followed channels whose items the feeds show for the selected subscription group */
+export const shownFollowedChannels = computed(() => filterByGroup(getFollowedChannels(), store.getters.getActiveFeedFilter, getPlatformChannelKey))
+
+/** The platforms of the shown channels, in the usual order */
+export const shownPlatforms = computed(() => {
+  const ids = new Set(shownFollowedChannels.value.map(channel => channel.platform))
   return PLATFORM_METADATA.filter(platform => ids.has(platform.id))
 })
 
-/** The filter, or `all` once no followed channel is on its platform */
+/** The filter, or `all` while no shown channel is on its platform */
 export const activePlatformFeedFilter = computed(() => {
-  return followedPlatforms.value.some(platform => platform.id === platformFeedFilter.value) ? platformFeedFilter.value : 'all'
+  return shownPlatforms.value.some(platform => platform.id === platformFeedFilter.value) ? platformFeedFilter.value : 'all'
 })
 
 /**
@@ -118,7 +122,7 @@ export const activePlatformFeedFilter = computed(() => {
  * @type {import('vue').ComputedRef<('videos' | 'live' | 'clips')[]>}
  */
 export const platformFeedCategories = computed(() => {
-  const platforms = followedPlatforms.value.filter(platform => activePlatformFeedFilter.value === 'all' || platform.id === activePlatformFeedFilter.value)
+  const platforms = shownPlatforms.value.filter(platform => activePlatformFeedFilter.value === 'all' || platform.id === activePlatformFeedFilter.value)
   return [
     'videos',
     ...(platforms.some(platform => platform.liveStreams) ? /** @type {const} */ (['live']) : []),

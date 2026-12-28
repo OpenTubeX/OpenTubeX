@@ -3801,6 +3801,7 @@ Subscription Groups:
   Delete Group: Grubu Sil
   Delete Prompt: '"{groupName}" grubu silinsin mi? Gruptaki kanallara aboneliğiniz devam eder.'
   Empty Group: Bu grupta geçerli profile ait kanal yok.
+  No Channels Here: Burada bu gruptan kanal yok.
   Save Failed: Grup kaydedilemedi.
   Delete Failed: Grup silinemedi.
   Group Icon: Grup simgesi

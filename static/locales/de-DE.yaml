@@ -4194,6 +4194,7 @@ Subscription Groups:
   Delete Group: Gruppe löschen
   Delete Prompt: Gruppe „{groupName}“ löschen? Ihre Kanäle bleiben abonniert.
   Empty Group: Diese Gruppe enthält keine Kanäle aus dem aktuellen Profil.
+  No Channels Here: Hier gibt es keine Kanäle aus dieser Gruppe.
   Save Failed: Die Gruppe konnte nicht gespeichert werden.
   Delete Failed: Die Gruppe konnte nicht gelöscht werden.
   Group Icon: Gruppensymbol

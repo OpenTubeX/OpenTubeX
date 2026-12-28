@@ -153,4 +153,10 @@ test('channel totals count each video once and groups count each of their channe
     { id: 'music', name: 'Music', seconds: 180, videos: 4, completed: 2, channels: 2 },
     { id: 'news', name: 'News', seconds: 150, videos: 3, completed: 2, channels: 1 },
   ])
+  // Groups hold the ID a channel on another platform is followed by, not the one in its address
+  assert.deepEqual(summarizeGroupWatchTime([{ id: 'twitch:streamer', name: 'Streamer', seconds: 60, videos: 1, completed: 0 }], [
+    { id: 'streams', name: 'Streams', channelIds: ['twitch:1001'] },
+  ], new Map([['twitch:streamer', 'twitch:1001']])), [
+    { id: 'streams', name: 'Streams', seconds: 60, videos: 1, completed: 0, channels: 1 },
+  ])
 })

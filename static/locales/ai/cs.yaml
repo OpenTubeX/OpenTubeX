@@ -3800,6 +3800,7 @@ Subscription Groups:
   Delete Group: Odstranit skupinu
   Delete Prompt: Odstranit skupinu „{groupName}“? Odběry jejích kanálů zůstanou zachovány.
   Empty Group: Tato skupina neobsahuje žádné kanály z aktuálního profilu.
+  No Channels Here: Nejsou zde žádné kanály z této skupiny.
   Save Failed: Skupinu se nepodařilo uložit.
   Delete Failed: Skupinu se nepodařilo odstranit.
   Group Icon: Ikona skupiny

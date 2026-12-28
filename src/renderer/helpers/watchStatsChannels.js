@@ -212,12 +212,14 @@ export function summarizeChannelWatchTime(days, includes = () => true) {
  * counts toward each of them.
  * @param {ChannelWatchSummary[]} channels
  * @param {import('./subscription-groups').SubscriptionGroup[]} groups
+ * @param {ReadonlyMap<string, string>} [memberKeys] the keys in the groups of channels whose
+ *   watch time counts under another ID, by that ID
  * @returns {GroupWatchSummary[]}
  */
-export function summarizeGroupWatchTime(channels, groups) {
-  const byId = new Map(channels.map(channel => [channel.id, channel]))
+export function summarizeGroupWatchTime(channels, groups, memberKeys = new Map()) {
+  const byKey = new Map(channels.map(channel => [memberKeys.get(channel.id) ?? channel.id, channel]))
   return groups.flatMap(group => {
-    const members = group.channelIds.map(id => byId.get(id)).filter(channel => channel !== undefined)
+    const members = group.channelIds.map(key => byKey.get(key)).filter(channel => channel !== undefined)
     if (members.length === 0) return []
     return [{
       id: group.id,

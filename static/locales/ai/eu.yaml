@@ -3810,6 +3810,7 @@ Subscription Groups:
   Delete Group: Ezabatu taldea
   Delete Prompt: '"{groupName}" taldea ezabatu nahi duzu? Bere kanaletako harpidetzak mantendu egingo dira.'
   Empty Group: Talde honek ez du uneko profileko kanalik.
+  No Channels Here: Hemen ez dago talde honetako kanalik.
   Save Failed: Ezin izan da taldea gorde.
   Delete Failed: Ezin izan da taldea ezabatu.
   Group Icon: Taldearen ikonoa
