@@ -13,21 +13,22 @@ const UNUSED_TIMEOUT_MS = 60000
 
 const service = new Service('org.opentubex.app.service')
 const pages = new Set()
+/** @type {Promise<object> | null} */
 let activity = null
 let unusedTimer
 
 // webOS stops a service after five idle seconds unless an activity is running.
 function stayAwake() {
   clearTimeout(unusedTimer)
-  if (activity === null) service.activityManager.create('serve', created => { activity = created })
+  activity ??= new Promise(resolve => service.activityManager.create('serve', resolve))
 }
 
 function sleepWhenUnused() {
   clearTimeout(unusedTimer)
-  unusedTimer = setTimeout(() => {
-    if (activity === null) return
-    service.activityManager.complete(activity)
+  unusedTimer = setTimeout(async () => {
+    const unused = activity
     activity = null
+    service.activityManager.complete(await unused)
   }, UNUSED_TIMEOUT_MS)
 }
 

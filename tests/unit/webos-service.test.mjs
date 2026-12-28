@@ -59,27 +59,56 @@ const ask = (requestPath, { headers, body, ...options } = {}) => new Promise((re
   }).on('error', reject).end(body)
 })
 
-test('the service keeps its address, which the library belongs to', async () => {
+/** Starts the service with stand-ins for webOS and the server. */
+async function loadService() {
   const methods = {}
-  const addresses = []
+  const service = { methods, addresses: [], activities: [], completed: [], timers: new Set() }
   await loadModule('src/webos/service/service.js', {
     __dirname: folder,
     Service: class {
-      activityManager = { create() {}, complete() {} }
-      register(name, onRequest) { methods[name] = onRequest }
+      activityManager = {
+        create: (_name, onCreated) => { service.activities.push(onCreated) },
+        complete: activity => { service.completed.push(activity) },
+      }
+
+      register(name, onRequest, onCancel) { methods[name] = { onRequest, onCancel } }
     },
     createAppServer: () => ({
       once() { return this },
       listen(...args) {
-        addresses.push(args.slice(0, 2))
+        service.addresses.push(args.slice(0, 2))
         args[2]()
       },
     }),
-    setTimeout() {},
+    setTimeout(callback) {
+      service.timers.add(callback)
+      return callback
+    },
+    clearTimeout: callback => { service.timers.delete(callback) },
   })
-  const answer = await new Promise(resolve => methods.start({ respond: resolve }))
+  return service
+}
+
+test('the service keeps its address, which the library belongs to', async () => {
+  const { methods, addresses } = await loadService()
+  const answer = await new Promise(resolve => methods.start.onRequest({ respond: resolve }))
   assert.deepEqual(answer, { returnValue: true, url: 'http://127.0.0.1:18918/frame.html' })
   assert.deepEqual(addresses, [[18918, '127.0.0.1']])
+})
+
+test('the service stops after the app closes, also when webOS was slow to keep it awake', async () => {
+  const { methods, activities, completed, timers } = await loadService()
+  const page = { uniqueToken: 'page', isSubscription: true, respond() {} }
+  methods.start.onRequest({ respond() {} })
+  methods.keepAlive.onRequest(page)
+  assert.equal(activities.length, 1)
+  assert.equal(timers.size, 0)
+
+  activities[0]('activity')
+  methods.keepAlive.onCancel(page)
+  assert.equal(timers.size, 1)
+  await Promise.all([...timers].map(callback => callback()))
+  assert.deepEqual(completed, ['activity'])
 })
 
 test('the service only serves the app\'s own files', async () => {
