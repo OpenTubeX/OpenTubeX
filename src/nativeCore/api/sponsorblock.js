@@ -68,6 +68,8 @@ const infoView = vm => ({
 export const sponsorBlockApi = {
   /** Asks for the segments again. @param {SessionInput} input */
   'sponsorblock.refresh': input => getPlayerPart(input).shared.refreshSponsorBlockInfo(),
+  /** Asks for what the user has contributed. @param {SessionInput} input */
+  'sponsorblock.loadStats': input => getPlayerPart(input).shared.refreshSponsorBlockContributionStats(),
   /** @param {SessionInput & { uuid: string, vote: 0 | 1 }} input 1 agrees; the same vote again takes it back */
   'sponsorblock.vote': input => getPlayerPart(input).shared.voteOnSponsorBlockInfoSegment(input.uuid, input.vote),
   /** @param {SessionInput & { uuid: string, category: string }} input */
