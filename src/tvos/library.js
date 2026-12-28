@@ -85,13 +85,20 @@ async function load() {
   // apart from metadata repairs, which it counts.
   store.watch(() => store.getters.getProfileList.map(({ _id, name }) => [_id, name]),
     () => emit('profilesChanged', {}))
-  store.watch(() => store.getters.getHistoryCacheSorted, () => emit('historyChanged', {}))
+  // The settings that `feed` and `toVideo` read can sync on their own.
+  store.watch(() => [store.getters.getHistoryCacheSorted, store.getters.getWatchedProgressSavingMode], () => emit('historyChanged', {}))
   store.watch(() => [
     store.getters.getPlaylistMetadataVersion,
     store.getters.getAllPlaylists.map(({ _id, playlistName, videos }) => [_id, playlistName, videos]),
   ], () => emit('playlistsChanged', {}))
   store.watch(() => store.getters.getActiveProfile?.subscriptions, () => emit('subscriptionsChanged', {}))
-  store.watch(() => store.getters.getSubscriptionVideosFeed, () => emit('feedChanged', {}))
+  store.watch(() => [
+    store.getters.getSubscriptionVideosFeed,
+    store.getters.getActiveVideosHiddenIds,
+    store.getters.getActiveForbiddenTitles,
+    store.getters.getHideLiveStreams,
+    store.getters.getHideUpcomingPremieres,
+  ], () => emit('feedChanged', {}))
   store.watch(() => store.state.settings.currentLocale, () => emit('localeChanged', {}))
   store.watch(syncStatus, status => emit('syncChanged', status))
 
@@ -265,6 +272,8 @@ export function continueWatching() {
  */
 export async function saveProgress({ video, seconds, watched = false, periodic = false }) {
   if (!store.getters.getRememberHistory) return
+  // An entry that isn't read yet, such as after a failed load, would lose the position it keeps.
+  await store.dispatch('ensureHistoryEntries', [video.id])
   const entry = store.getters.getHistoryCacheById[video.id]
   const position = Math.max(0, Math.floor(seconds))
   if (!entry && !watched && position < HISTORY_MIN_PLAYBACK_SECONDS) return

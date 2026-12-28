@@ -73,6 +73,8 @@ struct SearchView: View {
             } else {
                 ItemGrid(items: results) { loadMore() }
                     .padding(.vertical, 40)
+                // The block lists can hide every result of several pages.
+                if results.isEmpty, continuation != nil { Button(t(.loadMore)) { loadMore() } }
             }
             if loading { ProgressView() }
         }
@@ -249,6 +251,9 @@ struct ChannelView: View {
                     ProgressView().frame(maxWidth: .infinity)
                 } else {
                     VideoGrid(videos: videos, onReachEnd: loadMore)
+                    if videos.isEmpty, continuation != nil {
+                        Button(t(.loadMore)) { loadMore() }.frame(maxWidth: .infinity)
+                    }
                     if loadingMore { ProgressView().frame(maxWidth: .infinity) }
                 }
             }

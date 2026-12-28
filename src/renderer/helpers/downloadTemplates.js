@@ -67,6 +67,7 @@ export function baseDownloadOptions(locale) {
  * @param {string} value
  */
 function normalizeDownloadTime(value) {
+  if (typeof value !== 'string') return ''
   if (parseDownloadTimestamp(value) !== null || !/^\d+(?::\d+){0,2}$/.test(value)) return value
   const seconds = value.split(':').reduce((total, part) => total * 60 + Number(part), 0)
   const hours = Math.floor(seconds / 3600)
@@ -80,7 +81,7 @@ function normalizeDownloadTime(value) {
  * @param {{ mode: string, startTime: string, endTime: string }} options
  * @returns {{ start: boolean, end: boolean }}
  */
-export function invalidDownloadTimes({ mode, startTime, endTime }) {
+export function invalidDownloadTimes({ mode, startTime = '', endTime = '' }) {
   // Subtitles always download for the whole video
   if (mode === 'subtitles') return { start: false, end: false }
   const start = parseDownloadTimestamp(normalizeDownloadTime(startTime))
@@ -92,17 +93,30 @@ export function invalidDownloadTimes({ mode, startTime, endTime }) {
 }
 
 /**
- * Fills in the options a source leaves out, writes times the way yt-dlp's arguments
- * take them, and sorts lists, so equal options compare equal.
+ * Writes the time range the way yt-dlp's arguments take it. A range that can't be used stays as it
+ * is, for the user to correct.
+ * @template {{ mode?: string, startTime?: string, endTime?: string }} T
+ * @param {T} options
+ * @returns {T}
+ */
+function withDownloadTimes(options) {
+  if (!options.startTime && !options.endTime) return options
+  const { start, end } = invalidDownloadTimes(options)
+  return start || end
+    ? options
+    : { ...options, startTime: normalizeDownloadTime(options.startTime), endTime: normalizeDownloadTime(options.endTime) }
+}
+
+/**
+ * Fills in the options a source leaves out and sorts lists, so equal options compare equal.
  * @param {object} source
  * @param {object} base from {@link baseDownloadOptions}, which also names the options to keep
  */
 export function normalizeDownloadOptions(source, base) {
-  return Object.fromEntries(Object.keys(base).map(key => {
+  return withDownloadTimes(Object.fromEntries(Object.keys(base).map(key => {
     const value = source[key] ?? base[key]
-    if (key === 'startTime' || key === 'endTime') return [key, normalizeDownloadTime(value)]
     return [key, Array.isArray(value) ? [...value].sort() : value]
-  }))
+  })))
 }
 
 /**
@@ -141,7 +155,7 @@ export function getDownloadTemplateOptions(value, customTemplates = []) {
 
   const customTemplate = customTemplates.find(template => `template:${template.name}` === value)
   if (customTemplate?.options && typeof customTemplate.options === 'object') {
-    return { mode: 'video', ...customTemplate.options }
+    return withDownloadTimes({ mode: 'video', ...customTemplate.options })
   }
   if (typeof customTemplate?.args === 'string') {
     return { mode: 'video', customArgs: customTemplate.args }

@@ -54,6 +54,11 @@ test('downloads the typed time range, or names the times it cannot use', () => {
   assert.deepEqual(range('1:5', '3600'), ['1:05', '1:00:00'])
   assert.deepEqual(range('', '00:01:00'), ['', '00:01:00'])
 
+  // Automatic downloads read the template's options as they are
+  const stored = options => getDownloadTemplateOptions('template:Clip', [{ name: 'Clip', options }])
+  assert.deepEqual(stored({ startTime: '90', endTime: '1:2:3' }), { mode: 'video', startTime: '1:30', endTime: '1:02:03' })
+  assert.deepEqual(stored({ startTime: '2:00', endTime: '90' }), { mode: 'video', startTime: '2:00', endTime: '90' })
+
   const invalid = (startTime, endTime, mode = 'video') => invalidDownloadTimes({ mode, startTime, endTime })
   assert.deepEqual(invalid('', ''), { start: false, end: false })
   assert.deepEqual(invalid('90', '2:0'), { start: false, end: false })

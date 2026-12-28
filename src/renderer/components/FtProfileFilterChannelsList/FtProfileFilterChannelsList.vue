@@ -276,7 +276,8 @@ async function addChannelsToProfile() {
       return
     }
     showToast({ message: t('Profile.Profile has been updated'), icon: ['fas', 'user-check'] })
-    selectNone()
+    // Channels selected while it saved stay
+    subscriptions.forEach(channel => selected.delete(channel.id))
   }
 }
 </script>

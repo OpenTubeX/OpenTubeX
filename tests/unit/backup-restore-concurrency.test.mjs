@@ -36,6 +36,13 @@ test('restoring profiles keeps subscriptions another window adds meanwhile', asy
   assert.deepEqual(stored.subscriptions.map(channel => channel.id), ['saved', 'added-meanwhile', 'restored'])
 })
 
+test('channels added to a profile that was deleted meanwhile do not recreate it', async (t) => {
+  const { db, Profiles } = await loadDatastoreHandlers(t)
+
+  await assert.rejects(Profiles.mergeImported({ _id: 'deleted', subscriptions: [{ id: 'added' }] }))
+  assert.equal(await db.profiles.findOneAsync({ _id: 'deleted' }), null)
+})
+
 test('restoring playlists keeps videos another window adds meanwhile', async (t) => {
   const { db, Playlists } = await loadDatastoreHandlers(t)
   await db.playlists.insertAsync({ _id: 'list', playlistName: 'List', lastUpdatedAt: 1, videos: [{ videoId: 'saved', playlistItemId: 'saved-item', timeAdded: 1 }] })

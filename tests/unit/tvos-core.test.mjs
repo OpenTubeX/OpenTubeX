@@ -74,6 +74,21 @@ test('starts the library and translates in a bare context, without the network',
     assert.equal(await shownProgress(), undefined)
     await call('testUpdateSetting', { name: 'WatchedProgressSavingMode', value: 'auto' })
     assert.equal(await shownProgress(), 45)
+    // The app reloads the lists that a synced setting changes.
+    const events = []
+    core.emit = name => events.push(name)
+    for (const [name, value, event] of [
+      ['WatchedProgressSavingMode', 'never', 'historyChanged'],
+      ['WatchedProgressSavingMode', 'auto', 'historyChanged'],
+      ['HideLiveStreams', true, 'feedChanged'],
+      ['HideUpcomingPremieres', true, 'feedChanged'],
+      ['ForbiddenTitles', '["spoiler"]', 'feedChanged'],
+      ['VideosHidden', '[{"id":"jNQXAC9IVRw"}]', 'feedChanged'],
+    ]) {
+      events.length = 0
+      await call('testUpdateSetting', { name, value })
+      assert.ok(events.includes(event), name)
+    }
     assert.equal(await call('addToPlaylist', { playlistId: 'watchLater', video: { id: 'jNQXAC9IVRw', title: 'Video' } }), true)
     assert.deepEqual(await call('playlistsContaining', { videoId: 'jNQXAC9IVRw' }), ['watchLater'])
     // A long playlist comes in pages, and a reload keeps the pages the app shows.

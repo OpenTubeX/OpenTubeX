@@ -14,6 +14,7 @@ enum L: String, CaseIterable {
     case playlist = "Playlist.Playlist"
     case settings = "Settings.Settings"
     case refresh = "Theme Discovery.Refresh"
+    case loadMore = "Theme Discovery.Load More"
     case retry = "Storage Startup Error.Retry"
     case subscribe = "Channel.Subscribe"
     case unsubscribe = "Channel.Unsubscribe"

@@ -299,7 +299,7 @@ export async function channel({ id }) {
   }
   let page = { items: channelVideos(videos), continuation }
   // The app has nothing to scroll to on an empty page, and would not ask for more.
-  if (page.items.length === 0 && continuation) page = await channelMore({ continuation }).catch(() => page)
+  if (page.items.length === 0 && continuation) page = await channelMore({ continuation })
   return {
     channel: { id, name: result.name ?? '', thumbnail: httpsUrl(result.thumbnailUrl), handle: result.handle ?? undefined },
     videos: page,

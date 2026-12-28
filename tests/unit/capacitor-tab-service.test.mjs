@@ -552,6 +552,22 @@ for (const rememberHistory of [true, false, undefined]) {
   })
 }
 
+test('a reload position is not saved with the tab, which would replace the newer saved position', async t => {
+  const reloaded = { ...WATCH_ROUTE, query: { t: '5', oneTimeTimestamp: 12 }, fullPath: `${WATCH_ROUTE.path}?t=5&oneTimeTimestamp=12` }
+  const tab = { ...createCapacitorTab(reloaded, 'Video', 'tab-a'), history: [{ route: reloaded, title: 'Video' }], historyIndex: 0 }
+  const { stored, store, createService } = createSavedServices(t, { tabs: [tab], closedTabs: [], activeTabId: tab.id })
+  store.getters.getRememberTabNavigationHistory = true
+  const service = createService()
+  await service.initialize(HOME_ROUTE)
+  service.persist()
+
+  const [saved] = stored.session.tabs
+  for (const route of [saved.route, saved.history[0].route]) {
+    assert.deepEqual(route.query, { t: '5' })
+    assert.equal(route.fullPath, `${WATCH_ROUTE.path}?t=5`)
+  }
+})
+
 for (const existingLanding of [false, true]) {
   test(`mobile landing-page startup ${existingLanding ? 'reuses' : 'adds'} the landing tab and unloads the previous active tab`, async t => {
     const session = createThreeTabSession()

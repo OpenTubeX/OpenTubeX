@@ -179,8 +179,9 @@
           </section>
 
           <details
-            :open="!phoneLayout || optionsInvalid"
+            :open="advancedOpen"
             class="advancedDownloadOptions"
+            @toggle="advancedOpen = $event.target.open"
           >
             <summary>{{ t('Settings.Categories.Advanced') }}</summary>
 
@@ -484,6 +485,10 @@ const twitchVod = computed(() => parseTwitchVodId(props.externalUrl) !== null)
 const { formatOptionKey, formatLabel, selectedCodec, codecNames, codecValues } = useDownloadFormatOptions(options)
 const optionsInvalid = computed(() => !isSafeDownloadFilenameTemplate(options.filenameTemplate) ||
   Object.values(invalidDownloadTimes(options)).includes(true))
+const advancedOpen = ref(false)
+watch(phoneLayout, phone => { advancedOpen.value = !phone || optionsInvalid.value }, { immediate: true })
+// Opens to show an error, and stays open once it is fixed
+watch(optionsInvalid, invalid => { advancedOpen.value ||= invalid })
 
 function getTemplateOptions(value) {
   return getDownloadTemplateOptions(value, customTemplates.value) ?? {}
