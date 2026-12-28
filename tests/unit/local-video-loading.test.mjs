@@ -974,6 +974,36 @@ test('the Apple TV plays live streams from the visionOS HLS manifest', async () 
   assert.equal(info.streaming_data.hls_manifest_url, 'https://manifest.googlevideo.com/api/manifest/hls_variant/live/1')
 })
 
+test('asks as further visitors while visionOS streams would stop without a PO token', async () => {
+  const response = fexp => ({
+    ...visionOsResponse,
+    streamingData: {
+      ...visionOsResponse.streamingData,
+      adaptiveFormats: [{ ...visionOsResponse.streamingData.adaptiveFormats[0], url: `https://rr1---sn-test.googlevideo.com/videoplayback?c=VISIONOS&fexp=${fexp}` }],
+    },
+  })
+  const load = async refusals => {
+    const visitors = []
+    let issued = 0
+    const { requestVisionOsStreams } = await loadLocalApi({
+      takeVisitorData: async () => `visitor${++issued}`,
+      requestVisionOsPlayer: async (videoId, visitor) => {
+        visitors.push(await visitor)
+        return { data: response(visitors.length <= refusals ? '1,52227522' : '1'), session: {} }
+      },
+    })
+    return { streams: await requestVisionOsStreams('testVideo01'), visitors }
+  }
+
+  const { streams, visitors } = await load(2)
+  assert.notEqual(streams, null, 'Two refused visitors in a row must not leave the video without streams')
+  assert.deepEqual(visitors, ['visitor1', 'visitor2', 'visitor3'])
+
+  const refused = await load(Infinity)
+  assert.equal(refused.streams, null)
+  assert.equal(refused.visitors.length, 4, 'It must stop asking')
+})
+
 test('reuses a recent visionOS response with the validity its streams have left', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 })
   const requested = []

@@ -861,6 +861,9 @@ const DIRECT_PLAYER_CLIENT_FIELDS = ['gl', 'clientVersion', 'osName', 'osVersion
 
 // visionOS usually answers within half a second. A slower answer delays the WEB streams' token.
 const VISIONOS_STREAMS_TIMEOUT_MS = 5000
+// How many visitors a video asks as while YouTube's experiment refuses its streams.
+// The web build cannot play the WEB streams, so there it would stay without a player.
+const VISIONOS_STREAMS_MAX_VISITORS = 4
 // How long a load waits for visionOS before it requests the WEB metadata anyway
 const VISIONOS_STREAMS_HEAD_START_MS = 1500
 // The longest a load that started from visionOS holds back its WEB metadata, like the playback start gate
@@ -984,7 +987,7 @@ async function requestVisionOsStreams(videoId, fallbackReason = getVisionOsStrea
     let response = await requestVisionOsPlayer(videoId, nextVisitor(), signal, previewSignal)
     let reason = fallbackReason(response.data, videoId)
     // YouTube assigns the experiment per visitor, so another one usually plays in full
-    if (reason === STREAMS_TOKEN_EXPERIMENT_REASON) {
+    for (let visitors = 1; visitors < VISIONOS_STREAMS_MAX_VISITORS && reason === STREAMS_TOKEN_EXPERIMENT_REASON; visitors++) {
       response = await requestVisionOsPlayer(videoId, nextVisitor(), signal, previewSignal)
       reason = fallbackReason(response.data, videoId)
     }
