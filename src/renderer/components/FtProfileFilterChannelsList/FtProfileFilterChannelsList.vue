@@ -264,18 +264,20 @@ function handleProfileFilterChange(filter) {
   selectedFilter.value = filter
 }
 
-function addChannelsToProfile() {
+async function addChannelsToProfile() {
   if (selected.size === 0) {
     showToast({ message: t('Profile.No channel(s) have been selected'), icon: ['fas', 'circle-exclamation'] })
   } else {
     const subscriptions = sourceProfile.value.subscriptions.filter((channel) => selected.has(channel.id))
 
-    // Push only the selected channels, like subscribing, so channels changed elsewhere stay
-    for (const channel of deepCopy(subscriptions)) {
-      store.dispatch('addChannelToProfiles', { channel, profileIds: [props.profile._id] })
+    // Adds only the selected channels, in one write, so channels changed elsewhere stay
+    if (!await store.dispatch('mergeImportedProfile', { _id: props.profile._id, subscriptions: deepCopy(subscriptions) })) {
+      showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
+      return
     }
     showToast({ message: t('Profile.Profile has been updated'), icon: ['fas', 'user-check'] })
-    selectNone()
+    // Channels selected while it saved stay
+    subscriptions.forEach(channel => selected.delete(channel.id))
   }
 }
 </script>

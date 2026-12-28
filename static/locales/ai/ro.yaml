@@ -3480,6 +3480,7 @@ Downloads:
   Time Range and Chapters: Interval de timp și capitole
   Start Time: Ora de început
   End Time: Ora de sfârșit
+  Time Range Invalid: 'Folosește timpi precum 1:30 sau 1:02:30, cu sfârșitul după început.'
   Split by Chapters: Împarte în fișiere separate după capitole
   Remove Segments: Elimină segmentele
   Subtitles and Metadata: Subtitrări și metadate

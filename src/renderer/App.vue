@@ -1960,15 +1960,7 @@ async function prepareAndReloadTab(tabId = activeTabId.value) {
     return
   }
 
-  if (tab.route.path.startsWith('/watch/')) {
-    const timestamp = store.getters.getWatchTimestamp(tabId)
-    if (typeof timestamp === 'number' && timestamp > 0) {
-      navigation.prepareReload(tabId, {
-        path: tab.route.path,
-        query: { ...tab.route.query, oneTimeTimestamp: Math.floor(timestamp) }
-      })
-    }
-  }
+  navigation.prepareReload(tabId)
   store.dispatch('reloadTab', tabId)
 }
 

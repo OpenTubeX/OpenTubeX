@@ -3474,6 +3474,7 @@ Downloads:
   Time Range and Chapters: Časový rozsah a kapitoly
   Start Time: Čas začiatku
   End Time: Čas konca
+  Time Range Invalid: 'Zadajte časy ako 1:30 alebo 1:02:30, koniec musí byť po začiatku.'
   Split by Chapters: Rozdeliť kapitoly do samostatných súborov
   Remove Segments: Odstrániť segmenty
   Subtitles and Metadata: Titulky a metaúdaje

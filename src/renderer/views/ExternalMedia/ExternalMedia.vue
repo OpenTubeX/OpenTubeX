@@ -940,6 +940,8 @@ const currentTime = ref(0)
 const startTime = ref(null)
 /** @type {number | null} where a timestamp link starts the media, instead of the saved position */
 let startTimestamp = null
+/** Whether `startTimestamp` is where the media played when the tab reloaded, see `prepareReload` */
+let startsAfterReload = false
 /**
  * Where playback failed, for a retry to continue there, and the timestamp link
  * it followed. A link opened since then replaces the position.
@@ -1838,7 +1840,9 @@ function restoreCompanionPosition() {
  * @param {number | null} duration
  */
 function getStartPosition(duration) {
-  if (startTimestamp !== null && (!Number.isFinite(duration) || startTimestamp < duration)) return startTimestamp
+  // Like a saved position, one kept over a reload restarts media within two seconds of its end.
+  const end = startsAfterReload ? duration - 2 : duration
+  if (startTimestamp !== null && (!Number.isFinite(duration) || startTimestamp < end)) return startTimestamp
   if (musicMode.value) return null
   if (!store.getters.getRememberHistory || playsSection.value || store.getters.getWatchedProgressSavingMode === 'never') return null
   const position = historyEntry.value?.watchProgress
@@ -1853,12 +1857,19 @@ function getQueryTimestamp() {
   return Number.isFinite(seconds) && seconds >= 0 ? seconds : null
 }
 
+/** @returns {number | null} */
+function getReloadPosition() {
+  const seconds = parseFloat(route.query.oneTimeTimestamp)
+  return seconds >= 0 ? seconds : null
+}
+
 /** Like on the watch page, restoring or reloading the tab later resumes instead of returning to the timestamp. */
 function consumeTimestamp() {
   appliedQueryTimestamp = null
-  if (!('timestamp' in route.query)) return
+  if (!('timestamp' in route.query) && !('oneTimeTimestamp' in route.query)) return
   const query = { ...route.query }
   delete query.timestamp
+  delete query.oneTimeTimestamp
   router.replace({
     path: route.path,
     query,
@@ -2047,6 +2058,7 @@ function applyQueryTimestamp() {
   appliedQueryTimestamp = route.query.timestamp
   // The first history write also stores the latest link
   startTimestamp = seconds
+  startsAfterReload = false
   if (source.value?.separateAudioUrl && !hasCompanionMetadata()) {
     // Only both tracks' lengths tell which one supplies the timeline, so the
     // companion restore applies the link once the soundtrack's metadata arrives.
@@ -2806,6 +2818,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
   setWatchTimestamp(tabId, null)
   startTime.value = null
   startTimestamp = null
+  startsAfterReload = false
   // A retry whose extraction fails keeps the position for the next one
   failedPlayback = retriedPlayback
   appliedQueryTimestamp = null
@@ -2907,9 +2920,13 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     applyChannelPreferences()
     if (!result.source?.isLive) {
       // A timestamp link opened since playback failed replaces the position
-      startTimestamp = retriedPlayback !== null && (route.query.timestamp ?? null) === retriedPlayback.timestamp
-        ? retriedPlayback.position
-        : getQueryTimestamp()
+      const reloadPosition = getReloadPosition()
+      if (retriedPlayback !== null && (route.query.timestamp ?? null) === retriedPlayback.timestamp) {
+        startTimestamp = retriedPlayback.position
+      } else {
+        startTimestamp = reloadPosition ?? getQueryTimestamp()
+        startsAfterReload = reloadPosition !== null
+      }
       // Separate tracks wait for their metadata before choosing the position.
       startTime.value = getStartPosition(result.source?.separateAudioUrl ? null : result.info.duration)
       lastSavedPosition = startTime.value ?? 0

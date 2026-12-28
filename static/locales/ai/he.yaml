@@ -3537,6 +3537,7 @@ Downloads:
   Time Range and Chapters: טווח זמן ופרקים
   Start Time: זמן התחלה
   End Time: זמן סיום
+  Time Range Invalid: 'יש להשתמש בזמנים כמו 1:30 או 1:02:30, כשהסיום אחרי ההתחלה.'
   Split by Chapters: פיצול לקובץ נפרד לכל פרק
   Remove Segments: הסרת מקטעים
   Subtitles and Metadata: כתוביות ומטא-נתונים

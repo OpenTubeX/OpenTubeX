@@ -54,5 +54,6 @@ export function downloadStartFailedMessage(result, customArgs, globalArgs, trans
     // Non-breaking hyphens keep a line break out of the option's leading dashes.
     if (option !== undefined) return translate('Downloads.Unsupported yt-dlp Option', { option: option.replaceAll('-', '\u2011') })
   }
+  if (result?.error === 'invalid-time-range') return translate('Downloads.Time Range Invalid')
   return translate('Downloads.Download Failed')
 }

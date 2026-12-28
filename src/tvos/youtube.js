@@ -17,6 +17,11 @@ import {
   parseLocalPlaylistPage,
   parseLocalWatchNextVideo,
 } from '../renderer/helpers/api/local'
+import {
+  isChannelHiddenByPreferences,
+  isPlaylistHiddenByPreferences,
+  isVideoHiddenByPreferences,
+} from '../renderer/helpers/subscriptionFilters'
 import { formatViewCount, getChannelPlaylistId, getRelativeTimeFromDate, getVideoThumbnailUrl } from '../renderer/helpers/utils'
 import store from '../renderer/store/index'
 import { toTimedAutomaticCaptionUrl } from '../youtubeSubtitle'
@@ -87,12 +92,45 @@ function numberOrUndefined(value) {
 }
 
 /**
+ * The block lists, which this app applies by leaving items out. It can't blur
+ * them, so it leaves them out in that mode too, like the notifications.
+ */
+export function blockLists() {
+  const getters = store.getters
+  return {
+    hiddenChannelNames: getters.getActiveChannelsHiddenNames,
+    hiddenVideoIds: getters.getActiveVideosHiddenIds,
+    aiSlopChannels: getters.getAiSlopBlockedChannels,
+    forbiddenTitles: getters.getActiveForbiddenTitles,
+  }
+}
+
+/** The settings that hide live streams and premieres in lists */
+export function hiddenVideoKinds() {
+  return {
+    hideLiveStreams: store.getters.getHideLiveStreams,
+    hideUpcomingPremieres: store.getters.getHideUpcomingPremieres,
+    now: Date.now(),
+  }
+}
+
+/**
+ * Like on the watch page, positions stay hidden while saving them is off.
+ * @param {string} id a video ID
+ * @returns {number | undefined}
+ */
+function savedProgress(id) {
+  return store.getters.getWatchedProgressSavingMode === 'never'
+    ? undefined
+    : numberOrUndefined(toRaw(store.getters.getHistoryCacheById)?.[id]?.watchProgress)
+}
+
+/**
  * A video of a list, with the profile's progress from its history.
  * @param {any} video a parsed list video
  */
 export function toVideo(video) {
   const id = video.videoId ?? video.id
-  const history = toRaw(store.getters.getHistoryCacheById)?.[id]
   const viewCount = numberOrUndefined(video.viewCount)
   const published = numberOrUndefined(video.published)
   return {
@@ -113,7 +151,7 @@ export function toVideo(video) {
       : typeof video.publishedText === 'string' ? video.publishedText : undefined,
     liveNow: video.liveNow === true,
     thumbnail: thumbnailOf(id),
-    watchProgress: numberOrUndefined(history?.watchProgress),
+    watchProgress: savedProgress(id),
   }
 }
 
@@ -140,20 +178,43 @@ function toListItems(items) {
   return items.map(toListItem).filter(item => item !== null)
 }
 
+/** @param {any[]} results */
+function searchItems(results) {
+  const lists = blockLists()
+  const videoFilters = { ...lists, ...hiddenVideoKinds() }
+  return toListItems(results.filter(item => {
+    switch (item?.type) {
+      case 'video': return !isVideoHiddenByPreferences(item, videoFilters)
+      case 'channel': return !isChannelHiddenByPreferences(item, lists)
+      case 'playlist': return !isPlaylistHiddenByPreferences(item, lists)
+      default: return false
+    }
+  }))
+}
+
+/** @param {{ results: any[], continuationData: any }} response */
+async function searchPage(response) {
+  let items = searchItems(response.results)
+  // The app has nothing to scroll to on an empty page, and would not ask for more.
+  for (let pages = 0; items.length === 0 && response.continuationData && pages < 4; pages++) {
+    response = await getLocalSearchContinuation(response.continuationData)
+    items = searchItems(response.results)
+  }
+  return { items, continuation: rememberContinuation('search', response.continuationData) }
+}
+
 /**
  * @param {{ query: string }} input
  */
 export async function search({ query }) {
-  const response = await getLocalSearchResults(query, { type: 'all', time: '', duration: '', features: [], prioritize: 'relevance' }, store.getters.getShowFamilyFriendlyOnly)
-  return { items: toListItems(response.results), continuation: rememberContinuation('search', response.continuationData) }
+  return await searchPage(await getLocalSearchResults(query, { type: 'all', time: '', duration: '', features: [], prioritize: 'relevance' }, store.getters.getShowFamilyFriendlyOnly))
 }
 
 /**
  * @param {{ continuation: string }} input
  */
 export async function searchMore({ continuation }) {
-  const response = await continueList(continuation, 'search', ({ data }) => getLocalSearchContinuation(data))
-  return { items: toListItems(response.results), continuation: rememberContinuation('search', response.continuationData) }
+  return await continueList(continuation, 'search', async ({ data }) => searchPage(await getLocalSearchContinuation(data)))
 }
 
 /**
@@ -205,13 +266,23 @@ export async function playlistMore({ continuation }) {
 }
 
 /**
+ * Like on the channel pages of the other apps, hidden channels and videos still show.
+ * @param {any[]} videos
+ */
+function channelVideos(videos) {
+  const filters = { ...hiddenVideoKinds(), forbiddenTitles: blockLists().forbiddenTitles }
+  return videos.filter(video => !isVideoHiddenByPreferences(video, filters)).map(toVideo)
+}
+
+/**
  * The channel's newest uploads, with more from its uploads playlist.
  * @param {{ id: string }} input
  */
 export async function channel({ id }) {
   // Throws YouTube's reason for a deleted or terminated channel
   const result = await getLocalChannelVideos(id, store.getters.getShowFamilyFriendlyOnly)
-  const videos = result.videos.map(toVideo)
+  /** @type {any[]} */
+  const videos = result.videos
   /** @type {string | null} */
   let continuation = null
   if (videos.length > 0) {
@@ -220,15 +291,18 @@ export async function channel({ id }) {
       // The playlist continues after the videos the channel page showed.
       const page = parseLocalPlaylistPage(uploads.items, 0)
       if (page.length >= videos.length || uploads.has_continuation) {
-        continuation = rememberContinuation('uploads', { playlist: uploads, shown: new Set(videos.map(video => video.id)) })
+        continuation = rememberContinuation('uploads', { playlist: uploads, shown: new Set(videos.map(video => video.videoId)) })
       }
     } catch {
       // The channel page's videos are all there is.
     }
   }
+  let page = { items: channelVideos(videos), continuation }
+  // The app has nothing to scroll to on an empty page, and would not ask for more.
+  if (page.items.length === 0 && continuation) page = await channelMore({ continuation })
   return {
     channel: { id, name: result.name ?? '', thumbnail: httpsUrl(result.thumbnailUrl), handle: result.handle ?? undefined },
-    videos: { items: videos, continuation },
+    videos: page,
   }
 }
 
@@ -246,7 +320,7 @@ export async function channelMore({ continuation }) {
     // A page of videos the channel page already showed adds nothing for the
     // app to scroll to, which would then not ask for more.
     for (let pages = 0; page; pages++) {
-      videos = parseLocalPlaylistPage(page.items, 0).map(toVideo).filter(video => !shown.has(video.id))
+      videos = channelVideos(parseLocalPlaylistPage(page.items, 0)).filter(video => !shown.has(video.id))
       if (videos.length > 0 || !page.has_continuation || pages === 4) break
       page = await getLocalPlaylistContinuation(page)
     }
@@ -299,7 +373,8 @@ export async function playback({ id }) {
       return []
     }
   })
-  const history = toRaw(store.getters.getHistoryCacheById)?.[id]
+  const relatedFilters = { ...blockLists(), hideChannelsBasedOnText: false }
+  const progress = savedProgress(id)
   const lengthSeconds = numberOrUndefined(details.duration)
   return {
     video: toVideo({
@@ -315,9 +390,9 @@ export async function playback({ id }) {
     hlsUrl: streaming?.hls_manifest_url ?? undefined,
     muxedUrl: muxed?.url ?? undefined,
     captions: captionsOf(info.captions?.caption_tracks),
-    related: toListItems(related.filter(Boolean).map(video => ({ type: 'video', ...video }))),
+    related: toListItems(related.filter(video => video && !isVideoHiddenByPreferences(video, relatedFilters)).map(video => ({ type: 'video', ...video }))),
     // Like the other apps, a finished video starts over.
-    resumeSeconds: history && lengthSeconds && history.watchProgress < lengthSeconds - 10 ? history.watchProgress : undefined,
+    resumeSeconds: progress && lengthSeconds && progress < lengthSeconds - 10 ? progress : undefined,
     // The setting that plays Up Next's first video at the end
     playNext: store.getters.getPlayNextVideo === true,
   }

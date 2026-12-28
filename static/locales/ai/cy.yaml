@@ -3514,6 +3514,7 @@ Downloads:
   Time Range and Chapters: Ystod amser a phenodau
   Start Time: Amser dechrau
   End Time: Amser gorffen
+  Time Range Invalid: 'Defnyddiwch amseroedd fel 1:30 neu 1:02:30, gyda’r diwedd ar ôl y dechrau.'
   Split by Chapters: Rhannu'n ffeiliau ar wahân fesul pennod
   Remove Segments: Tynnu segmentau
   Subtitles and Metadata: Isdeitlau a metadata

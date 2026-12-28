@@ -3581,6 +3581,7 @@ Downloads:
   Time Range and Chapters: بازه زمانی و فصل‌ها
   Start Time: زمان شروع
   End Time: زمان پایان
+  Time Range Invalid: 'زمان‌ها را مانند 1:30 یا 1:02:30 وارد کنید و پایان باید بعد از شروع باشد.'
   Split by Chapters: جداسازی هر فصل در فایلی جداگانه
   Remove Segments: حذف بخش‌ها
   Subtitles and Metadata: زیرنویس و فراداده

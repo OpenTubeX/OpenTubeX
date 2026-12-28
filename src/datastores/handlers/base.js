@@ -1336,7 +1336,11 @@ class Profiles {
 
   /** Merges an imported profile when it is written, so subscriptions added meanwhile stay */
   static mergeImported(imported) {
-    return this._saveMerged(imported, mergeImportedProfile)
+    return this._saveMerged(imported, (current, imported) => {
+      // Without a name, it only adds channels to a profile, which can be deleted meanwhile
+      if (!current && imported.name === undefined) throw new Error('The profile no longer exists')
+      return mergeImportedProfile(current, imported)
+    })
   }
 
   static _saveMerged(imported, merge) {

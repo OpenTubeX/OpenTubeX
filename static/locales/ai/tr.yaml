@@ -3475,6 +3475,7 @@ Downloads:
   Time Range and Chapters: Zaman Aralığı ve Bölümler
   Start Time: Başlangıç Zamanı
   End Time: Bitiş Zamanı
+  Time Range Invalid: '1:30 veya 1:02:30 gibi süreler kullanın; bitiş başlangıçtan sonra olmalıdır.'
   Split by Chapters: Bölümlere göre ayrı dosyalara ayır
   Remove Segments: Bölümleri kaldır
   Subtitles and Metadata: Alt Yazılar ve Meta Veriler

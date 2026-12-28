@@ -3474,6 +3474,7 @@ Downloads:
   Time Range and Chapters: 時間範囲とチャプター
   Start Time: 開始時刻
   End Time: 終了時刻
+  Time Range Invalid: '1:30 や 1:02:30 のような形式で入力し、終了は開始より後にしてください。'
   Split by Chapters: チャプターごとに別のファイルへ分割
   Remove Segments: 区間を削除
   Subtitles and Metadata: 字幕とメタデータ

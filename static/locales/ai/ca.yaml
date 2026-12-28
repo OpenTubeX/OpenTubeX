@@ -4155,6 +4155,7 @@ Downloads:
   Time Range and Chapters: Interval de temps i capítols
   Start Time: Hora inicial
   End Time: Hora final
+  Time Range Invalid: 'Feu servir temps com ara 1:30 o 1:02:30, amb el final després de l’inici.'
   Split by Chapters: Divideix en fitxers separats per capítol
   Remove Segments: Suprimeix segments
   Subtitles and Metadata: Subtítols i metadades

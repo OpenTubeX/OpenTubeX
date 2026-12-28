@@ -3494,6 +3494,7 @@ Downloads:
   Time Range and Chapters: Khoảng thời gian và chương
   Start Time: Thời gian bắt đầu
   End Time: Thời gian kết thúc
+  Time Range Invalid: 'Dùng thời gian như 1:30 hoặc 1:02:30, với điểm kết thúc sau điểm bắt đầu.'
   Split by Chapters: Tách thành tệp riêng theo chương
   Remove Segments: Xóa phân đoạn
   Subtitles and Metadata: Phụ đề và siêu dữ liệu

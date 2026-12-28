@@ -3484,6 +3484,7 @@ Downloads:
   Time Range and Chapters: Aikaväli ja luvut
   Start Time: Aloitusaika
   End Time: Lopetusaika
+  Time Range Invalid: 'Käytä aikoja kuten 1:30 tai 1:02:30; lopun on oltava alun jälkeen.'
   Split by Chapters: Jaa luvut erillisiksi tiedostoiksi
   Remove Segments: Poista segmenttejä
   Subtitles and Metadata: Tekstitykset ja metatiedot

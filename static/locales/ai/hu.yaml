@@ -3475,6 +3475,7 @@ Downloads:
   Time Range and Chapters: Időtartomány és fejezetek
   Start Time: Kezdési idő
   End Time: Befejezési idő
+  Time Range Invalid: 'Használjon 1:30 vagy 1:02:30 formájú időpontokat, és a vége legyen a kezdet után.'
   Split by Chapters: Felosztás fejezetenként külön fájlokra
   Remove Segments: Szegmensek eltávolítása
   Subtitles and Metadata: Feliratok és metaadatok

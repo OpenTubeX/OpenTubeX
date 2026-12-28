@@ -57,6 +57,9 @@ struct SearchView: View {
     @State private var results: [ListItem] = []
     @State private var continuation: String?
     @State private var loading = false
+    /// Whether the last page added nothing that asks for the next one as it comes into view, as the block lists can hide all of it.
+    @State private var stalled = false
+    @State private var pageError: String?
     @State private var error: String?
     /// Changes with the query, so pages of an earlier query are dropped.
     @State private var generation = 0
@@ -69,10 +72,13 @@ struct SearchView: View {
     var body: some View {
         ScrollView {
             if let error {
-                MessageView(message: error)
+                MessageView(message: error) {
+                    Button(t(.retry)) { Task { await search(query.trimmingCharacters(in: .whitespaces), generation) } }
+                }
             } else {
                 ItemGrid(items: results) { loadMore() }
                     .padding(.vertical, 40)
+                if stalled, continuation != nil { LoadMoreButton(error: pageError, action: loadMore) }
             }
             if loading { ProgressView() }
         }
@@ -87,6 +93,8 @@ struct SearchView: View {
         }
         .task(id: query) {
             generation += 1
+            let owner = generation
+            loading = false
             // The next page of the previous query does not belong to this one.
             continuation = nil
             // Suggestions while typing, then the results once the query settles.
@@ -101,21 +109,26 @@ struct SearchView: View {
                 return
             }
             suggestions = (try? await CoreRuntime.shared.invoke("searchSuggestions", ["query": text], as: [String].self)) ?? []
-            await search(text)
+            await search(text, owner)
         }
     }
 
-    private func search(_ text: String) async {
+    private func search(_ text: String, _ owner: Int) async {
+        // Retry stays enabled while its search runs, as a disabled button would lose the focus.
+        guard owner == generation, !loading else { return }
         loading = true
-        defer { loading = false }
+        defer { if owner == generation { loading = false } }
         do {
             let response = try await CoreRuntime.shared.invoke("search", ["query": text], as: Results.self)
-            guard text == query.trimmingCharacters(in: .whitespaces) else { return }
+            guard owner == generation else { return }
             results = response.items
             continuation = response.continuation
+            stalled = results.isEmpty
+            pageError = nil
             error = nil
         } catch is CancellationError {
         } catch {
+            guard owner == generation else { return }
             self.error = error.localizedDescription
         }
     }
@@ -126,12 +139,20 @@ struct SearchView: View {
         let owner = generation
         loading = true
         Task {
-            defer { loading = false }
-            if let response = try? await CoreRuntime.shared.invoke("searchMore", ["continuation": token], as: Results.self),
-               owner == generation {
+            defer { if owner == generation { loading = false } }
+            do {
+                let response = try await CoreRuntime.shared.invoke("searchMore", ["continuation": token], as: Results.self)
+                guard owner == generation else { return }
                 let known = Set(results.map(\.id))
-                results += response.items.filter { !known.contains($0.id) }
+                let added = response.items.filter { !known.contains($0.id) }
+                results += added
                 continuation = response.continuation
+                stalled = added.isEmpty
+                pageError = nil
+            } catch {
+                guard owner == generation else { return }
+                stalled = true
+                pageError = error.localizedDescription
             }
         }
     }
@@ -222,6 +243,9 @@ struct ChannelView: View {
     @State private var continuation: String?
     @State private var error: String?
     @State private var loadingMore = false
+    /// Whether the last page added nothing that asks for the next one, see `SearchView`.
+    @State private var stalled = false
+    @State private var pageError: String?
 
     var body: some View {
         ScrollView {
@@ -249,6 +273,9 @@ struct ChannelView: View {
                     ProgressView().frame(maxWidth: .infinity)
                 } else {
                     VideoGrid(videos: videos, onReachEnd: loadMore)
+                    if stalled, continuation != nil {
+                        LoadMoreButton(error: pageError, action: loadMore)
+                    }
                     if loadingMore { ProgressView().frame(maxWidth: .infinity) }
                 }
             }
@@ -264,6 +291,8 @@ struct ChannelView: View {
             self.page = page
             videos = page.videos.items
             continuation = page.videos.continuation
+            stalled = videos.isEmpty
+            pageError = nil
         } catch {
             self.error = error.localizedDescription
         }
@@ -275,10 +304,17 @@ struct ChannelView: View {
         loadingMore = true
         Task {
             defer { loadingMore = false }
-            if let more = try? await CoreRuntime.shared.invoke("channelMore", ["continuation": token], as: Page<Video>.self) {
+            do {
+                let more = try await CoreRuntime.shared.invoke("channelMore", ["continuation": token], as: Page<Video>.self)
                 let known = Set(videos.map(\.id))
-                videos += more.items.filter { !known.contains($0.id) }
+                let added = more.items.filter { !known.contains($0.id) }
+                videos += added
                 continuation = more.continuation
+                stalled = added.isEmpty
+                pageError = nil
+            } catch {
+                stalled = true
+                pageError = error.localizedDescription
             }
         }
     }
@@ -294,6 +330,9 @@ struct PlaylistView: View {
     @State private var error: String?
     @State private var loaded = false
     @State private var loadingMore = false
+    /// Whether the last page added nothing that asks for the next one, see `SearchView`.
+    @State private var stalled = false
+    @State private var pageError: String?
 
     var body: some View {
         ScrollView {
@@ -315,6 +354,9 @@ struct PlaylistView: View {
                             })
                             : AnyView(EmptyView())
                     })
+                    if stalled, continuation != nil {
+                        LoadMoreButton(error: pageError, action: loadMore)
+                    }
                     if loadingMore { ProgressView().frame(maxWidth: .infinity) }
                 }
             }
@@ -339,6 +381,9 @@ struct PlaylistView: View {
             title = page.playlist.title
             videos = page.videos.items
             continuation = page.videos.continuation
+            pageError = nil
+            // The button stays after a failed page, as the last card can already be in view and won't ask again.
+            if videos.isEmpty { stalled = true }
             loaded = true
         } catch {
             self.error = error.localizedDescription
@@ -353,12 +398,23 @@ struct PlaylistView: View {
             defer { loadingMore = false }
             let method = playlist.isUserPlaylist == true ? "userPlaylistMore" : "playlistMore"
             while let token = continuation {
-                let more = try? await CoreRuntime.shared.invoke(method, ["continuation": token], as: Page<Video>.self)
+                let more: Result<Page<Video>, Error>
+                do {
+                    more = .success(try await CoreRuntime.shared.invoke(method, ["continuation": token], as: Page<Video>.self))
+                } catch {
+                    more = .failure(error)
+                }
                 // A reload meanwhile replaced the list this page continues, so the new list's next page loads instead.
                 guard continuation == token else { continue }
-                if let more {
-                    videos += more.items
-                    continuation = more.continuation
+                switch more {
+                case .success(let page):
+                    videos += page.items
+                    continuation = page.continuation
+                    stalled = page.items.isEmpty
+                    pageError = nil
+                case .failure(let error):
+                    stalled = true
+                    pageError = error.localizedDescription
                 }
                 return
             }

@@ -966,7 +966,6 @@ export {
   getConfiguredKeyboardShortcuts,
   getElectronAccelerator,
   isKeyboardShortcutEditable,
-  isKeyboardShortcutRange,
   parseKeyboardShortcutOverrides,
   sanitizeKeyboardShortcutOverrides,
   PlayerIcons,

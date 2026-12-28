@@ -3798,6 +3798,7 @@ Downloads:
   Time Range and Chapters: Tydreeks en hoofstukke
   Start Time: Begintyd
   End Time: Eindtyd
+  Time Range Invalid: 'Gebruik tye soos 1:30 of 1:02:30, met die einde ná die begin.'
   Split by Chapters: Verdeel per hoofstuk in afsonderlike lêers
   Remove Segments: Verwyder segmente
   Subtitles and Metadata: Onderskrifte en metadata

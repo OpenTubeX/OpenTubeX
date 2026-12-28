@@ -75,6 +75,20 @@ extension MessageView where Actions == EmptyView {
     }
 }
 
+/// Loads the next page where no card at the end of a list does, with the error if that failed.
+struct LoadMoreButton: View {
+    let error: String?
+    let action: () -> Void
+
+    var body: some View {
+        VStack(spacing: 20) {
+            if let error { Text(error).foregroundStyle(.secondary).multilineTextAlignment(.center) }
+            Button(t(.loadMore), action: action)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
 /// A grid of cards that asks for more as its end comes into view.
 struct CardGrid<Item, Card: View>: View {
     let items: [Item]

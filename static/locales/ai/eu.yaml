@@ -3484,6 +3484,7 @@ Downloads:
   Time Range and Chapters: Denbora-tartea eta kapituluak
   Start Time: Hasiera-unea
   End Time: Amaiera-unea
+  Time Range Invalid: 'Erabili 1:30 edo 1:02:30 bezalako denborak, amaiera hasieraren ondoren dela.'
   Split by Chapters: Zatitu kapitulu bakoitza fitxategi bereizi batean
   Remove Segments: Kendu segmentuak
   Subtitles and Metadata: Azpitituluak eta metadatuak

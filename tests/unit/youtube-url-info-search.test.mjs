@@ -129,3 +129,10 @@ test('clip links are resolved as clips instead of channels', async () => {
   // Resolving a clip sends its ID to YouTube, which another site's address must not reach
   assert.equal((await getYoutubeUrlInfo(createContext({}, 'tab-1'), 'https://example.com/clip/private')).urlType, 'unknown')
 })
+
+test('link times without a final unit count the seconds, like YouTube', async () => {
+  for (const [time, seconds] of [['1m30', 90], ['1m30s', 90], ['1h5', 3605], ['2m', 120]]) {
+    const { timestamp } = await getYoutubeUrlInfo(createContext({}, 'tab'), `https://youtu.be/jNQXAC9IVRw?t=${time}`)
+    assert.equal(Number(timestamp), seconds, time)
+  }
+})

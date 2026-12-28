@@ -3498,6 +3498,7 @@ Downloads:
   Time Range and Chapters: Времеви диапазон и глави
   Start Time: Начален час
   End Time: Краен час
+  Time Range Invalid: 'Използвайте времена като 1:30 или 1:02:30, като краят е след началото.'
   Split by Chapters: Разделяне в отделни файлове по глави
   Remove Segments: Премахване на сегменти
   Subtitles and Metadata: Субтитри и метаданни

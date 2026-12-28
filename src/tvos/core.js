@@ -67,6 +67,7 @@ const api = {
 if (process.env.TVOS_CORE_TESTING) {
   api.testRegister = testing.register
   api.testApprovePairing = testing.approvePairing
+  api.testUpdateSetting = testing.updateSetting
   api.testCreateProfile = testing.createProfile
   api.testHoldScopedAction = testing.holdScopedAction
   api.testReleaseScopedAction = testing.releaseScopedAction

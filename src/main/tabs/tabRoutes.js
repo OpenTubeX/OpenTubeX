@@ -81,8 +81,8 @@ export function getRouteFromUrl(url) {
 }
 
 /**
- * `oneTimeTimestamp` is only meant to be consumed once by the Watch view
- * (e.g. after a SABR player reload). If it survives into a persisted tab
+ * `oneTimeTimestamp` is only meant to be consumed once by the page that
+ * plays the video (e.g. after a SABR player reload). If it survives into a persisted tab
  * session, restoring the tab jumps to the stale reload position instead of
  * the newer watch progress saved in the history database.
  * @param {string} url

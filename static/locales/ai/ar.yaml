@@ -3483,6 +3483,7 @@ Downloads:
   Time Range and Chapters: النطاق الزمني والفصول
   Start Time: وقت البدء
   End Time: وقت الانتهاء
+  Time Range Invalid: 'استخدم أوقاتًا مثل 1:30 أو 1:02:30، على أن تكون النهاية بعد البداية.'
   Split by Chapters: تقسيم إلى ملفات منفصلة حسب الفصل
   Remove Segments: إزالة القطاعات
   Subtitles and Metadata: الترجمة والبيانات الوصفية

@@ -94,7 +94,7 @@
         <FtButton
           :label="t('Downloads.Save Template')"
           :icon="['fas', 'floppy-disk']"
-          :disabled="draftName.trim() === '' || filenameTemplateInvalid"
+          :disabled="draftName.trim() === '' || optionsInvalid"
           @click="saveTemplate"
         />
         <FtButton
@@ -125,6 +125,7 @@ import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
   getDownloadTemplateOptions,
+  invalidDownloadTimes,
   normalizeDownloadOptions,
   parseCustomDownloadTemplates,
   replaceAutomaticDownloadTemplateReferences
@@ -161,7 +162,8 @@ const templateSelectionValues = computed(() => [
   ...customTemplates.value.map(template => `template:${template.name}`)
 ])
 const { formatOptionKey, formatLabel, selectedCodec, codecNames, codecValues } = useDownloadFormatOptions(options)
-const filenameTemplateInvalid = computed(() => !isSafeDownloadFilenameTemplate(options.filenameTemplate))
+const optionsInvalid = computed(() => !isSafeDownloadFilenameTemplate(options.filenameTemplate) ||
+  Object.values(invalidDownloadTimes(options)).includes(true))
 
 function normalizedOptions(source) {
   return normalizeDownloadOptions(source ?? {}, baseOptions())
@@ -209,7 +211,7 @@ function updateReferences(oldValue, replacementValue) {
 
 function saveTemplate() {
   const name = draftName.value.trim()
-  if (name === '' || filenameTemplateInvalid.value) return
+  if (name === '' || optionsInvalid.value) return
 
   const previousName = selectedTemplateName.value
   if (customTemplates.value.some(template => template.name === name && template.name !== previousName)) {

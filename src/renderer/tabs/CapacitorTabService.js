@@ -20,6 +20,8 @@ import { findSharedSession, getSyncTabRoute } from '../helpers/sync-sessions.js'
 import { normalizeLegacyTabTitle } from '../../legacyTabTitle.js'
 import { findOpenerTabReplacementId } from '../../tabCloseFocus.js'
 import { readStoredJson } from '../helpers/deviceStorage.js'
+import { buildFullPath } from '../../tabRouteParts.js'
+import { normalizeRoute } from './routes.js'
 
 const STORAGE_KEY = 'opentubex-capacitor-tabs'
 const SESSION_SAVE_DELAY_MS = 250
@@ -382,15 +384,7 @@ export class CapacitorTabService {
     const tab = this.store.getters.getTabById(tabId)
     if (!tab) return false
 
-    if (tab.route.path.startsWith('/watch/')) {
-      const timestamp = this.store.getters.getWatchTimestamp(tabId)
-      if (typeof timestamp === 'number' && timestamp > 0) {
-        this.navigation.prepareReload(tabId, {
-          path: tab.route.path,
-          query: { ...tab.route.query, oneTimeTimestamp: Math.floor(timestamp) }
-        })
-      }
-    }
+    this.navigation.prepareReload(tabId)
 
     const previous = this.currentSession()
     const session = reloadCapacitorTab(previous, tabId)
@@ -787,14 +781,22 @@ function findReplacementTabId(tabs, tabId, focus = 'lastActiveTab', activationHi
   return (preferred ?? fallback)?.id ?? null
 }
 
+/** Leaves out `oneTimeTimestamp`, so a restored tab uses the newer saved position, as in main/tabs/tabRoutes.js */
+function toPersistedRoute(route) {
+  if (!('oneTimeTimestamp' in route.query)) return route
+  const query = { ...route.query }
+  delete query.oneTimeTimestamp
+  return normalizeRoute({ ...route, query, fullPath: buildFullPath(route.path, query, route.hash) })
+}
+
 function toPersistedSession(session, rememberHistory) {
   const serializeTab = (tab, includeLoadState) => ({
     id: tab.id,
     title: tab.title,
     isPinned: tab.isPinned,
     placementOpenerTabId: tab.placementOpenerTabId,
-    route: tab.route,
-    ...(rememberHistory && { history: tab.history, historyIndex: tab.historyIndex }),
+    route: toPersistedRoute(tab.route),
+    ...(rememberHistory && { history: tab.history.map(entry => ({ ...entry, route: toPersistedRoute(entry.route) })), historyIndex: tab.historyIndex }),
     ...(includeLoadState && {
       isUnloaded: tab.loadState === 'unloaded',
       automaticallyUnloaded: tab.loadState === 'unloaded' && tab.automaticallyUnloaded === true

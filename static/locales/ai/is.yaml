@@ -3491,6 +3491,7 @@ Downloads:
   Time Range and Chapters: Tímamörk og kaflar
   Start Time: Upphafstími
   End Time: Lokatími
+  Time Range Invalid: 'Notaðu tíma eins og 1:30 eða 1:02:30, þar sem endirinn er á eftir byrjuninni.'
   Split by Chapters: Skipta í aðskildar skrár eftir köflum
   Remove Segments: Fjarlægja hluta
   Subtitles and Metadata: Skjátextar og lýsigögn

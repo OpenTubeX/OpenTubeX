@@ -13,8 +13,9 @@ import { refreshSubscriptionFeed } from '../renderer/helpers/subscriptionFeedRef
 import { getSubscriptionsForFeed } from '../renderer/helpers/subscription-channels'
 import { subscribeToChannel, unsubscribeFromChannel } from '../renderer/helpers/channel-subscriptions.js'
 import { ToastEventBus } from '../renderer/helpers/utils'
+import { isVideoHiddenByPreferences } from '../renderer/helpers/subscriptionFilters'
 import { hasReachedWatchedThreshold, HISTORY_MIN_PLAYBACK_SECONDS, isHistoryEntryWatched } from '../history.js'
-import { continueList, rememberContinuation, thumbnailOf, toVideo } from './youtube.js'
+import { blockLists, continueList, hiddenVideoKinds, rememberContinuation, thumbnailOf, toVideo } from './youtube.js'
 import { emit } from './emit.js'
 import { status as syncStatus } from './sync.js'
 
@@ -84,13 +85,20 @@ async function load() {
   // apart from metadata repairs, which it counts.
   store.watch(() => store.getters.getProfileList.map(({ _id, name }) => [_id, name]),
     () => emit('profilesChanged', {}))
-  store.watch(() => store.getters.getHistoryCacheSorted, () => emit('historyChanged', {}))
+  // The settings that `feed` and `toVideo` read can sync on their own.
+  store.watch(() => [store.getters.getHistoryCacheSorted, store.getters.getWatchedProgressSavingMode], () => emit('historyChanged', {}))
   store.watch(() => [
     store.getters.getPlaylistMetadataVersion,
     store.getters.getAllPlaylists.map(({ _id, playlistName, videos }) => [_id, playlistName, videos]),
   ], () => emit('playlistsChanged', {}))
   store.watch(() => store.getters.getActiveProfile?.subscriptions, () => emit('subscriptionsChanged', {}))
-  store.watch(() => store.getters.getSubscriptionVideosFeed, () => emit('feedChanged', {}))
+  store.watch(() => [
+    store.getters.getSubscriptionVideosFeed,
+    store.getters.getActiveVideosHiddenIds,
+    store.getters.getActiveForbiddenTitles,
+    store.getters.getHideLiveStreams,
+    store.getters.getHideUpcomingPremieres,
+  ], () => emit('feedChanged', {}))
   store.watch(() => store.state.settings.currentLocale, () => emit('localeChanged', {}))
   store.watch(syncStatus, status => emit('syncChanged', status))
 
@@ -209,8 +217,11 @@ export async function feed({ refresh = false }) {
     if (result !== null) for (const id of emptyChannelIds) triedChannels.set(id, Date.now())
   }
   const { videos } = store.getters.getSubscriptionVideosFeed
+  // Like the feeds of the other apps, this one ignores the hidden channels.
+  const { hiddenVideoIds, forbiddenTitles } = blockLists()
+  const filters = { ...hiddenVideoKinds(), hiddenVideoIds, forbiddenTitles }
   return {
-    items: firstMatching(toRaw(videos), video => !video.isShort, 200).map(toVideo),
+    items: firstMatching(toRaw(videos), video => !video.isShort && !isVideoHiddenByPreferences(video, filters), 200).map(toVideo),
     refreshedAt: store.getters.getSubscriptionVideosFeed.processedAt ?? null,
   }
 }
@@ -255,17 +266,23 @@ export function continueWatching() {
 /**
  * Saves the position in a video, adding it to the history when it is new,
  * like the watch page, which waits for a few seconds of playback. `periodic` saves, made while the video plays, sync
- * less often, like those of the watch page.
+ * less often, like those of the watch page. In the semi-auto mode, they leave the position out, while stopping still saves
+ * it, as this app has no button for that.
  * @param {{ video: { id: string, title: string, author?: string, authorId?: string, lengthSeconds?: number, viewCount?: number, published?: number }, seconds: number, watched?: boolean, periodic?: boolean }} input
  */
 export async function saveProgress({ video, seconds, watched = false, periodic = false }) {
   if (!store.getters.getRememberHistory) return
+  // An entry that isn't read yet, such as after a failed load, would lose the position it keeps.
+  await store.dispatch('ensureHistoryEntries', [video.id])
   const entry = store.getters.getHistoryCacheById[video.id]
   const position = Math.max(0, Math.floor(seconds))
   if (!entry && !watched && position < HISTORY_MIN_PLAYBACK_SECONDS) return
   // Marks the video watched once it reaches the threshold in the settings, like the watch page.
   watched ||= !entry?.isWatched && hasReachedWatchedThreshold(position, video.lengthSeconds ?? entry?.lengthSeconds ?? 0, store.getters.getWatchedPercentageThreshold)
+  const mode = store.getters.getWatchedProgressSavingMode
+  const savesPosition = mode === 'auto' || (mode === 'semi-auto' && !periodic)
   if (entry && !watched) {
+    if (!savesPosition) return
     await store.dispatch(periodic ? 'updatePlaybackWatchProgress' : 'updateWatchProgress', { videoId: video.id, watchProgress: position })
     return
   }
@@ -279,7 +296,7 @@ export async function saveProgress({ video, seconds, watched = false, periodic =
     description: entry?.description ?? '',
     viewCount: video.viewCount ?? entry?.viewCount ?? 0,
     lengthSeconds: video.lengthSeconds ?? entry?.lengthSeconds ?? 0,
-    watchProgress: position,
+    watchProgress: savesPosition ? position : entry?.watchProgress ?? 0,
     isWatched: watched || entry?.isWatched === true,
     timeWatched: Date.now(),
     isLive: false,

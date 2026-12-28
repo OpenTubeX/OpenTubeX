@@ -273,13 +273,18 @@ export class TabNavigationService {
     return await this.navigate(tabId, location, 'replace')
   }
 
-  prepareReload(tabId, location) {
+  /** Lets the tab's video continue where it plays now once the tab reloads. */
+  prepareReload(tabId) {
     const tab = this.store.getters.getTabById(tabId)
-    if (!tab) {
-      return
-    }
+    if (!tab || !(tab.route.path.startsWith('/watch/') || tab.route.path === '/external-media')) return
 
-    const route = normalizeRoute(this.resolve(location, this.resolve(tab.route)))
+    const timestamp = this.store.getters.getWatchTimestamp(tabId)
+    if (!(timestamp > 0)) return
+
+    const route = normalizeRoute(this.resolve({
+      path: tab.route.path,
+      query: { ...tab.route.query, oneTimeTimestamp: Math.floor(timestamp) }
+    }, this.resolve(tab.route)))
     this.saveScroll(tabId)
     this.store.commit('prepareTabReloadRoute', { tabId, route })
     this.publishRoute(tabId, route)

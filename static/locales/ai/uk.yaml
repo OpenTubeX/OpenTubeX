@@ -3478,6 +3478,7 @@ Downloads:
   Time Range and Chapters: Часовий діапазон і розділи
   Start Time: Час початку
   End Time: Час завершення
+  Time Range Invalid: 'Вказуйте час у вигляді 1:30 або 1:02:30, кінець має бути після початку.'
   Split by Chapters: Розділити на окремі файли за розділами
   Remove Segments: Видалити сегменти
   Subtitles and Metadata: Субтитри й метадані

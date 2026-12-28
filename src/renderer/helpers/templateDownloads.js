@@ -9,6 +9,7 @@ import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
   getDownloadTemplateOptions,
+  invalidDownloadTimes,
   normalizeDownloadOptions,
   parseCustomDownloadTemplates
 } from './downloadTemplates'
@@ -183,6 +184,7 @@ export async function downloadWithTemplate(templateValue, target, locale, { reme
   if (remember) store.dispatch('updateYtDlpSelectedTemplate', templateValue)
 
   const options = normalizeDownloadOptions(templateOptions, baseDownloadOptions(locale))
+  if (Object.values(invalidDownloadTimes(options)).includes(true)) return { result: { error: 'invalid-time-range' }, options }
   let result
   try {
     result = await ytDlp.ytDlpDownload({

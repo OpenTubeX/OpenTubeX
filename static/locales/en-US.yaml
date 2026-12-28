@@ -4838,6 +4838,7 @@ Downloads:
   Time Range and Chapters: Time Range and Chapters
   Start Time: Start time
   End Time: End time
+  Time Range Invalid: 'Use times like 1:30 or 1:02:30, with the end after the start.'
   Split by Chapters: Split into separate files by chapter
   Remove Segments: Remove segments
   Subtitles and Metadata: Subtitles and Metadata
