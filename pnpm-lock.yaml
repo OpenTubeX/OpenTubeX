@@ -177,6 +177,7 @@ patchedDependencies:
   '@capawesome/capacitor-app-shortcuts@8.0.2': 2581c86d60ce7892c0b3136523994591d24ee7313bbc5fc9b4ad1c710719c70a
   '@capawesome/capacitor-clipboard@0.1.2': 729c6071cbf0e196e2212b015677cdd162c287dca48137c24250c0d056c9fd5b
   '@capawesome/capacitor-screen-orientation@8.0.4': 553715b02413090d0d1cbc8d8039e31bb714f0400012f82362e21353299af217
+  '@fontsource-variable/figtree@6.0.0': 646e6c8f8362b1cce280586f850627ab6f291ee36d1a618496cab4c9c26e943e
   '@material/material-color-utilities@0.4.0': b1ce5dea9a31733ac3ddd4b236a80185e050df5f98e48bb7fd93f8ccf3f58378
   '@vue/runtime-dom@3.5.48': c11499c5818b597097473fcaf1e7e2caa13fcca21f9a4a10cbc0b1158c70ea8a
   shaka-player@5.4.0: 70b9709ede062d91edea36632cb955ca5101b95d2d1b8fcd7bfd986d20bbc648
@@ -246,16 +247,16 @@ importers:
         version: 1.8.1
       '@fontsource-variable/figtree':
         specifier: ^6.0.0
-        version: 6.0.0
+        version: 6.0.0(patch_hash=646e6c8f8362b1cce280586f850627ab6f291ee36d1a618496cab4c9c26e943e)
       '@fontsource-variable/geist':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource-variable/google-sans':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource-variable/ibm-plex-sans':
-        specifier: ^6.0.0
-        version: 6.0.0
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource-variable/inter':
         specifier: ^5.3.2
         version: 5.3.2
@@ -895,14 +896,14 @@ packages:
   '@fontsource-variable/figtree@6.0.0':
     resolution: {integrity: sha512-fJjZUuNjKa3b/zyJzZC6+47M28sVtfJbaQjHziDSazPwhd+YpV9M967ygkPwVSvm6KHoZWBLG1aOruprrYh2Iw==}
 
-  '@fontsource-variable/geist@6.0.0':
-    resolution: {integrity: sha512-c4kbxQHB3wrKnYqGk1TiaSLDe6UifVRBAEGjAYRHBBqNdTQDjC2CMbC7YWqkvpXh04NjxXfNAV1/8SoQZ0gQQg==}
+  '@fontsource-variable/geist@6.0.1':
+    resolution: {integrity: sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw==}
 
-  '@fontsource-variable/google-sans@6.0.0':
-    resolution: {integrity: sha512-DIZCYXTosoBaGDu828xxIdOrn29aKppWjP51XyxlvFjVZBYzjSxZ4pfc9OGkn7yTjsetnSkiumtYiXSfbVA8Eg==}
+  '@fontsource-variable/google-sans@6.0.1':
+    resolution: {integrity: sha512-FBex0EZIs2Y8siCEhatwJ5Z6HnKwj1PUtkLCcZePNI79teYNvclyx0GSbgTM7uZ9ZWA44G4hviTUjNiasCjtuA==}
 
-  '@fontsource-variable/ibm-plex-sans@6.0.0':
-    resolution: {integrity: sha512-XuTi4BvcZcSWqGz2nnmUUPUrX86DooWbYVTQ5118aBZ5EesQe+tzPw0si2eKUcDnzDtATSltPiwnAVYzj/RGXQ==}
+  '@fontsource-variable/ibm-plex-sans@6.0.1':
+    resolution: {integrity: sha512-1JKylNcfUTqACAuvHqRrbdDrBOzDWximB7Ja8hkjTccIbOTi71I98LIet5qVmV0UO7HZ7D3r+lc7Yyy+Wo0WCQ==}
 
   '@fontsource-variable/inter@5.3.2':
     resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
@@ -5021,13 +5022,13 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/figtree@6.0.0': {}
+  '@fontsource-variable/figtree@6.0.0(patch_hash=646e6c8f8362b1cce280586f850627ab6f291ee36d1a618496cab4c9c26e943e)': {}
 
-  '@fontsource-variable/geist@6.0.0': {}
+  '@fontsource-variable/geist@6.0.1': {}
 
-  '@fontsource-variable/google-sans@6.0.0': {}
+  '@fontsource-variable/google-sans@6.0.1': {}
 
-  '@fontsource-variable/ibm-plex-sans@6.0.0': {}
+  '@fontsource-variable/ibm-plex-sans@6.0.1': {}
 
   '@fontsource-variable/inter@5.3.2': {}
 
