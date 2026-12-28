@@ -6,7 +6,7 @@ import { parseTakeoutSubscriptions, parseTakeoutWatchHistory } from '../../src/r
 import { mergeTakeoutHistoryRecord } from '../../src/history.js'
 import { forEachTakeoutImportEntry, listYouTubeTakeoutZipEntries } from '../../src/renderer/helpers/youtube-takeout-zip.js'
 import { loadDatastoreHandlers } from '../helpers/datastore-handlers.mjs'
-import { setUpComponent } from '../helpers/mount-component.mjs'
+import { setUpComposable } from '../helpers/mount-component.mjs'
 
 /** Set the uncompressed size that the central directory records for the archive's first entry. */
 function setFirstEntrySize(archive, size) {
@@ -90,7 +90,9 @@ test('Takeout preview reports unsupported playlist files while preserving usable
   assert.equal(rows[0].failedFiles, 2)
 })
 
-const dataSettings = stand => setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', { stand })
+const dataSettings = stand => setUpComposable('src/renderer/composables/useDataTransfer.js', {
+  stand: { holdAndroidBackgroundWork: () => () => {}, ...stand },
+})
 
 test('Takeout selection opens before decoding and previews only selected categories', async () => {
   const file = { name: 'large-history.zip' }
@@ -194,6 +196,20 @@ test('a backup whose settings fail to save reports them instead of the backup as
   await settings.importUnifiedBackup()
   assert.deepEqual(toasts, ['Settings.Data Settings.Some settings could not be imported {"failed":1,"total":2}'])
   assert.equal(settings.backupBusy.value, false)
+})
+
+test('a backup that stops while the history is restored has saved its profiles and settings', async () => {
+  const saved = []
+  const settings = await dataSettings({
+    DBProfileHandlers: { mergeBackup: async () => { saved.push('profiles') } },
+    store: { getters: {}, dispatch: async () => true },
+    applyImportedSettings: async () => { saved.push('settings'); return { total: 1, failed: 0 } },
+    restoreBackupSections: async (_scope, sections) => { if (sections.has('history')) throw new Error('disk full') },
+  })
+  settings.backupData.value = { settings: { uiScale: 125 }, profiles: [{ _id: 'work' }], history: [{ videoId: 'video' }] }
+  settings.selectedBackupSections.value = ['settings', 'profiles', 'history']
+  await settings.importUnifiedBackup()
+  assert.deepEqual(saved, ['profiles', 'settings'])
 })
 
 test('watch history with empty subtitles imports the record counted in the preview', async () => {

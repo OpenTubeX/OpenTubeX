@@ -15,6 +15,11 @@ const ICON_PATTERN = /^\s*\[\s*'([a-z]+)'\s*,\s*'([^']+)'\s*\]\s*$/
 // Settings components whose icon also stands for the settings inside them
 const ICON_CONTAINERS = new Set(['FtSettingSelectRow', 'FtSettingSliderRow', 'FtSettingsRow', 'FtSettingsSection', 'FtSettingsSubpage'])
 
+// Modules with the rows of a component, which the native Android app shares
+const COMPONENT_MODULES = {
+  'src/renderer/components/Settings/Data/DataSettings.vue': 'src/renderer/composables/useDataTransfer.js',
+}
+
 // Props and properties that name the setting of the label beside them
 const SETTING_KEY_NAMES = ['setting', 'setting-key', 'performance-impact-key', 'settingKey', 'key']
 
@@ -95,8 +100,9 @@ module.exports = function getSettingsMetadata() {
     // Lists that name only the glyph, like { label: t('…'), icon: 'font' }, render it from the solid pack.
     // Walks the template first, which names the lists that rows render, like their chips.
     const script = descriptor.scriptSetup ?? descriptor.script
-    if (script) {
-      const source = script.content
+    const sources = script ? [script.content] : []
+    if (COMPONENT_MODULES[file]) sources.push(readFileSync(path.join(root, COMPONENT_MODULES[file]), 'utf8'))
+    for (const source of sources) {
       const addAll = (code, icon) => {
         for (const [, key] of code.matchAll(MESSAGE_KEY_PATTERN)) add(containerIcons, key, icon)
       }

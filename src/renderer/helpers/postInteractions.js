@@ -1,7 +1,6 @@
 import { reactive } from 'vue'
 
 import i18n from '../i18n/index'
-import { getLocalPollResults } from './api/local'
 import { getYouTubeChannelPostRatings, rateYouTubePost, voteInYouTubePoll } from './api/youtube-account'
 import {
   changeAccountRating,
@@ -89,6 +88,7 @@ export async function loadPollResults(postId, channelId) {
   if (!process.env.SUPPORTS_LOCAL_API || pollResults.has(postId) || loadingPollResults.has(postId)) return
   loadingPollResults.add(postId)
   try {
+    const { getLocalPollResults } = await import('./api/local')
     const results = await getLocalPollResults(postId, channelId)
     if (results) pollResults.set(postId, results)
   } catch (error) {

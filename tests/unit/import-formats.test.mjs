@@ -5,7 +5,7 @@ import { convertFreeTubeWatchHistory } from '../../src/renderer/helpers/import/f
 import { detectImportFormat } from '../../src/renderer/helpers/import/formats.js'
 import { parseLineDelimitedJson } from '../../src/renderer/helpers/line-delimited-json.js'
 import { getSearchHistoryEntryKeyFromEntry, normalizeSearchHistoryEntry } from '../../src/search-history.js'
-import { setUpComponent } from '../helpers/mount-component.mjs'
+import { setUpComposable } from '../helpers/mount-component.mjs'
 
 const freeTubeRecord = {
   _id: 'aaaaaaaaaaa',
@@ -95,7 +95,7 @@ test('OpenTubeX history keeps only the keys history saves, and skips records tha
 async function loadPipeline(savedSearches = []) {
   const toasts = []
   const writes = []
-  const context = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
+  const context = await setUpComposable('src/renderer/composables/useDataTransfer.js', {
     stand: {
       detectImportFormat,
       parseLineDelimitedJson,
