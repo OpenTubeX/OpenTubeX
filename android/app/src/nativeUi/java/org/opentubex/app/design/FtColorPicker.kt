@@ -280,10 +280,13 @@ private fun PickerSlider(
                 contentDescription = label
                 if (value != null) stateDescription = value
                 progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f)
-                if (!enabled) disabled()
-                setProgress { target ->
-                    pick(target.coerceIn(0f, 1f))
-                    true
+                if (enabled) {
+                    setProgress { target ->
+                        pick(target.coerceIn(0f, 1f))
+                        true
+                    }
+                } else {
+                    disabled()
                 }
             }
             .onKeyEvent { event ->

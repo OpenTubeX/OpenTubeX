@@ -127,10 +127,13 @@ fun FtSlider(
                     contentDescription = label
                     stateDescription = text
                     progressBarRangeInfo = ProgressBarRangeInfo(shown, range, state.steps - 1)
-                    if (!enabled) disabled()
-                    setProgress { target ->
-                        change(state.snap(target).also(state.preview))
-                        true
+                    if (enabled) {
+                        setProgress { target ->
+                            change(state.snap(target).also(state.preview))
+                            true
+                        }
+                    } else {
+                        disabled()
                     }
                 }
                 .then(
