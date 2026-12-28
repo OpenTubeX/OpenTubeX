@@ -52,7 +52,6 @@ struct FeedView: View {
 
 /// Search with tvOS's keyboard and YouTube's suggestions.
 struct SearchView: View {
-    @EnvironmentObject private var app: AppModel
     @State private var query = ""
     @State private var suggestions: [String] = []
     @State private var results: [ListItem] = []
@@ -60,6 +59,7 @@ struct SearchView: View {
     @State private var loading = false
     /// Whether the last page added nothing that asks for the next one as it comes into view, as the block lists can hide all of it.
     @State private var stalled = false
+    @State private var pageError: String?
     @State private var error: String?
     /// Changes with the query, so pages of an earlier query are dropped.
     @State private var generation = 0
@@ -72,11 +72,13 @@ struct SearchView: View {
     var body: some View {
         ScrollView {
             if let error {
-                MessageView(message: error)
+                MessageView(message: error) {
+                    Button(t(.retry)) { Task { await search(query.trimmingCharacters(in: .whitespaces), generation) } }
+                }
             } else {
                 ItemGrid(items: results) { loadMore() }
                     .padding(.vertical, 40)
-                if stalled, continuation != nil { Button(t(.loadMore)) { loadMore() } }
+                if stalled, continuation != nil { LoadMoreButton(error: pageError, action: loadMore) }
             }
             if loading { ProgressView() }
         }
@@ -91,6 +93,8 @@ struct SearchView: View {
         }
         .task(id: query) {
             generation += 1
+            let owner = generation
+            loading = false
             // The next page of the previous query does not belong to this one.
             continuation = nil
             // Suggestions while typing, then the results once the query settles.
@@ -105,22 +109,25 @@ struct SearchView: View {
                 return
             }
             suggestions = (try? await CoreRuntime.shared.invoke("searchSuggestions", ["query": text], as: [String].self)) ?? []
-            await search(text)
+            await search(text, owner)
         }
     }
 
-    private func search(_ text: String) async {
+    private func search(_ text: String, _ owner: Int) async {
+        guard owner == generation else { return }
         loading = true
-        defer { loading = false }
+        defer { if owner == generation { loading = false } }
         do {
             let response = try await CoreRuntime.shared.invoke("search", ["query": text], as: Results.self)
-            guard text == query.trimmingCharacters(in: .whitespaces) else { return }
+            guard owner == generation else { return }
             results = response.items
             continuation = response.continuation
             stalled = results.isEmpty
+            pageError = nil
             error = nil
         } catch is CancellationError {
         } catch {
+            guard owner == generation else { return }
             self.error = error.localizedDescription
         }
     }
@@ -131,7 +138,7 @@ struct SearchView: View {
         let owner = generation
         loading = true
         Task {
-            defer { loading = false }
+            defer { if owner == generation { loading = false } }
             do {
                 let response = try await CoreRuntime.shared.invoke("searchMore", ["continuation": token], as: Results.self)
                 guard owner == generation else { return }
@@ -140,10 +147,11 @@ struct SearchView: View {
                 results += added
                 continuation = response.continuation
                 stalled = added.isEmpty
+                pageError = nil
             } catch {
                 guard owner == generation else { return }
                 stalled = true
-                app.show(error.localizedDescription)
+                pageError = error.localizedDescription
             }
         }
     }
@@ -236,6 +244,7 @@ struct ChannelView: View {
     @State private var loadingMore = false
     /// Whether the last page added nothing that asks for the next one, see `SearchView`.
     @State private var stalled = false
+    @State private var pageError: String?
 
     var body: some View {
         ScrollView {
@@ -264,7 +273,7 @@ struct ChannelView: View {
                 } else {
                     VideoGrid(videos: videos, onReachEnd: loadMore)
                     if stalled, continuation != nil {
-                        Button(t(.loadMore)) { loadMore() }.frame(maxWidth: .infinity)
+                        LoadMoreButton(error: pageError, action: loadMore)
                     }
                     if loadingMore { ProgressView().frame(maxWidth: .infinity) }
                 }
@@ -282,6 +291,7 @@ struct ChannelView: View {
             videos = page.videos.items
             continuation = page.videos.continuation
             stalled = videos.isEmpty
+            pageError = nil
         } catch {
             self.error = error.localizedDescription
         }
@@ -300,9 +310,10 @@ struct ChannelView: View {
                 videos += added
                 continuation = more.continuation
                 stalled = added.isEmpty
+                pageError = nil
             } catch {
                 stalled = true
-                app.show(error.localizedDescription)
+                pageError = error.localizedDescription
             }
         }
     }
@@ -320,6 +331,7 @@ struct PlaylistView: View {
     @State private var loadingMore = false
     /// Whether the last page added nothing that asks for the next one, see `SearchView`.
     @State private var stalled = false
+    @State private var pageError: String?
 
     var body: some View {
         ScrollView {
@@ -342,7 +354,7 @@ struct PlaylistView: View {
                             : AnyView(EmptyView())
                     })
                     if stalled, continuation != nil {
-                        Button(t(.loadMore)) { loadMore() }.frame(maxWidth: .infinity)
+                        LoadMoreButton(error: pageError, action: loadMore)
                     }
                     if loadingMore { ProgressView().frame(maxWidth: .infinity) }
                 }
@@ -396,9 +408,10 @@ struct PlaylistView: View {
                     videos += page.items
                     continuation = page.continuation
                     stalled = page.items.isEmpty
+                    pageError = nil
                 case .failure(let error):
                     stalled = true
-                    app.show(error.localizedDescription)
+                    pageError = error.localizedDescription
                 }
                 return
             }
