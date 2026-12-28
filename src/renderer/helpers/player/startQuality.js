@@ -27,9 +27,12 @@ export function chooseStartVariant(variants, quality) {
   /** @param {T} variant */
   const size = variant => isPortrait ? width(variant) : height(variant)
 
-  let matches = withVideo.filter(variant => getDashQualityFromDimensions(width(variant), height(variant)) === quality)
+  /** @param {T} variant */
+  const qualityOf = variant => getDashQualityFromDimensions(width(variant), height(variant)) ?? 0
+
+  let matches = withVideo.filter(variant => qualityOf(variant) === quality)
   if (matches.length === 0) {
-    matches = withVideo.filter(variant => quality > size(variant))
+    matches = withVideo.filter(variant => quality > qualityOf(variant))
   }
   if (matches.length === 0) {
     const lowest = Math.min(...withVideo.map(size))
