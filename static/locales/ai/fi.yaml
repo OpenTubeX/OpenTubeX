@@ -220,8 +220,6 @@ Home Page:
   Section moved: '{section} siirrettiin sijalle {position}/{total}.'
   Nothing here yet: Täällä ei ole vielä mitään
   Empty description: Aloittamasi videot, käyttämäsi soittolistat, lataukset ja muistutukset näkyvät täällä.
-  All sections hidden: Kaikki osiot on piilotettu
-  All sections hidden description: Mukauta etusivua, jotta voit näyttää osion uudelleen.
   Hide subscribed channels: Piilota tilatut kanavat
   Hide subscribed channels description: Piilottaa videot tilaamiltasi kanavilta, jotta uudet kanavat saavat enemmän tilaa.
 Subscriptions:

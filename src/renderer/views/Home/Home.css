@@ -167,6 +167,19 @@
   flex: none;
 }
 
+.homePage.blank .homeIntro {
+  background: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+
+.homePage.blank .headingActions > :deep(.btn) {
+  --button-foreground: var(--secondary-text-color);
+
+  min-inline-size: var(--button-height);
+  padding-inline: 0;
+}
+
 @container route (inline-size <= 760px) {
   .homeHeading {
     gap: 8px;

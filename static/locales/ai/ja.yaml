@@ -220,8 +220,6 @@ Home Page:
   Section moved: "{section}を{total}件中{position}番目に移動しました。"
   Nothing here yet: まだ何もありません
   Empty description: 視聴を始めた動画、使用したプレイリスト、ダウンロード、リマインダーがここに表示されます。
-  All sections hidden: すべてのセクションが非表示です
-  All sections hidden description: ホームをカスタマイズして、セクションを再表示してください。
   Hide subscribed channels: 登録チャンネルを非表示
   Hide subscribed channels description: 登録しているチャンネルの動画を非表示にして、新しいチャンネルが表示される余地を広げます。
 Subscriptions:

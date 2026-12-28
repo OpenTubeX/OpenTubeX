@@ -208,8 +208,6 @@ Home Page:
   Section moved: '{section} ຖືກຍ້າຍໄປຕຳແໜ່ງທີ່ {position} ຈາກທັງໝົດ {total}.'
   Nothing here yet: ຍັງບໍ່ມີຫຍັງຢູ່ບ່ອນນີ້
   Empty description: ວິດີໂອທີ່ເຈົ້າເລີ່ມເບິ່ງ, ເພລລິສທີ່ເຈົ້າໃຊ້, ການດາວໂຫຼດ ແລະ ການແຈ້ງເຕືອນຈະສະແດງຢູ່ບ່ອນນີ້.
-  All sections hidden: ທຸກພາກສ່ວນຖືກເຊື່ອງໄວ້
-  All sections hidden description: ປັບແຕ່ງໜ້າຫຼັກເພື່ອໃຫ້ສະແດງພາກສ່ວນຄືນໃໝ່.
 Subscriptions:
   Subscriptions: ການຕິດຕາມ
   Disabled Automatic Fetching: ເຈົ້າໄດ້ປິດການດຶງຂໍ້ມູນການຕິດຕາມອັດຕະໂນມັດ. ກະລຸນາໂຫຼດຂໍ້ມູນການຕິດຕາມໃໝ່ເພື່ອເບິ່ງຢູ່ບ່ອນນີ້.
