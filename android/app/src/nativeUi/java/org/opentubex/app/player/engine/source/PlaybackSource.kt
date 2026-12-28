@@ -159,8 +159,9 @@ internal object DataUri {
         val header = uri.substringBefore(',')
         val body = uri.substring(header.length + 1)
         if (header.endsWith(";base64")) return base64(body)
-        // Text can also have characters without any encoding, and Latin-1 has one for each byte.
-        return if (body.any { it.code > 0x7F }) text(uri).toByteArray() else percentDecoded(body, "ISO-8859-1").toByteArray(Charsets.ISO_8859_1)
+        // Latin-1 has one character for each byte, so escaped bytes and those of plain characters both stay as they are.
+        val characters = String(body.toByteArray(), Charsets.ISO_8859_1)
+        return percentDecoded(characters, "ISO-8859-1").toByteArray(Charsets.ISO_8859_1)
     }
 
     private fun base64(body: String): ByteArray = java.util.Base64.getDecoder().decode(body)

@@ -130,7 +130,7 @@ internal fun SeekBar(model: PlayerModel, state: PlayerState, preview: SeekPrevie
                 stateDescription = "${formatTime(seeking.shownSecond)} / ${formatTime(range.endInclusive)}"
                 if (span > 0) {
                     progressBarRangeInfo = ProgressBarRangeInfo(seeking.shownSecond.toFloat(), range.start.toFloat()..range.endInclusive.toFloat())
-                    setProgress { seeking.seekTo(it.toDouble()); true }
+                    if (canSeek) setProgress { seeking.seekTo(it.toDouble()); true }
                 }
             }
             .pointerInput(canSeek, storyboard) {

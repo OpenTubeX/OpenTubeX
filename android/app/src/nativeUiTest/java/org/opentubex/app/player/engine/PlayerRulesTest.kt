@@ -208,6 +208,7 @@ class PlayerRulesTest {
         assertEquals("a+b,ü", DataUri.text("data:text/plain,a+b%2C%C3%BC"))
         assertArrayEquals("a+b,ü".toByteArray(), DataUri.bytes("data:text/plain,a+b,%C3%BC"))
         assertArrayEquals("a,ü".toByteArray(), DataUri.bytes("data:text/plain,a%2Cü"))
+        assertArrayEquals("ü".toByteArray() + 0xFF.toByte(), DataUri.bytes("data:application/octet-stream,ü%FF"))
         val key = ByteArray(16) { (0xF8 + it).toByte() }
         assertArrayEquals(key, DataUri.bytes("data:application/octet-stream;base64," + java.util.Base64.getEncoder().encodeToString(key)))
         assertArrayEquals(key, DataUri.bytes("data:application/octet-stream," + key.joinToString("") { "%%%02X".format(it) }))
