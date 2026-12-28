@@ -2687,7 +2687,7 @@ Video:
   External DRM Protected: "Los videos restringidos con DRM no pueden reproducirse en OpenTubeX, dado que requieren componentes propietarios de fuente cerrada."
   Invalid Media URL: "URL de contenido multimedia no válida"
   Mark As Fully Watched: Marcar como visto por completo
-  AI-generated video summary: "Resumen del vídeo generado por IA"
+  AI-generated video summary: "Resumen con IA de YouTube"
   Quality and accuracy may vary: "La calidad y la precisión pueden variar"
   Show AI Summary: "Mostrar resumen con IA"
   No AI summary: "YouTube no tiene un resumen con IA para este video"
@@ -3687,6 +3687,7 @@ Tooltips:
     Take a Break Reminder: "Pausa el video después de este tiempo de reproducción. Una pausa de 10 minutos o más reinicia el conteo."
     Bedtime Reminder: "Pausa el video y te recuerda que dejes de mirar entre la hora de inicio y la de fin."
     Shorten View Counts: "Muestra de forma abreviada los recuentos que YouTube ya redondeó, p. ej., 14 k en lugar de 14.000. Los recuentos exactos se muestran completos."
+    AI Video Summaries: "YouTube ofrece estos resúmenes, pero no para todos los vídeos."
     Blocked Items: Ocultar quita los videos, las listas de reproducción y los canales que coinciden con las listas de abajo. Desenfocar los muestra desenfocados hasta que los revelés. En ambos casos, no envían notificaciones. Mostrar ignora las listas.
     Hide Channels: "Ingresá un ID de canal de YouTube o la dirección de un canal de otro sitio para ocultar todos sus videos, listas de reproducción y el propio canal de las búsquedas, tendencias, más populares, recomendados y las listas de otros sitios. Los ID de canal deben coincidir completamente y distinguen entre mayúsculas y minúsculas."
     Hide Videos, Playlists and Channels Containing Text: Ingresá una palabra, fragmento de palabra o frase (sin distinguir mayúsculas de minúsculas) para ocultar todos los videos y listas de reproducción cuyos títulos originales la contengan en todo OpenTubeX, excluyendo únicamente Historial, Tus listas de reproducción y los videos dentro de las listas de reproducción.

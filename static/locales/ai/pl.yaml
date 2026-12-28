@@ -1880,7 +1880,7 @@ Video:
   External DRM Protected: "OpenTubeX nie może odtwarzać filmów chronionych przez DRM, ponieważ wymagają one obsługi zastrzeżonych prawnie komponentów o zamkniętym kodzie."
   Invalid Media URL: "Nieprawidłowy adres URL multimediów"
   Mark As Fully Watched: Oznacz jako obejrzany w całości
-  AI-generated video summary: "Podsumowanie filmu wygenerowane przez SI"
+  AI-generated video summary: "Podsumowanie SI od YouTube"
   Quality and accuracy may vary: "Jakość i dokładność mogą się różnić"
   Show AI Summary: "Pokaż podsumowanie SI"
   No AI summary: "YouTube nie ma podsumowania SI dla tego filmu"
@@ -2434,6 +2434,7 @@ Tooltips:
     Take a Break Reminder: "Wstrzymuje film po takim czasie oglądania. Przerwa trwająca 10 minut lub dłużej rozpoczyna liczenie od nowa."
     Bedtime Reminder: "Wstrzymuje film i przypomina o zakończeniu oglądania między godziną rozpoczęcia a godziną zakończenia."
     Shorten View Counts: "Pokazuje w skróconej postaci wartości już zaokrąglone przez YouTube, na przykład 14 tys. zamiast 14 000. Dokładne wartości są wyświetlane w całości."
+    AI Video Summaries: "Te podsumowania udostępnia YouTube, ale nie dla każdego filmu."
     Blocked Items: Ukrywaj usuwa filmy, playlisty i kanały pasujące do poniższych list. Rozmywaj pokazuje je rozmyte, dopóki ich nie odsłonisz. W obu przypadkach nie wysyłają powiadomień. Pokazuj ignoruje listy.
     Show Watch Dates: Pokazuje pod obejrzanymi filmami na listach filmów, kiedy ostatnio je oglądano.
     Minimum Views in Search Results: "Ukrywa w wynikach wyszukiwania filmy z mniejszą liczbą wyświetleń. Transmisje na żywo, nadchodzące premiery i filmy bez liczby wyświetleń pozostają widoczne."

@@ -2453,7 +2453,7 @@ Video:
   External DRM Protected: "Không thể phát video được bảo vệ DRM trong OpenTubeX vì chúng yêu cầu các thành phần nguồn đóng độc quyền."
   Invalid Media URL: "URL phương tiện không hợp lệ"
   Mark As Fully Watched: Đánh dấu là đã xem hết
-  AI-generated video summary: "Bản tóm tắt video do AI tạo"
+  AI-generated video summary: "Bản tóm tắt AI của YouTube"
   Quality and accuracy may vary: "Chất lượng và độ chính xác có thể khác nhau"
   Show AI Summary: "Hiện bản tóm tắt AI"
   No AI summary: "YouTube không có bản tóm tắt AI cho video này"
@@ -3261,6 +3261,7 @@ Tooltips:
     Take a Break Reminder: "Tạm dừng video sau khi xem trong khoảng thời gian này. Khoảng nghỉ từ 10 phút trở lên sẽ bắt đầu đếm lại."
     Bedtime Reminder: "Tạm dừng video và nhắc bạn ngừng xem trong khoảng giữa giờ bắt đầu và giờ kết thúc."
     Shorten View Counts: "Hiện các số mà YouTube đã làm tròn ở dạng rút gọn, ví dụ 14 N thay vì 14.000. Số chính xác vẫn hiện đầy đủ."
+    AI Video Summaries: "YouTube cung cấp các bản tóm tắt này, nhưng không phải cho mọi video."
     Blocked Items: Ẩn sẽ loại bỏ video, danh sách phát và kênh khớp với các danh sách bên dưới. Làm mờ hiển thị chúng ở dạng mờ cho đến khi bạn mở. Trong cả hai trường hợp, chúng không gửi thông báo. Hiện bỏ qua các danh sách.
     Show Watch Dates: Hiển thị bên dưới các video đã xem trong danh sách video thời điểm bạn xem chúng lần gần nhất.
     Minimum Views in Search Results: "Ẩn các video có ít lượt xem hơn khỏi kết quả tìm kiếm. Sự kiện phát trực tiếp, video sắp ra mắt và video không rõ số lượt xem vẫn hiển thị."

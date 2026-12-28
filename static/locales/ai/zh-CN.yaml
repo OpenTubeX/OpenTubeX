@@ -2443,7 +2443,7 @@ Video:
   External DRM Protected: "OpenTubeX 无法播放受 DRM 保护的视频，因它们需要专有的、闭源的部件。"
   Invalid Media URL: "无效的媒体网址"
   Mark As Fully Watched: 标记为已完整观看
-  AI-generated video summary: "AI 生成的视频摘要"
+  AI-generated video summary: "YouTube AI 视频摘要"
   Quality and accuracy may vary: "质量和准确性可能有所不同"
   Show AI Summary: "显示 AI 摘要"
   No AI summary: "YouTube 没有此视频的 AI 摘要"
@@ -3243,6 +3243,7 @@ Tooltips:
     Take a Break Reminder: "观看达到此时长后暂停视频。暂停 10 分钟或更久会重新开始计时。"
     Bedtime Reminder: "在开始时间与结束时间之间暂停视频，并提醒你停止观看。"
     Shorten View Counts: "以缩写形式显示 YouTube 已取整的数字，例如显示 1.4万 而不是 14,000。精确数字保持完整显示。"
+    AI Video Summaries: "这些摘要由 YouTube 提供，但并非每个视频都有。"
     Blocked Items: “隐藏”会移除与下方列表匹配的视频、播放列表和频道。“模糊”会将它们模糊显示，直到你点开查看。两种情况下都不会发送相关通知。“显示”会忽略这些列表。
     Show Watch Dates: 在视频列表中已观看的视频下方显示你上次观看它们的时间。
     Minimum Views in Search Results: "从搜索结果中隐藏观看次数较少的视频。直播、即将到来的首映和观看次数未知的视频仍会显示。"

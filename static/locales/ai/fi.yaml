@@ -2450,7 +2450,7 @@ Video:
   External DRM Protected: "DRM-suojattuja videoita ei voida katsoa OpenTubeXissä, koska ne vaativat ei-vapaita, suljetun koodin osia."
   Invalid Media URL: "Virheellinen median URL-osoite"
   Mark As Fully Watched: Merkitse kokonaan katsotuksi
-  AI-generated video summary: "Tekoälyn luoma videoyhteenveto"
+  AI-generated video summary: "YouTuben tekoäly-yhteenveto"
   Quality and accuracy may vary: "Laatu ja tarkkuus voivat vaihdella"
   Show AI Summary: "Näytä tekoälyn yhteenveto"
   No AI summary: "YouTubella ei ole tekoälyn yhteenvetoa tästä videosta"
@@ -3253,6 +3253,7 @@ Tooltips:
     Take a Break Reminder: "Keskeyttää videon, kun olet katsonut näin kauan. Vähintään 10 minuutin tauko aloittaa laskennan alusta."
     Bedtime Reminder: "Keskeyttää videon ja muistuttaa sinua lopettamaan katselun alku- ja loppuajan välillä."
     Shorten View Counts: "Näyttää YouTuben valmiiksi pyöristämät määrät lyhyessä muodossa, esimerkiksi 14 t. 14 000:n sijaan. Tarkat määrät näytetään kokonaisina."
+    AI Video Summaries: "YouTube tarjoaa nämä yhteenvedot, mutta ei jokaisesta videosta."
     Blocked Items: Piilota poistaa alla olevia listoja vastaavat videot, soittolistat ja kanavat. Sumenna näyttää ne sumennettuina, kunnes paljastat ne. Kummassakaan tapauksessa niistä ei lähetetä ilmoituksia. Näytä ohittaa listat.
     Show Watch Dates: Näyttää videoluetteloissa katsottujen videoiden alla, milloin katsoit ne viimeksi.
     Minimum Views in Search Results: "Piilottaa hakutuloksista videot, joilla on vähemmän katselukertoja. Suorat lähetykset, tulevat ensiesitykset ja videot ilman katselukertojen määrää pysyvät näkyvissä."

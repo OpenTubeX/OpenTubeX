@@ -2764,7 +2764,7 @@ Video:
   External DRM Protected: "DRM apsaugotų vaizdo įrašų negalima leisti naudojant OpenTubeX, nes jiems reikia nuosavybinių uždarojo kodo komponentų."
   Invalid Media URL: "Neteisingas medijos URL"
   Mark As Fully Watched: Pažymėti kaip visiškai peržiūrėtą
-  AI-generated video summary: "DI sukurta vaizdo įrašo santrauka"
+  AI-generated video summary: "„YouTube“ DI santrauka"
   Quality and accuracy may vary: "Kokybė ir tikslumas gali skirtis"
   Show AI Summary: "Rodyti DI santrauką"
   No AI summary: "„YouTube“ šiam vaizdo įrašui DI santraukos neturi"
@@ -3659,6 +3659,7 @@ Tooltips:
     Take a Break Reminder: "Pristabdo vaizdo įrašą po tiek žiūrėjimo laiko. 10 minučių ar ilgesnė pertrauka pradeda skaičiavimą iš naujo."
     Bedtime Reminder: "Pristabdo vaizdo įrašą ir primena nustoti žiūrėti tarp pradžios ir pabaigos laiko."
     Shorten View Counts: "Sutrumpintai rodo YouTube jau suapvalintus skaičius, pvz., 14 tūkst. vietoje 14 000. Tikslūs skaičiai rodomi nesutrumpinti."
+    AI Video Summaries: "Šias santraukas teikia „YouTube“, bet ne kiekvienam vaizdo įrašui."
     Blocked Items: Slėpti pašalina vaizdo įrašus, grojaraščius ir kanalus, atitinkančius toliau pateiktus sąrašus. Sulieti rodo juos suliestus, kol juos atskleisite. Abiem atvejais jie nesiunčia pranešimų. Rodyti nepaiso sąrašų.
     Hide Channels: "Įveskite YouTube kanalo ID arba kanalo kitoje svetainėje adresą, kad visi jo vaizdo įrašai, grojaraščiai ir pats kanalas nebūtų rodomi paieškoje, tarp populiarėjančių, populiariausių ir rekomenduojamų elementų bei kitų svetainių sąrašuose. Kanalo ID turi tiksliai sutapti, taip pat skiriamos didžiosios ir mažosios raidės."
     Hide Subscriptions Live: Šį nustatymą pakeičia visai programai taikomas nustatymas „{appWideSetting}“, esantis „{settingsSection}“ skiltyje „{subsection}“

@@ -15,7 +15,7 @@ export const WATCH_PAGE_PLACES = Object.freeze(/** @type {WatchPagePlace[]} */ (
 /** @type {Readonly<Record<string, { labelKey: string, icon: [string, string] }>>} */
 export const WATCH_PAGE_PANELS = Object.freeze({
   description: { labelKey: 'Description.Title', icon: ['fas', 'align-left'] },
-  summary: { labelKey: 'Video.AI-generated video summary', icon: ['fas', 'robot'] },
+  summary: { labelKey: 'Settings.Distraction Free Settings.AI Video Summaries', icon: ['fas', 'robot'] },
   comments: { labelKey: 'Comments.Comments', icon: ['fas', 'comment'] },
   chapters: { labelKey: 'Chapters.Chapters', icon: ['fas', 'list-ol'] },
   sponsorBlock: { labelKey: 'Settings.SponsorBlock Settings.SponsorBlock Settings', icon: ['fas', 'shield-halved'] },

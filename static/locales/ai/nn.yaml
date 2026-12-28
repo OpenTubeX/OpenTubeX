@@ -2659,7 +2659,7 @@ Video:
   External DRM Protected: "DRM-verna videoar kan ikkje spelast av i OpenTubeX fordi dei krev proprietære komponentar med lukka kjeldekode."
   Invalid Media URL: "Ugyldig medie-URL"
   Mark As Fully Watched: Merk som ferdig sett
-  AI-generated video summary: "KI-generert videosamandrag"
+  AI-generated video summary: "KI-samandrag frå YouTube"
   Quality and accuracy may vary: "Kvalitet og nøyaktigheit kan variere"
   Show AI Summary: "Vis KI-samandrag"
   No AI summary: "YouTube har ikkje noko KI-samandrag for denne videoen"
@@ -3544,6 +3544,7 @@ Tooltips:
     Take a Break Reminder: "Set videoen på pause etter så lang sjåtid. Ein pause på 10 minutt eller meir startar teljinga på nytt."
     Bedtime Reminder: "Set videoen på pause og minner deg på å slutte å sjå mellom start- og sluttidspunktet."
     Shorten View Counts: "Viser tal som YouTube allereie har avrunda, i kortform, til dømes 14k i staden for 14 000. Nøyaktige tal blir viste i full lengd."
+    AI Video Summaries: "YouTube leverer desse samandraga, men ikkje for alle videoar."
     Blocked Items: Gøym fjernar videoar, spelelister og kanalar som samsvarar med listene nedanfor. Gjer uskarp viser dei uskarpe til du avslører dei. I begge tilfelle sender dei ingen varsel. Vis ignorerer listene.
     Hide Subscriptions Live: Denne innstillinga vert overstyrt av innstillinga "{appWideSetting}" for heile appen i underdelen "{subsection}" under "{settingsSection}"
     Hide Videos, Playlists and Channels Containing Text: Skriv inn eit ord, ein del av eit ord eller ei setning, utan skilnad på store og små bokstavar, for å gøyme alle videoar, spelelister og kanalar med ein originaltittel som inneheld teksten. Dette gjeld i heile OpenTubeX, bortsett frå Historikk, Dine spelelister og videoar i spelelister.

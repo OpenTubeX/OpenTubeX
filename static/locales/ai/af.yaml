@@ -2722,7 +2722,7 @@ Video:
   Live videos cannot be marked as watched: 'Regstreekse uitsendings en komende video''s kan eers as gekyk gemerk word wanneer hulle verby is'
   Play in Background: "Speel in die agtergrond"
   Mark As Fully Watched: Merk as volledig gekyk
-  AI-generated video summary: KI-gegenereerde video-opsomming
+  AI-generated video summary: "KI-opsomming deur YouTube"
   Quality and accuracy may vary: Kwaliteit en akkuraatheid kan wissel
   Show AI Summary: "Wys KI-opsomming"
   No AI summary: "YouTube het geen KI-opsomming vir hierdie video nie"
@@ -3550,6 +3550,7 @@ Tooltips:
     Take a Break Reminder: Pouseer die video na soveel kyk. ’n Pouse van 10 minute of meer begin die telling weer.
     Bedtime Reminder: Pouseer die video en herinner u om op te hou kyk tussen die begin- en eindtyd.
     Shorten View Counts: "Wys getalle wat YouTube reeds afgerond het in kort vorm, bv. 14 k in plaas van 14 000. Presiese getalle bly volledig."
+    AI Video Summaries: "YouTube verskaf hierdie opsommings, maar nie vir elke video nie."
     Blocked Items: Versteek verwyder video’s, afspeellyste en kanale wat by die lyste hieronder pas. Vervaag wys hulle vervaag totdat jy hulle onthul. In albei gevalle stuur hulle geen kennisgewings nie. Wys ignoreer die lyste.
     Show Watch Dates: Wys onder gekykte video's in videolyste wanneer jy hulle laas gekyk het.
     Minimum Views in Search Results: "Versteek video's met minder kyke uit soekresultate. Regstreekse uitsendings, komende premières en video's sonder 'n kykgetal bly sigbaar."

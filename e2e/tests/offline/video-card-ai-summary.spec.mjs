@@ -81,7 +81,7 @@ test('video cards show YouTube AI summaries from the context menu and on hover',
   const unsummarized = cards.filter({ hasText: 'Video without a summary' })
   const menu = page.getByRole('menu', { name: 'Context menu', exact: true })
   const showSummary = menu.getByRole('menuitem', { name: 'Show AI Summary', exact: true })
-  const prompt = page.getByRole('dialog', { name: 'AI-generated video summary' })
+  const prompt = page.getByRole('dialog', { name: 'AI video summary by YouTube' })
   await expect(summarized).toBeVisible()
 
   await summarized.locator('.title').click({ button: 'right' })

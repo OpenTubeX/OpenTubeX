@@ -3025,7 +3025,7 @@ Video:
   Video Title Unavailable: Videotitel nicht verfügbar
   Live videos cannot be marked as watched: 'Livestreams und anstehende Videos können erst nach ihrem Ende als angesehen markiert werden'
   Mark As Fully Watched: Als vollständig angesehen markieren
-  AI-generated video summary: "KI-generierte Videozusammenfassung"
+  AI-generated video summary: "YouTubes KI-Zusammenfassung"
   Quality and accuracy may vary: "Qualität und Genauigkeit können variieren"
   Show AI Summary: KI-Zusammenfassung anzeigen
   No AI summary: YouTube hat keine KI-Zusammenfassung für dieses Video
@@ -4071,6 +4071,7 @@ Tooltips:
     Limits Without Watch Statistics: "Was du bei deaktivierten Wiedergabestatistiken ansiehst, zählt nach einem Neustart der App nicht mehr."
     Take a Break Reminder: "Pausiert das Video nach dieser Wiedergabedauer. Eine Pause von 10 Minuten oder länger setzt die Zählung zurück."
     Bedtime Reminder: "Pausiert das Video und erinnert dich zwischen Beginn und Ende daran, mit dem Ansehen aufzuhören."
+    AI Video Summaries: "YouTube stellt diese Zusammenfassungen bereit, aber nicht für jedes Video."
     Blocked Items: "Ausblenden entfernt Videos, Playlists und Kanäle, auf die die Listen unten zutreffen. Unscharf darstellen zeigt sie verschwommen, bis du sie aufdeckst. In beiden Fällen lösen sie keine Benachrichtigungen aus. Anzeigen ignoriert die Listen."
     Hide Channels: "Gib eine YouTube-Kanal-ID oder die Adresse eines Kanals auf einer anderen Website ein, um alle seine Videos, Playlists und den Kanal selbst in der Suche, den Trends, den beliebtesten und den empfohlenen Videos sowie in den Listen anderer Websites auszublenden. Kanal-IDs müssen vollständig übereinstimmen, und es wird zwischen Groß- und Kleinschreibung unterschieden."
     Hide Subscriptions Live: Diese Einstellung wird durch die App-weite Einstellung „{appWideSetting}“ im Abschnitt „{subsection}“ der „{settingsSection}“ außer Kraft gesetzt

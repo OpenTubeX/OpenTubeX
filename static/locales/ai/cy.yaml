@@ -2461,7 +2461,7 @@ Video:
   External DRM Protected: "Nid oes modd chwarae fideos gwarchodedig DRM yn OpenTubeX, gan fod angen cydrannau ffynhonnell gaeedig perchnogol arnynt."
   Invalid Media URL: "URL cyfryngau annilys"
   Mark As Fully Watched: Marcio fel wedi ei wylio yn llawn
-  AI-generated video summary: "Crynodeb fideo wedi'i gynhyrchu gan AI"
+  AI-generated video summary: "Crynodeb AI gan YouTube"
   Quality and accuracy may vary: "Gall ansawdd a chywirdeb amrywio"
   Show AI Summary: "Dangos crynodeb AI"
   No AI summary: "Nid oes gan YouTube grynodeb AI ar gyfer y fideo hwn"
@@ -3281,6 +3281,7 @@ Tooltips:
     Take a Break Reminder: "Mae'n seibio'r fideo ar ôl gwylio am gymaint â hyn. Mae seibiant o 10 munud neu fwy yn ailddechrau'r cyfrif."
     Bedtime Reminder: "Mae'n seibio'r fideo ac yn eich atgoffa i roi'r gorau i wylio rhwng yr amser dechrau a'r amser gorffen."
     Shorten View Counts: "Mae'n dangos cyfrifon y mae YouTube eisoes wedi'u talgrynnu ar ffurf fer, e.e. 14K yn lle 14,000. Mae'r union gyfrifon yn aros yn llawn."
+    AI Video Summaries: "YouTube sy'n darparu'r crynodebau hyn, ond nid ar gyfer pob fideo."
     Blocked Items: Mae Cuddio yn tynnu fideos, rhestrau chwarae a sianeli sy'n cyfateb i'r rhestrau isod. Mae Niwlio yn eu dangos yn niwlog nes i chi eu datgelu. Yn y ddau achos, nid ydynt yn anfon hysbysiadau. Mae Dangos yn anwybyddu'r rhestrau.
     Show Watch Dates: Yn dangos o dan fideos sydd wedi'u gwylio mewn rhestrau fideo pryd y gwnaethoch eu gwylio ddiwethaf.
     Minimum Views in Search Results: "Yn cuddio fideos â llai o olygon o ganlyniadau chwilio. Mae ffrydiau byw, premières i ddod a fideos heb gyfrif golygon yn aros yn weladwy."

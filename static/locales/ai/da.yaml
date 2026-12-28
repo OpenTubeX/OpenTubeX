@@ -2507,7 +2507,7 @@ Video:
   External DRM Protected: "DRM-beskyttede videoer kan ikke afspilles i OpenTubeX, da de kræver proprietære komponenter med lukket kilde."
   Invalid Media URL: "Ugyldig medie-URL"
   Mark As Fully Watched: Markér som set til ende
-  AI-generated video summary: "AI-genereret videoresumé"
+  AI-generated video summary: "AI-resumé fra YouTube"
   Quality and accuracy may vary: "Kvalitet og nøjagtighed kan variere"
   Show AI Summary: "Vis AI-resumé"
   No AI summary: "YouTube har intet AI-resumé til denne video"
@@ -3329,6 +3329,7 @@ Tooltips:
     Take a Break Reminder: "Sætter videoen på pause efter så lang tids visning. En pause på 10 minutter eller mere starter optællingen forfra."
     Bedtime Reminder: "Sætter videoen på pause og minder dig om at stoppe med at se mellem start- og sluttidspunktet."
     Shorten View Counts: "Viser tal, som YouTube allerede har afrundet, i kort form, f.eks. 14 t i stedet for 14.000. Nøjagtige tal vises fuldt ud."
+    AI Video Summaries: "YouTube leverer disse resuméer, men ikke til alle videoer."
     Blocked Items: Skjul fjerner videoer, afspilningslister og kanaler, der matcher listerne nedenfor. Slør viser dem sløret, indtil du viser dem. I begge tilfælde sender de ingen notifikationer. Vis ignorerer listerne.
     Hide Videos on Watch: Skjuler sete videoer fra fanerne Videoer, Shorts og Live på abonnements- og kanalsiderne. Dette påvirker ikke fanen Start på kanalsider
     Show Watch Dates: Viser under sete videoer i videolister, hvornår du sidst så dem.

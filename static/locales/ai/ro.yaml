@@ -2447,7 +2447,7 @@ Video:
   External DRM Protected: "Videoclipurile protejate DRM nu pot fi redate în OpenTubeX, deoarece necesită componente proprietare, cu sursă închisă."
   Invalid Media URL: "Adresă URL media nevalidă"
   Mark As Fully Watched: Marchează ca vizionat integral
-  AI-generated video summary: "Rezumat video generat de IA"
+  AI-generated video summary: "Rezumat IA de la YouTube"
   Quality and accuracy may vary: "Calitatea și precizia pot varia"
   Show AI Summary: "Afișează rezumatul IA"
   No AI summary: "YouTube nu are un rezumat IA pentru acest videoclip"
@@ -3249,6 +3249,7 @@ Tooltips:
     Take a Break Reminder: "Întrerupe videoclipul după acest timp de vizionare. O pauză de 10 minute sau mai mult reîncepe numărătoarea."
     Bedtime Reminder: "Întrerupe videoclipul și vă reamintește să nu mai vizionați între ora de început și cea de sfârșit."
     Shorten View Counts: "Afișează în formă abreviată numerele deja rotunjite de YouTube, de exemplu 14 K în loc de 14.000. Valorile exacte rămân afișate integral."
+    AI Video Summaries: "YouTube oferă aceste rezumate, dar nu pentru fiecare videoclip."
     Blocked Items: Ascunde elimină videoclipurile, playlisturile și canalele care se potrivesc cu listele de mai jos. Estompează le afișează estompate până când le dezvălui. În ambele cazuri, nu trimit notificări. Afișează ignoră listele.
     Show Watch Dates: Afișează sub videoclipurile vizionate din listele de videoclipuri când le-ați vizionat ultima dată.
     Minimum Views in Search Results: "Ascunde din rezultatele căutării videoclipurile cu mai puține vizionări. Transmisiunile live, premierele viitoare și videoclipurile fără număr de vizionări rămân vizibile."

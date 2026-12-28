@@ -2466,7 +2466,7 @@ Video:
   External DRM Protected: "DRM ilə qorunan videolar xüsusi, qapalı mənbəli komponentlər tələb etdiyindən OpenTubeX vasitəsilə oynadıla bilmir."
   Invalid Media URL: "Yanlış media URL-si"
   Mark As Fully Watched: Tam baxılmış kimi işarələ
-  AI-generated video summary: "Süni intellektlə yaradılmış video xülasəsi"
+  AI-generated video summary: "YouTube-un süni intellekt xülasəsi"
   Quality and accuracy may vary: "Keyfiyyət və dəqiqlik dəyişə bilər"
   Show AI Summary: "Süni intellekt xülasəsini göstər"
   No AI summary: "YouTube-da bu video üçün süni intellekt xülasəsi yoxdur"
@@ -3276,6 +3276,7 @@ Tooltips:
     Take a Break Reminder: "Bu qədər baxışdan sonra videoya fasilə verir. 10 dəqiqə və ya daha uzun fasilə sayğacı yenidən başladır."
     Bedtime Reminder: "Başlanğıc və bitmə vaxtı arasında videoya fasilə verir və baxmağı dayandırmağı sizə xatırladır."
     Shorten View Counts: "YouTube-un artıq yuvarlaqlaşdırdığı sayları qısa formada, məsələn 14.000 əvəzinə 14K göstərir. Dəqiq saylar tam qalır."
+    AI Video Summaries: "Bu xülasələri YouTube təqdim edir, lakin hər video üçün yox."
     Blocked Items: Gizlət aşağıdakı siyahılara uyğun gələn videoları, pleylistləri və kanalları silir. Bulanıqlaşdır onları siz açana qədər bulanıq göstərir. Hər iki halda onlar bildiriş göndərmir. Göstər siyahılara məhəl qoymur.
     Show Watch Dates: Video siyahılarında izlənilmiş videoların altında onlara sonuncu dəfə nə vaxt baxdığınızı göstərir.
     Minimum Views in Search Results: "Daha az baxışı olan videoları axtarış nəticələrindən gizlədir. Canlı yayımlar, yaxınlaşan premyeralar və baxış sayı olmayan videolar görünən qalır."

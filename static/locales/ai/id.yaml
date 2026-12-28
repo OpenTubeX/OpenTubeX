@@ -2449,7 +2449,7 @@ Video:
   External DRM Protected: "Video yang dilindungi DRM tidak dapat diputar di OpenTubeX, karena memerlukan komponen sumber tertutup dan berpemilik."
   Invalid Media URL: "URL media tidak valid"
   Mark As Fully Watched: Tandai sebagai sudah ditonton sepenuhnya
-  AI-generated video summary: "Ringkasan video buatan AI"
+  AI-generated video summary: "Ringkasan AI dari YouTube"
   Quality and accuracy may vary: "Kualitas dan akurasi dapat bervariasi"
   Show AI Summary: "Tampilkan Ringkasan AI"
   No AI summary: "YouTube tidak memiliki ringkasan AI untuk video ini"
@@ -3260,6 +3260,7 @@ Tooltips:
     Take a Break Reminder: "Menjeda video setelah ditonton selama ini. Jeda selama 10 menit atau lebih akan memulai hitungan dari awal."
     Bedtime Reminder: "Menjeda video dan mengingatkan Anda untuk berhenti menonton antara waktu mulai dan waktu akhir."
     Shorten View Counts: "Menampilkan jumlah yang telah dibulatkan YouTube dalam bentuk singkat, misalnya 14 rb, bukan 14.000. Jumlah persis ditampilkan penuh."
+    AI Video Summaries: "YouTube menyediakan ringkasan ini, tetapi tidak untuk setiap video."
     Blocked Items: Sembunyikan menghapus video, daftar putar, dan saluran yang cocok dengan daftar di bawah. Buramkan menampilkannya secara buram hingga Anda membukanya. Dalam kedua kasus, tidak ada notifikasi yang dikirim. Tampilkan mengabaikan daftar tersebut.
     Show Watch Dates: Menampilkan kapan terakhir kali Anda menonton video yang sudah ditonton di bawahnya dalam daftar video.
     Minimum Views in Search Results: "Menyembunyikan video dengan penayangan lebih sedikit dari hasil pencarian. Siaran langsung, tayangan perdana mendatang, dan video tanpa jumlah penayangan tetap terlihat."
