@@ -3,12 +3,10 @@ import { withLock } from './locks.js'
 /**
  * Marks a one-time notice as handled on this device.
  * @param {string} storageKey
- * @param {Storage} [storage]
  */
-export function dismissNotice(storageKey, storage) {
+export function dismissNotice(storageKey) {
   try {
-    storage ??= localStorage
-    storage.setItem(storageKey, 'done')
+    localStorage.setItem(storageKey, 'done')
   } catch (error) {
     console.error(`Failed to dismiss ${storageKey}`, error)
   }

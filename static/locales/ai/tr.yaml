@@ -1938,8 +1938,6 @@ Settings:
     Open On Device: "Başka cihazda aç"
     Video Sent: "Video gönderildi. Çevrimdışı cihazlar 24 saat içinde yeniden bağlandıklarında alır."
     Video Received: "Alınan video: {title}"
-    Previous Auto Sync Notice: "Otomatik eşitleme kapalı. Önceki bir sürüm, veri kaybını önlemek için bunu devre dışı bırakmış olabilir."
-    Enable Automatic Sync: "Otomatik eşitlemeyi etkinleştir"
     Destructive Sync Blocked: "Veri kaybını önlemek için eşitleme durduruldu. Otomatik eşitleme kapalı. Silinecek öğeleri incelemek için eşitleme ayarlarını açın."
     Devices: "Cihazlar"
     Devices Hint: "Bu eşitleme hesabına erişebilen cihazları inceleyin."

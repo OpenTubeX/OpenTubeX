@@ -123,12 +123,12 @@ async function settingsWithFailingWrites(initial, failingIds) {
 }
 
 test('a failed write keeps the former settings for the next start without failing the others', async () => {
-  for (const failingId of ['showProgressBarToast', 'syncServerSettingUpdatedAt', 'showSubscriptionRefreshToast', 'scrollMiniPlayerEnabled']) {
+  for (const failingId of ['navigationBarLabels', 'syncServerSettingUpdatedAt', 'compactNavigationLabels', 'scrollMiniPlayerEnabled']) {
     const initial = {
-      showSubscriptionRefreshToast: false,
+      compactNavigationLabels: true,
       scrollPlayerMode: 'mini',
       scrollMiniPlayerEnabled: false,
-      syncServerSettingUpdatedAt: { showSubscriptionRefreshToast: 20 },
+      syncServerSettingUpdatedAt: { compactNavigationLabels: 20 },
     }
     const { settings, failing, read } = await settingsWithFailingWrites(initial, [failingId])
 
@@ -140,11 +140,11 @@ test('a failed write keeps the former settings for the next start without failin
     failing.ids = []
     await migrateStoredSettings(settings)
     const migrated = await read()
-    assert.equal(migrated.showProgressBarToast, false, `retried after ${failingId}`)
-    assert.equal(migrated.syncServerSettingUpdatedAt.showProgressBarToast, 20, `retried after ${failingId}`)
+    assert.equal(migrated.navigationBarLabels, 'none', `retried after ${failingId}`)
+    assert.equal(migrated.syncServerSettingUpdatedAt.navigationBarLabels, 20, `retried after ${failingId}`)
     // Keeping the player visible came from the newer When Scrolling Down select.
     assert.notEqual(migrated.keepPlayerVisibleOnScroll, false, `retried after ${failingId}`)
-    for (const key of ['showSubscriptionRefreshToast', 'scrollPlayerMode', 'scrollMiniPlayerEnabled']) {
+    for (const key of ['compactNavigationLabels', 'scrollPlayerMode', 'scrollMiniPlayerEnabled']) {
       assert.equal(Object.hasOwn(migrated, key), false, `retried after ${failingId}: ${key}`)
     }
   }
@@ -781,12 +781,6 @@ const LEGACY_SETTING_CASES = [
   [{ scrollPlayerMode: 'off', scrollMiniPlayerEnabled: true }, { keepPlayerVisibleOnScroll: false }],
   [{ scrollPlayerMode: 'pin', scrollMiniPlayerEnabled: false }, { keepPlayerVisibleOnScroll: true }],
   [{ scrollMiniPlayerEnabled: false }, { keepPlayerVisibleOnScroll: false }],
-  [{ autoPictureInPictureMode: 'never' }, { keepPlayerVisibleOnScroll: false, autoPictureInPictureTriggers: [] }],
-  [{ autoPictureInPictureMode: 'both' }, { keepPlayerVisibleOnScroll: true, autoPictureInPictureTriggers: ['tab', 'minimize'] }],
-  [
-    { autoPictureInPictureOnTabChange: true, autoPictureInPictureMode: 'never', scrollMiniPlayerEnabled: true },
-    { autoPictureInPictureTriggers: ['tab', 'minimize'], keepPlayerVisibleOnScroll: true },
-  ],
   [
     { hideHome: true, hidePlaylists: true },
     { navigationItems: DEFAULT_NAVIGATION_ITEMS.filter(id => id !== 'home' && id !== 'userplaylists'), hidePlaylists: true },
@@ -805,25 +799,21 @@ const LEGACY_SETTING_CASES = [
   [{ showFcastButton: true, showDlnaCastButton: false }, { castProtocols: ['fcast'] }],
   [{ ytDlpAutomaticDownloadsRequireCharging: true }, { ytDlpAutomaticDownloadConditions: ['charging'] }],
   [{ updateRelativeTimestamps: false, monoAudio: true, scrollMiniPlayerOnAllTabs: true, confirmRefreshAllFeeds: false }, {}],
-  [{ showSubscriptionRefreshToast: false }, { showProgressBarToast: false }],
   [{ hideLiveChat: true }, { hideLiveChat: true, hideLiveChatReplay: true }, { sync: false }],
   [{ generalAutoLoadMorePaginatedItemsEnabled: false }, { generalAutoLoadMorePaginatedItemsEnabled: false, autoLoadComments: false }],
-  [{ useVerticalTabBar: true }, { tabBarPosition: 'left' }],
   [{ thumbnailSize: 150 }, { thumbnailSize: 150, playlistThumbnailSize: 150 }, { sync: false }],
-  [{ autoDownloadTranslationModels: false }, { translationModelDownloads: 'ask' }],
-  [{ autoDownloadTranslationModels: true }, { translationModelDownloads: 'always' }],
   [
     // An ID that is already in the list isn't repeated.
     {
       quickSettings: [
         'compactMobileMiniPlayer', 'hideVideoDescription', 'videoDescriptionMode', 'holdToDoublePlaybackSpeed', 'thumbnailDataSaver', 'scrollPlayerMode',
-        'rotateFullscreenToLandscape', 'compactNavigationLabels', 'useFixedTabWidth', 'ytDlpPreloadEnabled', 'showFcastButton', 'autoDownloadTranslationModels',
+        'rotateFullscreenToLandscape', 'compactNavigationLabels', 'useFixedTabWidth', 'ytDlpPreloadEnabled', 'showFcastButton',
       ],
     },
     {
       quickSettings: [
         'phoneMiniPlayerControls', 'videoDescriptionMode', 'holdPlaybackRateMultiplier', 'thumbnailDataSaverMode', 'keepPlayerVisibleOnScroll',
-        'fullscreenLandscapeRotation', 'navigationBarLabels', 'fixedTabWidth', 'ytDlpPreloadCount', 'castProtocols', 'translationModelDownloads',
+        'fullscreenLandscapeRotation', 'navigationBarLabels', 'fixedTabWidth', 'ytDlpPreloadCount', 'castProtocols',
       ],
     },
   ],
@@ -839,22 +829,16 @@ const LEGACY_SETTING_CASES = [
   [{ thumbnailDataSaver: true, thumbnailDataSaverMode: 'metered' }, { thumbnailDataSaverMode: 'metered' }],
   [{ compactNavigationLabels: true, navigationBarLabels: 'active' }, { navigationBarLabels: 'active' }],
   [{ scrollPlayerMode: 'off', keepPlayerVisibleOnScroll: true }, { keepPlayerVisibleOnScroll: true }],
-  [
-    { autoPictureInPictureMode: 'both', autoPictureInPictureTriggers: ['blur'], keepPlayerVisibleOnScroll: false },
-    { autoPictureInPictureTriggers: ['blur'], keepPlayerVisibleOnScroll: false },
-  ],
   [{ hideHome: true, navigationItems: ['history'] }, { navigationItems: ['history'] }, { sync: false }],
   [{ enableBlockLists: false, blockedItemsMode: 'blur' }, { blockedItemsMode: 'blur' }],
   [{ compactMobileMiniPlayer: true, phoneMiniPlayerControls: ['next', 'playPause'] }, { phoneMiniPlayerControls: ['next', 'playPause'] }],
   [{ ytDlpPlaybackAlwaysUseCookies: true, ytDlpCookieUses: ['subtitles'] }, { ytDlpCookieUses: ['subtitles'] }],
   [{ showFcastButton: true, castProtocols: ['dlna'] }, { castProtocols: ['dlna'] }],
-  [{ showSubscriptionRefreshToast: false, showProgressBarToast: true }, { showProgressBarToast: true }],
   [{ hideLiveChat: true, hideLiveChatReplay: false }, { hideLiveChat: true, hideLiveChatReplay: false }, { sync: false }],
   [
     { generalAutoLoadMorePaginatedItemsEnabled: false, autoLoadComments: true },
     { generalAutoLoadMorePaginatedItemsEnabled: false, autoLoadComments: true },
   ],
-  [{ useVerticalTabBar: true, tabBarPosition: 'right' }, { tabBarPosition: 'right' }],
   [{ thumbnailSize: 150, playlistThumbnailSize: 120 }, { thumbnailSize: 150, playlistThumbnailSize: 120 }, { sync: false }],
   // These former settings decide even over a saved replacement.
   [{ defaultTheatreMode: true, defaultViewingMode: 'fullscreen' }, { defaultViewingMode: 'theatre' }, { times: { defaultViewingMode: 5 } }],
@@ -865,7 +849,6 @@ const LEGACY_SETTING_CASES = [
 
 test('imports state choices that are the default now, as another value may be saved', () => {
   assert.deepEqual(migrateLegacySettings({
-    showSubscriptionRefreshToast: true,
     generalAutoLoadMorePaginatedItemsEnabled: true,
     hideVideoDescription: false,
     limitTitlesToTwoLines: true,
@@ -874,7 +857,6 @@ test('imports state choices that are the default now, as another value may be sa
     thumbnailDataSaver: false,
     compactNavigationLabels: false,
   }), {
-    showProgressBarToast: true,
     generalAutoLoadMorePaginatedItemsEnabled: true,
     autoLoadComments: true,
     videoDescriptionMode: 'collapsed',

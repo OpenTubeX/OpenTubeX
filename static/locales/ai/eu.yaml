@@ -1935,8 +1935,6 @@ Settings:
     Open On Device: "Ireki beste gailu batean"
     Video Sent: "Bideoa bidali da. Lineaz kanpoko gailuek 24 orduko epean berriro konektatzean jasoko dute."
     Video Received: "Jasotako bideoa: {title}"
-    Previous Auto Sync Notice: "Sinkronizazio automatikoa desgaituta dago. Baliteke aurreko bertsio batek desgaitu izana datuak ez galtzeko."
-    Enable Automatic Sync: "Gaitu sinkronizazio automatikoa"
     Destructive Sync Blocked: "Sinkronizazioa gelditu da datuak galtzea saihesteko. Sinkronizazio automatikoa desaktibatuta dago. Ireki sinkronizazio-ezarpenak ezabaketak berrikusteko."
     Devices: "Gailuak"
     Devices Hint: "Berrikusi sinkronizazio-kontu hau atzi dezaketen gailuak."

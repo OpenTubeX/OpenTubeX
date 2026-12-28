@@ -1938,8 +1938,6 @@ Settings:
     Open On Device: "Avaa toisella laitteella"
     Video Sent: "Video lähetetty. Yhteydettömät laitteet saavat sen muodostaessaan yhteyden 24 tunnin kuluessa."
     Video Received: "Vastaanotettu video: {title}"
-    Previous Auto Sync Notice: "Automaattinen synkronointi on pois käytöstä. Aiempi versio on saattanut poistaa sen käytöstä tietojen menetyksen estämiseksi."
-    Enable Automatic Sync: "Ota automaattinen synkronointi käyttöön"
     Destructive Sync Blocked: "Synkronointi pysäytettiin tietojen menetyksen estämiseksi. Automaattinen synkronointi on pois käytöstä. Tarkista poistot avaamalla synkronointiasetukset."
     Devices: "Laitteet"
     Devices Hint: "Tarkista laitteet, joilla on tämän synkronointitilin käyttöoikeus."

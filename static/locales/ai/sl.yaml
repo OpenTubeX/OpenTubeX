@@ -2218,8 +2218,6 @@ Settings:
     Open On Device: "Odpri v drugi napravi"
     Video Sent: "Videoposnetek je poslan. Naprave brez povezave ga prejmejo ob ponovni povezavi v 24 urah."
     Video Received: "Prejeti videoposnetek: {title}"
-    Previous Auto Sync Notice: "Samodejna sinhronizacija je izklopljena. Prejšnja različica jo je morda izklopila, da bi preprečila izgubo podatkov."
-    Enable Automatic Sync: "Vklopi samodejno sinhronizacijo"
     Destructive Sync Blocked: "Sinhronizacija je bila ustavljena, da se prepreči izguba podatkov. Samodejna sinhronizacija je izklopljena. Odprite nastavitve sinhronizacije in preglejte brisanja."
     Devices: "Naprave"
     Devices Hint: "Preglejte naprave, ki lahko dostopajo do tega računa za sinhronizacijo."

@@ -822,7 +822,7 @@ export const SETTINGS_SEARCH_SELECT_GROUP_LABELS = {
       'Pair Another Device', 'Pair With Existing Device',
       'Sync Automatically', 'Move Sync Now to App Header', 'Watch stats', 'Profiles', 'Open Tabs', 'Use Shared Tabs',
       'Open All Tabs', 'Sync Now', 'Disconnect', 'Delete Account',
-      'Devices', 'Activity', 'Refresh Devices', 'Change Password', 'Enable Automatic Sync'
+      'Devices', 'Activity', 'Refresh Devices', 'Change Password'
     ]
   },
   general: {

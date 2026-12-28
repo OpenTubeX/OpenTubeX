@@ -32,8 +32,6 @@ function createWindowTime(seq, shortsSeconds = 0) {
  * @returns {Record<string, WindowTime>}
  */
 function loadSavedWindows(saved) {
-  // Versions before 0.38 saved one total
-  if (Number.isFinite(saved.shortsSeconds)) return { earlier: createWindowTime(0, saved.shortsSeconds) }
   // Saved time lacks the unrecorded time, so any count from an open window replaces it
   return Object.fromEntries(Object.entries(saved.windows ?? {})
     .filter(([, seconds]) => Number.isFinite(seconds))

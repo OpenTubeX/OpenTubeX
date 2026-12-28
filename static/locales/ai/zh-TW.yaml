@@ -1938,8 +1938,6 @@ Settings:
     Open On Device: "在其他裝置上開啟"
     Video Sent: "影片已傳送。離線裝置將在 24 小時內重新連線時收到。"
     Video Received: "收到影片：{title}"
-    Previous Auto Sync Notice: "自動同步已關閉。較早的版本可能為防止資料遺失而將其停用。"
-    Enable Automatic Sync: "啟用自動同步"
     Destructive Sync Blocked: "為防止資料遺失，同步已停止。自動同步已關閉。請開啟同步設定查看將要刪除的項目。"
     Devices: "裝置"
     Devices Hint: "檢視可存取此同步帳戶的裝置。"

@@ -196,31 +196,14 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     renamesId: true,
     convert: ({ compactNavigationLabels }) => compactNavigationLabels === true ? 'none' : 'all',
   },
-  // The When Scrolling Down select, the mini player switch before it, and the
-  // automatic Picture-in-Picture mode before that became the Keep the Player
-  // Visible switch.
+  // The When Scrolling Down select, and the mini player switch before it,
+  // became the Keep the Player Visible switch.
   {
-    from: ['scrollPlayerMode', 'scrollMiniPlayerEnabled', 'autoPictureInPictureMode'],
+    from: ['scrollPlayerMode', 'scrollMiniPlayerEnabled'],
     to: 'keepPlayerVisibleOnScroll',
     renamesId: true,
     firstSaved: true,
-    convert: ({ scrollPlayerMode, scrollMiniPlayerEnabled, autoPictureInPictureMode }) => {
-      if (autoPictureInPictureMode !== undefined) return autoPictureInPictureMode !== 'never'
-      return ![false, 'off'].includes(scrollPlayerMode ?? scrollMiniPlayerEnabled)
-    },
-  },
-  // The automatic Picture-in-Picture mode became combinable triggers. It
-  // entered Picture-in-Picture on both tab changes and minimizing.
-  {
-    from: ['autoPictureInPictureOnTabChange', 'autoPictureInPictureMode'],
-    to: 'autoPictureInPictureTriggers',
-    firstSaved: true,
-    convert: ({ autoPictureInPictureOnTabChange, autoPictureInPictureMode }) => {
-      const enabled = autoPictureInPictureMode === undefined
-        ? autoPictureInPictureOnTabChange === true
-        : ['tab', 'both'].includes(autoPictureInPictureMode)
-      return enabled ? ['tab', 'minimize'] : []
-    },
+    convert: ({ scrollPlayerMode, scrollMiniPlayerEnabled }) => ![false, 'off'].includes(scrollPlayerMode ?? scrollMiniPlayerEnabled),
   },
   // The navigation list replaced the switches that hid Home, Most Popular and
   // Trending. Hide Playlists stays, as it also controls playlist actions.
@@ -296,11 +279,6 @@ export const LEGACY_SETTING_RULES = Object.freeze([
   // Rating videos and posts no longer needs an opt-in. The one that reads the
   // account's ratings from YouTube covers comments and posts too, so it asks again.
   { from: ['youTubeAccountVideoRatings'], to: null },
-  {
-    from: ['showSubscriptionRefreshToast'],
-    to: 'showProgressBarToast',
-    convert: ({ showSubscriptionRefreshToast }) => showSubscriptionRefreshToast === true,
-  },
   // Hide Live Chat covered both active chats and replays before the replay
   // preference was split out. Devices still sync it, see the navigation list.
   {
@@ -317,11 +295,6 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     keep: ['generalAutoLoadMorePaginatedItemsEnabled'],
     convert: ({ generalAutoLoadMorePaginatedItemsEnabled }) => generalAutoLoadMorePaginatedItemsEnabled !== false,
   },
-  {
-    from: ['useVerticalTabBar'],
-    to: 'tabBarPosition',
-    convert: ({ useVerticalTabBar }) => useVerticalTabBar === true ? 'left' : 'top',
-  },
   // Playlists used the global thumbnail size before they got their own. Devices
   // still sync it, see the navigation list.
   {
@@ -330,15 +303,6 @@ export const LEGACY_SETTING_RULES = Object.freeze([
     keep: ['thumbnailSize'],
     sync: false,
     convert: ({ thumbnailSize }) => thumbnailSize ?? SETTING_DEFAULTS.thumbnailSize,
-  },
-  // A select with a mode that downloads only for translations the user starts replaced the switch.
-  {
-    from: ['autoDownloadTranslationModels'],
-    to: 'translationModelDownloads',
-    renamesId: true,
-    profile: true,
-    byEditTime: true,
-    convert: ({ autoDownloadTranslationModels }) => autoDownloadTranslationModels === false ? 'ask' : 'always',
   },
   // Pinned Quick Settings and settings excluded from sync follow the IDs of
   // the settings that replaced others. Quick Settings that match the former

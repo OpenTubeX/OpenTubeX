@@ -1890,8 +1890,6 @@ Settings:
     Open On Device: "Abrir em outro dispositivo"
     Video Sent: "Vídeo enviado. Os dispositivos offline o receberão ao se reconectarem em até 24 horas."
     Video Received: "Vídeo recebido: {title}"
-    Previous Auto Sync Notice: "A sincronização automática está desativada. Uma versão anterior pode tê-la desativado para evitar a perda de dados."
-    Enable Automatic Sync: "Ativar sincronização automática"
     Destructive Sync Blocked: "A sincronização foi interrompida para evitar a perda de dados. A sincronização automática está desativada. Abra as configurações de sincronização para revisar as exclusões."
     Devices: "Dispositivos"
     Devices Hint: "Confira os dispositivos que podem acessar esta conta de sincronização."

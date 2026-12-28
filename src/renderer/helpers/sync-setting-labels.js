@@ -113,8 +113,6 @@ export const SYNC_SETTING_LABELS = {
   autoTranslateLiveChat: 'Settings.General Settings.Comment Translation.Auto-translate Live Chat',
   translationService: 'Settings.General Settings.Comment Translation.Translation Service',
   translationModelDownloads: 'Settings.General Settings.Comment Translation.Download Models',
-  // Older devices still report edits of the switch that this select replaced.
-  autoDownloadTranslationModels: 'Settings.General Settings.Comment Translation.Download Models',
   enableDownloads: 'Settings.Download Settings.Enable Downloads',
   deleteListenedEpisodeDownloads: 'Settings.Download Settings.Remove Listened Episodes',
   deleteWatchedVideoDownloads: 'Settings.Download Settings.Remove Watched Videos',
