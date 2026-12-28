@@ -1110,8 +1110,9 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         let reference = records[id]?["folder"] as? String ?? ""
         let videoId = records[id]?["videoId"] as? String ?? ""
         // Losing the network that it needs doesn't fail a download, which waits for the next one. A playlist
-        // lists the videos that it couldn't download as skipped, which with a network has other reasons.
-        let failed = (try? result.get()).map { $0["skippedError"] is String && network == nil } ?? true
+        // lists the videos that it couldn't download as skipped, whatever the reason, so it waits as well
+        // instead of completing without those that only lost the network.
+        let failed = (try? result.get()).map { $0["skippedError"] is String } ?? true
         if failed && waitsForUnmeteredNetwork && !isInterrupted(id) { records[id]?["status"] = "queued" }
         let interrupted = isInterrupted(id)
         // Keep the job running until a rollback has finished.
@@ -1164,7 +1165,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                     let status = self.records[id]?["status"] as? String
                     if status == "pausing" {
                         self.records[id]?["status"] = "paused"
-                    } else if status != "cancelled", let error = failure {
+                    } else if status != "cancelled", status != "queued", let error = failure {
                         self.records[id]?["status"] = "failed"
                         let native = error as NSError
                         if native.domain == "IOSYtDlp" && native.code == 7 {
