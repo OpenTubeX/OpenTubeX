@@ -783,7 +783,8 @@ import { afterPageGestures } from '../../helpers/pageGestures'
 import { useSubscriptionChannelUpdates } from '../../composables/useSubscriptionChannelUpdates'
 import { useTabContext } from '../../tabs/TabContext'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
-import { getExternalMediaHistoryId, isExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
+import { getExternalMediaHistoryId, isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externalMediaHistory'
+import { lastViewedPlaylistQuery } from '../../helpers/history'
 import { getVideoThumbnailUrl } from '../../helpers/utils'
 import { queueItemListData } from '../../helpers/videoBadge'
 import { isSignedInToYouTube } from '../../helpers/youtube-account-state'
@@ -1232,9 +1233,10 @@ function playQueuedVideo(video, event) {
 }
 
 function continueWatchingRoute(video) {
-  return isExternalMediaHistoryId(video.videoId)
-    ? { path: '/external-media', query: { url: video.videoId } }
-    : `/watch/${video.videoId}`
+  // The shelf holds raw records, so read the playlist through the reactive cache
+  return savedVideoRoute(video.videoId, store.getters.getSaveVideoHistoryWithLastViewedPlaylist
+    ? lastViewedPlaylistQuery(store.state.history.historyCacheById[video.videoId])
+    : {})
 }
 
 function activateExistingContinueWatchingTab(event, video) {

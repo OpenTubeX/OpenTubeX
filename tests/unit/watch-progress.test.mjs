@@ -453,3 +453,9 @@ test('while history is deferred, the playlist is saved after the next record wri
   assert.equal(writes.length, 2)
   assert.equal(writes[1].lastViewedPlaylistId, 'playlist')
 })
+
+test('playing a video on its own keeps its saved playlist, and a link to a playlist without the video clears it', () => {
+  const update = view => lastViewedPlaylistUpdate.call(playlistHistoryView({ playlistItemId: null, ...view }))
+  assert.equal(update({ playlistId: undefined, playlistType: '', tabRoute: { query: {} } }), null)
+  assert.equal(update({ playlistId: '', playlistType: '', tabRoute: { query: { playlistId: 'playlist' } } }).lastViewedPlaylistId, '')
+})
