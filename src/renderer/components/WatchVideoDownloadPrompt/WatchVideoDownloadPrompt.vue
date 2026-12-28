@@ -887,9 +887,13 @@ async function requestDownload() {
   })) ?? [request]
   const episodeFields = request.externalUrl ? await getRssEpisodeDownloadFields(request.externalUrl) : {}
   let result = null
-  for (const chapterRequest of requests) {
+  for (const [index, chapterRequest] of requests.entries()) {
     result = await ytDlp.ytDlpDownload({ ...chapterRequest, ...episodeFields })
-    if (result == null || !('id' in result)) break
+    if (result == null || !('id' in result)) {
+      // Another try leaves out the chapters that started
+      if (index > 0) selectedChapterNumbers.value = requests.slice(index).map(({ chapter }) => chapter.number)
+      break
+    }
   }
   if (result != null && 'id' in result) {
     if (requests.length === 1) {
