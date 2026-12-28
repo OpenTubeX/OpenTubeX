@@ -746,9 +746,7 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
   hoverMaxHeight.value = null
   hoverPointerType = null
   stopFollowingTrigger?.()
-  setMenuButtonExpanded(openTrigger, false)
-  openTrigger = trigger
-  setMenuButtonExpanded(openTrigger, true)
+  setOpenTrigger(trigger)
   followingStyle.value = null
   position.value = { x: clientX, y: clientY }
   anchor.value = { x: clientX, y: clientY }
@@ -819,12 +817,21 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
   }
 }
 
+/** @param {HTMLElement | null} trigger */
+function setOpenTrigger(trigger) {
+  setMenuButtonExpanded(openTrigger, false)
+  openTrigger?.removeAttribute('data-app-menu-open')
+  openTrigger = trigger
+  setMenuButtonExpanded(trigger, true)
+  // Lets long lists release the button's row, see hasOpenPopup
+  trigger?.setAttribute('data-app-menu-open', '')
+}
+
 function close(event) {
   if (event?.type === 'pointerdown') pointerPressedLast = true
   if (event?.target instanceof Element && event.target.closest('.contextMenu')) return
   dismissedTrigger = event?.type === 'pointerdown' && openTrigger?.contains(event.target) ? openTrigger : null
-  setMenuButtonExpanded(openTrigger, false)
-  openTrigger = null
+  setOpenTrigger(null)
   if (menuRef.value?.contains(document.activeElement)) restoreFocus()
   openRequest++
   scrollResizeObserver?.disconnect()

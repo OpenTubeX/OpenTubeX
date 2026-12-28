@@ -119,7 +119,7 @@ import { useI18n } from 'vue-i18n'
 
 import { moveRowWithKeyboard } from '../../composables/usePlaylistDrag'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
-import { observeNestedWindowedListItem, observeWindowedListItem } from '../../helpers/windowedList'
+import { hasOpenPopup, observeNestedWindowedListItem, observeWindowedListItem } from '../../helpers/windowedList'
 import store from '../../store/index'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { openButtonMenu } from '../../helpers/buttonMenu'
@@ -315,7 +315,7 @@ watch(row, element => {
     isMounted: () => visible.value,
     isProtected: () => props.isVideoDragging ||
       element.contains(document.activeElement) ||
-      !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
+      hasOpenPopup(element),
     suspended: isSuspended(),
     height: shellHeight.value,
   })

@@ -366,7 +366,17 @@ function setQueueItemMenuButton(queueItemId, component) {
     queueItemMenuButtons.set(queueItemId, component)
   } else {
     queueItemMenuButtons.delete(queueItemId)
+    if (queueItemId === openMenuQueueItemId.value) closeReleasedQueueItemMenu(queueItemId)
   }
+}
+
+/**
+ * Closes the menu when scrolling releases its row. Renders also clear the
+ * button for a moment, before they set it again.
+ */
+async function closeReleasedQueueItemMenu(queueItemId) {
+  await nextTick()
+  if (queueItemId === openMenuQueueItemId.value && !queueItemMenuButtons.has(queueItemId)) closeQueueItemMenu()
 }
 
 function openQueueItemMenu(queueItemId) {

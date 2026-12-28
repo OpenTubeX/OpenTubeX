@@ -50,6 +50,15 @@ const windows = new Set()
 const releaseListeners = new Set()
 
 /**
+ * Whether a popup inside the row is open, which keeps the row mounted. The app
+ * menu opens outside the row, and closes when its row is released.
+ * @param {Element} row
+ */
+export function hasOpenPopup(row) {
+  return row.querySelector('[aria-expanded="true"]:not([data-app-menu-open]), [role="dialog"]') !== null
+}
+
+/**
  * Keeps every windowed row as it is, without mounting or evicting it, until
  * released. Rows whose position changed meanwhile are observed anew then.
  * @returns {() => void} release

@@ -40,6 +40,7 @@ import { feedItemRevealKey } from '../../helpers/blockedItems'
 import { revealFirstVisible, vFirstVisible } from '../../helpers/firstVisible'
 import {
   getRememberedListItemHeight,
+  hasOpenPopup,
   observeWindowedListItem,
   rememberListItemHeight,
   WINDOWED_LIST_OVERSCAN_PX
@@ -116,7 +117,7 @@ function startWindowing(element) {
       }
       // Menus, the download prompt and swipes keep their row.
       return nearViewport || element.contains(document.activeElement) || isNextToFocus(element) ||
-        !!element.querySelector('[aria-expanded="true"], [role="dialog"], .videoSwipeActive')
+        hasOpenPopup(element) || !!element.querySelector('.videoSwipeActive')
     },
     suspended: isSuspended(),
   })

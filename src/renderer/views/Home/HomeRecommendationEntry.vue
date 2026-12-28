@@ -14,7 +14,7 @@ import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import store from '../../store/index'
 import { useBrowsingSuspension } from '../../composables/useBrowsingSuspension'
-import { observeWindowedListItem, WINDOWED_LIST_OVERSCAN_PX } from '../../helpers/windowedList.js'
+import { hasOpenPopup, observeWindowedListItem, WINDOWED_LIST_OVERSCAN_PX } from '../../helpers/windowedList.js'
 import { getViewportHeight } from '../../helpers/viewport'
 import { observeRecommendationImpressions } from './recommendationImpressions'
 
@@ -72,7 +72,7 @@ watch(shell, element => {
       const bounds = element.getBoundingClientRect()
       return (bounds.bottom > -WINDOWED_LIST_OVERSCAN_PX && bounds.top < getViewportHeight() + WINDOWED_LIST_OVERSCAN_PX) ||
         element.contains(document.activeElement) ||
-        !!element.querySelector('[aria-expanded="true"], [role="dialog"]')
+        hasOpenPopup(element)
     },
     suspended: isSuspended(),
   })

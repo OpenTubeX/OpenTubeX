@@ -12,7 +12,7 @@
 <script setup>
 import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 
-import { observeNestedWindowedListItem } from '../../helpers/windowedList'
+import { hasOpenPopup, observeNestedWindowedListItem } from '../../helpers/windowedList'
 
 // A row of a long list inside its own scroller, such as the watch queue.
 // Distant rows keep only an empty shell with their measured border box, or
@@ -47,7 +47,7 @@ watch(row, element => {
     unmount: height => { shellHeight.value = height; visible.value = false },
     isMounted: () => visible.value,
     isProtected: () => props.keepMounted || props.frozen || element.contains(document.activeElement) ||
-      !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
+      hasOpenPopup(element),
   })
 }, { flush: 'post' })
 onBeforeUnmount(() => windowItem?.dispose())
