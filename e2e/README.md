@@ -118,7 +118,8 @@ Network tests hit the real YouTube servers on the first attempt. If a test
 fails (e.g. bot checks on CI runner IPs), Playwright retries it and the retry
 replays recorded fixtures instead: Innertube requests are answered from
 `fixtures/innertube/`, all other external network is blocked, and the player
-plays the demo video.
+plays the demo video. When YouTube blocked the runner's IP address during the
+failed attempt, the test isn't listed as flaky.
 
 Tests whose videos have no recorded fixtures, or that need data the demo
 player response doesn't have (adaptive formats), are guarded with

@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync, gunzipSync } from 'node:zlib'
 
+import { YOUTUBE_REFUSED } from '../flaky-reporter.mjs'
 import { abortUnmockedRequest, test as baseAppTest, expect, setPlayerFullscreen } from './app.mjs'
 import { demoPlayerResponse, routeDemoMedia, routeIframeApi, routeWatchPageHtml, stubPoToken } from './media.mjs'
 
@@ -343,12 +344,16 @@ export async function setupInnertube(app, testInfo, { alwaysReplay = false } = {
 function collectYouTubeResponses(context) {
   /** @type {Promise<object>[]} */
   const entries = []
+  let refused = false
   /** @param {import('@playwright/test').Response} response */
   const onResponse = response => {
     const url = response.url()
     if (!url.includes('/youtubei/v1/') && !/^https:\/\/www\.youtube\.com\/watch\?/.test(url)) return
     const status = response.status()
     const request = response.request().postData()
+    // Google's "Sorry..." page, which addresses that it blocks get. The API
+    // answers requests that it rejects with JSON.
+    if (status === 403 && response.headers()['content-type']?.startsWith('text/html')) refused = true
     // Read the body right away; it can be gone once the page moves on.
     entries.push(response.text().then(
       body => ({ url, status, request, body }),
@@ -362,6 +367,7 @@ function collectYouTubeResponses(context) {
     async attach(testInfo) {
       const body = gzipSync(JSON.stringify(await Promise.all(entries)))
       await testInfo.attach('youtube-responses.json.gz', { body, contentType: 'application/gzip' })
+      if (refused) testInfo.annotations.push({ type: YOUTUBE_REFUSED })
     }
   }
 }
