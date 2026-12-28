@@ -110,7 +110,7 @@ function formatAttachment(post, context, formatItem) {
       return { poll: formatPoll(post, attachment) }
     case 'sharedPost':
       return attachment.content
-        ? { shared: { key: 'shared', ...formatPost(attachment.content, { ...context, embeddedPost: true }, formatItem) } }
+        ? { shared: { key: 'shared', ...formatPost(attachment.content, { ...context, embeddedPost: true, singlePost: false }, formatItem) } }
         : { notice: t('Channel.Posts.Original post unavailable') }
     default:
       return {}
