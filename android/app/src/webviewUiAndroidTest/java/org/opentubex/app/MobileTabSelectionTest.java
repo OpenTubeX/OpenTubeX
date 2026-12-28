@@ -447,7 +447,7 @@ public class MobileTabSelectionTest {
     }
 
     private static void dispatchTouch(WebView view, long downTime, long eventTime, int action, float x, float y) {
-        MotionEvent event = WebViewTestHelper.touchEvent(downTime, eventTime, action, x, y);
+        MotionEvent event = DeviceTestHelper.touchEvent(downTime, eventTime, action, x, y);
         view.dispatchTouchEvent(event);
         event.recycle();
     }

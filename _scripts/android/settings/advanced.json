@@ -1,0 +1,611 @@
+{
+  "id": "advanced",
+  "titleKey": "Settings.Categories.Advanced",
+  "descriptionKey": "Settings.Categories.Advanced Description",
+  "icon": [
+    "fas",
+    "flask"
+  ],
+  "hue": 345,
+  "group": 3,
+  "tabs": [
+    {
+      "id": "providers",
+      "labelKey": "Settings.Categories.Providers",
+      "icon": ["fas", "server"],
+      "sections": [
+        {
+          "id": "alternative-providers",
+          "titleKey": "Settings.Categories.Alternative providers",
+          "icon": ["fas", "server"],
+          "rows": [
+            {
+              "id": "backendPreference",
+              "control": "select",
+              "settingId": "backendPreference",
+              "labelKey": "Settings.General Settings.Preferred API Backend.Preferred API Backend",
+              "tooltipKey": "Tooltips.General Settings.Preferred API Backend",
+              "icon": ["fas", "server"],
+              "options": [
+                { "value": "invidious", "labelKey": "Settings.General Settings.Preferred API Backend.Invidious API" },
+                { "value": "yattee", "labelKey": "Settings.General Settings.Preferred API Backend.Yattee Server" },
+                { "value": "local", "labelKey": "Settings.General Settings.Preferred API Backend.Local API" }
+              ]
+            },
+            {
+              "id": "backendFallback",
+              "control": "switch",
+              "settingId": "backendFallback",
+              "labelKey": "Settings.General Settings.Fallback to Non-Preferred Backend on Failure",
+              "tooltipKey": "Tooltips.General Settings.Fallback to Non-Preferred Backend on Failure",
+              "icon": ["fas", "right-left"]
+            },
+            {
+              "id": "videoPlaybackEngine",
+              "control": "select",
+              "settingId": "videoPlaybackEngine",
+              "labelKey": "Settings.General Settings.Stream Extraction Method.Stream Extraction Method",
+              "tooltipKey": "Tooltips.General Settings.Stream Extraction Method",
+              "icon": ["fas", "circle-play"],
+              "visibleWhen": "flags.supportsYtDlp",
+              "options": [
+                { "value": "built-in", "labelKey": "Settings.General Settings.Stream Extraction Method.Built-in" },
+                { "value": "yt-dlp", "labelKey": "Settings.General Settings.Stream Extraction Method.yt-dlp" }
+              ]
+            },
+            {
+              "id": "playbackEngineFallback",
+              "control": "switch",
+              "settingId": "playbackEngineFallback",
+              "labelKey": "Settings.General Settings.Automatically switch stream extraction methods",
+              "descriptionKey": "Tooltips.General Settings.Automatically switch stream extraction methods",
+              "icon": ["fas", "arrows-rotate"],
+              "visibleWhen": "flags.supportsYtDlp"
+            },
+            {
+              "id": "builtInStreams",
+              "control": "select",
+              "settingId": "builtInStreams",
+              "labelKey": "Settings.General Settings.Built-in Streams.Built-in Streams",
+              "tooltipKey": "Tooltips.General Settings.Built-in Streams",
+              "icon": ["fas", "film"],
+              "options": [
+                { "value": "auto", "labelKey": "Settings.General Settings.Built-in Streams.Automatic" },
+                { "value": "sabr", "labelKey": "Settings.General Settings.Built-in Streams.SABR Only" }
+              ]
+            },
+            {
+              "id": "alwaysUseBackupMediaServer",
+              "control": "switch",
+              "settingId": "alwaysUseBackupMediaServer",
+              "labelKey": "Settings.General Settings.Always Use Backup Media Server",
+              "tooltipKey": "Tooltips.General Settings.Always Use Backup Media Server",
+              "icon": ["fas", "network-wired"]
+            },
+            {
+              "id": "preferredVideoCodec",
+              "control": "select",
+              "settingId": "preferredVideoCodec",
+              "labelKey": "Settings.General Settings.Preferred Video Codec",
+              "tooltipKey": "Tooltips.General Settings.Preferred Video Codec",
+              "icon": ["fas", "file-video"],
+              "options": [
+                { "value": "auto", "labelKey": "Settings.Player Settings.Default Quality.Auto" },
+                { "value": "av1", "label": "AV1" },
+                { "value": "vp9", "label": "VP9" },
+                { "value": "h264", "label": "H.264" }
+              ]
+            },
+            {
+              "id": "fallbackVideoCodec",
+              "control": "select",
+              "settingId": "fallbackVideoCodec",
+              "labelKey": "Settings.General Settings.Fallback Video Codec",
+              "tooltipKey": "Tooltips.General Settings.Fallback Video Codec",
+              "icon": ["fas", "right-left"],
+              "visibleWhen": "getters.getPreferredVideoCodec !== 'auto'",
+              "coreOptions": true
+            },
+            {
+              "id": "proxyVideos",
+              "control": "switch",
+              "settingId": "proxyVideos",
+              "labelKey": "Settings.Player Settings.Proxy Videos Through Invidious",
+              "descriptionKey": "Tooltips.Player Settings.Proxy Videos Through Invidious",
+              "icon": ["fas", "shield-halved"],
+              "visibleWhen": "(getters.getBackendPreference === 'invidious' || (getters.getBackendPreference === 'local' && getters.getBackendFallback))"
+            },
+            {
+              "id": "yatteeProxyVideos",
+              "control": "switch",
+              "settingId": "yatteeProxyVideos",
+              "labelKey": "Settings.General Settings.Yattee Server.Proxy Videos",
+              "tooltipKey": "Tooltips.General Settings.Proxy Videos Through Yattee Server",
+              "icon": ["fas", "shield-halved"],
+              "visibleWhen": "getters.getBackendPreference === 'yattee'"
+            },
+            {
+              "id": "defaultInvidiousInstance",
+              "control": "text",
+              "settingId": "defaultInvidiousInstance",
+              "labelKey": "Settings.General Settings.Current Invidious Instance",
+              "tooltipKey": "Tooltips.General Settings.Invidious Instance",
+              "icon": ["fas", "link"],
+              "visibleWhen": "(getters.getBackendPreference === 'invidious' || (getters.getBackendPreference === 'local' && getters.getBackendFallback))",
+              "placeholder": "https://your-instance.example"
+            },
+            {
+              "id": "invidiousInstanceCredentials",
+              "control": "text",
+              "settingId": "invidiousInstanceCredentials",
+              "labelKey": "Settings.General Settings.Invidious Instance Username",
+              "tooltipKey": "Tooltips.General Settings.Invidious Instance Credentials",
+              "icon": ["fas", "circle-user"],
+              "visibleWhen": "(getters.getBackendPreference === 'invidious' || (getters.getBackendPreference === 'local' && getters.getBackendFallback))",
+              "placeholderKey": "Form Inputs.Enter Username Hint"
+            },
+            {
+              "id": "invidiousInstancePassword",
+              "control": "password",
+              "labelKey": "Settings.General Settings.Invidious Instance Password",
+              "icon": ["fas", "lock"],
+              "visibleWhen": "(getters.getBackendPreference === 'invidious' || (getters.getBackendPreference === 'local' && getters.getBackendFallback))",
+              "placeholderKey": "Form Inputs.Enter Password Hint"
+            },
+            {
+              "id": "invidiousInstancesLink",
+              "control": "link",
+              "labelKey": "Settings.General Settings.View all Invidious instance information",
+              "visibleWhen": "(getters.getBackendPreference === 'invidious' || (getters.getBackendPreference === 'local' && getters.getBackendFallback))",
+              "href": "https://api.invidious.io"
+            },
+            {
+              "id": "defaultInstanceText",
+              "control": "info",
+              "labelKey": "Settings.General Settings.The currently set default instance is {instance}",
+              "visibleWhen": "(getters.getBackendPreference === 'invidious' || (getters.getBackendPreference === 'local' && getters.getBackendFallback))",
+              "searchKeys": [
+                "Settings.General Settings.No default instance has been set",
+                "Settings.General Settings.Current instance will be randomized on startup"
+              ]
+            },
+            {
+              "id": "setDefaultInstance",
+              "control": "button",
+              "labelKey": "Settings.General Settings.Set Current Instance as Default",
+              "icon": ["fas", "thumbtack"],
+              "visibleWhen": "(getters.getBackendPreference === 'invidious' || (getters.getBackendPreference === 'local' && getters.getBackendFallback))",
+              "searchKeys": ["Default Invidious instance has been set to {instance}"]
+            },
+            {
+              "id": "clearDefaultInstance",
+              "control": "button",
+              "labelKey": "Settings.General Settings.Clear Default Instance",
+              "icon": ["fas", "thumbtack-slash"],
+              "visibleWhen": "(getters.getBackendPreference === 'invidious' || (getters.getBackendPreference === 'local' && getters.getBackendFallback))",
+              "searchKeys": ["Default Invidious instance has been cleared"]
+            },
+            {
+              "id": "yatteeServerUrl",
+              "control": "text",
+              "settingId": "yatteeServerUrl",
+              "labelKey": "Settings.General Settings.Yattee Server.Server URL",
+              "tooltipKey": "Tooltips.General Settings.Yattee Server",
+              "icon": ["fas", "link"],
+              "visibleWhen": "getters.getBackendPreference === 'yattee'",
+              "placeholder": "https://yattee.example"
+            },
+            {
+              "id": "yatteeUsername",
+              "control": "text",
+              "settingId": "yatteeUsername",
+              "labelKey": "Settings.General Settings.Yattee Server.Username",
+              "icon": ["fas", "circle-user"],
+              "visibleWhen": "getters.getBackendPreference === 'yattee'",
+              "placeholderKey": "Form Inputs.Enter Username Hint"
+            },
+            {
+              "id": "yatteePassword",
+              "control": "password",
+              "settingId": "yatteePassword",
+              "labelKey": "Settings.General Settings.Yattee Server.Password",
+              "icon": ["fas", "lock"],
+              "visibleWhen": "getters.getBackendPreference === 'yattee'",
+              "placeholderKey": "Form Inputs.Enter Password Hint"
+            },
+            {
+              "id": "testYatteeConnection",
+              "control": "button",
+              "labelKey": "Settings.General Settings.Yattee Server.Test Connection",
+              "icon": ["fas", "flask"],
+              "visibleWhen": "getters.getBackendPreference === 'yattee'",
+              "searchKeys": [
+                "Settings.General Settings.Yattee Server.Testing",
+                "Settings.General Settings.Yattee Server.Connected",
+                "Settings.General Settings.Yattee Server.Errors.Invalid URL",
+                "Settings.General Settings.Yattee Server.Errors.Unreachable",
+                "Settings.General Settings.Yattee Server.Errors.Media not allowed",
+                "Settings.General Settings.Yattee Server.Errors.Not a Yattee server",
+                "Settings.General Settings.Yattee Server.Errors.Credentials required",
+                "Settings.General Settings.Yattee Server.Errors.Invalid credentials",
+                "Settings.General Settings.Yattee Server.Errors.Rate limited",
+                "Settings.General Settings.Yattee Server.Errors.Server error",
+                "Yattee Server.Errors.HTTPS required"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "proxy",
+          "titleKey": "Settings.Proxy Settings.Proxy Settings",
+          "icon": ["fas", "network-wired"],
+          "noticeKeys": ["Settings.Proxy Settings.Proxy Warning"],
+          "noticeWhen": "getters.getUseProxy",
+          "rows": [
+            {
+              "id": "useProxy",
+              "control": "switch",
+              "settingId": "useProxy",
+              "unmarked": true,
+              "labelKey": "Settings.Proxy Settings.Enable Tor / Proxy",
+              "icon": ["fas", "network-wired"]
+            },
+            {
+              "id": "proxyProtocol",
+              "control": "select",
+              "settingId": "proxyProtocol",
+              "unmarked": true,
+              "labelKey": "Settings.Proxy Settings.Proxy Protocol",
+              "icon": ["fas", "shield-halved"],
+              "visibleWhen": "getters.getUseProxy",
+              "options": [
+                { "value": "http", "label": "HTTP" },
+                { "value": "https", "label": "HTTPS" },
+                { "value": "socks4", "label": "SOCKS4" },
+                { "value": "socks5", "label": "SOCKS5" }
+              ]
+            },
+            {
+              "id": "proxyHostname",
+              "control": "text",
+              "settingId": "proxyHostname",
+              "unmarked": true,
+              "labelKey": "Settings.Proxy Settings.Proxy Host",
+              "icon": ["fas", "network-wired"],
+              "visibleWhen": "getters.getUseProxy",
+              "placeholder": "127.0.0.1"
+            },
+            {
+              "id": "proxyPort",
+              "control": "text",
+              "settingId": "proxyPort",
+              "unmarked": true,
+              "labelKey": "Settings.Proxy Settings.Proxy Port Number",
+              "icon": ["fas", "network-wired"],
+              "visibleWhen": "getters.getUseProxy",
+              "placeholderKey": "Form Inputs.Example",
+              "maxLength": 5
+            },
+            {
+              "id": "proxyUsername",
+              "control": "text",
+              "settingId": "proxyUsername",
+              "unmarked": true,
+              "labelKey": "Settings.Proxy Settings.Proxy Username",
+              "icon": ["fas", "circle-user"],
+              "visibleWhen": "getters.getUseProxy && ['http', 'https', 'socks5'].includes(getters.getProxyProtocol)",
+              "placeholderKey": "Form Inputs.Example"
+            },
+            {
+              "id": "proxyPassword",
+              "control": "password",
+              "settingId": "proxyPassword",
+              "unmarked": true,
+              "labelKey": "Settings.Proxy Settings.Proxy Password",
+              "icon": ["fas", "lock"],
+              "visibleWhen": "getters.getUseProxy && ['http', 'https', 'socks5'].includes(getters.getProxyProtocol)",
+              "placeholderKey": "Form Inputs.Enter Password Hint"
+            },
+            {
+              "id": "proxyTestHint",
+              "control": "info",
+              "labelKey": "Settings.Proxy Settings.Clicking on Test Proxy will send a request to",
+              "visibleWhen": "getters.getUseProxy"
+            },
+            {
+              "id": "testProxy",
+              "control": "button",
+              "labelKey": "Settings.Proxy Settings.Test Proxy",
+              "icon": ["fas", "flask"],
+              "visibleWhen": "getters.getUseProxy",
+              "searchKeys": [
+                "Settings.Proxy Settings.Your Info",
+                "Settings.Proxy Settings.Ip",
+                "Settings.Proxy Settings.Country",
+                "Settings.Proxy Settings.Region",
+                "Settings.Proxy Settings.City",
+                "Settings.Proxy Settings.Error getting network information. Is your proxy configured properly?"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "yt-dlp-streaming",
+          "titleKey": "Settings.Player Settings.yt-dlp Streaming",
+          "icon": ["fas", "terminal"],
+          "visibleWhen": "flags.supportsYtDlp",
+          "rows": [
+            {
+              "id": "segmentPrefetchLimit",
+              "control": "slider",
+              "settingId": "segmentPrefetchLimit",
+              "labelKey": "Settings.Player Settings.Parallel Segment Loading",
+              "tooltipKey": "Tooltips.Player Settings.Parallel Segment Loading",
+              "icon": ["fas", "bars-progress"],
+              "min": 1,
+              "max": 10,
+              "step": 1
+            },
+            {
+              "id": "ytDlpPreloadCount",
+              "control": "slider",
+              "settingId": "ytDlpPreloadCount",
+              "labelKey": "Settings.Player Settings.Upcoming Videos to Preload",
+              "tooltipKey": "Tooltips.Player Settings.Upcoming Videos to Preload",
+              "icon": ["fas", "play-next"],
+              "min": 0,
+              "max": 10,
+              "step": 1,
+              "minValueLabelKey": "Global.Off"
+            },
+            {
+              "id": "rssPreloadCount",
+              "control": "slider",
+              "settingId": "rssPreloadCount",
+              "labelKey": "Settings.Player Settings.Upcoming RSS Episodes to Preload",
+              "tooltipKey": "Tooltips.Player Settings.Upcoming RSS Episodes to Preload",
+              "icon": ["fas", "podcast"],
+              "visibleWhen": "getters.getEnableRssFeeds",
+              "min": 0,
+              "max": 10,
+              "step": 1,
+              "minValueLabelKey": "Global.Off"
+            },
+            {
+              "id": "ytDlpPreloadConcurrency",
+              "control": "slider",
+              "settingId": "ytDlpPreloadConcurrency",
+              "labelKey": "Settings.Player Settings.Concurrent Preloads",
+              "descriptionKey": "Settings.Player Settings.Concurrent Preloads Description",
+              "tooltipKey": "Tooltips.Player Settings.Concurrent Preloads",
+              "icon": ["fas", "layer-group"],
+              "min": 1,
+              "max": 32,
+              "step": 1
+            },
+            {
+              "id": "confirmLargePlaylistPreload",
+              "control": "switch",
+              "settingId": "confirmLargePlaylistPreload",
+              "labelKey": "Settings.Player Settings.Ask Before Preloading Large Playlists",
+              "descriptionKey": "Tooltips.Player Settings.Ask Before Preloading Large Playlists",
+              "icon": ["fas", "list"]
+            },
+            {
+              "id": "pausePreloadingOnMeteredNetworks",
+              "control": "switch",
+              "settingId": "pausePreloadingOnMeteredNetworks",
+              "labelKey": "Settings.Player Settings.Pause Preloading on Metered Networks",
+              "descriptionKey": "Tooltips.Player Settings.Pause Preloading on Metered Networks",
+              "icon": ["fas", "signal"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "external",
+      "labelKey": "Settings.External Software Settings.External Software Settings",
+      "icon": ["fas", "cube"],
+      "visibleWhen": "flags.supportsYtDlp",
+      "sections": [
+        {
+          "id": "external-software",
+          "titleKey": "Settings.External Software Settings.External Software Settings",
+          "icon": ["fas", "cube"],
+          "rows": [
+            {
+              "id": "ytDlpChannel",
+              "control": "select",
+              "settingId": "ytDlpChannel",
+              "labelKey": "Settings.External Software Settings.yt-dlp Channel",
+              "tooltipKey": "Tooltips.External Software Settings.yt-dlp Channel",
+              "icon": ["fas", "download"],
+              "groupTitle": "yt-dlp",
+              "placement": "field",
+              "options": [
+                { "value": "stable", "label": "Stable" },
+                { "value": "nightly", "label": "Nightly" },
+                { "value": "master", "label": "Master" }
+              ]
+            },
+            {
+              "id": "ytDlpStatus",
+              "control": "tool-status",
+              "labelKey": "Settings.External Software Settings.Detected Version Template",
+              "groupTitle": "yt-dlp",
+              "searchKeys": [
+                "Settings.External Software Settings.Checking yt-dlp",
+                "Settings.External Software Settings.Managed Not Downloaded",
+                "Settings.External Software Settings.Outdated Managed yt-dlp Template"
+              ]
+            },
+            {
+              "id": "updateYtDlp",
+              "control": "button",
+              "labelKey": "Settings.External Software Settings.Update yt-dlp",
+              "icon": ["fas", "download"],
+              "groupTitle": "yt-dlp",
+              "searchKeys": [
+                "Settings.External Software Settings.Downloading yt-dlp",
+                "Settings.External Software Settings.Download yt-dlp",
+                "Settings.External Software Settings.yt-dlp Downloaded Template",
+                "Settings.External Software Settings.Managed Tool Already Current Template",
+                "Settings.External Software Settings.yt-dlp Download Error Template"
+              ]
+            },
+            {
+              "id": "ffmpegStatus",
+              "control": "tool-status",
+              "labelKey": "Settings.External Software Settings.Detected FFmpeg and FFprobe Version Template",
+              "groupTitle": "FFmpeg / FFprobe",
+              "searchKeys": [
+                "Settings.External Software Settings.Checking FFmpeg and FFprobe",
+                "Settings.External Software Settings.FFmpeg and FFprobe Managed Not Downloaded",
+                "Settings.External Software Settings.Checking FFmpeg",
+                "Settings.External Software Settings.FFmpeg Managed Not Downloaded",
+                "Settings.External Software Settings.Detected FFmpeg Version Template",
+                "Settings.External Software Settings.Checking FFprobe",
+                "Settings.External Software Settings.FFprobe Managed Not Downloaded",
+                "Settings.External Software Settings.Detected FFprobe Version Template"
+              ]
+            },
+            {
+              "id": "externalSoftwareUpdateMode",
+              "control": "select",
+              "settingId": "externalSoftwareUpdateMode",
+              "labelKey": "Settings.External Software Settings.Managed Tool Updates",
+              "tooltipKey": "Tooltips.External Software Settings.Managed Tool Updates",
+              "icon": ["fas", "arrows-rotate"],
+              "options": [
+                { "value": "automatic", "labelKey": "Settings.External Software Settings.Update Modes.Automatic" },
+                { "value": "ask", "labelKey": "Settings.External Software Settings.Update Modes.Ask" },
+                { "value": "manual", "labelKey": "Settings.External Software Settings.Update Modes.Manual" }
+              ],
+              "placement": "centered"
+            }
+          ]
+        },
+        {
+          "id": "restricted-playback",
+          "titleKey": "Settings.External Software Settings.Restricted Playback Authentication",
+          "icon": ["fas", "key"],
+          "rows": [
+            {
+              "id": "createYouTubeSession",
+              "control": "button",
+              "labelKey": "Settings.External Software Settings.Create YouTube session",
+              "icon": ["fas", "globe"],
+              "searchKeys": [
+                "Settings.External Software Settings.YouTube session hint",
+                "Settings.External Software Settings.YouTube session failed",
+                "User Playlists.AddVideoPrompt.Save"
+              ],
+              "placement": "centered"
+            },
+            {
+              "id": "ytDlpPlaybackAuthMode",
+              "control": "select",
+              "settingId": "ytDlpPlaybackAuthMode",
+              "labelKey": "Settings.External Software Settings.Cookie Source",
+              "tooltipKey": "Tooltips.External Software Settings.Cookie Source",
+              "icon": ["fas", "cookie"],
+              "placement": "field",
+              "options": [
+                {
+                  "value": "none",
+                  "labelKey": "Settings.External Software Settings.Cookie Sources.None",
+                  "icon": ["fas", "ban"]
+                },
+                {
+                  "value": "file",
+                  "labelKey": "Settings.External Software Settings.Cookie Sources.File",
+                  "icon": ["fas", "file-lines"]
+                }
+              ]
+            },
+            {
+              "id": "ytDlpPlaybackCookiesPath",
+              "control": "path",
+              "settingId": "ytDlpPlaybackCookiesPath",
+              "unmarked": true,
+              "labelKey": "Settings.External Software Settings.Cookie File",
+              "tooltipKey": "Tooltips.External Software Settings.Cookie File",
+              "icon": ["fas", "file-lines"],
+              "visibleWhen": "getters.getYtDlpPlaybackAuthMode === 'file'",
+              "placeholder": "/path/to/cookies.txt"
+            },
+            {
+              "id": "ytDlpCookieUses",
+              "control": "multiselect",
+              "settingId": "ytDlpCookieUses",
+              "labelKey": "Settings.External Software Settings.Cookie Uses.Use Cookies For",
+              "tooltipKey": "Tooltips.External Software Settings.Use Cookies For",
+              "icon": ["fas", "cookie"],
+              "visibleWhen": "getters.getYtDlpPlaybackAuthMode === 'file'",
+              "placement": "field",
+              "options": [
+                { "value": "playback", "labelKey": "Settings.External Software Settings.Cookie Uses.Playback" },
+                { "value": "downloads", "labelKey": "Settings.External Software Settings.Cookie Uses.Downloads" },
+                { "value": "subtitles", "labelKey": "Settings.External Software Settings.Cookie Uses.Subtitles" }
+              ],
+              "emptyLabelKey": "Global.None"
+            },
+            {
+              "id": "restrictedPlaybackHint",
+              "control": "info",
+              "labelKey": "Settings.External Software Settings.Restricted Playback Authentication Hint",
+              "warningKey": "Settings.External Software Settings.Restricted Playback Authentication Warning"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "labelKey": "Settings.Categories.Troubleshooting",
+      "icon": ["fas", "wrench"],
+      "sections": [
+        {
+          "id": "diagnostics",
+          "titleKey": "Settings.Diagnostics.Diagnostics",
+          "icon": ["fas", "wrench"],
+          "introKeys": ["Settings.Diagnostics.Description"],
+          "rows": [
+            {
+              "id": "diagnosticLogging",
+              "control": "switch",
+              "settingId": "diagnosticLogging",
+              "labelKey": "Settings.Diagnostics.Enable Logging",
+              "icon": ["fas", "file-lines"]
+            },
+            {
+              "id": "copyDiagnosticReport",
+              "control": "button",
+              "labelKey": "Settings.Diagnostics.Copy Report",
+              "icon": ["fas", "copy"],
+              "enabledWhen": "getters.getDiagnosticLogging",
+              "searchKeys": ["Settings.Diagnostics.Report Copied"]
+            },
+            {
+              "id": "saveDiagnosticReport",
+              "control": "button",
+              "labelKey": "Settings.Diagnostics.Save Report",
+              "icon": ["fas", "file-arrow-down"],
+              "enabledWhen": "getters.getDiagnosticLogging",
+              "searchKeys": ["Settings.Diagnostics.Report File", "Settings.Diagnostics.Report Saved", "Settings.Diagnostics.Save Failed"]
+            },
+            {
+              "id": "clearDiagnosticLog",
+              "control": "button",
+              "labelKey": "Settings.Diagnostics.Clear Log",
+              "icon": ["fas", "trash"],
+              "enabledWhen": "getters.getDiagnosticLogging",
+              "searchKeys": ["Settings.Diagnostics.Log Cleared Message"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

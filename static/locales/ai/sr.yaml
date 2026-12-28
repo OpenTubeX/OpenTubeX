@@ -1893,6 +1893,7 @@ Settings:
     Profiles and subscriptions: "Профили и претплате"
     Backup exported: "Резервна копија је успешно извезена"
     Backup imported: "Резервна копија је успешно увезена"
+    Backup import incomplete: "Резервна копија није у потпуности увезена. Увезите је поново."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Увези ZIP YouTube Takeout"
     Select Takeout data: "Изаберите податке за увоз"
@@ -2619,6 +2620,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Снимак ћаскања уживо је укључен. Поруке ће се приказивати овде током репродукције видео-снимка.
   Premiere started: Премијера је у току. Почела је {timeAgo}
   Player:
+    Controls:
+      Play: "Пусти"
+      Pause: "Паузирај"
+      Replay: "Пусти поново"
+      Mute: "Искључи звук"
+      Unmute: "Укључи звук"
+      Auto: "Аутоматски"
+      Recenter: "Поново центрирај"
+      Toggle stereoscopic: "Укључи/искључи стерео"
     Playing in Picture-in-Picture: Репродукује се у режиму слика у слици
     Stream Recovery:
       DASH Fallback: "Аудио стрим није успео, пребацивање на DASH формате: {error}"

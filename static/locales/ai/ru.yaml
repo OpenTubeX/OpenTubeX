@@ -1825,6 +1825,7 @@ Settings:
     Profiles and subscriptions: "Профили и подписки"
     Backup exported: "Резервная копия успешно экспортирована"
     Backup imported: "Резервная копия успешно импортирована"
+    Backup import incomplete: "Резервная копия импортирована не полностью. Импортируйте её ещё раз."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Импортировать ZIP YouTube Takeout"
     Select Takeout data: "Выберите данные для импорта"
@@ -2518,6 +2519,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Повтор чата трансляции включён.  Сообщения чата будут появляться здесь по мере воспроизведения видео.
   Premiere started: Идёт премьера. Началась {timeAgo}
   Player:
+    Controls:
+      Play: "Воспроизвести"
+      Pause: "Пауза"
+      Replay: "Повторить"
+      Mute: "Отключить звук"
+      Unmute: "Включить звук"
+      Auto: "Авто"
+      Recenter: "Центрировать заново"
+      Toggle stereoscopic: "Включить или отключить стереоскопический режим"
     Playing in Picture-in-Picture: Воспроизводится в режиме «Картинка в картинке»
     Stream Recovery:
       DASH Fallback: "Не удалось воспроизвести аудиопоток, переключение на форматы DASH: {error}"

@@ -1812,6 +1812,7 @@ Settings:
     Profiles and subscriptions: "Perfiles y suscripciones"
     Backup exported: "Copia de seguridad exportada con éxito"
     Backup imported: "Copia de seguridad importada con éxito"
+    Backup import incomplete: "La copia de seguridad no se ha importado por completo. Impórtala de nuevo."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importar ZIP de YouTube Takeout"
     Select Takeout data: "Selecciona los datos que quieres importar"
@@ -2510,6 +2511,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: La repetición del chat en directo está activada. Los mensajes aparecerán aquí mientras se reproduce el vídeo.
   Premiere started: Estreno en curso. Empezó {timeAgo}
   Player:
+    Controls:
+      Play: "Reproducir"
+      Pause: "Pausar"
+      Replay: "Volver a reproducir"
+      Mute: "Silenciar"
+      Unmute: "Activar sonido"
+      Auto: "Automático"
+      Recenter: "Volver a centrar"
+      Toggle stereoscopic: "Activar/Desactivar estereoscópica"
     Playing in Picture-in-Picture: Reproduciendo en modo Imagen en imagen
     Stream Recovery:
       DASH Fallback: "La transmisión de audio ha fallado, cambiando a formatos DASH: {error}"

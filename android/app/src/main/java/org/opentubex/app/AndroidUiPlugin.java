@@ -13,17 +13,12 @@ import android.graphics.Color;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
-import android.net.NetworkInfo;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
-import android.telephony.PhoneStateListener;
-import android.telephony.ServiceState;
-import android.telephony.SubscriptionManager;
-import android.telephony.TelephonyManager;
 import android.util.Rational;
 import android.view.HapticFeedbackConstants;
 import android.view.InputDevice;
@@ -64,9 +59,7 @@ public class AndroidUiPlugin extends Plugin {
     private ConnectivityManager.NetworkCallback networkStateCallback;
     private Boolean networkMetered;
     private Boolean networkRoaming;
-    private PhoneStateListener roamingListener;
-    private TelephonyManager roamingTelephonyManager;
-    private int roamingSubscriptionId = SubscriptionManager.INVALID_SUBSCRIPTION_ID;
+    private NetworkRoaming roaming;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private InputManager.InputDeviceListener inputDeviceListener;
     // Written on the main looper, read on the plugin thread.
@@ -93,21 +86,22 @@ public class AndroidUiPlugin extends Plugin {
         }
 
         // Capability updates repeat for signal changes, so only report metered and roaming changes.
+        roaming = new NetworkRoaming(getContext(), (capabilities, isRoaming) ->
+            reportNetworkState(!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED), isRoaming));
         networkStateCallback = new ConnectivityManager.NetworkCallback() {
             @Override
             public void onCapabilitiesChanged(Network network, NetworkCapabilities capabilities) {
                 boolean metered = !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
-                reportNetworkState(metered, isRoaming(network, capabilities));
+                reportNetworkState(metered, NetworkRoaming.isRoaming(getContext(), network, capabilities));
             }
 
             @Override
             public void onAvailable(Network network) {
-                // Switching the mobile data SIM changes the default network
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) mainHandler.post(AndroidUiPlugin.this::listenForRoaming);
+                mainHandler.post(roaming::listen);
             }
         };
         getContext().getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(networkStateCallback);
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) listenForRoaming();
+        roaming.listen();
 
         // Listening for gamepads makes Chromium poll them 60 times a second, so
         // the page only listens while one is connected.
@@ -144,7 +138,11 @@ public class AndroidUiPlugin extends Plugin {
             && configuration.fontWeightAdjustment != Configuration.FONT_WEIGHT_ADJUSTMENT_UNDEFINED) {
             adjustment = configuration.fontWeightAdjustment;
         }
-        return Math.max(adjustment, 400 * vivoFontWeight() / VIVO_DEFAULT_FONT_WEIGHT - 400);
+        return Math.max(adjustment, vivoFontWeightAdjustment());
+    }
+
+    static int vivoFontWeightAdjustment() {
+        return 400 * vivoFontWeight() / VIVO_DEFAULT_FONT_WEIGHT - 400;
     }
 
     /** vivo's Typeface reads this in every app. Other systems don't have the property. */
@@ -227,7 +225,7 @@ public class AndroidUiPlugin extends Plugin {
         boolean metered = connectivityManager.isActiveNetworkMetered();
         Network network = connectivityManager.getActiveNetwork();
         NetworkCapabilities capabilities = network == null ? null : connectivityManager.getNetworkCapabilities(network);
-        boolean roaming = capabilities != null && isRoaming(network, capabilities);
+        boolean roaming = capabilities != null && NetworkRoaming.isRoaming(getContext(), network, capabilities);
         call.resolve(new JSObject().put("metered", metered).put("roaming", roaming));
     }
 
@@ -236,43 +234,6 @@ public class AndroidUiPlugin extends Plugin {
         networkMetered = metered;
         networkRoaming = roaming;
         notifyListeners("networkStateChange", new JSObject().put("metered", metered).put("roaming", roaming));
-    }
-
-    /**
-     * Android 8 updates the roaming state of a connected network without a network callback,
-     * so follow the service state of the mobile data SIM there.
-     */
-    @SuppressWarnings("deprecation")
-    private void listenForRoaming() {
-        int subscriptionId = SubscriptionManager.getDefaultDataSubscriptionId();
-        if (roamingTelephonyManager != null) {
-            if (subscriptionId == roamingSubscriptionId) return;
-            roamingTelephonyManager.listen(roamingListener, PhoneStateListener.LISTEN_NONE);
-        }
-        roamingSubscriptionId = subscriptionId;
-        roamingTelephonyManager = getContext().getSystemService(TelephonyManager.class).createForSubscriptionId(subscriptionId);
-        // A listener belongs to the SIM of the telephony manager it first listens with
-        roamingListener = new PhoneStateListener() {
-            @Override
-            public void onServiceStateChanged(ServiceState serviceState) {
-                ConnectivityManager connectivityManager = getContext().getSystemService(ConnectivityManager.class);
-                Network network = connectivityManager.getActiveNetwork();
-                NetworkCapabilities capabilities = network == null ? null : connectivityManager.getNetworkCapabilities(network);
-                if (capabilities == null || !capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) return;
-                reportNetworkState(!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED), serviceState.getRoaming());
-            }
-        };
-        roamingTelephonyManager.listen(roamingListener, PhoneStateListener.LISTEN_SERVICE_STATE);
-    }
-
-    @SuppressWarnings("deprecation")
-    private boolean isRoaming(Network network, NetworkCapabilities capabilities) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            return !capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING);
-        }
-        // Android 8 has no roaming capability, only the deprecated network info.
-        NetworkInfo info = getContext().getSystemService(ConnectivityManager.class).getNetworkInfo(network);
-        return info != null && info.isRoaming();
     }
 
     @PluginMethod
@@ -803,7 +764,7 @@ public class AndroidUiPlugin extends Plugin {
         if (pictureInPictureSurface != null) pictureInPictureSurface.clear();
         getContext().getSystemService(ConnectivityManager.class).unregisterNetworkCallback(networkStateCallback);
         mainHandler.removeCallbacksAndMessages(null);
-        if (roamingTelephonyManager != null) roamingTelephonyManager.listen(roamingListener, PhoneStateListener.LISTEN_NONE);
+        roaming.stop();
         getContext().getSystemService(InputManager.class).unregisterInputDeviceListener(inputDeviceListener);
         super.handleOnDestroy();
     }

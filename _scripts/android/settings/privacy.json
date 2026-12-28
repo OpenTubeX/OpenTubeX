@@ -1,0 +1,238 @@
+{
+  "id": "privacy",
+  "titleKey": "Settings.Privacy Settings.Privacy Settings",
+  "descriptionKey": "Settings.Categories.Privacy Description",
+  "icon": [
+    "fas",
+    "lock"
+  ],
+  "hue": 95,
+  "group": 3,
+  "tabs": [
+    {
+      "id": "all",
+      "noTabBar": true,
+      "sections": [
+        {
+          "id": "privacy",
+          "titleKey": "Settings.Privacy Settings.Privacy Settings",
+          "icon": ["fas", "user-lock"],
+          "hideTitle": true,
+          "relatedSettingsTopic": "history",
+          "rows": [
+            {
+              "id": "rememberHistory",
+              "control": "switch",
+              "settingId": "rememberHistory",
+              "labelKey": "Settings.Privacy Settings.Remember History",
+              "icon": ["fas", "clock-rotate-left"]
+            },
+            {
+              "id": "watchedProgressSavingMode",
+              "control": "select",
+              "settingId": "watchedProgressSavingMode",
+              "labelKey": "Settings.Privacy Settings.Save Watched Progress",
+              "tooltipKey": "Settings.Privacy Settings.Watched Progress Saving Mode.Tooltip",
+              "icon": ["fas", "bars-progress"],
+              "visibleWhen": "getters.getRememberHistory",
+              "options": [
+                { "value": "auto", "labelKey": "Settings.Privacy Settings.Watched Progress Saving Mode.Modes.Auto" },
+                { "value": "semi-auto", "labelKey": "Settings.Privacy Settings.Watched Progress Saving Mode.Modes.Semi-auto" },
+                { "value": "never", "labelKey": "Settings.Privacy Settings.Watched Progress Saving Mode.Modes.Never" }
+              ]
+            },
+            {
+              "id": "saveVideoHistoryWithLastViewedPlaylist",
+              "control": "switch",
+              "settingId": "saveVideoHistoryWithLastViewedPlaylist",
+              "labelKey": "Settings.Privacy Settings.Save Watched Videos With Last Viewed Playlist",
+              "icon": ["fas", "playlist-check"],
+              "visibleWhen": "getters.getRememberHistory"
+            },
+            {
+              "id": "enableWatchStats",
+              "control": "switch",
+              "settingId": "enableWatchStats",
+              "labelKey": "Settings.Privacy Settings.Enable Watch Statistics",
+              "icon": ["fas", "chart-line"],
+              "visibleWhen": "getters.getRememberHistory"
+            },
+            {
+              "id": "statsWeekStartsOn",
+              "control": "select",
+              "settingId": "statsWeekStartsOn",
+              "labelKey": "Settings.Privacy Settings.Week Starts On",
+              "icon": ["fas", "calendar-days"],
+              "visibleWhen": "getters.getRememberHistory && getters.getEnableWatchStats",
+              "coreOptions": true
+            },
+            {
+              "id": "rememberSearchHistory",
+              "control": "switch",
+              "settingId": "rememberSearchHistory",
+              "labelKey": "Settings.Privacy Settings.Remember Search History",
+              "icon": ["fas", "magnifying-glass"]
+            },
+            {
+              "id": "enableSearchSuggestions",
+              "control": "switch",
+              "settingId": "enableSearchSuggestions",
+              "labelKey": "Settings.General Settings.Enable Search Suggestions",
+              "icon": ["fas", "search-suggestions"]
+            },
+            {
+              "id": "rememberTabNavigationHistory",
+              "control": "switch",
+              "settingId": "rememberTabNavigationHistory",
+              "labelKey": "Settings.General Settings.Remember Tab Navigation History",
+              "descriptionKey": "Tooltips.General Settings.Remember Tab Navigation History",
+              "icon": ["fas", "tab-history"]
+            },
+            {
+              "id": "externalLinkHandling",
+              "control": "select",
+              "settingId": "externalLinkHandling",
+              "labelKey": "Settings.General Settings.External Link Handling.External Link Handling",
+              "tooltipKey": "Tooltips.General Settings.External Link Handling",
+              "icon": ["fas", "up-right-from-square"],
+              "options": [
+                {
+                  "value": "",
+                  "labelKey": "Settings.General Settings.External Link Handling.Open Link",
+                  "icon": ["fas", "arrow-up-right-from-square"]
+                },
+                {
+                  "value": "openLinkAfterPrompt",
+                  "labelKey": "Settings.General Settings.External Link Handling.Ask Before Opening Link",
+                  "icon": ["fas", "circle-question"]
+                },
+                {
+                  "value": "doNothing",
+                  "labelKey": "Settings.General Settings.External Link Handling.No Action",
+                  "icon": ["fas", "ban"]
+                }
+              ]
+            },
+            {
+              "id": "internetConnectivityChecks",
+              "control": "switch",
+              "settingId": "internetConnectivityChecks",
+              "labelKey": "Settings.Privacy Settings.Internet Connectivity Checks",
+              "descriptionKey": "Settings.Privacy Settings.Internet Connectivity Checks Tooltip",
+              "icon": ["fas", "wifi"]
+            },
+            {
+              "id": "historyRetentionDays",
+              "control": "number",
+              "settingId": "historyRetentionDays",
+              "labelKey": "Settings.Privacy Settings.Watch History Retention",
+              "icon": ["fas", "clock-rotate-left"],
+              "visibleWhen": "getters.getRememberHistory",
+              "groupTitleKey": "Settings.Privacy Settings.Automatic History Deletion",
+              "groupTooltipKey": "Settings.Privacy Settings.Automatic History Retention Tooltip",
+              "min": 1,
+              "unit": "days",
+              "placeholderKey": "Settings.Privacy Settings.Keep Forever Placeholder",
+              "placement": "field"
+            },
+            {
+              "id": "searchHistoryRetentionDays",
+              "control": "number",
+              "settingId": "searchHistoryRetentionDays",
+              "labelKey": "Settings.Privacy Settings.Search History Retention",
+              "icon": ["fas", "magnifying-glass"],
+              "visibleWhen": "getters.getRememberSearchHistory",
+              "groupTitleKey": "Settings.Privacy Settings.Automatic History Deletion",
+              "groupTooltipKey": "Settings.Privacy Settings.Automatic History Retention Tooltip",
+              "min": 1,
+              "unit": "days",
+              "placeholderKey": "Settings.Privacy Settings.Keep Forever Placeholder",
+              "placement": "field"
+            },
+            {
+              "id": "watchedPercentageThreshold",
+              "control": "slider",
+              "settingId": "watchedPercentageThreshold",
+              "labelKey": "Settings.Privacy Settings.Watched Percentage Threshold",
+              "tooltipKey": "Settings.Privacy Settings.Watched Percentage Threshold Tooltip",
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "unit": "%"
+            }
+          ]
+        },
+        {
+          "id": "password",
+          "titleKey": "Settings.Password Settings.Password Settings",
+          "icon": ["fas", "lock"],
+          "rows": [
+            {
+              "id": "newPassword",
+              "control": "password",
+              "labelKey": "Settings.Password Dialog.Password",
+              "icon": ["fas", "lock"],
+              "visibleWhen": "getters.getSettingsPassword === ''",
+              "placeholderKey": "Form Inputs.Choose Password Hint",
+              "supportingTextKey": "Settings.Password Settings.Set Password To Prevent Access"
+            },
+            {
+              "id": "confirmPassword",
+              "control": "password",
+              "labelKey": "Settings.Password Settings.Confirm Password",
+              "icon": ["fas", "lock"],
+              "visibleWhen": "getters.getSettingsPassword === ''",
+              "placeholderKey": "Form Inputs.Confirm Password Hint",
+              "errorKey": "Settings.Password Settings.Passwords Do Not Match"
+            },
+            {
+              "id": "settingsPassword",
+              "control": "button",
+              "settingId": "settingsPassword",
+              "unmarked": true,
+              "labelKey": "Settings.Password Settings.Set Password",
+              "icon": ["fas", "key"],
+              "visibleWhen": "getters.getSettingsPassword === ''",
+              "searchKeys": ["Settings.Password Settings.Failed to Save Password"]
+            },
+            {
+              "id": "removePassword",
+              "control": "button",
+              "labelKey": "Settings.Password Settings.Remove Password",
+              "icon": ["fas", "trash"],
+              "visibleWhen": "getters.getSettingsPassword !== ''"
+            }
+          ]
+        },
+        {
+          "id": "app-lock",
+          "titleKey": "App Lock.Title",
+          "icon": ["fas", "fingerprint"],
+          "rows": [
+            {
+              "id": "appLockEnabled",
+              "control": "switch",
+              "labelKey": "App Lock.Enable",
+              "descriptionKey": "App Lock.Enable Tooltip",
+              "icon": ["fas", "lock"],
+              "searchKeys": ["App Lock.Unavailable", "App Lock.Error"]
+            },
+            {
+              "id": "appLockTimeout",
+              "control": "select",
+              "labelKey": "App Lock.Lock After",
+              "icon": ["fas", "clock"],
+              "options": [
+                { "value": 0, "labelKey": "App Lock.Immediately" },
+                { "value": 60, "labelKey": "App Lock.1 Minute" },
+                { "value": 300, "labelKey": "App Lock.5 Minutes" },
+                { "value": 900, "labelKey": "App Lock.15 Minutes" },
+                { "value": 3600, "labelKey": "App Lock.1 Hour" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

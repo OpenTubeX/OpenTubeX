@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { appLockStrings, homeWidgetStrings, loadTranslator, locales, outdatedWebViewStrings, root, shareMenuStrings } from '../i18n/nativeTranslations.mjs'
 
@@ -46,6 +46,13 @@ const resourceFiles = [
 ]
 
 if (process.argv[1] && import.meta.filename === resolve(process.argv[1])) {
+  // The native interface has no web app that `cap sync` could copy. `cap update` alone writes
+  // the list of plugins, but not the configuration, and asks for the web app without its folder.
+  if (process.argv.includes('--native')) {
+    const assets = new URL('android/app/src/main/assets/', root)
+    mkdirSync(new URL('public/', assets), { recursive: true })
+    copyFileSync(new URL('capacitor.config.json', root), new URL('capacitor.config.json', assets))
+  }
   for (const locale of locales) {
     const translate = loadTranslator(locale)
     const directory = new URL(`android/app/src/main/res/${resourceDirectory(locale)}/`, root)

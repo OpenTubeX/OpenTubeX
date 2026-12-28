@@ -1365,6 +1365,7 @@ Settings:
     Profiles and subscriptions: "Profile i subskrypcje"
     Backup exported: "Pomyślnie wyeksportowano kopię zapasową"
     Backup imported: "Pomyślnie zaimportowano kopię zapasową"
+    Backup import incomplete: "Kopia zapasowa nie została w pełni zaimportowana. Zaimportuj ją ponownie."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importuj ZIP z YouTube Takeout"
     Select Takeout data: "Wybierz dane do importu"
@@ -1942,6 +1943,15 @@ Video:
   All Messages: Wszystkie wiadomości
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Powtórka czatu na żywo jest włączona. Wiadomości będą pojawiać się tutaj podczas odtwarzania filmu.
   Player:
+    Controls:
+      Play: "Odtwórz"
+      Pause: "Wstrzymaj"
+      Replay: "Odtwórz ponownie"
+      Mute: "Wycisz"
+      Unmute: "Wyłącz wyciszenie"
+      Auto: "Automatycznie"
+      Recenter: "Wyśrodkuj"
+      Toggle stereoscopic: "Przełącz tryb stereoskopowy"
     Resize dock width: Zmień szerokość doku
     Playing in Picture-in-Picture: Odtwarzanie w trybie obrazu w obrazie
     Stream Recovery:

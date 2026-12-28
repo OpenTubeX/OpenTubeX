@@ -1963,6 +1963,7 @@ Settings:
     Profiles and subscriptions: Profiloj kaj abonoj
     Backup exported: Savkopio sukcese elportita
     Backup imported: Savkopio sukcese enportita
+    Backup import incomplete: "La sekurkopio ne estis plene importita. Importu ĝin denove."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: Enporti ZIP-dosieron de YouTube Takeout
     Select Takeout data: Elektu la datumojn enportotajn
@@ -2689,6 +2690,15 @@ Video:
     music offtopic: Ne-muziko
     filler: Flankaj temoj
   Player:
+    Controls:
+      Play: "Ludi"
+      Pause: "Paŭzigi"
+      Replay: "Reludi"
+      Mute: "Silentigi"
+      Unmute: "Malsilentigi"
+      Auto: "Aŭtomata"
+      Recenter: "Recentrigi"
+      Toggle stereoscopic: "Ŝalti stereoskopan vidon"
     Stream Recovery:
       DASH Fallback: 'La sonfluo malsukcesis, ŝanĝante al DASH-aj formoj: {error}'
       Error Copied: Eraro kopiita al la tondujo

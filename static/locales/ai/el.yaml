@@ -1868,6 +1868,7 @@ Settings:
     Profiles and subscriptions: "Προφίλ και συνδρομές"
     Backup exported: "Επιτυχής εξαγωγή αντιγράφου ασφαλείας"
     Backup imported: "Το αντίγραφο ασφαλείας εισήχθη με επιτυχία"
+    Backup import incomplete: "Το αντίγραφο ασφαλείας δεν εισήχθη πλήρως. Εισαγάγετέ το ξανά."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Εισαγωγή ZIP YouTube Takeout"
     Select Takeout data: "Επιλέξτε τα δεδομένα προς εισαγωγή"
@@ -2568,6 +2569,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Η επανάληψη ζωντανής συνομιλίας είναι ενεργοποιημένη. Τα μηνύματα θα εμφανίζονται εδώ κατά την αναπαραγωγή του βίντεο.
   Premiere started: Η πρεμιέρα βρίσκεται σε εξέλιξη. Ξεκίνησε {timeAgo}
   Player:
+    Controls:
+      Play: "Αναπαραγωγή"
+      Pause: "Παύση"
+      Replay: "Επανάληψη"
+      Mute: "Σίγαση"
+      Unmute: "Κατάργηση σίγασης"
+      Auto: "Αυτόματα"
+      Recenter: "Εκ νέου κεντράρισμα"
+      Toggle stereoscopic: "Εναλλαγή στερεοσκοπικής"
     Playing in Picture-in-Picture: Αναπαραγωγή σε λειτουργία εικόνας εντός εικόνας
     Stream Recovery:
       DASH Fallback: "Η ροή ήχου απέτυχε, γίνεται εναλλαγή σε μορφές DASH: {error}"

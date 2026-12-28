@@ -1867,6 +1867,7 @@ Settings:
     Profiles and subscriptions: "Profiller ve abonelikler"
     Backup exported: "Yedekleme başarıyla dışa aktarıldı"
     Backup imported: "Yedekleme başarıyla içe aktarıldı"
+    Backup import incomplete: "Yedek tamamen içe aktarılamadı. Yeniden içe aktarın."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout ZIP dosyasını içe aktar"
     Select Takeout data: "İçe aktarılacak verileri seçin"
@@ -2552,6 +2553,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Canlı sohbet tekrarı etkin. Video oynatıldıkça sohbet mesajları burada görünecek.
   Premiere started: İlk gösterim sürüyor. {timeAgo} başladı
   Player:
+    Controls:
+      Play: "Oynat"
+      Pause: "Duraklat"
+      Replay: "Tekrar Oynat"
+      Mute: "Sesi kapat"
+      Unmute: "Sesi aç"
+      Auto: "Otomatik"
+      Recenter: "Ortala"
+      Toggle stereoscopic: "Stereoskopik modu aç/kapat"
     Playing in Picture-in-Picture: Resim içinde resim modunda oynatılıyor
     Stream Recovery:
       DASH Fallback: "Ses akışı başarısız oldu, DASH biçimlerine geçiliyor: {error}"

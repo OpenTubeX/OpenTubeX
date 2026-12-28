@@ -8,6 +8,13 @@ buildscript {
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:9.4.1'
+        // The Compose interface, see nativeUi in app/build.gradle. Other builds keep
+        // the Kotlin version of the Android Gradle plugin, which uses the one it finds here.
+        if (project.hasProperty('nativeUi')) {
+            classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0'
+            classpath 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.5.0'
+            classpath 'org.jetbrains.kotlin:kotlin-serialization:2.5.0'
+        }
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files

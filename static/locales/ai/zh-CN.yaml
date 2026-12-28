@@ -1866,6 +1866,7 @@ Settings:
     Profiles and subscriptions: "个人资料和订阅"
     Backup exported: "备份导出成功"
     Backup imported: "备份导入成功"
+    Backup import incomplete: "备份未完全导入。请重新导入。"
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "导入 YouTube Takeout ZIP"
     Select Takeout data: "选择要导入的数据"
@@ -2551,6 +2552,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: 已启用实时聊天回放。视频播放时，聊天消息会显示在这里。
   Premiere started: 首映正在进行，开始时间：{timeAgo}
   Player:
+    Controls:
+      Play: "播放"
+      Pause: "暂停"
+      Replay: "重放"
+      Mute: "静音"
+      Unmute: "取消静音"
+      Auto: "自动"
+      Recenter: "重新置中"
+      Toggle stereoscopic: "切换立体声"
     Playing in Picture-in-Picture: 正在以画中画模式播放
     Stream Recovery:
       DASH Fallback: "音频流播放失败，正在切换到 DASH 格式：{error}"

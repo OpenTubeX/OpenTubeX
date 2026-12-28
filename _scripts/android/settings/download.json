@@ -1,0 +1,305 @@
+{
+  "id": "download",
+  "titleKey": "Settings.Download Settings.Download Settings",
+  "descriptionKey": "Settings.Categories.Downloads Description",
+  "icon": [
+    "fas",
+    "download"
+  ],
+  "hue": 195,
+  "group": 2,
+  "tabs": [
+    {
+      "id": "all",
+      "noTabBar": true,
+      "sections": [
+        {
+          "id": "downloads",
+          "titleKey": "Settings.Download Settings.Download Settings",
+          "icon": ["fas", "download"],
+          "visibleWhen": "flags.supportsYtDlp",
+          "rows": [
+            {
+              "id": "enableDownloads",
+              "control": "switch",
+              "settingId": "enableDownloads",
+              "labelKey": "Settings.Download Settings.Enable Downloads",
+              "placement": "compact"
+            },
+            {
+              "id": "openDownloads",
+              "control": "button",
+              "labelKey": "Downloads.Open Downloads",
+              "icon": ["fas", "download"],
+              "visibleWhen": "getters.getEnableDownloads",
+              "placement": "centered"
+            },
+            {
+              "id": "manageDownloadTemplates",
+              "control": "button",
+              "labelKey": "Settings.Download Settings.Manage Download Templates",
+              "icon": ["fas", "floppy-disk"],
+              "visibleWhen": "getters.getEnableDownloads",
+              "subpages": [
+                {
+                  "id": "download-templates",
+                  "titleKey": "Settings.Download Settings.Download Templates",
+                  "icon": ["fas", "floppy-disk"],
+                  "sections": [
+                    {
+                      "id": "download-templates",
+                      "titleKey": "Settings.Download Settings.Download Templates",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "ytDlpDownloadTemplates",
+                          "control": "download-template-editor",
+                          "settingId": "ytDlpDownloadTemplates",
+                          "settingIds": ["ytDlpDownloadTemplates"],
+                          "labelKey": "Settings.Download Settings.Template Source",
+                          "searchKeys": [
+                            "Settings.Download Settings.New Template",
+                            "Settings.Download Settings.Built-in Template",
+                            "Settings.Download Settings.Custom Template Name",
+                            "Settings.Download Settings.Create Template Copy",
+                            "Settings.Download Settings.Template Copy Name",
+                            "Downloads.Template Name",
+                            "Downloads.Media Type",
+                            "Downloads.Video",
+                            "Downloads.Audio",
+                            "Downloads.Maximum Resolution",
+                            "Downloads.Best Available",
+                            "Downloads.Container",
+                            "Downloads.Automatic",
+                            "Downloads.Video Codec",
+                            "Downloads.Audio Codec",
+                            "Downloads.Subtitle Format",
+                            "Downloads.File Name Template",
+                            "Downloads.File Name Template Help",
+                            "Downloads.File Name Template Invalid",
+                            "Downloads.Time Range and Chapters",
+                            "Downloads.Start Time",
+                            "Downloads.End Time",
+                            "Downloads.Split by Chapters",
+                            "Downloads.Remove Segments",
+                            "Downloads.Subtitles and Metadata",
+                            "Downloads.Embed Cover Art",
+                            "Downloads.Embed Metadata",
+                            "Downloads.Include Subtitles",
+                            "Downloads.Embed Subtitles",
+                            "Downloads.Save Chat Replay",
+                            "Downloads.Subtitle Languages",
+                            "Downloads.Subtitle Languages Help",
+                            "Downloads.Additional yt-dlp Arguments",
+                            "Downloads.Save Template",
+                            "Downloads.Delete Template",
+                            "Downloads.Template Name Exists",
+                            "Downloads.Template Saved"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "placement": "centered"
+            },
+            {
+              "id": "manageAutomaticDownloads",
+              "control": "button",
+              "labelKey": "Settings.Download Settings.Manage Automatic Downloads",
+              "icon": ["fas", "download"],
+              "visibleWhen": "getters.getEnableDownloads || getters.getEnableThumbnailSaving",
+              "subpages": [
+                {
+                  "id": "automatic-downloads",
+                  "titleKey": "Settings.Download Settings.Automatic Downloads",
+                  "icon": ["fas", "download"],
+                  "syncIndicatorFor": "ytDlpAutomaticDownloadRules",
+                  "sections": [
+                    {
+                      "id": "automatic-downloads",
+                      "titleKey": "Settings.Download Settings.Automatic Downloads",
+                      "hideTitle": true,
+                      "introKeys": ["Settings.Download Settings.Automatic Downloads Description", "Settings.Download Settings.Automatic Downloads New Only"],
+                      "rows": [
+                        {
+                          "id": "ytDlpAutomaticDownloadConditions",
+                          "control": "multiselect",
+                          "settingId": "ytDlpAutomaticDownloadConditions",
+                          "labelKey": "Settings.Download Settings.Automatic Download Conditions.Download Automatically Only",
+                          "icon": ["fas", "clock"],
+                          "visibleWhen": "flags.supportsYtDlp && getters.getEnableDownloads",
+                          "options": [
+                            {
+                              "value": "unmetered",
+                              "labelKey": "Settings.Download Settings.Automatic Download Conditions.On Unmetered Networks",
+                              "icon": ["fas", "wifi"]
+                            },
+                            {
+                              "value": "charging",
+                              "labelKey": "Settings.Download Settings.Automatic Download Conditions.While Charging",
+                              "icon": ["fas", "battery-charging"]
+                            }
+                          ],
+                          "emptyLabelKey": "Global.None"
+                        },
+                        {
+                          "id": "ytDlpAutomaticDownloadRules",
+                          "control": "automatic-download-rules",
+                          "settingId": "ytDlpAutomaticDownloadRules",
+                          "labelKey": "Settings.Channel Settings.Search Channels",
+                          "icon": ["fas", "magnifying-glass"],
+                          "searchKeys": [
+                            "Settings.Download Settings.Automatic Downloads No Channels",
+                            "Settings.Download Settings.No Matching Automatic Download Channels",
+                            "Settings.Download Settings.No Media Download",
+                            "Settings.Download Settings.Automatic Downloads Livestreams",
+                            "Settings.Download Settings.Automatic Downloads Save Thumbnails",
+                            "Settings.Download Settings.Minimum Duration Seconds",
+                            "Settings.Download Settings.Maximum Duration Seconds",
+                            "Settings.Download Settings.Minimum File Size MB",
+                            "Settings.Download Settings.Maximum File Size MB",
+                            "Settings.Download Settings.Maximum Age Days",
+                            "Settings.Download Settings.Title Includes",
+                            "Settings.Download Settings.Title Excludes",
+                            "Settings.Download Settings.Title Filter Hint"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "placement": "centered"
+            },
+            {
+              "id": "ytDlpDownloadFolderPath",
+              "control": "path",
+              "settingId": "ytDlpDownloadFolderPath",
+              "unmarked": true,
+              "labelKey": "Settings.Download Settings.Download Folder",
+              "icon": ["fas", "folder-open"],
+              "visibleWhen": "getters.getEnableDownloads",
+              "supportingTextKey": "Downloads.Folder Required"
+            },
+            {
+              "id": "deleteWatchedVideoDownloads",
+              "control": "switch",
+              "settingId": "deleteWatchedVideoDownloads",
+              "labelKey": "Settings.Download Settings.Remove Watched Videos",
+              "descriptionKey": "Settings.Download Settings.Remove Watched Videos Description",
+              "tooltipKey": "Tooltips.Download Settings.Remove Watched Videos",
+              "icon": ["fas", "eye"],
+              "visibleWhen": "getters.getEnableDownloads"
+            },
+            {
+              "id": "deleteListenedEpisodeDownloads",
+              "control": "switch",
+              "settingId": "deleteListenedEpisodeDownloads",
+              "labelKey": "Settings.Download Settings.Remove Listened Episodes",
+              "descriptionKey": "Settings.Download Settings.Remove Listened Episodes Description",
+              "tooltipKey": "Tooltips.Download Settings.Remove Listened Episodes",
+              "icon": ["fas", "podcast"],
+              "visibleWhen": "getters.getEnableDownloads && getters.getEnableRssFeeds"
+            },
+            {
+              "id": "ytDlpDownloadCustomArgs",
+              "control": "text",
+              "settingId": "ytDlpDownloadCustomArgs",
+              "unmarked": true,
+              "labelKey": "Settings.Download Settings.Global Additional yt-dlp Arguments",
+              "tooltipKey": "Tooltips.Download Settings.Global Additional yt-dlp Arguments",
+              "icon": ["fas", "terminal"],
+              "visibleWhen": "getters.getEnableDownloads",
+              "advanced": true,
+              "placeholderKey": "Form Inputs.Global Arguments Hint"
+            },
+            {
+              "id": "ytDlpMaxConcurrentDownloads",
+              "control": "select",
+              "settingId": "ytDlpMaxConcurrentDownloads",
+              "labelKey": "Settings.Download Settings.Concurrent Downloads",
+              "tooltipKey": "Tooltips.Download Settings.Concurrent Downloads",
+              "icon": ["fas", "downloading"],
+              "visibleWhen": "getters.getEnableDownloads",
+              "advanced": true,
+              "placement": "centered",
+              "options": [
+                { "value": 1, "label": "1" },
+                { "value": 2, "label": "2" },
+                { "value": 3, "label": "3" },
+                { "value": 4, "label": "4" },
+                { "value": 5, "label": "5" },
+                { "value": 6, "label": "6" },
+                { "value": 8, "label": "8" },
+                { "value": 10, "label": "10" }
+              ]
+            },
+            {
+              "id": "ytDlpDownloadBandwidthLimit",
+              "control": "number",
+              "settingId": "ytDlpDownloadBandwidthLimit",
+              "labelKey": "Settings.Download Settings.Bandwidth Limit",
+              "tooltipKey": "Tooltips.Download Settings.Bandwidth Limit",
+              "icon": ["fas", "gauge-high"],
+              "visibleWhen": "getters.getEnableDownloads",
+              "advanced": true,
+              "min": 0,
+              "placeholderKey": "Form Inputs.Unlimited Hint"
+            }
+          ]
+        },
+        {
+          "id": "thumbnail-saving",
+          "titleKey": "Settings.Thumbnail Saving.Thumbnail Saving",
+          "icon": ["fas", "file-image"],
+          "rows": [
+            {
+              "id": "enableThumbnailSaving",
+              "control": "switch",
+              "settingId": "enableThumbnailSaving",
+              "labelKey": "Settings.Thumbnail Saving.Enable",
+              "placement": "compact"
+            },
+            {
+              "id": "thumbnailFolderPath",
+              "control": "path",
+              "settingId": "thumbnailFolderPath",
+              "unmarked": true,
+              "labelKey": "Settings.Thumbnail Saving.Folder",
+              "icon": ["fas", "folder-open"],
+              "visibleWhen": "getters.getEnableThumbnailSaving",
+              "placeholderKey": "Settings.Thumbnail Saving.Folder Placeholder"
+            },
+            {
+              "id": "thumbnailFilenamePattern",
+              "control": "text",
+              "settingId": "thumbnailFilenamePattern",
+              "labelKey": "Settings.Thumbnail Saving.File Name Label",
+              "tooltipKey": "Settings.Thumbnail Saving.File Name Tooltip",
+              "icon": ["fas", "file-lines"],
+              "visibleWhen": "getters.getEnableThumbnailSaving",
+              "placeholder": "%c - %v [%i]",
+              "searchKeys": ["Settings.Thumbnail Saving.Example.Title", "Settings.Thumbnail Saving.Example.Channel"],
+              "details": [
+                {
+                  "id": "thumbnailFilenamePattern:text",
+                  "control": "text",
+                  "labelKey": "Form Inputs.Filename Preview",
+                  "icon": ["fas", "file-image"]
+                }
+              ]
+            },
+            {
+              "id": "thumbnailAutomaticHint",
+              "control": "info",
+              "labelKey": "Settings.Thumbnail Saving.Automatic Saving Description",
+              "visibleWhen": "getters.getEnableThumbnailSaving"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

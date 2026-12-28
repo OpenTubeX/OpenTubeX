@@ -1881,6 +1881,7 @@ Settings:
     Profiles and subscriptions: "Perfís e subscricións"
     Backup exported: "Exportouse con éxito a copia de seguranza"
     Backup imported: "Importouse con éxito a copia de seguranza"
+    Backup import incomplete: "A copia de seguranza non se importou por completo. Impórtaa de novo."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importar ZIP de YouTube Takeout"
     Select Takeout data: "Selecciona os datos que queres importar"
@@ -2607,6 +2608,15 @@ Video:
     music offtopic: Contido non musical
     filler: Digresións
   Player:
+    Controls:
+      Play: "Reproducir"
+      Pause: "Pausar"
+      Replay: "Reproducir de novo"
+      Mute: "Silenciar"
+      Unmute: "Activar o son"
+      Auto: "Automática"
+      Recenter: "Centrar de novo"
+      Toggle stereoscopic: "Alternar vista estereoscópica"
     Playing in Picture-in-Picture: Reproducindo en imaxe en imaxe
     Stream Recovery:
       DASH Fallback: "Fallou a emisión de son, cambiando aos formatos DASH: {error}"

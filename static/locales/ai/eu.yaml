@@ -1866,6 +1866,7 @@ Settings:
     Profiles and subscriptions: "Profilak eta harpidetzak"
     Backup exported: "Babeskopia behar bezala esportatu da"
     Backup imported: "Babeskopia behar bezala inportatu da"
+    Backup import incomplete: "Babeskopia ez da osorik inportatu. Inportatu berriro."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Inportatu YouTube Takeout ZIPa"
     Select Takeout data: "Hautatu inportatu beharreko datuak"
@@ -2561,6 +2562,15 @@ Video:
     music offtopic: Musikaz bestelakoa
     filler: Gaitik kanpokoak
   Player:
+    Controls:
+      Play: "Erreproduzitu"
+      Pause: "Pausatu"
+      Replay: "Erreproduzitu berriro"
+      Mute: "Mututu"
+      Unmute: "Aktibatu audioa"
+      Auto: "Automatikoa"
+      Recenter: "Zentratu berriro"
+      Toggle stereoscopic: "Txandakatu ikuspegi estereoskopikoa"
     Playing in Picture-in-Picture: Irudiz irudi moduan erreproduzitzen
     Stream Recovery:
       DASH Fallback: "Audio-jarioak huts egin du, DASH formatuetara aldatzen: {error}"

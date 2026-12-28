@@ -1,0 +1,623 @@
+{
+  "id": "add-ons",
+  "titleKey": "Settings.Categories.Add-ons",
+  "descriptionKey": "Settings.Categories.Add-ons Description",
+  "icon": [
+    "fas",
+    "puzzle-piece"
+  ],
+  "hue": 145,
+  "group": 1,
+  "tabs": [
+    {
+      "id": "all",
+      "noTabBar": true,
+      "sections": [
+        {
+          "id": "sponsorblock",
+          "titleKey": "Settings.SponsorBlock Settings.SponsorBlock Settings",
+          "icon": ["fac", "sponsorblock"],
+          "rows": [
+            {
+              "id": "useSponsorBlock",
+              "control": "switch",
+              "settingId": "useSponsorBlock",
+              "labelKey": "Settings.SponsorBlock Settings.Enable SponsorBlock",
+              "descriptionKey": "Settings.SponsorBlock Settings.Enable SponsorBlock Description",
+              "icon": ["fac", "sponsorblock"]
+            },
+            {
+              "id": "segmentCategories",
+              "control": "subpage",
+              "labelKey": "Settings.SponsorBlock Settings.Segment Categories",
+              "descriptionKey": "Settings.SponsorBlock Settings.Segment Categories Description",
+              "icon": ["fas", "shapes"],
+              "visibleWhen": "getters.getUseSponsorBlock",
+              "subpages": [
+                {
+                  "id": "sponsorblock-categories",
+                  "titleKey": "Settings.SponsorBlock Settings.Segment Categories",
+                  "icon": ["fas", "shapes"],
+                  "sections": [
+                    {
+                      "id": "categories",
+                      "titleKey": "Settings.SponsorBlock Settings.Segment Categories",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "sponsorBlockColorPalette",
+                          "control": "select",
+                          "labelKey": "Settings.SponsorBlock Settings.Color Palette",
+                          "icon": ["fas", "palette"],
+                          "options": [
+                            { "value": "Standard", "labelKey": "Settings.SponsorBlock Settings.Color Palettes.Standard" },
+                            { "value": "CatppuccinFrappe", "labelKey": "Settings.Theme Settings.Base Theme.Catppuccin Frappe" },
+                            { "value": "CatppuccinLatte", "labelKey": "Settings.Theme Settings.Base Theme.Catppuccin Latte" },
+                            { "value": "CatppuccinMacchiato", "labelKey": "Settings.Theme Settings.Base Theme.Catppuccin Macchiato" },
+                            { "value": "CatppuccinMocha", "labelKey": "Settings.Theme Settings.Base Theme.Catppuccin Mocha" },
+                            { "value": "Dracula", "labelKey": "Settings.Theme Settings.Base Theme.Dracula" },
+                            { "value": "EverforestDark", "labelKey": "Settings.SponsorBlock Settings.Color Palettes.Everforest Dark" },
+                            { "value": "EverforestLight", "labelKey": "Settings.SponsorBlock Settings.Color Palettes.Everforest Light" },
+                            { "value": "GruvboxDark", "labelKey": "Settings.Theme Settings.Base Theme.Gruvbox Dark" },
+                            { "value": "GruvboxLight", "labelKey": "Settings.Theme Settings.Base Theme.Gruvbox Light" },
+                            { "value": "Solarized", "labelKey": "Settings.SponsorBlock Settings.Color Palettes.Solarized" }
+                          ]
+                        },
+                        {
+                          "id": "sponsorBlockSponsor",
+                          "control": "sponsorblock-category",
+                          "settingId": "sponsorBlockSponsor",
+                          "labelKey": "Video.Sponsor Block category.sponsor",
+                          "descriptionKey": "Settings.SponsorBlock Settings.Category Descriptions.sponsor",
+                          "iconFromOption": true,
+                          "options": [
+                            {
+                              "value": "autoSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Auto Skip",
+                              "icon": ["fas", "forward-step"]
+                            },
+                            {
+                              "value": "promptToSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Prompt To Skip",
+                              "icon": ["fas", "message"]
+                            },
+                            {
+                              "value": "showInSeekBar",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Show In Seek Bar",
+                              "icon": ["fas", "seek-bar-marker"]
+                            },
+                            {
+                              "value": "doNothing",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Do Nothing",
+                              "icon": ["fas", "eye-slash"]
+                            }
+                          ],
+                          "skipLabelKey": "Settings.SponsorBlock Settings.Skip Options.Skip Option",
+                          "colorLabelKeys": ["Settings.SponsorBlock Settings.Category Color", "Settings.SponsorBlock Settings.Custom Color"]
+                        },
+                        {
+                          "id": "sponsorBlockSelfPromo",
+                          "control": "sponsorblock-category",
+                          "settingId": "sponsorBlockSelfPromo",
+                          "labelKey": "Video.Sponsor Block category.self-promotion",
+                          "descriptionKey": "Settings.SponsorBlock Settings.Category Descriptions.self-promotion",
+                          "iconFromOption": true,
+                          "options": [
+                            {
+                              "value": "autoSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Auto Skip",
+                              "icon": ["fas", "forward-step"]
+                            },
+                            {
+                              "value": "promptToSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Prompt To Skip",
+                              "icon": ["fas", "message"]
+                            },
+                            {
+                              "value": "showInSeekBar",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Show In Seek Bar",
+                              "icon": ["fas", "seek-bar-marker"]
+                            },
+                            {
+                              "value": "doNothing",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Do Nothing",
+                              "icon": ["fas", "eye-slash"]
+                            }
+                          ],
+                          "skipLabelKey": "Settings.SponsorBlock Settings.Skip Options.Skip Option",
+                          "colorLabelKeys": ["Settings.SponsorBlock Settings.Category Color", "Settings.SponsorBlock Settings.Custom Color"]
+                        },
+                        {
+                          "id": "sponsorBlockInteraction",
+                          "control": "sponsorblock-category",
+                          "settingId": "sponsorBlockInteraction",
+                          "labelKey": "Video.Sponsor Block category.interaction",
+                          "descriptionKey": "Settings.SponsorBlock Settings.Category Descriptions.interaction",
+                          "iconFromOption": true,
+                          "options": [
+                            {
+                              "value": "autoSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Auto Skip",
+                              "icon": ["fas", "forward-step"]
+                            },
+                            {
+                              "value": "promptToSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Prompt To Skip",
+                              "icon": ["fas", "message"]
+                            },
+                            {
+                              "value": "showInSeekBar",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Show In Seek Bar",
+                              "icon": ["fas", "seek-bar-marker"]
+                            },
+                            {
+                              "value": "doNothing",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Do Nothing",
+                              "icon": ["fas", "eye-slash"]
+                            }
+                          ],
+                          "skipLabelKey": "Settings.SponsorBlock Settings.Skip Options.Skip Option",
+                          "colorLabelKeys": ["Settings.SponsorBlock Settings.Category Color", "Settings.SponsorBlock Settings.Custom Color"]
+                        },
+                        {
+                          "id": "sponsorBlockIntro",
+                          "control": "sponsorblock-category",
+                          "settingId": "sponsorBlockIntro",
+                          "labelKey": "Video.Sponsor Block category.intro",
+                          "descriptionKey": "Settings.SponsorBlock Settings.Category Descriptions.intro",
+                          "iconFromOption": true,
+                          "options": [
+                            {
+                              "value": "autoSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Auto Skip",
+                              "icon": ["fas", "forward-step"]
+                            },
+                            {
+                              "value": "promptToSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Prompt To Skip",
+                              "icon": ["fas", "message"]
+                            },
+                            {
+                              "value": "showInSeekBar",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Show In Seek Bar",
+                              "icon": ["fas", "seek-bar-marker"]
+                            },
+                            {
+                              "value": "doNothing",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Do Nothing",
+                              "icon": ["fas", "eye-slash"]
+                            }
+                          ],
+                          "skipLabelKey": "Settings.SponsorBlock Settings.Skip Options.Skip Option",
+                          "colorLabelKeys": ["Settings.SponsorBlock Settings.Category Color", "Settings.SponsorBlock Settings.Custom Color"]
+                        },
+                        {
+                          "id": "sponsorBlockOutro",
+                          "control": "sponsorblock-category",
+                          "settingId": "sponsorBlockOutro",
+                          "labelKey": "Video.Sponsor Block category.outro",
+                          "descriptionKey": "Settings.SponsorBlock Settings.Category Descriptions.outro",
+                          "iconFromOption": true,
+                          "options": [
+                            {
+                              "value": "autoSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Auto Skip",
+                              "icon": ["fas", "forward-step"]
+                            },
+                            {
+                              "value": "promptToSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Prompt To Skip",
+                              "icon": ["fas", "message"]
+                            },
+                            {
+                              "value": "showInSeekBar",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Show In Seek Bar",
+                              "icon": ["fas", "seek-bar-marker"]
+                            },
+                            {
+                              "value": "doNothing",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Do Nothing",
+                              "icon": ["fas", "eye-slash"]
+                            }
+                          ],
+                          "skipLabelKey": "Settings.SponsorBlock Settings.Skip Options.Skip Option",
+                          "colorLabelKeys": ["Settings.SponsorBlock Settings.Category Color", "Settings.SponsorBlock Settings.Custom Color"]
+                        },
+                        {
+                          "id": "sponsorBlockRecap",
+                          "control": "sponsorblock-category",
+                          "settingId": "sponsorBlockRecap",
+                          "labelKey": "Video.Sponsor Block category.recap",
+                          "descriptionKey": "Settings.SponsorBlock Settings.Category Descriptions.recap",
+                          "iconFromOption": true,
+                          "options": [
+                            {
+                              "value": "autoSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Auto Skip",
+                              "icon": ["fas", "forward-step"]
+                            },
+                            {
+                              "value": "promptToSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Prompt To Skip",
+                              "icon": ["fas", "message"]
+                            },
+                            {
+                              "value": "showInSeekBar",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Show In Seek Bar",
+                              "icon": ["fas", "seek-bar-marker"]
+                            },
+                            {
+                              "value": "doNothing",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Do Nothing",
+                              "icon": ["fas", "eye-slash"]
+                            }
+                          ],
+                          "skipLabelKey": "Settings.SponsorBlock Settings.Skip Options.Skip Option",
+                          "colorLabelKeys": ["Settings.SponsorBlock Settings.Category Color", "Settings.SponsorBlock Settings.Custom Color"]
+                        },
+                        {
+                          "id": "sponsorBlockHook",
+                          "control": "sponsorblock-category",
+                          "settingId": "sponsorBlockHook",
+                          "labelKey": "Video.Sponsor Block category.hook",
+                          "descriptionKey": "Settings.SponsorBlock Settings.Category Descriptions.hook",
+                          "iconFromOption": true,
+                          "options": [
+                            {
+                              "value": "autoSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Auto Skip",
+                              "icon": ["fas", "forward-step"]
+                            },
+                            {
+                              "value": "promptToSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Prompt To Skip",
+                              "icon": ["fas", "message"]
+                            },
+                            {
+                              "value": "showInSeekBar",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Show In Seek Bar",
+                              "icon": ["fas", "seek-bar-marker"]
+                            },
+                            {
+                              "value": "doNothing",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Do Nothing",
+                              "icon": ["fas", "eye-slash"]
+                            }
+                          ],
+                          "skipLabelKey": "Settings.SponsorBlock Settings.Skip Options.Skip Option",
+                          "colorLabelKeys": ["Settings.SponsorBlock Settings.Category Color", "Settings.SponsorBlock Settings.Custom Color"]
+                        },
+                        {
+                          "id": "sponsorBlockMusicOffTopic",
+                          "control": "sponsorblock-category",
+                          "settingId": "sponsorBlockMusicOffTopic",
+                          "labelKey": "Video.Sponsor Block category.music offtopic",
+                          "descriptionKey": "Settings.SponsorBlock Settings.Category Descriptions.music offtopic",
+                          "iconFromOption": true,
+                          "options": [
+                            {
+                              "value": "autoSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Auto Skip",
+                              "icon": ["fas", "forward-step"]
+                            },
+                            {
+                              "value": "promptToSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Prompt To Skip",
+                              "icon": ["fas", "message"]
+                            },
+                            {
+                              "value": "showInSeekBar",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Show In Seek Bar",
+                              "icon": ["fas", "seek-bar-marker"]
+                            },
+                            {
+                              "value": "doNothing",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Do Nothing",
+                              "icon": ["fas", "eye-slash"]
+                            }
+                          ],
+                          "skipLabelKey": "Settings.SponsorBlock Settings.Skip Options.Skip Option",
+                          "colorLabelKeys": ["Settings.SponsorBlock Settings.Category Color", "Settings.SponsorBlock Settings.Custom Color"]
+                        },
+                        {
+                          "id": "sponsorBlockFiller",
+                          "control": "sponsorblock-category",
+                          "settingId": "sponsorBlockFiller",
+                          "labelKey": "Video.Sponsor Block category.filler",
+                          "descriptionKey": "Settings.SponsorBlock Settings.Category Descriptions.filler",
+                          "iconFromOption": true,
+                          "options": [
+                            {
+                              "value": "autoSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Auto Skip",
+                              "icon": ["fas", "forward-step"]
+                            },
+                            {
+                              "value": "promptToSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Prompt To Skip",
+                              "icon": ["fas", "message"]
+                            },
+                            {
+                              "value": "showInSeekBar",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Show In Seek Bar",
+                              "icon": ["fas", "seek-bar-marker"]
+                            },
+                            {
+                              "value": "doNothing",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Do Nothing",
+                              "icon": ["fas", "eye-slash"]
+                            }
+                          ],
+                          "skipLabelKey": "Settings.SponsorBlock Settings.Skip Options.Skip Option",
+                          "colorLabelKeys": ["Settings.SponsorBlock Settings.Category Color", "Settings.SponsorBlock Settings.Custom Color"]
+                        },
+                        {
+                          "id": "sponsorBlockHighlight",
+                          "control": "sponsorblock-category",
+                          "settingId": "sponsorBlockHighlight",
+                          "labelKey": "Video.Sponsor Block category.highlight",
+                          "descriptionKey": "Settings.SponsorBlock Settings.Category Descriptions.highlight",
+                          "iconFromOption": true,
+                          "options": [
+                            {
+                              "value": "promptToSkip",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Prompt To Skip",
+                              "icon": ["fas", "message"]
+                            },
+                            {
+                              "value": "showInSeekBar",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Show In Seek Bar",
+                              "icon": ["fas", "seek-bar-marker"]
+                            },
+                            {
+                              "value": "doNothing",
+                              "labelKey": "Settings.SponsorBlock Settings.Skip Options.Do Nothing",
+                              "icon": ["fas", "eye-slash"]
+                            }
+                          ],
+                          "skipLabelKey": "Settings.SponsorBlock Settings.Skip Options.Skip Option",
+                          "colorLabelKeys": ["Settings.SponsorBlock Settings.Category Color", "Settings.SponsorBlock Settings.Custom Color"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "sponsorBlockShowSkippedToast",
+              "control": "switch",
+              "settingId": "sponsorBlockShowSkippedToast",
+              "labelKey": "Settings.SponsorBlock Settings.Notify when sponsor segment is skipped",
+              "icon": ["fas", "bell"],
+              "visibleWhen": "getters.getUseSponsorBlock"
+            },
+            {
+              "id": "sponsorBlockSkippedToastDuration",
+              "control": "slider",
+              "settingId": "sponsorBlockSkippedToastDuration",
+              "labelKey": "Settings.SponsorBlock Settings.Skip notification timeout",
+              "icon": ["fas", "clock"],
+              "visibleWhen": "getters.getUseSponsorBlock && getters.getSponsorBlockShowSkippedToast",
+              "min": 2,
+              "max": 15,
+              "step": 1,
+              "unit": "s"
+            },
+            {
+              "id": "sponsorBlockChannelWhitelist",
+              "control": "channel-tags",
+              "settingId": "sponsorBlockChannelWhitelist",
+              "labelKey": "Settings.SponsorBlock Settings.Excluded Channels.Excluded Channels",
+              "tooltipKey": "Settings.SponsorBlock Settings.Excluded Channels.Tooltip",
+              "visibleWhen": "getters.getUseSponsorBlock",
+              "placeholderKey": "Settings.Distraction Free Settings.Hide Channels Placeholder"
+            },
+            {
+              "id": "sponsorBlockEnableSubmission",
+              "control": "switch",
+              "settingId": "sponsorBlockEnableSubmission",
+              "labelKey": "Settings.SponsorBlock Settings.Enable SponsorBlock Submission",
+              "descriptionKey": "Settings.SponsorBlock Settings.Enable SponsorBlock Submission Description",
+              "icon": ["fas", "pen-to-square"],
+              "visibleWhen": "getters.getUseSponsorBlock",
+              "advanced": true
+            },
+            {
+              "id": "sponsorBlockUrl",
+              "control": "text",
+              "settingId": "sponsorBlockUrl",
+              "labelKey": "Settings.SponsorBlock Settings.SponsorBlock API Url (Default is https://sponsor.ajay.app)",
+              "icon": ["fas", "link"],
+              "visibleWhen": "(getters.getUseSponsorBlock || getters.getUseDeArrowTitles || getters.getUseDeArrowThumbnails)",
+              "advanced": true,
+              "placeholder": "https://sponsor.ajay.app",
+              "supportingTextKey": "Form Inputs.Default Value",
+              "commitOn": "blur"
+            },
+            {
+              "id": "sponsorBlockUserId",
+              "control": "password",
+              "settingId": "sponsorBlockUserId",
+              "labelKey": "Settings.SponsorBlock Settings.SponsorBlock Private User ID (optional)",
+              "tooltipKey": "Settings.SponsorBlock Settings.SponsorBlock Private User ID Tooltip",
+              "icon": ["fas", "circle-user"],
+              "visibleWhen": "getters.getUseSponsorBlock && getters.getSponsorBlockEnableSubmission",
+              "advanced": true,
+              "placeholderKey": "Form Inputs.Generated ID Hint"
+            },
+            {
+              "id": "sponsorBlockGeneratedUserId",
+              "control": "reveal-value",
+              "settingId": "sponsorBlockGeneratedUserId",
+              "labelKey": "Settings.SponsorBlock Settings.Reveal Generated User ID",
+              "icon": ["fas", "eye"],
+              "visibleWhen": "getters.getUseSponsorBlock && getters.getSponsorBlockEnableSubmission && getters.getSponsorBlockGeneratedUserId !== ''",
+              "advanced": true,
+              "searchKeys": [
+                "Settings.SponsorBlock Settings.Generated SponsorBlock User ID",
+                "Settings.SponsorBlock Settings.Generated SponsorBlock User ID Tooltip",
+                "Settings.SponsorBlock Settings.Generated SponsorBlock User ID Copy Button",
+                "Settings.SponsorBlock Settings.Generated SponsorBlock User ID Copied"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dearrow",
+          "titleKey": "Settings.SponsorBlock Settings.DeArrow Settings",
+          "icon": ["fac", "dearrow"],
+          "rows": [
+            {
+              "id": "useDeArrowTitles",
+              "control": "switch",
+              "settingId": "useDeArrowTitles",
+              "labelKey": "Settings.SponsorBlock Settings.UseDeArrowTitles",
+              "descriptionKey": "Tooltips.SponsorBlock Settings.UseDeArrowTitles",
+              "icon": ["fas", "font"]
+            },
+            {
+              "id": "useDeArrowThumbnails",
+              "control": "switch",
+              "settingId": "useDeArrowThumbnails",
+              "labelKey": "Settings.SponsorBlock Settings.UseDeArrowThumbnails",
+              "descriptionKey": "Tooltips.SponsorBlock Settings.UseDeArrowThumbnails",
+              "icon": ["fas", "images"]
+            },
+            {
+              "id": "showDeArrowBadge",
+              "control": "switch",
+              "settingId": "showDeArrowBadge",
+              "labelKey": "Settings.SponsorBlock Settings.Always Show DeArrow Badge",
+              "descriptionKey": "Settings.SponsorBlock Settings.Always Show DeArrow Badge Description",
+              "tooltipKey": "Tooltips.SponsorBlock Settings.Always Show DeArrow Badge",
+              "icon": ["fac", "dearrow"]
+            },
+            {
+              "id": "deArrowThumbnailGeneratorUrl",
+              "control": "text",
+              "settingId": "deArrowThumbnailGeneratorUrl",
+              "labelKey": "Settings.SponsorBlock Settings.DeArrow Thumbnail Generator API Url (Default is https://dearrow-thumb.ajay.app)",
+              "icon": ["fas", "link"],
+              "advanced": true,
+              "placeholder": "https://dearrow-thumb.ajay.app",
+              "supportingTextKey": "Form Inputs.Default Value",
+              "commitOn": "blur"
+            }
+          ]
+        },
+        {
+          "id": "return-youtube-dislike",
+          "titleKey": "Settings.Return YouTube Dislike Settings.Return YouTube Dislike Settings",
+          "icon": ["fas", "thumbs-down"],
+          "rows": [
+            {
+              "id": "useReturnYouTubeDislikes",
+              "control": "switch",
+              "settingId": "useReturnYouTubeDislikes",
+              "labelKey": "Settings.Return YouTube Dislike Settings.Enable Return YouTube Dislike",
+              "descriptionKey": "Settings.Return YouTube Dislike Settings.Enable Return YouTube Dislike Description",
+              "icon": ["fas", "thumbs-down"]
+            },
+            {
+              "id": "returnYouTubeDislikesUrl",
+              "control": "text",
+              "settingId": "returnYouTubeDislikesUrl",
+              "labelKey": "Settings.Return YouTube Dislike Settings.Return YouTube Dislike Url",
+              "icon": ["fas", "link"],
+              "visibleWhen": "getters.getUseReturnYouTubeDislikes",
+              "advanced": true,
+              "placeholder": "https://ryd-proxy.kavin.rocks",
+              "supportingTextKey": "Form Inputs.Default Value"
+            }
+          ]
+        },
+        {
+          "id": "ai-slop-list",
+          "titleKey": "Settings.AiSList Settings.AiSList Settings",
+          "icon": ["fac", "robot-slash"],
+          "footer": true,
+          "rows": [
+            {
+              "id": "useAiSlopList",
+              "control": "switch",
+              "settingId": "useAiSlopList",
+              "labelKey": "Settings.AiSList Settings.Hide AI Slop Channels",
+              "tooltipKey": "Settings.AiSList Settings.Hide AI Slop Channels Tooltip",
+              "icon": ["fac", "robot-slash"]
+            }
+          ]
+        },
+        {
+          "id": "voice-over-translation",
+          "titleKey": "Settings.Player Settings.Voice-over Translation.Title",
+          "titleSuffixKey": "Settings.Player Settings.Voice-over Translation.Attribution",
+          "icon": ["fas", "headphones"],
+          "footer": true,
+          "rows": [
+            {
+              "id": "useVoiceOverTranslation",
+              "control": "switch",
+              "settingId": "useVoiceOverTranslation",
+              "labelKey": "Settings.Player Settings.Voice-over Translation.Enable",
+              "descriptionKey": "Tooltips.Player Settings.Voice-over Translation",
+              "icon": ["fas", "headphones"]
+            },
+            {
+              "id": "voiceOverTranslationPrepareInBackground",
+              "control": "switch",
+              "settingId": "voiceOverTranslationPrepareInBackground",
+              "labelKey": "Settings.Player Settings.Voice-over Translation.Prepare in Background",
+              "descriptionKey": "Settings.Player Settings.Voice-over Translation.Background Preparation Tooltip",
+              "icon": ["fas", "downloading"],
+              "visibleWhen": "getters.getUseVoiceOverTranslation"
+            },
+            {
+              "id": "voiceOverTranslationLanguage",
+              "control": "select",
+              "settingId": "voiceOverTranslationLanguage",
+              "labelKey": "Settings.Player Settings.Voice-over Translation.Language",
+              "icon": ["fas", "language"],
+              "visibleWhen": "getters.getUseVoiceOverTranslation",
+              "options": [
+                { "value": "en", "labelKey": "Settings.Player Settings.Voice-over Translation.English" },
+                { "value": "ru", "labelKey": "Settings.Player Settings.Voice-over Translation.Russian" },
+                { "value": "kk", "labelKey": "Settings.Player Settings.Voice-over Translation.Kazakh" }
+              ]
+            },
+            {
+              "id": "voiceOverTranslationVolume",
+              "control": "slider",
+              "settingId": "voiceOverTranslationVolume",
+              "labelKey": "Settings.Player Settings.Voice-over Translation.Voice Volume",
+              "icon": ["fas", "volume-high"],
+              "visibleWhen": "getters.getUseVoiceOverTranslation",
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "unit": "%"
+            },
+            {
+              "id": "voiceOverTranslationOriginalVolume",
+              "control": "slider",
+              "settingId": "voiceOverTranslationOriginalVolume",
+              "labelKey": "Settings.Player Settings.Voice-over Translation.Original Volume",
+              "icon": ["fas", "volume-low"],
+              "visibleWhen": "getters.getUseVoiceOverTranslation",
+              "min": 0,
+              "max": 100,
+              "step": 1,
+              "unit": "%"
+            },
+            {
+              "id": "voiceOverTranslationSources",
+              "control": "info",
+              "labelKey": "Settings.Player Settings.Voice-over Translation.Supported Source Languages",
+              "enabledWhen": "getters.getUseVoiceOverTranslation"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

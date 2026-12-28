@@ -1827,6 +1827,7 @@ Settings:
     Profiles and subscriptions: "الملفات الشخصية والاشتراكات"
     Backup exported: "تم تصدير النسخة الاحتياطية بنجاح"
     Backup imported: "تم استيراد النسخة الاحتياطية بنجاح"
+    Backup import incomplete: "لم يتم استيراد النسخة الاحتياطية بالكامل. استوردها مرة أخرى."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "استيراد ملف YouTube Takeout المضغوط"
     Select Takeout data: "اختر البيانات التي تريد استيرادها"
@@ -2544,6 +2545,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: تم تمكين إعادة تشغيل الدردشة المباشرة.  ستظهر رسائل الدردشة هنا أثناء تشغيل الفيديو.
   Premiere started: العرض الأول قيد التقدم. بدأ {timeAgo}
   Player:
+    Controls:
+      Play: "التشغيل"
+      Pause: "إيقاف مؤقت"
+      Replay: "إعادة التشغيل"
+      Mute: "كتم الصوت"
+      Unmute: "إعادة الصوت"
+      Auto: "تلقائي"
+      Recenter: "إعادة التوسيط"
+      Toggle stereoscopic: "إيقاف العرض المجسّم أو تفعيله"
     Playing in Picture-in-Picture: يتم التشغيل في وضع صورة داخل صورة
     Stream Recovery:
       DASH Fallback: "فشل بث الصوت، جارٍ التبديل إلى صيغ DASH: {error}"

@@ -186,7 +186,7 @@ public class MainActivity extends BridgeActivity {
         getBridge().setWebViewClient(new OpenTubeXWebViewClient(getBridge()));
         final android.content.Context appContext = getApplicationContext();
         new Thread(() -> OpenTubeXNotificationChannels.createAll(appContext), "otx-notif-channels").start();
-        appLock = new AppLock(this);
+        appLock = new AppLock(this, () -> getBridge() == null ? null : getBridge().getWebView());
         OutdatedWebView.warnIfNeeded(this, getBridge().getWebView());
     }
 

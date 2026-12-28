@@ -1871,6 +1871,7 @@ Settings:
     Profiles and subscriptions: "Proffiliau a thanysgrifiadau"
     Backup exported: "Mae'r copi wrth gefn wedi'i allforio'n llwyddiannus"
     Backup imported: "Mae'r copi wrth gefn wedi'i fewnforio'n llwyddiannus"
+    Backup import incomplete: "Ni chafodd y copi wrth gefn ei fewnforio'n llawn. Mewnforiwch ef eto."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Mewnforio ZIP YouTube Takeout"
     Select Takeout data: "Dewiswch y data i’w mewnforio"
@@ -2583,6 +2584,15 @@ Video:
     music offtopic: Heb fod yn gerddoriaeth
     filler: Gwyriadau
   Player:
+    Controls:
+      Play: "Chwarae"
+      Pause: "Oedi"
+      Replay: "Ailchwarae"
+      Mute: "Tewi"
+      Unmute: "Dad-dewi"
+      Auto: "Awto"
+      Recenter: "Ailganoli"
+      Toggle stereoscopic: "Toglo stereosgopig"
     Playing in Picture-in-Picture: Yn chwarae mewn llun-mewn-llun
     Stream Recovery:
       DASH Fallback: "Methodd y ffrwd sain, yn newid i fformatau DASH: {error}"

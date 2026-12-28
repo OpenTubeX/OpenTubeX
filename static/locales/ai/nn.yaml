@@ -2006,6 +2006,7 @@ Settings:
     Profiles and subscriptions: "Profilar og abonnement"
     Backup exported: "Tryggleikskopien vart eksportert"
     Backup imported: "Tryggleikskopien vart importert"
+    Backup import incomplete: "Tryggingskopien vart ikkje fullstendig importert. Importer han på nytt."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importer YouTube Takeout-ZIP"
     Select Takeout data: "Vel dataa som skal importerast"
@@ -2792,6 +2793,15 @@ Video:
   Sponsor Block category short:
     filler: Avsporingar
   Player:
+    Controls:
+      Play: "Spel av"
+      Pause: "Pause"
+      Replay: "Spel av på nytt"
+      Mute: "Demp"
+      Unmute: "Slå på lyden"
+      Auto: "Auto"
+      Recenter: "Sentrer på nytt"
+      Toggle stereoscopic: "Slå stereoskopisk visning av/på"
     Playing in Picture-in-Picture: Spelast av i bilete-i-bilete
     Stream Recovery:
       DASH Fallback: "Lydstraumen feila, byter til DASH-format: {error}"

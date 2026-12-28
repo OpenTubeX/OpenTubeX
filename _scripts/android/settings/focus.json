@@ -1,0 +1,724 @@
+{
+  "id": "focus",
+  "titleKey": "Settings.Categories.Focus",
+  "descriptionKey": "Settings.Categories.Focus Description",
+  "icon": [
+    "fas",
+    "bullseye"
+  ],
+  "hue": 275,
+  "group": 2,
+  "tabs": [
+    {
+      "id": "distraction",
+      "labelKey": "Settings.Distraction Free Settings.Distraction Free Settings",
+      "icon": ["fas", "eye-slash"],
+      "sections": [
+        {
+          "id": "distraction",
+          "titleKey": "Settings.Distraction Free Settings.Distraction Free Settings",
+          "hideTitle": true,
+          "rows": [
+            {
+              "id": "focusLevel",
+              "control": "preset",
+              "settingIds": [
+                "hideRecommendedVideos",
+                "hideEndScreenRecommendations",
+                "hideRecommendationDetails",
+                "hideEndScreenAnnotations",
+                "hidePopularityGraph",
+                "hideChannelShorts",
+                "hideComments",
+                "hideLiveChat",
+                "hideLiveChatReplay",
+                "hideVideoLikesAndDislikes",
+                "hideVideoViews",
+                "hideChannelSubscriptions",
+                "hideSubscriptionsShorts",
+                "hideStartupSplash",
+                "playNextVideo"
+              ],
+              "labelKey": "Settings.Distraction Free Settings.Level.Level",
+              "descriptionKey": "Settings.Distraction Free Settings.Level.Description",
+              "icon": ["fas", "eye-slash"],
+              "options": [
+                { "value": "off", "labelKey": "Settings.Distraction Free Settings.Level.Off" },
+                { "value": "light", "labelKey": "Settings.Distraction Free Settings.Level.Light" },
+                { "value": "strict", "labelKey": "Settings.Distraction Free Settings.Level.Strict" },
+                { "value": "custom", "labelKey": "Settings.Distraction Free Settings.Level.Custom" }
+              ]
+            },
+            {
+              "id": "videoListChips",
+              "control": "chips",
+              "labelKey": "Settings.Distraction Free Settings.Rows.Video Lists",
+              "descriptionKey": "Settings.Distraction Free Settings.Rows.Video Lists Scope",
+              "icon": ["fas", "layer-group"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.General",
+              "chips": [
+                { "settingId": "hideVideoViews", "labelKey": "Settings.Distraction Free Settings.Hide Video Views", "shortLabelKey": "Video.Views" },
+                {
+                  "settingId": "hideChannelAvatars",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Channel Avatars",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Channel Avatars"
+                },
+                {
+                  "settingId": "hideChannelSubscriptions",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Channel Subscribers",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Subscriber Counts"
+                },
+                {
+                  "settingId": "hideLiveStreams",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Live Streams",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Live Streams"
+                },
+                {
+                  "settingId": "hideUpcomingPremieres",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Upcoming Premieres",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Upcoming Premieres"
+                },
+                {
+                  "settingId": "hideRecommendationDetails",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Recommendation Details",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Recommendation Details",
+                  "tooltipKey": "Tooltips.Distraction Free Settings.Hide Recommendation Details"
+                },
+                {
+                  "settingId": "hideWatchedInSearchAndRecommendations",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Watched in Search and Recommendations",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Watched in Search and Recommendations",
+                  "tooltipKey": "Tooltips.Distraction Free Settings.Hide Watched in Search and Recommendations"
+                }
+              ]
+            },
+            {
+              "id": "searchMinimumViews",
+              "control": "select",
+              "settingId": "searchMinimumViews",
+              "labelKey": "Settings.Distraction Free Settings.Minimum Views in Search Results",
+              "descriptionKey": "Tooltips.Distraction Free Settings.Minimum Views in Search Results",
+              "icon": ["fas", "filter"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.General",
+              "coreOptions": true
+            },
+            {
+              "id": "appChips",
+              "control": "chips",
+              "labelKey": "Settings.Distraction Free Settings.Rows.App Interface",
+              "icon": ["fas", "display"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.General",
+              "relatedSettingsTopicAfter": "videoListDisplay",
+              "chips": [
+                {
+                  "settingId": "hideStartupSplash",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Startup Splash",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Startup Splash"
+                },
+                {
+                  "settingId": "hideHeaderSyncIndicator",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Header Sync Indicator",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Header Sync Indicator"
+                },
+                {
+                  "settingId": "hidePlaylists",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Playlist Actions",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Playlist Actions",
+                  "tooltipKey": "Tooltips.Distraction Free Settings.Hide Playlist Actions"
+                },
+                {
+                  "settingId": "hideSharingActions",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Sharing Actions",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Sharing Actions",
+                  "tooltipKey": "Tooltips.Distraction Free Settings.Hide Sharing Actions"
+                },
+                {
+                  "settingId": "hidePlaylistStats",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Playlist Stats",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Playlist Stats",
+                  "tooltipKey": "Tooltips.Distraction Free Settings.Hide Playlist Stats"
+                }
+              ]
+            },
+            {
+              "id": "subscriptionsPageChips",
+              "control": "chips",
+              "labelKey": "Settings.Distraction Free Settings.Sections.Subscriptions Page",
+              "icon": ["fas", "subscriptions"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Subscriptions and Channels",
+              "chips": [
+                {
+                  "settingId": "hideSubscriptionsVideos",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Subscriptions Videos",
+                  "shortLabelKey": "Global.Videos"
+                },
+                {
+                  "settingId": "hideSubscriptionsShorts",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Subscriptions Shorts",
+                  "shortLabelKey": "Global.Shorts"
+                },
+                {
+                  "settingId": "hideSubscriptionsLive",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Subscriptions Live",
+                  "shortLabelKey": "Global.Live",
+                  "enabledWhen": "!getters.getHideLiveStreams"
+                },
+                {
+                  "settingId": "hideSubscriptionsCommunity",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Subscriptions Posts",
+                  "shortLabelKey": "Global.Posts"
+                },
+                {
+                  "settingId": "hideWatchedSubs",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Videos on Watch",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Watched in Subscriptions",
+                  "tooltipKey": "Tooltips.Distraction Free Settings.Hide Videos on Watch"
+                }
+              ]
+            },
+            {
+              "id": "channelPageChips",
+              "control": "chips",
+              "labelKey": "Settings.Distraction Free Settings.Sections.Channel Page",
+              "icon": ["fas", "circle-user"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Subscriptions and Channels",
+              "chips": [
+                {
+                  "settingId": "hideChannelHome",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Channel Home",
+                  "shortLabelKey": "Channel.Home.Home"
+                },
+                {
+                  "settingId": "hideChannelShorts",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Channel Shorts",
+                  "shortLabelKey": "Global.Shorts"
+                },
+                {
+                  "settingId": "hideChannelPlaylists",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Channel Playlists",
+                  "shortLabelKey": "Channel.Playlists.Playlists"
+                },
+                {
+                  "settingId": "hideChannelPodcasts",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Channel Podcasts",
+                  "shortLabelKey": "Channel.Podcasts.Podcasts"
+                },
+                {
+                  "settingId": "hideChannelShows",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Channel Shows",
+                  "shortLabelKey": "Channel.Shows.Shows"
+                },
+                {
+                  "settingId": "hideChannelCommunity",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Channel Posts",
+                  "shortLabelKey": "Global.Posts"
+                },
+                {
+                  "settingId": "hideChannelReleases",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Channel Releases",
+                  "shortLabelKey": "Channel.Releases.Releases"
+                },
+                {
+                  "settingId": "hideChannelCourses",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Channel Courses",
+                  "shortLabelKey": "Channel.Courses.Courses"
+                },
+                {
+                  "settingId": "hideFeaturedChannels",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Featured Channels",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Featured Channels"
+                }
+              ]
+            },
+            {
+              "id": "engagementChips",
+              "control": "chips",
+              "labelKey": "Settings.Distraction Free Settings.Rows.Engagement",
+              "icon": ["fas", "thumbs-up"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Watch Page",
+              "chips": [
+                {
+                  "settingId": "hideVideoLikesAndDislikes",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Video Likes And Dislikes",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Likes and Dislikes"
+                },
+                {
+                  "settingId": "hideCommentLikes",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Comment Likes",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Comment Likes",
+                  "visibleWhen": "!getters.getHideComments"
+                },
+                {
+                  "settingId": "hidePopularityGraph",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Popularity Graph",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Popularity Graph"
+                },
+                {
+                  "settingId": "hideRepeatStats",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Repeat Stats",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Repeat Stats"
+                }
+              ]
+            },
+            {
+              "id": "commentsAndChatChips",
+              "control": "chips",
+              "labelKey": "Settings.Distraction Free Settings.Rows.Comments and Chat",
+              "icon": ["fas", "comment"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Watch Page",
+              "chips": [
+                { "settingId": "hideComments", "labelKey": "Settings.Distraction Free Settings.Hide Comments", "shortLabelKey": "Comments.Comments" },
+                {
+                  "settingId": "hideCommentPhotos",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Profile Pictures in Comments",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Profile Pictures in Comments",
+                  "visibleWhen": "!getters.getHideComments"
+                },
+                {
+                  "settingId": "hideLiveChat",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Live Chat",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Live Chat"
+                },
+                {
+                  "settingId": "hideLiveChatReplay",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Live Chat Replay",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Live Chat Replay"
+                }
+              ]
+            },
+            {
+              "id": "recommendationsChips",
+              "control": "chips",
+              "labelKey": "Settings.Distraction Free Settings.Rows.Recommendations",
+              "icon": ["fas", "play-next"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Watch Page",
+              "chips": [
+                {
+                  "settingId": "hideRecommendedVideos",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Recommended Videos",
+                  "shortLabelKey": "Up Next",
+                  "tooltipKey": "Tooltips.Distraction Free Settings.Hide Recommended Videos"
+                },
+                {
+                  "settingId": "hideEndScreenRecommendations",
+                  "labelKey": "Settings.Distraction Free Settings.Hide End-Screen Recommendations",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.End-Screen Recommendations",
+                  "visibleWhen": "!getters.getHideRecommendedVideos"
+                },
+                {
+                  "settingId": "hideSubscribedInUpNext",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Subscribed in Up Next",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Subscribed Channels",
+                  "tooltipKey": "Tooltips.Distraction Free Settings.Hide Subscribed in Up Next",
+                  "visibleWhen": "!getters.getHideRecommendedVideos"
+                },
+                {
+                  "settingId": "hideEndScreenAnnotations",
+                  "labelKey": "Settings.Distraction Free Settings.Hide End-Screen Annotations",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.End-Screen Annotations"
+                },
+                {
+                  "settingId": "hidePaidPromotion",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Paid Promotion Badge",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Paid Promotion Badge"
+                }
+              ]
+            },
+            {
+              "id": "playerExtrasChips",
+              "control": "chips",
+              "labelKey": "Settings.Distraction Free Settings.Rows.Player Extras",
+              "icon": ["fas", "sliders"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Watch Page",
+              "chips": [
+                { "settingId": "hideChapters", "labelKey": "Settings.Distraction Free Settings.Hide Chapters", "shortLabelKey": "Chapters.Chapters" },
+                {
+                  "settingId": "disableAbRepeat",
+                  "labelKey": "Settings.Distraction Free Settings.Disable A-B Repeat",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.A-B Repeat"
+                },
+                {
+                  "settingId": "hideFullscreenVideoTitle",
+                  "labelKey": "Settings.Distraction Free Settings.Hide Full Screen Video Title",
+                  "shortLabelKey": "Settings.Distraction Free Settings.Chips.Full Screen Video Title"
+                }
+              ]
+            },
+            {
+              "id": "aiVideoSummaryMode",
+              "control": "select",
+              "settingId": "aiVideoSummaryMode",
+              "labelKey": "Settings.Distraction Free Settings.AI Video Summaries",
+              "icon": ["fas", "robot"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Watch Page",
+              "options": [
+                {
+                  "value": "hide",
+                  "labelKey": "Settings.Distraction Free Settings.Hide",
+                  "icon": ["fas", "eye-slash"]
+                },
+                {
+                  "value": "collapsed",
+                  "labelKey": "Settings.Distraction Free Settings.Collapsed",
+                  "icon": ["fas", "angle-right"]
+                },
+                {
+                  "value": "expanded",
+                  "labelKey": "Settings.Distraction Free Settings.Expanded",
+                  "icon": ["fas", "angle-down"]
+                }
+              ]
+            },
+            {
+              "id": "videoCardAiSummaries",
+              "control": "multiselect",
+              "settingId": "videoCardAiSummaries",
+              "labelKey": "Settings.Distraction Free Settings.Video Card AI Summaries.Video Card AI Summaries",
+              "icon": ["fas", "robot"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Watch Page",
+              "options": [
+                {
+                  "value": "menu",
+                  "labelKey": "Settings.Distraction Free Settings.Video Card AI Summaries.Context Menu",
+                  "icon": ["fas", "ellipsis-vertical"]
+                },
+                {
+                  "value": "hover",
+                  "labelKey": "Settings.Distraction Free Settings.Video Card AI Summaries.Hover",
+                  "icon": ["fas", "arrow-pointer"]
+                }
+              ],
+              "emptyLabelKey": "Global.Off"
+            },
+            {
+              "id": "videoDescriptionMode",
+              "control": "select",
+              "settingId": "videoDescriptionMode",
+              "labelKey": "Settings.Distraction Free Settings.Video Descriptions",
+              "icon": ["fas", "file-lines"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Watch Page",
+              "options": [
+                {
+                  "value": "hide",
+                  "labelKey": "Settings.Distraction Free Settings.Video Description Modes.Hide",
+                  "icon": ["fas", "eye-slash"]
+                },
+                {
+                  "value": "collapsed",
+                  "labelKey": "Settings.Distraction Free Settings.Video Description Modes.Collapsed",
+                  "icon": ["fas", "angle-right"]
+                },
+                {
+                  "value": "expanded",
+                  "labelKey": "Settings.Distraction Free Settings.Video Description Modes.Expanded",
+                  "icon": ["fas", "angle-down"]
+                }
+              ]
+            },
+            {
+              "id": "blockedItemsMode",
+              "control": "select",
+              "settingId": "blockedItemsMode",
+              "labelKey": "Settings.Distraction Free Settings.Blocked Items.Blocked Items",
+              "descriptionKey": "Settings.Distraction Free Settings.Blocked Items.Description",
+              "tooltipKey": "Tooltips.Distraction Free Settings.Blocked Items",
+              "icon": ["fas", "eye-slash"],
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Blocked Content",
+              "options": [
+                {
+                  "value": "hide",
+                  "labelKey": "Settings.Distraction Free Settings.Blocked Items.Hide",
+                  "icon": ["fas", "eye-slash"]
+                },
+                {
+                  "value": "blur",
+                  "labelKey": "Settings.Distraction Free Settings.Blocked Items.Blur",
+                  "icon": ["fas", "blur"]
+                },
+                {
+                  "value": "show",
+                  "labelKey": "Settings.Distraction Free Settings.Blocked Items.Show",
+                  "icon": ["fas", "eye"]
+                }
+              ]
+            },
+            {
+              "id": "channelsHidden",
+              "control": "channel-tags",
+              "settingId": "channelsHidden",
+              "labelKey": "Settings.Distraction Free Settings.Hide Channels",
+              "tooltipKey": "Tooltips.Distraction Free Settings.Hide Channels",
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Blocked Content",
+              "placeholderKey": "Settings.Distraction Free Settings.Hide Channels Placeholder",
+              "showTagsSetting": "showAddedChannelsHidden",
+              "disabledTextKey": "Settings.Distraction Free Settings.Hide Channels Disabled Message"
+            },
+            {
+              "id": "videosHidden",
+              "control": "tags",
+              "settingId": "videosHidden",
+              "labelKey": "Settings.Distraction Free Settings.Hide Videos",
+              "tooltipKey": "Tooltips.Distraction Free Settings.Hidden Videos",
+              "visibleWhen": "getters.getVideosHiddenParsed.length > 0",
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Blocked Content",
+              "showTagsSetting": "showAddedVideosHidden"
+            },
+            {
+              "id": "forbiddenTitles",
+              "control": "tags",
+              "settingId": "forbiddenTitles",
+              "labelKey": "Settings.Distraction Free Settings.Hide Videos, Playlists and Channels Containing Text",
+              "tooltipKey": "Tooltips.Distraction Free Settings.Hide Videos, Playlists and Channels Containing Text",
+              "groupTitleKey": "Settings.Distraction Free Settings.Sections.Blocked Content",
+              "placeholderKey": "Settings.Distraction Free Settings.Hide Videos, Playlists and Channels Containing Text Placeholder",
+              "minInputLength": 1,
+              "showTagsSetting": "showAddedForbiddenTitles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wellbeing",
+      "labelKey": "Settings.Distraction Free Settings.Sections.Digital Wellbeing",
+      "icon": ["fas", "heart"],
+      "sections": [
+        {
+          "id": "digital-wellbeing",
+          "titleKey": "Settings.Distraction Free Settings.Sections.Digital Wellbeing",
+          "hideTitle": true,
+          "rows": [
+            {
+              "id": "grayscaleMode",
+              "control": "select",
+              "settingId": "grayscaleMode",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Grayscale",
+              "descriptionKey": "Tooltips.Distraction Free Settings.Grayscale",
+              "icon": ["fas", "circle-half-stroke"],
+              "options": [
+                {
+                  "value": "off",
+                  "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Off",
+                  "icon": ["fas", "xmark"]
+                },
+                {
+                  "value": "always",
+                  "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Always",
+                  "icon": ["fas", "circle-half-stroke"]
+                },
+                {
+                  "value": "bedtime",
+                  "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.During Bedtime",
+                  "icon": ["fas", "moon"]
+                },
+                {
+                  "value": "limit",
+                  "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.After the Daily Limit",
+                  "icon": ["fas", "clock"]
+                }
+              ]
+            },
+            {
+              "id": "grayscaleScope",
+              "control": "select",
+              "settingId": "grayscaleScope",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Apply Grayscale To",
+              "tooltipKey": "Tooltips.Distraction Free Settings.Apply Grayscale To",
+              "icon": ["fas", "images"],
+              "visibleWhen": "getters.getGrayscaleMode !== 'off'",
+              "options": [
+                { "value": "app", "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Whole App" },
+                { "value": "content", "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Videos and Images" },
+                { "value": "notDownloaded", "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Videos and Images Not Downloaded" }
+              ]
+            },
+            {
+              "id": "dailyWatchTimeLimit",
+              "control": "select",
+              "settingId": "dailyWatchTimeLimit",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Daily Watch Time Limit",
+              "descriptionKey": "Tooltips.Distraction Free Settings.Daily Watch Time Limit",
+              "icon": ["fas", "clock"],
+              "coreOptions": true
+            },
+            {
+              "id": "dailyWatchTimeLimitDevices",
+              "control": "select",
+              "settingId": "dailyWatchTimeLimitDevices",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Count Watch Time From",
+              "descriptionKey": "Tooltips.Distraction Free Settings.Count Watch Time From",
+              "icon": ["fas", "devices"],
+              "visibleWhen": "getters.getDailyWatchTimeLimit !== 0",
+              "options": [
+                { "value": "all", "labelKey": "Stats.All devices" },
+                { "value": "local", "labelKey": "Settings.Sync Settings.This Device" }
+              ]
+            },
+            {
+              "id": "dailyShortsLimit",
+              "control": "select",
+              "settingId": "dailyShortsLimit",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Daily Shorts Limit",
+              "descriptionKey": "Tooltips.Distraction Free Settings.Daily Shorts Limit",
+              "icon": ["fas", "clapperboard"],
+              "coreOptions": true
+            },
+            {
+              "id": "dailyLimitAction",
+              "control": "select",
+              "settingId": "dailyLimitAction",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.When a Limit Is Reached",
+              "tooltipKey": "Tooltips.Distraction Free Settings.When a Limit Is Reached",
+              "icon": ["fas", "pause"],
+              "visibleWhen": "getters.getDailyWatchTimeLimit !== 0 || getters.getDailyShortsLimit !== 0",
+              "options": [
+                {
+                  "value": "remind",
+                  "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Remind Me",
+                  "icon": ["fas", "bell"]
+                },
+                {
+                  "value": "pause",
+                  "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Pause Playback",
+                  "icon": ["fas", "pause"]
+                },
+                {
+                  "value": "fit",
+                  "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Only Play Videos That Fit",
+                  "icon": ["fas", "hourglass-end"]
+                }
+              ]
+            },
+            {
+              "id": "breakReminderInterval",
+              "control": "select",
+              "settingId": "breakReminderInterval",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Take a Break Reminder",
+              "descriptionKey": "Tooltips.Distraction Free Settings.Take a Break Reminder",
+              "icon": ["fas", "bell"],
+              "coreOptions": true
+            },
+            {
+              "id": "breakReminderAction",
+              "control": "select",
+              "settingId": "breakReminderAction",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Break Reminder Action",
+              "icon": ["fas", "pause"],
+              "visibleWhen": "getters.getBreakReminderInterval !== 0",
+              "options": [
+                {
+                  "value": "remind",
+                  "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Remind Me",
+                  "icon": ["fas", "bell"]
+                },
+                {
+                  "value": "pause",
+                  "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Pause Playback",
+                  "icon": ["fas", "pause"]
+                }
+              ]
+            },
+            {
+              "id": "bedtimeReminder",
+              "control": "switch",
+              "settingId": "bedtimeReminder",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Bedtime Reminder",
+              "descriptionKey": "Tooltips.Distraction Free Settings.Bedtime Reminder",
+              "icon": ["fas", "moon"]
+            },
+            {
+              "id": "bedtimeStart",
+              "control": "select",
+              "settingId": "bedtimeStart",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Bedtime Start",
+              "icon": ["fas", "clock"],
+              "visibleWhen": "getters.getBedtimeReminder || getters.getGrayscaleMode === 'bedtime'",
+              "coreOptions": true
+            },
+            {
+              "id": "bedtimeEnd",
+              "control": "select",
+              "settingId": "bedtimeEnd",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Bedtime End",
+              "icon": ["fas", "sun"],
+              "visibleWhen": "getters.getBedtimeReminder || getters.getGrayscaleMode === 'bedtime'",
+              "coreOptions": true
+            },
+            {
+              "id": "bedtimeWaitForVideoEnd",
+              "control": "switch",
+              "settingId": "bedtimeWaitForVideoEnd",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Wait Until the Video Ends",
+              "icon": ["fas", "circle-play"],
+              "visibleWhen": "getters.getBedtimeReminder"
+            },
+            {
+              "id": "bedtimeSilenceNotifications",
+              "control": "switch",
+              "settingId": "bedtimeSilenceNotifications",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Silence Upload Notifications at Bedtime",
+              "icon": ["fas", "bell-slash"],
+              "visibleWhen": "getters.getNotificationMode !== 'off'"
+            },
+            {
+              "id": "stopAutoplayAtBedtimeAndLimit",
+              "control": "switch",
+              "settingId": "stopAutoplayAtBedtimeAndLimit",
+              "labelKey": "Settings.Distraction Free Settings.Digital Wellbeing.Stop Autoplay at Bedtime and After the Daily Limit",
+              "icon": ["fas", "autoplay"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parental",
+      "labelKey": "Settings.Parental Control Settings.Parental Control Settings",
+      "icon": ["fas", "shield-halved"],
+      "sections": [
+        {
+          "id": "parental-control",
+          "titleKey": "Settings.Parental Control Settings.Parental Control Settings",
+          "hideTitle": true,
+          "rows": [
+            {
+              "id": "hideUnsubscribeButton",
+              "control": "switch",
+              "settingId": "hideUnsubscribeButton",
+              "labelKey": "Settings.Parental Control Settings.Hide Unsubscribe Button",
+              "icon": ["fas", "user-minus"]
+            },
+            {
+              "id": "showFamilyFriendlyOnly",
+              "control": "switch",
+              "settingId": "showFamilyFriendlyOnly",
+              "labelKey": "Settings.Parental Control Settings.Show Family Friendly Only",
+              "icon": ["fas", "shield-halved"]
+            },
+            {
+              "id": "hideSearchBar",
+              "control": "switch",
+              "settingId": "hideSearchBar",
+              "labelKey": "Settings.Parental Control Settings.Hide Search Bar",
+              "icon": ["fas", "magnifying-glass"]
+            },
+            {
+              "id": "disableChannelLinks",
+              "control": "switch",
+              "settingId": "disableChannelLinks",
+              "labelKey": "Settings.Parental Control Settings.Disable Channel Links",
+              "icon": ["fas", "link-slash"]
+            },
+            {
+              "id": "hideUploader",
+              "control": "switch",
+              "settingId": "hideUploader",
+              "labelKey": "Settings.Parental Control Settings.Hide Uploader on Watch page",
+              "icon": ["fas", "circle-user"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

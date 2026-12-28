@@ -1869,6 +1869,7 @@ Settings:
     Profiles and subscriptions: "Notandasnið og áskriftir"
     Backup exported: "Afritun hefur verið flutt út"
     Backup imported: "Afritun innflutt"
+    Backup import incomplete: "Öryggisafritið var ekki flutt inn að fullu. Flyttu það inn aftur."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Flytja inn YouTube Takeout ZIP"
     Select Takeout data: "Veldu gögnin sem á að flytja inn"
@@ -2568,6 +2569,15 @@ Video:
     music offtopic: Ekki tónlist
     filler: Útúrdúrar
   Player:
+    Controls:
+      Play: "Spila"
+      Pause: "Gera hlé"
+      Replay: "Spila aftur"
+      Mute: "Þagga"
+      Unmute: "Kveikja á hljóði"
+      Auto: "Sjálfvirkt"
+      Recenter: "Miðja aftur"
+      Toggle stereoscopic: "Víxla þrívíddarsýn"
     Playing in Picture-in-Picture: Spilast í mynd-í-mynd
     Stream Recovery:
       DASH Fallback: "Hljóðstreymið mistókst, skipt yfir í DASH-snið: {error}"

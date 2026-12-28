@@ -1868,6 +1868,7 @@ Settings:
     Profiles and subscriptions: "Hồ sơ và đăng ký"
     Backup exported: "Đã xuất bản sao lưu thành công"
     Backup imported: "Đã nhập bản sao lưu thành công"
+    Backup import incomplete: "Bản sao lưu chưa được nhập hoàn toàn. Hãy nhập lại."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Nhập ZIP YouTube Takeout"
     Select Takeout data: "Chọn dữ liệu cần nhập"
@@ -2564,6 +2565,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Đã bật bản phát lại trò chuyện trực tiếp. Tin nhắn trò chuyện sẽ xuất hiện ở đây khi video phát.
   Premiere started: Đang công chiếu. Bắt đầu {timeAgo}
   Player:
+    Controls:
+      Play: "Phát"
+      Pause: "Tạm dừng"
+      Replay: "Phát lại"
+      Mute: "Tắt tiếng"
+      Unmute: "Bật âm thanh"
+      Auto: "Tự động"
+      Recenter: "Căn lại chính giữa"
+      Toggle stereoscopic: "Bật/tắt chế độ hình nổi"
     Playing in Picture-in-Picture: Đang phát ở chế độ hình trong hình
     Stream Recovery:
       DASH Fallback: "Luồng âm thanh bị lỗi, đang chuyển sang định dạng DASH: {error}"

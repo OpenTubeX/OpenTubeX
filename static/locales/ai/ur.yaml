@@ -1990,6 +1990,7 @@ Settings:
     Profiles and subscriptions: پروفائلز اور سبسکرپشنز
     Backup exported: بیک اپ کامیابی سے ایکسپورٹ ہو گیا
     Backup imported: بیک اپ کامیابی سے امپورٹ ہو گیا
+    Backup import incomplete: "بیک اپ مکمل طور پر درآمد نہیں ہوا۔ اسے دوبارہ درآمد کریں۔"
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: YouTube Takeout ZIP امپورٹ کریں
     Select Takeout data: امپورٹ کرنے کے لیے ڈیٹا منتخب کریں
@@ -2748,6 +2749,15 @@ Video:
     music offtopic: غیر موسیقی
     filler: غیر متعلقہ باتیں
   Player:
+    Controls:
+      Play: "چلائیں"
+      Pause: "روکیں"
+      Replay: "دوبارہ چلائیں"
+      Mute: "خاموش کریں"
+      Unmute: "آواز چلائیں"
+      Auto: "خودکار"
+      Recenter: "دوبارہ مرکز میں لائیں"
+      Toggle stereoscopic: "سٹیریوسکوپک منظر ٹوگل کریں"
     Stream Recovery:
       DASH Fallback: 'آڈیو اسٹریم ناکام ہو گئی، DASH فارمیٹس پر منتقل ہو رہے ہیں: {error}'
       Error Copied: ایرر کلپ بورڈ پر کاپی ہو گیا

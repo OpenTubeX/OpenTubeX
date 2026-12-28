@@ -1872,6 +1872,7 @@ Settings:
     Profiles and subscriptions: "Profili i pretplate"
     Backup exported: "Sigurnosna kopija je uspješno izvezena"
     Backup imported: "Sigurnosna kopija uspješno je uvezena"
+    Backup import incomplete: "Sigurnosna kopija nije u potpunosti uvezena. Uvezi je ponovo."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Uvezi YouTube Takeout ZIP"
     Select Takeout data: "Odaberite podatke za uvoz"
@@ -2579,6 +2580,15 @@ Video:
   Sponsor Block category short:
     filler: Digresije
   Player:
+    Controls:
+      Play: "Reproduciraj"
+      Pause: "Pauziraj"
+      Replay: "Ponovi"
+      Mute: "Isključi zvuk"
+      Unmute: "Uključi zvuk"
+      Auto: "Automatski"
+      Recenter: "Ponovo centriraj"
+      Toggle stereoscopic: "Prebaci stereoskopski prikaz"
     Playing in Picture-in-Picture: Reproducira se u načinu slika u slici
     Stream Recovery:
       DASH Fallback: "Audio stream nije uspio, prebacivanje na DASH formate: {error}"

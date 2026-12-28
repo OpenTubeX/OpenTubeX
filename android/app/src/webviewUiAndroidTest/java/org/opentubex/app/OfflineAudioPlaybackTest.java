@@ -21,7 +21,7 @@ public class OfflineAudioPlaybackTest {
         var context = instrumentation.getTargetContext();
         // Startup subscription refresh may request notifications. Settle that
         // permission before checking the activity's background lifecycle.
-        WebViewTestHelper.grantNotifications();
+        DeviceTestHelper.grantNotifications();
         File media = new File(context.getCacheDir(), "offline-audio-regression.mp3");
         String videoId = "audio" + java.util.UUID.randomUUID().toString().substring(0, 6);
         try (var input = instrumentation.getContext().getAssets().open("demo-audio.mp3")) {

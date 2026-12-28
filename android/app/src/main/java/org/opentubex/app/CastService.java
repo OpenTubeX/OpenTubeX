@@ -22,9 +22,13 @@ public final class CastService extends Service {
     private PowerManager.WakeLock cpu;
     private WifiManager.WifiLock wifi;
 
+    static boolean isRunning() {
+        return running != null;
+    }
+
     /** Call on the main thread whenever a cast service starts or ends. */
     static void onRunningChanged() {
-        SubscriptionRefreshWebView.setCastActive(running != null || DlnaCastService.isRunning());
+        SubscriptionRefreshWebView.setCastActive(isRunning() || DlnaCastService.isRunning());
     }
 
     static synchronized void start(Context context, String id, Runnable stop) {

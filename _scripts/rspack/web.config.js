@@ -10,7 +10,9 @@ const isDevMode = process.env.NODE_ENV === 'development'
 const isCapacitor = process.env.IS_CAPACITOR === 'true'
 const isIos = isCapacitor && process.env.CAPACITOR_PLATFORM === 'ios'
 const isSelfHosted = !isCapacitor && process.env.OPENTUBEX_SELF_HOSTED === 'true'
-const outputPath = path.join(__dirname, isCapacitor ? '../../dist/capacitor' : '../../dist/web')
+// Set by nativeCore.config.js, whose static files belong to its own page
+const isNativeCore = process.env.IS_NATIVE_CORE === 'true'
+const outputPath = path.join(__dirname, isNativeCore ? '../../dist/native-core-assets/native-core' : isCapacitor ? '../../dist/capacitor' : '../../dist/web')
 
 const config = createRendererConfig({
   name: 'web',

@@ -1908,6 +1908,7 @@ Settings:
     Profiles and subscriptions: "Профілі і падпіскі"
     Backup exported: "Рэзервовая копія паспяхова экспартавана"
     Backup imported: "Рэзервовая копія паспяхова імпартавана"
+    Backup import incomplete: "Рэзервовая копія імпартавана не цалкам. Імпартуйце яе яшчэ раз."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Імпартаваць ZIP YouTube Takeout"
     Select Takeout data: "Выберыце даныя для імпарту"
@@ -2642,6 +2643,15 @@ Video:
     music offtopic: Не музыка
     filler: Адступленні
   Player:
+    Controls:
+      Play: "Прайграць"
+      Pause: "Паўза"
+      Replay: "Паўтарыць"
+      Mute: "Адключыць гук"
+      Unmute: "Уключыць гук"
+      Auto: "Аўта"
+      Recenter: "Цэнтраваць зноў"
+      Toggle stereoscopic: "Уключыць або адключыць стэрэаскапічны рэжым"
     Playing in Picture-in-Picture: Прайграецца ў рэжыме «Карцінка ў карцінцы»
     Stream Recovery:
       DASH Fallback: "Не ўдалося прайграць аўдыяпаток, пераключэнне на фарматы DASH: {error}"
