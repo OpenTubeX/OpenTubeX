@@ -1,0 +1,427 @@
+// @ts-check
+// The prompt that starts a download with options, and then shows its progress.
+import { computed, reactive, ref, shallowRef } from 'vue'
+import store from '../../renderer/store/index'
+import { isVideoId } from '../../sharedUtils.js'
+import { parseTwitchVodId } from '../../twitchUrls'
+import { MAX_AUDIO_LANGUAGES, MAX_LOCAL_PLAYLIST_VIDEOS } from '../../ytDlpArguments'
+import { usesYtDlpCookiesFor } from '../../ytDlpCookieUses'
+import { matchSubtitleTracks, subtitleLanguagesSelector } from '../../ytDlpMetadata'
+import { displayAndroidPath } from '../../renderer/helpers/androidStorage'
+import { downloadStartFailedMessage } from '../../renderer/helpers/downloadErrors'
+import { canStopRecording } from '../../renderer/helpers/downloadActivity'
+import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../renderer/helpers/downloadSize'
+import {
+  baseDownloadOptions,
+  DEFAULT_DOWNLOAD_TEMPLATES,
+  filterDownloadTimeInput,
+  getDownloadTemplateOptions,
+  normalizeDownloadOptions,
+  replaceAutomaticDownloadTemplateReferences,
+} from '../../renderer/helpers/downloadTemplates'
+import { formatBytes } from '../../renderer/helpers/fileSize'
+import { hasConfiguredRestrictedPlaybackAuthentication } from '../../renderer/helpers/restricted-playback'
+import { findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields } from '../../renderer/helpers/templateDownloads'
+import { ytDlp } from '../../renderer/helpers/ytDlp'
+import { DOWNLOADS_NEED_FOLDER, folders } from '../../renderer/platform/folders'
+import { showError, showToast } from '../actions/toasts.js'
+import { downloadProgress, isUnfinished } from '../format/downloads.js'
+import { customTemplates, describeDownloadOptions, formatChoices, formatKey, QUALITIES, templateChoices } from '../format/downloadOptions.js'
+import { locale, t } from '../format/text.js'
+import { createList, listInfo } from '../lists.js'
+
+const DEFAULT_TEMPLATE = 'video:best'
+
+/** @param {string} value */
+const optionsOfTemplate = value => getDownloadTemplateOptions(value, customTemplates())
+
+/** The user picks the folder with the system's picker. @returns {Promise<string | null>} */
+export async function chooseDownloadFolder() {
+  try {
+    return await folders.choose('ytDlpDownloadFolderPath')
+  } catch (error) {
+    showError(error?.message || t('Settings.Data Settings.Unable to write file'))
+    return null
+  }
+}
+
+/** @param {string} language */
+function languageName(language) {
+  try {
+    const name = new Intl.DisplayNames([locale(), 'en'], { type: 'language' }).of(language)
+    // Unknown tags come back as they are.
+    if (name && name.toLowerCase() !== language.toLowerCase()) return name
+  } catch {
+    // Not a valid language tag.
+  }
+  return null
+}
+
+/** @param {{ language: string, kind?: string }} track */
+function audioTrackName({ language, kind }) {
+  const name = languageName(language.replace(/-desc$/i, '')) ?? language
+  switch (kind) {
+    case 'original': return t('Downloads.Audio Track.Original', { language: name })
+    case 'dubbed': return t('Downloads.Audio Track.Dubbed', { language: name })
+    case 'descriptive': return t('Downloads.Audio Track.Descriptive', { language: name })
+    default: return name
+  }
+}
+
+/**
+ * @typedef {object} DownloadTarget
+ * @property {string} title
+ * @property {string} [thumbnail]
+ * @property {string} [videoId]
+ * @property {string} [externalUrl] media of another site
+ * @property {any} [mediaInfo] the formats of that media, when its page loaded them
+ * @property {string[]} [videoIds]
+ * @property {string} [playlistId]
+ * @property {string} [playlistKey]
+ * @property {boolean} [isPlaylist]
+ * @property {number} [videoCount]
+ *
+ * @typedef {object} PlaylistVideos the videos of the playlist page that opened the prompt
+ * @property {() => any[]} videos
+ * @property {() => boolean} loading
+ * @property {() => boolean} hasMore
+ * @property {() => void} loadAll
+ */
+
+/**
+ * @param {DownloadTarget} target
+ * @param {{ id: string }} page
+ * @param {PlaylistVideos | null} playlist
+ */
+export function createDownloadPrompt(target, page, playlist) {
+  const { getters } = store
+  const { title, thumbnail = '', videoId = '', externalUrl = '', mediaInfo = null, playlistId = '', playlistKey = '', isPlaylist = false, videoCount = 0 } = target
+  const base = Object.freeze(baseDownloadOptions(locale()))
+  const normalize = (/** @type {any} */ source) => normalizeDownloadOptions(source, base)
+  const options = reactive(/** @type {Record<string, any>} */ ({ ...base }))
+  const template = ref('')
+  const isChanged = ref(false)
+  const downloadId = ref(/** @type {number | null} */ (/** @type {any} */ (findActiveDownload(getters.getYtDlpDownloads, target))?.id ?? null))
+
+  // #region templates
+  /** @param {string} value */
+  function loadTemplate(value) {
+    Object.assign(options, normalize(optionsOfTemplate(value) ?? {}))
+    template.value = value
+    isChanged.value = false
+  }
+  // The last used template can have been deleted.
+  loadTemplate(optionsOfTemplate(getters.getYtDlpSelectedTemplate) === null ? DEFAULT_TEMPLATE : getters.getYtDlpSelectedTemplate)
+
+  /** @param {string} key @param {any} value */
+  function setOption(key, value) {
+    options[key] = value
+    const current = JSON.stringify(normalize(options))
+    const matching = [template.value, ...DEFAULT_DOWNLOAD_TEMPLATES.map(entry => entry.value), ...customTemplates().map(entry => `template:${entry.name}`)]
+      .find(candidate => JSON.stringify(normalize(optionsOfTemplate(candidate) ?? {})) === current)
+    isChanged.value = matching === undefined
+    if (matching === undefined) return
+    template.value = matching
+    store.dispatch('updateYtDlpSelectedTemplate', matching)
+  }
+  // #endregion
+
+  // #region what the media offers
+  const lookup = shallowRef(/** @type {{ pending: boolean, info: any }} */ ({ pending: false, info: mediaInfo }))
+  const canLookUp = () => downloadId.value === null && !isPlaylist
+  // Only a single YouTube video is looked up. The pages of other sites hand over
+  // the formats they loaded, without contacting a pasted address by opening the prompt.
+  if (canLookUp() && mediaInfo === null && !externalUrl && isVideoId(videoId)) {
+    const useCookies = usesYtDlpCookiesFor(getters.getYtDlpCookieUses, 'downloads') && hasConfiguredRestrictedPlaybackAuthentication(getters)
+    lookup.value = { pending: true, info: null }
+    ytDlp.ytDlpGetPlaybackInfo(videoId, useCookies, true, false, false, true).then(
+      (/** @type {any} */ info) => { lookup.value = { pending: false, info } },
+      // The choices stay usable without it.
+      () => { lookup.value = { pending: false, info: null } }
+    )
+  }
+  const canEstimate = () => canLookUp() && options.mode !== 'subtitles' && !options.customArgs && !getters.getYtDlpDownloadCustomArgs
+  const playbackInfo = () => canEstimate() ? lookup.value.info : null
+
+  // Picked for this download only, as one video's tracks rarely match another's.
+  const pickedLanguages = ref(/** @type {string[]} */ ([]))
+  /** @type {import('vue').ComputedRef<any[]>} */
+  const audioTracks = computed(() => canLookUp() ? listDownloadAudioTracks(lookup.value.info) : [])
+  const selectedLanguages = () => {
+    const values = audioTracks.value.map(track => track.language)
+    const available = pickedLanguages.value.filter(language => values.includes(language))
+    if (available.length === 0) return values.slice(0, 1)
+    return options.mode === 'video' ? available : available.slice(0, 1)
+  }
+  // Until a track is picked yt-dlp chooses the default one itself, unless a codec
+  // preference could make it rank another language first.
+  const requestedLanguages = () => options.mode !== 'subtitles' && audioTracks.value.length > 1 &&
+    (pickedLanguages.value.length > 0 || (options.mode === 'video' && Boolean(options.videoCodec)))
+    ? selectedLanguages()
+    : []
+  const streamOptions = () => ({ ...options, audioLanguages: requestedLanguages() })
+
+  function qualityChoices() {
+    const info = options.mode === 'video' ? playbackInfo() : null
+    const streams = Object.fromEntries(QUALITIES.map(quality => [quality, info ? selectDownloadVideo(info, streamOptions(), quality) : null]))
+    // Limits that pick the same stream offer one choice, so it is listed once: as the selected one, or the lowest.
+    return QUALITIES.filter(quality => {
+      const video = streams[quality]
+      if (!quality || !video) return true
+      const same = QUALITIES.filter(other => other && streams[other] === video)
+      return same.includes(options.quality) ? quality === options.quality : quality === same.at(-1)
+    }).map(quality => {
+      const name = streams[quality] ? describeVideoFormat(streams[quality]).quality : ''
+      return {
+        value: quality,
+        label: quality ? name || `${quality}p` : t('Downloads.Best Available'),
+        detail: quality ? undefined : name || undefined,
+        size: sizeOf(info, quality),
+      }
+    })
+  }
+
+  /** @param {any} info @param {string} value */
+  function sizeOf(info, value) {
+    const size = info?.formats ? estimateDownloadSize(info, streamOptions(), value) : null
+    return Number.isFinite(size) && /** @type {number} */ (size) > 0 ? formatBytes(/** @type {number} */ (size)) : undefined
+  }
+
+  function codecChoices() {
+    const info = playbackInfo()
+    // The codec that Automatic picks at the chosen resolution.
+    const video = options.mode === 'video' && info ? selectDownloadVideo(info, { ...streamOptions(), videoCodec: '' }, options.quality) : null
+    return formatChoices(options).map(choice => ({
+      ...choice,
+      detail: choice.value === '' && video ? describeVideoFormat(video).codec || undefined : undefined,
+      size: options.mode === 'audio' ? sizeOf(info, choice.value) : undefined,
+    }))
+  }
+
+  /** The video's own subtitles, or null when only a text can select them. @returns {{ code: string, aliases: string[], translation: boolean, label: string }[] | null} */
+  function subtitleTracks() {
+    if (isPlaylist) return null
+    if (lookup.value.pending) return []
+    const languages = lookup.value.info?.subtitleLanguages
+    if (!Array.isArray(languages)) return null
+    const tracks = languages.map(track => {
+      const name = (track.language && languageName(track.language)) || track.name || track.code
+      return {
+        code: track.code,
+        aliases: track.aliases ?? [],
+        translation: Boolean(track.translation),
+        label: track.automatic && !track.translation ? t('Video.Player.Auto-generated Caption Template', { language: name }) : name,
+      }
+    })
+    return [...tracks.filter(track => !track.translation), ...tracks.filter(track => track.translation).toSorted((a, b) => a.label.localeCompare(b.label, locale()))]
+  }
+
+  function subtitles() {
+    const tracks = subtitleTracks()
+    const enabled = options.mode === 'subtitles' || options.includeSubtitles
+    if (tracks === null) return { enabled, loading: false, tracks: null, selected: [], emptyLabel: '' }
+    const emptyLabel = lookup.value.pending
+      ? options.subtitleLanguages || t('Downloads.Automatic')
+      : tracks.length === 0 ? t('Downloads.No Subtitles Available') : options.subtitleLanguages.trim() === '' ? t('Downloads.Automatic') : t('Global.None')
+    return {
+      enabled: enabled && (lookup.value.pending || tracks.length > 0),
+      loading: lookup.value.pending,
+      tracks: tracks.map(({ code, label, translation }) => ({ value: code, label, translation })),
+      selected: matchSubtitleTracks(options.subtitleLanguages, tracks),
+      emptyLabel,
+    }
+  }
+  // #endregion
+
+  // #region videos of a playlist
+  // Positions start at 1, like the index in file names. Videos of YouTube
+  // playlists keep theirs, which counts entries that the page leaves out.
+  const videos = computed(() => (playlist?.videos() ?? []).map((video, index) => ({
+    videoId: video.videoId,
+    title: video.title,
+    position: playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1,
+  })).filter(video => typeof video.videoId === 'string' && video.videoId !== ''))
+  // Further pages load as selected, so the prompt remembers the others.
+  const deselected = shallowRef(/** @type {Set<number>} */ (new Set()))
+  const selectedVideos = computed(() => videos.value.filter(video => !deselected.value.has(video.position)))
+  const isPartial = () => selectedVideos.value.length < videos.value.length
+  const canStart = () => !isPartial() || (selectedVideos.value.length > 0 && selectedVideos.value.length <= MAX_LOCAL_PLAYLIST_VIDEOS && playlist?.loading() !== true)
+  const videoList = createList(`${page.id}/videos`, {
+    items: () => videos.value,
+    filter: false,
+    details: false,
+    key: video => String(video.position),
+    format: (video, _context, { key }) => ({ key, type: 'choice', title: video.title, position: video.position, selected: !deselected.value.has(video.position) }),
+  })
+
+  function videoSelection() {
+    if (!isPlaylist || !playlist) return null
+    const total = Math.max(videos.value.length, videoCount)
+    const count = isPartial() ? selectedVideos.value.length : total
+    const tooMany = isPartial() && count > MAX_LOCAL_PLAYLIST_VIDEOS
+    return {
+      list: listInfo(videoList),
+      count,
+      total,
+      allSelected: !isPartial(),
+      notice: playlist.loading() ? t('Downloads.Loading Remaining Videos') : playlist.hasMore() ? t('Downloads.Unloaded Videos Excluded') : null,
+      error: tooMany ? t('Downloads.Too Many Videos Selected', { max: MAX_LOCAL_PLAYLIST_VIDEOS }) : null,
+    }
+  }
+  // #endregion
+
+  function progress() {
+    if (downloadId.value === null) return null
+    const download = getters.getYtDlpDownloads[downloadId.value] ?? { id: downloadId.value, status: 'preparing', percent: 0 }
+    const { text, ...details } = downloadProgress(download)
+    return {
+      id: downloadId.value,
+      ...details,
+      text: text ?? (download.status === 'completed' ? t('Downloads.Download Complete') : t('Downloads.Download Cancelled')),
+      notice: download.titleTruncated ? t('Downloads.File Name Shortened') : undefined,
+      canStop: canStopRecording(download),
+      canCancel: isUnfinished(download),
+    }
+  }
+
+  function folder() {
+    const path = getters.getYtDlpDownloadFolderPath
+    const required = DOWNLOADS_NEED_FOLDER && path === ''
+    return {
+      name: path !== '' ? displayAndroidPath(path) : required ? t('Downloads.Folder Required') : t('Downloads.System Downloads Folder'),
+      required,
+      label: required ? t('Downloads.Select Folder') : t('Downloads.Choose Folder'),
+    }
+  }
+
+  return {
+    state() {
+      const details = describeDownloadOptions(options)
+      const saved = customTemplates().some(({ name }) => `template:${name}` === template.value)
+      const { required } = folder()
+      const languages = audioTracks.value
+      return {
+        title: isPlaylist ? t('Downloads.Download Playlist') : t('Downloads.Download'),
+        name: title,
+        thumbnail: thumbnail || null,
+        template: isChanged.value ? 'unsaved' : template.value,
+        templates: [...templateChoices(), ...(isChanged.value ? [{ value: 'unsaved', label: t('Downloads.Unsaved') }] : [])],
+        canDeleteTemplate: saved,
+        templateName: saved ? template.value.slice('template:'.length) : '',
+        options: {
+          ...details,
+          qualities: qualityChoices(),
+          format: { ...details.format, choices: codecChoices() },
+        },
+        loadingSizes: canEstimate() && lookup.value.pending,
+        audio: canLookUp() && (mediaInfo !== null || (!externalUrl && isVideoId(videoId)))
+          ? {
+              tracks: languages.map(track => ({ value: track.language, label: audioTrackName(/** @type {any} */ (track)) })),
+              selected: selectedLanguages(),
+              multiple: options.mode === 'video',
+              enabled: options.mode !== 'subtitles' && (lookup.value.pending || languages.length > 1),
+              loading: lookup.value.pending,
+            }
+          : null,
+        subtitles: subtitles(),
+        // Only recordings of Twitch streams have a chat to keep.
+        canSaveChat: parseTwitchVodId(externalUrl) !== null,
+        selection: videoSelection(),
+        folder: folder(),
+        canStart: downloadId.value === null && !required && details.filenameInvalid === null && canStart(),
+        progress: progress(),
+      }
+    },
+    /** @param {string} value */
+    selectTemplate(value) {
+      if (value === 'unsaved' || optionsOfTemplate(value) === null) return
+      loadTemplate(value)
+      store.dispatch('updateYtDlpSelectedTemplate', value)
+    },
+    /** @param {string} key an option, or `format` for the select that fits the kind of media @param {any} value */
+    set(key, value) {
+      if (key === 'format') setOption(formatKey(options), value)
+      else if (key === 'startTime' || key === 'endTime') setOption(key, filterDownloadTimeInput(value))
+      else if (key in base) setOption(key, value)
+    },
+    /** @param {string[]} languages */
+    setAudioLanguages(languages) {
+      // More can't be merged into one file.
+      if (languages.length > MAX_AUDIO_LANGUAGES) return
+      // Players name the tracks by their language, which the metadata step writes.
+      if (languages.length > 1 && selectedLanguages().length < 2 && !options.embedMetadata) setOption('embedMetadata', true)
+      pickedLanguages.value = languages
+    },
+    /** @param {string[]} codes */
+    setSubtitles(codes) { setOption('subtitleLanguages', subtitleLanguagesSelector(codes)) },
+    /** @param {string} input @returns {Promise<boolean>} whether it is saved */
+    async saveTemplate(input) {
+      const name = input.trim()
+      if (name === '' || describeDownloadOptions(options).filenameInvalid) return false
+      if (`template:${name}` !== template.value && customTemplates().some(entry => entry.name === name)) {
+        showError(t('Downloads.Template Name Exists', { name }))
+        return false
+      }
+      await store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify([...customTemplates().filter(entry => entry.name !== name), { name, options: { ...options } }]))
+      template.value = `template:${name}`
+      isChanged.value = false
+      store.dispatch('updateYtDlpSelectedTemplate', template.value)
+      showToast({ message: t('Downloads.Template Saved', { name }), icon: ['fas', 'floppy-disk'] })
+      return true
+    },
+    async deleteTemplate() {
+      const deleted = template.value
+      if (!deleted.startsWith('template:')) return
+      await store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(customTemplates().filter(({ name }) => `template:${name}` !== deleted)))
+      store.dispatch('updateYtDlpSelectedTemplate', DEFAULT_TEMPLATE)
+      store.dispatch('updateYtDlpAutomaticDownloadRules', (/** @type {string} */ rules) => replaceAutomaticDownloadTemplateReferences(rules, deleted, DEFAULT_TEMPLATE))
+      loadTemplate(DEFAULT_TEMPLATE)
+    },
+    /** Choosing videos needs all of them. */
+    selectVideos() { playlist?.loadAll() },
+    /** @param {number[] | 'all' | 'none'} positions toggles the videos, unless all or none are meant */
+    toggleVideos(positions) {
+      if (positions === 'all') {
+        deselected.value = new Set()
+        return
+      }
+      const next = new Set(positions === 'none' ? videos.value.map(video => video.position) : deselected.value)
+      if (positions !== 'none') for (const position of positions) if (!next.delete(position)) next.add(position)
+      deselected.value = next
+    },
+    chooseFolder: chooseDownloadFolder,
+    async start() {
+      if (downloadId.value !== null || !canStart()) return
+      const selection = isPartial() ? selectedVideos.value : null
+      const languages = requestedLanguages()
+      // As the prompt shows it now, which can change while the feed of an episode is looked up.
+      const request = {
+        ...normalize(options),
+        ...(languages.length > 0 ? { audioLanguages: languages } : {}),
+        videoId,
+        ...(externalUrl ? { externalUrl, ...getTwitchChatDownloadFields() } : {}),
+        // A selection keeps the playlist ID, which plays the downloaded videos in the playlist.
+        videoIds: selection ? selection.map(video => video.videoId) : [...target.videoIds ?? []],
+        ...(selection ? { playlistIndexes: selection.map(video => video.position) } : {}),
+        playlistId,
+        playlistKey,
+        isPlaylist,
+        ...(isPlaylist && videoCount > 0 && !selection ? { videoCount } : {}),
+        title,
+        thumbnail,
+        // Changed options no longer describe the template they started from.
+        template: isChanged.value ? '' : template.value,
+      }
+      const episode = externalUrl ? await getRssEpisodeDownloadFields(externalUrl) : {}
+      const result = /** @type {any} */ (await ytDlp.ytDlpDownload(/** @type {any} */ ({ ...request, ...episode })))
+      if (result && 'id' in result) downloadId.value = result.id
+      else if (result && 'error' in result) showError(downloadStartFailedMessage(result, options.customArgs, getters.getYtDlpDownloadCustomArgs, t))
+    },
+    async cancel() {
+      if (downloadId.value !== null) await ytDlp.ytDlpCancelDownload(downloadId.value)
+    },
+    async stop() {
+      if (downloadId.value !== null) await ytDlp.ytDlpControlDownload(downloadId.value, 'stop')
+    },
+  }
+}
