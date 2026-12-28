@@ -102,6 +102,7 @@
       <FtSettingSelectRow
         setting="aiVideoSummaryMode"
         :title="t('Settings.Distraction Free Settings.AI Video Summaries')"
+        :description="t('Tooltips.Distraction Free Settings.AI Video Summaries')"
         :icon="['fas', 'robot']"
         :option-icons="getOptionIcons(VISIBILITY_MODES, VISIBILITY_MODE_ICONS)"
       />

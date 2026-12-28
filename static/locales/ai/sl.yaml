@@ -2811,7 +2811,7 @@ Video:
   External DRM Protected: "Videoposnetkov z zaščito DRM ni mogoče predvajati v OpenTubeX, saj zahtevajo lastniške zaprtokodne komponente."
   Invalid Media URL: "Neveljaven URL predstavnosti"
   Mark As Fully Watched: Označi kot ogledano do konca
-  AI-generated video summary: "Povzetek videoposnetka, ustvarjen z UI"
+  AI-generated video summary: "YouTubov povzetek z UI"
   Quality and accuracy may vary: "Kakovost in natančnost se lahko razlikujeta"
   Show AI Summary: "Pokaži povzetek z UI"
   No AI summary: "YouTube za ta videoposnetek nima povzetka z UI"
@@ -3746,6 +3746,7 @@ Tooltips:
     Take a Break Reminder: "Po tolikšnem času gledanja začasno ustavi videoposnetek. Premor, dolg 10 minut ali več, začne štetje znova."
     Bedtime Reminder: "Med začetnim in končnim časom začasno ustavi videoposnetek in vas opomni, da prenehate gledati."
     Shorten View Counts: "Števila, ki jih je YouTube že zaokrožil, prikaže v skrajšani obliki, npr. 14 tis. namesto 14.000. Natančna števila ostanejo v celoti."
+    AI Video Summaries: "Te povzetke zagotavlja YouTube, vendar ne za vsak videoposnetek."
     Blocked Items: Skrij odstrani videe, sezname predvajanja in kanale, ki se ujemajo s spodnjimi seznami. Zamegli jih prikaže zamegljene, dokler jih ne razkrijete. V obeh primerih ne pošiljajo obvestil. Prikaži prezre sezname.
     Hide Channels: "Vnesite ID kanala YouTube ali naslov kanala na drugem spletnem mestu, da skrijete vse njegove videoposnetke in sezname predvajanja ter sam kanal iz iskanja, priljubljenih in najbolj gledanih vsebin, priporočil ter seznamov drugih spletnih mest. ID kanala se mora popolnoma ujemati in razlikuje med velikimi in malimi črkami."
     Hide Subscriptions Live: To nastavitev preglasi nastavitev »{appWideSetting}« za celotno aplikacijo v podrazdelku »{subsection}« razdelka »{settingsSection}«

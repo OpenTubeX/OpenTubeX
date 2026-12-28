@@ -2539,7 +2539,7 @@ Video:
   Live videos cannot be marked as watched: 'Rektaj elsendoj kaj venontaj videoj ne povas esti markitaj kiel spektitaj antaŭ ol ili finiĝas'
   Play in Background: "Ludi fone"
   Mark As Fully Watched: Marki kiel tute spektita
-  AI-generated video summary: Resumo de videaĵo generita de AI
+  AI-generated video summary: "AI-resumo de YouTube"
   Quality and accuracy may vary: Kvalito kaj precizeco povas varii
   Show AI Summary: "Montri AI-resumon"
   No AI summary: "YouTube ne havas AI-resumon por ĉi tiu videaĵo"
@@ -3352,6 +3352,7 @@ Tooltips:
     Take a Break Reminder: Paŭzigas la videaĵon post tiom da spektado. Paŭzo de 10 minutoj aŭ pli rekomencigas la kalkulon.
     Bedtime Reminder: Paŭzigas la videaĵon kaj memorigas vin ĉesi spekti inter la komenca kaj fina horoj.
     Shorten View Counts: "Montras nombrojn, kiujn YouTube jam rondigis, en mallonga formo, ekz. 14k anstataŭ 14 000. Ĝustaj nombroj restas plenaj."
+    AI Video Summaries: "YouTube provizas ĉi tiujn resumojn, sed ne por ĉiu videaĵo."
     Blocked Items: Kaŝi forigas videaĵojn, ludlistojn kaj kanalojn, kiuj kongruas kun la subaj listoj. Nebuligi montras ilin nebulaj ĝis vi malkaŝas ilin. En ambaŭ kazoj ili ne sendas sciigojn. Montri ignoras la listojn.
     Show Watch Dates: Montras sub spektitaj videoj en videolistoj, kiam vi laste spektis ilin.
     Minimum Views in Search Results: "Kaŝas el la serĉrezultoj videaĵojn kun malpli da spektoj. Rektaj elsendoj, venontaj premieroj kaj videaĵoj sen nombro de spektoj restas videblaj."

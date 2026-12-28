@@ -2444,7 +2444,7 @@ Video:
   External DRM Protected: "DRM korumalı videolar, özel kapalı kaynak bileşenleri gerektirdiğinden OpenTubeX ile oynatılamaz."
   Invalid Media URL: "Geçersiz medya URL'si"
   Mark As Fully Watched: Tamamı izlendi olarak işaretle
-  AI-generated video summary: "Yapay zekâ tarafından oluşturulan video özeti"
+  AI-generated video summary: "YouTube'un yapay zekâ özeti"
   Quality and accuracy may vary: "Kalite ve doğruluk değişebilir"
   Show AI Summary: "Yapay Zekâ Özetini Göster"
   No AI summary: "YouTube'un bu video için yapay zekâ özeti yok"
@@ -3244,6 +3244,7 @@ Tooltips:
     Take a Break Reminder: "Bu kadar izledikten sonra videoyu duraklatır. 10 dakika veya daha uzun bir ara, sayımı yeniden başlatır."
     Bedtime Reminder: "Başlangıç ve bitiş saatleri arasında videoyu duraklatır ve izlemeyi bırakmanızı hatırlatır."
     Shorten View Counts: "YouTube'un zaten yuvarladığı sayıları kısa biçimde gösterir, örneğin 14.000 yerine 14 B. Kesin sayılar tam kalır."
+    AI Video Summaries: "Bu özetleri YouTube sağlar, ancak her video için değil."
     Blocked Items: Gizle, aşağıdaki listelerle eşleşen videoları, oynatma listelerini ve kanalları kaldırır. Bulanıklaştır, siz gösterene kadar onları bulanık gösterir. Her iki durumda da bildirim göndermezler. Göster, listeleri yok sayar.
     Show Watch Dates: Video listelerinde izlenen videoların altında onları en son ne zaman izlediğinizi gösterir.
     Minimum Views in Search Results: "Daha az görüntülemesi olan videoları arama sonuçlarından gizler. Canlı yayınlar, yaklaşan ilk gösterimler ve görüntüleme sayısı olmayan videolar görünür kalır."

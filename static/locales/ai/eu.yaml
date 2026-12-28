@@ -2443,7 +2443,7 @@ Video:
   External DRM Protected: "DRM babestutako bideoak ezin dira erreproduzitu OpenTubeXn, kode itxiko osagai jabedunak behar baitituzte."
   Invalid Media URL: "Multimedia URLa ez da baliozkoa"
   Mark As Fully Watched: Markatu osorik ikusita bezala
-  AI-generated video summary: "AAk sortutako bideo-laburpena"
+  AI-generated video summary: "YouTuberen AA laburpena"
   Quality and accuracy may vary: "Kalitatea eta zehaztasuna alda daitezke"
   Show AI Summary: "Erakutsi AAren laburpena"
   No AI summary: "YouTubek ez dauka AAren laburpenik bideo honetarako"
@@ -3253,6 +3253,7 @@ Tooltips:
     Take a Break Reminder: "Bideoa pausatzen du denbora hori ikusi ondoren. 10 minutuko edo gehiagoko etenaldi batek zenbaketa berriro hasten du."
     Bedtime Reminder: "Bideoa pausatzen du eta ikusteari uzteko gogorarazten dizu hasiera- eta amaiera-orduen artean."
     Shorten View Counts: "YouTube-k dagoeneko biribildu dituen kopuruak modu laburtuan erakusten ditu; adibidez, 1,4 M, 1.400.000 ordez. Kopuru zehatzak osorik erakusten dira."
+    AI Video Summaries: "YouTubek eskaintzen ditu laburpen hauek, baina ez bideo guztietarako."
     Blocked Items: Ezkutatu aukerak behean dauden zerrendekin bat datozen bideoak, erreprodukzio-zerrendak eta kanalak kentzen ditu. Lausotu aukerak lausotuta erakusten ditu agerian jarri arte. Bi kasuetan, ez dute jakinarazpenik bidaltzen. Erakutsi aukerak zerrendei ez die jaramonik egiten.
     Show Watch Dates: Bideo-zerrendetan ikusitako bideoen azpian azkenekoz noiz ikusi zenituen erakusten du.
     Minimum Views in Search Results: "Ikustaldi gutxiago dituzten bideoak ezkutatzen ditu bilaketa-emaitzetatik. Zuzeneko emanaldiak, datozen estreinaldiak eta ikustaldi-kopururik gabeko bideoak ikusgai geratzen dira."

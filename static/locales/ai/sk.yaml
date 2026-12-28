@@ -2443,7 +2443,7 @@ Video:
   External DRM Protected: "Videá chránené DRM nemôžu byť prehrávané v OpenTubeX, pretože vyžadujú proprietárne, uzavreté zdrojové komponenty."
   Invalid Media URL: "Neplatná adresa URL média"
   Mark As Fully Watched: Označiť ako úplne pozreté
-  AI-generated video summary: "Zhrnutie videa vytvorené AI"
+  AI-generated video summary: "Zhrnutie od AI z YouTube"
   Quality and accuracy may vary: "Kvalita a presnosť sa môžu líšiť"
   Show AI Summary: "Zobraziť zhrnutie od AI"
   No AI summary: "YouTube pre toto video nemá zhrnutie od AI"
@@ -3243,6 +3243,7 @@ Tooltips:
     Take a Break Reminder: "Po takomto čase sledovania pozastaví video. Prestávka 10 minút alebo dlhšia spustí počítanie odznova."
     Bedtime Reminder: "Medzi časom začiatku a konca pozastaví video a pripomenie vám, aby ste prestali sledovať."
     Shorten View Counts: "Počty, ktoré už YouTube zaokrúhlil, zobrazí v skrátenej podobe, napríklad 14 tis. namiesto 14 000. Presné počty zostanú celé."
+    AI Video Summaries: "Tieto zhrnutia poskytuje YouTube, ale nie pre každé video."
     Blocked Items: Skryť odstráni videá, zoznamy skladieb a kanály, ktoré zodpovedajú zoznamom nižšie. Rozmazať ich zobrazí rozmazané, kým ich neodkryjete. V oboch prípadoch neposielajú upozornenia. Zobraziť zoznamy ignoruje.
     Show Watch Dates: Pri pozretých videách v zoznamoch videí zobrazuje, kedy ste ich naposledy pozerali.
     Minimum Views in Search Results: "Skryje z výsledkov vyhľadávania videá s menším počtom zhliadnutí. Živé prenosy, nadchádzajúce premiéry a videá bez počtu zhliadnutí zostanú viditeľné."

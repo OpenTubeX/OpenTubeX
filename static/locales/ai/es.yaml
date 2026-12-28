@@ -2400,7 +2400,7 @@ Video:
   External DRM Protected: "Los vídeos restringidos con DRM no pueden reproducirse en OpenTubeX, dado que requieren componentes propietarios de fuente cerrada."
   Invalid Media URL: "URL de contenido multimedia no válida"
   Mark As Fully Watched: Marcar como visto por completo
-  AI-generated video summary: "Resumen del vídeo generado por IA"
+  AI-generated video summary: "Resumen con IA de YouTube"
   Quality and accuracy may vary: "La calidad y la precisión pueden variar"
   Show AI Summary: "Mostrar resumen con IA"
   No AI summary: "YouTube no tiene un resumen con IA para este vídeo"
@@ -3203,6 +3203,7 @@ Tooltips:
     Take a Break Reminder: "Pausa el vídeo tras este tiempo de visualización. Una pausa de 10 minutos o más reinicia el recuento."
     Bedtime Reminder: "Pausa el vídeo y te recuerda que dejes de verlo entre la hora de inicio y la de fin."
     Shorten View Counts: "Muestra de forma abreviada los recuentos que YouTube ya ha redondeado, p. ej., 14 mil en lugar de 14.000. Los recuentos exactos se muestran completos."
+    AI Video Summaries: "YouTube ofrece estos resúmenes, pero no para todos los vídeos."
     Blocked Items: Ocultar quita los vídeos, las listas de reproducción y los canales que coinciden con las listas de abajo. Desenfocar los muestra desenfocados hasta que los reveles. En ambos casos, no envían notificaciones. Mostrar ignora las listas.
     Show Watch Dates: Muestra debajo de los vídeos vistos en las listas de vídeos cuándo los viste por última vez.
     Minimum Views in Search Results: "Oculta de los resultados de búsqueda los vídeos con menos visualizaciones. Las emisiones en directo, los próximos estrenos y los vídeos sin recuento de visualizaciones siguen visibles."
