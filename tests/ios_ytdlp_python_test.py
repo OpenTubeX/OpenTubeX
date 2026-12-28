@@ -139,11 +139,14 @@ class PartYoutubeDL(FakeYoutubeDL):
 class RetriedYoutubeDL(FakeYoutubeDL):
     """Downloads the available videos of a playlist and fails for the others."""
     available = ()
+    control = None
 
     def download(self, _urls):
         folder = Path(self.options['paths']['home'])
         for name in RetriedYoutubeDL.available:
             folder.joinpath(name).write_bytes(b'media')
+            if RetriedYoutubeDL.control is not None:
+                RetriedYoutubeDL.control.touch()
             self.options['postprocessor_hooks'][0]({
                 'status': 'finished', 'postprocessor': 'MoveFiles', 'info_dict': {'filepath': str(folder / name)},
             })
@@ -228,6 +231,14 @@ class IOSYtDlpPythonTest(unittest.TestCase):
             self.assertEqual(download(['A.mp4'], []), ['A.mp4'])
             self.assertEqual(download(['B.mp4'], []), ['A.mp4', 'B.mp4'])
             self.assertEqual(download(['C.m4a'], ['--extract-audio']), ['C.m4a'])
+            # Told to stop while it finished a video
+            RetriedYoutubeDL.control = stage / 'control'
+            self.addCleanup(setattr, RetriedYoutubeDL, 'control', None)
+            with self.assertRaises(bridge.yt_dlp.utils.DownloadError):
+                download(['D.m4a'], ['--extract-audio'])
+            RetriedYoutubeDL.control.unlink()
+            RetriedYoutubeDL.control = None
+            self.assertEqual(download([], ['--extract-audio']), ['C.m4a', 'D.m4a'])
 
     @patch.object(bridge.yt_dlp, 'YoutubeDL', SelectingYoutubeDL)
     def test_default_downloads_select_ios_playable_tracks(self):

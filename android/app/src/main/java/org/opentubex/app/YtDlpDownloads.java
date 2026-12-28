@@ -311,34 +311,26 @@ final class YtDlpDownloads {
     }
 
     /**
-     * Puts running downloads that need an unmetered network back in the queue once the network is metered,
-     * where they keep their partial files. A live recording would start over, so it ends and is saved first.
+     * Stops the parts of running downloads that need an unmetered network once the network is metered. Then run()
+     * saves what they finished and puts the download back in the queue, where it keeps its partial files. A live
+     * recording would start over, so it ends and is saved.
      */
     private void stopOnMeteredNetwork() throws Exception {
         List<Long> restricted = new ArrayList<>();
         for (long id : running) {
-            JSONObject record = records.get(id);
-            if (!isExecuting(id) || !YtDlpAutomaticDownloads.requiresUnmetered(record, configuration)) continue;
-            // The row shows only one of the parts
             List<JSONObject> parts = partProgress.get(id);
-            if (parts == null ? usesNetwork(record) : parts.stream().anyMatch(YtDlpDownloads::usesNetwork)) restricted.add(id);
+            if (parts != null && isExecuting(id) && YtDlpAutomaticDownloads.requiresUnmetered(records.get(id), configuration) &&
+                parts.stream().anyMatch(YtDlpDownloads::usesNetwork)) restricted.add(id);
         }
         if (restricted.isEmpty() || !conditions.metered()) return;
-        List<Long> requeued = new ArrayList<>();
         for (long id : restricted) {
             control(id, "stop", 0);
             List<JSONObject> parts = partProgress.get(id);
-            if (parts == null || parts.stream().noneMatch(part -> !part.optBoolean("done") && isRecording(part))) {
-                requeued.add(id);
-                continue;
-            }
-            // The other parts stop alone while a recording is saved, and run() requeues the download after it
             for (int index = 0; index < parts.size(); index++) {
                 JSONObject part = parts.get(index);
                 if (usesNetwork(part) && !isRecording(part) && YtDlpRuntime.stop(id, index)) part.put("stopped", true);
             }
         }
-        if (!requeued.isEmpty()) pauseOrCancel(requeued, "queued");
     }
 
     /** Processing works on files that are downloaded already, except for the steps in NETWORK_STEPS. */
@@ -621,6 +613,7 @@ final class YtDlpDownloads {
                 if (!isExecuting(id)) return;
                 if (requeue) {
                     updateStatus(id, "queued", null);
+                    refreshWaiting();
                     return;
                 }
                 String error = downloadError == null ? null
@@ -1246,7 +1239,7 @@ final class YtDlpDownloads {
         return record.optBoolean("live") && asList("preparing", "downloading", "processing").contains(record.optString("status"));
     }
 
-    /** Pauses, cancels or requeues active downloads. Their new status is saved before any of them stops or loses its files. */
+    /** Pauses or cancels active downloads. Their new status is saved before any of them stops or loses its files. */
     private void pauseOrCancel(List<Long> ids, String status) {
         for (long id : ids) setStatus(id, status, null);
         try { save(); }

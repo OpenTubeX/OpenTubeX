@@ -519,9 +519,10 @@ def _download(request):
             with progress_lock:
                 set_stage(part, 'processing', name if isinstance(name, str) and _POSTPROCESSOR_NAME.match(name) else None)
                 part['output'] = None
-            report({'status': 'finished', 'postprocessor': name, 'percent': progress.get('percent')})
+            # Before the report, which raises once the download was told to stop
             if progress['status'] == 'finished' and progress['postprocessor'] == 'MoveFiles':
                 collect(progress['info_dict'])
+            report({'status': 'finished', 'postprocessor': name, 'percent': progress.get('percent')})
 
         class CollectPlaylistFilesPP(PostProcessor):
             def run(self, info):
