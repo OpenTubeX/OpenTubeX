@@ -117,7 +117,7 @@ private fun MenuDivider(inset: Dp = 0.dp, top: Dp = 8.dp, bottom: Dp = 8.dp) {
 }
 
 /** The color of what deletes or closes something, in menus of every theme. */
-internal val DESTRUCTIVE_LABEL = Color(0xFFD84F4F)
+private val DESTRUCTIVE_LABEL = Color(0xFFD84F4F)
 
 @Composable
 private fun MenuRow(entry: MenuEntry, hasIcons: Boolean, startsFocused: Boolean, onClick: () -> Unit) {

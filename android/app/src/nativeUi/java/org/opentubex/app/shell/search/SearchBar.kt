@@ -101,7 +101,6 @@ import org.opentubex.app.shell.SearchPreview
 import org.opentubex.app.shell.SearchRow
 import org.opentubex.app.shell.TabIdInput
 import org.opentubex.app.shell.keys.comesFromRemote
-import org.opentubex.app.shell.overlays.DESTRUCTIVE_LABEL
 import org.opentubex.app.shell.rememberSlice
 import org.opentubex.app.shell.tabs.Tab
 import org.opentubex.app.shell.ui.PressSurface
@@ -322,7 +321,7 @@ private fun SearchRowView(option: SearchOption, label: String, icon: String, isC
             }
         }
         ShellIconButton("arrow-up-left", "${t("Search Bar.Use Suggestion")}: $text", onFill, iconSize = 19.dp, tint = Otx.colors.textSecondary, tooltip = t("Search Bar.Use Suggestion"))
-        if (option.onRemove != null) ShellIconButton("xmark", "${t("Search Bar.Remove")}: $text", option.onRemove, Modifier.padding(start = 8.dp), iconSize = 16.8.dp, tint = DESTRUCTIVE_LABEL.copy(alpha = if (isRemoving) 1f else 0.8f), active = isRemoving, tooltip = t("Search Bar.Remove"))
+        if (option.onRemove != null) ShellIconButton("xmark", "${t("Search Bar.Remove")}: $text", option.onRemove, Modifier.padding(start = 8.dp), iconSize = 16.8.dp, tint = Otx.colors.link.let { if (isRemoving) it else it.copy(alpha = it.alpha * 0.65f) }, active = isRemoving, tooltip = t("Search Bar.Remove"))
     }
 }
 

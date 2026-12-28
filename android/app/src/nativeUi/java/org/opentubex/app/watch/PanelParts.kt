@@ -144,24 +144,24 @@ internal fun PanelHeader(
     val isNarrow = place == PanelPlace.Dock && LocalDockHeader.current?.isSheet == false
     val isRoomyCard = isRoomy && place == PanelPlace.Card
     val button = if (isNarrow || isRoomyCard) 40.dp else Otx.window.touchTarget
-    val row = @Composable {
+    if (place == PanelPlace.Dock) {
+        val slot = LocalDockHeader.current ?: return
+        // It goes into the frame that the player has around its docks. Only a new lambda makes that frame draw a changed header.
+        SideEffect {
+            slot.content = {
+                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides button) {
+                    HeaderRow(title, icon, place, isNarrow, button, onClose, actions, detail, iconTint, closeLabel, link, isRoomyCard, wraps, titleStyle)
+                }
+            }
+        }
+        return DisposableEffect(slot) { onDispose { slot.content = null } }
+    }
+    Column {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides button) {
             HeaderRow(title, icon, place, isNarrow, button, onClose, actions, detail, iconTint, closeLabel, link, isRoomyCard, wraps, titleStyle)
         }
-    }
-    if (place == PanelPlace.Dock) return DockHeader(row)
-    Column {
-        row()
         if (!isRoomyCard) Spacer(Modifier.padding(horizontal = if (detail != null && place == PanelPlace.Card) 16.dp else 0.dp).fillMaxWidth().height(lineWidth()).background(Otx.colors.divider))
     }
-}
-
-/** Puts a header into the frame that the player has around its docks. */
-@Composable
-private fun DockHeader(row: @Composable () -> Unit) {
-    val slot = LocalDockHeader.current ?: return
-    SideEffect { slot.content = row }
-    DisposableEffect(slot) { onDispose { slot.content = null } }
 }
 
 @Composable
