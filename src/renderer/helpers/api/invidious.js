@@ -27,6 +27,9 @@ import {
   normalizeYatteeVideo
 } from './yattee.js'
 import i18n from '../../i18n/index'
+import { invidiousImageUrlToInvidious } from './invidious-image-url'
+
+export { invidiousImageUrlToInvidious }
 
 const {
   parseInvidiousCommunityData,
@@ -990,15 +993,6 @@ export async function getInvidiousSearchResults(query, page, searchSettings, sig
     validResultsCount: results.length,
     rawResultsCount,
   }
-}
-
-/**
- * @param {string} url
- * @param {string?} currentInstance
- * @returns {string}
- */
-export function invidiousImageUrlToInvidious(url, currentInstance = null) {
-  return url.replaceAll('/ggpht/', `${currentInstance}/ggpht/`)
 }
 
 /**

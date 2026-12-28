@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readBackupData } from '../../src/datastores/backupReaders.js'
 import { loadModule } from '../helpers/load-module.mjs'
-import { setUpComponent } from '../helpers/mount-component.mjs'
+import { setUpComposable } from '../helpers/mount-component.mjs'
 
 async function loadExport({ cancel = false, sections = ['settings', 'profiles', 'playlists', 'history', 'searchHistory', 'watchStats'], fail = false, electron = false, unsentWrites = 0 } = {}) {
   let active = true
@@ -41,7 +41,7 @@ async function loadExport({ cancel = false, sections = ['settings', 'profiles', 
     },
   }
   const { writeFileWithPicker } = await loadModule('src/renderer/helpers/utils.js', { process, window })
-  const settings = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
+  const settings = await setUpComposable('src/renderer/composables/useDataTransfer.js', {
     stand: {
       process,
       window,

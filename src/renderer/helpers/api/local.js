@@ -3876,7 +3876,8 @@ export function parseLocalComment(comment, commentThread = undefined) {
     id: comment.comment_id,
     dataType: 'local',
     authorLink: authorId,
-    author: comment.author?.name ?? '',
+    // YouTube.js names the author N/A when YouTube leaves the name out
+    author: (comment.author?.name !== 'N/A' ? comment.author?.name : comment.author_button_a11y) ?? '',
     authorId,
     ...getAuthorVerification(comment.author),
     authorThumb: comment.author?.best_thumbnail?.url ?? '',

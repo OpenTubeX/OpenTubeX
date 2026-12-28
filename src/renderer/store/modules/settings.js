@@ -765,6 +765,46 @@ export function withSharedSettings(operation) {
   }
 }
 
+/** The settings that the side effects of others change too, see `sideEffectHandlers` */
+const SETTINGS_CHANGED_ALONG = { maxVideoPlaybackRate: ['defaultPlayback'] }
+
+/**
+ * Runs `update`, which dispatches the updaters of the shared settings
+ * `settingIds`, and saves what they save in one transaction. If that fails,
+ * none is saved, and the previous values show again. Desktop windows, whose
+ * main process tells the others about each save, save them one by one.
+ * @param {import('vuex').Store<any>} store
+ * @param {string[]} settingIds
+ * @param {() => Promise<void>} update
+ * @returns {Promise<boolean>} whether they were saved together
+ */
+export async function saveSettingsTogether(store, settingIds, update) {
+  if (typeof DBSettingHandlers.saveTogether !== 'function') {
+    await update()
+    return true
+  }
+  const ids = new Set(settingIds.flatMap(settingId => [settingId, ...SETTINGS_CHANGED_ALONG[settingId] ?? []]))
+  let previous = []
+  try {
+    await DBSettingHandlers.saveTogether([...ids], async () => {
+      // Another import can run until now.
+      previous = [...ids].map(settingId => [settingId, sharedSettingValue(store.state.settings, settingId)])
+      await update()
+      // Updaters don't wait for the settings that their side effects save.
+      await settingWritesSettled()
+    })
+    return true
+  } catch (error) {
+    console.error(error)
+    // All of them first, else a side effect sees a mix of new and previous values and saves from it.
+    for (const [settingId, value] of previous) store.commit(defaultMutationId(settingId), value)
+    for (const [settingId] of previous) applySettingSideEffects(store, settingId, store.state.settings[settingId])
+    // Else sync takes the previous values for new edits.
+    store.commit('setSyncServerSettingUpdatedAt', await readSavedSettingEditTimes())
+    return false
+  }
+}
+
 /**
  * The profile an update of `settingId` saves to, or null for the shared settings.
  * @param {string} settingId
