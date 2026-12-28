@@ -218,13 +218,16 @@ async function isTemporaryDownloadFolderInUse(folder) {
  * Removes the temporary folders of downloads that a crash or forced quit left
  * behind, which can hold gigabytes of partial media. Queued and paused
  * downloads keep theirs to continue from their partial files.
- * @param {string[]} downloadFolders
+ * @param {string} downloadFolder
+ * @param {string[]} templateFolders
  * @param {Set<string>} keptFolders
  */
-async function removeStaleTemporaryDownloadFolders(downloadFolders, keptFolders) {
-  for (const [folder, prefix] of [
-    ...downloadFolders.map(folder => [folder, `.${TEMPORARY_FOLDER_PREFIX}`]),
-    [app.getPath('temp'), TEMPORARY_FOLDER_PREFIX]
+async function removeStaleTemporaryDownloadFolders(downloadFolder, templateFolders, keptFolders) {
+  for (const [folder, prefix, needsOwner] of [
+    [downloadFolder, `.${TEMPORARY_FOLDER_PREFIX}`, false],
+    // Versions that wrote no owner file had no template folders
+    ...templateFolders.map(folder => [folder, `.${TEMPORARY_FOLDER_PREFIX}`, true]),
+    [app.getPath('temp'), TEMPORARY_FOLDER_PREFIX, false]
   ]) {
     let entries
     try {
@@ -237,6 +240,7 @@ async function removeStaleTemporaryDownloadFolders(downloadFolders, keptFolders)
       if (!entry.isDirectory() || !entry.name.startsWith(prefix)) continue
       const temporaryFolder = join(folder, entry.name)
       if (keptFolders.has(resolve(temporaryFolder)) || await isTemporaryDownloadFolderInUse(temporaryFolder)) continue
+      if (needsOwner && !await isOwnedTemporaryDownloadFolder(temporaryFolder)) continue
       await rm(temporaryFolder, { recursive: true, force: true })
         .catch(error => console.warn('Could not remove a left over temporary download folder', error))
     }
@@ -1956,7 +1960,7 @@ export async function restoreYtDlpDownloadQueue() {
       const keptFolders = new Set([...downloadRecords.values()]
         .filter(record => ['queued', 'paused'].includes(record.status) && typeof record.temporaryFolder === 'string')
         .map(record => resolve(record.temporaryFolder)))
-      await removeStaleTemporaryDownloadFolders([await getDownloadFolder(), ...await getTemplateDownloadFolders()], keptFolders)
+      await removeStaleTemporaryDownloadFolders(await getDownloadFolder(), await getTemplateDownloadFolders(), keptFolders)
     } catch (error) {
       console.warn('Could not remove left over temporary download folders', error)
     }

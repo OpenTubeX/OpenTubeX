@@ -5,6 +5,7 @@ import { createReadStream } from 'node:fs'
 import { Readable } from 'node:stream'
 
 import { DOWNLOADED_MEDIA_MIME_TYPES, IpcChannels } from '../constants'
+import { createSerialQueue } from '../serialQueue.js'
 import { choosePath, choosePathSetting } from './pathSettingPicker'
 import { readSetting } from './settings'
 import { EXECUTABLE_PATH_SETTINGS, TEMPLATE_DOWNLOAD_FOLDERS_SETTING } from './settingWriteGuard'
@@ -226,6 +227,8 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
     return await choose(event, 'ytDlpDownloadFolderPath', app.getPath('downloads'), { properties: ['openDirectory'] })
   })
 
+  // Two windows can pick a folder at the same time
+  const queueTemplateFolder = createSerialQueue()
   // Templates keep their folder themselves, so downloads check it against the picked ones.
   handleTrusted(IpcChannels.YT_DLP_CHOOSE_TEMPLATE_FOLDER, async (event) => {
     const folder = await choosePath(event.sender, {
@@ -233,8 +236,10 @@ export function setupYtDlpIpc({ updateSettingFromMain }) {
       defaultPath: await readSetting('ytDlpDownloadFolderPath') || app.getPath('downloads')
     })
     if (folder !== undefined) {
-      const folders = await readSetting(TEMPLATE_DOWNLOAD_FOLDERS_SETTING) ?? []
-      if (!folders.includes(folder)) await updateSettingFromMain(TEMPLATE_DOWNLOAD_FOLDERS_SETTING, [...folders, folder])
+      await queueTemplateFolder(async () => {
+        const folders = await readSetting(TEMPLATE_DOWNLOAD_FOLDERS_SETTING) ?? []
+        if (!folders.includes(folder)) await updateSettingFromMain(TEMPLATE_DOWNLOAD_FOLDERS_SETTING, [...folders, folder])
+      })
     }
     return folder
   })

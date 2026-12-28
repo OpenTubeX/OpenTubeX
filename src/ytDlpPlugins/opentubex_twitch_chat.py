@@ -240,7 +240,9 @@ class OpenTubeXTwitchChatPP(PostProcessor):
         os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
 
         # The pages go to a file, as the messages of a long stream don't fit a phone's memory
-        pages_path = f'{path}.pages'
+        # Shorter than the finished file's name with the suffix, which could exceed the 255 bytes
+        # that file systems allow
+        pages_path = f"{path.removesuffix('.gz')}.pages"
         self.to_screen('Downloading the chat replay')
         self._fetch_pages(info, video_id, start, end, length, pages_path)
 

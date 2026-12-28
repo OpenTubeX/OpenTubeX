@@ -729,7 +729,7 @@ const selectedChapterNumbers = computed({
 const chapterDownloads = computed(() => {
   if (!options.splitChapters || subtitlesOnly.value || chapters.value.length === 0) return null
   const selected = chapters.value.filter(chapter => selectedChapterNumbers.value.includes(chapter.number))
-  const wholeMedia = !parseDownloadTimestamp(options.startTime) && parseDownloadTimestamp(options.endTime) === null
+  const wholeMedia = parseDownloadTimestamp(options.startTime) === null && parseDownloadTimestamp(options.endTime) === null
   return wholeMedia && selected.length === chapters.value.length ? null : selected
 })
 
@@ -891,7 +891,12 @@ async function requestDownload() {
     result = await ytDlp.ytDlpDownload({ ...chapterRequest, ...episodeFields })
     if (result == null || !('id' in result)) {
       // Another try leaves out the chapters that started
-      if (index > 0) selectedChapterNumbers.value = requests.slice(index).map(({ chapter }) => chapter.number)
+      if (index > 0) {
+        deselectedChapterNumbers.value = new Set([
+          ...deselectedChapterNumbers.value,
+          ...requests.slice(0, index).map(({ chapter }) => chapter.number)
+        ])
+      }
       break
     }
   }
