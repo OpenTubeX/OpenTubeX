@@ -459,8 +459,7 @@ import {
   markTutorialCompleted,
   setLastUsedVersion,
 } from './helpers/tutorialState'
-import { shouldShowAutoSyncNotice } from './helpers/sync-auto-sync-notice'
-import { reportOutdatedWebViewStart, scheduleDonationNotice, showPreviousAutoSyncNotice } from './startup/startupNotices'
+import { reportOutdatedWebViewStart, scheduleDonationNotice } from './startup/startupNotices'
 import { getStartupFeedHistoryVideoIds } from './startup/startupHistory'
 import { getTabNavigationService } from './tabs/TabNavigationService'
 import { isPlayerRoutePath } from './tabs/playerDockDestination'
@@ -1166,7 +1165,6 @@ onMounted(async () => {
     tabsReady,
   ])
   const lastUsedVersion = getLastUsedVersion(tutorialState.lastUsedVersion)
-  const showAutoSyncNotice = shouldShowAutoSyncNotice(lastUsedVersion, store.state.settings)
   if (tutorialState.landingPageToInitialize !== null) {
     await store.dispatch('updateLandingPage', tutorialState.landingPageToInitialize)
   }
@@ -1299,7 +1297,6 @@ onMounted(async () => {
     })
 
     await nextTick()
-    if (showAutoSyncNotice) showPreviousAutoSyncNotice(store, t)
     if (runningUnderArm64Translation) showArm64TranslationNotice()
     reportOutdatedWebViewStart()
     if (tutorialPending) store.commit('setTutorialStep', 0)

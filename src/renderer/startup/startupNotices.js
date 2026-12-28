@@ -1,51 +1,9 @@
-import { AUTO_SYNC_NOTICE_KEY } from '../helpers/sync-auto-sync-notice'
 import { reportOutdatedWebViewStarted } from '../helpers/androidUi'
 import { dismissNotice, showNoticeOnce } from '../helpers/oneTimeNotice'
 import { showToast } from '../helpers/utils'
 import { toDateKey } from '../helpers/watchStatsPeriods'
 
 const isAndroid = process.env.IS_ANDROID
-
-/**
- * Asks users whose earlier version synced only on request whether to turn on
- * automatic sync, see shouldShowAutoSyncNotice.
- * @param {import('vuex').Store} store
- * @param {(key: string) => string} t
- */
-export function showPreviousAutoSyncNotice(store, t) {
-  showNoticeOnce(AUTO_SYNC_NOTICE_KEY, release => {
-    const dismiss = () => {
-      dismissNotice(AUTO_SYNC_NOTICE_KEY)
-      release()
-    }
-    showToast({
-      message: t('Settings.Sync Settings.Previous Auto Sync Notice'),
-      time: Infinity,
-      dismissible: false,
-      icon: ['fas', 'arrows-rotate'],
-      verticalButtons: true,
-      buttons: [{
-        label: t('Dismiss'),
-        icon: ['fas', 'xmark'],
-        action: dismiss,
-      }, {
-        label: t('Settings.Sync Settings.Enable Automatic Sync'),
-        icon: ['fas', 'arrows-rotate'],
-        primary: true,
-        action: async () => {
-          try {
-            await store.dispatch('setSyncServerAutoSync', true)
-            dismiss()
-          } catch (error) {
-            showToast({ message: error.message, icon: ['fas', 'circle-exclamation'] })
-          } finally {
-            release()
-          }
-        },
-      }],
-    })
-  })
-}
 
 const DONATION_NOTICE_KEY = 'opentubex.donation-notice'
 const USED_DAYS_KEY = 'opentubex.used-days'

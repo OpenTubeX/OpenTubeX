@@ -130,22 +130,17 @@ for (const currentSettings of [false, true]) {
   test(`scheduled archives migrate legacy preferences before defaults with current settings ${currentSettings}`, async t => {
     const state = await setup(t)
     const legacy = {
-      useVerticalTabBar: true,
-      showSubscriptionRefreshToast: false,
       hideLiveChat: true,
       hideHome: true,
       hidePopularVideos: true,
       hideTrendingVideos: true,
-      autoPictureInPictureMode: 'never',
-      autoPictureInPictureOnTabChange: true,
+      scrollPlayerMode: 'off',
+      scrollMiniPlayerEnabled: true,
       thumbnailSize: 240,
     }
     const current = {
-      tabBarPosition: 'right',
-      showProgressBarToast: true,
       hideLiveChatReplay: false,
       navigationItems: ['history'],
-      autoPictureInPictureTriggers: ['minimize'],
       keepPlayerVisibleOnScroll: true,
       playlistThumbnailSize: 180,
     }
@@ -162,18 +157,13 @@ for (const currentSettings of [false, true]) {
     const expected = currentSettings
       ? current
       : {
-          tabBarPosition: 'left',
-          showProgressBarToast: false,
           hideLiveChatReplay: true,
           navigationItems: ['subscriptions', 'userplaylists', 'history', 'subscribedchannels', 'stats', 'twitch', 'notes'],
-          autoPictureInPictureTriggers: ['tab', 'minimize'],
           keepPlayerVisibleOnScroll: false,
           playlistThumbnailSize: 240,
         }
     for (const [key, value] of Object.entries(expected)) assert.deepEqual(backup.data.settings[key], value, key)
-    for (const key of ['hideHome', 'hidePopularVideos', 'hideTrendingVideos', 'useVerticalTabBar', 'showSubscriptionRefreshToast',
-      'autoPictureInPictureMode', 'autoPictureInPictureOnTabChange', 'scrollMiniPlayerEnabled',
-      'scrollPlayerMode']) {
+    for (const key of ['hideHome', 'hidePopularVideos', 'hideTrendingVideos', 'scrollMiniPlayerEnabled', 'scrollPlayerMode']) {
       assert.equal(Object.hasOwn(backup.data.settings, key), false, key)
     }
   })

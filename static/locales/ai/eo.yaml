@@ -2028,8 +2028,6 @@ Settings:
     Open On Device: Malfermi en alia aparato
     Video Sent: Videaĵo sendita. Senkonektaj aparatoj ricevos ĝin kiam ili rekonektiĝos, dum ĝis 24 horoj.
     Video Received: 'Ricevita videaĵo: {title}'
-    Previous Auto Sync Notice: Aŭtomata sinkronigo estas malŝaltita. Pli frua versio eble malŝaltis ĝin por eviti perdon de datumoj.
-    Enable Automatic Sync: Ŝalti aŭtomatan sinkronigon
     Destructive Sync Blocked: Sinkronigo haltis por eviti perdon de datumoj. Aŭtomata sinkronigo estas malŝaltita. Malfermu la sinkronigajn agordojn por kontroli la forigojn.
     Sync Settings: Sinkronigo
     Watch stats: Spektaj statistikoj

@@ -1935,8 +1935,6 @@ Settings:
     Open On Device: "Buka di perangkat lain"
     Video Sent: "Video dikirim. Perangkat luring akan menerimanya saat terhubung kembali dalam 24 jam."
     Video Received: "Video diterima: {title}"
-    Previous Auto Sync Notice: "Sinkronisasi otomatis dinonaktifkan. Versi sebelumnya mungkin menonaktifkannya untuk mencegah kehilangan data."
-    Enable Automatic Sync: "Aktifkan sinkronisasi otomatis"
     Destructive Sync Blocked: "Sinkronisasi dihentikan untuk mencegah kehilangan data. Sinkronisasi otomatis dinonaktifkan. Buka pengaturan sinkronisasi untuk meninjau penghapusan."
     Devices: "Perangkat"
     Devices Hint: "Tinjau perangkat yang dapat mengakses akun sinkronisasi ini."

@@ -1956,8 +1956,6 @@ Settings:
     Open On Device: "Başqa cihazda aç"
     Video Sent: "Video göndərildi. Oflayn cihazlar 24 saat ərzində yenidən qoşulduqda onu alacaq."
     Video Received: "Video alındı: {title}"
-    Previous Auto Sync Notice: Avtomatik sinxronizasiya söndürülüb. Əvvəlki versiya məlumat itkisinin qarşısını almaq üçün onu söndürmüş ola bilər.
-    Enable Automatic Sync: Avtomatik sinxronizasiyanı aktivləşdir
     Destructive Sync Blocked: Məlumat itkisinin qarşısını almaq üçün sinxronizasiya dayandırıldı. Avtomatik sinxronizasiya söndürülüb. Silinəcək elementləri nəzərdən keçirmək üçün sinxronizasiya ayarlarını açın.
     Sync Settings: Sinxronizasiya
     Watch stats: "Baxış statistikası"

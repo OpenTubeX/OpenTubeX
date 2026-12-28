@@ -1933,8 +1933,6 @@ Settings:
     Open On Device: "Megnyitás másik eszközön"
     Video Sent: "Videó elküldve. Az offline eszközök 24 órán belüli újracsatlakozáskor kapják meg."
     Video Received: "Fogadott videó: {title}"
-    Previous Auto Sync Notice: "Az automatikus szinkronizálás ki van kapcsolva. Egy korábbi verzió kikapcsolhatta az adatvesztés megelőzése érdekében."
-    Enable Automatic Sync: "Automatikus szinkronizálás bekapcsolása"
     Destructive Sync Blocked: "A szinkronizálás leállt az adatvesztés megelőzése érdekében. Az automatikus szinkronizálás ki van kapcsolva. Nyissa meg a szinkronizálási beállításokat a törlések áttekintéséhez."
     Devices: "Eszközök"
     Devices Hint: "Tekintse át azokat az eszközöket, amelyek hozzáférhetnek ehhez a szinkronizálási fiókhoz."

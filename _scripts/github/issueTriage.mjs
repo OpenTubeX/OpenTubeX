@@ -42,13 +42,6 @@ const categoryLabels = {
 
 const labels = { ...typeLabels, ...categoryLabels }
 
-// Fixed questions the previous triage posted, so its comments still count.
-const legacyQuestions = [
-  'Which OpenTubeX version are you using?',
-  'What steps reproduce this problem?',
-  'What is the error message, with personal information removed?'
-]
-
 const SOURCE_LIMIT = 48000
 const BODY_LIMIT = 20000
 const COMMENT_LIMIT = 3000
@@ -465,8 +458,7 @@ function replyKinds(comment) {
   if (!isBot(comment) || !comment.body?.startsWith('> [!NOTE]')) return []
   const marker = comment.body.match(/<!-- opentubex-triage: ([a-z,]+) -->/)
   if (marker) return marker[1].split(',')
-  if (comment.body.includes('[Source](')) return ['answer']
-  return legacyQuestions.some(question => comment.body.endsWith(question)) ? ['question'] : []
+  return comment.body.includes('[Source](') ? ['answer'] : []
 }
 
 // The reporter's comment answers a triage question that nobody else followed up on.

@@ -1427,8 +1427,6 @@ Settings:
     Open On Device: "Otwórz na innym urządzeniu"
     Video Sent: "Film wysłany. Urządzenia offline otrzymają go po ponownym połączeniu w ciągu 24 godzin."
     Video Received: "Odebrano film: {title}"
-    Previous Auto Sync Notice: "Automatyczna synchronizacja jest wyłączona. Wcześniejsza wersja mogła ją wyłączyć, aby zapobiec utracie danych."
-    Enable Automatic Sync: "Włącz automatyczną synchronizację"
     Destructive Sync Blocked: "Synchronizacja została zatrzymana, aby zapobiec utracie danych. Automatyczna synchronizacja jest wyłączona. Otwórz ustawienia synchronizacji, aby sprawdzić usuwane elementy."
     Devices: "Urządzenia"
     Devices Hint: "Sprawdź urządzenia, które mają dostęp do tego konta synchronizacji."
