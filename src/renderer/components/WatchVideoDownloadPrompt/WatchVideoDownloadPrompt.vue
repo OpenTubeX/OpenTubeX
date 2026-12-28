@@ -179,7 +179,7 @@
           </section>
 
           <details
-            :open="!phoneLayout || filenameTemplateInvalid"
+            :open="!phoneLayout || optionsInvalid"
             class="advancedDownloadOptions"
           >
             <summary>{{ t('Settings.Categories.Advanced') }}</summary>
@@ -317,7 +317,7 @@
             v-if="activeDownload === null"
             :label="t('Downloads.Download')"
             :icon="['fas', 'download']"
-            :disabled="downloadFolderRequired || filenameTemplateInvalid || !videoSelectionValid"
+            :disabled="downloadFolderRequired || optionsInvalid || !videoSelectionValid"
             @click="startDownload"
           />
           <FtButton
@@ -376,7 +376,7 @@
           :label="t('Downloads.Save Template')"
           :icon="['fas', 'floppy-disk']"
           theme="primary"
-          :disabled="newTemplateName.trim() === '' || filenameTemplateInvalid"
+          :disabled="newTemplateName.trim() === '' || optionsInvalid"
           @click="saveTemplate"
         />
         <FtButton
@@ -420,6 +420,7 @@ import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
   getDownloadTemplateOptions,
+  invalidDownloadTimes,
   normalizeDownloadOptions,
   parseCustomDownloadTemplates,
   replaceAutomaticDownloadTemplateReferences
@@ -481,7 +482,8 @@ const options = reactive({ ...BASE_OPTIONS })
 const subtitlesOnly = computed(() => options.mode === 'subtitles')
 const twitchVod = computed(() => parseTwitchVodId(props.externalUrl) !== null)
 const { formatOptionKey, formatLabel, selectedCodec, codecNames, codecValues } = useDownloadFormatOptions(options)
-const filenameTemplateInvalid = computed(() => !isSafeDownloadFilenameTemplate(options.filenameTemplate))
+const optionsInvalid = computed(() => !isSafeDownloadFilenameTemplate(options.filenameTemplate) ||
+  Object.values(invalidDownloadTimes(options)).includes(true))
 
 function getTemplateOptions(value) {
   return getDownloadTemplateOptions(value, customTemplates.value) ?? {}
@@ -551,13 +553,13 @@ function setSelectedCodec(value) {
 }
 function saveTemplate() {
   const name = newTemplateName.value.trim()
-  if (name === '' || filenameTemplateInvalid.value) return
+  if (name === '' || optionsInvalid.value) return
   if (name !== selectedCustomTemplate.value?.name && customTemplates.value.some(template => template.name === name)) {
     showToast({ message: t('Downloads.Template Name Exists', { name }), icon: ['fas', 'circle-exclamation'] })
     return
   }
   const templates = customTemplates.value.filter(template => template.name !== name)
-  templates.push({ name, options: { ...options } })
+  templates.push({ name, options: normalizeOptions(options) })
   const value = `template:${name}`
   store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(templates))
   store.dispatch('updateYtDlpSelectedTemplate', value)
@@ -803,7 +805,7 @@ async function chooseDownloadFolder() {
   }
 }
 async function startDownload() {
-  if (!videoSelectionValid.value) return
+  if (!videoSelectionValid.value || optionsInvalid.value) return
   const selection = partialVideoSelection.value ? selectedVideos.value : null
   // What the prompt shows on the click, which can change while the feed is read
   const request = {

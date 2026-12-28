@@ -3479,6 +3479,7 @@ Downloads:
   Time Range and Chapters: Tidsområde og kapitler
   Start Time: Starttid
   End Time: Sluttid
+  Time Range Invalid: 'Bruk tider som 1:30 eller 1:02:30, med slutten etter starten.'
   Split by Chapters: Del i separate filer etter kapittel
   Remove Segments: Fjern segmenter
   Subtitles and Metadata: Undertekster og metadata

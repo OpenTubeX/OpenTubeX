@@ -3347,6 +3347,7 @@ Downloads:
   Time Range and Chapters: Ajavahemik ja peatükid
   Start Time: Algusaeg
   End Time: Lõpuaeg
+  Time Range Invalid: 'Kasuta aegu kujul 1:30 või 1:02:30; lõpp peab olema pärast algust.'
   Split by Chapters: Jaga peatükkide kaupa eraldi failideks
   Remove Segments: Eemalda segmendid
   Subtitles and Metadata: Subtiitrid ja metaandmed

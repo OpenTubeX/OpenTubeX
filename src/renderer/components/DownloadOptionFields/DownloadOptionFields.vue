@@ -23,6 +23,8 @@
         :input-filter="filterDownloadTimeInput"
         placeholder="HH:MM:SS"
         :disabled="subtitlesOnly"
+        :invalid="invalidTimes.start"
+        :supporting-text="invalidTimes.start ? t('Downloads.Time Range Invalid') : ''"
         :show-action-button="false"
         :show-label="true"
         :value="options.startTime"
@@ -38,6 +40,8 @@
         :input-filter="filterDownloadTimeInput"
         placeholder="HH:MM:SS"
         :disabled="subtitlesOnly"
+        :invalid="invalidTimes.end"
+        :supporting-text="invalidTimes.end ? t('Downloads.Time Range Invalid') : ''"
         :show-action-button="false"
         :show-label="true"
         :value="options.endTime"
@@ -158,7 +162,7 @@ import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
 import FtInput from '../FtInput/FtInput.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
-import { DOWNLOAD_SPONSORBLOCK_CATEGORIES, filterDownloadTimeInput } from '../../helpers/downloadTemplates'
+import { DOWNLOAD_SPONSORBLOCK_CATEGORIES, filterDownloadTimeInput, invalidDownloadTimes } from '../../helpers/downloadTemplates'
 import { isSafeDownloadFilenameTemplate } from '../../../ytDlpArguments'
 
 // The options of a download below its media type, quality, and formats. The
@@ -181,6 +185,7 @@ const { t } = useI18n()
 
 const subtitlesOnly = computed(() => props.options.mode === 'subtitles')
 const filenameTemplateInvalid = computed(() => !isSafeDownloadFilenameTemplate(props.options.filenameTemplate))
+const invalidTimes = computed(() => invalidDownloadTimes(props.options))
 const sponsorBlockCategoriesEnabled = computed(() => !subtitlesOnly.value && props.options.removeSponsorblock)
 const sponsorBlockCategories = computed({
   get: () => props.options.sponsorBlockCategories,
@@ -237,7 +242,7 @@ const fileNameTemplateHelp = computed(() => t('Downloads.File Name Template Help
 }
 
 .segmentGrid {
-  align-items: center;
+  align-items: start;
   display: grid;
   gap: 12px;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -249,9 +254,12 @@ const fileNameTemplateHelp = computed(() => t('Downloads.File Name Template Help
   min-inline-size: 0;
   inline-size: 100%;
   margin-inline: 0;
+  padding-inline: 0;
 }
 
+/* Stays centered on the fields when one shows an error below it */
 .timeRangeSeparator {
+  line-height: var(--form-control-height);
   margin-block-start: 7px;
 }
 

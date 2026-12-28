@@ -335,6 +335,7 @@ import {
 } from '../../helpers/playlist-bookmarks'
 import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
+import { runAt } from '../../../sharedUtils.js'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import {
   getYtDlpPlaybackSource,
@@ -442,7 +443,8 @@ const promptOpen = ref(false)
 const playlistBookmarkPending = ref(false)
 const playlistPreloadPending = ref(false)
 const playlistPreloadComplete = ref(false)
-let playlistPreloadExpiryTimer = null
+/** @type {(() => void) | null} */
+let cancelPlaylistPreloadExpiryTimer = null
 // Discards disk cache checks that a newer refresh replaced.
 let playlistPreloadCompleteGeneration = 0
 let playlistPreloadRun = null
@@ -503,15 +505,15 @@ const ytDlpPlaybackUseAuthentication = computed(() =>
 )
 
 function clearPlaylistPreloadComplete() {
-  clearTimeout(playlistPreloadExpiryTimer)
-  playlistPreloadExpiryTimer = null
+  cancelPlaylistPreloadExpiryTimer?.()
+  cancelPlaylistPreloadExpiryTimer = null
   playlistPreloadCompleteGeneration++
   playlistPreloadComplete.value = false
 }
 
 async function refreshPlaylistPreloadComplete() {
-  clearTimeout(playlistPreloadExpiryTimer)
-  playlistPreloadExpiryTimer = null
+  cancelPlaylistPreloadExpiryTimer?.()
+  cancelPlaylistPreloadExpiryTimer = null
   const generation = ++playlistPreloadCompleteGeneration
 
   if (isLoading.value || playlistPreloadHasUnknownVideos.value) {
@@ -532,11 +534,7 @@ async function refreshPlaylistPreloadComplete() {
   playlistPreloadComplete.value = usableUntil !== null
   if (usableUntil === null) return
 
-  const delay = Math.min(
-    Math.max(usableUntil - Date.now() + 1, 0),
-    2_147_483_647
-  )
-  playlistPreloadExpiryTimer = setTimeout(refreshPlaylistPreloadComplete, delay)
+  cancelPlaylistPreloadExpiryTimer = runAt(refreshPlaylistPreloadComplete, usableUntil + 1)
 }
 
 const removePlaybackSourceCacheChangeListener = onYtDlpPlaybackSourceCacheChange(() => {

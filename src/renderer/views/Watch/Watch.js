@@ -391,7 +391,7 @@ export default defineComponent({
       contentDisclosures: null,
       upcomingTimestamp: null,
       supportsLiveReminders,
-      liveReminderStartTimer: null,
+      cancelLiveReminderStartTimer: null,
       downloadedPlaybackFallbackTimer: null,
       /** @type {'dash' | 'audio' | 'legacy'} */
       activeFormat: 'legacy',

@@ -126,6 +126,29 @@ export function isVideoHiddenByPreferences(video, {
 }
 
 /**
+ * @param {{ id?: string, name?: string, author?: string, authorId?: string }} channel a parsed
+ *   channel, whose keys depend on the backend, see https://docs.invidious.io/api/common_types/#channelobject
+ * @param {{ hiddenChannelNames: Set<string>, aiSlopChannels: Set<string>, forbiddenTitles: string[] }} preferences
+ */
+export function isChannelHiddenByPreferences({ id, name, author, authorId }, { hiddenChannelNames, aiSlopChannels, forbiddenTitles }) {
+  const lowerCaseName = name?.toLowerCase()
+  return [id, name, author, authorId].some(value => value != null && hiddenChannelNames.has(value)) ||
+    isOnAiSlopList(aiSlopChannels, { authorId: id ?? authorId }) ||
+    (lowerCaseName != null && forbiddenTitles.some(text => lowerCaseName.includes(text)))
+}
+
+/**
+ * @param {{ title?: string, channelId?: string, channelName?: string, author?: string, authorId?: string }} playlist a parsed
+ *   playlist, whose keys depend on the backend, see https://docs.invidious.io/api/common_types/#playlistobject
+ * @param {{ hiddenChannelNames: Set<string>, forbiddenTitles: string[] }} preferences
+ */
+export function isPlaylistHiddenByPreferences({ title, channelId, channelName, author, authorId }, { hiddenChannelNames, forbiddenTitles }) {
+  const texts = [title, channelName].flatMap(text => text == null ? [] : [text.toLowerCase()])
+  return forbiddenTitles.some(forbidden => texts.some(text => text.includes(forbidden))) ||
+    [channelId, channelName, author, authorId].some(value => value != null && hiddenChannelNames.has(value))
+}
+
+/**
  * Whether notifications leave out a video or channel because a block list
  * matches it. They can't blur it, so they leave it out in that mode too, and
  * unlike subscription feeds they also leave out hidden channels.

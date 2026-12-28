@@ -3509,6 +3509,7 @@ Downloads:
   Time Range and Chapters: Vremenski raspon i poglavlja
   Start Time: Vrijeme početka
   End Time: Vrijeme završetka
+  Time Range Invalid: 'Koristi vremena poput 1:30 ili 1:02:30, a kraj mora biti nakon početka.'
   Split by Chapters: Podijeli u zasebne datoteke po poglavljima
   Remove Segments: Ukloni segmente
   Subtitles and Metadata: Titlovi i metapodaci

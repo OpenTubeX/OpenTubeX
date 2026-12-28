@@ -3972,6 +3972,7 @@ Downloads:
   Time Range and Chapters: Laiko intervalas ir skyriai
   Start Time: Pradžios laikas
   End Time: Pabaigos laikas
+  Time Range Invalid: 'Naudokite tokius laikus kaip 1:30 arba 1:02:30; pabaiga turi būti po pradžios.'
   Split by Chapters: Skaidyti į atskirus failus pagal skyrius
   Remove Segments: Pašalinti segmentus
   Subtitles and Metadata: Subtitrai ir metaduomenys

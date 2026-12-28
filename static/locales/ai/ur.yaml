@@ -3663,6 +3663,7 @@ Downloads:
   Time Range and Chapters: وقت کی حد اور چیپٹرز
   Start Time: آغاز کا وقت
   End Time: اختتام کا وقت
+  Time Range Invalid: '1:30 یا 1:02:30 جیسے اوقات استعمال کریں، اور اختتام آغاز کے بعد ہو۔'
   Split by Chapters: چیپٹرز کے لحاظ سے الگ فائلوں میں تقسیم کریں
   Remove Segments: سیگمنٹس ہٹائیں
   Subtitles and Metadata: سب ٹائٹلز اور میٹا ڈیٹا

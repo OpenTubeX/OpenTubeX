@@ -89,10 +89,25 @@ test('decodes feeds in the encoding their header or declaration names', () => {
   assert.equal(title(feed(' encoding="windows-1252"'), 'application/rss+xml'), 'Caf\u00e9 \u20ac')
   assert.equal(title(feed(`${' '.repeat(300)}encoding="windows-1252"`), null), 'Caf\u00e9 \u20ac')
   assert.equal(title(feed(''), 'text/xml; charset="ISO-8859-1"'), 'Caf\u00e9 \u20ac')
+  // Some servers send blank lines before the declaration, which XML doesn't allow.
+  assert.equal(title(Uint8Array.of(0x0D, 0x0A, 0x20, ...feed(' encoding="windows-1252"')), null), 'Caf\u00e9 \u20ac')
   // The header wins over the declaration, and unknown labels fall back to UTF-8.
   const utf8 = new TextEncoder().encode('<?xml version="1.0" encoding="windows-1252"?><rss version="2.0"><channel><title>Caf\u00e9</title></channel></rss>')
   assert.equal(title(utf8, 'application/xml; charset=utf-8'), 'Caf\u00e9')
   assert.equal(title(utf8.subarray(utf8.indexOf(0x3E) + 1), 'text/xml; charset=no-such-encoding'), 'Caf\u00e9')
+})
+
+test('reads the length and cover of video podcast episodes', () => {
+  const { items } = parseRssFeed(`<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
+    <title>Talks</title>
+    <itunes:image href="https://feed.example.test/cover.jpg"/>
+    <item>
+      <title>Talk</title>
+      <enclosure url="https://feed.example.test/talk.mp4" type="video/mp4"/>
+      <itunes:duration>00:42:10</itunes:duration>
+    </item>
+  </channel></rss>`, FEED_URL)
+  assert.deepEqual([items[0].duration, items[0].thumbnail], [2530, 'https://feed.example.test/cover.jpg'])
 })
 
 test('reads feeds with HTML entities and bare ampersands', () => {

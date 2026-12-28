@@ -61,6 +61,19 @@ test('starts the library and translates in a bare context, without the network',
     // The library keeps its changes, which the app shows at once.
     await call('saveProgress', { video: { id: 'jNQXAC9IVRw', title: 'Video', lengthSeconds: 100 }, seconds: 30 })
     assert.deepEqual((await call('history')).map(video => [video.id, video.watchProgress]), [['jNQXAC9IVRw', 30]])
+    // The synced setting decides which positions the app saves and shows.
+    const saveAt = (seconds, periodic) => call('saveProgress', { video: { id: 'jNQXAC9IVRw', title: 'Video', lengthSeconds: 100 }, seconds, periodic })
+    const shownProgress = async () => (await call('history'))[0].watchProgress
+    await call('testUpdateSetting', { name: 'WatchedProgressSavingMode', value: 'semi-auto' })
+    await saveAt(40, true)
+    assert.equal(await shownProgress(), 30)
+    await saveAt(45, false)
+    assert.equal(await shownProgress(), 45)
+    await call('testUpdateSetting', { name: 'WatchedProgressSavingMode', value: 'never' })
+    await saveAt(50, false)
+    assert.equal(await shownProgress(), undefined)
+    await call('testUpdateSetting', { name: 'WatchedProgressSavingMode', value: 'auto' })
+    assert.equal(await shownProgress(), 45)
     assert.equal(await call('addToPlaylist', { playlistId: 'watchLater', video: { id: 'jNQXAC9IVRw', title: 'Video' } }), true)
     assert.deepEqual(await call('playlistsContaining', { videoId: 'jNQXAC9IVRw' }), ['watchLater'])
     // A long playlist comes in pages, and a reload keeps the pages the app shows.

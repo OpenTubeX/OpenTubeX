@@ -1,3 +1,5 @@
+import { parseDownloadTimestamp } from '../../ytDlpArguments.js'
+
 /**
  * The download templates that ship with the app. Shared between the download
  * prompt, which applies them, and the downloads page, which names the one a
@@ -60,13 +62,45 @@ export function baseDownloadOptions(locale) {
 }
 
 /**
- * Fills in the options a source leaves out and sorts lists, so equal options compare equal.
+ * Writes times such as `90` or `1:5`, which yt-dlp's arguments leave out, as `1:30` and `1:05`.
+ * Times that can't be read stay as they are.
+ * @param {string} value
+ */
+function normalizeDownloadTime(value) {
+  if (parseDownloadTimestamp(value) !== null || !/^\d+(?::\d+){0,2}$/.test(value)) return value
+  const seconds = value.split(':').reduce((total, part) => total * 60 + Number(part), 0)
+  const hours = Math.floor(seconds / 3600)
+  const parts = [Math.floor(seconds / 60) % 60, seconds % 60]
+  if (hours > 0) parts.unshift(hours)
+  return parts.map((part, index) => index === 0 ? String(part) : String(part).padStart(2, '0')).join(':')
+}
+
+/**
+ * The times of the range to download that can't be used, including an end before the start.
+ * @param {{ mode: string, startTime: string, endTime: string }} options
+ * @returns {{ start: boolean, end: boolean }}
+ */
+export function invalidDownloadTimes({ mode, startTime, endTime }) {
+  // Subtitles always download for the whole video
+  if (mode === 'subtitles') return { start: false, end: false }
+  const start = parseDownloadTimestamp(normalizeDownloadTime(startTime))
+  const end = parseDownloadTimestamp(normalizeDownloadTime(endTime))
+  return {
+    start: startTime !== '' && start === null,
+    end: endTime !== '' && (end === null || end <= (start ?? 0)),
+  }
+}
+
+/**
+ * Fills in the options a source leaves out, writes times the way yt-dlp's arguments
+ * take them, and sorts lists, so equal options compare equal.
  * @param {object} source
  * @param {object} base from {@link baseDownloadOptions}, which also names the options to keep
  */
 export function normalizeDownloadOptions(source, base) {
   return Object.fromEntries(Object.keys(base).map(key => {
     const value = source[key] ?? base[key]
+    if (key === 'startTime' || key === 'endTime') return [key, normalizeDownloadTime(value)]
     return [key, Array.isArray(value) ? [...value].sort() : value]
   }))
 }

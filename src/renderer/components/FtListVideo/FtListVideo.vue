@@ -656,7 +656,7 @@ import { getYoutubeVideoShareUrl } from '../../helpers/share'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { playInBackgroundKey, useIncognitoTab, watchNavigationKey } from '../../tabs/TabContext'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
-import { withTimeoutFallback } from '../../../sharedUtils.js'
+import { runAt, withTimeoutFallback } from '../../../sharedUtils.js'
 
 const DownloadRemovePrompt = defineAsyncComponent(() => import('../DownloadRemovePrompt/DownloadRemovePrompt.vue'))
 const FtCollaboratorsPrompt = defineAsyncComponent(() => import('../FtCollaboratorsPrompt/FtCollaboratorsPrompt.vue'))
@@ -865,9 +865,9 @@ const watchDateText = useWatchDate(() => isWatched.value ? historyEntry.value : 
 
 const premiereTimestamp = computed(() => getUpcomingPremiereTimestamp(props.data))
 const premiereNow = ref(Date.now())
-const MAX_TIMEOUT_DELAY = 2_147_483_647
 const LIVE_REMINDER_TITLE_TIMEOUT_MS = 5000
-let premiereStartTimer = null
+/** @type {(() => void) | null} */
+let cancelPremiereStartTimer = null
 
 const canToggleLiveReminder = computed(() => (
   supportsLiveReminders &&
@@ -885,10 +885,8 @@ const upcoming = computed(() => premiereTimestamp.value != null
 const canMarkAsWatched = computed(() => !isLive.value && !upcoming.value)
 
 function clearPremiereStartTimer() {
-  if (premiereStartTimer != null) {
-    clearTimeout(premiereStartTimer)
-    premiereStartTimer = null
-  }
+  cancelPremiereStartTimer?.()
+  cancelPremiereStartTimer = null
 }
 
 function schedulePremiereStartInvalidation() {
@@ -901,10 +899,7 @@ function schedulePremiereStartInvalidation() {
     return
   }
 
-  premiereStartTimer = setTimeout(() => {
-    premiereStartTimer = null
-    schedulePremiereStartInvalidation()
-  }, Math.min(timestamp - now + 1, MAX_TIMEOUT_DELAY))
+  cancelPremiereStartTimer = runAt(schedulePremiereStartInvalidation, timestamp)
 }
 
 // Like FtListFeedItem, a saved position within the last 2 seconds already counts as the end

@@ -84,6 +84,7 @@ function createRouter () {
 
 function createNavigation (store, presented = false) {
   return {
+    prepareReload () {},
     projectTitle () {},
     requestPresentation: async tabId => {
       if (presented) store.commit('setPresentedTab', tabId)

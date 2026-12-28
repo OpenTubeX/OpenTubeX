@@ -70,6 +70,14 @@ export async function approvePairing({ code }) {
 }
 
 /**
+ * Changes a setting, like sync from another device.
+ * @param {{ name: string, value: unknown }} input the name as in the store's `update` action
+ */
+export async function updateSetting({ name, value }) {
+  await store.dispatch(`update${name}`, value)
+}
+
+/**
  * Creates a profile that keeps its own history and playlists, or one that shares them.
  * @param {{ name: string, separate: boolean }} input
  * @returns {Promise<string>} its ID

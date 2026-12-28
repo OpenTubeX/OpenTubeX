@@ -2631,6 +2631,7 @@ Downloads:
   Time Range and Chapters: Zakres czasu i rozdziały
   Start Time: Czas rozpoczęcia
   End Time: Czas zakończenia
+  Time Range Invalid: 'Użyj czasów takich jak 1:30 lub 1:02:30, z końcem po początku.'
   Split by Chapters: Podziel rozdziały na osobne pliki
   Remove Segments: Usuń segmenty
   Subtitles and Metadata: Napisy i metadane

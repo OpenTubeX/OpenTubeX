@@ -3595,6 +3595,7 @@ Downloads:
   Time Range and Chapters: Tempa intervalo kaj ĉapitroj
   Start Time: Komenca tempo
   End Time: Fina tempo
+  Time Range Invalid: 'Uzu tempojn kiel 1:30 aŭ 1:02:30, kun la fino post la komenco.'
   Split by Chapters: Dividi en apartajn dosierojn laŭ ĉapitroj
   Remove Segments: Forigi segmentojn
   Subtitles and Metadata: Subtekstoj kaj metadatumoj

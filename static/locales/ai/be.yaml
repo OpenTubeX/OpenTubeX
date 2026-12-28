@@ -3584,6 +3584,7 @@ Downloads:
   Time Range and Chapters: Дыяпазон часу і раздзелы
   Start Time: Час пачатку
   End Time: Час заканчэння
+  Time Range Invalid: 'Уводзьце час у выглядзе 1:30 або 1:02:30, канец павінен быць пасля пачатку.'
   Split by Chapters: Раздзяліць кожны раздзел у асобны файл
   Remove Segments: Выдаліць фрагменты
   Subtitles and Metadata: Субцітры і метаданыя

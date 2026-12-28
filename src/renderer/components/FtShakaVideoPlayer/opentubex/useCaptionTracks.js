@@ -8,6 +8,7 @@ import { TranslationDownloadNotConfirmedError } from '../../../helpers/translati
 import { getPreferredCaption } from '../../../../captionLanguages'
 import {
   createLocalCaption,
+  decodeLocalCaption,
   LOCAL_CAPTION_FILE_TYPES,
   normalizeLocalCaptionText,
 } from '../../../helpers/player/localCaptions'
@@ -214,7 +215,7 @@ export function useCaptionTracks({
         return false
       }
 
-      const text = normalizeLocalCaptionText(file.name, await file.text())
+      const text = normalizeLocalCaptionText(file.name, decodeLocalCaption(new Uint8Array(await file.arrayBuffer())))
       const caption = createLocalCaption(file.name, text, captionPlayer.getTextTracks().map(track => track.label))
       // Check the file now, Shaka would only parse it once the track is shown
       const cues = caption && shaka.text.TextEngine.findParser(caption.mimeType)().parseMedia(

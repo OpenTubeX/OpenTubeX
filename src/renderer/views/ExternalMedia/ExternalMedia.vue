@@ -1847,12 +1847,24 @@ function getQueryTimestamp() {
   return Number.isFinite(seconds) && seconds >= 0 ? seconds : null
 }
 
+/**
+ * Where the media played when the tab reloaded, see `prepareReload`. Media within
+ * two seconds of its end restarts.
+ * @param {number | null | undefined} duration
+ * @returns {number | null}
+ */
+function getReloadPosition(duration) {
+  const seconds = parseFloat(route.query.oneTimeTimestamp)
+  return seconds >= 0 && !(Number.isFinite(duration) && seconds >= duration - 2) ? seconds : null
+}
+
 /** Like on the watch page, restoring or reloading the tab later resumes instead of returning to the timestamp. */
 function consumeTimestamp() {
   appliedQueryTimestamp = null
-  if (!('timestamp' in route.query)) return
+  if (!('timestamp' in route.query) && !('oneTimeTimestamp' in route.query)) return
   const query = { ...route.query }
   delete query.timestamp
+  delete query.oneTimeTimestamp
   router.replace({
     path: route.path,
     query,
@@ -2903,7 +2915,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
       // A timestamp link opened since playback failed replaces the position
       startTimestamp = retriedPlayback !== null && (route.query.timestamp ?? null) === retriedPlayback.timestamp
         ? retriedPlayback.position
-        : getQueryTimestamp()
+        : getReloadPosition(result.info.duration) ?? getQueryTimestamp()
       // Separate tracks wait for their metadata before choosing the position.
       startTime.value = getStartPosition(result.source?.separateAudioUrl ? null : result.info.duration)
       lastSavedPosition = startTime.value ?? 0

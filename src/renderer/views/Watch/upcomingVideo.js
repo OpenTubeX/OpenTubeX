@@ -2,8 +2,7 @@ import { liveReminder } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
 import { formatDateTime } from '../../helpers/dateFormat'
 import { getCachedRelativeTimeFormat } from '../../helpers/utils'
-
-const MAX_TIMEOUT_DELAY = 2_147_483_647
+import { runAt } from '../../../sharedUtils.js'
 
 /** Premieres and live streams that have not started yet, and reminders for them. */
 export const upcomingVideoComputed = {
@@ -85,10 +84,8 @@ export const upcomingVideoMethods = {
   },
 
   clearLiveReminderStartTimer() {
-    if (this.liveReminderStartTimer !== null) {
-      clearTimeout(this.liveReminderStartTimer)
-      this.liveReminderStartTimer = null
-    }
+    this.cancelLiveReminderStartTimer?.()
+    this.cancelLiveReminderStartTimer = null
   },
 
   scheduleLiveReminderStartInvalidation() {
@@ -97,13 +94,10 @@ export const upcomingVideoMethods = {
     this.liveReminderNow = now
     if (!(this.premiereDate instanceof Date)) return
 
-    const delay = this.premiereDate.getTime() - now
-    if (delay <= 0) return
+    const startTimestamp = this.premiereDate.getTime()
+    if (startTimestamp <= now) return
 
-    this.liveReminderStartTimer = setTimeout(() => {
-      this.liveReminderStartTimer = null
-      this.scheduleLiveReminderStartInvalidation()
-    }, Math.min(delay + 1, MAX_TIMEOUT_DELAY))
+    this.cancelLiveReminderStartTimer = runAt(() => this.scheduleLiveReminderStartInvalidation(), startTimestamp)
   },
 
   getLiveReminderPayload() {

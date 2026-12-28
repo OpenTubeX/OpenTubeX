@@ -3550,6 +3550,7 @@ Downloads:
   Time Range and Chapters: நேர வரம்பும் அத்தியாயங்களும்
   Start Time: தொடக்க நேரம்
   End Time: முடிவு நேரம்
+  Time Range Invalid: '1:30 அல்லது 1:02:30 போன்ற நேரங்களைப் பயன்படுத்தவும்; முடிவு தொடக்கத்திற்குப் பின் இருக்க வேண்டும்.'
   Split by Chapters: அத்தியாயம் வாரியாகத் தனிக் கோப்புகளாகப் பிரி
   Remove Segments: பகுதிகளை அகற்று
   Subtitles and Metadata: துணைத்தலைப்புகளும் மெட்டாதரவும்

@@ -642,6 +642,13 @@ for (const { label, settings, live, timestamp } of [
     await video.evaluate(element => { element.currentTime = 18 })
     await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
     expect(await savedExternalPosition(page, mediaUrl)).toBe(12)
+    if (live) return
+
+    // Reloading the tab isn't a new visit, so it continues without a saved position.
+    await video.evaluate(element => element.setAttribute('data-before-reload', ''))
+    await page.keyboard.press('Control+r')
+    await expect(page.locator('[data-before-reload]')).toHaveCount(0)
+    expect(await (await waitForPlayback(page)).evaluate(element => element.currentTime)).toBeGreaterThanOrEqual(18)
   })
 }
 

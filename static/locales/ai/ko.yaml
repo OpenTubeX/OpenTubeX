@@ -3926,6 +3926,7 @@ Downloads:
   Time Range and Chapters: 시간 범위 및 챕터
   Start Time: 시작 시간
   End Time: 종료 시간
+  Time Range Invalid: '1:30 또는 1:02:30 형식으로 입력하고, 종료는 시작보다 뒤여야 합니다.'
   Split by Chapters: 챕터별로 별도 파일로 분할
   Remove Segments: 구간 제거
   Subtitles and Metadata: 자막 및 메타데이터

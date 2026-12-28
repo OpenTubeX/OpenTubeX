@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  baseDownloadOptions,
   getDownloadTemplateOptions,
+  invalidDownloadTimes,
+  normalizeDownloadOptions,
   replaceAutomaticDownloadTemplateReferences
 } from '../../src/renderer/helpers/downloadTemplates.js'
 
@@ -39,4 +42,24 @@ test('moves automatic download rules away from renamed or deleted templates', ()
     second: { template: 'video:720', includeVideos: true }
   })
   assert.equal(replaceAutomaticDownloadTemplateReferences(rules, 'template:Missing', 'video:best'), rules)
+})
+
+test('downloads the typed time range, or names the times it cannot use', () => {
+  const base = baseDownloadOptions('en-US')
+  const range = (startTime, endTime) => {
+    const options = normalizeDownloadOptions({ startTime, endTime }, base)
+    return [options.startTime, options.endTime]
+  }
+  assert.deepEqual(range('90', '1:2:3'), ['1:30', '1:02:03'])
+  assert.deepEqual(range('1:5', '3600'), ['1:05', '1:00:00'])
+  assert.deepEqual(range('', '00:01:00'), ['', '00:01:00'])
+
+  const invalid = (startTime, endTime, mode = 'video') => invalidDownloadTimes({ mode, startTime, endTime })
+  assert.deepEqual(invalid('', ''), { start: false, end: false })
+  assert.deepEqual(invalid('90', '2:0'), { start: false, end: false })
+  assert.deepEqual(invalid('1:', '1:2:3:4'), { start: true, end: true })
+  assert.deepEqual(invalid('2:00', '90'), { start: false, end: true })
+  assert.deepEqual(invalid('', '0'), { start: false, end: true })
+  // Subtitles download for the whole video
+  assert.deepEqual(invalid('1:', '', 'subtitles'), { start: false, end: false })
 })

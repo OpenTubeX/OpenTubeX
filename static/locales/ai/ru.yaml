@@ -3439,6 +3439,7 @@ Downloads:
   Time Range and Chapters: Диапазон времени и главы
   Start Time: Начало
   End Time: Конец
+  Time Range Invalid: 'Указывайте время в виде 1:30 или 1:02:30, конец должен быть после начала.'
   Split by Chapters: Разделить главы на отдельные файлы
   Remove Segments: Удалить сегменты
   Subtitles and Metadata: Субтитры и метаданные

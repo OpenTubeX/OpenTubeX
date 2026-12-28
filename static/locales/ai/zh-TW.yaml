@@ -3477,6 +3477,7 @@ Downloads:
   Time Range and Chapters: 時間範圍與章節
   Start Time: 開始時間
   End Time: 結束時間
+  Time Range Invalid: '請使用 1:30 或 1:02:30 這樣的時間，且結束時間須晚於開始時間。'
   Split by Chapters: 依章節分割成個別檔案
   Remove Segments: 移除片段
   Subtitles and Metadata: 字幕與中繼資料

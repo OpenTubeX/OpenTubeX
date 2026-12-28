@@ -95,14 +95,14 @@ function itemLink(item, base) {
 }
 
 /**
- * Podcast episodes link their audio as an enclosure.
+ * Podcast episodes link their audio or video as an enclosure.
  * @param {Element} item
  */
 function isPodcastEpisode(item) {
   return [
     ...childElements(item, ['enclosure']),
     ...childElements(item, ['link']).filter(link => link.getAttribute('rel') === 'enclosure')
-  ].some(element => element.getAttribute('type')?.startsWith('audio/'))
+  ].some(element => /^(?:audio|video)\//.test(element.getAttribute('type') ?? ''))
 }
 
 /**
@@ -272,11 +272,12 @@ export function decodeRssFeed(bytes, contentType) {
       : bytes[0] === 0xFF && bytes[1] === 0xFE ? 'utf-16le' : null
   const charset = contentType?.match(/;\s*charset\s*=\s*"?([^";\s]+)/i)?.[1]
   // The declaration is ASCII in every encoding that it can name, and ends at
-  // its first `>`.
-  const declarationEnd = bytes[0] === 0x3C ? bytes.indexOf(0x3E) : -1
+  // its first `>`. Some servers send whitespace before it.
+  const declarationStart = bytes.findIndex(byte => ![0x20, 0x09, 0x0A, 0x0D].includes(byte))
+  const declarationEnd = bytes[declarationStart] === 0x3C ? bytes.indexOf(0x3E, declarationStart) : -1
   const declared = declarationEnd === -1
     ? undefined
-    : new TextDecoder('latin1').decode(bytes.subarray(0, declarationEnd + 1))
+    : new TextDecoder('latin1').decode(bytes.subarray(declarationStart, declarationEnd + 1))
       .match(/^<\?xml\s[^>]*?\bencoding\s*=\s*["']([A-Za-z][\w.-]*)["']/)?.[1]
   for (const label of [bom, charset, declared]) {
     if (!label) continue
@@ -356,6 +357,8 @@ function repairEntities(source) {
  * @returns {{ title: string, items: RssFeedItem[], image: string | null, isRssHub: boolean }}
  */
 export function parseRssFeed(source, feedUrl, baseUrl = feedUrl) {
+  // XML allows nothing before its declaration, but some servers send whitespace there.
+  source = source.trimStart()
   let document = parseXml(source)
   // Hand-written feeds often use HTML entities such as `&nbsp;` or a bare `&`.
   if (document === null) document = parseXml(repairEntities(source))

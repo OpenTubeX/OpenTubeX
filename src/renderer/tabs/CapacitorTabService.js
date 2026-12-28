@@ -382,15 +382,7 @@ export class CapacitorTabService {
     const tab = this.store.getters.getTabById(tabId)
     if (!tab) return false
 
-    if (tab.route.path.startsWith('/watch/')) {
-      const timestamp = this.store.getters.getWatchTimestamp(tabId)
-      if (typeof timestamp === 'number' && timestamp > 0) {
-        this.navigation.prepareReload(tabId, {
-          path: tab.route.path,
-          query: { ...tab.route.query, oneTimeTimestamp: Math.floor(timestamp) }
-        })
-      }
-    }
+    this.navigation.prepareReload(tabId)
 
     const previous = this.currentSession()
     const session = reloadCapacitorTab(previous, tabId)

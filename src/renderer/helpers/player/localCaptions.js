@@ -11,6 +11,21 @@ const MIME_TYPES_BY_EXTENSION = Object.freeze({
 })
 
 /**
+ * Many subtitle files are older than UTF-8. Without a byte order mark, text that
+ * isn't valid UTF-8 is most likely in the encoding of Western versions of Windows.
+ * @param {Uint8Array} bytes
+ */
+export function decodeLocalCaption(bytes) {
+  if (bytes[0] === 0xFF && bytes[1] === 0xFE) return new TextDecoder('utf-16le').decode(bytes)
+  if (bytes[0] === 0xFE && bytes[1] === 0xFF) return new TextDecoder('utf-16be').decode(bytes)
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes)
+  }
+}
+
+/**
  * Shaka's SRT parser only reads comma milliseconds and splits cues on empty lines,
  * other players also accept dot milliseconds and blank lines with spaces.
  * @param {string} fileName
