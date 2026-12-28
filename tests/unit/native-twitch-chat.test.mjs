@@ -1,0 +1,212 @@
+import assert from 'node:assert/strict'
+import test, { afterEach } from 'node:test'
+import { connectNativeCore, until } from '../helpers/native-core.mjs'
+
+const STREAM = 'https://www.twitch.tv/examplestreamer'
+
+const { Capacitor } = globalThis
+const { nativePromise } = Capacitor
+Capacitor.PluginHeaders.push({
+  name: 'YtDlp',
+  methods: ['extract', 'cache', 'registerStreamRequests', 'info', 'configure', 'list'].map(name => ({ name, rtype: 'promise' })),
+})
+Capacitor.PluginHeaders.push({ name: 'AndroidHttp', methods: ['request', 'abort'].map(name => ({ name, rtype: 'promise' })) })
+Capacitor.nativePromise = async (plugin, method, options) => {
+  if (plugin === 'AndroidHttp') {
+    const stream = { title: 'A new title', createdAt: '2026-01-01T00:00:00Z', viewersCount: 1234, game: { displayName: 'Example game', slug: 'example-game' } }
+    return method === 'request' && options.data?.includes('user(login: $login) { id stream')
+      ? { status: 200, headers: { 'content-type': 'application/json' }, url: options.url, data: JSON.stringify({ data: { user: { id: '1', stream } } }) }
+      : { status: 404, headers: {}, url: options.url, data: '{}' }
+  }
+  if (plugin !== 'YtDlp') return nativePromise(plugin, method, options)
+  if (method === 'info') return { ytDlp: { version: '2026.12.12' } }
+  if (method !== 'extract') return {}
+  return {
+    stdout: JSON.stringify({
+      title: 'examplestreamer (live)',
+      description: 'An example stream',
+      uploader: 'ExampleStreamer',
+      webpage_url: STREAM,
+      is_live: true,
+      live_status: 'is_live',
+      formats: [{ format_id: '720', url: 'https://video.example/live.m3u8', ext: 'mp4', protocol: 'm3u8_native', vcodec: 'avc1.64001f', acodec: 'mp4a.40.2', height: 720 }],
+    }),
+    stderr: '',
+    incomplete: false,
+  }
+}
+globalThis.fetch = async url => String(url).startsWith('https://video.example/')
+  ? new Response('#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXTINF:2,live\nhttps://video.example/1.ts\n', { headers: { 'content-type': 'application/x-mpegurl' } })
+  : Response.json({}, { status: 404 })
+
+/** Twitch's side of the connection. */
+let socket = null
+class ChatSocket extends EventTarget {
+  static OPEN = 1
+  readyState = 1
+  sent = []
+
+  constructor() {
+    super()
+    socket = this
+    setImmediate(() => this.dispatchEvent(new Event('open')))
+  }
+
+  send(line) { this.sent.push(line.trim()) }
+  close() { this.readyState = 3 }
+  /** @param {string[]} lines */
+  receive(...lines) { this.dispatchEvent(Object.assign(new Event('message'), { data: `${lines.join('\r\n')}\r\n` })) }
+}
+globalThis.WebSocket = ChatSocket
+
+const { default: store } = await import('../../src/renderer/store/index.js')
+const { watchApi } = await import('../../src/nativeCore/api/watch.js')
+const { mediaApi, mediaSlices } = await import('../../src/nativeCore/api/media.js')
+const { defineSlices } = await import('../../src/nativeCore/slices.js')
+const { openSessions } = await import('../../src/nativeCore/watch/sessions.js')
+defineSlices(mediaSlices)
+store.commit('setEnableDownloads', false)
+const core = await connectNativeCore(watchApi, mediaApi)
+
+const said = (id, login, text, tags = '') =>
+  `@badges=;color=#FF0000;display-name=${login};emotes=;id=${id};room-id=1;tmi-sent-ts=${Date.now()};user-id=5${tags} :${login}!${login}@${login}.tmi.twitch.tv PRIVMSG #examplestreamer :${text}`
+
+/** @param {(sessionId: string) => Promise<void>} [show] opens the chat on a phone */
+async function openChat(show = sessionId => core.call('watch.openPanel', { sessionId, panel: 'chat' })) {
+  const { sessionId } = await core.call('watch.open', { tabId: 'tab', route: `/external-media?${new URLSearchParams({ url: STREAM })}` })
+  const page = () => mediaSlices['media.page']({ sessionId })
+  await until(() => page()?.chat && !page().loading)
+  const metric = icon => page().metrics.find(candidate => candidate.icon === icon)
+  await until(() => metric('users'))
+  assert.equal(metric('icons').text, 'Example game')
+  assert.equal(page().title, 'A new title', 'Twitch knows the current title')
+  assert.equal(socket, null, 'the chat of a phone waits until it opens')
+  await show(sessionId)
+  await until(() => socket?.sent.some(line => line.startsWith('JOIN')))
+  const { messages } = await core.call('twitchChat.open', { sessionId, reader: 'page' })
+  // The app applies the changes to the list that it has.
+  const list = [...messages]
+  let revision = 0
+  const sync = () => {
+    for (const { event, data } of core.events) {
+      if (event !== 'twitchChat.changes' || data.revision <= revision) continue
+      assert.equal(data.revision, revision + 1)
+      revision = data.revision
+      list.splice(0, data.drop)
+      for (const message of data.update) list[list.findIndex(({ id }) => id === message.id)] = message
+      list.push(...data.add)
+      if (data.order) list.splice(0, list.length, ...data.order.map(id => list.find(message => message.id === id)))
+    }
+    return list
+  }
+  return { sessionId, sync, state: () => mediaSlices['twitchChat.state']({ sessionId }) }
+}
+
+afterEach(async () => {
+  for (const { id } of openSessions()) await core.call('watch.close', { sessionId: id })
+  core.events.length = 0
+  socket = null
+})
+
+test('reads a chat, with replies, events and what moderators remove', async () => {
+  const chat = await openChat()
+  assert.ok(socket.sent.some(line => /^NICK justinfan\d{5}$/.test(line)), 'signed out, it reads anonymously')
+  assert.equal(chat.state().status.icon, 'comment')
+
+  socket.receive(
+    said('m1', 'first_viewer', 'Hello @examplestreamer, see https://example.com'),
+    said('m2', 'second_viewer', '@first_viewer hi', ';reply-parent-msg-id=m1;reply-parent-user-login=first_viewer;reply-parent-display-name=first_viewer;reply-parent-msg-body=Hello;reply-thread-parent-msg-id=m1'),
+    `@badges=;color=;display-name=third_viewer;emotes=;id=n1;login=third_viewer;msg-id=raid;msg-param-viewerCount=12;msg-param-displayName=third_viewer;msg-param-login=third_viewer;room-id=1;system-msg=raid;tmi-sent-ts=${Date.now()} :tmi.twitch.tv USERNOTICE #examplestreamer`,
+  )
+  await until(() => chat.sync().length === 3)
+  const [first, second, raid] = chat.sync()
+  assert.deepEqual(first.parts.map(part => part.type), ['text', 'mention', 'text', 'link'])
+  assert.equal(second.reply.name, 'first_viewer')
+  assert.deepEqual(second.parts, [{ type: 'text', text: 'hi' }], 'a reply leaves out the mention that starts it')
+  assert.equal(raid.notice.user.login, 'third_viewer')
+  assert.equal(raid.accent, 'primary')
+
+  socket.receive('@login=first_viewer;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #examplestreamer :Hello')
+  await until(() => chat.sync()[0].isDeleted)
+  assert.equal(chat.sync()[1].reply.isDeleted, true)
+
+  await core.call('twitchChat.openThread', { sessionId: chat.sessionId, id: 'm2' })
+  assert.deepEqual(chat.state().thread.messages.map(message => message.id), ['m1', 'm2'])
+
+  await core.call('twitchChat.openUser', { sessionId: chat.sessionId, login: 'second_viewer' })
+  const user = await until(() => mediaSlices['twitchChat.user']({ sessionId: chat.sessionId }))
+  assert.deepEqual(user.messages.map(message => message.id), ['m2'])
+
+  socket.receive('@room-id=1 :tmi.twitch.tv CLEARCHAT #examplestreamer')
+  await until(() => chat.sync().length === 0)
+})
+
+test('starts with the panel beside the fullscreen video', async () => {
+  const chat = await openChat(sessionId => core.call('watch.dockPanel', { sessionId, panel: 'chat', open: true }))
+  assert.equal(chat.state().status.icon, 'comment')
+})
+
+test('goes on for the page when the panel beside the fullscreen video closes', async () => {
+  const chat = await openChat()
+  const { sessionId } = chat
+  await core.call('twitchChat.open', { sessionId, reader: 'fullscreen' })
+  socket.receive(said('m1', 'viewer', 'for both'))
+  await until(() => chat.sync().length === 1)
+  await core.call('twitchChat.close', { sessionId, reader: 'fullscreen' })
+  socket.receive(said('m2', 'viewer', 'for the page'))
+  await until(() => chat.sync().length === 2)
+})
+
+test('keeps the end of a busy chat, and more of it while the user reads back', async () => {
+  const chat = await openChat()
+  const send = (from, count) => socket.receive(...Array.from({ length: count }, (_, index) => said(`b${from + index}`, 'viewer', `message ${from + index}`)))
+  send(0, 200)
+  await until(() => chat.sync().length === 150)
+  assert.equal(chat.sync()[0].id, 'b50')
+  await core.call('twitchChat.follow', { sessionId: chat.sessionId, following: false })
+  send(200, 100)
+  await until(() => chat.sync().at(-1).id === 'b299')
+  assert.equal(chat.sync()[0].id, 'b50')
+  await core.call('twitchChat.follow', { sessionId: chat.sessionId, following: true })
+  await until(() => chat.sync().length === 150)
+  assert.equal(chat.sync().at(-1).id, 'b299')
+})
+
+test('writes, answers and completes names as the signed-in account', async () => {
+  store.commit('setTwitchAccount', { accessToken: 'exampletokenexampletoken123456', id: '9', login: 'example_account', name: 'Example_Account', signInId: 'sign-in' })
+  try {
+    const chat = await openChat()
+    const { sessionId } = chat
+    const composer = () => mediaSlices['twitchChat.composer']({ sessionId })
+    assert.ok(socket.sent.includes('NICK example_account'))
+    assert.equal(chat.state().account.joined, false)
+    socket.receive('@badges=;color=#00FF00;display-name=Example_Account :tmi.twitch.tv USERSTATE #examplestreamer', said('m1', 'first_viewer', 'Hello'))
+    await until(() => chat.state().account.joined && chat.sync().some(({ id }) => id === 'm1'))
+
+    await core.call('twitchChat.type', { sessionId, text: 'Hi @fir', caret: 7 })
+    assert.equal(composer().suggestions[0].name, 'first_viewer')
+    await core.call('twitchChat.suggest', { sessionId, key: 'first_viewer' })
+    assert.equal(composer().text, 'Hi @first_viewer ')
+    const { revision } = composer()
+
+    await core.call('twitchChat.reply', { sessionId, id: 'm1' })
+    assert.equal(chat.state().reply.id, 'm1')
+    await core.call('twitchChat.send', { sessionId })
+    assert.ok(socket.sent.some(line => line.startsWith('@reply-parent-msg-id=m1 PRIVMSG #examplestreamer :@first_viewer Hi @first_viewer')))
+    assert.equal(composer().text, '')
+    assert.ok(composer().revision > revision, 'the app has to empty its message box')
+    assert.equal(chat.state().reply, null)
+    assert.ok(!chat.sync().some(({ login }) => login === 'example_account'), 'it shows once Twitch confirms it')
+
+    socket.receive('@badges=;color=#00FF00;display-name=Example_Account;id=own1 :tmi.twitch.tv USERSTATE #examplestreamer')
+    await until(() => chat.sync().some(({ id }) => id === 'own1'))
+
+    // What was sent before comes back with the arrow keys of a keyboard.
+    await core.call('twitchChat.recall', { sessionId, step: 1 })
+    assert.equal(composer().text, 'Hi @first_viewer')
+    await core.call('twitchChat.insertEmote', { sessionId, name: 'ExampleEmote' })
+    assert.equal(composer().text, 'Hi @first_viewer ExampleEmote ')
+  } finally {
+    store.commit('setTwitchAccount', null)
+  }
+})
