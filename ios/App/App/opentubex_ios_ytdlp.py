@@ -1,5 +1,6 @@
 """In-process yt-dlp entry point for the iOS Capacitor bridge."""
 
+import contextlib
 import json
 import os
 from pathlib import Path
@@ -266,8 +267,18 @@ def _download(request):
     folder.mkdir(parents=True, exist_ok=True)
     progress_file = Path(request['progressFile'])
     control_file = Path(request['controlFile'])
-    saved_files = set()
     payload = request.get('payload', {})
+    # A playlist can take several runs, and a finished video can become unavailable before the next one.
+    # Other arguments, such as for another format, start over.
+    saved_files = set()
+    saved_files_list = folder / 'saved-files.json' if payload.get('isPlaylist') is True else None
+    if saved_files_list is not None:
+        try:
+            saved = json.loads(saved_files_list.read_text(encoding='utf-8'))
+            if saved['args'] == request['args']:
+                saved_files.update(folder / name for name in saved['files'])
+        except (OSError, ValueError):
+            pass
     video_ids = payload.get('videoIds') if isinstance(payload.get('videoIds'), list) else []
     # Parts update their state and write the combined progress under this lock.
     progress_lock = threading.RLock()
@@ -290,7 +301,17 @@ def _download(request):
         paths.extend(download.get('filepath') for download in info.get('requested_downloads') or [])
         paths.extend(target or source for source, target in info.get('__files_to_move', {}).items())
         paths.extend(chapter.get('filepath') for chapter in info.get('chapters') or [])
-        saved_files.update(Path(path) for path in paths if path)
+        with progress_lock:
+            saved_files.update(Path(path) for path in paths if path)
+            if saved_files_list is not None:
+                unfinished = saved_files_list.with_suffix('.tmp')
+                # Without the list, only another run would miss the files
+                with contextlib.suppress(OSError):
+                    unfinished.write_text(json.dumps({
+                        'args': request['args'],
+                        'files': [os.path.relpath(path, folder) for path in sorted(saved_files)],
+                    }), encoding='utf-8')
+                    unfinished.replace(saved_files_list)
 
     def position(part):
         current = part['current']
@@ -559,8 +580,7 @@ def _download(request):
             set_control_file('')
             with progress_lock:
                 part['done'] = True
-                if len(parts) > 1:
-                    write_progress()
+                write_progress()
 
     try:
         result = _run_parts(parts, run_part, control_file, logger)

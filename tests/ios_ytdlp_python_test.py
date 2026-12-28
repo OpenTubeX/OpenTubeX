@@ -136,6 +136,21 @@ class PartYoutubeDL(FakeYoutubeDL):
         return 0
 
 
+class RetriedYoutubeDL(FakeYoutubeDL):
+    """Downloads the available videos of a playlist and fails for the others."""
+    available = ()
+
+    def download(self, _urls):
+        folder = Path(self.options['paths']['home'])
+        for name in RetriedYoutubeDL.available:
+            folder.joinpath(name).write_bytes(b'media')
+            self.options['postprocessor_hooks'][0]({
+                'status': 'finished', 'postprocessor': 'MoveFiles', 'info_dict': {'filepath': str(folder / name)},
+            })
+        self.options['logger'].error('ERROR: Video unavailable')
+        return 1
+
+
 class ActivityYoutubeDL(FakeYoutubeDL):
     """Prints and reports like yt-dlp while it extracts, downloads and merges a video."""
     snapshots = []
@@ -196,6 +211,23 @@ class IOSYtDlpPythonTest(unittest.TestCase):
                 progress = json.loads((stage / 'progress.json').read_text())
                 self.assertEqual(progress['activeParts'], 0)
                 self.assertFalse(progress['usesNetwork'])
+
+    @patch.object(bridge.yt_dlp, 'YoutubeDL', RetriedYoutubeDL)
+    def test_continued_playlist_keeps_videos_that_became_unavailable(self):
+        url = 'https://www.youtube.com/playlist?list=PL1234567890'
+        with tempfile.TemporaryDirectory() as temp:
+            stage = Path(temp) / 'stage'
+
+            def download(available, args):
+                RetriedYoutubeDL.available = available
+                return bridge._download({
+                    'payload': {'mode': 'video', 'isPlaylist': True, 'playlistId': 'PL1234567890'}, 'args': [*args, url],
+                    'staging': str(stage), 'progressFile': str(stage / 'progress.json'), 'controlFile': str(stage / 'control'),
+                })['files']
+
+            self.assertEqual(download(['A.mp4'], []), ['A.mp4'])
+            self.assertEqual(download(['B.mp4'], []), ['A.mp4', 'B.mp4'])
+            self.assertEqual(download(['C.m4a'], ['--extract-audio']), ['C.m4a'])
 
     @patch.object(bridge.yt_dlp, 'YoutubeDL', SelectingYoutubeDL)
     def test_default_downloads_select_ios_playable_tracks(self):

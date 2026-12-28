@@ -922,10 +922,10 @@ final class YtDlpDownloads {
 
     private synchronized void finishPart(long id, int part) {
         List<JSONObject> parts = partProgress.get(id);
-        if (parts == null || parts.size() == 1) return;
+        if (parts == null) return;
         try {
             parts.get(part).put("done", true);
-            if (!isExecuting(id)) return;
+            if (parts.size() == 1 || !isExecuting(id)) return;
             JSONObject record = records.get(id);
             showProgress(record, parts, record.getJSONObject("retryPayload").optJSONArray("videoIds"));
             publish(record);
