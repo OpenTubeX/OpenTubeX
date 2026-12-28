@@ -1252,9 +1252,12 @@ function activateExistingContinueWatchingTab(event, video) {
   }
 
   const external = isExternalMediaHistoryId(video.videoId)
+  const { playlistId } = continueWatchingRoute(video).query
   const videoTab = store.getters.getTabs.find(tab => tab.isActivatable && (external
     ? tab.route.path === '/external-media' && getExternalMediaHistoryId(tab.route.query?.url) === video.videoId
-    : tab.route.path === `/watch/${video.videoId}`))
+    : tab.route.path === `/watch/${video.videoId}`) &&
+    // A tab that plays the video on its own can't continue in its playlist
+    (!playlistId || tab.route.query?.playlistId === playlistId))
   if (videoTab == null) { return }
 
   event.preventDefault()
