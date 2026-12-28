@@ -104,9 +104,10 @@ export function logShakaError(error, context, videoId, details) {
  * @param {string} videoId
  * @param {SponsorBlockCategory[]} categories
  * @param {import('../sponsorblock').SponsorBlockActionType[]} actionTypes
+ * @param {AbortSignal} signal
  */
-export async function getSponsorBlockSegments(videoId, categories, actionTypes) {
-  const segments = await sponsorBlockSkipSegments(videoId, categories, actionTypes)
+export async function getSponsorBlockSegments(videoId, categories, actionTypes, signal) {
+  const segments = await sponsorBlockSkipSegments(videoId, categories, actionTypes, signal)
 
   if (segments.length === 0) {
     return {

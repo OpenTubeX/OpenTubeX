@@ -466,7 +466,7 @@ for (const state of ['cached', 'in flight']) {
         requests++
         return response
       },
-    }, { shallow: true })
+    }, { shallow: true, modules: { './api/sharedRequest': await loadModule('src/renderer/helpers/api/sharedRequest.js') } })
     // The video list starts this lookup for the original-language preference.
     const listTitle = getOembedTitle('testVideo01')
     const finish = () => respond({ ok: true, status: 200, json: async () => ({ title: 'Original title' }) })

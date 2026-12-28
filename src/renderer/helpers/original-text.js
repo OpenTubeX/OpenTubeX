@@ -104,10 +104,11 @@ export function createShownTitleLookup() {
  * The title to show for a video when untranslated text is preferred.
  * @param {string} videoId
  * @param {string | null | undefined} translatedTitle the title YouTube returned in the content language
+ * @param {AbortSignal} [signal]
  * @returns {Promise<string | null>} null when the original title is unavailable
  */
-export async function getPreferredVideoTitle(videoId, translatedTitle) {
-  const original = await getOembedTitle(videoId)
+export async function getPreferredVideoTitle(videoId, translatedTitle, signal) {
+  const original = await getOembedTitle(videoId, signal)
   if (!original) return null
 
   return await showsOriginalText(original, translatedTitle) ? original : (translatedTitle ?? original)

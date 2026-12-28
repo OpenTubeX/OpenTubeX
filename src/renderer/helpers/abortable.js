@@ -14,3 +14,16 @@ export function waitUnlessAborted(promise, signal) {
     if (!signal.aborted) throw error
   })
 }
+
+/**
+ * A signal for the requests of a watcher, which aborts once the watcher runs
+ * again or its component unmounts. A request to an unreachable server waits for
+ * it to answer, and would keep the component in memory all that time.
+ * @param {(cleanup: () => void) => void} onCleanup
+ * @returns {AbortSignal}
+ */
+export function createCleanupSignal(onCleanup) {
+  const controller = new AbortController()
+  onCleanup(() => controller.abort())
+  return controller.signal
+}

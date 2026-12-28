@@ -9,10 +9,11 @@ export const RYD_INSTANCES = ['https://ryd-proxy.kavin.rocks', 'https://returnyo
  * (or a compatible proxy) configured in the user settings.
  *
  * @param {string} videoId
+ * @param {AbortSignal} signal
  * @returns {Promise<number>} The dislike count reported by the API, or `NaN`
  *   if the response did not contain a valid number.
  */
-export async function getVideoDislikes(videoId) {
+export async function getVideoDislikes(videoId, signal) {
   const url = store.getters.getReturnYouTubeDislikesUrl
 
   let requestUrl
@@ -26,8 +27,8 @@ export async function getVideoDislikes(videoId) {
   // Some instances, including the default proxy, send no CORS headers,
   // so the mobile WebView has to use the native HTTP client.
   const response = await (process.env.IS_CAPACITOR
-    ? capacitorHttpFetch(requestUrl, { allowHttp: true })
-    : fetch(requestUrl))
+    ? capacitorHttpFetch(requestUrl, { allowHttp: true, signal })
+    : fetch(requestUrl, { signal }))
     .then(res => res.json())
 
   return response.dislikes

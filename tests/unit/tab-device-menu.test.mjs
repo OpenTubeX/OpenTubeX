@@ -109,6 +109,7 @@ for (const sameVideo of [false, true]) {
       tabId: 'first',
       videoId: 'jNQXAC9IVRw',
       videoLoadGeneration: 0,
+      videoExtrasController: new AbortController(),
       tabRoute: { params: { id: nextId } },
       saveShortsPlaybackPosition() {},
       startPlaybackStartGate() {},

@@ -1,4 +1,4 @@
-import { computed, nextTick, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
 
 import store from '../../../store/index'
 import { resolveColorValue } from '../../../helpers/colors'
@@ -60,7 +60,7 @@ export const SPONSORBLOCK_PLAYBACK_ACTION_TYPES = Object.freeze(['skip', 'mute',
  *   container: import('vue').Ref<HTMLElement | null>,
  *   emit: (event: string, ...args: unknown[]) => void,
  *   getPlayer: () => import('shaka-player').Player | null,
- *   getRequestGeneration: () => number,
+ *   getRequestSignal: () => AbortSignal,
  *   getSegments: () => Array<{ uuid: string, category: SponsorBlockCategory, actionType?: 'skip' | 'mute' | 'full' | 'poi', startTime: number, endTime: number }>,
  *   getUi: () => import('shaka-player').ui.Overlay | null,
  *   hardwareKeyboardAttached: import('vue').Ref<boolean>,
@@ -89,7 +89,7 @@ export function useSponsorBlockPlayback({
   container,
   emit,
   getPlayer,
-  getRequestGeneration,
+  getRequestSignal,
   getSegments,
   getUi,
   hardwareKeyboardAttached,
@@ -255,21 +255,22 @@ export function useSponsorBlockPlayback({
   }
 
   async function refetchSponsorBlockSegmentsWhenNotFound() {
-    const generation = getRequestGeneration()
+    const signal = getRequestSignal()
     let segments, averageDuration
 
     try {
       ({ segments, averageDuration } = await getSponsorBlockSegments(
         props.videoId,
         SPONSORBLOCK_INFO_CATEGORIES,
-        SPONSORBLOCK_INFO_ACTION_TYPES
+        SPONSORBLOCK_INFO_ACTION_TYPES,
+        signal
       ))
     } catch (e) {
-      console.error(e)
+      if (!signal.aborted) console.error(e)
       return
     }
 
-    if (!getUi() || !getPlayer() || generation !== getRequestGeneration()) {
+    if (!getUi() || !getPlayer() || signal.aborted) {
       return
     }
 
@@ -323,6 +324,9 @@ export function useSponsorBlockPlayback({
     await Promise.all(refreshTasks)
   }
 
+  const contributionStatsRequests = new AbortController()
+  onBeforeUnmount(() => contributionStatsRequests.abort())
+
   async function refreshSponsorBlockContributionStats() {
     if (!sponsorBlockEnableSubmission.value || sponsorBlockContributionStatsLoading.value) {
       return
@@ -333,7 +337,7 @@ export function useSponsorBlockPlayback({
     emitSponsorBlockInfoState()
 
     try {
-      sponsorBlockContributionStats.value = await getSponsorBlockContributionStats()
+      sponsorBlockContributionStats.value = await getSponsorBlockContributionStats(contributionStatsRequests.signal)
     } catch {
       sponsorBlockContributionStatsError.value = true
     } finally {

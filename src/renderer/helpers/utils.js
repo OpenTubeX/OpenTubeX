@@ -1,3 +1,4 @@
+import { createSharedRequest } from './api/sharedRequest'
 import { calculatePublishedDate, extractNumberFromString, escapeHTML, CHANNEL_HANDLE_REGEX } from './feed-metadata'
 import i18n from '../i18n/index'
 import router from '../router/index'
@@ -1318,7 +1319,7 @@ export function throttle(func, wait) {
 const OEMBED_CACHE_LIMIT = 500
 /** @type {Map<string, { title: string, author: string | null, fetchedAt: number }>} */
 const oembedCache = new Map()
-/** @type {Map<string, Promise<{ title: string, author: string | null, fetchedAt: number } | null>>} */
+/** @type {Map<string, (signal?: AbortSignal) => Promise<{ title: string, author: string | null, fetchedAt: number } | null>>} */
 const oembedRequests = new Map()
 // Videos that can't be embedded and missing ones answer the same way every
 // time, so they are asked once per session, up to the same limit. YouTube also
@@ -1360,10 +1361,10 @@ export function getCachedOembedTitle(videoId) {
 /**
  * The untranslated title and channel name of a video, which YouTube's oEmbed endpoint keeps.
  * @param {string} videoId
- * @param {{ refresh?: boolean }} [options] refresh: look them up again instead of using the cached ones
+ * @param {{ refresh?: boolean, signal?: AbortSignal }} [options] refresh: look them up again instead of using the cached ones
  * @returns {Promise<{ title: string, author: string | null, fetchedAt: number } | null>}
  */
-export async function getOembedInfo(videoId, { refresh = false } = {}) {
+export async function getOembedInfo(videoId, { refresh = false, signal } = {}) {
   const cachedInfo = getCachedOembedInfo(videoId)
   if (cachedInfo !== null && !refresh) {
     return cachedInfo
@@ -1377,18 +1378,23 @@ export async function getOembedInfo(videoId, { refresh = false } = {}) {
     oembedUnavailableUntil.delete(videoId)
   }
 
-  if (oembedRequests.has(videoId)) {
-    return oembedRequests.get(videoId)
-  }
+  // The request never fails, so waiting only does when the signal aborts
+  const pendingRequest = oembedRequests.get(videoId)
+  if (pendingRequest) return pendingRequest(signal).catch(() => null)
 
-  const request = (async () => {
+  const forget = () => {
+    if (oembedRequests.get(videoId) === request) oembedRequests.delete(videoId)
+  }
+  const url = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}`
+  const request = createSharedRequest(url, async requestSignal => {
     // A title can be renamed while the request is in flight, so the lookup
     // counts from when it started.
     const fetchedAt = Date.now()
     try {
-      const response = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}`, {
+      const response = await fetch(url, {
         // Without cookies, YouTube cannot link the lookups to the user.
-        credentials: 'omit'
+        credentials: 'omit',
+        signal: requestSignal
       })
       // 400, 401 and 404, as fetchOriginalTitle in the main process knows too
       if (response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429) {
@@ -1412,22 +1418,23 @@ export async function getOembedInfo(videoId, { refresh = false } = {}) {
         return info
       }
     } catch (error) {
-      console.error(`Failed to fetch oEmbed info for ${videoId}: ${error}`)
+      if (!requestSignal.aborted) console.error(`Failed to fetch oEmbed info for ${videoId}: ${error}`)
     } finally {
-      oembedRequests.delete(videoId)
+      forget()
     }
 
     return null
-  })()
+  }, forget)
 
   oembedRequests.set(videoId, request)
-  return request
+  return request(signal).catch(() => null)
 }
 
 /**
  * @param {string} videoId
+ * @param {AbortSignal} [signal]
  * @returns {Promise<string | null>}
  */
-export async function getOembedTitle(videoId) {
-  return (await getOembedInfo(videoId))?.title ?? null
+export async function getOembedTitle(videoId, signal) {
+  return (await getOembedInfo(videoId, { signal }))?.title ?? null
 }

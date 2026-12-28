@@ -1,6 +1,7 @@
 import { computed, ref, watch } from 'vue'
 
 import store from '../../../store/index'
+import { createCleanupSignal } from '../../../helpers/abortable'
 import { getCachedPreferredVideoTitle, getPreferredVideoTitle } from '../../../helpers/original-text'
 import { SPONSORBLOCK_TERMINAL_OUTRO_TOLERANCE_SECONDS } from './useSponsorBlockPlayback'
 
@@ -70,10 +71,9 @@ export function useUpNextPrompt({ currentTime, getDuration, getSegments, hidden,
         preferredTitle.value = cachedTitle
         return
       }
-      let active = true
-      onCleanup(() => { active = false })
-      getPreferredVideoTitle(video.videoId, video.title).then((title) => {
-        if (active && title) preferredTitle.value = title
+      const signal = createCleanupSignal(onCleanup)
+      getPreferredVideoTitle(video.videoId, video.title, signal).then((title) => {
+        if (!signal.aborted && title) preferredTitle.value = title
       })
     }
   )

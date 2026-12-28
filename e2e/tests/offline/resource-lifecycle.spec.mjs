@@ -329,3 +329,68 @@ test('keeps many unloaded tabs lightweight after repeated player reloads', { tag
     body: JSON.stringify([baseline, unloaded, ...reloadSamples, reloaded], null, 2), contentType: 'application/json'
   })
 })
+
+test.describe('while optional services are unreachable', { tag: '@performance' }, () => {
+  test.use({
+    seed: {
+      settings: { ...settings, useSponsorBlock: true, useReturnYouTubeDislikes: true, useDeArrowTitles: true, useDeArrowThumbnails: true },
+      history: Array.from({ length: 400 }, (_, index) => ({
+        _id: `history-${index}`,
+        videoId: `history-${index}`,
+        title: `Watched video ${index}`,
+        author: 'Test Channel',
+        authorId: 'UC-test-channel-id',
+        published: Date.now() - index * 60_000,
+        description: '',
+        viewCount: 1,
+        lengthSeconds: 600,
+        watchProgress: 10,
+        isWatched: false,
+        timeWatched: Date.now() - index * 60_000,
+        isLive: false,
+        type: 'video'
+      }))
+    }
+  })
+
+  test('collects closed videos and cards that scrolled away', async ({ app, page }) => {
+    test.setTimeout(120_000)
+    await mockPlayableWatchPage(app, page)
+    let refused = 0
+    await page.route(/sponsor\.ajay\.app|dearrow|ryd-proxy/, route => {
+      refused++
+      return route.abort('connectionrefused')
+    })
+    const session = await page.context().newCDPSession(page)
+    const retained = async () => {
+      await session.send('HeapProfiler.collectGarbage')
+      return page.evaluate(() => window.__closedElements.filter(reference => reference.deref()?.isConnected === false).length)
+    }
+    await page.evaluate(() => { window.__closedElements = [] })
+    const remember = selector => page.evaluate(selector => {
+      for (const element of document.querySelectorAll(selector)) window.__closedElements.push(new WeakRef(element))
+    }, selector)
+
+    for (let index = 0; index < 3; index++) {
+      const tab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/watch/jNQXAC9IVRw', makeActive: true }))
+      await waitForPlayback(page)
+      await remember('video')
+      await page.evaluate(id => window.ftElectron.tabs.close(id), tab.id)
+      await expect(page.locator('video')).toHaveCount(0)
+    }
+    expect(refused).toBeGreaterThan(0)
+    await expect.poll(retained, { timeout: 20_000 }).toBe(0)
+
+    await page.locator('.sideNav').getByRole('button', { name: 'History', exact: true }).click()
+    await expect(page.locator('.ft-list-video').first()).toBeVisible()
+    for (let index = 0; index < 8; index++) {
+      await remember('.ft-list-video')
+      await page.evaluate(() => window.scrollBy(0, 1500))
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    }
+    const removed = await page.evaluate(() => window.__closedElements.filter(reference => !reference.deref()?.isConnected).length)
+    expect(removed).toBeGreaterThan(50)
+    // The last removed cards can stay referenced until the list renders again
+    await expect.poll(retained, { timeout: 20_000 }).toBeLessThan(10)
+  })
+})

@@ -21,8 +21,9 @@ export const videoChaptersMethods = {
       return []
     }
 
+    const { signal } = this.videoExtrasController
     try {
-      const sponsorBlockChapters = await sponsorBlockSkipSegments(this.videoId, ['chapter'], ['chapter'])
+      const sponsorBlockChapters = await sponsorBlockSkipSegments(this.videoId, ['chapter'], ['chapter'], signal)
 
       const chapters = sponsorBlockChapters
         .filter(({ description, segment }) => {
@@ -73,7 +74,7 @@ export const videoChaptersMethods = {
 
       return deduplicatedChapters
     } catch (error) {
-      console.error('failed to fetch SponsorBlock community chapters', this.videoId, error)
+      if (!signal.aborted) console.error('failed to fetch SponsorBlock community chapters', this.videoId, error)
       return []
     }
   },

@@ -1,5 +1,6 @@
 import store from '../store/index'
 import packageDetails from '../../../package.json'
+import { createSharedRequest } from './api/sharedRequest'
 import { selectSponsorBlockFullVideoLabel } from './player/sponsorBlockFullVideo'
 
 const SPONSOR_BLOCK_ID_CHARSET = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
@@ -7,7 +8,7 @@ const SPONSOR_BLOCK_USER_ID_LENGTH = 30
 // Each entry covers every video sharing a hash prefix, so cards with the same
 // prefix and remounted cards reuse one response.
 const HASH_PREFIX_CACHE_SIZE = 512
-/** @type {Map<string, Promise<any>>} the video labels and DeArrow brandings by request URL */
+/** @type {Map<string, (signal?: AbortSignal) => Promise<any>>} the video labels and DeArrow brandings by request URL */
 const hashPrefixCache = new Map()
 const VIDEO_HASH_CACHE_SIZE = 1024
 /** @type {Map<string, Promise<string>>} */
@@ -114,7 +115,8 @@ async function getUserHash(userId) {
 /**
  * @param {string} videoId
  * @param {SponsorBlockCategory[]} categories
- * @param {SponsorBlockActionType[]} [actionTypes=['skip']]
+ * @param {SponsorBlockActionType[]} actionTypes
+ * @param {AbortSignal} signal
  * @returns {Promise<{
  *   UUID: string,
  *   actionType: string,
@@ -129,14 +131,14 @@ async function getUserHash(userId) {
  *   votes: number
  * }[]>}
  */
-export async function sponsorBlockSkipSegments(videoId, categories, actionTypes = ['skip']) {
+export async function sponsorBlockSkipSegments(videoId, categories, actionTypes, signal) {
   const videoIdHashPrefix = await getVideoHash(videoId)
   const requestUrl = `${store.getters.getSponsorBlockUrl}/api/skipSegments/${videoIdHashPrefix}` +
     `?categories=${encodeURIComponent(JSON.stringify(categories))}` +
     `&actionTypes=${encodeURIComponent(JSON.stringify(actionTypes))}`
 
   try {
-    const response = await fetch(requestUrl)
+    const response = await fetch(requestUrl, { signal })
 
     // 404 means that there are no segments registered for the video
     if (response.status === 404) {
@@ -154,7 +156,7 @@ export async function sponsorBlockSkipSegments(videoId, categories, actionTypes 
     return json
       .flatMap((result) => result.videoID === videoId ? result.segments : emptyArray)
   } catch (error) {
-    console.error('failed to fetch SponsorBlock segments', requestUrl, error)
+    if (!signal.aborted) console.error('failed to fetch SponsorBlock segments', requestUrl, error)
     throw error
   }
 }
@@ -164,36 +166,41 @@ export async function sponsorBlockSkipSegments(videoId, categories, actionTypes 
  * @param {'videoLabels' | 'branding'} endpoint
  * @param {string} videoId
  * @param {[] | {}} emptyValue the result when no video with this hash prefix has data
+ * @param {AbortSignal} [signal]
  */
-async function fetchByHashPrefix(endpoint, videoId, emptyValue) {
+async function fetchByHashPrefix(endpoint, videoId, emptyValue, signal) {
   const requestUrl = `${store.getters.getSponsorBlockUrl}/api/${endpoint}/${await getVideoHash(videoId)}`
-  let results = hashPrefixCache.get(requestUrl)
+  let waitForResults = hashPrefixCache.get(requestUrl)
 
-  if (!results) {
-    results = (async () => {
+  if (!waitForResults) {
+    const forget = () => {
+      if (hashPrefixCache.get(requestUrl) === waitForResults) hashPrefixCache.delete(requestUrl)
+    }
+    waitForResults = createSharedRequest(requestUrl, async requestSignal => {
       try {
-        const response = await fetch(requestUrl)
+        const response = await fetch(requestUrl, { signal: requestSignal })
         if (response.status === 404) return emptyValue
         if (!response.ok) throw new Error(await readSponsorBlockErrorMessage(response))
         return await response.json()
       } catch (error) {
-        if (hashPrefixCache.get(requestUrl) === results) hashPrefixCache.delete(requestUrl)
-        console.error('failed to fetch SponsorBlock or DeArrow data', requestUrl, error)
+        forget()
+        if (!requestSignal.aborted) console.error('failed to fetch SponsorBlock or DeArrow data', requestUrl, error)
         throw error
       }
-    })()
+    }, forget)
 
     if (hashPrefixCache.size >= HASH_PREFIX_CACHE_SIZE) {
       hashPrefixCache.delete(hashPrefixCache.keys().next().value)
     }
-    hashPrefixCache.set(requestUrl, results)
+    hashPrefixCache.set(requestUrl, waitForResults)
   }
 
-  return await results
+  return await waitForResults(signal)
 }
 
 /**
  * @param {string} videoId
+ * @param {AbortSignal} [signal]
  * @returns {Promise<{
  *   UUID: string,
  *   actionType: 'full',
@@ -204,39 +211,58 @@ async function fetchByHashPrefix(endpoint, videoId, emptyValue) {
  *   votes: number
  * } | null>}
  */
-export async function getSponsorBlockVideoLabel(videoId) {
-  const results = await fetchByHashPrefix('videoLabels', videoId, [])
+export async function getSponsorBlockVideoLabel(videoId, signal) {
+  const results = await fetchByHashPrefix('videoLabels', videoId, [], signal)
   const segments = results.find(result => result.videoID === videoId)?.segments ?? []
   return selectSponsorBlockFullVideoLabel(segments)
 }
 
-/** @type {Map<string, Promise<object | undefined>>} */
-const pendingDeArrowData = new Map()
+/** @type {Map<string, (signal?: AbortSignal) => Promise<boolean>>} */
+const pendingDeArrowBrandings = new Map()
 
-export function deArrowData(videoId) {
-  // Cards showing the same video (for example on overlapping home shelves)
-  // share one request until the result lands in the store cache.
-  let pending = pendingDeArrowData.get(videoId)
-  if (pending === undefined) {
-    pending = fetchDeArrowData(videoId).finally(() => pendingDeArrowData.delete(videoId))
-    pendingDeArrowData.set(videoId, pending)
-  }
-  return pending
+/**
+ * @param {string} videoId
+ * @param {AbortSignal} [signal]
+ */
+export async function deArrowData(videoId, signal) {
+  return (await fetchByHashPrefix('branding', videoId, {}, signal))[videoId] ?? undefined
 }
 
 /**
  * Looks up a video's DeArrow branding and stores it in the DeArrow cache, also
  * when it has none, so cards and the watch page don't ask again. Failed
- * requests leave the cache empty so the next lookup retries.
+ * requests leave the cache empty so the next lookup retries. Cards showing the
+ * same video, for example on overlapping home shelves, share one lookup.
  * @param {string} videoId
+ * @param {AbortSignal} signal
  * @returns {Promise<boolean>} whether the cache now has an entry for the video
  */
-export async function loadDeArrowBranding(videoId) {
+export function loadDeArrowBranding(videoId, signal) {
+  let waitForBranding = pendingDeArrowBrandings.get(videoId)
+  if (!waitForBranding) {
+    const forget = () => {
+      if (pendingDeArrowBrandings.get(videoId) === waitForBranding) pendingDeArrowBrandings.delete(videoId)
+    }
+    waitForBranding = createSharedRequest(
+      store.getters.getSponsorBlockUrl,
+      requestSignal => storeDeArrowBranding(videoId, requestSignal).finally(forget),
+      forget
+    )
+    pendingDeArrowBrandings.set(videoId, waitForBranding)
+  }
+  return waitForBranding(signal).catch(() => false)
+}
+
+/**
+ * @param {string} videoId
+ * @param {AbortSignal} signal
+ */
+async function storeDeArrowBranding(videoId, signal) {
   const cacheData = { videoId, title: null, videoDuration: null, thumbnail: null, thumbnailTimestamp: null }
 
   let data
   try {
-    data = await deArrowData(videoId)
+    data = await deArrowData(videoId, signal)
   } catch {
     // Already logged
     return false
@@ -259,18 +285,33 @@ export async function loadDeArrowBranding(videoId) {
   return true
 }
 
-async function fetchDeArrowData(videoId) {
-  return (await fetchByHashPrefix('branding', videoId, {}))[videoId] ?? undefined
+/**
+ * Looks up the thumbnail for a video's DeArrow cache entry and adds it to the
+ * cache, also when the card that needs it shows another video by then.
+ * @param {{ videoId: string, thumbnailTimestamp: number | null }} cacheEntry
+ * @param {AbortSignal} signal
+ */
+export function loadDeArrowThumbnail(cacheEntry, signal) {
+  const { videoId, thumbnailTimestamp } = cacheEntry
+  createSharedRequest(store.getters.getDeArrowThumbnailGeneratorUrl, async requestSignal => {
+    const thumbnail = await deArrowThumbnail(videoId, thumbnailTimestamp, requestSignal)
+    if (thumbnail) store.commit('addThumbnailToDeArrowCache', { ...cacheEntry, thumbnail })
+  }, () => {})(signal).catch(() => {})
 }
 
-export async function deArrowThumbnail(videoId, timestamp) {
+/**
+ * @param {string} videoId
+ * @param {number | null} timestamp
+ * @param {AbortSignal} signal
+ */
+async function deArrowThumbnail(videoId, timestamp, signal) {
   let requestUrl = `${store.getters.getDeArrowThumbnailGeneratorUrl}/api/v1/getThumbnail?videoID=` + videoId
   if (timestamp != null) {
     requestUrl += `&time=${timestamp}`
   }
 
   try {
-    const response = await fetch(requestUrl)
+    const response = await fetch(requestUrl, { signal })
 
     // 204 means that there are no thumbnails found for the video
     if (response.status === 204) {
@@ -286,7 +327,7 @@ export async function deArrowThumbnail(videoId, timestamp) {
     console.error(json)
     return undefined
   } catch (error) {
-    console.error('failed to fetch DeArrow data', requestUrl, error)
+    if (!signal.aborted) console.error('failed to fetch DeArrow data', requestUrl, error)
     throw error
   }
 }
@@ -299,13 +340,14 @@ function getExistingSponsorBlockUserId() {
 }
 
 /**
+ * @param {AbortSignal} signal
  * @returns {Promise<{
  *   segmentCount: number,
  *   viewCount: number,
  *   minutesSaved: number
  * } | null>}
  */
-export async function getSponsorBlockContributionStats() {
+export async function getSponsorBlockContributionStats(signal) {
   const userId = getExistingSponsorBlockUserId()
   if (userId === '') {
     return null
@@ -318,7 +360,7 @@ export async function getSponsorBlockContributionStats() {
   const requestUrl = `${store.getters.getSponsorBlockUrl}/api/userInfo?${searchParams}`
 
   try {
-    const response = await fetch(requestUrl)
+    const response = await fetch(requestUrl, { signal })
     if (!response.ok) {
       throw new Error(await readSponsorBlockErrorMessage(response))
     }
@@ -331,7 +373,7 @@ export async function getSponsorBlockContributionStats() {
       })
     )
   } catch (error) {
-    console.error('failed to fetch SponsorBlock contribution stats', requestUrl, error)
+    if (!signal.aborted) console.error('failed to fetch SponsorBlock contribution stats', requestUrl, error)
     throw error
   }
 }
