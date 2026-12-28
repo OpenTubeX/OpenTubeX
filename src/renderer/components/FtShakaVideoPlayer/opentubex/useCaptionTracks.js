@@ -1,6 +1,6 @@
 import { toNativeWebVtt, toStyledYouTubeCaptionUrl } from '../../../helpers/player/youtubeTimedText'
 import { files as platformFiles } from '../../../platform/files'
-import { computed, onActivated, shallowRef } from 'vue'
+import { computed, onActivated, onBeforeUnmount, shallowRef } from 'vue'
 import shaka from 'shaka-player'
 import store from '../../../store/index'
 import { getSubtitleRequestUrl, isTranslatedCaptionUrl } from '../../../helpers/player/subtitleCookies'
@@ -74,7 +74,7 @@ function loadNativeTrackWhenShown(element, getSource, errorMessage) {
       textTracks.removeEventListener('change', load)
       return
     } catch (error) {
-      if (!(error instanceof TranslationDownloadNotConfirmedError)) console.error(errorMessage, error)
+      if (!(error instanceof TranslationDownloadNotConfirmedError) && error?.name !== 'AbortError') console.error(errorMessage, error)
     } finally {
       loading = false
     }
@@ -119,6 +119,8 @@ export function useCaptionTracks({
     return store.getters.getPreferredCaptionLocale || locale.value
   })
   let lastSelectedCaptionTrack = null
+  const captionRequests = new AbortController()
+  onBeforeUnmount(() => captionRequests.abort())
 
   function getCaptionToEnable() {
     return getPreferredCaption(
@@ -360,7 +362,7 @@ export function useCaptionTracks({
         loadNativeTrackWhenShown(element, () => getTranslatedCaptionRequestUrl(nativeUrl, caption.url), 'Failed to translate the captions')
       } else if (element) {
         loadNativeTrackWhenShown(element, async () => {
-          const response = await fetch(await getSubtitleRequestUrl(styledUrl, store.getters))
+          const response = await fetch(await getSubtitleRequestUrl(styledUrl, store.getters), { signal: captionRequests.signal })
           if (!response.ok) throw new Error(`Captions request failed with HTTP ${response.status}`)
           return `data:text/vtt;charset=utf-8,${encodeURIComponent(toNativeWebVtt(await response.text()))}`
         }, 'Failed to load the captions')

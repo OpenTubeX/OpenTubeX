@@ -73,3 +73,40 @@ test('a failed DeArrow request rejects instead of reporting no branding', async 
   await assert.rejects(sponsorBlock.deArrowData('aa-1'))
   assert.deepEqual(await sponsorBlock.deArrowData('aa-1'), { titles: [], thumbnails: [] })
 })
+
+test('a lookup waiting for an unreachable server ends once no card needs it, and later cards start a new one', async () => {
+  const signals = []
+  let unreachable = false
+  const { getSponsorBlockVideoLabel } = await loadModule('src/renderer/helpers/sponsorblock.js', {
+    store: { getters: { getSponsorBlockUrl: 'https://sponsor.test' } },
+    getWaitingOrigins: () => unreachable ? ['https://sponsor.test'] : [],
+    fetch(_url, { signal }) {
+      signals.push(signal)
+      return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
+    },
+  })
+  const healthy = new AbortController()
+  const abandoned = assert.rejects(getSponsorBlockVideoLabel('bb-1', healthy.signal), { name: 'AbortError' })
+  while (signals.length === 0) await new Promise(resolve => setImmediate(resolve))
+  healthy.abort()
+  await abandoned
+  assert.equal(signals.shift().aborted, false, 'a reachable server still answers for the cache')
+
+  unreachable = true
+  const cards = [new AbortController(), new AbortController()]
+  // Each lookup hashes the video ID first
+  const started = async count => { while (signals.length < count) await new Promise(resolve => setImmediate(resolve)) }
+  const lookups = cards.map(card => assert.rejects(getSponsorBlockVideoLabel('aa-1', card.signal), { name: 'AbortError' }))
+  await started(1)
+
+  cards[0].abort()
+  await lookups[0]
+  assert.deepEqual(signals.map(signal => signal.aborted), [false], 'the other card still needs the label')
+
+  cards[1].abort()
+  // A card that replaces the last one at once must not get its aborted request
+  getSponsorBlockVideoLabel('aa-1', new AbortController().signal)
+  await lookups[1]
+  await started(2)
+  assert.deepEqual(signals.map(signal => signal.aborted), [true, false])
+})

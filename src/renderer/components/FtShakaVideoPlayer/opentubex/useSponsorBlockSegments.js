@@ -170,7 +170,7 @@ export function useSponsorBlockSegments({
    */
   let sponsorBlockSegments = []
   let sponsorBlockSegmentsLoaded = false
-  let sponsorBlockRequestGeneration = 0
+  let sponsorBlockRequests = new AbortController()
   let sponsorBlockAverageVideoDuration = 0
 
   /**
@@ -187,7 +187,7 @@ export function useSponsorBlockSegments({
     container,
     emit,
     getPlayer: () => getPlayer(),
-    getRequestGeneration: () => sponsorBlockRequestGeneration,
+    getRequestSignal: () => sponsorBlockRequests.signal,
     getSegments: () => sponsorBlockSegments,
     getUi: () => getUi(),
     hardwareKeyboardAttached,
@@ -255,8 +255,9 @@ export function useSponsorBlockSegments({
   } = sponsorBlockSubmission
 
   async function setupSponsorBlock() {
-    const generation = ++sponsorBlockRequestGeneration
-    const isCurrentRequest = () => generation === sponsorBlockRequestGeneration
+    sponsorBlockRequests.abort()
+    sponsorBlockRequests = new AbortController()
+    const { signal } = sponsorBlockRequests
     sponsorBlockSegmentsLoaded = false
     let segments
     let averageDuration = 0
@@ -272,17 +273,18 @@ export function useSponsorBlockSegments({
       ({ segments, averageDuration } = await getSponsorBlockSegments(
         props.videoId,
         SPONSORBLOCK_INFO_CATEGORIES,
-        SPONSORBLOCK_INFO_ACTION_TYPES
+        SPONSORBLOCK_INFO_ACTION_TYPES,
+        signal
       ))
-      if (!isCurrentRequest()) return
+      if (signal.aborted) return
       sponsorBlockSegmentsLoaded = true
       refetchWhenNotFound = segments.length === 0
     } catch (e) {
-      if (!isCurrentRequest()) return
+      if (signal.aborted) return
       console.error(e)
       segments = []
     } finally {
-      if (isCurrentRequest()) {
+      if (!signal.aborted) {
         sponsorBlockInfoLoading.value = false
         emitSponsorBlockInfoState()
       }
@@ -503,7 +505,7 @@ export function useSponsorBlockSegments({
   }
 
   function cancelSponsorBlockRequests() {
-    sponsorBlockRequestGeneration++
+    sponsorBlockRequests.abort()
   }
 
   return {

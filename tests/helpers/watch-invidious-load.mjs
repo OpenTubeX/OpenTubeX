@@ -35,6 +35,7 @@ export async function loadInvidiousVideo(result, view, stand) {
     ...methods,
     firstLoad: true,
     videoLoadGeneration: 0,
+    videoExtrasController: new AbortController(),
     tabRoute: { params: { id: 'testVideo01' } },
     currentInvidiousInstanceUrl: 'https://invidious.example',
     hideVideoLikesAndDislikes: true,

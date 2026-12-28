@@ -11,7 +11,7 @@ async function loadPicker(saveAndroidFile, stand = {}) {
     process: { env: { IS_CAPACITOR: true } },
     window: {},
     URL: { createObjectURL: () => 'blob:screenshot', revokeObjectURL() {} },
-    document: { createElement: () => ({ click() {} }) },
+    document: { addEventListener() {}, createElement: () => ({ click() {} }) },
     setTimeout: callback => callback(),
     saveAndroidFile,
     ...stand,
@@ -44,7 +44,7 @@ test('browsers without a save picker download deferred backup content', async ()
   const save = await loadPicker(() => assert.fail('Browser export must not call the Android bridge'), {
     process: { env: {} },
     URL: { createObjectURL: blob => { assert.equal(blob, archive); return 'blob:backup' }, revokeObjectURL() {} },
-    document: { createElement: () => ({ click() { downloads.push(this.download) } }) },
+    document: { addEventListener() {}, createElement: () => ({ click() { downloads.push(this.download) } }) },
   })
   assert.equal(await save('backup.zip', async () => archive, 'Backup', 'application/zip', '.zip'), true)
   assert.deepEqual(downloads, ['backup.zip'])
@@ -180,6 +180,7 @@ test('iOS can select exported database files whose extension WebKit does not rec
     process: { env: { IS_CAPACITOR: true, IS_IOS: true } },
     window: { addEventListener() {} },
     document: {
+      addEventListener() {},
       createElement: () => ({
         files: [file],
         click() { accept = this.accept; this.onchange() },

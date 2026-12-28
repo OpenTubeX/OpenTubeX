@@ -320,7 +320,7 @@ test('feed cards date original titles from when their lookup started', async () 
   let respond
   const { getOembedInfo } = await loadModule('src/renderer/helpers/utils.js', {
     Date: { now: () => now }, fetch: () => new Promise(resolve => { respond = resolve }),
-  }, { shallow: true })
+  }, { shallow: true, modules: { './api/sharedRequest': await loadModule('src/renderer/helpers/api/sharedRequest.js') } })
 
   const lookup = getOembedInfo('video000013')
   // RSS shows a rename while YouTube still answers with the old title.

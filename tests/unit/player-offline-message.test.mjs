@@ -101,15 +101,16 @@ test('a stale SponsorBlock response cannot finish the current request for first'
   assert.equal(harness.sponsorBlockSegmentsLoaded, true)
 })
 
-for (const [change, hasSegments] of [['none', false], ['none', true], ['generation', true]]) {
+for (const [change, hasSegments] of [['none', false], ['none', true], ['request', true]]) {
   test(`SponsorBlock refetch with ${hasSegments ? 'segments' : 'no segments'} handles ${change} change`, async () => {
     let respond
+    const requests = new AbortController()
     const effects = []
     const originalSegments = []
     const info = ref(originalSegments)
     const player = await runPlayerComposables(['useSponsorBlockPlayback', 'useSponsorBlockSegments'], {
       props: { videoId: 'first' },
-      sponsorBlockRequestGeneration: 1,
+      sponsorBlockRequests: requests,
       getSponsorBlockSegments: videoId => {
         assert.equal(videoId, 'first')
         return new Promise(resolve => { respond = resolve })
@@ -124,7 +125,7 @@ for (const [change, hasSegments] of [['none', false], ['none', true], ['generati
       emitSponsorBlockInfoState: () => effects.push('emit'),
     })
     const pending = player.sponsorBlockPlayback.refetchSponsorBlockSegmentsWhenNotFound()
-    if (change === 'generation') player.sponsorBlockRequestGeneration++
+    if (change === 'request') requests.abort()
     const segments = hasSegments ? [{ category: 'sponsor', actionType: 'skip' }] : []
     respond({ segments, averageDuration: 100 })
     await pending

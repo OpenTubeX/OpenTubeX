@@ -350,7 +350,7 @@ export const upNextMethods = {
         if (cachedTitle !== null) {
           autoplayVideo.title = cachedTitle
         } else {
-          getPreferredVideoTitle(nextVideo.videoId, nextVideo.title).then((title) => {
+          getPreferredVideoTitle(nextVideo.videoId, nextVideo.title, this.videoExtrasController.signal).then((title) => {
             if (title && this.autoplayCountdown?.video?.videoId === nextVideo.videoId) {
               this.autoplayCountdown = {
                 ...this.autoplayCountdown,

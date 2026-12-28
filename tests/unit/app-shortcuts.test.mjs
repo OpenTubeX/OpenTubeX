@@ -38,7 +38,7 @@ test('retained startup clicks and running-app clicks navigate and update localiz
   const linkErrors = []
   const stand = {
     window: appWindow,
-    document: { getElementById: () => null },
+    document: { addEventListener() {}, getElementById: () => null },
     console: { error: (...args) => linkErrors.push(args) },
     playDownloadFromHomeWidget: async id => { paths.push(`download:${id}`) },
     CapacitorApp: {

@@ -3,6 +3,7 @@ import { useThumbnailPlayback } from '../../../composables/useThumbnailPlayback'
 import store from '../../../store/index'
 import { createImagePreloader } from '../../../helpers/videoThumbnail.js'
 import { getSavedVideoThumbnailUrl } from '../../../helpers/utils'
+import { createCleanupSignal } from '../../../helpers/abortable'
 import { getCachedPreferredVideoTitle, getPreferredVideoTitle } from '../../../helpers/original-text'
 import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 import thumbnailPlaceholder from '../../../assets/img/thumbnail_placeholder.svg'
@@ -57,15 +58,14 @@ export function useEndedScreen({
       originalEndedTitles.value = {}
       if (!visible || !preferOriginal) return
 
-      let active = true
-      onCleanup(() => { active = false })
+      const signal = createCleanupSignal(onCleanup)
       for (const { videoId, title: translatedTitle } of recommendations) {
         const cachedTitle = getCachedPreferredVideoTitle(videoId, translatedTitle)
         if (cachedTitle !== null) {
           originalEndedTitles.value[videoId] = cachedTitle
         } else {
-          getPreferredVideoTitle(videoId, translatedTitle).then(title => {
-            if (active && title) originalEndedTitles.value[videoId] = title
+          getPreferredVideoTitle(videoId, translatedTitle, signal).then(title => {
+            if (!signal.aborted && title) originalEndedTitles.value[videoId] = title
           })
         }
       }

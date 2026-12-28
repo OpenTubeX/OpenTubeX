@@ -12,7 +12,7 @@ test('status bar contrast uses the theme color while native video makes the WebV
   let theme = '#f1f1f1'
   const { useAppTheme } = await loadModule('src/renderer/composables/useAppTheme.js', {
     Capacitor: { isNativePlatform: () => true, isPluginAvailable: () => true },
-    document: { body: {}, documentElement: {} },
+    document: { addEventListener() {}, body: {}, documentElement: {} },
     window: { matchMedia: () => ({ addEventListener() {} }) },
     watch() {},
     getComputedStyle: () => ({ backgroundColor: 'rgba(0, 0, 0, 0)', getPropertyValue: name => name === '--bg-color' ? theme : '' }),

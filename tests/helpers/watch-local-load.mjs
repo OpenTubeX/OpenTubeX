@@ -98,6 +98,7 @@ export async function loadLocalVideo(info, options = {}) {
     applyYtDlpPlaybackSource: options.applyYtDlpPlaybackSource ?? (() => {}),
     firstLoad: true,
     videoLoadGeneration: 0,
+    videoExtrasController: new AbortController(),
     videoId: 'testVideo01',
     tabRoute: { params: { id: 'testVideo01' } },
     isCurrentVideoLoad: options.isCurrentVideoLoad ?? (() => true),

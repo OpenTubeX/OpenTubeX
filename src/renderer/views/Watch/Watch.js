@@ -121,6 +121,7 @@ import {
   mapInvidiousLegacyFormat,
   youtubeImageUrlToInvidious
 } from '../../helpers/api/invidious'
+import { createCleanupSignal } from '../../helpers/abortable'
 import { loadDeArrowBranding } from '../../helpers/sponsorblock'
 import { getVideoDislikes } from '../../helpers/returnyoutubedislike'
 import {
@@ -1020,8 +1021,8 @@ export default defineComponent({
     },
     // Cards usually cached the branding already. Offline, the lookup waits for the connection.
     deArrowLookupVideoId: {
-      handler(videoId) {
-        if (videoId && !(videoId in this.$store.getters.getDeArrowCache)) loadDeArrowBranding(videoId)
+      handler(videoId, _previous, onCleanup) {
+        if (videoId && !(videoId in this.$store.getters.getDeArrowCache)) loadDeArrowBranding(videoId, createCleanupSignal(onCleanup))
       },
       immediate: true
     },
@@ -1274,6 +1275,10 @@ export default defineComponent({
   created: function () {
     // Ambient light extends past the layout, so the app clips its overflow.
     useRootClass('appAmbientMode', () => this.ambientModeActive)
+    // Ends the requests for extras, such as dislikes, that belong to the video
+    // the page shows. While their server is unreachable, they would otherwise
+    // wait for it and keep the closed page in memory.
+    this.videoExtrasController = new AbortController()
     /** @type {ReturnType<typeof createPlaybackStartGate> | null} */
     this.playbackStartGate = null
     /**
@@ -1413,6 +1418,7 @@ export default defineComponent({
     // A load still in progress must not go on after the tab closes, and a
     // player still waiting for its turn must leave the queue
     this.videoLoadGeneration++
+    this.videoExtrasController.abort()
     this.mediaHold?.release()
     this.mediaHold = null
     this.backgroundPlaybackTurnController?.abort()
@@ -1461,6 +1467,8 @@ export default defineComponent({
     async reloadView({ preserveTitle = false } = {}) {
       const loadGeneration = ++this.videoLoadGeneration
       this.preparingVideoLoadGeneration = loadGeneration
+      this.videoExtrasController.abort()
+      this.videoExtrasController = new AbortController()
       const requestedVideoId = this.tabRoute.params.id
       const reloadPlaybackContext = this.pendingSabrReloadContext?.videoId === requestedVideoId
         ? this.pendingSabrReloadContext.context
@@ -2053,7 +2061,7 @@ export default defineComponent({
               return { ...annotation, title: cachedTitle }
             }
 
-            getPreferredVideoTitle(annotation.videoId, annotation.title).then((title) => {
+            getPreferredVideoTitle(annotation.videoId, annotation.title, this.videoExtrasController.signal).then((title) => {
               if (!title || this.$store.getters.getAvoidTranslation === 'disabled' ||
                   !this.isCurrentVideoLoad(loadGeneration, videoId)) {
                 return
@@ -2082,7 +2090,7 @@ export default defineComponent({
         this.hasResolvedVideoTitle = this.videoTitle.length > 0
         if (!this.hasResolvedVideoTitle) {
           // Reuse the cache and in-flight request used by original-language list titles.
-          getOembedTitle(videoId).then(title => {
+          getOembedTitle(videoId, this.videoExtrasController.signal).then(title => {
             if (!title || this.hasResolvedVideoTitle || !this.isCurrentVideoLoad(loadGeneration, videoId)) return
             this.videoTitle = title
             this.hasResolvedVideoTitle = true
@@ -3190,14 +3198,15 @@ export default defineComponent({
 
     fetchVideoDislikes: function () {
       const videoIdAtRequestTime = this.videoId
-      getVideoDislikes(videoIdAtRequestTime).then(dislikes => {
+      const { signal } = this.videoExtrasController
+      getVideoDislikes(videoIdAtRequestTime, signal).then(dislikes => {
         // Avoid overwriting the dislike count for a different video,
         // e.g. if the user navigated away before the request resolved.
         if (this.videoId !== videoIdAtRequestTime) { return }
 
         this.videoDislikeCount = isNaN(dislikes) ? 0 : dislikes
       }).catch(err => {
-        console.error('Failed to fetch dislikes from Return YouTube Dislike:', err)
+        if (!signal.aborted) console.error('Failed to fetch dislikes from Return YouTube Dislike:', err)
       })
     },
 
