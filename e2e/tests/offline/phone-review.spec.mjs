@@ -188,7 +188,7 @@ test('leaving the phone layout moves an open watch panel out of its sheet', asyn
   await setWindowSize(app, page, { width: 1000, height: 700 })
   await expect(sheet).toHaveCount(0)
   await expect(page.locator('.watchVideoTranscript')).toBeVisible()
-  expect(await watch.evaluate(vm => vm.mobilePanel)).toBeNull()
+  await expect.poll(() => watch.evaluate(vm => vm.mobilePanel)).toBeNull()
 
   // Going back doesn't cover the video with a sheet nobody asked for.
   await setWindowSize(app, page, { width: 480, height: 800 })
