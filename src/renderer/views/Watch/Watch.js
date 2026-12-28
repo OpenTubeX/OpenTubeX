@@ -482,6 +482,8 @@ export default defineComponent({
       // The video whose queued copy was last looked for when it started playing
       queueCheckedVideoId: null,
       openedFromQueue: false,
+      /** @type {{ playlistId: string, playlistType: string, playlistItemId?: string } | null} the playlist the queued video was added from */
+      queuedFromPlaylist: null,
       autoplayCountdown: null,
       waitingForPlaylistContinuation: false,
       blockVideoAutoplay: false,
@@ -1525,8 +1527,9 @@ export default defineComponent({
         const previousVideoId = this.videoId
         this.videoId = this.tabRoute.params.id
         const videoIdChanged = this.videoId !== previousVideoId
+        // The queue can also play the open video from another link
+        if (videoIdChanged || this.$store.state.watchQueue.playedVideo?.videoId === this.videoId) this.takePlayedQueueVideo()
         if (videoIdChanged) {
-          this.takePlayedQueueVideo()
           this.watchedPlaylistVideoRemoval = null
           this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null

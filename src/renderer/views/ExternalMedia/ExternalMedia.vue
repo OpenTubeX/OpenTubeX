@@ -1958,9 +1958,36 @@ function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
     ...(startedAt !== null ? { published: startedAt } : {}),
     isLive,
     isUpcoming: false,
+    ...(isLive ? {} : lastViewedPlaylistFields()),
   }))
   if (previousStream) write.then(saved => saved && saveLiveStreamRecording(previousStream, timeWatched))
   return write
+}
+
+/**
+ * The playlist that the history remembers, like on the watch page: the one the
+ * media plays in, or else the one it was queued from.
+ * @returns {{ lastViewedPlaylistId?: string, lastViewedPlaylistType?: string, lastViewedPlaylistItemId?: string }}
+ *   empty to keep the saved one
+ */
+function lastViewedPlaylistFields() {
+  if (!store.getters.getSaveVideoHistoryWithLastViewedPlaylist ||
+    // The last save of media that the page is leaving
+    getExternalMediaHistoryId(route.query.url) !== historyId.value) return {}
+  const opened = route.query.playlistType === 'user' && route.query.playlistId ? route.query : null
+  const { playlistId, playlistType, playlistItemId } = opened ?? queuedFromPlaylist ?? {}
+  if (!playlistId) return {}
+  const listed = !store.getters.getPlaylistsReady || store.getters.getPlaylist(playlistId)?.videos.some(video =>
+    video.videoId === historyId.value && (!playlistItemId || video.playlistItemId === playlistItemId))
+  if (listed) {
+    return {
+      lastViewedPlaylistId: playlistId,
+      lastViewedPlaylistType: playlistType,
+      lastViewedPlaylistItemId: playlistItemId,
+    }
+  }
+  // A link to a playlist that no longer has the media clears it
+  return opened ? { lastViewedPlaylistId: '', lastViewedPlaylistType: '', lastViewedPlaylistItemId: null } : {}
 }
 
 function engageHistory() {
@@ -2477,11 +2504,18 @@ function playNextQueuedItem({ autoplay = true } = {}) {
   }
   const plays = queued || autoplay
   if (restartsCurrentMedia) {
+    if (item.fromPlaylist) {
+      queuedFromPlaylist = item.fromPlaylist
+      const playlist = lastViewedPlaylistFields()
+      if (historyAdded && savesHistory.value && playlist.lastViewedPlaylistId) {
+        trackAppExitWrite(store.dispatch('updateLastViewedPlaylist', { videoId: historyId.value, ...playlist }))
+      }
+    }
     if (routeWithoutQuery(fullPath, 'timestamp') !== routeWithoutQuery(route.fullPath, 'timestamp')) router.push(location)
     seekTo(0)
     if (plays) player.value?.play()
   } else {
-    if (queued && fullPath.startsWith('/watch/')) store.commit('setPlayedQueueVideoId', item.videoId)
+    if (queued) store.commit('setPlayedQueueVideo', item)
     if (plays) requestQueuedPlayback(tabId, fullPath)
     router.push(location)
   }
@@ -2954,6 +2988,8 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
 
 // Media that the queue opens starts even where media doesn't start automatically.
 const queuedAutoplay = ref(false)
+/** @type {{ playlistId: string, playlistType: string, playlistItemId?: string } | null} the playlist the media was queued from */
+let queuedFromPlaylist = null
 // Also the downloaded file, such as when Downloads plays the media that streams here
 watch([() => route.query.url, () => route.query.downloadId, () => route.query.downloadFilePath], ([url]) => {
   queuedAutoplay.value = takeQueuedPlayback(tabId, route.fullPath)
@@ -2961,6 +2997,11 @@ watch([() => route.query.url, () => route.query.downloadId, () => route.query.do
   streamedUrl = null
   leftFullWindow.value = false
   loadMedia(url)
+  // After `loadMedia` saved the position of the previous media
+  const { playedVideo } = store.state.watchQueue
+  const openedFromQueue = playedVideo !== null && playedVideo.videoId === historyId.value
+  queuedFromPlaylist = (openedFromQueue && playedVideo.fromPlaylist) || null
+  if (openedFromQueue) store.commit('setPlayedQueueVideo', null)
 }, { immediate: true })
 // Media that parental control kept from loading loads once it allows it
 watch(ageRestricted, (restricted, wasRestricted) => {

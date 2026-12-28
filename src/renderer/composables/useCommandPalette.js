@@ -91,10 +91,10 @@ export function useCommandPalette({
     playDownloadedVideo: playDownloadedVideoFromCommandPalette,
     playQueuedVideo: playQueuedVideoFromCommandPalette,
     removeQueuedVideo: id => {
-      const videoId = store.getters.getWatchQueue.find(item => item.queueItemId === id)?.videoId
+      const video = store.getters.getWatchQueue.find(item => item.queueItemId === id)
       store.commit('removeVideoFromWatchQueue', id)
       // The command palette removes a queued video to play it
-      if (videoId) store.commit('setPlayedQueueVideoId', videoId)
+      if (video) store.commit('setPlayedQueueVideo', video)
     },
   }))
   const commandPaletteCommands = computed(() => {
@@ -189,7 +189,7 @@ export function useCommandPalette({
     const currentRoute = store.getters.getTabById(presentedTabId.value)?.route
     if (currentRoute && routeWithoutQuery(router.resolve(location).fullPath, 'timestamp') === routeWithoutQuery(currentRoute.fullPath, 'timestamp')) {
       // No Watch page loads to take the marker, and the current video was already checked.
-      store.commit('setPlayedQueueVideoId', null)
+      store.commit('setPlayedQueueVideo', null)
       tabMediaCoordinator.dispatchAction('seekto', { seekTime: 0 }, presentedTabId.value)
       tabMediaCoordinator.dispatchAction('play', {}, presentedTabId.value)
       return

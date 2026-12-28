@@ -68,6 +68,33 @@ for (const [input, expected] of [
   })
 }
 
+test('the Continue watching widget opens a video in the playlist it was last played from', async () => {
+  const { videoId, ...record } = {
+    videoId: 'abcdefghijk', lastViewedPlaylistId: 'mine', lastViewedPlaylistType: 'user', lastViewedPlaylistItemId: 'item',
+  }
+  const open = async (link, { saves = true } = {}) => {
+    const opened = []
+    // At startup, the history is only read for the videos that need it
+    const history = {}
+    const { enableCapacitorIntegrations } = await loadCapacitorIntegrations({
+      store: {
+        dispatch: async (action, ids) => { if (action === 'ensureHistoryEntries' && ids.includes(videoId)) history[videoId] = record },
+        getters: { getHistoryCacheById: history, getSaveVideoHistoryWithLastViewedPlaylist: saves },
+      },
+    }, {
+      openInternalPath: ({ path, query }) => { opened.push({ path, ...query }) },
+      CapacitorApp: { getLaunchUrl: async () => ({ url: `opentubex://open/video/${link}` }) },
+    })
+    await enableCapacitorIntegrations(Promise.resolve())
+    return opened
+  }
+  assert.deepEqual(await open('abcdefghijk/7'), [
+    { path: '/watch/abcdefghijk', playlistId: 'mine', playlistType: 'user', playlistItemId: 'item', timestamp: '7' },
+  ])
+  assert.deepEqual(await open('abcdefghijk/7', { saves: false }), [{ path: '/watch/abcdefghijk', timestamp: '7' }])
+  assert.deepEqual(await open('bcdefghijkl/0'), [{ path: '/watch/bcdefghijkl' }])
+})
+
 test('Android notification links open in a new tab, and other links in the current one', async () => {
   const { openUrl, youtube, externalMedia, internalPaths, newTabs } = urlOpener()
   await openUrl('opentubex://notification?url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dabcdefghijk')

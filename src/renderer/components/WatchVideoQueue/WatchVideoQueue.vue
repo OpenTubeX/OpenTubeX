@@ -300,10 +300,10 @@ function externalProgress(item) {
 
 function playQueuedVideo(queueItemId, opensWatchPage = true) {
   emit('pause-player')
-  const videoId = items.value.find(item => item.queueItemId === queueItemId)?.videoId
+  const video = items.value.find(item => item.queueItemId === queueItemId)
   remove(queueItemId)
   // External players, native download playback and the current video load no Watch page to take it.
-  if (videoId && opensWatchPage && videoId !== props.currentVideoId) store.commit('setPlayedQueueVideoId', videoId)
+  if (video && opensWatchPage && video.videoId !== props.currentVideoId) store.commit('setPlayedQueueVideo', video)
 }
 
 const isIncognitoTab = useIncognitoTab()

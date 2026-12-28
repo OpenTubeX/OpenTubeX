@@ -459,6 +459,12 @@ test('playing a video on its own keeps its saved playlist, and a link to a playl
   const update = view => lastViewedPlaylistUpdate.call(playlistHistoryView({ playlistItemId: null, ...view }))
   assert.equal(update({ playlistId: undefined, playlistType: '', tabRoute: { query: {} } }), null)
   assert.equal(update({ playlistId: '', playlistType: '', tabRoute: { query: { playlistId: 'playlist' } } }).lastViewedPlaylistId, '')
+  // Played from the queue, it was last played from the playlist it was queued from
+  const queuedFromPlaylist = { playlistId: 'queued', playlistType: 'user', playlistItemId: 'item' }
+  assert.deepEqual(update({ playlistId: undefined, playlistType: '', tabRoute: { query: {} }, queuedFromPlaylist }), {
+    videoId: 'aaaaaaaaaaa', lastViewedPlaylistId: 'queued', lastViewedPlaylistType: 'user', lastViewedPlaylistItemId: 'item',
+  })
+  assert.equal(update({ tabRoute: { query: { playlistId: 'playlist' } }, queuedFromPlaylist }).lastViewedPlaylistId, 'playlist')
 })
 
 test('refreshing the metadata of a video that just joined the history keeps the playlist still being saved', async () => {

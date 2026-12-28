@@ -20,8 +20,10 @@ import { setAndroidAppActive, setAndroidAppVisible } from '../helpers/appVisibil
 import { createAppShortcuts, getAppShortcutPath } from '../helpers/appShortcuts'
 import { capacitorNotificationHistory } from '../helpers/capacitorNotificationHistory'
 import { initializeCapacitorPullToRefresh } from '../helpers/capacitorPullToRefresh'
+import { savedVideoRoute } from '../helpers/externalMediaHistory'
 import { shouldOpenExternalMediaUrl } from '../helpers/externalMediaUrlChecks'
 import { isTwitchSitePage } from '../../twitchUrls'
+import { lastViewedPlaylistQuery } from '../helpers/history'
 import { getHomeWidgetPage } from '../helpers/homeWidgetData'
 import { syncHomeWidgets } from '../helpers/homeWidgets'
 import { initializeCapacitorLiveReminderActions } from '../helpers/liveReminders'
@@ -99,6 +101,20 @@ export function useCapacitorIntegrations({
   }
 
   /**
+   * Continues in the video's playlist, like Home's Continue watching shelf.
+   * @param {{ videoId: string, seconds: number }} video
+   */
+  async function openContinueWatchingVideo({ videoId, seconds }) {
+    await store.dispatch('ensureHistoryEntries', [videoId]).catch(error => console.error('Failed to read the watch history', error))
+    return openInternalPath(savedVideoRoute(videoId, {
+      ...(store.getters.getSaveVideoHistoryWithLastViewedPlaylist
+        ? lastViewedPlaylistQuery(store.getters.getHistoryCacheById[videoId])
+        : {}),
+      ...(seconds > 0 ? { timestamp: String(seconds) } : {}),
+    }))
+  }
+
+  /**
    * Registers the native listeners and opens the launch URL. Startup calls it
    * right away, so their bridge round-trips overlap with settings and tabs
    * initialization.
@@ -142,6 +158,7 @@ export function useCapacitorIntegrations({
           if (supportsYtDlp) await playDownloadFromHomeWidget(widgetPage.downloadId)
           return
         }
+        if (widgetPage.videoId !== undefined) return openContinueWatchingVideo(widgetPage)
         if (widgetPage.route) return openInternalPath(widgetPage.route)
         const focusSearch = () => {
           if (document.getElementById('app')?.inert) {

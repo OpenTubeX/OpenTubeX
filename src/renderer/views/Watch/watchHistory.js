@@ -484,15 +484,17 @@ export const watchHistoryMethods = {
     // Only save playlist ID if enabled, and it's not special video types
     if (!(this.savesHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
     if (this.isUpcoming || this.isPaidTrailer || this.isLive) { return null }
+    // Played from the queue, it was last played from the playlist it was queued from.
     // Played on its own, the video keeps the playlist it was last played from.
     // A link to a playlist that no longer has the video clears it.
-    if (!this.playlistId && !this.tabRoute.query?.playlistId) { return null }
+    const playlist = this.playlistId || this.tabRoute.query?.playlistId ? this : this.queuedFromPlaylist
+    if (!playlist) { return null }
 
     return {
       videoId: this.videoId,
-      lastViewedPlaylistId: this.playlistId,
-      lastViewedPlaylistType: this.playlistType,
-      lastViewedPlaylistItemId: this.playlistItemId,
+      lastViewedPlaylistId: playlist.playlistId,
+      lastViewedPlaylistType: playlist.playlistType,
+      lastViewedPlaylistItemId: playlist.playlistItemId,
     }
   },
 }
