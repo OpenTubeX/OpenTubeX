@@ -18,6 +18,16 @@ export function openMobileContextMenu(menu) {
 }
 
 /**
+ * Menu buttons bind `aria-expanded` to a popover of their own, which these
+ * menus replace, so the menus report their state on the button while open.
+ * @param {HTMLElement | null} button
+ * @param {boolean} expanded
+ */
+export function setMenuButtonExpanded(button, expanded) {
+  if (button?.matches('[aria-expanded], [aria-haspopup]')) button.setAttribute('aria-expanded', String(expanded))
+}
+
+/**
  * Opens the app menu below a menu button, or as a bottom sheet on phones and
  * in the mobile apps. Its rows grow to touch size on coarse pointers.
  * @param {HTMLElement} button
