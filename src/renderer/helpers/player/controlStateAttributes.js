@@ -83,6 +83,9 @@ export function mirrorControlStates(player, controlsContainer) {
   for (const event of RELEASE_EVENTS) {
     controlsContainer.ownerDocument.addEventListener(event, syncPointerStates, { capture: true, passive: true })
   }
+  // The mouse can leave touch input by moving inside the control it already hovers.
+  const inputModeObserver = new MutationObserver(syncPointerStates)
+  inputModeObserver.observe(controlsContainer.ownerDocument.documentElement, { attributes: true, attributeFilter: ['class'] })
   menuObserver.observe(controlsContainer, { attributes: true, attributeFilter: ['class'], subtree: true })
   updatePointerStates()
   updateMenuStates()
@@ -95,6 +98,7 @@ export function mirrorControlStates(player, controlsContainer) {
       controlsContainer.ownerDocument.removeEventListener(event, syncPointerStates, { capture: true })
     }
     menuObserver.disconnect()
+    inputModeObserver.disconnect()
     if (frame !== null) cancelAnimationFrame(frame)
     for (const attribute of Object.keys(POINTER_STATES)) player.removeAttribute(attribute)
     player.removeAttribute(NESTED_MENU_STATE)
