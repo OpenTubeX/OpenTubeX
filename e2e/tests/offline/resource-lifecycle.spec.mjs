@@ -388,7 +388,8 @@ test.describe('while optional services are unreachable', { tag: '@performance' }
       await page.evaluate(() => window.scrollBy(0, 1500))
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     }
-    expect(await page.evaluate(() => window.__closedElements.length)).toBeGreaterThan(50)
+    const removed = await page.evaluate(() => window.__closedElements.filter(reference => !reference.deref()?.isConnected).length)
+    expect(removed).toBeGreaterThan(50)
     // The last removed cards can stay referenced until the list renders again
     await expect.poll(retained, { timeout: 20_000 }).toBeLessThan(10)
   })

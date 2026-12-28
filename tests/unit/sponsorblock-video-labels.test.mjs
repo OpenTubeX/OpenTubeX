@@ -74,7 +74,7 @@ test('a failed DeArrow request rejects instead of reporting no branding', async 
   assert.deepEqual(await sponsorBlock.deArrowData('aa-1'), { titles: [], thumbnails: [] })
 })
 
-test('a lookup waiting for an unreachable server ends once no card needs it, and later cards start a new one', async () => {
+test('a lookup waiting for an unreachable server ends once no card needs it, and later cards start a new one', async t => {
   const signals = []
   let unreachable = false
   const { getSponsorBlockVideoLabel } = await loadModule('src/renderer/helpers/sponsorblock.js', {
@@ -85,17 +85,17 @@ test('a lookup waiting for an unreachable server ends once no card needs it, and
       return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
     },
   })
+  // Each lookup hashes the video ID first
+  const started = count => t.waitFor(() => assert.equal(signals.length, count), { interval: 5, timeout: 10_000 })
   const healthy = new AbortController()
   const abandoned = assert.rejects(getSponsorBlockVideoLabel('bb-1', healthy.signal), { name: 'AbortError' })
-  while (signals.length === 0) await new Promise(resolve => setImmediate(resolve))
+  await started(1)
   healthy.abort()
   await abandoned
   assert.equal(signals.shift().aborted, false, 'a reachable server still answers for the cache')
 
   unreachable = true
   const cards = [new AbortController(), new AbortController()]
-  // Each lookup hashes the video ID first
-  const started = async count => { while (signals.length < count) await new Promise(resolve => setImmediate(resolve)) }
   const lookups = cards.map(card => assert.rejects(getSponsorBlockVideoLabel('aa-1', card.signal), { name: 'AbortError' }))
   await started(1)
 
