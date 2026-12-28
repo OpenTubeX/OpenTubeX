@@ -245,7 +245,8 @@ test('fullscreen horizontal swipes preview, seek, and cancel without triggering 
       await touch('touchEnd')
       await expect(filmstrip).toBeHidden()
       await resetTime()
-      await beginSeek(0.75, -0.2)
+      // The strip marks the frame that starts closest to the target, so stay below 7.5 s.
+      await beginSeek(0.75, -0.3)
       await expect.poll(markedFrame).toBe('0px 0px')
       await touch('touchEnd')
     }

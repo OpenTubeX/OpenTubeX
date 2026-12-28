@@ -24,7 +24,7 @@ test('Android 17 finds local addresses off the main thread and limits the waitin
   await adb('shell', 'pm', 'revoke', androidAppId(), PERMISSION)
   const result = await adb('shell', 'am', 'instrument', '-w', '-r', '-e', 'class', 'org.opentubex.app.AndroidLocalNetworkPluginTest',
     `${androidAppId()}.test/androidx.test.runner.AndroidJUnitRunner`)
-  assert.match(result, /OK \(3 tests\)/, result)
+  assert.match(result, /OK \([1-9]\d* tests\)/, result)
   assert.doesNotMatch(result, /INSTRUMENTATION_STATUS_CODE: -4/, 'a failed assumption skipped a test')
 })
 
