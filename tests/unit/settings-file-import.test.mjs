@@ -100,13 +100,20 @@ test('an import saves its settings in one piece, and other changes at once', asy
   const saved = async id => (await db.settings.findOneAsync({ _id: id }))?.value
   await Settings.upsert('defaultQuality', '720')
 
+  await Settings.upsert('syncServerSettingUpdatedAt', { defaultQuality: 1 })
+
   await Settings.saveTogether(['defaultQuality'], async () => {
+    await Settings.upsert('syncServerSettingUpdatedAt', { defaultQuality: 2 })
     await Settings.upsert('defaultQuality', '1080')
+    await Settings.upsert('syncServerSettingUpdatedAt', { defaultQuality: 2, defaultVolume: 3 })
     await Settings.upsert('defaultVolume', 0.5)
     assert.equal((await Settings._findOne('defaultQuality')).value, '1080')
     assert.deepEqual([await saved('defaultQuality'), await saved('defaultVolume')], ['720', 0.5])
+    // Sync needs the edit time of a saved value.
+    assert.deepEqual(await saved('syncServerSettingUpdatedAt'), { defaultQuality: 1, defaultVolume: 3 })
   })
   assert.equal(await saved('defaultQuality'), '1080')
+  assert.deepEqual(await saved('syncServerSettingUpdatedAt'), { defaultQuality: 2, defaultVolume: 3 })
 
   t.mock.method(db.settings, 'replaceManyAsync', async () => { throw new Error('The disk is full') }, { times: 1 })
   await assert.rejects(Settings.saveTogether(['defaultQuality'], () => Settings.upsert('defaultQuality', '480')))
@@ -151,4 +158,13 @@ test('a failed import also takes back the default speed that a lower maximum spe
 
   assert.equal(await importSpeeds({ maxVideoPlaybackRate: 2 }), true)
   assert.deepEqual([speeds(), await saved()], [[2, 2], [2, 2]])
+
+  // An import that started while another one ran goes back to what that one saved.
+  const first = importSpeeds({ maxVideoPlaybackRate: 6 })
+  const second = importSpeeds({ maxVideoPlaybackRate: 7 })
+  const save = db.settings.replaceManyAsync.bind(db.settings)
+  let saves = 0
+  t.mock.method(db.settings, 'replaceManyAsync', (...args) => ++saves === 1 ? save(...args) : fail())
+  assert.deepEqual(await Promise.all([first, second]), [true, false])
+  assert.deepEqual([speeds(), await saved()], [[6, 2], [6, 2]])
 })

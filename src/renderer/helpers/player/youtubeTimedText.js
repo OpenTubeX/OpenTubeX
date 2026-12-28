@@ -410,8 +410,10 @@ export function parseYouTubeTimedText(text, offset = 0) {
       if (previous?.start === span.start) previous.text += span.text
       else timedText.push({ start: span.start, text: span.text })
     }
-    const layer = [start, end, paragraph.getAttribute('wp'), paragraph.getAttribute('ws'), timedText]
-    cues.set(JSON.stringify(layer), cue)
+    const layer = JSON.stringify([start, end, paragraph.getAttribute('wp'), paragraph.getAttribute('ws'), timedText])
+    // A copy can be transparent to only add an edge
+    if (cues.has(layer) && spansWithText.every(span => span.pen.color.endsWith('/ 0)'))) continue
+    cues.set(layer, cue)
   }
 
   return [...cues.values()]

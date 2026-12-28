@@ -82,6 +82,12 @@ test('lines that are stacked for several edges show once', () => {
 <body><p t="0" d="1000" wp="1"><s p="1">Hello</s></p><p t="0" d="1000" wp="1"><s p="2">Hello</s></p><p t="0" d="1000" wp="2"><s p="1">Hello</s></p></body></timedtext>`)
   assert.deepEqual(cues.map(cue => cue.nestedCues[0].color), ['rgb(230 71 131)', 'rgb(0 188 231)'])
 
+  // A copy on top that only adds an edge has transparent text
+  const [edged] = parse(`<?xml version="1.0" encoding="utf-8" ?><timedtext format="3">
+<head><pen id="1" fc="#00BCE7" fo="255"/><pen id="2" fo="0" et="3"/></head>
+<body><p t="0" d="1000" p="1">Hello</p><p t="0" d="1000" p="2">Hello</p></body></timedtext>`)
+  assert.equal(edged.nestedCues[0].color, 'rgb(0 188 231)')
+
   // The second line of a karaoke effect highlights the words of the first one as they are sung
   const karaoke = parse(`<?xml version="1.0" encoding="utf-8" ?><timedtext format="3">
 <head><pen id="1" fc="#FFFFFF"/><pen id="2" fc="#E64783"/></head>

@@ -29,12 +29,16 @@ import { DEFAULT_PROFILE_ICON } from '../../renderer/helpers/profileIcons'
 import { copySubscriptionChannelSettings, getChannelWithUpdatedSettings } from '../../renderer/helpers/subscription-channels'
 import { getProfileWithUpdatedSubscriptionDetails } from '../../renderer/helpers/subscription-profile-details'
 import { profileSyncSnapshot } from '../../renderer/helpers/profileSyncSnapshot'
+import { areJsonValuesEqual } from '../../renderer/helpers/jsonValues.js'
 import { MAX_ACCOUNT_RATINGS } from '../../accountRatings.js'
 import { assignChannelIndexRanks, renumberChannelIndexRanks, channelDocumentId, channelIndexItemId, channelIndexItemPublished, channelIndexItemTitle, channelIndexLiveState, channelIndexPlaylistVideos, CHANNEL_INDEX_VIDEO_TABS, countChannelIndexPlaylist, findUnlistedVideos, hasCompleteChannelIndexVideos, itemDocumentId, latestChannelIndexUpload, playlistDocumentId } from '../../channelIndex'
 
 const recommendations = createRecommendationStore(db.recommendations)
 
 const HISTORY_WATCHED_STATUS_MIGRATION_ID = 'historyWatchedStatusMigrated'
+
+/** The setting that says when each other one was edited, by setting ID, for sync. */
+const SETTING_EDIT_TIMES = 'syncServerSettingUpdatedAt'
 
 // The sync server snapshot is a setting with a datastore of its own, see
 // syncSnapshotStore.js. Earlier versions saved it in the settings datastore.
@@ -339,16 +343,17 @@ class Settings {
 
   /**
    * What {@link saveTogether} saves at its end, by setting ID, and the settings that it holds.
-   * @type {{ ids: Set<string>, values: Map<string, unknown> } | null}
+   * @type {{ ids: Set<string>, values: Map<string, unknown>, editTimes: Record<string, unknown>, writes: Promise<void>[] } | null}
    */
   static held = null
   static lastSaveTogether = Promise.resolve()
 
   /**
-   * Saves the settings `ids` that `run` writes in one transaction once it ends,
-   * so that a stop of the app leaves all or none of them saved, and hundreds of
-   * them take one disk sync. Until then, `_findOne` answers with them. Other
-   * settings that the user changes meanwhile are saved right away as usual.
+   * Saves the settings `ids` that `run` writes, with their edit times, in one
+   * transaction once it ends, so that a stop of the app leaves all or none of
+   * them saved, and hundreds of them take one disk sync. Until then, `_findOne`
+   * answers with them. Other settings that the user changes meanwhile, and
+   * their edit times, are saved right away as usual.
    * @template T
    * @param {string[]} ids
    * @param {() => Promise<T>} run
@@ -357,26 +362,63 @@ class Settings {
   static saveTogether(ids, run) {
     const saving = this.lastSaveTogether.then(async () => {
       await this.migrate()
-      const { values } = this.held = { ids: new Set(ids), values: new Map() }
+      const editTimes = (await this._findOne(SETTING_EDIT_TIMES))?.value ?? {}
+      const held = this.held = { ids: new Set(ids), values: new Map(), editTimes, writes: [] }
       try {
-        return await run()
+        try {
+          return await run()
+        } finally {
+          await this._saveHeld(held)
+        }
       } finally {
         this.held = null
-        if (values.size > 0) {
-          await db.settings.replaceManyAsync(await Promise.all([...values].map(([_id, value]) => encodeSetting(_id, value, this.cipher()))))
-        }
       }
     })
     this.lastSaveTogether = saving.catch(() => {})
     return saving
   }
 
+  static async _saveHeld({ values, writes }) {
+    const saved = new Map()
+    let writeCount
+    do {
+      writeCount = writes.length
+      await Promise.allSettled(writes)
+      const unsaved = [...values].filter(([_id, value]) => !saved.has(_id) || saved.get(_id) !== value)
+      if (unsaved.length > 0) {
+        await db.settings.replaceManyAsync(await Promise.all(unsaved.map(([_id, value]) => encodeSetting(_id, value, this.cipher()))))
+        for (const [_id, value] of unsaved) saved.set(_id, value)
+      }
+      // The user can change a setting during the transaction.
+    } while (writes.length > writeCount)
+  }
+
+  static async _hold(held, _id, value) {
+    if (_id === SETTING_EDIT_TIMES) {
+      const others = {
+        ...Object.fromEntries(Object.entries(held.editTimes).filter(([settingId]) => held.ids.has(settingId))),
+        ...Object.fromEntries(Object.entries(value).filter(([settingId]) => !held.ids.has(settingId))),
+      }
+      if (!areJsonValuesEqual(others, held.editTimes)) {
+        await this._save(_id, others)
+        held.editTimes = others
+      }
+    }
+    held.values.set(_id, value)
+  }
+
   static async upsert(_id, value) {
     if (_id === 'syncServerSnapshot') return syncSnapshot.write(value)
-    if (this.held?.ids.has(_id)) {
-      this.held.values.set(_id, value)
-      return
+    const held = this.held
+    if (held !== null && (held.ids.has(_id) || _id === SETTING_EDIT_TIMES)) {
+      const write = this._hold(held, _id, value)
+      held.writes.push(write)
+      return write
     }
+    return this._save(_id, value)
+  }
+
+  static async _save(_id, value) {
     this._invalidateSeenMarksPrefetch(_id)
     await this.migrate()
     const encoded = await encodeSetting(_id, value, this.cipher())

@@ -784,9 +784,11 @@ export async function saveSettingsTogether(store, settingIds, update) {
     return true
   }
   const ids = new Set(settingIds.flatMap(settingId => [settingId, ...SETTINGS_CHANGED_ALONG[settingId] ?? []]))
-  const previous = [...ids].map(settingId => [settingId, sharedSettingValue(store.state.settings, settingId)])
+  let previous = []
   try {
-    await DBSettingHandlers.saveTogether([...ids, 'syncServerSettingUpdatedAt'], async () => {
+    await DBSettingHandlers.saveTogether([...ids], async () => {
+      // Another import can run until now.
+      previous = [...ids].map(settingId => [settingId, sharedSettingValue(store.state.settings, settingId)])
       await update()
       // Updaters don't wait for the settings that their side effects save.
       await settingWritesSettled()
@@ -797,11 +799,8 @@ export async function saveSettingsTogether(store, settingIds, update) {
     // All of them first, else a side effect sees a mix of new and previous values and saves from it.
     for (const [settingId, value] of previous) store.commit(defaultMutationId(settingId), value)
     for (const [settingId] of previous) applySettingSideEffects(store, settingId, store.state.settings[settingId])
-    // Else sync takes the previous values for new edits. Settings that the user changed meanwhile were saved.
-    const otherEdits = Object.entries(store.state.settings.syncServerSettingUpdatedAt).filter(([settingId]) => !ids.has(settingId))
-    await updateSettingSyncTimestamp(store.commit, otherEdits.map(([settingId]) => settingId), (_, settingId) => Object.fromEntries(otherEdits)[settingId])
-      .catch(error => console.error(error))
-    store.commit('setSyncServerSettingUpdatedAt', { ...await readSavedSettingEditTimes(), ...Object.fromEntries(otherEdits) })
+    // Else sync takes the previous values for new edits.
+    store.commit('setSyncServerSettingUpdatedAt', await readSavedSettingEditTimes())
     return false
   }
 }
