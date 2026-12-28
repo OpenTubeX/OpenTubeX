@@ -377,8 +377,8 @@
   transform-origin: left top;
 }
 
-.scrollMiniProgress:has(.scrollMiniSeek:enabled:is(:hover, .scrollMiniSeeking, :focus-visible))::before,
-.scrollMiniProgress:has(.scrollMiniSeek:enabled:is(:hover, .scrollMiniSeeking, :focus-visible)) .scrollMiniProgressFill {
+.scrollMiniProgress:has(.scrollMiniSeek:enabled:is(:hover:where(:root:not(.touchInput) *), .scrollMiniSeeking, :focus-visible))::before,
+.scrollMiniProgress:has(.scrollMiniSeek:enabled:is(:hover:where(:root:not(.touchInput) *), .scrollMiniSeeking, :focus-visible)) .scrollMiniProgressFill {
   block-size: 6px;
 }
 

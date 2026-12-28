@@ -102,6 +102,18 @@ test('popularity aligns with the seek bar and follows seeking', async ({ app, pa
   expect(await bar.evaluate(element => element.matches(':hover'))).toBe(false)
   await sendTouch(session, 'touchEnd')
   await expect(graph).toBeHidden()
+
+  // A tap on the bar while the controls are hidden only shows them, but leaves the bar hovered.
+  await player.locator('.shaka-controls-container').evaluate(element => element.removeAttribute('casting'))
+  await page.mouse.move(0, 0)
+  await video.evaluate(element => element.play())
+  await expect(bar.locator('input')).toBeDisabled({ timeout: 15_000 })
+  await sendTouch(session, 'touchStart', { x: seekBounds.x + seekBounds.width * 0.3, y: touchY })
+  await sendTouch(session, 'touchEnd')
+  await expect(bar.locator('input')).toBeEnabled()
+  await expect(player).not.toHaveAttribute('data-seek-bar-hovered')
+  await expect(graph).toBeHidden()
+  await video.evaluate(element => element.pause())
   await session.detach()
 
   // Replacing metadata must remove the old graph, including after a UI rebuild.
