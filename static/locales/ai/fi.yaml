@@ -3809,6 +3809,7 @@ Subscription Groups:
   Delete Group: Poista ryhmä
   Delete Prompt: Poistetaanko ryhmä ”{groupName}”? Sen kanavien tilaukset säilyvät.
   Empty Group: Tässä ryhmässä ei ole nykyisen profiilin kanavia.
+  No Channels Here: Täällä ei ole tämän ryhmän kanavia.
   Save Failed: Ryhmää ei voitu tallentaa.
   Delete Failed: Ryhmää ei voitu poistaa.
   Group Icon: Ryhmän kuvake
@@ -3816,6 +3817,7 @@ Subscription Groups:
   Show Channels in All: Näytä kanavat Kaikki-syötteessä
   Show Channels in All Description: Kun tämä on pois käytöstä, vain tähän ryhmään kuuluvat kanavat piilotetaan Kaikki-tilaussyötteestä.
   All Hidden From All: Kaikki nykyisen profiilin kanavat on piilotettu Kaikki-syötteestä.
+  Hidden From All Here: Kaikki täällä olevat kanavat on piilotettu Kaikki-syötteestä.
   Ungrouped: Ryhmättömät
   No Ungrouped Channels: Jokainen nykyisen profiilin kanava kuuluu ryhmään.
 Yattee Server:

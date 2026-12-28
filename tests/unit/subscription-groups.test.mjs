@@ -3,9 +3,10 @@ import test from 'node:test'
 
 import {
   addChannelsToNamedGroups,
-  filterSubscriptionsByGroup,
-  filterSubscriptionsForFeed,
-  filterUngroupedSubscriptions,
+  createFeedGroupFilter,
+  createGroupFilter,
+  filterByGroup,
+  findGroupShowing,
   formatExportedGroupNames,
   normalizeSubscriptionGroups,
   parseImportedGroupNames,
@@ -54,47 +55,51 @@ test('synced group icons keep known icons and custom emojis', () => {
   assert.deepEqual(icons, ['newspaper', { type: 'emoji', value: '🏴󠁧󠁢󠁳󠁣󠁴󠁿' }, undefined, undefined, undefined, undefined, undefined])
 })
 
-test('a group limits subscriptions to its channels without changing their order', () => {
-  const subscriptions = [{ id: 'UCa' }, { id: 'UCb' }, { id: 'UCc' }]
-  assert.equal(filterSubscriptionsByGroup(subscriptions, null), subscriptions)
+const getKey = channel => channel.key
+const channelsOf = (...keys) => keys.map(key => ({ key }))
+
+test('a group limits channels of any platform to its members without changing their order', () => {
+  const channels = channelsOf('UCa', 'UCb', 'twitch:1', 'kick:1', 'rss:https://example.org/feed.xml')
+  const mixed = { id: 'mixed', name: 'Mixed', channelIds: ['rss:https://example.org/feed.xml', 'twitch:1', 'UCa', 'UCx'] }
+  assert.equal(filterByGroup(channels, createGroupFilter(null, [mixed]), getKey), channels)
+  // The same ID on another platform is another channel
   assert.deepEqual(
-    filterSubscriptionsByGroup(subscriptions, { id: 'g', name: 'G', channelIds: ['UCc', 'UCa', 'UCx'] }),
-    [{ id: 'UCa' }, { id: 'UCc' }]
+    filterByGroup(channels, createGroupFilter('mixed', [mixed]), getKey),
+    channelsOf('UCa', 'twitch:1', 'rss:https://example.org/feed.xml')
   )
 })
 
 test('the Ungrouped view keeps the channels in no group, including those of groups hidden from All', () => {
-  const subscriptions = [{ id: 'UCa' }, { id: 'UCb' }, { id: 'UCc' }, { id: 'UCd' }]
   const groups = [
-    { id: 'music', name: 'Music', channelIds: ['UCa'] },
+    { id: 'music', name: 'Music', channelIds: ['UCa', 'twitch:1'] },
     { id: 'hidden', name: 'Hidden', channelIds: ['UCc'], showInAll: false },
   ]
-  assert.deepEqual(filterUngroupedSubscriptions(subscriptions, groups), [{ id: 'UCb' }, { id: 'UCd' }])
+  assert.deepEqual(
+    filterByGroup(channelsOf('UCa', 'UCb', 'UCc', 'twitch:1', 'twitch:2'), createFeedGroupFilter(UNGROUPED_SUBSCRIPTION_GROUP_ID, groups), getKey),
+    channelsOf('UCb', 'twitch:2')
+  )
 })
 
 test('groups hidden from All exclude only channels not in any visible group', () => {
-  const subscriptions = [{ id: 'UCa' }, { id: 'UCb' }, { id: 'UCc' }, { id: 'UCd' }, { id: 'UCu' }]
+  const channels = channelsOf('UCa', 'UCb', 'UCc', 'twitch:1', 'UCu')
   const visible = { id: 'visible', name: 'Visible', channelIds: ['UCa', 'UCb'] }
-  const hidden1 = { id: 'hidden1', name: 'Hidden 1', channelIds: ['UCb', 'UCc', 'UCd'], showInAll: false }
-  const hidden2 = { id: 'hidden2', name: 'Hidden 2', channelIds: ['UCd'], showInAll: false }
+  const hidden1 = { id: 'hidden1', name: 'Hidden 1', channelIds: ['UCb', 'UCc', 'twitch:1'], showInAll: false }
+  const hidden2 = { id: 'hidden2', name: 'Hidden 2', channelIds: ['twitch:1'], showInAll: false }
+  const inFeed = (groupId, groups) => filterByGroup(channels, createFeedGroupFilter(groupId, groups), getKey)
 
   // No hidden groups keeps the original array reference
-  assert.equal(filterSubscriptionsForFeed(subscriptions, null, [visible]), subscriptions)
+  assert.equal(inFeed(null, [visible]), channels)
   // A hidden group whose channels are all in another visible group or outside the profile also keeps the reference
-  assert.equal(
-    filterSubscriptionsForFeed(subscriptions, null, [visible, { id: 'h', name: 'H', channelIds: ['UCb', 'UCother'], showInAll: false }]),
-    subscriptions
-  )
-  // In All: UCb stays (also in visible), UCu stays (ungrouped), UCc & UCd are excluded (exclusively in hidden groups)
-  assert.deepEqual(
-    filterSubscriptionsForFeed(subscriptions, null, [visible, hidden1, hidden2]),
-    [{ id: 'UCa' }, { id: 'UCb' }, { id: 'UCu' }]
-  )
+  assert.equal(inFeed(null, [visible, { id: 'h', name: 'H', channelIds: ['UCb', 'UCother'], showInAll: false }]), channels)
+  // In All: UCb stays (also in visible), UCu stays (ungrouped), UCc & twitch:1 are excluded (exclusively in hidden groups)
+  assert.deepEqual(inFeed(null, [visible, hidden1, hidden2]), channelsOf('UCa', 'UCb', 'UCu'))
   // Selecting a hidden group directly still shows its channels
-  assert.deepEqual(
-    filterSubscriptionsForFeed(subscriptions, hidden1, [visible, hidden1, hidden2]),
-    [{ id: 'UCb' }, { id: 'UCc' }, { id: 'UCd' }]
-  )
+  assert.deepEqual(inFeed('hidden1', [visible, hidden1, hidden2]), channelsOf('UCb', 'UCc', 'twitch:1'))
+
+  // Opening channels that All hides selects a group that has them
+  assert.equal(findGroupShowing(['UCa'], [visible, hidden1, hidden2]), null)
+  assert.equal(findGroupShowing(['twitch:1', 'UCc'], [visible, hidden2, hidden1]), 'hidden1')
+  assert.equal(findGroupShowing(['twitch:1', 'UCother'], [visible, hidden2, hidden1]), 'hidden2')
 })
 
 test('subscribed channels sort by name or the saved custom order', () => {

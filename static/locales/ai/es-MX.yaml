@@ -4228,6 +4228,7 @@ Subscription Groups:
   Delete Group: Eliminar Grupo
   Delete Prompt: ¿Eliminar el grupo "{groupName}"? Las suscripciones a sus canales se mantienen.
   Empty Group: Este grupo no tiene canales del perfil actual.
+  No Channels Here: Aquí no hay canales de este grupo.
   Save Failed: No se pudo guardar el grupo.
   Delete Failed: No se pudo eliminar el grupo.
   Group Icon: Icono del grupo
@@ -4235,6 +4236,7 @@ Subscription Groups:
   Show Channels in All: Mostrar canales en Todos
   Show Channels in All Description: Cuando está desactivado, los canales que solo pertenecen a este grupo se ocultan del feed de suscripciones Todos.
   All Hidden From All: Todos los canales del perfil actual están ocultos del feed Todos.
+  Hidden From All Here: Todos los canales de aquí están ocultos del feed Todos.
   Ungrouped: Sin grupo
   No Ungrouped Channels: Todos los canales del perfil actual están en un grupo.
 Yattee Server:

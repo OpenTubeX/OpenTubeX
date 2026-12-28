@@ -5,7 +5,12 @@
       :shown="isBannerShown"
       @dismiss="errorDismissed = true"
     />
-    <FtSkeletonGrid v-if="isLoading && !hasItems" />
+    <FtStatusMessage
+      v-if="channels.length > 0 && shownFollowedChannels.length === 0"
+      tone="neutral"
+      v-bind="getEmptyGroupState(t)"
+    />
+    <FtSkeletonGrid v-else-if="isLoading && !hasItems" />
     <!-- Generic, as the tabbed view shows it for each kind of item -->
     <FtStatusMessage
       v-else-if="!isLoading && !hasItems && !isBannerShown"
@@ -72,8 +77,10 @@ import {
   platformFeedLoading,
   refreshPlatformFeed,
   refreshPlatformFeedIfNeeded,
-  setPlatformItemsSeen
+  setPlatformItemsSeen,
+  shownFollowedChannels
 } from '../../helpers/platformFeed'
+import { getEmptyGroupState } from '../../helpers/emptyGroup'
 import { getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { filterFollowedFeedItems } from '../../helpers/subscriptionFilters'
 import { isFeedItemBlurred } from '../../helpers/blockedItems'
@@ -100,7 +107,7 @@ const avatars = computed(() => new Map(channels.value.map(channel => [getPlatfor
 const itemChannelKey = item => getPlatformChannelKey({ platform: item.platform, id: item.channelId })
 const allSections = computed(() => {
   // Unfollowed channels disappear right away
-  const keys = new Set(channels.value.map(getPlatformChannelKey))
+  const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
   const { live, videos, clips } = platformFeed.value
   return [
     { id: 'live', title: t('Global.Live'), items: live },
@@ -131,7 +138,7 @@ const hasNewContent = computed(() => shownNewItems.value.length > 0)
 const isLoading = platformFeedLoading
 
 const failedChannels = computed(() => {
-  const keys = new Set(channels.value.map(getPlatformChannelKey))
+  const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
   return platformFeedFailedChannels.value.filter(key => keys.has(key))
 })
 const errorDismissed = ref(false)
@@ -159,7 +166,7 @@ function refresh() {
 watch(channels, refreshPlatformFeedIfNeeded, { immediate: true })
 onActivated(refreshPlatformFeedIfNeeded)
 
-useFeedRefreshShortcut(() => channels.value.length > 0 && !isLoading.value, refresh)
+useFeedRefreshShortcut(() => shownFollowedChannels.value.length > 0 && !isLoading.value, refresh)
 
 defineExpose({
   refresh,

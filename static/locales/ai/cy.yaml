@@ -3838,6 +3838,7 @@ Subscription Groups:
   Delete Group: Dileu Grŵp
   Delete Prompt: Dileu'r grŵp "{groupName}"? Byddwch yn dal i danysgrifio i'w sianeli.
   Empty Group: Does dim sianeli o'r proffil presennol yn y grŵp hwn.
+  No Channels Here: Does dim sianeli o'r grŵp hwn yma.
   Save Failed: Methu cadw'r grŵp.
   Delete Failed: Methu dileu'r grŵp.
   Group Icon: Eicon grŵp
@@ -3845,6 +3846,7 @@ Subscription Groups:
   Show Channels in All: Dangos sianeli yn Pob un
   Show Channels in All Description: Pan gaiff ei analluogi, mae sianeli sydd yn y grŵp hwn yn unig yn cael eu cuddio o’r ffrwd tanysgrifiadau Pob un.
   All Hidden From All: Mae pob sianel yn y proffil cyfredol wedi’i chuddio o’r ffrwd Pob un.
+  Hidden From All Here: Mae pob sianel yma wedi’i chuddio o’r ffrwd Pob un.
   Ungrouped: Heb grŵp
   No Ungrouped Channels: Mae pob sianel yn y proffil cyfredol mewn grŵp.
 Yattee Server:

@@ -1,7 +1,7 @@
 import store from '../store/index'
 import { MAIN_PROFILE_ID } from '../../constants'
+import { addToGroupToastOptions } from './addToGroupToast'
 import { getCurrentYouTubeAccount } from './api/youtube-account'
-import { channelGroupPrompt } from './contextMenuPrompts'
 import { normalizeChannelHandle } from './feed-metadata'
 import { normalizeSubscriptionChannelSettings } from './subscription-channels'
 import { showToast } from './utils'
@@ -144,28 +144,17 @@ async function saveSubscription(queuedProfile, { id, name, thumbnail = null, han
  * @param {boolean} offerGroups
  */
 function showSubscribedToast(channels, t, offerGroups) {
-  // Without groups the button would only lead to creating one, which the subscription settings offer.
-  const addToGroup = offerGroups && store.getters.getSubscriptionGroupList.length > 0
   const count = channels.length
   showToast({
     message: count === 1
       ? t('Channel.Added channel to your subscriptions')
       : t('Channels.Subscribed To Channels', { count }, count),
     icon: ['fas', 'subscriptions'],
-    ...addToGroup && {
-      time: 5000,
-      buttons: [{
-        label: t('Subscription Groups.Add to Group'),
-        icon: ['fas', 'layer-group'],
-        primary: true,
-        action: () => {
-          channelGroupPrompt.value = {
-            channelIds: channels.map(channel => channel.id),
-            description: count === 1 ? channels[0].name : t('Global.Counts.Channel Count', { count }, count)
-          }
-        }
-      }]
-    }
+    ...offerGroups && addToGroupToastOptions(
+      channels.map(channel => channel.id),
+      count === 1 ? channels[0].name : t('Global.Counts.Channel Count', { count }, count),
+      t
+    )
   })
 }
 

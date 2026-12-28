@@ -3799,6 +3799,7 @@ Subscription Groups:
   Delete Group: 删除分组
   Delete Prompt: 要删除分组“{groupName}”吗？其中的频道仍会保持订阅。
   Empty Group: 此分组中没有当前配置文件的频道。
+  No Channels Here: 此处没有该分组的频道。
   Save Failed: 无法保存分组。
   Delete Failed: 无法删除分组。
   Group Icon: 分组图标
@@ -3806,6 +3807,7 @@ Subscription Groups:
   Show Channels in All: 在“全部”中显示频道
   Show Channels in All Description: 禁用后，仅属于此分组的频道将不会显示在“全部”订阅动态中。
   All Hidden From All: 当前配置文件中的所有频道均已从“全部”动态中隐藏。
+  Hidden From All Here: 此处的所有频道均已从“全部”动态中隐藏。
   Ungrouped: 未分组
   No Ungrouped Channels: 当前配置文件中的每个频道都已分组。
 Yattee Server:

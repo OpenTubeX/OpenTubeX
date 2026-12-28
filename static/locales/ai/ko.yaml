@@ -4239,6 +4239,7 @@ Subscription Groups:
   Delete Group: 그룹 삭제
   Delete Prompt: '"{groupName}" 그룹을 삭제하시겠습니까? 그룹에 속한 채널의 구독은 유지됩니다.'
   Empty Group: 이 그룹에는 현재 프로필의 채널이 없습니다.
+  No Channels Here: 여기에는 이 그룹의 채널이 없습니다.
   Save Failed: 그룹을 저장하지 못했습니다.
   Delete Failed: 그룹을 삭제하지 못했습니다.
   Group Icon: 그룹 아이콘
@@ -4246,6 +4247,7 @@ Subscription Groups:
   Show Channels in All: 전체에 채널 표시
   Show Channels in All Description: 비활성화하면 이 그룹에만 속한 채널은 전체 구독 피드에서 숨겨집니다.
   All Hidden From All: 현재 프로필의 모든 채널이 전체 피드에서 숨겨져 있습니다.
+  Hidden From All Here: 여기에 있는 모든 채널이 전체 피드에서 숨겨져 있습니다.
   Ungrouped: 그룹 없음
   No Ungrouped Channels: 현재 프로필의 모든 채널이 그룹에 속해 있습니다.
 Yattee Server:

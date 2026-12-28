@@ -3885,6 +3885,7 @@ Subscription Groups:
   Delete Group: Избриши групу
   Delete Prompt: Избрисати групу „{groupName}“? Наставићете да пратите њене канале.
   Empty Group: Ова група нема канале из тренутног профила.
+  No Channels Here: Овде нема канала из ове групе.
   Save Failed: Није могуће сачувати групу.
   Delete Failed: Није могуће избрисати групу.
   Group Icon: Икона групе
@@ -3892,6 +3893,7 @@ Subscription Groups:
   Show Channels in All: Прикажи канале у Све
   Show Channels in All Description: Када је онемогућено, канали који припадају само овој групи сакривени су из фида претплата Све.
   All Hidden From All: Сви канали у тренутном профилу су сакривени из фида Све.
+  Hidden From All Here: Сви канали овде су сакривени из фида Све.
   Ungrouped: Без групе
   No Ungrouped Channels: Сваки канал у тренутном профилу је у групи.
 Yattee Server:

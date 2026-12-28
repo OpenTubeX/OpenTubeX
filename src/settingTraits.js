@@ -14,7 +14,7 @@
  *   its own value instead of syncing it. Exports and backups keep it.
  * @property {false} [sync] Settings sync leaves it out for another reason.
  *   Exports and backups keep it.
- * @property {'syncServerSyncProfiles' | 'syncServerSyncPlaylists'} [requires]
+ * @property {'syncServerSyncProfiles' | 'syncServerSyncPlaylists' | 'syncServerSyncSubscriptions'} [requires]
  *   Syncs only while this sync option is on too.
  * @property {'syncServerSyncSubscriptions'} [syncsWith] Syncs with this sync
  *   option instead of the Settings option.
@@ -260,10 +260,12 @@ export const SETTING_TRAITS = Object.freeze({
   // Followed like subscriptions, so they sync with them.
   followedRssFeeds: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
   followedChannels: { sharedOnly: true, syncsWith: 'syncServerSyncSubscriptions' },
-  subscriptionGroups: { sharedOnly: true },
-  pinnedSubscriptionGroupIds: { sharedOnly: true },
+  // Groups and the channel order name the followed channels and feeds, which stay
+  // on this device while subscriptions don't sync.
+  subscriptionGroups: { sharedOnly: true, requires: 'syncServerSyncSubscriptions' },
+  pinnedSubscriptionGroupIds: { sharedOnly: true, requires: 'syncServerSyncSubscriptions' },
+  subscribedChannelsCustomOrder: { sharedOnly: true, requires: 'syncServerSyncSubscriptions' },
   timestampNotes: { sharedOnly: true },
-  subscribedChannelsCustomOrder: { sharedOnly: true },
   pinnedChannels: { sharedOnly: true },
   // Automatic metadata refreshes must not compete with user pin edits.
   pinnedChannelMetadata: { sharedOnly: true, sync: false },

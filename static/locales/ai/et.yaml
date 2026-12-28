@@ -3656,6 +3656,7 @@ Subscription Groups:
   Delete Group: Kustuta rühm
   Delete Prompt: Kas kustutada rühm „{groupName}“? Selle kanalite tellimused jäävad alles.
   Empty Group: Selles rühmas pole praeguse profiili kanaleid.
+  No Channels Here: Siin pole selle rühma kanaleid.
   Save Failed: Rühma ei õnnestunud salvestada.
   Delete Failed: Rühma ei õnnestunud kustutada.
   Group Icon: Rühma ikoon
@@ -3663,6 +3664,7 @@ Subscription Groups:
   Show Channels in All: Kuva kanaleid vaates Kõik
   Show Channels in All Description: Kui see on keelatud, peidetakse ainult sellesse gruppi kuuluvad kanalid tellimuste voost Kõik.
   All Hidden From All: Kõik praeguse profiili kanalid on voost Kõik peidetud.
+  Hidden From All Here: Kõik siinsed kanalid on voost Kõik peidetud.
   Ungrouped: Rühmata
   No Ungrouped Channels: Iga praeguse profiili kanal kuulub rühma.
 Yattee Server:

@@ -18,7 +18,8 @@ export const UNGROUPED_SUBSCRIPTION_GROUP_ID = 'ungrouped'
  * @typedef {object} SubscriptionGroup
  * @property {string} id
  * @property {string} name
- * @property {string[]} channelIds
+ * @property {string[]} channelIds the keys of its channels on any platform: the ID of a YouTube channel,
+ *   `getPlatformChannelKey` for other platforms, and `getRssFeedKey` for RSS feeds
  * @property {import('./groups.js').GroupIcon} [icon]
  * @property {boolean} [showInAll] whether this group's channels appear in the All subscription feed (defaults to true)
  */
@@ -36,27 +37,66 @@ export function normalizeSubscriptionGroups(value) {
 }
 
 /**
- * @template {{ id: string }} T
- * @param {T[]} subscriptions
- * @param {SubscriptionGroup | null} group
- * @returns {T[]}
+ * Which channels a selected group shows, by their key in `channelIds`.
+ * @param {string | null} groupId a group's ID, `UNGROUPED_SUBSCRIPTION_GROUP_ID`, or `null` for all channels
+ * @param {SubscriptionGroup[]} groups
+ * @returns {((key: string) => boolean) | null} `null` shows every channel
  */
-export function filterSubscriptionsByGroup(subscriptions, group) {
-  if (group == null) return subscriptions
-
-  const channelIds = new Set(group.channelIds)
-  return subscriptions.filter(channel => channelIds.has(channel.id))
+export function createGroupFilter(groupId, groups) {
+  if (groupId === null) return null
+  if (groupId === UNGROUPED_SUBSCRIPTION_GROUP_ID) {
+    const groupedKeys = new Set(groups.flatMap(group => group.channelIds))
+    return key => !groupedKeys.has(key)
+  }
+  const keys = new Set(groups.find(group => group.id === groupId)?.channelIds)
+  return key => keys.has(key)
 }
 
 /**
- * @template {{ id: string }} T
- * @param {T[]} subscriptions
- * @param {SubscriptionGroup[]} groups
- * @returns {T[]} the subscriptions that are in none of the groups
+ * Like `createGroupFilter`, for the feeds of the Subscriptions page. In the All
+ * feed (`groupId === null`), channels belonging exclusively to groups with
+ * `showInAll === false` are excluded; ungrouped channels and channels in at
+ * least one visible group stay included.
+ * @type {typeof createGroupFilter}
  */
-export function filterUngroupedSubscriptions(subscriptions, groups) {
-  const groupedIds = new Set(groups.flatMap(group => group.channelIds))
-  return subscriptions.filter(channel => !groupedIds.has(channel.id))
+export function createFeedGroupFilter(groupId, groups) {
+  if (groupId !== null) return createGroupFilter(groupId, groups)
+
+  const hiddenKeys = new Set()
+  const shownKeys = new Set()
+  for (const group of groups) {
+    const target = group.showInAll === false ? hiddenKeys : shownKeys
+    for (const key of group.channelIds) target.add(key)
+  }
+  return hiddenKeys.size === 0 ? null : key => !hiddenKeys.has(key) || shownKeys.has(key)
+}
+
+/**
+ * @template T
+ * @param {T[]} channels
+ * @param {ReturnType<typeof createGroupFilter>} isShown
+ * @param {(channel: T) => string} getKey
+ * @returns {T[]} `channels` itself when the group shows all of them
+ */
+export function filterByGroup(channels, isShown, getKey) {
+  if (!isShown) return channels
+  const shown = channels.filter(channel => isShown(getKey(channel)))
+  return shown.length === channels.length ? channels : shown
+}
+
+/**
+ * The selection whose feeds show the given channels: `null` for All when it
+ * shows them, otherwise a group with all of them, or else with the first one.
+ * @param {string[]} keys
+ * @param {SubscriptionGroup[]} groups
+ * @returns {string | null}
+ */
+export function findGroupShowing(keys, groups) {
+  const isShownInAll = createFeedGroupFilter(null, groups)
+  if (isShownInAll === null || keys.every(isShownInAll)) return null
+  const members = groups.map(group => ({ id: group.id, keys: new Set(group.channelIds) }))
+  return (members.find(group => keys.every(key => group.keys.has(key))) ??
+    members.find(group => group.keys.has(keys[0])))?.id ?? null
 }
 
 /**
@@ -78,36 +118,6 @@ export function getGroupsByChannelId(groups) {
     }
   }
   return groupsByChannelId
-}
-
-/**
- * Subscriptions shown by the Subscriptions feeds for the active group.
- * In the All feed (`group == null`), channels belonging exclusively to groups
- * with `showInAll === false` are excluded; ungrouped channels and channels in
- * at least one visible group stay included.
- * @template {{ id: string }} T
- * @param {T[]} subscriptions
- * @param {SubscriptionGroup | null} group
- * @param {SubscriptionGroup[]} [groups]
- * @returns {T[]}
- */
-export function filterSubscriptionsForFeed(subscriptions, group, groups = []) {
-  if (group != null) return filterSubscriptionsByGroup(subscriptions, group)
-
-  const hiddenChannelIds = new Set()
-  const shownChannelIds = new Set()
-  for (const candidate of groups) {
-    const target = candidate.showInAll === false ? hiddenChannelIds : shownChannelIds
-    for (const channelId of candidate.channelIds) {
-      target.add(channelId)
-    }
-  }
-  if (hiddenChannelIds.size === 0) return subscriptions
-
-  const isHidden = channel => hiddenChannelIds.has(channel.id) && !shownChannelIds.has(channel.id)
-  return subscriptions.some(isHidden)
-    ? subscriptions.filter(channel => !isHidden(channel))
-    : subscriptions
 }
 
 /**

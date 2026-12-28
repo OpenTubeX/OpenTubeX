@@ -3799,6 +3799,7 @@ Subscription Groups:
   Delete Group: Vymazať skupinu
   Delete Prompt: Vymazať skupinu "{groupName}"? Odbery jej kanálov zostanú zachované.
   Empty Group: Táto skupina neobsahuje žiadne kanály z aktuálneho profilu.
+  No Channels Here: Nie sú tu žiadne kanály z tejto skupiny.
   Save Failed: Skupinu sa nepodarilo uložiť.
   Delete Failed: Skupinu sa nepodarilo vymazať.
   Group Icon: Ikona skupiny
@@ -3806,6 +3807,7 @@ Subscription Groups:
   Show Channels in All: Zobrazovať kanály vo Všetko
   Show Channels in All Description: Ak je vypnuté, kanály zaradené iba v tejto skupine sa skryjú z informačného kanála odberov Všetko.
   All Hidden From All: Všetky kanály v aktuálnom profile sú skryté z informačného kanála Všetko.
+  Hidden From All Here: Všetky kanály tu sú skryté z informačného kanála Všetko.
   Ungrouped: Bez skupiny
   No Ungrouped Channels: Každý kanál v aktuálnom profile je v skupine.
 Yattee Server:

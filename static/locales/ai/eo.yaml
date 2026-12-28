@@ -441,6 +441,7 @@ Subscription Groups:
   Delete Group: Forigi grupon
   Delete Prompt: Ĉu forigi la grupon "{groupName}"? Ĝiaj kanaloj restas abonitaj.
   Empty Group: Ĉi tiu grupo havas neniun kanalon en la aktuala profilo.
+  No Channels Here: Ĉi tie estas neniu kanalo el ĉi tiu grupo.
   Save Failed: Ne eblis konservi la grupon.
   Delete Failed: Ne eblis forigi la grupon.
   Group Icon: Grupa piktogramo
@@ -448,6 +449,7 @@ Subscription Groups:
   Show Channels in All: Montri kanalojn en Ĉiuj
   Show Channels in All Description: Kiam malŝaltita, kanaloj nur en ĉi tiu grupo estas kaŝitaj de la abona fluo Ĉiuj.
   All Hidden From All: Ĉiuj kanaloj en la nuna profilo estas kaŝitaj de la fluo Ĉiuj.
+  Hidden From All Here: Ĉiuj kanaloj ĉi tie estas kaŝitaj de la fluo Ĉiuj.
   Ungrouped: Sen grupo
   No Ungrouped Channels: Ĉiu kanalo en la nuna profilo estas en grupo.
 Trending:

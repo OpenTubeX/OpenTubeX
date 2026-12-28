@@ -3769,6 +3769,7 @@ Subscription Groups:
   Delete Group: Удалить группу
   Delete Prompt: Удалить группу «{groupName}»? Подписки на её каналы сохранятся.
   Empty Group: В этой группе нет каналов из текущего профиля.
+  No Channels Here: Здесь нет каналов из этой группы.
   Save Failed: Не удалось сохранить группу.
   Delete Failed: Не удалось удалить группу.
   Group Icon: Значок группы
@@ -3776,6 +3777,7 @@ Subscription Groups:
   Show Channels in All: Показывать каналы во «Все»
   Show Channels in All Description: Если отключено, каналы, входящие только в эту группу, скрываются из ленты подписок «Все».
   All Hidden From All: Все каналы текущего профиля скрыты из ленты «Все».
+  Hidden From All Here: Все каналы здесь скрыты из ленты «Все».
   Ungrouped: Без группы
   No Ungrouped Channels: Все каналы текущего профиля распределены по группам.
 Yattee Server:

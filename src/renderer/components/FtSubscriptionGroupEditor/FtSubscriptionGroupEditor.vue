@@ -32,6 +32,9 @@
           :channel-name="channel.name"
           :channel-thumbnail="channel.thumbnail"
           :channel-handle="channel.handle"
+          :fallback-icon="channel.fallbackIcon"
+          :platform-name="channel.platformName"
+          :platform-icon="channel.platformIcon"
           selectable
           :selected="isSelected(channel.id)"
           @change="toggle(channel.id)"
@@ -52,7 +55,11 @@ import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
 
+import { findPlatformMetadata, getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
+import { getFollowedChannels } from '../../helpers/platformFeed'
+import { getRssFeedKey } from '../../helpers/rssFeeds'
+import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 
 const props = defineProps({
   /** The group to edit, or `null` to create one */
@@ -79,8 +86,9 @@ const channels = computed(() => {
     : null
   const collator = new Intl.Collator([locale.value, 'en'], { sensitivity: 'base', numeric: true })
 
-  // Groups can hold any channel of the profiles that share subscriptions
-  return store.getters.getSubscriptionRootProfile.subscriptions
+  // Groups can hold any channel of the profiles that share subscriptions, and
+  // everything followed on other platforms
+  const subscriptions = store.getters.getSubscriptionRootProfile.subscriptions
     .map(({ id, name, thumbnail, handle }) => ({
       id,
       name: name ?? id,
@@ -88,6 +96,27 @@ const channels = computed(() => {
       searchText: handle ? `${name ?? id}\n${handle}` : name ?? id,
       thumbnail: instanceUrl === null ? thumbnail : youtubeImageUrlToInvidious(thumbnail, instanceUrl)
     }))
+  const followed = getFollowedChannels().map(channel => ({
+    id: getPlatformChannelKey(channel),
+    name: channel.name,
+    handle: null,
+    searchText: channel.name,
+    thumbnail: channel.avatar ?? null,
+    platformName: findPlatformMetadata(channel.platform)?.name ?? channel.platform,
+    platformIcon: PLATFORM_ICONS[channel.platform] ?? ['fas', 'globe']
+  }))
+  const rssFeeds = supportsYtDlp && store.getters.getEnableRssFeeds ? store.getters.getFollowedRssFeeds : []
+  const feeds = rssFeeds.map(feed => ({
+    id: getRssFeedKey(feed.url),
+    name: feed.title || feed.url,
+    handle: null,
+    searchText: `${feed.title}\n${feed.url}`,
+    thumbnail: feed.avatar ?? null,
+    fallbackIcon: ['fas', 'rss'],
+    platformName: t('Subscriptions.RSS Feeds.Tab'),
+    platformIcon: ['fas', 'rss']
+  }))
+  return [...subscriptions, ...followed, ...feeds]
     .sort((a, b) => collator.compare(a.name, b.name))
 })
 

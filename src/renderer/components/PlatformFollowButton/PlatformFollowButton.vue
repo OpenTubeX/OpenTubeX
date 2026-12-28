@@ -1,15 +1,14 @@
 <template>
-  <!-- Filled until followed, then tonal, like the subscribe button -->
+  <!-- Filled until followed, then tonal with options, like the subscribe button of YouTube channels -->
   <FtButton
-    v-if="!hasOptions"
-    :label="followed ? t('Subscriptions.Platforms.Following') : t('Subscriptions.Platforms.Follow')"
-    :icon="['fas', followed ? 'check' : 'user-plus']"
+    v-if="!followed"
+    :label="t('Subscriptions.Platforms.Follow')"
+    :icon="['fas', 'user-plus']"
     :disabled="busy"
     theme="primary"
-    :variant="followed ? 'tonal' : 'filled'"
+    variant="filled"
     @click="toggle"
   />
-  <!-- With options, like the subscribe button of YouTube channels -->
   <div
     v-else
     ref="followButton"
@@ -23,14 +22,18 @@
     >
       <FtButton
         :no-border="true"
-        :label="t('Subscriptions.Platforms.Following')"
         :icon="['fas', 'check']"
         :disabled="busy"
         class="subscribeButton hasProfileDropdownToggle"
         theme="primary"
         variant="tonal"
         @click="toggle"
-      />
+      >
+        <template #label>
+          <!-- Lists on phones hide it, like the label of the subscribe button -->
+          <span class="subscribeLabel">{{ t('Subscriptions.Platforms.Following') }}</span>
+        </template>
+      </FtButton>
       <!-- Like the bell of YouTube channels -->
       <button
         v-if="notificationsShown"
@@ -56,6 +59,7 @@
     <!-- Phones show the options in a bottom sheet; elsewhere the sheet is only a wrapper. -->
     <FtMobileSheet
       v-if="optionsOpen"
+      ref="sheet"
       :enabled="optionsSheet"
       :open="optionsSheetOpen"
       :title="t('Subscriptions.Platforms.Follow Settings')"
@@ -138,25 +142,51 @@
                     @change="updateAutoplayLive"
                   />
                 </div>
+                <div
+                  role="group"
+                  class="preferenceSection"
+                  :aria-labelledby="`${id}-groups`"
+                >
+                  <p
+                    :id="`${id}-groups`"
+                    class="preferenceLabel"
+                  >
+                    <FtIcon
+                      :icon="['fas', 'layer-group']"
+                    />
+                    {{ t('Subscription Groups.Groups') }}
+                  </p>
+                  <FtSubscriptionGroupChips
+                    :channel-ids="[followedKey]"
+                    @new-group="openGroupEditor"
+                  />
+                </div>
               </div>
             </div>
           </div>
         </Transition>
       </Teleport>
     </FtMobileSheet>
+    <FtSubscriptionGroupEditor
+      v-if="groupEditorOpen"
+      :initial-channel-ids="[followedKey]"
+      @close="groupEditorOpen = false"
+    />
   </div>
 </template>
 
 <script setup>
 import { FtIcon } from '@opentubex/icons'
-import { computed, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../FtButton/FtButton.vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
+import FtSubscriptionGroupChips from '../FtSubscriptionGroupChips/FtSubscriptionGroupChips.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
+import { offerGroupsForFollowed } from '../../helpers/addToGroupToast'
 import { confirmUnsubscription } from '../../helpers/contextMenuPrompts'
 import { supportsNotificationHistory } from '../../helpers/notificationHistory'
 import {
@@ -169,7 +199,9 @@ import {
 } from '../../helpers/platformFeed'
 import { showToast } from '../../helpers/utils'
 import { useOptionsDropdown } from '../../composables/useOptionsDropdown'
-import { findPlatformMetadata } from '../../../platforms/routes'
+import { findPlatformMetadata, getPlatformChannelKey } from '../../../platforms/routes'
+
+const FtSubscriptionGroupEditor = defineAsyncComponent(() => import('../FtSubscriptionGroupEditor/FtSubscriptionGroupEditor.vue'))
 
 const props = defineProps({
   platform: {
@@ -186,6 +218,8 @@ const props = defineProps({
 const { t } = useI18n()
 
 const followed = computed(() => findFollowedChannel(props.platform, props.channelId))
+/** The channel's key in subscription groups */
+const followedKey = computed(() => followed.value ? getPlatformChannelKey(followed.value) : '')
 const busy = ref(false)
 
 async function toggle() {
@@ -199,8 +233,13 @@ async function toggle() {
     if (channel) {
       // Only the channel the confirmation named, unless it was unfollowed elsewhere meanwhile
       if (findFollowedChannel(channel.platform, channel.id)) await unfollowPlatformChannel(channel)
-    } else if (await followPlatformChannel(props.platform, props.channelId) === null) {
-      showToast({ message: t('Subscriptions.Platforms.Channel Not Found'), icon: ['fas', 'circle-exclamation'] })
+    } else {
+      const result = await followPlatformChannel(props.platform, props.channelId)
+      if (result === null) {
+        showToast({ message: t('Subscriptions.Platforms.Channel Not Found'), icon: ['fas', 'circle-exclamation'] })
+      } else if (result.followed) {
+        offerGroupsForFollowed(getPlatformChannelKey(result.channel), result.channel.name, t)
+      }
     }
   } catch (error) {
     console.error('Failed to follow the channel', error)
@@ -218,10 +257,8 @@ async function toggle() {
 // The streams play in background tabs
 const autoplayShown = computed(() => !!process.env.IS_ELECTRON && store.getters.getTabsEnabled && props.platform === 'twitch' && !!followed.value)
 const platformMetadata = computed(() => findPlatformMetadata(props.platform))
-// The platforms whose live streams aren't announced have no options yet
 const notificationsShown = computed(() => supportsNotificationHistory && platformMetadata.value?.liveNotifications === true && !!followed.value &&
   store.getters.getNotificationMode !== 'off')
-const hasOptions = computed(() => autoplayShown.value || notificationsShown.value)
 
 const notifications = computed(() => followed.value ? getPlatformChannelNotifications(followed.value) : [])
 const notificationsOn = computed(() => notifications.value.length > 0)
@@ -309,6 +346,7 @@ const anchor = `--platform-follow-${id}`
 const followButton = useTemplateRef('followButton')
 const buttonList = useTemplateRef('buttonList')
 const dropdown = useTemplateRef('dropdown')
+const sheet = useTemplateRef('sheet')
 const {
   isOpen: optionsOpen,
   isSheet: optionsSheet,
@@ -322,9 +360,27 @@ const {
 } = useOptionsDropdown({ control: followButton, trigger: buttonList, dropdown, anchor })
 
 // Unfollowing leaves no options
-watch(hasOptions, (value) => {
+watch(followed, (value) => {
   if (!value) optionsOpen.value = false
 })
+
+const groupEditorOpen = ref(false)
+
+function openGroupEditor() {
+  if (optionsSheet.value) {
+    // Replaces the sheet right away, so the editor doesn't wait for its exit animation
+    optionsSheetOpen.value = false
+    sheet.value?.handoff(() => {
+      // So that closing the editor returns focus there, like closing the sheet
+      followButton.value?.querySelector('.profileDropdownToggle')?.focus({ preventScroll: true })
+      groupEditorOpen.value = true
+    })
+    return
+  }
+  closeOptions()
+  // After the toggle has focus again, so that closing the editor returns there
+  nextTick(() => { groupEditorOpen.value = true })
+}
 
 onBeforeUnmount(() => {
   // A bell save that settles later confirms nothing

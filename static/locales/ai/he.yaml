@@ -3863,6 +3863,7 @@ Subscription Groups:
   Delete Group: מחיקת קבוצה
   Delete Prompt: למחוק את הקבוצה „{groupName}”? המינויים לערוצים שבה יישמרו.
   Empty Group: בקבוצה זו אין ערוצים מהפרופיל הנוכחי.
+  No Channels Here: אין כאן ערוצים מהקבוצה הזו.
   Save Failed: לא ניתן לשמור את הקבוצה.
   Delete Failed: לא ניתן למחוק את הקבוצה.
   Group Icon: סמל הקבוצה
@@ -3870,6 +3871,7 @@ Subscription Groups:
   Show Channels in All: הצגת ערוצים בלשונית הכול
   Show Channels in All Description: כאשר האפשרות מושבתת, ערוצים שנמצאים רק בקבוצה זו מוסתרים מפיד המינויים הכול.
   All Hidden From All: כל הערוצים בפרופיל הנוכחי מוסתרים מפיד הכול.
+  Hidden From All Here: כל הערוצים כאן מוסתרים מפיד הכול.
   Ungrouped: ללא קבוצה
   No Ungrouped Channels: כל ערוץ בפרופיל הנוכחי נמצא בקבוצה.
 Yattee Server:

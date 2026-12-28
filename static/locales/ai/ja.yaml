@@ -3799,6 +3799,7 @@ Subscription Groups:
   Delete Group: グループの削除
   Delete Prompt: グループ「{groupName}」を削除しますか？グループ内のチャンネルの登録は解除されません。
   Empty Group: このグループには、現在のプロファイルのチャンネルがありません。
+  No Channels Here: ここには、このグループのチャンネルはありません。
   Save Failed: グループを保存できませんでした。
   Delete Failed: グループを削除できませんでした。
   Group Icon: グループアイコン
@@ -3806,6 +3807,7 @@ Subscription Groups:
   Show Channels in All: 「すべて」にチャンネルを表示
   Show Channels in All Description: 無効にすると、このグループのみに属するチャンネルは「すべて」の登録チャンネルフィードから非表示になります。
   All Hidden From All: 現在のプロファイルのすべてのチャンネルが「すべて」フィードから非表示になっています。
+  Hidden From All Here: ここにあるすべてのチャンネルが「すべて」フィードから非表示になっています。
   Ungrouped: グループなし
   No Ungrouped Channels: 現在のプロファイルのすべてのチャンネルがグループに入っています。
 Yattee Server:

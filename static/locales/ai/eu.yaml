@@ -3809,6 +3809,7 @@ Subscription Groups:
   Delete Group: Ezabatu taldea
   Delete Prompt: '"{groupName}" taldea ezabatu nahi duzu? Bere kanaletako harpidetzak mantendu egingo dira.'
   Empty Group: Talde honek ez du uneko profileko kanalik.
+  No Channels Here: Hemen ez dago talde honetako kanalik.
   Save Failed: Ezin izan da taldea gorde.
   Delete Failed: Ezin izan da taldea ezabatu.
   Group Icon: Taldearen ikonoa
@@ -3816,6 +3817,7 @@ Subscription Groups:
   Show Channels in All: Erakutsi kanalak Guztiak atalean
   Show Channels in All Description: Desgaituta dagoenean, talde honetan soilik dauden kanalak Guztiak harpidetzen jarioko bistatik ezkutatzen dira.
   All Hidden From All: Uneko profileko kanal guztiak Guztiak jarioko bistatik ezkutatuta daude.
+  Hidden From All Here: Hemengo kanal guztiak Guztiak jarioko bistatik ezkutatuta daude.
   Ungrouped: Talderik gabe
   No Ungrouped Channels: Uneko profileko kanal guztiak talde batean daude.
 Yattee Server:

@@ -897,3 +897,90 @@ test.describe('hiding subscription groups from the All feed', () => {
     })
   })
 })
+
+test.describe('groups with channels of several platforms', () => {
+  const STREAMER = { platform: 'twitch', id: '1001', name: 'Streamer', url: 'https://www.twitch.tv/streamer' }
+  const OTHER_STREAMER = { platform: 'twitch', id: '1002', name: 'Other Streamer', url: 'https://www.twitch.tv/other' }
+  const NEWS_FEED = { url: 'https://rss.example.test/news.xml', title: 'News Feed' }
+  const BLOG_FEED = { url: 'https://rss.example.test/blog.xml', title: 'Blog Feed' }
+  const platformsTab = page => page.locator('[data-platforms-tab]')
+  const rssTab = page => page.locator('[data-rss-feeds-tab]')
+  const feedTitles = page => page.locator('#subscriptionsPanel .h3Title')
+
+  test.use({
+    seed: seed({
+      enableRssFeeds: true,
+      followedChannels: [STREAMER, OTHER_STREAMER],
+      followedRssFeeds: [NEWS_FEED, BLOG_FEED],
+      twitchLiveNotifications: false,
+      newSubscriptionFeedView: 'combined',
+      platformFeedView: 'combined',
+      subscriptionGroups: [{ id: 'videos', name: 'Videos', channelIds: [BETA] }],
+      pinnedSubscriptionGroupIds: ['videos']
+    })
+  })
+
+  test('fills a group with YouTube, Twitch and RSS, which filters every feed and the channels', async ({ page }) => {
+    await page.route('https://gql.twitch.tv/gql', route => {
+      const { variables } = route.request().postDataJSON()
+      const users = [STREAMER, OTHER_STREAMER].map(({ id, name }) => ({
+        id,
+        login: name.toLowerCase().replace(' ', ''),
+        displayName: name,
+        profileImageURL: null,
+        stream: null,
+        videos: { edges: [{ node: { id: `${id}1`, title: `${name} VOD`, publishedAt: new Date(now - HOUR).toISOString(), lengthSeconds: 60, previewThumbnailURL: null } }] },
+        clips: { edges: [] }
+      }))
+      return route.fulfill({ json: { data: { users: (variables.ids ?? []).map(id => users.find(user => user.id === id) ?? null) } } })
+    })
+    await page.route('https://rss.example.test/*.xml', route => {
+      const { title } = [NEWS_FEED, BLOG_FEED].find(feed => feed.url === route.request().url())
+      return route.fulfill({
+        contentType: 'application/rss+xml',
+        body: `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><item><title>${title} item</title><link>https://rss.example.test/${title.length}</link><pubDate>${new Date(now - HOUR).toUTCString()}</pubDate></item></channel></rss>`
+      })
+    })
+
+    await goTo(page, 'subscribedchannels')
+    await page.getByRole('combobox', { name: 'Platform' }).click()
+    await page.getByRole('option', { name: 'All platforms' }).click()
+    await expect(channelNames(page)).toHaveCount(7)
+    await page.getByRole('button', { name: 'New Group' }).click()
+    const editor = page.getByRole('dialog', { name: 'New Group' })
+    await editor.getByRole('textbox', { name: 'Group Name' }).fill('Mixed')
+    for (const name of ['Alpha Channel', 'News Feed RSS', 'Streamer Twitch']) {
+      await editor.getByRole('checkbox', { name, exact: true }).click()
+    }
+    await editor.getByRole('button', { name: 'Create' }).click()
+    await expect.poll(async () => (await storedGroups(page)).find(group => group.name === 'Mixed')?.channelIds.toSorted())
+      .toEqual([ALPHA, `rss:${NEWS_FEED.url}`, 'twitch:1001'].toSorted())
+    await expect(channelNames(page)).toHaveText(['Alpha Channel', 'News Feed', 'Streamer'])
+
+    // The other platforms' feeds show only the group's channels, also what is new and marked as seen
+    await goTo(page, 'subscriptions')
+    await platformsTab(page).click()
+    await expect(feedTitles(page)).toHaveText(['Streamer VOD'])
+    await rssTab(page).click()
+    await expect(feedTitles(page)).toHaveText(['News Feed item'])
+    await page.evaluate(() => {
+      const keys = ['twitch:1001\n10011', 'twitch:1002\n10021']
+      return window.$store.dispatch('mergeRssFeedSeenItems', { keys, seen: false })
+    })
+    await page.locator('[data-subscription-feed-tab="all"]').click()
+    await expect(page.locator('[data-new-feed-section="platforms"] .h3Title')).toHaveText(['Streamer VOD'])
+    await expect(feedVideo(page, 'Beta Channel upload')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Mark All as Seen' }).click()
+    await expect(page.locator('[data-new-feed-section="platforms"]')).toHaveCount(0)
+    await groups(page).getByRole('tab', { name: 'All' }).click()
+    await expect(page.locator('[data-new-feed-section="platforms"] .h3Title')).toHaveText(['Other Streamer VOD'])
+
+    // A group without channels on a platform says so, and opening it leaves that platform's feed
+    await platformsTab(page).click()
+    await groups(page).getByRole('tab', { name: 'Videos' }).click()
+    await expect(page.getByText('This group has no channels here.')).toBeVisible()
+    await page.locator('.sideNav .pinnedSubscriptionGroups .navChannel').click()
+    await expect(platformsTab(page)).toHaveAttribute('aria-selected', 'false')
+    await expect(groups(page).getByRole('tab', { name: 'Videos' })).toHaveAttribute('aria-selected', 'true')
+  })
+})

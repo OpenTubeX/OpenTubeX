@@ -3800,6 +3800,7 @@ Subscription Groups:
   Delete Group: Csoport törlése
   Delete Prompt: Törli a(z) „{groupName}” csoportot? A csatornáira való feliratkozások megmaradnak.
   Empty Group: Ebben a csoportban nincsenek csatornák a jelenlegi profilból.
+  No Channels Here: Itt nincsenek csatornák ebből a csoportból.
   Save Failed: Nem sikerült menteni a csoportot.
   Delete Failed: Nem sikerült törölni a csoportot.
   Group Icon: Csoportikon
@@ -3807,6 +3808,7 @@ Subscription Groups:
   Show Channels in All: Csatornák megjelenítése az Összes lapon
   Show Channels in All Description: Kikapcsolva a csak ehhez a csoporthoz tartozó csatornák rejtve maradnak az Összes feliratkozási hírfolyamban.
   All Hidden From All: Az aktuális profil összes csatornája rejtve van az Összes hírfolyamból.
+  Hidden From All Here: Az itteni összes csatorna rejtve van az Összes hírfolyamból.
   Ungrouped: Csoport nélkül
   No Ungrouped Channels: Az aktuális profil minden csatornája csoportban van.
 Yattee Server:

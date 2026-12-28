@@ -4285,6 +4285,7 @@ Subscription Groups:
   Delete Group: Ištrinti grupę
   Delete Prompt: Ištrinti grupę „{groupName}“? Jos kanalų prenumeratos išliks.
   Empty Group: Šioje grupėje nėra dabartinio profilio kanalų.
+  No Channels Here: Čia nėra šios grupės kanalų.
   Save Failed: Nepavyko išsaugoti grupės.
   Delete Failed: Nepavyko ištrinti grupės.
   Group Icon: Grupės piktograma
@@ -4292,6 +4293,7 @@ Subscription Groups:
   Show Channels in All: Rodyti kanalus skiltyje Visi
   Show Channels in All Description: Išjungus, tik šiai grupei priklausantys kanalai paslepiami iš prenumeratų srauto Visi.
   All Hidden From All: Visi dabartinio profilio kanalai yra paslėpti iš srauto Visi.
+  Hidden From All Here: Visi čia esantys kanalai yra paslėpti iš srauto Visi.
   Ungrouped: Be grupės
   No Ungrouped Channels: Kiekvienas dabartinio profilio kanalas yra grupėje.
 Yattee Server:

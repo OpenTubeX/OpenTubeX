@@ -3803,6 +3803,7 @@ Subscription Groups:
   Delete Group: حذف المجموعة
   Delete Prompt: هل تريد حذف المجموعة "{groupName}"؟ سيبقى اشتراكك في قنواتها.
   Empty Group: لا تحتوي هذه المجموعة على أي قنوات من الملف الشخصي الحالي.
+  No Channels Here: لا توجد هنا قنوات من هذه المجموعة.
   Save Failed: تعذّر حفظ المجموعة.
   Delete Failed: تعذّر حذف المجموعة.
   Group Icon: أيقونة المجموعة
@@ -3810,6 +3811,7 @@ Subscription Groups:
   Show Channels in All: إظهار القنوات في الكل
   Show Channels in All Description: عند تعطيله، تُخفى القنوات الموجودة في هذه المجموعة فقط من خلاصة الاشتراكات «الكل».
   All Hidden From All: جميع القنوات في الملف الشخصي الحالي مخفية من خلاصة «الكل».
+  Hidden From All Here: جميع القنوات هنا مخفية من خلاصة «الكل».
   Ungrouped: بلا مجموعة
   No Ungrouped Channels: كل قناة في الملف الشخصي الحالي ضمن مجموعة.
 Yattee Server:

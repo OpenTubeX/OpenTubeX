@@ -3804,6 +3804,7 @@ Subscription Groups:
   Delete Group: Ștergeți grupul
   Delete Prompt: Ștergeți grupul "{groupName}"? Abonamentele la canalele sale vor fi păstrate.
   Empty Group: Acest grup nu conține canale din profilul curent.
+  No Channels Here: Aici nu există canale din acest grup.
   Save Failed: Grupul nu a putut fi salvat.
   Delete Failed: Grupul nu a putut fi șters.
   Group Icon: Pictograma grupului
@@ -3811,6 +3812,7 @@ Subscription Groups:
   Show Channels in All: Afișează canalele în Toate
   Show Channels in All Description: Când este dezactivată, canalele care aparțin doar acestui grup sunt ascunse din fluxul de abonamente Toate.
   All Hidden From All: Toate canalele din profilul curent sunt ascunse din fluxul Toate.
+  Hidden From All Here: Toate canalele de aici sunt ascunse din fluxul Toate.
   Ungrouped: Fără grup
   No Ungrouped Channels: Fiecare canal din profilul curent face parte dintr-un grup.
 Yattee Server:

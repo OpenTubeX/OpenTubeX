@@ -163,7 +163,7 @@
                       @change="updateNewFeedSortBy"
                     />
                     <FtSelect
-                      v-if="currentTab === 'platforms' && followedPlatforms.length > 1"
+                      v-if="currentTab === 'platforms' && shownPlatforms.length > 1"
                       class="headerSortSelect headerFilterSelect"
                       hide-label
                       :placeholder="$t('Subscriptions.Platforms.Platform')"
@@ -174,7 +174,7 @@
                       @change="setPlatformFeedFilter"
                     />
                     <FtSelect
-                      v-if="currentTab === 'feeds' && followedRssFeeds.length > 1"
+                      v-if="currentTab === 'feeds' && shownRssFeeds.length > 1"
                       class="headerSortSelect headerFilterSelect"
                       hide-label
                       searchable
@@ -287,6 +287,7 @@
         </FtTabs>
         <FtTabs
           v-if="currentTab === 'platforms' && platformFeedView === 'tabbed'"
+          ref="newFeedTabsRef"
           class="newFeedTabs"
           :aria-label="$t('Subscriptions.Platforms.Content Tabs')"
         >
@@ -430,11 +431,13 @@ import { isSubscriptionRefreshReserved, takeSubscriptionFeedRefreshRequest } fro
 import { usePanelArrowNavigation } from '../../composables/usePanelArrowNavigation'
 import { useSubscriptionPremiereUpdates } from '../../composables/useSubscriptionPremiereUpdates'
 import { getSubscriptionsForFeed } from '../../helpers/subscription-channels'
+import { findGroupShowing } from '../../helpers/subscription-groups'
 import { SUBSCRIPTION_FEEDS } from '../../helpers/subscriptionFeeds'
-import { getEnabledSubscriptionFeedSources, getNewSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
+import { getEnabledSubscriptionFeedSources, isNewSubscriptionFeedContentType } from '../../helpers/newSubscriptionFeed'
 import { readStored, writeStored } from '../../helpers/deviceStorage'
 import {
   activeRssFeedFilter,
+  getRssFeedKey,
   getRssFeedsAutoRefreshInterval,
   openRssFeedManager,
   refreshRssFeeds,
@@ -442,7 +445,8 @@ import {
   rssFeedsNextAutoRefresh,
   rssFeedsRefreshing,
   setRssFeedFilter,
-  setRssFeedItemsSeen
+  setRssFeedItemsSeen,
+  shownRssFeeds
 } from '../../helpers/rssFeeds'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import {
@@ -453,7 +457,6 @@ import {
 } from '../../helpers/feedsRefreshedTogether'
 import {
   activePlatformFeedFilter,
-  followedPlatforms,
   getFollowedChannels,
   getPlatformFeedAutoRefreshInterval,
   platformFeed,
@@ -462,7 +465,9 @@ import {
   platformFeedRefreshing,
   refreshPlatformFeed,
   setPlatformFeedFilter,
-  setPlatformItemsSeen
+  setPlatformItemsSeen,
+  shownFollowedChannels,
+  shownPlatforms
 } from '../../helpers/platformFeed'
 import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { holdPageGesture } from '../../helpers/pageGestures'
@@ -712,7 +717,7 @@ const currentTabView = computed(() => currentTab.value === 'platforms' ? platfor
 
 const platformFilterOptions = computed(() => [
   { id: 'all', label: t('Subscriptions.Platforms.All Platforms'), icon: ['fas', 'globe'] },
-  ...followedPlatforms.value.map(platform => ({ id: platform.id, label: platform.name, icon: PLATFORM_ICONS[platform.id] }))
+  ...shownPlatforms.value.map(platform => ({ id: platform.id, label: platform.name, icon: PLATFORM_ICONS[platform.id] }))
 ])
 
 // The feeds in alphabetical order, which their search narrows down
@@ -720,7 +725,7 @@ const rssFeedFilterOptions = computed(() => {
   const collator = new Intl.Collator(locale.value)
   return [
     { url: 'all', label: t('Subscriptions.RSS Feeds.All Feeds'), avatar: undefined },
-    ...followedRssFeeds.value
+    ...shownRssFeeds.value
       .map(feed => ({ url: feed.url, label: feed.title || feed.url, avatar: feed.avatar }))
       .sort((a, b) => collator.compare(a.label, b.label))
   ]
@@ -1025,7 +1030,7 @@ const storedNewFeedTab = readStored(currentNewFeedTabStorageKey)
 const currentNewFeedTab = ref(storedNewFeedTab ?? 'videos')
 // Like the tabs, the dots leave out the items that the feed filters hide
 const rssFeedsHaveNewContent = computed(() => {
-  const urls = new Set(followedRssFeeds.value.map(feed => feed.url))
+  const urls = new Set(shownRssFeeds.value.map(feed => feed.url))
   return filterFollowedFeedItems(rssFeedItems.value.filter(item => urls.has(item.feedUrl)), store.getters, item => item.feedUrl)
     .some(item => item.isNew === true)
 })
@@ -1033,9 +1038,9 @@ const rssFeedsHaveNewContent = computed(() => {
 const newFeedRefreshesRssFeeds = computed(() => {
   return currentTab.value === 'new' && enableRssFeeds.value && followedRssFeeds.value.length > 0
 })
-/** Whether the followed channels on other platforms have new live streams or uploads */
+/** Whether the shown channels on other platforms have new live streams or uploads */
 const platformsHaveNewContent = computed(() => {
-  const keys = new Set(followedChannels.value.map(getPlatformChannelKey))
+  const keys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
   const channelKey = item => getPlatformChannelKey({ platform: item.platform, id: item.channelId })
   return [platformFeed.value.live, platformFeed.value.videos].some(items => filterFollowedFeedItems(
     items.filter(item => keys.has(channelKey(item))),
@@ -1064,11 +1069,7 @@ const currentNewFeedRssTab = computed(() => {
     : enableRssFeeds.value && getEnabledSubscriptionFeedSources(store.getters).length === 0 &&
       followedChannels.value.length === 0
 })
-/** Whether the combined New feed holds subscription feeds, which groups filter, besides the RSS feeds and other platforms */
-const combinedNewFeedHasSubscriptions = computed(() => getNewSubscriptionFeedSources(store.getters).length > 0)
-const showsGroupBar = computed(() => hasSubscriptionGroups.value && currentTab.value !== 'feeds' &&
-  !currentPlatformsView.value && !currentNewFeedRssTab.value &&
-  (currentTab.value !== 'new' || newFeedView.value === 'tabbed' || combinedNewFeedHasSubscriptions.value))
+const showsGroupBar = computed(() => hasSubscriptionGroups.value && currentTab.value !== null)
 // The navigation marks the selected group's pin while the tab on screen shows it
 watchEffect(() => {
   if (isTabPresented?.value === true) subscriptionFeedShowsGroup.value = showsGroupBar.value
@@ -1122,7 +1123,12 @@ watch(() => route.query.tab, value => {
 
 // The feeds of the channel list open the RSS tab with only their items
 watch(() => route.query.rssFeed, (url) => {
-  if (typeof url === 'string' && followedRssFeeds.value.some(feed => feed.url === url)) setRssFeedFilter(url)
+  if (typeof url !== 'string' || !followedRssFeeds.value.some(feed => feed.url === url)) return
+  // The selected group can hide the feed
+  if (!shownRssFeeds.value.some(feed => feed.url === url)) {
+    store.dispatch('selectSubscriptionGroup', findGroupShowing([getRssFeedKey(url)], store.getters.getSubscriptionGroupList))
+  }
+  setRssFeedFilter(url)
 }, { immediate: true })
 
 // Groups pinned to the navigation open their group
@@ -1137,19 +1143,20 @@ watch(() => route.query.group, (groupId) => {
   router.replace({ query: otherQuery, state: { preserveScroll: true } })
 }, { immediate: true })
 
-/** Leaves the feeds that groups don't filter, the RSS feeds and other platforms */
+/** Leaves the feeds that show none of the selected group's channels, unless every feed shows none */
 function showGroupedFeed() {
-  const isGrouped = id => id !== 'feeds' && id !== 'platforms'
-  const groupedNewFeedTab = visibleNewFeedTabs.value.find(({ id }) => isGrouped(id))
-  const showsGroups = tab => tab !== 'new'
-    ? isGrouped(tab)
-    : (newFeedView.value === 'tabbed' ? groupedNewFeedTab !== undefined : combinedNewFeedHasSubscriptions.value)
+  const hasGroupChannels = feed => {
+    if (feed === 'feeds') return shownRssFeeds.value.length > 0
+    if (feed === 'platforms') return shownFollowedChannels.value.length > 0
+    return getSubscriptionsForFeed(activeSubscriptions.value, feed).length > 0
+  }
+  const groupedNewFeedTab = visibleNewFeedTabs.value.find(({ id }) => hasGroupChannels(id))
+  const showsGroup = tab => tab === 'new' ? groupedNewFeedTab !== undefined : hasGroupChannels(TAB_FEEDS[tab] ?? tab)
   // The selected tab can still be opening
-  const tab = showsGroups(selectedTab.value) ? selectedTab.value : visibleTabs.value.find(showsGroups)
+  const tab = showsGroup(selectedTab.value) ? selectedTab.value : visibleTabs.value.find(showsGroup)
   if (tab == null) return
   if (tab !== selectedTab.value) changeTab(tab)
-  // The New feed can still show its RSS or platforms tab
-  if (tab === 'new' && newFeedView.value === 'tabbed' && !isGrouped(currentNewFeedTab.value)) {
+  if (tab === 'new' && newFeedView.value === 'tabbed' && !hasGroupChannels(currentNewFeedTab.value)) {
     changeNewFeedTab(groupedNewFeedTab.id)
   }
 }
@@ -1322,7 +1329,7 @@ const markingShownContentAsSeen = computed(() => markingSeenScope.value !== null
  * @param {'videos' | 'shorts' | 'live' | 'community' | 'new' | 'feeds' | 'platforms'} tab
  * @param {'videos' | 'shorts' | 'live' | 'posts' | 'feeds' | 'platforms'} [newFeedTab=currentNewFeedTab.value]
  * @param {boolean} [shownOnly=false] Whether to mark only what the RSS or Platforms tab shows with its filters,
- * like its header's button does, instead of all its new items, like its context menu does
+ * like its header's button does, instead of all new items of the selected group, like its context menu does
  */
 async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnly = false) {
   if (markingSeenTab.value !== null) {
@@ -1361,20 +1368,21 @@ async function markAllAsSeen(tab, newFeedTab = currentNewFeedTab.value, shownOnl
     ]))
 
     // The RSS tab's button marks what it shows, with its filter
+    const shownFeedUrls = new Set(shownRssFeeds.value.map(feed => feed.url))
     const rssItems = !marksRssFeeds
       ? []
       : shownOnly && tab === 'feeds' && currentTab.value === 'feeds' && feedsPanel.value
         ? feedsPanel.value.shownNewItems
-        : rssFeedItems.value.filter(item => item.isNew === true)
+        : rssFeedItems.value.filter(item => item.isNew === true && shownFeedUrls.has(item.feedUrl))
     // The Platforms tab's button marks what it shows, with its filter and tab
     // The cache keeps the items of platforms the user stopped using, which stay new until they show again
-    const followedKeys = new Set(followedChannels.value.map(getPlatformChannelKey))
+    const shownKeys = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
     const platformItems = !marksPlatforms
       ? []
       : shownOnly && tab === 'platforms' && currentTab.value === 'platforms' && platformsPanel.value
         ? platformsPanel.value.shownNewItems
         : [...platformFeed.value.live, ...platformFeed.value.videos].filter(item => (
-            item.isNew === true && followedKeys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))
+            item.isNew === true && shownKeys.has(getPlatformChannelKey({ platform: item.platform, id: item.channelId }))
           ))
     const markSeen = async () => {
       setRssFeedItemsSeen(rssItems, true)
@@ -1531,8 +1539,8 @@ function refreshCurrentTab() {
 
 /** Whether the current tab shows any channels or feeds that can refresh */
 const currentTabHasSources = computed(() => {
-  if (currentPlatformsView.value) return followedChannels.value.length > 0
-  if (currentTab.value === 'feeds' || currentNewFeedRssTab.value) return followedRssFeeds.value.length > 0
+  if (currentPlatformsView.value) return shownFollowedChannels.value.length > 0
+  if (currentTab.value === 'feeds' || currentNewFeedRssTab.value) return shownRssFeeds.value.length > 0
   return activeSubscriptionList.value.length > 0 || newFeedRefreshesRssFeeds.value || newFeedRefreshesPlatforms.value
 })
 
@@ -2184,6 +2192,8 @@ watch([
   showHeaderActions,
   newFeedView,
   visibleNewFeedTabs,
+  platformFeedView,
+  platformFeedTabs,
   currentNewFeedRssTab,
   currentPlatformsView,
   () => store.getters.getSubscriptionGroupList

@@ -586,6 +586,7 @@ Subscription Groups:
   Delete Group: Delete Group
   Delete Prompt: Delete the group "{groupName}"? Its channels stay subscribed.
   Empty Group: This group has no channels in the current profile.
+  No Channels Here: This group has no channels here.
   Save Failed: The group could not be saved.
   Delete Failed: The group could not be deleted.
   Group Icon: Group icon
@@ -593,6 +594,7 @@ Subscription Groups:
   Show Channels in All: Show channels in All
   Show Channels in All Description: When disabled, channels only in this group are hidden from the All subscription feed.
   All Hidden From All: All channels in the current profile are hidden from the All feed.
+  Hidden From All Here: All channels here are hidden from the All feed.
   Ungrouped: Ungrouped
   No Ungrouped Channels: Every channel in the current profile is in a group.
 Trending:

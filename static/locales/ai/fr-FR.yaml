@@ -3770,6 +3770,7 @@ Subscription Groups:
   Delete Group: Supprimer le groupe
   Delete Prompt: Supprimer le groupe « {groupName} » ? Les abonnements à ses chaînes seront conservés.
   Empty Group: Ce groupe ne contient aucune chaîne du profil actuel.
+  No Channels Here: Aucune chaîne de ce groupe ici.
   Save Failed: Impossible d’enregistrer le groupe.
   Delete Failed: Impossible de supprimer le groupe.
   Group Icon: Icône du groupe
@@ -3777,6 +3778,7 @@ Subscription Groups:
   Show Channels in All: Afficher les chaînes dans Tous
   Show Channels in All Description: Lorsque cette option est désactivée, les chaînes présentes uniquement dans ce groupe sont masquées du flux d’abonnements Tous.
   All Hidden From All: Toutes les chaînes du profil actuel sont masquées du flux Tous.
+  Hidden From All Here: Toutes les chaînes ici sont masquées du flux Tous.
   Ungrouped: Sans groupe
   No Ungrouped Channels: Chaque chaîne du profil actuel fait partie d’un groupe.
 Yattee Server:

@@ -3811,6 +3811,7 @@ Subscription Groups:
   Delete Group: Dilemel ar strollad
   Delete Prompt: Dilemel ar strollad "{groupName}" ? Ar chadennoù ennañ a chomo koumanantet.
   Empty Group: N'eus chadenn ebet eus ar profil red er strollad-mañ.
+  No Channels Here: N'eus chadenn ebet eus ar strollad-mañ amañ.
   Save Failed: N'eus ket bet gallet enrollañ ar strollad.
   Delete Failed: N'eus ket bet gallet dilemel ar strollad.
   Group Icon: Arlun ar strollad
@@ -3818,6 +3819,7 @@ Subscription Groups:
   Show Channels in All: Diskouez ar chadennoù e An holl
   Show Channels in All Description: Pa vez diweredekaet, ar chadennoù a zo er strollad-mañ hepken a vez kuzhet diouzh al lanv koumanantoù An holl.
   All Hidden From All: Kuzhet eo holl chadennoù ar profil bremanel diouzh al lanv An holl.
+  Hidden From All Here: Kuzhet eo an holl chadennoù amañ diouzh al lanv An holl.
   Ungrouped: Hep strollad
   No Ungrouped Channels: Emañ pep chadenn eus ar profil bremanel en ur strollad.
 Yattee Server:

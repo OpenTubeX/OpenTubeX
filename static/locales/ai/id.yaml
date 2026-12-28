@@ -3816,6 +3816,7 @@ Subscription Groups:
   Delete Group: Hapus Grup
   Delete Prompt: Hapus grup "{groupName}"? Anda akan tetap berlangganan kanal di dalamnya.
   Empty Group: Grup ini tidak memiliki kanal dari profil saat ini.
+  No Channels Here: Tidak ada kanal dari grup ini di sini.
   Save Failed: Tidak dapat menyimpan grup.
   Delete Failed: Tidak dapat menghapus grup.
   Group Icon: Ikon grup
@@ -3823,6 +3824,7 @@ Subscription Groups:
   Show Channels in All: Tampilkan saluran di Semua
   Show Channels in All Description: Saat dinonaktifkan, saluran yang hanya ada di grup ini disembunyikan dari umpan langganan Semua.
   All Hidden From All: Semua saluran di profil saat ini disembunyikan dari umpan Semua.
+  Hidden From All Here: Semua kanal di sini disembunyikan dari umpan Semua.
   Ungrouped: Tanpa grup
   No Ungrouped Channels: Setiap kanal di profil saat ini sudah berada dalam grup.
 Yattee Server:

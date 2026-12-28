@@ -28,6 +28,7 @@ import { normalizeHttpUrl, withRequestTimeout } from '../../sharedUtils.js'
 import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../platforms/browserCheck.js'
 import { readLimitedBytes } from '../../platforms/request.js'
 import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
+import { filterByGroup } from './subscription-groups.js'
 
 const FETCH_TIMEOUT_MS = 15_000
 // Far above any real feed, but stops a pasted media file from filling the memory
@@ -291,9 +292,26 @@ export function setRssFeedFilter(feedUrl) {
   writeStored(FILTER_STORAGE_KEY, feedUrl)
 }
 
-/** The filter, or `all` once the user no longer follows its feed */
+/**
+ * The key of a feed among the channels of other platforms, such as in
+ * subscription groups.
+ * @param {string} url
+ */
+export function getRssFeedKey(url) {
+  return `rss:${url}`
+}
+
+/**
+ * The followed feeds whose items show for the selected subscription group
+ * @type {import('vue').ComputedRef<RssFeed[]>}
+ */
+export const shownRssFeeds = computed(() => supportsYtDlp && store.getters.getEnableRssFeeds
+  ? filterByGroup(store.getters.getFollowedRssFeeds, store.getters.getActiveFeedFilter, (/** @type {RssFeed} */ feed) => getRssFeedKey(feed.url))
+  : [])
+
+/** The filter, or `all` while its feed isn't shown */
 export const activeRssFeedFilter = computed(() => {
-  return store.getters.getFollowedRssFeeds.some(feed => feed.url === rssFeedFilter.value) ? rssFeedFilter.value : 'all'
+  return shownRssFeeds.value.some(feed => feed.url === rssFeedFilter.value) ? rssFeedFilter.value : 'all'
 })
 /** The feeds that the cached items belong to */
 let refreshedFeedUrls = new Set()

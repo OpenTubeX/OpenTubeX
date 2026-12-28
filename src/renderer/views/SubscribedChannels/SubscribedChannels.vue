@@ -117,7 +117,7 @@
         </template>
       </FtLibraryHeader>
       <FtSubscriptionGroupBar
-        v-if="selectedPlatform === 'youtube' && hasSubscriptions && hasSubscriptionGroups"
+        v-if="followsAnything && hasSubscriptionGroups"
         ref="groupBar"
         class="groupBar"
         panel-id="subscribedChannelsList"
@@ -240,19 +240,19 @@
             v-bind="canReorder ? { tag: 'div', name: 'channelMove' } : {}"
             class="channels"
             :class="{ listView: isListView }"
-            :role="selectedPlatform === 'youtube' && hasSubscriptionGroups ? 'tabpanel' : null"
+            :role="hasSubscriptionGroups ? 'tabpanel' : null"
             :data-skip-move="draggedChannelId !== null ? '' : null"
             @pointerdown.capture="startChannelDrag"
             @keydown="moveTileFocus"
           >
             <div
               v-for="(entry, index) in displayedChannels"
-              :key="entry.key"
+              :key="entry.id"
               class="channel"
-              :class="{ selected: selectedIds.has(entry.key) }"
+              :class="{ selected: selectedIds.has(entry.id) }"
               :data-playlist-drag-item="canReorder ? '' : null"
-              :data-video-id="canReorder ? entry.key : null"
-              @keydown="canReorder && moveWithKeyboard($event, entry.key)"
+              :data-video-id="canReorder ? entry.id : null"
+              @keydown="canReorder && moveWithKeyboard($event, entry.id)"
             >
               <div
                 v-if="canReorder"
@@ -268,14 +268,14 @@
                 />
               </div>
               <FtCheckboxList
-                v-if="isListView && entry.platform === 'youtube'"
+                v-if="isListView"
                 class="selectionCheckbox"
                 hide-labels
-                :model-value="selectedIds.has(entry.key) ? [entry.key] : []"
+                :model-value="selectedIds.has(entry.id) ? [entry.id] : []"
                 :labels="[entry.name]"
-                :values="[entry.key]"
+                :values="[entry.id]"
                 @click.capture="rememberRangeClick"
-                @update:model-value="toggleSelection(entry.key, selectsRange)"
+                @update:model-value="toggleSelection(entry.id, selectsRange)"
               />
               <component
                 :is="enableChannelLinks && entry.route ? 'a' : 'span'"
@@ -325,12 +325,12 @@
                   {{ entry.handle }}
                 </span>
                 <span
-                  v-if="isListView && showsGroupsOf(entry)"
+                  v-if="isListView && showsGroups"
                   class="channelGroups"
                 >
-                  <template v-if="groupsByChannelId.has(entry.key)">
+                  <template v-if="groupsByChannelId.has(entry.id)">
                     <span
-                      v-for="group in groupsByChannelId.get(entry.key).slice(0, SHOWN_GROUP_COUNT)"
+                      v-for="group in groupsByChannelId.get(entry.id).slice(0, SHOWN_GROUP_COUNT)"
                       :key="group.id"
                       class="groupChip"
                     >
@@ -341,11 +341,11 @@
                       <bdi>{{ group.name }}</bdi>
                     </span>
                     <span
-                      v-if="groupsByChannelId.get(entry.key).length > SHOWN_GROUP_COUNT"
+                      v-if="groupsByChannelId.get(entry.id).length > SHOWN_GROUP_COUNT"
                       class="groupChip"
-                      :title="groupsByChannelId.get(entry.key).slice(SHOWN_GROUP_COUNT).map(group => group.name).join(', ')"
+                      :title="groupsByChannelId.get(entry.id).slice(SHOWN_GROUP_COUNT).map(group => group.name).join(', ')"
                     >
-                      {{ t('Channels.More Groups', { count: groupsByChannelId.get(entry.key).length - SHOWN_GROUP_COUNT }) }}
+                      {{ t('Channels.More Groups', { count: groupsByChannelId.get(entry.id).length - SHOWN_GROUP_COUNT }) }}
                     </span>
                   </template>
                   <span
@@ -356,10 +356,10 @@
                   </span>
                 </span>
                 <span
-                  v-if="!isListView && showLastUploads && lastUploads.has(entry.key)"
+                  v-if="!isListView && showLastUploads && lastUploads.has(entry.id)"
                   class="channelLastUpload"
                 >
-                  {{ $t('Channels.Last Upload', { time: getRelativeTimeFromDate(lastUploads.get(entry.key), true) }) }}
+                  {{ $t('Channels.Last Upload', { time: getRelativeTimeFromDate(lastUploads.get(entry.id), true) }) }}
                 </span>
                 <span
                   v-if="selectedPlatform === 'all'"
@@ -377,28 +377,28 @@
               >
                 <span
                   class="activityStatus"
-                  :class="`activity-${getActivityLevel(lastUploads.get(entry.key), statusNow)}`"
+                  :class="`activity-${getActivityLevel(lastUploads.get(entry.id), statusNow)}`"
                 >
                   <span
                     class="activityDot"
                     aria-hidden="true"
                   />
                   <time
-                    v-if="lastUploads.has(entry.key)"
-                    :datetime="new Date(lastUploads.get(entry.key)).toISOString()"
-                    :title="formatDate(new Date(lastUploads.get(entry.key)), locale, dateFormat, { dateStyle: 'long' })"
-                  >{{ $t('Channels.Last Upload', { time: getRelativeTimeFromDate(lastUploads.get(entry.key), true) }) }}</time>
+                    v-if="lastUploads.has(entry.id)"
+                    :datetime="new Date(lastUploads.get(entry.id)).toISOString()"
+                    :title="formatDate(new Date(lastUploads.get(entry.id)), locale, dateFormat, { dateStyle: 'long' })"
+                  >{{ $t('Channels.Last Upload', { time: getRelativeTimeFromDate(lastUploads.get(entry.id), true) }) }}</time>
                   <span v-else>{{ t('Channels.Last Upload Unknown') }}</span>
                 </span>
                 <span
-                  v-if="refreshErrors.has(entry.key)"
+                  v-if="refreshErrors.has(entry.id)"
                   class="refreshError"
-                  :title="refreshErrors.get(entry.key).reasons"
+                  :title="refreshErrors.get(entry.id).reasons"
                 >
                   <FtIcon
                     :icon="['fas', 'triangle-exclamation']"
                   />
-                  {{ refreshErrors.get(entry.key).unavailable ? t('Channel.This channel does not exist') : t('Channels.Refresh Failed') }}
+                  {{ refreshErrors.get(entry.id).unavailable ? t('Channel.This channel does not exist') : t('Channels.Refresh Failed') }}
                 </span>
               </div>
               <div
@@ -417,12 +417,16 @@
                   <!-- Like channels on other platforms, a feed stops being followed from its button -->
                   <FtButton
                     v-else-if="entry.platform === 'rss'"
-                    :label="t('Subscriptions.Platforms.Following')"
+                    class="subscribeButton"
                     :icon="['fas', 'check']"
                     theme="primary"
                     variant="tonal"
                     @click="removeRssFeeds(new Set([entry.channel.id]), t)"
-                  />
+                  >
+                    <template #label>
+                      <span class="subscribeLabel">{{ t('Subscriptions.Platforms.Following') }}</span>
+                    </template>
+                  </FtButton>
                   <PlatformFollowButton
                     v-else
                     :platform="entry.platform"
@@ -506,6 +510,8 @@ import { useSortMenu } from '../../composables/useSortMenu'
 import { useSwappedSelectFocus } from '../../composables/useSwappedSelectFocus'
 import { getIconForSortPreference, getRelativeTimeFromDate, showToast } from '../../helpers/utils'
 import { formatDate } from '../../helpers/dateFormat'
+import { offerGroupsForFollowed } from '../../helpers/addToGroupToast'
+import { getEmptyGroupState } from '../../helpers/emptyGroup'
 import { getGroupIconProp } from '../../helpers/groups'
 import { moveTileFocus } from '../../helpers/tileFocus'
 import { formatInactivityPeriod, getActivityLevel, getPlatformLastUploads, getRssFeedLastItems, INACTIVITY_PERIODS, isInactive, loadYouTubeLastUploads } from '../../helpers/lastUploads'
@@ -524,7 +530,7 @@ import {
 } from '../../helpers/platformFeed'
 import { enabledPlatforms, findEnabledPlatformChannel } from '../../helpers/enabledPlatforms'
 import { isPlainLeftClick } from '../../helpers/externalMediaPlayer'
-import { loadRssFeedCache, rssFeedErrors, rssFeedItems } from '../../helpers/rssFeeds'
+import { getRssFeedKey, loadRssFeedCache, rssFeedErrors, rssFeedItems } from '../../helpers/rssFeeds'
 import { followRssFeed, removeRssFeeds } from '../../helpers/rssFeedActions'
 import { getRssFeedLinkAttributes } from '../../helpers/rssFeedLinks'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
@@ -532,6 +538,7 @@ import { checkYoutubeChannelId, loadChannelSummary } from '../../helpers/channel
 import { isYouTubeHostname } from '../../../youTubeHostname.js'
 import { getPlatformChannelKey, getPlatformChannelRoute, PLATFORM_ICONS, PLATFORM_METADATA } from '../../../platforms/routes'
 import {
+  filterByGroup,
   getGroupsByChannelId,
   SUBSCRIBED_CHANNELS_SORT_BY_OPTIONS as SORT_BY_OPTIONS,
   sortSubscribedChannels,
@@ -662,16 +669,12 @@ async function closeGroupEditor() {
 }
 
 // Groups can hold any subscription, even while the active profile is empty.
-const hasSubscriptions = computed(() => store.getters.getSubscriptionRootProfile.subscriptions.length > 0)
+const followsAnything = computed(() => store.getters.getSubscriptionRootProfile.subscriptions.length > 0 ||
+  getFollowedChannels().length > 0 || rssFeeds.value.length > 0)
 
 /** @type {import('vue').ComputedRef<string | null>} */
 const activeGroupId = computed(() => {
   return store.getters.getActiveSubscriptionGroupId
-})
-
-/** @type {import('vue').ComputedRef<Array>} */
-const activeSubscriptionList = computed(() => {
-  return store.getters.getActiveGroupSubscriptions
 })
 
 const CHANNELS_PLATFORM_STORAGE_KEY = 'channelsPlatform'
@@ -879,7 +882,7 @@ async function reloadLastUploads() {
   ])
   if (request === lastUploadsRequest) {
     statusNow.value = Date.now()
-    const feeds = rssFeedsEnabled.value ? [...getRssFeedLastItems()].map(([url, time]) => [rssFeedKey(url), time]) : []
+    const feeds = rssFeedsEnabled.value ? [...getRssFeedLastItems()].map(([url, time]) => [getRssFeedKey(url), time]) : []
     lastUploads.value = new Map([...youtube, ...getPlatformLastUploads(), ...feeds])
   }
 }
@@ -927,7 +930,7 @@ const thumbnailURLCache = computed(() => ({
 
 /**
  * @typedef {object} ChannelEntry
- * @property {string} key
+ * @property {string} id its key in subscription groups, which is unique across platforms
  * @property {string} platform `youtube` or the ID of another platform
  * @property {{ id: string, name: string, handle?: string, thumbnail?: string }} channel
  * @property {string} name
@@ -942,7 +945,7 @@ const thumbnailURLCache = computed(() => ({
  */
 function youtubeEntry(channel) {
   return {
-    key: channel.id,
+    id: channel.id,
     platform: 'youtube',
     channel,
     name: channel.name,
@@ -960,7 +963,7 @@ function youtubeEntry(channel) {
  */
 function platformEntry(channel) {
   return {
-    key: getPlatformChannelKey(channel),
+    id: getPlatformChannelKey(channel),
     platform: channel.platform,
     channel,
     name: channel.name,
@@ -971,21 +974,13 @@ function platformEntry(channel) {
 }
 
 /**
- * Like inactivity notifications, feeds are keyed by their address.
- * @param {string} url
- */
-function rssFeedKey(url) {
-  return `rss:${url}`
-}
-
-/**
  * @param {import('../../helpers/rssFeeds').RssFeed} feed
  * @returns {ChannelEntry}
  */
 function rssEntry(feed) {
   const name = feed.title || feed.url
   return {
-    key: rssFeedKey(feed.url),
+    id: getRssFeedKey(feed.url),
     platform: 'rss',
     channel: { id: feed.url, name },
     name,
@@ -996,30 +991,26 @@ function rssEntry(feed) {
   }
 }
 
+/** Every channel of the selected platform, in any group */
+const platformEntries = computed(() => {
+  const platform = selectedPlatform.value
+  const lists = id => platform === 'all' || platform === id
+  return [
+    ...(lists('youtube') ? activeProfileSubscriptions.value.map(youtubeEntry) : []),
+    ...getFollowedChannels().filter(channel => lists(channel.platform)).map(platformEntry),
+    ...(lists('rss') ? rssFeeds.value.map(rssEntry) : [])
+  ]
+})
+
 /**
- * The channels of the selected platform, before searching. Groups only hold
- * YouTube subscriptions, so the other views list the whole profile.
+ * The channels of the selected platform and group, before searching.
  * @type {import('vue').ComputedRef<ChannelEntry[]>}
  */
 const activeChannelEntries = computed(() => {
-  if (selectedPlatform.value === 'youtube') {
-    return sortSubscribedChannels(
-      activeSubscriptionList.value,
-      sortBy.value,
-      tempCustomOrder.value ?? store.getters.getSubscribedChannelsCustomOrderList,
-      collator.value,
-      channel => lastUploads.value.get(channel.id) ?? null
-    ).map(youtubeEntry)
-  }
-
-  const followed = getFollowedChannels()
-    .filter(channel => selectedPlatform.value === 'all' || channel.platform === selectedPlatform.value)
-    .map(platformEntry)
-  const feeds = selectedPlatform.value === 'all' || selectedPlatform.value === 'rss' ? rssFeeds.value.map(rssEntry) : []
-  const entries = selectedPlatform.value === 'all'
-    ? [...activeProfileSubscriptions.value.map(youtubeEntry), ...followed, ...feeds]
-    : [...followed, ...feeds]
-  return sortSubscribedChannels(entries, sortBy.value, [], collator.value, entry => lastUploads.value.get(entry.key) ?? null)
+  const entries = filterByGroup(platformEntries.value, store.getters.getActiveGroupFilter, entry => entry.id)
+  // Only YouTube subscriptions have a custom order, whose IDs are their keys
+  const customOrder = tempCustomOrder.value ?? store.getters.getSubscribedChannelsCustomOrderList
+  return sortSubscribedChannels(entries, sortBy.value, customOrder, collator.value, entry => lastUploads.value.get(entry.id) ?? null)
 })
 
 // Channels are added by the address of their page, on YouTube as on the
@@ -1038,17 +1029,17 @@ const searchInputProps = computed(() => ({
 const searchOpen = ref(false)
 // Without channels to search, the field is where they're added, so it stays in
 // sight. An empty group isn't filled from it.
-watch(() => (selectedPlatform.value === 'youtube' ? activeProfileSubscriptions.value : activeChannelEntries.value).length === 0, empty => {
+watch(() => platformEntries.value.length === 0, empty => {
   if (empty) searchOpen.value = true
 }, { immediate: true })
 
-const showNewGroupButton = computed(() => selectedPlatform.value === 'youtube' && hasSubscriptions.value && !hasSubscriptionGroups.value)
+const showNewGroupButton = computed(() => followsAnything.value && !hasSubscriptionGroups.value)
 
 /** @type {import('vue').ComputedRef<ChannelEntry[]>} */
 const activityFilteredChannels = computed(() => {
   const now = Date.now()
   return inactiveFor.value > 0
-    ? activeChannelEntries.value.filter(entry => isInactive(lastUploads.value.get(entry.key), inactiveFor.value, now))
+    ? activeChannelEntries.value.filter(entry => isInactive(lastUploads.value.get(entry.id), inactiveFor.value, now))
     : activeChannelEntries.value
 })
 
@@ -1072,15 +1063,13 @@ const channelList = computed(() => {
 const formattedCount = computed(() => new Intl.NumberFormat([locale.value, 'en']).format(channelList.value.length))
 const countLabel = computed(() => t('Channels.Count', { number: formattedCount.value }, channelList.value.length))
 
+/** Whether only the selected group leaves the list empty */
+const groupIsEmpty = computed(() => activeChannelEntries.value.length === 0 && platformEntries.value.length > 0)
+
 const emptyMessage = computed(() => {
-  if (selectedPlatform.value === 'youtube') {
-    if (activeProfileSubscriptions.value.length === 0) return t('Channels.Empty')
-    return activeGroupId.value === UNGROUPED_SUBSCRIPTION_GROUP_ID
-      ? t('Subscription Groups.No Ungrouped Channels')
-      : t('Subscription Groups.Empty Group')
-  }
+  if (groupIsEmpty.value) return getEmptyGroupState(t).message
   if (selectedPlatform.value === 'rss') return t('Subscriptions.RSS Feeds.No Feeds')
-  return selectedPlatform.value === 'all'
+  return selectedPlatform.value === 'all' || selectedPlatform.value === 'youtube'
     ? t('Channels.Empty')
     : t('Subscriptions.Platforms.No Platform Channels', { platform: selectedPlatformName.value })
 })
@@ -1098,9 +1087,8 @@ function formatPlatformNames(names, type) {
 }
 
 const emptyDescription = computed(() => {
-  if (selectedPlatform.value === 'youtube') {
-    return activeProfileSubscriptions.value.length === 0 ? t('Subscriptions.No Subscriptions Description') : ''
-  }
+  if (groupIsEmpty.value) return ''
+  if (selectedPlatform.value === 'youtube') return t('Subscriptions.No Subscriptions Description')
   if (selectedPlatform.value === 'rss') return t('Subscriptions.RSS Feeds.Description', { rssHub: 'RSSHub' })
   if (selectedPlatform.value !== 'all') {
     return t('Subscriptions.Platforms.Platform Description', { platform: selectedPlatformName.value })
@@ -1111,7 +1099,7 @@ const emptyDescription = computed(() => {
 })
 
 /** Imports bring YouTube channels, which the all-platforms list includes */
-const showsSubscriptionImport = computed(() => ['youtube', 'all'].includes(selectedPlatform.value) && activeProfileSubscriptions.value.length === 0)
+const showsSubscriptionImport = computed(() => ['youtube', 'all'].includes(selectedPlatform.value) && platformEntries.value.length === 0)
 
 function openSubscriptionImport() {
   store.commit('setSettingsWindowSection', { section: 'data', tab: 'data' })
@@ -1125,7 +1113,7 @@ const { page: channelPage, displayedItems: displayedChannels, hasMore: hasMoreCh
 })
 
 watch(displayedChannels, (entries) => {
-  const ids = entries.filter(entry => entry.platform === 'youtube').map(entry => entry.key)
+  const ids = entries.filter(entry => entry.platform === 'youtube').map(entry => entry.id)
   const shown = shownYouTubeIds.value
   if (ids.length !== shown.length || ids.some((id, index) => id !== shown[index])) shownYouTubeIds.value = ids
 }, { immediate: true })
@@ -1137,7 +1125,7 @@ const { draggedId: draggedChannelId, onPointerDown: startChannelDrag } = useGrid
   handleSelector: '.grabBar',
   getId: item => item.dataset.videoId,
   commit: (id, order) => {
-    const index = droppedIndex(channelList.value.map(entry => entry.key), id, order)
+    const index = droppedIndex(channelList.value.map(entry => entry.id), id, order)
     if (index !== -1) return moveChannel(id, () => index)
   }
 })
@@ -1177,7 +1165,7 @@ function getFullCustomOrder() {
  * @param {(index: number, lastIndex: number) => number} getTargetIndex
  */
 async function moveChannel(channelId, getTargetIndex) {
-  const visibleIds = channelList.value.map(entry => entry.key)
+  const visibleIds = channelList.value.map(entry => entry.id)
   const index = visibleIds.indexOf(channelId)
   const targetIndex = getTargetIndex(index, visibleIds.length - 1)
   if (index === -1 || targetIndex === index || targetIndex < 0 || targetIndex >= visibleIds.length) return
@@ -1204,15 +1192,8 @@ const SHOWN_GROUP_COUNT = 3
 /** Looked up for the shown rows only, so group edits don't sort the whole list again */
 const groupsByChannelId = computed(() => getGroupsByChannelId(store.getters.getSubscriptionGroupList))
 
-/**
- * Only YouTube subscriptions are in groups. The Ungrouped tab doesn't repeat
- * that each channel is ungrouped; All Platforms lists every channel regardless of it.
- * @param {ChannelEntry} entry
- */
-function showsGroupsOf(entry) {
-  return entry.platform === 'youtube' && hasSubscriptionGroups.value &&
-    !(selectedPlatform.value === 'youtube' && activeGroupId.value === UNGROUPED_SUBSCRIPTION_GROUP_ID)
-}
+/** The Ungrouped tab doesn't repeat that each channel is ungrouped */
+const showsGroups = computed(() => hasSubscriptionGroups.value && activeGroupId.value !== UNGROUPED_SUBSCRIPTION_GROUP_ID)
 
 const dateFormat = computed(() => store.getters.getDateFormat)
 
@@ -1235,12 +1216,12 @@ const refreshErrors = computed(() => {
     })
   }
   for (const key of platformFeedFailedChannels.value) errors.set(key, { reasons: '', unavailable: false })
-  for (const url of rssFeedErrors.value) errors.set(rssFeedKey(url), { reasons: '', unavailable: false })
+  for (const url of rssFeedErrors.value) errors.set(getRssFeedKey(url), { reasons: '', unavailable: false })
   return errors
 })
 
 /**
- * The selected YouTube channels by ID. The selection stays while searching
+ * The selected channels by entry key. The selection stays while searching
  * and filtering, so channels can be gathered from several searches.
  * @type {import('vue').ShallowRef<Set<string>>}
  */
@@ -1259,11 +1240,11 @@ function rememberRangeClick(event) {
 const selectedCountText = computed(() => t('Profile.{number} selected', { number: selectedIds.value.size }))
 
 /** The shown rows that can be selected */
-const selectableEntries = computed(() => isListView.value ? channelList.value.filter(entry => entry.platform === 'youtube') : [])
+const selectableEntries = computed(() => isListView.value ? channelList.value : [])
 
 /** @type {import('vue').ComputedRef<boolean | 'mixed'>} */
 const allShownSelectedState = computed(() => {
-  const count = selectableEntries.value.filter(entry => selectedIds.value.has(entry.key)).length
+  const count = selectableEntries.value.filter(entry => selectedIds.value.has(entry.id)).length
   if (count === 0) return false
   return count === selectableEntries.value.length || 'mixed'
 })
@@ -1275,10 +1256,10 @@ function clearSelection() {
 
 function toggleAllShown() {
   if (allShownSelectedState.value === true) {
-    const shown = new Set(selectableEntries.value.map(entry => entry.key))
+    const shown = new Set(selectableEntries.value.map(entry => entry.id))
     selectedIds.value = new Set([...selectedIds.value].filter(id => !shown.has(id)))
   } else {
-    selectedIds.value = new Set([...selectedIds.value, ...selectableEntries.value.map(entry => entry.key)])
+    selectedIds.value = new Set([...selectedIds.value, ...selectableEntries.value.map(entry => entry.id)])
   }
 }
 
@@ -1289,7 +1270,7 @@ function toggleAllShown() {
 function toggleSelection(channelId, range) {
   const selected = !selectedIds.value.has(channelId)
   const next = new Set(selectedIds.value)
-  const keys = selectableEntries.value.map(entry => entry.key)
+  const keys = selectableEntries.value.map(entry => entry.id)
   const from = range && selectionAnchor !== null ? keys.indexOf(selectionAnchor) : -1
   const to = keys.indexOf(channelId)
   const changed = from === -1 || to === -1 ? [channelId] : keys.slice(Math.min(from, to), Math.max(from, to) + 1)
@@ -1304,17 +1285,15 @@ function toggleSelection(channelId, range) {
   selectionAnchor = channelId
 }
 
-// Channels unsubscribed elsewhere leave the selection. Another profile has other channels.
-watch(activeProfileSubscriptions, (subscriptions) => {
+// Channels unfollowed elsewhere or on a platform that is no longer shown leave
+// the selection. Another profile has other channels.
+watch(platformEntries, (entries) => {
   if (selectedIds.value.size === 0) return
-  const subscribed = new Set(subscriptions.map(channel => channel.id))
-  const kept = [...selectedIds.value].filter(id => subscribed.has(id))
+  const listed = new Set(entries.map(entry => entry.id))
+  const kept = [...selectedIds.value].filter(id => listed.has(id))
   if (kept.length !== selectedIds.value.size) selectedIds.value = new Set(kept)
 })
 watch([activeProfileId, isListView], clearSelection)
-watch(selectedPlatform, (platform) => {
-  if (platform !== 'youtube' && platform !== 'all') clearSelection()
-})
 
 const showGroupsPrompt = ref(false)
 const showSettingsPrompt = ref(false)
@@ -1333,19 +1312,24 @@ function closeGroupsPrompt() {
   groupsChanged = false
 }
 
+/** Only YouTube channels have subscription settings and can be unsubscribed from together */
+const onlyYouTubeSelected = computed(() => selectedIdList.value.every(id => store.getters.getActiveSubscribedChannelIdSet.has(id)))
+
 // The header's checkbox selects all shown channels
 const bulkActions = computed(() => [
   { id: 'selectNone', label: t('Profile.Select None'), icon: ['fas', 'xmark'], run: clearSelection },
   { id: 'groups', label: t('Subscription Groups.Groups'), icon: ['fas', 'layer-group'], run: () => { showGroupsPrompt.value = true } },
-  { id: 'settings', label: t('Channel.Subscription settings'), icon: ['fas', 'sliders'], run: () => { showSettingsPrompt.value = true } },
-  ...(hideUnsubscribeButton.value
+  ...(onlyYouTubeSelected.value
+    ? [{ id: 'settings', label: t('Channel.Subscription settings'), icon: ['fas', 'sliders'], run: () => { showSettingsPrompt.value = true } }]
+    : []),
+  ...(hideUnsubscribeButton.value || !onlyYouTubeSelected.value
     ? []
     : [{ id: 'unsubscribe', label: t('Channel.Unsubscribe'), icon: ['fas', 'trash'], destructive: true, run: () => { showUnsubscribePrompt.value = true } }]),
 ])
 
 /** Selected channels that the search, filters or the group hide, which the confirmation warns about */
 const hiddenSelectedCount = computed(() => {
-  const shown = new Set(channelList.value.map(entry => entry.key))
+  const shown = new Set(channelList.value.map(entry => entry.id))
   return selectedIdList.value.filter(id => !shown.has(id)).length
 })
 
@@ -1494,7 +1478,7 @@ watch([
 ], async ([entries, preferOriginalNames]) => {
   if (!preferOriginalNames) return
   const channels = entries
-    .filter(entry => entry.platform === 'youtube' && !originalNameLookupIds.has(entry.key))
+    .filter(entry => entry.platform === 'youtube' && !originalNameLookupIds.has(entry.id))
     .map(entry => entry.channel)
   if (channels.length === 0) return
   for (const channel of channels) originalNameLookupIds.add(channel.id)
@@ -1573,6 +1557,7 @@ async function addChannel(text) {
     if (platformChannel !== null) {
       const followed = await followPlatformChannel(platformChannel.platform, platformChannel.id)
       result = followed && { platform: followed.channel.platform, followed: followed.followed }
+      if (followed?.followed) offerGroupsForFollowed(getPlatformChannelKey(followed.channel), followed.channel.name, t)
     } else {
       const youtubeChannel = await findYouTubeChannel(address)
       if (youtubeChannel === null) throw new PlatformChannelInputError('Not the address of a channel')

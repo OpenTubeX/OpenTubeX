@@ -3803,6 +3803,7 @@ Subscription Groups:
   Delete Group: 刪除群組
   Delete Prompt: 要刪除群組「{groupName}」嗎？其中的頻道仍會保持訂閱。
   Empty Group: 此群組沒有目前設定檔中的頻道。
+  No Channels Here: 此處沒有該群組的頻道。
   Save Failed: 無法儲存群組。
   Delete Failed: 無法刪除群組。
   Group Icon: 群組圖示
@@ -3810,6 +3811,7 @@ Subscription Groups:
   Show Channels in All: 在「全部」中顯示頻道
   Show Channels in All Description: 停用後，僅屬於此群組的頻道將不會顯示在「全部」訂閱動態中。
   All Hidden From All: 目前設定檔中的所有頻道皆已從「全部」動態中隱藏。
+  Hidden From All Here: 此處的所有頻道皆已從「全部」動態中隱藏。
   Ungrouped: 未分組
   No Ungrouped Channels: 目前設定檔中的每個頻道都已在群組中。
 Yattee Server:

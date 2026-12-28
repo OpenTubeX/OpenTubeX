@@ -4366,6 +4366,7 @@ Subscription Groups:
   Delete Group: Izbriši skupino
   Delete Prompt: Ali želite izbrisati skupino "{groupName}"? Naročnine na njene kanale bodo ohranjene.
   Empty Group: Ta skupina nima kanalov iz trenutnega profila.
+  No Channels Here: Tukaj ni kanalov iz te skupine.
   Save Failed: Skupine ni bilo mogoče shraniti.
   Delete Failed: Skupine ni bilo mogoče izbrisati.
   Group Icon: Ikona skupine
@@ -4373,6 +4374,7 @@ Subscription Groups:
   Show Channels in All: Prikaži kanale v Vse
   Show Channels in All Description: Ko je onemogočeno, so kanali, ki pripadajo samo tej skupini, skriti iz vira naročnin Vse.
   All Hidden From All: Vsi kanali v trenutnem profilu so skriti iz vira Vse.
+  Hidden From All Here: Vsi kanali tukaj so skriti iz vira Vse.
   Ungrouped: Brez skupine
   No Ungrouped Channels: Vsak kanal v trenutnem profilu je v skupini.
 Yattee Server:

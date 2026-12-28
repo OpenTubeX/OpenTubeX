@@ -1,7 +1,8 @@
 import store from '../store/index'
+import { offerGroupsForFollowed } from './addToGroupToast'
 import { holdAndroidBackgroundWork } from './androidBackgroundSync.js'
 import { confirmUnsubscription } from './contextMenuPrompts'
-import { addLoadedRssFeed, fetchRssFeed, updateMissingRssFeedAvatars } from './rssFeeds'
+import { addLoadedRssFeed, fetchRssFeed, getRssFeedKey, updateMissingRssFeedAvatars } from './rssFeeds'
 import { normalizeHttpUrl } from '../../sharedUtils'
 import { showToast } from './utils'
 import { mergeRememberedOrder } from '../../orderedItems'
@@ -30,7 +31,7 @@ export function showRssFeedError(error, t) {
 }
 
 /**
- * Follows the feed at an address, or tells why it can't.
+ * Follows the feed at an address and offers to add it to a group, or tells why it can't.
  * @param {string} text
  * @param {Translate} t
  * @returns {Promise<boolean>} whether the feed is followed now
@@ -59,6 +60,7 @@ export async function followRssFeed(text, t) {
       throw new Error('The feed could not be saved')
     }
     updateMissingRssFeedAvatars([[feed, result]])
+    offerGroupsForFollowed(getRssFeedKey(url), feed.title || url, t)
     return true
   } catch (error) {
     showRssFeedError(error, t)

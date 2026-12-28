@@ -3804,6 +3804,7 @@ Subscription Groups:
   Delete Group: Slett gruppe
   Delete Prompt: Slette gruppen «{groupName}»? Du fortsetter å abonnere på kanalene i den.
   Empty Group: Denne gruppen har ingen kanaler fra den gjeldende profilen.
+  No Channels Here: Det er ingen kanaler fra denne gruppen her.
   Save Failed: Kunne ikke lagre gruppen.
   Delete Failed: Kunne ikke slette gruppen.
   Group Icon: Gruppeikon
@@ -3811,6 +3812,7 @@ Subscription Groups:
   Show Channels in All: Vis kanaler i Alle
   Show Channels in All Description: Når dette er deaktivert, skjules kanaler som bare tilhører denne gruppen fra abonnementsstrømmen Alle.
   All Hidden From All: Alle kanaler i den gjeldende profilen er skjult fra strømmen Alle.
+  Hidden From All Here: Alle kanaler her er skjult fra strømmen Alle.
   Ungrouped: Uten gruppe
   No Ungrouped Channels: Alle kanaler i den gjeldende profilen er i en gruppe.
 Yattee Server:

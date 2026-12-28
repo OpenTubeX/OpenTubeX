@@ -4,7 +4,7 @@ import { getPlatformChannelKey } from '../../platforms/routes'
 import { formatInactivityPeriod, getPlatformLastUploads, getRssFeedLastItems, isInactive, loadYouTubeLastUploads } from './lastUploads'
 import { recordNotification, supportsNotificationHistory } from './notificationHistory'
 import { getFollowedChannels, loadPlatformFeedCache } from './platformFeed'
-import { loadRssFeedCache } from './rssFeeds'
+import { getRssFeedKey, loadRssFeedCache } from './rssFeeds'
 import { openInternalPath, showToast } from './utils'
 import i18n from '../i18n/index'
 import store from '../store/index'
@@ -83,7 +83,7 @@ async function check(isCurrent) {
     if (platformUploads.has(key)) channels.set(key, platformUploads.get(key))
   }
   const feedItems = getRssFeedLastItems(now)
-  const feeds = new Map(store.getters.getFollowedRssFeeds.flatMap(feed => feedItems.has(feed.url) ? [[`rss:${feed.url}`, feedItems.get(feed.url)]] : []))
+  const feeds = new Map(store.getters.getFollowedRssFeeds.flatMap(feed => feedItems.has(feed.url) ? [[getRssFeedKey(feed.url), feedItems.get(feed.url)]] : []))
 
   // Notifications or the setting may have been turned off meanwhile
   if (!isCurrent() || !notificationsOn()) return

@@ -3802,6 +3802,7 @@ Subscription Groups:
   Delete Group: Видалити групу
   Delete Prompt: Видалити групу «{groupName}»? Підписки на її канали збережуться.
   Empty Group: У цій групі немає каналів із поточного профілю.
+  No Channels Here: Тут немає каналів із цієї групи.
   Save Failed: Не вдалося зберегти групу.
   Delete Failed: Не вдалося видалити групу.
   Group Icon: Значок групи
@@ -3809,6 +3810,7 @@ Subscription Groups:
   Show Channels in All: Показувати канали в «Усі»
   Show Channels in All Description: Якщо вимкнено, канали, що належать лише до цієї групи, приховуються зі стрічки підписок «Усі».
   All Hidden From All: Усі канали поточного профілю приховані зі стрічки «Усі».
+  Hidden From All Here: Усі канали тут приховані зі стрічки «Усі».
   Ungrouped: Без групи
   No Ungrouped Channels: Кожен канал поточного профілю входить до групи.
 Yattee Server:
