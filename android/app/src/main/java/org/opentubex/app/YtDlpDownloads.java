@@ -60,6 +60,8 @@ final class YtDlpDownloads {
     private static final int MAX_REMOVED_AUTOMATIC = 1000;
     /** What the current phase does, see the step of YtDlpDownloadStatus in src/main/ytDlpDownloads.js */
     private static final List<String> ACTIVITY_KEYS = asList("step", "output", "stepStartedAt");
+    /** The post-processors in src/ytDlpPlugins, which ask servers for chats and captions */
+    private static final List<String> NETWORK_STEPS = asList("OpenTubeXTwitchChat", "OpenTubeXCaptionTranslation");
     static final long STOP_UNANSWERED_MS = 10_000;
     private static final long PROGRESS_SAVE_INTERVAL_MS = 30_000;
     private static final String STAGING_NAME = "yt-dlp-downloads";
@@ -339,9 +341,11 @@ final class YtDlpDownloads {
         if (!requeued.isEmpty()) pauseOrCancel(requeued, "queued");
     }
 
-    /** Processing works on files that are downloaded already. */
+    /** Processing works on files that are downloaded already, except for the steps in NETWORK_STEPS. */
     static boolean usesNetwork(JSONObject part) {
-        return !part.optBoolean("done") && asList("preparing", "downloading").contains(part.optString("status"));
+        String status = part.optString("status");
+        return !part.optBoolean("done") && (asList("preparing", "downloading").contains(status) ||
+            status.equals("processing") && NETWORK_STEPS.contains(part.optString("step")));
     }
 
     /** Whether a part records a live stream or saves what it recorded */
@@ -533,8 +537,8 @@ final class YtDlpDownloads {
                 // A live recording would start over, so it fails as it does without the requirement.
                 requeue = stopped || downloadError != null && !recordingFailed &&
                     YtDlpAutomaticDownloads.requiresUnmetered(record, configuration) && !conditions.unmetered();
+                startSaving(id);
             }
-            startSaving(id);
             Map<String, JSONObject> metadata = new HashMap<>();
             for (String line : completedOutput.toString().split("\n")) {
                 JSONObject item = parseCompletedFile(line, fileLine);
@@ -1177,7 +1181,7 @@ final class YtDlpDownloads {
     }
 
     /** yt-dlp has finished, and the files are copied into the chosen folder */
-    private synchronized void startSaving(long id) throws Exception {
+    private void startSaving(long id) throws Exception {
         partProgress.remove(id);
         JSONObject record = records.get(id);
         record.put("step", "Save").put("stepStartedAt", System.currentTimeMillis());

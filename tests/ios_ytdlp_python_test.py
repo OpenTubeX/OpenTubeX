@@ -327,6 +327,7 @@ print(context.cert_store_stats()['x509_ca'])
             result = bridge._download(request)
         self.assertEqual(result, {'files': ['Stream [v1].chat.json.gz', 'Stream [v1].mp4'], 'chatFile': 'Stream [v1].chat.json.gz'})
         self.assertEqual((ChatYoutubeDL.progress['step'], ChatYoutubeDL.progress['percent']), ('OpenTubeXTwitchChat', 42.5))
+        self.assertTrue(ChatYoutubeDL.progress['usesNetwork'])
         self.assertEqual(ChatYoutubeDL.stages, ['before_dl', 'after_move'])
 
     @patch.object(bridge.yt_dlp, 'YoutubeDL', FakeYoutubeDL)

@@ -257,6 +257,10 @@ def _extract(request):
             'stderr': '\n'.join(logger.warnings), 'incomplete': False}
 
 
+# The post-processors in src/ytDlpPlugins, which ask servers for chats and captions
+_NETWORK_STEPS = ('OpenTubeXTwitchChat', 'OpenTubeXCaptionTranslation')
+
+
 def _download(request):
     folder = Path(request['staging'])
     folder.mkdir(parents=True, exist_ok=True)
@@ -329,7 +333,8 @@ def _download(request):
                     'speed': None if speed is None else FileDownloader.format_speed(speed).strip(),
                     'eta': None if shown['eta'] is None else FileDownloader.format_eta(shown['eta']).strip(),
                     'activeParts': len(active), 'stepStartedAt': shown['stepStartedAt'],
-                    'usesNetwork': any(part['status'] in ('preparing', 'downloading') for part in active)}
+                    'usesNetwork': any(part['status'] in ('preparing', 'downloading') or part['step'] in _NETWORK_STEPS
+                                       for part in active)}
             for key in ('step', 'output'):
                 if shown[key] is not None:
                     data[key] = shown[key]

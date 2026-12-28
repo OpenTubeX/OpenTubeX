@@ -508,12 +508,13 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         refreshWaiting()
     }
 
-    /// Processing works on files that are downloaded already. The status is that of only one part of a playlist.
+    /// Most processing works on files that are downloaded already. The status is that of only one part of a playlist.
     private func usesNetwork(_ id: Int) -> Bool {
-        if ["preparing", "downloading"].contains(records[id]?["status"] as? String ?? "") { return true }
-        guard let data = try? Data(contentsOf: progressFile(for: id)),
-              let progress = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
-        return progress["usesNetwork"] as? Bool == true
+        if let data = try? Data(contentsOf: progressFile(for: id)),
+           let progress = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let usesNetwork = progress["usesNetwork"] as? Bool { return usesNetwork }
+        // Until the first progress
+        return ["preparing", "downloading"].contains(records[id]?["status"] as? String ?? "")
     }
 
     /// Marks the queued downloads that wait for an unmetered network
@@ -1108,9 +1109,9 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
         let staging = folder(for: id)
         let reference = records[id]?["folder"] as? String ?? ""
         let videoId = records[id]?["videoId"] as? String ?? ""
-        // Losing the network that it needs doesn't fail a download, which waits for the next one.
-        // A playlist lists the videos that it couldn't download as skipped.
-        let failed = (try? result.get()).map { $0["skippedError"] is String } ?? true
+        // Losing the network that it needs doesn't fail a download, which waits for the next one. A playlist
+        // lists the videos that it couldn't download as skipped, which with a network has other reasons.
+        let failed = (try? result.get()).map { $0["skippedError"] is String && network == nil } ?? true
         if failed && waitsForUnmeteredNetwork && !isInterrupted(id) { records[id]?["status"] = "queued" }
         let interrupted = isInterrupted(id)
         // Keep the job running until a rollback has finished.
