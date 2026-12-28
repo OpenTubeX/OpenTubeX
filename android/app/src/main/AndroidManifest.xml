@@ -66,6 +66,12 @@
 
         <receiver android:name=".YtDlpCancelReceiver" android:exported="false" />
 
+        <!-- Before the first unlock after a restart, the app's storage is locked: starting there crashes the app, and there are no reminders to restore yet. -->
+        <receiver
+            android:name="com.capacitorjs.plugins.localnotifications.LocalNotificationRestoreReceiver"
+            android:directBootAware="false"
+            tools:replace="android:directBootAware" />
+
         <receiver
             android:name=".SubscriptionRefreshCancelReceiver"
             android:exported="false" />
