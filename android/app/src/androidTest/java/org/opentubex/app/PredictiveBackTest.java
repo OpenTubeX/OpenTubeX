@@ -601,8 +601,10 @@ public class PredictiveBackTest {
         evaluate(view, """
             (() => {
                 const store = document.querySelector('#app').__vue_app__.config.globalProperties.$store;
-                const values = { UiScale: 85, HideSideBarOnWatchPages: true, ReducedMotion: 'off' };
+                const values = { UiScale: 85, HideSideBarOnWatchPages: true };
                 for (const [key, value] of Object.entries(values)) store.commit('set' + key, value);
+                // Another test can leave reduced motion on, and only the action applies a change.
+                store.dispatch('updateReducedMotion', 'off');
                 window.__backRouter.push('/watch/abcdefghijk');
             })()
             """);
