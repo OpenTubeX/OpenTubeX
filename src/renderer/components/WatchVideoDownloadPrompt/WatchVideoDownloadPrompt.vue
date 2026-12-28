@@ -670,7 +670,7 @@ watch([() => props.videoId, canLookUp], async ([id, enabled]) => {
 const playbackInfo = computed(() => canEstimate.value ? props.mediaInfo ?? lookup.value?.info : null)
 // The options that pick the streams, including the audio tracks
 const streamOptions = computed(() => ({
-  ...options,
+  ...normalizeOptions(options),
   audioLanguages: requestedAudioLanguages.value,
   // The sizes only depend on how long the parts are together
   ...(chapterDownloads.value === null
@@ -708,9 +708,13 @@ const automaticCodec = computed(() => {
 
 // The chapters that the download can split off, cut to the time range. yt-dlp can only split
 // whole media at all of them, so any other choice downloads each chapter as a section.
+const timeRange = computed(() => {
+  const { startTime, endTime } = normalizeOptions(options)
+  return { start: parseDownloadTimestamp(startTime), end: parseDownloadTimestamp(endTime) }
+})
 const chapters = computed(() => {
-  const start = parseDownloadTimestamp(options.startTime) ?? 0
-  const end = parseDownloadTimestamp(options.endTime) ?? Infinity
+  const start = timeRange.value.start ?? 0
+  const end = timeRange.value.end ?? Infinity
   const info = canLookUp.value ? props.mediaInfo ?? lookup.value?.info : null
   return (info?.externalMetadata?.chapters ?? []).map((chapter, index) => ({
     number: index + 1,
@@ -729,7 +733,7 @@ const selectedChapterNumbers = computed({
 const chapterDownloads = computed(() => {
   if (!options.splitChapters || subtitlesOnly.value || chapters.value.length === 0) return null
   const selected = chapters.value.filter(chapter => selectedChapterNumbers.value.includes(chapter.number))
-  const wholeMedia = parseDownloadTimestamp(options.startTime) === null && parseDownloadTimestamp(options.endTime) === null
+  const wholeMedia = timeRange.value.start === null && timeRange.value.end === null
   return wholeMedia && selected.length === chapters.value.length ? null : selected
 })
 
