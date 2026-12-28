@@ -158,10 +158,12 @@ import FtBottomSheet from '../FtBottomSheet/FtBottomSheet.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 import store from '../../store/index'
 import { lockBodyScroll, unlockBodyScroll } from '../FtPrompt/scrollLock'
+import { setMenuButtonExpanded } from '../../helpers/buttonMenu'
 import { isInFullscreenDock } from '../../helpers/fullscreenLayer'
 import { getLinkTabTitle } from '../../helpers/linkTabDetails'
 import { collapseSeparators } from '../../helpers/menuSeparators'
 import { lightHaptic } from '../../helpers/mobileHaptics'
+import { setMenuReturnFocus } from '../../helpers/menuReturnFocus'
 import { getModalSheet, leaveModalSheet } from '../../helpers/modalSheet'
 import { resolveMobileContextLinkCopyUrl } from '../../helpers/mobileLinkActions'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
@@ -241,15 +243,6 @@ const mobileContextDockTheme = ref(false)
 let mobileContextReturnFocus = null
 /** @type {HTMLElement | null} */
 let mobileContextReturnFocusContainer = null
-/**
- * Menu buttons bind `aria-expanded` to their own popover, which the sheet
- * replaces, so report the sheet's state on them while it is open.
- * @param {HTMLElement | null} trigger
- * @param {boolean} expanded
- */
-function setMobileContextTriggerExpanded(trigger, expanded) {
-  if (trigger?.matches('[aria-expanded], [aria-haspopup]')) trigger.setAttribute('aria-expanded', String(expanded))
-}
 /** Counts link menu requests, so one that loaded after another menu opened is dropped */
 let mobileLinkContextRequest = 0
 async function openMobileContextActions(menu) {
@@ -258,7 +251,7 @@ async function openMobileContextActions(menu) {
   if (!mobileContextActions.value) {
     mobileContextDockTheme.value = isInFullscreenDock(menu.source ?? menu.trigger ?? document.activeElement)
     mobileContextTrigger = menu.trigger ?? null
-    setMobileContextTriggerExpanded(mobileContextTrigger, true)
+    setMenuButtonExpanded(mobileContextTrigger, true)
     rememberMobileContextFocus()
   }
   mobileContextMenuPath.value = []
@@ -285,11 +278,14 @@ function rememberMobileContextFocus() {
 }
 
 /**
+ * Moves the focus into the sheet, and notes where it came from.
  * A TV remote starts on the action marked `televisionFocus`, else on the
  * first one, as it has no other way to point at one.
  */
 function focusMobileLinkActions() {
   const sheet = mobileLinkActionsRef.value
+  const returnTarget = mobileContextTrigger ?? mobileContextReturnFocus
+  if (sheet && returnTarget) setMenuReturnFocus(sheet, returnTarget)
   const target = (television.value && (sheet?.querySelector('button[data-television-focus]:enabled') ??
     sheet?.querySelector('button:enabled:not(.bottomSheetHandle)'))) || sheet
   target?.focus({ preventScroll: true })
@@ -475,7 +471,7 @@ async function finishMobileContextMenu() {
 
 function closeMobileLinkActions() {
   mobileLinkContextRequest++
-  setMobileContextTriggerExpanded(mobileContextTrigger, false)
+  setMenuButtonExpanded(mobileContextTrigger, false)
   mobileContextReturnFocus = mobileContextTrigger ?? mobileContextReturnFocus
   mobileContextTrigger = null
   mobileContextMenuPath.value = []

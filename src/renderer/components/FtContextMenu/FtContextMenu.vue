@@ -15,6 +15,7 @@
         :style="menuStyle"
         role="menu"
         :aria-label="t('Context Menu.Context Menu')"
+        tabindex="-1"
         @contextmenu.prevent
         @pointerdown.stop
         @pointerover="rememberPointerType"
@@ -205,6 +206,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import store from '../../store/index'
+import { setMenuButtonExpanded } from '../../helpers/buttonMenu'
 import { getChannelLinkDetails, getChannelLinkMenuItems } from '../../helpers/channel-context-menu'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { freezeFollowingPosition, getFollowingPosition, getTopChromeBottom } from '../../helpers/anchoredPosition'
@@ -259,6 +261,15 @@ let hoverPointerType = null
 let scrollResizeObserver = null
 /** @type {(() => void) | null} */
 let stopFollowingTrigger = null
+/** @type {HTMLElement | null} */
+let openTrigger = null
+/**
+ * The button whose press just closed its menu, so that its click doesn't open it again
+ * @type {HTMLElement | null}
+ */
+let dismissedTrigger = null
+/** Whether a pointer press came after the last key press */
+let pointerPressedLast = false
 let placementRequest = 0
 /** Where the menu was last placed, as `position` stays while CSS moves it with its button */
 let lastPosition = { x: 0, y: 0 }
@@ -627,6 +638,10 @@ watch(() => route.fullPath, () => close())
 
 async function openLocalMenu(event) {
   const { items, trigger, contextEvent } = event.detail
+  if (trigger && trigger === dismissedTrigger) {
+    dismissedTrigger = null
+    return
+  }
   const request = ++openRequest
   contextLink = null
   touchFriendly.value = event.detail.touchFriendly === true
@@ -731,6 +746,9 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
   hoverMaxHeight.value = null
   hoverPointerType = null
   stopFollowingTrigger?.()
+  setMenuButtonExpanded(openTrigger, false)
+  openTrigger = trigger
+  setMenuButtonExpanded(openTrigger, true)
   followingStyle.value = null
   position.value = { x: clientX, y: clientY }
   anchor.value = { x: clientX, y: clientY }
@@ -792,15 +810,21 @@ async function showMenu(menuItems, menuSessionId, clientX, clientY, request, foc
     if (scroller) restoreOverlayScrollTop(scroller, scroller.scrollHeight)
   }
   if (localItems.value || focusFirstItem) {
-    const targetButton = anchorBottom.value
-      ? menuRef.value.querySelector('button[data-near-anchor]:enabled')
-      : menuRef.value.querySelector('button:enabled')
-    ;(targetButton ?? menuRef.value.querySelector('button:enabled'))?.focus({ preventScroll: true })
+    const targetButton = (anchorBottom.value && menuRef.value.querySelector('button[data-near-anchor]:enabled')) ||
+      menuRef.value.querySelector('button:enabled')
+    // Focus opens the fly-out of an entry, which would cover the page before a pointer chose it.
+    const opensFlyout = targetButton?.getAttribute('aria-haspopup') === 'menu' &&
+      pointerPressedLast && store.getters.getOutlinesHidden
+    ;(opensFlyout ? menuRef.value : targetButton)?.focus({ preventScroll: true })
   }
 }
 
 function close(event) {
+  if (event?.type === 'pointerdown') pointerPressedLast = true
   if (event?.target instanceof Element && event.target.closest('.contextMenu')) return
+  dismissedTrigger = event?.type === 'pointerdown' && openTrigger?.contains(event.target) ? openTrigger : null
+  setMenuButtonExpanded(openTrigger, false)
+  openTrigger = null
   if (menuRef.value?.contains(document.activeElement)) restoreFocus()
   openRequest++
   scrollResizeObserver?.disconnect()
@@ -947,6 +971,8 @@ function localizedLabel(item) {
 }
 
 function handleKeydown(event) {
+  dismissedTrigger = null
+  pointerPressedLast = false
   if (!isOpen.value) return
   if (event.key === 'Escape') {
     // Escape only closes the menu, so the player behind it stays in full window.

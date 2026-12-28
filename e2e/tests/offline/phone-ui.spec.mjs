@@ -217,16 +217,16 @@ test.describe('phone UI', () => {
     await expect.poll(() => getToolbarLayout(toolbar)).toMatchObject({ rows: 1, inside: true, touchSized: true, spansCard: true, equalWidths: true })
 
     await more.click()
-    const sheet = page.locator('dialog[open]')
-    const option = sheet.getByRole('button', { name: 'Change Media Formats', exact: true })
+    const sheet = page.locator('.mobileLinkActions')
+    const option = sheet.getByRole('menuitem', { name: 'Change Media Formats', exact: true })
     await waitForBottomSheet(page)
     await expect(option).toBeVisible()
-    await expect(sheet.getByRole('button', { name: 'Show transcript', exact: true })).toBeVisible()
-    await expect(sheet.getByRole('button', { name: 'Cast', exact: true })).toBeVisible()
+    await expect(sheet.getByRole('menuitemcheckbox', { name: 'Show transcript', exact: true })).toBeVisible()
+    await expect(sheet.getByRole('menuitemcheckbox', { name: 'Cast', exact: true })).toBeVisible()
     // A sheet along the bottom edge with touch-sized rows
     await expect.poll(() => sheet.evaluate(element => {
       const box = element.getBoundingClientRect()
-      const rows = [...element.querySelectorAll('.moreAction')].map(row => row.getBoundingClientRect())
+      const rows = [...element.querySelectorAll('[role^="menuitem"]')].map(row => row.getBoundingClientRect())
       return Math.abs(box.bottom - window.innerHeight) < 1 && Math.abs(box.width - window.innerWidth) < 1 &&
         rows.length > 0 && rows.every(row => row.height >= 47.5)
     })).toBe(true)
@@ -267,12 +267,12 @@ test.describe('phone UI', () => {
     const toolbar = page.locator('.videoOptions')
     await toolbar.scrollIntoViewIfNeeded()
     await toolbar.getByRole('button', { name: 'More options', exact: true }).click()
-    const sheet = page.locator('dialog[open]')
-    const list = sheet.locator('.moreActionsList')
+    const sheet = page.locator('.mobileLinkActions')
+    const list = sheet.locator('.mobileLinkActionsScroll')
     await expect(list).toBeVisible()
-    await expectScrollsOnShortScreen(page, list, 240, '.moreAction:last-of-type')
+    await expectScrollsOnShortScreen(page, list, 240, '[role^="menuitem"]:last-of-type')
 
-    const actions = list.locator('.moreAction')
+    const actions = list.locator('[role^="menuitem"]')
     // Leave room for about two actions, as the keyboard or split screen does
     await page.evaluate(() => document.documentElement.style.setProperty('--phone-viewport-height', '230px'))
     await expect.poll(() => list.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(40)
@@ -292,7 +292,7 @@ test.describe('phone UI', () => {
       const overflow = element.scrollHeight - element.clientHeight
       const scrollbar = element.querySelector('.os-scrollbar-vertical')
       const usable = scrollbar.classList.contains('os-scrollbar-visible') && !scrollbar.classList.contains('os-scrollbar-unusable')
-      const last = element.querySelector('.moreAction:last-of-type').getBoundingClientRect()
+      const last = element.querySelector('[role^="menuitem"]:last-of-type').getBoundingClientRect()
       const viewportEnd = element.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(element).paddingBottom)
       return element.scrollTop <= Math.max(overflow, 0) + 1 &&
         (overflow > 1 ? usable && last.bottom >= viewportEnd - 2 : !usable && element.scrollTop === 0)
