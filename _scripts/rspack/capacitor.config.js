@@ -7,7 +7,10 @@ const { rspack } = require('@rspack/core')
 const config = require('./web.config')
 const botGuardConfig = require('./botGuardScript.config')
 
-execFileSync(process.execPath, [path.join(__dirname, '../brand/generate-app-icon-presets.mjs')])
+execFileSync(process.execPath, [
+  '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
+  path.join(__dirname, '../brand/generate-app-icon-presets.mjs')
+])
 config.plugins.push(new rspack.CopyRspackPlugin({
   patterns: [{ from: path.join(__dirname, '../../build/generated/app-icons/previews'), to: 'static/app-icons' }]
 }))
