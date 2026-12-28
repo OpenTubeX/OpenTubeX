@@ -2459,6 +2459,7 @@ Settings:
     Title: "Kykbladuitleg"
     Customize: "Pas kykblad aan"
     Hint: "Sleep die panele na enige kant van die video. Smaller vensters plaas albei kante in een kolom, en klein vensters gebruik die verstekuitleg."
+    Tablet Hint: "Sleep die panele na enige kant van die video. Die uitleg geld in landskapsmodus, en kleiner tablette plaas albei kante in een kolom."
     Left of the Video: "Links van die video"
     Below the Video: "Onder die video"
     Right of the Video: "Regs van die video"

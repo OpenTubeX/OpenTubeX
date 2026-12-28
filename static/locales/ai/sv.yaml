@@ -2187,6 +2187,7 @@ Settings:
     Title: "Visningssidans layout"
     Customize: "Anpassa visningssidan"
     Hint: "Dra panelerna till valfri sida av videon. Smalare fönster samlar båda sidorna i en kolumn och små fönster använder standardlayouten."
+    Tablet Hint: "Dra panelerna till valfri sida av videon. Layouten gäller i liggande läge och mindre surfplattor samlar båda sidorna i en kolumn."
     Left of the Video: "Till vänster om videon"
     Below the Video: "Under videon"
     Right of the Video: "Till höger om videon"

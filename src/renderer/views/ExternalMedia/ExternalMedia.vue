@@ -127,7 +127,7 @@
                 :chapters="chapters"
                 :current-chapter-index="currentChapterIndex"
                 :auto-open-chapters="autoOpenChapters"
-                :sidebar-chapters-open="showChapters"
+                :sidebar-chapters-open="phonePanelsEnabled ? mobilePanel === 'chapters' : showChapters"
                 :transcript-open="transcriptShown"
                 :transcript-available="transcriptAvailable"
                 :download-available="downloadAvailable"
@@ -178,7 +178,7 @@
                 @seeked="handleSeeked"
                 @dock-panel-change="handleDockPanelChange"
                 @toggle-theatre-mode="toggleTheatreMode"
-                @chapters-overlay-change="showChapters = $event"
+                @chapters-overlay-change="setChaptersOpen"
                 @chapter-thumbnails-change="chapterThumbnails = $event"
                 @looped-chapter-change="loopedChapterIndex = $event"
                 @toggle-transcript="toggleTranscript"
@@ -607,7 +607,7 @@
             :phone-open="chaptersSheetOpen"
             :title="t('Chapters.Chapters')"
             :icon="['fas', 'list-ol']"
-            @close="showChapters = false"
+            @close="reason => closeSidebarPanel(reason, false, () => setChaptersOpen(false))"
           >
             <WatchVideoChaptersPanel
               v-if="chaptersPanelOpen"
@@ -618,7 +618,7 @@
               :current-chapter-index="currentChapterIndex"
               :fallback-thumbnail="thumbnail"
               :looped-chapter-index="loopedChapterIndex"
-              @close="showChapters = false"
+              @close="setChaptersOpen(false)"
               @timestamp-event="seekTo"
               @copy-timestamp="copyChapterTimestamp"
               @loop-chapter="player?.toggleChapterLoop($event)"
@@ -971,8 +971,6 @@ watch(() => isTabPresented?.value, presented => {
     // Phone sheets open outside this page, so like on the watch page, hiding
     // the page, such as while it plays in the mini player, closes them.
     mobilePanel.value = null
-    // The chapters sheet follows the chapters panel. Desktop keeps it open.
-    if (phonePanelsEnabled.value) showChapters.value = false
   }
 })
 /**
@@ -1203,9 +1201,9 @@ const chatAvailable = computed(() => twitchChatTarget.value && !(twitchChatTarge
   ? store.getters.getHideLiveChatReplay
   : store.getters.getHideLiveChat))
 const chaptersPanelOpen = computed(() => Boolean(source.value && chapters.value.length && showChapters.value))
-// A hidden page keeps its sidebar chapters open, so its sheet must not show
-// over the presented page when the window becomes narrow.
-const chaptersSheetOpen = computed(() => chaptersPanelOpen.value && isTabPresented?.value !== false)
+// Media that loads in a background tab can open its chapters on its own. The
+// sheet must wait until the user opens the tab.
+const chaptersSheetOpen = computed(() => mobilePanel.value === 'chapters' && isTabPresented?.value !== false)
 // The transcript reads WebVTT and SRT, while other sites may only offer TTML.
 const transcriptCaptions = computed(() => source.value?.captions.filter(caption => caption.mimeType !== 'application/ttml+xml') ?? [])
 const transcriptAvailable = computed(() => transcriptCaptions.value.length > 0 && !source.value.isLive)
@@ -1288,6 +1286,13 @@ function toggleTheatreMode() {
   })
 }
 
+/** @param {boolean} open */
+function setChaptersOpen(open) {
+  if (open && phonePanelsEnabled.value) mobilePanel.value = 'chapters'
+  else if (mobilePanel.value === 'chapters') mobilePanel.value = null
+  showChapters.value = open
+}
+
 function toggleTranscript() {
   if (transcriptShown.value) {
     closeTranscript()
@@ -1311,7 +1316,7 @@ function playTranscriptSegment(seconds) {
 
 // Like on the watch page, phone sheets only open on request, not when the
 // layout switches to phone with a panel open.
-/** @type {import('vue').Ref<'chat' | 'transcript' | 'description' | 'queue' | 'playlist' | null>} */
+/** @type {import('vue').Ref<'chapters' | 'chat' | 'transcript' | 'description' | 'queue' | 'playlist' | null>} */
 const mobilePanel = ref(null)
 const chatShown = computed(() => phonePanelsEnabled.value ? mobilePanel.value === 'chat' : chatOpen.value)
 const transcriptShown = computed(() => phonePanelsEnabled.value ? mobilePanel.value === 'transcript' : showTranscript.value)
@@ -1393,7 +1398,7 @@ const toolbarActions = computed(() => ({
     run: toggleTranscript
   },
   openOnDevice: openOnDevice.value,
-  ...(!phoneLayout.value && { customizeLayout: getWatchPageLayoutAction(t) }),
+  ...(!phoneLayout.value && { customizeLayout: getWatchPageLayoutAction(t, pageLayout.editorOffered) }),
 }))
 
 // Like on the Watch page, the external player continues where this player is
@@ -1408,15 +1413,16 @@ function openInExternalPlayer() {
 }
 
 /**
- * Docking a panel disables its phone sheet, which reports that as a
- * presentation close. That only moves the panel into the dock, unlike
- * closing the sheet or pressing Escape in the dock.
+ * Like on the watch page, a phone sheet that the page disabled reports a
+ * presentation close. That only moves the panel into the dock, or beside the
+ * player once the window has room for that, unlike closing the sheet or
+ * pressing Escape in the dock.
  * @param {string | undefined} reason
  * @param {boolean} docked
  * @param {() => void} close
  */
 function closeSidebarPanel(reason, docked, close) {
-  if (reason === 'presentation' && docked) mobilePanel.value = null
+  if (reason === 'presentation' && (docked || !phoneLayout.value)) mobilePanel.value = null
   else close()
 }
 

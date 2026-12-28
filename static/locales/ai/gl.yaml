@@ -2220,6 +2220,7 @@ Settings:
     Title: "Deseño da páxina de reprodución"
     Customize: "Personalizar a páxina de reprodución"
     Hint: "Arrastra os paneis a calquera lado do vídeo. As ventás máis estreitas xuntan os dous lados nunha columna e as pequenas usan o deseño predeterminado."
+    Tablet Hint: "Arrastra os paneis a calquera lado do vídeo. O deseño aplícase en horizontal e as tabletas máis pequenas xuntan os dous lados nunha columna."
     Left of the Video: "Á esquerda do vídeo"
     Below the Video: "Debaixo do vídeo"
     Right of the Video: "Á dereita do vídeo"

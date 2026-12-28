@@ -2159,6 +2159,7 @@ Settings:
     Title: "Disposition de la page de lecture"
     Customize: "Personnaliser la page de lecture"
     Hint: "Faites glisser les panneaux de n’importe quel côté de la vidéo. Les fenêtres plus étroites réunissent les deux côtés dans une colonne et les petites fenêtres utilisent la disposition par défaut."
+    Tablet Hint: "Faites glisser les panneaux de n’importe quel côté de la vidéo. La disposition s’applique en mode paysage et les tablettes plus petites réunissent les deux côtés dans une colonne."
     Left of the Video: "À gauche de la vidéo"
     Below the Video: "Sous la vidéo"
     Right of the Video: "À droite de la vidéo"

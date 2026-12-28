@@ -721,6 +721,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
+  /** Whether the More menu offers the editor of the page's layout */
+  layoutEditorOffered: {
+    type: Boolean,
+    default: false
+  },
   channelSettingDropdownPortal: {
     type: Boolean,
     default: false
@@ -847,7 +852,7 @@ const toolbarActions = computed(() => ({
     run: saveThumbnail
   },
   openOnDevice: openOnDevice.value,
-  ...(!props.hideFullscreenDockActions && !props.phone && { customizeLayout: getWatchPageLayoutAction(t) })
+  ...(!props.hideFullscreenDockActions && !props.phone && { customizeLayout: getWatchPageLayoutAction(t, props.layoutEditorOffered) })
 }))
 
 // The order in which actions move to the More menu

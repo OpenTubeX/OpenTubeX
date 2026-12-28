@@ -181,7 +181,7 @@
               :autoplay-countdown="autoplayCountdown"
               :up-next-video="upNextPromptVideo"
               :auto-open-chapters="autoOpenChapters"
-              :sidebar-chapters-open="showSidebarChapters"
+              :sidebar-chapters-open="phonePanelsEnabled ? mobilePanel === 'chapters' : showSidebarChapters"
               :watching-playlist="watchingPlaylist"
               :can-skip-next="canSkipToNextVideo"
               :can-skip-previous="canSkipToPreviousVideo"
@@ -940,6 +940,7 @@
           :hide-share-button="fullscreenDocks.metadata.open"
           :hide-playlist-actions="fullscreenDocks.metadata.open"
           :hide-fullscreen-dock-actions="fullscreenDocks.metadata.open"
+          :layout-editor-offered="pageLayout.editorOffered"
           :phone="phonePanelsEnabled && narrowLayout"
           :hide-stats="phonePanelsEnabled && videoDescriptionMode !== 'hide'"
           :subscription-count="channelSubscriptionCount"
@@ -1155,13 +1156,15 @@
           </div>
         </div>
       </Teleport>
+      <!-- A video that loads in a background tab can open its chapters on its own.
+           The sheet must wait until the user opens the tab. -->
       <WatchSidebarPanel
         :slot-target="pageLayout.slotOf('chapters')"
         :phone-enabled="phonePanelsEnabled || shortsPhonePanelsEnabled"
-        :phone-open="mobilePanel === 'chapters'"
+        :phone-open="mobilePanel === 'chapters' && isTabPresented !== false"
         :title="videoChaptersKind === 'keyMoments' ? $t('Chapters.Key Moments') : $t('Chapters.Chapters')"
         :icon="['fas', 'list-ol']"
-        @close="closeSidebarChapters"
+        @close="reason => closeSidebarPanel(reason, false, closeSidebarChapters)"
       >
         <WatchVideoChaptersPanel
           v-if="showSidebarChapters && !isLoading && videoChapters.length > 0"
@@ -1187,7 +1190,7 @@
         :phone-open="mobilePanel === 'sponsorBlock'"
         :title="$t('Settings.SponsorBlock Settings.SponsorBlock Settings')"
         custom-header
-        @close="fullscreenDocks.sponsorBlock.open ? mobilePanel = null : closeSidebarSponsorBlock()"
+        @close="reason => fullscreenDocks.sponsorBlock.open ? mobilePanel = null : closeSidebarPanel(reason, false, closeSidebarSponsorBlock)"
       >
         <watch-video-sponsor-block
           v-if="showSidebarSponsorBlock && !isLoading && (!customShortsPlayerActive || fullscreenDocks.sponsorBlock.open || shortsPhonePanelsEnabled)"
@@ -1203,7 +1206,7 @@
         :phone-open="mobilePanel === 'transcript'"
         :title="$t('Video.Transcript.Title')"
         custom-header
-        @close="closeTranscript"
+        @close="reason => closeSidebarPanel(reason, fullscreenDocks.transcript.open, closeTranscript)"
       >
         <watch-video-transcript
           v-if="(showTranscript || (isOffline && transcriptLoaded)) && transcriptAvailable && !isLoading && !isLive && !isUpcoming && (!customShortsPlayerActive || fullscreenDocks.transcript.open || shortsPhonePanelsEnabled)"
@@ -1229,7 +1232,7 @@
         :title="liveChatIsReplay ? $t('Video.Live Chat Replay') : $t('Video.Live Chat')"
         custom-header
         anchor-bottom
-        @close="closeLiveChat"
+        @close="reason => closeSidebarPanel(reason, fullscreenDocks.liveChat.open, closeLiveChat)"
       >
         <watch-video-live-chat
           v-if="!isLoading && (showLiveChat || (isOffline && liveChatLoaded))"

@@ -2189,6 +2189,7 @@ Settings:
     Title: "Aspectul paginii de vizionare"
     Customize: "Personalizează pagina de vizionare"
     Hint: "Trage panourile pe orice parte a videoclipului. Ferestrele mai înguste reunesc ambele părți într-o coloană, iar cele mici folosesc aspectul implicit."
+    Tablet Hint: "Trage panourile pe orice parte a videoclipului. Aspectul se aplică în modul peisaj, iar tabletele mai mici reunesc ambele părți într-o coloană."
     Left of the Video: "În stânga videoclipului"
     Below the Video: "Sub videoclip"
     Right of the Video: "În dreapta videoclipului"

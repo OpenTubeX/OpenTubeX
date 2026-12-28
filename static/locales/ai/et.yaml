@@ -2058,6 +2058,7 @@ Settings:
     Title: "Videovaate paigutus"
     Customize: "Kohanda videovaadet"
     Hint: "Lohista paneelid video mis tahes küljele. Kitsamad aknad koondavad mõlemad küljed ühte veergu ja väikesed aknad kasutavad vaikepaigutust."
+    Tablet Hint: "Lohista paneelid video mis tahes küljele. Paigutus kehtib rõhtpaigutuses ja väiksemad tahvelarvutid koondavad mõlemad küljed ühte veergu."
     Left of the Video: "Videost vasakul"
     Below the Video: "Video all"
     Right of the Video: "Videost paremal"

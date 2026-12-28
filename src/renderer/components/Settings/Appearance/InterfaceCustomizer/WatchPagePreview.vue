@@ -43,17 +43,20 @@ import { useI18n } from 'vue-i18n'
 import PreviewVideo from './PreviewVideo.vue'
 
 import store from '../../../../store/index'
-import { getHiddenWatchPagePanels, WATCH_PAGE_PANELS, WATCH_PAGE_PLACES } from '../../../../helpers/watchPageLayout'
+import { useWatchPageLayoutEditor } from '../../../../composables/useWatchPageLayout'
+import { getHiddenWatchPagePanels, mergeWatchPageColumns, WATCH_PAGE_PANELS, WATCH_PAGE_PLACES } from '../../../../helpers/watchPageLayout'
 
 /** The panels with the most content, which fill the space that the others leave */
 const TALL_PANELS = ['comments', 'recommendations']
 
 const { t } = useI18n()
+const { mergesColumns } = useWatchPageLayoutEditor()
 
 /** Like on the page, a column without panels takes no space. */
 const shownLayout = computed(() => {
   const hidden = getHiddenWatchPagePanels(store.getters)
-  return Object.fromEntries(Object.entries(store.getters.getWatchPageLayout)
+  const layout = store.getters.getWatchPageLayout
+  return Object.fromEntries(Object.entries(mergesColumns.value ? mergeWatchPageColumns(layout) : layout)
     .map(([place, panels]) => [place, panels.filter(panel => !hidden.includes(panel))]))
 })
 </script>

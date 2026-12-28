@@ -2243,6 +2243,7 @@ Settings:
     Title: "Visningssidens layout"
     Customize: "Tilpas visningssiden"
     Hint: "Træk panelerne til en hvilken som helst side af videoen. Smallere vinduer samler begge sider i én kolonne, og små vinduer bruger standardlayoutet."
+    Tablet Hint: "Træk panelerne til en hvilken som helst side af videoen. Layoutet gælder i liggende format, og mindre tablets samler begge sider i én kolonne."
     Left of the Video: "Til venstre for videoen"
     Below the Video: "Under videoen"
     Right of the Video: "Til højre for videoen"

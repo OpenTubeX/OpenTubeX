@@ -2286,6 +2286,7 @@ Settings:
     Title: "Aranĝo de la spektopaĝo"
     Customize: "Personecigi spektopaĝon"
     Hint: "Trenu la panelojn al iu ajn flanko de la video. Pli mallarĝaj fenestroj metas ambaŭ flankojn en unu kolumnon, kaj malgrandaj fenestroj uzas la defaŭltan aranĝon."
+    Tablet Hint: "Trenu la panelojn al iu ajn flanko de la video. La aranĝo validas en horizontala reĝimo, kaj pli malgrandaj tabulkomputiloj metas ambaŭ flankojn en unu kolumnon."
     Left of the Video: "Maldekstre de la video"
     Below the Video: "Sub la video"
     Right of the Video: "Dekstre de la video"

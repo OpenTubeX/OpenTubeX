@@ -2188,6 +2188,7 @@ Settings:
     Title: "觀看頁面版面配置"
     Customize: "自訂觀看頁面"
     Hint: "將面板拖曳到影片的任一側。較窄的視窗會將兩側合併為一欄，小視窗則使用預設版面配置。"
+    Tablet Hint: "將面板拖曳到影片的任一側。此版面配置在橫向時生效，較小的平板電腦會將兩側合併為一欄。"
     Left of the Video: "影片左側"
     Below the Video: "影片下方"
     Right of the Video: "影片右側"

@@ -2187,6 +2187,7 @@ Settings:
     Title: "Rozložení stránky sledování"
     Customize: "Přizpůsobit stránku sledování"
     Hint: "Přetáhněte panely na libovolnou stranu videa. Užší okna spojí obě strany do jednoho sloupce a malá okna používají výchozí rozložení."
+    Tablet Hint: "Přetáhněte panely na libovolnou stranu videa. Rozložení se použije na šířku a menší tablety spojí obě strany do jednoho sloupce."
     Left of the Video: "Vlevo od videa"
     Below the Video: "Pod videem"
     Right of the Video: "Vpravo od videa"

@@ -479,6 +479,7 @@ import store from '../../store/index'
 import { defaultUpdaterId } from '../../store/modules/settings'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import { useWatchPageLayoutEditor } from '../../composables/useWatchPageLayout'
 import { usesCapacitorTabletLayout } from '../../helpers/capacitorLayout'
 import { settingsSubpageKey } from '../../components/FtSettingsSubpage/settingsSubpage'
 import {
@@ -512,6 +513,7 @@ const SETTINGS_SEARCH_RESULT_PAGE_SIZE = 50
 const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 const phoneLayout = usePhoneLayout()
 const automaticTabletViewport = usePhoneLayout('(min-width: 768px)')
+const watchPageLayoutEditor = useWatchPageLayoutEditor()
 const SUPPORTS_LOCAL_API = !!process.env.SUPPORTS_LOCAL_API
 const SETTINGS_DESKTOP_WIDTH_THRESHOLD = 760
 const SETTINGS_BOUNDS_STORAGE_KEY = 'opentubex-settings-window-bounds'
@@ -766,6 +768,7 @@ const settingsSearchableValues = computed(() => createSettingsSearchIndex({
   isCapacitor: IS_CAPACITOR,
   phoneLayout: phoneLayout.value,
   capacitorTabletLayout: usesCapacitorTabletLayout(store.getters.getCapacitorLayoutMode, automaticTabletViewport.value),
+  watchPageLayoutEditor: watchPageLayoutEditor.available.value,
   isIos: !!process.env.IS_IOS,
   supportsLocalApi: SUPPORTS_LOCAL_API,
   isLinuxWayland: isLinuxWayland.value,

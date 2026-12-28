@@ -2187,6 +2187,7 @@ Settings:
     Title: "观看页布局"
     Customize: "自定义观看页"
     Hint: "将面板拖到视频的任意一侧。较窄的窗口会将两侧合并为一列，小窗口则使用默认布局。"
+    Tablet Hint: "将面板拖到视频的任意一侧。该布局在横屏时生效，较小的平板电脑会将两侧合并为一列。"
     Left of the Video: "视频左侧"
     Below the Video: "视频下方"
     Right of the Video: "视频右侧"

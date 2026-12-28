@@ -2210,6 +2210,7 @@ Settings:
     Title: "Baxış səhifəsinin düzülüşü"
     Customize: "Baxış səhifəsini fərdiləşdir"
     Hint: "Panelləri videonun istənilən tərəfinə sürükləyin. Daha dar pəncərələr hər iki tərəfi bir sütunda birləşdirir, kiçik pəncərələr isə standart düzülüşdən istifadə edir."
+    Tablet Hint: "Panelləri videonun istənilən tərəfinə sürükləyin. Düzülüş üfüqi rejimdə tətbiq olunur, daha kiçik planşetlər isə hər iki tərəfi bir sütunda birləşdirir."
     Left of the Video: "Videonun solunda"
     Below the Video: "Videonun altında"
     Right of the Video: "Videonun sağında"

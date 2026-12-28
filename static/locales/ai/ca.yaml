@@ -2579,6 +2579,7 @@ Settings:
     Title: "Disposició de la pàgina de reproducció"
     Customize: "Personalitza la pàgina de reproducció"
     Hint: "Arrossega els panells a qualsevol costat del vídeo. Les finestres més estretes ajunten els dos costats en una columna i les petites fan servir la disposició predeterminada."
+    Tablet Hint: "Arrossega els panells a qualsevol costat del vídeo. La disposició s’aplica en horitzontal, i les tauletes més petites ajunten els dos costats en una columna."
     Left of the Video: "A l’esquerra del vídeo"
     Below the Video: "A sota del vídeo"
     Right of the Video: "A la dreta del vídeo"

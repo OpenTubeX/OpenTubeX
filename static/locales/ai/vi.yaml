@@ -2194,6 +2194,7 @@ Settings:
     Title: "Bố cục trang xem"
     Customize: "Tùy chỉnh trang xem"
     Hint: "Kéo các bảng đến bất kỳ phía nào của video. Cửa sổ hẹp hơn gộp cả hai phía vào một cột, còn cửa sổ nhỏ dùng bố cục mặc định."
+    Tablet Hint: "Kéo các bảng đến bất kỳ phía nào của video. Bố cục này áp dụng khi xoay ngang, còn máy tính bảng nhỏ hơn gộp cả hai phía vào một cột."
     Left of the Video: "Bên trái video"
     Below the Video: "Bên dưới video"
     Right of the Video: "Bên phải video"

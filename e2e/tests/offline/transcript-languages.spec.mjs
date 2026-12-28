@@ -39,9 +39,10 @@ test('transcript languages stay compact and scroll', { tag: '@scale' }, async ({
   for (const size of [{ width: 1400, height: 550 }, { width: 1600, height: 1000 }, { width: 480, height: 800 }]) {
     await scrollToEnd()
     await setWindowSize(app, page, size)
-    // Responsive layout can remount the transcript into the phone panel.
+    // The menu closes when the transcript moves between the sidebar and the phone
+    // sheet, which starts closed.
     if (!await menu.count()) {
-      await clickVideoAction(page, 'Show transcript')
+      if (!await languageButton.isVisible()) await clickVideoAction(page, 'Show transcript')
       await languageButton.click()
     }
     await expect.poll(() => menu.evaluate(element =>

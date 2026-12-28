@@ -2187,6 +2187,7 @@ Settings:
     Title: "A megtekintési lap elrendezése"
     Customize: "Megtekintési lap testreszabása"
     Hint: "Húzza a paneleket a videó bármelyik oldalára. A keskenyebb ablakok egy oszlopba vonják össze a két oldalt, a kis ablakok pedig az alapértelmezett elrendezést használják."
+    Tablet Hint: "Húzza a paneleket a videó bármelyik oldalára. Az elrendezés fekvő tájolásban érvényes, a kisebb táblagépek pedig egy oszlopba vonják össze a két oldalt."
     Left of the Video: "A videótól balra"
     Below the Video: "A videó alatt"
     Right of the Video: "A videótól jobbra"

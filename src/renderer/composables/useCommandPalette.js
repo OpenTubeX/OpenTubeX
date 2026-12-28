@@ -10,6 +10,7 @@ import { isLinuxWayland, supportsAutoPictureInPictureMinimize } from '../helpers
 import { openInExternalPlayer, openInternalPath, showToast } from '../helpers/utils'
 import { routeWithoutQuery } from '../tabs/routes'
 import { tabMediaCoordinator } from '../tabs/TabMediaCoordinator'
+import { useWatchPageLayoutEditor } from './useWatchPageLayout'
 
 /**
  * The command palette's state, its commands and video sources, and the
@@ -58,6 +59,7 @@ export function useCommandPalette({
 }) {
   const isElectron = process.env.IS_ELECTRON
   const isCapacitor = process.env.IS_CAPACITOR
+  const watchPageLayoutEditor = useWatchPageLayoutEditor()
   const availableRoutePaths = new Set(router.getRoutes().map(candidate => candidate.path))
   const commandPaletteOpen = ref(false)
   const createCommandPaletteRegistryRef = shallowRef(null)
@@ -107,6 +109,7 @@ export function useCommandPalette({
       isCapacitor,
       phoneLayout: phoneLayout.value,
       capacitorTabletLayout: capacitorTabletLayout.value,
+      watchPageLayoutEditor: watchPageLayoutEditor.available.value,
       hardwareKeyboardAttached: hardwareKeyboardAttached.value,
       navigate: navigateFromCommandPalette,
       openSettingsSection,

@@ -2358,6 +2358,7 @@ Settings:
     Title: "Oppsett for avspelingssida"
     Customize: "Tilpass avspelingssida"
     Hint: "Dra panela til kva side av videoen du vil. Smalare vindauge samlar begge sidene i éin kolonne, og små vindauge bruker standardoppsettet."
+    Tablet Hint: "Dra panela til kva side av videoen du vil. Oppsettet gjeld i liggjande format, og mindre nettbrett samlar begge sidene i éin kolonne."
     Left of the Video: "Til venstre for videoen"
     Below the Video: "Under videoen"
     Right of the Video: "Til høgre for videoen"

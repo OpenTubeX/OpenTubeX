@@ -2194,6 +2194,7 @@ Settings:
     Title: "Uppsetning áhorfssíðu"
     Customize: "Sérsníða áhorfssíðu"
     Hint: "Dragðu spjöldin að hvaða hlið myndbandsins sem er. Mjórri gluggar sameina báðar hliðar í einn dálk og litlir gluggar nota sjálfgefna uppsetningu."
+    Tablet Hint: "Dragðu spjöldin að hvaða hlið myndbandsins sem er. Uppsetningin gildir í láréttri stöðu og minni spjaldtölvur sameina báðar hliðar í einn dálk."
     Left of the Video: "Vinstra megin við myndbandið"
     Below the Video: "Fyrir neðan myndbandið"
     Right of the Video: "Hægra megin við myndbandið"

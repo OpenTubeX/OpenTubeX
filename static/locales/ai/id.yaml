@@ -2189,6 +2189,7 @@ Settings:
     Title: "Tata letak halaman tontonan"
     Customize: "Sesuaikan halaman tontonan"
     Hint: "Seret panel ke sisi mana pun dari video. Jendela yang lebih sempit menggabungkan kedua sisi dalam satu kolom, dan jendela kecil memakai tata letak bawaan."
+    Tablet Hint: "Seret panel ke sisi mana pun dari video. Tata letak ini berlaku dalam mode lanskap, dan tablet yang lebih kecil menggabungkan kedua sisi dalam satu kolom."
     Left of the Video: "Di kiri video"
     Below the Video: "Di bawah video"
     Right of the Video: "Di kanan video"

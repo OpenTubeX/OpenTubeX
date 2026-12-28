@@ -2187,6 +2187,7 @@ Settings:
     Title: "Ikusteko orriaren diseinua"
     Customize: "Pertsonalizatu ikusteko orria"
     Hint: "Arrastatu panelak bideoaren edozein aldetara. Leiho estuagoek bi aldeak zutabe bakarrean biltzen dituzte, eta leiho txikiek diseinu lehenetsia erabiltzen dute."
+    Tablet Hint: "Arrastatu panelak bideoaren edozein aldetara. Diseinua horizontalean aplikatzen da, eta tableta txikiagoek bi aldeak zutabe bakarrean biltzen dituzte."
     Left of the Video: "Bideoaren ezkerrean"
     Below the Video: "Bideoaren azpian"
     Right of the Video: "Bideoaren eskuinean"

@@ -918,11 +918,13 @@ onBeforeUnmount(onCommentPinsChanged(() => commentPinStorageKey.value, async () 
   } while (save !== lastCommentPinSave)
   if (commentPinStorageKey.value === contentKey) readCommentPins(contentKey)
 }))
-// The dock and the panel beside the video each keep their scroll position.
+// The dock and the panel beside the video each keep their scroll position. The
+// phone sheet shares the panel's, which takes its place once a tablet turns to
+// landscape.
 const scrollTops = { dock: 0, side: 0 }
 const scrollPlace = computed(() => {
   if (props.fullscreenOverlay) return 'dock'
-  return inSidePanel.value ? 'side' : null
+  return inSidePanel.value || phonePanelHeader?.value ? 'side' : null
 })
 // Bumped whenever the loaded list is replaced, so responses for the previous
 // list (another sort order, a reload, another highlighted comment) are dropped.

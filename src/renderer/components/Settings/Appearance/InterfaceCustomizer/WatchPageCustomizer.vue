@@ -1,7 +1,7 @@
 <template>
   <div class="watchPageCustomizer">
     <p class="customizerHint">
-      {{ t('Settings.Watch Page Layout.Hint') }}
+      {{ IS_CAPACITOR ? t('Settings.Watch Page Layout.Tablet Hint') : t('Settings.Watch Page Layout.Hint') }}
     </p>
     <div class="reorderControls">
       <FtButton
@@ -123,6 +123,8 @@ import {
   watchPageLayoutFromList,
   watchPageLayoutToList,
 } from '../../../../helpers/watchPageLayout'
+
+const IS_CAPACITOR = !!process.env.IS_CAPACITOR
 
 const { locale, t } = useI18n()
 

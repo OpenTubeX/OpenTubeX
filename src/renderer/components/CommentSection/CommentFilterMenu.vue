@@ -1,9 +1,12 @@
 <template>
   <div
     class="commentFilterMenuAnchor"
+    @mousedown.prevent="focusPressedButton"
     @focusout="handleFocusout"
     @keydown.esc.stop.prevent="closeAndFocusTrigger"
   >
+    <!-- WebKit takes the focus away on a press instead of moving it to the
+         button, which would close the menu before the click. -->
     <button
       ref="trigger"
       type="button"
@@ -132,6 +135,11 @@ function closeAndFocusTrigger() {
 
 function focusTrigger() {
   trigger.value?.focus()
+}
+
+/** @param {MouseEvent} event */
+function focusPressedButton(event) {
+  event.target.closest('button')?.focus()
 }
 
 defineExpose({ focusTrigger })

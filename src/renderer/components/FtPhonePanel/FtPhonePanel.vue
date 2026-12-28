@@ -45,6 +45,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, provide, ref, useTemplateRef, watch } from 'vue'
 import FtMobileSheet from '../FtMobileSheet/FtMobileSheet.vue'
+import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { useScrollClamp } from '../../composables/useScrollClamp'
 import { clampOverlayScrollTop, restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { getPhoneKeyboardHeight } from '../../helpers/phoneViewport'
@@ -101,6 +102,17 @@ watch(() => props.open, async (open) => {
     clamp()
   }
 }, { flush: 'pre' })
+
+// An open sheet closes once the page has room for its panel, which then stays
+// where it was read. This runs before the render that moves it. Fullscreen docks
+// also disable the sheet, but keep their own positions.
+const phoneLayout = usePhoneLayout()
+watch(() => props.enabled, async enabled => {
+  if (enabled || !props.open || phoneLayout.value) return
+  suspendReadingPosition()
+  await nextTick()
+  resumeReadingPosition()
+})
 
 let suspendedScrollPositions = []
 function suspendReadingPosition() {
