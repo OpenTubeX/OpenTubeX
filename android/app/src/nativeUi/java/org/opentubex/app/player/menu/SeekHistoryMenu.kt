@@ -69,7 +69,7 @@ internal fun SeekHistoryMenu(model: PlayerModel, state: PlayerState, storyboard:
 private fun Frame(storyboard: Storyboard, sheets: StoryboardSheets, position: Double, duration: Double?, isDownloaded: Boolean) {
     val frame = storyboard.nearest(position)
     val filter = Grayscale.contentFilter(isDownloaded)
-    val played = Otx.colors.primary
+    val played = Otx.colors.played
     Canvas(Modifier.size(76.dp, 43.dp).clip(Otx.shapes.corner(6.dp))) {
         drawRect(Color.White.copy(alpha = 0.08f))
         // Pictures of another shape cover the whole space, too.

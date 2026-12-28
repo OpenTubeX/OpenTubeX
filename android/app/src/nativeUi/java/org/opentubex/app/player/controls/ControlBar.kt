@@ -247,7 +247,7 @@ private fun TimeDisplay(model: PlayerModel, state: PlayerState, isGlass: Boolean
 @Composable
 private fun ChapterButton(model: PlayerModel, isGlass: Boolean, isCompact: Boolean) {
     val isOpen = if (PlayerStage.fullscreen.isActive) PlayerStage.docks.isOpen("chapters") else PlayerStage.isPhone && model.offers.panels.open == "chapters"
-    val active = Otx.colors.primary
+    val active = Otx.colors.played
     val corner = 20.dp * Otx.shapes.roundness
     val turn by animateFloatAsState(if (isOpen) 90f else 0f, Otx.motion.fastEffects(), label = "chevron")
     val title = model.chapters.getOrNull(model.currentChapter)?.title ?: model.video.chapters.title

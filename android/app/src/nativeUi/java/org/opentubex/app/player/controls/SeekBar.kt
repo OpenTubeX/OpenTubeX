@@ -105,7 +105,7 @@ internal fun SeekBar(model: PlayerModel, state: PlayerState, preview: SeekPrevie
     val interactions = remember { MutableInteractionSource() }
     val isFocused by interactions.collectIsFocusedAsState()
     val thumb by animateFloatAsState(if (preview.isShown || isFocused) 1f else 0f, Otx.motion.fastEffects(), label = "thumb")
-    val colors = SeekBarColors(Otx.colors.primary, Otx.colors.accent)
+    val colors = SeekBarColors(Otx.colors.played, Otx.colors.accent)
     val segments = model.sponsorBlock.playback.segments.filter { it.behavior != Segment.Behavior.DoNothing }
     val popularity by rememberSetting("hidePopularityGraph", false)
     val graph = remember { Animatable(0f) }
