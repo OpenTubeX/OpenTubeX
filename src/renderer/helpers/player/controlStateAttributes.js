@@ -1,9 +1,12 @@
 // @ts-check
 
+// A tapped control stays hovered until the next tap elsewhere, see `touchInput` in App.vue.
+const POINTER_HOVER = ':hover:where(:root:not(.touchInput) *)'
+
 const POINTER_STATES = {
-  'data-seek-bar-hovered': '.shaka-seek-bar-container:hover',
+  'data-seek-bar-hovered': `.shaka-seek-bar-container${POINTER_HOVER}`,
   // Tooltips show on focus only during keyboard navigation, see _scripts/rspack/postcssInputModality.js.
-  'data-control-tooltip-shown': '.shaka-controls-button-panel > :is(.shaka-tooltip, .shaka-tooltip-status):is(:hover, :focus-visible:where(:root:not(.hideOutlines) *), :active)',
+  'data-control-tooltip-shown': `.shaka-controls-button-panel > :is(.shaka-tooltip, .shaka-tooltip-status):is(${POINTER_HOVER}, :focus-visible:where(:root:not(.hideOutlines) *), :active)`,
 }
 
 const POINTER_EVENTS = ['pointerover', 'pointerout', 'pointerdown', 'focusin', 'focusout', 'keydown', 'keyup']

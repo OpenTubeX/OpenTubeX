@@ -56,7 +56,8 @@
   transition: transform 180ms ease-out, visibility 0s linear 180ms;
 }
 
-:deep(.shaka-seek-bar-container:hover .ft-popularity-graph),
+/* A finger leaves the bar hovered when it taps there to show the controls (`touchInput`). */
+:deep(.shaka-seek-bar-container:hover:where(:root:not(.touchInput) *) .ft-popularity-graph),
 .ftVideoPlayer[data-seek-previewing] :deep(.ft-popularity-graph) {
   visibility: visible;
   transform: scaleY(1);
