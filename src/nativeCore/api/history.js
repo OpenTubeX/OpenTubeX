@@ -135,7 +135,10 @@ export const historyApi = {
       return Boolean(cleared)
     }
     if (!Number.isInteger(days) || days < 1) return false
-    await store.dispatch('removeHistoryOlderThan', days)
+    if (await store.dispatch('removeHistoryOlderThan', days) === null) {
+      showToast({ message: t('Settings.Storage Settings.Cleanup Failed'), icon: ERROR_TOAST_ICON })
+      return false
+    }
     showToast({ message: t('History.History Older Than Days Removed', { days }, days), icon: ['fas', 'trash'] })
     return true
   },

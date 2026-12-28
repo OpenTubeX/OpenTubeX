@@ -54,7 +54,7 @@ async function openPage(input) {
   const open = findTabSession(input.tabId)
   // Of the same kind, unlike an instance, as one extends the other
   if (open && !open.closing && Object.getPrototypeOf(open) === Page.prototype) {
-    open.navigate(input)
+    open.navigate({ ...input, detached: input.detached === true })
     open.setPresented(input.presented !== false, input.detached)
     return { sessionId: open.id }
   }
@@ -122,8 +122,6 @@ export const pageActions = {
   activity: session => controller(session).resetAutoplayInterruptionTimeout(),
   /** @param {Session} session */
   dismissRecoveryNotice(session) { controller(session).streamRecoveryNotice = null },
-  /** Plays on with audio, like Play in Background. @param {Session} session */
-  playInBackground: session => controller(session).resumeInBackground(),
 
   /** @param {Session} session @param {{ format: 'dash' | 'legacy' | 'audio' }} input */
   setFormat: (session, { format }) => controller(session).handleFormatChange(format),

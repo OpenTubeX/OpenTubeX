@@ -219,16 +219,18 @@ export const settingFeedsApi = {
   /**
    * The sites that an instance has feeds for, best matches first.
    * @param {{ instance: string, query?: string, limit?: number }} input
+   * @param {{ signal: AbortSignal }} context
    */
-  'settings.rssHubServices': async ({ instance, query = '', limit = 100 }) => {
+  'settings.rssHubServices': async ({ instance, query = '', limit = 100 }, { signal }) => {
     const url = normalizeRssHubInstance(instance)
     if (url === null) throw new Error(t('Subscriptions.RSS Feeds.RSSHub.Services Could Not Be Loaded'))
     let services = servicesByInstance.get(url)
     if (!services) {
       services = await fetchRssHubServices(url)
       servicesByInstance.set(url, services)
-      if (store.getters.getRssHubInstance !== url) store.dispatch('updateRssHubInstance', url)
     }
+    // Another instance can be chosen while the services of this one load.
+    if (!signal.aborted && store.getters.getRssHubInstance !== url) store.dispatch('updateRssHubInstance', url)
     const names = services.map(({ name, url }) => url ? `${name} (${url})` : name)
     const text = query.trim().toLocaleLowerCase()
     const matches = services.map((service, index) => ({

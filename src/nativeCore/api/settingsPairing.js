@@ -180,6 +180,7 @@ async function finishReceiving(active) {
   try {
     const { request, account, recipient } = active
     const { name: _name, ...deviceSystemInfo } = /** @type {any} */ (await getCurrentSyncServerDeviceInfo())
+    if (!isOpen(active)) return
     await store.dispatch('completeSyncServerPairing', {
       serverUrl: request.origin,
       username: account.username,

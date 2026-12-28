@@ -12,6 +12,7 @@ import { assertValidPrivacyPassphrase, generateRecoveryPhrase } from '../../rend
 import { ensureSyncServerDeviceIdentity } from '../../renderer/helpers/sync-server-sessions.js'
 import { syncProgressLabel } from '../../renderer/helpers/syncProgressLabel.js'
 import store from '../../renderer/store/index'
+import { saveSetting } from './settingsSave.js'
 import { errorText, locale, t, toastDone, toastError } from './settingsText.js'
 
 /** @type {any} */
@@ -95,9 +96,10 @@ export const settingSyncApi = {
    * @param {{ signal: AbortSignal }} context
    */
   'settings.checkSyncServer': async ({ url }, { signal }) => {
-    const connected = getters.getSyncServerToken !== ''
     ensureSyncServerDeviceIdentity(store, t).catch(() => {})
-    const client = new SyncServerClient(url, getters.getSyncServerToken)
+    // The token is only for the server of the account, which the field can still differ from.
+    const connected = getters.getSyncServerToken !== '' && normalizeSyncServerUrl(url) === normalizeSyncServerUrl(getters.getSyncServerUrl)
+    const client = new SyncServerClient(url, connected ? getters.getSyncServerToken : '')
     signal.addEventListener('abort', () => client.cancel(), { once: true })
     try {
       const [capabilities, policyUrl, oidc] = await Promise.all([
@@ -122,11 +124,13 @@ export const settingSyncApi = {
   /** Saves a complete address, and leaves others to the field that has it. @param {{ url: string }} input */
   'settings.saveSyncServer': async ({ url }) => {
     if (getters.getSyncServerToken !== '') return
+    let address
     try {
-      await store.dispatch('updateSyncServerUrl', normalizeSyncServerUrl(url))
+      address = normalizeSyncServerUrl(url)
     } catch (error) {
       throw new Error(t('Settings.Sync Settings.Server Unavailable'), { cause: error })
     }
+    await saveSetting('syncServerUrl', address)
   },
   /** @param {{ mode: 'login' | 'register', serverUrl: string, username: string, password: string, passphrase: string }} input */
   'settings.signInToSync': async ({ mode, serverUrl, username, password, passphrase }) => {

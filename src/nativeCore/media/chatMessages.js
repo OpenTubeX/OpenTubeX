@@ -91,10 +91,10 @@ export function useMessageFeed(chat) {
     const update = items.filter(item => known.has(item.message.id) && known.get(item.message.id) !== item)
     const kept = sent.filter(item => ids.has(item.message.id))
     const drop = sent.length - kept.length
-    if (add.length === 0 && update.length === 0 && drop === 0) return
     // What a chat does all the time: the oldest messages leave, and new ones come last.
     const moves = kept.some((item, index) => sent[drop + index] !== item) ||
       items.some((item, index) => index < kept.length ? item.message.id !== kept[index].message.id : known.has(item.message.id))
+    if (!moves && add.length === 0 && update.length === 0 && drop === 0) return
     sent = items
     send({
       revision: ++revision,

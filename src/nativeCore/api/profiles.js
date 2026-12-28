@@ -10,6 +10,7 @@ import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../renderer/helpers/lo
 import { DEFAULT_PROFILE_ICON, INITIAL_PROFILE_ICON, PROFILE_ICONS } from '../../renderer/helpers/profileIcons'
 import { profileMenuDescription, translateProfileName } from '../../renderer/helpers/profileSwitching'
 import { getCurrentYouTubeAccount } from '../../renderer/helpers/api/youtube-account'
+import { deepCopy } from '../../renderer/helpers/utils'
 import { mirrorYouTubeSubscription } from '../../renderer/helpers/youtube-sync'
 import { ask } from '../actions/effects.js'
 import { showError, showToast } from '../actions/toasts.js'
@@ -167,11 +168,14 @@ const channelsPage = definePage({
           showError(t('Profile.No channel(s) have been selected'))
           return
         }
-        // Only the selected channels are saved, so channels changed elsewhere stay.
-        const channels = structuredClone(JSON.parse(JSON.stringify(sourceProfile().subscriptions.filter((/** @type {{ id: string }} */ channel) => ids.has(channel.id)))))
-        for (const channel of channels) await store.dispatch('addChannelToProfiles', { channel, profileIds: [id] })
+        // Adds only the selected channels, in one write, so channels changed elsewhere stay.
+        const subscriptions = deepCopy(sourceProfile().subscriptions.filter((/** @type {{ id: string }} */ channel) => ids.has(channel.id)))
+        if (!await store.dispatch('mergeImportedProfile', { _id: id, subscriptions })) {
+          showError(t('Channel.Failed to save subscription settings'))
+          return
+        }
+        // The added channels leave the list, and with it the selection.
         showToast({ message: t('Profile.Profile has been updated'), icon: ['fas', 'user-check'] })
-        others.select('none')
       },
     }
   },
@@ -346,7 +350,10 @@ export const profilesApi = {
     const name = translateProfileName(profile, t)
     if (store.getters.getActiveProfile._id === id) store.dispatch('updateActiveProfile', MAIN_PROFILE_ID)
     const wasDefault = store.getters.getDefaultProfile === id
-    await store.dispatch('removeProfile', id)
+    if (!await store.dispatch('removeProfile', id)) {
+      showError(t('Profile.Profile Could Not Be Saved'))
+      return
+    }
     showToast({ message: t('Profile.Removed {profile} from your profiles', { profile: name }), icon: ['fas', 'trash'] })
     if (!wasDefault) return
     await store.dispatch('updateDefaultProfile', MAIN_PROFILE_ID)

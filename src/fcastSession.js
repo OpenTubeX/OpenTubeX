@@ -41,7 +41,8 @@ function mediaState(cast, connected = true) {
     ended: cast.ended,
     volume: cast.muted ? cast.unmutedVolume : cast.status.volume,
     muted: cast.muted,
-    activeTrackIds: []
+    activeTrackIds: [],
+    playbackRate: cast.status.speed
   }
 }
 
@@ -79,7 +80,7 @@ export class FcastSession extends CastSession {
       mediaUrl: null,
       version: 2,
       receiverVersion: undefined,
-      status: { state: IDLE, time: payload.startSeconds, duration: 0, volume: 1 },
+      status: { state: IDLE, time: payload.startSeconds, duration: 0, volume: 1, speed: payload.playbackRate },
       loading: false,
       started: false,
       ended: false,
@@ -183,6 +184,7 @@ export class FcastSession extends CastSession {
         if (body.state !== IDLE) {
           if (Number.isFinite(body.time) && body.time >= 0) status.time = body.time
           if (Number.isFinite(body.duration) && body.duration >= 0) status.duration = body.duration
+          if (Number.isFinite(body.speed) && body.speed > 0) status.speed = body.speed
         }
         status.state = body.state
         // The Android receiver reports playing with no position or duration while it buffers.

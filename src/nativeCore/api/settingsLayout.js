@@ -17,6 +17,7 @@ import { DEFAULT_SUBSCRIPTION_TABS, getVisibleSubscriptionTabs, SUBSCRIPTION_TAB
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import store from '../../renderer/store/index'
 import { DEFAULT_SETTINGS } from '../../renderer/store/modules/settings'
+import { saveSetting } from './settingsSave.js'
 import { iconName, locale, t } from './settingsText.js'
 
 /** @type {any} */
@@ -42,29 +43,29 @@ const LISTS = {
       (!item.requiresYtDlp || supportsYtDlp) &&
       (item.id !== 'twitch' || getters.getEnableTwitchPage) && (item.id !== 'notes' || getters.getEnableTimestampNotes)
     )),
-    save: items => store.dispatch('updateNavigationItems', items),
+    save: items => saveSetting('navigationItems', items),
   },
   fullscreenActions: {
     items: () => getters.getFullscreenActions,
     defaults: DEFAULT_FULLSCREEN_ACTIONS,
     definitions: () => FULLSCREEN_ACTION_DEFINITIONS,
-    save: items => store.dispatch('updateFullscreenActions', items),
+    save: items => saveSetting('fullscreenActions', items),
     turnedOff: () => getDisabledFullscreenActions(getters, supportsYtDlp),
   },
-  phoneMiniPlayerControls: miniPlayerList('phone', () => getters.getPhoneMiniPlayerControls, DEFAULT_PHONE_MINI_PLAYER_CONTROLS, 'updatePhoneMiniPlayerControls'),
-  floatingMiniPlayerControls: miniPlayerList('floating', () => getters.getFloatingMiniPlayerControls, DEFAULT_FLOATING_MINI_PLAYER_CONTROLS, 'updateFloatingMiniPlayerControls'),
+  phoneMiniPlayerControls: miniPlayerList('phone', () => getters.getPhoneMiniPlayerControls, DEFAULT_PHONE_MINI_PLAYER_CONTROLS, 'phoneMiniPlayerControls'),
+  floatingMiniPlayerControls: miniPlayerList('floating', () => getters.getFloatingMiniPlayerControls, DEFAULT_FLOATING_MINI_PLAYER_CONTROLS, 'floatingMiniPlayerControls'),
   mediaNotificationButtons: {
     items: () => getters.getMediaNotificationButtons,
     defaults: DEFAULT_MEDIA_NOTIFICATION_BUTTONS,
     definitions: () => MEDIA_NOTIFICATION_BUTTON_DEFINITIONS,
-    save: items => store.dispatch('updateMediaNotificationButtons', items),
+    save: items => saveSetting('mediaNotificationButtons', items),
     turnedOff: () => getters.getEnableTimestampNotes ? [] : ['mark'],
   },
   subscriptionTabs: {
     items: () => getters.getSubscriptionTabs,
     defaults: DEFAULT_SUBSCRIPTION_TABS,
     definitions: () => SUBSCRIPTION_TAB_DEFINITIONS.filter(({ id }) => supportsYtDlp || !['feeds', 'platforms'].includes(id)),
-    save: items => store.dispatch('updateSubscriptionTabs', items),
+    save: items => saveSetting('subscriptionTabs', items),
     turnedOff: () => {
       const visible = visibleSubscriptionTabs()
       return DEFAULT_SUBSCRIPTION_TABS.filter(id => !visible.includes(id))
@@ -73,13 +74,13 @@ const LISTS = {
 }
 
 /** The mini players' title and volume have a fixed place, so only the buttons are in the list. */
-function miniPlayerList(/** @type {'phone' | 'floating'} */ kind, /** @type {() => string[]} */ controls, /** @type {readonly string[]} */ defaults, /** @type {string} */ action) {
+function miniPlayerList(/** @type {'phone' | 'floating'} */ kind, /** @type {() => string[]} */ controls, /** @type {readonly string[]} */ defaults, /** @type {string} */ setting) {
   const switches = MINI_PLAYER_SWITCH_DEFINITIONS[kind].map(({ id }) => id)
   return {
     items: () => getMiniPlayerButtons(controls()),
     defaults: getMiniPlayerButtons([...defaults]),
     definitions: () => MINI_PLAYER_BUTTON_DEFINITIONS,
-    save: (/** @type {string[]} */ items) => store.dispatch(action, [...switches.filter(id => controls().includes(id)), ...items]),
+    save: (/** @type {string[]} */ items) => saveSetting(setting, [...switches.filter(id => controls().includes(id)), ...items]),
   }
 }
 
@@ -167,7 +168,7 @@ function previewMenu() {
 }
 
 /** @param {string[]} shown */
-const saveBar = shown => store.dispatch('updateControlBarButtons', replaceShownControlBarButtons(store.state.settings.controlBarButtons, shown))
+const saveBar = shown => saveSetting('controlBarButtons', replaceShownControlBarButtons(store.state.settings.controlBarButtons, shown))
 
 const PLACEMENT_SETTINGS = ['controlBarButtons', 'playerMenuControls', 'hiddenPlayerMenuControls']
 
@@ -244,7 +245,7 @@ export const settingLayoutApi = {
    */
   'settings.moveItem': ({ list, id, order }) => {
     if (list === 'controlBar') return saveBar(moveItemToRenderedOrder(getters.getControlBarButtons, (/** @type {string} */ item) => item, id, order))
-    if (list === 'playerMenu') return store.dispatch('updatePlayerMenuControls', moveItemToRenderedOrder(getters.getPlayerMenuControls, (/** @type {string} */ item) => item, id, order))
+    if (list === 'playerMenu') return saveSetting('playerMenuControls', moveItemToRenderedOrder(getters.getPlayerMenuControls, (/** @type {string} */ item) => item, id, order))
     return LISTS[list].save(moveItemToRenderedOrder(LISTS[list].items(), item => item, id, order))
   },
   /** @param {{ list: string }} input */
@@ -258,24 +259,24 @@ export const settingLayoutApi = {
     const others = hiddenControls().filter(control => control !== id)
     const hides = placement === 'hidden'
     if (menuDefinitions.has(id) && hiddenControls().includes(id) !== hides) {
-      await store.dispatch('updateHiddenPlayerMenuControls', hides ? [...others, id] : others)
+      await saveSetting('hiddenPlayerMenuControls', hides ? [...others, id] : others)
     }
   },
   'settings.resetControls': async () => {
-    for (const key of PLACEMENT_SETTINGS) await store.dispatch('resetSettingToDefault', key)
+    for (const key of PLACEMENT_SETTINGS) await saveSetting(key, structuredClone(DEFAULT_SETTINGS[key]))
   },
   /** @param {{ kind: 'phone' | 'floating', id: string, shown: boolean }} input */
   'settings.showMiniPlayerPart': ({ kind, id, shown }) => {
     const controls = /** @type {string[]} */ (kind === 'phone' ? getters.getPhoneMiniPlayerControls : getters.getFloatingMiniPlayerControls)
     const others = controls.filter(control => control !== id)
-    return store.dispatch(kind === 'phone' ? 'updatePhoneMiniPlayerControls' : 'updateFloatingMiniPlayerControls', shown ? [id, ...others] : others)
+    return saveSetting(kind === 'phone' ? 'phoneMiniPlayerControls' : 'floatingMiniPlayerControls', shown ? [id, ...others] : others)
   },
   /** @param {{ id: string }} input */
-  'settings.addQuickSetting': ({ id }) => store.dispatch('updateQuickSettings', [...getters.getQuickSettings, id]),
+  'settings.addQuickSetting': ({ id }) => saveSetting('quickSettings', [...getters.getQuickSettings, id]),
   /** @param {{ id: string }} input */
-  'settings.removeQuickSetting': ({ id }) => store.dispatch('updateQuickSettings', getters.getQuickSettings.filter((/** @type {string} */ other) => other !== id)),
+  'settings.removeQuickSetting': ({ id }) => saveSetting('quickSettings', getters.getQuickSettings.filter((/** @type {string} */ other) => other !== id)),
   /** @param {{ id: string, order: string[] }} input the settings of its section in their new order */
-  'settings.moveQuickSetting': ({ id, order }) => store.dispatch('updateQuickSettings',
+  'settings.moveQuickSetting': ({ id, order }) => saveSetting('quickSettings',
     moveItemToRenderedOrder(getters.getQuickSettings, (/** @type {string} */ item) => item, id, order)),
   /** @param {{ order: string[] }} input the listed sections in their new order */
   'settings.moveQuickSection': ({ order }) => {
@@ -284,7 +285,7 @@ export const settingLayoutApi = {
     const sections = new Map(/** @type {any[]} */ (createQuickSettingCatalog(t, true)).map(({ id, section }) => [id, section]))
     const remaining = [...order]
     const reordered = [...new Set(chosen.map(id => sections.get(id)))].map(id => order.includes(id) ? remaining.shift() : id)
-    return store.dispatch('updateQuickSettings', reordered.flatMap(section => chosen.filter(id => sections.get(id) === section)))
+    return saveSetting('quickSettings', reordered.flatMap(section => chosen.filter(id => sections.get(id) === section)))
   },
-  'settings.resetQuickSettings': () => store.dispatch('updateQuickSettings', [...DEFAULT_QUICK_SETTINGS]),
+  'settings.resetQuickSettings': () => saveSetting('quickSettings', [...DEFAULT_QUICK_SETTINGS]),
 }

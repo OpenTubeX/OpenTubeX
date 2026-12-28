@@ -7,6 +7,7 @@ import { getCachedChannelInfo, parseChannelPreferences } from '../../renderer/he
 import { formatDate, getLocalesWithFallback } from '../../renderer/helpers/dateFormat'
 import { formatWatchDuration, formatWholeMinutes } from '../../renderer/helpers/digitalWellbeing'
 import { getGroupIconProp } from '../../renderer/helpers/groups'
+import { getPlatformChannelPreferenceKey } from '../../renderer/helpers/platformChannelPreferenceKey'
 import { findFollowedChannel } from '../../renderer/helpers/platformFeed'
 import { getCurrentSyncServerDeviceInfo, getSyncServerDeviceIcon } from '../../renderer/helpers/sync-server-sessions'
 import {
@@ -20,7 +21,7 @@ import {
 import { deepCopy } from '../../renderer/helpers/utils'
 import { summarizeChannelWatchTime, summarizeGroupWatchTime } from '../../renderer/helpers/watchStatsChannels'
 import { createDayLabels, currentWeekWatchSeconds, fromDateKey, startOfWeek, toDateKey, WATCH_STATS_RANGES, watchStatsBucketKey, watchStatsPeriod } from '../../renderer/helpers/watchStatsPeriods'
-import { getPlatformChannelRoute, parsePlatformChannelKey } from '../../platforms/routes.js'
+import { getPlatformChannelKey, getPlatformChannelRoute, parsePlatformChannelKey } from '../../platforms/routes.js'
 import { showToast } from '../actions/toasts.js'
 import { now } from '../format/clock.js'
 import { channelAvatars, imageUrl, platformAvatar, wantDetails } from '../format/details.js'
@@ -33,6 +34,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
 const TOP_CHANNELS = 3
 const WEEKS = 8
 const COLLAPSED_ROWS = 8
+/** How many more rows cross at once. */
+const ROW_BATCH = 200
 
 /** @param {number} seconds */
 const duration = seconds => formatWatchDuration(t, seconds)
@@ -140,7 +143,7 @@ const statsPage = definePage({
     const range = ref('14')
     const sort = ref(/** @type {'time' | 'videos' | 'completion'} */ ('time'))
     const view = ref(/** @type {'channels' | 'groups'} */ ('channels'))
-    const showAll = ref(false)
+    const rowLimit = ref(COLLAPSED_ROWS)
     const platform = ref('')
     getCurrentSyncServerDeviceInfo().then(info => { platform.value = info.platform ?? '' }, error => console.error(error))
 
@@ -241,7 +244,9 @@ const statsPage = definePage({
       const periodDays = since(days.value, period.value.startKey)
       const total = sum(periodDays)
       const byChannel = summarizeChannelWatchTime(since(channels.value, period.value.startKey))
-      const byGroup = summarizeGroupWatchTime(byChannel, store.getters.getSubscriptionGroupList)
+      // Watch time counts toward the ID in a channel's address, which can differ from the one it is followed by.
+      const followedKeys = new Map(store.getters.getFollowedChannels.map((/** @type {any} */ channel) => [getPlatformChannelPreferenceKey(channel), getPlatformChannelKey(channel)]))
+      const byGroup = summarizeGroupWatchTime(byChannel, store.getters.getSubscriptionGroupList, followedKeys)
       const showsGroups = view.value === 'groups' && byGroup.length > 0
       const rows = /** @type {any[]} */ (showsGroups ? byGroup : byChannel)
       const sorted = rows.toSorted((a, b) => {
@@ -252,14 +257,13 @@ const statsPage = definePage({
       const maximum = Math.max(1, ...rows.map(row => row.seconds))
       const icons = new Map(store.getters.getSubscriptionGroupList.map((/** @type {any} */ group) => [group.id, getGroupIconProp(group.icon) ?? ['fas', 'layer-group']]))
       const unattributed = Math.max(0, total - byChannel.reduce((time, channel) => time + channel.seconds, 0))
-      const shown = showAll.value ? sorted : sorted.slice(0, COLLAPSED_ROWS)
       return {
         total: t('Stats.In total', { duration: duration(total) }),
         view: showsGroups ? 'groups' : 'channels',
         hasGroups: byGroup.length > 0,
         count: sorted.length,
         canExpand: sorted.length > COLLAPSED_ROWS,
-        rows: shown.slice(0, 200).map(row => ({
+        rows: sorted.slice(0, rowLimit.value).map(row => ({
           id: row.id,
           ...(showsGroups ? { name: row.name, icon: iconName(icons.get(row.id)), groupId: row.id } : channelRow(row)),
           duration: duration(row.seconds),
@@ -309,9 +313,9 @@ const statsPage = definePage({
         if (change.sort !== undefined) sort.value = change.sort
         if (change.view !== undefined) {
           view.value = change.view
-          showAll.value = false
+          rowLimit.value = COLLAPSED_ROWS
         }
-        if (change.showAll !== undefined) showAll.value = change.showAll
+        if (change.showAll !== undefined) rowLimit.value = change.showAll ? rowLimit.value + ROW_BATCH : COLLAPSED_ROWS
       },
       /** Loads the avatars of the rows on screen. @param {string[]} ids */
       wantAvatars(ids) {
@@ -344,7 +348,10 @@ const replacements = new Map()
 export const statsSlices = { 'stats.page': statsPage.slice }
 
 export const statsApi = {
-  /** @param {{ page: string, device?: string, range?: string, sort?: string, view?: string, showAll?: boolean }} input */
+  /**
+   * @param {{ page: string, device?: string, range?: string, sort?: string, view?: string, showAll?: boolean }} input
+   *   `showAll` adds the next rows of the breakdown, until it has as many as its `count`
+   */
   'stats.set': input => statsPage.get(input).set(input),
   /** @param {{ page: string, ids: string[] }} input */
   'stats.avatars': input => statsPage.get(input).wantAvatars(input.ids),

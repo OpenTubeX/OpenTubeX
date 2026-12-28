@@ -8,6 +8,7 @@ import { joinKeyboardShortcutSteps, keyboardShortcutFromEvent, keyboardShortcuts
 import { createLocalSearch, defineSearchFields, matchesLocalSearch } from '../../renderer/helpers/localSearch'
 import { getLocalizedShortcut } from '../../renderer/helpers/utils'
 import store from '../../renderer/store/index'
+import { saveSetting } from './settingsSave.js'
 import { locale, t } from './settingsText.js'
 
 const VIM_PREFIX = 'APP.VIM.'
@@ -155,7 +156,7 @@ function save(changes) {
       if (parents[index] && Object.keys(parents[index]).length === 0) delete parents[index - 1][steps[index - 1]]
     }
   }
-  return store.dispatch('updateKeyboardShortcuts', JSON.stringify(overrides))
+  return saveSetting('keyboardShortcuts', JSON.stringify(overrides))
 }
 
 /**
@@ -220,5 +221,5 @@ export const settingShortcutsApi = {
   'settings.assignShortcut': ({ path, steps, reassigned }) => assign(path, steps.length === 0 ? '' : joinKeyboardShortcutSteps(steps), { reassigned }),
   /** @param {{ path: string, reassigned?: string[] }} input */
   'settings.resetShortcut': ({ path, reassigned }) => assign(path, valueAt(DefaultKeyboardShortcuts, path), { reassigned, ignoresDefaults: true }),
-  'settings.resetShortcuts': () => store.dispatch('updateKeyboardShortcuts', '{}'),
+  'settings.resetShortcuts': () => saveSetting('keyboardShortcuts', '{}'),
 }

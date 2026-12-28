@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test, { afterEach } from 'node:test'
+import { nextTick, shallowReactive } from 'vue'
 import { connectNativeCore, until } from '../helpers/native-core.mjs'
 
 const STREAM = 'https://www.twitch.tv/examplestreamer'
@@ -11,8 +12,24 @@ Capacitor.PluginHeaders.push({
   methods: ['extract', 'cache', 'registerStreamRequests', 'info', 'configure', 'list'].map(name => ({ name, rtype: 'promise' })),
 })
 Capacitor.PluginHeaders.push({ name: 'AndroidHttp', methods: ['request', 'abort'].map(name => ({ name, rtype: 'promise' })) })
+/** When Twitch answers with a playlist without ads for the first stream, once a test sets it. @type {Promise<void> | null} */
+let adFreePlaylist = null
+/** How often that playlist was read. */
+let adFreeReads = 0
 Capacitor.nativePromise = async (plugin, method, options) => {
   if (plugin === 'AndroidHttp') {
+    if (adFreePlaylist && method === 'request') {
+      const reply = (type, data) => ({ status: 200, headers: { 'content-type': type }, url: options.url, data })
+      if (options.data?.includes('examplestreamer\\"') && options.data.includes('streamPlaybackAccessToken')) {
+        await adFreePlaylist
+        return reply('application/json', JSON.stringify({ data: { streamPlaybackAccessToken: { value: 'token', signature: 'signature' } } }))
+      }
+      if (options.url.startsWith('https://usher.ttvnw.net/')) return reply('application/x-mpegurl', '#EXTM3U\nhttps://video.example/adfree.m3u8\n')
+      if (options.url.endsWith('/adfree.m3u8')) {
+        adFreeReads++
+        return reply('application/x-mpegurl', '#EXTM3U\n#EXTINF:2,live\nhttps://video.example/1.ts\n')
+      }
+    }
     const stream = { title: 'A new title', createdAt: '2026-01-01T00:00:00Z', viewersCount: 1234, game: { displayName: 'Example game', slug: 'example-game' } }
     return method === 'request' && options.data?.includes('user(login: $login) { id stream')
       ? { status: 200, headers: { 'content-type': 'application/json' }, url: options.url, data: JSON.stringify({ data: { user: { id: '1', stream } } }) }
@@ -62,6 +79,7 @@ globalThis.WebSocket = ChatSocket
 const { default: store } = await import('../../src/renderer/store/index.js')
 const { watchApi } = await import('../../src/nativeCore/api/watch.js')
 const { mediaApi, mediaSlices } = await import('../../src/nativeCore/api/media.js')
+const { useMessageFeed } = await import('../../src/nativeCore/media/chatMessages.js')
 const { defineSlices } = await import('../../src/nativeCore/slices.js')
 const { openSessions } = await import('../../src/nativeCore/watch/sessions.js')
 defineSlices(mediaSlices)
@@ -209,4 +227,36 @@ test('writes, answers and completes names as the signed-in account', async () =>
   } finally {
     store.commit('setTwitchAccount', null)
   }
+})
+
+test('tells the app about messages that only changed places', async () => {
+  const item = id => ({ message: { id, login: 'viewer', name: 'viewer' }, badges: [], showContent: true, text: id })
+  const [first, second] = [item('m1'), item('m2')]
+  const chat = shallowReactive({ renderedMessages: [first, second] })
+  const feed = useMessageFeed(chat)
+  const changes = []
+  feed.open('page', change => changes.push(change))
+  chat.renderedMessages = [second, first]
+  await nextTick()
+  assert.deepEqual(changes, [{ revision: 1, add: [], update: [], order: ['m2', 'm1'], drop: 0 }])
+  chat.renderedMessages = [second, first]
+  await nextTick()
+  assert.equal(changes.length, 1)
+})
+
+test('a playlist without ads that arrives after the next stream loaded does not replace it', async t => {
+  const answer = Promise.withResolvers()
+  t.after(() => { adFreePlaylist = null })
+  const { sessionId } = await core.call('watch.open', { tabId: 'tab', route: `/external-media?${new URLSearchParams({ url: STREAM })}` })
+  const loads = () => core.events.filter(({ event, data }) => event === 'watch.player' && data.sessionId === sessionId && data.command === 'load').map(({ data }) => data)
+  const [first] = await until(() => loads().length === 1 && loads())
+  adFreePlaylist = answer.promise
+  await core.call('watch.playerEvent', { sessionId, playerId: first.playerId, name: 'twitchAd' })
+  await core.call('watch.navigate', { sessionId, route: `/external-media?${new URLSearchParams({ url: `${STREAM}2` })}` })
+  await until(() => loads().length === 2)
+  answer.resolve()
+  await until(() => adFreeReads > 0)
+  // Enough turns for the page to use the answer
+  for (let turns = 0; turns < 50; turns++) await new Promise(resolve => setImmediate(resolve))
+  assert.equal(loads().length, 2)
 })

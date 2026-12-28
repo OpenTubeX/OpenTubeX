@@ -17,6 +17,7 @@ import { getNightlyCommit } from '../../renderer/helpers/versionDisplay.js'
 import store from '../../renderer/store/index'
 import { defaultGetterId } from '../../renderer/store/modules/settings'
 import { offerFile } from './settingsFiles.js'
+import { saveSetting } from './settingsSave.js'
 import { locale, t, toastDone, toastError } from './settingsText.js'
 import { themeApi } from './theme.js'
 
@@ -82,9 +83,10 @@ function translationModels() {
   }
 }
 
+/** What removes older entries, by the setting. */
 const RETENTION = {
-  historyRetentionDays: { update: 'updateHistoryRetentionDays', remove: 'removeHistoryOlderThan' },
-  searchHistoryRetentionDays: { update: 'updateSearchHistoryRetentionDays', remove: 'removeSearchHistoryOlderThan' },
+  historyRetentionDays: 'removeHistoryOlderThan',
+  searchHistoryRetentionDays: 'removeSearchHistoryOlderThan',
 }
 
 const report = () => buildDiagnosticReport({
@@ -136,7 +138,7 @@ export const settingToolsApi = {
     }
   },
   /** @param {{ key: string, kept: boolean }} input */
-  'settings.keepTranslationModel': ({ key, kept }) => store.dispatch('updateTranslationModelsKeptLoaded',
+  'settings.keepTranslationModel': ({ key, kept }) => saveSetting('translationModelsKeptLoaded',
     kept ? [...keptModels(), key] : keptModels().filter(other => other !== key)),
   /**
    * Saves how long history is kept, and removes what is older. Without days, everything is kept.
@@ -149,9 +151,9 @@ export const settingToolsApi = {
       return false
     }
     const value = days === '' ? '' : String(count)
-    await store.dispatch(RETENTION[id].update, value)
+    await saveSetting(id, value)
     if (value !== '') {
-      await store.dispatch(RETENTION[id].remove, value)
+      await store.dispatch(RETENTION[id], value)
       // Frees the removed entries' pages on disk instead of leaving them until a later cleanup.
       await compactAllDatastores().catch(() => {})
     }

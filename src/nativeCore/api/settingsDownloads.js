@@ -20,16 +20,20 @@ import { DEFAULT_THUMBNAIL_FILENAME_PATTERN, parseThumbnailFileName } from '../.
 import { ytDlp } from '../../renderer/helpers/ytDlp.js'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import store from '../../renderer/store/index'
+import { saveSetting } from './settingsSave.js'
 import { errorText, locale, t, toastDone, toastError } from './settingsText.js'
 
 // --- Templates
 
 const customTemplates = () => parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates)
 
+/** @param {any[]} templates */
+const saveTemplates = templates => saveSetting('ytDlpDownloadTemplates', JSON.stringify(templates))
+
 /** Keeps rules and the last choice on a template that got another name or is gone. @param {string} from @param {string} to */
 async function replaceTemplate(from, to) {
-  if (store.getters.getYtDlpSelectedTemplate === from) await store.dispatch('updateYtDlpSelectedTemplate', to)
-  await store.dispatch('updateYtDlpAutomaticDownloadRules', (/** @type {string} */ rules) => replaceAutomaticDownloadTemplateReferences(rules, from, to))
+  if (store.getters.getYtDlpSelectedTemplate === from) await saveSetting('ytDlpSelectedTemplate', to)
+  await saveSetting('ytDlpAutomaticDownloadRules', (/** @type {string} */ rules) => replaceAutomaticDownloadTemplateReferences(rules, from, to))
 }
 
 // --- Rules
@@ -45,7 +49,7 @@ async function saveRules(change) {
   const edit = ++ruleEdits
   editedRules.value = change(rules())
   try {
-    await store.dispatch('updateYtDlpAutomaticDownloadRules', (/** @type {string} */ saved) => JSON.stringify(change(parseAutomaticDownloadRules(saved))))
+    await saveSetting('ytDlpAutomaticDownloadRules', (/** @type {string} */ saved) => JSON.stringify(change(parseAutomaticDownloadRules(saved))))
   } finally {
     if (edit === ruleEdits) editedRules.value = null
   }
@@ -177,23 +181,28 @@ export const settingDownloadsApi = {
   'settings.isSafeFileNameTemplate': ({ template }) => isSafeDownloadFilenameTemplate(template),
   /** @param {{ name: string, previousName: string, options: Record<string, any> }} input */
   'settings.saveDownloadTemplate': async ({ name, previousName, options }) => {
+    // The page shows this error too, but only once it was answered.
+    if (!isSafeDownloadFilenameTemplate(options.filenameTemplate)) return false
     const templates = customTemplates()
     if (templates.some(template => template.name === name && name !== previousName)) {
       toastError(t('Downloads.Template Name Exists', { name }))
       return false
     }
-    const saved = await store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify([
-      ...templates.filter(template => template.name !== previousName),
-      { name, options: normalizeDownloadOptions(options, baseDownloadOptions(locale())) },
-    ]))
-    if (saved === false) return false
-    if (previousName !== '' && previousName !== name) await replaceTemplate(`template:${previousName}`, `template:${name}`)
+    const saved = { name, options: normalizeDownloadOptions(options, baseDownloadOptions(locale())) }
+    if (previousName === '' || previousName === name) {
+      await saveTemplates([...templates.filter(template => template.name !== name), saved])
+    } else {
+      // The old one stays until nothing uses it anymore, so that a failure leaves no rule without its template.
+      await saveTemplates([...templates, saved])
+      await replaceTemplate(`template:${previousName}`, `template:${name}`)
+      await saveTemplates(customTemplates().filter(template => template.name !== previousName))
+    }
     toastDone(t('Downloads.Template Saved', { name }), 'floppy-disk')
     return true
   },
   /** @param {{ name: string }} input */
   'settings.deleteDownloadTemplate': async ({ name }) => {
-    await store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(customTemplates().filter(template => template.name !== name)))
+    await saveTemplates(customTemplates().filter(template => template.name !== name))
     await replaceTemplate(`template:${name}`, 'video:best')
   },
   /** Uploads count from now on. @param {{ channel: string, enabled: boolean }} input */
@@ -237,11 +246,11 @@ export const settingDownloadsApi = {
   },
   /** Uses the cookies of a YouTube session that the user signed in to. @param {{ path: string }} input */
   'settings.useYouTubeSession': async ({ path }) => {
-    await store.dispatch('updateYtDlpPlaybackCookiesPath', path)
-    await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
+    await saveSetting('ytDlpPlaybackCookiesPath', path)
+    await saveSetting('ytDlpPlaybackAuthMode', 'file')
     const uses = store.getters.getYtDlpCookieUses
     if (!uses.includes('downloads')) {
-      await store.dispatch('updateYtDlpCookieUses', YT_DLP_COOKIE_USES.filter(use => use === 'downloads' || uses.includes(use)))
+      await saveSetting('ytDlpCookieUses', YT_DLP_COOKIE_USES.filter(use => use === 'downloads' || uses.includes(use)))
     }
   },
   /**

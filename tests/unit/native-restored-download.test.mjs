@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test, { afterEach } from 'node:test'
-import '../helpers/native-core.mjs'
+import { until } from '../helpers/native-core.mjs'
 
 const { Capacitor } = globalThis
 const { nativePromise } = Capacitor
@@ -24,8 +24,9 @@ test('the video of a restored tab plays from its file, although its details or t
   videos.restoredv02 = { error: 'This video was removed' }
   const online = await openPage('/watch/restoredv01', { tabId: 'online' })
   const removed = await openPage('/watch/restoredv02', { tabId: 'removed' })
+  await until(() => answers >= 2)
   // Enough turns for the pages to use the answers
-  for (let turns = 0; turns < 50 || answers < 2; turns++) await new Promise(resolve => setImmediate(resolve))
+  for (let turns = 0; turns < 50; turns++) await new Promise(resolve => setImmediate(resolve))
 
   t.mock.getter(window.navigator, 'onLine', () => false)
   window.dispatchEvent(new window.Event('offline'))

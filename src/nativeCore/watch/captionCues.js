@@ -33,6 +33,8 @@ import { parseYouTubeTimedText, toNativeWebVtt } from '../../renderer/helpers/pl
 const FULL_REGION = Object.freeze({ left: 0, top: 0, width: 100, height: 100 })
 /** About the height of a line of captions at the default size, in percent of the video height. */
 const LINE_HEIGHT = 5.33
+/** What the app keeps free at the edges of the video, see CaptionView.kt. */
+const EDGE_MARGIN = 5
 
 /** The color classes that WebVTT defines. @type {Record<string, string>} */
 const CLASS_COLORS = {
@@ -181,7 +183,7 @@ function readSpans(text, cueStart, classes) {
   /** @type {{ tag: string, style: SpanStyle }[]} */
   const open = [{ tag: '', style: {} }]
   let start = cueStart
-  for (const token of text.match(/<[^>]*>|[^<]+|</g) ?? []) {
+  for (const token of text.match(/<[^<>]*>|[^<]+|</g) ?? []) {
     if (!token.startsWith('<') || token.length === 1) {
       const span = { text: decode(token), .../** @type {any} */ (open.at(-1)).style, ...(start > cueStart && { start }) }
       if (span.text !== '') spans.push(span)
@@ -222,9 +224,10 @@ function readSpans(text, cueStart, classes) {
 /**
  * Where a WebVTT cue goes.
  * @param {string} settings such as `align:start position:10% line:84%`
+ * @param {number} lineCount
  * @returns {Pick<CaptionCue, 'region' | 'align' | 'vertical' | 'writing'>}
  */
-function readSettings(settings) {
+function readSettings(settings, lineCount) {
   const values = new Map(settings.trim().split(/\s+/).map(setting => /** @type {[string, string]} */ (setting.split(/:(.*)/s).slice(0, 2))))
   const percent = (/** @type {string | undefined} */ value) => value && /^-?[\d.]+%/.test(value) ? Math.max(0, Math.min(100, Number.parseFloat(value))) : null
   const alignment = values.get('align') ?? 'center'
@@ -240,15 +243,27 @@ function readSettings(settings) {
   region.width = Math.min(100, left + size) - region.left
 
   const writing = values.get('vertical') === 'rl' ? 'vertical-rl' : values.get('vertical') === 'lr' ? 'vertical-lr' : 'horizontal'
-  const [lineValue] = (values.get('line') ?? 'auto').split(',')
+  const [lineValue, lineAlign] = (values.get('line') ?? 'auto').split(',')
   const linePercent = percent(lineValue)
   const lineNumber = linePercent === null && /^-?\d+$/.test(lineValue) ? Number(lineValue) : null
-  if (linePercent !== null) return { region: { ...region, top: linePercent, height: 100 - linePercent }, align, vertical: 'top', writing }
-  if (lineNumber !== null && lineNumber >= 0) {
-    const top = Math.min(100 - LINE_HEIGHT, lineNumber * LINE_HEIGHT)
+  // At an edge, there is still room for the text
+  const room = Math.min(100, EDGE_MARGIN + lineCount * LINE_HEIGHT)
+  if (linePercent !== null && lineAlign === 'end') {
+    return { region: { ...region, height: Math.max(room, linePercent) }, align, vertical: 'bottom', writing }
+  }
+  if (linePercent !== null && lineAlign === 'center') {
+    const height = Math.max(room, 2 * Math.min(linePercent, 100 - linePercent))
+    return { region: { ...region, top: Math.max(0, Math.min(100 - height, linePercent - height / 2)), height }, align, vertical: 'center', writing }
+  }
+  if (linePercent !== null) {
+    const top = Math.min(100 - room, linePercent)
     return { region: { ...region, top, height: 100 - top }, align, vertical: 'top', writing }
   }
-  const below = lineNumber === null ? 0 : Math.min(100 - LINE_HEIGHT, (-lineNumber - 1) * LINE_HEIGHT)
+  if (lineNumber !== null && lineNumber >= 0) {
+    const top = Math.min(100 - room, lineNumber * LINE_HEIGHT)
+    return { region: { ...region, top, height: 100 - top }, align, vertical: 'top', writing }
+  }
+  const below = lineNumber === null ? 0 : Math.min(100 - room, (-lineNumber - 1) * LINE_HEIGHT)
   return { region: { ...region, height: 100 - below }, align, vertical: 'bottom', writing }
 }
 
@@ -264,7 +279,7 @@ function parseTextCues(text) {
   for (const block of text.replace(/^\uFEFF/, '').replaceAll(/\r\n?/g, '\n').split(/\n[ \t]*\n+/)) {
     const lines = block.replace(/^\n+/, '').split('\n')
     if (lines[0].startsWith('STYLE')) {
-      for (const [, selector, declarations] of block.matchAll(/::cue\(\s*[a-z]*\.([\w.-]+)\s*\)\s*\{([^}]*)\}/gi)) {
+      for (const [, selector, declarations] of block.matchAll(/::cue\(\s*[a-z]*\.([\w.-]+)\s*\)\s*\{([^{}]*)\}/gi)) {
         classes.set(/** @type {string} */ (selector.split('.').at(-1)), readDeclarations(declarations))
       }
       continue
@@ -276,10 +291,10 @@ function parseTextCues(text) {
     const start = toSeconds(match[1])
     const end = toSeconds(match[2])
     // Players of SRT files place text with tags such as `{\an8}`, which have no text of their own
-    const payload = lines.slice(timing + 1).join('\n').trimEnd().replaceAll(/\{\\[^}]*\}/g, '')
+    const payload = lines.slice(timing + 1).join('\n').trimEnd().replaceAll(/\{\\[^{}]*\}/g, '')
     const spans = readSpans(payload, start, classes)
     if (end <= start || spans.every(span => span.text.trim() === '')) continue
-    cues.push({ start, end, spans, ...readSettings(match[3]) })
+    cues.push({ start, end, spans, ...readSettings(match[3], payload.split('\n').length) })
   }
   return cues
 }

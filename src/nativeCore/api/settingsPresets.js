@@ -98,8 +98,14 @@ export const settingPresetSlices = {
 
 export const settingPresetsApi = {
   /** @param {{ row: string, preset: string }} input */
-  'settings.applyPreset': ({ row, preset }) => queueSettingPresetApply(async () => {
-    const { presets, matches } = PRESET_ROWS[row]
-    await Promise.all(getSettingPresetChanges(presets[preset], read, matches).map(([key, value]) => store.dispatch(defaultUpdaterId(key), value)))
-  }, settingsScope),
+  'settings.applyPreset': async ({ row, preset }) => {
+    let saved = true
+    // The queue catches errors, as the next choice still runs.
+    await queueSettingPresetApply(async () => {
+      const { presets, matches } = PRESET_ROWS[row]
+      const results = await Promise.all(getSettingPresetChanges(presets[preset], read, matches).map(([key, value]) => store.dispatch(defaultUpdaterId(key), value)))
+      saved = !results.includes(false)
+    }, settingsScope)
+    if (!saved) throw new Error(`${row} could not be saved`)
+  },
 }

@@ -178,6 +178,7 @@ export const SETTING_SLICES = [
   'settings.savedChannels',
   'settings.channelsWithoutPreferences',
   'settings.subscriptionChannels',
+  'settings.subscriptionPreferences',
   'settings.watchedComments',
   'settings.pairing',
   'settings.captions',

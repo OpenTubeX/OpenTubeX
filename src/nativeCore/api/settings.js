@@ -7,13 +7,13 @@ import store from '../../renderer/store/index'
 import {
   DEFAULT_SETTINGS,
   defaultGetterId,
-  defaultUpdaterId,
 } from '../../renderer/store/modules/settings'
 import { SCOPED_SEEN_MARK_SETTINGS } from '../../subscriptionSeenMarkSettings.js'
 import { settingTraits } from '../../settingTraits.js'
 import { defineSlices } from '../slices.js'
 import { emit } from '../transport.js'
 import { SETTING_METHODS, SETTING_SLICES } from './settingsNames.js'
+import { saveSetting } from './settingsSave.js'
 
 /** Never leave the core. The interface only needs to know whether they are set. */
 const SECRET_SETTINGS = new Set([
@@ -117,8 +117,7 @@ export const settingsApi = {
   /** @param {{ id: string, value: any }} input */
   'settings.update': async ({ id, value }) => {
     if (!Object.hasOwn(store.state.settings, id)) throw new Error(`Unknown setting ${id}`)
-    // Updaters resolve to false when the value could not be saved, which the store then keeps out.
-    if (await store.dispatch(defaultUpdaterId(id), value) === false) throw new Error(`${id} could not be saved`)
+    await saveSetting(id, value)
   },
   ...Object.fromEntries(SETTING_METHODS.map(name => (
     [name, async (/** @type {any} */ input, /** @type {any} */ context) => (await loadPages()).api[name](input, context)]

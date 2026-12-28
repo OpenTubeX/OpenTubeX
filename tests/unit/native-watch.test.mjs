@@ -52,6 +52,8 @@ test('a refused stream reloads once where it was, and the next failure shows an 
   // The replaced player still reports, which must not touch the new one
   await page.report(first, 'error', { position: 0 }, { code: 1001, httpStatus: 403 })
   assert.equal(page.vm.errorMessage, null)
+  await page.report(first, 'state', { muted: true, outsideTab: true })
+  assert.deepEqual(findSession({ sessionId: page.sessionId }).presentation, { outsideTab: false, pictureInPicture: false, muted: false })
 
   await page.play(second, 43)
   await page.report(second, 'error', {}, { code: 1001, httpStatus: 403, url: 'https://media.example/videoplayback' })
@@ -88,6 +90,31 @@ test('an audio track that the streams lack replaces them in the player, which st
   assert.deepEqual([second.sabrData.poToken, second.sabrData.canMintPoToken], ['token', true])
   assert.equal(second.audio.picked.label, 'Voice Boost')
   assert.equal(playerInfo(page.vm).pendingWebAudioLabel, null)
+})
+
+test('Play in Background goes on with the sound of the paused video that its tab shows', async () => {
+  const page = await openPage('/watch/samevideo01')
+  const load = await page.load(1)
+  await page.play(load, 42)
+  await page.report(load, 'pause', { position: 42, paused: true, intended: false })
+  await openPage('/watch/samevideo01', { background: 'audio' })
+  assert.equal(page.commands('play').length, 1)
+  const audio = await page.load(2)
+  assert.deepEqual([audio.playerId, audio.audioOnly, audio.startTime], [load.playerId, true, 42])
+})
+
+test('a video that is not family friendly stops once only family friendly ones may show', async t => {
+  videos.notfamily01 = { isFamilyFriendly: false }
+  t.after(() => {
+    delete videos.notfamily01
+    store.commit('setShowFamilyFriendlyOnly', false)
+  })
+  const page = await openPage('/watch/notfamily01')
+  await page.play(await page.load(1), 5)
+  store.commit('setShowFamilyFriendlyOnly', true)
+  await until(() => page.commands('release').length > 0)
+  assert.equal(findSession({ sessionId: page.sessionId }).player.value, null)
+  assert.equal(page.events('watch.expectsVideo').at(-1).expected, false)
 })
 
 test('a stream that lost its connection continues once the device is online', async t => {
@@ -171,6 +198,9 @@ test('a playlist plays in its order, reversed, and shuffled without repeats', as
   const seen = [playing()]
   while (seen.length < PLAYLIST.length) seen.push(await skip())
   assert.deepEqual(seen.toSorted(), PLAYLIST)
+
+  // Unavailable videos can leave it shorter than its total, so a place can lie beyond its end
+  assert.deepEqual(await core.call('watchPlaylist.loadUntil', { sessionId, position: PLAYLIST.length + 1 }), { index: PLAYLIST.length - 1 })
 
   await core.call('watch.close', { sessionId })
   assert.equal(getList(`${sessionId}/playlist`), undefined)

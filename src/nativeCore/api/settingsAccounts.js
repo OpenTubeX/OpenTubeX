@@ -19,6 +19,7 @@ import {
 } from '../../renderer/helpers/youtube-sync'
 import store from '../../renderer/store/index'
 import { selectYouTubeChannel } from './accounts.js'
+import { saveSetting } from './settingsSave.js'
 import { errorText, t, toastDone, toastError } from './settingsText.js'
 
 /** @typedef {'youtube' | 'twitch' | 'odysee'} Service */
@@ -109,7 +110,10 @@ async function signOutOfYouTube() {
 /** What ends the playlist sync, which removes the synced playlists from this device unless the user keeps them. */
 const PLAYLIST_SYNC_ENDS = {
   signOut: signOutOfYouTube,
-  turnOff: () => store.dispatch('updateYouTubeAccountSyncPlaylists', false),
+  turnOff: async () => {
+    await saveSetting('youTubeAccountSyncPlaylists', false)
+    return true
+  },
 }
 
 export const settingAccountSlices = {
@@ -211,7 +215,9 @@ export const settingAccountsApi = {
       importingHistory.value = false
     }
   },
-  'settings.enableYouTubePlaylistSync': () => { enableYouTubePlaylistSync() },
+  'settings.enableYouTubePlaylistSync': async () => {
+    if (await enableYouTubePlaylistSync() === false) throw new Error('youTubeAccountSyncPlaylists could not be saved')
+  },
   /** Whether ending the playlist sync removes playlists, which the app then asks about. */
   'settings.hasYouTubePlaylists': () => hasYouTubePlaylists().catch((/** @type {unknown} */ error) => {
     console.error(error)

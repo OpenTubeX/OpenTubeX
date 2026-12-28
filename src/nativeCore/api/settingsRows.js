@@ -40,11 +40,12 @@ import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import { localeTranslationPercentages } from '../../renderer/i18n/index'
 import store from '../../renderer/store/index'
 import {
-  DEFAULT_SETTINGS, defaultUpdaterId, isSettingSyncable, isSettingSyncEnabled, settingSyncOption, settingSyncReason,
+  DEFAULT_SETTINGS, isSettingSyncable, isSettingSyncEnabled, settingSyncOption, settingSyncReason,
 } from '../../renderer/store/modules/settings'
 import { currentDefaultQuality, supportsAutoQuality } from './settingsPresets.js'
 import { ROW_RULES, SECTION_RULES, TAB_RULES } from './settingsRules.js'
 import { locate, placeOf, related, resolve, search } from './settingsSearch.js'
+import { saveSetting as update } from './settingsSave.js'
 import { iconName, locale, t } from './settingsText.js'
 
 /** @type {any} */
@@ -593,9 +594,6 @@ const SYNC_REASONS = {
   syncServerSyncSettings: 'settings',
 }
 
-/** @param {string} id @param {unknown} value */
-const update = (id, value) => store.dispatch(defaultUpdaterId(id), value)
-
 /**
  * @param {string[]} keys
  * @param {string[]} chosen the keys to turn on
@@ -749,10 +747,11 @@ export const settingRowsApi = {
   /** @param {{ settings: string[], row?: string }} input */
   'settings.resetAll': async ({ settings, row }) => {
     const keys = RESET_SETTINGS[/** @type {keyof typeof RESET_SETTINGS} */ (row)] ?? settings
-    await Promise.all(keys.filter(key => JSON.stringify(setting(key)) !== JSON.stringify(DEFAULT_SETTINGS[key]))
+    const results = await Promise.all(keys.filter(key => JSON.stringify(setting(key)) !== JSON.stringify(DEFAULT_SETTINGS[key]))
       .map(key => key.startsWith('syncServer') && CHANGES[key]
         ? CHANGES[key](DEFAULT_SETTINGS[key])
-        : store.dispatch('resetSettingToDefault', key)))
+        : update(key, structuredClone(DEFAULT_SETTINGS[key]))))
+    if (results.includes(false)) throw new Error(`${keys.join(', ')} could not be saved`)
   },
   /**
    * Turns syncing of settings on or off.
@@ -767,5 +766,8 @@ export const settingRowsApi = {
     if (synced) for (const reason of new Set(keys.map(settingSyncReason))) store.dispatch('scheduleSyncServer', reason)
   },
   /** Gives the active profile the shared values again. @param {{ settings: string[] }} input */
-  'settings.useShared': ({ settings }) => store.dispatch('useSharedSettingValue', settings.filter(key => getters.isSettingProfileSpecificValue(key))),
+  'settings.useShared': async ({ settings }) => {
+    const own = settings.filter(key => getters.isSettingProfileSpecificValue(key))
+    if (own.length > 0 && !await store.dispatch('useSharedSettingValue', own)) throw new Error(`${own.join(', ')} could not be saved`)
+  },
 }

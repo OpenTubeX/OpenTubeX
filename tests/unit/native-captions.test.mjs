@@ -31,6 +31,21 @@ test('WebVTT keeps times, styles, positions and words that appear later', () => 
   assert.deepEqual([placed.region.left, placed.region.top, placed.align, placed.vertical], [10, 20, 'left', 'top'])
 })
 
+test('a WebVTT line places the start, the center or the end of a cue, which stays in the picture', () => {
+  const place = line => {
+    const [{ region, vertical }] = parseCaptions(`WEBVTT\n\n00:01.000 --> 00:02.000 line:${line}\nText`)
+    return [region.top, region.top + region.height, vertical]
+  }
+  assert.deepEqual(place('80%'), [80, 100, 'top'])
+  assert.deepEqual(place('80%,end'), [0, 80, 'bottom'])
+  assert.deepEqual(place('80%,center'), [60, 100, 'center'])
+  // The app draws nothing in the outer 5 %
+  for (const line of ['0%,end', '0%,center', '100%', '100%,center', '50', '-50']) {
+    const [top, bottom] = place(line)
+    assert.ok(Math.min(95, bottom) - Math.max(5, top) > 5, line)
+  }
+})
+
 test('SRT files with commas, CRLF, font colors and player tags are read', () => {
   const cues = parseCaptions('\uFEFF2\r\n00:00:05,000 --> 00:00:06,000\r\nSecond\r\n\r\n1\r\n00:00:01,500 --> 00:00:02,000\r\n{\\an8}<font color="#00ff00">First</font>\r\nline\r\n')
   assert.deepEqual(cues.map(({ start, end, spans }) => ({ start, end, spans })), [

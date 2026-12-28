@@ -253,18 +253,20 @@ async function markAllSeen({ tab, section = null, shownOnly = false }) {
   const feeds = tab === 'new' ? section === null ? newFeedTabs() : [section] : [feedOf(tab)]
   const youTube = /** @type {FeedCategory[]} */ (feeds.filter(feed => feed !== 'feeds' && feed !== 'platforms'))
   const marks = newEntriesOf(youTube)
+  const rssUrls = new Set(shownRssFeeds.value.map(feed => feed.url))
   const rssItems = !feeds.includes('feeds')
     ? []
     : shownOnly && tab === 'feeds'
       ? rssFeeds.get({ page: 'feed/rss' }).newItems()
-      : rssFeedItems.value.filter((/** @type {any} */ item) => item.isNew === true)
+      : rssFeedItems.value.filter((/** @type {any} */ item) => item.isNew === true && rssUrls.has(item.feedUrl))
   const followed = new Set(shownFollowedChannels.value.map(getPlatformChannelKey))
   const platformItems = !feeds.includes('platforms')
     ? []
     : shownOnly && tab === 'platforms'
       ? platformFeeds.get({ page: 'feed/platforms' }).newItems(section)
       // The cache keeps items of platforms that the user stopped using, which stay new until they show again.
-      : [...platformFeed.value.live, ...platformFeed.value.videos].filter(item => item.isNew === true && followed.has(itemChannelKey(item)))
+      : ['live', 'videos'].filter(id => tab !== 'platforms' || section === null || id === section).flatMap(id => /** @type {any} */ (platformFeed.value)[id])
+          .filter(item => item.isNew === true && followed.has(itemChannelKey(item)))
   const save = async () => {
     setRssFeedItemsSeen(rssItems, true)
     setPlatformItemsSeen(platformItems, true)

@@ -16,6 +16,7 @@ import { loadThemeFeed } from '../../renderer/helpers/themeDiscovery.js'
 import store from '../../renderer/store/index'
 import { SIGNAL_THEME_VALUES } from '../../signalTheme.js'
 import { offerFile, readPickedFile } from './settingsFiles.js'
+import { saveSetting } from './settingsSave.js'
 import { errorText, t, toastDone, toastError } from './settingsText.js'
 
 const SHARE_ADDRESS = 'https://github.com/OpenTubeX/OpenTubeX/discussions/new'
@@ -90,21 +91,21 @@ export const settingAppearanceApi = {
     const shown = store.getters.getBaseTheme
     const theme = mode === 'system' ? 'system' : themeOfSide(mode)
     await Promise.all([
-      current === 'light' && store.getters.getSystemLightTheme !== shown && store.dispatch('updateSystemLightTheme', shown),
-      current === 'dark' && store.getters.getSystemDarkTheme !== shown && store.dispatch('updateSystemDarkTheme', shown),
-      store.dispatch('updateBaseTheme', theme),
+      current === 'light' && store.getters.getSystemLightTheme !== shown && saveSetting('systemLightTheme', shown),
+      current === 'dark' && store.getters.getSystemDarkTheme !== shown && saveSetting('systemDarkTheme', shown),
+      saveSetting('baseTheme', theme),
     ])
   },
   /** @param {{ side: 'light' | 'dark', theme: string }} input */
   'settings.selectTheme': async ({ side, theme }) => {
     if (theme === 'dynamic') {
-      await store.dispatch('updateBaseTheme', theme)
+      await saveSetting('baseTheme', theme)
       return
     }
     const followsSystem = themeMode() === 'system'
     await Promise.all([
-      store.dispatch(side === 'light' ? 'updateSystemLightTheme' : 'updateSystemDarkTheme', theme),
-      store.dispatch('updateBaseTheme', followsSystem ? 'system' : theme),
+      saveSetting(side === 'light' ? 'systemLightTheme' : 'systemDarkTheme', theme),
+      saveSetting('baseTheme', followsSystem ? 'system' : theme),
     ])
   },
   /** The colors that each accent of the Material themes makes, which its swatch shows, clockwise from the top. */
@@ -184,7 +185,7 @@ export const settingAppearanceApi = {
       const followed = systemIsDark ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme
       const alreadyShows = known && store.getters.getBaseTheme === 'system' && followed === value
       await store.dispatch('updateCustomThemes', () => saveCustomTheme(theme))
-      if (!alreadyShows) await store.dispatch('updateBaseTheme', value)
+      if (!alreadyShows) await saveSetting('baseTheme', value)
       toastDone(t('Settings.Theme Settings.Custom Theme.Theme Saved'))
       return true
     } catch (error) {
@@ -257,7 +258,7 @@ export const settingAppearanceApi = {
     if (!entry) return
     try {
       if (['new', 'update'].includes(describeShared(entry).state)) await store.dispatch('updateCustomThemes', () => saveCustomTheme(entry.theme))
-      await store.dispatch('updateBaseTheme', customThemeValue(id))
+      await saveSetting('baseTheme', customThemeValue(id))
       toastDone(t('Settings.Theme Settings.Custom Theme.Theme Saved'))
     } catch (error) {
       console.error('Failed to install a shared theme', error)

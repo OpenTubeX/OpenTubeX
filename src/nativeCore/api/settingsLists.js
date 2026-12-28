@@ -31,6 +31,7 @@ import { getMediumVideoThumbnailUrl, getRelativeTimeFromDate } from '../../rende
 import { isYouTubeHostname } from '../../youTubeHostname.js'
 import { routeText } from '../format/routes.js'
 import { readPickedText } from './settingsFiles.js'
+import { saveSetting } from './settingsSave.js'
 import { iconName, locale, t, toastDone, toastError } from './settingsText.js'
 
 const backendOptions = () => ({ preference: store.getters.getBackendPreference, fallback: store.getters.getBackendFallback })
@@ -64,11 +65,11 @@ const TAG_LISTS = {
     /** @returns {ChannelTag[]} */
     read: () => store.getters.getChannelsHiddenParsed,
     /** @param {ChannelTag} tag */
-    add: tag => store.dispatch('updateChannelsHidden', (/** @type {string} */ saved) => JSON.stringify([
+    add: tag => saveSetting('channelsHidden', (/** @type {string} */ saved) => JSON.stringify([
       ...JSON.parse(saved).filter((/** @type {any} */ channel) => tagName(channel) !== tag.name), tag,
     ])),
     /** @param {string} name */
-    remove: name => store.dispatch('updateChannelsHidden', (/** @type {string} */ saved) => JSON.stringify(
+    remove: name => saveSetting('channelsHidden', (/** @type {string} */ saved) => JSON.stringify(
       JSON.parse(saved).filter((/** @type {any} */ channel) => tagName(channel) !== name))),
   },
   videosHidden: {
@@ -76,16 +77,16 @@ const TAG_LISTS = {
     read: () => store.getters.getVideosHiddenParsed.map((/** @type {any} */ { videoId, title }) => ({ name: videoId, preferredName: title ?? '' })),
     add: null,
     /** @param {string} name */
-    remove: name => store.dispatch('updateVideosHidden', (/** @type {string} */ saved) => JSON.stringify(
+    remove: name => saveSetting('videosHidden', (/** @type {string} */ saved) => JSON.stringify(
       JSON.parse(saved).filter((/** @type {any} */ video) => video?.videoId !== name))),
   },
   forbiddenTitles: {
     /** @returns {ChannelTag[]} */
     read: () => JSON.parse(store.getters.getForbiddenTitles).map((/** @type {string} */ name) => ({ name })),
     /** @param {ChannelTag} tag */
-    add: tag => store.dispatch('updateForbiddenTitles', JSON.stringify([...JSON.parse(store.getters.getForbiddenTitles), tag.name])),
+    add: tag => saveSetting('forbiddenTitles', JSON.stringify([...JSON.parse(store.getters.getForbiddenTitles), tag.name])),
     /** @param {string} name */
-    remove: name => store.dispatch('updateForbiddenTitles', JSON.stringify(
+    remove: name => saveSetting('forbiddenTitles', JSON.stringify(
       JSON.parse(store.getters.getForbiddenTitles).filter((/** @type {string} */ title) => title !== name))),
   },
   sponsorBlockChannelWhitelist: {
@@ -98,10 +99,10 @@ const TAG_LISTS = {
     /** @param {ChannelTag} tag */
     add: tag => {
       rememberChannelInfo(tag.name, { name: tag.preferredName ?? '', thumbnail: tag.icon ?? '' })
-      return store.dispatch('updateSponsorBlockChannelWhitelist', [...excludedChannelIds(), tag.name])
+      return saveSetting('sponsorBlockChannelWhitelist', [...excludedChannelIds(), tag.name])
     },
     /** @param {string} name */
-    remove: name => store.dispatch('updateSponsorBlockChannelWhitelist', excludedChannelIds().filter(id => id !== name)),
+    remove: name => saveSetting('sponsorBlockChannelWhitelist', excludedChannelIds().filter(id => id !== name)),
   },
 }
 /** @typedef {keyof typeof TAG_LISTS} TagList */
@@ -346,19 +347,24 @@ function subscriptionChannels({ query = '', limit = 24 }) {
     shownIds: shown.map((/** @type {any} */ { id }) => id),
     showsNotifications: store.getters.getNotificationMode !== 'off',
     showsMembersOnly: hasConfiguredRestrictedPlaybackAuthentication(store.getters),
-    channels: shown.slice(0, limit).map((/** @type {any} */ channel) => {
-      const settings = subscriptionSettings(channel)
-      return {
-        id: channel.id,
-        name: channel.name || channel.id,
-        thumbnail: channel.thumbnail ?? '',
-        feedTypes: settings.feedTypes,
-        notificationFeedTypes: settings.notificationFeedTypes,
-        limit: limitOf(settings.dailyVideoLimit),
-        showMembersOnly: settings.showMembersOnly === true,
-        hidesRefreshErrors: settings.showRefreshErrors === false,
-      }
-    }),
+    channels: shown.slice(0, limit).map((/** @type {any} */ channel) => ({
+      name: channel.name || channel.id,
+      thumbnail: channel.thumbnail ?? '',
+      ...subscriptionPreferences(channel),
+    })),
+  }
+}
+
+/** @param {any} channel */
+function subscriptionPreferences(channel) {
+  const settings = subscriptionSettings(channel)
+  return {
+    id: channel.id,
+    feedTypes: settings.feedTypes,
+    notificationFeedTypes: settings.notificationFeedTypes,
+    limit: limitOf(settings.dailyVideoLimit),
+    showMembersOnly: settings.showMembersOnly === true,
+    hidesRefreshErrors: settings.showRefreshErrors === false,
   }
 }
 
@@ -417,6 +423,8 @@ export const settingListSlices = {
     return { count: channels.length, shownCount: shown.length, channels: shown.slice(0, limit) }
   },
   'settings.subscriptionChannels': subscriptionChannels,
+  /** Those of every channel, as a selection can have more than the list shows. */
+  'settings.subscriptionPreferences': () => (rootProfile()?.subscriptions ?? []).map(subscriptionPreferences),
   /** The comments whose replies are watched, the latest first. */
   'settings.watchedComments': () => [...watchedComments.value].sort((/** @type {any} */ a, /** @type {any} */ b) => b.postedAt - a.postedAt)
     .map((/** @type {any} */ thread) => {
@@ -439,7 +447,7 @@ export const settingListSlices = {
 
 export const settingListsApi = {
   /**
-   * Adds what the user typed to a list. Resolves to whether it was added; a toast tells why it was not.
+   * Adds what the user typed to a list. Resolves to whether it was added; a toast tells why it was not. Fails when it could not be saved.
    * @param {{ list: TagList, text: string, minLength?: number }} input
    */
   'settings.addTag': async ({ list, text, minLength = 1 }) => {
@@ -467,19 +475,20 @@ export const settingListsApi = {
       toastError(t('Settings.Distraction Free Settings.Hide Channels Already Exists'))
       return false
     }
+    let tag
     try {
-      const tag = await channel.tag()
-      if (tag === null) {
-        toastError(t('Settings.Distraction Free Settings.Hide Channels Invalid'))
-        return false
-      }
-      await add(tag)
-      return true
+      tag = await channel.tag()
     } catch (error) {
       console.error('Could not look up the channel', error)
       toastError(t('Settings.Distraction Free Settings.Hide Channels API Error'))
       return false
     }
+    if (tag === null) {
+      toastError(t('Settings.Distraction Free Settings.Hide Channels Invalid'))
+      return false
+    }
+    await add(tag)
+    return true
   },
   /** @param {{ list: TagList, name: string }} input */
   'settings.removeTag': ({ list, name }) => TAG_LISTS[list].remove(name),
@@ -511,8 +520,9 @@ export const settingListsApi = {
   /** @param {{ channel: string, type?: string }} input all of them without a type */
   'settings.removeChannelPreference': async ({ channel, type }) => {
     // Also the synced ones that this device does not show
-    await Promise.all(CHANNEL_PREFERENCE_TYPES.filter(preference => type === undefined || preference.type === type)
+    const removed = await Promise.all(CHANNEL_PREFERENCE_TYPES.filter(preference => type === undefined || preference.type === type)
       .map(preference => removeChannelPreference(store, channel, preference.type)))
+    if (!removed.every(Boolean)) toastNotSaved()
   },
   /**
    * Saves the general settings for a channel, to change them there. Which audio

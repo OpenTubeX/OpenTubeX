@@ -106,6 +106,16 @@ export function createWatchPage(host) {
       // Covers the page while a video that starts over the whole window loads. The native player covers it itself.
       loadingInFullWindow: () => false,
       theatreTogglePossible() { return host.layout.wide && this.theatrePossible },
+      /** The family-friendly filter hides the whole page. */
+      isFiltered() { return this.isFamilyFriendly === false && this.showFamilyFriendlyOnly },
+    },
+    watch: {
+      ...controller.watch,
+      isFiltered(filtered) {
+        if (!filtered) return
+        host.notify('expectsVideo', { expected: false })
+        if (host.cast.casting) host.notify('stopCasting')
+      },
     },
     methods: {
       ...controller.methods,
@@ -135,9 +145,9 @@ export function createWatchPage(host) {
     },
     render() {
       return [
-        renderPlayer(this, NativePlayer),
+        this.isFiltered ? null : renderPlayer(this, NativePlayer),
         host.cast.casting ? h(Cast, { ref: 'chromecast' }) : null,
-        ...renderParts(this, parts),
+        ...(this.isFiltered ? [] : renderParts(this, parts)),
       ]
     },
   }
@@ -209,8 +219,6 @@ function renderPlayer(vm, NativePlayer) {
  * @param {Record<string, any>} parts
  */
 function renderParts(vm, parts) {
-  // The family-friendly filter hides the whole page
-  if (vm.isFamilyFriendly === false && vm.showFamilyFriendlyOnly) return []
   const stats = {
     published: vm.videoPublished,
     viewCount: vm.videoViewCount,

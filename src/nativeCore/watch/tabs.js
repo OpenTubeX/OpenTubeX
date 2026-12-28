@@ -23,13 +23,17 @@ const pendingEntry = fullPath => ({ route: toRoute(fullPath), title: '', titlePe
  * would take the title of the one before it for its own.
  * @param {any} tab
  * @param {string} fullPath
- * @param {boolean} replaces
+ * @param {string | null} previousFullPath
+ * @param {'push' | 'replace' | null} kind
  */
-function moveOn(tab, fullPath, replaces) {
+function moveOn(tab, fullPath, previousFullPath, kind) {
   if (tab.route.fullPath === fullPath) return
-  const next = [tab.historyIndex - 1, tab.historyIndex + 1].find(index => tab.history[index]?.route.fullPath === fullPath)
+  // The app only says which page it shows. That is the one before in the history if the tab went
+  // back to it, but not if it opened there again.
+  const neighbors = previousFullPath === tab.route.fullPath ? [tab.historyIndex + 1] : [tab.historyIndex - 1, tab.historyIndex + 1]
+  const next = kind ? undefined : neighbors.find(index => tab.history[index]?.route.fullPath === fullPath)
   const history = next === undefined
-    ? [...tab.history.slice(0, tab.historyIndex + (replaces ? 0 : 1)), pendingEntry(fullPath)]
+    ? [...tab.history.slice(0, tab.historyIndex + (kind === 'replace' ? 0 : 1)), pendingEntry(fullPath)]
     : tab.history
   const historyIndex = next ?? history.length - 1
   store.commit('setTabNavigation', { tabId: tab.id, route: toRoute(fullPath), history, historyIndex })
@@ -41,14 +45,14 @@ function moveOn(tab, fullPath, replaces) {
  * @param {string} tab.id
  * @param {string} tab.fullPath
  * @param {string | null} [tab.previousFullPath] the page before this one in the tab's history
- * @param {boolean} [tab.replaces] whether the page takes the place of the last one in the history
+ * @param {'push' | 'replace' | null} [tab.kind] how the page itself went on to this one
  * @param {string | null} [tab.title]
  * @param {boolean} [tab.isIncognito]
  * @param {boolean} [tab.detached] whether the tab shows another page, which the store then keeps
  */
-export function showInTab({ id, fullPath, previousFullPath = null, replaces = false, title = null, isIncognito = false, detached = false }) {
+export function showInTab({ id, fullPath, previousFullPath = null, kind = null, title = null, isIncognito = false, detached = false }) {
   const known = store.getters.getTabById(id)
-  if (known && !added.has(id)) return detached ? undefined : moveOn(known, fullPath, replaces)
+  if (known && !added.has(id)) return detached ? undefined : moveOn(known, fullPath, previousFullPath, kind)
   if (!known) {
     added.add(id)
     commitTabs([...store.state.tabs.tabs, { id, isIncognito, route: toRoute(fullPath), history: [], historyIndex: 0 }])

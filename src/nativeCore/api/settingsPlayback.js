@@ -5,6 +5,7 @@
 import { DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS } from '../../constants.js'
 import { areCaptionSettingsDefault, DEFAULT_CAPTION_SETTINGS, parseCaptionSettings } from '../../renderer/helpers/player/caption-settings.js'
 import store from '../../renderer/store/index'
+import { saveSetting } from './settingsSave.js'
 import { t } from './settingsText.js'
 
 const QUICK_SPEED_LIMIT = 14
@@ -18,7 +19,7 @@ let savingCaptions = null
 async function saveCaptions(settings) {
   savingCaptions = settings
   try {
-    await store.dispatch('updateDefaultCaptionSettings', JSON.stringify(settings))
+    await saveSetting('defaultCaptionSettings', JSON.stringify(settings))
   } finally {
     if (savingCaptions === settings) savingCaptions = null
   }
@@ -61,7 +62,7 @@ function automaticName(speed) {
 /** @param {QuickSpeed[]} speeds */
 function saveSpeeds(speeds) {
   const normalized = speeds.slice(0, QUICK_SPEED_LIMIT).map(({ id, speed, name }) => ({ id: id || newSpeedId(), speed: normalizeSpeed(speed), name: name.trim() }))
-  return store.dispatch('updateQuickPlaybackSpeedBarOptions', JSON.stringify(normalized.length > 0 ? normalized : [{ id: newSpeedId(), speed: 1, name: '' }]))
+  return saveSetting('quickPlaybackSpeedBarOptions', JSON.stringify(normalized.length > 0 ? normalized : [{ id: newSpeedId(), speed: 1, name: '' }]))
 }
 
 export const settingPlaybackSlices = {

@@ -82,7 +82,7 @@ export class WatchSession {
           fullPath: navigation.route,
           // A Short replaces the one before it, so Previous leaves the feed
           previousFullPath: navigation.kind === 'push' ? this.shownRoute : this.previousRoute,
-          replaces: navigation.kind === 'replace',
+          kind: navigation.kind === 'replace' ? 'replace' : 'push',
           title: navigation.title,
           detached: this.detached.value,
         })
@@ -190,17 +190,23 @@ export class WatchSession {
 
   /**
    * Shows another route in the same page, as when the user opens a video from
-   * the one that plays, or goes back.
+   * the one that plays, or goes back. Play in Background can also ask for the route it has.
    * @param {Pick<OpenInput, 'route' | 'title' | 'previousRoute' | 'background' | 'detached'>} input
    */
-  navigate({ route, title, previousRoute, background, detached }) {
+  navigate({ route, title, previousRoute, background, detached = this.detached.value }) {
     const { fullPath } = resolveRoute(route)
-    if (fullPath === this.shownRoute && background === undefined) return
+    const isShown = fullPath === this.shownRoute
+    if (isShown && background === undefined) return
     this.previousRoute = previousRoute === undefined ? this.previousRoute : previousRoute
     this.shownRoute = fullPath
     if (background !== undefined) this.#startInBackground(background)
     showInTab({ id: this.tabId, fullPath, previousFullPath: this.previousRoute, title: title ?? null, detached })
     this.navigation.show(fullPath)
+    if (isShown && background === 'audio') {
+      // Nothing loads that would take it
+      this.#backgroundStart = null
+      this.vm.value?.resumeInBackground?.()
+    }
   }
 
   /**
@@ -218,14 +224,15 @@ export class WatchSession {
    * @param {{ playerId: number, name: string, data?: any, state?: Partial<import('./playerState.js').PlayerReport> }} event
    */
   handlePlayerEvent({ playerId, name, data, state }) {
+    const player = this.player.value
+    // Reports of a player that was replaced meanwhile would be taken for the new one's
+    if (player && player.id !== playerId) return
     if (state) {
       for (const field of /** @type {const} */ (['outsideTab', 'pictureInPicture', 'muted'])) {
         if (state[field] !== undefined) this.presentation[field] = state[field]
       }
     }
-    const player = this.player.value
-    // Reports of a player that was replaced meanwhile would be taken for the new one's
-    if (player?.id === playerId) player.handleEvent(name, data, state)
+    player?.handleEvent(name, data, state)
   }
 
   /** Saves the position and the watch time, and waits until they are written. */

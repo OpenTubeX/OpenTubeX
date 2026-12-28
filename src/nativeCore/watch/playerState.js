@@ -68,7 +68,7 @@ export function createPlayerState() {
     /** @param {Partial<PlayerReport>} change */
     update(change) {
       // The clock kept the old values until now
-      if (!('position' in change) && ('paused' in change || 'rate' in change || 'buffering' in change)) report.position = position()
+      if (!('position' in change)) report.position = position()
       reportedAt = performance.now()
       Object.assign(report, change)
     },

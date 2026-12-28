@@ -20,6 +20,7 @@ export function playlistView(session) {
   const list = readPart(session, 'playlist')
   if (!list) return null
   const count = list.playlistItems.length
+  const items = getList(playlistListId(session))
   return {
     id: list.props.playlistId,
     isUserPlaylist: list.isUserPlaylist,
@@ -31,11 +32,12 @@ export function playlistView(session) {
     loadingMore: list.isFetchingPlaylistContinuation,
     hasMore: list.canLoadMorePlaylistVideos,
     failed: list.playlistContinuationFailed,
-    list: listInfo(getList(playlistListId(session))),
+    list: listInfo(items),
     count,
     total: list.playlistVideoCount,
     /** The playing entry in the list, and its place in the whole playlist from 1 on. */
     currentIndex: list.playingVideoIndex,
+    currentKey: items?.entries.value[list.playingVideoIndex]?.key ?? null,
     position: list.currentPlaylistPosition,
     unavailableCount: Math.max(0, list.playlistUnavailableVideoCount || 0),
     loop: list.loopEnabled,
@@ -58,21 +60,24 @@ export function playlistView(session) {
  */
 export function loadPlaylistUntil(session, { position }) {
   const list = getPlaylist(session)
-  /** Reversed playlists add later pages at the start. */
+  /** Null while a page that can hold the video is still to come. */
   const find = () => {
+    // Reversed playlists add later pages at the start
     const index = list.playlistArrayIndex(position - 1)
-    return index >= 0 && index < list.playlistItems.value.length ? index : null
+    const { length } = list.playlistItems.value
+    if ((index < 0 || index >= length) && list.canLoadMorePlaylistVideos.value && session.parts.playlist === list) return null
+    // Hidden and unavailable videos can leave the playlist shorter than its total
+    return Math.max(0, Math.min(index, length - 1))
   }
   const loaded = find()
   if (loaded !== null) return Promise.resolve({ index: loaded })
   list.requestedPlaylistVideoCount.value = position
   return new Promise(resolve => {
-    const stop = watch([() => list.playlistItems.value.length, list.canLoadMorePlaylistVideos, () => session.parts.playlist], ([length, canLoadMore, part]) => {
+    const stop = watch([() => list.playlistItems.value.length, list.canLoadMorePlaylistVideos, () => session.parts.playlist], () => {
       const index = find()
-      if (index === null && canLoadMore && part === list) return
+      if (index === null) return
       stop()
-      // Hidden and unavailable videos can leave the playlist shorter than its total
-      resolve({ index: index ?? Math.max(0, Math.min(position, length) - 1) })
+      resolve({ index })
     }, { flush: 'post' })
   })
 }

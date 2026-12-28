@@ -38,6 +38,8 @@ export function useVoiceOver({ props, report }) {
   let pollTimer
   let generation = 0
   let attempts = 0
+  /** The generation that asks once the video's length is known. */
+  let waiting = -1
 
   const available = computed(() => supportsVoiceOverTranslation && !props.offline && !props.isLive && props.videoId !== '' &&
     store.getters.getUseVoiceOverTranslation)
@@ -83,7 +85,10 @@ export function useVoiceOver({ props, report }) {
   /** @param {number} current */
   async function ask(current) {
     const { duration } = report
-    if (duration === null || !Number.isFinite(duration)) return
+    if (duration === null || !Number.isFinite(duration)) {
+      waiting = current
+      return
+    }
     if (duration <= 0 || duration > MAX_VIDEO_DURATION_SECONDS) {
       fail(new RangeError('Voice-over translation only supports videos up to four hours long'))
       return
@@ -136,9 +141,13 @@ export function useVoiceOver({ props, report }) {
   return {
     /** The player knows the video's length now. */
     handleLoaded() {
-      // It was asked for before the length was known
-      if (state.value === 'loading' && url.value === null && attempts === 0) start()
-      else prepare()
+      // It was asked for before the length was known, or while another format loaded
+      if (waiting === generation) {
+        waiting = -1
+        ask(generation)
+      } else {
+        prepare()
+      }
     },
     /** The menu entry: starts, cancels, retries, or turns the translation on and off. */
     toggle() {

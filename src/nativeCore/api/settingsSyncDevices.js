@@ -17,12 +17,18 @@ const PLATFORM_NAMES = /** @type {Record<string, string>} */ ({
   android: 'Android', darwin: 'macOS', freebsd: 'FreeBSD', ios: 'iOS', linux: 'Linux', openbsd: 'OpenBSD', web: 'Web', win32: 'Windows',
 })
 
-/** @type {import('vue').ShallowRef<any[]>} */
-const sessions = shallowRef([])
-/** Accounts of single sign-on have no password to change. */
-const hasPassword = shallowRef(false)
+/** Stays the same after a password change, unlike the token. */
+const currentAccount = () => `${store.getters.getSyncServerUrl}\n${store.getters.getSyncServerUsername}`
 
-/** How far each revocation got, so that trying again goes on there. @type {Map<string, { tabsDeleted: boolean, revoked: boolean }>} */
+/** The devices of the account that they were loaded for. Accounts of single sign-on have no password to change. */
+const loadedDevices = shallowRef({ account: '', sessions: /** @type {any[]} */ ([]), hasPassword: false })
+
+const sessions = () => loadedDevices.value.account === currentAccount() ? loadedDevices.value.sessions : []
+
+/**
+ * How far each unfinished revocation that deletes tabs got, so that trying again goes on there.
+ * @type {Map<string, { account: string, session: any, tabsDeleted: boolean, revoked: boolean }>}
+ */
 const revocations = new Map()
 
 const createClient = () => new SyncServerClient(store.getters.getSyncServerUrl, store.getters.getSyncServerToken)
@@ -82,15 +88,23 @@ async function readDevice(client, session, system) {
 
 async function loadSessions() {
   const client = createClient()
+  const account = currentAccount()
+  const isCurrent = () => client.token === store.getters.getSyncServerToken && account === currentAccount()
   try {
     const response = await client.getAccountSessions()
     if (!Array.isArray(response?.sessions) || !response.sessions.every(isValidSession)) throw new Error(t('Settings.Sync Settings.Account Management Failed'))
     const { name: _, ...system } = /** @type {any} */ (await getCurrentSyncServerDeviceInfo())
+    // Reading the devices saves the ID of this one, which another account must not get.
+    if (!isCurrent()) return
     const loaded = /** @type {any[]} */ (orderSyncServerAccountSessions(await Promise.all(
       response.sessions.map((/** @type {any} */ session) => readDevice(client, session, system)))))
-    if (client.token !== store.getters.getSyncServerToken) return
-    sessions.value = loaded
-    hasPassword.value = response.password_login === true
+    if (!isCurrent()) return
+    // The server no longer lists a device whose tabs are still to be deleted, which only its entry offers.
+    // Not an earlier login of this device, as revoking that one signs out the current one.
+    const unfinished = [...revocations.values()].filter(({ account: owner, session }) => (
+      owner === account && !session.current && !loaded.some(({ id }) => id === session.id)
+    )).map(({ session }) => session)
+    loadedDevices.value = { account, sessions: [...loaded, ...unfinished], hasPassword: response.password_login === true }
     // The names that lists of other devices' tabs show.
     store.commit('setSyncServerDevices', Object.fromEntries(loaded.filter(({ known }) => known)
       .map(session => [session.device_id, { name: session.info.name, platform: session.info.platform }])))
@@ -103,8 +117,8 @@ async function loadSessions() {
 
 export const settingSyncDeviceSlices = {
   'settings.syncDevices': () => ({
-    hasPassword: hasPassword.value,
-    devices: sessions.value.map(session => ({
+    hasPassword: loadedDevices.value.account === currentAccount() && loadedDevices.value.hasPassword,
+    devices: sessions().map(session => ({
       id: session.id,
       name: session.info.name,
       icon: iconName(getSyncServerDeviceIcon(session.info.platform)),
@@ -114,7 +128,7 @@ export const settingSyncDeviceSlices = {
       lastActive: getRelativeTimeFromDate(session.last_active_at, true, true),
       expires: dateText(session.expires_at),
       // Its synced tabs go with its last login.
-      losesTabs: !hasOtherLogins(session, sessions.value),
+      losesTabs: !hasOtherLogins(session, sessions()),
     })),
   }),
 }
@@ -123,7 +137,7 @@ export const settingSyncDevicesApi = {
   'settings.loadSyncDevices': loadSessions,
   /** @param {{ id: string, name: string }} input */
   'settings.renameSyncDevice': async ({ id, name: text }) => {
-    const session = sessions.value.find(candidate => candidate.id === id)
+    const session = sessions().find(candidate => candidate.id === id)
     const name = text.trim()
     if (!session) return
     if (name === '') throw new Error(t('Settings.Sync Settings.Device Name Required'))
@@ -149,10 +163,9 @@ export const settingSyncDevicesApi = {
    * @param {{ id: string, deletesTabs: boolean }} input
    */
   'settings.revokeSyncDevice': async ({ id, deletesTabs: confirmed }) => {
-    const session = sessions.value.find(candidate => candidate.id === id)
+    const session = sessions().find(candidate => candidate.id === id)
     if (!session) return null
-    const progress = revocations.get(id) ?? { tabsDeleted: false, revoked: false }
-    revocations.set(id, progress)
+    const progress = revocations.get(id) ?? { account: currentAccount(), session, tabsDeleted: false, revoked: false }
     const client = createClient()
     // The account whose session this revokes, see `disconnectSyncServer`.
     const account = { url: store.getters.getSyncServerUrl, username: store.getters.getSyncServerUsername }
@@ -171,6 +184,7 @@ export const settingSyncDevicesApi = {
       const isActive = response.sessions.some((/** @type {any} */ other) => other.id === id)
       const deletesTabs = !hasOtherLogins(session, response.sessions)
       if (deletesTabs && !confirmed) return 'losesTabs'
+      if (deletesTabs) revocations.set(id, progress)
       // Cleans up while this login can still try again, also when it ends itself.
       if (deletesTabs && (isActive || session.current) && !progress.revoked && !await deleteTabs()) return null
       if (isActive && !progress.revoked) await client.revokeAccountSession(id)

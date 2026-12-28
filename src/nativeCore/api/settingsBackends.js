@@ -10,6 +10,7 @@ import { getProxyTestUrl } from '../../renderer/helpers/proxy-test.js'
 import { RYD_INSTANCES } from '../../renderer/helpers/returnyoutubedislike.js'
 import { randomArrayItem } from '../../renderer/helpers/utils'
 import store from '../../renderer/store/index'
+import { saveSetting } from './settingsSave.js'
 import { locale, t, toastDone, toastError } from './settingsText.js'
 
 /** Passwords that the user typed and can show again in their fields. */
@@ -51,24 +52,23 @@ export const settingBackendsApi = {
    */
   'settings.useInvidiousInstance': async ({ address }) => {
     const { instance, credentials } = /** @type {any} */ (splitInvidiousInstanceCredentials(address.trim().replace(/(?<!\/)\/$/, '')))
-    if (credentials) await store.dispatch('updateInvidiousInstanceCredentials', credentials)
+    if (credentials) await saveSetting('invidiousInstanceCredentials', credentials)
     store.commit('setCurrentInvidiousInstance', instance || randomArrayItem(store.getters.getInvidiousInstancesList))
   },
   /** @param {{ username?: string, password?: string }} input what is left out stays */
-  'settings.saveInvidiousCredentials': ({ username, password }) => {
+  'settings.saveInvidiousCredentials': async ({ username, password }) => {
     const current = instanceCredentials()
     const next = { username: username ?? current?.username ?? '', password: password ?? current?.password ?? '' }
-    return store.dispatch('updateInvidiousInstanceCredentials', next.username === '' && next.password === ''
-      ? null
-      : { instance: store.getters.getCurrentInvidiousInstanceUrl, ...next })
+    await saveSetting('invidiousInstanceCredentials',
+      next.username === '' && next.password === '' ? null : { instance: store.getters.getCurrentInvidiousInstanceUrl, ...next })
   },
   'settings.setDefaultInvidiousInstance': async () => {
     const instance = store.getters.getCurrentInvidiousInstance
-    await store.dispatch('updateDefaultInvidiousInstance', instance)
+    await saveSetting('defaultInvidiousInstance', instance)
     toastDone(t('Default Invidious instance has been set to {instance}', { instance }))
   },
   'settings.clearDefaultInvidiousInstance': async () => {
-    await store.dispatch('updateDefaultInvidiousInstance', '')
+    await saveSetting('defaultInvidiousInstance', '')
     toastDone(t('Default Invidious instance has been cleared'), 'trash')
   },
   /** A password that the user typed before, to show it in its field. @param {{ id: string }} input */

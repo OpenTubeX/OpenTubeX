@@ -204,6 +204,11 @@ async function rendererStatus(castId) {
     await dlnaCast.stop(castId).catch(error => console.error(error))
     throw dlnaError(new Error(result.error))
   }
+  // Stopped while the other file started.
+  if (dlnaSession?.castId !== castId) {
+    await dlnaCast.stop(result.castId)
+    return { connected: false }
+  }
   dlnaSession = { castId: result.castId, payload: null, combined }
   return { connected: true, castId: result.castId }
 }
@@ -260,7 +265,7 @@ export const castApi = {
   /** @param {{ protocol: Protocol, castId: string }} input */
   'cast.stop': async ({ protocol, castId }) => {
     if (protocol !== 'dlna') return RECEIVERS[protocol].stop(castId)
-    dlnaSession = null
+    if (dlnaSession?.castId === castId) dlnaSession = null
     await dlnaCast.stop(castId)
     return { connected: false }
   },

@@ -56,7 +56,7 @@ export function pageMethods(area, names, table) {
 
 const ACTIONS = [
   'seek', 'skipNext', 'skipPrevious', 'toggleAutoplay', 'cancelCountdown', 'playNextNow', 'playUpNext', 'activity',
-  'dismissRecoveryNotice', 'playInBackground', 'setFormat', 'setEngine', 'useDownload', 'useOnline', 'retry', 'reload',
+  'dismissRecoveryNotice', 'setFormat', 'setEngine', 'useDownload', 'useOnline', 'retry', 'reload',
   'retryConnection', 'toggleReminder', 'action', 'rate', 'toggleOriginalTitle', 'toggleDescriptionTranslation', 'copyDescription',
   'toggleVoiceOver', 'voiceOverFailed', 'setVolumeBoost', 'saveChannelSetting', 'forgetChannelSetting', 'openPanel', 'togglePanel', 'dockPanel', 'toggleTheater', 'loopChapter', 'navigateShort',
   'setAutoSkip', 'setChannelWhitelisted', 'cast', 'castDlna',

@@ -83,6 +83,8 @@ export function useNativeSponsorBlock({ props, emit, playerState, command }) {
    * @param {'preview' | 'inspect' | 'end'} mode
    */
   async function preview(id, mode) {
+    // Typed times that are wrong keep the draft as it was, which must not play instead
+    if (!await shared.saveSponsorBlockDraft(id)) return
     seekAllowed = true
     try {
       await shared.previewSponsorBlockDraft(id, mode)

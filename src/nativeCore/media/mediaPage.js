@@ -69,7 +69,10 @@ export function createMediaPage(host, onPage) {
       /** @type {ReturnType<typeof useTwitchLiveAds> | null} */
       let ads = null
       // Each load starts with its own playlist, which can have replaced that of yt-dlp.
-      watch(bindings.source, source => {
+      watch(bindings.source, (source, _previous, onCleanup) => {
+        // A playlist that was requested for the previous source can still arrive.
+        let current = true
+        onCleanup(() => { current = false })
         liveManifest.value = null
         let fallback = source?.twitchLiveFallbackSrc ?? null
         ads = source?.twitchLiveLogin
@@ -78,11 +81,12 @@ export function createMediaPage(host, onPage) {
               startsReplaced: fallback !== null,
               isLiveSource: () => true,
               replaceLiveSource(manifest) {
+                if (!current) return false
                 fallback = liveManifest.value ?? source.manifestSrc
                 return playManifest(manifest)
               },
               restoreLiveSource: () => fallback !== null && playManifest(fallback),
-              reportLoadError: error => page.playerErrorHandler(error),
+              reportLoadError(error) { if (current) page.playerErrorHandler(error) },
             })
           : null
       }, { immediate: true, flush: 'sync' })
