@@ -342,6 +342,8 @@ private fun ItemGridScope.breakdown(state: StatsPage, id: String, set: (StatsCha
         BreakdownPart(isLast = true) {
             if (breakdown.canExpand) {
                 val isExpanded = breakdown.rows.size >= breakdown.count || breakdown.rows.size > COLLAPSED_ROWS
+                // The rows come in batches, the next one once the end is on screen.
+                if (isExpanded) LaunchedEffect(breakdown.rows.size) { if (breakdown.rows.size < breakdown.count) set(StatsChange(id, showAll = true)) }
                 FtButton(
                     if (isExpanded) t("Stats.Show fewer") else t("Stats.Show all", "count" to breakdown.count), { set(StatsChange(id, showAll = !isExpanded)) },
                     Modifier.padding(top = 8.dp).align(Alignment.CenterHorizontally), icon = if (isExpanded) "angle-up" else "angle-down",
