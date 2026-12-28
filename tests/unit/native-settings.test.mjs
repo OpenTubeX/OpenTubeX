@@ -16,6 +16,7 @@ Capacitor.nativePromise = async (plugin, method, options) => {
 
 const { default: store } = await import('../../src/renderer/store/index.js')
 const { settingsApi, snapshot } = await import('../../src/nativeCore/api/settings.js')
+const { settings: settingsDatastore } = await import('../../src/datastores/index.js')
 const core = await connectNativeCore(settingsApi)
 
 const root = new URL('../../', import.meta.url)
@@ -197,6 +198,34 @@ test('deleting a download template leaves its rules with one that exists', async
   assert.equal((await read('settings.automaticDownloads')).enabledCount, 0)
 })
 
+test('a failed save of the download templates leaves no rule without its template', async t => {
+  const { updateAsync } = settingsDatastore
+  let failing
+  t.mock.method(settingsDatastore, 'updateAsync', function (query, ...rest) {
+    return query._id === failing ? Promise.reject(new Error('The disk is full')) : updateAsync.call(this, query, ...rest)
+  })
+  const options = { mode: 'audio' }
+  await core.call('settings.saveDownloadTemplate', { name: 'Mine', previousName: '', options })
+  await core.call('settings.setAutomaticDownload', { channel: CHANNEL, enabled: true })
+  await core.call('settings.changeAutomaticDownload', { channel: CHANNEL, changes: { template: 'template:Mine' } })
+  const saved = async () => [
+    (await read('settings.downloadTemplates')).custom,
+    (await read('settings.automaticDownloads')).channels.find(({ id }) => id === CHANNEL).rule.template,
+  ]
+
+  failing = 'ytDlpDownloadTemplates'
+  await assert.rejects(core.call('settings.deleteDownloadTemplate', { name: 'Mine' }))
+  assert.deepEqual(await saved(), [['Mine'], 'template:Mine'])
+  failing = 'ytDlpAutomaticDownloadRules'
+  await assert.rejects(core.call('settings.saveDownloadTemplate', { name: 'Yours', previousName: 'Mine', options }))
+  assert.deepEqual(await saved(), [['Mine', 'Yours'], 'template:Mine'])
+
+  failing = undefined
+  await core.call('settings.deleteDownloadTemplate', { name: 'Yours' })
+  assert.equal(await core.call('settings.saveDownloadTemplate', { name: 'Yours', previousName: 'Mine', options }), true)
+  assert.deepEqual(await saved(), [['Yours'], 'template:Yours'])
+})
+
 test('a shortcut is only taken from another action once the user agreed', async () => {
   const path = 'VIDEO_PLAYER.PLAYBACK.PLAY'
   const conflict = await core.call('settings.assignShortcut', { path, steps: ['f'] })
@@ -234,4 +263,43 @@ test('an invite for another sync server reaches that server only once the user a
   assert.deepEqual(requests, ['GET https://sync.example/health', 'POST https://sync.example/v1/pairing'])
   assert.equal(store.state.settings.syncServerUrl, 'https://configured.example')
   await core.call('settings.closePairing')
+})
+
+test('the sync token and the device ID stay with their account', async t => {
+  const { randomSyncServerDeviceId } = await import('../../src/renderer/helpers/sync-server-sessions.js')
+  const session = { id: 'session', device_id: randomSyncServerDeviceId(), current: true, created_at: 1, last_active_at: 1, expires_at: 1 }
+  const tokens = []
+  let beforeSessions = async () => {}
+  const { nativePromise: request } = Capacitor
+  t.after(() => { Capacitor.nativePromise = request })
+  Capacitor.nativePromise = async (plugin, method, options) => {
+    if (plugin !== 'AndroidHttp' || method !== 'request') return request(plugin, method, options)
+    const { origin, pathname } = new URL(options.url)
+    tokens.push([origin, new Headers(options.headers).get('authorization')])
+    if (pathname.endsWith('/sessions')) await beforeSessions()
+    return request(plugin, method, options)
+  }
+  answer = ({ url }) => ({
+    status: 200,
+    data: url.endsWith('/health') ? { capabilities: { encrypted_sync: 1, live_sync: 1, account_sessions: 1 } } : { sessions: [session], password_login: true },
+  })
+  const secondDevice = randomSyncServerDeviceId()
+  const signIn = async (name, token, deviceId) => {
+    await store.dispatch('updateSyncServerUrl', `https://${name}.example`)
+    await store.dispatch('updateSyncServerUsername', name)
+    await store.dispatch('updateSyncServerDeviceId', deviceId)
+    store.commit('setSyncServerToken', token)
+  }
+  await signIn('first', 'first token', randomSyncServerDeviceId())
+  t.after(() => store.commit('setSyncServerToken', ''))
+  await core.call('settings.checkSyncServer', { url: 'https://other.example' })
+  assert.ok(tokens.length > 0 && tokens.every(([origin, token]) => origin === 'https://other.example' && token === null))
+
+  await core.call('settings.loadSyncDevices')
+  assert.equal(store.state.settings.syncServerDeviceId, session.device_id)
+  assert.deepEqual((await read('settings.syncDevices')).devices.map(({ id }) => id), ['session'])
+  beforeSessions = () => signIn('second', 'second token', secondDevice)
+  await core.call('settings.loadSyncDevices')
+  assert.equal(store.state.settings.syncServerDeviceId, secondDevice)
+  assert.deepEqual(await read('settings.syncDevices'), { hasPassword: false, devices: [] })
 })

@@ -273,7 +273,7 @@ public class AndroidUiPlugin extends Plugin {
     }
 
     // Leave a gap between portrait and landscape to avoid toggling near diagonals.
-    static Boolean landscapeForDeviceOrientation(int orientation, boolean naturalLandscape) {
+    public static Boolean landscapeForDeviceOrientation(int orientation, boolean naturalLandscape) {
         if (orientation == OrientationEventListener.ORIENTATION_UNKNOWN) return null;
         int angle = orientation % 180;
         if (angle <= 20 || angle >= 160) return naturalLandscape;

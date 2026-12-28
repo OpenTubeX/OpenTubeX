@@ -333,6 +333,7 @@ const sessions = [
       respond([policy({ backoffTimeMs: 4000 })]), respond(media(DATA, { segmentNum: 3 })),
     ],
   }),
+  await record('a retry policy without any fields', { requests: [{ uri: audioUri() }], responses: [respond([[UMPPartId.NEXT_REQUEST_POLICY, new Uint8Array()]]), respond(media(DATA))] }),
   await record('backoffs without media ask for a reload', { requests: [{ uri: videoUri() }], responses: [respond([policy({ backoffTimeMs: 9000 })])] }),
   await record('short backoffs without media ask for a reload', { requests: [{ uri: videoUri() }], responses: [respond([policy({ backoffTimeMs: 300 })])] }),
   await record('captions that keep backing off skip their segment', {
