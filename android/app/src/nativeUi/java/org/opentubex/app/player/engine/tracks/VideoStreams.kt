@@ -158,7 +158,7 @@ internal object VideoSelectionRules {
         val isPortrait = sized[0].height > sized[0].width
         fun size(stream: VideoStream) = if (isPortrait) stream.width else stream.height
         val matches = sized.filter { it.quality == quality }
-            .ifEmpty { sized.filter { size(it) < quality } }
+            .ifEmpty { sized.filter { (it.quality ?: 0) < quality } }
             .ifEmpty { sized.minOf(::size).let { lowest -> sized.filter { size(it) == lowest } } }
         return matches.maxByOrNull(::size)
     }

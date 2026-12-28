@@ -14,6 +14,7 @@ internal class VolumeControl(context: Context, private val onChange: () -> Unit)
         private set
     var isMuted = false
         private set
+    val isSilent get() = isMuted || volume == 0f
     /** The last volume above 0, which unmuting restores. */
     private var audibleVolume = 1f
     /** Whether the viewer changes the volume of the device instead of this one. */

@@ -32,6 +32,9 @@ data class PickedAudio(
     val label: String?,
     /** [AudioSelectionRules.ORIGINAL], a language, or null when the video has only one. */
     val language: String?,
+    /** Tells surround sound from stereo. Null where only the track is known. */
+    val channels: Int? = null,
+    val isSpatial: Boolean = false,
 )
 
 /** Which audio track to play, see src/renderer/helpers/player/defaultAudioTrack.js. */
@@ -114,11 +117,15 @@ internal object AudioSelectionRules {
         return readable.firstNotNullOfOrNull { wanted -> dubs.firstOrNull { it.language != null && isSameLanguage(wanted, it.language) } }
     }
 
-    /** The stream with the best sound of the track to play. */
-    fun choose(streams: List<AudioStream>, choice: AudioChoice): AudioStream? = streamsToPlay(streams, choice).minWithOrNull(
-        // Processed variants of a track only play when they were picked.
-        compareBy<AudioStream>({ it.isDrc || it.isVoiceBoost }, { codecPriority(it.codecs) }).thenByDescending(AudioStream::bitrate)
-    )
+    /** The stream with the best sound of the track to play, in the channels that the viewer picked where it has them. */
+    fun choose(streams: List<AudioStream>, choice: AudioChoice): AudioStream? {
+        val track = streamsToPlay(streams, choice)
+        val picked = choice.picked?.let { picked -> track.filter { it.channels == picked.channels && it.isSpatial == picked.isSpatial } }.orEmpty()
+        return picked.ifEmpty { track }.minWithOrNull(
+            // Processed variants of a track only play when they were picked.
+            compareBy<AudioStream>({ it.isDrc || it.isVoiceBoost }, { codecPriority(it.codecs) }).thenByDescending(AudioStream::bitrate)
+        )
+    }
 
     private fun codecPriority(codecs: String?): Int {
         val family = codecs.orEmpty().substringBefore('.')

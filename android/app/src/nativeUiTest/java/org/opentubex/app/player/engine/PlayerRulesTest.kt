@@ -1,6 +1,7 @@
 package org.opentubex.app.player.engine
 
 import kotlinx.serialization.Serializable
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -14,6 +15,7 @@ import org.opentubex.app.player.engine.control.chapterTarget
 import org.opentubex.app.player.engine.session.MediaAction
 import org.opentubex.app.player.engine.session.MediaButtons
 import org.opentubex.app.player.engine.source.DashDurations
+import org.opentubex.app.player.engine.source.DataUri
 import org.opentubex.app.player.engine.source.GoogleVideoHosts
 import org.opentubex.app.player.engine.source.HlsPlaylists
 import org.opentubex.app.player.engine.source.LegacyFormat
@@ -113,8 +115,9 @@ class PlayerRulesTest {
         val vp9 = VideoPolicy.State(preferredCodec = "vp9")
         assertEquals(listOf("302"), ids(vp9.copy(choice = QualityChoice.Fixed(1080), networkLimit = 720)))
         assertEquals(setOf("302", "244", "243", "278"), ids(vp9.copy(networkLimit = 720)).toSet())
-        // A picked format plays although the network has a limit and another codec is preferred.
-        assertEquals(listOf("299"), ids(vp9.copy(choice = QualityChoice.Exact("299", 1080), networkLimit = 720)))
+        // A picked format plays although another codec is preferred, until the limit of another network applies.
+        assertEquals(listOf("299"), ids(vp9.copy(choice = QualityChoice.Exact("299", 1080))))
+        assertEquals(listOf("302"), ids(vp9.copy(choice = QualityChoice.Exact("299", 1080), networkLimit = 720)))
         assertEquals(listOf("303"), ids(vp9.copy(choice = QualityChoice.Exact("299", 1080), disabledFormats = setOf("299"))))
         assertEquals(listOf("278"), ids(vp9.copy(choice = QualityChoice.Lowest)))
         // A small player does not load more than it can show.
@@ -125,6 +128,8 @@ class PlayerRulesTest {
         assertTrue(ids(vp9.copy(prefersHdr = true), all + hdr).all { it.startsWith("hdr-") })
         assertTrue(ids(vp9, all + hdr).none { it.startsWith("hdr-") })
         assertTrue("SDR plays on an HDR display", ids(vp9.copy(prefersHdr = true)).isNotEmpty())
+        val failed = vp9.copy(prefersHdr = true, disabledFormats = hdr.mapTo(HashSet()) { it.id })
+        assertTrue("SDR takes over from HDR that failed", ids(failed, all + hdr).none { it.startsWith("hdr-") })
     }
 
     private fun audio(id: String, language: String?, original: Boolean = false, dub: Boolean = false, codecs: String = "opus", bitrate: Int = 100, drc: Boolean = false) =
@@ -147,6 +152,13 @@ class PlayerRulesTest {
         assertEquals("no", chosen(AudioChoice(dubLanguages = listOf("nb", "de"))))
         assertEquals("en", chosen(AudioChoice(dubLanguages = listOf("fr"))))
         assertEquals("only", chosen(AudioChoice(channelLanguage = "de"), listOf(audio("only", null))))
+
+        val surround = audio("surround", "en", original = true, codecs = "ec-3").copy(channels = 6)
+        val stereo = audio("stereo", "en", original = true).copy(channels = 2)
+        assertEquals("stereo", chosen(AudioChoice(), listOf(surround, stereo)))
+        assertEquals("surround", chosen(AudioChoice(picked = PickedAudio("en", null, channels = 6)), listOf(surround, stereo)))
+        assertEquals("another source labels it differently", "surround", chosen(AudioChoice(picked = PickedAudio(null, null, channels = 6)), listOf(surround, stereo)))
+        assertEquals("another source lacks it", "stereo", chosen(AudioChoice(picked = PickedAudio("en", null, channels = 6)), listOf(stereo)))
 
         assertEquals("de", AudioSelectionRules.languageToSave(streams, "de"))
         assertEquals(AudioSelectionRules.ORIGINAL, AudioSelectionRules.languageToSave(streams, "en"))
@@ -189,6 +201,16 @@ class PlayerRulesTest {
         assertTrue(GoogleVideoHosts.supportsRangeParameter(url))
         for (other in listOf("https://rr1---sn-a.googlevideo.com/videoplayback/id/1/file/seg.ts", "https://invidious.test/videoplayback?host=x.googlevideo.com",
             "http://rr1.googlevideo.com/videoplayback?a=b", "https://evilgooglevideo.com/videoplayback?a=b")) assertFalse(other, GoogleVideoHosts.supportsRangeParameter(other))
+    }
+
+    @Test
+    fun `reads data URIs with text and with bytes`() {
+        assertEquals("a+b,ü", DataUri.text("data:text/plain,a+b%2C%C3%BC"))
+        assertArrayEquals("a+b,ü".toByteArray(), DataUri.bytes("data:text/plain,a+b,%C3%BC"))
+        assertArrayEquals("a,ü".toByteArray(), DataUri.bytes("data:text/plain,a%2Cü"))
+        val key = ByteArray(16) { (0xF8 + it).toByte() }
+        assertArrayEquals(key, DataUri.bytes("data:application/octet-stream;base64," + java.util.Base64.getEncoder().encodeToString(key)))
+        assertArrayEquals(key, DataUri.bytes("data:application/octet-stream," + key.joinToString("") { "%%%02X".format(it) }))
     }
 
     @Test
@@ -270,6 +292,7 @@ class PlayerRulesTest {
             assertEquals("${it.start} to ${it.end}", problem, AbRange(it.start, it.end).problem(100.0))
         }
         assertEquals(AbRange(4.95, 5.0), AbRange(end = 5.0).withStart(6.0, 0.0..100.0))
+        assertEquals("A shorter source took over", AbRange(50.0, 100.0), AbRange(end = 100.0).withStart(200.0, 0.0..50.0))
         assertEquals(AbRange(5.0, 100.0), AbRange(start = 5.0).withEnd(200.0, 0.0..100.0))
 
         var history = SeekHistory()

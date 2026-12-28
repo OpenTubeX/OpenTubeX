@@ -26,7 +26,7 @@ internal class SegmentPrefetch(private val upstream: DataSource.Factory, val lim
     data class Segment(val uri: Uri, val position: Long, val length: Long)
 
     private val listeners = CopyOnWriteArrayList<TransferListener>()
-    private val queue = PrefetchQueue(limit - 1, MAX_BYTES, EXECUTOR, ::load)
+    private val queue = PrefetchQueue<Segment>(limit - 1, MAX_BYTES, EXECUTOR, { segment -> segment.length.takeIf { it > 0 } }, ::load)
 
     /** Remembers the order of the segments, of which the next ones load with each. */
     fun follow(playlist: HlsMediaPlaylist) = queue.follow(

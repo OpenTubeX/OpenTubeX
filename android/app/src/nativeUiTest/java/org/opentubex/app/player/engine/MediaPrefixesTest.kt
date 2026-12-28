@@ -1,6 +1,8 @@
 package org.opentubex.app.player.engine
 
 import java.nio.ByteBuffer
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
@@ -66,10 +68,10 @@ class MediaPrefixesTest {
         val range = prefixes.add(url(), 0, 199_999)!!
         assertNull(prefixes.find(url(host = "rr4---sn-b"), 0, 1000))
         val found = prefixes.find(url(), 0, 1000)!!
-        val reader = Thread { assertArrayEquals(file.copyOfRange(0, 1000), found.bytes(0, 1000)) }.apply { start() }
+        val read = FutureTask { found.bytes(0, 1000) }
+        Thread(read).start()
         range.append(file, 0, 200_000)
-        reader.join(5000)
-        assertEquals(Thread.State.TERMINATED, reader.state)
+        assertArrayEquals(file.copyOfRange(0, 1000), read.get(5, TimeUnit.SECONDS))
     }
 
     @Test

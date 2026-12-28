@@ -113,7 +113,13 @@ object PlayerStage {
         PlayerSlot.isMusicMode = { tabId -> WatchSessions.handle(tabId)?.model?.options?.musicMode == true }
         scope.launch {
             var before = place
-            snapshotFlow { place }.collect { place ->
+            var last: Pair<WatchHandle, Boolean>? = null
+            snapshotFlow { WatchSessions.current?.let { it to isOnPage } to place }.collect { (current, _) ->
+                if (current != null && current != last) onPageChanged(controller, current.first, current.second)
+                last = current
+                // That can have hidden the bar, which the video must not leave for first.
+                val place = place
+                if (place == before) return@collect
                 // Here instead of in the composition, as it has to start with the very next frame.
                 if (place != Place.Mini || WatchSessions.current?.isBackgroundSession == false) mini.onPlaceChanged(before, place)
                 before = place
@@ -122,14 +128,12 @@ object PlayerStage {
                 if (place == Place.Hidden && WatchSessions.current == null) VideoSurface.show(VideoSurface.Kind.None)
             }
         }
-        // Another tab only shows the bar of a video that plays. One that is paused waits on its page.
-        scope.launch {
-            snapshotFlow { WatchSessions.current?.let { it to isOnPage } }.collect { current ->
-                val (handle, isOnPage) = current ?: return@collect
-                if (isOnPage) isMiniHidden = false
-                else if (!handle.isDetached && !controller.state.value.isPlaybackIntended) isMiniHidden = true
-                if (!isOnPage && !PlayerSlot.isInPictureInPicture) fullscreen.exit()
-            }
-        }
+    }
+
+    /** Another tab only shows the bar of a video that plays. One that is paused waits on its page. */
+    private fun onPageChanged(controller: PlayerController, handle: WatchHandle, isOnPage: Boolean) {
+        if (isOnPage) isMiniHidden = false
+        else if (!handle.isDetached && !controller.state.value.isPlaybackIntended) isMiniHidden = true
+        if (!isOnPage && !PlayerSlot.isInPictureInPicture) fullscreen.exit()
     }
 }

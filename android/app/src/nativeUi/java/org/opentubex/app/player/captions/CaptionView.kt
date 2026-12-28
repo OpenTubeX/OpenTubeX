@@ -109,9 +109,11 @@ internal fun Captions(cues: List<Cue>, time: Double, secondary: List<Cue>, style
             val placed = cues.map { cue -> if (style.positionArea == CaptionStyle.DEFAULT) cue else cue.movedTo(style.positionArea) }
             // Cues for the same place stack in the order they started.
             for ((place, group) in placed.groupBy { Triple(it.region, it.vertical, it.align) }) CueBlock(place.first, place.second, place.third, group, time, style, fontSize, width, height, lift)
-            if (cues.isNotEmpty() && secondary.isNotEmpty()) {
-                val atTop = placed.none { it.vertical == Cue.Vertical.Top && it.region.top < 40 }
-                val align = placed.first().align
+            if (secondary.isNotEmpty()) {
+                // Between two of the main cues, it stays where it is beside them.
+                val beside = placed.ifEmpty { listOf(Cue(0.0, 0.0, emptyList()).let { if (style.positionArea == CaptionStyle.DEFAULT) it else it.movedTo(style.positionArea) }) }
+                val atTop = beside.none { it.vertical == Cue.Vertical.Top && it.region.top < 40 }
+                val align = beside.first().align
                 val plain = secondary.map { cue -> Cue(cue.start, cue.end, listOf(Span(cue.spans.joinToString("", transform = Span::text)))) }
                 CueBlock(Cue.Region(), if (atTop) Cue.Vertical.Top else Cue.Vertical.Bottom, align, plain, time, style, fontSize, width, height, lift)
             }

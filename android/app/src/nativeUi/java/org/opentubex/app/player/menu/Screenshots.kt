@@ -60,9 +60,12 @@ internal object Screenshots {
                     val saved = Settings.get("screenshotFolderPath", "").takeIf { !asksForFile && it.startsWith("content://") }
                     // Choosing a place covers the video.
                     if (saved == null) controller.pause(isBrief = true)
-                    val target = if (asksForFile) ask(activity, name, format.mimeType)
-                    else (saved?.let(Uri::parse) ?: chooseFolder(activity))?.let { withContext(Dispatchers.IO) { createIn(activity, it, name, format.mimeType) } }
-                    if (saved == null && isPlaying) controller.play()
+                    val target = try {
+                        if (asksForFile) ask(activity, name, format.mimeType)
+                        else (saved?.let(Uri::parse) ?: chooseFolder(activity))?.let { withContext(Dispatchers.IO) { createIn(activity, it, name, format.mimeType) } }
+                    } finally {
+                        if (saved == null && isPlaying) controller.play()
+                    }
                     if (target == null) return@launch
                     val bytes = format.encode(activity, picture)
                     withContext(Dispatchers.IO) {
@@ -133,7 +136,7 @@ internal object Screenshots {
 
         companion object {
             fun of(name: String): Format = when (name) {
-                "jpg" -> Format("jpg", "image/jpeg", Bitmap.CompressFormat.JPEG)
+                "jpeg", "jpg" -> Format(name, "image/jpeg", Bitmap.CompressFormat.JPEG)
                 "webp" -> Format(
                     "webp", "image/webp",
                     @Suppress("DEPRECATION") if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP,

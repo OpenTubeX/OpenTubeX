@@ -53,7 +53,8 @@ class CaptionChoice(
 @Stable
 class CaptionController internal constructor(
     private val scope: CoroutineScope,
-    private val controller: () -> PlayerController,
+    /** Null while the player has the video of another page. */
+    private val controller: () -> PlayerController?,
     /** The captions were turned on or off, by the viewer or by themselves. */
     private val onChange: (isOn: Boolean, byViewer: Boolean) -> Unit,
 ) {
@@ -90,12 +91,14 @@ class CaptionController internal constructor(
     private var loading: Job? = null
     private var translating: Job? = null
     private var secondaryLoading: Job? = null
+    private var importing: Job? = null
 
     /** Another video plays, which starts with its own captions. */
     fun reset() {
         loading?.cancel()
         translating?.cancel()
         secondaryLoading?.cancel()
+        importing?.cancel()
         media = MediaExtras()
         local = emptyList()
         stream = emptyList()
@@ -164,7 +167,7 @@ class CaptionController internal constructor(
         selected = choice
         cues = CueList.EMPTY
         usesMediaTime = false
-        controller().showTextTrack(choice?.streamId?.takeIf { choice.sabrFormat == null })
+        controller()?.showTextTrack(choice?.streamId?.takeIf { choice.sabrFormat == null })
         if (choice == null) {
             onChange(false, byViewer)
             return
@@ -204,7 +207,7 @@ class CaptionController internal constructor(
     }
 
     private fun followLive(format: SabrFormatId) {
-        val flow = controller().sabrCaptions(format) ?: return
+        val flow = controller()?.sabrCaptions(format) ?: return
         usesMediaTime = true
         loading = scope.launch { flow.collect { list -> cues = CueList(list.map(CaptionCue::toCue)) } }
     }
@@ -274,7 +277,8 @@ class CaptionController internal constructor(
 
     /** Shows the subtitles of a file, which never leaves the device. */
     fun loadFile(resolver: ContentResolver, uri: Uri, onLoaded: () -> Unit) {
-        scope.launch {
+        importing?.cancel()
+        importing = scope.launch {
             try {
                 val (name, text) = withContext(Dispatchers.IO) { fileName(resolver, uri) to readText(resolver, uri) }
                 val file = Core.call<FileInput, FileCaptions>("captions.readFile", FileInput(name, text, choices.map(CaptionChoice::label)))

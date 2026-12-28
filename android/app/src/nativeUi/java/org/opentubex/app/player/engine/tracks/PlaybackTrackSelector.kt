@@ -12,6 +12,7 @@ import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.trackselection.FixedTrackSelection
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.opentubex.app.player.engine.sabr.SabrManifestSource
 
 /**
@@ -32,7 +33,7 @@ class TrackPolicy {
         internal set
 
     /** The SABR session of the source, for its live captions. */
-    @Volatile internal var sabrSource: SabrManifestSource? = null
+    internal val sabrSource = MutableStateFlow<SabrManifestSource?>(null)
 
     data class Streams(val video: List<VideoStream> = emptyList(), val audio: List<AudioStream> = emptyList(), val text: List<TextStream> = emptyList())
 }

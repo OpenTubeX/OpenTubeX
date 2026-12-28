@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.toSize
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.opentubex.app.core.rememberSetting
@@ -168,10 +169,13 @@ private fun MovingPicture(model: PlayerModel, state: PlayerState) {
 }
 
 @Composable
-private fun Picture(model: PlayerModel, state: PlayerState, isActive: Boolean, covers: Boolean) = when {
-    model.showsArtwork(state) -> Artwork(model, Modifier.fillMaxSize())
-    model.isVr(state) || !state.hasFirstFrame || model.options.hideVideo -> Poster(model, Modifier.fillMaxSize(), ContentScale.Crop)
-    else -> VideoPicture(rememberLook(model, state, null, covers || model.isShorts), isActive, Modifier.fillMaxSize())
+private fun Picture(model: PlayerModel, state: PlayerState, isActive: Boolean, covers: Boolean) {
+    if (model.showsArtwork(state)) return Artwork(model, Modifier.fillMaxSize())
+    val isHidden = model.isVr(state) || model.options.hideVideo
+    val look = rememberLook(model, state, null, covers || model.isShorts)
+    // A texture only exists in its view, so that has to be there for the first frame to come. The surface has to exist as well.
+    if (!isHidden) if (state.hasFirstFrame || look.kind == VideoSurface.Kind.Texture) VideoPicture(look, isActive, Modifier.fillMaxSize()) else SideEffect { VideoSurface.show(look.kind) }
+    if (isHidden || !state.hasFirstFrame) Poster(model, Modifier.fillMaxSize(), ContentScale.Crop)
 }
 
 private enum class Way { Undecided, Restore, Dismiss, Skip, None }
@@ -213,61 +217,67 @@ private fun Bar(
                     var way = Way.Undecided
                     var moved = Offset.Zero
                     var isPast = false
-                    while (true) {
-                        val event = awaitEventOf(down.id) ?: return@awaitEachGesture undo(way)
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        velocity.addPosition(change.uptimeMillis, change.position)
-                        moved = change.position - down.position
-                        if (!change.pressed) {
-                            val elapsed = max(1L, change.uptimeMillis - down.uptimeMillis)
-                            fun commits(distance: Float, limit: Float = COMMIT.toPx()) = distance >= limit || distance >= 28.dp.toPx() && distance / density / elapsed >= 0.55f
-                            when (way) {
-                                Way.Restore -> PlayerStage.mini.end(commits(-moved.y, minOf(COMMIT.toPx(), PlayerStage.mini.distance / 2)), -velocity.calculateVelocity().y, handle, haptics::tap)
-                                Way.Dismiss -> if (commits(moved.y)) close() else undo(way)
-                                Way.Skip -> {
-                                    val next = moved.x < 0
-                                    val canSkip = if (next) page.canSkipNext else page.canSkipPrevious
-                                    if (commits(abs(moved.x)) && canSkip) scope.launch(InterfaceMotion) {
-                                        skip.animateTo(if (next) -barWidth else barWidth, tween(140))
-                                        WatchSessions.skip(handle, next)
-                                        skip.snapTo(if (next) barWidth else -barWidth)
-                                        skip.animateTo(0f, tween(180))
-                                    } else undo(way)
+                    try {
+                        while (true) {
+                            val event = awaitEventOf(down.id) ?: return@awaitEachGesture undo(way)
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            velocity.addPosition(change.uptimeMillis, change.position)
+                            moved = change.position - down.position
+                            if (!change.pressed) {
+                                val elapsed = max(1L, change.uptimeMillis - down.uptimeMillis)
+                                fun commits(distance: Float, limit: Float = COMMIT.toPx()) = distance >= limit || distance >= 28.dp.toPx() && distance / density / elapsed >= 0.55f
+                                when (way) {
+                                    Way.Restore -> PlayerStage.mini.end(commits(-moved.y, minOf(COMMIT.toPx(), PlayerStage.mini.distance / 2)), -velocity.calculateVelocity().y, handle, haptics::tap)
+                                    Way.Dismiss -> if (commits(moved.y)) close() else undo(way)
+                                    Way.Skip -> {
+                                        val next = moved.x < 0
+                                        val canSkip = if (next) page.canSkipNext else page.canSkipPrevious
+                                        if (commits(abs(moved.x)) && canSkip) scope.launch(InterfaceMotion) {
+                                            skip.animateTo(if (next) -barWidth else barWidth, tween(140))
+                                            WatchSessions.skip(handle, next)
+                                            skip.snapTo(if (next) barWidth else -barWidth)
+                                            skip.animateTo(0f, tween(180))
+                                        } else undo(way)
+                                    }
+                                    Way.Undecided -> if (!onButton) PlayerStage.mini.restore(handle, haptics::tap)
+                                    Way.None -> {}
                                 }
-                                Way.Undecided -> if (!onButton) PlayerStage.mini.restore(handle, haptics::tap)
-                                Way.None -> {}
+                                if (way != Way.Undecided) change.consume()
+                                break
                             }
-                            if (way != Way.Undecided) change.consume()
-                            break
-                        }
-                        if (change.isConsumed && way == Way.Undecided) way = Way.None
-                        val x = abs(moved.x)
-                        val y = abs(moved.y)
-                        if (way == Way.Undecided) {
-                            if (x >= 12.dp.toPx() && x > y * 1.5f) way = Way.Skip
-                            else if (moved.y >= 8.dp.toPx() && y > x) way = Way.Dismiss
-                            else if (moved.y <= -8.dp.toPx() && y > x) way = if (PlayerStage.mini.begin(fromPage = false)) Way.Restore else Way.None
-                            else continue
-                        }
-                        change.consume()
-                        val part = when (way) {
-                            Way.Restore -> -moved.y
-                            Way.Dismiss -> moved.y
-                            else -> x
-                        }
-                        if (way != Way.Restore && (part >= COMMIT.toPx()) != isPast) {
-                            isPast = !isPast
-                            haptics.tap()
-                        }
-                        when (way) {
-                            Way.Restore -> PlayerStage.mini.drag(max(0f, part))
-                            Way.Dismiss -> scope.launch { dismiss.snapTo(max(0f, moved.y)) }
-                            Way.Skip -> {
-                                val canSkip = if (moved.x < 0) page.canSkipNext else page.canSkipPrevious
-                                scope.launch { skip.snapTo(if (canSkip) moved.x else moved.x / 4) }
+                            if (change.isConsumed && way == Way.Undecided) way = Way.None
+                            val x = abs(moved.x)
+                            val y = abs(moved.y)
+                            if (way == Way.Undecided) {
+                                if (x >= 12.dp.toPx() && x > y * 1.5f) way = Way.Skip
+                                else if (moved.y >= 8.dp.toPx() && y > x) way = Way.Dismiss
+                                else if (moved.y <= -8.dp.toPx() && y > x) way = if (PlayerStage.mini.begin(fromPage = false)) Way.Restore else Way.None
+                                else continue
                             }
-                            else -> {}
+                            change.consume()
+                            val part = when (way) {
+                                Way.Restore -> -moved.y
+                                Way.Dismiss -> moved.y
+                                else -> x
+                            }
+                            if (way != Way.Restore && (part >= COMMIT.toPx()) != isPast) {
+                                isPast = !isPast
+                                haptics.tap()
+                            }
+                            when (way) {
+                                Way.Restore -> PlayerStage.mini.drag(max(0f, part))
+                                Way.Dismiss -> scope.launch { dismiss.snapTo(max(0f, moved.y)) }
+                                Way.Skip -> {
+                                    val canSkip = if (moved.x < 0) page.canSkipNext else page.canSkipPrevious
+                                    scope.launch { skip.snapTo(if (canSkip) moved.x else moved.x / 4) }
+                                }
+                                else -> {}
+                            }
                         }
+                    } catch (gone: CancellationException) {
+                        // The bar has left under the finger, such as when its video closed.
+                        undo(way)
+                        throw gone
                     }
                 }
             }
@@ -357,20 +367,23 @@ private fun BoxScope.Progress(model: PlayerModel, state: PlayerState, isFloating
                     down.consume()
                     fun timeAt(x: Float) = range.start + (x / size.width).coerceIn(0f, 1f) * (range.endInclusive - range.start)
                     var isDragging = false
-                    while (true) {
-                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                        change.consume()
-                        if (!change.pressed) {
-                            if (isDragging) seeking.endDrag(commits = true, origin) else seeking.jumpTo(timeAt(change.position.x))
-                            isDragging = false
-                            break
+                    try {
+                        while (true) {
+                            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                            change.consume()
+                            if (!change.pressed) {
+                                if (isDragging) seeking.endDrag(commits = true, origin) else seeking.jumpTo(timeAt(change.position.x))
+                                isDragging = false
+                                break
+                            }
+                            if (!isDragging && abs(change.position.x - down.position.x) < 4.dp.toPx()) continue
+                            if (!isDragging) seeking.startDrag()
+                            isDragging = true
+                            seeking.dragTo(timeAt(change.position.x))
                         }
-                        if (!isDragging && abs(change.position.x - down.position.x) < 4.dp.toPx()) continue
-                        if (!isDragging) seeking.startDrag()
-                        isDragging = true
-                        seeking.dragTo(timeAt(change.position.x))
+                    } finally {
+                        if (isDragging) seeking.endDrag(commits = false, origin)
                     }
-                    if (isDragging) seeking.endDrag(commits = false, origin)
                 }
             }
             .drawBehind {

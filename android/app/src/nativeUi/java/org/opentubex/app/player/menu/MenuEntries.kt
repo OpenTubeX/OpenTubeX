@@ -78,7 +78,7 @@ internal fun rememberMenuEntries(model: PlayerModel, state: PlayerState, isFulls
                 MenuItem("abRepeatClear", "player:clearAbRepeat", t("Video.Player.A-B Repeat.Clear Range"), staysOpen = true) { model.setAbRange(AbRange()) },
             )
         }
-        if (model.isVr(state)) add(MenuItem("recenter", "player:recenter", t("Video.Player.Controls.Recenter"), staysOpen = true) { model.vrRecenters++ })
+        if (model.isVr(state)) add(MenuItem("recenter", "player:recenter", t("Video.Player.Controls.Recenter"), staysOpen = true) { model.vrCamera.reset() })
         if (model.isVr(state)) add(MenuItem("stereoscopic", "player:stereoscopic", t("Video.Player.Controls.Toggle stereoscopic"), isOn = model.isVrStereoscopic, staysOpen = true) { model.isVrStereoscopic = !model.isVrStereoscopic })
         if (SponsorBlockDrafts.isAvailable(model)) add(
             MenuItem("sponsorBlockDrafts", "shield-halved", t("Video.Player.SponsorBlock.SubmitSegment")) { SponsorBlockDrafts.openMenu(model) },

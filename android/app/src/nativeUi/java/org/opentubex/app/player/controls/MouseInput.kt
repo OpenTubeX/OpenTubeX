@@ -32,6 +32,7 @@ internal fun Modifier.mouseInput(model: PlayerModel): Modifier = pointerInput(mo
                     val changesSpeed = event.keyboardModifiers.isCtrlPressed || event.keyboardModifiers.isMetaPressed
                     val up = delta.y < 0 || delta.x > 0
                     val step: () -> Unit = when {
+                        model.isVr(model.controller.state.value) -> continue
                         changesSpeed && Settings.get("videoPlaybackRateMouseScroll", false) -> ({ Shortcuts.stepSpeed(model, up) })
                         changesSpeed -> continue
                         Settings.get("videoSkipMouseScroll", false) && model.seeking.canSeek() -> ({ model.seeking.skip(if (up) model.seeking.skipSeconds else -model.seeking.skipSeconds) })

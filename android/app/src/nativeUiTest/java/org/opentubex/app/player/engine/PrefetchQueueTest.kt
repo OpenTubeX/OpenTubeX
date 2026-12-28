@@ -18,7 +18,7 @@ class PrefetchQueueTest {
     private fun queue(executor: Executor = now, maxBytes: Long = 1000, load: (Int, Prefetched) -> Unit = { item, into ->
         into.opened(4)
         into.append(ByteArray(4) { item.toByte() }, 4)
-    }) = PrefetchQueue<Int>(2, maxBytes, executor) { item, into ->
+    }) = PrefetchQueue<Int>(2, maxBytes, executor, sizeOf = { null }) { item, into ->
         loads += item to into
         load(item, into)
     }.apply { follow("video", (1..6).toList()) }
@@ -63,6 +63,18 @@ class PrefetchQueueTest {
         for (quality in 1..4) queue.follow("quality$quality", listOf(quality * 10, quality * 10 + 1))
         assertTrue(loads.single().second.isCanceled)
         assertNull(queue.take(2))
+    }
+
+    @Test
+    fun `ends what does not fit once its server says how long it is`() {
+        val queue = queue(executor = { pending.addLast(it) }, maxBytes = 6)
+        queue.take(1)
+        while (pending.isNotEmpty()) pending.removeFirst().run()
+        assertEquals("the lengths were not known before", listOf(2 to false, 3 to true), loads.map { (item, loaded) -> item to loaded.isCanceled })
+        assertEquals("2222", queue.take(2)!!.text())
+        while (pending.isNotEmpty()) pending.removeFirst().run()
+        assertEquals("only one of them fits", listOf(2, 3, 3), loads.map { it.first })
+        assertEquals("3333", queue.take(3)!!.text())
     }
 
     @Test

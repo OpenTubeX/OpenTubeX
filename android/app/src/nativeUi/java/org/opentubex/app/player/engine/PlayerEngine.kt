@@ -90,23 +90,26 @@ internal class PlayerEngine(private val context: Context, settings: EngineSettin
 
     val isHdrDisplay: Boolean get() = display?.isHdr == true
 
+    class Source(val media: MediaSource, val sabr: SabrManifestSource?)
+
     suspend fun createSource(
         key: String, source: PlaybackSource, format: PlaybackFormat, legacyFormat: LegacyFormat?, policy: TrackPolicy, mintPoToken: PoTokenMinter?, events: SourceEvents,
-    ): MediaSource = withContext(Dispatchers.Default) {
-        policy.sabrSource = null
+    ): Source = withContext(Dispatchers.Default) {
+        var sabrSource: SabrManifestSource? = null
         val files = MediaSources.Request(
             key, source, format, legacyFormat, policy,
             sabr = { item, manifest, data ->
                 SabrManifestSource(
                     item, manifest, SabrConfig(data.url, data.poToken, data.ustreamerConfig, data.clientInfo), http.sabr, loadErrors, { viewport },
                     SabrListener(events), mintPoToken,
-                ).also { policy.sabrSource = it }
+                ).also { sabrSource = it }
             },
             hidesAds = source.twitchLiveLogin?.let { TwitchAds(onAd = events::onTwitchAd)::hide },
         )
         val soundtrack = sources.separateFiles(files)?.let { (video, audio) -> Soundtrack.measure(context, video, audio) }
         val created = sources.create(files.with(soundtrack))
-        BackBufferSource(created, loadControl.getBackBufferDurationUs(androidx.media3.exoplayer.analytics.PlayerId.UNSET), loadControl::currentBackBufferUs)
+        val media = BackBufferSource(created, loadControl.getBackBufferDurationUs(androidx.media3.exoplayer.analytics.PlayerId.UNSET), loadControl::currentBackBufferUs)
+        Source(media, sabrSource)
     }
 
     private class SabrListener(private val events: SourceEvents) : SabrSessionListener {

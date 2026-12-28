@@ -125,6 +125,14 @@ class PlayerControlsTest {
         control.setPlayerMuted(false)
         assertFalse(isPlaying)
 
+        control.setPlayerMuted(true)
+        isPlaying = true
+        control.setPlayerMuted(false, isFirst = true) // Another video starts with sound.
+        assertTrue(isPlaying)
+        control.setPlayerMuted(true)
+        assertFalse(isPlaying)
+        control.setPlayerMuted(false)
+
         isPlaying = true
         isEnabled = false
         control.setPlayerMuted(true)

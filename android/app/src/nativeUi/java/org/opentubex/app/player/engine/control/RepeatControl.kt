@@ -35,8 +35,10 @@ internal class RepeatControl(
         removeMark = null
         if (duration == null || !range.isEnabled || !range.isComplete(duration)) return
         val start = range.start ?: return
-        // The end of the media ends playback before a mark there could be reached.
-        removeMark = atPosition(minOf(range.end ?: return, duration - END_MARGIN_SECONDS)) { repeatFrom(start) }
+        val end = range.end ?: return
+        // The end of the media ends playback before a mark there could be reached. A range that is too short for the margin needs its own end.
+        val latest = duration - END_MARGIN_SECONDS
+        removeMark = atPosition(if (latest - start < AbRange.MIN_LENGTH) end else minOf(end, latest)) { repeatFrom(start) }
     }
 
     fun setLooping(loops: Boolean) {

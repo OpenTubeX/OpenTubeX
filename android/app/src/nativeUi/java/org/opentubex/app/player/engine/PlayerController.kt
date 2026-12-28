@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.opentubex.app.PlayerPlatform
@@ -106,6 +108,8 @@ class PlayerController private constructor(private val application: Application)
     private var error: PlayerError? = null
     /** The position to show while the video that starts there loads. */
     private var pendingStart: Double? = null
+    /** Those of the source that [open] created last. */
+    private var sourceEvents: SourceEvents? = null
     private var pausedAtMs: Long? = null
 
     private val volume = VolumeControl(application, ::applyVolume)
@@ -224,6 +228,7 @@ class PlayerController private constructor(private val application: Application)
         pauseWhenMuted.forget()
         voiceOver.clear()
         volume.start(settings, request.volume)
+        pauseWhenMuted.setPlayerMuted(volume.isSilent, isFirst = true)
         player.playbackParameters = PlaybackParameters(request.speed)
         repeat.isEndless = request.source.loopsEndlessly
         repeat.reset()
@@ -241,8 +246,9 @@ class PlayerController private constructor(private val application: Application)
      */
     fun replaceSource(source: PlaybackSource, format: PlaybackFormat, audio: AudioChoice, mintPoToken: PoTokenMinter?) {
         val video = video ?: return
-        // A live stream goes on at its edge, unless the viewer went back in it.
-        val keepsPosition = source.isLive == video.source.isLive && !(source.isLive && liveEdge.isAtEdge)
+        // A live stream goes on at its edge, unless the viewer went back in it. One that has not loaded has no position yet.
+        val isAtEdge = liveEdge.isAtEdge || !hasLoaded && pendingStart == null
+        val keepsPosition = source.isLive == video.source.isLive && !(source.isLive && isAtEdge)
         val start = if (keepsPosition) position else null
         video.use(source)
         video.format = format
@@ -261,6 +267,8 @@ class PlayerController private constructor(private val application: Application)
         hasLoaded = false
         hasFirstFrame = false
         pendingStart = start
+        sourceEvents = null
+        video.policy.sabrSource.value = null
         liveEdge.reset()
         waitsForApp = false
         player.stop()
@@ -272,7 +280,9 @@ class PlayerController private constructor(private val application: Application)
         loading = scope.launch {
             waitForAd(video)
             val source = createSource(video) ?: return@launch
-            if (start == null) player.setMediaSource(source) else player.setMediaSource(source, (start * 1000).toLong())
+            // The viewer can have gone somewhere else meanwhile.
+            val target = pendingStart
+            if (target == null) player.setMediaSource(source) else player.setMediaSource(source, (target * 1000).toLong())
             applyLoudness()
             player.prepare()
             stopOpening()
@@ -291,7 +301,10 @@ class PlayerController private constructor(private val application: Application)
         }
         delay(waitMs)
         return try {
-            engine.createSource(video.key, video.source, video.format, file, video.policy, video.mintPoToken, SourceEvents(video.policy))
+            val events = SourceEvents().also { sourceEvents = it }
+            val source = engine.createSource(video.key, video.source, video.format, file, video.policy, video.mintPoToken, events)
+            video.policy.sabrSource.value = source.sabr
+            source.media
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -345,6 +358,7 @@ class PlayerController private constructor(private val application: Application)
         loading?.cancel()
         reportVolume()
         video = null
+        sourceEvents = null
         repeat.reset()
         error = null
         wait = null
@@ -458,7 +472,7 @@ class PlayerController private constructor(private val application: Application)
             emit { PlayerEvent.ViewerSeek(it, seconds) }
         }
         pausedAtMs = null
-        if (player.mediaItemCount == 0) pendingStart = seconds
+        if (player.mediaItemCount == 0) pendingStart = max(0.0, seconds)
         val end = player.duration.takeIf { it != C.TIME_UNSET }?.div(1000.0) ?: Double.MAX_VALUE
         val switch = if (state.value.isLive && !isScrubbing) video.rewind.switchFor(seconds, end, windowStartUnixMs) else null
         when {
@@ -490,7 +504,9 @@ class PlayerController private constructor(private val application: Application)
     fun goToLive() {
         val video = video ?: return
         val switch = video.rewind.switchToLive()
-        if (switch != null) switchLive(video, switch) else player.seekToDefaultPosition()
+        if (switch != null) return switchLive(video, switch)
+        pendingStart = null
+        player.seekToDefaultPosition()
     }
 
     /** Seeks that move with the finger may stop at the closest frame that is quick to show. */
@@ -588,7 +604,7 @@ class PlayerController private constructor(private val application: Application)
 
     fun pickAudio(track: AudioStream) {
         val video = video ?: return
-        val picked = PickedAudio(track.label, AudioSelectionRules.languageToSave(video.policy.streams.audio, track.language))
+        val picked = PickedAudio(track.label, AudioSelectionRules.languageToSave(video.policy.streams.audio, track.language), track.channels, track.isSpatial)
         video.policy.audio = video.policy.audio.copy(picked = picked)
         engine.selector.reselect()
         emit { PlayerEvent.AudioPicked(it, picked) }
@@ -605,11 +621,15 @@ class PlayerController private constructor(private val application: Application)
     }
 
     /**
-     * The live captions of a SABR stream while they are collected, null for
-     * every other source. Their times are those of [mediaPosition].
+     * The live captions of a SABR stream while they are collected, also after
+     * [replaceSource]. Their times are those of [mediaPosition].
      */
-    fun sabrCaptions(format: SabrFormatId): Flow<List<CaptionCue>>? =
-        video?.policy?.sabrSource?.captions(format) { (mediaPosition * 1000).toLong() }
+    fun sabrCaptions(format: SabrFormatId): Flow<List<CaptionCue>>? {
+        val policy = video?.policy ?: return null
+        return channelFlow {
+            policy.sabrSource.collectLatest { source -> source?.captions(format) { (mediaPosition * 1000).toLong() }?.collect { send(it) } }
+        }
+    }
 
     /** The size of the picture on the screen in pixels, which automatic quality does not exceed. */
     fun setViewport(width: Int, height: Int) {
@@ -645,7 +665,6 @@ class PlayerController private constructor(private val application: Application)
     fun setSpeed(speed: Float, byViewer: Boolean = true) {
         player.playbackParameters = PlaybackParameters(speed.coerceIn(0.1f, 16f))
         if (byViewer) emit { PlayerEvent.SpeedPicked(it, speed) }
-        sleep.update()
     }
 
     fun setVolume(level: Float) {
@@ -659,7 +678,7 @@ class PlayerController private constructor(private val application: Application)
     }
 
     private fun onViewerVolume() {
-        pauseWhenMuted.setPlayerMuted(volume.isMuted || volume.volume == 0f)
+        pauseWhenMuted.setPlayerMuted(volume.isSilent)
         // A slider reports every step, so wait until the viewer settles on a volume.
         volumeReport?.cancel()
         volumeReport = scope.launch {
@@ -850,16 +869,16 @@ class PlayerController private constructor(private val application: Application)
         publish()
     }
 
-    /** What happens to the streams of a video, which can also be one that loads ahead. */
-    private inner class SourceEvents(private val policy: TrackPolicy) : PlayerEngine.SourceEvents {
+    /** What happens to the streams of a source, which another one can replace before it arrives here. */
+    private inner class SourceEvents : PlayerEngine.SourceEvents {
         private fun report(event: (key: String) -> PlayerEvent) {
-            scope.launch(Dispatchers.Main) { if (video?.policy === policy) emit(event) }
+            scope.launch(Dispatchers.Main) { if (sourceEvents === this@SourceEvents) emit(event) }
         }
 
         override fun onBackoff(durationMs: Long) {
             val endsAtMs = SystemClock.elapsedRealtime() + durationMs
             scope.launch(Dispatchers.Main) {
-                if (video?.policy !== policy) return@launch
+                if (sourceEvents !== this@SourceEvents) return@launch
                 val backoff = PlayerState.Wait(PlayerState.Wait.Reason.SABR_BACKOFF, durationMs, endsAtMs)
                 wait = backoff
                 publish()
@@ -900,6 +919,9 @@ class PlayerController private constructor(private val application: Application)
             sleep.update()
             background.update()
         }
+
+        /** The media controls change it too. */
+        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) = sleep.update()
 
         override fun onIsPlayingChanged(isPlaying: Boolean) = PlayerPlatform.setPlaybackActive(isPlaying)
 

@@ -1,5 +1,6 @@
 package org.opentubex.app.player.overlays
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -13,15 +14,15 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,8 +40,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -49,7 +51,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.activity.compose.BackHandler
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -71,15 +72,13 @@ internal fun BoxScope.SkipFeedback(seconds: Double?) {
     if (seconds != null && seconds != 0.0) shown = seconds
     for (forward in listOf(false, true)) AnimatedVisibility(
         seconds != null && seconds != 0.0 && (shown > 0) == forward,
-        Modifier.align(if (forward) Alignment.CenterEnd else Alignment.CenterStart).fillMaxHeight().fillMaxWidth(0.35f), enter = fadeIn(tween(100)), exit = fadeOut(tween(200)),
+        Modifier.align(if (forward) Alignment.CenterEnd else Alignment.CenterStart).fillMaxWidth(0.4f), enter = fadeIn(Otx.motion.fastEffects()), exit = fadeOut(Otx.motion.fastEffects()),
     ) {
-        val shade = listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f))
-        Column(
-            Modifier.fillMaxSize().background(Brush.horizontalGradient(if (forward) shade else shade.reversed())), Arrangement.spacedBy(4.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
-        ) {
-            FtIcon("forward", null, Modifier.size(32.dp).graphicsLayer { scaleX = if (forward) 1f else -1f }, OnVideo)
-            Text("${formatSeconds(kotlin.math.abs(shown))}s", color = OnVideo, style = Otx.type.rowTitle.copy(fontWeight = FontWeight.SemiBold).tabular())
-        }
+        Text(
+            "${if (forward) "+" else "-"}${formatSeconds(kotlin.math.abs(shown))}s",
+            Modifier.wrapContentWidth().background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(999.dp * Otx.shapes.roundness)).padding(horizontal = 18.dp, vertical = 8.dp),
+            color = OnVideo, maxLines = 1, style = Otx.type.panelTitle.copy(fontSize = 20.sp, lineHeight = 25.sp, shadow = Shadow(Color.Black.copy(alpha = 0.6f), blurRadius = with(LocalDensity.current) { 2.dp.toPx() })).tabular(),
+        )
     }
 }
 

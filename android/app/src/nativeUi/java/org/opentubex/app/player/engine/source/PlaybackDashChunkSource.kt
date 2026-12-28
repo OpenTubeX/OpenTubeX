@@ -1,7 +1,6 @@
 package org.opentubex.app.player.engine.source
 
 import androidx.annotation.OptIn
-import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
@@ -23,7 +22,6 @@ import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.CmcdConfiguration
 import androidx.media3.exoplayer.upstream.CmcdData
 import androidx.media3.exoplayer.upstream.LoaderErrorThrower
-import kotlin.math.abs
 
 /**
  * Like Media3's own source of DASH segments, which goes on with the next number
@@ -33,19 +31,43 @@ import kotlin.math.abs
 @OptIn(UnstableApi::class)
 internal class PlaybackDashChunkSource(
     extractors: ChunkExtractor.Factory, errorThrower: LoaderErrorThrower, manifest: DashManifest, exclusions: BaseUrlExclusionList,
-    periodIndex: Int, adaptationSetIndices: IntArray, selection: ExoTrackSelection, trackType: Int, data: DataSource,
+    periodIndex: Int, adaptationSetIndices: IntArray, private var selection: ExoTrackSelection, trackType: Int, private val data: DataSource,
     private val elapsedRealtimeOffsetMs: Long, hasEventTrack: Boolean, captionFormats: List<Format>,
     eventHandler: PlayerEmsgHandler.PlayerTrackEmsgHandler?, playerId: PlayerId, private val prefetch: SegmentPrefetch?,
 ) : DefaultDashChunkSource(
     extractors, errorThrower, manifest, exclusions, periodIndex, adaptationSetIndices, selection, trackType, data,
     elapsedRealtimeOffsetMs, /* maxSegmentsPerLoad = */ 1, hasEventTrack, captionFormats, eventHandler, playerId, null,
 ) {
-    private var previous: MediaChunk? = null
+    override fun updateTrackSelection(trackSelection: ExoTrackSelection) {
+        super.updateTrackSelection(trackSelection)
+        selection = trackSelection
+    }
 
-    override fun getNextChunk(loadingInfo: LoadingInfo, loadPositionUs: Long, queue: List<MediaChunk>, out: ChunkHolder) {
-        previous = queue.lastOrNull()
-        super.getNextChunk(loadingInfo, loadPositionUs, queue, out)
-        previous = null
+    override fun getNextChunk(loadingInfo: LoadingInfo, loadPositionUs: Long, queue: List<MediaChunk>, out: ChunkHolder) =
+        super.getNextChunk(loadingInfo, loadPositionUs, if (queue.isEmpty()) queue else queue.dropLast(1) + Previous(queue.last()), out)
+
+    /**
+     * Stands for the last chunk of the queue. Media3 asks it for the next number again after it has selected
+     * the format, and decides with that whether the stream ends.
+     */
+    private inner class Previous(private val chunk: MediaChunk) : MediaChunk(
+        data, chunk.dataSpec, chunk.trackFormat, chunk.trackSelectionReason, chunk.trackSelectionData, chunk.startTimeUs, chunk.endTimeUs,
+        chunk.chunkIndex, chunk.steeredPathwayId,
+    ) {
+        override fun getNextChunkIndex(): Long = numberAfter(chunk)
+        override fun isLoadCompleted() = chunk.isLoadCompleted
+        override fun load() = Unit
+        override fun cancelLoad() = Unit
+    }
+
+    private fun numberAfter(chunk: MediaChunk): Long {
+        val next = chunk.nextChunkIndex
+        val stream = representationHolders[selection.selectedIndex]
+        if (chunk.trackFormat === selection.selectedFormat || stream.segmentIndex == null || stream.segmentCount == 0L) return next
+        val fromUs = chunk.endTimeUs + ALIGNMENT_TOLERANCE_US
+        val segment = stream.getSegmentNum(fromUs)
+        // Behind the end of the stream it is still the last one.
+        return if (stream.getSegmentEndTimeUs(segment) <= fromUs) segment + 1 else segment
     }
 
     override fun newMediaChunk(
@@ -53,13 +75,9 @@ internal class PlaybackDashChunkSource(
         trackSelectionData: Any?, firstSegmentNum: Long, maxSegmentCount: Int, seekTimeUs: Long, nowPeriodTimeUs: Long,
         cmcdDataFactory: CmcdData.Factory?,
     ): Chunk {
-        val before = previous
-        val differs = before != null && before.trackFormat !== trackFormat && before.endTimeUs != C.TIME_UNSET &&
-            abs(representationHolder.getSegmentStartTimeUs(firstSegmentNum) - before.endTimeUs) > ALIGNMENT_TOLERANCE_US
-        val segment = if (differs) representationHolder.getSegmentNum(before!!.endTimeUs + ALIGNMENT_TOLERANCE_US) else firstSegmentNum
-        prefetch?.let { follow(it, representationHolder, segment, trackType) }
+        prefetch?.let { follow(it, representationHolder, firstSegmentNum, trackType) }
         return super.newMediaChunk(
-            representationHolder, dataSource, trackType, trackFormat, trackSelectionReason, trackSelectionData, segment,
+            representationHolder, dataSource, trackType, trackFormat, trackSelectionReason, trackSelectionData, firstSegmentNum,
             maxSegmentCount, seekTimeUs, nowPeriodTimeUs, cmcdDataFactory,
         )
     }

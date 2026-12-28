@@ -70,8 +70,8 @@ fun WatchPlayer(handle: WatchHandle, modifier: Modifier = Modifier, shape: Shape
                 val visible = it.boundsInWindow()
                 val part = if (it.size.height == 0) 1f else visible.height / it.size.height
                 // Two different limits, so that the player does not jump back and forth at one of them.
-                // A swipe to the next Short moves the player away as well.
-                slot.isScrolledAway = if (handle.model.isShorts) false else if (slot.isScrolledAway) part < RETURNS_AT else part < DOCKS_BELOW
+                // A swipe to the next Short or another tab moves the player away as well.
+                slot.isScrolledAway = if (handle.model.isShorts) false else if (page.offset() != 0f) slot.isScrolledAway else if (slot.isScrolledAway) part < RETURNS_AT else part < DOCKS_BELOW
                 if (isHere) PipWindow.moveTo(visible)
             }
             .graphicsLayer { alpha = if (isMoving) 0f else 1f },

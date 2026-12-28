@@ -3,6 +3,7 @@ package org.opentubex.app.player.engine.sabr
 import android.os.SystemClock
 import android.util.Log
 import java.io.ByteArrayOutputStream
+import kotlin.math.max
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -20,7 +21,8 @@ internal class SabrCaptionFeed(
 ) {
     fun cues(positionMs: () -> Long): Flow<List<CaptionCue>> = flow {
         var cues = emptyList<CaptionCue>()
-        var first: SabrSegment? = null
+        // The earliest position whose cues are still here.
+        var startMs = 0L
         var last: SabrSegment? = null
         while (true) {
             val window = window()
@@ -32,7 +34,7 @@ internal class SabrCaptionFeed(
             val position = positionMs()
             val previous = last
             // A seek out of what is loaded starts again at the new position.
-            val continues = previous != null && first != null && position >= first.startMs - targetDurationMs && position <= previous.startMs + 2 * targetDurationMs
+            val continues = previous != null && position >= startMs && position <= previous.startMs + 2 * targetDurationMs
             if (continues && (previous.startMs > position + AHEAD_MS || previous.sequenceNumber >= window.lastSequenceNumber(SystemClock.elapsedRealtime()))) {
                 delay(POLL_MS)
                 continue
@@ -61,8 +63,9 @@ internal class SabrCaptionFeed(
                 Log.w("OpenTubeXSabr", "Skipping a caption segment that cannot be read", error)
                 emptyList()
             }
-            if (!continues) {
-                first = segment
+            if (continues) startMs = max(startMs, position - KEPT_MS)
+            else {
+                startMs = segment.startMs - targetDurationMs
                 cues = emptyList()
             }
             last = segment

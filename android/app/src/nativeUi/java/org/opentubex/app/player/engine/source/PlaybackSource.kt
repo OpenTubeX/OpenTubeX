@@ -151,8 +151,20 @@ internal object DataUri {
     fun text(uri: String): String {
         val header = uri.substringBefore(',')
         val body = uri.substring(header.length + 1)
-        if (header.endsWith(";base64")) return String(java.util.Base64.getDecoder().decode(body))
-        // A plus sign stands for itself in here, unlike in a form.
-        return URLDecoder.decode(body.replace("+", "%2B"), "UTF-8")
+        return if (header.endsWith(";base64")) String(base64(body)) else percentDecoded(body, "UTF-8")
     }
+
+    /** What a `data:` URI holds, which can also be something else than text, such as the key of a playlist. */
+    fun bytes(uri: String): ByteArray {
+        val header = uri.substringBefore(',')
+        val body = uri.substring(header.length + 1)
+        if (header.endsWith(";base64")) return base64(body)
+        // Text can also have characters without any encoding, and Latin-1 has one for each byte.
+        return if (body.any { it.code > 0x7F }) text(uri).toByteArray() else percentDecoded(body, "ISO-8859-1").toByteArray(Charsets.ISO_8859_1)
+    }
+
+    private fun base64(body: String): ByteArray = java.util.Base64.getDecoder().decode(body)
+
+    /** A plus sign stands for itself in here, unlike in a form. */
+    private fun percentDecoded(body: String, charset: String): String = URLDecoder.decode(body.replace("+", "%2B"), charset)
 }

@@ -53,7 +53,7 @@ internal class MediaDataSource private constructor(
     override fun open(dataSpec: DataSpec): Long {
         val url = dataSpec.uri.toString()
         // Media3's own source for these takes every comma for the one that ends the header.
-        if (DataUri.isDataUri(url)) return open(ByteArrayDataSource(DataUri.text(url).toByteArray()), dataSpec)
+        if (DataUri.isDataUri(url)) return open(ByteArrayDataSource(DataUri.bytes(url)), dataSpec)
         if (!url.startsWith("http", ignoreCase = true)) return open(general, dataSpec)
         if (GoogleVideoHosts.supportsRangeParameter(url)) return open(googleVideo, dataSpec)
         // Read again for each request, as cookies can change.

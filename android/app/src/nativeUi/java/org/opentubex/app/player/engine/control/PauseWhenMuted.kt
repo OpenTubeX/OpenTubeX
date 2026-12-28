@@ -15,7 +15,10 @@ internal class PauseWhenMuted(
     /** Whether the player is paused because of this. */
     private var didPause = false
 
-    fun setPlayerMuted(muted: Boolean) = apply { isPlayerMuted = muted }
+    /** What a video starts with is only recorded. */
+    fun setPlayerMuted(muted: Boolean, isFirst: Boolean = false) {
+        if (isFirst) isPlayerMuted = muted else apply { isPlayerMuted = muted }
+    }
 
     /** The first reading of the device's volume only records it. */
     fun setDeviceMuted(muted: Boolean, isFirst: Boolean = false) {

@@ -24,7 +24,7 @@ class VideoPolicy(initial: State = State()) {
         val fallbackCodec: String = "auto",
         /** Whether the display shows high dynamic range. */
         val prefersHdr: Boolean = false,
-        /** The highest resolution on metered or roaming networks. A picked quality ignores it. */
+        /** The highest resolution on metered or roaming networks, null once the viewer picked a quality there. */
         val networkLimit: Int? = null,
         /** The size of the player in pixels, which automatic quality does not exceed. */
         val viewportWidth: Int = 0,
@@ -63,17 +63,19 @@ class VideoPolicy(initial: State = State()) {
             val inRange = known.filter { (it.hdr != HdrType.SDR) == state.prefersHdr }.ifEmpty { known }
             // Streams beyond the limits of the device only play when the viewer picks them.
             val keepsUp = inRange.filter { it.smooth }.ifEmpty { inRange }
-            val auto = VideoSelectionRules.autoStreams(
-                keepsUp,
+            fun autoOf(candidates: List<VideoStream>) = VideoSelectionRules.autoStreams(
+                candidates,
                 VideoSelectionRules.codecPrefixes(state.preferredCodec),
                 VideoSelectionRules.fallbackCodecPrefixes(state.preferredCodec, state.fallbackCodec),
-            ).ifEmpty { keepsUp }
+            )
+            // Formats that failed only play again when nothing else is left, also not in another range.
+            val auto = autoOf(keepsUp).ifEmpty { autoOf(known.filter { it.smooth }) }.ifEmpty { autoOf(known) }.ifEmpty { keepsUp }
 
             fun fixed(quality: Int) = Decision((VideoSelectionRules.streamForQuality(auto, quality) ?: auto.first()).index, emptyList())
             fun limited(quality: Int) = minOf(quality, state.networkLimit ?: Int.MAX_VALUE)
             return when (val choice = state.choice) {
-                is QualityChoice.Exact ->
-                    known.firstOrNull { it.id == choice.formatId && !it.isDisabled }?.let { Decision(it.index, emptyList()) } ?: fixed(choice.quality)
+                is QualityChoice.Exact -> known.firstOrNull { it.id == choice.formatId && !it.isDisabled && limited(choice.quality) == choice.quality }
+                    ?.let { Decision(it.index, emptyList()) } ?: fixed(limited(choice.quality))
                 is QualityChoice.Fixed -> fixed(limited(choice.quality))
                 QualityChoice.Lowest -> fixed(0)
                 QualityChoice.Auto -> {

@@ -436,7 +436,7 @@ internal class SabrSession(
             }
 
             override fun onPart(type: Int, payload: ByteArray) {
-                if (outcome.isFinished || payload.isEmpty()) return
+                if (outcome.isFinished) return
                 try {
                     handle(type, payload)
                 } catch (invalid: ProtoException) {

@@ -22,6 +22,7 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.unit.dp
@@ -72,7 +73,7 @@ class PlayerGestures internal constructor(
         private set
     /** Where a zoomed picture is, from -1 to 1 in both directions. */
     var offset: Offset by model::zoomOffset
-    /** Whether a mouse moves the zoomed picture right now. */
+    /** Whether a mouse moves the zoomed picture or a panorama right now. */
     var isPanning: Boolean by mutableStateOf(false)
         private set
     /** From 0 to 1, how close the picture is to filling the display. */
@@ -96,6 +97,11 @@ class PlayerGestures internal constructor(
             val down = awaitFirstDown(requireUnconsumed = false)
             if (controls.isLocked || down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
             if (down.type == PointerType.Mouse && currentEvent.keyboardModifiers.isShiftPressed && !down.isConsumed && canPan) return@awaitEachGesture pan(down)
+            if (model.isVr(state) && !model.isShorts) {
+                // The controls keep the touches on them, which move nothing else.
+                if (!down.isConsumed) look(down)
+                return@awaitEachGesture
+            }
             follow(down, isOnSurface = !down.isConsumed)
         }
     }
@@ -231,7 +237,7 @@ class PlayerGestures internal constructor(
                         val range = model.seeking.range(state)
                         val seconds = round(distance.x / box.width * min(MAX_SWIPE_SECONDS, range.endInclusive - range.start))
                         model.seeking.preview(seekOrigin + seconds, bySwipe = true)
-                        controls.showSeekBar()
+                        controls.showSeekBar(alone = state.isPlaybackIntended)
                     }
                     else -> {}
                 }
@@ -318,6 +324,59 @@ class PlayerGestures internal constructor(
         }
     }
 
+    // A panorama
+
+    /** One finger or a mouse looks around, and two fingers zoom, at once, so that the page around the video never scrolls. */
+    private suspend fun AwaitPointerEventScope.look(down: PointerInputChange) {
+        val camera = model.vrCamera
+        val showedControls = controls.isShown
+        // The finger that stops a view on its way does not tap.
+        var isTap = !camera.stop()
+        val starts = hashMapOf(down.id to down.position)
+        val velocity = VelocityTracker()
+        velocity.addPosition(down.uptimeMillis, down.position)
+        down.consume()
+        isPanning = true
+        try {
+            while (true) {
+                val event = awaitEventOf(down.id) ?: return
+                for (change in event.changes) {
+                    if ((change.position - starts.getOrPut(change.id) { change.position }).getDistance() > SLOP.toPx()) isTap = false
+                }
+                val moved = event.changes.filter { it.pressed && it.previousPressed }
+                when (moved.size) {
+                    1 -> {
+                        camera.drag(moved[0].positionChange() / density)
+                        velocity.addPosition(moved[0].uptimeMillis, moved[0].position)
+                    }
+                    2 -> {
+                        camera.pinch(((moved[0].position - moved[1].position).getDistance() - (moved[0].previousPosition - moved[1].previousPosition).getDistance()) / density)
+                        velocity.resetTracking()
+                    }
+                }
+                event.changes.forEach { it.consume() }
+                if (event.changes.any { it.pressed }) continue
+                val last = event.changes.first()
+                velocity.addPosition(last.uptimeMillis, last.position)
+                val x = starts.values.sumOf { it.x.toDouble() }.toFloat() / starts.size
+                val isQuick = last.uptimeMillis - down.uptimeMillis <= MAX_TAP_MS
+                when {
+                    !isTap -> {
+                        cancelTap()
+                        val speed = velocity.calculateVelocity()
+                        camera.glide(scope, Offset(speed.x, speed.y) / density)
+                    }
+                    !isQuick -> cancelTap()
+                    starts.size == 1 -> onTap(!showedControls, side(x, size.width.toFloat()), last.uptimeMillis)
+                    starts.size == 2 -> onPairTap(side(x, size.width.toFloat()), down.uptimeMillis, last.uptimeMillis, !showedControls)
+                }
+                return
+            }
+        } finally {
+            isPanning = false
+        }
+    }
+
     // One finger
 
     private fun startHold(): Job? {
@@ -369,7 +428,7 @@ class PlayerGestures internal constructor(
         lastTap = Tap(side, timeMs)
         if (isDouble) {
             if (model.seeking.tap(forward = side > 0)) haptics.tap()
-            controls.showSeekBar()
+            controls.showSeekBar(alone = state.isPlaybackIntended)
             tapCommit?.cancel()
             tapCommit = scope.launch {
                 delay(TAP_COMMIT_MS)
@@ -416,22 +475,27 @@ class PlayerGestures internal constructor(
         var isTap = true
         var pinch: PinchStart? = null
         var event = first
-        while (true) {
-            for (change in event.changes) {
-                if (change.pressed) {
-                    val from = starts.getOrPut(change.id) { change.position }
-                    if ((change.position - from).getDistance() > SLOP.toPx()) isTap = false
+        try {
+            while (true) {
+                for (change in event.changes) {
+                    if (change.pressed) {
+                        val from = starts.getOrPut(change.id) { change.position }
+                        if ((change.position - from).getDistance() > SLOP.toPx()) isTap = false
+                    }
+                    change.consume()
                 }
-                change.consume()
+                if (starts.size > 2) isTap = false
+                val fingers = event.changes.filter { it.pressed }
+                if (fingers.isEmpty()) break
+                if (fingers.size == 2 && !isTap && canZoom && !controls.isMenuOpen) {
+                    val start = pinch ?: PinchStart(fingers, box).also { pinch = it }
+                    start.move(fingers)
+                }
+                event = awaitPointerEvent(PointerEventPass.Main)
             }
-            if (starts.size > 2) isTap = false
-            val fingers = event.changes.filter { it.pressed }
-            if (fingers.isEmpty()) break
-            if (fingers.size == 2 && !isTap && canZoom && !controls.isMenuOpen) {
-                val start = pinch ?: PinchStart(fingers, box).also { pinch = it }
-                start.move(fingers)
-            }
-            event = awaitPointerEvent(PointerEventPass.Main)
+        } catch (gone: CancellationException) {
+            pinch?.cancel()
+            throw gone
         }
         pinch?.end()
         val now = event.changes.maxOf { it.uptimeMillis }
@@ -490,6 +554,14 @@ class PlayerGestures internal constructor(
             pinchedZoom = null
             fillProximity = 0f
             model.popup.show(formatZoom(target), "magnifying-glass")
+        }
+
+        /** The player has left under the fingers, so its zoom stays as it was. */
+        fun cancel() {
+            offset = startOffset
+            pinchedZoom = null
+            fillProximity = 0f
+            model.popup.hide()
         }
     }
 

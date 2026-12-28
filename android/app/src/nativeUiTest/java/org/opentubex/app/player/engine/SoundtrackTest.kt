@@ -16,5 +16,7 @@ class SoundtrackTest {
     fun filesOfAboutTheSameLengthPlayOnce() {
         assertNull(Soundtrack(videoUs = 10_000_000, audioUs = 10_400_000).parts())
         assertNull(Soundtrack(videoUs = 10_000_000, audioUs = 9_000_000).parts())
+        assertNull("Too many parts", Soundtrack(videoUs = 1_000, audioUs = 3_600_000_000).parts())
+        assertNull("Too many parts", Soundtrack(videoUs = 1_000_000, audioUs = 3_600_000_000).parts())
     }
 }

@@ -70,6 +70,7 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
         playback = next
         if (!next.enabled) {
             notices.clear()
+            announcedMutes.clear()
             editing = null
         }
         notices.removeAll { it.kind == SegmentNotice.Kind.Prompt && !next.prompts }
@@ -108,7 +109,7 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
         notices.removeAll { notice -> notice.hidesAtMs?.let { it <= now } == true && notice.uuid != editing }
         followPreview(position)
         if (!isActive || !controller().state.value.isSeekable) {
-            if (preview == null) controller().setSegmentMuted(false)
+            if (!isPreviewMuted(position)) controller().setSegmentMuted(false)
             highlight = null
             return
         }
@@ -194,13 +195,14 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
             announcedMutes -= uuid
             removeNotice(uuid)
         }
-        if (preview == null) controller().setSegmentMuted(active.any { it.uuid !in unmutedByViewer })
+        if (!isPreviewMuted(position)) controller().setSegmentMuted(active.any { it.uuid !in unmutedByViewer })
         if (!playback.notices) return
         for (segment in active) if (announcedMutes.add(segment.uuid)) {
             notices += SegmentNotice(segment.uuid, SegmentNotice.Kind.Muted).apply {
                 label = segment.label
                 colors = listOf(segment.color)
                 isMute = true
+                isUndone = segment.uuid in unmutedByViewer
             }
         }
     }
@@ -363,16 +365,17 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
         preview = Preview(start, end, mute)
     }
 
+    /** Before the draft, the published segments decide about the sound. Inside of it, [followPreview] only keeps a preview that mutes. */
+    private fun isPreviewMuted(position: Double) = preview?.let { position >= it.start } == true
+
     private fun followPreview(position: Double) {
         val current = preview ?: return
         if (position < current.start) {
             if (position < current.start - PREVIEW_RANGE_SECONDS) preview = null
             return
         }
-        if (position >= current.end) {
-            preview = null
-            controller().setSegmentMuted(false)
-        } else if (current.mute) controller().setSegmentMuted(true)
+        if (position >= current.end) preview = null
+        else if (current.mute) controller().setSegmentMuted(true)
         else {
             preview = null
             controller().seekTo(current.end, byViewer = false)

@@ -17,10 +17,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import kotlin.math.abs
+import org.opentubex.app.AndroidUiPlugin
 import org.opentubex.app.MainActivity
 import org.opentubex.app.core.Settings
 import org.opentubex.app.core.rememberSetting
@@ -158,17 +159,14 @@ internal fun FullscreenEffects(activity: Activity, state: Fullscreen, isWide: Bo
 @Composable
 private fun DeviceRotation(context: Context, onTurned: (landscape: Boolean) -> Unit) {
     val callback by rememberUpdatedState(onTurned)
-    DisposableEffect(context) {
+    val view = LocalView.current
+    DisposableEffect(context, view) {
         var last: Boolean? = null
         val listener = object : OrientationEventListener(context) {
             override fun onOrientationChanged(degrees: Int) {
-                if (degrees == ORIENTATION_UNKNOWN) return
-                // Between the axes, it could be either.
-                val landscape = when {
-                    abs(degrees - 90) <= AXIS_TOLERANCE || abs(degrees - 270) <= AXIS_TOLERANCE -> true
-                    degrees <= AXIS_TOLERANCE || degrees >= 360 - AXIS_TOLERANCE -> false
-                    else -> return
-                }
+                // The size of a mode does not turn with the display. Some tablets are wide in their natural orientation.
+                val mode = view.display?.mode ?: return
+                val landscape = AndroidUiPlugin.landscapeForDeviceOrientation(degrees, mode.physicalWidth > mode.physicalHeight) ?: return
                 if (landscape == last) return
                 val isFirst = last == null
                 last = landscape
@@ -179,8 +177,6 @@ private fun DeviceRotation(context: Context, onTurned: (landscape: Boolean) -> U
         onDispose { listener.disable() }
     }
 }
-
-private const val AXIS_TOLERANCE = 20
 
 private fun rotatesFreely(context: Context) = SystemSettings.getInt(context.contentResolver, SystemSettings.ACCELEROMETER_ROTATION, 0) == 1
 

@@ -114,7 +114,8 @@ internal class UmpReader(private val listener: Listener) {
 
         /** Reads a UMP number, whose first byte tells its length, unlike those of protocol buffers. */
         fun varint(data: ByteArray, offset: Int): Long {
-            val length = varintLength(data[offset])
+            val length = if (offset < data.size) varintLength(data[offset]) else 1
+            if (offset + length > data.size) throw ProtoException("The part ended inside a number")
             var value = if (length == 5) 0L else (data[offset].toLong() and (0xffL shr length))
             var shift = if (length == 5) 0 else 8 - length
             for (index in 1 until length) {

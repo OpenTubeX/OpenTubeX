@@ -8,7 +8,6 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -216,7 +215,7 @@ internal fun PlayerView(
         modifier.clipToBounds().takesNavigationKeys(forPage = false).then(if (isTv) Modifier else Modifier.takesKeyFocus(controls.tv, isFullscreen)).onSizeChanged {
             size = it
             model.controller.setViewport(it.width, it.height)
-        }.mouseInput(model).then(if (model.isVr(state)) Modifier else gestures.modifier)
+        }.mouseInput(model).then(gestures.modifier)
             .semantics {
                 contentDescription = t("Settings.Player Settings.Sections.Player Controls")
                 onClick(t("Settings.Distraction Free Settings.Show Player Controls")) { controls.toggle(); true }
@@ -227,10 +226,12 @@ internal fun PlayerView(
         val hasGlass = isGlass && !model.isVr(state)
         val hasFrame = state.hasFirstFrame && !showsArtwork
         // The video is behind the window, so glass has to wait until there is a copy of it.
-        val hasCopies = rememberHasCopies(hasGlass && OtxBlurs.isSupported && hasFrame && hasPicture && !isHidden && look.kind == VideoSurface.Kind.Surface && (controls.isShown || model.isShorts))
+        val hasCopies = rememberHasCopies(hasGlass && OtxBlurs.isSupported && hasFrame && hasPicture && !isHidden && look.kind == VideoSurface.Kind.Surface && (controls.isShown || controls.showsOnlySeekBar || model.isShorts))
         val showsFrame = startsWith(hasCopies, hasFrame)
-        val areControlsShown = startsWith(hasCopies, controls.isShown && !controls.isLocked && !(controls.isIdle && !state.isPlaybackIntended && !hasEnded && !Settings.get("showPlayerControlsWhenPaused", true)))
-        val showsBar = (areControlsShown || controls.showsOnlySeekBar && !controls.isLocked) && !(controls.isMenuOpen && menuCoversBar(isTv))
+        // The controls of a paused video only make room for the seek bar and the time while a finger seeks.
+        val isTouchSeeking = model.seeking.tapped != null || model.seeking.showsSwipeTarget
+        val areControlsShown = startsWith(hasCopies, controls.isShown && !isTouchSeeking && !controls.isLocked && !(controls.isIdle && !state.isPlaybackIntended && !hasEnded && !Settings.get("showPlayerControlsWhenPaused", true)))
+        val showsBar = (areControlsShown || (controls.showsOnlySeekBar || isTouchSeeking) && !controls.isLocked) && !(controls.isMenuOpen && menuCoversBar(isTv))
         // The title and the actions of a paused video can go before the controls do.
         val showsTitle = areControlsShown && !(controls.isIdle && !state.isPlaybackIntended && !Settings.get("showVideoTitleWhenPaused", true))
         // What the glass of the controls blurs. The interface cannot see into a panorama.
@@ -240,7 +241,7 @@ internal fun PlayerView(
             val pointer = when {
                 gestures.isPanning -> android.view.PointerIcon.TYPE_GRABBING
                 !controls.isShown && !model.isShorts -> android.view.PointerIcon.TYPE_NULL
-                gestures.canPan -> android.view.PointerIcon.TYPE_GRAB
+                gestures.canPan || model.isVr(state) -> android.view.PointerIcon.TYPE_GRAB
                 else -> null
             }
             Box(Modifier.fillMaxSize().then(if (pointer == null) Modifier else Modifier.pointerHoverIcon(PointerIcon(pointer))).recordsBackdrop(backdrop)) {
@@ -258,10 +259,11 @@ internal fun PlayerView(
                 ) {
                     if (model.isVr(state)) VrPicture(model, state.source?.vrProjection, hasPicture, Modifier.fillMaxSize())
                     else if (!showsArtwork) VideoPicture(
-                        look, hasPicture && !isHidden && state.hasFirstFrame, Modifier.fillMaxSize(), isCovered = !showsFrame, background = if (isFullscreen && ambient != null) Color.Transparent else Color.Black,
+                        // Until the first frame, a surface has nothing to show. A texture only exists in its view, which that frame needs.
+                        look, hasPicture && !isHidden && (state.hasFirstFrame || look.kind == VideoSurface.Kind.Texture), Modifier.fillMaxSize(), isCovered = !showsFrame, background = if (isFullscreen && ambient != null) Color.Transparent else Color.Black,
                         onPlaced = { picture = it; gestures.picture = it },
                     )
-                    // Until the first frame, the surface has nothing to show, but it has to exist for that frame to come.
+                    // The surface has to exist as well for its first frame to come.
                     if (!showsArtwork && !model.isVr(state) && !state.hasFirstFrame) SideEffect { VideoSurface.show(look.kind) }
                     if (!showsFrame && !showsArtwork || isHidden) Poster(model, Modifier.fillMaxSize(), if (model.isShorts && !isFullscreen) ContentScale.Crop else ContentScale.Fit)
                     if (showsArtwork) MusicSurface(model, state.isPlaying)
@@ -269,8 +271,11 @@ internal fun PlayerView(
                 FillGlow(gestures.fillProximity)
                 if (model.isShorts) ShortsShade(!controls.isMenuOpen && !preview.isShown, minOf(height * look.aspectRatio, width).takeIf { isFullscreen }, isGlass)
                 val streamCues = rememberStreamCues(model)
-                if (!hasEnded) CaptionView(
-                    model.captions, picture.takeUnless { it.isEmpty } ?: with(density) { Rect(0f, 0f, width.toPx(), height.toPx()) },
+                val whole = with(density) { Rect(0f, 0f, width.toPx(), height.toPx()) }
+                // Each eye reads them in its own half.
+                val places = if (model.isVr(state) && model.isVrStereoscopic) listOf(whole.copy(right = whole.center.x), whole.copy(left = whole.center.x)) else listOf(picture.takeUnless { it.isEmpty } ?: whole)
+                if (!hasEnded) for (place in places) CaptionView(
+                    model.captions, place,
                     position = { model.captionPosition }, state.isPlaying, stream = streamCues, lift = if (showsBar && !model.isShorts) 96.dp else 0.dp,
                 )
                 if (!hasEnded && !showsArtwork) Annotations(model, picture, onOpen = { route, title -> TabStore.open(route, PagePreview(title), tabId = model.handle.tabId) })
@@ -294,7 +299,7 @@ internal fun PlayerView(
                 // They stay on a Short, like its other buttons.
                 extras(!controls.isMenuOpen && !preview.isShown)
             } else {
-                val isBarOnly = controls.showsOnlySeekBar && !areControlsShown
+                val isBarOnly = (controls.showsOnlySeekBar || isTouchSeeking) && !areControlsShown
                 val showsActions = areControlsShown && !(controls.isIdle && !state.isPlaybackIntended && !Settings.get("showFullscreenActionsWhenPaused", true))
                 Controls(model, state, actions, preview, storyboard, sheets, isFullscreen, isTv, areControlsShown, isBarOnly, showsTitle, hasEnded, width, height, insets.above(bottomRow))
                 extras(showsActions && !controls.isMenuOpen && !preview.isShown && !model.seeking.showsSwipeTarget)
@@ -396,6 +401,7 @@ private fun BoxScope.Controls(
     val controls = model.controls
     val isGlass by rememberSetting("useFrostedGlassPlayerUi", !isTv)
     val showsSkips by rememberSetting("displayCenterSkipButtons", true)
+    val showsSwipedFrame by rememberSetting("showMobileSeekPreview", true)
     val showsStrip = preview.isShown && storyboard != null && Settings.get("showSeekBarFilmstrip", true)
     val enter = fadeIn(tween(FADE_IN_MS, easing = FADE))
     val exit = fadeOut(tween(if (controls.isMenuOpen) 100 else FADE_OUT_MS, easing = FADE))
@@ -417,12 +423,11 @@ private fun BoxScope.Controls(
 
     FadingControls((isShown || isBarOnly || preview.isShown) && !(controls.isMenuOpen && menuCoversBar(isTv)), Modifier.align(Alignment.BottomCenter), enter, exit) {
         Column(Modifier.padding(insets).padding(bottom = 3.dp).padding(horizontal = width * 0.01f)) {
-            SeekPreviewView(model, state, preview, storyboard, sheets, width * 0.98f, height, Modifier.padding(bottom = 4.dp).graphicsLayer { alpha = if (model.seeking.target != null && (preview.isShown || controls.showsOnlySeekBar)) 1f else 0f })
+            // Of the seeks away from the bar, only a swipe shows where it leads. The others show how far they go.
+            SeekPreviewView(model, state, preview, storyboard, sheets, width * 0.98f, height, Modifier.padding(bottom = 4.dp).graphicsLayer { alpha = if (model.seeking.target != null && (preview.isShown || model.seeking.showsSwipeTarget && showsSwipedFrame)) 1f else 0f })
             if (state.isSeekable || state.phase == Phase.LOADING) SeekBar(model, state, preview, storyboard, Modifier.offset { IntOffset(0, 14.5.dp.roundToPx()) })
-            val rowAlpha by animateFloatAsState(if (isBarOnly) 0f else 1f, tween(150), label = "row")
-            Box(Modifier.graphicsLayer { alpha = rowAlpha }.then(if (model.seeking.canSeek(state)) Modifier else Modifier.focusRequester(controls.tv.seekBar).focusGroup())) {
-                if (rowAlpha > 0f) ControlBar(model, state, isFullscreen, isLandscape = !PlayerStage.isPortrait, isTv)
-                else Box(Modifier.height(BAR_HEIGHT))
+            Box(if (model.seeking.canSeek(state)) Modifier else Modifier.focusRequester(controls.tv.seekBar).focusGroup()) {
+                ControlBar(model, state, isFullscreen, isLandscape = !PlayerStage.isPortrait, isTv, showsOnlyTime = isBarOnly)
             }
         }
     }

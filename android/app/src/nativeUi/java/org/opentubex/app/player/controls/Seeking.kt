@@ -53,6 +53,9 @@ class Seeking internal constructor(private val model: PlayerModel) {
         private set
     private var tapOrigin = 0.0
     private var resumesAfterDrag = false
+    private var draggedVideo: String? = null
+    /** Another video can have loaded under the finger, which the drag must not move. */
+    private val isOnDraggedVideo get() = model.isCurrent && controller.state.value.videoId == draggedVideo
 
     /** The speed before a finger held the video to speed it up. */
     private var heldSpeed: Float? = null
@@ -64,6 +67,7 @@ class Seeking internal constructor(private val model: PlayerModel) {
         isSwiping = false
         tapped = null
         heldSpeed = null
+        pausesAfterHold = false
         position = controller.position
         barPosition = position
         shownSecond = floor(position)
@@ -96,6 +100,7 @@ class Seeking internal constructor(private val model: PlayerModel) {
 
     fun startDrag() {
         isDraggingBar = true
+        draggedVideo = controller.state.value.videoId
         resumesAfterDrag = controller.state.value.isPlaybackIntended && controller.state.value.phase != PlayerState.Phase.ENDED
         // The picture follows the finger instead of playing on.
         controller.pause()
@@ -105,6 +110,7 @@ class Seeking internal constructor(private val model: PlayerModel) {
     }
 
     fun dragTo(seconds: Double) {
+        if (!isOnDraggedVideo) return
         target = seconds.coerceIn(range(controller.state.value))
         update()
     }
@@ -117,10 +123,10 @@ class Seeking internal constructor(private val model: PlayerModel) {
     fun endDrag(commits: Boolean, origin: Double) {
         controller.setScrubbing(false)
         // The drag itself stays within a live stream. Only its end may go to the recording of the broadcast.
-        controller.seekTo(if (commits) target ?: origin else origin, isScrubbing = !controller.state.value.isLive)
+        if (isOnDraggedVideo) controller.seekTo(if (commits) target ?: origin else origin, isScrubbing = !controller.state.value.isLive)
         target = null
         isDraggingBar = false
-        if (resumesAfterDrag) controller.play()
+        if (isOnDraggedVideo && resumesAfterDrag) controller.play()
         update()
     }
 

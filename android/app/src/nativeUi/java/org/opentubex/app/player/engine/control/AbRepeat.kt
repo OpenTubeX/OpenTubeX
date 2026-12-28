@@ -22,7 +22,7 @@ data class AbRange(val start: Double? = null, val end: Double? = null, val isEna
 
     /** Moves the start to [value], but not behind the end or out of what can be played. */
     fun withStart(value: Double, seekable: ClosedFloatingPointRange<Double>): AbRange {
-        val latest = end?.let { it - MIN_LENGTH } ?: seekable.endInclusive
+        val latest = min(end?.let { it - MIN_LENGTH } ?: seekable.endInclusive, seekable.endInclusive)
         return copy(start = min(max(value, seekable.start), max(seekable.start, latest)))
     }
 

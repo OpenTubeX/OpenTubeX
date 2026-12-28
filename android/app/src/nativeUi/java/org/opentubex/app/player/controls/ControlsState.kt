@@ -28,6 +28,9 @@ class ControlsState {
     /** A finger is on the seek bar, or a control has the focus of a remote. */
     var isHeld: Boolean by mutableStateOf(false)
 
+    /** The time display counts down, after a tap on it. */
+    var showsRemainingTime: Boolean by mutableStateOf(false)
+
     /** The offer of a next video that the viewer closed. */
     var dismissedNext: String? by mutableStateOf(null)
 
@@ -52,7 +55,9 @@ class ControlsState {
         touch()
     }
 
-    fun showSeekBar() {
+    /** @param alone hides the other controls, for a seek of a finger on the video */
+    fun showSeekBar(alone: Boolean = false) {
+        if (alone) isShown = false
         if (!isShown) showsOnlySeekBar = true
         touch()
     }

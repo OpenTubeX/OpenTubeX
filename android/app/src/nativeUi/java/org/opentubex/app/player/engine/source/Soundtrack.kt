@@ -25,8 +25,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal data class Soundtrack(val videoUs: Long, val audioUs: Long) {
     /** The parts of the sound that each repetition of the video plays under, or null when it does not repeat. */
     fun parts(): List<LongRange>? {
-        if (videoUs <= 0 || audioUs <= videoUs + TOLERANCE_US) return null
-        val parts = (0 until audioUs step videoUs).map { start -> start..minOf(start + videoUs, audioUs) }.filter { it.last - it.first >= SHORTEST_PART_US }
+        if (videoUs < SHORTEST_PART_US || audioUs <= videoUs + TOLERANCE_US) return null
+        val parts = (0 until audioUs step videoUs).asSequence().map { start -> start..minOf(start + videoUs, audioUs) }.filter { it.last - it.first >= SHORTEST_PART_US }
+            .take(MAX_PARTS + 1).toList()
         return parts.takeIf { it.size in 2..MAX_PARTS }
     }
 

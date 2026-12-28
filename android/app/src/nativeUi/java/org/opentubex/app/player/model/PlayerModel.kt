@@ -37,6 +37,7 @@ import org.opentubex.app.player.controls.ValuePopup
 import org.opentubex.app.player.engine.MediaInfo
 import org.opentubex.app.player.engine.PlayerController
 import org.opentubex.app.player.engine.PlayerState
+import org.opentubex.app.player.engine.SavedPlayback
 import org.opentubex.app.player.engine.audio.VoiceOver
 import org.opentubex.app.player.engine.control.AbRange
 import org.opentubex.app.player.engine.source.PlaybackFormat
@@ -47,6 +48,7 @@ import org.opentubex.app.player.sponsorblock.SegmentSubmission
 import org.opentubex.app.player.sponsorblock.SponsorBlockPlayer
 import org.opentubex.app.player.stage.PlayerStage
 import org.opentubex.app.player.stage.ShortsFeed
+import org.opentubex.app.player.stage.VrCamera
 import org.opentubex.app.shell.Toast
 import org.opentubex.app.shell.overlays.ShellOverlays
 
@@ -93,7 +95,7 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
     var channelSpeed: Double? by mutableStateOf(null)
         private set
 
-    val captions = CaptionController(scope, ::controller) { isOn, byViewer ->
+    val captions = CaptionController(scope, { controller.takeIf { isCurrent } }) { isOn, byViewer ->
         WatchSessions.report(handle, "subtitles", buildJsonObject {
             put("enabled", isOn)
             put("userSet", byViewer)
@@ -124,8 +126,7 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
     /** Where a zoomed picture is, from -1 to 1 in both directions. */
     internal var zoomOffset: Offset by mutableStateOf(Offset.Zero)
 
-    /** Counts the taps on Recenter, for panoramas. */
-    var vrRecenters: Int by mutableIntStateOf(0)
+    val vrCamera = VrCamera()
     /** Shows a panorama once for each eye. */
     var isVrStereoscopic: Boolean by mutableStateOf(false)
 
@@ -151,10 +152,12 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
         if (following?.isActive == true) return
         following = scope.launch {
             launch { follow<PlayerPage>("${handle.area}.player") { page = it; compareVideos(); loopShort(); publish() } }
-            launch { follow<MediaExtras>("${handle.area}.media") { media = it; captions.setMedia(it) } }
+            launch { follow<MediaExtras>("${handle.area}.media") { media = it; if (isCurrent) captions.setMedia(it) } }
             launch { follow<VideoDetails>("${handle.area}.video") { video = it; publish() } }
             launch { follow<PageOffers>("${handle.area}.state") { offers = it } }
             launch { follow<Float>("${handle.area}.volumeBoost") { volumeBoost = it; if (isCurrent) controller.setVolumeBoost(it) } }
+            // The loop button and the media controls turn it off too.
+            launch { controller.state.map { it.abRange.isEnabled }.distinctUntilChanged().collect { if (!it) forgetLoopedChapter() } }
             launch { controller.state.map { it.isPlaying }.distinctUntilChanged().collect { if (it) useNormalSpeedForMusic() } }
             if (handle.area == "watch") {
                 launch { follow<SegmentPlayback>("sponsorblock.playback") { segments = it; applySegments() } }
@@ -211,6 +214,7 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
         secondsRepeated = 0.0
         endsHere = false
         zoomOffset = Offset.Zero
+        vrCamera.reset()
         speedIsPicked = keepsSpeed
         hasForcedSpeed = false
         hasExplainedSpeed = false
@@ -227,8 +231,11 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
     }
 
     /** This page has the player again, with what the core still says about its video. */
-    internal fun resume() {
+    internal fun resume(saved: SavedPlayback) {
         captions.setMedia(media)
+        if (!saved.abRange.isEnabled) return
+        loopedChapter = chapters.indexOfFirst { it.startSeconds == saved.abRange.start }.takeIf { it >= 0 }
+        reportLoopedChapter()
     }
 
     /** The Short that [loopShort] has set up. The viewer may turn its loop off after that. */
@@ -360,12 +367,16 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
     fun toggleChapterLoop(index: Int) {
         val chapter = chapters.getOrNull(index) ?: return
         val starts = loopedChapter != index
-        loopedChapter = index.takeIf { starts }
         if (starts) {
-            val end = chapter.endSeconds ?: chapters.getOrNull(index + 1)?.startSeconds ?: controller.state.value.durationSeconds ?: return
+            val duration = controller.state.value.takeIf { !it.isLive }?.durationSeconds ?: return
+            val listedEnd = chapter.endSeconds?.takeIf { it > chapter.startSeconds } ?: chapters.getOrNull(index + 1)?.startSeconds ?: duration
+            // The page can list a length that is a little longer than the media.
+            val end = minOf(listedEnd, duration)
+            if (end <= chapter.startSeconds) return
             controller.setAbRange(AbRange(chapter.startSeconds, end, isEnabled = true))
             if (controller.position < chapter.startSeconds || controller.position >= end) controller.seekTo(chapter.startSeconds)
         } else controller.setAbRange(AbRange())
+        loopedChapter = index.takeIf { starts }
         reportLoopedChapter()
         ShellOverlays.toast(Toast(if (starts) t("Chapters.Looping Chapter", "chapter" to chapter.title) else t("Chapters.Chapter Loop Stopped"), "retweet"))
     }
@@ -373,6 +384,10 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
     /** The viewer changed the repeated part, which then no longer is the chapter. */
     fun setAbRange(range: AbRange) {
         controller.setAbRange(range)
+        forgetLoopedChapter()
+    }
+
+    private fun forgetLoopedChapter() {
         if (loopedChapter == null) return
         loopedChapter = null
         reportLoopedChapter()

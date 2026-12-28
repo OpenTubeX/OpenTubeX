@@ -63,7 +63,7 @@ internal class SideSwipe(private val activity: Activity, private val model: Play
         value = (value + change * 2).coerceIn(MIN_SPEED, Settings.get("maxVideoPlaybackRate", 3f))
         // It leaves the first speed only for the next step in the direction of the finger.
         val snapped = round(value / step) * step
-        val next = if ((snapped - start).sign == (value - start).sign || abs(value - start) < 1e-6) snapped else start
+        val next = if (abs(value - start) >= 0.001f && (snapped - start).sign == (value - start).sign) snapped else start
         val speed = next.coerceIn(MIN_SPEED, Settings.get("maxVideoPlaybackRate", 3f))
         if (abs(speed - model.controller.state.value.speed) < 0.001f) return
         model.pickSpeed(speed)

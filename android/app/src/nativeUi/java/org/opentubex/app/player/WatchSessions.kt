@@ -608,7 +608,10 @@ object WatchSessions {
         // A player that replaces a failed one goes on like it.
         val kept = saved ?: if (sameVideo && command["handoff"] is JsonObject) controller.save() else null
         val audio = Core.json.decodeFromJsonElement<AudioInput>(command["audio"]?.takeIf { it !is JsonNull } ?: JsonObject(emptyMap()))
-        val choice = AudioChoice(audio.picked?.let { PickedAudio(it.label, it.language) }, audio.channelLanguage, audio.dubLanguages)
+        val picked = audio.picked?.let { PickedAudio(it.label, it.language) }
+        // The core only knows the track, and not in which channels the viewer picked it.
+        val before = if (sameVideo && picked != null) controller.save()?.audio?.picked?.takeIf { it.label == picked.label && it.language == picked.language } else null
+        val choice = AudioChoice(before ?: picked, audio.channelLanguage, audio.dubLanguages)
         val mints = (command["sabrData"] as? JsonObject)?.get("canMintPoToken")?.jsonPrimitive?.booleanOrNull == true
         val mintPoToken: PoTokenMinter? = if (mints) ({ Core.call<Session, Token>("${handle.area}.sabrToken", Session(sessionId)).poToken }) else null
         val format = when (command.text("format")) {
@@ -642,7 +645,7 @@ object WatchSessions {
             )
             handle.model.onLoading(keepsSpeed = kept != null || (command["handoff"] as? JsonObject)?.number("playbackRate") != null)
             if (kept != null) controller.restore(kept.copy(key = key))
-            if (saved != null) handle.model.resume()
+            if (saved != null) handle.model.resume(saved)
         }
         reports.start(handle, load.playerId)
     }

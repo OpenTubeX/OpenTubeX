@@ -87,6 +87,8 @@ internal object Shortcuts {
     private const val WHEEL_SPEED_STEP = 0.05f
     private var lastSpeed = 1.5f
     private var audio: AudioManager? = null
+    /** What the release of a held key does, by its code. Modifiers, a menu or another page can come before it. */
+    private val releases = HashMap<Int, () -> Unit>()
     /** The last key was pressed while a text field had the focus. */
     private var isTyping = false
 
@@ -191,6 +193,11 @@ internal object Shortcuts {
 
     /** A key that nothing of the interface needs. Returns whether the player took it. */
     fun onKey(context: Context, event: KeyEvent, isTv: Boolean): Boolean {
+        val release = if (event.repeatCount == 0) releases.remove(event.keyCode) else null
+        if (release != null && event.action == KeyEvent.ACTION_UP) {
+            release()
+            return true
+        }
         val model = WatchSessions.current?.model ?: return false
         val place = PlayerStage.place
         // They go on in the small player while its page is scrolled, but not on other pages.
@@ -231,10 +238,15 @@ internal object Shortcuts {
         if (shortcut.name.startsWith("PLAY") && holdsSpace(model, event)) return true
         if (event.action == KeyEvent.ACTION_DOWN && (event.repeatCount == 0 || shortcut.repeats)) {
             shortcut.action(Actions(model, isHeld = event.repeatCount > 0))
+            if (shortcut.name in SKIPS) seeksOnRelease(model, event)
             model.controls.touch()
         }
-        if (event.action == KeyEvent.ACTION_UP && shortcut.name in SKIPS) model.seeking.releaseKey()
         return true
+    }
+
+    /** A held key only shows where it skips to, see [Seeking.skipByKey]. */
+    private fun seeksOnRelease(model: PlayerModel, event: KeyEvent) {
+        if (event.repeatCount > 0) releases[event.keyCode] = { if (model.isCurrent) model.seeking.releaseKey() }
     }
 
     /**
@@ -248,8 +260,10 @@ internal object Shortcuts {
         if (!focus.isOnVideo && !isOnSeekBar) return false
         val target = when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                if (event.action == KeyEvent.ACTION_DOWN) Actions(model, isHeld = event.repeatCount > 0).skip(if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1)
-                else model.seeking.releaseKey()
+                if (event.action == KeyEvent.ACTION_DOWN) {
+                    Actions(model, isHeld = event.repeatCount > 0).skip(if (event.keyCode == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1)
+                    seeksOnRelease(model, event)
+                }
                 controls.touch()
                 return true
             }
@@ -271,10 +285,9 @@ internal object Shortcuts {
     private fun holdsSpace(model: PlayerModel, event: KeyEvent): Boolean {
         val multiplier = Settings.get("holdPlaybackRateMultiplier", 2f)
         if (event.keyCode != KeyEvent.KEYCODE_SPACE || multiplier == 0f) return false
-        if (event.action == KeyEvent.ACTION_DOWN) {
-            if (event.repeatCount == 1) model.seeking.holdSpeed(multiplier)
-        } else if (model.seeking.isHoldingSpeed) model.seeking.releaseSpeed()
-        else PlayerActions(model).togglePlay()
+        if (event.action != KeyEvent.ACTION_DOWN) return true
+        if (event.repeatCount == 0) releases[event.keyCode] = { if (model.isCurrent) PlayerActions(model).togglePlay() }
+        else if (event.repeatCount == 1 && model.seeking.holdSpeed(multiplier) != null) releases[event.keyCode] = { if (model.isCurrent) model.seeking.releaseSpeed() }
         return true
     }
 
@@ -292,6 +305,8 @@ internal object Shortcuts {
         KeyEvent.KEYCODE_SPACE -> "space"
         KeyEvent.KEYCODE_MOVE_HOME -> "home"
         KeyEvent.KEYCODE_MOVE_END -> "end"
+        KeyEvent.KEYCODE_PAGE_UP -> "pageup"
+        KeyEvent.KEYCODE_PAGE_DOWN -> "pagedown"
         else -> {
             val shifted = event.unicodeChar.toChar()
             if (shifted == '<' || shifted == '>') shifted.toString() else event.getUnicodeChar(0).takeIf { it != 0 }?.toChar()?.lowercase()

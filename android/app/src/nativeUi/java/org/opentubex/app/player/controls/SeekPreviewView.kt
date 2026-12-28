@@ -66,7 +66,6 @@ internal fun SeekPreviewView(
     val time = model.seeking.target ?: return
     val usesStrip by rememberSetting("showSeekBarFilmstrip", true)
     val hidesPopularity by rememberSetting("hidePopularityGraph", false)
-    val showsSwipedFrame by rememberSetting("showMobileSeekPreview", true)
     val range = model.seeking.range(state)
     val span = range.endInclusive - range.start
     if (span <= 0) return
@@ -96,9 +95,7 @@ internal fun SeekPreviewView(
                 Color.White, style = Otx.type.caption.copy(fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold).userText(), textAlign = TextAlign.Center,
                 maxLines = if (playerHeight < 240.dp) 1 else 3, overflow = TextOverflow.Ellipsis,
             )
-            // Of the seeks away from the bar, only a swipe shows where it leads.
-            val showsFrame = if (preview.isShown) !usesStrip else model.seeking.showsSwipeTarget && showsSwipedFrame
-            if (frame != null && showsFrame) {
+            if (frame != null && !(preview.isShown && usesStrip)) {
                 val height = min(90f, playerHeight.value * 0.4f).dp
                 Canvas(Modifier.size(height * frame.aspectRatio, height).clip(Otx.shapes.small)) {
                     drawRect(Color.Black)

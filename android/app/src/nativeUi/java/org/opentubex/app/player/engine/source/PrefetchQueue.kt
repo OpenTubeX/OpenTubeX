@@ -8,16 +8,21 @@ import java.util.concurrent.Executor
  * Loads what follows an item once that is taken.
  *
  * @param ahead how many items after the taken one load
- * @param maxBytes that wait in memory, above which nothing new starts
+ * @param maxBytes that wait in memory
+ * @param sizeOf how long an item is, null when only its server knows
  * @param load reads an item until its end, or until it is canceled
  */
 internal class PrefetchQueue<Item : Any>(
     private val ahead: Int,
     private val maxBytes: Long,
     private val executor: Executor,
+    private val sizeOf: (Item) -> Long?,
     private val load: (Item, Prefetched) -> Unit,
 ) {
-    private class Stream<Item>(var items: List<Item>, val waiting: LinkedHashMap<Item, Prefetched> = LinkedHashMap())
+    private class Stream<Item>(var items: List<Item>, val waiting: LinkedHashMap<Item, Prefetched> = LinkedHashMap()) {
+        /** The most that an item took, which the next one of unknown length probably takes too. */
+        var largest = 0L
+    }
 
     /** The streams that play, such as a video and its audio, the last used one at the end. */
     private val streams = LinkedHashMap<String, Stream<Item>>()
@@ -49,12 +54,29 @@ internal class PrefetchQueue<Item : Any>(
         stream.waiting.entries.removeAll { (waiting, loaded) -> (waiting !in next).also { if (it) loaded.cancel() } }
         for (following in next) {
             if (following in stream.waiting) continue
-            if (streams.values.sumOf { other -> other.waiting.values.sumOf { it.size.toLong() } } >= maxBytes) break
-            val loading = Prefetched()
+            val expected = sizeOf(following) ?: stream.largest
+            if (reservedBytes() + expected > maxBytes) break
+            val loading = Prefetched(expected, ::reserve)
             stream.waiting[following] = loading
             executor.execute { loading.run { load(following, loading) } }
         }
         return taken
+    }
+
+    private fun reservedBytes() = streams.values.sumOf { stream -> stream.waiting.values.sumOf { it.reserved } }
+
+    /** Makes room for all [bytes] of an item, or ends it, so that the player loads it itself. One that was taken already has no limit. */
+    @Synchronized
+    private fun reserve(loading: Prefetched, bytes: Long): Boolean {
+        val stream = streams.values.firstOrNull { it.waiting.containsValue(loading) } ?: return true
+        stream.largest = maxOf(stream.largest, bytes)
+        val fits = reservedBytes() - loading.reserved + bytes <= maxBytes
+        if (fits) loading.reserved = bytes
+        else {
+            stream.waiting.values.remove(loading)
+            loading.cancel()
+        }
+        return fits
     }
 
     private companion object {
@@ -63,31 +85,46 @@ internal class PrefetchQueue<Item : Any>(
     }
 }
 
-/** Bytes that one thread loads while another may already read them. */
-internal class Prefetched {
+/**
+ * Bytes that one thread loads while another may already read them.
+ *
+ * @param reserved the memory that its queue keeps for it
+ * @param reserve asks the queue for more before it is used
+ */
+internal class Prefetched(var reserved: Long, private val reserve: (Prefetched, Long) -> Boolean) {
     private val lock = Object()
     private var bytes = ByteArray(0)
     private var length: Long? = null
     private var isDone = false
     private var failure: IOException? = null
+    private var size = 0
 
-    var size = 0
-        private set
     @Volatile var isCanceled = false
         private set
 
-    fun opened(length: Long) = synchronized(lock) {
-        this.length = length
-        if (length in 1..Int.MAX_VALUE.toLong()) bytes = ByteArray(length.toInt())
-        lock.notifyAll()
+    fun opened(length: Long) {
+        val isKnown = length in 1..Int.MAX_VALUE.toLong()
+        if (isKnown && !reserve(this, length)) return
+        synchronized(lock) {
+            if (isCanceled) return
+            this.length = length
+            if (isKnown) bytes = ByteArray(length.toInt())
+            lock.notifyAll()
+        }
     }
 
-    fun append(data: ByteArray, count: Int) = synchronized(lock) {
-        if (isCanceled) return@synchronized
-        if (size + count > bytes.size) bytes = bytes.copyOf(maxOf(size + count, bytes.size * 2))
-        data.copyInto(bytes, size, 0, count)
-        size += count
-        lock.notifyAll()
+    fun append(data: ByteArray, count: Int) {
+        // The queue locks itself before its items, so it is asked without the lock of this one.
+        val grown = synchronized(lock) { if (size + count > bytes.size) maxOf(size + count, bytes.size * 2) else null }
+        // What was expected stays reserved, as nobody knows yet how much follows.
+        if (grown != null && !reserve(this, maxOf(reserved, grown.toLong()))) return
+        synchronized(lock) {
+            if (isCanceled) return
+            if (grown != null) bytes = bytes.copyOf(grown)
+            data.copyInto(bytes, size, 0, count)
+            size += count
+            lock.notifyAll()
+        }
     }
 
     /** Runs the load, whose failure reaches the reader. */

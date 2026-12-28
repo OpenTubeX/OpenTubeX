@@ -74,7 +74,7 @@ internal fun SponsorBlockNotices(model: PlayerModel, upNext: ListVideo?, onPlayN
         while (true) {
             now = SystemClock.elapsedRealtime()
             // The time of a notice also ends while the video is paused.
-            player.update(model.controller.position, isPlaying = false)
+            player.update(model.controller.position, model.controller.state.value.isPlaying)
             delay(250)
         }
     }

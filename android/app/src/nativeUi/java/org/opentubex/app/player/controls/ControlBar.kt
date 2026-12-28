@@ -1,6 +1,7 @@
 package org.opentubex.app.player.controls
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -21,10 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -100,7 +98,7 @@ internal val BAR_HEIGHT = 56.dp
 
 /** The row of buttons below the seek bar. */
 @Composable
-internal fun ControlBar(model: PlayerModel, state: PlayerState, isFullscreen: Boolean, isLandscape: Boolean, isTv: Boolean, modifier: Modifier = Modifier) {
+internal fun ControlBar(model: PlayerModel, state: PlayerState, isFullscreen: Boolean, isLandscape: Boolean, isTv: Boolean, showsOnlyTime: Boolean, modifier: Modifier = Modifier) {
     val isGlass by rememberSetting("useFrostedGlassPlayerUi", !isTv)
     val buttons = rememberBarButtons()
     val showsQuickSpeeds by rememberSetting("useQuickPlaybackSpeedBar", false)
@@ -120,13 +118,18 @@ internal fun ControlBar(model: PlayerModel, state: PlayerState, isFullscreen: Bo
     val highlight = model.sponsorBlock.highlight
     val speedIsAdjustable = !state.isLive || state.isSeekable && model.seeking.secondsBehindLive > 0
 
+    val others by animateFloatAsState(if (showsOnlyTime) 0f else 1f, tween(150), label = "others")
+    val fades = Modifier.graphicsLayer { alpha = others }
+
     // The first arrangement that fits is measured with the real texts.
     SubcomposeLayout(modifier.fillMaxWidth().height(BAR_HEIGHT)) { constraints ->
-        val row = @Composable { fit: Fit ->
+        val row = @Composable { fit: Fit, showsOthers: Boolean ->
             Row(Modifier.height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
                 TimeDisplay(model, state, isGlass, fit.stacksTimes, fit.tightensTimes)
-                if ("chapters" in buttons && model.chapters.isNotEmpty()) ChapterButton(model, isGlass, fit.compactsChapter)
-                if (highlight != null) HighlightButton(isGlass, showsLabel = model.sponsorBlock.showsHighlightLabel && !fit.hidesHighlightLabel) { model.sponsorBlock.skipToHighlight() }
+                if (showsOthers) Row(fades, verticalAlignment = Alignment.CenterVertically) {
+                    if ("chapters" in buttons && model.chapters.isNotEmpty()) ChapterButton(model, isGlass, fit.compactsChapter)
+                    if (highlight != null) HighlightButton(isGlass, showsLabel = model.sponsorBlock.showsHighlightLabel && !fit.hidesHighlightLabel) { model.sponsorBlock.skipToHighlight() }
+                }
             }
         }
         val end = @Composable { fit: Fit ->
@@ -135,22 +138,22 @@ internal fun ControlBar(model: PlayerModel, state: PlayerState, isFullscreen: Bo
             }
         }
         val loose = Constraints(maxHeight = constraints.maxHeight)
-        val quick = if (showsQuickSpeeds && speedIsAdjustable) subcompose("speeds") { QuickSpeedBar(model, state, isGlass) } else emptyList()
+        val quick = if (showsQuickSpeeds && speedIsAdjustable) subcompose("speeds") { Box(fades) { if (others > 0f) QuickSpeedBar(model, state, isGlass) } } else emptyList()
         val minimumQuick = if (quick.isEmpty()) 0 else 180.dp.roundToPx()
         var chosen = Fit.STEPS.last()
         for ((index, fit) in Fit.STEPS.withIndex()) {
-            val width = subcompose("start$index") { row(fit) }.sumOf { it.measure(loose).width } + subcompose("end$index") { end(fit) }.sumOf { it.measure(loose).width }
+            val width = subcompose("start$index") { row(fit, true) }.sumOf { it.measure(loose).width } + subcompose("end$index") { end(fit) }.sumOf { it.measure(loose).width }
             chosen = fit
             if (width + minimumQuick + 8.dp.roundToPx() <= constraints.maxWidth) break
         }
         // What moved into the menu can leave the time its room again.
         if ("pictureInPicture" in chosen.hidden && chosen.tightensTimes) {
             val loosened = chosen.copy(tightensTimes = false)
-            val width = subcompose("start-loose") { row(loosened) }.sumOf { it.measure(loose).width } + subcompose("end-loose") { end(loosened) }.sumOf { it.measure(loose).width }
+            val width = subcompose("start-loose") { row(loosened, true) }.sumOf { it.measure(loose).width } + subcompose("end-loose") { end(loosened) }.sumOf { it.measure(loose).width }
             if (width + minimumQuick + 8.dp.roundToPx() <= constraints.maxWidth) chosen = loosened
         }
-        val startPart = subcompose("start") { row(chosen) }.map { it.measure(loose.copy(maxWidth = constraints.maxWidth)) }
-        val endPart = subcompose("end") { end(chosen) }.map { it.measure(loose.copy(maxWidth = constraints.maxWidth)) }
+        val startPart = subcompose("start") { row(chosen, others > 0f) }.map { it.measure(loose.copy(maxWidth = constraints.maxWidth)) }
+        val endPart = if (others == 0f) emptyList() else subcompose("end") { Box(fades) { end(chosen) } }.map { it.measure(loose.copy(maxWidth = constraints.maxWidth)) }
         val startWidth = startPart.sumOf { it.width }
         val endWidth = endPart.sumOf { it.width }
         val quickPart = quick.map { it.measure(loose.copy(maxWidth = (constraints.maxWidth - startWidth - endWidth - 7.dp.roundToPx()).coerceAtLeast(0))) }
@@ -194,10 +197,10 @@ private fun BarButton(id: String, model: PlayerModel, state: PlayerState, action
     }
 }
 
-/** The elapsed time and the length, or what is left of it. A live stream says how far behind it is, and goes live. */
+/** The elapsed or, after a tap, the remaining time and the length, also at the playback speed. A live stream says how far behind it is, and goes live. */
 @Composable
 private fun TimeDisplay(model: PlayerModel, state: PlayerState, isGlass: Boolean, isStacked: Boolean, isTight: Boolean) {
-    var showsRemaining by rememberSaveable { mutableStateOf(false) }
+    val showsRemaining = model.controls.showsRemainingTime
     val seeking = model.seeking
     val duration = state.durationSeconds
     val style = Otx.type.supporting.copy(fontSize = 13.sp).tabular()
@@ -206,7 +209,7 @@ private fun TimeDisplay(model: PlayerModel, state: PlayerState, isGlass: Boolean
     val adjusts by rememberSetting("showPlaybackRateAdjustedTimestamp", false)
     PlayerSurface(
         label = if (state.isLive) t("Video.Live") else "${formatTime(seeking.shownSecond)} / ${formatTime(duration ?: 0.0)}",
-        onClick = { if (state.isLive) model.controller.goToLive() else showsRemaining = !showsRemaining; model.controls.touch() },
+        onClick = { if (state.isLive) model.controller.goToLive() else model.controls.showsRemainingTime = !showsRemaining; model.controls.touch() },
         modifier = Modifier.height(BAR_HEIGHT).padding(end = 7.dp).barGlass(isGlass),
         enabled = !isAtEdge,
     ) {
@@ -217,20 +220,25 @@ private fun TimeDisplay(model: PlayerModel, state: PlayerState, isGlass: Boolean
                 Text(if (isAtEdge) t("Video.Live") else "-${formatTime(seeking.target?.let { (duration ?: it) - it } ?: behind)}", style = style, color = OnVideo, maxLines = 1)
             }
             else -> {
+                fun times(position: Double, length: Double, showsHours: Boolean) =
+                    (if (showsRemaining) "-${formatTime(length - position, showsHours = showsHours)}" else formatTime(position, showsHours = showsHours)) + " / ${formatTime(length)}"
+                val length = duration ?: model.page.duration
+                val position = (seeking.target ?: seeking.shownSecond).coerceIn(0.0, maxOf(length, 0.0))
                 // As many places as the length has, so that the time does not get wider.
-                val showsHours = (duration ?: model.page.duration) >= 3600
-                val elapsed = formatTime(seeking.target ?: seeking.shownSecond, showsHours = showsHours)
+                val regular = times(position, length, showsHours = length >= 3600)
                 val rate = state.speed
-                val second = (if (showsRemaining) "-${formatTime((duration ?: 0.0) - (seeking.target ?: seeking.shownSecond), showsHours = showsHours)}" else formatTime(duration ?: model.page.duration))
-                val adjusted = if (adjusts && abs(rate - 1f) > 0.005f && duration != null) " (${formatTime((seeking.target ?: seeking.shownSecond) / rate)} / ${formatTime(duration / rate)})" else ""
-                if (isStacked && adjusted.isNotEmpty()) Column(Modifier.padding(horizontal = padding)) {
+                val adjusted = if (adjusts && abs(rate - 1f) >= 0.01f && duration != null) "(${times(position / rate, length / rate, showsHours = false)})" else null
+                if (isStacked && adjusted != null) Column(Modifier.padding(horizontal = padding)) {
                     // Both have to fit into the row, however large the system's text is.
                     val height = with(LocalDensity.current) { minOf(15.sp.toDp(), 18.dp).toSp() }
                     val line = style.copy(fontSize = height * (13f / 15), lineHeight = height)
-                    Text("$elapsed / $second", style = line, color = OnVideo, maxLines = 1)
-                    Text(adjusted.trim(), style = line, color = OnVideo.copy(alpha = 0.8f), maxLines = 1)
+                    Text(regular, style = line, color = OnVideo, maxLines = 1)
+                    Text(adjusted, style = line, color = OnVideo, maxLines = 1)
                 }
-                else Text("$elapsed / $second$adjusted", Modifier.padding(horizontal = padding), style = style, color = OnVideo, maxLines = 1)
+                else Row(Modifier.padding(horizontal = padding), Arrangement.spacedBy(10.dp)) {
+                    Text(regular, style = style, color = OnVideo, maxLines = 1)
+                    if (adjusted != null) Text(adjusted, style = style, color = OnVideo, maxLines = 1)
+                }
             }
         }
     }

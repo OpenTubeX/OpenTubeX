@@ -59,6 +59,7 @@ data class CastStatus(
     val muted: Boolean = false,
     /** Counts from one, as captions that a device can show are numbered. Empty while they are off. */
     val activeTrackIds: List<Int> = emptyList(),
+    val playbackRate: Double = 1.0,
 )
 
 data class CastState(
@@ -148,7 +149,7 @@ class CastController private constructor(private val controller: PlayerControlle
         get() {
             val status = state.value.session?.status ?: return controller.position
             if (status.paused || status.buffering) return status.currentTime
-            val now = status.currentTime + (SystemClock.elapsedRealtime() - statusAtMs) / 1000.0
+            val now = status.currentTime + (SystemClock.elapsedRealtime() - statusAtMs) / 1000.0 * status.playbackRate
             return if (status.duration > 0) now.coerceAtMost(status.duration) else now
         }
 
@@ -241,8 +242,10 @@ class CastController private constructor(private val controller: PlayerControlle
                 }
                 update(status)
                 if (status.ended) {
+                    val key = videoKey
                     end(session, resumes = false)
-                    controller.endByCast()
+                    // The viewer can have opened another video while the device stopped.
+                    if (controller.state.value.key == key) controller.endByCast()
                     return@launch
                 }
             }
@@ -351,9 +354,9 @@ class CastController private constructor(private val controller: PlayerControlle
     private class Polled(
         val connected: Boolean = true, val castId: String? = null, val error: String? = null, val currentTime: Double = 0.0, val duration: Double = 0.0,
         val paused: Boolean = false, val buffering: Boolean = false, val ended: Boolean = false, val volume: Double = 1.0, val muted: Boolean = false,
-        val activeTrackIds: List<Int> = emptyList(),
+        val activeTrackIds: List<Int> = emptyList(), val playbackRate: Double = 1.0,
     ) {
-        fun toStatus() = CastStatus(currentTime, duration, paused, buffering, ended, volume, muted, activeTrackIds)
+        fun toStatus() = CastStatus(currentTime, duration, paused, buffering, ended, volume, muted, activeTrackIds, playbackRate)
     }
 
     companion object {

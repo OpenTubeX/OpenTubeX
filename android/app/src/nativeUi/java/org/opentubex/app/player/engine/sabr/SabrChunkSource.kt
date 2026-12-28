@@ -63,8 +63,10 @@ internal class SabrPlayback(
     @Volatile var speed = 1f
 
     fun bufferedAheadSeconds(): Double {
-        val until = listOf(audio, video).filter { it.track != null }.minOfOrNull { it.bufferedUntilUs } ?: return 0.0
-        return if (until == C.TIME_END_OF_SOURCE) Double.POSITIVE_INFINITY else ((until - positionUs) / 1e6).coerceAtLeast(0.0)
+        // The value of a stream that has loaded completely is the smallest one there is.
+        val until = listOf(audio, video).filter { it.track != null }
+            .minOfOrNull { if (it.bufferedUntilUs == C.TIME_END_OF_SOURCE) Double.POSITIVE_INFINITY else it.bufferedUntilUs.toDouble() } ?: return 0.0
+        return ((until - positionUs) / 1e6).coerceAtLeast(0.0)
     }
 
     fun context(kind: SabrStreamKind, format: SabrFormatId, ranges: List<SabrBufferedRange>): SabrRequestContext {
