@@ -1956,8 +1956,12 @@ export async function restoreYtDlpDownloadQueue() {
       const hiddenPrefix = `.${TEMPORARY_FOLDER_PREFIX}`
       await removeStaleTemporaryDownloadFolders(await getDownloadFolder(), hiddenPrefix, keptFolders)
       await removeStaleTemporaryDownloadFolders(app.getPath('temp'), TEMPORARY_FOLDER_PREFIX, keptFolders)
-      // Not awaited, as one can be on a network drive that doesn't answer. No older version used these folders.
-      for (const folder of await getTemplateDownloadFolders()) removeStaleTemporaryDownloadFolders(folder, hiddenPrefix, keptFolders, true)
+      // Not awaited, as one can be on a network drive that doesn't answer, and one at a time, as each
+      // that hangs occupies one of the few threads for file access. No older version used these folders.
+      const queueCleanup = createSerialQueue()
+      for (const folder of await getTemplateDownloadFolders()) {
+        queueCleanup(() => removeStaleTemporaryDownloadFolders(folder, hiddenPrefix, keptFolders, true))
+      }
     } catch (error) {
       console.warn('Could not remove left over temporary download folders', error)
     }
