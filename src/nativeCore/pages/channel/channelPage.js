@@ -645,7 +645,7 @@ export function createChannelPage(input, page) {
     } catch {
       return
     }
-    if (getConnectionState() === 'offline' || getWaitingOrigins().includes(origin)) showSaved(null)
+    if (getConnectionState() === 'offline' || getWaitingOrigins().some(waiting => waiting === origin)) showSaved(null)
   }
   connectionEvents.addEventListener('change', showSavedWhileWaiting)
   connectionEvents.addEventListener('waiting', showSavedWhileWaiting)
