@@ -159,7 +159,8 @@ def keep_layout(published, compiled):
         paths = []
         for name, tokens in (('old', old), ('new', new)):
             paths.append(os.path.join(directory, name))
-            write(paths[-1], ''.join(f'{token}\n' for token, _ in tokens))
+            # Longer whitespace than a space or line break is part of a string, not of the layout
+            write(paths[-1], ''.join(f'{repr(space) if len(space) > 1 else ""}{token}\n' for token, space in tokens))
         # Much faster than difflib for hundreds of thousands of tokens
         edits = subprocess.run(['diff', '--minimal', *paths], capture_output=True, text=True, check=False).stdout
     result, position = [], 0
