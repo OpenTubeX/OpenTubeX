@@ -255,7 +255,7 @@ jobs:
         GITHUB_TOKEN: ${{ github.token }}
       run: |
         mkdir -p "$RUNNER_TEMP/pacman-pkg"
-        docker run --rm -v "$PWD":/work -v "$RUNNER_TEMP/pacman-pkg":/var/cache/pacman/pkg -w /work -e GITHUB_TOKEN -e UPINFO -e VERSION ghcr.io/pkgforge-dev/archlinux:latest@sha256:ec0063ce8f9f4500e11c72267db95780cbae3ddfb75cb2645bfa742c67549f81 \
+        docker run --rm -v "$PWD":/work -v "$RUNNER_TEMP/pacman-pkg":/var/cache/pacman/pkg -w /work -e GITHUB_TOKEN -e UPINFO -e VERSION ghcr.io/pkgforge-dev/archlinux:latest@sha256:36894bfefd3bb9487fb2d9cff08884c63fda77de709c047200607a59a6f5b5dd \
           sh _scripts/linux/package-anylinux-appimage.sh "build/opentubex_${VERSION}_${DEB_ARCH}.deb"
 
     - name: Upload Linux .zip
