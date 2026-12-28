@@ -11,6 +11,7 @@ export {
   hasReachedWatchedThreshold,
   HISTORY_MIN_PLAYBACK_SECONDS,
   isHistoryEntryWatched,
+  lastViewedPlaylistQuery,
   migrateLegacyHistoryRecord,
 } from '../../history'
 

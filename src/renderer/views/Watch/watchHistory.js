@@ -478,10 +478,12 @@ export const watchHistoryMethods = {
     // Only save playlist ID if enabled, and it's not special video types
     if (!(this.savesHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
     if (this.isUpcoming || this.isPaidTrailer || this.isLive) { return null }
+    // Played on its own, the video keeps the playlist it was last played from.
+    // A link to a playlist that no longer has the video clears it.
+    if (!this.playlistId && !this.tabRoute.query?.playlistId) { return null }
 
     return {
       videoId: this.videoId,
-      // Whether there is a playlist ID or not, save it
       lastViewedPlaylistId: this.playlistId,
       lastViewedPlaylistType: this.playlistType,
       lastViewedPlaylistItemId: this.playlistItemId,

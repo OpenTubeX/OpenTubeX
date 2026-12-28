@@ -1,3 +1,4 @@
+import { lastViewedPlaylistQuery } from '../../history.js'
 import { ALIAS_WEIGHT, GROUP_WEIGHT, MAX_VIDEO_MATCHES, SEARCH_ONLY_PENALTY, compareMatches, createSharedTextScorer, insertMatch, queryTokens, scoreQuery } from './commandPalette.js'
 import { runCooperatively } from './cooperativeTask.js'
 import { downloadFileTitle, isDownloadPlaybackSupported, isExternalMediaDownload, playsDownloadFile } from './downloadPlayback.js'
@@ -253,13 +254,7 @@ function * iterateLibraryVideos(context) {
     group,
     icon: ['fas', 'clock-rotate-left'],
     run: video => playLibraryVideo(video, videoRoute(video,
-      context.saveVideoHistoryWithLastViewedPlaylist && video.lastViewedPlaylistId
-        ? {
-            playlistId: video.lastViewedPlaylistId,
-            playlistType: video.lastViewedPlaylistType,
-            playlistItemId: video.lastViewedPlaylistItemId,
-          }
-        : {}
+      context.saveVideoHistoryWithLastViewedPlaylist ? lastViewedPlaylistQuery(video) : {}
     )),
   }
   for (const video of history) {

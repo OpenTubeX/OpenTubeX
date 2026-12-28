@@ -273,3 +273,17 @@ export function mergeUndatedHistoryRecord(current, imported) {
       : imported.isWatched),
   }
 }
+
+/**
+ * The route query that reopens a video in the playlist its history entry was last played from.
+ * @param {{ lastViewedPlaylistId?: string, lastViewedPlaylistType?: string, lastViewedPlaylistItemId?: string } | null | undefined} entry
+ * @returns {{ playlistId?: string, playlistType?: string, playlistItemId?: string }}
+ */
+export function lastViewedPlaylistQuery(entry) {
+  if (!entry?.lastViewedPlaylistId) return {}
+  return {
+    playlistId: entry.lastViewedPlaylistId,
+    playlistType: entry.lastViewedPlaylistType,
+    playlistItemId: entry.lastViewedPlaylistItemId,
+  }
+}

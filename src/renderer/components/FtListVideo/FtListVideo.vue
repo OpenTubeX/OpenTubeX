@@ -634,7 +634,7 @@ import { getPreferredVideoTitle, showsOriginalText } from '../../helpers/origina
 import { requestWithFallback } from '../../helpers/api/fallback.js'
 import { getLocalVideoChannels, invidiousGetVideoInformation } from '../../helpers/api/lazyVideoLookups.js'
 import { isOnAiSlopList } from '../../helpers/aiSlopList.js'
-import { isHistoryEntryWatched } from '../../helpers/history.js'
+import { isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../helpers/history.js'
 import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } from '../../helpers/originalFeedTitles.js'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { withThumbnail } from '../../helpers/notificationHistory'
@@ -2075,7 +2075,7 @@ const statusLabel = computed(() => {
   return null
 })
 
-/** @type {import('vue').ComputedRef<{ playlistId: string | undefined, playlistType: string | undefined, playlistItemId: string | undefined } | undefined>} */
+/** @type {import('vue').ComputedRef<{ playlistId?: string, playlistType?: string, playlistItemId?: string } | undefined>} */
 const playlistIdTypePairFinal = computed(() => {
   if (props.playlistId) {
     return {
@@ -2090,11 +2090,7 @@ const playlistIdTypePairFinal = computed(() => {
     return
   }
 
-  return {
-    playlistId: historyEntry.value?.lastViewedPlaylistId,
-    playlistType: historyEntry.value?.lastViewedPlaylistType,
-    playlistItemId: historyEntry.value?.lastViewedPlaylistItemId,
-  }
+  return lastViewedPlaylistQuery(historyEntry.value)
 })
 
 const playlistIdFinal = computed(() => playlistIdTypePairFinal.value?.playlistId)
