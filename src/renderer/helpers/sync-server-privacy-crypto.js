@@ -16,6 +16,9 @@ const UNBOUND_PRIVACY_VERSION = 1
 export const PRIVACY_KEY_FORMAT = 1
 const PBKDF2_ITERATIONS = 600_000
 const PADDING_BLOCK_BYTES = 64 * 1024
+// Most collections hold little. Padding those to a whole block made a nearly
+// empty account take 1.4 MB on the server.
+const SMALL_PADDING_BYTES = [4 * 1024, 16 * 1024]
 const COMPRESSED_LENGTH_BYTES = 4
 const UNBOUND_ADDITIONAL_DATA = new TextEncoder().encode('OpenTubeX encrypted sync v1')
 const GZIP_COMPRESSION = 'gzip'
@@ -201,19 +204,18 @@ export async function decryptSyncDocument(payload, exportedKey, context) {
  * @param {string} exportedKey
  * @param {string} salt
  * @param {string} context What the payload holds, from {@link syncCollectionContext} or the other contexts
- * @param {{ paddingBytes?: number }} [options] Size of the padding blocks that hide the exact length
+ * @param {{ paddingBytes?: number }} [options] Size of the padding blocks that hide the exact length; by default, the sizes for collections
  */
-export async function encryptSyncDocument(data, exportedKey, salt, context, { paddingBytes = PADDING_BLOCK_BYTES } = {}) {
+export async function encryptSyncDocument(data, exportedKey, salt, context, { paddingBytes } = {}) {
   const boundData = additionalData(context)
   const key = await importPrivacyKey(exportedKey)
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const json = JSON.stringify({ version: PRIVACY_VERSION, data })
   // A Blob encodes the string itself, without a separate copy of every byte.
   const compressed = await compressBytes(json)
-  const paddedLength = Math.ceil(
-    (COMPRESSED_LENGTH_BYTES + compressed.length) / paddingBytes
-  ) * paddingBytes
-  const plaintext = new Uint8Array(Math.max(paddingBytes, paddedLength))
+  const length = COMPRESSED_LENGTH_BYTES + compressed.length
+  const block = paddingBytes ?? SMALL_PADDING_BYTES.find(bytes => length <= bytes) ?? PADDING_BLOCK_BYTES
+  const plaintext = new Uint8Array(Math.ceil(length / block) * block)
   plaintext.fill(0x20)
   new DataView(plaintext.buffer).setUint32(0, compressed.length)
   plaintext.set(compressed, COMPRESSED_LENGTH_BYTES)
