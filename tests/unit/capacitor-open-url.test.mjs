@@ -74,18 +74,22 @@ test('the Continue watching widget opens a video in the playlist it was last pla
   }
   const open = async (link, { saves = true } = {}) => {
     const opened = []
-    // At startup, the history is only read for the videos that need it
+    // At startup, the history is only read for the videos that need it, and not before it can be
     const history = {}
+    let readable = false
     const { enableCapacitorIntegrations } = await loadCapacitorIntegrations({
       store: {
-        dispatch: async (action, ids) => { if (action === 'ensureHistoryEntries' && ids.includes(videoId)) history[videoId] = record },
+        dispatch: async (action, ids) => { if (readable && action === 'ensureHistoryEntries' && ids.includes(videoId)) history[videoId] = record },
         getters: { getHistoryCacheById: history, getSaveVideoHistoryWithLastViewedPlaylist: saves },
       },
     }, {
       openInternalPath: ({ path, query }) => { opened.push({ path, ...query }) },
       CapacitorApp: { getLaunchUrl: async () => ({ url: `opentubex://open/video/${link}` }) },
     })
-    await enableCapacitorIntegrations(Promise.resolve())
+    await enableCapacitorIntegrations(Promise.resolve(), () => new Promise(resolve => setImmediate(() => {
+      readable = true
+      resolve()
+    })))
     return opened
   }
   assert.deepEqual(await open('abcdefghijk/7'), [

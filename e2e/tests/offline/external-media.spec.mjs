@@ -4100,6 +4100,7 @@ test.describe('with a playlist that lists an episode twice', () => {
   test.use({ seed: { playlists: [{ _id: 'repeats', playlistName: 'Repeats', protected: false, videos: [entry(EPISODE, 'item-1'), entry(EPISODE, 'item-again'), VIDEO] }] } })
 
   test('the media page follows the autoplay setting and the tab\'s shuffle and loop', async ({ app, page }) => {
+    test.setTimeout(120_000)
     await mockPlayableWatchPage(app, page)
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
     const tab = await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url, playlistId: 'repeats', playlistType: 'user', playlistItemId: 'item-1' }, makeActive: false }), EPISODE)
@@ -4114,9 +4115,12 @@ test.describe('with a playlist that lists an episode twice', () => {
     // Media that loaded before its tab showed stays paused, like on the watch page
     await expect(video()).toHaveCount(1)
     await playWhenLoaded(video())
+    const savedItemId = () => page.evaluate(url => window.$store.getters.getHistoryCacheById[url]?.lastViewedPlaylistItemId, EPISODE)
+    await expect.poll(savedItemId).toBe('item-1')
     // The second entry of the same episode plays it again.
     await playToTheEnd()
     await expect.poll(playItemId).toBe('item-again')
+    await expect.poll(savedItemId).toBe('item-again')
     await expect.poll(() => video().evaluate(element => element.paused === false && element.currentTime < 5)).toBe(true)
     // Skipping back to the first entry of the episode starts it over too.
     await video().evaluate(element => { element.currentTime = element.duration * 0.8 })

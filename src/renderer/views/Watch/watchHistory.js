@@ -182,6 +182,18 @@ export const watchHistoryMethods = {
     this.latestHistoryWrite = trackAppExitWrite(this.updateLastViewedPlaylist(playlist))
   },
 
+  /** Saves the playlist of a replay after the first play's record and playlist, which can still be saving. */
+  persistReplayedPlaylist() {
+    const playlist = this.lastViewedPlaylistUpdate()
+    if (!playlist) return
+    const save = () => {
+      // A failed write kept the first play's playlist for the next one.
+      if (this.pendingLastViewedPlaylist?.videoId === playlist.videoId) this.pendingLastViewedPlaylist = playlist
+      else this.saveLastViewedPlaylist(playlist)
+    }
+    Promise.resolve(this.latestHistoryWrite).then(save, save)
+  },
+
   /**
    * Lets the history and watched progress change once the viewer has played
    * the video for a few seconds or chosen a position, so opening it only to

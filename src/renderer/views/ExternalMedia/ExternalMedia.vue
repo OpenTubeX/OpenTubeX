@@ -1967,14 +1967,15 @@ function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
 /**
  * The playlist that the history remembers, like on the watch page: the one the
  * media plays in, or else the one it was queued from.
+ * @param {Record<string, unknown>} [query] of the route that plays the media
  * @returns {{ lastViewedPlaylistId?: string, lastViewedPlaylistType?: string, lastViewedPlaylistItemId?: string }}
  *   empty to keep the saved one
  */
-function lastViewedPlaylistFields() {
+function lastViewedPlaylistFields(query = route.query) {
   if (!store.getters.getSaveVideoHistoryWithLastViewedPlaylist ||
     // The last save of media that the page is leaving
-    getExternalMediaHistoryId(route.query.url) !== historyId.value) return {}
-  const opened = route.query.playlistType === 'user' && route.query.playlistId ? route.query : null
+    getExternalMediaHistoryId(query.url) !== historyId.value) return {}
+  const opened = query.playlistType === 'user' && query.playlistId ? query : null
   const { playlistId, playlistType, playlistItemId } = opened ?? queuedFromPlaylist ?? {}
   if (!playlistId) return {}
   const listed = !store.getters.getPlaylistsReady || store.getters.getPlaylist(playlistId)?.videos.some(video =>
@@ -1988,6 +1989,18 @@ function lastViewedPlaylistFields() {
   }
   // A link to a playlist that no longer has the media clears it
   return opened ? { lastViewedPlaylistId: '', lastViewedPlaylistType: '', lastViewedPlaylistItemId: null } : {}
+}
+
+/**
+ * Media that plays again from another playlist entry or the queue doesn't load
+ * again, so its history entry takes the playlist then.
+ * @param {Record<string, unknown>} [query] of the route that plays the media
+ */
+function saveReplayedPlaylist(query) {
+  if (!historyAdded || !savesHistory.value || !source.value || source.value.isLive) return
+  const playlist = lastViewedPlaylistFields(query)
+  if (!playlist.lastViewedPlaylistId) return
+  trackAppExitWrite(store.dispatch('updateLastViewedPlaylist', { videoId: historyId.value, ...playlist }))
 }
 
 function engageHistory() {
@@ -2504,12 +2517,9 @@ function playNextQueuedItem({ autoplay = true } = {}) {
   }
   const plays = queued || autoplay
   if (restartsCurrentMedia) {
-    if (item.fromPlaylist) {
-      queuedFromPlaylist = item.fromPlaylist
-      const playlist = lastViewedPlaylistFields()
-      if (historyAdded && savesHistory.value && playlist.lastViewedPlaylistId) {
-        trackAppExitWrite(store.dispatch('updateLastViewedPlaylist', { videoId: historyId.value, ...playlist }))
-      }
+    if (queued) {
+      queuedFromPlaylist = item.fromPlaylist ?? null
+      saveReplayedPlaylist(resolved.query)
     }
     if (routeWithoutQuery(fullPath, 'timestamp') !== routeWithoutQuery(route.fullPath, 'timestamp')) router.push(location)
     seekTo(0)
@@ -2990,6 +3000,14 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
 const queuedAutoplay = ref(false)
 /** @type {{ playlistId: string, playlistType: string, playlistItemId?: string } | null} the playlist the media was queued from */
 let queuedFromPlaylist = null
+/** @returns {boolean} whether the queue played this media */
+function takePlayedQueueItem() {
+  const { playedVideo } = store.state.watchQueue
+  if (playedVideo === null || playedVideo.videoId !== historyId.value) return false
+  queuedFromPlaylist = playedVideo.fromPlaylist ?? null
+  store.commit('setPlayedQueueVideo', null)
+  return true
+}
 // Also the downloaded file, such as when Downloads plays the media that streams here
 watch([() => route.query.url, () => route.query.downloadId, () => route.query.downloadFilePath], ([url]) => {
   queuedAutoplay.value = takeQueuedPlayback(tabId, route.fullPath)
@@ -2998,11 +3016,14 @@ watch([() => route.query.url, () => route.query.downloadId, () => route.query.do
   leftFullWindow.value = false
   loadMedia(url)
   // After `loadMedia` saved the position of the previous media
-  const { playedVideo } = store.state.watchQueue
-  const openedFromQueue = playedVideo !== null && playedVideo.videoId === historyId.value
-  queuedFromPlaylist = (openedFromQueue && playedVideo.fromPlaylist) || null
-  if (openedFromQueue) store.commit('setPlayedQueueVideo', null)
+  queuedFromPlaylist = null
+  takePlayedQueueItem()
 }, { immediate: true })
+// Playing the open media again from the queue or another playlist entry doesn't load it
+watch(() => store.state.watchQueue.playedVideo, () => {
+  if ((isTabPresented?.value ?? true) && takePlayedQueueItem()) saveReplayedPlaylist()
+})
+watch([() => route.query.playlistId, () => route.query.playlistItemId], () => saveReplayedPlaylist())
 // Media that parental control kept from loading loads once it allows it
 watch(ageRestricted, (restricted, wasRestricted) => {
   if (wasRestricted && !restricted && !loading.value && source.value === null) loadMedia(route.query.url)

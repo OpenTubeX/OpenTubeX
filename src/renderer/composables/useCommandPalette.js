@@ -188,8 +188,6 @@ export function useCommandPalette({
   function playQueuedVideoFromCommandPalette(location) {
     const currentRoute = store.getters.getTabById(presentedTabId.value)?.route
     if (currentRoute && routeWithoutQuery(router.resolve(location).fullPath, 'timestamp') === routeWithoutQuery(currentRoute.fullPath, 'timestamp')) {
-      // No Watch page loads to take the marker, and the current video was already checked.
-      store.commit('setPlayedQueueVideo', null)
       tabMediaCoordinator.dispatchAction('seekto', { seekTime: 0 }, presentedTabId.value)
       tabMediaCoordinator.dispatchAction('play', {}, presentedTabId.value)
       return

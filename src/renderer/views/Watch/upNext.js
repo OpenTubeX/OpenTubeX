@@ -446,6 +446,17 @@ export const upNextMethods = {
     this.$store.commit('setPlayedQueueVideo', null)
   },
 
+  /**
+   * The open video plays again from the queue, without loading again.
+   * @param {{ fromPlaylist?: { playlistId: string, playlistType: string, playlistItemId?: string } }} video
+   */
+  handleQueuedReplay: function (video) {
+    // Its first play keeps a following copy.
+    this.openedFromQueue = true
+    this.queuedFromPlaylist = video.fromPlaylist ?? null
+    if (this.queuedFromPlaylist && this.playbackHistoryStarted) this.persistReplayedPlaylist()
+  },
+
   playNextQueuedVideo: function () {
     const nextVideo = this.nextQueuedVideo
     if (!nextVideo?.videoId) {
@@ -465,12 +476,7 @@ export const upNextMethods = {
     if (restartsCurrentVideo && this.blockPlaybackForWellbeing(this.getWellbeingPlaybackSeconds(0))) return true
     this.$store.commit('removeVideoFromWatchQueue', nextVideo.queueItemId)
     if (restartsCurrentVideo) {
-      // The replay comes from the queue, so its first play keeps a following copy.
-      this.openedFromQueue = true
-      if (nextVideo.fromPlaylist) {
-        this.queuedFromPlaylist = nextVideo.fromPlaylist
-        if (this.playbackHistoryStarted) this.handlePlaylistPersisting()
-      }
+      this.handleQueuedReplay(nextVideo)
       this.restartCurrentVideo()
     } else {
       // The playlist continues after the queue, from where the queue interrupted it.

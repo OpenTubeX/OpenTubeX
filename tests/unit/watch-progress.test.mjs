@@ -467,6 +467,29 @@ test('playing a video on its own keeps its saved playlist, and a link to a playl
   assert.equal(update({ tabRoute: { query: { playlistId: 'playlist' } }, queuedFromPlaylist }).lastViewedPlaylistId, 'playlist')
 })
 
+test('a replay from the queue saves its playlist after the one the first play is still saving', async () => {
+  const saved = []
+  let finishRead
+  const view = playlistHistoryView({
+    $store: {
+      state: { history: { historyDeferred: true } },
+      dispatch: () => new Promise(resolve => { finishRead = resolve }),
+    },
+    updateHistory: async () => true,
+    updateLastViewedPlaylist: async playlist => { saved.push(playlist.lastViewedPlaylistId) },
+    handleQueuedReplay: methods.handleQueuedReplay,
+    persistReplayedPlaylist: methods.persistReplayedPlaylist,
+    tabRoute: { query: {} },
+    playlistId: '',
+    queuedFromPlaylist: { playlistId: 'first', playlistType: 'user', playlistItemId: 'item' },
+  })
+  view.startPlaybackHistory()
+  view.handleQueuedReplay({ fromPlaylist: { playlistId: 'second', playlistType: 'user', playlistItemId: 'item' } })
+  finishRead()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(saved.at(-1), 'second')
+})
+
 test('refreshing the metadata of a video that just joined the history keeps the playlist still being saved', async () => {
   let stored
   let queue = Promise.resolve()

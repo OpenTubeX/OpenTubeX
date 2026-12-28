@@ -103,8 +103,10 @@ export function useCapacitorIntegrations({
   /**
    * Continues in the video's playlist, like Home's Continue watching shelf.
    * @param {{ videoId: string, seconds: number }} video
+   * @param {Promise<unknown>} startupHistoryReady
    */
-  async function openContinueWatchingVideo({ videoId, seconds }) {
+  async function openContinueWatchingVideo({ videoId, seconds }, startupHistoryReady) {
+    await startupHistoryReady
     await store.dispatch('ensureHistoryEntries', [videoId]).catch(error => console.error('Failed to read the watch history', error))
     return openInternalPath(savedVideoRoute(videoId, {
       ...(store.getters.getSaveVideoHistoryWithLastViewedPlaylist
@@ -119,8 +121,10 @@ export function useCapacitorIntegrations({
    * right away, so their bridge round-trips overlap with settings and tabs
    * initialization.
    * @param {Promise<void>} startupTabsReady resolves once the saved tabs are restored
+   * @param {() => Promise<unknown>} getStartupHistoryReady resolves once the history is loaded, or its
+   *   entries can be read. Only called after the tabs are restored.
    */
-  async function enableCapacitorIntegrations(startupTabsReady) {
+  async function enableCapacitorIntegrations(startupTabsReady, getStartupHistoryReady) {
     const openUrl = async url => {
       if (!url) return
       await startupTabsReady
@@ -158,7 +162,7 @@ export function useCapacitorIntegrations({
           if (supportsYtDlp) await playDownloadFromHomeWidget(widgetPage.downloadId)
           return
         }
-        if (widgetPage.videoId !== undefined) return openContinueWatchingVideo(widgetPage)
+        if (widgetPage.videoId !== undefined) return openContinueWatchingVideo(widgetPage, getStartupHistoryReady())
         if (widgetPage.route) return openInternalPath(widgetPage.route)
         const focusSearch = () => {
           if (document.getElementById('app')?.inert) {

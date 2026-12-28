@@ -1248,6 +1248,12 @@ export default defineComponent({
     canSkipToNextVideo() {
       this.syncMediaSessionSkipHandlers()
     },
+    // Playing the open video from the queue loads no page that takes the item.
+    '$store.state.watchQueue.playedVideo'(video) {
+      if (video?.videoId !== this.videoId || !this.isCurrentlyPresented()) return
+      this.$store.commit('setPlayedQueueVideo', null)
+      this.handleQueuedReplay(video)
+    },
     canSkipToPreviousVideo() {
       this.syncMediaSessionSkipHandlers()
     },
