@@ -118,12 +118,16 @@ class SelectingYoutubeDL(FakeYoutubeDL):
 class PartYoutubeDL(FakeYoutubeDL):
     calls = []
     barrier = None
+    progress = None
 
     def download(self, urls):
         PartYoutubeDL.calls.append((self.options.get('playlist_items'), self.options.get('autonumber_start'), urls))
+        folder = Path(self.options['paths']['home'])
+        if self.options.get('playlist_items') in (None, '1::2') and self.options.get('autonumber_start') == 1:
+            self.options['postprocessor_hooks'][0]({'status': 'started', 'postprocessor': 'Merger', 'info_dict': {}})
+            PartYoutubeDL.progress = json.loads((folder / 'progress.json').read_text())
         # Every part must be running before any of them finishes.
         PartYoutubeDL.barrier.wait(timeout=10)
-        folder = Path(self.options['paths']['home'])
         name = f"{self.options.get('playlist_items') or self.options.get('autonumber_start')}.mp4".replace(':', '_')
         folder.joinpath(name).write_bytes(b'media')
         self.options['postprocessor_hooks'][0]({
@@ -186,7 +190,12 @@ class IOSYtDlpPythonTest(unittest.TestCase):
                 })
                 self.assertEqual(sorted(PartYoutubeDL.calls, key=str), sorted(expected, key=str))
                 self.assertEqual(len(result['files']), 2)
-                self.assertEqual(json.loads((stage / 'progress.json').read_text())['activeParts'], 0)
+                # The second part, which has no video yet, still needs the network
+                self.assertEqual(PartYoutubeDL.progress['status'], 'processing')
+                self.assertTrue(PartYoutubeDL.progress['usesNetwork'])
+                progress = json.loads((stage / 'progress.json').read_text())
+                self.assertEqual(progress['activeParts'], 0)
+                self.assertFalse(progress['usesNetwork'])
 
     @patch.object(bridge.yt_dlp, 'YoutubeDL', SelectingYoutubeDL)
     def test_default_downloads_select_ios_playable_tracks(self):

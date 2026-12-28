@@ -328,7 +328,8 @@ def _download(request):
             data = {**shown['current'], 'status': shown['status'], 'percent': shown['percent'],
                     'speed': None if speed is None else FileDownloader.format_speed(speed).strip(),
                     'eta': None if shown['eta'] is None else FileDownloader.format_eta(shown['eta']).strip(),
-                    'activeParts': len(active), 'stepStartedAt': shown['stepStartedAt']}
+                    'activeParts': len(active), 'stepStartedAt': shown['stepStartedAt'],
+                    'usesNetwork': any(part['status'] in ('preparing', 'downloading') for part in active)}
             for key in ('step', 'output'):
                 if shown[key] is not None:
                     data[key] = shown[key]

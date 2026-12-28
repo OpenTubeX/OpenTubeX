@@ -510,8 +510,10 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
 
     /// Processing works on files that are downloaded already. The status is that of only one part of a playlist.
     private func usesNetwork(_ id: Int) -> Bool {
-        let parts = records[id]?["activeVideos"] as? [[String: Any]] ?? []
-        return ([records[id] ?? [:]] + parts).contains { ["preparing", "downloading"].contains($0["status"] as? String ?? "") }
+        if ["preparing", "downloading"].contains(records[id]?["status"] as? String ?? "") { return true }
+        guard let data = try? Data(contentsOf: progressFile(for: id)),
+              let progress = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
+        return progress["usesNetwork"] as? Bool == true
     }
 
     /// Marks the queued downloads that wait for an unmetered network
@@ -995,7 +997,6 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                     self.records[id]?["eta"] = NSNull()
                     // The export copies the files into the chosen folder
                     self.records[id]?["step"] = "Save"
-                    self.records[id]?["activeVideos"] = nil
                     self.records[id]?["output"] = nil
                     self.records[id]?["stepStartedAt"] = Int(Date().timeIntervalSince1970 * 1000)
                     self.publish(id)
