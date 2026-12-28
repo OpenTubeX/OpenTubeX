@@ -97,7 +97,7 @@
     "@capawesome/capacitor-settings-launcher": "^9.0.0",
     "@capawesome/capacitor-volume": "^0.2.0",
     "@floating-ui/dom": "^1.8.1",
-    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/figtree": "^6.0.0",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/google-sans": "^5.3.5",
     "@fontsource-variable/ibm-plex-sans": "^5.3.1",
