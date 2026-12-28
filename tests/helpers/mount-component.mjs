@@ -89,6 +89,18 @@ export async function setUpComponent(path, { props, stand, load } = {}) {
 }
 
 /**
+ * Runs a composable as `setUpComponent` runs a component.
+ * @param {string} path of its module, which has the same name, relative to the repository root
+ * @param {Omit<Parameters<typeof mountComponent>[1], 'props' | 'provide'>} options as for `mountComponent`
+ * @returns {Promise<Record<string, any>>} all of its bindings
+ */
+export async function setUpComposable(path, { stand, load } = {}) {
+  const defaults = { i18n: { global: (stand?.useI18n ?? useI18n)() }, useI18n, ...inactive, document: inert, store: { getters: {} } }
+  const module = await loadModule(path, { ...defaults, ...stand }, { shallow: true, composables: false, reuse: true, ...load, optional: Object.keys(defaults) })
+  return mountComposable(module[/(\w+)\.js$/.exec(path)[1]]).bindings
+}
+
+/**
  * Calls a composable in a component of its own.
  * @template T
  * @param {() => T} run

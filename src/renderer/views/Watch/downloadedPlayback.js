@@ -315,7 +315,8 @@ export const downloadedPlaybackMethods = {
       !(this.$store.getters.getEnableDownloads && !this.$store.state.downloads.ytDlpDownloadsLoaded)) return
     this.downloadedPlaybackFallbackTimer = setTimeout(() => {
       if (this.isCurrentVideoLoad(loadGeneration, videoId) && this.isLoading && !this.localFilePlayback && !this.showFamilyFriendlyOnly) {
-        this.finishDownloadedPlaybackWithoutMetadata()
+        // The records can take longer than that
+        if (!this.finishDownloadedPlaybackWithoutMetadata()) this.scheduleDownloadedPlaybackFallback(loadGeneration, videoId)
       }
     }, DOWNLOADED_PLAYBACK_METADATA_TIMEOUT_MS)
   },

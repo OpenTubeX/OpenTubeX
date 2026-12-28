@@ -102,3 +102,37 @@ test('restoring history merges into the saved records without dropping ones save
   assert.equal(saved.get('video-1').watchProgress, 50)
   assert.equal(saved.get('video-9').watchProgress, 42)
 })
+
+test('importing the same history again writes only what changed', async (t) => {
+  const { db, History, measure } = await fixture(t)
+  const backup = Array.from({ length: COUNT + 1 }, (_, index) => ({ ...record(index), _id: `backup-${index}`, isWatched: false }))
+  const first = await measure(() => History.mergeBackup(backup))
+  assert.equal(first.commits, 2, 'one for every thousand records')
+  assert.equal(await db.history.countAsync({}), COUNT + 1)
+  const stored = await db.history.findOneAsync({ videoId: 'video-5' })
+
+  const again = await measure(() => History.mergeBackup(backup))
+  assert.deepEqual([again.result.length, again.commits], [COUNT + 1, 0])
+
+  const newer = await measure(() => History.mergeBackup(backup.map((entry, index) => index === 5 ? { ...entry, watchProgress: 30, timeWatched: COUNT * 2 } : entry)))
+  assert.equal(newer.commits, 1)
+  assert.deepEqual(await db.history.findOneAsync({ videoId: 'video-5' }), { ...stored, watchProgress: 30, timeWatched: COUNT * 2 })
+  assert.equal(await db.history.countAsync({}), COUNT + 1)
+})
+
+test('an import reaches the record that loading keeps when a video is stored twice', async (t) => {
+  for (const times of [[100, 100], [100, 50], [50, 100]]) {
+    const { db, History } = await fixture(t)
+    await db.history.insertAsync(times.map((timeWatched, index) => ({ ...record(1), _id: `copy-${index}`, isWatched: false, timeWatched })))
+    await History.mergeBackup([{ ...record(1), watchProgress: 60, timeWatched: 100, isWatched: true }])
+    const [loaded, ...others] = await History.find()
+    assert.deepEqual([loaded.watchProgress, loaded.isWatched, others.length], [60, true, 0], String(times))
+  }
+})
+
+test('a record that cannot be stored does not keep the rest of an import out', async (t) => {
+  const { db, History } = await fixture(t)
+  const backup = Array.from({ length: COUNT + 200 }, (_, index) => ({ ...record(index), isWatched: false, ...(index === 7 && { 'not.allowed': 1 }) }))
+  await assert.rejects(History.mergeBackup(backup), /cannot contain/)
+  assert.equal(await db.history.countAsync({}), COUNT + 199)
+})

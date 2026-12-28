@@ -526,7 +526,10 @@ async function verifyChannelsHidden() {
     if ((tag.preferredName === '' || !tag.icon) && checkYoutubeChannelId(tag.name)) {
       channelHiderDisabled.value = true
 
-      const { preferredName, icon, iconHref, invalidId } = await findChannelTagInfoWrapper(tag.name)
+      const { preferredName, icon, iconHref, invalidId, err } = await findChannelTagInfoWrapper(tag.name)
+      // Keep what is saved, such as a name without an avatar
+      if (err) continue
+
       const info = invalidId
         ? { name: tag.name, invalid: invalidId }
         : { name: tag.name, preferredName, icon, iconHref }
