@@ -255,7 +255,19 @@ object WatchSessions {
         if (isPlayerRoute(tab.entry.route)) {
             // Its page is open, so it shows the video, which still starts with sound only.
             backgroundRoute = route.fullPath
-            TabStore.open(route.fullPath, preview, tabId = tab.id)
+            if (route.fullPath != tab.entry.route) {
+                TabStore.open(route.fullPath, preview, tabId = tab.id)
+                return
+            }
+            // The tab stays as it is, so nothing else opens the page again.
+            handles[tab.id]?.let(::takePlayer)
+            scope.launch {
+                try {
+                    open(tab.id, route, tab.isIncognito)
+                } catch (error: CoreException) {
+                    Effects.report(error)
+                }
+            }
             return
         }
         // A video that failed has nothing to go on with, so a new page loads it again.
@@ -268,11 +280,11 @@ object WatchSessions {
             return openDetached(handle, route.fullPath, preview, tab.isIncognito)
         }
         handle.isDetached = true
+        // First, as the core then goes on with the sound only, and its commands reach just the page that has the player.
+        takePlayer(handle)
         scope.launch {
             try {
                 openInCore(handle, handle.route, tab.isIncognito, "audio", preview.title)
-                if (current !== handle) takePlayer(handle)
-                handle.action("playInBackground")
             } catch (error: CoreException) {
                 Effects.report(error)
             }

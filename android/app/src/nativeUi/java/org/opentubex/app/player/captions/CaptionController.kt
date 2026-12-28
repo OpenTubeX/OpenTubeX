@@ -336,9 +336,17 @@ private fun CaptionCue.toCue() = Cue(startMs / 1000.0, endMs / 1000.0, listOf(Sp
 internal fun androidx.media3.common.text.CueGroup.toCues(): List<Cue> = cues.mapNotNull { cue ->
     val text = cue.text?.toString()?.trim()?.ifEmpty { null } ?: return@mapNotNull null
     val hasLine = cue.lineType == androidx.media3.common.text.Cue.LINE_TYPE_FRACTION && cue.line in 0f..1f
+    val endsAtLine = hasLine && cue.lineAnchor == androidx.media3.common.text.Cue.ANCHOR_TYPE_END
+    val line = cue.line * 100
+    // At an edge, there is still room for the text
+    val room = minOf(100f, 5f + text.lines().size * 5.33f)
     Cue(
         0.0, Double.MAX_VALUE, listOf(Span(text)),
-        region = if (hasLine) Cue.Region(top = cue.line * 100, height = 100 - cue.line * 100) else Cue.Region(),
-        vertical = if (hasLine) Cue.Vertical.Top else Cue.Vertical.Bottom,
+        region = when {
+            !hasLine -> Cue.Region()
+            endsAtLine -> Cue.Region(height = maxOf(room, line))
+            else -> minOf(100 - room, line).let { top -> Cue.Region(top = top, height = 100 - top) }
+        },
+        vertical = if (hasLine && !endsAtLine) Cue.Vertical.Top else Cue.Vertical.Bottom,
     )
 }
