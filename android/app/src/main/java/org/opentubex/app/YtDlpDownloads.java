@@ -310,24 +310,43 @@ final class YtDlpDownloads {
 
     /**
      * Puts running downloads that need an unmetered network back in the queue once the network is metered,
-     * where they keep their partial files. A live recording would start over, so it ends and is saved instead.
+     * where they keep their partial files. A live recording would start over, so it ends and is saved first.
      */
     private void stopOnMeteredNetwork() throws Exception {
         List<Long> restricted = new ArrayList<>();
         for (long id : running) {
             JSONObject record = records.get(id);
-            // Processing works on files that are downloaded already
-            if (record != null && asList("preparing", "downloading").contains(record.optString("status")) &&
-                YtDlpAutomaticDownloads.requiresUnmetered(record, configuration)) restricted.add(id);
+            if (!isExecuting(id) || !YtDlpAutomaticDownloads.requiresUnmetered(record, configuration)) continue;
+            // The row shows only one of the parts
+            List<JSONObject> parts = partProgress.get(id);
+            if (parts == null ? usesNetwork(record) : parts.stream().anyMatch(YtDlpDownloads::usesNetwork)) restricted.add(id);
         }
         if (restricted.isEmpty() || !conditions.metered()) return;
         List<Long> requeued = new ArrayList<>();
         for (long id : restricted) {
-            JSONObject record = records.get(id);
-            if (isRecordingLive(record) && record.optString("status").equals("downloading")) control(id, "stop", 0);
-            else requeued.add(id);
+            control(id, "stop", 0);
+            List<JSONObject> parts = partProgress.get(id);
+            if (parts == null || parts.stream().noneMatch(part -> !part.optBoolean("done") && isRecording(part))) {
+                requeued.add(id);
+                continue;
+            }
+            // The other parts stop alone while a recording is saved, and run() requeues the download after it
+            for (int index = 0; index < parts.size(); index++) {
+                JSONObject part = parts.get(index);
+                if (usesNetwork(part) && !isRecording(part) && YtDlpRuntime.stop(id, index)) part.put("stopped", true);
+            }
         }
         if (!requeued.isEmpty()) pauseOrCancel(requeued, "queued");
+    }
+
+    /** Processing works on files that are downloaded already. */
+    static boolean usesNetwork(JSONObject part) {
+        return !part.optBoolean("done") && asList("preparing", "downloading").contains(part.optString("status"));
+    }
+
+    /** Whether a part records a live stream or saves what it recorded */
+    private static boolean isRecording(JSONObject part) {
+        return part.optBoolean("live") && !part.optString("status").equals("preparing");
     }
 
     /** Marks queued downloads whose requirements are unmet and returns whether any queued download can start. */
@@ -467,7 +486,7 @@ final class YtDlpDownloads {
                 int part = index;
                 downloads.add(() -> {
                     try {
-                        YtDlpRuntime.execute(context, parts.get(part), part == 0 ? "download-" + id : "download-" + id + "-" + part, line -> {
+                        YtDlpRuntime.execute(context, parts.get(part), YtDlpRuntime.processName(id, part), line -> {
                             // One call, so parts running at the same time cannot interleave a record.
                             if (line.startsWith(fileLine)) completedOutput.append(line + '\n');
                             appendLog(id, partCount > 1 ? "[" + (part + 1) + "/" + partCount + "] " : "", line);
@@ -499,13 +518,21 @@ final class YtDlpDownloads {
             joinAll(helpers);
             Exception downloadError = null;
             for (Exception error : errors) if (downloadError == null) downloadError = error;
+            boolean requeue;
             synchronized (this) {
                 if (!isExecuting(id) || Thread.currentThread().isInterrupted()) return;
-                // Losing the network that it needs doesn't fail a download, which waits for the next one
-                if (downloadError != null && YtDlpAutomaticDownloads.requiresUnmetered(record, configuration) && !conditions.unmetered()) {
-                    updateStatus(id, "queued", null);
-                    return;
+                boolean stopped = false;
+                boolean recordingFailed = false;
+                List<JSONObject> states = partProgress.get(id);
+                for (int part = 0; part < errors.length; part++) {
+                    if (errors[part] == null) continue;
+                    if (states.get(part).optBoolean("stopped")) stopped = true;
+                    else if (isRecording(states.get(part))) recordingFailed = true;
                 }
+                // Losing the network that it needs doesn't fail a download, which waits for the next one.
+                // A live recording would start over, so it fails as it does without the requirement.
+                requeue = stopped || downloadError != null && !recordingFailed &&
+                    YtDlpAutomaticDownloads.requiresUnmetered(record, configuration) && !conditions.unmetered();
             }
             startSaving(id);
             Map<String, JSONObject> metadata = new HashMap<>();
@@ -588,6 +615,10 @@ final class YtDlpDownloads {
             boolean finished;
             synchronized (this) {
                 if (!isExecuting(id)) return;
+                if (requeue) {
+                    updateStatus(id, "queued", null);
+                    return;
+                }
                 String error = downloadError == null ? null
                     : downloadError.getMessage() == null ? downloadError.getClass().getSimpleName()
                     : downloadError.getMessage().isEmpty() ? "DOWNLOAD_STOPPED_UNEXPECTEDLY" : downloadError.getMessage();
@@ -1147,6 +1178,7 @@ final class YtDlpDownloads {
 
     /** yt-dlp has finished, and the files are copied into the chosen folder */
     private synchronized void startSaving(long id) throws Exception {
+        partProgress.remove(id);
         JSONObject record = records.get(id);
         record.put("step", "Save").put("stepStartedAt", System.currentTimeMillis());
         record.remove("output");

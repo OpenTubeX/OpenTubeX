@@ -487,6 +487,8 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     func networkChanged(_ network: NetworkKind?) {
         guard network != self.network else { return }
         self.network = network
+        // Restored downloads must not start before the page has sent the setting
+        guard !configuration.isEmpty else { return }
         requeueOnMeteredNetwork()
         startNext()
     }
@@ -496,13 +498,20 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
     /// Puts running downloads back in the queue once the network is metered. They keep their partial files.
     private func requeueOnMeteredNetwork() {
         guard waitsForUnmeteredNetwork, network == .metered else { return }
-        // Processing works on files that are downloaded already
-        for id in running where ["preparing", "downloading"].contains(records[id]?["status"] as? String ?? "") {
-            try? Data().write(to: controlFile(for: id))
+        for id in running where !isInterrupted(id) && usesNetwork(id) {
+            // Without the control file it would go on, so the next refresh tries again
+            guard (try? Data().write(to: controlFile(for: id))) != nil else { continue }
             records[id]?["status"] = "queued"
             for key in Self.activityKeys { records[id]?[key] = nil }
             publish(id)
         }
+        refreshWaiting()
+    }
+
+    /// Processing works on files that are downloaded already. The status is that of only one part of a playlist.
+    private func usesNetwork(_ id: Int) -> Bool {
+        let parts = records[id]?["activeVideos"] as? [[String: Any]] ?? []
+        return ([records[id] ?? [:]] + parts).contains { ["preparing", "downloading"].contains($0["status"] as? String ?? "") }
     }
 
     /// Marks the queued downloads that wait for an unmetered network
@@ -986,6 +995,7 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
                     self.records[id]?["eta"] = NSNull()
                     // The export copies the files into the chosen folder
                     self.records[id]?["step"] = "Save"
+                    self.records[id]?["activeVideos"] = nil
                     self.records[id]?["output"] = nil
                     self.records[id]?["stepStartedAt"] = Int(Date().timeIntervalSince1970 * 1000)
                     self.publish(id)

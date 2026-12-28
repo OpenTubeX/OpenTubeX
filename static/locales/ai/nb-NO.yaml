@@ -3413,7 +3413,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Dette yt-dlp-valget er ikke tillatt: {option}'
   Customize Download: 'Tilpass…'
   Download Started: 'Begynte å laste ned «{title}»'
-  Download Waiting for Unmetered Network: '«{title}» lastes ned på et nettverk uten datamåling'
+  Download Waiting for Unmetered Network: '«{title}» venter på et nettverk uten datamåling'
   Already Downloading: '«{title}» lastes allerede ned'
   Stop Recording: "Stopp opptak"
   Recording: "Tar opp"

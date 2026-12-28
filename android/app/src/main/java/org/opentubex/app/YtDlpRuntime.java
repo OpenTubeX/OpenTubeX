@@ -331,9 +331,18 @@ final class YtDlpRuntime {
 
     /** Interrupts the process of one part of a download, as Ctrl+C would, and returns whether it got the signal. */
     static boolean interrupt(long id, int part) {
-        RunningProcess process = PROCESSES.get(part == 0 ? "download-" + id : "download-" + id + "-" + part);
+        RunningProcess process = PROCESSES.get(processName(id, part));
         return process != null && process.interrupt();
     }
+
+    /** Stops the process of one part of a download, and returns whether it was running. */
+    static boolean stop(long id, int part) {
+        RunningProcess process = PROCESSES.get(processName(id, part));
+        if (process != null) process.stop();
+        return process != null;
+    }
+
+    static String processName(long id, int part) { return part == 0 ? "download-" + id : "download-" + id + "-" + part; }
 
     /** Stops every process of a download, including the other parts of a split playlist. */
     static void cancel(long id) {

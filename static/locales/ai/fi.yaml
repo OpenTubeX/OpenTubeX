@@ -3417,7 +3417,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Tämä yt-dlp-valinta ei ole sallittu: {option}'
   Customize Download: 'Mukauta…'
   Download Started: 'Kohteen ”{title}” lataus aloitettiin'
-  Download Waiting for Unmetered Network: '”{title}” ladataan rajoittamattomassa verkossa'
+  Download Waiting for Unmetered Network: '”{title}” odottaa rajoittamatonta verkkoa'
   Already Downloading: 'Kohdetta ”{title}” ladataan jo'
   Stop Recording: "Lopeta tallennus"
   Recording: "Tallennetaan"

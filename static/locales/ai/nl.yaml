@@ -3476,7 +3476,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Deze yt-dlp-optie is niet toegestaan: {option}'
   Customize Download: 'Aanpassen…'
   Download Started: 'Downloaden van ‘{title}’ gestart'
-  Download Waiting for Unmetered Network: '‘{title}’ wordt gedownload op een netwerk zonder datalimiet'
+  Download Waiting for Unmetered Network: '‘{title}’ wacht op een netwerk zonder datalimiet'
   Already Downloading: '‘{title}’ wordt al gedownload'
   Stop Recording: "Opname stoppen"
   Recording: "Opnemen"

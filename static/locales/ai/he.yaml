@@ -3470,7 +3470,7 @@ Downloads:
   Unsupported yt-dlp Option: 'אפשרות yt-dlp זו אינה מותרת: {option}'
   Customize Download: 'התאמה אישית…'
   Download Started: 'ההורדה של "{title}" התחילה'
-  Download Waiting for Unmetered Network: '"{title}" יורד ברשת ללא הגבלת נתונים'
+  Download Waiting for Unmetered Network: '"{title}" ממתין לרשת ללא הגבלת נתונים'
   Already Downloading: '"{title}" כבר בהורדה'
   Stop Recording: "עצירת ההקלטה"
   Recording: "מקליט"

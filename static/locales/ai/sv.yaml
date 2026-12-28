@@ -3408,7 +3408,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Det här yt-dlp-alternativet är inte tillåtet: {option}'
   Customize Download: 'Anpassa…'
   Download Started: 'Började ladda ned ”{title}”'
-  Download Waiting for Unmetered Network: '”{title}” laddas ned på ett obegränsat nätverk'
+  Download Waiting for Unmetered Network: '”{title}” väntar på ett obegränsat nätverk'
   Already Downloading: '”{title}” laddas redan ned'
   Stop Recording: "Stoppa inspelning"
   Recording: "Spelar in"

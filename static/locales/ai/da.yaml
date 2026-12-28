@@ -3500,7 +3500,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Denne yt-dlp-indstilling er ikke tilladt: {option}'
   Customize Download: 'Tilpas…'
   Download Started: 'Begyndte at downloade "{title}"'
-  Download Waiting for Unmetered Network: '"{title}" downloades på et netværk uden datamåling'
+  Download Waiting for Unmetered Network: '"{title}" venter på et netværk uden datamåling'
   Already Downloading: '"{title}" downloades allerede'
   Stop Recording: "Stop optagelse"
   Recording: "Optager"
