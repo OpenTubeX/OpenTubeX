@@ -106,8 +106,6 @@ Home Page:
   Move section down: Liiguta {section} alla
   Section moved: '{section} liigutati kohale {position}/{total}.'
   Empty description: Siin kuvatakse videod, mille vaatamist alustad, kasutatud esitusloendid, allalaadimised ja meeldetuletused.
-  All sections hidden: Kõik jaotised on peidetud
-  All sections hidden description: Kohanda avalehte, et mõni jaotis uuesti kuvada.
   Hide subscribed channels: Peida tellitud kanalid
   Hide subscribed channels description: Peidab videod kanalitelt, mille oled tellinud, et uued kanalid saaksid rohkem ruumi.
 Subscriptions:

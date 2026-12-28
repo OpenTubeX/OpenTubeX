@@ -220,8 +220,6 @@ Home Page:
   Section moved: '{section}已移至第 {position} 位，共 {total} 位。'
   Nothing here yet: 这里还没有内容
   Empty description: 您开始观看的视频、使用的播放列表、下载和提醒会显示在这里。
-  All sections hidden: 所有版块均已隐藏
-  All sections hidden description: 自定义首页以重新显示版块。
   Hide subscribed channels: 隐藏已订阅的频道
   Hide subscribed channels description: 隐藏你已订阅频道的视频，为新频道腾出更多空间。
 Subscriptions:
