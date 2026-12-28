@@ -3975,6 +3975,9 @@ Downloads:
   End Time: Pabaigos laikas
   Time Range Invalid: 'Naudokite tokius laikus kaip 1:30 arba 1:02:30; pabaiga turi būti po pradžios.'
   Split by Chapters: Skaidyti į atskirus failus pagal skyrius
+  Precise Cuts: 'Tikslus kirpimas'
+  Precise Cuts Help: 'Perkoduoja vaizdo įrašą, kad jis būtų iškirptas tiksliai pasirinktu laiku, o tai gali užtrukti. Kitu atveju jis atsisiunčiamas visu greičiu, bet gali prasidėti keliomis sekundėmis anksčiau.'
+  Selected Chapters Only: 'Atsisiunčiami tik pasirinkti skyriai, kiekvienas kaip atskiras failas.'
   Remove Segments: Pašalinti segmentus
   Subtitles and Metadata: Subtitrai ir metaduomenys
   Include Subtitles: Įtraukti subtitrus

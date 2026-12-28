@@ -4840,6 +4840,9 @@ Downloads:
   End Time: End time
   Time Range Invalid: 'Use times like 1:30 or 1:02:30, with the end after the start.'
   Split by Chapters: Split into separate files by chapter
+  Precise Cuts: 'Precise cuts'
+  Precise Cuts Help: 'Re-encodes the video to cut it exactly at the chosen times, which can take long. Otherwise it downloads at full speed, but can start a few seconds early.'
+  Selected Chapters Only: 'Only the selected chapters are downloaded, each as its own file.'
   Remove Segments: Remove segments
   Subtitles and Metadata: Subtitles and Metadata
   Include Subtitles: Include subtitles

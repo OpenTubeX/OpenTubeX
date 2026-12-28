@@ -3800,6 +3800,9 @@ Downloads:
   End Time: Eindtyd
   Time Range Invalid: 'Gebruik tye soos 1:30 of 1:02:30, met die einde ná die begin.'
   Split by Chapters: Verdeel per hoofstuk in afsonderlike lêers
+  Precise Cuts: 'Presiese snitte'
+  Precise Cuts Help: 'Herenkodeer die video om dit presies op die gekose tye te sny, wat lank kan duur. Andersins laai dit teen volle spoed af, maar kan ''n paar sekondes vroeër begin.'
+  Selected Chapters Only: 'Slegs die gekose hoofstukke word afgelaai, elk as ''n eie lêer.'
   Remove Segments: Verwyder segmente
   Subtitles and Metadata: Onderskrifte en metadata
   Include Subtitles: Sluit onderskrifte in

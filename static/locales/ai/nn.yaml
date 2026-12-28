@@ -3858,6 +3858,9 @@ Downloads:
   End Time: Sluttid
   Time Range Invalid: 'Bruk tider som 1:30 eller 1:02:30, med slutten etter starten.'
   Split by Chapters: Del i separate filer etter kapittel
+  Precise Cuts: 'Nøyaktige klipp'
+  Precise Cuts Help: 'Kodar videoen på nytt for å klippe han nøyaktig på dei valde tidspunkta, noko som kan ta lang tid. Elles blir han lasta ned i full fart, men kan byrje nokre sekund for tidleg.'
+  Selected Chapters Only: 'Berre dei valde kapitla blir lasta ned, kvart som si eiga fil.'
   Remove Segments: Fjern segment
   Subtitles and Metadata: Undertekstar og metadata
   Include Subtitles: Ta med undertekstar

@@ -3486,6 +3486,9 @@ Downloads:
   End Time: Lopetusaika
   Time Range Invalid: 'Käytä aikoja kuten 1:30 tai 1:02:30; lopun on oltava alun jälkeen.'
   Split by Chapters: Jaa luvut erillisiksi tiedostoiksi
+  Precise Cuts: 'Tarkat leikkaukset'
+  Precise Cuts Help: 'Koodaa videon uudelleen, jotta se leikataan tarkasti valituista kohdista, mikä voi kestää kauan. Muuten se ladataan täydellä nopeudella, mutta voi alkaa muutaman sekunnin liian aikaisin.'
+  Selected Chapters Only: 'Vain valitut luvut ladataan, kukin omana tiedostonaan.'
   Remove Segments: Poista segmenttejä
   Subtitles and Metadata: Tekstitykset ja metatiedot
   Include Subtitles: Sisällytä tekstitykset

@@ -49,9 +49,8 @@ function playbackInfoOutputTemplate(formatFields, external = false, storyboardFi
     // yt-dlp appends the extraction's date and time to the title of a livestream, unlike to its fulltitle.
     '{"title":%(fulltitle,title|null)j',
     ...INFO_FIELDS.map(jsonField),
-    ...(external
-      ? [...EXTERNAL_INFO_FIELDS.map(jsonField), ',"chapters":%(chapters.:.{start_time,end_time,title})j', jsonField('subtitles')]
-      : []),
+    ',"chapters":%(chapters.:.{start_time,end_time,title})j',
+    ...(external ? [...EXTERNAL_INFO_FIELDS, 'subtitles'].map(jsonField) : []),
   `,"formats":%(formats.:.{${formatFields}})j`,
   // yt-dlp lists formats only when the extractor returns several. A single
   // media file, such as a Spreaker episode, is its own format.
@@ -169,7 +168,9 @@ export function mapExternalPlaybackMetadata(info) {
       const startSeconds = toFiniteNumber(chapter.start_time)
       const next = chapters[index + 1]
       const nextStartSeconds = next && typeof next === 'object' ? toFiniteNumber(next.start_time) : null
-      const endSeconds = toFiniteNumber(chapter.end_time) ??
+      // The last chapter of a Twitch stream that is still being recorded ends where it starts
+      const statedEndSeconds = toFiniteNumber(chapter.end_time)
+      const endSeconds = (next === undefined && statedEndSeconds === startSeconds ? null : statedEndSeconds) ??
         (startSeconds !== null && nextStartSeconds !== null && nextStartSeconds > startSeconds ? nextStartSeconds : null) ?? duration
       if (startSeconds === null || startSeconds < 0 || (endSeconds !== null && endSeconds <= startSeconds)) return []
       return [{ startSeconds, endSeconds, title: toNonEmptyString(chapter.title) ?? String(index + 1) }]

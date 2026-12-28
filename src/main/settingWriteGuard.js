@@ -3,9 +3,13 @@
 // The external player arguments the user approved in a native dialog.
 export const EXTERNAL_PLAYER_APPROVED_ARGS_SETTING = 'externalPlayerApprovedArgs'
 
+// The folders the user picked for download templates in a native dialog.
+export const TEMPLATE_DOWNLOAD_FOLDERS_SETTING = 'ytDlpTemplateDownloadFolders'
+
 // Written only by native pickers, native dialogs or main-process services.
 const MAIN_PROCESS_SETTINGS = new Set([
   EXTERNAL_PLAYER_APPROVED_ARGS_SETTING,
+  TEMPLATE_DOWNLOAD_FOLDERS_SETTING,
   'screenshotFolderPath',
   'scheduledBackupFolderPath',
   'scheduledBackupStatus',

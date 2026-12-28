@@ -3476,6 +3476,9 @@ Downloads:
   End Time: Čas konce
   Time Range Invalid: 'Zadejte časy jako 1:30 nebo 1:02:30, konec musí být po začátku.'
   Split by Chapters: Rozdělit kapitoly do samostatných souborů
+  Precise Cuts: 'Přesný střih'
+  Precise Cuts Help: 'Překóduje video, aby ho sestříhal přesně ve zvolených časech, což může trvat dlouho. Jinak se stáhne plnou rychlostí, ale může začínat o několik sekund dříve.'
+  Selected Chapters Only: 'Stáhnou se jen vybrané kapitoly, každá jako samostatný soubor.'
   Remove Segments: Odebrat úseky
   Subtitles and Metadata: Titulky a metadata
   Include Subtitles: Zahrnout titulky

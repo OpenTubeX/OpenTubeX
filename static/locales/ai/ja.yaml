@@ -3476,6 +3476,9 @@ Downloads:
   End Time: 終了時刻
   Time Range Invalid: '1:30 や 1:02:30 のような形式で入力し、終了は開始より後にしてください。'
   Split by Chapters: チャプターごとに別のファイルへ分割
+  Precise Cuts: '正確にカット'
+  Precise Cuts Help: '指定した時刻で正確にカットするために動画を再エンコードします。時間がかかることがあります。オフの場合は通常の速度でダウンロードされますが、数秒早く始まることがあります。'
+  Selected Chapters Only: '選択したチャプターだけを、それぞれ別のファイルとしてダウンロードします。'
   Remove Segments: 区間を削除
   Subtitles and Metadata: 字幕とメタデータ
   Include Subtitles: 字幕を含める

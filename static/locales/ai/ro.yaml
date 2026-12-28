@@ -3482,6 +3482,9 @@ Downloads:
   End Time: Ora de sfârșit
   Time Range Invalid: 'Folosește timpi precum 1:30 sau 1:02:30, cu sfârșitul după început.'
   Split by Chapters: Împarte în fișiere separate după capitole
+  Precise Cuts: 'Tăieri precise'
+  Precise Cuts Help: 'Recodează videoclipul pentru a-l tăia exact la momentele alese, ceea ce poate dura mult. Altfel, se descarcă la viteză maximă, dar poate începe cu câteva secunde mai devreme.'
+  Selected Chapters Only: 'Se descarcă doar capitolele selectate, fiecare ca fișier propriu.'
   Remove Segments: Elimină segmentele
   Subtitles and Metadata: Subtitrări și metadate
   Include Subtitles: Include subtitrările

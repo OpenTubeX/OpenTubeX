@@ -139,7 +139,7 @@ test.describe('download dialog sizing', { tag: '@scale' }, () => {
       await page.getByRole('menuitem', { name: 'Customize…', exact: true }).click()
       const selection = page.locator('.downloadPromptCard .videoSelection')
       await selection.locator('summary').click()
-      const list = selection.locator('.videoSelectionScroller')
+      const list = selection.locator('.selectionScroller')
       await scrollToBottom(list)
 
       // Widening unwraps the titles, which shortens the list

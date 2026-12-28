@@ -3350,6 +3350,9 @@ Downloads:
   End Time: Lõpuaeg
   Time Range Invalid: 'Kasuta aegu kujul 1:30 või 1:02:30; lõpp peab olema pärast algust.'
   Split by Chapters: Jaga peatükkide kaupa eraldi failideks
+  Precise Cuts: 'Täpne lõikamine'
+  Precise Cuts Help: 'Kodeerib video uuesti, et lõigata see täpselt valitud aegadel, mis võib kaua aega võtta. Muidu laaditakse see alla täiskiirusel, kuid võib alata mõni sekund varem.'
+  Selected Chapters Only: 'Alla laaditakse ainult valitud peatükid, igaüks eraldi failina.'
   Remove Segments: Eemalda segmendid
   Subtitles and Metadata: Subtiitrid ja metaandmed
   Include Subtitles: Kaasa subtiitrid

@@ -86,6 +86,8 @@ export const SETTING_TRAITS = Object.freeze({
   ytDlpFfmpegPath: { transferable: false },
   externalSoftwareUpdateMode: { transferable: false },
   ytDlpDownloadFolderPath: { transferable: false },
+  // Picked in a native dialog on this device.
+  ytDlpTemplateDownloadFolders: { transferable: false },
   ytDlpDownloadCustomArgs: { transferable: false },
   // Templates carry yt-dlp arguments and output paths, like the two above.
   ytDlpDownloadTemplates: { transferable: false },

@@ -1,8 +1,8 @@
-"""Saves the chat replay of a Twitch VOD next to its download, as `<media file>.chat.json`.
+"""Saves the chat replay of a Twitch VOD next to its download, as `<media file>.chat.json.gz`.
 
 Twitch deletes VODs after a few weeks, and their chat with them. The file uses the JSON format of
-TwitchDownloader (https://github.com/lay295/TwitchDownloader), so src/renderer/helpers/twitchChatFile
-reads both. It holds the images of the emotes and badges the chat used, for the services whose
+TwitchDownloader (https://github.com/lay295/TwitchDownloader), which can also be compressed with
+gzip, so src/renderer/helpers/twitchChatFile reads both. It holds the images of the emotes and badges the chat used, for the services whose
 images the user shows, so that the chat also replays offline.
 
 src/ytDlpArguments.js asks for the chat with `--extractor-args opentubextwitchchat:images=…`. The
@@ -17,6 +17,7 @@ import base64
 import collections
 from concurrent.futures import ThreadPoolExecutor
 import datetime
+import gzip
 import json
 import os
 import re
@@ -28,7 +29,7 @@ import time
 from yt_dlp.postprocessor.common import PostProcessor
 
 EXTRACTOR_ARGS_KEY = 'opentubextwitchchat'
-CHAT_SUFFIX = '.chat.json'
+CHAT_SUFFIX = '.chat.json.gz'
 _CHAT_PATH_KEY = '__opentubex_twitch_chat'
 # Where the chat ended up, which the desktop app prints with `--print after_video`
 SAVED_CHAT_KEY = 'opentubex_chat_file'
@@ -253,7 +254,8 @@ class OpenTubeXTwitchChatPP(PostProcessor):
 
         used_emotes, used_words, used_badges = (collections.Counter() for _ in range(3))
         unfinished = f'{path}.part'
-        with open(unfinished, 'wb') as file:
+        # Without a file name in the gzip header, which would be the unfinished one
+        with open(unfinished, 'wb') as compressed, gzip.GzipFile('', 'wb', 6, compressed) as file:
             header = {
                 'FileInfo': {'Version': {'Major': 1, 'Minor': 4, 'Patch': 0}, 'Generator': 'OpenTubeX',
                              'CreatedAt': datetime.datetime.now(datetime.timezone.utc).isoformat()},

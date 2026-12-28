@@ -161,3 +161,19 @@ test('a download cleared while the list checks its files does not come back', as
     statGate = null
   }
 })
+
+test('downloads only save to other folders that the user picked', async () => {
+  const folder = await mkdtemp(join(userData, 'template-'))
+  const { downloads, start } = await loadDownloads(userData, { settings: { ytDlpTemplateDownloadFolders: [folder] } })
+  const refused = await downloads.handleYtDlpDownload(appEvent, { videoId: 'aaaaaaaaaaa', mode: 'video', folder: join(folder, '..') })
+  assert.deepEqual(refused, { error: 'download-folder-unavailable' })
+
+  const { child, status } = await start({ folder })
+  assert.equal(child.args[child.args.indexOf('--paths') + 1], folder)
+  const saved = join(folder, 'video.mp4')
+  await writeFile(saved, '')
+  child.print(`__OPENTUBEX_FILE__:"aaaaaaaaaaa"\t1\t1\t1\t${JSON.stringify(saved)}`)
+  child.close()
+  assert.deepEqual([status.status, status.destinations], ['completed', [saved]])
+  await downloads.flushYtDlpDownloadRecords()
+})

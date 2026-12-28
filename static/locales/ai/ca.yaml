@@ -4157,6 +4157,9 @@ Downloads:
   End Time: Hora final
   Time Range Invalid: 'Feu servir temps com ara 1:30 o 1:02:30, amb el final després de l’inici.'
   Split by Chapters: Divideix en fitxers separats per capítol
+  Precise Cuts: 'Talls precisos'
+  Precise Cuts Help: 'Torna a codificar el vídeo per tallar-lo exactament als temps triats, cosa que pot trigar molt. Si no, es baixa a tota velocitat, però pot començar uns segons abans.'
+  Selected Chapters Only: 'Només es baixen els capítols seleccionats, cadascun en un fitxer propi.'
   Remove Segments: Suprimeix segments
   Subtitles and Metadata: Subtítols i metadades
   Include Subtitles: Inclou els subtítols

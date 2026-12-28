@@ -3569,6 +3569,9 @@ Downloads:
   End Time: Sluttidspunkt
   Time Range Invalid: 'Brug tider som 1:30 eller 1:02:30, hvor sluttidspunktet er efter starttidspunktet.'
   Split by Chapters: Opdel i separate filer efter kapitel
+  Precise Cuts: 'Præcise klip'
+  Precise Cuts Help: 'Omkoder videoen for at klippe den præcis på de valgte tidspunkter, hvilket kan tage lang tid. Ellers downloades den i fuld fart, men kan begynde nogle sekunder for tidligt.'
+  Selected Chapters Only: 'Kun de valgte kapitler downloades, hvert som sin egen fil.'
   Remove Segments: Fjern segmenter
   Subtitles and Metadata: Undertekster og metadata
   Include Subtitles: Medtag undertekster

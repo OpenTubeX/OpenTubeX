@@ -41,8 +41,11 @@ export function baseDownloadOptions(locale) {
     videoCodec: '',
     audioFormat: '',
     filenameTemplate: '{title} [{id}].{ext}',
+    // Empty for the download folder
+    folder: '',
     startTime: '',
     endTime: '',
+    preciseCuts: false,
     splitChapters: false,
     removeSponsorblock: false,
     sponsorBlockCategories: [...DOWNLOAD_SPONSORBLOCK_CATEGORIES],

@@ -154,8 +154,9 @@ public class YtDlpDownloadsTest {
     @Test public void failedPlaylistExportsSuccessfulEntriesAndRetryDoesNotDuplicateThem() throws Exception {
         YtDlpDownloads queue = new YtDlpDownloads(context, state, () -> {});
         try (FixtureServer server = new FixtureServer(InstrumentationRegistry.getInstrumentation().getContext())) {
-            JSONObject config = new JSONObject().put("enabled", true).put("folder", folderUri);
-            JSONObject payload = new JSONObject().put("mode", "video").put("videoId", "___________");
+            // The folder of the template is used instead of the configured one, also by the retries
+            JSONObject config = new JSONObject().put("enabled", true).put("folder", "");
+            JSONObject payload = new JSONObject().put("mode", "video").put("videoId", "___________").put("folder", folderUri);
             JSONArray args = new JSONArray(asList("--output", "%(id)s.%(ext)s", server.url(), server.url().replace("demo.webm", "missing.webm")));
             long id = queue.add(payload, args, config, -1).getLong("id");
             assertEquals(asList(id), queue.claim());

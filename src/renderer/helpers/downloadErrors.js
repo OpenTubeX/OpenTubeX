@@ -31,7 +31,7 @@ export function suggestsYtDlpUpdate(error) {
  * @returns {string}
  */
 export function downloadErrorMessage(error, translate) {
-  if (error === 'DOWNLOAD_EXPORT_FAILED') return translate('Downloads.Export Failed')
+  if (error === 'DOWNLOAD_EXPORT_FAILED' || error === 'download-folder-unavailable') return translate('Downloads.Export Failed')
   if (error === 'IOS_DOWNLOAD_FAILED') return translate('Downloads.Download Failed')
   if (error === 'DOWNLOAD_STOPPED_UNEXPECTEDLY') return translate('Downloads.Download Stopped Unexpectedly')
   if (error === 'INVALID_MEDIA_URL') return translate('Video.Invalid Media URL')
@@ -55,5 +55,5 @@ export function downloadStartFailedMessage(result, customArgs, globalArgs, trans
     if (option !== undefined) return translate('Downloads.Unsupported yt-dlp Option', { option: option.replaceAll('-', '\u2011') })
   }
   if (result?.error === 'invalid-time-range') return translate('Downloads.Time Range Invalid')
-  return translate('Downloads.Download Failed')
+  return translate(result?.error === 'download-folder-unavailable' ? 'Downloads.Export Failed' : 'Downloads.Download Failed')
 }

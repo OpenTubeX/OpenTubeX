@@ -15,6 +15,7 @@ import { promisify } from 'node:util'
 import { app, powerMonitor, shell } from 'electron'
 import splitArguments from 'string-argv'
 import { readSetting } from './settings'
+import { TEMPLATE_DOWNLOAD_FOLDERS_SETTING } from './settingWriteGuard'
 import { isTrustedSender, sendToAppWindows } from './ipc'
 import { IpcChannels } from '../constants'
 import { createSerialQueue } from '../serialQueue.js'
@@ -73,6 +74,9 @@ const execFileAsync = promisify(execFile)
  * @property {string} [filenameTemplate]
  * @property {string} [startTime]
  * @property {string} [endTime]
+ * @property {boolean} [preciseCuts] whether to convert a time range to cut it exactly, instead of at the keyframes
+ * @property {{ number: number, title: string }} [chapter] the chapter that the time range is, for the file name
+ * @property {string} [folder] where to save the files instead of in the download folder, one that the user picked
  * @property {boolean} [splitChapters]
  * @property {boolean} [removeSponsorblock]
  * @property {string[]} [sponsorBlockCategories]
@@ -214,11 +218,14 @@ async function isTemporaryDownloadFolderInUse(folder) {
  * Removes the temporary folders of downloads that a crash or forced quit left
  * behind, which can hold gigabytes of partial media. Queued and paused
  * downloads keep theirs to continue from their partial files.
- * @param {string} downloadFolder
+ * @param {string[]} downloadFolders
  * @param {Set<string>} keptFolders
  */
-async function removeStaleTemporaryDownloadFolders(downloadFolder, keptFolders) {
-  for (const [folder, prefix] of [[downloadFolder, `.${TEMPORARY_FOLDER_PREFIX}`], [app.getPath('temp'), TEMPORARY_FOLDER_PREFIX]]) {
+async function removeStaleTemporaryDownloadFolders(downloadFolders, keptFolders) {
+  for (const [folder, prefix] of [
+    ...downloadFolders.map(folder => [folder, `.${TEMPORARY_FOLDER_PREFIX}`]),
+    [app.getPath('temp'), TEMPORARY_FOLDER_PREFIX]
+  ]) {
     let entries
     try {
       entries = await readdir(folder, { withFileTypes: true })
@@ -239,6 +246,16 @@ async function removeStaleTemporaryDownloadFolders(downloadFolder, keptFolders) 
 /** The download folder setting, which is empty while downloads go to the system's downloads folder */
 async function getDownloadFolder() {
   return await readSetting('ytDlpDownloadFolderPath') || app.getPath('downloads')
+}
+
+/**
+ * The folders that the user picked for templates. The renderer names the
+ * folder of a download, so only these are accepted.
+ * @returns {Promise<string[]>}
+ */
+async function getTemplateDownloadFolders() {
+  const folders = await readSetting(TEMPLATE_DOWNLOAD_FOLDERS_SETTING)
+  return Array.isArray(folders) ? folders : []
 }
 
 /**
@@ -899,6 +916,9 @@ async function startYtDlpDownload(
   if (!isSafeDownloadFilenameTemplate(payload.filenameTemplate)) {
     return { error: 'invalid-filename-template' }
   }
+  if (payload.folder && !(await getTemplateDownloadFolders()).includes(payload.folder)) {
+    return { error: 'download-folder-unavailable' }
+  }
 
   if (payload.videoIds !== undefined && (!Array.isArray(payload.videoIds) ||
     payload.videoIds.some(videoId => !isVideoId(videoId)))) {
@@ -995,7 +1015,7 @@ async function startYtDlpDownload(
   }
 
   /** @type {string} */
-  const downloadFolder = await getDownloadFolder()
+  const downloadFolder = payload.folder || await getDownloadFolder()
   // The global custom arguments lead these, so they can keep a playlist in one process.
   const { args: builtArgs, truncatesLongTitles, directoryFields } =
     buildYtDlpDownloadArguments(payload, typeof globalCustomArgsSetting === 'string' ? globalCustomArgsSetting : '')
@@ -1565,7 +1585,8 @@ async function startYtDlpDownload(
         }
         // yt-dlp names media files, such as podcast episodes, after their file,
         // while the feed or page that started the download knows their title and image
-        const keepsPayload = field => isExternalMedia && typeof payload[field] === 'string' && payload[field] !== ''
+        // The title of a chapter's download names the chapter too
+        const keepsPayload = field => (isExternalMedia || payload.chapter !== undefined) && typeof payload[field] === 'string' && payload[field] !== ''
         if (videoId === status.videoId || (isExternalMedia && status.videoId === '')) {
           if (!keepsPayload('title') && typeof title === 'string' && title !== '') {
             status.title = title.slice(0, 255)
@@ -1932,11 +1953,10 @@ export async function restoreYtDlpDownloadQueue() {
     // while they wait for their turn.
     for (const record of persisted) startingDownloadIds.add(record.id)
     try {
-      const downloadFolder = await getDownloadFolder()
       const keptFolders = new Set([...downloadRecords.values()]
         .filter(record => ['queued', 'paused'].includes(record.status) && typeof record.temporaryFolder === 'string')
         .map(record => resolve(record.temporaryFolder)))
-      await removeStaleTemporaryDownloadFolders(downloadFolder, keptFolders)
+      await removeStaleTemporaryDownloadFolders([await getDownloadFolder(), ...await getTemplateDownloadFolders()], keptFolders)
     } catch (error) {
       console.warn('Could not remove left over temporary download folders', error)
     }

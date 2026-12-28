@@ -1,4 +1,5 @@
 import base64
+import gzip
 import json
 from pathlib import Path
 import tempfile
@@ -88,8 +89,11 @@ class TwitchChatTest(unittest.TestCase):
                           'extractor': 'twitch:vod', 'extractor_key': 'TwitchVod', 'webpage_url': 'https://www.twitch.tv/videos/123',
                           'uploader': 'Streamer', 'uploader_id': 'streamer', 'timestamp': 1764583200, 'duration': 70, 'view_count': 5,
                           'chapters': [{'start_time': 0, 'end_time': 70, 'title': 'Just Chatting'}], **info})
-        path = self.folder / 'v123.chat.json'
-        return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
+        return self.read('v123.chat.json.gz')
+
+    def read(self, name):
+        path = self.folder / name
+        return json.loads(gzip.decompress(path.read_bytes())) if path.exists() else None
 
     def offsets(self, saved):
         return [comment['content_offset_seconds'] for comment in saved['comments']]
@@ -163,8 +167,8 @@ class TwitchChatTest(unittest.TestCase):
         whole = self.download()
         self.download(section_start=15, section_end=45, duration=70)
         # The chat of the whole VOD stays
-        self.assertEqual(json.loads((self.folder / 'v123.chat.json').read_text()), whole)
-        saved = json.loads((self.folder / 'v123 (2).chat.json').read_text())
+        self.assertEqual(self.read('v123.chat.json.gz'), whole)
+        saved = self.read('v123 (2).chat.json.gz')
         self.assertEqual(self.offsets(saved), [20, 30, 40])
         self.assertEqual((saved['video']['start'], saved['video']['end']), (15, 45))
 

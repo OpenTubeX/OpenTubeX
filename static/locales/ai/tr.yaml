@@ -3477,6 +3477,9 @@ Downloads:
   End Time: Bitiş Zamanı
   Time Range Invalid: '1:30 veya 1:02:30 gibi süreler kullanın; bitiş başlangıçtan sonra olmalıdır.'
   Split by Chapters: Bölümlere göre ayrı dosyalara ayır
+  Precise Cuts: 'Hassas kesim'
+  Precise Cuts Help: 'Videoyu seçilen zamanlarda tam olarak kesmek için yeniden kodlar; bu uzun sürebilir. Aksi halde tam hızda indirilir, ancak birkaç saniye erken başlayabilir.'
+  Selected Chapters Only: 'Yalnızca seçilen bölümler, her biri ayrı bir dosya olarak indirilir.'
   Remove Segments: Bölümleri kaldır
   Subtitles and Metadata: Alt Yazılar ve Meta Veriler
   Include Subtitles: Alt yazıları dâhil et

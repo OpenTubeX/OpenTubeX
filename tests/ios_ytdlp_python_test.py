@@ -86,7 +86,7 @@ class ChatYoutubeDL(FakeYoutubeDL):
     def download(self, _urls):
         folder = Path(self.options['paths']['home'])
         folder.joinpath('Stream [v1].mp4').write_bytes(b'media')
-        folder.joinpath('Stream [v1].chat.json').write_text('{}')
+        folder.joinpath('Stream [v1].chat.json.gz').write_text('{}')
         processed = self.options['postprocessor_hooks'][0]
         processed({'status': 'processing', 'postprocessor': 'OpenTubeXTwitchChat', 'percent': 42.5, 'info_dict': {}})
         ChatYoutubeDL.progress = json.loads(folder.joinpath('progress.json').read_text())
@@ -316,7 +316,7 @@ print(context.cert_store_stats()['x509_ca'])
                 'controlFile': str(root / 'stage' / 'control'),
             }
             result = bridge._download(request)
-        self.assertEqual(result, {'files': ['Stream [v1].chat.json', 'Stream [v1].mp4'], 'chatFile': 'Stream [v1].chat.json'})
+        self.assertEqual(result, {'files': ['Stream [v1].chat.json.gz', 'Stream [v1].mp4'], 'chatFile': 'Stream [v1].chat.json.gz'})
         self.assertEqual((ChatYoutubeDL.progress['step'], ChatYoutubeDL.progress['percent']), ('OpenTubeXTwitchChat', 42.5))
         self.assertEqual(ChatYoutubeDL.stages, ['before_dl', 'after_move'])
 

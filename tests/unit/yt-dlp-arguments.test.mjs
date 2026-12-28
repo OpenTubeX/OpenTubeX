@@ -52,6 +52,22 @@ test('only downloads that need a plugin load it', () => {
   }
 })
 
+test('the chapters to keep download as sections of their own, without the marks and cuts of the whole media', () => {
+  const chapter = { startTime: '0:10:00', endTime: '0:20:00.500', chapter: { number: 3, title: 'Q&A: 100% live... at 5/6' }, splitChapters: true, embedMetadata: true }
+  const { args } = buildYtDlpDownloadArguments({ videoId, mode: 'video', ...chapter })
+  assert.equal(args[args.indexOf('--download-sections') + 1], '*0:10:00-0:20:00.500')
+  assert.equal(args[args.indexOf('--output') + 1], '%(title).100B [%(id)s] - 003 Q&A_ 100%% live_ at 5_6.%(ext)s')
+  // Their times are those of the whole media
+  assert.ok(args.includes('--no-embed-chapters') && !args.includes('--split-chapters'))
+  // FFmpeg only converts the media to cut it exactly
+  assert.ok(!args.includes('--force-keyframes-at-cuts'))
+  assert.ok(buildYtDlpDownloadArguments({ videoId, mode: 'video', ...chapter, preciseCuts: true }).args.includes('--force-keyframes-at-cuts'))
+
+  // File names have at most 255 bytes
+  const long = buildYtDlpDownloadArguments({ videoId, mode: 'video', ...chapter, chapter: { number: 1, title: '\u5b57'.repeat(200) } }).args
+  assert.ok(Buffer.byteLength(long[long.indexOf('--output') + 1]) < 140)
+})
+
 test('external media downloads use their web URL without treating it as a YouTube ID', () => {
   const externalUrl = 'https://vimeo.com/123456789'
   const args = buildYtDlpDownloadArguments({ externalUrl, mode: 'video' }).args
@@ -426,9 +442,9 @@ test('caption mapping separates translated tracks and rejects non-HTTPS URLs', (
 })
 
 test('external metadata keeps optional counts, context, and chapter boundaries', () => {
-  assert.match(EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, /"chapters"/)
+  // The download prompt offers the chapters of YouTube videos too
+  for (const template of [EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, PLAYBACK_INFO_OUTPUT_TEMPLATE]) assert.match(template, /"chapters"/)
   assert.match(EXTERNAL_PLAYBACK_INFO_OUTPUT_TEMPLATE, /"subtitles"/)
-  assert.doesNotMatch(PLAYBACK_INFO_OUTPUT_TEMPLATE, /"chapters"/)
   assert.doesNotMatch(PLAYBACK_INFO_OUTPUT_TEMPLATE, /"subtitles"/)
   const result = mapExternalPlaybackMetadata({
     duration: 30,

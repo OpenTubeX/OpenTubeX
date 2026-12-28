@@ -11,6 +11,8 @@ import { chooseAndroidDirectory } from '../helpers/androidStorage'
  * @typedef {object} FoldersPlatform
  * @property {(setting: FolderSetting) => Promise<string | null>} choose asks for a folder and
  *   saves it in the setting. Resolves to the folder, or `null` when the picker was canceled.
+ * @property {() => Promise<string | null>} chooseForTemplate asks for the folder of a download
+ *   template, which keeps it itself
  */
 
 /**
@@ -27,6 +29,7 @@ const ELECTRON_FOLDER_PICKERS = {
 /** @type {FoldersPlatform} */
 const electron = {
   choose: async setting => (await ELECTRON_FOLDER_PICKERS[setting]()) || null,
+  chooseForTemplate: async () => (await window.ftElectron.ytDlpChooseTemplateFolder()) || null,
 }
 
 /** @type {FoldersPlatform} */
@@ -37,12 +40,14 @@ const capacitor = {
     await store.dispatch(defaultUpdaterId(setting), path)
     return path
   },
+  chooseForTemplate: async () => (await chooseAndroidDirectory()) || null,
 }
 
 /** @type {FoldersPlatform} */
 const browser = {
   // Browsers cannot hand out folders that the app could save into later.
   choose: async () => null,
+  chooseForTemplate: async () => null,
 }
 
 /**

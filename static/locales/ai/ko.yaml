@@ -3929,6 +3929,9 @@ Downloads:
   End Time: 종료 시간
   Time Range Invalid: '1:30 또는 1:02:30 형식으로 입력하고, 종료는 시작보다 뒤여야 합니다.'
   Split by Chapters: 챕터별로 별도 파일로 분할
+  Precise Cuts: '정확하게 자르기'
+  Precise Cuts Help: '선택한 시간에 정확히 자르기 위해 동영상을 다시 인코딩하며, 시간이 오래 걸릴 수 있습니다. 끄면 최대 속도로 다운로드되지만 몇 초 일찍 시작될 수 있습니다.'
+  Selected Chapters Only: '선택한 챕터만 각각 별도 파일로 다운로드됩니다.'
   Remove Segments: 구간 제거
   Subtitles and Metadata: 자막 및 메타데이터
   Include Subtitles: 자막 포함
