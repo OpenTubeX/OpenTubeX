@@ -3479,6 +3479,9 @@ Downloads:
   End Time: 結束時間
   Time Range Invalid: '請使用 1:30 或 1:02:30 這樣的時間，且結束時間須晚於開始時間。'
   Split by Chapters: 依章節分割成個別檔案
+  Precise Cuts: '精確剪輯'
+  Precise Cuts Help: '重新編碼影片，以便在所選時間精確剪輯，可能需要很長時間。否則會以全速下載，但開頭可能會提早幾秒。'
+  Selected Chapters Only: '只會下載所選章節，每個章節儲存為個別檔案。'
   Remove Segments: 移除片段
   Subtitles and Metadata: 字幕與中繼資料
   Include Subtitles: 包含字幕

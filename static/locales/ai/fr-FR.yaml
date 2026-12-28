@@ -3446,6 +3446,9 @@ Downloads:
   End Time: Heure de fin
   Time Range Invalid: 'Utilisez des temps comme 1:30 ou 1:02:30, avec la fin après le début.'
   Split by Chapters: Diviser en fichiers distincts par chapitre
+  Precise Cuts: 'Coupes précises'
+  Precise Cuts Help: 'Réencode la vidéo pour la couper exactement aux temps choisis, ce qui peut être long. Sinon, elle est téléchargée à pleine vitesse, mais peut commencer quelques secondes plus tôt.'
+  Selected Chapters Only: 'Seuls les chapitres sélectionnés sont téléchargés, chacun dans son propre fichier.'
   Remove Segments: Supprimer les segments
   Subtitles and Metadata: Sous-titres et métadonnées
   Include Subtitles: Inclure les sous-titres

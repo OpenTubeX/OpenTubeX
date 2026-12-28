@@ -3492,6 +3492,9 @@ Downloads:
   End Time: Lokatími
   Time Range Invalid: 'Notaðu tíma eins og 1:30 eða 1:02:30, þar sem endirinn er á eftir byrjuninni.'
   Split by Chapters: Skipta í aðskildar skrár eftir köflum
+  Precise Cuts: 'Nákvæm klipping'
+  Precise Cuts Help: 'Umkóðar myndbandið til að klippa það nákvæmlega á völdum tímum, sem getur tekið langan tíma. Annars er það sótt á fullum hraða en getur byrjað nokkrum sekúndum of snemma.'
+  Selected Chapters Only: 'Aðeins valdir kaflar eru sóttir, hver sem sér skrá.'
   Remove Segments: Fjarlægja hluta
   Subtitles and Metadata: Skjátextar og lýsigögn
   Include Subtitles: Hafa skjátexta með

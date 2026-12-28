@@ -953,9 +953,10 @@ extension AppTests {
         }
         defer { listener.cancel() }
         let url = "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/slow.mp4"
-        let (_, reference) = try downloadFolder("yt-dlp-cancel-fixture", in: .documentsDirectory)
-        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1])
-        let payload: [String: Any] = ["mode": "video", "externalUrl": url, "title": "Slow fixture"]
+        let (templateFolder, reference) = try downloadFolder("yt-dlp-cancel-fixture", in: .documentsDirectory)
+        try await configureYtDlp(["enabled": true, "folder": "", "concurrency": 1])
+        // The folder of the template is used instead of the configured one, also by the retry
+        let payload: [String: Any] = ["mode": "video", "externalUrl": url, "title": "Slow fixture", "folder": reference]
         let started = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.download({payload, args: ['--no-playlist',payload.externalUrl]})",
             arguments: ["payload": payload]) as? [String: Any]
@@ -987,6 +988,8 @@ extension AppTests {
         XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
         let destination = try XCTUnwrap(record["destination"] as? String)
         XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: destination)).count, media.count)
+        XCTAssertEqual(URL(fileURLWithPath: destination).deletingLastPathComponent().resolvingSymlinksInPath().path,
+                       templateFolder.resolvingSymlinksInPath().path)
         _ = try await webView.callPageScript(
             "return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
 

@@ -885,6 +885,14 @@ export default {
   },
 
   /**
+   * Picks a folder that the downloads of a template can use.
+   * @returns {Promise<string | undefined>}
+   */
+  ytDlpChooseTemplateFolder: () => {
+    return ipcRenderer.invoke(IpcChannels.YT_DLP_CHOOSE_TEMPLATE_FOLDER)
+  },
+
+  /**
    * Picks and saves an executable path setting.
    * @param {'externalPlayerExecutable' | 'ytDlpFfmpegPath' | 'ytDlpPath'} settingId
    * @returns {Promise<string | undefined>}

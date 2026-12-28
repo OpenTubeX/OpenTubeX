@@ -3485,6 +3485,9 @@ Downloads:
   End Time: Amaiera-unea
   Time Range Invalid: 'Erabili 1:30 edo 1:02:30 bezalako denborak, amaiera hasieraren ondoren dela.'
   Split by Chapters: Zatitu kapitulu bakoitza fitxategi bereizi batean
+  Precise Cuts: 'Ebaketa zehatzak'
+  Precise Cuts Help: 'Bideoa birkodetzen du aukeratutako uneetan zehazki mozteko, eta horrek luze jo dezake. Bestela, abiadura osoan deskargatzen da, baina segundo batzuk lehenago has daiteke.'
+  Selected Chapters Only: 'Hautatutako kapituluak bakarrik deskargatzen dira, bakoitza bere fitxategian.'
   Remove Segments: Kendu segmentuak
   Subtitles and Metadata: Azpitituluak eta metadatuak
   Include Subtitles: Sartu azpitituluak

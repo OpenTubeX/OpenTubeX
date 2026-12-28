@@ -3538,6 +3538,9 @@ Downloads:
   End Time: זמן סיום
   Time Range Invalid: 'יש להשתמש בזמנים כמו 1:30 או 1:02:30, כשהסיום אחרי ההתחלה.'
   Split by Chapters: פיצול לקובץ נפרד לכל פרק
+  Precise Cuts: 'חיתוך מדויק'
+  Precise Cuts Help: 'מקודד מחדש את הסרטון כדי לחתוך אותו בדיוק בזמנים שנבחרו, מה שעשוי להימשך זמן רב. אחרת הוא יורד במהירות מלאה, אך עשוי להתחיל כמה שניות מוקדם יותר.'
+  Selected Chapters Only: 'רק הפרקים שנבחרו יורדים, כל אחד לקובץ משלו.'
   Remove Segments: הסרת מקטעים
   Subtitles and Metadata: כתוביות ומטא-נתונים
   Include Subtitles: הכללת כתוביות

@@ -3597,6 +3597,9 @@ Downloads:
   End Time: Fina tempo
   Time Range Invalid: 'Uzu tempojn kiel 1:30 aŭ 1:02:30, kun la fino post la komenco.'
   Split by Chapters: Dividi en apartajn dosierojn laŭ ĉapitroj
+  Precise Cuts: 'Precizaj tranĉoj'
+  Precise Cuts Help: 'Rekodas la videon por tranĉi ĝin ekzakte je la elektitaj tempoj, kio povas daŭri longe. Alie ĝi elŝutiĝas plenrapide, sed povas komenciĝi kelkajn sekundojn pli frue.'
+  Selected Chapters Only: 'Nur la elektitaj ĉapitroj elŝutiĝas, ĉiu kiel propra dosiero.'
   Remove Segments: Forigi segmentojn
   Subtitles and Metadata: Subtekstoj kaj metadatumoj
   Include Subtitles: Inkluzivi subtekstojn

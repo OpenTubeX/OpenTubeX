@@ -339,6 +339,17 @@ export function parseDownloadTimestamp(value) {
   return value.split(':').reduce((total, segment) => total * 60 + Number(segment), 0)
 }
 /**
+ * The timestamp that `parseDownloadTimestamp` reads.
+ * @param {number} seconds
+ */
+export function formatDownloadTimestamp(seconds) {
+  const milliseconds = Math.round(seconds * 1000)
+  const whole = Math.floor(milliseconds / 1000)
+  const pad = value => String(value).padStart(2, '0')
+  const fraction = milliseconds % 1000
+  return `${Math.floor(whole / 3600)}:${pad(Math.floor(whole / 60) % 60)}:${pad(whole % 60)}${fraction > 0 ? `.${String(fraction).padStart(3, '0')}` : ''}`
+}
+/**
  * Expected duration in seconds of the downloaded media for FFmpeg progress
  * reporting, accounting for any `--download-sections` time range.
  * @param {{ mode?: string, startTime?: string, endTime?: string } | null | undefined} payload
@@ -435,6 +446,19 @@ export function isSafeDownloadFilenameTemplate(template) {
   // A field before a colon in the first segment can form a Windows drive, as in `{author}:/x`.
   return !/[$%]/.test(value) && !/^[^/\\]*\}[^/\\]*:/.test(value) && !leavesDownloadFolder(value)
 }
+/**
+ * Text that an output template contains literally, as one part of a path.
+ * @param {string} text
+ * @param {string} fallback for text without any usable character
+ * @param {number} length
+ */
+function literalPathPart(text, fallback, length) {
+  // yt-dlp expands ~ and $VARIABLES in output templates, and Android refuses ones with `..`
+  const part = text.replaceAll(/[<>:"/\\|?*$]|\.{2,}(?!\.*$)/g, '_').replace(/^~/, '_')
+    .split('').map(character => character.charCodeAt(0) < 32 ? '_' : character).join('')
+    .replace(/[. ]+$/, '').slice(0, length) || fallback
+  return (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part) ? `_${part}` : part).replaceAll('%', '%%')
+}
 /** @param {string} template */
 function leavesDownloadFolder(template) {
   return /^(?:[/\\~]|[a-z]:)/i.test(template) ||
@@ -510,18 +534,11 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     ? payload.filenameTemplate.trim()
     : '{title} [{id}].{ext}'
   const truncatesLongTitles = outputTemplate.includes('{title}')
-  let localPlaylistTitle = typeof payload.title === 'string'
-    // yt-dlp expands ~ and $VARIABLES in output templates, which contain this title literally
-    ? payload.title.replaceAll(/[<>:"/\\|?*$]/g, '_').replace(/^~/, '_')
-      .split('').map(character => character.charCodeAt(0) < 32 ? '_' : character).join('')
-      .replace(/[. ]+$/, '').slice(0, 120) || 'Playlist'
-    : 'Playlist'
-  if (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(localPlaylistTitle)) {
-    localPlaylistTitle = `_${localPlaylistTitle}`
-  }
-  localPlaylistTitle = localPlaylistTitle.replaceAll('%', '%%')
+  const localPlaylistTitle = literalPathPart(typeof payload.title === 'string' ? payload.title : '', 'Playlist', 120)
+  const chapter = Number.isSafeInteger(payload.chapter?.number) && typeof payload.chapter.title === 'string' ? payload.chapter : null
   const templateFields = {
-    title: `%(title).${DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT}B`,
+    // A chapter's name takes some of the 255 bytes that a file name can have
+    title: `%(title).${chapter === null ? DOWNLOAD_TITLE_FILENAME_BYTE_LIMIT : 100}B`,
     author: '%(uploader)s',
     upload_date: '%(upload_date)s',
     id: '%(id)s',
@@ -536,6 +553,13 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
   }
   if (!outputTemplate.includes('%(ext)')) {
     outputTemplate += '.%(ext)s'
+  }
+  if (chapter !== null) {
+    // Like the names that --split-chapters gives, whose numbers tell chapters of the same title apart
+    const shortTitle = new TextDecoder().decode(new TextEncoder().encode(chapter.title).slice(0, 90)).replace(/\uFFFD+$/, '')
+    const extension = outputTemplate.endsWith('.%(ext)s') ? '.%(ext)s' : ''
+    outputTemplate = `${outputTemplate.slice(0, outputTemplate.length - extension.length)} - ` +
+      `${String(chapter.number).padStart(3, '0')} ${literalPathPart(shortTitle, 'Chapter', 90)}${extension}`
   }
   if (payload.isPlaylist === true && !outputTemplate.includes('%(playlist') && !outputTemplate.startsWith(`${localPlaylistTitle}/`)) {
     outputTemplate = isRemotePlaylist
@@ -598,7 +622,12 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
       break
   }
 
-  if (!subtitlesOnly && payload.splitChapters === true) {
+  const startTime = !subtitlesOnly && typeof payload.startTime === 'string' && TIME_REGEX.test(payload.startTime) ? payload.startTime : ''
+  const endTime = !subtitlesOnly && typeof payload.endTime === 'string' && TIME_REGEX.test(payload.endTime) ? payload.endTime : ''
+  const savesSection = startTime !== '' || endTime !== ''
+  // yt-dlp keeps the times of the whole media's chapters for a section of it, which would
+  // split and mark the section at the wrong places
+  if (!subtitlesOnly && payload.splitChapters === true && !savesSection) {
     args.push('--split-chapters')
   }
   if (!subtitlesOnly && payload.removeSponsorblock === true) {
@@ -632,7 +661,7 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     args.push('--embed-thumbnail')
   }
   if (!subtitlesOnly && payload.embedMetadata === true) {
-    args.push('--embed-metadata', '--embed-chapters')
+    args.push('--embed-metadata', savesSection ? '--no-embed-chapters' : '--embed-chapters')
   }
   if (payload.automatic === true) {
     const minDurationSeconds = automaticNumber(payload.minDurationSeconds, AUTOMATIC_NUMBER_LIMITS.minDurationSeconds)
@@ -657,10 +686,12 @@ export function buildYtDlpDownloadArguments(payload, globalArguments = '') {
     if (titleRegex !== null) args.push('--match-title', titleRegex)
     args.push('--no-overwrites')
   }
-  const startTime = !subtitlesOnly && typeof payload.startTime === 'string' && TIME_REGEX.test(payload.startTime) ? payload.startTime : ''
-  const endTime = !subtitlesOnly && typeof payload.endTime === 'string' && TIME_REGEX.test(payload.endTime) ? payload.endTime : ''
-  if (startTime !== '' || endTime !== '') {
-    args.push('--download-sections', `*${startTime || '0'}-${endTime || 'inf'}`, '--force-keyframes-at-cuts')
+  if (savesSection) {
+    args.push('--download-sections', `*${startTime || '0'}-${endTime || 'inf'}`)
+    // Otherwise FFmpeg copies the streams, which takes no longer than any download, but can
+    // only start at a keyframe. Re-encoded into the MPEG-TS that yt-dlp uses for streams that are
+    // still live, the video would be MPEG-2, which browsers can't play.
+    if (payload.preciseCuts === true) args.push('--force-keyframes-at-cuts', '--no-hls-use-mpegts')
   }
   args.push(...customArgs)
   // Parts of a split playlist show their entries' playlist index and the whole playlist's

@@ -848,7 +848,9 @@ public final class IOSYtDlpPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPicker
             call.resolve(["error": "downloads-disabled"])
             return
         }
-        let reference = configuration["folder"] as? String ?? ""
+        // A template can have its own folder
+        let templateFolder = payload["folder"] as? String ?? ""
+        let reference = templateFolder.isEmpty ? configuration["folder"] as? String ?? "" : templateFolder
         do { _ = try directory(reference) }
         catch { call.resolve(["error": "download-folder-required"]); return }
         var retryID = call.getInt("retryDownloadId")

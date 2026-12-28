@@ -3495,6 +3495,9 @@ Downloads:
   End Time: Thời gian kết thúc
   Time Range Invalid: 'Dùng thời gian như 1:30 hoặc 1:02:30, với điểm kết thúc sau điểm bắt đầu.'
   Split by Chapters: Tách thành tệp riêng theo chương
+  Precise Cuts: 'Cắt chính xác'
+  Precise Cuts Help: 'Mã hóa lại video để cắt đúng các thời điểm đã chọn, việc này có thể mất nhiều thời gian. Nếu không, video được tải xuống với tốc độ tối đa nhưng có thể bắt đầu sớm vài giây.'
+  Selected Chapters Only: 'Chỉ các chương đã chọn được tải xuống, mỗi chương thành một tệp riêng.'
   Remove Segments: Xóa phân đoạn
   Subtitles and Metadata: Phụ đề và siêu dữ liệu
   Include Subtitles: Kèm phụ đề

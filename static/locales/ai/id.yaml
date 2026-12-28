@@ -3492,6 +3492,9 @@ Downloads:
   End Time: Waktu Akhir
   Time Range Invalid: 'Gunakan waktu seperti 1:30 atau 1:02:30, dengan akhir setelah awal.'
   Split by Chapters: Pisahkan menjadi berkas tersendiri per bab
+  Precise Cuts: 'Potongan presisi'
+  Precise Cuts Help: 'Mengodekan ulang video agar terpotong tepat pada waktu yang dipilih, yang bisa memakan waktu lama. Jika tidak, video diunduh dengan kecepatan penuh, tetapi bisa mulai beberapa detik lebih awal.'
+  Selected Chapters Only: 'Hanya bab yang dipilih yang diunduh, masing-masing sebagai berkas tersendiri.'
   Remove Segments: Hapus segmen
   Subtitles and Metadata: Takarir dan Metadata
   Include Subtitles: Sertakan takarir

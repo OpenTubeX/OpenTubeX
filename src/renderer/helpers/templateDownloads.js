@@ -103,7 +103,8 @@ export function claimDownloadStart(target) {
   return () => startingTargets.delete(key)
 }
 
-function openDownloadsButton(t) {
+/** @param {Function} t */
+export function openDownloadsButton(t) {
   return {
     label: t('Downloads.Open Downloads'),
     icon: ['fas', 'download'],
@@ -141,7 +142,8 @@ export async function startTemplateDownload(templateValue, target, { t, locale }
  * @param {{ t: Function, locale: string }} i18n
  */
 async function requestTemplateDownload(templateValue, target, { t, locale }) {
-  if (DOWNLOADS_NEED_FOLDER && store.getters.getYtDlpDownloadFolderPath === '') {
+  const templateOptions = getDownloadTemplateOptions(templateValue, parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates))
+  if (DOWNLOADS_NEED_FOLDER && store.getters.getYtDlpDownloadFolderPath === '' && !templateOptions?.folder) {
     let folder = null
     try {
       folder = await folders.choose('ytDlpDownloadFolderPath')

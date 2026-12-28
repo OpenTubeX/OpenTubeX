@@ -1020,6 +1020,55 @@ test.describe('video downloads', () => {
     expect(passedArguments).toContain('--embed-metadata')
   })
 
+  test('downloads only the selected chapters, each as a file of its own in the folder of the template', async ({ app, page }) => {
+    const argumentsFile = path.join(app.userDataDir, 'yt-dlp-arguments.txt')
+    const playbackInfo = path.join(app.userDataDir, 'yt-dlp-playback-info.json')
+    const templateFolder = path.join(app.userDataDir, 'chapters')
+    await mkdir(templateFolder)
+    await writeFile(playbackInfo, `${JSON.stringify({
+      title: 'Playback title',
+      duration: 1800,
+      chapters: ['Intro', 'First topic', 'Break', 'Second topic', 'Break', 'Outro']
+        .map((title, index) => ({ title, start_time: index * 300, end_time: (index + 1) * 300 })),
+      formats: [{ format_id: '18', vcodec: 'h264', acodec: 'aac', width: 640, height: 360, filesize: 10000000 }]
+    })}\n`)
+    await installFakeYtDlp(app, page, [
+      `case " $* " in *" sb0/sb1/sb2/sb3 "*) cat "${playbackInfo}"; exit;; esac`,
+      `printf '%s\\n' "$@" >> ${argumentsFile}`
+    ], { ytDlpDownloadFolderPath: app.userDataDir })
+
+    await goTo(page, 'history')
+    const video = page.locator('.ft-list-video').first()
+    await video.hover()
+    await video.locator('.title').click({ button: 'right' })
+    await page.getByRole('menuitem', { name: 'Download', exact: true }).click()
+
+    await app.electronApp.evaluate(({ dialog }, folder) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] })
+    }, templateFolder)
+    const prompt = page.locator('.downloadPromptCard')
+    await prompt.getByRole('textbox', { name: 'Download Folder' }).click()
+    await expect(prompt.locator('.downloadFolderRow')).toContainText(templateFolder)
+
+    await prompt.getByText('Split into separate files by chapter').click()
+    const chapters = prompt.locator('.chapterSelection')
+    await expect(chapters.getByRole('checkbox')).toHaveCount(7)
+    const download = prompt.getByRole('button', { name: 'Download', exact: true })
+    await chapters.getByText('Select all').click()
+    await expect(download).toBeDisabled()
+    await chapters.getByText('2. First topic (5:00)').click()
+    await chapters.getByText('5. Break (20:00)').click()
+    await download.click()
+
+    await expect(prompt).toBeHidden()
+    await expect.poll(async () => (await readFile(argumentsFile, 'utf8').catch(() => '')).match(/^\*.+$/gm)?.sort())
+      .toEqual(['*0:05:00-0:10:00', '*0:20:00-0:25:00'])
+    const passedArguments = (await readFile(argumentsFile, 'utf8')).split('\n')
+    expect(passedArguments).not.toContain('--split-chapters')
+    expect(passedArguments.filter(argument => / - 00[25] (?:First topic|Break)\./.test(argument))).toHaveLength(2)
+    expect(passedArguments.filter(argument => argument === templateFolder)).toHaveLength(2)
+  })
+
   test('downloads subtitles on their own in the languages picked from the video and lists the files they wrote', async ({ app, page }) => {
     const argumentsFile = path.join(app.userDataDir, 'yt-dlp-arguments.txt')
     const playbackInfo = path.join(app.userDataDir, 'yt-dlp-playback-info.json')

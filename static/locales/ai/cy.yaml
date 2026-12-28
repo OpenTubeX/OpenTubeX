@@ -3515,6 +3515,9 @@ Downloads:
   End Time: Amser gorffen
   Time Range Invalid: 'Defnyddiwch amseroedd fel 1:30 neu 1:02:30, gyda’r diwedd ar ôl y dechrau.'
   Split by Chapters: Rhannu'n ffeiliau ar wahân fesul pennod
+  Precise Cuts: 'Torri manwl gywir'
+  Precise Cuts Help: 'Yn ailamgodio''r fideo i''w dorri''n union ar yr amseroedd a ddewiswyd, a all gymryd amser hir. Fel arall mae''n llwytho i lawr ar gyflymder llawn, ond gall ddechrau ychydig eiliadau''n gynnar.'
+  Selected Chapters Only: 'Dim ond y penodau a ddewiswyd sy''n cael eu llwytho i lawr, pob un yn ei ffeil ei hun.'
   Remove Segments: Tynnu segmentau
   Subtitles and Metadata: Isdeitlau a metadata
   Include Subtitles: Cynnwys isdeitlau

@@ -1,8 +1,8 @@
-"""Saves the chat replay of a Twitch VOD next to its download, as `<media file>.chat.json`.
+"""Saves the chat replay of a Twitch VOD next to its download, as `<media file>.chat.json.gz`.
 
 Twitch deletes VODs after a few weeks, and their chat with them. The file uses the JSON format of
-TwitchDownloader (https://github.com/lay295/TwitchDownloader), so src/renderer/helpers/twitchChatFile
-reads both. It holds the images of the emotes and badges the chat used, for the services whose
+TwitchDownloader (https://github.com/lay295/TwitchDownloader), which can also be compressed with
+gzip, so src/renderer/helpers/twitchChatFile reads both. It holds the images of the emotes and badges the chat used, for the services whose
 images the user shows, so that the chat also replays offline.
 
 src/ytDlpArguments.js asks for the chat with `--extractor-args opentubextwitchchat:images=…`. The
@@ -17,6 +17,7 @@ import base64
 import collections
 from concurrent.futures import ThreadPoolExecutor
 import datetime
+import gzip
 import json
 import os
 import re
@@ -28,7 +29,7 @@ import time
 from yt_dlp.postprocessor.common import PostProcessor
 
 EXTRACTOR_ARGS_KEY = 'opentubextwitchchat'
-CHAT_SUFFIX = '.chat.json'
+CHAT_SUFFIX = '.chat.json.gz'
 _CHAT_PATH_KEY = '__opentubex_twitch_chat'
 # Where the chat ended up, which the desktop app prints with `--print after_video`
 SAVED_CHAT_KEY = 'opentubex_chat_file'
@@ -188,7 +189,7 @@ class OpenTubeXTwitchChatPP(PostProcessor):
         return [], info
 
     def _save_chat(self, info, images):
-        path = os.path.splitext(self._downloader.prepare_filename(info, 'temp'))[0] + CHAT_SUFFIX
+        path = self._chat_path(os.path.splitext(self._downloader.prepare_filename(info, 'temp'))[0])
         try:
             # A download that was stopped after its chat has it already
             if not os.path.isfile(path):
@@ -204,7 +205,7 @@ class OpenTubeXTwitchChatPP(PostProcessor):
             return
         try:
             base = os.path.splitext(info['filepath'])[0]
-            target = base + CHAT_SUFFIX
+            target = self._chat_path(base)
             if os.path.abspath(target) != os.path.abspath(path):
                 target = self._reserve(base)
                 try:
@@ -219,12 +220,20 @@ class OpenTubeXTwitchChatPP(PostProcessor):
             self.report_warning(f'Unable to save the chat replay: {error}')
 
     @staticmethod
-    def _reserve(base):
+    def _chat_path(base, number=''):
+        """Shortens a long name, as file systems only allow 255 bytes, also for the unfinished files"""
+        folder, name = os.path.split(base)
+        length = 255 - len(f'{number}{CHAT_SUFFIX}.pages')
+        name = name.encode(errors='surrogateescape')[:length].decode(errors='ignore')
+        return os.path.join(folder, f'{name}{number}{CHAT_SUFFIX}')
+
+    @classmethod
+    def _reserve(cls, base):
         """Creates the first free file. Another download of the VOD, such as of its audio or of a
         part of it, keeps its chat, also when both finish at the same time."""
         number = 1
         while True:
-            target = f'{base} ({number}){CHAT_SUFFIX}' if number > 1 else base + CHAT_SUFFIX
+            target = cls._chat_path(base, f' ({number})' if number > 1 else '')
             try:
                 open(target, 'xb').close()
                 return target
@@ -253,7 +262,8 @@ class OpenTubeXTwitchChatPP(PostProcessor):
 
         used_emotes, used_words, used_badges = (collections.Counter() for _ in range(3))
         unfinished = f'{path}.part'
-        with open(unfinished, 'wb') as file:
+        # Without a file name in the gzip header, which would be the unfinished one
+        with open(unfinished, 'wb') as compressed, gzip.GzipFile('', 'wb', 6, compressed) as file:
             header = {
                 'FileInfo': {'Version': {'Major': 1, 'Minor': 4, 'Patch': 0}, 'Generator': 'OpenTubeX',
                              'CreatedAt': datetime.datetime.now(datetime.timezone.utc).isoformat()},

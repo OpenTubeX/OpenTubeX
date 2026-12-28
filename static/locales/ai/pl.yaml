@@ -2633,6 +2633,9 @@ Downloads:
   End Time: Czas zakończenia
   Time Range Invalid: 'Użyj czasów takich jak 1:30 lub 1:02:30, z końcem po początku.'
   Split by Chapters: Podziel rozdziały na osobne pliki
+  Precise Cuts: 'Dokładne cięcie'
+  Precise Cuts Help: 'Ponownie koduje film, aby przyciąć go dokładnie w wybranych momentach, co może długo potrwać. W przeciwnym razie pobiera się z pełną prędkością, ale może zaczynać się kilka sekund wcześniej.'
+  Selected Chapters Only: 'Pobierane są tylko wybrane rozdziały, każdy jako osobny plik.'
   Remove Segments: Usuń segmenty
   Subtitles and Metadata: Napisy i metadane
   Include Subtitles: Dołącz napisy

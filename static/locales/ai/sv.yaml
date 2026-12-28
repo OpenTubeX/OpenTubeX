@@ -3476,6 +3476,9 @@ Downloads:
   End Time: Sluttid
   Time Range Invalid: 'Använd tider som 1:30 eller 1:02:30, med slutet efter starten.'
   Split by Chapters: Dela upp i separata filer efter kapitel
+  Precise Cuts: 'Exakta klipp'
+  Precise Cuts Help: 'Kodar om videon för att klippa den exakt vid de valda tiderna, vilket kan ta lång tid. Annars laddas den ner i full hastighet, men kan börja några sekunder för tidigt.'
+  Selected Chapters Only: 'Endast de valda kapitlen laddas ner, vart och ett som en egen fil.'
   Remove Segments: Ta bort segment
   Subtitles and Metadata: Undertexter och metadata
   Include Subtitles: Inkludera undertexter

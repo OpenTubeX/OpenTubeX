@@ -126,6 +126,7 @@ import { setupWatchQueueIpc } from './watchQueueIpc'
 import { handleDownloadMediaRequest, setupYtDlpIpc } from './ytDlpIpc'
 import { getLinkUrl, getNormalizedLinkArg, registerProtocolClient } from './deepLinks'
 import { getConfiguredApiServerUrl, readSetting, readSettings, settingDefault, settingValue } from './settings'
+import { TEMPLATE_DOWNLOAD_FOLDERS_SETTING } from './settingWriteGuard'
 import { isSyncServerOidcCallbackUrl } from '../renderer/helpers/sync-server-oidc'
 
 const castSenderPath = path.resolve(__dirname, process.env.NODE_ENV === 'development' ? '../../dist/opentubex-cast' : 'opentubex-cast') + (process.platform === 'win32' ? '.exe' : '')
@@ -2095,7 +2096,7 @@ function runApp() {
     const undeletedPaths = await discardUnfinishedYtDlpDownloads()
     try {
       await scheduleFactoryReset(userDataPath, [
-        ...Object.values(await readSettings(['ytDlpDownloadFolderPath', 'thumbnailFolderPath', 'screenshotFolderPath', 'scheduledBackupFolderPath'])),
+        ...Object.values(await readSettings(['ytDlpDownloadFolderPath', TEMPLATE_DOWNLOAD_FOLDERS_SETTING, 'thumbnailFolderPath', 'screenshotFolderPath', 'scheduledBackupFolderPath'])).flat(),
         ...await getYtDlpDownloadPaths()
       ], undeletedPaths)
       // Shortcuts outside the profile folder would keep pointing to an icon in it.

@@ -12,6 +12,14 @@
       :value="options.filenameTemplate"
       @input="emit('set-option', 'filenameTemplate', $event)"
     />
+    <FtPathPicker
+      class="folderPicker"
+      :label="t('Settings.Download Settings.Download Folder')"
+      :placeholder="defaultFolder"
+      :value="displayAndroidPath(options.folder)"
+      @browse="chooseFolder"
+      @clear="emit('set-option', 'folder', '')"
+    />
   </section>
 
   <section class="optionSection">
@@ -48,7 +56,15 @@
         @input="emit('set-option', 'endTime', $event)"
       />
     </div>
-    <div class="centeredToggle">
+    <div class="toggleGrid cutToggles">
+      <FtToggleSwitch
+        compact
+        :label="t('Downloads.Precise Cuts')"
+        :tooltip="t('Downloads.Precise Cuts Help')"
+        :default-value="!subtitlesOnly && options.preciseCuts"
+        :disabled="subtitlesOnly"
+        @change="emit('set-option', 'preciseCuts', $event)"
+      />
       <FtToggleSwitch
         compact
         :label="t('Downloads.Split by Chapters')"
@@ -57,6 +73,7 @@
         @change="emit('set-option', 'splitChapters', $event)"
       />
     </div>
+    <slot name="chapters" />
   </section>
 
   <section class="optionSection">
@@ -160,8 +177,13 @@ import { useI18n } from 'vue-i18n'
 
 import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
 import FtInput from '../FtInput/FtInput.vue'
+import FtPathPicker from '../FtPathPicker/FtPathPicker.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
+import store from '../../store/index'
+import { displayAndroidPath } from '../../helpers/androidStorage'
+import { ERROR_TOAST_ICON, showToast } from '../../helpers/utils'
+import { DOWNLOADS_NEED_FOLDER, folders } from '../../platform/folders'
 import { DOWNLOAD_SPONSORBLOCK_CATEGORIES, filterDownloadTimeInput, invalidDownloadTimes } from '../../helpers/downloadTemplates'
 import { isSafeDownloadFilenameTemplate } from '../../../ytDlpArguments'
 
@@ -186,6 +208,21 @@ const { t } = useI18n()
 const subtitlesOnly = computed(() => props.options.mode === 'subtitles')
 const filenameTemplateInvalid = computed(() => !isSafeDownloadFilenameTemplate(props.options.filenameTemplate))
 const invalidTimes = computed(() => invalidDownloadTimes(props.options))
+const defaultFolder = computed(() => {
+  const folder = store.getters.getYtDlpDownloadFolderPath
+  if (folder !== '') return displayAndroidPath(folder)
+  // Android has no default folder
+  if (DOWNLOADS_NEED_FOLDER) return ''
+  return process.env.IS_IOS ? t('Downloads.App Folder') : t('Downloads.System Downloads Folder')
+})
+async function chooseFolder() {
+  try {
+    const folder = await folders.chooseForTemplate()
+    if (folder !== null) emit('set-option', 'folder', folder)
+  } catch (error) {
+    showToast({ message: error?.message || t('Settings.Data Settings.Unable to write file'), icon: ERROR_TOAST_ICON })
+  }
+}
 const sponsorBlockCategoriesEnabled = computed(() => !subtitlesOnly.value && props.options.removeSponsorblock)
 const sponsorBlockCategories = computed({
   get: () => props.options.sponsorBlockCategories,
@@ -232,6 +269,14 @@ const fileNameTemplateHelp = computed(() => t('Downloads.File Name Template Help
   box-sizing: border-box;
   inline-size: calc(100% - 40px);
   margin-inline-end: 40px;
+}
+
+.folderPicker {
+  margin-block-start: 23px;
+}
+
+.cutToggles {
+  margin-block-start: 16px;
 }
 
 .toggleGrid {

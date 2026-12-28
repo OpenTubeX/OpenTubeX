@@ -3544,6 +3544,9 @@ Downloads:
   End Time: Eindtijd
   Time Range Invalid: 'Gebruik tijden zoals 1:30 of 1:02:30, met het einde na het begin.'
   Split by Chapters: Per hoofdstuk in afzonderlijke bestanden splitsen
+  Precise Cuts: 'Nauwkeurig knippen'
+  Precise Cuts Help: 'Codeert de video opnieuw om die precies op de gekozen tijden te knippen, wat lang kan duren. Anders wordt de video op volle snelheid gedownload, maar kan die enkele seconden eerder beginnen.'
+  Selected Chapters Only: 'Alleen de geselecteerde hoofdstukken worden gedownload, elk als eigen bestand.'
   Remove Segments: Segmenten verwijderen
   Subtitles and Metadata: Ondertiteling en metadata
   Include Subtitles: Ondertiteling opnemen

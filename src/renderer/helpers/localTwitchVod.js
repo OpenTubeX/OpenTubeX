@@ -1,5 +1,6 @@
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../constants.js'
 import { withTimeoutFallback } from '../../sharedUtils.js'
+import { formatDownloadTimestamp } from '../../ytDlpArguments.js'
 import { isPlayableDownloadFile } from './downloadPlayback.js'
 import { openTwitchChatFile } from './twitchChatFile.js'
 
@@ -74,15 +75,6 @@ export async function readLocalChat({ url }) {
   return chat.video
 }
 
-/** @param {number} seconds */
-function toDownloadTime(seconds) {
-  const milliseconds = Math.round(seconds * 1000)
-  const whole = Math.floor(milliseconds / 1000)
-  const pad = value => String(value).padStart(2, '0')
-  const fraction = milliseconds % 1000
-  return `${Math.floor(whole / 3600)}:${pad(Math.floor(whole / 60) % 60)}:${pad(whole % 60)}${fraction > 0 ? `.${String(fraction).padStart(3, '0')}` : ''}`
-}
-
 /**
  * The part of the VOD that a file has, such as a clip, whose chat file starts
  * at the same second. A chat that was cut on its own belongs to a longer file,
@@ -96,10 +88,10 @@ export function getLocalVodSection(video, duration) {
   const whole = duration !== null && span !== null && video.length !== null && video.length >= video.end - 1 &&
     Math.abs(duration - video.length) < Math.abs(duration - span)
   if (video.start > 0 && !whole && (duration === null || span === null || duration <= span + CUT_TOLERANCE_SECONDS)) {
-    return { startTime: toDownloadTime(video.start), endTime: video.end === null ? '' : toDownloadTime(video.end) }
+    return { startTime: formatDownloadTimestamp(video.start), endTime: video.end === null ? '' : formatDownloadTimestamp(video.end) }
   }
   const cut = video.length !== null && duration !== null && duration < video.length - CUT_TOLERANCE_SECONDS
-  return { startTime: '', endTime: cut ? toDownloadTime(duration) : '' }
+  return { startTime: '', endTime: cut ? formatDownloadTimestamp(duration) : '' }
 }
 
 /**

@@ -4071,6 +4071,9 @@ Downloads:
   End Time: Končni čas
   Time Range Invalid: 'Uporabite čase, kot sta 1:30 ali 1:02:30, konec pa mora biti po začetku.'
   Split by Chapters: Razdeli v ločene datoteke po poglavjih
+  Precise Cuts: 'Natančno rezanje'
+  Precise Cuts Help: 'Znova kodira videoposnetek, da ga izreže točno ob izbranih časih, kar lahko traja dolgo. Sicer se prenese s polno hitrostjo, vendar se lahko začne nekaj sekund prej.'
+  Selected Chapters Only: 'Prenesejo se samo izbrana poglavja, vsako kot svoja datoteka.'
   Remove Segments: Odstrani odseke
   Subtitles and Metadata: Podnapisi in metapodatki
   Include Subtitles: Vključi podnapise

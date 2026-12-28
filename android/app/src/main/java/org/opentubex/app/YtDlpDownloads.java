@@ -49,7 +49,7 @@ final class YtDlpDownloads {
     private static final Pattern CONTROL_SEQUENCES = Pattern.compile("\u001b\\[[0-9;?]*[A-Za-z]|[\u0000-\u0008\u000b-\u001f\u007f]");
     private static final String PROCESSING_PREFIX = "__OPENTUBEX_PROCESSING__:";
     /** The name src/ytDlpPlugins/opentubex_twitch_chat.py saves the chat of a Twitch VOD under, instead of the media file's extension */
-    private static final String CHAT_FILE_SUFFIX = ".chat.json";
+    private static final String CHAT_FILE_SUFFIX = ".chat.json.gz";
     static final int MAX_OUTPUT_LINE_LENGTH = 300;
     static final int MAX_LOG_LINE_LENGTH = 2000;
     static final int MAX_LOG_LINES = 1000;
@@ -243,7 +243,9 @@ final class YtDlpDownloads {
     /** @param partLimit how many yt-dlp processes can download parts of the playlist at the same time */
     synchronized JSONObject add(JSONObject payload, JSONArray args, JSONObject config, long retryId, int partLimit) throws Exception {
         if (!config.optBoolean("enabled")) return new JSONObject().put("error", "downloads-disabled");
-        String folder = config.optString("folder");
+        // A template can have its own folder
+        String folder = payload.optString("folder", "");
+        if (folder.isEmpty()) folder = config.optString("folder");
         if (!folder.startsWith("content://")) return new JSONObject().put("error", "download-folder-required");
         DocumentFile target = DocumentFile.fromTreeUri(context, Uri.parse(folder));
         if (target == null || !target.canWrite()) return new JSONObject().put("error", "download-folder-unavailable");
@@ -543,6 +545,8 @@ final class YtDlpDownloads {
                     }
                     record.put("sizeBytes", record.optLong("sizeBytes") + completed.length());
                     JSONObject item = metadata.get(completed.getAbsolutePath());
+                    // yt-dlp only knows the title of the whole video
+                    if (item != null && record.getJSONObject("retryPayload").has("chapter")) item.put("title", record.getString("title"));
                     if (item != null) record.getJSONArray("files").put(item.put("path", destination.toString()).put("extension", completed.getName().substring(completed.getName().lastIndexOf('.') + 1)).put("available", true));
                     saveExport(isChat);
                 }
