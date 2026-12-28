@@ -77,9 +77,11 @@ test('a failed DeArrow request rejects instead of reporting no branding', async 
 test('a lookup waiting for an unreachable server ends once no card needs it, and later cards start a new one', async t => {
   const signals = []
   let unreachable = false
+  const connectionEvents = new EventTarget()
   const { getSponsorBlockVideoLabel } = await loadModule('src/renderer/helpers/sponsorblock.js', {
     store: { getters: { getSponsorBlockUrl: 'https://sponsor.test' } },
     getWaitingOrigins: () => unreachable ? ['https://sponsor.test'] : [],
+    connectionEvents,
     fetch(_url, { signal }) {
       signals.push(signal)
       return new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason)))
@@ -92,9 +94,13 @@ test('a lookup waiting for an unreachable server ends once no card needs it, and
   await started(1)
   healthy.abort()
   await abandoned
-  assert.equal(signals.shift().aborted, false, 'a reachable server still answers for the cache')
+  const [abandonedSignal] = signals.splice(0)
+  assert.equal(abandonedSignal.aborted, false, 'a reachable server still answers for the cache')
 
   unreachable = true
+  connectionEvents.dispatchEvent(new Event('waiting'))
+  assert.equal(abandonedSignal.aborted, true, 'no card is left when its server turns out to be unreachable')
+
   const cards = [new AbortController(), new AbortController()]
   const lookups = cards.map(card => assert.rejects(getSponsorBlockVideoLabel('aa-1', card.signal), { name: 'AbortError' }))
   await started(1)

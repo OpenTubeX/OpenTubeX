@@ -1,5 +1,5 @@
 // @ts-check
-import { getWaitingOrigins } from '../networkRecovery.js'
+import { connectionEvents, getWaitingOrigins } from '../networkRecovery.js'
 import { waitForRequest } from './requestWait.js'
 
 /**
@@ -16,14 +16,23 @@ import { waitForRequest } from './requestWait.js'
  */
 export function createSharedRequest(url, start, forget) {
   const controller = new AbortController()
-  const request = start(controller.signal)
+  const origin = URL.parse(url)?.origin
   let callers = 0
+  const abortIfAbandoned = () => {
+    if (callers > 0 || !getWaitingOrigins().includes(origin)) return
+    forget()
+    controller.abort()
+  }
+  const request = start(controller.signal)
+  // The server can also turn out to be unreachable after the last caller left
+  connectionEvents.addEventListener('waiting', abortIfAbandoned)
+  const settled = () => connectionEvents.removeEventListener('waiting', abortIfAbandoned)
+  request.then(settled, settled)
   return signal => {
     callers++
     return waitForRequest(request, signal, () => {
-      if (--callers > 0 || !getWaitingOrigins().some(origin => url.startsWith(origin))) return
-      forget()
-      controller.abort()
+      callers--
+      abortIfAbandoned()
     })
   }
 }

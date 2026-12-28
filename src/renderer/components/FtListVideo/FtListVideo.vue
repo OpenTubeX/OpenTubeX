@@ -2611,7 +2611,9 @@ function parseVideoData(_data, _previous, onCleanup) {
       applyOriginalText(cachedInfo)
     } else {
       // A cached original may predate a rename, so it is looked up again.
-      getOembedInfo(videoId, { refresh: cachedInfo !== null, signal: createCleanupSignal(onCleanup) }).then(info => {
+      const signal = createCleanupSignal(onCleanup)
+      getOembedInfo(videoId, { refresh: cachedInfo !== null, signal }).then(info => {
+        if (signal.aborted) return
         // If that fails, it is still closer to the creator's title than the translation.
         if (info === null) applyOriginalText(cachedInfo, { current: false })
         else applyOriginalText(info)
