@@ -430,7 +430,7 @@ import { displayAndroidPath } from '../../helpers/androidStorage'
 import { ytDlp } from '../../helpers/ytDlp'
 import { FtIcon } from '@opentubex/icons'
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
-import { observeNestedWindowedListItem } from '../../helpers/windowedList'
+import { hasOpenPopup, observeNestedWindowedListItem } from '../../helpers/windowedList'
 import { isNextToFocus, onWindowedNeighborFocus, revealWindowedNeighbors } from '../../helpers/windowedNeighbors'
 import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
 import { useStore } from 'vuex'
@@ -623,7 +623,7 @@ if (windowed) {
       // The details prompt and swipes keep their row.
       isProtected: () => showDetails.value || showLog.value || thumbnailSwipe.value != null ||
         element.contains(document.activeElement) || isNextToFocus(element) ||
-        !!element.querySelector('[aria-expanded="true"], [role="dialog"]'),
+        hasOpenPopup(element),
     })
     stopNeighborFocus = onWindowedNeighborFocus(element, () => { contentShown.value = true })
   }, { flush: 'post' })

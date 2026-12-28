@@ -107,6 +107,7 @@
 import { computed, effectScope, onBeforeUnmount, reactive, ref, useAttrs, useTemplateRef, watch } from 'vue'
 import {
   getRememberedListItemHeight,
+  hasOpenPopup,
   observeWindowedListItem,
   remeasureAllWindowedLists,
   rememberListItemHeight,
@@ -434,7 +435,7 @@ if (windowed) {
         }
         return nearViewport || props.isVideoDragging ||
           element.contains(document.activeElement) ||
-          !!element.querySelector('[aria-expanded="true"], [role="dialog"], [contenteditable="true"]')
+          hasOpenPopup(element) || !!element.querySelector('[contenteditable="true"]')
       },
       suspended: isSuspended(),
     })
