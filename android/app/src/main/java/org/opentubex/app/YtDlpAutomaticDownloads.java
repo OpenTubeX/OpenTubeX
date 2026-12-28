@@ -6,12 +6,16 @@ import java.util.Locale;
 import java.util.function.Predicate;
 
 final class YtDlpAutomaticDownloads {
-    /** Returns the first unmet requirement that keeps a queued automatic download from starting. */
+    /** Returns the first unmet requirement that keeps a queued download from starting. */
     static String waitingFor(JSONObject record, JSONObject configuration, boolean unmetered, boolean charging) {
-        if (!record.optBoolean("automatic")) return null;
-        if (configuration.optBoolean("automaticRequireUnmetered") && !unmetered) return "unmetered";
-        if (configuration.optBoolean("automaticRequireCharging") && !charging) return "charging";
+        if (requiresUnmetered(record, configuration) && !unmetered) return "unmetered";
+        if (record.optBoolean("automatic") && configuration.optBoolean("automaticRequireCharging") && !charging) return "charging";
         return null;
+    }
+
+    static boolean requiresUnmetered(JSONObject record, JSONObject configuration) {
+        return configuration.optBoolean("requireUnmetered") ||
+            record.optBoolean("automatic") && configuration.optBoolean("automaticRequireUnmetered");
     }
 
     static boolean matches(JSONObject video, String source, JSONObject rule, long now) {

@@ -1429,6 +1429,8 @@ Settings:
     Update Managed Tools: புதுப்பி
     Managed Tools Download Error Template: 'நிர்வகிக்கப்பட்ட கருவிகளைப் பதிவிறக்க முடியவில்லை: {errors}'
     Download Folder: பதிவிறக்கக் கோப்புறை
+    Download Only on Unmetered Networks: அளவிடப்படாத நெட்வொர்க்குகளில் மட்டும் பதிவிறக்கு
+    Download Only on Unmetered Networks Description: பதிவிறக்கங்கள் Wi-Fi அல்லது வேறு அளவிடப்படாத நெட்வொர்க்கிற்காகக் காத்திருக்கும்.
     Global Additional yt-dlp Arguments: கூடுதல் yt-dlp வாதங்கள்
     Concurrent Downloads: ஒரேநேரப் பதிவிறக்கங்கள்
     Bandwidth Limit: அலைவரிசை வரம்பு (KiB/s)
@@ -2319,6 +2321,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, தணிக்கை, ப்ராக்ஸி"
     Download Settings:
       Enable Downloads: "ஆஃப்லைன், வீடியோக்களைச் சேமி, பதிவிறக்கம்"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, வைஃபை, மொபைல் தரவு
     Password Settings:
       Set Password: "பூட்டு, PIN, அமைப்புகளைப் பாதுகா, கடவுச்சொல்"
     Distraction Free Settings:
@@ -3282,6 +3285,7 @@ Tooltips:
   Download Settings:
     Download Folder: காணொளிகள் இந்தக் கோப்புறையில் சேமிக்கப்படும். உங்கள் கணினியின் பதிவிறக்கங்கள் கோப்புறையைப் பயன்படுத்தக் காலியாக விடவும்.
     Download Folder iOS: காணொளிகள் இந்தக் கோப்புறையில் சேமிக்கப்படும். Files-இல் உள்ள செயலியின் கோப்புறையைப் பயன்படுத்த காலியாக விடவும்; செயலியை நீக்கும்போது அந்தக் கோப்புறையும் நீக்கப்படும்.
+    Download Only on Unmetered Networks: மொபைல் தரவு போன்ற அளவிடப்பட்ட நெட்வொர்க்கிற்கு மாறும்போது, நடந்துகொண்டிருக்கும் பதிவிறக்கங்கள் நின்று பின்னர் தொடரும். Android-இல், நேரலைப் பதிவுகள் முடிவடைந்து சேமிக்கப்படும்.
     Global Additional yt-dlp Arguments: ஒவ்வொரு பதிவிறக்கத்திற்கும் yt-dlp-க்குக் கொடுக்கப்படும் கூடுதல் கட்டளைவரி அளவுருக்கள். எடுத்துக்காட்டு, --cookies-from-browser firefox.
     Concurrent Downloads: ஒரே நேரத்தில் இயங்கக்கூடிய yt-dlp பணிகளின் அதிகபட்ச எண்ணிக்கை.
     Bandwidth Limit: ஒரேநேரப் பணிகளுக்கு இடையே இந்த வரம்பைப் பிரித்து, வரிசையின் மொத்தப் பரிமாற்ற வேகத்தைக் கட்டுப்படுத்தும். வரம்பு வேண்டாமெனில் 0-ஐ உள்ளிடவும்.
@@ -3480,6 +3484,7 @@ Downloads:
   Unsupported yt-dlp Option: 'இந்த yt-dlp விருப்பம் அனுமதிக்கப்படவில்லை: {option}'
   Customize Download: 'தனிப்பயனாக்கு…'
   Download Started: '"{title}" பதிவிறக்கம் தொடங்கியது'
+  Download Waiting for Unmetered Network: '"{title}" அளவிடப்படாத நெட்வொர்க்கில் பதிவிறக்கப்படும்'
   Already Downloading: '"{title}" ஏற்கனவே பதிவிறக்கப்படுகிறது'
   Stop Recording: "பதிவை நிறுத்து"
   Recording: "பதிவுசெய்கிறது"

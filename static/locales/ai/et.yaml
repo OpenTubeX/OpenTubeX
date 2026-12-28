@@ -1274,6 +1274,8 @@ Settings:
     Update Managed Tools: Uuenda
     Managed Tools Download Error Template: 'Hallatavaid tööriistu ei õnnestunud alla laadida: {errors}'
     Download Folder: Allalaadimiskaust
+    Download Only on Unmetered Networks: Laadi alla ainult mahupiiranguta võrkudes
+    Download Only on Unmetered Networks Description: Allalaadimised ootavad WiFi-ühendust või muud mahupiiranguta võrku.
     Global Additional yt-dlp Arguments: Täiendavad yt-dlp argumendid
     Concurrent Downloads: Samaaegsed allalaadimised
     Bandwidth Limit: Ribalaiuse piirang (KiB/s)
@@ -2143,6 +2145,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, tsensuur, puhverserver"
     Download Settings:
       Enable Downloads: "võrguühenduseta, videote salvestamine, allalaadimine"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobiilne andmeside, mobiilne internet
     Password Settings:
       Set Password: "lukk, PIN, parool, seadete kaitsmine"
     Distraction Free Settings:
@@ -3083,6 +3086,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videod salvestatakse sellesse kausta. Süsteemi allalaadimiste kausta kasutamiseks jäta väli tühjaks.
     Download Folder iOS: Videod salvestatakse sellesse kausta. Jäta tühjaks, et kasutada rakenduse kausta failirakenduses, mis kustutatakse koos rakendusega.
+    Download Only on Unmetered Networks: Kui võrk muutub mahupiiranguga võrguks, näiteks mobiilse andmeside puhul, siis käimasolevad allalaadimised peatuvad ja jätkuvad hiljem. Androidis otseülekannete salvestised lõpetatakse ja salvestatakse.
     Global Additional yt-dlp Arguments: Täiendavad käsureaargumendid, mis edastatakse iga allalaadimise puhul yt-dlp-le, näiteks --cookies-from-browser firefox.
     Concurrent Downloads: Korraga töötavate yt-dlp tööde suurim arv.
     Bandwidth Limit: Piirab järjekorra kogu edastuskiirust, jagades selle piirangu samaaegsete tööde vahel. Piirangu eemaldamiseks sisesta 0.
@@ -3277,6 +3281,7 @@ Downloads:
   Unsupported yt-dlp Option: 'See yt-dlp valik pole lubatud: {option}'
   Customize Download: 'Kohanda…'
   Download Started: '„{title}“ allalaadimine algas'
+  Download Waiting for Unmetered Network: '„{title}“ laaditakse alla mahupiiranguta võrgus'
   Already Downloading: '„{title}“ juba laaditakse alla'
   Stop Recording: "Peata salvestamine"
   Recording: "Salvestamine"

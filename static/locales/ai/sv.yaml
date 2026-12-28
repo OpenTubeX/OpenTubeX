@@ -1403,6 +1403,8 @@ Settings:
     Update Managed Tools: Uppdatera
     Managed Tools Download Error Template: 'Det gick inte att ladda ned de hanterade verktygen: {errors}'
     Download Folder: Nedladdningsmapp
+    Download Only on Unmetered Networks: Ladda bara ned på obegränsade nätverk
+    Download Only on Unmetered Networks Description: Nedladdningar väntar på wifi eller ett annat obegränsat nätverk.
     Global Additional yt-dlp Arguments: Ytterligare yt-dlp-argument
     Concurrent Downloads: Samtidiga nedladdningar
     Bandwidth Limit: Bandbreddsgräns (KiB/s)
@@ -2272,6 +2274,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, censur, proxy"
     Download Settings:
       Enable Downloads: "offline, spara videor, ladda ner"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, trådlöst nätverk, mobildata
     Password Settings:
       Set Password: "lås, PIN-kod, skydda inställningar, lösenord"
     Distraction Free Settings:
@@ -3210,6 +3213,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videor sparas i den här mappen. Lämna tomt för att använda systemets nedladdningsmapp.
     Download Folder iOS: Videor sparas i den här mappen. Lämna tomt för att använda appens mapp i Filer, som raderas tillsammans med appen.
+    Download Only on Unmetered Networks: När nätverket blir begränsat, till exempel med mobildata, stoppas pågående nedladdningar och fortsätter senare. På Android avslutas och sparas liveinspelningar.
     Global Additional yt-dlp Arguments: Extra kommandoradsargument som skickas till yt-dlp vid varje nedladdning, exempelvis --cookies-from-browser firefox.
     Concurrent Downloads: Det högsta antalet yt-dlp-jobb som får köras samtidigt.
     Bandwidth Limit: Begränsar köns sammanlagda överföringshastighet genom att dela gränsen mellan samtidiga jobb. Ange 0 för obegränsad hastighet.
@@ -3404,6 +3408,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Det här yt-dlp-alternativet är inte tillåtet: {option}'
   Customize Download: 'Anpassa…'
   Download Started: 'Började ladda ned ”{title}”'
+  Download Waiting for Unmetered Network: '”{title}” laddas ned på ett obegränsat nätverk'
   Already Downloading: '”{title}” laddas redan ned'
   Stop Recording: "Stoppa inspelning"
   Recording: "Spelar in"

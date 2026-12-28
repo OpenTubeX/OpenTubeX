@@ -1404,6 +1404,8 @@ Settings:
     Update Managed Tools: Оновити
     Managed Tools Download Error Template: 'Не вдалося завантажити керовані інструменти: {errors}'
     Download Folder: Папка завантажень
+    Download Only on Unmetered Networks: Завантажувати лише в безлімітних мережах
+    Download Only on Unmetered Networks Description: Завантаження чекають на Wi-Fi або іншу безлімітну мережу.
     Global Additional yt-dlp Arguments: Додаткові аргументи yt-dlp
     Concurrent Downloads: Одночасні завантаження
     Bandwidth Limit: Обмеження пропускної здатності (KiB/s)
@@ -2273,6 +2275,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, цензура, проксі"
     Download Settings:
       Enable Downloads: "офлайн, зберегти відео, завантаження"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, вай-фай, мобільний інтернет, мобільні дані
     Password Settings:
       Set Password: "блокування, PIN, захист налаштувань, пароль"
     Distraction Free Settings:
@@ -3213,6 +3216,7 @@ Tooltips:
   Download Settings:
     Download Folder: Відео зберігаються в цій папці. Залиште поле порожнім, щоб використовувати системну папку «Завантаження».
     Download Folder iOS: Відео зберігаються в цій папці. Залиште порожнім, щоб використовувати папку застосунку у «Файлах», яка видаляється разом із застосунком.
+    Download Only on Unmetered Networks: Коли мережа стає лімітною, наприклад під час використання мобільних даних, поточні завантаження зупиняються та продовжуються пізніше. На Android записи прямих трансляцій завершуються та зберігаються.
     Global Additional yt-dlp Arguments: Додаткові аргументи командного рядка, що передаються yt-dlp під час кожного завантаження, наприклад --cookies-from-browser firefox.
     Concurrent Downloads: Найбільша кількість завдань yt-dlp, які можуть виконуватися одночасно.
     Bandwidth Limit: Обмежує загальну швидкість передавання даних у черзі, розподіляючи це значення між одночасними завданнями. Введіть 0, щоб не обмежувати швидкість.
@@ -3407,6 +3411,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Цей параметр yt-dlp не дозволено: {option}'
   Customize Download: 'Налаштувати…'
   Download Started: 'Розпочато завантаження «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» завантажиться в безлімітній мережі'
   Already Downloading: '«{title}» вже завантажується'
   Stop Recording: "Зупинити запис"
   Recording: "Триває запис"

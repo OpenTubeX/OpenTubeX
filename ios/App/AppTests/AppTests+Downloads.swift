@@ -917,6 +917,63 @@ extension AppTests {
         XCTAssertTrue(removedLog == nil || removedLog is NSNull, String(describing: removedLog))
     }
 
+    func testYtDlpDownloadsWaitForAnUnmeteredNetwork() async throws {
+        try await openApplication()
+        let media = Data(repeating: 42, count: 512 * 1024)
+        let lock = NSLock()
+        var resumed = false
+        let listener = try await loopbackServer { header, connection in
+            let range = header.range(of: #"(?i)range: bytes=(\d+)-"#, options: .regularExpression).map { header[$0] }
+            let offset = range.flatMap { Int($0.filter(\.isNumber)) } ?? 0
+            if offset > 0 { lock.withLock { resumed = true } }
+            let status = offset > 0 ? "206 Partial Content\r\nContent-Range: bytes \(offset)-\(media.count - 1)/\(media.count)" : "200 OK"
+            let headers = "HTTP/1.1 \(status)\r\nContent-Type: video/mp4\r\nContent-Length: \(media.count - offset)\r\nAccept-Ranges: bytes\r\nConnection: close\r\n\r\n"
+            func sendChunk(_ start: Int) {
+                guard start < media.count else { connection.cancel(); return }
+                let end = min(start + 16 * 1024, media.count)
+                connection.send(content: media.subdata(in: start..<end), completion: .contentProcessed { error in
+                    if error != nil { connection.cancel(); return }
+                    DispatchQueue.global().asyncAfter(deadline: .now() + 0.1) { sendChunk(end) }
+                })
+            }
+            connection.send(content: Data(headers.utf8), completion: .contentProcessed { error in
+                if error != nil || header.hasPrefix("HEAD ") { connection.cancel() } else { sendChunk(offset) }
+            })
+        }
+        defer { listener.cancel() }
+        let (_, reference) = try downloadFolder("unmetered")
+        try await configureYtDlp(["enabled": true, "folder": reference, "concurrency": 1, "requireUnmetered": true])
+        let bridge = try XCTUnwrap((rootController as? OpenTubeXViewController)?.bridge)
+        let plugin = try XCTUnwrap(bridge.plugin(withName: "YtDlp") as? IOSYtDlpPlugin)
+        plugin.networkChanged(.metered)
+        defer { plugin.networkChanged(.unmetered) }
+        let started = try await webView.callPageScript(
+            "return await Capacitor.Plugins.YtDlp.download({args: ['--no-playlist',url], payload: {mode: 'video', externalUrl: url, title: 'Unmetered'}})",
+            arguments: ["url": "http://127.0.0.1:\(try XCTUnwrap(listener.port).rawValue)/slow.mp4"]) as? [String: Any]
+        let id = try XCTUnwrap(started?["id"] as? Int, String(describing: started))
+        XCTAssertEqual(started?["waitingFor"] as? String, "unmetered")
+
+        plugin.networkChanged(.unmetered)
+        var record = try await waitForDownload(id) { ($0["percent"] as? Double ?? 0) > 0 || $0["status"] as? String == "failed" }
+        XCTAssertEqual(record["status"] as? String, "downloading", String(describing: record))
+        plugin.networkChanged(nil)
+        record = try await waitForDownload(id) { _ in true }
+        XCTAssertEqual(record["status"] as? String, "downloading", "A lost connection alone does not stop it")
+        plugin.networkChanged(.metered)
+        record = try await waitForDownload(id) { _ in true }
+        XCTAssertEqual(record["status"] as? String, "queued", String(describing: record))
+        XCTAssertEqual(record["waitingFor"] as? String, "unmetered")
+
+        // The stopped run still ends meanwhile, which the next one waits for
+        plugin.networkChanged(.unmetered)
+        record = try await waitForDownload(id)
+        XCTAssertEqual(record["status"] as? String, "completed", String(describing: record))
+        XCTAssertTrue(lock.withLock { resumed }, "It did not continue from the partial file")
+        let destination = try XCTUnwrap(record["destination"] as? String)
+        XCTAssertEqual(try Data(contentsOf: URL(fileURLWithPath: destination)), media)
+        _ = try await webView.callPageScript("return await Capacitor.Plugins.YtDlp.remove({id})", arguments: ["id": id])
+    }
+
     func testYtDlpCancellationAndRetry() async throws {
         try await openApplication()
         let media = Data(repeating: 42, count: 2 * 1024 * 1024)

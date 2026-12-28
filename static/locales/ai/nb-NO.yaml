@@ -1404,6 +1404,8 @@ Settings:
     Update Managed Tools: Oppdater
     Managed Tools Download Error Template: 'Kunne ikke laste ned de administrerte verktøyene: {errors}'
     Download Folder: Nedlastingsmappe
+    Download Only on Unmetered Networks: Last ned bare på nettverk uten datamåling
+    Download Only on Unmetered Networks Description: Nedlastinger venter på Wi-Fi eller et annet nettverk uten datamåling.
     Global Additional yt-dlp Arguments: Ekstra yt-dlp-argumenter
     Concurrent Downloads: Samtidige nedlastinger
     Bandwidth Limit: Båndbreddegrense (KiB/s)
@@ -2273,6 +2275,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, sensur, proxy, mellomtjener"
     Download Settings:
       Enable Downloads: "frakoblet, offline, lagre videoer, last ned"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, trådløst nett, mobildata
     Password Settings:
       Set Password: "lås, PIN-kode, beskytt innstillinger"
     Distraction Free Settings:
@@ -3215,6 +3218,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videoer lagres i denne mappen. La feltet stå tomt for å bruke systemets nedlastingsmappe.
     Download Folder iOS: Videoer lagres i denne mappen. La feltet stå tomt for å bruke appens mappe i Filer, som slettes sammen med appen.
+    Download Only on Unmetered Networks: Når nettverket får datamåling, for eksempel med mobildata, stopper pågående nedlastinger og fortsetter senere. På Android avsluttes og lagres direkteopptak.
     Global Additional yt-dlp Arguments: Ekstra kommandolinjeargumenter som sendes til yt-dlp for hver nedlasting, for eksempel --cookies-from-browser firefox.
     Concurrent Downloads: Det høyeste antallet yt-dlp-jobber som kan kjøre samtidig.
     Bandwidth Limit: Begrenser den samlede overføringshastigheten til køen ved å fordele grensen mellom samtidige jobber. Skriv inn 0 for ingen grense.
@@ -3409,6 +3413,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Dette yt-dlp-valget er ikke tillatt: {option}'
   Customize Download: 'Tilpass…'
   Download Started: 'Begynte å laste ned «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» lastes ned på et nettverk uten datamåling'
   Already Downloading: '«{title}» lastes allerede ned'
   Stop Recording: "Stopp opptak"
   Recording: "Tar opp"

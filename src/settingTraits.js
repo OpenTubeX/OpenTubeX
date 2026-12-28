@@ -229,6 +229,7 @@ export const SETTING_TRAITS = Object.freeze({
   saveChannelData: { sharedOnly: true, deviceLocal: true },
   ytDlpMaxConcurrentDownloads: { sharedOnly: true },
   ytDlpDownloadBandwidthLimit: { sharedOnly: true },
+  ytDlpDownloadOnlyOnUnmeteredNetworks: { sharedOnly: true },
   // Each device downloads on its own, and its rules can name custom templates
   // that stay on that device. Backups keep the rules for the same device.
   ytDlpAutomaticDownloadRules: { sharedOnly: true, deviceLocal: true },

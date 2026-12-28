@@ -2305,6 +2305,8 @@ Settings:
     Update Managed Tools: Aktualisieren
     Managed Tools Download Error Template: 'Die verwalteten Tools konnten nicht heruntergeladen werden: {errors}'
     Download Folder: Download-Ordner
+    Download Only on Unmetered Networks: Nur in ungetakteten Netzwerken herunterladen
+    Download Only on Unmetered Networks Description: Downloads warten auf WLAN oder ein anderes ungetaktetes Netzwerk.
     Global Additional yt-dlp Arguments: Zusätzliche yt-dlp-Argumente
     Concurrent Downloads: Parallele Downloads
     Bandwidth Limit: Bandbreitenlimit (KiB/s)
@@ -2860,6 +2862,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, zensur"
     Download Settings:
       Enable Downloads: "offline, videos speichern, herunterladen"
+      Download Only on Unmetered Networks: WLAN, WiFi, Wi-Fi, mobile Daten, Mobilfunk
     Password Settings:
       Set Password: "sperre, PIN, einstellungen schützen"
     Distraction Free Settings:
@@ -4037,6 +4040,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videos werden in diesem Ordner gespeichert. Leer lassen, um den Downloads-Ordner deines Systems zu verwenden.
     Download Folder iOS: Videos werden in diesem Ordner gespeichert. Leer lassen, um den App-Ordner in „Dateien“ zu verwenden, der zusammen mit der App gelöscht wird.
+    Download Only on Unmetered Networks: Wird das Netzwerk getaktet, zum Beispiel bei mobilen Daten, werden laufende Downloads angehalten und später fortgesetzt. Unter Android werden Live-Aufnahmen beendet und gespeichert.
     Global Additional yt-dlp Arguments: Zusätzliche Befehlszeilenargumente, die bei jedem Download an yt-dlp übergeben werden, zum Beispiel --cookies-from-browser firefox.
     Concurrent Downloads: Die maximale Anzahl von yt-dlp-Downloads, die gleichzeitig ausgeführt werden dürfen.
     Bandwidth Limit: Begrenzt die gesamte Übertragungsrate der Warteschlange, indem das Limit auf parallele Downloads verteilt wird. Gib 0 für kein Limit ein.
@@ -4788,6 +4792,7 @@ Downloads:
   Download Playlist: Wiedergabeliste herunterladen
   Customize Download: Anpassen…
   Download Started: Download von „{title}“ gestartet
+  Download Waiting for Unmetered Network: '„{title}“ wird in einem ungetakteten Netzwerk heruntergeladen'
   Already Downloading: „{title}“ wird bereits heruntergeladen
   Downloading: Wird heruntergeladen
   Queue: Warteschlange

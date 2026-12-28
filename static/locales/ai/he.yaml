@@ -1419,6 +1419,8 @@ Settings:
     Update Managed Tools: עדכון
     Managed Tools Download Error Template: 'לא ניתן להוריד את הכלים המנוהלים: {errors}'
     Download Folder: תיקיית הורדות
+    Download Only on Unmetered Networks: הורדה רק ברשתות ללא הגבלת נתונים
+    Download Only on Unmetered Networks Description: ההורדות ממתינות ל-Wi-Fi או לרשת אחרת ללא הגבלת נתונים.
     Global Additional yt-dlp Arguments: ארגומנטים נוספים של yt-dlp
     Concurrent Downloads: הורדות במקביל
     Bandwidth Limit: מגבלת רוחב פס (KiB/s)
@@ -2309,6 +2311,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, צנזורה, פרוקסי"
     Download Settings:
       Enable Downloads: "לא מקוון, אופליין, שמירת סרטונים, הורדה"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, ווי פיי, נתונים סלולריים, אינטרנט סלולרי
     Password Settings:
       Set Password: "נעילה, PIN, הגנה על ההגדרות, סיסמה"
     Distraction Free Settings:
@@ -3268,6 +3271,7 @@ Tooltips:
   Download Settings:
     Download Folder: הסרטונים נשמרים בתיקייה זו. השאירו ריק כדי להשתמש בתיקיית ההורדות של המערכת.
     Download Folder iOS: הסרטונים נשמרים בתיקייה הזו. יש להשאיר ריק כדי להשתמש בתיקיית היישום ב״קבצים״, שנמחקת יחד עם היישום.
+    Download Only on Unmetered Networks: כשהרשת הופכת לרשת עם הגבלת נתונים, למשל בנתונים סלולריים, ההורדות הפעילות נעצרות וממשיכות מאוחר יותר. ב-Android, הקלטות של שידורים חיים מסתיימות ונשמרות.
     Global Additional yt-dlp Arguments: ארגומנטים נוספים לשורת הפקודה שיועברו אל yt-dlp בכל הורדה, לדוגמה --cookies-from-browser firefox.
     Concurrent Downloads: המספר המרבי של משימות yt-dlp שיכולות לפעול במקביל.
     Bandwidth Limit: מגביל את קצב ההעברה הכולל של התור ומחלק את המכסה בין משימות מקבילות. הזינו 0 ללא הגבלה.
@@ -3466,6 +3470,7 @@ Downloads:
   Unsupported yt-dlp Option: 'אפשרות yt-dlp זו אינה מותרת: {option}'
   Customize Download: 'התאמה אישית…'
   Download Started: 'ההורדה של "{title}" התחילה'
+  Download Waiting for Unmetered Network: '"{title}" יורד ברשת ללא הגבלת נתונים'
   Already Downloading: '"{title}" כבר בהורדה'
   Stop Recording: "עצירת ההקלטה"
   Recording: "מקליט"

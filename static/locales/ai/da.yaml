@@ -1428,6 +1428,8 @@ Settings:
     Update Managed Tools: Opdater
     Managed Tools Download Error Template: 'De administrerede værktøjer kunne ikke downloades: {errors}'
     Download Folder: Downloadmappe
+    Download Only on Unmetered Networks: Download kun på netværk uden datamåling
+    Download Only on Unmetered Networks Description: Downloads venter på Wi-Fi eller et andet netværk uden datamåling.
     Global Additional yt-dlp Arguments: Yderligere yt-dlp-argumenter
     Concurrent Downloads: Samtidige downloads
     Bandwidth Limit: Båndbreddegrænse (KiB/s)
@@ -2328,6 +2330,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, proxy, censur"
     Download Settings:
       Enable Downloads: "offline, download, gem videoer"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, trådløst netværk, mobildata
     Password Settings:
       Set Password: "lås, PIN, adgangskode, beskyt indstillinger"
     Distraction Free Settings:
@@ -3295,6 +3298,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videoer gemmes i denne mappe. Lad feltet stå tomt for at bruge systemets Downloads-mappe.
     Download Folder iOS: Videoer gemmes i denne mappe. Lad feltet være tomt for at bruge appens mappe i Arkiver, som slettes sammen med appen.
+    Download Only on Unmetered Networks: Når netværket får datamåling, f.eks. ved mobildata, stopper igangværende downloads og fortsætter senere. På Android afsluttes og gemmes liveoptagelser.
     Global Additional yt-dlp Arguments: Yderligere kommandolinjeargumenter, der sendes til yt-dlp ved hver download, f.eks. --cookies-from-browser firefox.
     Concurrent Downloads: Det højeste antal yt-dlp-job, der må køre samtidig.
     Bandwidth Limit: Begrænser køens samlede overførselshastighed ved at fordele grænsen mellem samtidige job. Angiv 0 for ingen grænse.
@@ -3496,6 +3500,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Denne yt-dlp-indstilling er ikke tilladt: {option}'
   Customize Download: 'Tilpas…'
   Download Started: 'Begyndte at downloade "{title}"'
+  Download Waiting for Unmetered Network: '"{title}" downloades på et netværk uden datamåling'
   Already Downloading: '"{title}" downloades allerede'
   Stop Recording: "Stop optagelse"
   Recording: "Optager"

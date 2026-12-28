@@ -1500,6 +1500,8 @@ Settings:
     Update Managed Tools: Ĝisdatigi
     Managed Tools Download Error Template: 'Ne eblis elŝuti la administratajn ilojn: {errors}'
     Download Folder: Elŝuta dosierujo
+    Download Only on Unmetered Networks: Elŝuti nur ĉe nemezurataj retoj
+    Download Only on Unmetered Networks Description: Elŝutoj atendas vifion aŭ alian nemezuratan reton.
     Global Additional yt-dlp Arguments: Aldonaj argumentoj por yt-dlp
     Concurrent Downloads: Samtempaj elŝutoj
     Bandwidth Limit: Kapacita limo (KiB/s)
@@ -2373,6 +2375,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzuro, prokurilo"
     Download Settings:
       Enable Downloads: "senkonekte, konservi videaĵojn, elŝuti"
+      Download Only on Unmetered Networks: vifio, wifi, Wi-Fi, poŝtelefonaj datumoj
     Password Settings:
       Set Password: "ŝlosi, PIN, pasvorto, protekti agordojn"
     Distraction Free Settings:
@@ -3320,6 +3323,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videaĵoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la elŝutan dosierujon de via sistemo.
     Download Folder iOS: Videoj estas konservataj en ĉi tiu dosierujo. Lasu malplena por uzi la dosierujon de la aplikaĵo en Dosieroj, kiu estas forigata kune kun la aplikaĵo.
+    Download Only on Unmetered Networks: Kiam la reto fariĝas mezurata, ekzemple ĉe poŝtelefonaj datumoj, kurantaj elŝutoj haltas kaj daŭras poste. En Android, rektaj registraĵoj finiĝas kaj konserviĝas.
     Global Additional yt-dlp Arguments: Aldonaj komandliniaj argumentoj donataj al yt-dlp por ĉiu elŝuto, ekzemple --cookies-from-browser firefox.
     Concurrent Downloads: La maksimuma nombro de yt-dlp-taskoj, kiuj povas ruliĝi samtempe.
     Bandwidth Limit: Limigas la kunigitan transigan rapidon de la vico dividante ĉi tiun limon inter samtempaj taskoj. Enigu 0 por neniu limo.
@@ -3527,6 +3531,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ĉi tiu yt-dlp-opcio ne estas permesata: {option}'
   Customize Download: 'Agordi…'
   Download Started: 'Komencis elŝuti «{title}»'
+  Download Waiting for Unmetered Network: '«{title}» elŝutiĝos ĉe nemezurata reto'
   Already Downloading: '«{title}» jam elŝutiĝas'
   Stop Recording: "Ĉesigi registradon"
   Recording: "Registrado"

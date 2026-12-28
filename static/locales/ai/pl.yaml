@@ -962,6 +962,8 @@ Settings:
       Feeds Per Channel: Źródła według kanału
       Feeds Per Channel Description: Wybierz dla każdego subskrybowanego kanału, które z jego filmów pojawiają się w Twoich źródłach, a o których otrzymujesz powiadomienia.
   Download Settings:
+    Download Only on Unmetered Networks: Pobieraj tylko w sieciach bez pomiaru użycia danych
+    Download Only on Unmetered Networks Description: Pobierania czekają na Wi-Fi lub inną sieć bez pomiaru użycia danych.
     Managed Tools Update Source Notice: "Aktualizacje pochodzą bezpośrednio z GitHuba, więc F-Droid ani inne sklepy z aplikacjami ich nie sprawdzają."
     Concurrent Downloads: Jednoczesne pobieranie
     Bandwidth Limit: Limit przepustowości (KiB/s)
@@ -1707,6 +1709,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzura, proxy"
     Download Settings:
       Enable Downloads: "offline, zapisywanie filmów, pobieranie"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, dane komórkowe, dane mobilne, internet mobilny
     Password Settings:
       Set Password: "blokada, PIN, zabezpieczenie ustawień"
     Distraction Free Settings:
@@ -2410,6 +2413,7 @@ Tooltips:
     Remove Listened Episodes: Odcinek jest uznawany za obejrzany, gdy odsłuchasz wystarczająco dużą część lub oznaczysz go jako obejrzany. Historię oglądania i wymaganą długość słuchania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie usunięty po opuszczeniu jego strony. Pozostałe pobrane pliki zostają zachowane.
     Remove Watched Videos: Pobrany plik jest uznawany za obejrzany, gdy obejrzysz wystarczająco dużą część lub oznaczysz go jako obejrzany. Historię oglądania i wymaganą długość oglądania ustawia się w ustawieniach prywatności. Jeśli nadal jest odtwarzany, zostanie usunięty po opuszczeniu jego strony. Dotyczy to także plików pobranych z innych witryn. Pobrane playlisty, fragmenty filmów i odcinki RSS zostają zachowane.
     Download Folder iOS: Filmy są zapisywane w tym folderze. Pozostaw puste, aby używać folderu aplikacji w Plikach, który jest usuwany razem z aplikacją.
+    Download Only on Unmetered Networks: Gdy sieć zacznie mierzyć użycie danych, na przykład przy danych komórkowych, trwające pobierania zatrzymują się i są kontynuowane później. Na Androidzie nagrania na żywo kończą się i są zapisywane.
   External Software Settings:
     Managed Tool Updates: Wybierz, czy zarządzane narzędzia mają aktualizować się automatycznie, pytać przed aktualizacją czy korzystać tylko z przycisków aktualizacji ręcznej. Brakujące narzędzia nadal będą pobierane, gdy okażą się potrzebne.
     Cookie Source: Wybierz, czy yt-dlp ma odczytywać plik ciasteczek w formacie Netscape, czy ciasteczka z zainstalowanej przeglądarki na potrzeby uwierzytelnionego odtwarzania.
@@ -2562,6 +2566,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ta opcja yt-dlp jest niedozwolona: {option}'
   Customize Download: 'Dostosuj…'
   Download Started: 'Rozpoczęto pobieranie „{title}”'
+  Download Waiting for Unmetered Network: '„{title}” zostanie pobrane w sieci bez pomiaru użycia danych'
   Already Downloading: '„{title}” jest już pobierane'
   Stop Recording: "Zatrzymaj nagrywanie"
   Recording: "Nagrywanie"

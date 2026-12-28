@@ -1445,6 +1445,8 @@ Settings:
     Update Managed Tools: به‌روزرسانی
     Managed Tools Download Error Template: 'ابزارهای مدیریت‌شده بارگیری نشدند: {errors}'
     Download Folder: پوشهٔ بارگیری
+    Download Only on Unmetered Networks: بارگیری فقط در شبکه‌های بدون محدودیت
+    Download Only on Unmetered Networks Description: بارگیری‌ها منتظر وای‌فای یا شبکهٔ بدون محدودیت دیگری می‌مانند.
     Global Additional yt-dlp Arguments: آرگومان‌های اضافی yt-dlp
     Concurrent Downloads: بارگیری‌های هم‌زمان
     Bandwidth Limit: محدودیت پهنای باند (KiB/s)
@@ -2341,6 +2343,7 @@ Settings:
       Enable Tor / Proxy: "VPN, فیلترشکن, Tor, تور, سانسور, پراکسی"
     Download Settings:
       Enable Downloads: "آفلاین, ذخیره ویدیو, دانلود, بارگیری"
+      Download Only on Unmetered Networks: وای‌فای, وای فای, Wi-Fi, دادهٔ تلفن همراه, اینترنت همراه
     Password Settings:
       Set Password: "قفل, PIN, رمز, محافظت از تنظیمات"
     Distraction Free Settings:
@@ -3312,6 +3315,7 @@ Tooltips:
   Download Settings:
     Download Folder: ویدیوها در این پوشه ذخیره می‌شوند. برای استفاده از پوشه «بارگیری‌ها»ی سیستم، خالی بگذارید.
     Download Folder iOS: ویدیوها در این پوشه ذخیره می‌شوند. برای استفاده از پوشهٔ برنامه در «فایل‌ها»، که همراه با برنامه حذف می‌شود، خالی بگذارید.
+    Download Only on Unmetered Networks: وقتی شبکه محدود شود، مانند دادهٔ تلفن همراه، بارگیری‌های در حال انجام متوقف می‌شوند و بعداً ادامه می‌یابند. در Android، ضبط‌های زنده پایان می‌یابند و ذخیره می‌شوند.
     Global Additional yt-dlp Arguments: آرگومان‌های اضافی خط فرمان که برای هر بارگیری به yt-dlp فرستاده می‌شوند؛ برای مثال --cookies-from-browser firefox.
     Concurrent Downloads: بیشترین تعداد کارهای yt-dlp که می‌توانند هم‌زمان اجرا شوند.
     Bandwidth Limit: با تقسیم این حد میان کارهای هم‌زمان، نرخ انتقال مجموع صف را محدود می‌کند. برای نامحدودبودن، 0 وارد کنید.
@@ -3510,6 +3514,7 @@ Downloads:
   Unsupported yt-dlp Option: 'این گزینه yt-dlp مجاز نیست: {option}'
   Customize Download: 'سفارشی‌سازی…'
   Download Started: 'بارگیری «{title}» آغاز شد'
+  Download Waiting for Unmetered Network: '«{title}» در شبکه‌ای بدون محدودیت بارگیری خواهد شد'
   Already Downloading: '«{title}» در حال بارگیری است'
   Stop Recording: "توقف ضبط"
   Recording: "در حال ضبط"

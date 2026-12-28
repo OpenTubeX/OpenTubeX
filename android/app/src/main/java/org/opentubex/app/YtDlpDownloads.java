@@ -26,7 +26,9 @@ import java.util.regex.Pattern;
 /** Native queue ownership keeps downloads independent of WebView and activity lifetime. */
 final class YtDlpDownloads {
     interface Conditions {
+        /** Without a network, neither this nor {@link #metered} is true. */
         boolean unmetered();
+        boolean metered();
         boolean charging();
         /** Wakes the queue once every requested state is reached. */
         void wakeWhen(boolean unmetered, boolean charging);
@@ -162,7 +164,7 @@ final class YtDlpDownloads {
         concurrency = Math.max(1, Math.min(10, config.optInt("concurrency", 2)));
         bandwidth = Math.max(0, Math.min(10_000_000, config.optInt("bandwidth")));
         save();
-        // Disabled requirements release waiting automatic downloads.
+        // Disabled requirements release waiting downloads.
         if (hasQueued()) wake();
     }
 
@@ -281,12 +283,14 @@ final class YtDlpDownloads {
         record.put("queuePosition", position).put("percent", 0).put("speed", JSONObject.NULL).put("eta", JSONObject.NULL);
         record.put("errorMessage", JSONObject.NULL).put("started", false);
         clearCurrentVideo(record);
+        record.remove("waitingFor");
         if (!record.has("destinations")) record.put("destinations", new JSONArray()).put("files", new JSONArray());
         records.put(id, record);
         publish(record);
         save();
+        refreshWaiting();
         wake();
-        return new JSONObject().put("id", id);
+        return new JSONObject().put("id", id).put("waitingFor", record.opt("waitingFor"));
     }
 
     void wake() {
@@ -304,9 +308,31 @@ final class YtDlpDownloads {
         wake();
     }
 
-    /** Marks queued automatic downloads whose requirements are unmet and returns whether any queued download can start. */
+    /**
+     * Puts running downloads that need an unmetered network back in the queue once the network is metered,
+     * where they keep their partial files. A live recording would start over, so it ends and is saved instead.
+     */
+    private void stopOnMeteredNetwork() throws Exception {
+        List<Long> restricted = new ArrayList<>();
+        for (long id : running) {
+            JSONObject record = records.get(id);
+            // Processing works on files that are downloaded already
+            if (record != null && asList("preparing", "downloading").contains(record.optString("status")) &&
+                YtDlpAutomaticDownloads.requiresUnmetered(record, configuration)) restricted.add(id);
+        }
+        if (restricted.isEmpty() || !conditions.metered()) return;
+        List<Long> requeued = new ArrayList<>();
+        for (long id : restricted) {
+            JSONObject record = records.get(id);
+            if (isRecordingLive(record) && record.optString("status").equals("downloading")) control(id, "stop", 0);
+            else requeued.add(id);
+        }
+        if (!requeued.isEmpty()) pauseOrCancel(requeued, "queued");
+    }
+
+    /** Marks queued downloads whose requirements are unmet and returns whether any queued download can start. */
     private synchronized boolean refreshWaiting() throws Exception {
-        boolean requireUnmetered = configuration.optBoolean("automaticRequireUnmetered");
+        boolean requireUnmetered = configuration.optBoolean("requireUnmetered") || configuration.optBoolean("automaticRequireUnmetered");
         boolean requireCharging = configuration.optBoolean("automaticRequireCharging");
         boolean unmetered = !requireUnmetered || conditions.unmetered();
         boolean charging = !requireCharging || conditions.charging();
@@ -335,6 +361,7 @@ final class YtDlpDownloads {
     }
 
     synchronized List<Long> claim() throws Exception {
+        stopOnMeteredNetwork();
         refreshWaiting();
         List<JSONObject> pending = records.values().stream()
             .filter(record -> record.optString("status").equals("queued") && !record.has("waitingFor") && !running.contains(record.optLong("id")))
@@ -472,7 +499,14 @@ final class YtDlpDownloads {
             joinAll(helpers);
             Exception downloadError = null;
             for (Exception error : errors) if (downloadError == null) downloadError = error;
-            if (!isExecuting(id) || Thread.currentThread().isInterrupted()) return;
+            synchronized (this) {
+                if (!isExecuting(id) || Thread.currentThread().isInterrupted()) return;
+                // Losing the network that it needs doesn't fail a download, which waits for the next one
+                if (downloadError != null && YtDlpAutomaticDownloads.requiresUnmetered(record, configuration) && !conditions.unmetered()) {
+                    updateStatus(id, "queued", null);
+                    return;
+                }
+            }
             startSaving(id);
             Map<String, JSONObject> metadata = new HashMap<>();
             for (String line : completedOutput.toString().split("\n")) {
@@ -1176,7 +1210,7 @@ final class YtDlpDownloads {
         return record.optBoolean("live") && asList("preparing", "downloading", "processing").contains(record.optString("status"));
     }
 
-    /** Pauses or cancels active downloads. Their new status is saved before any of them stops or loses its files. */
+    /** Pauses, cancels or requeues active downloads. Their new status is saved before any of them stops or loses its files. */
     private void pauseOrCancel(List<Long> ids, String status) {
         for (long id : ids) setStatus(id, status, null);
         try { save(); }

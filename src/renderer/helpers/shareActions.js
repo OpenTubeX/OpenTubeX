@@ -4,7 +4,7 @@ import { extractSharedMediaLink, extractSharedYoutubeLink } from './sharedYoutub
 import { playlistTakesVideo, savedVideoRoute } from './externalMediaHistory'
 import { loadSharedMediaEntry } from './sharedMediaEntry'
 import { loadVideoMetadata } from './videoMetadata'
-import { claimDownloadStart, downloadWithTemplate, findActiveDownload } from './templateDownloads'
+import { claimDownloadStart, downloadStartedMessage, downloadWithTemplate, findActiveDownload } from './templateDownloads'
 import { downloadStartFailedMessage } from './downloadErrors'
 import { getDownloadTemplateOptions, parseCustomDownloadTemplates } from './downloadTemplates'
 import { supportsYtDlp } from './ytDlpCapabilities'
@@ -205,7 +205,7 @@ async function requestShareDownload(target, video, t, locale) {
   const started = await downloadWithTemplate(template, target, locale, { remember: false, askNotificationPermission: false })
   const result = started?.result ?? null
   if (result != null && 'id' in result) {
-    return { ok: true, message: t('Downloads.Download Started', { title: video.title }) }
+    return { ok: true, message: downloadStartedMessage(result, video.title, t) }
   }
   // The share menu cannot show the folder picker.
   if (['download-folder-required', 'download-folder-unavailable'].includes(result?.error)) {

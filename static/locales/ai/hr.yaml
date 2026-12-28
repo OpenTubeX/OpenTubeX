@@ -1406,6 +1406,8 @@ Settings:
     Update Managed Tools: Ažuriraj
     Managed Tools Download Error Template: 'Nije moguće preuzeti alate kojima upravlja aplikacija: {errors}'
     Download Folder: Mapa za preuzimanja
+    Download Only on Unmetered Networks: Preuzimaj samo na mrežama bez ograničenja podataka
+    Download Only on Unmetered Networks Description: Preuzimanja čekaju Wi-Fi ili drugu mrežu bez ograničenja podataka.
     Global Additional yt-dlp Arguments: Dodatni argumenti yt-dlp
     Concurrent Downloads: Istodobna preuzimanja
     Bandwidth Limit: Ograničenje propusnosti (KiB/s)
@@ -2284,6 +2286,7 @@ Settings:
       Enable Tor / Proxy: "VPN, Tor, cenzura, proxy"
     Download Settings:
       Enable Downloads: "izvanmrežno, offline, spremanje videa, preuzimanje"
+      Download Only on Unmetered Networks: wifi, Wi-Fi, mobilni podaci, mobilni internet
     Password Settings:
       Set Password: "zaključavanje, PIN, zaštita postavki, lozinka"
     Distraction Free Settings:
@@ -3243,6 +3246,7 @@ Tooltips:
   Download Settings:
     Download Folder: Videozapisi se spremaju u ovu mapu. Ostavite prazno za upotrebu sustavske mape Preuzimanja.
     Download Folder iOS: Videozapisi se spremaju u ovu mapu. Ostavite prazno za korištenje mape aplikacije u Datotekama, koja se briše zajedno s aplikacijom.
+    Download Only on Unmetered Networks: Kada mreža postane ograničena, primjerice na mobilnim podacima, preuzimanja u tijeku zaustavljaju se i nastavljaju kasnije. Na Androidu snimke uživo završavaju i spremaju se.
     Global Additional yt-dlp Arguments: Dodatni argumenti naredbenog retka koji se prosljeđuju alatu yt-dlp pri svakom preuzimanju, primjerice --cookies-from-browser firefox.
     Concurrent Downloads: Najveći broj yt-dlp zadataka koji se mogu istodobno izvoditi.
     Bandwidth Limit: Ograničava ukupnu brzinu prijenosa reda čekanja dijeljenjem ovog ograničenja među istodobnim zadacima. Unesite 0 za neograničenu brzinu.
@@ -3439,6 +3443,7 @@ Downloads:
   Unsupported yt-dlp Option: 'Ova yt-dlp opcija nije dopuštena: {option}'
   Customize Download: 'Prilagodi…'
   Download Started: 'Započelo je preuzimanje „{title}”'
+  Download Waiting for Unmetered Network: '„{title}” će se preuzeti na mreži bez ograničenja podataka'
   Already Downloading: '„{title}” se već preuzima'
   Stop Recording: "Zaustavi snimanje"
   Recording: "Snimanje"
