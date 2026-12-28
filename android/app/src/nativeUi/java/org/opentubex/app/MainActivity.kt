@@ -53,6 +53,7 @@ import org.opentubex.app.design.Themes
 import org.opentubex.app.design.drawBehindCutout
 import org.opentubex.app.design.setOtxContent
 import org.opentubex.app.player.WatchSessions
+import org.opentubex.app.settings.SettingsFiles
 import org.opentubex.app.shell.CoreRequests
 import org.opentubex.app.shell.HostedOverlays
 import org.opentubex.app.shell.IncomingIntents
@@ -129,6 +130,7 @@ class MainActivity : AppCompatActivity(), ShownActivity {
         startProcess()
         if (wasClosed) startOver()
         CoreHostActivity.shown = this
+        if (savedInstanceState == null) SettingsFiles.cancelRequests() else SettingsFiles.moveRequests(activityResultRegistry)
         CoreRequests.startActivity = ::startActivity
         ShellActions.finishApp = ::exit
         idleRefreshRate = IdleRefreshRate(window)
@@ -400,6 +402,8 @@ class MainActivity : AppCompatActivity(), ShownActivity {
         if (event.keyCode != KeyEvent.KEYCODE_ESCAPE || event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0 || !event.hasNoModifiers()) return false
         val isMenuOpen = WatchSessions.current?.model?.controls?.isMenuOpen == true
         if (!isMenuOpen && !PlayerSlot.isFullscreen && !PageSheetSlot.isOpen && !SearchState.isOpen && !NavigationRailState.isDrawerOpen && !isPageCovered()) return false
+        // The error covers all of that, and Back would leave the app instead.
+        if (Core.state.value is Core.State.Failed) return false
         onBackPressedDispatcher.onBackPressed()
         return true
     }

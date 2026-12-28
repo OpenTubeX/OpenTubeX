@@ -39,6 +39,8 @@ class OtxColors(val isDark: Boolean, private val tokens: Map<String, Color>, val
     val primary = token("primary-color", if (isDark) Color(0xFFFF6E5B) else Color(0xFFBA0C06))
     val onPrimary = token("text-with-main-color", if (isDark) Color.Black else Color.White)
     val accent = token("accent-color", primary)
+    /** On videos, where some themes need a lighter color than [primary]. */
+    val played = token("seekbar-played-color", primary)
     val onAccent = token("text-with-accent-color", onPrimary)
     val link = token("link-color", accent)
     val searchBar = token("search-bar-color", cardInset)

@@ -82,13 +82,18 @@ object Settings {
     private val unconfirmed = HashMap<String, Unconfirmed>()
     private val sending = Mutex()
 
-    /** One after the other, as the last value of a quick series is the one that has to stay. */
-    @PublishedApi
-    internal fun send(id: String, value: JsonElement) {
+    /** Shows a value that something else saves, which calls [finish] once the core has answered. */
+    internal fun show(id: String, value: JsonElement) {
         synchronized(unconfirmed) {
             unconfirmed.getOrPut(id) { Unconfirmed(values[id]) }.updates++
             values[id] = value
         }
+    }
+
+    /** One after the other, as the last value of a quick series is the one that has to stay. */
+    @PublishedApi
+    internal fun send(id: String, value: JsonElement) {
+        show(id, value)
         // Undispatched, so that they wait in the order in which they were made.
         Core.scope.launch(start = CoroutineStart.UNDISPATCHED) {
             sending.withLock {
@@ -103,7 +108,7 @@ object Settings {
         }
     }
 
-    private fun finish(id: String, value: JsonElement, isSaved: Boolean) {
+    internal fun finish(id: String, value: JsonElement, isSaved: Boolean) {
         synchronized(unconfirmed) {
             val setting = unconfirmed.getValue(id)
             if (isSaved) setting.saved = value
