@@ -592,6 +592,16 @@ test('extracts plain-text chapters', async () => {
     page: [{}, { engagement_panels: [{ panel_identifier: 'engagement-panel-structured-description', content }] }],
   }, 'disabled')
   assert.deepEqual(watch.videoChapters.map(chapter => chapter.title), ['Intro & setup', 'Main topic'])
+
+  // Avoiding translations reads the original description, which keeps the formatting markers
+  const formatted = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { short_description: '**0:00** Intro\n*0:10:* 2 * 3 * 4\n__0:20__ - **Bold title**\n_0:30 snake_case and *stars*_\n0:40 Plain *' },
+    page: [{}],
+  }, 'watch_only')
+  assert.deepEqual(formatted.videoChapters.map(({ startSeconds, title }) => [startSeconds, title]), [
+    [0, 'Intro'], [10, '2 * 3 * 4'], [20, 'Bold title'], [30, 'snake_case and *stars*'], [40, 'Plain *']
+  ])
 })
 
 test('parses links that YouTube shows as an icon and a label', () => {

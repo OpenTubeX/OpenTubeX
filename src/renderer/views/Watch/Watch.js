@@ -3082,7 +3082,8 @@ export default defineComponent({
       // MM:SS - Text
       // HH:MM:SS - HH:MM:SS - Text // end timestamp is ignored, separator is one of '-', '–', '—'
       // HH:MM - HH:MM - Text // end timestamp is ignored
-      const chapterMatches = description.matchAll(/^((?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+)(?!:\d)(\s*[–—-]\s*(?:\d+:){1,2}\d+)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
+      // Any of these can use formatting around the time, the title or the whole line, such as **MM:SS** Text
+      const chapterMatches = description.replaceAll(/(?<![\p{L}\p{N}*_])([*_]{1,3})(?=[^\s*_])(.*?\S)\1(?![\p{L}\p{N}*_])/gu, '$2').matchAll(/^((?<hours>\d+):)?(?<minutes>\d+):(?<seconds>\d+)(?!:\d)(\s*[–—-]\s*(?:\d+:){1,2}\d+)?(?:\s*:\s*|\s+([–—•-]\s*)?)(?<title>.+)$/gm)
 
       for (const { groups } of chapterMatches) {
         let start = 60 * Number(groups.minutes) + Number(groups.seconds)
