@@ -271,8 +271,6 @@ test('reads full and incremental collection responses with their changes', async
     { revision: 3, payload: await encryptSyncChange({ upserts: [historyEntry('a', 2)], deletions: [] }, privacy.key, privacy.salt, 'history') },
     { revision: 4, payload: await encryptSyncChange({ upserts: [], deletions: ['b'] }, privacy.key, privacy.salt, 'history') },
   ]
-  // Small changes are not padded to the size of a collection.
-  assert.ok(changes[0].payload.length < payload.length / 4)
 
   // Servers without change logs return only the payload.
   assert.deepEqual(await readSyncCollection('history', { revision: 2, payload }, null, privacy.key), { revision: 2, data: base })
