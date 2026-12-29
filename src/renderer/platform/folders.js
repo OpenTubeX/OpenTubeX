@@ -12,7 +12,7 @@ import { chooseAndroidDirectory } from '../helpers/androidStorage'
  * @property {(setting: FolderSetting) => Promise<string | null>} choose asks for a folder and
  *   saves it in the setting. Resolves to the folder, or `null` when the picker was canceled.
  * @property {() => Promise<string | null>} chooseForTemplate asks for the folder of a download
- *   template, which keeps it itself
+ *   template or a single download, which keep it themselves
  */
 
 /**

@@ -29,6 +29,7 @@ import { isBrowserCheckResponse, PlatformBrowserCheckError } from '../../platfor
 import { readLimitedBytes } from '../../platforms/request.js'
 import { findAnnouncedRssFeedItems, readAnnouncedRssFeedItems } from './rssFeedNewItems.js'
 import { filterByGroup } from './subscription-groups.js'
+import { fetchPodcastChapters, toMediaChapters } from './podcasts.js'
 
 const FETCH_TIMEOUT_MS = 15_000
 // Far above any real feed, but stops a pasted media file from filling the memory
@@ -556,6 +557,19 @@ export async function getRssEpisodeDownloadFields(externalUrl) {
   }
   const match = findRssFeedItem(externalUrl, true)
   return match ? { rssFeedUrl: match.item.feedUrl } : {}
+}
+
+/**
+ * The chapters that the feed of a media file lists, or links to.
+ * @param {string} externalUrl
+ * @param {number | null | undefined} duration
+ */
+export async function getRssEpisodeChapters(externalUrl, duration) {
+  if (!store.getters.getEnableRssFeeds) return []
+  await loadRssFeedCache()
+  const item = findRssFeedItem(externalUrl, true)?.item
+  if (item?.chapters?.length) return toMediaChapters(item.chapters, duration)
+  return item?.chaptersUrl ? toMediaChapters(await fetchPodcastChapters(item.chaptersUrl), duration) : []
 }
 
 /**

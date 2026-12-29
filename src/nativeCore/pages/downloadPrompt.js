@@ -1,6 +1,6 @@
 // @ts-check
 // The prompt that starts a download with options, and then shows its progress.
-import { computed, reactive, ref, shallowRef } from 'vue'
+import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import store from '../../renderer/store/index'
 import { isVideoId } from '../../sharedUtils.js'
 import { parseTwitchVodId } from '../../twitchUrls'
@@ -10,7 +10,7 @@ import { matchSubtitleTracks, subtitleLanguagesSelector } from '../../ytDlpMetad
 import { displayAndroidPath } from '../../renderer/helpers/androidStorage'
 import { downloadStartFailedMessage } from '../../renderer/helpers/downloadErrors'
 import { canStopRecording } from '../../renderer/helpers/downloadActivity'
-import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../renderer/helpers/downloadSize'
+import { chaptersSizeRange, describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadContainer, selectDownloadVideo } from '../../renderer/helpers/downloadSize'
 import {
   baseDownloadOptions,
   DEFAULT_DOWNLOAD_TEMPLATES,
@@ -22,7 +22,7 @@ import { formatDurationAsTimestamp } from '../../renderer/helpers/durationFormat
 import { formatBytes } from '../../renderer/helpers/fileSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../renderer/helpers/restricted-playback'
 import { deleteDownloadTemplate, saveDownloadTemplate } from '../../renderer/helpers/saveDownloadTemplates'
-import { downloadStartedMessage, findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields, openDownloadsButton } from '../../renderer/helpers/templateDownloads'
+import { downloadStartedMessage, findActiveDownload, getRssEpisodeChapters, getRssEpisodeDownloadFields, getTwitchChatDownloadFields, openDownloadsButton } from '../../renderer/helpers/templateDownloads'
 import { ytDlp } from '../../renderer/helpers/ytDlp'
 import { DOWNLOADS_NEED_FOLDER, folders } from '../../renderer/platform/folders'
 import { showError, showToast } from '../actions/toasts.js'
@@ -149,12 +149,13 @@ export function createDownloadPrompt(target, page, playlist) {
   // #region what the media offers
   const lookup = shallowRef(/** @type {{ pending: boolean, info: any }} */ ({ pending: false, info: mediaInfo }))
   const canLookUp = () => downloadId.value === null && !isPlaylist
-  // Only a single YouTube video is looked up. The pages of other sites hand over
-  // the formats they loaded, without contacting a pasted address by opening the prompt.
-  if (canLookUp() && mediaInfo === null && !externalUrl && isVideoId(videoId)) {
-    const useCookies = usesYtDlpCookiesFor(getters.getYtDlpCookieUses, 'downloads') && hasConfiguredRestrictedPlaybackAuthentication(getters)
+  const lookupId = externalUrl || (isVideoId(videoId) ? videoId : '')
+  // The pages of other sites hand over the formats they loaded.
+  if (canLookUp() && mediaInfo === null && lookupId !== '') {
+    // Downloads from other sites never use the cookies.
+    const useCookies = !externalUrl && usesYtDlpCookiesFor(getters.getYtDlpCookieUses, 'downloads') && hasConfiguredRestrictedPlaybackAuthentication(getters)
     lookup.value = { pending: true, info: null }
-    ytDlp.ytDlpGetPlaybackInfo(videoId, useCookies, true, false, false, true).then(
+    ytDlp.ytDlpGetPlaybackInfo(lookupId, useCookies, true, false, false, true).then(
       (/** @type {any} */ info) => { lookup.value = { pending: false, info } },
       // The choices stay usable without it.
       () => { lookup.value = { pending: false, info: null } }
@@ -182,10 +183,7 @@ export function createDownloadPrompt(target, page, playlist) {
   const streamOptions = () => ({
     ...normalize(options),
     audioLanguages: requestedLanguages(),
-    // The sizes only depend on how long the parts are together.
-    ...(chapterDownloads.value === null
-      ? {}
-      : { startTime: '0:00', endTime: formatDownloadTimestamp(chapterDownloads.value.reduce((total, { start, end }) => total + end - start, 0)) }),
+    ...(chapterDownloads.value === null ? {} : chaptersSizeRange(chapterDownloads.value, lookup.value.info?.duration)),
   })
 
   function qualityChoices() {
@@ -223,6 +221,13 @@ export function createDownloadPrompt(target, page, playlist) {
       detail: choice.value === '' && video ? describeVideoFormat(video).codec || undefined : undefined,
       size: options.mode === 'audio' ? sizeOf(info, choice.value) : undefined,
     }))
+  }
+
+  /** @param {import('../format/downloadOptions.js').Choice[]} containers */
+  function containerChoices(containers) {
+    const info = playbackInfo()
+    const automatic = info ? selectDownloadContainer(info, { ...streamOptions(), videoFormat: '' }, options.quality) : ''
+    return containers.map(choice => choice.value === '' ? { ...choice, detail: automatic || undefined } : choice)
   }
 
   /** The video's own subtitles, or null when only a text can select them. @returns {{ code: string, aliases: string[], translation: boolean, label: string }[] | null} */
@@ -308,16 +313,30 @@ export function createDownloadPrompt(target, page, playlist) {
     return { start: parseDownloadTimestamp(startTime), end: parseDownloadTimestamp(endTime) }
   })
   const splitsChapters = () => options.splitChapters && options.mode !== 'subtitles' && canLookUp()
+  /** @returns {any[]} */
+  const mediaChapters = () => splitsChapters() ? lookup.value.info?.externalMetadata?.chapters ?? [] : []
+  /** The chapters that only the feed of a podcast episode lists, null until they are needed. */
+  const feedChapters = shallowRef(/** @type {{ pending: boolean, chapters: any[] } | null} */ (null))
+  watch(() => splitsChapters() && externalUrl !== '' && !lookup.value.pending && mediaChapters().length === 0, async needed => {
+    if (!needed || feedChapters.value !== null) return
+    feedChapters.value = { pending: true, chapters: [] }
+    feedChapters.value = { pending: false, chapters: await getRssEpisodeChapters(externalUrl, lookup.value.info?.duration) }
+  }, { immediate: true, flush: 'sync' })
+  const chaptersLoading = () => lookup.value.pending || feedChapters.value?.pending === true
+  const chaptersFromFeed = () => mediaChapters().length === 0 || lookup.value.info.externalMetadata.chaptersFromFeed === true
   /** The chapters that the download can split off, cut to the time range. */
   const chapters = computed(() => {
+    if (!splitsChapters()) return []
     const start = timeRange.value.start ?? 0
     const end = timeRange.value.end ?? Infinity
-    const info = splitsChapters() ? lookup.value.info : null
-    return /** @type {any[]} */ (info?.externalMetadata?.chapters ?? []).map((chapter, index) => ({
+    const duration = lookup.value.info?.duration ?? Infinity
+    const listed = mediaChapters().length > 0 ? mediaChapters() : feedChapters.value?.chapters ?? []
+    return listed.map((chapter, index) => ({
       number: index + 1,
       title: chapter.title,
       start: Math.max(start, chapter.startSeconds),
-      end: Math.min(end, chapter.endSeconds ?? info.duration ?? Infinity),
+      // The length that a feed states can be shorter than the file.
+      end: Math.min(end, chaptersFromFeed() && index === listed.length - 1 ? Infinity : chapter.endSeconds ?? duration),
     })).filter(chapter => chapter.start < chapter.end)
   })
   // Keeps the choice for chapters that the time range hides.
@@ -327,10 +346,10 @@ export function createDownloadPrompt(target, page, playlist) {
   const chapterDownloads = computed(() => {
     if (chapters.value.length === 0) return null
     const wholeMedia = timeRange.value.start === null && timeRange.value.end === null
-    return wholeMedia && selectedChapters.value.length === chapters.value.length ? null : selectedChapters.value
+    return wholeMedia && !chaptersFromFeed() && selectedChapters.value.length === chapters.value.length ? null : selectedChapters.value
   })
-  // A time range is only split once its chapters are known.
-  const chaptersPending = () => splitsChapters() && lookup.value.pending && (timeRange.value.start !== null || timeRange.value.end !== null)
+  // A time range, or an episode whose chapters only its feed knows, is only split once they are known.
+  const chaptersPending = () => splitsChapters() && chaptersLoading() && (externalUrl !== '' || timeRange.value.start !== null || timeRange.value.end !== null)
   const chapterList = createList(`${page.id}/chapters`, {
     items: () => chapters.value,
     filter: false,
@@ -342,13 +361,13 @@ export function createDownloadPrompt(target, page, playlist) {
   })
 
   function chapterSelection() {
-    if (!splitsChapters() || (!lookup.value.pending && chapters.value.length === 0)) return null
+    if (!splitsChapters() || (!chaptersLoading() && chapters.value.length === 0)) return null
     return {
-      list: lookup.value.pending ? null : listInfo(chapterList),
+      list: chaptersLoading() ? null : listInfo(chapterList),
       count: selectedChapters.value.length,
       total: chapters.value.length,
       allSelected: selectedChapters.value.length === chapters.value.length,
-      notice: lookup.value.pending ? t('Downloads.Activity.Fetching Info') : chapterDownloads.value === null ? null : t('Downloads.Selected Chapters Only'),
+      notice: chaptersLoading() ? t('Downloads.Activity.Fetching Info') : chapterDownloads.value === null ? null : t('Downloads.Selected Chapters Only'),
       error: null,
     }
   }
@@ -369,22 +388,19 @@ export function createDownloadPrompt(target, page, playlist) {
   }
 
   function folder() {
-    const path = options.folder || getters.getYtDlpDownloadFolderPath
+    // A started download keeps its own folder, whatever the options are by now.
+    const started = downloadId.value === null ? null : getters.getYtDlpDownloads[downloadId.value]?.retryPayload
+    const path = (started ? started.folder : options.folder) || getters.getYtDlpDownloadFolderPath
     const required = DOWNLOADS_NEED_FOLDER && path === ''
     return {
       name: path !== '' ? displayAndroidPath(path) : required ? t('Downloads.Folder Required') : t('Downloads.System Downloads Folder'),
       required,
       label: required ? t('Downloads.Select Folder') : t('Downloads.Choose Folder'),
+      canReset: options.folder !== '',
     }
   }
 
   const canStart = () => downloadId.value === null && !starting.value && areDownloadOptionsValid(options) && isSelectionValid() && !chaptersPending() && chapterDownloads.value?.length !== 0
-
-  /** The folder that belongs to the options, which templates keep. */
-  async function chooseOwnFolder() {
-    const picked = await chooseFolder(folders.chooseForTemplate)
-    if (picked !== null) setOption('folder', picked)
-  }
 
   /** What the prompt shows now, as one download for each chapter that is cut out. */
   function requests() {
@@ -433,10 +449,11 @@ export function createDownloadPrompt(target, page, playlist) {
         options: {
           ...details,
           qualities: qualityChoices(),
+          containers: containerChoices(details.containers),
           format: { ...details.format, choices: codecChoices() },
         },
         loadingSizes: canEstimate() && lookup.value.pending,
-        audio: canLookUp() && (mediaInfo !== null || (!externalUrl && isVideoId(videoId)))
+        audio: canLookUp() && (mediaInfo !== null || lookupId !== '')
           ? {
               tracks: languages.map(track => ({ value: track.language, label: audioTrackName(/** @type {any} */ (track)) })),
               selected: selectedLanguages(),
@@ -451,10 +468,6 @@ export function createDownloadPrompt(target, page, playlist) {
         selection: videoSelection(),
         chapters: chapterSelection(),
         folder: folder(),
-        ownFolder: {
-          name: displayAndroidPath(options.folder),
-          placeholder: displayAndroidPath(getters.getYtDlpDownloadFolderPath) || (DOWNLOADS_NEED_FOLDER ? '' : t('Downloads.System Downloads Folder')),
-        },
         canStart: !required && canStart(),
         progress: progress(),
       }
@@ -527,12 +540,16 @@ export function createDownloadPrompt(target, page, playlist) {
     },
     /** @param {number[] | 'all' | 'none'} numbers */
     toggleChapters(numbers) { deselectedChapters.value = toggleParts(deselectedChapters.value, chapters.value.map(chapter => chapter.number), numbers) },
-    /** Changes the folder that the prompt shows, which can be the one of its template. */
+    /** Picks a folder for this download, or the template that it is saved as. */
     async chooseFolder() {
-      if (options.folder === '') await chooseFolder(() => folders.choose('ytDlpDownloadFolderPath'))
-      else await chooseOwnFolder()
+      // Android has no default folder until the user picks one.
+      if (folder().required) {
+        await chooseFolder(() => folders.choose('ytDlpDownloadFolderPath'))
+        return
+      }
+      const picked = await chooseFolder(folders.chooseForTemplate)
+      if (picked !== null) setOption('folder', picked)
     },
-    chooseOwnFolder,
     /** @returns {Promise<boolean>} whether the prompt has nothing more to show */
     async start() {
       if (!canStart()) return false

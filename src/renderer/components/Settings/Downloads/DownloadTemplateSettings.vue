@@ -72,7 +72,18 @@
       <DownloadOptionFields
         :options="options"
         @set-option="setOption"
-      />
+      >
+        <template #folder>
+          <FtPathPicker
+            class="folderPicker"
+            :label="t('Settings.Download Settings.Download Folder')"
+            :placeholder="defaultFolder"
+            :value="displayAndroidPath(options.folder)"
+            @browse="chooseFolder"
+            @clear="setOption('folder', '')"
+          />
+        </template>
+      </DownloadOptionFields>
     </div>
     <footer class="templateManagerFooter">
       <FtFlexBox>
@@ -117,6 +128,7 @@ import DownloadOptionFields from '../../DownloadOptionFields/DownloadOptionField
 import FtButton from '../../FtButton/FtButton.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 import FtInput from '../../FtInput/FtInput.vue'
+import FtPathPicker from '../../FtPathPicker/FtPathPicker.vue'
 import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtSettingsSubpage from '../../FtSettingsSubpage/FtSettingsSubpage.vue'
 
@@ -130,7 +142,9 @@ import {
   parseCustomDownloadTemplates
 } from '../../../helpers/downloadTemplates'
 import { deleteDownloadTemplate, saveDownloadTemplate } from '../../../helpers/saveDownloadTemplates'
-import { showToast } from '../../../helpers/utils'
+import { displayAndroidPath } from '../../../helpers/androidStorage'
+import { ERROR_TOAST_ICON, showToast } from '../../../helpers/utils'
+import { DOWNLOADS_NEED_FOLDER, folders } from '../../../platform/folders'
 import { useDownloadFormatOptions } from '../../../composables/useDownloadFormatOptions'
 import { isSafeDownloadFilenameTemplate } from '../../../../ytDlpArguments'
 
@@ -175,6 +189,23 @@ function setOption(key, value) {
 
 function setSelectedCodec(value) {
   setOption(formatOptionKey.value, value)
+}
+
+const defaultFolder = computed(() => {
+  const folder = store.getters.getYtDlpDownloadFolderPath
+  if (folder !== '') return displayAndroidPath(folder)
+  // Android has no default folder
+  if (DOWNLOADS_NEED_FOLDER) return ''
+  return process.env.IS_IOS ? t('Downloads.App Folder') : t('Downloads.System Downloads Folder')
+})
+
+async function chooseFolder() {
+  try {
+    const folder = await folders.chooseForTemplate()
+    if (folder !== null) setOption('folder', folder)
+  } catch (error) {
+    showToast({ message: error?.message || t('Settings.Data Settings.Unable to write file'), icon: ERROR_TOAST_ICON })
+  }
 }
 
 function openManager() {
@@ -294,6 +325,10 @@ async function deleteTemplate() {
 
 .optionSection {
   padding-block: 10px;
+}
+
+.folderPicker {
+  margin-block-start: 23px;
 }
 
 .optionGrid {

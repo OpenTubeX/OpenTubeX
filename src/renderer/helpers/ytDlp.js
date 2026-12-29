@@ -306,7 +306,8 @@ const capacitor = {
       const playbackCaptions = mapPlaybackCaptions(info.requested_subtitles, info.subtitles, !isYouTubeVideo, isYouTubeVideo ? getOriginalAudioLanguage(info.formats) : null)
       let formats = Array.isArray(info.formats) ? info.formats : []
       let mediaRequests
-      if (process.env.IS_IOS) {
+      // Downloads don't play the streams
+      if (process.env.IS_IOS && !forDownload) {
         // WebKit cannot fetch yt-dlp's media URLs through CORS, including
         // YouTube's googlevideo streams. Use the native scheme for HTTP media.
         // Kick only has HLS, which allows WebKit's origin, except for the main
@@ -350,7 +351,7 @@ const capacitor = {
       // Like on desktop, creators of other sites get their profile link and
       // avatar, which load the modules of the platforms that look them up.
       // YouTube's metadata links its channels already.
-      const { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = isYouTubeVideo ? NO_CREATOR_LOOKUP : await loadCreatorAvatarLookup()
+      const { completeYtDlpCreator, getCreatorUrl, resolveYtDlpCreatorAvatarUrl } = isYouTubeVideo || forDownload ? NO_CREATOR_LOOKUP : await loadCreatorAvatarLookup()
       info = await completeYtDlpCreator(info, appFetch)
       const creatorAvatarUrl = await resolveYtDlpCreatorAvatarUrl(info, appFetch, { skipPlatforms: true })
       return {

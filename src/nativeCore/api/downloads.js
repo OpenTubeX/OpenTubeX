@@ -180,10 +180,8 @@ export const downloadsApi = {
   'downloads.prompt.toggleVideos': input => prompt.get(input).toggleVideos(input.positions),
   /** @param {PageInput & { positions: number[] | 'all' | 'none' }} input */
   'downloads.prompt.toggleChapters': input => prompt.get(input).toggleChapters(input.positions),
-  /** Lets the user pick the folder that the prompt shows with the system's picker. @param {PageInput} input */
+  /** Lets the user pick the folder with the system's picker. @param {PageInput} input */
   'downloads.prompt.chooseFolder': input => prompt.get(input).chooseFolder(),
-  /** The same for the folder that belongs to the options. @param {PageInput} input */
-  'downloads.prompt.chooseOwnFolder': input => prompt.get(input).chooseOwnFolder(),
   /** @param {PageInput} input */
   'downloads.prompt.start': input => prompt.get(input).start(),
   /** @param {PageInput} input */

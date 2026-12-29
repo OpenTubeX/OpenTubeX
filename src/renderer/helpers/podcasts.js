@@ -321,6 +321,7 @@ export function isMediaFileTitle(title, url) {
 export function withMediaFileMetadata(info, metadata) {
   const duration = info.duration ?? metadata.duration
   const fileChapters = info.externalMetadata?.chapters ?? []
+  const feedChapters = fileChapters.length > 0 ? [] : toMediaChapters(metadata.chapters ?? [], duration)
   return {
     ...info,
     title: metadata.title || info.title,
@@ -334,7 +335,9 @@ export function withMediaFileMetadata(info, metadata) {
     externalMetadata: {
       ...info.externalMetadata,
       // Chapters that the file has embedded describe it best
-      chapters: fileChapters.length > 0 ? fileChapters : toMediaChapters(metadata.chapters ?? [], duration),
+      chapters: fileChapters.length > 0 ? fileChapters : feedChapters,
+      // yt-dlp can't split the file at chapters that it doesn't know
+      ...(feedChapters.length > 0 ? { chaptersFromFeed: true } : {}),
       // For a media file, yt-dlp only knows when the server last modified it
       timestamp: metadata.published ? Math.floor(metadata.published / 1000) : info.externalMetadata?.timestamp ?? null
     }
