@@ -530,7 +530,7 @@ test('a record saved while the playlist of a replay is still saving keeps that p
   await Promise.resolve()
   assert.deepEqual(sent, ['second'])
   await view.addToHistory(40)
-  while (view.pendingLastViewedPlaylist) await view.latestHistoryWrite
+  await view.latestHistoryWrite
   await queue
   assert.equal(stored.watchProgress, 40)
   assert.equal(stored.lastViewedPlaylistId, 'second')
