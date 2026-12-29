@@ -580,7 +580,8 @@ function navigateChannelEntry(event, routeLocation) {
 const { locale, t } = useI18n()
 
 const re = {
-  url: /(.+=\w)\d+(.+)/,
+  // Not in a query, where a number means something else.
+  url: /^([^?]+=\w)\d+/,
   ivToYt: /^.+ggpht\/(.+)/
 }
 const ytBaseURL = 'https://yt3.ggpht.com'
@@ -1386,7 +1387,7 @@ function rewriteThumbnailURL(originalURL) {
     }
   }
 
-  return newURL.replace(re.url, `$1${thumbnailSize}$2`)
+  return newURL.replace(re.url, `$1${thumbnailSize}`)
 }
 
 function handleThumbnailError(channel) {

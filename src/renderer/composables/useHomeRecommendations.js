@@ -1,4 +1,4 @@
-import { computed, onBeforeUnmount, ref, shallowRef, toRaw, watch } from 'vue'
+import { computed, onScopeDispose, ref, shallowRef, toRaw, watch } from 'vue'
 import store from '../store/index'
 import { buildRecommendationProfileAsync, rankRecommendationCandidatesAsync, recommendationSubscriptionIds, getRecommendationLearningEntries } from '../helpers/recommendations'
 import { runCooperatively } from '../helpers/cooperativeTask'
@@ -499,7 +499,7 @@ export function useHomeRecommendations(visible) {
   watch(subscriptionIdSet, () => { if (store.getters.getHideSubscribedInRecommendations) backfill() })
   watch(() => store.getters.getBlockListsActive, updateRanking)
   watch([() => store.getters.getUseAiSlopList, () => store.getters.getAiSlopListFetchedAt], updateRanking)
-  onBeforeUnmount(cancelRequest)
+  onScopeDispose(cancelRequest)
   return {
     enabled,
     hasHistory,

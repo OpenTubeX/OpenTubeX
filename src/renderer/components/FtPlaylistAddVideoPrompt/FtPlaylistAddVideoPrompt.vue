@@ -188,6 +188,7 @@ import FtSelect from '../FtSelect/FtSelect.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 
 import store from '../../store/index'
+import { getDataScope } from '../../../datastores/handlers/dataScope'
 import { useLocalSearch } from '../../composables/useLocalSearch'
 import { filterPlaylistsBySearchAsync, readPlaylistSearchFields } from '../../helpers/localSearch'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
@@ -548,8 +549,12 @@ async function addSelectedToPlaylists() {
     // Hand the loading videos over to the save, so closing the prompt does not cancel them
     store.commit('setToBeAddedToPlaylistPendingVideos', null)
     hide()
+    const scope = getDataScope()
     const videos = await pending.promise
-    if (videos) await addVideosToPlaylists(playlistIds, videos, allowDuplicates)
+    if (!videos) return
+    // A profile switch meanwhile shows other playlists, which can have the same IDs.
+    if (getDataScope() === scope) await addVideosToPlaylists(playlistIds, videos, allowDuplicates)
+    else showSaveFailedToast(null)
     return
   }
 
@@ -610,13 +615,16 @@ async function addVideosToPlaylists(playlistIds, videos, allowDuplicates) {
       icon: ['fac', 'playlist-check'],
     })
   }
-  for (const playlistName of failedPlaylistNames) {
-    const message = t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]')
-    showToast({
-      message: playlistName == null ? message : `${playlistName}: ${message}`,
-      icon: ['fas', 'circle-exclamation'],
-    })
-  }
+  failedPlaylistNames.forEach(showSaveFailedToast)
+}
+
+/** @param {string | null} playlistName null when the playlist is gone */
+function showSaveFailedToast(playlistName) {
+  const message = t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]')
+  showToast({
+    message: playlistName == null ? message : `${playlistName}: ${message}`,
+    icon: ['fas', 'circle-exclamation'],
+  })
 }
 
 /** @type {import('vue').ComputedRef<object>} */

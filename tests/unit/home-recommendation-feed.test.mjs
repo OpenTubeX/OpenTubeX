@@ -40,7 +40,6 @@ async function createFeed({ incognito = false, records = [], candidates = [], fa
       state.recommendations.recommendationRecords[video.videoId] = { ...video, impressions: [Date.now()] }
     },
   }
-  let cleanups = []
   const work = { profiles: 0, rankings: 0, requests: 0 }
   const categoryLookups = []
   // The channels each request fetches uploads from
@@ -48,7 +47,6 @@ async function createFeed({ incognito = false, records = [], candidates = [], fa
   const { useHomeRecommendations } = await loadModule('src/renderer/composables/useHomeRecommendations.js', {
     store,
     runCooperatively,
-    onBeforeUnmount: callback => cleanups.push(callback),
     useTabContext: () => ({}),
     useIncognitoTab: () => ({ value: incognito }),
     getRecommendationLearningEntries,
@@ -82,10 +80,8 @@ async function createFeed({ incognito = false, records = [], candidates = [], fa
     keepComputedLinked,
   }, { shallow: true })
   function mount() {
-    cleanups = []
     const scope = effectScope()
     const feed = scope.run(() => useHomeRecommendations(computed(() => true)))
-    const unmountCallbacks = cleanups
     return {
       feed,
       state,
@@ -95,7 +91,7 @@ async function createFeed({ incognito = false, records = [], candidates = [], fa
       requestedChannels,
       categoryLookups,
       mount,
-      stop() { unmountCallbacks.forEach(callback => callback()); scope.stop() },
+      stop() { scope.stop() },
     }
   }
   return mount()

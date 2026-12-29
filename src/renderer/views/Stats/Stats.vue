@@ -384,7 +384,7 @@ import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import StatsBreakdown from './StatsBreakdown.vue'
 import StatsDeviceRepair from './StatsDeviceRepair.vue'
 import store from '../../store'
-import { showToast } from '../../helpers/utils'
+import { ERROR_TOAST_ICON, showToast } from '../../helpers/utils'
 import { parseChannelPreferences } from '../../helpers/channel-preferences'
 import { formatDate, getLocalesWithFallback } from '../../helpers/dateFormat'
 import { useToday } from '../../composables/useToday'
@@ -603,7 +603,10 @@ async function handleResetStats(option) {
   showResetPrompt.value = false
   if (option !== 'reset' || !isLocalDeviceSelected.value) { return }
 
-  await store.dispatch('clearWatchStats')
+  if (!await store.dispatch('clearWatchStats')) {
+    showToast({ message: t('Settings.Storage Settings.Cleanup Failed'), icon: ERROR_TOAST_ICON })
+    return
+  }
   showToast({ message: t('Stats.Reset success'), icon: ['fas', 'arrow-rotate-left'] })
 }
 

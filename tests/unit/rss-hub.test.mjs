@@ -63,6 +63,10 @@ const namespaces = {
             default: 'all'
           }
         }
+      },
+      '/top/:days?/:limit?': {
+        name: 'Top',
+        parameters: { days: { description: 'Days', default: 7 }, limit: { description: 'Limit', options: [{ value: 10 }], default: 0 } }
       }
     }
   },
@@ -105,6 +109,11 @@ test('lists the services of an instance by name', () => {
       example: 'highlights'
     }
   ])
+  // Values that are numbers in the response
+  assert.deepEqual(twitch.routes[2].parameters.map(({ options, default: value }) => [options, value]), [
+    [[], '7'],
+    [[{ value: '10', label: '10' }], '0']
+  ])
 })
 
 test('builds feed addresses from the route parameters', () => {
@@ -119,6 +128,9 @@ test('builds feed addresses from the route parameters', () => {
     { url: 'https://rsshub.example/sub/twitch/video/a%2Fb/archive', missing: [] })
   assert.deepEqual(buildRssHubFeedUrl(instance, 'twitch', twitch.routes[1], { filter: 'archive' }),
     { url: null, missing: ['login'] })
+
+  assert.deepEqual(buildRssHubFeedUrl(instance, 'twitch', twitch.routes[2], { limit: '10' }),
+    { url: 'https://rsshub.example/sub/twitch/top/7/10', missing: [] })
 
   // An optional parameter before a filled one can't be left out
   assert.deepEqual(buildRssHubFeedUrl(instance, 'aaa', alpha.routes[0], { id: '1', page: '2' }),

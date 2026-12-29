@@ -89,7 +89,7 @@
 </template>
 
 <script setup>
-import { computed, inject, shallowRef } from 'vue'
+import { computed, inject, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtButton from '../../FtButton/FtButton.vue'
@@ -149,6 +149,8 @@ const preview = shallowRef(null)
  * @type {import('vue').ShallowRef<import('../../../helpers/player/caption-settings').CaptionSettings | null>}
  */
 const savingSettings = shallowRef(null)
+// The next change must not carry them over to the settings of another profile
+watch(() => store.getters.getProfileSettingsTarget, () => { savingSettings.value = null }, { flush: 'sync' })
 const previewedSettings = computed(() => {
   const settings = { ...(savingSettings.value ?? captionSettings.value) }
   if (preview.value !== null) settings[preview.value.setting] = preview.value.value

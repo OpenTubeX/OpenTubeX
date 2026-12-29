@@ -10,7 +10,7 @@ const FETCH_TIMEOUT_MS = 30_000
 
 /**
  * @typedef {{ url: string, location: string }} RssHubInstance
- * @typedef {string | { description?: string, options?: { value: string, label: string }[], default?: string }} RssHubParameterInfo
+ * @typedef {string | { description?: string, options?: { value: string | number, label?: string | number }[], default?: string | number }} RssHubParameterInfo
  * @typedef {{
  *   name?: string,
  *   example?: string,
@@ -114,8 +114,9 @@ function routeParameters(path, route, namespace) {
     return [{
       name,
       description: details.description?.trim() ?? '',
-      options: Array.isArray(details.options) ? details.options : [],
-      default: details.default ?? '',
+      // Its authors also write numbers.
+      options: Array.isArray(details.options) ? details.options.map(({ value, label }) => ({ value: String(value), label: String(label ?? value) })) : [],
+      default: String(details.default ?? ''),
       optional: optional === '?',
       allowsSlashes: pattern.includes('.'),
       example
