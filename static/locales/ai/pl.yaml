@@ -3110,6 +3110,8 @@ Download for Arm64: 'Pobierz dla Arm64'
 Outdated WebView: 'Android System WebView {version} jest za stary dla OpenTubeX, więc części aplikacji mogą wyglądać nieprawidłowo lub nie działać. Zaktualizuj Android System WebView do wersji {minimum} lub nowszej albo wybierz nowszą implementację WebView w Opcjach programisty.'
 Update WebView: Aktualizuj
 Donation Notice: 'Podoba Ci się OpenTubeX? Jest darmowy i bez reklam. Darowizna pomaga sfinansować jego rozwój. To jednorazowa wiadomość, która nie pojawi się ponownie po zamknięciu.'
+Native Alpha Notice: 'Wypróbuj OpenTubeX Alpha, nową natywną aplikację na Androida. Instaluje się osobno, więc możesz zachować tę aplikację. Twoje opinie pomagają ją ukończyć.'
+Try Native Alpha: 'Wypróbuj wersję alfa'
 Chapters:
   Auto-generated: Te rozdziały zostały wygenerowane automatycznie
   Loop Chapter: 'Zapętl rozdział: {chapter}'

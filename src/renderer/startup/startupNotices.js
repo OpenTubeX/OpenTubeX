@@ -1,3 +1,4 @@
+import { canTryNativeAlpha } from '../helpers/androidAppUpdate'
 import { reportOutdatedWebViewStarted } from '../helpers/androidUi'
 import { dismissNotice, showNoticeOnce } from '../helpers/oneTimeNotice'
 import { showToast } from '../helpers/utils'
@@ -6,6 +7,7 @@ import { toDateKey } from '../helpers/watchStatsPeriods'
 const isAndroid = process.env.IS_ANDROID
 
 const DONATION_NOTICE_KEY = 'opentubex.donation-notice'
+const NATIVE_ALPHA_NOTICE_KEY = 'opentubex.native-alpha-notice'
 const USED_DAYS_KEY = 'opentubex.used-days'
 const DONATION_NOTICE_USED_DAYS = 10
 
@@ -65,6 +67,46 @@ export function scheduleDonationNotice(store, t, openDonatePage) {
   // The app can stay open for days, and its window visible all that time.
   document.addEventListener('visibilitychange', check)
   window.addEventListener('focus', check)
+}
+
+/**
+ * Invites Nightly users on Android once to try the alpha of the native app.
+ * @param {import('vuex').Store} store
+ * @param {(key: string) => string} t
+ * @param {() => void} openAlphaPage
+ */
+export async function showNativeAlphaNotice(store, t, openAlphaPage) {
+  if (!isAndroid || localStorage.getItem(NATIVE_ALPHA_NOTICE_KEY) === 'done') return
+  try {
+    if (!await canTryNativeAlpha()) return
+  } catch (error) {
+    console.error('Failed to check whether the native alpha runs here', error)
+    return
+  }
+  if (
+    store.getters.getTutorialStep !== null ||
+    // Nobody has tested the alpha on TVs, which rarely have a browser to install it from.
+    store.getters.getTelevision ||
+    // The buttons would make the toast count as important.
+    store.getters.getOnlyShowImportantToasts ||
+    store.getters.getExternalLinkHandling === 'doNothing'
+  ) return
+
+  showNoticeOnce(NATIVE_ALPHA_NOTICE_KEY, release => {
+    showToast({
+      message: t('Native Alpha Notice'),
+      time: Infinity,
+      icon: ['fas', 'flask'],
+      buttons: [
+        { label: t('Dismiss'), icon: ['fas', 'xmark'] },
+        { label: t('Try Native Alpha'), icon: ['fas', 'arrow-up-right-from-square'], primary: true, action: openAlphaPage },
+      ],
+      onClose: () => {
+        dismissNotice(NATIVE_ALPHA_NOTICE_KEY)
+        release()
+      },
+    })
+  })
 }
 
 // MainActivity warns about a WebView older than the build targets

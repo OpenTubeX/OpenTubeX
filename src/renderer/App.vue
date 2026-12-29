@@ -460,7 +460,7 @@ import {
   markTutorialCompleted,
   setLastUsedVersion,
 } from './helpers/tutorialState'
-import { reportOutdatedWebViewStart, scheduleDonationNotice } from './startup/startupNotices'
+import { reportOutdatedWebViewStart, scheduleDonationNotice, showNativeAlphaNotice } from './startup/startupNotices'
 import { getStartupFeedHistoryVideoIds } from './startup/startupHistory'
 import { readStored } from './helpers/deviceStorage'
 import { SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from './helpers/subscriptionTabs'
@@ -1314,6 +1314,7 @@ onMounted(async () => {
     reportOutdatedWebViewStart()
     if (tutorialPending) store.commit('setTutorialStep', 0)
     scheduleDonationNotice(store, t, openDonatePage)
+    showNativeAlphaNotice(store, t, () => handleExternalLink('https://github.com/OpenTubeX/OpenTubeX/discussions/4954'))
 
     setTimeout(() => {
       checkForNewUpdates()

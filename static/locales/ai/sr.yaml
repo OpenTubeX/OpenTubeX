@@ -3945,6 +3945,8 @@ Download for Arm64: 'Преузми за Arm64'
 Outdated WebView: 'Android System WebView {version} је превише стар за OpenTubeX, па делови апликације могу изгледати неисправно или не радити. Ажурирајте Android System WebView на верзију {minimum} или новију или изаберите новију примену WebView-а у Опцијама за програмере.'
 Update WebView: Ажурирај
 Donation Notice: 'Свиђа вам се OpenTubeX? Бесплатан је и нема реклама. Донација помаже у финансирању његовог развоја. Ово је једнократна порука и неће се поново појавити након што је затворите.'
+Native Alpha Notice: 'Испробајте OpenTubeX Alpha, нову изворну апликацију за Android. Инсталира се засебно, па можете задржати ову апликацију. Ваше повратне информације помажу да је довршимо.'
+Try Native Alpha: 'Испробај алфу'
 Digital Wellbeing:
   Watch time limit almost reached: "Преостало {duration} до вашег дневног ограничења времена гледања"
   Shorts limit almost reached: "Преостало {duration} до вашег дневног ограничења за Shorts"
