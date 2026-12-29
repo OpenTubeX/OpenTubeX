@@ -221,6 +221,7 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
     private fun showSkipped(segments: List<Segment>) {
         val uuids = segments.map(Segment::uuid)
         notices.removeAll { it.kind != SegmentNotice.Kind.Prompt && it.uuid != uuids.first() && it.group.any(uuids::contains) }
+        endLostEditing()
         val notice = notices.find { it.uuid == uuids.first() && it.kind == SegmentNotice.Kind.Skipped }
             ?: SegmentNotice(uuids.first(), SegmentNotice.Kind.Skipped).also(notices::add)
         notice.group = uuids
@@ -238,29 +239,36 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
 
     private fun removeNotice(uuid: String) {
         notices.removeAll { it.kind != SegmentNotice.Kind.Prompt && (it.uuid == uuid || uuid in it.group) }
-        if (editing == uuid) editing = null
+        endLostEditing()
+    }
+
+    /** A later notice about the same segment starts without its votes. */
+    private fun endLostEditing() {
+        if (notices.none { it.uuid == editing && it.kind != SegmentNotice.Kind.Prompt }) editing = null
     }
 
     fun close(notice: SegmentNotice) {
         if (notice.kind == SegmentNotice.Kind.Prompt) dismiss(notice.uuid)
         else {
             notices.remove(notice)
-            if (editing == notice.uuid) editing = null
+            endLostEditing()
         }
     }
 
     /** Opens or closes the votes about a skipped segment, whose card then stays. */
     fun toggleEditing(notice: SegmentNotice) {
         val opens = editing != notice.uuid
+        // Only one shows its votes, so the time of the one before goes on.
+        notices.find { it.uuid == editing && it.isPaused }?.let {
+            it.hidesAtMs = SystemClock.elapsedRealtime() + it.remainingMs
+            it.isPaused = false
+        }
         editing = if (opens) notice.uuid else null
         val hidesAt = notice.hidesAtMs
         if (opens && hidesAt != null) {
             notice.remainingMs = maxOf(0, hidesAt - SystemClock.elapsedRealtime())
             notice.hidesAtMs = null
             notice.isPaused = true
-        } else if (!opens && notice.isPaused) {
-            notice.hidesAtMs = SystemClock.elapsedRealtime() + notice.remainingMs
-            notice.isPaused = false
         }
     }
 
@@ -271,7 +279,7 @@ class SponsorBlockPlayer internal constructor(private val controller: () -> Play
             SegmentNotice.Kind.Prompt -> acceptPrompt(notice)
             SegmentNotice.Kind.Highlight -> {
                 notice.returnTo?.let { controller.seekTo(it, byViewer = false) }
-                notices.remove(notice)
+                close(notice)
             }
             SegmentNotice.Kind.Muted -> {
                 if (notice.isUndone) {

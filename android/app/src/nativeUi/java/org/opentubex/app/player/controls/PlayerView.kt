@@ -177,14 +177,14 @@ private val LOADING = PlayerState(phase = Phase.LOADING, isPlaybackIntended = tr
 @OptIn(UnstableApi::class)
 @Composable
 internal fun PlayerView(
-    model: PlayerModel, isFullscreen: Boolean, hasPicture: Boolean, modifier: Modifier = Modifier, insets: PaddingValues = PaddingValues(), bottomRow: Dp = 0.dp, ambient: AmbientColors? = null, isTv: Boolean = false,
+    model: PlayerModel, isFullscreen: Boolean, hasPicture: Boolean, modifier: Modifier = Modifier, insets: PaddingValues = PaddingValues(), bottomRow: Dp = 0.dp, ambient: AmbientColors? = null, isTv: Boolean = false, isCovered: Boolean = false,
     /** Beside the row of buttons that shows what the page offers. */
     extras: @Composable BoxScope.(isShown: Boolean) -> Unit = {},
 ) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, LocalControls provides model.controls) {
     val activity = LocalActivity.current ?: return@CompositionLocalProvider
     val state = rememberPlayerState(model)
     if (!model.isCurrent) {
-        WaitingPlayer(model, modifier)
+        WaitingPlayer(model, isCovered, modifier)
         return@CompositionLocalProvider
     }
     val scope = rememberCoroutineScope()
@@ -200,8 +200,10 @@ internal fun PlayerView(
     val showsArtwork = model.showsArtwork(state)
     val isHidden = model.options.hideVideo && !showsArtwork && !model.isVr(state)
     SideEffect { model.controller.setVideoHidden(isHidden || model.page.isMusicTrack) }
+    // The mini player can have the video while the page still has this.
+    val isSeen = hasPicture && !isCovered
     AutoHide(controls, state, hasEnded)
-    FollowPosition(model, isSmooth = controls.isShown || controls.showsOnlySeekBar || model.isShorts, state.isPlaying)
+    FollowPosition(model, isSmooth = isSeen && (controls.isShown || controls.showsOnlySeekBar || model.isShorts), state.isPlaying)
 
     val look = rememberLook(model, state, gestures, covers = model.isShorts && !isFullscreen)
     var picture by remember { mutableStateOf(Rect.Zero) }
@@ -266,7 +268,7 @@ internal fun PlayerView(
                     // The surface has to exist as well for its first frame to come.
                     if (!showsArtwork && !model.isVr(state) && !state.hasFirstFrame) SideEffect { VideoSurface.show(look.kind) }
                     if (!showsFrame && !showsArtwork || isHidden) Poster(model, Modifier.fillMaxSize(), if (model.isShorts && !isFullscreen) ContentScale.Crop else ContentScale.Fit)
-                    if (showsArtwork) MusicSurface(model, state.isPlaying)
+                    if (showsArtwork) MusicSurface(model, state.isPlaying && isSeen)
                 }
                 FillGlow(gestures.fillProximity)
                 if (model.isShorts) ShortsShade(!controls.isMenuOpen && !preview.isShown, minOf(height * look.aspectRatio, width).takeIf { isFullscreen }, isGlass)
@@ -274,7 +276,7 @@ internal fun PlayerView(
                 val whole = with(density) { Rect(0f, 0f, width.toPx(), height.toPx()) }
                 // Each eye reads them in its own half.
                 val places = if (model.isVr(state) && model.isVrStereoscopic) listOf(whole.copy(right = whole.center.x), whole.copy(left = whole.center.x)) else listOf(picture.takeUnless { it.isEmpty } ?: whole)
-                if (!hasEnded) for (place in places) CaptionView(
+                if (!hasEnded && isSeen) for (place in places) CaptionView(
                     model.captions, place,
                     position = { model.captionPosition }, state.isPlaying, stream = streamCues, lift = if (showsBar && !model.isShorts) 96.dp else 0.dp,
                 )
@@ -455,7 +457,7 @@ private fun BoxScope.FullscreenTitle(model: PlayerModel, isShown: Boolean, enter
 
 /** Another tab has the player, or the video waits for its streams. */
 @Composable
-private fun WaitingPlayer(model: PlayerModel, modifier: Modifier) = Box(modifier.background(Color.Black), Alignment.Center) {
+private fun WaitingPlayer(model: PlayerModel, isCovered: Boolean, modifier: Modifier) = Box(modifier.background(Color.Black), Alignment.Center) {
     val isGlass by rememberSetting("useFrostedGlassPlayerUi", true)
     if (model.handle.isWaiting) WithBackdrop(if (isGlass) Glass.Pill.blur else 0.dp, picture = { Poster(model, Modifier.matchParentSize()) }) {
         PlayButton(isPlaying = false, t("Video.Player.Controls.Play"), { WatchSessions.takePlayer(model.handle) }, fill = Color.Black.copy(alpha = 0.4f))
@@ -467,6 +469,6 @@ private fun WaitingPlayer(model: PlayerModel, modifier: Modifier) = Box(modifier
         }
     } else {
         Poster(model, Modifier.fillMaxSize())
-        BufferSpinner(isWaiting = true)
+        BufferSpinner(isWaiting = !isCovered)
     }
 }

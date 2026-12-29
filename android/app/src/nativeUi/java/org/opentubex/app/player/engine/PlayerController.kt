@@ -8,6 +8,9 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.annotation.OptIn
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
@@ -104,6 +107,9 @@ class PlayerController private constructor(private val application: Application)
     private var loading: Job? = null
     private var hasLoaded = false
     private var hasFirstFrame = false
+    /** Counts up with the first frame of a video and with the one that shows after a seek, also while it is paused. */
+    var firstFrames by mutableIntStateOf(0)
+        private set
     private var wait: PlayerState.Wait? = null
     private var error: PlayerError? = null
     /** The position to show while the video that starts there loads. */
@@ -927,6 +933,7 @@ class PlayerController private constructor(private val application: Application)
 
         override fun onRenderedFirstFrame() {
             hasFirstFrame = true
+            firstFrames++
         }
 
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {

@@ -44,9 +44,11 @@ import org.opentubex.app.shell.pages.LocalPage
  * from here without interrupting it.
  *
  * Sheets of the page can cover the player, as it is a part of the page.
+ *
+ * @param isCovered whether the page hides all of it, so that nothing in there moves unseen
  */
 @Composable
-fun WatchPlayer(handle: WatchHandle, modifier: Modifier = Modifier, shape: Shape = RectangleShape, glows: Boolean = true) {
+fun WatchPlayer(handle: WatchHandle, modifier: Modifier = Modifier, shape: Shape = RectangleShape, glows: Boolean = true, isCovered: Boolean = false) {
     val page = LocalPage.current ?: return
     val slot = remember(handle, page) { PageSlot(handle, page) }
     val density = LocalDensity.current
@@ -79,7 +81,7 @@ fun WatchPlayer(handle: WatchHandle, modifier: Modifier = Modifier, shape: Shape
         if (glows && isHere) AmbientHalo(handle.model)
         // Fullscreen draws the same player over the whole window.
         if (!isCurrent || place == PlayerStage.Place.Inline || place == PlayerStage.Place.Mini) Box(Modifier.fillMaxSize().clip(shape)) {
-            PlayerView(handle.model, isFullscreen = false, hasPicture = isHere, Modifier.fillMaxSize())
+            PlayerView(handle.model, isFullscreen = false, hasPicture = isHere, Modifier.fillMaxSize(), isCovered = isCovered)
             if (isCurrent) CastOverlay(handle.model, Modifier.fillMaxSize())
         }
     }

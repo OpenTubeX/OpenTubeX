@@ -5,6 +5,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
@@ -122,6 +123,8 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
         internal set
     /** The creator's cards on the picture, which the viewer can hide. */
     var showsAnnotations: Boolean by mutableStateOf(true)
+    /** For how long the video has shown that it has a paid promotion. */
+    internal var promotionMs: Long by mutableLongStateOf(0L)
     var showsStats: Boolean by mutableStateOf(false)
     /** Where a zoomed picture is, from -1 to 1 in both directions. */
     internal var zoomOffset: Offset by mutableStateOf(Offset.Zero)
@@ -151,7 +154,7 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
     internal fun start() {
         if (following?.isActive == true) return
         following = scope.launch {
-            launch { follow<PlayerPage>("${handle.area}.player") { page = it; compareVideos(); loopShort(); publish() } }
+            launch { follow<PlayerPage>("${handle.area}.player") { if (it.videoId != page.videoId) promotionMs = 0; page = it; compareVideos(); loopShort(); publish() } }
             launch { follow<MediaExtras>("${handle.area}.media") { media = it; if (isCurrent) captions.setMedia(it) } }
             launch { follow<VideoDetails>("${handle.area}.video") { video = it; publish() } }
             launch { follow<PageOffers>("${handle.area}.state") { offers = it } }

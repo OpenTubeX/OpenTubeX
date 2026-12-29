@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
@@ -38,6 +39,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 import org.opentubex.app.core.Settings
 import org.opentubex.app.core.rememberSetting
@@ -192,13 +194,15 @@ internal object Ambient {
         LaunchedEffect(current, state.isPlaying, state.key, rests, fillsWindow, options.rotation, options.mirrored) {
             if (rests) return@LaunchedEffect
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                var left = SETTLING_SAMPLES
-                while (state.isPlaying || left-- > 0) {
-                    if (current.sample(options.rotation, options.mirrored, softens = fillsWindow)) {
-                        if (state.isPlaying) BehindWindow.awaitNextFrame()
-                        current.show(softens = fillsWindow)
+                snapshotFlow { model.controller.firstFrames }.collectLatest {
+                    var left = SETTLING_SAMPLES
+                    while (state.isPlaying || left-- > 0) {
+                        if (current.sample(options.rotation, options.mirrored, softens = fillsWindow)) {
+                            if (state.isPlaying) BehindWindow.awaitNextFrame()
+                            current.show(softens = fillsWindow)
+                        }
+                        delay(INTERVAL_MS)
                     }
-                    delay(INTERVAL_MS)
                 }
             }
         }

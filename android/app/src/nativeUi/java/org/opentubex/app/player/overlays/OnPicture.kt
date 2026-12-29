@@ -167,14 +167,13 @@ internal const val PAID_PROMOTION_HELP = "https://support.google.com/youtube?p=p
 @Composable
 internal fun PaidPromotion(model: PlayerModel, isPlaying: Boolean, modifier: Modifier = Modifier) {
     val total = model.page.paidPromotionMs ?: return
-    var played by remember(model.page.videoId) { mutableLongStateOf(0L) }
     LaunchedEffect(model.page.videoId, isPlaying) {
-        while (isPlaying && played < total) {
+        while (isPlaying && model.promotionMs < total) {
             delay(200)
-            played += 200
+            model.promotionMs += 200
         }
     }
-    AnimatedVisibility((played > 0 || isPlaying) && played < total, modifier, enter = fadeIn(), exit = fadeOut()) {
+    AnimatedVisibility((model.promotionMs > 0 || isPlaying) && model.promotionMs < total, modifier, enter = fadeIn(), exit = fadeOut()) {
         Row(
             Modifier.padding(start = 8.dp, top = 12.dp).clip(Otx.shapes.extraSmall).background(Color(0xFF202020)).clickable(role = Role.Button) { ShellActions.openLink(PAID_PROMOTION_HELP) }
                 .drawBehind { drawRect(Color(0xFF3EA6FF), size = size.copy(width = 4.dp.toPx())) }.heightIn(min = 38.dp).padding(start = 13.dp, end = 7.dp),

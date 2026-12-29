@@ -1,6 +1,5 @@
 package org.opentubex.app.player.stage
 
-import android.view.TextureView
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -109,8 +108,6 @@ fun VideoPicture(look: PictureLook, isActive: Boolean, modifier: Modifier = Modi
 
 @Composable
 private fun BoxScope.TexturePicture(look: PictureLook, fitted: Rect) {
-    var current by remember { mutableStateOf<TextureView?>(null) }
-    DisposableEffect(current) { onDispose { current?.let(VideoSurface.Texture::leave) } }
     AndroidView(
         VideoSurface.Texture::create,
         Modifier.fillMaxSize().graphicsLayer {
@@ -127,9 +124,7 @@ private fun BoxScope.TexturePicture(look: PictureLook, fitted: Rect) {
             scaleX = width / size.width * zoom * (if (look.isMirrored) -1 else 1)
             scaleY = height / size.height * zoom
         },
-        update = {
-            current = it
-            VideoSurface.Texture.showIn(it)
-        },
+        onRelease = VideoSurface.Texture::leave,
+        update = VideoSurface.Texture::showIn,
     )
 }
