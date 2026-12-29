@@ -503,8 +503,6 @@ function encodeAbrRequest(abrRequest, sabrStreamState) {
  * @returns {T | undefined}
  */
 function decodePart(data, decoder) {
-  if (!data.chunks.length) return undefined
-
   try {
     const chunk = data.chunks.length === 1 ? data.chunks[0] : concatenateChunks(data.chunks)
     return decoder.decode(chunk)
