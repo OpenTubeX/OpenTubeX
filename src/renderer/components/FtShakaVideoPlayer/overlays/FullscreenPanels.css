@@ -533,6 +533,6 @@
   overflow: visible;
 }
 
-.ftVideoPlayer.classicPlayerControls .chapterOverlay {
+.ftVideoPlayer.withoutVideoBlur .chapterOverlay {
   background-color: rgb(12 12 12 / 88%);
 }
