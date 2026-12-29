@@ -25,7 +25,8 @@ permissions: {}
 jobs:
   publish:
     name: Publish web image
-    if: github.repository == 'OpenTubeX/OpenTubeX'
+    # The nightly is published without the alpha app when that failed to build.
+    if: ${{ !cancelled() && github.repository == 'OpenTubeX/OpenTubeX' }}
     runs-on: ubuntu-latest
 
     permissions:

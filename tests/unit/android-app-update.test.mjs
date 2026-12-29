@@ -30,6 +30,8 @@ const nightly = release('v0.40.0-nightly-4500', [
   'opentubex-0.40.0-nightly-4500-android-lite-arm64-v8a.apk',
   'opentubex-0.40.0-nightly-4500-android-lite-universal.apk',
   'opentubex-0.40.0-nightly-4500-android-universal.apk',
+  'opentubex-alpha-0.40.0-nightly-4500-arm64-v8a.apk',
+  'opentubex-alpha-0.40.0-nightly-4500-armeabi-v7a.apk',
 ])
 const urlOf = (apk) => apk?.url.split('/').pop() ?? null
 
@@ -44,6 +46,18 @@ test('updates pick the APK of the installed app for the preferred ABI', () => {
     digest: DIGEST,
     size: 1000
   })
+})
+
+test('the alpha updates only to the alpha APKs of nightlies', () => {
+  const alpha = { packageName: 'org.opentubex.app.alpha', abis: ['arm64-v8a', 'armeabi-v7a'] }
+  assert.equal(urlOf(findUpdateApk(nightly, alpha)), 'opentubex-alpha-0.40.0-nightly-4500-arm64-v8a.apk')
+  assert.equal(urlOf(findUpdateApk(nightly, { ...alpha, abis: ['armeabi-v7a'] })), 'opentubex-alpha-0.40.0-nightly-4500-armeabi-v7a.apk')
+  assert.equal(findUpdateApk(nightly, { ...alpha, abis: ['x86_64'] }), null)
+  assert.equal(findUpdateApk(nightly, { ...alpha, packageName: 'org.opentubex.app.alpha.lite' }), null)
+  assert.equal(findUpdateApk(stable, alpha), null)
+  // A nightly whose alpha build failed
+  const withoutAlpha = { ...nightly, assets: nightly.assets.filter(({ name }) => !name.includes('-alpha-')) }
+  assert.equal(findUpdateApk(withoutAlpha, alpha), null)
 })
 
 test('updates fall back to the universal APK', () => {

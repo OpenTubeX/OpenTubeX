@@ -57,12 +57,13 @@ test('the Obtainium nightly links allow architecture APKs and the universal fall
     assertApkFilter(settings, accepted, [
       ...rejected,
       'org.opentubex.app-0.34.0-beta-arm64-v8a.apk',
+      'opentubex-alpha-0.34.0-nightly-1234-arm64-v8a.apk',
       `${accepted[0]}.sha256`
     ])
   }
 })
 
-test('publishes full and lite architecture APKs alongside the existing desktop artifacts', async (t) => {
+test('publishes full, lite and alpha architecture APKs alongside the existing desktop artifacts', async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'android-nightly-assets-'))
   t.after(() => rm(directory, { recursive: true, force: true }))
   const version = '0.34.0-nightly-1234'
@@ -72,9 +73,9 @@ test('publishes full and lite architecture APKs alongside the existing desktop a
   await writeFile(join(desktop, 'app.AppImage'), 'desktop')
   const names = ['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64', 'universal'].flatMap(
     abi => ['', 'lite-'].map(flavor => `opentubex-${version}-android-${flavor}${abi}.apk`)
-  )
+  ).concat(['arm64-v8a', 'armeabi-v7a'].map(abi => `opentubex-alpha-${version}-${abi}.apk`))
   const workflow = load(await readFile('.github/workflows/build.yml', 'utf8'))
-  const uploads = workflow.jobs.android.steps.filter(step => step.uses?.startsWith('actions/upload-artifact@'))
+  const uploads = [...workflow.jobs.android.steps, ...workflow.jobs['android-alpha'].steps].filter(step => step.uses?.startsWith('actions/upload-artifact@'))
   assert.equal(uploads.length, names.length, 'Each APK must have its own artifact, with no report artifact')
   const uploadedNames = []
   for (const upload of uploads) {
@@ -83,7 +84,7 @@ test('publishes full and lite architecture APKs alongside the existing desktop a
     const versionExpression = '${{ steps.apk.outputs.version }}'
     const path = upload.with.path.replace(versionExpression, version)
     const name = upload.with.name.replace(versionExpression, version)
-    assert.equal(path.split('/')[0], name.includes('-lite-') ? 'android-lite-apks' : 'android-apks')
+    assert.equal(path.split('/')[0], name.includes('-lite-') ? 'android-lite-apks' : name.includes('-alpha-') ? 'android-alpha-apks' : 'android-apks')
     assert.equal(path.split('/').pop(), name)
     uploadedNames.push(name)
     const artifact = join(directory, 'artifacts', name)
@@ -168,24 +169,26 @@ test('stable releases build only production APKs and sort between nightlies by v
 
   const nightlyWorkflow = load(await readFile('.github/workflows/build.yml', 'utf8'))
   const nightlyBuild = nightlyWorkflow.jobs.android.steps.find(step => step.name === 'Build Android APKs')
+  const alphaBuild = nightlyWorkflow.jobs['android-alpha'].steps.find(step => step.name === 'Build Android alpha APKs')
   for (const commitCount of [12345, 12346]) {
     await writeFile(join(directory, 'git'), `#!/bin/sh\necho ${commitCount}\n`)
     await writeFile(join(directory, 'gradle.log'), '')
     await writeFile(join(directory, 'packaging.log'), '')
     await writeFile(join(directory, 'pnpm.log'), '')
     await writeFile(join(directory, 'package.json'), JSON.stringify({ version: '0.35.0' }))
-    const nightly = spawnSync('bash', ['-c', nightlyBuild.run], {
+    const runNightly = build => spawnSync('bash', ['-c', build.run], {
       cwd: directory,
       env: {
         ...process.env,
         PATH: `${directory}:${process.env.PATH}`,
         GITHUB_REF: 'refs/heads/development',
         GITHUB_RUN_NUMBER: '1234',
-        ANDROID_WASM_FROM_SOURCE: nightlyBuild.env.ANDROID_WASM_FROM_SOURCE,
+        ANDROID_WASM_FROM_SOURCE: build.env?.ANDROID_WASM_FROM_SOURCE,
         GITHUB_OUTPUT: join(directory, 'output')
       },
       encoding: 'utf8'
     })
+    const nightly = runNightly(nightlyBuild)
     assert.equal(nightly.status, 0, nightly.stderr)
     assert.equal(await readFile(join(directory, 'pnpm.log'), 'utf8'), 'run capacitor:sync:android|1\n')
     const nightlyInvocations = (await readFile(join(directory, 'gradle.log'), 'utf8')).trim().split('\n')
@@ -203,6 +206,16 @@ test('stable releases build only production APKs and sort between nightlies by v
       '_scripts/android/apks.py android/app/build/outputs/apk/nightly android-lite-apks --lite --wasm-dir build/android-wasm/out\n')
     assert.ok(commitCount === 12345 ? nightlyCode < stableCode : nightlyCode > stableCode,
       'Stable promotion must update the same-commit nightly and accept the next nightly update')
+
+    // The alpha has the version of the nightly it is published with.
+    await writeFile(join(directory, 'gradle.log'), '')
+    await writeFile(join(directory, 'package.json'), JSON.stringify({ version: '0.35.0' }))
+    const alpha = runNightly(alphaBuild)
+    assert.equal(alpha.status, 0, alpha.stderr)
+    const alphaInvocations = (await readFile(join(directory, 'gradle.log'), 'utf8')).trim().split('\n')
+    assert.equal(alphaInvocations.length, 1)
+    assert.ok(alphaInvocations[0].includes(':app:assembleNightly -PsplitApks -PnativeUi'))
+    assert.ok(alphaInvocations[0].endsWith(`|${nightlyCode}|0.35.0-nightly-1234`))
   }
 })
 

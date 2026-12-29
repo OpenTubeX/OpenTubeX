@@ -3,27 +3,32 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { join } from 'node:path'
 
 /**
- * Runs one shard of the Android instrumentation tests and reruns failed tests
+ * Runs one shard of an interface's Android instrumentation tests and reruns failed tests
  * once, like Playwright's retry for the E2E tests. The orchestrator clears the
  * app data before every test, so a retry starts from a fresh profile too.
  * Tests that pass only on the retry are written to ANDROID_FLAKY_REPORT for
  * the flaky-test issue.
  *
- * Usage: node _scripts/android/instrumentationTests.mjs <shard index> <shard count>
+ * Usage: node _scripts/android/instrumentationTests.mjs <webview|native> <shard index> <shard count>
  */
 
 const RESULTS = 'android/app/build/outputs/androidTest-results/connected/debug'
 const REPORT = 'android/app/build/reports/androidTests/connected'
 // Inside the uploaded results, so the first attempt's failures stay visible.
 const FIRST_ATTEMPT = 'android/app/build/outputs/androidTest-results/connected/first-attempt'
-const SOURCES = 'android/app/src/androidTest/java'
+// Where NativeApp keeps the screens and logs of failed tests, see android/app/build.gradle.
+const NATIVE_OUTPUT = '/data/local/tmp/opentubex-test-output'
 
-const [shardIndex, shardCount] = process.argv.slice(2)
+const [uiName, shardIndex, shardCount] = process.argv.slice(2)
+if (!['webview', 'native'].includes(uiName)) throw new Error(`Unknown interface: ${uiName}`)
+const isNative = uiName === 'native'
+// The shared tests and those of the interface, which Gradle builds into the test APK.
+const SOURCES = ['androidTest', `${uiName}UiAndroidTest`].map(name => `android/app/src/${name}/java`)
 const runnerArgument = (name, value) => `-Pandroid.testInstrumentationRunnerArguments.${name}=${value}`
 
 function runTests(args) {
   const gradle = spawnSync('./android/gradlew', [
-    '--project-dir', 'android', ':app:connectedDebugAndroidTest', '-PtestAbi=x86_64',
+    '--project-dir', 'android', ':app:connectedDebugAndroidTest', '-PtestAbi=x86_64', ...(isNative ? ['-PnativeUi'] : []),
     // A hung test fails after ten minutes instead of using up the shard.
     runnerArgument('timeout_msec', 600000),
     runnerArgument('listener', 'org.opentubex.app.FailureDiagnostics'),
@@ -61,8 +66,8 @@ function testCases() {
 
 /** Finds the test method's source file and line for the issue and annotations. */
 function location({ className, name }) {
-  for (const extension of ['java', 'kt']) {
-    const file = `${SOURCES}/${className.replaceAll('.', '/')}.${extension}`
+  const path = className.replaceAll('.', '/')
+  for (const file of SOURCES.flatMap(folder => [`${folder}/${path}.java`, `${folder}/${path}.kt`])) {
     if (!existsSync(file)) continue
     const lines = readFileSync(file, 'utf8').split('\n')
     // Parameterized tests append "[index]" to the method name.
@@ -70,7 +75,7 @@ function location({ className, name }) {
     const index = lines.findIndex(line => new RegExp(`\\b(?:void|fun)\\s+${method}\\s*\\(`).test(line))
     return { file, line: index + 1 || 1 }
   }
-  return { file: `${SOURCES}/${className.replaceAll('.', '/')}.java`, line: 1 }
+  return { file: `${SOURCES[0]}/${path}.java`, line: 1 }
 }
 
 function adb(...args) {
@@ -160,6 +165,7 @@ try {
 } catch (error) {
   console.log(`Could not save the app's exit diagnostics: ${error}`)
 }
+if (isNative) adb('pull', NATIVE_OUTPUT, join(FIRST_ATTEMPT, 'screens'))
 ensureEmulatorWifi()
 
 const ids = failed.map(test => `${test.className}#${test.name}`)
