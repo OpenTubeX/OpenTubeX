@@ -95,7 +95,7 @@ export const libraryApi = {
     if (!found) return null
     const item = formatEntry(found.data, found.context, { key, index: found.index, count: found.count })
     store.commit('removeVideoFromWatchQueue', found.data.queueItemId)
-    store.commit('setPlayedQueueVideoId', found.data.videoId)
+    store.commit('setPlayedQueueVideo', found.data)
     return openPage(item?.route, { title: item?.title, thumbnail: item?.thumbnail ?? null })
   },
   /** @param {{ key: string, order: string[] }} input `order` holds the loaded rows after the move */
