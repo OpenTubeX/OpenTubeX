@@ -605,6 +605,38 @@ test('extracts plain-text chapters', async () => {
   ])
 })
 
+test('keeps chapters without an original in the description when avoiding translations', async () => {
+  const load = (markerKey, description) => {
+    const value = { chapters: [{ title: { text: 'From YouTube' }, time_range_start_millis: 0, thumbnail: [] }] }
+    const playerBar = { markers_map: [{ marker_key: markerKey, value }] }
+    return loadMetadata({
+      playability_status: { status: 'OK' },
+      basic_info: { short_description: description },
+      page: [{}],
+      player_overlays: { decorated_player_bar: { player_bar: playerBar } },
+    }, 'watch_only')
+  }
+
+  const automatic = await load('AUTO_CHAPTERS', 'No timestamps')
+  assert.deepEqual(automatic.videoChapters.map(chapter => chapter.title), ['From YouTube'])
+  assert.equal(automatic.videoChaptersKind, 'autoChapters')
+
+  const translated = await load('DESCRIPTION_CHAPTERS', '0:00 Original')
+  assert.deepEqual(translated.videoChapters.map(chapter => chapter.title), ['Original'])
+
+  // YouTube can send a loading placeholder instead of the panel's list
+  const loadingPanel = {
+    panel_identifier: 'engagement-panel-macro-markers-auto-chapters',
+    content: new YTNodes.ContentLoading({}),
+  }
+  const loading = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { short_description: '0:00 Original' },
+    page: [{}, { engagement_panels: [loadingPanel] }],
+  }, 'watch_only')
+  assert.deepEqual(loading.videoChapters.map(chapter => chapter.title), ['Original'])
+})
+
 test('parses links that YouTube shows as an icon and a label', () => {
   const video = '   • Example video, part <1> & more...  '
   // YouTube cuts long titles off and separates their words with non-breaking spaces
