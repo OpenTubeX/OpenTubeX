@@ -60,29 +60,35 @@ class MiniPlayerTest {
         app.screen.waitFor("The bar at its place") { it.label == label("Video.Player.Scroll Mini Player.Return to Video Tab") && it.bounds.top == place.y - 30.dp }
     }
 
-    /** Back can have moved the page aside before the video leaves it. */
-    @Test fun theVideoComesStraightBackToItsPlaceOnThePage() {
+    /** Its gesture leads the video like a finger that drags it. */
+    @Test fun backMovesTheVideoStraightBetweenItsPageAndTheBar() {
         play()
         val onPage = onMain { PlayerStage.slot!!.bounds }
+        fun assertOnTheWay() {
+            val (moving, inBar) = onMain { PlayerStage.mini.currentBounds() to PlayerStage.mini.run { pictureInBar.translate(barBounds.topLeft) } }
+            assertTrue("$moving is on the way from $inBar to $onPage", moving.left in onPage.left..inBar.left && moving.right in inBar.right..onPage.right && moving.top in onPage.top..inBar.top)
+        }
         fun startBack() {
             app.onActivity { it.onBackPressedDispatcher.dispatchOnBackStarted(BackEventCompat(0f, 900f, 0f, BackEventCompat.EDGE_LEFT)) }
             for (part in listOf(0f, 0.5f)) app.onActivity { it.onBackPressedDispatcher.dispatchOnBackProgressed(BackEventCompat(app.screen.width * part, 900f, part, BackEventCompat.EDGE_LEFT)) }
-            waitUntil("The page moves aside") { PlayerStage.slot!!.bounds.left > onPage.left + app.screen.width / 4 }
+            waitUntil("The video follows the gesture") { PlayerStage.mini.isMoving && PlayerStage.mini.progress == 0.5f }
+            assertOnTheWay()
         }
         startBack()
         app.onActivity { it.onBackPressedDispatcher.dispatchOnBackCancelled() }
-        waitUntil("The page comes back with its video") { PlayerStage.slot!!.bounds == onPage }
-        assertEquals("The place of the video", Place.Inline, app.player.place)
+        app.player.awaitPlace(Place.Inline)
+        assertEquals("The place of the video", onPage, onMain { PlayerStage.slot!!.bounds })
+        assertTrue("The page of the video stays", app.route.startsWith("/watch/"))
         app.player.awaitProgress()
         startBack()
         app.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         app.player.awaitPlace(Place.Mini)
+        assertEquals("The page below", "/history", app.route)
 
         val finger = DispatchedFinger(bar)
         finger.moveBy(0, -300.dp)
         waitUntil("The video follows the finger") { PlayerStage.mini.isMoving && PlayerStage.mini.progress < 0.8f }
-        val (moving, inBar) = onMain { PlayerStage.mini.currentBounds() to PlayerStage.mini.run { pictureInBar.translate(barBounds.topLeft) } }
-        assertTrue("$moving is on the way from $inBar to $onPage", moving.left <= inBar.left && moving.right in inBar.right..onPage.right && moving.top in onPage.top..inBar.top)
+        assertOnTheWay()
         finger.lift()
         app.player.awaitPlace(Place.Inline)
         assertEquals("The place of the video", onPage, onMain { PlayerStage.slot!!.bounds })

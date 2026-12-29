@@ -21,6 +21,7 @@ import org.opentubex.app.player.WatchHandle
 import org.opentubex.app.player.WatchSessions
 import org.opentubex.app.shell.PlayerSlot
 import org.opentubex.app.shell.pages.PageAhead
+import org.opentubex.app.shell.pages.PageState
 import org.opentubex.app.shell.tabs.entryFor
 
 /**
@@ -39,11 +40,16 @@ class MiniMotion internal constructor(private val scope: CoroutineScope) {
         private set
     /** Whether it started in the bar. */
     private var leavesBar: Boolean by mutableStateOf(false)
+    /** Only the bar fades in, with the picture in it, as the video has already left the window with its page. */
+    var onlyFadesIn: Boolean by mutableStateOf(false)
+        private set
+    /** The page that shows the one below it meanwhile. */
+    private var revealing: PageState? = null
 
     /** Where the player is on its page, or was when that last showed. */
     internal var pageBounds: Rect by mutableStateOf(Rect.Zero)
-    /** Where the player last showed, which is beside its page's place once a gesture has moved the page away. */
-    private var shownBounds: Rect by mutableStateOf(Rect.Zero)
+    /** A gesture has moved the page away sideways, such as a swipe to another tab. */
+    private var isAside = false
     /** The bar, and the picture in it. */
     internal var barBounds: Rect by mutableStateOf(Rect.Zero)
     internal var pictureInBar: Rect by mutableStateOf(Rect.Zero)
@@ -61,6 +67,7 @@ class MiniMotion internal constructor(private val scope: CoroutineScope) {
         isMoving = true
         if (fromPage) PlayerStage.slot?.let {
             it.page.revealsPageBelow = WatchSessions.returnsWhenMinimized(it.handle)
+            revealing = it.page
             if (!it.page.revealsPageBelow) PlayerSlot.pageBelow = entryFor(WatchSessions.PAGE_BELOW)
         }
         if (!fromPage) PlayerSlot.pageAhead = WatchSessions.current?.let(WatchSessions::entryToReturnTo)?.let { (tab, entry) -> PageAhead(tab, entry, ::returningOpacity, ::returningContentOpacity) }
@@ -78,10 +85,13 @@ class MiniMotion internal constructor(private val scope: CoroutineScope) {
         scope.launch { animation.snapTo(if (leavesPage) part else 1 - part) }
     }
 
-    /** @param velocity in pixels per second, along the way */
-    fun end(commits: Boolean, velocity: Float, handle: WatchHandle, onArrived: () -> Unit) {
+    /**
+     * @param velocity in pixels per second, along the way
+     * @return ends once the picture has its place
+     */
+    fun end(commits: Boolean, velocity: Float, handle: WatchHandle, onArrived: () -> Unit): Job {
         settling?.cancel()
-        settling = scope.launch(InterfaceMotion) {
+        return scope.launch(InterfaceMotion) {
             val target = if (leavesPage == commits) 1f else 0f
             settle(target, velocity / distance * if (leavesPage) 1 else -1)
             if (commits) onArrived()
@@ -97,7 +107,7 @@ class MiniMotion internal constructor(private val scope: CoroutineScope) {
                 withTimeoutOrNull(PAGE_TIMEOUT_MS) { snapshotFlow { PlayerStage.place == PlayerStage.Place.Inline && PlayerStage.slot?.bounds?.isEmpty == false }.first { it } }
             }
             finish()
-        }
+        }.also { settling = it }
     }
 
     /** Docking glides, and coming back is quicker. Neither goes beyond its end, however fast the finger was. */
@@ -125,6 +135,7 @@ class MiniMotion internal constructor(private val scope: CoroutineScope) {
         settling?.cancel()
         leavesPage = false
         leavesBar = !toBar
+        onlyFadesIn = toBar && isAside
         isMoving = true
         settling = scope.launch(InterfaceMotion) {
             animation.snapTo(if (toBar) 0f else 1f)
@@ -136,22 +147,23 @@ class MiniMotion internal constructor(private val scope: CoroutineScope) {
     private fun finish() {
         isMoving = false
         leavesPage = false
+        onlyFadesIn = false
         PlayerSlot.pageAhead = null
         PlayerSlot.pageBelow = null
-        for (slot in PlayerStage.slots.values) slot.page.revealsPageBelow = false
+        revealing?.revealsPageBelow = false
+        revealing = null
     }
 
     internal fun onShown(bounds: Rect, isAtRest: Boolean) {
-        shownBounds = bounds
+        isAside = !isAtRest
         if (isAtRest) pageBounds = bounds
     }
 
-    /** Where the picture is on its way. It leaves from where the page has taken it, and comes back to its place. */
+    /** Where the picture is on its way. */
     fun currentBounds(): Rect {
-        val inPage = if (leavesBar) pageBounds else shownBounds
         val target = pictureInBar.translate(barBounds.topLeft)
         fun between(from: Float, to: Float) = from + (to - from) * progress
-        return Rect(between(inPage.left, target.left), between(inPage.top, target.top), between(inPage.right, target.right), between(inPage.bottom, target.bottom))
+        return Rect(between(pageBounds.left, target.left), between(pageBounds.top, target.top), between(pageBounds.right, target.right), between(pageBounds.bottom, target.bottom))
     }
 
     /** What is left of the page's content. */

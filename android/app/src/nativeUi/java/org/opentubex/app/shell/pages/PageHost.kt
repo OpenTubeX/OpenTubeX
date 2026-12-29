@@ -74,6 +74,7 @@ import org.opentubex.app.design.pageBackground
 import org.opentubex.app.shell.HoldPageGestures
 import org.opentubex.app.shell.LocalNavigator
 import org.opentubex.app.shell.PlayerSlot
+import org.opentubex.app.shell.VideoDocking
 import org.opentubex.app.shell.windowGlow
 import org.opentubex.app.shell.find.isFindable
 import org.opentubex.app.shell.isPageCovered
@@ -119,7 +120,8 @@ class TabSwipe {
 /**
  * Shows the page of the selected tab. Pages keep their scroll positions and
  * inputs while they can be returned to. Back slides the page away and shows the
- * one before it, and swipes on the header bring in the neighboring tab.
+ * one before it, or moves its video down into the mini player. Swipes on the
+ * header bring in the neighboring tab.
  *
  * @param allowsBack false while something above the pages answers to Back
  */
@@ -135,32 +137,43 @@ internal fun PageHost(tab: Tab, swipe: TabSwipe, allowsBack: Boolean, modifier: 
 
     val settling = remember { Mutex() }
     PredictiveBackHandler(enabled = allowsBack && tab.canGoBack) { events ->
-        var start = Float.NaN
+        var isFirst = true
+        var start = 0f
         var direction = 1f
+        var docking: VideoDocking? = null
         // A second Back while the page still slides waits for it.
         val isQueued = settling.isLocked
         try {
             events.collect { event ->
                 if (reducesMotion || isQueued) return@collect
-                if (start.isNaN()) {
+                if (isFirst) {
+                    isFirst = false
+                    docking = PlayerSlot.docking?.takeIf { it.begin() }
                     start = event.touchX
                     direction = if (event.swipeEdge == androidx.activity.BackEventCompat.EDGE_RIGHT) -1f else 1f
                 }
+                docking?.let { return@collect it.moveTo(event.progress) }
                 isGoingBack = true
-                back.snapTo(((event.touchX - start) * direction).coerceIn(0f, swipe.width) * direction)
+                // The button of Back has no place.
+                val way = if (event.touchX.isNaN()) event.progress * swipe.width else (event.touchX - start) * direction
+                back.snapTo(way.coerceIn(0f, swipe.width) * direction)
             }
         } catch (cancelled: CancellationException) {
+            val returned = docking?.end(commits = false)
             if (!isQueued) scope.launch {
                 settling.withLock {
+                    if (returned != null) return@withLock returned.join()
                     back.animateTo(0f, ShellMotion.settle(180))
                     isGoingBack = false
                 }
             }
             throw cancelled
         }
+        val docked = docking?.end(commits = true)
         // On its own, as the next gesture cancels this one's coroutine.
         scope.launch {
             settling.withLock {
+                if (docked != null) return@withLock docked.join()
                 if (!isQueued && isGoingBack && swipe.width > 0f) {
                     val remaining = 1f - abs(back.value) / swipe.width
                     back.animateTo(swipe.width * direction, ShellMotion.settle(maxOf(120, (300 * remaining).toInt())))
@@ -172,8 +185,8 @@ internal fun PageHost(tab: Tab, swipe: TabSwipe, allowsBack: Boolean, modifier: 
         }
     }
 
-    HoldPageGestures(isGoingBack)
     val page = PageStates.get(tab.id, tab.entry)
+    HoldPageGestures(isGoingBack || page.revealsPageBelow)
     val neighbor = swipe.neighbor
     val previous = tab.history.getOrNull(tab.historyIndex - 1)?.takeIf { isGoingBack || page.revealsPageBelow } ?: PlayerSlot.pageBelow?.takeIf { it.key != tab.entry.key }
     val pages = buildList {
