@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -22,6 +23,8 @@ internal object ShellCache {
     private val values = ConcurrentHashMap<String, JsonElement>()
     private var file: File? = null
     private val writer = Dispatchers.IO.limitedParallelism(1)
+    /** The next write to the file has yet to start. */
+    private val isWriting = AtomicBoolean()
 
     /** Whether an earlier run left something to draw. */
     val isFilled: Boolean get() = values.isNotEmpty()
@@ -35,12 +38,15 @@ internal object ShellCache {
 
     /** Main thread only. */
     fun put(name: String, value: JsonElement) {
-        // An equal value stays the same object, by which [rememberCachedSlice] tells changes.
-        if (values[name] == value) return
-        values[name] = value
+        if (values.put(name, value) == value) return
         val target = file ?: return
-        // One after the other, each with all that is known by then.
-        Core.scope.launch(writer) { target.replaceStartText(Core.json.encodeToString(values.toMap())) }
+        if (isWriting.getAndSet(true)) return
+        Core.scope.launch(writer) {
+            // Together with what else changes until then.
+            delay(1000)
+            isWriting.set(false)
+            target.replaceStartText(Core.json.encodeToString(values.toMap()))
+        }
     }
 
     /** Applies what the user changed to a value that the core sends again only later. Main thread only. */
@@ -61,11 +67,7 @@ internal inline fun <reified Value : Any> rememberCachedSlice(name: String, init
     }
     val sent = rememberSlice<Value?>(name, null)
     val value = sent ?: cached
-    if (sent != null) LaunchedEffect(value) {
-        val before = ShellCache[name]
-        if (before != null) delay(1000)
-        // Not over what [ShellCache.update] changed meanwhile.
-        if (ShellCache[name] === before) ShellCache.put(name, Core.json.encodeToJsonElement(value))
-    }
+    // At once, so that what [ShellCache.update] changes from here on applies to it.
+    if (sent != null) LaunchedEffect(value) { ShellCache.put(name, Core.json.encodeToJsonElement(value)) }
     return CachedSlice(value, isCurrent = sent != null)
 }
