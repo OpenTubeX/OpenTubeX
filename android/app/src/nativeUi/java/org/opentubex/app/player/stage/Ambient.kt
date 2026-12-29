@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +49,6 @@ import org.opentubex.app.design.Grayscale
 import org.opentubex.app.design.Otx
 import org.opentubex.app.player.engine.PlayerState
 import org.opentubex.app.player.model.PlayerModel
-import org.opentubex.app.shell.PlayerSlot
 
 private const val WIDTH = 80
 private const val HEIGHT = 45
@@ -163,6 +163,9 @@ internal object Ambient {
     /** Null while nothing glows. */
     var colors: AmbientColors? by mutableStateOf(null)
         private set
+    private var backdrop: (DrawScope.(origin: Offset) -> Unit)? by mutableStateOf(null)
+    /** Ends together with the page of the video, as the page that follows would flash until the next composition otherwise. */
+    val glow by derivedStateOf { backdrop?.takeIf { PlayerStage.isOnPage } }
 
     @Composable
     fun Follow(model: PlayerModel, state: PlayerState, place: PlayerStage.Place) {
@@ -183,8 +186,8 @@ internal object Ambient {
         val current = colors
         val fillsWindow = current != null && expands && place != PlayerStage.Place.Fullscreen
         DisposableEffect(current, fillsWindow, window) {
-            if (fillsWindow && current != null) PlayerSlot.glow = { origin -> drawBackdrop(current, model, origin, window) }
-            onDispose { PlayerSlot.glow = null }
+            if (fillsWindow && current != null) backdrop = { origin -> drawBackdrop(current, model, origin, window) }
+            onDispose { backdrop = null }
         }
         if (current == null) return
         val options by rememberUpdatedState(model.options)

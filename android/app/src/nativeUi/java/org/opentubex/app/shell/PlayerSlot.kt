@@ -40,8 +40,8 @@ object PlayerSlot {
     /** Takes the video along when the gesture of Back leaves its page. */
     var docking: VideoDocking? = null
 
-    /** The light of the video on the background of the window, drawn from the corner of the window at [origin]. See [windowGlow]. */
-    var glow: (DrawScope.(origin: Offset) -> Unit)? by mutableStateOf(null)
+    /** The light of the video on the background of the window, drawn from the corner of the window at `origin`. See [windowGlow]. */
+    var glow: () -> (DrawScope.(origin: Offset) -> Unit)? = { null }
 
     /** Room at the bottom of pages, above the bottom bar, that a docked mini bar takes. */
     var dockedHeight: Dp by mutableStateOf(0.dp)
@@ -118,7 +118,7 @@ class BottomEdge(
 /** Draws the part of [PlayerSlot.glow] that lies behind this. */
 @Composable
 internal fun Modifier.windowGlow(): Modifier {
-    val glow = PlayerSlot.glow ?: return this
+    val glow = PlayerSlot.glow() ?: return this
     var place by remember { mutableStateOf(Offset.Zero) }
     // Not where a swipe moves it, as the light goes along.
     return onPlaced { place = it.positionInWindow() }.drawBehind { clipRect { glow(-place) } }
@@ -127,4 +127,4 @@ internal fun Modifier.windowGlow(): Modifier {
 /** The fill of a bar beside or above the page. On tablets, the light of the video shines through it. */
 @Composable
 internal fun Modifier.barBackground(color: Color): Modifier =
-    if (PlayerSlot.glow == null || !LocalShellLayout.current.letsGlowThrough) background(color) else windowGlow().background(color.copy(alpha = color.alpha * 0.1f))
+    if (PlayerSlot.glow() == null || !LocalShellLayout.current.letsGlowThrough) background(color) else windowGlow().background(color.copy(alpha = color.alpha * 0.1f))
