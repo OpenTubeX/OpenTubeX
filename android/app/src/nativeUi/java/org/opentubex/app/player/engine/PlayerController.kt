@@ -813,6 +813,7 @@ class PlayerController private constructor(private val application: Application)
 
     /** The system ended the service, such as with the app's task. */
     internal fun onServiceEnded() {
+        expected.value?.video?.pause()
         stopExpecting()
         if (player.playWhenReady) player.pause()
     }

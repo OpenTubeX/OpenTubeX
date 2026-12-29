@@ -114,10 +114,10 @@ object PlayerStage {
         scope.launch {
             var before = place
             var last: Pair<WatchHandle, Boolean>? = null
-            snapshotFlow { WatchSessions.current?.let { it to isOnPage } to place }.collect { (current, _) ->
+            snapshotFlow { Triple(WatchSessions.current?.let { it to isOnPage }, place, PlayerSlot.isInPictureInPicture) }.collect { (current, _, isInPictureInPicture) ->
                 if (current != null && current != last) onPageChanged(controller, current.first, current.second)
-                // The player closed, and the next one starts on its page.
-                if (current == null && !PlayerSlot.isInPictureInPicture) fullscreen.exit()
+                // The next video starts on its page.
+                if (current?.second != true && !isInPictureInPicture) fullscreen.exit()
                 last = current
                 // That can have hidden the bar, which the video must not leave for first.
                 val place = place
@@ -136,6 +136,5 @@ object PlayerStage {
     private fun onPageChanged(controller: PlayerController, handle: WatchHandle, isOnPage: Boolean) {
         if (isOnPage) isMiniHidden = false
         else if (!handle.isDetached && !controller.state.value.isPlaybackIntended) isMiniHidden = true
-        if (!isOnPage && !PlayerSlot.isInPictureInPicture) fullscreen.exit()
     }
 }
