@@ -792,12 +792,11 @@ async function preloadPlaylist() {
     })
     reserveYtDlpPlaybackSourceCache(videoIds.length)
 
-    const cacheKey = ytDlpPlaybackCacheKey.value
     const result = await preloadYtDlpPlaybackSources(videoIds, {
       concurrency: store.getters.getYtDlpPreloadConcurrency,
       loadSource: videoId => getYtDlpPlaybackSource(
         videoId,
-        cacheKey,
+        ytDlpPlaybackCacheKey.value,
         ytDlpPlaybackUseAuthentication.value,
         false,
         true,

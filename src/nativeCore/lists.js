@@ -32,6 +32,7 @@ export const PAGE_SIZE = 100
  * @property {{ loading: boolean, error: string | null }} state of loading more
  * @property {() => import('./format/context.js').ItemContext} context
  * @property {() => Promise<void>} more
+ * @property {() => void} restart once other items replace these, as a page still loading for these is dropped
  */
 
 /** @type {Map<string, List>} */
@@ -88,6 +89,7 @@ export function createList(id, options) {
   const positions = scope.run(() => computed(() => new Map(entries?.value.map(({ key }, index) => [key, index]))))
   /** @type {Promise<void> | null} */
   let running = null
+  let run = 0
   /** @type {List} */
   const list = {
     id,
@@ -99,20 +101,28 @@ export function createList(id, options) {
     more() {
       if (!options.more || (running === null && options.hasMore?.() === false)) return Promise.resolve()
       running ??= (async () => {
+        const current = run
         state.loading = true
         state.error = null
         try {
           await options.more?.()
         } catch (error) {
-          state.error = error?.message || String(error)
+          if (current === run) state.error = error?.message || String(error)
           console.error(`Failed to load more of ${id}`, error)
         } finally {
-          state.loading = false
-          running = null
+          if (current === run) {
+            state.loading = false
+            running = null
+          }
         }
       })()
       return running
-    }
+    },
+    restart() {
+      run++
+      running = null
+      Object.assign(state, { loading: false, error: null })
+    },
   }
   lists.set(id, list)
   scope.run(() => onScopeDispose(() => {

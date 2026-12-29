@@ -256,7 +256,12 @@ export function createSubscriptionFeed({ feed }, page) {
     loading.value = true
     load()
   })
-  watch(() => store.getters.getShowScheduledLiveStreamsFirst, () => {
+  watch(() => [
+    store.getters.getShowScheduledLiveStreamsFirst,
+    store.getters.getHideLiveStreams,
+    store.getters.getHideUpcomingPremieres,
+    store.getters.getIncludeSubscriptionCollaborations,
+  ], () => {
     if (store.getters.getSubscriptionCacheReady) readCache()
   })
   watch(() => store.getters.getSubscriptionCacheReady, ready => {

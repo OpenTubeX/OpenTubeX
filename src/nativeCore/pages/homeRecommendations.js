@@ -184,6 +184,8 @@ export function createYouTubeRecommendations(pageId, visible, isIncognito) {
       return item && feed.isBlurred(video) && !revealedBlockedItems.has(video.videoId) ? { ...item, blocked: true } : item
     },
   })
+  // A refresh loads the feed without the list, which would keep the error of its next page.
+  watch(feed.failed, failed => { if (!failed) list.state.error = null })
 
   const isEmpty = computed(() => feed.videos.value.length === 0)
   return {

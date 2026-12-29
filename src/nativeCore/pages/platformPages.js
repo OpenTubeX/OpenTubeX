@@ -304,7 +304,7 @@ export function createPlatformCategory({ platform: platformId, id, tab: requeste
     request = controller
     Object.assign(status, { loading: true, notFound: false, error: null, continuation: null })
     results.value = []
-    list.state.error = null
+    list.restart()
     if (!platform?.getCategory || !id) {
       Object.assign(status, { loading: false, notFound: true })
       return

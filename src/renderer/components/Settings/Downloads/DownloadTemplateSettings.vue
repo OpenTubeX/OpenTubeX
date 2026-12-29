@@ -184,6 +184,7 @@ function openManager() {
 
 /** Changes when the page starts to edit another template. */
 let draft = 0
+let loadedOptions = ''
 
 function loadTemplateSource(value) {
   draft++
@@ -192,6 +193,7 @@ function loadTemplateSource(value) {
   selectedTemplateName.value = name
   draftName.value = name
   Object.assign(options, normalizedOptions(getDownloadTemplateOptions(value, customTemplates.value)))
+  loadedOptions = JSON.stringify(options)
 }
 
 function createCopy() {
@@ -229,7 +231,13 @@ async function saveTemplate() {
     selectedSourceValue.value = `template:${name}`
   } else if (previousName !== '' && selectedTemplateName.value === previousName) {
     // Opened again before it was saved, so the page shows what it was
-    loadTemplateSource(`template:${name}`)
+    if (draftName.value === previousName && JSON.stringify(options) === loadedOptions) loadTemplateSource(`template:${name}`)
+    else {
+      // Its edits are not saved yet
+      selectedTemplateName.value = name
+      selectedSourceValue.value = `template:${name}`
+      if (draftName.value === previousName) draftName.value = name
+    }
   }
   showToast({ message: t('Downloads.Template Saved', { name }), icon: ['fas', 'floppy-disk'] })
 }

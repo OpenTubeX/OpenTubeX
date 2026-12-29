@@ -36,7 +36,7 @@ export function createPlatformSearch({ platform: platformId, query, type, filter
     if (!more) {
       Object.assign(status, { loading: true, continuation: null })
       results.value = []
-      list.state.error = null
+      list.restart()
     }
     status.error = null
     try {

@@ -100,7 +100,7 @@ export function createPlaylistPage(input, page) {
   let lengthNoticeShown = false
 
   const playlist = computed(() => own ? store.getters.getPlaylist(id) : null)
-  const remote = own ? null : createPlaylistLoader({ id, show: () => show.value, season: () => season.value, incognito })
+  const remote = own ? null : createPlaylistLoader({ id, show: () => show.value, season: () => season.value, incognito, onSeason: () => list.restart() })
   /** Always replaced, never changed in place. The user's own playlists show moves before they are saved. */
   const ownVideos = shallowRef(/** @type {any[]} */ ([]))
   const videos = remote ? remote.videos : ownVideos

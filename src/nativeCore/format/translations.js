@@ -79,18 +79,19 @@ export async function wantTranslation(kind, text, likelyLanguage) {
   const language = targetLanguage()
   if (!getters[SETTINGS[kind].enabled] || !language || text.trim() === '') return
   const key = keyOf(kind, text)
-  if (translations.has(key)) return
-  update(key, {})
-  try {
-    if (!await shouldOfferCommentTranslation(text, language, ignoredLanguages())) return
-  } catch (error) {
-    // Asked again the next time the text shows.
-    translations.delete(key)
-    console.error('Could not detect the language of a text', error)
-    return
+  if (!translations.has(key)) {
+    update(key, {})
+    try {
+      update(key, { offered: await shouldOfferCommentTranslation(text, language, ignoredLanguages()) })
+    } catch (error) {
+      // Asked again the next time the text shows.
+      translations.delete(key)
+      console.error('Could not detect the language of a text', error)
+      return
+    }
   }
-  update(key, { offered: true })
-  if (!getters[SETTINGS[kind].automatic]) return
+  const translation = translations.get(key)
+  if (!translation?.offered || translation.handled || !getters[SETTINGS[kind].automatic]) return
   // Only once, and not after the user translated it, so that the original stays when they return to it.
   queueAutomaticTranslation(
     () => getters[SETTINGS[kind].automatic] && translations.get(key)?.handled === false,

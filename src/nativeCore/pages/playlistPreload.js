@@ -78,10 +78,9 @@ export function createPlaylistPreload({ videoIds, isComplete, loadAll, incognito
       operation.update({ message: t('Playlist.Playlist Preload Progress', { completed: 0, requested: ids.length }) })
       const { getYtDlpPlaybackSource, reserveYtDlpPlaybackSourceCache } = await loadPlayback()
       reserveYtDlpPlaybackSourceCache(ids.length)
-      const key = cacheKey()
       const result = await preloadYtDlpPlaybackSources(ids, {
         concurrency: store.getters.getYtDlpPreloadConcurrency,
-        loadSource: (/** @type {string} */ videoId) => getYtDlpPlaybackSource(videoId, key, useCookies(), false, true, false, false, !incognito),
+        loadSource: (/** @type {string} */ videoId) => getYtDlpPlaybackSource(videoId, cacheKey(), useCookies(), false, true, false, false, !incognito),
         onProgress: (/** @type {{ completed: number, requested: number }} */ state) => {
           if (ended) return
           operation.update({

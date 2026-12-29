@@ -35,9 +35,10 @@ function reportNull(error) {
 }
 
 /**
- * @param {{ id: string, show: () => boolean, season: () => string, incognito: boolean }} options
+ * @param {{ id: string, show: () => boolean, season: () => string, incognito: boolean, onSeason: () => void }} options
+ *   `onSeason` runs once the videos of another season replace the listed ones
  */
-export function createPlaylistLoader({ id, show, season, incognito }) {
+export function createPlaylistLoader({ id, show, season, incognito, onSeason }) {
   const info = shallowReactive({
     title: '',
     description: '',
@@ -388,6 +389,7 @@ export function createPlaylistLoader({ id, show, season, incognito }) {
     indexSaved = false
     loadingMore = null
     Object.assign(status, { loadingMore: false, moreError: null, seasonError: null, seasonLoading: true })
+    onSeason()
     try {
       const result = /** @type {any} */ (requested ? /** @type {any} */ (await getLocalShowSeason(id, requested.params)).playlist : await getLocalPlaylist(id))
       if (!isCurrent()) return

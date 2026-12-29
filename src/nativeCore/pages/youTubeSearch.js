@@ -281,7 +281,8 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
     if (!continues) {
       // These results replace the others, so a page still loading for those is dropped.
       requestId++
-      status.loadingMore = false
+      Object.assign(status, { loadingMore: false, moreFailed: false })
+      list.restart()
     }
     const request = requestId
     if (method === 'account') {
@@ -325,7 +326,9 @@ export function createYouTubeSearch({ query, settings, spellCorrection, incognit
   async function start() {
     requestId++
     Object.assign(status, { loading: true, failed: false, moreFailed: false, loadingMore: false, notice: null, correction: null, retrying: null, failedRetry: null, hasMore: true })
-    list.state.error = null
+    list.restart()
+    results.value = []
+    continuation = null
     page = 1
     if (tooLong) {
       Object.assign(status, { loading: false, hasMore: false })

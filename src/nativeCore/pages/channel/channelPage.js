@@ -228,6 +228,7 @@ export function createChannelPage(input, page) {
   }
 
   function resetTabs() {
+    for (const list of Object.values(shownLists)) list.restart()
     for (const list of Object.values(lists)) {
       list.request++
       list.items.value = []
@@ -534,8 +535,7 @@ export function createChannelPage(input, page) {
     Object.assign(list.state, { loading: true, failed: false })
     list.items.value = []
     list.continuation.value = null
-    // Of a next page, whose list starts over.
-    shownLists[tab].state.error = null
+    shownLists[tab].restart()
     try {
       const { sort } = list.state
       const page = from === 'local' ? await localTabs[tab].first(channel, sort) : await loadInvidiousTab(tab, channel, sort, null)
@@ -780,15 +780,15 @@ export function createChannelPage(input, page) {
     hasMore: () => search.continuation.value !== null && !search.status.loading,
     more: search.more,
   })
+  const MAX_SHELVES = 40
   /** Each shelf of the Home tab is a list of its own. */
   const shelves = computed(() => {
     const membersOnlyChannelIds = getters.getMembersOnlyChannelIdSet
-    return home.value.map((shelf, place) => ({ shelf, place })).filter(({ shelf }) =>
+    return home.value.slice(0, MAX_SHELVES).map((shelf, place) => ({ shelf, place })).filter(({ shelf }) =>
       !(getters.getHideFeaturedChannels && shelf.content[0]?.type === 'channel') &&
       // Members-only shelves disappear when none of their videos show.
       shelf.content.some((/** @type {any} */ item) => !isVideoHiddenByPreferences(item, { membersOnlyChannelIds })))
   })
-  const MAX_SHELVES = 40
   const shelfLists = Array.from({ length: MAX_SHELVES }, (_, place) => createList(`${page.id}/home/${place}`, {
     items: () => home.value[place]?.content ?? [],
     context: () => ({ ...context, shorts: home.value[place]?.isShorts === true, dataType: home.value[place]?.isCommunity ? 'community' : undefined }),
@@ -803,7 +803,7 @@ export function createChannelPage(input, page) {
       return
     }
     current.value = 'search'
-    searchList.state.error = null
+    searchList.restart()
     search.start(text)
   }
 
@@ -813,7 +813,13 @@ export function createChannelPage(input, page) {
     if (status.source === 'local') start()
   })
 
-  watch(() => current.value === 'about' ? about.description : '', description => { wantTranslation('description', description) }, { immediate: true })
+  watch([
+    () => current.value === 'about' ? about.description : '',
+    locale,
+    () => getters.getEnableDescriptionTranslations,
+    () => getters.getAutoTranslateDescriptions,
+    () => getters.getCommentTranslationIgnoredLanguages,
+  ], ([description]) => { wantTranslation('description', description) }, { immediate: true })
 
   onScopeDispose(() => {
     generation++
@@ -852,7 +858,7 @@ export function createChannelPage(input, page) {
       return {
         loading: false,
         failed: false,
-        shelves: shelves.value.slice(0, MAX_SHELVES).map(({ shelf, place }) => ({
+        shelves: shelves.value.map(({ shelf, place }) => ({
           title: shelf.title ?? '',
           subtitle: shelf.subtitle || undefined,
           route: shelf.playlistId ? `/playlist/${shelf.playlistId}` : undefined,

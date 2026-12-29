@@ -616,23 +616,23 @@ async function deleteTemplate() {
 // Positions start at 1, like the file names' playlist index. Videos of YouTube playlists keep
 // their index, which counts the entries the playlist page leaves out.
 const selectableVideos = computed(() => props.isPlaylist
-  ? props.videos.map((video, index) => ({
-      videoId: video.videoId,
-      title: video.title,
-      position: props.playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1
-    }))
+  ? props.videos.map((video, index) => {
+      const position = props.playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1
+      // Positions change with the user's own playlists, whose entries have an ID
+      return { videoId: video.videoId, title: video.title, position, id: video.playlistItemId ?? position }
+    })
       .filter(video => typeof video.videoId === 'string' && video.videoId !== '')
   : [])
 // New pages of a YouTube playlist load as selected, so remember the deselected videos
-const deselectedVideoPositions = ref(new Set())
-const selectedVideos = computed(() => selectableVideos.value.filter(video => !deselectedVideoPositions.value.has(video.position)))
+const deselectedVideos = ref(new Set())
+const selectedVideos = computed(() => selectableVideos.value.filter(video => !deselectedVideos.value.has(video.id)))
 const partialVideoSelection = computed(() => selectedVideos.value.length < selectableVideos.value.length)
 const selectedVideoPositions = computed({
   get: () => selectedVideos.value.map(video => video.position),
   set: (positions) => {
     const selected = new Set(positions)
-    deselectedVideoPositions.value = new Set(selectableVideos.value
-      .filter(video => !selected.has(video.position)).map(video => video.position))
+    deselectedVideos.value = new Set(selectableVideos.value
+      .filter(video => !selected.has(video.position)).map(video => video.id))
   }
 })
 // Selecting every video downloads the whole playlist, including videos that aren't loaded yet

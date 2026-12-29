@@ -16,6 +16,7 @@ import {
   DEFAULT_DOWNLOAD_TEMPLATES,
   filterDownloadTimeInput,
   getDownloadTemplateOptions,
+  invalidDownloadTimes,
   normalizeDownloadOptions,
 } from '../../renderer/helpers/downloadTemplates'
 import { formatBytes } from '../../renderer/helpers/fileSize'
@@ -98,7 +99,7 @@ function audioTrackName({ language, kind }) {
  */
 export function createDownloadPrompt(target, page, playlist) {
   const { getters } = store
-  const { title, thumbnail = '', videoId = '', externalUrl = '', mediaInfo = null, playlistId = '', playlistKey = '', isPlaylist = false, videoCount = 0 } = target
+  const { title, thumbnail = '', videoId = '', externalUrl = '', mediaInfo = null, playlistId = '', playlistKey = '', isPlaylist = false } = target
   const base = Object.freeze(baseDownloadOptions(locale()))
   const normalize = (/** @type {any} */ source) => normalizeDownloadOptions(source, base)
   const options = reactive(/** @type {Record<string, any>} */ ({ ...base }))
@@ -116,6 +117,12 @@ export function createDownloadPrompt(target, page, playlist) {
   }
   // The last used template can have been deleted.
   loadTemplate(optionsOfTemplate(getters.getYtDlpSelectedTemplate) === null ? DEFAULT_TEMPLATE : getters.getYtDlpSelectedTemplate)
+
+  function hasValidTimes() {
+    if (!Object.values(invalidDownloadTimes(/** @type {any} */ (options))).includes(true)) return true
+    showError(t('Downloads.Time Range Invalid'))
+    return false
+  }
 
   /** @param {string} key @param {any} value */
   function setOption(key, value) {
@@ -240,27 +247,32 @@ export function createDownloadPrompt(target, page, playlist) {
   // #region videos of a playlist
   // Positions start at 1, like the index in file names. Videos of YouTube
   // playlists keep theirs, which counts entries that the page leaves out.
-  const videos = computed(() => (playlist?.videos() ?? []).map((video, index) => ({
-    videoId: video.videoId,
-    title: video.title,
-    position: playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1,
-  })).filter(video => typeof video.videoId === 'string' && video.videoId !== ''))
+  const videos = computed(() => (playlist?.videos() ?? []).map((video, index) => {
+    const position = playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1
+    // Positions change with the user's own playlists, whose entries have an ID.
+    return { videoId: video.videoId, title: video.title, position, id: video.playlistItemId ?? position }
+  }).filter(video => typeof video.videoId === 'string' && video.videoId !== ''))
   // Further pages load as selected, so the prompt remembers the others.
-  const deselected = shallowRef(/** @type {Set<number>} */ (new Set()))
-  const selectedVideos = computed(() => videos.value.filter(video => !deselected.value.has(video.position)))
+  const deselected = shallowRef(/** @type {Set<string | number>} */ (new Set()))
+  const selectedVideos = computed(() => videos.value.filter(video => !deselected.value.has(video.id)))
   const isPartial = () => selectedVideos.value.length < videos.value.length
-  const canStart = () => !isPartial() || (selectedVideos.value.length > 0 && selectedVideos.value.length <= MAX_LOCAL_PLAYLIST_VIDEOS && playlist?.loading() !== true)
+  // One of the user's own playlists can change while the prompt is open.
+  const isOwnPlaylist = playlist !== null && playlistId === ''
+  const videoCount = () => isOwnPlaylist ? videos.value.length : target.videoCount ?? 0
+  const canStart = () => isPartial()
+    ? selectedVideos.value.length > 0 && selectedVideos.value.length <= MAX_LOCAL_PLAYLIST_VIDEOS && playlist?.loading() !== true
+    : !isOwnPlaylist || videos.value.length > 0
   const videoList = createList(`${page.id}/videos`, {
     items: () => videos.value,
     filter: false,
     details: false,
     key: video => String(video.position),
-    format: (video, _context, { key }) => ({ key, type: 'choice', title: video.title, position: video.position, selected: !deselected.value.has(video.position) }),
+    format: (video, _context, { key }) => ({ key, type: 'choice', title: video.title, position: video.position, selected: !deselected.value.has(video.id) }),
   })
 
   function videoSelection() {
     if (!isPlaylist || !playlist) return null
-    const total = Math.max(videos.value.length, videoCount)
+    const total = Math.max(videos.value.length, videoCount())
     const count = isPartial() ? selectedVideos.value.length : total
     const tooMany = isPartial() && count > MAX_LOCAL_PLAYLIST_VIDEOS
     return {
@@ -361,7 +373,7 @@ export function createDownloadPrompt(target, page, playlist) {
     /** @param {string} input @returns {Promise<boolean>} whether it is saved */
     async saveTemplate(input) {
       const name = input.trim()
-      if (name === '' || describeDownloadOptions(options).filenameInvalid) return false
+      if (name === '' || describeDownloadOptions(options).filenameInvalid || !hasValidTimes()) return false
       if (`template:${name}` !== template.value && customTemplates().some(entry => entry.name === name)) {
         showError(t('Downloads.Template Name Exists', { name }))
         return false
@@ -398,8 +410,8 @@ export function createDownloadPrompt(target, page, playlist) {
         deselected.value = new Set()
         return
       }
-      const next = new Set(positions === 'none' ? videos.value.map(video => video.position) : deselected.value)
-      if (positions !== 'none') for (const position of positions) if (!next.delete(position)) next.add(position)
+      const next = new Set(positions === 'none' ? videos.value.map(video => video.id) : deselected.value)
+      if (positions !== 'none') for (const { id, position } of videos.value) if (positions.includes(position) && !next.delete(id)) next.add(id)
       deselected.value = next
     },
     /** Changes the folder that the prompt shows, which can be the one of its template. */
@@ -412,7 +424,7 @@ export function createDownloadPrompt(target, page, playlist) {
       if (picked !== null) setOption('folder', picked)
     },
     async start() {
-      if (downloadId.value !== null || starting.value || !canStart()) return
+      if (downloadId.value !== null || starting.value || !canStart() || !hasValidTimes()) return
       const selection = isPartial() ? selectedVideos.value : null
       const languages = requestedLanguages()
       // As the prompt shows it now, which can change while the feed of an episode is looked up.
@@ -422,12 +434,12 @@ export function createDownloadPrompt(target, page, playlist) {
         videoId,
         ...(externalUrl ? { externalUrl, ...getTwitchChatDownloadFields() } : {}),
         // A selection keeps the playlist ID, which plays the downloaded videos in the playlist.
-        videoIds: selection ? selection.map(video => video.videoId) : [...target.videoIds ?? []],
+        videoIds: selection || isOwnPlaylist ? selectedVideos.value.map(video => video.videoId) : [...target.videoIds ?? []],
         ...(selection ? { playlistIndexes: selection.map(video => video.position) } : {}),
         playlistId,
         playlistKey,
         isPlaylist,
-        ...(isPlaylist && videoCount > 0 && !selection ? { videoCount } : {}),
+        ...(isPlaylist && videoCount() > 0 && !selection ? { videoCount: videoCount() } : {}),
         title,
         thumbnail,
         // Changed options no longer describe the template they started from.

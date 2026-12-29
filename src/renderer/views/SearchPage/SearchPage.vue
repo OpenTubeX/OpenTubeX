@@ -511,7 +511,11 @@ useTabLifecycle({
 watch(showFamilyFriendlyOnly, (enabled) => {
   // Replace unrestricted results and ignore responses still loading for them,
   // the setting cleared the search cache before this runs
-  if (enabled) search()
+  if (!enabled) return
+  // A failed search would keep them
+  shownResults.value = []
+  nextPageRef.value = null
+  search()
 })
 
 onMounted(() => {

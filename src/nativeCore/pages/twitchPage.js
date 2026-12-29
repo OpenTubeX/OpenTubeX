@@ -90,7 +90,7 @@ export function createTwitchPage(input, page) {
     request = controller
     results.value = []
     following.value = { live: [], offline: [] }
-    list.state.error = null
+    list.restart()
     Object.assign(status, { loading: !isSearching(), error: null, continuation: null })
     if (isSearching()) return
     try {

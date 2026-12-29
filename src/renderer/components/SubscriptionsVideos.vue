@@ -50,7 +50,12 @@ const { isLoading, items: videoList, attemptedFetch, loadFromCache, subscription
 })
 const setNextScheduledStart = useScheduledStartTimer(loadFromCache)
 
-watch(() => store.getters.getShowScheduledLiveStreamsFirst, () => {
+watch(() => [
+  store.getters.getShowScheduledLiveStreamsFirst,
+  store.getters.getHideLiveStreams,
+  store.getters.getHideUpcomingPremieres,
+  store.getters.getIncludeSubscriptionCollaborations
+], () => {
   if (subscriptionCacheReady.value) loadFromCache()
 })
 
