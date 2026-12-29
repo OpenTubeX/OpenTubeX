@@ -41,7 +41,7 @@ class NotificationCenterTest {
         find(FIRST)
 
         find(SECOND, FIRST)
-        app.screen.waitFor("A message about it") { it.text?.contains("Upload $SECOND") == true }
+        app.awaitMessage("Upload $SECOND")
         app.screen.waitFor(unread(1))
         find(THIRD, SECOND, FIRST)
         app.screen.waitFor(unread(2))

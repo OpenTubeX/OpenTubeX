@@ -60,7 +60,7 @@ class IncomingShareTest {
         context.startActivity(share(LINK))
         app.screen.waitFor(LINK)
         context.startActivity(share("https://youtu.be/invalid"))
-        app.screen.waitFor(label("Share.No YouTube Link"))
+        app.awaitMessage(label("Share.No YouTube Link"))
         app.screen.waitUntilGone(LINK)
     }
 

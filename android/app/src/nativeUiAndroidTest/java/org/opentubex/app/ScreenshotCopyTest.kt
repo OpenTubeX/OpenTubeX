@@ -24,7 +24,8 @@ class ScreenshotCopyTest {
         app.set("screenshotMode", "clipboard")
         app.open(route)
         app.player.awaitPlaying()
-        app.player.click(label("Video.Player.Controls.Pause"))
+        // On a slow device, finding the button can take until the end of the video.
+        onMain { WatchSessions.player.pause() }
         app.player.awaitPaused()
         val first = copy(previous = null)
         val picture = read(first)
@@ -39,7 +40,7 @@ class ScreenshotCopyTest {
         app.dismissToasts()
         // The key for it on a hardware keyboard. Its button is in a menu, which would stay open.
         app.screen.pressKey(KeyEvent.KEYCODE_U)
-        app.screen.waitFor(label("Screenshot Clipboard Success"))
+        app.awaitMessage(label("Screenshot Clipboard Success"))
         val clipboard = InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(ClipboardManager::class.java)
         waitUntil("The picture is copied") { clipboard.primaryClip?.getItemAt(0)?.uri.let { it != null && it != previous } }
         return onMain { clipboard.primaryClip!!.getItemAt(0).uri }

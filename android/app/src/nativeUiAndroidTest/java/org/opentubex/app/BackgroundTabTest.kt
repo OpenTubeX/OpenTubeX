@@ -22,10 +22,10 @@ class BackgroundTabTest {
         app.open("/history")
         app.screen.longClick("Sample video 1")
         app.screen.click(label("Context Menu.Open in a Background Tab"))
-        app.screen.waitFor(label("Context Menu.Opened in a Background Tab"))
+        app.awaitMessage(label("Context Menu.Opened in a Background Tab"))
         waitUntil("The tab opens") { TabStore.session!!.tabs.size == 2 }
         assertEquals("The page on screen", "/history", app.route)
-        app.screen.waitUntilGone(label("Context Menu.Opened in a Background Tab"))
+        app.dismissToasts()
         onMain { TabStore.activateNext(1) }
         waitUntil("It has the page of the video") { TabStore.active!!.entry.route.startsWith("/watch/sample00001") }
     }

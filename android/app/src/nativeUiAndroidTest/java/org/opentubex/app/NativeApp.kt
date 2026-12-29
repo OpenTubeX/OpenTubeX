@@ -147,6 +147,12 @@ internal class NativeApp(private val grantsNotifications: Boolean = true) : Test
     /** The route of the page on screen. */
     val route get() = onMain { TabStore.active!!.entry.route }
 
+    /**
+     * Waits for a message at the edge of the screen. It is gone after a moment, and without a graphics card, drawing it
+     * leaves too little time to read the screen, so this asks the app for it.
+     */
+    fun awaitMessage(text: String, timeoutMs: Long = 30_000) = waitUntil("The message \"$text\"", timeoutMs) { ShellOverlays.toasts.any { text in it.message } }
+
     /** Ends the messages at the edge of the screen, which can cover controls for a while. Returns what they said. */
     fun dismissToasts(): List<String> {
         val messages = onMain { ShellOverlays.toasts.onEach { it.isClosing = true }.map { it.message } }

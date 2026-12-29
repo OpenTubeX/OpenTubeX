@@ -2,7 +2,6 @@ package org.opentubex.app
 
 import android.app.Notification
 import android.app.NotificationManager
-import android.graphics.Point
 import android.graphics.Rect
 import android.media.session.MediaController
 import android.media.session.MediaSession
@@ -126,17 +125,13 @@ internal class TestPlayer(private val app: NativeApp) {
         app.screen.click(name, within = { it.isNamed(this.name) })
     }
 
-    /** Keeps the controls on the video while [action] runs. */
+    /** Shows the controls on the video while [action] runs. On a slow device, those that a tap shows can hide before it finds a button. */
     fun withControls(action: () -> Unit) {
         val controls = onMain { WatchSessions.current!!.model.controls }
-        if (!onMain { controls.isShown }) {
-            val video = bounds
-            // Not where a button could show up below the finger.
-            app.screen.tap(Point(video.centerX(), video.top + video.height() / 5))
-            waitUntil("The controls show") { controls.isShown }
+        onMain {
+            controls.isHeld = true
+            controls.show()
         }
-        // They would hide again before a slow device has found the button.
-        onMain { controls.isHeld = true }
         action()
         onMain { controls.isHeld = false }
     }
