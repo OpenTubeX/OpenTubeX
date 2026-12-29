@@ -87,6 +87,7 @@ import { FtIcon } from '@opentubex/icons'
 import { computed, inject, nextTick, onActivated, onBeforeUnmount, onDeactivated, onUpdated, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { usePhoneLayout } from '../../composables/usePhoneLayout'
 import { isAppHidden } from '../../helpers/appVisibility'
+import { isBackdropClick } from '../../helpers/backdropClick'
 import { getReturnFocus } from '../../helpers/menuReturnFocus'
 import { getViewportHeight } from '../../helpers/viewport'
 import { holdPageGesture } from '../../helpers/pageGestures'
@@ -732,7 +733,7 @@ function finishBottomSheet() {
 }
 
 function handleClick(event) {
-  if (props.enabled && props.compact && event.target === dialog.value) dismiss()
+  if (props.enabled && props.compact && isBackdropClick(event)) dismiss()
   if (props.enabled) event.stopPropagation()
 }
 

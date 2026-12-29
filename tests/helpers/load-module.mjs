@@ -8,7 +8,7 @@ const root = new URL('../../', import.meta.url)
 // Build aliases, files that aren't code, the parts that start the whole app,
 // and helpers that read the page when they load. What they export is undefined
 // in a test, so a load that needs one of them provides what it uses.
-const PLACEHOLDER = /^(?:electron(?:\/renderer)?|youtubei\.js|DB_HANDLERS_ELECTRON_RENDERER_OR_WEB|@opentubex\/icons)$|\.(?:css|scss|svg|png|vue)$|\/src\/renderer\/(?:router\/index|helpers\/(?:anchoredPosition|animationSpeed|reducedMotion))\.js$/
+const PLACEHOLDER = /^(?:electron(?:\/renderer)?|youtubei\.js|DB_HANDLERS_ELECTRON_RENDERER_OR_WEB|@opentubex\/icons)$|\.(?:css|scss|svg|png|vue)$|\/src\/renderer\/(?:router\/index|helpers\/(?:anchoredPosition|animationSpeed|backdropClick|reducedMotion))\.js$/
 
 /**
  * @typedef {object} Load

@@ -12,7 +12,7 @@
         @vue:before-mount="preparePrompt"
         @vue:mounted="activatePrompt"
         @vue:before-unmount="deactivatePrompt"
-        @pointerdown.stop="handlePointerDown"
+        @pointerdown.stop
         @touchstart.stop
         @touchend.stop
         @dblclick.stop
@@ -96,6 +96,7 @@
 <script setup>
 import { inject, nextTick, useId, useTemplateRef } from 'vue'
 
+import { isBackdropClick } from '../../helpers/backdropClick'
 import { getReturnFocus } from '../../helpers/menuReturnFocus'
 import { afterModalLeave, ModalLeaveTransition } from '../../helpers/modalTransition'
 import { useFullscreenTeleportTarget } from '../../composables/useFullscreenTeleportTarget'
@@ -301,23 +302,12 @@ function hide() {
 // hides them from the document link handler. Run that handler here instead.
 const handleDocumentClick = inject('handleDocumentClick')
 
-// Selecting text in the card and releasing outside it also ends in a click on
-// the prompt, so a click only closes the prompt if the press began outside too.
-let pressedOutsideCard = false
-
-/**
- * @param {PointerEvent} event
- */
-function handlePointerDown(event) {
-  pressedOutsideCard = event.target === event.currentTarget
-}
-
 /**
  * @param {MouseEvent} event
  */
 function handleClick(event) {
   if (event.target !== event.currentTarget) handleDocumentClick(event)
-  else if (pressedOutsideCard) hide()
+  else if (isBackdropClick(event)) hide()
 }
 
 /**
