@@ -16,21 +16,27 @@ class ThemesTest {
     fun `the saved theme gives the same colors on the next start`() {
         val saved = CoreTransport.json.encodeToString(defaults)
         assertEquals(defaults, CoreTransport.json.decodeFromString<ThemeSelection>(saved))
-        val dark = defaults.dark!!.toPalette()
-        assertEquals(Color(0xFF111111), dark.colors.background)
-        assertEquals(Color(0x1FFFFFFF), dark.colors.border)
-        assertTrue(dark.glow && dark.colors.isDark)
     }
 
     @Test
     fun `filled controls and docks only replace some colors`() {
-        val dark = defaults.dark!!.toPalette()
-        assertEquals(Color.White, dark.controlFill.onPrimary)
-        assertEquals(dark.colors.card, dark.controlFill.card)
+        val palette = ResolvedTheme(
+            dark = false,
+            glow = true,
+            colors = mapOf("card-bg-color" to "#102030", "text-with-main-color" to "#405060", "border-color" to "#ffffff1f"),
+            controlFill = mapOf("text-with-main-color" to "#708090"),
+            dock = mapOf("card-bg-color" to "#a0b0c0"),
+        ).toPalette()
+        assertTrue(palette.glow)
+        assertEquals(Color(0x1FFFFFFF), palette.colors.border)
+        assertEquals(Color(0xFF708090), palette.controlFill.onPrimary)
+        assertEquals(palette.colors.card, palette.controlFill.card)
         // Panels over a video stay dark in a light theme.
-        val light = defaults.light.toPalette()
-        assertTrue(light.dock.isDark && !light.colors.isDark)
-        assertEquals(Color(0xFF1F1F1F), light.dock.card)
+        assertTrue(palette.dock.isDark && !palette.colors.isDark)
+        assertEquals(Color(0xFFA0B0C0), palette.dock.card)
+        assertEquals(palette.colors.onPrimary, palette.dock.onPrimary)
+        assertEquals(palette.dock.card, palette.dockFill.card)
+        assertEquals(palette.controlFill.onPrimary, palette.dockFill.onPrimary)
     }
 
     @Test

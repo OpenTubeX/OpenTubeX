@@ -58,9 +58,9 @@ fun Modifier.ftScrollbar(state: LazyListState, stays: Boolean = false, onHold: (
     // Rows differ in height, so their average stands for the ones that are out of view.
     val average = items.sumOf { it.size }.toFloat() / items.size + info.mainAxisItemSpacing
     visible(
-        scrolled = items.first().index * average - items.first().offset + info.viewportStartOffset,
+        scrolled = items.first().index * average - items.first().offset,
         viewport = (info.viewportEndOffset - info.viewportStartOffset).toFloat(),
-        total = info.totalItemsCount * average + info.beforeContentPadding + info.afterContentPadding,
+        total = info.totalItemsCount * average - info.mainAxisItemSpacing + info.beforeContentPadding + info.afterContentPadding,
     )
 }
 
@@ -74,9 +74,9 @@ fun Modifier.ftScrollbar(state: LazyGridState): Modifier = scrollbar(state) {
     val columns = rows.values.maxOf { it.size }
     val average = rows.values.sumOf { row -> row.maxOf { it.size.height } }.toFloat() / rows.size + info.mainAxisItemSpacing
     visible(
-        scrolled = items.first().index / columns * average - items.first().offset.y + info.viewportStartOffset,
+        scrolled = items.first().index / columns * average - items.first().offset.y,
         viewport = (info.viewportEndOffset - info.viewportStartOffset).toFloat(),
-        total = (info.totalItemsCount + columns - 1) / columns * average + info.beforeContentPadding + info.afterContentPadding,
+        total = (info.totalItemsCount + columns - 1) / columns * average - info.mainAxisItemSpacing + info.beforeContentPadding + info.afterContentPadding,
     )
 }
 

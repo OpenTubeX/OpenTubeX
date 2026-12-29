@@ -58,7 +58,8 @@ data class ListInput(val list: String)
 data class VisibleItems(val list: String, val keys: List<String>, val incognito: Boolean)
 
 /** A live part of a list, by the entry it starts with. */
-fun listItems(list: String, offset: Int, tab: String?): Flow<ListPage> = Core.decode(LastPage.slice("list.items", Core.json.encodeToJsonElement(ListPart(list, offset, tab = tab))))
+fun listItems(list: String, offset: Int, tab: String?, isIncognito: () -> Boolean): Flow<ListPage> =
+    Core.decode(LastPage.slice("list.items", Core.json.encodeToJsonElement(ListPart(list, offset, tab = tab)), isIncognito))
 
 suspend fun loadMore(list: String): Unit = Core.call<ListInput, Unit?>("list.more", ListInput(list)).let {}
 

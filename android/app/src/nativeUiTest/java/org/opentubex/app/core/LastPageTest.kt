@@ -34,12 +34,12 @@ class LastPageTest {
         }.connect()
         Core.generation.value = 1
         Core.library.value = true
-        suspend fun show(name: String, input: String): JsonElement = LastPage.slice(name, Core.json.parseToJsonElement(input)).first()
+        suspend fun show(name: String, input: String, isIncognito: Boolean = false): JsonElement = LastPage.slice(name, Core.json.parseToJsonElement(input)) { isIncognito }.first()
         show("channel.page", """{"page":"normal"}""")
         show("list.items", """{"list":"normal/videos"}""")
-        show("channel.page", """{"page":"private","incognito":true}""")
-        show("list.items", """{"list":"private/videos"}""")
-        // Lists of videos do not say whether their tab is incognito, and are named anew in each process.
+        show("playlists.overview", """{"page":"private","query":"secret"}""", isIncognito = true)
+        show("list.items", """{"list":"private/playlists","offset":0,"limit":100,"tab":"tab"}""", isIncognito = true)
+        // Those of videos are named anew in each process.
         show("list.items", """{"list":"watch-1/upNext"}""")
         show("watchPlaylist.state", """{"sessionId":"watch-1"}""")
         LastPage.save(isLocked = false)

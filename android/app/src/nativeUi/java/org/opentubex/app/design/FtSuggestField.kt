@@ -108,6 +108,7 @@ fun FtSuggestField(
             val above = bounds.top - WindowInsets.statusBars.getTop(density)
             val opensAbove = with(density) { below.toDp() } < 160.dp && above > below
             Popup(if (opensAbove) AboveAnchor else BelowAnchor, { closed = true }, PopupProperties(focusable = false)) {
+                GrayscaleWindow()
                 CompositionLocalProvider(LocalDensity provides density) {
                     val room = with(density) { maxOf(below, if (opensAbove) above else 0).toDp() }
                     SuggestionList(suggestions, choice, with(density) { bounds.width.toDp() }, room, opensAbove, ::submit)

@@ -151,6 +151,7 @@ private fun TooltipPopup(text: String, rich: Boolean, pointer: Offset? = null, o
     val position = remember(density, pointer, opensAbove) { TooltipPosition(density, pointer, opensAbove) }
     // The mouse goes through it to what it covers.
     Popup(position, properties = PopupProperties(FLAG_NOT_FOCUSABLE or FLAG_NOT_TOUCHABLE)) {
+        GrayscaleWindow()
         val progress = remember { Animatable(0f) }
         LaunchedEffect(Unit) { progress.animateTo(1f, OtxMotion.fastSpatial()) }
         CompositionLocalProvider(LocalDensity provides density) {

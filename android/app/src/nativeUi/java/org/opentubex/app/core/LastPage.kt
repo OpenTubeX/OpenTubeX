@@ -51,7 +51,6 @@ object LastPage {
     private class SavedPage(val language: String, val slices: List<Saved>)
 
     private val shown = LinkedHashMap<String, Shown>()
-    private val incognitoPages = HashSet<String>()
     @Volatile private var last = CompletableDeferred<Map<String, JsonElement>>()
     private var file: AtomicFile? = null
     /** One after the other, as the last page that was saved is the one that has to stay. */
@@ -108,9 +107,13 @@ object LastPage {
         }
     }
 
-    /** Like [Core.sliceRaw], for what a page shows. */
+    /**
+     * Like [Core.sliceRaw], for what a page shows.
+     *
+     * @param isIncognito whether the page is in a tab that leaves nothing behind
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun slice(name: String, input: JsonElement): Flow<JsonElement> = flow {
+    fun slice(name: String, input: JsonElement, isIncognito: () -> Boolean): Flow<JsonElement> = flow {
         val key = keyOf(name, input)
         val before = if (Core.isLibraryLoaded) null else last.await()[key]
         if (before != null) emit(before)
@@ -125,14 +128,14 @@ object LastPage {
             holdsUntil = 0
             emit(value)
         }
-        val isPrivate = isPrivate(input)
+        val isKept = !isIncognito() && !isOfVideo(input)
         try {
             values.collect { value ->
-                if (!isPrivate) synchronized(this@LastPage) { shown[key] = Shown(name, input, value) }
+                if (isKept) synchronized(this@LastPage) { shown[key] = Shown(name, input, value) }
                 emit(value)
             }
         } finally {
-            if (!isPrivate) close(key)
+            if (isKept) close(key)
         }
     }
 
@@ -144,22 +147,9 @@ object LastPage {
 
     private fun keyOf(name: String, input: JsonElement) = "$name $input"
 
-    /**
-     * What incognito tabs show leaves nothing behind. The names of their lists start with the page's. Those of watch
-     * pages start with their session, which does not say whose it is, and names another page after the next start.
-     */
-    private fun isPrivate(input: JsonElement): Boolean {
-        if (input !is JsonObject) return false
-        val page = input.text("page")
-        val list = input.text("list")
-        if ("sessionId" in input || list?.startsWith("watch-") == true) return true
-        return synchronized(this) {
-            if (page != null && (input["incognito"] as? JsonPrimitive)?.booleanOrNull == true) incognitoPages += page
-            incognitoPages.any { it == page || list?.startsWith(it) == true }
-        }
-    }
-
-    private fun JsonObject.text(name: String) = (this[name] as? JsonPrimitive)?.contentOrNull
+    /** Watch pages are named after their session, which is another page after the next start. */
+    private fun isOfVideo(input: JsonElement): Boolean =
+        input is JsonObject && ("sessionId" in input || (input["list"] as? JsonPrimitive)?.contentOrNull?.startsWith("watch-") == true)
 
     private val JsonElement.isLoading: Boolean
         get() = this is JsonObject && (this["loading"] as? JsonPrimitive)?.booleanOrNull == true &&

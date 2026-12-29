@@ -182,6 +182,8 @@ private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: Media
     // One change after the other, and only the last one while the core is busy.
     val typed = remember(ui) { MutableStateFlow<TextFieldValue?>(null) }
     LaunchedEffect(ui) { typed.filterNotNull().collect { ui.callRaw("twitchChat.type") { put("text", it.text); put("caret", it.selection.end) } } }
+    // The text on its way, until the core has emptied the field.
+    var sending by remember { mutableStateOf<String?>(null) }
     // What the core wrote: a mention, an emote, a message sent before, or nothing after sending.
     LaunchedEffect(composer?.revision) {
         if (composer == null || composer.revision == revision) return@LaunchedEffect
@@ -189,6 +191,7 @@ private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: Media
         emoteField.typingEnd = -1
         // Typing the same text again would be no change otherwise, such as after sending it.
         typed.value = null
+        sending = null
         field = TextFieldValue(composer.text, TextRange(composer.caret.coerceIn(0, composer.text.length)))
     }
     var focusRequests by remember { mutableIntStateOf(-1) }
@@ -200,9 +203,15 @@ private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: Media
     fun send() {
         if (field.text.isBlank() || !account.joined) return
         val text = field.text
+        if (text == sending) return
+        sending = text
         scope.launch {
-            ui.callRaw("twitchChat.type") { put("text", text); put("caret", text.length) }
-            ui.callRaw("twitchChat.send")
+            try {
+                ui.callRaw("twitchChat.type") { put("text", text); put("caret", text.length) }
+                ui.callRaw("twitchChat.send")
+            } finally {
+                sending = null
+            }
         }
     }
     val colors = Otx.colors
