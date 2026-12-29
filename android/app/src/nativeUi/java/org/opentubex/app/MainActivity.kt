@@ -37,6 +37,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -308,9 +309,11 @@ class MainActivity : AppCompatActivity(), ShownActivity {
         if (isShort) TabMemory.unload()
     }
 
+    private var exiting: Job? = null
+
     /** Leaves the app once the core has finished its writes. */
     private fun exit() {
-        lifecycleScope.launch {
+        exiting = lifecycleScope.launch {
             withTimeoutOrNull(EXIT_TIMEOUT_MS) {
                 try {
                     CoreTransport.call("shell.exit")
@@ -332,6 +335,8 @@ class MainActivity : AppCompatActivity(), ShownActivity {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // What the user opens meanwhile keeps the app open.
+        exiting?.cancel()
         open(intent)
     }
 

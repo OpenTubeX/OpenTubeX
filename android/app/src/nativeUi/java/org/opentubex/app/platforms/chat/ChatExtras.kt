@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.put
@@ -61,6 +63,7 @@ import org.opentubex.app.platforms.media.rememberMediaSlice
 import org.opentubex.app.design.press
 
 private const val PAGE = 100
+private const val RETRY_MS = 3_000L
 
 /**
  * A searchable grid of emotes in sections, which can be thousands, so the parts
@@ -74,19 +77,32 @@ internal fun EmotePicker(ui: MediaUi, revision: Int, modifier: Modifier = Modifi
     var query by remember { mutableStateOf("") }
     var count by remember { mutableIntStateOf(0) }
     val pages = remember { mutableStateMapOf<Int, List<EmoteEntry>>() }
-    suspend fun load(page: Int) {
-        val loaded = ui.callRaw("twitchChat.emotes") { put("query", query); put("offset", page * PAGE); put("limit", PAGE); put("forReward", forReward) } ?: return
+    // Those that did not load twice. They load again once they come back into view.
+    val failed = remember { mutableStateSetOf<Int>() }
+    suspend fun load(page: Int): Boolean {
+        val loaded = ui.callRaw("twitchChat.emotes") { put("query", query); put("offset", page * PAGE); put("limit", PAGE); put("forReward", forReward) } ?: return false
         val result = Core.json.decodeFromJsonElement<EmotePage>(loaded)
         count = result.count
         pages[page] = result.items
+        return true
     }
     val grid = rememberLazyGridState()
+    fun visiblePages() = grid.layoutInfo.visibleItemsInfo.map { it.index / PAGE }.distinct()
     LaunchedEffect(ui, query, revision) {
-        load(0)
+        failed.clear()
+        if (!load(0)) {
+            delay(RETRY_MS)
+            load(0)
+        }
         // What was loaded before is of another search or of fewer emotes.
         pages.keys.retainAll(setOf(0))
         // Not from the entries themselves, as each one on screen would load the page that they share.
-        snapshotFlow { grid.layoutInfo.visibleItemsInfo.find { it.index / PAGE !in pages }?.let { it.index / PAGE } }.filterNotNull().collect { load(it) }
+        snapshotFlow { visiblePages().find { it !in pages && it !in failed } }.filterNotNull().collect { page ->
+            failed.retainAll(visiblePages().toSet())
+            if (load(page)) return@collect
+            delay(RETRY_MS)
+            if (!load(page)) failed += page
+        }
     }
     Column(modifier) {
         FtTextField(query, { query = it }, t("Emote Picker.Search Emotes"), Modifier.fillMaxWidth(), FieldVariant.Rounded, icon = "magnifying-glass", clearable = true)

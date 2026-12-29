@@ -135,7 +135,7 @@ internal fun ChatComposer(state: ChatState, ui: MediaUi) {
         if (account == null) return@Column
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(2.dp), Alignment.Bottom) {
             MessageBox(
-                account, composer, ui, Modifier.weight(1f), onFocus = { if (it) picksEmotes = false },
+                account, composer, ui, Modifier.weight(1f), suggests = suggestions.isNotEmpty(), onFocus = { if (it) picksEmotes = false },
                 onKey = { key ->
                     if (suggestions.isNotEmpty()) when (key) {
                         Key.DirectionDown -> picked = (picked + 1) % suggestions.size
@@ -171,7 +171,7 @@ private fun MediaUi.suggest(suggestion: ChatSuggestion) = call("twitchChat.sugge
 
 /** @param onKey takes the keys of a keyboard before the text does, and tells whether it used them */
 @Composable
-private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: MediaUi, modifier: Modifier, onFocus: (Boolean) -> Unit, onKey: (Key) -> Boolean) {
+private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: MediaUi, modifier: Modifier, suggests: Boolean, onFocus: (Boolean) -> Unit, onKey: (Key) -> Boolean) {
     var field by remember { mutableStateOf(TextFieldValue("")) }
     var revision by remember { mutableIntStateOf(0) }
     val focus = remember { FocusRequester() }
@@ -245,7 +245,8 @@ private fun MessageBox(account: ChatAccount, composer: ComposerState?, ui: Media
                         isFocused = it.isFocused
                         onFocus(it.isFocused)
                     }
-                    .leavesWithArrowKeys { field.isAtEnd(it) }
+                    // The arrow keys choose a suggestion first.
+                    .then(if (suggests) Modifier else Modifier.leavesWithArrowKeys { field.isAtEnd(it) })
                     .onPreviewKeyEvent { event ->
                         if (event.isShiftPressed || event.isCtrlPressed || event.isAltPressed) return@onPreviewKeyEvent false
                         // Messages have no line breaks, so Enter sends them. The keyboard on the screen has its own button.
