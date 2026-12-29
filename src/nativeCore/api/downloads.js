@@ -10,7 +10,7 @@ import { registerMenu } from '../actions/menus.js'
 import { showError, showToast } from '../actions/toasts.js'
 import { downloadDetails } from '../format/downloads.js'
 import { locale, t } from '../format/text.js'
-import { chooseDownloadFolder, createDownloadPrompt } from '../pages/downloadPrompt.js'
+import { createDownloadPrompt } from '../pages/downloadPrompt.js'
 import { createDownloadsPage, findDownload, playDownload, refreshDownloads, removeDownload, retryDownload } from '../pages/downloadsPage.js'
 import { definePage } from '../pages/registry.js'
 import { pageOf } from './playlists.js'
@@ -161,8 +161,6 @@ export const downloadsApi = {
   'downloads.log': ({ id }) => ytDlp.ytDlpGetDownloadLog(id),
   /** Whether an address can be downloaded, as the field for it says. @param {{ url: string }} input */
   'downloads.checkUrl': ({ url }) => isYtDlpMediaUrl(url.trim()),
-  /** Lets the user pick the folder with the system's picker. */
-  'downloads.chooseFolder': chooseDownloadFolder,
 
   /** @param {PageInput & { value: string }} input */
   'downloads.prompt.selectTemplate': input => prompt.get(input).selectTemplate(input.value),
@@ -180,6 +178,8 @@ export const downloadsApi = {
   'downloads.prompt.loadVideos': input => prompt.get(input).selectVideos(),
   /** @param {PageInput & { positions: number[] | 'all' | 'none' }} input */
   'downloads.prompt.toggleVideos': input => prompt.get(input).toggleVideos(input.positions),
+  /** Lets the user pick the folder that the prompt shows with the system's picker. @param {PageInput} input */
+  'downloads.prompt.chooseFolder': input => prompt.get(input).chooseFolder(),
   /** @param {PageInput} input */
   'downloads.prompt.start': input => prompt.get(input).start(),
   /** @param {PageInput} input */

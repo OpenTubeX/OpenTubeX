@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { connectNativeCore, until } from '../helpers/native-core.mjs'
 
-const { DBHistoryHandlers, DBPlaylistHandlers, DBProfileHandlers, DBSettingHandlers, DBWatchStatsHandlers } = await import('../../src/datastores/handlers/index.js')
+const { DBChannelIndexHandlers, DBHistoryHandlers, DBPlaylistHandlers, DBProfileHandlers, DBSettingHandlers, DBWatchStatsHandlers } = await import('../../src/datastores/handlers/index.js')
 const { default: store } = await import('../../src/renderer/store/index.js')
+const { getPlatform } = await import('../../src/platforms/index.js')
 
 const NOW = Date.now()
 const CHANNEL = { id: 'UCaaaaaaaaaaaaaaaaaaaaaa', name: 'A channel', thumbnail: null }
@@ -21,9 +22,16 @@ const video = (videoId, title) => ({
   isUpcoming: false,
 })
 
+/** A request that waits for the connection. @type {Promise<void> | undefined} */
+let connected
 globalThis.fetch = window.fetch = async url => {
   const { pathname } = new URL(url, 'https://localhost')
   if (pathname.startsWith('/static/')) return new Response(readFileSync(new URL(`../..${pathname}`, import.meta.url)))
+  if (pathname === `/api/v1/channels/${CHANNEL.id}`) {
+    await connected
+    return Response.json({ author: 'A renamed channel', authorId: CHANNEL.id, authorThumbnails: [], relatedChannels: [], tabs: ['videos'], isFamilyFriendly: true })
+  }
+  if (pathname === `/api/v1/channels/${CHANNEL.id}/videos`) return Response.json({ videos: [{ ...video('livevideo01', 'A loaded video'), published: NOW / 1000, videoThumbnails: [] }] })
   return Response.json(pathname.startsWith('/api/v1/search') ? [{ ...video('foundvideo1', 'A found video'), published: NOW / 1000, videoThumbnails: [] }] : [])
 }
 // Node has no locks, which keep the windows of the desktop app apart.
@@ -101,5 +109,51 @@ test('the main pages show a small library', async t => {
       await until(() => latest() !== undefined && isFilled(latest())).catch(() => assert.fail(`${name} shows ${JSON.stringify(latest())}`))
       await core.call('slice.close', { id })
     })
+  }
+})
+
+test('a channel replaces its saved copy, also in the shown tab, once the connection returns', async t => {
+  await DBChannelIndexHandlers.saveChannel({ channelId: CHANNEL.id, name: CHANNEL.name, tabs: ['videos'] })
+  await DBChannelIndexHandlers.saveTab({ channelId: CHANNEL.id, tab: 'videos', items: [video('savedvideo1', 'A saved video')], anchor: 'top', complete: true })
+  const core = await connectNativeCore()
+  await core.call('start')
+  /** @type {() => void} */
+  let connect = () => {}
+  connected = new Promise(resolve => { connect = resolve })
+  Object.defineProperty(navigator, 'onLine', { value: false, configurable: true })
+  window.dispatchEvent(new window.Event('offline'))
+  t.after(() => { Reflect.deleteProperty(navigator, 'onLine') })
+  const latest = id => core.events.findLast(({ event, data }) => event === 'slice' && data.id === id)?.data.value
+  const shows = (name, videoId) => until(() => latest('channel')?.name === name && latest('videos')?.items[0]?.id === videoId)
+    .catch(() => assert.fail(JSON.stringify([latest('channel'), latest('videos')])))
+
+  await core.call('slice.open', { id: 'channel', name: 'channel.page', input: { page: 'channel', id: CHANNEL.id } })
+  await core.call('slice.open', { id: 'videos', name: 'list.items', input: { list: 'channel/videos' } })
+  await shows(CHANNEL.name, 'savedvideo1')
+  assert.notEqual(latest('channel').savedCopy, null)
+  connect()
+  await shows('A renamed channel', 'livevideo01')
+  assert.equal(latest('channel').savedCopy, null)
+})
+
+test('the tab of a platform channel that loads with it keeps its videos when the user chooses another one meanwhile', async t => {
+  const twitch = /** @type {any} */ (getPlatform('twitch'))
+  const pageOf = id => ({ results: [{ kind: 'item', item: { platform: 'twitch', type: 'video', id, title: id, url: `https://www.twitch.tv/videos/${id}` } }], continuation: null })
+  /** @type {() => void} */
+  let answer = () => {}
+  t.mock.method(twitch, 'getChannelWithPage', (request, id, tab) => new Promise(resolve => {
+    answer = () => resolve({ channel: { platform: 'twitch', id, name: 'A streamer', url: 'https://www.twitch.tv/streamer' }, page: Promise.resolve(pageOf(tab)) })
+  }))
+  t.mock.method(twitch, 'getChannelPage', async (request, channel, tab) => pageOf(tab))
+  const core = await connectNativeCore()
+  const latest = id => core.events.findLast(({ event, data }) => event === 'slice' && data.id === id)?.data.value
+  await core.call('slice.open', { id: 'streamer', name: 'platform.channel', input: { page: 'streamer', platform: 'twitch', id: '1' } })
+  const [first, second] = twitch.channelTabs
+  await core.call('platform.channel.selectTab', { page: 'streamer', tab: second })
+  answer()
+  for (const tab of [first, second]) {
+    await core.call('slice.open', { id: tab, name: 'list.items', input: { list: `streamer/${tab}` } })
+    await until(() => latest(tab)?.items.length > 0)
+    assert.match(JSON.stringify(latest(tab).items), new RegExp(`videos/${tab}"`))
   }
 })

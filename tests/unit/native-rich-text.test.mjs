@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import '../helpers/native-core.mjs'
 
+import { loadModules } from '../helpers/load-module.mjs'
+
 const { postText } = await import('../../src/nativeCore/format/richText.js')
 const { htmlToSpans } = await import('../../src/nativeCore/watch/richText.js')
 
@@ -58,4 +60,26 @@ test('links in posts lead to YouTube, as Invidious writes them, and never to oth
     'https://www.youtube.com/watch?v=abcdefghijk', 'https://www.youtube.com/channel/UC1', 'https://example.com/',
   ])
   assert.deepEqual(links('<a href="market://details?id=x">app</a> <a href="javascript:alert(1)">code</a>'), [])
+})
+
+test('an automatic translation that waited its turn keeps the language it was asked for', async () => {
+  let language = 'de'
+  let translate
+  const { promise: queued, resolve } = Promise.withResolvers()
+  const [{ translationOf, wantTranslation }] = await loadModules(['src/nativeCore/format/translations.js'], {
+    store: { getters: { getEnablePostTranslations: true, getAutoTranslatePosts: true } },
+    locale: () => language,
+    t: key => key,
+    shouldOfferCommentTranslation: async () => true,
+    queueAutomaticTranslation: (_isWanted, start) => {
+      translate = start
+      resolve()
+    },
+  }, { modules: { 'src/renderer/helpers/translation/index.js': { translateDescriptionText: async (text, target) => `${text} in ${target}` } } })
+  wantTranslation('post', 'Hello')
+  await queued
+  language = 'fr'
+  await translate()
+  language = 'de'
+  assert.equal(translationOf('post', 'Hello').text, 'Hello in de')
 })

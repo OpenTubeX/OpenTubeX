@@ -6,15 +6,21 @@ const { Capacitor } = globalThis
 const { nativePromise } = Capacitor
 /** What the plugin removes from its list. @type {(ids: number[]) => void} */
 let clear = () => {}
-Capacitor.PluginHeaders.push({ name: 'YtDlp', methods: ['clear', 'list', 'info', 'configure'].map(name => ({ name, rtype: 'promise' })) })
+/** Answers a request to download. @type {(payload: any) => object} */
+let download = () => ({})
+Capacitor.PluginHeaders.push({ name: 'YtDlp', methods: ['clear', 'list', 'info', 'configure', 'download'].map(name => ({ name, rtype: 'promise' })) })
+Capacitor.PluginHeaders.push({ name: 'LocalNotifications', methods: [{ name: 'checkPermissions', rtype: 'promise' }] })
 Capacitor.nativePromise = async (plugin, method, options) => {
+  if (plugin === 'LocalNotifications') return { display: 'granted' }
   if (plugin !== 'YtDlp') return nativePromise(plugin, method, options)
   if (method === 'clear') clear(options.ids)
+  if (method === 'download') return download(options.payload)
   return { ok: true, downloads: [] }
 }
 
 const { default: store } = await import('../../src/renderer/store/index.js')
 const { downloadsApi, downloadSlices } = await import('../../src/nativeCore/api/downloads.js')
+const { playlistSlices } = await import('../../src/nativeCore/api/playlists.js')
 const core = await connectNativeCore(downloadsApi)
 
 test('a template never replaces another one with the name it is saved under', async () => {
@@ -42,4 +48,67 @@ test('the list keeps a download that was retried while it was cleared', async ()
   await core.call('downloads.bulk', { ...input, action: 'clear' })
   await until(() => !store.getters.getYtDlpDownloads[1])
   assert.equal(store.getters.getYtDlpDownloads[2].status, 'downloading')
+})
+
+test('a template with a folder of its own needs no other one, and two taps start one download', async () => {
+  await store.dispatch('updateEnableDownloads', true)
+  const folder = 'content://com.android.externalstorage.documents/tree/primary%3AMovies'
+  await store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify([{ name: 'Movies', options: { mode: 'audio', folder } }]))
+  await store.dispatch('updateYtDlpSelectedTemplate', 'template:Movies')
+  const input = { page: 'folder', videoId: '', externalUrl: 'https://media.example/folder', title: 'Video' }
+  const prompt = downloadSlices['downloads.prompt'].open(input)
+  assert.deepEqual([prompt.read().folder.required, prompt.read().canStart], [false, true])
+  const requests = []
+  download = payload => {
+    requests.push(payload.folder)
+    return { error: 'download-folder-unavailable' }
+  }
+  await Promise.all([core.call('downloads.prompt.start', input), core.call('downloads.prompt.start', input)])
+  assert.deepEqual(requests, [folder])
+  assert.equal(prompt.read().canStart, true)
+})
+
+test('a time range that ends before it starts neither downloads nor becomes a template', async () => {
+  const templates = store.getters.getYtDlpDownloadTemplates
+  const input = { page: 'times', videoId: '', externalUrl: 'https://media.example/times', title: 'Video' }
+  downloadSlices['downloads.prompt'].open(input)
+  let requests = 0
+  download = () => {
+    requests++
+    return { error: 'download-folder-unavailable' }
+  }
+  await core.call('downloads.prompt.set', { ...input, option: 'startTime', value: '2:00' })
+  await core.call('downloads.prompt.set', { ...input, option: 'endTime', value: '1:00' })
+  await core.call('downloads.prompt.start', input)
+  assert.equal(await core.call('downloads.prompt.saveTemplate', { ...input, name: 'Backwards' }), false)
+  assert.equal(requests, 0)
+  assert.equal(store.getters.getYtDlpDownloadTemplates, templates)
+  await core.call('downloads.prompt.set', { ...input, option: 'endTime', value: '3:00' })
+  await core.call('downloads.prompt.start', input)
+  assert.equal(requests, 1)
+})
+
+test('the prompt downloads the videos that it lists after the playlist changed', async () => {
+  const video = id => ({ videoId: id, playlistItemId: id, title: id, author: 'Channel', lengthSeconds: 60, type: 'video' })
+  await store.dispatch('grabAllProfiles', 'All Channels')
+  await store.dispatch('grabAllPlaylists')
+  await store.dispatch('addPlaylist', { _id: 'changing', playlistName: 'Changing', videos: ['playlistv01', 'playlistv02'].map(video) })
+  playlistSlices['playlists.page'].open({ page: 'playlist', id: 'changing', own: true }).read()
+  const input = { page: 'playlistPrompt', playlistPage: 'playlist', playlistId: '', playlistKey: 'changing', isPlaylist: true, videoIds: ['playlistv01', 'playlistv02'], videoCount: 2, title: 'Changing' }
+  const prompt = downloadSlices['downloads.prompt'].open(input)
+  await store.dispatch('removeVideos', { _id: 'changing', playlistItemIds: ['playlistv01'], videoIds: [] })
+  assert.deepEqual([prompt.read().selection.count, prompt.read().selection.total], [1, 1])
+  await store.dispatch('addVideos', { _id: 'changing', videos: ['playlistv03', 'playlistv04'].map(video) })
+  let request
+  download = payload => {
+    request = payload
+    return { error: 'download-folder-unavailable' }
+  }
+  await core.call('downloads.prompt.start', input)
+  assert.deepEqual([request.videoIds, request.videoCount], [['playlistv02', 'playlistv03', 'playlistv04'], 3])
+  // A video stays deselected when its position changes.
+  await core.call('downloads.prompt.toggleVideos', { ...input, positions: [2] })
+  await store.dispatch('removeVideos', { _id: 'changing', playlistItemIds: ['playlistv02'], videoIds: [] })
+  await core.call('downloads.prompt.start', input)
+  assert.deepEqual([request.videoIds, request.playlistIndexes], [['playlistv04'], [2]])
 })

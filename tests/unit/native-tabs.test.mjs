@@ -50,9 +50,9 @@ test('the WebView interface and this one read the tabs that the app keeps', asyn
   await core.call('shell.saveTabs', {
     tabs: [
       tab('a', ['/home'], { isPinned: true }),
-      tab('b', ['/home', '/watch/abcdefghijk?timestamp=5'], { isUnloaded: true, placementOpenerTabId: 'a' }),
+      tab('b', ['/search/test?features=hd&features=live', '/watch/abcdefghijk?timestamp=5&oneTimeTimestamp=9'], { isUnloaded: true, placementOpenerTabId: 'a' }),
     ],
-    closedTabs: [tab('x', ['/history'])],
+    closedTabs: [tab('x', ['/watch/abcdefghijk?oneTimeTimestamp=9', '/history'])],
     activeTabId: 'b',
     selectionRevision: 7,
     syncSessionId: 'shared-1',
@@ -63,9 +63,11 @@ test('the WebView interface and this one read the tabs that the app keeps', asyn
   assert.deepEqual([saved.updatedAt, saved.syncSessionId], [1700000000000, 'shared-1'])
   const restored = restoreCapacitorTabSession(saved, { path: '/home', fullPath: '/home' })
   assert.deepEqual(restored.tabs.map(({ id, isPinned, loadState }) => [id, isPinned, loadState]), [['a', true, 'mounting'], ['b', false, 'unloaded']])
-  assert.deepEqual(restored.tabs[1].history.map(entry => entry.route.fullPath), ['/home', '/watch/abcdefghijk?timestamp=5'])
+  assert.deepEqual(restored.tabs[1].history.map(entry => entry.route.fullPath), ['/search/test?features=hd&features=live', '/watch/abcdefghijk?timestamp=5'])
+  assert.deepEqual(restored.tabs[1].history[0].route.query, { features: ['hd', 'live'] })
   assert.deepEqual([restored.tabs[1].route.path, restored.tabs[1].route.query], ['/watch/abcdefghijk', { timestamp: '5' }])
   assert.deepEqual([restored.activeTabId, restored.closedTabs.map(({ id }) => id)], ['b', ['x']])
+  assert.equal(restored.closedTabs[0].history[0].route.fullPath, '/watch/abcdefghijk')
 })
 
 test('a tab with a broken address does not cost the core the other tabs', async () => {

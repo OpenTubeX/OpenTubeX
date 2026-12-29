@@ -110,6 +110,29 @@ test('the next page loads once for several requests, and again after it failed',
   assert.deepEqual([calls, listInfo(getList('paged')).error], [2, null])
 })
 
+test('other items load their next page while one of the previous items is still on its way', async t => {
+  const scope = effectScope(true)
+  t.after(() => scope.stop())
+  t.mock.method(console, 'error', () => {})
+  const requests = []
+  const list = scope.run(() => createList('sorted', {
+    items: () => [video('a')],
+    hasMore: () => true,
+    more: () => new Promise((resolve, reject) => requests.push({ resolve, reject })),
+  }))
+  const previous = list.more()
+  list.restart()
+  assert.equal(listInfo(list).loadingMore, false)
+  const next = list.more()
+  assert.equal(requests.length, 2)
+  requests[0].reject(new Error('Too late'))
+  await previous
+  assert.deepEqual([listInfo(list).loadingMore, listInfo(list).error], [true, null])
+  requests[1].resolve()
+  await next
+  assert.equal(listInfo(list).loadingMore, false)
+})
+
 test('a list ends with its page, but not one that replaced it', () => {
   const first = effectScope(true)
   const second = effectScope(true)
@@ -120,4 +143,43 @@ test('a list ends with its page, but not one that replaced it', () => {
   second.stop()
   assert.equal(getList('page/videos'), undefined)
   assert.deepEqual(read({ list: 'page/videos' }).items, [])
+})
+
+test('details that failed to load are asked for again with the next look at their entry, and found ones are not', async t => {
+  t.mock.method(console, 'warn', () => {})
+  let online = false
+  const asked = []
+  const answer = (name, found, failed) => async () => {
+    asked.push(name)
+    return online ? found : failed()
+  }
+  const missing = () => null
+  const getters = {
+    getUseDeArrowTitles: true,
+    getDeArrowCache: {},
+    getUseSponsorBlock: true,
+    getAvoidTranslation: 'entire_app',
+    getChannelThumbnail: missing,
+  }
+  const [{ wantDetails: want }] = await loadModules(['src/nativeCore/format/details.js'], {
+    store: { getters },
+    loadDeArrowBranding: answer('branding', true, () => false),
+    getSponsorBlockVideoLabel: answer('label', null, () => { throw new Error('No connection') }),
+    getOembedInfo: answer('title', { title: 'Original', author: null }, missing),
+    fetchChannelInfo: answer('avatar', { name: 'Channel', thumbnail: 'https://example.com/avatar.jpg' }, missing),
+    getCachedOembedInfo: missing,
+    getCachedChannelInfo: missing,
+    getResultAuthorThumbnailUrl: missing,
+    unwrapEntry: entry => ({ type: entry.type, entry }),
+  }, { shallow: true })
+  const look = async () => {
+    asked.length = 0
+    want(video('abcdefghijk', { author: 'Channel', authorId: 'UC1' }), {})
+    await new Promise(resolve => setImmediate(resolve))
+    return asked.toSorted()
+  }
+  const all = ['avatar', 'branding', 'label', 'title']
+  assert.deepEqual([await look(), await look()], [all, all])
+  online = true
+  assert.deepEqual([await look(), await look()], [all, []])
 })

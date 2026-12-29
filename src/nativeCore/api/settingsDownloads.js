@@ -10,8 +10,8 @@ import {
   DEFAULT_AUTOMATIC_DOWNLOAD_RULE, NO_MEDIA_TEMPLATE, normalizeAutomaticDownloadRule, parseAutomaticDownloadRules,
 } from '../../renderer/helpers/automaticDownloadRules.js'
 import {
-  baseDownloadOptions, DEFAULT_DOWNLOAD_TEMPLATES, getDownloadTemplateOptions, normalizeDownloadOptions,
-  parseCustomDownloadTemplates,
+  baseDownloadOptions, DEFAULT_DOWNLOAD_TEMPLATES, getDownloadTemplateOptions, invalidDownloadTimes,
+  normalizeDownloadOptions, parseCustomDownloadTemplates,
 } from '../../renderer/helpers/downloadTemplates.js'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../renderer/helpers/localSearch.js'
 import { managedToolErrorMessage } from '../../renderer/helpers/managedToolErrors.js'
@@ -175,6 +175,10 @@ export const settingDownloadsApi = {
   'settings.saveDownloadTemplate': async ({ name, previousName, options }) => {
     // The page shows this error too, but only once it was answered.
     if (!isSafeDownloadFilenameTemplate(options.filenameTemplate)) return false
+    if (Object.values(invalidDownloadTimes(/** @type {any} */ (options))).includes(true)) {
+      toastError(t('Downloads.Time Range Invalid'))
+      return false
+    }
     if (customTemplates().some(template => template.name === name && name !== previousName)) {
       toastError(t('Downloads.Template Name Exists', { name }))
       return false

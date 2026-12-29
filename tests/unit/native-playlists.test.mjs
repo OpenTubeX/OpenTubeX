@@ -47,3 +47,29 @@ test('a copied playlist adds new videos of its source once the user turns that o
   await until(() => videoIds('Copy').includes('playlistv05'))
   assert.deepEqual(videoIds('Copy'), PLAYLIST.slice(1))
 })
+
+test('a copy that finishes loading after a profile switch leaves the playlists of the other profile alone', async t => {
+  let answer
+  const { fetch } = globalThis
+  t.after(() => { globalThis.fetch = fetch })
+  globalThis.fetch = async (...args) => {
+    await new Promise(resolve => { answer = resolve })
+    return fetch(...args)
+  }
+  const page = 'test/add'
+  const prompt = playlistSlices['playlists.add'].open({ page, remotePlaylistId: 'PLotherplaylist000000000', videoCount: 12 })
+  await until(() => answer)
+  assert.equal(prompt.read().loading, true)
+  await core.call('playlists.add.toggle', { page, id: 'favorites' })
+  assert.equal(await core.call('playlists.add.save', { page }), true)
+
+  await store.dispatch('createProfile', { _id: 'separate', name: 'Separate', bgColor: '#000000', textColor: '#ffffff', separate: true, subscriptions: [] })
+  await store.dispatch('updateActiveProfile', 'separate')
+  await store.dispatch('loadDataScope')
+  assert.deepEqual(videoIds('Favorites'), [])
+  globalThis.fetch = fetch
+  answer()
+  await until(() => !prompt.read().loading)
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(videoIds('Favorites'), [])
+})
