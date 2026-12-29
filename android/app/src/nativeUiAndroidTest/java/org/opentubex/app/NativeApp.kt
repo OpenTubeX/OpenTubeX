@@ -53,7 +53,7 @@ internal class NativeApp(private val grantsNotifications: Boolean = true) : Test
             // A busy device can take longer to tell what is on screen than most messages show.
             for (kind in MESSAGE_TIMEOUTS) FailureDiagnostics.shell("settings put secure $kind 10000")
             // As if automatic rotation was off. With it, a slow emulator can keep the landscape of an earlier test. Android undoes it when the test ends.
-            check(InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_0))
+            check(turnUpright())
             network.start()
             try {
                 base.evaluate()
@@ -63,6 +63,8 @@ internal class NativeApp(private val grantsNotifications: Boolean = true) : Test
                 report(description)
                 throw failure
             } finally {
+                // Android keeps the rotation that the home screen opens with, and would turn the display back to it when the next test opens the app.
+                turnUpright()
                 leave()
                 network.stop()
                 FailureDiagnostics.shell("settings delete global transition_animation_scale")
@@ -70,6 +72,8 @@ internal class NativeApp(private val grantsNotifications: Boolean = true) : Test
             }
         }
     }
+
+    private fun turnUpright() = InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_0)
 
     /** Opens the app, also with what another app has for it, and waits until the library has loaded. A first start closes the introduction. */
     fun launch(intent: Intent = Intent(InstrumentationRegistry.getInstrumentation().targetContext, MainActivity::class.java)) {
