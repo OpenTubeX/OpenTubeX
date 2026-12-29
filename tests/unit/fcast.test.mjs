@@ -123,7 +123,7 @@ test('FCast plays through the relay and controls the receiver until it stops', a
   assert.ok(result.castId, result.error)
   assert.equal(result.deviceName, 'Living Room')
   assert.deepEqual(stages, ['connecting', 'loading'])
-  assert.deepEqual(result.status, { connected: true, currentTime: 12, duration: 120, paused: false, buffering: false, ended: false, volume: 1, muted: false, activeTrackIds: [] })
+  assert.deepEqual(result.status, { connected: true, currentTime: 12, duration: 120, paused: false, buffering: false, ended: false, volume: 1, muted: false, activeTrackIds: [], playbackRate: 1.5 })
   assert.deepEqual(receiver.packets.slice(0, 3), [
     { opcode: FcastOpcode.VERSION, body: { version: 3 } },
     { opcode: FcastOpcode.INITIAL, body: { appName: 'OpenTubeX', appVersion: '1.2.3' } },
@@ -161,7 +161,7 @@ test('FCast plays through the relay and controls the receiver until it stops', a
   receiver.send(FcastOpcode.VOLUME_UPDATE, { generationTime: Date.now(), volume: 0.7 })
   receiver.send(FcastOpcode.PLAYBACK_UPDATE, { generationTime: Date.now(), state: 1, time: 45, duration: 120, speed: 1.5 })
   await receiver.handled()
-  assert.deepEqual(manager.status(7, result.castId), { connected: true, currentTime: 45, duration: 120, paused: false, buffering: false, ended: false, volume: 0.7, muted: false, activeTrackIds: [] })
+  assert.deepEqual(manager.status(7, result.castId), { connected: true, currentTime: 45, duration: 120, paused: false, buffering: false, ended: false, volume: 0.7, muted: false, activeTrackIds: [], playbackRate: 1.5 })
   const stopped = await manager.stop(7, result.castId)
   assert.deepEqual({ connected: stopped.connected, currentTime: stopped.currentTime }, { connected: false, currentTime: 45 })
   await receiver.next(FcastOpcode.STOP)

@@ -374,16 +374,13 @@ export function createDownloadPrompt(target, page, playlist) {
     async saveTemplate(input) {
       const name = input.trim()
       if (name === '' || describeDownloadOptions(options).filenameInvalid || !hasValidTimes()) return false
-      if (`template:${name}` !== template.value && customTemplates().some(entry => entry.name === name)) {
-        showError(t('Downloads.Template Name Exists', { name }))
-        return false
-      }
-      const saved = normalize(options)
-      if (!await saveDownloadTemplate({ name, options: saved })) {
-        showError(t('Settings.Data Settings.Unable to write file'))
-        return false
-      }
       const value = `template:${name}`
+      const saved = normalize(options)
+      const outcome = await saveDownloadTemplate({ name, options: saved }, value === template.value ? name : '')
+      if (outcome !== 'saved') {
+        showError(outcome === 'taken' ? t('Downloads.Template Name Exists', { name }) : t('Settings.Data Settings.Unable to write file'))
+        return false
+      }
       // The user can have changed the options meanwhile.
       if (JSON.stringify(normalize(options)) === JSON.stringify(saved)) {
         template.value = value
