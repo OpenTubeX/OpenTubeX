@@ -1,5 +1,22 @@
 # Put the name of your locale in the same language
 Locale Name: 'Nederlands'
+Color Picker:
+  Apply Color: Opslaan
+  Reset Color: Reset
+  Copy Color: Kopiëren
+  Copy From Another Color: Kopieer van een andere kleur
+  Color Copied: Kleur gekopieerd
+  Invalid Color: Voer een geldige hex kleur in
+  Clipboard Unavailable: Klembord niet beschikbaar
+  Saturation and Brightness: Verzadiging en helderheid
+Date Picker:
+  Choose Month: Kies maand en jaar
+  Previous Month: Vorige maand
+  Next Month: Volgende maand
+  Previous Year: Vorig jaar
+  Next Year: Volgend jaar
+  Today: Vandaag
+  Clear: Wis
 
 # Webkit Menu Bar
 File: 'Bestand'
@@ -20,6 +37,11 @@ Toggle fullscreen: 'Volledig scherm aan/uit'
 Window: 'Venster'
 Minimize: 'Minimaliseren'
 Close: 'Sluiten'
+Maximize: Maximaliseren
+Restore: Herstel
+Close Tab: Tab sluiten
+App Menu:
+  About App: Over {appName}
 Back: 'Terug'
 Forward: 'Vooruit'
 
@@ -978,6 +1000,9 @@ Search Bar:
   Remove: Verwĳderen
 External link opening has been disabled in the general settings: Het openen van externe links is uitgeschakeld in de algemene instellingen
 New Window: Nieuw Venster
+New Tab: Nieuwe tab
+New Incognito Tab: Nieuw privacytabblad
+Incognito Tab: Incognitotabblad
 Screenshot Success: Schermafbeelding opgeslagen
 Channels:
   Title: Kanaal­lĳst

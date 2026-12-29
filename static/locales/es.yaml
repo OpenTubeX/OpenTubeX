@@ -1167,6 +1167,13 @@ Color Picker:
   Clipboard Unavailable: Portapapeles no disponible
   Saturation and Brightness: Saturación y brillo
   Hue: Tono
+Date Picker:
+  Previous Month: Mes anterior
+  Next Month: Próximo mes
+  Previous Year: Año anterior
+  Next Year: Año siguiente
+  Today: Hoy
+  Clear: Limpiar
 Maximize: Maximizar
 Restore: Restaurar
 Close Confirmation:
@@ -1177,7 +1184,19 @@ Close Confirmation:
   Hide Window: Ocultar ventana
   Never Ask Again: No volver a preguntar
 New Tab: Nueva pestaña
+New Incognito Tab: Nueva pestaña de incógnito
+Incognito Tab: Pestaña de incógnito
 Close Tab: Cerrar pestaña
+App Menu:
+  About App: Acerca de {appName}
+  Services: Servicios
+  Hide App: Ocultar {appName}
+  Hide Others: Ocultar otros
+  Show All: Mostrar todo
+  Quit App: Salir de {appName}
+  Reopen Closed Window: Reabrir ventana cerrada
+  Paste and Match Style: Pegar con el mismo estilo
+  View: Ver
 Older Version Changes:
   Title: Cambios de una versión anterior
   Message: Los cambios que hiciste en una versión anterior de OpenTubeX se han aplicado a tu biblioteca.
