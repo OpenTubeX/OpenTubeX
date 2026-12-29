@@ -101,6 +101,7 @@ import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtToggleSwitch from '../FtToggleSwitch/FtToggleSwitch.vue'
 import store from '../../store/index'
 import { usesInvidiousInstance } from '../../../apiBackends'
+import { removeTrackingParameters } from '../../../trackingParameters'
 
 const { t } = useI18n()
 const canShare = platformShare.isSupported
@@ -319,7 +320,7 @@ function linkActions({ url, shareUrl = url, copied = null, embed = null }) {
 
 const shareSections = computed(() => {
   if (props.externalUrl) {
-    return [{ id: `${sectionId}-external`, kind: 'external', label: externalHostname.value, actions: linkActions({ url: props.externalUrl }) }]
+    return [{ id: `${sectionId}-external`, kind: 'external', label: externalHostname.value, actions: linkActions({ url: removeTrackingParameters(props.externalUrl) }) }]
   }
   const hasEmbed = isVideo.value || isPlaylist.value
   const sections = [{

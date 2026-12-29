@@ -2,6 +2,7 @@
 // The links that the share menus offer.
 import store from '../../renderer/store/index'
 import { usesInvidiousInstance } from '../../apiBackends'
+import { removeTrackingParameters } from '../../trackingParameters'
 import { appendTimestamp, getInvidiousVideoUrl, getYoutubeVideoShareUrl } from '../../renderer/helpers/share'
 import { t } from '../format/text.js'
 
@@ -69,10 +70,11 @@ export const shareApi = {
    */
   'share.links': ({ type = 'video', id = '', playlistId = '', externalUrl = '' }) => {
     if (externalUrl) {
+      const url = removeTrackingParameters(externalUrl)
       return {
         title: shareTitle(type),
         canIncludeTimestamp: type === 'video',
-        sections: [{ kind: 'external', label: URL.canParse(externalUrl) ? new URL(externalUrl).hostname : '', links: [link(externalUrl, externalUrl, null)] }],
+        sections: [{ kind: 'external', label: URL.canParse(externalUrl) ? new URL(externalUrl).hostname : '', links: [link(url, url, null)] }],
       }
     }
     // Only the user has their own playlists.

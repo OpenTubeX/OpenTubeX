@@ -436,6 +436,7 @@ import {
   shouldShowProgressStartToast,
   shouldUseProgressToast,
 } from './helpers/progressPresentation'
+import { removeTrackingParameters } from '../trackingParameters'
 import { copyToClipboard, isUnloadedBackgroundTabClick, openExternalLink, openInternalPath, showToast, ToastEventBus } from './helpers/utils'
 import { titleUnloadedTabsFromSavedData } from './helpers/unloadedTabTitles'
 import { channelGroupPrompt, channelUnsubscribeConfirmation, videoLinkDownloadPrompt } from './helpers/contextMenuPrompts'
@@ -2488,6 +2489,7 @@ function handleAuxClick(event) {
  * @param {boolean} [options.background] keep the app in front of the browser, as for middle-clicks
  */
 function handleExternalLink(href, { background = false } = {}) {
+  href = removeTrackingParameters(href)
   if (externalLinkHandling.value === 'doNothing') {
     showToast({
       message: t('External link opening has been disabled in Settings → Privacy'),

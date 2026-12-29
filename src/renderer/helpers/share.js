@@ -1,5 +1,6 @@
 import { isYtDlpMediaUrl } from '../../ytDlpMediaUrl.js'
 import { DOWNLOADED_MEDIA_MIME_TYPES } from '../../constants.js'
+import { removeTrackingParameters } from '../../trackingParameters.js'
 import { peerTubeYtDlpUrl } from '../../platforms/peertube.js'
 import { findPlatformByHost } from '../../platforms/routes.js'
 
@@ -99,7 +100,7 @@ export function getTabShareLink(route) {
   }
 
   const url = getExternalMediaRouteUrl(route)
-  return url ? { url, isYouTube: false } : null
+  return url ? { url: removeTrackingParameters(url), isYouTube: false } : null
 }
 
 // The channel sections of the app's channel tabs. Other tabs link the channel itself.

@@ -12,6 +12,7 @@ import { copyToClipboard, openExternalLink, openInternalPath, showToast } from '
 import { share } from '../platform/share'
 import { supportsYtDlp } from './ytDlpCapabilities'
 import { normalizeHttpUrl } from '../../sharedUtils'
+import { removeTrackingParameters } from '../../trackingParameters'
 
 /**
  * @typedef ExternalMediaLink
@@ -228,19 +229,20 @@ export function getExternalMediaLinkMenuItems({ externalUrl, title, query, avata
 
   // Media of sites that aren't a supported platform, such as feed items, open any website
   const platform = findPlatformByHost(new URL(externalUrl).hostname.toLowerCase())
+  const outsideUrl = removeTrackingParameters(externalUrl)
   if (items.length > 0 && items.at(-1).type !== 'separator') items.push({ type: 'separator' })
   items.push(
-    { label: t('Share.Copy Link'), icon: ['fas', 'link'], run: () => copyToClipboard(externalUrl) },
+    { label: t('Share.Copy Link'), icon: ['fas', 'link'], run: () => copyToClipboard(outsideUrl) },
     {
       label: platform ? t('Platforms.Open Website', { platform: platform.name }) : t('Share.Open Link'),
       icon: (platform && PLATFORM_ICONS[platform.id]) ?? ['fas', 'up-right-from-square'],
-      run: () => openExternalLink(externalUrl)
+      run: () => openExternalLink(outsideUrl)
     }
   )
   const deviceItem = getDeviceMenuItem([{ videoId: historyId, title: displayTitle, timestamp: query.timestamp }], t)
   if (deviceItem) items.push(deviceItem)
   if (process.env.IS_CAPACITOR) {
-    items.push({ label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(externalUrl) })
+    items.push({ label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(outsideUrl) })
   }
 
   return items.map(item => item.type === 'separator' ? item : { enabled: true, ...item })

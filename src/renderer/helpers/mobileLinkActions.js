@@ -1,3 +1,4 @@
+import { removeTrackingParameters } from '../../trackingParameters.js'
 import { isShareableOpenTubeXRoute, transformOpenTubeXRouteUrl } from './share.js'
 
 /**
@@ -10,7 +11,7 @@ import { isShareableOpenTubeXRoute, transformOpenTubeXRouteUrl } from './share.j
 export function resolveMobileContextLinkCopyUrl(href, appUrl) {
   const internalPrefix = `${appUrl}#`
   if (!href.startsWith(internalPrefix)) {
-    return href
+    return removeTrackingParameters(href)
   }
 
   const route = new URL(href).hash.slice(1)

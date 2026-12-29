@@ -480,6 +480,7 @@ import {
   ERROR_TOAST_ICON
 } from '../../helpers/utils'
 import { share } from '../../platform/share'
+import { removeTrackingParameters } from '../../../trackingParameters'
 import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { isTileMarkShortcut, tileKeyboardShortcutsKey } from '../../helpers/tileNavigation'
 import { useIncognitoTab } from '../../tabs/TabContext'
@@ -1040,10 +1041,10 @@ function openElsewhere(options) {
 const copyLinkItem = computed(() => ({
   label: t('Share.Copy Link'),
   icon: ['fas', 'link'],
-  run: () => copyToClipboard(props.data.url)
+  run: () => copyToClipboard(removeTrackingParameters(props.data.url))
 }))
 const shareLinkItem = computed(() => process.env.IS_CAPACITOR
-  ? { label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(props.data.url) }
+  ? { label: t('Share.Share Link'), icon: ['fas', 'share-nodes'], run: () => share.shareLink(removeTrackingParameters(props.data.url)) }
   : null)
 // The queue opens the item's media page, like the item itself.
 const queueVideo = computed(() => ({
@@ -1207,7 +1208,7 @@ const openWebsiteItem = computed(() => ({
   label: platform.value ? t('Platforms.Open Website', { platform: platform.value.name }) : t('Share.Open Link'),
   icon: platformIcon.value ?? ['fas', 'up-right-from-square'],
   enabled: true,
-  run: () => openExternalLink(props.data.url)
+  run: () => openExternalLink(removeTrackingParameters(props.data.url))
 }))
 
 // The extra thumbnail button of the settings, like on YouTube videos, with

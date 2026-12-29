@@ -9,6 +9,7 @@ import { isPlatformEnabled } from './enabledPlatforms'
 import { copyToClipboard, openExternalLink, showToast } from './utils'
 import { getPlatform } from '../../platforms/index'
 import { getPlatformChannelKey } from '../../platforms/routes'
+import { removeTrackingParameters } from '../../trackingParameters'
 
 export { channelUnsubscribeConfirmation }
 
@@ -186,7 +187,7 @@ export async function openPlatformChannelWebsite(platformId, id, t) {
     return
   }
   if (url) {
-    openExternalLink(url)
+    openExternalLink(removeTrackingParameters(url))
   } else {
     showChannelNotFound(t)
   }
@@ -321,7 +322,7 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
         return
       }
       if (url) {
-        copyToClipboard(url)
+        copyToClipboard(removeTrackingParameters(url))
       } else {
         showChannelNotFound(t)
       }
