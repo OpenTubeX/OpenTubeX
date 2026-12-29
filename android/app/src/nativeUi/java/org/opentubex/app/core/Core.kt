@@ -209,8 +209,16 @@ object Core {
     inline fun <reified Input, reified Value> slice(name: String, input: Input): Flow<Value> =
         decode(sliceRaw(name, json.encodeToJsonElement(input)))
 
+    /** Leaves out values that cannot be read, such as one that [LastPage] saved before an update changed its shape. */
     inline fun <reified Value> decode(values: Flow<JsonElement>): Flow<Value> = kotlinx.coroutines.flow.flow {
-        values.collect { emit(json.decodeFromJsonElement<Value>(it)) }
+        values.collect {
+            val value = try {
+                json.decodeFromJsonElement<Value>(it)
+            } catch (error: IllegalArgumentException) {
+                return@collect reportUnreadable(error)
+            }
+            emit(value)
+        }
     }.catch { reportUnreadable(it) }.flowOn(Dispatchers.Default).buffer(kotlinx.coroutines.channels.Channel.CONFLATED)
 
     @PublishedApi

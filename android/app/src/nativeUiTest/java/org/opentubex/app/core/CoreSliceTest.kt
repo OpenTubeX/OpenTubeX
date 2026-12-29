@@ -9,6 +9,7 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -102,5 +103,13 @@ class CoreSliceTest {
         isFree.complete(Unit)
         assertEquals((1..40).toList(), withTimeout(5_000) { List(40) { seen.receive() } })
         busy.cancelAndJoin()
+    }
+
+    /** An update can change the shape of what the last run saved, and the page would load forever. */
+    @Test
+    fun anUnreadableValueDoesNotKeepLaterOnesAway() = runBlocking {
+        val saved = Core.json.parseToJsonElement("""{"list":"an older shape"}""")
+        val live = Core.json.parseToJsonElement("""{"list":["new"]}""")
+        assertEquals(mapOf("list" to listOf("new")), withTimeout(5_000) { Core.decode<Map<String, List<String>>>(flowOf(saved, live)).first() })
     }
 }
