@@ -102,6 +102,8 @@ Download for Arm64: 'Laai af vir Arm64'
 Outdated WebView: 'Android System WebView {version} is te oud vir OpenTubeX, dus kan dele van die app gebreek lyk of nie werk nie. Dateer Android System WebView op na weergawe {minimum} of nuwer, of kies ''n nuwer WebView-implementering in Ontwikkelaaropsies.'
 Update WebView: Werk by
 Donation Notice: 'Geniet jy OpenTubeX? Dit is gratis en het geen advertensies nie. ''n Skenking help om die ontwikkeling daarvan te befonds. Hierdie boodskap is eenmalig en kom nie terug nadat jy dit toegemaak het nie.'
+Native Alpha Notice: 'Probeer OpenTubeX Alpha, die nuwe inheemse Android-toep. Dit word apart geïnstalleer, so jy kan hierdie toep behou. Jou terugvoer help om dit te voltooi.'
+Try Native Alpha: 'Probeer die alfa'
 Global:
   Counts:
     Playlist Count: '1 afspeellys | {count} afspeellyste'

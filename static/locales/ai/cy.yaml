@@ -3898,6 +3898,8 @@ Download for Arm64: 'Llwytho i lawr ar gyfer Arm64'
 Outdated WebView: 'Mae Android System WebView {version} yn rhy hen i OpenTubeX, felly gall rhannau o''r ap edrych wedi torri neu beidio â gweithio. Diweddarwch Android System WebView i fersiwn {minimum} neu''n fwy diweddar, neu dewiswch weithrediad WebView mwy newydd yn yr Opsiynau datblygwr.'
 Update WebView: Diweddaru
 Donation Notice: 'Mwynhau OpenTubeX? Mae am ddim a heb hysbysebion. Mae cyfraniad yn helpu i ariannu ei ddatblygiad. Neges untro yw hon ac ni fydd yn dod yn ôl ar ôl i chi ei chau.'
+Native Alpha Notice: 'Rhowch gynnig ar OpenTubeX Alpha, yr ap Android brodorol newydd. Mae''n cael ei osod ar wahân, felly gallwch gadw''r ap hwn. Mae eich adborth yn helpu i''w orffen.'
+Try Native Alpha: 'Rhoi cynnig ar yr alffa'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} ar ôl tan eich terfyn amser gwylio dyddiol"
   Shorts limit almost reached: "{duration} ar ôl tan eich terfyn Byrion dyddiol"

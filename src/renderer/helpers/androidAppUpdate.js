@@ -12,6 +12,7 @@ const PUBLISHED_ABIS = new Set(['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'])
 // Stable or Nightly, full or Lite, or the alpha of the native interface, which
 // comes only with nightlies. Local development builds receive no updates.
 const ALPHA_PACKAGE = 'org.opentubex.app.alpha'
+const ALPHA_ABIS = new Set(['arm64-v8a', 'armeabi-v7a'])
 const PACKAGE_PATTERN = /^org\.opentubex\.app(?:(\.nightly)?(\.lite)?|\.alpha)$/
 const TAG_PATTERN = /^v(\d+\.\d+\.\d+(?:-beta|-nightly-\d+))$/
 const NIGHTLY_PACKAGE_PATTERN = /^org\.opentubex\.app\.nightly(?:\.lite)?$/
@@ -90,6 +91,13 @@ function getInstallation() {
     throw error
   })
   return installation
+}
+
+/** Whether this is a Nightly installation on a device that can run the alpha of the native interface. */
+export async function canTryNativeAlpha() {
+  if (!AppUpdate) return false
+  const { packageName, abis } = await getInstallation()
+  return NIGHTLY_PACKAGE_PATTERN.test(packageName) && abis.some(abi => ALPHA_ABIS.has(abi))
 }
 
 /**

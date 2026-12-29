@@ -100,6 +100,8 @@ Download for Arm64: 'Elŝuti por Arm64'
 Outdated WebView: 'Android System WebView {version} estas tro malnova por OpenTubeX, do partoj de la aplikaĵo povas aspekti difektitaj aŭ ne funkcii. Ĝisdatigu Android System WebView al versio {minimum} aŭ pli nova, aŭ elektu pli novan WebView-realigon en la Programistaj agordoj.'
 Update WebView: Ĝisdatigi
 Donation Notice: 'Ĉu OpenTubeX plaĉas al vi? Ĝi estas senpaga kaj sen reklamoj. Donaco helpas financi ĝian evoluigon. Ĉi tiu mesaĝo estas unufoja kaj ne revenos post kiam vi fermos ĝin.'
+Native Alpha Notice: 'Provu OpenTubeX Alpha, la novan denaskan Android-aplikaĵon. Ĝi instaliĝas aparte, do vi povas konservi ĉi tiun aplikaĵon. Viaj komentoj helpas fini ĝin.'
+Try Native Alpha: 'Provi la alfan version'
 Global:
   Counts:
     Playlist Count: '1 ludlisto | {count} ludlistoj'

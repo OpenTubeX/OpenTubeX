@@ -4488,6 +4488,8 @@ Download for Arm64: 'Baixa per a Arm64'
 Outdated WebView: 'L''Android System WebView {version} és massa antic per a OpenTubeX, de manera que algunes parts de l''aplicació poden semblar trencades o no funcionar. Actualitzeu l''Android System WebView a la versió {minimum} o posterior, o trieu una implementació de WebView més nova a les Opcions per a desenvolupadors.'
 Update WebView: Actualitza
 Donation Notice: 'Us agrada l''OpenTubeX? És gratuït i no té anuncis. Una donació ajuda a finançar-ne el desenvolupament. Aquest missatge només surt una vegada i no tornarà a aparèixer quan el tanqueu.'
+Native Alpha Notice: 'Proveu OpenTubeX Alpha, la nova aplicació nativa per a Android. S''instal·la per separat, així que podeu conservar aquesta aplicació. Els vostres comentaris ajuden a acabar-la.'
+Try Native Alpha: 'Prova l''alfa'
 Digital Wellbeing:
   Watch time limit almost reached: "Queden {duration} per arribar al vostre límit diari de temps de visualització"
   Shorts limit almost reached: "Queden {duration} per arribar al vostre límit diari de vídeos curts"
