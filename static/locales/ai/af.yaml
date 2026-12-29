@@ -2109,6 +2109,7 @@ Settings:
     Profiles and subscriptions: Profiele en intekeninge
     Backup exported: Rugsteun suksesvol uitgestuur
     Backup imported: Rugsteun suksesvol ingevoer
+    Backup import incomplete: "Die rugsteun is nie volledig ingevoer nie. Voer dit weer in."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: Voer YouTube Takeout-ZIP in
     Select Takeout data: Kies die data om in te voer
@@ -2880,6 +2881,15 @@ Video:
     music offtopic: Nie-musiek
     filler: Uitweidings
   Player:
+    Controls:
+      Play: "Speel"
+      Pause: "Onderbreek"
+      Replay: "Speel weer"
+      Mute: "Demp"
+      Unmute: "Ontdemp"
+      Auto: "Outomaties"
+      Recenter: "Sentreer weer"
+      Toggle stereoscopic: "Wissel stereoskopies"
     Stream Recovery:
       DASH Fallback: 'Die oudiostroom het misluk; skakel oor na DASH-formate: {error}'
       Error Copied: Fout na knipbord gekopieer

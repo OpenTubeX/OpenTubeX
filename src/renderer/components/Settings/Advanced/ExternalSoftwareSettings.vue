@@ -735,12 +735,11 @@ async function createYouTubeSession() {
       errorLabel: t('Settings.External Software Settings.YouTube session failed')
     })
     if (path) {
-      await store.dispatch('updateYtDlpPlaybackCookiesPath', path)
-      await store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
-      if (!ytDlpCookieUses.value.includes('downloads')) {
-        await store.dispatch('updateYtDlpCookieUses', YT_DLP_COOKIE_USES.filter(use =>
-          use === 'downloads' || ytDlpCookieUses.value.includes(use)))
-      }
+      const saved = await store.dispatch('updateYtDlpPlaybackCookiesPath', path) &&
+        await store.dispatch('updateYtDlpPlaybackAuthMode', 'file') &&
+        (ytDlpCookieUses.value.includes('downloads') ||
+          await store.dispatch('updateYtDlpCookieUses', YT_DLP_COOKIE_USES.filter(use => use === 'downloads' || ytDlpCookieUses.value.includes(use))))
+      if (!saved) throw new Error('The YouTube session was not saved')
     }
   } catch (error) {
     console.error('Failed to create a YouTube session', error)

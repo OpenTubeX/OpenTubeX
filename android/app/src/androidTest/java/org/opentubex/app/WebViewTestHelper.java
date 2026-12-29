@@ -3,12 +3,8 @@ package org.opentubex.app;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import android.Manifest;
-import android.os.Build;
 import android.os.SystemClock;
 import android.util.Base64;
-import android.view.InputDevice;
-import android.view.MotionEvent;
 import android.webkit.WebView;
 
 import androidx.test.core.app.ActivityScenario;
@@ -20,7 +16,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
-/** Runs JavaScript in the app's WebView and waits for its page. */
+/** Runs JavaScript in the app's WebView, which in the Compose interface is the core's hidden one. */
 final class WebViewTestHelper {
     private static final long TIMEOUT_MS = 15000;
 
@@ -28,7 +24,7 @@ final class WebViewTestHelper {
 
     static WebView webView(ActivityScenario<MainActivity> scenario) {
         AtomicReference<WebView> view = new AtomicReference<>();
-        scenario.onActivity(activity -> view.set(activity.getBridge().getWebView()));
+        scenario.onActivity(activity -> view.set(AppBridge.of(activity).getWebView()));
         return view.get();
     }
 
@@ -124,30 +120,6 @@ final class WebViewTestHelper {
             })()
             """.replace("TITLE", title).replace("SECONDS", String.valueOf(seconds)).replace("MEDIA", media));
         await(view, "document.querySelector('.ftVideoPlayer video')?.readyState >= 2");
-    }
-
-    /** One finger on the touchscreen. The short MotionEvent.obtain overloads leave the tool type unknown. */
-    static MotionEvent touchEvent(long downTime, long eventTime, int action, float x, float y) {
-        MotionEvent.PointerProperties properties = new MotionEvent.PointerProperties();
-        properties.id = 0;
-        properties.toolType = MotionEvent.TOOL_TYPE_FINGER;
-        MotionEvent.PointerCoords coordinates = new MotionEvent.PointerCoords();
-        coordinates.x = x;
-        coordinates.y = y;
-        coordinates.pressure = 1;
-        coordinates.size = 1;
-        return MotionEvent.obtain(downTime, eventTime, action,
-            1, new MotionEvent.PointerProperties[] {properties},
-            new MotionEvent.PointerCoords[] {coordinates}, 0, 0, 1, 1, 0, 0,
-            InputDevice.SOURCE_TOUCHSCREEN, 0);
-    }
-
-    /** Keeps Android 13 and later from covering the app with the permission's dialog. */
-    static void grantNotifications() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
-        var instrumentation = InstrumentationRegistry.getInstrumentation();
-        instrumentation.getUiAutomation().grantRuntimePermission(
-            instrumentation.getTargetContext().getPackageName(), Manifest.permission.POST_NOTIFICATIONS);
     }
 
     /**

@@ -61,13 +61,4 @@ final class BackgroundSyncHost extends AppCompatActivity {
             return BuildConfig.BUNDLES_YT_DLP;
         }
     }
-
-    /** Never attached to a window, so Chromium would treat the page as hidden and throttle its timers. */
-    private static final class HiddenWebView extends CapacitorWebView {
-        HiddenWebView(Context context) {
-            super(context, null);
-            AndroidProxy.protectWebView(this);
-            onWindowVisibilityChanged(VISIBLE);
-        }
-    }
 }

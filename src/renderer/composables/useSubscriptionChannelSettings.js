@@ -1,6 +1,6 @@
 import { computed, shallowRef, toValue } from 'vue'
-import { useI18n } from 'vue-i18n'
 
+import i18n from '../i18n/index'
 import store from '../store/index'
 import { supportsUploadNotifications as uploadNotificationsSupported } from '../helpers/uploadNotifications'
 import { showToast } from '../helpers/utils'
@@ -49,7 +49,7 @@ function settingsKey(profileId, channelId) {
  *   the channels that the `selected` and `updateSelected…` members change
  */
 export function useSubscriptionChannelSettings(selected) {
-  const { t } = useI18n()
+  const { t } = i18n.global
 
   const uploadNotificationsAvailable = computed(() => uploadNotificationsSupported && store.getters.getNotificationMode !== 'off')
   const restrictedPlaybackConfigured = computed(() => (

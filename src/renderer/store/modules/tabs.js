@@ -123,7 +123,9 @@ const getters = {
   getTabVideoZoom: (state) => (tabId) => state.videoZoomByTabId[tabId] ?? DEFAULT_VIDEO_ZOOM,
   getTabVolumeBoost: (state) => (tabId) => state.volumeBoostByTabId[tabId] ?? DEFAULT_VOLUME_BOOST,
   getTabMonoAudio: (state) => (tabId) => state.monoAudioByTabId[tabId] ?? false,
-  getTabSkipSilence: (state) => (tabId) => state.skipSilenceByTabId[tabId] ?? false,
+  // Desktop's tabs come with it. The others follow the default until the user changes it for a tab.
+  getTabSkipSilence: (state, getters) => (tabId) => state.skipSilenceByTabId[tabId] ??
+    (getters.getShowSkipSilenceButton && getters.getEnableSkipSilenceByDefault),
   getTabHistoryState: (state) => (tabId) => {
     const tab = state.tabs.find(candidate => candidate.id === tabId)
     if (!tab) {
@@ -193,7 +195,7 @@ const mutations = {
       state.pendingTabOrderRequestId = null
     }
     for (const tab of incomingTabs) {
-      state.skipSilenceByTabId[tab.id] = tab.skipSilence === true
+      if (tab.skipSilence !== undefined) state.skipSilenceByTabId[tab.id] = tab.skipSilence === true
     }
     // Keep the array when nothing was removed, so the tab bar does not re-render.
     state.selectedTabIds = reuseEqualSnapshot(state.selectedTabIds, state.selectedTabIds.filter(tabId => incomingIds.has(tabId)))

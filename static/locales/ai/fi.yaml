@@ -1868,6 +1868,7 @@ Settings:
     Profiles and subscriptions: "Profiilit ja tilaukset"
     Backup exported: "Varmuuskopion vienti onnistui"
     Backup imported: "Varmuuskopion tuonti onnistui"
+    Backup import incomplete: "Varmuuskopiota ei tuotu kokonaan. Tuo se uudelleen."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Tuo YouTube Takeout ZIP"
     Select Takeout data: "Valitse tuotavat tiedot"
@@ -2560,6 +2561,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Livechatin tallenne on käytössä.  Chat-viestit näkyvät tässä videon toiston aikana.
   Premiere started: Ensi-ilta on käynnissä. Alkoi {timeAgo}
   Player:
+    Controls:
+      Play: "Toista"
+      Pause: "Keskeytä"
+      Replay: "Toista uudelleen"
+      Mute: "Mykistä"
+      Unmute: "Poista mykistys"
+      Auto: "Automaattinen"
+      Recenter: "Keskitä uudelleen"
+      Toggle stereoscopic: "Stereoskooppi päälle/pois"
     Playing in Picture-in-Picture: Toistetaan kuva kuvassa -tilassa
     Stream Recovery:
       DASH Fallback: "Äänistriimi epäonnistui, vaihdetaan DASH-formaatteihin: {error}"

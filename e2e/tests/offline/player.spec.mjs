@@ -673,6 +673,9 @@ test('mobile speed holds pass through hidden center buttons and restore playback
   await mockPlayableWatchPage(app, page)
   await keepAppClasses(page, 'capacitorTabs', 'capacitorTabletLayout')
   const video = await openMockedVideo(page)
+  const view = await watchViewHandle(page)
+  // The media can start before the player has loaded, which ignores holds until then.
+  await expect.poll(() => view.evaluate(view => view.$refs.player.hasLoaded)).toBe(true)
   const player = page.locator(`${activeTab} .ftVideoPlayer`)
   const controls = player.locator('.shaka-controls-container')
   const playButton = player.locator('.shaka-big-buttons-container .shaka-play-button')

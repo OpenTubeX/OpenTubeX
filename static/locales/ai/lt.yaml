@@ -2103,6 +2103,7 @@ Settings:
     Profiles and subscriptions: "Profiliai ir prenumeratos"
     Backup exported: "Atsarginė kopija sėkmingai eksportuota"
     Backup imported: "Atsarginė kopija sėkmingai importuota"
+    Backup import incomplete: "Atsarginė kopija importuota ne visa. Importuokite ją dar kartą."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importuoti YouTube Takeout ZIP"
     Select Takeout data: "Pasirinkite importuojamus duomenis"
@@ -2905,6 +2906,15 @@ Video:
     music offtopic: Ne muzika
     filler: Nukrypimai
   Player:
+    Controls:
+      Play: "Žaisti"
+      Pause: "Pristabdyti"
+      Replay: "Pakartoti"
+      Mute: "Nutildyti"
+      Unmute: "Įjungti garsą"
+      Auto: "Automatiškai"
+      Recenter: "Iš naujo centruoti"
+      Toggle stereoscopic: "Perjungti stereoskopinį vaizdą"
     Playing in Picture-in-Picture: Leidžiama vaizdo vaizde režimu
     Stream Recovery:
       DASH Fallback: "Garso srautas nepavyko, perjungiama į DASH formatus: {error}"

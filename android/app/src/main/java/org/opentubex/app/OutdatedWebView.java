@@ -45,7 +45,16 @@ final class OutdatedWebView {
     }
 
     static void warnIfNeeded(Activity activity, WebView webView) {
-        int version = currentVersion(webView);
+        warnIfNeeded(activity, currentVersion(webView));
+    }
+
+    /** The version of the installed WebView, for interfaces that show before one is created. */
+    static int installedVersion() {
+        PackageInfo webView = WebView.getCurrentWebViewPackage();
+        return webView == null || webView.versionName == null ? 0 : chromeVersion("Chrome/" + webView.versionName);
+    }
+
+    static void warnIfNeeded(Activity activity, int version) {
         if (!isOutdated(version)) return;
         int started = activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getInt(STARTED_VERSION, 0);
         if (started == version) return;

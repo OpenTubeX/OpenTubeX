@@ -1229,7 +1229,7 @@ function playQueuedVideo(video, event) {
   }
 
   store.commit('removeVideoFromWatchQueue', video.queueItemId)
-  store.commit('setPlayedQueueVideoId', video.videoId)
+  store.commit('setPlayedQueueVideo', video)
 }
 
 function continueWatchingRoute(video) {

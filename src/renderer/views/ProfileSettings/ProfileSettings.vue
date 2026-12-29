@@ -109,7 +109,6 @@
           :is-main-profile="isMainProfile"
           @new-profile-created="closeProfileCreation"
           @cancel-creation="closeProfileCreation"
-          @profile-deleted="handleProfileDeleted"
         />
       </div>
       <div
@@ -210,6 +209,7 @@ watch(profileList, () => {
   // the profile is created.
   if (isNewProfileOpen.value) return
   openSettingsProfile.value = getProfileById(openSettingsProfileId.value)
+  if (!openSettingsProfile.value) openSettingsProfileId.value = ''
 }, { deep: 1 })
 
 const isMainProfile = computed(() => {
@@ -271,11 +271,6 @@ function getProfileById(profileId) {
 
 function closeProfileCreation() {
   isNewProfileOpen.value = false
-  openSettingsProfile.value = null
-  openSettingsProfileId.value = ''
-}
-
-function handleProfileDeleted() {
   openSettingsProfile.value = null
   openSettingsProfileId.value = ''
 }

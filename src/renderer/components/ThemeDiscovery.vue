@@ -356,11 +356,14 @@ function installLabel(entry) {
 async function install(entry) {
   if (installing.value !== null) return
   installing.value = entry.theme.id
+  const settingsProfile = store.getters.getProfileSettingsTarget
   try {
     if (!installed(entry) || hasUpdate(entry)) {
       await store.dispatch('updateCustomThemes', () => saveCustomTheme(entry.theme))
     }
-    if (!await store.dispatch('updateBaseTheme', customThemeValue(entry.theme.id))) throw new Error('The base theme was not saved')
+    // Another profile can be active by now, which keeps its theme.
+    if (settingsProfile === store.getters.getProfileSettingsTarget &&
+      !await store.dispatch('updateBaseTheme', customThemeValue(entry.theme.id))) throw new Error('The base theme was not saved')
     showToast({ message: t('Settings.Theme Settings.Custom Theme.Theme Saved'), icon: ['fas', 'check'] })
   } catch (error) {
     console.error('Failed to install the theme', error)

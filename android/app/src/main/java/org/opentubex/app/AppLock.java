@@ -24,19 +24,20 @@ import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.ColorUtils;
 import androidx.lifecycle.Lifecycle;
 
-import com.getcapacitor.BridgeActivity;
+import java.util.function.Supplier;
 
 /**
  * Covers the app with a native screen until the device's screen lock (biometrics,
  * PIN, pattern or password) confirms the user. The renderer keeps running behind it.
  */
-final class AppLock {
+class AppLock {
     private static final String PREFERENCES = "app-lock";
     private static final String ENABLED = "enabled";
     private static final String TIMEOUT = "timeoutSeconds";
@@ -48,7 +49,9 @@ final class AppLock {
     /** SystemClock.elapsedRealtime when the unlocked app was last hidden, or -1. */
     private static long hiddenAt = -1;
 
-    private final BridgeActivity activity;
+    private final AppCompatActivity activity;
+    /** The view that the lock covers, or null while there is none. */
+    private final Supplier<View> page;
     private final BiometricPrompt prompt;
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
         @Override
@@ -60,8 +63,9 @@ final class AppLock {
     private boolean locked;
     private boolean authenticating;
 
-    AppLock(BridgeActivity activity) {
+    AppLock(AppCompatActivity activity, Supplier<View> page) {
         this.activity = activity;
+        this.page = page;
         // BiometricPrompt must exist before the activity starts so a prompt that
         // outlives a recreation reports back to it.
         prompt = new BiometricPrompt(activity, ContextCompat.getMainExecutor(activity),
@@ -223,17 +227,16 @@ final class AppLock {
     private void updateOverlay() {
         // Picture-in-picture shows only the video; the lock returns with the full app.
         boolean cover = locked && !activity.isInPictureInPictureMode();
-        View webView = activity.getBridge() == null ? null : activity.getBridge().getWebView();
+        View webView = page.get();
         if (cover) {
             if (overlay == null) overlay = createOverlay();
-            overlay.setVisibility(View.VISIBLE);
-            overlay.bringToFront();
+            showOverlay(overlay);
             if (webView != null) {
                 webView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
                 activity.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(webView.getWindowToken(), 0);
             }
         } else if (overlay != null) {
-            overlay.setVisibility(View.GONE);
+            hideOverlay(overlay);
             if (webView != null) webView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         }
     }
@@ -241,6 +244,7 @@ final class AppLock {
     /** Rebuilds the lock screen, such as after the app's language changed. */
     void onLocaleChanged() {
         if (overlay == null) return;
+        hideOverlay(overlay);
         ((ViewGroup) overlay.getParent()).removeView(overlay);
         overlay = null;
         if (locked) updateOverlay();
@@ -306,9 +310,23 @@ final class AppLock {
         root.setElevation(dp(100));
         root.addView(content, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        attachOverlay(root);
+        return root;
+    }
+
+    /** Puts the lock screen above the page. */
+    void attachOverlay(View root) {
         ((ViewGroup) activity.findViewById(android.R.id.content)).addView(root, new ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        return root;
+    }
+
+    void showOverlay(View root) {
+        root.setVisibility(View.VISIBLE);
+        root.bringToFront();
+    }
+
+    void hideOverlay(View root) {
+        root.setVisibility(View.GONE);
     }
 
     private int dp(int value) {

@@ -1,0 +1,641 @@
+{
+  "id": "sync",
+  "titleKey": "Settings.Categories.Accounts and Sync",
+  "descriptionKey": "Settings.Categories.Accounts and Sync Description",
+  "icon": [
+    "fas",
+    "arrows-rotate"
+  ],
+  "hue": 170,
+  "group": 3,
+  "tabs": [
+    {
+      "id": "sync",
+      "labelKey": "Settings.Sync Settings.Sync Settings",
+      "icon": ["fas", "arrows-rotate"],
+      "sections": [
+        {
+          "id": "sync",
+          "titleKey": "Settings.Sync Settings.Sync Settings",
+          "icon": ["fas", "arrows-rotate"],
+          "hideTitle": true,
+          "introKeys": ["Settings.Sync Settings.Description"],
+          "rows": [
+            {
+              "id": "syncServerEnabled",
+              "control": "switch",
+              "settingId": "syncServerEnabled",
+              "labelKey": "Settings.Sync Settings.Enable Sync",
+              "icon": ["fas", "arrows-rotate"]
+            },
+            {
+              "id": "syncAuthMode",
+              "control": "sync-auth-tabs",
+              "labelKey": "Settings.Sync Settings.Log In",
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken === ''",
+              "options": [
+                {
+                  "value": "login",
+                  "labelKey": "Settings.Sync Settings.Log In",
+                  "icon": ["fas", "right-to-bracket"]
+                },
+                {
+                  "value": "register",
+                  "labelKey": "Settings.Sync Settings.Register",
+                  "icon": ["fas", "user-plus"]
+                }
+              ]
+            },
+            {
+              "id": "syncServerUrl",
+              "control": "text",
+              "settingId": "syncServerUrl",
+              "unmarked": true,
+              "labelKey": "Settings.Sync Settings.Server URL",
+              "icon": ["fas", "link"],
+              "visibleWhen": "getters.getSyncServerEnabled",
+              "enabledWhen": "getters.getSyncServerToken === ''",
+              "placeholder": "https://sync.example.com",
+              "suggestions": ["https://sync.opentubex.org", "https://sync.libretube.dev"]
+            },
+            {
+              "id": "syncUsername",
+              "control": "text",
+              "labelKey": "Settings.Sync Settings.Username",
+              "icon": ["fas", "circle-user"],
+              "visibleWhen": "getters.getSyncServerEnabled",
+              "placeholderKey": "Form Inputs.Example"
+            },
+            {
+              "id": "syncPassword",
+              "control": "password",
+              "labelKey": "Settings.Password Dialog.Password",
+              "icon": ["fas", "lock"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken === ''",
+              "placeholderKey": "Form Inputs.Enter Password Hint"
+            },
+            {
+              "id": "syncPrivacyPassphrase",
+              "control": "password",
+              "labelKey": "Settings.Sync Settings.Privacy Passphrase",
+              "icon": ["fas", "key"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken === ''",
+              "placeholderKey": "Form Inputs.Encryption Passphrase Hint",
+              "searchKeys": [
+                "Settings.Sync Settings.Privacy Passphrase Login Hint",
+                "Settings.Sync Settings.Saved Privacy Key Login Hint",
+                "Settings.Sync Settings.Register Recovery Phrase Hint",
+                "Settings.Sync Settings.Checking Server",
+                "Settings.Sync Settings.Enhanced Privacy Unsupported",
+                "Settings.Sync Settings.Server Unavailable",
+                "Settings.Sync Settings.Privacy Policy"
+              ]
+            },
+            {
+              "id": "syncStatus",
+              "control": "sync-status",
+              "labelKey": "Settings.Sync Settings.Connected as",
+              "visibleWhen": "getters.getSyncServerEnabled",
+              "searchKeys": [
+                "Settings.Sync Settings.Connected with Single Sign-On",
+                "Settings.Sync Settings.Enhanced Privacy Enabled",
+                "Settings.Sync Settings.Automatic Sync Paused",
+                "Settings.Sync Settings.Review Deletions",
+                "Settings.Sync Settings.Sync progress percentage",
+                "Settings.Sync Settings.Last synced",
+                "Settings.Sync Settings.History not supported",
+                "Settings.Sync Settings.Settings not supported"
+              ]
+            },
+            {
+              "id": "syncServerAutoSync",
+              "control": "switch",
+              "settingId": "syncServerAutoSync",
+              "labelKey": "Settings.Sync Settings.Sync Automatically",
+              "icon": ["fas", "clock"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== ''"
+            },
+            {
+              "id": "moveSyncToAppHeader",
+              "control": "switch",
+              "settingId": "moveSyncToAppHeader",
+              "labelKey": "Settings.Sync Settings.Move Sync Now to App Header",
+              "icon": ["fas", "arrows-rotate"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== '' && !getters.getSyncServerAutoSync"
+            },
+            {
+              "id": "syncServerSyncSubscriptions",
+              "control": "switch",
+              "settingId": "syncServerSyncSubscriptions",
+              "labelKey": "Subscriptions.Subscriptions",
+              "icon": ["fas", "subscriptions"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== ''",
+              "enabledWhen": "getters.getSyncServerStatus !== 'syncing'",
+              "syncReason": "subscriptions"
+            },
+            {
+              "id": "syncServerSyncPlaylists",
+              "control": "switch",
+              "settingId": "syncServerSyncPlaylists",
+              "labelKey": "Playlists",
+              "icon": ["far", "bookmark"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== ''",
+              "enabledWhen": "getters.getSyncServerStatus !== 'syncing'",
+              "syncReason": "playlists"
+            },
+            {
+              "id": "syncServerSyncHistory",
+              "control": "switch",
+              "settingId": "syncServerSyncHistory",
+              "labelKey": "History.History",
+              "icon": ["fas", "clock-rotate-left"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== ''",
+              "enabledWhen": "getters.getSyncServerStatus !== 'syncing' && !(getters.getSyncServerHistorySupported === false)",
+              "syncReason": "history"
+            },
+            {
+              "id": "syncServerSyncWatchStats",
+              "control": "switch",
+              "settingId": "syncServerSyncWatchStats",
+              "labelKey": "Settings.Sync Settings.Watch stats",
+              "icon": ["fas", "chart-line"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== ''",
+              "enabledWhen": "getters.getSyncServerStatus !== 'syncing' && !(getters.getSyncServerWatchStatsSupported !== true)",
+              "syncReason": "watchStats"
+            },
+            {
+              "id": "syncServerSyncSearchHistory",
+              "control": "switch",
+              "settingId": "syncServerSyncSearchHistory",
+              "labelKey": "Settings.Storage Settings.Search History",
+              "icon": ["fas", "magnifying-glass"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== ''",
+              "enabledWhen": "getters.getSyncServerStatus !== 'syncing' && !(getters.getSyncServerSearchHistorySupported !== true || !getters.getRememberSearchHistory)",
+              "syncReason": "searchHistory"
+            },
+            {
+              "id": "syncServerSyncCommentPins",
+              "control": "switch",
+              "settingId": "syncServerSyncCommentPins",
+              "labelKey": "Settings.Storage Settings.Comment Pins",
+              "icon": ["fas", "thumbtack"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== ''",
+              "enabledWhen": "getters.getSyncServerStatus !== 'syncing' && !(getters.getSyncServerCommentPinsSupported !== true)",
+              "syncReason": "commentPins"
+            },
+            {
+              "id": "syncServerSyncLiveReminders",
+              "control": "switch",
+              "settingId": "syncServerSyncLiveReminders",
+              "labelKey": "Home Page.Upcoming reminders",
+              "icon": ["fas", "calendar-days"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== '' && getters.getSyncServerPrivacyMode === 'enhanced'",
+              "enabledWhen": "getters.getSyncServerStatus !== 'syncing' && !(!getters.getSyncServerLiveRemindersSupported)",
+              "syncReason": "liveReminders"
+            },
+            {
+              "id": "syncServerSyncNotifications",
+              "control": "switch",
+              "settingId": "syncServerSyncNotifications",
+              "labelKey": "Notification Center.Notifications",
+              "icon": ["fas", "bell-outline"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== '' && getters.getSyncServerPrivacyMode === 'enhanced'",
+              "enabledWhen": "getters.getSyncServerStatus !== 'syncing' && !(!getters.getSyncServerNotificationDismissalsSupported)",
+              "syncReason": "notificationDismissals"
+            },
+            {
+              "id": "syncServerSyncProfiles",
+              "control": "switch",
+              "settingId": "syncServerSyncProfiles",
+              "labelKey": "Settings.Sync Settings.Profiles",
+              "icon": ["fas", "circle-user"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== ''",
+              "enabledWhen": "getters.getSyncServerStatus !== 'syncing'",
+              "syncReason": "profiles"
+            },
+            {
+              "id": "syncServerSyncSessions",
+              "control": "switch",
+              "settingId": "syncServerSyncSessions",
+              "labelKey": "Settings.Sync Settings.Open Tabs",
+              "icon": ["fas", "horizontal-tabs"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== '' && getters.getSyncServerPrivacyMode === 'enhanced'",
+              "enabledWhen": "getters.getSyncServerStatus !== 'syncing'",
+              "syncReason": "sessions",
+              "details": [
+                {
+                  "id": "syncServerSharedTabs",
+                  "control": "switch",
+                  "settingId": "syncServerSharedTabs",
+                  "labelKey": "Settings.Sync Settings.Use Shared Tabs",
+                  "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== '' && getters.getSyncServerPrivacyMode === 'enhanced' && getters.getSyncServerSyncSessions",
+                  "enabledWhen": "getters.getSyncServerStatus !== 'syncing'",
+                  "searchKeys": ["Settings.Sync Settings.Shared Tabs Warning"]
+                }
+              ]
+            },
+            {
+              "id": "syncServerSyncSettings",
+              "control": "switch",
+              "settingId": "syncServerSyncSettings",
+              "labelKey": "Settings.Settings",
+              "icon": ["fas", "gear"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== ''",
+              "enabledWhen": "getters.getSyncServerStatus !== 'syncing' && !(getters.getSyncServerPrivacyMode !== 'enhanced')",
+              "syncReason": "settings"
+            },
+            {
+              "id": "syncConnectedActions",
+              "control": "sync-actions",
+              "labelKey": "Settings.Sync Settings.Sync Now",
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== ''",
+              "searchKeys": ["Settings.Sync Settings.Pairing Unavailable"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Sync Settings.Pair Another Device",
+                  "icon": ["fas", "link"]
+                },
+                {
+                  "labelKey": "Settings.Sync Settings.Sync Now",
+                  "icon": ["fas", "arrows-rotate"]
+                },
+                {
+                  "labelKey": "Settings.Sync Settings.Disconnect",
+                  "icon": ["fas", "right-from-bracket"]
+                },
+                {
+                  "labelKey": "Settings.Sync Settings.Change Password",
+                  "icon": ["fas", "key"]
+                },
+                {
+                  "labelKey": "Settings.Sync Settings.Delete Account",
+                  "icon": ["fas", "trash"],
+                  "variant": "tonal",
+                  "theme": "destructive"
+                }
+              ]
+            },
+            {
+              "id": "syncAuthActions",
+              "control": "sync-actions",
+              "labelKey": "Settings.Sync Settings.Log In",
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken === ''",
+              "searchKeys": [
+                "Settings.Sync Settings.Log In with Provider",
+                "Settings.Sync Settings.Register with Provider",
+                "Settings.Sync Settings.Register with Single Sign-On",
+                "Settings.Sync Settings.Continue in Browser",
+                "Settings.Sync Settings.Pairing Unavailable"
+              ],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Sync Settings.Pair With Existing Device",
+                  "icon": ["fas", "key"]
+                },
+                {
+                  "labelKey": "Settings.Sync Settings.Log In",
+                  "icon": ["fas", "right-to-bracket"],
+                  "variant": "filled"
+                },
+                {
+                  "labelKey": "Settings.Sync Settings.Register",
+                  "icon": ["fas", "user-plus"],
+                  "variant": "filled"
+                },
+                {
+                  "labelKey": "Settings.Sync Settings.Log In with Single Sign-On",
+                  "icon": ["fas", "arrow-up-right-from-square"]
+                },
+                {
+                  "labelKey": "Cancel",
+                  "icon": ["fas", "xmark"]
+                }
+              ]
+            },
+            {
+              "id": "syncActivity",
+              "control": "sync-activity",
+              "labelKey": "Settings.Sync Settings.Activity",
+              "icon": ["fas", "clock-rotate-left"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== '' && getters.getSyncServerLiveSupported",
+              "searchKeys": [
+                "Settings.Sync Settings.Clear Activity",
+                "Settings.Sync Settings.Clear Activity Hint",
+                "Settings.Sync Settings.No Activity",
+                "Settings.Sync Settings.Show More",
+                "Settings.Sync Settings.Item Added",
+                "Settings.Sync Settings.Item Removed",
+                "Settings.Sync Settings.Item Renamed",
+                "Settings.Sync Settings.Item Updated",
+                "Settings.Sync Settings.Setting Changed"
+              ]
+            },
+            {
+              "id": "syncDevices",
+              "control": "sync-devices",
+              "labelKey": "Settings.Sync Settings.Devices",
+              "descriptionKey": "Settings.Sync Settings.Devices Hint",
+              "icon": ["fas", "devices"],
+              "visibleWhen": "getters.getSyncServerEnabled && getters.getSyncServerToken !== '' && getters.getSyncServerPrivacyMode === 'enhanced'",
+              "searchKeys": [
+                "Settings.Sync Settings.Refresh Devices",
+                "Settings.Sync Settings.Current Device",
+                "Settings.Sync Settings.Operating System",
+                "Settings.Sync Settings.Session Created",
+                "Settings.Sync Settings.Last Active",
+                "Settings.Sync Settings.Session Expires",
+                "Settings.Sync Settings.Rename Device",
+                "Settings.Sync Settings.Revoke Session",
+                "Settings.Sync Settings.Revoke Session Confirmation",
+                "Settings.Sync Settings.Revoke Current Session Warning",
+                "Settings.Sync Settings.Revoke Session Warning",
+                "Settings.Sync Settings.Revoke Session Tabs Warning",
+                "Settings.Sync Settings.Confirm Revoke Session",
+                "Settings.Sync Settings.Device Name",
+                "Settings.Sync Settings.Save Device Name"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "youtube-account",
+      "labelKey": "Settings.YouTube Account Settings.YouTube Account Settings",
+      "icon": ["fab", "youtube"],
+      "sections": [
+        {
+          "id": "youtube-account",
+          "titleKey": "Settings.YouTube Account Settings.YouTube Account Settings",
+          "icon": ["fas", "circle-user"],
+          "hideTitle": true,
+          "noticeKeys": ["Settings.YouTube Account Settings.Unofficial App Warning"],
+          "rows": [
+            {
+              "id": "youTubeChannel",
+              "control": "account-profiles",
+              "labelKey": "Settings.YouTube Account Settings.YouTube Channel",
+              "visibleWhen": "getters.getYouTubeAccount !== null"
+            },
+            {
+              "id": "youTubeAccountPlayback",
+              "control": "switch",
+              "settingId": "youTubeAccountPlayback",
+              "labelKey": "Settings.YouTube Account Settings.Play With Account",
+              "descriptionKey": "Tooltips.YouTube Account Settings.Play With Account",
+              "icon": ["fas", "user-lock"],
+              "visibleWhen": "getters.getYouTubeAccount !== null"
+            },
+            {
+              "id": "youTubeAccountSyncSubscriptions",
+              "control": "switch",
+              "settingId": "youTubeAccountSyncSubscriptions",
+              "labelKey": "Settings.YouTube Account Settings.Sync Subscriptions",
+              "descriptionKey": "Tooltips.YouTube Account Settings.Sync Subscriptions",
+              "icon": ["fas", "subscriptions"],
+              "visibleWhen": "getters.getYouTubeAccount !== null"
+            },
+            {
+              "id": "youTubeAccountSyncPlaylists",
+              "control": "switch",
+              "settingId": "youTubeAccountSyncPlaylists",
+              "labelKey": "Settings.YouTube Account Settings.Sync Playlists",
+              "tooltipKey": "Tooltips.YouTube Account Settings.Sync Playlists",
+              "icon": ["fas", "playlist-merge"],
+              "visibleWhen": "getters.getYouTubeAccount !== null"
+            },
+            {
+              "id": "youTubeWatchHistoryActive",
+              "control": "switch",
+              "labelKey": "Settings.YouTube Account Settings.YouTube Watch History",
+              "descriptionKey": "Tooltips.YouTube Account Settings.YouTube Watch History",
+              "icon": ["fas", "clock-rotate-left"],
+              "visibleWhen": "getters.getYouTubeAccount !== null"
+            },
+            {
+              "id": "youTubeAccountWatchHistory",
+              "control": "switch",
+              "settingId": "youTubeAccountWatchHistory",
+              "labelKey": "Settings.YouTube Account Settings.Add to YouTube Watch History",
+              "descriptionKey": "Tooltips.YouTube Account Settings.Add to YouTube Watch History",
+              "icon": ["fas", "circle-play"],
+              "visibleWhen": "getters.getYouTubeAccount !== null"
+            },
+            {
+              "id": "youTubeAccountLoadRatings",
+              "control": "switch",
+              "settingId": "youTubeAccountLoadRatings",
+              "labelKey": "Settings.YouTube Account Settings.Show Ratings From YouTube",
+              "descriptionKey": "Settings.YouTube Account Settings.Ratings Notice",
+              "tooltipKey": "Tooltips.YouTube Account Settings.Show Ratings From YouTube",
+              "icon": ["fas", "thumbs-up"],
+              "visibleWhen": "getters.getYouTubeAccount !== null"
+            },
+            {
+              "id": "youTubeAccountReplyNotifications",
+              "control": "switch",
+              "settingId": "youTubeAccountReplyNotifications",
+              "labelKey": "Settings.YouTube Account Settings.Watch Posted Comments",
+              "descriptionKey": "Tooltips.YouTube Account Settings.Watch Posted Comments",
+              "icon": ["fas", "comment-unread"],
+              "visibleWhen": "getters.getYouTubeAccount !== null",
+              "enabledWhen": "getters.getCommentReplyNotifications && getters.getNotificationMode !== 'off'"
+            },
+            {
+              "id": "youTubeActions",
+              "control": "button-group",
+              "labelKey": "Settings.YouTube Account Settings.Sync Now",
+              "visibleWhen": "getters.getYouTubeAccount !== null",
+              "searchKeys": [
+                "Settings.YouTube Account Settings.Import Watch History Confirmation",
+                "Settings.YouTube Account Settings.Watch History Imported",
+                "Settings.YouTube Account Settings.Import Watch History Failed",
+                "Settings.YouTube Account Settings.Keep Playlists Confirmation",
+                "Settings.YouTube Account Settings.Keep Playlists Details",
+                "Settings.YouTube Account Settings.Keep Playlists",
+                "Settings.YouTube Account Settings.Remove Playlists",
+                "Settings.YouTube Account Settings.Keep Playlists Failed",
+                "Settings.YouTube Account Settings.Signed Out",
+                "Settings.YouTube Account Settings.Revoke Failed",
+                "Settings.YouTube Account Settings.Sign Out Failed",
+                "Settings.YouTube Account Settings.Synced",
+                "Settings.YouTube Account Settings.Watch History Change Failed"
+              ],
+              "buttons": [
+                {
+                  "labelKey": "Settings.YouTube Account Settings.Sync Now",
+                  "icon": ["fas", "arrows-rotate"]
+                },
+                {
+                  "labelKey": "Settings.YouTube Account Settings.Import Watch History",
+                  "icon": ["fas", "clock-rotate-left"]
+                },
+                {
+                  "labelKey": "Settings.YouTube Account Settings.Sign Out",
+                  "icon": ["fas", "right-from-bracket"]
+                }
+              ]
+            },
+            {
+              "id": "youTubeSignIn",
+              "control": "button",
+              "labelKey": "Settings.YouTube Account Settings.Sign In",
+              "icon": ["fas", "right-to-bracket"],
+              "visibleWhen": "getters.getYouTubeAccount === null",
+              "searchKeys": [
+                "Settings.YouTube Account Settings.Sign In Explanation",
+                "Settings.YouTube Account Settings.Sign In Anyway",
+                "Settings.YouTube Account Settings.Getting Sign-In Code",
+                "Settings.YouTube Account Settings.Sign In Instructions",
+                "Settings.YouTube Account Settings.Open Sign-In Page",
+                "Settings.YouTube Account Settings.Other Device Instructions",
+                "Settings.YouTube Account Settings.Copy Code",
+                "Settings.YouTube Account Settings.Code Copied",
+                "Settings.YouTube Account Settings.Waiting for Approval",
+                "Settings.YouTube Account Settings.Sign-In Denied",
+                "Settings.YouTube Account Settings.Sign-In Code Expired",
+                "Settings.YouTube Account Settings.Sign-In Failed",
+                "Settings.YouTube Account Settings.Signed In As"
+              ],
+              "placement": "centered"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "twitch-account",
+      "labelKey": "Settings.Twitch Account Settings.Twitch Account Settings",
+      "icon": ["fab", "twitch"],
+      "visibleWhen": "flags.supportsYtDlp && flags.platforms.includes('twitch')",
+      "sections": [
+        {
+          "id": "twitch-account",
+          "titleKey": "Settings.Twitch Account Settings.Twitch Account Settings",
+          "icon": ["fab", "twitch"],
+          "hideTitle": true,
+          "noticeKeys": ["Settings.Twitch Account Settings.Unofficial App Warning"],
+          "rows": [
+            {
+              "id": "twitchAccount",
+              "control": "account-profiles",
+              "labelKey": "Settings.Twitch Account Settings.Signed In As",
+              "visibleWhen": "getters.getTwitchAccount !== null"
+            },
+            {
+              "id": "twitchAccountSyncFollows",
+              "control": "switch",
+              "settingId": "twitchAccountSyncFollows",
+              "labelKey": "Settings.Twitch Account Settings.Sync Follows",
+              "descriptionKey": "Tooltips.Twitch Account Settings.Sync Follows",
+              "icon": ["fas", "subscriptions"],
+              "visibleWhen": "getters.getTwitchAccount !== null"
+            },
+            {
+              "id": "twitchAccountEarnChannelPoints",
+              "control": "switch",
+              "settingId": "twitchAccountEarnChannelPoints",
+              "labelKey": "Settings.Twitch Account Settings.Earn Channel Points",
+              "descriptionKey": "Tooltips.Twitch Account Settings.Earn Channel Points",
+              "icon": ["fas", "coins"],
+              "visibleWhen": "getters.getTwitchAccount !== null"
+            },
+            {
+              "id": "twitchActions",
+              "control": "button-group",
+              "labelKey": "Settings.YouTube Account Settings.Sync Now",
+              "visibleWhen": "getters.getTwitchAccount !== null",
+              "searchKeys": ["Settings.Twitch Account Settings.Synced"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.YouTube Account Settings.Sync Now",
+                  "icon": ["fas", "arrows-rotate"]
+                },
+                {
+                  "labelKey": "Settings.Twitch Account Settings.Sign Out",
+                  "icon": ["fas", "right-from-bracket"]
+                }
+              ]
+            },
+            {
+              "id": "twitchSignIn",
+              "control": "button",
+              "labelKey": "Settings.Twitch Account Settings.Sign In",
+              "icon": ["fas", "right-to-bracket"],
+              "visibleWhen": "getters.getTwitchAccount === null",
+              "searchKeys": ["Settings.Twitch Account Settings.Sign In Explanation", "Settings.Twitch Account Settings.Sign In Instructions"],
+              "placement": "centered"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "odysee-account",
+      "labelKey": "Settings.Odysee Account Settings.Odysee Account Settings",
+      "icon": ["fab", "odysee"],
+      "visibleWhen": "flags.supportsYtDlp && flags.platforms.includes('odysee')",
+      "sections": [
+        {
+          "id": "odysee-account",
+          "titleKey": "Settings.Odysee Account Settings.Odysee Account Settings",
+          "icon": ["fab", "odysee"],
+          "hideTitle": true,
+          "rows": [
+            {
+              "id": "odyseeAccount",
+              "control": "account-profiles",
+              "labelKey": "Settings.Odysee Account Settings.Signed In As",
+              "visibleWhen": "getters.getOdyseeAccount !== null"
+            },
+            {
+              "id": "odyseeAccountSyncFollows",
+              "control": "switch",
+              "settingId": "odyseeAccountSyncFollows",
+              "labelKey": "Settings.Odysee Account Settings.Sync Follows",
+              "descriptionKey": "Settings.Odysee Account Settings.Sync Description",
+              "icon": ["fas", "subscriptions"],
+              "visibleWhen": "getters.getOdyseeAccount !== null"
+            },
+            {
+              "id": "odyseeActions",
+              "control": "button-group",
+              "labelKey": "Settings.YouTube Account Settings.Sync Now",
+              "visibleWhen": "getters.getOdyseeAccount !== null",
+              "searchKeys": ["Settings.Odysee Account Settings.Synced"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.YouTube Account Settings.Sync Now",
+                  "icon": ["fas", "arrows-rotate"]
+                },
+                {
+                  "labelKey": "Settings.Odysee Account Settings.Sign Out",
+                  "icon": ["fas", "right-from-bracket"]
+                }
+              ]
+            },
+            {
+              "id": "odyseeSignInDescription",
+              "control": "info",
+              "labelKey": "Settings.Odysee Account Settings.Sign In Description",
+              "visibleWhen": "getters.getOdyseeAccount === null"
+            },
+            {
+              "id": "odyseeSignIn",
+              "control": "button",
+              "labelKey": "Settings.Odysee Account Settings.Sign In",
+              "icon": ["fas", "right-to-bracket"],
+              "visibleWhen": "getters.getOdyseeAccount === null",
+              "searchKeys": [
+                "Settings.Odysee Account Settings.Unofficial App Warning",
+                "Settings.Odysee Account Settings.Sign In Explanation",
+                "Settings.Odysee Account Settings.Sign In Instructions"
+              ],
+              "placement": "centered"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

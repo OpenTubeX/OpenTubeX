@@ -1895,6 +1895,7 @@ Settings:
     Profiles and subscriptions: "Profiler og abonnementer"
     Backup exported: "Sikkerhedskopi eksporteret med succes"
     Backup imported: "Sikkerhedskopi blev importeret"
+    Backup import incomplete: "Sikkerhedskopien blev ikke importeret fuldstændigt. Importér den igen."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importér YouTube Takeout-ZIP"
     Select Takeout data: "Vælg de data, der skal importeres"
@@ -2624,6 +2625,15 @@ Video:
   Sponsor Block category:
     hook: Introduktion/hilsen
   Player:
+    Controls:
+      Play: "Afspil"
+      Pause: "Pause"
+      Replay: "Afspil igen"
+      Mute: "Slå lyden fra"
+      Unmute: "Slå lyden til"
+      Auto: "Auto"
+      Recenter: "Centrér igen"
+      Toggle stereoscopic: "Slå stereoskopisk visning til/fra"
     Playing in Picture-in-Picture: Afspilles som billede-i-billede
     Stream Recovery:
       DASH Fallback: "Lydstreamen mislykkedes, skifter til DASH-formater: {error}"

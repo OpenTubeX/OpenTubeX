@@ -664,10 +664,20 @@ test.describe('long watch playlist', () => {
     // Over the scrollbar track, where no thumbnail starts its hover preview.
     const box = await list.boundingBox()
     await page.mouse.move(box.x + box.width - 4, box.y + box.height / 2)
+    // Rows grow when they mount, which moves the end further away, so scroll
+    // until the end holds with every row in view mounted.
     await expect.poll(async () => {
       await page.mouse.wheel(0, 5000)
-      return list.evaluate(element => element.scrollHeight - element.clientHeight - element.scrollTop)
-    }).toBeLessThan(2)
+      return list.evaluate(element => {
+        const { top, bottom } = element.getBoundingClientRect()
+        const unmountedInView = [...element.querySelectorAll(':scope > .playlistItem.placeholder')].filter(row => {
+          const rect = row.getBoundingClientRect()
+          return rect.bottom > top && rect.top < bottom
+        })
+        const remaining = element.scrollHeight - element.clientHeight - element.scrollTop
+        return { atEnd: remaining < 2, unmountedInView: unmountedInView.length }
+      })
+    }).toEqual({ atEnd: true, unmountedInView: 0 })
     await expect(jump).toBeVisible()
     // The room for the button stays inside the list instead of growing the panel.
     expect((await list.boundingBox()).height).toBeCloseTo(box.height, 0)

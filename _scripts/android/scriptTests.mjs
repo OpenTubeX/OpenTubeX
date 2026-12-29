@@ -37,6 +37,8 @@ const PERMISSIONS = ['android.permission.POST_NOTIFICATIONS']
 // - chromecast-receiver needs a debug APK whose sender trusts a test root, and
 //   openchromecast and mpv. _scripts/android/castReceiverTest.mjs prepares them
 //   and runs it with `cast-receiver`.
+// - interface-update needs an APK of each interface and installs them itself.
+//   Run it on its own, as the file says, after a change to what either saves.
 // - large-screen-fullscreen and local-network-permission need Android 17, so
 //   they run in their own list on an API 37 emulator.
 // - mobile-performance runs in a desktop Chromium, not on the device, and the
@@ -97,7 +99,7 @@ const CAST_RECEIVER_SCRIPTS = [['chromecast-receiver', 115]]
 /** @param {[string, number]} script */
 const scriptFile = ([name]) => `tests/android/${name}.test.mjs`
 
-const listed = new Set([...SCRIPTS, ...API_37_SCRIPTS, ...CAST_RECEIVER_SCRIPTS, ['mobile-performance']].map(scriptFile))
+const listed = new Set([...SCRIPTS, ...API_37_SCRIPTS, ...CAST_RECEIVER_SCRIPTS, ['interface-update'], ['mobile-performance']].map(scriptFile))
 const unlisted = readdirSync('tests/android').map(name => `tests/android/${name}`)
   .filter(file => file.endsWith('.test.mjs') && !listed.has(file))
 if (unlisted.length > 0) throw new Error(`Add ${unlisted.join(', ')} to a list in _scripts/android/scriptTests.mjs`)

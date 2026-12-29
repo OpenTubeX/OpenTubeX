@@ -3348,10 +3348,12 @@ const actions = {
     getScheduler(context).resumeHidden()
   },
 
+  /** @returns {Promise<boolean>} whether it was saved */
   async setSyncServerAutoSync({ dispatch }, enabled) {
     await dispatch('updateSyncServerResumeAutoSync', false, { root: true })
-    await dispatch('updateSyncServerAutoSync', enabled, { root: true })
-    await dispatch(enabled ? 'startSyncServerAutoSync' : 'stopSyncServerAutoSync')
+    const saved = await dispatch('updateSyncServerAutoSync', enabled, { root: true })
+    if (saved !== false) await dispatch(enabled ? 'startSyncServerAutoSync' : 'stopSyncServerAutoSync')
+    return saved
   },
 
   async applySyncServerEnabled({ commit, dispatch, rootState }, enabled) {
@@ -3374,6 +3376,7 @@ const actions = {
     }
   },
 
+  /** @returns {Promise<boolean>} whether it was saved */
   async setSyncServerEnabled({ commit, dispatch }, enabled) {
     // Turning sync off and on quickly must save the last choice. The disable
     // cleanup saves its value later than a following enable would.
@@ -3382,13 +3385,14 @@ const actions = {
         commit('setSyncServerEnabled', false, { root: true })
         await dispatch('applySyncServerEnabled', false)
       }
-      await dispatch('updateSyncServerEnabled', enabled, { root: true })
+      return dispatch('updateSyncServerEnabled', enabled, { root: true })
     })
     syncServerEnabledChange = change.catch(() => {})
-    await change
-    if (enabled) {
+    const saved = await change
+    if (enabled && saved !== false) {
       await dispatch('applySyncServerEnabled', true)
     }
+    return saved
   },
 }
 

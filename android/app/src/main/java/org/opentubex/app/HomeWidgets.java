@@ -554,11 +554,8 @@ final class HomeWidgets {
     }
 
     static Intent videoIntent(Context context, Video video) {
-        Uri uri = Uri.parse("https://www.youtube.com/watch").buildUpon()
-            .appendQueryParameter("v", video.id())
-            .appendQueryParameter("t", video.progress() + "s")
-            .build();
-        return new Intent(Intent.ACTION_VIEW, uri, context, MainActivity.class);
+        // The app looks up the playlist to continue in, which a YouTube link can't name.
+        return pageIntent(context, "video/" + video.id() + "/" + video.progress());
     }
 
     static Intent pageIntent(Context context, String page) {

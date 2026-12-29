@@ -1967,6 +1967,7 @@ Settings:
     Profiles and subscriptions: Profile und Abonnements
     Backup exported: Sicherung erfolgreich exportiert
     Backup imported: Sicherung erfolgreich importiert
+    Backup import incomplete: Die Sicherung wurde nicht vollständig importiert. Importiere sie erneut.
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: YouTube-Takeout-ZIP importieren
     Takeout description: Abos, Playlists, Wiedergabeverlauf und Suchverlauf aus einer ZIP-Datei von Google Takeout importieren.
@@ -3174,6 +3175,15 @@ Video:
   More Options: Weitere Optionen
   Up Next Filters Hide All: Deine Filter blenden alle empfohlenen Videos aus.
   Player:
+    Controls:
+      Play: "Abspielen"
+      Pause: "Pause"
+      Replay: "Erneut abspielen"
+      Mute: "Stummschalten"
+      Unmute: "Stummschaltung aufheben"
+      Auto: "Automatisch"
+      Recenter: "Zentrieren"
+      Toggle stereoscopic: "Stereoskopische Ansicht umschalten"
     Stream Recovery:
       DASH Fallback: "Der Audiostream ist fehlgeschlagen, es wird zu DASH-Formaten gewechselt: {error}"
       Error Copied: "Fehler in die Zwischenablage kopiert"

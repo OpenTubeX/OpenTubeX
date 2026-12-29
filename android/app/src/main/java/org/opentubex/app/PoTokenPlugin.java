@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.webkit.JavascriptInterface;
 import android.webkit.HttpAuthHandler;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -271,6 +272,11 @@ public class PoTokenPlugin extends Plugin {
         }
     }
 
+    private void releaseEnded(WebView view) {
+        settle(view, null, 0, "The process of the PO token view ended");
+        if (view == attestationView) discardAttestation();
+    }
+
     private void discardAttestation() {
         if (expireAttestation != null) handler.removeCallbacks(expireAttestation);
         expireAttestation = null;
@@ -294,7 +300,7 @@ public class PoTokenPlugin extends Plugin {
         String ytConfig
     ) throws IOException, JSONException {
         String script;
-        try (InputStream input = getContext().getAssets().open("public/botGuardScript.js")) {
+        try (InputStream input = getContext().getAssets().open(BuildConfig.WEB_ASSETS + "/botGuardScript.js")) {
             script = new String(YtDlpFiles.read(input, 1024 * 1024), StandardCharsets.UTF_8);
         }
 
@@ -343,7 +349,18 @@ public class PoTokenPlugin extends Plugin {
                     handler.post(() -> settle(view, null, 0, String.valueOf(message)));
                 }
             }, "OpenTubeXPoToken");
-            view.setWebViewClient(new BotGuardWebViewClient());
+            view.setWebViewClient(new BotGuardWebViewClient() {
+                /**
+                 * All WebViews of the app share one renderer. Android ends the
+                 * app when one of them does not handle that it ended.
+                 */
+                @Override
+                public boolean onRenderProcessGone(WebView ended, RenderProcessGoneDetail detail) {
+                    // The view still runs this client, so release it afterwards
+                    handler.post(() -> releaseEnded(ended));
+                    return true;
+                }
+            });
             return view;
         } catch (RuntimeException exception) {
             view.destroy();

@@ -1889,6 +1889,7 @@ Settings:
     Profiles and subscriptions: "Profillər və abunəliklər"
     Backup exported: "Ehtiyat nüsxə uğurla ixrac edildi"
     Backup imported: "Ehtiyat nüsxə uğurla idxal edildi"
+    Backup import incomplete: "Ehtiyat nüsxə tam idxal olunmadı. Onu yenidən idxal edin."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout ZIP faylını idxal et"
     Select Takeout data: "İdxal ediləcək məlumatları seçin"
@@ -2583,6 +2584,15 @@ Video:
     music offtopic: Musiqisiz hissə
     filler: Mövzudan kənar söhbətlər
   Player:
+    Controls:
+      Play: "Oynat"
+      Pause: "Fasilə"
+      Replay: "Təkrar oynat"
+      Mute: "Səssiz"
+      Unmute: "Səsi aç"
+      Auto: "Avtomatik"
+      Recenter: "Mərkəzə gətir"
+      Toggle stereoscopic: "Stereoskopik rejimi aç/bağla"
     Playing in Picture-in-Picture: Şəkil içində şəkil rejimində oynadılır
     Stream Recovery:
       DASH Fallback: "Səs yayımı uğursuz oldu, DASH formatlarına keçilir: {error}"

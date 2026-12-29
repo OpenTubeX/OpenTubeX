@@ -384,6 +384,7 @@ const actions = {
     }
   },
 
+  /** Resolves with how many entries it removed, or null when that failed. */
   async removeHistoryOlderThan({ commit, dispatch, state }, days) {
     const cutoff = getRetentionCutoff(days)
     if (cutoff === null) {
@@ -400,7 +401,7 @@ const actions = {
       return videoIds.length
     } catch (errMessage) {
       console.error(errMessage)
-      return 0
+      return null
     }
   },
 

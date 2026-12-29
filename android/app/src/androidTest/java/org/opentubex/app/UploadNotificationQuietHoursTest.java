@@ -24,7 +24,7 @@ public class UploadNotificationQuietHoursTest {
     @Before
     public void setUp() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        WebViewTestHelper.grantNotifications();
+        DeviceTestHelper.grantNotifications();
         manager().cancelAll();
     }
 

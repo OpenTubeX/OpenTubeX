@@ -29,7 +29,7 @@ public class PlayerScriptWorkerTest {
         }
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             WebView webView = webView(scenario);
-            await(webView, "!!document.querySelector('#app')?.__vue_app__");
+            await(webView, "location.origin === 'https://localhost' && document.readyState === 'complete'");
             evaluate(webView, "window.playerFixture = " + JSONObject.quote(code) + "; undefined");
             evaluate(webView, """
                 (async () => {
@@ -83,7 +83,7 @@ public class PlayerScriptWorkerTest {
     public void packagedWorkerInterpretsCodeWithoutWebViewAccess() throws Exception {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             WebView webView = webView(scenario);
-            await(webView, "!!document.querySelector('#app')?.__vue_app__");
+            await(webView, "location.origin === 'https://localhost' && document.readyState === 'complete'");
             evaluate(webView, """
                 (() => {
                     const worker = new Worker('/player-script-worker.js');

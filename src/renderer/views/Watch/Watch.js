@@ -74,6 +74,7 @@ import { isHistoryEntryWatched } from '../../helpers/history'
 import { liveReminder, supportsLiveReminders } from '../../helpers/liveReminders'
 import { markVideoNotificationsRead } from '../../helpers/notificationHistory'
 import { markWatchedThreadOpened } from '../../helpers/commentReplyNotifications'
+import { downloadRecordsLoaded } from '../../helpers/downloadRecords'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
 import { requestQueuedPlayback, takeQueuedPlayback } from '../../helpers/queuedPlayback'
 import { parseLocalVideoGames } from '../../helpers/video-games'
@@ -482,6 +483,8 @@ export default defineComponent({
       // The video whose queued copy was last looked for when it started playing
       queueCheckedVideoId: null,
       openedFromQueue: false,
+      /** @type {{ playlistId: string, playlistType: string, playlistItemId?: string } | null} the playlist the queued video was added from */
+      queuedFromPlaylist: null,
       autoplayCountdown: null,
       waitingForPlaylistContinuation: false,
       blockVideoAutoplay: false,
@@ -1158,6 +1161,8 @@ export default defineComponent({
         this.videoLoadGeneration++
         return
       }
+      // Playing on its own afterwards keeps this playlist
+      if (this.tabRoute.query.playlistId) this.queuedFromPlaylist = null
       if (
         !('timestamp' in this.tabRoute.query) &&
         this.watchRouteWithoutTimestamp(fullPath) ===
@@ -1245,6 +1250,12 @@ export default defineComponent({
     },
     canSkipToNextVideo() {
       this.syncMediaSessionSkipHandlers()
+    },
+    // Playing the open video from the queue loads no page that takes the item.
+    '$store.state.watchQueue.playedVideo'(video) {
+      if (video?.videoId !== this.videoId || !this.isCurrentlyPresented()) return
+      this.$store.commit('setPlayedQueueVideo', null)
+      this.handleQueuedReplay(video)
     },
     canSkipToPreviousVideo() {
       this.syncMediaSessionSkipHandlers()
@@ -1525,8 +1536,9 @@ export default defineComponent({
         const previousVideoId = this.videoId
         this.videoId = this.tabRoute.params.id
         const videoIdChanged = this.videoId !== previousVideoId
+        // The queue can also play the open video from another link
+        if (videoIdChanged || this.$store.state.watchQueue.playedVideo?.videoId === this.videoId) this.takePlayedQueueVideo()
         if (videoIdChanged) {
-          this.takePlayedQueueVideo()
           this.watchedPlaylistVideoRemoval = null
           this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null
@@ -1874,7 +1886,11 @@ export default defineComponent({
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       // The late /next data has already arrived
       if (getConnectionState() === 'offline' && !lateWatchNext) {
-        if (metadataOnly || this.finishDownloadedPlaybackWithoutMetadata()) return
+        if (metadataOnly) return
+        await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
+        if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+        // The connection can be back by now, and then the page needs its metadata
+        if (getConnectionState() === 'offline' && this.finishDownloadedPlaybackWithoutMetadata()) return
         // Keep the metadata request queued for reconnect instead of abandoning
         // the watch page with its loading skeleton still visible.
       }
@@ -1911,6 +1927,8 @@ export default defineComponent({
               shouldGeneratePoToken: () => this.isCurrentVideoLoad(loadGeneration, videoId) &&
                 (!process.env.IS_CAPACITOR || !this.isYtDlpPlaybackRequested())
             })
+        // The page can know its video before its downloads, such as of a tab restored at startup
+        if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
         if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
         metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
@@ -2749,7 +2767,11 @@ export default defineComponent({
       await Promise.all([initializeNetworkRecovery().ready, this.holdCurrentMedia()?.ready])
       if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
       if (getConnectionState() === 'offline') {
-        if (metadataOnly || this.finishDownloadedPlaybackWithoutMetadata()) return
+        if (metadataOnly) return
+        await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
+        if (!this.isCurrentVideoLoad(loadGeneration, videoId)) return
+        // The connection can be back by now, and then the page needs its metadata
+        if (getConnectionState() === 'offline' && this.finishDownloadedPlaybackWithoutMetadata()) return
         // The shared network queue resumes this request when connectivity returns.
       }
       if (!metadataOnly) this.scheduleDownloadedPlaybackFallback(loadGeneration, videoId)
@@ -2766,6 +2788,8 @@ export default defineComponent({
         // As the preferred API, it fails at once when the server is unreachable, for the fallback
         : invidiousGetVideoInformation(videoId, invidiousFallbackSignal({ backend: this.backendPreference, fallback: this.backendFallback })))
         .then(async result => {
+          // The page can know its video before its downloads, such as of a tab restored at startup
+          if (!metadataOnly) await downloadRecordsLoaded(this.$store, this.tabRoute, () => this.isCurrentVideoLoad(loadGeneration, videoId))
           if (!this.isCurrentVideoLoad(loadGeneration, videoId)) { return }
           metadataOnly ||= this.settleDownloadedPlaybackFallback()
 
@@ -3218,7 +3242,9 @@ export default defineComponent({
 
     handlePlaylistPersisting: function () {
       const playlist = this.lastViewedPlaylistUpdate()
-      if (playlist) this.saveLastViewedPlaylist(playlist)
+      if (!playlist) return
+      this.pendingLastViewedPlaylist = playlist
+      this.saveLastViewedPlaylist(playlist)
     },
 
     /**

@@ -439,9 +439,22 @@ export const upNextMethods = {
   },
 
   takePlayedQueueVideo: function () {
-    this.openedFromQueue = this.$store.state.watchQueue.playedVideoId === this.videoId
-    // Queue selections open their page right away, so an older one never opened a Watch page.
-    this.$store.commit('setPlayedQueueVideoId', null)
+    const { playedVideo } = this.$store.state.watchQueue
+    this.openedFromQueue = playedVideo?.videoId === this.videoId
+    this.queuedFromPlaylist = (this.openedFromQueue && playedVideo.fromPlaylist) || null
+    // Queue selections open their page right away, so an older one never opened its page.
+    this.$store.commit('setPlayedQueueVideo', null)
+  },
+
+  /**
+   * The open video plays again from the queue, without loading again.
+   * @param {{ fromPlaylist?: { playlistId: string, playlistType: string, playlistItemId?: string } }} video
+   */
+  handleQueuedReplay: function (video) {
+    // Its first play keeps a following copy.
+    this.openedFromQueue = true
+    this.queuedFromPlaylist = video.fromPlaylist ?? null
+    if (this.queuedFromPlaylist && this.playbackHistoryStarted) this.persistReplayedPlaylist()
   },
 
   playNextQueuedVideo: function () {
@@ -463,8 +476,7 @@ export const upNextMethods = {
     if (restartsCurrentVideo && this.blockPlaybackForWellbeing(this.getWellbeingPlaybackSeconds(0))) return true
     this.$store.commit('removeVideoFromWatchQueue', nextVideo.queueItemId)
     if (restartsCurrentVideo) {
-      // The replay comes from the queue, so its first play keeps a following copy.
-      this.openedFromQueue = true
+      this.handleQueuedReplay(nextVideo)
       this.restartCurrentVideo()
     } else {
       // The playlist continues after the queue, from where the queue interrupted it.
@@ -487,9 +499,9 @@ export const upNextMethods = {
         }
       }
       this.queuedPlaybackVideoId = nextVideo.videoId
+      this.$store.commit('setPlayedQueueVideo', nextVideo)
       // Other media plays on its own page.
-      if (nextFullPath.startsWith('/watch/')) this.$store.commit('setPlayedQueueVideoId', nextVideo.videoId)
-      else requestQueuedPlayback(this.tabId, nextFullPath)
+      if (!nextFullPath.startsWith('/watch/')) requestQueuedPlayback(this.tabId, nextFullPath)
       this.tabRouter.push(route)
     }
     showToast({ message: this.t('Playing Next Video'), icon: ['fas', 'forward-step'] })

@@ -1895,7 +1895,13 @@ function handleOptionsClick(option) {
 
 function addToWatchQueue(playNext) {
   store.commit('addVideoToWatchQueue', {
-    video: deepCopy(props.data),
+    video: {
+      ...deepCopy(props.data),
+      // Like when adding the whole playlist
+      ...(props.playlistId
+        ? { fromPlaylist: { playlistId: props.playlistId, playlistType: props.playlistType, playlistItemId: props.playlistItemId } }
+        : {}),
+    },
     playNext
   })
   showToast({
@@ -2859,6 +2865,8 @@ watch([id, premiereTimestamp], ([_videoId, ts]) => {
   if (ts > 0 && !removeLiveReminderUpdatedListener) {
     removeLiveReminderUpdatedListener = liveReminder.onUpdated((videoId, scheduled) => {
       if (videoId === id.value) {
+        // Also invalidates a pending sync, like a toggle on this card.
+        liveReminderLoadGeneration++
         liveReminderActive.value = scheduled
       }
     })

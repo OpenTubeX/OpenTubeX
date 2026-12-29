@@ -1866,6 +1866,7 @@ Settings:
     Profiles and subscriptions: "プロフィールとサブスクリプション"
     Backup exported: "バックアップが正常にエクスポートされました"
     Backup imported: "バックアップが正常にインポートされました"
+    Backup import incomplete: "バックアップは完全にはインポートされませんでした。もう一度インポートしてください。"
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout の ZIP をインポート"
     Select Takeout data: "インポートするデータを選択"
@@ -2551,6 +2552,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: ライブチャットのリプレイが有効です。動画の再生に合わせてチャットメッセージがここに表示されます。
   Premiere started: プレミア公開中です。{timeAgo}に開始しました
   Player:
+    Controls:
+      Play: "再生"
+      Pause: "一時停止"
+      Replay: "もう一度再生"
+      Mute: "ミュート"
+      Unmute: "ミュートを解除"
+      Auto: "自動"
+      Recenter: "中心を再設定"
+      Toggle stereoscopic: "立体画像を切り替える"
     Playing in Picture-in-Picture: ピクチャーインピクチャーで再生中
     Stream Recovery:
       DASH Fallback: "音声ストリームが失敗したため、DASH 形式に切り替えます: {error}"

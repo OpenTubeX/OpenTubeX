@@ -188,6 +188,23 @@ function showsPlaceholder(tab) {
 }
 
 /**
+ * The title that the page of an unloaded tab would show, or what comes closest.
+ * @param {string} path
+ * @param {Record<string, unknown>} [query]
+ * @returns {Promise<string | undefined>}
+ */
+export async function lookUpUnloadedTabTitle(path, query = {}) {
+  let title
+  try {
+    title = await lookUpTitle(path, query)
+  } catch (error) {
+    console.warn('Failed to look up the title of an unloaded tab', error)
+  }
+  // Saved data can have loaded while the backend failed to answer.
+  return title || (findSavedTitle(path, query) ?? getFallbackTitle(path))
+}
+
+/**
  * Gives a tab that was opened unloaded without a title the title its page
  * would show, instead of leaving its route as the title until it loads.
  * @param {string} tabId
@@ -196,18 +213,9 @@ function showsPlaceholder(tab) {
  */
 export async function resolveUnloadedTabTitle(tabId, path, query = {}) {
   pendingTabIds.add(tabId)
-  let title
-  try {
-    title = await lookUpTitle(path, query)
-  } catch (error) {
-    console.warn('Failed to look up the title of an unloaded tab', error)
-  } finally {
-    pendingTabIds.delete(tabId)
-  }
-  // Saved data can have loaded while the backend failed to answer. A tab that
-  // already shows the fallback would not change, so the watcher would not run
-  // for it again.
-  title ||= findSavedTitle(path, query) ?? getFallbackTitle(path)
+  // A tab that already shows the fallback would not change, so the watcher
+  // would not run for it again.
+  const title = await lookUpUnloadedTabTitle(path, query).finally(() => pendingTabIds.delete(tabId))
   if (!title) return
 
   // Leave tabs alone that have loaded and set their own title in the meantime.

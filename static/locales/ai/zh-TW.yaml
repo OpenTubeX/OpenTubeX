@@ -1867,6 +1867,7 @@ Settings:
     Profiles and subscriptions: "設定檔與訂閱"
     Backup exported: "備份已成功匯出"
     Backup imported: "備份已成功匯入"
+    Backup import incomplete: "備份未完整匯入。請重新匯入。"
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "匯入 YouTube Takeout ZIP"
     Select Takeout data: "選取要匯入的資料"
@@ -2555,6 +2556,15 @@ Video:
   Sponsor Block category:
     hook: 開場／問候
   Player:
+    Controls:
+      Play: "播放"
+      Pause: "暫停"
+      Replay: "重播"
+      Mute: "靜音"
+      Unmute: "取消靜音"
+      Auto: "自動"
+      Recenter: "重新置中"
+      Toggle stereoscopic: "切換立體影像"
     Playing in Picture-in-Picture: 正在以子母畫面模式播放
     Stream Recovery:
       DASH Fallback: "音訊串流失敗，正在切換至 DASH 格式：{error}"

@@ -1737,6 +1737,7 @@ Settings:
     Profiles and subscriptions: "Profiilid ja tellimused"
     Backup exported: "Varunduse eksportimine õnnestus"
     Backup imported: "Varunduse importimine õnnestus"
+    Backup import incomplete: "Varukoopiat ei imporditud täielikult. Impordi see uuesti."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Impordi YouTube Takeouti ZIP"
     Select Takeout data: "Vali imporditavad andmed"
@@ -2424,6 +2425,15 @@ Video:
   Sponsor Block category:
     hook: Sissejuhatus/tervitus
   Player:
+    Controls:
+      Play: "Esita"
+      Pause: "Peata"
+      Replay: "Esita uuesti"
+      Mute: "Vaigista"
+      Unmute: "Taasta heli"
+      Auto: "Automaatne"
+      Recenter: "Tsentreeri uuesti"
+      Toggle stereoscopic: "Lülita stereoskoopiline vaade"
     Playing in Picture-in-Picture: Esitatakse pilt-pildis-režiimis
     Stream Recovery:
       DASH Fallback: "Helivoog ebaõnnestus, lülitun DASH-vormingutele: {error}"

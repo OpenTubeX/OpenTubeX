@@ -852,7 +852,8 @@ function cleanCaptionText(text) {
     // nor runs handlers from markup in the cue text.
     plainText = new DOMParser().parseFromString(markup, 'text/html').body.textContent
   }
-  return plainText.replaceAll(/\s*\n\s*/g, ' ').replaceAll(/\s+/g, ' ').trim()
+  // Zero-width spaces only work around YouTube's upload of styled captions
+  return plainText.replaceAll('\u200B', '').replaceAll(/\s*\n\s*/g, ' ').replaceAll(/\s+/g, ' ').trim()
 }
 </script>
 

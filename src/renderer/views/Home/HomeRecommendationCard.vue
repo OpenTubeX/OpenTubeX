@@ -35,6 +35,7 @@ import { useI18n } from 'vue-i18n'
 import FtIconButton from '../../components/FtIconButton/FtIconButton.vue'
 import FtListVideo from '../../components/FtListVideo/FtListVideo.vue'
 
+import { getDataScope } from '../../../datastores/handlers/dataScope.js'
 import store from '../../store/index'
 import { showToast } from '../../helpers/utils'
 
@@ -73,6 +74,7 @@ function feedbackFor(videoId) {
 async function toggleFeedback(type) {
   const video = props.data
   const previous = feedbackFor(video.videoId)
+  const scope = getDataScope()
   if (previous === type) {
     props.feedback(video, 'clearFeedback')
     return
@@ -87,9 +89,9 @@ async function toggleFeedback(type) {
       label: t('Undo'),
       icon: ['fas', 'arrow-rotate-left'],
       primary: true,
-      // Skip if a reset or history removal cleared the record meanwhile.
+      // Skip in another profile, or if a reset or history removal cleared the record meanwhile.
       action: () => {
-        if (feedbackFor(video.videoId) === 'blockChannel') feedback(video, previous ?? 'clearFeedback')
+        if (getDataScope() === scope && feedbackFor(video.videoId) === 'blockChannel') feedback(video, previous ?? 'clearFeedback')
       },
     }],
   })
