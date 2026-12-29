@@ -19,8 +19,8 @@ const target = join(root, 'android/app/src/nativeUi/res/raw/default_theme.json')
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' }
 
 const server = createServer(async (request, response) => {
-  const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname))
   try {
+    const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname))
     const content = await readFile(join(core, path === '/' ? 'index.html' : path))
     response.setHeader('content-type', TYPES[extname(path)] ?? (path === '/' ? 'text/html' : 'application/octet-stream'))
     response.end(content)
@@ -33,7 +33,8 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const browser = await chromium.launch()
 try {
   const page = await browser.newPage()
-  await page.goto(`http://127.0.0.1:${server.address().port}/`)
+  const response = await page.goto(`http://127.0.0.1:${server.address().port}/`)
+  if (!response.ok()) throw new Error(`Build the core first, ${core} has none`)
   const [light, dark] = await page.evaluate(async ({ themes, signalAccentColor }) => {
     const { port1, port2 } = new MessageChannel()
     window.postMessage('opentubex-core', '*', [port2])
