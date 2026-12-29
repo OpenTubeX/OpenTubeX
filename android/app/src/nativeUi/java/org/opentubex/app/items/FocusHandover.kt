@@ -101,12 +101,10 @@ internal class FocusHandover(private val last: MutableState<String?>) {
         val requester = remember { FocusRequester() }
         val handed = next?.takeIf { it.list === list && it.index == index }
         if (handed != null) LaunchedEffect(Unit) {
-            // The user may have gone on before this card came into view.
-            if (handed.keys == PageFocus.keys) {
-                // The focus returns to the top of the window as the other card goes.
-                withFrameNanos {}
-                runCatching { requester.requestFocus() }
-            }
+            // The focus returns to the top of the window as the other card goes.
+            withFrameNanos {}
+            // The user may have gone on before this card came into view, or during that frame.
+            if (handed.keys == PageFocus.keys) runCatching { requester.requestFocus() }
             next = null
         }
         return Modifier.focusRequester(requester).onFocusChanged {
