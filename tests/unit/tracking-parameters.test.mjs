@@ -8,6 +8,7 @@ test('removes tracking parameters and leaves the rest of the link as it was writ
     removeTrackingParameters('https://example.com/a?q=a%20b&flag&utm_source=yt&x=%7E&fbclid=1#part?utm_source=2'),
     'https://example.com/a?q=a%20b&flag&x=%7E#part?utm_source=2'
   )
+  assert.equal(removeTrackingParameters('https://example.com/?%75tm_source=x&q=%E0%A4%A'), 'https://example.com/?q=%E0%A4%A')
   assert.equal(removeTrackingParameters('https://example.com/?UTM_Campaign=a&gclid=b#top'), 'https://example.com/#top')
 })
 

@@ -187,7 +187,7 @@ export async function openPlatformChannelWebsite(platformId, id, t) {
     return
   }
   if (url) {
-    openExternalLink(url)
+    openExternalLink(removeTrackingParameters(url))
   } else {
     showChannelNotFound(t)
   }
@@ -316,13 +316,13 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
     run: async () => {
       let url
       try {
-        url = linkUrl ? removeTrackingParameters(linkUrl) : await getPlatformChannelUrl(platform, id)
+        url = linkUrl ?? await getPlatformChannelUrl(platform, id)
       } catch (error) {
         showChannelLoadError(error, t)
         return
       }
       if (url) {
-        copyToClipboard(url)
+        copyToClipboard(removeTrackingParameters(url))
       } else {
         showChannelNotFound(t)
       }
