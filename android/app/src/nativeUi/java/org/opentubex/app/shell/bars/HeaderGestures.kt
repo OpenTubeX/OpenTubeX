@@ -12,6 +12,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
@@ -67,7 +68,7 @@ internal fun Modifier.headerGestures(session: TabSession, swipe: TabSwipe, enabl
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     val change = event.changes.find { it.id == down.id } ?: break
                     if (change.wasTaken) return@awaitEachGesture
-                    velocity.addPosition(change.uptimeMillis, change.position)
+                    velocity.addPointerInputChange(change)
                     moved = change.position - down.position
                     if (drag == Drag.Undecided) drag = decide(moved, 10.dp.toPx(), opensOrganizer, canSwipe = current.tabs.size > 1)
                     if (drag == Drag.Ignored) break

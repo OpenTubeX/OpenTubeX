@@ -25,6 +25,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import kotlin.math.abs
@@ -115,7 +116,7 @@ class PlayerGestures internal constructor(
         val slop = SLOP.toPx()
         val side = side(start.x, box.width)
         val velocity = VelocityTracker()
-        velocity.addPosition(down.uptimeMillis, start)
+        velocity.addPointerInputChange(down)
         var drag = Drag.Undecided
         var hasMoved = false
         var position = start
@@ -153,7 +154,7 @@ class PlayerGestures internal constructor(
                 if (!change.pressed) {
                     stopHold()
                     val distance = change.position - start
-                    velocity.addPosition(change.uptimeMillis, change.position)
+                    velocity.addPointerInputChange(change)
                     val speed = velocity.calculateVelocity()
                     val elapsed = max(1L, change.uptimeMillis - down.uptimeMillis)
                     // A phone under load reports a flick without anything between its ends.
@@ -192,7 +193,7 @@ class PlayerGestures internal constructor(
                 }
                 if (drag == Drag.None) continue
                 position = change.position
-                if (change.positionChanged()) velocity.addPosition(change.uptimeMillis, position)
+                if (change.positionChanged()) velocity.addPointerInputChange(change)
                 val distance = position - start
                 if (max(abs(distance.x), abs(distance.y)) > slop) {
                     hasMoved = true
@@ -334,7 +335,7 @@ class PlayerGestures internal constructor(
         var isTap = !camera.stop()
         val starts = hashMapOf(down.id to down.position)
         val velocity = VelocityTracker()
-        velocity.addPosition(down.uptimeMillis, down.position)
+        velocity.addPointerInputChange(down)
         down.consume()
         isPanning = true
         try {
@@ -347,7 +348,7 @@ class PlayerGestures internal constructor(
                 when (moved.size) {
                     1 -> {
                         camera.drag(moved[0].positionChange() / density)
-                        velocity.addPosition(moved[0].uptimeMillis, moved[0].position)
+                        velocity.addPointerInputChange(moved[0])
                     }
                     2 -> {
                         camera.pinch(((moved[0].position - moved[1].position).getDistance() - (moved[0].previousPosition - moved[1].previousPosition).getDistance()) / density)
@@ -357,7 +358,7 @@ class PlayerGestures internal constructor(
                 event.changes.forEach { it.consume() }
                 if (event.changes.any { it.pressed }) continue
                 val last = event.changes.first()
-                velocity.addPosition(last.uptimeMillis, last.position)
+                velocity.addPointerInputChange(last)
                 val x = starts.values.sumOf { it.x.toDouble() }.toFloat() / starts.size
                 val isQuick = last.uptimeMillis - down.uptimeMillis <= MAX_TAP_MS
                 when {
