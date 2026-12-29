@@ -6,7 +6,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -107,12 +107,7 @@ private fun CollaboratorList(channels: List<Collaborator>, onMenu: (Collaborator
     channels.forEachIndexed { index, channel ->
         val top = if (index == 0) outer else inner
         val bottom = if (index == channels.lastIndex) outer else inner
-        FlowRow(
-            Modifier.fillMaxWidth().background(Otx.colors.cardInset, RoundedCornerShape(top, top, bottom, bottom)).padding(horizontal = 12.dp, vertical = 10.dp),
-            Arrangement.spacedBy(16.dp),
-            Arrangement.spacedBy(8.dp),
-            Alignment.CenterVertically,
-        ) {
+        CollaboratorRow(Modifier.fillMaxWidth().background(Otx.colors.cardInset, RoundedCornerShape(top, top, bottom, bottom)).padding(horizontal = 12.dp, vertical = 10.dp)) {
             val interactions = remember { MutableInteractionSource() }
             Row(
                 if (channel.route == null) Modifier else Modifier.focusRing(interactions, outset = 4.dp).clickableLink(interactions, { onMenu(channel) }) { onOpen(channel) },
@@ -125,9 +120,23 @@ private fun CollaboratorList(channels: List<Collaborator>, onMenu: (Collaborator
                     channel.detail?.let { Text(it, color = Otx.colors.textTertiary, style = Otx.type.supporting.copy(lineHeight = 18.sp).userText()) }
                 }
             }
-            // At the end, also in a row of its own.
-            Box(Modifier.weight(1f).padding(5.dp), Alignment.CenterEnd) { SubscribeButton(channel.id, channel.name, thumbnail = channel.avatar) }
+            Box(Modifier.padding(5.dp)) { SubscribeButton(channel.id, channel.name, thumbnail = channel.avatar) }
         }
+    }
+}
+
+/**
+ * Places the channel and its button at both ends of a row, or the button below, also at the end, where they don't fit
+ * beside each other. A FlowRow would ask for the intrinsic width of the button, which has none as it adapts to its space.
+ */
+@Composable
+private fun CollaboratorRow(modifier: Modifier, content: @Composable () -> Unit) = Layout(content, modifier) { measurables, constraints ->
+    val (channel, button) = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+    val isBeside = channel.width + 16.dp.roundToPx() + button.width <= constraints.maxWidth
+    val height = if (isBeside) maxOf(channel.height, button.height) else channel.height + 8.dp.roundToPx() + button.height
+    layout(constraints.maxWidth, height) {
+        channel.placeRelative(0, if (isBeside) (height - channel.height) / 2 else 0)
+        button.placeRelative(constraints.maxWidth - button.width, if (isBeside) (height - button.height) / 2 else height - button.height)
     }
 }
 
