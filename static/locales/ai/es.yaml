@@ -3917,15 +3917,6 @@ YouTube Account:
   "{author} hearted your comment": "{author} le dio un corazón a tu comentario"
   Your comment got {count} likes: "Tu comentario recibió {count} Me gusta | Tu comentario recibió {count} de Me gusta | Tu comentario recibió {count} Me gusta"
 App Menu:
-  About App: Acerca de {appName}
-  Services: Servicios
-  Hide App: Ocultar {appName}
-  Hide Others: Ocultar otros
-  Show All: Mostrar todo
-  Quit App: Salir de {appName}
-  Reopen Closed Window: Volver a abrir la ventana cerrada
-  Paste and Match Style: Pegar y adaptar estilo
-  View: Ver
   Enter Inspect Element Mode: Entrar en el modo de inspección de elementos
   GPU Internals: Información interna de la GPU (chrome://gpu)
   Navigate: Navegar
@@ -3940,8 +3931,6 @@ Twitch Page:
   Offline: "Desconectado"
   No Followed Channels: "Aún no sigues ningún canal de Twitch."
   No Followed Channels Live: "Ninguno de los canales que sigues está en directo ahora mismo."
-New Incognito Tab: Nueva pestaña de incógnito
-Incognito Tab: Pestaña de incógnito
 Text Translation:
   Translating, please wait: Traduciendo; espera
   Translation failed: No se pudo traducir
@@ -4171,12 +4160,6 @@ Library Format Changed:
   Older Versions: "Las versiones anteriores de OpenTubeX pueden abrir tu biblioteca como estaba antes de esta actualización hasta que vuelvas a iniciar esta versión. Después, su copia se elimina para liberar espacio."
 Date Picker:
   Choose Month: Elegir mes y año
-  Previous Month: Mes anterior
-  Next Month: Mes siguiente
-  Previous Year: Año anterior
-  Next Year: Año siguiente
-  Today: Hoy
-  Clear: Borrar
 Close Confirmation:
   Running Downloads Message: 'Todavía hay una descarga en curso. ¿Seguro que quieres salir de OpenTubeX? | Descargas todavía en curso: {count}. ¿Seguro que quieres salir de OpenTubeX? | Descargas todavía en curso: {count}. ¿Seguro que quieres salir de OpenTubeX?'
   Downloads Continue Later: 'Las descargas continúan desde donde se detuvieron cuando OpenTubeX se vuelve a abrir. Las grabaciones en directo se detienen y conservan lo que han grabado.'
