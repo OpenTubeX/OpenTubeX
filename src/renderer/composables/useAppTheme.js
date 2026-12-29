@@ -3,7 +3,6 @@ import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 
 import { MATERIAL_SYSTEM_SEED, MATERIAL_THEME_VALUES, normalizeSystemAccentColor } from '../../materialThemeConstants.js'
 import { SIGNAL_THEME_VALUES } from '../../signalTheme.js'
-import { resolveBaseTheme, resolveSystemThemeSettings } from '../../appearanceSettings'
 import {
   androidDynamicColors,
   desktopSystemAccentColor,
@@ -22,8 +21,9 @@ import {
   isThemeApplied,
 } from '../helpers/customTheme'
 import { repairSystemThemeSettings } from '../helpers/customThemeSync'
+import { repairAppearanceSettings } from '../helpers/repairAppearanceSettings'
 import { updateAppIcon, updateTrayIcon } from '../helpers/desktopIcons'
-import { calculateColorLuminance, resolveColor } from '../helpers/colors'
+import { calculateColorLuminance } from '../helpers/colors'
 import { cacheStartupAppearance, isStartupRevealPending, whenStartupSplashHidden } from '../helpers/startupSplash'
 import { revealTheme } from '../helpers/themeReveal'
 import { settingWritesSettled } from '../store/modules/settings'
@@ -120,7 +120,7 @@ export function useAppTheme({ store }) {
     store.getters.getSecColor,
   ], () => {
     if (!customThemesLoaded) return
-    sanitizeAppearanceSettings(store.getters.getCustomThemes, true).catch(error => console.error(error))
+    repairAppearanceSettings(store, store.getters.getCustomThemes, true).catch(error => console.error(error))
   })
 
   let appearanceSettingsReady = false
@@ -263,32 +263,6 @@ export function useAppTheme({ store }) {
     })
   }
 
-  /**
-   * Replaces theme settings that name missing custom themes and invalid colors.
-   * @param {object[]} customThemes
-   * @param {boolean} [profileOnly] only those the active profile replaces with
-   *   its own values. The main process repairs the shared ones.
-   */
-  async function sanitizeAppearanceSettings(customThemes, profileOnly = false) {
-    const replaced = store.state.settings.profileSettingsState.shared
-    const systemThemes = resolveSystemThemeSettings({
-      systemLightTheme: store.getters.getSystemLightTheme,
-      systemDarkTheme: store.getters.getSystemDarkTheme,
-    }, customThemes)
-    const settings = [
-      ['BaseTheme', resolveBaseTheme(store.getters.getBaseTheme, 'system', customThemes)],
-      ['SystemLightTheme', systemThemes.systemLightTheme],
-      ['SystemDarkTheme', systemThemes.systemDarkTheme],
-      ['MainColor', resolveColor(store.getters.getMainColor, 'Red')],
-      ['SecColor', resolveColor(store.getters.getSecColor, 'Blue')],
-    ]
-
-    await Promise.all(settings.map(([name, value]) => {
-      if (profileOnly && !Object.hasOwn(replaced, name.charAt(0).toLowerCase() + name.slice(1))) return null
-      return store.getters[`get${name}`] === value ? null : store.dispatch('repairShownSetting', { settingId: name.charAt(0).toLowerCase() + name.slice(1), value })
-    }))
-  }
-
   function handleSystemColorSchemeChange(event) {
     systemUsesDarkTheme.value = event.matches
     if (followsSystemScheme(baseTheme.value)) updateTheme()
@@ -309,7 +283,7 @@ export function useAppTheme({ store }) {
         if (baseTheme.value === 'custom' && themes.length > 0) {
           await store.dispatch('repairShownSetting', { settingId: 'baseTheme', value: `custom:${themes[0].id}` })
         }
-        await sanitizeAppearanceSettings(themes)
+        await repairAppearanceSettings(store, themes)
       } catch (error) {
         console.error('Failed to load custom theme:', error)
       }
@@ -320,7 +294,7 @@ export function useAppTheme({ store }) {
       // A later update can commit newer themes while this one repairs settings.
       await repairSystemThemeSettings(store, store.getters.getCustomThemes)
       // Another window can have deleted a custom theme of the active profile's own settings.
-      await sanitizeAppearanceSettings(store.getters.getCustomThemes, true)
+      await repairAppearanceSettings(store, store.getters.getCustomThemes, true)
       updateTheme()
     })
     appearanceSettingsReady = true

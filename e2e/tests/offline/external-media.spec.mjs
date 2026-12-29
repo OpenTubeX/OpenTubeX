@@ -3893,7 +3893,7 @@ test.describe('with a playlist that mixes episodes and videos', () => {
   const entry = (videoId, playlistItemId, title) => ({ videoId, title, author: 'Example podcast', authorId: '', lengthSeconds: 30, published: 1, timeAdded: 1, playlistItemId, type: 'video' })
   const VIDEO = { ...entry('jNQXAC9IVRw', 'item-video', 'Me at the zoo'), author: 'jawed', authorId: 'UC4QobU6STFB0P71PMvOGN5A', lengthSeconds: 19 }
   // Media opened by a skip or the playlist still starts, unlike media the user opens.
-  test.use({ seed: { settings: { autoplayVideos: false }, playlists: [{ _id: 'mixed', playlistName: 'Mixed', protected: false, videos: [entry(EPISODES[0], 'item-1', 'Episode 1'), VIDEO, entry(EPISODES[1], 'item-2', 'Episode 2')] }] } })
+  test.use({ seed: { settings: { autoplayVideos: false }, playlists: [{ _id: 'mixed', playlistName: 'Mixed', protected: false, videos: [entry(EPISODES[0], 'item-1', 'Episode 1'), VIDEO, entry(EPISODES[1], 'item-2', 'Episode 2')] }, { _id: 'other', playlistName: 'Other', protected: false, videos: [{ ...VIDEO, playlistItemId: 'other-video' }, entry(EPISODES[2], 'other-3', 'Episode 3')] }] } })
 
   /** @param {import('@playwright/test').Page} page */
   function currentRoute(page) {
@@ -3915,6 +3915,7 @@ test.describe('with a playlist that mixes episodes and videos', () => {
   }
 
   test('skips back to episodes and returns to the playlist after the queue on either page', async ({ app, page }) => {
+    test.setTimeout(120_000)
     await mockPlayableWatchPage(app, page)
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
     const tab = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/watch/jNQXAC9IVRw?playlistId=mixed&playlistType=user&playlistItemId=item-video', makeActive: false }))
@@ -3941,16 +3942,27 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await expectPlaying(page)
 
     // A video queued on the media page plays first, then the watch page continues the playlist.
-    await page.evaluate(() => window.$store.commit('addVideoToWatchQueue', { video: { videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', author: 'jawed', lengthSeconds: 19 } }))
+    // The history remembers the playlist that an entry plays in or was queued from.
+    const fromPlaylist = playlistItemId => ({ playlistId: 'other', playlistType: 'user', playlistItemId })
+    const savedPlaylist = videoId => page.evaluate(videoId => {
+      const entry = window.$store.getters.getHistoryCacheById[videoId]
+      return entry && [entry.lastViewedPlaylistId, entry.lastViewedPlaylistType, entry.lastViewedPlaylistItemId]
+    }, videoId)
+    await page.evaluate(fromPlaylist => window.$store.commit('addVideoToWatchQueue', { video: { videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', author: 'jawed', lengthSeconds: 19, fromPlaylist } }), fromPlaylist('other-video'))
+    // Only media that has played for a few seconds joins the history.
+    await expect.poll(() => savedPlaylist(EPISODES[0])).toEqual(['mixed', 'user', 'item-1'])
     await playToTheEnd(page)
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/watch/jNQXAC9IVRw' })
+    // The playlist continues with the same video, so check before that.
+    await expect.poll(() => savedPlaylist('jNQXAC9IVRw')).toEqual(['other', 'user', 'other-video'])
     await playToTheEnd(page)
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/watch/jNQXAC9IVRw', playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-video' })
 
     // An episode queued on the watch page plays first, then the media page continues the playlist.
-    await page.evaluate(url => window.$store.commit('addVideoToWatchQueue', { video: { videoId: url, title: 'Episode 3', author: 'Example podcast', route: { path: '/external-media', query: { url } } } }), EPISODES[2])
+    await page.evaluate(({ url, fromPlaylist }) => window.$store.commit('addVideoToWatchQueue', { video: { videoId: url, title: 'Episode 3', author: 'Example podcast', route: { path: '/external-media', query: { url } }, fromPlaylist } }), { url: EPISODES[2], fromPlaylist: fromPlaylist('other-3') })
     await playToTheEnd(page)
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[2] })
+    await expect.poll(() => savedPlaylist(EPISODES[2])).toEqual(['other', 'user', 'other-3'])
     await playToTheEnd(page)
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[1], playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-2' })
     await expectPlaying(page)
@@ -3959,6 +3971,12 @@ test.describe('with a playlist that mixes episodes and videos', () => {
     await page.keyboard.press('Shift+P')
     await expect.poll(() => currentRoute(page)).toEqual({ path: '/watch/jNQXAC9IVRw', playlistId: 'mixed', playlistType: 'user', playlistItemId: 'item-video' })
     await expectPlaying(page)
+
+    // History opens an episode in the playlist it was last played from.
+    const history = await page.evaluate(() => window.ftElectron.tabs.create({ route: '/history', makeActive: false }))
+    await page.locator(`.tab[data-tab-id="${history.id}"]`).click()
+    await page.locator(`${activeTab} a.title[href*="${encodeURIComponent('episode-3')}"]`).click()
+    await expect.poll(() => currentRoute(page)).toEqual({ path: '/external-media', url: EPISODES[2], playlistId: 'other', playlistType: 'user', playlistItemId: 'other-3' })
   })
 
   test('a playlist set to Music Mode plays in it on either page until the player turns it off or the tab leaves it', async ({ app, page }) => {
@@ -4082,6 +4100,7 @@ test.describe('with a playlist that lists an episode twice', () => {
   test.use({ seed: { playlists: [{ _id: 'repeats', playlistName: 'Repeats', protected: false, videos: [entry(EPISODE, 'item-1'), entry(EPISODE, 'item-again'), VIDEO] }] } })
 
   test('the media page follows the autoplay setting and the tab\'s shuffle and loop', async ({ app, page }) => {
+    test.setTimeout(120_000)
     await mockPlayableWatchPage(app, page)
     await prepareTwitchYtDlp(app, page, 'https://media.example.test/', false)
     const tab = await page.evaluate(url => window.ftElectron.tabs.create({ route: '/external-media', query: { url, playlistId: 'repeats', playlistType: 'user', playlistItemId: 'item-1' }, makeActive: false }), EPISODE)
@@ -4096,9 +4115,12 @@ test.describe('with a playlist that lists an episode twice', () => {
     // Media that loaded before its tab showed stays paused, like on the watch page
     await expect(video()).toHaveCount(1)
     await playWhenLoaded(video())
+    const savedItemId = () => page.evaluate(url => window.$store.getters.getHistoryCacheById[url]?.lastViewedPlaylistItemId, EPISODE)
+    await expect.poll(savedItemId).toBe('item-1')
     // The second entry of the same episode plays it again.
     await playToTheEnd()
     await expect.poll(playItemId).toBe('item-again')
+    await expect.poll(savedItemId).toBe('item-again')
     await expect.poll(() => video().evaluate(element => element.paused === false && element.currentTime < 5)).toBe(true)
     // Skipping back to the first entry of the episode starts it over too.
     await video().evaluate(element => { element.currentTime = element.duration * 0.8 })

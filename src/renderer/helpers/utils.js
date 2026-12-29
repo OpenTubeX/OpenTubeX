@@ -514,14 +514,15 @@ export function openInternalPath({ path, query = undefined, doCreateNewWindow = 
   } else if (process.env.IS_CAPACITOR) {
     if ((doCreateNewTab || doCreateNewWindow) && getCapacitorTabService().tabsEnabled) {
       const service = getCapacitorTabService()
-      return service.createTab({ path, query }, title, makeActive, { incognito: incognito || isOpenerIncognito(tabId), lazyLoad }).then(tabId => {
+      const isIncognito = incognito || isOpenerIncognito(tabId)
+      return service.createTab({ path, query }, title, makeActive, { incognito: isIncognito, lazyLoad }).then(tabId => {
         if (tabId && !makeActive) {
           // Callers that open several lazily loaded tabs at once confirm them together.
           if (!process.env.IS_IOS && !lazyLoad) {
             showToast({ message: i18n.global.t('Context Menu.Opened in a Background Tab'), image: thumbnail })
           }
           // As in Electron. Incognito tabs, also those opened from one, leave no trace.
-          if (!service.store.getters.getTabIncognito(tabId)) markBackgroundTabSeen(path, query, lazyLoad)
+          if (!isIncognito) markBackgroundTabSeen(path, query, lazyLoad)
         }
         return tabId
       })

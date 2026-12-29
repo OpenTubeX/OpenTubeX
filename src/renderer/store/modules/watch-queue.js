@@ -156,15 +156,15 @@ export function persistWatchQueue(store, storage, sharedQueue) {
 export default {
   state: () => ({
     ...createWatchQueueState(),
-    // The video this window last opened from the queue, until a Watch page loads.
+    // The item this window last opened from the queue, until the page that plays it loads.
     // Not shared with other windows.
-    playedVideoId: null
+    playedVideo: null
   }),
   getters: watchQueueGetters,
   mutations: {
     ...watchQueueMutations,
-    setPlayedQueueVideoId(state, videoId) {
-      state.playedVideoId = videoId
+    setPlayedQueueVideo(state, video) {
+      state.playedVideo = video
     }
   },
   actions: {

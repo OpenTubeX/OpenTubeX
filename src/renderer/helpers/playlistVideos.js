@@ -3,6 +3,17 @@ import store from '../store/index'
 import { showToast } from './utils'
 
 /**
+ * Whether a user playlist has a video, or the item it names. Until the
+ * playlists have loaded, it counts as listed.
+ * @param {string} playlistId
+ * @param {{ videoId: string, playlistItemId?: string | null }} video
+ */
+export function isListedInPlaylist(playlistId, { videoId, playlistItemId }) {
+  return !store.getters.getPlaylistsReady || store.getters.getPlaylist(playlistId)?.videos.some(video =>
+    video.videoId === videoId && (!playlistItemId || video.playlistItemId === playlistItemId)) === true
+}
+
+/**
  * Saves a video in a playlist and tells the user whether it worked.
  * @param {{ _id: string, playlistName: string }} playlist
  * @param {object} videoData

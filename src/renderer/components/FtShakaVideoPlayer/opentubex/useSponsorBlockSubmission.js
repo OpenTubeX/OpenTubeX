@@ -728,6 +728,7 @@ export function useSponsorBlockSubmission({
     openSponsorBlockGuidelines,
     openSponsorBlockSubmissionMenu,
     previewSponsorBlockDraft,
+    saveSponsorBlockDraft,
     setSponsorBlockDraftTime,
     sponsorBlockCompleteDraftSegments,
     sponsorBlockDraftEditValues,

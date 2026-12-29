@@ -248,7 +248,6 @@ const phonePanelHeader = inject('phonePanelHeader', null)
 const props = defineProps({
   fullscreenOverlay: { type: Boolean, default: false },
   // The video the Watch page shows, which a click on its queued copy doesn't reload
-  currentVideoId: { type: String, default: null },
 })
 const emit = defineEmits(['pause-player', 'close'])
 const { t } = useI18n()
@@ -300,10 +299,10 @@ function externalProgress(item) {
 
 function playQueuedVideo(queueItemId, opensWatchPage = true) {
   emit('pause-player')
-  const videoId = items.value.find(item => item.queueItemId === queueItemId)?.videoId
+  const video = items.value.find(item => item.queueItemId === queueItemId)
   remove(queueItemId)
-  // External players, native download playback and the current video load no Watch page to take it.
-  if (videoId && opensWatchPage && videoId !== props.currentVideoId) store.commit('setPlayedQueueVideoId', videoId)
+  // External players and native download playback have no page to take it.
+  if (video && opensWatchPage) store.commit('setPlayedQueueVideo', video)
 }
 
 const isIncognitoTab = useIncognitoTab()
