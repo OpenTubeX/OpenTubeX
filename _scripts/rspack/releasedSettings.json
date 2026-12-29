@@ -573,5 +573,26 @@
     "ytDlpSelectedTemplate",
     "ytDlpSource"
   ],
-  "added": []
+  "added": [
+    "autoUpdateChannelAudioTracks",
+    "autoUpdateChannelVolumeBoosts",
+    "channelAudioTracks",
+    "channelVolumeBoosts",
+    "defaultCommentOrder",
+    "displayCenterSkipButtons",
+    "fallbackVideoCodec",
+    "odyseeAccount",
+    "odyseeAccountSyncFollows",
+    "odyseeAccountSyncState",
+    "pictureInPictureButtons",
+    "searchExcludedSources",
+    "seekWithHeadphoneControls",
+    "showDaysInDurations",
+    "showDurationsAtPlaybackSpeed",
+    "showExactPublishDates",
+    "showNewSettingIndicators",
+    "vimNavigationScrollStep",
+    "watchPageLayout",
+    "ytDlpDownloadOnlyOnUnmeteredNetworks"
+  ]
 }
