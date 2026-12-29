@@ -19,8 +19,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -189,6 +193,9 @@ private fun ChannelsHeader(id: String, state: SubscribedChannels?, count: Int) {
     val overlays = LocalOverlays.current
     val scope = rememberCoroutineScope()
     val search = state?.search ?: ChannelSearchField()
+    // The page's own query lags behind the typing, and several letters at once would look like a paste.
+    var typed by remember(id) { mutableStateOf("") }
+    LaunchedEffect(state?.query) { if (typed.isEmpty() || state?.query.isNullOrEmpty()) typed = state?.query.orEmpty() }
     val offersGroup = state?.canCreateGroup == true && state.groups.isEmpty()
     // A button on its own needs no row of its own.
     val hasActions = count > 0 || offersGroup
@@ -200,9 +207,9 @@ private fun ChannelsHeader(id: String, state: SubscribedChannels?, count: Int) {
         search = LibrarySearch(
             search.placeholder.ifEmpty { t("Channels.Search bar placeholder") }, state?.query.orEmpty(),
             onQuery = { text ->
-                val before = state?.query.orEmpty()
                 // An address that was pasted is followed right away.
-                val isPasted = text.length > before.length + 8 && text.trim().let { it.startsWith("https://") || it.startsWith("http://") }
+                val isPasted = text.length > typed.length + 8 && text.trim().let { it.startsWith("https://") || it.startsWith("http://") }
+                typed = text
                 scope.launch {
                     ask<ChannelQuery, JsonElement>("channels.search", ChannelQuery(id, text))
                     if (isPasted) ask<PageInput, JsonElement>("channels.add", PageInput(id))
