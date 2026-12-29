@@ -42,6 +42,8 @@ export function serve(api, load) {
     running.set(id, controller)
     try {
       if (!Object.hasOwn(api, method)) await load?.(method)
+      // The app may have canceled the call meanwhile, which a listener for it would miss.
+      if (controller.signal.aborted) return
       if (!Object.hasOwn(api, method)) throw new Error(`The core has no method ${method}`)
       const result = await api[method](input ?? {}, { signal: controller.signal })
       if (!controller.signal.aborted) post({ id, result: result ?? null })
