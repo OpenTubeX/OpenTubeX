@@ -134,7 +134,7 @@ export const panelsComputed = {
   fullscreenRecommendationsAvailable() {
     if (this.isLoading || this.hideRecommendedVideos || (this.isFamilyFriendly === false && this.showFamilyFriendlyOnly)) return false
     if (this.isOffline) return this.offlineDownloadSuggestions.length > 0
-    return this.shownRecommendedVideos.some(this.isListedRecommendation)
+    return this.canLoadMoreRecommendations || this.shownRecommendedVideos.some(this.isListedRecommendation)
   },
   hideLiveChatReplay: function () {
     return this.$store.getters.getHideLiveChatReplay

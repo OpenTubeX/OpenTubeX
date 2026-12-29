@@ -11,10 +11,10 @@
   gap: 8px;
 }
 
-/* About the height of a video. Without it, the end of the list would show, and
-   load more, before the videos in between are rendered. */
-.recommendationsContent > :empty {
-  min-block-size: 104px;
+/* Rows that never mounted estimate a default row; released rows keep their
+   measured height. Without it, the end of the list would show and load more. */
+.recommendationItem.windowedListShell {
+  block-size: 104px;
 }
 
 .recommendationsMore {

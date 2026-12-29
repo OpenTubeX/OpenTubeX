@@ -72,18 +72,27 @@
         >
           {{ $t('Video.Up Next Filters Hide All') }}
         </p>
-        <!-- Match the five loading rows so the card is populated when the skeleton disappears. -->
+        <!-- Match the five loading rows so the card is populated when the skeleton disappears or filters change. -->
         <template v-else>
-          <FtListVideoLazy
+          <FtWindowedListItem
             v-for="(video, index) in visibleData"
             :key="video.videoId"
-            :data="video"
-            appearance="recommendation"
-            force-list-type="list"
-            :initial-visible-state="index < 5"
-            :use-channels-hidden-preference="true"
-            @pause-player="pausePlayer"
-          />
+            class="recommendationItem"
+            :keep-mounted="index < 5"
+          >
+            <FtBlockedItem
+              :blocked="isBlurredByBlockLists(video, { hideChannelsBasedOnText: false })"
+              :reveal-key="video.videoId"
+            >
+              <FtListVideo
+                :data="video"
+                appearance="recommendation"
+                force-list-type="list"
+                can-hide-video
+                @pause-player="pausePlayer"
+              />
+            </FtBlockedItem>
+          </FtWindowedListItem>
         </template>
         <!-- After a failed page, the button tries again -->
         <FtAutoLoadNextPageWrapper
@@ -117,8 +126,9 @@ import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtBlockedItem from '../FtBlockedItem/FtBlockedItem.vue'
 import FtButton from '../FtButton/FtButton.vue'
 import FtCard from '../ft-card/ft-card.vue'
-import FtListVideoLazy from '../FtListVideoLazy.vue'
+import FtListVideo from '../FtListVideo/FtListVideo.vue'
 import FtRetryImage from '../FtRetryImage.vue'
+import FtWindowedListItem from '../FtWindowedListItem/FtWindowedListItem.vue'
 import WatchVideoRecommendationOptions from './WatchVideoRecommendationOptions.vue'
 import { isBlurredByBlockLists } from '../../helpers/blockedItems'
 import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
@@ -156,7 +166,7 @@ const props = defineProps({
   }
 })
 
-const autoLoadRevision = useAutoLoadRevision(() => props.nextPage)
+const autoLoadRevision = useAutoLoadRevision(() => props.nextPage, () => props.autoLoad)
 
 const visibleData = computed(() => props.offline
   ? props.data

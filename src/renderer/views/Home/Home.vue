@@ -879,7 +879,7 @@ async function loadMoreRecommendations() {
   }
   recommendationsPaused.value = true
 }
-const recommendationAutoLoadRevision = useAutoLoadRevision(() => recommendations.value.length)
+const recommendationAutoLoadRevision = useAutoLoadRevision(() => recommendations.value.length, () => autoLoadSectionId.value === 'recommendations')
 
 const youtubeRecommendationFeed = reactive(useHomeYouTubeRecommendations(
   computed(() => visibleSections.value.some(section => section.id === 'youtubeRecommendations'))

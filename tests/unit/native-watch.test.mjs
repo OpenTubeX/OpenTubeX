@@ -565,3 +565,16 @@ test('tablets get the saved places of the panels, and what a sheet showed become
   assert.equal(theater.possible, true)
   assert.ok(state().actions.some(({ id }) => id === 'customizeLayout'))
 })
+
+test('a page of Up Next that failed to load leaves no error to the next video', async t => {
+  t.mock.method(console, 'error', () => {})
+  const page = await openPage('/watch/upnextvid01')
+  await page.load(1)
+  page.vm.setRecommendedVideos([{ videoId: 'recommend01' }], async () => { throw new Error('No connection') })
+  const upNext = getList(`${page.sessionId}/upNext`)
+  await upNext.more()
+  assert.deepEqual([upNext.state.error, upNext.options.hasMore()], ['No connection', true])
+  await core.call('watch.navigate', { sessionId: page.sessionId, route: '/watch/upnextvid02' })
+  await until(() => page.commands('load').some(({ videoId }) => videoId === 'upnextvid02'))
+  assert.deepEqual([upNext.state.error, upNext.options.hasMore()], [null, false])
+})

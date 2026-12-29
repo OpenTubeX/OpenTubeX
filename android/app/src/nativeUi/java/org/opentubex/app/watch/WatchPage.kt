@@ -235,7 +235,7 @@ private fun VideoPage(ui: WatchUi, handle: WatchHandle?, isPreview: Boolean) = B
     val commentsBelow = !usesSheets && "comments" in layout.below
     val showsCommentsInline = commentsBelow && state?.panels?.comments == true
     if (upNext != null) {
-        val column = listOf(layout.start, layout.below, layout.end).firstOrNull { "recommendations" in it }.orEmpty().filter { it != "comments" || state?.panels?.comments == true }
+        val column = listOf(layout.start, layout.below, layout.end).firstOrNull { "recommendations" in it }.orEmpty().filter { it in places.shown }
         // It would move the panels after it out of reach if it grew by itself.
         val isLast = if (columns == 0) !showsCommentsInline else column.lastOrNull() == "recommendations"
         val isDocked = ui.isUpNextDocked

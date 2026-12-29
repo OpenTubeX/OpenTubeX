@@ -134,9 +134,10 @@ test('Up Next loads more videos at its end, or on request where the comments fol
   await loadMore.scrollIntoViewIfNeeded()
   await expect(videos.last().locator('.ft-list-video')).toBeVisible()
   expect(requested).toEqual([])
-  await loadMore.click()
+  await loadMore.focus()
+  await page.keyboard.press('Enter')
   await expect(videos).toHaveCount(40)
-  await expect(loadMore).toBeVisible()
+  await expect(loadMore).toBeFocused()
   expect(requested).toEqual(['up-next-2'])
 
   // Beside the video, nothing follows Up Next.
