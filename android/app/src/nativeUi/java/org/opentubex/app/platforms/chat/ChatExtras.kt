@@ -88,6 +88,7 @@ internal fun EmotePicker(ui: MediaUi, revision: Int, modifier: Modifier = Modifi
     }
     val grid = rememberLazyGridState()
     fun visiblePages() = grid.layoutInfo.visibleItemsInfo.map { it.index / PAGE }.distinct()
+    LaunchedEffect(grid) { snapshotFlow { visiblePages() }.collect { visible -> failed.retainAll(visible.toSet()) } }
     LaunchedEffect(ui, query, revision) {
         failed.clear()
         if (!load(0)) {
@@ -98,7 +99,6 @@ internal fun EmotePicker(ui: MediaUi, revision: Int, modifier: Modifier = Modifi
         pages.keys.retainAll(setOf(0))
         // Not from the entries themselves, as each one on screen would load the page that they share.
         snapshotFlow { visiblePages().find { it !in pages && it !in failed } }.filterNotNull().collect { page ->
-            failed.retainAll(visiblePages().toSet())
             if (load(page)) return@collect
             delay(RETRY_MS)
             if (!load(page)) failed += page
