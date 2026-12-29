@@ -61,7 +61,8 @@ public class HomeWidgetsPageTest {
             await(scenario, STORE + "?.state.history.continueWatchingRevision > 0");
             skipTutorial(scenario);
             evaluate(scenario, "void " + STORE + ".dispatch('updateHistory', { videoId: 'jNQXAC9IVRw', title: 'Me at the zoo', " +
-                "author: 'jawed', lengthSeconds: 19, watchProgress: 7.5, timeWatched: Date.now(), isWatched: false, type: 'video' })");
+                "author: 'jawed', lengthSeconds: 19, watchProgress: 7.5, timeWatched: Date.now(), isWatched: false, type: 'video', " +
+                "lastViewedPlaylistId: 'PLwidget', lastViewedPlaylistType: 'local' })");
             // The data waits for a widget, so that playback doesn't write it every few seconds.
             // Adding one shows it right away.
             AppWidgetHost host = new AppWidgetHost(context, 1);
@@ -74,9 +75,10 @@ public class HomeWidgetsPageTest {
             assertEquals(19, video.length());
 
             Intent intent = HomeWidgets.videoIntent(context, video).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            assertEquals("https://www.youtube.com/watch?v=jNQXAC9IVRw&t=7s", intent.getDataString());
+            assertEquals("opentubex://open/video/jNQXAC9IVRw/7", intent.getDataString());
             context.startActivity(intent);
-            await(scenario, "location.hash.startsWith('#/watch/jNQXAC9IVRw') && location.hash.includes('timestamp=7')");
+            await(scenario, "location.hash.startsWith('#/watch/jNQXAC9IVRw') && location.hash.includes('timestamp=7') && " +
+                "location.hash.includes('playlistId=PLwidget')");
 
             // The watch page saves its video to history, so leave it first.
             evaluate(scenario, "location.hash = '#/subscriptions'");
