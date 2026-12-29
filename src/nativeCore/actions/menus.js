@@ -3,6 +3,7 @@
 // what the user picks, as most conditions and effects are in its store.
 import store from '../../renderer/store/index'
 import { usesInvidiousInstance } from '../../apiBackends'
+import { removeTrackingParameters } from '../../trackingParameters'
 import { getChannelLinkDetails, getChannelLinkMenuItems, openPlatformChannelWebsite } from '../../renderer/helpers/channel-context-menu'
 import { isExternalMediaHistoryId, externalMediaHistoryItem, getExternalMediaHistoryId } from '../../renderer/helpers/externalMediaHistory'
 import { getGroupIconProp } from '../../renderer/helpers/groups.js'
@@ -491,6 +492,7 @@ function mediaMenu(item, data, context, place) {
 
 /** @param {string} url @param {{ id: string, name: string } | null} platform @param {MenuItem | null} [devices] @returns {MenuItem[]} */
 function linkItems(url, platform, devices) {
+  url = removeTrackingParameters(url)
   return [
     { id: 'copyYoutube', label: t('Share.Copy Link'), icon: ['fas', 'link'], run: async () => { await copyToClipboard(url) } },
     {
@@ -642,7 +644,7 @@ function addressItems(url, page, opensInApp = true) {
   const appUrl = location.href.split('#')[0]
   const route = url.startsWith('/') ? url : null
   // The app's own addresses mean nothing outside of it.
-  const outsideUrl = route === null ? url : resolveMobileContextLinkCopyUrl(`${appUrl}#${route}`, appUrl)
+  const outsideUrl = resolveMobileContextLinkCopyUrl(route === null ? url : `${appUrl}#${route}`, appUrl)
   // An address of YouTube or of a channel opens in the app too, see `openMobileContextLink` of src/renderer/App.vue.
   const open = (newTab = false) => route === null ? linkApi['shell.openLink']({ url, title: page.title, newTab }) : openPage(route, { newTab, ...page })
   return [

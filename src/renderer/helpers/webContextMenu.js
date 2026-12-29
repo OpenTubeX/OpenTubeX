@@ -1,6 +1,7 @@
 import { usesInvidiousInstance } from '../../apiBackends'
 import { SEARCH_CHAR_LIMIT } from '../../constants'
 import { buildSearchUrl, parseSearchEngines } from '../../searchEngines'
+import { removeTrackingParameters } from '../../trackingParameters'
 import store from '../store/index'
 import { collapseSeparators } from './menuSeparators'
 import { truncateSelectionForLabel } from './selectionLabel'
@@ -225,7 +226,7 @@ export function getWebContextMenuItems(target, { ignoreLinks = false } = {}) {
     imageUrl !== '' && typeof ClipboardItem === 'function' && menuItem('Context Menu.Copy Image', 'Copy Image', () => copyImage(imageUrl)),
     imageUrl !== '' && menuItem('Context Menu.Copy Image Address', 'Copy Image Address', () => copyToClipboard(imageUrl)),
     { type: 'separator' },
-    linkUrl !== '' && !isInAppUrl && menuItem('Context Menu.Copy Link', 'Copy Link', () => copyToClipboard(linkUrl)),
+    linkUrl !== '' && !isInAppUrl && menuItem('Context Menu.Copy Link', 'Copy Link', () => copyToClipboard(removeTrackingParameters(linkUrl))),
     isInAppUrl && isShareableOpenTubeXRoute(linkRoute) &&
       menuItem('Context Menu.Copy YouTube Link', 'Copy YouTube Link', () => copyToClipboard(transformOpenTubeXRouteUrl(linkRoute, true))),
     isInAppUrl && isShareableOpenTubeXRoute(linkRoute) &&

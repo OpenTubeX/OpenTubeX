@@ -63,6 +63,7 @@ import { buildProxyUrl, DEFAULT_PROXY_SETTINGS, isConfiguredProxyChallenge, isEx
 import { createBackgroundExternalLinkOpener } from './backgroundExternalLink'
 import { isInvidiousInstanceUrl } from './invidiousAuthorization'
 import { usesInvidiousApi, usesInvidiousInstance } from '../apiBackends'
+import { removeTrackingParameters } from '../trackingParameters'
 import { readHeader, RendererCors } from './rendererCors'
 import { RequestErrors } from './requestErrors'
 import { TabManager } from './tabs/TabManager'
@@ -483,7 +484,7 @@ function runApp() {
         {
           label: contextMenuLabel('Copy Link'),
           visible: visible && !isInAppUrl,
-          click: () => copy(parameters.linkURL)
+          click: () => copy(removeTrackingParameters(parameters.linkURL))
         },
         {
           label: contextMenuLabel('Copy YouTube Link'),

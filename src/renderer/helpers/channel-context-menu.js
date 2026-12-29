@@ -9,6 +9,7 @@ import { isPlatformEnabled } from './enabledPlatforms'
 import { copyToClipboard, openExternalLink, showToast } from './utils'
 import { getPlatform } from '../../platforms/index'
 import { getPlatformChannelKey } from '../../platforms/routes'
+import { removeTrackingParameters } from '../../trackingParameters'
 
 export { channelUnsubscribeConfirmation }
 
@@ -315,7 +316,7 @@ function getPlatformChannelLinkMenuItems({ platform, id, name, avatar, url: link
     run: async () => {
       let url
       try {
-        url = linkUrl ?? await getPlatformChannelUrl(platform, id)
+        url = linkUrl ? removeTrackingParameters(linkUrl) : await getPlatformChannelUrl(platform, id)
       } catch (error) {
         showChannelLoadError(error, t)
         return

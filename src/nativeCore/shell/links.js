@@ -16,6 +16,7 @@ import store from '../../renderer/store/index'
 import { getNotificationOpenFeedItem, getNotificationOpenLiveStream, getNotificationOpenUrl } from '../../notificationHistory'
 import { getPlatformChannelRoute } from '../../platforms/routes'
 import { isVideoId } from '../../sharedUtils.js'
+import { removeTrackingParameters } from '../../trackingParameters'
 import { isTwitchSitePage } from '../../twitchUrls'
 import { askApp, openPage } from './app.js'
 
@@ -83,6 +84,7 @@ export async function openYoutubeLink(url, { title, ...options } = {}) {
 
 /** @param {string} url */
 export async function openExternalLink(url) {
+  url = removeTrackingParameters(url)
   const handling = store.getters.getExternalLinkHandling
   if (handling === 'doNothing') {
     showToast({ message: t('External link opening has been disabled in Settings → Privacy'), icon: ['fas', 'link-slash'] })
