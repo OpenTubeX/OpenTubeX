@@ -22,11 +22,14 @@ test('rejects late responses from an earlier presentation', () => {
   assert.equal(tracker.isCurrent(currentRequest), true)
 })
 
-function analysisFixture (t, { standard = false, managed = false, enabled = true, video = null } = {}) {
+function analysisFixture (t, { standard = false, managed = false, enabled = true, video = null, levels = null } = {}) {
   const sources = []
   const audioElements = []
   const appended = []
   const contexts = []
+  const frames = new Map()
+  const skips = []
+  let lastFrame = 0
   class Source extends EventTarget {
     static isTypeSupported (type) { return type === 'audio/mp4; codecs="mp4a.40.2"' }
     constructor () {
@@ -68,12 +71,15 @@ function analysisFixture (t, { standard = false, managed = false, enabled = true
       createMediaElementSource = node
       createGain = () => ({ ...node(), gain: { value: 1 } })
       createChannelSplitter = () => ({ ...node(), numberOfOutputs: 2 })
-      createAnalyser = () => ({ ...node(), fftSize: 32 })
+      createAnalyser = () => ({ ...node(), fftSize: 32, getFloatTimeDomainData: samples => levels(audioElements[0].currentTime, samples) })
     },
     MediaSource: standard ? Source : undefined,
     ManagedMediaSource: managed ? ManagedSource : undefined,
-    requestAnimationFrame: () => 1,
-    cancelAnimationFrame: () => {},
+    requestAnimationFrame (callback) {
+      frames.set(++lastFrame, callback)
+      return lastFrame
+    },
+    cancelAnimationFrame: frame => frames.delete(frame),
     document: {
       createElement (tag) {
         assert.equal(tag, 'audio')
@@ -100,7 +106,7 @@ function analysisFixture (t, { standard = false, managed = false, enabled = true
   const renderer = createRenderer({ createComment: () => ({}), insert () {}, remove () {}, parentNode () {}, nextSibling () {} })
   const app = renderer.createApp({
     setup () {
-      analysis = useSilenceSkipping({ enabled: enabledRef, isLive: ref(false), video: ref(video), setCurrentTime () {} })
+      analysis = useSilenceSkipping({ enabled: enabledRef, isLive: ref(false), video: ref(video), setCurrentTime: time => skips.push(time) })
       return () => null
     },
   })
@@ -120,6 +126,12 @@ function analysisFixture (t, { standard = false, managed = false, enabled = true
     audioElements,
     appended,
     contexts,
+    skips,
+    runFrames () {
+      const callbacks = [...frames.values()]
+      frames.clear()
+      for (const callback of callbacks) callback()
+    },
     enabled: enabledRef,
     response,
     openSource,
@@ -260,4 +272,43 @@ test('suspends an analysis graph that finishes starting after playback paused', 
   await f.openSource()
   assert.equal(audio.paused, true)
   assert.equal(f.contexts[0].state, 'suspended')
+})
+
+// Analyzes 60 seconds whose volume `volumeDb` returns for each time, then plays
+// them and returns where playback jumped to.
+async function skippedTo (t, volumeDb) {
+  const video = Object.assign(new EventTarget(), { paused: false, ended: false, muted: false, volume: 1, seeking: false, currentTime: 0 })
+  const f = analysisFixture(t, {
+    standard: true,
+    video,
+    levels (time, samples) {
+      // One peak 14 dB above the average, like the sounds of footsteps or speech
+      const volume = 10 ** (volumeDb(time) / 20)
+      samples.fill(volume * 0.47)
+      samples[0] = volume * 5
+    },
+  })
+  f.response(undefined, [9])
+  f.response({ startTime: 0, endTime: 60 }, [1])
+  const [audio] = f.audioElements
+  Object.assign(audio, { currentTime: 0, buffered: { length: 1, start: () => 0, end: () => 60 } })
+  await f.openSource()
+  for (; audio.currentTime < 60; audio.currentTime += 1 / 15) f.runFrames()
+
+  for (video.currentTime = 0; video.currentTime < 60; video.currentTime += 0.1) {
+    video.dispatchEvent(new Event('play'))
+    f.runFrames()
+    if (f.skips.length > 0 && f.skips.at(-1) > video.currentTime) video.currentTime = f.skips.at(-1)
+  }
+  return f.skips.map(time => Math.round(time))
+}
+
+test('skips the pauses of speech', async t => {
+  // Two seconds of room tone at the end of every ten seconds
+  assert.deepEqual(await skippedTo(t, time => time % 10 < 8 ? -20 : -50), [10, 20, 30, 40, 50, 60])
+})
+
+test('keeps the quiet moments of constant sound', async t => {
+  // Issue #4972: a game's ambient sound between footsteps and shots
+  assert.deepEqual(await skippedTo(t, time => time % 10 < 2 ? -22 : time % 10 < 7 ? -34 : -41), [])
 })
