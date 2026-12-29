@@ -103,6 +103,7 @@ object PlayerStage {
             VideoMorphLayer()
         }
         PlayerSlot.docking = BackDocking
+        PlayerSlot.glow = { Ambient.glow }
         PlayerSlot.exitFullscreen = { fullscreen.isActive.also { if (it) fullscreen.exit() } }
         PlayerSlot.position = { tabId -> WatchSessions.current?.takeIf { it.tabId == tabId }?.let { controller.position } ?: WatchSessions.handle(tabId)?.saved?.positionSeconds }
         PlayerSlot.takesKeys = { slot != null && NavigationKeys.isOnPlayer }
