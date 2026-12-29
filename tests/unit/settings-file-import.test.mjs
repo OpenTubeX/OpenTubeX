@@ -118,6 +118,12 @@ test('an import saves its settings in one piece, and other changes at once', asy
   t.mock.method(db.settings, 'replaceManyAsync', async () => { throw new Error('The disk is full') }, { times: 1 })
   await assert.rejects(Settings.saveTogether(['defaultQuality'], () => Settings.upsert('defaultQuality', '480')))
   assert.equal((await Settings._findOne('defaultQuality')).value, '1080')
+
+  await assert.rejects(Settings.saveTogether(['defaultQuality'], async () => {
+    await Settings.upsert('defaultQuality', '360')
+    throw new Error('Another setting could not be saved')
+  }))
+  assert.equal(await saved('defaultQuality'), '1080')
 })
 
 test('a failed import also takes back the default speed that a lower maximum speed changes', async t => {

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- src/renderer/assets/img/invidious-logo-dark.svg, whose colors come from the tint -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="18dp" android:height="18dp" android:viewportWidth="34.173" android:viewportHeight="34.173">
+    <group android:translateX="26.909" android:translateY="-78.793">
+        <path android:strokeColor="#fff" android:strokeWidth="1.058" android:pathData="M-26.379,95.88a16.557,16.557 0 1,0 33.114,0a16.557,16.557 0 1,0 -33.114,0z" />
+        <path android:fillColor="#fff" android:pathData="m-10.713 89.306-.743 2.64 6.893 13.75h2.034zm-.743 2.64-3.976 13.423.508.15 4.49-15.177zm-4.933 13.228v.53h2.813v-.53z" />
+        <path android:fillColor="#fff" android:pathData="M-11.868,87.186a1.105,1.105 0 1,0 2.21,0a1.105,1.105 0 1,0 -2.21,0z" />
+    </group>
+</vector>

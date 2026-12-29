@@ -127,9 +127,9 @@ import {
   getDownloadTemplateOptions,
   invalidDownloadTimes,
   normalizeDownloadOptions,
-  parseCustomDownloadTemplates,
-  replaceAutomaticDownloadTemplateReferences
+  parseCustomDownloadTemplates
 } from '../../../helpers/downloadTemplates'
+import { deleteDownloadTemplate, saveDownloadTemplate } from '../../../helpers/saveDownloadTemplates'
 import { showToast } from '../../../helpers/utils'
 import { useDownloadFormatOptions } from '../../../composables/useDownloadFormatOptions'
 import { isSafeDownloadFilenameTemplate } from '../../../../ytDlpArguments'
@@ -182,65 +182,88 @@ function openManager() {
   loadTemplateSource(customTemplates.value[0] ? `template:${customTemplates.value[0].name}` : '')
 }
 
+/** Changes when the page starts to edit another template. */
+let draft = 0
+let loadedOptions = ''
+
 function loadTemplateSource(value) {
+  draft++
   const name = customTemplates.value.find(template => `template:${template.name}` === value)?.name ?? ''
   selectedSourceValue.value = value
   selectedTemplateName.value = name
   draftName.value = name
   Object.assign(options, normalizedOptions(getDownloadTemplateOptions(value, customTemplates.value)))
+  loadedOptions = JSON.stringify(options)
 }
 
 function createCopy() {
   const sourceName = selectedTemplateName.value
   if (sourceName === '') return
+  draft++
   selectedSourceValue.value = ''
   selectedTemplateName.value = ''
   draftName.value = t('Settings.Download Settings.Template Copy Name', { name: sourceName })
 }
 
-function updateReferences(oldValue, replacementValue) {
-  if (store.getters.getYtDlpSelectedTemplate === oldValue) {
-    store.dispatch('updateYtDlpSelectedTemplate', replacementValue)
-  }
-  store.dispatch('updateYtDlpAutomaticDownloadRules', rules => replaceAutomaticDownloadTemplateReferences(
-    rules,
-    oldValue,
-    replacementValue
-  ))
-}
+let saving = false
 
-function saveTemplate() {
+async function saveTemplate() {
   const name = draftName.value.trim()
-  if (name === '' || optionsInvalid.value) return
+  if (name === '' || optionsInvalid.value || saving) return
 
   const previousName = selectedTemplateName.value
   if (customTemplates.value.some(template => template.name === name && template.name !== previousName)) {
     showToast({ message: t('Downloads.Template Name Exists', { name }), icon: ['fas', 'circle-exclamation'] })
     return
   }
-  const templates = customTemplates.value.filter(template => template.name !== previousName)
-  templates.push({ name, options: normalizedOptions(options) })
-  store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(templates))
-
-  if (previousName !== '' && previousName !== name) {
-    updateReferences(`template:${previousName}`, `template:${name}`)
+  draftName.value = name
+  const savedDraft = draft
+  saving = true
+  const saved = await saveDownloadTemplate({ name, options: normalizedOptions(options) }, previousName)
+  saving = false
+  if (!saved) {
+    showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+    return
   }
 
-  selectedTemplateName.value = name
-  selectedSourceValue.value = `template:${name}`
-  draftName.value = name
+  if (draft === savedDraft) {
+    selectedTemplateName.value = name
+    selectedSourceValue.value = `template:${name}`
+  } else if (previousName !== '' && selectedTemplateName.value === previousName) {
+    // Opened again before it was saved, so the page shows what it was
+    if (draftName.value === previousName && JSON.stringify(options) === loadedOptions) loadTemplateSource(`template:${name}`)
+    else {
+      // Its edits are not saved yet
+      selectedTemplateName.value = name
+      selectedSourceValue.value = `template:${name}`
+      if (draftName.value === previousName) draftName.value = name
+    }
+  }
   showToast({ message: t('Downloads.Template Saved', { name }), icon: ['fas', 'floppy-disk'] })
 }
 
-function deleteTemplate() {
+async function deleteTemplate() {
   const name = selectedTemplateName.value
-  if (name === '') return
+  if (name === '' || saving) return
 
-  store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(
-    customTemplates.value.filter(template => template.name !== name)
-  ))
-  updateReferences(`template:${name}`, 'video:best')
-  loadTemplateSource('')
+  const nameBefore = draftName.value
+  const optionsBefore = JSON.stringify(options)
+  saving = true
+  const deleted = await deleteDownloadTemplate(name)
+  saving = false
+  if (!deleted) {
+    showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  if (selectedTemplateName.value !== name) return
+  if (draftName.value === nameBefore && JSON.stringify(options) === optionsBefore) {
+    loadTemplateSource('')
+  } else {
+    // The user edited it meanwhile, so the draft stays as a new template
+    draft++
+    selectedSourceValue.value = ''
+    selectedTemplateName.value = ''
+  }
 }
 </script>
 

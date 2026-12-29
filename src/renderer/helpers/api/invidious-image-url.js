@@ -9,10 +9,13 @@ const { youtubeImageUrlToInvidious } = createInvidiousFeedParsers(
 export { youtubeImageUrlToInvidious }
 
 /**
- * @param {string} url
+ * Points proxied images to an instance, if there is one, as Yattee servers need
+ * none. Their addresses in comments name no instance, and saved ones can name another.
+ * @param {string} url an address, or HTML with addresses
  * @param {string?} currentInstance
  * @returns {string}
  */
 export function invidiousImageUrlToInvidious(url, currentInstance = null) {
-  return url.replaceAll('/ggpht/', `${currentInstance}/ggpht/`)
+  if (!currentInstance) return url
+  return url.replaceAll(/(?:https?:\/\/[^\s"'<>]+?)?\/ggpht\//g, `${currentInstance}/ggpht/`)
 }

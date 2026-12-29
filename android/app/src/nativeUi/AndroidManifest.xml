@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application>
+        <!-- Capacitor plugins address the activity they run in, such as for taps on their
+             notifications. The core's stand-in never opens, so its name leads to the app. -->
+        <activity-alias
+            android:name=".CoreHostActivity"
+            android:exported="false"
+            android:targetActivity=".MainActivity" />
+
+        <!-- The WebView interface mirrors its page's playback in this service. Here the player runs in its own. -->
+        <service
+            android:name=".AndroidMediaSessionService"
+            tools:node="remove" />
+
+        <service
+            android:name=".player.engine.session.PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="true">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

@@ -842,6 +842,7 @@ async function completeReceiver(active) {
   const privacy = active.transfer
   try {
     const { name, ...deviceSystemInfo } = await getCurrentSyncServerDeviceInfo()
+    if (receiver !== active) return
     await store.dispatch('completeSyncServerPairing', {
       serverUrl: active.request.origin,
       username: privacy.username,

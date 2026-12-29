@@ -432,12 +432,12 @@ import {
   getDownloadTemplateOptions,
   invalidDownloadTimes,
   normalizeDownloadOptions,
-  parseCustomDownloadTemplates,
-  replaceAutomaticDownloadTemplateReferences
+  parseCustomDownloadTemplates
 } from '../../helpers/downloadTemplates'
 import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../helpers/downloadSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
+import { deleteDownloadTemplate, saveDownloadTemplate } from '../../helpers/saveDownloadTemplates'
 import { downloadStartedMessage, findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields, openDownloadsButton } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
 import { formatDurationAsTimestamp } from '../../helpers/durationFormat'
@@ -564,22 +564,31 @@ function setOption(key, value) {
 function setSelectedCodec(value) {
   setOption(formatOptionKey.value, value)
 }
-function saveTemplate() {
+let savingTemplate = false
+async function saveTemplate() {
   const name = newTemplateName.value.trim()
-  if (name === '' || optionsInvalid.value) return
+  if (name === '' || optionsInvalid.value || savingTemplate) return
   if (name !== selectedCustomTemplate.value?.name && customTemplates.value.some(template => template.name === name)) {
     showToast({ message: t('Downloads.Template Name Exists', { name }), icon: ['fas', 'circle-exclamation'] })
     return
   }
-  const templates = customTemplates.value.filter(template => template.name !== name)
-  templates.push({ name, options: normalizeOptions(options) })
+  savingTemplate = true
+  const saved = await saveDownloadTemplate({ name, options: normalizeOptions(options) })
+  savingTemplate = false
+  if (!saved) {
+    showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
   const value = `template:${name}`
-  store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(templates))
-  store.dispatch('updateYtDlpSelectedTemplate', value)
-  selectedTemplate.value = value
-  isDirty.value = false
-  newTemplateName.value = ''
-  showSaveTemplatePrompt.value = false
+  // The user can have changed the options or the name meanwhile
+  if (optionsMatchTemplate(value)) {
+    store.dispatch('updateYtDlpSelectedTemplate', value)
+    selectedTemplate.value = value
+    isDirty.value = false
+  } else if (selectedTemplate.value === value) {
+    isDirty.value = true
+  }
+  if (newTemplateName.value.trim() === name) closeSaveTemplatePrompt()
   showToast({ message: t('Downloads.Template Saved', { name }), icon: ['fas', 'floppy-disk'] })
 }
 function openSaveTemplatePrompt() {
@@ -591,48 +600,57 @@ function closeSaveTemplatePrompt() {
   showSaveTemplatePrompt.value = false
   newTemplateName.value = ''
 }
-function deleteTemplate() {
-  if (!selectedCustomTemplate.value) return
-  const deletedValue = `template:${selectedCustomTemplate.value.name}`
-  const templates = customTemplates.value.filter(template => template.name !== selectedCustomTemplate.value.name)
-  store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(templates))
-  store.dispatch('updateYtDlpSelectedTemplate', 'video:best')
-  store.dispatch('updateYtDlpAutomaticDownloadRules', rules => replaceAutomaticDownloadTemplateReferences(
-    rules,
-    deletedValue,
-    'video:best'
-  ))
-  loadTemplate('video:best')
+async function deleteTemplate() {
+  if (!selectedCustomTemplate.value || savingTemplate) return
+  const { name } = selectedCustomTemplate.value
+  const optionsBefore = JSON.stringify(normalizeOptions(options))
+  savingTemplate = true
+  const deleted = await deleteDownloadTemplate(name)
+  savingTemplate = false
+  if (!deleted) {
+    showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  if (selectedTemplate.value !== `template:${name}`) return
+  if (JSON.stringify(normalizeOptions(options)) === optionsBefore) {
+    loadTemplate('video:best')
+  } else {
+    // The user changed the options meanwhile, which stay without the template
+    selectedTemplate.value = 'video:best'
+    isDirty.value = true
+  }
 }
 
 // Positions start at 1, like the file names' playlist index. Videos of YouTube playlists keep
 // their index, which counts the entries the playlist page leaves out.
 const selectableVideos = computed(() => props.isPlaylist
-  ? props.videos.map((video, index) => ({
-      videoId: video.videoId,
-      title: video.title,
-      position: props.playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1
-    }))
+  ? props.videos.map((video, index) => {
+      const position = props.playlistId !== '' && Number.isSafeInteger(video.index) && video.index >= 0 ? video.index + 1 : index + 1
+      // Positions change with the user's own playlists, whose entries have an ID
+      return { videoId: video.videoId, title: video.title, position, id: video.playlistItemId ?? position }
+    })
       .filter(video => typeof video.videoId === 'string' && video.videoId !== '')
   : [])
 // New pages of a YouTube playlist load as selected, so remember the deselected videos
-const deselectedVideoPositions = ref(new Set())
-const selectedVideos = computed(() => selectableVideos.value.filter(video => !deselectedVideoPositions.value.has(video.position)))
+const deselectedVideos = ref(new Set())
+const selectedVideos = computed(() => selectableVideos.value.filter(video => !deselectedVideos.value.has(video.id)))
 const partialVideoSelection = computed(() => selectedVideos.value.length < selectableVideos.value.length)
 const selectedVideoPositions = computed({
   get: () => selectedVideos.value.map(video => video.position),
   set: (positions) => {
     const selected = new Set(positions)
-    deselectedVideoPositions.value = new Set(selectableVideos.value
-      .filter(video => !selected.has(video.position)).map(video => video.position))
+    deselectedVideos.value = new Set(selectableVideos.value
+      .filter(video => !selected.has(video.position)).map(video => video.id))
   }
 })
 // Selecting every video downloads the whole playlist, including videos that aren't loaded yet
 const videoSelectionTotal = computed(() => Math.max(selectableVideos.value.length, props.videoCount))
 const selectedVideoCount = computed(() => partialVideoSelection.value ? selectedVideos.value.length : videoSelectionTotal.value)
-const tooManyVideosSelected = computed(() => partialVideoSelection.value && selectedVideos.value.length > MAX_LOCAL_PLAYLIST_VIDEOS)
-const videoSelectionValid = computed(() => !partialVideoSelection.value ||
-  (selectedVideos.value.length > 0 && !tooManyVideosSelected.value && !props.videosLoading))
+// A whole YouTube playlist downloads by its own ID, the user's own playlists by the IDs of their videos
+const tooManyVideosSelected = computed(() =>
+  (partialVideoSelection.value ? selectedVideos.value.length : props.videoIds.length) > MAX_LOCAL_PLAYLIST_VIDEOS)
+const videoSelectionValid = computed(() => !tooManyVideosSelected.value &&
+  (!partialVideoSelection.value || (selectedVideos.value.length > 0 && !props.videosLoading)))
 function handleVideoSelectionToggle(event) {
   if (event.target.open) emit('select-videos')
 }
