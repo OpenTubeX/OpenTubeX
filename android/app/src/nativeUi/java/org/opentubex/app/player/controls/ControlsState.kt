@@ -6,6 +6,18 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+
+/**
+ * Waits until [state] has stayed the same for [timeMs]. An effect with it as a key only starts anew with the next frame,
+ * and on a busy device that can come after the end of a mere delay, which then hides what somebody has just used.
+ */
+internal suspend fun awaitUnchanged(timeMs: Long, state: () -> Any?) {
+    do {
+        val last = state()
+        delay(timeMs)
+    } while (state() != last)
+}
 
 /** Which of the player's controls show. */
 @Stable

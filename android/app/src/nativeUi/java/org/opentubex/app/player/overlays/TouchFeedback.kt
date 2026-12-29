@@ -51,7 +51,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.opentubex.app.core.t
@@ -62,6 +61,7 @@ import org.opentubex.app.design.rememberHaptics
 import org.opentubex.app.design.tabular
 import org.opentubex.app.player.controls.Glass
 import org.opentubex.app.player.controls.OnVideo
+import org.opentubex.app.player.controls.awaitUnchanged
 import org.opentubex.app.player.controls.formatSeconds
 import org.opentubex.app.player.controls.glass
 
@@ -96,7 +96,7 @@ internal fun BoxScope.TouchLock(onUnlock: () -> Unit) {
     val haptics = rememberHaptics()
     LaunchedEffect(touches, isHeld) {
         if (isHeld) return@LaunchedEffect
-        delay(UNLOCK_SHOWN_MS)
+        awaitUnchanged(UNLOCK_SHOWN_MS) { touches to isHeld }
         isShown = false
     }
     BackHandler {

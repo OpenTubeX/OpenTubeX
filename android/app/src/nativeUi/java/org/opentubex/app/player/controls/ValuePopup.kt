@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import org.opentubex.app.core.t
 import org.opentubex.app.design.ControlFillScope
 import org.opentubex.app.design.FtIcon
@@ -76,7 +75,7 @@ internal fun ValuePopupView(popup: ValuePopup, modifier: Modifier = Modifier) {
     if (value != null) shown = value
     LaunchedEffect(value) {
         if (value == null || value.stays) return@LaunchedEffect
-        delay(VISIBLE_MS)
+        awaitUnchanged(VISIBLE_MS) { popup.value }
         popup.hide()
     }
     AnimatedVisibility(
