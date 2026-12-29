@@ -651,6 +651,7 @@ test.describe('video downloads', () => {
       'fi'
     ], { ytDlpDownloadFolderPath: downloadFolder })
 
+    await page.bringToFront()
     const result = await page.evaluate((thumbnail) => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
       title: 'Downloaded demo',
@@ -687,6 +688,7 @@ test.describe('video downloads', () => {
       const download = (await window.ftElectron.ytDlpListDownloads()).find(record => record.id === id)
       return download.sizeBytes
     }, result.id)).toBe(DEMO_MEDIA_LENGTH)
+    await page.bringToFront()
     const audioResult = await page.evaluate((thumbnail) => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
       title: 'Downloaded audio alternative',
@@ -791,6 +793,7 @@ test.describe('video downloads', () => {
       'exit 1'
     ], { ytDlpDownloadFolderPath: unavailableDownloadFolder })
 
+    await page.bringToFront()
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
       title: 'Unavailable download folder',
@@ -818,6 +821,7 @@ test.describe('video downloads', () => {
       `printf '%s"eeeeeeeeeee"\\t${duration}\\tNA\\tNA\\t"${downloadedFile}"\\n' "$file_prefix"`
     ], { ytDlpDownloadFolderPath: app.userDataDir })
 
+    await page.bringToFront()
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
       title: 'Downloaded audio',
@@ -850,6 +854,7 @@ test.describe('video downloads', () => {
       `printf '%s"eeeeeeeeeee"\\t1\\tNA\\tNA\\t"${downloadedDirectory}"\\n' "$file_prefix"`
     ], { ytDlpDownloadFolderPath: app.userDataDir })
 
+    await page.bringToFront()
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'eeeeeeeeeee',
       title: 'Directory download',
@@ -874,6 +879,7 @@ test.describe('video downloads', () => {
       `printf '%s"fffffffffff"\\tNA\\tNA\\tNA\\t"${missingFile}"\\n' "$file_prefix"`
     ], { ytDlpDownloadFolderPath: app.userDataDir })
 
+    await page.bringToFront()
     const result = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       playlistId: 'PL1234567890',
       playlistKey: 'PL1234567890',
@@ -1204,6 +1210,7 @@ test.describe('video downloads', () => {
       'exit 1'
     ])
 
+    await page.bringToFront()
     const original = await page.evaluate(() => window.ftElectron.ytDlpDownload({
       videoId: 'ffffffffffg',
       title: 'Concurrent retry',
@@ -1214,6 +1221,8 @@ test.describe('video downloads', () => {
     }, original.id)).toBe('failed')
     await writeFile(attemptsFile, '')
 
+    // The app only starts downloads for a focused window
+    await page.bringToFront()
     const results = await page.evaluate(async (id) => {
       const record = (await window.ftElectron.ytDlpListDownloads()).find(download => download.id === id)
       return Promise.all([
@@ -1222,8 +1231,7 @@ test.describe('video downloads', () => {
       ])
     }, original.id)
 
-    expect(results.filter(result => result && 'id' in result)).toHaveLength(1)
-    expect(results.filter(result => result?.error === 'download-already-retrying')).toHaveLength(1)
+    expect(results).toEqual([{ id: expect.any(Number) }, { error: 'download-already-retrying' }])
     await expect.poll(() => readFile(attemptsFile, 'utf8')).toBe('retry\n')
   })
 })
