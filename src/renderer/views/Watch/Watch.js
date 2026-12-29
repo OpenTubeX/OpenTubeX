@@ -483,6 +483,8 @@ export default defineComponent({
       // The video whose queued copy was last looked for when it started playing
       queueCheckedVideoId: null,
       openedFromQueue: false,
+      /** @type {{ playlistId: string, playlistType: string, playlistItemId?: string } | null} the playlist the queued video was added from */
+      queuedFromPlaylist: null,
       autoplayCountdown: null,
       waitingForPlaylistContinuation: false,
       blockVideoAutoplay: false,
@@ -1159,6 +1161,8 @@ export default defineComponent({
         this.videoLoadGeneration++
         return
       }
+      // Playing on its own afterwards keeps this playlist
+      if (this.tabRoute.query.playlistId) this.queuedFromPlaylist = null
       if (
         !('timestamp' in this.tabRoute.query) &&
         this.watchRouteWithoutTimestamp(fullPath) ===
@@ -1246,6 +1250,12 @@ export default defineComponent({
     },
     canSkipToNextVideo() {
       this.syncMediaSessionSkipHandlers()
+    },
+    // Playing the open video from the queue loads no page that takes the item.
+    '$store.state.watchQueue.playedVideo'(video) {
+      if (video?.videoId !== this.videoId || !this.isCurrentlyPresented()) return
+      this.$store.commit('setPlayedQueueVideo', null)
+      this.handleQueuedReplay(video)
     },
     canSkipToPreviousVideo() {
       this.syncMediaSessionSkipHandlers()
@@ -1526,8 +1536,9 @@ export default defineComponent({
         const previousVideoId = this.videoId
         this.videoId = this.tabRoute.params.id
         const videoIdChanged = this.videoId !== previousVideoId
+        // The queue can also play the open video from another link
+        if (videoIdChanged || this.$store.state.watchQueue.playedVideo?.videoId === this.videoId) this.takePlayedQueueVideo()
         if (videoIdChanged) {
-          this.takePlayedQueueVideo()
           this.watchedPlaylistVideoRemoval = null
           this.useCustomShortsPlayerForCurrentVideo = this.shortsPlayerEnabled()
           this.youTubeAccountPlaybackVideoId = null
@@ -3231,7 +3242,9 @@ export default defineComponent({
 
     handlePlaylistPersisting: function () {
       const playlist = this.lastViewedPlaylistUpdate()
-      if (playlist) this.saveLastViewedPlaylist(playlist)
+      if (!playlist) return
+      this.pendingLastViewedPlaylist = playlist
+      this.saveLastViewedPlaylist(playlist)
     },
 
     /**

@@ -351,6 +351,9 @@ test('saves the queue to a new playlist and appends a playlist to the queue in i
   await expect(page.getByText('Playlist added to queue', { exact: true })).toBeVisible()
   expect(await page.evaluate(() => window.$store.getters.getWatchQueue.map(item => item.title)))
     .toEqual([...queuedTitles, 'Saved video C', 'Saved video B', 'Saved video A'])
+  // The history can reopen the videos in the playlist once the queue plays them.
+  expect((await page.evaluate(() => window.$store.getters.getWatchQueue.at(-1))).fromPlaylist)
+    .toEqual({ playlistId: playlist._id, playlistType: 'user', playlistItemId: playlist.videos[0].playlistItemId })
   expect((await getPlaylist()).videos.map(video => video.videoId)).toEqual(savedIds)
 })
 
