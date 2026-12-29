@@ -275,6 +275,8 @@ test('cancelling explicit tray Close restores normal close-to-tray behavior', as
     globalThis.testTrayMenu.items[0].submenu.items.find(item => item.label === 'Close').click()
   })
   await expect.poll(() => app.electronApp.evaluate(() => globalThis.testClosePrompts)).toBe(1)
+  // This can run before the app has handled the answer, and it ignores a close until then.
+  await app.electronApp.evaluate(() => new Promise(resolve => setImmediate(resolve)))
   await app.electronApp.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close())
   await expect.poll(() => windowVisible(app)).toBe(false)
   expect(await app.electronApp.evaluate(() => globalThis.testClosePrompts)).toBe(1)
