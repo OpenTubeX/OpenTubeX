@@ -2,6 +2,7 @@
 // Turns the HTML of descriptions, comments, titles and chat messages into
 // spans, which Compose draws without an HTML parser. Only text, links, a few
 // text styles and images pass, whatever the HTML holds.
+import { toRaw } from 'vue'
 import { toLink } from '../format/links.js'
 
 /**
@@ -161,5 +162,25 @@ export function htmlToSpans(html, { timestamps = false, highlight = '' } = {}) {
     last.text = last.text.replace(/\n$/, '')
     if (last.text === '' && !last.image) spans.pop()
   }
+  return spans
+}
+
+/** @type {WeakMap<object, { html: string | null | undefined, highlight: string, spans: TextSpan[] }>} */
+const lastSpans = new WeakMap()
+
+/**
+ * As `htmlToSpans`, but parses the text of a comment or message again only once
+ * it changed. A slice reads all of its list again when anything in one changes.
+ * @param {object} owner has one such text, always with the same `timestamps`
+ * @param {string | null | undefined} html
+ * @param {{ timestamps?: boolean, highlight?: string }} [options]
+ */
+export function cachedSpans(owner, html, options) {
+  const key = toRaw(owner)
+  const highlight = options?.highlight ?? ''
+  const last = lastSpans.get(key)
+  if (last && last.html === html && last.highlight === highlight) return last.spans
+  const spans = htmlToSpans(html, options)
+  lastSpans.set(key, { html, highlight, spans })
   return spans
 }

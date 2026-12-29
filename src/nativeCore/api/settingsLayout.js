@@ -253,18 +253,17 @@ export const settingLayoutApi = {
   /** @param {{ id: string, placement: Placement }} input */
   'settings.placeControl': async ({ id, placement }) => {
     const bar = /** @type {string[]} */ (getters.getControlBarButtons)
-    if (placement === 'bar') await saveBar([...bar, id])
-    else if (bar.includes(id)) await saveBar(bar.filter(button => button !== id))
-    // A control that leaves the bar returns to the menu.
-    const others = hiddenControls().filter(control => control !== id)
+    const hidden = hiddenControls()
     const hides = placement === 'hidden'
-    if (menuDefinitions.has(id) && hiddenControls().includes(id) !== hides) {
-      await saveSetting('hiddenPlayerMenuControls', hides ? [...others, id] : others)
-    }
+    // At once, as another profile can be active when the first one is saved.
+    await Promise.all([
+      placement === 'bar' ? saveBar([...bar, id]) : bar.includes(id) && saveBar(bar.filter(button => button !== id)),
+      // A control that leaves the bar returns to the menu.
+      menuDefinitions.has(id) && hidden.includes(id) !== hides &&
+        saveSetting('hiddenPlayerMenuControls', hides ? [...hidden, id] : hidden.filter(control => control !== id)),
+    ])
   },
-  'settings.resetControls': async () => {
-    for (const key of PLACEMENT_SETTINGS) await saveSetting(key, structuredClone(DEFAULT_SETTINGS[key]))
-  },
+  'settings.resetControls': () => Promise.all(PLACEMENT_SETTINGS.map(key => saveSetting(key, structuredClone(DEFAULT_SETTINGS[key])))),
   /** @param {{ kind: 'phone' | 'floating', id: string, shown: boolean }} input */
   'settings.showMiniPlayerPart': ({ kind, id, shown }) => {
     const controls = /** @type {string[]} */ (kind === 'phone' ? getters.getPhoneMiniPlayerControls : getters.getFloatingMiniPlayerControls)

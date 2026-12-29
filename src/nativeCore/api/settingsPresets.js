@@ -9,6 +9,7 @@ import {
 import { SYNC_SETTING_LABELS, SYNC_SETTING_VALUE_LABELS } from '../../renderer/helpers/sync-setting-labels.js'
 import store from '../../renderer/store/index'
 import { DEFAULT_SETTINGS, defaultGetterId, defaultUpdaterId } from '../../renderer/store/modules/settings'
+import { settingsScope } from './settingsSave.js'
 import { locate } from './settingsSearch.js'
 import { t } from './settingsText.js'
 
@@ -86,9 +87,6 @@ function currentPreset({ presets, matches, ignoredKeys }) {
   const ignored = ignoredKeys?.() ?? []
   return findSettingPreset(presets, read, (key, current, presetValue) => ignored.includes(key) || matches(key, current, presetValue))
 }
-
-/** Which profile's settings an edit changes. */
-const settingsScope = () => getters.getProfileSettingsTarget
 
 export const settingPresetSlices = {
   /** The preset that the current values match, by row. */

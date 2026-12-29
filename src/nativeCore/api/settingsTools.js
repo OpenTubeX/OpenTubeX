@@ -153,9 +153,13 @@ export const settingToolsApi = {
     const value = days === '' ? '' : String(count)
     await saveSetting(id, value)
     if (value !== '') {
-      await store.dispatch(RETENTION[id], value)
+      const removed = await store.dispatch(RETENTION[id], value)
       // Frees the removed entries' pages on disk instead of leaving them until a later cleanup.
       await compactAllDatastores().catch(() => {})
+      if (removed === null) {
+        toastError(t('Settings.Storage Settings.Cleanup Failed'))
+        return false
+      }
     }
     toastDone(t('Settings.Privacy Settings.History Retention Saved'))
     return true

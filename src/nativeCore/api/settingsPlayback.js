@@ -5,23 +5,24 @@
 import { DEFAULT_QUICK_PLAYBACK_SPEED_BAR_OPTIONS } from '../../constants.js'
 import { areCaptionSettingsDefault, DEFAULT_CAPTION_SETTINGS, parseCaptionSettings } from '../../renderer/helpers/player/caption-settings.js'
 import store from '../../renderer/store/index'
-import { saveSetting } from './settingsSave.js'
+import { saveSetting, settingsScope } from './settingsSave.js'
 import { t } from './settingsText.js'
 
 const QUICK_SPEED_LIMIT = 14
 
 const captionSettings = () => parseCaptionSettings(store.getters.getDefaultCaptionSettings)
 
-/** What is being saved, which the next change builds on. @type {any} */
-let savingCaptions = null
+/** What is being saved for each profile with its own settings, which the next change there builds on. @type {Map<string | null, any>} */
+const savingCaptions = new Map()
 
 /** @param {any} settings */
 async function saveCaptions(settings) {
-  savingCaptions = settings
+  const scope = settingsScope()
+  savingCaptions.set(scope, settings)
   try {
     await saveSetting('defaultCaptionSettings', JSON.stringify(settings))
   } finally {
-    if (savingCaptions === settings) savingCaptions = null
+    if (savingCaptions.get(scope) === settings) savingCaptions.delete(scope)
   }
 }
 
@@ -84,7 +85,7 @@ export const settingPlaybackSlices = {
 
 export const settingPlaybackApi = {
   /** @param {{ setting: string, value: any }} input */
-  'settings.changeCaption': ({ setting, value }) => saveCaptions({ ...(savingCaptions ?? captionSettings()), [setting]: value }),
+  'settings.changeCaption': ({ setting, value }) => saveCaptions({ ...(savingCaptions.get(settingsScope()) ?? captionSettings()), [setting]: value }),
   'settings.resetCaptions': () => saveCaptions({ ...DEFAULT_CAPTION_SETTINGS }),
   /** Adds the speed that follows the last one. */
   'settings.addQuickSpeed': () => {

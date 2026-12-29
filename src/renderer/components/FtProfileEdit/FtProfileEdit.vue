@@ -314,7 +314,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['new-profile-created', 'cancel-creation'])
+const emit = defineEmits(['new-profile-created', 'profile-deleted', 'cancel-creation'])
 
 const COLOR_VALUES = colors.map(color => color.value)
 
@@ -591,32 +591,30 @@ const defaultProfile = computed(() => store.getters.getDefaultProfile)
 /**
  * @param {'delete' | 'cancel' | null} response
  */
-async function handleDeletePrompt(response) {
-  showDeletePrompt.value = false
+function handleDeletePrompt(response) {
   if (response === 'delete') {
-    const wasDefault = defaultProfile.value === profileId.value
-    const profile = translatedProfileName.value
     if (activeProfile.value._id === profileId.value) {
       store.dispatch('updateActiveProfile', MAIN_PROFILE_ID)
     }
 
-    if (!await store.dispatch('removeProfile', profileId.value)) {
-      showToast({ message: t('Profile.Profile Could Not Be Saved'), icon: ['fas', 'circle-exclamation'] })
-      return
-    }
+    store.dispatch('removeProfile', profileId.value)
 
     showToast({
-      message: t('Profile.Removed {profile} from your profiles', { profile }),
+      message: t('Profile.Removed {profile} from your profiles', { profile: translatedProfileName.value }),
       icon: ['fas', 'trash'],
     })
 
-    if (wasDefault) {
+    if (defaultProfile.value === profileId.value) {
       store.dispatch('updateDefaultProfile', MAIN_PROFILE_ID)
       showToast({
         message: t('Profile.Your default profile has been changed to your primary profile'),
         icon: ['fas', 'user-check'],
       })
     }
+
+    emit('profile-deleted')
+  } else {
+    showDeletePrompt.value = false
   }
 }
 </script>

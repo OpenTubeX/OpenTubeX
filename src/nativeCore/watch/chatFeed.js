@@ -4,7 +4,7 @@
 // whole each time.
 import { watch } from 'vue'
 import { resolveColorValue } from '../../renderer/helpers/colors'
-import { htmlToSpans } from './richText.js'
+import { cachedSpans, htmlToSpans } from './richText.js'
 
 /** Of a Super Chat whose theme color is gone. */
 const FALLBACK_COLOR = '#039be5'
@@ -30,7 +30,7 @@ function describe(comment, revealed, translation) {
       isMember: author.isMember === true,
     },
     badge: comment.badge?.url ? { url: comment.badge.url, label: comment.badge.tooltip ?? '' } : null,
-    text: htmlToSpans(comment.message),
+    text: cachedSpans(comment, comment.message),
     // YouTube says so in place of what a removed message said, until the user reveals it
     deleted: comment.deleted === true,
     original: comment.deleted && revealed ? htmlToSpans(comment.deletedMessage) : null,

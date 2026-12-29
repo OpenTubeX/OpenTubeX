@@ -357,8 +357,7 @@ async function loadSessions(token = props.token) {
         release: '',
       }
       let deviceInfoDecrypted = false
-      // Another account can have signed in since, which must not get this one's device ID.
-      if (session.current && session.device_id !== props.deviceId && requestClient.token === store.getters.getSyncServerToken) {
+      if (session.current && session.device_id !== props.deviceId) {
         await store.dispatch('updateSyncServerDeviceId', session.device_id)
       }
       if (session.encrypted_device_info) {

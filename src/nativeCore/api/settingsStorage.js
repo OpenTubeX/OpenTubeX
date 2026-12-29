@@ -11,7 +11,6 @@ import { deleteAllTranslationModels, getStoredTranslationFiles } from '../../ren
 import { formatNumber } from '../../renderer/helpers/utils'
 import { ytDlp } from '../../renderer/helpers/ytDlp.js'
 import store from '../../renderer/store/index'
-import { clearStoredTabImages, getStoredTabImagesSize } from '../../renderer/tabs/capacitorTabImageStorage'
 import { locale, t, toastDone, toastError } from './settingsText.js'
 
 /** The parts with a segment of their own. The rest share one, so that the chart stays readable at a glance. */
@@ -121,14 +120,14 @@ function chart(parts) {
   }
 }
 
-async function measureUsage() {
+/** @param {number} tabPreviews */
+async function measureUsage(tabPreviews) {
   const unknown = (/** @type {string} */ what) => (/** @type {unknown} */ error) => {
     console.error(`Could not measure ${what}`, error)
     return null
   }
-  const [app, tabPreviews, languageModels, index] = await Promise.all([
+  const [app, languageModels, index] = await Promise.all([
     getAndroidStorageUsage(),
-    getStoredTabImagesSize().catch(unknown('the tab images')),
     getStoredTranslationFiles().then(({ models, engineSize }) => models.reduce((/** @type {number} */ sum, /** @type {any} */ { size }) => sum + size, engineSize))
       .catch(unknown('the language models')),
     getChannelIndexStats().catch(unknown('the channel index')),
@@ -220,7 +219,8 @@ const CLEANUPS = {
   channelIndex: clearChannelIndex,
   sessionSearches: () => store.dispatch('clearSessionSearchHistory'),
   cache: () => mustSucceed(clearAndroidCache()),
-  tabImages: clearStoredTabImages,
+  // The app deletes them itself before it calls.
+  tabImages: () => {},
   languageModels: deleteAllTranslationModels,
   watchHistory: () => mustSucceed(store.dispatch('removeAllHistory')),
   watchStatistics: () => mustSucceed(store.dispatch('clearWatchStats')),
@@ -235,10 +235,13 @@ const CLEANUPS = {
 }
 
 export const settingStorageApi = {
-  /** Measures the storage, which takes a moment. */
-  'settings.storage': async () => {
+  /**
+   * Measures the storage, which takes a moment.
+   * @param {{ tabPreviews: number }} input the bytes of the pictures that the app keeps of its tabs
+   */
+  'settings.storage': async ({ tabPreviews }) => {
     try {
-      const { usage, index } = await measureUsage()
+      const { usage, index } = await measureUsage(tabPreviews)
       const searches = store.getters.getSessionSearchHistory.length
       return {
         ...chart(chartParts(usage)),

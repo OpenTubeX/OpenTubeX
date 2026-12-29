@@ -11,11 +11,12 @@ import {
 } from '../../renderer/helpers/automaticDownloadRules.js'
 import {
   baseDownloadOptions, DEFAULT_DOWNLOAD_TEMPLATES, getDownloadTemplateOptions, normalizeDownloadOptions,
-  parseCustomDownloadTemplates, replaceAutomaticDownloadTemplateReferences,
+  parseCustomDownloadTemplates,
 } from '../../renderer/helpers/downloadTemplates.js'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../renderer/helpers/localSearch.js'
 import { managedToolErrorMessage } from '../../renderer/helpers/managedToolErrors.js'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../renderer/helpers/restricted-playback.js'
+import { deleteDownloadTemplate, saveDownloadTemplate } from '../../renderer/helpers/saveDownloadTemplates'
 import { DEFAULT_THUMBNAIL_FILENAME_PATTERN, parseThumbnailFileName } from '../../renderer/helpers/thumbnailFileName.js'
 import { ytDlp } from '../../renderer/helpers/ytDlp.js'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
@@ -26,15 +27,6 @@ import { errorText, locale, t, toastDone, toastError } from './settingsText.js'
 // --- Templates
 
 const customTemplates = () => parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates)
-
-/** @param {any[]} templates */
-const saveTemplates = templates => saveSetting('ytDlpDownloadTemplates', JSON.stringify(templates))
-
-/** Keeps rules and the last choice on a template that got another name or is gone. @param {string} from @param {string} to */
-async function replaceTemplate(from, to) {
-  if (store.getters.getYtDlpSelectedTemplate === from) await saveSetting('ytDlpSelectedTemplate', to)
-  await saveSetting('ytDlpAutomaticDownloadRules', (/** @type {string} */ rules) => replaceAutomaticDownloadTemplateReferences(rules, from, to))
-}
 
 // --- Rules
 
@@ -183,27 +175,18 @@ export const settingDownloadsApi = {
   'settings.saveDownloadTemplate': async ({ name, previousName, options }) => {
     // The page shows this error too, but only once it was answered.
     if (!isSafeDownloadFilenameTemplate(options.filenameTemplate)) return false
-    const templates = customTemplates()
-    if (templates.some(template => template.name === name && name !== previousName)) {
+    if (customTemplates().some(template => template.name === name && name !== previousName)) {
       toastError(t('Downloads.Template Name Exists', { name }))
       return false
     }
     const saved = { name, options: normalizeDownloadOptions(options, baseDownloadOptions(locale())) }
-    if (previousName === '' || previousName === name) {
-      await saveTemplates([...templates.filter(template => template.name !== name), saved])
-    } else {
-      // The old one stays until nothing uses it anymore, so that a failure leaves no rule without its template.
-      await saveTemplates([...templates, saved])
-      await replaceTemplate(`template:${previousName}`, `template:${name}`)
-      await saveTemplates(customTemplates().filter(template => template.name !== previousName))
-    }
+    if (!await saveDownloadTemplate(saved, previousName)) throw new Error('The download template could not be saved')
     toastDone(t('Downloads.Template Saved', { name }), 'floppy-disk')
     return true
   },
   /** @param {{ name: string }} input */
   'settings.deleteDownloadTemplate': async ({ name }) => {
-    await saveTemplates(customTemplates().filter(template => template.name !== name))
-    await replaceTemplate(`template:${name}`, 'video:best')
+    if (!await deleteDownloadTemplate(name)) throw new Error('The download template could not be deleted')
   },
   /** Uploads count from now on. @param {{ channel: string, enabled: boolean }} input */
   'settings.setAutomaticDownload': ({ channel, enabled }) => {

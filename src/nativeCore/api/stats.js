@@ -22,7 +22,7 @@ import { deepCopy } from '../../renderer/helpers/utils'
 import { summarizeChannelWatchTime, summarizeGroupWatchTime } from '../../renderer/helpers/watchStatsChannels'
 import { createDayLabels, currentWeekWatchSeconds, fromDateKey, startOfWeek, toDateKey, WATCH_STATS_RANGES, watchStatsBucketKey, watchStatsPeriod } from '../../renderer/helpers/watchStatsPeriods'
 import { getPlatformChannelKey, getPlatformChannelRoute, parsePlatformChannelKey } from '../../platforms/routes.js'
-import { showToast } from '../actions/toasts.js'
+import { showError, showToast } from '../actions/toasts.js'
 import { now } from '../format/clock.js'
 import { channelAvatars, imageUrl, platformAvatar, wantDetails } from '../format/details.js'
 import { iconName } from '../format/icons.js'
@@ -356,7 +356,10 @@ export const statsApi = {
   /** @param {{ page: string, ids: string[] }} input */
   'stats.avatars': input => statsPage.get(input).wantAvatars(input.ids),
   'stats.reset': async () => {
-    await store.dispatch('clearWatchStats')
+    if (!await store.dispatch('clearWatchStats')) {
+      showError(t('Settings.Storage Settings.Cleanup Failed'))
+      return
+    }
     showToast({ message: t('Stats.Reset success'), icon: ['fas', 'arrow-rotate-left'] })
   },
   'stats.importedSpeeds': () => {

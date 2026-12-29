@@ -188,26 +188,30 @@ async function startRenderer(input) {
  */
 async function rendererStatus(castId) {
   const { stopped, failed } = await dlnaCast.relayState(castId)
+  // The relay knows nothing about sessions that ended, and reports neither for them.
+  if (dlnaSession?.castId !== castId) return { connected: false }
   if (stopped) {
+    dlnaSession = null
     await dlnaCast.stop(castId)
     return { connected: false }
   }
   if (!failed) return { connected: true, castId }
-  const { payload, combined } = dlnaSession?.castId === castId ? dlnaSession : { payload: null, combined: null }
+  const { payload, combined } = dlnaSession
   /** @type {any} */
   const result = payload?.audioUrl && combined
     ? await dlnaCast.recover(castId, {
         ...instanceAuthorization(), deviceId: payload.deviceId, mediaUrl: combined.url, title: payload.title, startSeconds: payload.startSeconds,
       })
     : { error: 'The native cast relay stopped' }
-  if (result.error) {
-    await dlnaCast.stop(castId).catch(error => console.error(error))
-    throw dlnaError(new Error(result.error))
-  }
   // Stopped while the other file started.
   if (dlnaSession?.castId !== castId) {
-    await dlnaCast.stop(result.castId)
+    if (!result.error) await dlnaCast.stop(result.castId)
     return { connected: false }
+  }
+  if (result.error) {
+    dlnaSession = null
+    await dlnaCast.stop(castId).catch(error => console.error(error))
+    throw dlnaError(new Error(result.error))
   }
   dlnaSession = { castId: result.castId, payload: null, combined }
   return { connected: true, castId: result.castId }

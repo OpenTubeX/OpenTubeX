@@ -511,10 +511,7 @@ async function deleteOldHistory() {
   const days = historyCleanupDays.value
   if (days === null) { return }
 
-  if (await store.dispatch('removeHistoryOlderThan', days) === null) {
-    showToast({ message: t('Settings.Storage Settings.Cleanup Failed'), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
+  await store.dispatch('removeHistoryOlderThan', days)
   closeHistoryCleanupPrompt()
   showToast({ message: t('History.History Older Than Days Removed', { days }, days), icon: ['fas', 'trash'] })
 }

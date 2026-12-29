@@ -325,7 +325,10 @@ export const profilesApi = {
   'profiles.makeDefault': async ({ id }) => {
     const profile = profileOf(id)
     if (!profile) return
-    await store.dispatch('updateDefaultProfile', id)
+    if (!await store.dispatch('updateDefaultProfile', id)) {
+      showError(t('Profile.Profile Could Not Be Saved'))
+      return
+    }
     showToast({ message: t('Profile.Your default profile has been set to {profile}', { profile: translateProfileName(profile, t) }), icon: ['fas', 'user-check'] })
   },
   /** Asks before deleting. @param {{ id: string }} input */
@@ -349,14 +352,17 @@ export const profilesApi = {
     if (!profile || id === MAIN_PROFILE_ID) return
     const name = translateProfileName(profile, t)
     if (store.getters.getActiveProfile._id === id) store.dispatch('updateActiveProfile', MAIN_PROFILE_ID)
-    const wasDefault = store.getters.getDefaultProfile === id
     if (!await store.dispatch('removeProfile', id)) {
       showError(t('Profile.Profile Could Not Be Saved'))
       return
     }
     showToast({ message: t('Profile.Removed {profile} from your profiles', { profile: name }), icon: ['fas', 'trash'] })
-    if (!wasDefault) return
-    await store.dispatch('updateDefaultProfile', MAIN_PROFILE_ID)
+    // Another device can have changed the default meanwhile.
+    if (store.getters.getDefaultProfile !== id) return
+    if (!await store.dispatch('updateDefaultProfile', MAIN_PROFILE_ID)) {
+      showError(t('Profile.Profile Could Not Be Saved'))
+      return
+    }
     showToast({ message: t('Profile.Your default profile has been changed to your primary profile'), icon: ['fas', 'user-check'] })
   },
 

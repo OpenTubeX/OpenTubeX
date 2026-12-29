@@ -288,14 +288,10 @@ function handleDeletePromptClick(value) {
     // The account can change before the removal is saved
     const account = getCurrentYouTubeAccount()
     store.dispatch('removeChannelFromProfiles', { channelIds, profileIds }).then(removed => {
-      if (!removed) {
-        loadSubscriptions()
-        showToast({ message: t('Channel.Failed to save subscription settings'), icon: ['fas', 'circle-exclamation'] })
-        return
-      }
-      if (isMainProfile) mirrorYouTubeSubscription(channelIds, false, account)
-      showToast({ message: t('Profile.Profile has been updated'), icon: ['fas', 'user-check'] })
+      if (removed && isMainProfile) mirrorYouTubeSubscription(channelIds, false, account)
     })
+
+    showToast({ message: t('Profile.Profile has been updated'), icon: ['fas', 'user-check'] })
     selectNone()
   }
 

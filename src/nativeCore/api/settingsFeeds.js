@@ -16,6 +16,7 @@ import { buildRssHubFeedUrl, fetchRssHubInstances, fetchRssHubServices, normaliz
 import { getRelativeTimeFromDate, getTodayDateStrLocalTimezone, showToast } from '../../renderer/helpers/utils'
 import store from '../../renderer/store/index'
 import { offerFile, readPickedText } from './settingsFiles.js'
+import { settingsScope } from './settingsSave.js'
 import { locale, t, toastDone, toastError } from './settingsText.js'
 
 /** @typedef {import('../../renderer/helpers/rssFeeds').RssFeed & { avatar?: string, notifications?: boolean }} Feed */
@@ -224,19 +225,23 @@ export const settingFeedsApi = {
   'settings.rssHubServices': async ({ instance, query = '', limit = 100 }, { signal }) => {
     const url = normalizeRssHubInstance(instance)
     if (url === null) throw new Error(t('Subscriptions.RSS Feeds.RSSHub.Services Could Not Be Loaded'))
+    const scope = settingsScope()
     let services = servicesByInstance.get(url)
     if (!services) {
       services = await fetchRssHubServices(url)
       servicesByInstance.set(url, services)
     }
-    // Another instance can be chosen while the services of this one load.
-    if (!signal.aborted && store.getters.getRssHubInstance !== url) store.dispatch('updateRssHubInstance', url)
+    // Another instance can be chosen while the services of this one load, or another profile, which has its own.
+    if (!signal.aborted && scope === settingsScope() && store.getters.getRssHubInstance !== url) store.dispatch('updateRssHubInstance', url)
     const names = services.map(({ name, url }) => url ? `${name} (${url})` : name)
+    /** @type {Map<string, number>} */
+    const counts = new Map()
+    for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1)
     const text = query.trim().toLocaleLowerCase()
     const matches = services.map((service, index) => ({
       service,
       // Some services share a name and site, so their ID tells them apart.
-      label: names.indexOf(names[index]) === names.lastIndexOf(names[index]) ? names[index] : `${names[index]} · ${service.id}`,
+      label: counts.get(names[index]) === 1 ? names[index] : `${names[index]} · ${service.id}`,
       rank: rankService(service.name.toLocaleLowerCase(), names[index].toLocaleLowerCase(), text),
     })).filter(({ rank }) => rank !== null).sort((a, b) => Number(a.rank) - Number(b.rank))
     return { instance: url, total: matches.length, services: matches.slice(0, limit).map(({ service, label }) => ({ id: service.id, label })) }

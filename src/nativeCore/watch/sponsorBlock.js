@@ -21,13 +21,14 @@ import store from '../../renderer/store/index'
 export function useNativeSponsorBlock({ props, emit, playerState, command }) {
   const { t, locale } = useI18n()
   const { report, position } = playerState
-  let seekAllowed = false
+  /** How many actions of the user may move playback right now, as they can overlap. */
+  let seekPermits = 0
   /** The segments to play, replaced whenever the shared code would draw them again. */
   const playbackSegments = shallowRef(/** @type {any[]} */ ([]))
 
   /** @param {number} seconds */
   function seek(seconds) {
-    if (seekAllowed) command('seek', { position: seconds })
+    if (seekPermits > 0) command('seek', { position: seconds })
   }
 
   // The parts of a media element that the shared code reads
@@ -56,7 +57,7 @@ export function useNativeSponsorBlock({ props, emit, playerState, command }) {
     getUi: () => ({ getControls: () => ({ hideSettingsMenus: () => {} }) }),
     playbackState: { accumulatedSeekSeconds: 0 },
     fullscreenPanels: { dockedPanelMemory: new Map(), dockedPanels: { sponsorBlock: {} }, setDockedPanel: () => {} },
-    seeking: { canSeek: () => seekAllowed, setCurrentTime: seek },
+    seeking: { canSeek: () => seekPermits > 0, setCurrentTime: seek },
     shortsControls: {},
     clearSponsorBlockMarkers: () => { playbackSegments.value = [] },
     refreshSponsorBlockMarkers: () => { playbackSegments.value = [...shared.getSponsorBlockSegments()] },
@@ -68,11 +69,11 @@ export function useNativeSponsorBlock({ props, emit, playerState, command }) {
    * @param {() => T} action something the user started, which may move playback
    */
   function allowSeek(action) {
-    seekAllowed = true
+    seekPermits++
     try {
       return action()
     } finally {
-      seekAllowed = false
+      seekPermits--
     }
   }
 
@@ -85,11 +86,11 @@ export function useNativeSponsorBlock({ props, emit, playerState, command }) {
   async function preview(id, mode) {
     // Typed times that are wrong keep the draft as it was, which must not play instead
     if (!await shared.saveSponsorBlockDraft(id)) return
-    seekAllowed = true
+    seekPermits++
     try {
       await shared.previewSponsorBlockDraft(id, mode)
     } finally {
-      seekAllowed = false
+      seekPermits--
     }
     const draft = shared.sponsorBlockDraftSegments.value.find(segment => segment.id === id)
     if (mode === 'preview' && draft?.previewed && draft.endTime !== null && draft.actionType !== 'full') {

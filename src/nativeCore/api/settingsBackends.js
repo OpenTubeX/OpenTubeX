@@ -79,10 +79,10 @@ export const settingBackendsApi = {
   },
   'settings.testYattee': async () => {
     const { getYatteeServerUrl: url, getYatteeUsername: username, getYatteePassword: password } = store.getters
-    // The app plays media itself, so the server does not need to allow a web page to.
+    // The app plays media itself, so the server does not need to allow a web page to. Watch.js only plays from HTTPS.
     const fetchServer = (/** @type {any} */ address, /** @type {any} */ init) => capacitorHttpFetch(address, { ...init, allowHttp: true })
     const result = /** @type {any} */ (await checkYatteeServer(normalizeYatteeServerUrl(url), createYatteeAuthorization(username, password),
-      { fetch: fetchServer }))
+      { fetch: fetchServer, requireHttps: true }))
     return result.ok
       ? { ok: true, text: t('Settings.General Settings.Yattee Server.Connected', { version: result.version ?? '' }).trim() }
       : { ok: false, text: yatteeError(result) }

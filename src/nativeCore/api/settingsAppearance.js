@@ -16,7 +16,7 @@ import { loadThemeFeed } from '../../renderer/helpers/themeDiscovery.js'
 import store from '../../renderer/store/index'
 import { SIGNAL_THEME_VALUES } from '../../signalTheme.js'
 import { offerFile, readPickedFile } from './settingsFiles.js'
-import { saveSetting } from './settingsSave.js'
+import { saveSetting, settingsScope } from './settingsSave.js'
 import { errorText, t, toastDone, toastError } from './settingsText.js'
 
 const SHARE_ADDRESS = 'https://github.com/OpenTubeX/OpenTubeX/discussions/new'
@@ -179,13 +179,15 @@ export const settingAppearanceApi = {
   /** Saves a theme and shows it, unless the system's choice already does. @param {{ theme: any, systemIsDark: boolean }} input */
   'settings.saveCustomTheme': async ({ theme: draft, systemIsDark }) => {
     try {
+      const scope = settingsScope()
       const theme = normalizeCustomTheme(draft)
       const value = customThemeValue(theme.id)
       const known = store.getters.getCustomThemes.some((/** @type {any} */ { id }) => id === theme.id)
       const followed = systemIsDark ? store.getters.getSystemDarkTheme : store.getters.getSystemLightTheme
       const alreadyShows = known && store.getters.getBaseTheme === 'system' && followed === value
       await store.dispatch('updateCustomThemes', () => saveCustomTheme(theme))
-      if (!alreadyShows) await saveSetting('baseTheme', value)
+      // Another profile can be active by now, which keeps its theme.
+      if (!alreadyShows && scope === settingsScope()) await saveSetting('baseTheme', value)
       toastDone(t('Settings.Theme Settings.Custom Theme.Theme Saved'))
       return true
     } catch (error) {
@@ -256,9 +258,10 @@ export const settingAppearanceApi = {
   'settings.installSharedTheme': async ({ id }) => {
     const entry = sharedThemes.get(id)
     if (!entry) return
+    const scope = settingsScope()
     try {
       if (['new', 'update'].includes(describeShared(entry).state)) await store.dispatch('updateCustomThemes', () => saveCustomTheme(entry.theme))
-      await saveSetting('baseTheme', customThemeValue(id))
+      if (scope === settingsScope()) await saveSetting('baseTheme', customThemeValue(id))
       toastDone(t('Settings.Theme Settings.Custom Theme.Theme Saved'))
     } catch (error) {
       console.error('Failed to install a shared theme', error)

@@ -12,7 +12,7 @@ import { isRoundedNumber } from '../../../renderer/helpers/viewCounts'
 import { findCommentMentions, getCommentEditDraft, getCommentSubmitText, getRootCommentId } from '../../../renderer/components/CommentSection/youTubeComments'
 import store from '../../../renderer/store/index'
 import { currentTime } from '../../format/clock.js'
-import { htmlToSpans, markMatches } from '../richText.js'
+import { cachedSpans, markMatches } from '../richText.js'
 import { page } from './upNext.js'
 
 /** @type {any} */
@@ -135,7 +135,7 @@ function toComment({ section, tools }, comment, isPersonallyPinned) {
       : t('Comments.Pin comment by author', { author: comment.author }),
     watched: tools.watching.canWatchComments.value && Boolean(comment.authorId) ? tools.watching.isCommentWatched(comment) : null,
     highlighted: comment.id === section.props.highlightedCommentId,
-    text: htmlToSpans(translated ? comment.translatedText : comment.text, { timestamps: true, highlight: query }),
+    text: cachedSpans(comment, translated ? comment.translatedText : comment.text, { timestamps: true, highlight: query }),
     translation: section.translationEnabled.value && comment.translationText && tools.offersTranslation(comment)
       ? {
           shown: translated === true,

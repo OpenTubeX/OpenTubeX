@@ -235,24 +235,27 @@ function setWallpaper(wallpaper) {
 
 const CLOCK_INTERVAL_MS = 15_000
 const minute = ref(0)
-let clockRuns = false
 
-/** Follows the clock from the first time bedtime matters. The slices only see full minutes. */
-function currentMinute() {
-  if (!clockRuns) {
-    clockRuns = true
+/**
+ * Follows the clock while bedtime matters. The slice only sees full minutes.
+ * @returns {() => void} stops it
+ */
+function followClock() {
+  // Sync, so that the slice is never read with an old time.
+  return watch(() => store.getters.getGrayscaleMode === 'bedtime', (isBedtime, _previous, onCleanup) => {
+    if (!isBedtime) return
     const tick = () => { minute.value = minuteOfDay(new Date()) }
     tick()
-    setInterval(tick, CLOCK_INTERVAL_MS)
-  }
-  return minute.value
+    const timer = setInterval(tick, CLOCK_INTERVAL_MS)
+    onCleanup(() => clearInterval(timer))
+  }, { immediate: true, flush: 'sync' })
 }
 
 function isGrayscaleActive() {
   const { getters } = store
   switch (getters.getGrayscaleMode) {
     case 'always': return true
-    case 'bedtime': return isWithinDailyWindow(currentMinute(), parseTimeOfDay(getters.getBedtimeStart), parseTimeOfDay(getters.getBedtimeEnd))
+    case 'bedtime': return isWithinDailyWindow(minute.value, parseTimeOfDay(getters.getBedtimeStart), parseTimeOfDay(getters.getBedtimeEnd))
     // Whatever tracks the watch time keeps this status.
     case 'limit': return getters.getWellbeing.status.watch === 'reached'
     default: return false
@@ -264,7 +267,9 @@ defineSlices({
    * What the grayscale setting drains of color right now: `off`, `app`,
    * `content` (pictures and videos), or `notDownloaded` (those that are not downloaded).
    */
-  'theme.grayscale': () => isGrayscaleActive() ? store.getters.getGrayscaleScope : 'off',
+  'theme.grayscale': {
+    open: () => ({ read: () => isGrayscaleActive() ? store.getters.getGrayscaleScope : 'off', close: followClock() }),
+  },
 
   /**
    * The theme that the settings choose, for both color schemes of the system.

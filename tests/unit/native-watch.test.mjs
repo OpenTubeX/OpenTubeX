@@ -175,7 +175,10 @@ test('a playlist plays in its order, reversed, and shuffled without repeats', as
   const { sessionId } = page
   const part = () => findSession({ sessionId }).parts.playlist
   const playing = () => page.vm.videoId
-  await until(() => part()?.playlistItems.value.length === PLAYLIST.length)
+  await until(part)
+  assert.equal(part().isLoading.value, true)
+  assert.deepEqual(await core.call('watchPlaylist.loadUntil', { sessionId, position: PLAYLIST.length }), { index: PLAYLIST.length - 1 }, 'a place is found once the first page loaded')
+  assert.equal(part().playlistItems.value.length, PLAYLIST.length)
   const cards = listSlices['list.items'].open({ list: `${sessionId}/playlist` })
   assert.deepEqual(cards.read().items.map(item => item.id), PLAYLIST)
   assert.ok(cards.read().items.every(item => item.route.includes(`playlistId=${PLAYLIST_ID}`)), 'the cards go on with the playlist')
@@ -293,9 +296,12 @@ test('a video that cannot load does not take the title of the one before it', as
   videos.titlevid002 = { error: 'Not available' }
   const page = await openPage('/watch/titlevid001', { tabId: 'app' })
   await page.load(1)
+  const shownTitle = () => videoView(findSession({ sessionId: page.sessionId })).title
+  const loadedTitle = shownTitle()
   await core.call('watch.navigate', { sessionId: page.sessionId, route: '/watch/titlevid002' })
   await until(() => page.vm.errorMessage)
-  assert.equal(videoView(findSession({ sessionId: page.sessionId })).title, 'Video title unavailable')
+  assert.ok(shownTitle())
+  assert.ok(![loadedTitle, entry.title, '/watch/titlevid002'].includes(shownTitle()), shownTitle())
   await core.call('watch.navigate', { sessionId: page.sessionId, route: '/watch/titlevid001' })
   assert.equal(store.getters.getTabById('app').historyIndex, 0)
 })

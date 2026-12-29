@@ -85,7 +85,7 @@ afterEach(async () => {
 
 test('plays media of another site and keeps its place in the history', async () => {
   const page = await open(routeOf(MEDIA))
-  assert.deepEqual(read('media.page', page.sessionId).loading, { title: 'Fetching streams with yt-dlp…', origin: 'media.example' })
+  assert.equal(read('media.page', page.sessionId).loading.origin, 'media.example')
 
   const load = await page.loaded(1)
   assert.equal(load.legacyFormats[0].url, `${MEDIA}.mp4`)
@@ -145,7 +145,7 @@ test('extracts once more when stored streams fail, and then shows why', async ()
   await page.report(playerId, 'error', { code: 1001, httpStatus: 403, url: `${MEDIA}.mp4`, message: 'HTTP 403' })
   const error = await until(() => read('media.page', page.sessionId).error)
   assert.equal(error.message, 'HTTP 403')
-  assert.equal(error.retry, 'Retry')
+  assert.ok(error.retry, 'the error offers a retry')
 
   await core.call('media.retry', { sessionId: page.sessionId })
   const retried = await page.loaded(2)

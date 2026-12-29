@@ -143,10 +143,12 @@ export const settingSyncDevicesApi = {
     if (name === '') throw new Error(t('Settings.Sync Settings.Device Name Required'))
     if (!isValidSyncServerDeviceName(name)) throw new Error(t('Settings.Sync Settings.Device Name Invalid'))
     const client = createClient()
+    const account = currentAccount()
     try {
       const info = await encryptSyncServerDeviceInfo({ ...session.info, name }, store.getters.getSyncServerPrivacyKey, session.device_id)
       await client.updateAccountSession(id, info)
-      if (session.current) await store.dispatch('updateSyncServerDeviceName', name)
+      // Another account can be signed in by now, which keeps its own name for this device.
+      if (session.current && account === currentAccount()) await store.dispatch('updateSyncServerDeviceName', name)
       toastDone(t('Settings.Sync Settings.Device Renamed'), 'pen-to-square')
     } catch (error) {
       throw new Error(await describeFailure(error, client.token), { cause: error })

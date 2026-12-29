@@ -181,11 +181,14 @@ function nameChannels(ids, signal) {
   /** Channels that are not found are not asked for again. @type {Set<string>} */
   const asked = new Set()
   return new Promise(resolve => {
-    const stop = watch(ids, current => {
+    let wanted = /** @type {ReadonlySet<string>} */ (new Set())
+    // Channels that lose their subscription or follow meanwhile need a loaded name too.
+    const stop = watch(() => /** @type {const} */ ([ids(), store.getters.getSubscribedChannelsById, store.getters.getFollowedChannels]), ([current]) => {
+      wanted = new Set(current)
       for (const id of current) {
         if (asked.has(id) || knownChannel(id) !== null) continue
         asked.add(id)
-        fetchChannelInfo(id, backendOptions(), { throttle: true, isWanted: () => !signal.aborted && ids().includes(id) })
+        fetchChannelInfo(id, backendOptions(), { throttle: true, isWanted: () => !signal.aborted && wanted.has(id) })
           .then(channel => { if (channel !== null) loadedChannels.value = new Map(loadedChannels.value).set(id, channel) })
           .catch(error => console.error('Could not look up the name of a channel', error))
       }
@@ -200,7 +203,7 @@ function nameChannels(ids, signal) {
 // --- Playback settings of single channels
 
 /** Android has no volume of its own to remember, besides what raises it above that of the device. */
-const PREFERENCES = CHANNEL_PREFERENCE_TYPES.filter(({ type }) => type !== 'volume')
+export const PREFERENCES = CHANNEL_PREFERENCE_TYPES.filter(({ type }) => type !== 'volume')
 const PREFERENCE_ICONS = { playbackSpeed: 'gauge', videoQuality: 'photo-film', audioTrack: 'headphones', subtitlesState: 'closed-captioning', volumeBoost: 'volume-boost' }
 /** Without the player's volume boost there is nothing to remember, but saved ones can still be removed. */
 const offeredPreferences = () => PREFERENCES.filter(({ type }) => type !== 'volumeBoost' || store.getters.getShowVolumeBoostToggle)
@@ -249,8 +252,8 @@ function knownChannel(key) {
   return getCachedChannelInfo(key, store.getters.getSubscribedChannelsById) ?? loadedChannels.value.get(key) ?? null
 }
 
-/** @returns {{ id: string, name: string, thumbnail: string, handle: string | null, values: Map<string, any> }[]} */
-function savedChannels() {
+/** The playback settings of the channels that have any, by channel and type. */
+function savedPreferences() {
   /** @type {Map<string, Map<string, any>>} */
   const values = new Map()
   for (const { type, valuesKey } of PREFERENCES) {
@@ -260,8 +263,13 @@ function savedChannels() {
       values.get(key)?.set(type, type === 'videoQuality' && String(value) === 'auto' && !offersAutoQuality(key) ? getAutoQualityFallback() : value)
     }
   }
+  return values
+}
+
+/** @returns {{ id: string, name: string, thumbnail: string, handle: string | null, values: Map<string, any> }[]} */
+function savedChannels() {
   const collator = nameCollator()
-  return Array.from(values, ([id, channelValues]) => {
+  return Array.from(savedPreferences(), ([id, channelValues]) => {
     const channel = knownChannel(id)
     return {
       id,
@@ -405,7 +413,7 @@ export const settingListSlices = {
   },
   /** Subscribed and followed channels without playback settings. @param {{ query?: string, limit?: number }} input */
   'settings.channelsWithoutPreferences': ({ query = '', limit = 50 }) => {
-    const saved = new Set(savedChannels().map(({ id }) => id))
+    const saved = savedPreferences()
     const collator = nameCollator()
     const channels = [
       ...Array.from(/** @type {Map<string, any>} */ (store.getters.getSubscribedChannelsById), ([id, channel]) => ({
@@ -497,7 +505,7 @@ export const settingListsApi = {
     ? nameHiddenChannels()
     : list === 'sponsorBlockChannelWhitelist' ? nameChannels(youTubeExcludedIds, signal) : undefined,
   /** Loads missing names while the list of saved channels is open. @param {unknown} _input @param {{ signal: AbortSignal }} context */
-  'settings.loadChannelNames': (_input, { signal }) => nameChannels(() => savedChannels().map(({ id }) => id), signal),
+  'settings.loadChannelNames': (_input, { signal }) => nameChannels(() => [...savedPreferences().keys()], signal),
   /** What a channel's quality and audio track can be. */
   'settings.channelPreferenceOptions': () => {
     const collator = nameCollator()

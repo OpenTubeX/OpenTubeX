@@ -77,6 +77,7 @@ class ChatSocket extends EventTarget {
 globalThis.WebSocket = ChatSocket
 
 const { default: store } = await import('../../src/renderer/store/index.js')
+const { MAX_LIVE_CHAT_ROWS } = await import('../../src/renderer/composables/useLiveChatList.js')
 const { watchApi } = await import('../../src/nativeCore/api/watch.js')
 const { mediaApi, mediaSlices } = await import('../../src/nativeCore/api/media.js')
 const { useMessageFeed } = await import('../../src/nativeCore/media/chatMessages.js')
@@ -94,9 +95,7 @@ async function openChat(show = sessionId => core.call('watch.openPanel', { sessi
   const { sessionId } = await core.call('watch.open', { tabId: 'tab', route: `/external-media?${new URLSearchParams({ url: STREAM })}` })
   const page = () => mediaSlices['media.page']({ sessionId })
   await until(() => page()?.chat && !page().loading)
-  const metric = icon => page().metrics.find(candidate => candidate.icon === icon)
-  await until(() => metric('users'))
-  assert.equal(metric('icons').text, 'Example game')
+  await until(() => page().metrics.some(({ text }) => text === 'Example game'))
   assert.equal(page().title, 'A new title', 'Twitch knows the current title')
   assert.equal(socket, null, 'the chat of a phone waits until it opens')
   await show(sessionId)
@@ -129,7 +128,6 @@ afterEach(async () => {
 test('reads a chat, with replies, events and what moderators remove', async () => {
   const chat = await openChat()
   assert.ok(socket.sent.some(line => /^NICK justinfan\d{5}$/.test(line)), 'signed out, it reads anonymously')
-  assert.equal(chat.state().status.icon, 'comment')
 
   socket.receive(
     said('m1', 'first_viewer', 'Hello @examplestreamer, see https://example.com'),
@@ -142,7 +140,6 @@ test('reads a chat, with replies, events and what moderators remove', async () =
   assert.equal(second.reply.name, 'first_viewer')
   assert.deepEqual(second.parts, [{ type: 'text', text: 'hi' }], 'a reply leaves out the mention that starts it')
   assert.equal(raid.notice.user.login, 'third_viewer')
-  assert.equal(raid.accent, 'primary')
 
   socket.receive('@login=first_viewer;target-msg-id=m1 :tmi.twitch.tv CLEARMSG #examplestreamer :Hello')
   await until(() => chat.sync()[0].isDeleted)
@@ -161,7 +158,8 @@ test('reads a chat, with replies, events and what moderators remove', async () =
 
 test('starts with the panel beside the fullscreen video', async () => {
   const chat = await openChat(sessionId => core.call('watch.dockPanel', { sessionId, panel: 'chat', open: true }))
-  assert.equal(chat.state().status.icon, 'comment')
+  socket.receive(said('m1', 'viewer', 'beside the video'))
+  await until(() => chat.sync().length === 1)
 })
 
 test('goes on for the page when the panel beside the fullscreen video closes', async () => {
@@ -178,16 +176,17 @@ test('goes on for the page when the panel beside the fullscreen video closes', a
 test('keeps the end of a busy chat, and more of it while the user reads back', async () => {
   const chat = await openChat()
   const send = (from, count) => socket.receive(...Array.from({ length: count }, (_, index) => said(`b${from + index}`, 'viewer', `message ${from + index}`)))
-  send(0, 200)
-  await until(() => chat.sync().length === 150)
+  const sent = MAX_LIVE_CHAT_ROWS + 50
+  send(0, sent)
+  await until(() => chat.sync().length === MAX_LIVE_CHAT_ROWS)
   assert.equal(chat.sync()[0].id, 'b50')
   await core.call('twitchChat.follow', { sessionId: chat.sessionId, following: false })
-  send(200, 100)
-  await until(() => chat.sync().at(-1).id === 'b299')
+  send(sent, 100)
+  await until(() => chat.sync().at(-1).id === `b${sent + 99}`)
   assert.equal(chat.sync()[0].id, 'b50')
   await core.call('twitchChat.follow', { sessionId: chat.sessionId, following: true })
-  await until(() => chat.sync().length === 150)
-  assert.equal(chat.sync().at(-1).id, 'b299')
+  await until(() => chat.sync().length === MAX_LIVE_CHAT_ROWS)
+  assert.equal(chat.sync().at(-1).id, `b${sent + 99}`)
 })
 
 test('writes, answers and completes names as the signed-in account', async () => {

@@ -182,6 +182,8 @@ function readSpans(text, cueStart, classes) {
   const spans = []
   /** @type {{ tag: string, style: SpanStyle }[]} */
   const open = [{ tag: '', style: {} }]
+  /** How many of each tag are open, so that closing tags without one search nothing. @type {Map<string, number>} */
+  const counts = new Map()
   let start = cueStart
   for (const token of text.match(/<[^<>]*>|[^<]+|</g) ?? []) {
     if (!token.startsWith('<') || token.length === 1) {
@@ -196,8 +198,12 @@ function readSpans(text, cueStart, classes) {
     }
     const closing = /^<\/\s*([a-z]+)/i.exec(token)?.[1].toLowerCase()
     if (closing) {
-      const index = open.findLastIndex(entry => entry.tag === closing)
-      if (index > 0) open.length = index
+      if (!counts.get(closing)) continue
+      let tag
+      do {
+        tag = /** @type {{ tag: string }} */ (open.pop()).tag
+        counts.set(tag, /** @type {number} */ (counts.get(tag)) - 1)
+      } while (tag !== closing)
       continue
     }
     const [, name = '', classNames = '', attributes = ''] = /^<([a-z]+)((?:\.[^\s.>]+)*)([^>]*)>$/i.exec(token) ?? []
@@ -217,6 +223,7 @@ function readSpans(text, cueStart, classes) {
     const fontColor = tag === 'font' ? toArgb(/color\s*=\s*["']?([^"'\s>]+)/i.exec(attributes)?.[1]) : undefined
     if (fontColor) style.color = fontColor
     open.push({ tag, style })
+    counts.set(tag, (counts.get(tag) ?? 0) + 1)
   }
   return spans
 }

@@ -56,26 +56,32 @@ export function playlistView(session) {
  * progress bar.
  * @param {import('../WatchSession.js').WatchSession} session
  * @param {{ position: number }} input from 1 on
- * @returns {Promise<{ index: number }>} where the video is in the loaded list
+ * @returns {Promise<{ index: number | null }>} where the video is in the loaded list, null
+ *   once another place was picked or the playlist changed
  */
 export function loadPlaylistUntil(session, { position }) {
   const list = getPlaylist(session)
   /** Null while a page that can hold the video is still to come. */
   const find = () => {
+    // Only the first page tells whether there are more
+    if (list.isLoading.value) return null
     // Reversed playlists add later pages at the start
     const index = list.playlistArrayIndex(position - 1)
     const { length } = list.playlistItems.value
-    if ((index < 0 || index >= length) && list.canLoadMorePlaylistVideos.value && session.parts.playlist === list) return null
+    if ((index < 0 || index >= length) && list.canLoadMorePlaylistVideos.value) return null
     // Hidden and unavailable videos can leave the playlist shorter than its total
     return Math.max(0, Math.min(index, length - 1))
   }
   const loaded = find()
+  // Without loading towards a place picked before
+  list.requestedPlaylistVideoCount.value = loaded === null ? position : 0
   if (loaded !== null) return Promise.resolve({ index: loaded })
-  list.requestedPlaylistVideoCount.value = position
   return new Promise(resolve => {
-    const stop = watch([() => list.playlistItems.value.length, list.canLoadMorePlaylistVideos, () => session.parts.playlist], () => {
-      const index = find()
-      if (index === null) return
+    const stop = watch([() => list.playlistItems.value.length, list.canLoadMorePlaylistVideos, list.isLoading, list.requestedPlaylistVideoCount, () => session.parts.playlist], () => {
+      // Another playlist resets the requested count
+      const isObsolete = list.requestedPlaylistVideoCount.value !== position || session.parts.playlist !== list
+      const index = isObsolete ? null : find()
+      if (index === null && !isObsolete) return
       stop()
       resolve({ index })
     }, { flush: 'post' })

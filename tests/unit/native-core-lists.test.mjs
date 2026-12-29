@@ -74,6 +74,12 @@ test('entries that repeat get keys of their own, and hidden ones leave the list'
   assert.deepEqual(items.map(item => item.key), ['video:a', 'video:a#1', 'video:c'])
   assert.equal(items[2].blocked, true)
 
+  // IDs of articles are addresses, which can end like the key of a repeated entry.
+  for (const ids of [['a', 'a', 'a#1', 'a'], ['a#1', 'a', 'a', 'a']]) {
+    scope.run(() => createList('articles', { items: () => ids.map(id => video(id)) }))
+    assert.equal(new Set(read({ list: 'articles' }).items.map(item => item.key)).size, ids.length)
+  }
+
   listApi['list.visible']({ list: 'mixed', keys: ['video:c'] })
   assert.deepEqual(wanted.splice(0), ['c'])
   // A list that several tabs share, such as the queue, only learns this from the tab that shows it.

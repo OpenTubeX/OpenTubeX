@@ -12,6 +12,8 @@ import { VIEW_TYPE_VALUES } from '../../pageListTypes.js'
 import { peerTubeSearchServer } from '../../platforms/peertube.js'
 import { findPlatformMetadata, PLATFORM_ICONS, PLATFORM_METADATA } from '../../platforms/routes.js'
 import { displayAndroidPath } from '../../renderer/helpers/androidStorage.js'
+import { parseAutomaticDownloadRules } from '../../renderer/helpers/automaticDownloadRules.js'
+import { parseChannelPreferences } from '../../renderer/helpers/channel-preferences.js'
 import { getIndexedChannels, onChannelIndexCleared, onIndexedChannelSaved } from '../../renderer/helpers/channelIndex'
 import { indexedSubscriptionIds } from '../../renderer/helpers/channelIndexCrawler'
 import { colors } from '../../renderer/helpers/colors.js'
@@ -19,6 +21,7 @@ import { COMMENT_TRANSLATION_LANGUAGE_CODES, normalizeCommentTranslationLanguage
 import { getContentLanguageTag, resolveContentLanguage, YOUTUBE_CONTENT_LANGUAGES } from '../../renderer/helpers/content-language'
 import { DATE_FORMAT_OPTIONS, formatDate, formatTime, getLocalesWithFallback, normalizeDateFormat, normalizeTimeFormat } from '../../renderer/helpers/dateFormat.js'
 import { BREAK_INTERVAL_MINUTES, DAILY_LIMIT_MINUTES, formatWholeMinutes, SHORTS_LIMIT_MINUTES } from '../../renderer/helpers/digitalWellbeing.js'
+import { parseCustomDownloadTemplates } from '../../renderer/helpers/downloadTemplates.js'
 import { enabledPlatforms, setEnabledPlatforms } from '../../renderer/helpers/enabledPlatforms'
 import { getUnavailableOtherFeeds, OTHER_FEEDS_REFRESHED_TOGETHER } from '../../renderer/helpers/feedsRefreshedTogether'
 import { formatInactivityPeriod, INACTIVITY_PERIODS } from '../../renderer/helpers/lastUploads'
@@ -42,6 +45,7 @@ import store from '../../renderer/store/index'
 import {
   DEFAULT_SETTINGS, isSettingSyncable, isSettingSyncEnabled, settingSyncOption, settingSyncReason,
 } from '../../renderer/store/modules/settings'
+import { PREFERENCES } from './settingsLists.js'
 import { currentDefaultQuality, supportsAutoQuality } from './settingsPresets.js'
 import { ROW_RULES, SECTION_RULES, TAB_RULES } from './settingsRules.js'
 import { locate, placeOf, related, resolve, search } from './settingsSearch.js'
@@ -162,23 +166,15 @@ function watchIndexProgress() {
   }
 }
 
-const CHANNEL_PREFERENCES = ['channelPlaybackSpeeds', 'channelVideoQualities', 'channelAudioTracks', 'channelSubtitlesStates']
-
+/** How many channels the page of saved ones lists. */
 function savedChannelCount() {
-  return new Set(CHANNEL_PREFERENCES.flatMap(key => Object.keys(parseJson(setting(key), {})))).size
+  return new Set(PREFERENCES.flatMap(({ valuesKey }) => Object.keys(parseChannelPreferences(setting(valuesKey), valuesKey)))).size
 }
 
-/**
- * @param {unknown} value
- * @param {any} fallback
- */
-function parseJson(value, fallback) {
-  if (typeof value !== 'string') return value ?? fallback
-  try {
-    return JSON.parse(value || 'null') ?? fallback
-  } catch {
-    return fallback
-  }
+/** How many subscribed channels have a rule, as those of others wait until the user subscribes again. */
+function automaticDownloadCount() {
+  const rules = parseAutomaticDownloadRules(setting('ytDlpAutomaticDownloadRules'))
+  return (getters.getSubscriptionRootProfile?.subscriptions ?? []).filter((/** @type {any} */ { id }) => rules[id] !== undefined).length
 }
 
 /** Texts with values, by row. The interface shows the plain message where there is none. */
@@ -199,8 +195,8 @@ function rowTexts() {
     videoPlaybackRateMouseScroll: { tooltip: t('Tooltips.Player Settings.Scroll Playback Rate Over Video Player', { modifier: getLocalizedShortcut('ctrl') }) },
     confirmLargePlaylistPreload: { description: t('Tooltips.Player Settings.Ask Before Preloading Large Playlists', { count: PLAYLIST_PRELOAD_CONFIRM_THRESHOLD }) },
     manageSavedChannels: { label: t('Settings.Channel Settings.Manage Saved Channels', { channelCount: savedChannelCount() }) },
-    manageDownloadTemplates: { label: t('Settings.Download Settings.Manage Download Templates', { templateCount: parseJson(setting('ytDlpDownloadTemplates'), []).length }) },
-    manageAutomaticDownloads: { label: t('Settings.Download Settings.Manage Automatic Downloads', { channelCount: Object.keys(parseJson(setting('ytDlpAutomaticDownloadRules'), {})).length }) },
+    manageDownloadTemplates: { label: t('Settings.Download Settings.Manage Download Templates', { templateCount: parseCustomDownloadTemplates(setting('ytDlpDownloadTemplates')).length }) },
+    manageAutomaticDownloads: { label: t('Settings.Download Settings.Manage Automatic Downloads', { channelCount: automaticDownloadCount() }) },
     screenshotFolderPath: { description: displayAndroidPath(setting('screenshotFolderPath')) },
   }
   for (const key of ['bufferAhead', 'bufferBehind', 'bufferBeforePlaying']) {
@@ -605,7 +601,10 @@ async function updateToggles(keys, chosen) {
 /** @param {string} url */
 const withoutApiPath = url => url.trim().replace(/\/+$/, '').replace(/\/api$/, '')
 
-/** @type {Record<string, (value: any) => unknown>} */
+/**
+ * Several settings are saved at once, as another profile can be active when the first one is saved.
+ * @type {Record<string, (value: any) => unknown>}
+ */
 const CHANGES = {
   disabledPlatforms: ids => setEnabledPlatforms(ids),
   twitchLiveNotifications: async value => {
@@ -621,24 +620,23 @@ const CHANGES = {
   translateAutomatically: chosen => updateToggles(offeredAutomaticTranslations(), chosen),
   confirmBefore: chosen => updateToggles(
     ['confirmCloseApp', 'confirmCloseMultipleTabs', 'confirmLoadMultipleTabs', 'confirmUnloadMultipleTabs'], chosen),
-  thumbnailPreference: async value => {
-    await update('blurThumbnails', value === 'blur')
-    await update('thumbnailPreference', value)
-  },
-  preferredVideoCodec: async value => {
-    await update('preferredVideoCodec', value)
+  thumbnailPreference: value => Promise.all([update('blurThumbnails', value === 'blur'), update('thumbnailPreference', value)]),
+  preferredVideoCodec: value => Promise.all([
+    update('preferredVideoCodec', value),
     // The fallback then shows Auto, so it must not return once another codec is preferred.
-    if (setting('fallbackVideoCodec') === value) await update('fallbackVideoCodec', 'auto')
-  },
+    setting('fallbackVideoCodec') === value && update('fallbackVideoCodec', 'auto'),
+  ]),
   // Keeps protocols that this platform doesn't offer, which synced settings can hold for other devices.
   castProtocols: chosen => update('castProtocols', [
     ...chosen, ...getters.getCastProtocols.filter((/** @type {string} */ protocol) => !['googleCast', 'fcast', 'dlna'].includes(protocol)),
   ]),
-  useRssFeeds: async value => {
-    await update('useRssFeeds', value)
+  useRssFeeds: value => {
     // RSS feeds list fewer videos per channel.
     const max = value ? 15 : 30
-    if (getters.getOnlyShowLatestFromChannelNumber > max) await update('onlyShowLatestFromChannelNumber', max)
+    return Promise.all([
+      update('useRssFeeds', value),
+      getters.getOnlyShowLatestFromChannelNumber > max && update('onlyShowLatestFromChannelNumber', max),
+    ])
   },
   // Types that aren't listed right now keep their choice.
   newSubscriptionFeedExcludedTypes: chosen => update('newSubscriptionFeedExcludedTypes', NEW_SUBSCRIPTION_FEED_CONTENT_TYPES.filter(type => (
@@ -670,10 +668,7 @@ const CHANGES = {
     return update('peerTubeSearchServer', server)
   },
   // Hiding all recommendations also stops playing them next.
-  hideRecommendedVideos: async value => {
-    if (value) await update('playNextVideo', false)
-    await update('hideRecommendedVideos', value)
-  },
+  hideRecommendedVideos: value => Promise.all([value && update('playNextVideo', false), update('hideRecommendedVideos', value)]),
 }
 
 /** Rows whose own value is made of several settings, or differs from the one they reset. */
