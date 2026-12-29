@@ -21,7 +21,6 @@ import { DEFAULT_THUMBNAIL_FILENAME_PATTERN, parseThumbnailFileName } from '../.
 import { ytDlp } from '../../renderer/helpers/ytDlp.js'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import store from '../../renderer/store/index'
-import { saveSettingsTogether } from '../../renderer/store/modules/settings'
 import { subscriptionsByName } from './settingsLists.js'
 import { saveSetting } from './settingsSave.js'
 import { errorText, locale, t, toastDone, toastError } from './settingsText.js'
@@ -235,15 +234,12 @@ export const settingDownloadsApi = {
   },
   /** Uses the cookies of a YouTube session that the user signed in to. @param {{ path: string }} input */
   'settings.useYouTubeSession': async ({ path }) => {
-    const saved = await saveSettingsTogether(store, ['ytDlpPlaybackCookiesPath', 'ytDlpPlaybackAuthMode', 'ytDlpCookieUses'], async () => {
-      await saveSetting('ytDlpPlaybackCookiesPath', path)
-      await saveSetting('ytDlpPlaybackAuthMode', 'file')
-      const uses = store.getters.getYtDlpCookieUses
-      if (!uses.includes('downloads')) {
-        await saveSetting('ytDlpCookieUses', YT_DLP_COOKIE_USES.filter(use => use === 'downloads' || uses.includes(use)))
-      }
-    })
-    if (!saved) throw new Error('The YouTube session could not be saved')
+    await saveSetting('ytDlpPlaybackCookiesPath', path)
+    await saveSetting('ytDlpPlaybackAuthMode', 'file')
+    const uses = store.getters.getYtDlpCookieUses
+    if (!uses.includes('downloads')) {
+      await saveSetting('ytDlpCookieUses', YT_DLP_COOKIE_USES.filter(use => use === 'downloads' || uses.includes(use)))
+    }
   },
   /**
    * What a pattern for screenshot names gives, or why it can't be used.
