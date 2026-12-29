@@ -2331,11 +2331,10 @@ export default defineComponent({
               })
             }
           } else {
-            /** @type {import('youtubei.js').YTNodes.MacroMarkersList | null | undefined} */
             const macroMarkersList = result.page[1]?.engagement_panels
               ?.find(pannel => pannel.panel_identifier === 'engagement-panel-macro-markers-auto-chapters')?.content
 
-            if (macroMarkersList) {
+            if (macroMarkersList instanceof YTNodes.MacroMarkersList) {
               for (const item of macroMarkersList.contents) {
                 if (item instanceof YTNodes.MacroMarkersListItem) {
                   chapters.push({

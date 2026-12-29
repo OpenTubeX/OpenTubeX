@@ -623,6 +623,18 @@ test('keeps chapters without an original in the description when avoiding transl
 
   const translated = await load('DESCRIPTION_CHAPTERS', '0:00 Original')
   assert.deepEqual(translated.videoChapters.map(chapter => chapter.title), ['Original'])
+
+  // YouTube can send a loading placeholder instead of the panel's list
+  const loadingPanel = {
+    panel_identifier: 'engagement-panel-macro-markers-auto-chapters',
+    content: new YTNodes.ContentLoading({}),
+  }
+  const loading = await loadMetadata({
+    playability_status: { status: 'OK' },
+    basic_info: { short_description: '0:00 Original' },
+    page: [{}, { engagement_panels: [loadingPanel] }],
+  }, 'watch_only')
+  assert.deepEqual(loading.videoChapters.map(chapter => chapter.title), ['Original'])
 })
 
 test('parses links that YouTube shows as an icon and a label', () => {
