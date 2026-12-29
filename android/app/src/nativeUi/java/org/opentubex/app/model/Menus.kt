@@ -110,24 +110,33 @@ sealed interface Effect {
 @Serializable
 @JsonClassDiscriminator("kind")
 sealed interface CorePrompt {
+    /** Which prompt an answer is for, as another one can take its place meanwhile. */
+    val id: Int
+
     @Serializable
     @SerialName("confirm")
-    data class Confirm(val title: String, val message: String, val confirm: String, val cancel: String) : CorePrompt
+    data class Confirm(override val id: Int, val title: String, val message: String, val confirm: String, val cancel: String) : CorePrompt
 
     /** Offers the groups for channels that were just subscribed to. */
     @Serializable
     @SerialName("groups")
-    data class Groups(val channelIds: List<String>, val title: String) : CorePrompt
+    data class Groups(override val id: Int, val channelIds: List<String>, val title: String) : CorePrompt
 
     @Serializable
     @SerialName("download")
-    data class Download(val videoId: String? = null, val externalUrl: String? = null, val title: String, val thumbnail: String? = null) : CorePrompt
+    data class Download(
+        override val id: Int,
+        val videoId: String? = null,
+        val externalUrl: String? = null,
+        val title: String,
+        val thumbnail: String? = null,
+    ) : CorePrompt
 
     /** Asks the user to pick files with the system's picker. */
     @Serializable
     @SerialName("files")
     data class Files(
-        val id: Int,
+        override val id: Int,
         val description: String,
         val mimeTypes: List<String>,
         val extensions: List<String> = emptyList(),
@@ -136,7 +145,7 @@ sealed interface CorePrompt {
 }
 
 @Serializable
-data class PromptAnswer(val kind: String, val confirmed: Boolean = false, val id: Int? = null, val files: List<PickedFile> = emptyList())
+data class PromptAnswer(val kind: String, val id: Int, val confirmed: Boolean = false, val files: List<PickedFile> = emptyList())
 
 /** A content URI that the app may read, and the file's name. */
 @Serializable

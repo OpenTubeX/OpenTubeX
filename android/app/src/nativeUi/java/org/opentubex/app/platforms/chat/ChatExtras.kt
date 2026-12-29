@@ -79,6 +79,8 @@ internal fun EmotePicker(ui: MediaUi, revision: Int, modifier: Modifier = Modifi
     val pages = remember { mutableStateMapOf<Int, List<EmoteEntry>>() }
     // Those that did not load twice. They load again once they come back into view.
     val failed = remember { mutableStateSetOf<Int>() }
+    // Nothing of this search loaded, which a message already told.
+    var hasFailed by remember { mutableStateOf(false) }
     suspend fun load(page: Int): Boolean {
         val loaded = ui.callRaw("twitchChat.emotes") { put("query", query); put("offset", page * PAGE); put("limit", PAGE); put("forReward", forReward) } ?: return false
         val result = Core.json.decodeFromJsonElement<EmotePage>(loaded)
@@ -91,12 +93,17 @@ internal fun EmotePicker(ui: MediaUi, revision: Int, modifier: Modifier = Modifi
     LaunchedEffect(grid) { snapshotFlow { visiblePages() }.collect { visible -> failed.retainAll(visible.toSet()) } }
     LaunchedEffect(ui, query, revision) {
         failed.clear()
-        if (!load(0)) {
+        hasFailed = false
+        val isLoaded = load(0) || run {
             delay(RETRY_MS)
             load(0)
         }
         // What was loaded before is of another search or of fewer emotes.
-        pages.keys.retainAll(setOf(0))
+        if (isLoaded) pages.keys.retainAll(setOf(0)) else {
+            pages.clear()
+            count = 0
+            hasFailed = true
+        }
         // Not from the entries themselves, as each one on screen would load the page that they share.
         snapshotFlow { visiblePages().find { it !in pages && it !in failed } }.filterNotNull().collect { page ->
             if (load(page)) return@collect
@@ -106,7 +113,7 @@ internal fun EmotePicker(ui: MediaUi, revision: Int, modifier: Modifier = Modifi
     }
     Column(modifier) {
         FtTextField(query, { query = it }, t("Emote Picker.Search Emotes"), Modifier.fillMaxWidth(), FieldVariant.Rounded, icon = "magnifying-glass", clearable = true)
-        if (count == 0 && query.isNotBlank()) return@Column Text(t("Emote Picker.No Emotes Found"), Modifier.padding(16.dp), Otx.colors.textSecondary, style = Otx.type.supporting)
+        if (count == 0 && query.isNotBlank() && !hasFailed) return@Column Text(t("Emote Picker.No Emotes Found"), Modifier.padding(16.dp), Otx.colors.textSecondary, style = Otx.type.supporting)
         // Pages of an old and a new search can be there together, and both can have the same emote.
         LazyVerticalGrid(GridCells.Adaptive(44.dp), Modifier.padding(top = 6.dp), grid) {
             items(count, { pages[it / PAGE]?.getOrNull(it % PAGE)?.let { entry -> "${it / PAGE}:${entry.key}" } ?: it }, { index -> GridItemSpan(if (pages[index / PAGE]?.getOrNull(index % PAGE)?.title != null) maxLineSpan else 1) }) { index ->

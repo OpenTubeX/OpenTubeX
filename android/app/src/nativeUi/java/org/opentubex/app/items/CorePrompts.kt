@@ -76,7 +76,7 @@ internal object CorePrompts {
                     prompt.externalUrl?.let { put("externalUrl", it) }
                     put("title", prompt.title)
                     prompt.thumbnail?.let { put("thumbnail", it) }
-                }) { answer(prompt, PromptAnswer("download")) }
+                }) { answer(prompt, PromptAnswer("download", prompt.id)) }
                 null
             }
             is CorePrompt.Files -> {
@@ -94,7 +94,7 @@ internal object CorePrompts {
     }
 
     private fun confirm(prompt: CorePrompt.Confirm): OverlayLayer {
-        fun end(confirmed: Boolean) = answer(prompt, PromptAnswer("confirm", confirmed))
+        fun end(confirmed: Boolean) = answer(prompt, PromptAnswer("confirm", prompt.id, confirmed))
         ShellOverlays.prompt(
             title = prompt.title,
             message = prompt.message,
@@ -105,11 +105,11 @@ internal object CorePrompts {
     }
 
     /** Offers the groups for channels that were just subscribed to. */
-    private fun showGroups(prompt: CorePrompt.Groups) = showGroupsPrompt(prompt.channelIds, prompt.title) { answer(prompt, PromptAnswer("groups")) }
+    private fun showGroups(prompt: CorePrompt.Groups) = showGroupsPrompt(prompt.channelIds, prompt.title) { answer(prompt, PromptAnswer("groups", prompt.id)) }
 
     /** Opens the system's picker over the app's activity. */
     private fun pick(context: Context, prompt: CorePrompt.Files) {
-        fun end(files: List<PickedFile>) = answer(prompt, PromptAnswer("files", id = prompt.id, files = files))
+        fun end(files: List<PickedFile>) = answer(prompt, PromptAnswer("files", prompt.id, files = files))
         val activity = CoreHostActivity.shown ?: return end(emptyList())
         val types = prompt.mimeTypes.ifEmpty { listOf("*/*") }.toTypedArray()
         val single = ActivityResultContracts.OpenDocument()
