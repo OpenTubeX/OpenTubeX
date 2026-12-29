@@ -115,7 +115,12 @@ internal class TestNetwork : ActivityLifecycleCallback {
         // A core that is still ending gets no answer after the test.
         if (threads.isShutdown) return
         threads.execute {
-            val reply = reply(posted.id, request)
+            val reply = try {
+                reply(posted.id, request)
+            } catch (_: InterruptedException) {
+                // The end of the test interrupts answers that still wait.
+                return@execute
+            }
             if (reply.failure != null) Log.i("TestNetwork", "${request.method} ${request.url}: ${reply.failure}")
             InstrumentationRegistry.getInstrumentation().runOnMainSync { replies.postMessage(Core.json.encodeToString(reply)) }
         }
