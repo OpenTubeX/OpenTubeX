@@ -1,5 +1,6 @@
 package org.opentubex.app
 
+import android.app.UiAutomation
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Looper
@@ -51,6 +52,8 @@ internal class NativeApp(private val grantsNotifications: Boolean = true) : Test
             FailureDiagnostics.shell("settings put global transition_animation_scale 0")
             // A busy device can take longer to tell what is on screen than most messages show.
             for (kind in MESSAGE_TIMEOUTS) FailureDiagnostics.shell("settings put secure $kind 10000")
+            // As if automatic rotation was off. With it, a slow emulator can keep the landscape of an earlier test. Android undoes it when the test ends.
+            check(InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_0))
             network.start()
             try {
                 base.evaluate()

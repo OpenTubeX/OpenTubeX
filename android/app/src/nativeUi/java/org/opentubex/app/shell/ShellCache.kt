@@ -35,7 +35,9 @@ internal object ShellCache {
 
     /** Main thread only. */
     fun put(name: String, value: JsonElement) {
-        if (values.put(name, value) == value) return
+        // An equal value stays the same object, by which [rememberCachedSlice] tells changes.
+        if (values[name] == value) return
+        values[name] = value
         val target = file ?: return
         // One after the other, each with all that is known by then.
         Core.scope.launch(writer) { target.replaceStartText(Core.json.encodeToString(values.toMap())) }
