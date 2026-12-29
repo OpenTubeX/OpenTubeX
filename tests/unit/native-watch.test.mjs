@@ -327,6 +327,11 @@ test('the next video of a page never gets the title of what the tab showed in be
   await core.call('watch.navigate', { sessionId: page.sessionId, route: '/watch/sourcevid05', previousRoute: '/search/query' })
   await until(() => page.titles().includes('Video sourcevid05'))
   assert.ok(!page.titles().includes('query'))
+
+  // Opened again while it plays in the mini player, for example from a link, the video has a new entry that needs its title.
+  const reported = page.titles().length
+  await core.call('watch.navigate', { sessionId: page.sessionId, route: '/watch/sourcevid05' })
+  assert.deepEqual(page.titles().slice(reported), ['Video sourcevid05'])
 })
 
 test('a paused video stays paused when its tab or another format shows after the core restarted', async () => {

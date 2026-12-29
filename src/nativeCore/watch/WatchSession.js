@@ -55,7 +55,7 @@ export class WatchSession {
   shownRoute = ''
   previousRoute = /** @type {string | null} */ (null)
 
-  #shownTitle = /** @type {{ title: string | null, resolved: boolean } | null} */ (null)
+  #shownTitle = /** @type {{ title: string | null, resolved: boolean, path: string } | null} */ (null)
   #backgroundStart = /** @type {string | null} */ (null)
   #audioOnly = ref(false)
   /** @type {Map<string, () => unknown>} what the page does when its tab hides, shows or closes */
@@ -157,10 +157,10 @@ export class WatchSession {
           setTabTitle(this.tabId, title, resolved)
           // Until then the route stands in for the title
           const shown = title === this.shownRoute ? null : title
-          if (shown === this.#shownTitle?.title && resolved === this.#shownTitle?.resolved) return
-          this.#shownTitle = { title: shown, resolved }
-          // With its page, as the tab may have gone on to another one by the time this arrives
-          this.notify('title', { ...this.#shownTitle, route: this.shownRoute })
+          const { path } = resolveRoute(this.shownRoute)
+          if (shown === this.#shownTitle?.title && resolved === this.#shownTitle?.resolved && path === this.#shownTitle?.path) return
+          this.#shownTitle = { title: shown, resolved, path }
+          this.#notifyTitle()
         },
       }],
     ])))
@@ -182,6 +182,11 @@ export class WatchSession {
     emit(`watch.${name}`, { sessionId: this.id, tabId: this.tabId, ...data })
   }
 
+  /** With its page, as the tab may have gone on to another one by the time this arrives. */
+  #notifyTitle() {
+    this.notify('title', { title: this.#shownTitle?.title, resolved: this.#shownTitle?.resolved, route: this.shownRoute })
+  }
+
   /** @param {string | null | undefined} background */
   #startInBackground(background) {
     this.#audioOnly.value = background === 'audio'
@@ -194,11 +199,13 @@ export class WatchSession {
    * @param {Pick<OpenInput, 'route' | 'title' | 'previousRoute' | 'background' | 'detached'>} input
    */
   navigate({ route, title, previousRoute, background, detached = this.detached.value }) {
-    const { fullPath } = resolveRoute(route)
+    const { fullPath, path } = resolveRoute(route)
     const isShown = fullPath === this.shownRoute
+    this.shownRoute = fullPath
+    // A tab that opens this video again, such as from the mini player, has a new entry for it without a title.
+    if (this.#shownTitle?.resolved && path === this.#shownTitle.path) this.#notifyTitle()
     if (isShown && background === undefined) return
     this.previousRoute = previousRoute === undefined ? this.previousRoute : previousRoute
-    this.shownRoute = fullPath
     if (background !== undefined) this.#startInBackground(background)
     showInTab({ id: this.tabId, fullPath, previousFullPath: this.previousRoute, title: title ?? null, detached })
     this.navigation.show(fullPath)
