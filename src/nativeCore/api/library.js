@@ -62,6 +62,20 @@ const channels = definePage({ name: 'channels', identity: () => null, create: cr
 
 /** @typedef {{ page: string }} PageInput */
 
+/** @type {WeakMap<object, number>} */
+const promptIds = new WeakMap()
+let lastPromptId = 0
+
+/** Tells an answer to a prompt from one to the prompt that it replaced. @param {object} prompt */
+function promptId(prompt) {
+  const id = promptIds.get(prompt) ?? ++lastPromptId
+  promptIds.set(prompt, id)
+  return id
+}
+
+/** @param {object | null} prompt @param {number} id */
+const isPrompt = (prompt, id) => prompt !== null && promptId(prompt) === id
+
 export const librarySlices = {
   /** Input: `{ page }` */
   'queue.page': queue.slice,
@@ -74,15 +88,15 @@ export const librarySlices = {
   'prompt.current': () => {
     if (fileRequest.value) return { kind: 'files', ...fileRequest.value }
     if (channelUnsubscribeConfirmation.value) {
-      return { kind: 'confirm', title: t('Channel.Unsubscribe'), message: channelUnsubscribeConfirmation.value.message, confirm: t('Yes'), cancel: t('No') }
+      return { kind: 'confirm', id: promptId(channelUnsubscribeConfirmation.value), title: t('Channel.Unsubscribe'), message: channelUnsubscribeConfirmation.value.message, confirm: t('Yes'), cancel: t('No') }
     }
     if (channelGroupPrompt.value) {
       const { channelIds, description } = channelGroupPrompt.value
-      return { kind: 'groups', channelIds, title: description }
+      return { kind: 'groups', id: promptId(channelGroupPrompt.value), channelIds, title: description }
     }
     if (videoLinkDownloadPrompt.value) {
       const { videoId, externalUrl, title, thumbnail } = videoLinkDownloadPrompt.value
-      return { kind: 'download', videoId, externalUrl, title, thumbnail }
+      return { kind: 'download', id: promptId(videoLinkDownloadPrompt.value), videoId, externalUrl, title, thumbnail }
     }
     return null
   },
@@ -141,24 +155,26 @@ export const libraryApi = {
   /**
    * Ends the prompt that `prompt.current` shows. Files are answered with what
    * the user picked, and none when they canceled.
-   * @param {{ kind: string, confirmed?: boolean, id?: number, files?: import('../files.js').PickedFile[] }} input
+   * An answer to a prompt that another one replaced does nothing.
+   * @param {{ kind: string, id: number, confirmed?: boolean, files?: import('../files.js').PickedFile[] }} input
    */
-  'prompt.answer': ({ kind, confirmed = false, id = 0, files = [] }) => {
+  'prompt.answer': ({ kind, id, confirmed = false, files = [] }) => {
     switch (kind) {
       case 'files':
         answerFileRequest(id, files)
         break
       case 'confirm': {
         const question = channelUnsubscribeConfirmation.value
+        if (question === null || !isPrompt(question, id)) return
         channelUnsubscribeConfirmation.value = null
-        question?.resolve(confirmed)
+        question.resolve(confirmed)
         break
       }
       case 'groups':
-        channelGroupPrompt.value = null
+        if (isPrompt(channelGroupPrompt.value, id)) channelGroupPrompt.value = null
         break
       case 'download':
-        videoLinkDownloadPrompt.value = null
+        if (isPrompt(videoLinkDownloadPrompt.value, id)) videoLinkDownloadPrompt.value = null
         break
     }
   },

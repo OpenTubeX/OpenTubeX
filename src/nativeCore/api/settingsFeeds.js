@@ -209,8 +209,10 @@ export const settingFeedsApi = {
   ),
   /** Asks Apple's podcast directory. @param {{ query: string }} input @param {{ signal: AbortSignal }} context */
   'settings.searchPodcasts': async ({ query }, { signal }) => {
+    const podcasts = await searchPodcasts(query, signal)
+    // A podcast can be followed while the search runs.
     const followed = new Set(followedFeeds().map(feed => feed.url))
-    return (await searchPodcasts(query, signal)).map((/** @type {any} */ podcast) => ({ ...podcast, followed: followed.has(podcast.feedUrl) }))
+    return podcasts.map((/** @type {any} */ podcast) => ({ ...podcast, followed: followed.has(podcast.feedUrl) }))
   },
   /** The public instances. An own one works without this list. */
   'settings.rssHubInstances': async () => (await fetchRssHubInstances()).map(({ url, location }) => {
@@ -247,15 +249,7 @@ export const settingFeedsApi = {
     return { instance: url, total: matches.length, services: matches.slice(0, limit).map(({ service, label }) => ({ id: service.id, label })) }
   },
   /** @param {{ instance: string, service: string }} input */
-  'settings.rssHubRoutes': ({ instance, service }) => (servicesByInstance.get(instance)?.find(({ id }) => id === service)?.routes ?? []).map(route => ({
-    ...route,
-    // The instance sends what its authors wrote, which can be numbers.
-    parameters: route.parameters.map(parameter => ({
-      ...parameter,
-      default: String(parameter.default),
-      options: parameter.options.map(({ value, label }) => ({ value: String(value), label: String(label ?? value) })),
-    })),
-  })),
+  'settings.rssHubRoutes': ({ instance, service }) => (servicesByInstance.get(instance)?.find(({ id }) => id === service)?.routes ?? []),
   /** @param {{ instance: string, service: string, route: string, values: Record<string, string> }} input */
   'settings.rssHubAddress': ({ instance, service, route, values }) => {
     const found = servicesByInstance.get(instance)?.find(({ id }) => id === service)?.routes.find(({ path }) => path === route)
