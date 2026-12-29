@@ -68,7 +68,7 @@ data class SubscriptionFeed(
     /** In milliseconds, null when it does not refresh on its own. */
     val refreshInterval: Long? = null,
     /** Why the backend can't load this feed. */
-    val unavailable: String? = null,
+    val unavailable: EmptyState? = null,
     val empty: EmptyState? = null,
     val errors: List<ChannelRefreshError> = emptyList(),
     /** Whether only the first screen's part of the feed is loaded, see `feeds.loadFullCache`. */

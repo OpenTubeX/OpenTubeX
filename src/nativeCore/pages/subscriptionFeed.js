@@ -180,9 +180,18 @@ export function createSubscriptionFeed({ feed }, page) {
   const unavailable = () => !isPosts
     ? null
     : store.getters.getUseRssFeeds
-      ? t('Subscriptions.Posts.RSS Message')
+      ? {
+          icon: 'rss',
+          text: t('Subscriptions.Posts.RSS Message', {
+            rssSetting: t('Settings.Subscription Settings.Fetch Feeds from RSS'),
+            hideSetting: t('Settings.Distraction Free Settings.Hide Subscriptions Posts'),
+          }),
+        }
       : store.getters.getBackendPreference === 'yattee' && !(process.env.SUPPORTS_LOCAL_API && store.getters.getBackendFallback)
-        ? t('Yattee Server.Posts unavailable')
+        ? {
+            icon: 'server',
+            text: t('Yattee Server.Posts unavailable', { fallbackSetting: t('Settings.General Settings.Fallback to Non-Preferred Backend on Failure') }),
+          }
         : null
 
   const channels = computed(() => getSubscriptionsForFeed(store.getters.getActiveFeedSubscriptions, feed))
