@@ -16,6 +16,7 @@ import {
 import { SEARCH_TIMES } from '../../platforms/searchFilters'
 import { getActiveSearchFilters, getSearchDurationLabel, getSearchFilterLabels, SEARCH_TYPE_ICONS } from '../../renderer/helpers/searchFilterLabels'
 import { getSearchPlatformIcon, getSearchPlatformName, getSearchPlatforms, getSearchSources } from '../../renderer/helpers/searchPlatforms'
+import { decode } from '../../renderer/helpers/unloadedTabTitles'
 import { iconName } from '../format/icons.js'
 import { routeText } from '../format/routes.js'
 import { locale, t } from '../format/text.js'
@@ -45,7 +46,7 @@ function routeQuery(route) {
 function searchOfRoute(route) {
   const query = routeQuery(route)
   return {
-    query: decodeURIComponent(route.split('?')[0].split('/').filter(Boolean)[1] ?? '').trim(),
+    query: decode(route.split('?')[0].split('/').filter(Boolean)[1] ?? '').trim(),
     settings: getSearchSettingsFromRouteQuery(query, store.getters.getLastSearchPlatform),
     spellCorrection: query.spellCorrection !== 'false',
   }
