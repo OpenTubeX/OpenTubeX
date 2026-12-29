@@ -73,7 +73,8 @@ for (const picture of pictures.sort((a, b) => a.tags.length - b.tags.length)) {
 }
 
 let done = 0
-const queue = pictures.filter(picture => picture.tags.length > 0)
+// One that is already on Crowdin also loses the tags of its last upload.
+const queue = pictures.filter(picture => picture.tags.length > 0 || existing.some(({ name }) => name === picture.name))
 const skipped = pictures.length - queue.length
 const total = queue.length
 await Promise.all(Array.from({ length: 4 }, async () => {

@@ -130,7 +130,8 @@ function readTags() {
   for (const element of document.querySelectorAll('[placeholder], [aria-label], [title], [data-tooltip]')) {
     for (const name of ['placeholder', 'aria-label', 'title', 'data-tooltip']) {
       const value = element.getAttribute(name)
-      if (!value) continue
+      // A filled field hides its placeholder, which is often its name too.
+      if (!value || (element.value && value === element.getAttribute('placeholder'))) continue
       const key = keys[number(/\u2060([\u2061-\u2064]+)/.exec(value)?.[1] ?? '')]?.key ?? byText.get(value.trim())
       const rect = element.getBoundingClientRect()
       // The name of a large region says nothing about a place in the picture.
@@ -150,6 +151,11 @@ function readTags() {
  * @returns {Promise<string[]>} the keys of the strings in the picture
  */
 export async function takeTaggedScreenshot(page, testInfo, name, seen = null, minimum = 1) {
+  // Images requested before the test answered them load on the app's second try.
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('img.retryImagePlaceholder, .retryImageShimmer, .retryImageSkeleton')].filter(element => {
+    const rect = element.getBoundingClientRect()
+    return element.checkVisibility() && rect.bottom > 0 && rect.top < innerHeight && rect.right > 0 && rect.left < innerWidth
+  }).length), { message: `the images of ${name} must load` }).toBe(0)
   await waitForUiSettled(page)
   await page.evaluate(markMessages)
   try {

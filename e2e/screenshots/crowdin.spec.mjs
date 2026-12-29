@@ -99,6 +99,18 @@ const seed = (settings = {}) => ({
   ],
 })
 
+async function useLocalImages(page) {
+  await page.route(/^https:\/\/(i\.ytimg\.com|invidious\.test)\/vi|^https:\/\/dearrow-thumb/, route => fulfillVisualFixture(route, 'video-thumbnail'))
+  await page.route(/^https:\/\/(yt3\.|invidious\.test\/ggpht\/)/, route => fulfillVisualFixture(route, 'avatar'))
+}
+
+/** Answers for YouTube from recordings, but with made-up content. */
+async function mockWatchPage(app, page, options) {
+  await mockPlayableWatchPage(app, page, { ...options, editNext: replaceRecordedTexts, editComments: replaceRecordedTexts })
+  // The mock blocks every image, and the newest route wins.
+  await useLocalImages(page)
+}
+
 /** Scrolls down and takes a picture of each part. */
 async function takeLowerParts(scroller, take) {
   for (let part = 2; part < 12; part++) {
@@ -116,8 +128,7 @@ const test = base.extend({
   /** Takes pictures, and one more for each lower part of a page with `scroll`, the element around it. */
   shoot: async ({ app, page }, use, testInfo) => {
     page.setDefaultTimeout(8_000)
-    await page.route(/^https:\/\/i\.ytimg\.com\/|^https:\/\/dearrow-thumb/, route => fulfillVisualFixture(route, 'video-thumbnail'))
-    await page.route(/^https:\/\/yt3\./, route => fulfillVisualFixture(route, 'avatar'))
+    await useLocalImages(page)
     const session = await page.context().newCDPSession(page)
     const resize = async (width, height) => {
       await session.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false })
@@ -192,9 +203,17 @@ for (const [name, section] of [
     const content = await goToSettingsSection(page, section)
     await enlargeSettings(page, shoot)
     await openAdvancedSettings(content)
+    await expect(content.getByText(/^Checking /).filter({ visible: true })).toHaveCount(0)
     await shoot(`settings-${name}`, { scroll: settingsWindow(page), options: content })
   })
 }
+
+test('yt-dlp source', async ({ page, shoot }) => {
+  const content = await goToSettingsSection(page, 'external-software')
+  await enlargeSettings(page, shoot)
+  await content.getByRole('combobox', { name: 'yt-dlp source' }).click()
+  await shoot('settings-advanced-external-yt-dlp-source')
+})
 
 // Pages and dialogs that a button in Settings opens.
 for (const [name, section, button] of [
@@ -411,7 +430,7 @@ function replaceRecordedTexts(json) {
 /** Opens the recorded video, paused. */
 async function openVideo(app, page, shoot, options) {
   await shoot.resize(1280, 1200)
-  await mockPlayableWatchPage(app, page, { ...options, editNext: replaceRecordedTexts, editComments: replaceRecordedTexts })
+  await mockWatchPage(app, page, options)
   const video = await openMockedVideo(page)
   await video.evaluate(element => element.pause())
   return watchViewHandle(page)
@@ -486,7 +505,7 @@ test('timestamp note', async ({ app, page, shoot }) => {
 })
 
 test('queue', async ({ app, page, shoot }) => {
-  await page.evaluate(videos => videos.forEach(video => window.$store.commit('addVideoToWatchQueue', video)), VIDEOS.slice(1, 5))
+  await page.evaluate(videos => videos.forEach(video => window.$store.commit('addVideoToWatchQueue', { video: { ...video, thumbnail: `https://i.ytimg.com/vi/${video.videoId}/mqdefault.jpg` } })), VIDEOS.slice(1, 5))
   await openVideo(app, page, shoot)
   await shoot('watch-queue')
 })
@@ -494,7 +513,7 @@ test('queue', async ({ app, page, shoot }) => {
 test.describe('digital wellbeing', () => {
   test.use({ seed: { ...seed({ dailyWatchTimeLimit: 10 }) } })
   test('watch time limit', async ({ app, page, shoot }) => {
-    await mockPlayableWatchPage(app, page, { editNext: replaceRecordedTexts, editComments: replaceRecordedTexts })
+    await mockWatchPage(app, page)
     await submitSearch(page, 'https://www.youtube.com/watch?v=jNQXAC9IVRw')
     await expect(dialog(page, 'Daily watch time limit reached')).toBeVisible({ timeout: 30_000 })
     await shoot('watch-time-limit')
