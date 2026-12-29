@@ -821,6 +821,7 @@ import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAv
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import { saveLiveStreamRecording } from '../../helpers/endedLiveStreams'
+import { isListedInPlaylist } from '../../helpers/playlistVideos'
 import { SAME_LIVE_STREAM_TOLERANCE_MS, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { webUrl, ytDlpDate } from '../../helpers/sharedMediaEntry'
 import { normalizeHttpUrl } from '../../../sharedUtils'
@@ -1978,9 +1979,7 @@ function lastViewedPlaylistFields(query = route.query) {
   const opened = query.playlistType === 'user' && query.playlistId ? query : null
   const { playlistId, playlistType, playlistItemId } = opened ?? queuedFromPlaylist ?? {}
   if (!playlistId) return {}
-  const listed = !store.getters.getPlaylistsReady || store.getters.getPlaylist(playlistId)?.videos.some(video =>
-    video.videoId === historyId.value && (!playlistItemId || video.playlistItemId === playlistItemId))
-  if (listed) {
+  if (isListedInPlaylist(playlistId, { videoId: historyId.value, playlistItemId })) {
     return {
       lastViewedPlaylistId: playlistId,
       lastViewedPlaylistType: playlistType,

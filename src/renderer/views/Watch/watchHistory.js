@@ -11,7 +11,7 @@ import { getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { trackAppExitWrite } from '../../helpers/appExit.js'
-import { removeVideoFromPlaylist } from '../../helpers/playlistVideos'
+import { isListedInPlaylist, removeVideoFromPlaylist } from '../../helpers/playlistVideos'
 
 /** Keeps the watch history, the saved progress and the watch statistics up to date while a video plays. */
 export const watchHistoryComputed = {
@@ -508,6 +508,9 @@ export const watchHistoryMethods = {
     // A link to a playlist that no longer has the video clears it.
     const playlist = this.playlistId || this.tabRoute.query?.playlistId ? this : this.queuedFromPlaylist
     if (!playlist) { return null }
+    // The video can have left the playlist while it was queued.
+    if (playlist !== this && playlist.playlistType === 'user' &&
+      !isListedInPlaylist(playlist.playlistId, { videoId: this.videoId, playlistItemId: playlist.playlistItemId })) { return null }
 
     // Raw, so that the pending one still compares as the same object
     return markRaw({

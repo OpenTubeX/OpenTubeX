@@ -7,7 +7,12 @@ import { createWatchTimeTracker } from '../../src/renderer/helpers/watchTimeTrac
 import { runPlayerComposables } from '../helpers/player-composables.mjs'
 import { loadWatch } from '../helpers/watch.mjs'
 
-const { methods } = await loadWatch({ isHistoryEntryWatched, trackAppExitWrite: write => write })
+let removedItemId = null
+const { methods } = await loadWatch({
+  isHistoryEntryWatched,
+  trackAppExitWrite: write => write,
+  isListedInPlaylist: (_playlistId, { playlistItemId }) => playlistItemId !== removedItemId,
+})
 const { _saveWatchProgress, addToHistory, lastViewedPlaylistUpdate, refreshHistoryMetadata, startPlaybackHistory, writeHistory } = methods
 
 test('receiver buffering resets watched-time accounting without changing pause state', () => {
@@ -466,6 +471,10 @@ test('playing a video on its own keeps its saved playlist, and a link to a playl
     videoId: 'aaaaaaaaaaa', lastViewedPlaylistId: 'queued', lastViewedPlaylistType: 'user', lastViewedPlaylistItemId: 'item',
   })
   assert.equal(update({ tabRoute: { query: { playlistId: 'playlist' } }, queuedFromPlaylist }).lastViewedPlaylistId, 'playlist')
+  // Removing it from the playlist while it was queued already cleared the playlist
+  removedItemId = 'item'
+  assert.equal(update({ playlistId: undefined, playlistType: '', tabRoute: { query: {} }, queuedFromPlaylist }), null)
+  removedItemId = null
 })
 
 test('a replay from the queue saves its playlist after the one the first play is still saving', async () => {
