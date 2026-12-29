@@ -512,7 +512,7 @@ public class MobileAppearanceSettingsTest {
     }
 
     private static void touch(long downTime, int action, float x, float y) {
-        MotionEvent event = WebViewTestHelper.touchEvent(downTime, SystemClock.uptimeMillis(), action, x, y);
+        MotionEvent event = DeviceTestHelper.touchEvent(downTime, SystemClock.uptimeMillis(), action, x, y);
         InstrumentationRegistry.getInstrumentation().sendPointerSync(event);
         event.recycle();
     }

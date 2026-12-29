@@ -2200,6 +2200,7 @@ Settings:
     Profiles and subscriptions: "Perfils i subscripcions"
     Backup exported: "La còpia de seguretat s'ha exportat correctament"
     Backup imported: "La còpia de seguretat s'ha importat"
+    Backup import incomplete: "La còpia de seguretat no s'ha importat completament. Torneu-la a importar."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importa el ZIP de YouTube Takeout"
     Select Takeout data: "Selecciona les dades que vols importar"
@@ -3039,6 +3040,15 @@ Video:
     Run: "Executa"
     LaunchCanceledTemplate: "No s'ha obert {externalPlayer}"
   Player:
+    Controls:
+      Play: "Reprodueix"
+      Pause: "Posa en pausa"
+      Replay: "Torna a reproduir"
+      Mute: "Silencia"
+      Unmute: "Deixa de silenciar"
+      Auto: "Automàtic"
+      Recenter: "Torna a centrar"
+      Toggle stereoscopic: "Commuta l'opció estereoscòpica"
     Playing in Picture-in-Picture: S'està reproduint en mode d'imatge sobre imatge
     Stream Recovery:
       DASH Fallback: "El flux d'àudio ha fallat, s'està canviant als formats DASH: {error}"

@@ -1868,6 +1868,7 @@ Settings:
     Profiles and subscriptions: "Profil dan langganan"
     Backup exported: "Cadangan berhasil diekspor"
     Backup imported: "Cadangan berhasil diimpor"
+    Backup import incomplete: "Cadangan tidak diimpor sepenuhnya. Impor lagi."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Impor ZIP YouTube Takeout"
     Select Takeout data: "Pilih data yang akan diimpor"
@@ -2564,6 +2565,15 @@ Video:
   Sponsor Block category:
     hook: Pembuka/Sapaan
   Player:
+    Controls:
+      Play: "Putar"
+      Pause: "Jeda"
+      Replay: "Putar ulang"
+      Mute: "Bisukan"
+      Unmute: "Bunyikan"
+      Auto: "Otomatis"
+      Recenter: "Pusatkan lagi"
+      Toggle stereoscopic: "Aktifkan/nonaktifkan stereoskop"
     Playing in Picture-in-Picture: Diputar dalam mode Gambar-dalam-Gambar
     Stream Recovery:
       DASH Fallback: "Streaming audio gagal, beralih ke format DASH: {error}"

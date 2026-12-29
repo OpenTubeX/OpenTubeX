@@ -2089,6 +2089,7 @@ Settings:
     Profiles and subscriptions: "프로필 및 구독"
     Backup exported: "백업을 성공적으로 내보냈습니다"
     Backup imported: "백업을 성공적으로 가져왔습니다"
+    Backup import incomplete: "백업을 완전히 가져오지 못했습니다. 다시 가져오세요."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout ZIP 가져오기"
     Select Takeout data: "가져올 데이터 선택"
@@ -2870,6 +2871,15 @@ Video:
     Show Original Details: 원본 정보 표시
     Show Modified Details: 수정된 정보 표시
   Player:
+    Controls:
+      Play: "재생"
+      Pause: "일시중지"
+      Replay: "다시보기"
+      Mute: "음소거"
+      Unmute: "음소거 해제"
+      Auto: "자동"
+      Recenter: "중심 재설정"
+      Toggle stereoscopic: "입체 보기 전환"
     Playing in Picture-in-Picture: 화면 속 화면 모드에서 재생 중
     Stream Recovery:
       DASH Fallback: "오디오 스트림에 실패하여 DASH 형식으로 전환합니다: {error}"

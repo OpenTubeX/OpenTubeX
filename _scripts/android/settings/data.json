@@ -1,0 +1,759 @@
+{
+  "id": "data",
+  "titleKey": "Settings.Data Settings.Data And Storage",
+  "descriptionKey": "Settings.Categories.Data And Storage Description",
+  "icon": [
+    "fas",
+    "box-archive"
+  ],
+  "hue": 220,
+  "group": 3,
+  "tabs": [
+    {
+      "id": "data",
+      "labelKey": "Settings.Data Settings.Data Settings",
+      "icon": ["fas", "layer-group"],
+      "sections": [
+        {
+          "id": "data",
+          "titleKey": "Settings.Data Settings.Data Settings",
+          "hideTitle": true,
+          "noticeKeys": ["Profile.Separate Data Notice"],
+          "noticeWhen": "getters.getActiveDataScope !== null",
+          "rows": [
+            {
+              "id": "completeBackup",
+              "control": "data-transfer-tile",
+              "labelKey": "Settings.Data Settings.Complete backup",
+              "descriptionKey": "Settings.Data Settings.Backup description",
+              "icon": ["fas", "box-archive"],
+              "searchKeys": ["Settings.Data Settings.Import backup formats"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Data Settings.Export backup",
+                  "icon": ["fas", "export"],
+                  "variant": "filled"
+                },
+                {
+                  "labelKey": "Settings.Data Settings.Import backup",
+                  "icon": ["fas", "import"],
+                  "variant": "tonal"
+                }
+              ],
+              "subpages": [
+                {
+                  "id": "export-backup",
+                  "titleKey": "Settings.Data Settings.Export backup",
+                  "icon": ["fas", "export"],
+                  "sections": [
+                    {
+                      "id": "export-backup",
+                      "titleKey": "Settings.Data Settings.Select export data",
+                      "rows": [
+                        {
+                          "id": "backupSections",
+                          "control": "checkbox-list",
+                          "labelKey": "Settings.Data Settings.Select export data",
+                          "options": [
+                            { "value": "settings", "labelKey": "Settings.Settings" },
+                            { "value": "profiles", "labelKey": "Settings.Data Settings.Profiles and subscriptions" },
+                            { "value": "playlists", "labelKey": "Playlists" },
+                            { "value": "history", "labelKey": "History.History" },
+                            { "value": "searchHistory", "labelKey": "Settings.Data Settings.Search history" },
+                            { "value": "watchStats", "labelKey": "Home Page.Watch statistics" },
+                            { "value": "commentPins", "labelKey": "Settings.Storage Settings.Comment Pins" }
+                          ]
+                        },
+                        {
+                          "id": "exportSelected",
+                          "control": "button",
+                          "labelKey": "Settings.Data Settings.Export selected data",
+                          "icon": ["fas", "export"]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "import-backup",
+                  "titleKey": "Settings.Data Settings.Import backup",
+                  "icon": ["fas", "import"],
+                  "sections": [
+                    {
+                      "id": "import-backup",
+                      "titleKey": "Settings.Data Settings.Select backup data",
+                      "rows": [
+                        {
+                          "id": "backupImportSections",
+                          "control": "checkbox-list",
+                          "labelKey": "Settings.Data Settings.Select backup data",
+                          "options": [
+                            { "value": "settings", "labelKey": "Settings.Settings" },
+                            { "value": "profiles", "labelKey": "Settings.Data Settings.Profiles and subscriptions" },
+                            { "value": "playlists", "labelKey": "Playlists" },
+                            { "value": "history", "labelKey": "History.History" },
+                            { "value": "searchHistory", "labelKey": "Settings.Data Settings.Search history" },
+                            { "value": "watchStats", "labelKey": "Home Page.Watch statistics" },
+                            { "value": "commentPins", "labelKey": "Settings.Storage Settings.Comment Pins" }
+                          ]
+                        },
+                        {
+                          "id": "backupImportPreview",
+                          "control": "import-preview",
+                          "labelKey": "Settings.Data Settings.Import Preview.Title",
+                          "searchKeys": [
+                            "Settings.Data Settings.Import Preview.Title",
+                            "Settings.Data Settings.Import Preview.New",
+                            "Settings.Data Settings.Import Preview.Existing",
+                            "Settings.Data Settings.Import Preview.Skipped",
+                            "Settings.Data Settings.Import Preview.Unreadable files",
+                            "Settings.Data Settings.Import Preview.Settings effect",
+                            "Settings.Data Settings.Import Preview.Details effect",
+                            "Settings.Data Settings.Import Preview.Merge effect",
+                            "Settings.Data Settings.Import Preview.Subscriptions effect",
+                            "Settings.Data Settings.Import Preview.History merge effect",
+                            "Settings.Data Settings.Backup separate profile data"
+                          ]
+                        },
+                        {
+                          "id": "importSelected",
+                          "control": "button",
+                          "labelKey": "Settings.Data Settings.Import selected data",
+                          "icon": ["fas", "import"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "youtubeTakeout",
+              "control": "data-transfer-tile",
+              "labelKey": "Settings.Data Settings.YouTube Google Takeout",
+              "descriptionKey": "Settings.Data Settings.Takeout description",
+              "icon": ["fab", "youtube"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Data Settings.Import YouTube Takeout ZIP",
+                  "icon": ["fas", "import"],
+                  "variant": "tonal"
+                }
+              ],
+              "subpages": [
+                {
+                  "id": "import-takeout",
+                  "titleKey": "Settings.Data Settings.Import YouTube Takeout ZIP",
+                  "icon": ["fas", "import"],
+                  "sections": [
+                    {
+                      "id": "import-takeout",
+                      "titleKey": "Settings.Data Settings.Select Takeout data",
+                      "rows": [
+                        {
+                          "id": "takeoutTypes",
+                          "control": "checkbox-list",
+                          "labelKey": "Settings.Data Settings.Select Takeout data",
+                          "options": [
+                            { "value": "subscriptions", "labelKey": "Subscriptions.Subscriptions" },
+                            { "value": "history", "labelKey": "History.History" },
+                            { "value": "searchHistory", "labelKey": "Settings.Data Settings.Search history" },
+                            { "value": "playlists", "labelKey": "Playlists" }
+                          ]
+                        },
+                        {
+                          "id": "takeoutPreview",
+                          "control": "import-preview",
+                          "labelKey": "Settings.Data Settings.Import Preview.Title",
+                          "searchKeys": [
+                            "Settings.Data Settings.Import Preview.Title",
+                            "Settings.Data Settings.Import Preview.New",
+                            "Settings.Data Settings.Import Preview.Existing",
+                            "Settings.Data Settings.Import Preview.Skipped",
+                            "Settings.Data Settings.Import Preview.Unreadable files",
+                            "Settings.Data Settings.Import Preview.Settings effect",
+                            "Settings.Data Settings.Import Preview.Details effect",
+                            "Settings.Data Settings.Import Preview.Merge effect",
+                            "Settings.Data Settings.Import Preview.Subscriptions effect",
+                            "Settings.Data Settings.Import Preview.History merge effect"
+                          ]
+                        },
+                        {
+                          "id": "previewTakeout",
+                          "control": "button",
+                          "labelKey": "Settings.Data Settings.Import Preview.Title",
+                          "icon": ["fas", "eye"]
+                        },
+                        {
+                          "id": "importTakeout",
+                          "control": "button",
+                          "labelKey": "Settings.Data Settings.Import selected data",
+                          "icon": ["fas", "import"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "subscriptions",
+              "control": "data-transfer",
+              "labelKey": "Subscriptions.Subscriptions",
+              "descriptionKey": "Settings.Data Settings.Import subscriptions formats",
+              "tooltipKey": "Settings.Data Settings.Import subscription groups hint",
+              "icon": ["fas", "users"],
+              "groupTitleKey": "Settings.Data Settings.Individual data",
+              "buttons": [
+                {
+                  "labelKey": "Settings.Data Settings.Import",
+                  "accessibleLabelKey": "Settings.Data Settings.Import Subscriptions",
+                  "icon": ["fas", "import"]
+                },
+                {
+                  "labelKey": "Settings.Data Settings.Export",
+                  "accessibleLabelKey": "Settings.Data Settings.Export Subscriptions",
+                  "icon": ["fas", "export"]
+                }
+              ],
+              "exportFormats": [
+                {
+                  "value": "freetube",
+                  "labelKey": "Settings.Data Settings.Export OpenTubeX",
+                  "suffix": ".db",
+                  "icon": ["fas", "database"]
+                },
+                {
+                  "value": "youtubenew",
+                  "labelKey": "Settings.Data Settings.Export YouTube",
+                  "suffix": ".csv",
+                  "icon": ["fab", "youtube"]
+                },
+                {
+                  "value": "youtube",
+                  "labelKey": "Settings.Data Settings.Export YouTube",
+                  "suffix": ".json",
+                  "icon": ["fab", "youtube"]
+                },
+                {
+                  "value": "youtubeold",
+                  "labelKey": "Settings.Data Settings.Export YouTube",
+                  "suffix": ".opml",
+                  "icon": ["fab", "youtube"]
+                },
+                {
+                  "value": "newpipe",
+                  "labelKey": "Settings.Data Settings.Export NewPipe",
+                  "suffix": ".json",
+                  "icon": ["fas", "file-export"]
+                }
+              ]
+            },
+            {
+              "id": "history",
+              "control": "data-transfer",
+              "labelKey": "History.History",
+              "descriptionKey": "Settings.Data Settings.Import history formats",
+              "icon": ["fas", "clock-rotate-left"],
+              "groupTitleKey": "Settings.Data Settings.Individual data",
+              "buttons": [
+                {
+                  "labelKey": "Settings.Data Settings.Import",
+                  "accessibleLabelKey": "Settings.Data Settings.Import History",
+                  "icon": ["fas", "import"]
+                },
+                {
+                  "labelKey": "Settings.Data Settings.Export",
+                  "accessibleLabelKey": "Settings.Data Settings.Export History",
+                  "icon": ["fas", "export"]
+                }
+              ],
+              "exportFormats": [
+                {
+                  "value": "freetube",
+                  "labelKey": "Settings.Data Settings.Export OpenTubeX",
+                  "suffix": ".db",
+                  "icon": ["fas", "database"]
+                },
+                {
+                  "value": "youtube",
+                  "labelKey": "Settings.Data Settings.Export YouTube",
+                  "suffix": ".json",
+                  "icon": ["fab", "youtube"]
+                }
+              ]
+            },
+            {
+              "id": "playlists",
+              "control": "data-transfer",
+              "labelKey": "Playlists",
+              "descriptionKey": "Settings.Data Settings.Import playlists formats",
+              "icon": ["fas", "list"],
+              "groupTitleKey": "Settings.Data Settings.Individual data",
+              "buttons": [
+                {
+                  "labelKey": "Settings.Data Settings.Import",
+                  "accessibleLabelKey": "Settings.Data Settings.Import Playlists",
+                  "icon": ["fas", "import"]
+                },
+                {
+                  "labelKey": "Settings.Data Settings.Export",
+                  "accessibleLabelKey": "Settings.Data Settings.Export Playlists",
+                  "icon": ["fas", "export"]
+                }
+              ]
+            },
+            {
+              "id": "searchHistory",
+              "control": "data-transfer",
+              "labelKey": "Settings.Data Settings.Search history",
+              "descriptionKey": "Settings.Data Settings.Import search history formats",
+              "icon": ["fas", "magnifying-glass"],
+              "groupTitleKey": "Settings.Data Settings.Individual data",
+              "buttons": [
+                {
+                  "labelKey": "Settings.Data Settings.Import",
+                  "accessibleLabelKey": "Settings.Data Settings.Import search history",
+                  "icon": ["fas", "import"]
+                },
+                {
+                  "labelKey": "Settings.Data Settings.Export",
+                  "accessibleLabelKey": "Settings.Data Settings.Export search history",
+                  "icon": ["fas", "export"]
+                }
+              ],
+              "exportFormats": [
+                {
+                  "value": "freetube",
+                  "labelKey": "Settings.Data Settings.Export OpenTubeX",
+                  "suffix": ".db",
+                  "icon": ["fas", "database"]
+                },
+                {
+                  "value": "youtube",
+                  "labelKey": "Settings.Data Settings.Export YouTube",
+                  "suffix": ".json",
+                  "icon": ["fab", "youtube"]
+                }
+              ]
+            },
+            {
+              "id": "settings",
+              "control": "data-transfer",
+              "labelKey": "Settings.Settings",
+              "descriptionKey": "Settings.Data Settings.Settings Tooltip",
+              "icon": ["fas", "sliders"],
+              "groupTitleKey": "Settings.Data Settings.Individual data",
+              "buttons": [
+                {
+                  "labelKey": "Settings.Data Settings.Import",
+                  "accessibleLabelKey": "Settings.Data Settings.Import Settings",
+                  "icon": ["fas", "import"]
+                },
+                {
+                  "labelKey": "Settings.Data Settings.Export",
+                  "accessibleLabelKey": "Settings.Data Settings.Export Settings",
+                  "icon": ["fas", "export"]
+                }
+              ]
+            },
+            {
+              "id": "importHelp",
+              "control": "link",
+              "labelKey": "Settings.Data Settings.How do I import my subscriptions?",
+              "href": "https://opentubex.org/docs/importing/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "labelKey": "Settings.Storage Settings.Storage",
+      "icon": ["fas", "database"],
+      "sections": [
+        {
+          "id": "storage-breakdown",
+          "titleKey": "Settings.Storage Settings.Storage",
+          "hideTitle": true,
+          "rows": [
+            {
+              "id": "storageBreakdown",
+              "control": "storage-chart",
+              "labelKey": "Settings.Storage Settings.Storage Breakdown",
+              "searchKeys": [
+                "Settings.Storage Settings.Shown Total",
+                "Settings.Storage Settings.Calculating",
+                "Settings.Storage Settings.At Least",
+                "Settings.Storage Settings.Not Available",
+                "Settings.Storage Settings.Everything Else",
+                "Settings.Storage Settings.Download Tools",
+                "Settings.Storage Settings.Download Tools Hint",
+                "Settings.Storage Settings.Browser Runtime Data",
+                "Settings.Storage Settings.Browser Runtime Data Hint",
+                "Settings.Storage Settings.WebView Data Hint",
+                "Settings.Storage Settings.Other App Files",
+                "Settings.Storage Settings.Other App Files Hint",
+                "Settings.Storage Settings.Browser Caches Hint"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "storage-downloads",
+          "titleKey": "Settings.Download Settings.Download Settings",
+          "icon": ["fas", "download"],
+          "visibleWhen": "flags.supportsYtDlp",
+          "rows": [
+            {
+              "id": "unfinishedDownloads",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Unfinished Downloads",
+              "descriptionKey": "Settings.Storage Settings.Unfinished Downloads Description",
+              "icon": ["fas", "file-arrow-down"],
+              "buttons": [
+                {
+                  "labelKey": "Downloads.Open Downloads",
+                  "icon": ["fas", "download"]
+                },
+                {
+                  "labelKey": "Settings.Storage Settings.Delete Partial Files",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Storage Settings.Delete Partial Files Confirmation",
+                    "effectKeys": ["Settings.Storage Settings.Delete Partial Files Effect"],
+                    "confirmKey": "Yes, Delete"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "storage-caches",
+          "titleKey": "Settings.Storage Settings.Replaceable Caches",
+          "icon": ["fas", "box-archive"],
+          "rows": [
+            {
+              "id": "subscriptionFeedCache",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Subscription Feed Cache",
+              "descriptionKey": "Settings.Storage Settings.Subscription Feed Cache Description",
+              "icon": ["fas", "rss"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Storage Settings.Clear Subscription Feed Cache",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Storage Settings.Clear Subscription Feed Cache Confirmation",
+                    "effectKeys": ["Settings.Storage Settings.Subscription Feed Cache Effect"],
+                    "confirmKey": "Settings.Storage Settings.Clear Cache"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "channelIndex",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Channel Index",
+              "descriptionKey": "Settings.Storage Settings.Channel Index Description",
+              "icon": ["fas", "database"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Storage Settings.Clear Channel Index",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Storage Settings.Clear Channel Index Confirmation",
+                    "effectKeys": ["Settings.Storage Settings.Channel Index Effect"],
+                    "confirmKey": "Settings.Storage Settings.Clear Cache"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "sessionSearchCache",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Session Search Cache",
+              "descriptionKey": "Settings.Storage Settings.Session Search Cache Description",
+              "icon": ["fas", "memory"],
+              "searchKeys": ["Settings.Storage Settings.In Memory"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Storage Settings.Clear Session Search Cache",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Storage Settings.Clear Session Search Cache Confirmation",
+                    "effectKeys": ["Settings.Storage Settings.Session Search Cache Effect"],
+                    "confirmKey": "Settings.Storage Settings.Clear Cache"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "browserCaches",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Browser Caches",
+              "descriptionKey": "Settings.Storage Settings.Browser Caches Hint",
+              "icon": ["fas", "globe"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Storage Settings.Clear Cache",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Storage Settings.Clear Android Cache Confirmation",
+                    "effectKeys": ["Settings.Storage Settings.HTTP Cache Effect"],
+                    "confirmKey": "Settings.Storage Settings.Clear Cache"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "tabImageCache",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Tab Image Cache",
+              "descriptionKey": "Settings.Storage Settings.Tab Image Cache Description",
+              "icon": ["fas", "images"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Storage Settings.Clear Tab Image Cache",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Storage Settings.Clear Tab Image Cache Confirmation",
+                    "effectKeys": ["Settings.Storage Settings.Tab Image Cache Effect"],
+                    "confirmKey": "Settings.Storage Settings.Clear Cache"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "languageModels",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Language Models",
+              "descriptionKey": "Settings.Storage Settings.Language Models Description",
+              "icon": ["fas", "language"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Storage Settings.Manage Language Models",
+                  "icon": ["fas", "language"]
+                },
+                {
+                  "labelKey": "Settings.Storage Settings.Delete Language Models",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Storage Settings.Delete Language Models Confirmation",
+                    "effectKeys": ["Settings.Storage Settings.Delete Language Models Effect"],
+                    "confirmKey": "Yes, Delete"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "storage-history",
+          "titleKey": "Settings.Storage Settings.History Data",
+          "icon": ["fas", "clock-rotate-left"],
+          "noticeKeys": ["Profile.Separate Data Storage Notice"],
+          "noticeWhen": "getters.getActiveDataScope !== null",
+          "rows": [
+            {
+              "id": "watchHistory",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Watch History",
+              "descriptionKey": "Settings.Storage Settings.Watch History Description",
+              "icon": ["fas", "clock-rotate-left"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Privacy Settings.Remove Watch History",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Privacy Settings.Are you sure you want to remove your entire watch history?",
+                    "effectKeys": ["Settings.Storage Settings.Watch History Effect"],
+                    "confirmKey": "Yes, Delete"
+                  }
+                },
+                {
+                  "labelKey": "Settings.Storage Settings.Clear Watch Statistics",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Storage Settings.Clear Watch Statistics Confirmation",
+                    "effectKeys": ["Settings.Storage Settings.Watch Statistics Effect"],
+                    "confirmKey": "Yes, Delete"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "recommendationData",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Recommendation Data",
+              "descriptionKey": "Settings.Storage Settings.Recommendation Data Description",
+              "icon": ["fas", "thumbs-up"],
+              "buttons": [
+                {
+                  "labelKey": "Home Page.Reset recommendations",
+                  "icon": ["fas", "arrow-rotate-left"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Storage Settings.Reset Recommendations Confirmation",
+                    "effectKeys": ["Settings.Storage Settings.Reset Recommendations Effect"],
+                    "confirmKey": "Home Page.Reset recommendations"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "searchHistoryData",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Search History",
+              "descriptionKey": "Settings.Storage Settings.Search History Description",
+              "icon": ["fas", "magnifying-glass"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Storage Settings.Delete Search History",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Storage Settings.Delete Search History Confirmation",
+                    "effectKeys": ["Settings.Storage Settings.Search History Effect"],
+                    "confirmKey": "Yes, Delete"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "storage-other",
+          "titleKey": "Settings.Storage Settings.Other User Data",
+          "icon": ["fas", "folder-open"],
+          "rows": [
+            {
+              "id": "subscriptionsAndProfiles",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Subscriptions And Profiles",
+              "descriptionKey": "Settings.Storage Settings.Subscriptions And Profiles Description",
+              "icon": ["fas", "users"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Privacy Settings.Remove All Subscriptions / Profiles",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Privacy Settings.Are you sure you want to remove all subscriptions and profiles?  This cannot be undone.",
+                    "effectKeys": ["Settings.Storage Settings.Subscriptions And Profiles Effect"],
+                    "confirmKey": "Yes, Delete"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "playlistsData",
+              "control": "storage-item",
+              "labelKey": "Playlists",
+              "descriptionKey": "Settings.Storage Settings.Playlists Description",
+              "icon": ["fas", "bookmark"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Privacy Settings.Remove All Playlists",
+                  "icon": ["fas", "trash"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Privacy Settings.Are you sure you want to remove all your playlists?",
+                    "effectKeys": ["Settings.Storage Settings.Playlists Effect"],
+                    "confirmKey": "Yes, Delete"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "commentPins",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Comment Pins",
+              "descriptionKey": "Settings.Storage Settings.Comment Pins Description",
+              "icon": ["fas", "thumbtack"]
+            },
+            {
+              "id": "settingsData",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Settings Data",
+              "descriptionKey": "Settings.Storage Settings.Settings Data Description",
+              "icon": ["fas", "gear"]
+            },
+            {
+              "id": "tabSessions",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Tab Sessions",
+              "descriptionKey": "Settings.Storage Settings.Tab Sessions Description",
+              "icon": ["fas", "horizontal-tabs"]
+            },
+            {
+              "id": "liveReminders",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Live Reminders",
+              "descriptionKey": "Settings.Storage Settings.Live Reminders Description",
+              "icon": ["fas", "calendar-days"]
+            }
+          ]
+        },
+        {
+          "id": "factory-reset",
+          "titleKey": "Settings.Storage Settings.Factory Reset",
+          "hideTitle": true,
+          "rows": [
+            {
+              "id": "factoryReset",
+              "control": "storage-item",
+              "labelKey": "Settings.Storage Settings.Factory Reset",
+              "descriptionKey": "Settings.Storage Settings.Factory Reset Description",
+              "icon": ["fas", "arrow-rotate-left"],
+              "buttons": [
+                {
+                  "labelKey": "Settings.Data Settings.Export backup",
+                  "icon": ["fas", "export"]
+                },
+                {
+                  "labelKey": "Settings.Storage Settings.Factory Reset",
+                  "icon": ["fas", "arrow-rotate-left"],
+                  "variant": "outlined",
+                  "theme": "destructive",
+                  "confirm": {
+                    "labelKey": "Settings.Storage Settings.Factory Reset Confirmation",
+                    "effectKeys": [
+                      "Settings.Storage Settings.Factory Reset Effect",
+                      "Settings.Storage Settings.Factory Reset Warning",
+                      "Settings.Storage Settings.Factory Reset Closing Hint"
+                    ],
+                    "confirmKey": "Settings.Storage Settings.Factory Reset"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

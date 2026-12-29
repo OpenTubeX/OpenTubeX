@@ -33,7 +33,7 @@ public class SubscriptionRefreshUiTest {
     /** The app asks for notification access on launch; its dialog would cover the app. */
     @Before
     public void grantNotifications() {
-        WebViewTestHelper.grantNotifications();
+        DeviceTestHelper.grantNotifications();
     }
 
     @Test

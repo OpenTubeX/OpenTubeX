@@ -1885,6 +1885,7 @@ Settings:
     Profiles and subscriptions: "פרופילים ומנויים"
     Backup exported: "הגיבוי יוצא בהצלחה"
     Backup imported: "הגיבוי יובא בהצלחה"
+    Backup import incomplete: "הגיבוי לא יובא במלואו. יש לייבא אותו שוב."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "ייבוא קובץ ZIP של YouTube Takeout"
     Select Takeout data: "בחרו את הנתונים לייבוא"
@@ -2604,6 +2605,15 @@ Video:
   Sponsor Block category:
     hook: פתיח/ברכות
   Player:
+    Controls:
+      Play: "הפעלה"
+      Pause: "השהה"
+      Replay: "הפעלה מחדש"
+      Mute: "השתקה"
+      Unmute: "בטל השתקה"
+      Auto: "אוטומטי"
+      Recenter: "מרכוז מחדש"
+      Toggle stereoscopic: "החלפת מצב סטריאוסקופי"
     Playing in Picture-in-Picture: מתנגן במצב תמונה בתוך תמונה
     Stream Recovery:
       DASH Fallback: "זרם השמע נכשל, עובר לתבניות DASH: {error}"

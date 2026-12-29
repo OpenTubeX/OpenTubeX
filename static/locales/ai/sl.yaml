@@ -2124,6 +2124,7 @@ Settings:
     Profiles and subscriptions: "Profili in naročnine"
     Backup exported: "Varnostna kopija je bila uspešno izvožena"
     Backup imported: "Varnostna kopija je bila uspešno uvožena"
+    Backup import incomplete: "Varnostna kopija ni bila v celoti uvožena. Uvozite jo znova."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Uvozi ZIP YouTube Takeout"
     Select Takeout data: "Izberite podatke za uvoz"
@@ -2981,6 +2982,15 @@ Video:
     Run: "Zaženi"
     LaunchCanceledTemplate: "{externalPlayer} ni bil odprt"
   Player:
+    Controls:
+      Play: "Predvajanje"
+      Pause: "Začasno ustavi"
+      Replay: "Znova predvajaj"
+      Mute: "Izklopi zvok"
+      Unmute: "Vklopi zvok"
+      Auto: "Samodejno"
+      Recenter: "Vrni prikaz"
+      Toggle stereoscopic: "Preklop stereoskopskega načina"
     Playing in Picture-in-Picture: Predvaja se v načinu slika v sliki
     Stream Recovery:
       DASH Fallback: "Zvočni pretok ni uspel, preklop na formate DASH: {error}"

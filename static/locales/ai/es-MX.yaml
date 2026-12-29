@@ -2024,6 +2024,7 @@ Settings:
     Profiles and subscriptions: "Perfiles y suscripciones"
     Backup exported: "Copia de seguridad exportada con éxito"
     Backup imported: "Copia de seguridad importada con éxito"
+    Backup import incomplete: "La copia de seguridad no se importó por completo. Impórtala de nuevo."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importar ZIP de YouTube Takeout"
     Select Takeout data: "Selecciona los datos que quieres importar"
@@ -2837,6 +2838,15 @@ Video:
     Show Original Details: Mostrar Detalles Originales
     Show Modified Details: Mostrar Detalles Modificados
   Player:
+    Controls:
+      Play: "Reproducir"
+      Pause: "Detener"
+      Replay: "Volver a reproducir"
+      Mute: "Silenciar"
+      Unmute: "Dejar de silenciar"
+      Auto: "Automático"
+      Recenter: "Volver a centrar"
+      Toggle stereoscopic: "Activar o desactivar el modo estereoscópico"
     Playing in Picture-in-Picture: Reproduciendo en modo Imagen en imagen
     Stream Recovery:
       DASH Fallback: "La transmisión de audio falló, cambiando a formatos DASH: {error}"

@@ -495,8 +495,8 @@ public class AndroidMediaSessionService extends Service {
      * picture itself instead, compressed because the page sends the icons along
      * with the video's position for every frame it scrolls.
      */
-    private Icon pictureInPictureIcon(int id) {
-        Drawable drawable = getDrawable(id);
+    static Icon pictureInPictureIcon(Context context, int id) {
+        Drawable drawable = context.getDrawable(id);
         Bitmap bitmap = Bitmap.createBitmap(
             drawable.getIntrinsicWidth(), drawable.getIntrinsicHeight(), Bitmap.Config.ARGB_8888);
         drawable.setBounds(0, 0, bitmap.getWidth(), bitmap.getHeight());
@@ -515,7 +515,7 @@ public class AndroidMediaSessionService extends Service {
             default -> actionIcon(action);
         };
         String title = text(actionLabel(action));
-        return new RemoteAction(pictureInPictureIcon(icon), title, title, controlIntent(action, requestCode));
+        return new RemoteAction(pictureInPictureIcon(this, icon), title, title, controlIntent(action, requestCode));
     }
 
     /**

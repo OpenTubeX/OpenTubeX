@@ -1867,6 +1867,7 @@ Settings:
     Profiles and subscriptions: "Profiloù ha koumanantoù"
     Backup exported: "Ezporzhiet eo bet an enrolladenn gant berzh"
     Backup imported: "Enporzhiet eo bet an enrolladenn gant berzh"
+    Backup import incomplete: "N'eo ket bet enporzhiet ar warediñ penn-da-benn. Enporzhiit anezhi adarre."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Enporzhiañ ZIP YouTube Takeout"
     Select Takeout data: "Diuzañ ar roadennoù da enporzhiañ"
@@ -2563,6 +2564,15 @@ Video:
     music offtopic: "N'eo ket sonerezh"
     filler: "Dihanadennoù"
   Player:
+    Controls:
+      Play: "Lenn"
+      Pause: "Ehan"
+      Replay: "Adlenn"
+      Mute: "Lazhañ ar son"
+      Unmute: "Adlakaat ar son"
+      Auto: "Emgefreek"
+      Recenter: "Adkreizañ"
+      Toggle stereoscopic: "Enaouiñ/Lazhañ ar mod stereoskopek"
     Playing in Picture-in-Picture: O vezañ lennet e mod Skeudenn e-barzh skeudenn
     Stream Recovery:
       DASH Fallback: "C'hwitet eo al lanv son, o tremen d'ar furmadoù DASH: {error}"

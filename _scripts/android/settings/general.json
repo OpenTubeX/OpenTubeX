@@ -1,0 +1,707 @@
+{
+  "id": "general",
+  "titleKey": "Settings.General Settings.General Settings",
+  "descriptionKey": "Settings.Categories.General Description",
+  "icon": [
+    "fas",
+    "border-all"
+  ],
+  "hue": 250,
+  "group": 1,
+  "tabs": [
+    {
+      "id": "behavior",
+      "labelKey": "Settings.Categories.Behavior",
+      "icon": ["fas", "sliders"],
+      "sections": [
+        {
+          "id": "startup",
+          "titleKey": "Settings.General Settings.Sections.Startup",
+          "icon": ["fas", "power-off"],
+          "rows": [
+            {
+              "id": "landingPage",
+              "control": "select",
+              "settingId": "landingPage",
+              "labelKey": "Settings.General Settings.Default Landing Page",
+              "icon": ["fas", "location-dot"],
+              "coreOptions": true
+            },
+            {
+              "id": "startupBehavior",
+              "control": "select",
+              "settingId": "startupBehavior",
+              "labelKey": "Settings.General Settings.Startup Behavior.Startup Behavior",
+              "tooltipKey": "Tooltips.General Settings.Startup Behavior",
+              "icon": ["fas", "power-off"],
+              "options": [
+                { "value": "loadAllTabs", "labelKey": "Settings.General Settings.Startup Behavior.Load all tabs" },
+                { "value": "restoreTabLoadState", "labelKey": "Settings.General Settings.Startup Behavior.Load previously loaded tabs" },
+                { "value": "loadLastActiveTab", "labelKey": "Settings.General Settings.Startup Behavior.Load last active tab" },
+                { "value": "loadLandingPage", "labelKey": "Settings.General Settings.Startup Behavior.Load landing page, keep other tabs unloaded" },
+                { "value": "emptySession", "labelKey": "Settings.General Settings.Startup Behavior.Start with an empty session" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "browsing",
+          "titleKey": "Settings.General Settings.Sections.Browsing",
+          "icon": ["fas", "list"],
+          "rows": [
+            {
+              "id": "generalAutoLoadMorePaginatedItemsEnabled",
+              "control": "switch",
+              "settingId": "generalAutoLoadMorePaginatedItemsEnabled",
+              "labelKey": "Settings.General Settings.Auto Load Next Page.Label",
+              "descriptionKey": "Settings.General Settings.Auto Load Next Page.Lists Tooltip",
+              "icon": ["fas", "arrow-down"]
+            },
+            {
+              "id": "autoLoadComments",
+              "control": "switch",
+              "settingId": "autoLoadComments",
+              "labelKey": "Settings.General Settings.Auto Load Comments.Label",
+              "descriptionKey": "Settings.General Settings.Auto Load Comments.Tooltip",
+              "icon": ["fas", "comment"]
+            },
+            {
+              "id": "defaultCommentOrder",
+              "control": "select",
+              "settingId": "defaultCommentOrder",
+              "labelKey": "Settings.General Settings.Default Comment Order.Default Comment Order",
+              "descriptionKey": "Settings.General Settings.Default Comment Order.Description",
+              "tooltipKey": "Settings.General Settings.Default Comment Order.Tooltip",
+              "icon": ["fas", "arrow-down-short-wide"],
+              "options": [
+                { "value": "video", "labelKey": "Settings.General Settings.Default Comment Order.Video Default", "icon": ["fas", "video"] },
+                { "value": "top", "labelKey": "Comments.Top comments", "icon": ["fas", "fire"] },
+                { "value": "newest", "labelKey": "Comments.Newest first", "icon": ["fas", "calendar-day"] }
+              ]
+            },
+            {
+              "id": "autoplayCommentAnimations",
+              "control": "switch",
+              "settingId": "autoplayCommentAnimations",
+              "labelKey": "Settings.General Settings.Autoplay Comment Animations.Label",
+              "descriptionKey": "Settings.General Settings.Autoplay Comment Animations.Tooltip",
+              "icon": ["fas", "gif"]
+            },
+            {
+              "id": "openProfileListFirst",
+              "control": "switch",
+              "settingId": "openProfileListFirst",
+              "labelKey": "Settings.General Settings.Open Profile List First.Label",
+              "icon": ["fas", "circle-user"]
+            },
+            {
+              "id": "vimNavigation",
+              "control": "switch",
+              "settingId": "vimNavigation",
+              "labelKey": "Settings.General Settings.Vim Navigation.Label",
+              "descriptionKey": "Settings.General Settings.Vim Navigation.Description",
+              "tooltipKey": "Settings.General Settings.Vim Navigation.Tooltip",
+              "icon": ["fas", "keyboard"],
+              "visibleWhen": "!getters.getTelevision"
+            },
+            {
+              "id": "vimNavigationScrollStep",
+              "control": "slider",
+              "settingId": "vimNavigationScrollStep",
+              "labelKey": "Settings.General Settings.Vim Navigation.Scroll Step",
+              "descriptionKey": "Settings.General Settings.Vim Navigation.Scroll Step Description",
+              "icon": ["fas", "gauge"],
+              "visibleWhen": "!getters.getTelevision && getters.getVimNavigation",
+              "min": 20,
+              "max": 600,
+              "step": 10,
+              "unit": "px"
+            },
+            {
+              "id": "disabledPlatforms",
+              "control": "multiselect",
+              "settingId": "disabledPlatforms",
+              "labelKey": "Settings.General Settings.Platforms You Use",
+              "tooltipKey": "Tooltips.General Settings.Platforms You Use",
+              "icon": ["fas", "globe"],
+              "visibleWhen": "flags.supportsYtDlp",
+              "coreOptions": true,
+              "emptyLabelKey": "Global.None",
+              "inverted": true
+            },
+            {
+              "id": "confirmBefore",
+              "control": "checkboxlist",
+              "settingIds": ["confirmCloseApp", "confirmCloseMultipleTabs", "confirmLoadMultipleTabs", "confirmUnloadMultipleTabs"],
+              "labelKey": "Settings.General Settings.Confirm Before",
+              "options": [
+                { "value": "confirmCloseApp", "labelKey": "Settings.General Settings.Confirmation Options.Closing App" },
+                { "value": "confirmCloseMultipleTabs", "labelKey": "Settings.General Settings.Confirmation Options.Closing Tabs" },
+                { "value": "confirmLoadMultipleTabs", "labelKey": "Settings.General Settings.Confirmation Options.Loading Tabs" },
+                { "value": "confirmUnloadMultipleTabs", "labelKey": "Settings.General Settings.Confirmation Options.Unloading Tabs" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "system",
+          "titleKey": "Settings.General Settings.Sections.System",
+          "icon": ["fas", "display"],
+          "rows": [
+            {
+              "id": "checkForUpdates",
+              "control": "switch",
+              "settingId": "checkForUpdates",
+              "labelKey": "Settings.General Settings.Check for Updates",
+              "icon": ["fas", "arrows-rotate"]
+            },
+            {
+              "id": "hapticFeedback",
+              "control": "switch",
+              "settingId": "hapticFeedback",
+              "labelKey": "Settings.General Settings.Haptic Feedback",
+              "icon": ["fas", "smartphone"]
+            },
+            {
+              "id": "hapticFeedbackIgnoresSystemSetting",
+              "control": "switch",
+              "settingId": "hapticFeedbackIgnoresSystemSetting",
+              "labelKey": "Settings.General Settings.Ignore System Haptics Setting",
+              "descriptionKey": "Tooltips.General Settings.Ignore System Haptics Setting",
+              "icon": ["fas", "smartphone"],
+              "visibleWhen": "getters.getHapticFeedback"
+            },
+            {
+              "id": "enablePullToRefresh",
+              "control": "switch",
+              "settingId": "enablePullToRefresh",
+              "labelKey": "Settings.General Settings.Swipe to refresh",
+              "icon": ["fas", "arrows-rotate"]
+            },
+            {
+              "id": "sharePlaylistId",
+              "control": "select",
+              "settingId": "sharePlaylistId",
+              "labelKey": "Settings.General Settings.Share Menu Playlist",
+              "descriptionKey": "Tooltips.General Settings.Share Menu Playlist",
+              "icon": ["fas", "share-nodes"],
+              "coreOptions": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tabs",
+      "labelKey": "Settings.Theme Settings.Sections.Tabs",
+      "icon": ["fas", "horizontal-tabs"],
+      "sections": [
+        {
+          "id": "tabs-behavior",
+          "titleKey": "Settings.Categories.Behavior",
+          "icon": ["fas", "sliders"],
+          "relatedSettingsTopic": "tabs",
+          "rows": [
+            {
+              "id": "enableMobileTabs",
+              "control": "switch",
+              "settingId": "enableMobileTabs",
+              "labelKey": "Settings.General Settings.Enable Tabs",
+              "descriptionKey": "Tooltips.General Settings.Enable Tabs",
+              "icon": ["fas", "horizontal-tabs"]
+            },
+            {
+              "id": "newTabPosition",
+              "control": "select",
+              "settingId": "newTabPosition",
+              "labelKey": "Settings.General Settings.New Tab Position.New Tab Position",
+              "icon": ["fas", "plus"],
+              "visibleWhen": "getters.getTabsEnabled",
+              "options": [
+                { "value": "end", "labelKey": "Settings.General Settings.New Tab Position.At the end" },
+                { "value": "afterCurrent", "labelKey": "Settings.General Settings.New Tab Position.After current tab" },
+                { "value": "afterCurrentInOrder", "labelKey": "Settings.General Settings.New Tab Position.After current tab in opened order" }
+              ]
+            },
+            {
+              "id": "tabCloseFocus",
+              "control": "select",
+              "settingId": "tabCloseFocus",
+              "labelKey": "Settings.General Settings.Tab Close Focus.Tab Close Focus",
+              "descriptionKey": "Settings.General Settings.Tab Close Focus.Last active tab Description",
+              "icon": ["fas", "xmark"],
+              "visibleWhen": "getters.getTabsEnabled",
+              "descriptionWhen": "getters.getTabCloseFocus === 'lastActiveTab'",
+              "options": [
+                { "value": "lastActiveTab", "labelKey": "Settings.General Settings.Tab Close Focus.Last active tab" },
+                { "value": "nextTab", "labelKey": "Settings.General Settings.Tab Close Focus.Next tab in tab order" },
+                { "value": "previousTab", "labelKey": "Settings.General Settings.Tab Close Focus.Previous tab in tab order" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tabs-appearance",
+          "titleKey": "Settings.Categories.Appearance",
+          "icon": ["fas", "palette"],
+          "rows": [
+            {
+              "id": "showTabIcons",
+              "control": "switch",
+              "settingId": "showTabIcons",
+              "labelKey": "Settings.Theme Settings.Show Tab Icons",
+              "icon": ["fas", "images"],
+              "enabledWhen": "getters.getTabsEnabled"
+            },
+            {
+              "id": "showTabPreviews",
+              "control": "switch",
+              "settingId": "showTabPreviews",
+              "labelKey": "Settings.Theme Settings.Show Tab Previews",
+              "icon": ["fas", "eye"],
+              "enabledWhen": "getters.getTabsEnabled"
+            },
+            {
+              "id": "fixedTabWidth",
+              "control": "slider",
+              "settingId": "fixedTabWidth",
+              "labelKey": "Settings.Theme Settings.Tab Width",
+              "descriptionKey": "Tooltips.Theme Settings.Tab Width",
+              "icon": ["fas", "right-left"],
+              "enabledWhen": "getters.getTabsEnabled",
+              "min": 70,
+              "max": 320,
+              "step": 10,
+              "unit": "px",
+              "minValueLabelKey": "Global.Auto"
+            }
+          ]
+        },
+        {
+          "id": "tab-unloading",
+          "titleKey": "Settings.Tab Unloading.Automatically unload tabs",
+          "icon": ["fas", "memory"],
+          "rows": [
+            {
+              "id": "autoUnloadTabs",
+              "control": "switch",
+              "settingId": "autoUnloadTabs",
+              "labelKey": "Settings.Tab Unloading.Automatically unload tabs",
+              "descriptionKey": "Settings.Tab Unloading.Automatic unloading help",
+              "icon": ["fas", "memory"]
+            },
+            {
+              "id": "autoUnloadMemoryThreshold",
+              "control": "select",
+              "settingId": "autoUnloadMemoryThreshold",
+              "labelKey": "Settings.Tab Unloading.Memory threshold",
+              "descriptionKey": "Settings.Tab Unloading.Memory threshold help",
+              "icon": ["fas", "gauge"],
+              "visibleWhen": "getters.getAutoUnloadTabs",
+              "options": [
+                { "value": 10, "label": "10%" },
+                { "value": 20, "label": "20%" },
+                { "value": 30, "label": "30%" },
+                { "value": 40, "label": "40%" },
+                { "value": 50, "label": "50%" },
+                { "value": 60, "label": "60%" },
+                { "value": 70, "label": "70%" },
+                { "value": 80, "label": "80%" },
+                { "value": 90, "label": "90%" }
+              ]
+            },
+            {
+              "id": "autoUnloadTabPercentage",
+              "control": "select",
+              "settingId": "autoUnloadTabPercentage",
+              "labelKey": "Settings.Tab Unloading.Tabs to unload",
+              "icon": ["fas", "horizontal-tabs"],
+              "visibleWhen": "getters.getAutoUnloadTabs",
+              "options": [
+                { "value": 10, "label": "10%" },
+                { "value": 25, "label": "25%" },
+                { "value": 50, "label": "50%" },
+                { "value": 75, "label": "75%" },
+                { "value": 100, "label": "100%" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "labelKey": "Settings.Theme Settings.Sections.Notifications",
+      "icon": ["fas", "bell"],
+      "sections": [
+        {
+          "id": "system-notifications",
+          "titleKey": "Settings.General Settings.Sections.System Notifications",
+          "icon": ["fas", "display"],
+          "rows": [
+            {
+              "id": "notificationMode",
+              "control": "select",
+              "settingId": "notificationMode",
+              "labelKey": "Settings.General Settings.Notifications.Notifications",
+              "tooltipKey": "Tooltips.General Settings.Notifications",
+              "icon": ["fas", "bell"],
+              "options": [
+                { "value": "both", "labelKey": "Settings.General Settings.Notifications.System and In-App" },
+                { "value": "inApp", "labelKey": "Settings.General Settings.Notifications.In-App Only" },
+                { "value": "system", "labelKey": "Settings.General Settings.Notifications.System Only" },
+                { "value": "off", "labelKey": "Settings.General Settings.Notifications.Off" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "in-app-notifications",
+          "titleKey": "Settings.General Settings.Sections.In-App Notifications",
+          "icon": ["fas", "message"],
+          "rows": [
+            {
+              "id": "toastPosition",
+              "control": "select",
+              "settingId": "toastPosition",
+              "labelKey": "Settings.Theme Settings.Toast Position.Toast Position",
+              "icon": ["fas", "message"],
+              "options": [
+                {
+                  "value": "bottom-left",
+                  "labelKey": "Settings.Theme Settings.Toast Position.Bottom Left",
+                  "icon": ["fas", "arrow-down-left"]
+                },
+                {
+                  "value": "bottom-center",
+                  "labelKey": "Settings.Theme Settings.Toast Position.Bottom Center",
+                  "icon": ["fas", "arrow-down"]
+                },
+                {
+                  "value": "bottom-right",
+                  "labelKey": "Settings.Theme Settings.Toast Position.Bottom Right",
+                  "icon": ["fas", "arrow-down-right"]
+                },
+                {
+                  "value": "top-left",
+                  "labelKey": "Settings.Theme Settings.Toast Position.Top Left",
+                  "icon": ["fas", "arrow-up-left"]
+                },
+                {
+                  "value": "top-center",
+                  "labelKey": "Settings.Theme Settings.Toast Position.Top Center",
+                  "icon": ["fas", "arrow-up"]
+                },
+                {
+                  "value": "top-right",
+                  "labelKey": "Settings.Theme Settings.Toast Position.Top Right",
+                  "icon": ["fas", "arrow-up-right"]
+                }
+              ],
+              "details": [
+                {
+                  "id": "toastPosition:button",
+                  "control": "button",
+                  "labelKey": "Settings.Theme Settings.Toast Position.Test Toast",
+                  "icon": ["fas", "message"]
+                }
+              ]
+            },
+            {
+              "id": "showToastTimeoutIndicator",
+              "control": "switch",
+              "settingId": "showToastTimeoutIndicator",
+              "labelKey": "Settings.Theme Settings.Show Toast Timeout Indicator",
+              "icon": ["fas", "clock"]
+            },
+            {
+              "id": "onlyShowImportantToasts",
+              "control": "switch",
+              "settingId": "onlyShowImportantToasts",
+              "labelKey": "Settings.Theme Settings.Only Show Important Notifications",
+              "tooltipKey": "Tooltips.Theme Settings.Only Show Important Notifications",
+              "icon": ["fas", "bell-slash"]
+            }
+          ]
+        },
+        {
+          "id": "notify-about",
+          "titleKey": "Settings.General Settings.Sections.Notify About",
+          "icon": ["fas", "bell"],
+          "visibleWhen": "getters.getNotificationMode !== 'off'",
+          "relatedSettingsTopic": "notifications",
+          "rows": [
+            {
+              "id": "enableUploadNotifications",
+              "control": "switch",
+              "settingId": "enableUploadNotifications",
+              "labelKey": "Settings.Subscription Settings.Notify About New Uploads",
+              "tooltipKey": "Tooltips.Subscription Settings.Notify About New Uploads",
+              "icon": ["fas", "bell"],
+              "visibleWhen": "getters.getNotificationMode !== 'off'"
+            },
+            {
+              "id": "twitchLiveNotifications",
+              "control": "switch",
+              "settingId": "twitchLiveNotifications",
+              "labelKey": "Settings.Subscription Settings.Platforms.Notify When Live",
+              "descriptionKey": "Tooltips.Subscription Settings.Notify When Live",
+              "icon": ["fas", "tower-broadcast"],
+              "visibleWhen": "getters.getNotificationMode !== 'off' && flags.hasLivePlatforms"
+            },
+            {
+              "id": "inactiveChannelNotificationDays",
+              "control": "select",
+              "settingId": "inactiveChannelNotificationDays",
+              "labelKey": "Settings.Subscription Settings.Notify About Inactive Channels",
+              "descriptionKey": "Tooltips.Subscription Settings.Notify About Inactive Channels",
+              "icon": ["fas", "clock"],
+              "visibleWhen": "getters.getNotificationMode !== 'off'",
+              "coreOptions": true
+            },
+            {
+              "id": "commentReplyNotifications",
+              "control": "switch",
+              "settingId": "commentReplyNotifications",
+              "labelKey": "Settings.General Settings.Reply Notifications",
+              "tooltipKey": "Tooltips.General Settings.Reply Notifications",
+              "icon": ["fas", "comment"],
+              "visibleWhen": "getters.getNotificationMode !== 'off' && flags.supportsNotificationHistory",
+              "details": [
+                {
+                  "id": "commentReplyNotifications:button",
+                  "control": "button",
+                  "labelKey": "Settings.General Settings.Watched Comments",
+                  "icon": ["fas", "bell"],
+                  "visibleWhen": "getters.getCommentReplyNotifications"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "language",
+      "labelKey": "Settings.General Settings.Sections.Language and Region",
+      "icon": ["fas", "language"],
+      "sections": [
+        {
+          "id": "language-region",
+          "titleKey": "Settings.General Settings.Sections.Language and Region",
+          "icon": ["fas", "language"],
+          "rows": [
+            {
+              "id": "currentLocale",
+              "control": "select",
+              "settingId": "currentLocale",
+              "labelKey": "Settings.General Settings.Locale Preference",
+              "icon": ["fas", "language"],
+              "coreOptions": true
+            },
+            {
+              "id": "useAITranslationCompletions",
+              "control": "switch",
+              "settingId": "useAITranslationCompletions",
+              "labelKey": "Settings.General Settings.Use AI Translation Completions",
+              "descriptionKey": "Tooltips.General Settings.Use AI Translation Completions",
+              "icon": ["fas", "robot"]
+            },
+            {
+              "id": "contentLanguage",
+              "control": "select",
+              "settingId": "contentLanguage",
+              "labelKey": "Settings.General Settings.Content Language.Content Language",
+              "descriptionKey": "Tooltips.General Settings.Content Language",
+              "icon": ["fas", "file-lines"],
+              "visibleWhen": "(getters.getBackendPreference === 'local' || getters.getBackendFallback)",
+              "coreOptions": true
+            },
+            {
+              "id": "avoidTranslation",
+              "control": "select",
+              "settingId": "avoidTranslation",
+              "labelKey": "Settings.General Settings.Avoid translation.Avoid translation",
+              "tooltipKey": "Tooltips.General Settings.Avoid translation",
+              "icon": ["fas", "font"],
+              "visibleWhen": "(getters.getBackendPreference === 'local' || getters.getBackendFallback)",
+              "options": [
+                { "value": "disabled", "labelKey": "Settings.General Settings.Avoid translation.Disabled" },
+                { "value": "watch_only", "labelKey": "Settings.General Settings.Avoid translation.Watch Only" },
+                { "value": "entire_app", "labelKey": "Settings.General Settings.Avoid translation.Entire App" }
+              ]
+            },
+            {
+              "id": "avoidTranslationLanguages",
+              "control": "select",
+              "settingId": "avoidTranslationLanguages",
+              "labelKey": "Settings.General Settings.Avoid translation.Untranslated Languages",
+              "tooltipKey": "Tooltips.General Settings.Untranslated Languages",
+              "icon": ["fas", "language"],
+              "visibleWhen": "(getters.getBackendPreference === 'local' || getters.getBackendFallback) && getters.getAvoidTranslation !== 'disabled'",
+              "options": [
+                { "value": "all", "labelKey": "Settings.General Settings.Avoid translation.All Languages" },
+                { "value": "readable", "labelKey": "Settings.General Settings.Avoid translation.Readable Languages" }
+              ]
+            },
+            {
+              "id": "region",
+              "control": "select",
+              "settingId": "region",
+              "labelKey": "Settings.General Settings.Region for Trending",
+              "descriptionKey": "Tooltips.General Settings.Region for Trending",
+              "icon": ["fas", "globe"],
+              "visibleWhen": "getters.getRegionValues.length > 0",
+              "coreOptions": true
+            },
+            {
+              "id": "dateFormat",
+              "control": "select",
+              "settingId": "dateFormat",
+              "labelKey": "Settings.General Settings.Date Format",
+              "icon": ["fas", "calendar-days"],
+              "coreOptions": true
+            },
+            {
+              "id": "timeFormat",
+              "control": "select",
+              "settingId": "timeFormat",
+              "labelKey": "Settings.General Settings.Time Format",
+              "icon": ["fas", "clock"],
+              "coreOptions": true
+            },
+            {
+              "id": "showExactPublishDates",
+              "control": "switch",
+              "settingId": "showExactPublishDates",
+              "labelKey": "Settings.General Settings.Exact Publish Dates.Label",
+              "descriptionKey": "Settings.General Settings.Exact Publish Dates.Description",
+              "tooltipKey": "Settings.General Settings.Exact Publish Dates.Tooltip",
+              "icon": ["fas", "calendar-day"]
+            },
+            {
+              "id": "showDaysInDurations",
+              "control": "switch",
+              "settingId": "showDaysInDurations",
+              "labelKey": "Settings.General Settings.Days in Durations.Label",
+              "descriptionKey": "Settings.General Settings.Days in Durations.Description",
+              "icon": ["fas", "hourglass-end"]
+            }
+          ]
+        },
+        {
+          "id": "translation",
+          "titleKey": "Settings.General Settings.Comment Translation.Translation",
+          "icon": ["fas", "language"],
+          "relatedSettingsTopic": "translation",
+          "rows": [
+            {
+              "id": "translationService",
+              "control": "select",
+              "settingId": "translationService",
+              "labelKey": "Settings.General Settings.Comment Translation.Translation Service",
+              "descriptionKey": "Settings.General Settings.Comment Translation.Device Description",
+              "tooltipKey": "Settings.General Settings.Comment Translation.Device Tooltip",
+              "icon": ["fas", "language"],
+              "descriptionWhen": "getters.getTranslationService === 'device'",
+              "tooltipWhen": "getters.getTranslationService === 'device'",
+              "options": [
+                { "value": "youtube", "labelKey": "Settings.General Settings.Comment Translation.YouTube" },
+                { "value": "device", "labelKey": "Settings.General Settings.Comment Translation.On This Device" }
+              ]
+            },
+            {
+              "id": "downloadTranslationLanguage",
+              "control": "language-picker",
+              "labelKey": "Settings.General Settings.Comment Translation.Download Language",
+              "descriptionKey": "Settings.General Settings.Comment Translation.Download Language Description",
+              "tooltipKey": "Settings.General Settings.Comment Translation.Download Language Tooltip",
+              "icon": ["fas", "download"],
+              "visibleWhen": "getters.getTranslationService === 'device'",
+              "coreOptions": true,
+              "placeholderKey": "Settings.General Settings.Comment Translation.Choose Language",
+              "details": [
+                {
+                  "id": "downloadTranslationLanguage:chips-progress",
+                  "control": "chips-progress",
+                  "labelKey": "Settings.General Settings.Comment Translation.Downloading Language"
+                }
+              ]
+            },
+            {
+              "id": "translationModelDownloads",
+              "control": "select",
+              "settingId": "translationModelDownloads",
+              "labelKey": "Settings.General Settings.Comment Translation.Download Models",
+              "descriptionKey": "Settings.General Settings.Comment Translation.Download Models Description",
+              "tooltipKey": "Settings.General Settings.Comment Translation.Download Models Tooltip",
+              "icon": ["fas", "download"],
+              "visibleWhen": "getters.getTranslationService === 'device'",
+              "options": [
+                { "value": "always", "labelKey": "Settings.General Settings.Comment Translation.Download Model Modes.Always" },
+                { "value": "manual", "labelKey": "Settings.General Settings.Comment Translation.Download Model Modes.Manual" },
+                { "value": "ask", "labelKey": "Settings.General Settings.Comment Translation.Download Model Modes.Ask" }
+              ]
+            },
+            {
+              "id": "translationModelsKeptLoaded",
+              "control": "model-list",
+              "settingId": "translationModelsKeptLoaded",
+              "labelKey": "Settings.General Settings.Comment Translation.Language Models",
+              "descriptionKey": "Settings.General Settings.Comment Translation.Keep Loaded Description",
+              "icon": ["fas", "database"],
+              "searchKeys": [
+                "Settings.General Settings.Comment Translation.No Language Models",
+                "Settings.General Settings.Comment Translation.Keep Language Model Loaded",
+                "Settings.General Settings.Comment Translation.Delete Language Model"
+              ]
+            },
+            {
+              "id": "offerTranslationsFor",
+              "control": "multiselect",
+              "settingId": "enableCommentTranslations",
+              "settingIds": ["enableCommentTranslations", "enableDescriptionTranslations", "enablePostTranslations", "enableLiveChatTranslations"],
+              "labelKey": "Settings.General Settings.Comment Translation.Offer Translations For",
+              "icon": ["fas", "language"],
+              "options": [
+                { "value": "enableCommentTranslations", "labelKey": "Comments.Comments" },
+                { "value": "enableDescriptionTranslations", "labelKey": "Settings.General Settings.Comment Translation.Descriptions" },
+                { "value": "enablePostTranslations", "labelKey": "Global.Posts" },
+                { "value": "enableLiveChatTranslations", "labelKey": "Video.Live Chat" }
+              ],
+              "emptyLabelKey": "Global.Off"
+            },
+            {
+              "id": "translateAutomatically",
+              "control": "multiselect",
+              "settingId": "autoTranslateComments",
+              "settingIds": ["autoTranslateComments", "autoTranslateDescriptions", "autoTranslatePosts", "autoTranslateLiveChat"],
+              "labelKey": "Settings.General Settings.Comment Translation.Translate Automatically",
+              "tooltipKey": "Tooltips.General Settings.Translate Automatically",
+              "icon": ["fas", "language"],
+              "enabledWhen": "getters.getEnableCommentTranslations || getters.getEnableDescriptionTranslations || getters.getEnablePostTranslations || getters.getEnableLiveChatTranslations",
+              "tooltipWhen": "getters.getTranslationService === 'youtube'",
+              "coreOptions": true,
+              "emptyLabelKey": "Global.Off"
+            },
+            {
+              "id": "commentTranslationIgnoredLanguages",
+              "control": "language-picker",
+              "settingId": "commentTranslationIgnoredLanguages",
+              "labelKey": "Settings.General Settings.Comment Translation.Never Translate",
+              "descriptionKey": "Settings.General Settings.Comment Translation.Description",
+              "tooltipKey": "Settings.General Settings.Comment Translation.Never Translate Tooltip",
+              "icon": ["fas", "ban"],
+              "enabledWhen": "getters.getEnableCommentTranslations || getters.getEnableDescriptionTranslations || getters.getEnablePostTranslations || getters.getEnableLiveChatTranslations || getters.getAutoSelectDubs || (getters.getAvoidTranslation !== 'disabled' && getters.getAvoidTranslationLanguages === 'readable')",
+              "coreOptions": true,
+              "placeholderKey": "Settings.General Settings.Comment Translation.Choose Language",
+              "details": [
+                { "id": "commentTranslationIgnoredLanguages:removable-chips", "control": "removable-chips" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

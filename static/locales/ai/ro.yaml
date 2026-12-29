@@ -1866,6 +1866,7 @@ Settings:
     Profiles and subscriptions: "Profiluri și abonamente"
     Backup exported: "Copie de rezervă exportată cu succes"
     Backup imported: "Copie de rezervă importată cu succes"
+    Backup import incomplete: "Copia de rezervă nu a fost importată complet. Importați-o din nou."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importă ZIP YouTube Takeout"
     Select Takeout data: "Selectează datele de importat"
@@ -2556,6 +2557,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Reluarea chatului în direct este activată. Mesajele vor apărea aici pe măsură ce se redă videoclipul.
   Premiere started: Premiera este în curs. A început {timeAgo}
   Player:
+    Controls:
+      Play: "Redă"
+      Pause: "Întrerupe"
+      Replay: "Redă din nou"
+      Mute: "Dezactivează sunetul"
+      Unmute: "Activează sunetul"
+      Auto: "Automat"
+      Recenter: "Recentrează"
+      Toggle stereoscopic: "Comută la stereoscopic"
     Playing in Picture-in-Picture: Se redă în modul imagine în imagine
     Stream Recovery:
       DASH Fallback: "Fluxul audio a eșuat, se trece la formatele DASH: {error}"

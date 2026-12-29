@@ -1866,6 +1866,7 @@ Settings:
     Profiles and subscriptions: "Profilok és feliratkozások"
     Backup exported: "A biztonsági mentés exportálása sikeres volt"
     Backup imported: "A biztonsági mentés importálása sikeres volt"
+    Backup import incomplete: "A biztonsági mentés importálása nem fejeződött be. Importálja újra."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout ZIP importálása"
     Select Takeout data: "Válassza ki az importálandó adatokat"
@@ -2551,6 +2552,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Az élő csevegés visszajátszása be van kapcsolva.  A csevegés üzenetei a videó lejátszása közben itt jelennek meg.
   Premiere started: A premier folyamatban van, {timeAgo} kezdődött
   Player:
+    Controls:
+      Play: "Lejátszás"
+      Pause: "Szüneteltetés"
+      Replay: "Újrajátszás"
+      Mute: "Némítás"
+      Unmute: "Némítás feloldása"
+      Auto: "Automatikus"
+      Recenter: "Középpontba állítás"
+      Toggle stereoscopic: "Sztereó térhatás be-/kikapcsolása"
     Playing in Picture-in-Picture: Lejátszás kép a képben módban
     Stream Recovery:
       DASH Fallback: "A hangstream sikertelen, váltás DASH formátumokra: {error}"

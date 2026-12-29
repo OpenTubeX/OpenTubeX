@@ -9,9 +9,11 @@ import android.os.SystemClock;
 import android.util.AtomicFile;
 import android.util.Log;
 import androidx.documentfile.provider.DocumentFile;
+import androidx.work.BackoffPolicy;
 import androidx.work.ExistingWorkPolicy;
 import androidx.work.OneTimeWorkRequest;
 import androidx.work.WorkManager;
+import androidx.work.WorkRequest;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.*;
@@ -19,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -109,7 +112,11 @@ final class YtDlpDownloads {
         if (instance == null) {
             instance = new YtDlpDownloads(application, application.getNoBackupFilesDir(), () ->
                 WorkManager.getInstance(application).enqueueUniqueWork("yt-dlp-downloads", ExistingWorkPolicy.APPEND_OR_REPLACE,
-                    new OneTimeWorkRequest.Builder(YtDlpDownloadWorker.class).build()));
+                    // While the app is closed, the worker pauses every few minutes and starts again after this
+                    // delay. The default one doubles each time, up to five hours, which also holds up downloads
+                    // that the user starts meanwhile.
+                    new OneTimeWorkRequest.Builder(YtDlpDownloadWorker.class)
+                        .setBackoffCriteria(BackoffPolicy.LINEAR, WorkRequest.MIN_BACKOFF_MILLIS, TimeUnit.MILLISECONDS).build()));
             YtDlpDownloads downloads = instance;
             // Earlier versions kept the partial files of canceled downloads, and a
             // download removed while its files were deleted can leave some behind.

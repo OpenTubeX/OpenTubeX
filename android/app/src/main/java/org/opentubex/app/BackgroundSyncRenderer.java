@@ -8,6 +8,7 @@ import android.util.Log;
 
 import com.getcapacitor.Bridge;
 import com.getcapacitor.Plugin;
+import com.getcapacitor.ServerPath;
 
 import java.net.CookieHandler;
 import java.util.ArrayList;
@@ -30,6 +31,8 @@ final class BackgroundSyncRenderer {
     /** Loaded to sync only, before new notifications show. */
     static final String REASON_NOTIFICATIONS = "notifications";
     private static final String LOG_TAG = "OpenTubeXSync";
+    /** The folder that Capacitor loads by itself. */
+    private static final String DEFAULT_ASSETS = "public";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     // Only what its tasks need. Other plugins hold the app's own state, such as
     // its media session, notifications or widgets.
@@ -123,7 +126,12 @@ final class BackgroundSyncRenderer {
         // counts as an attempt, so the share worker's limit holds for it too.
         if (REASON_PERIODIC.equals(run.reason)) ShareActions.beginHiddenAttempt(run.context);
         try {
-            bridge = new Bridge.Builder(new BackgroundSyncHost(run.context, run.reason)).setPlugins(PLUGINS).create();
+            Bridge.Builder builder = new Bridge.Builder(new BackgroundSyncHost(run.context, run.reason)).setPlugins(PLUGINS);
+            // The Compose interface has a page of its own for the shared code.
+            if (!DEFAULT_ASSETS.equals(BuildConfig.WEB_ASSETS)) {
+                builder.setServerPath(new ServerPath(ServerPath.PathType.ASSET_PATH, BuildConfig.WEB_ASSETS));
+            }
+            bridge = builder.create();
             current = run;
         } catch (RuntimeException error) {
             Log.e(LOG_TAG, "Unable to load the renderer for background sync", error);

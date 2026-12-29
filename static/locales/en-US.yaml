@@ -2712,6 +2712,7 @@ Settings:
     Profiles and subscriptions: Profiles and subscriptions
     Backup exported: Backup exported successfully
     Backup imported: Backup imported successfully
+    Backup import incomplete: The backup was not imported completely. Import it again.
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: Import YouTube Takeout ZIP
     Takeout description: Import subscriptions, playlists, watch history, and search history from a Google Takeout ZIP file.
@@ -3658,6 +3659,15 @@ Video:
     Run: "Run"
     LaunchCanceledTemplate: "Did not open {externalPlayer}"
   Player:
+    Controls:
+      Play: "Play"
+      Pause: "Pause"
+      Replay: "Replay"
+      Mute: "Mute"
+      Unmute: "Unmute"
+      Auto: "Auto"
+      Recenter: "Recenter"
+      Toggle stereoscopic: "Toggle stereoscopic"
     Stream Recovery:
       DASH Fallback: "The audio stream failed, switching to DASH formats: {error}"
       Error Copied: "Error copied to clipboard"

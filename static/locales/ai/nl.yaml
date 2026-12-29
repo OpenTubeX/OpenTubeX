@@ -1885,6 +1885,7 @@ Settings:
     Profiles and subscriptions: "Profielen en abonnementen"
     Backup exported: "Back-up succesvol geëxporteerd"
     Backup imported: "Back-up succesvol geïmporteerd"
+    Backup import incomplete: "De back-up is niet volledig geïmporteerd. Importeer hem opnieuw."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "YouTube Takeout-ZIP importeren"
     Select Takeout data: "Selecteer de gegevens om te importeren"
@@ -2607,6 +2608,15 @@ Video:
   Sponsor Block category short:
     filler: Uitweidingen
   Player:
+    Controls:
+      Play: "Afspelen"
+      Pause: "Onderbreken"
+      Replay: "Opnieuw afspelen"
+      Mute: "Geluid uitzetten"
+      Unmute: "Geluid aanzetten"
+      Auto: "Automatisch"
+      Recenter: "Opnieuw centreren"
+      Toggle stereoscopic: "Stereoscopisch aan-/uitzetten"
     Playing in Picture-in-Picture: Wordt afgespeeld in beeld-in-beeld
     Stream Recovery:
       DASH Fallback: "De audiostream is mislukt, er wordt overgeschakeld naar DASH-formaten: {error}"

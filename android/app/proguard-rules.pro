@@ -1,6 +1,5 @@
 # Capacitor, its plugins and app services use reflection and JavaScript names.
 # Keep those entry points intact; R8 may still remove unused dependency code.
--dontoptimize
 -dontobfuscate
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
 -keep @interface com.getcapacitor.annotation.** { *; }

@@ -33,7 +33,7 @@ public class PredictiveBackTest {
     public void grantNotifications() {
         // Opening Subscriptions refreshes the feed, which asks for notification
         // permission. Its dialog would cover the app and take the edge swipes.
-        WebViewTestHelper.grantNotifications();
+        DeviceTestHelper.grantNotifications();
     }
 
     @Test

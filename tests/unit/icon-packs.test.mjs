@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import test from 'node:test'
@@ -59,6 +60,12 @@ test('every semantic icon the renderer asks for has a mapping', async () => {
     {},
     'these icons are missing from the supported icon packs'
   )
+})
+
+test('the native Android interface draws the current glyphs', () => {
+  const script = path.join(repoRoot, '_scripts/android/icons.mjs')
+  const { status, stderr } = spawnSync(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', script, '--check'], { encoding: 'utf8' })
+  assert.equal(status, 0, stderr)
 })
 
 async function readRendererSources() {

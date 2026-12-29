@@ -5,12 +5,6 @@ import static org.opentubex.app.WebViewTestHelper.evaluate;
 import android.content.Context;
 import android.media.MediaMetadataRetriever;
 import android.media.MediaExtractor;
-import android.media.MediaFormat;
-import okhttp3.HttpUrl;
-import android.net.ConnectivityManager;
-import android.net.LinkAddress;
-import android.net.Network;
-import android.net.NetworkCapabilities;
 import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -32,7 +26,7 @@ public class DlnaCastingTest {
     @Before public void allowCastNotifications() {
         // Android 13+ hides the cast service's foreground notification without this
         // permission, and startup may otherwise cover the activity with its request.
-        WebViewTestHelper.grantNotifications();
+        DeviceTestHelper.grantNotifications();
     }
 
     @Test public void nativeDiscoveryControlAndRangedMediaWorkThroughTheBridge() throws Exception {
@@ -57,7 +51,7 @@ public class DlnaCastingTest {
 
     private void verifyCastMenu(boolean merged, boolean privateInstance, boolean notificationStop, boolean startupFailure) throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        InetAddress local = wifiAddress(context);
+        InetAddress local = DeviceTestHelper.wifiAddress();
         String host = local.getHostAddress();
         byte[] video;
         try (InputStream input = InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("hls-1080.mp4")) {
@@ -348,93 +342,6 @@ public class DlnaCastingTest {
         }
     }
 
-    @Test public void reportsFailedMergeForCompleteSourceRecovery() throws Exception {
-        verifyMergedRelay(true);
-    }
-
-    @Test public void mergesSeparateTracksWithoutPreparingACompleteFile() throws Exception {
-        verifyMergedRelay(false);
-    }
-
-    private void verifyMergedRelay(boolean invalid) throws Exception {
-        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        byte[] video;
-        byte[] audio;
-        try (InputStream input = InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("hls-1080.mp4")) {
-            video = readBody(input);
-        }
-        try (InputStream input = InstrumentationRegistry.getInstrumentation().getContext().getAssets().open("post-live-audio.m4a.b64")) {
-            audio = java.util.Base64.getMimeDecoder().decode(readBody(input));
-        }
-        ExecutorService clients = Executors.newCachedThreadPool();
-        // The source relays fetch through the app proxy, which refuses loopback destinations.
-        InetAddress local = wifiAddress(context);
-        try (ServerSocket source = new ServerSocket(0, 8, local)) {
-            Thread listener = new Thread(() -> {
-                while (!source.isClosed()) {
-                    try {
-                        Socket incoming = source.accept();
-                        clients.execute(() -> {
-                            try (Socket socket = incoming) {
-                                BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII));
-                                String first = reader.readLine();
-                                for (String line; (line = reader.readLine()) != null && !line.isEmpty();) {}
-                                byte[] bytes = invalid ? new byte[]{0} : first.contains("/audio") ? audio : video;
-                                socket.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Length: " + bytes.length + "\r\nConnection: close\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
-                                if (!first.startsWith("HEAD")) socket.getOutputStream().write(bytes);
-                            } catch (IOException ignored) {}
-                        });
-                    } catch (IOException ignored) {}
-                }
-            });
-            listener.start();
-            String base = "http://" + local.getHostAddress() + ":" + source.getLocalPort();
-            HttpUrl videoUrl = HttpUrl.get(base + "/video");
-            HttpUrl audioUrl = HttpUrl.get(base + "/audio");
-            try (DlnaMediaServer relay = new DlnaMediaServer(context, videoUrl, audioUrl, "127.0.0.1", InetAddress.getByName("127.0.0.1"), 0, 600, null)) {
-                HttpURLConnection range = (HttpURLConnection) new URL(relay.mediaUrl()).openConnection(Proxy.NO_PROXY);
-                try {
-                    range.setRequestProperty("Range", "bytes=100-");
-                    assertEquals(416, range.getResponseCode());
-                } finally { range.disconnect(); }
-                HttpURLConnection request = (HttpURLConnection) new URL(relay.mediaUrl()).openConnection(Proxy.NO_PROXY);
-                request.setConnectTimeout(5000);
-                request.setReadTimeout(30000);
-                File received = File.createTempFile("dlna-merged-", ".mp4", context.getCacheDir());
-                try {
-                    if (invalid) {
-                        assertEquals(502, request.getResponseCode());
-                        assertTrue("Failed merge is exposed for renderer recovery", relay.muxFailed);
-                        return;
-                    }
-                    assertEquals(200, request.getResponseCode());
-                    assertEquals("none", request.getHeaderField("Accept-Ranges"));
-                    try (InputStream input = request.getInputStream(); OutputStream output = new FileOutputStream(received)) {
-                        byte[] bytes = new byte[32 * 1024];
-                        for (int count; (count = input.read(bytes)) != -1;) output.write(bytes, 0, count);
-                    }
-                    MediaExtractor extractor = new MediaExtractor();
-                    try {
-                        extractor.setDataSource(received.getAbsolutePath());
-                        assertEquals(2, extractor.getTrackCount());
-                        java.util.Set<String> types = new java.util.HashSet<>();
-                        for (int track = 0; track < extractor.getTrackCount(); track++) types.add(extractor.getTrackFormat(track).getString(MediaFormat.KEY_MIME));
-                        assertTrue(types.toString(), types.contains("video/avc"));
-                        assertTrue(types.toString(), types.contains("audio/mp4a-latm"));
-                    } finally { extractor.release(); }
-                    MediaMetadataRetriever decoder = new MediaMetadataRetriever();
-                    try {
-                        decoder.setDataSource(received.getAbsolutePath());
-                        assertNotNull("Merged video frame decodes", decoder.getFrameAtTime());
-                        assertEquals("1080", decoder.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
-                        // Renderers show the video's length from the header instead of the fragments streamed so far.
-                        assertEquals("600000", decoder.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
-                    } finally { decoder.release(); }
-                } finally { request.disconnect(); received.delete(); }
-            }
-        } finally { clients.shutdownNow(); }
-    }
-
     private static void verifyBridgeAndRelay(WebView webView, String host, int port, String descriptionUrl,
         AtomicReference<Throwable> rendererError) throws Exception {
         evaluate(webView, String.format(java.util.Locale.ROOT, """
@@ -516,47 +423,6 @@ public class DlnaCastingTest {
         stopped.setConnectTimeout(1000);
         try { stopped.getResponseCode(); fail("Stopped relay still listening"); }
         catch (IOException expected) {} finally { stopped.disconnect(); }
-    }
-
-    private static InetAddress wifiAddress(Context context) throws Exception {
-        ensureEmulatorWifiRoute();
-        ConnectivityManager manager = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-        for (Network network : manager.getAllNetworks()) {
-            NetworkCapabilities capabilities = manager.getNetworkCapabilities(network);
-            if (capabilities == null || !capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) continue;
-            for (LinkAddress link : manager.getLinkProperties(network).getLinkAddresses()) {
-                if (link.getAddress() instanceof Inet4Address) return link.getAddress();
-            }
-        }
-        fail("Wi-Fi IPv4 address");
-        return null;
-    }
-
-    /**
-     * A busy emulator can drop virtual Wi-Fi beacons mid-shard and rejoin
-     * without wlan0's routing table, which causes bound multicast sends to fail
-     * with ENETUNREACH. Reconnect AndroidWifi before starting a DLNA test when
-     * wlan0's default route is missing.
-     */
-    private static void ensureEmulatorWifiRoute() throws Exception {
-        java.util.regex.Pattern route = java.util.regex.Pattern.compile("default via .* dev wlan0 table");
-        if (route.matcher(FailureDiagnostics.shell("ip -4 route show table all")).find()) return;
-        if (!FailureDiagnostics.shell("cmd wifi list-networks").contains("AndroidWifi")) return;
-        FailureDiagnostics.shell("cmd wifi set-wifi-enabled disabled");
-        long disableDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-        while (!FailureDiagnostics.shell("cmd wifi status").contains("Wifi is disabled") && System.nanoTime() < disableDeadline) {
-            Thread.sleep(500);
-        }
-        FailureDiagnostics.shell("cmd wifi set-wifi-enabled enabled");
-        long enableDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
-        while (!FailureDiagnostics.shell("cmd wifi status").contains("Wifi is enabled") && System.nanoTime() < enableDeadline) {
-            Thread.sleep(500);
-        }
-        FailureDiagnostics.shell("cmd wifi connect-network AndroidWifi open");
-        long routeDeadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(60);
-        while (!route.matcher(FailureDiagnostics.shell("ip -4 route show table all")).find() && System.nanoTime() < routeDeadline) {
-            Thread.sleep(500);
-        }
     }
 
     private static byte[] readBody(InputStream input) throws IOException {

@@ -1866,6 +1866,7 @@ Settings:
     Profiles and subscriptions: "Profiler och prenumerationer"
     Backup exported: "Säkerhetskopian exporterades"
     Backup imported: "Säkerhetskopian importerades"
+    Backup import incomplete: "Säkerhetskopian importerades inte helt. Importera den igen."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importera YouTube Takeout-ZIP"
     Select Takeout data: "Välj data att importera"
@@ -2552,6 +2553,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Repris av livechatten är aktiverad. Chattmeddelanden visas här medan videon spelas upp.
   Premiere started: Premiären pågår. Startade {timeAgo}
   Player:
+    Controls:
+      Play: "Spela"
+      Pause: "Pausa"
+      Replay: "Spela upp igen"
+      Mute: "Stäng av ljudet"
+      Unmute: "Slå på ljudet"
+      Auto: "Automatisk"
+      Recenter: "Centrera igen"
+      Toggle stereoscopic: "Aktivera/inaktivera stereoskopiska bilder"
     Playing in Picture-in-Picture: Spelas upp i bild-i-bild
     Stream Recovery:
       DASH Fallback: "Ljudströmmen misslyckades, byter till DASH-format: {error}"

@@ -1866,6 +1866,7 @@ Settings:
     Profiles and subscriptions: "Profily a odbery"
     Backup exported: "Záloha bola úspešne exportovaná"
     Backup imported: "Záloha bola úspešne importovaná"
+    Backup import incomplete: "Záloha nebola importovaná celá. Importujte ju znova."
     YouTube Google Takeout: "YouTube/Google Takeout"
     Import YouTube Takeout ZIP: "Importovať ZIP z YouTube Takeout"
     Select Takeout data: "Vyberte údaje na import"
@@ -2551,6 +2552,15 @@ Video:
   Live chat replay is enabled. Chat messages will appear here as the video plays.: Záznam živého četu je zapnutý. Správy četu sa tu zobrazia počas prehrávania videa.
   Premiere started: Prebieha premiéra. Začala sa {timeAgo}
   Player:
+    Controls:
+      Play: "Prehrať"
+      Pause: "Pozastaviť"
+      Replay: "Prehrať znova"
+      Mute: "Vypnúť zvuk"
+      Unmute: "Zapnúť zvuk"
+      Auto: "Automaticky"
+      Recenter: "Znova vycentrovať"
+      Toggle stereoscopic: "Prepnúť na stereoskopický režim"
     Playing in Picture-in-Picture: Prehráva sa v režime obraz v obraze
     Stream Recovery:
       DASH Fallback: "Zvukový stream zlyhal, prepína sa na formáty DASH: {error}"

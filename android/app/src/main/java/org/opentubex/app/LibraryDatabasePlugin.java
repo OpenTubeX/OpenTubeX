@@ -118,7 +118,7 @@ public class LibraryDatabasePlugin extends Plugin {
 
     @Override
     public void load() {
-        final boolean isMain = getActivity() instanceof MainActivity;
+        final boolean isMain = !BackgroundSyncRenderer.isHidden(getBridge());
         final File resultsDir = results();
         final File dbDir = LibraryDatabase.directory(getContext());
         executor("_cleanup").execute(() -> {

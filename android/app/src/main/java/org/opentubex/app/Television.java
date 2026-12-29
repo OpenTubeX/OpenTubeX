@@ -50,17 +50,21 @@ final class Television {
      */
     static synchronized boolean recordRemoteKey(Context context, KeyEvent event) {
         if (isRemoteUsed(context)) return false;
+        if (!isRemoteDpadKey(event)) return false;
+        remoteUsed = true;
+        context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit().putBoolean(REMOTE_USED, true).apply();
+        return true;
+    }
+
+    static boolean isRemoteDpadKey(KeyEvent event) {
         InputDevice device = event.getDevice();
-        if (!isRemoteDpadKey(
+        return isRemoteDpadKey(
             event.getAction(),
             event.getKeyCode(),
             event.getSource(),
             device == null ? InputDevice.KEYBOARD_TYPE_NONE : device.getKeyboardType(),
             device == null ? 0 : device.getSources()
-        )) return false;
-        remoteUsed = true;
-        context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit().putBoolean(REMOTE_USED, true).apply();
-        return true;
+        );
     }
 
     /**
