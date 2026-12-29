@@ -186,7 +186,7 @@ export function createDownloadPrompt(target, page, playlist) {
     // The sizes only depend on how long the parts are together.
     ...(chapterDownloads.value === null
       ? {}
-      : { startTime: '0:00', endTime: formatDownloadTimestamp(chapterDownloads.value.reduce((total, { start, end }) => total + Math.min(end, lookup.value.info?.duration ?? Infinity) - start, 0)) }),
+      : { startTime: '0:00', endTime: formatDownloadTimestamp(chapterDownloads.value.reduce((total, { start, end }) => total + Math.max(0, Math.min(end, lookup.value.info?.duration ?? Infinity) - start), 0)) }),
   })
 
   function qualityChoices() {
