@@ -75,7 +75,9 @@ internal object TabPreviews {
                         if (route == tab.entry.route) BitmapFactory.decodeFile(File(target, "${fileName(tab.id)}.webp").path) else null
                     }.getOrNull()
                 } ?: continue
-                if (tab.id !in images) images[tab.id] = Preview(tab.entry.route, image.asImageBitmap())
+                // The tab can close while its picture is read.
+                val isKept = TabStore.session?.tab(tab.id) != null || tab.id in TabStore.hiddenTabIds
+                if (isKept && tab.id !in images) images[tab.id] = Preview(tab.entry.route, image.asImageBitmap())
             }
         }
     }

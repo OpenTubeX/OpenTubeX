@@ -284,7 +284,11 @@ private suspend fun CommentsUi.placeOf(commentId: String, scroll: LazyListState,
         repeat(2) { withFrameNanos {} }
     } while (entriesAbove() != before)
     val index = indexOf(commentId.substringBefore('.')) ?: return null
-    return entriesAbove() + entries(index) + this[index]?.replyRows.orEmpty().indexOfFirst { it.id == commentId } + 1
+    val thread = this[index] ?: return null
+    val row = if (thread.id == commentId) 0 else thread.replyRows.indexOfFirst { it.id == commentId } + 1
+    // A reply that is gone has no row, and its thread's is another comment.
+    if (row == 0 && thread.id != commentId) return null
+    return entriesAbove() + entries(index) + row
 }
 
 @Composable
