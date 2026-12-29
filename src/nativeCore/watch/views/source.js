@@ -184,6 +184,6 @@ export function mediaInfo(vm) {
     popularity: vm.videoPopularity,
     annotations: vm.hideEndScreenAnnotations
       ? []
-      : vm.videoAnnotations.map((/** @type {any} */ annotation) => ({ ...annotation, route: resolveRoute(annotation.route).fullPath })),
+      : vm.shownVideoAnnotations.map((/** @type {any} */ annotation) => ({ ...annotation, route: resolveRoute(annotation.route).fullPath })),
   }
 }

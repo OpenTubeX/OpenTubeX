@@ -237,7 +237,7 @@ export function mediaState(session) {
       chatIsReplay: page.twitchChatTarget?.type === 'replay',
       playlist: shown.playlist,
       queue: store.getters.getWatchQueueLength,
-      nextInQueue: page.nextInQueue?.title ?? null,
+      nextInQueue: page.nextInQueueTitle ?? null,
       chapters: shown.chapters,
       chaptersOpen: shown.chaptersOpen,
       sponsorBlock: false,

@@ -232,7 +232,7 @@
         :music-audio="musicAudio"
         :scroll-mini-player="scrollMiniPlayer"
         :thumbnail="thumbnail"
-        :title="title"
+        :title="shownTitle"
         :artist="artist"
         :channel-thumbnail="channelThumbnail"
       />
@@ -392,7 +392,7 @@
         :mini-player-buttons="miniPlayerButtons"
         :player-locale="playerLocale"
         :scroll-mini-player="scrollMiniPlayer"
-        :title="title"
+        :title="shownTitle"
         :channel-name="channelName"
         :playback-ended="playbackEnded"
       />
@@ -400,7 +400,7 @@
         :mini-player-buttons="miniPlayerButtons"
         :player-locale="playerLocale"
         :scroll-mini-player="scrollMiniPlayer"
-        :title="title"
+        :title="shownTitle"
         :playback-ended="playbackEnded"
       />
       <!-- The lock handles its presses before any element sees them. -->
@@ -730,7 +730,7 @@ const props = defineProps({
     type: String,
     default: ''
   },
-  /** The title the overlay shows, such as DeArrow's, when it differs from the one notes save */
+  /** The title the player shows, such as DeArrow's, when it differs from the one notes save */
   displayTitle: {
     type: String,
     default: ''
@@ -2188,6 +2188,7 @@ const keptControls = useControlsKeptForNavigation({
 const { handlePlayerFocusIn, handlePlayerFocusOut } = keptControls
 
 const fullscreenTitle = useFullscreenTitle({ ...playerContext, fullscreenPanels })
+const { shownTitle } = fullscreenTitle
 
 // Shaka keeps its controls shown during keyboard navigation, which the
 // overlay that Back shows in the TV layout relies on until the video is used again.

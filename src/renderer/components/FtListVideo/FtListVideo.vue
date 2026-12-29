@@ -641,7 +641,7 @@ import { withThumbnail } from '../../helpers/notificationHistory'
 import { getUpcomingPremiereTimestamp } from '../../helpers/subscription-entries.js'
 import { getVideoBadgeState } from '../../helpers/videoBadge.js'
 import { useThumbnailPlayback } from '../../composables/useThumbnailPlayback'
-import { getSponsorBlockVideoLabel, loadDeArrowBranding, loadDeArrowThumbnail } from '../../helpers/sponsorblock.js'
+import { getDeArrowTitle, getSponsorBlockVideoLabel, loadDeArrowBranding, loadDeArrowThumbnail } from '../../helpers/sponsorblock.js'
 import { requestWatchPageViewTransition } from '../../helpers/viewTransitions.js'
 import { setCollaboratorsLoading } from './collaboratorsLoading.js'
 import { useRelativeTimeNow } from '../../composables/useRelativeTimeClock.js'
@@ -2176,7 +2176,7 @@ const watchPageLinkQuery = computed(() => {
 })
 
 // The title the watch page shows, which follows DeArrow even after this card's toggle
-const watchTabTitle = computed(() => (useDeArrowTitles.value && deArrowCache.value?.title) || title.value)
+const watchTabTitle = computed(() => getDeArrowTitle(id.value) ?? title.value)
 
 const watchVideoRouterLink = computed(() => ({
   path: `/watch/${id.value}`,
@@ -2356,6 +2356,8 @@ function handleChannelLinkClick(event) {
 
 function fetchDeArrowThumbnail(signal) {
   if (thumbnailPreference.value === 'hidden' || !showDeArrowThumbnail.value || !deArrowCache.value) { return }
+  // The player can have loaded it during the delay
+  if (deArrowCache.value.thumbnail != null) return
 
   loadDeArrowThumbnail(toRaw(deArrowCache.value), signal)
 }

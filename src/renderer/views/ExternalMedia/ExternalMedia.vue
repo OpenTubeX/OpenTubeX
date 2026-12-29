@@ -540,7 +540,7 @@
             class="watchVideo phoneQueueButton"
             :icon="['fas', 'queue']"
             :label="t('Video.Queue')"
-            :preview="nextInQueue.title"
+            :preview="nextInQueueTitle"
             :expanded="mobilePanel === 'queue'"
             @open="mobilePanel = 'queue'"
           />
@@ -804,6 +804,8 @@ import { getWatchPageLayoutAction, useWatchPageLayout } from '../../composables/
 import { vPanelSlots } from '../../directives/vPanelSlots'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { mayBeBlockedProxy } from '../../helpers/proxyBlockHint'
+import { getDeArrowTitle, loadDeArrowDetails, usesDeArrowThumbnails } from '../../helpers/sponsorblock'
+import { createCleanupSignal } from '../../helpers/abortable'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
 import { formatViewCount, getRelativeTimeFromDate, openInExternalPlayer as openInExternalPlayerHelper, showToast } from '../../helpers/utils'
 import {
@@ -1221,9 +1223,13 @@ const preferredTranscriptCaptionIndex = computed(() => {
 })
 const queueAvailable = computed(() => store.getters.getWatchQueueLength > 0)
 const nextInQueue = computed(() => store.getters.getNextQueuedVideo)
+const nextInQueueTitle = computed(() => getDeArrowTitle(nextInQueue.value?.videoId) ?? nextInQueue.value?.title)
 // Like on the watch page, the queue plays before the rest of the playlist the
 // media is from, or the playlist the queue interrupted.
 const nextQueuedItem = computed(() => nextInQueue.value ?? mediaPlaylist.returnItem.value ?? mediaPlaylist.nextItem.value)
+watch([() => nextQueuedItem.value?.videoId, () => store.getters.getUseDeArrowTitles, usesDeArrowThumbnails], ([videoId], _previous, onCleanup) => {
+  loadDeArrowDetails(videoId, createCleanupSignal(onCleanup))
+}, { immediate: true })
 const autoplayInterruption = useAutoplayInterruption()
 // Once the media has loaded, so they don't delay it, the RSS episodes that can play next are preloaded.
 const upcomingRssPreloadUrls = computed(() => loading.value

@@ -154,7 +154,7 @@
               :captions="captions"
               :caption-translations="captionTranslations"
               :storyboard-src="videoStoryboardSrc"
-              :annotations="videoAnnotations"
+              :annotations="shownVideoAnnotations"
               :hide-annotations="hideEndScreenAnnotations"
               :end-screen-recommendations="endScreenRecommendations"
               :format="activeFormat"
@@ -1010,11 +1010,11 @@
           class="watchVideo"
         />
         <PhonePanelButton
-          v-if="phonePanelsEnabled && $store.getters.getNextQueuedVideo && !isLoading"
+          v-if="phonePanelsEnabled && nextQueuedVideo && !isLoading"
           class="watchVideo phoneQueueButton"
           :icon="['fas', 'queue']"
           :label="$t('Video.Queue')"
-          :preview="$store.getters.getNextQueuedVideo.title"
+          :preview="nextQueuedVideoTitle"
           :expanded="mobilePanel === 'queue'"
           @open="openPhonePanel('queue')"
         />

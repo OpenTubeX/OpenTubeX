@@ -13,7 +13,7 @@ import { isOriginalTitleOutdated, noteOriginalTitleShown, reportOriginalTitle } 
 import { getResultAuthorThumbnailUrl } from '../../renderer/helpers/result-channel-avatar'
 import { findFollowedChannel } from '../../renderer/helpers/platformFeed'
 import { getPollVote, loadPollResults } from '../../renderer/helpers/postInteractions'
-import { getSponsorBlockVideoLabel, loadDeArrowBranding, loadDeArrowThumbnail } from '../../renderer/helpers/sponsorblock.js'
+import { getSponsorBlockVideoLabel, loadDeArrowDetails, usesDeArrowThumbnails } from '../../renderer/helpers/sponsorblock.js'
 import { getCachedOembedInfo, getOembedInfo } from '../../renderer/helpers/utils'
 import { isCollaborativeVideoAuthor } from '../../renderer/helpers/video-collaborators'
 import { isSignedInToYouTube } from '../../renderer/helpers/youtube-account-state'
@@ -147,20 +147,11 @@ function wantAvatar(data, channelId) {
   }
 }
 
-/** Every card shares these requests, so none of them ends with the card that asked first. */
-const KEPT = new AbortController().signal
-
 /** @param {string} videoId */
-function wantDeArrow(videoId) {
-  const { getters } = store
-  const thumbnails = getters.getUseDeArrowThumbnails && getters.getThumbnailPreference !== 'hidden'
-  if (!getters.getUseDeArrowTitles && !thumbnails) return
-  once(`dearrow ${videoId} ${thumbnails}`, async () => {
-    if (!getters.getDeArrowCache[videoId] && !await loadDeArrowBranding(videoId, KEPT)) return false
-    const entry = getters.getDeArrowCache[videoId]
-    if (!thumbnails || !entry || entry.thumbnail != null) return true
-    return loadDeArrowThumbnail(entry, KEPT)
-  })
+export function wantDeArrow(videoId) {
+  const thumbnails = usesDeArrowThumbnails()
+  if (!store.getters.getUseDeArrowTitles && !thumbnails) return
+  once(`dearrow ${videoId} ${thumbnails}`, () => loadDeArrowDetails(videoId))
 }
 
 /** @param {any} video @param {ItemContext} context */

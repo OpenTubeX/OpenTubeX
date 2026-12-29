@@ -22,6 +22,7 @@ import { getStreamTogetherRows } from '../../renderer/helpers/streamTogether'
 import { getUpcomingPremiereTimestamp } from '../../renderer/helpers/subscription-entries.js'
 import { isSubscriptionEntryNew } from '../../renderer/helpers/subscription-seen-videos'
 import { getSavedVideoThumbnailUrl, getShortThumbnailUrl, getVideoThumbnailUrl, toDistractionFreeTitle } from '../../renderer/helpers/utils'
+import { getDeArrowThumbnail, getDeArrowTitle } from '../../renderer/helpers/sponsorblock.js'
 import { getVideoBadgeState } from '../../renderer/helpers/videoBadge.js'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import {
@@ -267,9 +268,7 @@ function videoChannel(video, context) {
 
 /** The title a video's page and tab show. @param {any} video */
 export function videoTitle(video) {
-  const { getters } = store
-  return (getters.getUseDeArrowTitles && getters.getDeArrowCache[video.videoId]?.title) ||
-    (originalTexts.get(video.videoId)?.title ?? video.title ?? '')
+  return getDeArrowTitle(video.videoId) ?? originalTexts.get(video.videoId)?.title ?? video.title ?? ''
 }
 
 /** @param {any} data @param {ItemContext} context @param {boolean} short */
@@ -288,7 +287,7 @@ function formatVideo(data, context, short) {
     String(video.title).localeCompare(deArrow.title, undefined, { sensitivity: 'accent' }) !== 0
     ? deArrow.title
     : null
-  const deArrowImage = getters.getUseDeArrowThumbnails && getters.getThumbnailPreference !== 'hidden' ? deArrow?.thumbnail ?? null : null
+  const deArrowImage = getDeArrowThumbnail(id)
   const title = !showOriginal && getters.getUseDeArrowTitles && deArrow?.title ? deArrow.title : ownTitle
   const usesDeArrowImage = deArrowImage !== null && !showOriginal
   const hasDuration = typeof length === 'number' && length > 0
