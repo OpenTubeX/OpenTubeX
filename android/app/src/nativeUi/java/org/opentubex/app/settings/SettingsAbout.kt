@@ -31,9 +31,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -42,6 +46,7 @@ import kotlinx.serialization.Serializable
 import org.opentubex.app.core.t
 import org.opentubex.app.design.*
 import org.opentubex.app.design.scrollsWithBar
+import org.opentubex.app.items.cards.LinkedText
 
 private const val REPOSITORY = "https://github.com/OpenTubeX/OpenTubeX"
 
@@ -86,15 +91,20 @@ internal fun AboutPage() = BoxWithConstraints(Modifier.fillMaxSize()) {
             // The version brings about 5 dp of its own above and below, as its font is higher than its lines.
             FtLogoFull(Modifier.padding(bottom = 19.dp).widthIn(max = 500.dp).fillMaxWidth())
             val version = rememberCall<NoInput, AppVersion>("settings.version", NoInput).value
-            Text(
-                // The space keeps a line's place until it is known.
-                version?.let { "v${it.version} ${t("About.Beta")}" } ?: " ",
-                style = Otx.type.body.copy(fontSize = 32.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.01).em), textAlign = TextAlign.Center,
-            )
-            if (version?.commit != null) {
-                Row {
-                    Text("${t("About.Commit")}: ", style = Otx.type.plain)
-                    LinkText(version.commit, "$REPOSITORY/commit/${version.commitHash}", Otx.type.plain)
+            // Not translated, so that users can paste them into bug reports as they are.
+            SelectionContainer {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        // The space keeps a line's place until it is known.
+                        version?.let { "v${it.version} Beta" } ?: " ",
+                        style = Otx.type.body.copy(fontSize = 32.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.01).em), textAlign = TextAlign.Center,
+                    )
+                    if (version?.commit != null) {
+                        val host = LocalSettingsScope.current.host
+                        val url = "$REPOSITORY/commit/${version.commitHash}"
+                        val link = LinkAnnotation.Clickable(url, linkStyles()) { host.openLink(url) }
+                        LinkedText(buildAnnotatedString { append("Commit: "); withLink(link) { append(version.commit) } }, Otx.type.plain)
+                    }
                 }
             }
         }
@@ -138,7 +148,8 @@ private fun AboutCard(card: AboutCard, modifier: Modifier) {
 @Composable
 private fun AboutLink(link: AboutLink) {
     val host = LocalSettingsScope.current.host
-    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+    // The height of a card counts the lines of links by their narrowest width, which would otherwise be that of a broken label.
+    Row(Modifier.width(IntrinsicSize.Max), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
         Row(
             Modifier.clip(Otx.shapes.extraSmall).then(if (link.url == null) Modifier.clickable(role = Role.Button) { host.showTutorial() } else Modifier.settingsLink(link.url, link.label)),
             Arrangement.spacedBy(5.dp), Alignment.CenterVertically,
@@ -147,15 +158,11 @@ private fun AboutLink(link: AboutLink) {
             Text(link.label, color = Otx.colors.link, textDecoration = linkDecoration(), style = Otx.type.body)
         }
         if (link.license != null) {
-            Row {
-                Text("(", style = Otx.type.body)
-                LinkText(link.license.label, link.license.url, Otx.type.body)
-                Text(")", style = Otx.type.body)
-            }
+            val style = SpanStyle(Otx.colors.link, textDecoration = linkDecoration())
+            Text(
+                buildAnnotatedString { append("("); withStyle(style) { append(link.license.label) }; append(")") },
+                Modifier.clip(Otx.shapes.extraSmall).settingsLink(link.license.url, link.license.label), style = Otx.type.body,
+            )
         }
     }
 }
-
-@Composable
-private fun LinkText(label: String, url: String, style: TextStyle) =
-    Text(label, Modifier.clip(Otx.shapes.extraSmall).settingsLink(url, label), Otx.colors.link, textDecoration = linkDecoration(), style = style)

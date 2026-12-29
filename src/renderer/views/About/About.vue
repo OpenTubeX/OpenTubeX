@@ -2,14 +2,18 @@
   <div class="about">
     <section class="brand">
       <FtLogoFull class="logo" />
-      <div class="version">
-        {{ versionNumber }} {{ $t("About.Beta") }}
+      <div
+        class="version"
+        lang="en"
+      >
+        {{ versionLabel }}
       </div>
       <div
         v-if="commitId"
         class="commit"
+        lang="en"
       >
-        {{ `${t('About.Commit')}:` }}
+        {{ commitLabel }}
         <a
           :href="commitUrl"
           :title="buildCommit"
@@ -18,6 +22,7 @@
       <dl
         v-if="runtimeVersions"
         class="runtimeVersions"
+        dir="ltr"
       >
         <div
           v-for="runtime in runtimeVersions"
@@ -107,7 +112,9 @@ import packageDetails from '../../../../package.json'
 
 const { t } = useI18n()
 
-const versionNumber = `v${packageDetails.version}`
+// Not translated, so that users can paste them into bug reports as they are.
+const versionLabel = `v${packageDetails.version} Beta`
+const commitLabel = 'Commit:'
 const buildCommit = process.env.BUILD_COMMIT
 const commitId = getNightlyCommit(packageDetails.version, buildCommit)
 const commitUrl = `https://github.com/OpenTubeX/OpenTubeX/commit/${buildCommit}`
