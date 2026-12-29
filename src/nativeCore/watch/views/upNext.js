@@ -1,7 +1,7 @@
 // @ts-check
 import i18n from '../../../renderer/i18n/index'
-import { loadDeArrowDetails } from '../../../renderer/helpers/sponsorblock.js'
 import store from '../../../renderer/store/index'
+import { wantDeArrow } from '../../format/details.js'
 import { listInfo, getList } from '../../lists.js'
 import { toListVideo } from './listVideo.js'
 
@@ -75,7 +75,7 @@ export function tvUpNextView(session) {
     videos.push(video)
     if (videos.length === 20) break
   }
-  for (const { videoId } of videos) loadDeArrowDetails(videoId)
+  for (const { videoId } of videos) wantDeArrow(videoId)
   return {
     items: videos.map(video => toListVideo(video, {
       tabId: session.tabId,

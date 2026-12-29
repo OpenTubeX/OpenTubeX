@@ -148,7 +148,7 @@ function wantAvatar(data, channelId) {
 }
 
 /** @param {string} videoId */
-function wantDeArrow(videoId) {
+export function wantDeArrow(videoId) {
   const thumbnails = usesDeArrowThumbnails()
   if (!store.getters.getUseDeArrowTitles && !thumbnails) return
   once(`dearrow ${videoId} ${thumbnails}`, () => loadDeArrowDetails(videoId))
