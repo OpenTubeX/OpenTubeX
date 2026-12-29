@@ -387,6 +387,7 @@ import { useManagedExternalSoftware } from './composables/useManagedExternalSoft
 import { useAppUpdates } from './composables/useAppUpdates'
 import { useCommandPalette } from './composables/useCommandPalette'
 import { useBackgroundServices } from './composables/useBackgroundServices'
+import { useVisibleSubscriptionTabs } from './composables/useVisibleSubscriptionTabs'
 import { useI18n } from 'vue-i18n'
 import i18n from './i18n/index'
 import { routerKey, useRoute, useRouter } from 'vue-router'
@@ -744,6 +745,7 @@ const findBar = useTemplateRef('findBar')
 const findbarVisible = computed(() => findBar.value?.visible ?? false)
 // Firefox marks the matches from version 140
 const supportsFindbar = 'Highlight' in window
+const visibleSubscriptionTabs = useVisibleSubscriptionTabs()
 const tabSwitcher = useTemplateRef('tabSwitcher')
 const FtContextMenu = defineAsyncComponent(() => import('./components/FtContextMenu/FtContextMenu.vue'))
 const contextMenuMounted = ref(false)
@@ -1109,7 +1111,7 @@ onMounted(async () => {
     // Pages without the subscription feed open with the startup snapshot, and
     // feed pages when it holds what they show. It keeps every new entry, so it
     // is enough for the New feed of any profile and group.
-    const opensNewFeed = path === '/subscriptions' &&
+    const opensNewFeed = path === '/subscriptions' && visibleSubscriptionTabs.value.includes('new') &&
       (store.getters.getActiveTab.route.query?.tab ?? readStored(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)) === 'new'
     const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) || opensNewFeed ||
       ((path === '/subscriptions' || path === '/home') &&
