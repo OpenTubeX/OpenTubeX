@@ -79,7 +79,7 @@ test('search results lead to rows and pages of the settings', async () => {
     }
   }
   const { results } = await core.call('settings.search', { query: '#new', limit: 500, ...LAYOUT })
-  assert.ok(results.every(({ tags }) => tags.includes('new')))
+  assert.deepEqual(results.map(({ row, tags }) => ({ row, tags })), [{ row: 'showExactPublishDates', tags: ['new'] }])
 })
 
 test('secrets stay in the core, and imported files cannot set them', async () => {
