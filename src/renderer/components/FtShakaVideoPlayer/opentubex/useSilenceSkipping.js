@@ -3,10 +3,14 @@ import { onBeforeUnmount, onMounted, watch } from 'vue'
 const ANALYSIS_GAP_SECONDS = 1
 const ANALYSIS_PLAYBACK_RATE = 4
 const ANALYSER_FFT_SIZE = 4096
-const AUDIBLE_PEAK_THRESHOLD_DB = -25
 const BUFFER_RETENTION_SECONDS = 30
 const FALLBACK_THRESHOLD_DB = -40
 const HYSTERESIS_DB = 3
+// How far silence and its peaks stay below the loud parts of the video. Without
+// this, the quietest moments of constant sound, such as in games, count as silence.
+const LOUD_TO_SILENCE_DB = 20
+const LOUD_TO_SILENCE_PEAK_DB = 10
+const MAX_AUDIBLE_PEAK_THRESHOLD_DB = -25
 const MAX_CAPTURED_SEGMENT_BYTES = 4 * 1024 * 1024
 const MAX_HISTORY_SAMPLES = 600
 const MIN_HISTORY_SAMPLES = 60
@@ -133,6 +137,8 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
   /** @type {number | null} */
   let lastAnalysisTime = null
   let dynamicThresholdDb = FALLBACK_THRESHOLD_DB
+  // The strictest limit until the video's loudness is known
+  let audiblePeakThresholdDb = SPEECH_PEAK_THRESHOLD_DB
   let samplesUntilThresholdUpdate = 0
   const volumeHistory = []
   /** @type {Array<{start: number, end: number}>} */
@@ -216,7 +222,12 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
     samplesUntilThresholdUpdate = 30
     const sortedHistory = [...volumeHistory].sort((a, b) => a - b)
     const noiseFloor = sortedHistory[Math.floor(sortedHistory.length * 0.15)]
-    dynamicThresholdDb = Math.min(-30, Math.max(-60, noiseFloor + 3))
+    const loudVolume = sortedHistory[Math.floor(sortedHistory.length * 0.9)]
+    dynamicThresholdDb = Math.min(-30, Math.max(-60, Math.min(noiseFloor + 3, loudVolume - LOUD_TO_SILENCE_DB)))
+    audiblePeakThresholdDb = Math.min(
+      MAX_AUDIBLE_PEAK_THRESHOLD_DB,
+      Math.max(SPEECH_PEAK_THRESHOLD_DB, loudVolume - LOUD_TO_SILENCE_PEAK_DB)
+    )
   }
 
   function getAudioLevels() {
@@ -269,7 +280,7 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
     const { peakDb, volumeDb } = getAudioLevels()
     updateDynamicThreshold(volumeDb)
 
-    const containsAudiblePeak = peakDb >= AUDIBLE_PEAK_THRESHOLD_DB
+    const containsAudiblePeak = peakDb >= audiblePeakThresholdDb
     const containsSpeechPeak = peakDb >= SPEECH_PEAK_THRESHOLD_DB
     if (analysisSilenceStart !== null) {
       if (containsAudiblePeak || (containsSpeechPeak && volumeDb > dynamicThresholdDb + HYSTERESIS_DB)) {
@@ -506,6 +517,7 @@ export function useSilenceSkipping({ enabled, isLive, video, setCurrentTime }) {
     analysisPlayPending = false
     lastRemovedTime = 0
     dynamicThresholdDb = FALLBACK_THRESHOLD_DB
+    audiblePeakThresholdDb = SPEECH_PEAK_THRESHOLD_DB
     samplesUntilThresholdUpdate = 0
     volumeHistory.length = 0
     resetAnalysisDetection()
