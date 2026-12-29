@@ -232,7 +232,7 @@ jobs:
         docker run --rm --interactive --user "$(id -u):$(id -g)" \
           --volume "${PWD}/flatpark:/work/flatpark" --workdir /work \
           node:24-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c \
-          node flatpark/scripts/update-pins.mjs "$manifest" "$metainfo" < "$resolver_json"
+          node flatpark/scripts/update/update-pins.mjs "$manifest" "$metainfo" < "$resolver_json"
         node opentubex/_scripts/linux/syncFlatpakFinishArgs.mjs \
           official-flatpak/org.opentubex.OpenTubeX.yml \
           "$manifest"
