@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { getDeArrowTitle } from '../../../helpers/sponsorblock'
 import { getRecommendationThumbnail } from './useEndedScreen'
 
 /**
@@ -10,7 +11,7 @@ import { getRecommendationThumbnail } from './useEndedScreen'
 export function useAutoplayCountdown({ props, emit, autoplayCanceled }) {
   const autoplayNextVideo = computed(() => {
     const video = props.autoplayCountdown?.video
-    return video ? { ...video, lengthSeconds: Number(video.lengthSeconds) } : null
+    return video ? { ...video, title: getDeArrowTitle(video.videoId) ?? video.title, lengthSeconds: Number(video.lengthSeconds) } : null
   })
 
   // The whole seconds until the countdown's video plays. Only the countdown's

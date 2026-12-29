@@ -163,7 +163,8 @@ test('details that failed to load are asked for again with the next look at thei
   }
   const [{ wantDetails: want }] = await loadModules(['src/nativeCore/format/details.js'], {
     store: { getters },
-    loadDeArrowBranding: answer('branding', true, () => false),
+    usesDeArrowThumbnails: () => false,
+    loadDeArrowDetails: answer('branding', true, () => false),
     getSponsorBlockVideoLabel: answer('label', null, () => { throw new Error('No connection') }),
     getOembedInfo: answer('title', { title: 'Original', author: null }, missing),
     fetchChannelInfo: answer('avatar', { name: 'Channel', thumbnail: 'https://example.com/avatar.jpg' }, missing),

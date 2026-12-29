@@ -145,7 +145,7 @@ export function pageState(session) {
       chatIsReplay: vm.liveChatIsReplay,
       playlist: vm.watchingPlaylist,
       queue: store.getters.getWatchQueueLength,
-      nextInQueue: store.getters.getNextQueuedVideo?.title ?? null,
+      nextInQueue: vm.nextQueuedVideoTitle ?? null,
       chapters: !vm.hideChapters && vm.videoChapters.length > 0,
       chaptersOpen: vm.showSidebarChapters,
       sponsorBlock: vm.useSponsorBlock && !vm.isUpcoming,

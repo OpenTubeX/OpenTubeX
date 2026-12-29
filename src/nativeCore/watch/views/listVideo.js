@@ -7,6 +7,7 @@ import i18n from '../../../renderer/i18n/index'
 import { formatViewCount, getRelativeTimeFromDate, getSavedVideoThumbnailUrl } from '../../../renderer/helpers/utils'
 import { watchRouteForVideo } from '../../../renderer/helpers/downloadPlayback'
 import { isExternalMediaHistoryId, savedVideoRoute } from '../../../renderer/helpers/externalMediaHistory'
+import { getDeArrowThumbnail, getDeArrowTitle } from '../../../renderer/helpers/sponsorblock.js'
 import store from '../../../renderer/store/index'
 import { resolveRoute } from '../router.js'
 
@@ -34,10 +35,10 @@ export function toListVideo(video, { route, tabId, playlist } = {}) {
   const target = route ?? video.route ?? (isExternalMediaHistoryId(videoId) ? savedVideoRoute(videoId) : watchRouteForVideo(getters, video))
   return {
     videoId,
-    title: video.title ?? '',
+    title: getDeArrowTitle(videoId) ?? video.title ?? '',
     author: video.author ?? '',
     authorId: video.authorId ?? '',
-    thumbnail: video.thumbnail || getSavedVideoThumbnailUrl(video, getters.getBackendPreference, getters.getCurrentInvidiousInstanceUrl, getters.getThumbnailPreference) || null,
+    thumbnail: getDeArrowThumbnail(videoId) || video.thumbnail || getSavedVideoThumbnailUrl(video, getters.getBackendPreference, getters.getCurrentInvidiousInstanceUrl, getters.getThumbnailPreference) || null,
     durationText: duration?.text ?? null,
     regularDurationText: duration?.regular ?? null,
     viewsText: views === null || getters.getHideVideoViews

@@ -123,7 +123,7 @@ import {
   youtubeImageUrlToInvidious
 } from '../../helpers/api/invidious'
 import { createCleanupSignal } from '../../helpers/abortable'
-import { loadDeArrowBranding } from '../../helpers/sponsorblock'
+import { getDeArrowThumbnail, getDeArrowTitle, loadDeArrowBranding, loadDeArrowDetails, usesDeArrowThumbnails } from '../../helpers/sponsorblock'
 import { getVideoDislikes } from '../../helpers/returnyoutubedislike'
 import {
   sortCaptions,
@@ -908,10 +908,36 @@ export default defineComponent({
     deArrowLookupVideoId: function () {
       return this.useDeArrowTitles && !this.isOffline ? this.videoId : null
     },
+    /**
+     * The other videos the page and player show outside of cards, and whether
+     * they need thumbnails. As text, so that equal lists aren't looked up again.
+     */
+    deArrowLookupOtherVideos: function () {
+      const thumbnails = usesDeArrowThumbnails()
+      if ((!this.useDeArrowTitles && !thumbnails) || this.isOffline) return ''
+      return [
+        thumbnails ? 'thumbnails' : 'titles',
+        this.nextQueuedVideo?.videoId,
+        this.upNextPromptVideo?.videoId,
+        this.autoplayCountdown?.video.videoId,
+        ...this.endScreenRecommendations.map(video => video.videoId),
+        ...(this.hideEndScreenAnnotations ? [] : this.videoAnnotations).map(annotation => annotation.videoId),
+      ].join(' ')
+    },
+    shownVideoAnnotations: function () {
+      return this.videoAnnotations.map(annotation => {
+        const title = getDeArrowTitle(annotation.videoId) ?? annotation.title
+        const thumbnail = getDeArrowThumbnail(annotation.videoId) ?? annotation.thumbnail
+        return { ...annotation, title, thumbnail }
+      })
+    },
+    nextQueuedVideoTitle: function () {
+      return getDeArrowTitle(this.nextQueuedVideo?.videoId) ?? this.nextQueuedVideo?.title
+    },
     /** DeArrow's title, when it differs from the creator's */
     deArrowTitle: function () {
-      if (!this.useDeArrowTitles || !this.videoTitle) return null
-      const title = this.$store.getters.getDeArrowCache[this.videoId]?.title
+      if (!this.videoTitle) return null
+      const title = getDeArrowTitle(this.videoId)
       return title && this.videoTitle.localeCompare(title, undefined, { sensitivity: 'accent' }) !== 0 ? title : null
     },
     /**
@@ -1026,6 +1052,13 @@ export default defineComponent({
     deArrowLookupVideoId: {
       handler(videoId, _previous, onCleanup) {
         if (videoId && !(videoId in this.$store.getters.getDeArrowCache)) loadDeArrowBranding(videoId, createCleanupSignal(onCleanup))
+      },
+      immediate: true
+    },
+    deArrowLookupOtherVideos: {
+      handler(videos, _previous, onCleanup) {
+        const signal = createCleanupSignal(onCleanup)
+        for (const videoId of videos.split(' ')) loadDeArrowDetails(videoId, signal)
       },
       immediate: true
     },

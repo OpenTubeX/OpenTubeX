@@ -5,6 +5,7 @@ import { createImagePreloader } from '../../../helpers/videoThumbnail.js'
 import { getSavedVideoThumbnailUrl } from '../../../helpers/utils'
 import { createCleanupSignal } from '../../../helpers/abortable'
 import { getCachedPreferredVideoTitle, getPreferredVideoTitle } from '../../../helpers/original-text'
+import { getDeArrowThumbnail, getDeArrowTitle } from '../../../helpers/sponsorblock'
 import { isMobilePlayer } from '../../../helpers/mobilePlayer'
 import thumbnailPlaceholder from '../../../assets/img/thumbnail_placeholder.svg'
 import { playMedia } from './playMedia'
@@ -18,7 +19,7 @@ export function getRecommendationThumbnail(videoId, video = null) {
     return thumbnailPlaceholder
   }
 
-  return getSavedVideoThumbnailUrl(
+  return getDeArrowThumbnail(videoId) ?? getSavedVideoThumbnailUrl(
     { videoId, thumbnail: video?.thumbnail },
     store.getters.getBackendPreference,
     store.getters.getCurrentInvidiousInstanceUrl,
@@ -74,9 +75,9 @@ export function useEndedScreen({
   const hoverPlayback = useThumbnailPlayback()
   const endedRecommendations = computed(() => props.endScreenRecommendations.map(video => ({
     ...video,
-    title: preferOriginalRecommendationTitles.value
-      ? originalEndedTitles.value[video.videoId] ?? video.title
-      : video.title,
+    title: getDeArrowTitle(video.videoId) ??
+      (preferOriginalRecommendationTitles.value ? originalEndedTitles.value[video.videoId] : null) ??
+      video.title,
     thumbnail: getRecommendationThumbnail(video.videoId),
     lengthSeconds: Number(video.lengthSeconds)
   })))
