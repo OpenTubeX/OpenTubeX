@@ -399,6 +399,7 @@ User Playlists:
     Create on YouTube: "Créer aussi sur YouTube"
   YouTube Playlists Only Take YouTube Videos: Les playlists YouTube n’acceptent que des vidéos YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} est une playlist YouTube, qui n’accepte que des vidéos YouTube"
+  Video Moved: '{title} déplacé à la position {position} sur {total}.'
 History:
   Empty Description: "Les vidéos que vous regardez apparaîtront ici."
   History Off: "L’historique de visionnage est désactivé"

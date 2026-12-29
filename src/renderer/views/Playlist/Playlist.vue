@@ -270,6 +270,12 @@
         :message="listedSeason ? t('Playlist.Season Empty') : t(&quot;User Playlists['This playlist currently has no videos.']&quot;)"
       />
     </FtCard>
+    <p
+      class="visuallyHidden"
+      role="status"
+    >
+      {{ moveAnnouncement }}
+    </p>
   </div>
 </template>
 
@@ -463,6 +469,7 @@ const isVideoDragging = computed(() => draggedPlaylistItemId.value != null)
 
 const {
   withPendingOrder,
+  moveAnnouncement,
   moveVideoUp,
   moveVideoDown,
   moveVideoToTheTop,

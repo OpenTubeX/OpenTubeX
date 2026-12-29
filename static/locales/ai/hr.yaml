@@ -429,6 +429,7 @@ User Playlists:
     Create on YouTube: "Stvori i na YouTubeu"
   YouTube Playlists Only Take YouTube Videos: YouTube popisi za reprodukciju primaju samo YouTube videozapise
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je YouTube popis za reprodukciju koji prima samo YouTube videozapise"
+  Video Moved: Stavka {title} premještena je na položaj {position} od {total}.
 History:
   Empty Description: "Ovdje će se prikazati videozapisi koje gledate."
   History Off: "Povijest gledanja je isključena"

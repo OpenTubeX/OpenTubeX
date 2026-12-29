@@ -437,6 +437,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Провера недоступних видео-снимака у {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: YouTube плејлисте примају само YouTube видео снимке
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} је YouTube плејлиста, која прима само YouTube видео снимке"
+  Video Moved: Ставка {title} је премештена на положај {position} од {total}.
 History:
   Empty Description: "Овде ће се приказати видео снимци које гледате."
   History Off: "Историја гледања је искључена"

@@ -432,6 +432,7 @@ User Playlists:
     Create on YouTube: "ליצור גם ב־YouTube"
   YouTube Playlists Only Take YouTube Videos: פלייליסטים של YouTube מקבלים רק סרטונים מ-YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} הוא פלייליסט של YouTube, שמקבל רק סרטונים מ-YouTube"
+  Video Moved: ‏{title} הועבר למיקום {position} מתוך {total}.
 History:
   Empty Description: "סרטונים שצפית בהם יופיעו כאן."
   History Off: "היסטוריית הצפייה כבויה"

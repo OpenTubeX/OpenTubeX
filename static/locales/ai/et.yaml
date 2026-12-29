@@ -299,6 +299,7 @@ User Playlists:
     Create on YouTube: "Loo ka YouTube'is"
   YouTube Playlists Only Take YouTube Videos: YouTube'i esitusloendid võtavad vastu ainult YouTube'i videoid
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube'i esitusloend, mis võtab vastu ainult YouTube'i videoid"
+  Video Moved: '{title} teisaldati kohale {position}/{total}.'
 History:
   Empty Description: "Siin kuvatakse videod, mida vaatad."
   History Off: "Vaatamisajalugu on välja lülitatud"

@@ -427,6 +427,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: '正在檢查 {playlistName} 中無法使用的影片 ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: YouTube 播放清單只能儲存 YouTube 影片
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} 是 YouTube 播放清單，只能儲存 YouTube 影片"
+  Video Moved: 已將 {title} 移至第 {position} 位，共 {total} 部影片。
 History:
   Empty Description: "你觀看的影片會顯示在這裡。"
   History Off: "觀看紀錄已關閉"

@@ -432,6 +432,7 @@ User Playlists:
     Create on YouTube: "Ook op YouTube aanmaken"
   YouTube Playlists Only Take YouTube Videos: YouTube-afspeellijsten nemen alleen YouTube-video's op
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is een YouTube-afspeellijst, die alleen YouTube-video's opneemt"
+  Video Moved: '{title} verplaatst naar positie {position} van {total}.'
 History:
   Empty Description: "Video's die je bekijkt, verschijnen hier."
   History Off: "Kijkgeschiedenis staat uit"

@@ -484,6 +484,7 @@ User Playlists:
   YouTube Invalid Characters: "YouTube erlaubt {characters} nicht in Playlist-Namen und -Beschreibungen."
   Restore Default Thumbnail: "Standard-Vorschaubild wiederherstellen"
   This playlist is private or does not exist.: Diese Wiedergabeliste ist privat oder existiert nicht.
+  Video Moved: '{title} in Position {position} von {total} verschoben.'
 Timestamp Notes:
   Notes: Notizen
   Timestamp Notes: Zeitstempel-Notizen

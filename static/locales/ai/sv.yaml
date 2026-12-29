@@ -427,6 +427,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Söker efter otillgängliga videor i {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: YouTube-spellistor tar bara YouTube-videor
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} är en YouTube-spellista, som bara tar YouTube-videor"
+  Video Moved: '{title} flyttades till plats {position} av {total}.'
 History:
   Empty Description: "Videor du tittar på visas här."
   History Off: "Visningshistoriken är avstängd"

@@ -427,6 +427,7 @@ User Playlists:
     Create on YouTube: "Buat juga di YouTube"
   YouTube Playlists Only Take YouTube Videos: Playlist YouTube hanya menerima video YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} adalah playlist YouTube, yang hanya menerima video YouTube"
+  Video Moved: '{title} dipindahkan ke posisi {position} dari {total}.'
 History:
   Empty Description: "Video yang Anda tonton akan muncul di sini."
   History Off: "Riwayat tontonan nonaktif"

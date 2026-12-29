@@ -427,6 +427,7 @@ User Playlists:
     Create on YouTube: "Luo myös YouTubeen"
   YouTube Playlists Only Take YouTube Videos: YouTube-soittolistoihin voi tallentaa vain YouTube-videoita
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} on YouTube-soittolista, johon voi tallentaa vain YouTube-videoita"
+  Video Moved: Video {title} siirrettiin kohtaan {position}/{total}.
 History:
   Empty Description: "Katsomasi videot näkyvät tässä."
   History Off: "Katseluhistoria on pois päältä"

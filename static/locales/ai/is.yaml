@@ -427,6 +427,7 @@ User Playlists:
     Create on YouTube: "Búa einnig til á YouTube"
   YouTube Playlists Only Take YouTube Videos: YouTube-spilunarlistar taka aðeins við YouTube-myndskeiðum
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er YouTube-spilunarlisti sem tekur aðeins við YouTube-myndskeiðum"
+  Video Moved: '{title} fært í sæti {position} af {total}.'
 History:
   Empty Description: "Myndskeið sem þú horfir á birtast hér."
   History Off: "Áhorfsferill er óvirkur"

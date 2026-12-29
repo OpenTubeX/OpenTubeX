@@ -427,6 +427,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Kontrolujú sa nedostupné videá v {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: Playlisty YouTube prijímajú iba videá z YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je playlist YouTube, ktorý prijíma iba videá z YouTube"
+  Video Moved: Položka {title} bola presunutá na pozíciu {position} z {total}.
 History:
   Empty Description: "Tu sa zobrazia videá, ktoré pozeráte."
   History Off: "História pozerania je vypnutá"

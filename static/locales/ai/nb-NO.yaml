@@ -427,6 +427,7 @@ User Playlists:
     Create on YouTube: "Opprett også på YouTube"
   YouTube Playlists Only Take YouTube Videos: YouTube-spillelister tar bare YouTube-videoer
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} er en YouTube-spilleliste, som bare tar YouTube-videoer"
+  Video Moved: Flyttet {title} til plass {position} av {total}.
 History:
   Empty Description: "Videoer du ser på, vises her."
   History Off: "Visningslogg er slått av"

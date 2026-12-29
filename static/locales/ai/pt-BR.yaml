@@ -380,6 +380,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Procurando vídeos indisponíveis em {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: Playlists do YouTube só aceitam vídeos do YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} é uma playlist do YouTube, que só aceita vídeos do YouTube"
+  Video Moved: '{title} foi movido para a posição {position} de {total}.'
 History:
   Empty Description: "Os vídeos que você assistir aparecerão aqui."
   History Off: "O histórico de exibição está desativado"

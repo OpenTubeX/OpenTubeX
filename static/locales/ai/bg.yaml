@@ -418,6 +418,7 @@ User Playlists:
     Create on YouTube: "Създаване и в YouTube"
   YouTube Playlists Only Take YouTube Videos: Плейлистите в YouTube приемат само видеоклипове от YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} е плейлист в YouTube, който приема само видеоклипове от YouTube"
+  Video Moved: Видеоклипът {title} е преместен на позиция {position} от {total}.
 History:
   Empty Description: "Видеоклиповете, които гледате, ще се появяват тук."
   History Off: "Историята на гледане е изключена"

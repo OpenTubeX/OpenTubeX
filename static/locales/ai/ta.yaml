@@ -444,6 +444,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: '{playlistName} இல் கிடைக்காத காணொளிகள் சரிபார்க்கப்படுகின்றன ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: YouTube பிளேலிஸ்ட்கள் YouTube வீடியோக்களை மட்டுமே ஏற்கும்
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} ஒரு YouTube பிளேலிஸ்ட், இது YouTube வீடியோக்களை மட்டுமே ஏற்கும்"
+  Video Moved: '{title}, {total} இடங்களில் {position}-ஆம் இடத்திற்கு நகர்த்தப்பட்டது.'
 History:
   Empty Description: "நீங்கள் பார்க்கும் காணொளிகள் இங்கே தோன்றும்."
   History Off: "பார்வை வரலாறு முடக்கப்பட்டுள்ளது"

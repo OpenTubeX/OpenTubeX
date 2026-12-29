@@ -661,6 +661,7 @@ User Playlists:
   Move Down: Move Down
   Move Video to the Top: Move Video to the Top
   Move Video to the Bottom: Move Video to the Bottom
+  Video Moved: 'Moved {title} to position {position} of {total}.'
   Remove from Playlist: Remove from Playlist
   Remove: Remove
 

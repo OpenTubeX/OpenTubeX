@@ -427,6 +427,7 @@ User Playlists:
     Create on YouTube: "Sortu YouTube-n ere"
   YouTube Playlists Only Take YouTube Videos: YouTubeko erreprodukzio-zerrendek YouTubeko bideoak soilik onartzen dituzte
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} YouTubeko erreprodukzio-zerrenda bat da, eta YouTubeko bideoak soilik onartzen ditu"
+  Video Moved: '{title} {position}. kokapenera eraman da, {total} kokapenetatik.'
 History:
   Empty Description: "Ikusten dituzun bideoak hemen agertuko dira."
   History Off: "Ikusitakoen historia desaktibatuta dago"

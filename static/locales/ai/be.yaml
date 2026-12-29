@@ -452,6 +452,7 @@ User Playlists:
     Create on YouTube: "Стварыць таксама на YouTube"
   YouTube Playlists Only Take YouTube Videos: Плэй-лісты YouTube прымаюць толькі відэа з YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} — плэй-ліст YouTube, які прымае толькі відэа з YouTube"
+  Video Moved: Відэа {title} перамешчана на пазіцыю {position} з {total}.
 History:
   Empty Description: "Тут з’явяцца відэа, якія вы глядзіце."
   History Off: "Гісторыя прагляду выключана"

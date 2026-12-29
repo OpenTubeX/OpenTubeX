@@ -427,6 +427,7 @@ User Playlists:
     Create on YouTube: "Δημιουργία και στο YouTube"
   YouTube Playlists Only Take YouTube Videos: Οι λίστες αναπαραγωγής του YouTube δέχονται μόνο βίντεο του YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: Η {playlistName} είναι λίστα αναπαραγωγής του YouTube και δέχεται μόνο βίντεο του YouTube
+  Video Moved: Το {title} μετακινήθηκε στη θέση {position} από {total}.
 History:
   Empty Description: "Τα βίντεο που παρακολουθείτε θα εμφανίζονται εδώ."
   History Off: "Το ιστορικό παρακολούθησης είναι απενεργοποιημένο"

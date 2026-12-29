@@ -594,6 +594,7 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Vols suprimir aquesta llista de reproducció aquí i a YouTube? Aquesta acció no es pot desfer."
   YouTube Playlists Only Take YouTube Videos: Les llistes de reproducció de YouTube només accepten vídeos de YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} és una llista de reproducció de YouTube, que només accepta vídeos de YouTube"
+  Video Moved: S'ha mogut {title} a la posició {position} de {total}.
 History:
   Empty Description: "Els vídeos que mireu apareixeran aquí."
   History Off: "L'historial de visualitzacions està desactivat"

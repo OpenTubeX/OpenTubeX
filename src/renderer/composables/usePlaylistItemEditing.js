@@ -1,4 +1,4 @@
-import { onScopeDispose, ref, watch } from 'vue'
+import { nextTick, onScopeDispose, ref, watch } from 'vue'
 
 import store from '../store/index'
 import i18n from '../i18n/index'
@@ -163,13 +163,29 @@ export function usePlaylistItemEditing({
     }
   }
 
-  /** @param {object[]} entries */
-  function showAndSaveOrder(entries) {
+  const moveAnnouncement = ref('')
+
+  /**
+   * @param {object[]} entries
+   * @param {string} movedPlaylistItemId
+   */
+  function showAndSaveOrder(entries, movedPlaylistItemId) {
     // The save itself can take a while, and the next step may follow before it is done.
     saveMoveStep(async () => {
       items.value = entries
       queueOrderSave(entries)
     })
+    announceMove(movedPlaylistItemId)
+  }
+
+  /** @param {string} playlistItemId */
+  async function announceMove(playlistItemId) {
+    const shown = shownItems()
+    const index = shown.findIndex(video => video.playlistItemId === playlistItemId)
+    // Screen readers skip a text that equals the last one, such as after moving a video back and forth.
+    moveAnnouncement.value = ''
+    await nextTick()
+    moveAnnouncement.value = t('User Playlists.Video Moved', { title: shown[index].title, position: index + 1, total: shown.length })
   }
 
   /**
@@ -213,7 +229,7 @@ export function usePlaylistItemEditing({
     const video = entries[index]
     entries[index] = entries[neighborIndex]
     entries[neighborIndex] = video
-    showAndSaveOrder(entries)
+    showAndSaveOrder(entries, playlistItemId)
   }
 
   /**
@@ -238,8 +254,9 @@ export function usePlaylistItemEditing({
    */
   function moveEntry(index, targetIndex) {
     const entries = items.value.slice()
-    entries.splice(targetIndex, 0, ...entries.splice(index, 1))
-    showAndSaveOrder(entries)
+    const [video] = entries.splice(index, 1)
+    entries.splice(targetIndex, 0, video)
+    showAndSaveOrder(entries, video.playlistItemId)
   }
 
   /**
@@ -283,7 +300,7 @@ export function usePlaylistItemEditing({
     const index = droppedIndex(ids, playlistItemId, order)
     if (from === -1 || index === -1 || from === index) return
     shown.splice(index, 0, ...shown.splice(from, 1))
-    showAndSaveOrder(applyEntryOrder(items.value, shown.map(video => video.playlistItemId)))
+    showAndSaveOrder(applyEntryOrder(items.value, shown.map(video => video.playlistItemId)), playlistItemId)
   }
 
   /**
@@ -423,6 +440,8 @@ export function usePlaylistItemEditing({
 
   return {
     withPendingOrder,
+    /** Tells screen readers where the last moved video is now, for a live region */
+    moveAnnouncement,
     moveVideoUp,
     moveVideoDown,
     moveVideoToTheTop,

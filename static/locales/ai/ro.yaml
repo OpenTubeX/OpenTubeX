@@ -427,6 +427,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Se caută videoclipuri indisponibile în {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: Listele de redare YouTube acceptă doar videoclipuri YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} este o listă de redare YouTube, care acceptă doar videoclipuri YouTube"
+  Video Moved: '{title} a fost mutat pe poziția {position} din {total}.'
 History:
   Empty Description: "Videoclipurile pe care le urmărești vor apărea aici."
   History Off: "Istoricul vizionărilor este dezactivat"

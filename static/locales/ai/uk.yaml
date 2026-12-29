@@ -427,6 +427,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Перевірка {playlistName} на недоступні відео ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: Плейлисти YouTube приймають лише відео з YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} — плейлист YouTube, який приймає лише відео з YouTube"
+  Video Moved: Відео {title} переміщено на позицію {position} з {total}.
 History:
   Empty Description: "Тут з’являться відео, які ви переглядаєте."
   History Off: "Історію переглядів вимкнено"

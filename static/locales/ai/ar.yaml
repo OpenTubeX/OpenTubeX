@@ -378,6 +378,7 @@ User Playlists:
     Create on YouTube: "إنشاؤها على YouTube أيضًا"
   YouTube Playlists Only Take YouTube Videos: قوائم تشغيل YouTube تقبل فيديوهات YouTube فقط
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} قائمة تشغيل على YouTube تقبل فيديوهات YouTube فقط"
+  Video Moved: تم نقل {title} إلى الموضع {position} من {total}.
 History:
   Empty Description: "ستظهر هنا مقاطع الفيديو التي تشاهدها."
   History Off: "سجل المشاهدة متوقف"

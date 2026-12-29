@@ -550,6 +550,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Preverjanje nedostopnih videoposnetkov v {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: Seznami predvajanja YouTube sprejemajo samo videoposnetke YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je seznam predvajanja YouTube, ki sprejema samo videoposnetke YouTube"
+  Video Moved: Videoposnetek {title} je premaknjen na mesto {position} od {total}.
 History:
   Empty Description: "Tukaj bodo prikazani videoposnetki, ki jih gledate."
   History Off: "Zgodovina ogledov je izklopljena"

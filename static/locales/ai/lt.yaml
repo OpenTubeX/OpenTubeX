@@ -544,6 +544,7 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Ištrinti šį grojaraštį čia ir YouTube? Šio veiksmo anuliuoti negalima."
   YouTube Playlists Only Take YouTube Videos: YouTube grojaraščiai priima tik YouTube vaizdo įrašus
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} yra YouTube grojaraštis, priimantis tik YouTube vaizdo įrašus"
+  Video Moved: „{title}“ perkeltas į {position} vietą iš {total}.
 History:
   Empty Description: "Čia bus rodomi jūsų žiūrimi vaizdo įrašai."
   History Off: "Žiūrėjimo istorija išjungta"

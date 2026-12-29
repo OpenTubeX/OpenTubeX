@@ -543,6 +543,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: '{playlistName} میں دستیاب نہ ہونے والی ویڈیوز کی جانچ ہو رہی ہے ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: YouTube پلے لسٹس صرف YouTube ویڈیوز قبول کرتی ہیں
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} ایک YouTube پلے لسٹ ہے، جو صرف YouTube ویڈیوز قبول کرتی ہے"
+  Video Moved: '{title} کو {total} میں سے {position} مقام پر منتقل کر دیا گیا۔'
 History:
   Empty Description: "آپ جو ویڈیوز دیکھیں گے وہ یہاں نظر آئیں گی۔"
   History Off: "دیکھنے کی سرگزشت بند ہے"

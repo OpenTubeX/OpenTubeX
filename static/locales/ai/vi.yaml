@@ -427,6 +427,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Đang kiểm tra video không khả dụng trong {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: Danh sách phát YouTube chỉ nhận video YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} là danh sách phát YouTube, chỉ nhận video YouTube"
+  Video Moved: Đã chuyển {title} đến vị trí {position} trong tổng số {total}.
 History:
   Empty Description: "Các video bạn xem sẽ xuất hiện ở đây."
   History Off: "Lịch sử xem đang tắt"

@@ -432,6 +432,7 @@ User Playlists:
     Create on YouTube: "Crear tamén en YouTube"
   YouTube Playlists Only Take YouTube Videos: As listas de reprodución de YouTube só admiten vídeos de YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} é unha lista de reprodución de YouTube, que só admite vídeos de YouTube"
+  Video Moved: Moveuse {title} á posición {position} de {total}.
 History:
   Empty Description: "Os vídeos que vexas aparecerán aquí."
   History Off: "O historial de reprodución está desactivado"

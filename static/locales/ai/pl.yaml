@@ -260,6 +260,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: 'Sprawdzanie niedostępnych filmów w {playlistName} ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: Playlisty YouTube przyjmują tylko filmy z YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} to playlista YouTube, która przyjmuje tylko filmy z YouTube"
+  Video Moved: Film {title} przeniesiono na pozycję {position} z {total}.
 Settings:
   Restart Required: 'Wymagane ponowne uruchomienie'
   YouTube Account Settings:

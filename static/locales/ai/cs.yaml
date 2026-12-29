@@ -427,6 +427,7 @@ User Playlists:
     Create on YouTube: "Vytvořit také na YouTube"
   YouTube Playlists Only Take YouTube Videos: Playlisty YouTube přijímají jen videa z YouTube
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} je playlist YouTube, který přijímá jen videa z YouTube"
+  Video Moved: Video {title} bylo přesunuto na pozici {position} z {total}.
 History:
   Empty Description: "Zde se zobrazí videa, která sledujete."
   History Off: "Historie sledování je vypnutá"

@@ -455,6 +455,7 @@ User Playlists:
     Create on YouTube: "در YouTube هم ایجاد شود"
   YouTube Playlists Only Take YouTube Videos: فهرست‌های پخش YouTube فقط ویدیوهای YouTube را می‌پذیرند
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} یک فهرست پخش YouTube است که فقط ویدیوهای YouTube را می‌پذیرد"
+  Video Moved: ‏{title} به جایگاه {position} از {total} منتقل شد.
 History:
   Empty Description: "ویدیوهایی که تماشا می‌کنید اینجا نمایش داده می‌شوند."
   History Off: "تاریخچهٔ تماشا خاموش است"

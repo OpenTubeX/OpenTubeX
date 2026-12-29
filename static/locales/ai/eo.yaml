@@ -530,6 +530,7 @@ User Playlists:
     Create on YouTube: "Krei ankaŭ ĉe YouTube"
   YouTube Playlists Only Take YouTube Videos: YouTube-ludlistoj akceptas nur YouTube-videojn
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} estas YouTube-ludlisto, kiu akceptas nur YouTube-videojn"
+  Video Moved: Movis {title} al pozicio {position} el {total}.
 History:
   Empty Description: "Videoj, kiujn vi spektas, aperos ĉi tie."
   History Off: "Spekta historio estas malŝaltita"

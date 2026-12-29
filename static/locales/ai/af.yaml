@@ -640,6 +640,7 @@ User Playlists:
   Delete YouTube Playlist Confirmation: "Skrap hierdie afspeellys hier en op YouTube? Dit kan nie ontdoen word nie."
   YouTube Playlists Only Take YouTube Videos: YouTube-snitlyste neem slegs YouTube-video's
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} is 'n YouTube-snitlys wat slegs YouTube-video's neem"
+  Video Moved: '{title} geskuif na posisie {position} van {total}.'
 History:
   Empty Description: "Video’s wat jy kyk, sal hier verskyn."
   History Off: "Kykgeskiedenis is af"

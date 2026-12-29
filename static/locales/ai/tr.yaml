@@ -427,6 +427,7 @@ User Playlists:
     Checking {playlistName} for unavailable videos: '{playlistName} listesinde kullanılamayan videolar denetleniyor ({checked}/{total})'
   YouTube Playlists Only Take YouTube Videos: YouTube oynatma listeleri yalnızca YouTube videolarını kabul eder
   Only YouTube Videos Can Be Saved In {playlistName}: "{playlistName} bir YouTube oynatma listesidir ve yalnızca YouTube videolarını kabul eder"
+  Video Moved: '{title}, {total} konum içinde {position}. konuma taşındı.'
 History:
   Empty Description: "İzlediğiniz videolar burada görünür."
   History Off: "İzleme geçmişi kapalı"
@@ -1025,7 +1026,6 @@ Settings:
       Ayu Light: Ayu Light
       One Dark: One Dark
       Carbonfox: Carbonfox
-      Valyrian: Valyria
       Catppuccin Macchiato: Catppuccin Macchiato
       Tally Light: "Tally Açık"
       Tally Dark: "Tally Koyu"

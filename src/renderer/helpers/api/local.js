@@ -3429,8 +3429,9 @@ function handleSearchResponse(response) {
 
   const results = response.results
     .filter((item) => {
-      return item.type === 'Video' || item.type === 'Channel' || item.type === 'Playlist' || item.type === 'HashtagTile' || item.type === 'Movie' || item.type === 'LockupView'
+      return item.type === 'Video' || item.type === 'Channel' || item.type === 'Playlist' || item.type === 'HashtagTile' || item.type === 'Movie' || item.type === 'LockupView' || item.type === 'GridShelfView'
     })
+    .flatMap((item) => item.type === 'GridShelfView' ? item.contents : item)
     .map((item) => {
       const parsedItem = parseListItem(item)
 
