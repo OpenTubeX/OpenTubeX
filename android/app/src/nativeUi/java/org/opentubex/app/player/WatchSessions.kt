@@ -79,6 +79,8 @@ object WatchSessions {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val handles = HashMap<String, WatchHandle>()
+    /** The core's pages that the app has closed, which can still send what they sent before they heard of it. */
+    private val closedSessions = HashSet<String>()
     private lateinit var application: Application
     private lateinit var controller: PlayerController
     private lateinit var reports: PlaybackReports
@@ -116,10 +118,13 @@ object WatchSessions {
         scope.launch {
             Core.state.collect { state ->
                 when (state) {
-                    is Core.State.Starting -> for (handle in handles.values) {
-                        handle.session.value = null
-                        val hadEnded = current === handle && controller.state.value.phase == Phase.ENDED
-                        if (handle.load != null && handle.restart == null) handle.restart = if (hadEnded) WatchHandle.Restart.HadEnded else WatchHandle.Restart.GoesOn
+                    is Core.State.Starting -> {
+                        closedSessions.clear()
+                        for (handle in handles.values) {
+                            handle.session.value = null
+                            val hadEnded = current === handle && controller.state.value.phase == Phase.ENDED
+                            if (handle.load != null && handle.restart == null) handle.restart = if (hadEnded) WatchHandle.Restart.HadEnded else WatchHandle.Restart.GoesOn
+                        }
                     }
                     is Core.State.Ready -> handles.values.filter { it.session.value == null && it.route.isNotEmpty() }.forEach(::reopen)
                     is Core.State.Failed -> {}
@@ -206,6 +211,7 @@ object WatchSessions {
             CastController.get(application).stop(resumes = false)
             giveUpPlayer(handle)
         }
+        handle.session.value?.let(closedSessions::add)
         handle.model.stop()
         if (handle.model.isShorts) ShortsFeed.Frames.clear()
         handle.action("close")
@@ -450,6 +456,8 @@ object WatchSessions {
         val dot = name.indexOf('.')
         if (dot < 0) return
         val sessionId = data.text("sessionId")
+        // One that still closes must not reach the page that its tab has opened since.
+        if (sessionId in closedSessions) return
         val handle = handles.values.find { it.area == name.substring(0, dot) && (it.session.value == sessionId && sessionId != null || it.tabId == data.text("tabId")) } ?: return
         when (name.substring(dot + 1)) {
             "player" -> onCommand(handle, sessionId ?: return, data)

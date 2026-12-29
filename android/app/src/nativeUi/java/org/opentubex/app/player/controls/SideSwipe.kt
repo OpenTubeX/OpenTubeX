@@ -2,6 +2,7 @@ package org.opentubex.app.player.controls
 
 import android.app.Activity
 import android.media.AudioManager
+import android.provider.Settings.System as SystemSettings
 import kotlin.math.abs
 import kotlin.math.round
 import kotlin.math.roundToInt
@@ -23,7 +24,8 @@ internal class SideSwipe(private val activity: Activity, private val model: Play
         "brightness" -> activity.window.attributes.screenBrightness
         else -> model.controller.state.value.speed
     }
-    private var value = if (start < 0) 0.5f else start
+    // The window has no brightness of its own while it follows the system.
+    private var value = if (start < 0) SystemSettings.getInt(activity.contentResolver, SystemSettings.SCREEN_BRIGHTNESS, 128) / 255f else start
     private var moved = 0f
     private var isSystem = false
 
