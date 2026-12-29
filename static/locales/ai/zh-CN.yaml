@@ -2560,7 +2560,7 @@ Video:
       Unmute: "取消静音"
       Auto: "自动"
       Recenter: "重新置中"
-      Toggle stereoscopic: "切换立体声"
+      Toggle stereoscopic: "切换立体影像"
     Playing in Picture-in-Picture: 正在以画中画模式播放
     Stream Recovery:
       DASH Fallback: "音频流播放失败，正在切换到 DASH 格式：{error}"

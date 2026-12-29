@@ -82,6 +82,7 @@ const targets = []
 function compactOption(option, where) {
   if (option.value === undefined) problems.push(`${where}: option without a value`)
   if (option.labelKey) checkMessage(option.labelKey, where)
+  if (option.groupLabelKey) checkMessage(option.groupLabelKey, where)
   return { ...option, ...(option.icon && { icon: iconName(option.icon) }) }
 }
 

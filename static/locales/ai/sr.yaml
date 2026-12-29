@@ -2628,7 +2628,7 @@ Video:
       Unmute: "Укључи звук"
       Auto: "Аутоматски"
       Recenter: "Поново центрирај"
-      Toggle stereoscopic: "Укључи/искључи стерео"
+      Toggle stereoscopic: "Укључи/искључи стереоскопски приказ"
     Playing in Picture-in-Picture: Репродукује се у режиму слика у слици
     Stream Recovery:
       DASH Fallback: "Аудио стрим није успео, пребацивање на DASH формате: {error}"
