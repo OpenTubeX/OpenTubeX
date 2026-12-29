@@ -1110,9 +1110,12 @@ onMounted(async () => {
     const path = getInitialPath()
     // Pages without the subscription feed open with the startup snapshot, and
     // feed pages when it holds what they show. It keeps every new entry, so it
-    // is enough for the New feed of any profile and group.
-    const opensNewFeed = path === '/subscriptions' && visibleSubscriptionTabs.value.includes('new') &&
-      (store.getters.getActiveTab.route.query?.tab ?? readStored(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)) === 'new'
+    // is enough for the New feed of any profile and group. A link to a group
+    // can open another tab.
+    const { tab, group } = store.getters.getActiveTab?.route.query ?? {}
+    const tabs = visibleSubscriptionTabs.value
+    const openedTab = [tab, readStored(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)].find(id => tabs.includes(id)) ?? tabs[0]
+    const opensNewFeed = path === '/subscriptions' && group === undefined && openedTab === 'new'
     const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) || opensNewFeed ||
       ((path === '/subscriptions' || path === '/home') &&
         store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroupId === null)
