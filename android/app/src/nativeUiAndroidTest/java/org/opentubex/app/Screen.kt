@@ -226,12 +226,13 @@ internal class Screen {
 
     private fun press(from: Point, to: Point, moveMs: Long, holdMs: Long, waitMs: Long = 0) {
         val down = SystemClock.uptimeMillis()
-        fun send(action: Int, part: Float) {
+        fun send(action: Int, part: Float, waits: Boolean = true) {
             val event = DeviceTestHelper.touchEvent(down, SystemClock.uptimeMillis(), action, from.x + (to.x - from.x) * part, from.y + (to.y - from.y) * part)
-            automation.injectInputEvent(event, true)
+            automation.injectInputEvent(event, waits)
             event.recycle()
         }
-        send(MotionEvent.ACTION_DOWN, 0f)
+        // A busy app takes so long for the touch that a tap which waits for it becomes a long press.
+        send(MotionEvent.ACTION_DOWN, 0f, waits = holdMs != TAP_MS)
         // A busy device can take longer for the first touch than the whole way should.
         var part = if (moveMs > 0) 0f else 1f
         while (true) {
