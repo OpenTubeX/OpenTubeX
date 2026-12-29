@@ -119,6 +119,13 @@ class TabSessionTest {
         assertEquals("a", saved.activeTabId)
     }
 
+    /** A restored tab continues at the position in the history, which is newer than that of its last reload. */
+    @Test
+    fun savesNoPositionOfAReload() {
+        val current = session("a", "b", active = "a").updating("a") { it.replacing("/external-media?url=https%3A%2F%2Fexample.com%2Fv&oneTimeTimestamp=42") }.updating("b") { it.replacing("/watch/b?oneTimeTimestamp=7") }
+        assertEquals(listOf("/external-media?url=https%3A%2F%2Fexample.com%2Fv", "/watch/b"), current.persisted(rememberHistory = true).tabs.map { it.entry.route })
+    }
+
     @Test
     fun closingAnOpenedTabContinuesWithItsSiblingsAndThenTheOpener() {
         var current = session("home", "other", active = "home")

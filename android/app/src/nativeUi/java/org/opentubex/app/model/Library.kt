@@ -262,7 +262,19 @@ data class GroupEditor(
 
 @Immutable
 @Serializable
-data class GroupMember(val id: String, val name: String, val thumbnail: String? = null, val handle: String? = null, val included: Boolean = false)
+data class GroupMember(
+    val id: String,
+    val name: String,
+    val thumbnail: String? = null,
+    val handle: String? = null,
+    /** What the search looks through, null for only the name. */
+    val searchText: String? = null,
+    val placeholderIcon: String? = null,
+    /** Null for channels on YouTube. */
+    val platformName: String? = null,
+    val platformIcon: String? = null,
+    val included: Boolean = false,
+)
 
 @Serializable
 data class SaveGroup(
@@ -273,6 +285,8 @@ data class SaveGroup(
     val showInAll: Boolean? = null,
     val addedIds: List<String> = emptyList(),
     val removedIds: List<String> = emptyList(),
+    /** Whether a new group is selected. */
+    val select: Boolean = false,
 )
 
 /** The slice `queue.page`, whose list is named `queue`. */
@@ -317,10 +331,10 @@ data class ChannelSearchField(
     val open: Boolean = false,
 )
 
-/** [all] is `on`, `mixed` or `off`. */
+/** [all] is `on`, `mixed` or `off`. Only channels on YouTube have settings. */
 @Immutable
 @Serializable
-data class ChannelSelection(val ids: List<String> = emptyList(), val text: String? = null, val all: String = "off", val canUnsubscribe: Boolean = false)
+data class ChannelSelection(val ids: List<String> = emptyList(), val text: String? = null, val all: String = "off", val hasSettings: Boolean = false, val canUnsubscribe: Boolean = false)
 
 @Immutable
 @Serializable
@@ -339,7 +353,6 @@ data class SubscriptionRow(
     val lastUpload: String? = null,
     val lastUploadDate: String? = null,
     val error: RowError? = null,
-    val selectable: Boolean = false,
     val selected: Boolean = false,
     val canUnsubscribe: Boolean = false,
 )

@@ -12,6 +12,7 @@ import { startDownloads } from '../boot.js'
 import { emit } from '../transport.js'
 import { isWatchRoute, resolveRoute } from './router.js'
 import { addSession, findTabSession, openSessions, removeSession } from './sessions.js'
+import { runToolbarAction } from './views/toolbarAction.js'
 import { readPart } from './views/video.js'
 import { WatchSession } from './WatchSession.js'
 
@@ -145,13 +146,13 @@ export const pageActions = {
   /** @param {Session} session */
   toggleReminder: session => controller(session).toggleLiveReminder(),
 
-  /** An action of the toolbar that needs no menu. @param {Session} session @param {{ id: string }} input */
-  action(session, { id }) {
+  /** An action of the toolbar that needs no menu, or an entry of its submenu. @param {Session} session @param {{ id: string, choice?: string }} input */
+  action(session, { id, choice }) {
     const vm = controller(session)
     if (id === 'quickBookmark') return vm.toggleCurrentVideoQuickBookmarked()
     const action = getPart(session, 'info').toolbarActions[id]
     if (!action) throw new Error(`The toolbar has no action ${id}`)
-    return action.run()
+    return runToolbarAction(action, choice)
   },
   /** @param {Session} session @param {{ rating: 'LIKE' | 'DISLIKE' }} input */
   rate(session, { rating }) {

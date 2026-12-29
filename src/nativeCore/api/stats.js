@@ -240,13 +240,14 @@ const statsPage = definePage({
       })
     })
 
+    // Watch time counts toward the ID in a channel's address, which can differ from the one it is followed by.
+    const followedKeys = computed(() => new Map(store.getters.getFollowedChannels.map((/** @type {any} */ channel) => [getPlatformChannelPreferenceKey(channel), getPlatformChannelKey(channel)])))
+
     const breakdown = computed(() => {
       const periodDays = since(days.value, period.value.startKey)
       const total = sum(periodDays)
       const byChannel = summarizeChannelWatchTime(since(channels.value, period.value.startKey))
-      // Watch time counts toward the ID in a channel's address, which can differ from the one it is followed by.
-      const followedKeys = new Map(store.getters.getFollowedChannels.map((/** @type {any} */ channel) => [getPlatformChannelPreferenceKey(channel), getPlatformChannelKey(channel)]))
-      const byGroup = summarizeGroupWatchTime(byChannel, store.getters.getSubscriptionGroupList, followedKeys)
+      const byGroup = summarizeGroupWatchTime(byChannel, store.getters.getSubscriptionGroupList, followedKeys.value)
       const showsGroups = view.value === 'groups' && byGroup.length > 0
       const rows = /** @type {any[]} */ (showsGroups ? byGroup : byChannel)
       const sorted = rows.toSorted((a, b) => {

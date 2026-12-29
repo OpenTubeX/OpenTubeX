@@ -2,6 +2,7 @@
 // What the user does on the page for media of other sites.
 import { removeChannelPreference } from '../../renderer/helpers/channel-preferences'
 import store from '../../renderer/store/index'
+import { runToolbarAction } from '../watch/views/toolbarAction.js'
 import { readPart } from './mediaView.js'
 
 /** @typedef {import('./MediaSession.js').MediaSession} MediaSession */
@@ -23,11 +24,11 @@ export const playbackActions = {
   // The page listens for clicks to tell whether somebody still watches.
   activity: () => { document.dispatchEvent(new MouseEvent('click')) },
   reload: session => getPage(session).retryMedia(getPage(session).mediaUrl),
-  /** An action of the toolbar that needs no menu. */
-  action(session, { id }) {
+  /** An action of the toolbar, see `pageActions` in watch/index.js. */
+  action(session, { id, choice }) {
     const action = getPage(session).toolbarActions[id]
     if (!action) throw new Error(`The toolbar has no action ${id}`)
-    return action.run()
+    return runToolbarAction(action, choice)
   },
   saveChannelSetting: (session, { type }) => getPage(session).saveChannelPreferenceManually(type),
   forgetChannelSetting: (session, { type }) => removeChannelPreference(store, getPage(session).channelPreferenceKey, type),
@@ -36,10 +37,10 @@ export const playbackActions = {
     const page = getPage(session)
     if (panel === null) {
       if (page.mobilePanel === 'transcript') page.closeTranscript()
+      else if (page.mobilePanel === 'chapters') page.setChaptersOpen(false)
       page.mobilePanel = null
-      page.showChapters = false
     } else if (panel === 'chapters') {
-      page.showChapters = true
+      page.setChaptersOpen(true)
     } else {
       if (panel === 'transcript') page.showTranscript = true
       if (panel === 'chat') page.chatOpen = true
@@ -51,7 +52,7 @@ export const playbackActions = {
     const page = getPage(session)
     if (panel === 'transcript') page.toggleTranscript()
     else if (panel === 'chat') page.toggleChat()
-    else if (panel === 'chapters') page.showChapters = !page.showChapters
+    else if (panel === 'chapters') page.setChaptersOpen(!page.showChapters)
   },
   /** A panel beside the fullscreen media opened or closed, see `pageActions` in watch/index.js. */
   dockPanel(session, { panel, open }) {

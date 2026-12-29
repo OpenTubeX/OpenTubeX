@@ -47,18 +47,19 @@ import org.opentubex.app.design.shimmer
 import org.opentubex.app.items.ItemIcon
 import org.opentubex.app.items.registryName
 import org.opentubex.app.shell.MenuEntry
+import org.opentubex.app.shell.overlays.ShellOverlays
 
 /** Which actions leave a toolbar that is too narrow first, as in WatchVideoInfo.vue. */
 private val OVERFLOW_ORDER = listOf("saveThumbnail", "cast", "channelSettings", "saveProgress", "formats", "sponsorBlock", "transcript", "liveChat", "quickBookmark")
 /** The order of the wide toolbar, whose second part stands apart. */
 private val FIRST_GROUP = listOf("cast", "addToPlaylist", "quickBookmark", "saveProgress", "channelSettings", "sponsorBlock", "liveChat", "transcript", "saveThumbnail")
 private val SECOND_GROUP = listOf("formats", "share")
-/** The action that is always in the More menu. */
-private const val MENU_ACTION = "openOnDevice"
+/** The actions that are always in the More menu. */
+private val MENU_ACTIONS = setOf("openOnDevice", "customizeLayout")
 /** Those that phones show as buttons, with short labels. All others are in the More menu. */
 private val PHONE_ACTIONS = listOf("addToPlaylist" to "User Playlists.Save", "share" to "Downloads.Share", "download" to "Downloads.Download")
-/** Panels that a full-window player shows by itself. */
-private val PANEL_ACTIONS = setOf("sponsorBlock", "liveChat", "transcript")
+/** What a full-window player shows by itself, or has no use for. */
+private val PAGE_ACTIONS = setOf("sponsorBlock", "liveChat", "transcript", "share", "addToPlaylist", "quickBookmark", "customizeLayout")
 
 @Immutable
 private class Tool(val action: WatchAction, val isSaved: Boolean, val run: () -> Unit)
@@ -75,7 +76,6 @@ internal fun PhoneToolbar(ui: WatchUi, video: Video, state: WatchState?) {
         if (state == null) return@Column ShimmerHost { Box(Modifier.fillMaxWidth().height(56.dp).padding(vertical = 8.dp).shimmer()) }
         val tools = tools(ui, video, state)
         val likes = state.likes
-        val isPhone = Otx.window.isPhone
         val buttons = buildList<@Composable (showsLabels: Boolean, place: Modifier) -> Unit> {
             if (likes != null) {
                 add { labels, place -> RateButton(ui, "LIKE", likes, labels, place) }
@@ -83,7 +83,7 @@ internal fun PhoneToolbar(ui: WatchUi, video: Video, state: WatchState?) {
             }
             for ((id, label) in PHONE_ACTIONS) tools[id]?.let { tool -> add { labels, place -> LabeledTool(tool.action.icon, t(label), tool.action.label, labels, tool.action.active, place, onClick = tool.run) } }
             val others = tools.filterKeys { id -> PHONE_ACTIONS.none { it.first == id } }.values.toList()
-            if (others.isNotEmpty()) add { labels, place -> LabeledTool("ellipsis", t("More"), t("Video.More Options"), labels, false, place) { showMore(isPhone, others) } }
+            if (others.isNotEmpty()) add { labels, place -> LabeledTool("ellipsis", t("More"), t("Video.More Options"), labels, false, place) { showMore(ui, others) } }
         }
         val texts = listOfNotNull(
             likes?.let { it.likes ?: t("YouTube Account.Like") }, likes?.takeIf { it.canRate || it.dislikes != null }?.let { it.dislikes ?: t("YouTube Account.Dislike") },
@@ -149,10 +149,13 @@ private fun LabeledTool(
     else Row(button, Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { content() }
 }
 
-private fun showMore(isPhone: Boolean, tools: List<Tool>) = showMoreActions(
-    isPhone,
-    tools.map { tool -> MenuEntry(tool.action.label, tool.action.icon?.let(::registryName), checked = if (tool.action.active) true else null, onSelect = tool.run) },
-)
+private fun showMore(ui: WatchUi, tools: List<Tool>) = ShellOverlays.menu(t("Video.More Options"), tools.map { tool ->
+    val action = tool.action
+    MenuEntry(
+        action.label, action.icon?.let(::registryName), checked = if (action.active) true else null,
+        submenu = action.submenu?.map { choice -> MenuEntry(choice.label, choice.icon?.let(::registryName)) { ui.action(action.id, choice.id) } }, onSelect = tool.run,
+    )
+})
 
 /**
  * The channel with the toolbar beside it, or below it where both do not fit.
@@ -164,22 +167,23 @@ private fun showMore(isPhone: Boolean, tools: List<Tool>) = showMoreActions(
 @Composable
 internal fun WideToolbar(ui: WatchUi, video: Video, state: WatchState?, hidesPanels: Boolean, atEnd: Boolean = false, channel: (@Composable () -> Unit)?) {
     if (state == null) return channel?.invoke() ?: Unit
-    val tools = tools(ui, video, state).filterKeys { !hidesPanels || (it !in PANEL_ACTIONS && it != "share" && it != "addToPlaylist" && it != "quickBookmark") }
+    val tools = tools(ui, video, state).filterKeys { !hidesPanels || it !in PAGE_ACTIONS }
     val button = Otx.window.touchTarget
     val download = tools["download"]
     val divider = if (hasDivider(tools)) 13.dp else 0.dp
     val downloadWidth = if (download == null) 0.dp else downloadWidth(download.action.label) + 6.dp
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // The one that is always in the menu counts as the button of that menu.
-        val count = tools.size - if (download == null) 0 else 1
+        // Those that are always in the menu take the room of its button.
+        val inMenu = tools.keys.intersect(MENU_ACTIONS)
+        val size = tools.size - (inMenu.size - 1).coerceAtLeast(0)
+        val count = size - if (download == null) 0 else 1
         val natural = (button + 2.dp) * count - 2.dp + downloadWidth + divider + 10.dp
         val fitsBeside = natural + 250.dp <= maxWidth
         val fits = natural <= maxWidth
         val room = ((maxWidth - 8.dp - divider) / 46.dp).toInt()
-        val hasMenu = MENU_ACTION in tools
-        val excess = if (fits || tools.size <= room) 0 else tools.size - room + if (hasMenu) 0 else 1
-        val hidden = OVERFLOW_ORDER.filter(tools::containsKey).take(excess).toSet() + if (hasMenu) setOf(MENU_ACTION) else emptySet()
-        val bar = @Composable { modifier: Modifier -> ToolbarBar(tools, hidden, isEven = !fits, modifier) }
+        val excess = if (fits || size <= room) 0 else size - room + if (inMenu.isEmpty()) 1 else 0
+        val hidden = OVERFLOW_ORDER.filter(tools::containsKey).take(excess).toSet() + inMenu
+        val bar = @Composable { modifier: Modifier -> ToolbarBar(ui, tools, hidden, isEven = !fits, modifier) }
         if (fitsBeside) {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { channel?.invoke() }
@@ -195,7 +199,7 @@ internal fun WideToolbar(ui: WatchUi, video: Video, state: WatchState?, hidesPan
 }
 
 @Composable
-private fun ToolbarBar(tools: Map<String, Tool>, hidden: Set<String>, isEven: Boolean, modifier: Modifier) = Row(
+private fun ToolbarBar(ui: WatchUi, tools: Map<String, Tool>, hidden: Set<String>, isEven: Boolean, modifier: Modifier) = Row(
     modifier.clip(Otx.shapes.large).background(Otx.colors.cardInset).padding(5.dp),
     Arrangement.spacedBy(2.dp),
     Alignment.CenterVertically,
@@ -204,8 +208,7 @@ private fun ToolbarBar(tools: Map<String, Tool>, hidden: Set<String>, isEven: Bo
     for (id in FIRST_GROUP) if (id !in hidden) tools[id]?.let { ToolButton(it, place) }
     if (hasDivider(tools - hidden) || hidden.isNotEmpty() && FIRST_GROUP.any { it in tools && it !in hidden }) Spacer(Modifier.padding(horizontal = 5.dp).size(1.dp, 22.dp).background(Otx.colors.token("scrollbar-color", Otx.colors.divider)))
     for (id in SECOND_GROUP) if (id !in hidden) tools[id]?.let { ToolButton(it, place) }
-    val isPhone = Otx.window.isPhone
-    if (hidden.isNotEmpty()) Box(place, Alignment.Center) { FtIconButton("ellipsis", t("Video.More Options"), { showMore(isPhone, tools.filterKeys { it in hidden }.values.toList()) }, size = Otx.window.touchTarget) }
+    if (hidden.isNotEmpty()) Box(place, Alignment.Center) { FtIconButton("ellipsis", t("Video.More Options"), { showMore(ui, tools.filterKeys { it in hidden }.values.toList()) }, size = Otx.window.touchTarget) }
     val download = tools["download"] ?: return@Row
     if (isEven) FtButton(download.run, place, size = DOWNLOAD_SIZE, square = true) { FtIcon("download", download.action.label, Modifier.size(24.dp)) }
     else FtButton(download.run, Modifier.padding(start = 4.dp), size = DOWNLOAD_SIZE, square = true) {

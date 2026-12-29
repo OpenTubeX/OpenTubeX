@@ -38,12 +38,12 @@ import org.opentubex.app.model.ItemTarget
 import org.opentubex.app.model.ListItem
 import org.opentubex.app.shell.LocalShellLayout
 
-/** Loads the parts of [list] that [state] shows, which start [before] entries down the column. */
+/** Loads the parts of [list] that [state] shows, which start [before] entries down the column with [perRow] of them in each. */
 @Composable
-internal fun FollowRows(list: ItemList, state: LazyListState, before: Int = 0) = LaunchedEffect(list, state, before) {
+internal fun FollowRows(list: ItemList, state: LazyListState, before: Int = 0, perRow: Int = 1) = LaunchedEffect(list, state, before, perRow) {
     snapshotFlow { state.layoutInfo.visibleItemsInfo.let { (it.firstOrNull()?.index ?: 0) to (it.lastOrNull()?.index ?: -1) } to list.count }.collect { (visible, count) ->
-        val first = visible.first - before
-        val last = visible.second - before
+        val first = (visible.first - before) * perRow
+        val last = (visible.second - before + 1) * perRow - 1
         if (last >= 0 && first < count) {
             list.firstVisible = first.coerceAtLeast(0)
             list.lastVisible = last.coerceAtMost(count - 1)

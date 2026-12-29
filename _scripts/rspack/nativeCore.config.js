@@ -54,7 +54,7 @@ config.plugins.push(
   new rspack.NormalModuleReplacementPlugin(/[\\/]platform[\\/](externalLinks|share)(\.js)?$/, resource => replaceWith(resource, 'platform')),
   // The native player loads media itself, also what plays next.
   new rspack.NormalModuleReplacementPlugin(/[\\/]mediaPrefixCache(\.js)?$/, resource => replaceWith(resource, 'watch')),
-  new rspack.NormalModuleReplacementPlugin(/(?:composables|^\.)[\\/](?:usePhoneLayout|useScrollClamp)(\.js)?$/, resource => replaceWith(resource, 'composables')),
+  new rspack.NormalModuleReplacementPlugin(/(?:composables|^\.)[\\/](?:usePhoneLayout|useScrollClamp|useWatchPageColumns)(\.js)?$/, resource => replaceWith(resource, 'composables')),
   new rspack.NormalModuleReplacementPlugin(/^shaka-player$/, path.join(__dirname, '../../src/nativeCore/stubs/shaka-player.js')),
   new rspack.NormalModuleReplacementPlugin(/\.vue$/, path.join(stubs, 'component.js'))
 )

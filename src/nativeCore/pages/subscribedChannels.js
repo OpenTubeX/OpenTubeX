@@ -22,7 +22,7 @@ import { defineSearchFields, filterBySearch } from '../../renderer/helpers/local
 import { getFollowedChannels, loadPlatformFeedCache, platformFeed, platformFeedFailedChannels } from '../../renderer/helpers/platformFeed'
 import { followRssFeed } from '../../renderer/helpers/rssFeedActions'
 import { getRssFeedLinkAttributes } from '../../renderer/helpers/rssFeedLinks'
-import { loadRssFeedCache, rssFeedErrors, rssFeedItems } from '../../renderer/helpers/rssFeeds'
+import { getRssFeedKey, loadRssFeedCache, rssFeedErrors, rssFeedItems } from '../../renderer/helpers/rssFeeds'
 import { listsSubscriptionChannelError } from '../../renderer/helpers/subscription-channels'
 import {
   filterByGroup,
@@ -68,9 +68,6 @@ const SHOWN_GROUPS = 3
 /** The search looks at names and handles, and at IDs or addresses as they are typed. */
 const SEARCH_FIELDS = defineSearchFields(['name', 'handle'], { identifiers: [(/** @type {Entry} */ entry) => entry.id] })
 
-/** Feeds are keyed by their address, like their notifications. @param {string} url */
-const rssKey = url => `rss:${url}`
-
 /** @param {any} channel @returns {Entry} */
 function youTubeEntry({ id, name, handle, thumbnail }) {
   return { key: id, type: 'channel', platform: 'youtube', id, name: name ?? id, handle: typeof handle === 'string' ? handle : null, thumbnail: channelThumbnail(thumbnail), route: `/channel/${id}` }
@@ -85,7 +82,7 @@ function platformEntry(channel) {
 /** @param {{ url: string, title?: string, avatar?: string }} feed @returns {Entry} */
 function rssEntry({ url, title, avatar }) {
   // Feeds have no page, so they open their entries in the feed tab.
-  return { key: rssKey(url), type: 'rss-feed', platform: 'rss', id: url, name: title || url, handle: null, thumbnail: avatar || null, url, route: routeText(/** @type {any} */ (getRssFeedLinkAttributes(url)?.to)) }
+  return { key: getRssFeedKey(url), type: 'rss-feed', platform: 'rss', id: url, name: title || url, handle: null, thumbnail: avatar || null, url, route: routeText(/** @type {any} */ (getRssFeedLinkAttributes(url)?.to)) }
 }
 
 /** @param {string} order */
@@ -126,7 +123,7 @@ function useLastUploads(channelIds, needed) {
     ])
     if (current !== request) return
     loadedAt.value = Date.now()
-    const feeds = feedsEnabled() ? [...getRssFeedLastItems()].map(([url, time]) => /** @type {const} */ ([rssKey(url), time])) : []
+    const feeds = feedsEnabled() ? [...getRssFeedLastItems()].map(([url, time]) => /** @type {const} */ ([getRssFeedKey(url), time])) : []
     uploads.value = new Map([...youTube, ...getPlatformLastUploads(), ...feeds])
   }
 
@@ -237,22 +234,36 @@ export function createSubscribedChannels(input, page) {
         details: [...new Set(shown.flatMap(error => error.reasons))].join('\n'),
       })
     }
-    for (const key of [...platformFeedFailedChannels.value, ...rssFeedErrors.value.map(rssKey)]) found.set(key, { text: t('Channels.Refresh Failed'), details: '' })
+    for (const key of [...platformFeedFailedChannels.value, ...rssFeedErrors.value.map(getRssFeedKey)]) found.set(key, { text: t('Channels.Refresh Failed'), details: '' })
     return found
   })
 
   // The selection stays while searching, so that channels can be gathered from several searches.
   const selected = shallowRef(/** @type {Set<string>} */ (new Set()))
   const clearSelection = () => { selected.value = new Set() }
-  watch(() => getters.getActiveProfile.subscriptions, subscriptions => {
+  // Channels unfollowed elsewhere or on a platform that is no longer shown leave the selection.
+  watch(platformEntries, listed => {
     if (selected.value.size === 0) return
-    const ids = new Set(subscriptions.map((/** @type {{ id: string }} */ channel) => channel.id))
-    selected.value = new Set([...selected.value].filter(id => ids.has(id)))
+    const keys = new Set(listed.map(entry => entry.key))
+    selected.value = new Set([...selected.value].filter(key => keys.has(key)))
   })
   watch([() => getters.getActiveProfile._id, isListView], clearSelection)
-  watch(platform, id => { if (id !== 'youtube' && id !== 'all') clearSelection() })
+  // Channels added to or removed from groups can leave the shown group, so they would stay selected out of sight.
+  watch(() => getters.getSubscriptionGroupList, (/** @type {{ id: string, channelIds: string[] }[]} */ list, /** @type {{ id: string, channelIds: string[] }[]} */ previous) => {
+    const keys = [...selected.value]
+    if (keys.length === 0) return
+    const before = new Map(previous.map(group => [group.id, new Set(group.channelIds)]))
+    const isMoved = list.some(group => {
+      const members = new Set(group.channelIds)
+      return keys.some(key => members.has(key) !== (before.get(group.id)?.has(key) ?? false))
+    })
+    if (isMoved) clearSelection()
+  })
   watch(() => getters.getActiveProfile._id, () => { query.value = '' })
-  const selectable = () => isListView.value ? shownEntries.value.filter(entry => entry.platform === 'youtube') : []
+  const selectable = () => isListView.value ? shownEntries.value : []
+  /** Only YouTube channels have subscription settings, and can be unsubscribed from together. */
+  const onlyYouTubeSelected = () => [...selected.value].every(key => getters.getActiveSubscribedChannelIdSet.has(key))
+  const followsAnything = () => getters.getSubscriptionRootProfile.subscriptions.length > 0 || getFollowedChannels().length > 0 || feeds().length > 0
 
   /** @param {Entry} entry */
   function entryGroups(entry) {
@@ -297,7 +308,6 @@ export function createSubscribedChannels(input, page) {
             : isListView.value ? t('Channels.Last Upload Unknown') : undefined,
           lastUploadDate: upload !== undefined && isListView.value ? formatDate(upload, locale(), getters.getDateFormat, { dateStyle: 'long' }) : undefined,
           error: errors.value.get(entry.key),
-          selectable: isListView.value && entry.platform === 'youtube',
           selected: selected.value.has(entry.key),
           canUnsubscribe: !getters.getHideUnsubscribeButton,
         },
@@ -340,7 +350,8 @@ export function createSubscribedChannels(input, page) {
       ids: [...selected.value],
       text: selected.value.size > 0 ? t('Profile.{number} selected', { number: selected.value.size }) : null,
       all: selectedShown === 0 ? 'off' : selectedShown === shown.length ? 'on' : 'mixed',
-      canUnsubscribe: !getters.getHideUnsubscribeButton,
+      hasSettings: onlyYouTubeSelected(),
+      canUnsubscribe: !getters.getHideUnsubscribeButton && onlyYouTubeSelected(),
     }
   }
 
@@ -357,9 +368,9 @@ export function createSubscribedChannels(input, page) {
       return {
         platforms: hasOtherSources.value ? platforms.value : [],
         platform: platform.value,
-        groups: groupTabs(getters.getSubscriptionGroupList, UNGROUPED_SUBSCRIPTION_GROUP_ID, t('Subscription Groups.Ungrouped')),
+        groups: followsAnything() ? groupTabs(getters.getSubscriptionGroupList, UNGROUPED_SUBSCRIPTION_GROUP_ID, t('Subscription Groups.Ungrouped')) : [],
         group: getters.getActiveSubscriptionGroupId,
-        canCreateGroup: platform.value === 'youtube' && getters.getSubscriptionRootProfile.subscriptions.length > 0,
+        canCreateGroup: followsAnything(),
         count: t('Channels.Count', { number: formatNumber(count) }, count),
         query: query.value,
         search: {

@@ -7,6 +7,7 @@ import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -37,18 +38,32 @@ internal object ShellCache {
         val target = file ?: return
         synchronized(this) { target.replaceStartText(Core.json.encodeToString(values.toMap())) }
     }
+
+    /** Applies what the user changed to a value that the core sends again only later. */
+    inline fun <reified Value : Any> update(name: String, crossinline change: (Value) -> Value) {
+        Core.scope.launch(Dispatchers.IO) {
+            val value = get(name)?.let { runCatching { Core.json.decodeFromJsonElement<Value>(it) }.getOrNull() } ?: return@launch
+            put(name, Core.json.encodeToJsonElement(change(value)))
+        }
+    }
 }
 
-/** Like [rememberSlice], but starts with the value of the last run. */
+/** @property isCurrent whether it comes from the core of this visit, and not from the cache, which can be outdated */
+internal class CachedSlice<Value>(val value: Value, val isCurrent: Boolean)
+
+/** Like [rememberSlice], but starts with the value of the last visit or run. */
 @Composable
-internal inline fun <reified Value : Any> rememberCachedSlice(name: String, initial: Value): Value {
+internal inline fun <reified Value : Any> rememberCachedSlice(name: String, initial: Value): CachedSlice<Value> {
     val cached = androidx.compose.runtime.remember(name) {
         ShellCache[name]?.let { runCatching { Core.json.decodeFromJsonElement<Value>(it) }.getOrNull() } ?: initial
     }
-    val value = rememberSlice(name, cached)
-    if (value !== cached) LaunchedEffect(value) {
-        delay(1000)
-        withContext(Dispatchers.IO) { ShellCache.put(name, Core.json.encodeToJsonElement(value)) }
+    val sent = rememberSlice<Value?>(name, null)
+    val value = sent ?: cached
+    if (sent != null) LaunchedEffect(value) {
+        val before = ShellCache[name]
+        if (before != null) delay(1000)
+        // Not over what [ShellCache.update] changed meanwhile.
+        if (ShellCache[name] === before) withContext(Dispatchers.IO) { ShellCache.put(name, Core.json.encodeToJsonElement(value)) }
     }
-    return value
+    return CachedSlice(value, isCurrent = sent != null)
 }

@@ -14,6 +14,8 @@ data class HomePage(
     val tab: String = "overview",
     val sections: List<HomeSection> = emptyList(),
     val empty: HomeEmpty? = null,
+    /** Whether every section is hidden. */
+    val blank: Boolean = false,
     /** What the user can show, hide and arrange. */
     val customize: List<HomeSectionOption> = emptyList(),
 )
@@ -450,6 +452,8 @@ data class FollowButton(
     val busy: Boolean = false,
     val bell: Bell? = null,
     val optionsLabel: String = "",
+    /** The followed channel in subscription groups. */
+    val key: String? = null,
     val notifications: List<FollowNotification> = emptyList(),
 )
 

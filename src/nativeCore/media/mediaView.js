@@ -13,6 +13,8 @@ import { iconName } from '../format/icons.js'
 import { routeText } from '../format/routes.js'
 import { t } from '../format/text.js'
 import { toListVideo } from '../watch/views/listVideo.js'
+import { panelPlaces } from '../watch/views/panelPlaces.js'
+import { toolbarAction } from '../watch/views/toolbarAction.js'
 import { descriptionView } from '../watch/views/video.js'
 import { defaultCaptionIndex } from './mediaSource.js'
 
@@ -97,17 +99,19 @@ function channelSettings(session) {
 function actions(session) {
   const page = /** @type {MediaPage} */ (session.vm.value)
   const { mediaPlaylistSaving: saving } = page
-  const { quickBookmark, liveChat, transcript, openOnDevice } = page.toolbarActions
-  const listed = (/** @type {string} */ id, /** @type {any} */ action) => action.visible && { id, label: action.label, icon: iconName(action.icon), active: action.active === true, opensOverlay: false }
+  const { quickBookmark, liveChat, transcript, openOnDevice, customizeLayout } = page.toolbarActions
+  const listed = (/** @type {string} */ id, /** @type {any} */ action) => action?.visible && { id, ...toolbarAction(action) }
   return [
-    saving.canSave.value && { id: 'addToPlaylist', label: t('User Playlists.Add to Playlist'), icon: iconName(saving.addToPlaylistIcon.value), active: false, opensOverlay: true },
-    quickBookmark.visible && { id: 'quickBookmark', label: quickBookmark.label, icon: iconName(quickBookmark.icon), active: saving.isQuickBookmarked.value, opensOverlay: false },
-    channelSettings(session).length > 0 && { id: 'channelSettings', label: t('Video.Save Channel Setting'), icon: 'floppy-disk', active: false, opensOverlay: true },
+    saving.canSave.value && { id: 'addToPlaylist', label: t('User Playlists.Add to Playlist'), icon: iconName(saving.addToPlaylistIcon.value), active: false },
+    quickBookmark.visible && { id: 'quickBookmark', label: quickBookmark.label, icon: iconName(quickBookmark.icon), active: saving.isQuickBookmarked.value },
+    channelSettings(session).length > 0 && { id: 'channelSettings', label: t('Video.Save Channel Setting'), icon: 'floppy-disk', active: false },
     listed('liveChat', liveChat),
     listed('transcript', transcript),
     listed('openOnDevice', openOnDevice),
-    !page.hideSharingActions && { id: 'share', label: t('Share.Share Video'), icon: 'share-nodes', active: false, opensOverlay: true },
-    page.downloadAvailable && { id: 'download', label: t('Downloads.Download'), icon: 'download', active: false, opensOverlay: true },
+    // Phones have none.
+    listed('customizeLayout', customizeLayout),
+    !page.hideSharingActions && { id: 'share', label: t('Share.Share Video'), icon: 'share-nodes', active: false },
+    page.downloadAvailable && { id: 'download', label: t('Downloads.Download'), icon: 'download', active: false },
   ].filter(Boolean)
 }
 
@@ -224,7 +228,7 @@ export function mediaState(session) {
     quickBookmark: null,
     formats: null,
     panels: {
-      open: shown.chaptersOpen ? 'chapters' : shown.open,
+      open: shown.open,
       comments: false,
       transcript: shown.transcript,
       transcriptOpen: shown.transcriptOpen,
@@ -242,7 +246,8 @@ export function mediaState(session) {
       commentsOpen: false,
       highlightedComment: null,
     },
-    theater: { possible: page.hasSidebar, enabled: page.useTheatreMode, sidebar: page.hasSidebar },
+    places: panelPlaces(page.pageLayout, page.isPanelShown),
+    theater: { possible: page.pageLayout.startColumnShown || page.pageLayout.endColumnShown, enabled: page.useTheatreMode },
     secondaryReady: true,
     commentPreviews: [],
     commentPreviewsPending: false,

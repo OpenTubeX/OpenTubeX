@@ -27,8 +27,9 @@ import { createWatchPage } from './watchPage.js'
  */
 
 /**
- * The window of the app, not of the core's own page. `wide` has room for theater mode.
- * @typedef {{ phone: boolean, portrait: boolean, narrow: boolean, wide: boolean, lightTheme: boolean }} PageLayout
+ * The window of the app, not of the core's own page. `wide` has room for theater mode,
+ * and `columns` says how many columns of panels fit beside the video.
+ * @typedef {{ phone: boolean, portrait: boolean, narrow: boolean, wide: boolean, columns: number, lightTheme: boolean }} PageLayout
  */
 
 export class WatchSession {
@@ -39,7 +40,7 @@ export class WatchSession {
   player = shallowRef(/** @type {import('./player.js').NativePlayer | null} */ (null))
   /** The bindings of the mounted parts of the page, by name. */
   parts = shallowReactive(/** @type {Record<string, Record<string, any> | null>} */ ({}))
-  layout = reactive(/** @type {PageLayout} */ ({ phone: true, portrait: true, narrow: true, wide: false, lightTheme: false }))
+  layout = reactive(/** @type {PageLayout} */ ({ phone: true, portrait: true, narrow: true, wide: false, columns: 0, lightTheme: false }))
   cast = reactive({ casting: false })
   presented = ref(true)
   detached = ref(false)

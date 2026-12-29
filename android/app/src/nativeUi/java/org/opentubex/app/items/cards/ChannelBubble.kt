@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,7 +40,8 @@ internal val BUBBLE_SIZE = 128.dp
  *
  * @param selected whether it is chosen, null for one that leads to the channel
  * @param onMenu for holding it, or the right button of a mouse
- * @param handle shows under a mouse, as the bubble has no room for it
+ * @param detail shows under a mouse, as the bubble has no room for it
+ * @param platformName and [platformIcon] tell where it is from, for lists that mix YouTube with other platforms
  */
 @Composable
 internal fun ChannelBubble(
@@ -49,7 +51,10 @@ internal fun ChannelBubble(
     modifier: Modifier = Modifier.width(BUBBLE_SIZE),
     selected: Boolean? = null,
     onMenu: () -> Unit = {},
-    handle: String? = null,
+    detail: String? = null,
+    fallbackIcon: String = "circle-user",
+    platformName: String? = null,
+    platformIcon: String? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
     val colors = Otx.colors
@@ -72,11 +77,14 @@ internal fun ChannelBubble(
         Alignment.CenterHorizontally,
     ) {
         Box {
-            FtAvatar(picture, 50.dp)
+            FtAvatar(picture, 50.dp, fallbackIcon = fallbackIcon)
             if (isSelected) Box(Modifier.size(50.dp).background(Color.Black.copy(alpha = 0.5f), CircleShape), Alignment.Center) {
                 FtIcon("check", null, Modifier.size(30.dp), Color(0xFFEEEEEE))
             }
-            if (handle != null) HoverTooltip("$name\n$handle", interactions)
+            if (platformIcon != null) Box(Modifier.align(Alignment.TopCenter).offset(20.dp, 34.dp).size(22.dp).background(colors.card, CircleShape), Alignment.Center) {
+                FtIcon(platformIcon, platformName, Modifier.size(14.dp), colors.text)
+            }
+            if (detail != null) HoverTooltip("$name\n$detail", interactions)
         }
         Text(
             name, color = if (isSelected) colors.onSelected else colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,

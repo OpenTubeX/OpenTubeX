@@ -20,6 +20,7 @@ import {
 import { getPlatformName, getPlatformChannelKey, PLATFORM_ICONS } from '../../platforms/routes.js'
 import {
   activeRssFeedFilter,
+  getRssFeedKey,
   refreshRssFeeds,
   rssFeedItems,
   rssFeedsRefreshing,
@@ -28,7 +29,7 @@ import {
   shownRssFeeds,
 } from '../../renderer/helpers/rssFeeds'
 import { getSubscriptionsForFeed } from '../../renderer/helpers/subscription-channels'
-import { UNGROUPED_SUBSCRIPTION_GROUP_ID } from '../../renderer/helpers/subscription-groups'
+import { findGroupShowing, UNGROUPED_SUBSCRIPTION_GROUP_ID } from '../../renderer/helpers/subscription-groups'
 import { filterFollowedFeedItems } from '../../renderer/helpers/subscriptionFilters'
 import { clearSubscriptionChannelErrors } from '../../renderer/helpers/subscriptionRefreshErrors'
 import { isSubscriptionRefreshReserved, takeSubscriptionFeedRefreshRequest } from '../../renderer/helpers/subscriptionFeedRefreshRequest'
@@ -37,7 +38,7 @@ import { SUBSCRIPTION_FEEDS } from '../../renderer/helpers/subscriptionFeeds'
 import { SUBSCRIPTION_TAB_DEFINITIONS, SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from '../../renderer/helpers/subscriptionTabs'
 import { copyToClipboard, ERROR_TOAST_ICON, showError, showToast } from '../actions/toasts.js'
 import { iconName } from '../format/icons.js'
-import { t } from '../format/text.js'
+import { locale, t } from '../format/text.js'
 import { createNewFeed, newFeedSection } from '../pages/newFeed.js'
 import { createPlatformsFeed, createRssFeed, itemChannelKey, platformSectionTitle } from '../pages/followedFeeds.js'
 import { definePage } from '../pages/registry.js'
@@ -149,7 +150,8 @@ function readHeader() {
           value: activeRssFeedFilter.value,
           options: [
             { value: 'all', label: t('Subscriptions.RSS Feeds.All Feeds'), icon: 'rss' },
-            ...shownRssFeeds.value.map((/** @type {any} */ feed) => ({ value: feed.url, label: feed.title || feed.url, icon: 'rss', image: feed.avatar || undefined })),
+            ...shownRssFeeds.value.map((/** @type {any} */ feed) => ({ value: feed.url, label: feed.title || feed.url, icon: 'rss', image: feed.avatar || undefined }))
+              .sort((a, b) => a.label.localeCompare(b.label, locale())),
           ],
         }
       : null,
@@ -245,7 +247,7 @@ function newEntriesOf(feeds) {
 }
 
 /**
- * Marks everything new of a tab as seen.
+ * Marks everything new of a tab as seen, as far as the selected group shows it.
  * @param {{ tab: TabId, section?: string | null, shownOnly?: boolean }} input `section` is the shown tab of the New
  *   or Platforms feed, null for all, and `shownOnly` marks only what the RSS or Platforms filter shows
  */
@@ -274,6 +276,27 @@ async function markAllSeen({ tab, section = null, shownOnly = false }) {
   }
   if (tab === 'new') await newFeeds.get({ page: 'feed/new' }).markSeen(feeds, save)
   else await save()
+}
+
+/** Whether the selected group has channels that a feed shows. @param {string} feed */
+function hasGroupChannels(feed) {
+  if (feed === 'feeds') return shownRssFeeds.value.length > 0
+  if (feed === 'platforms') return shownFollowedChannels.value.length > 0
+  return getSubscriptionsForFeed(store.getters.getActiveFeedSubscriptions, /** @type {FeedCategory} */ (feed)).length > 0
+}
+
+/**
+ * Selects a group, and leaves the tabs that show none of its channels, unless every tab shows none.
+ * @param {{ id: string, tab?: string | null, newFeedTab?: string | null }} input `tab` and `newFeedTab` are the shown tabs
+ */
+async function openGroup({ id, tab = null, newFeedTab = null }) {
+  if (!store.getters.getSubscriptionGroupList.some((/** @type {{ id: string }} */ group) => group.id === id)) return { tab, newFeedTab }
+  await store.dispatch('selectSubscriptionGroup', id)
+  const groupedNewFeedTab = newFeedTabs().find(hasGroupChannels)
+  const showsGroup = (/** @type {string} */ candidate) => candidate === 'new' ? groupedNewFeedTab !== undefined : hasGroupChannels(feedOf(candidate))
+  const shown = tab !== null && showsGroup(tab) ? tab : visibleTabs.value.find(showsGroup) ?? tab
+  const leavesNewFeedTab = shown === 'new' && newFeedTab !== null && !hasGroupChannels(newFeedTab)
+  return { tab: shown, newFeedTab: leavesNewFeedTab ? groupedNewFeedTab ?? newFeedTab : newFeedTab }
 }
 
 /** @param {{ id: string, name: string }} channel @param {boolean} show */
@@ -322,6 +345,16 @@ export const feedsApi = {
   'feeds.setView': ({ feed, view }) => store.dispatch(feed === 'new' ? 'updateNewSubscriptionFeedView' : 'updatePlatformFeedView', view),
   /** Shows only one platform's or RSS feed's items, or `all`. @param {{ feed: 'platforms' | 'feeds', value: string }} input */
   'feeds.setFilter': ({ feed, value }) => feed === 'platforms' ? setPlatformFeedFilter(value) : setRssFeedFilter(value),
+  /** Shows only the items of an RSS feed, which the selected group can hide. @param {{ url: string }} input */
+  'feeds.showRssFeed': async ({ url }) => {
+    const { getters } = store
+    if (!getters.getFollowedRssFeeds.some((/** @type {{ url: string }} */ feed) => feed.url === url)) return
+    if (!shownRssFeeds.value.some(feed => feed.url === url)) {
+      await store.dispatch('selectSubscriptionGroup', findGroupShowing([getRssFeedKey(url)], getters.getSubscriptionGroupList))
+    }
+    setRssFeedFilter(url)
+  },
+  'feeds.openGroup': openGroup,
   /** @param {{ feed: 'platforms' | 'feeds' }} input */
   'feeds.dismissErrors': ({ feed }) => feed === 'platforms' ? platformFeeds.get({ page: 'feed/platforms' }).dismissErrors() : rssFeeds.get({ page: 'feed/rss' }).dismissErrors(),
   /** @param {{ id: string, pinned: boolean }} input */

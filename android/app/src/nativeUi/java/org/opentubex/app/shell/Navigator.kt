@@ -16,7 +16,12 @@ value class Route(val fullPath: String) {
             .associate { android.net.Uri.decode(it.substringBefore('=')) to android.net.Uri.decode(it.substringAfter('=', "").replace("+", " ")) }
 
     /** The same page with another value for a query parameter, or without it. */
-    fun with(name: String, value: String?): Route = of(*segments.toTypedArray(), query = if (value == null) query - name else query + (name to value))
+    fun with(name: String, value: String?): Route {
+        // A search has a parameter for each of its features, all with the same name.
+        val others = fullPath.substringAfter('?', "").substringBefore('#').split('&').filter { it.isNotEmpty() && android.net.Uri.decode(it.substringBefore('=')) != name }
+        val pairs = if (value.isNullOrEmpty()) others else others + "${android.net.Uri.encode(name)}=${android.net.Uri.encode(value)}"
+        return Route(path + if (pairs.isEmpty()) "" else pairs.joinToString("&", "?"))
+    }
 
     companion object {
         /** [path] segments are encoded, empty query values are left out. */

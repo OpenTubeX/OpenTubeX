@@ -2,6 +2,7 @@
 // Settings search and the related settings of a section. Both use the index of
 // the WebView interface; results also name the row they lead to, which that
 // interface finds by its text on the page.
+import { useWatchPageLayoutEditor } from '../../renderer/composables/useWatchPageLayout.js'
 import { usesCapacitorTabletLayout } from '../../renderer/helpers/capacitorLayout.js'
 import { isPlatformEnabled } from '../../renderer/helpers/enabledPlatforms'
 import { RELATED_SETTINGS } from '../../renderer/helpers/relatedSettings.js'
@@ -57,6 +58,7 @@ function createIndex(sections, { phoneLayout, tabletLayout }) {
     capacitorTabletLayout: usesCapacitorTabletLayout(store.getters.getCapacitorLayoutMode, tabletLayout),
     isIos: false,
     supportsLocalApi: true,
+    watchPageLayoutEditor: useWatchPageLayoutEditor().available.value,
     isMac: false,
     isLinuxWayland: false,
   }))

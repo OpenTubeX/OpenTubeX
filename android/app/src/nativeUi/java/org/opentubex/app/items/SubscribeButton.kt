@@ -140,8 +140,8 @@ fun FollowButton(platform: String, id: String, modifier: Modifier = Modifier) {
         isEnabled = !shown.busy,
         bell = shown.bell,
         onBell = { act("follow.setBell", SetFollowBell(platform, id, it)) },
-        optionsLabel = shown.optionsLabel.takeIf { shown.notifications.isNotEmpty() },
-        onOptions = { showFollowOptions(platform, id) },
+        optionsLabel = shown.optionsLabel.takeIf { shown.followed },
+        onOptions = { shown.key?.let { showFollowOptions(platform, id, it) } },
         minWidth = 0.dp,
     )
 }

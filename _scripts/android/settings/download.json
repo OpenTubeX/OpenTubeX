@@ -80,6 +80,9 @@
                             "Downloads.Time Range and Chapters",
                             "Downloads.Start Time",
                             "Downloads.End Time",
+                            "Downloads.Time Range Invalid",
+                            "Downloads.Precise Cuts",
+                            "Downloads.Precise Cuts Help",
                             "Downloads.Split by Chapters",
                             "Downloads.Remove Segments",
                             "Downloads.Subtitles and Metadata",
@@ -182,6 +185,16 @@
               "icon": ["fas", "folder-open"],
               "visibleWhen": "getters.getEnableDownloads",
               "supportingTextKey": "Downloads.Folder Required"
+            },
+            {
+              "id": "ytDlpDownloadOnlyOnUnmeteredNetworks",
+              "control": "switch",
+              "settingId": "ytDlpDownloadOnlyOnUnmeteredNetworks",
+              "labelKey": "Settings.Download Settings.Download Only on Unmetered Networks",
+              "descriptionKey": "Settings.Download Settings.Download Only on Unmetered Networks Description",
+              "tooltipKey": "Tooltips.Download Settings.Download Only on Unmetered Networks",
+              "icon": ["fas", "wifi"],
+              "visibleWhen": "getters.getEnableDownloads"
             },
             {
               "id": "deleteWatchedVideoDownloads",

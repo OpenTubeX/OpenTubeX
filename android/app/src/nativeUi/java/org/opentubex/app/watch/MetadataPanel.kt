@@ -11,11 +11,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
 import org.opentubex.app.core.t
 import org.opentubex.app.design.FtCard
 import org.opentubex.app.design.Otx
@@ -34,6 +38,13 @@ internal enum class PageCards {
 
 internal val LocalPageCards = staticCompositionLocalOf { PageCards.OnPage }
 
+/** A card that shows only a part until it is tapped. The page keeps this, as the card starts anew when it moves to another column. */
+internal class FoldedCard(isOpen: Boolean) : ViewModel() {
+    var isOpen by mutableStateOf(isOpen)
+    /** Its text is longer than what shows while it is folded. */
+    var isCut by mutableStateOf(false)
+}
+
 /** A card of the wide page, or a part of a panel. */
 @Composable
 internal fun PageCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, padding: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) =
@@ -50,7 +61,7 @@ internal fun PageCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = nu
 
 /** Wide windows leave room around each card of the page, also of one that lies flat in a panel. */
 @Composable
-internal fun cardMargin() = if (Otx.window.width - PAGE_GUTTER * 2 >= TWO_COLUMNS_FROM) 8.dp else 0.dp
+internal fun cardMargin() = if (fittingColumns(Otx.window.width) > 0) 8.dp else 0.dp
 
 /** Everything about the video in one panel, for Shorts and videos that fill the window. */
 @Composable

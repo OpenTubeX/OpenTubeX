@@ -6,6 +6,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -103,6 +104,8 @@ class WatchUi(internal var tabId: String) : ViewModel() {
 
     /** Panels open as sheets below the player instead of beside the video. */
     internal var usesSheets = true
+    /** How many columns of panels the page has room for beside the video. */
+    internal var columns by mutableIntStateOf(0)
     internal lateinit var items: ItemActions
     /** Brings the player back into view, once a timestamp was tapped. */
     internal var showPlayer: () -> Unit = {}
@@ -134,8 +137,8 @@ class WatchUi(internal var tabId: String) : ViewModel() {
         showPlayer()
     }
 
-    /** An action of the toolbar that needs no menu of the app. */
-    fun action(id: String) {
+    /** An action of the toolbar that needs no menu of the app, or the [choice] of an entry of its submenu. */
+    fun action(id: String, choice: String? = null) {
         val opens = when (id) {
             "sponsorBlock" -> WatchPanel.SponsorBlock
             "liveChat" -> WatchPanel.Chat
@@ -143,7 +146,10 @@ class WatchUi(internal var tabId: String) : ViewModel() {
             else -> null
         }
         if (opens != null && usesSheets) return open(opens)
-        run("watch.action") { put("id", id) }
+        run("watch.action") {
+            put("id", id)
+            if (choice != null) put("choice", choice)
+        }
     }
 
     fun open(panel: WatchPanel) {

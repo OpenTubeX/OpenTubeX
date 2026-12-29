@@ -106,8 +106,11 @@ data class DownloadPrompt(
     val audio: AudioTracks? = null,
     val subtitles: SubtitleTracks = SubtitleTracks(),
     val canSaveChat: Boolean = false,
-    val selection: VideoSelection? = null,
+    val selection: PartSelection? = null,
+    /** Null unless the download is split by chapters. Its list is null until they are known. */
+    val chapters: PartSelection? = null,
     val folder: DownloadFolder = DownloadFolder(),
+    val ownFolder: OwnFolder = OwnFolder(),
     val canStart: Boolean = false,
     /** Shown instead of the options once the download started. */
     val progress: DownloadProgress? = null,
@@ -124,10 +127,16 @@ data class DownloadOptions(
     val containers: List<Choice> = emptyList(),
     val format: FormatOption = FormatOption(),
     val sponsorBlockCategories: List<Choice> = emptyList(),
-    /** What is wrong with the file name template. */
-    val filenameInvalid: String? = null,
+    val errors: OptionErrors = OptionErrors(),
     val filenameHelp: String = "",
 )
+
+/** What is wrong with options, by their field. */
+@Immutable
+@Serializable
+data class OptionErrors(val filename: String? = null, val startTime: String? = null, val endTime: String? = null) {
+    val isEmpty get() = this == OptionErrors()
+}
 
 /** The select for codecs, or subtitle formats, whose option is named `format`. */
 @Immutable
@@ -147,6 +156,7 @@ data class DownloadValues(
     val filenameTemplate: String = "",
     val startTime: String = "",
     val endTime: String = "",
+    val preciseCuts: Boolean = false,
     val splitChapters: Boolean = false,
     val removeSponsorblock: Boolean = false,
     val sponsorBlockCategories: List<String> = emptyList(),
@@ -184,10 +194,10 @@ data class SubtitleTracks(
 @Serializable
 data class SubtitleTrack(val value: String, val label: String, val translation: Boolean = false)
 
-/** The videos of a playlist that download. */
+/** The parts that download: the videos of a playlist, or the chapters of a video. */
 @Immutable
 @Serializable
-data class VideoSelection(
+data class PartSelection(
     val list: ListInfo? = null,
     val count: Int = 0,
     val total: Int = 0,
@@ -199,6 +209,11 @@ data class VideoSelection(
 @Immutable
 @Serializable
 data class DownloadFolder(val name: String = "", val required: Boolean = false, val label: String = "")
+
+/** The folder that belongs to the options, empty when they use the one for all downloads, which is the placeholder. */
+@Immutable
+@Serializable
+data class OwnFolder(val name: String = "", val placeholder: String = "")
 
 /** A started download, with the fields of [DownloadRow]. */
 @Immutable

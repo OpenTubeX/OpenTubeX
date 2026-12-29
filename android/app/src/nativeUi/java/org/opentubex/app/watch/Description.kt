@@ -23,11 +23,6 @@ import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import org.opentubex.app.core.t
 import org.opentubex.app.design.FtIcon
 import org.opentubex.app.design.FtIconButton
@@ -96,19 +92,19 @@ private fun descriptionTools(ui: WatchUi, description: Description?): List<Panel
 internal fun DescriptionCard(ui: WatchUi, video: Video, modifier: Modifier = Modifier) {
     val description = video.description ?: return
     if (LocalPageCards.current != PageCards.OnPage) return PageCard(modifier) { DescriptionBody(ui, video, isShort = false) }
-    var isExpanded by rememberSaveable(video.videoId) { mutableStateOf(description.expanded) }
-    var isCut by remember(video.videoId) { mutableStateOf(false) }
-    val expands = !isExpanded && (isCut || video.hasDetails)
-    val hasFooter = expands || isExpanded && (isCut || video.hasDetails)
-    PageCard(modifier, onClick = if (expands) ({ isExpanded = true }) else null, padding = 0.dp) {
+    val card = viewModel(key = "description:${video.videoId}") { FoldedCard(description.expanded) }
+    val isExpanded = card.isOpen
+    val hasFooter = card.isCut || video.hasDetails
+    val expands = !isExpanded && hasFooter
+    PageCard(modifier, onClick = if (expands) ({ card.isOpen = true }) else null, padding = 0.dp) {
         Column(Modifier.fillMaxWidth().animateContentSize(Otx.motion.defaultEffects())) {
             Column(Modifier.padding(start = 16.dp, top = CARD_TOP, end = 16.dp, bottom = if (expands) 0.dp else 16.dp)) {
-                DescriptionBody(ui, video, isShort = !isExpanded, isCut = expands, inset = CARD_TOP) { isCut = it }
+                DescriptionBody(ui, video, isShort = !isExpanded, isCut = expands, inset = CARD_TOP) { card.isCut = it }
             }
             if (hasFooter) {
                 Spacer(Modifier.fillMaxWidth().height(lineWidth()).background(Otx.colors.divider))
                 Row(
-                    Modifier.fillMaxWidth().clickable { isExpanded = !isExpanded }.heightIn(min = 40.dp),
+                    Modifier.fillMaxWidth().clickable { card.isOpen = !isExpanded }.heightIn(min = 40.dp),
                     Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
                 ) {
                     Text(t(if (isExpanded) "Description.Collapse Description" else "Description.Expand Description"), color = Otx.colors.textSecondary, style = Otx.type.label)

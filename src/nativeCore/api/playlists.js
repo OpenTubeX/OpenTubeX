@@ -7,6 +7,7 @@ import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import { moveItemByVisibleOffset } from '../../orderedItems'
 import { needsPlaylistRepair } from '../../playlistRepair'
 import { removeWatchedVideos } from '../../renderer/composables/usePlaylistItemEditing'
+import { getGroupChannels } from '../../renderer/helpers/groupChannels'
 import { GROUP_ICONS } from '../../renderer/helpers/groups.js'
 import { filterPlaylistsBySearch, filterPlaylistsBySearchAsync, readPlaylistSearchFields } from '../../renderer/helpers/localSearch'
 import { isValidPlaylistBookmark, playlistBookmarkToListData } from '../../renderer/helpers/playlist-bookmarks'
@@ -551,10 +552,14 @@ export const groupsApi = {
     const names = groupStore(kind)
     const group = id ? store.getters[names.list].find((/** @type {any} */ entry) => entry.id === id) : null
     const members = new Set(group ? group[names.members] : memberIds)
-    // Groups can hold any channel of the profiles that share subscriptions.
     const items = kind === 'playlist'
       ? allPlaylists.value.map(playlist => ({ id: playlistGroupKey(playlist), name: playlistDetails(playlist).title, thumbnail: pickerThumbnail(playlist) }))
-      : store.getters.getSubscriptionRootProfile.subscriptions.map((/** @type {any} */ channel) => ({ id: channel.id, name: channel.name ?? channel.id, thumbnail: channelThumbnail(channel.thumbnail), handle: channel.handle }))
+      : getGroupChannels(t).map(({ thumbnail, fallbackIcon, platformIcon, ...channel }) => ({
+          ...channel,
+          thumbnail: channel.platformName ? thumbnail : channelThumbnail(thumbnail),
+          placeholderIcon: iconName(fallbackIcon),
+          platformIcon: iconName(platformIcon),
+        }))
     // Members lead the list, in an order that stays while the editor is open.
     const sorted = items.toSorted((/** @type {any} */ a, /** @type {any} */ b) => Number(members.has(b.id)) - Number(members.has(a.id)) || collator.value.compare(a.name, b.name))
     return {
@@ -569,11 +574,12 @@ export const groupsApi = {
     }
   },
   /**
-   * Saves an edited group, or creates one, which is then selected.
-   * @param {{ kind: GroupKind, id?: string, name: string, icon?: string | null, showInAll?: boolean, addedIds?: string[], removedIds?: string[] }} input
+   * Saves an edited group, or creates one.
+   * @param {{ kind: GroupKind, id?: string, name: string, icon?: string | null, showInAll?: boolean, addedIds?: string[], removedIds?: string[], select?: boolean }} input
+   *   `select` shows a created group in the list of the playlists or channels
    * @returns {Promise<string | null>} the group's ID, null when it was not saved
    */
-  'groups.save': async ({ kind, id, name, icon, showInAll, addedIds = [], removedIds = [] }) => {
+  'groups.save': async ({ kind, id, name, icon, showInAll, addedIds = [], removedIds = [], select = false }) => {
     const names = groupStore(kind)
     const groupIcon = icon?.startsWith('emoji:') ? { type: 'emoji', value: icon.slice('emoji:'.length) } : icon ?? undefined
     const fields = {
@@ -590,7 +596,7 @@ export const groupsApi = {
     } else {
       const created = await store.dispatch(names.create, { ...fields, [names.members]: [...addedIds] })
       if (created) {
-        await store.dispatch(names.select, created)
+        if (select) await store.dispatch(names.select, created)
         return created
       }
     }

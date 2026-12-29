@@ -22,6 +22,7 @@ import {
 import store from '../../renderer/store/index'
 import allLocales from '../../../static/locales/activeLocales.json'
 import { saveSetting } from '../api/settingsSave.js'
+import { setScreenColumns } from '../composables/useWatchPageColumns.js'
 import { iconName } from './app.js'
 import { availableNavigationItems } from './navigation.js'
 
@@ -304,6 +305,8 @@ export const quickSettingApi = {
   ]),
   /** Region names load with the first settings that show them. */
   'shell.loadRegions': () => store.dispatch('getRegionData', i18n.global.locale.value),
+  /** @param {{ watchPageColumns: number }} input how many columns of panels fit beside a video on the whole screen in landscape */
+  'shell.screen': ({ watchPageColumns }) => setScreenColumns(watchPageColumns),
   /** @param {{ isDark: boolean, isSystemDark: boolean }} input the theme on screen, which picks screenshots and theme choices */
   'shell.appearance': ({ isDark, isSystemDark }) => {
     systemDark.value = isSystemDark

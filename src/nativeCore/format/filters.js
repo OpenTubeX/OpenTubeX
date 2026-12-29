@@ -1,11 +1,10 @@
 // @ts-check
 // What the settings remove from lists or cover, for every kind of entry.
 import store from '../../renderer/store/index'
-import { isOnAiSlopList } from '../../renderer/helpers/aiSlopList'
 import { feedItemRevealKey, revealedBlockedItems } from '../../renderer/helpers/blockedItems.js'
 import { isExternalMediaHidden } from '../../renderer/helpers/externalMediaHistory'
 import { getHiddenPlatformChannelName } from '../../renderer/helpers/hiddenPlatformChannels.js'
-import { isVideoHiddenByPreferences } from '../../renderer/helpers/subscriptionFilters'
+import { isChannelHiddenByPreferences, isPlaylistHiddenByPreferences, isVideoHiddenByPreferences } from '../../renderer/helpers/subscriptionFilters'
 import { containsForbiddenText } from '../../forbiddenText'
 import { getPlatformChannelKey } from '../../platforms/routes.js'
 
@@ -34,6 +33,7 @@ export function unwrapEntry(data, context) {
  */
 function matches(type, entry, { channels, videos, texts, others, context }) {
   const { getters } = store
+  const aiSlopChannels = others && context.channelsHidden !== false ? getters.getAiSlopBlockedChannels : NONE
   switch (type) {
     case 'video':
     case 'shortVideo':
@@ -42,17 +42,14 @@ function matches(type, entry, { channels, videos, texts, others, context }) {
         hideUpcomingPremieres: others && context.hideUpcomingPremieres !== false && getters.getHideUpcomingPremieres,
         hiddenChannelNames: channels,
         hiddenVideoIds: videos,
-        aiSlopChannels: others && context.channelsHidden !== false ? getters.getAiSlopBlockedChannels : NONE,
+        aiSlopChannels,
         forbiddenTitles: texts,
         membersOnlyChannelIds: others && context.membersOnly !== false ? getters.getMembersOnlyChannelIdSet : null,
       })
     case 'channel':
-      return [entry.id, entry.name, entry.author, entry.authorId].some(name => name != null && channels.has(name)) ||
-        (others && context.channelsHidden !== false && isOnAiSlopList(getters.getAiSlopBlockedChannels, { authorId: entry.id ?? entry.authorId })) ||
-        containsForbiddenText([entry.name], texts)
+      return isChannelHiddenByPreferences(entry, { hiddenChannelNames: channels, aiSlopChannels, forbiddenTitles: texts })
     case 'playlist':
-      return containsForbiddenText([entry.title, entry.channelName], texts) ||
-        [entry.channelId, entry.channelName, entry.author, entry.authorId].some(name => name != null && channels.has(name))
+      return isPlaylistHiddenByPreferences(entry, { hiddenChannelNames: channels, forbiddenTitles: texts })
     case 'community':
       return !others && containsForbiddenText([entry.author], texts)
     case 'media':

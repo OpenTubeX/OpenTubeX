@@ -145,7 +145,7 @@ internal object SearchState {
     /** Searches again with the filters that changed, when the tab shows results. */
     fun rerun(tab: Tab) {
         val route = tab.route
-        if (route.path.startsWith("/search/")) Core.launch("shell.rerunSearch", RerunSearchInput(tab.id, route.path, route.query))
+        if (route.path.startsWith("/search/")) Core.launch("shell.rerunSearch", RerunSearchInput(tab.id, route.fullPath))
     }
 
     fun submit(tabId: String, query: String, entryId: String? = null, preview: SearchPreview? = null) {

@@ -26,7 +26,7 @@ import { getPlatformChannelKey, getPlatformItemKey } from '../../platforms/route
 import { t } from '../format/text.js'
 import { createList, listInfo } from '../lists.js'
 import { itemChannelKey, PLATFORM_FEED_CONTEXT, rssContext } from './followedFeeds.js'
-import { channelErrors, emptyFeedState, isFeedRefreshing, refreshesRssFeeds } from './subscriptionFeed.js'
+import { channelErrors, emptyFeedState, emptyGroupState, isFeedRefreshing, refreshesRssFeeds } from './subscriptionFeed.js'
 
 const CATEGORIES = /** @type {readonly import('./subscriptionFeed.js').FeedCategory[]} */ (SUBSCRIPTION_FEED_CATEGORIES)
 
@@ -76,7 +76,7 @@ export function createNewFeed(_input, page) {
   const shown = computed(() => /** @type {Record<string, any[]>} */ (snapshot.value ?? content.value))
 
   const isOldestFirst = () => store.getters.getNewSubscriptionFeedSortBy === 'oldest'
-  const { feedAvatars, items: rssItems, cacheLoading } = useFollowedRssFeedItems(() => supportsYtDlp && store.getters.getEnableRssFeeds)
+  const { feeds, shownFeeds, feedAvatars, items: rssItems, cacheLoading } = useFollowedRssFeedItems(() => supportsYtDlp && store.getters.getEnableRssFeeds)
   const newRssItems = computed(() => {
     if (!isNewSubscriptionFeedContentType(store.getters, 'feeds')) return []
     store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
@@ -139,8 +139,31 @@ export function createNewFeed(_input, page) {
     context: () => ({ ...rssContext(feedAvatars.value), newFeed: true }),
   })
 
+  /**
+   * What the selected group has of the RSS feeds and channels on other platforms that a section lists.
+   * @param {string} [id] all sections without one
+   */
+  function othersInGroup(id) {
+    const listed = [
+      { type: 'feeds', followed: feeds.value, shown: shownFeeds.value },
+      { type: 'platforms', followed: channels.value, shown: shownFollowedChannels.value },
+    ].filter(({ type }) => id === undefined ? isNewSubscriptionFeedContentType(store.getters, type) : id === type)
+    const showsOthers = listed.some(({ shown: inGroup }) => inGroup.length > 0)
+    return { showsOthers, hidesOthers: !showsOthers && listed.some(({ followed }) => followed.length > 0) }
+  }
+
+  /** @param {string} [id] all sections without one */
+  function emptyState(id) {
+    const others = othersInGroup(id)
+    const followsOthers = feeds.value.length > 0 || channels.value.length > 0
+    const listsOnlyOthers = id === undefined ? getNewSubscriptionFeedSources(store.getters).length === 0 && (others.showsOthers || others.hidesOthers) : id === 'feeds' || id === 'platforms'
+    if (!listsOnlyOthers) return emptyFeedState({ isNew: true, followsOthers, ...others })
+    return others.hidesOthers ? emptyGroupState() : { icon: 'check', text: t('Subscriptions.No New Content') }
+  }
+
   /** @param {string} id */
   function isSectionLoading(id) {
+    if (othersInGroup(id).hidesOthers) return false
     if (id === 'platforms') return platformFeedLoading.value
     if (id === 'feeds') return rssFeedsRefreshing.value || cacheLoading.value
     return !store.getters.getSubscriptionCacheReady || isFeedRefreshing(/** @type {any} */ (id))
@@ -149,7 +172,7 @@ export function createNewFeed(_input, page) {
   /** Whether any channel or feed can refresh, for a single section or all of them. @param {string} [id] */
   function hasSources(id) {
     if (id === 'platforms') return shownFollowedChannels.value.length > 0
-    if (id === 'feeds') return refreshesRssFeeds()
+    if (id === 'feeds') return shownFeeds.value.length > 0
     return store.getters.getActiveFeedSubscriptions.length > 0 || refreshesRssFeeds() || channels.value.length > 0
   }
 
@@ -162,8 +185,8 @@ export function createNewFeed(_input, page) {
         progress: store.getters.getSubscriptionFeedRefreshInProgress ? store.getters.getSubscriptionFeedRefreshProgress ?? null : null,
         cacheError: failed ? t('Subscriptions.Cache Load Error') : null,
         errors: channelErrors(getNewSubscriptionFeedSources(store.getters).map(source => /** @type {any} */ (source.category))),
-        sections: Object.entries(lists).map(([id, list]) => ({ id, ...newFeedSection(id), loading: isSectionLoading(id), hasSources: hasSources(id), hasNew: list.entries.value.length > 0, list: listInfo(list) })),
-        empty: emptyFeedState({ isNew: true }),
+        sections: Object.entries(lists).map(([id, list]) => ({ id, ...newFeedSection(id), loading: isSectionLoading(id), hasSources: hasSources(id), empty: emptyState(id), hasNew: list.entries.value.length > 0, list: listInfo(list) })),
+        empty: emptyState(),
       }
     },
     refresh,

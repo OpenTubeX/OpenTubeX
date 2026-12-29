@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +65,7 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import org.opentubex.app.core.formatNumber
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BesideField
 import org.opentubex.app.design.ButtonVariant
 import org.opentubex.app.design.FtButton
 import org.opentubex.app.design.FtButtonGroup
@@ -102,7 +104,7 @@ import org.opentubex.app.model.DownloadPrompt
 import org.opentubex.app.model.Effect
 import org.opentubex.app.model.PageInput
 import org.opentubex.app.model.PagesInput
-import org.opentubex.app.model.VideoSelection
+import org.opentubex.app.model.PartSelection
 import org.opentubex.app.settings.FormDialog
 import org.opentubex.app.shell.overlays.PromptPlace
 import org.opentubex.app.shell.overlays.promptInset
@@ -121,9 +123,9 @@ private data class TemplateNameInput(val page: String, val name: String)
 @Serializable
 private data class Languages(val page: String, val languages: List<String>)
 
-/** [positions] is `all`, `none`, or the positions of videos to toggle. */
+/** [positions] is `all`, `none`, or the positions of the parts to toggle. */
 @Serializable
-private data class ToggleVideos(val page: String, val positions: JsonElement)
+private data class ToggleParts(val page: String, val positions: JsonElement)
 
 private val prompts = AtomicInteger()
 
@@ -154,21 +156,24 @@ private fun ColumnScope.Options(page: String, state: DownloadPrompt, close: () -
     Templates(page, state)
     val list = rememberLazyListState()
     var picksVideos by rememberSaveable { mutableStateOf(false) }
-    var showsAdvanced by rememberSaveable { mutableStateOf(false) }
     val videos = rememberItemList(state.selection?.list)
-    val isInvalid = state.options.filenameInvalid != null
+    val chapters = rememberItemList(state.chapters?.list)
+    val isInvalid = !state.options.errors.isEmpty
+    val isPhone = Otx.window.isPhone
+    var showsAdvanced by rememberSaveable(isPhone) { mutableStateOf(!isPhone || isInvalid) }
+    // Opens to show an error, and stays open once it is fixed.
+    LaunchedEffect(isInvalid) { if (isInvalid) showsAdvanced = true }
     LazyColumn(Modifier.weight(1f, fill = false).ftScrollbar(list), list, PaddingValues(start = promptInset + 12.dp, top = 2.dp, end = promptInset + 12.dp, bottom = 11.dp)) {
         val selection = state.selection
         if (selection != null && selection.total > 1) item("videos") {
             Expandable(t("Downloads.Videos Selected", "selected" to formatNumber(selection.count), "total" to formatNumber(selection.total)), picksVideos, {
                 picksVideos = !picksVideos
                 if (picksVideos) act("downloads.prompt.loadVideos", PageInput(page))
-            }) { Videos(page, selection, videos) }
+            }) { Parts(selection, videos) { act("downloads.prompt.toggleVideos", ToggleParts(page, it)) } }
         }
         item("format") { Format(page, state, ::set) }
         item("advanced") {
-            // An invalid name has to be seen to be changed.
-            Expandable(t("Settings.Categories.Advanced"), showsAdvanced || isInvalid, { showsAdvanced = !showsAdvanced }) { Advanced(page, state, ::set) }
+            Expandable(t("Settings.Categories.Advanced"), showsAdvanced, { showsAdvanced = !showsAdvanced }) { Advanced(page, state, chapters, ::set) }
         }
     }
     Folder(page, state.folder, top = 19.dp)
@@ -178,8 +183,9 @@ private fun ColumnScope.Options(page: String, state: DownloadPrompt, close: () -
         FtButton({
             isStarting = true
             scope.launch {
-                ask<PageInput, JsonElement>("downloads.prompt.start", PageInput(page))
+                val isDone = ask<PageInput, Boolean>("downloads.prompt.start", PageInput(page)) == true
                 isStarting = false
+                if (isDone) close()
             }
         }, tone = Tone.Primary, enabled = state.canStart && !isStarting) {
             FtButtonIcon("download")
@@ -196,7 +202,7 @@ private fun Templates(page: String, state: DownloadPrompt) = Row(Modifier.paddin
     var isNaming by rememberSaveable { mutableStateOf(false) }
     if (state.template == "unsaved") FtIconButton("floppy-disk", t("Downloads.Save Template"), { isNaming = true }, variant = IconButtonVariant.Accent, size = 48.dp)
     else if (state.canDeleteTemplate) FtIconButton("trash", t("Downloads.Delete Template"), { act("downloads.prompt.deleteTemplate", PageInput(page)) }, variant = IconButtonVariant.Destructive, size = 48.dp)
-    if (isNaming) NameDialog(state.options.filenameInvalid == null, state.templateName, { isNaming = false }) { ask<TemplateNameInput, Boolean>("downloads.prompt.saveTemplate", TemplateNameInput(page, it)) == true }
+    if (isNaming) NameDialog(state.options.errors.isEmpty, state.templateName, { isNaming = false }) { ask<TemplateNameInput, Boolean>("downloads.prompt.saveTemplate", TemplateNameInput(page, it)) == true }
 }
 
 @Composable
@@ -245,19 +251,21 @@ private fun Expandable(label: String, isOpen: Boolean, onToggle: () -> Unit, con
     if (isOpen) content()
 }
 
-/** The videos of a playlist. Their list stays short, so that the other options remain within reach. */
+/** The parts of a download, to leave some out. Their list stays short, so that the other options remain within reach. */
 @Composable
-private fun Videos(page: String, selection: VideoSelection, videos: ItemList?) = Column {
-    val state = if (selection.allSelected) ToggleableState.On else if (selection.count == 0) ToggleableState.Off else ToggleableState.Indeterminate
-    FtCheckbox(t("Select all"), state, { act("downloads.prompt.toggleVideos", ToggleVideos(page, JsonPrimitive(if (state == ToggleableState.On) "none" else "all"))) }, Modifier.padding(horizontal = 8.dp))
+private fun Parts(selection: PartSelection, parts: ItemList?, onToggle: (JsonElement) -> Unit) = Column {
+    if (selection.list != null) {
+        val state = if (selection.allSelected) ToggleableState.On else if (selection.count == 0) ToggleableState.Off else ToggleableState.Indeterminate
+        FtCheckbox(t("Select all"), state, { onToggle(JsonPrimitive(if (state == ToggleableState.On) "none" else "all")) }, Modifier.padding(horizontal = 8.dp))
+    }
     val height = (Otx.window.height * 0.4f).coerceAtMost(360.dp)
     val rows = rememberLazyListState()
-    if (videos != null) FollowRows(videos, rows)
-    if (videos != null) LazyColumn(Modifier.heightIn(max = height).background(Otx.colors.cardInset, Otx.shapes.medium), rows, PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
-        items(videos.count, { videos.key(it) }) { index ->
-            val video = videos[index]
-            if (video == null) SkeletonLine(Modifier.padding(vertical = 16.dp), 0.7f)
-            else FtCheckbox("${video.position}. ${video.title}", video.selected, { act("downloads.prompt.toggleVideos", ToggleVideos(page, buildJsonArray { add(video.position ?: 0) })) })
+    if (parts != null) FollowRows(parts, rows)
+    if (parts != null) LazyColumn(Modifier.heightIn(max = height).background(Otx.colors.cardInset, Otx.shapes.medium), rows, PaddingValues(horizontal = 12.dp, vertical = 4.dp)) {
+        items(parts.count, { parts.key(it) }) { index ->
+            val part = parts[index]
+            if (part == null) SkeletonLine(Modifier.padding(vertical = 16.dp), 0.7f)
+            else FtCheckbox("${part.position}. ${part.title}", part.selected, { onToggle(buildJsonArray { add(part.position ?: 0) }) })
         }
     }
     selection.notice?.let { Text(it, Modifier.padding(top = 8.dp), Otx.colors.textSecondary, style = Otx.type.supporting) }
@@ -308,34 +316,45 @@ internal fun OptionSection(name: String? = null, content: @Composable ColumnScop
 }
 
 @Composable
-private fun Advanced(page: String, state: DownloadPrompt, set: (String, JsonElement) -> Unit) = Column {
+private fun Advanced(page: String, state: DownloadPrompt, chapters: ItemList?, set: (String, JsonElement) -> Unit) = Column {
     val options = state.options
     val values = options.values
     val hasMedia = !options.subtitlesOnly
     @Composable
-    fun OptionSwitch(option: String, label: String, isOn: Boolean, modifier: Modifier = Modifier, isEnabled: Boolean = hasMedia) = FtSwitch(t(label), isOn, { set(option, JsonPrimitive(it)) }, modifier, enabled = isEnabled)
+    fun OptionSwitch(option: String, label: String, isOn: Boolean, modifier: Modifier = Modifier, isEnabled: Boolean = hasMedia, help: String? = null) =
+        FtSwitch(t(label), isOn, { set(option, JsonPrimitive(it)) }, modifier, enabled = isEnabled, after = help?.let { { FtHelp(t(it)) } })
     @Composable
-    fun OptionField(option: String, value: String, label: String, icon: String, placeholder: String, modifier: Modifier = Modifier, isEnabled: Boolean = true, error: String? = null) {
+    fun OptionField(option: String, value: String, label: String, icon: String, placeholder: String, modifier: Modifier = Modifier, isEnabled: Boolean = true, error: String? = null, accept: (String) -> String = { it }) {
         val text = rememberTypedText(value) { set(option, JsonPrimitive(it)) }
         FtTextField(
-            text.value, text::type, label, modifier.fillMaxWidth().outlineBounds(), icon = icon, placeholder = placeholder, supportingText = error, isError = error != null, enabled = isEnabled,
+            text.value, { text.type(accept(it)) }, label, modifier.fillMaxWidth().outlineBounds(), icon = icon, placeholder = placeholder, supportingText = error, isError = error != null, enabled = isEnabled,
             keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
         )
     }
 
     OptionSection {
         Row(Modifier.padding(top = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-            OptionField("filenameTemplate", values.filenameTemplate, t("Downloads.File Name Template"), "file-lines", "{title}.{ext}", Modifier.weight(1f), error = options.filenameInvalid)
+            OptionField("filenameTemplate", values.filenameTemplate, t("Downloads.File Name Template"), "file-lines", "{title}.{ext}", Modifier.weight(1f), error = options.errors.filename)
             FtHelp(options.filenameHelp, Modifier.padding(horizontal = 8.dp))
         }
+        OwnFolderField(state.ownFolder.name, state.ownFolder.placeholder, { act("downloads.prompt.chooseOwnFolder", PageInput(page)) }, { set("folder", JsonPrimitive("")) })
     }
     OptionSection(t("Downloads.Time Range and Chapters")) {
-        Row(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 500.dp).padding(top = 7.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            OptionField("startTime", values.startTime, t("Downloads.Start Time"), "clock", "HH:MM:SS", Modifier.weight(1f), hasMedia)
-            Text("–", Modifier.clearAndSetSemantics {}, style = Otx.type.plain)
-            OptionField("endTime", values.endTime, t("Downloads.End Time"), "clock", "HH:MM:SS", Modifier.weight(1f), hasMedia)
+        Row(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 500.dp).padding(top = 7.dp), Arrangement.spacedBy(12.dp)) {
+            OptionField("startTime", values.startTime, t("Downloads.Start Time"), "clock", "HH:MM:SS", Modifier.weight(1f), hasMedia, options.errors.startTime, ::typedTime)
+            BesideField(Modifier.outlineBounds()) { Text("–", Modifier.clearAndSetSemantics {}, style = Otx.type.plain) }
+            OptionField("endTime", values.endTime, t("Downloads.End Time"), "clock", "HH:MM:SS", Modifier.weight(1f), hasMedia, options.errors.endTime, ::typedTime)
         }
-        OptionSwitch("splitChapters", "Downloads.Split by Chapters", hasMedia && values.splitChapters, Modifier.align(Alignment.CenterHorizontally).padding(top = 16.dp))
+        SwitchGrid(
+            Modifier.padding(top = 16.dp),
+            listOf(
+                { OptionSwitch("preciseCuts", "Downloads.Precise Cuts", hasMedia && values.preciseCuts, it, help = "Downloads.Precise Cuts Help") },
+                { OptionSwitch("splitChapters", "Downloads.Split by Chapters", hasMedia && values.splitChapters, it) },
+            ),
+        )
+        state.chapters?.let { selection ->
+            Box(Modifier.padding(top = 16.dp)) { Parts(selection, chapters) { act("downloads.prompt.toggleChapters", ToggleParts(page, it)) } }
+        }
     }
     OptionSection(t("Settings.SponsorBlock Settings.SponsorBlock Settings")) {
         val removes = hasMedia && values.removeSponsorblock
@@ -360,13 +379,7 @@ private fun Advanced(page: String, state: DownloadPrompt, set: (String, JsonElem
             { OptionSwitch("embedSubtitles", "Downloads.Embed Subtitles", hasMedia && values.embedSubtitles, it, hasMedia && hasSubtitles) },
             if (state.canSaveChat) { modifier -> OptionSwitch("saveChat", "Downloads.Save Chat Replay", hasMedia && values.saveChat, modifier) } else null,
         )
-        val columns = if (Otx.window.isPhone || Otx.window.isNarrow) 1 else 2
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            for (row in switches.chunked(columns)) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                for (switch in row) switch(Modifier.weight(1f))
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
+        SwitchGrid(Modifier, switches)
         val label = t("Downloads.Subtitle Languages")
         val tracks = state.subtitles.tracks
         if (tracks != null) {
@@ -382,6 +395,16 @@ private fun Advanced(page: String, state: DownloadPrompt, set: (String, JsonElem
         }
     }
     OptionSection { OptionField("customArgs", values.customArgs, t("Downloads.Additional yt-dlp Arguments"), "terminal", t("Form Inputs.Download Arguments Hint"), Modifier.padding(top = 7.dp)) }
+}
+
+/** Switches in two columns, or in one on phones. */
+@Composable
+private fun SwitchGrid(modifier: Modifier, switches: List<@Composable (Modifier) -> Unit>) = Column(modifier, Arrangement.spacedBy(16.dp)) {
+    val columns = if (Otx.window.isPhone || Otx.window.isNarrow) 1 else 2
+    for (row in switches.chunked(columns)) Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        for (switch in row) switch(Modifier.weight(1f))
+        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+    }
 }
 
 @Composable

@@ -50,6 +50,7 @@ const REPLACED = {
   [file('src/renderer/tabs/TabMediaCoordinator.js')]: file('src/nativeCore/tabs/TabMediaCoordinator.js'),
   [file('src/renderer/tabs/TabNavigationService.js')]: file('src/nativeCore/tabs/TabNavigationService.js'),
   [file('src/renderer/composables/usePhoneLayout.js')]: file('src/nativeCore/composables/usePhoneLayout.js'),
+  [file('src/renderer/composables/useWatchPageColumns.js')]: file('src/nativeCore/composables/useWatchPageColumns.js'),
   [file('src/renderer/composables/useScrollClamp.js')]: file('src/nativeCore/composables/useScrollClamp.js'),
 }
 

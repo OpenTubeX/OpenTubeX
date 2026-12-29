@@ -65,8 +65,17 @@ internal fun CardPart(
 private fun UpNextPart(isFirst: Boolean, isLast: Boolean, inset: Dp, content: @Composable () -> Unit) =
     CardPart(isFirst, isLast, inset, margin = PaddingValues(bottom = 16.dp), padding = PaddingValues(16.dp, 3.dp, 16.dp, 16.dp), content = content)
 
-/** Up Next as rows of the page: videos like this one, or downloads while there is no connection. */
-internal fun LazyListScope.upNext(ui: WatchUi, upNext: UpNext?, list: ItemList?, inset: Dp) {
+/** Below the video, the videos share the width of the page. */
+private val GRID_COLUMN = 400.dp
+
+internal fun upNextColumns(width: Dp): Int = ((width - 32.dp) / GRID_COLUMN).toInt().coerceAtLeast(1)
+
+/**
+ * Up Next as rows of the page: videos like this one, or downloads while there is no connection.
+ *
+ * @param columns how many videos each row has
+ */
+internal fun LazyListScope.upNext(ui: WatchUi, upNext: UpNext?, list: ItemList?, inset: Dp, columns: Int = 1) {
     if (upNext == null || (upNext.pending && upNext.shown)) {
         if (upNext?.shown != false) items(SKELETONS, key = { "upNext:skeleton:$it" }, contentType = { "skeleton" }) { row ->
             UpNextPart(row == 0, row == SKELETONS - 1, inset) { VideoRowSkeleton(THUMBNAIL, Modifier.padding(6.dp)) }
@@ -82,8 +91,13 @@ internal fun LazyListScope.upNext(ui: WatchUi, upNext: UpNext?, list: ItemList?,
         }
         return
     }
-    items(count, key = { "upNext:${list!!.key(it)}" }, contentType = { "video" }) { index ->
-        UpNextPart(isFirst = false, isLast = index == count - 1, inset) { Recommendation(ui, list!!, index, Modifier.padding(top = 8.dp)) }
+    val rows = (count + columns - 1) / columns
+    items(rows, key = { "upNext:${list!!.key(it * columns)}" }, contentType = { "video" }) { row ->
+        UpNextPart(isFirst = false, isLast = row == rows - 1, inset) {
+            Row(Modifier.padding(top = 8.dp)) {
+                for (index in row * columns until (row + 1) * columns) Box(Modifier.weight(1f)) { if (index < count) Recommendation(ui, list!!, index) }
+            }
+        }
     }
 }
 

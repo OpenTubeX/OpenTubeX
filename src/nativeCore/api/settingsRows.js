@@ -11,6 +11,7 @@ import { NAVIGATION_ITEM_DEFINITIONS } from '../../navigationItems.js'
 import { VIEW_TYPE_VALUES } from '../../pageListTypes.js'
 import { peerTubeSearchServer } from '../../platforms/peertube.js'
 import { findPlatformMetadata, PLATFORM_ICONS, PLATFORM_METADATA } from '../../platforms/routes.js'
+import { useWatchPageLayoutEditor } from '../../renderer/composables/useWatchPageLayout.js'
 import { displayAndroidPath } from '../../renderer/helpers/androidStorage.js'
 import { parseAutomaticDownloadRules } from '../../renderer/helpers/automaticDownloadRules.js'
 import { parseChannelPreferences } from '../../renderer/helpers/channel-preferences.js'
@@ -55,6 +56,8 @@ import { iconName, locale, t } from './settingsText.js'
 /** @type {any} */
 const getters = store.getters
 
+const watchPageLayoutEditor = useWatchPageLayoutEditor()
+
 /** @param {string} key */
 const setting = key => store.state.settings[key]
 
@@ -73,6 +76,7 @@ function ruleFlags({ tabletLayout = false, systemReducedMotion = false }) {
     supportsNotificationHistory,
     systemReducedMotion,
     tabletLayout,
+    watchPageLayoutEditor: watchPageLayoutEditor.available.value,
   }
 }
 

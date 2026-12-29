@@ -112,3 +112,30 @@ test('the prompt downloads the videos that it lists after the playlist changed',
   await core.call('downloads.prompt.start', input)
   assert.deepEqual([request.videoIds, request.playlistIndexes], [['playlistv04'], [2]])
 })
+
+test('only the chosen chapters download, and another try leaves out those that started', async () => {
+  await store.dispatch('updateEnableDownloads', true)
+  await store.dispatch('updateYtDlpDownloadFolderPath', 'content://com.android.externalstorage.documents/tree/primary%3AMovies')
+  const chapters = [[0, 60], [60, 120], [120, 180]].map(([startSeconds, endSeconds], index) => ({ startSeconds, endSeconds, title: `Part ${index + 1}` }))
+  const input = {
+    page: 'chapters', videoId: '', externalUrl: 'https://media.example/chapters', title: 'Video', mediaInfo: { duration: 180, formats: [], externalMetadata: { chapters } },
+  }
+  const prompt = downloadSlices['downloads.prompt'].open(input)
+  const set = (option, value) => core.call('downloads.prompt.set', { ...input, option, value })
+  await set('splitChapters', true)
+  await set('startTime', '90')
+  await set('endTime', '80')
+  assert.equal(prompt.read().canStart, false)
+  await set('endTime', '')
+  assert.deepEqual([prompt.read().chapters.count, prompt.read().chapters.total], [2, 2])
+  const requests = []
+  download = payload => {
+    requests.push([payload.title, payload.startTime, payload.endTime, payload.chapter.number])
+    return requests.length === 2 ? { error: 'download-folder-unavailable' } : { id: requests.length + 10 }
+  }
+  assert.equal(await core.call('downloads.prompt.start', input), false)
+  assert.deepEqual(requests, [['Video - Part 2', '0:01:30', '0:02:00', 2], ['Video - Part 3', '0:02:00', '0:03:00', 3]])
+  assert.equal(prompt.read().chapters.count, 1)
+  await core.call('downloads.prompt.toggleChapters', { ...input, positions: 'none' })
+  assert.equal(prompt.read().canStart, false)
+})

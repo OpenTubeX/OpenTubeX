@@ -130,9 +130,6 @@ private data class StatsChange(val page: String, val device: String? = null, val
 private data class WantedAvatars(val page: String, val ids: List<String>)
 
 @Serializable
-private data class SelectChannelGroup(val kind: String, val id: String)
-
-@Serializable
 private data class AdjustInput(val speed: Double)
 
 @Serializable
@@ -375,10 +372,7 @@ private fun BreakdownRow(row: StatsRow, modifier: Modifier) {
     val actions = rememberItemActions()
     val interactions = remember { MutableInteractionSource() }
     val open: (() -> Unit)? = when {
-        row.groupId != null -> ({
-            act("groups.select", SelectChannelGroup("subscription", row.groupId))
-            navigator.open(Route("/subscriptions"))
-        })
+        row.groupId != null -> ({ navigator.open(Route("/subscriptions").with("group", row.groupId)) })
         row.route != null -> ({ navigator.open(Route(row.route), PagePreview(row.name, avatar = row.avatar)) })
         else -> null
     }

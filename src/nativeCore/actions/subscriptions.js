@@ -4,7 +4,8 @@
 import { reactive } from 'vue'
 import { useSubscriptionChannelSettings } from '../../renderer/composables/useSubscriptionChannelSettings'
 import store from '../../renderer/store/index'
-import { findPlatformMetadata } from '../../platforms/routes.js'
+import { findPlatformMetadata, getPlatformChannelKey } from '../../platforms/routes.js'
+import { offerGroupsForFollowed } from '../../renderer/helpers/addToGroupToast'
 import { isProfileSubscribed, subscribeToChannel, unsubscribeFromChannel, unsubscribeFromChannels } from '../../renderer/helpers/channel-subscriptions'
 import { confirmUnsubscription } from '../../renderer/helpers/contextMenuPrompts'
 import { supportsNotificationHistory } from '../../renderer/helpers/notificationHistory'
@@ -85,7 +86,11 @@ export function subscribeButton({ id }) {
   }
 }
 
-/** @param {string[]} ids @returns {{ id: string, name: string, icon?: string, state: State }[]} */
+/**
+ * Which of the groups hold the channels.
+ * @param {string[]} ids their keys in the groups, see `SubscriptionGroup`
+ * @returns {{ id: string, name: string, icon?: string, state: State }[]}
+ */
 function groupStates(ids) {
   return getters.getSubscriptionGroupList.map((/** @type {any} */ group) => {
     const members = new Set(group.channelIds)
@@ -212,6 +217,8 @@ export const subscriptionSlices = {
   'subscription.button': subscribeButton,
   /** @param {{ ids: string[] }} input */
   'subscription.options': subscriptionOptions,
+  /** @param {{ ids: string[] }} input the keys of channels on any platform */
+  'subscription.groups': ({ ids }) => groupStates(ids),
   /** @param {{ platform: string, id: string }} input */
   'follow.button': followButton,
 }
@@ -265,6 +272,8 @@ function followButton({ platform, id }) {
     busy: busyFollows.has(`${platform}:${id}`),
     bell: canNotify ? { on: notifications.length > 0, label: t('Channel.Notify about new uploads') } : null,
     optionsLabel: t('Subscriptions.Platforms.Follow Settings'),
+    /** Its key in the groups. */
+    key: channel ? getPlatformChannelKey(channel) : null,
     notifications: canNotify
       ? PLATFORM_NOTIFICATION_TYPES.filter(type => type !== 'clips' || metadata?.feedClips === true)
           .map(type => ({ id: type, label: labels[type], icon: icons[type], on: notifications.includes(type) }))
@@ -284,8 +293,10 @@ async function toggleFollow({ platform, id }) {
     if (channel) {
       // Only the channel that the question named, unless it was unfollowed elsewhere meanwhile.
       if (findFollowedChannel(channel.platform, channel.id)) await unfollowPlatformChannel(channel)
-    } else if (await followPlatformChannel(platform, id) === null) {
-      showError(t('Subscriptions.Platforms.Channel Not Found'))
+    } else {
+      const result = await followPlatformChannel(platform, id)
+      if (result === null) showError(t('Subscriptions.Platforms.Channel Not Found'))
+      else if (result.followed) offerGroupsForFollowed(getPlatformChannelKey(result.channel), result.channel.name, t)
     }
   } catch (error) {
     console.error('Failed to follow the channel', error)

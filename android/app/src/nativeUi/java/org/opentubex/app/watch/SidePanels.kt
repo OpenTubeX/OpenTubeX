@@ -48,10 +48,12 @@ import org.opentubex.app.items.sheets.SavePlaylists
 private const val MAX_HEIGHT = 1600f
 
 /** How high a panel is until the user changes that, and the least it can be. */
-private class PanelSize(val initial: Dp, val least: Dp)
+private class PanelSize(val least: Dp, val initial: (window: Dp) -> Dp) {
+    constructor(initial: Dp, least: Dp) : this(least, { initial })
+}
 
 /** The others keep their height, as what is in them comes and goes. */
-private val FITS_CONTENT = setOf(WatchPanel.Chapters, WatchPanel.SponsorBlock, WatchPanel.Transcript, WatchPanel.Queue)
+private val FITS_CONTENT = setOf(WatchPanel.Chapters, WatchPanel.SponsorBlock, WatchPanel.Transcript, WatchPanel.Queue, WatchPanel.Comments)
 
 private val SIZES = mapOf(
     WatchPanel.Chapters to PanelSize(480.dp, 150.dp),
@@ -60,6 +62,7 @@ private val SIZES = mapOf(
     WatchPanel.Chat to PanelSize(500.dp, 240.dp),
     WatchPanel.Queue to PanelSize(420.dp, 180.dp),
     WatchPanel.Playlist to PanelSize(540.dp, 240.dp),
+    WatchPanel.Comments to PanelSize(240.dp) { window -> (window * 0.75f).coerceIn(360.dp, 900.dp) },
 )
 
 /** The heights that the user changed, by the IDs of the panels. */
@@ -78,11 +81,11 @@ private object PanelHeights {
         }
     }
 
-    operator fun get(panel: WatchPanel) = changed[panel.id] ?: SIZES.getValue(panel).initial.value
+    fun of(panel: WatchPanel, window: Dp) = changed[panel.id] ?: SIZES.getValue(panel).initial(window).value
 
     /** While the finger moves. */
-    fun resize(panel: WatchPanel, by: Float) {
-        changed[panel.id] = (get(panel) + by).coerceIn(SIZES.getValue(panel).least.value, MAX_HEIGHT)
+    fun resize(panel: WatchPanel, window: Dp, by: Float) {
+        changed[panel.id] = (of(panel, window) + by).coerceIn(SIZES.getValue(panel).least.value, MAX_HEIGHT)
     }
 
     fun reset(panel: WatchPanel) {
@@ -95,17 +98,29 @@ private object PanelHeights {
     @Serializable private class HeightInput(val panel: String, val height: Float?)
 }
 
-/** The panels that stand beside the video of wide pages, or below its card. Each opens and closes in place. */
+/** The panels with a height of their own, by the names that layouts have for them. */
+internal val SIDE_PANELS = mapOf(
+    "chapters" to WatchPanel.Chapters, "sponsorBlock" to WatchPanel.SponsorBlock, "transcript" to WatchPanel.Transcript, "liveChat" to WatchPanel.Chat,
+    "queue" to WatchPanel.Queue, "playlist" to WatchPanel.Playlist, "comments" to WatchPanel.Comments,
+)
+
+private fun Panels.shows(panel: WatchPanel) = when (panel) {
+    WatchPanel.Chapters -> chapters && chaptersOpen
+    WatchPanel.SponsorBlock -> sponsorBlock && sponsorBlockOpen
+    WatchPanel.Transcript -> transcript && transcriptOpen
+    WatchPanel.Chat -> chat && chatOpen
+    WatchPanel.Queue -> queue > 0
+    WatchPanel.Playlist -> playlist
+    WatchPanel.Comments -> comments
+    else -> false
+}
+
+/** Panels of [ids] that stand beside the video of wide pages, or below its card. Each opens and closes in place. */
 @Composable
-internal fun SidePanels(ui: WatchUi, panels: Panels, modifier: Modifier) = Column {
+internal fun SidePanels(ui: WatchUi, ids: List<String>, panels: Panels, modifier: Modifier) = Column {
     // A list keeps its place by its first visible entry, so this one must never be empty.
     Spacer(Modifier.height(1.dp))
-    SidePanel(ui, WatchPanel.Chapters, panels.chapters && panels.chaptersOpen, modifier)
-    SidePanel(ui, WatchPanel.SponsorBlock, panels.sponsorBlock && panels.sponsorBlockOpen, modifier)
-    SidePanel(ui, WatchPanel.Transcript, panels.transcript && panels.transcriptOpen, modifier)
-    SidePanel(ui, WatchPanel.Chat, panels.chat && panels.chatOpen, modifier)
-    SidePanel(ui, WatchPanel.Queue, panels.queue > 0, modifier)
-    SidePanel(ui, WatchPanel.Playlist, panels.playlist, modifier)
+    for (id in ids) SIDE_PANELS[id]?.let { panel -> key(id) { SidePanel(ui, panel, panels.shows(panel), modifier) } }
 }
 
 @Composable
@@ -114,7 +129,10 @@ private fun ColumnScope.SidePanel(ui: WatchUi, panel: WatchPanel, isShown: Boole
     enter = expandVertically(tween(250)) + fadeIn(tween(250)),
     exit = shrinkVertically(tween(250)) + fadeOut(tween(250)),
 ) {
-    val card = @Composable { ResizableCard(panel, modifier) { shape -> WatchPanelContent(ui, panel, PanelPlace.Card, { ui.toggle(panel) }, shape) } }
+    val card = @Composable { ResizableCard(panel, modifier) { shape ->
+        // The page always has them, so nothing closes them here.
+        if (panel == WatchPanel.Comments) CommentsPanel(ui, PanelPlace.Card, onClose = null, shape) else WatchPanelContent(ui, panel, PanelPlace.Card, { ui.toggle(panel) }, shape)
+    } }
     if (panel == WatchPanel.SponsorBlock) card() else GlowingCard(onlyExpanded = panel == WatchPanel.Chat, card)
 }
 
@@ -122,12 +140,13 @@ private fun ColumnScope.SidePanel(ui: WatchUi, panel: WatchPanel, isShown: Boole
 @Composable
 internal fun ResizableCard(panel: WatchPanel, modifier: Modifier = Modifier, content: @Composable (Modifier) -> Unit) {
     LaunchedEffect(Unit) { PanelHeights.load() }
-    val height = PanelHeights[panel]
+    val window = Otx.window.height
+    val height = PanelHeights.of(panel, window)
     FtCard(modifier.fillMaxWidth(), padding = PaddingValues(0.dp)) {
         Box(Modifier.fillMaxWidth()) {
             content(Modifier.fillMaxWidth().then(if (panel in FITS_CONTENT) Modifier.heightIn(max = height.dp) else Modifier.height(height.dp)))
             ResizeHandle(
-                onDrag = { PanelHeights.resize(panel, it) },
+                onDrag = { PanelHeights.resize(panel, window, it) },
                 onEnd = { PanelHeights.save(panel) },
                 onReset = { PanelHeights.reset(panel) },
             )

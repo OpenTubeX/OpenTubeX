@@ -95,6 +95,14 @@ export function createMediaPage(host, onPage) {
       const chatWanted = ref(false)
       watch(bindings.mobilePanel, panel => { if (panel === 'chat') chatWanted.value = true })
 
+      // Like on the watch page, what a sheet showed stands beside the media once there is room for it.
+      watch(() => host.layout.phone, phone => { if (!phone) page.mobilePanel = null })
+
+      // The app knows how much room there is. The page measures the window of the core, which never shows, and does so again when settings change.
+      watch([() => host.layout.columns, bindings.theatreLayoutAvailable], ([columns]) => {
+        bindings.theatreLayoutAvailable.value = columns > 0
+      }, { immediate: true, flush: 'sync' })
+
       // Unlike YouTube's, the page has no videos to recommend, which code for both of them asks about
       bindings.hideRecommendedVideos = true
       bindings.nativePlayer = {

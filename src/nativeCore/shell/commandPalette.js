@@ -2,6 +2,7 @@
 // The command palette's commands and search, see useCommandPalette.js. The app
 // shows the rows and runs them by their ID.
 import { shallowRef, toRaw } from 'vue'
+import { useWatchPageLayoutEditor } from '../../renderer/composables/useWatchPageLayout.js'
 import { findIndexedVideos } from '../../renderer/helpers/channelIndex'
 import { filterCommandPaletteCommands, highlightCommandText } from '../../renderer/helpers/commandPalette'
 import { createLibraryVideoIndex, createSubscriptionVideoIndex, hasDownloadSearchChanged, isLocalVideoMutation, searchLocalVideosAsync } from '../../renderer/helpers/commandPaletteVideos'
@@ -101,6 +102,7 @@ async function open() {
     isCapacitor: true,
     phoneLayout,
     capacitorTabletLayout: tabletLayout,
+    watchPageLayoutEditor: useWatchPageLayoutEditor().available.value,
     hardwareKeyboardAttached,
     navigate,
     openSettingsSection: (/** @type {string} */ section) => askApp('settings.open', { section }),

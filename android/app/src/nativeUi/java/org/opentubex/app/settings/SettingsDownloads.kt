@@ -47,6 +47,9 @@ import org.opentubex.app.core.t
 import org.opentubex.app.design.*
 import org.opentubex.app.items.RetryButton
 import org.opentubex.app.library.OptionSection
+import org.opentubex.app.library.OwnFolderField
+import org.opentubex.app.library.typedTime
+import org.opentubex.app.model.OptionErrors
 
 private const val PAGE = 24
 
@@ -64,7 +67,7 @@ private class TemplateChoice(val value: String, val label: String)
 private class SourceInput(val source: String)
 
 @Serializable
-private class NameTemplate(val template: String)
+private class TemplateOptions(val options: JsonObject)
 
 @Serializable
 private class SaveTemplateInput(val name: String, val previousName: String, val options: JsonObject)
@@ -88,11 +91,26 @@ internal fun DownloadTemplatesPage() {
     /** The saved template that is changed, or nothing for a new one. */
     var editedName by rememberSaveable { mutableStateOf("") }
     var options by remember { mutableStateOf<JsonObject?>(null) }
-    suspend fun load(from: String) {
-        options = Core.call<SourceInput, JsonObject>("settings.downloadTemplate", SourceInput(from))
+    /** The options before the user changed them. */
+    var loaded by remember { mutableStateOf<JsonObject?>(null) }
+    /** Changes when the page starts to edit another template. New ones all have the same [source]. */
+    var draft by remember { mutableIntStateOf(0) }
+    suspend fun optionsOf(from: String) = Core.call<SourceInput, JsonObject>("settings.downloadTemplate", SourceInput(from))
+    fun show(from: String, template: JsonObject) {
+        draft++
+        options = template
+        loaded = template
         source = from
         editedName = if (from.startsWith("custom:")) from.removePrefix("custom:") else ""
         name = editedName
+    }
+    suspend fun load(from: String) = show(from, optionsOf(from))
+    var isSaving by remember { mutableStateOf(false) }
+    /** Saves or deletes, unless that already runs: a second tap would still use the name from before the first. */
+    fun save(change: suspend () -> Unit) {
+        if (isSaving) return
+        isSaving = true
+        actions.run { try { change() } finally { isSaving = false } }
     }
     var error by remember { mutableStateOf<String?>(null) }
     var attempt by remember { mutableIntStateOf(0) }
@@ -106,16 +124,16 @@ internal fun DownloadTemplatesPage() {
     }
     error?.let { message -> return FtStatusMessage(message, isError = true) { RetryButton { attempt++ } } }
     val current = options ?: return
-    val fileName = current["filenameTemplate"]?.text.orEmpty()
-    // The last answer stays until the next one, so that the error does not flicker while the user types.
-    val isSafe by produceState(true, fileName) {
+    // The last answer stays until the next one, so that the errors do not flicker while the user types.
+    val errors by produceState(OptionErrors(), current) {
         value = try {
-            Core.call<NameTemplate, Boolean>("settings.isSafeFileNameTemplate", NameTemplate(fileName))
+            untilAnswered { Core.call<TemplateOptions, OptionErrors>("settings.downloadTemplateErrors", TemplateOptions(current)) }
         } catch (failure: CoreException) {
-            true
+            OptionErrors()
         }
     }
-    fun set(key: String, value: JsonElement) { options = JsonObject(current + (key to value)) }
+    // Reads the options anew, as the rows of the list can keep an earlier reference to this function.
+    fun set(key: String, value: JsonElement) { options = JsonObject(options.orEmpty() + (key to value)) }
     val keys = "Settings.Download Settings"
     Column(Modifier.fillMaxSize().imePadding()) {
         val list = rememberLazyListState()
@@ -131,23 +149,48 @@ internal fun DownloadTemplatesPage() {
             ),
             Modifier.padding(start = TEMPLATE_INSET, top = 26.dp, end = TEMPLATE_INSET, bottom = 7.dp), gap = 13.dp,
         )
-        LazyColumn(Modifier.weight(1f).ftScrollbar(list), list, PaddingValues(horizontal = TEMPLATE_INSET)) { templateOptions(current, isSafe, ::set) }
+        LazyColumn(Modifier.weight(1f).ftScrollbar(list), list, PaddingValues(horizontal = TEMPLATE_INSET)) { templateOptions(current, errors, ::set) }
         FtButtonGroup(Modifier.fillMaxWidth().padding(start = TEMPLATE_INSET, top = 10.dp, end = TEMPLATE_INSET, bottom = 30.dp).navigationBarsPadding(), spreads = true) {
             FtButton(t("$keys.New Template"), { actions.run { load("") } }, icon = "plus", variant = ButtonVariant.Outlined)
             if (editedName.isNotEmpty()) {
-                FtButton(t("$keys.Create Template Copy"), { name = t("$keys.Template Copy Name", "name" to editedName); editedName = ""; source = "" }, icon = "copy", variant = ButtonVariant.Outlined)
+                FtButton(t("$keys.Create Template Copy"), { draft++; name = t("$keys.Template Copy Name", "name" to editedName); editedName = ""; source = "" }, icon = "copy", variant = ButtonVariant.Outlined)
             }
             FtButton(t("Downloads.Save Template"), {
-                actions.run {
+                save {
                     val saved = name.trim()
-                    if (Core.call<SaveTemplateInput, Boolean>("settings.saveDownloadTemplate", SaveTemplateInput(saved, editedName, current))) load("custom:$saved")
+                    name = saved
+                    val previous = editedName
+                    val savedDraft = draft
+                    if (!Core.call<SaveTemplateInput, Boolean>("settings.saveDownloadTemplate", SaveTemplateInput(saved, previous, current))) return@save
+                    if (draft != savedDraft) {
+                        if (previous.isEmpty() || editedName != previous) return@save
+                        // Opened again before it was saved, so the page shows what it was.
+                        if (name == previous) {
+                            if (options == loaded) options = current
+                            name = saved
+                        }
+                    }
+                    // What was changed meanwhile stays, and is not saved yet.
+                    source = "custom:$saved"
+                    editedName = saved
                 }
-            }, icon = "floppy-disk", enabled = name.isNotBlank() && isSafe)
+            }, icon = "floppy-disk", enabled = name.isNotBlank() && errors.isEmpty)
             if (editedName.isNotEmpty()) {
                 FtButton(t("Downloads.Delete Template"), {
-                    actions.run {
-                        tell("settings.deleteDownloadTemplate", TemplateName(editedName))
-                        load("")
+                    save {
+                        val deleted = editedName
+                        val from = source
+                        val nameBefore = name
+                        // Asked before, so that nothing can change between the check below and the empty form.
+                        val empty = optionsOf("")
+                        tell("settings.deleteDownloadTemplate", TemplateName(deleted))
+                        if (source != from) return@save
+                        if (options == current && name == nameBefore) show("", empty)
+                        else {
+                            // What was changed meanwhile stays as a new template.
+                            source = ""
+                            editedName = ""
+                        }
                     }
                 }, icon = "trash", tone = Tone.Destructive)
             }
@@ -155,7 +198,7 @@ internal fun DownloadTemplatesPage() {
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.templateOptions(options: JsonObject, isSafe: Boolean, set: (String, JsonElement) -> Unit) {
+private fun androidx.compose.foundation.lazy.LazyListScope.templateOptions(options: JsonObject, errors: OptionErrors, set: (String, JsonElement) -> Unit) {
     fun text(key: String) = options[key]?.text.orEmpty()
     fun isOn(key: String) = options[key]?.isOn == true
     val mode = text("mode")
@@ -200,26 +243,35 @@ private fun androidx.compose.foundation.lazy.LazyListScope.templateOptions(optio
             Row {
                 FtTextField(
                     text("filenameTemplate"), { set("filenameTemplate", JsonPrimitive(it)) }, t("Downloads.File Name Template"), Modifier.weight(1f).padding(top = 7.dp), icon = "file-lines", placeholder = "{title}.{ext}",
-                    supportingText = if (isSafe) null else t("Downloads.File Name Template Invalid"), isError = !isSafe, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+                    supportingText = errors.filename, isError = errors.filename != null, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
                 )
                 BesideField(Modifier.padding(start = 8.dp, top = 7.dp, end = 8.dp)) {
                     FtHelp(t("Downloads.File Name Template Help", *listOf("title", "author", "upload_date", "id", "playlist", "playlist_index", "ext").map { it to "{$it}" }.toTypedArray()))
                 }
             }
+            val scope = LocalSettingsScope.current
+            val defaultFolder = rememberValue("ytDlpDownloadFolderPath").value.text
+            OwnFolderField(displayPath(text("folder")), displayPath(defaultFolder), { scope.actions.run { scope.files.folder()?.let { set("folder", JsonPrimitive(it)) } } }, { set("folder", JsonPrimitive("")) })
         }
     }
     item("range") {
         OptionSection(t("Downloads.Time Range and Chapters")) {
             Row(Modifier.align(Alignment.CenterHorizontally).widthIn(max = 500.dp).padding(top = 7.dp).outlineBounds(), Arrangement.spacedBy(12.dp)) {
-                for ((key, label) in listOf("startTime" to "Downloads.Start Time", "endTime" to "Downloads.End Time")) {
+                for ((key, label, error) in listOf(Triple("startTime", "Downloads.Start Time", errors.startTime), Triple("endTime", "Downloads.End Time", errors.endTime))) {
                     if (key == "endTime") BesideField { Text("\u2013", Modifier.clearAndSetSemantics { }, style = Otx.type.plain) }
                     FtTextField(
-                        text(key), { value -> set(key, JsonPrimitive(value.filter { it.isDigit() || it == ':' })) }, t(label), Modifier.weight(1f), icon = "clock", placeholder = "HH:MM:SS",
-                        enabled = !onlySubtitles, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                        text(key), { set(key, JsonPrimitive(typedTime(it))) }, t(label), Modifier.weight(1f), icon = "clock", placeholder = "HH:MM:SS",
+                        supportingText = error, isError = error != null, enabled = !onlySubtitles, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                     )
                 }
             }
-            FtSwitch(t("Downloads.Split by Chapters"), !onlySubtitles && isOn("splitChapters"), { set("splitChapters", JsonPrimitive(it)) }, Modifier.align(Alignment.CenterHorizontally).padding(top = 16.dp), enabled = !onlySubtitles)
+            FieldGrid(
+                listOf(
+                    { modifier -> FtSwitch(t("Downloads.Precise Cuts"), !onlySubtitles && isOn("preciseCuts"), { set("preciseCuts", JsonPrimitive(it)) }, modifier, enabled = !onlySubtitles, after = { FtHelp(t("Downloads.Precise Cuts Help")) }) },
+                    { modifier -> FtSwitch(t("Downloads.Split by Chapters"), !onlySubtitles && isOn("splitChapters"), { set("splitChapters", JsonPrimitive(it)) }, modifier, enabled = !onlySubtitles) },
+                ),
+                Modifier.padding(top = 16.dp), gap = 16.dp,
+            )
         }
     }
     item("segments") {

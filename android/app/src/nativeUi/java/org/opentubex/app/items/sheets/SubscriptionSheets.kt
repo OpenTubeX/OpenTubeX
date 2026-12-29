@@ -151,12 +151,12 @@ internal fun showSubscriptionSettings(ids: List<String>, description: String) {
     }
 }
 
-/** Puts channels into groups, or takes them out. */
+/** Puts channels and feeds into groups, or takes them out. [ids] are their keys in those, which are the same as the IDs of channels on YouTube. */
 internal fun showGroupsPrompt(ids: List<String>, description: String, onClosed: () -> Unit = {}) = showSheet(t("Subscription Groups.Add to Group"), onClosed, PromptPlace(480.dp, shrinksTitle = false)) { close ->
-    val options = rememberSlice("subscription.options", ChannelIds(ids), SubscriptionOptions())
+    val groups = rememberSlice("subscription.groups", ChannelIds(ids), emptyList<GroupState>())
     Column(Modifier.weight(1f, fill = false).scrollsWithBar().padding(horizontal = promptInset)) {
         PromptNote(description)
-        FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(6.dp)) { GroupChips(options.groups.orEmpty(), ids, close) }
+        FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(6.dp)) { GroupChips(groups, ids, close) }
     }
     CloseButton(close)
 }
@@ -372,14 +372,16 @@ private fun LimitPart(label: String, modifier: Modifier, isOn: Boolean = false, 
     ) { content() }
 }
 
-/** What a followed channel of another site notifies about. */
-internal fun showFollowOptions(platform: String, id: String) {
-    showSheet(t("Subscriptions.Platforms.Follow Settings")) {
+/** What a followed channel of another site notifies about, and its groups. */
+internal fun showFollowOptions(platform: String, id: String, key: String) {
+    showSheet(t("Subscriptions.Platforms.Follow Settings")) { close ->
         val button = rememberSlice("follow.button", PlatformChannelId(platform, id), FollowButton())
-        Column(Modifier.padding(horizontal = 12.dp)) {
-            Section("bell", t("Channel.Notify about new uploads")) {
+        val groups = rememberSlice("subscription.groups", ChannelIds(listOf(key)), emptyList<GroupState>())
+        Column(Modifier.weight(1f, fill = false).scrollsWithBar().padding(horizontal = 12.dp)) {
+            if (button.notifications.isNotEmpty()) Section("bell", t("Channel.Notify about new uploads")) {
                 for (type in button.notifications) ChipButton(type.label, if (type.on) "on" else "off", { act("follow.toggleNotification", ToggleNotification(platform, id, type.id)) }, icon = type.icon)
             }
+            Section("layer-group", t("Subscription Groups.Groups")) { GroupChips(groups, listOf(key), close) }
         }
     }
 }

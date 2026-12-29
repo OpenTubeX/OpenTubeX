@@ -46,20 +46,21 @@ internal fun ItemGridScope.sectionGap(id: String, end: Dp = CARD_END, space: Dp 
  * A page with a card for its header and one for what it lists, where windows have room beside them, and with a single
  * one elsewhere. The content separates them with a [sectionGap].
  *
+ * @param isBlank leaves out the cards, for a page that shows nothing
  * @param content gets the space above the first card, which scrolls away with it
  */
 @Composable
-internal fun HeaderCards(scroll: ItemScroll, content: @Composable (top: Dp) -> Unit) =
-    if (showsSectionCards()) SectionCards(scroll) { content(pageTopGap()) } else PageCard { content(0.dp) }
+internal fun HeaderCards(scroll: ItemScroll, isBlank: Boolean = false, content: @Composable (top: Dp) -> Unit) =
+    if (showsSectionCards()) SectionCards(scroll, isBlank) { content(pageTopGap()) } else PageCard(isBlank = isBlank) { content(0.dp) }
 
 /** A list whose sections are cards, see [sectionGap]. One list, so that only what is on screen exists. */
 @Composable
-private fun SectionCards(scroll: ItemScroll, content: @Composable () -> Unit) = Box(Modifier.pageGaps().clipToBounds()) {
+private fun SectionCards(scroll: ItemScroll, isBlank: Boolean, content: @Composable () -> Unit) = Box(Modifier.pageGaps().clipToBounds()) {
     val grid = scroll.grid
     val density = LocalDensity.current
     val count by remember(grid, density) { derivedStateOf { cardsOf(grid, density, 0f).size } }
     val shape = RoundedCornerShape(12.dp * Otx.shapes.roundness)
-    repeat(count) { index ->
+    if (!isBlank) repeat(count) { index ->
         Box(
             Modifier.layout { measurable, constraints ->
                 val card = cardsOf(grid, density, 24.dp.toPx()).getOrNull(index)

@@ -94,7 +94,7 @@ internal fun headingStyle(): TextStyle = Otx.type.plain.copy(fontSize = 18.72.sp
  * @param backdrop what the menus of a dock lie on
  */
 @Composable
-internal fun CommentsHeader(comments: CommentsUi, place: PanelPlace, backdrop: Backdrop?, onClose: () -> Unit) {
+internal fun CommentsHeader(comments: CommentsUi, place: PanelPlace, backdrop: Backdrop?, onClose: (() -> Unit)?) {
     val state = comments.state
     var menu by remember { mutableStateOf<HeaderMenu?>(null) }
     val usesSheets = Otx.window.isPhone

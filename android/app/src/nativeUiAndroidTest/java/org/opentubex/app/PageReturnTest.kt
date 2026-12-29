@@ -22,4 +22,27 @@ class PageReturnTest {
         app.screen.waitFor("Sample video 26")
         assertEquals("The place of the entry", before, app.screen.waitFor("Sample video 25").bounds)
     }
+
+    @Test fun theSubscriptionsKeepTheirTab() {
+        fun awaitTab(tab: String) = waitUntil("$tab shows", isOnMain = false) { app.screen.elements().any { it.isNamed(label(tab)) && it.control?.isSelected == true } }
+        fun visitAgain() {
+            app.open("/userplaylists")
+            app.screen.waitUntilGone(label("Global.Shorts"))
+            app.open("/subscriptions")
+        }
+        app.launch()
+        app.open("/subscriptions")
+        awaitTab("Global.Videos")
+        // The page then gets the same header again that it drew from its cache.
+        visitAgain()
+        awaitTab("Global.Videos")
+        app.screen.click(label("Global.New"))
+        awaitTab("Global.New")
+
+        visitAgain()
+        awaitTab("Global.New")
+        app.restart()
+        app.open("/subscriptions")
+        awaitTab("Global.New")
+    }
 }

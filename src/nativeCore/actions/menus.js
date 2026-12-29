@@ -33,6 +33,7 @@ import {
   isNewInFeed,
   isUpcoming,
   isUserPlaylist,
+  mediaRoute,
   playlistDetails,
   playlistOf,
   playlistRoute,
@@ -378,11 +379,7 @@ function mediaMenu(item, data, context, place) {
   const platform = findPlatformMetadata(item.platform)
   const image = getters.getThumbnailPreference === 'hidden' ? null : item.thumbnail || null
   const avatar = mediaAvatar(item, context)
-  const { playlist } = context
-  const route = {
-    path: '/external-media',
-    query: { url: item.url, ...(playlist?.type === 'user' ? { playlistId: playlist.id, playlistType: 'user', playlistItemId: data.playlistItemId } : {}) },
-  }
+  const route = mediaRoute(item.url, data.playlistItemId, context)
   const setSeen = context.setSeen ?? setRssFeedItemsSeen
   const markSeen = () => { if (item.isNew === true) setSeen([item], true) }
   // Opening an item in an incognito tab leaves it new.

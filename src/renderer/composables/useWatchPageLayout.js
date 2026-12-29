@@ -1,5 +1,5 @@
 // @ts-check
-import { computed, markRaw, nextTick, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, markRaw, nextTick, reactive, ref, shallowRef, watch } from 'vue'
 
 import { normalizeCapacitorLayoutMode } from '../helpers/capacitorLayout'
 import { restoreOverlayScrollTop } from '../helpers/overlayScrollbars'
@@ -12,20 +12,7 @@ import {
 } from '../helpers/watchPageLayout'
 import store from '../store/index'
 import { useTabContext } from '../tabs/TabContext'
-import { PHONE_LAYOUT_MAX_SIZE } from './usePhoneLayout'
-
-// The width of the page from which panels fit beside the player, as in _watch-layout.scss
-const COLUMN_MIN_WIDTH = 1051
-// The width from which they fit on both sides of it
-const BOTH_COLUMNS_MIN_WIDTH = 1280
-// The page's margins in the window on tablets (App.css)
-const TABLET_PAGE_MARGINS = 20
-
-/** @param {number} width */
-function countFittingColumns(width) {
-  if (width >= BOTH_COLUMNS_MIN_WIDTH) return 2
-  return width >= COLUMN_MIN_WIDTH ? 1 : 0
-}
+import { useFittingColumns, useScreenColumns } from './useWatchPageColumns'
 
 /** Whether the settings let the watch page use a customized layout. The mobile apps' phone mode keeps the default one. */
 function settingsAllowLayout() {
@@ -34,28 +21,12 @@ function settingsAllowLayout() {
 }
 
 /**
- * How many columns fit beside the player while the app fills the screen in
- * landscape, which the UI Scale also decides.
- */
-function countScreenColumns() {
-  const layoutScale = window.innerWidth / window.outerWidth
-  const [height, width] = [screen.width, screen.height].map(side => side * layoutScale).sort((a, b) => a - b)
-  return height > PHONE_LAYOUT_MAX_SIZE ? countFittingColumns(width - TABLET_PAGE_MARGINS) : 0
-}
-
-/**
  * Where the editor of the layout is available. The mobile apps offer it in
  * portrait and split screen too, as long as the layout fits the whole screen in
  * landscape.
  */
 export function useWatchPageLayoutEditor() {
-  const screenColumns = ref(2)
-  if (process.env.IS_CAPACITOR) {
-    const update = () => { screenColumns.value = countScreenColumns() }
-    update()
-    window.addEventListener('resize', update)
-    onBeforeUnmount(() => window.removeEventListener('resize', update))
-  }
+  const screenColumns = process.env.IS_CAPACITOR ? useScreenColumns() : ref(2)
   return {
     available: computed(() => !process.env.IS_CAPACITOR || (screenColumns.value > 0 && settingsAllowLayout())),
     /** Whether the screen has room for one column only, which takes the panels of both sides */
@@ -87,18 +58,7 @@ export function useWatchPageLayout({ layoutElement, isPanelShown, isAllowed, mov
     return [panel, slot]
   })))
 
-  const fittingColumns = ref(0)
-  const resizeObserver = new ResizeObserver(([{ contentRect }]) => {
-    // Hidden pages have no size
-    if (contentRect.width > 0) fittingColumns.value = countFittingColumns(contentRect.width)
-  })
-  watch(layoutElement, element => {
-    resizeObserver.disconnect()
-    // The layout fills its parent. On Android, it is also the fullscreen element,
-    // which can be wide enough for another column that the page then has no room for.
-    if (element?.parentElement) resizeObserver.observe(element.parentElement)
-  }, { flush: 'post' })
-  onBeforeUnmount(() => resizeObserver.disconnect())
+  const fittingColumns = useFittingColumns(layoutElement)
 
   // A hidden page takes a changed layout once it shows. Its lists would lose
   // their scroll position otherwise, which can't be read while it is hidden.
@@ -111,10 +71,15 @@ export function useWatchPageLayout({ layoutElement, isPanelShown, isAllowed, mov
   const customized = computed(() => !isDefaultWatchPageLayout(savedLayout.value))
   const applicable = computed(() => fittingColumns.value > 0 && settingsAllowLayout() && isAllowed())
   const active = computed(() => customized.value && applicable.value)
-  const layout = computed(() => {
-    if (!active.value) return DEFAULT_WATCH_PAGE_LAYOUT
-    return fittingColumns.value > 1 ? savedLayout.value : mergeWatchPageColumns(savedLayout.value)
-  })
+  /**
+   * The layout with room for one column beside the player, or for one on each side of it.
+   * @param {number} columns
+   */
+  function layoutFor(columns) {
+    if (!settingsAllowLayout()) return DEFAULT_WATCH_PAGE_LAYOUT
+    return columns > 1 ? savedLayout.value : mergeWatchPageColumns(savedLayout.value)
+  }
+  const layout = computed(() => active.value ? layoutFor(fittingColumns.value) : DEFAULT_WATCH_PAGE_LAYOUT)
   const startColumnShown = computed(() => layout.value.start.some(isPanelShown))
   const endColumnShown = computed(() => layout.value.end.some(isPanelShown))
 
@@ -153,6 +118,7 @@ export function useWatchPageLayout({ layoutElement, isPanelShown, isAllowed, mov
     active,
     /** Whether the More menu of the video offers the editor. Desktop windows can be made wide enough for the layout. */
     editorOffered: computed(() => process.env.IS_CAPACITOR ? applicable.value : !store.getters.getTvLayout),
+    layoutFor,
     regions,
     slotOf,
     startColumnShown,

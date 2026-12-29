@@ -650,7 +650,7 @@ export async function retryRssFeed(feed) {
 
 const AUTO_REFRESH_TOAST_DURATION = 5000
 
-const followedFeedUrls = computed(() => new Set(store.getters.getFollowedRssFeeds.map(feed => feed.url)))
+export const followedFeedUrls = computed(() => new Set(store.getters.getFollowedRssFeeds.map(feed => feed.url)))
 
 /** @param {RssFeed} feed */
 function feedServer(feed) {

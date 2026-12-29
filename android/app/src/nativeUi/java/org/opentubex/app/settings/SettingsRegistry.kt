@@ -100,6 +100,7 @@ internal val CustomSubpages: Map<String, CustomSubpage> = mapOf(
     "discover-themes" to CustomSubpage("Theme Discovery.Discover Themes", "magnifying-glass") { ThemeDiscoveryPage() },
     "app-icon" to CustomSubpage { AppIconPage() },
     "customize-navigation" to CustomSubpage { NavigationCustomizer(it) },
+    "customize-watch-page" to CustomSubpage { WatchPageCustomizer() },
     "customize-quick-settings" to CustomSubpage { QuickSettingsCustomizer() },
     "customize-player" to CustomSubpage { PlayerCustomizer(it) },
     "customize-subscription-tabs" to CustomSubpage { SubscriptionTabsCustomizer() },
