@@ -16,12 +16,14 @@ const PAGES = {
 }
 
 /**
- * Resolves a home screen widget link such as `opentubex://open/search` or
- * `opentubex://open/download/12`.
+ * Resolves a home screen widget link such as `opentubex://open/search`,
+ * `opentubex://open/download/12`, or `opentubex://open/video/<video ID>/<seconds>`.
  * @param {string | undefined} url
- * @returns {{ page: string, route: { path: string, query?: object } | { settings: string } | null, downloadId?: number } | null}
+ * @returns {{ page: string, route: { path: string, query?: object } | { settings: string } | null, downloadId?: number, videoId?: string, seconds?: number } | null}
  */
 export function getHomeWidgetPage(url) {
+  const video = /^opentubex(?:-nightly)?:\/\/open\/video\/([\w-]{11})\/(\d{1,15})$/.exec(url ?? '')
+  if (video) return { page: 'video', route: null, videoId: video[1], seconds: Number(video[2]) }
   const match = /^opentubex(?:-nightly)?:\/\/open\/([a-z-]+)(?:\/(\d{1,15}))?$/.exec(url ?? '')
   if (!match) return null
   const [, page, id] = match

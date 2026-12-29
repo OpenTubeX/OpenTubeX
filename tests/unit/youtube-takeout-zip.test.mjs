@@ -5,7 +5,7 @@ import { strToU8, Zip, ZipDeflate, ZipPassThrough, zipSync } from 'fflate'
 import { forEachSelectedTakeoutZipEntry, forEachTakeoutImportEntry, forEachTakeoutPlaylistFile, listYouTubeTakeoutZipEntries, parseTakeoutPlaylistCsv, parseTakeoutPlaylistMetadataCsv, readTakeoutPlaylistMetadata, sniffTakeoutEntry } from '../../src/renderer/helpers/youtube-takeout-zip.js'
 import { readZipEntry } from '../../src/renderer/helpers/zip-reader.js'
 import { loadModule } from '../helpers/load-module.mjs'
-import { setUpComponent } from '../helpers/mount-component.mjs'
+import { setUpComposable } from '../helpers/mount-component.mjs'
 
 /** Set the uncompressed size that the central directory records for the archive's first entry. */
 function setFirstEntrySize(archive, size) {
@@ -19,7 +19,7 @@ test('does not announce complete success after an empty playlist fails and a lat
   const imported = []
   const busy = { value: false }
   let closed = false
-  const { importSelectedTakeoutData } = await setUpComponent('src/renderer/components/Settings/Data/DataSettings.vue', {
+  const { importSelectedTakeoutData } = await setUpComposable('src/renderer/composables/useDataTransfer.js', {
     stand: {
       takeoutBusy: busy,
       takeoutPreviewReady: { value: true },

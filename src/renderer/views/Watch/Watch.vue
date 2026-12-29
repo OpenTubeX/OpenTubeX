@@ -1264,7 +1264,6 @@
           v-if="$store.getters.getWatchQueueLength > 0"
           ref="watchVideoQueue"
           :fullscreen-overlay="fullscreenDocks.queue.open"
-          :current-video-id="videoId"
           class="watchVideoSideBar watchVideoQueue"
           @close="closeFullscreenQueue"
           @pause-player="pausePlayer"

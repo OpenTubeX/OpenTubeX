@@ -389,7 +389,7 @@ import { parseChannelPreferences } from '../../helpers/channel-preferences'
 import { formatDate, getLocalesWithFallback } from '../../helpers/dateFormat'
 import { useToday } from '../../composables/useToday'
 import { containsWatchStatsDevice, syncedWatchStatsAvailable, watchChannelsForDevice, watchSecondsForDevice } from '../../helpers/sync-watch-stats'
-import { WATCH_STATS_RANGES, currentWeekWatchSeconds, fromDateKey, startOfWeek, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
+import { WATCH_STATS_RANGES, createDayLabels, currentWeekWatchSeconds, fromDateKey, startOfWeek, toDateKey, watchStatsBucketKey, watchStatsPeriod } from '../../helpers/watchStatsPeriods'
 import { clampOverlayScrollLeft } from '../../helpers/overlayScrollbars'
 import { formatWatchDuration, formatWholeMinutes } from '../../helpers/digitalWellbeing'
 import { getCurrentSyncServerDeviceInfo, getSyncServerDeviceIcon } from '../../helpers/sync-server-sessions'
@@ -739,25 +739,6 @@ function topChannelsByBucket(channelsByDate, bucketKey) {
     .map(channel => ({ ...channel, name: channel.name || t('Stats.Unknown channel') }))]))
 }
 
-/**
- * Two weeks of weekdays only fit with two or three letters each. In some
- * languages these are the same for most days, such as the article in Arabic,
- * so this takes the shortest form that tells the most days apart.
- * @returns {(date: Date) => string}
- */
-function weekdayLabelFormatter() {
-  const locales = getLocalesWithFallback(locale.value)
-  const { format } = new Intl.DateTimeFormat(locales, { weekday: 'short' })
-  const forms = [
-    date => format(date).slice(0, 2),
-    date => format(date).slice(0, 3),
-    new Intl.DateTimeFormat(locales, { weekday: 'narrow' }).format,
-  ]
-  const week = Array.from({ length: 7 }, (_, day) => new Date(2026, 0, 4 + day))
-  const distinctDays = form => new Set(week.map(date => form(date))).size
-  return forms.reduce((best, form) => distinctDays(form) > distinctDays(best) ? form : best)
-}
-
 const periodData = computed(() => {
   const { buckets, unit } = period.value
   const weekStartsOn = statsWeekStartsOn.value
@@ -769,7 +750,7 @@ const periodData = computed(() => {
   }
   const channels = topChannelsByBucket(inPeriod(watchChannelsByDate.value, chartStartKey), bucketKey)
   const formatLabel = unit === 'day' && buckets.length <= 14
-    ? weekdayLabelFormatter()
+    ? createDayLabels(getLocalesWithFallback(locale.value))
     : new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), unit === 'month' ? { month: 'short' } : { month: 'short', day: 'numeric' }).format
   const monthFormatter = new Intl.DateTimeFormat(getLocalesWithFallback(locale.value), { month: 'long', year: 'numeric' })
 

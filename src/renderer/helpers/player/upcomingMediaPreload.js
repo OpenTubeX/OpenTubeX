@@ -1,5 +1,6 @@
 import store from '../../store/index'
 import { findExternalMediaDownload } from '../downloadPlayback'
+import { hasConfiguredRestrictedPlaybackAuthentication } from '../restricted-playback'
 import { isRssFeedMediaUrl } from '../rssFeeds'
 import { supportsYtDlp } from '../ytDlpCapabilities'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
@@ -59,7 +60,7 @@ export function preloadRssEpisodes(urls, { persist, isUpcoming }) {
       const canPreload = () => canPreloadRssEpisodes() && isUpcoming(url)
       if (!canPreload()) return null
       // Like opening the episode, so it finds the metadata, with the settings of when its turn comes
-      const useAuthentication = usesYtDlpCookiesFor(getters.getYtDlpCookieUses, 'playback')
+      const useAuthentication = usesYtDlpCookiesFor(getters.getYtDlpCookieUses, 'playback') && hasConfiguredRestrictedPlaybackAuthentication(getters)
       return preloadExternalYtDlpPlaybackInfo(url, useAuthentication, { cacheKey: buildYtDlpPlaybackCacheKey(getters), persist, mediaFile: true }, canPreload)
     },
   }).catch(error => {

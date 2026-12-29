@@ -182,9 +182,10 @@ for (const [name, route, expected] of [
     const navigations = []
     const removed = []
     const videoId = expected?.path.split('/').at(-1) ?? 'saved'
+    const queued = { videoId, queueItemId: 1, route }
     const watch = {
       ...await watchMethods(),
-      nextQueuedVideo: { videoId, queueItemId: 1, route },
+      nextQueuedVideo: queued,
       $store: {
         commit: (name, id) => removed.push([name, id]),
         getters: {
@@ -200,7 +201,7 @@ for (const [name, route, expected] of [
     }
     assert.equal(watch.playNextQueuedVideo(), true)
     assert.deepEqual(navigations, [route ?? expected])
-    assert.deepEqual(removed, [['removeVideoFromWatchQueue', 1], ['setPlayedQueueVideoId', videoId]])
+    assert.deepEqual(removed, [['removeVideoFromWatchQueue', 1], ['setPlayedQueueVideo', queued]])
   })
 }
 

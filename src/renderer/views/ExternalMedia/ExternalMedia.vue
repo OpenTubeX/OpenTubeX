@@ -794,7 +794,6 @@ import { markFeedItemNotificationsRead, markLiveStreamNotificationsRead } from '
 import { getExternalYtDlpPlaybackSource, releaseTwitchVodRegistration } from '../../helpers/player/ytDlpPlayback'
 import { buildYtDlpPlaybackCacheKey } from '../../helpers/player/ytDlpPlaybackPreload'
 import { preloadRssEpisodes, selectUpcomingRssEpisodes } from '../../helpers/player/upcomingMediaPreload'
-import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
 import { retainIosMediaSources } from '../../helpers/player/dlnaCast'
 import { createWatchLayoutAnimator, isTheatreLayoutAvailable } from '../../helpers/watchLayout'
 import { useRootClass } from '../../helpers/rootClasses'
@@ -821,6 +820,7 @@ import { usePlatformChannelAvatar } from '../../composables/usePlatformChannelAv
 import { useRelativeTimeClock } from '../../composables/useRelativeTimeClock'
 import { isYtDlpMediaUrl } from '../../../ytDlpMediaUrl'
 import { saveLiveStreamRecording } from '../../helpers/endedLiveStreams'
+import { isListedInPlaylist } from '../../helpers/playlistVideos'
 import { SAME_LIVE_STREAM_TOLERANCE_MS, getExternalMediaAuthorId, getExternalMediaHistoryId } from '../../helpers/externalMediaHistory'
 import { webUrl, ytDlpDate } from '../../helpers/sharedMediaEntry'
 import { normalizeHttpUrl } from '../../../sharedUtils'
@@ -845,6 +845,7 @@ import { routeWithoutQuery } from '../../tabs/routes'
 import { useIncognitoTab, useTabAvatar, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { tabMediaCoordinator } from '../../tabs/TabMediaCoordinator'
 import { openDownloadFiles } from '../../helpers/downloadFiles'
+import { downloadRecordsLoaded } from '../../helpers/downloadRecords'
 import { downloadedFileMimeType, downloadFileTitle, findExternalMediaDownload, isSectionDownload, watchRouteForVideo } from '../../helpers/downloadPlayback'
 import { holdMedia } from '../../helpers/watchedDownloads'
 import { useSavedTwitchChat } from '../../composables/useSavedTwitchChat'
@@ -932,8 +933,6 @@ let streamedUrl = null
  * @type {(import('../../helpers/watchedDownloads').MediaHold & { historyId: string }) | null}
  */
 let mediaHold = null
-/** How long media waits for the download records before it streams */
-const DOWNLOAD_RECORDS_WAIT_MS = 5000
 /** @type {AbortController | null} */
 let feedChaptersController = null
 const currentTime = ref(0)
@@ -1127,6 +1126,11 @@ let mediaStarted = false
 const pausedForRecovery = ref(false)
 const canRetryWithCookies = computed(() => errorMessage.value && !drmError.value && isYtDlpMediaUrl(mediaUrl.value) && !attemptUsedCookies.value &&
   hasConfiguredRestrictedPlaybackAuthentication(store.getters))
+/** The setting stays while no cookies are configured anymore. */
+function usesCookiesForPlayback() {
+  return usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback') && hasConfiguredRestrictedPlaybackAuthentication(store.getters)
+}
+
 let seekTimer = null
 // Digital wellbeing limits count playback even when watch statistics are off.
 const watchTimeTracker = createWatchTimeTracker(
@@ -1958,9 +1962,48 @@ function writeHistory(watchProgress, isWatched = isHistoryEntryWatched(historyEn
     ...(startedAt !== null ? { published: startedAt } : {}),
     isLive,
     isUpcoming: false,
+    ...(isLive ? {} : lastViewedPlaylistFields()),
   }))
   if (previousStream) write.then(saved => saved && saveLiveStreamRecording(previousStream, timeWatched))
   return write
+}
+
+/**
+ * The playlist that the history remembers, like on the watch page: the one the
+ * media plays in, or else the one it was queued from.
+ * @param {Record<string, unknown>} [query] of the route that plays the media
+ * @returns {{ lastViewedPlaylistId?: string, lastViewedPlaylistType?: string, lastViewedPlaylistItemId?: string }}
+ *   empty to keep the saved one
+ */
+function lastViewedPlaylistFields(query = route.query) {
+  if (!store.getters.getSaveVideoHistoryWithLastViewedPlaylist ||
+    // The last save of media that the page is leaving
+    getExternalMediaHistoryId(query.url) !== historyId.value) return {}
+  const opened = query.playlistType === 'user' && query.playlistId ? query : null
+  const { playlistId, playlistType, playlistItemId } = opened ?? queuedFromPlaylist ?? {}
+  if (!playlistId) return {}
+  if (isListedInPlaylist(playlistId, { videoId: historyId.value, playlistItemId })) {
+    return {
+      lastViewedPlaylistId: playlistId,
+      lastViewedPlaylistType: playlistType,
+      lastViewedPlaylistItemId: playlistItemId,
+    }
+  }
+  // A link to a playlist that no longer has the media clears it
+  return opened ? { lastViewedPlaylistId: '', lastViewedPlaylistType: '', lastViewedPlaylistItemId: null } : {}
+}
+
+/**
+ * Media that plays again from another playlist entry or the queue doesn't load
+ * again, so its history entry takes the playlist then.
+ * @param {Record<string, unknown>} [query] of the route that plays the media
+ */
+function saveReplayedPlaylist(query) {
+  if (!historyAdded || !savesHistory.value || !source.value || source.value.isLive) return
+  const playlist = lastViewedPlaylistFields(query)
+  // An empty ID clears the saved one
+  if (playlist.lastViewedPlaylistId === undefined) return
+  trackAppExitWrite(store.dispatch('updateLastViewedPlaylist', { videoId: historyId.value, ...playlist }))
 }
 
 function engageHistory() {
@@ -2477,11 +2520,15 @@ function playNextQueuedItem({ autoplay = true } = {}) {
   }
   const plays = queued || autoplay
   if (restartsCurrentMedia) {
+    if (queued) {
+      queuedFromPlaylist = item.fromPlaylist ?? null
+      saveReplayedPlaylist(resolved.query)
+    }
     if (routeWithoutQuery(fullPath, 'timestamp') !== routeWithoutQuery(route.fullPath, 'timestamp')) router.push(location)
     seekTo(0)
     if (plays) player.value?.play()
   } else {
-    if (queued && fullPath.startsWith('/watch/')) store.commit('setPlayedQueueVideoId', item.videoId)
+    if (queued) store.commit('setPlayedQueueVideo', item)
     if (plays) requestQueuedPlayback(tabId, fullPath)
     router.push(location)
   }
@@ -2629,26 +2676,6 @@ function loadFeedChapters(url, generation) {
 }
 
 /**
- * Resolves once this window has read the download records or failed to, or
- * after a while when reading them takes long, so the media streams instead.
- * @returns {Promise<void>}
- */
-function downloadRecordsLoaded() {
-  const settled = state => state.downloads?.ytDlpDownloadsLoaded || state.downloads?.ytDlpDownloadsLoadFailed
-  // Builds without yt-dlp never read any, and iOS plays only the downloads that Downloads opens here
-  if ((process.env.IS_IOS && route.query.downloadId === undefined) || !supportsYtDlp || !enableDownloads.value || settled(store.state)) return Promise.resolve()
-  return new Promise((resolve) => {
-    const done = () => {
-      clearTimeout(timer)
-      stopWatching()
-      resolve()
-    }
-    const timer = setTimeout(done, DOWNLOAD_RECORDS_WAIT_MS)
-    const stopWatching = store.watch(settled, isSettled => { if (isSettled) done() })
-  })
-}
-
-/**
  * Plays the downloaded file of the media, such as a podcast episode for
  * listening offline, with what its feed, the history and the download know
  * about it.
@@ -2770,7 +2797,7 @@ function retryMedia(url, useCookies) {
  * @param {typeof failedPlayback} [retriedPlayback] where a retry continues, instead of the link or saved position
  * @param {boolean} [refreshCache] runs yt-dlp again instead of reusing its metadata of an earlier load
  */
-async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback'), retriedPlayback = null, refreshCache = false) {
+async function loadMedia(url, useCookies = usesCookiesForPlayback(), retriedPlayback = null, refreshCache = false) {
   savePositionOnExit()
   releaseTwitchVodRegistration(source.value)
   releaseDownloadedFiles()
@@ -2874,7 +2901,7 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
     })
     // A tab restored at startup waits for the downloads, so an episode plays
     // offline from its file instead of failing to stream
-    await downloadRecordsLoaded()
+    if (enableDownloads.value) await downloadRecordsLoaded(store, route, () => generation === loadGeneration)
     if (generation !== loadGeneration) return
     // The cleanup may be removing the file, so it streams instead
     await mediaHold?.ready
@@ -2927,8 +2954,11 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
         startTimestamp = reloadPosition ?? getQueryTimestamp()
         startsAfterReload = reloadPosition !== null
       }
-      // Separate tracks wait for their metadata before choosing the position.
-      startTime.value = getStartPosition(result.source?.separateAudioUrl ? null : result.info.duration)
+      // Separate tracks wait for their metadata before choosing the position. A plain
+      // file has no length before it loads, but the history keeps the one it had.
+      startTime.value = getStartPosition(result.source?.separateAudioUrl
+        ? null
+        : result.info.duration ?? (historyEntry.value?.lengthSeconds || null))
       lastSavedPosition = startTime.value ?? 0
     }
     source.value = result.source
@@ -2954,6 +2984,16 @@ async function loadMedia(url, useCookies = usesYtDlpCookiesFor(store.getters.get
 
 // Media that the queue opens starts even where media doesn't start automatically.
 const queuedAutoplay = ref(false)
+/** @type {{ playlistId: string, playlistType: string, playlistItemId?: string } | null} the playlist the media was queued from */
+let queuedFromPlaylist = null
+/** @returns {boolean} whether the queue played this media */
+function takePlayedQueueItem() {
+  const { playedVideo } = store.state.watchQueue
+  if (playedVideo === null || playedVideo.videoId !== historyId.value) return false
+  queuedFromPlaylist = playedVideo.fromPlaylist ?? null
+  store.commit('setPlayedQueueVideo', null)
+  return true
+}
 // Also the downloaded file, such as when Downloads plays the media that streams here
 watch([() => route.query.url, () => route.query.downloadId, () => route.query.downloadFilePath], ([url]) => {
   queuedAutoplay.value = takeQueuedPlayback(tabId, route.fullPath)
@@ -2961,7 +3001,19 @@ watch([() => route.query.url, () => route.query.downloadId, () => route.query.do
   streamedUrl = null
   leftFullWindow.value = false
   loadMedia(url)
+  // After `loadMedia` saved the position of the previous media
+  queuedFromPlaylist = null
+  takePlayedQueueItem()
 }, { immediate: true })
+// Playing the open media again from the queue or another playlist entry doesn't load it
+watch(() => store.state.watchQueue.playedVideo, () => {
+  if ((isTabPresented?.value ?? true) && takePlayedQueueItem()) saveReplayedPlaylist()
+})
+watch([() => route.query.playlistId, () => route.query.playlistItemId], ([playlistId]) => {
+  // Playing on its own afterwards keeps this playlist
+  if (playlistId) queuedFromPlaylist = null
+  saveReplayedPlaylist()
+})
 // Media that parental control kept from loading loads once it allows it
 watch(ageRestricted, (restricted, wasRestricted) => {
   if (wasRestricted && !restricted && !loading.value && source.value === null) loadMedia(route.query.url)

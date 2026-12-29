@@ -1,6 +1,6 @@
 import { ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 
+import i18n from '../i18n/index'
 import { ERROR_TOAST_ICON, showToast } from '../helpers/utils'
 import { selectYouTubeProfile } from '../helpers/api/youtube-account'
 
@@ -9,7 +9,7 @@ const switching = ref(false)
 
 /** Switches the YouTube channel and reports the outcome in a toast. */
 export function useYouTubeProfileSwitch() {
-  const { t } = useI18n()
+  const { t } = i18n.global
 
   /** @param {import('../helpers/api/youtube-account-parsers').YouTubeProfile} profile */
   async function switchProfile(profile) {

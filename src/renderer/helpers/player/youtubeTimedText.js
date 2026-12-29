@@ -284,7 +284,7 @@ function pushSpanCues(cues, start, end, text, pen) {
  * @param {number} [offset] seconds to add to the times
  * @returns {shaka.text.Cue[]}
  */
-function parseYouTubeTimedText(text, offset = 0) {
+export function parseYouTubeTimedText(text, offset = 0) {
   const document = new DOMParser().parseFromString(text.replace(/^\uFEFF/, ''), 'text/xml')
   const root = document.documentElement
   if (root.nodeName !== 'timedtext' || document.getElementsByTagName('parsererror').length > 0) {
@@ -315,7 +315,10 @@ function parseYouTubeTimedText(text, offset = 0) {
 
   /** @type {Map<string, shaka.text.CueRegion>} */
   const regions = new Map()
-  const cues = []
+  // Subtitle tools stack a line on itself to give it several edges, which YouTube draws on top of
+  // each other. Shaka would list the copies below each other, so only the topmost stays.
+  /** @type {Map<string, shaka.text.Cue>} */
+  const cues = new Map()
   const body = root.getElementsByTagName('body')[0]
   for (const paragraph of body?.getElementsByTagName('p') ?? []) {
     const startMs = getNumber(paragraph, 't')
@@ -399,10 +402,21 @@ function parseYouTubeTimedText(text, offset = 0) {
       }
     }
 
-    cues.push(cue)
+    // Copies can split the line into other spans, but show each part of it at the same time
+    /** @type {{ start: number, text: string }[]} */
+    const timedText = []
+    for (const span of spansWithText) {
+      const previous = timedText.at(-1)
+      if (previous?.start === span.start) previous.text += span.text
+      else timedText.push({ start: span.start, text: span.text })
+    }
+    const layer = JSON.stringify([start, end, paragraph.getAttribute('wp'), paragraph.getAttribute('ws'), timedText])
+    // A copy can be transparent to only add an edge
+    if (cues.has(layer) && spansWithText.every(span => span.pen.color.endsWith('/ 0)'))) continue
+    cues.set(layer, cue)
   }
 
-  return cues
+  return [...cues.values()]
 }
 
 /** @type {boolean | undefined} */

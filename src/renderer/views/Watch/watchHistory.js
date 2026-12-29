@@ -1,3 +1,5 @@
+import { markRaw } from 'vue'
+
 import { sampleRecommendationPlayback } from '../../../recommendation-learning'
 import {
   WATCH_PROGRESS_AUTOSAVE_INTERVAL_MS,
@@ -9,7 +11,7 @@ import { getYouTubeChannelKey, isSignedInToYouTube } from '../../helpers/youtube
 import { addToYouTubeWatchHistory } from '../../helpers/api/youtube-account'
 import { getDescriptionText } from '../../helpers/descriptionLinks'
 import { trackAppExitWrite } from '../../helpers/appExit.js'
-import { removeVideoFromPlaylist } from '../../helpers/playlistVideos'
+import { isListedInPlaylist, removeVideoFromPlaylist } from '../../helpers/playlistVideos'
 
 /** Keeps the watch history, the saved progress and the watch statistics up to date while a video plays. */
 export const watchHistoryComputed = {
@@ -168,18 +170,35 @@ export const watchHistoryMethods = {
       : null
     const write = Promise.resolve(this.updateHistory(videoData))
     write.then(saved => {
-      if (saved === false || !playlist) return
-      if (this.pendingLastViewedPlaylist === playlist) this.pendingLastViewedPlaylist = null
-      this.saveLastViewedPlaylist(playlist)
+      if (saved !== false && playlist) this.saveLastViewedPlaylist(playlist)
     }, () => {})
     this.latestHistoryWrite = trackAppExitWrite(write)
     return this.latestHistoryWrite
   },
 
-  // A record built before the playlist reaches the cache would replace it, so
-  // `refreshHistoryMetadata` waits for this write too.
+  // A record built before the playlist reaches the cache would replace it. So
+  // `refreshHistoryMetadata` waits for this write too, and the playlist stays
+  // pending until then, for `writeHistory` to save it again after its record.
   saveLastViewedPlaylist(playlist) {
-    this.latestHistoryWrite = trackAppExitWrite(this.updateLastViewedPlaylist(playlist))
+    const pending = this.pendingLastViewedPlaylist
+    // A replay chose another playlist meanwhile, which it saves itself
+    if (pending && pending !== playlist && pending.videoId === playlist.videoId) return
+    const write = Promise.resolve(this.updateLastViewedPlaylist(playlist))
+    write.then(saved => {
+      if (saved !== false && this.pendingLastViewedPlaylist === playlist) this.pendingLastViewedPlaylist = null
+    }, () => {})
+    this.latestHistoryWrite = trackAppExitWrite(write)
+  },
+
+  /** Saves the playlist of a replay after the first play's record and playlist, which can still be saving. */
+  persistReplayedPlaylist() {
+    const playlist = this.lastViewedPlaylistUpdate()
+    if (!playlist) return
+    this.pendingLastViewedPlaylist = playlist
+    Promise.resolve(this.latestHistoryWrite).then(saved => {
+      // After a failed write, the next record saves it.
+      if (saved !== false) this.saveLastViewedPlaylist(playlist)
+    }, () => {})
   },
 
   /**
@@ -484,15 +503,21 @@ export const watchHistoryMethods = {
     // Only save playlist ID if enabled, and it's not special video types
     if (!(this.savesHistory && this.saveVideoHistoryWithLastViewedPlaylist)) { return null }
     if (this.isUpcoming || this.isPaidTrailer || this.isLive) { return null }
+    // Played from the queue, it was last played from the playlist it was queued from.
     // Played on its own, the video keeps the playlist it was last played from.
     // A link to a playlist that no longer has the video clears it.
-    if (!this.playlistId && !this.tabRoute.query?.playlistId) { return null }
+    const playlist = this.playlistId || this.tabRoute.query?.playlistId ? this : this.queuedFromPlaylist
+    if (!playlist) { return null }
+    // The video can have left the playlist while it was queued.
+    if (playlist !== this && playlist.playlistType === 'user' &&
+      !isListedInPlaylist(playlist.playlistId, { videoId: this.videoId, playlistItemId: playlist.playlistItemId })) { return null }
 
-    return {
+    // Raw, so that the pending one still compares as the same object
+    return markRaw({
       videoId: this.videoId,
-      lastViewedPlaylistId: this.playlistId,
-      lastViewedPlaylistType: this.playlistType,
-      lastViewedPlaylistItemId: this.playlistItemId,
-    }
+      lastViewedPlaylistId: playlist.playlistId,
+      lastViewedPlaylistType: playlist.playlistType,
+      lastViewedPlaylistItemId: playlist.playlistItemId,
+    })
   },
 }
