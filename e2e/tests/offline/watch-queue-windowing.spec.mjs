@@ -122,6 +122,8 @@ test('keeps a focused queue row mounted while it scrolls away', async ({ app, pa
   // Releasing distant rows retries a protected row later, so give it the time.
   await expect(scroller.locator('.queueItem').nth(20).locator('.ft-list-video')).toHaveCount(0)
   await expect(first.getByRole('button', { name: 'Reorder Queued video 1' })).toBeFocused()
+  // Tab still reaches the next row.
+  await expect(scroller.locator('.queueItem').nth(1).locator('.ft-list-video')).toHaveCount(1)
 })
 
 test('a drag that scrolls through the queue keeps going as rows come into view', { tag: '@scale' }, async ({ app, page }) => {
