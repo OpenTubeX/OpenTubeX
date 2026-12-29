@@ -12,7 +12,7 @@
         @vue:before-mount="preparePrompt"
         @vue:mounted="activatePrompt"
         @vue:before-unmount="deactivatePrompt"
-        @pointerdown.stop
+        @pointerdown.stop="handlePointerDown"
         @touchstart.stop
         @touchend.stop
         @dblclick.stop
@@ -301,12 +301,23 @@ function hide() {
 // hides them from the document link handler. Run that handler here instead.
 const handleDocumentClick = inject('handleDocumentClick')
 
+// Selecting text in the card and releasing outside it also ends in a click on
+// the prompt, so a click only closes the prompt if the press began outside too.
+let pressedOutsideCard = false
+
+/**
+ * @param {PointerEvent} event
+ */
+function handlePointerDown(event) {
+  pressedOutsideCard = event.target === event.currentTarget
+}
+
 /**
  * @param {MouseEvent} event
  */
 function handleClick(event) {
-  if (event.target === event.currentTarget) hide()
-  else handleDocumentClick(event)
+  if (event.target !== event.currentTarget) handleDocumentClick(event)
+  else if (pressedOutsideCard) hide()
 }
 
 /**
