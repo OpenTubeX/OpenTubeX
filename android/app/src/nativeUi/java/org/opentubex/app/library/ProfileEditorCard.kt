@@ -145,9 +145,9 @@ internal fun ProfileEditorCard(draft: ProfileDraft, modifier: Modifier = Modifie
     val scope = rememberCoroutineScope()
     var isSaving by remember { mutableStateOf(false) }
     val saved = draft.saved
-    val canSave = !isSaving && !draft.isLoadingPicture
+    fun canSave() = !isSaving && !draft.isLoadingPicture
     fun save() {
-        if (!canSave) return
+        if (!canSave()) return
         isSaving = true
         scope.launch {
             val input = SaveProfile(saved.id, if (saved.isMain) saved.name else draft.name.trim(), draft.background, draft.icon, draft.hasOwnSettings, draft.isSeparate)
@@ -174,10 +174,10 @@ internal fun ProfileEditorCard(draft: ProfileDraft, modifier: Modifier = Modifie
         }
         FtButtonGroup(Modifier.padding(top = 21.dp), gap = 12.dp, margin = 0.dp) {
             if (saved.id == null) {
-                FtButton(t("Profile.Create Profile"), ::save, icon = "user-plus", tone = Tone.Primary, enabled = canSave)
+                FtButton(t("Profile.Create Profile"), ::save, icon = "user-plus", tone = Tone.Primary, enabled = canSave())
                 FtButton(t("Cancel"), onCancel, icon = "xmark", variant = ButtonVariant.Outlined)
             } else {
-                FtButton(t("Profile.Update Profile"), ::save, icon = "user-check", tone = Tone.Primary, enabled = canSave)
+                FtButton(t("Profile.Update Profile"), ::save, icon = "user-check", tone = Tone.Primary, enabled = canSave())
                 val default = rememberSlice("profiles.list", Profiles()).default
                 FtButton(t("Profile.Make Default Profile"), { act("profiles.makeDefault", SavedId(saved.id)) }, icon = "far:bookmark", enabled = default != saved.id)
                 if (!saved.isMain) FtButton(t("Profile.Delete Profile"), { Effects.call("profiles.delete", SavedId(saved.id)) }, icon = "trash", tone = Tone.Destructive)

@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -287,14 +288,18 @@ private fun SpeedName(speed: QuickSpeed, modifier: Modifier) = Row(modifier, Arr
     var isNaming by remember { mutableStateOf(false) }
     val keys = "Settings.Player Settings"
     if (isNaming) {
+        var isOnReset by remember { mutableStateOf(false) }
         CommitField(speed.name, t("$keys.Playback Speed Name"), Modifier.weight(1f).outlineBounds(), placeholder = speed.automaticName, icon = "font") { name ->
-            isNaming = false
+            // The field also commits as it goes, which must not undo the reset.
+            if (!isNaming) return@CommitField
+            // Keys that move on to the button beside it still have to find it there.
+            isNaming = isOnReset
             if (name != speed.name) actions.run { tell("settings.changeQuickSpeed", SpeedChange(speed.id, name = name)) }
         }
         FtIconButton("arrow-rotate-left", t("$keys.Use Automatic Playback Speed Name"), {
             isNaming = false
             actions.run { tell("settings.changeQuickSpeed", SpeedChange(speed.id, name = "")) }
-        })
+        }, Modifier.onFocusChanged { isOnReset = it.isFocused })
     } else {
         Text(speed.name.ifEmpty { speed.automaticName }, Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis, style = Otx.type.plain.copy(fontWeight = FontWeight.Medium))
         FtIconButton("pen-to-square", t("$keys.Edit Playback Speed Name"), { isNaming = true })

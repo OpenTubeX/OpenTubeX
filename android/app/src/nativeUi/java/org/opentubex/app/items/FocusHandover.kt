@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -34,11 +36,13 @@ private const val RETURN_INTERVAL_MS = 100L
  */
 internal class FocusHandover(private val last: MutableState<String?>) {
     private class Place(val list: ItemList, var index: Int, val key: String)
+    /** @param keys as in [PageFocus], from before the focus got lost */
+    private class Next(val list: ItemList, val index: Int, val keys: Int)
 
     private var focused: Place? by mutableStateOf(null)
     /** The card that had the focus before something opened above the page, such as its menu, which can remove it. */
     private var covered: Place? by mutableStateOf(null)
-    private var next: Pair<ItemList, Int>? by mutableStateOf(null)
+    private var next: Next? by mutableStateOf(null)
 
     /** Something in the grid has the focus, which need not be a card. */
     var gridHasFocus by mutableStateOf(false)
@@ -63,7 +67,7 @@ internal class FocusHandover(private val last: MutableState<String?>) {
                 snapshotFlow { isPageCovered() }.first { !it }
                 if (gridHasFocus) return@collect
             }
-            if (!list.isEmpty) next = list to minOf(left.index, list.count - 1)
+            if (!list.isEmpty) next = Next(list, minOf(left.index, list.count - 1), PageFocus.keys)
         }
     }
 
@@ -71,20 +75,23 @@ internal class FocusHandover(private val last: MutableState<String?>) {
      * @param places the lists that show, by the place of their first card in the grid
      * @param show scrolls to a place of the grid
      */
-    suspend fun giveBack(places: () -> Map<Int, ItemList>, show: suspend (Int) -> Unit) {
+    suspend fun giveBack(inputMode: InputModeManager, places: () -> Map<Int, ItemList>, show: suspend (Int) -> Unit) {
         val wanted = last.value ?: return
         val keys = PageFocus.keys
+        var given: Next? = null
         // Again until it has it or the user goes on, as the list can still change its order.
         withTimeoutOrNull(RETURN_LIMIT_MS) {
-            while (PageFocus.keys == keys && focused?.let { "${it.list.id}:${it.key}" } != wanted) {
+            while (inputMode.inputMode == InputMode.Keyboard && PageFocus.keys == keys && focused?.let { "${it.list.id}:${it.key}" } != wanted) {
                 if (!PageFocus.isHeldOutside()) places().entries.find { (_, list) -> list.indexOfReturning(wanted) >= 0 }?.let { (start, list) ->
                     val index = list.indexOfReturning(wanted)
                     show(start + index)
-                    next = list to index
+                    next = Next(list, index, keys).also { given = it }
                 }
                 delay(RETURN_INTERVAL_MS)
             }
         }
+        // A card that never came into view must not take the focus later. The one after a card that just left still may.
+        if (next === given) next = null
     }
 
     private fun ItemList.indexOfReturning(card: String) = card.removePrefix("$id:").let { key -> if (key == card) -1 else indexOf(key) }
@@ -92,11 +99,14 @@ internal class FocusHandover(private val last: MutableState<String?>) {
     @Composable
     fun modifier(list: ItemList, index: Int, key: String): Modifier {
         val requester = remember { FocusRequester() }
-        val isNext = next == list to index
-        if (isNext) LaunchedEffect(Unit) {
-            // The focus returns to the top of the window as the other card goes.
-            withFrameNanos {}
-            runCatching { requester.requestFocus() }
+        val handed = next?.takeIf { it.list === list && it.index == index }
+        if (handed != null) LaunchedEffect(Unit) {
+            // The user may have gone on before this card came into view.
+            if (handed.keys == PageFocus.keys) {
+                // The focus returns to the top of the window as the other card goes.
+                withFrameNanos {}
+                runCatching { requester.requestFocus() }
+            }
             next = null
         }
         return Modifier.focusRequester(requester).onFocusChanged {

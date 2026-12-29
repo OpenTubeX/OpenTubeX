@@ -228,7 +228,7 @@ internal class LoadedItems private constructor(val count: Int, private val pages
         private fun partsOf(pages: Map<Int, List<ListItem>>): Map<Int, Part> {
             val used = HashSet<String>()
             return pages.toSortedMap().mapValues { (number, entries) ->
-                Part(entries, entries.mapIndexed { index, item -> if (used.add(item.key)) item.key else "${item.key}#${number * LIST_PAGE_SIZE + index}".also(used::add) })
+                Part(entries, entries.mapIndexed { index, item -> generateSequence(item.key) { "$it#${number * LIST_PAGE_SIZE + index}" }.first(used::add) })
             }
         }
     }
@@ -252,7 +252,7 @@ fun rememberItemList(info: ListInfo?): ItemList? {
         for (page in wanted) key(page) {
             LaunchedEffect(list, page, lifecycle) {
                 lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    listItems(list.id, page * LIST_PAGE_SIZE, tab).collect { list.accept(page, it.items, it.count) }
+                    listItems(list.id, page * LIST_PAGE_SIZE, tab, navigator::isIncognito).collect { list.accept(page, it.items, it.count) }
                 }
             }
         }

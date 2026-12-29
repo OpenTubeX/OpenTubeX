@@ -88,12 +88,15 @@ fun SubscriptionsPage(page: PageState) {
     val frame = Feed(page, header, tab, onTab = { picked = it })
     PageCard {
         when {
-            tab == null -> frame.Show(FeedStatus(), rememberItemScroll()) { start ->
-                ItemGrid(page = ItemPage.Subscriptions, scroll = rememberItemScroll()) {
-                    start()
-                    val hidden = header?.hidden
-                    if (hidden == null) skeletons()
-                    else item("hidden") { Text(hiddenTabsText(), Modifier.padding(vertical = 16.dp), Otx.colors.textTertiary, style = Otx.type.body) }
+            tab == null -> {
+                val scroll = rememberItemScroll()
+                frame.Show(FeedStatus(), scroll) { start ->
+                    ItemGrid(page = ItemPage.Subscriptions, scroll = scroll) {
+                        start()
+                        val hidden = header?.hidden
+                        if (hidden == null) skeletons()
+                        else item("hidden") { Text(hiddenTabsText(), Modifier.padding(vertical = 16.dp), Otx.colors.textTertiary, style = Otx.type.body) }
+                    }
                 }
             }
             tab == "new" -> NewFeedTab(frame)

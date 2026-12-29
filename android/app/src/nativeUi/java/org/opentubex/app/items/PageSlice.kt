@@ -18,6 +18,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import org.opentubex.app.core.Core
 import org.opentubex.app.core.LastPage
+import org.opentubex.app.shell.LocalNavigator
 import org.opentubex.app.shell.pages.PageState
 
 /** Names this page to the core, for the `page` of slices and methods. Another page of the same screen adds a [part]. */
@@ -40,7 +41,8 @@ internal class SliceHolder : ViewModel() {
 inline fun <reified Input, reified Value : Any> rememberPageSlice(name: String, input: Input, key: String? = null): Value? {
     // Inputs are compared by what they say, as callers create them anew each time.
     val encoded = Core.json.encodeToJsonElement(input)
-    val values = remember(name, encoded) { Core.decode<Value>(LastPage.slice(name, encoded)) }
+    val navigator = LocalNavigator.current
+    val values = remember(name, encoded) { Core.decode<Value>(LastPage.slice(name, encoded, navigator::isIncognito)) }
     return rememberPageValue("slice:$name:${key ?: encoded}", values) as Value?
 }
 

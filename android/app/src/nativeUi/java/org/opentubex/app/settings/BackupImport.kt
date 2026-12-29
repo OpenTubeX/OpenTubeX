@@ -59,7 +59,8 @@ internal class BackupImport(private val context: Context) {
 
     /** Goes on with an import that the end of the app interrupted, if there is one. */
     suspend fun resume() {
-        finish()
+        // A copy without a plan is one that the end of the app cut off.
+        if (finish() == null) clear()
     }
 
     /** Null without an import to finish. */

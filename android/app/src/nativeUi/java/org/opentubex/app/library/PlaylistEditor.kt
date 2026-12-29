@@ -105,6 +105,7 @@ internal class PlaylistEditor(val page: String, private val saved: PlaylistEdit)
     var isLoadingThumbnail by mutableStateOf(false)
     var isLoadingIcon by mutableStateOf(false)
     var isSaving by mutableStateOf(false)
+    val isBusy get() = isSaving || isLoadingThumbnail || isLoadingIcon
 
     // Another device can change the playlist meanwhile, so only what was changed here is saved.
     fun changes() = buildJsonObject {
@@ -134,10 +135,10 @@ internal fun openPlaylistEditor(corePage: String) = Core.scope.launch { ask<Page
 internal fun PlaylistForm(editor: PlaylistEditor) {
     var edit by editor::edit
     val errors by produceState(PlaylistEditErrors(), edit.name, edit.description) { value = ask("playlist.checkEdit", CheckInput(editor.page, edit.name, edit.description)) ?: value }
-    val isValid = edit.name.isNotBlank() && errors.name == null && errors.description == null && !editor.isLoadingThumbnail && !editor.isLoadingIcon
+    val isValid = edit.name.isNotBlank() && errors.name == null && errors.description == null
     val close = { PlaylistEditor.open = null }
     fun save() {
-        if (!isValid || editor.isSaving) return
+        if (!isValid || editor.isBusy) return
         val changed = editor.changes()
         if (changed.isEmpty()) return close()
         editor.isSaving = true
@@ -207,7 +208,7 @@ internal fun PlaylistForm(editor: PlaylistEditor) {
     }
     Spacer(Modifier.padding(vertical = 16.dp).fillMaxWidth().height(2.dp).background(Otx.colors.text))
     FtButtonGroup(Modifier.fillMaxWidth(), margin = 0.dp) {
-        FtButton(t("User Playlists.Save Changes"), ::save, icon = "floppy-disk", tone = Tone.Primary, enabled = isValid && !editor.isSaving)
+        FtButton(t("User Playlists.Save Changes"), ::save, icon = "floppy-disk", tone = Tone.Primary, enabled = isValid && !editor.isBusy)
         FtButton(t("User Playlists.Cancel"), close, icon = "xmark", variant = ButtonVariant.Outlined)
     }
 }

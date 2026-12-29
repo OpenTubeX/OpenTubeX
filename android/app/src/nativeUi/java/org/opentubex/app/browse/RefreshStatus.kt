@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -30,9 +29,11 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -73,12 +74,11 @@ internal fun RefreshStatus(
 
 /** Shortens to the date where the whole text does not fit. */
 @Composable
-private fun StatusText(text: String, date: String, style: TextStyle) {
-    var isShort by remember(text) { mutableStateOf(false) }
-    Text(
-        if (isShort) date else text, color = Otx.colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = style,
-        onTextLayout = { if (it.hasVisualOverflow && !isShort) isShort = true },
-    )
+private fun StatusText(text: String, date: String, style: TextStyle) = Layout({
+    for (line in listOf(text, date)) Text(line, color = Otx.colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis, style = style)
+}) { (whole, short), constraints ->
+    val shown = (if (whole.maxIntrinsicWidth(Constraints.Infinity) <= constraints.maxWidth) whole else short).measure(constraints)
+    layout(shown.width, shown.height) { shown.place(0, 0) }
 }
 
 /** Refreshes a feed, or cancels that while it runs. */

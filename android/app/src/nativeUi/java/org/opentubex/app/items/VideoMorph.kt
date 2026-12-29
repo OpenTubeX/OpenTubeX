@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,7 +73,7 @@ internal fun Modifier.videoMorphTarget(): Modifier {
 @Composable
 internal fun VideoMorphLayer() {
     val source = VideoMorph.source ?: return
-    if (Otx.reducedMotion) return
+    if (Otx.reducedMotion) return SideEffect { if (VideoMorph.source === source) VideoMorph.source = null }
     var destination by remember(source) { mutableStateOf(source.bounds) }
     val progress = remember(source) { Animatable(0f) }
     LaunchedEffect(source) {

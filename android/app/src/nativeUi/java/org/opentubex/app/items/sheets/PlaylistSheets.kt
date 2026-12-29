@@ -398,13 +398,20 @@ internal fun showCreatePlaylist(
         var name by remember { mutableStateOf(title ?: default("title").orEmpty()) }
         var error by remember { mutableStateOf<String?>(null) }
         var isCreating by remember { mutableStateOf(false) }
-        val options by produceState(CreatePlaylistOptions()) {
-            value = try {
-                Core.call("playlists.createOptions", CreateVideos(videos, answersPrompt, default("sourcePlaylistId")))
-            } catch (failure: CoreException) {
-                value
+        /** Until these are here nothing can be created, as it could end up in the wrong place. */
+        val loaded by produceState<CreatePlaylistOptions?>(null) {
+            while (value == null) {
+                try {
+                    value = Core.call("playlists.createOptions", CreateVideos(videos, answersPrompt, default("sourcePlaylistId")))
+                } catch (failure: CoreException) {
+                    // The next page of the core tells.
+                    if (failure.isRestart) continue
+                    Effects.report(failure)
+                    return@produceState close()
+                }
             }
         }
+        val options = loaded ?: CreatePlaylistOptions()
         var addsNewSourceVideos by remember { mutableStateOf(false) }
         var choice by remember { mutableStateOf<Boolean?>(null) }
         // With playlist sync on, new playlists go to YouTube unless that is turned off here.
@@ -418,7 +425,7 @@ internal fun showCreatePlaylist(
         }
         val scope = rememberCoroutineScope()
         fun create() {
-            if (name.isBlank() || error != null || isCreating) return
+            if (loaded == null || name.isBlank() || error != null || isCreating) return
             isCreating = true
             scope.launch {
                 val isDone = try {
@@ -453,7 +460,7 @@ internal fun showCreatePlaylist(
             FtButtonGroup(Modifier.fillMaxWidth().padding(top = 8.dp + promptButtonGap), spreads = true) {
                 FtButton(
                     t("User Playlists.CreatePlaylistPrompt.Create"), ::create, icon = "playlist-add", tone = Tone.Primary,
-                    enabled = name.isNotBlank() && error == null && !isCreating,
+                    enabled = loaded != null && name.isNotBlank() && error == null && !isCreating,
                 )
                 FtButton(t("User Playlists.Cancel"), close, icon = "xmark", variant = ButtonVariant.Outlined)
             }

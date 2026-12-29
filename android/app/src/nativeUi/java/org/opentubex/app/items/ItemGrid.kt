@@ -36,7 +36,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -238,7 +237,6 @@ fun ItemGrid(
         val inputMode = LocalInputModeManager.current
         LaunchedEffect(handover) { handover.follow() }
         LaunchedEffect(handover) {
-            if (inputMode.inputMode != InputMode.Keyboard) return@LaunchedEffect
             fun places() = buildMap {
                 var start = 0
                 for (entry in shown) {
@@ -246,7 +244,7 @@ fun ItemGrid(
                     start += entry.size
                 }
             }
-            handover.giveBack(::places) { index ->
+            handover.giveBack(inputMode, ::places) { index ->
                 withFrameNanos {}
                 if (scroll.grid.layoutInfo.visibleItemsInfo.none { it.index == index }) scroll.grid.scrollToItem(index)
             }

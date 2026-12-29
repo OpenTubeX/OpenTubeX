@@ -42,6 +42,7 @@ import org.opentubex.app.core.Core
 import org.opentubex.app.core.CoreException
 import org.opentubex.app.core.t
 import org.opentubex.app.design.*
+import org.opentubex.app.shell.organizer.TabPreviews
 
 @Immutable
 @Serializable
@@ -60,6 +61,10 @@ private class StoragePart(val key: String, val label: String, val hint: String? 
 @Serializable
 private class StorageItem(val size: String = "", val isEmpty: Boolean = false)
 
+/** @property tabPreviews the size of the tabs' pictures, which the app keeps itself */
+@Serializable
+private class MeasureInput(val tabPreviews: Long)
+
 @Serializable
 private class ClearInput(val what: String)
 
@@ -72,7 +77,7 @@ private object StorageMeasure {
 
     suspend fun measure() {
         try {
-            use = Core.call<StorageUse>("settings.storage")
+            use = Core.call<MeasureInput, StorageUse>("settings.storage", MeasureInput(TabPreviews.size()))
             failed = null
         } catch (error: CoreException) {
             if (!error.isRestart) failed = error.message
@@ -83,11 +88,12 @@ private object StorageMeasure {
 /** What the destructive button of a row clears, see `settings.clearStorage`. */
 private val CLEANUPS = mapOf(
     "unfinishedDownloads" to listOf(null, "partialDownloads"), "subscriptionFeedCache" to listOf("subscriptionFeeds"), "channelIndex" to listOf("channelIndex"),
-    "sessionSearchCache" to listOf("sessionSearches"), "browserCaches" to listOf("cache"), "tabImageCache" to listOf("tabImages"), "languageModels" to listOf(null, "languageModels"),
+    "sessionSearchCache" to listOf("sessionSearches"), "browserCaches" to listOf("cache"), "tabImageCache" to listOf(TAB_IMAGES), "languageModels" to listOf(null, "languageModels"),
     "watchHistory" to listOf("watchHistory", "watchStatistics"), "recommendationData" to listOf("recommendations"), "searchHistoryData" to listOf("searchHistory"),
     "subscriptionsAndProfiles" to listOf("subscriptionsAndProfiles"), "playlistsData" to listOf("playlists"), "factoryReset" to listOf(null, FACTORY_RESET),
 )
 private const val FACTORY_RESET = "factoryReset"
+private const val TAB_IMAGES = "tabImages"
 
 // The colors of StorageSettings.css: seven that stay apart beside any other, also with color blindness.
 private val LIGHT_COLORS = listOf(0xFF2088C5, 0xFFA85400, 0xFF4BB793, 0xFFD89C39, 0xFFC75991, 0xFF247E54, 0xFF7A4BBA).map(::Color)
@@ -191,6 +197,7 @@ private fun SettingsScope.clear(what: String, button: SettingsTree.ActionButton)
     overlays.confirm(t(confirmation.labelKey), confirmation.effectKeys.joinToString("\n\n") { t(it) }, t(confirmation.confirmKey), button.icon ?: "trash") {
         StorageMeasure.clearing = what
         actions.run({ StorageMeasure.clearing = null }) {
+            if (what == TAB_IMAGES) TabPreviews.clear()
             if (what == FACTORY_RESET) tell("settings.factoryReset") else tell("settings.clearStorage", ClearInput(what))
             StorageMeasure.clearing = null
             StorageMeasure.measure()

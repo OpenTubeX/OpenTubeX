@@ -205,13 +205,20 @@ private fun NameDialog(isValid: Boolean, initial: String, onClosed: () -> Unit, 
     var name by rememberSaveable { mutableStateOf(initial) }
     val isReady = name.isNotBlank() && isValid
     val scope = rememberCoroutineScope()
-    // Stays open for another name when a template already has this one.
-    fun save(close: () -> Unit) = scope.launch { if (onSave(name.trim())) close() }
+    var isSaving by remember { mutableStateOf(false) }
+    fun save(close: () -> Unit) {
+        if (!isReady || isSaving) return
+        isSaving = true
+        scope.launch {
+            // Stays open for another name when a template already has this one.
+            if (onSave(name.trim())) close() else isSaving = false
+        }
+    }
     FormDialog(t("Downloads.Save Template"), onClosed, buttons = { close ->
-        FtButton(t("Downloads.Save Template"), { save(close) }, icon = "floppy-disk", tone = Tone.Primary, enabled = isReady)
+        FtButton(t("Downloads.Save Template"), { save(close) }, icon = "floppy-disk", tone = Tone.Primary, enabled = isReady && !isSaving)
         FtButton(t("Cancel"), close, icon = "xmark", variant = ButtonVariant.Outlined)
     }) {
-        FtTextField(name, { name = it }, t("Downloads.Template Name"), Modifier.fillMaxWidth(), icon = "hashtag", placeholder = t("Form Inputs.Template Name Example"), maxLength = 100, onSubmit = { if (isReady) save(onClosed) })
+        FtTextField(name, { name = it }, t("Downloads.Template Name"), Modifier.fillMaxWidth(), icon = "hashtag", placeholder = t("Form Inputs.Template Name Example"), maxLength = 100, onSubmit = { save(onClosed) })
     }
 }
 

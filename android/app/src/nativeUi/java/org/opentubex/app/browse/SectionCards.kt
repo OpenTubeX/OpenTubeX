@@ -90,7 +90,8 @@ private fun cardsOf(grid: LazyGridState, density: Density, beyond: Float): List<
             room = with(density) { gap.start.toPx() }
         } else {
             if (start == null) start = if (item.index == 0 || cards.isNotEmpty()) offset - room else -beyond
-            last = offset + item.size.height
+            // Cards beside each other can differ in height.
+            last = maxOf(last, offset + item.size.height)
         }
     }
     start?.let { cards += it..if (info.visibleItemsInfo.last().index == info.totalItemsCount - 1) last + with(density) { CARD_END.toPx() } else last + beyond }
