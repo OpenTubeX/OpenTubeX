@@ -103,8 +103,16 @@ export function cleanupOverlayText(locale, overlayText, humanMessages) {
   const pathsToRemove = new Set(removedPaths)
 
   function pairRange(pair) {
-    const start = overlayText.lastIndexOf('\n', pair.key.range[0] - 1) + 1
+    let start = overlayText.lastIndexOf('\n', pair.key.range[0] - 1) + 1
     const end = pair.value?.range?.[2] ?? pair.key.range[2]
+
+    // Comments directly above describe the pair, except the file's header on the first line
+    while (start > 0) {
+      const previous = overlayText.lastIndexOf('\n', start - 2) + 1
+      if (previous === 0 || !/^ *#/.test(overlayText.slice(previous, start))) break
+      start = previous
+    }
+
     return { start, end }
   }
 
@@ -130,11 +138,22 @@ export function cleanupOverlayText(locale, overlayText, humanMessages) {
   }
 
   const { ranges } = removalRanges(document.contents)
-  const output = ranges
-    .sort((left, right) => right.start - left.start)
-    .reduce((text, range) => text.slice(0, range.start) + text.slice(range.end), overlayText)
+  let output = ''
+  let position = 0
 
-  return { output, removedPaths }
+  function keepUntil(end) {
+    const kept = overlayText.slice(position, end)
+    // lint-yml allows one blank line in a row, so drop those that would follow another
+    output += output.endsWith('\n\n') ? kept.replace(/^\n+/, '') : kept
+  }
+
+  for (const { start, end } of ranges.sort((left, right) => left.start - right.start)) {
+    keepUntil(start)
+    position = end
+  }
+  keepUntil(overlayText.length)
+
+  return { output: `${output.trimEnd()}\n`, removedPaths }
 }
 
 function assertEligibleLocale(locale) {
