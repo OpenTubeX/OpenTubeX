@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -213,7 +214,7 @@ private fun Bar(
                     val down = awaitFirstDown(requireUnconsumed = false)
                     if (!resting) return@awaitEachGesture
                     val onButton = down.isConsumed
-                    val velocity = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
+                    val velocity = VelocityTracker().apply { addPointerInputChange(down) }
                     var way = Way.Undecided
                     var moved = Offset.Zero
                     var isPast = false
@@ -221,7 +222,7 @@ private fun Bar(
                         while (true) {
                             val event = awaitEventOf(down.id) ?: return@awaitEachGesture undo(way)
                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                            velocity.addPosition(change.uptimeMillis, change.position)
+                            velocity.addPointerInputChange(change)
                             moved = change.position - down.position
                             if (!change.pressed) {
                                 val elapsed = max(1L, change.uptimeMillis - down.uptimeMillis)
