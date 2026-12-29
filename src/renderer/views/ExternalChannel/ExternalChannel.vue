@@ -177,7 +177,7 @@ import { rememberPlatformPageLink } from '../../helpers/platformPageLinks'
 import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { formatSubscriberCount, openExternalLink } from '../../helpers/utils'
 import { selectAdjacentTab } from '../../helpers/tabKeys'
-import { useTabAvatar, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
+import { useIncognitoTab, useTabAvatar, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
 import { getPlatform } from '../../../platforms/index'
 import { getPlatformChannelKey, PLATFORM_ICONS } from '../../../platforms/routes'
 import { appendPlatformResults } from '../../../platforms/results'
@@ -192,6 +192,7 @@ const TAB_ICONS = {
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const isIncognitoTab = useIncognitoTab()
 const setTabTitle = useTabTitle()
 const setTabAvatar = useTabAvatar()
 const headingId = useId()
@@ -300,9 +301,10 @@ function showChannel(shown, tab, pageRoute) {
 }
 
 /**
- * Keeps the loaded tabs for going back to the channel.
+ * Keeps the loaded tabs for going back to the channel. Every tab reuses them, so incognito ones leave no trace.
  */
 function rememberLoadedPages() {
+  if (isIncognitoTab.value) return
   const loaded = Object.entries(pages).flatMap(([tab, { results, continuation, loaded }]) =>
     loaded ? [[tab, { results, continuation }]] : [])
   rememberChannel(channelKey.platform, channelKey.id, channel.value, Object.fromEntries(loaded), channelLoad)

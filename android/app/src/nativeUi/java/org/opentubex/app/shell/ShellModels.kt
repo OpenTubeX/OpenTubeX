@@ -19,6 +19,8 @@ data class NavigationPin(
     val icon: String? = null,
     val emoji: String? = null,
     val image: String? = null,
+    /** Whether the subscriptions show this group. */
+    val selected: Boolean = false,
 )
 
 enum class PinKind(val id: String) { Playlists("playlists"), Groups("groups"), Channels("channels") }

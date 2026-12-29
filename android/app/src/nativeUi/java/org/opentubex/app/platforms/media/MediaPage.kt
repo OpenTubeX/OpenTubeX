@@ -3,6 +3,7 @@ package org.opentubex.app.platforms.media
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,12 +18,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +69,7 @@ import org.opentubex.app.watch.PAGE_GUTTER
 import org.opentubex.app.watch.PAGE_TOP
 import org.opentubex.app.watch.PageSheet
 import org.opentubex.app.watch.PanelPlace
+import org.opentubex.app.watch.PanelPlaces
 import org.opentubex.app.watch.PhoneDescriptionCard
 import org.opentubex.app.watch.PhonePlaylistCard
 import org.opentubex.app.watch.PhoneQueueCard
@@ -76,10 +78,9 @@ import org.opentubex.app.watch.WatchPanel
 import org.opentubex.app.watch.WatchPanelContent
 import org.opentubex.app.watch.WatchUi
 import org.opentubex.app.watch.cardMargin
+import org.opentubex.app.watch.fittingColumns
 import org.opentubex.app.watch.hasDescription
 
-/** The sidebar needs this much beside the media, as in scss-partials/_watch-layout.scss. */
-private val SIDEBAR_FROM = 1051.dp
 private const val VIDEO_RATIO = 16f / 9f
 
 /** Media of another site: its player, what yt-dlp knows about it, and panels such as the chat of a Twitch stream. */
@@ -113,13 +114,15 @@ fun MediaPage(page: PageState) {
     if (ui != null) FollowWatchPage(watch, handle, videoId = null)
     val window = Otx.window
     watch.usesSheets = window.isPhone
+    if (window.isPhone) SideEffect { watch.columns = 0 }
     val isLight = !Otx.colors.isDark
     if (ui != null) {
-        LaunchedEffect(ui, window.isPhone, window.isNarrow, window.width > window.height, isLight) {
+        LaunchedEffect(ui, window.isPhone, window.isNarrow, window.width > window.height, isLight, watch.columns) {
             ui.call("watch.layout") {
                 put("phone", window.isPhone)
                 put("narrow", window.isNarrow)
                 put("portrait", window.width <= window.height)
+                put("columns", watch.columns)
                 put("lightTheme", isLight)
             }
         }
@@ -181,27 +184,29 @@ private fun PhoneLayout(page: PageState, state: MediaState?, ui: MediaUi?, watch
 private fun LazyListScope.details(state: MediaState, ui: MediaUi, watch: WatchUi, isWide: Boolean) {
     item("details") { GlowingCard { DetailsCard(state, ui, watch) } }
     if (state.metadata.rows.isNotEmpty()) item("metadata") { GlowingCard { MetadataCard(state.metadata) } }
-    val video = watch.video
-    if (video?.hasDescription == true) item("description") {
-        if (isWide) GlowingCard(onlyExpanded = true) { DescriptionCard(watch, video) } else PhoneDescriptionCard(video, { watch.open(WatchPanel.Description) })
-    }
     if (isWide) return
+    watch.video?.takeIf { it.hasDescription }?.let { video -> item("description") { PhoneDescriptionCard(video, { watch.open(WatchPanel.Description) }) } }
     watch.state?.panels?.nextInQueue?.let { title -> item("queue") { PhoneQueueCard(title, { watch.open(WatchPanel.Queue) }) } }
     if (state.panels.playlist) item("playlist") { PhonePlaylistCard({ watch.open(WatchPanel.Playlist) }) }
 }
 
 /** The media with its details, and panels beside them, or below where the window is too narrow. */
 @Composable
-private fun WideLayout(page: PageState, state: MediaState?, ui: MediaUi?, watch: WatchUi) {
-    val panels = state?.panels ?: MediaPanels()
-    val hasPanels = panels.chatOpen || panels.transcriptOpen || panels.chaptersOpen || panels.queue || panels.playlist
-    val isBeside = hasPanels && Otx.window.width >= SIDEBAR_FROM && !panels.theater
-    val bottom = LocalPagePadding.current.calculateBottomPadding()
-    Row(Modifier.fillMaxSize().padding(horizontal = PAGE_GUTTER + cardMargin()).padding(top = if (Otx.window.width > 680.dp) PAGE_TOP else PAGE_GUTTER), Arrangement.spacedBy(16.dp)) {
-        LazyColumn(
-            Modifier.weight(2f).fillMaxHeight(), contentPadding = PaddingValues(bottom = bottom + 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+private fun WideLayout(page: PageState, state: MediaState?, ui: MediaUi?, watch: WatchUi) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val fitting = fittingColumns(maxWidth)
+    SideEffect { watch.columns = fitting }
+    val places = watch.state?.places ?: PanelPlaces(shown = emptySet())
+    val layout = places.layoutFor(fitting)
+    // In theater mode, all panels follow below.
+    val isBeside = fitting > 0 && state != null && ui != null && !state.isAgeRestricted && !state.panels.theater
+    val hasStart = isBeside && places.hasShown(layout.start)
+    val hasEnd = isBeside && places.hasShown(layout.end)
+    val padding = PaddingValues(bottom = LocalPagePadding.current.calculateBottomPadding() + 16.dp)
+    val margin = PAGE_GUTTER + cardMargin()
+    val side = Modifier.width((maxWidth - margin * 2).let { if (hasStart && hasEnd) maxOf((it - 32.dp) / 4, 300.dp) else maxOf((it - 16.dp) / 3, 380.dp) })
+    Row(Modifier.fillMaxSize().padding(horizontal = margin).padding(top = if (Otx.window.width > 680.dp) PAGE_TOP else PAGE_GUTTER), Arrangement.spacedBy(16.dp)) {
+        if (hasStart) SideColumn(layout.start, state!!, ui!!, watch, side, padding)
+        LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = padding, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (state?.error != null && ui != null) item("error") { Box(Modifier.fillMaxWidth().cardBackground(Otx.shapes.large).heightIn(max = 480.dp)) { ErrorPage(state.error, ui) } }
             else if (state?.isAgeRestricted == true) item("ageRestricted") { AgeRestricted() }
             else {
@@ -213,38 +218,65 @@ private fun WideLayout(page: PageState, state: MediaState?, ui: MediaUi?, watch:
                 }
                 if (state == null || ui == null || state.loading != null) item("skeleton") { DetailsSkeleton() } else details(state, ui, watch, isWide = true)
             }
-            if (!isBeside && state != null && ui != null) sidePanels(state, ui, watch)
+            // Only the notice shows for what the viewer must not see.
+            if (state != null && ui != null && !state.isAgeRestricted) for (id in if (isBeside) layout.below else layout.below + layout.start + layout.end) panel(id, state, ui, watch)
         }
-        if (isBeside && state != null && ui != null) LazyColumn(
-            Modifier.weight(1f).widthIn(min = 380.dp).fillMaxHeight(), rememberSideScroll(panels, state.hasDetails), contentPadding = PaddingValues(bottom = bottom + 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) { sidePanels(state, ui, watch) }
+        if (hasEnd) SideColumn(layout.end, state!!, ui!!, watch, side, padding)
     }
 }
 
-/** Panels open above the ones that are there. The list would keep its place at those, and leave the new one out of view. */
+/** The panels at one side of the media. */
 @Composable
-private fun rememberSideScroll(panels: MediaPanels, hasDetails: Boolean): LazyListState {
+private fun SideColumn(ids: List<String>, state: MediaState, ui: MediaUi, watch: WatchUi, modifier: Modifier, padding: PaddingValues) {
     val scroll = rememberLazyListState()
-    LaunchedEffect(panels.chaptersOpen, panels.transcriptOpen, panels.chatOpen, hasDetails) { scroll.requestScrollToItem(0) }
-    return scroll
+    val shown = ids.filter { hasPanel(it, state, watch) }
+    var known by remember { mutableStateOf(shown) }
+    var hadDetails by remember { mutableStateOf(state.hasDetails) }
+    // Panels can open above what is in view, or below it. The list would keep its place, and leave the new one out of view.
+    LaunchedEffect(shown, state.hasDetails) {
+        val added = shown - known.toSet()
+        // Other media starts at the top. Its description can arrive after the rest of it.
+        if (state.hasDetails != hadDetails || "description" in added) scroll.requestScrollToItem(0)
+        else added.firstOrNull { it in OPENED_BY_USER }?.let { scroll.requestScrollToItem(shown.indexOf(it)) }
+        known = shown
+        hadDetails = state.hasDetails
+    }
+    LazyColumn(modifier.fillMaxHeight(), scroll, contentPadding = padding, verticalArrangement = Arrangement.spacedBy(16.dp)) { for (id in ids) panel(id, state, ui, watch) }
 }
 
 private val CHAT_SKELETON_HEIGHT = 500.dp
 private const val CHAT_SKELETON_ROWS = 12
 
-private fun LazyListScope.sidePanels(state: MediaState, ui: MediaUi, watch: WatchUi) {
-    val panels = state.panels
+/** The panels that open and close while the media plays. The others come and go by themselves. */
+private val OPENED_BY_USER = setOf("chapters", "transcript", "liveChat")
+
+/** Whether the media has a panel that a layout places, and it is open. */
+private fun hasPanel(id: String, state: MediaState, watch: WatchUi): Boolean = when (id) {
+    "description" -> state.hasDetails && watch.video?.hasDescription == true
+    "chapters" -> state.panels.chaptersOpen
+    "transcript" -> state.panels.transcriptOpen
+    "liveChat" -> state.panels.chatOpen && (state.hasDetails || state.loading != null)
+    "queue" -> state.panels.queue
+    "playlist" -> state.panels.playlist
+    else -> false
+}
+
+/** One of the panels that a layout places, as one entry of the list, if it shows. */
+private fun LazyListScope.panel(id: String, state: MediaState, ui: MediaUi, watch: WatchUi) {
+    if (!hasPanel(id, state, watch)) return
     fun panel(panel: WatchPanel) = item(panel.id) {
         GlowingCard(onlyExpanded = panel == WatchPanel.Chapters) { ResizableCard(panel) { WatchPanelContent(watch, panel, PanelPlace.Card, { watch.toggle(panel) }, it) } }
     }
-    if (panels.chaptersOpen) panel(WatchPanel.Chapters)
-    if (panels.transcriptOpen) panel(WatchPanel.Transcript)
-    if (panels.chatOpen && state.hasDetails) item("chat") {
-        GlowingCard { FtCard(padding = PaddingValues(0.dp)) { TwitchChatPanel(ui, state.chat, PanelPlace.Card, { watch.toggle(WatchPanel.Chat) }) } }
-    } else if (panels.chatOpen && state.loading != null) item("chat") { ChatSkeleton() }
-    if (panels.queue) panel(WatchPanel.Queue)
-    if (panels.playlist) panel(WatchPanel.Playlist)
+    when (id) {
+        "description" -> watch.video?.let { video -> item("description") { GlowingCard(onlyExpanded = true) { DescriptionCard(watch, video) } } }
+        "chapters" -> panel(WatchPanel.Chapters)
+        "transcript" -> panel(WatchPanel.Transcript)
+        "liveChat" -> if (state.hasDetails) item("chat") {
+            GlowingCard { FtCard(padding = PaddingValues(0.dp)) { TwitchChatPanel(ui, state.chat, PanelPlace.Card, { watch.toggle(WatchPanel.Chat) }) } }
+        } else item("chat") { ChatSkeleton() }
+        "queue" -> panel(WatchPanel.Queue)
+        "playlist" -> panel(WatchPanel.Playlist)
+    }
 }
 
 /** Takes the place of the Twitch chat that opens with the media. */

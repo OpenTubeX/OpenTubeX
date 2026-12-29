@@ -51,7 +51,7 @@ private val LocalTabsHeight = staticCompositionLocalOf { 0.dp }
 
 /** A drawing of what is changed above the list that changes it, or beside it where there is room. */
 @Composable
-private fun Customizer(preview: @Composable (Modifier) -> Unit, editor: @Composable (Modifier) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+internal fun Customizer(preview: @Composable (Modifier) -> Unit, editor: @Composable (Modifier) -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
     // A share of the page with its tabs, without what the system draws over.
     val previewHeight = ((maxHeight + LocalTabsHeight.current - LocalPageInsets.current.calculateBottomPadding()) * 0.3f).coerceIn(120.dp, 280.dp)
     if (maxWidth <= 760.dp) {

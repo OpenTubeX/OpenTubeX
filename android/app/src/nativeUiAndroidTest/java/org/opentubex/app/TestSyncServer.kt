@@ -128,7 +128,7 @@ internal class TestSyncServer(private val app: NativeApp) {
         val pair = label("Settings.Sync Settings.Pair With Existing Device")
         app.screen.scrollTo(pair)
         app.screen.click(label("Settings.Sync Settings.Log In")) { it.bounds.top > app.screen.waitFor(pair).bounds.top }
-        app.screen.waitFor(label("Settings.Sync Settings.Sync completed"))
+        app.awaitMessage(label("Settings.Sync Settings.Sync completed"), timeoutMs = 90_000)
         app.dismissToasts()
     }
 

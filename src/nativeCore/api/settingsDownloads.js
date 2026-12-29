@@ -4,13 +4,12 @@
 // ExternalSoftwareSettings.vue.
 import { computed, ref, shallowRef } from 'vue'
 import { YT_DLP_COOKIE_USES } from '../../ytDlpCookieUses.js'
-import { isSafeDownloadFilenameTemplate } from '../../ytDlpArguments.js'
 import { isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../../ytDlpVersion.js'
 import {
   DEFAULT_AUTOMATIC_DOWNLOAD_RULE, NO_MEDIA_TEMPLATE, normalizeAutomaticDownloadRule, parseAutomaticDownloadRules,
 } from '../../renderer/helpers/automaticDownloadRules.js'
 import {
-  baseDownloadOptions, DEFAULT_DOWNLOAD_TEMPLATES, getDownloadTemplateOptions, invalidDownloadTimes,
+  baseDownloadOptions, DEFAULT_DOWNLOAD_TEMPLATES, getDownloadTemplateOptions,
   normalizeDownloadOptions, parseCustomDownloadTemplates,
 } from '../../renderer/helpers/downloadTemplates.js'
 import { CHANNEL_SEARCH_FIELDS, filterBySearch } from '../../renderer/helpers/localSearch.js'
@@ -21,6 +20,7 @@ import { DEFAULT_THUMBNAIL_FILENAME_PATTERN, parseThumbnailFileName } from '../.
 import { ytDlp } from '../../renderer/helpers/ytDlp.js'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import store from '../../renderer/store/index'
+import { areDownloadOptionsValid, downloadOptionErrors } from '../format/downloadOptions.js'
 import { subscriptionsByName } from './settingsLists.js'
 import { saveSetting } from './settingsSave.js'
 import { errorText, locale, t, toastDone, toastError } from './settingsText.js'
@@ -170,16 +170,11 @@ export const settingDownloadsApi = {
       : kind === 'custom' ? getDownloadTemplateOptions(`template:${name}`, customTemplates()) : null
     return normalizeDownloadOptions(options ?? {}, base)
   },
-  /** @param {{ template: string }} input */
-  'settings.isSafeFileNameTemplate': ({ template }) => isSafeDownloadFilenameTemplate(template),
+  /** @param {{ options: Record<string, any> }} input */
+  'settings.downloadTemplateErrors': ({ options }) => downloadOptionErrors(options),
   /** @param {{ name: string, previousName: string, options: Record<string, any> }} input */
   'settings.saveDownloadTemplate': async ({ name, previousName, options }) => {
-    // The page shows this error too, but only once it was answered.
-    if (!isSafeDownloadFilenameTemplate(options.filenameTemplate)) return false
-    if (Object.values(invalidDownloadTimes(/** @type {any} */ (options))).includes(true)) {
-      toastError(t('Downloads.Time Range Invalid'))
-      return false
-    }
+    if (!areDownloadOptionsValid(options)) return false
     const outcome = await saveDownloadTemplate({ name, options: normalizeDownloadOptions(options, baseDownloadOptions(locale())) }, previousName)
     if (outcome === 'taken') {
       toastError(t('Downloads.Template Name Exists', { name }))

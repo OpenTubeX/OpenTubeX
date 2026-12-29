@@ -13,7 +13,7 @@ import {
   isExternalMediaHistoryId,
 } from '../../renderer/helpers/externalMediaHistory'
 import { hasExactPublicationDate } from '../../renderer/helpers/feed-metadata.js'
-import { getHistoryEntryProgress, isHistoryEntryWatched } from '../../renderer/helpers/history.js'
+import { getHistoryEntryProgress, isHistoryEntryWatched, lastViewedPlaylistQuery } from '../../renderer/helpers/history.js'
 import { followsItemChannel } from '../../renderer/helpers/platformFeed'
 import { isPlatformEnabled } from '../../renderer/helpers/platformEnabled'
 import { getRssFeedLinkAttributes, findMediaFileFeedUrl } from '../../renderer/helpers/rssFeedLinks'
@@ -85,18 +85,34 @@ function watchDateText(historyEntry) {
   return t('Video.Watched On', { date: dateTimeText(time) })
 }
 
+/**
+ * The query for the playlist of a list, or for the one that a video was last watched in.
+ * @param {string | null} historyId @param {string | undefined} playlistItemId @param {ItemContext} context
+ * @returns {Record<string, string | undefined>}
+ */
+function playlistQuery(historyId, playlistItemId, { playlist, lastViewedPlaylist }) {
+  if (playlist) return { playlistId: playlist.id, playlistType: playlist.type, playlistItemId }
+  if (!lastViewedPlaylist || historyId === null || !store.getters.getSaveVideoHistoryWithLastViewedPlaylist) return {}
+  return lastViewedPlaylistQuery(store.getters.getHistoryCacheById[historyId])
+}
+
+/**
+ * What media of another site opens with. Only playlists of the user have such media.
+ * @param {string} url @param {string | undefined} playlistItemId @param {ItemContext} context
+ */
+export function mediaRoute(url, playlistItemId, context) {
+  const { playlist } = context
+  return {
+    path: '/external-media',
+    query: { url, ...(playlist && playlist.type !== 'user' ? {} : playlistQuery(getExternalMediaHistoryId(url), playlistItemId, context)) },
+  }
+}
+
 /** What a video opens with, like the links of the other apps' cards. @param {any} video @param {ItemContext} context */
 export function videoRoute(video, context) {
   const { getters } = store
   const { playlist } = context
-  const history = getters.getHistoryCacheById[video.videoId]
-  const last = !playlist && context.lastViewedPlaylist && getters.getSaveVideoHistoryWithLastViewedPlaylist ? history : undefined
-  /** @type {Record<string, string | undefined>} */
-  const query = {
-    playlistId: playlist?.id ?? last?.lastViewedPlaylistId,
-    playlistType: playlist ? playlist.type : last?.lastViewedPlaylistType,
-    playlistItemId: playlist ? video.playlistItemId : last?.lastViewedPlaylistItemId,
-  }
+  const query = playlistQuery(video.videoId, video.playlistItemId, context)
   // A YouTube playlist can list a video more than once, so the entry at this position opens.
   if (playlist && playlist.type !== 'user' && !query.playlistItemId && Number.isInteger(video.index)) query.playlistItemIndex = String(video.index)
   if (playlist?.sortOrder) query.playlistSortOrder = playlist.sortOrder
@@ -410,11 +426,7 @@ function formatMedia(data, context) {
       }
     : undefined
   const chapters = getters.getHideChapters || item.isLive ? [] : item.chapters ?? []
-  const { playlist } = context
-  const route = {
-    path: '/external-media',
-    query: { url: item.url, ...(playlist?.type === 'user' ? { playlistId: playlist.id, playlistType: 'user', playlistItemId: data.playlistItemId } : {}) },
-  }
+  const route = mediaRoute(item.url, data.playlistItemId, context)
   return {
     id: historyId ?? item.url,
     type: 'media',

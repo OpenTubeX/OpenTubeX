@@ -349,6 +349,7 @@
               "control": "select",
               "settingId": "aiVideoSummaryMode",
               "labelKey": "Settings.Distraction Free Settings.AI Video Summaries",
+              "descriptionKey": "Tooltips.Distraction Free Settings.AI Video Summaries",
               "icon": ["fas", "robot"],
               "groupTitleKey": "Settings.Distraction Free Settings.Sections.Watch Page",
               "options": [

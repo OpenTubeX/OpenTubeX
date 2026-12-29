@@ -26,7 +26,7 @@ private val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
 /** Incognito tabs leave nothing behind, and other tabs keep their history only when the user wants that. */
 fun TabSession.persisted(rememberHistory: Boolean): TabSession {
-    fun Tab.trimmed() = (if (rememberHistory) this else copy(history = listOf(entry), historyIndex = 0))
+    fun Tab.trimmed() = (if (rememberHistory) this else copy(history = listOf(entry), historyIndex = 0)).let { it.copy(history = it.history.map(HistoryEntry::persisted)) }
         .copy(isLoading = false, isPlaying = false, mountRevision = 1, load = if (isUnloaded) TabLoad.Unloaded else TabLoad.Loaded)
     val kept = tabs.filterNot(Tab::isIncognito).map(Tab::trimmed)
     return copy(
@@ -34,6 +34,14 @@ fun TabSession.persisted(rememberHistory: Boolean): TabSession {
         closedTabs = closedTabs.map(Tab::trimmed),
         activeTabId = kept.find { it.id == activeTabId }?.id ?: kept.firstOrNull()?.id.orEmpty(),
     )
+}
+
+/** Without the position that a reload continues at, as a restored tab uses the newer saved one. */
+private fun HistoryEntry.persisted(): HistoryEntry {
+    if ("oneTimeTimestamp=" !in route) return this
+    val address = route.substringBefore('#')
+    val query = address.substringAfter('?', "").split('&').filterNot { it.startsWith("oneTimeTimestamp=") }
+    return copy(route = address.substringBefore('?') + (if (query.isEmpty()) "" else query.joinToString("&", "?")) + route.removePrefix(address))
 }
 
 /** The file with the open tabs. It holds the pages the user visits, so backups leave it out. */

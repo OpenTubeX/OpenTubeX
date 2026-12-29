@@ -208,9 +208,8 @@ export const tabApi = {
   },
   /** @param {{ tabId: string, deviceId: string }} input */
   'shell.sendTab': async ({ tabId, deviceId }) => {
-    const index = getReceivingDevices().findIndex((/** @type {any} */ device) => device.id === deviceId)
     const tab = store.getters.getTabById(tabId)
-    if (tab) await getTabDeviceMenuItem([tab], t)?.submenu[index]?.run()
+    if (tab) await getTabDeviceMenuItem([tab], t)?.submenu.find(({ id }) => id === deviceId)?.run()
   },
   /** @param {{ key: string, tabId?: string }} input all tabs of the session, or one */
   'shell.openSession': ({ key, tabId }) => {

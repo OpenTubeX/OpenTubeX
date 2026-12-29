@@ -88,6 +88,8 @@ internal class TypedText(initial: String, private val send: (String) -> Unit) {
     private var sent: String? = null
 
     fun type(text: String) {
+        // The core would not answer with what it already has, so nothing would clear [sent].
+        if (text == value) return
         value = text
         sent = text
         send(text)

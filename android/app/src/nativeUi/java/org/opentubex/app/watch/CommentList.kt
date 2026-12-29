@@ -129,9 +129,9 @@ internal fun rememberIsNarrow(scroll: LazyListState, padding: Dp): Boolean {
     return isNarrow
 }
 
-/** The comments in a panel of their own, below the player of a phone or beside a video that fills the window. */
+/** The comments in a panel of their own: below the player of a phone, or beside the video. */
 @Composable
-internal fun CommentsPanel(ui: WatchUi, place: PanelPlace, onClose: () -> Unit, modifier: Modifier = Modifier) {
+internal fun CommentsPanel(ui: WatchUi, place: PanelPlace, onClose: (() -> Unit)?, modifier: Modifier = Modifier) {
     val session = ui.sessionId
     Column(modifier) {
         // The section only exists once the video has started.
@@ -145,7 +145,7 @@ internal fun CommentsPanel(ui: WatchUi, place: PanelPlace, onClose: () -> Unit, 
         val scroll = rememberLazyListState()
         StayAtTop(comments, scroll)
         val isNarrow = rememberIsNarrow(scroll, 0.dp)
-        LazyColumn(Modifier.weight(1f).fillMaxWidth().recordsBackdrop(backdrop).ftScrollbar(scroll), scroll) {
+        LazyColumn(panelBody(place).recordsBackdrop(backdrop).ftScrollbar(scroll), scroll) {
             comments(comments, ui.navigator, ui::seek, isNarrow, inset = if (place == PanelPlace.Dock) 0.dp else PADDING, isPanel = true)
         }
         ShowHighlighted(comments, scroll, isPanel = true)

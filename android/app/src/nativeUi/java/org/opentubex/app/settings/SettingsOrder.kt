@@ -1,7 +1,9 @@
 package org.opentubex.app.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -201,6 +203,7 @@ private fun AddItemsDialog(title: String, available: List<OrderedItem>, onAdd: (
 /**
  * A handle, the item, and buttons that move it without dragging.
  *
+ * @param detail a second line below the name
  * @param heads whether it is the heading of the items below it, which a tint sets apart
  * @param inset space around the name, and before the icon of what is below a heading
  */
@@ -211,6 +214,7 @@ internal fun ReorderableCollectionItemScope.OrderRow(
     isLast: Boolean,
     isDragging: Boolean,
     note: String? = null,
+    detail: String? = null,
     handle: @Composable ReorderableCollectionItemScope.(Modifier) -> Modifier,
     onMove: ((Int) -> Unit)?,
     onRemove: (() -> Unit)?,
@@ -233,13 +237,16 @@ internal fun ReorderableCollectionItemScope.OrderRow(
         if (onMove != null) Box(handle(Modifier.size(44.dp)).clearAndSetSemantics { }, Alignment.Center) { FtIcon("grip", null, Modifier.size(19.2.dp), colors.textSecondary) }
         // In a group, the icons stand further in than that of its heading, and the names line up.
         if (item.icon != null) Box(Modifier.width(24.dp).offset(x = if (heads) 0.dp else inset)) { FtIcon(item.icon, null, Modifier.size(19.2.dp), colors.textSecondary) }
-        Text(
-            buildAnnotatedString {
-                append(item.label)
-                if (note != null) withStyle(SpanStyle(colors.textSecondary)) { append(" $note") }
-            },
-            Modifier.weight(1f).padding(horizontal = inset), colors.text, style = if (heads) Otx.type.plain.copy(fontWeight = FontWeight.Bold) else Otx.type.plain,
-        )
+        Column(Modifier.weight(1f).padding(horizontal = inset, vertical = if (detail == null) 0.dp else 8.dp), Arrangement.spacedBy(2.dp)) {
+            Text(
+                buildAnnotatedString {
+                    append(item.label)
+                    if (note != null) withStyle(SpanStyle(colors.textSecondary)) { append(" $note") }
+                },
+                color = colors.text, style = if (heads) Otx.type.plain.copy(fontWeight = FontWeight.Bold) else Otx.type.plain,
+            )
+            if (detail != null) Text(detail, color = colors.textSecondary, style = Otx.type.plainSmall)
+        }
         // The rows are tall enough to hit buttons that are side by side.
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 40.dp) {
             if (onMove != null) {

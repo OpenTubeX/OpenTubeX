@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +47,7 @@ import org.opentubex.app.items.act
 import org.opentubex.app.items.rememberItemList
 import org.opentubex.app.items.rememberItemScroll
 import org.opentubex.app.items.rememberPageSlice
+import org.opentubex.app.library.ask
 import org.opentubex.app.model.ChannelRefreshError
 import org.opentubex.app.model.Effect
 import org.opentubex.app.model.EmptyState
@@ -54,9 +56,11 @@ import org.opentubex.app.model.FeedSection
 import org.opentubex.app.model.FeedsHeader
 import org.opentubex.app.model.FollowedFeed
 import org.opentubex.app.model.NewFeed
+import org.opentubex.app.model.SectionedFeed
 import org.opentubex.app.model.SubscriptionFeed
 import org.opentubex.app.model.Tab
 import org.opentubex.app.shell.NoInput
+import org.opentubex.app.shell.ShellCache
 import org.opentubex.app.shell.keys.panelArrows
 import org.opentubex.app.shell.pages.PageState
 import org.opentubex.app.shell.rememberCachedSlice
@@ -67,23 +71,46 @@ private const val LEAVE_MS = 200
 @Serializable
 private data class ShownTabs(val tab: String? = null, val newFeedTab: String? = null, val platformTab: String? = null)
 
+/** What shows of a group, and the tabs that show it. */
 @Serializable
-private data class SelectedGroup(val kind: String, val id: String)
+private data class OpenedGroup(val id: String? = null, val tab: String? = null, val newFeedTab: String? = null)
 
 @Serializable
-private data class RssFilter(val feed: String, val value: String)
+private data class ShownRssFeed(val url: String)
 
 /** The feeds of the channels that the user follows. */
 @Composable
 fun SubscriptionsPage(page: PageState) {
     // The tabs of the last run show until the core has started.
-    val header = rememberCachedSlice("feeds.header", FeedsHeader()).takeIf { it.tabs.isNotEmpty() || it.hidden != null }
+    val slice = rememberCachedSlice(HEADER, FeedsHeader())
+    val header = slice.value.takeIf { it.tabs.isNotEmpty() || it.hidden != null }
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    val pickedNewFeedTab = rememberSaveable { mutableStateOf<String?>(null) }
     val tabs = header?.tabs.orEmpty()
     val requested = page.route.query["tab"]
     val tab = listOf(picked, requested, header?.startTab).firstOrNull { id -> tabs.any { it.id == id } }
     FollowAddress(page, requested) { picked = null }
-    LaunchedEffect(tab, page.isPresented) { if (tab != null && page.isPresented) act("feeds.showTab", ShownTabs(tab)) }
+    val group = page.route.query["group"]
+    val isPresented = page.isPresented
+    LaunchedEffect(group, header != null, isPresented) {
+        // Every tab shows the selected group, so a swipe that only draws this page must not change it.
+        if (group == null || header == null || !isPresented) return@LaunchedEffect
+        val newFeedTab = shownTab(header.newFeed, pickedNewFeedTab.value, header.startNewFeedTab)
+        val opened = ask<OpenedGroup, OpenedGroup>("feeds.openGroup", OpenedGroup(group, tab, newFeedTab))
+        if (opened != null) {
+            picked = opened.tab
+            pickedNewFeedTab.value = opened.newFeedTab
+        }
+        // Without the group in the address, its pin selects it again after another group was picked.
+        page.navigator.replace(page.route.with("group", null))
+    }
+    LaunchedEffect(tab, slice.isCurrent, page.isPresented) {
+        // Not one from the cache, which would replace the tab that the user chose since.
+        if (tab == null || !slice.isCurrent) return@LaunchedEffect
+        // Stays when another page changes what to start with.
+        if (picked == null) picked = tab
+        if (page.isPresented) startWith(ShownTabs(tab))
+    }
 
     val frame = Feed(page, header, tab, onTab = { picked = it })
     PageCard {
@@ -99,7 +126,7 @@ fun SubscriptionsPage(page: PageState) {
                     }
                 }
             }
-            tab == "new" -> NewFeedTab(frame)
+            tab == "new" -> NewFeedTab(frame, pickedNewFeedTab)
             tab == "platforms" -> PlatformsTab(frame)
             tab == "feeds" -> RssTab(frame)
             else -> YouTubeTab(frame, feedOf(tab))
@@ -114,22 +141,37 @@ private fun hiddenTabsText() = t(
     "settingsSection" to t("Settings.Distraction Free Settings.Distraction Free Settings"),
 )
 
-/** Links can name a tab, a group or an RSS feed to show. The last two apply once. */
+private const val HEADER = "feeds.header"
+
+/** Remembers the tabs that show for the next visit, which draws them from the cache at first. */
+private fun startWith(shown: ShownTabs) {
+    act("feeds.showTab", shown)
+    ShellCache.update<FeedsHeader>(HEADER) {
+        it.copy(startTab = shown.tab ?: it.startTab, startNewFeedTab = shown.newFeedTab ?: it.startNewFeedTab, startPlatformTab = shown.platformTab ?: it.startPlatformTab)
+    }
+}
+
+/** Which of a feed's own tabs shows, null where all of them do. */
+private fun shownTab(feed: SectionedFeed?, picked: String?, start: String?): String? {
+    val ids = feed?.tabs.orEmpty().map(Tab::id)
+    return if (feed?.view == "combined") null else listOf(picked, start).firstOrNull { it in ids }
+}
+
+/** Links can name a tab or an RSS feed to show. The latter applies once. */
 @Composable
 private fun FollowAddress(page: PageState, requestedTab: String?, onTab: () -> Unit) {
     val query = page.route.query
-    val group = query["group"]
     val rssFeed = query["rssFeed"]
     var followed by rememberSaveable { mutableStateOf(requestedTab) }
     LaunchedEffect(requestedTab) {
         if (requestedTab != null && requestedTab != followed) onTab()
         followed = requestedTab
     }
-    LaunchedEffect(group, rssFeed) {
-        if (group == null && rssFeed == null) return@LaunchedEffect
-        if (group != null) act("groups.select", SelectedGroup("subscription", group))
-        if (rssFeed != null) act("feeds.setFilter", RssFilter("feeds", rssFeed))
-        page.navigator.replace(page.route.with("group", null).with("rssFeed", null))
+    val isPresented = page.isPresented
+    LaunchedEffect(rssFeed, isPresented) {
+        if (rssFeed == null || !isPresented) return@LaunchedEffect
+        act("feeds.showRssFeed", ShownRssFeed(rssFeed))
+        page.navigator.replace(page.route.with("rssFeed", null))
     }
 }
 
@@ -204,12 +246,12 @@ private fun YouTubeTab(frame: Feed, feed: String) {
 }
 
 @Composable
-private fun NewFeedTab(frame: Feed) {
+private fun NewFeedTab(frame: Feed, pickedTab: MutableState<String?>) {
     val state = rememberPageSlice<NoInput, NewFeed>("feeds.new", NoInput())
     val feed = frame.header?.newFeed
-    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    var picked by pickedTab
     val ids = feed?.tabs.orEmpty().map(Tab::id)
-    val section = if (feed?.view == "combined") null else listOf(picked, frame.header?.startNewFeedTab).firstOrNull { it in ids }
+    val section = shownTab(feed, picked, frame.header?.startNewFeedTab)
     val sections = state?.sections.orEmpty().filter { if (section == null) it.id in ids else it.id == section }.sortedBy { ids.indexOf(it.id) }
     val scope = rememberCoroutineScope()
     val scroll = rememberItemScroll("new/${section.orEmpty()}")
@@ -225,7 +267,7 @@ private fun NewFeedTab(frame: Feed) {
         sections = if (section == null) emptyList() else feed?.tabs.orEmpty().map { tab -> tab.copy(hasNew = state?.sections?.any { it.id == tab.id && it.hasNew } == true) },
         onSection = {
             picked = it
-            act("feeds.showTab", ShownTabs(newFeedTab = it))
+            startWith(ShownTabs(newFeedTab = it))
         },
     )
     val markSeen: () -> Unit = {
@@ -245,7 +287,7 @@ private fun NewFeedTab(frame: Feed) {
             },
         ) {
             CompositionLocalProvider(LocalFadesOut provides true) {
-                SectionedList(sections, scroll, start, isTabbed = section != null, isLoading = state == null, state?.empty, state?.cacheError, state?.errors.orEmpty(), state?.refreshing == true)
+                SectionedList(sections, scroll, start, isTabbed = section != null, isLoading = state == null, if (section == null) state?.empty else sections.firstOrNull()?.empty, state?.cacheError, state?.errors.orEmpty(), state?.refreshing == true)
             }
         }
     }
@@ -256,8 +298,7 @@ private fun PlatformsTab(frame: Feed) {
     val state = rememberPageSlice<NoInput, FollowedFeed>("feeds.platforms", NoInput())
     val feed = frame.header?.platforms
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
-    val ids = feed?.tabs.orEmpty().map(Tab::id)
-    val section = if (feed?.view == "combined") null else listOf(picked, frame.header?.startPlatformTab).firstOrNull { it in ids }
+    val section = shownTab(feed, picked, frame.header?.startPlatformTab)
     val sections = state?.sections.orEmpty().filter { it.visible && (section == null || it.id == section) }
     val dots by rememberSetting("showNewSubscriptionFeedIndicators", false)
     val status = FeedStatus(
@@ -268,7 +309,7 @@ private fun PlatformsTab(frame: Feed) {
         sections = if (section == null) emptyList() else feed?.tabs.orEmpty().map { tab -> tab.copy(hasNew = state?.sections?.any { it.id == tab.id && it.hasNew } == true) },
         onSection = {
             picked = it
-            act("feeds.showTab", ShownTabs(platformTab = it))
+            startWith(ShownTabs(platformTab = it))
         },
     )
     val scroll = rememberItemScroll("platforms/${section.orEmpty()}")

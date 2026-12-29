@@ -74,6 +74,7 @@ export function getDeviceMenuItem(videos, t) {
     icon: ['fas', 'devices'],
     enabled: devices.length > 0,
     submenu: devices.map(device => ({
+      id: device.id,
       label: device.name,
       icon: getSyncServerDeviceIcon(device.platform),
       enabled: true,

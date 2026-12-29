@@ -111,6 +111,8 @@ export function createWatchPage(host) {
     },
     watch: {
       ...controller.watch,
+      /** Like a sheet that the WebView interface disables: what it showed stands beside the video from now on. */
+      phoneLayout(/** @type {boolean} */ phone) { if (!phone && !this.customShortsPlayerActive) this.mobilePanel = null },
       isFiltered(filtered) {
         if (!filtered) return
         host.notify('expectsVideo', { expected: false })
@@ -343,6 +345,7 @@ function renderInfo(vm, info) {
     liveChatOpen: vm.phonePanelsEnabled ? vm.mobilePanel === 'chat' : vm.showLiveChat,
     liveChatReplay: vm.liveChatIsReplay,
     phone: vm.phoneLayout && vm.narrowLayout,
+    layoutEditorOffered: vm.pageLayout.editorOffered,
     castAvailable: vm.castButtonAvailable,
     casting: vm.castingActive,
     onPausePlayer: vm.pausePlayer,

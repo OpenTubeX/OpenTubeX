@@ -18,7 +18,7 @@ import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import { openPage, openSettings } from '../actions/effects.js'
 import { now } from '../format/clock.js'
 import { iconName } from '../format/icons.js'
-import { formatEntry } from '../format/items.js'
+import { formatEntry, playlistOf } from '../format/items.js'
 import { routeText } from '../format/routes.js'
 import { dateTimeText, t } from '../format/text.js'
 import { createList, findEntry, listInfo } from '../lists.js'
@@ -179,7 +179,7 @@ export function createHomePage(input, page) {
   const row = (id, options) => createList(`${page.id}/${id}`, { filter: false, ...options, context: () => ({ page: 'home', incognito: isIncognito(), ...options.context }) })
   /** @type {Record<string, import('../lists.js').List>} */
   const rows = {
-    continueWatching: row('continueWatching', { items: () => getters.getContinueWatchingHistory(), key: video => video.videoId }),
+    continueWatching: row('continueWatching', { items: () => getters.getContinueWatchingHistory(), key: video => video.videoId, context: { lastViewedPlaylist: true } }),
     newSinceLastVisit: row('newSinceLastVisit', {
       items: () => newEntries.value.map(({ category, entry }) => ({
         ...entry,
@@ -292,7 +292,8 @@ export function createHomePage(input, page) {
           // Loading more on its own would keep the sections below out of reach.
           loadsMore: section.full === true && (!overview || section.id === last),
         })),
-        // With every section hidden, Home stays blank.
+        /** Hiding every section makes Home a blank start page. */
+        blank: allHidden,
         empty: !overview || allHidden || hasActivity
           ? null
           : {
@@ -348,8 +349,10 @@ export function createHomePage(input, page) {
         store.commit('setPlayedQueueVideo', found.data)
       }
       if (section === 'continueWatching') {
-        // A video that a tab already plays continues there.
+        const playlist = playlistOf(found.data, found.context)
+        // A video that a tab already plays continues there, unless it was last played from a playlist that the tab does not have.
         const tabWithVideo = getters.getTabsEnabled && getters.getTabs.find((/** @type {any} */ candidate) => candidate.isActivatable &&
+          (!playlist || candidate.route.query?.playlistId === playlist.id) &&
           (candidate.route.path === `/watch/${found.data.videoId}` ||
             (candidate.route.path === '/external-media' && getExternalMediaHistoryId(candidate.route.query?.url) === found.data.videoId)))
         if (tabWithVideo) return { type: 'tab', id: tabWithVideo.id }

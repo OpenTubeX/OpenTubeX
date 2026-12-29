@@ -27,7 +27,10 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -42,6 +45,7 @@ import org.opentubex.app.shell.LocalShellLayout
 import org.opentubex.app.shell.NavigationPin
 import org.opentubex.app.shell.NavigationState
 import org.opentubex.app.shell.PinKind
+import org.opentubex.app.shell.Route
 import org.opentubex.app.shell.overlays.ShellOverlays
 import org.opentubex.app.shell.rememberSlice
 import org.opentubex.app.shell.tabs.TabStore
@@ -62,12 +66,12 @@ internal fun openMoreSheet(tabId: String, skipped: Int) {
         val route = TabStore.session?.tab(tabId)?.route
         val hasBar = LocalShellLayout.current.hasBottomBar
         LaunchedEffect(hasBar) { if (!hasBar) close() }
-        MoreList(navigation, skipped, isActive = { route != null && isShown(route, it) }, close)
+        MoreList(navigation, skipped, route, close)
     }
 }
 
 @Composable
-private fun ColumnScope.MoreList(navigation: NavigationState, skipped: Int, isActive: (String) -> Boolean, close: () -> Unit) {
+private fun ColumnScope.MoreList(navigation: NavigationState, skipped: Int, route: Route?, close: () -> Unit) {
     val list = rememberLazyListState()
     val order = rememberPinOrder(navigation)
     val reorder = rememberReorderableLazyListState(list) { from, to -> order.drag(from.key, to.key) }
@@ -75,15 +79,16 @@ private fun ColumnScope.MoreList(navigation: NavigationState, skipped: Int, isAc
     val actions = rememberItemActions(onPick = close)
     LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth().ftScrollbar(list).padding(horizontal = 16.dp), state = list) {
         items(navigation.items.drop(skipped), key = { "page:${it.id}" }, contentType = { "row" }) { item ->
+            val isActive = route != null && isShown(route, "/${item.id}")
             ShellRow(
                 t(item.labelKey),
                 onClick = {
                     close()
                     TabStore.open("/${item.id}")
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().destination(isActive),
                 leading = { Box(Modifier.size(24.dp), Alignment.Center) { ShellIcon(item.icon, Modifier.requiredSize(28.8.dp), size = 28.8.dp, tint = Otx.colors.textSecondary) } },
-                active = isActive("/${item.id}"),
+                active = isActive,
                 minHeight = 56.dp,
                 gap = 24.dp,
                 radius = 28.dp,
@@ -107,7 +112,7 @@ private fun ColumnScope.MoreList(navigation: NavigationState, skipped: Int, isAc
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         PinRow(
                             pin, kind, order,
-                            active = isActive(pin.route),
+                            active = route != null && isShown(route, pin, kind),
                             isHeld = isDragging,
                             enabled = kind != PinKind.Channels || !disablesChannels,
                             onOpen = {
@@ -145,9 +150,16 @@ private fun PinRow(pin: NavigationPin, kind: PinKind, order: PinOrder, active: B
     radius = 28.dp,
     padding = 8.dp,
     activeTint = Otx.colors.primary,
-    modifier = modifier.movesPin(order, kind, pin),
+    modifier = modifier.movesPin(order, kind, pin).destination(active),
     leading = { Box(Modifier.size(24.dp), Alignment.Center) { PinPicture(pin, kind, 32.dp, modifier = Modifier.requiredSize(32.dp)) } },
 )
+
+/** Tells screen readers which row leads to the shown page. */
+private fun Modifier.destination(isActive: Boolean) = semantics {
+    // Before that of the click, which it replaces.
+    role = Role.Tab
+    selected = isActive
+}
 
 /** Moves a pin without dragging it: with Alt and the arrow keys, and by name for TalkBack. */
 @Composable

@@ -187,6 +187,8 @@ class CommentsUi(val sessionId: String) : ViewModel() {
     internal var lastPage by mutableIntStateOf(0)
     /** What the user is writing, which stays while the comments close. */
     internal val drafts = mutableStateMapOf<String, Draft>()
+    /** The box for a new comment is open. */
+    internal var isWriting by mutableStateOf(false)
     /** The comment whose line a mouse or key is on. Only drawing reads it. */
     internal var activeLine by mutableStateOf<String?>(null)
     /** The comment or reply whose replies the user just hid from below them. */

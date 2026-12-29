@@ -143,6 +143,7 @@ import org.opentubex.app.shell.tabs.TabStore
 import org.opentubex.app.shell.ui.AnnouncementRegion
 import org.opentubex.app.shell.ui.ShellMotion
 import org.opentubex.app.shell.ui.rememberBackPreview
+import org.opentubex.app.watch.rememberScreenColumns
 
 /** Between the margin of a TV and its pages. */
 private val TV_PAGE_GAP = 16.dp
@@ -155,7 +156,12 @@ internal fun ShellRoot(onRetry: () -> Unit) {
     val session = TabStore.session
     val isDark = Otx.colors.background.luminance() < 0.5f
     val isSystemDark = isSystemInDarkTheme()
-    LaunchedEffect(isDark, isSystemDark) { Core.launch("shell.appearance", AppearanceInput(isDark, isSystemDark)) }
+    val columns = rememberScreenColumns()
+    // A core that restarted has to hear these again.
+    if (state is Core.State.Ready) {
+        LaunchedEffect(isDark, isSystemDark) { Core.launch("shell.appearance", AppearanceInput(isDark, isSystemDark)) }
+        LaunchedEffect(columns) { Core.launch("shell.screen", ScreenInput(columns)) }
+    }
 
     // The storage error covers everything, and Back leaves the app then.
     val backOwner = rememberNavigationEventDispatcherOwner(enabled = state !is Core.State.Failed)
@@ -187,8 +193,8 @@ internal fun ShellRoot(onRetry: () -> Unit) {
 @Composable
 private fun BoxScope.Shell(session: TabSession, layout: ShellLayout, video: Backdrop?) {
     val tab = session.active
-    val navigation = rememberCachedSlice("shell.navigation", NavigationState())
-    val status = rememberCachedSlice("shell.status", ShellStatus())
+    val navigation = rememberCachedSlice("shell.navigation", NavigationState()).value
+    val status = rememberCachedSlice("shell.status", ShellStatus()).value
     val wellbeing = rememberSlice("shell.wellbeing", WellbeingState())
     val progress = rememberProgress()
     val density = LocalDensity.current

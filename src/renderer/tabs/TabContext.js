@@ -30,7 +30,7 @@ export function useTabContext() {
 export function useIncognitoTab() {
   const { tabId } = useTabContext()
   // A closing tab leaves the store before its pages save on unmount, so remember it
-  let incognito = false
+  let incognito = store.getters.getTabIncognito(tabId)
   return computed(() => (incognito ||= store.getters.getTabIncognito(tabId)))
 }
 

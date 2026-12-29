@@ -115,33 +115,36 @@ internal fun showGroupEditor(input: GroupInput, onClosed: () -> Unit = {}) {
             if (value == null) close()
         }
         val shown = group ?: return@showSheet Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { FtLoader(LoaderSize.Compact) }
-        Editor(input.kind, shown, close)
+        // A group that starts with channels is made for those, not for the list that it would be selected in.
+        Editor(input.kind, shown, selects = input.kind != "subscription" || input.memberIds.isEmpty(), close)
     }
 }
 
 @Composable
-private fun ColumnScope.Editor(kind: String, group: GroupEditor, close: () -> Unit) {
+private fun ColumnScope.Editor(kind: String, group: GroupEditor, selects: Boolean, close: () -> Unit) {
     val isChannels = kind == "subscription"
-    val before = remember { group.items.filter(GroupMember::included).mapTo(HashSet(), GroupMember::id) }
+    val initial = remember { group.items.filter(GroupMember::included).mapTo(HashSet(), GroupMember::id) }
     var name by remember { mutableStateOf(group.name) }
     var icon by remember { mutableStateOf(group.icon) }
     var showsInAll by remember { mutableStateOf(group.showInAll) }
     var query by remember { mutableStateOf("") }
-    var members by remember { mutableStateOf<Set<String>>(before) }
+    var members by remember { mutableStateOf<Set<String>>(initial) }
     var isSaving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val shown = remember(query, group.items) {
         val wanted = query.trim()
-        if (wanted.isEmpty()) group.items else group.items.filter { it.name.contains(wanted, ignoreCase = true) || it.handle?.contains(wanted, ignoreCase = true) == true }
+        if (wanted.isEmpty()) group.items else group.items.filter { (it.searchText ?: it.name).contains(wanted, ignoreCase = true) }
     }
     fun save() {
         if (name.isBlank() || isSaving) return
         isSaving = true
+        // A new group has none of the members yet that the editor started with.
+        val before = if (group.id == null) emptySet() else initial
         scope.launch {
             val saved = try {
                 Core.call<SaveGroup, String?>(
                     "groups.save",
-                    SaveGroup(kind, group.id, name.trim(), icon, showsInAll.takeIf { isChannels }, addedIds = (members - before).toList(), removedIds = (before - members).toList()),
+                    SaveGroup(kind, group.id, name.trim(), icon, showsInAll.takeIf { isChannels }, addedIds = (members - before).toList(), removedIds = (before - members).toList(), select = selects),
                 )
             } catch (error: CoreException) {
                 Effects.report(error)
@@ -220,7 +223,10 @@ private fun ColumnScope.Editor(kind: String, group: GroupEditor, close: () -> Un
         }
         else if (columns > 0) items(shown.chunked(columns), { row -> row.first().id }) { row ->
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-                for (member in row) ChannelBubble(member.name, member.thumbnail, { toggle(member) }, selected = member.id in members, handle = member.handle)
+                for (member in row) ChannelBubble(
+                    member.name, member.thumbnail, { toggle(member) }, selected = member.id in members, detail = member.handle ?: member.platformName,
+                    fallbackIcon = member.placeholderIcon ?: "circle-user", platformName = member.platformName, platformIcon = member.platformIcon,
+                )
             }
         }
     }

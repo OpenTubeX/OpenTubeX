@@ -4,6 +4,7 @@ import { computed, onScopeDispose, ref, shallowRef, toRaw, watch } from 'vue'
 import store from '../../renderer/store/index'
 import { useSubscriptionChannelUpdates } from '../../renderer/composables/useSubscriptionChannelUpdates'
 import { formatShortDateTime } from '../../renderer/helpers/dateFormat'
+import { getEmptyGroupState } from '../../renderer/helpers/emptyGroup'
 import { feedRefreshesTogether, refreshSubscriptionFeedTogether } from '../../renderer/helpers/feedsRefreshedTogether'
 import { isHistoryEntryWatched } from '../../renderer/helpers/history'
 import { getFollowedChannels } from '../../renderer/helpers/platformFeed'
@@ -16,7 +17,6 @@ import {
   MAX_INCREMENTAL_SUBSCRIPTION_FEED_ENTRIES,
 } from '../../renderer/helpers/subscription-channels'
 import { getUpcomingPremiereTimestamp } from '../../renderer/helpers/subscription-entries'
-import { UNGROUPED_SUBSCRIPTION_GROUP_ID } from '../../renderer/helpers/subscription-groups'
 import { isSubscriptionEntryNew } from '../../renderer/helpers/subscription-seen-videos'
 import { isVideoHiddenByPreferences, updateVideoListAfterProcessing } from '../../renderer/helpers/subscriptionFilters'
 import { SUBSCRIPTION_FEEDS } from '../../renderer/helpers/subscriptionFeeds'
@@ -25,6 +25,7 @@ import { getRelativeTimeFromDate } from '../../renderer/helpers/utils'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import { runAt } from '../../sharedUtils.js'
 import { now } from '../format/clock.js'
+import { iconName } from '../format/icons.js'
 import { locale, t } from '../format/text.js'
 import { createList, listInfo } from '../lists.js'
 
@@ -95,19 +96,29 @@ export function channelErrors(feeds) {
   return rows.sort((a, b) => Number(b.missing) - Number(a.missing) || a.name.localeCompare(b.name))
 }
 
-/** Why a feed is empty although its channels loaded. @param {{ isNew?: boolean, isPosts?: boolean, attempted?: boolean }} feed */
-export function emptyFeedState({ isNew = false, isPosts = false, attempted = true }) {
+/** Why the selected group leaves a feed empty. */
+export function emptyGroupState() {
+  const { icon, message } = getEmptyGroupState(t)
+  return { icon: iconName(icon), text: message }
+}
+
+/**
+ * Why a feed is empty although its channels loaded.
+ * @param {object} feed
+ * @param {boolean} [feed.isNew]
+ * @param {boolean} [feed.isPosts]
+ * @param {boolean} [feed.attempted]
+ * @param {boolean} [feed.followsOthers] whether the user follows RSS feeds or channels on other platforms
+ * @param {boolean} [feed.showsOthers] whether the selected group has some of those that this feed lists
+ * @param {boolean} [feed.hidesOthers] whether it has none of those that this feed lists
+ */
+export function emptyFeedState({ isNew = false, isPosts = false, attempted = true, followsOthers = false, showsOthers = false, hidesOthers = false }) {
   const { getters } = store
-  const groupId = getters.getActiveSubscriptionGroupId
-  if (getters.getActiveProfile.subscriptions.length === 0) {
+  const isSubscribed = getters.getActiveProfile.subscriptions.length > 0
+  if (!isSubscribed && !followsOthers) {
     return { icon: 'users', text: t('Subscriptions.No Subscriptions'), description: t('Subscriptions.No Subscriptions Description'), action: 'import' }
   }
-  if (getters.getActiveFeedSubscriptions.length === 0) {
-    if (groupId === UNGROUPED_SUBSCRIPTION_GROUP_ID) return { icon: 'check', text: t('Subscription Groups.No Ungrouped Channels') }
-    return groupId === null
-      ? { icon: 'eye-slash', text: t('Subscription Groups.All Hidden From All') }
-      : { icon: 'layer-group', text: t('Subscription Groups.Empty Group') }
-  }
+  if (!showsOthers && getters.getActiveFeedSubscriptions.length === 0 && (isSubscribed || hidesOthers)) return emptyGroupState()
   if (isNew) return { icon: 'check', text: t('Subscriptions.No New Content') }
   if (!getters.getFetchSubscriptionsAutomatically && !attempted) return { icon: 'arrows-rotate', text: t('Subscriptions.Disabled Automatic Fetching') }
   return isPosts ? { icon: 'message', text: t('Subscriptions.Empty Posts') } : { icon: 'video', text: t('Subscriptions.Empty Channels') }

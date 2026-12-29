@@ -1,7 +1,9 @@
 // @ts-check
 // Following a channel by the address of its page, on YouTube or another site.
 import store from '../../renderer/store/index'
+import { getPlatformChannelKey } from '../../platforms/routes.js'
 import { isYouTubeHostname } from '../../youTubeHostname.js'
+import { offerGroupsForFollowed } from '../../renderer/helpers/addToGroupToast'
 import { isProfileSubscribed, subscribeToChannel } from '../../renderer/helpers/channel-subscriptions'
 import { checkYoutubeChannelId, loadChannelSummary } from '../../renderer/helpers/channels'
 import { enabledPlatforms, findEnabledPlatformChannel } from '../../renderer/helpers/enabledPlatforms'
@@ -65,6 +67,7 @@ export async function followByAddress(address) {
     if (platformChannel) {
       const followed = await followPlatformChannel(platformChannel.platform, platformChannel.id)
       result = followed && { platform: followed.channel.platform, followed: followed.followed }
+      if (followed?.followed) offerGroupsForFollowed(getPlatformChannelKey(followed.channel), followed.channel.name, t)
     } else {
       const channel = await findYouTubeChannel(address.trim())
       if (channel === null) throw new PlatformChannelInputError('Not the address of a channel')

@@ -56,7 +56,9 @@ import org.opentubex.app.items.LinkTarget
 import org.opentubex.app.items.rememberItemActions
 import org.opentubex.app.shell.LocalShellLayout
 import org.opentubex.app.shell.NavigationItem
+import org.opentubex.app.shell.NavigationPin
 import org.opentubex.app.shell.NavigationState
+import org.opentubex.app.shell.PinKind
 import org.opentubex.app.shell.Route
 import org.opentubex.app.shell.tabs.Tab
 import org.opentubex.app.shell.tabs.TabStore
@@ -81,6 +83,9 @@ internal fun isShown(route: Route, target: String): Boolean {
     return route.path == wanted.path && wanted.query.all { (name, value) -> route.query[name] == value }
 }
 
+/** The pins of all groups lead to the same page. */
+internal fun isShown(route: Route, pin: NavigationPin, kind: PinKind) = if (kind == PinKind.Groups) pin.selected && route.path == Route(pin.route).path else isShown(route, pin.route)
+
 /** The main destinations at the bottom of narrow windows. What does not fit moves to the More sheet. */
 @Composable
 internal fun BottomBar(tab: Tab, navigation: NavigationState, modifier: Modifier = Modifier) {
@@ -96,7 +101,7 @@ internal fun BottomBar(tab: Tab, navigation: NavigationState, modifier: Modifier
     val more = t("More")
     val activeIndex = shown.indexOfFirst { isShown(tab.route, "/${it.id}") }
     val isInMore = needsMore && activeIndex < 0 && (navigation.items.drop(shown.size).any { isShown(tab.route, "/${it.id}") } ||
-        (navigation.playlists + navigation.groups + navigation.channels).any { isShown(tab.route, it.route) })
+        PinKind.entries.any { kind -> navigation.pins(kind).any { isShown(tab.route, it, kind) } })
     val texts = rememberBarLabels(
         shown.map { t(it.labelKey) } + if (needsMore) listOf(more) else emptyList(),
         shown.map { t("Mobile Navigation.${it.id}") } + if (needsMore) listOf(t("Mobile Navigation.more")) else emptyList(),

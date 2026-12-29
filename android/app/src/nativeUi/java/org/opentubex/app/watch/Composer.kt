@@ -25,7 +25,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -133,8 +132,7 @@ internal sealed interface ComposerTarget {
 /** The line that opens the box for a new comment. */
 @Composable
 internal fun NewComment(comments: CommentsUi, account: CommentAccount, modifier: Modifier = Modifier) {
-    var isOpen by rememberSaveable { mutableStateOf(false) }
-    if (isOpen) return Composer(comments, account, ComposerTarget.New, modifier, onDone = { isOpen = false })
+    if (comments.isWriting) return Composer(comments, account, ComposerTarget.New, modifier, onDone = { comments.isWriting = false })
     val line = Otx.colors.textSecondary
     val lineWidth = lineWidth(1.dp)
     Row(modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
@@ -144,7 +142,7 @@ internal fun NewComment(comments: CommentsUi, account: CommentAccount, modifier:
                 .weight(1f)
                 .heightIn(min = 40.dp)
                 .drawBehind { drawRect(line, Offset(0f, size.height - lineWidth.toPx()), Size(size.width, lineWidth.toPx())) }
-                .clickable(role = Role.Button) { isOpen = true }
+                .clickable(role = Role.Button) { comments.isWriting = true }
                 .padding(horizontal = 4.dp, vertical = 8.dp),
             Alignment.CenterStart,
         ) { Text(t("YouTube Account.Add a comment"), color = line, style = Otx.type.plain) }

@@ -269,6 +269,38 @@
               "visibleWhen": "getters.getTelevision"
             },
             {
+              "id": "customizeWatchPage",
+              "control": "subpage",
+              "labelKey": "Settings.Watch Page Layout.Customize",
+              "icon": ["fas", "table-columns"],
+              "visibleWhen": "flags.watchPageLayoutEditor",
+              "subpages": [
+                {
+                  "id": "customize-watch-page",
+                  "titleKey": "Settings.Watch Page Layout.Customize",
+                  "icon": ["fas", "table-columns"],
+                  "flush": true,
+                  "syncIndicatorFor": "watchPageLayout",
+                  "sections": [
+                    {
+                      "id": "watch-page-customizer",
+                      "titleKey": "Settings.Watch Page Layout.Customize",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "watchPageLayout",
+                          "control": "ordered-list",
+                          "settingId": "watchPageLayout",
+                          "labelKey": "Settings.Watch Page Layout.Title",
+                          "icon": ["fas", "table-columns"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
               "id": "uiScale",
               "control": "slider",
               "settingId": "uiScale",

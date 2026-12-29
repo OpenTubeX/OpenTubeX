@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import org.opentubex.app.core.t
 import org.opentubex.app.design.FtIcon
 import org.opentubex.app.design.FtIconButton
+import org.opentubex.app.design.IconButtonVariant
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.tabKeys
 import org.opentubex.app.items.GroupActionChip
@@ -49,7 +50,7 @@ internal fun GroupBar(groups: List<GroupTab>, selected: String?, pinned: List<St
         return FlowRow(modifier.fillMaxWidth().then(keys), Arrangement.spacedBy(GroupChips.gap), Arrangement.spacedBy(GroupChips.gap), Alignment.CenterVertically) {
             for (group in groups) GroupChip(group, group.id == selected) { actions.onSelect(group.id) }
             editable?.id?.let { id ->
-                FtIconButton(if (isPinned) "thumbtack-slash" else "thumbtack", pinLabel(isPinned), { actions.onPin(id, !isPinned) }, size = 48.dp, iconSize = 21.6.dp, selected = isPinned)
+                FtIconButton(if (isPinned) "thumbtack-slash" else "thumbtack", pinLabel(isPinned), { actions.onPin(id, !isPinned) }, size = 48.dp, iconSize = 21.6.dp, variant = if (isPinned) IconButtonVariant.Accent else IconButtonVariant.Plain, selected = isPinned)
                 FtIconButton("pencil", t("Subscription Groups.Edit Group"), { actions.onEdit(id) }, size = 48.dp, iconSize = 21.6.dp)
             }
             GroupActionChip(t("Subscription Groups.New Group"), { actions.onEdit(null) }, isDashed = true) {

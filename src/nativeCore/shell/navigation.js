@@ -76,6 +76,7 @@ export const navigationSlices = {
         icon: iconName(group.icon),
         emoji: group.icon?.type === 'emoji' ? group.icon.value : null,
         image: group.icon?.type === 'image' ? group.icon.value : null,
+        selected: group.id === getters.getActiveSubscriptionGroupId,
       })),
       channels: getters.getDisableChannelLinks && getters.getTvLayout
         ? []

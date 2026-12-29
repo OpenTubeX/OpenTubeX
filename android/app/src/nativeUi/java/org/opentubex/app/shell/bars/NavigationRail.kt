@@ -180,7 +180,7 @@ internal fun NavigationRail(tab: Tab, navigation: NavigationState, modifier: Mod
                                 order.drop(kind, pin)
                             },
                         ).movesPin(order, kind, pin),
-                    ) { RailPin(pin, kind, isShown(tab.route, pin.route), isExpanded, showsLabels = !hidesLabels, enabled = kind != PinKind.Channels || !disablesChannels) { if (!isHeld) open(pin.route) } }
+                    ) { RailPin(pin, kind, isShown(tab.route, pin, kind), isExpanded, showsLabels = !hidesLabels, enabled = kind != PinKind.Channels || !disablesChannels) { if (!isHeld) open(pin.route) } }
                 }
             }
         }
@@ -262,10 +262,11 @@ private fun RailPin(pin: NavigationPin, kind: PinKind, active: Boolean, isExpand
         longClickLabel = onMenu?.let { t("Video.More Options") },
         enabled = enabled,
         label = pin.name.takeIf { !isExpanded },
+        role = Role.Tab,
         pressedColor = Color.Transparent,
         interaction = interaction,
         contentAlignment = if (isExpanded) Alignment.CenterStart else Alignment.Center,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = if (isExpanded) 8.dp else 4.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = if (isExpanded) 8.dp else 4.dp).semantics { selected = active },
     ) {
         HoverTooltip(pin.name, interaction)
         if (!isExpanded) Box(Modifier.size(if (showsLabels) 64.dp else 42.dp, PIN_SIZE + 8.dp).navigationIndicator(active, interaction, PIN_SIZE / 2 + 4.dp), contentAlignment = Alignment.Center) { PinPicture(pin, kind, PIN_SIZE) }

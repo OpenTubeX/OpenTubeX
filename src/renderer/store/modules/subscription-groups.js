@@ -53,11 +53,6 @@ const getters = {
   /** Which channels on any platform the Subscriptions feeds show for the active group */
   getActiveFeedFilter: (_state, getters) => createFeedGroupFilter(getters.getActiveSubscriptionGroupId, getters.getSubscriptionGroupList),
 
-  /** Subscriptions of the active profile, limited to the active group */
-  getActiveGroupSubscriptions: (_state, getters) => {
-    return filterByGroup(getters.getActiveProfile.subscriptions, getters.getActiveGroupFilter, channel => channel.id)
-  },
-
   /** Subscriptions shown by the Subscriptions feeds for the active group */
   getActiveFeedSubscriptions: (_state, getters) => {
     return filterByGroup(getters.getActiveProfile.subscriptions, getters.getActiveFeedFilter, channel => channel.id)

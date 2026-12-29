@@ -22,8 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.currentCompositionLocalContext
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +33,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -83,16 +84,11 @@ import org.opentubex.app.shell.pages.PageState
 import org.opentubex.app.shell.pages.ShowsBarsAtTop
 import org.opentubex.app.shell.tabs.TabStore
 
-/** From this width on, the panels stand beside the video. */
-internal val TWO_COLUMNS_FROM = 1051.dp
-
 /** Between the edges of the window and the page, unless that fills them. */
 internal val PAGE_GUTTER = 10.dp
 
 /** From the header to the player, where the page does not start right below it. */
 internal val PAGE_TOP = 36.dp
-/** Where the video can also span both columns, see src/renderer/helpers/watchLayout.js. */
-private val THEATER_FROM = 1071.dp
 
 /**
  * The page of a video: the player, and all that is about the video. The core
@@ -166,8 +162,9 @@ private fun RunSession(ui: WatchUi, handle: WatchHandle?, page: PageState, video
     val isLight = !Otx.colors.isDark
     ui.usesSheets = window.isPhone
     val layoutMode by rememberSetting("capacitorLayoutMode", "auto")
-    val isWide = window.width >= THEATER_FROM && layoutMode != "phone" && !LocalShellLayout.current.isTv
-    val layout = LayoutInput(session, phone = window.isPhone, portrait = window.height >= window.width, narrow = window.width <= 600.dp, wide = isWide, lightTheme = isLight)
+    // Where the video can also span all columns, see src/renderer/helpers/watchLayout.js.
+    val isWide = ui.columns > 0 && layoutMode != "phone" && !LocalShellLayout.current.isTv
+    val layout = LayoutInput(session, phone = window.isPhone, portrait = window.height >= window.width, narrow = window.width <= 600.dp, wide = isWide, columns = ui.columns, lightTheme = isLight)
     LaunchedEffect(layout) { Core.launch("watch.layout", layout) }
     val isLoading = ui.state?.let { it.loading && it.error == null } ?: true
     LaunchedEffect(isLoading) { page.setLoading(isLoading) }
@@ -201,7 +198,14 @@ private fun VideoPage(ui: WatchUi, handle: WatchHandle?, isPreview: Boolean) = B
     val state = ui.state
     val video = ui.video
     val usesSheets = window.isPhone
-    val hasSidebar = !usesSheets && maxWidth - PAGE_GUTTER * 2 >= TWO_COLUMNS_FROM && state?.theater?.sidebar != false
+    val columns = if (usesSheets) 0 else fittingColumns(maxWidth)
+    SideEffect { ui.columns = columns }
+    if (state != null) SideEffect { lastPlaces = state.places.copy(shown = lastPlaces.shown) }
+    val places = state?.places ?: lastPlaces
+    val layout = places.layoutFor(columns)
+    val hasStart = columns > 0 && places.hasShown(layout.start)
+    val hasEnd = columns > 0 && places.hasShown(layout.end)
+    val hasSidebar = hasStart || hasEnd
     val isTheater = hasSidebar && state?.theater?.enabled == true && state.theater.possible
     val fillsWidth = window.width <= 680.dp && window.width.value / window.height.value <= 178f / 125
     val gutter = if (fillsWidth) 0.dp else PAGE_GUTTER
@@ -215,7 +219,7 @@ private fun VideoPage(ui: WatchUi, handle: WatchHandle?, isPreview: Boolean) = B
     // The page of a video that cannot play yet or at all has nothing to keep in view.
     val hasPlayer = state?.error == null && state?.upcoming?.hasTrailer != false
     val isPinned = keepsVisible && hasPlayer && !hasSidebar && playerHeight >= 135.dp && playerHeight <= window.height / 2
-    val shape = PageShape(hasSidebar, isTheater, isPinned, gutter, cardMargin, top, aspect, maxPlayerHeight)
+    val shape = PageShape(hasStart, hasEnd, isTheater, isPinned, gutter, cardMargin, top, aspect, maxPlayerHeight)
 
     val scope = rememberCoroutineScope()
     val scroll = rememberSaveable(saver = PlayerScroll.Saver) { PlayerScroll() }
@@ -228,7 +232,8 @@ private fun VideoPage(ui: WatchUi, handle: WatchHandle?, isPreview: Boolean) = B
 
     val padding = LocalPagePadding.current
     val upNext = rememberItemList(ui.upNext?.list)
-    val showsCommentsInline = !usesSheets && state?.panels?.comments == true
+    val commentsBelow = !usesSheets && "comments" in layout.below
+    val showsCommentsInline = commentsBelow && state?.panels?.comments == true
     val session = ui.sessionId
     val comments = if (showsCommentsInline && session != null) rememberComments(session) else null
     // The card has margins of its own around its padding.
@@ -239,6 +244,9 @@ private fun VideoPage(ui: WatchUi, handle: WatchHandle?, isPreview: Boolean) = B
     // Phones give it their whole width.
     val upNextInset = if (fillsWidth) 0.dp else if (usesSheets) 10.dp else inset
     val start = if (usesSheets) 0.dp else gutter + cardMargin
+    // In theater mode, they start level with the cards below the video.
+    val sideTop = if (isTheater) 16.dp else top
+    val upNextColumns = upNextColumns(maxWidth - shape.sideWidth(maxWidth) * (if (hasStart && hasEnd) 2 else 1) - gutter - cardMargin * 2)
 
     WatchLayout(
         shape, scroll,
@@ -260,7 +268,7 @@ private fun VideoPage(ui: WatchUi, handle: WatchHandle?, isPreview: Boolean) = B
                     if (handle != null) BelowPlayer(handle, Modifier.padding(horizontal = start))
                     Spacer(Modifier.height(16.dp))
                 }
-                LazyColumn(Modifier.weight(1f).fillMaxWidth().pageScrollbar(list), list, contentPadding = PaddingValues(start = start, end = if (hasSidebar) cardMargin else start, bottom = padding.calculateBottomPadding())) {
+                LazyColumn(Modifier.weight(1f).fillMaxWidth().pageScrollbar(list), list, contentPadding = PaddingValues(start = if (hasStart) cardMargin else start, end = if (hasEnd) cardMargin else start, bottom = padding.calculateBottomPadding())) {
                     item("belowPlayer") {
                         Column {
                             if (!isPinned && handle != null) BelowPlayer(handle)
@@ -269,44 +277,84 @@ private fun VideoPage(ui: WatchUi, handle: WatchHandle?, isPreview: Boolean) = B
                         }
                     }
                     infoItems(ui, video, state, usesSheets, card, gap)
-                    if (!hasSidebar && !usesSheets && state != null) item("panels") { SidePanels(ui, state.panels, Modifier.padding(start = 8.dp, end = 8.dp, bottom = gap)) }
-                    if (!hasSidebar) upNext(ui, ui.upNext, upNext, upNextInset)
+                    if (!usesSheets) panelItems(ui, layout.below - "comments", card, gap) { upNext(ui, ui.upNext, upNext, inset, upNextColumns) }
+                    // Without room beside the video, the panels that stand there come next.
+                    if (columns == 0) {
+                        if (!usesSheets) panelItems(ui, layout.end, Modifier.padding(horizontal = 8.dp), gap) {}
+                        upNext(ui, ui.upNext, upNext, upNextInset)
+                    }
                     if (comments != null) inlineComments(comments, ui, isNarrow, inset)
-                    else if (!usesSheets && (state == null || state.loading)) item("comments:skeleton") { CommentsPart(isFirst = true, isLast = true, inset) { CommentsSkeleton(Modifier.padding(16.dp)) } }
+                    else if (commentsBelow && (state == null || state.loading)) item("comments:skeleton") { CommentsPart(isFirst = true, isLast = true, inset) { CommentsSkeleton(Modifier.padding(16.dp)) } }
                 }
             }
-            if (upNext != null && !hasSidebar) FollowUpNext(upNext, list)
+            if (upNext != null && (columns == 0 || "recommendations" in layout.below)) FollowUpNext(upNext, list, if (columns == 0) 1 else upNextColumns)
             // Below them is only the end of their card.
             if (comments != null) ShowHighlighted(comments, list, after = 1)
         },
-        sidebar = {
-            val side = rememberLazyListState()
-            LazyColumn(Modifier.fillMaxSize().pageScrollbar(side), side, contentPadding = PaddingValues(cardMargin, top, start, padding.calculateBottomPadding())) {
-                item("panels") { SidePanels(ui, state?.panels ?: Panels(), Modifier.padding(bottom = gap)) }
-                upNext(ui, ui.upNext, upNext, inset)
-            }
-            if (upNext != null) FollowUpNext(upNext, side)
-        },
+        start = { SideColumn(ui, layout.start, upNext, gap, PaddingValues(start, sideTop, cardMargin, padding.calculateBottomPadding())) },
+        end = { SideColumn(ui, layout.end, upNext, gap, PaddingValues(cardMargin, sideTop, start, padding.calculateBottomPadding())) },
         // Dragging beside the video or over it moves the page too.
         modifier = Modifier.fillMaxSize().scrollable(rememberScrollableState { delta -> scroll.scrollPage(delta, list) }, Orientation.Vertical),
     )
     if (usesSheets && !isPreview) PageSheet(ui, { if (hasPlayer) playerBottom else 0f })
 }
 
-/** Up Next is somewhere below the cards of the page, whose number changes. */
+/** The panels at one side of the video, which scroll by themselves. */
 @Composable
-private fun FollowUpNext(list: ItemList, state: LazyListState) {
-    val before by remember(state) {
-        derivedStateOf {
-            state.layoutInfo.visibleItemsInfo.firstOrNull { it.contentType == "upNextHeader" }?.let { it.index + 1 }
-        }
+private fun SideColumn(ui: WatchUi, ids: List<String>, upNext: ItemList?, gap: Dp, padding: PaddingValues) {
+    val scroll = rememberLazyListState()
+    LazyColumn(Modifier.fillMaxSize().pageScrollbar(scroll), scroll, contentPadding = padding) {
+        panelItems(ui, ids, Modifier, gap) { upNext(ui, ui.upNext, upNext, 0.dp) }
     }
-    var known by remember(list) { mutableStateOf<Int?>(null) }
-    LaunchedEffect(before) { if (before != null) known = before }
-    known?.let { FollowRows(list, state, it) }
+    if (upNext != null && "recommendations" in ids) FollowUpNext(upNext, scroll)
 }
 
-/** The cards about the video itself, from its title on. */
+/**
+ * The panels of [ids] as entries of a column of the page.
+ *
+ * @param inset beside them
+ * @param upNext puts Up Next in its place, whose videos are entries of their own
+ */
+private fun LazyListScope.panelItems(ui: WatchUi, ids: List<String>, inset: Modifier, gap: Dp, upNext: LazyListScope.() -> Unit) {
+    val card = inset.padding(bottom = gap)
+    val video = ui.video?.takeUnless { it.loading || ui.state?.isPrivate != false }
+    val rest = ids.toMutableList()
+    while (rest.isNotEmpty()) {
+        // Those that open and close share an entry, so that the list keeps its place while they do.
+        val group = rest.takeWhile { it in SIDE_PANELS }
+        if (group.isNotEmpty()) item("panels:${group.first()}") { SidePanels(ui, group, ui.state?.panels ?: Panels(), card) }
+        rest.subList(0, group.size).clear()
+        when (rest.removeFirstOrNull()) {
+            "description" -> if (video?.hasDescription == true) item("description") { GlowingCard(onlyExpanded = true) { DescriptionCard(ui, video, card) } }
+            "summary" -> video?.summary?.let { summary -> item("summary") { SummaryCard(video.videoId, summary, card) } }
+            "recommendations" -> upNext()
+        }
+    }
+}
+
+/** Where the panels went on the last page, for one that has not told yet. */
+private var lastPlaces = PanelPlaces()
+
+/** Up Next is somewhere below the cards of the page, whose number changes. */
+@Composable
+private fun FollowUpNext(list: ItemList, state: LazyListState, columns: Int = 1) {
+    var before by remember(list) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(list, state, columns) {
+        var last: Pair<Any, Int>? = null
+        snapshotFlow {
+            val shown = state.layoutInfo.visibleItemsInfo
+            shown.firstOrNull { it.contentType == "upNextHeader" }?.index to shown.firstOrNull { it.contentType == "video" }?.let { it.key to it.index }
+        }.collect { (header, row) ->
+            if (header != null) before = header + 1
+            // The list stays at its first entry, so another place of that one means that something above it changed.
+            else if (row != null && (before == null || row.first == last?.first && row.second != last?.second)) upNextRow(list, row.first, columns)?.let { before = row.second - it }
+            last = row
+        }
+    }
+    before?.let { FollowRows(list, state, it, columns) }
+}
+
+/** The cards about the video itself, from its title on. On tablets, its description and summary are panels. */
 private fun LazyListScope.infoItems(ui: WatchUi, video: Video?, state: WatchState?, usesSheets: Boolean, card: Modifier, gap: Dp) {
     val notice = card.padding(bottom = gap)
     state?.paidTrailer?.let { message -> item("paidTrailer") { PaidTrailerNotice(message, notice) } }
@@ -320,21 +368,19 @@ private fun LazyListScope.infoItems(ui: WatchUi, video: Video?, state: WatchStat
         val isNarrow = usesSheets && Otx.window.width <= 600.dp
         GlowingCard { InfoCard(ui, video, state, isPhone = isNarrow, hidesStats = usesSheets && video.description != null, if (isNarrow) Modifier.padding(bottom = 16.dp) else notice) }
     }
-    val panels = state.panels
-    if (usesSheets) {
-        if (video.hasDescription || (video.description != null && video.compactStats?.isEmpty == false)) item("description") { PhoneDescriptionCard(video, { ui.open(WatchPanel.Description) }, notice) }
-    } else if (video.hasDescription) {
-        item("description") { GlowingCard(onlyExpanded = true) { DescriptionCard(ui, video, notice) } }
+    if (usesSheets && (video.hasDescription || (video.description != null && video.compactStats?.isEmpty == false))) item("description") {
+        PhoneDescriptionCard(video, { ui.open(WatchPanel.Description) }, notice)
     }
     if (video.infoPanels.isNotEmpty()) item("infoPanels") { GlowingCard(onlyExpanded = true) { InfoPanelsCard(video.infoPanels, ui.navigator::openLink, notice) } }
     if (usesSheets) {
+        val panels = state.panels
         panels.nextInQueue?.let { title -> item("queue") { PhoneQueueCard(title, { ui.open(WatchPanel.Queue) }, notice) } }
         if (panels.playlist) item("playlist") { PhonePlaylistCard({ ui.open(WatchPanel.Playlist) }, notice) }
         if (panels.comments) item("comments") {
             PhoneCommentsCard(state.commentPreviews, state.commentPreviewsPending || !state.secondaryReady, state.playing, { ui.open(WatchPanel.Comments) }, notice)
         }
+        video.summary?.let { summary -> item("summary") { SummaryCard(video.videoId, summary, notice) } }
     }
-    video.summary?.let { summary -> item("summary") { SummaryCard(video.videoId, summary, notice) } }
 }
 
 /** The comments below the video as rows of the page, in one card. */

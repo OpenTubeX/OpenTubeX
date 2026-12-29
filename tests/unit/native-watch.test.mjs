@@ -8,7 +8,7 @@ const { setAndroidAppVisible } = await import('../../src/renderer/helpers/appVis
 const { findSession } = await import('../../src/nativeCore/watch/sessions.js')
 const { commentItemsView } = await import('../../src/nativeCore/watch/views/comments.js')
 const { getList, listSlices } = await import('../../src/nativeCore/lists.js')
-const { playerInfo, videoView } = await import('../../src/nativeCore/watch/views/index.js')
+const { pageState, playerInfo, videoView } = await import('../../src/nativeCore/watch/views/index.js')
 
 afterEach(closePages)
 
@@ -535,4 +535,33 @@ test('a thread of comments shows its replies, and hides them again', async () =>
   assert.equal(canLoadMore(), false)
   await core.call('comments.toggleReplies', { sessionId, commentId: 'thread' })
   assert.equal(shown().line.expanded, false)
+})
+
+test('tablets get the saved places of the panels, and what a sheet showed becomes a panel beside the video', async t => {
+  t.after(() => {
+    store.commit('setUseSponsorBlock', false)
+    store.commit('setWatchPageLayout', { start: [], below: [], end: [] })
+  })
+  store.commit('setUseSponsorBlock', true)
+  store.commit('setWatchPageLayout', { start: ['recommendations'], below: ['description', 'comments'], end: ['sponsorBlock', 'summary'] })
+  const { sessionId } = await openPage('/watch/layoutvid01')
+  const session = findSession({ sessionId })
+  const state = () => pageState(session)
+  await until(() => session.vm.value.isLoading === false)
+  await core.call('watch.layout', { sessionId, phone: true, narrow: true, portrait: true, wide: false, columns: 0 })
+  await core.call('watch.openPanel', { sessionId, panel: 'sponsorBlock' })
+  assert.equal(state().panels.open, 'sponsorBlock')
+  assert.equal(state().actions.some(({ id }) => id === 'customizeLayout'), false)
+
+  await core.call('watch.layout', { sessionId, phone: false, narrow: false, portrait: false, wide: true, columns: 2 })
+  await until(() => state().panels.open === null)
+  const { places, panels, theater } = state()
+  assert.equal(panels.sponsorBlockOpen, true)
+  assert.ok(places.shown.includes('sponsorBlock') && places.shown.includes('recommendations'))
+  assert.deepEqual(places.twoColumns.start, ['recommendations'])
+  assert.deepEqual(places.twoColumns.end.slice(0, 2), ['sponsorBlock', 'summary'])
+  // The one column takes both sides, with the long Up Next last.
+  assert.deepEqual([places.oneColumn.start, places.oneColumn.end.at(0), places.oneColumn.end.at(-1)], [[], 'sponsorBlock', 'recommendations'])
+  assert.equal(theater.possible, true)
+  assert.ok(state().actions.some(({ id }) => id === 'customizeLayout'))
 })

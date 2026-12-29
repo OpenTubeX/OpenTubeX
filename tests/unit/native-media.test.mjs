@@ -245,3 +245,19 @@ for (const autoplay of [true, false]) {
     }
   })
 }
+
+test('reloaded media continues where it was, and chapters left open beside it open no sheet', async () => {
+  const page = await open(routeOf(MEDIA, { oneTimeTimestamp: '50' }))
+  assert.equal((await page.loaded(1)).startTime, 50)
+  const layout = input => core.call('watch.layout', { sessionId: page.sessionId, ...input })
+  const panels = () => read('media.page', page.sessionId).panels
+  await layout({ phone: false, columns: 1 })
+  if (!panels().chaptersOpen) await core.call('watch.togglePanel', { sessionId: page.sessionId, panel: 'chapters' })
+  assert.equal(panels().chaptersOpen, true)
+  await layout({ phone: true, columns: 0 })
+  assert.equal(panels().open, null)
+  await core.call('watch.openPanel', { sessionId: page.sessionId, panel: 'chapters' })
+  assert.equal(panels().open, 'chapters')
+  await core.call('watch.openPanel', { sessionId: page.sessionId, panel: null })
+  assert.equal(panels().open, null)
+})

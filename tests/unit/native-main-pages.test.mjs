@@ -60,7 +60,7 @@ const PAGES = [
   ['shell.quickSettings', { path: '/home' }, state => state.length > 0 && state.every(section => section.settings.length > 0)],
   // The parts of the settings that the app does not know by itself
   ['settings.states', {}, state => state.hidden.length > 0],
-  ...['texts', 'presets', 'marks', 'accounts', 'themes', 'invidious', 'downloadTemplates', 'externalTools', 'playerControls', 'quickSettings', 'captions', 'quickSpeeds', 'shortcuts', 'sync', 'syncDevices']
+  ...['texts', 'presets', 'marks', 'accounts', 'themes', 'invidious', 'downloadTemplates', 'externalTools', 'playerControls', 'quickSettings', 'watchPageLayout', 'captions', 'quickSpeeds', 'shortcuts', 'sync', 'syncDevices']
     .map(name => [`settings.${name}`, {}, state => Object.keys(state).length > 0]),
 ]
 

@@ -113,6 +113,8 @@ data class FeedSection(
     val loading: Boolean = false,
     val hasSources: Boolean = false,
     val hasNew: Boolean = false,
+    /** Why it shows nothing on its own, in the New feed. */
+    val empty: EmptyState? = null,
     val list: ListInfo? = null,
 )
 

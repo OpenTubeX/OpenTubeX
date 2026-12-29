@@ -3,6 +3,7 @@ package org.opentubex.app.browse
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -19,8 +20,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -109,10 +112,12 @@ fun HomePage(page: PageState) {
     }
     val scroll = rememberItemScroll(tab)
     val hasCards = showsSectionCards()
-    HeaderCards(scroll) { top ->
+    val isBlank = state?.blank == true && !isCustomizing
+    HeaderCards(scroll, isBlank) { top ->
         ItemGrid(page = ItemPage.Home, scroll = scroll, contentPadding = ItemGridDefaults.contentPadding(top = top)) {
             item("header") {
-                HomeTitle { showsLabel ->
+                HomeTitle(isBlank) { hasRoom ->
+                    val showsLabel = hasRoom && !isBlank
                     val label = t(if (isCustomizing) "Home Page.Done" else "Home Page.Customize")
                     FtButton(
                         {
@@ -121,9 +126,10 @@ fun HomePage(page: PageState) {
                             if (isCustomizing && tab != OVERVIEW) actions.showTab(OVERVIEW)
                         },
                         if (showsLabel) Modifier else Modifier.width(48.dp).semantics { contentDescription = label },
+                        variant = if (isBlank) ButtonVariant.Text else ButtonVariant.Tonal,
                         tone = if (isCustomizing) Tone.Accent else Tone.Primary,
                         size = if (Otx.window.pageWidth <= 374.dp) ButtonSize.Snug else ButtonSize.Small,
-                        color = if (isCustomizing) null else ButtonColor(Otx.colors.text.copy(alpha = 0.08f).compositeOver(Otx.colors.card), Otx.colors.text),
+                        color = if (isCustomizing) null else if (isBlank) ButtonColor(Color.Transparent, Otx.colors.textSecondary) else ButtonColor(Otx.colors.text.copy(alpha = 0.08f).compositeOver(Otx.colors.card), Otx.colors.text),
                     ) {
                         FtButtonIcon(if (isCustomizing) "check" else "sliders")
                         if (showsLabel) Text(label, maxLines = 1)
@@ -147,10 +153,19 @@ fun HomePage(page: PageState) {
     }
 }
 
+/** @param isBlank leaves the title to screen readers */
 @Composable
-private fun HomeTitle(button: @Composable (showsLabel: Boolean) -> Unit) = HeadingRow(
-    Modifier.fillMaxWidth().padding(top = TITLE_OFFSET), gap = 8.dp, wraps = false, title = { PageTitle(t("Home Page.Home"), "house") }, actions = button,
-)
+private fun HomeTitle(isBlank: Boolean, button: @Composable (hasRoom: Boolean) -> Unit) {
+    val title = t("Home Page.Home")
+    HeadingRow(
+        Modifier.fillMaxWidth().padding(top = TITLE_OFFSET), gap = 8.dp, wraps = false,
+        title = {
+            if (isBlank) Spacer(Modifier.size(48.dp).semantics { heading(); contentDescription = title })
+            else PageTitle(title, "house")
+        },
+        actions = button,
+    )
+}
 
 @Composable
 private fun Loading() = Box(Modifier.fillMaxWidth().padding(vertical = 40.dp), Alignment.Center) { FtLoader() }

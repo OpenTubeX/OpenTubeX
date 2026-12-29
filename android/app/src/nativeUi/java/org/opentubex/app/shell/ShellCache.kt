@@ -5,9 +5,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
@@ -21,6 +22,9 @@ import org.opentubex.app.core.replaceStartText
 internal object ShellCache {
     private val values = ConcurrentHashMap<String, JsonElement>()
     private var file: File? = null
+    private val writer = Dispatchers.IO.limitedParallelism(1)
+    /** The next write to the file has yet to start. */
+    private val isWriting = AtomicBoolean()
 
     /** Whether an earlier run left something to draw. */
     val isFilled: Boolean get() = values.isNotEmpty()
@@ -32,23 +36,38 @@ internal object ShellCache {
 
     operator fun get(name: String): JsonElement? = values[name]
 
+    /** Main thread only. */
     fun put(name: String, value: JsonElement) {
         if (values.put(name, value) == value) return
         val target = file ?: return
-        synchronized(this) { target.replaceStartText(Core.json.encodeToString(values.toMap())) }
+        if (isWriting.getAndSet(true)) return
+        Core.scope.launch(writer) {
+            // Together with what else changes until then.
+            delay(1000)
+            isWriting.set(false)
+            target.replaceStartText(Core.json.encodeToString(values.toMap()))
+        }
+    }
+
+    /** Applies what the user changed to a value that the core sends again only later. Main thread only. */
+    inline fun <reified Value : Any> update(name: String, change: (Value) -> Value) {
+        val value = get(name)?.let { runCatching { Core.json.decodeFromJsonElement<Value>(it) }.getOrNull() } ?: return
+        put(name, Core.json.encodeToJsonElement(change(value)))
     }
 }
 
-/** Like [rememberSlice], but starts with the value of the last run. */
+/** @property isCurrent whether it comes from the core of this visit, and not from the cache, which can be outdated */
+internal class CachedSlice<Value>(val value: Value, val isCurrent: Boolean)
+
+/** Like [rememberSlice], but starts with the value of the last visit or run. */
 @Composable
-internal inline fun <reified Value : Any> rememberCachedSlice(name: String, initial: Value): Value {
+internal inline fun <reified Value : Any> rememberCachedSlice(name: String, initial: Value): CachedSlice<Value> {
     val cached = androidx.compose.runtime.remember(name) {
         ShellCache[name]?.let { runCatching { Core.json.decodeFromJsonElement<Value>(it) }.getOrNull() } ?: initial
     }
-    val value = rememberSlice(name, cached)
-    if (value !== cached) LaunchedEffect(value) {
-        delay(1000)
-        withContext(Dispatchers.IO) { ShellCache.put(name, Core.json.encodeToJsonElement(value)) }
-    }
-    return value
+    val sent = rememberSlice<Value?>(name, null)
+    val value = sent ?: cached
+    // At once, so that what [ShellCache.update] changes from here on applies to it.
+    if (sent != null) LaunchedEffect(value) { ShellCache.put(name, Core.json.encodeToJsonElement(value)) }
+    return CachedSlice(value, isCurrent = sent != null)
 }

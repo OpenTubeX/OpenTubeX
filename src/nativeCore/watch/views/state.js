@@ -5,6 +5,8 @@ import i18n from '../../../renderer/i18n/index'
 import { getAudioTrackName } from '../../../renderer/helpers/channel-preferences'
 import { getShortThumbnailUrl } from '../../../renderer/helpers/utils'
 import store from '../../../renderer/store/index'
+import { panelPlaces } from './panelPlaces.js'
+import { toolbarAction } from './toolbarAction.js'
 import { iconName, likesView, readPart } from './video.js'
 
 /** @type {any} */
@@ -85,17 +87,16 @@ function actions(session) {
   const listed = Object.entries(shared)
     // The app opens these menus itself, so their conditions are not the button's
     .filter(([id, action]) => id === 'cast' ? vm.castButtonAvailable : id === 'channelSettings' ? settings.length > 0 : action.visible)
-    .map(([id, { label, icon, active, opensOverlay }]) => ({ id, label, icon: iconName(icon), active: active === true, opensOverlay: opensOverlay === true }))
+    .map(([id, action]) => ({ id, ...toolbarAction(action) }))
   return [
     !getters.getHidePlaylists && !vm.isUpcoming && {
       id: 'addToPlaylist',
       label: t('User Playlists.Add to Playlist'),
       icon: vm.isInAnyPlaylist ? 'playlist-check' : 'playlist-add',
       active: false,
-      opensOverlay: true,
     },
-    !getters.getHideSharingActions && { id: 'share', label: t('Share.Share Video'), icon: 'share-nodes', active: false, opensOverlay: true },
-    vm.downloadAvailable && { id: 'download', label: t('Downloads.Download'), icon: 'download', active: false, opensOverlay: true },
+    !getters.getHideSharingActions && { id: 'share', label: t('Share.Share Video'), icon: 'share-nodes', active: false },
+    vm.downloadAvailable && { id: 'download', label: t('Downloads.Download'), icon: 'download', active: false },
     ...listed,
   ].filter(Boolean)
 }
@@ -153,7 +154,8 @@ export function pageState(session) {
       commentsOpen: vm.shortsCommentsOpen,
       highlightedComment: vm.phoneLinkedCommentId,
     },
-    theater: { possible: vm.theatreTogglePossible, enabled: vm.useTheatreMode, sidebar: !vm.noSidebar },
+    places: panelPlaces(vm.pageLayout, vm.isPanelShown),
+    theater: { possible: vm.theatreTogglePossible, enabled: vm.useTheatreMode },
     /** Comments and recommendations wait until the video has started. */
     secondaryReady: vm.secondaryContentReady,
     commentPreviews: vm.commentPreviews.map((/** @type {any} */ comment) => ({

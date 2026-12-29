@@ -38,15 +38,16 @@ import org.opentubex.app.shell.LocalShellLayout
  * cards, as their dark page and the focus already set things apart.
  *
  * @param below what the card leaves below the last thing in it
+ * @param isBlank leaves out the surface, for a page that shows nothing
  */
 @Composable
-fun PageCard(modifier: Modifier = Modifier, below: Dp = CARD_END, content: @Composable ColumnScope.() -> Unit) {
+fun PageCard(modifier: Modifier = Modifier, below: Dp = CARD_END, isBlank: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     val window = Otx.window
     if (LocalShellLayout.current.isTv) return Column(modifier.fillMaxSize().padding(horizontal = 16.dp), content = content)
     val end = remember(below) { PageCardEnd(below) }
     val corner = 12.dp * Otx.shapes.roundness
     Box((if (window.isNarrow) modifier else modifier.pageGaps(pageTopGap())).fillMaxSize().onPlaced { end.card = it }) {
-        Box(
+        if (!isBlank) Box(
             Modifier.layout { measurable, constraints ->
                 val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth, end.height(this).coerceAtMost(constraints.maxHeight)))
                 layout(constraints.maxWidth, 0) { placeable.place(0, 0) }

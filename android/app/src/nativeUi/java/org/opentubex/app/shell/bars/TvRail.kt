@@ -131,7 +131,7 @@ internal fun TvRail(tab: Tab, navigation: NavigationState, status: ShellStatus, 
             val kinds = PinKind.entries.filter { it != PinKind.Channels || !disablesChannels }
             if (kinds.any { navigation.pins(it).isNotEmpty() }) item(key = "divider") { Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(lineWidth()).background(Otx.colors.pressed)) }
             for (kind in kinds) items(navigation.pins(kind), key = { "${kind.id}:${it.id}" }) { pin ->
-                TvItem(pin.name, isWide, isShown(tab.route, pin.route), { TabStore.open(pin.route) }, onMenu = { actions.openLinkMenu(pageLink(pin.route, pin.name, pin.image)) }) { PinPicture(pin, kind, 24.dp, tint = it) }
+                TvItem(pin.name, isWide, isShown(tab.route, pin, kind), { TabStore.open(pin.route) }, onMenu = { actions.openLinkMenu(pageLink(pin.route, pin.name, pin.image)) }) { PinPicture(pin, kind, 24.dp, tint = it) }
             }
         }
         Column {

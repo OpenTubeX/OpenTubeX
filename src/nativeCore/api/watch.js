@@ -64,6 +64,7 @@ const ACTIONS = [
 
 /** Where the WebView interface keeps the heights of its panels, and what of them its height leaves out. */
 const PANEL_HEIGHTS = /** @type {const} */ ({
+  comments: { key: 'opentubex-comments-panel-height', header: 0 },
   chapters: { key: 'opentubex-chapters-panel-height', header: 60 },
   sponsorBlock: { key: 'opentubex-sponsorblock-panel-height', header: 0 },
   transcript: { key: 'opentubex-transcript-panel-height', header: 120 },
@@ -82,10 +83,8 @@ export const watchApi = {
   'watch.presented': input => getSession(input).setPresented(input.presented, input.detached),
   /** The shape of the window, which decides between panels and sheets. @param {SessionInput & Partial<import('../watch/WatchSession.js').PageLayout>} input */
   'watch.layout': input => {
-    const { layout } = getSession(input)
-    for (const field of /** @type {const} */ (['phone', 'portrait', 'narrow', 'wide', 'lightTheme'])) {
-      if (input[field] !== undefined) layout[field] = input[field]
-    }
+    const { sessionId: _sessionId, ...layout } = input
+    Object.assign(getSession(input).layout, layout)
   },
   /** The heights that the user gave to panels, by their IDs. */
   'watch.panelHeights': () => Object.fromEntries(Object.entries(PANEL_HEIGHTS).flatMap(([panel, { key, header }]) => {

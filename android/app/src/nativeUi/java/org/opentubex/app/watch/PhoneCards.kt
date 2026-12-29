@@ -30,9 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlin.math.ceil
 import kotlinx.coroutines.delay
 import org.opentubex.app.core.formatNumber
@@ -264,13 +263,13 @@ private val INITIAL_FILL = Color(235, 160, 172)
 /** YouTube's summary of the video, folded until it is tapped unless the settings say otherwise. */
 @Composable
 internal fun SummaryCard(videoId: String, summary: VideoSummary, modifier: Modifier = Modifier) {
-    var isOpen by rememberSaveable(videoId) { mutableStateOf(summary.expanded) }
+    val card = viewModel(key = "summary:$videoId") { FoldedCard(summary.expanded) }
     PhoneCard(null, modifier) {
-        Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { isOpen = !isOpen }, Arrangement.spacedBy(4.dp)) {
-            CardHeading("robot", t("Video.AI-generated video summary"), turned = isOpen)
+        Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { card.isOpen = !card.isOpen }, Arrangement.spacedBy(4.dp)) {
+            CardHeading("robot", t("Video.AI-generated video summary"), turned = card.isOpen)
             Text(t("Video.Quality and accuracy may vary"), color = Otx.colors.textSecondary, style = Otx.type.supporting)
         }
-        AnimatedVisibility(isOpen, enter = expandVertically(Otx.motion.defaultEffects()) + fadeIn(Otx.motion.defaultEffects()), exit = shrinkVertically(Otx.motion.defaultEffects()) + fadeOut(Otx.motion.fastEffects())) {
+        AnimatedVisibility(card.isOpen, enter = expandVertically(Otx.motion.defaultEffects()) + fadeIn(Otx.motion.defaultEffects()), exit = shrinkVertically(Otx.motion.defaultEffects()) + fadeOut(Otx.motion.fastEffects())) {
             SelectionContainer {
                 Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(12.dp)) {
                     for (paragraph in summary.paragraphs) Text(paragraph, style = Otx.type.body.userText())

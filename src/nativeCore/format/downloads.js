@@ -62,8 +62,6 @@ function downloadStatus(download, position = 0) {
   if (activity !== '') return activity
   switch (download.status) {
     case 'queued':
-      if (download.waitingFor === 'unmetered') return t('Downloads.Waiting for Unmetered Network')
-      if (download.waitingFor === 'charging') return t('Downloads.Waiting for Charging')
       return position > 0 ? t('Downloads.Queued Position', { position }) : t('Downloads.Queued')
     case 'paused': return t('Downloads.Paused')
     case 'pausing': return t('Downloads.Pausing')

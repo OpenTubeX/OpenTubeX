@@ -18,6 +18,7 @@ import { usesInvidiousApi } from '../../apiBackends'
 import { getDataScope } from '../../datastores/handlers/index'
 import { getSearchFilterTabId, getSearchHistoryEntryQuery } from '../../search-history'
 import { ALL_PLATFORMS, defaultSearchSettings, getSearchRouteQuery, getSearchSettingsFromRouteQuery, hasSearchFilters, YOUTUBE } from '../../searchSettings.js'
+import { parseAppUrl } from '../../tabRouteParts.js'
 import { videoDuration } from '../format/duration.js'
 import { openPage } from './app.js'
 import { getYoutubePage } from './links.js'
@@ -420,9 +421,10 @@ export const searchApi = {
 
   /**
    * Runs the search a tab shows again after its filters changed.
-   * @param {{ tabId: string, path: string, query: Record<string, any> }} input the page the tab shows
+   * @param {{ tabId: string, route: string }} input the page the tab shows
    */
-  'shell.rerunSearch': async ({ tabId, path, query }) => {
+  'shell.rerunSearch': async ({ tabId, route }) => {
+    const { path, query } = parseAppUrl(`https://opentubex.invalid/#${route}`)
     const encoded = /^\/search\/(.+)$/.exec(path)?.[1]
     if (encoded === undefined) return
     const settings = tabSearchSettings(tabId)

@@ -429,10 +429,10 @@ object TabStore {
 
     fun move(tabId: String, index: Int) = change { it.moving(tabId, index) }
 
-    /** Builds the page anew. A video continues where it was. */
+    /** Builds the page anew. A video or other media continues where it was. */
     fun reload(tabId: String): Boolean {
         val route = session?.tab(tabId)?.route ?: return false
-        val position = if (route.path.startsWith("/watch/")) PlayerSlot.position(tabId)?.toInt() ?: 0 else 0
+        val position = if (route.path.startsWith("/watch/") || route.path == "/external-media") PlayerSlot.position(tabId)?.toInt() ?: 0 else 0
         return change { session ->
             val prepared = if (position <= 0) session else session.updating(tabId) { it.replacing(route.with("oneTimeTimestamp", "$position").fullPath) }
             prepared.reloading(tabId)

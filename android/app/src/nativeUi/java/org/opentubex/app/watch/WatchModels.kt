@@ -197,6 +197,7 @@ data class WatchState(
     val quickBookmark: QuickBookmarkState? = null,
     val formats: Formats = Formats(),
     val panels: Panels = Panels(),
+    val places: PanelPlaces = PanelPlaces(),
     val theater: Theater = Theater(),
     /** Comments and recommendations wait until the video has started. */
     val secondaryReady: Boolean = false,
@@ -232,7 +233,12 @@ data class Reminder(val active: Boolean = false, val loading: Boolean = false, v
 
 @Immutable
 @Serializable
-data class WatchAction(val id: String, val label: String = "", val icon: String? = null, val active: Boolean = false)
+data class WatchAction(val id: String, val label: String = "", val icon: String? = null, val active: Boolean = false, val submenu: List<ActionChoice>? = null)
+
+/** An entry of the submenu of a [WatchAction], such as a device that opens the video. */
+@Immutable
+@Serializable
+data class ActionChoice(val id: String, val label: String = "", val icon: String? = null)
 
 @Immutable
 @Serializable
@@ -302,7 +308,30 @@ data class Panels(
 
 @Immutable
 @Serializable
-data class Theater(val possible: Boolean = false, val enabled: Boolean = false, val sidebar: Boolean = true)
+data class Theater(val possible: Boolean = false, val enabled: Boolean = false)
+
+/** Where the panels go beside and below the video on tablets, from top to bottom, by the names of src/renderer/helpers/watchPageLayout.js. */
+@Immutable
+@Serializable
+data class PanelLayout(
+    val start: List<String> = emptyList(),
+    val below: List<String> = listOf("description", "summary", "comments"),
+    val end: List<String> = listOf("chapters", "sponsorBlock", "transcript", "liveChat", "queue", "playlist", "recommendations"),
+)
+
+/** The layouts for one column of panels beside the video and for one on each side of it, and which panels the page has open. */
+@Immutable
+@Serializable
+data class PanelPlaces(
+    val oneColumn: PanelLayout = PanelLayout(),
+    val twoColumns: PanelLayout = PanelLayout(),
+    val shown: Set<String> = setOf("description", "comments", "recommendations"),
+) {
+    /** Without room beside the video, the usual layout applies. */
+    fun layoutFor(columns: Int) = when (columns) { 0 -> PanelLayout(); 1 -> oneColumn; else -> twoColumns }
+
+    fun hasShown(panels: List<String>) = panels.any { it in shown }
+}
 
 @Immutable
 @Serializable
@@ -335,4 +364,4 @@ data class SessionInput(val sessionId: String)
 data class SessionPart(val sessionId: String, val offset: Int = 0, val limit: Int = 100)
 
 @Serializable
-internal data class LayoutInput(val sessionId: String, val phone: Boolean, val portrait: Boolean, val narrow: Boolean, val wide: Boolean, val lightTheme: Boolean)
+internal data class LayoutInput(val sessionId: String, val phone: Boolean, val portrait: Boolean, val narrow: Boolean, val wide: Boolean, val columns: Int, val lightTheme: Boolean)

@@ -57,9 +57,9 @@ import { FtIcon } from '@opentubex/icons'
 import FtButton from '../FtButton/FtButton.vue'
 import FtRetryImage from '../FtRetryImage.vue'
 
-import store from '../../store/index'
 import { useMetadataWrapped } from '../../composables/useMetadataWrapped'
 import { followRssFeed, removeRssFeeds } from '../../helpers/rssFeedActions'
+import { followedFeedUrls } from '../../helpers/rssFeeds'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../../helpers/podcasts').PodcastSearchResult>} */
@@ -76,7 +76,7 @@ const props = defineProps({
 const { t } = useI18n()
 const metadataWrapped = useMetadataWrapped(useTemplateRef('metadataLine'))
 
-const followed = computed(() => store.getters.getFollowedRssFeeds.some(feed => feed.url === props.podcast.feedUrl))
+const followed = computed(() => followedFeedUrls.value.has(props.podcast.feedUrl))
 const busy = ref(false)
 
 async function toggle() {

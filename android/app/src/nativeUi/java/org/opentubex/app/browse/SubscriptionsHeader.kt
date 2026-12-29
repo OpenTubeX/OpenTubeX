@@ -188,14 +188,11 @@ internal fun SubscriptionsHeader(header: FeedsHeader?, tab: String?, status: Fee
             Spacer(Modifier.padding(top = if (isNarrow) 10.dp else 12.dp, bottom = 8.dp).fullBleed(16.dp).fillMaxWidth().height(lineWidth()).background(Otx.colors.token("primary-shadow-color", Otx.colors.divider)))
             HeaderTabs(status.sections, status.section, status.onSection, isInner = true, dots = dots, onLongClick = { showFeedMenu(it, header, section = tab) })
         }
-        if (header != null && header.groups.size > 1 && !status.isOfOtherSites(tab)) {
+        if (header != null && tab != null && header.groups.size > 1) {
             GroupBar(header.groups, header.groupId, header.pinnedGroupIds, SUBSCRIPTION_GROUPS, Modifier.padding(top = 10.dp))
         }
     }
 }
-
-/** Channels of other sites and RSS feeds are in no groups. */
-private fun FeedStatus.isOfOtherSites(tab: String?) = tab == "feeds" || tab == "platforms" || section == "feeds" || section == "platforms"
 
 private val SUBSCRIPTION_GROUPS = GroupActions(
     onSelect = { act("groups.select", GroupChoice("subscription", it)) },

@@ -70,7 +70,7 @@ class BackupTest {
         app.screen.waitFor(label("Settings.Data Settings.Import Preview.Title"))
         app.screen.scrollTo(label("Settings.Data Settings.Import selected data"))
         app.screen.click(label("Settings.Data Settings.Import selected data"))
-        app.screen.waitFor(label("Settings.Data Settings.Backup imported"))
+        app.awaitMessage(label("Settings.Data Settings.Backup imported"))
         app.dismissToasts()
         onMain { SettingsWindow.close() }
     }
@@ -81,7 +81,7 @@ class BackupTest {
         app.screen.click(label("Settings.Data Settings.Export backup"))
         app.screen.scrollTo(label("Settings.Data Settings.Export selected data"))
         app.screen.click(label("Settings.Data Settings.Export selected data"))
-        app.screen.waitFor(label("Settings.Data Settings.Backup exported"))
+        app.awaitMessage(label("Settings.Data Settings.Backup exported"))
         app.dismissToasts()
         onMain { SettingsWindow.close() }
         return files.read(files.saved!!)

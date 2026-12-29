@@ -301,7 +301,8 @@ class CaptionController internal constructor(
 
     private fun readText(resolver: ContentResolver, uri: Uri): String {
         val bytes = resolver.openInputStream(uri)?.use { stream -> stream.readNBytesCompat(MAX_FILE_BYTES) } ?: throw IOException("The file is gone")
-        // Old subtitle files are often in the encoding of Windows.
+        // Like decodeLocalCaption in localCaptions.js: a mark tells UTF-16, and old files are often in the encoding of Windows.
+        if (bytes.size >= 2 && (bytes[0].toInt() to bytes[1].toInt()).let { it == (-1 to -2) || it == (-2 to -1) }) return String(bytes, Charsets.UTF_16)
         val decoder = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
         return runCatching { decoder.decode(java.nio.ByteBuffer.wrap(bytes)).toString() }.getOrElse { String(bytes, charset("windows-1252")) }
     }

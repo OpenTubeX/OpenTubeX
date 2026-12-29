@@ -27,6 +27,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -59,6 +60,7 @@ import org.opentubex.app.core.t
 import org.opentubex.app.design.FieldAction
 import org.opentubex.app.design.FtAvatar
 import org.opentubex.app.design.FtButton
+import org.opentubex.app.design.FtButtonIcon
 import org.opentubex.app.design.FtCheckboxMark
 import org.opentubex.app.design.FtIcon
 import org.opentubex.app.design.FtIconButton
@@ -164,7 +166,7 @@ internal fun ChannelsScreen(page: PageState) {
             if (state != null && state.groups.isNotEmpty()) item("groups") { GroupBar("subscription", state.groups, state.group, Modifier.padding(top = 16.dp, bottom = 7.dp)) }
             if (state != null && isListView && (list?.isEmpty == false || state.selection.ids.isNotEmpty())) {
                 item("gap") { Spacer(Modifier.height(17.dp)) }
-                stickyItem("columns") { ListHeader(id, state) }
+                stickyItem("columns") { ListHeader(id, state, hasRows = list?.isEmpty == false) }
             } else item("gap") { Spacer(Modifier.height(if (isPhone) 24.dp else 32.dp)) }
             val empty = state?.empty
             when {
@@ -314,10 +316,18 @@ private fun Modifier.openChannel(item: ListItem, interactions: MutableInteractio
 }
 
 @Composable
-private fun FollowControl(item: ListItem, row: SubscriptionRow, modifier: Modifier = Modifier) = when (row.platform) {
+private fun FollowControl(item: ListItem, row: SubscriptionRow, modifier: Modifier = Modifier, showsLabel: Boolean = true) = when (row.platform) {
     "youtube" -> SubscribeButton(item.id, item.title, modifier, item.thumbnail, item.description, opensOptions = false)
     // A feed stops being followed from its button, like a channel on another platform.
-    "rss" -> FtButton(t("Subscriptions.Platforms.Following"), { act("channels.removeFeeds", RemoveFeeds(listOf(item.id))) }, modifier, icon = "check", tone = Tone.Primary)
+    "rss" -> {
+        val label = t("Subscriptions.Platforms.Following")
+        FtButton(
+            { act("channels.removeFeeds", RemoveFeeds(listOf(item.id))) }, if (showsLabel) modifier else modifier.width(48.dp).semantics { contentDescription = label }, tone = Tone.Primary,
+        ) {
+            FtButtonIcon("check")
+            if (showsLabel) Text(label, maxLines = 1)
+        }
+    }
     else -> FollowButton(row.platform, item.id, modifier)
 }
 
@@ -325,7 +335,7 @@ private fun FollowControl(item: ListItem, row: SubscriptionRow, modifier: Modifi
 
 /** Sorts by its columns, or acts on the selected channels, for which it stays in sight. */
 @Composable
-private fun ListHeader(id: String, state: SubscribedChannels) {
+private fun ListHeader(id: String, state: SubscribedChannels, hasRows: Boolean) {
     val selection = state.selection
     val count = selection.ids.size
     val divider = Otx.colors.divider
@@ -347,14 +357,14 @@ private fun ListHeader(id: String, state: SubscribedChannels) {
             "mixed" -> ToggleableState.Indeterminate
             else -> ToggleableState.Off
         }
-        CheckCell(t("Profile.Select All"), toggle) { act("channels.toggleAll", PageInput(id)) }
+        CheckCell(t("Profile.Select All"), toggle, isEnabled = hasRows) { act("channels.toggleAll", PageInput(id)) }
         val isNarrow = Otx.window.isNarrow
         if (count > 0) {
             Spacer(Modifier.width(if (isNarrow) 6.dp else 10.dp))
             Text(selection.text.orEmpty(), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = Otx.type.label.copy(fontWeight = FontWeight.SemiBold))
             FtIconButton("xmark", t("Profile.Select None"), { act("channels.clearSelection", PageInput(id)) }, size = 44.dp)
             FtIconButton("layer-group", t("Subscription Groups.Groups"), { showGroupsPrompt(selection.ids, selection.text.orEmpty()) }, size = 44.dp)
-            FtIconButton("sliders", t("Channel.Subscription settings"), { showSubscriptionSettings(selection.ids, selection.text.orEmpty()) }, size = 44.dp)
+            if (selection.hasSettings) FtIconButton("sliders", t("Channel.Subscription settings"), { showSubscriptionSettings(selection.ids, selection.text.orEmpty()) }, size = 44.dp)
             if (selection.canUnsubscribe) FtIconButton("trash", t("Channel.Unsubscribe"), { Effects.call("channels.unsubscribeSelected", PageInput(id)) }, size = 44.dp, tint = Otx.colors.errorText)
             return@Row
         }
@@ -396,16 +406,16 @@ private fun checkInset() = if (Otx.window.isNarrow) 10.dp else 18.dp
 
 /** A checkbox as large as a touch target, which only screen readers get the label of. */
 @Composable
-internal fun CheckCell(label: String, state: ToggleableState, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun CheckCell(label: String, state: ToggleableState, modifier: Modifier = Modifier, isEnabled: Boolean = true, onClick: () -> Unit) {
     val interactions = remember { MutableInteractionSource() }
     Box(
         modifier
             .size(48.dp)
             .focusRing(interactions, 12.dp * Otx.shapes.roundness)
-            .triStateToggleable(state, interactions, indication = null, role = Role.Checkbox, onClick = onClick)
+            .triStateToggleable(state, interactions, indication = null, enabled = isEnabled, role = Role.Checkbox, onClick = onClick)
             .semantics { contentDescription = label },
         Alignment.Center,
-    ) { FtCheckboxMark(state, interactions) }
+    ) { FtCheckboxMark(state, interactions, Modifier.alpha(if (isEnabled) 1f else 0.38f)) }
 }
 
 @Composable
@@ -427,7 +437,7 @@ private fun ChannelRow(id: String, item: ListItem) {
             .padding(start = checkInset(), top = 6.dp, end = if (isNarrow) 9.dp else 13.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val check = @Composable { if (row.selectable) CheckCell(item.title, ToggleableState(row.selected)) { act("channels.select", SelectChannels(id, listOf(item.key), !row.selected)) } else Spacer(Modifier.width(48.dp)) }
+        val check = @Composable { CheckCell(item.title, ToggleableState(row.selected)) { act("channels.select", SelectChannels(id, listOf(item.key), !row.selected)) } }
         val channel = @Composable { modifier: Modifier ->
             Row(modifier.padding(start = if (isNarrow) 6.dp else 10.dp).then(stop.content), Arrangement.spacedBy(if (isNarrow) 8.dp else 12.dp), Alignment.CenterVertically) {
                 Picture(item, if (isNarrow) 40.dp else 48.dp)
@@ -438,7 +448,7 @@ private fun ChannelRow(id: String, item: ListItem) {
                 }
             }
         }
-        val follow = @Composable { modifier: Modifier -> if (row.canUnsubscribe) FollowControl(item, row, modifier.padding(start = if (isNarrow) 13.dp else 17.dp, top = 5.dp, bottom = 5.dp)) }
+        val follow = @Composable { modifier: Modifier -> if (row.canUnsubscribe) FollowControl(item, row, modifier.padding(start = if (isNarrow) 13.dp else 17.dp, top = 5.dp, bottom = 5.dp), showsLabel = !isNarrow) }
         if (isNarrow) Column {
             // Beside the texts of a phone only the button's icons have room, and the status needs the whole width.
             Row(verticalAlignment = Alignment.CenterVertically) {

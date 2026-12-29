@@ -1,5 +1,6 @@
 package org.opentubex.app
 
+import android.app.UiAutomation
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Looper
@@ -51,6 +52,8 @@ internal class NativeApp(private val grantsNotifications: Boolean = true) : Test
             FailureDiagnostics.shell("settings put global transition_animation_scale 0")
             // A busy device can take longer to tell what is on screen than most messages show.
             for (kind in MESSAGE_TIMEOUTS) FailureDiagnostics.shell("settings put secure $kind 10000")
+            // As if automatic rotation was off. With it, a slow emulator can keep the landscape of an earlier test. Android undoes it when the test ends.
+            check(InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(UiAutomation.ROTATION_FREEZE_0))
             network.start()
             try {
                 base.evaluate()
@@ -146,6 +149,12 @@ internal class NativeApp(private val grantsNotifications: Boolean = true) : Test
 
     /** The route of the page on screen. */
     val route get() = onMain { TabStore.active!!.entry.route }
+
+    /**
+     * Waits for a message at the edge of the screen. It is gone after a moment, and without a graphics card, drawing it
+     * leaves too little time to read the screen, so this asks the app for it.
+     */
+    fun awaitMessage(text: String, timeoutMs: Long = 30_000) = waitUntil("The message \"$text\"", timeoutMs) { ShellOverlays.toasts.any { text in it.message } }
 
     /** Ends the messages at the edge of the screen, which can cover controls for a while. Returns what they said. */
     fun dismissToasts(): List<String> {

@@ -37,7 +37,7 @@ class ThumbnailSwipeTest {
 
         DispatchedFinger(card).moveBy(-150.dp, 0, lifts = true)
         // Another swipe would reverse it, so this also tells that none before ran it.
-        app.screen.waitFor(label("Video.Video has been unmarked as watched"))
+        app.awaitMessage(label("Video.Video has been unmarked as watched"))
         assertEquals("The watched videos after a full swipe", setOf("sample00002"), watched)
     }
 }

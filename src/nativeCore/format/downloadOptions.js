@@ -5,6 +5,7 @@ import { isSafeDownloadFilenameTemplate } from '../../ytDlpArguments'
 import {
   DEFAULT_DOWNLOAD_TEMPLATES,
   DOWNLOAD_SPONSORBLOCK_CATEGORIES,
+  invalidDownloadTimes,
   parseCustomDownloadTemplates,
 } from '../../renderer/helpers/downloadTemplates'
 import { t } from './text.js'
@@ -66,10 +67,26 @@ function categoryLabel(category) {
   }
 }
 
+/**
+ * What keeps options from being used, by the field to correct.
+ * @param {any} options
+ * @returns {{ filename: string | null, startTime: string | null, endTime: string | null }}
+ */
+export function downloadOptionErrors(options) {
+  const { start, end } = invalidDownloadTimes(options)
+  return {
+    filename: isSafeDownloadFilenameTemplate(options.filenameTemplate) ? null : t('Downloads.File Name Template Invalid'),
+    startTime: start ? t('Downloads.Time Range Invalid') : null,
+    endTime: end ? t('Downloads.Time Range Invalid') : null,
+  }
+}
+
+/** @param {any} options */
+export const areDownloadOptionsValid = options => Object.values(downloadOptionErrors(options)).every(error => error === null)
+
 /** The choices that don't depend on the media, with what is chosen. @param {any} options */
 export function describeDownloadOptions(options) {
   const subtitlesOnly = options.mode === 'subtitles'
-  const filenameInvalid = !isSafeDownloadFilenameTemplate(options.filenameTemplate)
   return {
     values: { ...options },
     subtitlesOnly,
@@ -91,7 +108,7 @@ export function describeDownloadOptions(options) {
       choices: formatChoices(options),
     },
     sponsorBlockCategories: DOWNLOAD_SPONSORBLOCK_CATEGORIES.map(value => ({ value, label: categoryLabel(value) })),
-    filenameInvalid: filenameInvalid ? t('Downloads.File Name Template Invalid') : null,
+    errors: downloadOptionErrors(options),
     filenameHelp: t('Downloads.File Name Template Help', {
       title: '{title}',
       author: '{author}',

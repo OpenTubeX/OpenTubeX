@@ -29,13 +29,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import org.opentubex.app.core.t
+import org.opentubex.app.design.BesideField
+import org.opentubex.app.design.FieldAction
 import org.opentubex.app.design.FtIcon
+import org.opentubex.app.design.FtIconButton
 import org.opentubex.app.design.FtLinearProgress
+import org.opentubex.app.design.FtTextField
 import org.opentubex.app.design.Otx
 import org.opentubex.app.design.SelectionContainer
 import org.opentubex.app.design.ShownEffect
 import org.opentubex.app.design.TooltipArea
 import org.opentubex.app.design.linkStyles
+import org.opentubex.app.design.outlineBounds
 import org.opentubex.app.design.tabular
 import org.opentubex.app.design.userText
 import org.opentubex.app.items.act
@@ -43,6 +48,19 @@ import org.opentubex.app.items.cards.LinkedText
 import org.opentubex.app.items.sheets.OpenUrl
 import org.opentubex.app.model.ActiveVideo
 import org.opentubex.app.model.DownloadHint
+
+/** The folder that options save into instead of the one for all downloads. */
+@Composable
+internal fun OwnFolderField(name: String, placeholder: String, onBrowse: () -> Unit, onClear: () -> Unit) = Row(Modifier.padding(top = 23.dp).outlineBounds()) {
+    FtTextField(
+        name, {}, t("Settings.Download Settings.Download Folder"), Modifier.weight(1f), icon = "folder-open", placeholder = placeholder,
+        readOnly = true, action = FieldAction("folder-open", t("Form Inputs.Browse"), onClick = onBrowse),
+    )
+    if (name.isNotEmpty()) BesideField { FtIconButton("xmark", t("Form Inputs.Use Default Path"), onClear) }
+}
+
+/** The characters of typed times that the core keeps, so that a field never shows others that it ignores. */
+internal fun typedTime(text: String) = text.filter { it in '0'..'9' || it == ':' }
 
 /** Breaks only between its parts, so that a narrow line keeps breaking at the same place while the numbers in it change. */
 private fun unbroken(text: String) = text.split(" • ").joinToString(" • ") { it.replace(' ', '\u00A0').replace("/", "\u2060/\u2060") }

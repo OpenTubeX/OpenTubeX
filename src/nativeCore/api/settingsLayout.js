@@ -1,8 +1,9 @@
 // @ts-check
 // What the interface customizer orders: the navigation, quick settings, the
-// player's buttons and the tabs of the subscriptions page.
+// player's buttons, the tabs of the subscriptions page and the watch page.
 import { DEFAULT_NAVIGATION_ITEMS, NAVIGATION_ITEM_DEFINITIONS } from '../../navigationItems.js'
 import { moveItemToRenderedOrder } from '../../orderedItems.js'
+import { useWatchPageLayoutEditor } from '../../renderer/composables/useWatchPageLayout.js'
 import { getControlBarButtonDefinitions, replaceShownControlBarButtons } from '../../renderer/helpers/controlBarButtons.js'
 import { DEFAULT_FULLSCREEN_ACTIONS, FULLSCREEN_ACTION_DEFINITIONS, getDisabledFullscreenActions } from '../../renderer/helpers/fullscreenActions.js'
 import { DEFAULT_MEDIA_NOTIFICATION_BUTTONS, MEDIA_NOTIFICATION_BUTTON_DEFINITIONS } from '../../renderer/helpers/mediaNotificationButtons.js'
@@ -14,6 +15,10 @@ import { getFollowedChannels } from '../../renderer/helpers/platformFeed'
 import { getPlayerMenuControlDefinitions, normalizeHiddenPlayerMenuControls } from '../../renderer/helpers/playerMenuControls.js'
 import { createQuickSettingCatalog, createQuickSettingSections, DEFAULT_QUICK_SETTINGS } from '../../renderer/helpers/quickSettings.js'
 import { DEFAULT_SUBSCRIPTION_TABS, getVisibleSubscriptionTabs, SUBSCRIPTION_TAB_DEFINITIONS } from '../../renderer/helpers/subscriptionTabs.js'
+import {
+  getHiddenWatchPagePanels, isDefaultWatchPageLayout, mergeWatchPageColumns, moveWatchPagePanel,
+  DEFAULT_WATCH_PAGE_LAYOUT, WATCH_PAGE_PANELS, WATCH_PAGE_PLACES, watchPageLayoutFromList, watchPageLayoutToList,
+} from '../../renderer/helpers/watchPageLayout.js'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import store from '../../renderer/store/index'
 import { DEFAULT_SETTINGS } from '../../renderer/store/modules/settings'
@@ -176,7 +181,44 @@ const PLACEMENT_SETTINGS = ['controlBarButtons', 'playerMenuControls', 'hiddenPl
 
 const quickSettingCatalog = () => createQuickSettingCatalog(t, false, true, false, true)
 
+// --- Watch page
+
+const { mergesColumns } = useWatchPageLayoutEditor()
+
+/** @param {string} id of a panel */
+const watchPagePanel = id => toItem({ id, ...WATCH_PAGE_PANELS[id] })
+
+/**
+ * @param {string} id the moved panel
+ * @param {import('../../renderer/helpers/watchPageLayout.js').WatchPageLayout} layout
+ * @returns {Promise<{ place: string, position: number, total: number } | null>} where it is now, null if it stayed
+ */
+async function saveWatchPageLayout(id, layout) {
+  if (sameItems(watchPageLayoutToList(layout), watchPageLayoutToList(getters.getWatchPageLayout))) return null
+  await saveSetting('watchPageLayout', layout)
+  const place = /** @type {'start' | 'below' | 'end'} */ (WATCH_PAGE_PLACES.find(place => layout[place].includes(id)))
+  return { place, position: layout[place].indexOf(id) + 1, total: layout[place].length }
+}
+
 export const settingLayoutSlices = {
+  'settings.watchPageLayout': () => {
+    const layout = getters.getWatchPageLayout
+    const hidden = getHiddenWatchPagePanels(getters)
+    const shown = mergesColumns.value ? mergeWatchPageColumns(layout) : layout
+    return {
+      items: watchPageLayoutToList(layout).map(id => Object.hasOwn(WATCH_PAGE_PANELS, id)
+        ? {
+            ...watchPagePanel(id),
+            isHidden: hidden.includes(id),
+            staysLast: id === 'comments' && layout.below.includes(id) && layout.below.length > 1,
+            canMoveUp: moveWatchPagePanel(layout, id, -1) !== layout,
+            canMoveDown: moveWatchPagePanel(layout, id, 1) !== layout,
+          }
+        : { id, place: id.slice(id.indexOf(':') + 1) }),
+      preview: Object.fromEntries(WATCH_PAGE_PLACES.map(place => [place, shown[place].filter(id => !hidden.includes(id)).map(watchPagePanel)])),
+      isDefault: isDefaultWatchPageLayout(layout),
+    }
+  },
   /** @param {{ list: string }} input */
   'settings.orderedList': ({ list }) => {
     const { items, defaults, definitions, turnedOff } = LISTS[list]
@@ -287,4 +329,9 @@ export const settingLayoutApi = {
     return saveSetting('quickSettings', reordered.flatMap(section => chosen.filter(id => sections.get(id) === section)))
   },
   'settings.resetQuickSettings': () => saveSetting('quickSettings', [...DEFAULT_QUICK_SETTINGS]),
+  /** @param {{ id: string, order: string[] }} input the panels and places in their new order */
+  'settings.moveWatchPagePanel': ({ id, order }) => saveWatchPageLayout(id, watchPageLayoutFromList(order)),
+  /** Moves a panel up or down, also into the next place. @param {{ id: string, step: 1 | -1 }} input */
+  'settings.stepWatchPagePanel': ({ id, step }) => saveWatchPageLayout(id, moveWatchPagePanel(getters.getWatchPageLayout, id, step)),
+  'settings.resetWatchPageLayout': () => saveSetting('watchPageLayout', structuredClone(DEFAULT_WATCH_PAGE_LAYOUT)),
 }
