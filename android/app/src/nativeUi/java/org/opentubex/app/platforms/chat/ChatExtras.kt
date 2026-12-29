@@ -108,7 +108,8 @@ internal fun EmotePicker(ui: MediaUi, revision: Int, modifier: Modifier = Modifi
         snapshotFlow { visiblePages().find { it !in pages && it !in failed } }.filterNotNull().collect { page ->
             if (load(page)) return@collect
             delay(RETRY_MS)
-            if (!load(page)) failed += page
+            // One that left the view meanwhile loads again when it is back anyway.
+            if (!load(page) && page in visiblePages()) failed += page
         }
     }
     Column(modifier) {
