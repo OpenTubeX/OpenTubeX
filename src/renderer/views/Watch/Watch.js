@@ -2311,7 +2311,14 @@ export default defineComponent({
             markersMap?.find(marker => marker.marker_key === 'AUTO_CHAPTERS')
           const rawChapters = chaptersMarker?.value.chapters
 
-          if (rawChapters && !avoidTranslation) {
+          // YouTube only translates chapters from the description, which has their original titles
+          if (avoidTranslation && chaptersMarker?.marker_key === 'DESCRIPTION_CHAPTERS') {
+            chapters = this.extractChaptersFromDescription(result.basic_info.short_description ?? '')
+          }
+
+          if (chapters.length > 0) {
+            // Already read from the original description
+          } else if (rawChapters) {
             if (chaptersMarker.marker_key === 'AUTO_CHAPTERS') chaptersKind = 'autoChapters'
             for (const chapter of rawChapters) {
               const start = chapter.time_range_start_millis / 1000
@@ -2328,7 +2335,7 @@ export default defineComponent({
             const macroMarkersList = result.page[1]?.engagement_panels
               ?.find(pannel => pannel.panel_identifier === 'engagement-panel-macro-markers-auto-chapters')?.content
 
-            if (macroMarkersList && !avoidTranslation) {
+            if (macroMarkersList) {
               for (const item of macroMarkersList.contents) {
                 if (item instanceof YTNodes.MacroMarkersListItem) {
                   chapters.push({
