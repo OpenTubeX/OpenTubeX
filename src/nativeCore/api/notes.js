@@ -144,7 +144,7 @@ export const notesApi = {
   /**
    * Adds a note, or a marker without a text, which is left out right beside another one.
    * @param {{ video: { videoId: string, externalUrl?: string, title?: string, channelName?: string, thumbnail?: string }, seconds: number, text?: string }} input
-   * @returns {Promise<{ saved: boolean, id: string | null, nearby: number | null }>}
+   * @returns {Promise<{ saved: boolean, nearby: number | null }>}
    */
   'notes.add': async ({ video, seconds, text = '' }) => {
     const note = createTimestampNote(video, seconds, text)
@@ -180,7 +180,7 @@ export const notesApi = {
         }],
       })
     }
-    return { saved: saved && existing === null, id: existing === null ? note.id : null, nearby: existing?.seconds ?? null }
+    return { saved: saved && existing === null, nearby: existing?.seconds ?? null }
   },
   /** @param {{ id: string, text: string }} input @returns {Promise<boolean>} */
   'notes.edit': async ({ id, text }) => {
