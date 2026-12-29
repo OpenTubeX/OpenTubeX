@@ -11,6 +11,20 @@
   gap: 8px;
 }
 
+/* About the height of a video. Without it, the end of the list would show, and
+   load more, before the videos in between are rendered. */
+.recommendationsContent > :empty {
+  min-block-size: 104px;
+}
+
+.recommendationsMore {
+  grid-column: 1 / -1;
+}
+
+.recommendationsLoadMore {
+  margin-inline: auto;
+}
+
 .VideoRecommendationsTopBar {
   display: flex;
   align-items: center;

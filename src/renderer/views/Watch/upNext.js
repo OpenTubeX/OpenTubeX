@@ -18,6 +18,8 @@ import { isExternalMediaHistoryId, savedVideoRoute } from '../../helpers/externa
 
 // The streams of the video that autoplays next load this long before the current one ends
 const NEXT_VIDEO_STREAMS_PRELOAD_SECONDS = 30
+// Pages that only add hidden videos load the next one, up to this many
+const MAX_HIDDEN_PAGES = 3
 
 /** What plays after this video: the queue, the playlist or a recommendation, with the skip buttons and autoplay. */
 export const upNextComputed = {
@@ -40,6 +42,14 @@ export const upNextComputed = {
   },
   displayedRecommendations() {
     return this.isOffline ? this.offlineDownloadSuggestions : this.shownRecommendedVideos
+  },
+  canLoadMoreRecommendations() {
+    return !this.isOffline && this.loadNextRecommendations !== null
+  },
+  /** Whether Up Next grows as its end comes into view. Panels after it on the page would move out of reach. */
+  autoLoadRecommendations() {
+    return this.fullscreenDocks.recommendations.open || this.phonePanelsEnabled ||
+      this.pageLayout.isLastShown('recommendations')
   },
   // The TV row has no blurred cards, so it leaves out what autoplay skips.
   tvUpNextRecommendations() {
@@ -181,6 +191,45 @@ export const upNextComputed = {
 }
 
 export const upNextMethods = {
+  /**
+   * @param {object[]} videos
+   * @param {(() => Promise<import('../../helpers/api/local').LocalWatchNextPage>) | null} [loadNext]
+   */
+  setRecommendedVideos(videos, loadNext = null) {
+    this.recommendedVideos = videos.sort(this.sortWatchedVideosLast)
+    this.loadNextRecommendations = loadNext
+    this.recommendationsLoading = false
+    this.recommendationsError = null
+  },
+
+  /** Adds the next page to the end of Up Next, so what is already listed and plays next stays in place. */
+  async loadMoreRecommendations() {
+    if (!this.canLoadMoreRecommendations || this.recommendationsLoading) return
+    this.recommendationsLoading = true
+    this.recommendationsError = null
+    let loadNext = this.loadNextRecommendations
+    // Another video or a reload replaced the list
+    const isReplaced = () => this.loadNextRecommendations !== loadNext
+    try {
+      const listed = this.shownRecommendedVideos.filter(this.isListedRecommendation).length
+      for (let page = 0; page < MAX_HIDDEN_PAGES && loadNext; page++) {
+        const next = await loadNext()
+        if (isReplaced()) return
+        const seen = new Set(this.recommendedVideos.map(video => video.videoId))
+        const added = next.videos.filter(video => !seen.has(video.videoId) && seen.add(video.videoId))
+        this.recommendedVideos = [...this.recommendedVideos, ...added.sort(this.sortWatchedVideosLast)]
+        this.loadNextRecommendations = loadNext = next.loadNext
+        if (this.shownRecommendedVideos.filter(this.isListedRecommendation).length > listed) break
+      }
+    } catch (error) {
+      if (isReplaced()) return
+      console.error('Could not load more recommendations', error)
+      this.recommendationsError = error?.message || String(error)
+    } finally {
+      if (!isReplaced()) this.recommendationsLoading = false
+    }
+  },
+
   /** The route of a queued video, which a reload at its playback position keeps */
   queuedRoutePath: function (fullPath) {
     return getQueuedRoutePath(fullPath)

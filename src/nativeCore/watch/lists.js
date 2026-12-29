@@ -25,6 +25,12 @@ export function createWatchLists(session) {
       // The page left out what the settings hide.
       filter: false,
       context: () => ({ page: 'other', incognito: session.incognito, canHideVideo: session.vm.value?.isOffline !== true }),
+      hasMore: () => session.vm.value?.canLoadMoreRecommendations === true,
+      async more() {
+        const vm = session.vm.value
+        await vm?.loadMoreRecommendations()
+        if (vm?.recommendationsError) throw new Error(vm.recommendationsError)
+      },
     })
     createList(playlistListId(session), {
       items: () => readPart(session, 'playlist')?.playlistItems ?? [],

@@ -1,6 +1,6 @@
 <template>
   <FtCard
-    v-if="visibleData.length > 0 || filtersHideAll"
+    v-if="visibleData.length > 0 || filtersHideAll || nextPage"
     class="relative watchVideoRecommendations"
     :class="{ fullscreenRecommendations: fullscreenOverlay }"
   >
@@ -67,7 +67,7 @@
           </FtBlockedItem>
         </template>
         <p
-          v-else-if="visibleData.length === 0"
+          v-else-if="visibleData.length === 0 && filtersHideAll"
           class="recommendationsFilteredEmpty"
         >
           {{ $t('Video.Up Next Filters Hide All') }}
@@ -85,6 +85,22 @@
             @pause-player="pausePlayer"
           />
         </template>
+        <!-- After a failed page, the button tries again -->
+        <FtAutoLoadNextPageWrapper
+          v-if="nextPage"
+          :key="autoLoadRevision"
+          class="recommendationsMore"
+          :loading="loadingMore"
+          :paused="!autoLoad"
+          @load-next-page="emit('load-more')"
+        >
+          <FtButton
+            class="recommendationsLoadMore"
+            :label="$t('Subscriptions.Load More Videos')"
+            :icon="['fas', 'angle-down']"
+            @click="emit('load-more')"
+          />
+        </FtAutoLoadNextPageWrapper>
       </div>
     </div>
   </FtCard>
@@ -95,8 +111,11 @@
 import { computed, useTemplateRef } from 'vue'
 import { FtIcon } from '@opentubex/icons'
 import { useScrollClamp } from '../../composables/useScrollClamp'
+import { useAutoLoadRevision } from '../../composables/useAutoLoadRevision'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
+import FtAutoLoadNextPageWrapper from '../FtAutoLoadNextPageWrapper.vue'
 import FtBlockedItem from '../FtBlockedItem/FtBlockedItem.vue'
+import FtButton from '../FtButton/FtButton.vue'
 import FtCard from '../ft-card/ft-card.vue'
 import FtListVideoLazy from '../FtListVideoLazy.vue'
 import FtRetryImage from '../FtRetryImage.vue'
@@ -120,8 +139,24 @@ const props = defineProps({
   filtersHideAll: {
     type: Boolean,
     default: false
+  },
+  /** Identifies the page that `load-more` asks for, null after the last one */
+  nextPage: {
+    type: Function,
+    default: null
+  },
+  loadingMore: {
+    type: Boolean,
+    default: false
+  },
+  /** Loads more as the end comes into view. Otherwise waits for the button. */
+  autoLoad: {
+    type: Boolean,
+    default: true
   }
 })
+
+const autoLoadRevision = useAutoLoadRevision(() => props.nextPage)
 
 const visibleData = computed(() => props.offline
   ? props.data
@@ -134,7 +169,7 @@ const visibleData = computed(() => props.offline
       membersOnlyChannelIds: store.getters.getMembersOnlyChannelIdSet,
     })))
 
-const emit = defineEmits(['pause-player', 'close'])
+const emit = defineEmits(['pause-player', 'close', 'load-more'])
 const hideThumbnails = computed(() => store.getters.getThumbnailPreference === 'hidden')
 const blurThumbnails = computed(() => store.getters.getBlurThumbnails)
 const scroller = useTemplateRef('scroller')

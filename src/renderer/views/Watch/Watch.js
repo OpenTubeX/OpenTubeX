@@ -97,13 +97,13 @@ import {
   generateAudioTrackField,
   getLocalVideoDescription,
   getLocalVideoInfo,
+  getLocalWatchNextPage,
   getPlayabilitySubreason,
   mapLocalLegacyFormat,
   parseLocalSubscriberCount,
   parseLocalEndscreen,
   parseLocalVideoCollaborators,
   parseLocalTextRuns,
-  parseLocalWatchNextVideo,
   prefetchLocalVideoStreams,
 } from '../../helpers/api/local'
 import { getAuthorVerification, isOriginalLocalText } from '../../helpers/api/local-feed-parsers'
@@ -2057,15 +2057,8 @@ export default defineComponent({
         // during a /player-only pass while late /next metadata is pending.
         if (result.page[1]) this.commentsDisabled = areLocalCommentsDisabled(result)
 
-        // The settings can change the content language while the video loads
-        this.recommendedVideos = parseInRequestLanguage(result, () => result.watch_next_feed
-          ?.filter((item) => {
-            return item.type === 'CompactVideo' || item.type === 'CompactMovie' ||
-              (item.type === 'LockupView' && (item.content_type === 'VIDEO' || item.content_type === 'STATION' || item.content_type === 'MOVIE'))
-          })
-          .map(parseLocalWatchNextVideo).filter(_ => _)
-          // place watched recommended videos last
-          .sort(this.sortWatchedVideosLast) ?? [])
+        const watchNextPage = getLocalWatchNextPage(result)
+        this.setRecommendedVideos(watchNextPage.videos, watchNextPage.loadNext)
 
         this.videoAnnotations = parseLocalEndscreen(result.endscreen)
         if (this.$store.getters.getAvoidTranslation !== 'disabled') {
@@ -2868,7 +2861,7 @@ export default defineComponent({
           this.videoDescriptionHtml = result.descriptionHtml
 
           // place watched recommended videos last
-          this.recommendedVideos = result.recommendedVideos.sort(this.sortWatchedVideosLast)
+          this.setRecommendedVideos(result.recommendedVideos)
 
           this.isLive = result.liveNow
           this.isUpcoming = result.isUpcoming === true

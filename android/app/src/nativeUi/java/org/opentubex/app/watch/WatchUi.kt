@@ -106,6 +106,8 @@ class WatchUi(internal var tabId: String) : ViewModel() {
     internal var usesSheets = true
     /** How many columns of panels the page has room for beside the video. */
     internal var columns by mutableIntStateOf(0)
+    /** Up Next shows beside the video that fills the window, where nothing follows it. */
+    internal var isUpNextDocked by mutableStateOf(false)
     internal lateinit var items: ItemActions
     /** Brings the player back into view, once a timestamp was tapped. */
     internal var showPlayer: () -> Unit = {}

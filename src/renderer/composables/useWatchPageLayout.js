@@ -101,6 +101,18 @@ export function useWatchPageLayout({ layoutElement, isPanelShown, isAllowed, mov
     return slots[panel]
   }
 
+  /**
+   * Whether no other shown panel follows a panel, in its own place or below it on the page.
+   * @param {string} panel
+   */
+  function isLastShown(panel) {
+    const { start, below, end } = layout.value
+    // The comments below the video come last in a page with a single column.
+    const places = fittingColumns.value > 0 ? [start, below, end] : [[...below.filter(id => id !== 'comments'), ...end, 'comments']]
+    const place = places.find(panels => panels.includes(panel)) ?? []
+    return !place.slice(place.indexOf(panel) + 1).some(isPanelShown)
+  }
+
   // Lists lose their scroll position when they move. This runs before the
   // render that moves them.
   watch([layout, ...movesPanels], () => {
@@ -121,6 +133,7 @@ export function useWatchPageLayout({ layoutElement, isPanelShown, isAllowed, mov
     layoutFor,
     regions,
     slotOf,
+    isLastShown,
     startColumnShown,
     endColumnShown,
     /** Names the shown columns, for watchers that animate their changes */

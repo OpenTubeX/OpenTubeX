@@ -219,7 +219,7 @@ export const restrictedPlaybackMethods = {
       }
 
       if (this.recommendedVideos.length === 0) {
-        this.recommendedVideos = result.sort(this.sortWatchedVideosLast)
+        this.setRecommendedVideos(result)
       }
     } catch (error) {
       console.warn('Could not load authenticated yt-dlp recommendations', error)
