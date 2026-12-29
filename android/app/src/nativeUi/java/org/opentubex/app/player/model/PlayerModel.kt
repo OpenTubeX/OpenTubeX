@@ -159,7 +159,7 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
             launch { follow<PageOffers>("${handle.area}.state") { offers = it } }
             launch { follow<Float>("${handle.area}.volumeBoost") { volumeBoost = it; if (isCurrent) controller.setVolumeBoost(it) } }
             // The loop button and the media controls turn it off too.
-            launch { controller.state.map { it.abRange.isEnabled }.distinctUntilChanged().collect { if (!it) forgetLoopedChapter() } }
+            launch { controller.state.map { it.abRange.isEnabled }.distinctUntilChanged().collect { if (!it && isCurrent) forgetLoopedChapter() } }
             launch { controller.state.map { it.isPlaying }.distinctUntilChanged().collect { if (it) useNormalSpeedForMusic() } }
             if (handle.area == "watch") {
                 launch { follow<SegmentPlayback>("sponsorblock.playback") { segments = it; applySegments() } }

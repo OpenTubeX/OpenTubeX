@@ -285,8 +285,8 @@ internal fun PlayerView(
                 PaidPromotion(model, state.isPlaying && !model.isShorts, Modifier.align(Alignment.TopStart).padding(insets).offset { IntOffset(0, titleSpace.roundToPx()) })
 
                 val wait = state.wait
-                if (wait != null) WaitCountdown(wait, Modifier.align(Alignment.Center))
-                else BufferSpinner(state.isBuffering && !state.isWaitingForConnection && !hasEnded, Modifier.align(Alignment.Center))
+                if (wait == null) BufferSpinner(isSeen && state.isBuffering && !state.isWaitingForConnection && !hasEnded, Modifier.align(Alignment.Center))
+                else if (isSeen) WaitCountdown(wait, Modifier.align(Alignment.Center))
                 SkipFeedback(model.seeking.tapped)
 
                 if (hasEnded && countdown == null && !model.isShorts) EndScreen(

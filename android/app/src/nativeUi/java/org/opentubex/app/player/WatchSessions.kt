@@ -645,6 +645,8 @@ object WatchSessions {
             "legacy" -> PlaybackFormat.LEGACY
             else -> PlaybackFormat.DASH
         }
+        // The new player starts without a repeated part, which would forget its chapter.
+        val loopedChapter = handle.model.loopedChapter
         current = handle
         currentPlayerId = load.playerId
         PlayerStage.isMiniHidden = false
@@ -669,7 +671,6 @@ object WatchSessions {
                     mintPoToken = mintPoToken,
                 ),
             )
-            val loopedChapter = handle.model.loopedChapter
             handle.model.onLoading(keepsSpeed = kept != null || (command["handoff"] as? JsonObject)?.number("playbackRate") != null)
             if (kept != null) {
                 controller.restore(kept.copy(key = key))

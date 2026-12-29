@@ -107,7 +107,10 @@ class PlaybackService : MediaSessionService() {
     /** Swiping the app away ends playback. The launcher icon and a few others open in a task of their own, which goes right away and changes nothing. */
     override fun onTaskRemoved(rootIntent: Intent?) {
         val opened = rootIntent?.component?.let { runCatching { packageManager.getActivityInfo(it, PackageManager.MATCH_DISABLED_COMPONENTS) }.getOrNull() }
-        if (opened == null || opened.taskAffinity == applicationInfo.taskAffinity) stopSelf()
+        if (opened != null && opened.taskAffinity != applicationInfo.taskAffinity) return
+        // A connected media controller keeps the service for longer.
+        controller.onServiceEnded()
+        stopSelf()
     }
 
     override fun onDestroy() {
