@@ -5,6 +5,7 @@ import { YT } from 'youtubei.js'
 import { loadLocalApi } from '../helpers/local-api.mjs'
 
 const { handleSearchResponse: normalize } = await loadLocalApi({ parseListItem: item => item })
+const { handleSearchResponse } = await loadLocalApi()
 
 function searchResponse(items) {
   return new YT.Search({}, {
@@ -90,4 +91,22 @@ test('parses a search continuation that has no header, as YouTube sends to mobil
   const result = normalize(response)
   assert.equal(result.results.length, 1)
   assert.equal(result.results[0].video_id, 'AAAAAAAAAAA')
+})
+
+test('lists the Shorts of a search result shelf', () => {
+  const short = id => ({
+    shortsLockupViewModel: {
+      entityId: `shorts-shelf-item-${id}`,
+      accessibilityText: 'Placeholder Short, 1.2 thousand views - play Short',
+      onTap: { innertubeCommand: { reelWatchEndpoint: { videoId: id } } },
+      overlayMetadata: { primaryText: { content: 'Placeholder Short' }, secondaryText: { content: '1.2K views' } }
+    }
+  })
+  const { results } = handleSearchResponse(searchResponse([
+    { gridShelfViewModel: { contents: [short('BBBBBBBBBBB'), short('CCCCCCCCCCC')] } }
+  ]))
+  assert.deepEqual(results.map(({ videoId, isShort }) => [videoId, isShort]), [
+    ['BBBBBBBBBBB', true],
+    ['CCCCCCCCCCC', true]
+  ])
 })

@@ -319,6 +319,12 @@
         :disabled="fullscreenOverlay || phonePanel || playlistCollapsed"
       />
     </template>
+    <p
+      class="visuallyHidden"
+      role="status"
+    >
+      {{ moveAnnouncement }}
+    </p>
   </FtCard>
 </template>
 
@@ -689,6 +695,7 @@ const isVideoDragging = computed(() => draggedPlaylistItemId.value != null)
 
 const {
   withPendingOrder,
+  moveAnnouncement,
   moveVideoUp,
   moveVideoDown,
   moveVideoToTheTop,
