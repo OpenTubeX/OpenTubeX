@@ -71,7 +71,7 @@ internal fun SeekPreviewView(
     if (span <= 0) return
     val density = LocalDensity.current
     val filter = Grayscale.contentFilter(model.page.downloaded)
-    val frame = storyboard?.at(time)
+    val frame = storyboard?.nearest(time)
     val x = if (preview.isShown) preview.x else with(density) { THUMB_RADIUS.toPx() + ((time - range.start) / span).toFloat() * (playerWidth.toPx() - 2 * THUMB_RADIUS.toPx()) }
 
     val secondsPerPixel = span / with(density) { playerWidth.toPx() }
