@@ -254,6 +254,7 @@ function recordServedInnertubeResponses() {
  * @param {string[]} [options.paidTrailerVideoIds] serve these videos as paid ones that YouTube offers, with a playable trailer
  * @param {{ title?: string, description?: string }} [options.originalTexts] the creator's title and description in the player response,
  * which makes the recorded `/next` ones YouTube's translation of them
+ * @param {(response: object) => void} [options.editComments] changes the recorded comments and replies
  */
 export async function mockWatchPage(app, page, {
   playable = false,
@@ -278,7 +279,8 @@ export async function mockWatchPage(app, page, {
   upcomingVideoIds = [],
   paidTrailerVideoIds = [],
   originalTexts,
-  editNext
+  editNext,
+  editComments
 } = {}) {
   const counters = new Map()
   const served = recordServedInnertubeResponses()
@@ -428,6 +430,11 @@ export async function mockWatchPage(app, page, {
         if (editNext && body.includes('twoColumnWatchNextResults')) {
           const json = JSON.parse(body)
           editNext(json)
+          body = Buffer.from(JSON.stringify(json))
+        }
+        if (editComments && body.includes('commentEntityPayload')) {
+          const json = JSON.parse(body)
+          editComments(json)
           body = Buffer.from(JSON.stringify(json))
         }
         if (contentDisclosures && url.includes('/next')) {
