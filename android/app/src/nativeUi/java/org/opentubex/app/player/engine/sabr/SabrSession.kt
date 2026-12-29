@@ -69,7 +69,9 @@ interface SabrSink {
 }
 
 /** The segment that SABR delivers. For live streams, only its response tells the number and the time. */
-class SabrSegment(val sequenceNumber: Int, val startMs: Long, val length: Long)
+class SabrSegment(/** [UNKNOWN] if a lookup found none. */ val sequenceNumber: Int, val startMs: Long, val length: Long) {
+    companion object { const val UNKNOWN = -1 }
+}
 
 /** Called on the session's thread. */
 interface SabrSessionListener {
@@ -314,7 +316,7 @@ internal class SabrSession(
                         // Stuck captions skip their segment. A reload or a failed request
                         // would stop the audio and video that still play.
                         warn("captions kept backing off, skipping the segment")
-                        return SabrSegment(request.sequenceNumber ?: 0, request.playerTimeMs, 0)
+                        return SabrSegment(request.sequenceNumber ?: SabrSegment.UNKNOWN, request.playerTimeMs, 0)
                     }
                     requestReload(null, "after a retry loop, backoffs: $backoffRounds ($backoffTimeMs ms), retries: $retries")
                     throw SabrAbortedException()

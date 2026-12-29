@@ -125,7 +125,8 @@ internal object Screenshots {
         suspend fun encode(context: Context, picture: Bitmap): ByteArray {
             val quality = Settings.get("screenshotQuality", 95).coerceIn(0, 100)
             if (compress != null) return withContext(Dispatchers.IO) { ByteArrayOutputStream().also { picture.compress(compress, quality, it) }.toByteArray() }
-            val file = File(context.cacheDir, "screenshot-jxl.png")
+            // Of its own, as another screenshot can be on its way.
+            val file = withContext(Dispatchers.IO) { File.createTempFile("screenshot-jxl-", ".png", context.cacheDir) }
             try {
                 withContext(Dispatchers.IO) { file.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) } }
                 return Base64.decode(Core.call<JxlInput, String>("player.encodeJxl", JxlInput(file.path, quality)), Base64.DEFAULT)

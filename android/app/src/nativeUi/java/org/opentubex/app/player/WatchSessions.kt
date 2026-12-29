@@ -430,6 +430,12 @@ object WatchSessions {
         if (current === handle) controller.play() else handle.load?.let { take(handle, it, play = true) }
     }
 
+    /** Without the speed of a hold, whose end no longer reaches the player that goes on from here. */
+    private fun saveCurrent(): SavedPlayback? {
+        current?.model?.seeking?.releaseSpeed()
+        return controller.save()
+    }
+
     private fun take(handle: WatchHandle, load: WatchHandle.Load, play: Boolean?) {
         // A core that restarts first has to say again how to play the video.
         if (handle.session.value == null) {
@@ -438,7 +444,7 @@ object WatchSessions {
         }
         val previous = current
         if (previous != null && previous !== handle) {
-            previous.saved = controller.save()
+            previous.saved = saveCurrent()
             controller.pause()
             reports.report(previous, currentPlayerId, "pause")
             previous.waits = true
@@ -602,7 +608,7 @@ object WatchSessions {
         if (!isSameVideo) handle.hasPlayed = false
         if (restart != null && handle.hasPlayed) reports.reportRestored(handle, load.playerId)
         if (current === handle) return when (restart) {
-            WatchHandle.Restart.GoesOn -> load(handle, load, saved = controller.save(), play = controller.state.value.isPlaybackIntended)
+            WatchHandle.Restart.GoesOn -> load(handle, load, saved = saveCurrent(), play = controller.state.value.isPlaybackIntended)
             WatchHandle.Restart.HadEnded -> load(handle, load, saved = null, play = false)
             null -> load(handle, load, saved = null, play = null)
         }
@@ -626,7 +632,7 @@ object WatchSessions {
         val videoId = command.text("videoId").orEmpty()
         val sameVideo = current === handle && controller.state.value.videoId == videoId
         // A player that replaces a failed one goes on like it.
-        val kept = saved ?: if (sameVideo && command["handoff"] is JsonObject) controller.save() else null
+        val kept = saved ?: if (sameVideo && command["handoff"] is JsonObject) saveCurrent() else null
         val audio = Core.json.decodeFromJsonElement<AudioInput>(command["audio"]?.takeIf { it !is JsonNull } ?: JsonObject(emptyMap()))
         val picked = audio.picked?.let { PickedAudio(it.label, it.language) }
         // The core only knows the track, and not in which channels the viewer picked it.
@@ -663,9 +669,13 @@ object WatchSessions {
                     mintPoToken = mintPoToken,
                 ),
             )
+            val loopedChapter = handle.model.loopedChapter
             handle.model.onLoading(keepsSpeed = kept != null || (command["handoff"] as? JsonObject)?.number("playbackRate") != null)
-            if (kept != null) controller.restore(kept.copy(key = key))
-            if (saved != null) handle.model.resume(saved)
+            if (kept != null) {
+                controller.restore(kept.copy(key = key))
+                handle.model.keepLoopedChapter(loopedChapter)
+            }
+            if (saved != null) handle.model.resume()
         }
         reports.start(handle, load.playerId)
     }

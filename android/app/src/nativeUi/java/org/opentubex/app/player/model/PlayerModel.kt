@@ -38,7 +38,6 @@ import org.opentubex.app.player.controls.ValuePopup
 import org.opentubex.app.player.engine.MediaInfo
 import org.opentubex.app.player.engine.PlayerController
 import org.opentubex.app.player.engine.PlayerState
-import org.opentubex.app.player.engine.SavedPlayback
 import org.opentubex.app.player.engine.audio.VoiceOver
 import org.opentubex.app.player.engine.control.AbRange
 import org.opentubex.app.player.engine.source.PlaybackFormat
@@ -234,10 +233,12 @@ class PlayerModel internal constructor(val handle: WatchHandle, private val scop
     }
 
     /** This page has the player again, with what the core still says about its video. */
-    internal fun resume(saved: SavedPlayback) {
-        captions.setMedia(media)
-        if (!saved.abRange.isEnabled) return
-        loopedChapter = chapters.indexOfFirst { it.startSeconds == saved.abRange.start }.takeIf { it >= 0 }
+    internal fun resume() = captions.setMedia(media)
+
+    /** Another player goes on with the repeated part, which was this chapter. */
+    internal fun keepLoopedChapter(index: Int?) {
+        if (index == null) return
+        loopedChapter = index
         reportLoopedChapter()
     }
 

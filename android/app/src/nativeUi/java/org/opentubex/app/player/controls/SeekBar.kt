@@ -341,6 +341,8 @@ private fun RepeatHandles(model: PlayerModel, repeat: AbRange, range: ClosedFloa
         if (time == null) continue
         val part = ((time - range.start) / span).toFloat().coerceIn(0f, 1f)
         val current by rememberUpdatedState(repeat)
+        // The bar can get narrower, for example when a panel opens beside the video.
+        val length by rememberUpdatedState(barWidth - THUMB.dp)
         val label = t("Video.Player.A-B Repeat.Adjust Point", "point" to name, "timestamp" to formatExactTime(time))
         Box(
             Modifier
@@ -358,7 +360,7 @@ private fun RepeatHandles(model: PlayerModel, repeat: AbRange, range: ClosedFloa
                                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
                                 change.consume()
                                 if (!change.pressed) break
-                                time += change.positionChangeIgnoreConsumed().x / (barWidth - THUMB.dp).toPx() * span
+                                time += change.positionChangeIgnoreConsumed().x / length.toPx() * span
                                 model.setAbRange(if (name == "A") current.withStart(time, range) else current.withEnd(time, range))
                                 model.popup.showAbPoint(name == "A", time.coerceIn(range))
                             }

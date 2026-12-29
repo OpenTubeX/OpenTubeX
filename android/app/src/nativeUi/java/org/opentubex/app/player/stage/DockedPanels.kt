@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -189,10 +190,11 @@ private fun Panels(handle: WatchHandle, open: List<String>, modifier: Modifier) 
     // Those that no longer fit show as their headers only, the first ones first.
     val fitting = maxOf(1, ((space - HEADER * open.size) / (MIN_DOCK - HEADER / 2)).toInt()).coerceAtMost(open.size)
     val expanded = open.filterNot(docks.collapsed::contains).ifEmpty { open.takeLast(1) }.takeLast(fitting)
-    val total = expanded.sumOf { (docks.weights[it] ?: 1f).toDouble() }.toFloat()
     val density = LocalDensity.current
     val available = space - HEADER * (open.size - expanded.size)
-    fun height(id: String) = if (id in expanded) available * ((docks.weights[id] ?: 1f) / total) else HEADER
+    fun heights() = panelHeights(expanded.associateWith { docks.weights[it] ?: 1f }, available)
+    val shown = heights()
+    fun height(id: String) = shown[id] ?: HEADER
     var isResizing by remember { mutableStateOf(false) }
     var dragged by remember { mutableStateOf<String?>(null) }
     var moved by remember { mutableFloatStateOf(0f) }
@@ -206,14 +208,13 @@ private fun Panels(handle: WatchHandle, open: List<String>, modifier: Modifier) 
                         Modifier.fillMaxWidth().height(GAP).semantics { contentDescription = label }.draggable(
                             rememberDraggableState { change ->
                                 if (above !in expanded || id !in expanded) return@rememberDraggableState
-                                val part = with(density) { change.toDp() } / available * total
-                                val first = docks.weights[above] ?: 1f
-                                val second = docks.weights[id] ?: 1f
-                                val least = MIN_DOCK / available * total
-                                if (first + second < 2 * least) return@rememberDraggableState
-                                val next = (first + part).coerceIn(least, first + second - least)
-                                docks.weights[above] = next
-                                docks.weights[id] = first + second - next
+                                // Several moves can come before the panels are measured again.
+                                val now = heights()
+                                val first = now[above] ?: return@rememberDraggableState
+                                val second = now[id] ?: return@rememberDraggableState
+                                if (first + second < MIN_DOCK * 2) return@rememberDraggableState
+                                val next = (first + with(density) { change.toDp() }).coerceIn(MIN_DOCK, first + second - MIN_DOCK)
+                                for ((panel, height) in now + mapOf(above to next, id to first + second - next)) docks.weights[panel] = height / available * now.size
                             },
                             Orientation.Vertical, onDragStarted = { isResizing = true }, onDragStopped = { isResizing = false },
                         ),
@@ -249,6 +250,19 @@ private fun Panels(handle: WatchHandle, open: List<String>, modifier: Modifier) 
                 }
             }
         }
+    }
+}
+
+/** Shares the height by the weights of the panels. None gets lower than it can be dragged, also after there is less room than there was then. */
+internal fun panelHeights(weights: Map<String, Float>, available: Dp): Map<String, Dp> {
+    val least = minOf(MIN_DOCK, available / weights.size)
+    val lowest = HashSet<String>()
+    while (true) {
+        val others = weights - lowest
+        val room = available - least * lowest.size
+        val total = others.values.sum()
+        val heights = others.mapValues { room * (it.value / total) }
+        if (!lowest.addAll(heights.filterValues { it < least }.keys)) return weights.mapValues { heights[it.key] ?: least }
     }
 }
 

@@ -34,22 +34,30 @@ class VrCamera {
      */
     data class View(val yaw: Float = 0f, val pitch: Float = 0f, val fieldOfView: Float = 75f)
 
-    /** The thread that draws reads it for every picture. */
     @Volatile var view = View()
         private set
     /** Whether the video only has a picture of the half in front, which the view then stays in. */
-    internal var isHalf = false
+    @Volatile internal var isHalf = false
     /** The width of what one eye sees, by its height. */
-    @Volatile var aspectRatio = 16f / 9
+    @Volatile private var aspectRatio = 16f / 9
     private var gliding: Job? = null
+
+    /**
+     * What a picture of this shape shows, by its height. The thread that draws asks for every picture. One that got
+     * wider can show less of the half in front, so the view moves away from its edge.
+     */
+    fun viewFor(aspectRatio: Float): View {
+        this.aspectRatio = aspectRatio
+        return bounded(view)
+    }
 
     /** The picture follows a finger that moved this far, in dp. */
     fun drag(way: Offset) = turn(-way.x * DRAG_SPEED * view.fieldOfView, way.y * DRAG_SPEED * view.fieldOfView)
 
-    fun turn(right: Float, up: Float) = view.let { look(it.copy(yaw = it.yaw + right, pitch = it.pitch + up)) }
+    fun turn(right: Float, up: Float) = bounded(view).let { look(it.copy(yaw = it.yaw + right, pitch = it.pitch + up)) }
 
     /** @param closer how much further apart two fingers are, in dp */
-    fun pinch(closer: Float) = view.let { look(it.copy(fieldOfView = (it.fieldOfView - closer * PINCH_SPEED).coerceIn(MIN_FIELD_OF_VIEW, MAX_FIELD_OF_VIEW))) }
+    fun pinch(closer: Float) = bounded(view).let { look(it.copy(fieldOfView = (it.fieldOfView - closer * PINCH_SPEED).coerceIn(MIN_FIELD_OF_VIEW, MAX_FIELD_OF_VIEW))) }
 
     /** Goes on for a moment after a drag, at first at [speed], in dp per second. */
     fun glide(scope: CoroutineScope, speed: Offset) {
@@ -75,17 +83,18 @@ class VrCamera {
     }
 
     private fun look(to: View) {
-        if (!isHalf) {
-            view = to.copy(pitch = to.pitch.coerceIn(-90f, 90f))
-            return
-        }
+        view = bounded(to)
+    }
+
+    private fun bounded(to: View): View {
+        if (!isHalf) return to.copy(pitch = to.pitch.coerceIn(-90f, 90f))
         // The corners are the farthest from the center of the view, and must not leave the picture.
         val top = tan(to.fieldOfView * RADIAN / 2)
         val reach = max(0f, PI.toFloat() / 2 - atan(hypot(top, top * aspectRatio)))
         val pitch = (to.pitch * RADIAN).coerceIn(-reach, reach)
         val cosine = cos(reach) / cos(pitch)
         val side = if (cosine < 1) acos(cosine) else 0f
-        view = to.copy(yaw = (to.yaw * RADIAN).coerceIn(-side, side) / RADIAN, pitch = pitch / RADIAN)
+        return to.copy(yaw = (to.yaw * RADIAN).coerceIn(-side, side) / RADIAN, pitch = pitch / RADIAN)
     }
 
     private companion object {

@@ -99,11 +99,10 @@ public final class PanoramaView extends GLSurfaceView {
 
         @Override
         public void onDrawFrame(GL10 gl) {
-            VrCamera.View now = camera.getView();
             int eyes = isStereoscopic ? 2 : 1;
             int eyeWidth = width / eyes;
             float aspectRatio = (float) eyeWidth / height;
-            camera.setAspectRatio(aspectRatio);
+            VrCamera.View now = camera.viewFor(aspectRatio);
             Matrix.perspectiveM(projection, 0, now.getFieldOfView(), aspectRatio, 0.1f, 100);
             Matrix.setRotateM(view, 0, -now.getPitch(), 1, 0, 0);
             Matrix.rotateM(view, 0, now.getYaw(), 0, 1, 0);

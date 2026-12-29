@@ -116,6 +116,8 @@ object PlayerStage {
             var last: Pair<WatchHandle, Boolean>? = null
             snapshotFlow { WatchSessions.current?.let { it to isOnPage } to place }.collect { (current, _) ->
                 if (current != null && current != last) onPageChanged(controller, current.first, current.second)
+                // The player closed, and the next one starts on its page.
+                if (current == null && !PlayerSlot.isInPictureInPicture) fullscreen.exit()
                 last = current
                 // That can have hidden the bar, which the video must not leave for first.
                 val place = place

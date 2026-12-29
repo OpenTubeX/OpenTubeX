@@ -117,8 +117,12 @@ class ShortsFeed internal constructor(private val model: PlayerModel) {
     internal suspend fun onOpened() {
         moving?.cancel()
         offset = 0f
-        delay(LOCK_MS)
-        isLocked = false
+        try {
+            delay(LOCK_MS)
+        } finally {
+            // Also when fullscreen closes meanwhile, as nothing else would end it.
+            isLocked = false
+        }
     }
 
     internal fun onLoaded() {

@@ -3,6 +3,7 @@ package org.opentubex.app.player.engine.session
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
@@ -101,6 +102,12 @@ class PlaybackService : MediaSessionService() {
         super.onStartCommand(intent, flags, startId)
         // The video that played is gone with the process, so there is nothing to start again for.
         return START_NOT_STICKY
+    }
+
+    /** Swiping the app away ends playback. The launcher icon and a few others open in a task of their own, which goes right away and changes nothing. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val opened = rootIntent?.component?.let { runCatching { packageManager.getActivityInfo(it, PackageManager.MATCH_DISABLED_COMPONENTS) }.getOrNull() }
+        if (opened == null || opened.taskAffinity == applicationInfo.taskAffinity) stopSelf()
     }
 
     override fun onDestroy() {

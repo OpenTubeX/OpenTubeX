@@ -57,6 +57,11 @@ internal class SabrCaptionFeed(
                 delay(RETRY_MS)
                 continue
             }
+            // The lookup of a segment was skipped, so there is none yet that the next one could follow.
+            if (segment.sequenceNumber == SabrSegment.UNKNOWN) {
+                delay(RETRY_MS)
+                continue
+            }
             val added = try {
                 SabrLiveCaptions.parse(data.toByteArray(), segment.startMs)
             } catch (error: IllegalArgumentException) {

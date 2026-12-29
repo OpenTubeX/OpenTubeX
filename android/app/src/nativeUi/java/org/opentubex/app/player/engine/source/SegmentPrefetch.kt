@@ -69,8 +69,13 @@ internal class SegmentPrefetch(private val upstream: DataSource.Factory, val lim
 
         override fun open(dataSpec: DataSpec): Long {
             val loaded = queue.take(Segment(dataSpec.uri, dataSpec.position, dataSpec.length)) ?: return network.open(dataSpec)
-            val length = loaded.awaitLength() ?: return network.open(dataSpec)
+            // Before it waits, so that closing this cancels the load when the wait is interrupted.
             ahead = loaded
+            val length = loaded.awaitLength()
+            if (length == null) {
+                ahead = null
+                return network.open(dataSpec)
+            }
             uri = dataSpec.uri
             position = 0
             return length

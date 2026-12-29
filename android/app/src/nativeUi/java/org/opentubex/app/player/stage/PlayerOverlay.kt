@@ -209,6 +209,7 @@ private fun PictureOnly(handle: WatchHandle, state: PlayerState) {
     var picture by remember { mutableStateOf(Rect.Zero) }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         if (model.showsArtwork(state)) Poster(model, Modifier.fillMaxSize())
+        else if (model.isVr(state)) VrPicture(model, state.source?.vrProjection, isActive = true, Modifier.fillMaxSize())
         else VideoPicture(rememberLook(model, state, null), isActive = true, Modifier.fillMaxSize(), onPlaced = { picture = it })
         CaptionView(model.captions, picture, { model.captionPosition }, state.isPlaying, rememberStreamCues(model), lift = 0.dp)
     }
@@ -221,10 +222,12 @@ private fun PictureOnly(handle: WatchHandle, state: PlayerState) {
 private fun StartsInFullscreen(handle: WatchHandle, state: PlayerState, isTv: Boolean) {
     val mode by rememberSetting("defaultViewingMode", "default")
     var last by remember(handle) { mutableStateOf<String?>(null) }
-    val isInline = PlayerStage.place == PlayerStage.Place.Inline
-    LaunchedEffect(state.videoId, isInline, isTv) {
+    val place = PlayerStage.place
+    LaunchedEffect(state.videoId, place, isTv) {
         val videoId = state.videoId ?: return@LaunchedEffect
-        if (!isInline) return@LaunchedEffect
+        // One that starts in fullscreen, after another one, must not open it again once the viewer leaves it.
+        if (place == PlayerStage.Place.Fullscreen) last = videoId
+        if (place != PlayerStage.Place.Inline) return@LaunchedEffect
         if (isTv) return@LaunchedEffect PlayerStage.fullscreen.enter(Fullscreen.Origin.Start)
         if (last == videoId) return@LaunchedEffect
         val isFirst = last == null
