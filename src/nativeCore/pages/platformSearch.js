@@ -156,15 +156,16 @@ export function createEverywhereSearch({ query, type, incognito }, listId) {
       const shown = sources()
       const pending = shown.filter(({ id }) => state.value.pending.includes(id)).map(({ name }) => name)
       const { loading, errors, hasMore, results } = state.value
+      // A source that failed first can load again by itself, while the others may have another page.
+      const isEmptyAndLoading = results.length === 0 && (loading || (pending.length > 0 && !hasMore))
       return {
         ...NOTHING,
-        // A source that failed first can load again by itself.
-        loading: (loading || pending.length > 0) && results.length === 0,
+        loading: isEmptyAndLoading,
         failed: false,
         failedSources: shown.flatMap(({ id, name, icon }) => errors.has(id)
           ? [{ id, name, ...platformError(id, errors.get(id), t('Platforms.Load Error', { platform: name })), sourceIcon: iconName(icon) }]
           : []),
-        pending: pending.length > 0 && results.length > 0
+        pending: pending.length > 0 && !isEmptyAndLoading
           ? t('Search Filters.Still Searching', { platforms: new Intl.ListFormat([locale(), 'en'], { type: 'conjunction' }).format(pending) })
           : null,
         end: !loading && pending.length === 0 && !hasMore && results.length > 0 ? t('Search Filters.There are no more results for this search') : null,
