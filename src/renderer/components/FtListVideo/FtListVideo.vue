@@ -1895,7 +1895,13 @@ function handleOptionsClick(option) {
 
 function addToWatchQueue(playNext) {
   store.commit('addVideoToWatchQueue', {
-    video: deepCopy(props.data),
+    video: {
+      ...deepCopy(props.data),
+      // Like when adding the whole playlist
+      ...(props.playlistId
+        ? { fromPlaylist: { playlistId: props.playlistId, playlistType: props.playlistType, playlistItemId: props.playlistItemId } }
+        : {}),
+    },
     playNext
   })
   showToast({

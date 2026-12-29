@@ -477,6 +477,16 @@ test.describe('with the filmstrip turned off', () => {
     await expect(previewImage).toBeVisible()
     await expect(filmstrip).toBeHidden()
     await expect(player.locator('.shaka-seek-bar-container')).not.toHaveClass(/ft-seek-filmstrip-active/)
+    // Like in the filmstrip, each image shows the start of its second, so the closest one can be the next.
+    for (const [second, closest] of [[4.2, 4], [4.8, 5], [5.2, 5], [12.8, 13]]) {
+      await page.mouse.move(pointAt(second / duration).x, pointAt(second / duration).y)
+      await expect.poll(() => bar.evaluate(element => Number(element.value))).toBeCloseTo(second, 0)
+      await expect.poll(() => previewImage.evaluate((element, columns) => {
+        const box = element.getBoundingClientRect()
+        const sheet = element.querySelector('img').getBoundingClientRect()
+        return Math.round((box.left - sheet.left) / box.width) + Math.round((box.top - sheet.top) / box.height) * columns
+      }, COLUMNS)).toBe(closest)
+    }
     // Pulling up over where the strip would be keeps seeking at the bar's scale.
     await page.mouse.move(pointAt(0.6).x, bounds.y - 60, { steps: 4 })
     await expect(filmstrip).toBeHidden()

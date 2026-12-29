@@ -157,7 +157,7 @@ function isYoutubeVideo(video) {
  */
 function playQueuedVideo(video, opensWatchPage = true) {
   store.commit('removeVideoFromWatchQueue', video.queueItemId)
-  if (opensWatchPage) store.commit('setPlayedQueueVideoId', video.videoId)
+  if (opensWatchPage) store.commit('setPlayedQueueVideo', video)
 }
 
 /**
