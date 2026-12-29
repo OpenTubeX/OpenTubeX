@@ -121,7 +121,7 @@ private fun DeviceCard(session: DeviceSession, bottomInset: Dp) {
                     .padding(1.dp),
             ) {
                 val icon = tab.icon
-                TabPicture(tab.route, TabDetails(tab.id, icon, tab.avatar, tab.thumbnail), image = null)
+                TabPicture(tab.route, TabDetails(tab.id, icon, tab.avatar, thumbnail = tab.thumbnail), image = null)
                 TabTitle(tab.title, endPadding = 8.dp) { if (tab.avatar != null || icon != null) ShellPicture(tab.avatar, icon, 16.dp) }
             }
         }
