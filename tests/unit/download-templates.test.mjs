@@ -8,6 +8,7 @@ import {
   normalizeDownloadOptions,
   replaceAutomaticDownloadTemplateReferences
 } from '../../src/renderer/helpers/downloadTemplates.js'
+import { loadModule } from '../helpers/load-module.mjs'
 
 test('resolves built-in, current custom, and legacy custom template options', () => {
   assert.deepEqual(getDownloadTemplateOptions('audio:mp3'), {
@@ -42,6 +43,53 @@ test('moves automatic download rules away from renamed or deleted templates', ()
     second: { template: 'video:720', includeVideos: true }
   })
   assert.equal(replaceAutomaticDownloadTemplateReferences(rules, 'template:Missing', 'video:best'), rules)
+})
+
+test('a rule keeps a template that exists when desktop windows cannot save a rename or deletion', async t => {
+  const { IS_ELECTRON } = process.env
+  process.env.IS_ELECTRON = 'true'
+  t.after(() => {
+    if (IS_ELECTRON === undefined) delete process.env.IS_ELECTRON
+    else process.env.IS_ELECTRON = IS_ELECTRON
+  })
+  t.mock.method(console, 'error', () => {})
+  let saved
+  let savesLeft
+  const { saveDownloadTemplate, deleteDownloadTemplate } = await loadModule('src/renderer/helpers/saveDownloadTemplates.js', {
+    window: { ftElectron: { prepareAutomaticDownloadRulesWrite: () => async () => {} } },
+    defaultUpdaterId: id => id,
+    saveSettingsTogether: async (_store, _ids, update) => { await update(); return true },
+    store: {
+      getters: {
+        get getYtDlpDownloadTemplates() { return saved.ytDlpDownloadTemplates },
+        get getYtDlpSelectedTemplate() { return saved.ytDlpSelectedTemplate },
+      },
+      dispatch: async (id, update) => {
+        if (savesLeft-- <= 0) return false
+        saved[id] = id === 'ytDlpAutomaticDownloadRules' ? update.value(saved[id]) : update
+        return true
+      },
+    },
+  })
+  const run = async (action, count) => {
+    saved = {
+      ytDlpDownloadTemplates: JSON.stringify([{ name: 'Old', options: {} }]),
+      ytDlpSelectedTemplate: 'template:Old',
+      ytDlpAutomaticDownloadRules: JSON.stringify({ channel: { template: 'template:Old' } }),
+    }
+    savesLeft = count
+    const done = await action()
+    const { template } = JSON.parse(saved.ytDlpAutomaticDownloadRules).channel
+    const templates = JSON.parse(saved.ytDlpDownloadTemplates)
+    assert.notEqual(getDownloadTemplateOptions(template, templates), null, `${template} after ${count} saves`)
+    return [done, templates.map(({ name }) => name), saved.ytDlpSelectedTemplate, template]
+  }
+  const rename = () => saveDownloadTemplate({ name: 'New', options: {} }, 'Old')
+  const remove = () => deleteDownloadTemplate('Old')
+  for (let count = 0; count < 4; count++) assert.equal((await run(rename, count))[0], false)
+  for (let count = 0; count < 3; count++) assert.equal((await run(remove, count))[0], false)
+  assert.deepEqual(await run(rename, 4), [true, ['New'], 'template:New', 'template:New'])
+  assert.deepEqual(await run(remove, 3), [true, [], 'video:best', 'video:best'])
 })
 
 test('downloads the typed time range, or names the times it cannot use', () => {

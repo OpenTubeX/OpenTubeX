@@ -234,11 +234,13 @@ async function loadServices() {
   }
 
   servicesLoading.value = true
+  const settingsProfile = store.getters.getProfileSettingsTarget
   try {
     const result = await fetchRssHubServices(url)
     if (generation !== servicesGeneration) return
     services.value = result
-    if (store.getters.getRssHubInstance !== url) store.dispatch('updateRssHubInstance', url)
+    // Another profile can be active by now, which has its own instance
+    if (settingsProfile === store.getters.getProfileSettingsTarget && store.getters.getRssHubInstance !== url) store.dispatch('updateRssHubInstance', url)
     await nextTick()
     serviceInput.value?.focus()
   } catch (error) {

@@ -357,7 +357,8 @@ async function loadSessions(token = props.token) {
         release: '',
       }
       let deviceInfoDecrypted = false
-      if (session.current && session.device_id !== props.deviceId) {
+      // Another account can have signed in since, which must not get this one's device ID.
+      if (session.current && session.device_id !== props.deviceId && requestClient.token === store.getters.getSyncServerToken) {
         await store.dispatch('updateSyncServerDeviceId', session.device_id)
       }
       if (session.encrypted_device_info) {
@@ -441,7 +442,8 @@ async function renameDevice() {
       session.device_id
     )
     await requestClient.updateAccountSession(session.id, encryptedDeviceInfo)
-    if (session.current) await store.dispatch('updateSyncServerDeviceName', name)
+    // Another account can have signed in since, which keeps its own name for this device.
+    if (session.current && requestClient.token === store.getters.getSyncServerToken) await store.dispatch('updateSyncServerDeviceName', name)
     sessionToRename.value = null
     renamedDeviceName.value = ''
     showToast({

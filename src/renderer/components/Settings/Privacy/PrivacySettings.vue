@@ -226,11 +226,18 @@ async function saveRetention(kind) {
   }
 
   input.value = days
-  await store.dispatch(update, days)
+  if (!await store.dispatch(update, days)) {
+    showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
   if (days !== '') {
-    await store.dispatch(remove, days)
+    const removed = await store.dispatch(remove, days)
     // Frees the removed entries' pages on disk instead of leaving them until a later cleanup.
     await compactAllDatastores().catch(() => {})
+    if (removed === null) {
+      showToast({ message: t('Settings.Storage Settings.Cleanup Failed'), icon: ['fas', 'circle-exclamation'] })
+      return
+    }
   }
   showToast({
     message: t('Settings.Privacy Settings.History Retention Saved'),

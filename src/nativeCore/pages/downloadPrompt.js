@@ -17,10 +17,10 @@ import {
   filterDownloadTimeInput,
   getDownloadTemplateOptions,
   normalizeDownloadOptions,
-  replaceAutomaticDownloadTemplateReferences,
 } from '../../renderer/helpers/downloadTemplates'
 import { formatBytes } from '../../renderer/helpers/fileSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../renderer/helpers/restricted-playback'
+import { deleteDownloadTemplate, saveDownloadTemplate } from '../../renderer/helpers/saveDownloadTemplates'
 import { findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields } from '../../renderer/helpers/templateDownloads'
 import { ytDlp } from '../../renderer/helpers/ytDlp'
 import { DOWNLOADS_NEED_FOLDER, folders } from '../../renderer/platform/folders'
@@ -362,7 +362,10 @@ export function createDownloadPrompt(target, page, playlist) {
         showError(t('Downloads.Template Name Exists', { name }))
         return false
       }
-      await store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify([...customTemplates().filter(entry => entry.name !== name), { name, options: { ...options } }]))
+      if (!await saveDownloadTemplate({ name, options: normalize(options) })) {
+        showError(t('Settings.Data Settings.Unable to write file'))
+        return false
+      }
       template.value = `template:${name}`
       isChanged.value = false
       store.dispatch('updateYtDlpSelectedTemplate', template.value)
@@ -372,10 +375,11 @@ export function createDownloadPrompt(target, page, playlist) {
     async deleteTemplate() {
       const deleted = template.value
       if (!deleted.startsWith('template:')) return
-      await store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(customTemplates().filter(({ name }) => `template:${name}` !== deleted)))
-      store.dispatch('updateYtDlpSelectedTemplate', DEFAULT_TEMPLATE)
-      store.dispatch('updateYtDlpAutomaticDownloadRules', (/** @type {string} */ rules) => replaceAutomaticDownloadTemplateReferences(rules, deleted, DEFAULT_TEMPLATE))
-      loadTemplate(DEFAULT_TEMPLATE)
+      if (!await deleteDownloadTemplate(deleted.slice('template:'.length))) {
+        showError(t('Settings.Data Settings.Unable to write file'))
+        return
+      }
+      if (template.value === deleted) loadTemplate(DEFAULT_TEMPLATE)
     },
     /** Choosing videos needs all of them. */
     selectVideos() { playlist?.loadAll() },

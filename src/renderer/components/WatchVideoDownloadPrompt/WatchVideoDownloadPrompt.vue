@@ -432,12 +432,12 @@ import {
   getDownloadTemplateOptions,
   invalidDownloadTimes,
   normalizeDownloadOptions,
-  parseCustomDownloadTemplates,
-  replaceAutomaticDownloadTemplateReferences
+  parseCustomDownloadTemplates
 } from '../../helpers/downloadTemplates'
 import { describeVideoFormat, estimateDownloadSize, listDownloadAudioTracks, selectDownloadVideo } from '../../helpers/downloadSize'
 import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
 import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
+import { deleteDownloadTemplate, saveDownloadTemplate } from '../../helpers/saveDownloadTemplates'
 import { downloadStartedMessage, findActiveDownload, getRssEpisodeDownloadFields, getTwitchChatDownloadFields, openDownloadsButton } from '../../helpers/templateDownloads'
 import { showToast } from '../../helpers/utils'
 import { formatDurationAsTimestamp } from '../../helpers/durationFormat'
@@ -564,17 +564,22 @@ function setOption(key, value) {
 function setSelectedCodec(value) {
   setOption(formatOptionKey.value, value)
 }
-function saveTemplate() {
+let savingTemplate = false
+async function saveTemplate() {
   const name = newTemplateName.value.trim()
-  if (name === '' || optionsInvalid.value) return
+  if (name === '' || optionsInvalid.value || savingTemplate) return
   if (name !== selectedCustomTemplate.value?.name && customTemplates.value.some(template => template.name === name)) {
     showToast({ message: t('Downloads.Template Name Exists', { name }), icon: ['fas', 'circle-exclamation'] })
     return
   }
-  const templates = customTemplates.value.filter(template => template.name !== name)
-  templates.push({ name, options: normalizeOptions(options) })
+  savingTemplate = true
+  const saved = await saveDownloadTemplate({ name, options: normalizeOptions(options) })
+  savingTemplate = false
+  if (!saved) {
+    showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
   const value = `template:${name}`
-  store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(templates))
   store.dispatch('updateYtDlpSelectedTemplate', value)
   selectedTemplate.value = value
   isDirty.value = false
@@ -591,18 +596,17 @@ function closeSaveTemplatePrompt() {
   showSaveTemplatePrompt.value = false
   newTemplateName.value = ''
 }
-function deleteTemplate() {
-  if (!selectedCustomTemplate.value) return
-  const deletedValue = `template:${selectedCustomTemplate.value.name}`
-  const templates = customTemplates.value.filter(template => template.name !== selectedCustomTemplate.value.name)
-  store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(templates))
-  store.dispatch('updateYtDlpSelectedTemplate', 'video:best')
-  store.dispatch('updateYtDlpAutomaticDownloadRules', rules => replaceAutomaticDownloadTemplateReferences(
-    rules,
-    deletedValue,
-    'video:best'
-  ))
-  loadTemplate('video:best')
+async function deleteTemplate() {
+  if (!selectedCustomTemplate.value || savingTemplate) return
+  const { name } = selectedCustomTemplate.value
+  savingTemplate = true
+  const deleted = await deleteDownloadTemplate(name)
+  savingTemplate = false
+  if (!deleted) {
+    showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  if (selectedTemplate.value === `template:${name}`) loadTemplate('video:best')
 }
 
 // Positions start at 1, like the file names' playlist index. Videos of YouTube playlists keep

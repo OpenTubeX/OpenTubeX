@@ -305,6 +305,24 @@ function itemChannelKey(item) {
 }
 
 /**
+ * The followed channels by key, also those on platforms the user doesn't use right now.
+ * @param {(channel: FollowedChannel) => string | null | undefined} getId
+ */
+function followedChannelsBy(getId) {
+  const channels = /** @type {Map<string, FollowedChannel>} */ (new Map())
+  for (const channel of supportsPlatformFollows ? store.getters.getFollowedChannels : []) {
+    const id = getId(channel)
+    const key = id && getPlatformChannelKey({ platform: channel.platform, id })
+    if (key && !channels.has(key)) channels.set(key, channel)
+  }
+  return channels
+}
+
+const followedChannelsById = computed(() => followedChannelsBy(channel => channel.id))
+/** Only read once the platforms have loaded, as nothing tells it when they do */
+const followedChannelsByAddress = computed(() => followedChannelsBy(channel => getLoadedPlatform(channel.platform)?.parseChannelUrl(channel.url)))
+
+/**
  * The followed channel that an ID from a channel's address or an earlier lookup
  * belongs to, also on a platform the user doesn't use right now.
  * @param {string} platformId
@@ -312,9 +330,8 @@ function itemChannelKey(item) {
  * @returns {FollowedChannel | undefined}
  */
 export function findFollowedChannel(platformId, id) {
-  const platform = getLoadedPlatform(platformId)
-  return (supportsPlatformFollows ? store.getters.getFollowedChannels : []).find(channel => channel.platform === platformId &&
-    (channel.id === id || platform?.parseChannelUrl(channel.url) === id))
+  const key = getPlatformChannelKey({ platform: platformId, id })
+  return followedChannelsById.value.get(key) ?? (getLoadedPlatform(platformId) ? followedChannelsByAddress.value.get(key) : undefined)
 }
 
 /** What a followed channel can notify about, in the order they show */

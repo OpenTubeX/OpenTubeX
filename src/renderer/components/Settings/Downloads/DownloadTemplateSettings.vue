@@ -127,9 +127,9 @@ import {
   getDownloadTemplateOptions,
   invalidDownloadTimes,
   normalizeDownloadOptions,
-  parseCustomDownloadTemplates,
-  replaceAutomaticDownloadTemplateReferences
+  parseCustomDownloadTemplates
 } from '../../../helpers/downloadTemplates'
+import { deleteDownloadTemplate, saveDownloadTemplate } from '../../../helpers/saveDownloadTemplates'
 import { showToast } from '../../../helpers/utils'
 import { useDownloadFormatOptions } from '../../../composables/useDownloadFormatOptions'
 import { isSafeDownloadFilenameTemplate } from '../../../../ytDlpArguments'
@@ -198,49 +198,46 @@ function createCopy() {
   draftName.value = t('Settings.Download Settings.Template Copy Name', { name: sourceName })
 }
 
-function updateReferences(oldValue, replacementValue) {
-  if (store.getters.getYtDlpSelectedTemplate === oldValue) {
-    store.dispatch('updateYtDlpSelectedTemplate', replacementValue)
-  }
-  store.dispatch('updateYtDlpAutomaticDownloadRules', rules => replaceAutomaticDownloadTemplateReferences(
-    rules,
-    oldValue,
-    replacementValue
-  ))
-}
+let saving = false
 
-function saveTemplate() {
+async function saveTemplate() {
   const name = draftName.value.trim()
-  if (name === '' || optionsInvalid.value) return
+  if (name === '' || optionsInvalid.value || saving) return
 
   const previousName = selectedTemplateName.value
   if (customTemplates.value.some(template => template.name === name && template.name !== previousName)) {
     showToast({ message: t('Downloads.Template Name Exists', { name }), icon: ['fas', 'circle-exclamation'] })
     return
   }
-  const templates = customTemplates.value.filter(template => template.name !== previousName)
-  templates.push({ name, options: normalizedOptions(options) })
-  store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(templates))
-
-  if (previousName !== '' && previousName !== name) {
-    updateReferences(`template:${previousName}`, `template:${name}`)
+  saving = true
+  const saved = await saveDownloadTemplate({ name, options: normalizedOptions(options) }, previousName)
+  saving = false
+  if (!saved) {
+    showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+    return
   }
 
-  selectedTemplateName.value = name
-  selectedSourceValue.value = `template:${name}`
-  draftName.value = name
+  // The user can have opened another template meanwhile
+  if (selectedTemplateName.value === previousName) {
+    selectedTemplateName.value = name
+    selectedSourceValue.value = `template:${name}`
+    draftName.value = name
+  }
   showToast({ message: t('Downloads.Template Saved', { name }), icon: ['fas', 'floppy-disk'] })
 }
 
-function deleteTemplate() {
+async function deleteTemplate() {
   const name = selectedTemplateName.value
-  if (name === '') return
+  if (name === '' || saving) return
 
-  store.dispatch('updateYtDlpDownloadTemplates', JSON.stringify(
-    customTemplates.value.filter(template => template.name !== name)
-  ))
-  updateReferences(`template:${name}`, 'video:best')
-  loadTemplateSource('')
+  saving = true
+  const deleted = await deleteDownloadTemplate(name)
+  saving = false
+  if (!deleted) {
+    showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+    return
+  }
+  if (selectedTemplateName.value === name) loadTemplateSource('')
 }
 </script>
 

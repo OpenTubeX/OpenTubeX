@@ -74,9 +74,13 @@ export function createList(id, options) {
     options.items().forEach((data, index) => {
       if (options.filter !== false && isHiddenEntry(data, itemContext)) return
       const base = options.key?.(data, index) ?? defaultKey(data)
-      const repeats = used.get(base) ?? 0
-      used.set(base, repeats + 1)
-      shown.push({ key: repeats === 0 ? base : `${base}#${repeats}`, data })
+      let repeats = used.get(base) ?? 0
+      let key = base
+      // An ID can itself end like the key of a repeated one, such as the address of an article.
+      if (repeats > 0) do key = `${base}#${repeats++}`; while (used.has(key))
+      used.set(base, Math.max(repeats, 1))
+      if (key !== base) used.set(key, 1)
+      shown.push({ key, data })
     })
     return shown
   }))

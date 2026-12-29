@@ -178,9 +178,10 @@ export async function keepYouTubePlaylists(end) {
 /**
  * Turns playlist sync on once no sync work runs, so it can't start covering
  * playlists that `keepYouTubePlaylists` is turning into regular ones.
+ * @returns {Promise<boolean>} whether it was saved
  */
-export async function enableYouTubePlaylistSync() {
-  await withSyncLock(() => store.dispatch('updateYouTubeAccountSyncPlaylists', true))
+export function enableYouTubePlaylistSync() {
+  return withSyncLock(() => store.dispatch('updateYouTubeAccountSyncPlaylists', true))
 }
 
 /**

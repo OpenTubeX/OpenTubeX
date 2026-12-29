@@ -124,7 +124,9 @@ export const navigationApi = {
       groups: ['updatePinnedSubscriptionGroupIds', (/** @type {string} */ item) => item],
       channels: ['updatePinnedChannels', (/** @type {any} */ item) => item.id],
     }[kind])
-    await store.dispatch(action, (/** @type {any[]} */ items) => moveItemToRenderedOrder(items, getId, id, order))
+    if (await store.dispatch(action, (/** @type {any[]} */ items) => moveItemToRenderedOrder(items, getId, id, order)) === false) {
+      throw new Error('The pins could not be saved')
+    }
   },
   /** Refreshes the feed that the subscriptions open to. */
   'shell.refreshSubscriptions': () => getHoldRefresh().refresh(),

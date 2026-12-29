@@ -17,10 +17,11 @@ import { getOptionIcons } from '../../renderer/helpers/settingOptionIcons'
 import { getSettingPerformanceImpact } from '../../renderer/helpers/settingsPerformanceImpact'
 import i18n, { localeTranslationPercentages, tmWithFallback } from '../../renderer/i18n/index'
 import {
-  DEFAULT_SETTINGS, defaultUpdaterId, isSettingSyncable, isSettingSyncEnabled, settingSyncOption,
+  DEFAULT_SETTINGS, isSettingSyncable, isSettingSyncEnabled, settingSyncOption,
 } from '../../renderer/store/modules/settings'
 import store from '../../renderer/store/index'
 import allLocales from '../../../static/locales/activeLocales.json'
+import { saveSetting } from '../api/settingsSave.js'
 import { iconName } from './app.js'
 import { availableNavigationItems } from './navigation.js'
 
@@ -296,10 +297,11 @@ export const quickSettingSlices = {
 
 export const quickSettingApi = {
   /** @param {{ id: string, value: any }} input */
-  'shell.setQuickSetting': async ({ id, value }) => {
-    if (id === 'hideRecommendedVideos' && value) await store.dispatch('updatePlayNextVideo', false)
-    await store.dispatch(defaultUpdaterId(id), value)
-  },
+  'shell.setQuickSetting': ({ id, value }) => Promise.all([
+    // Hiding all recommendations also stops playing them next. At once, as another profile can be active when the first one is saved.
+    id === 'hideRecommendedVideos' && value && saveSetting('playNextVideo', false),
+    saveSetting(id, value),
+  ]),
   /** Region names load with the first settings that show them. */
   'shell.loadRegions': () => store.dispatch('getRegionData', i18n.global.locale.value),
   /** @param {{ isDark: boolean, isSystemDark: boolean }} input the theme on screen, which picks screenshots and theme choices */
