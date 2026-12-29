@@ -61,7 +61,7 @@ class BackgroundTabTest {
             assertFalse("The tab unloads at level $level", onMain { TabStore.session!!.tab(background)!!.isUnloaded })
         }
         @Suppress("DEPRECATION") app.onActivity { it.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) }
-        app.screen.waitFor(onMain { tCount("Tabs Unloaded To Free Memory", 1L) })
+        app.awaitMessage(onMain { tCount("Tabs Unloaded To Free Memory", 1L) })
         waitUntil("The tab unloads") { TabStore.session!!.tab(background)!!.isUnloaded }
         onMain { TabStore.activate(background) }
         app.screen.waitFor("Sample video 1")
