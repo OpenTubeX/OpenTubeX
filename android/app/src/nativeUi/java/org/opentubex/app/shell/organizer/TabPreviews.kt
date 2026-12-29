@@ -46,6 +46,8 @@ internal object TabPreviews {
     private val scope: CoroutineScope = MainScope()
     private val images = mutableStateMapOf<String, Preview>()
     private var folder: File? = null
+    /** One after the other, so that a picture that is still being saved does not come back after [clear] or [retain]. */
+    private val fileAccess = Dispatchers.IO.limitedParallelism(1)
     private var loading: Job? = null
 
     fun start(context: Context) {
@@ -67,7 +69,7 @@ internal object TabPreviews {
             for ((tab) in latest) {
                 if (images.size >= MAX_PREVIEWS) break
                 if (tab.id in images) continue
-                val image = withContext(Dispatchers.IO) {
+                val image = withContext(fileAccess) {
                     runCatching {
                         val route = File(target, "${fileName(tab.id)}.txt").takeIf(File::exists)?.readText()
                         if (route == tab.entry.route) BitmapFactory.decodeFile(File(target, "${fileName(tab.id)}.webp").path) else null
@@ -79,10 +81,12 @@ internal object TabPreviews {
     }
 
     fun put(tab: Tab, route: String, image: ImageBitmap) {
+        // A picture can still be on its way when the user turns them off.
+        if (!Settings.get("showTabPreviews", true)) return
         images[tab.id] = Preview(route, image)
         while (images.size > MAX_PREVIEWS) images.remove(images.keys.first { it != tab.id })
         val target = folder?.takeUnless { tab.isIncognito } ?: return
-        scope.launch(Dispatchers.IO) {
+        scope.launch(fileAccess) {
             runCatching {
                 target.mkdirs()
                 File(target, "${fileName(tab.id)}.webp").outputStream().use { stream ->
@@ -101,16 +105,19 @@ internal object TabPreviews {
         images.keys.retainAll(kept)
         val target = folder ?: return
         val names = kept.mapTo(HashSet(), ::fileName)
-        scope.launch(Dispatchers.IO) {
+        scope.launch(fileAccess) {
             target.listFiles()?.filter { it.nameWithoutExtension !in names }?.forEach(File::delete)
         }
     }
 
+    /** The bytes of the saved pictures, for the storage settings. */
+    suspend fun size(): Long = withContext(fileAccess) { folder?.listFiles().orEmpty().sumOf(File::length) }
+
     /** For the button that clears cached images, in the storage settings, and once the user turns the pictures off. */
-    fun clear() {
+    suspend fun clear() {
         loading?.cancel()
         images.clear()
-        scope.launch(Dispatchers.IO) { folder?.deleteRecursively() }
+        withContext(fileAccess) { folder?.deleteRecursively() }
     }
 }
 

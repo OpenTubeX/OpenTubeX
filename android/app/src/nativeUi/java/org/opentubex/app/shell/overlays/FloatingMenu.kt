@@ -242,7 +242,7 @@ internal fun FloatingMenu(layer: MenuLayer, anchor: Rect, onGone: () -> Unit) {
             contentAlpha = { ((enter.value - 0.3f) / 0.7f).coerceAtLeast(0f) },
         ) { MenuContent(state, opensBeside, run) }
         val open = state.open
-        SideEffect { if (open == null) layer.submenu = Rect.Zero }
+        SideEffect { if (open == null || !opensBeside) layer.submenu = Rect.Zero }
         if (opensBeside && open != null) key(open) {
             val fade = remember { Animatable(0f) }
             LaunchedEffect(Unit) { fade.animateTo(1f, OtxMotion.fastEffects()) }

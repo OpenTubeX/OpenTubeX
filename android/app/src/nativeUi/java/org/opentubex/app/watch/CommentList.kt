@@ -236,11 +236,9 @@ internal fun ShowHighlighted(comments: CommentsUi, scroll: LazyListState, after:
     if (isShown) return
     val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
     LaunchedEffect(comments, wanted) {
-        val thread = wanted.substringBefore('.')
-        val index = snapshotFlow { comments.indexOf(thread) }.filterNotNull().first()
         // The core loads the replies until it has found the one that is meant.
-        val place = snapshotFlow { comments[index]?.replyRows.orEmpty().indexOfFirst { it.id == wanted } }.first { it >= 0 || wanted == thread }
-        val row = comments.placeOf(index, scroll, after) + place + 1
+        snapshotFlow { comments.find(wanted) }.filterNotNull().first()
+        val row = comments.placeOf(wanted, scroll, after) ?: return@LaunchedEffect
         if (isPanel) scroll.scrollToItem(row, -gap) else scroll.center(row, animated = true)
         isShown = true
     }
@@ -251,12 +249,9 @@ internal fun ShowHighlighted(comments: CommentsUi, scroll: LazyListState, after:
 private fun ShowFolded(comments: CommentsUi, scroll: LazyListState, after: Int) {
     val folded = comments.folded ?: return
     LaunchedEffect(folded) {
-        val index = comments.indexOf(folded.substringBefore('.'))
-        val isHidden = index != null && withTimeoutOrNull(2000) { snapshotFlow { comments.find(folded)?.line?.expanded }.first { it == false } } != null
-        if (index != null && isHidden) {
-            // The list still counts the replies until it is laid out without them.
-            withFrameNanos {}
-            val place = comments.placeOf(index, scroll, after) + comments[index]?.replyRows.orEmpty().indexOfFirst { it.id == folded } + 1
+        val isHidden = withTimeoutOrNull(2000) { snapshotFlow { comments.find(folded)?.line?.expanded }.first { it == false } } != null
+        val place = if (isHidden) comments.placeOf(folded, scroll, after) else null
+        if (place != null) {
             val first = scroll.layoutInfo.visibleItemsInfo.firstOrNull()
             if (first == null || place < first.index || place == first.index && first.offset < 0 || scroll.layoutInfo.visibleItemsInfo.none { it.index == place }) scroll.scrollToItem(place)
         }
@@ -274,15 +269,22 @@ private fun StayAtTop(comments: CommentsUi, scroll: LazyListState) {
     }
 }
 
-/** Where a thread is in the list, once that has all of its rows. */
-private suspend fun CommentsUi.placeOf(index: Int, scroll: LazyListState, after: Int): Int {
-    /** The entries that a thread takes in the list. */
-    fun entries(thread: Comment?) = 1 + thread?.replyRows.orEmpty().size
-    val rows = (0 until (state?.count ?: 0)).sumOf { entries(this[it]) }
-    val total = snapshotFlow { scroll.layoutInfo.totalItemsCount }.first { it >= rows }
-    // What is above the comments, and the entry that loads more below them
-    val before = (total - after - rows - if (state?.more?.let { it.available || it.loading } == true) 1 else 0).coerceAtLeast(0)
-    return (before + (0 until index).sumOf { entries(this[it]) }).coerceIn(0, total - 1)
+/** Where a comment or reply is in the list, or null once it is gone. */
+private suspend fun CommentsUi.placeOf(commentId: String, scroll: LazyListState, after: Int): Int? {
+    /** The entries that the first threads take in the list. */
+    fun entries(threads: Int) = (0 until threads).sumOf { 1 + this[it]?.replyRows.orEmpty().size }
+    /** The list only counts replies that came or went once it is laid out again, and until then this is wrong. */
+    fun entriesAbove(): Int {
+        val more = if (state?.more?.let { it.available || it.loading } == true) 1 else 0
+        return scroll.layoutInfo.totalItemsCount - after - more - entries(state?.count ?: 0)
+    }
+    do {
+        val before = snapshotFlow { entriesAbove() }.first { it >= 0 }
+        // The second frame begins after the layout of the first.
+        repeat(2) { withFrameNanos {} }
+    } while (entriesAbove() != before)
+    val index = indexOf(commentId.substringBefore('.')) ?: return null
+    return entriesAbove() + entries(index) + this[index]?.replyRows.orEmpty().indexOfFirst { it.id == commentId } + 1
 }
 
 @Composable

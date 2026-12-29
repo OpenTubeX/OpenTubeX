@@ -107,8 +107,9 @@ private fun BoxScope.PlayerContent(ui: WatchUi, handle: WatchHandle, isPreview: 
     if (isPreview) return ItemImage(ui.video?.thumbnail, Modifier.fillMaxSize())
     val hasError = state?.error != null
     val waitsForStart = state?.upcoming != null && !state.upcoming.hasTrailer
+    val isCovered = ui.openError != null || state == null || state.loading || hasError || waitsForStart || state.streamsPending != null
     // It stays below what covers it, as leaving would dock the video or stop it.
-    WatchPlayer(handle, Modifier.fillMaxSize(), glows = glows)
+    WatchPlayer(handle, Modifier.fillMaxSize(), glows = glows, isCovered = isCovered)
     when {
         ui.openError != null -> Box(Modifier.fillMaxSize().background(Color.Black))
         state == null || state.loading -> Placeholder(isExplained = state?.connection != null)

@@ -91,7 +91,7 @@ private data class PlaylistState(
 )
 
 @Serializable
-private data class LoadedIndex(val index: Int)
+private data class LoadedIndex(val index: Int? = null)
 
 /** The playlist that plays, with the video that plays in view. */
 @Composable
@@ -137,7 +137,7 @@ internal fun PlaylistPanel(ui: WatchUi, place: PanelPlace, onClose: (() -> Unit)
         if (isCollapsed && place == PanelPlace.Card) return@Column
         if (place != PanelPlace.Sheet) {
             if (!isNarrow || place == PanelPlace.Card) ProgressBar(state) { position ->
-                scope.launch { ui.ask<LoadedIndex>("watchPlaylist.loadUntil") { put("position", position) }?.let { scroll.center(it.index, animated = false) } }
+                scope.launch { ui.ask<LoadedIndex>("watchPlaylist.loadUntil") { put("position", position) }?.index?.let { scroll.center(it, animated = false) } }
             }
             Row(Modifier.padding(horizontal = if (isShortDock) 8.dp else 10.dp, vertical = if (isShortDock) 4.dp else 0.dp)) {
                 for (mode in modes) HeaderButton(mode, Otx.window.touchTarget, iconSizeFor(20.sp))

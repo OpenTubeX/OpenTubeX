@@ -231,7 +231,11 @@ internal fun Composer(comments: CommentsUi, account: CommentAccount, target: Com
     }
 
     val canSubmit = draft.text.isNotBlank() && !account.posting && (target !is ComposerTarget.Edit || saved != null && draft.text.trim() != saved?.trim())
+    /** The core only says that it posts after a moment, in which a held key repeats. */
+    var isSending by remember(target.key) { mutableStateOf(false) }
     fun submit() {
+        if (isSending) return
+        isSending = true
         val sent = draft
         scope.launch {
             val answer = when (target) {
@@ -239,7 +243,10 @@ internal fun Composer(comments: CommentsUi, account: CommentAccount, target: Com
                 is ComposerTarget.Reply -> comments.ask<Posted>("post") { put("parentId", target.comment.id); put("text", sent.text); put(sent.mentions) }
                 ComposerTarget.New -> comments.ask<Posted>("post") { put("text", sent.text); put(sent.mentions) }
             }
-            if (answer?.posted != true && answer?.saved != true) return@launch
+            if (answer?.posted != true && answer?.saved != true) {
+                isSending = false
+                return@launch
+            }
             comments.drafts.remove(target.key)
             onDone()
         }
