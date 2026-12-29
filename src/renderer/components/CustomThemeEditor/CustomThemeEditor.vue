@@ -489,10 +489,13 @@ async function saveAndApply() {
     flushColorPreviews()
     // The user can keep editing before the save starts, so save the theme as it is now.
     const theme = normalizeCustomTheme(draft)
+    const settingsProfile = store.getters.getProfileSettingsTarget
     const themes = await store.dispatch('updateCustomThemes', () => saveCustomTheme(theme))
     const savedTheme = themes.find(({ id }) => id === theme.id)
     setDraft(savedTheme)
-    if (!keepSystemThemeOnSave && !await store.dispatch('updateBaseTheme', customThemeValue(savedTheme.id))) {
+    // Another profile can be active by now, which keeps its theme.
+    if (!keepSystemThemeOnSave && settingsProfile === store.getters.getProfileSettingsTarget &&
+      !await store.dispatch('updateBaseTheme', customThemeValue(savedTheme.id))) {
       throw new Error('The base theme was not saved')
     }
     showToast({

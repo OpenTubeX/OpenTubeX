@@ -351,9 +351,9 @@ class Settings {
   /**
    * Saves the settings `ids` that `run` writes, with their edit times, in one
    * transaction once it ends, so that a stop of the app leaves all or none of
-   * them saved, and hundreds of them take one disk sync. Until then, `_findOne`
-   * answers with them. Other settings that the user changes meanwhile, and
-   * their edit times, are saved right away as usual.
+   * them saved, and hundreds of them take one disk sync. If `run` fails, none
+   * is saved. Until then, `_findOne` answers with them. Other settings that the
+   * user changes meanwhile, and their edit times, are saved right away as usual.
    * @template T
    * @param {string[]} ids
    * @param {() => Promise<T>} run
@@ -365,11 +365,9 @@ class Settings {
       const editTimes = (await this._findOne(SETTING_EDIT_TIMES))?.value ?? {}
       const held = this.held = { ids: new Set(ids), values: new Map(), editTimes, writes: [] }
       try {
-        try {
-          return await run()
-        } finally {
-          await this._saveHeld(held)
-        }
+        const result = await run()
+        await this._saveHeld(held)
+        return result
       } finally {
         this.held = null
       }

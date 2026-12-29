@@ -72,6 +72,7 @@ const actions = {
     await dispatch('removeSearchHistoryOlderThan', rootGetters.getSearchHistoryRetentionDays)
   },
 
+  /** Resolves to null when removing them failed. */
   async removeSearchHistoryOlderThan({ commit, state }, days) {
     const cutoff = getRetentionCutoff(days)
     // The list mirrors the datastore, so skip the query when nothing expired.
@@ -82,6 +83,7 @@ const actions = {
       if (remaining !== null) commit('setSearchHistoryEntries', remaining)
     } catch (errMessage) {
       console.error(errMessage)
+      return null
     }
   },
 

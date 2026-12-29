@@ -830,10 +830,12 @@ function updateQuickSetting(settingId, value) {
       } else {
         await window.ftElectron.disableProxy()
       }
-    } else if (settingId === 'hideRecommendedVideos' && value) {
-      await store.dispatch('updatePlayNextVideo', false)
     }
-    await store.dispatch(defaultUpdaterId(settingId), value)
+    await Promise.all([
+      // At once, as another profile can be active when the first one is saved
+      settingId === 'hideRecommendedVideos' && value && store.dispatch('updatePlayNextVideo', false),
+      store.dispatch(defaultUpdaterId(settingId), value)
+    ])
   })
 }
 

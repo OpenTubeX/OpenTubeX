@@ -2865,6 +2865,8 @@ watch([id, premiereTimestamp], ([_videoId, ts]) => {
   if (ts > 0 && !removeLiveReminderUpdatedListener) {
     removeLiveReminderUpdatedListener = liveReminder.onUpdated((videoId, scheduled) => {
       if (videoId === id.value) {
+        // Also invalidates a pending sync, like a toggle on this card.
+        liveReminderLoadGeneration++
         liveReminderActive.value = scheduled
       }
     })

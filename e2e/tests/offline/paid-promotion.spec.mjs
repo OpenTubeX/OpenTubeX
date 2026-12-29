@@ -1,6 +1,6 @@
 import { test, expect } from '../../helpers/app.mjs'
 import { findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage, mockSponsorSegments } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, mockSponsorSegments, watchViewHandle } from '../../helpers/watch.mjs'
 
 const helpUrl = 'https://support.google.com/youtube?p=ppp&nohelpkit=1'
 
@@ -136,6 +136,9 @@ for (const noticeType of ['prompt', 'toast']) {
 
 test('releasing held Space over the paid promotion badge or prompt restores playback speed', async ({ app, page }) => {
   const video = await openPaidPromotionVideo(app, page)
+  // The media can start before the player has loaded, which ignores holds until then.
+  const view = await watchViewHandle(page)
+  await expect.poll(() => view.evaluate(view => view.$refs.player.hasLoaded)).toBe(true)
   const badge = page.locator('.paidPromotionBadge')
   const prompt = page.getByRole('dialog', { name: 'Are you sure you want to open this link?' })
 

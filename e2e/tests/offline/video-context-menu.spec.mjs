@@ -1,7 +1,7 @@
 import { test, expect, goTo, goToSettingsSection } from '../../helpers/app.mjs'
 import { fulfillVisualFixture, expectImagesLoaded } from '../../helpers/visual-fixtures.mjs'
 import { activeTab, findWatchComponent, openMockedVideo } from '../../helpers/player.mjs'
-import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+import { mockPlayableWatchPage, watchViewHandle } from '../../helpers/watch.mjs'
 import { sendTouch } from '../../helpers/touch.mjs'
 
 const VIDEO_ID = 'jNQXAC9IVRw'
@@ -703,6 +703,9 @@ test.describe('mobile context sheet on a watch page', () => {
 
   test('releasing a held Space in the sheet ends the faster playback', async ({ page }) => {
     const video = page.locator('video')
+    // The media can start before the player has loaded, which ignores holds until then.
+    const view = await watchViewHandle(page)
+    await expect.poll(() => view.evaluate(view => view.$refs.player.hasLoaded)).toBe(true)
     await page.evaluate(() => document.activeElement?.blur())
     await page.keyboard.down('Space')
     try {

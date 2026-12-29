@@ -31,7 +31,8 @@ function mediaState(status) {
     ended: status.playerState === 'IDLE' && status.idleReason === 'FINISHED',
     volume: status.volume?.level ?? 1,
     muted: status.volume?.muted ?? false,
-    activeTrackIds: status.activeTrackIds ?? []
+    activeTrackIds: status.activeTrackIds ?? [],
+    playbackRate: status.playbackRate ?? 1
   }
 }
 

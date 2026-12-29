@@ -42,6 +42,7 @@ import org.opentubex.app.model.VisibleItems
 import org.opentubex.app.model.listItems
 import org.opentubex.app.model.loadMore
 import org.opentubex.app.shell.LocalNavigator
+import org.opentubex.app.shell.SettingsWindow
 import org.opentubex.app.shell.pages.PageState
 
 /** How many entries around those on screen are kept up to date. */
@@ -172,8 +173,9 @@ class ItemList internal constructor(val id: String) : ViewModel() {
     @OptIn(FlowPreview::class)
     internal suspend fun reportVisible(isIncognito: () -> Boolean) {
         Core.awaitLibrary()
-        // Again once the list is there, as the core forgets what is asked about lists that it does not have yet.
-        snapshotFlow { isLive to (firstVisible..lastVisible).mapNotNull { this[it]?.key } }.debounce(120).collect { (_, keys) ->
+        // Again once the list is there, as the core forgets what is asked about lists that it does not have yet,
+        // and after the settings were open, which decide what the entries show.
+        snapshotFlow { Triple(isLive, SettingsWindow.isOpen, (firstVisible..lastVisible).mapNotNull { this[it]?.key }) }.debounce(120).collect { (_, _, keys) ->
             if (keys.isNotEmpty()) Core.launch("list.visible", VisibleItems(id, keys, isIncognito()))
         }
     }
