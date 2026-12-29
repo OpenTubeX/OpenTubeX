@@ -246,6 +246,8 @@ async function deleteTemplate() {
   const name = selectedTemplateName.value
   if (name === '' || saving) return
 
+  const nameBefore = draftName.value
+  const optionsBefore = JSON.stringify(options)
   saving = true
   const deleted = await deleteDownloadTemplate(name)
   saving = false
@@ -253,7 +255,15 @@ async function deleteTemplate() {
     showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
     return
   }
-  if (selectedTemplateName.value === name) loadTemplateSource('')
+  if (selectedTemplateName.value !== name) return
+  if (draftName.value === nameBefore && JSON.stringify(options) === optionsBefore) {
+    loadTemplateSource('')
+  } else {
+    // The user edited it meanwhile, so the draft stays as a new template
+    draft++
+    selectedSourceValue.value = ''
+    selectedTemplateName.value = ''
+  }
 }
 </script>
 

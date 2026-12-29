@@ -603,6 +603,7 @@ function closeSaveTemplatePrompt() {
 async function deleteTemplate() {
   if (!selectedCustomTemplate.value || savingTemplate) return
   const { name } = selectedCustomTemplate.value
+  const optionsBefore = JSON.stringify(normalizeOptions(options))
   savingTemplate = true
   const deleted = await deleteDownloadTemplate(name)
   savingTemplate = false
@@ -610,7 +611,14 @@ async function deleteTemplate() {
     showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
     return
   }
-  if (selectedTemplate.value === `template:${name}`) loadTemplate('video:best')
+  if (selectedTemplate.value !== `template:${name}`) return
+  if (JSON.stringify(normalizeOptions(options)) === optionsBefore) {
+    loadTemplate('video:best')
+  } else {
+    // The user changed the options meanwhile, which stay without the template
+    selectedTemplate.value = 'video:best'
+    isDirty.value = true
+  }
 }
 
 // Positions start at 1, like the file names' playlist index. Videos of YouTube playlists keep
@@ -638,9 +646,11 @@ const selectedVideoPositions = computed({
 // Selecting every video downloads the whole playlist, including videos that aren't loaded yet
 const videoSelectionTotal = computed(() => Math.max(selectableVideos.value.length, props.videoCount))
 const selectedVideoCount = computed(() => partialVideoSelection.value ? selectedVideos.value.length : videoSelectionTotal.value)
-const tooManyVideosSelected = computed(() => partialVideoSelection.value && selectedVideos.value.length > MAX_LOCAL_PLAYLIST_VIDEOS)
-const videoSelectionValid = computed(() => !partialVideoSelection.value ||
-  (selectedVideos.value.length > 0 && !tooManyVideosSelected.value && !props.videosLoading))
+// A whole YouTube playlist downloads by its own ID, the user's own playlists by the IDs of their videos
+const tooManyVideosSelected = computed(() =>
+  (partialVideoSelection.value ? selectedVideos.value.length : props.videoIds.length) > MAX_LOCAL_PLAYLIST_VIDEOS)
+const videoSelectionValid = computed(() => !tooManyVideosSelected.value &&
+  (!partialVideoSelection.value || (selectedVideos.value.length > 0 && !props.videosLoading)))
 function handleVideoSelectionToggle(event) {
   if (event.target.open) emit('select-videos')
 }

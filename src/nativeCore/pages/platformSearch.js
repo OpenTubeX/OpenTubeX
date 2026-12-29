@@ -158,7 +158,8 @@ export function createEverywhereSearch({ query, type, incognito }, listId) {
       const { loading, errors, hasMore, results } = state.value
       return {
         ...NOTHING,
-        loading: loading && results.length === 0,
+        // A source that failed first can load again by itself.
+        loading: (loading || pending.length > 0) && results.length === 0,
         failed: false,
         failedSources: shown.flatMap(({ id, name, icon }) => errors.has(id)
           ? [{ id, name, ...platformError(id, errors.get(id), t('Platforms.Load Error', { platform: name })), sourceIcon: iconName(icon) }]

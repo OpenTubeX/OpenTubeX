@@ -2,6 +2,7 @@
 // Loads YouTube playlists page by page from the local API or an Invidious
 // server, like the playlist page of the other apps.
 import { computed, onScopeDispose, ref, shallowReactive, shallowRef } from 'vue'
+import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import store from '../../renderer/store/index'
 import { usesInvidiousApi } from '../../apiBackends'
 import { invidiousFallbackSignal, requestLocalWithFallback } from '../../renderer/helpers/api/fallback'
@@ -115,8 +116,10 @@ export function createPlaylistLoader({ id, show, season, incognito, onSeason }) 
   /** Keeps a saved playlist's title, thumbnail and count as they are now. */
   function refreshBookmark() {
     const metadata = bookmarkDetails()
+    const scope = getDataScope()
     // The original owner name can arrive while an earlier save still runs, and each compares against the one before.
     const save = bookmarkSave.then(async () => {
+      if (getDataScope() !== scope) return
       const bookmark = store.getters.getPlaylistBookmark(id)
       if (bookmark == null) return
       const updated = updatePlaylistBookmarkMetadata(bookmark, metadata)

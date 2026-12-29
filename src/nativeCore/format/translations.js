@@ -94,7 +94,7 @@ export async function wantTranslation(kind, text, likelyLanguage) {
   if (!translation?.offered || translation.handled || !getters[SETTINGS[kind].automatic]) return
   // Only once, and not after the user translated it, so that the original stays when they return to it.
   queueAutomaticTranslation(
-    () => getters[SETTINGS[kind].automatic] && translations.get(key)?.handled === false,
+    () => getters[SETTINGS[kind].enabled] && getters[SETTINGS[kind].automatic] && translations.get(key)?.handled === false,
     () => {
       update(key, { handled: true })
       return load(key, text, language, true, likelyLanguage)

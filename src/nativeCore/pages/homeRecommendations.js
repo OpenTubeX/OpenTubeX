@@ -2,6 +2,7 @@
 // The two feeds of Home: the app's own recommendations, and those of the
 // signed-in YouTube account.
 import { computed, ref, watch } from 'vue'
+import { getDataScope } from '../../datastores/handlers/dataScope.js'
 import store from '../../renderer/store/index'
 import { useHomeRecommendations } from '../../renderer/composables/useHomeRecommendations'
 import { useHomeYouTubeRecommendations } from '../../renderer/composables/useHomeYouTubeRecommendations'
@@ -133,6 +134,7 @@ export function createRecommendations(pageId, visible, isIncognito) {
       const video = videoOf(key)
       if (!video) return
       const previous = feedbackOf(video.videoId)
+      const scope = getDataScope()
       if (previous === type) {
         await feed.feedback(video, 'clearFeedback')
         return
@@ -147,8 +149,8 @@ export function createRecommendations(pageId, visible, isIncognito) {
           icon: ['fas', 'arrow-rotate-left'],
           primary: true,
           action() {
-            // A reset or a cleared history can have removed the record meanwhile.
-            if (feedbackOf(video.videoId) === 'blockChannel') feed.feedback(video, previous ?? 'clearFeedback')
+            // Another profile has its own feedback, and a reset or a cleared history can have removed the record.
+            if (getDataScope() === scope && feedbackOf(video.videoId) === 'blockChannel') feed.feedback(video, previous ?? 'clearFeedback')
           },
         }],
       })

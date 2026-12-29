@@ -259,9 +259,10 @@ export function createDownloadPrompt(target, page, playlist) {
   // One of the user's own playlists can change while the prompt is open.
   const isOwnPlaylist = playlist !== null && playlistId === ''
   const videoCount = () => isOwnPlaylist ? videos.value.length : target.videoCount ?? 0
-  const canStart = () => isPartial()
-    ? selectedVideos.value.length > 0 && selectedVideos.value.length <= MAX_LOCAL_PLAYLIST_VIDEOS && playlist?.loading() !== true
-    : !isOwnPlaylist || videos.value.length > 0
+  /** A whole playlist of the platform downloads by its own ID instead of those of its videos, which are limited. */
+  const sendsVideos = () => isPartial() || isOwnPlaylist
+  const hasTooManyVideos = () => sendsVideos() && selectedVideos.value.length > MAX_LOCAL_PLAYLIST_VIDEOS
+  const canStart = () => !hasTooManyVideos() && (!sendsVideos() || selectedVideos.value.length > 0) && !(isPartial() && playlist?.loading() === true)
   const videoList = createList(`${page.id}/videos`, {
     items: () => videos.value,
     filter: false,
@@ -274,14 +275,13 @@ export function createDownloadPrompt(target, page, playlist) {
     if (!isPlaylist || !playlist) return null
     const total = Math.max(videos.value.length, videoCount())
     const count = isPartial() ? selectedVideos.value.length : total
-    const tooMany = isPartial() && count > MAX_LOCAL_PLAYLIST_VIDEOS
     return {
       list: listInfo(videoList),
       count,
       total,
       allSelected: !isPartial(),
       notice: playlist.loading() ? t('Downloads.Loading Remaining Videos') : playlist.hasMore() ? t('Downloads.Unloaded Videos Excluded') : null,
-      error: tooMany ? t('Downloads.Too Many Videos Selected', { max: MAX_LOCAL_PLAYLIST_VIDEOS }) : null,
+      error: hasTooManyVideos() ? t('Downloads.Too Many Videos Selected', { max: MAX_LOCAL_PLAYLIST_VIDEOS }) : null,
     }
   }
   // #endregion
@@ -396,11 +396,19 @@ export function createDownloadPrompt(target, page, playlist) {
     async deleteTemplate() {
       const deleted = template.value
       if (!deleted.startsWith('template:')) return
+      const before = JSON.stringify(normalize(options))
       if (!await deleteDownloadTemplate(deleted.slice('template:'.length))) {
         showError(t('Settings.Data Settings.Unable to write file'))
         return
       }
-      if (template.value === deleted) loadTemplate(DEFAULT_TEMPLATE)
+      if (template.value !== deleted) return
+      if (JSON.stringify(normalize(options)) === before) {
+        loadTemplate(DEFAULT_TEMPLATE)
+      } else {
+        // The user changed the options meanwhile, which stay without the template.
+        template.value = DEFAULT_TEMPLATE
+        isChanged.value = true
+      }
     },
     /** Choosing videos needs all of them. */
     selectVideos() { playlist?.loadAll() },
@@ -434,7 +442,7 @@ export function createDownloadPrompt(target, page, playlist) {
         videoId,
         ...(externalUrl ? { externalUrl, ...getTwitchChatDownloadFields() } : {}),
         // A selection keeps the playlist ID, which plays the downloaded videos in the playlist.
-        videoIds: selection || isOwnPlaylist ? selectedVideos.value.map(video => video.videoId) : [...target.videoIds ?? []],
+        videoIds: sendsVideos() ? selectedVideos.value.map(video => video.videoId) : [...target.videoIds ?? []],
         ...(selection ? { playlistIndexes: selection.map(video => video.position) } : {}),
         playlistId,
         playlistKey,
