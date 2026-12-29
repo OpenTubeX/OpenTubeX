@@ -1584,6 +1584,13 @@ test.describe('custom playlist order', () => {
       const savedTitles = () => page.evaluate(() => window.$store.getters.getPlaylist('large-custom-playlist').videos.slice(0, 4).map(video => video.title))
 
       const rows = page.locator('.playlistItemsCard [data-playlist-drag-item]')
+      if (ending === 'undo') {
+        // On a slow machine, the drag can outlast the 5 seconds in which the removal can be undone.
+        await page.evaluate(() => {
+          const setTimeout = window.setTimeout
+          window.setTimeout = (callback, delay, ...args) => setTimeout(callback, delay === 5000 ? 120_000 : delay, ...args)
+        })
+      }
       const removed = rows.filter({ has: page.getByText('Custom playlist video 2', { exact: true }) })
       await removed.hover()
       await removed.getByTitle('Remove from Playlist').click()
