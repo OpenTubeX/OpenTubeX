@@ -78,6 +78,7 @@
         downloadedPlayer: downloaded,
         autoQualityUnavailable: !autoQualitySupported,
         classicPlayerControls: !useFrostedGlassPlayerUi,
+        withoutVideoBlur: !useFrostedGlassPlayerUi || videoBlurDisabled,
         controlsPending: !controlsBuilt,
         fullWindow: fullWindowLayout,
         tvUpNextShown: showTvUpNext && $slots['tv-up-next'] !== undefined,
@@ -440,6 +441,7 @@
 import 'shaka-player/dist/controls.css'
 import { isEnteringIosPictureInPicture } from '../../helpers/player/iosAutoPictureInPicture'
 import { isAppHidden } from '../../helpers/appVisibility.js'
+import { videoBlurDisabled } from '../../helpers/hdrDisplay'
 import { normalizeHoldPlaybackRateMultiplier } from '../../helpers/holdPlaybackRate.js'
 import { playbackScreenWake } from '../../helpers/playbackScreenWake'
 import { getChapterNavigationTarget } from '../../helpers/player/chapterNavigation'
@@ -3159,6 +3161,7 @@ function releaseVideoBindings() {
 <style scoped src="./opentubex/videoLayout.css" />
 <style scoped src="./opentubex/phonePlayerOptions.css" />
 <style scoped src="./opentubex/classicPlayerControls.css" />
+<style scoped src="./opentubex/withoutVideoBlur.css" />
 <style scoped src="./opentubex/portraitFullscreenDocks.css" />
 <style scoped src="./opentubex/touchControlsLock.css" />
 <style scoped src="./opentubex/tvUpNext.css" />

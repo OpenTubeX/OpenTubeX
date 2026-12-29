@@ -1,0 +1,43 @@
+/* Chromium can only hand the video to the GPU as an overlay, which RTX Video
+   Super Resolution and RTX HDR need, while no backdrop filter overlaps it, even a
+   faded-out one. The classic controls and HDR displays on Windows (see
+   hdrDisplay.js) drop every blur over the video and darken the surfaces that
+   relied on it for contrast. */
+.ftVideoPlayer.withoutVideoBlur,
+.ftVideoPlayer.withoutVideoBlur :deep(*),
+.ftVideoPlayer.withoutVideoBlur :deep(*::before),
+.ftVideoPlayer.withoutVideoBlur :deep(*::after),
+.ftVideoPlayer.withoutVideoBlur :deep(*::backdrop) {
+  backdrop-filter: none !important;
+}
+
+.ftVideoPlayer.withoutVideoBlur:not(.classicPlayerControls) :deep(.shaka-controls-button-panel) {
+  --ft-control-pill-color: rgb(0 0 0 / 55%);
+}
+
+.ftVideoPlayer.withoutVideoBlur:not(.classicPlayerControls) :deep(.ft-quick-playback-rate-bar) {
+  background: linear-gradient(145deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 3%)), rgb(0 0 0 / 55%);
+}
+
+.ftVideoPlayer.withoutVideoBlur:not(.classicPlayerControls) :deep(:is(.shaka-overflow-menu:not(.phonePlayerOptions > *), .phonePlayerOptions)) {
+  background: linear-gradient(145deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 3%)), rgb(12 12 12 / 88%);
+}
+
+.ftVideoPlayer.withoutVideoBlur :deep(.dockedPanelOverlay)::before {
+  background-color: rgb(0 0 0 / 55%);
+}
+
+.ftVideoPlayer.withoutVideoBlur :deep(:is(.shaka-context-menu, .panelMenu)) {
+  background-color: rgb(12 12 12 / 88%);
+}
+
+/* Fullscreen dropdowns, such as Share, move into the player and keep the theme's
+   card color, which translucent custom themes pair with a blur. */
+.ftVideoPlayer.withoutVideoBlur :deep(.fullscreenDropdownLayer .iconDropdown) {
+  /* Older WebViews lack relative colors and keep the theme colors' alpha. */
+  background-color: color-mix(in srgb, var(--card-bg-color) 96%, var(--bg-color));
+
+  @supports (color: rgb(from red r g b)) {
+    background-color: color-mix(in srgb, rgb(from var(--card-bg-color) r g b / 100%) 96%, rgb(from var(--bg-color) r g b / 100%));
+  }
+}

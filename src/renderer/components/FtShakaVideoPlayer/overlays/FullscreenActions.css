@@ -119,7 +119,7 @@
   visibility: hidden;
 }
 
-.ftVideoPlayer.classicPlayerControls .fullscreenActions {
+.ftVideoPlayer.withoutVideoBlur .fullscreenActions {
   background-color: rgb(0 0 0 / 55%);
 }
 

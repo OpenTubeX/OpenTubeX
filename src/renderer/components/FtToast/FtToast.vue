@@ -93,6 +93,7 @@ import { normalizeToastPosition } from '../../constants/toastPosition'
 import { shouldUseProgressToast } from '../../helpers/progressPresentation'
 import { getSubscriptionRefreshTitle } from '../../helpers/subscriptionFeeds'
 import { isImportantToast } from '../../helpers/toastImportance'
+import { videoBlurDisabled } from '../../helpers/hdrDisplay'
 import { getFullscreenLayer, onFullscreenLayerChange } from '../../helpers/fullscreenLayer'
 import { markToastListenerReady, resetToastListenerReady, ToastEventBus } from '../../helpers/utils'
 import store from '../../store'
@@ -196,6 +197,7 @@ const showConnectionStatus = computed(() => connectionState.value !== 'online' &
   !(fullscreenTarget.value && connectionState.value === 'offline'))
 // Pages reserve room for the status bar.
 useRootClass('appConnectionStatus', showConnectionStatus)
+useRootClass('appVideoBlurDisabled', videoBlurDisabled)
 /** @type {import('vue').Ref<HTMLElement|null>} */
 const progressToastStack = useTemplateRef('progressToastStack')
 const progressToastMinimized = ref(false)
