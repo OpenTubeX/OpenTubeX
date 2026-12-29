@@ -66,7 +66,7 @@ jobs:
         if not found:
             raise SystemExit(f'No tvOS {sdk} simulator installed')
         device = next((device for device in found if device['name'].startswith('Apple TV 4K')), found[-1])
-        subprocess.run(['xcrun', 'simctl', 'bootstatus', device['udid'], '-b'], check=True, timeout=240)
+        subprocess.run(['xcrun', 'simctl', 'bootstatus', device['udid'], '-b'], check=True, timeout=480)
         with open(os.environ['GITHUB_ENV'], 'a') as output:
             output.write('SIMULATOR_ID=' + device['udid'] + '\n')
         PY
