@@ -1954,9 +1954,11 @@ test.describe('with a long list in the feed manager', () => {
     await expect.poll(() => page.evaluate(() => window.$store.getters.getFollowedRssFeeds.at(-1).title)).toBe('Feed 00')
 
     await manager.locator('.rssFeedsScroller').evaluate(element => { element.scrollTop = 0 })
-    await expect(items.nth(58).locator('.feedRow')).toHaveCount(0)
+    // The row next to the focused one stays for Tab.
+    await expect(items.nth(58).locator('.feedRow')).toHaveCount(1)
+    await expect(items.nth(57).locator('.feedRow')).toHaveCount(0)
     await manager.locator('.rssFeedsScroller').evaluate(element => { element.scrollTop = element.scrollHeight })
-    await expect(items.nth(58)).toContainText('Feed 59')
+    await expect(items.nth(57)).toContainText('Feed 58')
   })
 })
 

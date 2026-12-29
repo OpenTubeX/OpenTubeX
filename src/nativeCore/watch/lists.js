@@ -1,7 +1,7 @@
 // @ts-check
 // The lists of videos beside the one that plays, as lists of the core, so that
 // their cards look and act like those of every other list.
-import { effectScope } from 'vue'
+import { effectScope, watch } from 'vue'
 import { formatEntry } from '../format/items.js'
 import store from '../../renderer/store/index'
 import { createList } from '../lists.js'
@@ -20,12 +20,20 @@ import { readPart } from './views/video.js'
 export function createWatchLists(session) {
   const scope = effectScope(true)
   scope.run(() => {
-    createList(upNextListId(session), {
+    const upNext = createList(upNextListId(session), {
       items: () => listedRecommendations(session),
       // The page left out what the settings hide.
       filter: false,
       context: () => ({ page: 'other', incognito: session.incognito, canHideVideo: session.vm.value?.isOffline !== true }),
+      hasMore: () => session.vm.value?.canLoadMoreRecommendations === true,
+      async more() {
+        const vm = session.vm.value
+        await vm?.loadMoreRecommendations()
+        if (vm?.recommendationsError) throw new Error(vm.recommendationsError)
+      },
     })
+    // Another video keeps the list, but not why the last page of this one failed.
+    watch(() => session.vm.value?.videoLoadGeneration, () => upNext.restart(), { flush: 'sync' })
     createList(playlistListId(session), {
       items: () => readPart(session, 'playlist')?.playlistItems ?? [],
       filter: false,

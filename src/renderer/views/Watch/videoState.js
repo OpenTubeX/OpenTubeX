@@ -6,6 +6,14 @@ export function createVideoState() {
     mobilePanel: null,
     // The video plays while its /next data is still loading
     watchNextPending: false,
+    /**
+     * Loads the next page of `recommendedVideos`, null after the last one
+     * @type {(() => Promise<import('../../helpers/api/local').LocalWatchNextPage>) | null}
+     */
+    loadNextRecommendations: null,
+    recommendationsLoading: false,
+    /** @type {string | null} why the next page failed to load */
+    recommendationsError: null,
     commentsDisabled: false,
     commentsLoaded: false,
     commentPreviews: [],

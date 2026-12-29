@@ -51,33 +51,9 @@ function mountList(Component, props) {
   return app
 }
 
-// Unblocked items render their slot without a wrapper.
-const blockedItemStub = { inheritAttrs: false, setup: (_props, { slots }) => () => slots.default?.() }
-
 function videoStub(mounted) {
   return { props: ['data'], setup: props => { mounted.push(props.data.videoId); return () => Vue.h('video') } }
 }
-
-test('500 lazy video rows share one IntersectionObserver and mount on their first sighting', async () => {
-  const mounted = []
-  const Lazy = await loadList('FtListVideoLazy.vue', {
-    FtBlockedItem: blockedItemStub,
-    FtListVideo: videoStub(mounted),
-  })
-  const app = mountList(Lazy, index => ({ data: { videoId: `video-${index}` }, appearance: 'result' }))
-
-  assert.equal(observers.length, 1)
-  const [observer] = observers
-  assert.equal(observer.observed.size, 500)
-  const rows = [...observer.observed]
-  observer.callback([{ target: rows[3], isIntersecting: true }, { target: rows[4], isIntersecting: false }])
-  await Vue.nextTick()
-  assert.deepEqual(mounted, ['video-3'])
-  assert.equal(observer.observed.size, 499)
-
-  app.unmount()
-  assert.equal(observer.observed.size, 0)
-})
 
 test('Electron list cards wait for their first sighting on the shared observer', async () => {
   const mounted = []

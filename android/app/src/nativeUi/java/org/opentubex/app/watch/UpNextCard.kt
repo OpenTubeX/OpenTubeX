@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,6 +36,7 @@ import org.opentubex.app.design.Otx
 import org.opentubex.app.design.cardBackground
 import org.opentubex.app.design.ftScrollbar
 import org.opentubex.app.items.ItemList
+import org.opentubex.app.items.LoadMore
 import org.opentubex.app.items.RecommendationSavedChoice
 import org.opentubex.app.items.cards.CompactLook
 import org.opentubex.app.items.cards.CompactRow
@@ -89,22 +91,23 @@ internal fun LazyListScope.upNext(ui: WatchUi, upNext: UpNext?, list: ItemList?,
         return
     }
     val count = list?.count ?: 0
-    if (!upNext.shown || (count == 0 && !upNext.filtersHideAll)) return
+    val hasMore = list != null && list.info.let { it.hasMore || it.loadingMore || it.error != null }
+    if (!upNext.shown || (count == 0 && !upNext.filtersHideAll && !hasMore)) return
     item("upNext:header", "upNextHeader") { UpNextPart(isFirst = true, isLast = false, inset) { UpNextHeader(upNext) } }
-    if (count == 0) {
+    if (count == 0 && upNext.filtersHideAll) {
         item("upNext:filtered") {
-            UpNextPart(isFirst = false, isLast = true, inset) { Text(t("Video.Up Next Filters Hide All"), Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp), Otx.colors.textSecondary, style = Otx.type.supporting) }
+            UpNextPart(isFirst = false, isLast = !hasMore, inset) { Text(t("Video.Up Next Filters Hide All"), Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 16.dp), Otx.colors.textSecondary, style = Otx.type.supporting) }
         }
-        return
     }
     val rows = (count + columns - 1) / columns
     items(rows, key = { upNextKey(list!!, it * columns) }, contentType = { "video" }) { row ->
-        UpNextPart(isFirst = false, isLast = row == rows - 1, inset) {
+        UpNextPart(isFirst = false, isLast = row == rows - 1 && !hasMore, inset) {
             Row(Modifier.padding(top = 8.dp)) {
                 for (index in row * columns until (row + 1) * columns) Box(Modifier.weight(1f)) { if (index < count) Recommendation(ui, list!!, index) }
             }
         }
     }
+    if (hasMore) item("upNext:more", "more") { UpNextPart(isFirst = false, isLast = true, inset) { LoadMore(list, t("Subscriptions.Load More Videos")) } }
 }
 
 @Composable
@@ -141,13 +144,20 @@ internal fun RecommendationsPanel(ui: WatchUi, place: PanelPlace, onClose: () ->
     WatchSlice<UpNext?>(ui, "watch.upNext") { ui.upNext = it }
     val upNext = ui.upNext
     val list = rememberItemList(upNext?.list)
+    DisposableEffect(ui) {
+        ui.isUpNextDocked = true
+        onDispose { ui.isUpNextDocked = false }
+    }
     Column(modifier) {
         PanelHeader(upNext?.title?.ifEmpty { null } ?: t("Up Next"), "circle-play", place, onClose)
         val scroll = rememberLazyListState()
         if (list != null) FollowRows(list, scroll)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().ftScrollbar(scroll), scroll, contentPadding = PaddingValues(16.dp, 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (list == null || upNext?.pending == true) items(SKELETONS) { VideoRowSkeleton(THUMBNAIL, Modifier.padding(6.dp)) }
-            else items(list.count, key = { list.key(it) }) { index -> Recommendation(ui, list, index) }
+            else {
+                items(list.count, key = { list.key(it) }) { index -> Recommendation(ui, list, index) }
+                if (list.info.let { it.hasMore || it.loadingMore || it.error != null }) item("more", "more") { LoadMore(list, t("Subscriptions.Load More Videos")) }
+            }
         }
     }
 }

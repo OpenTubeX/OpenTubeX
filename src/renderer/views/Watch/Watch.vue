@@ -1310,12 +1310,15 @@
         :disabled="!fullscreenDocks.recommendations.open && !pageLayout.slotOf('recommendations')"
       >
         <watch-video-recommendations
-          v-if="!isLoading && secondaryContentReady && !hideRecommendedVideos && (displayedRecommendations.length > 0 || upNextFiltersHideAll)"
+          v-if="!isLoading && secondaryContentReady && !hideRecommendedVideos && (displayedRecommendations.length > 0 || upNextFiltersHideAll || canLoadMoreRecommendations)"
           ref="watchVideoRecommendations"
           :fullscreen-overlay="fullscreenDocks.recommendations.open"
           :data="displayedRecommendations"
           :offline="isOffline"
           :filters-hide-all="upNextFiltersHideAll"
+          :next-page="canLoadMoreRecommendations ? loadNextRecommendations : null"
+          :loading-more="recommendationsLoading"
+          :auto-load="autoLoadRecommendations && recommendationsError === null"
           class="watchVideoSideBar watchVideoRecommendations"
           :class="{
             theatreRecommendations: useTheatreMode,
@@ -1323,6 +1326,7 @@
             watchVideoRecommendationsNoCard: !watchingPlaylist || !isLive
           }"
           @close="closeFullscreenRecommendations"
+          @load-more="loadMoreRecommendations"
           @pause-player="pausePlayer"
         />
       </Teleport>
