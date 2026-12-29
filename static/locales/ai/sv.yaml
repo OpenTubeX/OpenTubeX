@@ -3859,7 +3859,7 @@ Download for Arm64: 'Hämta för Arm64'
 Outdated WebView: 'Android System WebView {version} är för gammal för OpenTubeX, så delar av appen kan se trasiga ut eller sluta fungera. Uppdatera Android System WebView till version {minimum} eller senare, eller välj en nyare WebView-implementering i Utvecklaralternativ.'
 Update WebView: Uppdatera
 Donation Notice: 'Gillar du OpenTubeX? Appen är gratis och reklamfri. En donation hjälper till att finansiera utvecklingen. Det här är ett engångsmeddelande och det kommer inte tillbaka när du har stängt det.'
-Native Alpha Notice: 'Testa OpenTubeX Alpha, den nya inbyggda Android-appen. Den installeras separat, så du kan behålla den här appen. Din feedback hjälper till att göra den klar.'
+Native Alpha Notice: 'Testa OpenTubeX Alpha, den nya nativa Android-appen. Den installeras separat, så du kan behålla den här appen. Din feedback hjälper till att göra den klar.'
 Try Native Alpha: 'Testa alfan'
 Digital Wellbeing:
   Watch time limit almost reached: "{duration} kvar av din dagliga gräns för visningstid"
