@@ -122,7 +122,7 @@ fun SubscriptionsPage(page: PageState) {
                         start()
                         val hidden = header?.hidden
                         if (hidden == null) skeletons()
-                        else item("hidden") { Text(hiddenTabsText(), Modifier.padding(vertical = 16.dp), Otx.colors.textTertiary, style = Otx.type.body) }
+                        else item("hidden") { Text(hidden, Modifier.padding(vertical = 16.dp), Otx.colors.textTertiary, style = Otx.type.body) }
                     }
                 }
             }
@@ -133,13 +133,6 @@ fun SubscriptionsPage(page: PageState) {
         }
     }
 }
-
-@Composable
-private fun hiddenTabsText() = t(
-    "Subscriptions.All Subscription Tabs Hidden",
-    "subsection" to t("Settings.Distraction Free Settings.Sections.Subscriptions Page"),
-    "settingsSection" to t("Settings.Distraction Free Settings.Distraction Free Settings"),
-)
 
 private const val HEADER = "feeds.header"
 
@@ -239,7 +232,7 @@ private fun YouTubeTab(frame: Feed, feed: String) {
                 moreLabel = t(if (feed == "posts") "Subscriptions.Load More Posts" else "Subscriptions.Load More Videos"),
             ) {
                 val unavailable = state?.unavailable
-                if (unavailable != null) EmptyMessage(EmptyState("rss", unavailable)) else state?.empty?.let { FeedEmpty(it) }
+                if (unavailable != null) EmptyMessage(unavailable) else state?.empty?.let { FeedEmpty(it) }
             }
         }
     }

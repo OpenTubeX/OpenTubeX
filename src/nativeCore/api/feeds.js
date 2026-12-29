@@ -119,7 +119,12 @@ function readHeader() {
     startNewFeedTab: storedChoice(NEW_FEED_TAB_KEY, newTabs),
     startPlatformTab: storedChoice(PLATFORM_TAB_KEY, platformFeedCategories.value),
     followsAnything: followsAnything(),
-    hidden: tabs.length === 0 ? t('Subscriptions.All Subscription Tabs Hidden') : null,
+    hidden: tabs.length === 0
+      ? t('Subscriptions.All Subscription Tabs Hidden', {
+          subsection: t('Settings.Distraction Free Settings.Sections.Subscriptions Page'),
+          settingsSection: t('Settings.Distraction Free Settings.Distraction Free Settings'),
+        })
+      : null,
     refreshing: getters.getSubscriptionFeedRefreshInProgress || feedRefreshesTogether.value.size > 0,
     newFeed: {
       view: getters.getNewSubscriptionFeedView === 'combined' ? 'combined' : 'tabbed',
