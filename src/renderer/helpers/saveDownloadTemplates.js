@@ -5,6 +5,7 @@ import { withLock } from './locks'
 import { parseCustomDownloadTemplates, replaceAutomaticDownloadTemplateReferences } from './downloadTemplates'
 
 /** @typedef {{ name: string, options: object }} CustomTemplate */
+/** @typedef {'saved' | 'taken' | 'failed'} Outcome `taken` when another template has the name */
 
 /**
  * Every change saves the whole list, and a rename or deletion several settings
@@ -12,7 +13,7 @@ import { parseCustomDownloadTemplates, replaceAutomaticDownloadTemplateReference
  * @template T
  * @param {() => Promise<T>} change
  */
-const inTurn = change => withLock('opentubex-download-templates', change)
+const inTurn = change => /** @type {Promise<T>} */ (withLock('opentubex-download-templates', change))
 
 /**
  * @param {string} setting
@@ -22,12 +23,15 @@ async function save(setting, value) {
   if (await store.dispatch(defaultUpdaterId(setting), value) === false) throw new Error(`${setting} could not be saved`)
 }
 
+const savedTemplates = () => parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates)
+const isTaken = (/** @type {string} */ name) => savedTemplates().some(template => template.name === name)
+
 /**
  * @param {string} name the template to leave out
  * @param {CustomTemplate[]} added
  */
 const saveTemplates = (name, ...added) => save('ytDlpDownloadTemplates', JSON.stringify([
-  ...parseCustomDownloadTemplates(store.getters.getYtDlpDownloadTemplates).filter(template => template.name !== name),
+  ...savedTemplates().filter(template => template.name !== name),
   ...added,
 ]))
 
@@ -38,6 +42,7 @@ const saveTemplates = (name, ...added) => save('ytDlpDownloadTemplates', JSON.st
  * failure in between leaves no rule without its template.
  * @param {string} name
  * @param {CustomTemplate | null} replacement
+ * @returns {Promise<Outcome>}
  */
 async function replaceTemplate(name, replacement) {
   const from = `template:${name}`
@@ -47,7 +52,12 @@ async function replaceTemplate(name, replacement) {
   const rulesUpdate = process.env.IS_ELECTRON
     ? { value: moveRules, authorizedWrite: window.ftElectron.prepareAutomaticDownloadRulesWrite() }
     : moveRules
-  return inTurn(() => saveSettingsTogether(store, ['ytDlpDownloadTemplates', 'ytDlpSelectedTemplate', 'ytDlpAutomaticDownloadRules'], async () => {
+  return inTurn(async () => {
+    if (replacement !== null && isTaken(replacement.name)) return 'taken'
+    return await saveSettingsTogether(store, ['ytDlpDownloadTemplates', 'ytDlpSelectedTemplate', 'ytDlpAutomaticDownloadRules'], update) ? 'saved' : 'failed'
+  })
+
+  async function update() {
     if (replacement !== null) await saveTemplates(replacement.name, replacement)
     try {
       await save('ytDlpAutomaticDownloadRules', rulesUpdate)
@@ -65,32 +75,42 @@ async function replaceTemplate(name, replacement) {
       if (!process.env.IS_ELECTRON || replacement === null) throw error
       console.error(error)
     }
-  }))
-}
-
-/** @param {() => Promise<unknown>} run */
-async function succeeds(run) {
-  try {
-    return await run() !== false
-  } catch (error) {
-    console.error(error)
-    return false
   }
 }
 
 /**
- * Saves a custom template, which replaces one with the same name.
- * @param {CustomTemplate} template
- * @param {string} [previousName] the name of the saved template that it was edited from
- * @returns {Promise<boolean>} whether it was saved
+ * @param {() => Promise<Outcome>} run
+ * @returns {Promise<Outcome>}
  */
-export const saveDownloadTemplate = (template, previousName = template.name) => succeeds(() => (
-  previousName === '' || previousName === template.name ? inTurn(() => saveTemplates(template.name, template)) : replaceTemplate(previousName, template)
-))
+async function outcomeOf(run) {
+  try {
+    return await run()
+  } catch (error) {
+    console.error(error)
+    return 'failed'
+  }
+}
+
+/**
+ * Saves a custom template.
+ * @param {CustomTemplate} template
+ * @param {string} previousName the name of the saved template that it replaces, or nothing for a new one
+ * @returns {Promise<Outcome>}
+ */
+export const saveDownloadTemplate = (template, previousName) => outcomeOf(async () => {
+  const { name } = template
+  if (previousName !== '' && previousName !== name) return isTaken(name) ? 'taken' : replaceTemplate(previousName, template)
+  return inTurn(async () => {
+    // Another save can have taken the name while this one waited.
+    if (previousName === '' && isTaken(name)) return 'taken'
+    await saveTemplates(name, template)
+    return 'saved'
+  })
+})
 
 /**
  * Deletes a custom template. What used it goes back to the default one.
  * @param {string} name
  * @returns {Promise<boolean>} whether it was deleted
  */
-export const deleteDownloadTemplate = name => succeeds(() => replaceTemplate(name, null))
+export const deleteDownloadTemplate = async name => await outcomeOf(() => replaceTemplate(name, null)) === 'saved'

@@ -88,12 +88,12 @@ test('a rule keeps a template that exists when desktop windows cannot save a ren
   }
   const rename = () => saveDownloadTemplate({ name: 'New', options: {} }, 'Old')
   const remove = () => deleteDownloadTemplate('Old')
-  for (let count = 0; count < 2; count++) assert.equal((await run(rename, count))[0], false)
+  for (let count = 0; count < 2; count++) assert.equal((await run(rename, count))[0], 'failed')
   // The rules use the new name by now, so trying again would only find it taken.
-  assert.deepEqual(await run(rename, 2), [true, ['Old', 'New'], 'template:Old', 'template:New'])
-  assert.deepEqual(await run(rename, 3), [true, ['Old', 'New'], 'template:New', 'template:New'])
+  assert.deepEqual(await run(rename, 2), ['saved', ['Old', 'New'], 'template:Old', 'template:New'])
+  assert.deepEqual(await run(rename, 3), ['saved', ['Old', 'New'], 'template:New', 'template:New'])
   for (let count = 0; count < 3; count++) assert.equal((await run(remove, count))[0], false)
-  assert.deepEqual(await run(rename, 4), [true, ['New'], 'template:New', 'template:New'])
+  assert.deepEqual(await run(rename, 4), ['saved', ['New'], 'template:New', 'template:New'])
   assert.deepEqual(await run(remove, 3), [true, [], 'video:best', 'video:best'])
 
   // Another window deletes the new template before the rules use it.
@@ -105,9 +105,15 @@ test('a rule keeps a template that exists when desktop windows cannot save a ren
   }
   const renameAndRemove = async () => {
     const renamed = await rename()
-    return await removal && renamed
+    return await removal && renamed === 'saved'
   }
   assert.deepEqual(await run(renameAndRemove, 9), [true, [], 'video:best', 'video:best'])
+
+  // Two saves under the same new name, so that the second one would replace the first.
+  const renameAndSave = () => Promise.all([rename(), saveDownloadTemplate({ name: 'New', options: { mode: 'audio' } }, '')])
+  assert.deepEqual((await run(renameAndSave, 9)).slice(0, 2), [['saved', 'taken'], ['New']])
+  const saveAndRename = () => Promise.all([saveDownloadTemplate({ name: 'New', options: { mode: 'audio' } }, ''), rename()])
+  assert.deepEqual((await run(saveAndRename, 9)).slice(0, 2), [['saved', 'taken'], ['Old', 'New']])
 })
 
 test('downloads the typed time range, or names the times it cannot use', () => {

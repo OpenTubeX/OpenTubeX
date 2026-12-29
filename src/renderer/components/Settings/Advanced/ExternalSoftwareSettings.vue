@@ -369,6 +369,7 @@ import FtSelect from '../../FtSelect/FtSelect.vue'
 import FtFlexBox from '../../ft-flex-box/ft-flex-box.vue'
 
 import store from '../../../store/index'
+import { saveSettingsTogether } from '../../../store/modules/settings'
 import { useSetting } from '../../../composables/useSetting'
 
 import { showToast } from '../../../helpers/utils'
@@ -735,10 +736,13 @@ async function createYouTubeSession() {
       errorLabel: t('Settings.External Software Settings.YouTube session failed')
     })
     if (path) {
-      const saved = await store.dispatch('updateYtDlpPlaybackCookiesPath', path) &&
-        await store.dispatch('updateYtDlpPlaybackAuthMode', 'file') &&
-        (ytDlpCookieUses.value.includes('downloads') ||
-          await store.dispatch('updateYtDlpCookieUses', YT_DLP_COOKIE_USES.filter(use => use === 'downloads' || ytDlpCookieUses.value.includes(use))))
+      const saved = await saveSettingsTogether(store, ['ytDlpPlaybackCookiesPath', 'ytDlpPlaybackAuthMode', 'ytDlpCookieUses'], async () => {
+        const savedEach = await store.dispatch('updateYtDlpPlaybackCookiesPath', path) &&
+          await store.dispatch('updateYtDlpPlaybackAuthMode', 'file') &&
+          (ytDlpCookieUses.value.includes('downloads') ||
+            await store.dispatch('updateYtDlpCookieUses', YT_DLP_COOKIE_USES.filter(use => use === 'downloads' || ytDlpCookieUses.value.includes(use))))
+        if (!savedEach) throw new Error('A setting was not saved')
+      })
       if (!saved) throw new Error('The YouTube session was not saved')
     }
   } catch (error) {

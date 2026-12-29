@@ -2,7 +2,7 @@
 // Lists that belong to settings: what is hidden from lists, the channels that
 // SponsorBlock skips, and the settings that single channels have. Like
 // DistractionSettings.vue, ChannelSettings.vue and SubscriptionChannelSettings.vue.
-import { ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { getWatchedCommentTarget, isOwnWatchedComment, isPostWatchedComment } from '../../commentReplyTracking.js'
 import { getPlatform } from '../../platforms/index.js'
 import { getPlatformChannelRoute, getPlatformName, parsePlatformChannelKey, PLATFORM_ICONS } from '../../platforms/routes.js'
@@ -344,12 +344,16 @@ function saveSubscriptionSettings(updates) {
   })
 }
 
+/** Sorted once for all lists of settings by channel, as each change of a setting reads them again. */
+export const subscriptionsByName = computed(() => {
+  const collator = nameCollator()
+  return /** @type {any[]} */ ([...rootProfile()?.subscriptions ?? []]).sort((a, b) => collator.compare(a.name || a.id, b.name || b.id))
+})
+
 /** @param {{ query?: string, limit?: number }} input */
 function subscriptionChannels({ query = '', limit = 24 }) {
-  const subscriptions = rootProfile()?.subscriptions ?? []
-  const collator = nameCollator()
-  const sorted = [...subscriptions].sort((a, b) => collator.compare(a.name || a.id, b.name || b.id))
-  const shown = filterBySearch(sorted, query, CHANNEL_SEARCH_FIELDS, { locale: locale() })
+  const subscriptions = subscriptionsByName.value
+  const shown = filterBySearch(subscriptions, query, CHANNEL_SEARCH_FIELDS, { locale: locale() })
   return {
     count: subscriptions.length,
     shownIds: shown.map((/** @type {any} */ { id }) => id),

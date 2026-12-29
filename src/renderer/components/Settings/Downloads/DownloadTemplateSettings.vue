@@ -212,17 +212,16 @@ async function saveTemplate() {
   if (name === '' || optionsInvalid.value || saving) return
 
   const previousName = selectedTemplateName.value
-  if (customTemplates.value.some(template => template.name === name && template.name !== previousName)) {
-    showToast({ message: t('Downloads.Template Name Exists', { name }), icon: ['fas', 'circle-exclamation'] })
-    return
-  }
   draftName.value = name
   const savedDraft = draft
   saving = true
-  const saved = await saveDownloadTemplate({ name, options: normalizedOptions(options) }, previousName)
+  const outcome = await saveDownloadTemplate({ name, options: normalizedOptions(options) }, previousName)
   saving = false
-  if (!saved) {
-    showToast({ message: t('Settings.Data Settings.Unable to write file'), icon: ['fas', 'circle-exclamation'] })
+  if (outcome !== 'saved') {
+    showToast({
+      message: outcome === 'taken' ? t('Downloads.Template Name Exists', { name }) : t('Settings.Data Settings.Unable to write file'),
+      icon: ['fas', 'circle-exclamation']
+    })
     return
   }
 

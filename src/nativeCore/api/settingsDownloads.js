@@ -2,7 +2,7 @@
 // Download templates, the rules of automatic downloads and yt-dlp itself, like
 // DownloadTemplateSettings.vue, AutomaticDownloadSettings.vue and
 // ExternalSoftwareSettings.vue.
-import { ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { YT_DLP_COOKIE_USES } from '../../ytDlpCookieUses.js'
 import { isSafeDownloadFilenameTemplate } from '../../ytDlpArguments.js'
 import { isOutdatedYtDlpVersion, minimumRecommendedYtDlpVersion } from '../../ytDlpVersion.js'
@@ -21,6 +21,8 @@ import { DEFAULT_THUMBNAIL_FILENAME_PATTERN, parseThumbnailFileName } from '../.
 import { ytDlp } from '../../renderer/helpers/ytDlp.js'
 import { supportsYtDlp } from '../../renderer/helpers/ytDlpCapabilities'
 import store from '../../renderer/store/index'
+import { saveSettingsTogether } from '../../renderer/store/modules/settings'
+import { subscriptionsByName } from './settingsLists.js'
 import { saveSetting } from './settingsSave.js'
 import { errorText, locale, t, toastDone, toastError } from './settingsText.js'
 
@@ -30,20 +32,22 @@ const customTemplates = () => parseCustomDownloadTemplates(store.getters.getYtDl
 
 // --- Rules
 
-/** Unsaved edits, so that background downloads use saved rules only. */
-const editedRules = shallowRef(/** @type {Record<string, any> | null} */ (null))
-let ruleEdits = 0
+/** @typedef {(rules: Record<string, any>) => Record<string, any>} RuleChange */
 
-const rules = () => editedRules.value ?? parseAutomaticDownloadRules(store.getters.getYtDlpAutomaticDownloadRules)
+/** Changes that are not saved yet, so that background downloads use saved rules only. */
+const pendingRuleChanges = shallowRef(/** @type {RuleChange[]} */ ([]))
+const rules = computed(() => pendingRuleChanges.value.reduce(
+  (current, change) => change(current),
+  /** @type {Record<string, any>} */ (parseAutomaticDownloadRules(store.getters.getYtDlpAutomaticDownloadRules))
+))
 
-/** @param {(rules: Record<string, any>) => Record<string, any>} change */
+/** @param {RuleChange} change */
 async function saveRules(change) {
-  const edit = ++ruleEdits
-  editedRules.value = change(rules())
+  pendingRuleChanges.value = [...pendingRuleChanges.value, change]
   try {
     await saveSetting('ytDlpAutomaticDownloadRules', (/** @type {string} */ saved) => JSON.stringify(change(parseAutomaticDownloadRules(saved))))
   } finally {
-    if (edit === ruleEdits) editedRules.value = null
+    pendingRuleChanges.value = pendingRuleChanges.value.filter(pending => pending !== change)
   }
 }
 
@@ -116,11 +120,9 @@ export const settingDownloadSlices = {
   }),
   /** Channels with their rules for automatic downloads. @param {{ query?: string, limit?: number }} input */
   'settings.automaticDownloads': ({ query = '', limit = 24 }) => {
-    const channelRules = rules()
-    const subscriptions = store.getters.getSubscriptionRootProfile?.subscriptions ?? []
-    const collator = new Intl.Collator([locale(), 'en'], { sensitivity: 'base' })
-    const sorted = [...subscriptions].sort((a, b) => collator.compare(a.name || a.id, b.name || b.id))
-    const shown = filterBySearch(sorted, query, CHANNEL_SEARCH_FIELDS, { locale: locale() })
+    const channelRules = rules.value
+    const subscriptions = subscriptionsByName.value
+    const shown = filterBySearch(subscriptions, query, CHANNEL_SEARCH_FIELDS, { locale: locale() })
     return {
       count: subscriptions.length,
       shownCount: shown.length,
@@ -179,12 +181,12 @@ export const settingDownloadsApi = {
       toastError(t('Downloads.Time Range Invalid'))
       return false
     }
-    if (customTemplates().some(template => template.name === name && name !== previousName)) {
+    const outcome = await saveDownloadTemplate({ name, options: normalizeDownloadOptions(options, baseDownloadOptions(locale())) }, previousName)
+    if (outcome === 'taken') {
       toastError(t('Downloads.Template Name Exists', { name }))
       return false
     }
-    const saved = { name, options: normalizeDownloadOptions(options, baseDownloadOptions(locale())) }
-    if (!await saveDownloadTemplate(saved, previousName)) throw new Error('The download template could not be saved')
+    if (outcome === 'failed') throw new Error('The download template could not be saved')
     toastDone(t('Downloads.Template Saved', { name }), 'floppy-disk')
     return true
   },
@@ -233,12 +235,15 @@ export const settingDownloadsApi = {
   },
   /** Uses the cookies of a YouTube session that the user signed in to. @param {{ path: string }} input */
   'settings.useYouTubeSession': async ({ path }) => {
-    await saveSetting('ytDlpPlaybackCookiesPath', path)
-    await saveSetting('ytDlpPlaybackAuthMode', 'file')
-    const uses = store.getters.getYtDlpCookieUses
-    if (!uses.includes('downloads')) {
-      await saveSetting('ytDlpCookieUses', YT_DLP_COOKIE_USES.filter(use => use === 'downloads' || uses.includes(use)))
-    }
+    const saved = await saveSettingsTogether(store, ['ytDlpPlaybackCookiesPath', 'ytDlpPlaybackAuthMode', 'ytDlpCookieUses'], async () => {
+      await saveSetting('ytDlpPlaybackCookiesPath', path)
+      await saveSetting('ytDlpPlaybackAuthMode', 'file')
+      const uses = store.getters.getYtDlpCookieUses
+      if (!uses.includes('downloads')) {
+        await saveSetting('ytDlpCookieUses', YT_DLP_COOKIE_USES.filter(use => use === 'downloads' || uses.includes(use)))
+      }
+    })
+    if (!saved) throw new Error('The YouTube session could not be saved')
   },
   /**
    * What a pattern for screenshot names gives, or why it can't be used.
