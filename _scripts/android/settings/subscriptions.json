@@ -1,0 +1,681 @@
+{
+  "id": "subscriptions",
+  "titleKey": "Subscriptions.Subscriptions",
+  "descriptionKey": "Settings.Categories.Subscriptions Description",
+  "icon": [
+    "fas",
+    "users"
+  ],
+  "hue": 60,
+  "group": 2,
+  "tabs": [
+    {
+      "id": "feeds",
+      "labelKey": "Settings.Categories.Feeds",
+      "icon": ["fas", "rss"],
+      "sections": [
+        {
+          "id": "subscription",
+          "titleKey": "Settings.Subscription Settings.Subscription Settings",
+          "icon": ["fas", "subscriptions"],
+          "relatedSettingsTopic": "subscriptionFeed",
+          "rows": [
+            {
+              "id": "fetchSubscriptionsAutomatically",
+              "control": "switch",
+              "settingId": "fetchSubscriptionsAutomatically",
+              "labelKey": "Settings.Subscription Settings.Fetch Feed on Startup",
+              "descriptionKey": "Tooltips.Subscription Settings.Fetch Feed on Startup",
+              "icon": ["fas", "power-off"]
+            },
+            {
+              "id": "enableClosedAppSubscriptionRefresh",
+              "control": "switch",
+              "settingId": "enableClosedAppSubscriptionRefresh",
+              "labelKey": "Settings.Subscription Settings.Refresh Subscriptions While App Is Closed",
+              "descriptionKey": "Tooltips.Subscription Settings.Refresh Subscriptions While App Is Closed",
+              "icon": ["fas", "clock-rotate-left"]
+            },
+            {
+              "id": "showNewSubscriptionFeed",
+              "control": "switch",
+              "settingId": "showNewSubscriptionFeed",
+              "labelKey": "Settings.Subscription Settings.Show New Content Feed",
+              "descriptionKey": "Tooltips.Subscription Settings.Show New Content Feed",
+              "icon": ["fas", "list"]
+            },
+            {
+              "id": "showNewSubscriptionFeedIndicators",
+              "control": "switch",
+              "settingId": "showNewSubscriptionFeedIndicators",
+              "labelKey": "Settings.Subscription Settings.Show New Content Indicators",
+              "descriptionKey": "Tooltips.Subscription Settings.Show New Content Indicators",
+              "icon": ["fas", "circle"]
+            },
+            {
+              "id": "pinSubscriptionsHeader",
+              "control": "switch",
+              "settingId": "pinSubscriptionsHeader",
+              "labelKey": "Settings.Subscription Settings.Pin Header While Scrolling",
+              "descriptionKey": "Tooltips.Subscription Settings.Pin Header While Scrolling",
+              "icon": ["fas", "thumbtack"],
+              "visibleWhen": "!getters.getTvLayout"
+            },
+            {
+              "id": "customizeSubscriptionTabs",
+              "control": "subpage",
+              "labelKey": "Settings.Subscription Tabs.Customize",
+              "icon": ["fas", "subscriptions"],
+              "subpages": [
+                {
+                  "id": "customize-subscription-tabs",
+                  "titleKey": "Settings.Subscription Tabs.Customize",
+                  "icon": ["fas", "subscriptions"],
+                  "flush": true,
+                  "syncIndicatorFor": "subscriptionTabs",
+                  "sections": [
+                    {
+                      "id": "subscription-tabs",
+                      "titleKey": "Settings.Subscription Tabs.Customize",
+                      "hideTitle": true,
+                      "hintKeys": ["Settings.Subscription Tabs.Hint"],
+                      "rows": [
+                        {
+                          "id": "subscriptionTabs",
+                          "control": "ordered-list",
+                          "settingId": "subscriptionTabs",
+                          "labelKey": "Settings.Subscription Tabs.Title",
+                          "options": [
+                            {
+                              "value": "videos",
+                              "labelKey": "Global.Videos",
+                              "icon": ["fa", "video"]
+                            },
+                            {
+                              "value": "shorts",
+                              "labelKey": "Global.Shorts",
+                              "icon": ["fa", "clapperboard"]
+                            },
+                            {
+                              "value": "live",
+                              "labelKey": "Global.Live",
+                              "icon": ["fa", "tower-broadcast"]
+                            },
+                            {
+                              "value": "community",
+                              "labelKey": "Global.Posts",
+                              "icon": ["fa", "message"]
+                            },
+                            {
+                              "value": "new",
+                              "labelKey": "Global.New",
+                              "icon": ["fa", "fire"]
+                            },
+                            {
+                              "value": "platforms",
+                              "labelKey": "Subscriptions.Platforms.Tab",
+                              "icon": ["fas", "globe"]
+                            },
+                            {
+                              "value": "feeds",
+                              "labelKey": "Subscriptions.RSS Feeds.Tab",
+                              "icon": ["fas", "rss"]
+                            }
+                          ],
+                          "reorderOnly": true,
+                          "searchKeys": ["Settings.Subscription Tabs.Hidden"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "showScheduledLiveStreamsFirst",
+              "control": "switch",
+              "settingId": "showScheduledLiveStreamsFirst",
+              "labelKey": "Settings.Subscription Settings.Show Scheduled Live Streams / Premieres First",
+              "tooltipKey": "Tooltips.Subscription Settings.Show Scheduled Live Streams / Premieres First",
+              "icon": ["fas", "calendar-day"]
+            },
+            {
+              "id": "includeSubscriptionCollaborations",
+              "control": "switch",
+              "settingId": "includeSubscriptionCollaborations",
+              "labelKey": "Settings.Subscription Settings.Show Collaborations From Other Channels",
+              "tooltipKey": "Tooltips.Subscription Settings.Show Collaborations From Other Channels",
+              "icon": ["fas", "users"]
+            },
+            {
+              "id": "unsubscriptionPopupStatus",
+              "control": "switch",
+              "settingId": "unsubscriptionPopupStatus",
+              "labelKey": "Settings.Subscription Settings.Confirm Before Unsubscribing",
+              "icon": ["fas", "user-minus"]
+            },
+            {
+              "id": "onlyShowLatestFromChannel",
+              "control": "switch",
+              "settingId": "onlyShowLatestFromChannel",
+              "labelKey": "Settings.Subscription Settings.Limit the number of videos displayed for each channel",
+              "icon": ["fas", "list-ol"],
+              "details": [
+                {
+                  "id": "onlyShowLatestFromChannel:onlyShowLatestFromChannelNumber",
+                  "control": "slider",
+                  "settingId": "onlyShowLatestFromChannelNumber",
+                  "labelKey": "Settings.Subscription Settings.To",
+                  "visibleWhen": "getters.getOnlyShowLatestFromChannel",
+                  "min": 1,
+                  "max": 30,
+                  "step": 1
+                }
+              ]
+            },
+            {
+              "id": "openProfileManager",
+              "control": "button",
+              "labelKey": "Settings.Subscription Settings.Open Profile Manager",
+              "icon": ["fas", "users"],
+              "placement": "centered"
+            },
+            {
+              "id": "subscriptionFeedAutoRefreshInterval",
+              "control": "select",
+              "settingId": "subscriptionFeedAutoRefreshInterval",
+              "labelKey": "Global.Videos",
+              "icon": ["fas", "video"],
+              "groupTitleKey": "Settings.Subscription Settings.Auto Refresh Interval",
+              "groupTooltipKey": "Tooltips.Subscription Settings.Auto Refresh Interval",
+              "options": [
+                { "value": "0", "labelKey": "Settings.General Settings.Avoid translation.Disabled" },
+                { "value": "1800000", "label": "30 min" },
+                { "value": "3600000", "label": "1 h" },
+                { "value": "7200000", "label": "2 h" },
+                { "value": "14400000", "label": "4 h" },
+                { "value": "21600000", "label": "6 h" },
+                { "value": "28800000", "label": "8 h" }
+              ],
+              "placement": "field"
+            },
+            {
+              "id": "subscriptionShortsAutoRefreshInterval",
+              "control": "select",
+              "settingId": "subscriptionShortsAutoRefreshInterval",
+              "labelKey": "Global.Shorts",
+              "icon": ["fas", "clapperboard"],
+              "groupTitleKey": "Settings.Subscription Settings.Auto Refresh Interval",
+              "groupTooltipKey": "Tooltips.Subscription Settings.Auto Refresh Interval",
+              "options": [
+                { "value": "0", "labelKey": "Settings.General Settings.Avoid translation.Disabled" },
+                { "value": "1800000", "label": "30 min" },
+                { "value": "3600000", "label": "1 h" },
+                { "value": "7200000", "label": "2 h" },
+                { "value": "14400000", "label": "4 h" },
+                { "value": "21600000", "label": "6 h" },
+                { "value": "28800000", "label": "8 h" }
+              ],
+              "placement": "field"
+            },
+            {
+              "id": "subscriptionLiveAutoRefreshInterval",
+              "control": "select",
+              "settingId": "subscriptionLiveAutoRefreshInterval",
+              "labelKey": "Global.Live",
+              "icon": ["fas", "tower-broadcast"],
+              "groupTitleKey": "Settings.Subscription Settings.Auto Refresh Interval",
+              "groupTooltipKey": "Tooltips.Subscription Settings.Auto Refresh Interval",
+              "options": [
+                { "value": "0", "labelKey": "Settings.General Settings.Avoid translation.Disabled" },
+                { "value": "1800000", "label": "30 min" },
+                { "value": "3600000", "label": "1 h" },
+                { "value": "7200000", "label": "2 h" },
+                { "value": "14400000", "label": "4 h" },
+                { "value": "21600000", "label": "6 h" },
+                { "value": "28800000", "label": "8 h" }
+              ],
+              "placement": "field"
+            },
+            {
+              "id": "subscriptionPostsAutoRefreshInterval",
+              "control": "select",
+              "settingId": "subscriptionPostsAutoRefreshInterval",
+              "labelKey": "Global.Posts",
+              "icon": ["fas", "message"],
+              "groupTitleKey": "Settings.Subscription Settings.Auto Refresh Interval",
+              "groupTooltipKey": "Tooltips.Subscription Settings.Auto Refresh Interval",
+              "options": [
+                { "value": "0", "labelKey": "Settings.General Settings.Avoid translation.Disabled" },
+                { "value": "1800000", "label": "30 min" },
+                { "value": "3600000", "label": "1 h" },
+                { "value": "7200000", "label": "2 h" },
+                { "value": "14400000", "label": "4 h" },
+                { "value": "21600000", "label": "6 h" },
+                { "value": "28800000", "label": "8 h" }
+              ],
+              "placement": "field"
+            },
+            {
+              "id": "newSubscriptionFeedExcludedTypes",
+              "control": "checkboxlist",
+              "settingId": "newSubscriptionFeedExcludedTypes",
+              "labelKey": "Settings.Subscription Settings.Show in New Content Feed",
+              "tooltipKey": "Tooltips.Subscription Settings.Show in New Content Feed",
+              "visibleWhen": "getters.getShowNewSubscriptionFeed",
+              "coreOptions": true,
+              "inverted": true
+            }
+          ]
+        },
+        {
+          "id": "platforms",
+          "titleKey": "Settings.Subscription Settings.Platforms.Other Platforms",
+          "icon": ["fas", "globe"],
+          "visibleWhen": "flags.supportsYtDlp && flags.platforms.length > 0",
+          "rows": [
+            {
+              "id": "enableTwitchPage",
+              "control": "switch",
+              "settingId": "enableTwitchPage",
+              "labelKey": "Settings.Subscription Settings.Platforms.Enable Twitch Page",
+              "descriptionKey": "Tooltips.Subscription Settings.Enable Twitch Page",
+              "icon": ["fab", "twitch"],
+              "visibleWhen": "flags.platforms.includes('twitch')"
+            },
+            {
+              "id": "platformFeedAutoRefreshInterval",
+              "control": "select",
+              "settingId": "platformFeedAutoRefreshInterval",
+              "labelKey": "Settings.Subscription Settings.Auto Refresh Interval",
+              "descriptionKey": "Tooltips.Subscription Settings.Platforms Auto Refresh Interval",
+              "icon": ["fas", "clock"],
+              "options": [
+                { "value": "0", "labelKey": "Settings.General Settings.Avoid translation.Disabled" },
+                { "value": "1800000", "label": "30 min" },
+                { "value": "3600000", "label": "1 h" },
+                { "value": "7200000", "label": "2 h" },
+                { "value": "14400000", "label": "4 h" },
+                { "value": "21600000", "label": "6 h" },
+                { "value": "28800000", "label": "8 h" }
+              ]
+            },
+            {
+              "id": "peerTubeSearchServer",
+              "control": "text",
+              "settingId": "peerTubeSearchServer",
+              "labelKey": "Settings.Subscription Settings.Platforms.PeerTube Search Server",
+              "tooltipKey": "Tooltips.Subscription Settings.PeerTube Search Server",
+              "icon": ["fas", "magnifying-glass"],
+              "visibleWhen": "flags.platforms.includes('peertube')",
+              "advanced": true,
+              "placeholder": "sepiasearch.org",
+              "supportingTextKey": "Form Inputs.Default Value",
+              "errorKey": "Settings.Subscription Settings.Platforms.Invalid PeerTube Search Server",
+              "commitOn": "change or leaving the page"
+            }
+          ]
+        },
+        {
+          "id": "rss-feeds",
+          "titleKey": "Settings.Subscription Settings.RSS Feeds",
+          "icon": ["fas", "rss"],
+          "visibleWhen": "flags.supportsYtDlp",
+          "rows": [
+            {
+              "id": "enableRssFeeds",
+              "control": "switch",
+              "settingId": "enableRssFeeds",
+              "labelKey": "Settings.Subscription Settings.Enable RSS Feeds",
+              "tooltipKey": "Tooltips.Subscription Settings.Enable RSS Feeds",
+              "placement": "compact"
+            },
+            {
+              "id": "manageRssFeeds",
+              "control": "button",
+              "labelKey": "Settings.Subscription Settings.Manage RSS Feeds",
+              "icon": ["fas", "rss"],
+              "visibleWhen": "getters.getEnableRssFeeds",
+              "subpages": [
+                {
+                  "id": "rss-feeds",
+                  "titleKey": "Settings.Subscription Settings.RSS Feeds",
+                  "icon": ["fas", "rss"],
+                  "sections": [
+                    {
+                      "id": "rss-feed-manager",
+                      "titleKey": "Settings.Subscription Settings.RSS Feeds",
+                      "hideTitle": true,
+                      "introKeys": ["Subscriptions.RSS Feeds.Description"],
+                      "rows": [
+                        {
+                          "id": "findPodcasts",
+                          "control": "button",
+                          "labelKey": "Subscriptions.RSS Feeds.Podcasts.Open",
+                          "icon": ["fas", "podcast"]
+                        },
+                        {
+                          "id": "browseRssHub",
+                          "control": "button",
+                          "labelKey": "Subscriptions.RSS Feeds.RSSHub.Browse",
+                          "icon": ["fas", "magnifying-glass"]
+                        },
+                        {
+                          "id": "addFeed",
+                          "control": "text",
+                          "labelKey": "Subscriptions.RSS Feeds.Add Feed",
+                          "icon": ["fas", "rss"],
+                          "placeholderKey": "Subscriptions.RSS Feeds.Feed URL"
+                        },
+                        {
+                          "id": "searchFeeds",
+                          "control": "text",
+                          "labelKey": "Subscriptions.RSS Feeds.Search Feeds",
+                          "icon": ["fas", "magnifying-glass"]
+                        },
+                        {
+                          "id": "rssFeedsSortBy",
+                          "control": "select",
+                          "settingId": "rssFeedsSortBy",
+                          "labelKey": "Global.Sort By",
+                          "iconFromOption": true,
+                          "options": [
+                            { "value": "custom", "labelKey": "Playlist.Sort By.Custom" },
+                            { "value": "name_ascending", "labelKey": "User Playlists.Sort By.NameAscending" },
+                            { "value": "name_descending", "labelKey": "User Playlists.Sort By.NameDescending" },
+                            { "value": "last_upload_descending", "labelKey": "Subscriptions.RSS Feeds.Sort By.Latest Item Newest" },
+                            { "value": "last_upload_ascending", "labelKey": "Subscriptions.RSS Feeds.Sort By.Latest Item Oldest" }
+                          ]
+                        },
+                        {
+                          "id": "followedRssFeeds",
+                          "control": "rss-feed-list",
+                          "settingId": "followedRssFeeds",
+                          "labelKey": "Subscriptions.RSS Feeds.Followed Feeds",
+                          "searchKeys": [
+                            "Subscriptions.RSS Feeds.No Feeds",
+                            "Subscriptions.RSS Feeds.No Matching Feeds",
+                            "Subscriptions.RSS Feeds.Selected Count",
+                            "Subscriptions.RSS Feeds.Feed Count",
+                            "Subscriptions.RSS Feeds.Select Feed",
+                            "Subscriptions.RSS Feeds.Rename Feed",
+                            "Subscriptions.RSS Feeds.Feed Name",
+                            "Subscriptions.RSS Feeds.Latest Item",
+                            "Subscriptions.RSS Feeds.Retry Feed",
+                            "Subscriptions.RSS Feeds.Reloading Feed",
+                            "Subscriptions.RSS Feeds.Notify About New Items",
+                            "Subscriptions.RSS Feeds.Remove Feed",
+                            "Subscriptions.RSS Feeds.Item Notifications On",
+                            "Subscriptions.RSS Feeds.Item Notifications Off",
+                            "Subscriptions.RSS Feeds.Feeds Could Not Be Saved"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "placement": "centered"
+            },
+            {
+              "id": "importOpml",
+              "control": "button",
+              "labelKey": "Subscriptions.RSS Feeds.Import OPML",
+              "icon": ["fas", "import"],
+              "visibleWhen": "getters.getEnableRssFeeds",
+              "searchKeys": [
+                "Subscriptions.RSS Feeds.OPML File",
+                "Subscriptions.RSS Feeds.Invalid OPML File",
+                "Subscriptions.RSS Feeds.Feeds Imported",
+                "Subscriptions.RSS Feeds.All Feeds Already Followed",
+                "Subscriptions.RSS Feeds.YouTube Channels Skipped"
+              ],
+              "placement": "centered"
+            },
+            {
+              "id": "exportOpml",
+              "control": "button",
+              "labelKey": "Subscriptions.RSS Feeds.Export OPML",
+              "icon": ["fas", "export"],
+              "visibleWhen": "getters.getEnableRssFeeds",
+              "enabledWhen": "getters.getFollowedRssFeeds.length > 0",
+              "searchKeys": ["Subscriptions.RSS Feeds.Feeds Exported"],
+              "placement": "centered"
+            },
+            {
+              "id": "rssFeedsAutoRefreshInterval",
+              "control": "select",
+              "settingId": "rssFeedsAutoRefreshInterval",
+              "labelKey": "Settings.Subscription Settings.Auto Refresh Interval",
+              "tooltipKey": "Tooltips.Subscription Settings.RSS Feeds Auto Refresh Interval",
+              "icon": ["fas", "clock"],
+              "visibleWhen": "getters.getEnableRssFeeds",
+              "options": [
+                { "value": "0", "labelKey": "Settings.General Settings.Avoid translation.Disabled" },
+                { "value": "1800000", "label": "30 min" },
+                { "value": "3600000", "label": "1 h" },
+                { "value": "7200000", "label": "2 h" },
+                { "value": "14400000", "label": "4 h" },
+                { "value": "21600000", "label": "6 h" },
+                { "value": "28800000", "label": "8 h" }
+              ],
+              "placement": "field"
+            }
+          ]
+        },
+        {
+          "id": "subscription-advanced",
+          "titleKey": "Settings.Subscription Settings.Advanced",
+          "icon": ["fas", "sliders"],
+          "rows": [
+            {
+              "id": "useRssFeeds",
+              "control": "switch",
+              "settingId": "useRssFeeds",
+              "labelKey": "Settings.Subscription Settings.Fetch Feeds from RSS",
+              "tooltipKey": "Tooltips.Subscription Settings.Fetch Feeds from RSS",
+              "icon": ["fas", "rss"]
+            },
+            {
+              "id": "fastSubscriptionRefresh",
+              "control": "switch",
+              "settingId": "fastSubscriptionRefresh",
+              "labelKey": "Settings.Subscription Settings.Faster Subscription Refresh",
+              "tooltipKey": "Tooltips.Subscription Settings.Faster Subscription Refresh",
+              "icon": ["fas", "gauge-high"]
+            },
+            {
+              "id": "saveChannelData",
+              "control": "switch",
+              "settingId": "saveChannelData",
+              "labelKey": "Settings.Subscription Settings.Save Channel Data",
+              "descriptionKey": "Tooltips.Subscription Settings.Save Channel Data",
+              "icon": ["fas", "floppy-disk"]
+            },
+            {
+              "id": "indexSubscribedChannels",
+              "control": "switch",
+              "settingId": "indexSubscribedChannels",
+              "labelKey": "Settings.Subscription Settings.Index Subscribed Channels",
+              "descriptionKey": "Tooltips.Subscription Settings.Index Subscribed Channels",
+              "icon": ["fas", "database"],
+              "visibleWhen": "getters.getSaveChannelData",
+              "details": [
+                {
+                  "id": "indexSubscribedChannels:info",
+                  "control": "info",
+                  "labelKey": "Settings.Subscription Settings.Index Subscribed Channels Progress",
+                  "visibleWhen": "getters.getIndexSubscribedChannels"
+                }
+              ]
+            },
+            {
+              "id": "subscriptionFeedsRefreshedTogether",
+              "control": "checkboxlist",
+              "settingId": "subscriptionFeedsRefreshedTogether",
+              "labelKey": "Settings.Subscription Settings.Refresh These Feeds Together",
+              "tooltipKey": "Tooltips.Subscription Settings.Refresh These Feeds Together",
+              "coreOptions": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "channels",
+      "labelKey": "Settings.Channel Settings.Channel Settings",
+      "icon": ["fas", "users"],
+      "sections": [
+        {
+          "id": "feeds-per-channel",
+          "titleKey": "Settings.Channel Settings.Sections.Feeds Per Channel",
+          "icon": ["fas", "subscriptions"],
+          "introKeys": ["Settings.Channel Settings.Sections.Feeds Per Channel Description"],
+          "rows": [
+            {
+              "id": "subscriptionChannelSettings",
+              "control": "button",
+              "marksOf": "subscriptionChannelList",
+              "labelKey": "Channel.Subscription settings",
+              "icon": ["fas", "sliders"],
+              "subpages": [
+                {
+                  "id": "subscription-channel-settings",
+                  "titleKey": "Channel.Subscription settings",
+                  "icon": ["fas", "sliders"],
+                  "sections": [
+                    {
+                      "id": "subscription-channels",
+                      "titleKey": "Channel.Subscription settings",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "subscriptionChannelList",
+                          "control": "channel-preferences-list",
+                          "settingIds": ["subscriptionChannelSettings"],
+                          "labelKey": "Settings.Channel Settings.Search Channels",
+                          "icon": ["fas", "magnifying-glass"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "placement": "centered"
+            }
+          ]
+        },
+        {
+          "id": "playback-per-channel",
+          "titleKey": "Settings.Channel Settings.Sections.Playback Per Channel",
+          "icon": ["fas", "circle-play"],
+          "introKeys": ["Settings.Channel Settings.Channel Settings Description"],
+          "relatedSettingsTopic": "channels",
+          "rows": [
+            {
+              "id": "enableChannelSettings",
+              "control": "switch",
+              "settingId": "enableChannelSettings",
+              "labelKey": "Settings.Channel Settings.Enable Channel Playback Settings",
+              "icon": ["fas", "users"]
+            },
+            {
+              "id": "autoUpdateChannelPlaybackSpeeds",
+              "control": "switch",
+              "settingId": "autoUpdateChannelPlaybackSpeeds",
+              "labelKey": "Settings.Player Settings.Playback Speed",
+              "icon": ["fas", "gauge"],
+              "visibleWhen": "getters.getEnableChannelSettings",
+              "groupTitleKey": "Settings.Channel Settings.Auto Save Changes"
+            },
+            {
+              "id": "autoUpdateChannelVideoQualities",
+              "control": "switch",
+              "settingId": "autoUpdateChannelVideoQualities",
+              "labelKey": "Settings.Channel Settings.Video Quality",
+              "icon": ["fas", "photo-film"],
+              "visibleWhen": "getters.getEnableChannelSettings",
+              "groupTitleKey": "Settings.Channel Settings.Auto Save Changes"
+            },
+            {
+              "id": "autoUpdateChannelAudioTracks",
+              "control": "switch",
+              "settingId": "autoUpdateChannelAudioTracks",
+              "labelKey": "Settings.Channel Settings.Audio Track",
+              "icon": ["fas", "headphones"],
+              "visibleWhen": "getters.getEnableChannelSettings",
+              "groupTitleKey": "Settings.Channel Settings.Auto Save Changes"
+            },
+            {
+              "id": "autoUpdateChannelSubtitlesStates",
+              "control": "switch",
+              "settingId": "autoUpdateChannelSubtitlesStates",
+              "labelKey": "Settings.Channel Settings.Subtitles Enabled",
+              "icon": ["fas", "closed-captioning"],
+              "visibleWhen": "getters.getEnableChannelSettings",
+              "groupTitleKey": "Settings.Channel Settings.Auto Save Changes"
+            },
+            {
+              "id": "autoUpdateChannelVolumeBoosts",
+              "control": "switch",
+              "settingId": "autoUpdateChannelVolumeBoosts",
+              "labelKey": "Video.Player.Volume Boost.Volume Boost",
+              "icon": ["fas", "volume-boost"],
+              "visibleWhen": "getters.getEnableChannelSettings && getters.getShowVolumeBoostToggle",
+              "groupTitleKey": "Settings.Channel Settings.Auto Save Changes"
+            },
+            {
+              "id": "manageSavedChannels",
+              "control": "button",
+              "marksOf": "savedChannels",
+              "labelKey": "Settings.Channel Settings.Manage Saved Channels",
+              "icon": ["fas", "sliders"],
+              "subpages": [
+                {
+                  "id": "saved-channels",
+                  "titleKey": "Settings.Channel Settings.Saved Channels",
+                  "icon": ["fas", "users"],
+                  "sections": [
+                    {
+                      "id": "saved-channels",
+                      "titleKey": "Settings.Channel Settings.Saved Channels",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "savedChannels",
+                          "control": "saved-channel-list",
+                          "settingIds": ["channelPlaybackSpeeds", "channelVideoQualities", "channelAudioTracks", "channelSubtitlesStates", "channelVolumeBoosts"],
+                          "enableSyncLabelKey": "Settings.Channel Settings.Enable Saved Channel Settings Sync",
+                          "disableSyncLabelKey": "Settings.Channel Settings.Disable Saved Channel Settings Sync",
+                          "labelKey": "Settings.Channel Settings.Add Subscribed Channel",
+                          "icon": ["fas", "plus"],
+                          "searchKeys": [
+                            "Settings.Channel Settings.Search Channels",
+                            "Settings.Channel Settings.No Saved Channels",
+                            "Settings.Channel Settings.No Matching Channels",
+                            "Settings.Channel Settings.Add Setting",
+                            "Settings.Channel Settings.Forget Channel",
+                            "Settings.Channel Settings.Forget Value"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "placement": "centered"
+            },
+            {
+              "id": "importChannelPlaybackSpeeds",
+              "control": "button",
+              "labelKey": "Settings.Data Settings.Import channel playback speeds",
+              "icon": ["fas", "import"],
+              "hintKey": "Settings.Data Settings.Import channel playback speeds formats",
+              "placement": "centered"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

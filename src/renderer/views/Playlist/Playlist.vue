@@ -1,9 +1,9 @@
 <template>
   <div
+    ref="playlistPage"
     :class="{
-      [listType]: true,
+      [pageLayout]: true,
       playlistInEditMode,
-      draggingPlaylist: isVideoDragging,
       hasNoPlaylistDescription: !playlistDescription,
       oneOrFewer: shownVideoCount < 2
     }"
@@ -13,199 +13,273 @@
       v-if="isLoading"
       :fullscreen="true"
     />
-    <template
-      v-else
+    <FtStatusMessage
+      v-else-if="playlistError"
+      card
+      class="playlistErrorState"
+      :tone="playlistErrorRetryable ? 'error' : 'neutral'"
+      :icon="playlistErrorRetryable ? ['fas', 'circle-exclamation'] : ['fas', 'link-slash']"
+      :message="playlistError"
     >
-      <div
-        class="playlistInfoContainer"
-        :class="{
-          promptOpen,
-        }"
-      >
-        <PlaylistInfo
-          :id="playlistId"
-          :first-video-id="firstVideoId"
-          :first-video-playlist-item-id="firstVideoPlaylistItemId"
-          :playlist-thumbnail="playlistThumbnail"
-          :title="playlistTitle"
-          :channel-name="channelName"
-          :channel-thumbnail="channelThumbnail"
-          :channel-id="channelId"
-          :last-updated="lastUpdated"
-          :description="playlistDescription"
-          :video-count="shownVideoCount"
-          :videos="shownPlaylistItems"
-          :sorted-videos="sortedPlaylistItems"
-          :view-count="viewCount"
-          :total-playlist-duration="totalPlaylistDuration"
-          :is-duration-approximate="isDurationApproximate"
-          :info-source="infoSource"
-          :is-unviewable="isUnviewable"
-          :more-video-data-available="moreVideoDataAvailable"
-          :search-video-mode-allowed="isUserPlaylistRequested && shownVideoCount > 1"
-          :search-query-text="searchQueryTextRequested"
-          :theme="listType === 'list' ? 'base' : 'top-bar'"
-          class="playlistInfo"
-          @dragstart.prevent
-          @enter-edit-mode="playlistInEditMode = true"
-          @exit-edit-mode="playlistInEditMode = false"
-          @search-video-query-change="handleVideoSearchQueryChange"
-          @prompt-open="promptOpen = true"
-          @prompt-close="promptOpen = false"
-        />
-      </div>
+      <FtRetryButton
+        v-if="playlistErrorRetryable"
+        @click="getPlaylistInfo"
+      />
+    </FtStatusMessage>
+    <div
+      v-if="!isLoading && !playlistError"
+      class="playlistInfoContainer"
+      :class="{
+        promptOpen,
+      }"
+    >
+      <PlaylistInfo
+        :id="playlistId"
+        :first-video-id="startVideoId"
+        :first-video-playlist-item-id="firstVideoPlaylistItemId"
+        :playlist-thumbnail="playlistThumbnail"
+        :title="playlistTitle"
+        :channel-name="channelName"
+        :channel-thumbnail="channelThumbnail"
+        :channel-id="channelId"
+        :last-updated="lastUpdated"
+        :description="playlistDescription"
+        :video-count="shownVideoCount"
+        :videos="shownPlaylistItems"
+        :sorted-videos="availablePlaylistItems"
+        :sort-order="sortOrder"
+        :view-count="viewCount"
+        :total-playlist-duration="totalPlaylistDuration"
+        :total-playlist-duration-at-speed="totalPlaylistDurationAtSpeed"
+        :is-duration-approximate="isDurationApproximate"
+        :info-source="infoSource"
+        :more-video-data-available="moreVideoDataAvailable"
+        :is-playlist-bookmarked="isPlaylistBookmarked"
+        :playlist-bookmark-pending="playlistBookmarkPending"
+        :preload-available="playlistPreloadAvailable"
+        :preload-pending="playlistPreloadPending"
+        :preload-requires-confirmation="playlistPreloadRequiresConfirmation"
+        :preload-complete="playlistPreloadComplete"
+        :download-videos-loading="loadingPagesForDownload"
+        :lists-season="listedSeason !== ''"
+        :search-video-mode-allowed="shownVideoCount > 1 || playlistInVideoSearchMode"
+        :search-query-text="searchQueryTextRequested"
+        :theme="pageLayout === 'list' ? 'base' : 'top-bar'"
+        class="playlistInfo"
+        @dragstart.prevent
+        @enter-edit-mode="playlistInEditMode = true"
+        @exit-edit-mode="playlistInEditMode = false"
+        @search-video-query-change="handleVideoSearchQueryChange"
+        @prompt-open="promptOpen = true"
+        @prompt-close="promptOpen = false"
+        @toggle-playlist-bookmark="togglePlaylistBookmark"
+        @preload-playlist="preloadPlaylist"
+        @download-video-selection="downloadVideoSelectionOpen = $event"
+      />
+    </div>
 
-      <FtCard
-        class="playlistItemsCard"
+    <FtCard
+      v-if="!isLoading && !playlistError"
+      class="playlistItemsCard"
+    >
+      <FtFlexBox
+        v-if="showUnavailableVideosAlert"
+        class="alertBox"
       >
-        <FtFlexBox
-          v-if="showUnavailableVideosAlert"
-          class="alertBox"
+        <p class="alertLabel">
+          {{ t("Playlist.Unavailable videos are hidden") }}
+        </p>
+        <button
+          class="alertButton"
+          :aria-label="t('Close')"
+          :title="t('Close')"
+          @click="handleCloseAlert"
         >
-          <p class="alertLabel">
-            {{ t("Playlist.Unavailable videos are hidden") }}
-          </p>
-          <button
-            class="alertButton"
-            :aria-label="t('Close')"
-            :title="t('Close')"
-            @click="handleCloseAlert"
-          >
-            <FontAwesomeIcon
-              :icon="['fas', 'times']"
-            />
-          </button>
-        </FtFlexBox>
-        <template
-          v-if="shownPlaylistItems.length > 0"
-        >
-          <FtSelect
-            v-if="isUserPlaylistRequested && shownPlaylistItems.length > 1"
-            class="sortSelect"
-            :value="sortOrder"
-            :select-names="sortBySelectNames"
-            :select-values="SORT_BY_SELECT_VALUES"
-            :placeholder="t('Global.Sort By')"
-            :icon="sortOrderIcon"
-            @change="updateUserPlaylistSortOrder"
+          <FtIcon
+            :icon="['fas', 'xmark']"
           />
-          <div
-            v-if="visiblePlaylistItems.length > 0"
-            @dragstart="startPlaylistDrag"
-            @dragenter="previewPlaylistDrag"
-            @dragover="acceptPlaylistDrag"
-            @drop="dropPlaylistDrag"
+        </button>
+      </FtFlexBox>
+      <div
+        v-if="seasonSelectShown || ((availablePlaylistItems.length > 0 || moreVideoDataAvailable) && (isUserPlaylistRequested ? shownPlaylistItems.length > 1 : (availablePlaylistItems.length > 1 || !isSortOrderCustom)))"
+        class="sortRow"
+      >
+        <FtSelect
+          class="sortSelect"
+          :value="sortOrder"
+          :select-names="sortBySelectNames"
+          :select-values="sortBySelectValues"
+          :placeholder="t('Global.Sort By')"
+          :icon="sortOrderIcon"
+          @change="updatePlaylistSortOrder"
+        />
+        <FtSelect
+          v-if="seasonSelectShown"
+          class="seasonSelect"
+          :value="selectedSeason"
+          :select-names="seasonSelectNames"
+          :select-values="seasonSelectValues"
+          :placeholder="t('Playlist.Season')"
+          :icon="['fas', 'tv']"
+          @change="replaceRouteParameter('season', $event)"
+        />
+        <div
+          v-if="loadingPagesForSort"
+          class="sortLoadingStatus"
+          role="progressbar"
+          :aria-valuenow="sortLoadingProgress?.loaded"
+          :aria-valuemax="sortLoadingProgress?.total"
+          :aria-valuetext="sortLoadingProgress?.text"
+        >
+          <FtLoader
+            inline
+            size="18px"
+            :tab-loading-indicator="false"
+          />
+          <span
+            v-if="sortLoadingProgress"
+            aria-hidden="true"
+          >{{ sortLoadingProgress.text }}</span>
+        </div>
+      </div>
+      <div
+        v-if="seasonLoading"
+        class="loadNextPageWrapper"
+      >
+        <FtLoader />
+      </div>
+      <FtStatusMessage
+        v-else-if="seasonError"
+        compact
+        class="paginationErrorState"
+        :message="seasonError"
+      >
+        <FtRetryButton @click="listSelectedSeason" />
+      </FtStatusMessage>
+      <template
+        v-else-if="availablePlaylistItems.length > 0 || moreVideoDataAvailable"
+      >
+        <template v-if="visiblePlaylistItems.length > 0">
+          <FtElementList
+            v-if="playlistViewType !== 'list'"
+            appear
+            :data="visiblePlaylistItems"
+            data-type="video"
+            display="grid"
+            :playlist-id="playlistId"
+            :playlist-type="infoSource"
+            :playlist-sort-order="isUserPlaylistRequested || isSortOrderCustom ? '' : sortOrder"
+            :show-video-with-last-viewed-playlist="true"
+            :use-channels-hidden-preference="false"
+            :use-hide-upcoming-premieres-preference="false"
+            :hide-forbidden-titles="false"
+            :hide-members-only="false"
+            :always-show-add-to-playlist-button="true"
+            :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
+            :can-move-video-up="canMoveVideos"
+            :can-move-video-down="canMoveVideos"
+            :playlist-items-length="shownPlaylistItems.length"
+            :can-remove-from-playlist="true"
+            :is-video-dragging="isVideoDragging"
+            :disable-move-transition="isVideoDragging"
+            :video-dragging-possible="videoDraggingPossible"
+            @pointerdown.capture="startVideoDrag"
+            @move-video-up="moveVideoUp"
+            @move-video-down="moveVideoDown"
+            @move-video-to-the-top="moveVideoToTheTop"
+            @move-video-to-the-bottom="moveVideoToTheBottom"
+            @remove-from-playlist="removeVideoFromPlaylist"
+          />
+          <TransitionGroup
+            v-else
+            appear
+            name="playlistItem"
+            tag="span"
+            class="playlistItems"
+            :data-skip-move="isVideoDragging ? '' : null"
+            @pointerdown.capture="startVideoDrag"
+            @keydown="moveTileFocus"
           >
-            <FtElementList
-              v-if="listType === 'grid'"
-              :data="visiblePlaylistItems"
-              display="grid"
+            <FtListVideoNumbered
+              v-for="(item, index) in visiblePlaylistItems"
+              :key="`${item.videoId}-${item.playlistItemId ?? item.index ?? index}`"
+              class="playlistItem"
+              :data="item"
               :playlist-id="playlistId"
               :playlist-type="infoSource"
-              :show-video-with-last-viewed-playlist="true"
-              :use-channels-hidden-preference="false"
-              :use-hide-upcoming-premieres-preference="false"
-              :hide-forbidden-titles="false"
+              :playlist-sort-order="isUserPlaylistRequested || isSortOrderCustom ? '' : sortOrder"
+              :playlist-index="listedSeason ? null : (playlistItemPositions.get(isUserPlaylistRequested ? (item.playlistItemId ?? item) : (item.index ?? item)) ?? index)"
+              :playlist-item-id="item.playlistItemId"
+              appearance="result"
               :always-show-add-to-playlist-button="true"
               :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
-              :can-move-video-up="canMoveVideos"
-              :can-move-video-down="canMoveVideos"
-              :playlist-items-length="shownPlaylistItems.length"
+              :can-move-video-up="index > 0 && canMoveVideos"
+              :can-move-video-down="index < shownPlaylistItems.length - 1 && canMoveVideos"
               :can-remove-from-playlist="true"
-              :dragged-video="draggedVideo"
+              :video-index="playlistInVideoSearchMode ? shownPlaylistItemIndex(item) : index"
+              :initial-visible-state="index < 10"
+              :is-sort-order-custom="isSortOrderCustom"
               :is-video-dragging="isVideoDragging"
-              :video-dragging-possible="videoDraggingPossible"
               @move-video-up="moveVideoUp"
               @move-video-down="moveVideoDown"
               @move-video-to-the-top="moveVideoToTheTop"
               @move-video-to-the-bottom="moveVideoToTheBottom"
               @remove-from-playlist="removeVideoFromPlaylist"
             />
-            <TransitionGroup
-              v-else
-              name="playlistItem"
-              tag="span"
-              class="playlistItems"
-            >
-              <FtListVideoNumbered
-                v-for="(item, index) in visiblePlaylistItems"
-                :key="`${item.videoId}-${item.playlistItemId || index}`"
-                class="playlistItem"
-                :data="item"
-                :data-playlist-drag-index="index"
-                :playlist-id="playlistId"
-                :playlist-type="infoSource"
-                :playlist-index="playlistInVideoSearchMode ? shownPlaylistItems.findIndex(i => i === item) : index"
-                :playlist-item-id="item.playlistItemId"
-                appearance="result"
-                :always-show-add-to-playlist-button="true"
-                :quick-bookmark-button-enabled="quickBookmarkButtonEnabled"
-                :can-move-video-up="index > 0 && canMoveVideos"
-                :can-move-video-down="index < shownPlaylistItems.length - 1 && canMoveVideos"
-                :can-remove-from-playlist="true"
-                :video-index="playlistInVideoSearchMode ? shownPlaylistItems.findIndex(i => i === item) : index"
-                :initial-visible-state="index < 10"
-                :dragged-video="draggedVideo"
-                :is-sort-order-custom="isSortOrderCustom"
-                :is-video-dragging="isVideoDragging"
-                @move-video-up="moveVideoUp"
-                @move-video-down="moveVideoDown"
-                @move-video-to-the-top="moveVideoToTheTop"
-                @move-video-to-the-bottom="moveVideoToTheBottom"
-                @remove-from-playlist="removeVideoFromPlaylist"
-              />
-            </TransitionGroup>
-            <FtAutoLoadNextPageWrapper
-              v-if="moreVideoDataAvailable && !isLoadingMore"
-              @load-next-page="getNextPage"
-            >
-              <FtFlexBox>
-                <FtButton
-                  :label="t('Subscriptions.Load More Videos')"
-                  background-color="var(--primary-color)"
-                  text-color="var(--text-with-main-color)"
-                  @click="getNextPage"
-                />
-              </FtFlexBox>
-            </FtAutoLoadNextPageWrapper>
-            <div
-              v-if="isLoadingMore"
-              class="loadNextPageWrapper"
-            >
-              <FtLoader />
-            </div>
-          </div>
-          <FtFlexBox
-            v-else
-          >
-            <p class="message">
-              {{ t("User Playlists['Empty Search Message']") }}
-            </p>
-          </FtFlexBox>
+          </TransitionGroup>
         </template>
-        <FtFlexBox
-          v-else-if="isUnviewable"
+        <FtStatusMessage
+          v-else-if="playlistInVideoSearchMode && !moreVideoDataAvailable"
+          tone="neutral"
+          :icon="['fas', 'magnifying-glass']"
+          :message="t(&quot;User Playlists['Empty Search Message']&quot;)"
+        />
+        <FtStatusMessage
+          v-if="nextPageError && moreVideoDataAvailable && !isLoadingMore"
+          compact
+          class="paginationErrorState"
+          :message="nextPageError"
         >
-          <p class="message">
-            {{ t("User Playlists['This playlist is private or does not exist.']") }}
-          </p>
-        </FtFlexBox>
-        <FtFlexBox
-          v-else
+          <FtRetryButton @click="getNextPage" />
+        </FtStatusMessage>
+        <FtAutoLoadNextPageWrapper
+          v-else-if="moreVideoDataAvailable && !isLoadingMore && !loadingPagesForSearch && !loadingPagesForSort"
+          @load-next-page="getNextPage"
         >
-          <p class="message">
-            {{ t("User Playlists['This playlist currently has no videos.']") }}
-          </p>
-        </FtFlexBox>
-      </FtCard>
-    </template>
+          <FtFlexBox>
+            <FtButton
+              :label="t('Subscriptions.Load More Videos')"
+              :icon="['fas', 'arrow-down']"
+              background-color="var(--primary-color)"
+              text-color="var(--text-with-main-color)"
+              @click="getNextPage"
+            />
+          </FtFlexBox>
+        </FtAutoLoadNextPageWrapper>
+        <div
+          v-if="isLoadingMore || loadingPagesForSearch || loadingPagesForSort"
+          class="loadNextPageWrapper"
+        >
+          <FtLoader />
+        </div>
+      </template>
+      <FtStatusMessage
+        v-else
+        tone="neutral"
+        :icon="['fas', 'list']"
+        :message="listedSeason ? t('Playlist.Season Empty') : t(&quot;User Playlists['This playlist currently has no videos.']&quot;)"
+      />
+    </FtCard>
   </div>
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { FtIcon } from '@opentubex/icons'
+import { supportsYtDlp } from '../../helpers/ytDlpCapabilities'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref, shallowRef, toRaw, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { isNavigationFailure, NavigationFailureType, onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { isNavigationFailure, NavigationFailureType, useRoute, useRouter } from 'vue-router'
+import { useOwnRoute } from '../../composables/useOwnRoute'
 
 import FtLoader from '../../components/FtLoader/FtLoader.vue'
 import FtCard from '../../components/ft-card/ft-card.vue'
@@ -213,95 +287,314 @@ import PlaylistInfo from '../../components/PlaylistInfo/PlaylistInfo.vue'
 import FtListVideoNumbered from '../../components/FtListVideoNumbered/FtListVideoNumbered.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtButton from '../../components/FtButton/FtButton.vue'
+import FtRetryButton from '../../components/FtRetryButton.vue'
 import FtElementList from '../../components/FtElementList/FtElementList.vue'
+import FtStatusMessage from '../../components/FtStatusMessage/FtStatusMessage.vue'
 import FtSelect from '../../components/FtSelect/FtSelect.vue'
 import FtAutoLoadNextPageWrapper from '../../components/FtAutoLoadNextPageWrapper.vue'
 
+import { getDataScope } from '../../../datastores/handlers/dataScope.js'
 import store from '../../store/index'
-import { DRAG_SCROLL, getVerticalScrollSpeed, useDragScroll, usePlaylistReorder } from '../../composables/playlistDrag'
+import { isVideoHiddenByPreferences } from '../../helpers/subscriptionFilters'
+import { moveTileFocus } from '../../helpers/tileFocus'
+import { addNewSourceVideosToPlaylist } from '../../helpers/playlistTasks'
+import { refreshYouTubePlaylist } from '../../helpers/youtube-sync'
+import { usesInvidiousApi } from '../../../apiBackends'
+import { invidiousFallbackSignal, requestLocalWithFallback } from '../../helpers/api/fallback'
+import { getThumbnailListStyles } from '../../constants/thumbnailSize'
+import { thumbnailSizeSettingKey } from '../../composables/useThumbnailSizeSlider'
 
+import { parseViewCountText } from '../../helpers/feed-metadata'
 import {
   extractLocalCacheablePlaylistContinuation,
   getLocalPlaylist,
+  getLocalShowSeason,
+  getLocalPlaylistChannelName,
   getLocalPlaylistContinuation,
-  parseLocalPlaylistVideos,
+  getOriginalChannelName,
+  isLocalPlaylistAlertError,
+  parseLocalPlaylistPage,
+  parseIndexedPlaylistPage,
 } from '../../helpers/api/local'
+import { parseInRequestLanguage } from '../../helpers/youtube-text'
 import {
   debounce,
   extractNumberFromString,
+  formatNumber,
   getIconForSortPreference,
-  showToast,
-  deepCopy,
-  throttle,
+  showInvidiousFallbackToast,
 } from '../../helpers/utils'
 import { invidiousGetPlaylistInfo, youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
-import { getSortedPlaylistItems, videoDurationPresent, videoDurationWithFallback, SORT_BY_VALUES } from '../../helpers/playlists'
-import { MOBILE_WIDTH_THRESHOLD, PLAYLIST_HEIGHT_FORCE_LIST_THRESHOLD } from '../../../constants'
+import { saveIndexedPlaylist } from '../../helpers/channelIndex'
+import { filterBySearchAsync, readSearchFields, VIDEO_SEARCH_FIELDS } from '../../helpers/localSearch'
+import { hasMoreInvidiousPlaylistPages, mergeInvidiousPlaylistVideos } from '../../helpers/api/invidious-playlists'
+import { formatDate } from '../../helpers/dateFormat'
+import {
+  createPlaylistBookmark,
+  parseLocalPlaylistLastUpdated,
+  updatePlaylistBookmarkMetadata,
+} from '../../helpers/playlist-bookmarks'
+import { fillMissingPlaylistVideoDurations, getPlaylistSortOrder, getRemotePlaylistSortOrderValues, getSortedPlaylistItems, getSortedRemotePlaylistItems, isDurationSortOrder, isSortedByYouTube, SORT_BY_VALUES } from '../../helpers/playlists'
+import { hasConfiguredRestrictedPlaybackAuthentication } from '../../helpers/restricted-playback'
+import { runAt } from '../../../sharedUtils.js'
+import { usesYtDlpCookiesFor } from '../../../ytDlpCookieUses'
+import {
+  getYtDlpPlaybackSource,
+  getStoredYtDlpPlaybackSourcesUsableUntil,
+  getYtDlpPlaybackSourcesUsableUntil,
+  onYtDlpPlaybackSourceCacheChange,
+  reserveYtDlpPlaybackSourceCache,
+} from '../../helpers/player/ytDlpPlayback'
+import { buildYtDlpPlaybackCacheKey, preloadYtDlpPlaybackSources } from '../../helpers/player/ytDlpPlaybackPreload'
+import { startProgressBarOperation } from '../../helpers/progressBar'
+import { MOBILE_WIDTH_THRESHOLD, PLAYLIST_HEIGHT_COMPACT_THRESHOLD, PLAYLIST_PRELOAD_CONFIRM_THRESHOLD } from '../../../constants'
+import { useIncognitoTab, useTabContext, useTabLifecycle, useTabTitle } from '../../tabs/TabContext'
+import { keepTabLoaded } from '../../tabs/TabResidency'
+import { useStartingSpeed } from '../../composables/useStartingSpeed'
+import { useTabToast } from '../../composables/useTabToast'
+import { useGridReorder } from '../../composables/useGridReorder'
+import { usePlaylistItemEditing } from '../../composables/usePlaylistItemEditing'
+
+provide(thumbnailSizeSettingKey, 'playlistThumbnailSize')
+const playlistPage = useTemplateRef('playlistPage')
+// Update CSS directly so dragging the slider does not re-render every row.
+watch([playlistPage, () => store.getters.getPlaylistThumbnailSize], ([element, size]) => {
+  if (!element) return
+  for (const [property, value] of Object.entries(getThumbnailListStyles(size))) {
+    element.style.setProperty(property, value)
+  }
+})
 
 const { locale, t } = useI18n()
 const route = useRoute()
+const isOwnRoute = useOwnRoute(route)
 const router = useRouter()
+const { tabId } = useTabContext()
+const isIncognitoTab = useIncognitoTab()
+const setTabTitle = useTabTitle()
+const showTabToast = useTabToast()
 
 const isLoading = ref(true)
+const playlistError = ref('')
+const playlistErrorRetryable = ref(false)
 const playlistTitle = ref('')
 const playlistDescription = ref('')
 const firstVideoId = ref('')
 const firstVideoPlaylistItemId = ref('')
+// YouTube playlists start at their first video that the members-only settings show
+const startVideoId = computed(() => {
+  if (isUserPlaylistRequested.value) return firstVideoId.value
+  const membersOnlyChannelIds = store.getters.getMembersOnlyChannelIdSet
+  return shownPlaylistItems.value.find(video => !isVideoHiddenByPreferences(video, { membersOnlyChannelIds }))?.videoId ?? ''
+})
 const playlistThumbnail = ref('')
 const viewCount = ref(0)
 const videoCount = ref(0)
 /** @type {import('vue').Ref<string | undefined>} */
 const lastUpdated = ref(undefined)
+const lastUpdatedDate = ref(null)
+/** The local API's last update, read in the language it was requested in */
+let localLastUpdatedAt = null
+const dateFormat = computed(() => store.getters.getDateFormat)
+
+function updateLastUpdatedDate() {
+  if (lastUpdatedDate.value === null) return
+
+  lastUpdated.value = formatDate(lastUpdatedDate.value, locale.value, dateFormat.value, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
+watch([locale, dateFormat], updateLastUpdatedDate)
 const channelName = ref('')
 const channelThumbnail = ref('')
 const channelId = ref('')
 const infoSource = ref('local')
 const showUnavailableVideosAlert = ref(false)
-const isUnviewable = ref(false)
-const playlistItems = ref([])
-/** @type {import('vue').Ref<any[] | null>} */
-const tempShownPlaylistItems = shallowRef(null)
-const dragOrder = computed({
-  get: () => tempShownPlaylistItems.value ?? playlistItems.value,
-  set: order => { tempShownPlaylistItems.value = order }
-})
-const { draggedItem: draggedVideo, draggedIndex, startReorder, previewReorder, finishReorder } = usePlaylistReorder(dragOrder)
-const isVideoDragging = computed(() => draggedVideo.value !== null)
+// Always replaced, never changed in place, so sorting and searching large
+// playlists reads the videos without a reactive proxy for each
+const playlistItems = shallowRef([])
 const userPlaylistVisibleLimit = ref(100)
 /** @type {import('vue').ShallowRef<import('youtubei.js').YT.Playlist | null>} */
 const continuationData = shallowRef(null)
-const nextIndex = ref(-1)
+/** @type {import('vue').ShallowRef<import('../../helpers/api/local-feed-parsers').ShowSeason[]>} */
+const showSeasons = shallowRef([])
+// The season whose episodes the list shows, or '' for the whole playlist
+const listedSeason = ref('')
+const seasonLoading = ref(false)
+const seasonError = ref('')
+// Whether the seasons of the shown playlist were requested, which only shows have
+let showSeasonsRequested = false
+/** @type {import('vue').Ref<number | null>} */
+const nextInvidiousPlaylistPage = ref(null)
 const isLoadingMore = ref(false)
+const nextPageError = ref('')
 const playlistInEditMode = ref(false)
-const forceListView = ref(false)
+// Unloading the tab under memory pressure would discard unsaved edits.
+watch(playlistInEditMode, editing => keepTabLoaded(tabId, 'unsavedEdits', editing))
+onBeforeUnmount(() => keepTabLoaded(tabId, 'unsavedEdits', false))
+const compactLayout = ref(false)
 let alreadyShownNotice = false
+let fetchedLocalPlaylistItemCount = 0
+let playlistRequestGeneration = 0
 const videoSearchQuery = ref('')
 const promptOpen = ref(false)
-/** @type {import('vue').Ref<string[]>} */
-const toBeDeletedPlaylistItemIds = ref([])
-/** @type {import('vue').Ref<string[]>} */
-const videosWithPlaylistToUnset = ref([])
-/** @type {AbortController | null} */
-let undoToastAbortController = null
+const playlistBookmarkPending = ref(false)
+const playlistPreloadPending = ref(false)
+const playlistPreloadComplete = ref(false)
+/** @type {(() => void) | null} */
+let cancelPlaylistPreloadExpiryTimer = null
+// Discards disk cache checks that a newer refresh replaced.
+let playlistPreloadCompleteGeneration = 0
+let playlistPreloadRun = null
 
-/** @type {import('vue').ComputedRef<'local' | 'invidious'>} */
+const { draggedId: draggedPlaylistItemId, onPointerDown: startVideoDrag } = useGridReorder({
+  itemSelector: '[data-playlist-drag-item]',
+  handleSelector: '.grabBar:not(.grabBarDisabled), .videoIndexArea',
+  getId: item => item.dataset.playlistItemId,
+  // The grid leaves out videos hidden by preferences or removed with undo, which keep their places.
+  commit: (playlistItemId, order) => moveDroppedVideo(playlistItemId, order)
+})
+
+/** @type {import('vue').ComputedRef<boolean>} */
+const isVideoDragging = computed(() => draggedPlaylistItemId.value != null)
+
+const {
+  withPendingOrder,
+  moveVideoUp,
+  moveVideoDown,
+  moveVideoToTheTop,
+  moveVideoToTheBottom,
+  moveDroppedVideo,
+  toBeDeletedPlaylistItemIds,
+  pendingDeletionRemovalInProgress,
+  removeVideoWithUndo: removeVideoFromPlaylist,
+  removePendingVideos: removeToBeDeletedVideosSometimes,
+} = usePlaylistItemEditing({
+  playlistId: () => playlistId.value,
+  items: playlistItems,
+  shownItems: () => shownPlaylistItems.value,
+  reload: () => getPlaylistInfo(),
+  isLoading: () => isLoading.value,
+  isDragging: isVideoDragging,
+})
+
+/** @type {import('vue').ComputedRef<'local' | 'invidious' | 'yattee'>} */
 const backendPreference = computed(() => store.getters.getBackendPreference)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const backendFallback = computed(() => store.getters.getBackendFallback)
 
-/** @type {import('vue').ComputedRef<string>} */
-const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvidiousInstanceUrl)
+const playlistPreloadAvailable = computed(() => {
+  return supportsYtDlp && store.getters.getVideoPlaybackEngine === 'yt-dlp'
+})
+
+const playlistPreloadVideoIds = computed(() => [...new Set(toRaw(playlistItems.value)
+  .map(video => video.videoId)
+  .filter(videoId => typeof videoId === 'string' && videoId !== ''))])
+// Remote playlists only load their first page before preloading, so also use their reported total
+const playlistPreloadRequiresConfirmation = computed(() => {
+  return store.getters.getConfirmLargePlaylistPreload && Math.max(videoCount.value, playlistPreloadVideoIds.value.length) > PLAYLIST_PRELOAD_CONFIRM_THRESHOLD
+})
+const playlistPreloadVideoIdsKey = computed(() => playlistPreloadVideoIds.value.join('\0'))
+const ytDlpPlaybackCacheKey = computed(() => buildYtDlpPlaybackCacheKey(store.getters))
+const ytDlpPlaybackUseAuthentication = computed(() =>
+  usesYtDlpCookiesFor(store.getters.getYtDlpCookieUses, 'playback') &&
+  hasConfiguredRestrictedPlaybackAuthentication(store.getters)
+)
+
+function clearPlaylistPreloadComplete() {
+  cancelPlaylistPreloadExpiryTimer?.()
+  cancelPlaylistPreloadExpiryTimer = null
+  playlistPreloadCompleteGeneration++
+  playlistPreloadComplete.value = false
+}
+
+async function refreshPlaylistPreloadComplete() {
+  cancelPlaylistPreloadExpiryTimer?.()
+  cancelPlaylistPreloadExpiryTimer = null
+  const generation = ++playlistPreloadCompleteGeneration
+
+  if (isLoading.value || playlistPreloadHasUnknownVideos.value) {
+    playlistPreloadComplete.value = false
+    return
+  }
+
+  const videoIds = playlistPreloadVideoIds.value
+  const cacheKey = ytDlpPlaybackCacheKey.value
+  const useAuthentication = ytDlpPlaybackUseAuthentication.value
+  // A running preload changes the cache for every video, so it only checks
+  // the disk cache once it finishes.
+  const usableUntil = playlistPreloadAvailable.value && !playlistPreloadPending.value
+    ? await getStoredYtDlpPlaybackSourcesUsableUntil(videoIds, cacheKey, useAuthentication)
+    : getYtDlpPlaybackSourcesUsableUntil(videoIds, cacheKey, useAuthentication)
+  if (generation !== playlistPreloadCompleteGeneration) return
+
+  playlistPreloadComplete.value = usableUntil !== null
+  if (usableUntil === null) return
+
+  cancelPlaylistPreloadExpiryTimer = runAt(refreshPlaylistPreloadComplete, usableUntil + 1)
+}
+
+const removePlaybackSourceCacheChangeListener = onYtDlpPlaybackSourceCacheChange(() => {
+  refreshPlaylistPreloadComplete()
+})
+
+const noPlaylistItemsPendingDeletion = computed(() => toBeDeletedPlaylistItemIds.value.length === 0)
+
+const pendingDeletionIds = computed(() => new Set(toBeDeletedPlaylistItemIds.value))
+
+/**
+ * Leaves out the videos whose removal can still be undone.
+ * @param {object[]} items
+ */
+function withoutPendingDeletions(items) {
+  if (noPlaylistItemsPendingDeletion.value) return items
+  const ids = pendingDeletionIds.value
+  return items.filter((v) => !ids.has(v.playlistItemId))
+}
+
+const shownPlaylistItems = computed(() => withoutPendingDeletions(playlistItems.value))
+
+const hasPublishedDates = computed(() =>
+  shownPlaylistItems.value.some(video => typeof video.published === 'number' && !isNaN(video.published) && video.published !== 0)
+)
+
+const remoteSortOrderValues = computed(() => getRemotePlaylistSortOrderValues(hasPublishedDates.value, playlistId.value))
 
 /** @type {import('vue').ComputedRef<string>} */
 const userPlaylistSortOrder = computed(() => store.getters.getUserPlaylistSortOrder)
+const remoteSortOrder = ref(SORT_BY_VALUES.Custom)
 
-const sortOrder = computed(() => isUserPlaylistRequested.value ? userPlaylistSortOrder.value : SORT_BY_VALUES.Custom)
+// Playlists without their own sort order follow the setting; remote playlists start in YouTube's order
+const sortOrder = computed(() => {
+  if (!isUserPlaylistRequested.value) {
+    return remoteSortOrderValues.value.includes(remoteSortOrder.value)
+      ? remoteSortOrder.value
+      : SORT_BY_VALUES.Custom
+  }
+  return getPlaylistSortOrder(selectedUserPlaylist.value, userPlaylistSortOrder.value)
+})
 
 const playlistId = computed(() => route.params.id)
 
+const linkedPlaylistThumbnail = computed(() => {
+  return typeof route.query.playlistThumbnail === 'string'
+    ? route.query.playlistThumbnail
+    : ''
+})
+
+/** @type {import('vue').ComputedRef<'grid' | 'fullWidth' | 'list'>} */
+const playlistViewType = computed(() => store.getters.getPlaylistViewType)
+
+// A sticky top bar would cover too much of small windows, so they show the
+// playlist info like list view does. This never changes the item layout.
 /** @type {import('vue').ComputedRef<'grid' | 'list'>} */
-const listType = computed(() => isUserPlaylistRequested.value && !forceListView.value ? store.getters.getListType : 'list')
+// The TV layout keeps the playlist's details beside its videos, so the videos
+// start on the first screen.
+const pageLayout = computed(() => store.getters.getTvLayout || compactLayout.value || playlistViewType.value === 'list' ? 'list' : 'grid')
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const userPlaylistsReady = computed(() => store.getters.getPlaylistsReady)
@@ -330,17 +623,15 @@ const selectedUserPlaylistVideoCount = computed(() => selectedUserPlaylistVideos
 
 const moreVideoDataAvailable = computed(() => {
   if (isUserPlaylistRequested.value) {
-    return userPlaylistVisibleLimit.value < sometimesFilteredUserPlaylistItems.value.length
+    return userPlaylistVisibleLimit.value < filteredPlaylistItems.value.length
   }
-
   if (infoSource.value === 'invidious') {
-    return nextIndex.value !== -1
+    return nextInvidiousPlaylistPage.value !== null
   }
-
   return continuationData.value !== null
 })
 
-const processedVideoSearchQuery = computed(() => videoSearchQuery.value.trim().toLowerCase())
+const processedVideoSearchQuery = computed(() => videoSearchQuery.value.trim())
 
 const playlistInVideoSearchMode = computed(() => processedVideoSearchQuery.value !== '')
 
@@ -353,8 +644,214 @@ const searchQueryTextPresent = computed(() => {
 
 const isUserPlaylistRequested = computed(() => route.query.playlistType === 'user')
 
+// Shows are playlists whose episodes YouTube also lists by season
+const isShowRequested = computed(() => route.query.show === '1')
+
+/** @type {import('vue').ComputedRef<string>} */
+const requestedSeason = computed(() => typeof route.query.season === 'string' ? route.query.season : '')
+
+function findRequestedSeason() {
+  return showSeasons.value.find(season => season.season === requestedSeason.value)
+}
+
+const selectedSeason = computed(() => findRequestedSeason()?.season ?? '')
+
+// A show with one season would list the same episodes either way
+const seasonSelectShown = computed(() => showSeasons.value.length > 1)
+
+const seasonSelectValues = computed(() => ['', ...showSeasons.value.map(season => season.season)])
+
+const seasonSelectNames = computed(() => [t('Playlist.All Seasons'), ...showSeasons.value.map(season => season.title)])
+
+const playlistPreloadHasUnknownVideos = computed(() => !isUserPlaylistRequested.value && moreVideoDataAvailable.value)
+
+watch(
+  [
+    playlistPreloadVideoIdsKey,
+    ytDlpPlaybackCacheKey,
+    ytDlpPlaybackUseAuthentication,
+    isLoading,
+    playlistPreloadHasUnknownVideos,
+  ],
+  refreshPlaylistPreloadComplete
+)
+
+const isPlaylistBookmarked = computed(() => {
+  return !isUserPlaylistRequested.value && store.getters.getPlaylistBookmark(playlistId.value) != null
+})
+
+// Invidious sends a timestamp, the local API the text shown in the header
+function remotePlaylistUpdatedAt() {
+  return lastUpdatedDate.value?.getTime() ?? localLastUpdatedAt
+}
+
+let bookmarkMetadataSave = Promise.resolve()
+
+function playlistBookmarkMetadata() {
+  return {
+    title: playlistTitle.value,
+    description: playlistDescription.value,
+    thumbnailUrl: playlistThumbnail.value || (firstVideoId.value
+      ? `https://i.ytimg.com/vi/${firstVideoId.value}/mqdefault.jpg`
+      : null),
+    videoCount: videoCount.value,
+    uploaderId: channelId.value || playlistId.value,
+    uploaderName: channelName.value || playlistTitle.value,
+    uploaderAvatar: channelThumbnail.value,
+    updatedAt: remotePlaylistUpdatedAt(),
+    isShow: isShowRequested.value,
+  }
+}
+
+function refreshPlaylistBookmarkMetadata() {
+  const id = playlistId.value
+  const metadata = playlistBookmarkMetadata()
+  const scope = getDataScope()
+
+  // The original owner name can arrive while an earlier save is still running.
+  // Saving in order compares each refresh against what the previous one saved.
+  const save = bookmarkMetadataSave.then(async () => {
+    // Another profile has its own bookmarks.
+    if (getDataScope() !== scope) return
+    const bookmark = store.getters.getPlaylistBookmark(id)
+    if (bookmark == null) return
+
+    const updated = updatePlaylistBookmarkMetadata(bookmark, metadata)
+    if (updated !== bookmark) await store.dispatch('savePlaylistBookmark', updated)
+  })
+  bookmarkMetadataSave = save.catch(() => {})
+  return save
+}
+
+async function togglePlaylistBookmark() {
+  if (playlistBookmarkPending.value || isUserPlaylistRequested.value) return
+
+  playlistBookmarkPending.value = true
+  try {
+    const metadata = playlistBookmarkMetadata()
+    const saved = isPlaylistBookmarked.value
+      ? await store.dispatch('removePlaylistBookmark', playlistId.value)
+      : await store.dispatch('savePlaylistBookmark', createPlaylistBookmark({
+          ...metadata,
+          id: playlistId.value,
+          thumbnailUrl: linkedPlaylistThumbnail.value || metadata.thumbnailUrl,
+        }))
+
+    if (!saved) {
+      showTabToast({
+        message: t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'),
+        icon: ['fas', 'circle-exclamation'],
+      })
+    }
+  } finally {
+    playlistBookmarkPending.value = false
+  }
+}
+
+async function preloadPlaylist() {
+  if (!playlistPreloadAvailable.value || playlistPreloadPending.value || playlistPreloadComplete.value) return
+
+  const requestGeneration = playlistRequestGeneration
+  playlistPreloadPending.value = true
+  const progressOperation = startProgressBarOperation(store, {
+    icon: ['fas', 'forward'],
+    message: t('Playlist.Preloading Playlist'),
+    percentage: 0,
+  })
+  const preloadRun = { progressOperation }
+  playlistPreloadRun = preloadRun
+  try {
+    while (!isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === '') {
+      if (isLoadingMore.value) {
+        await new Promise(resolve => {
+          const stop = watch(isLoadingMore, loading => {
+            if (!loading) {
+              stop()
+              resolve()
+            }
+          })
+        })
+        if (requestGeneration !== playlistRequestGeneration) return
+        if (!moreVideoDataAvailable.value || nextPageError.value !== '') break
+      }
+
+      await getNextPage()
+      if (requestGeneration !== playlistRequestGeneration) return
+    }
+
+    if (!isUserPlaylistRequested.value && moreVideoDataAvailable.value) {
+      showTabToast({
+        message: t('Playlist.Playlist Preload Pagination Failed'),
+        icon: ['fas', 'circle-exclamation'],
+      })
+      return
+    }
+
+    const videoIds = playlistPreloadVideoIds.value
+    progressOperation.update({
+      message: t('Playlist.Playlist Preload Progress', {
+        completed: 0,
+        requested: videoIds.length,
+      }),
+    })
+    reserveYtDlpPlaybackSourceCache(videoIds.length)
+
+    const result = await preloadYtDlpPlaybackSources(videoIds, {
+      concurrency: store.getters.getYtDlpPreloadConcurrency,
+      loadSource: videoId => getYtDlpPlaybackSource(
+        videoId,
+        ytDlpPlaybackCacheKey.value,
+        ytDlpPlaybackUseAuthentication.value,
+        false,
+        true,
+        false,
+        false,
+        !isIncognitoTab.value
+      ),
+      onProgress: preloadProgress => {
+        if (requestGeneration !== playlistRequestGeneration) return
+
+        progressOperation.update({
+          message: t('Playlist.Playlist Preload Progress', preloadProgress),
+          percentage: preloadProgress.requested === 0
+            ? 0
+            : preloadProgress.completed / preloadProgress.requested * 100,
+        })
+      },
+    })
+    if (requestGeneration !== playlistRequestGeneration) return
+
+    if (result.requested > 0 && result.failed === 0) {
+      refreshPlaylistPreloadComplete()
+    } else {
+      clearPlaylistPreloadComplete()
+    }
+
+    showTabToast({
+      message: result.failed === 0
+        ? t('Playlist.Playlist Preload Complete', { count: result.preloaded })
+        : t('Playlist.Playlist Preload Partial', result),
+      icon: result.failed === 0 ? ['fas', 'check'] : ['fas', 'circle-exclamation'],
+    })
+  } finally {
+    progressOperation.finish()
+    if (playlistPreloadRun === preloadRun) {
+      playlistPreloadRun = null
+      playlistPreloadPending.value = false
+    }
+  }
+}
+
+function releasePlaylistPreloadUi() {
+  if (playlistPreloadRun === null) return
+
+  playlistPreloadRun.progressOperation.finish()
+  playlistPreloadRun = null
+  playlistPreloadPending.value = false
+}
+
 /** @type {import('vue').ComputedRef<string | undefined>} */
-const quickBookmarkPlaylistId = computed(() => store.getters.getQuickBookmarkTargetPlaylistId)
+const quickBookmarkPlaylistId = computed(() => store.getters.getActiveQuickBookmarkTargetPlaylistId)
 
 const quickBookmarkButtonEnabled = computed(() => {
   if (selectedUserPlaylist.value == null) { return true }
@@ -362,54 +859,129 @@ const quickBookmarkButtonEnabled = computed(() => {
   return selectedUserPlaylist.value?._id !== quickBookmarkPlaylistId.value
 })
 
-const sometimesFilteredUserPlaylistItems = computed(() => {
-  if (!isUserPlaylistRequested.value || processedVideoSearchQuery.value === '') {
-    return sortedPlaylistItems.value
+// User playlists keep their members-only videos, YouTube playlists follow the channel settings
+function filterAvailablePlaylistItems(items) {
+  if (isUserPlaylistRequested.value) return items
+
+  const membersOnlyChannelIds = store.getters.getMembersOnlyChannelIdSet
+  return items.filter(video => !isVideoHiddenByPreferences(video, { membersOnlyChannelIds }))
+}
+
+const availablePlaylistItems = computed(() => filterAvailablePlaylistItems(sortedPlaylistItems.value))
+
+/**
+ * The videos that matched the last finished search, or null before one finished
+ * @type {import('vue').ShallowRef<any[] | null>}
+ */
+const searchedPlaylistItems = shallowRef(null)
+let playlistItemSearchGeneration = 0
+
+// Searching a long playlist can take longer than a frame, so the search runs in
+// batches between which input stays responsive. The search runs again when a
+// title or channel it searched changes, and its last results stay until then.
+watch(() => {
+  const query = processedVideoSearchQuery.value
+  if (query === '') return null
+  const items = availablePlaylistItems.value
+  readSearchFields(items, VIDEO_SEARCH_FIELDS)
+  return [items, query, locale.value]
+}, async (search) => {
+  const generation = ++playlistItemSearchGeneration
+  if (search === null) {
+    searchedPlaylistItems.value = null
+    return
   }
+  const [items, query, locale_] = search
+  const matches = await filterBySearchAsync(items, query, VIDEO_SEARCH_FIELDS, { locale: locale_ }, () => generation !== playlistItemSearchGeneration)
+  if (matches !== null) searchedPlaylistItems.value = matches
+}, { immediate: true })
 
-  const processedVideoSearchQuery_ = processedVideoSearchQuery.value
-
-  return sortedPlaylistItems.value.filter((v) => {
-    return (typeof v.title === 'string' && v.title.toLowerCase().includes(processedVideoSearchQuery_)) ||
-      (typeof v.author === 'string' && v.author.toLowerCase().includes(processedVideoSearchQuery_))
-  })
+const filteredPlaylistItems = computed(() => {
+  if (processedVideoSearchQuery.value === '') return availablePlaylistItems.value
+  return searchedPlaylistItems.value ?? availablePlaylistItems.value
 })
 
 const isSortOrderCustom = computed(() => sortOrder.value === SORT_BY_VALUES.Custom)
 
-const sortedPlaylistItems = computed(() => {
-  if (
-    sortOrder.value === SORT_BY_VALUES.VideoDurationAscending ||
-    sortOrder.value === SORT_BY_VALUES.VideoDurationDescending
-  ) {
-    const playlistItems = getPlaylistItemsWithDuration()
-    return getSortedPlaylistItems(playlistItems, sortOrder.value, locale.value)
+/** The list as last shown, kept while a sort order waits for the remaining pages */
+let lastSortedPlaylistItems = []
+
+// Including the videos whose removal is pending, so the list does not sort
+// again for each removal and its undo.
+const sortedPlaylistItemsWithPendingDeletions = computed(() => {
+  if (isSortedByYouTube(selectedUserPlaylist.value, sortOrder.value)) {
+    return playlistItems.value
   }
-  return getSortedPlaylistItems(shownPlaylistItems.value, sortOrder.value, locale.value)
+  const videos = isDurationSortOrder(sortOrder.value) ? getPlaylistItemsWithDuration() : playlistItems.value
+  return isUserPlaylistRequested.value
+    ? getSortedPlaylistItems(videos, sortOrder.value, locale.value)
+    : getSortedRemotePlaylistItems(playlistId.value, videos, sortOrder.value, locale.value)
+})
+
+// Sorting the loaded pages after each one would reorder the list on every page,
+// so until the last one is in, the list stays as it was and sorts once.
+const sortedPlaylistItems = computed(() => {
+  if (loadingPagesForSort.value) return lastSortedPlaylistItems
+  const items = withoutPendingDeletions(sortedPlaylistItemsWithPendingDeletions.value)
+  lastSortedPlaylistItems = items
+  return items
 })
 
 const visiblePlaylistItems = computed(() => {
-  if (!isUserPlaylistRequested.value) {
-    // No filtering for non user playlists yet
-    return sortedPlaylistItems.value
-  }
+  if (!isUserPlaylistRequested.value) return filteredPlaylistItems.value
+  // Only the rendered cards follow edits of the saved videos themselves
+  return filteredPlaylistItems.value.slice(0, userPlaylistVisibleLimit.value).map(video => reactive(video))
+})
 
-  if (userPlaylistVisibleLimit.value < sometimesFilteredUserPlaylistItems.value.length) {
-    return sometimesFilteredUserPlaylistItems.value.slice(0, userPlaylistVisibleLimit.value)
-  } else {
-    return sometimesFilteredUserPlaylistItems.value
+// The search only sees loaded videos, so YouTube playlists load their remaining pages while searching
+const loadingPagesForSearch = computed(() =>
+  playlistInVideoSearchMode.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
+)
+
+// Sorting only sees loaded videos, so YouTube playlists load their remaining pages while sorted
+const loadingPagesForSort = computed(() =>
+  !isSortOrderCustom.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
+)
+
+const sortLoadingProgress = computed(() => {
+  // A season's episode count is only known once all of them are loaded
+  if (listedSeason.value !== '') return null
+
+  const loadedVideos = playlistItems.value.length
+  // Like the playlist's video count, the raw local entry count includes hidden entries.
+  // It changes together with the loaded videos, which makes this update.
+  const loaded = infoSource.value === 'local' ? fetchedLocalPlaylistItemCount : loadedVideos
+  const total = Math.max(loaded, videoCount.value)
+  return {
+    loaded,
+    total,
+    text: t('Playlist.Sort Loading Progress', { loaded: formatNumber(loaded), total: formatNumber(total) }),
   }
+})
+
+// The download prompt's video selection lists every video, so it loads the remaining pages too
+const downloadVideoSelectionOpen = ref(false)
+const loadingPagesForDownload = computed(() =>
+  downloadVideoSelectionOpen.value && !isUserPlaylistRequested.value && moreVideoDataAvailable.value && nextPageError.value === ''
+)
+
+watch([loadingPagesForSearch, loadingPagesForSort, loadingPagesForDownload, isLoadingMore, isLoading], () => {
+  if ((loadingPagesForSearch.value || loadingPagesForSort.value || loadingPagesForDownload.value) && !isLoadingMore.value && !isLoading.value) getNextPage()
 })
 
 const sortOrderIcon = computed(() => getIconForSortPreference(sortOrder.value))
 
-const SORT_BY_SELECT_VALUES = Object.values(SORT_BY_VALUES)
+const USER_SORT_BY_SELECT_VALUES = Object.values(SORT_BY_VALUES)
+
+const sortBySelectValues = computed(() =>
+  isUserPlaylistRequested.value ? USER_SORT_BY_SELECT_VALUES : remoteSortOrderValues.value
+)
 
 const sortBySelectNames = computed(() => {
-  return SORT_BY_SELECT_VALUES.map((k) => {
+  return sortBySelectValues.value.map((k) => {
     switch (k) {
       case SORT_BY_VALUES.Custom:
-        return t('Playlist.Sort By.Custom')
+        return isUserPlaylistRequested.value ? t('Playlist.Sort By.Custom') : t('Playlist.Sort By.Default')
       case SORT_BY_VALUES.DateAddedNewest:
         return t('Playlist.Sort By.DateAddedNewest')
       case SORT_BY_VALUES.DateAddedOldest:
@@ -440,29 +1012,55 @@ const sortBySelectNames = computed(() => {
 /**
  * @param {string} value
  */
-function updateUserPlaylistSortOrder(value) {
-  store.dispatch('updateUserPlaylistSortOrder', value)
+function updatePlaylistSortOrder(value) {
+  if (!isUserPlaylistRequested.value) {
+    remoteSortOrder.value = value
+    return
+  }
+  store.dispatch('updatePlaylistSortOrder', { _id: playlistId.value, sortOrder: value })
 }
 
 /** @type {import('vue').ComputedRef<number>} */
-const totalPlaylistDuration = computed(() => {
-  return shownPlaylistItems.value.reduce((acc, video) => {
-    return typeof video.lengthSeconds === 'number' ? acc + video.lengthSeconds : acc
+const totalPlaylistDuration = computed(() => sumDurations(video => video.lengthSeconds))
+
+const { getSecondsAtStartingSpeed } = useStartingSpeed(() => selectedUserPlaylist.value)
+
+/** @type {import('vue').ComputedRef<number>} */
+const totalPlaylistDurationAtSpeed = computed(() => sumDurations(getSecondsAtStartingSpeed))
+
+/** @param {(video: object) => unknown} getSeconds */
+function sumDurations(getSeconds) {
+  return shownPlaylistItems.value.reduce((sum, video) => {
+    const seconds = getSeconds(video)
+    return typeof seconds === 'number' ? sum + seconds : sum
   }, 0)
-})
+}
 
 const isDurationApproximate = computed(() => {
   return shownPlaylistItems.value.some((video) => typeof video.lengthSeconds !== 'number')
 })
 
-const noPlaylistItemsPendingDeletion = computed(() => toBeDeletedPlaylistItemIds.value.length === 0)
-
-const shownPlaylistItems = computed(() => {
-  if (tempShownPlaylistItems.value != null || noPlaylistItemsPendingDeletion.value) { return dragOrder.value }
-
-  const toBeDeletedPlaylistItemIds_ = toBeDeletedPlaylistItemIds.value
-  return playlistItems.value.filter((v) => !toBeDeletedPlaylistItemIds_.includes(v.playlistItemId))
+// User playlist search results keep their playlist position. YouTube ones keep the number they
+// have without a search, which skips hidden videos. Duration sorting copies user playlist items,
+// so those are matched by their unique playlistItemId
+const shownPlaylistItemIndexes = computed(() => {
+  const items = isUserPlaylistRequested.value ? shownPlaylistItems.value : availablePlaylistItems.value
+  return new Map(items.map((item, index) => [item.playlistItemId ?? item, index]))
 })
+
+// Items without a position show no thumbnail number.
+function shownPlaylistItemIndex(item) {
+  return shownPlaylistItemIndexes.value.get(item.playlistItemId ?? item) ?? null
+}
+
+// The external player loads the whole YouTube playlist, so its start counts hidden videos too.
+// Duration sorting can copy items missing a length, so match by stable item identity
+const playlistItemPositions = computed(() => new Map(
+  shownPlaylistItems.value.map((item, index) => [
+    isUserPlaylistRequested.value ? (item.playlistItemId ?? item) : (item.index ?? item),
+    index,
+  ])
+))
 
 const shownPlaylistItemCount = computed(() => shownPlaylistItems.value)
 
@@ -470,6 +1068,9 @@ const shownVideoCount = computed(() => isUserPlaylistRequested.value ? shownPlay
 
 function getPlaylistInfo() {
   isLoading.value = true
+  playlistError.value = ''
+  playlistErrorRetryable.value = false
+  nextPageError.value = ''
 
   if (isUserPlaylistRequested.value) {
     if (!userPlaylistsReady.value) { return }
@@ -477,13 +1078,18 @@ function getPlaylistInfo() {
     if (selectedUserPlaylist.value != null) {
       parseUserPlaylist(selectedUserPlaylist.value)
     } else {
-      showToast(t('User Playlists.SinglePlaylistView.Toast.This playlist does not exist'))
+      isLoading.value = false
+      playlistError.value = t('User Playlists.SinglePlaylistView.Toast.This playlist does not exist')
+      showTabToast({
+        message: t('User Playlists.SinglePlaylistView.Toast.This playlist does not exist'),
+        icon: ['fas', 'circle-exclamation'],
+      })
     }
   } else {
-    if (!process.env.SUPPORTS_LOCAL_API || backendPreference.value === 'invidious') {
-      getPlaylistInvidious()
+    if (!process.env.SUPPORTS_LOCAL_API || usesInvidiousApi(backendPreference.value)) {
+      return getPlaylistInvidious()
     } else {
-      getPlaylistLocal()
+      return getPlaylistLocal()
     }
   }
 }
@@ -491,6 +1097,9 @@ function getPlaylistInfo() {
 const getPlaylistInfoDebounce = debounce(getPlaylistInfo, 100)
 
 function resetState() {
+  playlistRequestGeneration++
+  releasePlaylistPreloadUi()
+  clearPlaylistPreloadComplete()
   isLoading.value = true
   playlistTitle.value = ''
   playlistDescription.value = ''
@@ -499,77 +1108,161 @@ function resetState() {
   viewCount.value = 0
   videoCount.value = 0
   lastUpdated.value = undefined
+  lastUpdatedDate.value = null
+  localLastUpdatedAt = null
   channelName.value = ''
   channelThumbnail.value = ''
   channelId.value = ''
   infoSource.value = 'local'
   showUnavailableVideosAlert.value = false
-  isUnviewable.value = false
   playlistItems.value = []
   continuationData.value = null
-  updatePageTitle()
+  showSeasons.value = []
+  showSeasonsRequested = false
+  listedSeason.value = ''
+  seasonLoading.value = false
+  seasonError.value = ''
+  nextInvidiousPlaylistPage.value = null
+  isLoadingMore.value = false
+  nextPageError.value = ''
+  playlistError.value = ''
+  playlistErrorRetryable.value = false
+  fetchedLocalPlaylistItemCount = 0
+  flushPlaylistIndexSave()
+  indexedPlaylistVideos = []
+  playlistIndexSaved = false
+  downloadVideoSelectionOpen.value = false
+  remoteSortOrder.value = SORT_BY_VALUES.Custom
+  alreadyShownNotice = false
+}
+
+/**
+ * The videos of the shown playlist from its first one, for the channel
+ * index, which keeps the members-only videos the page leaves out.
+ * @type {object[]}
+ */
+let indexedPlaylistVideos = []
+
+/**
+ * Saves the videos loaded so far to the channel index, see src/channelIndex.js.
+ * Uploads lists and mixes are not playlists of the channel's Playlists tab,
+ * and incognito tabs leave no trace.
+ * @param {object[]} videos
+ * @param {boolean} complete
+ */
+function savePlaylistToChannelIndex(videos, complete) {
+  if (isIncognitoTab.value || !store.getters.getSaveChannelData || /^(UU|RD|LL$|WL$)/.test(playlistId.value)) return
+  clearTimeout(pendingPlaylistIndexSave?.timer)
+  const args = [playlistId.value, channelId.value || null, videos, complete, videoCount.value]
+  // Each save sends the whole list, so pages loaded back to back, such as for
+  // searching or sorting, save once they stop instead of each time.
+  if (complete || !playlistIndexSaved) {
+    pendingPlaylistIndexSave = null
+    playlistIndexSaved = true
+    saveIndexedPlaylist(...args)
+  } else {
+    pendingPlaylistIndexSave = { args, timer: setTimeout(flushPlaylistIndexSave, 1500) }
+  }
+}
+
+/** @type {{ args: Parameters<typeof saveIndexedPlaylist>, timer: ReturnType<typeof setTimeout> } | null} */
+let pendingPlaylistIndexSave = null
+let playlistIndexSaved = false
+
+function flushPlaylistIndexSave() {
+  if (pendingPlaylistIndexSave === null) return
+  const { args, timer } = pendingPlaylistIndexSave
+  pendingPlaylistIndexSave = null
+  clearTimeout(timer)
+  saveIndexedPlaylist(...args)
 }
 
 async function getPlaylistLocal() {
+  const requestGeneration = playlistRequestGeneration
+  const requestedPlaylistId = playlistId.value
+  const requestIsCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
+
   try {
-    const result = await getLocalPlaylist(playlistId.value)
+    // Without its seasons, a show is still a playlist
+    showSeasonsRequested = isShowRequested.value
+    const showRequest = showSeasonsRequested
+      ? getLocalShowSeason(requestedPlaylistId).catch((error) => {
+          console.error(error)
+          return null
+        })
+      : null
+    const [result, show] = await Promise.all([requestLocalWithFallback({ backend: backendPreference.value, fallback: backendFallback.value }, undefined, signal => getLocalPlaylist(requestedPlaylistId, signal)), showRequest])
+    if (!requestIsCurrent()) return
 
-    let channelName_
+    showSeasons.value = show?.seasons ?? []
+    // A later link to the show tries again
+    if (show == null) showSeasonsRequested = false
+    const season = findRequestedSeason()
+    const listResult = season ? (await getLocalShowSeason(requestedPlaylistId, season.params)).playlist : result
+    if (!requestIsCurrent()) return
+    listedSeason.value = season?.season ?? ''
 
-    if (result.info.author) {
-      channelName_ = result.info.author.name
-    } else {
-      const subtitle = result.info.subtitle?.toString()
-      if (subtitle) {
-        const index = subtitle.lastIndexOf('•')
-        channelName_ = subtitle.substring(0, index).trim()
-      } else {
-        channelName_ = ''
-      }
-    }
+    const channelName_ = getLocalPlaylistChannelName(result.info)
+    // A season's episodes take the playlist's channel
+    channelName.value = channelName_ ?? ''
+    channelId.value = result.info.author?.id
 
-    const playlistItems_ = parseLocalPlaylistVideos(result.items)
+    const playlistItems_ = parseListedLocalPlaylistPage(listResult, 0)
+    fetchedLocalPlaylistItemCount = listResult.items.length
 
     playlistTitle.value = result.info.title
     playlistDescription.value = result.info.description ?? ''
-    firstVideoId.value = playlistItems_[0].videoId
-    playlistThumbnail.value = result.info.thumbnails[0].url
-    viewCount.value = result.info.views.toLowerCase() === 'no views' ? 0 : extractNumberFromString(result.info.views)
+    firstVideoId.value = playlistItems_[0]?.videoId ?? ''
+    playlistThumbnail.value = result.info.thumbnails[0]?.url ?? ''
+    viewCount.value = parseInRequestLanguage(result, () => parseViewCountText(result.info.views))
     videoCount.value = extractNumberFromString(result.info.total_items)
-    lastUpdated.value = result.info.last_updated ?? ''
-    channelName.value = channelName_ ?? ''
+    // YouTube.js names a missing date N/A
+    lastUpdated.value = result.info.last_updated !== 'N/A' ? (result.info.last_updated ?? '') : ''
+    localLastUpdatedAt = parseInRequestLanguage(result, () => parseLocalPlaylistLastUpdated(lastUpdated.value))
+    lastUpdatedDate.value = null
     channelThumbnail.value = result.info.author?.best_thumbnail?.url ?? ''
-    channelId.value = result.info.author?.id
     infoSource.value = 'local'
-    showUnavailableVideosAlert.value = result.menu?.items?.some((item) => item.text === 'Show unavailable videos')
+    // The menu item's text is translated, but its browse parameters aren't
+    showUnavailableVideosAlert.value = result.menu?.items?.some((item) => item.text === 'Show unavailable videos' ||
+      ['wgYCCAA%3D', 'wgYCCAA='].includes(item.endpoint?.payload?.params))
 
+    // YouTube translates the owner's name; the original one comes from the channel's feed.
+    const preferOriginalChannelName = store.getters.getAvoidTranslation === 'entire_app'
     store.dispatch('updateSubscriptionDetails', {
       channelThumbnailUrl: channelThumbnail.value,
-      channelName: channelName_,
+      channelName: preferOriginalChannelName ? undefined : channelName_,
       channelId: channelId.value
     })
+    if (preferOriginalChannelName && channelId.value) {
+      const ownerId = channelId.value
+      getOriginalChannelName(ownerId).then(originalName => {
+        if (!originalName || !requestIsCurrent()) return
+        channelName.value = originalName
+        store.dispatch('updateSubscriptionDetails', { channelId: ownerId, channelName: originalName })
+        updatePageTitle()
+        refreshPlaylistBookmarkMetadata().catch(error => console.error(error))
+      })
+    }
 
     playlistItems.value = playlistItems_
+    indexedPlaylistVideos = []
+    indexListedLocalPlaylistPage(listResult)
 
-    let shouldGetNextPage = false
-    if (result.has_continuation) {
-      continuationData.value = result
-      shouldGetNextPage = playlistItems.value.length < 100
-    }
-    // To workaround the effect of useless continuation data
-    // auto load next page again when no. of parsed items < page size
-    if (shouldGetNextPage) {
-      getNextPageLocal()
-    }
+    await refreshPlaylistBookmarkMetadata()
+    if (!requestIsCurrent()) return
+
+    continueListedLocalPlaylist(listResult)
 
     updatePageTitle()
 
     isLoading.value = false
+    // The route can have named another season, or the playlist as a show, in the meantime
+    reconcileListedSeason()
   } catch (err) {
-    if (err.message.includes('This playlist type is unviewable') ||
-        err.message.includes('The playlist does not exist')) {
-      isUnviewable.value = true
-      isLoading.value = false
+    if (!requestIsCurrent()) return
+
+    if (err?.message?.includes('This playlist type is unviewable') || isLocalPlaylistAlertError(err)) {
+      showUnviewablePlaylistError()
       return
     }
 
@@ -577,59 +1270,173 @@ async function getPlaylistLocal() {
 
     if (backendPreference.value === 'local' && backendFallback.value) {
       console.warn('Falling back to Invidious API')
-      getPlaylistInvidious()
+      return getPlaylistInvidious()
     } else {
       updatePageTitle()
       isLoading.value = false
+      playlistError.value = t("User Playlists.SinglePlaylistView['This playlist could not be loaded.']")
+      playlistErrorRetryable.value = true
     }
   }
 }
 
-async function getPlaylistInvidious() {
+/**
+ * A page of the playlist or of the listed season. A season's episodes have no
+ * position in the playlist, so the watch page finds them by their video, and no
+ * byline, so they name the show's channel.
+ * @param {import('youtubei.js').YT.Playlist} result
+ * @param {number} offset the number of entries before this page
+ */
+function parseListedLocalPlaylistPage(result, offset) {
+  if (listedSeason.value === '') {
+    return parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, offset))
+  }
+
+  const author = channelName.value || undefined
+  const authorId = channelId.value || null
+  return parseInRequestLanguage(result, () => parseLocalPlaylistPage(result.items, null))
+    .map(video => video.author == null && video.authorId == null ? { ...video, author, authorId } : video)
+}
+
+/**
+ * Saves the playlist's videos to the channel index, which a season's would replace.
+ * @param {import('youtubei.js').YT.Playlist} result
+ */
+function indexListedLocalPlaylistPage(result) {
+  if (listedSeason.value !== '') return
+
+  indexedPlaylistVideos = indexedPlaylistVideos.concat(parseInRequestLanguage(result, () => parseIndexedPlaylistPage(result.items)))
+  savePlaylistToChannelIndex(indexedPlaylistVideos, !result.has_continuation)
+}
+
+/**
+ * Keeps the first page's continuation, and fills that page when unplayable entries were
+ * filtered out. The raw item count bounds automatic continuation loading to the playlist size.
+ * @param {import('youtubei.js').YT.Playlist} result
+ */
+function continueListedLocalPlaylist(result) {
+  if (!result.has_continuation) return
+
+  continuationData.value = result
+  if (playlistItems.value.length < 100 && fetchedLocalPlaylistItemCount < videoCount.value) {
+    getNextPageLocal()
+  }
+}
+
+/**
+ * Lists the episodes of the season the route names, or the whole playlist.
+ */
+async function listSelectedSeason() {
+  const season = findRequestedSeason()
+  const requestGeneration = ++playlistRequestGeneration
+  const requestedPlaylistId = playlistId.value
+  const requestIsCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
+
+  releasePlaylistPreloadUi()
+  flushPlaylistIndexSave()
+  listedSeason.value = season?.season ?? ''
+  playlistItems.value = []
+  continuationData.value = null
+  fetchedLocalPlaylistItemCount = 0
+  indexedPlaylistVideos = []
+  playlistIndexSaved = false
+  isLoadingMore.value = false
+  nextPageError.value = ''
+  seasonError.value = ''
+  seasonLoading.value = true
+
   try {
-    const { playlist: result, nextIndex: nextIndexValue } = await invidiousGetPlaylistInfo(playlistId.value)
+    const result = season
+      ? (await getLocalShowSeason(requestedPlaylistId, season.params)).playlist
+      : await getLocalPlaylist(requestedPlaylistId)
+    if (!requestIsCurrent()) return
+
+    playlistItems.value = parseListedLocalPlaylistPage(result, 0)
+    fetchedLocalPlaylistItemCount = result.items.length
+    indexListedLocalPlaylistPage(result)
+    continueListedLocalPlaylist(result)
+  } catch (error) {
+    if (!requestIsCurrent()) return
+
+    console.error(error)
+    seasonError.value = season
+      ? t('Playlist.Season Load Failed')
+      : t("User Playlists.SinglePlaylistView['This playlist could not be loaded.']")
+  } finally {
+    if (requestIsCurrent()) seasonLoading.value = false
+  }
+}
+
+function showUnviewablePlaylistError() {
+  updatePageTitle()
+  isLoading.value = false
+  playlistError.value = t("User Playlists['This playlist is private or does not exist.']")
+}
+
+async function getPlaylistInvidious() {
+  const requestGeneration = playlistRequestGeneration
+  const requestedPlaylistId = playlistId.value
+  const requestIsCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
+
+  try {
+    const result = await invidiousGetPlaylistInfo(requestedPlaylistId, undefined, invidiousFallbackSignal({ backend: backendPreference.value, fallback: backendFallback.value }))
+    if (!requestIsCurrent()) return
 
     playlistTitle.value = result.title
     playlistDescription.value = result.description
-    firstVideoId.value = result.videos[0]?.videoId || ''
+    firstVideoId.value = result.videos[0]?.videoId ?? ''
     viewCount.value = result.viewCount
     videoCount.value = result.videoCount
     channelName.value = result.author
-    channelThumbnail.value = youtubeImageUrlToInvidious(result.authorThumbnails[2].url, currentInvidiousInstanceUrl.value)
+    const authorThumbnail = result.authorThumbnails.at(-1)?.url ?? null
+    channelThumbnail.value = youtubeImageUrlToInvidious(authorThumbnail)
     channelId.value = result.authorId
     infoSource.value = 'invidious'
 
     store.dispatch('updateSubscriptionDetails', {
-      channelThumbnailUrl: result.authorThumbnails[2].url,
+      channelThumbnailUrl: authorThumbnail,
       channelName: channelName.value,
       channelId: channelId.value
     })
 
-    const dateString = new Date(result.updated * 1000)
-    lastUpdated.value = dateString.toLocaleDateString(locale.value, { year: 'numeric', month: 'short', day: 'numeric' })
+    lastUpdatedDate.value = result.updated == null ? null : new Date(result.updated * 1000)
+    updateLastUpdatedDate()
 
     playlistItems.value = result.videos
-    nextIndex.value = nextIndexValue
+    await refreshPlaylistBookmarkMetadata()
+    if (!requestIsCurrent()) return
+    const hasMorePages = hasMoreInvidiousPlaylistPages(
+      result.videoCount,
+      1,
+      result.videos.length,
+      result.pageVideoCount
+    )
+    savePlaylistToChannelIndex(result.videos, !hasMorePages)
+    nextInvidiousPlaylistPage.value = hasMorePages
+      ? 2
+      : null
 
     updatePageTitle()
 
     isLoading.value = false
   } catch (err) {
+    if (!requestIsCurrent()) return
+
     console.error(err)
 
-    if (err.message.includes('Could not extract playlistSidebarRenderer')) {
-      isUnviewable.value = true
-      isLoading.value = false
+    if (err?.message?.includes('Could not extract playlistSidebarRenderer')) {
+      showUnviewablePlaylistError()
       return
     }
 
-    if (process.env.SUPPORTS_LOCAL_API && backendPreference.value === 'invidious' && backendFallback.value) {
-      console.warn('Error getting data with Invidious, falling back to local backend')
-      getPlaylistLocal()
+    if (process.env.SUPPORTS_LOCAL_API && usesInvidiousApi(backendPreference.value) && backendFallback.value) {
+      showInvidiousFallbackToast(backendPreference.value)
+      return getPlaylistLocal()
     } else {
       updatePageTitle()
       isLoading.value = false
-      // TODO: Show toast with error message
+      playlistError.value = t("User Playlists.SinglePlaylistView['This playlist could not be loaded.']")
+      playlistErrorRetryable.value = true
     }
   }
 }
@@ -646,15 +1453,17 @@ function parseUserPlaylist(playlist) {
     firstVideoPlaylistItemId.value = ''
   }
 
-  const dateString = new Date(playlist.lastUpdatedAt)
-  lastUpdated.value = dateString.toLocaleDateString(locale.value, { year: 'numeric', month: 'short', day: 'numeric' })
+  lastUpdatedDate.value = new Date(playlist.lastUpdatedAt)
+  updateLastUpdatedDate()
   viewCount.value = 0
   channelName.value = ''
   channelThumbnail.value = ''
   channelId.value = ''
   infoSource.value = 'user'
 
-  playlistItems.value = playlist.videos
+  // Without undoing moves that are still being saved. Raw, as sorting and
+  // adding up thousands of videos through reactive proxies is many times slower.
+  playlistItems.value = withPendingOrder(playlist._id, toRaw(playlist.videos))
 
   updatePageTitle()
 
@@ -663,9 +1472,50 @@ function parseUserPlaylist(playlist) {
 
 // react to route changes...
 watch(playlistId, () => {
+  if (!isOwnRoute()) {
+    // Responses for the playlist the page is leaving are no longer shown
+    playlistRequestGeneration++
+    return
+  }
+  // Another playlist opens in the same page, which runs no navigation hook
+  removeToBeDeletedVideosSometimes()
   resetState()
+  // The search box and edit mode start fresh for the next playlist, so their state must too.
+  videoSearchQuery.value = searchQueryTextPresent.value ? searchQueryTextRequested.value : ''
+  playlistInEditMode.value = false
   getPlaylistInfoDebounce()
 })
+
+/**
+ * Lists the season the route names, after loading the seasons when a link
+ * opened the shown playlist again as a show.
+ */
+async function reconcileListedSeason() {
+  if (!isOwnRoute() || isLoading.value || playlistError.value || infoSource.value !== 'local') return
+
+  if (isShowRequested.value && !showSeasonsRequested) {
+    showSeasonsRequested = true
+    const requestGeneration = playlistRequestGeneration
+    const requestedPlaylistId = playlistId.value
+    try {
+      const { seasons } = await getLocalShowSeason(requestedPlaylistId)
+      if (requestGeneration !== playlistRequestGeneration || requestedPlaylistId !== playlistId.value) return
+      showSeasons.value = seasons
+      // A saved playlist opened as a show reopens as one
+      refreshPlaylistBookmarkMetadata().catch(error => console.error(error))
+    } catch (error) {
+      console.error(error)
+      // Without its seasons, a show is still a playlist; a later link to it tries again
+      if (requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value) showSeasonsRequested = false
+      return
+    }
+  }
+
+  if (selectedSeason.value !== listedSeason.value || seasonError.value) listSelectedSeason()
+}
+
+// Choosing a season, or going back to the previous one, lists its episodes
+watch([requestedSeason, isShowRequested], reconcileListedSeason)
 
 watch(userPlaylistsReady, () => {
   // Fetch from local store when playlist data ready
@@ -673,6 +1523,15 @@ watch(userPlaylistsReady, () => {
 
   getPlaylistInfoDebounce()
 })
+
+// Opening a synced playlist brings in changes on YouTube, also moved videos,
+// which the sync does not see, and opening a copied one can add new videos of
+// its source.
+watch([playlistId, userPlaylistsReady], () => {
+  if (!isUserPlaylistRequested.value || !selectedUserPlaylist.value) return
+  if (selectedUserPlaylist.value.youTube) refreshYouTubePlaylist(selectedUserPlaylist.value._id)
+  addNewSourceVideosToPlaylist(selectedUserPlaylist.value._id, { ifOlderThan: 60_000 })
+}, { immediate: true })
 
 // Fetch from local store when current user playlist changed
 watch(selectedUserPlaylist, () => {
@@ -702,45 +1561,38 @@ watch(selectedUserPlaylistVideoCount, async () => {
   getPlaylistInfo()
 })
 
+// Repairs edit the saved videos in place, which can change their order and total duration
+watch(() => store.getters.getPlaylistMetadataVersion, () => {
+  if (isUserPlaylistRequested.value) playlistItems.value = playlistItems.value.slice()
+})
+
 const historyCacheById = computed(() => store.getters.getHistoryCacheById)
 
 function getPlaylistItemsWithDuration() {
-  const modifiedPlaylistItems = deepCopy(shownPlaylistItems.value)
-  let anyVideoMissingDuration = false
-
-  modifiedPlaylistItems.forEach(video => {
-    if (videoDurationPresent(video)) { return }
-
-    const videoHistory = historyCacheById[video.videoId]
-
-    if (typeof videoHistory !== 'undefined') {
-      const fetchedLengthSeconds = videoDurationWithFallback(videoHistory)
-      video.lengthSeconds = fetchedLengthSeconds
-
-      // if the video duration is 0, it will be the fallback value, so mark it as missing a duration
-      if (fetchedLengthSeconds === 0) {
-        anyVideoMissingDuration = true
-      }
-    } else {
-      // Mark at least one video have no duration, show notice later
-      // Also assign fallback duration here
-      anyVideoMissingDuration = true
-      video.lengthSeconds = 0
-    }
-  })
+  store.getters.getHistoryEntriesRevision // eslint-disable-line no-unused-expressions
+  const { items, anyVideoMissingDuration } = fillMissingPlaylistVideoDurations(
+    playlistItems.value,
+    toRaw(historyCacheById.value)
+  )
 
   // Show notice if not already shown before returning playlist items
   if (anyVideoMissingDuration && !alreadyShownNotice) {
-    showToast(t('User Playlists.SinglePlaylistView.Toast.This playlist has a video with a duration error'), 5000)
+    showTabToast({
+      message: t('User Playlists.SinglePlaylistView.Toast.This playlist has a video with a duration error'),
+      time: 5000,
+      icon: ['fas', 'circle-exclamation'],
+    })
     alreadyShownNotice = true
   }
 
-  return modifiedPlaylistItems
+  return items
 }
 
-function getNextPage() {
+async function getNextPage() {
+  if (isLoadingMore.value) return
+
   if (process.env.SUPPORTS_LOCAL_API && infoSource.value === 'local') {
-    getNextPageLocal()
+    return await getNextPageLocal()
   } else if (infoSource.value === 'user') {
     // Stop users from spamming the load more button, by replacing it with a loading symbol until the newly added items are renderered
     isLoadingMore.value = true
@@ -755,330 +1607,99 @@ function getNextPage() {
       isLoadingMore.value = false
     })
   } else if (infoSource.value === 'invidious') {
-    getNextPageInvidious()
+    return await getNextPageInvidious()
+  }
+}
+
+/**
+ * Loads the next page, or shows why it failed, so it can be tried again.
+ * @param {(isCurrent: () => boolean) => Promise<void>} loadPage
+ */
+async function loadNextPage(loadPage) {
+  const requestGeneration = playlistRequestGeneration
+  const requestedPlaylistId = playlistId.value
+  const isCurrent = () => requestGeneration === playlistRequestGeneration && requestedPlaylistId === playlistId.value
+
+  isLoadingMore.value = true
+  nextPageError.value = ''
+  try {
+    await loadPage(isCurrent)
+  } catch (error) {
+    if (!isCurrent()) return
+    console.error(error)
+    nextPageError.value = t("User Playlists.SinglePlaylistView['More videos could not be loaded.']")
+  } finally {
+    if (isCurrent()) isLoadingMore.value = false
   }
 }
 
 async function getNextPageLocal() {
-  isLoadingMore.value = true
+  if (isLoadingMore.value || continuationData.value == null) return
 
-  const result = await getLocalPlaylistContinuation(continuationData.value)
+  await loadNextPage(async (isCurrent) => {
+    let shouldGetNextPage
+    do {
+      shouldGetNextPage = false
+      const result = await getLocalPlaylistContinuation(continuationData.value)
+      if (!isCurrent()) return
 
-  let shouldGetNextPage = false
+      if (result) {
+        const parsedVideos = parseListedLocalPlaylistPage(result, fetchedLocalPlaylistItemCount)
+        fetchedLocalPlaylistItemCount += result.items.length
+        playlistItems.value = playlistItems.value.concat(parsedVideos)
+        indexListedLocalPlaylistPage(result)
 
-  if (result) {
-    const parsedVideos = parseLocalPlaylistVideos(result.items)
-    playlistItems.value = playlistItems.value.concat(parsedVideos)
+        if (result.has_continuation) {
+          continuationData.value = result
 
-    if (result.has_continuation) {
-      continuationData.value = result
-
-      // To workaround the effect of useless continuation data
-      // auto load next page again when no. of parsed items < page size
-      shouldGetNextPage = parsedVideos.length < 100
-    } else {
-      continuationData.value = null
-    }
-  } else {
-    continuationData.value = null
-  }
-
-  isLoadingMore.value = false
-
-  if (shouldGetNextPage) {
-    getNextPageLocal()
-  }
+          // Keep crossing pages that contain filtered entries until this page is
+          // full or every advertised playlist item has been fetched.
+          shouldGetNextPage = parsedVideos.length < 100 && fetchedLocalPlaylistItemCount < videoCount.value
+        } else {
+          continuationData.value = null
+        }
+      } else {
+        continuationData.value = null
+      }
+    } while (shouldGetNextPage)
+  })
 }
 
 async function getNextPageInvidious() {
-  isLoadingMore.value = true
+  if (isLoadingMore.value || nextInvidiousPlaylistPage.value == null) return
 
-  const { playlist: result, nextIndex: nextIndexValue } = await invidiousGetPlaylistInfo(playlistId.value, nextIndex.value)
-  playlistItems.value.push(...result.videos)
-  nextIndex.value = nextIndexValue
+  const requestedPage = nextInvidiousPlaylistPage.value
+  await loadNextPage(async (isCurrent) => {
+    const result = await invidiousGetPlaylistInfo(playlistId.value, requestedPage)
+    if (!isCurrent()) return
 
-  isLoadingMore.value = false
+    const mergedVideos = mergeInvidiousPlaylistVideos(playlistItems.value, result.videos)
+    playlistItems.value = mergedVideos
+    firstVideoId.value ||= mergedVideos[0]?.videoId ?? ''
+    const hasMorePages = hasMoreInvidiousPlaylistPages(
+      videoCount.value,
+      requestedPage,
+      mergedVideos.length,
+      result.pageVideoCount
+    )
+    nextInvidiousPlaylistPage.value = hasMorePages
+      ? requestedPage + 1
+      : null
+    savePlaylistToChannelIndex(mergedVideos, !hasMorePages)
+  })
 }
 
+// YouTube orders Liked videos by when they were liked.
+const isYouTubeLikedVideos = computed(() => selectedUserPlaylist.value?.youTube?.playlistId === 'LL')
+
 const canMoveVideos = computed(() => {
-  return isUserPlaylistRequested.value && !playlistInVideoSearchMode.value && isSortOrderCustom.value && noPlaylistItemsPendingDeletion.value
+  return isUserPlaylistRequested.value && !playlistInVideoSearchMode.value && isSortOrderCustom.value &&
+    !pendingDeletionRemovalInProgress.value && !isYouTubeLikedVideos.value
 })
 
 const videoDraggingPossible = computed(() => {
-  return isUserPlaylistRequested.value && isSortOrderCustom.value && shownPlaylistItems.value.length >= 2
+  return canMoveVideos.value && shownPlaylistItems.value.length >= 2
 })
-
-/**
- * @param {string} videoId
- * @param {string} playlistItemId
- */
-function moveVideoUp(videoId, playlistItemId) {
-  const playlistItems_ = playlistItems.value.slice()
-
-  const index = playlistItems_.findIndex((video) => {
-    return video.videoId === videoId && video.playlistItemId === playlistItemId
-  })
-
-  if (index === -1) {
-    return
-  }
-
-  if (index === 0) {
-    showToast(t('User Playlists.SinglePlaylistView.Toast["This video cannot be moved up."]'))
-    return
-  }
-
-  [playlistItems_[index], playlistItems_[index - 1]] = [playlistItems_[index - 1], playlistItems_[index]]
-
-  savePlaylistOrder(playlistItems_)
-}
-
-/**
- * @param {string} videoId
- * @param {string} playlistItemId
- */
-function moveVideoDown(videoId, playlistItemId) {
-  const playlistItems_ = playlistItems.value.slice()
-
-  const index = playlistItems_.findIndex((video) => {
-    return video.videoId === videoId && video.playlistItemId === playlistItemId
-  })
-
-  if (index === -1) {
-    return
-  }
-
-  if (index + 1 >= playlistItems_.length) {
-    showToast(t('User Playlists.SinglePlaylistView.Toast["This video cannot be moved down."]'))
-    return
-  }
-
-  [playlistItems_[index], playlistItems_[index + 1]] = [playlistItems_[index + 1], playlistItems_[index]]
-
-  savePlaylistOrder(playlistItems_)
-}
-
-/**
- * @param {string} videoId
- * @param {string} playlistItemId
- */
-function moveVideoToTheTop(videoId, playlistItemId) {
-  const playlistItems_ = playlistItems.value.slice()
-
-  const index = playlistItems_.findIndex((video) => {
-    return video.videoId === videoId && video.playlistItemId === playlistItemId
-  })
-
-  if (index === -1) {
-    return
-  }
-
-  if (index === 0) {
-    showToast(t('User Playlists.SinglePlaylistView.Toast["This video cannot be moved up."]'))
-    return
-  }
-
-  const videoObject = playlistItems_[index]
-  playlistItems_.splice(index, 1)
-  playlistItems_.unshift(videoObject)
-
-  savePlaylistOrder(playlistItems_)
-}
-
-/**
- * @param {string} videoId
- * @param {string} playlistItemId
- */
-function moveVideoToTheBottom(videoId, playlistItemId) {
-  const playlistItems_ = playlistItems.value.slice()
-
-  const index = playlistItems_.findIndex((video) => {
-    return video.videoId === videoId && video.playlistItemId === playlistItemId
-  })
-
-  if (index === -1) {
-    return
-  }
-
-  if (index === playlistItems_.length - 1) {
-    showToast(t('User Playlists.SinglePlaylistView.Toast["This video cannot be moved down."]'))
-    return
-  }
-
-  const videoObject = playlistItems_[index]
-  playlistItems_.splice(index, 1)
-  playlistItems_.push(videoObject)
-
-  savePlaylistOrder(playlistItems_)
-}
-
-function savePlaylistOrder(items) {
-  const playlist = {
-    playlistName: playlistTitle.value,
-    protected: selectedUserPlaylist.value.protected,
-    description: playlistDescription.value,
-    videos: deepCopy(items),
-    _id: playlistId.value
-  }
-
-  try {
-    store.dispatch('updatePlaylist', playlist)
-    playlistItems.value = items
-  } catch (e) {
-    showToast(t('User Playlists.SinglePlaylistView.Toast["There was an issue with updating this playlist."]'))
-    console.error(e)
-  }
-}
-
-const draggablePlaylistRow = '.draggable[data-playlist-drag-index]'
-const pageDragScroll = { ...DRAG_SCROLL, fastEdgeRatio: DRAG_SCROLL.edgeRatio / 2, viewportEdgeSize: 0 }
-const setPageScrollSpeed = useDragScroll(offset => window.scrollBy(0, offset))
-let headerBottom = 0
-let isFastScrolling = false
-let reorderOnDrop = false
-
-function startPlaylistDrag(event) {
-  if (!event.target.matches(draggablePlaylistRow)) { return }
-
-  event.dataTransfer.effectAllowed = 'move'
-  event.dataTransfer.setData('text/plain', '_')
-  startReorder(visiblePlaylistItems.value[Number(event.target.dataset.playlistDragIndex)])
-  headerBottom = document.querySelector('.topNav')?.getBoundingClientRect().bottom ?? 0
-  document.addEventListener('dragenter', updatePageDragScroll, true)
-  document.addEventListener('dragover', updatePageDragScroll, true)
-  document.addEventListener('dragleave', pausePageDragScroll, true)
-  document.addEventListener('dragend', finishPlaylistDrag)
-}
-
-function updatePageDragScroll(event) {
-  const pointerY = event.clientY
-  const viewportHeight = window.innerHeight
-  const speed = getVerticalScrollSpeed(
-    { top: pointerY, bottom: pointerY },
-    { top: headerBottom, bottom: viewportHeight },
-    pointerY,
-    viewportHeight,
-    pageDragScroll
-  )
-  isFastScrolling = Math.abs(speed) === DRAG_SCROLL.fastSpeed
-  reorderOnDrop ||= isFastScrolling
-  setPageScrollSpeed(speed)
-}
-
-function pausePageDragScroll(event) {
-  if (event.relatedTarget) { return }
-
-  isFastScrolling = false
-  setPageScrollSpeed(0)
-}
-
-function stopPageDragScroll() {
-  isFastScrolling = false
-  reorderOnDrop = false
-  setPageScrollSpeed(0)
-  document.removeEventListener('dragenter', updatePageDragScroll, true)
-  document.removeEventListener('dragover', updatePageDragScroll, true)
-  document.removeEventListener('dragleave', pausePageDragScroll, true)
-  document.removeEventListener('dragend', finishPlaylistDrag)
-}
-
-const previewPlaylistReorder = throttle(index => {
-  previewReorder(index)
-  reorderOnDrop = false
-}, 100)
-
-function previewPlaylistDrag(event) {
-  if (!isVideoDragging.value || isFastScrolling) { return }
-
-  const row = event.target.closest(draggablePlaylistRow)
-  if (!row) { return }
-
-  const index = Number(row.dataset.playlistDragIndex)
-  if (index !== draggedIndex.value) { previewPlaylistReorder(index) }
-}
-
-function acceptPlaylistDrag(event) {
-  if (event.target.closest(draggablePlaylistRow)) { event.preventDefault() }
-}
-
-function dropPlaylistDrag(event) {
-  const row = event.target.closest(draggablePlaylistRow)
-  if (!row) { return }
-
-  event.preventDefault()
-
-  if (isVideoDragging.value && reorderOnDrop) {
-    const index = Number(row.dataset.playlistDragIndex)
-    if (index !== draggedIndex.value) { previewReorder(index) }
-  }
-}
-
-function finishPlaylistDrag() {
-  stopPageDragScroll()
-  const order = finishReorder(true)
-  if (order) { savePlaylistOrder(order) }
-  tempShownPlaylistItems.value = null
-}
-
-/**
- * @param {string} videoId
- * @param {string} playlistItemId
- */
-function removeVideoFromPlaylist(videoId, playlistItemId) {
-  try {
-    const foundVideo = playlistItems.value.some((video) => {
-      return video.videoId === videoId && video.playlistItemId === playlistItemId
-    })
-
-    if (foundVideo) {
-      toBeDeletedPlaylistItemIds.value.push(playlistItemId)
-      videosWithPlaylistToUnset.value.push(videoId)
-
-      // Only show toast when no existing toast shown
-      if (undoToastAbortController == null) {
-        undoToastAbortController = new AbortController()
-
-        const timeoutMs = 5000
-        const actualRemoveVideosTimeout = setTimeout(() => {
-          removeToBeDeletedVideosSometimes()
-        }, timeoutMs)
-
-        showToast(
-          t('User Playlists.SinglePlaylistView.Toast["Video has been removed. Click here to undo."]'),
-          timeoutMs,
-          () => {
-            clearTimeout(actualRemoveVideosTimeout)
-            toBeDeletedPlaylistItemIds.value = []
-            videosWithPlaylistToUnset.value = []
-            undoToastAbortController = null
-          },
-          undoToastAbortController.signal,
-        )
-      }
-    }
-  } catch (e) {
-    showToast(t('User Playlists.SinglePlaylistView.Toast.There was a problem with removing this video'))
-    console.error(e)
-  }
-}
-
-async function removeToBeDeletedVideosSometimes() {
-  if (isLoading.value) { return }
-
-  if (toBeDeletedPlaylistItemIds.value.length > 0) {
-    await store.dispatch('removeVideos', {
-      _id: playlistId.value,
-      // Create new non-reactive arrays to avoid Electron erroring about Proxy objects not being clonable
-      playlistItemIds: [...toBeDeletedPlaylistItemIds.value],
-      videoIds: [...videosWithPlaylistToUnset.value],
-    })
-
-    toBeDeletedPlaylistItemIds.value = []
-    videosWithPlaylistToUnset.value = []
-    undoToastAbortController?.abort()
-    undoToastAbortController = null
-  }
-}
 
 function updatePageTitle() {
   const playlistTitle_ = playlistTitle.value
@@ -1098,8 +1719,13 @@ function updatePageTitle() {
     }
   }
 
-  store.commit('setAppTitle', titleText)
+  // Not the route, which tabs show until a page names itself
+  setTabTitle(titleText || (playlistError.value ? t('Playlist.Playlist Title Unavailable') : titleText))
 }
+
+watch(playlistError, error => {
+  if (error) updatePageTitle()
+})
 
 /**
  * @param {string} value
@@ -1107,25 +1733,28 @@ function updatePageTitle() {
 function handleVideoSearchQueryChange(value) {
   videoSearchQuery.value = value
 
-  saveStateInRouter(value)
+  replaceRouteParameter('searchQueryText', value)
 }
 
 /**
- * @param {string} query
+ * @param {'season' | 'searchQueryText'} name
+ * @param {string} value
  */
-async function saveStateInRouter(query) {
-  const routeQuery = {
-    playlistType: route.query.playlistType,
-  }
+async function replaceRouteParameter(name, value) {
+  // Keep the other parameters, such as the linked thumbnail of YouTube playlists
+  const routeQuery = { ...route.query }
+  delete routeQuery[name]
 
-  if (query !== '') {
-    routeQuery.searchQueryText = query
+  if (value !== '') {
+    routeQuery[name] = value
   }
 
   try {
+    // Searching and choosing a season keep the scroll position like other filters instead of jumping to the top
     await router.replace({
       path: `/playlist/${playlistId.value}`,
       query: routeQuery,
+      state: { preserveScroll: true },
     })
   } catch (failure) {
     if (isNavigationFailure(failure, NavigationFailureType.duplicated)) {
@@ -1136,12 +1765,12 @@ async function saveStateInRouter(query) {
   }
 }
 
-if (isUserPlaylistRequested.value && searchQueryTextPresent.value) {
+if (searchQueryTextPresent.value) {
   handleVideoSearchQueryChange(searchQueryTextRequested.value)
 }
 
 function handleResize() {
-  forceListView.value = window.innerWidth <= MOBILE_WIDTH_THRESHOLD || window.innerHeight <= PLAYLIST_HEIGHT_FORCE_LIST_THRESHOLD
+  compactLayout.value = window.innerWidth <= MOBILE_WIDTH_THRESHOLD || window.innerHeight <= PLAYLIST_HEIGHT_COMPACT_THRESHOLD
 }
 
 function handleCloseAlert() {
@@ -1155,27 +1784,67 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  stopPageDragScroll()
+  playlistRequestGeneration++
+  playlistItemSearchGeneration++
+  // A load scheduled just before leaving would otherwise fetch the playlist,
+  // update subscription details and set the tab title for a disposed view.
+  getPlaylistInfoDebounce.cancel()
+  flushPlaylistIndexSave()
+  releasePlaylistPreloadUi()
+  clearPlaylistPreloadComplete()
+  removePlaybackSourceCacheChangeListener()
   window.removeEventListener('resize', handleResize)
 })
 
-onBeforeRouteLeave((to) => {
+// Cache the playlist only when transitioning to one of its videos, so returning
+// from the watch page can reuse it without a refetch.
+function cachePlaylistForWatchTransition(to) {
   if (!isLoading.value && to.path.startsWith('/watch') && to.query.playlistId === playlistId.value) {
+    // Watch pages play the whole show, also in new tabs and when they keep playing
+    // while another season is chosen, so they load it themselves.
+    if (listedSeason.value !== '') {
+      store.commit('setCachedPlaylist', { tabId, value: null })
+      return
+    }
+
     store.commit('setCachedPlaylist', {
-      id: playlistId.value,
-      title: playlistTitle.value,
-      totalVideoCount: videoCount.value,
-      channelName: channelName.value,
-      channelId: channelId.value,
-      items: sortedPlaylistItems.value,
-      continuationData: continuationData.value
-        ? extractLocalCacheablePlaylistContinuation(continuationData.value)
-        : null,
-      nextIndex: nextIndex.value,
+      tabId,
+      value: {
+        id: playlistId.value,
+        title: playlistTitle.value,
+        totalVideoCount: videoCount.value,
+        channelName: channelName.value,
+        channelId: channelId.value,
+        // In load order, as the watch page sorts them itself and an uploads
+        // list sorts oldest first by reversing it
+        items: filterAvailablePlaylistItems(shownPlaylistItems.value),
+        sortOrder: isUserPlaylistRequested.value ? undefined : sortOrder.value,
+        fetchedLocalPlaylistItemCount,
+        continuationData: continuationData.value
+          ? extractLocalCacheablePlaylistContinuation(continuationData.value)
+          : null,
+        nextInvidiousPage: nextInvidiousPlaylistPage.value,
+      }
     })
   }
+}
 
-  removeToBeDeletedVideosSometimes()
+// A query-only router.replace (e.g. updating the search query) keeps us on this
+// same playlist route and must not flush pending deletions before the undo
+// window elapses.
+function isDepartureFromThisPlaylist(to) {
+  return to.path !== `/playlist/${playlistId.value}`
+}
+
+useTabLifecycle({
+  beforeNavigate: ({ to }) => {
+    cachePlaylistForWatchTransition(to)
+
+    if (isDepartureFromThisPlaylist(to)) {
+      removeToBeDeletedVideosSometimes()
+    }
+  },
+  beforeDispose: removeToBeDeletedVideosSometimes
 })
 </script>
 

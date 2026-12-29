@@ -1,0 +1,54 @@
+:global(.promptCard.videoSummaryPrompt.fixedLayout) {
+  inline-size: min(560px, 100%);
+  block-size: auto;
+  margin-inline: auto;
+}
+
+.summaryHeader {
+  flex: 0 0 auto;
+}
+
+/* Keeps the default top margin that other prompt titles use as their top padding */
+.summaryTitle {
+  margin-block-end: 0;
+}
+
+.summaryVideoTitle {
+  margin-block: 4px 0;
+  color: var(--secondary-text-color);
+  overflow-wrap: anywhere;
+}
+
+/* Short landscape windows, such as phones turned sideways, keep the header to
+   two short lines to leave the summary most of the height. */
+@media (orientation: landscape) and (height <= 600px) {
+  .summaryTitle {
+    margin-block-start: 0;
+    font-size: 1.25rem;
+  }
+
+  .summaryVideoTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.summaryParagraph,
+.summaryStatus {
+  margin-block: 0 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.summaryDisclaimer {
+  margin: 0;
+  color: var(--secondary-text-color);
+  font-size: 0.875em;
+}
+
+.summaryClose {
+  min-block-size: 48px;
+  inline-size: 100%;
+  margin: 0;
+}

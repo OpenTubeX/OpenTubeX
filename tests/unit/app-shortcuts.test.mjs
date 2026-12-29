@@ -1,0 +1,249 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { getAppShortcutPath } from '../../src/renderer/helpers/appShortcuts.js'
+import {
+  requestSubscriptionFeedRefresh,
+  takeSubscriptionFeedRefreshRequest,
+} from '../../src/renderer/helpers/subscriptionFeedRefreshRequest.js'
+import { getTabShareLink } from '../../src/renderer/helpers/share.js'
+import { loadCapacitorIntegrations } from '../helpers/capacitor-integrations.mjs'
+import { setUpApp } from '../helpers/app.mjs'
+
+const pages = ['subscriptions', 'refreshSubscriptions', 'userplaylists', 'history', 'downloads']
+
+test('unknown shortcut IDs cannot navigate to arbitrary routes', () => {
+  for (const id of ['settings', '../history', '/history', '__proto__', '', null, undefined]) {
+    assert.equal(getAppShortcutPath(id), null)
+  }
+})
+
+test('retained startup clicks and running-app clicks navigate and update localized shortcuts', async () => {
+  const listeners = new Map()
+  const paths = []
+  const youtubeLinks = []
+  const updates = []
+  const wakeStates = []
+  let settingsOpen = true
+  let updateLocale
+  const appWindow = new EventTarget()
+  let searchFocusRequests = 0
+  appWindow.addEventListener('opentubex:focus-search', () => { searchFocusRequests++ })
+  const locale = { value: 'en-US' }
+  const refreshRequests = []
+  let startupLaunchUrl = 'opentubex://https//www.youtube.com/feed/history'
+  // A link tapped while the app is still starting, after the launch URL.
+  let newerStartupTap = null
+  const oidcCallbacks = []
+  const linkErrors = []
+  const stand = {
+    window: appWindow,
+    document: { addEventListener() {}, getElementById: () => null },
+    console: { error: (...args) => linkErrors.push(args) },
+    playDownloadFromHomeWidget: async id => { paths.push(`download:${id}`) },
+    CapacitorApp: {
+      addListener: async (name, callback) => {
+        listeners.set(name, callback)
+        // Native plugins also retain the launch URL until the renderer subscribes.
+        if (name === 'appUrlOpen') callback({ url: startupLaunchUrl })
+      },
+      getState: async () => {
+        if (newerStartupTap) listeners.get('appUrlOpen')({ url: newerStartupTap })
+        return { isActive: true }
+      },
+      getLaunchUrl: async () => ({ url: startupLaunchUrl }),
+    },
+    AppShortcuts: {
+      addListener: async (name, callback) => {
+        assert.equal(name, 'click')
+        listeners.set(name, callback)
+        // Native plugins retain shortcut clicks until the renderer subscribes.
+        await callback({ shortcutId: 'subscriptions' })
+      },
+      set: async ({ shortcuts }) => { updates.push(shortcuts) },
+    },
+    playbackScreenWake: { setAppActive: active => wakeStates.push(active) },
+    watch: (labels, callback, options) => {
+      if (typeof labels === 'function') return
+      assert.equal(options.immediate, true)
+      // The labels are watched rather than the locale, as messages can change without it.
+      updateLocale = () => callback(labels.map(label => label()))
+      updateLocale()
+    },
+    requestSubscriptionFeedRefresh: () => { refreshRequests.push(paths.length) },
+    openInternalPath: ({ path, query }) => {
+      assert.equal(settingsOpen, false, 'settings must not cover the destination')
+      paths.push(query ? `${path}?${new URLSearchParams(query)}` : path)
+    },
+  }
+  const integrations = await loadCapacitorIntegrations({
+    store: {
+      getters: {},
+      dispatch: async (action, view) => {
+        if (action === 'showSettingsWindow') {
+          paths.push(`settings:${view}`)
+          return
+        }
+        if (action === 'receiveSyncServerOidcCallback') {
+          oidcCallbacks.push(view)
+          return
+        }
+        assert.equal(action, 'hideSettingsWindow')
+        settingsOpen = false
+      },
+    },
+    t: key => `${locale.value}:${key}`,
+    dataReady: { value: true },
+    isAnyPromptOpen: { value: false },
+    handleYoutubeLink: url => { youtubeLinks.push(url) },
+  }, stand)
+  const enable = integrations.enableCapacitorIntegrations
+  await enable(Promise.resolve())
+  assert.deepEqual(wakeStates, [true])
+  assert.deepEqual(paths, ['/subscriptions'])
+  for (const page of pages.slice(1)) {
+    settingsOpen = true
+    await listeners.get('click')({ shortcutId: page })
+  }
+  await listeners.get('click')({ shortcutId: 'settings' })
+  assert.deepEqual(paths, ['/subscriptions', '/subscriptions', '/userplaylists', '/history', 'settings:downloads'])
+  assert.deepEqual(refreshRequests, [1], 'only the refresh shortcut requests a refresh, before opening the page')
+  listeners.get('appUrlOpen')({ url: 'https://youtu.be/123' })
+  listeners.get('appUrlOpen')({ url: 'opentubex://https://www.youtube.com/watch?v=jNQXAC9IVRw' })
+  listeners.get('appUrlOpen')({ url: 'opentubex://https//www.youtube.com/feed/subscriptions' })
+  // Links wait for the restored tabs
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(youtubeLinks, ['https://www.youtube.com/feed/history', 'https://youtu.be/123', 'https://www.youtube.com/watch?v=jNQXAC9IVRw', 'https://www.youtube.com/feed/subscriptions'])
+  for (const page of ['subscriptions', 'watch-later', 'search', 'stats', 'downloads', 'download/7']) {
+    settingsOpen = true
+    listeners.get('appUrlOpen')({ url: `opentubex://open/${page}` })
+    await new Promise(resolve => setImmediate(resolve))
+  }
+  assert.deepEqual(paths.slice(pages.length), ['/subscriptions', '/playlist/watchLater?playlistType=user', '/stats', 'settings:downloads', 'download:7'])
+  assert.equal(searchFocusRequests, 1)
+  assert.equal(youtubeLinks.length, 4, 'widget pages must not be treated as YouTube links')
+  assert.equal(updates[0].length, 4, 'iOS and Pixel launchers show four shortcuts')
+  assert.equal(updates[0][2].title, 'en-US:History.History')
+  assert.equal(updates[0][0].path, undefined, 'paths stay out of the native shortcut list')
+  locale.value = 'de-DE'
+  updateLocale()
+  assert.equal(updates[1][2].title, 'de-DE:History.History')
+
+  // A newer link tapped during startup stays the destination instead of the launch URL.
+  newerStartupTap = 'https://youtu.be/456'
+  const openedBefore = youtubeLinks.length
+  await enable(Promise.resolve())
+  assert.deepEqual(youtubeLinks.slice(openedBefore), ['https://youtu.be/456'])
+
+  // A sign-in callback is not a destination, so a newer tap does not replace it.
+  startupLaunchUrl = 'opentubex://oidc?token=a.b.c'
+  await enable(Promise.resolve())
+  assert.deepEqual(oidcCallbacks, ['opentubex://oidc?token=a.b.c'])
+
+  // Nor does a sign-in callback that arrives during startup replace the launch URL.
+  startupLaunchUrl = 'https://youtu.be/789'
+  newerStartupTap = 'opentubex://oidc?token=d.e.f'
+  const openedBeforeCallback = youtubeLinks.length
+  await enable(Promise.resolve())
+  assert.deepEqual(youtubeLinks.slice(openedBeforeCallback), ['https://youtu.be/789'])
+  assert.deepEqual(oidcCallbacks, ['opentubex://oidc?token=a.b.c', 'opentubex://oidc?token=d.e.f'])
+
+  // A launch link that cannot open, such as a widget download whose lookup
+  // fails, is reported and does not hold up startup.
+  startupLaunchUrl = 'opentubex://open/download/7'
+  newerStartupTap = null
+  integrations.playDownloadFromHomeWidget = async () => { throw new Error('Could not list downloads') }
+  await enable(Promise.resolve())
+  assert.equal(linkErrors.length, 1)
+  assert.equal(linkErrors[0][1].message, 'Could not list downloads')
+})
+
+test('a feed refresh request runs once, after the page has loaded', () => {
+  const state = { presented: false, hasTab: true, refreshing: false, ready: false }
+  const take = () => takeSubscriptionFeedRefreshRequest(() => state)
+  assert.equal(take(), false, 'nothing was requested')
+  requestSubscriptionFeedRefresh()
+  assert.equal(take(), false, 'a page in a background tab leaves the request')
+  state.presented = true
+  assert.equal(take(), false, 'the feed is still loading')
+  state.ready = true
+  assert.equal(take(), true)
+  assert.equal(take(), false, 'the request must not repeat')
+
+  requestSubscriptionFeedRefresh()
+  state.refreshing = true
+  assert.equal(take(), false, 'a running refresh fulfills the request')
+  state.refreshing = false
+  assert.equal(take(), false)
+
+  requestSubscriptionFeedRefresh()
+  state.hasTab = false
+  assert.equal(take(), false, 'a page without feed tabs drops the request')
+  state.hasTab = true
+  assert.equal(take(), false)
+})
+
+test('tab organizer shortcut opens and closes it again with its search focused', async () => {
+  const tabOrganizerOpen = { value: false }
+  const { handleKeyboardShortcuts: handler } = await setUpApp({
+    process: { env: { IS_ELECTRON: true } },
+    tabOrganizerOpen,
+    KeyboardShortcuts: { APP: { GENERAL: { OPEN_TAB_ORGANIZER: 'organizer' } } },
+    matchesKeyboardShortcut: (_event, shortcut) => shortcut === 'organizer',
+    isTypingTarget: () => tabOrganizerOpen.value,
+    openTabOrganizer: () => { tabOrganizerOpen.value = true },
+    closeTabOrganizer: () => { tabOrganizerOpen.value = false },
+  })
+  const event = { key: 'o', preventDefault() {} }
+  handler(event)
+  assert.equal(tabOrganizerOpen.value, true)
+  handler({ ...event, repeat: true })
+  assert.equal(tabOrganizerOpen.value, true, 'holding the shortcut must not close the organizer')
+  handler(event)
+  assert.equal(tabOrganizerOpen.value, false)
+  handler({ ...event, repeat: true })
+  assert.equal(tabOrganizerOpen.value, false, 'holding the shortcut must not reopen the organizer')
+})
+
+test('copy-current-URL shortcut copies only portable active-route URLs', async () => {
+  const copied = []
+  let prevented = false
+  const appWindow = {
+    location: {
+      href: 'file:///opt/OpenTubeX/resources/app.asar/dist/index.html#/watch/abcdefghijk?playlistId=PL123&timestamp=42'
+    }
+  }
+  const { handleKeyboardShortcuts: handler } = await setUpApp({
+    window: appWindow,
+    KeyboardShortcuts: { APP: { GENERAL: { COPY_CURRENT_URL: 'copy-url' } } },
+    matchesKeyboardShortcut: (_event, shortcut) => shortcut === 'copy-url',
+    // The platform pages that the renderer adds need the store
+    loadPlatformPageLinks: async () => ({ getTabLink: getTabShareLink }),
+    copyToClipboard: async (url, options) => { copied.push({ url, options }) },
+  })
+
+  handler({ preventDefault: () => { prevented = true } })
+  await new Promise(resolve => setImmediate(resolve))
+
+  assert.equal(prevented, true)
+  assert.equal(copied.length, 1)
+  assert.equal(copied[0].url, 'https://youtu.be/abcdefghijk?list=PL123&t=42')
+  assert.equal(copied[0].options.messageOnSuccess, 'Share.YouTube URL copied to clipboard')
+
+  appWindow.location.href = 'file:///opt/OpenTubeX/resources/app.asar/dist/index.html#/history'
+  handler({ preventDefault: () => {} })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(copied.length, 1)
+
+  appWindow.location.href =
+    'file:///opt/OpenTubeX/resources/app.asar/dist/index.html#/playlist/PL_PRIVATE?playlistType=user'
+  handler({ preventDefault: () => {} })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(copied.length, 1)
+
+  appWindow.location.href =
+    `file:///opt/OpenTubeX/resources/app.asar/dist/index.html#/external-media?url=${encodeURIComponent('https://example.com/video/1')}`
+  handler({ preventDefault: () => {} })
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(copied[1], { url: 'https://example.com/video/1', options: undefined })
+})

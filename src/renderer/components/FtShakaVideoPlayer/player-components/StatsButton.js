@@ -2,7 +2,7 @@ import shaka from 'shaka-player'
 
 import i18n from '../../../i18n/index'
 import { KeyboardShortcuts, PlayerIcons } from '../../../../constants'
-import { addKeyboardShortcutToActionTitle } from '../../../helpers/utils'
+import { localizeAndAddKeyboardShortcutToActionTitle } from '../../../helpers/utils'
 
 export class StatsButton extends shaka.ui.Element {
   /**
@@ -62,7 +62,7 @@ export class StatsButton extends shaka.ui.Element {
     this.icon_.use(this.showStats_ ? PlayerIcons.INSERT_CHART_FILLED : PlayerIcons.INSERT_CHART_DEFAULT)
 
     const baseLabel = this.showStats_ ? i18n.global.t('Video.Player.Hide Stats') : i18n.global.t('Video.Player.Show Stats')
-    const label = addKeyboardShortcutToActionTitle(
+    const label = localizeAndAddKeyboardShortcutToActionTitle(
       baseLabel,
       KeyboardShortcuts.VIDEO_PLAYER.GENERAL.STATS
     )

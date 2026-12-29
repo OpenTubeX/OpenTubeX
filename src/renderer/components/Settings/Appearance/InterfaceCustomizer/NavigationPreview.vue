@@ -1,0 +1,192 @@
+<template>
+  <div
+    class="navigationPreview"
+    :class="[layout, { compactLabels: navigationBarLabels === 'none', activeLabelOnly: navigationBarLabels === 'active', floatingBar: floatingNavigationBar, hiddenLabels: layout === 'desktop' && hideLabelsSideBar }]"
+  >
+    <div class="previewWindow">
+      <header class="previewTopBar">
+        <span class="previewTopBarStart">
+          <FtIcon
+            v-if="layout === 'desktop'"
+            class="previewTopBarIcon"
+            :icon="['fas', 'bars']"
+          />
+          <template v-if="mobileHistoryButtons">
+            <FtIcon
+              v-if="phoneHistoryButtons === 'both'"
+              class="previewTopBarIcon"
+              :icon="['fas', 'arrow-left']"
+            />
+            <FtIcon
+              class="previewTopBarIcon"
+              :icon="['fas', 'arrow-right']"
+            />
+            <!-- Like the header on a narrow phone, the arrows leave room only for the icon. -->
+            <FtLogoFull
+              class="previewLogo previewLogoIcon"
+              icon-only
+            />
+          </template>
+          <FtLogoFull
+            v-else
+            class="previewLogo"
+          />
+        </span>
+        <span class="previewSearch">
+          <FtIcon
+            :icon="['fas', 'magnifying-glass']"
+          />
+        </span>
+        <span
+          class="previewProfile"
+          :style="{ background: activeProfile.bgColor, color: getProfileTextColor(activeProfile) }"
+        >
+          <FtProfileIcon
+            class="previewProfileIcon"
+            :profile="activeProfile"
+          />
+        </span>
+      </header>
+      <div class="previewBody">
+        <nav
+          v-if="layout === 'desktop'"
+          class="previewRail"
+        >
+          <div
+            v-for="(item, index) in items"
+            :key="item.id"
+            class="previewNavItem"
+            :class="{ active: index === 0 }"
+          >
+            <span class="previewNavIcon">
+              <FtIcon
+                :icon="item.icon"
+              />
+            </span>
+            <span class="previewNavLabel">{{ item.label }}</span>
+          </div>
+          <hr>
+          <template v-if="!hideActiveSubscriptions">
+            <span
+              v-for="channel in channels"
+              :key="channel.key"
+              class="previewChannel"
+            >
+              <FtRetryImage
+                v-if="channel.thumbnail"
+                :fallback-icon="['fas', 'circle-user']"
+                height="35"
+                width="35"
+                loading="lazy"
+                :src="channel.thumbnail"
+                alt=""
+              />
+            </span>
+          </template>
+        </nav>
+        <div class="previewPage">
+          <div
+            v-for="card in 6"
+            :key="card"
+            class="previewCard"
+          >
+            <span class="previewThumbnail" />
+            <span class="previewLine" />
+            <span class="previewLine short" />
+          </div>
+        </div>
+      </div>
+      <nav
+        v-if="layout === 'mobile'"
+        class="previewBottomBar"
+      >
+        <div
+          v-for="(item, index) in mobilePrimaryItems"
+          :key="item.id"
+          class="previewNavItem"
+          :class="{ active: index === 0 }"
+        >
+          <span class="previewNavIcon">
+            <FtIcon
+              :icon="item.icon"
+            />
+          </span>
+          <span class="previewNavLabel">{{ item.shortLabel }}</span>
+        </div>
+        <div
+          v-if="showMobileMore"
+          class="previewNavItem"
+        >
+          <span class="previewNavIcon">
+            <FtIcon
+              :icon="['fas', 'ellipsis']"
+            />
+          </span>
+          <span class="previewNavLabel">{{ t('More') }}</span>
+        </div>
+      </nav>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { FtIcon } from '@opentubex/icons'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import FtLogoFull from '../../../FtLogoFull/FtLogoFull.vue'
+import FtRetryImage from '../../../FtRetryImage.vue'
+import FtProfileIcon from '../../../FtProfileIcon/FtProfileIcon.vue'
+
+import store from '../../../../store/index'
+import { useNavigationItems } from '../../../../composables/useNavigationItems'
+import { usePinnedNavigation } from '../../../../composables/usePinnedNavigation'
+import { youtubeImageUrlToInvidious } from '../../../../helpers/api/invidious'
+import { getProfileTextColor } from '../../../../helpers/colors'
+
+const props = defineProps({
+  layout: {
+    type: String,
+    default: 'desktop',
+    validator: value => ['desktop', 'mobile'].includes(value)
+  }
+})
+
+const { t } = useI18n()
+
+const activeProfile = computed(() => store.getters.getActiveProfile)
+const navigationBarLabels = computed(() => store.getters.getNavigationBarLabels)
+const floatingNavigationBar = computed(() => store.getters.getFloatingNavigationBar)
+const hideActiveSubscriptions = computed(() => store.getters.getHideActiveSubscriptions)
+const hideLabelsSideBar = computed(() => store.getters.getHideLabelsSideBar)
+const phoneHistoryButtons = computed(() => store.getters.getPhoneHistoryButtons)
+const mobileHistoryButtons = computed(() => props.layout === 'mobile' && phoneHistoryButtons.value !== 'none')
+
+const items = useNavigationItems()
+
+// Like the side navigation, pins move the fifth destination into More.
+const { pinnedChannels, pinnedPlaylists, pinnedSubscriptionGroups } = usePinnedNavigation()
+const showMobileMore = computed(() => items.value.length > 5 || pinnedChannels.value.length > 0 ||
+  pinnedPlaylists.value.length > 0 || pinnedSubscriptionGroups.value.length > 0)
+const mobilePrimaryItems = computed(() => showMobileMore.value ? items.value.slice(0, 4) : items.value)
+
+const channels = computed(() => {
+  // Load thumbnails through the selected backend, like the side navigation.
+  const instanceUrl = store.getters.getBackendPreference === 'invidious'
+    ? store.getters.getCurrentInvidiousInstanceUrl
+    : null
+  const subscriptions = activeProfile.value.subscriptions.slice(0, 4).map(channel => {
+    const thumbnail = channel.thumbnail?.replace(/=s\d+/, '=s35')
+    return {
+      key: channel.id,
+      thumbnail: thumbnail && instanceUrl ? youtubeImageUrlToInvidious(thumbnail, instanceUrl) : thumbnail,
+    }
+  })
+  // Show placeholders so the option remains visible without subscriptions.
+  while (subscriptions.length < 4) subscriptions.push({ key: `placeholder-${subscriptions.length}`, thumbnail: null })
+  return subscriptions
+})
+</script>
+
+<style scoped src="./previewCards.css" />
+<style scoped src="./NavigationPreview.css" />

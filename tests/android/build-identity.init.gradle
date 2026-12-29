@@ -1,0 +1,63 @@
+// Run with: ./android/gradlew -p android -I ../tests/android/build-identity.init.gradle verifyBuildIdentity
+// Repeat with -PnativeUi for the Compose interface, whose nightlies are the alpha.
+// Repeat with -PtestBuildType=nightly or release to check optimized instrumentation.
+def variants = [:]
+gradle.beforeProject { app ->
+    if (app.path != ':app') return
+    app.pluginManager.withPlugin('com.android.application') {
+        app.androidComponents.onVariants(app.androidComponents.selector().all(), { variant ->
+            variants[variant.name] = variant
+        } as org.gradle.api.Action)
+        app.tasks.register('verifyBuildIdentity') {
+            doLast {
+                def lite = app.hasProperty('lite')
+                def nativeUi = app.hasProperty('nativeUi')
+                def liteIdSuffix = lite ? '.lite' : ''
+                def liteName = lite ? ' Lite' : ''
+                assert variants.release.applicationId.get() == "org.opentubex.app${liteIdSuffix}"
+                if (lite) {
+                    def release = variants.release
+                    assert release.resValues.get()[release.makeResValueKey('string', 'app_name')]?.value == 'OpenTubeX Lite'
+                }
+                for (entry in [
+                    [
+                        variant: 'debug',
+                        suffix: 'dev',
+                        label: "OpenTubeX Dev${liteName}",
+                        resources: 'src/dev/res',
+                        generatedResources: 'android/dev/res'
+                    ],
+                    [
+                        variant: 'nightly',
+                        suffix: nativeUi ? 'alpha' : 'nightly',
+                        label: "OpenTubeX ${nativeUi ? 'Alpha' : 'Nightly'}${liteName}",
+                        resources: 'src/debug/res',
+                        generatedResources: 'android/debug/res'
+                    ]
+                ]) {
+                    def variant = variants[entry.variant]
+                    def buildType = app.android.buildTypes.getByName(entry.variant)
+                    assert variant.applicationId.get() == "org.opentubex.app.${entry.suffix}${liteIdSuffix}"
+                    assert app.android.sourceSets[entry.variant].res.srcDirs == [
+                        app.file(entry.resources),
+                        app.rootProject.file("../build/generated/app-icons/${entry.generatedResources}")
+                    ] as Set
+                    assert variant.resValues.get()[variant.makeResValueKey('string', 'app_name')]?.value == entry.label
+                    assert buildType.signingConfig.storeFile == app.rootProject.file('nightly.keystore')
+                    println "Verified ${variant.applicationId.get()}: ${entry.label}, isolated from production"
+                }
+                if (app.hasProperty('splitApks') && !app.hasProperty('testAbi')) {
+                    def published = variants.nightly.outputs.collect { it.filters.find()?.identifier ?: 'universal' } as Set
+                    assert published == (nativeUi ? ['arm64-v8a', 'armeabi-v7a'] : ['arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64', 'universal']) as Set
+                }
+                def testedVariant = variants[app.android.testBuildType]
+                assert testedVariant.androidTest.applicationId.get() == "${testedVariant.applicationId.get()}.test"
+                for (name in ['release', 'nightly']) {
+                    def buildType = app.android.buildTypes.getByName(name)
+                    assert buildType.minifyEnabled : "${name} must shrink unused bytecode"
+                    assert !buildType.shrinkResources : "${name} must preserve runtime-discovered resources"
+                }
+            }
+        }
+    }
+}

@@ -13,29 +13,67 @@ import stylistic from '@stylistic/eslint-plugin'
 import eslintPluginImportX from 'eslint-plugin-import-x'
 import eslintPluginN from 'eslint-plugin-n'
 import eslintPluginPromise from 'eslint-plugin-promise'
+import eslintPluginEsX from 'eslint-plugin-es-x'
 
 import activeLocales from './static/locales/activeLocales.json' with { type: 'json' }
 
-import { defineConfig } from 'eslint/config';
+import { defineConfig } from 'eslint/config'
+
+const vueI18nSettings = {
+  localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
+  messageSyntaxVersion: '^11.0.0',
+}
+
+// The plugin presets and the `**/*.{js,vue}` block below allow browser and Node.js globals in all
+// files, so these turn off the ones that do not exist where the code runs.
+const nodeOnlyGlobals = Object.fromEntries(
+  Object.keys(globals.node).filter(name => !(name in globals.browser)).map(name => [name, 'off'])
+)
+const browserOnlyGlobals = Object.fromEntries(
+  Object.keys(globals.browser).filter(name => !(name in globals.node)).map(name => [name, 'off'])
+)
+// The methods of ipcMain and webContents.ipc that register handlers
+const IPC_REGISTRATION_METHODS = ['handle', 'handleOnce', 'on', 'once', 'addListener', 'prependListener', 'prependOnceListener']
+
+// Each block below that sets no-restricted-syntax replaces the earlier one, so it repeats these.
+const RESTRICTED_SYNTAX = [
+  {
+    selector: ['ReturnStatement', 'ExpressionStatement > AssignmentExpression']
+      .map(statement => `TryStatement > BlockStatement.block[body.length=1] > ${statement} > NewExpression[callee.name='URL']`)
+      .join(', '),
+    message: 'Use URL.parse(), which returns null for an invalid URL.',
+  },
+  {
+    selector: [
+      'ForOfStatement > ArrayExpression.right[elements.length=1]:not(:has(> SpreadElement))',
+      "CallExpression > MemberExpression.callee[property.name='forEach'] > ArrayExpression[elements.length=1]:not(:has(> SpreadElement))",
+    ].join(', '),
+    message: 'Do not loop over an array with one element.',
+  },
+]
 
 export default defineConfig([
   {
     ignores: [
       'build/',
       'dist/',
-      'eslint.config.mjs',
       // The JSON files inside this directory are auto-generated, so they don't follow the code style rules
-      'static/geolocations/'
+      'static/geolocations/',
+      // Firefox's generated loader for its translation engine
+      'src/renderer/helpers/translation/bergamot/bergamot-translator.js'
     ]
+  },
+  {
+    settings: {
+      'vue-i18n': vueI18nSettings,
+    },
   },
   {
     name: 'base',
 
     languageOptions: {
-      ecmaVersion: 2022,
       sourceType: 'module',
       globals: {
-        ...globals.es2022,
         ...globals.node,
         document: 'readonly',
         navigator: 'readonly',
@@ -94,6 +132,7 @@ export default defineConfig([
       'no-undef-init': 'error',
       'no-unmodified-loop-condition': 'error',
       'no-unneeded-ternary': ['error', { defaultAssignment: false }],
+      'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX],
       'no-unreachable-loop': 'error',
       'no-unused-expressions': ['error', {
         allowShortCircuit: true,
@@ -101,7 +140,8 @@ export default defineConfig([
         allowTaggedTemplates: true,
       }],
       'no-unused-vars': ['error', {
-        args: 'none',
+        args: 'after-used',
+        argsIgnorePattern: '^_',
         caughtErrors: 'none',
         ignoreRestSiblings: true,
         vars: 'all',
@@ -234,8 +274,16 @@ export default defineConfig([
 
   js.configs.recommended,
   ...eslintPluginVue.configs['flat/recommended'],
-  ...vuejsAccessibility.configs["flat/recommended"],
+  ...vuejsAccessibility.configs['flat/recommended'],
   ...intlifyVueI18N.configs.recommended,
+  {
+    // After the presets above, as the vue-i18n one sets ecmaVersion 2018 for all files
+    name: 'syntax',
+    files: ['**/*.{js,mjs,vue}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+    },
+  },
   {
     files: [
       '**/*.{js,vue}',
@@ -255,15 +303,7 @@ export default defineConfig([
       },
 
       parser: vueEslintParser,
-      ecmaVersion: 2022,
       sourceType: 'module',
-    },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
     },
 
     rules: {
@@ -284,6 +324,13 @@ export default defineConfig([
       'object-shorthand': 'off',
       'vue/multi-word-component-names': 'off',
 
+      // `v-safer-html` fills the element with sanitized HTML, just like `v-html` does,
+      // and `FtVerifiedBadge` renders the name it is given
+      'vuejs-accessibility/heading-has-content': ['error', {
+        accessibleChildren: ['FtVerifiedBadge'],
+        accessibleDirectives: ['safer-html'],
+      }],
+
       'vuejs-accessibility/label-has-for': ['error', {
         required: {
           some: ['nesting', 'id'],
@@ -299,6 +346,9 @@ export default defineConfig([
       'unicorn/prefer-optional-catch-binding': 'error',
       'unicorn/prefer-date-now': 'error',
       'unicorn/prefer-array-index-of': 'error',
+      'unicorn/prefer-abort-signal-any': 'error',
+      'unicorn/prefer-abort-signal-timeout': 'error',
+      'unicorn/prefer-url-can-parse': 'error',
       '@intlify/vue-i18n/no-dynamic-keys': 'error',
       '@intlify/vue-i18n/no-duplicate-keys-in-locale': 'error',
 
@@ -323,7 +373,14 @@ export default defineConfig([
 
       'vue/no-unused-emit-declarations': 'error',
       'vue/prefer-use-template-ref': 'error',
-      'vue/no-undef-directives': 'error',
+      // FtIcon hides itself unless it has a label, and FtTabs sets its role.
+      'vue/no-restricted-static-attribute': ['error', { key: 'aria-hidden', element: 'FtIcon' }, { key: 'role', element: 'FtTabs' }],
+      'vue/no-restricted-v-bind': ['error', { argument: 'aria-hidden', element: 'FtIcon' }, { argument: 'role', element: 'FtTabs' }],
+      // v-overlay-scrollbars is registered globally in main.js, and Watch.js,
+      // which the rule doesn't read, registers v-panel-slots for Watch.vue
+      'vue/no-undef-directives': ['error', { ignore: ['overlay-scrollbars', 'panel-slots'] }],
+      // Native slots of the Swiper custom element, not Vue slots.
+      'vue/no-deprecated-slot-attribute': ['error', { ignoreParents: ['swiper-container'] }],
 
       'jsdoc/check-alignment': 'error',
       'jsdoc/check-property-names': 'error',
@@ -336,6 +393,21 @@ export default defineConfig([
     },
   },
 
+  {
+    // Not Watch.js, whose properties come from several files.
+    files: ['src/renderer/**/*.vue'],
+    rules: {
+      'vue/no-undef-properties': ['error', { ignores: ['/^\\$/'] }],
+      'vue/no-unused-properties': 'error',
+    },
+  },
+  {
+    // These hand their props over as a whole.
+    files: ['src/renderer/components/FtShakaVideoPlayer/FtShakaVideoPlayer.vue', 'src/renderer/components/TabBar/TabTooltip.vue'],
+    rules: {
+      'vue/no-unused-properties': 'off',
+    },
+  },
   {
     files: ['src/main/index.js'],
     languageOptions: {
@@ -350,19 +422,12 @@ export default defineConfig([
       '_scripts/',
     ],
 
-    extends: [eslintPluginJsonc.configs.base],
+    extends: [eslintPluginJsonc.configs['recommended-with-json']],
     rules: {
       '@stylistic/no-tabs': 'off',
       '@stylistic/comma-spacing': 'off',
       '@stylistic/eol-last': 'off',
       'no-irregular-whitespace': 'off',
-    },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
     },
   },
   {
@@ -378,13 +443,6 @@ export default defineConfig([
       'yml/no-irregular-whitespace': 'off',
       '@stylistic/spaced-comment': 'off',
     },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
-    },
   },
   {
     files: ['.github/**/*.{yml,yaml}'],
@@ -393,16 +451,9 @@ export default defineConfig([
       'yml/no-empty-mapping-value': 'off',
       'yml/no-irregular-whitespace': 'off',
     },
-
-    settings: {
-      'vue-i18n': {
-        localeDir: `./static/locales/{${activeLocales.join(',')}}.yaml`,
-        messageSyntaxVersion: '^11.0.0',
-      },
-    },
   },
   {
-    files: ['_scripts/*.js'],
+    files: ['_scripts/**/*.js'],
     languageOptions: {
       globals: globals.node,
       ecmaVersion: 'latest',
@@ -443,6 +494,159 @@ export default defineConfig([
       'unicorn/prefer-optional-catch-binding': 'error',
       'unicorn/prefer-date-now': 'error',
       'unicorn/prefer-array-index-of': 'error',
+      'unicorn/prefer-import-meta-properties': 'error',
     }
+  },
+  {
+    files: ['e2e/**/*.mjs', 'tests/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
+      },
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+    },
+    rules: {
+      '@stylistic/space-before-function-paren': 'off',
+      '@stylistic/comma-dangle': ['error', 'only-multiline'],
+    },
+  },
+  {
+    name: 'tests',
+    files: ['tests/**/*.mjs'],
+    rules: {
+      // Tests compile source excerpts with `new Function`
+      'no-new-func': 'off',
+      // Tests stub built-in prototype methods and restore them afterwards
+      'no-extend-native': 'off',
+      // Captured listeners and watch callbacks take data, not an error, first
+      'n/no-callback-literal': 'off',
+      // Wait loops poll variables that asynchronous callbacks assign
+      'no-unmodified-loop-condition': 'off',
+      // Mocks record writes through setter-only properties
+      'accessor-pairs': 'off',
+      // Tests register several stub components in one file
+      'vue/one-component-per-file': 'off',
+    },
+  },
+  {
+    name: 'browser-globals',
+    files: ['src/renderer/**/*.{js,vue}', 'browser-extension/*.js'],
+    languageOptions: {
+      globals: nodeOnlyGlobals,
+    },
+  },
+  {
+    files: ['src/renderer/**/*.{js,vue}'],
+    languageOptions: {
+      globals: {
+        // Rspack replaces process.env.* and process.platform at build time
+        process: 'readonly',
+      },
+    },
+  },
+  {
+    // The renderer also runs in Android WebViews from MIN_CHROME_VERSION in
+    // _scripts/rspack/minimizers.js (Chrome 111). The bundler lowers syntax, not
+    // built-ins, so newer ones need feature detection or a polyfill in
+    // src/renderer/helpers/polyfills.js.
+    name: 'webview-built-ins',
+    files: ['src/renderer/**/*.{js,vue}'],
+    plugins: { 'es-x': eslintPluginEsX },
+    rules: {
+      ...eslintPluginEsX.configs['flat/no-new-in-es2024'].rules,
+      ...eslintPluginEsX.configs['flat/no-new-in-es2025'].rules,
+      ...eslintPluginEsX.configs['flat/no-new-in-es2026'].rules,
+      // Chrome 111 has these.
+      'es-x/no-atomics-waitasync': 'off',
+      'es-x/no-resizable-and-growable-arraybuffers': 'off',
+      'es-x/no-string-prototype-iswellformed': 'off',
+      'es-x/no-string-prototype-towellformed': 'off',
+      // polyfills.js adds it.
+      'es-x/no-promise-withresolvers': 'off',
+      // The bundler resolves module syntax.
+      'es-x/no-dynamic-import-options': 'off',
+      'es-x/no-import-attributes': 'off',
+      'es-x/no-json-modules': 'off',
+      'es-x/no-trailing-dynamic-import-commas': 'off',
+      'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, ...[
+        String.raw`CallExpression[callee.property.name=/^(matches|closest|querySelector|querySelectorAll)$/] > Literal[value=/:dir\(/]`,
+        String.raw`CallExpression[callee.property.name=/^(matches|closest|querySelector|querySelectorAll)$/] > TemplateLiteral > TemplateElement[value.raw=/:dir\(/]`,
+      ].map(selector => ({
+        selector,
+        message: 'WebViews before Chrome 120 reject :dir() in selectors; read the dir attribute instead.',
+      })), {
+        selector: "CallExpression[callee.property.name='checkVisibility']",
+        message: 'Use isRendered() from helpers/rendered.js, which keeps Chromium 156 from crashing on elements of hidden pages.',
+      }],
+    },
+  },
+  {
+    files: ['static/pwabuilder-sw.js'],
+    languageOptions: {
+      globals: {
+        ...nodeOnlyGlobals,
+        ...Object.fromEntries(
+          Object.keys(globals.browser).filter(name => !(name in globals.serviceworker)).map(name => [name, 'off'])
+        ),
+        ...globals.serviceworker,
+      },
+    },
+  },
+  {
+    name: 'node-globals',
+    files: ['src/main/**/*.js'],
+    languageOptions: {
+      globals: browserOnlyGlobals,
+    },
+  },
+  {
+    // Every IPC handler must reject senders other than OpenTubeX pages, so they
+    // register through handleTrusted and onTrusted, which check them.
+    name: 'trusted-ipc',
+    files: ['src/main/**/*.js'],
+    ignores: ['src/main/ipc.js'],
+    rules: {
+      'no-restricted-properties': ['error', ...IPC_REGISTRATION_METHODS.map(property => ({
+        object: 'ipcMain',
+        property,
+        message: 'Register IPC handlers with handleTrusted or onTrusted from src/main/ipc.js.',
+      }))],
+      // Importing ipcMain anywhere else would allow aliases (`ipcMain as ipc`)
+      // that the property rule below can't see.
+      'no-restricted-imports': ['error', {
+        paths: [{
+          name: 'electron',
+          importNames: ['ipcMain'],
+          message: 'Register IPC handlers with handleTrusted or onTrusted from src/main/ipc.js.',
+        }],
+      }],
+      'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, {
+        selector: `MemberExpression[object.property.name='ipc'][property.name=/^(${IPC_REGISTRATION_METHODS.join('|')})$/]`,
+        message: 'Register IPC handlers with handleTrusted or onTrusted and their `ipc` option.',
+      }, {
+        selector: `MemberExpression[object.name='ipc'][property.name=/^(${IPC_REGISTRATION_METHODS.join('|')})$/]`,
+        message: 'Register IPC handlers with handleTrusted or onTrusted and their `ipc` option.',
+      }, {
+        selector: [
+          'MemberExpression[property.name="ipcMain"]',
+          'MemberExpression[computed=true][object.name="ipcMain"]',
+          'MemberExpression[computed=true][object.property.name="ipc"]',
+          'MemberExpression[computed=true][object.name="ipc"]',
+        ].join(', '),
+        message: 'Register IPC handlers with handleTrusted or onTrusted from src/main/ipc.js.',
+      }],
+    },
+  },
+  {
+    // The main process, preload and shared modules have no import cycles; keep
+    // it that way. The renderer still has some, so it is not checked yet.
+    // _scripts/rspack/ProcessBoundaryPlugin.js keeps renderer-only code out of them.
+    name: 'process-boundaries',
+    files: ['src/main/**/*.js', 'src/preload/**/*.js', 'src/datastores/**/*.js', 'src/*.js'],
+    rules: {
+      'import-x/no-cycle': ['error', { ignoreExternal: true }],
+    },
   }
 ])

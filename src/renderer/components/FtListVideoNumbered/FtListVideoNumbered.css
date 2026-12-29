@@ -7,15 +7,6 @@
   block-size: 40px;
 }
 
-.draggable:active {
-  cursor: grabbing;
-}
-
-.draggedVideo {
-  opacity: 0;
-  transition: 0.01s;
-}
-
 .videoIndexArea {
   min-inline-size: 30px;
   color: var(--tertiary-text-color);
@@ -23,33 +14,42 @@
   user-select: none;
 }
 
+.grabBar {
+  display: none;
+  cursor: grab;
+  color: var(--tertiary-text-color);
+  margin: auto;
+}
+
+.draggable .videoIndexArea {
+  /* Make draggable area large */
+  margin-block: 0;
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.draggable:not(.draggable:only-child) .videoIndexArea {
+  display: grid;
+  place-content: center;
+  grid-auto-rows: min-content;
+}
+
+.draggable:not(.draggable:only-child) .grabBar {
+  display: revert;
+}
+
 .videoIndexIcon {
   font-size: 14px;
 }
 
-.sortableRow .videoIndexArea {
-  position: relative;
-  cursor: grab;
-}
-
-.grabBar {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  cursor: grab;
-}
-
-.sortableRow:hover .grabBar {
-  opacity: 1;
-}
-
-.sortableRow:hover .videoIndex,
-.sortableRow:hover .videoIndexIcon {
-  opacity: 0;
-}
-
-.wholeRowDraggable {
-  cursor: pointer;
+.downloadAvailableIcon {
+  color: var(--primary-color);
+  display: block;
+  font-size: 11px;
+  margin-block-start: 4px;
 }

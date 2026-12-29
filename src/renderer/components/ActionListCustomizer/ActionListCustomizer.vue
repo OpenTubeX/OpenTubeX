@@ -1,0 +1,402 @@
+<template>
+  <div class="reorderControls">
+    <div
+      v-if="!reorderOnly"
+      ref="itemPickerAnchorRef"
+      class="itemPickerAnchor"
+    >
+      <FtButton
+        :label="addLabel"
+        :icon="['fas', 'plus']"
+        aria-haspopup="menu"
+        :aria-expanded="itemPickerOpen"
+        :aria-controls="itemPickerId"
+        :disabled="availableItems.length === 0"
+        @click="toggleItemPicker"
+      />
+      <div
+        v-if="itemPickerOpen"
+        :id="itemPickerId"
+        class="itemPickerPopover reorderPicker"
+        data-settings-escape-scope
+        role="menu"
+        tabindex="-1"
+        :aria-label="addLabel"
+        @keydown.esc.stop="closeItemPicker(true)"
+        @keydown.down.prevent="focusAdjacentPickerItem($event, 1)"
+        @keydown.up.prevent="focusAdjacentPickerItem($event, -1)"
+      >
+        <div
+          ref="itemPickerListRef"
+          v-overlay-scrollbars
+          class="itemPickerList"
+          role="none"
+        >
+          <ul
+            ref="itemPickerContentRef"
+            class="itemPickerContent"
+            role="none"
+          >
+            <li
+              v-for="item in availableItems"
+              :key="item.id"
+              role="none"
+            >
+              <button
+                type="button"
+                class="itemPickerOption"
+                role="menuitem"
+                @click="addItem(item.id)"
+              >
+                <FtIcon
+                  class="itemPickerIcon"
+                  :icon="item.icon"
+                />
+                <bdi>{{ item.label }}</bdi>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <FtButton
+      :label="t('KeyboardShortcutPrompt.Reset to Defaults')"
+      :icon="['fas', 'arrow-rotate-left']"
+      :disabled="isDefaultItems"
+      theme="secondary"
+      @click="resetItems"
+    />
+  </div>
+
+  <ul
+    v-if="selectedItems.length > 0"
+    class="selectedActions"
+    @pointerdown.capture="startDrag"
+  >
+    <li
+      v-for="(item, index) in selectedItems"
+      :key="item.id"
+      class="selectedAction reorderRow"
+      v-bind="{ [itemIdAttribute]: item.id }"
+    >
+      <span
+        class="dragHandle"
+        aria-hidden="true"
+      >
+        <FtIcon :icon="['fas', 'grip']" />
+      </span>
+      <FtIcon
+        class="reorderIcon"
+        :icon="item.icon"
+      />
+      <span class="selectedActionLabel">
+        <bdi>{{ item.label }}</bdi>
+        <!-- The space lets the line break before the note. -->
+        <template v-if="disabledItems.includes(item.id)">
+          {{ ' ' }}<span class="disabledLabel">{{ disabledLabel }}</span>
+        </template>
+      </span>
+      <div class="itemActions">
+        <FtIconButton
+          :title="t('Home Page.Move section up', { section: item.label })"
+          :disabled="index === 0"
+          :icon="['fas', 'arrow-up']"
+          theme="base-no-default"
+          @click="moveItem(item.id, -1)"
+        />
+        <FtIconButton
+          :title="t('Home Page.Move section down', { section: item.label })"
+          :disabled="index === selectedItems.length - 1"
+          :icon="['fas', 'arrow-down']"
+          theme="base-no-default"
+          @click="moveItem(item.id, 1)"
+        />
+        <FtIconButton
+          v-if="!reorderOnly"
+          :title="`${t('Search Bar.Remove')} ${item.label}`"
+          :disabled="item.required"
+          :icon="['fas', 'xmark']"
+          theme="base-no-default"
+          @click="removeItem(item.id)"
+        />
+      </div>
+    </li>
+  </ul>
+  <p
+    class="reorderStatus visuallyHidden"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    {{ reorderStatus }}
+  </p>
+  <FtStatusMessage
+    v-if="emptyLabel && selectedItems.length === 0"
+    class="emptyState"
+    compact
+    tone="neutral"
+    :icon="['fas', 'list']"
+    :message="emptyLabel"
+  />
+</template>
+
+<script setup>
+import FtIconButton from '../FtIconButton/FtIconButton.vue'
+import { FtIcon } from '@opentubex/icons'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import FtButton from '../FtButton/FtButton.vue'
+import FtStatusMessage from '../FtStatusMessage/FtStatusMessage.vue'
+
+import { listenForOutsidePress } from '../../helpers/outsidePress'
+import { saveMoveStep, useGridReorder } from '../../composables/useGridReorder'
+import { useScrollClamp } from '../../composables/useScrollClamp'
+import { useSettingsOverlay } from '../../composables/useSettingsOverlay'
+import { moveItemByVisibleOffset } from '../../../orderedItems'
+
+const props = defineProps({
+  /** Every item that can be selected: `{ id, labelKey, icon, required? }`. Required items cannot be removed. */
+  definitions: {
+    type: Array,
+    required: true
+  },
+  /** Returns the selected item IDs in their current order. As a value they would lag behind quick edits until the next render. */
+  getItems: {
+    type: Function,
+    required: true
+  },
+  defaultItems: {
+    type: Array,
+    required: true
+  },
+  /** Saves the new selection and resolves to whether that succeeded. */
+  updateItems: {
+    type: Function,
+    required: true
+  },
+  /** The data attribute that identifies each row, e.g. `data-fullscreen-action-id`. */
+  itemIdAttribute: {
+    type: String,
+    required: true
+  },
+  addLabel: {
+    type: String,
+    default: ''
+  },
+  /** Only lets the items be reordered, for lists that always hold every item. */
+  reorderOnly: {
+    type: Boolean,
+    default: false
+  },
+  emptyLabel: {
+    type: String,
+    default: ''
+  },
+  /** IDs of selected items that settings turn off, which are marked with `disabledLabel`. */
+  disabledItems: {
+    type: Array,
+    default: () => []
+  },
+  disabledLabel: {
+    type: String,
+    default: ''
+  }
+})
+
+const { locale, t } = useI18n()
+const itemPickerOpen = ref(false)
+const reorderStatus = ref('')
+const itemPickerId = `action-picker-${useId().replaceAll(':', '')}`
+const itemPickerAnchorRef = useTemplateRef('itemPickerAnchorRef')
+const itemPickerListRef = useTemplateRef('itemPickerListRef')
+const itemPickerContentRef = useTemplateRef('itemPickerContentRef')
+const settingsOverlayActive = useSettingsOverlay(closeItemPicker)
+useScrollClamp(itemPickerListRef, itemPickerContentRef, { enabled: settingsOverlayActive })
+
+const catalog = computed(() => props.definitions
+  .map(item => ({
+    ...item,
+    // eslint-disable-next-line @intlify/vue-i18n/no-dynamic-keys
+    label: t(item.labelKey),
+  })))
+const catalogById = computed(() => new Map(catalog.value.map(item => [item.id, item])))
+const items = computed(() => props.getItems())
+const isDefaultItems = computed(() => (
+  items.value.length === props.defaultItems.length &&
+  items.value.every((id, index) => id === props.defaultItems[index])
+))
+const selectedItems = computed(() => items.value
+  .map(id => catalogById.value.get(id))
+  .filter(item => item != null))
+const availableItems = computed(() => catalog.value
+  .filter(item => !items.value.includes(item.id))
+  .toSorted((left, right) => left.label.localeCompare(right.label, locale.value)))
+
+async function toggleItemPicker() {
+  if (!settingsOverlayActive.value) return
+  if (itemPickerOpen.value) {
+    closeItemPicker()
+    return
+  }
+
+  itemPickerOpen.value = true
+  await nextTick()
+  if (!settingsOverlayActive.value || !itemPickerOpen.value) return
+  itemPickerListRef.value?.querySelector('.itemPickerOption')?.focus()
+}
+
+function closeItemPicker(restoreFocus = false) {
+  itemPickerOpen.value = false
+  if (restoreFocus) {
+    nextTick(() => {
+      if (settingsOverlayActive.value) itemPickerAnchorRef.value?.querySelector('button')?.focus()
+    })
+  }
+}
+
+function focusAdjacentPickerItem(event, offset) {
+  const options = Array.from(itemPickerListRef.value?.querySelectorAll('.itemPickerOption') ?? [])
+  const currentIndex = options.indexOf(event.target.closest('.itemPickerOption'))
+  if (currentIndex === -1 || options.length === 0) return
+
+  options[(currentIndex + offset + options.length) % options.length].focus()
+}
+
+function closeItemPickerFromOutside(event) {
+  if (!itemPickerOpen.value || itemPickerAnchorRef.value?.contains(event.target)) return
+  closeItemPicker()
+}
+
+let stopOutsidePress = null
+onMounted(() => { stopOutsidePress = listenForOutsidePress(closeItemPickerFromOutside, true) })
+onBeforeUnmount(() => stopOutsidePress?.())
+
+async function addItem(itemId) {
+  if (!availableItems.value.some(item => item.id === itemId)) return
+
+  await props.updateItems([...items.value, itemId])
+  await nextTick()
+  const nextOption = itemPickerListRef.value?.querySelector('.itemPickerOption')
+  if (nextOption) {
+    nextOption.focus()
+  } else {
+    closeItemPicker(true)
+  }
+}
+
+function removeItem(itemId) {
+  return props.updateItems(items.value.filter(id => id !== itemId))
+}
+
+async function moveItem(itemId, offset) {
+  const visibleItems = selectedItems.value.map(item => item.id)
+  const targetIndex = visibleItems.indexOf(itemId) + offset
+  const reordered = moveItemByVisibleOffset(
+    items.value,
+    visibleItems,
+    itemId,
+    offset
+  )
+  if (reordered === items.value) return
+
+  if (!await saveMoveStep(() => props.updateItems(reordered))) return
+  reorderStatus.value = t('Home Page.Section moved', {
+    section: catalogById.value.get(itemId).label,
+    position: targetIndex + 1,
+    total: visibleItems.length,
+  })
+}
+
+const { onPointerDown: startDrag } = useGridReorder({
+  itemSelector: '.selectedAction',
+  handleSelector: '.dragHandle',
+  getId: row => row.getAttribute(props.itemIdAttribute),
+  commit: (itemId, _order, offset) => moveItem(itemId, offset),
+})
+
+function resetItems() {
+  return props.updateItems([...props.defaultItems])
+}
+</script>
+
+<style scoped src="./reorderEditor.css" />
+
+<style scoped>
+.itemPickerList {
+  max-block-size: min(50vb, 20rem);
+  margin-inline-end: calc(-1 * var(--reorder-picker-padding));
+  padding-inline-end: var(--reorder-picker-padding);
+  overflow-y: auto;
+}
+
+.itemPickerContent {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.itemPickerOption {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--shape-corner-extra-small);
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  gap: 10px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  text-align: start;
+  user-select: none;
+}
+
+.itemPickerOption:hover,
+.itemPickerOption:focus-visible {
+  background: var(--dropdown-item-hover-color);
+  color: var(--dropdown-item-hover-text-color);
+}
+
+.itemPickerIcon {
+  block-size: 16px;
+  flex: 0 0 16px;
+  inline-size: 16px;
+  opacity: 0.6;
+}
+
+.selectedActions {
+  display: grid;
+  gap: 2px;
+  inline-size: 100%;
+  list-style: none;
+  margin-block: 0;
+  margin-inline: auto;
+  max-inline-size: 720px;
+  padding: 0;
+}
+
+.selectedAction:first-child {
+  border-start-start-radius: var(--shape-corner-large-increased);
+  border-start-end-radius: var(--shape-corner-large-increased);
+}
+
+.selectedAction:last-child {
+  border-end-start-radius: var(--shape-corner-large-increased);
+  border-end-end-radius: var(--shape-corner-large-increased);
+}
+
+.selectedAction.reorderDragged {
+  border-radius: var(--shape-corner-large-increased);
+}
+
+.disabledLabel {
+  color: var(--secondary-text-color);
+}
+
+.emptyState {
+  margin-block: 16px;
+}
+</style>

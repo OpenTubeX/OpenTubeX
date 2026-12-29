@@ -1,0 +1,35 @@
+// The compact text of list rows: the Playlist page's videos, and every list
+// row on phones, so they look the same everywhere. Include it in an item's
+// `.info`. Titles follow the Title Lines setting like everywhere else.
+@mixin info {
+  block-size: auto;
+
+  .restArea {
+    display: none;
+  }
+
+  .title {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .infoLine {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+    margin-block-start: 4px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .channelNameText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .videoInfo::before {
+    content: none;
+  }
+}

@@ -1,0 +1,123 @@
+.comment {
+  padding-block: 15px;
+  padding-inline: var(--comment-inline-padding, 15px);
+}
+
+.comment.highlightedComment {
+  padding-block-start: 0;
+}
+
+.highlightedCommentBadge {
+  display: table;
+  margin-block: 0 8px;
+  padding-block: 2px;
+  padding-inline: 5px;
+  color: var(--primary-text-color);
+  background-color: var(--side-nav-hover-color);
+  border-radius: var(--shape-corner-extra-small);
+  font-size: 11px;
+  font-weight: normal;
+  line-height: 16px;
+}
+
+.commentThread {
+  position: relative;
+
+  --comment-thread-line-color: color-mix(in srgb, var(--border-color) 55%, var(--card-bg-color));
+  --highlighted-comment-offset: 13px;
+}
+
+/* The card's padding is enough of an inset in a narrow column. */
+.sideCommentCard .commentThread {
+  margin-inline: calc(var(--comment-inline-padding, 15px) * -1);
+}
+
+/* Long comment sections keep every loaded thread. Skip style, layout and paint
+   of offscreen threads, which made each loaded page slower than the last. Only
+   where the page scrolls: their estimated heights would make the nested
+   fullscreen, side panel, and phone scrollers clamp to an inexact end. */
+.card:not(.fullscreenCommentCard, .phoneCommentCard, .sideCommentCard) .commentThread {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 160px;
+}
+
+.commentThreadExpanded::before,
+.commentThreadCollapsed::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset-block: 75px var(--filtered-comment-thread-line-inset-block-end, 71px);
+  inset-inline-start: 45px;
+  border-inline-start: 1px solid var(--comment-thread-line-color);
+  pointer-events: none;
+}
+
+.commentThreadExpanded.highlightedComment::before,
+.commentThreadCollapsed.highlightedComment::before {
+  inset-block-start: calc(75px + var(--highlighted-comment-offset));
+}
+
+.commentThreadLineToggle {
+  position: absolute;
+  z-index: 1;
+  inset-block: 75px 45px;
+  inset-inline-start: 35px;
+  inline-size: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.highlightedComment > .commentThreadLineToggle {
+  inset-block-start: calc(75px + var(--highlighted-comment-offset));
+}
+
+.commentThreadLineToggle:disabled {
+  cursor: not-allowed;
+}
+
+.commentThreadLineToggle:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+/* Lines up with the comment text. */
+.replyComposer {
+  margin-inline-start: var(--comment-avatar-size, 60px);
+}
+
+.commentReplies {
+  clear: both;
+  margin-inline-start: 30px;
+}
+
+.commentReplyToggleLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.commentReplyOwnerThumbnail {
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+}
+
+.commentReplyOwnerSeparator {
+  font-weight: normal;
+}
+
+.commentThread:has(> .commentThreadLineToggle:enabled:is(:hover, :focus-visible))::before,
+/* Match only this thread's connectors, excluding deeper reply threads. */
+/* stylelint-disable-next-line selector-max-compound-selectors */
+.commentThread:has(> .commentReplies > .commentReplyBranchRoot > .commentReplyConnectorToggle:is(:hover, :focus-visible))::before {
+  border-color: currentcolor;
+}
+
+.commentReplies:has(> .commentReplyBranchRoot > .commentReplyConnectorToggle:is(:hover, :focus-visible)),
+.commentThreadLineToggle:enabled:is(:hover, :focus-visible) ~ .commentReplies {
+  --comment-parent-thread-line-color: currentcolor;
+}

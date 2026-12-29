@@ -1,0 +1,27 @@
+.durationAtSpeed {
+  white-space: nowrap;
+}
+
+.regularDuration {
+  display: none;
+}
+
+@media (hover: hover) {
+  :is(a, .durationHoverArea):hover .regularDuration {
+    display: inline;
+  }
+
+  :is(a, .durationHoverArea):hover .durationAtSpeed {
+    display: none;
+  }
+}
+
+a:focus-visible .regularDuration,
+:is(.ft-list-item, .removedVideo):has(:focus-visible) .regularDuration {
+  display: inline;
+}
+
+a:focus-visible .durationAtSpeed,
+:is(.ft-list-item, .removedVideo):has(:focus-visible) .durationAtSpeed {
+  display: none;
+}

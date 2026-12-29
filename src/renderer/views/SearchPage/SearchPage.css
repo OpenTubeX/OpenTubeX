@@ -1,21 +1,7 @@
-.getNextPage {
-  background-color: var(--search-bar-color);
-  inline-size: 100%;
-  block-size: 45px;
-  line-height: 45px;
-  text-align: center;
-  cursor: pointer;
-  margin-block-start: 16px;
-}
-
-.getNextPage:hover,
-.getNextPage:focus {
-  background-color: var(--side-nav-hover-color);
-  color: var(--side-nav-hover-text-color);
-}
-
 .card {
-  inline-size: 85%;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 92dvi;
   margin-block: 0 60px;
   margin-inline: auto;
 }
@@ -24,8 +10,261 @@
   color: var(--primary-color);
 }
 
+.searchEnd {
+  color: var(--tertiary-text-color);
+  margin-block: 32px 16px;
+  text-align: center;
+}
+
+.authenticatedSearchFailed {
+  margin-block: 0 16px;
+}
+
+.searchCorrection {
+  margin-block: 0 16px;
+}
+
+.searchCorrection.centered {
+  text-align: center;
+}
+
+.searchCorrection p {
+  margin-block: 4px;
+}
+
+.searchNotice {
+  margin-block: 32px 16px;
+  text-align: center;
+}
+
+.searchHint {
+  color: var(--tertiary-text-color);
+  margin-block: 0 16px;
+  text-align: center;
+}
+
+.searchNotice h3 {
+  letter-spacing: -0.01em;
+}
+
+.searchNotice p {
+  color: var(--tertiary-text-color);
+}
+
+.searchRetryActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.searchRetryActions > :deep(.btn) {
+  margin: 0;
+}
+
 @media only screen and (width <= 680px) {
   .card {
-    inline-size: 90%;
+    inline-size: 100%;
+  }
+
+  .card :deep(.autoGrid > .grid),
+  .card :deep(.ft-list-item.grid) {
+    block-size: auto;
+    min-block-size: 0;
+  }
+}
+
+@media (any-pointer: coarse), (width <= 680px) {
+  .card :deep(.info .title),
+  .card :deep(.info a.channelName),
+  .card :deep(.info button.channelName),
+  .card :deep(.info a.handle) {
+    position: relative;
+    border-radius: var(--shape-corner-extra-small);
+  }
+
+  .card :deep(.info .title::before),
+  .card :deep(.info a.channelName::before),
+  .card :deep(.info button.channelName::before),
+  .card :deep(.info a.handle::before) {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+
+    /* Physical, like the translation, since names and titles can take the
+       other direction from their content (`dir="auto"`). */
+    /* stylelint-disable-next-line liberty/use-logical-spec */
+    left: 50%;
+    inline-size: max(48px, 100%);
+    block-size: 48px;
+    transform: translate(-50%, -50%);
+  }
+
+  .card :deep(.info .title:active),
+  .card :deep(.info a.channelName:active),
+  .card :deep(.info button.channelName:active),
+  .card :deep(.info a.handle:active) {
+    background-color: var(--side-nav-hover-color);
+    color: var(--side-nav-hover-text-color);
+  }
+
+  .card :deep(.optionsButton .iconButton) {
+    box-sizing: border-box;
+    min-block-size: 48px;
+    min-inline-size: 48px;
+  }
+
+  /* Narrower segments let the icon-only group fit a two-column grid. */
+  .card :deep(.channelSubscribeButton button) {
+    box-sizing: border-box;
+    min-block-size: 48px;
+    min-inline-size: 40px;
+  }
+}
+
+/* The selects sit beside the title, and below it only when they don't fit */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-block-end: 16px;
+  padding-block-start: var(--page-title-offset);
+}
+
+.searchControls {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 16px;
+  min-inline-size: 0;
+
+  /* Room for the select labels, which sit on their top border */
+  padding-block-start: 8px;
+}
+
+/* A definite width, as the row is as wide as its content */
+.searchControl {
+  flex: 0 1 auto;
+  inline-size: 220px;
+  min-inline-size: 0;
+}
+
+.searchControl > :deep(.select) {
+  inline-size: 100%;
+  margin-block-start: 0;
+}
+
+.searchControlButton {
+  display: none;
+  flex: none;
+}
+
+.searchFiltersButton.alwaysShown {
+  display: block;
+}
+
+.searchFiltersButton.filterChanged :deep(.iconButton) {
+  color: var(--primary-color);
+}
+
+.searchControlButton :deep(.iconButton) {
+  inline-size: var(--phone-touch-target, 48px);
+  block-size: var(--phone-touch-target, 48px);
+}
+
+/* Material 3 input chips, filled like the selected chips of the filters dialog */
+.activeFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 0 16px;
+
+  /* In line with the thumbnails, which the results inset */
+  margin-inline: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.activeFilter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-block-size: 32px;
+  padding-block: 5px;
+  padding-inline: 12px 8px;
+  border: 0;
+  border-radius: var(--shape-corner-medium);
+  background-color: var(--selected-container-color);
+  color: var(--on-selected-container-color);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  text-align: start;
+  transition: background-color var(--motion-fast-effects);
+}
+
+.activeFilter:hover {
+  background-color: color-mix(in srgb, var(--primary-text-color) 8%, var(--selected-container-color));
+}
+
+.activeFilter:active {
+  background-color: color-mix(in srgb, var(--primary-text-color) 12%, var(--selected-container-color));
+}
+
+.activeFilter:focus-visible {
+  outline: var(--focus-border-width) solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* FtIcon draws its glyph at 1em, so the font size sets the icon size. */
+.activeFilterIcon {
+  flex: none;
+  font-size: 18px;
+}
+
+@media (any-pointer: coarse), (width <= 680px) {
+  .activeFilter {
+    min-block-size: 40px;
+  }
+}
+
+/* As wide as the header that hides the search bar behind a button or its text */
+@container route (inline-size <= 680px) {
+  .searchFiltersButton {
+    display: block;
+  }
+}
+
+/* Beside the title on phones, rather than on a row of their own */
+@container route (inline-size <= 520px) {
+  .titleRow {
+    flex-wrap: nowrap;
+    column-gap: 8px;
+  }
+
+  .pageTitle {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .searchControls {
+    flex: none;
+    gap: 8px;
+    padding-block-start: 0;
+  }
+
+  .searchControl {
+    inline-size: auto;
+  }
+
+  .searchControl > :deep(.select) {
+    display: none;
+  }
+
+  .searchControlButton {
+    display: block;
   }
 }

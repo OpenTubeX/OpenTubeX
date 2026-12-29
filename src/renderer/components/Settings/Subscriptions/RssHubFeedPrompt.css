@@ -1,0 +1,13 @@
+/* The prompt scrolls its content, which would clip floating suggestions.
+   Staying positioned keeps the list's overlay scrollbars anchored to it. */
+.feedPromptForm :deep(.list) {
+  position: relative;
+  max-block-size: min(40vb, 16rem);
+}
+
+.feedUrlPreview {
+  margin: 0;
+  color: var(--tertiary-text-color);
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,40 @@
+/* updateScrollFade() marks the edges where a list cuts rows off, so they fade
+   out there instead of ending in a straight line. The strip with the scrollbar
+   stays sharp, so lists keep their rows out of it. */
+[data-scroll-fade-top],
+[data-scroll-fade-bottom] {
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--scroll-fade-top, 0),
+      #000 var(--scroll-fade-bottom, 100%),
+      transparent
+    ),
+    linear-gradient(#000 0 0);
+  mask-size:
+    calc(100% - var(--scrollbar-track-width)) 100%,
+    var(--scrollbar-track-width) 100%;
+  mask-position: 0 0, 100% 0;
+  mask-repeat: no-repeat;
+
+  /* Chromium clips the scrollMargin that windowedList.js loads rows ahead with
+     to the area of the list's mask, so rows would stay blank until they scroll
+     into view. This transparent layer draws nothing, but extends that area by
+     WINDOWED_LIST_OVERSCAN_PX above and below the list. */
+  -webkit-mask-box-image-source: linear-gradient(transparent, transparent);
+  -webkit-mask-box-image-outset: 800px 0;
+}
+
+[data-scroll-fade-top] {
+  --scroll-fade-top: 16px;
+}
+
+[data-scroll-fade-bottom] {
+  --scroll-fade-bottom: calc(100% - 16px);
+}
+
+[data-scroll-fade-top]:dir(rtl),
+[data-scroll-fade-bottom]:dir(rtl) {
+  mask-position: 100% 0, 0 0;
+}

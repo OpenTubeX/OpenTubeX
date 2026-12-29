@@ -1,0 +1,235 @@
+.notesFilters {
+  --settings-control-margin: 0;
+  --input-bottom-spacing: 0;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-end: 8px;
+}
+
+.notesSearch {
+  flex: 1 1 240px;
+  max-inline-size: 480px;
+}
+
+.notesToolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px 12px;
+  min-block-size: 48px;
+  margin-block-end: 8px;
+  padding-inline-start: 8px;
+}
+
+.selectAll {
+  flex-shrink: 0;
+}
+
+.selectedCount {
+  overflow: hidden;
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.selectionActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+
+.selectionActions .destructive {
+  color: var(--destructive-color);
+}
+
+.noteGroup {
+  border-radius: calc(12px * var(--ui-roundness));
+}
+
+.noteGroup:has(.noteList) {
+  background-color: var(--secondary-card-bg-color);
+}
+
+.noteGroupHeader {
+  display: grid;
+  grid-template-columns: auto 128px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+}
+
+/* The checkboxes name what they select for screen readers only. */
+.noteCheckbox :deep(label) {
+  inline-size: 18px;
+  padding-inline-start: 18px;
+}
+
+.noteGroup:has(.noteList) .recordThumbnail {
+  background-color: var(--card-bg-color);
+}
+
+.recordTitle:hover {
+  text-decoration: underline;
+}
+
+.noteGroupChannel {
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+}
+
+.noteGroupToggle {
+  flex-direction: row-reverse;
+  white-space: nowrap;
+}
+
+.noteGroupToggle :deep(svg) {
+  transition: rotate var(--motion-fast-spatial);
+}
+
+.noteGroupToggle.expanded :deep(svg) {
+  rotate: 180deg;
+}
+
+.noteList {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  column-gap: 12px;
+  margin: 0;
+  padding-block: 0 8px;
+  padding-inline: 8px;
+  list-style: none;
+}
+
+.note {
+  display: grid;
+  grid-column: 1 / -1;
+
+  /* Times of different lengths keep the texts of all notes aligned. WebViews
+     before Chrome 117 lack subgrid; there each note sizes its own columns, so
+     the time takes the width of an hour-long one. */
+  grid-template-columns: auto minmax(7.5em, max-content) minmax(0, 1fr) auto;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding-block: 4px;
+  padding-inline: 8px 0;
+  border-block-start: 1px solid var(--scrollbar-color);
+}
+
+.noteTime {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 4px;
+  padding-inline: 8px;
+  border-radius: calc(16px * var(--ui-roundness));
+  color: var(--primary-color);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.noteTime:hover,
+.noteTime:focus-visible {
+  background-color: var(--card-bg-color);
+}
+
+.noteText {
+  margin: 0;
+  padding-block: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.noteMarker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tertiary-text-color);
+  font-style: italic;
+}
+
+.noteActions {
+  display: flex;
+}
+
+/* Narrow pages keep the selection actions as icons. */
+@container (inline-size < 760px) {
+  /* The search takes its own row, and the filters fill the rows below
+     instead of leaving a gap beside them. */
+  .notesSearch {
+    flex-basis: 100%;
+    max-inline-size: none;
+  }
+
+  .notesFilters > .select {
+    flex-grow: 1;
+    min-inline-size: 0;
+  }
+
+  .selectionActions .btn {
+    --button-padding-inline: 8px;
+
+    min-inline-size: 40px;
+  }
+}
+
+@container (inline-size < 520px) {
+  .noteGroupHeader {
+    grid-template-columns: auto 96px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .noteGroupToggle {
+    grid-column: 3;
+    justify-self: start;
+    margin-inline-start: -12px;
+  }
+
+  /* The count says what is selected, so the checkbox needs no label. */
+  .selectAll :deep(.checkboxLabelText) {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    white-space: nowrap;
+  }
+
+  .selectAll :deep(label) {
+    inline-size: 18px;
+    padding-inline-start: 18px;
+  }
+
+  .selectionActions {
+    gap: 0;
+  }
+
+  .noteList {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    column-gap: 8px;
+  }
+
+  .noteText {
+    grid-column: 2 / -1;
+    padding-block: 0 4px;
+  }
+
+  .noteActions {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: end;
+  }
+}
+
+.obsidianDescription {
+  max-inline-size: 600px;
+  margin-block: 0 20px;
+}
+
+.vaultInput {
+  inline-size: min(600px, calc(100vi - 100px));
+  max-inline-size: 100%;
+}

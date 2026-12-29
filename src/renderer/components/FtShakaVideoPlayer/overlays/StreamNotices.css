@@ -1,0 +1,156 @@
+/* stylelint-disable liberty/use-logical-spec */
+.streamRecoveryNotice {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  inline-size: fit-content;
+  max-inline-size: min(100% - 24px, 640px);
+  padding: 12px;
+  border-radius: var(--shape-corner-large-increased);
+  color: #fff;
+  background: var(--player-notice-surface);
+  box-shadow: var(--player-notice-shadow);
+  backdrop-filter: blur(12px) saturate(1.15);
+  font-size: 14px;
+  line-height: 20px;
+  cursor: auto;
+  animation: stream-notice-enter var(--motion-default-effects) backwards;
+}
+
+@keyframes stream-notice-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+.streamRecoveryNoticeIcon {
+  flex: 0 0 auto;
+  padding: 10px;
+  font-size: 20px;
+  background-color: rgb(255 255 255 / 12%);
+  clip-path: var(--shape-cookie-9);
+}
+
+/* Material's dark-scheme error container, as the notice always sits on video. */
+.streamRecoveryNoticeErrorIcon {
+  color: #ffdad6;
+  background-color: #93000a;
+}
+
+.streamRecoveryNoticeMessage {
+  /* Keep Copy and Dismiss inside small players; Copy and the tooltip keep the full text. */
+  display: -webkit-box;
+  flex: 1 1 16em;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.streamRecoveryNoticeText {
+  display: flex;
+
+  /* Beside Retry now, the text wraps before the button does. */
+  flex: 1 1 6em;
+  flex-direction: column;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.streamRecoveryNoticeTitle {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.streamRecoveryNoticeDescription {
+  color: rgb(255 255 255 / 72%);
+}
+
+/* Tonal buttons, whose corners tighten while pressed */
+.streamRecoveryNoticeButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-block: 8px;
+  padding-inline: 12px 16px;
+  color: #fff;
+  background-color: rgb(255 255 255 / 14%);
+  border: 0;
+
+  /* Half the height rather than --shape-corner-full, so the press morphs evenly */
+  border-radius: calc(20px * var(--ui-roundness));
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  transition: background-color var(--motion-fast-effects), border-radius var(--motion-fast-spatial);
+}
+
+.streamRecoveryNoticeButton:hover {
+  background-color: rgb(255 255 255 / 22%);
+}
+
+.streamRecoveryNoticeButton:active {
+  background-color: rgb(255 255 255 / 26%);
+  border-radius: var(--shape-corner-small);
+}
+
+.streamRecoveryNoticeFilledButton {
+  color: #1d1b20;
+  background-color: #fff;
+}
+
+.streamRecoveryNoticeFilledButton:hover {
+  background-color: rgb(255 255 255 / 92%);
+}
+
+.streamRecoveryNoticeFilledButton:active {
+  background-color: rgb(255 255 255 / 88%);
+}
+
+.streamRecoveryNoticeButton:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.streamRecoveryNoticeButton[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* Phones fit the title and Retry now on one line. */
+@media only screen and (width <= 680px) {
+  .streamRecoveryNotice {
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+    column-gap: 8px;
+    max-inline-size: calc(100% - 16px);
+  }
+
+  .streamRecoveryNoticeIcon {
+    padding: 8px;
+  }
+
+  .streamRecoveryNoticeButton {
+    gap: 6px;
+    padding-inline: 10px 14px;
+  }
+
+  .streamRecoveryNoticeTitle {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .streamRecoveryNoticeDescription {
+    font-size: 12px;
+    line-height: 16px;
+  }
+}

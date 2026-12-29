@@ -1,32 +1,129 @@
 .card {
-  inline-size: 85%;
+  --history-control-gap: 20px;
+  --history-field-label-outset: 7px;
+
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 92dvi;
   margin-block: 0 60px;
   margin-inline: auto;
 }
 
-.optionsRow {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-template-rows: 1fr;
-  align-items: center;
+.historyResults {
+  margin-block-start: var(--history-control-gap);
 }
 
-@media only screen and (width <= 800px) {
-  .optionsRow {
-    /* Switch to 2 rows from 2 columns */
-    grid-template-columns: auto;
-    grid-template-rows: auto auto;
-    align-items: stretch;
+@media (any-pointer: coarse), (width <= 680px) {
+  .card {
+    --history-field-label-outset: 9px;
   }
 }
 
-.sortSelect {
-  /* Put it on the right */
+.headingActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
   margin-inline-start: auto;
 }
 
-.message {
+.historyActionButton {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.historyCompactActionLabel {
+  display: none;
+}
+
+@container route (inline-size <= 800px) {
+  .headingActions {
+    flex-basis: 100%;
+    min-inline-size: 0;
+    margin-inline-start: 0;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .headingActions > .historyActionButton {
+    --button-padding-inline: 12px;
+
+    block-size: auto;
+    flex: 1 0 auto;
+    max-inline-size: 100%;
+    min-block-size: var(--phone-touch-target, 48px);
+  }
+
+  .historyFullActionLabel {
+    display: none;
+  }
+
+  .historyCompactActionLabel {
+    display: block;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .headingActions :deep(svg) {
+    flex-shrink: 0;
+  }
+}
+
+@container route (inline-size <= 480px) {
+  .headingActions > .historyActionButton {
+    --button-padding-inline: 6px;
+
+    gap: 4px;
+    min-inline-size: var(--phone-touch-target, 48px);
+  }
+}
+
+@container route (inline-size <= 374px) {
+  .historyMarkAllLabel {
+    display: none;
+  }
+}
+
+@container route (inline-size <= 220px) {
+  .headingActions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .headingActions > .historyActionButton {
+    flex: 0 0 auto;
+    max-inline-size: none;
+  }
+}
+
+.cleanupPromptContent {
+  box-sizing: border-box;
+  inline-size: min(420px, 100%);
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+
+.cleanupPromptContent p {
+  overflow-wrap: anywhere;
+}
+
+.cleanupPromptTitle {
+  text-align: center;
+}
+
+.cleanupPromptContent > :deep(.select),
+.cleanupPromptContent > :deep(.ft-input-component) {
+  inline-size: 100%;
+}
+
+.cleanupPromptContent > :deep(.ft-input-component) {
+  margin-block-start: 20px;
+}
+
+.cleanupWarning {
   color: var(--tertiary-text-color);
+  font-size: 0.9rem;
 }
 
 .headingIcon {
@@ -35,6 +132,60 @@
 
 @media only screen and (width <= 680px) {
   .card {
-    inline-size: 90%;
+    inline-size: 100%;
+  }
+}
+
+:global(.promptCard.fixedLayout.historyRepairPrompt) {
+  inline-size: min(520px, 100%);
+  block-size: auto;
+}
+
+.historyFilterCard {
+  margin-block-start: var(--history-control-gap);
+  padding: var(--history-control-gap);
+  border-radius: var(--shape-corner-large-increased);
+  background-color: var(--secondary-card-bg-color);
+}
+
+.historyFilters {
+  --settings-control-margin: 0;
+  --input-bottom-spacing: 0;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: var(--history-control-gap);
+  margin-block: var(--history-field-label-outset) 0;
+}
+
+.historyFilters > * {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.historyDateFilter,
+.historyChannelFilter {
+  inline-size: 100%;
+}
+
+.historyClearFilters {
+  min-block-size: var(--phone-touch-target, 48px);
+}
+
+.historyFilterError {
+  grid-column: 1 / -1;
+  color: var(--primary-text-color);
+}
+
+@media only screen and (width <= 1000px) {
+  .historyFilters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media only screen and (width <= 400px) {
+  .historyFilters {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

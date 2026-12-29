@@ -1,0 +1,24 @@
+:global(.channelSettingsDropdown) {
+  inline-size: max-content;
+  max-inline-size: calc(100vi - 16px);
+  padding: 4px;
+}
+
+.channelSettingRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.channelSettingRow + .channelSettingRow {
+  margin-block-start: 2px;
+}
+
+.channelSettingSave {
+  flex: 1;
+}
+
+.channelSettingSave:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

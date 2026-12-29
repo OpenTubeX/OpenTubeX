@@ -1,0 +1,202 @@
+import { test, expect, setPlayerFullscreen, setWindowSize, expectOverlayScrollRange } from '../../helpers/app.mjs'
+import { activeTab, openMockedVideo, openPlayerOptions, setAudioTracks } from '../../helpers/player.mjs'
+import { mockPlayableWatchPage } from '../../helpers/watch.mjs'
+
+test.use({ seed: { settings: { videoPlaybackEngine: 'built-in', ytDlpPlaybackEngineDefaultMigration: true } } })
+
+const DESKTOP_DEFAULT = ['autoplay', 'captions', 'menu', 'pictureInPicture', 'theatreMode', 'fullWindow', 'fullscreen']
+
+// The class of the element each customizable control renders.
+const BUTTON_CLASSES = {
+  autoplay: 'autoplay-toggle',
+  captions: 'caption-toggle-button',
+  menu: 'shaka-overflow-menu-button',
+  pictureInPicture: 'shaka-pip-button',
+  theatreMode: 'theatre-button',
+  fullWindow: 'full-window-button',
+  fullscreen: 'shaka-fullscreen-button',
+}
+
+/** @param {import('@playwright/test').Locator} player */
+function barButtons(player) {
+  return player.locator('.shaka-controls-button-panel > button').evaluateAll((elements, classes) => elements
+    .map(element => Object.keys(classes).find(id => element.classList.contains(classes[id])))
+    .filter(id => id != null), BUTTON_CLASSES)
+}
+
+const AUDIO_TRACK_LANGUAGES = Array.from({ length: 40 }, (_, index) => `l${String(index).padStart(2, '0')}`)
+
+/**
+ * Opens the demo video with its controls kept visible.
+ * @param {{ app: import('../../helpers/app.mjs').ElectronAppFixture, page: import('@playwright/test').Page }} fixtures
+ */
+async function openPausedVideo({ app, page }) {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  await video.evaluate(element => element.pause())
+  const player = page.locator(`${activeTab} .ftVideoPlayer`)
+  await player.locator('.shaka-controls-container').evaluate(element => element.setAttribute('casting', 'true'))
+  return player
+}
+
+test('reorders the control bar and moves removed buttons into the player menu', async ({ app, page }) => {
+  const player = await openPausedVideo({ app, page })
+  const initial = await barButtons(player)
+  expect(initial).toEqual(DESKTOP_DEFAULT.filter(id => initial.includes(id)))
+  expect(initial).toEqual(expect.arrayContaining(['autoplay', 'captions', 'menu', 'pictureInPicture', 'fullWindow', 'fullscreen']))
+
+  const selected = ['fullscreen', 'captions', 'menu']
+  await page.evaluate(buttons => window.$store.dispatch('updateControlBarButtons', buttons), selected)
+  await expect.poll(() => barButtons(player)).toEqual(selected)
+
+  // The play button, behind the hidden skip button, and the bar's last button,
+  // not the fullscreen button, reach the screen edges.
+  await setPlayerFullscreen(page, true)
+  await expect.poll(() => player.locator('.shaka-controls-button-panel > button').evaluateAll(elements => elements
+    .filter(element => getComputedStyle(element, '::before').content !== 'none')
+    .map(element => element.className))).toEqual([
+    expect.stringContaining('shaka-play-button'),
+    expect.stringContaining('shaka-overflow-menu-button')
+  ])
+  await setPlayerFullscreen(page, false)
+
+  await openPlayerOptions(player)
+  const menu = player.locator('.shaka-overflow-menu')
+  await expect(menu).toBeVisible()
+  const moved = initial.filter(id => !selected.includes(id))
+  expect(moved).toContain('theatreMode')
+  for (const id of moved) {
+    await expect(menu.locator(`.${BUTTON_CLASSES[id]}`), id).toBeVisible()
+  }
+  await expect(menu.locator('.shaka-fullscreen-button, .caption-toggle-button')).toHaveCount(0)
+  // Moved buttons give way to an open submenu like the other menu controls.
+  await menu.locator('.shaka-playbackrate-button').click()
+  for (const id of moved) {
+    await expect(menu.locator(`.${BUTTON_CLASSES[id]}`), id).toBeHidden()
+  }
+  await player.locator('.shaka-playback-rates .shaka-back-to-overflow-button').click()
+  for (const id of moved) {
+    await expect(menu.locator(`.${BUTTON_CLASSES[id]}`), id).toBeVisible()
+  }
+  // A moved button keeps working from the menu.
+  await menu.locator('.full-window-button').click()
+  await expect(player).toHaveClass(/fullWindow/)
+})
+
+test('puts player menu controls on the control bar', async ({ app, page }) => {
+  const player = await openPausedVideo({ app, page })
+  await page.evaluate(() => window.$store.dispatch('updateControlBarButtons', ['quality', 'playbackRate', 'loop', 'menu', 'fullscreen']))
+  const panel = player.locator('.shaka-controls-button-panel')
+  await expect.poll(() => panel.locator('.legacy-quality-button, .shaka-playbackrate-button, .loop-button, .shaka-overflow-menu-button')
+    .evaluateAll(elements => elements.map(element => element.ariaLabel)))
+    .toEqual(['Resolution', 'Playback speed', 'Loop the current video', 'More settings'])
+
+  await openPlayerOptions(player)
+  const menu = player.locator('.shaka-overflow-menu')
+  await expect(menu).toBeVisible()
+  await expect(menu.locator('.legacy-quality-button, .shaka-playbackrate-button, .loop-button')).toHaveCount(0)
+  await expect(menu.locator('.sleep-timer-button')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+
+  // Submenus open from the control bar like from the player menu.
+  await panel.locator('.shaka-playbackrate-button').click()
+  await expect(player.locator('.shaka-playback-rates')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await panel.locator('.loop-button').click()
+  await expect.poll(() => player.locator('video').evaluate(video => video.loop)).toBe(true)
+})
+
+test('hides player menu controls', async ({ app, page }) => {
+  const player = await openPausedVideo({ app, page })
+  await page.evaluate(async () => {
+    await window.$store.dispatch('updateControlBarButtons', ['captions', 'menu', 'fullscreen'])
+    await window.$store.dispatch('updateHiddenPlayerMenuControls', ['sleepTimer', 'ambientMode', 'playbackRate', 'theatreMode'])
+  })
+  await openPlayerOptions(player)
+  const menu = player.locator('.shaka-overflow-menu')
+  await expect(menu).toBeVisible()
+  await expect(menu.locator('.legacy-quality-button')).toBeVisible()
+  await expect(menu.locator('.full-window-button')).toBeVisible()
+  await expect(menu.locator('.sleep-timer-button, .ambient-mode-button, .shaka-playbackrate-button, .theatre-button')).toHaveCount(0)
+
+  // A control moved onto the control bar shows there despite being hidden from the menu.
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => window.$store.dispatch('updateControlBarButtons', ['playbackRate', 'captions', 'menu', 'fullscreen']))
+  await expect(player.locator('.shaka-controls-button-panel > .shaka-playbackrate-button')).toBeVisible()
+})
+
+test('scrolls a menu opened from the control bar below its fixed header', { tag: '@scale' }, async ({ app, page }) => {
+  await setWindowSize(app, page, { width: 1000, height: 560 })
+  const player = await openPausedVideo({ app, page })
+  await page.evaluate(() => window.$store.dispatch('updateControlBarButtons', ['audioTracks', 'menu', 'fullscreen']))
+  // Enough tracks that the menu has to scroll.
+  await setAudioTracks(player, AUDIO_TRACK_LANGUAGES)
+  await player.locator('.shaka-controls-button-panel .audio-track-button').click()
+  const menu = player.locator('.shaka-controls-container > .shaka-settings-menu.audio-tracks')
+  await expect(menu.getByRole('menuitemradio')).toHaveCount(AUDIO_TRACK_LANGUAGES.length)
+  await expect.poll(() => menu.evaluate(element => element.scrollHeight - element.clientHeight)).toBeGreaterThan(1)
+  // Overlay scrollbars like the player menu, rather than a native scrollbar.
+  await expect(menu.locator(':scope > .os-scrollbar-vertical')).toHaveCount(1)
+  const header = menu.locator(':scope > .shaka-back-to-overflow-button')
+  const headerBounds = await header.evaluate(element => element.getBoundingClientRect().toJSON())
+  await menu.evaluate(element => { element.scrollTop = element.scrollHeight })
+  await expect.poll(() => menu.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await expect.poll(() => header.evaluate(element => element.getBoundingClientRect().top)).toBeCloseTo(headerBounds.top, 0)
+  expect(await menu.evaluate(element => element.getBoundingClientRect().top)).toBeCloseTo(headerBounds.top, 0)
+  await expect.poll(() => menu.locator(':scope > .os-scrollbar-vertical .os-scrollbar-track').evaluate(element => element.getBoundingClientRect().top))
+    .toBeGreaterThanOrEqual(headerBounds.bottom - 0.5)
+  // An option scrolled into view, like the chosen one when the menu opens, stops below the header.
+  const option = menu.getByRole('menuitemradio').nth(30)
+  await option.evaluate(element => element.scrollIntoView({ block: 'nearest', container: 'nearest' }))
+  await expect.poll(() => option.evaluate(element => element.getBoundingClientRect().top))
+    .toBeGreaterThanOrEqual(headerBounds.bottom - 0.5)
+})
+
+test('keeps a valid scroll range when a menu opened from the control bar shrinks', { tag: '@scale' }, async ({ app, page }) => {
+  const languages = AUDIO_TRACK_LANGUAGES
+  await setWindowSize(app, page, { width: 1000, height: 560 })
+  const player = await openPausedVideo({ app, page })
+  await page.evaluate(() => window.$store.dispatch('updateControlBarButtons', ['audioTracks', 'menu', 'fullscreen']))
+  await setAudioTracks(player, languages)
+  const button = player.locator('.shaka-controls-button-panel .audio-track-button')
+  await expect(button).toBeVisible()
+  await button.click()
+  const menu = player.locator('.shaka-controls-container > .shaka-settings-menu.audio-tracks')
+  await expect(menu.getByRole('menuitemradio')).toHaveCount(languages.length)
+
+  // Rebuilding the options into a shorter list leaves a valid scroll range.
+  await menu.evaluate(element => element.scrollTo({ top: element.scrollHeight }))
+  await expect.poll(() => menu.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await setAudioTracks(player, languages.slice(0, 8))
+  await expect(menu.getByRole('menuitemradio')).toHaveCount(8)
+  await expectOverlayScrollRange(menu, ':scope > button:last-of-type')
+
+  // Dragging the scrollbar leaves the menu open, also through an adaptation
+  // that keeps the same audio tracks, as playback causes at any time.
+  await setAudioTracks(player, languages)
+  await expect(menu.getByRole('menuitemradio')).toHaveCount(languages.length)
+  await menu.evaluate(element => element.scrollTo({ top: 0 }))
+  const handle = menu.locator(':scope > .os-scrollbar-vertical .os-scrollbar-handle')
+  // The handle follows the scroll offset a frame later; grabbing it before
+  // then presses the empty track where it was.
+  await expect.poll(() => handle.evaluate(element => (
+    element.getBoundingClientRect().top - element.parentElement.getBoundingClientRect().top
+  ))).toBeLessThan(1)
+  const handleBounds = await handle.boundingBox()
+  await page.mouse.move(handleBounds.x + handleBounds.width / 2, handleBounds.y + handleBounds.height / 2)
+  await page.mouse.down()
+  await player.evaluate(element => element.ui.getControls().getPlayer().dispatchEvent({ type: 'adaptation' }))
+  await page.mouse.move(handleBounds.x + handleBounds.width / 2, handleBounds.y + handleBounds.height / 2 + 60, { steps: 5 })
+  await page.mouse.up()
+  await expect.poll(() => menu.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await expect(menu).toBeVisible()
+
+  // So does a window size that gives the menu more room.
+  await setAudioTracks(player, languages)
+  await expect(menu.getByRole('menuitemradio')).toHaveCount(languages.length)
+  await menu.evaluate(element => element.scrollTo({ top: element.scrollHeight }))
+  await expect.poll(() => menu.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
+  await setWindowSize(app, page, { width: 1260, height: 820 })
+  await expectOverlayScrollRange(menu, ':scope > button:last-of-type')
+})

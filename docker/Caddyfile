@@ -1,0 +1,73 @@
+{
+	admin off
+	# The certificates below are self-signed on purpose; there is no trust store to install them in.
+	skip_install_trust
+}
+
+(opentubex) {
+	encode zstd gzip
+
+	root * /srv
+
+	# Serve the web build, and pass every other path (API, thumbnails, video
+	# streams) to Invidious, so both share one origin and need no CORS.
+	@app file {path} {path}index.html
+	handle @app {
+		# The page's own policy can't keep other sites from framing it
+		header Content-Security-Policy "frame-ancestors 'none'"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+
+	# Tells the app whether this server runs its own Invidious server. Set
+	# OPENTUBEX_INVIDIOUS=false when it doesn't.
+	handle /self-hosted.js {
+		header Content-Type "text/javascript; charset=utf-8"
+		header Cache-Control no-cache
+		respond `globalThis.opentubexSelfHosted = Object.freeze({ invidious: '{$OPENTUBEX_INVIDIOUS:true}' !== 'false' })`
+	}
+
+	# Stream video straight from Invidious companion instead of through Invidious
+	handle /companion/* {
+		reverse_proxy companion:8282
+	}
+
+	# Invidious fails to proxy channel avatars that aren't under /ggpht/ytc/, so
+	# fetch them directly, without any client headers, from the server's IP.
+	handle_path /ggpht/* {
+		reverse_proxy https://yt3.ggpht.com {
+			header_up -*
+		}
+	}
+
+	handle {
+		reverse_proxy invidious:3000
+	}
+}
+
+# Plain HTTP, for localhost and for reverse proxies that add HTTPS
+:80 {
+	import opentubex
+}
+
+# Browsers only store app data on secure origins, so NAS app stores, which open
+# apps at http://<server address>:<port>, use this port instead. Caddy's own CA
+# signs a certificate for whatever name the browser asks for, so users accept a
+# warning once, or trust the CA's root certificate
+# (/data/caddy/pki/authorities/local/root.crt) and get none when they open the
+# server by name. Browsers don't send IP addresses, so those get a certificate
+# for the container's own address, which still warns with the root trusted.
+# The certificates last a year, signed straight by the root, so browsers that
+# remember the accepted certificate don't warn again after hours; keep /data on
+# a volume so they survive updates. On-demand issuing is unlimited, but anyone who can
+# reach this port can use the whole server anyway.
+:443 {
+	tls {
+		on_demand
+		issuer internal {
+			lifetime 365d
+			sign_with_root
+		}
+	}
+	import opentubex
+}

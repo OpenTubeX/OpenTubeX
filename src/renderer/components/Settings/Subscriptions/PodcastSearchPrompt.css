@@ -1,0 +1,63 @@
+.results {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.result {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.artwork {
+  block-size: 48px;
+  border-radius: var(--shape-corner-small);
+  flex: none;
+  inline-size: 48px;
+  object-fit: cover;
+}
+
+.artworkPlaceholder {
+  align-items: center;
+  background-color: var(--secondary-card-bg-color);
+  color: var(--tertiary-text-color);
+  display: flex;
+  font-size: 24px;
+  justify-content: center;
+}
+
+.resultText {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Long titles get a second line on narrow screens before they are cut off */
+.resultTitle {
+  -webkit-box-orient: vertical;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.resultAuthor {
+  color: var(--tertiary-text-color);
+  font-size: 0.85em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.followButton {
+  flex: none;
+  margin: 0;
+}
+
+/* Following a podcast keeps its button focused, see PodcastSearchPrompt.vue */
+.followButton.pending {
+  cursor: progress;
+}

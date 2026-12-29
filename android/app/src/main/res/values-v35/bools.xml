@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="twitch_channel_links">@bool/bundles_yt_dlp</bool>
+</resources>

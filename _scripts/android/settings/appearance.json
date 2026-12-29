@@ -1,0 +1,1170 @@
+{
+  "id": "appearance",
+  "titleKey": "Settings.Categories.Appearance",
+  "descriptionKey": "Settings.Categories.Appearance Description",
+  "icon": [
+    "fas",
+    "display"
+  ],
+  "hue": 300,
+  "group": 1,
+  "tabs": [
+    {
+      "id": "theme",
+      "labelKey": "Settings.Theme Settings.Theme Settings",
+      "icon": ["fas", "palette"],
+      "sections": [
+        {
+          "id": "theme",
+          "titleKey": "Settings.Theme Settings.Theme Settings",
+          "icon": ["fas", "palette"],
+          "hideTitle": true,
+          "rows": [
+            {
+              "id": "themeAndColors",
+              "control": "theme-picker-entry",
+              "settingIds": ["baseTheme", "systemLightTheme", "systemDarkTheme", "mainColor", "secColor", "materialSeedColor", "signalAccentColor"],
+              "labelKey": "Settings.Theme Settings.Theme and Colors",
+              "subpages": [
+                {
+                  "id": "theme",
+                  "titleKey": "Settings.Theme Settings.Theme and Colors",
+                  "icon": ["fas", "palette"],
+                  "sections": [
+                    {
+                      "id": "theme-header",
+                      "titleKey": "Settings.Theme Settings.Theme and Colors",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "baseTheme",
+                          "control": "theme-mode-picker",
+                          "settingId": "baseTheme",
+                          "labelKey": "Settings.Theme Settings.Base Theme.Base Theme",
+                          "options": [
+                            { "value": "system", "labelKey": "Settings.Theme Settings.Base Theme.System Default" },
+                            { "value": "light", "labelKey": "Settings.Theme Settings.Base Theme.Light" },
+                            { "value": "dark", "labelKey": "Settings.Theme Settings.Base Theme.Dark" }
+                          ]
+                        },
+                        {
+                          "id": "mainColor",
+                          "control": "select",
+                          "settingId": "mainColor",
+                          "labelKey": "Settings.Theme Settings.Main Color Theme.Main Color Theme",
+                          "icon": ["fas", "palette"],
+                          "coreOptions": true
+                        },
+                        {
+                          "id": "secColor",
+                          "control": "select",
+                          "settingId": "secColor",
+                          "labelKey": "Settings.Theme Settings.Secondary Color Theme",
+                          "icon": ["fas", "palette"],
+                          "optionsSameAs": "mainColor"
+                        },
+                        {
+                          "id": "materialSeedColor",
+                          "control": "accent-swatches",
+                          "settingId": "materialSeedColor",
+                          "labelKey": "Settings.Theme Settings.Material Accent Color",
+                          "options": [
+                            { "value": "system", "labelKey": "Settings.Theme Settings.Material Wallpaper Colors" },
+                            { "value": "#6750a4", "labelKey": "Settings.Theme Settings.Main Color Theme.Purple" },
+                            { "value": "#4285f4", "labelKey": "Settings.Theme Settings.Main Color Theme.Blue" },
+                            { "value": "#006a6a", "labelKey": "Settings.Theme Settings.Main Color Theme.Teal" },
+                            { "value": "#386a20", "labelKey": "Settings.Theme Settings.Main Color Theme.Green" },
+                            { "value": "#ecaa2e", "labelKey": "Settings.Theme Settings.Main Color Theme.Amber" },
+                            { "value": "#ba416d", "labelKey": "Settings.Theme Settings.Main Color Theme.Pink" },
+                            { "value": "#b3261e", "labelKey": "Settings.Theme Settings.Main Color Theme.Red" },
+                            { "value": "#3f51b5", "labelKey": "Settings.Theme Settings.Main Color Theme.Indigo" }
+                          ]
+                        },
+                        {
+                          "id": "signalAccentColor",
+                          "control": "accent-swatches",
+                          "settingId": "signalAccentColor",
+                          "labelKey": "Settings.Theme Settings.Tally Accent Color",
+                          "options": [
+                            { "value": "system", "labelKey": "Settings.Theme Settings.Material Wallpaper Colors" },
+                            { "value": "#f34132", "labelKey": "Settings.Theme Settings.Main Color Theme.Red" },
+                            { "value": "#f97316", "labelKey": "Settings.Theme Settings.Main Color Theme.Orange" },
+                            { "value": "#f59e0b", "labelKey": "Settings.Theme Settings.Main Color Theme.Amber" },
+                            { "value": "#22c55e", "labelKey": "Settings.Theme Settings.Main Color Theme.Green" },
+                            { "value": "#2ec4b6", "labelKey": "Settings.Theme Settings.Main Color Theme.Teal" },
+                            { "value": "#3b82f6", "labelKey": "Settings.Theme Settings.Main Color Theme.Blue" },
+                            { "value": "#8b5cf6", "labelKey": "Settings.Theme Settings.Main Color Theme.Purple" },
+                            { "value": "#ec4899", "labelKey": "Settings.Theme Settings.Main Color Theme.Pink" }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "theme-list",
+                      "titleKey": "Settings.Theme Settings.Theme and Colors",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "discoverThemes",
+                          "control": "button",
+                          "labelKey": "Theme Discovery.Discover Themes",
+                          "icon": ["fas", "magnifying-glass"]
+                        },
+                        {
+                          "id": "createCustomTheme",
+                          "control": "button",
+                          "labelKey": "Settings.Theme Settings.Custom Theme.Create Custom Theme",
+                          "icon": ["fas", "palette"]
+                        },
+                        {
+                          "id": "systemLightTheme",
+                          "control": "theme-gallery",
+                          "settingId": "systemLightTheme",
+                          "labelKey": "Settings.Theme Settings.Light Theme",
+                          "icon": ["fas", "sun"]
+                        },
+                        {
+                          "id": "systemDarkTheme",
+                          "control": "theme-gallery",
+                          "settingId": "systemDarkTheme",
+                          "labelKey": "Settings.Theme Settings.Dark Theme",
+                          "icon": ["fas", "moon"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "iconPack",
+              "control": "select",
+              "settingId": "iconPack",
+              "labelKey": "Settings.Theme Settings.Icon Pack.Icon Pack",
+              "icon": ["fas", "icons"],
+              "options": [
+                { "value": "material", "labelKey": "Settings.Theme Settings.Icon Pack.Material Symbols" },
+                { "value": "remix", "labelKey": "Settings.Theme Settings.Icon Pack.Remix Icon" }
+              ]
+            },
+            {
+              "id": "appFont",
+              "control": "select",
+              "settingId": "appFont",
+              "labelKey": "Settings.Theme Settings.Font.App Font",
+              "icon": ["fas", "font"],
+              "options": [
+                { "value": "Geist Variable", "label": "Geist", "groupLabelKey": "Settings.Theme Settings.Font.Bundled Fonts" },
+                { "value": "Roboto", "label": "Roboto", "groupLabelKey": "Settings.Theme Settings.Font.Bundled Fonts" },
+                { "value": "Figtree Variable", "label": "Figtree", "groupLabelKey": "Settings.Theme Settings.Font.Bundled Fonts" },
+                { "value": "Source Sans 3 Variable", "label": "Source Sans 3", "groupLabelKey": "Settings.Theme Settings.Font.Bundled Fonts" },
+                { "value": "IBM Plex Sans Variable", "label": "IBM Plex Sans", "groupLabelKey": "Settings.Theme Settings.Font.Bundled Fonts" },
+                { "value": "Inter Variable", "label": "Inter", "groupLabelKey": "Settings.Theme Settings.Font.Bundled Fonts" },
+                { "value": "Manrope Variable", "label": "Manrope", "groupLabelKey": "Settings.Theme Settings.Font.Bundled Fonts" },
+                { "value": "Plus Jakarta Sans Variable", "label": "Plus Jakarta Sans", "groupLabelKey": "Settings.Theme Settings.Font.Bundled Fonts" },
+                { "value": "Google Sans Variable", "label": "Google Sans", "groupLabelKey": "Settings.Theme Settings.Font.Bundled Fonts" },
+                { "value": "Libron", "label": "Libron", "groupLabelKey": "Settings.Theme Settings.Font.Bundled Fonts" },
+                {
+                  "value": "system",
+                  "labelKey": "Settings.Theme Settings.Font.System Default",
+                  "groupLabelKey": "Settings.Theme Settings.Font.System Fonts"
+                }
+              ],
+              "searchable": true
+            },
+            {
+              "id": "fontSize",
+              "control": "slider",
+              "settingId": "fontSize",
+              "labelKey": "Settings.Theme Settings.Font Size",
+              "icon": ["fas", "font"],
+              "min": 75,
+              "max": 150,
+              "step": 5,
+              "unit": "%"
+            },
+            {
+              "id": "appIcon",
+              "control": "button",
+              "labelKey": "App Icon.Title",
+              "icon": ["fas", "icons"],
+              "subpages": [
+                {
+                  "id": "app-icon",
+                  "titleKey": "App Icon.Title",
+                  "icon": ["fas", "icons"],
+                  "sections": [
+                    {
+                      "id": "app-icon-presets",
+                      "titleKey": "App Icon.Title",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "appIconPreset",
+                          "control": "app-icon-grid",
+                          "labelKey": "App Icon.Title",
+                          "optionsFrom": "appIcons",
+                          "searchKeys": ["App Icon.Saved Message", "App Icon.Restart", "App Icon.Error", "Dismiss"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "placement": "centered"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "labelKey": "Settings.Categories.Layout",
+      "icon": ["fas", "table-columns"],
+      "sections": [
+        {
+          "id": "interface",
+          "titleKey": "Settings.Theme Settings.Sections.Interface",
+          "icon": ["fas", "display"],
+          "rows": [
+            {
+              "id": "capacitorLayoutMode",
+              "control": "select",
+              "settingId": "capacitorLayoutMode",
+              "labelKey": "Settings.General Settings.Mobile Layout.Mobile Layout",
+              "icon": ["fas", "smartphone"],
+              "options": [
+                {
+                  "value": "auto",
+                  "labelKey": "Settings.General Settings.Mobile Layout.Automatic",
+                  "icon": ["fas", "devices"]
+                },
+                {
+                  "value": "phone",
+                  "labelKey": "Settings.General Settings.Mobile Layout.Phone",
+                  "icon": ["fas", "smartphone"]
+                },
+                {
+                  "value": "tablet",
+                  "labelKey": "Settings.General Settings.Mobile Layout.Tablet",
+                  "icon": ["fas", "tablet"]
+                }
+              ]
+            },
+            {
+              "id": "tvLayout",
+              "control": "switch",
+              "settingId": "tvLayout",
+              "labelKey": "Settings.Theme Settings.TV Layout",
+              "tooltipKey": "Tooltips.Theme Settings.TV Layout",
+              "icon": ["fas", "tv"]
+            },
+            {
+              "id": "tvScreenMargin",
+              "control": "switch",
+              "settingId": "tvScreenMargin",
+              "labelKey": "Settings.Theme Settings.TV Screen Margin",
+              "descriptionKey": "Tooltips.Theme Settings.TV Screen Margin",
+              "icon": ["fas", "fullscreen"],
+              "visibleWhen": "getters.getTelevision"
+            },
+            {
+              "id": "customizeWatchPage",
+              "control": "subpage",
+              "labelKey": "Settings.Watch Page Layout.Customize",
+              "icon": ["fas", "table-columns"],
+              "visibleWhen": "flags.watchPageLayoutEditor",
+              "subpages": [
+                {
+                  "id": "customize-watch-page",
+                  "titleKey": "Settings.Watch Page Layout.Customize",
+                  "icon": ["fas", "table-columns"],
+                  "flush": true,
+                  "syncIndicatorFor": "watchPageLayout",
+                  "sections": [
+                    {
+                      "id": "watch-page-customizer",
+                      "titleKey": "Settings.Watch Page Layout.Customize",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "watchPageLayout",
+                          "control": "ordered-list",
+                          "settingId": "watchPageLayout",
+                          "labelKey": "Settings.Watch Page Layout.Title",
+                          "icon": ["fas", "table-columns"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "uiScale",
+              "control": "slider",
+              "settingId": "uiScale",
+              "unmarked": true,
+              "labelKey": "Settings.Theme Settings.UI Scale",
+              "icon": ["fas", "magnifying-glass"],
+              "min": 75,
+              "max": 150,
+              "step": 5,
+              "unit": "%"
+            },
+            {
+              "id": "uiDensity",
+              "control": "select",
+              "settingId": "uiDensity",
+              "labelKey": "Settings.Theme Settings.UI Density.UI Density",
+              "descriptionKey": "Tooltips.Theme Settings.UI Density",
+              "icon": ["fas", "density"],
+              "options": [
+                { "value": "compact", "labelKey": "Settings.Theme Settings.UI Density.Compact" },
+                { "value": "default", "labelKey": "Settings.Theme Settings.UI Density.Default" },
+                { "value": "comfortable", "labelKey": "Settings.Theme Settings.UI Density.Comfortable" }
+              ]
+            },
+            {
+              "id": "uiRoundness",
+              "control": "slider",
+              "settingId": "uiRoundness",
+              "labelKey": "Settings.Theme Settings.UI Roundness",
+              "icon": ["fas", "circle"],
+              "min": 0,
+              "max": 200,
+              "step": 5,
+              "unit": "%"
+            },
+            {
+              "id": "linkUnderline",
+              "control": "select",
+              "settingId": "linkUnderline",
+              "labelKey": "Settings.General Settings.Link Underlines.Link Underlines",
+              "icon": ["fas", "underline"],
+              "options": [
+                {
+                  "value": "hover",
+                  "labelKey": "Settings.General Settings.Link Underlines.On Hover",
+                  "icon": ["fas", "arrow-pointer"]
+                },
+                {
+                  "value": "never",
+                  "labelKey": "Settings.General Settings.Link Underlines.Never",
+                  "icon": ["fas", "font"]
+                },
+                {
+                  "value": "always",
+                  "labelKey": "Settings.General Settings.Link Underlines.Always",
+                  "icon": ["fas", "underline"]
+                }
+              ]
+            },
+            {
+              "id": "reducedMotion",
+              "control": "select",
+              "settingId": "reducedMotion",
+              "labelKey": "Settings.General Settings.Reduced Motion.Reduced Motion",
+              "icon": ["fas", "pause"],
+              "options": [
+                { "value": "system", "labelKey": "Settings.General Settings.Reduced Motion.System" },
+                { "value": "on", "labelKey": "Settings.General Settings.Reduced Motion.Force On" },
+                { "value": "off", "labelKey": "Settings.General Settings.Reduced Motion.Force Off" }
+              ]
+            },
+            {
+              "id": "animationSpeed",
+              "control": "slider",
+              "settingId": "animationSpeed",
+              "labelKey": "Settings.Theme Settings.Animation Speed",
+              "icon": ["fas", "gauge"],
+              "enabledWhen": "!(getters.getReducedMotion === 'on' || (getters.getReducedMotion === 'system' && flags.systemReducedMotion))",
+              "min": 25,
+              "max": 200,
+              "step": 5,
+              "unit": "%"
+            }
+          ]
+        },
+        {
+          "id": "scrolling",
+          "titleKey": "Settings.Theme Settings.Sections.Scrolling",
+          "icon": ["fas", "arrow-down"],
+          "rows": [
+            {
+              "id": "scrollSpeed",
+              "control": "slider",
+              "settingId": "scrollSpeed",
+              "labelKey": "Settings.Theme Settings.Scroll Speed",
+              "descriptionKey": "Tooltips.Theme Settings.Scroll Speed",
+              "icon": ["fas", "gauge"],
+              "min": 25,
+              "max": 300,
+              "step": 5,
+              "unit": "%"
+            },
+            {
+              "id": "alwaysShowScrollbars",
+              "control": "switch",
+              "settingId": "alwaysShowScrollbars",
+              "labelKey": "Settings.Theme Settings.Always Show Scrollbars",
+              "tooltipKey": "Tooltips.Theme Settings.Always Show Scrollbars",
+              "icon": ["fas", "eye"]
+            },
+            {
+              "id": "scrollbarThumbWidth",
+              "control": "slider",
+              "settingId": "scrollbarThumbWidth",
+              "labelKey": "Settings.Theme Settings.Scrollbar Width",
+              "icon": ["fas", "right-left"],
+              "min": 4,
+              "max": 20,
+              "step": 1,
+              "unit": "px"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "labelKey": "Settings.General Settings.Navigation.Navigation",
+      "icon": ["fas", "compass"],
+      "sections": [
+        {
+          "id": "side-bar-and-header",
+          "titleKey": "Settings.Theme Settings.Sections.Side Bar and Header",
+          "icon": ["fas", "bars"],
+          "rows": [
+            {
+              "id": "customizeNavigation",
+              "control": "subpage",
+              "labelKey": "Settings.General Settings.Navigation.Customize Navigation",
+              "icon": ["fas", "compass"],
+              "subpages": [
+                {
+                  "id": "customize-navigation",
+                  "titleKey": "Settings.General Settings.Navigation.Customize Navigation",
+                  "icon": ["fas", "compass"],
+                  "flush": true,
+                  "syncIndicatorFor": "navigationItems",
+                  "sections": [
+                    {
+                      "id": "navigation-customizer",
+                      "titleKey": "Settings.General Settings.Navigation.Customize Navigation",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "navigationItems",
+                          "control": "ordered-list",
+                          "settingId": "navigationItems",
+                          "labelKey": "Settings.General Settings.Navigation.Add Item",
+                          "icon": ["fas", "plus"],
+                          "options": [
+                            {
+                              "value": "home",
+                              "labelKey": "Home Page.Home",
+                              "icon": ["fas", "house"]
+                            },
+                            {
+                              "value": "subscriptions",
+                              "labelKey": "Subscriptions.Subscriptions",
+                              "icon": ["fas", "subscriptions"]
+                            },
+                            {
+                              "value": "userplaylists",
+                              "labelKey": "Playlists",
+                              "icon": ["far", "bookmark"]
+                            },
+                            {
+                              "value": "history",
+                              "labelKey": "History.History",
+                              "icon": ["fas", "clock-rotate-left"]
+                            },
+                            {
+                              "value": "subscribedchannels",
+                              "labelKey": "Channels.Channels",
+                              "icon": ["fas", "user-check"]
+                            },
+                            {
+                              "value": "trending",
+                              "labelKey": "Trending.Trending",
+                              "icon": ["fas", "fire"]
+                            },
+                            {
+                              "value": "popular",
+                              "labelKey": "Most Popular",
+                              "icon": ["fas", "users"]
+                            },
+                            {
+                              "value": "stats",
+                              "labelKey": "Stats.Stats",
+                              "icon": ["fas", "chart-line"]
+                            },
+                            {
+                              "value": "twitch",
+                              "labelKey": "Twitch Page.Twitch",
+                              "icon": ["fab", "twitch"]
+                            },
+                            {
+                              "value": "notes",
+                              "labelKey": "Timestamp Notes.Notes",
+                              "icon": ["fas", "note-sticky"]
+                            }
+                          ]
+                        },
+                        {
+                          "id": "alwaysShowNavigationBar",
+                          "control": "switch",
+                          "settingId": "alwaysShowNavigationBar",
+                          "labelKey": "Settings.General Settings.Navigation.Hide Navigation Bar On Scroll",
+                          "inverted": true
+                        },
+                        {
+                          "id": "floatingNavigationBar",
+                          "control": "switch",
+                          "settingId": "floatingNavigationBar",
+                          "labelKey": "Settings.General Settings.Navigation.Floating Navigation Bar"
+                        },
+                        {
+                          "id": "navigationBarLabels",
+                          "control": "select",
+                          "settingId": "navigationBarLabels",
+                          "labelKey": "Settings.General Settings.Navigation.Navigation Bar Labels",
+                          "icon": ["fas", "font"],
+                          "options": [
+                            { "value": "all", "labelKey": "Settings.General Settings.Navigation.All Labels" },
+                            { "value": "active", "labelKey": "Settings.General Settings.Navigation.Current Page Label" },
+                            { "value": "none", "labelKey": "Settings.General Settings.Navigation.No Labels" }
+                          ]
+                        },
+                        {
+                          "id": "phoneHistoryButtons",
+                          "control": "select",
+                          "settingId": "phoneHistoryButtons",
+                          "labelKey": "Settings.General Settings.Navigation.Phone History Buttons.Phone History Buttons",
+                          "icon": ["fas", "arrow-right"],
+                          "visibleWhen": "!getters.getTvLayout && !flags.tabletLayout",
+                          "options": [
+                            { "value": "none", "labelKey": "Settings.General Settings.Navigation.Phone History Buttons.Hidden" },
+                            { "value": "forward", "labelKey": "Settings.General Settings.Navigation.Phone History Buttons.Forward Only" },
+                            { "value": "both", "labelKey": "Settings.General Settings.Navigation.Phone History Buttons.Back and Forward" }
+                          ]
+                        },
+                        {
+                          "id": "hideActiveSubscriptions",
+                          "control": "switch",
+                          "settingId": "hideActiveSubscriptions",
+                          "labelKey": "Settings.General Settings.Navigation.Show Active Subscriptions",
+                          "inverted": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "customizeQuickSettings",
+              "control": "subpage",
+              "labelKey": "Settings.Quick Settings.Customize Quick Settings",
+              "icon": ["fas", "sliders"],
+              "subpages": [
+                {
+                  "id": "customize-quick-settings",
+                  "titleKey": "Settings.Quick Settings.Customize Quick Settings",
+                  "icon": ["fas", "sliders"],
+                  "flush": true,
+                  "syncIndicatorFor": "quickSettings",
+                  "sections": [
+                    {
+                      "id": "quick-settings-customizer",
+                      "titleKey": "Settings.Quick Settings.Customize Quick Settings",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "quickSettings",
+                          "control": "ordered-list",
+                          "settingId": "quickSettings",
+                          "labelKey": "Settings.Quick Settings.Add Setting",
+                          "icon": ["fas", "plus"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "hideLabelsSideBar",
+              "control": "switch",
+              "settingId": "hideLabelsSideBar",
+              "labelKey": "Settings.Theme Settings.Hide Side Bar Labels",
+              "icon": ["fas", "font"]
+            },
+            {
+              "id": "hideSideBarOnWatchPages",
+              "control": "switch",
+              "settingId": "hideSideBarOnWatchPages",
+              "labelKey": "Settings.Theme Settings.Hide Side Bar on Watch Pages",
+              "icon": ["fas", "eye-slash"]
+            },
+            {
+              "id": "hideHeaderLogo",
+              "control": "switch",
+              "settingId": "hideHeaderLogo",
+              "labelKey": "Settings.Theme Settings.Hide OpenTubeX Header Logo",
+              "icon": ["fas", "house"]
+            },
+            {
+              "id": "moveDownloadsToAppHeader",
+              "control": "switch",
+              "settingId": "moveDownloadsToAppHeader",
+              "labelKey": "Settings.Theme Settings.Move Downloads to App Header",
+              "icon": ["fas", "download"]
+            },
+            {
+              "id": "moveSettingsToAppHeader",
+              "control": "switch",
+              "settingId": "moveSettingsToAppHeader",
+              "labelKey": "Settings.Theme Settings.Move Settings to App Header",
+              "icon": ["fas", "gear"]
+            },
+            {
+              "id": "alwaysShowMobileSearchBar",
+              "control": "switch",
+              "settingId": "alwaysShowMobileSearchBar",
+              "labelKey": "Settings.Theme Settings.Always Show Mobile Search Bar",
+              "icon": ["fas", "magnifying-glass"]
+            },
+            {
+              "id": "visibleSearchSuggestions",
+              "control": "slider",
+              "settingId": "visibleSearchSuggestions",
+              "labelKey": "Settings.Theme Settings.Visible Search Suggestions",
+              "tooltipKey": "Tooltips.Theme Settings.Visible Search Suggestions",
+              "icon": ["fas", "search-suggestions"],
+              "min": 5,
+              "max": 50,
+              "step": 1,
+              "unit": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "video-lists",
+      "labelKey": "Settings.Distraction Free Settings.Rows.Video Lists",
+      "icon": ["fas", "photo-film"],
+      "sections": [
+        {
+          "id": "content-appearance",
+          "titleKey": "Settings.Categories.Content appearance",
+          "icon": ["fas", "photo-film"],
+          "rows": [
+            {
+              "id": "listType",
+              "control": "select",
+              "settingId": "listType",
+              "labelKey": "Settings.General Settings.Video View Type.Video View Type",
+              "iconFromOption": true,
+              "options": [
+                {
+                  "value": "grid",
+                  "labelKey": "Settings.General Settings.Video View Type.Grid",
+                  "icon": ["fas", "border-all"]
+                },
+                {
+                  "value": "fullWidth",
+                  "labelKey": "Settings.General Settings.Video View Type.Full Width",
+                  "icon": ["fas", "grip-lines"]
+                },
+                {
+                  "value": "list",
+                  "labelKey": "Settings.General Settings.Video View Type.List",
+                  "icon": ["fas", "list"]
+                }
+              ]
+            },
+            {
+              "id": "gridColumns",
+              "control": "select",
+              "settingId": "gridColumns",
+              "labelKey": "Settings.General Settings.Grid Columns.Grid Columns",
+              "icon": ["fas", "table-columns"],
+              "visibleWhen": "getters.getListType === 'grid'",
+              "options": [
+                { "value": 0, "labelKey": "Settings.General Settings.Grid Columns.Auto" },
+                { "value": 2, "label": "2" },
+                { "value": 3, "label": "3" },
+                { "value": 4, "label": "4" },
+                { "value": 5, "label": "5" },
+                { "value": 6, "label": "6" },
+                { "value": 7, "label": "7" },
+                { "value": 8, "label": "8" },
+                { "value": 9, "label": "9" },
+                { "value": 10, "label": "10" }
+              ]
+            },
+            {
+              "id": "thumbnailSize",
+              "control": "slider",
+              "settingId": "thumbnailSize",
+              "labelKey": "Settings.Theme Settings.Thumbnail Size",
+              "tooltipKey": "Tooltips.Theme Settings.Thumbnail Size",
+              "icon": ["fas", "expand"],
+              "min": 60,
+              "max": 180,
+              "step": 10,
+              "unit": "%"
+            },
+            {
+              "id": "playlistViewType",
+              "control": "select",
+              "settingId": "playlistViewType",
+              "labelKey": "Settings.General Settings.Playlist View Type.Playlist View Type",
+              "iconFromOption": true,
+              "options": [
+                {
+                  "value": "grid",
+                  "labelKey": "Settings.General Settings.Video View Type.Grid",
+                  "icon": ["fas", "border-all"]
+                },
+                {
+                  "value": "fullWidth",
+                  "labelKey": "Settings.General Settings.Video View Type.Full Width",
+                  "icon": ["fas", "grip-lines"]
+                },
+                {
+                  "value": "list",
+                  "labelKey": "Settings.General Settings.Video View Type.List",
+                  "icon": ["fas", "list"]
+                }
+              ]
+            },
+            {
+              "id": "playlistGridColumns",
+              "control": "select",
+              "settingId": "playlistGridColumns",
+              "labelKey": "Settings.General Settings.Grid Columns.Playlist Grid Columns",
+              "icon": ["fas", "table-columns"],
+              "visibleWhen": "getters.getPlaylistViewType === 'grid'",
+              "options": [
+                { "value": 0, "labelKey": "Settings.General Settings.Grid Columns.Auto" },
+                { "value": 2, "label": "2" },
+                { "value": 3, "label": "3" },
+                { "value": 4, "label": "4" },
+                { "value": 5, "label": "5" },
+                { "value": 6, "label": "6" },
+                { "value": 7, "label": "7" },
+                { "value": 8, "label": "8" },
+                { "value": 9, "label": "9" },
+                { "value": 10, "label": "10" }
+              ]
+            },
+            {
+              "id": "playlistThumbnailSize",
+              "control": "slider",
+              "settingId": "playlistThumbnailSize",
+              "labelKey": "Settings.Theme Settings.Playlist Thumbnail Size",
+              "tooltipKey": "Tooltips.Theme Settings.Playlist Thumbnail Size",
+              "icon": ["fas", "expand"],
+              "min": 60,
+              "max": 180,
+              "step": 10,
+              "unit": "%"
+            },
+            {
+              "id": "titleLineLimit",
+              "control": "select",
+              "settingId": "titleLineLimit",
+              "labelKey": "Settings.General Settings.Title Lines.Title Lines",
+              "tooltipKey": "Tooltips.General Settings.Title Lines",
+              "icon": ["fas", "align-left"],
+              "options": [
+                { "value": 1, "label": "1" },
+                { "value": 2, "label": "2" },
+                { "value": 3, "label": "3" },
+                { "value": 0, "labelKey": "Settings.General Settings.Title Lines.Unlimited" }
+              ]
+            },
+            {
+              "id": "showDistractionFreeTitles",
+              "control": "switch",
+              "settingId": "showDistractionFreeTitles",
+              "labelKey": "Settings.Distraction Free Settings.Display Titles Without Excessive Capitalisation",
+              "icon": ["fas", "font"]
+            },
+            {
+              "id": "shortenViewCounts",
+              "control": "switch",
+              "settingId": "shortenViewCounts",
+              "labelKey": "Settings.Distraction Free Settings.Shorten View Counts",
+              "descriptionKey": "Tooltips.Distraction Free Settings.Shorten View Counts",
+              "icon": ["fas", "hashtag"]
+            },
+            {
+              "id": "showWatchDates",
+              "control": "switch",
+              "settingId": "showWatchDates",
+              "labelKey": "Settings.Distraction Free Settings.Show Watch Dates",
+              "descriptionKey": "Tooltips.Distraction Free Settings.Show Watch Dates",
+              "icon": ["fas", "clock-rotate-left"]
+            },
+            {
+              "id": "showDurationsAtPlaybackSpeed",
+              "control": "switch",
+              "settingId": "showDurationsAtPlaybackSpeed",
+              "labelKey": "Settings.General Settings.Durations at Playback Speed.Label",
+              "descriptionKey": "Settings.General Settings.Durations at Playback Speed.Description",
+              "tooltipKey": "Settings.General Settings.Durations at Playback Speed.Tooltip",
+              "icon": ["fas", "hourglass-end"]
+            },
+            {
+              "id": "showVideoMenuButton",
+              "control": "switch",
+              "settingId": "showVideoMenuButton",
+              "labelKey": "Settings.General Settings.Show Video Menu Button",
+              "icon": ["fas", "ellipsis-vertical"]
+            },
+            {
+              "id": "showQueueMenuButtons",
+              "control": "switch",
+              "settingId": "showQueueMenuButtons",
+              "labelKey": "Settings.General Settings.Show Queue Menu Buttons",
+              "icon": ["fas", "queue"]
+            },
+            {
+              "id": "showWatchPlaylistMenuButtons",
+              "control": "switch",
+              "settingId": "showWatchPlaylistMenuButtons",
+              "labelKey": "Settings.General Settings.Show Watch Playlist Menu Buttons",
+              "icon": ["fas", "list-ol"]
+            },
+            {
+              "id": "thumbnailLeftSwipeAction",
+              "control": "select",
+              "settingId": "thumbnailLeftSwipeAction",
+              "labelKey": "Settings.General Settings.Thumbnail Swipe Gestures.Left",
+              "descriptionKey": "Settings.General Settings.Thumbnail Swipe Gestures.Description",
+              "iconFromOption": true,
+              "coreOptions": true
+            },
+            {
+              "id": "thumbnailRightSwipeAction",
+              "control": "select",
+              "settingId": "thumbnailRightSwipeAction",
+              "labelKey": "Settings.General Settings.Thumbnail Swipe Gestures.Right",
+              "descriptionKey": "Settings.General Settings.Thumbnail Swipe Gestures.Description",
+              "iconFromOption": true,
+              "coreOptions": true
+            },
+            {
+              "id": "thumbnailPreference",
+              "control": "select",
+              "settingId": "thumbnailPreference",
+              "settingIds": ["thumbnailPreference", "blurThumbnails"],
+              "labelKey": "Settings.General Settings.Thumbnail Preference.Thumbnail Preference",
+              "descriptionKey": "Tooltips.General Settings.Thumbnail Preference",
+              "icon": ["fas", "images"],
+              "coreOptions": true
+            },
+            {
+              "id": "thumbnailPreviewMode",
+              "control": "select",
+              "settingId": "thumbnailPreviewMode",
+              "labelKey": "Settings.General Settings.Thumbnail Previews",
+              "descriptionKey": "Tooltips.General Settings.Thumbnail Previews",
+              "icon": ["fas", "film"],
+              "options": [
+                { "value": "off", "labelKey": "Global.Off" },
+                { "value": "animated", "labelKey": "Settings.General Settings.Animated Previews" },
+                { "value": "video", "labelKey": "Settings.General Settings.Play Videos" }
+              ]
+            },
+            {
+              "id": "thumbnailDataSaverMode",
+              "control": "select",
+              "settingId": "thumbnailDataSaverMode",
+              "labelKey": "Settings.General Settings.Data Saver Thumbnails",
+              "descriptionKey": "Tooltips.General Settings.Data Saver Thumbnails",
+              "icon": ["fas", "signal"],
+              "options": [
+                { "value": "off", "labelKey": "Settings.General Settings.Data Saver Thumbnail Modes.Off" },
+                { "value": "metered", "labelKey": "Settings.General Settings.Data Saver Thumbnail Modes.On Metered Networks" },
+                { "value": "always", "labelKey": "Settings.General Settings.Data Saver Thumbnail Modes.Always" }
+              ]
+            },
+            {
+              "id": "pageViewTypes",
+              "control": "button",
+              "labelKey": "Settings.General Settings.Video View Type.Per-Page View Types",
+              "icon": ["fas", "sliders"],
+              "subpages": [
+                {
+                  "id": "page-view-types",
+                  "titleKey": "Settings.General Settings.Video View Type.Per-Page View Types",
+                  "icon": ["fas", "sliders"],
+                  "sections": [
+                    {
+                      "id": "page-view-types",
+                      "titleKey": "Settings.General Settings.Video View Type.Per-Page View Types",
+                      "hideTitle": true,
+                      "rows": [
+                        {
+                          "id": "homeListType",
+                          "control": "select",
+                          "settingId": "homeListType",
+                          "labelKey": "Home Page.Home",
+                          "icon": ["fas", "house"],
+                          "options": [
+                            {
+                              "value": "",
+                              "labelKey": "Settings.General Settings.Video View Type.Global Setting",
+                              "icon": ["fas", "link"]
+                            },
+                            {
+                              "value": "grid",
+                              "labelKey": "Settings.General Settings.Video View Type.Grid",
+                              "icon": ["fas", "border-all"]
+                            },
+                            {
+                              "value": "fullWidth",
+                              "labelKey": "Settings.General Settings.Video View Type.Full Width",
+                              "icon": ["fas", "grip-lines"]
+                            },
+                            {
+                              "value": "list",
+                              "labelKey": "Settings.General Settings.Video View Type.List",
+                              "icon": ["fas", "list"]
+                            }
+                          ],
+                          "coreOptions": true
+                        },
+                        {
+                          "id": "subscriptionsListType",
+                          "control": "select",
+                          "settingId": "subscriptionsListType",
+                          "labelKey": "Subscriptions.Subscriptions",
+                          "icon": ["fas", "subscriptions"],
+                          "options": [
+                            {
+                              "value": "",
+                              "labelKey": "Settings.General Settings.Video View Type.Global Setting",
+                              "icon": ["fas", "link"]
+                            },
+                            {
+                              "value": "grid",
+                              "labelKey": "Settings.General Settings.Video View Type.Grid",
+                              "icon": ["fas", "border-all"]
+                            },
+                            {
+                              "value": "fullWidth",
+                              "labelKey": "Settings.General Settings.Video View Type.Full Width",
+                              "icon": ["fas", "grip-lines"]
+                            },
+                            {
+                              "value": "list",
+                              "labelKey": "Settings.General Settings.Video View Type.List",
+                              "icon": ["fas", "list"]
+                            }
+                          ],
+                          "coreOptions": true
+                        },
+                        {
+                          "id": "userPlaylistsListType",
+                          "control": "select",
+                          "settingId": "userPlaylistsListType",
+                          "labelKey": "Playlists",
+                          "icon": ["far", "bookmark"],
+                          "options": [
+                            {
+                              "value": "",
+                              "labelKey": "Settings.General Settings.Video View Type.Global Setting",
+                              "icon": ["fas", "link"]
+                            },
+                            {
+                              "value": "grid",
+                              "labelKey": "Settings.General Settings.Video View Type.Grid",
+                              "icon": ["fas", "border-all"]
+                            },
+                            {
+                              "value": "fullWidth",
+                              "labelKey": "Settings.General Settings.Video View Type.Full Width",
+                              "icon": ["fas", "grip-lines"]
+                            },
+                            {
+                              "value": "list",
+                              "labelKey": "Settings.General Settings.Video View Type.List",
+                              "icon": ["fas", "list"]
+                            }
+                          ],
+                          "coreOptions": true
+                        },
+                        {
+                          "id": "historyListType",
+                          "control": "select",
+                          "settingId": "historyListType",
+                          "labelKey": "History.History",
+                          "icon": ["fas", "clock-rotate-left"],
+                          "options": [
+                            {
+                              "value": "",
+                              "labelKey": "Settings.General Settings.Video View Type.Global Setting",
+                              "icon": ["fas", "link"]
+                            },
+                            {
+                              "value": "grid",
+                              "labelKey": "Settings.General Settings.Video View Type.Grid",
+                              "icon": ["fas", "border-all"]
+                            },
+                            {
+                              "value": "fullWidth",
+                              "labelKey": "Settings.General Settings.Video View Type.Full Width",
+                              "icon": ["fas", "grip-lines"]
+                            },
+                            {
+                              "value": "list",
+                              "labelKey": "Settings.General Settings.Video View Type.List",
+                              "icon": ["fas", "list"]
+                            }
+                          ],
+                          "coreOptions": true
+                        },
+                        {
+                          "id": "trendingListType",
+                          "control": "select",
+                          "settingId": "trendingListType",
+                          "labelKey": "Trending.Trending",
+                          "icon": ["fas", "fire"],
+                          "visibleWhen": "getters.getBackendPreference === 'local' || getters.getBackendFallback",
+                          "options": [
+                            {
+                              "value": "",
+                              "labelKey": "Settings.General Settings.Video View Type.Global Setting",
+                              "icon": ["fas", "link"]
+                            },
+                            {
+                              "value": "grid",
+                              "labelKey": "Settings.General Settings.Video View Type.Grid",
+                              "icon": ["fas", "border-all"]
+                            },
+                            {
+                              "value": "fullWidth",
+                              "labelKey": "Settings.General Settings.Video View Type.Full Width",
+                              "icon": ["fas", "grip-lines"]
+                            },
+                            {
+                              "value": "list",
+                              "labelKey": "Settings.General Settings.Video View Type.List",
+                              "icon": ["fas", "list"]
+                            }
+                          ],
+                          "coreOptions": true
+                        },
+                        {
+                          "id": "popularListType",
+                          "control": "select",
+                          "settingId": "popularListType",
+                          "labelKey": "Most Popular",
+                          "icon": ["fas", "users"],
+                          "visibleWhen": "getters.getBackendPreference !== 'local' || getters.getBackendFallback",
+                          "options": [
+                            {
+                              "value": "",
+                              "labelKey": "Settings.General Settings.Video View Type.Global Setting",
+                              "icon": ["fas", "link"]
+                            },
+                            {
+                              "value": "grid",
+                              "labelKey": "Settings.General Settings.Video View Type.Grid",
+                              "icon": ["fas", "border-all"]
+                            },
+                            {
+                              "value": "fullWidth",
+                              "labelKey": "Settings.General Settings.Video View Type.Full Width",
+                              "icon": ["fas", "grip-lines"]
+                            },
+                            {
+                              "value": "list",
+                              "labelKey": "Settings.General Settings.Video View Type.List",
+                              "icon": ["fas", "list"]
+                            }
+                          ],
+                          "coreOptions": true
+                        },
+                        {
+                          "id": "twitchListType",
+                          "control": "select",
+                          "settingId": "twitchListType",
+                          "labelKey": "Twitch Page.Twitch",
+                          "icon": ["fab", "twitch"],
+                          "visibleWhen": "flags.supportsYtDlp && getters.getEnableTwitchPage",
+                          "options": [
+                            {
+                              "value": "",
+                              "labelKey": "Settings.General Settings.Video View Type.Global Setting",
+                              "icon": ["fas", "link"]
+                            },
+                            {
+                              "value": "grid",
+                              "labelKey": "Settings.General Settings.Video View Type.Grid",
+                              "icon": ["fas", "border-all"]
+                            },
+                            {
+                              "value": "fullWidth",
+                              "labelKey": "Settings.General Settings.Video View Type.Full Width",
+                              "icon": ["fas", "grip-lines"]
+                            },
+                            {
+                              "value": "list",
+                              "labelKey": "Settings.General Settings.Video View Type.List",
+                              "icon": ["fas", "list"]
+                            }
+                          ],
+                          "coreOptions": true
+                        },
+                        {
+                          "id": "searchListType",
+                          "control": "select",
+                          "settingId": "searchListType",
+                          "labelKey": "Search Bar.Search",
+                          "icon": ["fas", "magnifying-glass"],
+                          "options": [
+                            {
+                              "value": "",
+                              "labelKey": "Settings.General Settings.Video View Type.Global Setting",
+                              "icon": ["fas", "link"]
+                            },
+                            {
+                              "value": "grid",
+                              "labelKey": "Settings.General Settings.Video View Type.Grid",
+                              "icon": ["fas", "border-all"]
+                            },
+                            {
+                              "value": "fullWidth",
+                              "labelKey": "Settings.General Settings.Video View Type.Full Width",
+                              "icon": ["fas", "grip-lines"]
+                            },
+                            {
+                              "value": "list",
+                              "labelKey": "Settings.General Settings.Video View Type.List",
+                              "icon": ["fas", "list"]
+                            }
+                          ],
+                          "coreOptions": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "placement": "centered"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

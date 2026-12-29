@@ -1,7 +1,5 @@
-.card {
-  inline-size: 85%;
-  margin-block: 0 60px;
-  margin-inline: auto;
+.headerRefreshWidget {
+  min-inline-size: min(100%, 360px);
 }
 
 .headingIcon {
@@ -9,7 +7,8 @@
 }
 
 @media only screen and (width <= 680px) {
-  .card {
-    inline-size: 90%;
+  .pageTitle,
+  .headerRefreshWidget {
+    inline-size: 100%;
   }
 }

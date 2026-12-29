@@ -1,0 +1,104 @@
+.removedVideoFilters {
+  --settings-control-margin: 0;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-end: 16px;
+}
+
+.removedVideo {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 8px;
+  border-radius: calc(12px * var(--ui-roundness));
+}
+
+/* An estimate for rows that never mounted. Released rows keep their measured height. */
+.removedVideo.windowedListShell {
+  block-size: 106px;
+}
+
+.removedVideo.highlighted {
+  background-color: var(--secondary-card-bg-color);
+}
+
+.removedVideoDuration {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-end: 4px;
+  padding-block: 1px;
+  padding-inline: 4px;
+  border-radius: calc(4px * var(--ui-roundness));
+  background-color: rgb(0 0 0 / 75%);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.removedVideoChannel {
+  --ft-channel-avatar-size: 20px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-inline-size: 100%;
+  color: var(--secondary-text-color);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.removedVideoChannel > [dir] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recordTitle:hover,
+.removedVideoChannel:hover > [dir] {
+  text-decoration: underline;
+}
+
+.removedVideoStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.removedVideoStatus[data-status='deleted'],
+.removedVideoStatus[data-status='unavailable'] {
+  color: var(--destructive-color);
+}
+
+.removedVideoDates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  color: var(--tertiary-text-color);
+  font-size: 0.8125rem;
+}
+
+.removedVideoActions {
+  display: flex;
+  gap: 4px;
+}
+
+@container (inline-size < 520px) {
+  .removedVideo {
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 12px;
+  }
+
+  .removedVideo.windowedListShell {
+    block-size: 183px;
+  }
+
+  .removedVideoActions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}

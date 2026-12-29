@@ -1,120 +1,80 @@
 <template>
   <FtPrompt
     theme="slim"
+    fixed-layout
+    card-class="searchFiltersCard"
+    initial-focus=".filterChipInput:checked"
     @click="hideSearchFilters"
   >
     <template #label="{ labelId }">
-      <div class="titleContainer">
-        <h2
-          :id="labelId"
-          class="center"
-        >
-          {{ title }}
-        </h2>
-        <button
-          class="clearFilterButton"
-          :title="$t('Search Filters.Clear Filters')"
-          :style="{visibility: (searchFilterValueChanged ? 'visible' : 'hidden')}"
-          @click="clearFilters"
-        >
-          <FontAwesomeIcon
-            class="clearFilterIcon"
-            :icon="['fas', 'filter-circle-xmark']"
-          />
-        </button>
-      </div>
+      <h2
+        :id="labelId"
+        class="center"
+      >
+        {{ t('Search Filters.Search Filters') }}
+      </h2>
     </template>
 
-    <FtFlexBox class="radioFlexBox">
-      <FtRadioButton
-        v-model="typeValue"
-        :title="$t('Search Filters.Type.Type')"
-        :labels="typeLabels"
-        :values="TYPE_VALUES"
-        class="searchRadio"
-      />
-      <FtRadioButton
-        v-model="durationValue"
-        :title="$t('Search Filters.Duration.Duration')"
-        :labels="durationLabels"
-        :values="DURATION_VALUES"
-        class="searchRadio"
-      />
-      <FtRadioButton
-        v-model="timeValue"
-        :title="$t('Search Filters.Time.Time')"
-        :labels="timeLabels"
-        :values="TIME_VALUES"
-        class="searchRadio"
-      />
-      <FtCheckboxList
-        v-model="featuresValue"
-        :title="$t('Search Filters.Features.Features')"
-        :labels="featureLabels"
-        :values="FEATURE_VALUES"
-        class="searchRadio"
-      />
-      <FtRadioButton
-        v-model="prioritizeValue"
-        :title="$t('Search Filters.Prioritize.Prioritize')"
-        :labels="prioritizeLabels"
-        :values="PRIORITIZE_VALUES"
-        class="searchRadio"
-      />
-    </FtFlexBox>
-    <div class="searchFilterCloseButtonContainer">
-      <FtButton
-        :label="$t('Close')"
-        background-color="null"
-        text-color="null"
-        @click="hideSearchFilters"
+    <div class="filterGroups">
+      <FtFilterChips
+        v-for="group in groups"
+        :key="group.name"
+        v-model="models[group.name].value"
+        :multiple="group.multiple"
+        :title="group.title"
+        :labels="group.labels"
+        :values="group.values"
+        :icons="group.icons"
+        class="searchFilterGroup"
       />
     </div>
+    <template #footer>
+      <FtButtonGroup>
+        <FtButton
+          class="resetFiltersButton"
+          :label="t('Search Filters.Clear Filters')"
+          :icon="['fas', 'arrow-rotate-left']"
+          :disabled="!hasSearchFilters(settings)"
+          @click="clearFilters"
+        />
+        <FtButton
+          :label="t('Close')"
+          :icon="['fas', 'xmark']"
+          background-color="null"
+          text-color="null"
+          @click="hideSearchFilters"
+        />
+      </FtButtonGroup>
+    </template>
   </FtPrompt>
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
-import FtRadioButton from '../FtRadioButton/FtRadioButton.vue'
+import FtFilterChips from '../FtFilterChips/FtFilterChips.vue'
 import FtPrompt from '../FtPrompt/FtPrompt.vue'
 import FtButton from '../FtButton/FtButton.vue'
-import FtCheckboxList from '../FtCheckboxList/FtCheckboxList.vue'
+import FtButtonGroup from '../FtButtonGroup/FtButtonGroup.vue'
 
 import store from '../../store/index'
+import { getSearchDurationLabel, getSearchFilterLabels, SEARCH_TYPE_ICONS } from '../../helpers/searchFilterLabels'
+import { getSearchPlatformIcon, getSearchPlatformName, getSearchPlatforms, getSearchSources } from '../../helpers/searchPlatforms'
+import { getSearchFilterTabId } from '../../../search-history'
+import {
+  ALL_PLATFORMS,
+  changeSearchSettings,
+  defaultSearchSettings,
+  fitSearchSettings,
+  getSearchFilters,
+  getSearchTypes,
+  hasSearchFilters
+} from '../../../searchSettings.js'
+import { SEARCH_TIMES } from '../../../platforms/searchFilters.js'
 
-const { t } = useI18n()
-
-const PRIORITIZE_VALUES = [
-  'relevance',
-  'popularity'
-]
-
-const TIME_VALUES = [
-  '',
-  'today',
-  'week',
-  'month',
-  'year'
-]
-
-const TYPE_VALUES = [
-  'all',
-  'video',
-  'shorts',
-  'channel',
-  'playlist',
-  'movie'
-]
-
-const DURATION_VALUES = [
-  '',
-  'under_three_mins',
-  'three_to_twenty_mins',
-  'over_twenty_mins'
-]
+const { t, locale } = useI18n()
+const tabId = getSearchFilterTabId(store.getters.getPresentedTabId)
 
 const FEATURE_VALUES = [
   'live',
@@ -129,151 +89,159 @@ const FEATURE_VALUES = [
   'location',
 ]
 
-const NOT_ALLOWED_FOR_MOVIES_FEATURES = [
-  'live',
-  'subtitles',
-  '3d',
-  'creative_commons'
+const FEATURE_ICONS = [
+  ['fas', 'tower-broadcast'],
+  ['fas', '4k'],
+  ['fas', 'hd'],
+  ['fas', 'closed-captioning'],
+  ['fas', 'creative-commons'],
+  ['fas', '360'],
+  ['fas', 'vr180'],
+  ['fas', '3d'],
+  ['fas', 'hdr'],
+  ['fas', 'location-dot']
 ]
 
-const title = computed(() => t('Search Filters.Search Filters'))
+const PRIORITIZE_ICONS = {
+  relevance: ['fas', 'bullseye'],
+  popularity: ['fas', 'fire'],
+  date: ['fas', 'clock']
+}
 
-const prioritizeLabels = computed(() => [
-  t('Search Filters.Prioritize.Most Relevant'),
-  t('Search Filters.Prioritize.Popularity')
-])
+const labels = computed(() => getSearchFilterLabels(t))
 
-const timeLabels = computed(() => [
-  t('Search Filters.Time.Any Time'),
-  t('Search Filters.Time.Today'),
-  t('Search Filters.Time.This Week'),
-  t('Search Filters.Time.This Month'),
-  t('Search Filters.Time.This Year')
-])
+/** @type {import('vue').ComputedRef<import('../../../searchSettings.js').SearchSettings>} */
+const settings = computed(() => store.getters.getSearchSettings(tabId))
 
-const typeLabels = computed(() => [
-  t('Search Filters.Type.All Types'),
-  t('Search Filters.Type.Videos'),
-  t('Global.Shorts'),
-  t('Search Filters.Type.Channels'),
-  t('Playlists'),
-  t('Search Filters.Type.Movies')
-])
+/** @param {import('../../../searchSettings.js').SearchSettings} value */
+function save(value) {
+  store.commit('setSearchSettings', { tabId, value })
+}
 
-const durationLabels = computed(() => [
-  t('Search Filters.Duration.All Durations'),
-  t('Search Filters.Duration.< 3 minutes'),
-  t('Search Filters.Duration.3 - 20 minutes'),
-  t('Search Filters.Duration.> 20 minutes')
-])
+/** @param {'prioritize' | 'time' | 'type' | 'duration' | 'features'} name */
+function filterModel(name) {
+  return computed({
+    get: () => settings.value[name],
+    set: value => save(changeSearchSettings(settings.value, { [name]: value }))
+  })
+}
 
-const featureLabels = computed(() => [
-  t('Search Filters.Features.Live'),
-  t('Search Filters.Features.4K'),
-  t('Search Filters.Features.HD'),
-  t('Search Filters.Features.Subtitles'),
-  t('Search Filters.Features.Creative Commons'),
-  t('Search Filters.Features.360 Video'),
-  t('Search Filters.Features.VR180'),
-  t('Search Filters.Features.3D'),
-  t('Search Filters.Features.HDR'),
-  t('Search Filters.Features.Location'),
-])
-
-const searchSettings = store.getters.getSearchSettings
-
-/** @type {import('vue').Ref<'relevance' | 'popularity'>} */
-const prioritizeValue = ref(searchSettings.prioritize)
-
-watch(prioritizeValue, (value) => {
-  store.commit('setSearchPrioritize', value)
-})
-
-/** @type {import('vue').Ref<'' | 'today' | 'week' | 'month' | 'year'>} */
-const timeValue = ref(searchSettings.time)
-
-watch(timeValue, (value) => {
-  if (timeValue.value !== '' && !isVideoOrMovieOrAll(typeValue.value)) {
-    typeValue.value = 'all'
+const platforms = computed(() => getSearchPlatforms(store.getters.getDisabledPlatforms))
+const platform = computed({
+  get: () => settings.value.platform,
+  set: value => {
+    save(fitSearchSettings(settings.value, value))
+    store.commit('setLastSearchPlatform', value)
   }
-
-  store.commit('setSearchTime', value)
 })
 
-/** @type {import('vue').Ref<'all' | 'video' | 'shorts' | 'channel' | 'playlist' | 'movie'>} */
-const typeValue = ref(searchSettings.type)
+// Yattee servers ignore the feature filters
+const supportsFeatureFilters = computed(() => store.getters.getBackendPreference !== 'yattee')
 
-watch(typeValue, (value) => {
-  if (value === 'shorts') {
-    durationValue.value = ''
-  } else if (value === 'channel' || value === 'playlist') {
-    timeValue.value = ''
-    durationValue.value = ''
-    if (featuresValue.value.length > 0) {
-      featuresValue.value = []
-    }
-  } else if (value === 'movie') {
-    if (featuresValue.value.length > 0) {
-      featuresValue.value = featuresValue.value.filter(e => !NOT_ALLOWED_FOR_MOVIES_FEATURES.includes(e))
-    }
+/** What a search of all platforms can include */
+const sources = computed(() => getSearchSources(store.getters, t))
+const includedSources = computed({
+  get: () => sources.value.map(({ id }) => id).filter(id => !store.getters.getSearchExcludedSources.includes(id)),
+  // Sources that aren't offered now, such as platforms the user turned off, stay excluded
+  set: included => store.dispatch('updateSearchExcludedSources', [
+    ...store.getters.getSearchExcludedSources.filter(id => !sources.value.some(source => source.id === id)),
+    ...sources.value.map(({ id }) => id).filter(id => !included.includes(id))
+  ])
+})
+
+const models = {
+  platform,
+  type: filterModel('type'),
+  includedSources,
+  duration: filterModel('duration'),
+  time: filterModel('time'),
+  prioritize: filterModel('prioritize'),
+  features: filterModel('features')
+}
+
+/**
+ * The filters that the platform and type take. The ones that fewer platforms
+ * take come later, so that the others keep their place when the platform changes.
+ * @type {import('vue').ComputedRef<{ name: keyof typeof models, title: string, values: readonly string[], labels: string[], icons?: string[][], multiple?: boolean }[]>}
+ */
+const groups = computed(() => {
+  const { platform, type } = settings.value
+  const types = getSearchTypes(platform)
+  const { durations, times, sorts, features } = getSearchFilters(platform, type)
+  const groups = []
+  if (platforms.value.length > 1) {
+    groups.push({
+      name: 'platform',
+      title: t('Subscriptions.Platforms.Platform'),
+      values: platforms.value,
+      labels: platforms.value.map(value => getSearchPlatformName(value, t)),
+      icons: platforms.value.map(getSearchPlatformIcon)
+    })
   }
-
-  store.commit('setSearchType', value)
-})
-
-/** @type {import('vue').Ref<'' | 'under_three_mins' | 'three_to_twenty_mins' | 'over_twenty_mins'>} */
-const durationValue = ref(searchSettings.duration)
-
-watch(durationValue, (value) => {
-  if (value !== '' && !isVideoOrMovieOrAll(typeValue.value)) {
-    typeValue.value = 'all'
+  if (types.length > 1) {
+    groups.push({
+      name: 'type',
+      title: t('Search Filters.Type.Type'),
+      values: types,
+      labels: types.map(value => labels.value.type[value]),
+      icons: types.map(value => SEARCH_TYPE_ICONS[value])
+    })
   }
-
-  store.commit('setSearchDuration', value)
-})
-
-/** @type {import('vue').Ref<('hd' | 'subtitles' | 'creative_commons' | '3d' | 'live' | '4k' | '360' | 'location' | 'hdr' | 'vr180')[]>} */
-const featuresValue = ref([...searchSettings.features])
-
-watch(featuresValue, (values) => {
-  if (values.length > 0 && (!isVideoOrMovieOrAll(typeValue.value) || NOT_ALLOWED_FOR_MOVIES_FEATURES.some(item => values.includes(item)))) {
-    typeValue.value = 'all'
+  if (platform === ALL_PLATFORMS) {
+    groups.push({
+      name: 'includedSources',
+      multiple: true,
+      title: t('Search Filters.Included Platforms'),
+      values: sources.value.map(source => source.id),
+      labels: sources.value.map(source => source.name),
+      icons: sources.value.map(source => source.icon)
+    })
   }
-
-  store.commit('setSearchFeatures', [...values])
-}, { deep: true })
-
-const searchFilterValueChanged = computed(() => {
-  return prioritizeValue.value !== PRIORITIZE_VALUES[0] ||
-    timeValue.value !== TIME_VALUES[0] ||
-    typeValue.value !== TYPE_VALUES[0] ||
-    durationValue.value !== DURATION_VALUES[0] ||
-    featuresValue.value.length > 0
-})
-
-watch(searchFilterValueChanged, (value) => {
-  store.commit('setSearchFilterValueChanged', value)
+  if (durations.length > 0) {
+    groups.push({
+      name: 'duration',
+      title: t('Search Filters.Duration.Duration'),
+      values: ['', ...durations],
+      labels: [t('Search Filters.Duration.All Durations'), ...durations.map(value => getSearchDurationLabel(value, t, locale.value))]
+    })
+  }
+  if (times) {
+    groups.push({
+      name: 'time',
+      title: t('Search Filters.Time.Time'),
+      values: ['', ...SEARCH_TIMES],
+      labels: [t('Search Filters.Time.Any Time'), ...SEARCH_TIMES.map(value => labels.value.time[value])]
+    })
+  }
+  if (sorts.length > 1) {
+    groups.push({
+      name: 'prioritize',
+      title: t('Search Filters.Prioritize.Prioritize'),
+      values: sorts,
+      labels: sorts.map(value => labels.value.prioritize[value]),
+      icons: sorts.map(value => PRIORITIZE_ICONS[value])
+    })
+  }
+  if (features && supportsFeatureFilters.value) {
+    groups.push({
+      name: 'features',
+      multiple: true,
+      title: t('Search Filters.Features.Features'),
+      values: FEATURE_VALUES,
+      labels: FEATURE_VALUES.map(value => labels.value.features[value]),
+      icons: FEATURE_ICONS
+    })
+  }
+  return groups
 })
 
 function hideSearchFilters() {
   store.dispatch('hideSearchFilters')
 }
 
-/**
- * @param {'all' | 'video' | 'channel' | 'playlist' | 'movie'} type
- */
-function isVideoOrMovieOrAll(type) {
-  return type === 'video' || type === 'movie' || type === 'all'
-}
-
 function clearFilters() {
-  prioritizeValue.value = PRIORITIZE_VALUES[0]
-  timeValue.value = TIME_VALUES[0]
-  typeValue.value = TYPE_VALUES[0]
-  durationValue.value = DURATION_VALUES[0]
-  featuresValue.value = []
+  save(defaultSearchSettings(platform.value))
 }
-
 </script>
 
 <style scoped src="./FtSearchFilters.css" />

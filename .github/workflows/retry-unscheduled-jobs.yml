@@ -1,0 +1,81 @@
+name: Retry Unscheduled Jobs
+
+# Hosted macOS runners are sometimes unavailable, and GitHub cancels the job
+# after failing to acquire one. They also lose their connection at times, which
+# fails checkouts and artifact uploads. Rerun runs that failed only for those
+# reasons, including release uploads, which build on macOS too.
+on:
+  workflow_run:
+    workflows: [Build, iOS and iPadOS, Apple TV, Upload Release]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  rerun:
+    name: Rerun jobs without a runner or connection
+    if: >-
+      github.repository == 'OpenTubeX/OpenTubeX' &&
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-slim
+
+    permissions:
+      actions: write
+      checks: read
+
+    steps:
+    - name: Rerun failed jobs
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        RUN_ID: ${{ github.event.workflow_run.id }}
+        RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        RUN_EVENT: ${{ github.event.workflow_run.event }}
+        HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
+      shell: bash
+      run: |
+        set -euo pipefail
+
+        # A job that never got a runner has runner_id 0. Its "not acquired by
+        # Runner" annotation is not reliably visible to this token. Skip jobs
+        # cancelled on a runner: a failure elsewhere in their matrix stops them.
+        jobs="$(
+          gh api --paginate "repos/${GH_REPO}/actions/runs/${RUN_ID}/attempts/${RUN_ATTEMPT}/jobs?per_page=100" \
+            --jq '.jobs[] | .runner_id //= 0
+              | select(.conclusion == "failure" or (.conclusion == "cancelled" and .runner_id == 0))
+              | "\(.id) \(.runner_id)"'
+        )"
+        [[ -n "$jobs" ]] || exit 0
+
+        while read -r job_id runner_id; do
+          [[ "$runner_id" != 0 ]] || continue
+
+          # Only error lines count, since tests log connection errors on purpose.
+          # Some failed jobs have no log.
+          log="$(gh run view --job "$job_id" --log || true)"
+          if ! grep --quiet --extended-regexp '##\[error\].*(ENOTFOUND|EAI_AGAIN|ECONNRESET|ETIMEDOUT|Could not resolve host|Connection reset by peer)' <<< "$log"; then
+            echo "Job $job_id failed on its runner without losing the connection; not retrying."
+            exit 0
+          fi
+        done <<< "$jobs"
+
+        # A rerun joins the run's concurrency group, so it would cancel or take
+        # the place of a newer run. Compare runs, not commits: pushes that only
+        # change ignored paths move the branch without starting a newer run.
+        latest_run="$(gh api "repos/${GH_REPO}/actions/workflows/${WORKFLOW_ID}/runs?branch=${HEAD_BRANCH}&event=${RUN_EVENT}&per_page=1" --jq '.workflow_runs[0].id')"
+        if [[ "$latest_run" != "$RUN_ID" ]]; then
+          echo "Run $latest_run is newer; not retrying."
+          exit 0
+        fi
+
+        # Someone may have rerun it already.
+        if ! output="$(gh run rerun "$RUN_ID" --failed 2>&1)"; then
+          if grep --quiet 'already running' <<< "$output"; then
+            echo "Run $RUN_ID is already running; not retrying."
+            exit 0
+          fi
+          echo "$output" >&2
+          exit 1
+        fi

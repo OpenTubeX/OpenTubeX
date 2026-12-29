@@ -1,0 +1,32 @@
+{
+  "language": {
+    "message": "ak",
+    "description": "Language code of this translation. Filled in automatically from the locale's folder name, don't translate."
+  },
+  "direction": {
+    "message": "ltr",
+    "description": "Writing direction of this translation. Filled in automatically from the locale's folder name, don't translate."
+  },
+  "extensionDescription": {
+    "message": "Ɛma OpenTubeX app no de local API di dwuma fa Youtube mu.",
+    "description": "Short description in the browser and the add-on stores. At most 132 characters."
+  },
+  "optionsIntro": {
+    "message": "Extension yi tumi yɛ adwuma wɔ opentubex.org so. Fa wo OpenTubeX address ka ho ma w'atumi de local API no adi dwuma"
+  },
+  "optionsScopeNote": {
+    "message": "Browser no ntumi nsi extension no ano  wɔ port biako so anaasɛ wonnyaw subdomains. Address biara a wode bɛka ho no, ɛsan nso sesa YouTube abisade a ɛwɔ wɛb app afoforo a ɛwɔ saa server no port afoforo so ne ne subdomains te sɛ app.tube.example.com.",
+    "description": "tube.example.com is the example server address in the field below."
+  },
+  "serverAddressLabel": {
+    "message": "Server n'address",
+    "description": "Label of the field for the address of a self-hosted OpenTubeX server."
+  },
+  "invalidAddressError": {
+    "message": "Ma address no nyɛ https:// anaa http://localhost"
+  },
+  "permissionDeniedError": {
+    "message": "Extension no hia server no ho kwan awa etumi ayɛ adwuma",
+    "description": "Shown when the user declines the browser's permission prompt for an added server."
+  }
+}

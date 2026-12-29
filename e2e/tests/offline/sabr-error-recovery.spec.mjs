@@ -1,0 +1,1073 @@
+import { choosePickerPaths, goTo, setWindowSize, test, expect, keepAppClasses } from '../../helpers/app.mjs'
+import { openMockedVideo, waitForPlayback } from '../../helpers/player.mjs'
+import { demoPlayerResponse } from '../../helpers/media.mjs'
+import {
+  mockPlayableWatchPage,
+  mockUnplayableWatchPage,
+  watchHistoryEntry,
+  watchViewHandle
+} from '../../helpers/watch.mjs'
+import { mockPlaybackExtraction } from '../../helpers/fake-yt-dlp.mjs'
+import { MAX_SABR_RELOADS } from '../../../src/renderer/views/Watch/playbackRecovery.js'
+
+test.use({
+  seed: {
+    history: [{ ...watchHistoryEntry, title: 'SABR test video' }]
+  }
+})
+
+async function openUnplayableVideo(app, page) {
+  await mockUnplayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+  await expect(page.locator('.errorMessage')).toBeVisible({ timeout: 30_000 })
+}
+
+for (const position of [0, 5]) {
+  test(`a SABR reload returns the server context to YouTube at ${position}s`, async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    const playerRequests = []
+    await page.route('**/youtubei/v1/player**', route => {
+      const body = route.request().postDataJSON()
+      if (body.context?.client?.clientName === 'WEB') playerRequests.push(body)
+      return route.fulfill({ json: demoPlayerResponse(body.videoId) })
+    })
+    const video = await openMockedVideo(page)
+    await video.evaluate(element => element.pause())
+    playerRequests.length = 0
+    const watch = await watchViewHandle(page)
+    const reloadPlaybackContext = { reloadPlaybackParams: { token: 'e2e-reload-token' } }
+    await watch.evaluate(async (view, { position, reloadPlaybackContext }) => {
+      // The demo uses progressive media; exercise the real SABR reload boundary
+      // and let the next metadata request load that same playable demo source.
+      view.isSabrVideoStream = () => true
+      view.getTimestamp = () => position
+      await view.onPlayerReloadRequested({ ...view.$refs.player.getPlayerHandoffState(), reloadPlaybackContext })
+    }, { position, reloadPlaybackContext })
+    await expect.poll(() => playerRequests.length).toBe(1)
+    expect(playerRequests[0].playbackContext.reloadPlaybackContext).toEqual(reloadPlaybackContext)
+    await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)
+    await expect.poll(() => page.locator('.ftVideoPlayer video').evaluate(element => element.paused)).toBe(true)
+    await expect.poll(() => watch.evaluate(view => view.pendingSabrReloadContext)).toBeNull()
+  })
+}
+
+test('disabled playback-engine fallback preserves yt-dlp and allows a manual switch', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await openMockedVideo(page)
+  const watchView = await watchViewHandle(page)
+  const result = await watchView.evaluate(async view => {
+    await view.$store.dispatch('updatePlaybackEngineFallback', false)
+    view.activePlaybackEngine = 'yt-dlp'
+    view.activePlaybackEngineVersion = 'test'
+    view.builtInPlaybackSource = {
+      manifestSrc: null,
+      manifestMimeType: 'application/dash+xml',
+      sabrData: null,
+      legacyFormats: [{ itag: 18 }],
+      streamingDataExpiryDate: new Date(Date.now() + 60_000),
+      vrProjection: null
+    }
+    const applied = await view.tryPlaybackEngineFallback({ code: 1002 })
+    const automaticEngine = view.activePlaybackEngine
+    await view.handlePlaybackEngineChange('built-in')
+    return { applied, automaticEngine, manualEngine: view.activePlaybackEngine }
+  })
+  expect(result).toEqual({ applied: false, automaticEngine: 'yt-dlp', manualEngine: 'built-in' })
+})
+
+test('disabled playback-engine fallback reports missing live formats without extracting yt-dlp', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await openMockedVideo(page)
+  const watchView = await watchViewHandle(page)
+  const result = await watchView.evaluate(async view => {
+    await view.$store.dispatch('updatePlaybackEngineFallback', false)
+    view.isLive = true
+    view.manifestSrc = null
+    view.legacyFormats = []
+    let extractions = 0
+    view.extractYtDlpPlaybackSource = async () => { extractions++; return true }
+    await view.applyYtDlpPlaybackSource(view.videoLoadGeneration, view.videoId)
+    return { extractions, engine: view.activePlaybackEngine, error: view.errorMessage }
+  })
+  expect(result.extractions).toBe(0)
+  expect(result.engine).toBe('built-in')
+  expect(result.error).toContain('missing formats')
+})
+
+for (const fallbackEnabled of [false, true]) {
+  test(`initial yt-dlp extraction failure ${fallbackEnabled ? 'retains default built-in fallback' : 'respects disabled playback-engine fallback'}`, async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    await mockPlaybackExtraction(app, { error: 'Synthetic initial extraction failure' })
+    await page.evaluate(async enabled => {
+      const store = window.$store
+      await store.dispatch('updatePlaybackEngineFallback', enabled)
+      await store.dispatch('updateVideoPlaybackEngine', 'yt-dlp')
+    }, fallbackEnabled)
+    await goTo(page, 'history')
+    await page.getByText('SABR test video').click()
+    await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+    if (fallbackEnabled) {
+      await expect(page.locator('.ftVideoPlayer')).toBeVisible()
+      const watch = await watchViewHandle(page)
+      await expect.poll(() => watch.evaluate(view => ({
+        pending: view.ytDlpStreamsPending,
+        engine: view.activePlaybackEngine,
+        error: view.errorMessage ?? ''
+      }))).toEqual({ pending: false, engine: 'built-in', error: '' })
+    } else {
+      await expect(page.locator('.errorMessage')).toContainText('Synthetic initial extraction failure')
+      await expect(page.locator('.ftVideoPlayer')).not.toBeVisible()
+      await page.getByRole('button', { name: /Retry with built-in extraction/i }).click()
+      await expect(page.locator('.ftVideoPlayer')).toBeVisible()
+      const watch = await watchViewHandle(page)
+      expect(await watch.evaluate(view => view.activePlaybackEngine)).toBe('built-in')
+    }
+  })
+}
+
+test('disabled playback-engine fallback leaves authenticated retry manual with yt-dlp as default', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await openMockedVideo(page)
+  await choosePickerPaths(app, page, { ytDlpPlaybackCookiesPath: '/tmp/test-cookies.txt' })
+  const watchView = await watchViewHandle(page)
+  const result = await watchView.evaluate(async (view, selectedEngine) => {
+    await view.$store.dispatch('updatePlaybackEngineFallback', false)
+    await view.$store.dispatch('updateVideoPlaybackEngine', selectedEngine)
+    view.playbackEngineFallbackTarget = 'built-in'
+    await view.$store.dispatch('updateYtDlpPlaybackAuthMode', 'file')
+    let cacheAttempts = 0
+    view.tryCachedRestrictedPlayback = async () => { cacheAttempts++ }
+    view.setRestrictedPlaybackError('age')
+    return { cacheAttempts, engine: view.activePlaybackEngine, canRetry: view.canTryRestrictedPlaybackWithCookies }
+  }, 'yt-dlp')
+  expect(result).toEqual({ cacheAttempts: 0, engine: 'built-in', canRetry: true })
+})
+
+test('offline WebKit errors retain the player and reconnect restores error handling', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page.locator('.ftVideoPlayer')).toBeVisible({ timeout: 30_000 })
+  const watchView = await watchViewHandle(page)
+  await watchView.evaluate(view => {
+    const video = document.querySelector('.ftVideoPlayer video')
+    const player = video.ui.getControls().getPlayer()
+    window.__offlineRecovery = { video, player, format: view.activeFormat, retries: 0 }
+    // Online, a lost connection waits for the stream's server to answer
+    view.retryStreamWhenReachable = async () => {
+      window.__offlineRecovery.retries++
+      return true
+    }
+  })
+  await page.context().setOffline(true)
+  try {
+    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false)
+    const emitError = () => page.evaluate(() => {
+      window.__offlineRecovery.player.dispatchEvent({
+        type: 'error',
+        detail: { severity: 2, category: 1, code: 1002, data: ['https://example.invalid/segment', new TypeError('Load failed')] }
+      })
+    })
+    await emitError()
+    expect(await watchView.evaluate(view => ({
+      retained: window.__offlineRecovery.video.isConnected,
+      sameFormat: view.activeFormat === window.__offlineRecovery.format,
+      loading: view.isLoading,
+      retries: window.__offlineRecovery.retries
+    }))).toEqual({ retained: true, sameFormat: true, loading: false, retries: 0 })
+    await page.context().setOffline(false)
+    await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(true)
+    await emitError()
+    await expect.poll(() => page.evaluate(() => window.__offlineRecovery.retries)).toBe(1)
+  } finally {
+    await page.context().setOffline(false)
+  }
+})
+
+test('a stream whose server is unreachable keeps the player and offers Retry now by keyboard', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  const player = page.locator('.ftVideoPlayer')
+  await expect(player).toBeVisible({ timeout: 30_000 })
+  // Startup playback would otherwise end the simulated stall below
+  await waitForPlayback(page)
+  const watchView = await watchViewHandle(page)
+  await watchView.evaluate(view => {
+    const video = document.querySelector('.ftVideoPlayer video')
+    video.pause()
+    view.handlePlayerError({
+      severity: 2,
+      category: 1,
+      code: 1002,
+      data: ['https://rr1---sn-abc.googlevideo.com/videoplayback?itag=18', new TypeError('Failed to fetch'), 1]
+    })
+    // Playback has run out of buffered media
+    video.dispatchEvent(new Event('waiting'))
+  })
+
+  const retry = player.locator('.streamRecoveryNotice').getByRole('button', { name: 'Retry now' })
+  await expect(retry).toBeVisible()
+  expect(await watchView.evaluate(view => ({ loading: view.isLoading, budget: view.playbackRecovery.sabrReload.attempts })))
+    .toEqual({ loading: false, budget: 0 })
+  await retry.evaluate(button => {
+    window.__retryClicks = 0
+    button.addEventListener('click', () => window.__retryClicks++)
+    button.focus()
+  })
+  await page.keyboard.press('Space')
+  expect(await page.evaluate(() => ({ clicks: window.__retryClicks, paused: document.querySelector('.ftVideoPlayer video').paused })))
+    .toEqual({ clicks: 1, paused: true })
+})
+
+test('Android transient HTTP recovery retries the current stream once', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+  await expect(page.locator('.ftVideoPlayer')).toBeVisible({ timeout: 30_000 })
+
+  const watchView = await watchViewHandle(page)
+  const result = await watchView.evaluate(async view => {
+    if (!navigator.onLine) throw new Error('The Android transient recovery boundary requires an online renderer')
+
+    const player = view.$refs.player
+    const originalRetryStreaming = player.retryStreaming
+    const originalRecoveryEnabled = view.isAndroidTransientHttpRecoveryEnabled
+    const originalReloadSabrStream = view.reloadSabrStream
+    let retries = 0
+    let existingRecoveries = 0
+    player.retryStreaming = () => {
+      retries++
+      return true
+    }
+    view.isAndroidTransientHttpRecoveryEnabled = () => true
+    view.reloadSabrStream = async () => {
+      existingRecoveries++
+      return true
+    }
+
+    try {
+      const error = {
+        severity: 2,
+        category: 1,
+        code: 1002,
+        // A lost connection waits for the server instead, see retryStreamWhenReachable
+        data: ['https://example.invalid/video', { message: 'Incomplete segment, missing MEDIA_END part' }]
+      }
+      await view.handlePlayerError(error)
+      const afterFirstError = { retries, existingRecoveries, errorMessage: view.errorMessage }
+      await view.handlePlayerError(error)
+      return {
+        afterFirstError,
+        afterSecondError: { retries, existingRecoveries, errorMessage: view.errorMessage }
+      }
+    } finally {
+      player.retryStreaming = originalRetryStreaming
+      view.isAndroidTransientHttpRecoveryEnabled = originalRecoveryEnabled
+      view.reloadSabrStream = originalReloadSabrStream
+    }
+  })
+
+  expect(result).toEqual({
+    afterFirstError: { retries: 1, existingRecoveries: 0, errorMessage: null },
+    afterSecondError: { retries: 1, existingRecoveries: 1, errorMessage: null }
+  })
+})
+
+test('yt-dlp player reload reuses cache unless the timed-out URL is rejected', async ({ app, page }) => {
+  const rejectedStreamUrl = 'https://example.invalid/rejected-yt-dlp-stream'
+  await mockPlayableWatchPage(app, page)
+  await page.route(rejectedStreamUrl, route => route.fulfill({
+    status: 403,
+    headers: { 'access-control-allow-origin': '*' }
+  }))
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+  await expect(page.locator('.ftVideoPlayer')).toBeVisible({ timeout: 30_000 })
+
+  const watchView = await watchViewHandle(page)
+  const result = await watchView.evaluate(async (view) => {
+    const TIMEOUT = 1003
+    const useAuthentication = view.alwaysUseYtDlpPlaybackCookies
+    const cacheKey = JSON.stringify([view.ytDlpPlaybackCacheKey, useAuthentication])
+    const expiryTime = Date.now() + 60 * 60 * 1000
+    const source = {
+      manifestSrc: 'data:application/dash+xml;charset=UTF-8,cached',
+      manifestMimeType: 'application/dash+xml',
+      legacyFormats: [],
+      title: 'Cached timeout test',
+      isLive: false,
+      subtitlesIncluded: true,
+      version: 'test'
+    }
+    if (!await window.ftElectron.ytDlpPlaybackCacheSet(
+      view.videoId,
+      cacheKey,
+      expiryTime,
+      source
+    )) {
+      throw new Error('Unable to seed the yt-dlp playback cache')
+    }
+
+    view.errorMessage = ''
+    view.isLoading = false
+    view.isLive = false
+    view.isPostLiveDvr = false
+    view.activeFormat = 'dash'
+    view.activePlaybackEngine = 'yt-dlp'
+    view.activePlaybackEngineVersion = 'test'
+    view.playbackRecovery.streamErrorReload.reset()
+    view.playbackRecovery.engineFallback.reset()
+    view.playbackEngineFallbackTarget = 'yt-dlp'
+    view.manifestSrc = 'data:application/dash+xml,yt-dlp'
+    view.manifestMimeType = 'application/dash+xml'
+    view.legacyFormats = []
+    view.builtInPlaybackSource = {
+      manifestSrc: 'data:application/dash+xml,built-in',
+      manifestMimeType: 'application/dash+xml',
+      sabrData: null,
+      legacyFormats: [],
+      streamingDataExpiryDate: new Date(Date.now() + 60_000)
+    }
+
+    const metadataBeforeReload = JSON.stringify({
+      title: view.videoTitle,
+      description: view.videoDescription,
+      channelName: view.channelName,
+      recommendations: view.recommendedVideos
+    })
+    const initialLoadGeneration = view.videoLoadGeneration
+    const cacheReuseResults = []
+    const extractYtDlpPlaybackSource = view.extractYtDlpPlaybackSource.bind(view)
+    view.extractYtDlpPlaybackSource = async load => {
+      const reused = await extractYtDlpPlaybackSource(load, useAuthentication, true)
+      cacheReuseResults.push(reused)
+      // Keep the synthetic cached manifest from mounting a player between reloads.
+      view.errorMessage = 'Synthetic player hold'
+      return reused
+    }
+    const waitForCacheLookup = async (count) => {
+      for (let attempt = 0; attempt < 1500; attempt++) {
+        if (cacheReuseResults.length >= count) return
+        await new Promise(resolve => setTimeout(resolve, 10))
+      }
+      throw new Error(
+        `Timed out waiting for yt-dlp cache lookup ${count}, got ${cacheReuseResults.length}`
+      )
+    }
+
+    await view.handlePlayerError({ code: TIMEOUT, data: [] })
+    await waitForCacheLookup(1)
+    const activePlaybackEngineAfterTimeout = view.activePlaybackEngine
+    const cacheEntryAfterTimeout = await window.ftElectron.ytDlpPlaybackCacheGet(
+      view.videoId,
+      cacheKey
+    )
+
+    if (!await window.ftElectron.ytDlpPlaybackCacheSet(
+      view.videoId,
+      cacheKey,
+      expiryTime,
+      source
+    )) {
+      throw new Error('Unable to restore the yt-dlp playback cache')
+    }
+    view.playbackRecovery.streamErrorReload.reset()
+    await view.handlePlayerError({ code: TIMEOUT, data: ['https://example.invalid/rejected-yt-dlp-stream'] })
+    await waitForCacheLookup(2)
+
+    return {
+      activePlaybackEngineAfterTimeout,
+      activePlaybackEngineAfterRejection: view.activePlaybackEngine,
+      cacheEntryAfterRejection: await window.ftElectron.ytDlpPlaybackCacheGet(
+        view.videoId,
+        cacheKey
+      ),
+      cachePreservedAfterTimeout: cacheEntryAfterTimeout !== null,
+      cacheReuseResults,
+      metadataPreserved: metadataBeforeReload === JSON.stringify({
+        title: view.videoTitle,
+        description: view.videoDescription,
+        channelName: view.channelName,
+        recommendations: view.recommendedVideos
+      }),
+      reloads: view.videoLoadGeneration - initialLoadGeneration
+    }
+  })
+
+  expect(result).toEqual({
+    activePlaybackEngineAfterTimeout: 'yt-dlp',
+    activePlaybackEngineAfterRejection: 'built-in',
+    cacheEntryAfterRejection: null,
+    cachePreservedAfterTimeout: true,
+    cacheReuseResults: [true, false],
+    metadataPreserved: true,
+    reloads: 0
+  })
+})
+
+test('a stale yt-dlp rejection probe preserves a newer cache entry', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+  await expect(page.locator('.ftVideoPlayer')).toBeVisible({ timeout: 30_000 })
+
+  const watchView = await watchViewHandle(page)
+  const result = await watchView.evaluate(async (view) => {
+    const rejectedStreamUrl = 'https://example.invalid/stale-rejected-yt-dlp-stream'
+    const useAuthentication = view.alwaysUseYtDlpPlaybackCookies
+    const cacheKey = JSON.stringify([view.ytDlpPlaybackCacheKey, useAuthentication])
+    const source = {
+      manifestSrc: 'data:application/dash+xml;charset=UTF-8,newer',
+      manifestMimeType: 'application/dash+xml',
+      legacyFormats: [],
+      title: 'Newer timeout recovery',
+      isLive: false,
+      subtitlesIncluded: true,
+      version: 'test'
+    }
+    const originalFetch = window.fetch
+
+    window.fetch = async (url, options) => {
+      if (url !== rejectedStreamUrl) return originalFetch(url, options)
+
+      view.videoLoadGeneration++
+      if (!await window.ftElectron.ytDlpPlaybackCacheSet(
+        view.videoId,
+        cacheKey,
+        Date.now() + 60 * 60 * 1000,
+        source
+      )) {
+        throw new Error('Unable to seed the newer yt-dlp playback cache')
+      }
+      return new Response('', { status: 403 })
+    }
+
+    try {
+      await view.reloadYtDlpPlayerAfterStreamErrorOnce(
+        '[PLAYER_ERROR: 1003]',
+        rejectedStreamUrl
+      )
+    } finally {
+      window.fetch = originalFetch
+    }
+
+    return {
+      cacheEntry: await window.ftElectron.ytDlpPlaybackCacheGet(view.videoId, cacheKey),
+      loadGeneration: view.videoLoadGeneration
+    }
+  })
+
+  expect(result.cacheEntry?.source.title).toBe('Newer timeout recovery')
+  expect(result.loadGeneration).toBeGreaterThan(0)
+})
+
+for (const posterAvailable of [true, false]) {
+  test(`yt-dlp 403 recovery keeps the player height with poster ${posterAvailable ? 'available' : 'unavailable'}`, { tag: '@scale' }, async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    if (posterAvailable) {
+      // A 4:3 poster must not change the playing video's 16:9 geometry.
+      await page.route('https://i.ytimg.com/**', route => route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#326b8a"/></svg>'
+      }))
+    }
+    await page.evaluate(() => window.$store.dispatch('updateVideoPlaybackEngine', 'built-in'))
+    await openMockedVideo(page)
+
+    const player = page.locator('.ftVideoPlayer')
+    const before = await player.boundingBox()
+    const watchView = await watchViewHandle(page)
+    await watchView.evaluate((view) => {
+      const area = view.$el.querySelector('.videoAreaMargin')
+      window.__recoveryHeights = []
+      window.__recoveryHeightObserver = new ResizeObserver(() => {
+        window.__recoveryHeights.push(area.getBoundingClientRect().height)
+      })
+      window.__recoveryHeightObserver.observe(area)
+      view.activePlaybackEngine = 'yt-dlp'
+      view.extractYtDlpPlaybackSource = () => new Promise(resolve => {
+        window.__releaseStreamExtraction = () => resolve(true)
+      })
+      const destroyPlayer = view.$refs.player.destroyPlayer
+      const teardownPending = new Promise(resolve => { window.__releasePlayerTeardown = resolve })
+      view.$refs.player.destroyPlayer = async () => {
+        const state = await destroyPlayer()
+        window.__playerTeardownFinished = true
+        await teardownPending
+        return state
+      }
+      window.__streamRecovery = view.handlePlayerError({
+        code: 1002,
+        data: ['https://example.invalid/video', 403]
+      })
+    })
+    await expect.poll(() => page.evaluate(() => window.__playerTeardownFinished)).toBe(true)
+    expect(await player.locator('video').evaluate(element => element.videoWidth)).toBe(0)
+    await expect(player.locator('.countdownPoster')).toBeVisible()
+    await expect(player.locator('.countdownPoster img:not(.retryImagePlaceholder)')).toHaveAttribute('src', /i\.ytimg\.com/)
+    const during = await player.boundingBox()
+    expect(Math.abs(during.height - before.height)).toBeLessThanOrEqual(1)
+
+    await page.evaluate(() => { window.__releasePlayerTeardown() })
+    const placeholder = page.locator('.streamPlaceholder')
+    await expect(placeholder).toBeVisible()
+    const pending = await placeholder.boundingBox()
+    expect(Math.abs(pending.height - before.height)).toBeLessThanOrEqual(1)
+    await expect(placeholder).toContainText('Fetching streams')
+    if (posterAvailable) {
+      await expect.poll(() => placeholder.locator('img').evaluate(element => element.naturalWidth)).toBe(480)
+    }
+    await page.evaluate(async () => {
+      window.__releaseStreamExtraction()
+      await window.__streamRecovery
+    })
+    await expect.poll(() => player.locator('video').evaluate(element => element.videoWidth)).toBeGreaterThan(0)
+    const after = await player.boundingBox()
+    expect(Math.abs(after.height - before.height)).toBeLessThanOrEqual(1)
+    const heights = await page.evaluate(() => {
+      window.__recoveryHeightObserver.disconnect()
+      return window.__recoveryHeights
+    })
+    expect(heights.length).toBeGreaterThan(0)
+    expect(Math.max(...heights.map(height => Math.abs(height - before.height)))).toBeLessThanOrEqual(1)
+  })
+}
+
+test('mobile countdown stays above the center play button and lets taps through', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await keepAppClasses(page, 'capacitorTabs')
+  await openMockedVideo(page)
+  await setWindowSize(app, page, { width: 450, height: 850 })
+
+  const watchView = await watchViewHandle(page)
+  await watchView.evaluate(async view => {
+    view.isLoading = true
+    await view.$nextTick()
+    view.adEndTimeUnixMs = Date.now() + 20_000
+    view.isLoading = false
+  })
+
+  const player = page.locator('.ftVideoPlayer')
+  const countdown = player.locator('.countdownOverlay')
+  const centerButton = player.locator('.shaka-big-buttons-container .shaka-play-button')
+  await player.hover()
+  await expect(countdown).toBeVisible()
+  await expect(centerButton).toBeVisible()
+
+  const overlap = await countdown.evaluate((overlay, button) => {
+    const { left, top, width, height } = button.getBoundingClientRect()
+    const x = left + width / 2
+    const y = top + height / 2
+    overlay.style.pointerEvents = 'auto'
+    const visualTarget = document.elementFromPoint(x, y)
+    overlay.style.removeProperty('pointer-events')
+    const tapTarget = document.elementFromPoint(x, y)
+    return {
+      countdownAboveButton: overlay.contains(visualTarget),
+      tapReachesButton: button.contains(tapTarget)
+    }
+  }, await centerButton.elementHandle())
+
+  expect(overlap).toEqual({ countdownAboveButton: true, tapReachesButton: true })
+  await centerButton.click()
+  await expect.poll(() => player.locator('video').evaluate(video => video.paused)).toBe(true)
+})
+
+test('yt-dlp recovery remounts only the player and preserves playback state', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  await goTo(page, 'history')
+  await page.getByText('SABR test video').click()
+  await expect(page).toHaveURL(/#\/watch\/jNQXAC9IVRw/)
+
+  const player = page.locator('.ftVideoPlayer')
+  const video = player.locator('video')
+  await expect(player).toBeVisible({ timeout: 30_000 })
+  await expect.poll(() => video.evaluate(element => element.currentTime))
+    .toBeGreaterThanOrEqual(watchHistoryEntry.watchProgress)
+  await video.evaluate((element) => {
+    element.pause()
+    element.currentTime = 5.25
+    element.playbackRate = 1.5
+  })
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(5.25, 1)
+
+  const playerBeforeReload = await player.elementHandle()
+  const watchView = await watchViewHandle(page)
+  const activeVideoQualityBeforeReload = await watchView.evaluate(view => {
+    const getPlayerHandoffState = view.$refs.player.getPlayerHandoffState.bind(view.$refs.player)
+    view.$refs.player.getPlayerHandoffState = () => ({
+      ...getPlayerHandoffState(),
+      videoQuality: '360'
+    })
+    view.currentVideoQuality = 'auto'
+    return view.$refs.player.getPlayerHandoffState().videoQuality
+  })
+  const stateBeforeReload = await watchView.evaluate(view => ({
+    videoLoadGeneration: view.videoLoadGeneration,
+    videoTitle: view.videoTitle,
+    videoDescription: view.videoDescription,
+    channelName: view.channelName,
+    recommendedVideos: view.recommendedVideos
+  }))
+
+  await watchView.evaluate(async (view) => {
+    view.activePlaybackEngine = 'yt-dlp'
+    view.playbackRecovery.streamErrorReload.reset()
+    view.extractYtDlpPlaybackSource = async () => true
+    await view.handlePlayerError({ code: 1003, data: [] })
+  })
+
+  await expect(player).toBeVisible()
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeCloseTo(5, 1)
+  await expect.poll(() => video.evaluate(element => element.playbackRate)).toBe(1.5)
+  expect(await video.evaluate(element => element.paused)).toBe(true)
+  expect(await watchView.evaluate(view => view.currentVideoQuality)).toBe(activeVideoQualityBeforeReload)
+
+  const playerAfterReload = await player.elementHandle()
+  expect(await playerBeforeReload.evaluate(
+    (before, after) => before === after,
+    playerAfterReload
+  )).toBe(false)
+  expect(await watchView.evaluate(view => ({
+    videoLoadGeneration: view.videoLoadGeneration,
+    videoTitle: view.videoTitle,
+    videoDescription: view.videoDescription,
+    channelName: view.channelName,
+    recommendedVideos: view.recommendedVideos
+  }))).toEqual(stateBeforeReload)
+})
+
+test('a SABR reload preserves the active video quality', async ({ app, page }) => {
+  await openUnplayableVideo(app, page)
+  const watchView = await watchViewHandle(page)
+
+  const quality = await watchView.evaluate(async watchView => {
+    watchView.currentVideoQuality = '360'
+    watchView.getTimestamp = () => 0
+    watchView.reloadView = async () => {}
+    watchView.showTabToast = () => {}
+
+    await watchView.performSabrReload({ videoQuality: '720' }, 'Synthetic SABR reload')
+
+    // Metadata loading normally resets this to the configured default before
+    // initializeVideoQuality restores the state captured from the old player.
+    watchView.currentVideoQuality = '360'
+    watchView.initializeVideoQuality()
+
+    return watchView.currentVideoQuality
+  })
+
+  expect(quality).toBe('720')
+})
+
+test('Pause on Stream Recovery pauses a reload behind a persistent notice until playback recovers or it is dismissed', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  const outgoingPlayer = await page.locator('.ftVideoPlayer').elementHandle()
+  const watchView = await watchViewHandle(page)
+  const forbidden = { severity: 2, category: 1, code: 1001, data: ['https://example.invalid/videoplayback', 403] }
+  // Only interrupted playback pauses; a failure before any progress keeps autoplay.
+  await expect.poll(() => watchView.evaluate(view => view.playbackRecovery.playbackProgressed)).toBe(true)
+
+  await watchView.evaluate(async (view, error) => {
+    await view.$store.dispatch('updatePauseOnStreamRecovery', true)
+    view.streamingDataExpiryDate = new Date(Date.now() + 3_600_000)
+    // Not awaited: the reload replaces this player while the call runs.
+    view.handlePlayerError(error)
+  }, forbidden)
+
+  // The reload replaces the player. The replacement waits paused and keeps
+  // the specific error visible instead of flashing a toast.
+  const player = page.locator('.ftVideoPlayer')
+  await expect.poll(() => outgoingPlayer.evaluate(element => element.isConnected), { timeout: 30_000 }).toBe(false)
+  const notice = player.locator('.streamRecoveryNotice')
+  await expect(notice).toContainText('Reloading video after streaming URL error: [BAD_HTTP_STATUS: 403]')
+  await expect.poll(() => video.evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)
+  await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
+  await expect(notice).toBeVisible()
+
+  await notice.getByRole('button', { name: 'Copy' }).click()
+  await expect(page.locator('.toast', { hasText: 'Error copied to clipboard' })).toBeVisible()
+  await expect(notice).toBeVisible()
+
+  // Ten seconds of natural playback prove the recovered stream and clear it.
+  await video.evaluate(element => element.play())
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(0)
+  await expect(notice).toBeVisible()
+  // Resuming consumes the pause, so a format switch or reload keeps playing.
+  await expect.poll(() => watchView.evaluate(view => view.streamRecoveryPausesPlayback)).toBe(false)
+  await expect(notice).toBeHidden({ timeout: 20_000 })
+
+  // A later recovery pauses the playing stream in place; Dismiss hides it.
+  await watchView.evaluate(async (view, error) => {
+    view.reloadView = async () => {}
+    view.playbackRecovery.streamErrorReload.reset()
+    await view.handlePlayerError(error)
+  }, forbidden)
+  await expect(notice).toBeVisible()
+  await expect.poll(() => video.evaluate(element => element.paused)).toBe(true)
+  await notice.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(notice).toBeHidden()
+
+  // A seek is a jump, not natural playback, so it never counts toward clearing.
+  await video.evaluate(element => element.play())
+  await expect.poll(() => watchView.evaluate(view => view.isPlaybackPaused())).toBe(false)
+  const playedAfterSeek = await watchView.evaluate((view) => {
+    view.showStreamRecoveryNotice('Seek check')
+    view.handlePlayerSeeking()
+    view.handleTimeUpdate(view.currentTime + 1)
+    return view.playbackRecovery.notice.playedSeconds
+  })
+  expect(playedAfterSeek).toBe(0)
+
+  // Turning the setting off drops the open notice and its pause.
+  await expect(notice).toBeVisible()
+  await watchView.evaluate(view => view.$store.dispatch('updatePauseOnStreamRecovery', false))
+  await expect(notice).toBeHidden()
+})
+
+test('by default stream recovery keeps playing and shows a transient toast', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  const outgoingPlayer = await page.locator('.ftVideoPlayer').elementHandle()
+  const watchView = await watchViewHandle(page)
+
+  await watchView.evaluate(async (view) => {
+    view.streamingDataExpiryDate = new Date(Date.now() + 3_600_000)
+    // Not awaited: the reload replaces this player while the call runs.
+    view.handlePlayerError({ severity: 2, category: 1, code: 1001, data: ['https://example.invalid/videoplayback', 403] })
+  })
+
+  await expect(page.locator('.toast', {
+    hasText: 'Reloading video after streaming URL error: [BAD_HTTP_STATUS: 403]'
+  })).toBeVisible()
+  await expect.poll(() => outgoingPlayer.evaluate(element => element.isConnected), { timeout: 30_000 }).toBe(false)
+  const before = await video.evaluate(element => element.currentTime)
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(before)
+  expect(await video.evaluate(element => element.paused)).toBe(false)
+  await expect(page.locator('.streamRecoveryNotice')).toHaveCount(0)
+})
+
+test('pausing keeps a SABR replacement paused when autoplay is enabled', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  const watchView = await watchViewHandle(page)
+
+  await watchView.evaluate(view => {
+    view.$store.commit('setAutoplayVideos', true)
+    view.getTimestamp = () => 0
+
+    const reloadView = view.reloadView.bind(view)
+    const { promise: reloadGate, resolve: releaseReload } = Promise.withResolvers()
+
+    view.reloadView = async options => {
+      await reloadGate
+      return reloadView(options)
+    }
+    window.__releaseSabrReload = releaseReload
+    window.__sabrReloadFinished = view.performSabrReload(
+      { wasPlaying: true },
+      'Synthetic SABR reload'
+    )
+  })
+
+  await expect.poll(() => watchView.evaluate(view => view.resumePlaybackAfterSabrReload)).toBe(true)
+  await video.evaluate(element => element.pause())
+  await expect.poll(() => watchView.evaluate(view => view.resumePlaybackAfterSabrReload)).toBe(false)
+  await page.evaluate(() => {
+    window.__sabrReplacementPlayEvents = []
+    document.addEventListener('play', event => {
+      if (event.target instanceof HTMLVideoElement) {
+        window.__sabrReplacementPlayEvents.push(event.target.currentTime)
+      }
+    }, true)
+  })
+
+  await app.electronApp.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0].emit('blur')
+  })
+  await page.evaluate(() => window.__releaseSabrReload())
+  await page.evaluate(() => window.__sabrReloadFinished)
+
+  const replacementVideo = page.locator('.tabContent[aria-hidden="false"] video')
+  await expect(replacementVideo).toHaveCount(1, { timeout: 30_000 })
+  await expect.poll(() => replacementVideo.evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)
+  // Give an unwanted autoplay time to start before asserting it never did.
+  await page.waitForTimeout(1000)
+
+  expect(await page.evaluate(() => window.__sabrReplacementPlayEvents)).toEqual([])
+  expect(await replacementVideo.evaluate(element => element.paused)).toBe(true)
+})
+
+test('a SABR-requested replacement keeps an active A-B repeat session', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  await video.evaluate(element => {
+    element.pause()
+    element.currentTime = 5
+  })
+  await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
+  await page.keyboard.press('Shift+A')
+
+  await video.evaluate(element => { element.currentTime = 6 })
+  await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
+  await page.keyboard.press('Shift+B')
+
+  const stats = page.getByRole('region', { name: 'Repeat stats', exact: true })
+  await expect(stats).toContainText('A-B repeat')
+  await expect(stats).toContainText('0:05')
+  await expect(stats).toContainText('0:06')
+
+  await video.evaluate(element => { element.currentTime = 5.7 })
+  await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
+  await video.evaluate(element => element.play())
+  await expect(stats.locator('.repeatStatsCount')).toHaveText('1')
+  await video.evaluate(element => element.pause())
+
+  const watchView = await watchViewHandle(page)
+  await watchView.evaluate(async view => {
+    view.getTimestamp = () => 0
+    view.isLoading = false
+    view.isLive = false
+    view.isPostLiveDvr = false
+    view.activeFormat = 'dash'
+    view.manifestMimeType = 'application/sabr+json'
+
+    await view.onPlayerReloadRequested(view.$refs.player.getPlayerHandoffState())
+  })
+
+  const replacementVideo = page.locator('.tabContent[aria-hidden="false"] video')
+  await expect(replacementVideo).toHaveCount(1, { timeout: 30_000 })
+  await expect.poll(() => replacementVideo.evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)
+
+  await expect(stats).toContainText('A-B repeat')
+  await expect(stats).toContainText('0:05')
+  await expect(stats).toContainText('0:06')
+  await expect(stats.locator('.repeatStatsCount')).toHaveText('1')
+
+  expect(await watchView.evaluate(view => view.$refs.player.getPlayerHandoffState().abRepeat)).toEqual({
+    start: 5,
+    end: 6,
+    enabled: true
+  })
+  expect(await watchView.evaluate(view => view.playerHandoffState)).toBeNull()
+})
+
+for (const wasPlaying of [false, true]) {
+  test(`exhausted SABR reloads preserve ${wasPlaying ? 'playing' : 'paused'} state without saved progress`, async ({ app, page }) => {
+    await mockPlayableWatchPage(app, page)
+    const video = await openMockedVideo(page)
+    const watchView = await watchViewHandle(page)
+    await watchView.evaluate((view, wasPlaying) => {
+      view.$store.commit('setWatchedProgressSavingMode', 'never')
+      // Opposite autoplay preference makes the outgoing state decisive.
+      view.$store.commit('setAutoplayVideos', !wasPlaying)
+    }, wasPlaying)
+    await video.evaluate(element => {
+      element.pause()
+      element.currentTime = 5.25
+      element.playbackRate = 1.5
+      element.loop = true
+    })
+    await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
+    if (wasPlaying) await video.evaluate(element => element.play())
+    const outgoingPlayer = await page.locator('.ftVideoPlayer').elementHandle()
+
+    await watchView.evaluate(async (view, maxRecoveries) => {
+      const payload = view.$refs.player.getPlayerHandoffState()
+      const timestamp = view.getTimestamp()
+      const legacyFormats = view.legacyFormats
+      // The local demo uses progressive media. Replay only the SABR recovery
+      // boundary, then serve that same local media through the engine fallback.
+      view.isSabrVideoStream = () => true
+      view.getTimestamp = () => timestamp
+      for (let reload = 0; reload < maxRecoveries; reload++) view.playbackRecovery.sabrReload.tryConsume()
+      view.legacyFormats = []
+      view.fetchYtDlpPlaybackSource = async () => ({})
+      view.setYtDlpPlaybackSource = () => {
+        view.activePlaybackEngine = 'yt-dlp'
+        view.legacyFormats = legacyFormats
+        view.activeFormat = 'legacy'
+        return true
+      }
+      await view.onPlayerReloadRequested(payload)
+    }, MAX_SABR_RELOADS)
+
+    const player = page.locator('.ftVideoPlayer')
+    await expect(player).toBeVisible()
+    const replacementPlayer = await player.elementHandle()
+    expect(await outgoingPlayer.evaluate((before, after) => before === after, replacementPlayer)).toBe(false)
+    const replacementVideo = player.locator('video')
+    await expect.poll(() => replacementVideo.evaluate(element => element.readyState)).toBeGreaterThanOrEqual(2)
+    await expect.poll(() => replacementVideo.evaluate(element => element.paused)).toBe(!wasPlaying)
+    await expect.poll(() => replacementVideo.evaluate(element => element.loop)).toBe(true)
+    await expect.poll(() => replacementVideo.evaluate(element => element.playbackRate)).toBe(1.5)
+    if (wasPlaying) {
+      await expect.poll(() => replacementVideo.evaluate(element => element.currentTime)).toBeGreaterThanOrEqual(5)
+    } else {
+      await expect.poll(() => replacementVideo.evaluate(element => element.currentTime)).toBeCloseTo(5, 1)
+    }
+    expect(await watchView.evaluate(view => view.watchedProgressSavingEnabled)).toBe(false)
+    expect(await watchView.evaluate(view => view.activePlaybackEngine)).toBe('yt-dlp')
+  })
+}
+
+test('the playback-engine fallback keeps the current session playing while yt-dlp extracts and after it fails', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  const player = page.locator('.ftVideoPlayer')
+  const outgoingPlayer = await player.elementHandle()
+  const watchView = await watchViewHandle(page)
+  await app.electronApp.evaluate(({ ipcMain }) => {
+    globalThis.__ytDlpExtractions = 0
+    const extractionFails = new Promise((resolve) => { globalThis.__failYtDlpExtraction = resolve })
+    ipcMain.removeHandler('yt-dlp-get-playback-info')
+    ipcMain.handle('yt-dlp-get-playback-info', async () => {
+      globalThis.__ytDlpExtractions++
+      await extractionFails
+      return { error: 'Synthetic extraction failure' }
+    })
+  })
+
+  await watchView.evaluate((view) => {
+    // The local demo is progressive media. Replay the SABR audio session
+    // YouTube refused to attest, which has no other formats to switch to.
+    view.isSabrVideoStream = () => false
+    view.isSabrAudioStream = () => true
+    window.__attestationFallback = view.onSabrAttestationFailed(view.$refs.player.getPlayerHandoffState())
+    // Another recovery path asking for the switch meanwhile waits for the same extraction
+    window.__laterFallback = view.tryPlaybackEngineFallback({ code: 'SABR_RELOAD' })
+  })
+
+  const startTime = await video.evaluate(element => element.currentTime)
+  await expect.poll(() => video.evaluate(element => element.currentTime)).toBeGreaterThan(startTime + 0.5)
+  expect(await app.electronApp.evaluate(() => globalThis.__ytDlpExtractions)).toBe(1)
+  expect(await watchView.evaluate(view => ({
+    streamsPending: view.ytDlpStreamsPending,
+    notice: view.streamRecoveryNotice
+  }))).toEqual({ streamsPending: false, notice: null })
+
+  await app.electronApp.evaluate(() => globalThis.__failYtDlpExtraction())
+  const result = await watchView.evaluate(async (view) => {
+    await window.__attestationFallback
+    return {
+      laterFallback: await window.__laterFallback,
+      activePlaybackEngine: view.activePlaybackEngine,
+      fallbackTarget: view.playbackEngineFallbackTarget,
+      reloadState: view.playerHandoffState,
+      errorMessage: view.errorMessage
+    }
+  })
+  expect(result).toEqual({
+    laterFallback: false,
+    activePlaybackEngine: 'built-in',
+    fallbackTarget: null,
+    reloadState: null,
+    errorMessage: null
+  })
+
+  const playingPlayer = await player.elementHandle()
+  expect(await outgoingPlayer.evaluate((before, after) => before === after, playingPlayer)).toBe(true)
+  const failedTime = await video.evaluate(element => element.currentTime)
+  await expect.poll(() => video.evaluate((element, time) => !element.paused && element.currentTime > time + 0.5, failedTime)).toBe(true)
+})
+
+// Streaming URLs also return 403 after a reconnect changes the IP address
+test('a streaming URL 403 reloads the video at its position without saved progress', async ({ app, page }) => {
+  await mockPlayableWatchPage(app, page)
+  const video = await openMockedVideo(page)
+  const watchView = await watchViewHandle(page)
+  await watchView.evaluate(view => view.$store.commit('setWatchedProgressSavingMode', 'never'))
+  await video.evaluate(element => {
+    element.pause()
+    element.currentTime = 5.25
+  })
+  await expect.poll(() => video.evaluate(element => element.seeking)).toBe(false)
+  const player = page.locator('.ftVideoPlayer')
+  await player.evaluate(element => { element.outgoing = true })
+
+  // 1001 = BAD_HTTP_STATUS
+  await watchView.evaluate(view => view.handlePlayerError({
+    severity: 2, category: 1, code: 1001, data: ['https://example.invalid/videoplayback', 403]
+  }))
+
+  await expect(page).toHaveURL(/[?&]oneTimeTimestamp=5(?:&|$)/)
+  await expect.poll(() => player.evaluate(element => element.outgoing === true)).toBe(false)
+  await expect.poll(() => player.locator('video').evaluate(element =>
+    element.readyState >= 2 && !element.seeking && { paused: element.paused, currentTime: element.currentTime }
+  )).toEqual({ paused: true, currentTime: 5 })
+})
+
+test('an unplayable video shows its poster behind the error', async ({ app, page }) => {
+  const logged = page.waitForEvent('console', message => message.text().startsWith('Showing error for jNQXAC9IVRw: '))
+  await openUnplayableVideo(app, page)
+  await logged
+
+  const errorPlayer = page.locator('.videoPlayerError')
+  await expect(errorPlayer).toBeVisible()
+  await expect(errorPlayer.locator('.videoThumbnail:not(.retryImagePlaceholder)')).toHaveAttribute('src', /\S+/)
+
+  const [playerBounds, infoBounds] = await Promise.all([
+    errorPlayer.boundingBox(),
+    page.locator('.infoArea').boundingBox()
+  ])
+  expect(playerBounds.width / playerBounds.height).toBeCloseTo(16 / 9, 1)
+  expect(infoBounds.y).toBeGreaterThanOrEqual(playerBounds.y + playerBounds.height)
+})
+
+test('a loaded event from the outgoing player is ignored while the view reloads', async ({ app, page }) => {
+  await openUnplayableVideo(app, page)
+
+  const watchView = await watchViewHandle(page)
+  const result = await watchView.evaluate(async (view) => {
+    let historyCalls = 0
+    let playlistCalls = 0
+    let localPlaylistCalls = 0
+    let timestampCalls = 0
+    let stateDuringPreparation = null
+
+    view.isLoading = false
+    view.videoPlayerLoaded = false
+    view.isUpcoming = false
+    view.rememberHistory = true
+    view.oneTimeTimestamp = 73
+    view.playerHandoffState = { captionIndex: 2, playbackRate: 1.5 }
+    view.addToHistory = () => { historyCalls++ }
+    view.handlePlaylistPersisting = () => { playlistCalls++ }
+    view.updateLocalPlaylistLastPlayedAtSometimes = () => { localPlaylistCalls++ }
+    view.consumeTimestamp = async () => { timestampCalls++ }
+    view.getVideoInformationLocal = async () => {}
+    view.handleRouteChange = async () => {
+      await Promise.resolve()
+      await view.handleVideoLoaded({})
+      stateDuringPreparation = {
+        oneTimeTimestamp: view.oneTimeTimestamp,
+        playerHandoffState: view.playerHandoffState,
+        videoPlayerLoaded: view.videoPlayerLoaded,
+        historyCalls,
+        playlistCalls,
+        localPlaylistCalls,
+        timestampCalls
+      }
+    }
+
+    await view.reloadView()
+    return stateDuringPreparation
+  })
+
+  expect(result).toEqual({
+    oneTimeTimestamp: 73,
+    playerHandoffState: { captionIndex: 2, playbackRate: 1.5 },
+    videoPlayerLoaded: false,
+    historyCalls: 0,
+    playlistCalls: 0,
+    localPlaylistCalls: 0,
+    timestampCalls: 0
+  })
+})
