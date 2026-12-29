@@ -334,13 +334,15 @@ object WatchSessions {
                 handle.isDetached = false
                 handle.entryKey = tab.entry.key
             } else if (!handle.isDetached) {
-                // A page whose video is unavailable or still loads has no player to go on with.
-                val staysWithPlayer = current === handle && handle.load != null && (handle.isMinimizing || Settings.get("keepPlayingOnNavigation", true)) && !Settings.get("tvLayout", false)
-                if (staysWithPlayer) handle.isDetached = true else close(handle.tabId)
+                if (goesOnWithoutPage(handle)) handle.isDetached = true else close(handle.tabId)
             }
             setTabPresented(handle, session.activeTabId == handle.tabId)
         }
     }
+
+    /** A page whose video is unavailable or still loads has no player to go on with. */
+    private fun goesOnWithoutPage(handle: WatchHandle): Boolean =
+        current === handle && handle.load != null && (handle.isMinimizing || Settings.get("keepPlayingOnNavigation", true)) && !Settings.get("tvLayout", false)
 
     private fun setTabPresented(handle: WatchHandle, presented: Boolean) {
         // Until the page has opened, there is nobody to tell.
@@ -390,6 +392,9 @@ object WatchSessions {
     /** Whether the page before the one of the video shows once that is docked. Another video there would take its place. */
     internal fun returnsWhenMinimized(handle: WatchHandle): Boolean =
         TabStore.session?.tab(handle.tabId)?.let { tab -> tab.history.getOrNull(tab.historyIndex - 1) }?.let { !isPlayerRoute(it.route) } == true
+
+    /** Whether Back leaves the video in the mini player. */
+    internal fun docksWithBack(handle: WatchHandle): Boolean = goesOnWithoutPage(handle) && returnsWhenMinimized(handle)
 
     /** Leaves the page for the one before it, while the video goes on. */
     fun minimize(handle: WatchHandle) {

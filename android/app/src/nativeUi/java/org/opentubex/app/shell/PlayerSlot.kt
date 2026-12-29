@@ -19,6 +19,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Job
 import org.opentubex.app.shell.pages.PageAhead
 import org.opentubex.app.shell.tabs.HistoryEntry
 
@@ -35,6 +36,9 @@ object PlayerSlot {
 
     /** The page of the video in the mini player, on the way back to it. */
     var pageAhead: PageAhead? by mutableStateOf(null)
+
+    /** Takes the video along when the gesture of Back leaves its page. */
+    var docking: VideoDocking? = null
 
     /** The light of the video on the background of the window, drawn from the corner of the window at [origin]. See [windowGlow]. */
     var glow: (DrawScope.(origin: Offset) -> Unit)? by mutableStateOf(null)
@@ -82,6 +86,18 @@ object PlayerSlot {
 
     /** Whether a tab is in Music Mode, which its profile picture marks. */
     var isMusicMode: (tabId: String) -> Boolean = { false }
+}
+
+/** The way of a video from its page into the mini player, which the gesture of Back leads like a finger on the video. */
+interface VideoDocking {
+    /** Whether the video of the page that shows goes on in the mini player after Back, and is on its way there now. */
+    fun begin(): Boolean
+
+    /** @param part of the whole way, from 0 to 1 */
+    fun moveTo(part: Float)
+
+    /** Goes the rest of the way and leaves the page, or returns to it. The job ends on arrival. */
+    fun end(commits: Boolean): Job
 }
 
 /** What is below a bar that docks at the bottom of the window. */

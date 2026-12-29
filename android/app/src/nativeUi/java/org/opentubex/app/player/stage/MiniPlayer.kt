@@ -144,9 +144,9 @@ internal fun BoxScope.MiniPlayer(handle: WatchHandle, state: PlayerState) = Comp
                 alpha = if (isShown) motion.barOpacity() else 0f
             },
     ) {
-        if (isShown) Bar(handle, state, look, isResting = isDocked && !motion.isMoving, edge.isFloating, dismiss, skip, scope, width)
+        if (isShown) Bar(handle, state, look, isResting = isDocked && (!motion.isMoving || motion.onlyFadesIn), edge.isFloating, dismiss, skip, scope, width)
     }
-    if (motion.isMoving) MovingPicture(model, state)
+    if (motion.isMoving && !motion.onlyFadesIn) MovingPicture(model, state)
 }
 
 private val FLOAT_GAP = 8.dp
