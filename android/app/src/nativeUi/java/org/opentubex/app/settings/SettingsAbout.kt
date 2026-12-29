@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
@@ -29,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -85,16 +83,16 @@ internal fun AboutPage() = BoxWithConstraints(Modifier.fillMaxSize()) {
         Arrangement.spacedBy(32.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
     ) {
         Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
-            FtLogoFull(Modifier.padding(bottom = 24.dp).widthIn(max = 500.dp).fillMaxWidth())
+            // The version brings about 5 dp of its own above and below, as its font is higher than its lines.
+            FtLogoFull(Modifier.padding(bottom = 19.dp).widthIn(max = 500.dp).fillMaxWidth())
             val version = rememberCall<NoInput, AppVersion>("settings.version", NoInput).value
-            // Keeps its place until it is known.
             Text(
-                version?.let { "v${it.version} ${t("About.Beta")}" }.orEmpty(),
-                Modifier.height(with(LocalDensity.current) { 32.sp.toDp() }).wrapContentHeight(unbounded = true),
+                // The space keeps a line's place until it is known.
+                version?.let { "v${it.version} ${t("About.Beta")}" } ?: " ",
                 style = Otx.type.body.copy(fontSize = 32.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.01).em), textAlign = TextAlign.Center,
             )
             if (version?.commit != null) {
-                Row(Modifier.padding(top = 4.dp)) {
+                Row {
                     Text("${t("About.Commit")}: ", style = Otx.type.plain)
                     LinkText(version.commit, "$REPOSITORY/commit/${version.commitHash}", Otx.type.plain)
                 }
