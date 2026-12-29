@@ -70,7 +70,6 @@ import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
 import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.UnstableApi
-import kotlinx.coroutines.delay
 import org.opentubex.app.core.Settings
 import org.opentubex.app.core.rememberSetting
 import org.opentubex.app.core.t
@@ -363,13 +362,14 @@ private fun AutoHide(controls: ControlsState, state: PlayerState, hasEnded: Bool
     val isHeld = controls.isHeld || controls.isMenuOpen || controls.tv.isOnControl && !NavigationKeys.isFocusPressed && usesKeys()
     LaunchedEffect(controls.activity, isPlaying, isHeld, state.isPlaying) {
         if (isHeld || hasEnded) return@LaunchedEffect
+        val usage = { Triple(controls.activity, controls.isHeld, controls.isMenuOpen) }
         if (isPlaying) {
             // The picture has to be there before its controls go.
             if (!state.isPlaying) return@LaunchedEffect
-            delay((playingDelay * 1000).toLong())
+            awaitUnchanged((playingDelay * 1000).toLong(), usage)
             controls.hide()
         } else {
-            delay((pausedDelay * 1000).toLong())
+            awaitUnchanged((pausedDelay * 1000).toLong(), usage)
             controls.isIdle = true
         }
     }
