@@ -81,20 +81,21 @@ export function createCommandPaletteRegistry(context) {
     }))
   }
 
-  commands.push(
-    command('app.find', t('KeyboardShortcutPrompt.Find in Page'), groups.app, {
+  if (openFindbar) {
+    commands.push(command('app.find', t('KeyboardShortcutPrompt.Find in Page'), groups.app, {
       aliases: ['search page', 'text'],
       icon: ['fas', 'magnifying-glass'],
       shortcut: appShortcuts.FIND_IN_PAGE,
       run: openFindbar,
-    }),
-    command('app.focus-search', t('KeyboardShortcutPrompt.Focus Search'), groups.app, {
-      aliases: ['search videos', 'address bar'],
-      icon: ['fas', 'magnifying-glass'],
-      shortcut: appShortcuts.FOCUS_SEARCH,
-      run: focusSearch,
-    })
-  )
+    }))
+  }
+
+  commands.push(command('app.focus-search', t('KeyboardShortcutPrompt.Focus Search'), groups.app, {
+    aliases: ['search videos', 'address bar'],
+    icon: ['fas', 'magnifying-glass'],
+    shortcut: appShortcuts.FOCUS_SEARCH,
+    run: focusSearch,
+  }))
 
   if (!isCapacitor) {
     commands.push(command('app.new-window', t('KeyboardShortcutPrompt.New Window'), groups.app, {

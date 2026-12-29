@@ -3656,7 +3656,7 @@ App Icon:
 App Lock:
   Title: "Prenañ an arload"
   Enable: "Goulenn prenañ ar skramm"
-  Enable Tooltip: "Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX. Diwar Android 13 e kuzh ivez e rakwel e roll an arloadoù nevez."
+  Enable Tooltip: "Goulenn ho siell-biz, ho fas, ho PIN, ho c'hoariad pe ho ger-tremen pa zistroit da OpenTubeX. Kuzhat a ra ivez e rakwel e roll an arloadoù nevez."
   Lock After: "Prenañ goude"
   Immediately: "Kerkent"
   1 Minute: "1 munut"

@@ -124,8 +124,18 @@ class AppLock {
 
     /** Recent apps would otherwise show the screen the app was left on. */
     static void applyRecentsPreview(Activity activity) {
+        boolean hide = isEnabled(activity);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            activity.setRecentsScreenshotEnabled(!isEnabled(activity));
+            activity.setRecentsScreenshotEnabled(!hide);
+            return;
+        }
+        // The same setting before it became public. Setting FLAG_SECURE on pause
+        // is too late for gesture navigation, and always setting it would block
+        // screenshots and screen mirroring.
+        try {
+            Activity.class.getMethod("setDisablePreviewScreenshots", boolean.class).invoke(activity, hide);
+        } catch (ReflectiveOperationException error) {
+            Log.e("AppLock", "Unable to hide the recent apps preview", error);
         }
     }
 

@@ -4026,7 +4026,7 @@ App Icon:
 App Lock:
   Title: "Applås"
   Enable: "Krev skjermlås"
-  Enable Tooltip: "Ber om fingeravtrykk, ansikt, PIN-kode, mønster eller passord når du kjem tilbake til OpenTubeX. På Android 13 og nyare blir òg førehandsvisinga i nylege appar skjult."
+  Enable Tooltip: "Ber om fingeravtrykk, ansikt, PIN-kode, mønster eller passord når du kjem tilbake til OpenTubeX. Førehandsvisinga i nylege appar blir òg skjult."
   Lock After: "Lås etter"
   Immediately: "Med ein gong"
   1 Minute: "1 minutt"

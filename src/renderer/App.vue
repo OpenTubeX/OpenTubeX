@@ -387,6 +387,7 @@ import { useManagedExternalSoftware } from './composables/useManagedExternalSoft
 import { useAppUpdates } from './composables/useAppUpdates'
 import { useCommandPalette } from './composables/useCommandPalette'
 import { useBackgroundServices } from './composables/useBackgroundServices'
+import { useVisibleSubscriptionTabs } from './composables/useVisibleSubscriptionTabs'
 import { useI18n } from 'vue-i18n'
 import i18n from './i18n/index'
 import { routerKey, useRoute, useRouter } from 'vue-router'
@@ -461,6 +462,8 @@ import {
 } from './helpers/tutorialState'
 import { reportOutdatedWebViewStart, scheduleDonationNotice } from './startup/startupNotices'
 import { getStartupFeedHistoryVideoIds } from './startup/startupHistory'
+import { readStored } from './helpers/deviceStorage'
+import { SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY } from './helpers/subscriptionTabs'
 import { getTabNavigationService } from './tabs/TabNavigationService'
 import { isPlayerRoutePath } from './tabs/playerDockDestination'
 import { initializeCapacitorTabService } from './tabs/CapacitorTabService'
@@ -740,6 +743,9 @@ const tutorialStep = computed(() => store.getters.getTutorialStep)
 const showTutorial = computed(() => tutorialStep.value !== null)
 const findBar = useTemplateRef('findBar')
 const findbarVisible = computed(() => findBar.value?.visible ?? false)
+// Firefox marks the matches from version 140
+const supportsFindbar = 'Highlight' in window
+const visibleSubscriptionTabs = useVisibleSubscriptionTabs()
 const tabSwitcher = useTemplateRef('tabSwitcher')
 const FtContextMenu = defineAsyncComponent(() => import('./components/FtContextMenu/FtContextMenu.vue'))
 const contextMenuMounted = ref(false)
@@ -1103,11 +1109,16 @@ onMounted(async () => {
     if (process.env.IS_ELECTRON) store.dispatch('setupProfileListenerToSyncWindows')
     const path = getInitialPath()
     // Pages without the subscription feed open with the startup snapshot, and
-    // feed pages when it holds what they show.
-    const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) ||
+    // feed pages when it holds what they show. It keeps every new entry, so it
+    // is enough for the New feed of any profile and group. A link to a group
+    // can open another tab and shows only that group's part of the snapshot.
+    const { tab, group } = store.getters.getActiveTab?.route.query ?? {}
+    const tabs = visibleSubscriptionTabs.value
+    const openedTab = [tab, readStored(SUBSCRIPTIONS_CURRENT_TAB_STORAGE_KEY)].find(id => tabs.includes(id)) ?? tabs[0]
+    const opensNewFeed = path === '/subscriptions' && openedTab === 'new'
+    const canUseSnapshot = FEEDLESS_LANDING_PAGES.has(path) || (group === undefined && (opensNewFeed ||
       ((path === '/subscriptions' || path === '/home') &&
-        (store.getters.getCurrentSubTab === 'new' ||
-          (store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroupId === null)))
+        store.getters.getActiveProfile?._id === MAIN_PROFILE_ID && store.getters.getActiveSubscriptionGroupId === null)))
     return store.dispatch('grabAllSubscriptions', { useStartupSnapshot: canUseSnapshot })
   })
   // Signs restored app data out of sync before any sync can start, without
@@ -1613,7 +1624,7 @@ const {
   openSettingsSection,
   openSettingsSearchResult,
   openSettingsView,
-  openFindbar,
+  openFindbar: supportsFindbar ? openFindbar : null,
   closeShortcutTabs,
   getShortcutTabIds,
   prepareAndReloadTab,
@@ -1767,12 +1778,14 @@ function handleKeyboardShortcuts(event) {
   }
 
   if (matchesKeyboardShortcut(event, shortcuts.FIND_IN_PAGE)) {
-    event.preventDefault()
     store.dispatch('showOutlines')
     if (findbarVisible.value || settingsWindowOpen.value ||
       window.dispatchEvent(new CustomEvent(LOCAL_SEARCH_EVENT, { cancelable: true }))) {
+      // The browser's own find bar opens instead
+      if (!supportsFindbar) return
       openFindbar()
     }
+    event.preventDefault()
     return
   }
 

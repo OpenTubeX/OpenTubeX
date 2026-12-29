@@ -3729,7 +3729,7 @@ App Icon:
 App Lock:
   Title: "App-vergrendeling"
   Enable: "Schermvergrendeling vereisen"
-  Enable Tooltip: "Vraagt om je vingerafdruk, gezicht, pincode, patroon of wachtwoord wanneer je terugkeert naar OpenTubeX. Op Android 13 en hoger wordt ook het voorbeeld in recente apps verborgen."
+  Enable Tooltip: "Vraagt om je vingerafdruk, gezicht, pincode, patroon of wachtwoord wanneer je terugkeert naar OpenTubeX. Ook het voorbeeld in recente apps wordt verborgen."
   Lock After: "Vergrendelen na"
   Immediately: "Onmiddellijk"
   1 Minute: "1 minuut"

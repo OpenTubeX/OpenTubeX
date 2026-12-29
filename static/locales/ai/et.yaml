@@ -3518,7 +3518,7 @@ App Icon:
 App Lock:
   Title: "Rakenduse lukk"
   Enable: "Nõua ekraanilukku"
-  Enable Tooltip: "Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli. Androidi versioonis 13 ja uuemas peidab ka rakenduse eelvaate hiljutiste rakenduste vaates."
+  Enable Tooltip: "Küsib OpenTubeX-i naasmisel sõrmejälge, nägu, PIN-koodi, mustrit või parooli. Peidab ka rakenduse eelvaate hiljutiste rakenduste vaates."
   Lock After: "Lukusta pärast"
   Immediately: "Kohe"
   1 Minute: "1 minut"

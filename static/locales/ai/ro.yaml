@@ -3664,7 +3664,7 @@ App Icon:
 App Lock:
   Title: "Blocarea aplicației"
   Enable: "Cere blocarea ecranului"
-  Enable Tooltip: "Cere amprenta, fața, PIN-ul, modelul sau parola când reveniți în OpenTubeX. Pe Android 13 și versiunile ulterioare, ascunde și previzualizarea din aplicațiile recente."
+  Enable Tooltip: "Cere amprenta, fața, PIN-ul, modelul sau parola când reveniți în OpenTubeX. Ascunde și previzualizarea din aplicațiile recente."
   Lock After: "Blochează după"
   Immediately: "Imediat"
   1 Minute: "1 minut"

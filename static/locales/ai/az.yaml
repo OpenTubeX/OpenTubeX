@@ -3653,7 +3653,7 @@ App Icon:
 App Lock:
   Title: "Tətbiq kilidi"
   Enable: "Ekran kilidi tələb et"
-  Enable Tooltip: "OpenTubeX-ə qayıtdıqda barmaq izi, üz, PIN, qrafik açar və ya parol istəyir. Android 13 və sonrakı versiyalarda son tətbiqlərdə önizləməsini də gizlədir."
+  Enable Tooltip: "OpenTubeX-ə qayıtdıqda barmaq izi, üz, PIN, qrafik açar və ya parol istəyir. Son tətbiqlərdə önizləməsini də gizlədir."
   Lock After: "Bundan sonra kilidlə"
   Immediately: "Dərhal"
   1 Minute: "1 dəqiqə"

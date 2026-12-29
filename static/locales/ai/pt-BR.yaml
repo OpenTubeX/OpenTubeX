@@ -3598,7 +3598,7 @@ App Icon:
 App Lock:
   Title: "Bloqueio do app"
   Enable: "Exigir bloqueio de tela"
-  Enable Tooltip: "Pede sua impressão digital, rosto, PIN, padrão ou senha quando você volta ao OpenTubeX. No Android 13 e posterior, também oculta a prévia nos apps recentes."
+  Enable Tooltip: "Pede sua impressão digital, rosto, PIN, padrão ou senha quando você volta ao OpenTubeX. Também oculta a prévia nos apps recentes."
   Lock After: "Bloquear após"
   Immediately: "Imediatamente"
   1 Minute: "1 minuto"

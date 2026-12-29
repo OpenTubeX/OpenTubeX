@@ -3644,7 +3644,7 @@ App Icon:
 App Lock:
   Title: "Blocco dell'app"
   Enable: "Richiedi il blocco schermo"
-  Enable Tooltip: "Richiede impronta, volto, PIN, sequenza o password quando torni su OpenTubeX. Su Android 13 e versioni successive nasconde anche l'anteprima nelle app recenti."
+  Enable Tooltip: "Richiede impronta, volto, PIN, sequenza o password quando torni su OpenTubeX. Nasconde anche l'anteprima nelle app recenti."
   Lock After: "Blocca dopo"
   Immediately: "Subito"
   1 Minute: "1 minuto"

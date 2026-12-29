@@ -4302,7 +4302,7 @@ App Icon:
 App Lock:
   Title: "Bloqueig de l'aplicació"
   Enable: "Exigeix el bloqueig de pantalla"
-  Enable Tooltip: "Demana l'empremta digital, la cara, el PIN, el patró o la contrasenya quan torneu a OpenTubeX. A Android 13 i posteriors, també n'amaga la previsualització a les aplicacions recents."
+  Enable Tooltip: "Demana l'empremta digital, la cara, el PIN, el patró o la contrasenya quan torneu a OpenTubeX. També n'amaga la previsualització a les aplicacions recents."
   Lock After: "Bloqueja després de"
   Immediately: "Immediatament"
   1 Minute: "1 minut"

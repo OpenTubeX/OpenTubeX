@@ -31,7 +31,7 @@ import { useWatchPageLayoutEditor } from './useWatchPageLayout'
  * @param {(section: string) => void} options.openSettingsSection
  * @param {(section: string, match: object) => void} options.openSettingsSearchResult
  * @param {(view: string) => void} options.openSettingsView
- * @param {() => void} options.openFindbar
+ * @param {(() => void) | null} options.openFindbar null in browsers that can't show the matches
  * @param {() => Promise<boolean>} options.closeShortcutTabs
  * @param {() => string[]} options.getShortcutTabIds
  * @param {(tabId: string) => Promise<void>} options.prepareAndReloadTab

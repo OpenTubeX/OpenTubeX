@@ -4210,7 +4210,7 @@ App Icon:
 App Lock:
   Title: "Bloqueo de la aplicación"
   Enable: "Exigir bloqueo de pantalla"
-  Enable Tooltip: "Te pide tu huella, rostro, PIN, patrón o contraseña cuando volvés a OpenTubeX. En Android 13 y versiones posteriores, también oculta su vista previa en las aplicaciones recientes."
+  Enable Tooltip: "Te pide tu huella, rostro, PIN, patrón o contraseña cuando volvés a OpenTubeX. También oculta su vista previa en las aplicaciones recientes."
   Lock After: "Bloquear después de"
   Immediately: "Inmediatamente"
   1 Minute: "1 minuto"

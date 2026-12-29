@@ -3753,7 +3753,7 @@ App Icon:
 App Lock:
   Title: "Applås"
   Enable: "Kræv skærmlås"
-  Enable Tooltip: "Beder om dit fingeraftryk, ansigt, din pinkode, dit mønster eller din adgangskode, når du vender tilbage til OpenTubeX. På Android 13 og nyere skjules eksemplet også i seneste apps."
+  Enable Tooltip: "Beder om dit fingeraftryk, ansigt, din pinkode, dit mønster eller din adgangskode, når du vender tilbage til OpenTubeX. Eksemplet skjules også i seneste apps."
   Lock After: "Lås efter"
   Immediately: "Med det samme"
   1 Minute: "1 minut"
