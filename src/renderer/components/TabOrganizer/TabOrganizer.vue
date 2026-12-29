@@ -4,7 +4,7 @@
       <div
         class="tabOrganizerBackdrop"
         @pointerdown.self.stop
-        @click.self.stop="close"
+        @click.self.stop="isBackdropClick($event) && close()"
         @keydown="handleKeydown"
       >
         <section
@@ -586,6 +586,7 @@ import { useI18n } from 'vue-i18n'
 
 import { TAB_GROUP_ICONS, normalizeTabGroupIcon } from '../../../tabGroupIcons'
 import { getTabAccentColor } from '../../constants/tabColors'
+import { isBackdropClick } from '../../helpers/backdropClick'
 import { ModalLeaveTransition } from '../../helpers/modalTransition'
 import { restoreOverlayScrollTop } from '../../helpers/overlayScrollbars'
 import { createLocalSearch, defineSearchFields, matchesLocalSearch } from '../../helpers/localSearch'

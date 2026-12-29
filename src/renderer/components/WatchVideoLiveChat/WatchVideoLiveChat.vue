@@ -123,7 +123,7 @@
           :class="superChat.superChat.colorClass"
           role="button"
           tabindex="0"
-          @click.self="hideSuperChat"
+          @click="isBackdropClick($event) && hideSuperChat()"
           @keydown.enter.space.self.prevent="hideSuperChat"
         >
           <div
@@ -414,6 +414,7 @@ import { vSaferHtml } from '../../directives/vSaferHtml.js'
 
 import store from '../../store/index'
 
+import { isBackdropClick } from '../../helpers/backdropClick'
 import { formatNumber, showInvidiousFallbackToast } from '../../helpers/utils'
 import { formatTime } from '../../helpers/dateFormat'
 import { mightContainAutolink } from '../../helpers/descriptionLinks'
