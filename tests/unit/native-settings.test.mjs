@@ -198,32 +198,104 @@ test('deleting a download template leaves its rules with one that exists', async
   assert.equal((await read('settings.automaticDownloads')).enabledCount, 0)
 })
 
-test('a failed save of the download templates leaves no rule without its template', async t => {
-  const { updateAsync } = settingsDatastore
-  let failing
-  t.mock.method(settingsDatastore, 'updateAsync', function (query, ...rest) {
-    return query._id === failing ? Promise.reject(new Error('The disk is full')) : updateAsync.call(this, query, ...rest)
+test('a failed save of the download templates keeps what uses them, and can be tried again', async t => {
+  const { replaceManyAsync } = settingsDatastore
+  let fails = true
+  t.mock.method(settingsDatastore, 'replaceManyAsync', function (...args) {
+    return fails ? Promise.reject(new Error('The disk is full')) : replaceManyAsync.apply(this, args)
   })
   const options = { mode: 'audio' }
   await core.call('settings.saveDownloadTemplate', { name: 'Mine', previousName: '', options })
   await core.call('settings.setAutomaticDownload', { channel: CHANNEL, enabled: true })
   await core.call('settings.changeAutomaticDownload', { channel: CHANNEL, changes: { template: 'template:Mine' } })
-  const saved = async () => [
-    (await read('settings.downloadTemplates')).custom,
-    (await read('settings.automaticDownloads')).channels.find(({ id }) => id === CHANNEL).rule.template,
-  ]
+  await store.dispatch('updateYtDlpSelectedTemplate', 'template:Mine')
+  const saved = async () => {
+    const stored = Object.fromEntries((await settingsDatastore.findAsync({})).map(({ _id, value }) => [_id, value]))
+    const shown = store.state.settings
+    for (const id of ['ytDlpDownloadTemplates', 'ytDlpSelectedTemplate', 'ytDlpAutomaticDownloadRules']) assert.equal(stored[id], shown[id], id)
+    return [
+      (await read('settings.downloadTemplates')).custom,
+      shown.ytDlpSelectedTemplate,
+      (await read('settings.automaticDownloads')).channels.find(({ id }) => id === CHANNEL).rule.template,
+    ]
+  }
 
-  failing = 'ytDlpDownloadTemplates'
   await assert.rejects(core.call('settings.deleteDownloadTemplate', { name: 'Mine' }))
-  assert.deepEqual(await saved(), [['Mine'], 'template:Mine'])
-  failing = 'ytDlpAutomaticDownloadRules'
-  await assert.rejects(core.call('settings.saveDownloadTemplate', { name: 'Yours', previousName: 'Mine', options }))
-  assert.deepEqual(await saved(), [['Mine', 'Yours'], 'template:Mine'])
+  assert.deepEqual(await saved(), [['Mine'], 'template:Mine', 'template:Mine'])
+  const rename = { name: 'Yours', previousName: 'Mine', options }
+  await assert.rejects(core.call('settings.saveDownloadTemplate', rename))
+  assert.deepEqual(await saved(), [['Mine'], 'template:Mine', 'template:Mine'])
 
-  failing = undefined
+  fails = false
+  assert.equal(await core.call('settings.saveDownloadTemplate', rename), true)
+  assert.deepEqual(await saved(), [['Yours'], 'template:Yours', 'template:Yours'])
   await core.call('settings.deleteDownloadTemplate', { name: 'Yours' })
-  assert.equal(await core.call('settings.saveDownloadTemplate', { name: 'Yours', previousName: 'Mine', options }), true)
-  assert.deepEqual(await saved(), [['Yours'], 'template:Yours'])
+  assert.deepEqual(await saved(), [[], 'video:best', 'video:best'])
+})
+
+test('a change of several settings stays with its profile when another one becomes active meanwhile', async t => {
+  const { quickSettingApi } = await import('../../src/nativeCore/shell/quickSettings.js')
+  const root = store.getters.getProfileList[0]
+  const ids = ['firstProfile', 'secondProfile']
+  for (const [index, _id] of ids.entries()) {
+    await store.dispatch('updateProfile', { ...root, _id, name: _id, subscriptions: [] })
+    assert.equal(await store.dispatch('setProfileOwnSettingsEnabled', { profileId: _id, enabled: true }), true)
+    await store.dispatch('updateActiveProfile', _id)
+    await store.dispatch('updateControlBarButtons', ['captions', 'fullscreen'])
+    await store.dispatch('updatePlayNextVideo', true)
+    await core.call('settings.changeCaption', { setting: 'fontColor', value: ['#f00', '#00f'][index] })
+  }
+  const [first, second] = ids
+  const ownSettings = id => store.getters.getProfileOwnSettings(id)
+  const before = ownSettings(second)
+
+  await store.dispatch('updateActiveProfile', first)
+  const { updateAsync } = settingsDatastore
+  const switched = Promise.withResolvers()
+  const writes = t.mock.method(settingsDatastore, 'updateAsync', async function (...args) {
+    await switched.promise
+    return updateAsync.apply(this, args)
+  })
+  const placing = core.call('settings.placeControl', { id: 'captions', placement: 'hidden' })
+  const following = core.call('settings.change', { row: 'thumbnailPreference', setting: 'thumbnailPreference', value: 'blur' })
+  const captions = core.call('settings.changeCaption', { setting: 'fontScaleFactor', value: 2 })
+  const hiding = quickSettingApi['shell.setQuickSetting']({ id: 'hideRecommendedVideos', value: true })
+  await until(() => writes.mock.callCount() > 0)
+  store.commit('setActiveProfile', second)
+  const otherCaptions = core.call('settings.changeCaption', { setting: 'fontScaleFactor', value: 1.5 })
+  switched.resolve()
+  await Promise.all([placing, following, captions, hiding, otherCaptions])
+
+  const changed = ownSettings(first)
+  assert.deepEqual([changed.controlBarButtons.includes('captions'), changed.hiddenPlayerMenuControls.includes('captions')], [false, true])
+  assert.deepEqual([changed.thumbnailPreference, changed.blurThumbnails], ['blur', true])
+  assert.deepEqual([store.getters.getPlayNextVideo, changed.hideRecommendedVideos], [true, true])
+  assert.notEqual(changed.playNextVideo, true)
+  assert.partialDeepStrictEqual(JSON.parse(changed.defaultCaptionSettings), { fontColor: '#f00', fontScaleFactor: 2 })
+  const { defaultCaptionSettings, ...others } = ownSettings(second)
+  assert.partialDeepStrictEqual(JSON.parse(defaultCaptionSettings), { fontColor: '#00f', fontScaleFactor: 1.5 })
+  assert.deepEqual({ ...others, defaultCaptionSettings: before.defaultCaptionSettings }, before)
+  await store.dispatch('updateActiveProfile', root._id)
+  for (const id of ids) await store.dispatch('removeProfile', id)
+})
+
+test('a retention that could not remove older entries keeps its setting and tells about the failure', async t => {
+  const { history, searchHistory } = await import('../../src/datastores/index.js')
+  const { DBHistoryHandlers, DBSearchHistoryHandlers } = await import('../../src/datastores/handlers/index.js')
+  await DBHistoryHandlers.upsert({ videoId: 'example0001', title: 'Example', timeWatched: 1 })
+  await DBSearchHistoryHandlers.upsert({ _id: 'example', lastUpdatedAt: 1 })
+  await store.dispatch('grabHistory')
+  await store.dispatch('ensureHistoryLoaded')
+  await store.dispatch('grabSearchHistoryEntries')
+  for (const [datastore, id] of [[history, 'historyRetentionDays'], [searchHistory, 'searchHistoryRetentionDays']]) {
+    const failing = t.mock.method(datastore, 'removeAsync', async () => { throw new Error('The disk is full') })
+    assert.equal(await core.call('settings.saveRetention', { id, days: '30' }), false, id)
+    assert.equal(store.state.settings[id], '30')
+    failing.mock.restore()
+    assert.equal(await core.call('settings.saveRetention', { id, days: '30' }), true, id)
+    assert.equal(await datastore.countAsync({}), 0)
+    await store.dispatch(id === 'historyRetentionDays' ? 'updateHistoryRetentionDays' : 'updateSearchHistoryRetentionDays', '')
+  }
 })
 
 test('a shortcut is only taken from another action once the user agreed', async () => {
@@ -265,11 +337,12 @@ test('an invite for another sync server reaches that server only once the user a
   await core.call('settings.closePairing')
 })
 
-test('the sync token and the device ID stay with their account', async t => {
+test('the sync token, the device ID and its name stay with their account', async t => {
   const { randomSyncServerDeviceId } = await import('../../src/renderer/helpers/sync-server-sessions.js')
   const session = { id: 'session', device_id: randomSyncServerDeviceId(), current: true, created_at: 1, last_active_at: 1, expires_at: 1 }
   const tokens = []
   let beforeSessions = async () => {}
+  let beforeRename = async () => {}
   const { nativePromise: request } = Capacitor
   t.after(() => { Capacitor.nativePromise = request })
   Capacitor.nativePromise = async (plugin, method, options) => {
@@ -277,6 +350,7 @@ test('the sync token and the device ID stay with their account', async t => {
     const { origin, pathname } = new URL(options.url)
     tokens.push([origin, new Headers(options.headers).get('authorization')])
     if (pathname.endsWith('/sessions')) await beforeSessions()
+    if (pathname.endsWith(`/sessions/${session.id}`)) await beforeRename()
     return request(plugin, method, options)
   }
   answer = ({ url }) => ({
@@ -298,6 +372,20 @@ test('the sync token and the device ID stay with their account', async t => {
   await core.call('settings.loadSyncDevices')
   assert.equal(store.state.settings.syncServerDeviceId, session.device_id)
   assert.deepEqual((await read('settings.syncDevices')).devices.map(({ id }) => id), ['session'])
+  store.commit('setSyncServerPrivacyKey', Buffer.alloc(32, 1).toString('base64'))
+  t.after(() => store.commit('setSyncServerPrivacyKey', ''))
+  await store.dispatch('updateSyncServerDeviceName', 'Example phone')
+  const rename = name => core.call('settings.renameSyncDevice', { id: session.id, name })
+  await rename('First phone')
+  assert.equal(store.state.settings.syncServerDeviceName, 'First phone')
+  beforeRename = async () => {
+    beforeRename = async () => {}
+    await signIn('third', 'third token', secondDevice)
+    await store.dispatch('updateSyncServerDeviceName', 'Third phone')
+  }
+  await rename('Another phone')
+  assert.equal(store.state.settings.syncServerDeviceName, 'Third phone')
+  await signIn('first', 'first token', session.device_id)
   beforeSessions = () => signIn('second', 'second token', secondDevice)
   await core.call('settings.loadSyncDevices')
   assert.equal(store.state.settings.syncServerDeviceId, secondDevice)
